@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Generate the core premise inventory directly from Lean sources."""
+import argparse
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+LEDGER = ROOT / "docs/ASSUMPTION_LEDGER.md"
+LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
+LEDGER_BASE = "Chemlib/Foundations/Premises.lean"
+
+_STRUCTURE = re.compile(r"^(\s*)structure\s+([A-Za-z_][\w'.]*)")
+_NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*$")
+_SECTION = re.compile(r"^section(?:\s+[\w.]+)?\s*$")
+_END = re.compile(r"^end(?:\s+[\w.]+)?\s*$")
+_FIELD = re.compile(
+    r"^\s*([\w'?]+)"
+    r"(?:\s+(?:\{[^{}]*\}|\([^()]*\)|\[[^\[\]]*\]))*"
+    r"\s*:\s*(.*)$")
+
+
+def strip_comments(source: str) -> str:
+    """Remove nested block comments and line comments, keeping line numbers."""
+    out, depth, i = [], 0, 0
+    while i < len(source):
+        if source.startswith("/-", i):
+            depth += 1
+            i += 2
+            continue
+        if source.startswith("-/", i) and depth:
+            depth -= 1
+            i += 2
+            continue
+        if depth:
+            if source[i] == "\n":
+                out.append("\n")
+            i += 1
+            continue
+        if source.startswith("--", i):
+            end = source.find("\n", i)
+            i = len(source) if end < 0 else end
+            continue
+        out.append(source[i])
+        i += 1
+    return "".join(out)
+
+
+class Structures:
+    """The premise-bearing structures of `Chemlib`.
+
+    Extraction follows the protocol recorded in the ledger itself: a structure
+    counts when its name ends in one of `LEDGER_SUFFIXES`; its `where` block is
+    the run of lines indented more deeply than the `structure` keyword; an
+    explicit field is a line at that block's minimal indentation whose
+    top-level colon separates a name from a type; fields inherited through
+    `extends` are counted at the parent.
+    """
+
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+        for path in sorted((ROOT / "Chemlib").rglob("*.lean")):
+            self.rows.extend(self._scan(path))
+        # The shared premise base is not suffix-matched, because it usually
+        # carries the parent structures themselves; its field counts are what a
+        # child inherits, so they are scanned without the suffix filter.
+        base = ROOT / LEDGER_BASE
+        base_rows = self._scan(base, suffix_only=False)
+        self.rows.extend(base_rows)
+        for row in base_rows:
+            row["from_base"] = True
+        self.base = {row["fqn"]: row["nfields"] for row in base_rows}
+        # `extends` names a parent by its short name, and many domains declare
+        # a structure called `ModelAssumptions`, so candidates are indexed by
+        # name and resolved per domain first.
+        self._by_short: dict[str, list[dict]] = {}
+        for row in self.rows:
+            self._by_short.setdefault(row["name"], []).append(row)
+
+    def _resolve(self, parent: str, domain: str) -> dict | None:
+        short = parent.rsplit(".", 1)[-1]
+        candidates = self._by_short.get(short, [])
+        for row in candidates:
+            if row["domain"] == domain and row.get("from_base"):
+                return row
+        for row in candidates:
+            if row["domain"] == domain:
+                return row
+        return candidates[0] if len(candidates) == 1 else None
+
+    @staticmethod
+    def _scan(path: Path, suffix_only: bool = True) -> list[dict]:
+        relative = path.relative_to(ROOT).as_posix()
+        domain = path.relative_to(ROOT / "Chemlib").parts[0]
+        lines = strip_comments(path.read_text(encoding="utf-8")).splitlines()
+        found: list[dict] = []
+        # `section ... end` blocks and `namespace ... end` blocks nest, so a
+        # plain counter mislabels structures: the stack records each opener and
+        # only namespace entries contribute to a qualified name.
+        stack: list[tuple[str, ...]] = []
+        index = 0
+        while index < len(lines):
+            line = lines[index]
+            match = _NAMESPACE.match(line)
+            if match:
+                stack.append(tuple(match.group(1).split(".")))
+                index += 1
+                continue
+            if _SECTION.match(line):
+                stack.append(())
+                index += 1
+                continue
+            if _END.match(line):
+                if stack:
+                    stack.pop()
+                index += 1
+                continue
+            match = _STRUCTURE.match(line)
+            if match:
+                indent, name = len(match.group(1)), match.group(2)
+                if name.endswith(LEDGER_SUFFIXES) or not suffix_only:
+                    namespaces = [part for entry in stack for part in entry]
+                    found.append(Structures._record(
+                        line[match.end():], indent, name, lines, index,
+                        namespaces, domain, relative))
+            index += 1
+        return found
+
+    @staticmethod
+    def _record(header: str, indent: int, name: str, lines: list[str],
+                start: int, namespaces: list[str], domain: str,
+                relative: str) -> dict:
+        block, index = [], start + 1
+        while index < len(lines):
+            line = lines[index]
+            if not line.strip():
+                index += 1
+                continue
+            if len(line) - len(line.lstrip()) <= indent:
+                break
+            block.append(line)
+            index += 1
+        fields: list[tuple[str, str]] = []
+        if block:
+            least = min(len(line) - len(line.lstrip()) for line in block)
+            for line in block:
+                if len(line) - len(line.lstrip()) != least:
+                    continue
+                match = _FIELD.match(line)
+                if match:
+                    fields.append((match.group(1), match.group(2).strip()))
+        propositional = [t == "Prop" or t.endswith(" Prop") for _n, t in fields]
+        kind = "prop" if fields and all(propositional) else "data"
+        # `extends` may continue onto following lines before `where`.
+        clause = header
+        cursor = start + 1
+        while "where" not in clause and cursor < len(lines):
+            if lines[cursor].strip() and not lines[cursor][0].isspace():
+                break
+            clause += " " + lines[cursor]
+            cursor += 1
+        extends = re.search(r"\bextends\b(.*?)(?:\s+where\b|$)", clause)
+        parents = [parent.strip() for parent in extends.group(1).split(",")] if extends else []
+        return {
+            "fqn": ".".join(namespaces + [name]),
+            "name": name,
+            "domain": domain,
+            "file": relative,
+            "line": start + 1,
+            "nfields": len(fields),
+            "field_names": [field for field, _type in fields],
+            "kind": kind,
+            "extends": [parent for parent in parents if parent],
+        }
+
+    def inherited(self, row: dict, seen: frozenset[str] = frozenset()) -> int:
+        """Fields contributed by the shared premise base along the ancestry.
+
+        Only the base file's own structures contribute: when a structure
+        extends a local parent that itself extends the base, the parent is
+        traversed but its own fields are not counted, because they are already
+        part of the parent's local baseline.
+        """
+        total = 0
+        for parent in row["extends"]:
+            short = parent.rsplit(".", 1)[-1]
+            if short in seen:
+                continue
+            parent_row = self._resolve(parent, row["domain"])
+            if parent_row is None:
+                total += self.base.get(short, 0)
+                continue
+            if parent_row.get("from_base"):
+                total += parent_row["nfields"]
+            total += self.inherited(parent_row, seen | {short})
+        return total
+
+
+def witness(row):
+    source = (ROOT / row["file"]).read_text()
+    section = re.search(r"^## ModelAssumptions\s*$(.*?)-/", source, re.M | re.S)
+    if not section or len(re.findall(r"^\s*[-*] \*\*", section[1], re.M)) < 5:
+        raise ValueError(f"missing five-point ModelAssumptions section in {row['file']}")
+    code = strip_comments(source)
+    declarations = re.finditer(
+        r"^(?:noncomputable )?(?:theorem|lemma|def) ([\w']+)\s*:\s*"
+        r"(.+?)(?=:=| where\b)", code, re.M | re.S)
+    for match in declarations:
+        name, signature = match.groups()
+        if not signature.startswith(("Nonempty", "∃", row["name"])):
+            continue
+        if re.search(r"\b" + row["name"] + r"\b", signature):
+            return name, code.count("\n", 0, match.start()) + 1
+    raise ValueError(f"missing public witness for {row['fqn']}")
+
+
+def render():
+    structures = Structures()
+    lines = ["# Chemlib Assumption Ledger", "",
+             "| Structure | Local fields | Extends | Inherited from Premises | Witness |",
+             "|---|---|---|---:|---|"]
+    for row in sorted(structures.rows, key=lambda r: r["fqn"]):
+        name, line = witness(row)
+        link = "../" + row["file"] + "#L"
+        fields = ", ".join(f"`{n}`" for n in row["field_names"]) or "—"
+        parents = ", ".join(f"`{n}`" for n in row["extends"]) or "—"
+        lines.append(f"| [`{row['fqn']}`]({link}{row['line']}) | {fields} | {parents} | "
+                     f"{structures.inherited(row)} | [`{name}`]({link}{line}) |")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    output = render()
+    if parser.parse_args().check:
+        if not LEDGER.exists() or LEDGER.read_bytes() != output.encode():
+            raise SystemExit("stale ledger: run python3 -B scripts/docs_build.py")
+    else:
+        LEDGER.parent.mkdir(exist_ok=True)
+        LEDGER.write_text(output)
+    print(f"Assumption ledger: {output.count('| [`Chemlib.')} structures")

@@ -1,0 +1,5 @@
+# Switch to @FormalChem/maintainers and @FormalChem/chemlib-reviewers
+# once both teams exist and have write access.
+*                          @hukq16
+/Chemlib/                  @hukq16
+/Chemlib/Megatheorems/     @hukq16

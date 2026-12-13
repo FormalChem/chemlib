@@ -1,0 +1,37 @@
+name = "chemlib"
+version = "0.5.0"
+description = "Strictly audited, machine-checked core library of chemistry in Lean 4."
+keywords = ["chemistry", "thermodynamics", "kinetics", "quantum-chemistry", "electrochemistry", "mathlib", "formal-verification"]
+homepage = "https://github.com/FormalChem/chemlib"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+
+defaultTargets = ["Chemlib"]
+
+platformIndependent = true
+
+lintDriver = "batteries/runLinter"
+lintDriverArgs = ["Chemlib.LintAll"]
+
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Chemlib"
+roots = ["Chemlib"]
+globs = ["Chemlib.*"]
+leanOptions = { weak.linter.mathlibStandardSet = true, weak.linter.unusedVariables.analyzeTactics = true, weak.linter.style.longFile = 1500, weak.linter.style.longFileDefValue = 1500, warningAsError = true }
+
+[[lean_lib]]
+name = "ChemlibLint"
+srcDir = "scripts"
+roots = ["Chemlib.LintAll"]
+globs = ["Chemlib.LintAll"]

@@ -1,0 +1,75 @@
+name: Core API Proposal
+description: Propose a new core library module.
+title: "[Proposal] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Agreeing on the statement and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later. See [`CONTRIBUTING.md`](https://github.com/FormalChem/chemlib/blob/main/CONTRIBUTING.md) and [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md) for repository conventions.
+
+  - type: dropdown
+    id: contribution_track
+    attributes:
+      label: Contribution Track
+      description: Select the contribution track that best fits this proposal.
+      options:
+        - Core library module
+        - Mathlib upstream / maintenance
+    validations:
+      required: true
+
+  - type: input
+    id: target_domain_and_path
+    attributes:
+      label: Target Domain & Path
+      description: Proposed domain and file/directory path (e.g., `Chemlib/<Domain>/<Module>.lean`).
+      placeholder: Chemlib/Thermodynamics/ExampleModule.lean
+    validations:
+      required: true
+
+  - type: textarea
+    id: target_statements
+    attributes:
+      label: Target Theorem Statements
+      description: List the main definitions and theorem statements to be formalized (informal mathematical statements or draft Lean signatures).
+      placeholder: |
+        1. `theorem_one`: ...
+        2. `theorem_two`: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: model_assumptions
+    attributes:
+      label: Explicit `ModelAssumptions` Boundary
+      description: "Cover all five points from `CONTRIBUTING.md`: (1) premise structure name and field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) what fails when each key premise is violated, and (5) which algebraic or structural results remain valid outside that regime."
+      placeholder: |
+        - Premise structure name and field summary: ...
+        - Physical idealizations: ...
+        - Validity regime & dimensionless window: ...
+        - Failure modes when violated: ...
+        - Regime-independent algebraic/structural results: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: primary_references
+    attributes:
+      label: Primary Reference(s)
+      description: Cite the authoritative publication(s), textbook section(s), or standard model specification.
+      placeholder: "Author(s), Title, Journal/Publisher, Year, Section/Theorem numbers, DOI/URL."
+    validations:
+      required: true
+
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: Prerequisites & Shared Premises Check
+      description: List existing `Chemlib.*` modules you will import and any shared premise records from `Chemlib/Foundations/Premises.lean` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`) you will extend.
+      placeholder: |
+        - `Chemlib.Foundations.Premises` (`ThermalState`)
+        - `Chemlib.<Domain>.<ExistingModule>`
+    validations:
+      required: false
