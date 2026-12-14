@@ -1,5 +1,5 @@
 name: Core API Proposal
-description: Propose a new core library module.
+description: Propose promoting an audited module from FormalChem/FormalChem into chemlib or a scoped core API addition/change.
 title: "[Proposal] "
 labels:
   - enhancement
@@ -7,7 +7,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Agreeing on the statement and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later. See [`CONTRIBUTING.md`](https://github.com/FormalChem/chemlib/blob/main/CONTRIBUTING.md) and [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md) for repository conventions.
+        **Routing note:** New unincubated modules, paper suites, conjectures, and comparator challenges belong in [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem/blob/main/start.md) (open an issue via [`FormalChem/FormalChem/issues/new/choose`](https://github.com/FormalChem/FormalChem/issues/new/choose)). Use this form **only** for promoting an already-incubated, dual-blind-audited result into `chemlib` or proposing a scoped core API addition or change.
+
+        Agreeing on the statement, SemVer tier, and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later. See [`GOVERNANCE.md`](https://github.com/FormalChem/chemlib/blob/main/GOVERNANCE.md), [`DECISION_MAKING.md`](https://github.com/FormalChem/chemlib/blob/main/DECISION_MAKING.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/chemlib/blob/main/CONTRIBUTING.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/chemlib/blob/main/docs/SEMANTIC_AUDIT.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics).
 
   - type: dropdown
     id: contribution_track
@@ -15,17 +17,29 @@ body:
       label: Contribution Track
       description: Select the contribution track that best fits this proposal.
       options:
-        - Core library module
+        - Promotion from FormalChem/FormalChem
+        - Scoped addition or fix to an existing Chemlib/<Domain>/ module
+        - Direct foundational core library module
+        - Cross-module core API change (Tier 2)
         - Mathlib upstream / maintenance
     validations:
       required: true
 
   - type: input
+    id: upstream_source
+    attributes:
+      label: Upstream Source in `FormalChem/FormalChem` (Optional)
+      description: If promoting an already-incubated module from `FormalChem/FormalChem`, provide its source path, commit SHA, or PR link (and audit status).
+      placeholder: "e.g., FormalChem/<Domain>/<Module>.lean @ FormalChem/FormalChem#<PR>"
+    validations:
+      required: false
+
+  - type: input
     id: target_domain_and_path
     attributes:
       label: Target Domain & Path
-      description: Proposed domain and file/directory path (e.g., `Chemlib/<Domain>/<Module>.lean`).
-      placeholder: Chemlib/Thermodynamics/ExampleModule.lean
+      description: Target domain and file path inside `Chemlib/` (e.g., `Chemlib/Electrochemistry/ButlerVolmer.lean` or `Chemlib/Thermodynamics/GibbsDuhem.lean`).
+      placeholder: Chemlib/Thermodynamics/GibbsDuhem.lean
     validations:
       required: true
 
@@ -33,7 +47,7 @@ body:
     id: target_statements
     attributes:
       label: Target Theorem Statements
-      description: List the main definitions and theorem statements to be formalized (informal mathematical statements or draft Lean signatures).
+      description: List the main definitions and theorem statements to be promoted, added, or modified (informal mathematical statements or draft Lean signatures).
       placeholder: |
         1. `theorem_one`: ...
         2. `theorem_two`: ...
@@ -43,14 +57,15 @@ body:
   - type: textarea
     id: model_assumptions
     attributes:
-      label: Explicit `ModelAssumptions` Boundary
-      description: "Cover all five points from `CONTRIBUTING.md`: (1) premise structure name and field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) what fails when each key premise is violated, and (5) which algebraic or structural results remain valid outside that regime."
+      label: Explicit `ModelAssumptions` Boundary & Satisfiability Witness
+      description: "Cover all five points required by `GOVERNANCE.md` and `CONTRIBUTING.md`: (1) premise structure name and local/inherited field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) failure modes when each key premise is violated, and (5) regime-independent algebraic or structural results. Also specify the planned same-file public zero-binder satisfiability witness."
       placeholder: |
         - Premise structure name and field summary: ...
         - Physical idealizations: ...
         - Validity regime & dimensionless window: ...
         - Failure modes when violated: ...
         - Regime-independent algebraic/structural results: ...
+        - Same-file public zero-binder satisfiability witness: ...
     validations:
       required: true
 
@@ -66,10 +81,11 @@ body:
   - type: textarea
     id: prerequisites
     attributes:
-      label: Prerequisites & Shared Premises Check
-      description: List existing `Chemlib.*` modules you will import and any shared premise records from `Chemlib/Foundations/Premises.lean` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`) you will extend.
+      label: Prerequisites, Downward Closure & `Chemlib.Foundations.Premises` Check
+      description: "List existing `Chemlib.*` modules you will import and any shared premise records from `Chemlib.Foundations.Premises` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`) or `Chemlib.Foundations.Units` you will extend. Note that `chemlib` modules must be downward-closed in `Chemlib.*`, use targeted `import Mathlib.*` only (zero bare `import Mathlib`), and carry zero dependency on `FormalChem/FormalChem`."
       placeholder: |
         - `Chemlib.Foundations.Premises` (`ThermalState`)
-        - `Chemlib.<Domain>.<ExistingModule>`
+        - `Chemlib.Foundations.Units`
+        - `Chemlib.Electrochemistry.ButlerVolmer`
     validations:
       required: false

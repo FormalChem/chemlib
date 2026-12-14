@@ -1,5 +1,49 @@
-# Switch to @FormalChem/maintainers and @FormalChem/chemlib-reviewers
-# once both teams exist and have write access.
-*                          @hukq16
-/Chemlib/                  @hukq16
-/Chemlib/Megatheorems/     @hukq16
+# chemlib Repository Ownership Rules (v0.5.0 Two-Repository Architecture)
+#
+# GitHub evaluates CODEOWNERS using last-match precedence.
+#
+# NOTE ON OWNER HANDLES:
+# GitHub silently ignores team handles that do not exist or lack explicit
+# Write (or higher) permission on this repository. Until dedicated organization
+# teams (@FormalChem/maintainers and @FormalChem/chemlib-reviewers) are created
+# and granted explicit Write permission on FormalChem/chemlib, all paths use
+# the verified repository maintainer handle @hukq16. Once those teams are
+# provisioned with explicit Write access:
+#   - replace @hukq16 on Zone 1 paths (default catch-all, governance, tooling,
+#     build/maps, audit ledgers, and /Chemlib/Megatheorems/) with
+#     @FormalChem/maintainers;
+#   - replace @hukq16 on Zone 2 (/Chemlib/) with @FormalChem/chemlib-reviewers.
+#
+# Ownership model:
+# Unlike the open incubation platform FormalChem/FormalChem (which leaves
+# Zone 3 paths unowned for high-throughput incubation), the entire
+# FormalChem/chemlib core repository is human-gated — covering Zone 1
+# (governance, tooling, build config, maps, audit registries, axiom registry)
+# and Zone 2 (audited stable core library Chemlib.*) with no openly merged zone.
+
+# Default catch-all (Zone 1): human maintainer review required across the
+# entire repository.
+*                                       @hukq16
+
+# Zone 1: Explicit protected governance, tooling, build, map, and semantic audit
+# registry paths (aligned 1-to-1 with formalchem.toml protected_paths + ledgers).
+/GOVERNANCE.md                          @hukq16
+/DECISION_MAKING.md                     @hukq16
+/formalchem.toml                        @hukq16
+/.github/                               @hukq16
+/scripts/                               @hukq16
+/catalog/v05_module_map.json            @hukq16
+/catalog/v05_fqn_map.json               @hukq16
+/lakefile.toml                          @hukq16
+/lake-manifest.json                     @hukq16
+/lean-toolchain                         @hukq16
+/docs/SEMANTIC_AUDIT.md                 @hukq16
+/docs/zh-CN/SEMANTIC_AUDIT.md           @hukq16
+
+# Zone 2: Audited stable core library (future target: @FormalChem/chemlib-reviewers).
+/Chemlib/                               @hukq16
+
+# Zone 1: Megatheorems and axiom registry re-locked under maintainer ownership
+# via last-match precedence (future target: @FormalChem/maintainers).
+/Chemlib/Megatheorems/                  @hukq16
+/Chemlib/Megatheorems/registry.yaml     @hukq16
