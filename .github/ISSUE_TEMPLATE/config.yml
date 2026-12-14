@@ -1,11 +1,17 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Contributing Guide
+  - name: "FormalChem/FormalChem — Start here for new incubation modules, papers, conjectures & comparator challenges"
+    url: https://github.com/FormalChem/FormalChem/blob/main/start.md
+    about: End-to-end contributor quickstart for the open incubation and frontier research platform built on chemlib.
+  - name: "FormalChem/FormalChem Issues — Open a new incubation proposal or platform bug"
+    url: https://github.com/FormalChem/FormalChem/issues/new/choose
+    about: File proposals, semantic audit claims, or bugs targeting FormalChem.*, Papers/, Conjectures/, or ComparatorChallenges/.
+  - name: Chemlib Contributing Guide
     url: https://github.com/FormalChem/chemlib/blob/main/CONTRIBUTING.md
-    about: Contribution tracks, conventions, and verification workflow for Chemlib.
-  - name: Semantic Audit Registry
+    about: Promotion criteria, direct core contribution rules, conventions, and local verification workflow for chemlib.
+  - name: Chemlib Semantic Audit Registry
     url: https://github.com/FormalChem/chemlib/blob/main/docs/SEMANTIC_AUDIT.md
-    about: Public record of independent semantic audits and coverage status.
-  - name: Assumption Ledger
+    about: Append-only public record of independent dual-blind semantic audits and coverage status for Chemlib.*.
+  - name: Chemlib Assumption Ledger
     url: https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md
-    about: Inventory of ModelAssumptions structures, validity windows, and shared premises.
+    about: Inventory of ModelAssumptions structures, validity windows, non-vacuity witnesses, and shared premises.

@@ -1,5 +1,5 @@
 name: Statement or Documentation Bug
-description: Report a semantic mismatch (e.g., overclaimed catalog title or vacuous premise), mathematical/physical error, or documentation discrepancy.
+description: Report a semantic mismatch (e.g., overclaimed catalog title or vacuous premise), mathematical/physical error, or documentation discrepancy in chemlib.
 title: "[Bug] "
 labels:
   - bug
@@ -7,14 +7,33 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this form to report a semantic mismatch between prose/catalog claims and Lean theorems, a vacuous or unsatisfiable premise, a mathematical/physical error, or a documentation inconsistency.
+        Use this form to report a semantic mismatch between prose/catalog claims and Lean theorems, a vacuous or unsatisfiable `ModelAssumptions` premise, a mathematical/physical error, an import/linter regression, or a documentation inconsistency in `FormalChem/chemlib`.
+
+        - **Routing note:** Issues in incubation modules (`FormalChem.*`), paper suites (`Papers/`), conjectures (`Conjectures/`), or comparator challenges (`ComparatorChallenges/`) belong in [`FormalChem/FormalChem/issues`](https://github.com/FormalChem/FormalChem/issues).
+        - **Reference criteria:** [`GOVERNANCE.md`](https://github.com/FormalChem/chemlib/blob/main/GOVERNANCE.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/chemlib/blob/main/docs/SEMANTIC_AUDIT.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md), [`AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics).
+
+  - type: dropdown
+    id: affected_area
+    attributes:
+      label: Affected Area
+      description: Select the area of `FormalChem/chemlib` where the issue occurs.
+      options:
+        - Core library module (Chemlib/)
+        - Shared foundations / premises (Chemlib/Foundations/)
+        - Megatheorems / axiom registry (Chemlib/Megatheorems/)
+        - Semantic audit or assumption ledger (docs/SEMANTIC_AUDIT.md, docs/ASSUMPTION_LEDGER.md)
+        - Catalog or migration maps (formalization.yaml, catalog/)
+        - Governance or documentation (GOVERNANCE.md, DECISION_MAKING.md, docs/)
+        - Tooling or CI (scripts/, .github/)
+    validations:
+      required: true
 
   - type: input
     id: affected_target
     attributes:
       label: Affected File / Entry ID
-      description: Path(s) to the affected file(s) and/or `formalization.yaml` Entry ID.
-      placeholder: "e.g., CORE-META-01 / Chemlib/Meta/Status.lean"
+      description: Path(s) to the affected file(s) and/or `formalization.yaml` Entry ID (e.g., `M1-ButlerVolmer / Chemlib/Electrochemistry/ButlerVolmer.lean` or `M1-Network / Chemlib/Kinetics/Network.lean`).
+      placeholder: "e.g., M1-Network / Chemlib/Kinetics/Network.lean"
     validations:
       required: true
 
@@ -22,7 +41,7 @@ body:
     id: mismatch_details
     attributes:
       label: What Is Stated vs. What Lean Actually Proves (or Counterexample)
-      description: Quote the catalog description, docstring, or documentation claim, and explain what the Lean declaration actually proves (include a concrete counterexample or vacuity witness if applicable).
+      description: Quote the catalog description, docstring, `ModelAssumptions` boundary, or documentation claim, and explain what the Lean declaration actually proves (include a concrete counterexample, vacuity witness, or relevant `review/rubrics/` angle if applicable).
       placeholder: |
         **Stated:** ...
 
@@ -35,6 +54,6 @@ body:
     attributes:
       label: Suggested Fix
       description: Proposed wording correction, statement revision, or documentation update.
-      placeholder: "e.g., Narrow the catalog title/description to match surjectivity, or quotient by global phase U(1) in the Lean statement."
+      placeholder: "e.g., Narrow the catalog title/description to match the proved statement, or strengthen the Lean hypothesis and update the non-vacuity witness."
     validations:
       required: false
