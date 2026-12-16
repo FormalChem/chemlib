@@ -237,9 +237,25 @@ theorem modelAssumptions_bridge [DecidableEq T] (A : ModelAssumptions P T) :
         dotProduct A.weight (signedMarking A.initial) :=
   ⟨fires_stateEquation A.execution, pInvariant_conserved A.invariant ⟨A.sequence, A.execution⟩⟩
 
-end Chemlib.Composition.PetriNet
-
-namespace Chemlib.Composition.PetriNet
+/-- A single firing converts one token of A to B and conserves the total count. -/
+theorem nontrivial_modelAssumptions_witness :
+    ∃ M : ModelAssumptions (Fin 2) Unit,
+      M.net.input.col () = ![1, 0] ∧ M.net.output.col () = ![0, 1] ∧
+      M.initial = ![1, 0] ∧ M.sequence = [()] ∧ M.finalMarking = ![0, 1] ∧
+      M.initial ≠ M.finalMarking ∧ M.weight = ![1, 1] ∧ M.weight ≠ 0 ∧
+      M.weight ⬝ᵥ signedMarking M.initial = 1 ∧ M.weight ⬝ᵥ signedMarking M.finalMarking = 1 := by
+  let net : Net (Fin 2) Unit := ⟨fun p _ => ![1, 0] p, fun p _ => ![0, 1] p⟩
+  have step : Fire net ![1, 0] () ![0, 1] :=
+    ⟨0, (add_zero _).symm, (add_zero _).symm⟩
+  have inv : IsPInvariant net ![1, 1] := by
+    funext t
+    norm_num [vecMul, dotProduct, Fin.sum_univ_two, incidence, net]
+  let M : ModelAssumptions (Fin 2) Unit :=
+    ⟨net, ![1, 0], ![0, 1], [()], .cons step (.nil _), ![1, 1], inv⟩
+  have total : M.weight ⬝ᵥ signedMarking M.initial = 1 := by
+    norm_num [M, dotProduct, Fin.sum_univ_two, signedMarking]
+  exact ⟨M, rfl, rfl, rfl, rfl, rfl, fun h => one_ne_zero (congrFun h 0), rfl,
+    fun h => one_ne_zero (congrFun h 0), total, (modelAssumptions_bridge M).2.trans total⟩
 
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit) :=
   ⟨⟨⟨0, 0⟩, 0, 0, [], .nil _, 0, by simp [IsPInvariant]⟩⟩

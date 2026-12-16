@@ -16,6 +16,11 @@ import Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds
 /-!
 # Identifiability of electrocatalytic mechanisms from Tafel data
 
+For the reversible dual pair, `vh_duality_breaks_only_with_coverage` compares both
+mechanisms at every common concentration and overpotential. By contrast, `benchmarkScan`
+assigns a protocol to each of eight regimes. Separation of those eight observable vectors
+is specific to the assigned protocols.
+
 ## ModelAssumptions
 
 - **Premise structure**: `ModelAssumptions` (8 local fields — `f`, `c`, `M`, `g`, `f_pos`,
@@ -55,6 +60,8 @@ structure ModelAssumptions where
   c_pos : 0 < c
   M_gt_one : 1 < M
   g_pos : 0 < g
+
+/-! ## Reversible duality under identical operating conditions -/
 
 -- After division by the common forward exponential, the remaining current
 -- factor is a smooth rational function of exp(-fη), positive at zero.
@@ -169,8 +176,9 @@ private theorem duality_order_limit {f M : ℝ} (hf : 0 < f) (hM : 1 < M) :
   change ratio t = 1 * (E * _) / (E * dualityFactor M 1 t)
   rw [one_mul, mul_div_mul_left _ _ hE]
 
-/-- The reversible pair has identical polarization observables at every positive
-concentration. Coverage separates the pair even at equilibrium, where the
+/-- At every shared positive concentration and overpotential of either sign, the reversible
+pair has equal current, apparent coefficient and reaction order. Coverage separates the
+pair even at equilibrium, where the
 total Lean derivative ratios have no logarithmic-current interpretation. -/
 theorem vh_duality_breaks_only_with_coverage (f M : ℝ) (hf : 0 < f) (hM : 1 < M) :
     let v := vhDualityVolmer f M hf hM
@@ -198,6 +206,8 @@ theorem vh_duality_breaks_only_with_coverage (f M : ℝ) (hf : 0 < f) (hM : 1 < 
   obtain ⟨hl, hu, _⟩ := coverage_separates_complementary_regimes hs
     (vhDuality_theta_strict_separation f M hf hM c hc η).1
   exact ⟨heq c hc η, ha, ho, hs, hl, hu⟩
+
+/-! ## Mechanism comparisons at selected coverages and in limiting regimes -/
 
 /-- At half coverage, the two repulsive models attain α = 1. Ideal EC
 approaches this value. Its adsorption scan uses the equilibrium constant of
@@ -342,9 +352,8 @@ theorem one_twenty_mV_degeneracy_resolution (p : FrumkinParams) {c kc M : ℝ}
   have hv' := vh_forward_order_gt_one _ hc hj
   exact ⟨hv', hv'.trans_eq horder⟩
 
-/-- Finite-precision non-identifiability at all four cardinal slopes coexists
-with strict upper bounds for forward BV, irreversible EC/VH, coupled VT,
-and a two-state multistep pre-equilibrium. -/
+/-- The first clause allows distinct benchmark points for the two finite-precision
+witnesses. The remaining bounds hold at every overpotential for the specified families. -/
 theorem tafel_evidence_summary {f : ℝ} (hf : 0 < f) :
     (∀ ε > 0, ∀ α ∈ ({1/2, 1, 3/2, 2} : Finset ℝ), ∃ u v : MechanismWitness f,
       u.kind ≠ v.kind ∧ |apparentAlpha f u.current u.η - α| < ε ∧
@@ -384,6 +393,8 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   intro η
   obtain ⟨heq, _, _, _, hl, hu⟩ := (hall M.c M.c_pos).2.2 η
   exact ⟨heq, hl, hu⟩
+
+/-! ## Separation under eight regime-specific observation protocols -/
 
 /-- Finite set of mechanism regimes used in the comparison. -/
 inductive BenchmarkRegime
@@ -461,8 +472,9 @@ private def temkinScan (M : ModelAssumptions) (j : ℝ → ℝ → ℝ) : Benchm
   let p := benchmarkRepulsive M
   ⟨j, frumkinTheta p, M.c, pure ((p.g / 2 - Real.log (M.c * p.K0)) / p.f), p⟩
 
-/-- The dual pair uses unit reference concentration. The three low-coverage scans
-approach their dilute adsorbate limit at fixed positive concentration. -/
+/-- The dual pair uses concentration one and the positive overpotential limit. The other
+six scans use `M.c`. The three low-coverage scans take the negative overpotential limit
+and the Temkin scans sample the finite half-coverage point. -/
 def benchmarkScan (M : ModelAssumptions) : BenchmarkRegime → BenchmarkScan
   | .volmerRDSLow => dualityScan M (vhDualityVolmer M.f M.M M.f_pos M.M_gt_one)
   | .heyrovskySat => dualityScan M (vhDualityHeyrovskySat M.f M.M M.f_pos M.M_gt_one)
@@ -659,6 +671,9 @@ private theorem benchmark_coverage_split (M : ModelAssumptions) :
   exact ⟨(div_lt_iff₀ hd).2 (by linarith [M.M_gt_one]),
     (lt_div_iff₀ hd).2 (by linarith [M.M_gt_one])⟩
 
+/-- The five observations distinguish the eight labels under `benchmarkScan`. This
+injectivity claim is restricted to those protocols, which can differ in concentration
+and nominal overpotential. -/
 theorem benchmark_five_observable_separation (M : ModelAssumptions) :
     ∀ r₁ r₂ : BenchmarkRegime, r₁ ≠ r₂ → benchmarkObservables M r₁ ≠ benchmarkObservables M r₂ := by
   have hcov := (benchmark_coverage_split M).1.trans (benchmark_coverage_split M).2

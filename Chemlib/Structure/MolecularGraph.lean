@@ -12,12 +12,21 @@ import Mathlib.Data.ZMod.Basic
 
 ## ModelAssumptions
 
-* A finite simple graph represents the σ skeleton, with one edge per bonded pair.
-  Bond-order excess counts one unit for each additional π bond.
-* The hydrogen count models a single-bonded, tetravalent carbon skeleton with
-  degree at most four at each vertex and hydrogen filling the remaining valences.
-* For alternant hydrocarbons, the two vertex classes of the conjugated skeleton
-  carry parity labels in `ZMod 2`.
+- **Premise structure**: No `ModelAssumptions` structure; a finite simple graph `G` with decidable
+  adjacency and a finite edge set supplies the skeleton, an integer bond-order excess supplies the
+  π content, and the parity statements use a labelling `V → ZMod 2`.
+- **Physical idealizations**: One edge stands for one bonded pair of the σ skeleton, the hydrogen
+  count assumes single-bonded tetravalent carbon with degree at most four, and alternant
+  hydrocarbon skeletons are two-coloured.
+- **Validity regime**: Finite vertex and edge sets; the hydrogen count is physical only where every
+  degree is at most four, and the parity statements only for bipartite skeletons.
+- **Failure modes**: Multiple bonds enter only through the integer bond-order excess, while charges
+  and heteroatoms lie outside the pure-carbon σ skeleton and its bond-order model altogether. A
+  vertex of degree above four makes that vertex's local contribution `4 - deg` negative, which
+  alone does not force the total hydrogen count negative: the star `K_{1,5}` still totals `14`.
+- **Regime-independent results**: `cycleRank_nonneg` and `cycleRank_eq_zero_of_isAcyclic` relate
+  the cycle rank to connectivity for every finite graph, and `walk_parity` propagates the labelling
+  along a walk of any length.
 -/
 
 namespace Chemlib.Structure.MolecularGraph

@@ -10,62 +10,13 @@ import sys
 import yaml
 
 import audit
-from kernel import lean_env, require, verify
+from audit import lean_tokens
+from kernel import lean_env, require, verify, verify_all_chemlib
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = Path("Chemlib/Megatheorems/registry.yaml")
 LINT = Path("scripts/Chemlib/LintAll.lean")
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
-# Consume comments and literals before considering policy-sensitive identifiers.
-LEX = re.compile(
-    r'--[^\n]*|/-|r(?P<hashes>\#*)"|"(?:(?:\\.)|[^"\\])*(?:"|\Z)|'
-    r'(?P<interpolated>[smf]!\s*")|«[^»]*»|'
-    r"""'(?:\\.|[^'\\\n])'|\w[\w'!?]*|@\[|\S""",
-    re.S,
-)
-COMMENT = re.compile(r"/-|-/")
-INTERPOLATION = re.compile(r'\\.|["{]', re.S)
-
-
-def lean_tokens(source):
-    pos = 0
-    # A zero depth denotes literal text. Positive depths delimit embedded Lean terms.
-    interpolation_depth = []
-    while pos < len(source):
-        if interpolation_depth and interpolation_depth[-1] == 0:
-            boundary = INTERPOLATION.search(source, pos)
-            if not boundary:
-                return
-            pos = boundary.end()
-            if boundary[0] == '"':
-                interpolation_depth.pop()
-            elif boundary[0] == "{":
-                interpolation_depth[-1] = 1
-            continue
-        match = LEX.search(source, pos)
-        if not match:
-            return
-        pos = match.end()
-        token = match[0]
-        if token == "/-":
-            depth = 1
-            for delimiter in COMMENT.finditer(source, pos):
-                depth += 1 if delimiter[0] == "/-" else -1
-                if not depth:
-                    pos = delimiter.end()
-                    break
-            else:
-                return
-        elif match["hashes"] is not None:
-            end = '"' + match["hashes"]
-            close = source.find(end, pos)
-            pos = len(source) if close == -1 else close + len(end)
-        elif match["interpolated"] is not None:
-            interpolation_depth.append(0)
-        elif interpolation_depth and token in {"{", "}"}:
-            interpolation_depth[-1] += 1 if token == "{" else -1
-        else:
-            yield token, match.start()
 
 
 def attribute_list(tokens, start):
@@ -104,9 +55,27 @@ REDACTIONS = {
 def source_policy(path, source):
     lexed = [(word, pos) for word, pos in lean_tokens(source) if not word.startswith("--")]
     words = [w for w, _ in lexed]
-    forbidden = {"sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide"}
+    forbidden = {"sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide",
+                 "sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"}
+    qualified = ""
     for i, (word, pos) in enumerate(lexed):
-        error = word if word in forbidden else None
+        if word == ".":
+            continue
+        name = word.strip("«»")
+        # Keep individual keyword checks even inside a dotted name.
+        if i >= 2 and words[i-1] == ".":
+            qualified += "." + name
+        else:
+            qualified = name
+        target = name if name in forbidden else qualified.removeprefix("_root_.")
+        error = target if target in forbidden else None
+        if name == "decide":
+            j = i + 1
+            while j + 1 < len(words) and words[j] in {"+", "-"}:
+                if words[j] == "+" and words[j+1].strip("«»") == "native":
+                    error = "decide +native"
+                    break
+                j += 2
         if word == "import" and i + 1 < len(words):
             root = words[i+1].strip("«»")
             if root == "all":
@@ -124,8 +93,12 @@ def source_policy(path, source):
     require("ChemPaperLib" not in source, f"obsolete root in {path}")
 
 
+def module_names(files):
+    return {p.with_suffix("").as_posix().replace("/", ".") for p in files}
+
+
 def lint_coverage(files, text):
-    modules = {str(p.with_suffix("")).replace("/", ".") for p in files}
+    modules = module_names(files)
     actual = [line for line in text.splitlines() if line.strip()]
     expected = sorted("import " + m for m in modules)
     require(actual == expected, f"LintAll mismatch: {sorted(set(expected) ^ set(actual))} "
@@ -143,6 +116,9 @@ def sources():
     for path in [root, *files]:
         require(not path.is_symlink() and path.resolve().is_relative_to(ROOT), f"unsafe path {path}")
         source_policy(path, path.read_text())
+    modules = module_names(files)
+    require("Chemlib.Foundations.Premises" in modules, "missing Premises module")
+    return modules
 
 
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
@@ -232,6 +208,7 @@ SCIENCE = re.compile(r"\bwa[v]e[ -](?:vector|functions?)\b|"
                      r"(?<=closed )ba[t]ch\b|(?<=constant-volume )ba[t]ch\b|"
                      r"(?<=its )ba[t]ch\b", re.I)
 CREDITS = re.compile(r"`Gem[i]ni, Clau[d]e, G[P]T, Keqin Hu`")
+LEAN_MARKER = re.compile(r"\b(?:stage\d+[a-z0-9_]*|KT\d+|CAT-[A-Z]+-\d+)\b")
 
 
 def hygiene():
@@ -242,10 +219,21 @@ def hygiene():
         path = Path(os.fsdecode(raw))
         require(not PRIVATE_NAME.fullmatch(path.name) and not path.is_symlink(),
                 f"invalid public file: {path}")
-        data = path.read_bytes()
+        try:
+            data = path.read_bytes()
+        except OSError as exc:
+            raise ValueError(f"cannot read public file {path}: {exc}") from exc
         for rule, pattern in REDACTIONS.items():
             require(not re.search(pattern, data), f"{rule}: {path}")
-        text = data.decode()
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"invalid UTF-8 in {path} at byte {exc.start}") from exc
+        if path.suffix == ".lean":
+            marker = LEAN_MARKER.search(text)
+            if marker:
+                line = text.count("\n", 0, marker.start()) + 1
+                raise ValueError(f"internal reference: {path}:{line}: {marker[0]}")
         if path.suffix == ".lean" or path.name == "formalization.yaml":
             text = SCIENCE.sub("", text)
         if path.parent == Path("Chemlib/Electrochemistry/TafelIdentifiability") and path.suffix == ".md":
@@ -261,6 +249,8 @@ def hygiene():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-missing-audit", action="store_true")
+    parser.add_argument("--pre-audit", action="store_true",
+                        help="local pre-audit validation only: skip Phase II")
     parser.add_argument("--skip-axioms", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
     modes = parser.add_mutually_exclusive_group()
@@ -288,15 +278,17 @@ def main():
         entries, groups = catalog()
         targets = ["Chemlib"]
     if not args.verify_only:
-        sources()
+        modules = sources()
         hygiene()
     env = None
     if not args.skip_axioms or args.verify_only:
         subprocess.run(["lake", "build", *targets], check=True)
         env = lean_env()
+        if not args.verify_only:
+            verify_all_chemlib(modules, env)
         verify(groups, env, mode, active)
     if not args.verify_only:
-        audit.check(entries, args.allow_missing_audit, env)
+        audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit)
 
 
 if __name__ == "__main__":

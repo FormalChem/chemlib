@@ -239,4 +239,15 @@ theorem modelAssumptions_bridge (lower upper density : ℝ → ℝ) (hB : 0 < B1
 
 end
 
+theorem planckEquilibrium_witness :
+    ∃ m : ModelAssumptions, Equilibrium m 1 (m.g1 * Real.exp (thermalExponent m 1)) m.g2
+      (planckPrefactor m * m.g1) m.g2 m.g1 (planckDensity m 1) := by
+  obtain ⟨m⟩ := modelAssumptions_nonempty
+  refine ⟨m, mul_pos m.g1_pos (Real.exp_pos _), ?_, ?_⟩
+  · rw [Real.exp_neg, div_mul_eq_div_div, div_eq_mul_inv (m.g2 / m.g1)]
+  · have hd := (sub_pos.mpr (thermalExponential_gt_one m zero_lt_one)).ne'
+    unfold planckDensity
+    field_simp
+    ring
+
 end Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients

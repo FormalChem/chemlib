@@ -9,6 +9,24 @@ import Mathlib.Analysis.Calculus.Implicit
 
 /-!
 # Gibbs phase rule and local coexistence
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the data are a species type `ι`, a
+  phase type `Phase`, a reaction type `R` and a stoichiometric matrix `S : Matrix ι R ℝ`, and
+  regularity enters through the surjectivity hypotheses of the implicit-function statements.
+- **Physical idealizations**: A phase state pairs temperature and pressure with a
+  chemical-potential vector, and coexistence is the joint vanishing of the phase residuals and
+  the reaction affinities.
+- **Validity regime**: Finite index types, and a regular coexistence point where the joint
+  linearization has full rank.
+- **Failure modes**: At a critical or otherwise degenerate coexistence point the linearization
+  drops rank, so the full-rank hypothesis of the implicit-function theorem fails and the
+  degree-of-freedom count no longer guarantees a smooth family through that point. A rank
+  deficiency is only the failure of that sufficient condition: it does not by itself exclude a
+  smooth parametrization, as the single equation `x ^ 2 = 0` shows.
+- **Regime-independent results**: `finrank_state`, `jointResidual_eq_zero_iff` and
+  `finrank_affinitySpace` hold for every stoichiometric matrix and every phase count.
 -/
 
 namespace Chemlib.Thermodynamics.GibbsPhaseRule

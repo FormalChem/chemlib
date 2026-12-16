@@ -320,4 +320,15 @@ end
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   modelAssumptions_inhabited
 
+theorem groundRotor_witness :
+    ∃ s : Sector 1, s = groundSector 1 ∧
+      ∃ l q, Nonempty (EnergyJet s 1 1 0 l q) ∧ q = -(1 / 6) := by
+  have h : ∀ i, (groundSector 1).gap i ≠ 0 := fun _ =>
+    (RotationalSpectrum.linePosition_pos zero_lt_one le_rfl).ne'
+  obtain ⟨l, q, ⟨j⟩⟩ := energyJet_exists (groundSector 1) h 1 1 0
+  exact ⟨_, rfl, l, q, ⟨j⟩, by
+    have hq := groundRotor_quadratic zero_lt_one j
+    norm_num at hq ⊢
+    exact hq⟩
+
 end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect

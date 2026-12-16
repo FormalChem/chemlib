@@ -16,19 +16,20 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 ## ModelAssumptions
 
-The gas is classical, monatomic, nonrelativistic and noninteracting. The physical
-particle count is at least one, and the entropy formula extends it to positive real
-arguments. Volume, temperature and particle mass are positive. The thermal wavelength
-is a symbolic length parameter in units with Planck's and Boltzmann's constants set
-to one. The formulas use no numerical values for these constants or dimensional checks.
-The corrected entropy uses the Stirling approximation
-`log(N!) ≈ N log N − N` in the thermodynamic limit. The algebra below applies exactly
-to that entropy formula at each positive argument.
-
-The adiabatic path is quasistatic with constant heat-capacity ratio greater than one.
-The Carnot bound assumes the Clausius inequality with positive heat input and ordered
-positive reservoir temperatures. The grand ensemble has positive inverse temperature,
-fixed real energies and one state for each particle count from zero through a finite cutoff.
+- **Premise structure**: Each theorem states its own hypotheses. The engine takes heat
+  `QH` from the hot reservoir, rejects `QC` to the cold reservoir and delivers work `W`.
+- **Physical idealizations**: The gas is classical, monatomic, nonrelativistic and noninteracting.
+  Planck's and Boltzmann's constants are set to one. The adiabat is quasistatic with constant
+  heat-capacity ratio above one. The finite grand ensemble has fixed real energies and one state
+  per particle count from zero through the cutoff.
+- **Validity regime**: Volume, temperature, mass and inverse temperature are positive. Physical
+  particle counts start at one for the gas entropy, extended here to positive reals using
+  Stirling's approximation `log(N!) ≈ N log N − N` in the thermodynamic limit. The Carnot
+  bound uses positive heat input, ordered positive temperatures and a cyclic energy balance.
+- **Failure modes**: Small particle numbers can invalidate Stirling's approximation, and the
+  finite ensemble omits states above its cutoff. Zero heat input leaves efficiency undefined.
+- **Regime-independent results**: Extensivity is exact for the stated entropy formula.
+  The Clausius argument for the Carnot bound is independent of the working substance.
 -/
 
 noncomputable section
@@ -101,13 +102,27 @@ theorem adiabaticT_strictAnti (γ T0 V0 : ℝ) (hγ : 1 < γ) (hT0 : 0 < T0) (hV
   exact mul_lt_mul_of_pos_left (Real.rpow_lt_rpow (div_nonneg hV0.le (le_of_lt hy))
     (div_lt_div_of_pos_left hV0 hx hxy) (sub_pos.mpr hγ)) hT0
 
+/-- Direct algebraic consequence of the entropy inequality already expressed in heat ratios. -/
 theorem carnot_efficiency_le (QH QC TC TH : ℝ) (_hQH : 0 < QH) (_hTC : 0 < TC)
     (_hTC_lt_TH : TC < TH) (hclausius : TC / TH ≤ QC / QH) :
     1 - QC / QH ≤ 1 - TC / TH :=
   sub_le_sub_left hclausius 1
 
+/-- Direct substitution of the reversible entropy balance in heat-ratio form. -/
 theorem carnot_reversible_eq (QH QC TC TH : ℝ) (h : QC / QH = TC / TH) :
     1 - QC / QH = 1 - TC / TH := by rw [h]
+
+/-- For a cyclic engine, nonnegative total reservoir entropy change and the first law
+bound the work delivered per unit of heat absorbed. -/
+theorem carnot_efficiency_le_of_clausius (QH QC TC TH W : ℝ) (hQH : 0 < QH) (hTC : 0 < TC)
+    (hTC_lt_TH : TC < TH) (hclausius : 0 ≤ QC / TC - QH / TH) (hfirst : W = QH - QC) :
+    W / QH ≤ 1 - TC / TH := by
+  have hTH := hTC.trans hTC_lt_TH
+  have h := (div_le_div_iff₀ hTH hTC).mp (sub_nonneg.mp hclausius)
+  rw [hfirst, sub_div, div_self hQH.ne']
+  apply carnot_efficiency_le QH QC TC TH hQH hTC hTC_lt_TH
+  rw [div_le_div_iff₀ hTH hQH, mul_comm TC]
+  exact h
 
 private theorem factor_pos (β μ : ℝ) {n : ℕ} (E : Fin (n + 1) → ℝ) (N : Fin (n + 1)) :
     0 < boltzmannFactor β μ E N :=

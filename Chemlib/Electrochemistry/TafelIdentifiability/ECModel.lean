@@ -319,5 +319,9 @@ theorem ecIrrev2Theta_deriv_peak_lt_quarter {c : ℝ} (hc : 0 < c) (η : ℝ) :
     _ < θ * (1 - θ) := mul_lt_of_lt_one_right (mul_pos hθ (sub_pos.mpr hθ')) hratio
     _ ≤ 1 / 4 := by nlinarith only [sq_nonneg (θ - 1 / 2)]
 
+theorem ecParams_witness : ∃ p : ECParams, p.ThermodynamicallyConsistent 1 := by
+  refine ⟨⟨2, 1, 3, 6, 1 / 2, 1, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩ <;>
+    norm_num [ECParams.ThermodynamicallyConsistent]
+
 end
 end Chemlib.Electrochemistry.TafelIdentifiability.ECModel

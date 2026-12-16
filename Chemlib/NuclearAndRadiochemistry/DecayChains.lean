@@ -380,4 +380,21 @@ theorem activityRatio_diverges_of_gt {a b P : ℝ} (hb : 0 < b) (hba : b < a) (h
   simp_rw [activity_ratio_eq]
   exact hp.const_mul_atTop (div_pos hb ha)
 
+/-- Two radioactive species with distinct rates and an initially pure parent. -/
+def batemanChain : SerialChain 1 where
+  lam := ![1, 2]
+  lam_pos := by intro k; fin_cases k <;> norm_num
+  N := ![batemanN1 1 1, batemanN2 1 2 1 0]
+  S := batemanN3 1 2 1 0 0
+  ode := by
+    intro t
+    have h₂ : (0 : ℝ) < 2 := by norm_num
+    have hne : (1 : ℝ) ≠ 2 := by norm_num
+    constructor
+    · intro k
+      fin_cases k
+      · exact hasDerivAt_batemanN1 zero_lt_one 1 t
+      · exact hasDerivAt_batemanN2 zero_lt_one h₂ hne 1 0 t
+    · exact hasDerivAt_batemanN3 zero_lt_one h₂ hne 1 0 0 t
+
 end Chemlib.NuclearAndRadiochemistry.DecayChains

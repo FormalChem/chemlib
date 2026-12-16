@@ -347,4 +347,9 @@ theorem modelAssumptions_bridge {U s v : Field} {q : State → State} {x : State
 
 end
 
+theorem chartAt_witness :
+    ChartAt (tp (fun x => (x.1 ^ 2 - x.2 ^ 2) / 2)) id (1, 1) := by
+  obtain ⟨m⟩ := modelAssumptions_nonempty
+  exact m.temperaturePressure
+
 end Chemlib.Thermodynamics.MaxwellRelations

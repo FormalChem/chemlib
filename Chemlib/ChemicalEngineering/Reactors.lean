@@ -12,18 +12,26 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 ## ModelAssumptions
 
-The isothermal flow models assume constant volumetric flow, no pressure drop or
-temperature gradients, ideal plug flow in a PFR, and complete mixing in a CSTR.
-On the operating concentration interval the consumption rate is positive,
-continuous and strictly increasing. In the first-order model the rate is
-`k * C` with positive `k`, the inlet concentration is normalized to one, and
-each of the positive number of tanks in series has the same volume.
-
-The Semenov model has a lumped heat capacity, one zero-order exothermic
-Arrhenius source, linear Newton cooling and positive heat-release parameter
-`ψ`. The Frank-Kamenetskii approximation linearizes the temperature dependence
-in the Arrhenius exponent only. The heat source retains the exponential
-factor `exp θ`, giving the dimensionless residual `ψ * exp θ - θ`.
+- **Premise structure**: No `ModelAssumptions` structure; the flow models take a consumption
+  rate `r` on an operating interval, and the first-order models take a rate constant `k > 0`, a
+  conversion `X ∈ (0,1)` and a positive tank count `N`.
+- **Physical idealizations**: Isothermal operation at constant volumetric flow with no pressure drop
+  and no temperature gradients, ideal plug flow in the PFR, complete mixing in the CSTR and equal
+  volumes for the tanks in series. The Semenov model lumps the heat capacity, uses one zero-order
+  exothermic Arrhenius source with positive heat-release parameter `ψ` and linear Newton cooling,
+  and the Frank–Kamenetskii step linearizes only the Arrhenius exponent while keeping the factor
+  `exp θ`, giving the dimensionless residual `ψ * exp θ - θ`.
+- **Validity regime**: On the operating concentration interval the rate is positive, continuous
+  and strictly increasing; the first-order inlet concentration is normalized to one and the
+  conversion lies strictly between zero and one.
+- **Failure modes**: A non-positive rate makes the reciprocal-rate integral or the outlet-rate
+  quotient meaningless, and a non-monotone rate removes the strict-monotonicity hypothesis under
+  which the residence-time comparison is proved, so that argument no longer applies to it; the
+  failure does not by itself decide the inequality either way. A vanishing rate constant leaves the
+  first-order expressions undefined.
+- **Regime-independent results**: `tauPFR_lt_tauCSTR` holds for every positive, continuous,
+  strictly increasing rate on the interval, and the Semenov residual `ψ * exp θ - θ` is affine in
+  `ψ` at every temperature.
 -/
 
 namespace Chemlib.ChemicalEngineering.Reactors

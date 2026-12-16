@@ -2,7 +2,7 @@
 
 **English** | [中文主报告](./README.zh-CN.md)
 
-> **Formal Verification Scope**: Lean 4 + Mathlib · 10 modules · **239** verified public theorems · `standard_only` kernel axioms (`propext`, `Classical.choice`, `Quot.sound`) · zero `sorry`
+> **Formal Verification Scope**: Lean 4 + Mathlib · 10 modules · **240** catalog-registered verified public theorems (plus 3 parameter-witness theorems in source) · `standard_only` kernel axioms (`propext`, `Classical.choice`, `Quot.sound`) · zero `sorry`
 
 ---
 
@@ -168,7 +168,7 @@ Exchanging $k_{1+}^0 \leftrightarrow k_{2+}^0$ leaves both the closed-form numer
 $$j_V(c,\eta) = j_H(c,\eta), \qquad \alpha_{\mathrm{app},V}(c,\eta) = \alpha_{\mathrm{app},H}(c,\eta), \qquad \nu_{c,V}(c,\eta) = \nu_{c,H}(c,\eta)$$
 with identical high-$\eta$ `ElectrochemicalGrowth` limit $\alpha_{\mathrm{app}} \to 1/2$ (120 mV/dec), yet strictly complementary coverages separated across $1/2$:
 $$\theta_V(c,\eta) + \theta_H(c,\eta) = 1, \qquad \theta_V(c,\eta) < \frac{1}{2} < \theta_H(c,\eta)$$
-approaching $1/(M+1)$ vs. $M/(M+1)$ at $c = 1, \eta \to +\infty$. **No steady-state electrical measurement over $(c, \eta)$ can separate these two regimes: of the five tabulated observables ($\alpha_{\mathrm{app}}$, $\nu_c$, the high-$\eta$ $\alpha_{\mathrm{app}}$ limit, operating coverage $\theta$, and the equilibrium adsorption derivative peak height) only the operating coverage differs between the two regimes.** The five-observable table holds the peak *height* fixed at $1/4$ for both because at $c = 1$ both equilibrium isotherms are Langmuir-type ($g = 0$); by `FrumkinModel.frumkin_equilibrium_deriv_peak_eq_iff_eta` the peak is attained at $\eta = -\ln(cK_0)/f$, i.e. at $+\ln(M)/(2f)$ for the Volmer-RDS scan ($K_0 = 1/\sqrt{M}$) and at $-\ln(M)/(2f)$ for the Heyrovsky-saturation scan ($K_0 = \sqrt{M}$), so the peak *position* does differ once the equilibrium constant of the first step is resolved.
+approaching $1/(M+1)$ vs. $M/(M+1)$ at $c = 1, \eta \to +\infty$. **No steady-state polarization measurement determined solely by the current surface $j(c, \eta)$ and its derivatives can separate these two regimes: of the five tabulated observables ($\alpha_{\mathrm{app}}$, $\nu_c$, the high-$\eta$ $\alpha_{\mathrm{app}}$ limit, operating coverage $\theta$, and the equilibrium adsorption derivative peak height) only the operating coverage differs between the two regimes.** The five-observable table holds the peak *height* fixed at $1/4$ for both because at $c = 1$ both equilibrium isotherms are Langmuir-type ($g = 0$); by `FrumkinModel.frumkin_equilibrium_deriv_peak_eq_iff_eta` the peak is attained at $\eta = -\ln(cK_0)/f$, i.e. at $+\ln(M)/(2f)$ for the Volmer-RDS scan ($K_0 = 1/\sqrt{M}$) and at $-\ln(M)/(2f)$ for the Heyrovsky-saturation scan ($K_0 = \sqrt{M}$), so the peak *position* does differ once the equilibrium constant of the first step is resolved.
 
 ### Tier 2: Exact Finite-Point Multi-Way Collisions
 
@@ -185,6 +185,15 @@ Four analytical coverages are certified independently in `NonUniqueness.exact_co
 
 - **`NonUniqueness.cardinal_tafel_non_identifiable`**: For every $f > 0$, every experimental tolerance $\varepsilon > 0$, and every cardinal target $\alpha^* \in \{1/2, 1, 3/2, 2\}$, there exist two positive-current witnesses $w_1, w_2 : \text{MechanismWitness } f$ with strictly distinct `MechanismClass` such that $|\alpha_{\mathrm{app}}(w_i) - \alpha^*| < \varepsilon$.
 - **`NonUniqueness.localTafelSlope_not_unique_within_eps`**: Transfers the identical $\varepsilon$-precision non-identifiability directly to the voltage-per-decade local Tafel slope $b_{\mathrm{loc}}$ around $\Delta E_{\mathrm{dec}}/\alpha^*$.
+
+### Scope Calibration: Universal Theorems versus Protocol-Fixed Benchmarks
+
+The results collected above do not quantify over the same range, and the two families should be read separately.
+
+- **Universal statements.** `vh_duality_breaks_only_with_coverage` and its aggregate `equal_2d_currents_indistinguishable_by_alpha_and_order` quantify over **every** $c > 0$ and **every** $\eta \in \mathbb{R}$ at the **same** concentration and the **same** overpotential. They assert that the two thermodynamically consistent reversible mechanisms give identical current, apparent transfer coefficient and reaction order on the whole $(c,\eta)$ plane while their coverages stay complementary. The identity is formal: at the level of physical observables it is limited along the equilibrium zero-current curve $\eta = -\frac{\log c}{f}$ (a single point at fixed $c$, and a curve as $c > 0$ varies), where $j(c,\eta) = 0$ and the Lean derivative ratios carry no logarithmic-current interpretation (`Main.lean:179-182`). Away from that curve this is a statement about observables determined by the steady-state current surface $j(c,\eta)$ and its derivatives, not a claim that the two mechanism classes resist every possible measurement — the operating coverage separates them. `cardinal_tafel_non_identifiable` is universal in $\varepsilon$ but existential in its witnesses: for each cardinal value it exhibits **a** pair of distinct mechanisms inside an $\varepsilon$ window and asserts nothing about mechanisms outside that pair.
+- **Protocol-fixed results.** The collision table above and the separation results of §5.3 are stated for a **prescribed observation protocol**: a named finite point, or a named observable tuple evaluated at declared parameters, with the overpotential fixed at $\eta = 0$ for some witnesses and at $\eta = 5/f$ for others, and with the concentration held fixed in each scan. The collisions are therefore exact identities at those points rather than global surface identities, and different witnesses may sit at different overpotentials or concentrations. Likewise `benchmark_five_observable_separation` separates the **eight declared benchmark regimes** under the declared protocol for every $M > 1$ and $g > 0$; it does not separate arbitrary mechanisms, and `benchmark_minimal_separating_observable` records, for each degenerate cluster, which named coordinates collide and which single further coordinate already separates them (`Main.lean:687-700`); these are collisions and separations in the specified coordinates, and no global minimality over all observable sub-tuples is proved.
+
+Neither family extends past its hypotheses: the universal duality requires equal concentrations and equal overpotentials, and the benchmark separation requires the listed regimes and observables. Within those bounds the falsification rules of §5.1 apply as stated; no claim is made about mechanisms or observation protocols outside them.
 
 ---
 
@@ -207,7 +216,7 @@ Within explicit model domains and back-reaction budgets, [`EvidenceBounds.lean`]
 
 1. **No unique mechanism confirmation**: All four cardinal slopes are non-identifiable at arbitrary precision $\varepsilon > 0$ (`cardinal_tafel_non_identifiable`, `localTafelSlope_not_unique_within_eps`).
 2. **No proof of negligible precursor coverage**: Observing an exact two-state Tafel slope is consistent with a competing precursor intermediate occupying $\theta_1 = 2/3$ of all active sites (`MultistepModel.threeState_zero_slope_error_example`).
-3. **Even complete 2D $j(c,\eta)$ polarization surfaces + reaction orders cannot break coverage duality**: `EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order` and `vh_duality_breaks_only_with_coverage` prove that Volmer-RDS and Heyrovsky-saturation remain identically indistinguishable under all electrical steady-state observables.
+3. **Even complete 2D $j(c,\eta)$ polarization surfaces + reaction orders cannot break coverage duality**: `EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order` and `vh_duality_breaks_only_with_coverage` prove that Volmer-RDS and Heyrovsky-saturation remain identically indistinguishable under observables determined by the steady-state current surface $j(c,\eta)$ and its derivatives.
 
 ### 5.3 Five-Observable Pairwise Separation Across All 8 Benchmark Regimes
 
@@ -242,7 +251,7 @@ By `benchmark_minimal_separating_observable` and the targeted resolution theorem
 
 ### 6.1 Published Electrochemistry Insights vs. Machine-Verified Formalization
 
-The microkinetic models and physical questions formalized here draw on five foundational electrochemistry works, cleanly distinguished from the 239 Lean 4 theorems constructed and machine-checked in this library:
+The microkinetic models and physical questions formalized here draw on five foundational electrochemistry works, cleanly distinguished from the 240 catalog-registered Lean 4 theorems constructed and machine-checked in this library:
 
 1. **Shinagawa, T., Garcia-Esparza, A. T. & Takanabe, K.** *Insight on Tafel slopes from a microkinetic analysis of aqueous electrocatalysis for energy conversion.* **Scientific Reports** 5, 13801 (2015).
    - *Literature insight*: Coverage-dependent transitions across 30 / 40 / 60 / 120 mV/dec in HER/OER microkinetics and the emergence of 120 mV/dec under Heyrovsky saturation.
@@ -275,8 +284,8 @@ All 10 modules compile under Lean 4 with zero `sorry` and audit cleanly to Lean'
 | 7 | [`AssumptionLedger.lean`](./AssumptionLedger.lean) | Synthesis | 12 typed assumption predicates, sufficiency bounds, consistent positive-$\eta$ windows, removal theorems | 21 | `standard_only` |
 | 8 | [`NonUniqueness.lean`](./NonUniqueness.lean) | Synthesis | Reversible VH 2D duality, 120/60/40 mV/dec exact 3-way collisions, 4-cardinal $\varepsilon$-non-identifiability | 18 | `standard_only` |
 | 9 | [`EvidenceBounds.lean`](./EvidenceBounds.lean) | Synthesis | Irreversible & reversible-adjusted falsification bounds, 2D indistinguishability, orthogonal separation lemmas | 24 | `standard_only` |
-| 10 | [`Main.lean`](./Main.lean) | Entrypoint | Grounded 5-observable 8-regime separation, minimal separating observables, master evidence summary | 9 | `standard_only` |
-| | **Total** | | **Complete Tafel Identifiability Formalization** | **239** | **100% `standard_only`** |
+| 10 | [`Main.lean`](./Main.lean) | Entrypoint | Grounded 5-observable 8-regime separation, minimal separating observables, master evidence summary | 10 | `standard_only` |
+| | **Total** | | **Complete Tafel Identifiability Formalization** (240 catalog-registered theorems across 10 modules; 3 additional parameter-witness theorems in source) | **240** | **100% `standard_only`** |
 
 **Reproducible build and axiom-audit commands** (from repository root):
 
@@ -298,7 +307,7 @@ scripts/verify_axioms.sh --profile standard_only \
   Chemlib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
 ```
 
-> Note: `scripts/verify_axioms.sh --profile standard_only <Module> <Decl1> [Decl2 ...]` audits explicitly named declarations defined in `<Module>`; running the same command per submodule over all public theorems reproduces the full 239-theorem `standard_only` audit.
+> Note: `scripts/verify_axioms.sh --profile standard_only <Module> <Decl1> [Decl2 ...]` audits explicitly named declarations defined in `<Module>`; running the same command per submodule over all catalog-registered public theorems reproduces the full 240-theorem `standard_only` audit.
 
 ---
 

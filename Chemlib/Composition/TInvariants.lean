@@ -16,6 +16,21 @@ of the consistency criterion.
 
 Reference: T. Murata, *Petri nets: properties, analysis and applications*,
 Proceedings of the IEEE 77 (1989), 541–580.
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; a Petri net `N : Net P T` over finite
+  place and transition types supplies the incidence matrix, and firing sequences supply the
+  reachability data.
+- **Physical idealizations**: A marking changes by firing a transition at its input places, so the
+  signed change of an executable word is the incidence matrix applied to the word's counts.
+- **Validity regime**: Finite types with decidable transition equality; the consistency criteria
+  are stated for integer and for rational kernel vectors.
+- **Failure modes**: The state equation constrains but does not determine reachability; only
+  nonnegative kernel vectors are realized by cycles, and the realization starts from the marking
+  that reserves the whole input of the word.
+- **Regime-independent results**: `stateEquation` and `cycle_isTInvariant` link firing sequences to
+  the incidence matrix, and `isTSemiflow_iff_nonempty_cycle` turns semiflows into nonempty cycles.
 -/
 
 namespace Chemlib.Composition.TInvariants

@@ -527,4 +527,11 @@ theorem modelAssumptions_nonempty :
   rintro ⟨⟩ ⟨⟩
   exact ⟨.nil (), by simp [Walk.Positive]⟩
 
+theorem twoState_generator : IsGenerator (!![-2, 2; 1, -1] : Matrix (Fin 2) (Fin 2) ℝ) := by
+  constructor
+  · intro i
+    fin_cases i <;> norm_num [Fin.sum_univ_two]
+  · intro i j h
+    fin_cases i <;> fin_cases j <;> norm_num at *
+
 end Chemlib.Dynamics.DetailedBalance

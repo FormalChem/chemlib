@@ -11,11 +11,20 @@ import Mathlib.Algebra.BigOperators.Field
 
 ## ModelAssumptions
 
-The canonical ensemble has finitely many microstates and at least one microstate.
-Each microstate has a fixed real energy, and multiple states may have the same energy.
-Temperature is positive, volume is fixed, and units are chosen so that `k_B = 1`
-and `β = 1 / T`. The Gibbs inequality compares a probability distribution (which
-may vanish on some states) with a strictly positive probability distribution.
+- **Premise structure**: No `ModelAssumptions` structure; a finite nonempty microstate type `ι`, a
+  real energy function `E` and a positive inverse temperature `β` supply the hypotheses.
+- **Physical idealizations**: Canonical ensemble at fixed volume with units chosen so that
+  `k_B = 1` and `β = 1/T`; microstates carry only the Boltzmann weight, and energies may coincide.
+- **Validity regime**: At least one microstate and `β > 0`, which makes the partition function
+  positive; the Gibbs inequality compares an arbitrary probability distribution with a strictly
+  positive one.
+- **Failure modes**: The partition function `Z = ∑ i, exp (-(β * E i))` is strictly positive for
+  every real `β`, and at `β = 0` it equals the number of microstates; what fails outside `β > 0` is
+  the interpretation as a positive absolute temperature, and the free energy `-(1/β) log Z` remains
+  undefined at `β = 0`.
+- **Regime-independent results**: `boltz_sum_one` and `boltz_ratio` follow from the partition
+  function alone for every positive `β`, and `entropy_eq_beta_energy_sub_logZ` relates entropy,
+  energy and the partition function.
 -/
 
 noncomputable section

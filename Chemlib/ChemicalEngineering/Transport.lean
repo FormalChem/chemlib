@@ -12,12 +12,20 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 
 ## ModelAssumptions
 
-An isothermal slab or sphere supports a first-order irreversible reaction with constant
-rate constant and effective diffusivity. Diffusion is Fickian and quasi-steady. The catalyst
-retains its activity, and the surface concentration equals the bulk concentration (negligible
-external mass-transfer resistance). The Thiele modulus uses the slab half-thickness or the
-sphere radius as its length scale. Its physical domain is strictly positive, with the
-small-modulus limit taken from the right.
+- **Premise structure**: No `ModelAssumptions` structure; each effectiveness factor is a function
+  of the Thiele modulus `φ` alone, with the slab half-thickness or the sphere radius as the length
+  scale.
+- **Physical idealizations**: Isothermal first-order irreversible reaction with constant rate
+  constant and effective diffusivity, Fickian quasi-steady diffusion, undiminished activity and
+  negligible external mass-transfer resistance.
+- **Validity regime**: Strictly positive Thiele modulus, with the small-modulus limit taken from
+  the right.
+- **Failure modes**: At a vanishing modulus both expressions are ratios of vanishing quantities and
+  need their limits; non-isothermal operation or strong external resistance invalidates the
+  single-parameter reduction.
+- **Regime-independent results**: `etaSphere_eq_frac` together with `etaSlab_pos`, `etaSlab_lt_one`,
+  `etaSphere_pos` and `etaSphere_lt_one` follow from the hyperbolic definitions for every positive
+  modulus.
 -/
 
 namespace Chemlib.ChemicalEngineering.Transport

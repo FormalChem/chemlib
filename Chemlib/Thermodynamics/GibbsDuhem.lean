@@ -172,5 +172,22 @@ def freeEnergyPotential (L : LocalDetailedBalance N K) (Φ : (X → ℝ) → ℝ
   gradient _ hx := (freeEnergy_hasFDerivAt L Φ hΦ hμ hx).hasFDerivWithinAt
 
 end FreeEnergy
+
+theorem extensiveOn_witness :
+    ExtensiveOn (fun x : State Unit => x.1 - x.2.1 + 2 * x.2.2 ())
+      {x | 0 < x.1 ∧ 0 < x.2.1 ∧ 0 < x.2.2 ()} := by
+  constructor
+  · have hs : Continuous (fun x : State Unit => x.1) := continuous_fst
+    have hv : Continuous (fun x : State Unit => x.2.1) := continuous_snd.fst
+    have hn : Continuous (fun x : State Unit => x.2.2 ()) :=
+      (continuous_apply ()).comp continuous_snd.snd
+    have h0 : Continuous (fun _ : State Unit => (0 : ℝ)) := continuous_const
+    exact (isOpen_lt h0 hs).inter ((isOpen_lt h0 hv).inter (isOpen_lt h0 hn))
+  · rintro x ⟨hs, hv, hn⟩ a ha
+    exact ⟨mul_pos ha hs, mul_pos ha hv, mul_pos ha hn⟩
+  · intro x _ a _
+    change a * x.1 - a * x.2.1 + 2 * (a * x.2.2 ()) = _
+    ring
+
 end
 end Chemlib.Thermodynamics.GibbsDuhem

@@ -12,6 +12,11 @@ import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 /-!
 # Nonuniqueness of mechanisms inferred from Tafel observables
 
+The reversible Volmer–Heyrovsky pair has the same current at every common overpotential
+and positive concentration, with distinct coverages. The finite benchmark results instead
+specify one observation point per witness. Agreement in slope there need not persist
+when both mechanisms are evaluated at a common point.
+
 ## ModelAssumptions
 
 - **Premise structure**: `MechanismWitness` (7 local fields — `kind`, `current`, `η`,
@@ -58,6 +63,8 @@ local instance decidableEqMechanismClass : DecidableEq MechanismClass := by
     | exact isTrue rfl
     | exact isFalse (fun h => nomatch h)
 
+/-! ## Reversible duality at a common concentration and overpotential -/
+
 section Duality
 
 variable (f M : ℝ) (hf : 0 < f) (hM : 1 < M)
@@ -86,6 +93,7 @@ theorem vhDualityHeyrovskySat_consistent : VHParams.ThermodynamicallyConsistent 
   exact ⟨one_pos, by simp [vhDualityHeyrovskySat, vhDualityVolmer,
     Real.mul_self_sqrt (by linarith : 0 ≤ M)]⟩
 
+/-- The paired parameter choices give identical currents for all shared `c > 0` and `η`. -/
 theorem vhDuality_current_eq (c : ℝ) (hc : 0 < c) (η : ℝ) :
     vhSteadyCurrent V c η = vhSteadyCurrent H c η := by
   rw [vhSteadyCurrent_eq_closed_form V hc, vhSteadyCurrent_eq_closed_form H hc]
@@ -179,6 +187,8 @@ theorem vhDuality_highEta_limits :
       apparentAlpha_vhSteadyCurrent_tendsto_atTop H (vhDualityHeyrovskySat_consistent f M hf hM)
 
 end Duality
+
+/-! ## Benchmark collisions at specified observation points -/
 
 /-- A positive current and its exact logarithmic response at a finite point. -/
 def AtAlpha (f : ℝ) (j : ℝ → ℝ) (η α : ℝ) : Prop :=
@@ -277,7 +287,8 @@ private theorem temkinPoints :
     positivity
   · exact mul_pos (mul_pos (by norm_num) (bvForward_pos one_pos _ _ _)) ha
 
-/-- In this EC example the kinetic response is 3/4 and the limiting current is 1/3. -/
+/-- The forward branch is sampled at zero and the other curves at `5/f`. The EC kinetic
+response is 3/4 and the limiting current is 1/3. -/
 theorem exact_120_three_way_collision :
     let p := temkinParams hf
     let jk := ecIrrev2Current (ecTransportParams hf) 1
@@ -310,6 +321,7 @@ theorem exact_120_three_way_collision :
       hα, show ecIrrev2Current p 1 (5/f) = 1/6 from hk, hL]
     norm_num
 
+/-- The ideal VT point at zero and two Frumkin points at `5/f` share a coefficient. -/
 theorem exact_60_three_way_collision :
     let p := temkinParams hf
     AtAlpha f (vtQECurrent 1 1 1 f) 0 1 ∧
@@ -317,6 +329,7 @@ theorem exact_60_three_way_collision :
     AtAlpha f (frumkinVHCurrent p 1 (1/2) 1) (5/f) 1 := by
   exact ⟨by convert vtPoint hf 1 one_pos using 1; norm_num, (temkinPoints hf).2⟩
 
+/-- All three examples here use unit concentration and zero overpotential. -/
 theorem exact_40_three_way_collision :
     let p := twoStateCollisionParams hf 1 one_pos 1 (by decide)
     let v := vhCollisionParams hf
@@ -402,7 +415,9 @@ private def pointWitness {f η α : ℝ} {j : ℝ → ℝ} {k : MechanismClass}
     (h : MechanismRealization f k j η) (hp : AtAlpha f j η α) : MechanismWitness f :=
   ⟨k, j, η, hp.1, α, hp.2, h⟩
 
-/-- Two mechanism classes can each approach the same target coefficient within tolerance. -/
+/-- Both witnesses approach the same coefficient within tolerance. Each has its own
+overpotential and its current curve incorporates the concentration specified by the realization.
+The definition imposes no equality of operating points or entire current curves. -/
 def CollisionWithin (f target ε : ℝ) (k₁ k₂ : MechanismClass) : Prop :=
   ∃ w₁ w₂ : MechanismWitness f, w₁.kind = k₁ ∧ w₂.kind = k₂ ∧
     |apparentAlpha f w₁.current w₁.η - target| < ε ∧
@@ -486,6 +501,7 @@ private theorem distinct_of_collision {target : ℝ} {a b : MechanismClass}
   exact ⟨u, v, hu ▸ hv ▸ hab, hnear⟩
 
 include hf hε in
+/-- For each target the two benchmark observations may occur at different overpotentials. -/
 theorem cardinal_tafel_non_identifiable (target : ℝ)
     (ht : target ∈ ({1/2, 1, 3/2, 2} : Finset ℝ)) :
     ∃ w₁ w₂ : MechanismWitness f, w₁.kind ≠ w₂.kind ∧

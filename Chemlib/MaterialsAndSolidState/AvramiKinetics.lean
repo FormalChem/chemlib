@@ -262,6 +262,26 @@ theorem modelAssumptions_bridge {d : ℕ} {I c v : ℝ} {X : ℝ → ℝ}
 
 end
 
+/-- Unit nucleation rate and radial speed for three-dimensional spherical growth. -/
+theorem spherical_growth_modelAssumptions_witness :
+    ModelAssumptions 3 1 (4 * Real.pi / 3) 1
+      (fun t => 1 - Real.exp (-(Real.pi / 3) * t ^ 4)) := by
+  refine ⟨one_pos, by positivity, one_pos, by simp, ?_⟩
+  have hvol : extendedVolume 3 1 (4 * Real.pi / 3) 1 =
+      fun t => Real.pi / 3 * t ^ 4 := by
+    funext t
+    rw [extendedVolume_eq]
+    congr 1
+    norm_num [rateConstant]
+    ring
+  intro t _
+  have hd := ((hasDerivAt_id' t).fun_pow 4).const_mul (Real.pi / 3)
+  rw [hvol, hd.deriv]
+  simp only [neg_mul]
+  apply (hd.neg.exp.const_sub 1).hasDerivWithinAt.congr_deriv
+  simp only [Pi.neg_apply]
+  ring
+
 theorem modelAssumptions_nonempty : ModelAssumptions 0 1 1 1 (fun t => 1 - Real.exp (-t)) := by
   refine ⟨zero_lt_one, zero_lt_one, zero_lt_one, by simp, ?_⟩
   have hvol : extendedVolume 0 1 1 1 = id := by

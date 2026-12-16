@@ -65,6 +65,10 @@ def netAnodicCurrent (k0 alpha f eta : ℝ) : ℝ :=
   Chemlib.Electrochemistry.bvForward k0 alpha f eta -
     Chemlib.Electrochemistry.bvReverse k0 alpha f eta
 
+/-- The Tafel analysis uses the same signed net current as the Butler–Volmer law. -/
+theorem netAnodicCurrent_eq_bvCurrent (k0 alpha f eta : ℝ) :
+    netAnodicCurrent k0 alpha f eta = Chemlib.Electrochemistry.bvCurrent k0 alpha f eta := rfl
+
 /-- Exchange current recovered from the intercept of the Tafel line at zero overpotential. -/
 noncomputable def exchangeCurrentFromIntercept (iRef b : ℝ) : ℝ := iRef * Real.exp b
 

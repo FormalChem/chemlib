@@ -62,6 +62,42 @@ def verify(groups, env, mode="standard_only", active=None):
         print(result.stdout.strip())
 
 
+ALL_DECLARATIONS = r"""
+import Lean
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut checked := 0
+  for (name, info) in env.constants.map₁ do
+    let some idx := env.getModuleIdxFor? name | continue
+    unless (`Chemlib).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
+    match info with
+    | .axiomInfo _ => throwError "forbidden axiom {name}"
+    | .thmInfo _ | .defnInfo _ | .opaqueInfo _ => pure ()
+    | _ => continue
+    if isPrivateName name then continue
+    for ax in ← collectAxioms name do
+      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+        throwError "{name} depends on forbidden axiom {ax}"
+    checked := checked + 1
+  IO.println s!"all_chemlib: {checked} declarations"
+"""
+
+
+def verify_all_chemlib(modules, env):
+    """Reject local axioms and check public theorems, definitions and opaques by owner."""
+    modules = sorted(set(modules))
+    require(modules and all(m.startswith("Chemlib.") for m in modules), "invalid Chemlib modules")
+    imports = "".join(f"import {m}\n" for m in modules)
+    result = subprocess.run(["lean", "--stdin"], input=imports + ALL_DECLARATIONS,
+                            env=env, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    match = re.fullmatch(r"all_chemlib: ([1-9]\d*) declarations", result.stdout.strip())
+    require(result.returncode == 0 and match and int(match[1]) >= len(modules),
+            result.stdout or "incomplete Chemlib declaration check")
+    print(result.stdout.strip())
+
+
 PREMISES = r"""
 import Lean
 open Lean Elab Command in

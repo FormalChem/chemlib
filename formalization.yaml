@@ -40,6 +40,8 @@ entries:
     declarations:
     - Chemlib.Meta.isKernelVerified_proved_standard
     - Chemlib.Meta.isKernelVerified_pending_false
+    - Chemlib.Meta.isDeclaredStandardProved_iff
+    - Chemlib.Meta.isDeclaredStandardProved_megatheorems_false
 - id: CORE-FOUND-01
   title: SI quantities, dimensions and defining constants
   domain: Foundations
@@ -66,6 +68,35 @@ entries:
     - Chemlib.Foundations.Units.Quantity.mul_value
     - Chemlib.Foundations.Units.Quantity.div_value
     - Chemlib.Foundations.Units.Quantity.add_sub_cancel
+    - Chemlib.Foundations.Units.pressure_add_volume
+    - Chemlib.Foundations.Units.amount_add_molarVolume
+    - Chemlib.Foundations.Units.amount_add_molarEntropy_add_temperature
+    - Chemlib.Foundations.Units.dimensionless_sub_frequency
+    - Chemlib.Foundations.Units.entropy_add_temperature
+    - Chemlib.Foundations.Units.molarEntropy_add_temperature
+    - Chemlib.Foundations.Units.molarEnergy_sub_molarEnergy
+    - Chemlib.Foundations.Units.molarEnergy_sub_molarCharge
+    - Chemlib.Foundations.Units.reciprocalAmount_add_energy
+- id: CORE-FOUND-02
+  title: Dimensionally typed restatements of core physical laws
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/DimensionalLaws.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.DimensionalLaws
+    declarations:
+    - Chemlib.Foundations.DimensionalLaws.idealGas_iff
+    - Chemlib.Foundations.DimensionalLaws.idealGas_iff_molar
+    - Chemlib.Foundations.DimensionalLaws.idealGas_of_idealVapourAt
+    - Chemlib.Foundations.DimensionalLaws.halfLife_iff
+    - Chemlib.Foundations.DimensionalLaws.molarActivationRatio_eq_particle
+    - Chemlib.Foundations.DimensionalLaws.arrheniusRate_value
+    - Chemlib.Foundations.DimensionalLaws.thermalPotential_div_eq_nernstSlope
+    - Chemlib.Foundations.DimensionalLaws.nernst_eq
+    - Chemlib.Foundations.DimensionalLaws.modelAssumptions_nonempty
+    - Chemlib.Foundations.DimensionalLaws.modelAssumptions_bridge
 - id: M1-Network
   title: Finite reaction networks
   domain: Kinetics
@@ -123,10 +154,16 @@ entries:
   verified_declarations:
   - module: Chemlib.Electrochemistry.ButlerVolmer
     declarations:
-    - Chemlib.Electrochemistry.hasDerivAt_real_exp
     - Chemlib.Electrochemistry.bvForward_pos
     - Chemlib.Electrochemistry.bvReverse_pos
     - Chemlib.Electrochemistry.bv_ratio
+    - Chemlib.Electrochemistry.bvCurrent_zero
+    - Chemlib.Electrochemistry.bvCurrent_eq_zero_iff
+    - Chemlib.Electrochemistry.bvCurrent_strictMono
+    - Chemlib.Electrochemistry.hasDerivAt_bvCurrent_zero
+    - Chemlib.Electrochemistry.bvCurrent_anodic_rel_error
+    - Chemlib.Electrochemistry.modelAssumptions_bridge
+    - Chemlib.Electrochemistry.modelAssumptions_nonempty
 - id: M1-Flow
   title: Forward trajectories and convergence
   domain: Dynamics
@@ -280,7 +317,6 @@ entries:
     - Chemlib.AnalyticalChemistry.AcidBase.hasDerivAt_hOfPH
     - Chemlib.AnalyticalChemistry.AcidBase.cbExactOfH_iff_chargeBalance
     - Chemlib.AnalyticalChemistry.AcidBase.henderson_hasselbalch
-    - Chemlib.AnalyticalChemistry.AcidBase.hendersonHasselbalch
     - Chemlib.AnalyticalChemistry.AcidBase.hasDerivAt_cbAcidPairOfPH
     - Chemlib.AnalyticalChemistry.AcidBase.hasDerivAt_cbExactOfPH
     - Chemlib.AnalyticalChemistry.AcidBase.vanSlykeFull_pos
@@ -589,6 +625,7 @@ entries:
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.adiabaticT_strictAnti
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.carnot_efficiency_le
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.carnot_reversible_eq
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.carnot_efficiency_le_of_clausius
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.meanN_hasDerivAt
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_nonneg
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_eq_zero_iff
@@ -901,6 +938,7 @@ entries:
     - Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti
     - Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_add
     - Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
+    - Chemlib.OrganicAndInorganic.HammettEquation.nontrivial_modelAssumptions_witness
 - id: M4-W2-RotationalSpectrum
   title: Rigid rotor rotational spectrum, line spacing and intensity envelope
   domain: SpectroscopyAndPhotochemistry
@@ -1082,6 +1120,7 @@ entries:
     - Chemlib.Electrochemistry.TafelKinetics.tafelLine_decade_shift_iff
     - Chemlib.Electrochemistry.TafelKinetics.exchangeCurrentFromIntercept_eq
     - Chemlib.Electrochemistry.TafelKinetics.tafelRelativeError_le
+    - Chemlib.Electrochemistry.TafelKinetics.netAnodicCurrent_eq_bvCurrent
     - Chemlib.Electrochemistry.TafelKinetics.modelAssumptions_nonempty
 - id: M4-W3-DeterminantExpansion
   title: Laplace expansion and cofactor identities for determinants
@@ -1108,6 +1147,7 @@ entries:
     - Chemlib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_spin_blocks
     - Chemlib.QuantumChemistry.DeterminantExpansion.overlapMatrix_det_eq
     - Chemlib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_linear_dependent_orbitals
+    - Chemlib.QuantumChemistry.DeterminantExpansion.modelAssumptions_bridge
     - Chemlib.QuantumChemistry.DeterminantExpansion.modelAssumptions_nonempty
 - id: M4-W3-StoichiometricMonoid
   title: Stoichiometry as a monoid homomorphism on free commutative monoids
@@ -1507,6 +1547,7 @@ entries:
     - Chemlib.Composition.PetriNet.reaction_incidence_column
     - Chemlib.Composition.PetriNet.reaction_reachable_mem_stoichSubspace
     - Chemlib.Composition.PetriNet.modelAssumptions_nonempty
+    - Chemlib.Composition.PetriNet.nontrivial_modelAssumptions_witness
 - id: M4-W5-WiringDiagrams
   title: Wiring diagrams and operadic interconnection
   domain: Composition
@@ -1662,6 +1703,7 @@ entries:
     - Chemlib.Kinetics.FirstOrderRateLaws.half_life_independent_of_initial
     - Chemlib.Kinetics.FirstOrderRateLaws.concentration_after_n_half_lives
     - Chemlib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius
+    - Chemlib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius_of_pos_temp
     - Chemlib.Kinetics.FirstOrderRateLaws.modelAssumptions_nonempty
 - id: M4-W5-DulongPetit
   title: Dulong-Petit law and its classical limit
@@ -2027,6 +2069,7 @@ entries:
     - Chemlib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine
     - Chemlib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_slope
     - Chemlib.MaterialsAndSolidState.AvramiKinetics.modelAssumptions_nonempty
+    - Chemlib.MaterialsAndSolidState.AvramiKinetics.spherical_growth_modelAssumptions_witness
 - id: M4-W10-BornLandeLattice
   title: Born-Lande lattice energy and bulk modulus
   domain: MaterialsAndSolidState
@@ -2313,6 +2356,7 @@ entries:
     - Chemlib.Foundations.MatrixTree.laplacian_hermitian
     - Chemlib.Foundations.MatrixTree.treeCount_eq_eigenvalue_product
     - Chemlib.Foundations.MatrixTree.modelAssumptions_nonempty
+    - Chemlib.Foundations.MatrixTree.nontrivial_modelAssumptions_witness
 - id: M4-W9-PerronFrobenius
   title: Perron-Frobenius theorem for nonnegative matrices
   domain: Foundations
@@ -2440,6 +2484,11 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.kinetic_energy_decoupled
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.potential_energy_decoupled
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.force_orthogonal_rigid
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.inverse_mass_force_mem_vibrationalSubspace
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.force_mem_vibrationalSubspace_of_equal_mass
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.mode_mem_vibrationalSubspace
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_modelAssumptions_witness
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modelAssumptions_nonempty
 - id: M4-W9-ActivityCoefficients
   title: Activities, activity coefficients and Henry's law in non-ideal mixtures
@@ -2980,6 +3029,8 @@ entries:
     - Chemlib.QuantumChemistry.BrillouinTheorem.singles_linear_contribution
     - Chemlib.QuantumChemistry.BrillouinTheorem.singles_second_order
     - Chemlib.QuantumChemistry.BrillouinTheorem.model_nonempty
+    - Chemlib.QuantumChemistry.BrillouinTheorem.singles_second_order_nondegenerate
+    - Chemlib.QuantumChemistry.BrillouinTheorem.nontrivial_hf_modelAssumptions_witness
     - Chemlib.QuantumChemistry.BrillouinTheorem.modelAssumptions_nonempty
 - id: M5-W19-BubbleDewPoint
   title: Bubble and dew points of ideal mixtures

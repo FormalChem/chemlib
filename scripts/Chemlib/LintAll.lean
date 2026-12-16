@@ -47,6 +47,7 @@ import Chemlib.Electrochemistry.TafelKinetics
 import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
 import Chemlib.Foundations.CourantFischer
+import Chemlib.Foundations.DimensionalLaws
 import Chemlib.Foundations.Farkas
 import Chemlib.Foundations.JensenConvexity
 import Chemlib.Foundations.LatticeClosureIteration

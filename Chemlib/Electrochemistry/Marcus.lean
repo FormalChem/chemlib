@@ -22,6 +22,23 @@ force is the negative of the standard reaction free energy. The cross relation a
 an arithmetic mean for the reorganization energy and a geometric mean for the prefactor.
 
 Reference: R. A. Marcus, Rev. Mod. Phys. 65 (1993), 599–610, Eqs. (5a,b), (9), (10).
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the parameters are the shared force
+  constant `k > 0`, distinct minima `qR ≠ qP`, reorganization energy `lam > 0`, thermal energy
+  `kBT > 0` and prefactor `A > 0`.
+- **Physical idealizations**: Reactant and product diabatic surfaces are parabolas of equal
+  curvature, the transition state is their crossing at zero electronic coupling, and the driving
+  force is minus the standard reaction free energy.
+- **Validity regime**: Positive stiffness, reorganization energy and thermal energy with distinct
+  minima, so that the crossing coordinate and the barrier are defined.
+- **Failure modes**: Coincident minima give zero reorganization energy and a vanishing
+  denominator; in the inverted region the barrier rises again, so the rate is not monotone in the
+  driving force.
+- **Regime-independent results**: `marcusBarrier_from_parabolas` derives the barrier from the
+  parabola crossing, and `transferCoeff_mem_Ioo_iff` places the transfer coefficient in `(0,1)`
+  exactly when `|ΔG°| < lam`.
 -/
 
 namespace Chemlib.Electrochemistry.Marcus

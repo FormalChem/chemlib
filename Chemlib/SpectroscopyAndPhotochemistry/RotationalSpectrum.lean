@@ -12,10 +12,12 @@ import Mathlib.Tactic
 /-!
 # Rigid rotor rotational spectrum: line spacing and intensity envelope
 
-A rigid linear rotor has rotational energies `B J (J+1)`. The selection rule `ΔJ = ±1` is
-adopted rather than derived from electric-dipole matrix elements, and the line intensity is
-the degeneracy-weighted Boltzmann population `(2J+1) exp(-E_J / kT)` of the lower level.
-With these conventions the lines are equally spaced by `2B`. The continuous intensity
+**Population proxy.** `lineIntensity` models only the degeneracy-weighted lower-level
+Boltzmann population `(2J+1) exp(-E_J / kT)`. It omits transition dipole matrix elements
+and frequency factors. All intensity ratios and peak locations below refer to this proxy.
+
+A rigid linear rotor has rotational energies `B J (J+1)`. The assumed selection rule
+`ΔJ = ±1` gives equally spaced lines separated by `2B`. The continuous intensity
 envelope is increasing on `[0, max 0 J*]` and decreasing on `[max 0 J*, ∞)` for every
 positive `B` and `kT`, where `J* = (√(2kT/B) - 1)/2`; writing the peak as `max 0 J*` also
 covers the case in which the continuous maximum lies at negative `J`, outside the physical
@@ -68,7 +70,8 @@ noncomputable def linePosition (B J : ℝ) : ℝ := energy B (J + 1) - energy B 
 /-- Separation between consecutive lines of the rigid rotor spectrum. -/
 noncomputable def lineSpacing (B : ℝ) : ℝ := 2 * B
 
-/-- Boltzmann-weighted intensity of the absorption line originating at `J`. -/
+/-- Intensity proxy given by the degeneracy-weighted lower-level Boltzmann population at `J`.
+It omits transition dipole matrix elements and frequency factors. -/
 noncomputable def lineIntensity (B kT J : ℝ) : ℝ :=
   (2 * J + 1) * Real.exp (-(energy B J) / kT)
 

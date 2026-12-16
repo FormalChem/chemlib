@@ -251,4 +251,8 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions
   rw [A.fderiv, B.fderiv]
   norm_num [A, B]
 
+theorem coexistenceAt_witness : CoexistenceAt ⟨Prod.snd, fun z => z.2 + z.2 - z.1⟩ id 1 := by
+  obtain ⟨m⟩ := modelAssumptions_nonempty
+  exact m.toCoexistenceAt
+
 end Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron

@@ -303,4 +303,7 @@ end
 theorem modelAssumptions_nonempty : ModelAssumptions ⟨1, 1, 1, 1⟩ :=
   ⟨Nat.zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩
 
+theorem solid_witness : ∃ s : Solid, ModelAssumptions s :=
+  ⟨_, modelAssumptions_nonempty⟩
+
 end Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity

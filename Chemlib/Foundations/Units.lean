@@ -9,6 +9,18 @@ import Mathlib.Algebra.Group.Pi.Basic
 
 /-!
 # Base dimensions and units
+
+## ModelAssumptions
+
+- **Premise structure**: `Quantity d` pairs a real magnitude with a dimension index consisting
+  of seven rational SI base exponents. No separate physical state is required.
+- **Physical idealizations**: Magnitudes use coherent SI units and exact defining constants.
+- **Validity regime**: Products and quotients add and subtract exponents. Addition and
+  subtraction require equal dimensions. Casts preserve numerical values.
+- **Failure modes**: Matching dimensions cannot detect inconsistent unit scales, a zero
+  denominator or a physically inadmissible temperature.
+- **Regime-independent results**: Dimension identities and the positivity of the defining
+  constants are independent of any constitutive law.
 -/
 
 namespace Chemlib.Foundations.Units
@@ -28,6 +40,14 @@ def base (b : BaseDimension) : Dimension := fun i => if i = b then 1 else 0
 
 /-- Dimension of cubed length. -/
 def Volume : Dimension := 3 • base .length
+/-- A pure number. -/
+def Dimensionless : Dimension := 0
+/-- Force per area. -/
+def Pressure : Dimension := base .mass - base .length - 2 • base .time
+/-- Inverse time. -/
+def Frequency : Dimension := -base .time
+/-- Volume per amount of substance. -/
+def MolarVolume : Dimension := Volume - base .amount
 /-- Amount of substance per volume. -/
 def Concentration : Dimension := base .amount - Volume
 /-- Concentration change per unit time. -/
@@ -98,6 +118,40 @@ theorem electricPotential_add_charge : ElectricPotential + (base .current + base
   funext i
   simp [ElectricPotential, MolarEnergy, sub_eq_add_neg]
   ring
+
+theorem pressure_add_volume : Pressure + Volume = Energy := by
+  funext i
+  simp [Pressure, Volume, Energy, sub_eq_add_neg]
+  ring
+
+theorem amount_add_molarVolume : base .amount + MolarVolume = Volume := by
+  rw [add_comm, MolarVolume, sub_add_cancel]
+
+theorem amount_add_molarEntropy_add_temperature :
+    base .amount + MolarEntropy + base .temperature = Energy := by
+  rw [add_comm (base .amount), MolarEntropy, sub_add_cancel, Entropy, sub_add_cancel]
+
+theorem dimensionless_sub_frequency : Dimensionless - Frequency = base .time := by
+  rw [Dimensionless, Frequency, zero_sub, neg_neg]
+
+theorem entropy_add_temperature : Entropy + base .temperature = Energy :=
+  sub_add_cancel _ _
+
+theorem molarEntropy_add_temperature : MolarEntropy + base .temperature = MolarEnergy := by
+  rw [MolarEntropy, sub_add_eq_add_sub, entropy_add_temperature]
+  rfl
+
+theorem molarEnergy_sub_molarEnergy : MolarEnergy - MolarEnergy = Dimensionless :=
+  sub_self _
+
+theorem molarEnergy_sub_molarCharge : MolarEnergy - MolarCharge = ElectricPotential := by
+  funext i
+  simp [MolarEnergy, MolarCharge, Charge, ElectricPotential, sub_eq_add_neg]
+  ring
+
+theorem reciprocalAmount_add_energy : ReciprocalAmount + Energy = MolarEnergy := by
+  change -base .amount + Energy = Energy - base .amount
+  rw [sub_eq_add_neg, add_comm]
 
 theorem reciprocalAmount_add_entropy : ReciprocalAmount + Entropy = MolarEntropy := by
   rw [ReciprocalAmount, MolarEntropy, sub_eq_add_neg, add_comm]

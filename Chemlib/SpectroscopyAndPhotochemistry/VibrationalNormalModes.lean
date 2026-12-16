@@ -356,6 +356,52 @@ structure ModelAssumptions (N : ℕ) where
   force : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ
   force_psd : force.PosSemidef
 
+/-- Rigid translations and rotations are zero modes of the Cartesian Hessian. -/
+structure IsolatedMoleculeAssumptions (N : ℕ) extends ModelAssumptions N where
+  rigid_zero : ∀ u ∈ rigidSubspace position, force *ᵥ u = 0
+
+namespace IsolatedMoleculeAssumptions
+
+variable (M : IsolatedMoleculeAssumptions N)
+
+/-- Symmetry annihilates the mixed force term in either order. -/
+theorem force_orthogonal_rigid (v : Cartesian N) {u : Cartesian N}
+    (hu : u ∈ rigidSubspace M.position) : u ⬝ᵥ (M.force *ᵥ v) = 0 := by
+  rw [dotProduct_mulVec, ← mulVec_transpose, M.force_psd.isHermitian.isSymm.eq,
+    M.rigid_zero u hu, zero_dotProduct]
+
+/-- The mass-inverted force maps every displacement into the vibrational space. -/
+theorem inverse_mass_force_mem_vibrationalSubspace (v : Cartesian N) :
+    ((nuclearMass M.mass)⁻¹ * M.force) *ᵥ v ∈ vibrationalSubspace M.mass M.position := by
+  have hu : IsUnit (nuclearMass M.mass).det := isUnit_iff_ne_zero.mpr (by
+    simp [nuclearMass, det_diagonal, Finset.prod_ne_zero_iff, (M.mass_pos _).ne'])
+  rw [mem_vibrationalSubspace]
+  intro u h
+  rw [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ hu]
+  exact M.force_orthogonal_rigid v h
+
+/-- For uniform masses the Cartesian force itself preserves the vibrational space. -/
+theorem force_mem_vibrationalSubspace_of_equal_mass {m : ℝ} (hm : ∀ i, M.mass i = m)
+    (v : Cartesian N) : M.force *ᵥ v ∈ vibrationalSubspace M.mass M.position := by
+  rw [mem_vibrationalSubspace]
+  intro u h
+  have heq : nuclearMass M.mass *ᵥ (M.force *ᵥ v) = m • (M.force *ᵥ v) := by
+    funext i
+    rw [nuclearMass, mulVec_diagonal, hm, Pi.smul_apply, smul_eq_mul]
+  rw [heq, dotProduct_smul, M.force_orthogonal_rigid v h, smul_zero]
+
+/-- Any generalized mode with nonzero eigenvalue is mass-orthogonal to rigid motion. -/
+theorem mode_mem_vibrationalSubspace {v : Cartesian N} {l : ℝ} (hl : l ≠ 0)
+    (he : M.force *ᵥ v = l • (nuclearMass M.mass *ᵥ v)) :
+    v ∈ vibrationalSubspace M.mass M.position := by
+  rw [mem_vibrationalSubspace]
+  intro u hu
+  have h := M.force_orthogonal_rigid v hu
+  rw [he, dotProduct_smul, smul_eq_mul] at h
+  exact (mul_eq_zero.mp h).resolve_left hl
+
+end IsolatedMoleculeAssumptions
+
 /-- Restrict the harmonic form to actual vibrational displacements. Its basis
 has exactly the size computed by the two vibrational dimension theorems.
 The eigen-equation is tested against every allowed displacement. -/
@@ -417,6 +463,50 @@ theorem modelAssumptions_bridge (model : ModelAssumptions N) :
     change (C u : Cartesian N) ⬝ᵥ (model.force *ᵥ (C (b k) : Cartesian N)) =
       (√(l k)) ^ 2 * ((C u : Cartesian N) ⬝ᵥ (M *ᵥ (C (b k) : Cartesian N)))
     rw [hforce, hmass, Real.sq_sqrt (hnn k), heig, dotProduct_smul, smul_eq_mul]
+
+/-- The unit-mass diatomic molecule has one stretch of angular frequency √2. -/
+theorem diatomic_modelAssumptions_witness :
+    let e : Vec3 := ![1, 0, 0]
+    let b : Cartesian 2 := fun ia => ![e, -e] ia.1 ia.2
+    ∃ M : IsolatedMoleculeAssumptions 2,
+      M.position = ![0, e] ∧ M.mass = (fun _ => 1) ∧ M.force = vecMulVec b b ∧
+      finrank ℝ (vibrationalSubspace M.mass M.position) = 1 ∧
+      b ∈ vibrationalSubspace M.mass M.position ∧ b ≠ 0 ∧ 0 < √(2 : ℝ) ∧
+      M.force *ᵥ b = (√(2 : ℝ)) ^ 2 • (nuclearMass M.mass *ᵥ b) := by
+  intro e b
+  let r : Fin 2 → Vec3 := ![0, e]
+  have hlin : LinearGeometry r := by
+    refine ⟨0, 1, ?_, ?_⟩
+    · intro h
+      exact one_ne_zero (α := ℝ) (by simpa [r, e] using congrFun h 0)
+    · intro i
+      fin_cases i
+      · exact ⟨0, by simp⟩
+      · exact ⟨1, one_smul _ _⟩
+  have hmul (v : Cartesian 2) : vecMulVec b b *ᵥ v = (b ⬝ᵥ v) • b := by
+    rw [vecMulVec_mulVec, op_smul_eq_smul]
+  have hz : ∀ u ∈ rigidSubspace r, vecMulVec b b *ᵥ u = 0 := by
+    rintro _ ⟨p, rfl⟩
+    have h : b ⬝ᵥ rigidVelocity r p = 0 := by
+      simp [dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three,
+        b, e, rigidVelocity, r, cross_apply]
+    rw [hmul, h, zero_smul]
+  have hpsd : (vecMulVec b b).PosSemidef := by
+    simpa using posSemidef_vecMulVec_self_star b
+  let M : IsolatedMoleculeAssumptions 2 := ⟨⟨r, fun _ => 1, fun _ => one_pos,
+    vecMulVec b b, hpsd⟩, hz⟩
+  have heig : M.force *ᵥ b = (2 : ℝ) • (nuclearMass M.mass *ᵥ b) := by
+    have hbb : b ⬝ᵥ b = 2 := by
+      norm_num [dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three, b, e]
+    have hm : nuclearMass M.mass *ᵥ b = b := by
+      funext i
+      simp [nuclearMass, M]
+    rw [hm, show M.force = vecMulVec b b from rfl, hmul, hbb]
+  refine ⟨M, rfl, rfl, rfl, vibrational_finrank_linear M.mass_pos hlin,
+    M.mode_mem_vibrationalSubspace (by norm_num : (2 : ℝ) ≠ 0) heig,
+    fun h => one_ne_zero (α := ℝ) (congrFun h (0, 0)), by positivity, ?_⟩
+  rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  exact heig
 
 end
 

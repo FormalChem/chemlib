@@ -11,6 +11,22 @@ import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 
 /-!
 # Bounds on observable Tafel slopes and reaction orders
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; each statement quantifies over model
+  parameters (`VHParams`, `ECParams`, `VTParams`, `FrumkinParams` and multistep data) together
+  with a declared tolerance or back-reaction budget.
+- **Physical idealizations**: A measured slope falsifies a model class only through an upper bound
+  on that class's apparent transfer coefficient, obtained from irreversible or fully reversible
+  microkinetics.
+- **Validity regime**: Positive rate scales and concentrations, `0 < β < 1` for single-step
+  Butler–Volmer, and the budget `exp (-n f η) ≤ δ < 1` for the reversible statements.
+- **Failure modes**: Near equilibrium the irreversible bound is too strong and the adjusted
+  threshold `U + n δ / (1 - δ)` must be used; applying `U` alone yields a false falsification.
+- **Regime-independent results**: `singleStepBVForward_alpha_bounds`, `ecIrrev2_alpha_strict_bounds`
+  and `vhIrrev2_alpha_strict_bounds` enforce the stated envelopes at every overpotential once
+  their positivity and barrier hypotheses hold.
 -/
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds

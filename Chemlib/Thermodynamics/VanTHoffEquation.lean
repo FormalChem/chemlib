@@ -8,7 +8,7 @@ import Chemlib.Thermodynamics.ChemicalEquilibrium
 /-!
 # Van 't Hoff equation and the temperature response of equilibrium
 
-CAT-THERMO-010. Reference: Atkins and de Paula, *Physical Chemistry*, 10th ed., Ch. 6.
+Reference: Atkins and de Paula, *Physical Chemistry*, 10th ed., Ch. 6.
 
 ## ModelAssumptions
 

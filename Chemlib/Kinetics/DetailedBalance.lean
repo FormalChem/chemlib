@@ -12,16 +12,23 @@ import Mathlib.LinearAlgebra.Matrix.Dual
 
 ## ModelAssumptions
 
-Each label of a finite reaction network orients one reversible elementary step.
-Its two positive rate coefficients refer to that same channel, including when
-several channels have the same endpoints. Concentrations are positive and
-dimensionless. The gas constant and absolute temperature are positive in the
-chemical-potential formulation. The deterministic dynamics sums the two
-opposing mass-action fluxes with their signed stoichiometric increments.
-
-The cycles tested here are real dependencies among stoichiometric columns.
-For the unimolecular triangle we also recover the closed-walk criterion of
-the finite-state Markov model.
+- **Premise structure**: No `ModelAssumptions` structure; a finite reaction network `N`, a rate
+  pair `k : R → RatePair` with positive forward and reverse coefficients, and the predicates
+  `Balanced` and `IsPos` carry the hypotheses.
+- **Physical idealizations**: Each labelled reversible step is one elementary channel with its own
+  pair of coefficients, several channels may share endpoints, concentrations are positive and
+  dimensionless, and the deterministic dynamics sums the two opposing mass-action fluxes with
+  signed stoichiometric increments.
+- **Validity regime**: Finite types with decidable equality; the chemical-potential form needs a
+  positive gas constant and a positive absolute temperature.
+- **Failure modes**: When two channels share endpoints, per-channel detailed balance is strictly
+  stronger than detailed balance of the summed pair fluxes, so the pair criterion does not descend
+  to individual coefficients.
+- **Regime-independent results**: The stoichiometry determines the cycle space itself, so
+  statements about real dependencies among the stoichiometric columns hold independently of the
+  rates. Whether the Wegscheider cycle criterion is satisfied does depend on the numerical rate
+  ratios: the triangle with ratios `2`, `3` and `1/6` admits a positive common equilibrium, while
+  changing only the last reverse rate from `6` to `5` gives ratio `1/5` and destroys it.
 
 Reference: R. Wegscheider, *Über simultane Gleichgewichte und die Beziehungen
 zwischen Thermodynamik und Reaktionskinetik* (1901).

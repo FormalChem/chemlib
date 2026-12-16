@@ -437,5 +437,10 @@ theorem vtSteadyAlpha_qe_tendsto :
   rw [hlimit]
   exact (hn.div hd hD.ne').congr fun k => (steadyAlpha_eq_rate_fraction (p.withKT k) hc η).symm
 
+/-- Reversible Volmer adsorption coupled to a positive recombination rate. -/
+def recombinationParams : VTParams :=
+  ⟨2, 1, 3, 1 / 2, 1, by norm_num, zero_lt_one, by norm_num, by norm_num, by norm_num,
+    zero_lt_one⟩
+
 end
 end Chemlib.Electrochemistry.TafelIdentifiability.VTModel

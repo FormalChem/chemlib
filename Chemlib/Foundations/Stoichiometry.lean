@@ -9,6 +9,25 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Stoichiometric matrices and conservation laws
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the data are a stoichiometric matrix
+  `S : Matrix ι κ K`, an element matrix `E : Matrix ε ι ℤ` whose rows record element counts or
+  signed charge, and the balance predicate `ElementBalanced E S`.
+- **Physical idealizations**: Reaction extents act linearly on species amounts, so the column span
+  of `S` is the linear model of attainable changes and conserved quantities form its left null
+  space. The physically reachable changes are a proper subset of that span in general, since
+  concentrations are nonnegative and an extent path that drove one negative is inadmissible.
+- **Validity regime**: Finite index types over a field `K`; physical amounts and charge counts
+  pass from integer data through `castRat` or `castReal`.
+- **Failure modes**: Rank statements are only as informative as the cast they are taken over. For
+  integer data a rational solution of `S x = 0` clears denominators to an integer one, so the
+  rational span of the integer kernel is already the rational kernel; the two differ in the
+  discreteness of the integer lattice, not in dimension or span.
+- **Regime-independent results**: `stoichSubspace_eq_span_cols`, `mem_conservationSubspace_iff`
+  and `dotProduct_eq_zero_of_mem_conservationSubspace` give the range–kernel duality without
+  numerical hypotheses.
 -/
 
 namespace Chemlib.Foundations.Stoichiometry

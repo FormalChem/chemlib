@@ -156,6 +156,17 @@ theorem half_life_iff_arrhenius {A Ea R T : ℝ} (hA : 0 < A)
     c (s + d) = c s / 2 ↔ d = Real.log 2 / ArrheniusLaw.arrhenius A Ea R T :=
   half_life_iff hc (ArrheniusLaw.arrhenius_pos hA) h₀ s d
 
+/-- At positive absolute temperature a positive activation barrier lowers the rate
+below the prefactor, and the Arrhenius rate determines the unique halving delay. -/
+theorem half_life_iff_arrhenius_of_pos_temp {A Ea R T : ℝ} (hA : 0 < A) (hR : 0 < R)
+    (hT : 0 < T) (hc : IsSolution (ArrheniusLaw.arrhenius A Ea R T) c)
+    (h₀ : 0 < c 0) (s d : ℝ) :
+    0 < ArrheniusLaw.arrhenius A Ea R T ∧
+    (0 < Ea → ArrheniusLaw.arrhenius A Ea R T < A) ∧
+    (c (s + d) = c s / 2 ↔ d = Real.log 2 / ArrheniusLaw.arrhenius A Ea R T) :=
+  ⟨ArrheniusLaw.arrhenius_pos hA, fun hEa => ArrheniusLaw.arrhenius_lt_preExp hA hEa hR hT,
+    half_life_iff_arrhenius hA hc h₀ s d⟩
+
 theorem modelAssumptions_bridge (M : ModelAssumptions) (t : ℝ) :
     M.c t = M.c 0 * Real.exp (-M.k * t) ∧
     (M.c t = M.c 0 / 2 ↔ t = Real.log 2 / M.k) ∧

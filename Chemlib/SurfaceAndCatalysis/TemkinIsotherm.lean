@@ -15,7 +15,7 @@ The corresponding equilibrium constant is `K * exp (-a * s)`, where `K = Kmax`.
 Integrating the individual Langmuir occupancies over this rank gives the total coverage.
 Rank is a site-population coordinate; fractional occupation at finite pressure is smooth.
 
-For CAT-SURF-006, the logarithmic Temkin law approximates this integral when
+The logarithmic Temkin law approximates this integral when
 `1 / (Kmax * p)` and `Kmin * p` are both small. Exact equality requires
 `(Kmax * p) * (Kmin * p) = 1`. For instance, Kmax = 1, a = log 8 and p = 2
 are inside the admissible interval but give different coverages. The admissible
@@ -269,7 +269,7 @@ theorem temkin_admissible_iff {K a p : ℝ} (hK : 0 < K) (ha : 0 < a) (hp : 0 < 
     log_lt_iff_lt_exp (mul_pos hK hp)]
   simp only [Set.mem_Ioo, div_lt_iff₀ hK, lt_div_iff₀ hK, mul_comm K p]
 
-/-- Interior counterexample to the unconditional exact logarithmic law in CAT-SURF-006. -/
+/-- Interior counterexample to the unconditional exact logarithmic law. -/
 theorem temkin_interior_counterexample :
     (2 : ℝ) ∈ Set.Ioo (1 / 1) (exp (log 8) / 1) ∧
       meanCoverage 1 (log 8) 2 ≠ temkinCoverage 1 (log 8) 2 := by

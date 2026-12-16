@@ -4,9 +4,13 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from unittest.mock import patch
+
+import yaml
 
 import audit
 import check_repo as repo
+import docs_build
 import kernel
 
 
@@ -28,15 +32,27 @@ def source_checks():
                 text + "import FormalChem.C\n"]:
         rejects("LintAll mismatch", repo.lint_coverage, files, bad)
     repo.source_policy(files[0], '/- /- sorry -/ -/ import Mathlib.Init\n#check "axiom"')
+    repo.source_policy(files[0], 'def sorryAx_aux := "Lean.trustCompiler" -- «sorryAx»')
     for bad in ["sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide",
+                "sorryAx", "«sorryAx»", "Lean.trustCompiler", "Lean.ofReduceBool",
+                "Lean . trustCompiler", "Lean.\ntrustCompiler", "decide +native", "decide +revert +native",
+                "_root_.«Lean».«trustCompiler»", "Lean.«ofReduceBool»", "«admit»",
                 "import /- comment -/ all Mathlib.Init", "import Mathlib", "@[simp, csimp]",
                 '@[extern "x"]', "attribute [local csimp] foo", 's!"{by sorry}"',
                 "import FormalChem.Example"]:
         rejects("forbidden", repo.source_policy, files[0], bad)
+    with patch.object(audit, "git", return_value=b"Chemlib/A.lean\0"):
+        with patch.object(Path, "read_bytes", side_effect=FileNotFoundError()):
+            rejects("cannot read public file Chemlib/A.lean", repo.hygiene)
+        with patch.object(Path, "read_bytes", return_value=b"\xff"):
+            rejects("invalid UTF-8 in Chemlib/A.lean", repo.hygiene)
+        for marker in ("stage2_catalog_fix", "KT3", "CAT-SURF-001"):
+            with patch.object(Path, "read_bytes", return_value=f"-- {marker}".encode()):
+                rejects(marker, repo.hygiene)
 
 
 def audit_checks():
-    records = audit.records("""```yaml
+    text = """```yaml
 record_id: SA-A-v2
 entry_id: A
 supersedes: SA-A-v1
@@ -44,10 +60,39 @@ supersedes: SA-A-v1
 ```yaml
 record_id: SA-A-v1
 entry_id: A
+supersedes: null
 ```
-""")
+"""
+    records = audit.records(text)
     if records["A"]["record_id"] != "SA-A-v2":
         raise AssertionError("selected obsolete record")
+    rejects("invalid supersedes", audit.records, text.replace("supersedes: SA-A-v1", "supersedes: SA-B-v1"))
+    rejects("invalid supersedes", audit.records, text.replace("supersedes: null", ""))
+    rejects("version gap", audit.records, text.replace("SA-A-v2", "SA-A-v3"))
+    rejects("record_id does not match entry_id", audit.records, text +
+            "```yaml\nrecord_id: SA-B-v1\nentry_id: A\nsupersedes: null\n```\n")
+    rejects("duplicate record", audit.records, text * 2)
+    infra = text.replace("SA-A", "SA-INFRA-Premises")
+    rejects("reserved record_id", audit.records, infra.replace("entry_id: A", "entry_id: INFRA-Premises"))
+    rejects("record_id does not match entry_id", audit.records, text.replace("entry_id: A", "entry_id: null"))
+    header = """module
+  public import Chemlib.A
+/- nested /- comment -/
+import Chemlib.Fake
+-/
+private import /- comment -/ Chemlib.B
+meta import Chemlib.C -- import Chemlib.Fake
+  import /- comment -/ Chemlib.D
+"""
+    if set(audit.internal_imports(header)) != {f"Chemlib/{name}.lean" for name in "ABCD"}:
+        raise AssertionError("incorrect internal imports")
+    a, b, c = ("Chemlib/" + name + ".lean" for name in "ABC")
+    graph = {a: {b}, b: {c}, c: set()}
+    paths = {a, b, c, "lake-manifest.json", "lean-toolchain", "lakefile.toml"}
+    audit.check_watch_set(a, paths, graph)
+    for missing in (c, "lakefile.toml"):
+        rejects(missing, audit.check_watch_set, a, paths - {missing}, graph)
+    active_checks()
     manifest = b'{"name": "FormalChem", "packages": [{"rev": "original"}]}'
     expected = audit.replay("lake-manifest.json", manifest, {}, {})
     if expected != manifest.replace(b"FormalChem", b"chemlib"):
@@ -58,30 +103,107 @@ entry_id: A
         raise AssertionError("unbounded documentation rewrite")
 
 
+def active_checks():
+    key, first = "SA-INFRA-Premises", "a" * 40
+    verdict = "verified_faithful"
+    votes = {"gpt_6_2_astra": verdict, "claude_opus_5_5": verdict}
+    module, dep, indirect = audit.INFRA, "Chemlib/B.lean", "Chemlib/C.lean"
+    graph = {module: {dep}, dep: {indirect}, indirect: set()}
+    paths = audit.required_files(module, graph)
+    row = dict(record_id=key + "-v1", entry_id=None, audit_kind="infrastructure_module",
+               module=module, audited_commit=first, verdict=verdict, auditors=votes,
+               audited_declarations=[], audited_declarations_count=0, scope="original",
+               derived_status="fresh", origin_repo="FormalChem/FormalChem",
+               origin_record_id=key + "-v2", origin_commit=audit.ORIGIN,
+               watched_files=sorted(paths - {"lakefile.toml"}), supersedes=None)
+    origin = dict(row, record_id=row["origin_record_id"], module=module.replace("Chemlib", "ChemPaperLib"))
+    expected = {key: (origin, set(row["watched_files"]), set())}
+    successor = dict(row, record_id=key + "-v2", supersedes=row["record_id"], audited_commit="b" * 40,
+                     watched_files=sorted(paths))
+
+    def read_history(original):
+        text = "".join(f"```yaml\n{yaml.safe_dump(r)}```\n" for r in (successor, original))
+        return audit.records(text, expected=expected, first=first)
+
+    read_history(row)
+    for field in ("scope", "derived_status"):
+        rejects("origin mismatch", read_history, dict(row, **{field: "changed"}))
+    with patch.object(audit, "import_graph", return_value=graph):
+        for missing in ("lakefile.toml", indirect):
+            bad = dict(row, watched_files=sorted(paths - {missing}))
+            rejects(missing, audit.check_current, {key: bad}, {}, expected, first)
+        for other in ("gpt_6_3_astra", "openai_2", "codex_1", "unknown_3"):
+            bad = dict(successor, auditors={"gpt_6_2_astra": verdict, other: verdict})
+            message = "unknown auditor" if other == "unknown_3" else "distinct auditor families"
+            rejects(message, audit.check_current, {key: bad}, {}, expected, first)
+        bad_first = dict(row, watched_files=sorted(paths),
+                         auditors={"gpt_6_2_astra": verdict, "gpt_6_3_astra": verdict})
+        rejects("distinct auditor families", audit.check_current, {key: bad_first}, {}, expected, first)
+    assert list(audit.internal_imports("import Chemlib.A Chemlib.B\n")) == [
+        "Chemlib/A.lean", "Chemlib/B.lean"]
+    assert list(audit.internal_imports("import Chemlib.A\n\nnamespace Chemlib.B\n")) == [
+        "Chemlib/A.lean"]
+
+
+def witness_checks():
+    section = "/-\n## ModelAssumptions\n" + "- **Point**\n" * 5 + "-/\n"
+    row = dict(file="Example.lean", name="ModelAssumptions", fqn="Example.ModelAssumptions")
+    fallback = "theorem alternate : Nonempty ModelAssumptions := by trivial\n"
+    with patch.object(Path, "read_text", return_value=section + fallback):
+        docs_build.witness(row)
+        with patch.dict(docs_build.PREFERRED_WITNESSES, {row["fqn"]: "strong"}):
+            rejects("strong", docs_build.witness, row)
+    for result in ("ModelAssumptions → True", "Nonempty (Option ModelAssumptions)",
+                   "Nonempty ModelAssumptions → Nonempty ModelAssumptions",
+                   "False → Nonempty ModelAssumptions",
+                   "∀ h : False, Nonempty ModelAssumptions",
+                   "∀ h : Nonempty ModelAssumptions, Nonempty ModelAssumptions"):
+        decl = f"theorem strong : {result} := by trivial\n"
+        with patch.object(Path, "read_text", return_value=section + decl):
+            rejects("missing public witness", docs_build.witness, row)
+        with patch.object(Path, "read_text", return_value=section + decl + fallback), \
+                patch.dict(docs_build.PREFERRED_WITNESSES, {row["fqn"]: "strong"}):
+            rejects("strong", docs_build.witness, row)
+
+
 def kernel_checks():
     env = kernel.lean_env()
     with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "Chemlib/Probe.lean"
-        path.parent.mkdir()
-        path.write_text("""namespace Chemlib.Probe
+        env["LEAN_PATH"] = folder + os.pathsep + env["LEAN_PATH"]
+
+        def compile_module(module, source):
+            path = Path(folder) / (module.replace(".", "/") + ".lean")
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(source)
+            subprocess.run(["lean", "--root", folder, "-o", path.with_suffix(".olean"), path],
+                           check=True, env=env)
+
+        mod = "Chemlib.Probe"
+        compile_module(mod, """namespace Chemlib.Probe
 axiom extra : False
 theorem bad : False := extra
 theorem good : True := True.intro
 end Chemlib.Probe
 """)
-        subprocess.run(["lean", "--root", folder, "-o", path.with_suffix(".olean"), path],
-                       check=True, env=env)
-        env["LEAN_PATH"] = folder + os.pathsep + env["LEAN_PATH"]
-        mod = "Chemlib.Probe"
         kernel.verify([(mod, mod + ".good")], env)
+        rejects("forbidden axiom Chemlib.Probe.extra", kernel.verify_all_chemlib, {mod}, env)
         rejects("forbidden axiom Chemlib.Probe.extra", kernel.verify, [(mod, mod + ".bad")], env)
         rejects("unknown declaration", kernel.verify, [(mod, mod + ".missing")], env)
         rejects("wrong defining module", kernel.verify, [(mod, "True.intro")], env)
+        compile_module("Chemlib.Unused", "axiom unused : True\ntheorem ok : True := trivial\n")
+        rejects("forbidden axiom unused", kernel.verify_all_chemlib, {"Chemlib.Unused"}, env)
+        # Keep the axiom outside Chemlib so only collectAxioms can detect it.
+        compile_module("External", "axiom externalValue : Nat\n")
+        for kind in ("def", "opaque"):
+            module = "Chemlib.Probe" + kind.title()
+            compile_module(module, f"import External\nnoncomputable {kind} bad : Nat := externalValue\n")
+            rejects("bad depends on forbidden axiom externalValue", kernel.verify_all_chemlib, {module}, env)
 
 
 if __name__ == "__main__":
     os.chdir(repo.ROOT)
     source_checks()
     audit_checks()
+    witness_checks()
     kernel_checks()
     print("CI fault injection passed")
