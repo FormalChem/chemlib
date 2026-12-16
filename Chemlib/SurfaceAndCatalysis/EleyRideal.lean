@@ -3,8 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
+import Chemlib.SurfaceAndCatalysis.Occupancy
 
 /-!
 # Eley-Rideal kinetics
@@ -19,15 +18,17 @@ Reference: G. C. Bond, Catalysis by Metals (1962), Academic Press, Ch. 3.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (14 local fields — `k`, `ka`, `kd`, `pA`, `pB`,
-  `theta`, `vacant`, `k_pos`, `ka_pos`, `kd_pos`, `pA_pos`, `pB_pos`, `site_balance`,
-  `adsorption_balance`; no parent).
-- **Physical idealizations**: An incident B molecule reacts directly with A occupying one
-  equilibrated site.
-- **Validity regime**: Positive rate coefficients and pressures give a positive adsorption ratio
-  `ka * pA / kd`.
-- **Failure modes**: At zero B pressure the collision rate vanishes even on a populated surface.
-- **Regime-independent results**: At fixed A coverage the impact law is linear in B pressure.
+- **Premise structure**: `rate_of_siteEquilibrium` uses `Occupancy.IsSiteEquilibrium` on
+  `Unit` directly. A is the sole adsorbate and its coverage determines the vacancy.
+  The collision coefficient and B pressure are separate arguments to the rate law.
+- **Physical idealizations**: Gas-phase B reacts on impact with adsorbed A. Adsorption and
+  desorption of A equilibrate rapidly compared with the consumption of A by impacts.
+- **Validity regime**: Positive adsorption and desorption coefficients and positive A pressure
+  give an interior coverage. The apparent orders also require positive `k` and B pressure.
+- **Failure modes**: Zero A pressure puts the equilibrium on the boundary. At zero B pressure
+  the impact rate vanishes and its logarithmic pressure derivative is undefined.
+- **Regime-independent results**: At fixed A coverage the impact law is linear in B pressure,
+  including at zero pressure.
 -/
 
 namespace Chemlib.SurfaceAndCatalysis.EleyRideal
@@ -47,40 +48,17 @@ def apparentOrder (r : ℝ → ℝ) (p : ℝ) : ℝ := p * deriv r p / r p
 def langmuirHinshelwoodRate (k KA KB pA pB : ℝ) : ℝ :=
   k * CompetitiveLangmuir.coverage1 KA KB pA pB * CompetitiveLangmuir.coverage2 KA KB pA pB
 
-/-- Microscopic rate constants, operating pressures and the equilibrium site balance. -/
-structure ModelAssumptions where
-  /-- Collision reaction coefficient for incident B. -/
-  k : ℝ
-  /-- Adsorption coefficient of A. -/
-  ka : ℝ
-  /-- Desorption coefficient of A. -/
-  kd : ℝ
-  /-- Partial pressure of A. -/
-  pA : ℝ
-  /-- Partial pressure of B. -/
-  pB : ℝ
-  /-- Fraction of sites occupied by A. -/
-  theta : ℝ
-  /-- Fraction of unoccupied sites. -/
-  vacant : ℝ
-  k_pos : 0 < k
-  ka_pos : 0 < ka
-  kd_pos : 0 < kd
-  pA_pos : 0 < pA
-  pB_pos : 0 < pB
-  site_balance : theta + vacant = 1
-  adsorption_balance : ka * pA * vacant = kd * theta
-
 theorem rate_eq (k KA pA pB : ℝ) :
     rate k KA pA pB = k * KA * pA * pB / (1 + KA * pA) := by
   unfold rate coverage
   ring
 
-theorem impact_rate_of_site_balance {k ka kd pA pB theta vacant : ℝ} (hkd : kd ≠ 0)
-    (hsite : theta + vacant = 1) (hbal : ka * pA * vacant = kd * theta) :
-    k * theta * pB = k * langmuirK ka kd * pA * pB / (1 + langmuirK ka kd * pA) := by
-  rw [LangmuirIsotherm.coverage_eq_of_site_balance hkd hsite hbal]
-  exact rate_eq ..
+/-- The equilibrium coverage of A determines the direct-impact rate. -/
+theorem rate_of_siteEquilibrium {ka kd pA θ : Unit → ℝ} {k pB : ℝ}
+    (h : Occupancy.IsSiteEquilibrium ka kd pA θ) :
+    k * θ () * pB = rate k (langmuirK (ka ()) (kd ())) (pA ()) pB := by
+  rw [Occupancy.coverage_eq_competitive h (), Occupancy.competitiveCoverage_unit_eq_langmuir,
+    rate]
 
 /-- A single slope applies at every gas-phase B pressure, including zero. -/
 theorem rate_linear_pB (k KA pA : ℝ) :
@@ -188,32 +166,18 @@ theorem eventually_langmuirHinshelwoodRate_lt_rate {kER KER kLH KA KB pB : ℝ}
   (langmuirHinshelwoodRate_tendsto_zero hl hA hB hp).eventually_lt
     (rate_tendsto_saturation hE) (mul_pos he hp)
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let KA := langmuirK M.ka M.kd
-    M.k * M.theta * M.pB = M.k * KA * M.pA * M.pB / (1 + KA * M.pA) ∧
-      apparentOrder (rate M.k KA M.pA) M.pB = 1 ∧
-      apparentOrder (fun p => rate M.k KA p M.pB) M.pA = 1 / (1 + KA * M.pA) := by
-  have hK : 0 < langmuirK M.ka M.kd := div_pos M.ka_pos M.kd_pos
-  exact ⟨impact_rate_of_site_balance M.kd_pos.ne' M.site_balance M.adsorption_balance,
-    apparentOrder_pB_eq_one M.k_pos hK M.pA_pos M.pB_pos,
-    apparentOrder_pA_eq M.k_pos hK M.pA_pos M.pB_pos⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{
-    k := 1
-    ka := 1
-    kd := 1
-    pA := 1
-    pB := 1
-    theta := 1 / 2
-    vacant := 1 / 2
-    k_pos := one_pos
-    ka_pos := one_pos
-    kd_pos := one_pos
-    pA_pos := one_pos
-    pB_pos := one_pos
-    site_balance := by norm_num
-    adsorption_balance := by norm_num }⟩
+/-- At unit A pressure and affinity two, two thirds of sites carry A. With collision
+coefficient three and B pressure two, the impact rate is four. -/
+theorem eleyRideal_witness :
+    ∃ θ : Unit → ℝ,
+      Occupancy.IsSiteEquilibrium (fun _ => 2) (fun _ => 1) (fun _ => 1) θ ∧
+      θ () = 2 / 3 ∧ 3 * θ () * 2 = rate 3 (langmuirK 2 1) 1 2 ∧
+      rate 3 (langmuirK 2 1) 1 2 = 4 := by
+  have h : Occupancy.IsSiteEquilibrium (ι := Unit) (fun _ => 2) (fun _ => 1) (fun _ => 1)
+      (fun _ => 2 / 3) := by
+    constructor <;> norm_num [ReducedOpenSimplex, vacancy, Fintype.sum_unique]
+  refine ⟨_, h, rfl, rate_of_siteEquilibrium h, ?_⟩
+  norm_num [rate, coverage, langmuirK]
 
 end
 end Chemlib.SurfaceAndCatalysis.EleyRideal

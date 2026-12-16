@@ -11,7 +11,7 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Chemlib.Thermodynamics.GibbsDuhem
-import Chemlib.ChemicalEngineering.HenryLaw
+import Chemlib.Thermodynamics.ChemicalPotential
 
 /-!
 # Ideal solution mixing
@@ -253,11 +253,11 @@ theorem modelAssumptions_bridge {n : ℕ} (M : ModelAssumptions n) :
     amount_sum_pos M.N_pos ⟨0, M.n_pos⟩⟩
 
 open scoped Topology
-open Chemlib.ChemicalEngineering.HenryLaw (Equilibrium pressure_eq_henry_mul_activity)
+open Chemlib.Thermodynamics.ChemicalPotential
 
 /-- Liquid chemical potential with the pure liquid as standard state. -/
 def idealChemicalPotential {n : ℕ} (R T : ℝ) (mu0 N : Fin n → ℝ) (i : Fin n) : ℝ :=
-  mu0 i + R * T * Real.log (moleFraction N i)
+  ChemicalPotential.chemicalPotential (mu0 i) R T (moleFraction N i)
 
 /-- Gibbs energy of the same amounts in separate pure phases. -/
 def gibbsPure {n : ℕ} (mu0 N : Fin n → ℝ) : ℝ := ∑ i, N i * mu0 i
@@ -296,8 +296,8 @@ theorem gibbsMixing_of_extensive_chemicalPotentials
     (hpart : ∀ i, fderiv ℝ G N (Pi.single i 1) = idealChemicalPotential R T mu0 N i) :
     G N - gibbsPure mu0 N = gibbsMixing R T N := by
   rw [gibbs_eq_sum_chemicalPotentials_of_extensive hext hdiff hN hpart]
-  simp only [idealChemicalPotential, gibbsPure, gibbsMixing, mul_add, Finset.sum_add_distrib,
-    add_sub_cancel_left, Finset.mul_sum]
+  simp only [idealChemicalPotential, chemicalPotential, gibbsPure, gibbsMixing, mul_add,
+    Finset.sum_add_distrib, add_sub_cancel_left, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
 theorem idealGibbs_unique_of_extensive {G₁ G₂ : (Fin n → ℝ) → ℝ}
@@ -331,9 +331,9 @@ private theorem idealGibbs_hasFDerivAt (hn : 0 < n) (hN : N ∈ posOrthant n) :
   · ext v
     simp only [potentialDifferential_apply, add_apply,
       smul_apply, sub_apply, sum_apply,
-      proj, ContinuousLinearMap.proj_apply, smul_eq_mul, idealChemicalPotential, moleFraction,
-      Real.log_div (hN _).ne' hs, Finset.mul_sum,
-          ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      proj, ContinuousLinearMap.proj_apply, smul_eq_mul, idealChemicalPotential,
+      chemicalPotential, moleFraction, Real.log_div (hN _).ne' hs, Finset.mul_sum,
+      ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ => by ring
   · filter_upwards [(isOpen_posOrthant n).mem_nhds hN] with x hx
     simp only [gibbsMixing_eq_RT_mul_sum_log hn hx, gibbsPure, potentialDifferential_apply,
@@ -378,7 +378,8 @@ theorem idealSolution_gibbsDuhem_isothermal_isobaric (hn : 0 < n) (R T : ℝ) (m
     apply (((((hi i).log (hN i).ne').sub (hsum.log hs)).const_mul (R * T)).const_add
       (mu0 i)).congr_of_eventuallyEq
     filter_upwards [hd.continuousAt ((isOpen_posOrthant n).mem_nhds hN)] with s hx
-    simp [idealChemicalPotential, moleFraction, Real.log_div (hx i).ne' (amount_sum_pos hx i).ne']
+    simp [idealChemicalPotential, chemicalPotential, moleFraction,
+      Real.log_div (hx i).ne' (amount_sum_pos hx i).ne']
   calc
     _ = ∑ i, R * T * (v i - N t i * ((∑ j, v j) / ∑ j, N t j)) := by
       apply Finset.sum_congr rfl
@@ -420,9 +421,10 @@ theorem raoultPressure_of_phaseEquilibrium {pStar p : Fin n → ℝ} (hR : 0 < R
     (hphase : ∀ i, idealChemicalPotential R T mu0 N i =
       mu0 i + R * T * Real.log (p i / pStar i)) (i : Fin n) :
     p i = raoultPressure pStar N i := by
-  have heq : Equilibrium R T (pStar i) (mu0 i) (mu0 i) (p i) (moleFraction N i) := (hphase i).symm
-  simpa [ChemicalEngineering.HenryLaw.henryConstant, raoultPressure, mul_comm] using
-    pressure_eq_henry_mul_activity hR hT (hpStar i) (hp i) (moleFraction_pos hN i) heq
+  have heq : ChemicalPotential.PhaseEquilibrium R T (mu0 i) (mu0 i)
+      (p i / pStar i) (moleFraction N i) := (hphase i).symm
+  simpa [ChemicalPotential.partitionConstant, raoultPressure, mul_comm] using
+    ChemicalPotential.idealGasLiquid_law hR hT (hpStar i) (hp i) (moleFraction_pos hN i) heq
 
 /-- An equimolar binary solution with pure vapour pressures 2 and 4. -/
 theorem firstPrinciples_idealSolution_witness :
@@ -433,7 +435,8 @@ theorem firstPrinciples_idealSolution_witness :
     ∃ G : (Fin 2 → ℝ) → ℝ, GibbsDuhem.ExtensiveOn G (posOrthant 2) ∧
       DifferentiableOn ℝ G (posOrthant 2) ∧ N ∈ posOrthant 2 ∧
       (∀ x ∈ posOrthant 2, ∀ i, fderiv ℝ G x (Pi.single i 1) = idealChemicalPotential 1 1 mu0 x i) ∧
-      (∀ i, Equilibrium 1 1 (pStar i) (mu0 i) (mu0 i) (p i) (moleFraction N i)) ∧
+      (∀ i, ChemicalPotential.PhaseEquilibrium 1 1 (mu0 i) (mu0 i)
+        (p i / pStar i) (moleFraction N i)) ∧
       (∀ i, p i = raoultPressure pStar N i) ∧
       G N - gibbsPure mu0 N = gibbsMixing 1 1 N ∧ gibbsMixing 1 1 N = -2 * Real.log 2 ∧
       gibbsMixing 1 1 N < 0 ∧ totalPressure pStar N = 3 := by
@@ -442,9 +445,9 @@ theorem firstPrinciples_idealSolution_witness :
   have hN : N ∈ posOrthant 2 := by intro i; fin_cases i <;> norm_num [N]
   have hx (i : Fin 2) : moleFraction N i = 1 / 2 := by
     fin_cases i <;> norm_num [moleFraction, N, Fin.sum_univ_two]
-  have hp (i : Fin 2) : Equilibrium 1 1 (pStar i) (mu0 i) (mu0 i) (p i) (moleFraction N i) := by
-    fin_cases i <;> norm_num [Equilibrium,
-        ChemicalEngineering.HenryLaw.chemicalPotential, hx, pStar, p]
+  have hp (i : Fin 2) : ChemicalPotential.PhaseEquilibrium 1 1 (mu0 i) (mu0 i)
+      (p i / pStar i) (moleFraction N i) := by
+    fin_cases i <;> norm_num [PhaseEquilibrium, chemicalPotential, hx, pStar, p]
   refine ⟨G, hext, hdiff, hN, hpart, hp, ?_,
     gibbsMixing_of_extensive_chemicalPotentials hext hdiff hN (hpart N hN), ?_,
     gibbsMixing_neg_of_two_components zero_lt_one zero_lt_one hN ⟨0, 1, by decide⟩, ?_⟩

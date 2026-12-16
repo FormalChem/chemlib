@@ -458,6 +458,11 @@ entries:
     - Chemlib.ChemicalEngineering.Reactors.semenov_no_steady_of_gt
     - Chemlib.ChemicalEngineering.Reactors.semenov_unique_steady_of_eq
     - Chemlib.ChemicalEngineering.Reactors.semenov_two_steady_of_lt
+    - Chemlib.ChemicalEngineering.Reactors.cstr_spaceTime_eq_tauCSTR
+    - Chemlib.ChemicalEngineering.Reactors.pfr_spaceTime_eq_tauPFR
+    - Chemlib.ChemicalEngineering.Reactors.steadyPFR_lt_steadyCSTR_of_balance_and_monotone_rate
+    - Chemlib.ChemicalEngineering.Reactors.isSteadyCSTRBalance_witness
+    - Chemlib.ChemicalEngineering.Reactors.isSteadyPFRProfile_witness
 - id: M3-Transport
   title: Internal effectiveness factors for porous catalysts
   domain: ChemicalEngineering
@@ -480,6 +485,14 @@ entries:
     - Chemlib.ChemicalEngineering.Transport.etaSphere_eq_helper_div
     - Chemlib.ChemicalEngineering.Transport.tendsto_etaSphere_nhdsGT_zero
     - Chemlib.ChemicalEngineering.Transport.tendsto_phi_mul_etaSphere_atTop
+    - Chemlib.ChemicalEngineering.Transport.slabConcentrationProfile_isSolution
+    - Chemlib.ChemicalEngineering.Transport.slabReactionDiffusion_unique
+    - Chemlib.ChemicalEngineering.Transport.slabEffectiveness_eq_etaSlab
+    - Chemlib.ChemicalEngineering.Transport.isSlabReactionDiffusion_witness
+    - Chemlib.ChemicalEngineering.Transport.sphereReducedProfile_isSolution
+    - Chemlib.ChemicalEngineering.Transport.sphereReactionDiffusion_unique
+    - Chemlib.ChemicalEngineering.Transport.sphereEffectiveness_eq_etaSphere
+    - Chemlib.ChemicalEngineering.Transport.isSphereReactionDiffusion_witness
 - id: M3-DecayChains
   title: Serial radioactive decay and the Bateman solutions
   domain: NuclearAndRadiochemistry
@@ -1105,9 +1118,9 @@ entries:
   verified_declarations:
   - module: Chemlib.Electrochemistry.TafelKinetics
     declarations:
-    - Chemlib.Electrochemistry.TafelKinetics.netAnodicCurrent_eq_forward_scaled
-    - Chemlib.Electrochemistry.TafelKinetics.netAnodicCurrent_pos
-    - Chemlib.Electrochemistry.TafelKinetics.netAnodicCurrent_ratio_tendsto_one
+    - Chemlib.Electrochemistry.TafelKinetics.bvCurrent_eq_forward_scaled
+    - Chemlib.Electrochemistry.TafelKinetics.bvCurrent_pos
+    - Chemlib.Electrochemistry.TafelKinetics.bvCurrent_ratio_tendsto_one
     - Chemlib.Electrochemistry.TafelKinetics.reverse_branch_negligible
     - Chemlib.Electrochemistry.TafelKinetics.reverse_branch_strictAnti_overpotential
     - Chemlib.Electrochemistry.TafelKinetics.branches_intersect_at_zero
@@ -1120,7 +1133,6 @@ entries:
     - Chemlib.Electrochemistry.TafelKinetics.tafelLine_decade_shift_iff
     - Chemlib.Electrochemistry.TafelKinetics.exchangeCurrentFromIntercept_eq
     - Chemlib.Electrochemistry.TafelKinetics.tafelRelativeError_le
-    - Chemlib.Electrochemistry.TafelKinetics.netAnodicCurrent_eq_bvCurrent
     - Chemlib.Electrochemistry.TafelKinetics.modelAssumptions_nonempty
 - id: M4-W3-DeterminantExpansion
   title: Laplace expansion and cofactor identities for determinants
@@ -1495,6 +1507,9 @@ entries:
     - Chemlib.ChemicalEngineering.FickDiffusion.series_coefficient_le_film
     - Chemlib.ChemicalEngineering.FickDiffusion.slowerFilm_larger_drop
     - Chemlib.ChemicalEngineering.FickDiffusion.modelAssumptions_nonempty
+    - Chemlib.ChemicalEngineering.FickDiffusion.fick_of_chemicalPotential_gradient
+    - Chemlib.ChemicalEngineering.FickDiffusion.modelAssumptions_of_diluteMobilityTransport
+    - Chemlib.ChemicalEngineering.FickDiffusion.isDiluteMobilityTransport_witness
 - id: M4-W5-HenryLaw
   title: Henry's law and phase distribution coefficients
   domain: ChemicalEngineering
@@ -2211,7 +2226,7 @@ entries:
   - module: Chemlib.SurfaceAndCatalysis.EleyRideal
     declarations:
     - Chemlib.SurfaceAndCatalysis.EleyRideal.rate_eq
-    - Chemlib.SurfaceAndCatalysis.EleyRideal.impact_rate_of_site_balance
+    - Chemlib.SurfaceAndCatalysis.EleyRideal.rate_of_siteEquilibrium
     - Chemlib.SurfaceAndCatalysis.EleyRideal.rate_linear_pB
     - Chemlib.SurfaceAndCatalysis.EleyRideal.rate_strictMono_pB
     - Chemlib.SurfaceAndCatalysis.EleyRideal.rate_tendsto_atTop_pB
@@ -2225,7 +2240,7 @@ entries:
     - Chemlib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_tendsto_zero
     - Chemlib.SurfaceAndCatalysis.EleyRideal.langmuirHinshelwoodRate_tendsto_zero
     - Chemlib.SurfaceAndCatalysis.EleyRideal.eventually_langmuirHinshelwoodRate_lt_rate
-    - Chemlib.SurfaceAndCatalysis.EleyRideal.modelAssumptions_nonempty
+    - Chemlib.SurfaceAndCatalysis.EleyRideal.eleyRideal_witness
 - id: M4-W9-OpenNetworks
   title: Open reaction networks as cospans of finite sets
   domain: Composition
@@ -3047,7 +3062,6 @@ entries:
   verified_declarations:
   - module: Chemlib.ChemicalEngineering.BubbleDewPoint
     declarations:
-    - Chemlib.ChemicalEngineering.BubbleDewPoint.raoult_of_equilibrium
     - Chemlib.ChemicalEngineering.BubbleDewPoint.modelAssumptions_nonempty
     - Chemlib.ChemicalEngineering.BubbleDewPoint.component_balance
     - Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_equation
@@ -3064,6 +3078,9 @@ entries:
     - Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_heavy_strictMonoOn
     - Chemlib.ChemicalEngineering.BubbleDewPoint.dew_pressure_le_bubble_pressure
     - Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_le_dew_temperature
+    - Chemlib.ChemicalEngineering.BubbleDewPoint.modelAssumptions_of_chemicalPotential
+    - Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_dew_of_chemicalPotential
+    - Chemlib.ChemicalEngineering.BubbleDewPoint.isIdealVLEFromChemicalPotential_witness
 - id: M5-W19-DetailedBalance
   title: Detailed balance and convergence of continuous-time Markov chains
   domain: Dynamics
@@ -3736,3 +3753,74 @@ entries:
     - Chemlib.Thermodynamics.ClapeyronEquation.liquid_vapour_example
     - Chemlib.Thermodynamics.ClapeyronEquation.ice_like_melting_example
     - Chemlib.Thermodynamics.ClapeyronEquation.constant_latent_heat_example
+- id: M6-W1-ChemicalPotential
+  title: Unified chemical potential, phase equilibrium, and reaction-quotient equivalences
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/ChemicalPotential.lean
+  status: proved
+  axioms: standard_only
+  notes: Shared core for activity-based chemical potentials, two-equation phase-equilibrium calibration (Henry and Raoult laws), and equivalence among real, integer, and natural-monomial-ratio reaction quotients.
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.ChemicalPotential
+    declarations:
+    - Chemlib.Thermodynamics.ChemicalPotential.partitionConstant_pos
+    - Chemlib.Thermodynamics.ChemicalPotential.log_partitionConstant
+    - Chemlib.Thermodynamics.ChemicalPotential.log_activity_ratio_of_phaseEquilibrium
+    - Chemlib.Thermodynamics.ChemicalPotential.activity_ratio_of_phaseEquilibrium
+    - Chemlib.Thermodynamics.ChemicalPotential.idealGasLiquid_law
+    - Chemlib.Thermodynamics.ChemicalPotential.raoult_of_phaseEquilibrium
+    - Chemlib.Thermodynamics.ChemicalPotential.reactionQuotientInt_eq_real
+    - Chemlib.Thermodynamics.ChemicalPotential.reactionQuotientNatRatio_eq_int
+    - Chemlib.Thermodynamics.ChemicalPotential.reactionQuotientNatRatio_eq_real
+    - Chemlib.Thermodynamics.ChemicalPotential.log_reactionQuotientInt
+    - Chemlib.Thermodynamics.ChemicalPotential.log_reactionQuotientNatRatio
+    - Chemlib.Thermodynamics.ChemicalPotential.phaseEquilibrium_witness
+    - Chemlib.Thermodynamics.ChemicalPotential.reactionQuotient_equivalence_witness
+- id: M6-W1-InterfaceKinetics
+  title: Electrode interface kinetics core, linear-barrier Butler-Volmer, and Marcus parabolic reduction
+  domain: Electrochemistry
+  kind: core_library
+  path: Chemlib/Electrochemistry/InterfaceKinetics.lean
+  status: proved
+  axioms: standard_only
+  notes: Shared electrode-interface kinetics predicate reusing NernstEquation.nernstSlope, deriving Butler-Volmer from linear barrier partitioning and the symmetric alpha = 1/2 limit with exact quadratic remainder from Marcus parabolic crossings.
+  verified_declarations:
+  - module: Chemlib.Electrochemistry.InterfaceKinetics
+    declarations:
+    - Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_pos
+    - Chemlib.Electrochemistry.InterfaceKinetics.nernstSlope_mul_inverseThermalVoltage
+    - Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_zero
+    - Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_strictMono
+    - Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_eq_zero_iff
+    - Chemlib.Electrochemistry.InterfaceKinetics.reverse_to_forward_ratio
+    - Chemlib.Electrochemistry.InterfaceKinetics.bv_isInterfaceKinetics
+    - Chemlib.Electrochemistry.InterfaceKinetics.isInterfaceKinetics_witness
+    - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_forward_eq_bvForward
+    - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_reverse_eq_bvReverse
+    - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent
+    - Chemlib.Electrochemistry.InterfaceKinetics.marcus_electrochemical_barrier_diff
+    - Chemlib.Electrochemistry.InterfaceKinetics.marcus_electrochemical_ratio
+    - Chemlib.Electrochemistry.InterfaceKinetics.marcus_barrier_linearization_remainder
+    - Chemlib.Electrochemistry.InterfaceKinetics.marcus_rate_eq_symmetric_bv_mul_gaussian
+- id: M6-W1-Occupancy
+  title: Multi-species site occupancy core on the coverage simplex
+  domain: SurfaceAndCatalysis
+  kind: core_library
+  path: Chemlib/SurfaceAndCatalysis/Occupancy.lean
+  status: proved
+  axioms: standard_only
+  notes: General finite-species competitive Langmuir site equilibrium on ReducedOpenSimplex, proving closed-form existence and uniqueness and recovering single-species LangmuirIsotherm and binary CompetitiveLangmuir.
+  verified_declarations:
+  - module: Chemlib.SurfaceAndCatalysis.Occupancy
+    declarations:
+    - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveDenom_pos
+    - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_pos
+    - Chemlib.SurfaceAndCatalysis.Occupancy.vacancy_competitiveCoverage
+    - Chemlib.SurfaceAndCatalysis.Occupancy.vacancy_eq_inv_denom
+    - Chemlib.SurfaceAndCatalysis.Occupancy.coverage_eq_competitive
+    - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_isSiteEquilibrium
+    - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_unit_eq_langmuir
+    - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_bool_true_eq
+    - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_bool_false_eq
+    - Chemlib.SurfaceAndCatalysis.Occupancy.isSiteEquilibrium_witness

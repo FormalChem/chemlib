@@ -31,6 +31,7 @@ import Chemlib.Electrochemistry.BatteryThermodynamics
 import Chemlib.Electrochemistry.ButlerVolmer
 import Chemlib.Electrochemistry.DebyeHuckelActivity
 import Chemlib.Electrochemistry.ElectrochemicalPotential
+import Chemlib.Electrochemistry.InterfaceKinetics
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
@@ -120,11 +121,13 @@ import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 import Chemlib.SurfaceAndCatalysis.MetalDispersion
+import Chemlib.SurfaceAndCatalysis.Occupancy
 import Chemlib.SurfaceAndCatalysis.Simplex
 import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 import Chemlib.SurfaceAndCatalysis.ThermalDesorption
 import Chemlib.Thermodynamics.ActivityCoefficients
 import Chemlib.Thermodynamics.ChemicalEquilibrium
+import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz

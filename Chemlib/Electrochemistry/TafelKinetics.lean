@@ -5,7 +5,12 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.ButlerVolmer
-import Mathlib.Tactic
+import Chemlib.Electrochemistry.InterfaceKinetics
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Tafel asymptotics of electrode kinetics
@@ -29,17 +34,16 @@ written in arbitrary units so that only dimensionless current ratios are used.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `i0`, `i0_pos`, `alpha`,
-  `alpha_pos`, `alpha_lt_one`; extends `ThermalState`, `FaradayConstant` with 6 inherited fields —
-  `T`, `T_pos`, `R`, `R_pos`, `F`, `F_pos`).
-- **Physical idealizations**: The anodic and reverse Butler–Volmer branches share one exchange
-  current.
-- **Validity regime**: For positive `T` and `i0` with `0 < alpha < 1`, the anodic limit takes
-  `F * η / (R * T)` to positive infinity.
-- **Failure modes**: At zero overpotential the branches cancel and net current has no physical
-  logarithm.
-- **Regime-independent results**: Factoring out the forward exponential gives the exact reverse
-  correction at finite bias.
+- **Premise structure**: `ModelAssumptions` extends `ThermalState` and `FaradayConstant` with
+  `i0`, `i0_pos`, `alpha`, `alpha_pos` and `alpha_lt_one`.
+- **Physical idealizations**: One electron is transferred in a single step. Both branches of
+  `bvCurrent` share a positive exchange current and a constant transfer coefficient.
+- **Validity regime**: For positive `F`, `R`, `T` and `0 < alpha < 1`, the anodic limit takes
+  `f * η` to positive infinity with `f = InterfaceKinetics.inverseThermalVoltage 1 F R T`.
+- **Failure modes**: At equilibrium the branches cancel. At negative bias the reverse current
+  dominates. In both cases the net current lacks a physical logarithm.
+- **Regime-independent results**: The factorization of `bvCurrent` is exact at every bias.
+  The forward branch obeys the decade shift law wherever `alpha` and `f` are positive.
 -/
 
 namespace Chemlib.Electrochemistry.TafelKinetics
@@ -49,9 +53,6 @@ open Chemlib.Foundations.Premises
 noncomputable section
 open Filter Topology
 
-/-- Thermal potential factor `F / (R T)` multiplying the overpotential. -/
-def thermalFactor (F R T : ℝ) : ℝ := F / (R * T)
-
 /-- Logarithm of a current ratio against a positive reference current; the argument is
 dimensionless, so no dimensionful current is ever passed to a logarithm. -/
 noncomputable def tafelLog (i iRef : ℝ) : ℝ := Real.log (i / iRef)
@@ -59,15 +60,6 @@ noncomputable def tafelLog (i iRef : ℝ) : ℝ := Real.log (i / iRef)
 /-- Tafel slope in volts per decade: the overpotential increment that multiplies the forward
 branch by ten. -/
 noncomputable def tafelSlope (alpha f : ℝ) : ℝ := Real.log 10 / (alpha * f)
-
-/-- Net anodic current from the Butler-Volmer forward and reverse branches. -/
-def netAnodicCurrent (k0 alpha f eta : ℝ) : ℝ :=
-  Chemlib.Electrochemistry.bvForward k0 alpha f eta -
-    Chemlib.Electrochemistry.bvReverse k0 alpha f eta
-
-/-- The Tafel analysis uses the same signed net current as the Butler–Volmer law. -/
-theorem netAnodicCurrent_eq_bvCurrent (k0 alpha f eta : ℝ) :
-    netAnodicCurrent k0 alpha f eta = Chemlib.Electrochemistry.bvCurrent k0 alpha f eta := rfl
 
 /-- Exchange current recovered from the intercept of the Tafel line at zero overpotential. -/
 noncomputable def exchangeCurrentFromIntercept (iRef b : ℝ) : ℝ := iRef * Real.exp b
@@ -93,24 +85,24 @@ private theorem decay_tendsto_zero {f : ℝ} (hf : 0 < f) :
     Tendsto (fun eta : ℝ => Real.exp (-(f * eta))) atTop (nhds 0) :=
   Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hf)
 
-theorem netAnodicCurrent_eq_forward_scaled {k0 alpha f eta : ℝ} :
-    netAnodicCurrent k0 alpha f eta =
+theorem bvCurrent_eq_forward_scaled {k0 alpha f eta : ℝ} :
+    bvCurrent k0 alpha f eta =
       Chemlib.Electrochemistry.bvForward k0 alpha f eta * (1 - Real.exp (-(f * eta))) := by
-  rw [netAnodicCurrent, reverse_eq_forward_mul_decay, mul_sub, mul_one]
+  rw [bvCurrent, reverse_eq_forward_mul_decay, mul_sub, mul_one]
 
-theorem netAnodicCurrent_pos {k0 alpha f eta : ℝ} (hk0 : 0 < k0) (hf : 0 < f) (heta : 0 < eta) :
-    0 < netAnodicCurrent k0 alpha f eta := by
-  rw [netAnodicCurrent_eq_forward_scaled]
+theorem bvCurrent_pos {k0 alpha f eta : ℝ} (hk0 : 0 < k0) (hf : 0 < f) (heta : 0 < eta) :
+    0 < bvCurrent k0 alpha f eta := by
+  rw [bvCurrent_eq_forward_scaled]
   exact mul_pos (bvForward_pos hk0 _ _ _)
     (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos hf heta))))
 
 private theorem net_div_forward {k0 alpha f eta : ℝ} (hk0 : 0 < k0) :
-    netAnodicCurrent k0 alpha f eta / bvForward k0 alpha f eta = 1 - Real.exp (-(f * eta)) := by
-  rw [netAnodicCurrent_eq_forward_scaled, mul_div_cancel_left₀ _ (bvForward_pos hk0 _ _ _).ne']
+    bvCurrent k0 alpha f eta / bvForward k0 alpha f eta = 1 - Real.exp (-(f * eta)) := by
+  rw [bvCurrent_eq_forward_scaled, mul_div_cancel_left₀ _ (bvForward_pos hk0 _ _ _).ne']
 
-theorem netAnodicCurrent_ratio_tendsto_one {k0 alpha f : ℝ} (hk0 : 0 < k0) (hf : 0 < f) :
+theorem bvCurrent_ratio_tendsto_one {k0 alpha f : ℝ} (hk0 : 0 < k0) (hf : 0 < f) :
     Tendsto
-      (fun eta => netAnodicCurrent k0 alpha f eta /
+      (fun eta => bvCurrent k0 alpha f eta /
           Chemlib.Electrochemistry.bvForward k0 alpha f eta)
       atTop (nhds 1) := by
   simp only [net_div_forward hk0]
@@ -152,8 +144,9 @@ theorem tafelLog_eq_affine {k0 iRef alpha f eta : ℝ} (hk0 : 0 < k0) (hRef : 0 
   rw [mul_div_right_comm, Real.log_mul (div_pos hk0 hRef).ne' (Real.exp_ne_zero _), Real.log_exp]
 
 theorem tafelSlope_eq {alpha F R T : ℝ} (ha : 0 < alpha) (hF : 0 < F) (hR : 0 < R) (hT : 0 < T) :
-    tafelSlope alpha (thermalFactor F R T) = Real.log 10 * R * T / (alpha * F) := by
-  unfold tafelSlope thermalFactor
+    tafelSlope alpha (InterfaceKinetics.inverseThermalVoltage 1 F R T) =
+      Real.log 10 * R * T / (alpha * F) := by
+  rw [tafelSlope, InterfaceKinetics.inverseThermalVoltage, one_mul]
   field_simp
 
 theorem tafelSlope_pos {alpha f : ℝ} (ha : 0 < alpha) (hf : 0 < f) :
@@ -168,7 +161,8 @@ theorem tafelSlope_strictAnti_transfer {f alpha1 alpha2 : ℝ} (hf : 0 < f) (h1 
 
 theorem tafelSlope_strictMono_temperature {alpha F R T1 T2 : ℝ} (ha : 0 < alpha) (hF : 0 < F)
     (hR : 0 < R) (hT1 : 0 < T1) (hT : T1 < T2) :
-    tafelSlope alpha (thermalFactor F R T1) < tafelSlope alpha (thermalFactor F R T2) := by
+    tafelSlope alpha (InterfaceKinetics.inverseThermalVoltage 1 F R T1) <
+      tafelSlope alpha (InterfaceKinetics.inverseThermalVoltage 1 F R T2) := by
   rw [tafelSlope_eq ha hF hR hT1, tafelSlope_eq ha hF hR (hT1.trans hT)]
   exact div_lt_div_of_pos_right
     (mul_lt_mul_of_pos_left hT (mul_pos (Real.log_pos (by norm_num)) hR)) (mul_pos ha hF)
@@ -215,7 +209,7 @@ theorem exchangeCurrentFromIntercept_eq {k0 iRef alpha f : ℝ} (hk0 : 0 < k0) (
 `eps`, the net current differs from the forward branch by at most a relative error `eps`. -/
 theorem tafelRelativeError_le {k0 alpha f eta eps : ℝ} (hk0 : 0 < k0) (hf : 0 < f)
     (heps : 0 < eps) (heta : Real.log (1 / eps) ≤ f * eta) :
-    |netAnodicCurrent k0 alpha f eta /
+    |bvCurrent k0 alpha f eta /
         Chemlib.Electrochemistry.bvForward k0 alpha f eta - 1| ≤ eps := by
   rw [net_div_forward hk0, sub_sub_cancel_left, abs_neg, abs_of_pos (Real.exp_pos _)]
   have hthreshold : Real.log (1 / eps) / f ≤ eta :=
@@ -227,16 +221,17 @@ theorem tafelRelativeError_le {k0 alpha f eta eps : ℝ} (hk0 : 0 < k0) (hf : 0 
       rw [mul_div_cancel₀ _ hf.ne', one_div, Real.log_inv, neg_neg, Real.exp_log heps]
 
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < tafelSlope M.alpha (thermalFactor M.F M.R M.T) ∧
+    0 < tafelSlope M.alpha (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) ∧
       tafelLog (Chemlib.Electrochemistry.bvForward M.i0 M.alpha
-          (thermalFactor M.F M.R M.T) 0) 1 = Real.log M.i0 ∧
+          (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) 0) 1 = Real.log M.i0 ∧
       exchangeCurrentFromIntercept 1
           (tafelLog (Chemlib.Electrochemistry.bvForward M.i0 M.alpha
-            (thermalFactor M.F M.R M.T) 0) 1) = M.i0 ∧
+            (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) 0) 1) = M.i0 ∧
       StrictAnti (fun eta =>
         Chemlib.Electrochemistry.bvReverse M.i0 M.alpha
-          (thermalFactor M.F M.R M.T) eta) := by
-  have hf : 0 < thermalFactor M.F M.R M.T := div_pos M.F_pos (mul_pos M.R_pos M.T_pos)
+          (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) eta) := by
+  have hf : 0 < InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T :=
+    InterfaceKinetics.inverseThermalVoltage_pos one_pos M.F_pos M.R_pos M.T_pos
   refine ⟨tafelSlope_pos M.alpha_pos hf, ?_, exchangeCurrentFromIntercept_eq M.i0_pos zero_lt_one,
     reverse_branch_strictAnti_overpotential M.i0_pos M.alpha_lt_one hf⟩
   rw [tafelLog_eq_affine M.i0_pos zero_lt_one, div_one, mul_zero, add_zero]

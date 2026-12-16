@@ -3,7 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.ChemicalEngineering.HenryLaw
+import Chemlib.Thermodynamics.ChemicalPotential
 
 /-!
 # Bubble and dew points of ideal mixtures
@@ -15,30 +15,25 @@ Reference: Seader, Henley and Roper, Separation Process Principles, Ch. 4.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (13 local fields — `P`, `x`, `y`, `sat`, `partialP`,
-  `pressure_pos`, `sat_pos`, `liquid_nonneg`, `vapor_nonneg`, `liquid_sum`, `vapor_sum`, `raoult`,
-  `dalton`; no parent).
-- **Physical idealizations**: Ideal mixing gives Raoult partial pressures and Dalton vapor
-  fractions.
-- **Validity regime**: Positive pressures give positive saturation-to-total pressure ratios. Both
-  phases use normalized nonnegative fractions.
-- **Failure modes**: At zero total pressure Dalton’s equation alone cannot determine the vapor
-  fractions.
-- **Regime-independent results**: Summing component pressures is linear in the liquid fractions.
+- **Premise structure**: `IsIdealVLEFromChemicalPotential` (13 fields) gives a
+  `ModelAssumptions` record (5 data fields and 8 laws) with the same pressures and fractions.
+- **Physical idealizations**: Each ideal liquid activity coefficient is one, so the liquid
+  activity is `x i`. Ideal gas partial pressures sum to `P`, with vapor fraction
+  `partialP i / P`. Calibration at pure saturation neglects the Poynting pressure correction
+  to the liquid chemical potential.
+- **Validity regime**: Temperature, gas constant, total pressure, reference pressures and
+  saturation pressures are positive. Only components present in the liquid enter the
+  logarithmic equilibrium law. An absent component has zero partial pressure by assumption.
+- **Failure modes**: At zero total pressure Dalton’s equation cannot determine the vapor
+  fractions. Nonunit liquid activity coefficients change the Raoult pressure relation.
+- **Regime-independent results**: Summing component pressures is linear in the liquid fractions
+  whenever the component pressures obey Raoult's law.
 -/
 namespace Chemlib.ChemicalEngineering.BubbleDewPoint
 
+open Chemlib.Thermodynamics
 open scoped BigOperators
 noncomputable section
-
-/-- Calibrate the ideal-liquid standard state against the pure saturated vapor. -/
-theorem raoult_of_equilibrium {R T ref gas liq p s x : ℝ}
-    (hR : 0 < R) (hT : 0 < T) (hr : 0 < ref) (hp : 0 < p) (hs : 0 < s) (hx : 0 < x)
-    (pure_eq : HenryLaw.Equilibrium R T ref gas liq s 1)
-    (mix_eq : HenryLaw.Equilibrium R T ref gas liq p x) : p = x * s := by
-  have h := HenryLaw.pressure_eq_henry_mul_activity hR hT hr hs one_pos pure_eq
-  rw [mul_one] at h
-  rw [HenryLaw.pressure_eq_henry_mul_activity hR hT hr hp hx mix_eq, ← h, mul_comm]
 
 /-- Normalized liquid and vapor compositions satisfying Raoult’s and Dalton’s laws. -/
 structure ModelAssumptions (ι : Type*) [Fintype ι] where
@@ -80,6 +75,68 @@ theorem liquid_fraction (i : ι) : m.y i * m.P / m.sat i = m.x i := by
 
 theorem dew_equation : ∑ i, m.y i * m.P / m.sat i = 1 := by
   simpa only [liquid_fraction m] using m.liquid_sum
+
+/-- Pure and mixed phase equilibria with Dalton's pressure balance for an ideal vapor. -/
+structure IsIdealVLEFromChemicalPotential {ι : Type*} [Fintype ι]
+    (R T P : ℝ) (ref gas liq sat partialP x y : ι → ℝ) : Prop where
+  R_pos : 0 < R
+  T_pos : 0 < T
+  pressure_pos : 0 < P
+  ref_pos : ∀ i, 0 < ref i
+  sat_pos : ∀ i, 0 < sat i
+  liquid_nonneg : ∀ i, 0 ≤ x i
+  liquid_sum : ∑ i, x i = 1
+  partialP_nonneg : ∀ i, 0 ≤ partialP i
+  partialP_sum : ∑ i, partialP i = P
+  vapor_def : ∀ i, y i = partialP i / P
+  pure_equilibrium : ∀ i, ChemicalPotential.PhaseEquilibrium R T (gas i) (liq i) (sat i / ref i) 1
+  mixture_equilibrium : ∀ i, 0 < x i → 0 < partialP i ∧
+    ChemicalPotential.PhaseEquilibrium R T (gas i) (liq i) (partialP i / ref i) (x i)
+  zero_component_partialP : ∀ i, x i = 0 → partialP i = 0
+
+section PhaseEquilibrium
+
+variable {R T P : ℝ} {ref gas liq sat partialP x y : ι → ℝ}
+
+/-- Construct a normalized model preserving every supplied pressure and composition. -/
+theorem modelAssumptions_of_chemicalPotential
+    (h : IsIdealVLEFromChemicalPotential R T P ref gas liq sat partialP x y) :
+    ∃ m : ModelAssumptions ι,
+      m.P = P ∧ m.x = x ∧ m.y = y ∧ m.sat = sat ∧ m.partialP = partialP := by
+  refine ⟨⟨P, x, y, sat, partialP, h.pressure_pos, h.sat_pos, h.liquid_nonneg, ?_,
+    h.liquid_sum, ?_, ?_, ?_⟩, rfl, rfl, rfl, rfl, rfl⟩
+  · intro i
+    rw [h.vapor_def]
+    exact div_nonneg (h.partialP_nonneg i) h.pressure_pos.le
+  · simp_rw [h.vapor_def, ← Finset.sum_div, h.partialP_sum, div_self h.pressure_pos.ne']
+  · intro i
+    rcases (h.liquid_nonneg i).eq_or_lt with hx | hx
+    · rw [h.zero_component_partialP i hx.symm, ← hx, zero_mul]
+    · obtain ⟨hp, heq⟩ := h.mixture_equilibrium i hx
+      exact ChemicalPotential.raoult_of_phaseEquilibrium h.R_pos h.T_pos (h.ref_pos i)
+        (h.sat_pos i) hp hx (h.pure_equilibrium i) heq
+  · intro i
+    rw [h.vapor_def, div_mul_cancel₀ _ h.pressure_pos.ne']
+
+/-- Pure saturation and mixture equilibrium imply both pressure equations. -/
+theorem bubble_dew_of_chemicalPotential
+    (h : IsIdealVLEFromChemicalPotential R T P ref gas liq sat partialP x y) :
+    (∑ i, x i * sat i = P) ∧ (∑ i, y i * P / sat i = 1) := by
+  obtain ⟨m, rfl, rfl, rfl, rfl, rfl⟩ := modelAssumptions_of_chemicalPotential h
+  exact ⟨bubble_equation m, dew_equation m⟩
+
+end PhaseEquilibrium
+
+/-- Equal liquid fractions and unequal saturation pressures give vapor fractions 2/3 and 1/3. -/
+theorem isIdealVLEFromChemicalPotential_witness :
+    ∃ R T P ref gas liq sat partialP x y,
+      IsIdealVLEFromChemicalPotential (ι := Bool) R T P ref gas liq sat partialP x y := by
+  let sat : Bool → ℝ := fun i => if i then 4 else 2
+  let p : Bool → ℝ := fun i => if i then 2 else 1
+  refine ⟨1, 1, 3, sat, fun _ => 0, fun _ => 0, sat, p, fun _ => 1 / 2, fun i => p i / 3,
+    one_pos, one_pos, by norm_num, ?_, ?_, ?_, ?_, ?_, ?_, fun _ => rfl, ?_, ?_, ?_⟩ <;>
+    first | (intro i; cases i <;> norm_num [sat, p, ChemicalPotential.PhaseEquilibrium,
+      ChemicalPotential.chemicalPotential]) | norm_num [Fintype.sum_bool, p]
 
 theorem distribution_ratio (i : ι) (hx : 0 < m.x i) : m.y i / m.x i = m.sat i / m.P := by
   apply (div_eq_div_iff hx.ne' m.pressure_pos.ne').2

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.GibbsDuhem
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
@@ -56,6 +57,7 @@ namespace Chemlib.ChemicalEngineering.HenryLaw
 
 open Chemlib.Foundations.Premises
 
+open Chemlib.Thermodynamics
 open Chemlib.Thermodynamics.GibbsDuhem Filter Topology
 noncomputable section
 
@@ -69,41 +71,33 @@ theorem stationary_iff_equal_potentials (U : State Bool → ℝ) (z : State Bool
   rw [internalEnergy_fderiv_apply, intensiveResidual_apply]
   simp [transferDirection, ← sub_eq_add_neg, sub_eq_zero]
 
-/-- Chemical potential at positive dimensionless activity. -/
-def chemicalPotential (mu R T a : ℝ) : ℝ := mu + R * T * Real.log a
-
 /-- Equilibrium between an ideal gas and a liquid of activity a. -/
 def Equilibrium (R T pRef gas liq p a : ℝ) : Prop :=
-  chemicalPotential gas R T (p / pRef) = chemicalPotential liq R T a
+  ChemicalPotential.PhaseEquilibrium R T gas liq (p / pRef) a
 
 /-- Standard-state pressure scale obtained by exponentiating the reduced potential gap. -/
 def henryConstant (R T pRef gas liq : ℝ) : ℝ :=
-  pRef * Real.exp ((liq - gas) / (R * T))
+  pRef * ChemicalPotential.partitionConstant R T gas liq
 
 variable {R T pRef gas liq p a x : ℝ}
 
 theorem henryConstant_pos (hpRef : 0 < pRef) : 0 < henryConstant R T pRef gas liq :=
-  mul_pos hpRef (Real.exp_pos _)
+  mul_pos hpRef ChemicalPotential.partitionConstant_pos
 
 theorem log_henryConstant (hpRef : 0 < pRef) :
     Real.log (henryConstant R T pRef gas liq) = Real.log pRef + (liq - gas) / (R * T) := by
-  rw [henryConstant, Real.log_mul hpRef.ne' (Real.exp_pos _).ne', Real.log_exp]
+  rw [henryConstant, Real.log_mul hpRef.ne' ChemicalPotential.partitionConstant_pos.ne',
+    ChemicalPotential.log_partitionConstant]
 
 theorem equilibrium_log_activity_gap (hR : 0 < R) (hT : 0 < T)
     (heq : Equilibrium R T pRef gas liq p a) :
-    Real.log (p / pRef) - Real.log a = (liq - gas) / (R * T) := by
-  apply (eq_div_iff (mul_pos hR hT).ne').2
-  unfold Equilibrium chemicalPotential at heq
-  linear_combination heq
+    Real.log (p / pRef) - Real.log a = (liq - gas) / (R * T) :=
+  ChemicalPotential.log_activity_ratio_of_phaseEquilibrium hR hT heq
 
 theorem pressure_eq_henry_mul_activity (hR : 0 < R) (hT : 0 < T)
     (hpRef : 0 < pRef) (hp : 0 < p) (ha : 0 < a) (heq : Equilibrium R T pRef gas liq p a) :
-    p = henryConstant R T pRef gas liq * a := by
-  have h := congrArg Real.exp (equilibrium_log_activity_gap hR hT heq)
-  rw [Real.exp_sub, Real.exp_log (div_pos hp hpRef), Real.exp_log ha] at h
-  unfold henryConstant
-  rw [← h]
-  field_simp
+    p = henryConstant R T pRef gas liq * a :=
+  ChemicalPotential.idealGasLiquid_law hR hT hpRef hp ha heq
 
 /-- The exact ideal-dilute law uses mole fraction as the liquid activity. -/
 theorem dilute_pressure (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
@@ -190,7 +184,8 @@ theorem distribution_eq_exp_transfer (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef
     (hA : Equilibrium R T pRef gas liqA p xA) (hB : Equilibrium R T pRef gas liqB p xB) :
     xB / xA = Real.exp ((liqA - liqB) / (R * T)) := by
   rw [distribution_eq_henry_ratio hR hT hpRef hp ha hb hA hB]
-  simp only [henryConstant, mul_div_mul_left _ _ hpRef.ne', ← Real.exp_sub, ← sub_div]
+  simp only [henryConstant, ChemicalPotential.partitionConstant,
+    mul_div_mul_left _ _ hpRef.ne', ← Real.exp_sub, ← sub_div]
   ring_nf
 
 /-- The heat released on dissolution gives the positive-sign temperature law. -/
@@ -222,8 +217,10 @@ structure ModelAssumptions extends ThermalState where
   pRef_pos : 0 < pRef
   p_pos : 0 < p
   x_pos : 0 < x
-  gas_model : (intensiveVariables U z).2.2 true = chemicalPotential gas R T (p / pRef)
-  liquid_model : (intensiveVariables U z).2.2 false = chemicalPotential liq R T x
+  gas_model : (intensiveVariables U z).2.2 true =
+    ChemicalPotential.chemicalPotential gas R T (p / pRef)
+  liquid_model : (intensiveVariables U z).2.2 false =
+    ChemicalPotential.chemicalPotential liq R T x
 
 theorem modelAssumptions_bridge (m : ModelAssumptions) :
     m.p = henryConstant m.R m.T m.pRef m.gas m.liq * m.x := by
@@ -257,8 +254,8 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   · apply Filter.Eventually.of_forall
     intro e
     simpa [energy, base, gasAmount, rest, z, transferDirection] using sq_nonneg e
-  · simp [intensiveVariables, hd.fderiv, base, rest, chemicalPotential]
-  · simp [intensiveVariables, hd.fderiv, base, rest, chemicalPotential]
+  · simp [intensiveVariables, hd.fderiv, base, rest, ChemicalPotential.chemicalPotential]
+  · simp [intensiveVariables, hd.fderiv, base, rest, ChemicalPotential.chemicalPotential]
 
 end
 end Chemlib.ChemicalEngineering.HenryLaw

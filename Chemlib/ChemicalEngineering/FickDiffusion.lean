@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.ChemicalEngineering.Transport
+import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
@@ -24,25 +25,34 @@ own concentration drop. Summing the drops eliminates the internal interfaces.
   thickness `L` (`m`, `thickness_pos : 0 < L`), face concentrations `a, b` and profile `c`
   (`mol·m⁻³`), and molar flux `J` (`mol·m⁻²·s⁻¹`); for `FilmsInSeries`, each film mass-transfer
   coefficient `k i` (`m·s⁻¹`) carries `0 < k i` directly in theorem hypotheses.
+  Molar mobility `u` (`mol·s·kg⁻¹`), gas constant `R` (`J·mol⁻¹·K⁻¹`) and temperature `T` (`K`)
+  are positive in the mobility model. The standard potential `mu0` is in `J·mol⁻¹`.
 - **Model choices**: Models steady one-dimensional diffusive transport across a planar slab of
   spatially constant diffusivity with no convection and no homogeneous reaction (`steady` enforces
   zero flux derivative, `fick` enforces `J x = -D * dc/dx` on `(0, L)`, with continuity on `[0, L]`
   and Dirichlet face values `left_value`, `right_value`); `FilmsInSeries` assumes continuous
   interface concentrations and equal flux across `n` films in series.
+  The mobility model assumes the linear response law `J = -u c ∂ₓμ` of irreversible
+  thermodynamics. Differentiating the ideal dilute chemical potential gives Fick's law
+  with the Einstein (Nernst–Einstein) identification `D := u * R * T`.
 - **Validity window**: No independent dimensionless parameter (such as Péclet or Damköhler number)
   is formalized in this module; validity holds in the dilute, stagnant, nonreacting steady-state
-  slab regime where `D` is independent of concentration.
+  slab regime where `D` is independent of concentration. For the logarithm, concentration
+  is expressed relative to a fixed unit concentration, with the reference absorbed into
+  `mu0`. Only the open slab requires positive concentration in the mobility model.
 - **Failure modes**: Violating `steady` (transient accumulation or interior reaction) or allowing
   concentration-dependent `D` invalidates the affine profile `concentration_eq_affine`, the slab
   flux formula `steadyFlux_eq`, and `modelAssumptions_bridge`. Nevertheless, `steadyFlux_constant`
   still holds from `flux_continuous` and `steady` without `fick`, and the algebraic scaling laws
   `slabFlux_scale_diffusivity`, `slabFlux_scale_drop` and series-resistance identity
   `series_reciprocal` remain valid independently of the slab boundary-value problem.
-- **Prerequisite structure**: `ModelAssumptions` (8 local fields; no parent).
+- **Prerequisite structure**: `IsDiluteMobilityTransport` (11 local fields) implies
+  `ModelAssumptions` (8 local fields). Neither structure has a parent.
 -/
 
 namespace Chemlib.ChemicalEngineering.FickDiffusion
 
+open Chemlib.Thermodynamics
 open Set
 open scoped BigOperators
 
@@ -58,6 +68,63 @@ structure ModelAssumptions (D L a b : ℝ) (c J : ℝ → ℝ) : Prop where
   flux_continuous : ContinuousOn J (Icc 0 L)
   fick : ∀ x ∈ Ioo 0 L, ∃ g, HasDerivAt c g x ∧ J x = -D * g
   steady : ∀ x ∈ Ioo 0 L, HasDerivAt J 0 x
+
+/-- Steady linear response to an ideal dilute chemical potential gradient. -/
+structure IsDiluteMobilityTransport (u R T L a b mu0 : ℝ) (c J : ℝ → ℝ) : Prop where
+  mobility_pos : 0 < u
+  R_pos : 0 < R
+  T_pos : 0 < T
+  thickness_pos : 0 < L
+  left_value : c 0 = a
+  right_value : c L = b
+  concentration_continuous : ContinuousOn c (Icc 0 L)
+  flux_continuous : ContinuousOn J (Icc 0 L)
+  concentration_pos : ∀ x ∈ Ioo 0 L, 0 < c x
+  mobility_flux : ∀ x ∈ Ioo 0 L, ∃ g, HasDerivAt c g x ∧
+    J x = -u * c x * deriv (fun t => ChemicalPotential.chemicalPotential mu0 R T (c t)) x
+  steady : ∀ x ∈ Ioo 0 L, HasDerivAt J 0 x
+
+section Mobility
+
+variable {u R T mu0 : ℝ} {c J : ℝ → ℝ}
+
+/-- The derivative of log concentration cancels the concentration in the mobility law. -/
+theorem fick_of_chemicalPotential_gradient {x g : ℝ} (hc : 0 < c x) (hg : HasDerivAt c g x)
+    (hJ : J x = -u * c x * deriv (fun t => ChemicalPotential.chemicalPotential mu0 R T (c t)) x) :
+    J x = -(u * R * T) * g := by
+  have hμ := (((hg.log hc.ne').const_mul (R * T)).const_add mu0).deriv
+  rw [hJ]
+  unfold ChemicalPotential.chemicalPotential
+  rw [hμ]
+  field_simp [hc.ne']
+
+/-- The Einstein diffusivity transfers the mobility model to the slab problem. -/
+theorem modelAssumptions_of_diluteMobilityTransport {L a b : ℝ}
+    (h : IsDiluteMobilityTransport u R T L a b mu0 c J) :
+    ModelAssumptions (u * R * T) L a b c J where
+  diffusivity_pos := mul_pos (mul_pos h.mobility_pos h.R_pos) h.T_pos
+  thickness_pos := h.thickness_pos
+  left_value := h.left_value
+  right_value := h.right_value
+  concentration_continuous := h.concentration_continuous
+  flux_continuous := h.flux_continuous
+  fick := by
+    intro x hx
+    obtain ⟨g, hg, hJ⟩ := h.mobility_flux x hx
+    exact ⟨g, hg, fick_of_chemicalPotential_gradient (h.concentration_pos x hx) hg hJ⟩
+  steady := h.steady
+
+/-- A unit slope drives a nonzero flux even with zero concentration at the left face. -/
+theorem isDiluteMobilityTransport_witness :
+    ∃ u R T L a b mu0 c J, IsDiluteMobilityTransport u R T L a b mu0 c J := by
+  refine ⟨1, 1, 1, 1, 0, 1, 0, id, fun _ => -1, one_pos, one_pos, one_pos, one_pos,
+    rfl, rfl, continuousOn_id, continuousOn_const, fun _ hx => hx.1, ?_,
+    fun x _ => hasDerivAt_const x _⟩
+  intro x hx
+  refine ⟨1, hasDerivAt_id x, ?_⟩
+  simp [ChemicalPotential.chemicalPotential, Real.deriv_log, hx.1.ne']
+
+end Mobility
 
 /-- Affine interpolant for the two face concentrations. -/
 def affineConcentration (L a b x : ℝ) : ℝ := a + ((b - a) / L) * x
