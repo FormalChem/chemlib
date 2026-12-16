@@ -188,6 +188,34 @@ theorem gibbs_integrated {a b P : ℝ} (h : ∀ t ∈ uIcc a b, GibbsAt U q (t, 
     simpa only [neg_div] using gibbs_div_temperature (h t ht) (hn t ht)
   · exact hc.neg.intervalIntegrable
 
+theorem quadratic_helmholtzAt :
+    HelmholtzAt (fun x => (x.1 ^ 2 + (2 - x.2) ^ 2) / 2) Prod.fst (2, 1) := by
+  let E : Field := fun x => (x.1 ^ 2 + (2 - x.2) ^ 2) / 2
+  let x : State := (2, 1)
+  have he : DifferentiableAt ℝ E x := by dsimp [E]; fun_prop
+  have ht : temperature E x = 2 := by
+    rw [temperature, firstPartial_eq_deriv _ _ he]
+    have hd := ((((hasDerivAt_id (2 : ℝ)).pow 2).add_const ((2 - 1 : ℝ) ^ 2)).div_const 2).deriv
+    norm_num [E, x, id, Pi.pow_apply] at hd ⊢
+  exact ⟨he, differentiableAt_fst, ht⟩
+
+theorem quadratic_gibbsAt :
+    GibbsAt (fun x => (x.1 ^ 2 + (2 - x.2) ^ 2) / 2) (fun z => (z.1, 2 - z.2)) (2, 1) := by
+  let E : Field := fun x => (x.1 ^ 2 + (2 - x.2) ^ 2) / 2
+  let q₀ : State → State := fun z => (z.1, 2 - z.2)
+  let x : State := (2, 1)
+  have he : DifferentiableAt ℝ E x := quadratic_helmholtzAt.energy
+  have ht : temperature E x = 2 := quadratic_helmholtzAt.temp_eq
+  have hp : pressure E x = 1 := by
+    change -secondPartial E x = 1
+    rw [secondPartial_eq_deriv _ _ he]
+    have hd := (((((hasDerivAt_id (1 : ℝ)).const_sub 2).pow 2).const_add (2 ^ 2)).div_const 2).deriv
+    norm_num [E, x, id, Pi.pow_apply] at hd ⊢
+    linarith
+  have hx : q₀ x = x := by norm_num [q₀, x]
+  change GibbsAt E q₀ x
+  exact ⟨hx.symm ▸ he, by dsimp [q₀]; fun_prop, hx.symm ▸ ht, hx.symm ▸ hp⟩
+
 /-- A quadratic internal energy with T = S and P = 2 − V. At T = 2, P = V = 1
 the two quotient derivatives differ by the contribution from pressure-volume work. -/
 theorem quadratic_energy_example :
@@ -197,21 +225,8 @@ theorem quadratic_energy_example :
     HasDerivAt (fun t => helmholtz E Prod.fst (t, 1) / t) (-(5 / 8)) 2 := by
   intro E q₀
   let x : State := (2, 1)
-  have he : DifferentiableAt ℝ E x := by dsimp [E]; fun_prop
-  have ht : temperature E x = 2 := by
-    rw [temperature, firstPartial_eq_deriv _ _ he]
-    have hd := ((((hasDerivAt_id (2 : ℝ)).pow 2).add_const ((2 - 1 : ℝ) ^ 2)).div_const 2).deriv
-    norm_num [E, x, id, Pi.pow_apply] at hd ⊢
-  have hp : pressure E x = 1 := by
-    change -secondPartial E x = 1
-    rw [secondPartial_eq_deriv _ _ he]
-    have hd := (((((hasDerivAt_id (1 : ℝ)).const_sub 2).pow 2).const_add (2 ^ 2)).div_const 2).deriv
-    norm_num [E, x, id, Pi.pow_apply] at hd ⊢
-    linarith
-  have hx : q₀ x = x := by norm_num [q₀, x]
-  have hg : GibbsAt E q₀ x :=
-    ⟨hx.symm ▸ he, by dsimp [q₀]; fun_prop, hx.symm ▸ ht, hx.symm ▸ hp⟩
-  have ha : HelmholtzAt E Prod.fst x := ⟨he, differentiableAt_fst, ht⟩
+  have hg : GibbsAt E q₀ x := quadratic_gibbsAt
+  have ha : HelmholtzAt E Prod.fst x := quadratic_helmholtzAt
   have hT : x.1 ≠ 0 := by norm_num [x]
   constructor
   · convert gibbs_div_temperature hg hT using 1

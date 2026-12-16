@@ -17,7 +17,7 @@ sites the oxidized fraction θ gains sites at rate b(1−θ) and loses them at a
 One independent coordinate therefore suffices for the forward flow. The coverage
 relaxes with exponent a+b, and the common steady flux has reciprocal 1/a + 1/b.
 
-For CAT-SURF-009, uniqueness on the nonnegative quadrant requires a+b > 0.
+Uniqueness on the nonnegative quadrant requires a+b > 0.
 At the origin every coverage is stationary. With positive rate constants, strict
 increase in one partial pressure on [0,∞) requires the other pressure to be positive:
 with the other pressure zero even pressures 1 and 2 give the same zero flux.

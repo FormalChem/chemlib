@@ -502,6 +502,24 @@ theorem modelAssumptions_bridge (H : Graph (Fin (n + 1)) E) (h : ModelAssumption
         (laplacian_hermitian H).eigenvalues i) :=
   ⟨fun e => by simp [Graph.incidence, h.loopless e], treeCount_eq_eigenvalue_product H h.connected⟩
 
+/-- The single edge between two vertices is itself the unique spanning tree. -/
+theorem nontrivial_modelAssumptions_witness :
+    let H : Graph (Fin 2) Unit := ⟨fun _ => 0, fun _ => 1⟩
+    ModelAssumptions (n := 1) H ∧ H.treeCount = 1 ∧ (univ : Finset Unit).Nonempty := by
+  intro H
+  refine ⟨⟨fun _ => (by decide : (0 : Fin 2) ≠ 1), ?_⟩, ?_, ⟨(), mem_univ _⟩⟩
+  · have he : H.component 0 = H.component 1 := adjacent_component H ()
+    intro u v
+    fin_cases u <;> fin_cases v
+    · rfl
+    · exact he
+    · exact he.symm
+    · rfl
+  · have h := principal_cofactor_eq_treeCount (n := 1) H 0
+    rw [det_fin_one] at h
+    norm_num [H, Graph.laplacian, Matrix.mul_apply, Graph.incidence] at h
+    exact_mod_cast h.symm
+
 end
 
 theorem modelAssumptions_nonempty :

@@ -64,9 +64,22 @@ structure FormalizationMeta where
   reference : String := ""
   deriving DecidableEq, Repr
 
-/-- Whether the recorded status is proved and the axiom profile is not pending. -/
+/-- Compatibility flag for a recorded proof with a nonpending axiom profile, including
+`megatheorems`. It only reads metadata and provides no evidence of kernel execution. -/
 def FormalizationMeta.isKernelVerified (m : FormalizationMeta) : Bool :=
   m.status == .proved && m.axioms != .pendingProof
+
+/-- Whether the metadata declares a proof using only standard axioms. -/
+def FormalizationMeta.isDeclaredStandardProved (m : FormalizationMeta) : Bool :=
+  m.status == .proved && m.axioms == .standardOnly
+
+theorem isDeclaredStandardProved_iff (m : FormalizationMeta) :
+    m.isDeclaredStandardProved = true ↔ m.status = .proved ∧ m.axioms = .standardOnly := by
+  simp [FormalizationMeta.isDeclaredStandardProved]
+
+theorem isDeclaredStandardProved_megatheorems_false (m : FormalizationMeta)
+    (ha : m.axioms = .megatheorems) : m.isDeclaredStandardProved = false := by
+  simp [FormalizationMeta.isDeclaredStandardProved, ha]
 
 theorem isKernelVerified_proved_standard (m : FormalizationMeta)
     (hs : m.status = .proved) (ha : m.axioms = .standardOnly) :

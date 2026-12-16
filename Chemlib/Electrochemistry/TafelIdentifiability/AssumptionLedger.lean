@@ -10,6 +10,25 @@ import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
 
 /-!
 # Assumptions for Tafel identifiability
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; twelve named predicates —
+  `SymmetricBarrier`, `IdealLangmuir`, `LowCoverageBound`, `HighCoverageBound`, `TemkinWindow`,
+  `VHLowCoverageWeight`, `VHFastPreExchangeWeight`, `VHVolmerDominance`, `VHHexSatDominance`,
+  `ECQuasiEquilibriumLowCov`, `NegligibleBackReaction` and `SmallMassTransportFraction` — are
+  applied to the parameter records `VHParams`, `ECParams`, `FrumkinParams` and `VTParams`.
+- **Physical idealizations**: Each cardinal slope is derived from a mass-action microkinetic model
+  of the hydrogen electrode, with declared coverage windows, dominance of selected kinetic terms
+  and a bounded reverse branch.
+- **Validity regime**: Positive concentration and rate constants, a nonnegative or positive
+  tolerance wherever a bound is asserted, and the positive-overpotential windows proved in the
+  consistency theorems.
+- **Failure modes**: Removing a single predicate shifts the apparent transfer coefficient or bends
+  the slope; the module records the exact shift for the symmetric barrier, the coverage bound,
+  quasi-equilibrium and the irreversible step.
+- **Regime-independent results**: The dominance bounds `VHVolmerDominance` and `VHHexSatDominance`
+  are ratio inequalities that use only positivity of the denominator.
 -/
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger

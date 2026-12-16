@@ -363,4 +363,28 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℂ) := by
   refine ⟨⟨0, 0, 0, ⟨by simp, by simp, by simp⟩, ?_⟩⟩
   exact fun S hS _ _ _ => (eq_bot_or_eq_top S).resolve_left hS
 
+theorem spinHalf_ladderBasis :
+    Nonempty (LadderBasis (SpinHalf.spinOp 0).mulVecLin (SpinHalf.spinOp 1).mulVecLin
+      (SpinHalf.spinOp 2).mulVecLin 1) := by
+  let X := (SpinHalf.spinOp 0).mulVecLin
+  let Y := (SpinHalf.spinOp 1).mulVecLin
+  let Z := (SpinHalf.spinOp 2).mulVecLin
+  let e := Pi.basisFun ℂ (Fin 2)
+  have action : Z (e 0) = (1 / 2 : ℂ) • e 0 ∧ raising X Y (e 0) = 0 ∧
+      lowering X Y (e 0) = e 1 ∧ lowering X Y (e 1) = 0 := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> funext i <;> fin_cases i <;>
+      norm_num [X, Y, Z, raising, lowering, e, Pi.basisFun_apply, Matrix.mulVecLin_apply,
+        Matrix.mulVec_single_one, SpinHalf.spinOp, SpinHalf.pauli, SpinHalf.sigma1,
+        SpinHalf.sigma2, SpinHalf.sigma3, Pi.single_apply] <;>
+      ring_nf <;> norm_num [Complex.I_sq]
+  obtain ⟨hz, ht, hd, hb⟩ := action
+  refine ⟨⟨e 0, ?_, ht, ?_, e, ?_⟩⟩
+  · simpa only [Nat.cast_one] using hz
+  · change lowering X Y (lowering X Y (e 0)) = 0
+    rw [hd, hb]
+  · intro i
+    fin_cases i
+    · rfl
+    · exact hd.symm
+
 end Chemlib.QuantumChemistry.AngularMomentum

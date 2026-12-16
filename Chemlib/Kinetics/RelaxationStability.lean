@@ -21,6 +21,26 @@ times a finite polynomial, so the decay criterion includes defective Jacobians.
 Scope note: The trace of a stable two-variable Jacobian
 is strictly negative. Its determinant is strictly positive. Conservation laws require
 restricting the perturbation to its stoichiometric compatibility class.
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the Jacobian is an `n × n` real matrix,
+  specialized to a `PlaneMatrix` for the two-variable statements, and spectra are taken after
+  complexification.
+- **Physical idealizations**: Perturbations about a steady state obey the linearized production
+  field, and conservation laws restrict them to a stoichiometric compatibility class.
+- **Validity regime**: Finite-dimensional state space, differentiability of the production field
+  at the steady state, and the actual complex spectrum — not only the characteristic quadratic —
+  for the planar criteria.
+- **Failure modes**: A defective Jacobian is not by itself decaying: a Jordan block with a positive
+  eigenvalue diverges, and the polynomial factor carried by a generalized eigenspace does not
+  reverse that sign. Strict exponential decay with a positive rate is available only under the
+  Hurwitz spectral condition, where the spectral gap supplies the rate
+  (`hurwitz_exponential_decay`); for the linearized system, a zero eigenvalue preserves a direction
+  and precludes asymptotic attraction.
+- **Regime-independent results**: `steadyState_linearization` is the little-o remainder identity,
+  and `dampedSolution_hasDerivAt` solves the planar system in the oscillatory regime for arbitrary
+  initial data.
 -/
 
 noncomputable section

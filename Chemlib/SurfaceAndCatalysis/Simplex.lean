@@ -9,6 +9,24 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Site fractions on the coverage simplex
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the coverage hypotheses are the
+  predicates `ClosedSimplex`, `OpenSimplex`, `ReducedClosedSimplex` and `ReducedOpenSimplex` on
+  a finite site type `ι`, together with the vacancy `1 - ∑ i, θ i`.
+- **Physical idealizations**: Coverages are site fractions — nonnegative and summing to one — and
+  vacant sites enter as one further coordinate through `withVacancy`.
+- **Validity regime**: Finite `ι`; `OpenSimplex` requires all listed species strictly positive
+  with sum `1`, while strictly positive vacancy corresponds to `ReducedOpenSimplex θ` or
+  `OpenSimplex (withVacancy θ)`.
+- **Failure modes**: When the listed coverages exhaust the sites the vacancy vanishes, so that
+  saturated coverage vector is a boundary point outside `ReducedOpenSimplex` rather than an
+  element of it; this does not empty `ReducedOpenSimplex`, which still contains vectors with a
+  strictly positive vacancy (a single species at `1/2`, for instance). Interior statements simply
+  have no instance at a boundary coverage vector.
+- **Regime-independent results**: `withVacancy_closed_iff`, `withVacancy_open_iff` and
+  `closedSimplexEquiv` match the reduced and the explicit-vacancy descriptions for every vector.
 -/
 
 namespace Chemlib.SurfaceAndCatalysis

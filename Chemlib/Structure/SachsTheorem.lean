@@ -39,6 +39,21 @@ Reference: H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Krei
 charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964), 119–134; C. A. Coulson,
 *On the calculation of the energy in unsaturated hydrocarbon molecules*, Proc. Cambridge Philos.
 Soc. 36 (1940), 201–203.
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; a finite simple graph `G` with decidable
+  adjacency and equality, together with the coefficient index `k ≤ Fintype.card V`.
+- **Physical idealizations**: The adjacency polynomial `det(XI − A)` is the secular determinant of
+  the π skeleton; elementary figures are disjoint unions of edges and cycles, and the constant
+  term separates perfect matchings from figures containing cycles.
+- **Validity regime**: Finite vertex type, unit edge weights and an undirected simple skeleton;
+  bipartite and forest hypotheses are added only in the specialization theorems.
+- **Failure modes**: Bond-order weights and heteroatom parameters take the polynomial outside this
+  unweighted model, and on an odd cycle the constant term does not split into perfect matchings.
+- **Regime-independent results**: `sachs_coeff` holds for every finite graph, and
+  `coulson_integral_sachsPolynomial` computes the graph energy from the logarithmic derivative on
+  the imaginary axis.
 -/
 
 namespace Chemlib.Structure.SachsTheorem

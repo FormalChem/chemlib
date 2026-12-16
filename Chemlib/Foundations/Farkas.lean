@@ -14,6 +14,20 @@ import Mathlib.Tactic.Positivity
 Eliminating one nonnegative coefficient at a time gives a finite half-space
 description over any linearly ordered field. Applying the same result over
 the rationals yields exact certificates on a prescribed support.
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the alternatives quantify over a matrix
+  `A`, or over generating columns `v`, with finite index types over a linearly ordered field `K`,
+  and the rational and integer forms specialize `K` or the data accordingly.
+- **Physical idealizations**: Feasibility of a nonnegative mixture is decided by finitely many
+  dual inequalities, which describe a finitely generated cone by finitely many half-spaces.
+- **Validity regime**: Finite index types and a linearly ordered field for the elimination step;
+  the integer alternatives need integral data and a rational clearing of denominators.
+- **Failure modes**: Without finiteness the half-space description need not be finite, and over a
+  field without an order the inequality form has no meaning.
+- **Regime-independent results**: `farkas_eq` and `farkas_le` are exact alternatives for any real
+  matrix, and `isClosed_nonnegImage` closes every finitely generated real cone.
 -/
 
 namespace Chemlib.Foundations.Farkas

@@ -128,6 +128,7 @@ theorem henderson_hasselbalch {Ka h : ℝ} (hKa : 0 < Ka) (hh : 0 < h) :
   unfold pH pKa
   ring
 
+/-- Source-compatible alias of `henderson_hasselbalch`. -/
 theorem hendersonHasselbalch {Ka h : ℝ} (hKa : 0 < Ka) (hh : 0 < h) :
     pH h = pKa Ka + Real.logb 10 (alpha1 Ka h / (1 - alpha1 Ka h)) :=
   henderson_hasselbalch hKa hh

@@ -402,5 +402,12 @@ theorem threeState_zero_slope_error_example :
 
 end ThreeState
 
+theorem twoState_preEquilibrium_witness :
+    ∃ p : TwoStateMultistepQEParams, EffectiveTwoStatePreEquilibrium p 1 0 (2 / 3) (1 / 3) := by
+  let p : TwoStateMultistepQEParams :=
+    ⟨2, 1, 1 / 2, 1, 1, 1, 1, 1, 1, by norm_num, zero_lt_one, by norm_num, by norm_num,
+      zero_lt_one, by decide, by decide, by decide⟩
+  exact ⟨p, by constructor <;> norm_num [p]⟩
+
 end
 end Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel

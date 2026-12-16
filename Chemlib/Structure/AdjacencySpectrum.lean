@@ -20,6 +20,22 @@ give a molecular two-coloring.
 
 Reference: D. Cvetković, M. Doob and H. Sachs, *Spectra of Graphs: Theory and
 Application* (1980), Ch. 3.
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; a finite simple graph `G` with
+  decidable adjacency, a complexification for the spectral statements, and a connectivity
+  hypothesis where Perron–Frobenius irreducibility is used.
+- **Physical idealizations**: Vertices are atoms and every edge contributes one unit to the real
+  adjacency matrix, so walk counts encode connectivity; the molecular two-colouring is read from
+  the signs of an eigenvector at the negative spectral endpoint.
+- **Validity regime**: A nonempty finite vertex type and unit edge weights; connectivity is assumed
+  for the irreducibility, equality and colouring statements, and bipartiteness enters where the
+  symmetric spectrum is asserted.
+- **Failure modes**: Without connectivity the Perron root need not be simple and the max-degree
+  characterization fails; multiple bonds and heteroatoms lie outside the unit-edge model.
+- **Regime-independent results**: `norm_eigenvalue_le_radius` and `averageDegree_le_radius` bound
+  the spectrum for every finite graph, and `adjacency_hermitian` needs no hypothesis.
 -/
 
 namespace Chemlib.Structure.AdjacencySpectrum

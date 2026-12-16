@@ -325,5 +325,10 @@ theorem constant_latent_heat_example (hT : 0 < T) :
   rw [hs]
   simp [molarEntropy, p, hT.ne']
 
+theorem idealVapourAt_witness :
+    IdealVapourAt ⟨fun _ => 0, fun z => 1 + z.1 * Real.log z.2⟩
+      (fun t => Real.exp (-t⁻¹)) 1 1 :=
+  (constant_latent_heat_example zero_lt_one).1
+
 end
 end Chemlib.Thermodynamics.ClapeyronEquation

@@ -306,5 +306,9 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
             boundary := ?_ }⟩
   norm_num [RadiationBoundary]
 
+theorem steadyExterior_witness :
+    SteadyExterior 1 2 (fun x => 2 - 1 / x) (fun x => 1 / x ^ 2) :=
+  exterior_solution_exists zero_lt_one 1
+
 end
 end Chemlib.Kinetics.DiffusionControlled

@@ -18,7 +18,7 @@ integers. Catalyst-mass rates use a metal mass fraction, a metal molar mass, and
 turnover frequency (events per exposed atom per unit time). Chemisorption assumes
 saturation of the accessible metal with a known adsorbate-to-site ratio.
 
-Two qualifications to CAT-SURF-015 matter. At positive diameter the right limit of
+Two qualifications to the continuum estimate matter. At positive diameter the right limit of
 dispersion is one exactly at the critical diameter. Equating particle volume to one
 atomic volume does not ensure this calibration: a unit-diameter sphere with atomic
 volume π/6 and footprint 2π has dispersion 1/2. Also, metal loading divided by molar

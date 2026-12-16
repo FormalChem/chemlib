@@ -16,22 +16,29 @@ import Mathlib.Tactic.Ring
 
 ## ModelAssumptions
 
-* Bethe–Weizsäcker. At fixed positive mass number `A`, the spherical liquid-drop
-  approximation retains the atomic hydrogen and neutron mass contributions and the
-  smooth Coulomb and asymmetry terms with positive coefficients. Terms constant along
-  the isobaric chain may be dropped. The continuous model deliberately omits pairing,
-  which alternates with the parity of charge at even mass number. Integer charges
-  range from zero to `⌊A⌋₊`; adjacent charges can tie in this smooth model.
-* Rayleigh fractionation. Material is progressively removed from an initially closed
-  reservoir in instantaneous equilibrium, with constant positive fractionation factor
-  `α`, initial isotope ratio `R0 > 0`, and remaining fraction `0 < f ≤ 1`.
-* Kinetic isotope effect (KIE). The full single-mode harmonic partition function
-  `q_vib(ω) = 1 / (2 sinh(c ω / T))` includes zero-point energy and thermal
-  excitations, with `c = ħ / (2 k_B) > 0` and absolute temperature `T > 0`. The
-  transition state loses this reaction-coordinate mode. Its contribution to the
-  rate ratio is therefore `k_H / k_D = q_vib(ω_D) / q_vib(ω_H)`. Isotope substitution
-  preserves the positive force constant. Frequencies use the positive square root,
-  and a larger reduced mass gives a lower frequency.
+- **Premise structure**: No `ModelAssumptions` structure; each model is parameterized directly, by
+  mass number `A` with Coulomb and asymmetry coefficients for the liquid drop, by the isotope ratio
+  `R0`, fractionation factor `α` and remaining fraction `f` for fractionation, and by vibrational
+  frequencies `ω` and temperature `T` for the kinetic isotope effect.
+- **Physical idealizations**: Bethe–Weizsäcker spherical liquid drop at fixed mass number, retaining
+  the atomic hydrogen and neutron mass contributions and the smooth Coulomb and asymmetry terms
+  with positive coefficients, and dropping the terms constant along the isobaric chain. Rayleigh
+  distillation removes material progressively from an initially closed reservoir held in
+  instantaneous equilibrium at a constant positive fractionation factor `α`. The kinetic isotope
+  effect uses the full single-mode harmonic partition function `q_vib(ω) = 1 / (2 sinh (c ω / T))`,
+  including zero-point energy and thermal excitation, with `c = ħ / (2 k_B) > 0`; the transition
+  state loses this reaction-coordinate mode, so `k_H / k_D = q_vib(ω_D) / q_vib(ω_H)`, and isotope
+  substitution preserves the positive force constant.
+- **Validity regime**: Positive mass number, Coulomb and asymmetry coefficients and force constant,
+  `R0 > 0`, a constant positive `α`, `0 < f ≤ 1`, and positive absolute temperature; frequencies are
+  positive square roots of the force constant over the reduced mass, so a larger reduced mass gives
+  a lower frequency; integer charges range over `0 ≤ Z ≤ ⌊A⌋₊`.
+- **Failure modes**: The smooth isobaric model omits pairing, which alternates with charge parity
+  at even mass number, and adjacent charges can tie so the integer minimum is not unique; the
+  harmonic single-mode treatment ignores anharmonicity and tunnelling.
+- **Regime-independent results**: `bwMass_eq_quadratic` rewrites the isobaric mass at every charge,
+  and the Rayleigh relations follow from the closed-form ratio independently of the drop
+  coefficients.
 -/
 
 namespace Chemlib.NuclearAndRadiochemistry.IsotopeAndStability

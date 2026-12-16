@@ -211,15 +211,24 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 
 end
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
+/-- Unit sensitivity and substituent constant give a tenfold rate increase. -/
+theorem nontrivial_modelAssumptions_witness :
+    ∃ M : ModelAssumptions, M.sigma ≠ 0 ∧ rateRatio M.rho M.sigma = 10 ∧
+      deltaG M.R M.T M.rho M.sigma < 0 := by
+  let M : ModelAssumptions := {
     rho := 1
-    sigma := 0
+    sigma := 1
     R := 1
     R_pos := zero_lt_one
     T := 1
     T_pos := zero_lt_one
     Kref := 1
-    Kref_pos := zero_lt_one }⟩
+    Kref_pos := zero_lt_one }
+  refine ⟨M, one_ne_zero, ?_, (barrier_lowered_iff M.R_pos M.T_pos).mpr ?_⟩
+  · simp [M, rateRatio, Real.exp_log (by norm_num : (0 : ℝ) < 10)]
+  · exact mul_pos one_pos one_pos
+
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  nontrivial_modelAssumptions_witness.elim fun M _ => ⟨M⟩
 
 end Chemlib.OrganicAndInorganic.HammettEquation

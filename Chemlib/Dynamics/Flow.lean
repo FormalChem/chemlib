@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Kinetics.MassAction
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -116,6 +119,32 @@ structure BoundedSpeedDescent (x : ℝ → ι → ℝ) (energy dissipation : (ι
   lowerBound : ℝ
   boundedBelow : ∀ t ≥ 0, lowerBound ≤ energy (x t)
   descent : ∀ t ≥ 0, HasDerivWithinAt (energy ∘ x) (-dissipation (x t)) (Ici 0) t
+
+/-- First-order depletion from unit concentration, with energy lost at the reaction rate. -/
+def exponentialDescent :
+    BoundedSpeedDescent (fun t (_ : Unit) => Real.exp (-t)) (fun z => z ()) (fun z => z ()) := by
+  have hd (t : ℝ) : HasDerivAt (fun s => Real.exp (-s)) (-Real.exp (-t)) t := by
+    simpa using (hasDerivAt_id' t).neg.exp
+  have bound (t : ℝ) (ht : 0 ≤ t) : Real.exp (-t) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht)
+  refine { compactSet := Icc 0 1
+           compact := isCompact_Icc
+           confined := fun t ht => ⟨fun _ => (Real.exp_pos _).le, fun _ => bound t ht⟩
+           speedBound := 1
+           speed := ?_
+           continuousDissipation := (continuous_apply ()).continuousOn
+           nonneg := fun _ hz => hz.1 ()
+           lowerBound := 0
+           boundedBelow := fun _ _ => (Real.exp_pos _).le
+           descent := fun t _ => (hd t).hasDerivWithinAt }
+  apply (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+    (f' := fun t (_ : Unit) => -Real.exp (-t))
+  · exact fun t _ => (hasDerivAt_pi.mpr fun _ => hd t).hasDerivWithinAt
+  · intro t ht
+    apply pi_nnNorm_le_iff.mpr
+    intro _
+    change ‖-Real.exp (-t)‖ ≤ (1 : ℝ)
+    simpa [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] using bound t ht
 
 section
 

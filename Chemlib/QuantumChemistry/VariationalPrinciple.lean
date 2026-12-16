@@ -17,11 +17,23 @@ import Mathlib.Tactic.Ring
 
 ## ModelAssumptions
 
-States belong to a nonempty finite-dimensional complex Euclidean space and Hamiltonians
-are Hermitian matrices. The Rayleigh quotient uses nonzero trial states. The excited-state
-bound assumes orthogonality to every ground-energy basis vector, including all degenerate
-ones. The two-state trial coefficients are complex and normalized. The perturbation family
-is affine in a real parameter and its chosen eigenstate path is differentiable and normalized.
+- **Premise structure**: No `ModelAssumptions` structure; a nonempty finite index `n`, a Hermitian
+  Hamiltonian `H : Matrix (Fin n) (Fin n) ℂ`, and nonzero trial states `ψ` supply the hypotheses.
+- **Physical idealizations**: States live in a finite-dimensional complex Euclidean space,
+  observables are Hermitian matrices, the energy is the Rayleigh quotient, and a two-state trial
+  carries complex normalized coefficients.
+- **Validity regime**: Nonempty finite dimension and a Hermitian Hamiltonian; the excited-state
+  bound additionally requires orthogonality to every ground-energy basis vector, including all
+  degenerate ones, and the perturbation family is affine in its real parameter along a
+  differentiable normalized eigenstate path.
+- **Failure modes**: A non-Hermitian matrix can still have an all-real spectrum, as the upper
+  triangular `![[1, 1], [0, 2]]` does (without an orthonormal eigenbasis): Hermitian is sufficient
+  but not necessary for a real spectrum alone, whereas having both a real spectrum and an
+  orthonormal eigenbasis is equivalent to being Hermitian. Missing orthogonality to one
+  ground-state vector removes the guaranteed Rayleigh lower bound for the excited state, and at
+  `ψ = 0` the quotient is undefined.
+- **Regime-independent results**: `rayleigh_ge_groundEnergy`, `groundEnergy_attained` and
+  `hellmann_feynman` hold for every Hermitian matrix and every admissible path.
 -/
 
 noncomputable section

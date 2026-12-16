@@ -650,5 +650,9 @@ theorem frumkin_coupled_ec_tendsto_qe (hg : 0 ≤ g) (hγ : γ ∈ Icc 0 1) (hγ
 
 end Coupled
 
+/-- A nonzero lateral interaction with half of the correction in the rate factor. -/
+def interactingFrumkinParams : FrumkinParams :=
+  ⟨2, 1, 1 / 2, 1, by norm_num, by norm_num, by norm_num, zero_lt_one⟩
+
 end
 end Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel

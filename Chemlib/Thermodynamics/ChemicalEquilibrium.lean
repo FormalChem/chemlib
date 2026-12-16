@@ -15,16 +15,12 @@ import Mathlib.Algebra.BigOperators.Fin
 
 Reference: Atkins & de Paula, *Physical Chemistry*, 10th ed. (2014), Ch. 6.
 
-This module formalizes catalog entry `CAT-THERMO-009`.
-
 For positive activities, `reactionGibbs_eq` expresses the reaction Gibbs energy in
 terms of the activity product. For an ideal mixture, `extent_mass_action` identifies
 this energy with the derivative along a stoichiometric reaction and proves the three
 sign cases relative to the equilibrium constant. Standard potentials refer to the
 chosen fixed temperature and pressure. The temperature derivative of the standard-state
 constant follows from the upstream Gibbs–Helmholtz theorem in `vanTHoff`.
-
-## stage2_catalog_fix (CAT-THERMO-009 KT3)
 
 At fixed temperature and pressure, equilibrium **minimizes** the Gibbs energy.
 For a finite ideal mixture with both positive and negative stoichiometric coefficients
@@ -33,6 +29,28 @@ and a nonempty feasible interval, `gibbs_strictConvexOn` proves strict convexity
 and `equilibrium_exists_unique` gives the unique stationary extent and strict global
 minimum on the full feasible set. The isomerization example has equilibrium extent
 one half and curvature `4 R T`.
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; each statement carries its
+  parameters explicitly — the activity vector `a` with `∀ i, 0 < a i`, the stoichiometric
+  coefficients `ν`, the standard potentials `μ0`, and `R * T ≠ 0` wherever a logarithm is
+  inverted.
+- **Physical idealizations**: The mixture is ideal, so each activity is a mole fraction at
+  the reference pressure and `μ_i = μ°_i + R T ln a_i`, with standard potentials fixed at
+  the chosen temperature and pressure and the initial inventory parameter `n0` fixed while actual
+  moles evolve as `n0 i + ν i * ξ`.
+- **Validity regime**: A finite species set, positive activities and positive `R` and `T`;
+  strict convexity and the interior minimum further require both positive and negative
+  stoichiometric coefficients and every species present at the stationary extent.
+- **Failure modes**: At a feasible endpoint an exhausted species drives the first derivative of
+  the Gibbs energy (the reaction Gibbs energy) to one-sided limits of infinite magnitude, which
+  confines the stationary point to the interior of the feasible interval with every inventory
+  strictly positive; the minimum is therefore never at the endpoint. A vanishing `R * T`
+  invalidates the logarithmic inversion and the sign law.
+- **Regime-independent results**: `reactionGibbs_eq`, `reactionGibbs_eq_RT_mul_log_ratio`
+  and `standardReactionGibbs_eq_neg_RT_mul_log_K` are algebraic identities for positive
+  activities, and `gibbs_second_deriv_nonneg` records convexity in the extent.
 -/
 
 namespace Chemlib.Thermodynamics.ChemicalEquilibrium

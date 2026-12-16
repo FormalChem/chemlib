@@ -12,6 +12,22 @@ import Mathlib.Tactic
 
 /-!
 # Current, apparent transfer coefficients and reaction orders
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the observables are functions of a
+  current profile `j`, a scale factor `f`, an overpotential `η` and a concentration `c`, with
+  differentiability passed in as `HasDerivAt` hypotheses.
+- **Physical idealizations**: The apparent transfer coefficient is the logarithmic derivative
+  `(1/f) d ln j / dη`, the local Tafel slope its reciprocal-scaled form, and the reaction order
+  the concentration elasticity at fixed overpotential.
+- **Validity regime**: Positive `f`, positive current and positive current derivative where a
+  slope is computed, and one decade of current for the decade voltage.
+- **Failure modes**: At vanishing current the logarithmic derivative is undefined, and a
+  polarization curve without a local derivative has no local slope.
+- **Regime-independent results**: `apparentAlpha_eq_of_hasDerivAt` and
+  `hasDerivAt_log10Current_eq_inv_localTafelSlope` are calculus identities that refer to no
+  kinetic model.
 -/
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.Foundations

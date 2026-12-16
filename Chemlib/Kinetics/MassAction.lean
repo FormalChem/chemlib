@@ -7,6 +7,23 @@ import Chemlib.Kinetics.Network
 
 /-!
 # Mass-action rates and balance conditions
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; each statement carries a finite
+  reaction network `N : ReactionNetwork S C R` and real rate coefficients `k : R → ℝ`, with
+  positivity supplied separately by `PosRates`, `IsPos` or the hypotheses of the statement.
+- **Physical idealizations**: Mass action assigns each reaction its rate coefficient times the
+  product of the source concentrations raised to the complex multiplicities, and all reactions
+  share one species set and one signed complex map.
+- **Validity regime**: Finite species, complex and reaction types with decidable equality;
+  concentrations are positive wherever equilibrium or a flux comparison is asserted, and the
+  monomial exponents are natural multiplicities.
+- **Failure modes**: Without positivity the flux comparisons lose their ordering, and vanishing
+  rate coefficients collapse the laplacian so that a stationary state need not be isolated.
+- **Regime-independent results**: `sum_laplacian` gives a zero total rate-weighted incidence for
+  every state, `massActionVF_eq_sum` expands the velocity reaction by reaction, and
+  `IsComplexBalanced.isPosEquilibrium` holds for arbitrary coefficients.
 -/
 
 namespace Chemlib.Kinetics

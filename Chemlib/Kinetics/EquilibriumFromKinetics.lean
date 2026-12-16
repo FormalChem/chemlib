@@ -11,12 +11,20 @@ import Chemlib.Kinetics.MassAction
 
 ## ModelAssumptions
 
-At fixed temperature, each elementary step has positive forward and reverse
-coefficients and obeys mass action. Concentrations are expressed relative to
-the standard concentration, with coefficients in the corresponding rate laws,
-so the equilibrium constant in the logarithm is dimensionless. Detailed balance
-uses a common positive composition. A cycle may repeat a step or traverse it in
-reverse: each occurrence is indexed separately and oriented along the cycle.
+- **Premise structure**: No `ModelAssumptions` structure; `RatePair` abbreviates the upstream
+  first-order assumptions, so each step supplies one positive forward and one positive reverse
+  coefficient.
+- **Physical idealizations**: Elementary steps obey mass action at fixed temperature, and
+  concentrations are measured relative to the standard concentration, so the equilibrium constant
+  entering the logarithm is dimensionless.
+- **Validity regime**: Positive concentrations and positive coefficients; a cycle that repeats a
+  step or traverses it in reverse is indexed occurrence by occurrence.
+- **Failure modes**: A vanishing forward coefficient makes the quotient well defined and equal to
+  `0`, so only its positivity and its reading as a standard Gibbs energy through a logarithm fail;
+  a vanishing reverse coefficient puts zero in the denominator and leaves the quotient undefined.
+  Without detailed balance the quotient identity supplies no thermodynamic potential.
+- **Regime-independent results**: `detailed_balance_iff_quotient` is an algebraic equivalence
+  between flux equality and the quotient identity for any positive composition.
 
 Reference: K. J. Laidler, *Chemical Kinetics*, 3rd ed. (1987), Ch. 1–2.
 -/

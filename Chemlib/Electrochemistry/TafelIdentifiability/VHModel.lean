@@ -365,5 +365,9 @@ theorem apparentAlpha_vhSteadyCurrent_tendsto_atTop {cEq : ℝ}
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with η hη
   exact (apparentAlpha_vhSteadyCurrent_of_consistent p h hη).symm
 
+theorem vhParams_witness : ∃ p : VHParams, p.ThermodynamicallyConsistent 1 := by
+  refine ⟨⟨2, 1, 3, 6, 1 / 3, 1 / 2, 1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩ <;>
+    norm_num [VHParams.ThermodynamicallyConsistent]
+
 end
 end Chemlib.Electrochemistry.TafelIdentifiability.VHModel

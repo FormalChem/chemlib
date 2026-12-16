@@ -43,12 +43,9 @@ in (0,1]. The prefactor, activation energy, and gas constant are positive and
 constant throughout the run. The first- and second-order laws differ by the power
 of the instantaneous site fraction in the desorption rate.
 
-## stage2_catalog_fix (CAT-SURF-021)
-
-KT3 reverses the heating-rate dependence. The positive first-order peak temperature
-strictly increases with heating rate. For KT2 the energy approximation has
-relative error at most 2% on the explicit window `25 ≤ E/(R T_p) ≤ 40`.
-A bound on the prefactor alone does not specify this window.
+The positive first-order peak temperature strictly increases with the heating rate. The
+energy approximation has relative error at most 2% on the explicit window
+`25 ≤ E/(R T_p) ≤ 40`, and a bound on the prefactor alone does not determine this window.
 
 Reference: P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203–211.
 -/
@@ -418,8 +415,7 @@ theorem peakFn_strictMonoOn_energy {R T : ℝ} (hR : 0 < R) (hT : 0 < T) :
     simpa [div_eq_mul_inv] using this
   exact mul_lt_mul f1 f2.le (Real.exp_pos _) (div_nonneg (hE₁0.trans h12).le (by positivity))
 
-/-- **stage2_catalog_fix (KT3):** the peak temperature is strictly *increasing* in the
-heating rate `β`, not decreasing as the catalog states. -/
+/-- The peak temperature is strictly *increasing* in the heating rate `β`. -/
 theorem peakTemp_strictMono_heatingRate {E ν R β₁ β₂ T₁ T₂ : ℝ} (hE : 0 < E) (hR : 0 < R)
     (hβ₁ : 0 < β₁) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂)
     (h₁ : IsPeak E ν β₁ R T₁) (h₂ : IsPeak E ν β₂ R T₂) (hν : 0 < ν) (hβ : β₁ < β₂) : T₁ < T₂ := by

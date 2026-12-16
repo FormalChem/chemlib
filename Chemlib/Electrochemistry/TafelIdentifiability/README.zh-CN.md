@@ -2,7 +2,7 @@
 
 [English](./README.md) | **中文（主报告）**
 
-> **形式化验证范围**：Lean 4 + Mathlib · 10 个模块 · **239** 条公开定理 · 公理审计全部为 `standard_only`（`propext`, `Classical.choice`, `Quot.sound`）· 零 `sorry`
+> **形式化验证范围**：Lean 4 + Mathlib · 10 个模块 · **240** 条目录登记公开定理（源码另有 3 条参数见证定理） · 公理审计全部为 `standard_only`（`propext`, `Classical.choice`, `Quot.sound`）· 零 `sorry`
 
 ---
 
@@ -212,6 +212,15 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 - **`NonUniqueness.cardinal_tafel_non_identifiable`**：对任意 $f > 0$、任意实验分辨精度 $\varepsilon > 0$ 以及全部四个经典目标 $\alpha^* \in \{1/2, 1, 3/2, 2\}$，均存在两个严格分属不同 `MechanismClass` 且电流严格为正的物理见证 $w_1, w_2$，同时满足 $|\alpha_{\mathrm{app}}(w_1) - \alpha^*| < \varepsilon$ 与 $|\alpha_{\mathrm{app}}(w_2) - \alpha^*| < \varepsilon$。
 - **`NonUniqueness.localTafelSlope_not_unique_within_eps`**：将上述不可辨识性直接映射到电压/十倍电流标度下的局部 Tafel 斜率 $b_{\mathrm{loc}}$，证明对任意 $\varepsilon > 0$（单位 V/dec）与全部四个经典值 $\Delta E_{\mathrm{dec}}/\alpha^*$，同样存在不同机理类的双见证落入同一 $\varepsilon$ 邻域内。
 
+### 适用范围校准：普适定理与预设观测协议下的基准结果
+
+以上结果适用的范围并不相同，应分两类阅读。
+
+- **普适性定理**：`vh_duality_breaks_only_with_coverage` 及其汇总项 `equal_2d_currents_indistinguishable_by_alpha_and_order` 对**全部** $c > 0$ 与**全部** $\eta \in \mathbb{R}$，在**同一浓度**与**同一过电势**下成立，断言这两个热力学自洽的可逆机理在整张 $(c,\eta)$ 平面上给出相同的电流、表观传递系数与反应级数，而覆盖度保持互补。该恒等式是形式层面的结论：就物理可观测量而言，它在平衡零电流曲线 $\eta = -\frac{\log c}{f}$（固定 $c$ 时为单点，遍历 $c > 0$ 时形成曲线，其上 $j(c,\eta)=0$）处受限——该曲线上导数比不再具备对数电流的解释（`Main.lean:179-182`）。在该曲线之外，这是关于由稳态电流曲面 $j(c,\eta)$ 及其相应导数所确定的观测量的陈述，并不表示两类机理在任何测量下都无法区分——工况覆盖度本身即可区分二者。`cardinal_tafel_non_identifiable` 对 $\varepsilon$ 普适，但对见证是存在性的：对每个经典值它给出一对落入 $\varepsilon$ 邻域的不同机理，并不对该对之外的机理作任何断言。
+- **预设观测协议下的结果**：上表所列碰撞与第 5.3 节的正交消歧结果，都建立在**明确给定的观测协议**上——取一个指定有限点，或对一个指定观测量组在声明参数下求值；部分见证取 $\eta = 0$，另一些取 $\eta = 5/f$，各次扫描的浓度亦各自固定。因此这些碰撞是这些点上的精确恒等，而非整张曲面上的恒等；不同见证可以位于不同的过电势或浓度。同样，`benchmark_five_observable_separation` 证明的是**八个已声明的基准机理区间**在既定协议下两两可分（对任意 $M > 1$、$g > 0$），并不区分任意机理；`benchmark_minimal_separating_observable` 则对每个简并簇记录哪些指定坐标发生碰撞、哪一个坐标已足以将其分离（`Main.lean:687-700`）；这些是既定坐标下的碰撞与分离，并未证明它在全部观测量子集中是全局最小的。
+
+两类结果都不超出各自的前提：普适对偶性要求浓度与过电势相同，基准可分性要求给定的机理区间与观测量组。在这些界限之内，第 5.1 节的证伪规则按原样适用；超出这些界限的机理或观测协议不在本报告的结论范围内。
+
 ---
 
 ## 5. 实验证据强度边界与正交消歧矩阵
@@ -233,7 +242,7 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 
 1. **不能唯一确认任何单一机理或决速步**：由 `cardinal_tafel_non_identifiable` 与 `localTafelSlope_not_unique_within_eps`，全部四个经典 Tafel 值均存在严格分属不同机理类的有限精度见证。
 2. **不能仅凭“理想二态斜率”推断前驱中间体覆盖度可忽略**：由 `MultistepModel.threeState_zero_slope_error_example`，三态竞争体系在 $X_1$ 覆盖度高达 $2/3$ 时仍可与二态简化公式给出完全相同的斜率。
-3. **即便测得完整二维极化曲面 $j(c,\eta)$ 与全部浓度反应级数，仍无法区分对偶覆盖度机理**：由 `EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order` 与 `vh_duality_breaks_only_with_coverage`，任何纯电流–电位–浓度观测量均无法打破可逆 Volmer-RDS 与 Heyrovsky-饱和的对偶性。
+3. **即便测得完整二维极化曲面 $j(c,\eta)$ 与全部浓度反应级数，仍无法区分对偶覆盖度机理**：由 `EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order` 与 `vh_duality_breaks_only_with_coverage`，任何由稳态电流曲面 $j(c,\eta)$ 及其相应导数确定的观测量均无法打破可逆 Volmer-RDS 与 Heyrovsky-饱和的对偶性。
 
 ### 5.3 八个基准机理区间的五观测量正交消歧矩阵
 
@@ -274,7 +283,7 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 
 ### 6.1 文献溯源与本形式化工作的边界划分
 
-本库中的物理模型设定与若干核心电化学洞见源自以下经典文献，而本文所列全部 239 条定量不等式、精确恒等式、三层碰撞见证、正过电位自洽窗口与五观测量消歧定理均为在本 Lean 4 库中新近构造并经内核验证的形式化证明结果：
+本库中的物理模型设定与若干核心电化学洞见源自以下经典文献，而本文所列全部 240 条目录登记的定量不等式、精确恒等式、三层碰撞见证、正过电位自洽窗口与五观测量消歧定理均为在本 Lean 4 库中新近构造并经内核验证的形式化证明结果：
 
 1. **Shinagawa, T., Garcia-Esparza, A. T. & Takanabe, K.** *Insight on Tafel slopes from a microkinetic analysis of aqueous electrocatalysis for energy conversion.* **Scientific Reports** 5, 13801 (2015).
    - *文献贡献*：系统剖析了 HER/OER 微动力学中覆盖度演化引起的 Tafel 斜率弯曲（如 30/40/60/120 mV/dec 随覆盖度的过渡）及高覆盖度 Heyrovsky 给出 120 mV/dec 的现象。
@@ -307,8 +316,8 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 | 7 | [`AssumptionLedger.lean`](./AssumptionLedger.lean) | 综合层 | 12 条显式假设谓词、充分误差界、热力学自洽正过电位窗口、单假设移除失效定理 | 21 | `standard_only` |
 | 8 | [`NonUniqueness.lean`](./NonUniqueness.lean) | 综合层 | 可逆 VH 2D 对偶性、120/60/40 mV/dec 精确三路碰撞、四经典斜率 $\varepsilon$-不可辨识总定理 | 18 | `standard_only` |
 | 9 | [`EvidenceBounds.lean`](./EvidenceBounds.lean) | 综合层 | 不可逆与可逆修正证伪上界、2D 电流不可区分性、反应级数/高电位/覆盖度/平衡峰消歧定理 | 24 | `standard_only` |
-| 10 | [`Main.lean`](./Main.lean) | 入口总汇 | 8 基准区间五观测量接地、全对分离定理、最小区分观测量定理、核心证据总结 | 9 | `standard_only` |
-| | **合计** | | **完整 Tafel 斜率可辨识性形式化库** | **239** | **100% `standard_only`** |
+| 10 | [`Main.lean`](./Main.lean) | 入口总汇 | 8 基准区间五观测量接地、全对分离定理、最小区分观测量定理、核心证据总结 | 10 | `standard_only` |
+| | **合计** | | **完整 Tafel 斜率可辨识性形式化库**（目录登记 240 条；源码另有 3 条参数见证定理） | **240** | **100% `standard_only`** |
 
 **本地复现构建与公理审计命令**（在仓库根目录执行）：
 
@@ -330,7 +339,7 @@ scripts/verify_axioms.sh --profile standard_only \
   Chemlib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
 ```
 
-> 注：`scripts/verify_axioms.sh --profile standard_only <Module> <Decl1> [Decl2 ...]` 按定义模块逐条核验显式传入的定理 FQN；对其余 9 个子模块的全部公开定理按同格式逐模块执行即可完整复现全部 239 条 `standard_only` 核验结果。
+> 注：`scripts/verify_axioms.sh --profile standard_only <Module> <Decl1> [Decl2 ...]` 按定义模块逐条核验显式传入的定理 FQN；对其余 9 个子模块的全部目录登记公开定理按同格式逐模块执行即可完整复现全部 240 条 `standard_only` 核验结果。
 
 ---
 

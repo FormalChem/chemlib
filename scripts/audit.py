@@ -16,7 +16,8 @@ BASE = "2bba3ddb9f57c41160c17241b1bb4ba2137c9399"
 ORIGIN = "a6f0e4470e54b9083764becb2a1c4a9040cddfb7"
 REGISTRY = "docs/SEMANTIC_AUDIT.md"
 INFRA = "Chemlib/Foundations/Premises.lean"
-CONFIG = {"lake-manifest.json", "lean-toolchain"}
+ORIGIN_CONFIG = {"lake-manifest.json", "lean-toolchain"}
+CURRENT_CONFIG = ORIGIN_CONFIG | {"lakefile.toml"}
 MAPS = ("catalog/v05_module_map.json", "catalog/v05_fqn_map.json")
 VERDICTS = {"verified_faithful", "verified_with_caveats"}
 
@@ -41,22 +42,48 @@ def blob(repo, rev, path):
     return git(repo, "cat-file", "blob", f"{rev}:{path}")
 
 
-def records(text):
-    """Select a single head per entry, independently of block order."""
-    latest, seen = {}, set()
+def record_history(text, *, legacy_origin=False):
+    """Index all versions before validating predecessors, regardless of block order."""
+    history, seen = {}, set()
     for block in re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", text, re.M | re.S):
         row = load(block)
         rid = row["record_id"]
         version = re.fullmatch(r"(SA-.+)-v([1-9]\d*)", rid)
         require(version and rid not in seen, f"invalid or duplicate record {rid}")
         seen.add(rid)
-        key = row["entry_id"] or version[1]
-        previous = latest.get(key)
+        require("entry_id" in row, f"missing entry_id: {rid}")
+        entry = row["entry_id"]
+        if entry is None:
+            key = prefix = "SA-INFRA-Premises"
+        else:
+            require(isinstance(entry, str) and entry and entry != "SA-INFRA-Premises",
+                    f"invalid entry_id: {rid}")
+            key, prefix = entry, f"SA-{entry}"
+            require(prefix != "SA-INFRA-Premises", f"reserved record_id: {rid}")
+        require(version[1] == prefix, f"record_id does not match entry_id: {rid}")
+        versions = history.setdefault(key, {})
         index = int(version[2])
-        require(not previous or index != previous[0], f"ambiguous version {rid}")
-        if not previous or index > previous[0]:
-            latest[key] = (index, row)
-    return {k: row for k, (_, row) in latest.items()}
+        require(index not in versions, f"duplicate version {rid}")
+        versions[index] = row
+    for key, versions in history.items():
+        require(max(versions) == len(versions), f"version gap: {key}")
+        previous = None
+        for index in range(1, len(versions) + 1):
+            row = versions[index]
+            # Only the pinned upstream registry predates explicit null predecessors.
+            require(("supersedes" in row or (legacy_origin and index == 1))
+                    and row.get("supersedes") == previous, f"invalid supersedes: {row['record_id']}")
+            previous = row["record_id"]
+    return history
+
+
+def records(text, *, legacy_origin=False, expected=None, first=None):
+    history = record_history(text, legacy_origin=legacy_origin)
+    if expected is not None:
+        for key in expected:
+            require(key in history, f"missing origin record: {key}")
+            check_origin(key, history[key][1], expected, first)
+    return {key: versions[len(versions)] for key, versions in history.items()}
 
 
 def read_maps(repo):
@@ -75,7 +102,7 @@ def read_maps(repo):
     require(set(table["non_lean_files"]) == {p for p in paths if not p.endswith(".lean")}
             and set(table["directories"]) == {"ChemPaperLib/Electrochemistry/TafelIdentifiability"},
             "incomplete suite map")
-    by_name, target = {}, {p: p for p in CONFIG}
+    by_name, target = {}, {p: p for p in ORIGIN_CONFIG}
     for path, row in (modules | table["directories"] | table["non_lean_files"]).items():
         root = {"chemlib": "Chemlib", "formalchem": "FormalChem"}[row["repo"]]
         dest = root + path[len("ChemPaperLib"):]
@@ -146,7 +173,7 @@ def catalog_names(entries):
 def check_snapshot(repo, read, entries, env):
     """Phase I reads only the original audited blobs and the migration snapshot."""
     target, modules, fqns = read_maps(repo)
-    old = records(blob(repo, BASE, REGISTRY).decode())
+    old = records(blob(repo, BASE, REGISTRY).decode(), legacy_origin=True)
     inventory = catalog_names(entries)
     selected = {key: old[key] for key in [*entries, "SA-INFRA-Premises"]}
     require(len(entries) == 126 and Counter(r["verdict"] for r in selected.values()) ==
@@ -184,18 +211,160 @@ def check_snapshot(repo, read, entries, env):
     return expected
 
 
+def check_origin(key, row, expected, first):
+    """A superseded migration record still has to match its original evidence."""
+    origin, watched, mapped = expected[key]
+    require(row["audited_commit"] == first and row["origin_repo"] == "FormalChem/FormalChem"
+            and row["origin_record_id"] == origin["record_id"]
+            and row["origin_commit"] == ORIGIN and row["verdict"] == origin["verdict"]
+            and row["scope"] == origin["scope"] and row["derived_status"] == "fresh"
+            and row["auditors"] == origin["auditors"] and declarations(row) == mapped
+            and row["module"] == origin["module"].replace("ChemPaperLib/", "Chemlib/", 1)
+            and row["audit_kind"] == origin["audit_kind"]
+            and len(row["watched_files"]) == len(watched) and set(row["watched_files"]) == watched,
+            f"origin mismatch: {key}")
+
+
+# Consume comments and literals before considering policy-sensitive identifiers.
+LEX = re.compile(
+    r'--[^\n]*|/-|r(?P<hashes>\#*)"|"(?:(?:\\.)|[^"\\])*(?:"|\Z)|'
+    r'(?P<interpolated>[smf]!\s*")|«[^»]*»|'
+    r"""'(?:\\.|[^'\\\n])'|\w[\w'!?]*|@\[|\S""",
+    re.S,
+)
+COMMENT = re.compile(r"/-|-/")
+INTERPOLATION = re.compile(r'\\.|["{]', re.S)
+
+
+def lean_tokens(source):
+    pos = 0
+    # A zero depth denotes literal text. Positive depths delimit embedded Lean terms.
+    interpolation_depth = []
+    while pos < len(source):
+        if interpolation_depth and interpolation_depth[-1] == 0:
+            boundary = INTERPOLATION.search(source, pos)
+            if not boundary:
+                return
+            pos = boundary.end()
+            if boundary[0] == '"':
+                interpolation_depth.pop()
+            elif boundary[0] == "{":
+                interpolation_depth[-1] = 1
+            continue
+        match = LEX.search(source, pos)
+        if not match:
+            return
+        pos = match.end()
+        token = match[0]
+        if token == "/-":
+            depth = 1
+            for delimiter in COMMENT.finditer(source, pos):
+                depth += 1 if delimiter[0] == "/-" else -1
+                if not depth:
+                    pos = delimiter.end()
+                    break
+            else:
+                return
+        elif match["hashes"] is not None:
+            end = '"' + match["hashes"]
+            close = source.find(end, pos)
+            pos = len(source) if close == -1 else close + len(end)
+        elif match["interpolated"] is not None:
+            interpolation_depth.append(0)
+        elif interpolation_depth and token in {"{", "}"}:
+            interpolation_depth[-1] += 1 if token == "{" else -1
+        else:
+            yield token, match.start()
+
+
+def internal_imports(source):
+    """Read the Lean header up to the first non-import command."""
+    tokens = ((word, source.count("\n", 0, pos))
+              for word, pos in lean_tokens(source) if not word.startswith("--"))
+    item = next(tokens, None)
+    keywords = {"module", "prelude", "public", "private", "meta", "import"}
+    while item is not None and item[0] in keywords:
+        word, line = item
+        if word != "import":
+            item = next(tokens, None)
+            continue
+        import_line = line
+        item = next(tokens, None)
+        if item is not None and item[0] == "all":
+            item = next(tokens, None)
+        first_mod = True
+        while (item is not None and item[0] not in keywords
+               and (first_mod or item[1] == import_line)
+               and re.fullmatch(r"«[^»]*»|\w[\w'!?]*", item[0])):
+            first_mod = False
+            parts = [item[0].strip("«»")]
+            item = next(tokens, None)
+            while item is not None and item[0] == ".":
+                nxt = next(tokens, None)
+                if nxt is None:
+                    item = None
+                    break
+                parts.append(nxt[0].strip("«»"))
+                item = next(tokens, None)
+            if parts[0] == "Chemlib" and len(parts) > 1:
+                yield "/".join(parts) + ".lean"
+
+
+def import_graph():
+    return {path.as_posix(): set(internal_imports(path.read_text()))
+            for path in Path("Chemlib").rglob("*.lean")}
+
+
+def required_files(module, graph):
+    """Include suite documentation and all reachable internal imports."""
+    pending = [module] if module.endswith(".lean") else [
+        p.as_posix() for p in Path(module).rglob("*") if p.is_file()]
+    require(pending, f"empty audit target: {module}")
+    watched = set()
+    while pending:
+        path = pending.pop()
+        if path in watched:
+            continue
+        watched.add(path)
+        if path.endswith(".lean"):
+            require(path in graph, f"missing internal module: {path}")
+            pending.extend(graph[path])
+    return watched | CURRENT_CONFIG
+
+
+def check_watch_set(module, paths, graph):
+    missing = required_files(module, graph) - paths
+    require(not missing, f"incomplete watch set: {module}: {sorted(missing)}")
+
+
+AUDITOR_PREFIX = re.compile(
+    r"(?:(?P<openai>g[p]t|openai|codex)|(?P<google>gem[i]ni|google)|"
+    r"clau[d]e|deepseek|kimi|qwen|llama|grok)(?=$|[._ -]|\d)")
+
+
+def auditor_family(key):
+    match = AUDITOR_PREFIX.match(key.lower()) if isinstance(key, str) else None
+    require(match, f"unknown auditor family: {key}")
+    return match.lastgroup or match[0]
+
+
 def check_current(rows, entries, expected, first):
     """Phase II compares both HEAD and local edits with each active audit anchor."""
     names = catalog_names(entries)
     names["SA-INFRA-Premises"] = expected["SA-INFRA-Premises"][2]
     require(set(rows) == set(names), "incomplete audit coverage")
+    graph = import_graph()
     for key, row in rows.items():
         rev = row["audited_commit"]
         require(re.fullmatch("[a-f0-9]{40}", rev), f"invalid commit: {key}")
         require(row["verdict"] in VERDICTS and declarations(row) == names[key],
                 f"verdict or declaration mismatch: {key}")
-        votes = list(row["auditors"].values())
-        require(len(votes) == 2 and set(votes) <= VERDICTS and row["verdict"] == (
+        auditors = row["auditors"]
+        require(isinstance(auditors, dict) and len(auditors) == 2, f"expected two auditors: {key}")
+        require(len({auditor_family(name) for name in auditors}) == 2,
+                f"expected distinct auditor families: {key}")
+        votes = auditors.values()
+        require(set(votes) <= VERDICTS and row["verdict"] == (
             "verified_with_caveats" if "verified_with_caveats" in votes else "verified_faithful"),
                 f"invalid joint verdict: {key}")
         infra = key == "SA-INFRA-Premises"
@@ -204,45 +373,26 @@ def check_current(rows, entries, expected, first):
         require(row["module"] == module and row["audit_kind"] == kind, f"wrong target: {key}")
         paths = set(row["watched_files"])
         require(paths and len(paths) == len(row["watched_files"]), f"invalid watch set: {key}")
-        if rev == first:
-            origin, watched, mapped = expected[key]
-            require(row["origin_repo"] == "FormalChem/FormalChem"
-                    and row["origin_record_id"] == origin["record_id"]
-                    and row["origin_commit"] == ORIGIN and row["verdict"] == origin["verdict"]
-                    and sorted(votes) == sorted(origin["auditors"].values())
-                    and names[key] == mapped and paths == watched, f"origin mismatch: {key}")
-        else:
+        check_watch_set(module, paths, graph)
+        if rev != first:
             git(".", "merge-base", "--is-ancestor", first, rev)
             git(".", "merge-base", "--is-ancestor", rev, "HEAD")
-            required = {module} if module.endswith(".lean") else {
-                p.as_posix() for p in Path(module).rglob("*") if p.is_file()}
-            require(required and required <= paths, f"incomplete watch set: {key}")
         for path in paths:
-            require(path in CONFIG or (path.startswith("Chemlib/") and ".." not in Path(path).parts),
+            require(path in CURRENT_CONFIG or (path.startswith("Chemlib/") and ".." not in Path(path).parts),
                     f"invalid watched path: {path}")
             require(blob(".", rev, path) == blob(".", "HEAD", path) == Path(path).read_bytes(),
                     f"stale audit: {key} at {path}")
     print(f"Phase II: {len(entries)} catalog entries + Premises, 0 stale")
 
 
-def check(entries, allow_missing, env):
+def check(entries, allow_missing, env, *, pre_audit=False):
     repo = os.getenv("FORMALCHEM_ORIGIN", ".lake/origin" if Path(".lake/origin").exists()
                      else "../FormalChem")
     require(Path(repo).is_dir(), "set FORMALCHEM_ORIGIN to a full FormalChem/FormalChem checkout")
     git(repo, "merge-base", "--is-ancestor", ORIGIN, BASE)
     path = Path(REGISTRY)
-    if not path.exists():
-        require(allow_missing, f"missing {REGISTRY}")
-        check_snapshot(repo, lambda p: Path(p).read_bytes(), entries, env)
-        print("Pre-audit snapshot only. Phase II not run.")
-        return
-    text = path.read_text()
-    zh_path = Path("docs/zh-CN/SEMANTIC_AUDIT.md")
-    require(zh_path.is_file(), f"missing bilingual mirror {zh_path}")
-    en_blocks = re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", text, re.M | re.S)
-    zh_blocks = re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", zh_path.read_text(), re.M | re.S)
-    require(en_blocks == zh_blocks, "bilingual SEMANTIC_AUDIT.md YAML blocks diverge")
-    rows = records(text)
+    text = path.read_text() if path.exists() else None
+    require(text is not None or allow_missing, f"missing {REGISTRY}")
     roots = git(".", "rev-list", "--max-parents=0", "HEAD").decode().splitlines()
     require(len(roots) == 1, "expected one migration root commit")
     first = roots[0]
@@ -250,8 +400,17 @@ def check(entries, allow_missing, env):
     for name in MAPS:
         data = blob(".", first, name)
         require(data == Path(name).read_bytes() == blob(".", "HEAD", name)
-                and hashlib.sha256(data).hexdigest() in text, f"unbound map: {name}")
+                and (text is None or hashlib.sha256(data).hexdigest() in text), f"unbound map: {name}")
     catalog = load(blob(".", first, "formalization.yaml"))
     original = {e["id"]: e for e in catalog["entries"]}
     expected = check_snapshot(repo, lambda p: blob(".", first, p), original, env)
+    if pre_audit or text is None:
+        print("Pre-audit snapshot only. Phase II not run.")
+        return
+    zh_path = Path("docs/zh-CN/SEMANTIC_AUDIT.md")
+    require(zh_path.is_file(), f"missing bilingual mirror {zh_path}")
+    en_blocks = re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", text, re.M | re.S)
+    zh_blocks = re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", zh_path.read_text(), re.M | re.S)
+    require(en_blocks == zh_blocks, "bilingual SEMANTIC_AUDIT.md YAML blocks diverge")
+    rows = records(text, expected=expected, first=first)
     check_current(rows, entries, expected, first)

@@ -180,10 +180,92 @@ theorem singles_linear_contribution (c : Fin n → Fin m → ℝ) :
     M.H (reference n m) (∑ a, ∑ r, c a r • single a r) = 0 := by
   simp [brillouin]
 
-/-- The usual nondegenerate perturbation denominators are supplied as energy gaps. -/
+/-- Algebraic vanishing for arbitrary denominators under total division. -/
 theorem singles_second_order (gap : Fin n → Fin m → ℝ) :
     (∑ a, ∑ r, (coupling M.H a r)^2 / gap a r) = 0 := by
   simp [coupling, brillouin]
+
+/-- Nonzero gaps give a well-defined vanishing correction for each single substitution. -/
+theorem singles_second_order_nondegenerate (gap : Fin n → Fin m → ℝ)
+    (hgap : ∀ a r, gap a r ≠ 0) :
+    (∀ a r, gap a r ≠ 0 ∧ (coupling M.H a r)^2 / gap a r = 0) ∧
+      (∑ a, ∑ r, (coupling M.H a r)^2 / gap a r) = 0 := by
+  refine ⟨fun a r => ⟨hgap a r, ?_⟩, singles_second_order M gap⟩
+  rw [div_eq_iff (hgap a r), coupling, brillouin]
+  simp
+
+private def pairBra (p q : Orb 2 2) : Module.Dual ℝ (State 2 2) :=
+  alternatingMapToDual ℝ _ 2 ![innerₛₗ ℝ (orbital p), innerₛₗ ℝ (orbital q)]
+
+private def occupiedMinor (p q : Orb 2 2) : ℝ :=
+  (if p = .inl 0 then 1 else 0) * (if q = .inl 1 then 1 else 0) -
+  (if q = .inl 0 then 1 else 0) * (if p = .inl 1 then 1 else 0)
+
+/-- One-electron levels −1 and 1 with unit repulsion on the occupied pair.
+The reference energy is −1, the singles have energy zero and the virtual pair has energy 2. -/
+theorem nontrivial_hf_modelAssumptions_witness :
+    ∃ M : ModelAssumptions 2 2, M.h ≠ 0 ∧
+      M.g (.inl 0) (.inl 1) (.inl 0) (.inl 1) = 1 ∧
+      (∀ p q u v, M.g p q u v = -M.g q p u v ∧ M.g p q u v = -M.g p q v u ∧
+        M.g p q u v = M.g u v p q) ∧
+      fock M.h M.g = Matrix.diagonal (Sum.elim (fun _ => 0) (fun _ => 1)) ∧
+      fock M.h M.g ≠ 0 ∧ M.H ≠ 0 ∧ M.H (reference 2 2) (reference 2 2) = -1 ∧
+      ∀ a r, fock M.h M.g (.inl a) (.inr r) = 0 ∧
+        0 < fock M.h M.g (.inr r) (.inr r) - fock M.h M.g (.inl a) (.inl a) := by
+  let occ := pairBra (.inl 0) (.inl 1)
+  let vir := pairBra (.inr 0) (.inr 1)
+  let H : Hamiltonian 2 2 := (2 : ℝ) • vir.smulRight vir - occ.smulRight occ
+  have sym (x y) : H x y = H y x := by
+    simp [H, LinearMap.smulRight_apply]
+    ring
+  have ov (p q : Orb 2 2) : inner ℝ (orbital p) (orbital q) = if p = q then 1 else 0 :=
+    orthonormal_iff_ite.mp (EuclideanSpace.basisFun (Orb 2 2) ℝ).orthonormal p q
+  have hn (p : Orb 2 2) : ‖orbital p‖ = 1 :=
+    (EuclideanSpace.basisFun (Orb 2 2) ℝ).orthonormal.1 p
+  have row (x) : H (reference 2 2) x = -occ x := by
+    norm_num [H, LinearMap.smulRight_apply, occ, vir, pairBra, reference, slater,
+      Matrix.det_fin_two, occupied, ov, hn]
+  have href : H (reference 2 2) (reference 2 2) = -1 := by
+    rw [row]
+    norm_num [occ, pairBra, reference, slater, Matrix.det_fin_two, occupied, ov, hn]
+  have hs (a r : Fin 2) : coupling H a r = 0 := by
+    rw [coupling, row]
+    fin_cases a <;>
+      norm_num [occ, pairBra, single, slater, Matrix.det_fin_two, Function.update, occupied, ov]
+  let h : Matrix (Orb 2 2) (Orb 2 2) ℝ :=
+    Matrix.diagonal (Sum.elim (fun _ => -1) (fun _ => 1))
+  let g := fun p q u v => occupiedMinor p q * occupiedMinor u v
+  let ε : Orb 2 2 → ℝ := Sum.elim (fun _ => 0) (fun _ => 1)
+  have hf : fock h g = Matrix.diagonal ε := by
+    ext (i | i) (j | j)
+    · fin_cases i <;> fin_cases j <;>
+        norm_num [fock, h, g, ε, Matrix.diagonal, Fin.sum_univ_two, occupiedMinor]
+    all_goals simp [fock, h, g, ε, Matrix.diagonal, occupiedMinor]
+  let W : ModelAssumptions 2 2 := {
+    H := H
+    symmetric := sym
+    h := h
+    g := g
+    rule := fun a r => by rw [hs, hf]; simp
+    hermitian := by rw [hf]; exact Matrix.isHermitian_diagonal _
+    stationary := fun a r => (stationary_iff_coupling_zero H sym a r).mpr (hs a r) }
+  refine ⟨W, ?_, ?_, ?_, hf, ?_, ?_, href, fun a r => ⟨fock_entry_zero W a r, ?_⟩⟩
+  · intro he
+    have he' : h (.inr 0) (.inr 0) = 0 := congrFun (congrFun he (.inr 0)) (.inr 0)
+    simp [h] at he'
+  · norm_num [W, g, occupiedMinor]
+  · intro p q u v
+    simp only [W, g, occupiedMinor]
+    exact ⟨by ring, by ring, mul_comm _ _⟩
+  · intro he
+    have he' : Matrix.diagonal ε = 0 := hf.symm.trans he
+    have := congrFun (congrFun he' (.inr 0)) (.inr 0)
+    simp [ε] at this
+  · intro he
+    change H = 0 at he
+    simp [he] at href
+  · change 0 < fock h g (.inr r) (.inr r) - fock h g (.inl a) (.inl a)
+    simp [hf, ε]
 
 theorem model_nonempty (n m : ℕ) : Nonempty (ModelAssumptions n m) := by
   refine ⟨⟨0, by simp, 0, fun _ _ _ _ => 0, by simp [coupling, fock],

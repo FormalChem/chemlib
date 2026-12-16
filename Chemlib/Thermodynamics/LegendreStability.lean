@@ -13,6 +13,27 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Legendre transforms and thermodynamic stability
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; each transform takes an energy
+  function, a primal domain `dom : Set ℝ`, and a nonemptiness or boundedness hypothesis at its
+  point of use.
+- **Physical idealizations**: Thermodynamic potentials are partial Legendre transforms — entropy
+  conjugation gives the Helmholtz free energy in temperature, volume conjugation the Gibbs free
+  energy in pressure — and only the scalar coordinate is transformed while the spectators stay
+  fixed.
+- **Validity regime**: Nonempty domains whose images are bounded above or below as required, and
+  differentiability of the energy where heat capacity, pressure and compressibility are
+  evaluated.
+- **Failure modes**: On an empty domain the `sSup` or `sInf` value carries no thermodynamic
+  meaning, and a vanishing curvature makes the compressibility formula singular.
+- **Regime-independent results**: `helmholtzF_concave_in_T` and `gibbsG_concave_in_p` hold for
+  every energy function on a nonempty domain, and `legendreStar_add_ge` records Young's inequality
+  pointwise. Convexity in the remaining variables (`helmholtzF_convex_in_Vn`) is not available for
+  an arbitrary energy function: it requires joint convexity on the product domain together with
+  the finiteness hypothesis that the fixed temperature `T` lies in `temperatureDomain U domS v`
+  for every spectator point `v ∈ domVn`.
 -/
 
 namespace Chemlib.Thermodynamics.LegendreStability

@@ -7,11 +7,36 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "docs/ASSUMPTION_LEDGER.md"
 LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
+EXTRA_PREMISE_STRUCTURES = {
+    "CountercurrentBalance", "CocurrentBalance", "BoundedSpeedDescent", "CoexistenceAt",
+    "SteadyExterior", "Equilibrium", "IdealVapourAt", "ExtensiveOn", "GibbsAt", "HelmholtzAt",
+    "ChartAt", "PositiveKinetics", "LocalDetailedBalance", "ActivityKinetics", "FreeEnergyPotential",
+    "EquilibriumReservoirs", "IsGenerator", "ECParams", "FrumkinParams", "VHParams", "VTParams",
+    "TwoStateMultistepQEParams", "EffectiveTwoStatePreEquilibrium", "ThreeStateMultistepQEParams",
+    "ThreeStateCompetitivePreEquilibrium", "Solid", "SerialChain", "Cartesian", "LadderBasis",
+    "Sector", "EnergyJet",
+}
+PREFERRED_WITNESSES = {
+    "Chemlib.Foundations.MatrixTree.ModelAssumptions": "nontrivial_modelAssumptions_witness",
+    "Chemlib.Composition.PetriNet.ModelAssumptions": "nontrivial_modelAssumptions_witness",
+    "Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions": "nontrivial_hf_modelAssumptions_witness",
+    "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions": "nontrivial_modelAssumptions_witness",
+    "Chemlib.MaterialsAndSolidState.AvramiKinetics.ModelAssumptions":
+        "spherical_growth_modelAssumptions_witness",
+    "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.ModelAssumptions":
+        "diatomic_modelAssumptions_witness",
+    "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions":
+        "diatomic_modelAssumptions_witness",
+    "Chemlib.ChemicalEngineering.HeatExchangerLMTD.CountercurrentBalance": "countercurrentBalance_witness",
+    "Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance": "cocurrentBalance_witness",
+    "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.Sector": "groundRotor_witness",
+    "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.EnergyJet": "groundRotor_witness",
+}
 LEDGER_BASE = "Chemlib/Foundations/Premises.lean"
 
 _STRUCTURE = re.compile(r"^(\s*)structure\s+([A-Za-z_][\w'.]*)")
 _NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*$")
-_SECTION = re.compile(r"^section(?:\s+[\w.]+)?\s*$")
+_SECTION = re.compile(r"^(?:noncomputable\s+)?section(?:\s+[\w.]+)?\s*$")
 _END = re.compile(r"^end(?:\s+[\w.]+)?\s*$")
 _FIELD = re.compile(
     r"^\s*([\w'?]+)"
@@ -49,7 +74,7 @@ class Structures:
     """The premise-bearing structures of `Chemlib`.
 
     Extraction follows the protocol recorded in the ledger itself: a structure
-    counts when its name ends in one of `LEDGER_SUFFIXES`; its `where` block is
+    counts by suffix or explicit inclusion in `EXTRA_PREMISE_STRUCTURES`; its `where` block is
     the run of lines indented more deeply than the `structure` keyword; an
     explicit field is a line at that block's minimal indentation whose
     top-level colon separates a name from a type; fields inherited through
@@ -117,7 +142,7 @@ class Structures:
             match = _STRUCTURE.match(line)
             if match:
                 indent, name = len(match.group(1)), match.group(2)
-                if name.endswith(LEDGER_SUFFIXES) or not suffix_only:
+                if name.endswith(LEDGER_SUFFIXES) or name in EXTRA_PREMISE_STRUCTURES or not suffix_only:
                     namespaces = [part for entry in stack for part in entry]
                     found.append(Structures._record(
                         line[match.end():], indent, name, lines, index,
@@ -195,22 +220,117 @@ class Structures:
         return total
 
 
+# Skip single-line let bindings in the result type before looking for the proof.
+_DECLARATION = re.compile(
+    r"^(?:public\s+)?(?:noncomputable\s+)?(?:theorem|lemma|def)\s+([\w'.]+)\s*:(?!=)\s*"
+    r"(?:let\s+[^\n]*\n\s*)*", re.M)
+_RESULT_TOKEN = re.compile(r":=|->|=>|[\w'.]+|\S")
+
+
+def result_type(code, start):
+    """Group arguments so named parameters and nested arrows stay inside their type."""
+    groups = [[]]
+    for match in _RESULT_TOKEN.finditer(code, start):
+        token = match[0]
+        if len(groups) == 1 and token in (":=", "where"):
+            return groups[0]
+        if token in ("(", "[", "{", "⟨"):
+            groups.append([])
+        elif token in (")", "]", "}", "⟩"):
+            if len(groups) == 1:
+                break
+            inner = groups.pop()
+            # Only parentheses can group an entire result type.
+            groups[-1].append(tuple(inner) if token == ")" else ())
+        else:
+            groups[-1].append(token)
+    return []
+
+
+def ungroup(tokens):
+    while len(tokens) == 1 and isinstance(tokens[0], tuple):
+        tokens = tokens[0]
+    return tokens
+
+
+def structure_application(tokens, names):
+    """The structure must be the type constructor, not an argument or operand."""
+    tokens = ungroup(tokens)
+    return bool(tokens) and tokens[0] in names and all(
+        isinstance(arg, tuple) or re.fullmatch(r"[\w'.]+|!", arg) for arg in tokens[1:])
+
+
+def witness_result(tokens, names, pos_reals=frozenset()):
+    """Recognize a constructed value, an inhabited type or an existential witness."""
+    tokens = ungroup(tokens)
+    if not tokens:
+        return False
+    head = tokens[0]
+    if head == "Exists" and len(tokens) == 2:
+        tokens = ungroup(tokens[1:])
+        if not tokens or tokens[0] != "fun":
+            return False
+    separator = "=>" if head == "Exists" else ","
+    if head in ("∃", "∀", "Exists") and separator in tokens:
+        end = tokens.index(separator)
+        binder = ungroup(tokens[1:end])
+        if head != "∀" and ":" in binder and structure_application(binder[binder.index(":") + 1:], names):
+            return True
+        bound = pos_reals
+        if head == "∀":
+            # Only allow universal quantification over inhabited scalar base domains,
+            # rejecting conditional vacuity such as `∀ h : False, Nonempty M`.
+            if ":" not in binder:
+                return False
+            colon = binder.index(":")
+            domain = ungroup(binder[colon + 1:])
+            if len(domain) != 1 or domain[0] not in {"ℝ", "Real", "ℕ", "Nat", "ℤ", "Int"}:
+                return False
+            if domain[0] in ("ℝ", "Real"):
+                vars_ = [v for v in binder[:colon] if isinstance(v, str) and re.fullmatch(r"\w[\w']*", v)]
+                bound = pos_reals | frozenset(vars_)
+        return witness_result(tokens[end + 1:], names, bound)
+    # Reject arbitrary conditional witnesses (`False → Nonempty M`, `Nonempty M → Nonempty M`);
+    # only allow a strictly positive real domain guard `0 < x` for an outer `∀ x : ℝ`.
+    for i, token in enumerate(tokens):
+        if token in ("→", "->"):
+            lhs = ungroup(tokens[:i])
+            if (len(lhs) == 3 and ((lhs[0] == "0" and lhs[1] == "<" and lhs[2] in pos_reals)
+                                   or (lhs[2] == "0" and lhs[1] == ">" and lhs[0] in pos_reals))):
+                return witness_result(tokens[i + 1:], names, pos_reals)
+            return False
+        if token in ("∃", "∀"):
+            break
+        if token in ("↔", "∨", "⟷"):
+            return False
+    if "∧" in tokens:
+        i = tokens.index("∧")
+        return witness_result(tokens[:i], names, pos_reals) or witness_result(tokens[i + 1:], names, pos_reals)
+    if head == "Nonempty" and len(tokens) == 2:
+        return structure_application(tokens[1:], names)
+    return structure_application(tokens, names)
+
+
 def witness(row):
     source = (ROOT / row["file"]).read_text()
     section = re.search(r"^## ModelAssumptions\s*$(.*?)-/", source, re.M | re.S)
     if not section or len(re.findall(r"^\s*[-*] \*\*", section[1], re.M)) < 5:
         raise ValueError(f"missing five-point ModelAssumptions section in {row['file']}")
     code = strip_comments(source)
-    declarations = re.finditer(
-        r"^(?:noncomputable )?(?:theorem|lemma|def) ([\w']+)\s*:\s*"
-        r"(.+?)(?=:=| where\b)", code, re.M | re.S)
-    for match in declarations:
-        name, signature = match.groups()
-        if not signature.startswith(("Nonempty", "∃", row["name"])):
+    preferred = PREFERRED_WITNESSES.get(row["fqn"])
+    names = {row["name"]}
+    if preferred:
+        # A stronger witness may construct an extension of the requested structure.
+        names.update(re.findall(r"^structure\s+(\w+).*?\bextends\s+" +
+                                re.escape(row["name"]) + r"\b", code, re.M))
+    for match in _DECLARATION.finditer(code):
+        name = match[1]
+        if preferred and name != preferred:
             continue
-        if re.search(r"\b" + row["name"] + r"\b", signature):
+        if witness_result(result_type(code, match.end()), names):
             return name, code.count("\n", 0, match.start()) + 1
-    raise ValueError(f"missing public witness for {row['fqn']}")
+    detail = f" ({preferred})" if preferred else ""
+    raise ValueError(f"missing public witness for {row['fqn']}{detail}")
 
 
 def render():

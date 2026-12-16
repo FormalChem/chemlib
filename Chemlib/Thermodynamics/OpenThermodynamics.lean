@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -250,6 +251,63 @@ theorem free_energy_balance_equilibrium (L : LocalDetailedBalance N K) (F : Free
     ((potentialDifferential E.referencePotential).hasFDerivAt.comp_hasDerivWithinAt t hode)
   rw [hp, sub_right_comm, sub_self, zero_sub] at hd
   exact hd
+
+/-- Reversible transfer of a single reservoir species into the internal compartment. -/
+def reservoirExchange : OpenStoichiometry Unit Unit Unit where
+  nuX := fun _ _ => 1
+  nuY := fun _ _ => -1
+  nuElectron := fun _ => 0
+
+/-- A reservoir of activity two feeds a compartment with unit efflux coefficient. -/
+def exchangeKinetics : PositiveKinetics Unit Unit where
+  domain := {x | 0 < x ()}
+  forward := fun _ _ => 2
+  reverse := fun _ x => x ()
+  forward_pos := by intros; norm_num
+  reverse_pos := fun _ hx _ => hx
+
+/-- Ideal activity equals the concentration throughout the positive domain. -/
+def exchangeActivity : ActivityKinetics reservoirExchange exchangeKinetics where
+  kForward := fun _ => 2
+  kReverse := fun _ => 1
+  kForward_pos := fun _ => by norm_num
+  kReverse_pos := fun _ => zero_lt_one
+  activity := fun x => x
+  activity_pos := fun _ hx _ => hx
+  ratio := by
+    intro _ _ _
+    simp [exchangeKinetics, reservoirExchange, div_eq_mul_inv]
+
+/-- The chemical potential difference drives the transfer in either direction. -/
+def exchangeBalance : LocalDetailedBalance reservoirExchange exchangeKinetics where
+  muX := fun x i => Real.log (x i)
+  muY := fun _ => Real.log 2
+  muElectron := 0
+  balance := by
+    intro _ hx r
+    rw [exchangeActivity.logRatio hx r]
+    simp [exchangeActivity, OpenStoichiometry.externalAffinity, reservoirExchange,
+      stoichPotential, sub_eq_neg_add]
+
+/-- Ideal free energy in units of the thermal energy. -/
+def exchangeFreeEnergy : FreeEnergyPotential exchangeBalance where
+  energy := fun x => x () * Real.log (x ()) - x ()
+  gradient := by
+    intro x hx
+    have h : 0 < x () := hx
+    have hd := (Real.hasDerivAt_mul_log h.ne').sub (hasDerivAt_id' (x ()))
+    rw [add_sub_cancel_right] at hd
+    let p : (Unit → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj ()
+    apply HasFDerivAt.hasFDerivWithinAt
+    apply (hd.comp_hasFDerivAt x p.hasFDerivAt).congr_fderiv
+    simp [potentialDifferential, exchangeBalance, p]
+
+/-- At concentration two the internal and reservoir potentials coincide. -/
+def exchangeReservoirs : EquilibriumReservoirs exchangeBalance where
+  referencePotential := fun _ => Real.log 2
+  exactAffinity := by
+    intro _
+    simp [OpenStoichiometry.externalAffinity, exchangeBalance, reservoirExchange, stoichPotential]
 
 end
 end Chemlib.Thermodynamics

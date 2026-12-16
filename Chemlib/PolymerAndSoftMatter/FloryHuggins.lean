@@ -27,6 +27,27 @@ ignores spatial correlations along a self-avoiding walk. Dividing the mixed weig
 the pure-polymer weight removes the effective coordination and chain-label factors.
 Stirling’s formula gives the limiting entropy per site. Independently, counting
 unordered nearest-neighbor contacts under random mixing gives the enthalpy per site.
+
+## ModelAssumptions
+
+- **Premise structure**: No `ModelAssumptions` structure; the model is parameterized by chain
+  length `N`, interaction parameter `χ` and polymer fraction `φ`, with `0 < N` and `φ ∈ (0,1)`
+  wherever a composition derivative is taken.
+- **Physical idealizations**: An incompressible binary lattice assigns one site per solvent
+  molecule and `N` sites per chain; contacts are counted under random mixing, and the
+  segment-by-segment vacancy update treats the vacancy fraction as the probability that a site
+  is free.
+- **Validity regime**: Positive chain length, polymer fraction strictly inside the unit interval,
+  and `χ` held fixed during composition differentiation.
+- **Failure modes**: At `φ = 0` or `φ = 1` the logarithms diverge, so the model is not evaluated at
+  the endpoints. For positive chain length the critical composition `phiCrit` lies strictly inside
+  `(0, 1)` (`phiCrit_mem_Ioo`), not at an endpoint reached by a one-sided limit, and the spinodal
+  interaction parameter `chiSpinodal` attains its minimum `chiCrit` there
+  (`chiSpinodal_eq_chiCrit_iff`); the mean-field weight also omits correlations along a
+  self-avoiding chain.
+- **Regime-independent results**: `fhDeriv2_nonneg_iff` and `fhDeriv2_pos_iff` identify the
+  curvature sign with the spinodal parameter, and `lattice_contact_enthalpy_per_site` recovers
+  the random-mixing enthalpy from the three contact energies.
 -/
 
 namespace Chemlib.PolymerAndSoftMatter.FloryHuggins
