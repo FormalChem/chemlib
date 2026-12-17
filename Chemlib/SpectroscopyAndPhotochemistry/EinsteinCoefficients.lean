@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
 /-!
@@ -27,11 +29,15 @@ Zeitschrift 18 (1917), 121-128.
   (`K`), populations `N1`, `N2` (`m⁻³` or dimensionless, `lower_pos : 0 < N1`), rates `A21`
   (`s⁻¹`), `B12`, `B21` (`m³·J⁻¹·s⁻²`), and spectral energy density `u` (`J·m⁻³·s`).
 - **Model choices**: A sharp two-level transition with temperature-independent `nu`, `A21`, `B12`,
-  and `B21` exchanges energy with an isotropic equilibrium radiation field under a Boltzmann
-  population ratio and detailed rate balance (`Equilibrium`). Line broadening, optical coherence,
-  and multi-level cascades are excluded, and `planckDensity` fixes the reference blackbody
-  spectrum.
-- **Validity window**: For `T > 0`, the thermal exponent and Planck density are positive. With
+  and `B21` exchanges energy with an isotropic equilibrium radiation field. For positive integer
+  degeneracies and gap `E2 - E1 = hν`, summing `BoltzmannGibbs.boltz` over each level gives
+  the population ratio. Each radiation mode has excitation energies `n hν` above its ground state.
+  The classical electromagnetic mode density `cavityModeDensity = 8πν²/c³` per unit volume and
+  frequency is an input. The model omits line broadening, optical coherence and cascades.
+- **Validity window**: For `T > 0`, the thermal exponent and Planck density are positive.
+  The geometric series and its first moment give the mean photon occupation, hence
+  `planckDensity` after multiplication by the photon energy and mode density. The Einstein
+  relations then give detailed balance for these populations and this spectrum. With
   `B12 > 0`, Planck equilibrium at two distinct positive temperatures determines both Einstein
   relations (`coefficients_of_two_planck_matches`). A single match does not determine both. The
   calibrated Wien density is strictly below the Planck density at every positive temperature
@@ -48,6 +54,7 @@ Zeitschrift 18 (1917), 121-128.
 namespace Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.BoltzmannGibbs (boltz boltz_pos boltz_ratio)
 
 noncomputable section
 
@@ -83,6 +90,20 @@ def planckPrefactor : ℝ := 8 * Real.pi * m.h * m.nu ^ 3 / m.c ^ 3
 def planckDensity (T : ℝ) : ℝ :=
   planckPrefactor m / (Real.exp (thermalExponent m T) - 1)
 
+/-- Energies of the microstates in two degenerate levels. -/
+def twoLevelEnergy {g1 g2 : ℕ} (E1 E2 : ℝ) : Fin g1 ⊕ Fin g2 → ℝ :=
+  Sum.elim (fun _ => E1) (fun _ => E2)
+
+/-- Partition function of a single mode with the ground state as energy origin. -/
+def harmonicModePartition (x : ℝ) : ℝ := ∑' n : ℕ, Real.exp (-(n : ℝ) * x)
+
+/-- Canonical mean number of photons in one mode. -/
+def harmonicModeMeanOccupation (x : ℝ) : ℝ :=
+  (∑' n : ℕ, (n : ℝ) * Real.exp (-(n : ℝ) * x)) / harmonicModePartition x
+
+/-- Classical electromagnetic input, in modes per unit volume per unit frequency. -/
+def cavityModeDensity : ℝ := 8 * Real.pi * m.nu ^ 2 / m.c ^ 3
+
 /-- Population and rate equations at one temperature, for a candidate density u. -/
 structure Equilibrium (T N1 N2 A21 B12 B21 u : ℝ) : Prop where
   lower_pos : 0 < N1
@@ -110,6 +131,82 @@ theorem planckDensity_pos {T : ℝ} (hT : 0 < T) : 0 < planckDensity m T :=
   div_pos (planckPrefactor_pos m) (sub_pos.mpr (thermalExponential_gt_one m hT))
 
 variable {T N1 N2 A21 B12 B21 u : ℝ}
+
+/-- Summing the canonical probabilities within each level inserts the degeneracy ratio. -/
+theorem twoLevel_boltzmann_ratio {g1 g2 : ℕ} [Nonempty (Fin g1 ⊕ Fin g2)]
+    {E1 E2 : ℝ} (hg1 : 0 < g1) (hg2 : 0 < g2) (hT : 0 < T)
+    (hgap : E2 - E1 = m.h * m.nu) :
+    (∑ j : Fin g2, boltz (1 / (m.kB * T)) (twoLevelEnergy (g1 := g1) E1 E2) (Sum.inr j)) /
+      (∑ i : Fin g1, boltz (1 / (m.kB * T)) (twoLevelEnergy (g2 := g2) E1 E2) (Sum.inl i)) =
+        ((g2 : ℝ) / (g1 : ℝ)) * Real.exp (-(thermalExponent m T)) := by
+  let β := 1 / (m.kB * T)
+  let E : Fin g1 ⊕ Fin g2 → ℝ := twoLevelEnergy E1 E2
+  have hβ : 0 < β := one_div_pos.mpr (mul_pos m.kB_pos hT)
+  change (∑ _ : Fin g2, boltz β E (.inr ⟨0, hg2⟩)) /
+    (∑ _ : Fin g1, boltz β E (.inl ⟨0, hg1⟩)) = _
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [← div_mul_div_comm, boltz_ratio β E hβ]
+  change _ * Real.exp (-(β * (E2 - E1))) = _
+  rw [hgap, thermalExponent, show β * (m.h * m.nu) = m.h * m.nu / (m.kB * T) by
+    unfold β
+    ring]
+
+private theorem modeRatio_norm_lt_one {x : ℝ} (hx : 0 < x) : ‖Real.exp (-x)‖ < 1 := by
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+  exact Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)
+
+/-- Summing the geometric weights of the excitation ladder. -/
+theorem harmonicModePartition_eq {x : ℝ} (hx : 0 < x) :
+    harmonicModePartition x = (1 - Real.exp (-x))⁻¹ := by
+  simp_rw [harmonicModePartition, neg_mul, neg_mul_eq_mul_neg, Real.exp_nat_mul]
+  exact tsum_geometric_of_norm_lt_one (modeRatio_norm_lt_one hx)
+
+/-- Normalizing the first moment of the geometric weights gives the Planck occupation. -/
+theorem harmonicModeMeanOccupation_eq {x : ℝ} (hx : 0 < x) :
+    harmonicModeMeanOccupation x = 1 / (Real.exp x - 1) := by
+  have hd := (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))).ne'
+  simp_rw [harmonicModeMeanOccupation, harmonicModePartition_eq hx, neg_mul,
+    neg_mul_eq_mul_neg, Real.exp_nat_mul]
+  rw [tsum_coe_mul_geometric_of_norm_lt_one (modeRatio_norm_lt_one hx), div_inv_eq_mul,
+    sq, ← div_div, div_mul_cancel₀ _ hd,
+    div_eq_div_iff hd (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)).ne',
+    mul_sub, mul_one, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+
+/-- The energy per mode times the classical density of modes gives the Planck spectrum. -/
+theorem planckDensity_eq_modeDensity_mul_meanOccupation (hT : 0 < T) :
+    planckDensity m T = cavityModeDensity m *
+      (m.h * m.nu * harmonicModeMeanOccupation (thermalExponent m T)) := by
+  have hx : 0 < thermalExponent m T := div_pos (mul_pos m.h_pos m.nu_pos) (mul_pos m.kB_pos hT)
+  rw [harmonicModeMeanOccupation_eq hx, planckDensity, planckPrefactor, cavityModeDensity]
+  ring
+
+/-- The Einstein relations balance the canonical level populations in the thermal mode field. -/
+theorem equilibrium_of_boltzmann_and_harmonicMode {g1 g2 : ℕ} [Nonempty (Fin g1 ⊕ Fin g2)]
+    {E1 E2 : ℝ} (hg1 : 0 < g1) (hg2 : 0 < g2) (h1 : m.g1 = g1) (h2 : m.g2 = g2)
+    (hT : 0 < T) (hgap : E2 - E1 = m.h * m.nu)
+    (hN1 : N1 = ∑ i : Fin g1, boltz (1 / (m.kB * T)) (twoLevelEnergy (g2 := g2) E1 E2) (.inl i))
+    (hN2 : N2 = ∑ j : Fin g2, boltz (1 / (m.kB * T)) (twoLevelEnergy (g1 := g1) E1 E2) (.inr j))
+    (hu : u = cavityModeDensity m * (m.h * m.nu * harmonicModeMeanOccupation (thermalExponent m T)))
+    (hg : m.g1 * B12 = m.g2 * B21) (ha : A21 = planckPrefactor m * B21) :
+    Equilibrium m T N1 N2 A21 B12 B21 u := by
+  have hl : 0 < N1 := by
+    rw [hN1]
+    exact Finset.sum_pos (fun _ _ => boltz_pos _ _ (one_div_pos.mpr (mul_pos m.kB_pos hT)) _)
+      ⟨⟨0, hg1⟩, Finset.mem_univ _⟩
+  have hr : N2 / N1 = (m.g2 / m.g1) * Real.exp (-(thermalExponent m T)) := by
+    rw [hN1, hN2, h1, h2]
+    exact twoLevel_boltzmann_ratio m hg1 hg2 hT hgap
+  refine ⟨hl, hr, ?_⟩
+  rw [← planckDensity_eq_modeDensity_mul_meanOccupation m hT, planckDensity] at hu
+  have hp := (eq_div_iff (sub_pos.mpr (thermalExponential_gt_one m hT)).ne').mp hu
+  have hrate : A21 + B21 * u = B21 * u * Real.exp (thermalExponent m T) := by
+    rw [ha, ← hp]
+    ring
+  have hb : B12 = m.g2 / m.g1 * B21 := by
+    rw [div_mul_eq_mul_div, eq_div_iff m.g1_pos.ne', mul_comm]
+    exact hg
+  rw [hrate, hb, (div_eq_iff hl.ne').mp hr, Real.exp_neg]
+  field_simp [(Real.exp_pos (thermalExponent m T)).ne']
 
 /-- Eliminate the populations from detailed balance using their Boltzmann ratio. -/
 theorem reduced_balance (eqm : Equilibrium m T N1 N2 A21 B12 B21 u) :

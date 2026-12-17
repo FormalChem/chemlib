@@ -68,6 +68,7 @@ import Chemlib.Kinetics.MassAction
 import Chemlib.Kinetics.Network
 import Chemlib.Kinetics.RelaxationStability
 import Chemlib.Kinetics.ReversibleFirstOrder
+import Chemlib.Kinetics.StoichCore
 import Chemlib.Kinetics.TransitionStateTheory
 import Chemlib.MaterialsAndSolidState.AvramiKinetics
 import Chemlib.MaterialsAndSolidState.BornLandeLattice

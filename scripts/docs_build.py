@@ -18,6 +18,7 @@ EXTRA_PREMISE_STRUCTURES = {
     "IsDiluteMobilityTransport", "IsIdealVLEFromChemicalPotential",
     "IsSlabReactionDiffusion", "IsSphereReactionDiffusion",
     "IsSteadyCSTRBalance", "IsSteadyPFRProfile",
+    "IsIdealElectrochemEquilibrium", "IsLinearizedSphericalPB", "IsRigidRotorMultiplet",
 }
 PREFERRED_WITNESSES = {
     "Chemlib.Foundations.MatrixTree.ModelAssumptions": "nontrivial_modelAssumptions_witness",

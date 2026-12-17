@@ -3,72 +3,60 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Order.Filter.AtTopBot.Field
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Order.OrderClosed
 import Chemlib.AnalyticalChemistry.AcidBase
+import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
 
 /-!
 # Debye-Huckel activity coefficients and ionic strength
 
-Concentrations are number densities, eps is the absolute permittivity, and
-thermal is the thermal energy per particle. The input from linearized
-Poisson-Boltzmann theory is the screened point-charge potential and its
-screening susceptibility in a uniform dielectric with one Debye length.
-Charging a test ion holds that susceptibility fixed.
+The charge-weighted ionic strength gives the screening coefficient in the
+linearized Poisson–Boltzmann operator. In spherical symmetry, the point-source
+boundary condition and decay at infinity uniquely determine the screened
+potential. Charging a test ion holds the screening coefficient fixed.
 
 Reference: P. Debye and E. Huckel, Zur Theorie der Elektrolyte,
 Phys. Z. 24 (1923), 185-206.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: `ModelAssumptions eps thermal e np nm zp zm c` constrains absolute
-  dielectric permittivity `eps` (`F·m⁻¹`, `permittivity_pos : 0 < eps`), thermal energy per
-  particle `thermal` (`J`, `thermal_pos : 0 < thermal`), elementary charge `e` (`C`,
-  `chargeUnit_pos : 0 < e`), background ion number densities `c : ι → ℝ` (`m⁻³`,
-  `concentration_nonneg : ∀ i, 0 ≤ c i`), and dimensionless binary-salt stoichiometric
-  multiplicities and signed valences `np`, `nm`, `zp`, `zm` (`cationMultiplicity_pos : 0 < np`,
-  `anionMultiplicity_pos : 0 < nm`, `cationValence_pos : 0 < zp`, `anionValence_neg : zm < 0`,
-  `neutral : np * zp + nm * zm = 0`).
-- **Model choices**: Linearized Poisson–Boltzmann electrostatic screening of point charges in a
-  uniform continuum dielectric with one inverse Debye length (`inverseDebyeLength`,
-  `screenedPotential`) held fixed during the reversible charging integral (`chargingEnergy`,
-  `singleIonActivity`), neglecting finite ion-size exclusion, ion pairing, dielectric saturation,
-  and short-range specific ion interactions.
-- **Validity window**: Physically valid only in the extreme dilute limiting-law window (`κ * a ≪ 1`
-  and `|z| * e * ψ ≪ thermal`, typically ionic strength `I ≲ 10⁻³ mol·L⁻¹` for 1:1 aqueous salts),
-  though no upper cutoff on `ionicStrength z c` is encoded in `ModelAssumptions`; mathematically,
-  `modelAssumptions_bridge`, `meanActivityAt_eq_exp`, `meanActivityAt_tendsto_one`, and
-  `meanActivityAt_strictAntiOn` hold across all `I ≥ 0`, recovering unit ideal activity as
-  `I → 0⁺`.
-- **Failure modes**: Violating `permittivity_pos` or `thermal_pos` removes the hypotheses of
-  `inverseDebyeLength_eq` and `modelAssumptions_bridge` (at `eps = 0` or `thermal = 0`, Lean's
-  `x / 0 = 0` collapses `inverseDebyeLength` and `limitingCoefficient` to `0`, breaking
-  `0 < limitingCoefficient` and `meanActivityAt_strictAntiOn`); setting `e = 0` similarly collapses
-  `limitingCoefficient` to `0`; violating `concentration_nonneg` allows `ionicStrength < 0` (where
-  `Real.sqrt` saturates to `0`); and violating `neutral`, `cationMultiplicity_pos`,
-  `anionMultiplicity_pos`, `cationValence_pos`, or `anionValence_neg` removes a sufficient
-  hypothesis for the charge-product identity in `log_meanActivity`, `log10_meanActivity`, and
-  `meanActivityAt_eq_exp`. For opposite unit valences the identity can still hold with unequal
-  positive multiplicities. In `neutralComponents_add`, neutrality of the sum follows from separate
-  neutrality of both components. Ionic strength adds for arbitrary increments. Outside
-  `ModelAssumptions`, `ionicStrength_linear`, `ionicStrength_one_one`, `ionicStrength_one_two`,
-  `ionicStrength_two_two`, `atmospherePotential_tendsto`, `chargingEnergy_eq`, and
-  `log_singleIonActivity` hold unconditionally for arbitrary real parameters (even signed
-  concentration increments); `ionicStrength_nonneg` requires only `∀ i, 0 ≤ c i`;
-  `inverseDebyeLength_eq` requires only `0 < eps` and `0 < thermal`; `log_meanActivity` and
-  `log10_meanActivity` hold for any real `A`, `I` given binary-salt stoichiometry, `0 < gp`,
-  `0 < gm`, and the two single-ion log-activity laws
-  (`hlp : Real.log gp = -A * zp ^ 2 * Real.sqrt I` and
-  `hlm : Real.log gm = -A * zm ^ 2 * Real.sqrt I`); and `meanActivityAt_eq_exp` /
-  `meanActivityAt_tendsto_one` require only the five binary-salt stoichiometry conditions.
-- **Prerequisite structure**: `ModelAssumptions` (9 local fields, `Prop`-valued predicate indexed
-  by `eps thermal e np nm zp zm : ℝ` and `c : ι → ℝ`; no parent).
+- **Dimensions and positivity**: The absolute permittivity `eps` (F m⁻¹), thermal energy
+  per particle `thermal` (J) and elementary charge `e` (C) are positive. Number densities
+  `c i` (m⁻³) are nonnegative and valences `z i` are dimensionless. The radial problem uses
+  a positive inverse length `k` (m⁻¹), signed source charge `q` (C) and potential `psi` (V).
+- **Model choices**: In a uniform dielectric, set `u(r) = r psi(r)` for `r > 0`. The
+  linearized spherical equation becomes `u″ = k² u`. Gauss's law for a point source fixes
+  the Coulomb coefficient `u(0) = q / (4 π eps)`, and `u` tends to zero at infinity.
+  The point-ion approximation neglects excluded volume. The reversible charging integral
+  holds the background susceptibility fixed. With `beta = 1 / thermal` and charges `e * z i`,
+  `inverseDebyeLength_sq_eq_pb_screening` identifies `k²` in the linearized operator.
+- **Validity window**: Linearization about a neutral bath requires small electrostatic
+  energies relative to `thermal`. The limiting law assumes an ion radius small compared
+  with the Debye length. The point-source singularity idealizes the near field, where
+  the small-potential approximation can fail. No numerical dilution cutoff is imposed.
+- **Failure modes**: Without decay the growing mode is unconstrained by the source alone.
+  At zero ionic strength the unscreened Coulomb profile has constant `u` and fails the
+  decay condition for nonzero charge. The activity limit at zero strength still holds.
+  Finite ion size and ion pairing can change the charging work outside the dilute regime.
+  Negative densities can give negative ionic strength, invalidating the square-root
+  identity. A zero charge unit removes strict decrease of the mean activity coefficient.
+- **Prerequisite structure**: `ModelAssumptions` has nine fields for the reference scales,
+  densities and a neutral binary salt. Positive multiplicities `np, nm` and valences
+  `zp > 0`, `zm < 0` satisfy `np * zp + nm * zm = 0` in `modelAssumptions_bridge`.
+  `IsLinearizedSphericalPB` has nine fields for positive `eps` and `k`, the radial reduction,
+  regularity of `u` and its derivative up to zero, the ODE and both boundary conditions.
 -/
 
 namespace Chemlib.Electrochemistry.DebyeHuckelActivity
 
 noncomputable section
 
+open Chemlib.ComputationalChemistry
 open Filter
 open scoped Topology
 
@@ -80,6 +68,14 @@ def ionicStrength (z c : ι → ℝ) : ℝ := (∑ i, c i * z i ^ 2) / 2
 theorem ionicStrength_nonneg (z : ι → ℝ) {c : ι → ℝ} (hc : ∀ i, 0 ≤ c i) :
     0 ≤ ionicStrength z c := by
   exact div_nonneg (Finset.sum_nonneg fun i _ => mul_nonneg (hc i) (sq_nonneg _)) (by norm_num)
+
+/-- Converting valences to physical charges supplies the square of the charge unit. -/
+theorem ionicStrength_mul_charge_sq_eq (e : ℝ) (z c : ι → ℝ) :
+    e ^ 2 * ionicStrength z c = ImplicitSolvationContinuum.ionicStrength c (fun i => e * z i) := by
+  unfold ionicStrength ImplicitSolvationContinuum.ionicStrength
+  rw [← mul_div_assoc, Finset.mul_sum]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- The concentration domain of the linear functional also allows signed increments. -/
 theorem ionicStrength_linear (z c d : ι → ℝ) (a b : ℝ) :
@@ -116,6 +112,103 @@ def coulombPotential (eps q r : ℝ) : ℝ := q / (4 * Real.pi * eps * r)
 /-- Coulomb potential attenuated by exponential screening. -/
 def screenedPotential (eps k q r : ℝ) : ℝ :=
   coulombPotential eps q r * Real.exp (-k * r)
+
+/-- Reduced spherical Poisson–Boltzmann equation with a point charge at the origin.
+The potential may be singular at zero, where `u` and its derivative are continuous. -/
+structure IsLinearizedSphericalPB (eps k q : ℝ) (psi u : ℝ → ℝ) : Prop where
+  eps_pos : 0 < eps
+  k_pos : 0 < k
+  u_eq : ∀ r > 0, u r = r * psi r
+  continuous_u : ContinuousOn u (Set.Ici 0)
+  continuous_deriv_u : ContinuousOn (deriv u) (Set.Ici 0)
+  hasDerivAt_u : ∀ r ≥ 0, HasDerivAt u (deriv u r) r
+  ode : ∀ r > 0, HasDerivAt (deriv u) (k ^ 2 * u r) r
+  point_charge_bc : u 0 = q / (4 * Real.pi * eps)
+  decay_at_infinity : Tendsto u atTop (𝓝 0)
+
+/-- The screened Coulomb potential solves the reduced equation and both boundary conditions. -/
+theorem screenedPotential_isLinearizedSphericalPB {eps k : ℝ} (hε : 0 < eps) (hk : 0 < k)
+    (q : ℝ) : IsLinearizedSphericalPB eps k q (screenedPotential eps k q)
+      (fun r => (q / (4 * Real.pi * eps)) * Real.exp (-k * r)) := by
+  let A := q / (4 * Real.pi * eps)
+  have hd (a r : ℝ) : HasDerivAt (fun t => a * Real.exp (-k * t))
+      (a * (-k) * Real.exp (-k * r)) r := by
+    apply ((((hasDerivAt_id r).const_mul (-k)).exp).const_mul a).congr_deriv
+    dsimp
+    ring
+  have hdA : deriv (fun r => A * Real.exp (-k * r)) =
+      fun r => A * (-k) * Real.exp (-k * r) := funext fun r => (hd A r).deriv
+  refine ⟨hε, hk, ?_, fun r _ => (hd A r).continuousAt.continuousWithinAt, ?_, ?_, ?_, ?_, ?_⟩
+  · intro r hr
+    unfold screenedPotential coulombPotential
+    rw [← div_div _ _ r, ← mul_assoc, mul_div_cancel₀ _ hr.ne']
+  · rw [hdA]
+    exact fun r _ => (hd (A * (-k)) r).continuousAt.continuousWithinAt
+  · intro r _
+    rw [hdA]
+    exact hd A r
+  · intro r _
+    rw [hdA]
+    apply (hd (A * (-k)) r).congr_deriv
+    dsimp [A]
+    ring
+  · simp
+  · have he := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hk)
+    simpa [Function.comp_def, neg_mul, A] using he.const_mul A
+
+/-- For the difference `w` of two reduced profiles with derivative `p`, the product
+`w p` is nondecreasing from zero. Hence `w²` is nondecreasing with limit zero. -/
+private theorem zero_of_decaying_difference {k : ℝ} {w p : ℝ → ℝ}
+    (hw : ContinuousOn w (Set.Ici 0)) (hp : ContinuousOn p (Set.Ici 0))
+    (hd : ∀ r ≥ 0, HasDerivAt w (p r) r) (hdd : ∀ r > 0, HasDerivAt p (k ^ 2 * w r) r)
+    (hzero : w 0 = 0) (hlim : Tendsto w atTop (𝓝 0)) (r : ℝ) (hr : 0 ≤ r) : w r = 0 := by
+  have hg : MonotoneOn (fun t => w t * p t) (Set.Ici 0) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _) (hw.mul hp)
+      (f' := fun t => p t ^ 2 + k ^ 2 * w t ^ 2)
+    · intro t ht
+      rw [interior_Ici, Set.mem_Ioi] at ht
+      exact (((hd t ht.le).fun_mul (hdd t ht)).congr_deriv (by ring)).hasDerivWithinAt
+    · intro t _
+      positivity
+  have hs : MonotoneOn (fun t => w t ^ 2) (Set.Ici 0) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _) (hw.pow 2)
+      (f' := fun t => 2 * (w t * p t))
+    · intro t ht
+      exact (((hd t (interior_subset ht)).fun_pow 2).congr_deriv
+        (by norm_num; ring)).hasDerivWithinAt
+    · intro t ht
+      have ht' : 0 ≤ t := interior_subset ht
+      have h := hg Set.self_mem_Ici ht' ht'
+      exact mul_nonneg zero_le_two (by simpa [hzero] using h)
+  have hs0 : Tendsto (fun t => w t ^ 2) atTop (𝓝 0) := by simpa using hlim.pow 2
+  apply sq_eq_zero_iff.mp
+  exact le_antisymm (ge_of_tendsto hs0 ((eventually_ge_atTop r).mono fun t ht =>
+    hs hr (hr.trans ht) ht)) (sq_nonneg _)
+
+/-- The reduced profile is unique on the closed half-line and fixes the potential for `r > 0`. -/
+theorem linearizedSphericalPB_unique {eps k q : ℝ} {psi u : ℝ → ℝ}
+    (h : IsLinearizedSphericalPB eps k q psi u) :
+    (∀ r ≥ 0, u r = (q / (4 * Real.pi * eps)) * Real.exp (-k * r)) ∧
+      (∀ r > 0, psi r = screenedPotential eps k q r) := by
+  have s := screenedPotential_isLinearizedSphericalPB h.eps_pos h.k_pos q
+  have hu (r : ℝ) (hr : 0 ≤ r) : u r = (q / (4 * Real.pi * eps)) * Real.exp (-k * r) := by
+    apply sub_eq_zero.mp
+    refine zero_of_decaying_difference (k := k) (h.continuous_u.sub s.continuous_u)
+      (h.continuous_deriv_u.sub s.continuous_deriv_u)
+      (fun t ht => (h.hasDerivAt_u t ht).fun_sub (s.hasDerivAt_u t ht)) ?_ ?_ ?_ r hr
+    · intro t ht
+      exact ((h.ode t ht).fun_sub (s.ode t ht)).congr_deriv (mul_sub _ _ _).symm
+    · exact sub_eq_zero.mpr (h.point_charge_bc.trans s.point_charge_bc.symm)
+    · have hlim := h.decay_at_infinity.sub s.decay_at_infinity
+      rw [sub_zero] at hlim
+      exact hlim
+  refine ⟨hu, fun r hr => mul_left_cancel₀ hr.ne' ?_⟩
+  exact (h.u_eq r hr).symm.trans ((hu r hr.le).trans (s.u_eq r hr))
+
+/-- A unit point charge in a medium with unit permittivity and screening length. -/
+theorem isLinearizedSphericalPB_witness :
+    ∃ eps k q psi u, IsLinearizedSphericalPB eps k q psi u :=
+  ⟨1, 1, 1, _, _, screenedPotential_isLinearizedSphericalPB one_pos one_pos 1⟩
 
 theorem atmospherePotential_tendsto (eps k q : ℝ) :
     Tendsto (fun r => screenedPotential eps k q r - coulombPotential eps q r)
@@ -163,6 +256,17 @@ theorem inverseDebyeLength_eq (eps thermal e : ℝ) (z c : ι → ℝ)
   unfold inverseDebyeLength screeningScale ionicStrength
   rw [← Real.sqrt_mul (by positivity : 0 ≤ 2 * e ^ 2 / (eps * thermal))]
   congr 1
+  ring
+
+/-- With inverse thermal energy as `beta`, this is the coefficient of the potential
+in the screened operator of `ImplicitSolvationContinuum.poissonBoltzmann_linearization`. -/
+theorem inverseDebyeLength_sq_eq_pb_screening (eps thermal e : ℝ) (z c : ι → ℝ)
+    (hε : 0 < eps) (ht : 0 < thermal) (hc : ∀ i, 0 ≤ c i) :
+    (inverseDebyeLength eps thermal e z c) ^ 2 =
+      2 * (1 / thermal) * ImplicitSolvationContinuum.ionicStrength c (fun i => e * z i) / eps := by
+  rw [inverseDebyeLength_eq eps thermal e z c hε ht, mul_pow,
+    Real.sq_sqrt (ionicStrength_nonneg z hc), screeningScale, Real.sq_sqrt (by positivity),
+    ← ionicStrength_mul_charge_sq_eq]
   ring
 
 /-- Thermodynamic relation between excess chemical potential and activity. -/

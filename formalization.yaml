@@ -978,6 +978,10 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio_ge_one_iff
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.modelAssumptions_nonempty
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_hamiltonian_eigenvalue
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_degeneracy
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_transition_energy
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.isRigidRotorMultiplet_witness
 - id: M4-W2-RadiocarbonDating
   title: 'Radiocarbon dating: inversion and uncertainty'
   domain: NuclearAndRadiochemistry
@@ -1692,7 +1696,9 @@ entries:
     - Chemlib.Electrochemistry.ElectrochemicalPotential.donnan_log_ratio
     - Chemlib.Electrochemistry.ElectrochemicalPotential.donnan_equilibrium_composition
     - Chemlib.Electrochemistry.ElectrochemicalPotential.donnanRatio_shift_invariant
-    - Chemlib.Electrochemistry.ElectrochemicalPotential.modelAssumptions_nonempty
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.idealElectrochem_balance_iff
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.donnan_of_idealElectrochemEquilibrium
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.isIdealElectrochemEquilibrium_witness
 - id: M4-W5-FirstOrderRateLaws
   title: First-order rate laws, half-life and exponential decay
   domain: Kinetics
@@ -2293,6 +2299,11 @@ entries:
     - Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one
     - Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn
     - Chemlib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty
+    - Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_mul_charge_sq_eq
+    - Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_sq_eq_pb_screening
+    - Chemlib.Electrochemistry.DebyeHuckelActivity.screenedPotential_isLinearizedSphericalPB
+    - Chemlib.Electrochemistry.DebyeHuckelActivity.linearizedSphericalPB_unique
+    - Chemlib.Electrochemistry.DebyeHuckelActivity.isLinearizedSphericalPB_witness
 - id: M4-W13-PhaseBoundaryClapeyron
   title: Clapeyron equation for phase boundaries
   domain: EnvironmentalAndGeochemistry
@@ -2474,6 +2485,11 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.calibrated_wien_lt_planck
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_two_temperatures
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_all_temperatures
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.twoLevel_boltzmann_ratio
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.harmonicModePartition_eq
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.harmonicModeMeanOccupation_eq
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_eq_modeDensity_mul_meanOccupation
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_of_boltzmann_and_harmonicMode
 - id: M4-W9-VibrationalNormalModes
   title: Normal modes of polyatomic molecules and the GF eigenvalue problem
   domain: SpectroscopyAndPhotochemistry
@@ -3824,3 +3840,24 @@ entries:
     - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_bool_true_eq
     - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_bool_false_eq
     - Chemlib.SurfaceAndCatalysis.Occupancy.isSiteEquilibrium_witness
+- id: M6-W2-StoichCore
+  title: Stoichiometric reaction-network core, channel-to-complex balance, and reversible mass-action thermodynamics
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/StoichCore.lean
+  status: proved
+  axioms: standard_only
+  notes: Derives complex balance from channel detailed balance in MassAction, expresses reversible flux ratios via ChemicalPotential reaction quotients, and applies OpenThermodynamics to entropy production and Wegscheider cycle identities.
+  verified_declarations:
+  - module: Chemlib.Kinetics.StoichCore
+    declarations:
+    - Chemlib.Kinetics.StoichCore.rxnVec_eq_intStoich
+    - Chemlib.Kinetics.StoichCore.isDetailedBalanced_of_channelDetailedBalanced
+    - Chemlib.Kinetics.StoichCore.isComplexBalanced_of_detailedBalanced
+    - Chemlib.Kinetics.StoichCore.isPosEquilibrium_of_channelDetailedBalanced
+    - Chemlib.Kinetics.StoichCore.reversibleMassAction_vectorField_apply
+    - Chemlib.Kinetics.StoichCore.reversibleMassAction_flux_ratio
+    - Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg
+    - Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_eq_zero_iff
+    - Chemlib.Kinetics.StoichCore.reversibleMassAction_wegscheider_zpow
+    - Chemlib.Kinetics.StoichCore.stoichCore_witness
