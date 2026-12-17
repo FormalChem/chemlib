@@ -2,19 +2,19 @@
 
 > Bilingual mirror: [中文版](zh-CN/SEMANTIC_AUDIT.md)
 
-This ledger records independent dual-blind semantic audits covering all **130 proved catalog entries** (2,396 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
-All historical `v1` migration records from `v0.5.0` and `v2` records from `v0.5.1` remain preserved verbatim below; the 18 v0.6.0 shared-core, deepened-derivation, and transitive-downstream records are anchored to `227f785a` with full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance.
+This ledger records independent dual-blind semantic audits covering all **131 proved catalog entries** (2,422 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
+All historical `v1` migration records from `v0.5.0`, `v2` records from `v0.5.1`, and prior `v0.6.0` records anchored to `227f785a` remain preserved verbatim below; the 15 updated `v0.6.0` shared-core, deepened-derivation, and transitive-downstream records are anchored to `70d2efd8` with full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance.
 
 ## Coverage Summary (`v0.6.0`)
 
-- **Latest anchor commit**: `227f785a99e89010b3534714ac56c4e817fce788`
+- **Latest anchor commit**: `70d2efd872b7128f046882c3fc569f71bf49ad15`
 - **Previous release anchor (`v0.5.1`)**: `55797e8d14f6775218459b287dc2f26d9a8145dd`
 - **Migration root (`v0.5.0`)**: `696e092a6e8635726713ac25f0e589c747c655e6` (origin `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, merged at `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`)
 - **Migration module map SHA-256** (`catalog/v05_module_map.json`): `878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
 - **Migration FQN map SHA-256** (`catalog/v05_fqn_map.json`): `693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce`
-- **Catalog entries audited**: **130 / 130 (100%)** — **75** `verified_faithful`, **55** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
+- **Catalog entries audited**: **131 / 131 (100%)** — **66** `verified_faithful`, **65** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
 - **Infrastructure modules audited**: **1 / 1** (`Chemlib/Foundations/Premises.lean`, 12 declarations, `verified_faithful`)
-- **Total audited declarations**: **2,408** (2,396 catalog theorems + 12 shared foundation declarations)
+- **Total audited declarations**: **2,434** (2,422 catalog theorems + 12 shared foundation declarations)
 
 ## Audit Records
 
@@ -12866,4 +12866,825 @@ audited_declarations:
 - Chemlib.Foundations.DimensionalLaws.nernst_eq
 - Chemlib.Foundations.DimensionalLaws.modelAssumptions_nonempty
 - Chemlib.Foundations.DimensionalLaws.modelAssumptions_bridge
+```
+
+### `SA-M6-W2-StoichCore-v1` (Chemlib/Kinetics/StoichCore.lean)
+
+```yaml
+record_id: SA-M6-W2-StoichCore-v1
+audit_kind: catalog_entry
+entry_id: M6-W2-StoichCore
+module: Chemlib/Kinetics/StoichCore.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/StoichCore.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Closed isothermal reaction network with no external reservoir or electron exchange (PEmpty reservoirs and zero electron stoichiometry in toOpenStoich).
+- Ideal mass-action kinetics on the strictly positive orthant with dimensionless concentrations acting as ideal activities (a_i = x_i) and chemical potentials in thermal-energy units (R * T = 1).
+- Channel detailed balance and a compatible potential mu0 are explicit hypotheses for local detailed balance and Wegscheider identities; parallel-channel aggregation can mask individual channel imbalances.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 10
+audited_declarations:
+- Chemlib.Kinetics.StoichCore.rxnVec_eq_intStoich
+- Chemlib.Kinetics.StoichCore.isDetailedBalanced_of_channelDetailedBalanced
+- Chemlib.Kinetics.StoichCore.isComplexBalanced_of_detailedBalanced
+- Chemlib.Kinetics.StoichCore.isPosEquilibrium_of_channelDetailedBalanced
+- Chemlib.Kinetics.StoichCore.reversibleMassAction_vectorField_apply
+- Chemlib.Kinetics.StoichCore.reversibleMassAction_flux_ratio
+- Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg
+- Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_eq_zero_iff
+- Chemlib.Kinetics.StoichCore.reversibleMassAction_wegscheider_zpow
+- Chemlib.Kinetics.StoichCore.stoichCore_witness
+```
+
+### `SA-M5-W27-EquilibriumFromKinetics-v3` (Chemlib/Kinetics/EquilibriumFromKinetics.lean)
+
+```yaml
+record_id: SA-M5-W27-EquilibriumFromKinetics-v3
+audit_kind: catalog_entry
+entry_id: M5-W27-EquilibriumFromKinetics
+module: Chemlib/Kinetics/EquilibriumFromKinetics.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M5-W27-EquilibriumFromKinetics-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Elementary mass-action steps at fixed temperature with strictly positive forward and reverse rate coefficients; non-elementary composite mechanisms and activity-coefficient corrections are excluded.
+- Dimensionless concentrations relative to the standard state act as ideal activities, and the kinetic standard Gibbs energy is inferred from rate ratios.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 11
+audited_declarations:
+- Chemlib.Kinetics.EquilibriumFromKinetics.detailed_balance_iff_quotient
+- Chemlib.Kinetics.EquilibriumFromKinetics.gibbs_at_detailed_balance
+- Chemlib.Kinetics.EquilibriumFromKinetics.zero_gibbs_iff_detailed_balance
+- Chemlib.Kinetics.EquilibriumFromKinetics.gibbs_sign_trichotomy
+- Chemlib.Kinetics.EquilibriumFromKinetics.reversal
+- Chemlib.Kinetics.EquilibriumFromKinetics.composite_quotient
+- Chemlib.Kinetics.EquilibriumFromKinetics.composite_equilibrium
+- Chemlib.Kinetics.EquilibriumFromKinetics.wegscheider_lewis
+- Chemlib.Kinetics.EquilibriumFromKinetics.triangle_detailed_balance_iff
+- Chemlib.Kinetics.EquilibriumFromKinetics.first_order_balance_decay
+- Chemlib.Kinetics.EquilibriumFromKinetics.first_order_ratio_tendsto
+```
+
+### `SA-M5-W33-DetailedBalance-v3` (Chemlib/Kinetics/DetailedBalance.lean)
+
+```yaml
+record_id: SA-M5-W33-DetailedBalance-v3
+audit_kind: catalog_entry
+entry_id: M5-W33-DetailedBalance
+module: Chemlib/Kinetics/DetailedBalance.lean
+watched_files:
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M5-W33-DetailedBalance-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Closed isothermal deterministic mass-action dynamics with strictly positive dimensionless concentrations acting as ideal activities and fixed rate pairs.
+- Per-channel detailed balance (Balanced) is strictly stronger than summed complex-pair balance when parallel channels share endpoints; cycle criteria span the finite stoichiometric cycle space.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 19
+audited_declarations:
+- Chemlib.Kinetics.DetailedBalance.balanced_iff_directedChannels
+- Chemlib.Kinetics.DetailedBalance.velocity_eq_massActionVF
+- Chemlib.Kinetics.DetailedBalance.balanced_iff_log
+- Chemlib.Kinetics.DetailedBalance.logCycle_iff_potential
+- Chemlib.Kinetics.DetailedBalance.logCycle_iff_productCycle
+- Chemlib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle
+- Chemlib.Kinetics.DetailedBalance.productCycle_iff_chemicalPotential
+- Chemlib.Kinetics.DetailedBalance.freeEnergy_nonneg
+- Chemlib.Kinetics.DetailedBalance.dissipation_nonneg
+- Chemlib.Kinetics.DetailedBalance.dissipation_eq_zero_iff
+- Chemlib.Kinetics.DetailedBalance.freeEnergy_hasDerivAt
+- Chemlib.Kinetics.DetailedBalance.freeEnergy_deriv_neg
+- Chemlib.Kinetics.DetailedBalance.steady_iff_balanced
+- Chemlib.Kinetics.DetailedBalance.balanced_unique
+- Chemlib.Kinetics.DetailedBalance.steady_unique
+- Chemlib.Kinetics.DetailedBalance.triangle_product_iff
+- Chemlib.Kinetics.DetailedBalance.triangle_closed_walks
+- Chemlib.Kinetics.DetailedBalance.triangle_consistent
+- Chemlib.Kinetics.DetailedBalance.triangle_inconsistent
+```
+
+### `SA-M4-W5-ElectrochemicalPotential-v3` (Chemlib/Electrochemistry/ElectrochemicalPotential.lean)
+
+```yaml
+record_id: SA-M4-W5-ElectrochemicalPotential-v3
+audit_kind: catalog_entry
+entry_id: M4-W5-ElectrochemicalPotential
+module: Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W5-ElectrochemicalPotential-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Isothermal bulk-phase local equilibrium for one exchangeable ionic species with ideal-solution chemical potentials mu = mu0 + R * T * log(a) sharing a common standard potential mu0 across phases.
+- Excludes interfacial space charge, electrical double-layer structure, distinct solvent standard states, and multi-ion electroneutrality coupling; z != 0 is required to fix the Galvani drop.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 18
+audited_declarations:
+- Chemlib.Electrochemistry.ElectrochemicalPotential.electrochem_shift_phi
+- Chemlib.Electrochemistry.ElectrochemicalPotential.electrochem_difference_shift_invariant
+- Chemlib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_antisymm
+- Chemlib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_add
+- Chemlib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_unique
+- Chemlib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani
+- Chemlib.Electrochemistry.ElectrochemicalPotential.electrochem_eq_iff_galvani
+- Chemlib.Electrochemistry.ElectrochemicalPotential.uniform_of_zero_gradient
+- Chemlib.Electrochemistry.ElectrochemicalPotential.uniform_iff_chemical_compensation
+- Chemlib.Electrochemistry.ElectrochemicalPotential.uniform_at_constant_phi
+- Chemlib.Electrochemistry.ElectrochemicalPotential.electrochemFun_hasDerivAt
+- Chemlib.Electrochemistry.ElectrochemicalPotential.equilibrium_gradient_balance
+- Chemlib.Electrochemistry.ElectrochemicalPotential.donnan_log_ratio
+- Chemlib.Electrochemistry.ElectrochemicalPotential.donnan_equilibrium_composition
+- Chemlib.Electrochemistry.ElectrochemicalPotential.donnanRatio_shift_invariant
+- Chemlib.Electrochemistry.ElectrochemicalPotential.idealElectrochem_balance_iff
+- Chemlib.Electrochemistry.ElectrochemicalPotential.donnan_of_idealElectrochemEquilibrium
+- Chemlib.Electrochemistry.ElectrochemicalPotential.isIdealElectrochemEquilibrium_witness
+```
+
+### `SA-M4-W9-DebyeHuckelActivity-v3` (Chemlib/Electrochemistry/DebyeHuckelActivity.lean)
+
+```yaml
+record_id: SA-M4-W9-DebyeHuckelActivity-v3
+audit_kind: catalog_entry
+entry_id: M4-W9-DebyeHuckelActivity
+module: Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+watched_files:
+- Chemlib/AnalyticalChemistry/AcidBase.lean
+- Chemlib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W9-DebyeHuckelActivity-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Linearized spherical Poisson-Boltzmann continuum dielectric model for a point charge valid only in the dilute limiting-law regime, excluding excluded ion volume, ion pairing, dielectric saturation, and nonlinear near-field behavior without enforcing a numerical ionic-strength cutoff.
+- IsLinearizedSphericalPB postulates the 1D radial reduction u(r) = r * psi(r), u'' = k^2 * u, with point-source boundary condition u(0) = q / (4 * pi * eps) and decay at infinity; the reversible charging integral holds k fixed during test-ion charging.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 21
+audited_declarations:
+- Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_nonneg
+- Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_linear
+- Chemlib.Electrochemistry.DebyeHuckelActivity.neutralComponents_add
+- Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_one
+- Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_two
+- Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_two_two
+- Chemlib.Electrochemistry.DebyeHuckelActivity.atmospherePotential_tendsto
+- Chemlib.Electrochemistry.DebyeHuckelActivity.chargingEnergy_eq
+- Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_eq
+- Chemlib.Electrochemistry.DebyeHuckelActivity.log_singleIonActivity
+- Chemlib.Electrochemistry.DebyeHuckelActivity.log_meanActivity
+- Chemlib.Electrochemistry.DebyeHuckelActivity.log10_meanActivity
+- Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp
+- Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one
+- Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn
+- Chemlib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty
+- Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_mul_charge_sq_eq
+- Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_sq_eq_pb_screening
+- Chemlib.Electrochemistry.DebyeHuckelActivity.screenedPotential_isLinearizedSphericalPB
+- Chemlib.Electrochemistry.DebyeHuckelActivity.linearizedSphericalPB_unique
+- Chemlib.Electrochemistry.DebyeHuckelActivity.isLinearizedSphericalPB_witness
+```
+
+### `SA-M4-W2-RotationalSpectrum-v3` (Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean)
+
+```yaml
+record_id: SA-M4-W2-RotationalSpectrum-v3
+audit_kind: catalog_entry
+entry_id: M4-W2-RotationalSpectrum
+module: Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W2-RotationalSpectrum-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Single-constant rigid linear rotor Hamiltonian H = B * L^2 in hbar = 1 units, excluding centrifugal distortion, rovibrational coupling, symmetric or asymmetric top structure, and internal rotation.
+- The Delta J = +/- 1 selection rule is supplied externally rather than derived from dipole matrix elements, and lineIntensity is a degeneracy-weighted Boltzmann population proxy omitting dipole and frequency factors.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 20
+audited_declarations:
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.energy_zero
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.energy_strictMonoOn
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.linePosition_eq
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_nat_max_of_local_peak
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineSpacing_pos
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_pos
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_hasDerivAt
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.peakQuantum_stationary
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_deriv_pos_of_lt_peak
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_deriv_neg_of_peak_lt
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_strictMonoOn_physical
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_strictAntiOn_physical
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio_ge_one_iff
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.modelAssumptions_nonempty
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_hamiltonian_eigenvalue
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_degeneracy
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_transition_energy
+- Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.isRigidRotorMultiplet_witness
+```
+
+### `SA-M4-W9-EinsteinCoefficients-v3` (Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean)
+
+```yaml
+record_id: SA-M4-W9-EinsteinCoefficients-v3
+audit_kind: catalog_entry
+entry_id: M4-W9-EinsteinCoefficients
+module: Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W9-EinsteinCoefficients-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Sharp isolated two-level transition with temperature-independent frequency and Einstein coefficients in an isotropic equilibrium radiation field, omitting line broadening, optical coherence, multi-level cascades, and refractive-index effects.
+- Takes the classical vacuum cavity mode density 8 * pi * nu^2 / c^3 as an external input rather than deriving it from Maxwell boundary conditions, and sets the harmonic-mode energy origin at the ground state.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 20
+audited_declarations:
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.modelAssumptions_nonempty
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckPrefactor_pos
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_gt_one
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_injective
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_pos
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.reduced_balance
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planck_match_constraint
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.density_eq_planck_of_coefficients
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_density
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_match_iff
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.calibrated_wien_lt_planck
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_two_temperatures
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_all_temperatures
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.twoLevel_boltzmann_ratio
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.harmonicModePartition_eq
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.harmonicModeMeanOccupation_eq
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_eq_modeDensity_mul_meanOccupation
+- Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_of_boltzmann_and_harmonicMode
+```
+
+### `SA-CORE-FOUND-02-v3` (Chemlib/Foundations/DimensionalLaws.lean)
+
+```yaml
+record_id: SA-CORE-FOUND-02-v3
+audit_kind: catalog_entry
+entry_id: CORE-FOUND-02
+module: Chemlib/Foundations/DimensionalLaws.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean
+- Chemlib/Foundations/DimensionalLaws.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClapeyronEquation.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/GibbsPhaseRule.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-CORE-FOUND-02-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Assumes coherent SI units and wraps idealized scalar models (ideal gas law, fixed-temperature first-order decay, constant-barrier Arrhenius rate, and dimensionless-quotient Nernst equation).
+- thermalPotential_div_eq_nernstSlope and nernst_eq omit explicit positivity hypotheses (T > 0, n != 0, Q > 0), relying on Lean totalized division and Real.log zero-extension outside the physical domain.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 10
+audited_declarations:
+- Chemlib.Foundations.DimensionalLaws.idealGas_iff
+- Chemlib.Foundations.DimensionalLaws.idealGas_iff_molar
+- Chemlib.Foundations.DimensionalLaws.idealGas_of_idealVapourAt
+- Chemlib.Foundations.DimensionalLaws.halfLife_iff
+- Chemlib.Foundations.DimensionalLaws.molarActivationRatio_eq_particle
+- Chemlib.Foundations.DimensionalLaws.arrheniusRate_value
+- Chemlib.Foundations.DimensionalLaws.thermalPotential_div_eq_nernstSlope
+- Chemlib.Foundations.DimensionalLaws.nernst_eq
+- Chemlib.Foundations.DimensionalLaws.modelAssumptions_nonempty
+- Chemlib.Foundations.DimensionalLaws.modelAssumptions_bridge
+```
+
+### `SA-M4-W1-NernstEquation-v4` (Chemlib/Electrochemistry/NernstEquation.lean)
+
+```yaml
+record_id: SA-M4-W1-NernstEquation-v4
+audit_kind: catalog_entry
+entry_id: M4-W1-NernstEquation
+module: Chemlib/Electrochemistry/NernstEquation.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W1-NernstEquation-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Isothermal reversible electrochemical cell at zero net current with ideal-solution activities referenced to unit activity and equal electron chemical potential in both metallic leads.
+- Excludes kinetic overpotentials, liquid-junction potentials, ohmic drop, and non-ideal activity coefficients, with no numerical ionic-strength or current-density threshold.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 23
+audited_declarations:
+- Chemlib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv
+- Chemlib.Electrochemistry.NernstEquation.nernst_at_unit_quotient
+- Chemlib.Electrochemistry.NernstEquation.nernst_strictAntiOn
+- Chemlib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log
+- Chemlib.Electrochemistry.NernstEquation.nernst_slope_pos
+- Chemlib.Electrochemistry.NernstEquation.equilibrium_constant_from_E0
+- Chemlib.Electrochemistry.NernstEquation.nernst_eq_zero_iff
+- Chemlib.Electrochemistry.NernstEquation.nernst_conc_cell
+- Chemlib.Electrochemistry.NernstEquation.nernst_temperature_slope
+- Chemlib.Electrochemistry.NernstEquation.nernst_eq_gibbs
+- Chemlib.Electrochemistry.NernstEquation.nernst_temperatureCoefficient_of_gibbs
+- Chemlib.Electrochemistry.NernstEquation.nernst_pressureCoefficient_of_gibbs
+- Chemlib.Electrochemistry.NernstEquation.nernst_strictMono_in_E0
+- Chemlib.Electrochemistry.NernstEquation.nernst_additive_in_log
+- Chemlib.Electrochemistry.NernstEquation.nernst_le_standard_of_quotient_ge_one
+- Chemlib.Electrochemistry.NernstEquation.cellEMF_of_electrochem_balance
+- Chemlib.Electrochemistry.NernstEquation.nernst_of_ideal_electrochem_balance
+- Chemlib.Electrochemistry.NernstEquation.nernst_gauge_invariant
+- Chemlib.Electrochemistry.NernstEquation.nernst_of_openThermodynamics_zeroCurrent
+- Chemlib.Electrochemistry.NernstEquation.equilibriumConstant_of_zeroPotential
+- Chemlib.Electrochemistry.NernstEquation.gibbsHelmholtz_enthalpy_of_cellPotential
+- Chemlib.Electrochemistry.NernstEquation.firstPrinciples_nernst_witness
+- Chemlib.Electrochemistry.NernstEquation.modelAssumptions_nonempty
+```
+
+### `SA-M4-W3-TafelKinetics-v4` (Chemlib/Electrochemistry/TafelKinetics.lean)
+
+```yaml
+record_id: SA-M4-W3-TafelKinetics-v4
+audit_kind: catalog_entry
+entry_id: M4-W3-TafelKinetics
+module: Chemlib/Electrochemistry/TafelKinetics.lean
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W3-TafelKinetics-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Single-step one-electron Butler-Volmer kinetics with constant transfer coefficient 0 < alpha < 1 and positive exchange current i_0; the affine Tafel law holds asymptotically at large anodic overpotential.
+- Excludes mass-transport limitations, multistep rate-determining shifts, porous-electrode dispersion, and surface coverage effects.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 16
+audited_declarations:
+- Chemlib.Electrochemistry.TafelKinetics.bvCurrent_eq_forward_scaled
+- Chemlib.Electrochemistry.TafelKinetics.bvCurrent_pos
+- Chemlib.Electrochemistry.TafelKinetics.bvCurrent_ratio_tendsto_one
+- Chemlib.Electrochemistry.TafelKinetics.reverse_branch_negligible
+- Chemlib.Electrochemistry.TafelKinetics.reverse_branch_strictAnti_overpotential
+- Chemlib.Electrochemistry.TafelKinetics.branches_intersect_at_zero
+- Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine
+- Chemlib.Electrochemistry.TafelKinetics.tafelSlope_eq
+- Chemlib.Electrochemistry.TafelKinetics.tafelSlope_pos
+- Chemlib.Electrochemistry.TafelKinetics.tafelSlope_strictAnti_transfer
+- Chemlib.Electrochemistry.TafelKinetics.tafelSlope_strictMono_temperature
+- Chemlib.Electrochemistry.TafelKinetics.tafelLine_decade_shift
+- Chemlib.Electrochemistry.TafelKinetics.tafelLine_decade_shift_iff
+- Chemlib.Electrochemistry.TafelKinetics.exchangeCurrentFromIntercept_eq
+- Chemlib.Electrochemistry.TafelKinetics.tafelRelativeError_le
+- Chemlib.Electrochemistry.TafelKinetics.modelAssumptions_nonempty
+```
+
+### `SA-M4-W12-BatteryThermodynamics-v4` (Chemlib/Electrochemistry/BatteryThermodynamics.lean)
+
+```yaml
+record_id: SA-M4-W12-BatteryThermodynamics-v4
+audit_kind: catalog_entry
+entry_id: M4-W12-BatteryThermodynamics
+module: Chemlib/Electrochemistry/BatteryThermodynamics.lean
+watched_files:
+- Chemlib/Electrochemistry/BatteryThermodynamics.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W12-BatteryThermodynamics-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Isobaric, fixed-composition reversible electrochemical cell at open circuit or quasi-static equilibrium with molar reversible work n * F * E, excluding irreversible polarization heat, side reactions, hysteresis, and coupled composition drift.
+- Host insertion voltage identities assume a differentiable single-variable host free energy evaluated at an interior local minimum.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 15
+audited_declarations:
+- Chemlib.Electrochemistry.BatteryThermodynamics.voltage_of_work_balance
+- Chemlib.Electrochemistry.BatteryThermodynamics.gibbs_temperature_derivative
+- Chemlib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative
+- Chemlib.Electrochemistry.BatteryThermodynamics.reversible_molar_heat
+- Chemlib.Electrochemistry.BatteryThermodynamics.reversible_heat_rate
+- Chemlib.Electrochemistry.BatteryThermodynamics.heat_rate_at_open_circuit
+- Chemlib.Electrochemistry.BatteryThermodynamics.entropy_zero_iff_stationary
+- Chemlib.Electrochemistry.BatteryThermodynamics.heat_zero_iff_stationary
+- Chemlib.Electrochemistry.BatteryThermodynamics.heat_at_voltage_extremum
+- Chemlib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_mole
+- Chemlib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_charge
+- Chemlib.Electrochemistry.BatteryThermodynamics.maximum_of_entropy_sign_change
+- Chemlib.Electrochemistry.BatteryThermodynamics.minimum_of_entropy_sign_change
+- Chemlib.Electrochemistry.BatteryThermodynamics.plateau_counterexample
+- Chemlib.Electrochemistry.BatteryThermodynamics.model_realizable
+```
+
+### `SA-M6-W1-InterfaceKinetics-v2` (Chemlib/Electrochemistry/InterfaceKinetics.lean)
+
+```yaml
+record_id: SA-M6-W1-InterfaceKinetics-v2
+audit_kind: catalog_entry
+entry_id: M6-W1-InterfaceKinetics
+module: Chemlib/Electrochemistry/InterfaceKinetics.lean
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M6-W1-InterfaceKinetics-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Single charge-transfer step with shared prefactor and equilibrium barrier, excluding mass-transport resistance, Frumkin double-layer corrections, and multistep pathways.
+- Linear barrier partitioning assumes constant 0 < alpha < 1 (retained as a physical-regime guard in LinearBarriers), while the exact Marcus Gaussian reduction covers symmetric alpha = 1/2 self-exchange and loses global monotonicity in the inverted region.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 15
+audited_declarations:
+- Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_pos
+- Chemlib.Electrochemistry.InterfaceKinetics.nernstSlope_mul_inverseThermalVoltage
+- Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_zero
+- Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_strictMono
+- Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_eq_zero_iff
+- Chemlib.Electrochemistry.InterfaceKinetics.reverse_to_forward_ratio
+- Chemlib.Electrochemistry.InterfaceKinetics.bv_isInterfaceKinetics
+- Chemlib.Electrochemistry.InterfaceKinetics.isInterfaceKinetics_witness
+- Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_forward_eq_bvForward
+- Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_reverse_eq_bvReverse
+- Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent
+- Chemlib.Electrochemistry.InterfaceKinetics.marcus_electrochemical_barrier_diff
+- Chemlib.Electrochemistry.InterfaceKinetics.marcus_electrochemical_ratio
+- Chemlib.Electrochemistry.InterfaceKinetics.marcus_barrier_linearization_remainder
+- Chemlib.Electrochemistry.InterfaceKinetics.marcus_rate_eq_symmetric_bv_mul_gaussian
+```
+
+### `SA-M4-W9-VibrationalNormalModes-v3` (Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean)
+
+```yaml
+record_id: SA-M4-W9-VibrationalNormalModes-v3
+audit_kind: catalog_entry
+entry_id: M4-W9-VibrationalNormalModes
+module: Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+- Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W9-VibrationalNormalModes-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Small-amplitude harmonic quadratic potential about an equilibrium geometry with positive diagonal nuclear masses and a positive semidefinite Cartesian Hessian, excluding anharmonicity, Coriolis coupling, centrifugal distortion, and saddle-point modes.
+- IsolatedMoleculeAssumptions postulates translational and rotational invariance of the Cartesian Hessian (rigid_zero) as an explicit premise.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 21
+audited_declarations:
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_nonlinear
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_linear
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.mem_vibrationalSubspace
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_nonlinear
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_linear
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.weightedHessian_isHermitian
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_GF
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_weighted
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_eigenvalue_nonneg
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_generalized
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_mass_orthogonal
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_force_orthogonal
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.kinetic_energy_decoupled
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.potential_energy_decoupled
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.force_orthogonal_rigid
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.inverse_mass_force_mem_vibrationalSubspace
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.force_mem_vibrationalSubspace_of_equal_mass
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.mode_mem_vibrationalSubspace
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_modelAssumptions_witness
+- Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modelAssumptions_nonempty
+```
+
+### `SA-M4-W14-StarkEffect-v3` (Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean)
+
+```yaml
+record_id: SA-M4-W14-StarkEffect-v3
+audit_kind: catalog_entry
+entry_id: M4-W14-StarkEffect
+module: Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+- Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M4-W14-StarkEffect-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Algebraic first- and second-order Rayleigh-Schrodinger perturbation equations (EnergyJet) in an isolated rigid-rotor symmetry sector using closed-form direction-cosine matrix elements rather than deriving them from spherical harmonics or Wigner D-functions.
+- Asserts no convergence of the perturbation series, excludes degenerate or avoided-crossing regimes, and enforces no numerical weak-field cutoff.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 16
+audited_declarations:
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.inducedWork_quadratic
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.energyJet_exists
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.firstOrder_diagonal
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.symmetricTop_linear
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.linearRotor_firstOrder
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.firstOrder_noDipole
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.mixingAmplitude
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.secondOrder_spectralSum
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.nonpolar_quadratic
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.nonpolar_response_nonzero_iff
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.rotor_signedGaps
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.linearRotor_secondOrder
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.rotor_cancellation
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.groundRotor_quadratic
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.shrinkingGaps_unbounded
+- Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.modelAssumptions_nonempty
+```
+
+### `SA-M5-W21-FluorescenceAnisotropy-v3` (Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean)
+
+```yaml
+record_id: SA-M5-W21-FluorescenceAnisotropy-v3
+audit_kind: catalog_entry
+entry_id: M5-W21-FluorescenceAnisotropy
+module: Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+scope: v06_core_refinement_dual_blind_audit
+derived_status: fresh
+supersedes: SA-M5-W21-FluorescenceAnisotropy-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Single-photon cos^2 theta photoselection in an isotropic ensemble with fixed angle beta between absorption and emission dipoles, single-exponential fluorescence lifetime, and isotropic spherical rotational depolarization (Stokes-Einstein-Debye).
+- Excludes multi-exponential lifetimes, anisotropic rotors, hindered segmental motion, and resonance energy transfer.
+provenance:
+  independent_of_author: true
+  review_commit: 70d2efd872b7128f046882c3fc569f71bf49ad15
+audited_declarations_count: 25
+audited_declarations:
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_eq_zero_iff
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_bounds
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.azimuth_cos_sq_mean
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.azimuth_projection_mean
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallel_polar_integral
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perpendicular_polar_integral
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.collinear_anisotropy
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallelEmission_eq
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.soleillet_perrin
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_zero_angle
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_right_angle
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_magic_angle
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.intensity_integral
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.weighted_integral
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_bridge
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.linear_perrin_plot
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotor_perrin
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.viscosity_strictMonoOn
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.volume_strictMonoOn
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.temperature_strictAntiOn
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rigid_limit
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.fast_tumbling_limit
+- Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty
 ```

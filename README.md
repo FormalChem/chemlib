@@ -4,7 +4,7 @@
 
 `chemlib` is the stable, downward-closed foundation of the FormalChem project: a lean,
 reusable set of definitions and theorems spanning theoretical, physical, computational,
-and mathematical chemistry. All 130 catalog entries (2,396 registered theorems) and the
+and mathematical chemistry. All 131 catalog entries (2,422 registered theorems) and the
 shared `Chemlib.Foundations.Premises` infrastructure module (12 declarations) are
 kernel-checked by Lean and covered by independent dual-blind semantic reviews. It is
 built on `mathlib` and depends on nothing below it.
@@ -22,8 +22,8 @@ See [Two-repository architecture](#two-repository-architecture) below.
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-- **140 strictly audited Lean 4 modules** across **21 scientific domains**.
-- **130 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml),
+- **141 strictly audited Lean 4 modules** across **21 scientific domains**.
+- **131 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml),
   plus the shared infrastructure module `Chemlib.Foundations.Premises`.
 - **No `sorry` and no axioms** beyond the three Lean/`mathlib` standard axioms
   `[propext, Classical.choice, Quot.sound]`, verified per declaration by
@@ -32,7 +32,7 @@ Every figure below is reproducible from a clean checkout with the commands in
   `warningAsError = true`.
 - **Zero diagnostics** under `lake lint` (`batteries/runLinter`, driven through the single
   import entry point `Chemlib.LintAll`).
-- **100% dual-blind semantic audit coverage**: all 130 catalog entries (2,396 registered
+- **100% dual-blind semantic audit coverage**: all 131 catalog entries (2,422 registered
   theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) carry
   a current, independent heterogeneous dual-blind review in
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), with zero unresolved `needs_revision`
@@ -142,7 +142,7 @@ module segment. See [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) for the ful
 git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build                         # builds the 140 Chemlib modules, zero warnings
+lake build                         # builds the 141 Chemlib modules, zero warnings
 lake lint                          # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 
 # Full repository, axiom, migration-replay, assumption-ledger, and CI fault-injection checks:
@@ -157,7 +157,7 @@ python3 -B scripts/self_test_ci.py
 `FormalChem/FormalChem` (either `.lake/origin`, a sibling `../FormalChem`, or any path
 set via `FORMALCHEM_ORIGIN`). `lake build` compiles the default `Chemlib` target only.
 The `lake lint` driver runs `batteries/runLinter` through the single import entry point
-`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 140 modules exactly
+`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 141 modules exactly
 once; `check_repo.py` asserts that this entry point covers every module with no omissions,
 extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part of
 `defaultTargets`, so downstream consumers of `chemlib` pay no extra build cost.
@@ -169,7 +169,7 @@ extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part 
 - [`GOVERNANCE.md`](GOVERNANCE.md) — roles, ownership, and the seven promotion criteria into the core.
 - [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, API stability, semantic-versioning, and the axiom registry policy.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute directly or promote from the open platform.
-- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (130 catalog entries / 2,396 registered theorems + 12 `Foundations.Premises` declarations), with direct links to full upstream caveats in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
+- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (131 catalog entries / 2,422 registered theorems + 12 `Foundations.Premises` declarations), with direct links to full upstream caveats in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses.
 
 ## License
