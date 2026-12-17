@@ -2314,19 +2314,9 @@ entries:
   verified_declarations:
   - module: Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
     declarations:
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.twoPhase_degreesOfFreedom
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.chemicalPotential_hasDerivAt
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_tangent
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_enthalpy_jump
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.zero_volume_jump_forces_zero_entropy_jump
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_entropy_slope
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_enthalpy_slope
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.pressure_slope_pos_iff
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_pressure_strictMonoOn
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_volume_jump
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_log_slope_finiteLiquid
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_pressure_hasDerivAt
-    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_log_hasDerivAt
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_realizable
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_nonempty
@@ -2486,8 +2476,6 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_two_temperatures
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_all_temperatures
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.twoLevel_boltzmann_ratio
-    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.harmonicModePartition_eq
-    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.harmonicModeMeanOccupation_eq
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_eq_modeDensity_mul_meanOccupation
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_of_boltzmann_and_harmonicMode
 - id: M4-W9-VibrationalNormalModes
@@ -2521,6 +2509,13 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions.mode_mem_vibrationalSubspace
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_modelAssumptions_witness
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modelAssumptions_nonempty
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.elementaryRotations_mem_SO3
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.gradient_translate_invariant
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.gradient_rotate_eq_zero_at_equilibrium
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.hessian_mulVec_rigid_eq_zero
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.force_orthogonal_rigid_of_euclideanInvariant
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.mode_mem_vibrationalSubspace_of_euclideanInvariant
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.isEuclideanInvariantEquilibrium_witness
 - id: M4-W9-ActivityCoefficients
   title: Activities, activity coefficients and Henry's law in non-ideal mixtures
   domain: Thermodynamics
@@ -2598,6 +2593,9 @@ entries:
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.twoSite_positiveCooperativity_iff
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.fourSite_cooperativity_counterexample
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.increasingIntrinsicConstants_hillCoefficient_gt_one
+    - Chemlib.Biochemistry.ProteinLigandBindingAdair.bindingPolynomial_eq_grandPartition
+    - Chemlib.Biochemistry.ProteinLigandBindingAdair.meanOccupancy_eq_grandMean
+    - Chemlib.Biochemistry.ProteinLigandBindingAdair.occupancyVariance_eq_grandVariance
 - id: M4-W12-ImplicitSolvationContinuum
   title: 'Continuum implicit solvation: Born and generalised Born models'
   domain: ComputationalChemistry
@@ -2926,7 +2924,6 @@ entries:
   - module: Chemlib.SurfaceAndCatalysis.EyringTST
     declarations:
     - Chemlib.SurfaceAndCatalysis.EyringTST.quasiEquilibrium_partitionRatio
-    - Chemlib.SurfaceAndCatalysis.EyringTST.oscillatorPartition_eq
     - Chemlib.SurfaceAndCatalysis.EyringTST.softMode_flux_limit
     - Chemlib.SurfaceAndCatalysis.EyringTST.finiteFrequency_flux_gt
     - Chemlib.SurfaceAndCatalysis.EyringTST.highFrequency_flux_asymptote
@@ -3861,3 +3858,73 @@ entries:
     - Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_eq_zero_iff
     - Chemlib.Kinetics.StoichCore.reversibleMassAction_wegscheider_zpow
     - Chemlib.Kinetics.StoichCore.stoichCore_witness
+- id: M6-W3-HarmonicOscillatorEnsemble
+  title: Canonical ensemble of a quantum harmonic oscillator
+  domain: StatisticalMechanics
+  kind: core_library
+  path: Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+  status: proved
+  axioms: standard_only
+  notes: Derives the excitation and zero-point partition functions, mean occupation, energy, fluctuations, and single-mode heat capacity.
+  verified_declarations:
+  - module: Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+    declarations:
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.excitation_hasSum
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.excitationPartition_eq
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.excitationPartition_pos
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.zpe_hasSum
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.zpePartition_eq_exp_mul_excitation
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.zpePartition_eq
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.finitePartition_tendsto_zpe
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.meanOccupation_eq
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.log_excitationPartition_hasDerivAt
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.log_zpePartition_hasDerivAt
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.zpeMeanEnergy_eq
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.meanOccupation_hasDerivAt_fluctuation
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_eq_sinh
+- id: M6-W3-PhaseCoexistence
+  title: Local coexistence of two phases of a pure substance
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/PhaseCoexistence.lean
+  status: proved
+  axioms: standard_only
+  notes: Derives the Clapeyron slope from equality of molar Gibbs potentials along a coexistence curve and specializes it to the ideal vapour approximation.
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.PhaseCoexistence
+    declarations:
+    - Chemlib.Thermodynamics.PhaseCoexistence.twoPhase_degreesOfFreedom
+    - Chemlib.Thermodynamics.PhaseCoexistence.chemicalPotential_hasDerivAt
+    - Chemlib.Thermodynamics.PhaseCoexistence.coexistence_tangent
+    - Chemlib.Thermodynamics.PhaseCoexistence.coexistence_enthalpy_jump
+    - Chemlib.Thermodynamics.PhaseCoexistence.zero_volume_jump_forces_zero_entropy_jump
+    - Chemlib.Thermodynamics.PhaseCoexistence.clapeyron_entropy_slope
+    - Chemlib.Thermodynamics.PhaseCoexistence.clapeyron_enthalpy_slope
+    - Chemlib.Thermodynamics.PhaseCoexistence.idealVapour_volume_jump
+    - Chemlib.Thermodynamics.PhaseCoexistence.clausiusClapeyron_pressure_hasDerivAt
+    - Chemlib.Thermodynamics.PhaseCoexistence.clausiusClapeyron_log_hasDerivAt
+    - Chemlib.Thermodynamics.PhaseCoexistence.coexistenceAt_witness
+- id: M6-W3-GrandCanonical
+  title: Finite grand canonical ensembles
+  domain: StatisticalMechanics
+  kind: core_library
+  path: Chemlib/StatisticalMechanics/GrandCanonical.lean
+  status: proved
+  axioms: standard_only
+  notes: Derives log partition derivatives, covariance response, Maxwell linkage, and monotonicity for finite ensembles with nonnegative coefficients and nonempty support.
+  verified_declarations:
+  - module: Chemlib.StatisticalMechanics.GrandCanonical
+    declarations:
+    - Chemlib.StatisticalMechanics.GrandCanonical.weight_nonneg
+    - Chemlib.StatisticalMechanics.GrandCanonical.partition_pos
+    - Chemlib.StatisticalMechanics.GrandCanonical.moment_hasDerivAt_curve
+    - Chemlib.StatisticalMechanics.GrandCanonical.moment_hasDerivAt_coord
+    - Chemlib.StatisticalMechanics.GrandCanonical.logPartition_hasDerivAt_coord
+    - Chemlib.StatisticalMechanics.GrandCanonical.covariance_eq_mean_mul_sub
+    - Chemlib.StatisticalMechanics.GrandCanonical.covariance_symm
+    - Chemlib.StatisticalMechanics.GrandCanonical.variance_nonneg
+    - Chemlib.StatisticalMechanics.GrandCanonical.mean_hasDerivAt_coord
+    - Chemlib.StatisticalMechanics.GrandCanonical.maxwell_linkage
+    - Chemlib.StatisticalMechanics.GrandCanonical.mean_monotone_coord
+    - Chemlib.StatisticalMechanics.GrandCanonical.boltzmann_specialization
+    - Chemlib.StatisticalMechanics.GrandCanonical.isGrandEnsemble_witness

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
@@ -53,6 +53,7 @@ Zeitschrift 18 (1917), 121-128.
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
+open Chemlib.StatisticalMechanics
 open Chemlib.Foundations.Premises
 open Chemlib.StatisticalMechanics.BoltzmannGibbs (boltz boltz_pos boltz_ratio)
 
@@ -94,13 +95,6 @@ def planckDensity (T : ℝ) : ℝ :=
 def twoLevelEnergy {g1 g2 : ℕ} (E1 E2 : ℝ) : Fin g1 ⊕ Fin g2 → ℝ :=
   Sum.elim (fun _ => E1) (fun _ => E2)
 
-/-- Partition function of a single mode with the ground state as energy origin. -/
-def harmonicModePartition (x : ℝ) : ℝ := ∑' n : ℕ, Real.exp (-(n : ℝ) * x)
-
-/-- Canonical mean number of photons in one mode. -/
-def harmonicModeMeanOccupation (x : ℝ) : ℝ :=
-  (∑' n : ℕ, (n : ℝ) * Real.exp (-(n : ℝ) * x)) / harmonicModePartition x
-
 /-- Classical electromagnetic input, in modes per unit volume per unit frequency. -/
 def cavityModeDensity : ℝ := 8 * Real.pi * m.nu ^ 2 / m.c ^ 3
 
@@ -133,12 +127,13 @@ theorem planckDensity_pos {T : ℝ} (hT : 0 < T) : 0 < planckDensity m T :=
 variable {T N1 N2 A21 B12 B21 u : ℝ}
 
 /-- Summing the canonical probabilities within each level inserts the degeneracy ratio. -/
-theorem twoLevel_boltzmann_ratio {g1 g2 : ℕ} [Nonempty (Fin g1 ⊕ Fin g2)]
+theorem twoLevel_boltzmann_ratio {g1 g2 : ℕ}
     {E1 E2 : ℝ} (hg1 : 0 < g1) (hg2 : 0 < g2) (hT : 0 < T)
     (hgap : E2 - E1 = m.h * m.nu) :
     (∑ j : Fin g2, boltz (1 / (m.kB * T)) (twoLevelEnergy (g1 := g1) E1 E2) (Sum.inr j)) /
       (∑ i : Fin g1, boltz (1 / (m.kB * T)) (twoLevelEnergy (g2 := g2) E1 E2) (Sum.inl i)) =
         ((g2 : ℝ) / (g1 : ℝ)) * Real.exp (-(thermalExponent m T)) := by
+  have : Nonempty (Fin g1 ⊕ Fin g2) := ⟨Sum.inl ⟨0, hg1⟩⟩
   let β := 1 / (m.kB * T)
   let E : Fin g1 ⊕ Fin g2 → ℝ := twoLevelEnergy E1 E2
   have hβ : 0 < β := one_div_pos.mpr (mul_pos m.kB_pos hT)
@@ -151,44 +146,26 @@ theorem twoLevel_boltzmann_ratio {g1 g2 : ℕ} [Nonempty (Fin g1 ⊕ Fin g2)]
     unfold β
     ring]
 
-private theorem modeRatio_norm_lt_one {x : ℝ} (hx : 0 < x) : ‖Real.exp (-x)‖ < 1 := by
-  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
-  exact Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)
-
-/-- Summing the geometric weights of the excitation ladder. -/
-theorem harmonicModePartition_eq {x : ℝ} (hx : 0 < x) :
-    harmonicModePartition x = (1 - Real.exp (-x))⁻¹ := by
-  simp_rw [harmonicModePartition, neg_mul, neg_mul_eq_mul_neg, Real.exp_nat_mul]
-  exact tsum_geometric_of_norm_lt_one (modeRatio_norm_lt_one hx)
-
-/-- Normalizing the first moment of the geometric weights gives the Planck occupation. -/
-theorem harmonicModeMeanOccupation_eq {x : ℝ} (hx : 0 < x) :
-    harmonicModeMeanOccupation x = 1 / (Real.exp x - 1) := by
-  have hd := (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))).ne'
-  simp_rw [harmonicModeMeanOccupation, harmonicModePartition_eq hx, neg_mul,
-    neg_mul_eq_mul_neg, Real.exp_nat_mul]
-  rw [tsum_coe_mul_geometric_of_norm_lt_one (modeRatio_norm_lt_one hx), div_inv_eq_mul,
-    sq, ← div_div, div_mul_cancel₀ _ hd,
-    div_eq_div_iff hd (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)).ne',
-    mul_sub, mul_one, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
-
 /-- The energy per mode times the classical density of modes gives the Planck spectrum. -/
 theorem planckDensity_eq_modeDensity_mul_meanOccupation (hT : 0 < T) :
     planckDensity m T = cavityModeDensity m *
-      (m.h * m.nu * harmonicModeMeanOccupation (thermalExponent m T)) := by
+      (m.h * m.nu * HarmonicOscillatorEnsemble.meanOccupation (thermalExponent m T)) := by
   have hx : 0 < thermalExponent m T := div_pos (mul_pos m.h_pos m.nu_pos) (mul_pos m.kB_pos hT)
-  rw [harmonicModeMeanOccupation_eq hx, planckDensity, planckPrefactor, cavityModeDensity]
+  rw [HarmonicOscillatorEnsemble.meanOccupation_eq hx, planckDensity, planckPrefactor,
+    cavityModeDensity]
   ring
 
 /-- The Einstein relations balance the canonical level populations in the thermal mode field. -/
-theorem equilibrium_of_boltzmann_and_harmonicMode {g1 g2 : ℕ} [Nonempty (Fin g1 ⊕ Fin g2)]
+theorem equilibrium_of_boltzmann_and_harmonicMode {g1 g2 : ℕ}
     {E1 E2 : ℝ} (hg1 : 0 < g1) (hg2 : 0 < g2) (h1 : m.g1 = g1) (h2 : m.g2 = g2)
     (hT : 0 < T) (hgap : E2 - E1 = m.h * m.nu)
     (hN1 : N1 = ∑ i : Fin g1, boltz (1 / (m.kB * T)) (twoLevelEnergy (g2 := g2) E1 E2) (.inl i))
     (hN2 : N2 = ∑ j : Fin g2, boltz (1 / (m.kB * T)) (twoLevelEnergy (g1 := g1) E1 E2) (.inr j))
-    (hu : u = cavityModeDensity m * (m.h * m.nu * harmonicModeMeanOccupation (thermalExponent m T)))
+    (hu : u = cavityModeDensity m *
+      (m.h * m.nu * HarmonicOscillatorEnsemble.meanOccupation (thermalExponent m T)))
     (hg : m.g1 * B12 = m.g2 * B21) (ha : A21 = planckPrefactor m * B21) :
     Equilibrium m T N1 N2 A21 B12 B21 u := by
+  have : Nonempty (Fin g1 ⊕ Fin g2) := ⟨Sum.inl ⟨0, hg1⟩⟩
   have hl : 0 < N1 := by
     rw [hN1]
     exact Finset.sum_pos (fun _ _ => boltz_pos _ _ (one_div_pos.mpr (mul_pos m.kB_pos hT)) _)

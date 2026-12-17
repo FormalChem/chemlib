@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecificLimits.Basic
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 /-!
 # Einstein model of lattice heat capacity
@@ -36,6 +36,7 @@ namespace Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 
 noncomputable section
 
+open Chemlib.StatisticalMechanics
 open Filter Set Real
 open scoped Topology
 
@@ -64,10 +65,10 @@ def Solid.quantum (s : Solid) : ℝ := s.planck * s.frequency
 def Solid.theta (s : Solid) : ℝ := s.quantum / s.boltzmann
 
 /-- Single-oscillator canonical sum including the zero-point energy. -/
-def partition (e b : ℝ) : ℝ := ∑' n : ℕ, exp (-(b * e) * (n + 1 / 2))
+def partition (e b : ℝ) : ℝ := HarmonicOscillatorEnsemble.zpePartition (b * e)
 
 /-- Negative derivative of log partition with respect to inverse temperature. -/
-def oscillatorEnergy (e b : ℝ) : ℝ := -deriv (fun u => log (partition e u)) b
+def oscillatorEnergy (e b : ℝ) : ℝ := HarmonicOscillatorEnsemble.zpeMeanEnergy e b
 
 /-- Independence gives the product of the single-mode partition functions. -/
 def internalEnergy (s : Solid) (T : ℝ) : ℝ :=
@@ -76,57 +77,33 @@ def internalEnergy (s : Solid) (T : ℝ) : ℝ :=
 /-- Temperature derivative of the solid’s internal energy. -/
 def heatCapacity (s : Solid) : ℝ → ℝ := deriv (internalEnergy s)
 
-private theorem ratio_lt_one {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
-    exp (-(b * e)) < 1 := exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos hb he))
-
 theorem oscillator_hasSum {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
     HasSum (fun n : ℕ => exp (-(b * e) * (n + 1 / 2)))
-      (exp (-(b * e) / 2) / (1 - exp (-(b * e)))) := by
-  have h := (hasSum_geometric_of_lt_one (exp_pos _).le (ratio_lt_one he hb)).mul_left
-    (exp (-(b * e) / 2))
-  convert h using 1
-  · funext n
-    rw [← exp_nat_mul, ← exp_add]
-    congr 1
-    ring
-  · simp [div_eq_mul_inv]
+      (exp (-(b * e) / 2) / (1 - exp (-(b * e)))) :=
+  HarmonicOscillatorEnsemble.zpe_hasSum (mul_pos hb he)
 
 theorem partition_eq {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
     partition e b = exp (-(b * e) / 2) / (1 - exp (-(b * e))) :=
-  (oscillator_hasSum he hb).tsum_eq
+  HarmonicOscillatorEnsemble.zpePartition_eq (mul_pos hb he)
 
 /-- Finite canonical ensembles on the first m levels converge to the oscillator partition. -/
 theorem finitePartition_tendsto {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
     Tendsto (fun m : ℕ => Chemlib.StatisticalMechanics.BoltzmannGibbs.Z b
-      (fun n : Fin m => e * (n.val + 1 / 2))) atTop (𝓝 (partition e b)) := by
-  rw [partition_eq he hb]
-  convert (oscillator_hasSum he hb).tendsto_sum_nat using 1
-  funext m
-  unfold Chemlib.StatisticalMechanics.BoltzmannGibbs.Z
-  rw [← Fin.sum_univ_eq_sum_range]
-  apply Finset.sum_congr rfl
-  intro n _
-  congr 1
-  ring
+      (fun n : Fin m => e * (n.val + 1 / 2))) atTop (𝓝 (partition e b)) :=
+  HarmonicOscillatorEnsemble.finitePartition_tendsto_zpe he hb
 
 theorem logPartition_hasDerivAt {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
     HasDerivAt (fun u => log (partition e u)) (-(e * (1 / 2 + 1 / (exp (b * e) - 1)))) b := by
-  have hu := ((hasDerivAt_id b).mul_const e).neg
-  have hd := (hu.exp.const_sub 1).log (sub_pos.mpr (ratio_lt_one he hb)).ne'
-  have h := (hu.div_const 2).sub hd
-  refine (h.congr_of_eventuallyEq ?_).congr_deriv ?_
-  · filter_upwards [lt_mem_nhds hb] with u hu'
-    simp [partition_eq he hu', log_div (exp_pos _).ne' (sub_pos.mpr (ratio_lt_one he hu')).ne']
-  · dsimp
-    rw [exp_neg]
-    have _hpos := exp_pos (b * e)
-    have hgt : 1 < exp (b * e) := one_lt_exp_iff.mpr (mul_pos hb he)
-    field_simp [hgt.ne']
-    nlinarith
+  have hx := mul_pos hb he
+  have h := (HarmonicOscillatorEnsemble.log_zpePartition_hasDerivAt hx).comp b
+    ((hasDerivAt_id b).mul_const e)
+  rw [HarmonicOscillatorEnsemble.meanOccupation_eq hx] at h
+  exact h.congr_deriv (by ring)
 
 theorem oscillatorEnergy_eq {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
     oscillatorEnergy e b = e * (1 / 2 + 1 / (exp (b * e) - 1)) := by
-  simp [oscillatorEnergy, (logPartition_hasDerivAt he hb).deriv]
+  rw [oscillatorEnergy, HarmonicOscillatorEnsemble.zpeMeanEnergy_eq he hb,
+    HarmonicOscillatorEnsemble.meanOccupation_eq (mul_pos hb he)]
 
 variable {s : Solid}
 
@@ -143,7 +120,8 @@ theorem internalEnergy_eq (a : ModelAssumptions s) {T : ℝ} (hT : 0 < T) :
     internalEnergy s T = 3 * s.atoms * s.quantum * (1 / 2 + 1 / (exp (s.theta / T) - 1)) := by
   have hadd : internalEnergy s T =
       (3 * s.atoms : ℝ) * oscillatorEnergy s.quantum (1 / (s.boltzmann * T)) := by
-    simp only [internalEnergy, oscillatorEnergy, log_pow, Nat.cast_mul, Nat.cast_ofNat,
+    simp only [internalEnergy, oscillatorEnergy, HarmonicOscillatorEnsemble.zpeMeanEnergy,
+      partition, log_pow, Nat.cast_mul, Nat.cast_ofNat,
       deriv_const_mul_field, mul_neg]
   rw [hadd, oscillatorEnergy_eq (quantum_pos a) (one_div_pos.mpr (mul_pos a.boltzmann_pos hT))]
   rw [show 1 / (s.boltzmann * T) * s.quantum = s.theta / T by unfold Solid.theta; ring]
@@ -182,18 +160,8 @@ theorem heatCapacity_pos (a : ModelAssumptions s) {T : ℝ} (hT : 0 < T) : 0 < h
 private theorem capacity_sinh (a : ModelAssumptions s) {T : ℝ} (hT : 0 < T) :
     heatCapacity s T = 3 * s.atoms * s.boltzmann *
       ((s.theta / T / 2) / sinh (s.theta / T / 2))^2 := by
-  rw [heatCapacity_eq a hT]
-  set y := s.theta / T / 2
-  have hy : 0 < y := half_pos (div_pos (theta_pos a) hT)
-  have hx : s.theta / T = y + y := by dsimp [y]; ring
-  have hs : sinh y = (exp y ^ 2 - 1) / (2 * exp y) := by
-    rw [sinh_eq, exp_neg]
-    field_simp
-  have hd : exp y ^ 2 - 1 ≠ 0 := by
-    have h := one_lt_exp_iff.mpr hy
-    nlinarith [sq_nonneg (exp y - 1)]
-  rw [hs, hx, exp_add, ← sq]
-  field_simp [hd]
+  rw [heatCapacity_eq a hT, ← HarmonicOscillatorEnsemble.singleModeHeatCapacity_eq_sinh
+    (div_pos (theta_pos a) hT), HarmonicOscillatorEnsemble.singleModeHeatCapacity]
   ring
 
 private theorem sinh_div_strictMono : StrictMonoOn (fun y : ℝ => sinh y / y) (Ioi 0) := by

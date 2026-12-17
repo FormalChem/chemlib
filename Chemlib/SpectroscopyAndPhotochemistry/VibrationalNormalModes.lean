@@ -9,7 +9,9 @@ import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
-import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Normal modes of polyatomic molecules and the GF eigenvalue problem
@@ -32,11 +34,13 @@ excludes anharmonicity, Coriolis coupling and higher-order mode mixing.
 - **Premise structure**: `ModelAssumptions` (5 local fields — `position`, `mass`, `mass_pos`,
   `force`, `force_psd`; no parent).
 - **Physical idealizations**: Rigid motion separates from harmonic motion using the mass inner
-  product.
+  product. For an isolated molecule, `IsEuclideanInvariantEquilibrium` assumes a potential
+  invariant under translations and proper rotations, with a differentiable gradient at
+  equilibrium. Differentiating the zero gradient along these motions yields `rigid_zero`.
 - **Validity regime**: Positive masses and a positive semidefinite force matrix support real
   normal frequencies. Linear configurations require two distinct sites.
 - **Failure modes**: A zero mass makes the mass metric degenerate. Collinearity removes a
-  rotational direction for distinct sites.
+  rotational direction for distinct sites. External fields can break Euclidean symmetry.
 - **Regime-independent results**: The rigid velocity space is a linear image independent of the
   force constants.
 -/
@@ -507,6 +511,259 @@ theorem diatomic_modelAssumptions_witness :
     fun h => one_ne_zero (α := ℝ) (congrFun h (0, 0)), by positivity, ?_⟩
   rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   exact heig
+
+/-- Flatten `N` nuclear 3-vectors into a single Cartesian coordinate vector. -/
+def toCartesian {N : ℕ} (r : Fin N → Vec3) : Cartesian N :=
+  fun ia => r ia.1 ia.2
+
+/-- Translate every nuclear site in a Cartesian configuration by `t`. -/
+def translateConfig {N : ℕ} (t : Vec3) (x : Cartesian N) : Cartesian N :=
+  fun ia => x ia + t ia.2
+
+/-- Apply a spatial `3 × 3` matrix `R` simultaneously to every nuclear site. -/
+def rotateConfig {N : ℕ} (R : Matrix (Fin 3) (Fin 3) ℝ) (x : Cartesian N) : Cartesian N :=
+  fun ia => (R *ᵥ fun a => x (ia.1, a)) ia.2
+
+open Real in
+/-- Elementary right-handed rotation by angle `s` about the x-axis. -/
+def rotX (s : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![1, 0, 0; 0, cos s, -sin s; 0, sin s, cos s]
+
+open Real in
+/-- Elementary right-handed rotation by angle `s` about the y-axis. -/
+def rotY (s : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![cos s, 0, sin s; 0, 1, 0; -sin s, 0, cos s]
+
+open Real in
+/-- Elementary right-handed rotation by angle `s` about the z-axis. -/
+def rotZ (s : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![cos s, -sin s, 0; sin s, cos s, 0; 0, 0, 1]
+
+/-- Continuous linear functional pairing a Cartesian vector with `v` by dot product. -/
+def dotProductCLM {N : ℕ} (v : Cartesian N) : Cartesian N →L[ℝ] ℝ :=
+  LinearMap.toContinuousLinearMap {
+    toFun := fun u => v ⬝ᵥ u
+    map_add' := dotProduct_add v
+    map_smul' := fun c u => dotProduct_smul c v u }
+
+/-- A stationary configuration of a Euclidean-invariant potential with Hessian `F`. -/
+structure IsEuclideanInvariantEquilibrium {N : ℕ}
+    (V : Cartesian N → ℝ) (g : Cartesian N → Cartesian N)
+    (r : Fin N → Vec3) (F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ) : Prop where
+  hasGrad : ∀ x, HasFDerivAt V (dotProductCLM (g x)) x
+  equilibrium : g (toCartesian r) = 0
+  hasHessian : HasFDerivAt g F.mulVecLin.toContinuousLinearMap (toCartesian r)
+  trans_invariant : ∀ (t : Vec3) (x : Cartesian N), V (translateConfig t x) = V x
+  rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
+    Rᵀ * R = 1 → R.det = 1 → ∀ x, V (rotateConfig R x) = V x
+
+theorem elementaryRotations_mem_SO3 (s : ℝ) :
+    (rotX s)ᵀ * rotX s = 1 ∧ (rotX s).det = 1 ∧
+    (rotY s)ᵀ * rotY s = 1 ∧ (rotY s).det = 1 ∧
+    (rotZ s)ᵀ * rotZ s = 1 ∧ (rotZ s).det = 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    try
+      ext i j
+      fin_cases i <;> fin_cases j
+  all_goals
+    simp [rotX, rotY, rotZ, det_fin_three, Matrix.mul_apply, Fin.sum_univ_three]
+  all_goals ring_nf
+  all_goals linarith [Real.sin_sq_add_cos_sq s]
+
+section Symmetry
+
+variable {V : Cartesian N → ℝ} {g : Cartesian N → Cartesian N}
+  {r : Fin N → Vec3} {F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ}
+
+theorem gradient_translate_invariant (h : IsEuclideanInvariantEquilibrium V g r F)
+    (t : Vec3) (x : Cartesian N) : g (translateConfig t x) = g x := by
+  have ht : HasFDerivAt (translateConfig t) (ContinuousLinearMap.id ℝ _) x :=
+    (hasFDerivAt_id x).add_const (fun ia : Fin N × Fin 3 => t ia.2)
+  have hd := (h.hasGrad _).comp x ht
+  rw [show V ∘ translateConfig t = V from funext (h.trans_invariant t)] at hd
+  funext i
+  have he := DFunLike.congr_fun (hd.unique (h.hasGrad x)) (Pi.single i 1)
+  change g (translateConfig t x) ⬝ᵥ Pi.single i 1 = g x ⬝ᵥ Pi.single i 1 at he
+  simpa only [dotProduct_single_one] using he
+
+theorem gradient_rotate_eq_zero_at_equilibrium (h : IsEuclideanInvariantEquilibrium V g r F)
+    {R : Matrix (Fin 3) (Fin 3) ℝ} (hO : Rᵀ * R = 1) (hD : R.det = 1) :
+    g (rotateConfig R (toCartesian r)) = 0 := by
+  let L : Cartesian N →ₗ[ℝ] Cartesian N := {
+    toFun := rotateConfig R
+    map_add' := fun x y => funext fun ia =>
+      congrFun (mulVec_add R (fun j => x (ia.1, j)) (fun j => y (ia.1, j))) ia.2
+    map_smul' := fun c x => funext fun ia =>
+      congrFun (mulVec_smul R c (fun j => x (ia.1, j))) ia.2 }
+  have hd := (h.hasGrad _).comp (toCartesian r) L.toContinuousLinearMap.hasFDerivAt
+  rw [show V ∘ ⇑L.toContinuousLinearMap = V from funext (h.rot_invariant R hO hD)] at hd
+  have hi (w : Cartesian N) : rotateConfig R (rotateConfig Rᵀ w) = w := by
+    funext ia
+    change (R *ᵥ (Rᵀ *ᵥ fun j => w (ia.1, j))) ia.2 = _
+    rw [mulVec_mulVec, mul_eq_one_comm.mp hO, one_mulVec]
+  funext i
+  have he := DFunLike.congr_fun (hd.unique (h.hasGrad _)) (rotateConfig Rᵀ (Pi.single i 1))
+  change g (rotateConfig R (toCartesian r)) ⬝ᵥ rotateConfig R (rotateConfig Rᵀ (Pi.single i 1)) =
+    g (toCartesian r) ⬝ᵥ rotateConfig Rᵀ (Pi.single i 1) at he
+  rw [hi, h.equilibrium, zero_dotProduct, dotProduct_single_one] at he
+  exact he
+
+
+private theorem stationary_path (h : IsEuclideanInvariantEquilibrium V g r F)
+    {p : ℝ → Cartesian N} {v : Cartesian N} (hp : p 0 = toCartesian r)
+    (hd : HasDerivAt p v 0) (hz : ∀ s, g (p s) = 0) : F *ᵥ v = 0 := by
+  have hg := h.hasHessian
+  rw [← hp] at hg
+  have hc := hg.comp_hasDerivAt 0 hd
+  rw [show g ∘ p = fun _ => 0 from funext hz] at hc
+  exact hc.unique (hasDerivAt_const _ _)
+
+private theorem rotation_path (h : IsEuclideanInvariantEquilibrium V g r F)
+    (R : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (w : Vec3)
+    (hR : ∀ s, (R s)ᵀ * R s = 1 ∧ (R s).det = 1) (h0 : R 0 = 1)
+    (hd : ∀ a : Vec3, HasDerivAt (fun s => R s *ᵥ a) (w ⨯₃ a) 0) :
+    F *ᵥ rigidVelocity r (0, w) = 0 := by
+  apply stationary_path h (p := fun s => rotateConfig (R s) (toCartesian r))
+  · funext ia
+    simp [rotateConfig, h0]
+  · apply hasDerivAt_pi.mpr
+    intro ia
+    simpa [rigidVelocity, rotateConfig, toCartesian] using
+      hasDerivAt_pi.mp (hd (r ia.1)) ia.2
+  · exact fun s => gradient_rotate_eq_zero_at_equilibrium h (hR s).1 (hR s).2
+
+theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
+    {u : Cartesian N} (hu : u ∈ rigidSubspace r) : F *ᵥ u = 0 := by
+  obtain ⟨⟨t, w⟩, rfl⟩ := hu
+  have ht : F *ᵥ rigidVelocity r (t, 0) = 0 := by
+    apply stationary_path h (p := fun s => translateConfig (s • t) (toCartesian r))
+    · funext ia
+      simp [translateConfig]
+    · apply hasDerivAt_pi.mpr
+      intro ia
+      simpa [translateConfig, rigidVelocity] using
+        ((hasDerivAt_id' (0 : ℝ)).mul_const (t ia.2)).const_add (toCartesian r ia)
+    · intro s
+      rw [gradient_translate_invariant h, h.equilibrium]
+  have dc : HasDerivAt Real.cos 0 0 := by simpa using Real.hasDerivAt_cos 0
+  have ds : HasDerivAt Real.sin 1 0 := by simpa using Real.hasDerivAt_sin 0
+  have hX : F *ᵥ rigidVelocity r (0, ![1, 0, 0]) = 0 := by
+    apply rotation_path h rotX
+    · intro s
+      obtain ⟨ho, hd, _, _, _, _⟩ := elementaryRotations_mem_SO3 s
+      exact ⟨ho, hd⟩
+    · ext i j
+      fin_cases i <;> fin_cases j <;> simp [rotX]
+    · intro a
+      apply hasDerivAt_pi.mpr
+      intro j
+      fin_cases j <;> simp [rotX, mulVec, dotProduct, Fin.sum_univ_three, cross_apply]
+      · simpa using hasDerivAt_const (0 : ℝ) (a 0)
+      · simpa using (dc.mul_const (a 1)).fun_add (ds.neg.mul_const (a 2))
+      · simpa using (ds.mul_const (a 1)).fun_add (dc.mul_const (a 2))
+  have hY : F *ᵥ rigidVelocity r (0, ![0, 1, 0]) = 0 := by
+    apply rotation_path h rotY
+    · intro s
+      obtain ⟨_, _, ho, hd, _, _⟩ := elementaryRotations_mem_SO3 s
+      exact ⟨ho, hd⟩
+    · ext i j
+      fin_cases i <;> fin_cases j <;> simp [rotY]
+    · intro a
+      apply hasDerivAt_pi.mpr
+      intro j
+      fin_cases j <;> simp [rotY, mulVec, dotProduct, Fin.sum_univ_three, cross_apply]
+      · simpa using (dc.mul_const (a 0)).fun_add (ds.mul_const (a 2))
+      · simpa using hasDerivAt_const (0 : ℝ) (a 1)
+      · simpa using (ds.neg.mul_const (a 0)).fun_add (dc.mul_const (a 2))
+  have hZ : F *ᵥ rigidVelocity r (0, ![0, 0, 1]) = 0 := by
+    apply rotation_path h rotZ
+    · intro s
+      obtain ⟨_, _, _, _, ho, hd⟩ := elementaryRotations_mem_SO3 s
+      exact ⟨ho, hd⟩
+    · ext i j
+      fin_cases i <;> fin_cases j <;> simp [rotZ]
+    · intro a
+      apply hasDerivAt_pi.mpr
+      intro j
+      fin_cases j <;> simp [rotZ, mulVec, dotProduct, Fin.sum_univ_three, cross_apply]
+      · simpa using (dc.mul_const (a 0)).fun_add (ds.neg.mul_const (a 1))
+      · simpa using (ds.mul_const (a 0)).fun_add (dc.mul_const (a 1))
+      · simpa using hasDerivAt_const (0 : ℝ) (a 2)
+  have hw : (t, w) = (t, (0 : Vec3)) + w 0 • ((0 : Vec3), (![1, 0, 0] : Vec3)) +
+      w 1 • ((0 : Vec3), (![0, 1, 0] : Vec3)) + w 2 • ((0 : Vec3), (![0, 0, 1] : Vec3)) := by
+    ext j <;> fin_cases j <;> simp
+  rw [hw]
+  simp only [map_add, map_smul, mulVec_add, mulVec_smul, ht, hX, hY, hZ, smul_zero, add_zero]
+
+/-- Promote a Euclidean-invariant equilibrium model to isolated-molecule assumptions. -/
+def isolatedMoleculeOfEuclideanInvariant (M : ModelAssumptions N)
+    (h : IsEuclideanInvariantEquilibrium V g M.position M.force) : IsolatedMoleculeAssumptions N :=
+  ⟨M, fun _ hu => hessian_mulVec_rigid_eq_zero h hu⟩
+
+theorem force_orthogonal_rigid_of_euclideanInvariant (M : ModelAssumptions N)
+    (h : IsEuclideanInvariantEquilibrium V g M.position M.force) (v : Cartesian N)
+    {u : Cartesian N} (hu : u ∈ rigidSubspace M.position) : u ⬝ᵥ (M.force *ᵥ v) = 0 :=
+  (isolatedMoleculeOfEuclideanInvariant M h).force_orthogonal_rigid v hu
+
+theorem mode_mem_vibrationalSubspace_of_euclideanInvariant (M : ModelAssumptions N)
+    (h : IsEuclideanInvariantEquilibrium V g M.position M.force) {v : Cartesian N} {l : ℝ}
+    (hl : l ≠ 0) (he : M.force *ᵥ v = l • (nuclearMass M.mass *ᵥ v)) :
+    v ∈ vibrationalSubspace M.mass M.position :=
+  (isolatedMoleculeOfEuclideanInvariant M h).mode_mem_vibrationalSubspace hl he
+
+end Symmetry
+
+/-- A quartic bond potential with a nonzero rank-one Hessian at unit separation. -/
+theorem isEuclideanInvariantEquilibrium_witness :
+    let q : Cartesian 2 → ℝ := fun x => (∑ j : Fin 3, (x (0, j) - x (1, j)) ^ 2) - 1
+    let V : Cartesian 2 → ℝ := fun x => (1 / 8 : ℝ) * q x ^ 2
+    let g : _ → Cartesian 2 := fun x a => (if a.1=0 then 1/2 else -(1/2))*q x*(x (0,a.2)-x (1,a.2))
+    let r : Fin 2 → Vec3 := ![![(1 / 2 : ℝ), 0, 0], ![-(1 / 2 : ℝ), 0, 0]]
+    let b : Cartesian 2 := fun ia => ![![(1 : ℝ), 0, 0], ![-(1 : ℝ), 0, 0]] ia.1 ia.2
+    let F : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℝ := Matrix.vecMulVec b b
+    IsEuclideanInvariantEquilibrium V g r F ∧ F.PosSemidef ∧ F ≠ 0 := by
+  intro q V g r b F
+  have dd (x : Cartesian 2) (j : Fin 3) :=
+    (hasFDerivAt_apply (𝕜 := ℝ) (0, j) x).sub (hasFDerivAt_apply (𝕜 := ℝ) (1, j) x)
+  have dq (x : Cartesian 2) := (HasFDerivAt.fun_sum (u := Finset.univ)
+    (fun j _ => (dd x j).pow 2)).sub_const (1 : ℝ)
+  have hq : q (toCartesian r) = 0 := by norm_num [q, toCartesian, r, Fin.sum_univ_three]
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  · intro x
+    convert! ((dq x).pow 2).const_mul (1 / 8 : ℝ) using 1
+    ext u
+    change g x ⬝ᵥ u = _
+    simp [g, q, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three]
+    ring
+  · funext a
+    simp [g, hq]
+  · apply hasFDerivAt_pi'.mpr
+    rintro ⟨i, j⟩
+    convert! ((dq (toCartesian r)).const_mul
+      (if i = 0 then (1 / 2 : ℝ) else -(1 / 2))).fun_mul (dd (toCartesian r) j) using 1
+    ext u
+    change (F *ᵥ u) (i, j) = _
+    rw [show F = vecMulVec b b from rfl, vecMulVec_mulVec, op_smul_eq_smul]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [b, r, toCartesian, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
+        Fin.sum_univ_three] <;> ring
+  · intro t x
+    simp [V, q, translateConfig]
+  · intro R hO _ x
+    let d : Vec3 := fun j => x (0, j) - x (1, j)
+    have hd : (R *ᵥ d) ⬝ᵥ (R *ᵥ d) = d ⬝ᵥ d := by
+      rw [dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, hO, one_mulVec]
+    have he : q (rotateConfig R x) = q x := by
+      simp only [q, rotateConfig, ← Pi.sub_apply, ← mulVec_sub, sq]
+      exact congrArg (· - 1) hd
+    simp only [V, he]
+  · simpa [F] using posSemidef_vecMulVec_self_star b
+  · intro hz
+    have he := congrArg (fun A : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℝ =>
+      A (0, 0) (0, 0)) hz
+    norm_num [F, vecMulVec, b] at he
+
 
 end
 

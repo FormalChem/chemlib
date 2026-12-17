@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Order.Filter.AtTopBot.Field
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Order.OrderClosed
-import Chemlib.AnalyticalChemistry.AcidBase
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
 
 /-!
@@ -43,8 +43,10 @@ Phys. Z. 24 (1923), 185-206.
   At zero ionic strength the unscreened Coulomb profile has constant `u` and fails the
   decay condition for nonzero charge. The activity limit at zero strength still holds.
   Finite ion size and ion pairing can change the charging work outside the dilute regime.
-  Negative densities can give negative ionic strength, invalidating the square-root
-  identity. A zero charge unit removes strict decrease of the mean activity coefficient.
+  Negative densities violate the hypothesis of `ionicStrength_nonneg` and lie outside
+  the physical domain of `inverseDebyeLength_eq`. The latter identity still holds in Lean
+  because `Real.sqrt` returns zero on negative inputs.
+  A zero charge unit removes strict decrease of the mean activity coefficient.
 - **Prerequisite structure**: `ModelAssumptions` has nine fields for the reference scales,
   densities and a neutral binary salt. Positive multiplicities `np, nm` and valences
   `zp > 0`, `zm < 0` satisfy `np * zp + nm * zm = 0` in `modelAssumptions_bridge`.

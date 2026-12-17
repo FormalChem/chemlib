@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.QuantumChemistry.VariationalPrinciple
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -37,11 +37,12 @@ values in fixed units.
   `activated`; extends `PositiveTemperature`, `BoltzmannConstant`, `PlanckConstant` with 6
   inherited fields — `T`, `T_pos`, `kB`, `kB_pos`, `h`, `h_pos`).
 - **Physical idealizations**: A separable activated complex is in canonical quasi-equilibrium with
-  independent reactants and has unit transmission.
+  independent reactants and has unit transmission. The barrier includes the zero-point offset,
+  so the reaction mode uses the excitation partition sum.
 - **Validity regime**: At positive temperature with populated reactant spectra the classical
   prefactor is recovered in the limit `h * nu / (kB * T) → 0`.
 - **Failure modes**: An empty reactant spectrum has zero partition sum and cannot normalize the
-  complex population.
+  complex population. At zero frequency the mode sum diverges.
 - **Regime-independent results**: The product of independent finite partition sums expands into a
   sum over pairs of states.
 -/
@@ -50,6 +51,7 @@ noncomputable section
 
 namespace Chemlib.SurfaceAndCatalysis.EyringTST
 
+open Chemlib.StatisticalMechanics
 open Chemlib.Foundations.Premises
 
 open Chemlib.StatisticalMechanics.BoltzmannGibbs (Z boltz Z_pos)
@@ -79,17 +81,9 @@ theorem quasiEquilibrium_partitionRatio [Nonempty S] {beta : ℝ} (hb : 0 < beta
   simp only [← Finset.mul_sum, ← Finset.sum_mul, transverseRatio, Z]
   ring
 
-/-- Excitation partition sum with the zero-point offset in the barrier. -/
-def oscillatorPartition (x : ℝ) : ℝ := ∑' n : ℕ, Real.exp (n * (-x))
-
-theorem oscillatorPartition_eq {x : ℝ} (hx : 0 < x) :
-    oscillatorPartition x = (1 - Real.exp (-x))⁻¹ := by
-  simp only [oscillatorPartition, Real.exp_nat_mul]
-  exact (hasSum_geometric_of_lt_one (Real.exp_pos _).le
-      (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))).tsum_eq
-
 /-- Forward passages per unit population, with thermal energy u = kB T. -/
-def modeFlux (u h nu : ℝ) : ℝ := nu * oscillatorPartition (h / u * nu)
+def modeFlux (u h nu : ℝ) : ℝ :=
+  nu * HarmonicOscillatorEnsemble.excitationPartition (h / u * nu)
 
 theorem softMode_flux_limit {u h : ℝ} (hu : 0 < u) (hh : 0 < h) :
     Tendsto (modeFlux u h) (𝓝[>] 0) (𝓝 (u / h)) := by
@@ -101,7 +95,7 @@ theorem softMode_flux_limit {u h : ℝ} (hu : 0 < u) (hh : 0 < h) :
   rw [show u / h = c⁻¹ by simp [c]]
   apply hs.congr'
   filter_upwards [self_mem_nhdsWithin] with v (hv : 0 < v)
-  rw [modeFlux, oscillatorPartition_eq (mul_pos hc hv)]
+  rw [modeFlux, HarmonicOscillatorEnsemble.excitationPartition_eq (mul_pos hc hv)]
   simp [c, mul_comm]
 
 theorem finiteFrequency_flux_gt {u h nu : ℝ} (hu : 0 < u) (hh : 0 < h) (hn : 0 < nu) :
@@ -109,7 +103,8 @@ theorem finiteFrequency_flux_gt {u h nu : ℝ} (hu : 0 < u) (hh : 0 < h) (hn : 0
   have hx := mul_pos (div_pos hh hu) hn
   have hden := sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))
   have hgap := Real.add_one_lt_exp (neg_ne_zero.mpr hx.ne')
-  rw [modeFlux, oscillatorPartition_eq hx, ← div_eq_mul_inv, div_lt_div_iff₀ hh hden]
+  rw [modeFlux, HarmonicOscillatorEnsemble.excitationPartition_eq hx, ← div_eq_mul_inv,
+    div_lt_div_iff₀ hh hden]
   have hl := mul_lt_mul_of_pos_left (show 1 - Real.exp (-(h / u * nu)) < h / u * nu by linarith) hu
   convert hl using 1
   field_simp
@@ -125,7 +120,7 @@ theorem highFrequency_flux_asymptote {u h : ℝ} (hu : 0 < u) (hh : 0 < h) :
   simp only [sub_zero, inv_one] at hd
   apply hd.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with nu hn
-  simp [modeFlux, oscillatorPartition_eq (mul_pos hc hn), hn.ne']
+  simp [modeFlux, HarmonicOscillatorEnsemble.excitationPartition_eq (mul_pos hc hn), hn.ne']
 
 /-- Classical rate from the canonical population and the oscillator flux. -/
 theorem eyringPolanyi_limit [Nonempty S] {kB T h : ℝ} (hk : 0 < kB) (ht : 0 < T)

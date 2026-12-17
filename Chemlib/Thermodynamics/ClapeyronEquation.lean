@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Thermodynamics.ChemicalEquilibrium
-import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
+import Chemlib.Thermodynamics.PhaseCoexistence
 
 /-!
 # Clapeyron and Clausius–Clapeyron equations for phase coexistence
@@ -34,7 +34,7 @@ Reference: Callen, *Thermodynamics and an Introduction to Thermostatistics*,
   before the vapor approximation.
 
 The two phases contain one nonreacting component. The local coexistence model
-of `PhaseBoundaryClapeyron` requires differentiable molar Gibbs potentials
+of `PhaseCoexistence` requires differentiable molar Gibbs potentials
 and a differentiable pressure graph on which the potentials agree locally.
 Entropy and volume are the negative temperature partial and the pressure
 partial. The exact slope in enthalpy form requires positive absolute
@@ -56,7 +56,7 @@ Trouton estimate for that entropy requires separate data.
 
 namespace Chemlib.Thermodynamics.ClapeyronEquation
 
-open Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
+open Chemlib.Thermodynamics.PhaseCoexistence
 open MaxwellRelations GibbsHelmholtz Set Filter
 open scoped Topology
 
@@ -202,11 +202,19 @@ include hI h hL ha hb
 /-- Two-temperature integrated Clausius–Clapeyron law. -/
 theorem integrated_log_pressure :
     Real.log (p b / p a) = -(L / R) * (1 / b - 1 / a) := by
-  rw [clausiusClapeyron_two_temperatures hI ha hb (h a ha).gasConstant_pos
-    (fun t ht => (h t ht).toCoexistenceAt) (fun t ht => (h t ht).temperature_pos)
-    (fun t ht => (h t ht).pressure_pos) (fun t ht => (h t ht).idealGas)
-    (fun t ht => (h t ht).condensedVolume) hL]
-  ring
+  let F := fun t => Real.log (p t) + L / R / t
+  have hd (t : ℝ) (ht : t ∈ I) : HasDerivWithinAt F 0 I t := by
+    have hl := (clausiusClapeyron (h t ht)).1
+    rw [hL t ht] at hl
+    apply (hl.fun_add ((hasDerivAt_const t (L / R)).fun_div (hasDerivAt_id' t)
+      (h t ht).temperature_pos.ne')).hasDerivWithinAt.congr_deriv
+    field_simp [(h t ht).temperature_pos.ne']
+    ring
+  have hbnd := hI.norm_image_sub_le_of_norm_hasDerivWithin_le hd (C := 0) (by simp) ha hb
+  have heq : F b = F a := sub_eq_zero.mp (by simpa using hbnd)
+  rw [Real.log_div (h b hb).pressure_pos.ne' (h a ha).pressure_pos.ne']
+  dsimp [F] at heq
+  linear_combination heq
 
 /-- Vapour pressure at b in terms of the measured pressure at a. -/
 theorem exponential_vapour_pressure :

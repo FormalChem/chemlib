@@ -104,6 +104,8 @@ import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.Equipartition
+import Chemlib.StatisticalMechanics.GrandCanonical
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 import Chemlib.StatisticalMechanics.IsingChain
 import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -138,4 +140,5 @@ import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.Thermodynamics.LeverRule
 import Chemlib.Thermodynamics.MaxwellRelations
 import Chemlib.Thermodynamics.OpenThermodynamics
+import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.VanTHoffEquation
