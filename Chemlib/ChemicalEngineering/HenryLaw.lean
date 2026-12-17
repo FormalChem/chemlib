@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.GibbsDuhem
@@ -84,6 +85,39 @@ variable {R T pRef gas liq p a x : ℝ}
 theorem henryConstant_pos (hpRef : 0 < pRef) : 0 < henryConstant R T pRef gas liq :=
   mul_pos hpRef ChemicalPotential.partitionConstant_pos
 
+@[simp, chemlib_simp]
+theorem henryConstant_zero_pRef : henryConstant R T 0 gas liq = 0 := by
+  simp [henryConstant]
+
+@[simp, chemlib_simp]
+theorem henryConstant_self_potential : henryConstant R T pRef gas gas = pRef := by
+  simp [henryConstant, ChemicalPotential.partitionConstant]
+
+@[gcongr]
+theorem henryConstant_le_henryConstant_of_pRef {pRef₁ pRef₂ : ℝ} (h : pRef₁ ≤ pRef₂) :
+    henryConstant R T pRef₁ gas liq ≤ henryConstant R T pRef₂ gas liq :=
+  mul_le_mul_of_nonneg_right h ChemicalPotential.partitionConstant_pos.le
+
+@[gcongr]
+theorem henryConstant_lt_henryConstant_of_pRef {pRef₁ pRef₂ : ℝ} (h : pRef₁ < pRef₂) :
+    henryConstant R T pRef₁ gas liq < henryConstant R T pRef₂ gas liq :=
+  mul_lt_mul_of_pos_right h ChemicalPotential.partitionConstant_pos
+
+@[gcongr]
+theorem henryConstant_le_henryConstant_of_liq {liq₁ liq₂ : ℝ}
+    (hpRef : 0 ≤ pRef) (hRT : 0 < R * T) (h : liq₁ ≤ liq₂) :
+    henryConstant R T pRef gas liq₁ ≤ henryConstant R T pRef gas liq₂ := by
+  unfold henryConstant ChemicalPotential.partitionConstant
+  gcongr
+
+@[gcongr]
+theorem henryConstant_le_henryConstant_of_gas {gas₁ gas₂ : ℝ}
+    (hpRef : 0 ≤ pRef) (hRT : 0 < R * T) (h : gas₂ ≤ gas₁) :
+    henryConstant R T pRef gas₁ liq ≤ henryConstant R T pRef gas₂ liq := by
+  unfold henryConstant ChemicalPotential.partitionConstant
+  gcongr
+
+@[chemlib_simp]
 theorem log_henryConstant (hpRef : 0 < pRef) :
     Real.log (henryConstant R T pRef gas liq) = Real.log pRef + (liq - gas) / (R * T) := by
   rw [henryConstant, Real.log_mul hpRef.ne' ChemicalPotential.partitionConstant_pos.ne',

@@ -92,6 +92,7 @@ meta import Chemlib.C -- import Chemlib.Fake
     audit.check_watch_set(a, paths, graph)
     for missing in (c, "lakefile.toml"):
         rejects(missing, audit.check_watch_set, a, paths - {missing}, graph)
+    config_checks()
     active_checks()
     manifest = b'{"name": "FormalChem", "packages": [{"rev": "original"}]}'
     expected = audit.replay("lake-manifest.json", manifest, {}, {})
@@ -101,6 +102,42 @@ meta import Chemlib.C -- import Chemlib.Fake
     after = audit.replay("README.md", before, {}, {})
     if after != b"Chemlib/Example.lean (ChemPaperLib module)":
         raise AssertionError("unbounded documentation rewrite")
+
+
+LAKEFILE = b"""version = "0.5.0"
+lintDriver = "driver"
+allowNonModules = true
+[leanOptions]
+autoImplicit = false
+[[require]]
+rev = "v1"
+[[lean_lib]]
+leanOptions = { weak.linter.style.longFile = 1500 }
+"""
+UPDATED_LAKEFILE = LAKEFILE.replace(b"0.5.0", b"0.7.0")
+
+
+def config_checks():
+    path = "lakefile.toml"
+    assert audit.config_equiv(path, LAKEFILE, UPDATED_LAKEFILE)
+    for old, new in (
+        (b"autoImplicit = false", b"autoImplicit = true"),
+        (b'rev = "v1"', b'rev = "v2"'),
+        (b'"driver"', b'"other"'),
+        (b"allowNonModules = true", b"allowNonModules = 1"),
+        (b"1500", b"1500.0"),
+        (b'version = "0.5.0"', b''),
+        (b'"0.5.0"', b'7'),
+        (b'"0.5.0"', b'{ major = 7 }'),
+        (b'"0.5.0"', b'"\xff"'),
+        (b'"0.5.0"', b'"'),
+        (b'lintDriver = "driver"', b''),
+    ):
+        changed = LAKEFILE.replace(old, new)
+        assert not audit.config_equiv(path, LAKEFILE, changed), (old, new)
+        assert not audit.config_equiv(path, changed, LAKEFILE), (old, new)
+    for other in ("lean-toolchain", "Chemlib/A.lean"):
+        assert not audit.config_equiv(other, LAKEFILE, UPDATED_LAKEFILE)
 
 
 def active_checks():
@@ -139,6 +176,28 @@ def active_checks():
         bad_first = dict(row, watched_files=sorted(paths),
                          auditors={"gpt_6_2_astra": verdict, "gpt_6_3_astra": verdict})
         rejects("distinct auditor families", audit.check_current, {key: bad_first}, {}, expected, first)
+
+    def check_config(head, local):
+        def read_blob(repo, rev, path):
+            if path != "lakefile.toml":
+                return b""
+            return {successor["audited_commit"]: LAKEFILE, "HEAD": head}[rev]
+
+        def read_local(path):
+            return local if path == Path("lakefile.toml") else b""
+
+        with (patch.object(audit, "import_graph", return_value=graph),
+              patch.object(audit, "git", return_value=b""),
+              patch.object(audit, "blob", read_blob),
+              patch.object(Path, "read_bytes", read_local)):
+            audit.check_current({key: successor}, {}, expected, first)
+
+    check_config(UPDATED_LAKEFILE, UPDATED_LAKEFILE)
+    rejects("stale audit", check_config, UPDATED_LAKEFILE, LAKEFILE)
+    for changed in (UPDATED_LAKEFILE.replace(b"false", b"true"),
+                    UPDATED_LAKEFILE.replace(b"true", b"1")):
+        rejects("stale audit", check_config, changed, changed)
+
     assert list(audit.internal_imports("import Chemlib.A Chemlib.B\n")) == [
         "Chemlib/A.lean", "Chemlib/B.lean"]
     assert list(audit.internal_imports("import Chemlib.A\n\nnamespace Chemlib.B\n")) == [

@@ -15,15 +15,19 @@ import Chemlib.Thermodynamics.ClapeyronEquation
 ## ModelAssumptions
 
 - **Premise structure**: `ModelAssumptions` supplies positive absolute temperature, rate
-  constant and molar activation energy. Each gas or kinetic law states its own hypotheses.
+  constant and molar activation energy. Strict monotonicity of Henry pressure requires
+  a positive fixed factor.
 - **Physical idealizations**: The gas uses the ideal vapour equation. The kinetic model uses
-  first-order decay at fixed temperature. The Nernst correction uses a dimensionless quotient.
+  first-order decay at fixed temperature. Henry pressure is proportional to mole fraction
+  in the dilute limit.
 - **Validity regime**: Magnitudes are in coherent SI units. The molar gas equation requires
-  nonzero amount for cancellation. Physical Nernst data have positive electron count and quotient.
+  nonzero amount for cancellation. Physical Nernst data have positive electron count
+  and positive dimensionless reaction quotient.
 - **Failure modes**: A zero denominator makes the physical ratio undefined. Molar barriers
   require the gas constant and single-particle barriers require the Boltzmann constant.
-- **Regime-independent results**: The dimension casts preserve magnitude. Converting both
-  energy and thermal scale by the Avogadro constant preserves their ratio.
+- **Regime-independent results**: Scaling amount and volume together preserves the ideal gas
+  identity for any real factor. Converting both energy and thermal scale by the Avogadro
+  constant preserves their ratio.
 -/
 
 namespace Chemlib.Foundations.DimensionalLaws
@@ -44,6 +48,12 @@ theorem idealGas_iff (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity
     (T : Quantity (base .temperature)) :
     IdealGas P V n T ↔ P.value * V.value = n.value * gasConstant.value * T.value :=
   ⟨fun h => congrArg Quantity.value h, Quantity.ext⟩
+
+theorem idealGas_scale_amount {P : Quantity Pressure} {V : Quantity Volume}
+    {n : Quantity (base .amount)} {T : Quantity (base .temperature)}
+    (c : ℝ) (h : IdealGas P V n T) : IdealGas P (c • V) (c • n) T := by
+  rw [idealGas_iff, Quantity.smul_value, Quantity.smul_value, mul_left_comm,
+    (idealGas_iff _ _ _ _).mp h, mul_assoc c, mul_assoc c]
 
 /-- Total volume corresponding to a given amount and molar volume. -/
 def totalVolume (n : Quantity (base .amount)) (Vm : Quantity MolarVolume) : Quantity Volume :=
@@ -66,6 +76,23 @@ theorem idealGas_of_idealVapourAt {ph : Phases} {p : ℝ → ℝ}
   rw [idealGas_iff, totalVolume, Quantity.cast_value, Quantity.mul_value, mul_left_comm, mul_assoc]
   exact congrArg (n.value * ·) h.idealGas
 
+/-- Henry pressure for a pressure-valued Henry constant and solute mole fraction. -/
+def henryPressure (H : Quantity Pressure) (x : Quantity Dimensionless) : Quantity Pressure :=
+  Quantity.cast (add_zero Pressure) (H * x)
+
+theorem henryPressure_value (H : Quantity Pressure) (x : Quantity Dimensionless) :
+    (henryPressure H x).value = H.value * x.value := rfl
+
+theorem henryPressure_strictMono_of_pos_H {H : Quantity Pressure} (hH : 0 < H) :
+    StrictMono (henryPressure H) := by
+  intro x y h
+  exact mul_lt_mul_of_pos_left ((Quantity.lt_iff x y).mp h) ((Quantity.pos_iff H).mp hH)
+
+theorem henryPressure_strictMono_of_pos_x {x : Quantity Dimensionless} (hx : 0 < x) :
+    StrictMono (fun H => henryPressure H x) := by
+  intro H K h
+  exact mul_lt_mul_of_pos_right ((Quantity.lt_iff H K).mp h) ((Quantity.pos_iff x).mp hx)
+
 /-- The logarithm of two is dimensionless, so division by a frequency gives a duration. -/
 def halfLife (k : Quantity Frequency) : Quantity (base .time) :=
   Quantity.cast dimensionless_sub_frequency ((⟨Real.log 2⟩ : Quantity Dimensionless) / k)
@@ -81,6 +108,15 @@ theorem halfLife_iff {c : ℝ → ℝ} (k : Quantity Frequency)
 def molarThermalEnergy (T : Quantity (base .temperature)) : Quantity MolarEnergy :=
   Quantity.cast molarEntropy_add_temperature (gasConstant * T)
 
+/-- Thermal energy per particle at absolute temperature `T`. -/
+def thermalEnergy (T : Quantity (base .temperature)) : Quantity Energy :=
+  Quantity.cast entropy_add_temperature (boltzmannConstant * T)
+
+theorem molarThermalEnergy_eq_avogadro_mul_thermalEnergy (T : Quantity (base .temperature)) :
+    molarThermalEnergy T =
+      Quantity.cast reciprocalAmount_add_energy (avogadroConstant * thermalEnergy T) :=
+  Quantity.ext (mul_assoc avogadroConstant.value boltzmannConstant.value T.value)
+
 /-- Positive barrier convention for the magnitude in the Arrhenius exponent. -/
 def molarActivationRatio (Ea : Quantity MolarEnergy) (T : Quantity (base .temperature)) :
     Quantity Dimensionless :=
@@ -89,8 +125,7 @@ def molarActivationRatio (Ea : Quantity MolarEnergy) (T : Quantity (base .temper
 /-- Single-particle counterpart formed from an energy and the Boltzmann constant. -/
 def particleActivationRatio (E : Quantity Energy) (T : Quantity (base .temperature)) :
     Quantity Dimensionless :=
-  Quantity.cast (sub_self Energy)
-    (E / Quantity.cast entropy_add_temperature (boltzmannConstant * T))
+  Quantity.cast (sub_self Energy) (E / thermalEnergy T)
 
 theorem molarActivationRatio_eq_particle (E : Quantity Energy) (T : Quantity (base .temperature)) :
     molarActivationRatio (Quantity.cast reciprocalAmount_add_energy (avogadroConstant * E)) T =
@@ -111,6 +146,16 @@ theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (arrheniusRate A Ea T).value =
       ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value := rfl
 
+theorem arrheniusRate_eq_mul_exp (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) :
+    arrheniusRate A Ea T =
+      Quantity.cast (add_zero Frequency) (A * Quantity.exp (-molarActivationRatio Ea T)) := rfl
+
+theorem arrheniusRate_pos {A : Quantity Frequency} (hA : 0 < A) (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) : 0 < arrheniusRate A Ea T :=
+  Quantity.mul_pos_value (x := A) (y := Quantity.exp (-molarActivationRatio Ea T))
+    hA (Quantity.exp_pos _)
+
 /-- The thermal voltage `RT/F`, before division by the electron count. -/
 def thermalPotential (T : Quantity (base .temperature)) : Quantity ElectricPotential :=
   Quantity.cast molarEnergy_sub_molarCharge (molarThermalEnergy T / faradayConstant)
@@ -130,6 +175,23 @@ theorem nernst_eq (E₀ : Quantity ElectricPotential) (T : Quantity (base .tempe
       E₀.value - (thermalPotential T).value / n.value * Real.log Q.value := by
   rw [thermalPotential_div_eq_nernstSlope]
   rfl
+
+/-- Electrode potential corrected for the dimensionless reaction quotient. -/
+def nernstPotential (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n Q : Quantity Dimensionless) : Quantity ElectricPotential :=
+  E₀ - (Real.log Q.value / n.value) • thermalPotential T
+
+theorem nernstPotential_value (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n Q : Quantity Dimensionless) :
+    (nernstPotential E₀ T n Q).value =
+      NernstEquation.nernst E₀.value gasConstant.value T.value n.value faradayConstant.value
+        Q.value := by
+  rw [nernst_eq, nernstPotential, Quantity.sub_value, Quantity.smul_value]
+  ring
+
+theorem nernstPotential_at_one (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n : Quantity Dimensionless) : nernstPotential E₀ T n Quantity.one = E₀ := by
+  simp [nernstPotential]
 
 /-- Positive physical inputs for the temperature-dependent scales and first-order lifetime. -/
 structure ModelAssumptions where
