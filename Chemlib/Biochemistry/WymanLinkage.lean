@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.StatisticalMechanics.GrandCanonical
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -44,6 +45,7 @@ Reference: J. Wyman and S. J. Gill, *Binding and Linkage* (1990), Ch. 1.
 
 namespace Chemlib.Biochemistry.WymanLinkage
 
+open Chemlib.StatisticalMechanics
 open Filter
 open scoped Topology Interval
 
@@ -69,35 +71,66 @@ def X (s : ι) : ℝ := M.countX s
 /-- Real-valued Y occupancy. -/
 def Y (s : ι) : ℝ := M.countY s
 
+-- Keep the projection transparent like the other model projections.
+omit [Fintype ι] in
+/-- The ligand coefficients satisfy the support conditions of the grand ensemble. -/
+private theorem toGrandEnsemble (M : ModelAssumptions ι) : GrandCanonical.IsGrandEnsemble M.coeff :=
+  ⟨M.nonneg, M.supported⟩
+
+private def ligandObs : Bool → ι → ℝ := fun b => Bool.rec (X M) (Y M) b
+
+private def ligandPot (u v : ℝ) : Bool → ℝ := Bool.rec u v
+
+private theorem update_x (u v z : ℝ) :
+    Function.update (ligandPot u v) false z = ligandPot z v := by
+  funext b
+  cases b <;> simp [ligandPot]
+
+private theorem update_y (u v z : ℝ) :
+    Function.update (ligandPot u v) true z = ligandPot u z := by
+  funext b
+  cases b <;> simp [ligandPot]
+
 /-- State weight at log activities `u` and `v`. -/
 def weight (u v : ℝ) (s : ι) : ℝ :=
-  M.coeff s * Real.exp (X M s * u + Y M s * v)
+  GrandCanonical.weight M.coeff (ligandObs M) (ligandPot u v) s
 
 /-- Unnormalized weighted sum of an observable. -/
-def moment (f : ι → ℝ) (u v : ℝ) : ℝ := ∑ s, weight M u v s * f s
+def moment (f : ι → ℝ) (u v : ℝ) : ℝ :=
+  GrandCanonical.moment M.coeff (ligandObs M) f (ligandPot u v)
 
 /-- Sum of all state weights. -/
-def partition (u v : ℝ) : ℝ := moment M (fun _ => 1) u v
+def partition (u v : ℝ) : ℝ :=
+  GrandCanonical.partition M.coeff (ligandObs M) (ligandPot u v)
 
 /-- Natural logarithm of the partition function. -/
-def logPartition (u v : ℝ) : ℝ := Real.log (partition M u v)
+def logPartition (u v : ℝ) : ℝ :=
+  GrandCanonical.logPartition M.coeff (ligandObs M) (ligandPot u v)
 
 /-- Normalized ensemble average. -/
-def mean (f : ι → ℝ) (u v : ℝ) : ℝ := moment M f u v / partition M u v
+def mean (f : ι → ℝ) (u v : ℝ) : ℝ :=
+  GrandCanonical.mean M.coeff (ligandObs M) f (ligandPot u v)
 
 /-- Mean product of two centered observables. -/
 def covariance (f g : ι → ℝ) (u v : ℝ) : ℝ :=
-  mean M (fun s => (f s - mean M f u v) * (g s - mean M g u v)) u v
+  GrandCanonical.covariance M.coeff (ligandObs M) f g (ligandPot u v)
+
+omit [Fintype ι] in
+private theorem weight_eq (u v : ℝ) (s : ι) :
+    weight M u v s = M.coeff s * Real.exp (X M s * u + Y M s * v) := by
+  simp [weight, GrandCanonical.weight, ligandPot, ligandObs, mul_comm, add_comm]
+
+private theorem moment_eq (f : ι → ℝ) (u v : ℝ) :
+    moment M f u v = ∑ s, weight M u v s * f s := rfl
+
+private theorem partition_eq (u v : ℝ) : partition M u v = moment M (fun _ => 1) u v := rfl
 
 omit [Fintype ι] in
 private theorem weight_nn (u v : ℝ) (s : ι) : 0 ≤ weight M u v s :=
-  mul_nonneg (M.nonneg s) (Real.exp_pos _).le
+  GrandCanonical.weight_nonneg (toGrandEnsemble M) _ _ s
 
-private theorem partition_pos (u v : ℝ) : 0 < partition M u v := by
-  obtain ⟨s, hs⟩ := M.supported
-  simp only [partition, moment, mul_one]
-  exact Finset.sum_pos' (fun i _ => weight_nn M u v i)
-    ⟨s, Finset.mem_univ _, mul_pos hs (Real.exp_pos _)⟩
+private theorem partition_pos (u v : ℝ) : 0 < partition M u v :=
+  GrandCanonical.partition_pos (toGrandEnsemble M) _ _
 
 omit [Fintype ι] in
 theorem modelAssumptions_nonempty [Nonempty ι] : Nonempty (ModelAssumptions ι) :=
@@ -108,36 +141,27 @@ private theorem moment_deriv (f : ι → ℝ) {p q : ℝ → ℝ} {a b t : ℝ}
     (hp : HasDerivAt p a t) (hq : HasDerivAt q b t) :
     HasDerivAt (fun z => moment M f (p z) (q z))
       (moment M (fun s => f s * (X M s * a + Y M s * b)) (p t) (q t)) t := by
-  apply HasDerivAt.fun_sum
-  intro s _
-  have h := (((hp.const_mul (X M s)).add (hq.const_mul (Y M s))).exp.const_mul
-    (M.coeff s)).mul_const (f s)
-  convert h using 1 <;> first | rfl | simp only [weight, Pi.add_apply]; ring
-
-private theorem moment_x (f : ι → ℝ) (u v : ℝ) :
-    HasDerivAt (fun z => moment M f z v)
-      (moment M (fun s => f s * X M s) u v) u := by
-  simpa using moment_deriv M f (hasDerivAt_id u) (hasDerivAt_const u v)
+  have hd (i : Bool) : HasDerivAt (fun z => ligandPot (p z) (q z) i) (ligandPot a b i) t := by
+    cases i
+    · exact hp
+    · exact hq
+  simpa [moment, Fintype.sum_bool, ligandObs, ligandPot, mul_comm, add_comm] using
+    GrandCanonical.moment_hasDerivAt_curve M.coeff (ligandObs M) f
+      (η := fun z => ligandPot (p z) (q z)) (η' := ligandPot a b) hd
 
 private theorem moment_y (f : ι → ℝ) (u v : ℝ) :
     HasDerivAt (moment M f u) (moment M (fun s => f s * Y M s) u v) v := by
   simpa using moment_deriv M f (hasDerivAt_const v u) (hasDerivAt_id v)
 
-private theorem part_x (u v : ℝ) : HasDerivAt (fun z => partition M z v)
-    (moment M (X M) u v) u := by
-  simpa [partition] using moment_x M (fun _ => 1) u v
-
-private theorem part_y (u v : ℝ) : HasDerivAt (partition M u) (moment M (Y M) u v) v := by
-  change HasDerivAt (moment M (fun _ => 1) u) _ v
-  simpa using moment_y M (fun _ => 1) u v
-
 theorem logPartition_hasDerivAt_X (u v : ℝ) :
-    HasDerivAt (fun z => logPartition M z v) (mean M (X M) u v) u :=
-  (part_x M u v).log (partition_pos M u v).ne'
+    HasDerivAt (fun z => logPartition M z v) (mean M (X M) u v) u := by
+  simpa only [update_x] using! GrandCanonical.logPartition_hasDerivAt_coord
+    (toGrandEnsemble M) (ligandObs M) (ligandPot u v) false
 
 theorem logPartition_hasDerivAt_Y (u v : ℝ) :
-    HasDerivAt (logPartition M u) (mean M (Y M) u v) v :=
-  (part_y M u v).log (partition_pos M u v).ne'
+    HasDerivAt (logPartition M u) (mean M (Y M) u v) v := by
+  simpa only [update_y] using! GrandCanonical.logPartition_hasDerivAt_coord
+    (toGrandEnsemble M) (ligandObs M) (ligandPot u v) true
 
 /-- Grand potential in chemical-potential coordinates, with positive inverse thermal energy β. -/
 def grandPotential (β μX μY : ℝ) : ℝ := -logPartition M (β * μX) (β * μY) / β
@@ -155,7 +179,7 @@ theorem modelAssumptions_bridge {β : ℝ} (hβ : 0 < β) (μX μY : ℝ) :
   refine ⟨partition_pos M _ _, fun s => div_nonneg (weight_nn M _ _ s) (partition_pos M _ _).le,
     ?_, ?_, ?_⟩
   · rw [← Finset.sum_div]
-    simpa [partition, moment] using div_self (partition_pos M (β*μX) (β*μY)).ne'
+    simpa [partition_eq, moment_eq] using div_self (partition_pos M (β*μX) (β*μY)).ne'
   · have h := (((logPartition_hasDerivAt_X M (β*μX) (β*μY)).comp μX
       ((hasDerivAt_id μX).const_mul β)).neg).div_const β
     simpa [grandPotential, Function.comp_def, neg_div, hβ.ne'] using h
@@ -164,42 +188,19 @@ theorem modelAssumptions_bridge {β : ℝ} (hβ : 0 < β) (μX μY : ℝ) :
       ((hasDerivAt_id μY).const_mul β)).neg).div_const β
     simpa [grandPotential, Function.comp_def, neg_div, hβ.ne'] using h
 
-private theorem covariance_raw (f g : ι → ℝ) (u v : ℝ) :
-    covariance M f g u v = mean M (fun s => f s * g s) u v -
-      mean M f u v * mean M g u v := by
-  let F := mean M f u v
-  let G := mean M g u v
-  have h : moment M (fun s => (f s - F) * (g s - G)) u v =
-      moment M (fun s => f s * g s) u v - moment M f u v * G -
-      moment M g u v * F + partition M u v * F * G := by
-    simp only [moment, partition, mul_one, Finset.sum_mul, ← Finset.sum_sub_distrib,
-      ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro s _
-    ring
-  change moment M _ u v / partition M u v = _
-  rw [h]
-  dsimp only [F, G, mean]
-  field_simp [(partition_pos M u v).ne']
-  ring
-
 private theorem covariance_swap (f g : ι → ℝ) (u v : ℝ) :
     covariance M f g u v = covariance M g f u v := by
-  simp only [covariance, mul_comm]
+  exact GrandCanonical.covariance_symm M.coeff (ligandObs M) f g (ligandPot u v)
 
 private theorem mean_x (f : ι → ℝ) (u v : ℝ) :
     HasDerivAt (fun z => mean M f z v) (covariance M f (X M) u v) u := by
-  rw [covariance_raw]
-  convert (moment_x M f u v).div (part_x M u v) (partition_pos M u v).ne' using 1 <;> try rfl
-  unfold mean
-  field_simp [(partition_pos M u v).ne']
+  simpa only [update_x] using! GrandCanonical.mean_hasDerivAt_coord
+    (toGrandEnsemble M) (ligandObs M) f (ligandPot u v) false
 
 private theorem mean_y (f : ι → ℝ) (u v : ℝ) :
     HasDerivAt (mean M f u) (covariance M f (Y M) u v) v := by
-  rw [covariance_raw]
-  convert (moment_y M f u v).div (part_y M u v) (partition_pos M u v).ne' using 1 <;> try rfl
-  unfold mean
-  field_simp [(partition_pos M u v).ne']
+  simpa only [update_y] using! GrandCanonical.mean_hasDerivAt_coord
+    (toGrandEnsemble M) (ligandObs M) f (ligandPot u v) true
 
 theorem meanX_hasDerivAt_Y (u v : ℝ) :
     HasDerivAt (mean M (X M) u) (covariance M (X M) (Y M) u v) v := mean_y M _ u v
@@ -214,11 +215,13 @@ theorem mixedPartials_eq_covariance (u v : ℝ) :
     deriv (fun t => deriv (fun z => logPartition M z t) u) v = covariance M (X M) (Y M) u v ∧
     deriv (fun z => deriv (logPartition M z) v) u = covariance M (X M) (Y M) u v := by
   simp only [(logPartition_hasDerivAt_X M _ _).deriv, (logPartition_hasDerivAt_Y M _ _).deriv]
-  exact ⟨(meanX_hasDerivAt_Y M u v).deriv, (meanY_hasDerivAt_X M u v).deriv⟩
+  have he : deriv (mean M (X M) u) v = deriv (fun z => mean M (Y M) z v) u := by
+    simpa only [update_x, update_y] using! GrandCanonical.maxwell_linkage
+      (toGrandEnsemble M) (ligandObs M) (ligandPot u v) false true
+  exact ⟨(meanX_hasDerivAt_Y M u v).deriv, he.symm.trans (meanX_hasDerivAt_Y M u v).deriv⟩
 
 private theorem variance_nn (f : ι → ℝ) (u v : ℝ) : 0 ≤ covariance M f f u v :=
-  div_nonneg (Finset.sum_nonneg fun s _ =>
-    mul_nonneg (weight_nn M u v s) (mul_self_nonneg _)) (partition_pos M u v).le
+  GrandCanonical.variance_nonneg (toGrandEnsemble M) (ligandObs M) f (ligandPot u v)
 
 theorem selfResponses_eq_variances (u v : ℝ) :
     HasDerivAt (fun z => mean M (X M) z v) (covariance M (X M) (X M) u v) u ∧
@@ -236,7 +239,8 @@ theorem responseMatrix_posSemidefinite (u v a b : ℝ) :
     div_nonneg (Finset.sum_nonneg fun s _ => mul_nonneg (weight_nn M u v s) (sq_nonneg _))
       (partition_pos M u v).le
   convert h using 1
-  simp only [covariance, mean, moment, dx, dy, ← mul_div_assoc, ← add_div,
+  simp only [covariance, mean, GrandCanonical.covariance, GrandCanonical.mean,
+    GrandCanonical.moment, weight, partition, dx, dy, ← mul_div_assoc, ← add_div,
     Finset.mul_sum, ← Finset.sum_add_distrib]
   congr 1
   apply Finset.sum_congr rfl
@@ -267,7 +271,7 @@ private theorem sector_pos {k : ℕ} (hk : Occupied M k) (v : ℝ) : 0 < sectorS
   apply Finset.sum_pos' (fun i _ => mul_nonneg (weight_nn M 0 v i)
     (show 0 ≤ indicator M k i by unfold indicator; split <;> norm_num))
   refine ⟨s, Finset.mem_univ _, ?_⟩
-  simpa [indicator, hs, weight] using mul_pos hpos (Real.exp_pos (Y M s * v))
+  simpa [indicator, hs, weight_eq] using mul_pos hpos (Real.exp_pos (Y M s * v))
 
 private theorem sector_deriv (k : ℕ) (v : ℝ) :
     HasDerivAt (sectorSum M k) (moment M (fun s => indicator M k s * Y M s) 0 v) v :=
@@ -308,7 +312,7 @@ theorem positiveLinkage_stepwise_counterexample :
   have hk : Occupied twoSiteExample 0 := ⟨(0,0), rfl, by norm_num [twoSiteExample]⟩
   have hl : Occupied twoSiteExample 1 := ⟨(1,0), rfl, by norm_num [twoSiteExample]⟩
   rw [(logAssociation_hasDerivAt _ hk hl _).deriv]
-  norm_num [uptakeDifference, sectorMeanY, sectorSum, moment, indicator, weight, Y,
+  norm_num [uptakeDifference, sectorMeanY, sectorSum, moment_eq, indicator, weight_eq, Y,
     twoSiteExample, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three]
 
 /-- Association free energy in energy units, with thermal energy τ = RT. -/
@@ -360,22 +364,22 @@ private theorem endpoint_limit {k : ℕ} (hk : Occupied M k) (v a : ℝ)
     by_cases hs : M.countX s = k
     · simp [term, X, hs, indicator]
     by_cases hz : M.coeff s = 0
-    · simp [term, weight, hz]
+    · simp [term, weight_eq, hz]
     have h := Real.tendsto_exp_atBot.comp
       ((tendsto_const_mul_atBot_of_neg (hd s hz hs)).2 tendsto_id)
     simpa [term, indicator, hs, Function.comp_def] using h.const_mul (weight M 0 v s)
   have hsum := tendsto_finsetSum Finset.univ (fun s _ => ht s)
   have heq (r : ℝ) : ∑ s, term s r = partition M (a*r) v / Real.exp (k*(a*r)) := by
-    simp only [partition, moment, mul_one, Finset.sum_div]
+    simp only [partition_eq, moment_eq, mul_one, Finset.sum_div]
     apply Finset.sum_congr rfl
     intro s _
-    simp only [term, weight, mul_zero, zero_add, mul_assoc, ← Real.exp_add, mul_div_assoc,
+    simp only [term, weight_eq, mul_zero, zero_add, mul_assoc, ← Real.exp_add, mul_div_assoc,
       ← Real.exp_sub]
     congr 2
     ring
   have hlog := hsum.log (show sectorSum M k v ≠ 0 from (sector_pos M hk v).ne')
   simpa only [heq, Real.log_div (partition_pos M _ _).ne' (Real.exp_pos _).ne',
-    Real.log_exp, logPartition, sectorSum, moment] using hlog
+    Real.log_exp, sectorSum, moment_eq] using! hlog
 
 /-- The two improper areas on either side of the log median exist separately and are equal.
 Only positive-weight states constrain the capacity. -/

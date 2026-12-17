@@ -1,0 +1,207 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+import Chemlib.Foundations.Premises
+import Chemlib.Electrochemistry.NernstEquation
+import Chemlib.Electrochemistry.ButlerVolmer
+import Chemlib.Electrochemistry.Marcus
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
+/-!
+# Electrode interface kinetics from activation barriers
+
+## ModelAssumptions
+
+- **Premise structure**: `IsInterfaceKinetics` requires positive branch currents, a common
+  exchange current `i0 > 0`, detailed balance with `f > 0` and strict monotonicity in opposite
+  directions.
+- **Physical idealizations**: Both branches share a prefactor and an equilibrium barrier.
+  The linear model assigns fractions `α` and `1 - α` of the electrical work to the two barriers.
+  The equal-curvature crossing in `Marcus.marcusBarrier_from_parabolas` gives only the symmetric
+  coefficient `α = 1/2` at self-exchange.
+- **Validity regime**: For positive `n`, `F`, `R` and `T`, the work `n * F * η` and the barriers
+  are molar energies. The thermal energy argument of `Marcus.marcusRate` is `kBT = R * T`.
+  The linear partition assumes `0 < α < 1`. Marcus kinetics requires `lam > 0`.
+- **Failure modes**: The Marcus inverted region precludes global branch monotonicity.
+  The linear approximation loses accuracy as the quadratic barrier correction grows relative
+  to `R * T`.
+- **Regime-independent results**: The Marcus ratio, quadratic remainder and Gaussian rate
+  factorization are exact at every bias for the stated parameters.
+-/
+
+namespace Chemlib.Electrochemistry.InterfaceKinetics
+
+noncomputable section
+
+/-- Reciprocal of the Nernst slope, in inverse volts. -/
+def inverseThermalVoltage (n F R T : ℝ) : ℝ := n * F / (R * T)
+
+/-- Signed current with the forward direction taken as positive. -/
+def netCurrent (jFwd jRev : ℝ → ℝ) (η : ℝ) : ℝ := jFwd η - jRev η
+
+/-- Rate at a molar activation barrier `dG` and molar thermal energy `RT`. -/
+def activatedRate (prefactor dG RT : ℝ) : ℝ := prefactor * Real.exp (-dG / RT)
+
+/-- Branch laws for a charge-transfer step with monotone response and detailed balance. -/
+structure IsInterfaceKinetics (i0 f : ℝ) (jFwd jRev : ℝ → ℝ) : Prop where
+  i0_pos : 0 < i0
+  f_pos : 0 < f
+  jFwd_pos : ∀ η, 0 < jFwd η
+  jRev_pos : ∀ η, 0 < jRev η
+  jFwd_zero : jFwd 0 = i0
+  jRev_zero : jRev 0 = i0
+  detailed_balance_ratio : ∀ η, jFwd η / jRev η = Real.exp (f * η)
+  jFwd_strictMono : StrictMono jFwd
+  jRev_strictAnti : StrictAnti jRev
+
+theorem inverseThermalVoltage_pos {n F R T : ℝ} (hn : 0 < n) (hF : 0 < F)
+    (hR : 0 < R) (hT : 0 < T) : 0 < inverseThermalVoltage n F R T :=
+  div_pos (mul_pos hn hF) (mul_pos hR hT)
+
+theorem nernstSlope_mul_inverseThermalVoltage {n F R T : ℝ} (hn : 0 < n) (hF : 0 < F)
+    (hR : 0 < R) (hT : 0 < T) :
+    NernstEquation.nernstSlope R T n F * inverseThermalVoltage n F R T = 1 := by
+  unfold NernstEquation.nernstSlope inverseThermalVoltage
+  field_simp
+
+section Branches
+
+variable {i0 f : ℝ} {jFwd jRev : ℝ → ℝ}
+
+theorem netCurrent_zero (h : IsInterfaceKinetics i0 f jFwd jRev) :
+    netCurrent jFwd jRev 0 = 0 := by
+  rw [netCurrent, h.jFwd_zero, h.jRev_zero, sub_self]
+
+theorem netCurrent_strictMono (h : IsInterfaceKinetics i0 f jFwd jRev) :
+    StrictMono (netCurrent jFwd jRev) :=
+  fun _ _ hxy => sub_lt_sub (h.jFwd_strictMono hxy) (h.jRev_strictAnti hxy)
+
+theorem netCurrent_eq_zero_iff (h : IsInterfaceKinetics i0 f jFwd jRev) (η : ℝ) :
+    netCurrent jFwd jRev η = 0 ↔ η = 0 := by
+  simpa only [netCurrent_zero h] using
+    (netCurrent_strictMono h).injective.eq_iff (a := η) (b := 0)
+
+/-- For `η > 0` this is the anodic relative error normalized by the forward current.
+For `η < 0` it is the reverse-to-forward current ratio, which exceeds one. -/
+theorem reverse_to_forward_ratio (h : IsInterfaceKinetics i0 f jFwd jRev) (η : ℝ) :
+    |netCurrent jFwd jRev η / jFwd η - 1| = Real.exp (-f * η) := by
+  rw [netCurrent, sub_div, div_self (h.jFwd_pos η).ne', sub_sub_cancel_left, abs_neg,
+    abs_of_pos (div_pos (h.jRev_pos η) (h.jFwd_pos η)), neg_mul, Real.exp_neg,
+    ← h.detailed_balance_ratio, inv_div]
+
+theorem bv_isInterfaceKinetics {α : ℝ} (hi : 0 < i0) (hα : 0 < α) (hα1 : α < 1)
+    (hf : 0 < f) : IsInterfaceKinetics i0 f (bvForward i0 α f) (bvReverse i0 α f) where
+  i0_pos := hi
+  f_pos := hf
+  jFwd_pos := bvForward_pos hi α f
+  jRev_pos := bvReverse_pos hi α f
+  jFwd_zero := by simp [bvForward]
+  jRev_zero := by simp [bvReverse]
+  detailed_balance_ratio η := by rw [bv_ratio, div_self hi.ne', one_mul]
+  jFwd_strictMono := fun _ _ hxy => mul_lt_mul_of_pos_left
+    (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hxy (mul_pos hα hf))) hi
+  jRev_strictAnti := fun _ _ hxy => mul_lt_mul_of_pos_left
+    (Real.exp_lt_exp.mpr (mul_lt_mul_of_neg_left hxy
+      (mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr hα1)) hf))) hi
+
+/-- Unit exchange current and inverse thermal voltage with symmetric barrier partition. -/
+theorem isInterfaceKinetics_witness :
+    ∃ i0 f jFwd jRev, IsInterfaceKinetics i0 f jFwd jRev :=
+  ⟨1, 1, bvForward 1 (1 / 2) 1, bvReverse 1 (1 / 2) 1,
+    bv_isInterfaceKinetics one_pos (by norm_num) (by norm_num) one_pos⟩
+
+end Branches
+
+section LinearBarriers
+
+variable {α : ℝ} (A dG n F R T η : ℝ)
+
+/-- The assumed linear reduction in the forward barrier gives the anodic exponential. -/
+theorem activatedRate_forward_eq_bvForward (_hα : 0 < α ∧ α < 1) :
+    activatedRate A (dG - α * (n * F * η)) (R * T) =
+      bvForward (activatedRate A dG (R * T)) α (inverseThermalVoltage n F R T) η := by
+  unfold activatedRate bvForward inverseThermalVoltage
+  rw [mul_assoc A, ← Real.exp_add]
+  congr 2
+  ring
+
+/-- The complementary share of the work raises the reverse barrier. -/
+theorem activatedRate_reverse_eq_bvReverse (_hα : 0 < α ∧ α < 1) :
+    activatedRate A (dG + (1 - α) * (n * F * η)) (R * T) =
+      bvReverse (activatedRate A dG (R * T)) α (inverseThermalVoltage n F R T) η := by
+  unfold activatedRate bvReverse inverseThermalVoltage
+  rw [mul_assoc A, ← Real.exp_add]
+  congr 2
+  ring
+
+/-- The common zero-bias activated rate sets the exchange current. -/
+theorem activatedRate_net_eq_bvCurrent (hα : 0 < α ∧ α < 1) :
+    activatedRate A (dG - α * (n * F * η)) (R * T) -
+      activatedRate A (dG + (1 - α) * (n * F * η)) (R * T) =
+      bvCurrent (activatedRate A dG (R * T)) α (inverseThermalVoltage n F R T) η := by
+  rw [activatedRate_forward_eq_bvForward A dG n F R T η hα,
+    activatedRate_reverse_eq_bvReverse A dG n F R T η hα, bvCurrent]
+
+end LinearBarriers
+
+section MarcusBarriers
+
+variable {lam : ℝ} (hlam : 0 < lam) (n F : ℝ)
+
+include hlam
+
+/-- Opposite biases cancel the even terms of the two crossing barriers. -/
+theorem marcus_electrochemical_barrier_diff (η : ℝ) :
+    Marcus.marcusBarrier lam (-(n * F * η)) - Marcus.marcusBarrier lam (n * F * η) =
+      -(n * F * η) := by
+  unfold Marcus.marcusBarrier
+  field_simp
+  ring
+
+/-- The common prefactor cancels and the barrier difference gives detailed balance. -/
+theorem marcus_electrochemical_ratio {A : ℝ} (hA : 0 < A) (R T η : ℝ) :
+    Marcus.marcusRate A lam (R * T) (-(n * F * η)) /
+      Marcus.marcusRate A lam (R * T) (n * F * η) =
+        Real.exp (inverseThermalVoltage n F R T * η) := by
+  unfold Marcus.marcusRate inverseThermalVoltage
+  rw [mul_div_mul_left _ _ hA.ne', ← Real.exp_sub, ← sub_div, neg_sub_neg,
+    ← neg_sub, marcus_electrochemical_barrier_diff hlam n F η, neg_neg, div_mul_eq_mul_div]
+
+/-- The tangent at self-exchange leaves exactly the quadratic crossing term. -/
+theorem marcus_barrier_linearization_remainder (η : ℝ) :
+    Marcus.marcusBarrier lam (-(n * F * η)) =
+      lam / 4 - (1 / 2) * (n * F * η) + (n * F * η) ^ 2 / (4 * lam) := by
+  unfold Marcus.marcusBarrier
+  field_simp
+  ring
+
+/-- The symmetric forward branch carries an exact Gaussian attenuation at finite bias. -/
+theorem marcus_rate_eq_symmetric_bv_mul_gaussian (A R T η : ℝ) :
+    Marcus.marcusRate A lam (R * T) (-(n * F * η)) =
+      bvForward (Marcus.marcusRate A lam (R * T) 0) (1 / 2)
+        (inverseThermalVoltage n F R T) η *
+          Real.exp (-((n * F * η) ^ 2) / (4 * lam * (R * T))) := by
+  have h0 : Marcus.marcusBarrier lam 0 = lam / 4 := by
+    simpa using marcus_barrier_linearization_remainder hlam n F 0
+  have hα : 0 < Marcus.transferCoeff lam 0 ∧ Marcus.transferCoeff lam 0 < 1 := by
+    rw [Marcus.transferCoeff_selfExchange hlam]
+    norm_num
+  have hex : Marcus.marcusRate A lam (R * T) 0 = activatedRate A (lam / 4) (R * T) := by
+    rw [Marcus.marcusRate, h0, activatedRate]
+  rw [hex, Marcus.marcusRate, marcus_barrier_linearization_remainder hlam,
+    ← Marcus.transferCoeff_selfExchange hlam,
+    ← activatedRate_forward_eq_bvForward A (lam / 4) n F R T η hα]
+  unfold activatedRate
+  rw [mul_assoc A, ← Real.exp_add]
+  congr 2
+  ring
+
+end MarcusBarriers
+
+end
+end Chemlib.Electrochemistry.InterfaceKinetics

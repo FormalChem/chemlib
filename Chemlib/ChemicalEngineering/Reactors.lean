@@ -6,32 +6,36 @@ Authors: FormalChem Contributors
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Ideal reactor space times and Semenov steady states
 
 ## ModelAssumptions
 
-- **Premise structure**: No `ModelAssumptions` structure; the flow models take a consumption
-  rate `r` on an operating interval, and the first-order models take a rate constant `k > 0`, a
-  conversion `X ∈ (0,1)` and a positive tank count `N`.
+- **Premise structure**: `IsSteadyCSTRBalance` equates net inflow to consumption at the outlet
+  concentration. `IsSteadyPFRProfile` specifies the axial balance `v C′ = -r(C)`, inlet and
+  outlet values, and the concentration range. The first-order models take a rate constant
+  `k > 0`, a conversion `X ∈ (0,1)` and a positive tank count `N`.
 - **Physical idealizations**: Isothermal operation at constant volumetric flow with no pressure drop
   and no temperature gradients, ideal plug flow in the PFR, complete mixing in the CSTR and equal
   volumes for the tanks in series. The Semenov model lumps the heat capacity, uses one zero-order
   exothermic Arrhenius source with positive heat-release parameter `ψ` and linear Newton cooling,
   and the Frank–Kamenetskii step linearizes only the Arrhenius exponent while keeping the factor
   `exp θ`, giving the dimensionless residual `ψ * exp θ - θ`.
-- **Validity regime**: On the operating concentration interval the rate is positive, continuous
-  and strictly increasing; the first-order inlet concentration is normalized to one and the
+- **Validity regime**: The CSTR requires positive flow, volume and outlet rate. The PFR requires
+  positive velocity and length, a concentration drop and a continuous positive rate throughout
+  the operating interval. The first-order inlet concentration is normalized to one and the
   conversion lies strictly between zero and one.
 - **Failure modes**: A non-positive rate makes the reciprocal-rate integral or the outlet-rate
   quotient meaningless, and a non-monotone rate removes the strict-monotonicity hypothesis under
   which the residence-time comparison is proved, so that argument no longer applies to it; the
   failure does not by itself decide the inequality either way. A vanishing rate constant leaves the
   first-order expressions undefined.
-- **Regime-independent results**: `tauPFR_lt_tauCSTR` holds for every positive, continuous,
-  strictly increasing rate on the interval, and the Semenov residual `ψ * exp θ - θ` is affine in
-  `ψ` at every temperature.
+- **Regime-independent results**: Each balance yields its space time without monotonicity.
+  The strict comparison at a common nonnegative outlet concentration uses strict increase of
+  the positive rate. The balances alone allow equality for a constant rate. The Semenov
+  residual `ψ * exp θ - θ` is affine in `ψ` at every temperature.
 -/
 
 namespace Chemlib.ChemicalEngineering.Reactors
@@ -320,6 +324,76 @@ theorem semenov_two_steady_of_lt {ψ : ℝ} (hψ : 0 < ψ) (hc : ψ < semenovCri
     rw [← hfh, curve_decreasing.eq_iff_eq hhi.1 ht,
       curve_decreasing.lt_iff_gt ht hhi.1, curve_decreasing.lt_iff_gt hhi.1 ht]
     simp [hsep, hsep.not_gt, hsep.ne']
+
+/-- Steady material balance for a well-mixed tank with volumetric flow `Q` and volume `V`. -/
+structure IsSteadyCSTRBalance (Q V Cin Cout : ℝ) (r : ℝ → ℝ) : Prop where
+  Q_pos : 0 < Q
+  V_pos : 0 < V
+  rate_pos : 0 < r Cout
+  balance : Q * Cin - Q * Cout - V * r Cout = 0
+
+/-- Steady axial material balance for plug flow at velocity `v` over length `L`. -/
+structure IsSteadyPFRProfile (v L Cin Cout : ℝ) (r C : ℝ → ℝ) : Prop where
+  v_pos : 0 < v
+  L_pos : 0 < L
+  inlet_gt_outlet : Cout < Cin
+  inlet_value : C 0 = Cin
+  outlet_value : C L = Cout
+  rate_continuous : ContinuousOn r (Icc Cout Cin)
+  rate_pos : ∀ c ∈ Icc Cout Cin, 0 < r c
+  profile_in_range : ∀ z ∈ Icc 0 L, C z ∈ Icc Cout Cin
+  ode : ∀ z ∈ Icc 0 L, HasDerivAt C (-(r (C z)) / v) z
+
+/-- Solving the steady tank balance for volume per unit flow gives the CSTR space time. -/
+theorem cstr_spaceTime_eq_tauCSTR {Q V Cin Cout : ℝ} {r : ℝ → ℝ}
+    (h : IsSteadyCSTRBalance Q V Cin Cout r) : V / Q = tauCSTR r Cout Cin := by
+  rw [tauCSTR, div_eq_div_iff h.Q_pos.ne' h.rate_pos.ne']
+  linarith only [h.balance]
+
+/-- Integrating the reciprocal rate along the axial profile gives the fluid travel time. -/
+theorem pfr_spaceTime_eq_tauPFR {v L Cin Cout : ℝ} {r C : ℝ → ℝ}
+    (h : IsSteadyPFRProfile v L Cin Cout r C) : L / v = tauPFR r Cout Cin := by
+  let F (z : ℝ) := ∫ c in C z..Cin, (r c)⁻¹
+  have hi : ContinuousOn (fun c => (r c)⁻¹) (Icc Cout Cin) :=
+    h.rate_continuous.inv₀ fun c hc => (h.rate_pos c hc).ne'
+  have hd (z : ℝ) (hz : z ∈ Icc 0 L) : HasDerivWithinAt F (1 / v) (Icc 0 L) z := by
+    have hc := h.profile_in_range z hz
+    have : Fact (C z ∈ Icc Cout Cin) := ⟨hc⟩
+    have hint := (hi.mono (Icc_subset_Icc hc.1 le_rfl)).intervalIntegrable_of_Icc
+      (μ := volume) hc.2
+    have hf := intervalIntegral.integral_hasDerivWithinAt_left (s := Icc Cout Cin) hint
+      (hi.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc _) (hi _ hc)
+    have hmap : MapsTo C (Icc 0 L) (Icc Cout Cin) := fun _ hx => h.profile_in_range _ hx
+    apply (hf.comp z (h.ode z hz).hasDerivWithinAt hmap).congr_deriv
+    field_simp [(h.rate_pos _ hc).ne', h.v_pos.ne']
+  have hF : ContinuousOn F (Icc 0 L) := fun z hz => (hd z hz).continuousWithinAt
+  have hd' (z : ℝ) (hz : z ∈ Ioo 0 L) : HasDerivAt F (1 / v) z :=
+    (hd z (mem_Icc_of_Ioo hz)).hasDerivAt (Icc_mem_nhds hz.1 hz.2)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le h.L_pos.le hF
+    (f' := fun _ => 1 / v) hd' intervalIntegrable_const
+  simpa [F, h.inlet_value, h.outlet_value, tauPFR, div_eq_mul_inv] using hftc
+
+/-- Strict increase of the positive rate supplies the strict comparison of the two space times. -/
+theorem steadyPFR_lt_steadyCSTR_of_balance_and_monotone_rate {v L Q V Cin Cout : ℝ}
+    {r C : ℝ → ℝ} (hp : IsSteadyPFRProfile v L Cin Cout r C)
+    (hc : IsSteadyCSTRBalance Q V Cin Cout r) (hout : 0 ≤ Cout)
+    (hm : StrictMonoOn r (Icc Cout Cin)) : L / v < V / Q := by
+  rw [pfr_spaceTime_eq_tauPFR hp, cstr_spaceTime_eq_tauCSTR hc]
+  exact tauPFR_lt_tauCSTR hout hp.inlet_gt_outlet hp.rate_pos hm hp.rate_continuous
+
+/-- A unit tank with unit flow and first-order kinetics. -/
+theorem isSteadyCSTRBalance_witness : ∃ Q V Cin Cout r, IsSteadyCSTRBalance Q V Cin Cout r :=
+  ⟨1, 1, 2, 1, fun c => c, one_pos, one_pos, one_pos, by norm_num⟩
+
+/-- First-order consumption at unit velocity gives an exponential profile. -/
+theorem isSteadyPFRProfile_witness : ∃ v L Cin Cout r C, IsSteadyPFRProfile v L Cin Cout r C := by
+  refine ⟨1, 1, 1, Real.exp (-1), fun c => c, fun z => Real.exp (-z), one_pos, one_pos,
+    Real.exp_lt_one_iff.mpr (by norm_num), by simp, rfl, continuousOn_id, ?_, ?_, ?_⟩
+  · exact fun _ hc => (Real.exp_pos _).trans_le hc.1
+  · intro z hz
+    exact ⟨Real.exp_le_exp.mpr (neg_le_neg hz.2), Real.exp_le_one_iff.mpr (neg_nonpos.mpr hz.1)⟩
+  · intro z _
+    simpa using (hasDerivAt_id z).neg.exp
 
 end
 

@@ -30,7 +30,7 @@ namespace Chemlib.Foundations.DimensionalLaws
 
 open Chemlib.Foundations.Units
 open Chemlib.Kinetics Chemlib.Electrochemistry Chemlib.Thermodynamics
-open Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
+open Chemlib.Thermodynamics.PhaseCoexistence
 
 noncomputable section
 

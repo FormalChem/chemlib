@@ -1,0 +1,169 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecificLimits.Normed
+
+/-!
+# Canonical ensemble of a quantum harmonic oscillator
+
+## ModelAssumptions
+
+- **Premise structure**: No premise structure. Theorems take real parameters with explicit
+  hypotheses `x > 0` or `e > 0` and `β > 0`, where `x = β * e`.
+- **Physical idealizations**: One harmonic mode has infinitely many equally spaced levels.
+  Including the zero-point energy shifts each level by half a quantum.
+- **Validity regime**: Positive reduced spacing makes the Boltzmann weights summable.
+- **Failure modes**: For `x ≤ 0` the weights do not tend to zero and both series diverge.
+- **Regime-independent results**: A common energy shift preserves all level spacings.
+-/
+
+namespace Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+
+noncomputable section
+
+open Filter Real
+open scoped Topology
+
+/-- Partition sum measured from the ground state. -/
+def excitationPartition (x : ℝ) : ℝ := ∑' n : ℕ, exp (-(n : ℝ) * x)
+
+/-- Partition sum including the zero-point energy. -/
+def zpePartition (x : ℝ) : ℝ := ∑' n : ℕ, exp (-x * ((n : ℝ) + 1 / 2))
+
+/-- Canonical mean number of excitation quanta. -/
+def meanOccupation (x : ℝ) : ℝ :=
+  (∑' n : ℕ, (n : ℝ) * exp (-(n : ℝ) * x)) / excitationPartition x
+
+/-- Mean energy including the zero-point contribution. -/
+def zpeMeanEnergy (e β : ℝ) : ℝ := -deriv (fun u => log (zpePartition (u * e))) β
+
+/-- Heat capacity in units of the Boltzmann constant. -/
+def singleModeHeatCapacity (x : ℝ) : ℝ := x ^ 2 * exp x / (exp x - 1) ^ 2
+
+theorem excitation_hasSum {x : ℝ} (hx : 0 < x) :
+    HasSum (fun n : ℕ => exp (-(n : ℝ) * x)) (1 - exp (-x))⁻¹ := by
+  simp_rw [neg_mul, neg_mul_eq_mul_neg, exp_nat_mul]
+  exact hasSum_geometric_of_lt_one (exp_pos _).le (exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))
+
+theorem excitationPartition_eq {x : ℝ} (hx : 0 < x) :
+    excitationPartition x = (1 - exp (-x))⁻¹ :=
+  (excitation_hasSum hx).tsum_eq
+
+theorem excitationPartition_pos {x : ℝ} (hx : 0 < x) : 0 < excitationPartition x := by
+  rw [excitationPartition_eq hx]
+  exact inv_pos.mpr (sub_pos.mpr (exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)))
+
+theorem zpe_hasSum {x : ℝ} (hx : 0 < x) :
+    HasSum (fun n : ℕ => exp (-x * ((n : ℝ) + 1 / 2))) (exp (-x / 2) / (1 - exp (-x))) := by
+  rw [div_eq_mul_inv (exp _)]
+  convert (excitation_hasSum hx).mul_left (exp (-x / 2)) using 1
+  funext n
+  rw [← exp_add]
+  congr 1
+  ring
+
+theorem zpePartition_eq_exp_mul_excitation {x : ℝ} (hx : 0 < x) :
+    zpePartition x = exp (-x / 2) * excitationPartition x := by
+  rw [excitationPartition_eq hx, ← div_eq_mul_inv]
+  exact (zpe_hasSum hx).tsum_eq
+
+theorem zpePartition_eq {x : ℝ} (hx : 0 < x) :
+    zpePartition x = exp (-x / 2) / (1 - exp (-x)) :=
+  (zpe_hasSum hx).tsum_eq
+
+theorem finitePartition_tendsto_zpe {e β : ℝ} (he : 0 < e) (hβ : 0 < β) :
+    Tendsto (fun m : ℕ => BoltzmannGibbs.Z β
+      (fun n : Fin m => e * ((n : ℝ) + 1 / 2))) atTop (𝓝 (zpePartition (β * e))) := by
+  rw [zpePartition_eq (mul_pos hβ he)]
+  convert (zpe_hasSum (mul_pos hβ he)).tendsto_sum_nat using 1
+  funext m
+  unfold BoltzmannGibbs.Z
+  rw [← Fin.sum_univ_eq_sum_range]
+  apply Finset.sum_congr rfl
+  intro n _
+  congr 1
+  ring
+
+private theorem modeRatio_norm_lt_one {x : ℝ} (hx : 0 < x) : ‖Real.exp (-x)‖ < 1 := by
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+  exact Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)
+
+/-- Normalizing the first moment of the geometric weights gives the Planck occupation. -/
+theorem meanOccupation_eq {x : ℝ} (hx : 0 < x) :
+    meanOccupation x = 1 / (Real.exp x - 1) := by
+  have hd := (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))).ne'
+  simp_rw [meanOccupation, excitationPartition_eq hx, neg_mul,
+    neg_mul_eq_mul_neg, Real.exp_nat_mul]
+  rw [tsum_coe_mul_geometric_of_norm_lt_one (modeRatio_norm_lt_one hx), div_inv_eq_mul,
+    sq, ← div_div, div_mul_cancel₀ _ hd,
+    div_eq_div_iff hd (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)).ne',
+    mul_sub, mul_one, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+
+theorem log_excitationPartition_hasDerivAt {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun u => log (excitationPartition u)) (-meanOccupation x) x := by
+  have hd := (sub_pos.mpr (exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))).ne'
+  have h := (((hasDerivAt_id x).neg.exp.const_sub 1).log hd).neg
+  refine (h.congr_of_eventuallyEq ?_).congr_deriv ?_
+  · filter_upwards [lt_mem_nhds hx] with u hu
+    simp [excitationPartition_eq hu]
+  · dsimp
+    rw [meanOccupation_eq hx, exp_neg]
+    have hpos := (sub_pos.mpr (one_lt_exp_iff.mpr hx)).ne'
+    rw [exp_neg] at hd
+    field_simp
+
+theorem log_zpePartition_hasDerivAt {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun u => log (zpePartition u)) (-(1 / 2 + meanOccupation x)) x := by
+  have h := ((hasDerivAt_id x).neg.div_const 2).add (log_excitationPartition_hasDerivAt hx)
+  refine (h.congr_of_eventuallyEq ?_).congr_deriv ?_
+  · filter_upwards [lt_mem_nhds hx] with u hu
+    rw [zpePartition_eq_exp_mul_excitation hu,
+      log_mul (exp_pos _).ne' (excitationPartition_pos hu).ne', log_exp]
+    rfl
+  · ring
+
+theorem zpeMeanEnergy_eq {e β : ℝ} (he : 0 < e) (hβ : 0 < β) :
+    zpeMeanEnergy e β = e * (1 / 2 + meanOccupation (β * e)) := by
+  have h := (log_zpePartition_hasDerivAt (mul_pos hβ he)).comp β ((hasDerivAt_id β).mul_const e)
+  unfold zpeMeanEnergy
+  rw [show (fun u => log (zpePartition (u * e))) =
+    (fun x => log (zpePartition x)) ∘ (fun u => id u * e) from rfl, h.deriv]
+  ring
+
+theorem meanOccupation_hasDerivAt_fluctuation {x : ℝ} (hx : 0 < x) :
+    HasDerivAt meanOccupation (-(meanOccupation x * (1 + meanOccupation x))) x := by
+  have hd := (sub_pos.mpr (one_lt_exp_iff.mpr hx)).ne'
+  have h := ((hasDerivAt_id x).exp.sub_const 1).inv hd
+  refine (h.congr_of_eventuallyEq ?_).congr_deriv ?_
+  · filter_upwards [lt_mem_nhds hx] with u hu
+    simp [meanOccupation_eq hu]
+  · dsimp
+    rw [meanOccupation_eq hx]
+    field_simp
+    ring
+
+theorem singleModeHeatCapacity_eq_sinh {x : ℝ} (hx : 0 < x) :
+    singleModeHeatCapacity x = ((x / 2) / sinh (x / 2)) ^ 2 := by
+  unfold singleModeHeatCapacity
+  set y := x / 2
+  have hy : 0 < y := half_pos hx
+  have hdouble : x = y + y := by dsimp [y]; ring
+  have hs : sinh y = (exp y ^ 2 - 1) / (2 * exp y) := by
+    rw [sinh_eq, exp_neg]
+    field_simp
+  have hd : exp y ^ 2 - 1 ≠ 0 := by
+    have h := one_lt_exp_iff.mpr hy
+    nlinarith [sq_nonneg (exp y - 1)]
+  rw [hs, hdouble, exp_add, ← sq]
+  field_simp [hd]
+  ring
+
+end
+
+end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble

@@ -31,6 +31,7 @@ import Chemlib.Electrochemistry.BatteryThermodynamics
 import Chemlib.Electrochemistry.ButlerVolmer
 import Chemlib.Electrochemistry.DebyeHuckelActivity
 import Chemlib.Electrochemistry.ElectrochemicalPotential
+import Chemlib.Electrochemistry.InterfaceKinetics
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
@@ -67,6 +68,7 @@ import Chemlib.Kinetics.MassAction
 import Chemlib.Kinetics.Network
 import Chemlib.Kinetics.RelaxationStability
 import Chemlib.Kinetics.ReversibleFirstOrder
+import Chemlib.Kinetics.StoichCore
 import Chemlib.Kinetics.TransitionStateTheory
 import Chemlib.MaterialsAndSolidState.AvramiKinetics
 import Chemlib.MaterialsAndSolidState.BornLandeLattice
@@ -102,6 +104,8 @@ import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.Equipartition
+import Chemlib.StatisticalMechanics.GrandCanonical
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 import Chemlib.StatisticalMechanics.IsingChain
 import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -120,11 +124,13 @@ import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 import Chemlib.SurfaceAndCatalysis.MetalDispersion
+import Chemlib.SurfaceAndCatalysis.Occupancy
 import Chemlib.SurfaceAndCatalysis.Simplex
 import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 import Chemlib.SurfaceAndCatalysis.ThermalDesorption
 import Chemlib.Thermodynamics.ActivityCoefficients
 import Chemlib.Thermodynamics.ChemicalEquilibrium
+import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
@@ -134,4 +140,5 @@ import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.Thermodynamics.LeverRule
 import Chemlib.Thermodynamics.MaxwellRelations
 import Chemlib.Thermodynamics.OpenThermodynamics
+import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.VanTHoffEquation

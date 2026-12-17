@@ -27,10 +27,6 @@ namespace Chemlib.Electrochemistry
 
 noncomputable section
 
-/-- Thin wrapper around `Real.hasDerivAt_exp` retained solely for source compatibility. -/
-theorem hasDerivAt_real_exp (x : ℝ) : HasDerivAt Real.exp (Real.exp x) x :=
-  Real.hasDerivAt_exp x
-
 /-- Forward Butler–Volmer rate coefficient at overpotential `eta`. -/
 def bvForward (k0 alpha f eta : ℝ) := k0 * Real.exp (alpha * f * eta)
 

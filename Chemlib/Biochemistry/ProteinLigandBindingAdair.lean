@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.StatisticalMechanics.GrandCanonical
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Data.Nat.Choose.Sum
@@ -27,7 +28,8 @@ the converse fails, even at half saturation, as the four-site example shows.
 - **Physical idealizations**: A single ligand binds at up to `n` sites with fixed Adair
   coefficients.
 - **Validity regime**: Use positive activity for the log slope and a positive site count for
-  normalization.
+  normalization. At positive activity, the grand ensemble on occupancies `0,…,n` with field
+  `log x` has the binding polynomial as its partition function and the same mean and variance.
 - **Failure modes**: With only the unbound state populated, occupancy is constant and its variance
   vanishes.
 - **Regime-independent results**: The binding polynomial is the zeroth weighted sum even at zero
@@ -38,6 +40,7 @@ namespace Chemlib.Biochemistry.ProteinLigandBindingAdair
 
 noncomputable section
 open Finset Set
+open Chemlib.StatisticalMechanics
 
 /-- Unnormalized sum of an observable of the number of bound ligands. -/
 def weightedSum (n : ℕ) (β f : ℕ → ℝ) (x : ℝ) : ℝ :=
@@ -62,6 +65,34 @@ def fractionalOccupancy (n : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ := meanOccu
 /-- Population average of the squared deviation from the mean number bound. -/
 def occupancyVariance (n : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=
   weightedSum n β (fun i => ((i : ℝ) - meanOccupancy n β x)^2) x / bindingPolynomial n β x
+
+private theorem weightedSum_eq_grandMoment (n : ℕ) (β f : ℕ → ℝ) {x : ℝ} (hx : 0 < x) :
+    weightedSum n β f x = GrandCanonical.moment (fun i : Fin (n + 1) => β i)
+      (fun (_ : Unit) i => (i : ℝ)) (fun i => f i) (fun _ => Real.log x) := by
+  rw [weightedSum, ← Fin.sum_univ_eq_sum_range]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp [GrandCanonical.weight, mul_comm (Real.log x), Real.exp_nat_mul, Real.exp_log hx,
+    mul_comm (f i)]
+
+theorem bindingPolynomial_eq_grandPartition (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : 0 < x) :
+    bindingPolynomial n β x = GrandCanonical.partition (fun i : Fin (n + 1) => β i)
+      (fun (_ : Unit) i => (i : ℝ)) (fun _ => Real.log x) :=
+  weightedSum_eq_grandMoment n β (fun _ => 1) hx
+
+theorem meanOccupancy_eq_grandMean (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : 0 < x) :
+    meanOccupancy n β x = GrandCanonical.mean (fun i : Fin (n + 1) => β i)
+      (fun (_ : Unit) i => (i : ℝ)) (fun i => (i : ℝ)) (fun _ => Real.log x) := by
+  rw [meanOccupancy, firstMomentSum, weightedSum_eq_grandMoment n β _ hx,
+    bindingPolynomial_eq_grandPartition n β hx]
+  rfl
+
+theorem occupancyVariance_eq_grandVariance (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : 0 < x) :
+    occupancyVariance n β x = GrandCanonical.variance (fun i : Fin (n + 1) => β i)
+      (fun (_ : Unit) i => (i : ℝ)) (fun i => (i : ℝ)) (fun _ => Real.log x) := by
+  rw [occupancyVariance, weightedSum_eq_grandMoment n β _ hx,
+    bindingPolynomial_eq_grandPartition n β hx, meanOccupancy_eq_grandMean n β hx]
+  simp only [sq, GrandCanonical.variance, GrandCanonical.covariance, GrandCanonical.mean]
 
 /-- Logarithmic activity derivative of the log odds, written as x times d/dx. -/
 def hillCoefficient (n : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=

@@ -3,7 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
@@ -33,33 +33,28 @@ measurable differences only.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: molar gas
-  constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), temperature `T` (`K`, `T_pos : 0 < T`), and
-  Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`); local fields: chemical potentials `mu1, mu2`
-  (`J·mol⁻¹`), ionic charge number `z` (dimensionless, `z_ne : z ≠ 0`), electrostatic potentials
-  `phi1, phi2` and common gauge shift `gauge` (`V`), and activities `a1, a2` (dimensionless,
-  `a1_pos : 0 < a1`, `a2_pos : 0 < a2`).
-- **Model choices**: Assumes local interphase equilibrium of a single charged species across two
-  bulk phases with well-defined electrostatic potentials (`electrochem`) and ideal-solution
-  chemical potentials sharing a common standard chemical potential (`phase_eq`), excluding
-  interfacial space charge and electrical double-layer structure.
-- **Validity window**: Governed by the dimensionless electrostatic-to-thermal energy ratio
-  `z * F * (phi1 - phi2) / (R * T)` in `donnanRatio` and by local bulk equilibrium with a shared
-  standard state; no explicit ionic-strength or potential-drop cutoff is formalized.
-- **Failure modes**: Violating `phase_eq` (nonzero interphase current or distinct standard
-  potentials) invalidates `donnan_log_ratio`, `donnan_equilibrium_composition`, and the composition
-  equality in `modelAssumptions_bridge`, while `z = 0` breaks `equilibrium_galvani` and
-  `electrochem_eq_iff_galvani`. Even so, the gauge-invariance identities `electrochem_shift_phi`,
-  `electrochem_difference_shift_invariant`, and `donnanRatio_shift_invariant`, as well as
-  `galvaniDrop_antisymm` and `galvaniDrop_add`, still hold unconditionally, and
-  `equilibrium_gradient_balance` holds for any differentiable single-phase equilibrium profile.
-- **Prerequisite structure**: `ModelAssumptions` (12 local fields;
-  `extends ThermalState, FaradayConstant`).
+- **Dimensions and positivity**: The gas constant `R` (J mol⁻¹ K⁻¹), temperature `T` (K),
+  Faraday constant `F` (C mol⁻¹) and dimensionless activities `a1, a2` are positive. The
+  signed charge number `z` is nonzero. Both `mu0` and `z F phi` are molar energies (J mol⁻¹)
+  when the phase potential `phi` is in volts.
+- **Model choices**: `idealElectrochem` adds electrical work to
+  `ChemicalPotential.chemicalPotential`. The two bulk phases share a standard potential
+  `mu0` and temperature. Equality of the two electrochemical potentials fixes both the
+  Donnan activity ratio and the Galvani potential difference.
+- **Validity window**: The equilibrium law applies to one exchangeable ion in two phases
+  with well-defined bulk potentials. It imposes no numerical bound on the potential drop
+  and resolves neither interfacial space charge nor the electrical double layer.
+- **Failure modes**: Distinct standard potentials introduce an extra term in the log ratio.
+  Without equilibrium the activities need not follow the Donnan law. A neutral species
+  cannot determine the potential drop. Common shifts still preserve potential differences.
+- **Prerequisite structure**: `IsIdealElectrochemEquilibrium` is a predicate with seven
+  fields. `R_pos`, `T_pos`, `F_pos`, `z_ne`, `a1_pos` and `a2_pos` constrain the parameters.
+  `balance` equates the ideal electrochemical potentials of the two phases.
 -/
 
 namespace Chemlib.Electrochemistry.ElectrochemicalPotential
 
-open Chemlib.Foundations.Premises
+open Chemlib.Thermodynamics
 
 noncomputable section
 
@@ -84,36 +79,26 @@ one. -/
 def donnanConcentration (a1 z F R T phi1 phi2 : ℝ) : ℝ :=
   a1 * donnanRatio z F R T phi1 phi2
 
-/-- Data of a two-phase electrochemical equilibrium problem: chemical potentials of one
-species in either phase, its charge number, Faraday's constant, the two electrostatic
-potentials, the thermal parameters `R T`, the two activities, a common gauge shift of the
-electrostatic potential, and the interphase equilibrium condition at the common standard
-chemical potential. -/
-structure ModelAssumptions extends ThermalState, FaradayConstant where
-  /-- Chemical potential in phase one. -/
-  mu1 : ℝ
-  /-- Chemical potential in phase two. -/
-  mu2 : ℝ
-  /-- Signed charge number of the species. -/
-  z : ℝ
+/-- Electrochemical potential of an ion at activity `a` in the common standard state. -/
+def idealElectrochem (mu0 R T a z F phi : ℝ) : ℝ :=
+  electrochem (ChemicalPotential.chemicalPotential mu0 R T a) z F phi
+
+/-- Two phases in electrochemical equilibrium for one ideal ionic species. -/
+structure IsIdealElectrochemEquilibrium (mu0 R T z F phi1 phi2 a1 a2 : ℝ) : Prop where
+  R_pos : 0 < R
+  T_pos : 0 < T
+  F_pos : 0 < F
   z_ne : z ≠ 0
-  /-- Electric potential in phase one. -/
-  phi1 : ℝ
-  /-- Electric potential in phase two. -/
-  phi2 : ℝ
-  /-- Species activity in phase one. -/
-  a1 : ℝ
   a1_pos : 0 < a1
-  /-- Species activity in phase two. -/
-  a2 : ℝ
   a2_pos : 0 < a2
-  /-- Common shift of the electric potential reference. -/
-  gauge : ℝ
-  /-- Equilibrium of the species across the interface at a common standard chemical
-  potential `mu0`: the ideal-solution electrochemical potentials `mu0 + R T log a + z F phi`
-  agree in the two phases, which cancels `mu0` and leaves
-  `z F phi_1 + R T log a_1 = z F phi_2 + R T log a_2`. -/
-  phase_eq : z * F * phi1 + R * T * Real.log a1 = z * F * phi2 + R * T * Real.log a2
+  balance : idealElectrochem mu0 R T a1 z F phi1 = idealElectrochem mu0 R T a2 z F phi2
+
+/-- The common standard chemical potential cancels from the interphase balance. -/
+theorem idealElectrochem_balance_iff (mu0 R T z F phi1 phi2 a1 a2 : ℝ) :
+    idealElectrochem mu0 R T a1 z F phi1 = idealElectrochem mu0 R T a2 z F phi2 ↔
+      z * F * phi1 + R * T * Real.log a1 = z * F * phi2 + R * T * Real.log a2 := by
+  unfold idealElectrochem electrochem ChemicalPotential.chemicalPotential
+  rw [add_assoc, add_assoc, add_right_inj, add_comm (R * T * _), add_comm (R * T * _)]
 
 /-- Shifting the electrostatic potential of a phase by one constant adds `z F` times that
 constant to the electrochemical potential of every species in it. -/
@@ -261,56 +246,24 @@ theorem donnanRatio_shift_invariant (z F R T phi1 phi2 c : ℝ) :
   unfold donnanRatio
   rw [show phi1 + c - (phi2 + c) = phi1 - phi2 by ring]
 
-/-- Bridge from the model assumptions: the Donnan activity in phase two is positive, the
-interphase equilibrium condition at the common standard chemical potential fixes the actual
-activity `a_2` to the Donnan composition, the activity split is reciprocal, the logarithmic
-distribution law holds, the Galvani difference is antisymmetric, and the electrochemical
-potential shift is the gauge term. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < donnanConcentration M.a1 M.z M.F M.R M.T M.phi1 M.phi2 ∧
-      M.a2 = donnanConcentration M.a1 M.z M.F M.R M.T M.phi1 M.phi2 ∧
-      M.a2 / M.a1 * (M.a1 / M.a2) = 1 ∧
-      Real.log (donnanRatio M.z M.F M.R M.T M.phi1 M.phi2) =
-        M.z * M.F * (M.phi1 - M.phi2) / (M.R * M.T) ∧
-      galvaniDrop M.mu1 M.mu2 M.z M.F + galvaniDrop M.mu2 M.mu1 M.z M.F = 0 ∧
-      donnanRatio M.z M.F M.R M.T (M.phi1 + M.gauge) (M.phi2 + M.gauge) =
-        donnanRatio M.z M.F M.R M.T M.phi1 M.phi2 ∧
-      electrochem M.mu1 M.z M.F (M.phi1 + M.gauge) =
-        electrochem M.mu1 M.z M.F M.phi1 + M.z * M.F * M.gauge ∧
-      M.z * M.F ≠ 0 := by
-  have hzF : M.z * M.F ≠ 0 := mul_ne_zero M.z_ne M.F_pos.ne'
-  refine ⟨?_, donnan_equilibrium_composition M.R_pos M.T_pos M.a1_pos M.a2_pos M.phase_eq,
-    ?_, ?_, ?_, ?_, ?_, hzF⟩
-  · unfold donnanConcentration donnanRatio
-    exact mul_pos M.a1_pos (Real.exp_pos _)
-  · field_simp [M.a1_pos.ne', M.a2_pos.ne']
-  · unfold donnanRatio
-    rw [Real.log_exp]
-  · rw [galvaniDrop_antisymm]
-    ring
-  · exact donnanRatio_shift_invariant M.z M.F M.R M.T M.phi1 M.phi2 M.gauge
-  · exact electrochem_shift_phi M.mu1 M.z M.F M.phi1 M.gauge
+/-- The same equilibrium fixes the activity, log activity ratio and Galvani drop. -/
+theorem donnan_of_idealElectrochemEquilibrium {mu0 R T z F phi1 phi2 a1 a2 : ℝ}
+    (h : IsIdealElectrochemEquilibrium mu0 R T z F phi1 phi2 a1 a2) :
+    a2 = donnanConcentration a1 z F R T phi1 phi2 ∧
+      Real.log (a2 / a1) = z * F * (phi1 - phi2) / (R * T) ∧
+      phi2 - phi1 = galvaniDrop (ChemicalPotential.chemicalPotential mu0 R T a1)
+        (ChemicalPotential.chemicalPotential mu0 R T a2) z F := by
+  have heq := (idealElectrochem_balance_iff mu0 R T z F phi1 phi2 a1 a2).mp h.balance
+  exact ⟨donnan_equilibrium_composition h.R_pos h.T_pos h.a1_pos h.a2_pos heq,
+    donnan_log_ratio h.R_pos h.T_pos h.a1_pos h.a2_pos heq,
+    equilibrium_galvani (mul_ne_zero h.z_ne h.F_pos.ne') h.balance⟩
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{
-    mu1 := 0
-    mu2 := Real.log 2
-    z := 1
-    F := 1
-    phi1 := Real.log 2
-    phi2 := 0
-    R := 1
-    T := 1
-    a1 := 1
-    a2 := 2
-    gauge := 0
-    z_ne := one_ne_zero
-    F_pos := one_pos
-    R_pos := one_pos
-    T_pos := one_pos
-    a1_pos := one_pos
-    a2_pos := by norm_num
-    phase_eq := by simp }⟩
+/-- A unit charge equilibrates across a twofold activity difference at unit scales. -/
+theorem isIdealElectrochemEquilibrium_witness :
+    ∃ mu0 R T z F phi1 phi2 a1 a2, IsIdealElectrochemEquilibrium mu0 R T z F phi1 phi2 a1 a2 := by
+  refine ⟨0, 1, 1, 1, 1, Real.log 2, 0, 1, 2, one_pos, one_pos, one_pos, one_ne_zero,
+    one_pos, by norm_num, ?_⟩
+  simp [idealElectrochem_balance_iff]
 
 end
 

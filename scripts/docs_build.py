@@ -14,9 +14,17 @@ EXTRA_PREMISE_STRUCTURES = {
     "EquilibriumReservoirs", "IsGenerator", "ECParams", "FrumkinParams", "VHParams", "VTParams",
     "TwoStateMultistepQEParams", "EffectiveTwoStatePreEquilibrium", "ThreeStateMultistepQEParams",
     "ThreeStateCompetitivePreEquilibrium", "Solid", "SerialChain", "Cartesian", "LadderBasis",
-    "Sector", "EnergyJet",
+    "Sector", "EnergyJet", "IsInterfaceKinetics", "IsSiteEquilibrium",
+    "IsDiluteMobilityTransport", "IsIdealVLEFromChemicalPotential",
+    "IsSlabReactionDiffusion", "IsSphereReactionDiffusion",
+    "IsSteadyCSTRBalance", "IsSteadyPFRProfile",
+    "IsIdealElectrochemEquilibrium", "IsLinearizedSphericalPB", "IsRigidRotorMultiplet",
+    "IsGrandEnsemble", "IsEuclideanInvariantEquilibrium",
 }
 PREFERRED_WITNESSES = {
+    "Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble": "isGrandEnsemble_witness",
+    "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium":
+        "isEuclideanInvariantEquilibrium_witness",
     "Chemlib.Foundations.MatrixTree.ModelAssumptions": "nontrivial_modelAssumptions_witness",
     "Chemlib.Composition.PetriNet.ModelAssumptions": "nontrivial_modelAssumptions_witness",
     "Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions": "nontrivial_hf_modelAssumptions_witness",

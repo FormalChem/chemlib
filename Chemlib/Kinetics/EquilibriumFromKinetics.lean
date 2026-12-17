@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Kinetics.ReversibleFirstOrder
 import Chemlib.Kinetics.MassAction
+import Chemlib.Thermodynamics.ChemicalPotential
 
 /-!
 # Equilibrium constants from reversible elementary kinetics
@@ -32,7 +33,7 @@ Reference: K. J. Laidler, *Chemical Kinetics*, 3rd ed. (1987), Ch. 1–2.
 namespace Chemlib.Kinetics.EquilibriumFromKinetics
 
 noncomputable section
-open Filter Topology
+open Filter Topology Thermodynamics
 open scoped BigOperators
 
 /-- The upstream first-order model supplies precisely the two positive coefficients. -/
@@ -46,16 +47,15 @@ private theorem constant_pos (k : RatePair) : 0 < equilibriumConstant k :=
 
 variable {S : Type*} [Fintype S]
 
-/-- Stoichiometric coefficients are natural multiplicities on one common species set. -/
-def reactionQuotient (α β : S → ℕ) (c : S → ℝ) : ℝ := monomial β c / monomial α c
-
 private theorem monomial_pos (α : S → ℕ) {c : S → ℝ} (hc : IsPos c) : 0 < monomial α c :=
   Finset.prod_pos fun i _ => pow_pos (hc i) _
 
 /-- The two opposing elementary fluxes agree exactly at the kinetic equilibrium quotient. -/
 theorem detailed_balance_iff_quotient (k : RatePair) (α β : S → ℕ) {c : S → ℝ} (hc : IsPos c) :
-    k.kf * monomial α c = k.kr * monomial β c ↔ reactionQuotient α β c = equilibriumConstant k := by
-  rw [reactionQuotient, equilibriumConstant,
+    k.kf * monomial α c = k.kr * monomial β c ↔
+      ChemicalPotential.reactionQuotientNatRatio c β α = equilibriumConstant k := by
+  change _ ↔ monomial β c / monomial α c = equilibriumConstant k
+  rw [equilibriumConstant,
       div_eq_div_iff (monomial_pos α hc).ne' k.reverse_pos.ne']
   constructor <;> intro h <;> linarith only [h]
 
@@ -65,16 +65,19 @@ def standardGibbs (R T K : ℝ) : ℝ := -(R * T) * Real.log K
 /-- At kinetic equilibrium, vanishing reaction Gibbs energy determines its standard value. -/
 theorem gibbs_at_detailed_balance (k : RatePair) (α β : S → ℕ) {c : S → ℝ} (hc : IsPos c)
     (h : k.kf * monomial α c = k.kr * monomial β c) (g R T : ℝ) :
-    g + R * T * Real.log (reactionQuotient α β c) = 0 ↔ g = -(R * T) * Real.log (k.kf / k.kr) := by
+    g + R * T * Real.log (ChemicalPotential.reactionQuotientNatRatio c β α) = 0 ↔
+      g = -(R * T) * Real.log (k.kf / k.kr) := by
   rw [(detailed_balance_iff_quotient k α β hc).mp h, equilibriumConstant]
   constructor <;> intro he <;> linarith only [he]
 
 /-- With the kinetic standard energy, zero reaction Gibbs energy characterizes balanced fluxes. -/
 theorem zero_gibbs_iff_detailed_balance (k : RatePair) (α β : S → ℕ) {c : S → ℝ} (hc : IsPos c)
     {R T : ℝ} (hR : 0 < R) (hT : 0 < T) :
-    standardGibbs R T (equilibriumConstant k) + R * T * Real.log (reactionQuotient α β c) = 0 ↔
+    standardGibbs R T (equilibriumConstant k) +
+        R * T * Real.log (ChemicalPotential.reactionQuotientNatRatio c β α) = 0 ↔
       k.kf * monomial α c = k.kr * monomial β c := by
-  have hQ : 0 < reactionQuotient α β c := div_pos (monomial_pos β hc) (monomial_pos α hc)
+  have hQ : 0 < ChemicalPotential.reactionQuotientNatRatio c β α :=
+    div_pos (monomial_pos β hc) (monomial_pos α hc)
   rw [detailed_balance_iff_quotient k α β hc, standardGibbs, neg_mul, neg_add_eq_zero,
     mul_right_inj' (mul_pos hR hT).ne']
   constructor
@@ -117,21 +120,22 @@ theorem reversal (k : RatePair) (R T : ℝ) :
 variable {M : Type*} [Fintype M]
 
 private theorem product_monomials (α : M → S → ℕ) (c : S → ℝ) :
-    ∏ m, monomial (α m) c = monomial (fun i => ∑ m, α m i) c := by
-  unfold monomial
+    ∏ m, ∏ i, c i ^ α m i = ∏ i, c i ^ (∑ m, α m i) := by
   rw [Finset.prod_comm]
   simp only [Finset.prod_pow_eq_pow_sum]
 
 /-- The quotient of the summed reaction is the product of its step quotients. -/
 theorem composite_quotient (α β : M → S → ℕ) (c : S → ℝ) :
-    reactionQuotient (fun i => ∑ m, α m i) (fun i => ∑ m, β m i) c =
-      ∏ m, reactionQuotient (α m) (β m) c := by
-  simp only [reactionQuotient, Finset.prod_div_distrib, product_monomials]
+    ChemicalPotential.reactionQuotientNatRatio c (fun i => ∑ m, β m i) (fun i => ∑ m, α m i) =
+      ∏ m, ChemicalPotential.reactionQuotientNatRatio c (β m) (α m) := by
+  simp only [ChemicalPotential.reactionQuotientNatRatio, Finset.prod_div_distrib,
+    product_monomials]
 
 /-- At common detailed balance the composite constant multiplies and standard energies add. -/
 theorem composite_equilibrium (k : M → RatePair) (α β : M → S → ℕ) {c : S → ℝ} (hc : IsPos c)
     (h : ∀ m, (k m).kf * monomial (α m) c = (k m).kr * monomial (β m) c) (R T : ℝ) :
-    let K := reactionQuotient (fun i => ∑ m, α m i) (fun i => ∑ m, β m i) c
+    let K := ChemicalPotential.reactionQuotientNatRatio c
+      (fun i => ∑ m, β m i) (fun i => ∑ m, α m i)
     K = ∏ m, equilibriumConstant (k m) ∧
       standardGibbs R T K = ∑ m, standardGibbs R T (equilibriumConstant (k m)) := by
   dsimp only
@@ -147,8 +151,10 @@ theorem wegscheider_lewis (k : M → RatePair) (α β : M → S → ℕ) {c : S 
     (∏ m, (k m).kf) = (∏ m, (k m).kr) ∧ (∏ m, equilibriumConstant (k m)) = 1 := by
   have hk m := (detailed_balance_iff_quotient (k m) (α m) (β m) hc).mp (h m)
   have hp : (∏ m, equilibriumConstant (k m)) = 1 := by
+    apply Real.eq_one_of_pos_of_log_eq_zero (Finset.prod_pos fun m _ => constant_pos (k m))
     simp_rw [← hk, ← composite_quotient]
-    rw [reactionQuotient, funext closed, div_self (monomial_pos _ hc).ne']
+    rw [ChemicalPotential.log_reactionQuotientNatRatio _ _ _ hc]
+    simp [closed]
   refine ⟨?_, hp⟩
   simpa only [equilibriumConstant, Finset.prod_div_distrib,
     div_eq_iff (Finset.prod_ne_zero_iff.mpr fun m _ => (k m).reverse_pos.ne'), one_mul] using hp

@@ -1,0 +1,201 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+
+/-!
+# Finite grand canonical ensembles
+
+## ModelAssumptions
+
+- **Premise structure**: `IsGrandEnsemble coeff` requires nonnegative coefficients and at least
+  one state of positive weight.
+- **Physical idealizations**: The states and conjugate fields form finite sets. At fixed
+  temperature the coefficients absorb the field-independent Boltzmann factors.
+- **Validity regime**: The exponent uses the positive pairing of each dimensionless field
+  with its observable. For particle counts the fields are β times relative chemical potentials.
+  A coordinate derivative holds all other chemical potentials and the coefficients fixed.
+- **Failure modes**: Empty support prevents normalization. Signed weights need not give
+  nonnegative variances or monotone responses.
+- **Regime-independent results**: Differentiating unnormalized moments and specializing to
+  a single field coupled to negative energy require no positivity assumptions.
+-/
+
+namespace Chemlib.StatisticalMechanics.GrandCanonical
+
+noncomputable section
+
+/-- Nonnegative coefficients with nonempty positive support. -/
+structure IsGrandEnsemble {ι : Type*} (coeff : ι → ℝ) : Prop where
+  nonneg : ∀ s, 0 ≤ coeff s
+  supported : ∃ s, 0 < coeff s
+
+variable {ι A : Type*} [Fintype ι] [Fintype A] {coeff : ι → ℝ}
+
+/-- State weight in the external fields. -/
+def weight (coeff : ι → ℝ) (obs : A → ι → ℝ) (η : A → ℝ) (s : ι) : ℝ :=
+  coeff s * Real.exp (∑ a, η a * obs a s)
+
+/-- Unnormalized moment of an observable. -/
+def moment (coeff : ι → ℝ) (obs : A → ι → ℝ) (f : ι → ℝ) (η : A → ℝ) : ℝ :=
+  ∑ s, weight coeff obs η s * f s
+
+/-- Grand partition function. -/
+def partition (coeff : ι → ℝ) (obs : A → ι → ℝ) (η : A → ℝ) : ℝ :=
+  moment coeff obs (fun _ => 1) η
+
+/-- Natural logarithm of the grand partition function. -/
+def logPartition (coeff : ι → ℝ) (obs : A → ι → ℝ) (η : A → ℝ) : ℝ :=
+  Real.log (partition coeff obs η)
+
+/-- Ensemble average. -/
+def mean (coeff : ι → ℝ) (obs : A → ι → ℝ) (f : ι → ℝ) (η : A → ℝ) : ℝ :=
+  moment coeff obs f η / partition coeff obs η
+
+/-- Mean product of centered observables. -/
+def covariance (coeff : ι → ℝ) (obs : A → ι → ℝ) (f g : ι → ℝ) (η : A → ℝ) : ℝ :=
+  mean coeff obs (fun s => (f s - mean coeff obs f η) * (g s - mean coeff obs g η)) η
+
+/-- Mean squared fluctuation. -/
+def variance (coeff : ι → ℝ) (obs : A → ι → ℝ) (f : ι → ℝ) (η : A → ℝ) : ℝ :=
+  covariance coeff obs f f η
+
+omit [Fintype ι] in
+theorem weight_nonneg (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η : A → ℝ) (s : ι) :
+    0 ≤ weight coeff obs η s :=
+  mul_nonneg (h.nonneg s) (Real.exp_pos _).le
+
+theorem partition_pos (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η : A → ℝ) :
+    0 < partition coeff obs η := by
+  obtain ⟨s, hs⟩ := h.supported
+  simp only [partition, moment, mul_one]
+  exact Finset.sum_pos' (fun i _ => weight_nonneg h obs η i)
+    ⟨s, Finset.mem_univ _, mul_pos hs (Real.exp_pos _)⟩
+
+theorem moment_hasDerivAt_curve (coeff : ι → ℝ) (obs : A → ι → ℝ) (f : ι → ℝ)
+    {η : ℝ → A → ℝ} {η' : A → ℝ} {t : ℝ} (hη : ∀ a, HasDerivAt (fun z => η z a) (η' a) t) :
+    HasDerivAt (fun z => moment coeff obs f (η z))
+      (moment coeff obs (fun s => f s * ∑ a, η' a * obs a s) (η t)) t := by
+  apply HasDerivAt.fun_sum
+  intro s _
+  have hd : HasDerivAt (fun z => ∑ a, η z a * obs a s) (∑ a, η' a * obs a s) t :=
+    HasDerivAt.fun_sum fun a _ => (hη a).mul_const _
+  convert (hd.exp.const_mul (coeff s)).mul_const (f s) using 1 <;> first | rfl | unfold weight; ring
+
+theorem moment_hasDerivAt_coord [DecidableEq A] (coeff : ι → ℝ) (obs : A → ι → ℝ)
+    (f : ι → ℝ) (η : A → ℝ) (a : A) :
+    HasDerivAt (fun z => moment coeff obs f (Function.update η a z))
+      (moment coeff obs (fun s => f s * obs a s) η) (η a) := by
+  have hd (b : A) : HasDerivAt (fun z => Function.update η a z b)
+      (if b = a then (1 : ℝ) else 0) (η a) := by
+    by_cases hb : b = a
+    · subst b
+      simp only [Function.update_self, ite_true]
+      exact hasDerivAt_id (η a)
+    · simpa [hb] using hasDerivAt_const (η a) (η b)
+  simpa [ite_mul] using moment_hasDerivAt_curve coeff obs f
+    (η := fun z => Function.update η a z) (η' := fun b => if b = a then 1 else 0) hd
+
+private theorem partition_deriv [DecidableEq A] (coeff : ι → ℝ) (obs : A → ι → ℝ)
+    (η : A → ℝ) (a : A) :
+    HasDerivAt (fun z => partition coeff obs (Function.update η a z))
+      (moment coeff obs (obs a) η) (η a) := by
+  simpa [partition] using moment_hasDerivAt_coord coeff obs (fun _ => 1) η a
+
+theorem logPartition_hasDerivAt_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
+    (obs : A → ι → ℝ) (η : A → ℝ) (a : A) :
+    HasDerivAt (fun z => logPartition coeff obs (Function.update η a z))
+      (mean coeff obs (obs a) η) (η a) := by
+  simpa [logPartition, mean] using (partition_deriv coeff obs η a).log
+    (by simpa using (partition_pos h obs η).ne')
+
+theorem covariance_eq_mean_mul_sub (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ)
+    (f g : ι → ℝ) (η : A → ℝ) :
+    covariance coeff obs f g η = mean coeff obs (fun s => f s * g s) η -
+      mean coeff obs f η * mean coeff obs g η := by
+  let F := mean coeff obs f η
+  let G := mean coeff obs g η
+  have he : moment coeff obs (fun s => (f s - F) * (g s - G)) η =
+      moment coeff obs (fun s => f s * g s) η - moment coeff obs f η * G -
+      moment coeff obs g η * F + partition coeff obs η * F * G := by
+    simp only [moment, partition, mul_one, Finset.sum_mul, ← Finset.sum_sub_distrib,
+      ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro s _
+    ring
+  change moment coeff obs _ η / partition coeff obs η = _
+  rw [he]
+  dsimp only [F, G, mean]
+  field_simp [(partition_pos h obs η).ne']
+  ring
+
+theorem covariance_symm (coeff : ι → ℝ) (obs : A → ι → ℝ) (f g : ι → ℝ) (η : A → ℝ) :
+    covariance coeff obs f g η = covariance coeff obs g f η := by
+  simp only [covariance, mul_comm]
+
+theorem variance_nonneg (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (f : ι → ℝ) (η : A → ℝ) :
+    0 ≤ variance coeff obs f η :=
+  div_nonneg (Finset.sum_nonneg fun s _ =>
+    mul_nonneg (weight_nonneg h obs η s) (mul_self_nonneg _)) (partition_pos h obs η).le
+
+theorem mean_hasDerivAt_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
+    (obs : A → ι → ℝ) (f : ι → ℝ) (η : A → ℝ) (a : A) :
+    HasDerivAt (fun z => mean coeff obs f (Function.update η a z))
+      (covariance coeff obs f (obs a) η) (η a) := by
+  rw [covariance_eq_mean_mul_sub h]
+  have hp := (partition_pos h obs η).ne'
+  have hd := (moment_hasDerivAt_coord coeff obs f η a).div (partition_deriv coeff obs η a)
+    (by simpa using hp)
+  simp only [Function.update_eq_self] at hd
+  convert hd using 1 <;> try rfl
+  unfold mean
+  field_simp [hp]
+
+theorem maxwell_linkage [DecidableEq A] (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ)
+    (η : A → ℝ) (a b : A) :
+    deriv (fun z => mean coeff obs (obs a) (Function.update η b z)) (η b) =
+      deriv (fun z => mean coeff obs (obs b) (Function.update η a z)) (η a) := by
+  rw [(mean_hasDerivAt_coord h obs _ η b).deriv, (mean_hasDerivAt_coord h obs _ η a).deriv,
+    covariance_symm]
+
+theorem mean_monotone_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
+    (obs : A → ι → ℝ) (η : A → ℝ) (a : A) :
+    Monotone (fun z => mean coeff obs (obs a) (Function.update η a z)) := by
+  have hd (x : ℝ) : HasDerivAt (fun z => mean coeff obs (obs a) (Function.update η a z))
+      (variance coeff obs (obs a) (Function.update η a x)) x := by
+    simpa [variance] using mean_hasDerivAt_coord h obs (obs a) (Function.update η a x) a
+  apply monotone_of_deriv_nonneg (fun x => (hd x).differentiableAt)
+  intro x
+  rw [(hd x).deriv]
+  exact variance_nonneg h _ _ _
+
+theorem boltzmann_specialization (E : ι → ℝ) (β : ℝ) :
+    partition (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) (fun _ => β) =
+      BoltzmannGibbs.Z β E ∧
+    mean (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) E (fun _ => β) =
+      BoltzmannGibbs.meanE β E ∧
+    variance (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) E (fun _ => β) =
+      BoltzmannGibbs.varE β E := by
+  simp [variance, covariance, mean, partition, moment, weight, BoltzmannGibbs.varE,
+    BoltzmannGibbs.meanE, BoltzmannGibbs.boltz, BoltzmannGibbs.Z, Finset.sum_div,
+    div_mul_eq_mul_div, sq]
+
+theorem isGrandEnsemble_witness :
+    IsGrandEnsemble (fun _ : Fin 2 => (1 : ℝ)) ∧
+    0 < variance (fun _ : Fin 2 => (1 : ℝ)) (fun (_ : Bool) i => (i : ℝ))
+      (fun i => (i : ℝ)) (fun _ => 0) ∧
+    0 < covariance (fun _ : Fin 2 => (1 : ℝ)) (fun (_ : Bool) i => (i : ℝ))
+      (fun i => (i : ℝ)) (fun i => (i : ℝ)) (fun _ => 0) := by
+  refine ⟨⟨fun _ => zero_le_one, 0, zero_lt_one⟩, ?_⟩
+  norm_num [variance, covariance, mean, partition, moment, weight, Fin.sum_univ_two]
+
+end
+
+end Chemlib.StatisticalMechanics.GrandCanonical

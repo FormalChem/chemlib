@@ -38,7 +38,7 @@ namespace Chemlib.Kinetics.DetailedBalance
 
 noncomputable section
 
-open EquilibriumFromKinetics Matrix
+open EquilibriumFromKinetics Matrix Thermodynamics
 open scoped BigOperators
 
 variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
@@ -112,18 +112,12 @@ omit [DecidableEq S] in
 private theorem monomial_pos {x : S → ℝ} (hx : IsPos x) (y : S → ℕ) :
     0 < monomial y x := Finset.prod_pos fun i _ => pow_pos (hx i) _
 
-omit [DecidableEq S] in
-private theorem log_monomial {x : S → ℝ} (hx : IsPos x) (y : S → ℕ) :
-    Real.log (monomial y x) = ∑ i, (y i : ℝ) * Real.log (x i) := by
-  rw [monomial, Real.log_prod (fun i _ => (pow_pos (hx i) _).ne')]
-  simp only [Real.log_pow]
-
 private theorem log_quotient {x : S → ℝ} (hx : IsPos x) (r : R) :
-    Real.log (reactionQuotient (N.complexVec (N.source r)) (N.complexVec (N.target r)) x) =
+    Real.log (ChemicalPotential.reactionQuotientNatRatio x
+      (N.complexVec (N.target r)) (N.complexVec (N.source r))) =
       dotProduct (Real.log ∘ x) (N.rxnVec r) := by
-  rw [reactionQuotient, Real.log_div (monomial_pos hx _).ne' (monomial_pos hx _).ne',
-    log_monomial hx, log_monomial hx, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ => by dsimp [ReactionNetwork.rxnVec]; ring
+  rw [ChemicalPotential.log_reactionQuotientNatRatio _ _ _ hx]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
 omit [Fintype R] [DecidableEq R] in
 private theorem constant_pos (r : R) : 0 < equilibriumConstant (k r) :=
@@ -253,8 +247,10 @@ theorem dissipation_eq_zero_iff {x : S → ℝ} (hx : IsPos x) :
 private theorem affinity {ref x : S → ℝ} (hr : Balanced N k ref) (hx : IsPos x) (r : R) :
     dotProduct ((Real.log ∘ x) - (Real.log ∘ ref)) (N.rxnVec r) =
       Real.log (reverseFlux N k x r) - Real.log (forwardFlux N k x r) := by
-  rw [sub_dotProduct, ← (balanced_iff_log N k hr.1).mp hr r, ← log_quotient N hx,
-    reactionQuotient, Real.log_div (monomial_pos hx _).ne' (monomial_pos hx _).ne',
+  rw [sub_dotProduct, ← (balanced_iff_log N k hr.1).mp hr r, ← log_quotient N hx]
+  change Real.log (monomial (N.complexVec (N.target r)) x /
+    monomial (N.complexVec (N.source r)) x) - logConstant k r = _
+  rw [Real.log_div (monomial_pos hx _).ne' (monomial_pos hx _).ne',
     logConstant, equilibriumConstant, Real.log_div (k r).forward_pos.ne' (k r).reverse_pos.ne',
     reverseFlux, forwardFlux, Real.log_mul (k r).reverse_pos.ne' (monomial_pos hx _).ne',
     Real.log_mul (k r).forward_pos.ne' (monomial_pos hx _).ne']

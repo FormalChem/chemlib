@@ -6,26 +6,29 @@ Authors: FormalChem Contributors
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Internal effectiveness factors for porous catalysts
 
 ## ModelAssumptions
 
-- **Premise structure**: No `ModelAssumptions` structure; each effectiveness factor is a function
-  of the Thiele modulus `φ` alone, with the slab half-thickness or the sphere radius as the length
-  scale.
+- **Premise structure**: `IsSlabReactionDiffusion` describes `D c″ = k c` from the symmetry
+  plane to the surface at half-thickness `L`. `IsSphereReactionDiffusion` uses `u(r) = r c(r)`
+  for positive radii, with `D u″ = k u`, `u(0) = 0` and `u(R) = R cs` at radius `R`.
 - **Physical idealizations**: Isothermal first-order irreversible reaction with constant rate
   constant and effective diffusivity, Fickian quasi-steady diffusion, undiminished activity and
   negligible external mass-transfer resistance.
-- **Validity regime**: Strictly positive Thiele modulus, with the small-modulus limit taken from
-  the right.
+- **Validity regime**: Diffusivity `D`, rate constant `k`, surface concentration `cs` and length
+  scale are positive. The slab concentration and the reduced spherical profile have continuous
+  first derivatives up to the boundary. The Thiele modulus tends to zero from the right.
 - **Failure modes**: At a vanishing modulus both expressions are ratios of vanishing quantities and
   need their limits; non-isothermal operation or strong external resistance invalidates the
-  single-parameter reduction.
+  single-parameter reduction. The reduced spherical equation leaves `c(0)` unspecified.
 - **Regime-independent results**: `etaSphere_eq_frac` together with `etaSlab_pos`, `etaSlab_lt_one`,
   `etaSphere_pos` and `etaSphere_lt_one` follow from the hyperbolic definitions for every positive
-  modulus.
+  modulus. For each boundary value problem the unique profile (in the sphere, the reduced
+  profile) gives the corresponding effectiveness factor by volume averaging.
 -/
 
 namespace Chemlib.ChemicalEngineering.Transport
@@ -261,6 +264,236 @@ theorem tendsto_phi_mul_etaSphere_atTop :
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
   dsimp [etaSphere]
   field_simp
+
+/-- Planar diffusion from the symmetry plane to a surface at half-thickness `L`. -/
+structure IsSlabReactionDiffusion (D k L cs : ℝ) (c : ℝ → ℝ) : Prop where
+  D_pos : 0 < D
+  k_pos : 0 < k
+  L_pos : 0 < L
+  cs_pos : 0 < cs
+  continuous_c : ContinuousOn c (Icc 0 L)
+  continuous_deriv : ContinuousOn (deriv c) (Icc 0 L)
+  hasDerivAt_c : ∀ x ∈ Icc 0 L, HasDerivAt c (deriv c x) x
+  ode : ∀ x ∈ Ioo 0 L, HasDerivAt (deriv c) ((k / D) * c x) x
+  symmetry_zero : deriv c 0 = 0
+  surface_value : c L = cs
+
+/-- The symmetric concentration profile in the half-slab. -/
+def slabConcentrationProfile (D k L cs x : ℝ) : ℝ :=
+  cs * Real.cosh (Real.sqrt (k / D) * x) / Real.cosh (Real.sqrt (k / D) * L)
+
+/-- The radial balance in a sphere of radius `R`, reduced by setting `u(r) = r c(r)`. -/
+structure IsSphereReactionDiffusion (D k R cs : ℝ) (c u : ℝ → ℝ) : Prop where
+  D_pos : 0 < D
+  k_pos : 0 < k
+  R_pos : 0 < R
+  cs_pos : 0 < cs
+  u_eq : ∀ r ∈ Ioc 0 R, u r = r * c r
+  u_zero : u 0 = 0
+  u_surface : u R = R * cs
+  continuous_u : ContinuousOn u (Icc 0 R)
+  continuous_deriv_u : ContinuousOn (deriv u) (Icc 0 R)
+  hasDerivAt_u : ∀ r ∈ Icc 0 R, HasDerivAt u (deriv u r) r
+  ode : ∀ r ∈ Ioo 0 R, HasDerivAt (deriv u) ((k / D) * u r) r
+
+/-- Reduced concentration in the sphere, including its zero value at the center. -/
+def sphereReducedProfile (D k R cs r : ℝ) : ℝ :=
+  R * cs * Real.sinh (Real.sqrt (k / D) * r) / Real.sinh (Real.sqrt (k / D) * R)
+
+private theorem scaled_cosh_deriv (a b d x : ℝ) :
+    HasDerivAt (fun t => b * Real.cosh (a * t) / d)
+      (b * a * Real.sinh (a * x) / d) x := by
+  apply ((((hasDerivAt_id x).const_mul a).cosh.const_mul b).div_const d).congr_deriv
+  dsimp
+  ring
+
+private theorem scaled_sinh_deriv (a b d x : ℝ) :
+    HasDerivAt (fun t => b * Real.sinh (a * t) / d)
+      (b * a * Real.cosh (a * x) / d) x := by
+  apply ((((hasDerivAt_id x).const_mul a).sinh.const_mul b).div_const d).congr_deriv
+  dsimp
+  ring
+
+/-- For the difference `w` of two profiles, `p` is the difference of their derivatives.
+Both boundary conditions at the origin give `w 0 * p 0 = 0`. Thus `w p` and then `w²`
+are nondecreasing, while `w²` vanishes at the surface. -/
+private theorem zero_of_homogeneous_balance {q L : ℝ} {w p : ℝ → ℝ}
+    (hq : 0 < q) (hw : ContinuousOn w (Icc 0 L)) (hp : ContinuousOn p (Icc 0 L))
+    (hd : ∀ x ∈ Icc 0 L, HasDerivAt w (p x) x)
+    (hdd : ∀ x ∈ Ioo 0 L, HasDerivAt p (q * w x) x)
+    (hzero : w 0 * p 0 = 0) (hL : w L = 0) (x : ℝ) (hx : x ∈ Icc 0 L) : w x = 0 := by
+  have hg : MonotoneOn (fun t => w t * p t) (Icc 0 L) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc _ _) (hw.mul hp)
+      (f' := fun t => p t ^ 2 + q * w t ^ 2)
+    · intro t ht
+      rw [interior_Icc] at ht
+      exact (((hd t (mem_Icc_of_Ioo ht)).fun_mul (hdd t ht)).congr_deriv
+        (by ring)).hasDerivWithinAt
+    · intro t _
+      exact add_nonneg (sq_nonneg _) (mul_nonneg hq.le (sq_nonneg _))
+  have hs : MonotoneOn (fun t => w t ^ 2) (Icc 0 L) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc _ _) (hw.pow 2)
+      (f' := fun t => 2 * (w t * p t))
+    · intro t ht
+      exact (((hd t (interior_subset ht)).fun_pow 2).congr_deriv
+        (by norm_num; ring)).hasDerivWithinAt
+    · intro t ht
+      have ht' : t ∈ Icc 0 L := interior_subset ht
+      exact mul_nonneg (by norm_num)
+        (hzero.ge.trans (hg (left_mem_Icc.mpr (hx.1.trans hx.2)) ht' ht'.1))
+  have hle := hs hx (right_mem_Icc.mpr (hx.1.trans hx.2)) hx.2
+  exact sq_eq_zero_iff.mp (le_antisymm (by simpa only [hL, sq, zero_mul] using hle)
+    (sq_nonneg _))
+
+/-- The hyperbolic cosine solves the slab equation and both boundary conditions. -/
+theorem slabConcentrationProfile_isSolution {D k L cs : ℝ}
+    (hD : 0 < D) (hk : 0 < k) (hL : 0 < L) (hcs : 0 < cs) :
+    IsSlabReactionDiffusion D k L cs (slabConcentrationProfile D k L cs) := by
+  let a := Real.sqrt (k / D)
+  let d := Real.cosh (a * L)
+  have ha : a ^ 2 = k / D := Real.sq_sqrt (div_pos hk hD).le
+  have hd : deriv (slabConcentrationProfile D k L cs) =
+      fun x => cs * a * Real.sinh (a * x) / d :=
+    funext fun x => (scaled_cosh_deriv a cs d x).deriv
+  refine ⟨hD, hk, hL, hcs,
+    fun x _ => (scaled_cosh_deriv a cs d x).continuousAt.continuousWithinAt, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hd]
+    exact fun x _ => (scaled_sinh_deriv a (cs * a) d x).continuousAt.continuousWithinAt
+  · intro x _
+    rw [hd]
+    exact scaled_cosh_deriv a cs d x
+  · intro x _
+    rw [hd]
+    apply (scaled_sinh_deriv a (cs * a) d x).congr_deriv
+    change _ = k / D * (cs * Real.cosh (a * x) / d)
+    rw [← ha]
+    ring
+  · simp [hd]
+  · exact mul_div_cancel_right₀ cs (Real.cosh_pos (a * L)).ne'
+
+/-- Every slab solution agrees with the symmetric profile throughout the half-slab. -/
+theorem slabReactionDiffusion_unique {D k L cs : ℝ} {c : ℝ → ℝ}
+    (h : IsSlabReactionDiffusion D k L cs c) (x : ℝ) (hx : x ∈ Icc 0 L) :
+    c x = slabConcentrationProfile D k L cs x := by
+  have s := slabConcentrationProfile_isSolution h.D_pos h.k_pos h.L_pos h.cs_pos
+  apply sub_eq_zero.mp
+  refine zero_of_homogeneous_balance (div_pos h.k_pos h.D_pos)
+    (h.continuous_c.sub s.continuous_c) (h.continuous_deriv.sub s.continuous_deriv)
+    (fun t ht => (h.hasDerivAt_c t ht).fun_sub (s.hasDerivAt_c t ht)) ?_ ?_ ?_ x hx
+  · intro t ht
+    exact ((h.ode t ht).fun_sub (s.ode t ht)).congr_deriv (mul_sub _ _ _).symm
+  · simp [h.symmetry_zero, s.symmetry_zero]
+  · simp [h.surface_value, s.surface_value]
+
+/-- The average consumption rate over a half-slab, normalized by the surface rate. -/
+theorem slabEffectiveness_eq_etaSlab {D k L cs : ℝ} {c : ℝ → ℝ}
+    (h : IsSlabReactionDiffusion D k L cs c) :
+    ((1 / L) * ∫ x in (0 : ℝ)..L, k * c x) / (k * cs) = etaSlab (L * Real.sqrt (k / D)) := by
+  let a := Real.sqrt (k / D)
+  have ha : 0 < a := Real.sqrt_pos.mpr (div_pos h.k_pos h.D_pos)
+  let F (x : ℝ) := k * cs * Real.sinh (a * x) / (a * Real.cosh (a * L))
+  have hd (x : ℝ) (hx : x ∈ Icc 0 L) : HasDerivAt F (k * c x) x := by
+    rw [slabReactionDiffusion_unique h x hx]
+    apply (scaled_sinh_deriv a (k * cs) (a * Real.cosh (a * L)) x).congr_deriv
+    change _ = k * (cs * Real.cosh (a * x) / Real.cosh (a * L))
+    field_simp [(Real.cosh_pos (a * L)).ne']
+  have hint : IntervalIntegrable (fun x => k * c x) MeasureTheory.volume 0 L :=
+    (continuousOn_const.mul h.continuous_c).intervalIntegrable_of_Icc h.L_pos.le
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := F)
+    (fun x hx => hd x (by rwa [uIcc_of_le h.L_pos.le] at hx)) hint]
+  change _ = etaSlab (L * a)
+  rw [etaSlab, Real.tanh_eq_sinh_div_cosh, mul_comm L a]
+  simp only [F, mul_zero, Real.sinh_zero, zero_div, sub_zero]
+  field_simp [h.L_pos.ne', h.k_pos.ne', h.cs_pos.ne', (Real.cosh_pos (a * L)).ne']
+
+/-- Unit positive parameters give a slab solution. -/
+theorem isSlabReactionDiffusion_witness :
+    ∃ D k L cs c, IsSlabReactionDiffusion D k L cs c :=
+  ⟨1, 1, 1, 1, _, slabConcentrationProfile_isSolution one_pos one_pos one_pos one_pos⟩
+
+/-- The reduced hyperbolic sine profile solves the spherical balance. The concentration
+at the center is assigned its limiting value. -/
+theorem sphereReducedProfile_isSolution {D k R cs : ℝ}
+    (hD : 0 < D) (hk : 0 < k) (hR : 0 < R) (hcs : 0 < cs) :
+    IsSphereReactionDiffusion D k R cs
+      (fun r => if r = 0 then cs * (R * Real.sqrt (k / D)) / Real.sinh (R * Real.sqrt (k / D))
+        else sphereReducedProfile D k R cs r / r)
+      (sphereReducedProfile D k R cs) := by
+  let a := Real.sqrt (k / D)
+  let d := Real.sinh (a * R)
+  have ha : a ^ 2 = k / D := Real.sq_sqrt (div_pos hk hD).le
+  have hs : 0 < d := Real.sinh_pos_iff.mpr (mul_pos (Real.sqrt_pos.mpr (div_pos hk hD)) hR)
+  have hd : deriv (sphereReducedProfile D k R cs) =
+      fun r => R * cs * a * Real.cosh (a * r) / d :=
+    funext fun r => (scaled_sinh_deriv a (R * cs) d r).deriv
+  refine ⟨hD, hk, hR, hcs, ?_, ?_, ?_,
+    fun r _ => (scaled_sinh_deriv a (R * cs) d r).continuousAt.continuousWithinAt, ?_, ?_, ?_⟩
+  · intro r hr
+    rw [ite_eq_right hr.1.ne', mul_div_cancel₀ _ hr.1.ne']
+  · simp [sphereReducedProfile]
+  · exact mul_div_cancel_right₀ (R * cs) hs.ne'
+  · rw [hd]
+    exact fun r _ => (scaled_cosh_deriv a (R * cs * a) d r).continuousAt.continuousWithinAt
+  · intro r _
+    rw [hd]
+    exact scaled_sinh_deriv a (R * cs) d r
+  · intro r _
+    rw [hd]
+    apply (scaled_cosh_deriv a (R * cs * a) d r).congr_deriv
+    change _ = k / D * (R * cs * Real.sinh (a * r) / d)
+    rw [← ha]
+    ring
+
+/-- The reduced profile is unique on the closed radius interval. The relation `u = r c`
+determines the concentration at every positive radius. -/
+theorem sphereReactionDiffusion_unique {D k R cs : ℝ} {c u : ℝ → ℝ}
+    (h : IsSphereReactionDiffusion D k R cs c u) :
+    (∀ r ∈ Icc 0 R, u r = sphereReducedProfile D k R cs r) ∧
+    (∀ r ∈ Ioc 0 R, c r = sphereReducedProfile D k R cs r / r) := by
+  have s := sphereReducedProfile_isSolution h.D_pos h.k_pos h.R_pos h.cs_pos
+  have hu (r : ℝ) (hr : r ∈ Icc 0 R) : u r = sphereReducedProfile D k R cs r := by
+    apply sub_eq_zero.mp
+    refine zero_of_homogeneous_balance (div_pos h.k_pos h.D_pos)
+      (h.continuous_u.sub s.continuous_u) (h.continuous_deriv_u.sub s.continuous_deriv_u)
+      (fun t ht => (h.hasDerivAt_u t ht).fun_sub (s.hasDerivAt_u t ht)) ?_ ?_ ?_ r hr
+    · intro t ht
+      exact ((h.ode t ht).fun_sub (s.ode t ht)).congr_deriv (mul_sub _ _ _).symm
+    · simp [h.u_zero, s.u_zero]
+    · simp [h.u_surface, s.u_surface]
+  refine ⟨hu, fun r hr => ?_⟩
+  rw [← hu r ⟨hr.1.le, hr.2⟩, h.u_eq r hr, mul_comm r, mul_div_cancel_right₀ _ hr.1.ne']
+
+/-- Radial volume averaging uses `r * (k * u r)`, which vanishes at the center without
+dividing by the radius. The angular factor cancels against the volume of the sphere. -/
+theorem sphereEffectiveness_eq_etaSphere {D k R cs : ℝ} {c u : ℝ → ℝ}
+    (h : IsSphereReactionDiffusion D k R cs c u) :
+    ((3 / R ^ 3) * ∫ r in (0 : ℝ)..R, r * (k * u r)) / (k * cs) =
+      etaSphere (R * Real.sqrt (k / D)) := by
+  let a := Real.sqrt (k / D)
+  have ha : 0 < a := Real.sqrt_pos.mpr (div_pos h.k_pos h.D_pos)
+  have hs := (Real.sinh_pos_iff.mpr (mul_pos ha h.R_pos)).ne'
+  let F (r : ℝ) := k * R * cs * sinhHelper (a * r) / (a ^ 2 * Real.sinh (a * R))
+  have hd (r : ℝ) (hr : r ∈ Icc 0 R) : HasDerivAt F (r * (k * u r)) r := by
+    rw [(sphereReactionDiffusion_unique h).1 r hr]
+    have hlin : HasDerivAt (fun t => a * t) a r := by simpa using (hasDerivAt_id r).const_mul a
+    apply ((((hasDerivAt_sinhHelper (a * r)).comp r hlin).const_mul (k * R * cs)).div_const
+      (a ^ 2 * Real.sinh (a * R))).congr_deriv
+    change _ = r * (k * (R * cs * Real.sinh (a * r) / Real.sinh (a * R)))
+    field_simp
+  have hint : IntervalIntegrable (fun r => r * (k * u r)) MeasureTheory.volume 0 R :=
+    (continuousOn_id.mul (continuousOn_const.mul h.continuous_u)).intervalIntegrable_of_Icc
+      h.R_pos.le
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := F)
+    (fun r hr => hd r (by rwa [uIcc_of_le h.R_pos.le] at hr)) hint]
+  change _ = etaSphere (R * a)
+  rw [mul_comm R a, etaSphere_eq_frac hs, etaSphereFrac]
+  simp only [F, sinhHelper, mul_zero, zero_mul, Real.sinh_zero, sub_zero, zero_div]
+  field_simp [h.R_pos.ne', h.k_pos.ne', h.cs_pos.ne']
+
+/-- Unit positive parameters give a spherical solution. -/
+theorem isSphereReactionDiffusion_witness :
+    ∃ D k R cs c u, IsSphereReactionDiffusion D k R cs c u :=
+  ⟨1, 1, 1, 1, _, _, sphereReducedProfile_isSolution one_pos one_pos one_pos one_pos⟩
 
 end
 end Chemlib.ChemicalEngineering.Transport

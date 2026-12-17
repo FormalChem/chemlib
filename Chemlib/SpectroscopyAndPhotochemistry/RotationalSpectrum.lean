@@ -3,10 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.QuantumChemistry.AngularMomentum
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic
 
 /-!
@@ -32,18 +35,19 @@ The model excludes centrifugal distortion, asymmetric tops and internal rotation
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `B`, `B_pos`, `kT`, `kT_pos`; no
-  parent).
-- **Physical idealizations**: A rigid rotor has quadratic rotational energies and adjacent
-  transitions weighted by Boltzmann populations.
+- **Premise structure**: `ModelAssumptions` supplies `B`, `B_pos`, `kT`, `kT_pos`.
+  `IsRigidRotorMultiplet` supplies `B_pos`, `relations`, `ladder`, `hamiltonian_eq`.
+- **Physical idealizations**: In units of `ħ = 1`, the Hamiltonian of a rigid linear rotor
+  is `B` times the angular momentum Casimir. Each level consists of one ladder with
+  `n = 2J` for integer `J`. The selection rule and Boltzmann weights are separate inputs.
 - **Validity regime**: Positive `B` and `kT` give positive dimensionless ratio `B / kT`.
   Discrete transition lines are indexed on the physical lattice `J : ℕ`, while the continuous
   intensity envelope is evaluated on the separate nonnegative domain `J ≥ 0`; its physical
   half-line peak sits at `max 0 J*` (so when `J* < 0`, e.g. `B = 8, kT = 1`, the peak is `0`).
-- **Failure modes**: At zero rotational constant distinct rotational lines collapse to the same
-  position.
-- **Regime-independent results**: Adjacent energy differences form an arithmetic progression
-  independently of thermal weights.
+- **Failure modes**: At `B = 0` all lines coincide. Centrifugal distortion and asymmetric
+  tops lie outside the single-constant Hamiltonian model.
+- **Regime-independent results**: The Casimir scalar for `n = 2J` gives energy `B J (J + 1)`,
+  and the ladder basis gives degeneracy `2J + 1`. Neither depends on thermal weights.
 -/
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
@@ -108,6 +112,100 @@ theorem energy_strictMonoOn {B : ℝ} (hB : 0 < B) : StrictMonoOn (energy B) (Se
 theorem linePosition_eq (B J : ℝ) : linePosition B J = 2 * B * (J + 1) := by
   unfold linePosition energy
   ring
+
+section Multiplet
+
+open Chemlib.QuantumChemistry
+
+/-- One integer angular momentum multiplet of a rigid linear rotor. -/
+structure IsRigidRotorMultiplet {V : Type*} [AddCommGroup V] [Module ℂ V]
+    (B : ℝ) (J : ℕ) (X Y Z H : Module.End ℂ V) : Prop where
+  B_pos : 0 < B
+  relations : AngularMomentum.Cartesian X Y Z
+  ladder : Nonempty (AngularMomentum.LadderBasis X Y Z (2 * J))
+  hamiltonian_eq : H = (B : ℂ) • AngularMomentum.casimir X Y Z
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V] {B : ℝ} {J : ℕ}
+  {X Y Z H : Module.End ℂ V}
+
+/-- The Casimir acts by `J (J + 1)` on the entire level. -/
+theorem rigidRotor_hamiltonian_eigenvalue (h : IsRigidRotorMultiplet B J X Y Z H) :
+    H = (energy B (J : ℝ) : ℂ) • (1 : Module.End ℂ V) := by
+  obtain ⟨b⟩ := h.ladder
+  rw [h.hamiltonian_eq, AngularMomentum.casimir_scalar h.relations b, smul_smul]
+  congr 1
+  unfold energy
+  push_cast
+  ring
+
+/-- Each of the `2J + 1` rungs contributes one independent state. -/
+theorem rigidRotor_degeneracy (h : IsRigidRotorMultiplet B J X Y Z H) :
+    Module.finrank ℂ V = 2 * J + 1 := by
+  obtain ⟨b⟩ := h.ladder
+  simpa using Module.finrank_eq_card_basis b.basis
+
+/-- The two levels have different dimensions; their Hamiltonian eigenvalues determine the line. -/
+theorem rigidRotor_transition_energy {W : Type*} [AddCommGroup W] [Module ℂ W]
+    {X₁ Y₁ Z₁ H₁ : Module.End ℂ V} {X₂ Y₂ Z₂ H₂ : Module.End ℂ W} {E₁ E₂ : ℝ}
+    (hlower : IsRigidRotorMultiplet B J X₁ Y₁ Z₁ H₁)
+    (hupper : IsRigidRotorMultiplet B (J + 1) X₂ Y₂ Z₂ H₂)
+    (hE₁ : H₁ = (E₁ : ℂ) • (1 : Module.End ℂ V))
+    (hE₂ : H₂ = (E₂ : ℂ) • (1 : Module.End ℂ W)) :
+    E₂ - E₁ = linePosition B (J : ℝ) ∧ linePosition B (J : ℝ) = 2 * B * ((J : ℝ) + 1) := by
+  obtain ⟨b₁⟩ := hlower.ladder
+  obtain ⟨b₂⟩ := hupper.ladder
+  have lower : E₁ = energy B J := by
+    apply Complex.ofReal_injective
+    apply smul_left_injective ℂ (b₁.basis.ne_zero 0)
+    exact DFunLike.congr_fun (hE₁.symm.trans
+      (rigidRotor_hamiltonian_eigenvalue hlower)) (b₁.basis 0)
+  have upper : E₂ = energy B ((J + 1 : ℕ) : ℝ) := by
+    apply Complex.ofReal_injective
+    apply smul_left_injective ℂ (b₂.basis.ne_zero 0)
+    exact DFunLike.congr_fun (hE₂.symm.trans
+      (rigidRotor_hamiltonian_eigenvalue hupper)) (b₂.basis 0)
+  rw [lower, upper, Nat.cast_add, Nat.cast_one]
+  exact ⟨rfl, linePosition_eq B J⟩
+
+open Complex AngularMomentum
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- The `J = 1` triplet in the unnormalized descendant basis. Lowering has unit
+coefficients and raising has coefficients `2` on both steps. -/
+theorem isRigidRotorMultiplet_witness :
+    ∃ (B : ℝ) (J : ℕ) (X Y Z H : Module.End ℂ (Fin 3 → ℂ)),
+      J = 1 ∧ IsRigidRotorMultiplet B J X Y Z H := by
+  let X := Matrix.toLinAlgEquiv' (!![0, 1, 0; 1 / 2, 0, 1; 0, 1 / 2, 0] :
+    Matrix (Fin 3) (Fin 3) ℂ)
+  let Y := Matrix.toLinAlgEquiv' (!![0, -I, 0; I / 2, 0, -I; 0, I / 2, 0] :
+    Matrix (Fin 3) (Fin 3) ℂ)
+  let Z := Matrix.toLinAlgEquiv' (!![1, 0, 0; 0, 0, 0; 0, 0, -1] :
+    Matrix (Fin 3) (Fin 3) ℂ)
+  have hc : Cartesian X Y Z := by
+    constructor <;> dsimp only [X, Y, Z] <;>
+      rw [Ring.lie_def, ← map_mul Matrix.toLinAlgEquiv', ← map_mul Matrix.toLinAlgEquiv',
+        ← map_sub, ← map_smul] <;>
+      congr 1 <;> ext i j : 1 <;> fin_cases i <;> fin_cases j <;>
+      norm_num [Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply] <;>
+      ring_nf <;> norm_num [I_sq]
+  let e := Pi.basisFun ℂ (Fin 3)
+  have action : Z (e 0) = e 0 ∧ raising X Y (e 0) = 0 ∧
+      lowering X Y (e 0) = e 1 ∧ lowering X Y (e 1) = e 2 ∧ lowering X Y (e 2) = 0 := by
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> funext i <;> fin_cases i <;>
+      norm_num [X, Y, Z, raising, lowering, e, Pi.basisFun_apply, Matrix.toLinAlgEquiv'_apply,
+        Matrix.mulVec_single_one, Matrix.of_apply, Pi.single_apply] <;>
+      ring_nf <;> norm_num [I_sq]
+  obtain ⟨hz, ht, h₁, h₂, hb⟩ := action
+  have ladder : LadderBasis X Y Z 2 := by
+    refine ⟨e 0, by simpa using hz, ht, ?_, e, ?_⟩
+    · simp [rung, h₁, h₂, hb]
+    · intro i
+      fin_cases i <;> simp [rung, h₁, h₂]
+  refine ⟨1, 1, X, Y, Z, (2 : ℂ) • 1, rfl, one_pos, hc, ⟨ladder⟩, ?_⟩
+  rw [casimir_scalar hc ladder]
+  norm_num
+
+end Multiplet
 
 /-- Special case `J = 0` of `lines_equally_spaced`, kept private to avoid duplicating the
 registered general statement. -/
