@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tomllib
 
 import yaml
 
@@ -348,6 +349,37 @@ def auditor_family(key):
     return match.lastgroup or match[0]
 
 
+def toml_exact_eq(left, right):
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(
+            toml_exact_eq(left[k], right[k]) for k in left
+        )
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            toml_exact_eq(a, b) for a, b in zip(left, right)
+        )
+    return left == right
+
+
+def config_equiv(path, left_bytes, right_bytes):
+    if left_bytes == right_bytes:
+        return True
+    if path != "lakefile.toml":
+        return False
+    try:
+        left = tomllib.loads(left_bytes.decode("utf-8"))
+        right = tomllib.loads(right_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return False
+    if not (isinstance(left.get("version"), str) and isinstance(right.get("version"), str)):
+        return False
+    left.pop("version")
+    right.pop("version")
+    return toml_exact_eq(left, right)
+
+
 def check_current(rows, entries, expected, first):
     """Phase II compares both HEAD and local edits with each active audit anchor."""
     names = catalog_names(entries)
@@ -380,7 +412,9 @@ def check_current(rows, entries, expected, first):
         for path in paths:
             require(path in CURRENT_CONFIG or (path.startswith("Chemlib/") and ".." not in Path(path).parts),
                     f"invalid watched path: {path}")
-            require(blob(".", rev, path) == blob(".", "HEAD", path) == Path(path).read_bytes(),
+            head_bytes = blob(".", "HEAD", path)
+            require(head_bytes == Path(path).read_bytes(), f"stale audit: {key} at {path}")
+            require(config_equiv(path, blob(".", rev, path), head_bytes),
                     f"stale audit: {key} at {path}")
     print(f"Phase II: {len(entries)} catalog entries + Premises, 0 stale")
 

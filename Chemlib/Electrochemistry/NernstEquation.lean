@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -91,6 +92,7 @@ theorem nernst_eq_standard_add_log_inv {E0 R T n F Q : ℝ} (hQ : 0 < Q) :
   rw [nernst, Real.log_div one_ne_zero hQ.ne', Real.log_one]
   ring
 
+@[simp, chemlib_simp]
 theorem nernst_at_unit_quotient {E0 R T n F : ℝ} : nernst E0 R T n F 1 = E0 := by
   simp [nernst]
 
@@ -98,6 +100,28 @@ theorem nernst_strictAntiOn {E0 R T n F : ℝ} (hRT : 0 < R * T) (hnF : 0 < n * 
     StrictAntiOn (nernst E0 R T n F) (Set.Ioi 0) := by
   intro x hx y _ hxy
   exact sub_lt_sub_left (mul_lt_mul_of_pos_left (Real.log_lt_log hx hxy) (div_pos hRT hnF)) E0
+
+@[gcongr]
+theorem nernst_le_nernst_of_E0 {E₁ E₂ R T n F Q : ℝ} (h : E₁ ≤ E₂) :
+    nernst E₁ R T n F Q ≤ nernst E₂ R T n F Q :=
+  sub_le_sub_right h _
+
+@[gcongr]
+theorem nernst_lt_nernst_of_E0 {E₁ E₂ R T n F Q : ℝ} (h : E₁ < E₂) :
+    nernst E₁ R T n F Q < nernst E₂ R T n F Q :=
+  sub_lt_sub_right h _
+
+@[gcongr]
+theorem nernst_le_nernst_of_Q {E0 R T n F Q₁ Q₂ : ℝ}
+    (hRT : 0 < R * T) (hnF : 0 < n * F) (hQ₁ : 0 < Q₁) (h : Q₁ ≤ Q₂) :
+    nernst E0 R T n F Q₂ ≤ nernst E0 R T n F Q₁ :=
+  (nernst_strictAntiOn hRT hnF).antitoneOn hQ₁ (hQ₁.trans_le h) h
+
+@[gcongr]
+theorem nernst_lt_nernst_of_Q {E0 R T n F Q₁ Q₂ : ℝ}
+    (hRT : 0 < R * T) (hnF : 0 < n * F) (hQ₁ : 0 < Q₁) (h : Q₁ < Q₂) :
+    nernst E0 R T n F Q₂ < nernst E0 R T n F Q₁ :=
+  nernst_strictAntiOn hRT hnF hQ₁ (hQ₁.trans h) h
 
 theorem nernst_hasDerivAt_log {E0 R T n F Q : ℝ} (hQ : 0 < Q) :
     HasDerivAt (nernst E0 R T n F) (-(R * T / (n * F)) / Q) Q := by
@@ -109,6 +133,23 @@ theorem nernst_slope_pos {R T n F : ℝ} (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) 
     0 < nernstSlope R T n F := by
   exact div_pos (mul_pos hR hT) (mul_pos hn hF)
 
+@[simp, chemlib_simp]
+theorem equilibriumConstantFromE0_zero (R T n F : ℝ) :
+    equilibriumConstantFromE0 0 R T n F = 1 := by
+  simp [equilibriumConstantFromE0]
+
+@[simp, chemlib_simp]
+theorem cellPotentialOfGibbs_zero (n F : ℝ) : cellPotentialOfGibbs 0 n F = 0 := by
+  simp [cellPotentialOfGibbs]
+
+@[gcongr]
+theorem equilibriumConstantFromE0_le_of_E0 {E₁ E₂ R T n F : ℝ}
+    (hRT : 0 < R * T) (hnF : 0 ≤ n * F) (h : E₁ ≤ E₂) :
+    equilibriumConstantFromE0 E₁ R T n F ≤ equilibriumConstantFromE0 E₂ R T n F := by
+  unfold equilibriumConstantFromE0
+  gcongr
+
+@[simp, chemlib_simp]
 theorem equilibrium_constant_from_E0 {E0 R T n F : ℝ} :
     Real.log (equilibriumConstantFromE0 E0 R T n F) = n * F * E0 / (R * T) := by
   exact Real.log_exp _

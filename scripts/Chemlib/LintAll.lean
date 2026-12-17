@@ -74,6 +74,8 @@ import Chemlib.MaterialsAndSolidState.AvramiKinetics
 import Chemlib.MaterialsAndSolidState.BornLandeLattice
 import Chemlib.MaterialsAndSolidState.DulongPetit
 import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+import Chemlib.Meta.Attributes
+import Chemlib.Meta.Positivity
 import Chemlib.Meta.Status
 import Chemlib.NuclearAndRadiochemistry.DecayChains
 import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability

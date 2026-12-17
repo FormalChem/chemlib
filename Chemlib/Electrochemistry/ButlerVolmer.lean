@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
 
 /-!
@@ -32,6 +34,36 @@ def bvForward (k0 alpha f eta : ℝ) := k0 * Real.exp (alpha * f * eta)
 
 /-- Reverse Butler–Volmer rate coefficient at overpotential `eta`. -/
 def bvReverse (k0 alpha f eta : ℝ) := k0 * Real.exp (-(1 - alpha) * f * eta)
+
+@[simp, chemlib_simp]
+theorem bvForward_zero_eta (k0 alpha f : ℝ) : bvForward k0 alpha f 0 = k0 := by
+  simp [bvForward]
+
+@[simp, chemlib_simp]
+theorem bvReverse_zero_eta (k0 alpha f : ℝ) : bvReverse k0 alpha f 0 = k0 := by
+  simp [bvReverse]
+
+@[simp, chemlib_simp]
+theorem bvForward_zero_k0 (alpha f eta : ℝ) : bvForward 0 alpha f eta = 0 := by
+  simp [bvForward]
+
+@[simp, chemlib_simp]
+theorem bvReverse_zero_k0 (alpha f eta : ℝ) : bvReverse 0 alpha f eta = 0 := by
+  simp [bvReverse]
+
+@[gcongr]
+theorem bvForward_le_bvForward_of_eta {k0 alpha f eta₁ eta₂ : ℝ}
+    (hk : 0 ≤ k0) (haf : 0 ≤ alpha * f) (h : eta₁ ≤ eta₂) :
+    bvForward k0 alpha f eta₁ ≤ bvForward k0 alpha f eta₂ :=
+  mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left h haf)) hk
+
+@[gcongr]
+theorem bvReverse_le_bvReverse_of_eta {k0 alpha f eta₁ eta₂ : ℝ}
+    (hk : 0 ≤ k0) (haf : 0 ≤ (1 - alpha) * f) (h : eta₂ ≤ eta₁) :
+    bvReverse k0 alpha f eta₁ ≤ bvReverse k0 alpha f eta₂ := by
+  apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) hk
+  rw [neg_mul]
+  exact mul_le_mul_of_nonpos_left h (neg_nonpos.mpr haf)
 
 theorem bvForward_pos {k0 : ℝ} (hk : 0 < k0) (alpha f eta : ℝ) :
     0 < bvForward k0 alpha f eta := mul_pos hk (Real.exp_pos _)
@@ -67,8 +99,13 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
 def bvCurrent (i0 alpha f eta : ℝ) : ℝ :=
   bvForward i0 alpha f eta - bvReverse i0 alpha f eta
 
+@[simp, chemlib_simp]
+theorem bvCurrent_zero_i0 (alpha f eta : ℝ) : bvCurrent 0 alpha f eta = 0 := by
+  simp [bvCurrent]
+
+@[simp, chemlib_simp]
 theorem bvCurrent_zero (i0 alpha f : ℝ) : bvCurrent i0 alpha f 0 = 0 := by
-  simp [bvCurrent, bvForward, bvReverse]
+  simp [bvCurrent]
 
 theorem bvCurrent_strictMono {i0 alpha f : ℝ} (hi : 0 < i0) (ha : 0 < alpha)
     (ha1 : alpha < 1) (hf : 0 < f) : StrictMono (bvCurrent i0 alpha f) := by
@@ -79,6 +116,18 @@ theorem bvCurrent_strictMono {i0 alpha f : ℝ} (hi : 0 < i0) (ha : 0 < alpha)
     (mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr
       (mul_lt_mul_of_neg_left hxy
         (mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr ha1)) hf))) hi)
+
+@[gcongr]
+theorem bvCurrent_le_bvCurrent_of_eta {i0 alpha f eta₁ eta₂ : ℝ}
+    (hi : 0 < i0) (ha : 0 < alpha) (ha1 : alpha < 1) (hf : 0 < f) (h : eta₁ ≤ eta₂) :
+    bvCurrent i0 alpha f eta₁ ≤ bvCurrent i0 alpha f eta₂ :=
+  (bvCurrent_strictMono hi ha ha1 hf).monotone h
+
+@[gcongr]
+theorem bvCurrent_lt_bvCurrent_of_eta {i0 alpha f eta₁ eta₂ : ℝ}
+    (hi : 0 < i0) (ha : 0 < alpha) (ha1 : alpha < 1) (hf : 0 < f) (h : eta₁ < eta₂) :
+    bvCurrent i0 alpha f eta₁ < bvCurrent i0 alpha f eta₂ :=
+  bvCurrent_strictMono hi ha ha1 hf h
 
 theorem bvCurrent_eq_zero_iff {i0 alpha f eta : ℝ} (hi : 0 < i0) (ha : 0 < alpha)
     (ha1 : alpha < 1) (hf : 0 < f) : bvCurrent i0 alpha f eta = 0 ↔ eta = 0 := by
