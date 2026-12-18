@@ -91,19 +91,19 @@ theorem sum_composition_eq_card [Fintype E] [DecidableEq E] [Fintype V]
 section Bonds
 
 /-- Bond multiplicity summed over all neighbors of an atom. -/
-def totalBondOrder [Fintype V] [DecidableEq V] (M : LabeledMolecularGraph E V)
+def totalBondOrder [Fintype V] (M : LabeledMolecularGraph E V)
     [DecidableRel M.graph.Adj] (v : V) : ℕ :=
   ∑ u ∈ M.graph.neighborFinset v, M.bondOrder s(v, u)
 
 /-- Bond multiplicity summed once per edge. -/
-def totalBondSum [Fintype V] [DecidableEq V] (M : LabeledMolecularGraph E V)
+def totalBondSum [Fintype V] (M : LabeledMolecularGraph E V)
     [DecidableRel M.graph.Adj] : ℕ := ∑ e ∈ M.graph.edgeFinset, M.bondOrder e
 
 /-- Multiplicity beyond the first bond on each edge. -/
-def excessBondOrder [Fintype V] [DecidableEq V] (M : LabeledMolecularGraph E V)
+def excessBondOrder [Fintype V] (M : LabeledMolecularGraph E V)
     [DecidableRel M.graph.Adj] : ℕ := ∑ e ∈ M.graph.edgeFinset, (M.bondOrder e - 1)
 
-variable [Fintype V] [DecidableEq V] (M : LabeledMolecularGraph E V)
+variable [Fintype V] (M : LabeledMolecularGraph E V)
   [DecidableRel M.graph.Adj]
 
 /-- Every neighbor contributes at least one unit of bond order. -/
@@ -113,6 +113,7 @@ theorem totalBondOrder_ge_degree (v : V) : M.graph.degree v ≤ totalBondOrder M
 
 /-- Counting oriented bonds by their source and then by their underlying edge. -/
 theorem bondOrder_handshaking : ∑ v, totalBondOrder M v = 2 * totalBondSum M := by
+  classical
   let w := fun d : M.graph.Dart => M.bondOrder d.edge
   calc
     _ = ∑ d, w d := by
@@ -161,21 +162,21 @@ end Bonds
 section Valence
 
 /-- Number of single-bonded hydrogens needed to fill all neutral valences. -/
-def implicitHydrogens [Fintype V] [DecidableEq V]
+def implicitHydrogens [Fintype V]
     (M : LabeledMolecularGraph OrganicElement V)
     [DecidableRel M.graph.Adj] : ℕ :=
   ∑ v, ((M.elem v).neutralValence - totalBondOrder M v)
 
 /-- Cycle rank of a connected skeleton plus the excess bond order. -/
-def degreeOfUnsaturation [Fintype V] [DecidableEq V]
+def degreeOfUnsaturation [Fintype V]
     (M : LabeledMolecularGraph OrganicElement V)
     [DecidableRel M.graph.Adj] : ℕ :=
   (M.graph.edgeFinset.card + 1 - Fintype.card V) + excessBondOrder M
 
-variable [Fintype V] [DecidableEq V] (M : LabeledMolecularGraph OrganicElement V)
+variable [Fintype V] (M : LabeledMolecularGraph OrganicElement V)
   [DecidableRel M.graph.Adj]
 
-omit [DecidableEq V] [DecidableRel M.graph.Adj] in
+omit [DecidableRel M.graph.Adj] in
 private theorem valence_count :
     (∑ v, (M.elem v).neutralValence) + composition M .H + composition M .halogen =
       2 * Fintype.card V + 2 * composition M .C + composition M .N := by
