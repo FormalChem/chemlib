@@ -41,8 +41,8 @@ Every figure below is reproducible from a clean checkout with the commands in
   conservation; `Chemlib.Structure.TetrahedralChirality` proves parity invariance and
   permutation inversion for tetrahedral stereochemistry;
   `Chemlib.StatisticalMechanics.EnsembleCore` develops the finite-state canonical ensemble
-  with partition function, free energy, entropy, and heat capacity; `BoltzmannGibbs` and
-  `HarmonicOscillatorEnsemble` are extended accordingly.
+  with partition function, mean energy, energy variance, free energy, and heat capacity;
+  `BoltzmannGibbs` and `HarmonicOscillatorEnsemble` are extended accordingly.
 - **On-demand automation and normalization lemmas**: `Chemlib.Meta.Automation` is imported
   explicitly and provides the `chemlib_auto` tactic while the root module `Chemlib.lean`
   stays empty, so downstream builds pay no extra cost; `Chemlib.Meta.Positivity` now has

@@ -32,7 +32,7 @@
 - **分子图、手性与统计系综核心**：`Chemlib.Structure.ChemicalGraph` 形式化元素标注多重图、
   键级握手与形式电荷守恒；`Chemlib.Structure.TetrahedralChirality` 证明四面体立体化学的
   奇偶不变性与排列反演；`Chemlib.StatisticalMechanics.EnsembleCore` 建立有限态正则系综，
-  涵盖配分函数、自由能、熵与热容；`BoltzmannGibbs` 与 `HarmonicOscillatorEnsemble` 同步增强。
+  涵盖配分函数、平均能量、能量方差、自由能与热容；`BoltzmannGibbs` 与 `HarmonicOscillatorEnsemble` 同步增强。
 - **按需自动化与规范化引理**：`Chemlib.Meta.Automation` 需显式导入，提供 `chemlib_auto`
   战术，同时根模块 `Chemlib.lean` 保持为空，确保下游零额外构建开销；`Chemlib.Meta.Positivity`
   扩展至 **20** 条 `@[positivity]` 规则；`DimensionalLaws`、`ChemicalPotential`、`ArrheniusLaw`、

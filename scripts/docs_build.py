@@ -20,6 +20,7 @@ EXTRA_PREMISE_STRUCTURES = {
     "IsSteadyCSTRBalance", "IsSteadyPFRProfile",
     "IsIdealElectrochemEquilibrium", "IsLinearizedSphericalPB", "IsRigidRotorMultiplet",
     "IsGrandEnsemble", "IsEuclideanInvariantEquilibrium",
+    "UnitScale", "LabeledMolecularGraph", "SummableEnsemble",
 }
 PREFERRED_WITNESSES = {
     "Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble": "isGrandEnsemble_witness",
@@ -39,10 +40,12 @@ PREFERRED_WITNESSES = {
     "Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance": "cocurrentBalance_witness",
     "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.Sector": "groundRotor_witness",
     "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.EnergyJet": "groundRotor_witness",
+    "Chemlib.Foundations.UnitSystems.UnitScale": "unitScale_nonempty",
+    "Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble": "summableEnsemble_nonempty",
 }
 LEDGER_BASE = "Chemlib/Foundations/Premises.lean"
 
-_STRUCTURE = re.compile(r"^(\s*)structure\s+([A-Za-z_][\w'.]*)")
+_STRUCTURE = re.compile(r"^(\s*)(?:@\[[^\]\n]+\]\s+)*structure\s+([A-Za-z_][\w'.]*)")
 _NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*$")
 _SECTION = re.compile(r"^(?:noncomputable\s+)?section(?:\s+[\w.]+)?\s*$")
 _END = re.compile(r"^end(?:\s+[\w.]+)?\s*$")
