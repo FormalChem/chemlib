@@ -3,11 +3,11 @@
 > Bilingual mirror: [中文版](zh-CN/SEMANTIC_AUDIT.md)
 
 This ledger records independent dual-blind semantic audits covering all **141 proved catalog entries** (2,677 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
-All historical `v0.5.0`, `v0.5.1`, `v0.6.0`, and `v0.7.0` records (anchored through `411d1287`) remain preserved verbatim below; the 51 new and updated `v0.8.0` records (5 new core modules, 10 upgraded modules, and 36 transitive downstream entries) are anchored to `3b34b02f` with full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance.
+All historical `v0.5.0`, `v0.5.1`, `v0.6.0`, and `v0.7.0` records (anchored through `411d1287`) remain preserved verbatim below; the `v0.8.0` records (5 new core modules, 10 upgraded modules, and 36 transitive downstream entries, plus the `SA-CORE-STRUCT-01-v2` lint-fix refresh at `52f7b616`) are anchored through `52f7b616` with full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance.
 
 ## Coverage Summary (`v0.8.0`)
 
-- **Latest anchor commit**: `3b34b02f90c9a6a81907a39b4ff07dd7d7cc73b0`
+- **Latest anchor commit**: `52f7b6167054c0505fe7f0798ab15444a5b6c52d`
 - **Previous release anchor (`v0.7.0`)**: `411d1287fca30006627d24632f687978ce0f7d24`
 - **Migration root (`v0.5.0`)**: `696e092a6e8635726713ac25f0e589c747c655e6` (origin `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, merged at `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`)
 - **Migration module map SHA-256** (`catalog/v05_module_map.json`): `878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
@@ -18480,4 +18480,59 @@ audited_declarations:
 - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.meanExcitation_anti
 - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_zero
 - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_neg
+```
+
+### `SA-CORE-STRUCT-01-v2` (Chemlib/Structure/ChemicalGraph.lean)
+
+```yaml
+record_id: SA-CORE-STRUCT-01-v2
+audit_kind: catalog_entry
+entry_id: CORE-STRUCT-01
+module: Chemlib/Structure/ChemicalGraph.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/StoichCore.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/ChemicalGraph.lean
+- Chemlib/Structure/DegreeSequences.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 52f7b6167054c0505fe7f0798ab15444a5b6c52d
+scope: v08_core_lint_fix_dual_blind_refresh
+derived_status: fresh
+supersedes: SA-CORE-STRUCT-01-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 52f7b6167054c0505fe7f0798ab15444a5b6c52d
+audited_declarations_count: 14
+audited_declarations:
+- Chemlib.Structure.ChemicalGraph.sum_composition_eq_card
+- Chemlib.Structure.ChemicalGraph.totalBondOrder_ge_degree
+- Chemlib.Structure.ChemicalGraph.bondOrder_handshaking
+- Chemlib.Structure.ChemicalGraph.sum_totalBondOrder_even
+- Chemlib.Structure.ChemicalGraph.totalBondSum_eq_card_add_excess
+- Chemlib.Structure.ChemicalGraph.nitrogen_rule_labeled
+- Chemlib.Structure.ChemicalGraph.twice_dbe_labeled
+- Chemlib.Structure.ChemicalGraph.stoichSubspace_eq_castReal_intStoich
+- Chemlib.Structure.ChemicalGraph.elementBalanced_of_species_iff
+- Chemlib.Structure.ChemicalGraph.element_conservation_on_stoichCore
+- Chemlib.Structure.ChemicalGraph.charge_conservation_on_compatClass
+- Chemlib.Structure.ChemicalGraph.waterGraph_composition
+- Chemlib.Structure.ChemicalGraph.waterGraph_valence_exact
+- Chemlib.Structure.ChemicalGraph.labeledMolecularGraph_nonempty
 ```
