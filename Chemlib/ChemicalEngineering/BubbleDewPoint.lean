@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.Attributes
 import Chemlib.Thermodynamics.ChemicalPotential
 
 /-!
@@ -33,6 +35,8 @@ namespace Chemlib.ChemicalEngineering.BubbleDewPoint
 
 open Chemlib.Thermodynamics
 open scoped BigOperators
+open Chemlib.Foundations.Premises (GasConstant ThermalState)
+
 noncomputable section
 
 /-- Normalized liquid and vapor compositions satisfying Raoult’s and Dalton’s laws. -/
@@ -97,6 +101,16 @@ structure IsIdealVLEFromChemicalPotential {ι : Type*} [Fintype ι]
 section PhaseEquilibrium
 
 variable {R T P : ℝ} {ref gas liq sat partialP x y : ι → ℝ}
+
+/-- The positive molar gas constant of the model. -/
+def IsIdealVLEFromChemicalPotential.toGasConstant
+    (h : IsIdealVLEFromChemicalPotential R T P ref gas liq sat partialP x y) : GasConstant :=
+  ⟨R, h.R_pos⟩
+
+/-- The absolute temperature and gas constant of the model. -/
+def IsIdealVLEFromChemicalPotential.toThermalState
+    (h : IsIdealVLEFromChemicalPotential R T P ref gas liq sat partialP x y) : ThermalState :=
+  ⟨⟨T, h.T_pos⟩, h.toGasConstant⟩
 
 /-- Construct a normalized model preserving every supplied pressure and composition. -/
 theorem modelAssumptions_of_chemicalPotential

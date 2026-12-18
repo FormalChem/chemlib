@@ -128,6 +128,36 @@ private lemma poly_pos (h : ModelAssumptions n β) (hx : 0 < x) : 0 < bindingPol
   rw [bindingPolynomial_expansion]
   exact sum_pos' (fun _ hi => weight_nonneg h hx hi) ⟨0, by simp, by simp [h.unbound]⟩
 
+private lemma weightedSum_scale (c : ℝ) (n : ℕ) (β f : ℕ → ℝ) (x : ℝ) :
+    weightedSum n (fun i => c * β i) f x = c * weightedSum n β f x := by
+  unfold weightedSum
+  rw [mul_sum]
+  exact sum_congr rfl fun i _ => by ring
+
+/-- A common coefficient factor scales the binding polynomial. -/
+theorem bindingPolynomial_scale (c : ℝ) (n : ℕ) (β : ℕ → ℝ) (x : ℝ) :
+    bindingPolynomial n (fun i => c * β i) x = c * bindingPolynomial n β x :=
+  weightedSum_scale c n β _ x
+
+/-- A nonzero common coefficient factor cancels in fractional occupancy. -/
+theorem fractionalOccupancy_scale {c : ℝ} (hc : c ≠ 0) (n : ℕ) (β : ℕ → ℝ) (x : ℝ) :
+    fractionalOccupancy n (fun i => c * β i) x = fractionalOccupancy n β x := by
+  unfold fractionalOccupancy meanOccupancy firstMomentSum
+  rw [bindingPolynomial_scale, weightedSum_scale, mul_div_mul_left _ _ hc]
+
+/-- At nonzero activity the first moment determines the polynomial derivative. -/
+theorem bindingPolynomial_hasDerivAt_firstMoment (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : x ≠ 0) :
+    HasDerivAt (bindingPolynomial n β) (firstMomentSum n β x / x) x := by
+  unfold bindingPolynomial firstMomentSum weightedSum
+  rw [sum_div]
+  apply HasDerivAt.fun_sum
+  intro i _
+  simp only [one_mul]
+  convert (hasDerivAt_pow i x).const_mul (β i) using 1
+  cases i with
+  | zero => simp
+  | succ j => simp [pow_succ]; field_simp
+
 private lemma weightedSum_deriv (n : ℕ) (β f : ℕ → ℝ) (hx : 0 < x) :
     HasDerivAt (weightedSum n β f) (weightedSum n β (fun i => f i * i) x / x) x := by
   unfold weightedSum

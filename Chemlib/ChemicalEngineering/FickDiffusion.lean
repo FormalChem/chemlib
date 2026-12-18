@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.ChemicalEngineering.Transport
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.Attributes
 import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
@@ -56,6 +58,8 @@ open Chemlib.Thermodynamics
 open Set
 open scoped BigOperators
 
+open Chemlib.Foundations.Premises (GasConstant ThermalState)
+
 noncomputable section
 
 /-- Boundary data, Fick's local law and steady flux conservation on a slab. -/
@@ -87,6 +91,16 @@ structure IsDiluteMobilityTransport (u R T L a b mu0 : ℝ) (c J : ℝ → ℝ) 
 section Mobility
 
 variable {u R T mu0 : ℝ} {c J : ℝ → ℝ}
+
+/-- The positive molar gas constant of the model. -/
+def IsDiluteMobilityTransport.toGasConstant {L a b : ℝ}
+    (h : IsDiluteMobilityTransport u R T L a b mu0 c J) : GasConstant :=
+  ⟨R, h.R_pos⟩
+
+/-- The absolute temperature and gas constant of the model. -/
+def IsDiluteMobilityTransport.toThermalState {L a b : ℝ}
+    (h : IsDiluteMobilityTransport u R T L a b mu0 c J) : ThermalState :=
+  ⟨⟨T, h.T_pos⟩, h.toGasConstant⟩
 
 /-- The derivative of log concentration cancels the concentration in the mobility law. -/
 theorem fick_of_chemicalPotential_gradient {x g : ℝ} (hc : 0 < c x) (hg : HasDerivAt c g x)
@@ -132,14 +146,27 @@ def affineConcentration (L a b x : ℝ) : ℝ := a + ((b - a) / L) * x
 /-- Flux obtained from the local Fick law on the affine solution with drop d. -/
 def slabFlux (D L d : ℝ) : ℝ := -D * deriv (affineConcentration L d 0) 0
 
+@[chemlib_simp] theorem affineConcentration_zero (L a b : ℝ) :
+    affineConcentration L a b 0 = a := by
+  simp [affineConcentration]
+
+@[chemlib_simp] theorem affineConcentration_length {L : ℝ} (hL : L ≠ 0) (a b : ℝ) :
+    affineConcentration L a b L = b := by
+  rw [affineConcentration, div_mul_cancel₀ _ hL, add_sub_cancel]
+
 private theorem affine_derivative (L a b x : ℝ) :
     HasDerivAt (affineConcentration L a b) ((b - a) / L) x := by
   unfold affineConcentration
   exact (((hasDerivAt_id x).const_mul ((b - a) / L)).const_add a).congr_deriv (mul_one _)
 
-private theorem slabFlux_eval (D L d : ℝ) : slabFlux D L d = D * d / L := by
+@[chemlib_simp] theorem slabFlux_eval (D L d : ℝ) : slabFlux D L d = D * d / L := by
   rw [slabFlux, (affine_derivative ..).deriv]
   ring
+
+@[gcongr] theorem slabFlux_le_slabFlux_of_drop_le {D L d₁ d₂ : ℝ}
+    (hD : 0 ≤ D) (hL : 0 ≤ L) (hd : d₁ ≤ d₂) : slabFlux D L d₁ ≤ slabFlux D L d₂ := by
+  rw [slabFlux_eval, slabFlux_eval]
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hd hD) hL
 
 private theorem increment_of_slope {f : ℝ → ℝ} {L x m : ℝ}
     (hc : ContinuousOn f (Icc 0 L)) (hd : ∀ t ∈ Ioo 0 L, HasDerivAt f m t)

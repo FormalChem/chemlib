@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Exercise CI failure paths without editing the working tree."""
+from contextlib import chdir
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -94,6 +97,7 @@ meta import Chemlib.C -- import Chemlib.Fake
         rejects(missing, audit.check_watch_set, a, paths - {missing}, graph)
     config_checks()
     active_checks()
+    migration_checks()
     manifest = b'{"name": "FormalChem", "packages": [{"rev": "original"}]}'
     expected = audit.replay("lake-manifest.json", manifest, {}, {})
     if expected != manifest.replace(b"FormalChem", b"chemlib"):
@@ -202,6 +206,104 @@ def active_checks():
         "Chemlib/A.lean", "Chemlib/B.lean"]
     assert list(audit.internal_imports("import Chemlib.A\n\nnamespace Chemlib.B\n")) == [
         "Chemlib/A.lean"]
+
+
+def migration_checks():
+    key = "SA-INFRA-Premises"
+    verdict = "verified_faithful"
+    configs = {"toolchain": "lean-toolchain", "lakefile": "lakefile.toml",
+               "manifest": "lake-manifest.json"}
+
+    def snapshot(version):
+        tag = f"v{version}"
+        packages = [{"name": "mathlib", "rev": "a" * 39 + str(version), "inputRev": tag},
+                    {"name": "other", "rev": "fixed"}]
+        return {"lean-toolchain": f"leanprover/lean4:{tag}\n".encode(),
+                "lakefile.toml": LAKEFILE.replace(b'rev = "v1"', f'name = "mathlib"\nrev = "{tag}"'.encode()),
+                "lake-manifest.json": json.dumps({"packages": packages}).encode(),
+                audit.INFRA: b"-- unchanged\n"}
+
+    def save(files, parent=None):
+        for name, data in files.items():
+            path = Path(name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        audit.git(".", "add", "-A")
+        tree = audit.git(".", "write-tree").decode().strip()
+        parents = ["-p", parent] if parent else []
+        rev = audit.git(".", "-c", "user.name=CI", "-c", "user.email=ci@example.org",
+                        "commit-tree", tree, *parents, "-m", "fixture").decode().strip()
+        audit.git(".", "update-ref", "HEAD", rev)
+        audit.blob.cache_clear()
+        return rev
+
+    def digest(data):
+        return None if data is None else hashlib.sha256(data).hexdigest()
+
+    def fixture(after):
+        rev = save(after, first)
+        row = dict(record_id="SA-MIGRATION-TOOLCHAIN-v1", audit_kind="migration",
+                   migration_type="toolchain", source_commit=first, migration_commit=rev,
+                   changed_files={})
+        for side, direction, files in (("before", "from", before), ("after", "to", after)):
+            for label, path in configs.items():
+                row[f"{label}_{side}_sha256"] = digest(files[path])
+            row[f"toolchain_{side}"] = files["lean-toolchain"].decode().strip()
+            package = json.loads(files["lake-manifest.json"])["packages"][0]
+            row[f"mathlib_{direction}_commit"] = package["rev"]
+            row[f"mathlib_{direction}_input_rev"] = package["inputRev"]
+        for path in (before.keys() | after.keys()) - audit.CURRENT_CONFIG:
+            if before.get(path) != after.get(path):
+                row["changed_files"][path] = dict(before_sha256=digest(before.get(path)),
+                                                  after_sha256=digest(after.get(path)))
+        return row
+
+    def replay(migration, anchor):
+        entry = dict(record_id=key + "-v1", entry_id=None, supersedes=None,
+                     audit_kind="infrastructure_module", module=audit.INFRA,
+                     watched_files=sorted(audit.CURRENT_CONFIG | {audit.INFRA}),
+                     audited_commit=anchor, verdict=verdict, audited_declarations=[],
+                     audited_declarations_count=0, auditors={"openai": verdict, "google": verdict})
+        text = "".join(f"```yaml\n{yaml.safe_dump(r)}```\n" for r in (entry, migration))
+        blocks = []
+        rows = audit.records(text, migration_blocks=blocks)
+        migrations = audit.validate_toolchain_migrations(blocks, first)
+        audit.check_current(rows, {}, {key: (None, None, set())}, first, migrations)
+
+    with tempfile.TemporaryDirectory() as folder, chdir(folder):
+        audit.git(".", "init", "-q")
+        before, after = snapshot(1), snapshot(2)
+        first = save(before)
+        good = fixture(after)
+        replay(good, first)
+        for label in configs:
+            field = f"{label}_after_sha256"
+            rejects(field, replay, dict(good, **{field: "0" * 64}), first)
+        for field in ("entry_id", "supersedes"):
+            rejects("invalid migration", replay, dict(good, **{field: None}), first)
+        rejects("migration version gap", replay, dict(good, record_id="SA-MIGRATION-TOOLCHAIN-v2"), first)
+        for path, old, new, error in (
+            ("lake-manifest.json", b"fixed", b"other", "unauthorized manifest"),
+            ("lake-manifest.json", b'"rev": "fixed"', b'"rev": "x", "rev": "fixed"', "duplicate manifest"),
+            ("lakefile.toml", b"false", b"true", "unauthorized lakefile"),
+        ):
+            bad = fixture(after | {path: after[path].replace(old, new)})
+            rejects(error, replay, bad, first)
+        rejects("empty migration", replay, fixture(before), first)
+
+        changed = after | {"README.md": b"notes", audit.INFRA: b"-- changed\n"}
+        migration = fixture(changed)
+        for path in migration["changed_files"]:
+            incomplete = migration["changed_files"].copy()
+            del incomplete[path]
+            rejects("incomplete changed_files", replay, dict(migration, changed_files=incomplete), first)
+        stale = f"stale audit: {key} at {audit.INFRA}"
+        rejects(stale, replay, migration, first)
+        replay(migration, migration["migration_commit"])
+        # Restoring the original bytes later cannot renew the old audit.
+        save(after, migration["migration_commit"])
+        rejects(stale, replay, migration, first)
+        audit.blob.cache_clear()
 
 
 def witness_checks():

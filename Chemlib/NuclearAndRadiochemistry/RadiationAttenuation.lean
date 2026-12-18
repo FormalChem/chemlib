@@ -62,6 +62,33 @@ theorem exponential_solves_balance {mu : ℝ} (hmu : 0 < mu) (incident : ℝ) :
   rw [profile]
   exact fun x _ => DecayChains.hasDerivAt_batemanN1 hmu incident x
 
+/-- Attenuation on the physical half-line, with a right derivative at the entrance. -/
+def AttenuatesWithin (mu : ℝ) (beam : ℝ → ℝ) : Prop :=
+  ∀ x ∈ Ici (0 : ℝ), HasDerivWithinAt beam (-mu * beam x) (Ici 0) x
+
+/-- The integrating factor determines the beam using only nonnegative depths. -/
+theorem intensity_eq_exponential_of_within {mu : ℝ} {beam : ℝ → ℝ} (h : AttenuatesWithin mu beam)
+    {x : ℝ} (hx : 0 ≤ x) : beam x = beam 0 * Real.exp (-(mu * x)) := by
+  let weighted := fun t => beam t * Real.exp (mu * t)
+  have hd (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt weighted 0 (Ici 0) t := by
+    have he : HasDerivAt (fun s : ℝ => Real.exp (mu * s)) (Real.exp (mu * t) * mu) t := by
+      simpa using ((hasDerivAt_id t).const_mul mu).exp
+    convert (h t ht).mul he.hasDerivWithinAt using 1
+    ring
+  have hc : weighted x = weighted 0 :=
+    constant_of_has_deriv_right_zero
+      (fun t ht => (hd t ht.1).continuousWithinAt.mono Icc_subset_Ici_self)
+      (fun t ht => (hd t ht.1).mono (Ici_subset_Ici.mpr ht.1)) x (right_mem_Icc.mpr hx)
+  simp only [weighted, mul_zero, Real.exp_zero, mul_one] at hc
+  rw [Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  exact hc
+
+/-- Unit entrance intensity gives the normalized transmission law. -/
+theorem normalized_intensity_eq_exp_of_within {mu : ℝ} {beam : ℝ → ℝ}
+    (h0 : beam 0 = 1) (h : AttenuatesWithin mu beam) {x : ℝ} (hx : 0 ≤ x) :
+    beam x = Real.exp (-(mu * x)) := by
+  rw [intensity_eq_exponential_of_within h hx, h0, one_mul]
+
 /-- The integrating factor is constant, fixing every solution by its entrance value. -/
 theorem intensity_eq_exponential {mu : ℝ} {beam : ℝ → ℝ} (h : Attenuates mu beam)
     {x : ℝ} (hx : 0 ≤ x) : beam x = beam 0 * Real.exp (-(mu * x)) := by

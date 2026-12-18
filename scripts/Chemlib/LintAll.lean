@@ -88,6 +88,7 @@ import Chemlib.OrganicAndInorganic.HammettEquation
 import Chemlib.OrganicAndInorganic.KineticIsotopeEffect
 import Chemlib.PolymerAndSoftMatter.FloryHuggins
 import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
+import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 import Chemlib.PolymerAndSoftMatter.OsmoticVirial
 import Chemlib.PolymerAndSoftMatter.StokesEinstein
 import Chemlib.PolymerAndSoftMatter.WettingCapillarity

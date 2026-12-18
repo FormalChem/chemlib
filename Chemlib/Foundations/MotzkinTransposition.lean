@@ -158,6 +158,20 @@ theorem gordan (A : Matrix I J ℝ) :
   simpa [Certificate] using
     motzkin_transposition A (0 : Matrix Empty J ℝ) (0 : Matrix Empty J ℝ)
 
+/-- Strictly downhill columns exist exactly in the absence of nonzero nonnegative cycles. -/
+theorem exists_strict_negative_iff_cycleFree (A : Matrix I J ℝ) :
+    (∃ μ : I → ℝ, ∀ j, ∑ i, A i j * μ i < 0) ↔
+      ∀ w : J → ℝ, (∀ j, 0 ≤ w j) → (∀ i, ∑ j, A i j * w j = 0) → ∀ j, w j = 0 := by
+  have alt := gordan (-Aᵀ)
+  simp only [neg_mulVec, Pi.neg_apply, neg_pos, transpose_neg, transpose_transpose,
+    neg_eq_zero] at alt
+  refine alt.trans ?_
+  constructor
+  · intro h w hw hz j
+    exact le_antisymm (le_of_not_gt fun hj => h ⟨w, hw, ⟨j, hj⟩, funext hz⟩) (hw j)
+  · rintro h ⟨w, hw, ⟨j, hj⟩, hz⟩
+    exact hj.ne' (h w hw (congrFun hz) j)
+
 /-- A kernel vector can cover a specified coordinate exactly when no
 nonnegative row-space vector is positive there. -/
 theorem coordinate_alternative (A : Matrix I J ℝ) (j : J) :

@@ -224,6 +224,10 @@ entries:
     - Chemlib.Kinetics.ReactionNetwork.massActionVF_eq_sum
     - Chemlib.Kinetics.ReactionNetwork.massActionVF_apply
     - Chemlib.Kinetics.ReactionNetwork.IsComplexBalanced.isPosEquilibrium
+    - Chemlib.Kinetics.monomial_zero
+    - Chemlib.Kinetics.monomial_one
+    - Chemlib.Kinetics.monomial_single
+    - Chemlib.Kinetics.ReactionNetwork.sourceFluxMap_apply
 - id: M1-Simplex
   title: Surface coverage simplices
   domain: SurfaceAndCatalysis
@@ -280,6 +284,9 @@ entries:
     declarations:
     - Chemlib.Dynamics.isGlobalForwardSolution_iff_ici
     - Chemlib.Dynamics.hornJacksonEnergy_nonneg
+    - Chemlib.Dynamics.IsForwardSolutionIci.apply_zero
+    - Chemlib.Dynamics.IsGlobalForwardSolution.apply_zero
+    - Chemlib.Dynamics.hornJacksonEnergy_self
 - id: M1-A3
   title: Open-system thermodynamics
   domain: Thermodynamics
@@ -679,6 +686,8 @@ entries:
     - Chemlib.Structure.MolecularGraph.even_closed_walk
     - Chemlib.Structure.MolecularGraph.C5_not_twoColorable
     - Chemlib.Structure.MolecularGraph.C6_twoColorable
+    - Chemlib.Structure.MolecularGraph.hydrogenCount_eq
+    - Chemlib.Structure.MolecularGraph.totalIHD_eq_of_isAcyclic
 - id: M3-VariationalPrinciple
   title: Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem
   domain: QuantumChemistry
@@ -1646,6 +1655,10 @@ entries:
     - Chemlib.ChemicalEngineering.FickDiffusion.fick_of_chemicalPotential_gradient
     - Chemlib.ChemicalEngineering.FickDiffusion.modelAssumptions_of_diluteMobilityTransport
     - Chemlib.ChemicalEngineering.FickDiffusion.isDiluteMobilityTransport_witness
+    - Chemlib.ChemicalEngineering.FickDiffusion.affineConcentration_zero
+    - Chemlib.ChemicalEngineering.FickDiffusion.affineConcentration_length
+    - Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_eval
+    - Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_le_slabFlux_of_drop_le
 - id: M4-W5-HenryLaw
   title: Henry's law and phase distribution coefficients
   domain: ChemicalEngineering
@@ -1837,6 +1850,11 @@ entries:
     - Chemlib.Electrochemistry.ElectrochemicalPotential.idealElectrochem_balance_iff
     - Chemlib.Electrochemistry.ElectrochemicalPotential.donnan_of_idealElectrochemEquilibrium
     - Chemlib.Electrochemistry.ElectrochemicalPotential.isIdealElectrochemEquilibrium_witness
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.electrochem_zero_potential
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.electrochem_zero_charge
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_self
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.donnanRatio_self
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.electrochem_le_electrochem_of_mu_le
 - id: M4-W5-FirstOrderRateLaws
   title: First-order rate laws, half-life and exponential decay
   domain: Kinetics
@@ -2124,6 +2142,8 @@ entries:
     - Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.two_layer_intensity
     - Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.multilayer_optical_depth
     - Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.modelAssumptions_nonempty
+    - Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential_of_within
+    - Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.normalized_intensity_eq_exp_of_within
 - id: M4-W6-RandomWalkDiffusion
   title: Random walk, Gaussian diffusion limit and the diffusion equation
   domain: StatisticalMechanics
@@ -2734,6 +2754,9 @@ entries:
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.bindingPolynomial_eq_grandPartition
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.meanOccupancy_eq_grandMean
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.occupancyVariance_eq_grandVariance
+    - Chemlib.Biochemistry.ProteinLigandBindingAdair.bindingPolynomial_scale
+    - Chemlib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_scale
+    - Chemlib.Biochemistry.ProteinLigandBindingAdair.bindingPolynomial_hasDerivAt_firstMoment
 - id: M4-W12-ImplicitSolvationContinuum
   title: 'Continuum implicit solvation: Born and generalised Born models'
   domain: ComputationalChemistry
@@ -3021,6 +3044,7 @@ entries:
     - Chemlib.Foundations.MotzkinTransposition.cone_separation
     - Chemlib.Foundations.MotzkinTransposition.relative_interior_iff
     - Chemlib.Foundations.MotzkinTransposition.strict_farkas_relative_interior
+    - Chemlib.Foundations.MotzkinTransposition.exists_strict_negative_iff_cycleFree
 - id: M4-W16-FowlerGuggenheim
   title: Fowler-Guggenheim mean-field lattice-gas isotherm
   domain: SurfaceAndCatalysis
@@ -3852,6 +3876,9 @@ entries:
     - Chemlib.Kinetics.DetailedBalance.triangle_closed_walks
     - Chemlib.Kinetics.DetailedBalance.triangle_consistent
     - Chemlib.Kinetics.DetailedBalance.triangle_inconsistent
+    - Chemlib.Kinetics.DetailedBalance.logCycle_iff_potential_matrix
+    - Chemlib.Kinetics.DetailedBalance.channelDetailedBalance_logRatio_sum
+    - Chemlib.Kinetics.DetailedBalance.channelDetailedBalance_cycle_product
 - id: M5-W34-VanTHoffEquation
   title: Van 't Hoff equation and the temperature response of equilibrium
   domain: Thermodynamics
@@ -4122,6 +4149,7 @@ entries:
     - Chemlib.Foundations.UnitSystems.atomicUnitScale_charge
     - Chemlib.Foundations.UnitSystems.atomicUnitScale_boltzmann
     - Chemlib.Foundations.UnitSystems.unitScale_nonempty
+    - Chemlib.Foundations.UnitSystems.toUnits_le_toUnits
 - id: CORE-STRUCT-01
   title: Element-labeled molecular graphs, valence, and stoichiometric conservation
   domain: Structure
@@ -4224,3 +4252,32 @@ entries:
     - Chemlib.Meta.Automation.henryPressure_si
     - Chemlib.Meta.Automation.weightedActivatedRate_pos
     - Chemlib.Meta.Automation.activatedArrhenius_zero_barriers
+- id: M5-W19-GaussianChainSpring
+  title: Entropic elasticity of a Gaussian chain
+  domain: PolymerAndSoftMatter
+  kind: core_library
+  path: Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+  status: proved
+  axioms: standard_only
+  notes: 'Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin correction at large extension, where the force diverges; the linear regime is r much less than the contour length. Reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2.'
+  verified_declarations:
+  - module: Chemlib.PolymerAndSoftMatter.GaussianChainSpring
+    declarations:
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.modelAssumptions_nonempty
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.density_pos
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.spherical_density
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.density_normalized
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.gaussian_mean_square
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.gaussian_matches_chain
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.multiplicity_eq
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.entropy_eq
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stretching_work
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stretching_work_pos
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.freeEnergy_hasDerivAt
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_eq
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_linear
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_decreases
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_hasDerivAt
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_deriv_pos
+    - Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_strictMono

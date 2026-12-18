@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Kinetics.MassAction
+import Chemlib.Meta.Attributes
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
@@ -45,6 +46,21 @@ def IsForwardSolutionIci : Prop :=
 /-- Functions represent forward trajectories up to agreement on the half-line. -/
 def IsGlobalForwardSolution : Prop :=
   IsForwardSolutionIci vf x₀ x ∧ ∀ t > 0, HasDerivAt x (vf (x t)) t
+
+-- The trajectory in the initial condition is arbitrary, so this rule is opt-in.
+set_option warning.simp.varHead false in
+omit [Fintype ι] in
+@[chemlib_simp] theorem IsForwardSolutionIci.apply_zero
+    {vf : (ι → ℝ) → (ι → ℝ)} {x₀ : ι → ℝ} {x : ℝ → ι → ℝ}
+    (h : IsForwardSolutionIci vf x₀ x) : x 0 = x₀ :=
+  h.1
+
+set_option warning.simp.varHead false in
+omit [Fintype ι] in
+@[chemlib_simp] theorem IsGlobalForwardSolution.apply_zero
+    {vf : (ι → ℝ) → (ι → ℝ)} {x₀ : ι → ℝ} {x : ℝ → ι → ℝ}
+    (h : IsGlobalForwardSolution vf x₀ x) : x 0 = x₀ :=
+  h.1.1
 
 omit [Fintype ι] in
 theorem isGlobalForwardSolution_iff_ici [Finite ι] :
@@ -91,6 +107,12 @@ def UniquelyGloballyConvergesTo (D : Set (ι → ℝ)) (vf : (ι → ℝ) → (�
 /-- Horn–Jackson relative entropy functional with reference state `xStar`. -/
 def hornJacksonEnergy (xStar x : ι → ℝ) : ℝ :=
   ∑ i, (x i * (Real.log (x i / xStar i) - 1) + xStar i)
+
+@[chemlib_simp] theorem hornJacksonEnergy_self {xStar : ι → ℝ} (hs : IsPos xStar) :
+    hornJacksonEnergy xStar xStar = 0 := by
+  apply Finset.sum_eq_zero
+  intro i _
+  simp [(hs i).ne']
 
 theorem hornJacksonEnergy_nonneg {xStar x : ι → ℝ} (hs : IsPos xStar) (hx : ∀ i, 0 ≤ x i) :
     0 ≤ hornJacksonEnergy xStar x := by
