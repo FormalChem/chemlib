@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalEquilibrium
 import Mathlib.Algebra.BigOperators.Fin
@@ -164,6 +165,47 @@ theorem reactionQuotient_equivalence_witness :
   · intro mu0 R T
     rw [hreal]
     exact ChemicalEquilibrium.reactionGibbs_eq ν mu0 a R T ha
+
+/-- Unit activity gives the standard chemical potential. -/
+@[simp, chemlib_simp]
+theorem chemicalPotential_one (mu0 R T : ℝ) : chemicalPotential mu0 R T 1 = mu0 := by
+  simp [chemicalPotential]
+
+/-- Equal standard potentials give unit partition constant. -/
+@[simp, chemlib_simp]
+theorem partitionConstant_self (R T mu0 : ℝ) : partitionConstant R T mu0 mu0 = 1 := by
+  simp [partitionConstant]
+
+/-- Zero stoichiometry gives unit reaction quotient. -/
+@[simp, chemlib_simp]
+theorem reactionQuotientInt_zero (a : ι → ℝ) : reactionQuotientInt a 0 = 1 := by
+  simp [reactionQuotientInt]
+
+/-- Identical products and reactants cancel for positive activities. -/
+@[simp, chemlib_simp]
+theorem reactionQuotientNatRatio_same (a : ι → ℝ) (ν : ι → ℕ) (ha : ∀ i, 0 < a i) :
+    reactionQuotientNatRatio a ν ν = 1 := by
+  unfold reactionQuotientNatRatio
+  exact div_self (Finset.prod_pos fun i _ => pow_pos (ha i) (ν i)).ne'
+
+/-- Chemical potential increases with positive activity. -/
+@[gcongr]
+theorem chemicalPotential_mono_activity {mu0 : ℝ} (hR : 0 ≤ R) (hT : 0 ≤ T)
+    (ha : 0 < aA) (hab : aA ≤ aB) :
+    chemicalPotential mu0 R T aA ≤ chemicalPotential mu0 R T aB :=
+  add_le_add le_rfl (mul_le_mul_of_nonneg_left (Real.log_le_log ha hab) (mul_nonneg hR hT))
+
+/-- Raising the standard potential of phase B increases the partition constant. -/
+@[gcongr]
+theorem partitionConstant_mono_muB0 {b : ℝ} (hR : 0 ≤ R) (hT : 0 ≤ T) (hb : muB0 ≤ b) :
+    partitionConstant R T muA0 muB0 ≤ partitionConstant R T muA0 b :=
+  Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (sub_le_sub hb le_rfl) (mul_nonneg hR hT))
+
+/-- Raising the standard potential of phase A decreases the partition constant. -/
+@[gcongr]
+theorem partitionConstant_anti_muA0 {a : ℝ} (hR : 0 ≤ R) (hT : 0 ≤ T) (ha : muA0 ≤ a) :
+    partitionConstant R T a muB0 ≤ partitionConstant R T muA0 muB0 :=
+  Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (sub_le_sub le_rfl ha) (mul_nonneg hR hT))
 
 end
 end Chemlib.Thermodynamics.ChemicalPotential

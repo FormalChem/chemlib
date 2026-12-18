@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -529,6 +530,37 @@ theorem firstPrinciples_arrhenius_witness :
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one
      A := 1, A_pos := zero_lt_one, Ea := 3, Ea_pos := by norm_num }⟩
+
+/-- With no activation barrier the rate equals the prefactor. -/
+@[simp, chemlib_simp]
+theorem arrhenius_zero_barrier (A R T : ℝ) : arrhenius A 0 R T = A := by
+  simp [arrhenius]
+
+/-- A vanishing prefactor gives zero rate. -/
+@[simp, chemlib_simp]
+theorem arrhenius_zero_prefactor (Ea R T : ℝ) : arrhenius 0 Ea R T = 0 := by
+  simp [arrhenius]
+
+/-- The rate increases with the prefactor. -/
+@[gcongr]
+theorem arrhenius_mono_prefactor {A B Ea R T : ℝ} (h : A ≤ B) :
+    arrhenius A Ea R T ≤ arrhenius B Ea R T :=
+  mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+
+/-- Increasing the activation barrier decreases the rate. -/
+@[gcongr]
+theorem arrhenius_anti_barrier {A E₁ E₂ R T : ℝ} (hA : 0 ≤ A) (hR : 0 ≤ R) (hT : 0 ≤ T)
+    (h : E₁ ≤ E₂) : arrhenius A E₂ R T ≤ arrhenius A E₁ R T :=
+  mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+    (neg_le_neg (div_le_div_of_nonneg_right h (mul_nonneg hR hT)))) hA
+
+/-- For a nonnegative barrier the rate increases with positive temperature. -/
+@[gcongr]
+theorem arrhenius_mono_temp {A Ea R T₁ T₂ : ℝ} (hA : 0 ≤ A) (hEa : 0 ≤ Ea)
+    (hR : 0 < R) (hT : 0 < T₁) (h : T₁ ≤ T₂) :
+    arrhenius A Ea R T₁ ≤ arrhenius A Ea R T₂ :=
+  mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg
+    (div_le_div_of_nonneg_left hEa (mul_pos hR hT) (mul_le_mul_of_nonneg_left h hR.le)))) hA
 
 end
 end Chemlib.Kinetics.ArrheniusLaw

@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.ButlerVolmer
@@ -202,6 +203,51 @@ theorem marcus_rate_eq_symmetric_bv_mul_gaussian (A R T η : ℝ) :
   ring
 
 end MarcusBarriers
+
+/-- At zero overpotential the current is the difference of the two branch values. -/
+@[simp, chemlib_simp]
+theorem netCurrent_zero_apply (jFwd jRev : ℝ → ℝ) :
+    netCurrent jFwd jRev 0 = jFwd 0 - jRev 0 := rfl
+
+/-- Equal forward and reverse branches give zero net current. -/
+@[simp, chemlib_simp]
+theorem netCurrent_self (j : ℝ → ℝ) (η : ℝ) : netCurrent j j η = 0 := by
+  simp [netCurrent]
+
+/-- A zero barrier leaves the prefactor unchanged. -/
+@[simp, chemlib_simp]
+theorem activatedRate_zero_barrier (A RT : ℝ) : activatedRate A 0 RT = A := by
+  simp [activatedRate]
+
+/-- A zero prefactor gives zero activated rate. -/
+@[simp, chemlib_simp]
+theorem activatedRate_zero_prefactor (dG RT : ℝ) : activatedRate 0 dG RT = 0 := by
+  simp [activatedRate]
+
+/-- Zero charge number gives zero inverse thermal voltage. -/
+@[simp, chemlib_simp]
+theorem inverseThermalVoltage_zero_n (F R T : ℝ) : inverseThermalVoltage 0 F R T = 0 := by
+  simp [inverseThermalVoltage]
+
+/-- Activated rate increases with the prefactor. -/
+@[gcongr]
+theorem activatedRate_mono_prefactor {A B dG RT : ℝ} (h : A ≤ B) :
+    activatedRate A dG RT ≤ activatedRate B dG RT :=
+  mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+
+/-- Increasing the barrier decreases the activated rate. -/
+@[gcongr]
+theorem activatedRate_anti_barrier {A G₁ G₂ RT : ℝ} (hA : 0 ≤ A) (hRT : 0 ≤ RT)
+    (h : G₁ ≤ G₂) : activatedRate A G₂ RT ≤ activatedRate A G₁ RT :=
+  mul_le_mul_of_nonneg_left
+    (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (neg_le_neg h) hRT)) hA
+
+/-- Inverse thermal voltage increases with charge number. -/
+@[gcongr]
+theorem inverseThermalVoltage_mono_n {n m F R T : ℝ} (hF : 0 ≤ F) (hR : 0 ≤ R)
+    (hT : 0 ≤ T) (h : n ≤ m) :
+    inverseThermalVoltage n F R T ≤ inverseThermalVoltage m F R T :=
+  div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h hF) (mul_nonneg hR hT)
 
 end
 end Chemlib.Electrochemistry.InterfaceKinetics

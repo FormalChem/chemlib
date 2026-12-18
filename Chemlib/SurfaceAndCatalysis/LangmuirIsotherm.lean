@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Topology.Order.Basic
@@ -407,6 +408,42 @@ theorem firstPrinciples_langmuir_witness :
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, one_pos, 1, one_pos, 1, one_pos, 1, one_pos⟩⟩
+
+/-- At zero pressure the surface is vacant. -/
+@[simp, chemlib_simp]
+theorem coverage_zero_pressure (K : ℝ) : coverage K 0 = 0 := by
+  simp [coverage]
+
+/-- A zero adsorption constant gives zero coverage. -/
+@[simp, chemlib_simp]
+theorem coverage_zero_K (p : ℝ) : coverage 0 p = 0 := by
+  simp [coverage]
+
+/-- No material is adsorbed at zero pressure. -/
+@[simp, chemlib_simp]
+theorem adsorbedAmount_zero_pressure (nMax K : ℝ) : adsorbedAmount nMax K 0 = 0 := by
+  simp [adsorbedAmount]
+
+/-- Coverage increases with pressure on the nonnegative half-line. -/
+@[gcongr]
+theorem coverage_mono_pressure {K p q : ℝ} (hK : 0 ≤ K) (hp : 0 ≤ p) (h : p ≤ q) :
+    coverage K p ≤ coverage K q := by
+  have hq := hp.trans h
+  unfold coverage
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  linarith only [mul_le_mul_of_nonneg_left h hK]
+
+/-- Coverage increases with the adsorption constant. -/
+@[gcongr]
+theorem coverage_mono_K {K L p : ℝ} (hp : 0 ≤ p) (hK : 0 ≤ K) (h : K ≤ L) :
+    coverage K p ≤ coverage L p := by
+  simpa only [coverage, mul_comm p] using coverage_mono_pressure hp hK h
+
+/-- Adsorbed amount increases with pressure for nonnegative capacity. -/
+@[gcongr]
+theorem adsorbedAmount_mono_pressure {nMax K p q : ℝ} (hn : 0 ≤ nMax) (hK : 0 ≤ K)
+    (hp : 0 ≤ p) (h : p ≤ q) : adsorbedAmount nMax K p ≤ adsorbedAmount nMax K q :=
+  mul_le_mul_of_nonneg_left (coverage_mono_pressure hK hp h) hn
 
 end
 end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm

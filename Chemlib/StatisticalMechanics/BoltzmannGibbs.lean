@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Algebra.BigOperators.Field
 
@@ -250,5 +251,44 @@ theorem heatCapacity_eq_derivT (t : ℝ) (E : ι → ℝ) (ht : 0 < t) :
   apply ((meanE_hasDerivAt (1 / t) E (one_div_pos.mpr ht)).comp t hinv).congr_deriv
   unfold heatCapacity
   ring
+
+omit [Nonempty ι] in
+/-- Equal levels contribute identical terms to the partition sum. -/
+@[simp, chemlib_simp]
+theorem Z_const (β c : ℝ) :
+    Z β (fun _ : ι => c) = Fintype.card ι * Real.exp (-(β * c)) := by
+  simp [Z]
+
+omit [Nonempty ι] in
+/-- A constant energy gives the uniform distribution. -/
+@[simp, chemlib_simp]
+theorem boltz_const (β c : ℝ) (i : ι) :
+    boltz β (fun _ => c) i = (Fintype.card ι : ℝ)⁻¹ := by
+  rw [boltz, Z_const, mul_comm (Fintype.card ι : ℝ), ← div_div,
+    div_self (Real.exp_pos _).ne', one_div]
+
+/-- The mean of a constant energy is that energy. -/
+@[simp, chemlib_simp]
+theorem meanE_const (β c : ℝ) : meanE β (fun _ : ι => c) = c := by
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := by positivity
+  simp [meanE, hn]
+
+/-- Equal levels have no energy fluctuations. -/
+@[simp, chemlib_simp]
+theorem varE_const (β c : ℝ) : varE β (fun _ : ι => c) = 0 := by
+  simp [varE]
+
+/-- The degeneracy of a common energy contributes a logarithmic entropy term. -/
+@[simp, chemlib_simp]
+theorem freeEnergy_const (β c : ℝ) (hβ : β ≠ 0) :
+    freeEnergy β (fun _ : ι => c) = c - Real.log (Fintype.card ι) / β := by
+  rw [freeEnergy, Z_const, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp]
+  field_simp
+  ring
+
+/-- A constant spectrum has zero heat capacity. -/
+@[simp, chemlib_simp]
+theorem heatCapacity_const (β c : ℝ) : heatCapacity β (fun _ : ι => c) = 0 := by
+  simp [heatCapacity]
 
 end Chemlib.StatisticalMechanics.BoltzmannGibbs

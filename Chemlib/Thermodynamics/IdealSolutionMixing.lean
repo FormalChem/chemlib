@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -457,6 +458,34 @@ theorem firstPrinciples_idealSolution_witness :
   · simp [gibbsMixing, hx, N, Fin.sum_univ_two]
     ring
   · norm_num [totalPressure, raoultPressure, hx, pStar, Fin.sum_univ_two]
+
+/-- A single component contributes no entropy of mixing. -/
+@[simp, chemlib_simp]
+theorem entropyMixing_single (R : ℝ) (N : Fin 1 → ℝ) : entropyMixing R N = 0 := by
+  by_cases h : N 0 = 0
+  · simp [entropyMixing, h]
+  · simp [entropyMixing, moleFraction, div_self h]
+
+/-- A single component contributes no Gibbs energy of mixing. -/
+@[simp, chemlib_simp]
+theorem gibbsMixing_single (R T : ℝ) (N : Fin 1 → ℝ) : gibbsMixing R T N = 0 := by
+  by_cases h : N 0 = 0
+  · simp [gibbsMixing, h]
+  · simp [gibbsMixing, moleFraction, div_self h]
+
+/-- At fixed composition Gibbs energy of mixing decreases with temperature. -/
+@[gcongr]
+theorem gibbsMixing_anti_temp {T₁ T₂ : ℝ} (hR : 0 ≤ R) (hN : ∀ i, 0 < N i)
+    (h : T₁ ≤ T₂) : gibbsMixing R T₂ N ≤ gibbsMixing R T₁ N :=
+  mul_le_mul_of_nonpos_right (mul_le_mul_of_nonneg_left h hR)
+    (Finset.sum_nonpos fun i _ => log_term_nonpos hN ⟨i, hN i⟩ i)
+
+/-- At fixed composition total pressure increases with the pure vapor pressures. -/
+@[gcongr]
+theorem totalPressure_mono_pStar {p q : Fin n → ℝ} (hN : ∀ i, 0 ≤ N i) (h : p ≤ q) :
+    totalPressure p N ≤ totalPressure q N :=
+  Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (h i)
+    (div_nonneg (hN i) (Finset.sum_nonneg fun j _ => hN j))
 
 end
 end Chemlib.Thermodynamics.IdealSolutionMixing

@@ -80,6 +80,12 @@ entries:
     - Chemlib.Meta.Positivity.butlerVolmer_branches_pos_by_positivity
     - Chemlib.Meta.Positivity.nernstSlope_and_equilibriumConstant_pos_by_positivity
     - Chemlib.Meta.Positivity.composite_chemistry_pos_by_positivity
+    - Chemlib.Meta.Positivity.dimScale_pos_by_positivity
+    - Chemlib.Meta.Positivity.partitionZ_pos_by_positivity
+    - Chemlib.Meta.Positivity.prob_pos_by_positivity
+    - Chemlib.Meta.Positivity.excitationPartition_pos_by_positivity
+    - Chemlib.Meta.Positivity.inverseThermalVoltage_pos_by_positivity
+    - Chemlib.Meta.Positivity.activatedRate_pos_by_positivity
 - id: CORE-FOUND-01
   title: SI quantities, dimensions and defining constants
   domain: Foundations
@@ -179,6 +185,13 @@ entries:
     - Chemlib.Foundations.DimensionalLaws.arrheniusRate_pos
     - Chemlib.Foundations.DimensionalLaws.nernstPotential_value
     - Chemlib.Foundations.DimensionalLaws.nernstPotential_at_one
+    - Chemlib.Foundations.DimensionalLaws.molarActivationRatio_eq_particleEnergy
+    - Chemlib.Foundations.DimensionalLaws.molarThermalEnergy_pos
+    - Chemlib.Foundations.DimensionalLaws.langmuirCoverage_value
+    - Chemlib.Foundations.DimensionalLaws.langmuirCoverage_pos
+    - Chemlib.Foundations.DimensionalLaws.langmuirAdsorbed_value
+    - Chemlib.Foundations.DimensionalLaws.henryConstantQ_value
+    - Chemlib.Foundations.DimensionalLaws.henryConstantQ_pos
 - id: M1-Network
   title: Finite reaction networks
   domain: Kinetics
@@ -712,6 +725,12 @@ entries:
     - Chemlib.StatisticalMechanics.BoltzmannGibbs.logZ_second_deriv
     - Chemlib.StatisticalMechanics.BoltzmannGibbs.freeEnergy_eq_energy_sub_entropy
     - Chemlib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_eq_derivT
+    - Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_const
+    - Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz_const
+    - Chemlib.StatisticalMechanics.BoltzmannGibbs.meanE_const
+    - Chemlib.StatisticalMechanics.BoltzmannGibbs.varE_const
+    - Chemlib.StatisticalMechanics.BoltzmannGibbs.freeEnergy_const
+    - Chemlib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_const
 - id: M3-IdealGasAndEnsembles
   title: Sackur-Tetrode entropy, Gibbs paradox, adiabats, Carnot bound and grand ensemble
   domain: StatisticalMechanics
@@ -769,6 +788,10 @@ entries:
     - Chemlib.Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium
     - Chemlib.Thermodynamics.IdealSolutionMixing.firstPrinciples_idealSolution_witness
     - Chemlib.Thermodynamics.IdealSolutionMixing.modelAssumptions_nonempty
+    - Chemlib.Thermodynamics.IdealSolutionMixing.entropyMixing_single
+    - Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_single
+    - Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_anti_temp
+    - Chemlib.Thermodynamics.IdealSolutionMixing.totalPressure_mono_pStar
 - id: M4-W1-ArrheniusLaw
   title: Arrhenius rate law monotonicity, curvature inflection and two-temperature inversion
   domain: Kinetics
@@ -803,6 +826,11 @@ entries:
     - Chemlib.Kinetics.ArrheniusLaw.kramers_barrier_activation_energy
     - Chemlib.Kinetics.ArrheniusLaw.firstPrinciples_arrhenius_witness
     - Chemlib.Kinetics.ArrheniusLaw.modelAssumptions_nonempty
+    - Chemlib.Kinetics.ArrheniusLaw.arrhenius_zero_barrier
+    - Chemlib.Kinetics.ArrheniusLaw.arrhenius_zero_prefactor
+    - Chemlib.Kinetics.ArrheniusLaw.arrhenius_mono_prefactor
+    - Chemlib.Kinetics.ArrheniusLaw.arrhenius_anti_barrier
+    - Chemlib.Kinetics.ArrheniusLaw.arrhenius_mono_temp
 - id: M4-W1-SpinHalf
   title: Pauli spin-half algebra, coordinate-axis spectra, and Bloch sphere surjection
   domain: QuantumChemistry
@@ -890,6 +918,12 @@ entries:
     - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_eq_boltzmann_site
     - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.firstPrinciples_langmuir_witness
     - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.modelAssumptions_nonempty
+    - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_zero_pressure
+    - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_zero_K
+    - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.adsorbedAmount_zero_pressure
+    - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_mono_pressure
+    - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_mono_K
+    - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.adsorbedAmount_mono_pressure
 - id: M4-W1-NernstEquation
   title: Nernst equation, equilibrium constant relation and Gibbs temperature-pressure coefficients
   domain: Electrochemistry
@@ -3894,6 +3928,13 @@ entries:
     - Chemlib.Thermodynamics.ChemicalPotential.log_reactionQuotientNatRatio
     - Chemlib.Thermodynamics.ChemicalPotential.phaseEquilibrium_witness
     - Chemlib.Thermodynamics.ChemicalPotential.reactionQuotient_equivalence_witness
+    - Chemlib.Thermodynamics.ChemicalPotential.chemicalPotential_one
+    - Chemlib.Thermodynamics.ChemicalPotential.partitionConstant_self
+    - Chemlib.Thermodynamics.ChemicalPotential.reactionQuotientInt_zero
+    - Chemlib.Thermodynamics.ChemicalPotential.reactionQuotientNatRatio_same
+    - Chemlib.Thermodynamics.ChemicalPotential.chemicalPotential_mono_activity
+    - Chemlib.Thermodynamics.ChemicalPotential.partitionConstant_mono_muB0
+    - Chemlib.Thermodynamics.ChemicalPotential.partitionConstant_anti_muA0
 - id: M6-W1-InterfaceKinetics
   title: Electrode interface kinetics core, linear-barrier Butler-Volmer, and Marcus parabolic reduction
   domain: Electrochemistry
@@ -3920,6 +3961,14 @@ entries:
     - Chemlib.Electrochemistry.InterfaceKinetics.marcus_electrochemical_ratio
     - Chemlib.Electrochemistry.InterfaceKinetics.marcus_barrier_linearization_remainder
     - Chemlib.Electrochemistry.InterfaceKinetics.marcus_rate_eq_symmetric_bv_mul_gaussian
+    - Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_zero_apply
+    - Chemlib.Electrochemistry.InterfaceKinetics.netCurrent_self
+    - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_zero_barrier
+    - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_zero_prefactor
+    - Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_zero_n
+    - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_mono_prefactor
+    - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_anti_barrier
+    - Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_mono_n
 - id: M6-W1-Occupancy
   title: Multi-species site occupancy core on the coverage simplex
   domain: SurfaceAndCatalysis
@@ -3986,6 +4035,10 @@ entries:
     - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.zpeMeanEnergy_eq
     - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.meanOccupation_hasDerivAt_fluctuation
     - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_eq_sinh
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.excitationPartition_anti
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.meanExcitation_anti
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_zero
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_neg
 - id: M6-W3-PhaseCoexistence
   title: Local coexistence of two phases of a pure substance
   domain: Thermodynamics
@@ -4032,3 +4085,142 @@ entries:
     - Chemlib.StatisticalMechanics.GrandCanonical.mean_monotone_coord
     - Chemlib.StatisticalMechanics.GrandCanonical.boltzmann_specialization
     - Chemlib.StatisticalMechanics.GrandCanonical.isGrandEnsemble_witness
+- id: CORE-FOUND-03
+  title: Unit scaling homomorphisms and chemical unit systems
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/UnitSystems.lean
+  status: proved
+  axioms: standard_only
+  notes: Defines positive base-dimension unit scalings, dimensional scaling homomorphism laws, algebraic and calculus conversion theorems, exact 2019 SI chemical unit constants, and parameterized atomic units.
+  verified_declarations:
+  - module: Chemlib.Foundations.UnitSystems
+    declarations:
+    - Chemlib.Foundations.UnitSystems.dimScale_pos
+    - Chemlib.Foundations.UnitSystems.dimScale_zero
+    - Chemlib.Foundations.UnitSystems.dimScale_base
+    - Chemlib.Foundations.UnitSystems.dimScale_si
+    - Chemlib.Foundations.UnitSystems.dimScale_add
+    - Chemlib.Foundations.UnitSystems.dimScale_neg
+    - Chemlib.Foundations.UnitSystems.dimScale_sub
+    - Chemlib.Foundations.UnitSystems.dimScale_smul
+    - Chemlib.Foundations.UnitSystems.dimScale_mul_scale
+    - Chemlib.Foundations.UnitSystems.dimScale_inv_scale
+    - Chemlib.Foundations.UnitSystems.toUnits_ofUnits
+    - Chemlib.Foundations.UnitSystems.ofUnits_toUnits
+    - Chemlib.Foundations.UnitSystems.toUnits_si
+    - Chemlib.Foundations.UnitSystems.toUnits_cast
+    - Chemlib.Foundations.UnitSystems.toUnits_add
+    - Chemlib.Foundations.UnitSystems.toUnits_smul
+    - Chemlib.Foundations.UnitSystems.toUnits_mul
+    - Chemlib.Foundations.UnitSystems.toUnits_div
+    - Chemlib.Foundations.UnitSystems.toUnits_strictMono
+    - Chemlib.Foundations.UnitSystems.hasDerivAt_toUnits
+    - Chemlib.Foundations.UnitSystems.intervalIntegral_toUnits
+    - Chemlib.Foundations.UnitSystems.eV_mul_avogadro_eq_faraday
+    - Chemlib.Foundations.UnitSystems.atomicUnitScale_energy
+    - Chemlib.Foundations.UnitSystems.atomicUnitScale_charge
+    - Chemlib.Foundations.UnitSystems.atomicUnitScale_boltzmann
+    - Chemlib.Foundations.UnitSystems.unitScale_nonempty
+- id: CORE-STRUCT-01
+  title: Element-labeled molecular graphs, valence, and stoichiometric conservation
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/ChemicalGraph.lean
+  status: proved
+  axioms: standard_only
+  notes: Defines element-labeled molecular graphs with bond orders and formal charges, proves bond-order handshaking, the nitrogen rule, degree of unsaturation, and bridges molecular compositions to Stoichiometry.ElementBalanced and ReactionNetwork conservation.
+  verified_declarations:
+  - module: Chemlib.Structure.ChemicalGraph
+    declarations:
+    - Chemlib.Structure.ChemicalGraph.sum_composition_eq_card
+    - Chemlib.Structure.ChemicalGraph.totalBondOrder_ge_degree
+    - Chemlib.Structure.ChemicalGraph.bondOrder_handshaking
+    - Chemlib.Structure.ChemicalGraph.sum_totalBondOrder_even
+    - Chemlib.Structure.ChemicalGraph.totalBondSum_eq_card_add_excess
+    - Chemlib.Structure.ChemicalGraph.nitrogen_rule_labeled
+    - Chemlib.Structure.ChemicalGraph.twice_dbe_labeled
+    - Chemlib.Structure.ChemicalGraph.stoichSubspace_eq_castReal_intStoich
+    - Chemlib.Structure.ChemicalGraph.elementBalanced_of_species_iff
+    - Chemlib.Structure.ChemicalGraph.element_conservation_on_stoichCore
+    - Chemlib.Structure.ChemicalGraph.charge_conservation_on_compatClass
+    - Chemlib.Structure.ChemicalGraph.waterGraph_composition
+    - Chemlib.Structure.ChemicalGraph.waterGraph_valence_exact
+    - Chemlib.Structure.ChemicalGraph.labeledMolecularGraph_nonempty
+- id: CORE-STRUCT-02
+  title: Tetrahedral orientation, chiral sign, and ligand-orbit symmetry
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/TetrahedralChirality.lean
+  status: proved
+  axioms: standard_only
+  notes: Formalizes tetrahedral determinant orientation, reflection reversal, even-permutation invariance, orbit-stabilizer symmetry, and achirality under duplicate ligand labels.
+  verified_declarations:
+  - module: Chemlib.Structure.TetrahedralChirality
+    declarations:
+    - Chemlib.Structure.TetrahedralChirality.orient_perm
+    - Chemlib.Structure.TetrahedralChirality.orient_eq_diffDet
+    - Chemlib.Structure.TetrahedralChirality.orient_reflection
+    - Chemlib.Structure.TetrahedralChirality.orient_perm_iff_even
+    - Chemlib.Structure.TetrahedralChirality.chiralSign_wellDefined
+    - Chemlib.Structure.TetrahedralChirality.chiralSign_swap
+    - Chemlib.Structure.TetrahedralChirality.achiral_even_is_planar
+    - Chemlib.Structure.TetrahedralChirality.orient_eq_zero_of_affine_dependent
+    - Chemlib.Structure.TetrahedralChirality.orbit_stabilizer_general
+    - Chemlib.Structure.TetrahedralChirality.orbit_stabilizer_label_preserving
+    - Chemlib.Structure.TetrahedralChirality.achiral_of_duplicate_ligand_label
+    - Chemlib.Structure.TetrahedralChirality.regularTetrahedron_orient_ne_zero
+- id: CORE-STATMECH-01
+  title: Unified discrete and countable canonical ensembles
+  domain: StatisticalMechanics
+  kind: core_library
+  path: Chemlib/StatisticalMechanics/EnsembleCore.lean
+  status: proved
+  axioms: standard_only
+  notes: Provides a unified summable canonical ensemble abstraction covering both finite Boltzmann-Gibbs systems and countable harmonic oscillators, proving energy-shift invariance, independent subsystem factorization, and partition-ratio bridges to ChemicalPotential.
+  verified_declarations:
+  - module: Chemlib.StatisticalMechanics.EnsembleCore
+    declarations:
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ_pos
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob_pos
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.tsum_prob_eq_one
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.energyVariance_nonneg
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacity_nonneg
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob_ratio_eq_exp
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.energyVariance_eq_secondMoment_sub_sq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ_shift
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob_shift
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.freeEnergy_shift
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.energyVariance_shift
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacity_shift
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ_prod
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.freeEnergy_prod
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.meanEnergy_prod
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_partitionZ_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_prob_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_meanEnergy_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_varE_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_freeEnergy_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_heatCapacity_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofHarmonicOscillator_partitionZ_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofHarmonicOscillator_meanEnergy_eq
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionConstant_of_freeEnergy_diff
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.phaseEquilibrium_activity_ratio_eq_partitionZ_ratio
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.summableEnsemble_nonempty
+- id: CORE-META-04
+  title: Opt-in domain automation entrypoint and chemlib_auto tactic
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/Automation.lean
+  status: proved
+  axioms: standard_only
+  notes: Re-exports Chemlib dimensional, positivity, simp, and gcongr automation across core physical chemistry modules and provides the chemlib_auto tactic without populating the empty Chemlib root facade.
+  verified_declarations:
+  - module: Chemlib.Meta.Automation
+    declarations:
+    - Chemlib.Meta.Automation.scaledHenryConstant_pos
+    - Chemlib.Meta.Automation.adsorptionLoading_dimension
+    - Chemlib.Meta.Automation.activatedArrhenius_mono
+    - Chemlib.Meta.Automation.henryPressure_si
+    - Chemlib.Meta.Automation.weightedActivatedRate_pos
+    - Chemlib.Meta.Automation.activatedArrhenius_zero_barriers

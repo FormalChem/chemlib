@@ -8,6 +8,9 @@ import Chemlib.Foundations.Units
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.Kinetics.FirstOrderRateLaws
 import Chemlib.Thermodynamics.ClapeyronEquation
+import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+import Chemlib.ChemicalEngineering.HenryLaw
+import Chemlib.Meta.Positivity
 
 /-!
 # Dimensional forms of scalar chemical laws
@@ -33,6 +36,7 @@ import Chemlib.Thermodynamics.ClapeyronEquation
 namespace Chemlib.Foundations.DimensionalLaws
 
 open Chemlib.Foundations.Units
+open Chemlib.SurfaceAndCatalysis Chemlib.ChemicalEngineering
 open Chemlib.Kinetics Chemlib.Electrochemistry Chemlib.Thermodynamics
 open Chemlib.Thermodynamics.PhaseCoexistence
 
@@ -80,6 +84,8 @@ theorem idealGas_of_idealVapourAt {ph : Phases} {p : ℝ → ℝ}
 def henryPressure (H : Quantity Pressure) (x : Quantity Dimensionless) : Quantity Pressure :=
   Quantity.cast (add_zero Pressure) (H * x)
 
+/-- Henry pressure is the product of the constant and the mole fraction. -/
+@[simp, chemlib_simp]
 theorem henryPressure_value (H : Quantity Pressure) (x : Quantity Dimensionless) :
     (henryPressure H x).value = H.value * x.value := rfl
 
@@ -135,12 +141,89 @@ theorem molarActivationRatio_eq_particle (E : Quantity Energy) (T : Quantity (ba
     E.value / (boltzmannConstant.value * T.value)
   rw [gasConstant_value_eq, mul_assoc, mul_div_mul_left _ _ avogadroConstant_pos.ne']
 
+/-- Convert molar energy to energy per particle using the Avogadro constant. -/
+def particleEnergy (Ea : Quantity MolarEnergy) : Quantity Energy :=
+  Quantity.cast (by dim_eq) (Ea / avogadroConstant)
+
+/-- Changing both energy scales from molar to particle units preserves the exponent. -/
+theorem molarActivationRatio_eq_particleEnergy (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) :
+    molarActivationRatio Ea T = particleActivationRatio (particleEnergy Ea) T := by
+  rw [← molarActivationRatio_eq_particle]
+  congr 1
+  apply Quantity.ext
+  exact (mul_div_cancel₀ Ea.value avogadroConstant_pos.ne').symm
+
+/-- The gas constant converts positive absolute temperature into positive molar energy. -/
+theorem molarThermalEnergy_pos {T : Quantity (base .temperature)} (hT : 0 < T) :
+    0 < molarThermalEnergy T := by
+  rw [Quantity.pos_iff] at hT
+  change 0 < gasConstant.value * T.value
+  positivity
+
+/-- Langmuir affinity obtained from adsorption and desorption rate constants. -/
+def langmuirKOfRates (ka : Quantity AdsorptionRateConst) (kd : Quantity Frequency) :
+    Quantity InversePressure :=
+  Quantity.cast (by dim_eq) (ka / kd)
+
+/-- Fraction of occupied sites at pressure `p`. -/
+def langmuirCoverage (K : Quantity InversePressure) (p : Quantity Pressure) :
+    Quantity Dimensionless :=
+  let loading : Quantity Dimensionless := Quantity.cast (by dim_eq) (K * p)
+  Quantity.cast (by dim_eq) (loading / (Quantity.one + loading))
+
+/-- The fractional occupancy agrees with the scalar isotherm. -/
+@[simp, chemlib_simp]
+theorem langmuirCoverage_value (K : Quantity InversePressure) (p : Quantity Pressure) :
+    (langmuirCoverage K p).value = LangmuirIsotherm.coverage K.value p.value := rfl
+
+/-- Positive affinity and pressure give positive occupancy. -/
+theorem langmuirCoverage_pos {K : Quantity InversePressure} {p : Quantity Pressure}
+    (hK : 0 < K) (hp : 0 < p) : 0 < langmuirCoverage K p := by
+  rw [Quantity.pos_iff] at hK hp ⊢
+  rw [langmuirCoverage_value]
+  positivity
+
+/-- Adsorbed amount for a monolayer capacity of `nMax`. -/
+def langmuirAdsorbed (nMax : Quantity (base .amount)) (K : Quantity InversePressure)
+    (p : Quantity Pressure) : Quantity (base .amount) :=
+  Quantity.cast (add_zero _) (nMax * langmuirCoverage K p)
+
+/-- The adsorbed amount agrees with the scalar capacity law. -/
+@[simp, chemlib_simp]
+theorem langmuirAdsorbed_value (nMax : Quantity (base .amount)) (K : Quantity InversePressure)
+    (p : Quantity Pressure) :
+    (langmuirAdsorbed nMax K p).value =
+      LangmuirIsotherm.adsorbedAmount nMax.value K.value p.value := rfl
+
+/-- Henry constant in the pressure per unit mole fraction convention. -/
+def henryConstantQ (T : Quantity (base .temperature)) (pRef : Quantity Pressure)
+    (gas liq : Quantity MolarEnergy) : Quantity Pressure :=
+  let exponent := Quantity.cast molarEnergy_sub_molarEnergy ((liq - gas) / molarThermalEnergy T)
+  Quantity.cast (add_zero _) (pRef * Quantity.exp exponent)
+
+/-- The pressure scale agrees with the scalar Henry constant. -/
+@[simp, chemlib_simp]
+theorem henryConstantQ_value (T : Quantity (base .temperature)) (pRef : Quantity Pressure)
+    (gas liq : Quantity MolarEnergy) :
+    (henryConstantQ T pRef gas liq).value =
+      HenryLaw.henryConstant gasConstant.value T.value pRef.value gas.value liq.value := rfl
+
+/-- Positive reference pressure gives a positive Henry constant. -/
+theorem henryConstantQ_pos (T : Quantity (base .temperature)) {pRef : Quantity Pressure}
+    (hp : 0 < pRef) (gas liq : Quantity MolarEnergy) : 0 < henryConstantQ T pRef gas liq := by
+  rw [Quantity.pos_iff] at hp ⊢
+  rw [henryConstantQ_value]
+  positivity
+
 /-- A first-order prefactor gives a first-order Arrhenius rate. -/
 def arrheniusRate (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (T : Quantity (base .temperature)) : Quantity Frequency :=
   Quantity.cast (add_zero Frequency)
     (A * (⟨Real.exp (-(molarActivationRatio Ea T).value)⟩ : Quantity Dimensionless))
 
+/-- The rate magnitude agrees with the scalar Arrhenius law. -/
+@[simp, chemlib_simp]
 theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (T : Quantity (base .temperature)) :
     (arrheniusRate A Ea T).value =
@@ -181,6 +264,8 @@ def nernstPotential (E₀ : Quantity ElectricPotential) (T : Quantity (base .tem
     (n Q : Quantity Dimensionless) : Quantity ElectricPotential :=
   E₀ - (Real.log Q.value / n.value) • thermalPotential T
 
+/-- The potential magnitude agrees with the scalar Nernst equation. -/
+@[simp, chemlib_simp]
 theorem nernstPotential_value (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
     (n Q : Quantity Dimensionless) :
     (nernstPotential E₀ T n Q).value =
