@@ -54,6 +54,10 @@ def base (b : BaseDimension) : Dimension := fun i => if i = b then 1 else 0
 @[chemlib_dim] def Pressure : Dimension := base .mass - base .length - 2 • base .time
 /-- Inverse time. -/
 @[chemlib_dim] def Frequency : Dimension := -base .time
+/-- Reciprocal pressure, as in an adsorption equilibrium constant. -/
+@[chemlib_dim] def InversePressure : Dimension := -Pressure
+/-- Adsorption frequency per unit pressure. -/
+@[chemlib_dim] def AdsorptionRateConst : Dimension := Frequency - Pressure
 /-- Volume per amount of substance. -/
 @[chemlib_dim] def MolarVolume : Dimension := Volume - base .amount
 /-- Amount of substance per volume. -/
@@ -109,7 +113,8 @@ def cast (h : d = e) (q : Quantity d) : Quantity e :=
   have _ := h
   ⟨q.value⟩
 
-@[simp] theorem cast_value (h : d = e) (q : Quantity d) : (cast h q).value = q.value := rfl
+@[simp, chemlib_simp] theorem cast_value (h : d = e) (q : Quantity d) :
+    (cast h q).value = q.value := rfl
 
 theorem value_injective : Function.Injective (Quantity.value (d := d)) :=
   fun _ _ h => Quantity.ext h
@@ -179,16 +184,21 @@ def valueOrderIso (d : Dimension) : Quantity d ≃o ℝ where
 @[chemlib_simp] theorem pos_iff (x : Quantity d) : 0 < x ↔ 0 < x.value := Iff.rfl
 @[chemlib_simp] theorem nonneg_iff (x : Quantity d) : 0 ≤ x ↔ 0 ≤ x.value := Iff.rfl
 
-@[simp] theorem zero_value : (0 : Quantity d).value = 0 := rfl
-@[simp] theorem neg_value (x : Quantity d) : (-x).value = -x.value := rfl
-@[simp] theorem smul_value (r : ℝ) (x : Quantity d) : (r • x).value = r * x.value := rfl
-@[simp] theorem nsmul_value (n : ℕ) (x : Quantity d) : (n • x).value = n • x.value := rfl
-@[simp] theorem zsmul_value (n : ℤ) (x : Quantity d) : (n • x).value = n • x.value := rfl
-@[simp] theorem add_value (x y : Quantity d) : (x + y).value = x.value + y.value := rfl
-@[simp] theorem sub_value (x y : Quantity d) : (x - y).value = x.value - y.value := rfl
-@[simp] theorem mul_value (x : Quantity d) (y : Quantity e) :
+@[simp, chemlib_simp] theorem zero_value : (0 : Quantity d).value = 0 := rfl
+@[simp, chemlib_simp] theorem neg_value (x : Quantity d) : (-x).value = -x.value := rfl
+@[simp, chemlib_simp] theorem smul_value (r : ℝ) (x : Quantity d) :
+    (r • x).value = r * x.value := rfl
+@[simp, chemlib_simp] theorem nsmul_value (n : ℕ) (x : Quantity d) :
+    (n • x).value = n • x.value := rfl
+@[simp, chemlib_simp] theorem zsmul_value (n : ℤ) (x : Quantity d) :
+    (n • x).value = n • x.value := rfl
+@[simp, chemlib_simp] theorem add_value (x y : Quantity d) :
+    (x + y).value = x.value + y.value := rfl
+@[simp, chemlib_simp] theorem sub_value (x y : Quantity d) :
+    (x - y).value = x.value - y.value := rfl
+@[simp, chemlib_simp] theorem mul_value (x : Quantity d) (y : Quantity e) :
     (x * y).value = x.value * y.value := rfl
-@[simp] theorem div_value (x : Quantity d) (y : Quantity e) :
+@[simp, chemlib_simp] theorem div_value (x : Quantity d) (y : Quantity e) :
     (x / y).value = x.value / y.value := rfl
 
 theorem add_sub_cancel (x y : Quantity d) : x + y - y = x :=
@@ -221,13 +231,17 @@ def exp (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.exp x.v
 /-- Natural logarithm of a dimensionless quantity. -/
 def log (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.log x.value⟩
 
-@[simp] theorem one_value : one.value = 1 := rfl
-@[simp] theorem inv_value (x : Quantity d) : x.inv.value = x.value⁻¹ := rfl
-@[simp] theorem pow_value (x : Quantity d) (n : ℕ) : (x.pow n).value = x.value ^ n := rfl
-@[simp] theorem zpow_value (x : Quantity d) (n : ℤ) : (x.zpow n).value = x.value ^ n := rfl
-@[simp] theorem abs_value (x : Quantity d) : x.abs.value = |x.value| := rfl
-@[simp] theorem exp_value (x : Quantity Dimensionless) : x.exp.value = Real.exp x.value := rfl
-@[simp] theorem log_value (x : Quantity Dimensionless) : x.log.value = Real.log x.value := rfl
+@[simp, chemlib_simp] theorem one_value : one.value = 1 := rfl
+@[simp, chemlib_simp] theorem inv_value (x : Quantity d) : x.inv.value = x.value⁻¹ := rfl
+@[simp, chemlib_simp] theorem pow_value (x : Quantity d) (n : ℕ) :
+    (x.pow n).value = x.value ^ n := rfl
+@[simp, chemlib_simp] theorem zpow_value (x : Quantity d) (n : ℤ) :
+    (x.zpow n).value = x.value ^ n := rfl
+@[simp, chemlib_simp] theorem abs_value (x : Quantity d) : x.abs.value = |x.value| := rfl
+@[simp, chemlib_simp] theorem exp_value (x : Quantity Dimensionless) :
+    x.exp.value = Real.exp x.value := rfl
+@[simp, chemlib_simp] theorem log_value (x : Quantity Dimensionless) :
+    x.log.value = Real.log x.value := rfl
 
 theorem exp_pos (x : Quantity Dimensionless) : 0 < Quantity.exp x := Real.exp_pos x.value
 

@@ -57,6 +57,7 @@ import Chemlib.Foundations.MotzkinTransposition
 import Chemlib.Foundations.PerronFrobenius
 import Chemlib.Foundations.Premises
 import Chemlib.Foundations.Stoichiometry
+import Chemlib.Foundations.UnitSystems
 import Chemlib.Foundations.Units
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.Kinetics.CollisionTheory
@@ -75,6 +76,7 @@ import Chemlib.MaterialsAndSolidState.BornLandeLattice
 import Chemlib.MaterialsAndSolidState.DulongPetit
 import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 import Chemlib.Meta.Attributes
+import Chemlib.Meta.Automation
 import Chemlib.Meta.Positivity
 import Chemlib.Meta.Status
 import Chemlib.NuclearAndRadiochemistry.DecayChains
@@ -105,6 +107,7 @@ import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.Equipartition
 import Chemlib.StatisticalMechanics.GrandCanonical
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
@@ -114,9 +117,11 @@ import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 import Chemlib.Structure.AdjacencySpectrum
 import Chemlib.Structure.BurnsideOrbits
+import Chemlib.Structure.ChemicalGraph
 import Chemlib.Structure.DegreeSequences
 import Chemlib.Structure.MolecularGraph
 import Chemlib.Structure.SachsTheorem
+import Chemlib.Structure.TetrahedralChirality
 import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir

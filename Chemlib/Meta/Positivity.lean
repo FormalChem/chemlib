@@ -13,14 +13,18 @@ import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.ChemicalEngineering.HenryLaw
 import Chemlib.Electrochemistry.ButlerVolmer
 import Chemlib.Electrochemistry.NernstEquation
+import Chemlib.Foundations.UnitSystems
+import Chemlib.StatisticalMechanics.EnsembleCore
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+import Chemlib.Electrochemistry.InterfaceKinetics
 
 /-!
 # Positivity of quantities and chemical expressions
 
 ## ModelAssumptions
 
-- **Premise structure**: Sign hypotheses are local to each expression. The partition sum
-  requires a nonempty finite state space.
+- **Premise structure**: Sign hypotheses are local to each expression. Partition sums use nonempty
+  state spaces with finite or summable weights.
 - **Physical idealizations**: The extensions use the real-valued laws as defined.
 - **Validity regime**: The sign rules apply wherever the stated algebraic hypotheses hold.
 - **Failure modes**: A vanishing prefactor can prevent strict positivity. An empty state
@@ -36,6 +40,10 @@ open Chemlib.Foundations.Units Chemlib.Thermodynamics.ChemicalPotential
 open Chemlib.Kinetics.ArrheniusLaw Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.ChemicalEngineering.HenryLaw
 open Chemlib.Electrochemistry Chemlib.Electrochemistry.NernstEquation
+
+open Chemlib.Foundations.UnitSystems Chemlib.StatisticalMechanics.EnsembleCore
+open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+open Chemlib.Electrochemistry.InterfaceKinetics
 
 private theorem Z_pos_of_nonempty {ι : Type*} [Fintype ι] [Nonempty ι]
     (β : ℝ) (E : ι → ℝ) : 0 < Z β E :=
@@ -264,6 +272,115 @@ meta def evalBoltzmannBoltz : PositivityExt where
         assertInstancesCommute
         pure (.positive q(@boltz_pos_of_nonempty $ι $inst $ne $β $E $i))
       | _, _, _ => pure .none
+
+/-- Determine the sign of `dimScale`. -/
+@[positivity Chemlib.Foundations.UnitSystems.dimScale _ _]
+meta def evalDimScale : PositivityExt where
+  eval {u α} _ pα? e :=
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(dimScale $v $d) =>
+        assertInstancesCommute
+        pure (.positive q(dimScale_pos $v $d))
+      | _, _, _ => pure .none
+
+/-- Determine the sign of `partitionZ`. -/
+@[positivity Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ _]
+meta def evalPartitionZ : PositivityExt where
+  eval {u α} _ pα? e :=
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@SummableEnsemble.partitionZ $ι $β $E) =>
+        assertInstancesCommute
+        pure (.positive q(@SummableEnsemble.partitionZ_pos $ι $β $E))
+      | _, _, _ => pure .none
+
+/-- Determine the sign of `prob`. -/
+@[positivity Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob _ _]
+meta def evalProb : PositivityExt where
+  eval {u α} _ pα? e :=
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@SummableEnsemble.prob $ι $β $E $i) =>
+        assertInstancesCommute
+        pure (.positive q(@SummableEnsemble.prob_pos $ι $β $E $i))
+      | _, _, _ => pure .none
+
+/-- Determine the sign of `excitationPartition`. -/
+@[positivity Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.excitationPartition _]
+meta def evalExcitationPartition : PositivityExt where
+  eval {u α} _ pα? e :=
+    match pα? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(excitationPartition $x) =>
+        let some hx := (← core q(inferInstance) (some q(inferInstance)) x).toPositive
+          | return .none
+        assertInstancesCommute
+        pure (.positive q(excitationPartition_pos $hx))
+      | _, _, _ => pure .none
+
+/-- Determine the sign of `inverseThermalVoltage`. -/
+@[positivity Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage _ _ _ _]
+meta def evalInverseThermalVoltage : PositivityExt where
+  eval {u α} z pα? e :=
+    match pα? with
+    | none => pure .none
+    | some po => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(inverseThermalVoltage $n $F $R $T) =>
+        evalFormula z po e q($n * $F / ($R * $T))
+      | _, _, _ => pure .none
+
+/-- Determine the sign of `activatedRate`. -/
+@[positivity Chemlib.Electrochemistry.InterfaceKinetics.activatedRate _ _ _]
+meta def evalActivatedRate : PositivityExt where
+  eval {u α} z pα? e :=
+    match pα? with
+    | none => pure .none
+    | some po => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(activatedRate $A $g $rt) =>
+        evalFormula z po e q($A * Real.exp (-$g / $rt))
+      | _, _, _ => pure .none
+
+/-- Every coherent dimension scale is positive. -/
+theorem dimScale_pos_by_positivity (u : UnitScale) (d : Dimension) :
+    0 < dimScale u d := by positivity
+
+/-- Summable weights on a nonempty ensemble have positive total mass. -/
+theorem partitionZ_pos_by_positivity {ι : Type*} {β : ℝ} (E : SummableEnsemble ι β) :
+    0 < E.partitionZ := by positivity
+
+/-- Each state has positive normalized weight. -/
+theorem prob_pos_by_positivity {ι : Type*} {β : ℝ} (E : SummableEnsemble ι β) (i : ι) :
+    0 < E.prob i := by positivity
+
+/-- Positive excitation spacing gives a positive oscillator partition sum. -/
+theorem excitationPartition_pos_by_positivity {x : ℝ} (hx : 0 < x) :
+    0 < excitationPartition x := by positivity
+
+/-- Positive electrochemical parameters give positive inverse thermal voltage. -/
+theorem inverseThermalVoltage_pos_by_positivity {n F R T : ℝ}
+    (hn : 0 < n) (hF : 0 < F) (hR : 0 < R) (hT : 0 < T) :
+    0 < inverseThermalVoltage n F R T := by positivity
+
+/-- A positive prefactor suffices for a positive activated rate. -/
+theorem activatedRate_pos_by_positivity {A : ℝ} (hA : 0 < A) (g rt : ℝ) :
+    0 < activatedRate A g rt := by positivity
 
 /-- All six SI constants have positive numerical values. -/
 theorem siConstants_pos_by_positivity :

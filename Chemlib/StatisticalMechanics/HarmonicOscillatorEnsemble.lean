@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -163,6 +164,37 @@ theorem singleModeHeatCapacity_eq_sinh {x : ℝ} (hx : 0 < x) :
   rw [hs, hdouble, exp_add, ← sq]
   field_simp [hd]
   ring
+
+/-- Increasing the positive reduced spacing decreases the excitation partition sum. -/
+@[gcongr]
+theorem excitationPartition_anti {x₁ x₂ : ℝ} (hx : 0 < x₁) (h : x₁ ≤ x₂) :
+    excitationPartition x₂ ≤ excitationPartition x₁ := by
+  rw [excitationPartition_eq (hx.trans_le h), excitationPartition_eq hx]
+  exact inv_anti₀ (sub_pos.mpr (exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)))
+    (sub_le_sub_left (exp_le_exp.mpr (neg_le_neg h)) _)
+
+/-- The mean excitation number decreases with positive reduced spacing. -/
+@[gcongr]
+theorem meanExcitation_anti {x₁ x₂ : ℝ} (hx : 0 < x₁) (h : x₁ ≤ x₂) :
+    meanOccupation x₂ ≤ meanOccupation x₁ := by
+  rw [meanOccupation_eq (hx.trans_le h), meanOccupation_eq hx]
+  exact one_div_le_one_div_of_le (sub_pos.mpr (one_lt_exp_iff.mpr hx))
+    (sub_le_sub (exp_le_exp.mpr h) le_rfl)
+
+/-- The totalized heat capacity formula evaluates to zero at zero spacing. -/
+@[simp, chemlib_simp]
+theorem singleModeHeatCapacity_zero : singleModeHeatCapacity 0 = 0 := by
+  simp [singleModeHeatCapacity]
+
+/-- The heat capacity formula is even in the reduced spacing. -/
+@[simp, chemlib_simp]
+theorem singleModeHeatCapacity_neg (x : ℝ) :
+    singleModeHeatCapacity (-x) = singleModeHeatCapacity x := by
+  rw [singleModeHeatCapacity, singleModeHeatCapacity, exp_neg, neg_sq,
+    show (exp x)⁻¹ - 1 = -(exp x - 1) / exp x by field_simp; ring,
+    div_pow, neg_sq, div_div_eq_mul_div]
+  congr 1
+  field_simp
 
 end
 
