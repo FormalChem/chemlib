@@ -161,6 +161,54 @@ theorem logCycle_iff_potential :
     simpa only [dotProduct, hu, mul_comm] using
       (dot_stoich N u v).symm.trans (by rw [hv, dotProduct_zero])
 
+/-- Reaction data admit species potentials exactly when all cycle sums vanish. -/
+theorem logCycle_iff_potential_matrix {I J : Type*} [Fintype I] [Fintype J]
+    (A : J → I → ℝ) (g : J → ℝ) :
+    (∃ μ : I → ℝ, ∀ j, g j = ∑ i, A j i * μ i) ↔
+      ∀ w : J → ℝ, (∀ i, ∑ j, w j * A j i = 0) → ∑ j, w j * g j = 0 := by
+  classical
+  constructor
+  · rintro ⟨μ, hμ⟩ w hw
+    simp only [hμ, Finset.mul_sum, ← mul_assoc]
+    rw [Finset.sum_comm]
+    simp only [← Finset.sum_mul, hw, zero_mul, Finset.sum_const_zero]
+  · intro h
+    have hg : dotProductEquiv ℝ J g ∈ (ReactionNetwork.columnMap A).ker.dualAnnihilator := by
+      apply (Submodule.mem_dualAnnihilator _).mpr
+      intro w hw
+      change g ⬝ᵥ w = 0
+      rw [dotProduct_comm]
+      apply h w
+      change (∑ j, w j • A j) = 0 at hw
+      intro i
+      simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] using congrFun hw i
+    rw [← LinearMap.range_dualMap_eq_dualAnnihilator_ker] at hg
+    obtain ⟨f, hf⟩ := hg
+    obtain ⟨μ, rfl⟩ := (dotProductEquiv ℝ I).surjective f
+    refine ⟨μ, fun j => ?_⟩
+    have he := LinearMap.congr_fun hf (Pi.single j 1)
+    change μ ⬝ᵥ ReactionNetwork.columnMap A (Pi.single j 1) = g ⬝ᵥ Pi.single j 1 at he
+    rw [ReactionNetwork.columnMap_single, dotProduct_single_one, dotProduct_comm] at he
+    exact he.symm
+
+/-- Along a weighted reaction path, the log rate ratio depends only on net conversion. -/
+theorem channelDetailedBalance_logRatio_sum {rev : R → R} {k : Rates R} {x : S → ℝ}
+    (h : N.IsChannelDetailedBalanced rev k x) (hk : PosRates k) (w : R → ℝ) :
+    ∑ r, w r * Real.log (k r / k (rev r)) =
+      dotProduct (Real.log ∘ x) (∑ r, w r • N.rxnVec r) := by
+  let pairs : R → RatePair := fun r => ⟨k r, k (rev r), hk r, hk (rev r)⟩
+  have hb : Balanced N pairs x := ⟨h.1, fun r => (h.2.2 r).2.2⟩
+  change ∑ r, w r * logConstant pairs r = dotProduct _ (stoichMap N w)
+  rw [dot_stoich]
+  exact Finset.sum_congr rfl fun r _ => congrArg (w r * ·) ((balanced_iff_log N pairs h.1).mp hb r)
+
+/-- A balanced cycle has zero weighted sum of log forward-to-reverse rate ratios. -/
+theorem channelDetailedBalance_cycle_product {rev : R → R} {k : Rates R} {x : S → ℝ}
+    (h : N.IsChannelDetailedBalanced rev k x) (hk : PosRates k) (w : R → ℝ)
+    (hw : ∑ r, w r • N.rxnVec r = 0) :
+    ∑ r, w r * Real.log (k r / k (rev r)) = 0 := by
+  rw [channelDetailedBalance_logRatio_sum N h hk w, hw, dotProduct_zero]
+
 theorem logCycle_iff_productCycle : LogCycleCondition N k ↔ ProductCycleCondition N k := by
   have eqn (v : R → ℝ) : Real.log (∏ r, equilibriumConstant (k r) ^ v r) =
       dotProduct (logConstant k) v := by

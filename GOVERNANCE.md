@@ -146,6 +146,11 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
    - Empirical correlations and phenomenological models explicitly state their applicability
      window, unit conventions, and limitations; all five Stage 1 blocking rubrics pass without
      `block`.
+   - The module participates in an explicit cross-module or downstream consumption chain: it is
+     genuinely reused within `Chemlib.*` or consumed by `FormalChem.*`, rather than standing as an
+     isolated formalization of a single problem with no dependent consumers.
+   - The module exposes a reusable, general abstract interface. Empirical or fitted models that
+     lack such an interface remain in `FormalChem/FormalChem` and are not admitted to `chemlib`.
 
 6. **Mathlib Standard Linter Compliance (Zero Warnings)**
    - The module builds cleanly with `weak.linter.mathlibStandardSet = true`,
@@ -191,7 +196,10 @@ foundational module contributed directly to the core, follows this five-step pro
 1. **Self-check in `FormalChem/FormalChem` against all seven criteria above.** The module passes
    the two-model-family dual-blind audit (zero `needs_revision`, zero `stale`), kernel and axiom
    purity, downward closure, explicit premises with non-vacuity witnesses, first-principles
-   honesty, strict linter compliance, and full CI with catalog synchronization.
+   honesty, strict linter compliance, and full CI with catalog synchronization. It also confirms
+   that the module has an explicit cross-module or downstream consumption chain in `Chemlib.*` or
+   `FormalChem.*` and exposes a reusable, general abstract interface; empirical or fitted models
+   without such an interface stay in `FormalChem/FormalChem` and are not promoted.
 2. **Open a promotion PR into `chemlib`.** Move the module to `Chemlib/<Domain>/<Module>.lean`,
    rewrite its namespace to `Chemlib.<Domain>.*`, add it to `scripts/Chemlib/LintAll.lean`, and
    register it in `formalization.yaml` with a non-self-referential dual-commit

@@ -43,7 +43,24 @@ def blob(repo, rev, path):
     return git(repo, "cat-file", "blob", f"{rev}:{path}")
 
 
-def record_history(text, *, legacy_origin=False):
+def is_ancestor(repo, older, newer):
+    result = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", older, newer],
+                            stderr=subprocess.PIPE)
+    if result.returncode in (0, 1):
+        return result.returncode == 0
+    raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
+
+
+def migration_version(row):
+    rid = row["record_id"]
+    match = re.fullmatch(r"SA-MIGRATION-TOOLCHAIN-v([1-9]\d*)", rid)
+    require(match and row.get("audit_kind") == "migration"
+            and row.get("migration_type") == "toolchain"
+            and "entry_id" not in row and "supersedes" not in row, f"invalid migration: {rid}")
+    return int(match[1])
+
+
+def record_history(text, *, legacy_origin=False, migration_blocks=None):
     """Index all versions before validating predecessors, regardless of block order."""
     history, seen = {}, set()
     for block in re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", text, re.M | re.S):
@@ -52,6 +69,11 @@ def record_history(text, *, legacy_origin=False):
         version = re.fullmatch(r"(SA-.+)-v([1-9]\d*)", rid)
         require(version and rid not in seen, f"invalid or duplicate record {rid}")
         seen.add(rid)
+        if rid.startswith("SA-MIGRATION-"):
+            migration_version(row)
+            if migration_blocks is not None:
+                migration_blocks.append(row)
+            continue
         require("entry_id" in row, f"missing entry_id: {rid}")
         entry = row["entry_id"]
         if entry is None:
@@ -78,8 +100,8 @@ def record_history(text, *, legacy_origin=False):
     return history
 
 
-def records(text, *, legacy_origin=False, expected=None, first=None):
-    history = record_history(text, legacy_origin=legacy_origin)
+def records(text, *, legacy_origin=False, expected=None, first=None, migration_blocks=None):
+    history = record_history(text, legacy_origin=legacy_origin, migration_blocks=migration_blocks)
     if expected is not None:
         for key in expected:
             require(key in history, f"missing origin record: {key}")
@@ -380,7 +402,88 @@ def config_equiv(path, left_bytes, right_bytes):
     return toml_exact_eq(left, right)
 
 
-def check_current(rows, entries, expected, first):
+def unique_entries(pairs):
+    result = dict(pairs)
+    require(len(result) == len(pairs), "duplicate manifest key")
+    return result
+
+
+def mathlib_entry(config, field):
+    items = config.get(field)
+    require(isinstance(items, list) and all(isinstance(item, dict) for item in items),
+            f"invalid {field}")
+    matches = [item for item in items if item.get("name") == "mathlib"]
+    require(len(matches) == 1, f"expected one mathlib in {field}")
+    return matches[0]
+
+
+def migration_config(repo, rev, row, side, direction):
+    def read(label, path):
+        data = blob(repo, rev, path)
+        field = f"{label}_{side}_sha256"
+        require(row.get(field) == hashlib.sha256(data).hexdigest(), f"invalid {field}")
+        return data
+
+    toolchain = read("toolchain", "lean-toolchain").decode().strip()
+    require(toolchain and row.get(f"toolchain_{side}") == toolchain, f"invalid toolchain_{side}")
+    tag = row.get(f"mathlib_{direction}_input_rev")
+    commit = row.get(f"mathlib_{direction}_commit")
+    require(isinstance(tag, str) and tag and isinstance(commit, str)
+            and re.fullmatch("[0-9a-f]{40}", commit), f"invalid mathlib pin: {side}")
+
+    lake = tomllib.loads(read("lakefile", "lakefile.toml").decode())
+    require(isinstance(lake.pop("version", None), str), "invalid lakefile version")
+    dependency = mathlib_entry(lake, "require")
+    require(dependency.pop("rev", None) == tag, f"invalid lakefile rev: {side}")
+
+    manifest = json.loads(read("manifest", "lake-manifest.json"), object_pairs_hook=unique_entries)
+    package = mathlib_entry(manifest, "packages")
+    require(package.pop("inputRev", None) == tag and package.pop("rev", None) == commit,
+            f"invalid manifest pin: {side}")
+    return lake, manifest, (toolchain, tag, commit)
+
+
+def check_changed_files(repo, source, migration, changed):
+    paths = git(repo, "diff", "--no-renames", "--name-only", "-z", source, migration, "--")
+    expected = {os.fsdecode(p) for p in paths.split(b"\0") if p} - CURRENT_CONFIG
+    require(isinstance(changed, dict) and set(changed) == expected, "incomplete changed_files")
+    for path in expected:
+        hashes = {}
+        for side, rev in (("before", source), ("after", migration)):
+            entry = git(repo, "ls-tree", "-z", rev, "--", f":(literal){path}")
+            digest = None
+            if entry and not entry.startswith(b"040000 tree "):
+                digest = hashlib.sha256(blob(repo, rev, path)).hexdigest()
+            hashes[f"{side}_sha256"] = digest
+        require(changed[path] == hashes, f"invalid changed_files hashes: {path}")
+
+
+def validate_toolchain_migrations(migrations, first, repo="."):
+    ordered = sorted(migrations, key=migration_version)
+    previous = first
+    for index, row in enumerate(ordered, 1):
+        require(migration_version(row) == index, "migration version gap")
+        source, migration = row.get("source_commit"), row.get("migration_commit")
+        require(all(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev)
+                    for rev in (source, migration)), "invalid migration commits")
+        parents = git(repo, "rev-parse", migration + "^{commit}", migration + "^@").decode().splitlines()
+        require(parents == [migration, source], "expected single migration parent")
+        require(is_ancestor(repo, previous, source), "out-of-order migration")
+        before = migration_config(repo, source, row, "before", "from")
+        after = migration_config(repo, migration, row, "after", "to")
+        require(before[2] != after[2], "empty migration")
+        require(toml_exact_eq(before[0], after[0]), "unauthorized lakefile change")
+        # Future transitive package additions or removals require an explicit allowlist
+        # extension in the upgrade PR with independent code review.
+        require(toml_exact_eq(before[1], after[1]), "unauthorized manifest change")
+        check_changed_files(repo, source, migration, row.get("changed_files"))
+        previous = migration
+    if ordered:
+        require(is_ancestor(repo, previous, "HEAD"), "migration outside HEAD history")
+    return ordered
+
+
+def check_current(rows, entries, expected, first, migrations=()):
     """Phase II compares both HEAD and local edits with each active audit anchor."""
     names = catalog_names(entries)
     names["SA-INFRA-Premises"] = expected["SA-INFRA-Premises"][2]
@@ -409,13 +512,22 @@ def check_current(rows, entries, expected, first):
         if rev != first:
             git(".", "merge-base", "--is-ancestor", first, rev)
             git(".", "merge-base", "--is-ancestor", rev, "HEAD")
+        crossed = [m for m in migrations if is_ancestor(".", rev, m["source_commit"])]
         for path in paths:
             require(path in CURRENT_CONFIG or (path.startswith("Chemlib/") and ".." not in Path(path).parts),
                     f"invalid watched path: {path}")
+            stale = f"stale audit: {key} at {path}"
+            cursor = rev
+            if path in CURRENT_CONFIG:
+                for migration in crossed:
+                    require(config_equiv(path, blob(".", cursor, path),
+                                         blob(".", migration["source_commit"], path)), stale)
+                    cursor = migration["migration_commit"]
+            else:
+                require(all(path not in m["changed_files"] for m in crossed), stale)
             head_bytes = blob(".", "HEAD", path)
-            require(head_bytes == Path(path).read_bytes(), f"stale audit: {key} at {path}")
-            require(config_equiv(path, blob(".", rev, path), head_bytes),
-                    f"stale audit: {key} at {path}")
+            require(head_bytes == Path(path).read_bytes(), stale)
+            require(config_equiv(path, blob(".", cursor, path), head_bytes), stale)
     print(f"Phase II: {len(entries)} catalog entries + Premises, 0 stale")
 
 
@@ -446,5 +558,7 @@ def check(entries, allow_missing, env, *, pre_audit=False):
     en_blocks = re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", text, re.M | re.S)
     zh_blocks = re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", zh_path.read_text(), re.M | re.S)
     require(en_blocks == zh_blocks, "bilingual SEMANTIC_AUDIT.md YAML blocks diverge")
-    rows = records(text, expected=expected, first=first)
-    check_current(rows, entries, expected, first)
+    migration_blocks = []
+    rows = records(text, expected=expected, first=first, migration_blocks=migration_blocks)
+    migrations = validate_toolchain_migrations(migration_blocks, first)
+    check_current(rows, entries, expected, first, migrations)

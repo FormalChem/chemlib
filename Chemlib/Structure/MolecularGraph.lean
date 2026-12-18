@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.Attributes
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
@@ -65,7 +66,7 @@ theorem cycleRank_nonneg [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Fintyp
   rw [cycleRank, G.edgeFinset_card, Set.fintypeCard_eq_ncard]
   omega
 
-theorem cycleRank_eq_zero_of_isAcyclic [Fintype V] [DecidableEq V]
+@[chemlib_simp] theorem cycleRank_eq_zero_of_isAcyclic [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [Fintype G.edgeSet]
     [DecidableRel G.Adj] (h : G.IsAcyclic) : cycleRank G = 0 := by
   have hcard := h.ncard_edgeSet_add_card_connectedComponent
@@ -73,7 +74,12 @@ theorem cycleRank_eq_zero_of_isAcyclic [Fintype V] [DecidableEq V]
   rw [cycleRank, G.edgeFinset_card, Set.fintypeCard_eq_ncard]
   omega
 
-private theorem hydrogenCount_eq [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet]
+@[chemlib_simp] theorem totalIHD_eq_of_isAcyclic [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [Fintype G.edgeSet] [DecidableRel G.Adj] (bondExcess : ℤ)
+    (h : G.IsAcyclic) : totalIHD G bondExcess = bondExcess := by
+  rw [totalIHD, cycleRank_eq_zero_of_isAcyclic G h, zero_add]
+
+@[chemlib_simp] theorem hydrogenCount_eq [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet]
     [∀ v, Fintype (G.neighborSet v)] :
     hydrogenCount G = 4 * (Fintype.card V : ℤ) - 2 * G.edgeFinset.card := by
   classical

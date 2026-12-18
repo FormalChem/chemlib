@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Kinetics.Network
+import Chemlib.Meta.Attributes
 
 /-!
 # Mass-action rates and balance conditions
@@ -40,6 +41,22 @@ def PosRates {R : Type*} (k : Rates R) : Prop := ∀ r, 0 < k r
 /-- Product of species concentrations raised to complex multiplicities. -/
 def monomial {S : Type*} [Fintype S] (y : S → ℕ) (x : S → ℝ) : ℝ := ∏ i, x i ^ y i
 
+@[chemlib_simp] theorem monomial_zero {S : Type*} [Fintype S] (x : S → ℝ) :
+    monomial (0 : S → ℕ) x = 1 := by
+  simp [monomial]
+
+@[chemlib_simp] theorem monomial_one {S : Type*} [Fintype S] (y : S → ℕ) :
+    monomial y (fun _ => 1) = 1 := by
+  simp [monomial]
+
+@[chemlib_simp] theorem monomial_single {S : Type*} [Fintype S] [DecidableEq S]
+    (s : S) (n : ℕ) (x : S → ℝ) : monomial (Pi.single s n) x = x s ^ n := by
+  rw [monomial, Finset.prod_eq_single s]
+  · rw [Pi.single_eq_same]
+  · intro i _ hi
+    rw [Pi.single_eq_of_ne hi, pow_zero]
+  · simp
+
 namespace ReactionNetwork
 
 variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
@@ -48,6 +65,9 @@ variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
 /-- Linear map multiplying source values by the corresponding rate coefficients. -/
 def sourceFluxMap (k : Rates R) : (C → ℝ) →ₗ[ℝ] (R → ℝ) :=
   LinearMap.pi (fun r => k r • LinearMap.proj (φ := fun _ : C => ℝ) (N.source r))
+
+@[chemlib_simp] theorem sourceFluxMap_apply (k : Rates R) (z : C → ℝ) (r : R) :
+    N.sourceFluxMap k z r = k r * z (N.source r) := rfl
 
 /-- Incidence map applied to rate-weighted source values. -/
 def laplacian (k : Rates R) := N.incidenceMap.comp (N.sourceFluxMap k)

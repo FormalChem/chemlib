@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.Attributes
 import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -56,6 +58,8 @@ namespace Chemlib.Electrochemistry.ElectrochemicalPotential
 
 open Chemlib.Thermodynamics
 
+open Chemlib.Foundations.Premises (GasConstant ThermalState)
+
 noncomputable section
 
 /-- Electrochemical potential `muTilde = mu + z F phi` of one species at one position. -/
@@ -92,6 +96,35 @@ structure IsIdealElectrochemEquilibrium (mu0 R T z F phi1 phi2 a1 a2 : ℝ) : Pr
   a1_pos : 0 < a1
   a2_pos : 0 < a2
   balance : idealElectrochem mu0 R T a1 z F phi1 = idealElectrochem mu0 R T a2 z F phi2
+
+/-- The positive molar gas constant of the model. -/
+def IsIdealElectrochemEquilibrium.toGasConstant {mu0 R T z F phi1 phi2 a1 a2 : ℝ}
+    (h : IsIdealElectrochemEquilibrium mu0 R T z F phi1 phi2 a1 a2) : GasConstant :=
+  ⟨R, h.R_pos⟩
+
+/-- The absolute temperature and gas constant of the model. -/
+def IsIdealElectrochemEquilibrium.toThermalState {mu0 R T z F phi1 phi2 a1 a2 : ℝ}
+    (h : IsIdealElectrochemEquilibrium mu0 R T z F phi1 phi2 a1 a2) : ThermalState :=
+  ⟨⟨T, h.T_pos⟩, h.toGasConstant⟩
+
+@[chemlib_simp] theorem electrochem_zero_potential (mu z F : ℝ) :
+    electrochem mu z F 0 = mu := by
+  simp [electrochem]
+
+@[chemlib_simp] theorem electrochem_zero_charge (mu F phi : ℝ) :
+    electrochem mu 0 F phi = mu := by
+  simp [electrochem]
+
+@[chemlib_simp] theorem galvaniDrop_self (mu z F : ℝ) : galvaniDrop mu mu z F = 0 := by
+  simp [galvaniDrop]
+
+@[chemlib_simp] theorem donnanRatio_self (z F R T phi : ℝ) :
+    donnanRatio z F R T phi phi = 1 := by
+  simp [donnanRatio]
+
+@[gcongr] theorem electrochem_le_electrochem_of_mu_le {mu₁ mu₂ z F phi : ℝ} (h : mu₁ ≤ mu₂) :
+    electrochem mu₁ z F phi ≤ electrochem mu₂ z F phi :=
+  add_le_add_left h _
 
 /-- The common standard chemical potential cancels from the interphase balance. -/
 theorem idealElectrochem_balance_iff (mu0 R T z F phi1 phi2 a1 a2 : ℝ) :

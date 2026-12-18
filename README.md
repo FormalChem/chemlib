@@ -4,7 +4,7 @@
 
 `chemlib` is the stable, downward-closed foundation of the FormalChem project: a lean,
 reusable set of definitions and theorems spanning theoretical, physical, computational,
-and mathematical chemistry. All 141 catalog entries (2,677 registered theorems) and the
+and mathematical chemistry. All 142 catalog entries (2,723 registered theorems) and the
 shared `Chemlib.Foundations.Premises` infrastructure module (12 declarations) are
 kernel-checked by Lean and covered by independent dual-blind semantic reviews. It is
 built on `mathlib` and depends on nothing below it.
@@ -17,13 +17,13 @@ See [Two-repository architecture](#two-repository-architecture) below.
 
 ---
 
-## What is in this release (`v0.8.0`)
+## What is in this release (`v0.9.0`)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-- **151 strictly audited Lean 4 modules** across **21 scientific domains**.
-- **141 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml),
+- **152 strictly audited Lean 4 modules** across **21 scientific domains**.
+- **142 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml),
   plus the shared infrastructure module `Chemlib.Foundations.Premises` (12 declarations).
 - **No `sorry` and no axioms** beyond the three Lean/`mathlib` standard axioms
   `[propext, Classical.choice, Quot.sound]`, verified per declaration by
@@ -50,17 +50,43 @@ Every figure below is reproducible from a clean checkout with the commands in
   exported across `DimensionalLaws`, `ChemicalPotential`, `ArrheniusLaw`, `LangmuirIsotherm`,
   `IdealSolutionMixing`, `InterfaceKinetics`, `HenryLaw`, `ButlerVolmer`, and
   `NernstEquation`.
+- **Whole-module promotion from `FormalChem`**: `Chemlib.PolymerAndSoftMatter.GaussianChainSpring`
+  is the first module promoted into `chemlib` as a complete module from
+  `FormalChem/FormalChem` (18 theorems). It formalizes the finite-chain Gaussian polymer
+  model: the normalized end-to-end radial density, the mean-square end-to-end distance and
+  its match to the freely jointed chain, configurational entropy and stretching work, the
+  entropic free energy, and the linear force–extension law with its temperature dependence.
+- **Cross-module normalization lemmas and bridge helpers**: `@[chemlib_simp]` and `@[gcongr]`
+  lemmas are exported by `ChemicalEngineering.FickDiffusion` and
+  `Electrochemistry.ElectrochemicalPotential`; `Foundations.Premises` adapters
+  (`toGasConstant`, `toThermalState`) are added to `FickDiffusion`,
+  `ElectrochemicalPotential`, and `BubbleDewPoint`; and four general upstream bridge lemmas
+  support downstream chemistry models — `Foundations.MotzkinTransposition`
+  (`exists_strict_negative_iff_cycleFree`), `Kinetics.DetailedBalance`
+  (`logCycle_iff_potential_matrix`, `channelDetailedBalance_logRatio_sum`,
+  `channelDetailedBalance_cycle_product`), `NuclearAndRadiochemistry.RadiationAttenuation`
+  (`AttenuatesWithin`, `intensity_eq_exponential_of_within`), and
+  `Biochemistry.ProteinLigandBindingAdair` (`bindingPolynomial_scale`,
+  `fractionalOccupancy_scale`, `bindingPolynomial_hasDerivAt_firstMoment`).
+- **Toolchain migration audit protocol and compatibility probe**: the
+  `SA-MIGRATION-TOOLCHAIN` audit record type documents toolchain transitions in
+  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), and a non-blocking
+  [`Toolchain compatibility`](.github/workflows/toolchain-compat.yml) workflow, run monthly
+  and on manual dispatch, probes newer Lean/`mathlib` releases (`lake update && lake exe
+  cache get && lake build && lake lint`); the production baseline remains Lean `v4.36.0` /
+  `mathlib4 v4.36.0`.
 - **Prebuilt cache and API documentation**: [`scripts/get_cache.py`](scripts/get_cache.py)
   downloads and SHA-256 verifies the released precompiled `.olean` cache for `Chemlib`
   (with [`scripts/cache_release.py`](scripts/cache_release.py) for release packaging); an
   independent [`docs/build`](docs/build/README.md) `doc-gen4` project builds API
-  documentation for all 151 modules.
-- **100% dual-blind semantic audit coverage**: all 141 catalog entries (2,677 registered
-  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 2,689
+  documentation for all 152 modules.
+- **100% dual-blind semantic audit coverage**: all 142 catalog entries (2,723 registered
+  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 2,735
   audited declarations in total — carry a current, independent heterogeneous dual-blind
-  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **73**
-  `verified_faithful`, **68** `verified_with_caveats`, **0** `needs_revision`, and **0**
-  `stale`. The `v0.8.0` records are anchored to `3b34b02f`; earlier records link directly
+  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **80**
+  `verified_faithful`, **62** `verified_with_caveats`, **0** `needs_revision`, and **0**
+  `stale`. All 62 `verified_with_caveats` entries carry structured Schema v2 `caveats`.
+  The `v0.9.0` records are anchored to `1dca7ddc`; earlier records link directly
   to their pinned upstream narrative reviews and recorded caveats in
   [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 
@@ -69,7 +95,8 @@ same-file non-vacuity witness and a five-point `## ModelAssumptions` docstring, 
 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md).
 
 Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`. All dependency revisions are
-locked in [`lake-manifest.json`](lake-manifest.json).
+locked in [`lake-manifest.json`](lake-manifest.json). Toolchain transitions are governed by
+the `SA-MIGRATION-TOOLCHAIN` audit protocol.
 
 ---
 
@@ -103,14 +130,14 @@ Add `chemlib` to your Lake project. Until Reservoir indexes the package, pin it 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake package name** | `chemlib` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.8.0"` |
+| **Pinned revision** | `rev = "v0.9.0"` |
 | **Reservoir scope (future)** | once `@FormalChem/chemlib` is indexed, `scope = "FormalChem"` also resolves it |
 
 > Reservoir's daily crawler indexes a public, non-fork, OSI-licensed repository that has a
 > root `lakefile.toml` and `lake-manifest.json` and at least two GitHub stars. Tag publication
 > and downstream use do not wait on indexing — pin the Git URL and tag until the
 > [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib) page is live.
-For now, pin the Git URL and `rev = "v0.8.0"`, and reuse the precompiled build artifacts
+For now, pin the Git URL and `rev = "v0.9.0"`, and reuse the precompiled build artifacts
 with [`scripts/get_cache.py`](scripts/get_cache.py) instead of rebuilding from source.
 Indexing by the Reservoir crawler is still pending and is not assumed below.
 
@@ -123,7 +150,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.8.0"
+rev = "v0.9.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -135,7 +162,7 @@ Once `@FormalChem/chemlib` is indexed by Reservoir, the dependency may instead b
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.8.0"
+version = "0.9.0"
 ```
 
 ### Usage
@@ -169,7 +196,7 @@ module segment. See [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) for the ful
 git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build                         # builds the 151 Chemlib modules, zero warnings
+lake build                         # builds the 152 Chemlib modules, zero warnings
 lake lint                          # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 
 # Reuse precompiled Chemlib oleans from the matching GitHub Release (optional):
@@ -190,7 +217,7 @@ python3 -B scripts/self_test_ci.py
 `FormalChem/FormalChem` (either `.lake/origin`, a sibling `../FormalChem`, or any path
 set via `FORMALCHEM_ORIGIN`). `lake build` compiles the default `Chemlib` target only.
 The `lake lint` driver runs `batteries/runLinter` through the single import entry point
-`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 151 modules exactly
+`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 152 modules exactly
 once; `check_repo.py` asserts that this entry point covers every module with no omissions,
 extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part of
 `defaultTargets`, so downstream consumers of `chemlib` pay no extra build cost.
@@ -202,7 +229,7 @@ extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part 
 - [`GOVERNANCE.md`](GOVERNANCE.md) — roles, ownership, and the seven promotion criteria into the core.
 - [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, API stability, semantic-versioning, and the axiom registry policy.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute directly or promote from the open platform.
-- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (141 catalog entries / 2,677 registered theorems + 12 `Foundations.Premises` declarations), with full caveats and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
+- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (142 catalog entries / 2,723 registered theorems + 12 `Foundations.Premises` declarations), with full caveats and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses.
 
 ## License

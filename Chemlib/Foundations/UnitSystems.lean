@@ -73,21 +73,21 @@ theorem dimScale_pos (u : UnitScale) (d : Dimension) : 0 < dimScale u d := by
 @[simp, chemlib_simp] theorem dimScale_si (d : Dimension) : dimScale siScale d = 1 := by
   simp [dimScale, siScale]
 
-theorem dimScale_add (u : UnitScale) (d e : Dimension) :
+@[chemlib_simp] theorem dimScale_add (u : UnitScale) (d e : Dimension) :
     dimScale u (d + e) = dimScale u d * dimScale u e := by
   simp only [dimScale, Pi.add_apply, Rat.cast_add, Real.rpow_add (u.scale_pos _)]
   ring
 
-theorem dimScale_neg (u : UnitScale) (d : Dimension) :
+@[chemlib_simp] theorem dimScale_neg (u : UnitScale) (d : Dimension) :
     dimScale u (-d) = (dimScale u d)⁻¹ := by
   simp only [dimScale, Pi.neg_apply, Rat.cast_neg, Real.rpow_neg (u.scale_pos _).le,
     mul_inv]
 
-theorem dimScale_sub (u : UnitScale) (d e : Dimension) :
+@[chemlib_simp] theorem dimScale_sub (u : UnitScale) (d e : Dimension) :
     dimScale u (d - e) = dimScale u d / dimScale u e := by
   rw [sub_eq_add_neg, dimScale_add, dimScale_neg, div_eq_mul_inv]
 
-theorem dimScale_smul (u : UnitScale) (r : ℚ) (d : Dimension) :
+@[chemlib_simp] theorem dimScale_smul (u : UnitScale) (r : ℚ) (d : Dimension) :
     dimScale u (r • d) = dimScale u d ^ (r : ℝ) := by
   have h (b : BaseDimension) :
       u.scale b ^ ((r * d b : ℚ) : ℝ) = (u.scale b ^ (d b : ℝ)) ^ (r : ℝ) := by
@@ -96,12 +96,12 @@ theorem dimScale_smul (u : UnitScale) (r : ℚ) (d : Dimension) :
   simp (disch := (repeat' first | apply mul_nonneg |
     exact Real.rpow_nonneg (u.scale_pos _).le _)) only [Real.mul_rpow]
 
-theorem dimScale_mul_scale (u v : UnitScale) (d : Dimension) :
+@[chemlib_simp] theorem dimScale_mul_scale (u v : UnitScale) (d : Dimension) :
     dimScale (u.mul v) d = dimScale u d * dimScale v d := by
   simp only [dimScale, UnitScale.mul, Real.mul_rpow (u.scale_pos _).le (v.scale_pos _).le]
   ring
 
-theorem dimScale_inv_scale (u : UnitScale) (d : Dimension) :
+@[chemlib_simp] theorem dimScale_inv_scale (u : UnitScale) (d : Dimension) :
     dimScale u.inv d = (dimScale u d)⁻¹ := by
   simp only [dimScale, UnitScale.inv, Real.inv_rpow (u.scale_pos _).le, mul_inv]
 
@@ -127,17 +127,19 @@ def ofUnits (u : UnitScale) (d : Dimension) (x : ℝ) : Quantity d := ⟨x * dim
   subst e
   rfl
 
-theorem toUnits_add (u : UnitScale) {d : Dimension} (x y : Quantity d) :
+@[chemlib_simp] theorem toUnits_add (u : UnitScale) {d : Dimension} (x y : Quantity d) :
     toUnits u (x + y) = toUnits u x + toUnits u y := add_div _ _ _
 
-theorem toUnits_smul (u : UnitScale) {d : Dimension} (r : ℝ) (x : Quantity d) :
+@[chemlib_simp] theorem toUnits_smul (u : UnitScale) {d : Dimension} (r : ℝ) (x : Quantity d) :
     toUnits u (r • x) = r * toUnits u x := mul_div_assoc _ _ _
 
-theorem toUnits_mul (u : UnitScale) {d e : Dimension} (x : Quantity d) (y : Quantity e) :
+@[chemlib_simp] theorem toUnits_mul (u : UnitScale) {d e : Dimension}
+    (x : Quantity d) (y : Quantity e) :
     toUnits u (x * y) = toUnits u x * toUnits u y := by
   simp only [toUnits, Quantity.mul_value, dimScale_add, div_mul_div_comm]
 
-theorem toUnits_div (u : UnitScale) {d e : Dimension} (x : Quantity d) (y : Quantity e) :
+@[chemlib_simp] theorem toUnits_div (u : UnitScale) {d e : Dimension}
+    (x : Quantity d) (y : Quantity e) :
     toUnits u (x / y) = toUnits u x / toUnits u y := by
   rw [toUnits, Quantity.div_value, dimScale_sub, div_div_div_comm]
   rfl
@@ -145,6 +147,10 @@ theorem toUnits_div (u : UnitScale) {d e : Dimension} (x : Quantity d) (y : Quan
 theorem toUnits_strictMono (u : UnitScale) (d : Dimension) :
     StrictMono (toUnits u (d := d)) :=
   fun _ _ h => div_lt_div_of_pos_right h (dimScale_pos u d)
+
+@[gcongr] theorem toUnits_le_toUnits (u : UnitScale) {d : Dimension} {q₁ q₂ : Quantity d}
+    (h : q₁ ≤ q₂) : toUnits u q₁ ≤ toUnits u q₂ :=
+  (toUnits_strictMono u d).monotone h
 
 theorem hasDerivAt_toUnits {u : UnitScale} {dIn dOut : Dimension} {f : ℝ → ℝ} {f' x : ℝ}
     (hf : HasDerivAt f f' (x * dimScale u dIn)) :
