@@ -39,11 +39,13 @@ Reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch.
   (`gas_model`, activity `p / pRef`) and an ideal-dilute liquid (`liquid_model`, unit activity
   coefficient so `a = x`) with composition-independent standard potentials and reference pressure;
   `modelAssumptions_bridge` derives `Equilibrium` via `stationary_iff_equal_potentials` and then
-  applies `pressure_eq_henry_mul_activity` at `a = x`.
+  applies `pressure_eq_henry_mul_activity` at `a = x`. For `0 < x ≤ 1`,
+  `NonIdealModelAssumptions` instead evaluates the liquid potential at `gamma * x` for any
+  positive activity coefficient. The same minimum then gives `p / x = H * gamma`.
 - **Validity window**: Controlled by the dimensionless liquid mole fraction `x` in the
   infinite-dilution limit `x → 0⁺` where the liquid activity coefficient `gamma(x) → 1`
-  (`infinite_dilution_limit`), together with ideal-gas vapour behaviour; no numerical upper cutoff
-  on `x` or `p` is encoded in the Lean statements.
+  (`infinite_dilution_limit`), together with ideal-gas vapour behaviour. The nonideal bridge
+  bounds mole fraction by one and imposes no empirical dilution or pressure cutoff.
 - **Failure modes**: When finite-concentration liquid nonideality (`gamma ≠ 1`) violates
   `liquid_model`, the linear ideal-dilute laws `modelAssumptions_bridge` and `dilute_pressure`
   fail, and dropping `minimum` removes the link from `U` to phase equilibrium. However,
@@ -51,7 +53,13 @@ Reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch.
   `infinite_dilution_limit` still recovers `henryConstant` as `x → 0⁺` whenever `gamma → 1`, and
   `stationary_iff_equal_potentials` and `log_henryConstant_hasDerivAt` remain valid independently
   of the ideal-dilute liquid assumption.
-- **Prerequisite structure**: `ModelAssumptions` (14 local fields; `extends ThermalState`).
+- **Prerequisite structure**: `ModelAssumptions` extends `ThermalState`.
+  `NonIdealModelAssumptions` records the corresponding conditions at a given composition.
+  Along a path with fixed standard states, `nonIdeal_infinite_dilution_limit` uses
+  `gamma → 1` to recover the Henry slope.
+- **Algebraic identities**: The sign, reference-pressure and logarithm rules for
+  `henryConstant` also simplify the totalized expression at `R * T = 0`. Only positive
+  `R` and `T` give the equilibrium interpretation.
 -/
 
 namespace Chemlib.ChemicalEngineering.HenryLaw
@@ -83,7 +91,7 @@ def henryConstant (R T pRef gas liq : ℝ) : ℝ :=
 variable {R T pRef gas liq p a x : ℝ}
 
 theorem henryConstant_pos (hpRef : 0 < pRef) : 0 < henryConstant R T pRef gas liq :=
-  mul_pos hpRef ChemicalPotential.partitionConstant_pos
+  mul_pos hpRef (Real.exp_pos _)
 
 @[simp, chemlib_simp]
 theorem henryConstant_zero_pRef : henryConstant R T 0 gas liq = 0 := by
@@ -96,12 +104,12 @@ theorem henryConstant_self_potential : henryConstant R T pRef gas gas = pRef := 
 @[gcongr]
 theorem henryConstant_le_henryConstant_of_pRef {pRef₁ pRef₂ : ℝ} (h : pRef₁ ≤ pRef₂) :
     henryConstant R T pRef₁ gas liq ≤ henryConstant R T pRef₂ gas liq :=
-  mul_le_mul_of_nonneg_right h ChemicalPotential.partitionConstant_pos.le
+  mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
 
 @[gcongr]
 theorem henryConstant_lt_henryConstant_of_pRef {pRef₁ pRef₂ : ℝ} (h : pRef₁ < pRef₂) :
     henryConstant R T pRef₁ gas liq < henryConstant R T pRef₂ gas liq :=
-  mul_lt_mul_of_pos_right h ChemicalPotential.partitionConstant_pos
+  mul_lt_mul_of_pos_right h (Real.exp_pos _)
 
 @[gcongr]
 theorem henryConstant_le_henryConstant_of_liq {liq₁ liq₂ : ℝ}
@@ -120,8 +128,8 @@ theorem henryConstant_le_henryConstant_of_gas {gas₁ gas₂ : ℝ}
 @[chemlib_simp]
 theorem log_henryConstant (hpRef : 0 < pRef) :
     Real.log (henryConstant R T pRef gas liq) = Real.log pRef + (liq - gas) / (R * T) := by
-  rw [henryConstant, Real.log_mul hpRef.ne' ChemicalPotential.partitionConstant_pos.ne',
-    ChemicalPotential.log_partitionConstant]
+  rw [henryConstant, ChemicalPotential.partitionConstant,
+    Real.log_mul hpRef.ne' (Real.exp_pos _).ne', Real.log_exp]
 
 theorem equilibrium_log_activity_gap (hR : 0 < R) (hT : 0 < T)
     (heq : Equilibrium R T pRef gas liq p a) :
@@ -256,17 +264,58 @@ structure ModelAssumptions extends ThermalState where
   liquid_model : (intensiveVariables U z).2.2 false =
     ChemicalPotential.chemicalPotential liq R T x
 
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    m.p = henryConstant m.R m.T m.pRef m.gas m.liq * m.x := by
-  have hpath : HasDerivAt (fun e : ℝ => m.z + e • transferDirection) transferDirection 0 := by
-    simpa using (((hasDerivAt_id (0 : ℝ)).smul_const transferDirection).const_add m.z)
-  have hstationary := m.minimum.hasDerivAt_eq_zero
-    (m.differentiable.hasFDerivAt.comp_hasDerivAt_of_eq 0 hpath (by simp))
-  apply pressure_eq_henry_mul_activity m.R_pos m.T_pos m.pRef_pos m.p_pos m.x_pos
-  exact m.gas_model.symm.trans (((stationary_iff_equal_potentials m.U m.z).mp
-    hstationary).trans m.liquid_model)
+private theorem equilibrium_of_minimum {U : State Bool → ℝ} {z : State Bool}
+    (hd : DifferentiableAt ℝ U z) (hm : IsLocalMin (fun e : ℝ => U (z + e • transferDirection)) 0)
+    (hg : (intensiveVariables U z).2.2 true =
+      ChemicalPotential.chemicalPotential gas R T (p / pRef))
+    (hl : (intensiveVariables U z).2.2 false = ChemicalPotential.chemicalPotential liq R T a) :
+    Equilibrium R T pRef gas liq p a := by
+  have hpath : HasDerivAt (fun e : ℝ => z + e • transferDirection) transferDirection 0 := by
+    simpa using (((hasDerivAt_id (0 : ℝ)).smul_const transferDirection).const_add z)
+  have hs := hm.hasDerivAt_eq_zero (hd.hasFDerivAt.comp_hasDerivAt_of_eq 0 hpath (by simp))
+  exact hg.symm.trans (((stationary_iff_equal_potentials U z).mp hs).trans hl)
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem modelAssumptions_bridge (m : ModelAssumptions) :
+    m.p = henryConstant m.R m.T m.pRef m.gas m.liq * m.x :=
+  pressure_eq_henry_mul_activity m.R_pos m.T_pos m.pRef_pos m.p_pos m.x_pos
+    (equilibrium_of_minimum m.differentiable m.minimum m.gas_model m.liquid_model)
+
+/-- A local energy minimum with liquid activity `gamma * x` on the Henry standard state.
+The energy and reference state may vary with composition along a dilution path. -/
+structure NonIdealModelAssumptions (R T pRef gas liq p x gamma : ℝ) : Prop where
+  R_pos : 0 < R
+  T_pos : 0 < T
+  pRef_pos : 0 < pRef
+  p_pos : 0 < p
+  x_pos : 0 < x
+  x_le_one : x ≤ 1
+  gamma_pos : 0 < gamma
+  realization : ∃ (U : State Bool → ℝ) (z : State Bool), DifferentiableAt ℝ U z ∧
+    IsLocalMin (fun e : ℝ => U (z + e • transferDirection)) 0 ∧
+    (intensiveVariables U z).2.2 true = ChemicalPotential.chemicalPotential gas R T (p / pRef) ∧
+    (intensiveVariables U z).2.2 false = ChemicalPotential.chemicalPotential liq R T (gamma * x)
+
+/-- The local minimum gives phase equilibrium and the finite-composition pressure ratio. -/
+theorem nonIdeal_bridge {gamma : ℝ} (m : NonIdealModelAssumptions R T pRef gas liq p x gamma) :
+    Equilibrium R T pRef gas liq p (gamma * x) ∧
+      p / x = henryConstant R T pRef gas liq * gamma := by
+  obtain ⟨U, z, hd, hm, hg, hl⟩ := m.realization
+  have he := equilibrium_of_minimum hd hm hg hl
+  refine ⟨he, (div_eq_iff m.x_pos.ne').mpr ?_⟩
+  rw [mul_assoc]
+  exact pressure_eq_henry_mul_activity m.R_pos m.T_pos m.pRef_pos m.p_pos
+    (mul_pos m.gamma_pos m.x_pos) he
+
+/-- At fixed standard states a family of local minima recovers Henry's slope as `gamma → 1`. -/
+theorem nonIdeal_infinite_dilution_limit (P gamma : ℝ → ℝ)
+    (hgamma : Tendsto gamma (𝓝[>] 0) (𝓝 1))
+    (hm : ∀ᶠ y in 𝓝[>] (0 : ℝ), NonIdealModelAssumptions R T pRef gas liq (P y) y (gamma y)) :
+    Tendsto (fun y => P y / y) (𝓝[>] 0) (𝓝 (henryConstant R T pRef gas liq)) := by
+  obtain ⟨_, m⟩ := hm.exists
+  exact infinite_dilution_limit P gamma m.R_pos m.T_pos m.pRef_pos hgamma
+    (hm.mono fun _ h => ⟨h.p_pos, h.gamma_pos, (nonIdeal_bridge h).1⟩)
+
+private def idealWitness : ModelAssumptions := by
   let z : State Bool := (1, 1, fun _ => 1)
   let rest := ContinuousLinearMap.snd ℝ ℝ (ℝ × (Bool → ℝ))
   let base := ContinuousLinearMap.fst ℝ ℝ (ℝ × (Bool → ℝ)) -
@@ -277,19 +326,34 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   have hd : HasFDerivAt energy base z := by
     have hg := gasAmount.hasFDerivAt (x := z) |>.sub_const 1
     simpa [energy, pow_two, gasAmount, rest, z] using base.hasFDerivAt.fun_add (hg.fun_mul hg)
-  refine ⟨{ U := energy, z := z
-            differentiable := hd.differentiableAt
-            minimum := ?_
-            R := 1, T := 1, pRef := 1, p := 1, x := 1 / 2
-            gas := 0, liq := -Real.log (1 / 2)
-            R_pos := zero_lt_one, T_pos := zero_lt_one, pRef_pos := zero_lt_one
-            p_pos := zero_lt_one, x_pos := by norm_num
-            gas_model := ?_, liquid_model := ?_ }⟩
+  refine { U := energy, z := z
+           differentiable := hd.differentiableAt
+           minimum := ?_
+           R := 1, T := 1, pRef := 1, p := 1, x := 1 / 2
+           gas := 0, liq := -Real.log (1 / 2)
+           R_pos := zero_lt_one, T_pos := zero_lt_one, pRef_pos := zero_lt_one
+           p_pos := zero_lt_one, x_pos := by norm_num
+           gas_model := ?_, liquid_model := ?_ }
   · apply Filter.Eventually.of_forall
     intro e
     simpa [energy, base, gasAmount, rest, z, transferDirection] using sq_nonneg e
   · simp [intensiveVariables, hd.fderiv, base, rest, ChemicalPotential.chemicalPotential]
   · simp [intensiveVariables, hd.fderiv, base, rest, ChemicalPotential.chemicalPotential]
+
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨idealWitness⟩
+
+/-- At mole fraction one quarter and coefficient two the activity is one half,
+and the pressure exceeds the prediction obtained by setting the coefficient to one. -/
+theorem nonIdeal_witness :
+    NonIdealModelAssumptions 1 1 1 0 (-Real.log (1 / 2)) 1 (1 / 4) 2 ∧
+      henryConstant 1 1 1 0 (-Real.log (1 / 2)) * (1 / 4) < 1 := by
+  have m : NonIdealModelAssumptions 1 1 1 0 (-Real.log (1 / 2)) 1 (1 / 4) 2 := by
+    refine ⟨one_pos, one_pos, one_pos, one_pos, by norm_num, by norm_num, zero_lt_two,
+      idealWitness.U, idealWitness.z, idealWitness.differentiable, idealWitness.minimum,
+      idealWitness.gas_model, ?_⟩
+    rw [show (2 : ℝ) * (1 / 4) = 1 / 2 by norm_num]
+    exact idealWitness.liquid_model
+  exact ⟨m, by linarith [(nonIdeal_bridge m).2]⟩
 
 end
 end Chemlib.ChemicalEngineering.HenryLaw

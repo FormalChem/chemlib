@@ -24,8 +24,9 @@ import Mathlib.Tactic.Ring
   A coordinate derivative holds all other chemical potentials and the coefficients fixed.
 - **Failure modes**: Empty support prevents normalization. Signed weights need not give
   nonnegative variances or monotone responses.
-- **Regime-independent results**: Differentiating unnormalized moments and specializing to
-  a single field coupled to negative energy require no positivity assumptions.
+- **Regime-independent results**: Differentiating unnormalized moments requires no positivity
+  assumptions. The normalized Boltzmann specialization assumes a nonempty state space and
+  positive inverse temperature.
 -/
 
 namespace Chemlib.StatisticalMechanics.GrandCanonical
@@ -176,16 +177,26 @@ theorem mean_monotone_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
   rw [(hd x).deriv]
   exact variance_nonneg h _ _ _
 
-theorem boltzmann_specialization (E : ι → ℝ) (β : ℝ) :
+/-- Coupling a positive inverse temperature to negative energy recovers the canonical
+partition sum, mean and variance on a nonempty finite state space. -/
+theorem boltzmann_specialization [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) :
     partition (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) (fun _ => β) =
       BoltzmannGibbs.Z β E ∧
     mean (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) E (fun _ => β) =
       BoltzmannGibbs.meanE β E ∧
     variance (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) E (fun _ => β) =
       BoltzmannGibbs.varE β E := by
-  simp [variance, covariance, mean, partition, moment, weight, BoltzmannGibbs.varE,
-    BoltzmannGibbs.meanE, BoltzmannGibbs.boltz, BoltzmannGibbs.Z, Finset.sum_div,
-    div_mul_eq_mul_div, sq]
+  have hz : partition (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) (fun _ => β) =
+      BoltzmannGibbs.Z β E := by
+    simp [partition, moment, weight, BoltzmannGibbs.Z]
+  have hm (f : ι → ℝ) :
+      mean (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s) f (fun _ => β) =
+        ∑ i, BoltzmannGibbs.boltz β E i * f i := by
+    rw [mean, hz, div_eq_iff (BoltzmannGibbs.Z_pos β E hβ).ne', Finset.sum_mul]
+    simp [moment, weight, BoltzmannGibbs.boltz, div_mul_eq_mul_div,
+      div_mul_cancel₀ _ (BoltzmannGibbs.Z_pos β E hβ).ne']
+  refine ⟨hz, hm E, ?_⟩
+  simp only [variance, covariance, hm, BoltzmannGibbs.varE, BoltzmannGibbs.meanE, sq]
 
 theorem isGrandEnsemble_witness :
     IsGrandEnsemble (fun _ : Fin 2 => (1 : ℝ)) ∧

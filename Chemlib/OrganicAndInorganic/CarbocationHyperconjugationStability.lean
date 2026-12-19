@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Electrochemistry.Marcus
 import Chemlib.QuantumChemistry.VariationalPrinciple
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -36,8 +37,9 @@ background; the neutral offset is common across the series.
 
 For an accessible rearrangement on one skeleton, use actual local donor
 counts, a common reference energy and cancelling entropy contributions.
-The separate Hammond hypothesis relates energy proximity to structural
-proximity at a common transition state. These gas-phase or non-nucleophilic
+The equal-curvature Marcus model derives structural proximity at the crossing
+from the reaction free energy. A separate conditional result allows other
+models satisfying Hammond's hypothesis. These gas-phase or non-nucleophilic
 medium comparisons exclude dominant heteroatom donation and strain relief.
 -/
 
@@ -128,6 +130,27 @@ theorem donorStabilization_strictMono {gap beta : ℝ} (hg : 0 < gap) (hb : beta
   rw [donorStabilization_eq, donorStabilization_eq]
   exact mul_lt_mul_of_pos_right (Nat.cast_lt.mpr hij) (div_pos (sq_pos_of_ne_zero hb) hg)
 
+/-- Adding any fixed number of equivalent donors gives the same increment
+at every initial donor count. -/
+theorem donorStabilization_increment (gap beta : ℝ) (n k : ℕ) :
+    donorStabilization gap beta (n + k) - donorStabilization gap beta n =
+      k * (beta ^ 2 / gap) := by
+  simp only [donorStabilization_eq, Nat.cast_add]
+  ring
+
+/-- Across any family of cations with common coupling and gap, equality of
+hyperconjugative stabilization is equivalent to equality of donor counts. -/
+theorem donorStabilization_eq_iff {α : Type*} (count : α → ℕ) {gap beta : ℝ}
+    (hg : 0 < gap) (hb : beta ≠ 0) (a b : α) :
+    donorStabilization gap beta (count a) = donorStabilization gap beta (count b) ↔
+      count a = count b :=
+  (donorStabilization_strictMono hg hb).injective.eq_iff
+
+/-- The four methyl-substituted reference ions form an arithmetic progression. -/
+theorem donorStabilization_reference_series (gap beta : ℝ) (k : Fin 4) :
+    donorStabilization gap beta (betaCH k) = k.val * (3 * (beta ^ 2 / gap)) := by
+  simp [donorStabilization_eq, betaCH, Fintype.card_prod, mul_assoc]
+
 /-- Local stabilization with separate counts for donor bonds and alkyl groups. -/
 def stabilization (gap beta induction : ℝ) (n : ℕ) (k : Fin 4) : ℝ :=
   donorStabilization gap beta n + k.val * induction
@@ -207,6 +230,51 @@ theorem hammond_downhill_rearrangement {ref gap beta induction ts distInit distF
   rw [abs_of_nonneg (sub_nonneg.mpr aboveInit),
       abs_of_nonneg (sub_nonneg.mpr (h.le.trans aboveInit))]
   exact sub_lt_sub_left h ts
+
+open Chemlib.Electrochemistry.Marcus
+
+/-- Orient the reaction coordinate from left to right. Increasing the driving
+force (minus the reaction free energy) moves the crossing strictly left. -/
+theorem crossing_strictAnti_drivingForce {k qR qP : ℝ} (hk : 0 < k) (hq : qR < qP) :
+    StrictAnti (fun force => qTS k qR qP (-force)) := by
+  intro x y h
+  exact add_lt_add_right (div_lt_div_of_pos_right (neg_lt_neg h)
+    (mul_pos hk (sub_pos.mpr hq))) _
+
+/-- At the crossing, the difference of squared structural distances equals
+twice the reaction free energy divided by stiffness. This also covers
+crossings outside the segment joining the minima. -/
+theorem crossing_distance_balance {k qR qP dG q : ℝ} (hk : 0 < k)
+    (cross : G_R k qR q = G_P k qP dG q) :
+    |q - qR| ^ 2 - |q - qP| ^ 2 = 2 * dG / k := by
+  rw [sq_abs, sq_abs, eq_div_iff hk.ne']
+  unfold G_R G_P at cross
+  linarith only [cross]
+
+/-- The crossing is closer to the reactant exactly for downhill reactions,
+and closer to the product exactly for uphill reactions. -/
+theorem crossing_distance_order {k qR qP dG q : ℝ} (hk : 0 < k)
+    (cross : G_R k qR q = G_P k qP dG q) :
+    (|q - qR| < |q - qP| ↔ dG < 0) ∧ (|q - qP| < |q - qR| ↔ 0 < dG) := by
+  have h := crossing_distance_balance hk cross
+  constructor
+  · rw [← sq_lt_sq₀ (abs_nonneg _) (abs_nonneg _), ← sub_neg, h, div_lt_iff₀ hk]
+    constructor <;> intro h' <;> linarith
+  · rw [← sq_lt_sq₀ (abs_nonneg _) (abs_nonneg _), ← sub_pos, h, lt_div_iff₀ hk]
+    constructor <;> intro h' <;> linarith
+
+/-- With equal-curvature surfaces, local stabilization alone determines
+the direction of the structural-distance inequality at their unique crossing. -/
+theorem rearrangement_crossing {ref gap beta induction k qR qP : ℝ}
+    {n m : ℕ} {i j : Fin 4} (hk : 0 < k) (hq : qR ≠ qP)
+    (gain : 0 < ((m : ℝ) - n) * (beta ^ 2 / gap) + ((j.val : ℝ) - i.val) * induction) :
+    let dG := siteEnergy ref gap beta induction m j - siteEnergy ref gap beta induction n i
+    let q := qTS k qR qP dG
+    dG < 0 ∧ G_R k qR q = G_P k qP dG q ∧ |q - qR| < |q - qP| := by
+  intro dG q
+  have h : dG < 0 := (rearrangement_downhill_iff ref gap beta induction n m i j).2 gain
+  have cross := (crossing_iff_eq_qTS hk hq dG q).2 rfl
+  exact ⟨h, cross, (crossing_distance_order hk cross).1.mpr h⟩
 
 /-- Orbital energies, coupling and enthalpy balances for the four reference skeletons. -/
 structure ModelAssumptions where

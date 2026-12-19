@@ -11,7 +11,10 @@ import Mathlib.Data.Matrix.Mul
 
 A firing consumes its input multiset and produces its output multiset while
 preserving the remaining tokens. The signed state equation is derived from
-this rule along executable lists of transitions.
+this rule along executable lists of transitions. It is necessary for reachability.
+The transition consuming one token and producing two satisfies the equation
+from zero to one with count one, but cannot start from zero. The cycle
+criterion concerns the counts of an executed sequence.
 
 ## ModelAssumptions
 
@@ -174,6 +177,28 @@ theorem fires_cycle_iff_tInvariant (h : Fires N m ts n) :
 
 end Counts
 
+/-- With no token to start the transition 1 → 2, even count one solves the
+state equation from zero to one without giving a reachable marking. -/
+theorem stateEquation_not_sufficient_for_reachability :
+    let N : Net Unit Unit := ⟨fun _ _ => 1, fun _ _ => 2⟩
+    firingCount [()] () = 1 ∧
+      signedMarking (1 : Marking Unit) =
+        signedMarking (0 : Marking Unit) + (incidence N).mulVec (firingCount [()]) ∧
+      ¬ Enabled N 0 () ∧ ¬ Reachable N 0 1 := by
+  intro N
+  have disabled : ¬ Enabled N 0 () := by
+    intro h
+    exact Nat.not_succ_le_zero 0 (enabled_iff_input_le.mp h ())
+  refine ⟨by simp [firingCount], ?_, disabled, ?_⟩
+  · funext p
+    norm_num [signedMarking, mulVec, dotProduct, incidence, N, firingCount]
+  · have stuck (n : Marking Unit) (h : Reachable N 0 n) : n = 0 := by
+      obtain ⟨ts, steps⟩ := h
+      cases steps with
+      | nil => rfl
+      | cons step _ => exact (disabled ⟨_, step⟩).elim
+    exact fun h => one_ne_zero (congrFun (stuck 1 h) ())
+
 section ReactionNetworks
 
 variable {C : Type*} [Fintype C] [DecidableEq P] [DecidableEq C] [DecidableEq T]
@@ -257,7 +282,23 @@ theorem nontrivial_modelAssumptions_witness :
   exact ⟨M, rfl, rfl, rfl, rfl, rfl, fun h => one_ne_zero (congrFun h 0), rfl,
     fun h => one_ne_zero (congrFun h 0), total, (modelAssumptions_bridge M).2.trans total⟩
 
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit) :=
-  ⟨⟨⟨0, 0⟩, 0, 0, [], .nil _, 0, by simp [IsPInvariant]⟩⟩
+/-- The executed transition A → B has count one and realizes the signed state equation. -/
+theorem nontrivial_firing_witness :
+    ∃ N : Net (Fin 2) Unit,
+      N.input.col () = ![1, 0] ∧ N.output.col () = ![0, 1] ∧
+      Fires N ![1, 0] [()] ![0, 1] ∧ firingCount [()] () = 1 ∧
+      signedMarking ![0, 1] = signedMarking ![1, 0] + (incidence N).mulVec (firingCount [()]) := by
+  obtain ⟨M, hi, ho, hm, hs, hn, _⟩ := nontrivial_modelAssumptions_witness
+  have exec := M.execution
+  rw [hm, hs, hn] at exec
+  exact ⟨M.net, hi, ho, exec, by simp [firingCount], fires_stateEquation exec⟩
+
+/-- The one-place instance fires a token-preserving self-loop once. -/
+theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit) := by
+  let N : Net Unit Unit := ⟨fun _ _ => 1, fun _ _ => 1⟩
+  have step : Fire N 1 () 1 := ⟨0, (add_zero _).symm, (add_zero _).symm⟩
+  refine ⟨⟨N, 1, 1, [()], .cons step (.nil _), 1, ?_⟩⟩
+  funext t
+  simp [vecMul, dotProduct, incidence, N]
 
 end Chemlib.Composition.PetriNet

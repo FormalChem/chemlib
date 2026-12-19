@@ -7,6 +7,8 @@ import Chemlib.QuantumChemistry.SlaterDeterminant
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
@@ -207,6 +209,85 @@ theorem boys_le {T : ℝ} (hT : 0 ≤ T) (m : ℕ) : boys m T ≤ 1 / (2 * m + 1
   apply mul_le_mul_of_nonneg_left _ (pow_nonneg hx.1 _)
   apply exp_le_exp.mpr
   nlinarith [mul_nonneg hT (sq_nonneg x)]
+
+/-- The zeroth Boys function is a rescaled incomplete Gaussian integral. -/
+theorem boys_zero_order_gaussian {T : ℝ} (hT : 0 < T) :
+    boys 0 T = 1 / √T * ∫ s in (0 : ℝ)..√T, exp (-(s ^ 2)) := by
+  have h := intervalIntegral.integral_comp_mul_left (a := 0) (b := 1)
+    (fun s : ℝ => exp (-(s ^ 2))) (Real.sqrt_pos.mpr hT).ne'
+  simpa [boys, kernel, mul_pow, Real.sq_sqrt hT.le, neg_mul, smul_eq_mul] using h
+
+/-- Endpoint and half-line estimates give explicit bounds at positive argument. -/
+theorem boys_zero_order_bounds {T : ℝ} (hT : 0 < T) :
+    exp (-T) ≤ boys 0 T ∧ boys 0 T ≤ min 1 (√(π / T) / 2) := by
+  refine ⟨?_, le_min (by simpa using boys_le hT.le 0) ?_⟩
+  · have hl : (∫ _x in (0 : ℝ)..1, exp (-T)) = exp (-T) := by simp
+    rw [← hl, boys]
+    apply intervalIntegral.integral_mono_on zero_le_one
+      (continuous_const.intervalIntegrable ..)
+      (Continuous.intervalIntegrable (by unfold kernel; fun_prop) ..)
+    intro x hx
+    simp only [kernel, mul_zero, pow_zero, one_mul]
+    apply exp_le_exp.mpr
+    simpa using mul_le_mul_of_nonpos_left (pow_le_one₀ hx.1 hx.2 (n := 2)) (neg_nonpos.mpr hT.le)
+  · rw [boys, intervalIntegral.integral_of_le zero_le_one, ← integral_gaussian_Ioi T]
+    simp only [kernel, mul_zero, pow_zero, one_mul]
+    refine setIntegral_mono_set ?_ (Filter.Eventually.of_forall fun _ => (exp_pos _).le)
+      (Filter.Eventually.of_forall fun _ hx => hx.1)
+    exact (integrable_exp_neg_mul_sq hT).integrableOn
+
+private theorem exp_hasSum (x : ℝ) :
+    HasSum (fun k : ℕ => x ^ k / k.factorial) (exp x) := by
+  rw [Real.exp_eq_exp_ℝ]
+  exact NormedSpace.expSeries_div_hasSum_exp x
+
+/-- Absolutely convergent Taylor evaluation for every order and every real
+argument. On the unit interval the exponential series at `|T|` dominates. -/
+theorem boys_hasSum (m : ℕ) (T : ℝ) :
+    HasSum (fun k : ℕ => (-T) ^ k / (k.factorial * (2 * (m : ℝ) + 2 * k + 1))) (boys m T) := by
+  let F (k : ℕ) (x : ℝ) := (-T) ^ k / k.factorial * x ^ (2 * m + 2 * k)
+  have h := intervalIntegral.hasSum_integral_of_dominated_convergence
+    (μ := volume) (a := 0) (b := 1) (F := F) (f := kernel T (2 * m))
+    (fun k _ => |T| ^ k / k.factorial)
+    (fun k => (show Continuous (F k) by unfold F; fun_prop).aestronglyMeasurable)
+    (fun k => Filter.Eventually.of_forall fun x hx => by
+      rw [Set.uIoc_of_le zero_le_one] at hx
+      simp only [F, Real.norm_eq_abs, abs_mul, abs_div, abs_pow, abs_neg,
+        abs_of_nonneg hx.1.le, Nat.abs_cast]
+      exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ hx.1.le hx.2))
+    (Filter.Eventually.of_forall fun _ _ => (exp_hasSum |T|).summable)
+    (continuous_const.intervalIntegrable ..)
+    (Filter.Eventually.of_forall fun x _ => by
+      convert (exp_hasSum (-T * x ^ 2)).mul_left (x ^ (2 * m)) using 1
+      · funext k
+        simp only [F, mul_pow, pow_add, pow_mul]
+        ring
+      · rfl)
+  have hi (k : ℕ) : (∫ x in (0 : ℝ)..1, F k x) =
+      (-T) ^ k / (k.factorial * (2 * (m : ℝ) + 2 * k + 1)) := by
+    unfold F
+    rw [intervalIntegral.integral_const_mul, integral_pow]
+    simp [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
+  simp_rw [hi] at h
+  exact h
+
+open Filter in
+/-- The omitted tail of the Gaussian vanishes at large positive argument. -/
+theorem boys_zero_order_asymptotic :
+    Asymptotics.IsEquivalent atTop (boys 0) (fun T => √(π / T) / 2) := by
+  have hi : IntegrableOn (fun s : ℝ => exp (-(s ^ 2))) (Set.Ioi 0) := by
+    simpa using (integrable_exp_neg_mul_sq zero_lt_one).integrableOn (s := Set.Ioi 0)
+  have h := intervalIntegral_tendsto_integral_Ioi 0 hi Real.tendsto_sqrt_atTop
+  have he : (∫ s : ℝ in Set.Ioi 0, exp (-(s ^ 2))) = √π / 2 := by
+    simpa using integral_gaussian_Ioi 1
+  rw [he] at h
+  apply Asymptotics.isEquivalent_of_tendsto_one
+  have hc := h.div_const (√π / 2)
+  rw [div_self (by positivity : √π / 2 ≠ 0)] at hc
+  refine hc.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
+  rw [Pi.div_apply, boys_zero_order_gaussian hT, Real.sqrt_div Real.pi_pos.le]
+  field_simp
 
 /-- Coefficient of degree i after translating a Cartesian monomial by s. -/
 def binomialCoeff (n i : ℕ) (s : ℝ) : ℝ := n.choose i * s ^ (n - i)

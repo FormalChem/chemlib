@@ -249,6 +249,86 @@ theorem cohesiveEnergy_charge_scale (k NA M z e eps n r : ℝ) :
   unfold cohesiveEnergy
   ring
 
+/-! ## Independent ionic valences and relaxation at fixed repulsion -/
+
+/-- Coulomb strength for independent positive valence magnitudes. -/
+def ionicCoefficient (M zp zm e eps : ℝ) : ℝ :=
+  M * (zp * zm) * e ^ 2 / (4 * Real.pi * eps)
+
+/-- Born–Landé molar energy parameterized by the measured equilibrium spacing. -/
+def ionicCohesiveEnergy (NA M zp zm e eps n r : ℝ) : ℝ :=
+  -(NA * M * (zp * zm) * e ^ 2) / (4 * Real.pi * eps * r) * (1 - 1 / n)
+
+/-- The symmetric coefficient recovers the original potential and equilibrium
+spacing by substitution, and the two molar expressions coincide. -/
+theorem ionic_symmetric (NA M z e eps n r : ℝ) :
+    ionicCoefficient M z z e eps = coulombCoefficient M z e eps ∧
+    ionicCohesiveEnergy NA M z z e eps n r = cohesiveEnergy NA M z e eps n r := by
+  simp [ionicCoefficient, coulombCoefficient, ionicCohesiveEnergy, cohesiveEnergy, sq]
+
+/-- Independent valences determine a unique positive minimizer and the molar
+energy obtained by eliminating the repulsion coefficient at that minimum. -/
+theorem ionic_bornLande {M zp zm e eps : ℝ} (NA : ℝ) (hM : 0 < M)
+    (hp : 0 < zp) (hm : 0 < zm) (he : 0 < e) (hε : 0 < eps) (hB : 0 < B) (hn : 1 < n) :
+    let C := ionicCoefficient M zp zm e eps
+    let s := equilibriumSpacing C B n
+    0 < s ∧ (∀ r > 0, deriv (potential C B n) r = 0 ↔ r = s) ∧
+      (∀ r > 0, r ≠ s → potential C B n s < potential C B n r) ∧
+      NA * potential C B n s = ionicCohesiveEnergy NA M zp zm e eps n s := by
+  have hC : 0 < ionicCoefficient M zp zm e eps := by unfold ionicCoefficient; positivity
+  refine ⟨equilibriumSpacing_pos hC hB hn, fun _ => stationary_iff_eq_equilibrium hC hB hn,
+    fun _ => equilibrium_strict_global_min hC hB hn, ?_⟩
+  rw [equilibrium_energy hC hB hn]
+  unfold ionicCoefficient ionicCohesiveEnergy
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
+
+/-- With spacing held fixed, the Madelung and two valence multipliers
+enter linearly and independently. -/
+theorem ionic_fixed_spacing_scale (a p m NA M zp zm e eps n r : ℝ) :
+    ionicCohesiveEnergy NA (a * M) (p * zp) (m * zm) e eps n r =
+      (a * p * m) * ionicCohesiveEnergy NA M zp zm e eps n r := by
+  unfold ionicCohesiveEnergy
+  ring
+
+/-- At fixed repulsion, multiplying the attraction by `q` changes the spacing
+by the inverse power `q^(-1/(n-1))`. -/
+theorem equilibriumSpacing_scale {q : ℝ} (hq : 0 < q) (hA : 0 < A) (hB : 0 < B)
+    (hn : 1 < n) :
+    equilibriumSpacing (q * A) B n = equilibriumSpacing A B n / q ^ (n - 1)⁻¹ := by
+  have : 0 < n := zero_lt_one.trans hn
+  unfold equilibriumSpacing
+  rw [div_mul_eq_div_div_swap, Real.div_rpow (by positivity) hq.le]
+
+/-- The actual minimum energy per pair scales with exponent `n/(n-1)`. -/
+theorem equilibrium_energy_scale {q : ℝ} (hq : 0 < q) (hA : 0 < A) (hB : 0 < B)
+    (hn : 1 < n) :
+    potential (q * A) B n (equilibriumSpacing (q * A) B n) =
+      q ^ (n / (n - 1)) * potential A B n (equilibriumSpacing A B n) := by
+  rw [equilibrium_energy (mul_pos hq hA) hB hn, equilibrium_energy hA hB hn,
+    equilibriumSpacing_scale hq hA hB hn, show n / (n - 1) = 1 + (n - 1)⁻¹ by
+      field_simp [(sub_pos.mpr hn).ne']
+      ring, Real.rpow_add hq, Real.rpow_one, div_div_eq_mul_div]
+  ring
+
+/-- At fixed `B`, apply the relaxation laws simultaneously to changes in
+Madelung constant and both valences. Set `a = 1` for charge changes alone. -/
+theorem ionic_fixed_repulsion_scale {a p m M zp zm e eps : ℝ} (NA : ℝ)
+    (ha : 0 < a) (hp : 0 < p) (hm : 0 < m) (hC : 0 < ionicCoefficient M zp zm e eps)
+    (hB : 0 < B) (hn : 1 < n) :
+    let C := ionicCoefficient M zp zm e eps
+    let C' := ionicCoefficient (a * M) (p * zp) (m * zm) e eps
+    let q := a * p * m
+    equilibriumSpacing C' B n = equilibriumSpacing C B n / q ^ (n - 1)⁻¹ ∧
+      NA * potential C' B n (equilibriumSpacing C' B n) =
+        q ^ (n / (n - 1)) * (NA * potential C B n (equilibriumSpacing C B n)) := by
+  intro C C' q
+  have hq : 0 < q := mul_pos (mul_pos ha hp) hm
+  have hc : C' = q * C := by unfold C' C q ionicCoefficient; ring
+  rw [hc, equilibrium_energy_scale hq hC hB hn, equilibriumSpacing_scale hq hC hB hn,
+    mul_left_comm NA]
+  exact ⟨rfl, rfl⟩
+
 /-- Physical inputs for an occupied ionic lattice at fixed shape. -/
 structure ModelAssumptions where
   /-- Madelung factor of the lattice. -/

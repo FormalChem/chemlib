@@ -29,7 +29,9 @@ the product R * T. Fugacities and their reference values use the same units.
   Gibbs energy `partialExcess G n i` to `rt * Real.log (gamma n i)` via `FitsExcess`; excludes
   phase splitting, temperature/pressure variation inside `gibbsDuhem` and `binary_area_test`, and
   non-differentiable excess energies, with `margulesEnergy` specializing to the symmetric
-  one-parameter Margules excess model.
+  one-parameter Margules excess model. At `rt = 1` and `A = 1`, the model admits positive
+  fugacities throughout the positive binary orthant. Its positive excess energy forces
+  at least one coefficient above one at each interior composition.
 - **Validity regime**: Holds on any open composition domain `D ⊆ Amounts k` where `G` is
   differentiable and positively homogeneous of degree 1 with `rt > 0`, paired with positive
   fugacities and mole fractions (`FitsExcess`); standard-state conversion between Lewis–Randall
@@ -61,7 +63,7 @@ namespace Chemlib.Thermodynamics.ActivityCoefficients
 
 open Set Filter MeasureTheory
 open scoped Topology
-open Chemlib.Thermodynamics.IdealSolutionMixing (moleFraction)
+open Chemlib.Thermodynamics.IdealSolutionMixing (moleFraction moleFraction_pos posOrthant)
 
 noncomputable section
 
@@ -148,10 +150,6 @@ structure ModelAssumptions {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k
   homogeneous : ∀ n ∈ D, ∀ c : ℝ, 0 < c → G (c • n) = c * G n
   differentiable : DifferentiableOn ℝ G D
   thermal_pos : 0 < rt
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (fun _ : Amounts 2 => 0) univ 1) :=
-  ⟨⟨isOpen_univ, fun _ _ _ _ => (mul_zero _).symm, differentiableOn_const 0, one_pos⟩⟩
 
 variable {k : ℕ} {G : Amounts k → ℝ} {D : Set (Amounts k)} {rt : ℝ}
 
@@ -297,6 +295,52 @@ theorem binary_area_test {g c₁ c₂ : ℝ → ℝ}
 
 /-- Extensive G^E/(RT), obtained by multiplying A*x1*x2 by total amount. -/
 def margulesEnergy (A u v : ℝ) : ℝ := (u + v) * (A * (u / (u + v)) * (v / (u + v)))
+
+/-- The symmetric Margules energy at unit parameter and unit thermal scale is
+extensive and differentiable throughout the open binary composition domain. -/
+theorem modelAssumptions_nonempty :
+    Nonempty (ModelAssumptions (fun n : Amounts 2 => margulesEnergy 1 (n 0) (n 1))
+      (posOrthant 2) 1) := by
+  refine ⟨⟨?_, ?_, ?_, one_pos⟩⟩
+  · rw [show posOrthant 2 = ⋂ i : Fin 2, {n : Amounts 2 | 0 < n i} by
+      ext n
+      simp [posOrthant]]
+    exact isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (continuous_apply i)
+  · intro n _ c hc
+    simp only [margulesEnergy, Pi.smul_apply, smul_eq_mul, ← mul_add,
+      mul_div_mul_left _ _ hc.ne', mul_assoc]
+  · intro n hn
+    have hs : n 0 + n 1 ≠ 0 := (add_pos (hn 0) (hn 1)).ne'
+    unfold margulesEnergy
+    fun_prop (disch := assumption)
+
+/-- For every positive binary composition the unit Margules model fits positive
+fugacities with unit reference fugacity. At least one coefficient exceeds one. -/
+theorem fitsExcess_nonideal_witness :
+    ∃ gamma : Amounts 2 → Fin 2 → ℝ, ∀ n ∈ posOrthant 2,
+      FitsExcess (fun m => margulesEnergy 1 (m 0) (m 1)) 1 gamma n ∧ ∃ i, 1 < gamma n i := by
+  let F := fun n : Amounts 2 => margulesEnergy 1 (n 0) (n 1)
+  let gamma := fun n i => Real.exp (partialExcess F n i)
+  refine ⟨gamma, fun n hn => ⟨?_, ?_⟩⟩
+  · intro i
+    have hx := moleFraction_pos hn i
+    have hg : 0 < gamma n i := Real.exp_pos _
+    refine ⟨Real.log, gamma n i * moleFraction n i, 1, mul_pos hg hx, one_pos, hx, ?_, ?_, ?_⟩
+    · intro p hp
+      simpa only [one_div] using Real.hasDerivAt_log hp.ne'
+    · simp [activityCoefficient, hx.ne']
+    · rw [Real.log_mul hg.ne' hx.ne', Real.log_one, zero_add, one_mul, add_sub_cancel_right]
+      exact (Real.log_exp _).symm
+  · obtain ⟨M⟩ := modelAssumptions_nonempty
+    have hF : 0 < F n := by
+      have h₀ := hn 0
+      have h₁ := hn 1
+      unfold F margulesEnergy
+      positivity
+    rw [show F n = ∑ i, n i * partialExcess F n i from excessGibbs_euler M hn] at hF
+    by_contra! h
+    exact hF.not_ge (Finset.sum_nonpos fun i _ =>
+      mul_nonpos_of_nonneg_of_nonpos (hn i).le (Real.exp_le_one_iff.mp (h i)))
 
 /-- Coefficients from the two partial molar derivatives, evaluated at unit total amount. -/
 def margulesGammaOne (A x : ℝ) : ℝ :=

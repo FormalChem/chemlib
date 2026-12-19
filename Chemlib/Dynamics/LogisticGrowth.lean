@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -20,19 +21,21 @@ and `t ≥ 0`, so the solution exists for all non-negative times including the d
 initial datum `x₀ = 0`, where it is identically zero. On the positive half-line the vector
 field is positive between `0` and `K` and negative above `K`, so solutions with
 `0 < x₀ < K` increase monotonically towards `K`, while solutions with `x₀ > K` decrease
-monotonically towards `K`; the catalogue phrase "monotone increasing for all positive
-initial conditions" is therefore false above the carrying capacity and is corrected here.
-Positive solutions of the initial-value problem are unique: the quotient
-`(K / x - 1) e^{rt}` has zero derivative and is therefore constant. Delay, stochastic and
-spatially extended variants are excluded.
+monotonically towards `K`. The distance to `K` never exceeds the initial distance,
+so `K` is Lyapunov stable. Arbitrarily small positive populations eventually exceed
+`K / 2`, proving instability of zero. On each finite forward interval the smooth vector
+field is Lipschitz on the compact union of the two solution images. This gives uniqueness
+from nonnegative initial data and hence positivity from positive initial data.
+Delay, stochastic and spatially extended variants are excluded.
 
 ## ModelAssumptions
 
 - **Premise structure**: `ModelAssumptions` (7 local fields — `K`, `K_pos`, `r`, `r_pos`, `x0`,
   `x0_pos`, `x0_lt_K`; no parent).
 - **Physical idealizations**: Growth per individual decreases linearly with population.
-- **Validity regime**: Positive rate and capacity with initial fraction strictly between zero and
-  one.
+- **Validity regime**: With positive rate and capacity, the bridge describes growth from
+  `0 < x₀ < K`. Forward uniqueness includes every `x₀ ≥ 0`. Attraction to `K` holds for
+  every `x₀ > 0`, including populations above capacity.
 - **Failure modes**: At zero initial population the solution remains zero, so positive capacity
   need not attract it.
 - **Regime-independent results**: Both zero and the carrying capacity annul the logistic vector
@@ -237,6 +240,39 @@ theorem logistic_tendsto {K r x0 : ℝ} (hr : 0 < r) (hK : K ≠ 0) (hx0 : x0 �
   have hlim := Filter.Tendsto.div (tendsto_const_nhds (x := K)) hden one_ne_zero
   simpa using hlim
 
+/-- Lyapunov stability at capacity. For nonnegative initial data the deviation from
+capacity is multiplied by `K / logisticDenominator K x₀ (r * t)`, a factor at most one. -/
+theorem carryingCapacity_lyapunov_stable {K r : ℝ} (hK : 0 < K) (hr : 0 < r) :
+    ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ x0 ≥ (0 : ℝ), |x0 - K| < δ →
+      ∀ t ≥ (0 : ℝ), |logistic K r x0 t - K| < ε := by
+  intro ε hε
+  refine ⟨ε, hε, ?_⟩
+  intro x0 hx0 hx t ht
+  have hd := logisticDenominator_pos hK hr hx0 ht
+  have heq : logistic K r x0 t - K = K * (x0 - K) / logisticDenominator K x0 (r * t) := by
+    unfold logistic
+    unfold logisticDenominator at hd ⊢
+    rw [div_sub' hd.ne']
+    ring
+  rw [heq, abs_div, abs_mul, abs_of_pos hK, abs_of_pos hd, div_lt_iff₀ hd, mul_comm ε]
+  exact (mul_lt_mul_of_pos_left hx hK).trans_le
+    (mul_le_mul_of_nonneg_right (logisticDenominator_ge hK hr hx0 ht) hε.le)
+
+/-- Arbitrarily small positive initial populations eventually escape the radius `K / 2`
+around zero, so the extinction equilibrium is Lyapunov unstable. -/
+theorem zero_equilibrium_unstable {K r : ℝ} (hK : 0 < K) (hr : 0 < r) :
+    ∃ ε > (0 : ℝ), ∀ δ > (0 : ℝ), ∃ x0 : ℝ, 0 < x0 ∧ x0 < δ ∧
+      ∃ t ≥ (0 : ℝ), ε ≤ |logistic K r x0 t - 0| := by
+  refine ⟨K / 2, half_pos hK, ?_⟩
+  intro δ hδ
+  obtain ⟨x0, hx, hδx⟩ := exists_between (lt_min hδ (half_pos hK))
+  have hlim := logistic_tendsto hr hK.ne' hx.ne'
+  obtain ⟨t, ht, he⟩ := ((eventually_ge_atTop (0 : ℝ)).and
+    (hlim.eventually (lt_mem_nhds (half_lt_self hK)))).exists
+  refine ⟨x0, hx, lt_of_lt_of_le hδx (min_le_left _ _), t, ht, ?_⟩
+  rw [sub_zero, abs_of_pos (logistic_pos hK hr hx ht)]
+  exact le_of_lt he
+
 theorem equilibrium_zero (r K : ℝ) : rhs r K 0 = 0 := by
   unfold rhs
   ring
@@ -263,6 +299,42 @@ theorem rhs_zero_iff {r K x : ℝ} (hr : r ≠ 0) (hK : K ≠ 0) :
     · ring
     · field_simp
       ring
+
+/-- Any forward solution with nonnegative initial value agrees with the closed form.
+On each compact time interval both trajectories lie in a common compact set on which
+the logistic vector field is Lipschitz. No sign restriction on the candidate is needed. -/
+theorem logisticODE_unique {K r x0 : ℝ} (hK : 0 < K) (hr : 0 < r) (hx0 : 0 ≤ x0)
+    {y : ℝ → ℝ} (hy0 : y 0 = x0)
+    (hyd : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt y (rhs r K (y t)) (Set.Ici 0) t) :
+    Set.EqOn y (logistic K r x0) (Set.Ici (0 : ℝ)) := by
+  intro T hT
+  have cy : ContinuousOn y (Set.Icc 0 T) :=
+    fun t ht => ((hyd t ht.1).mono Set.Icc_subset_Ici_self).continuousWithinAt
+  have cl : ContinuousOn (logistic K r x0) (Set.Icc 0 T) :=
+    fun t ht => (logistic_hasDerivAt hK hx0 hr ht.1).continuousAt.continuousWithinAt
+  have compact := (isCompact_Icc.image_of_continuousOn cy).union
+    (isCompact_Icc.image_of_continuousOn cl)
+  have smooth : ContDiff ℝ 1 (rhs r K) := by unfold rhs; fun_prop
+  obtain ⟨L, hL⟩ := smooth.locallyLipschitz.locallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    compact
+  have heq := ODE_solution_unique_of_mem_Icc_right (v := fun _ => rhs r K)
+    (s := fun _ => y '' Set.Icc 0 T ∪ logistic K r x0 '' Set.Icc 0 T)
+    (fun _ _ => hL) cy
+    (fun t ht => (hyd t ht.1).mono (Set.Ici_subset_Ici.mpr ht.1))
+    (fun t ht => Or.inl ⟨t, Set.Ico_subset_Icc_self ht, rfl⟩) cl
+    (fun _ ht => (logistic_hasDerivAt hK hx0 hr ht.1).hasDerivWithinAt)
+    (fun t ht => Or.inr ⟨t, Set.Ico_subset_Icc_self ht, rfl⟩)
+    (hy0.trans (logistic_zero hK.ne').symm)
+  exact heq ⟨hT, le_rfl⟩
+
+/-- Positive initial population implies strict positivity at every forward time. -/
+theorem logisticODE_pos_of_init_pos {K r : ℝ} (hK : 0 < K) (hr : 0 < r)
+    {y : ℝ → ℝ} (hy0 : 0 < y 0)
+    (hyd : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt y (rhs r K (y t)) (Set.Ici 0) t) :
+    ∀ t ∈ Set.Ici (0 : ℝ), 0 < y t := by
+  intro t ht
+  rw [logisticODE_unique hK hr hy0.le rfl hyd ht]
+  exact logistic_pos hK hr hy0 ht
 
 /-- Every positive forward solution of the logistic initial-value problem agrees with the
 closed form on the non-negative half-line: the quotient `(K / x - 1) e^{rt}` has vanishing

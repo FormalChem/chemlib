@@ -12,12 +12,18 @@ import Chemlib.Thermodynamics.PhaseCoexistence
 
 - **Premise structure**: `ModelAssumptions` adds `temperature_pos` and `volume_jump_ne`
   to `PhaseCoexistence.CoexistenceAt`, inheriting `first_diff`, `second_diff`,
-  `pressure_diff` and `equilibrium`.
+  `pressure_diff` and `equilibrium`. These are local slope hypotheses.
+  `clausiusClapeyron_two_temperatures` takes its interval hypotheses explicitly.
+  In that regime the volume jump is positive by the ideal gas law and zero liquid volume.
 - **Physical idealizations**: Two pure phases coexist along a differentiable pressure
   graph. The finite-volume correction assumes an ideal vapour above a liquid.
 - **Validity regime**: The slope sign criterion assumes positive temperature and a
-  nonzero volume jump. The two-temperature law assumes positive pressure, constant
-  latent heat and negligible liquid volume throughout the interval.
+  nonzero volume jump. The two-temperature law requires a convex set `I` containing
+  both `a` and `b`, and a constant `0 < R`. At every `t ∈ I` it requires
+  `CoexistenceAt ph P t`, positive absolute temperature `0 < t`, positive pressure
+  `0 < P t`, ideal vapour `P t * molarVolume ph.second (t, P t) = R * t`,
+  zero liquid volume `molarVolume ph.first (t, P t) = 0` and constant latent heat
+  `jump molarEnthalpy ph (t, P t) = L`.
 - **Failure modes**: A vanishing volume jump prevents division in the slope criterion.
   A finite liquid volume changes the denominator of the logarithmic slope.
 - **Regime-independent results**: The monotonicity criterion requires no ideal gas law
@@ -31,10 +37,14 @@ open Set
 
 noncomputable section
 
-/-- Differentiable coexistence with positive temperature and a nonzero molar volume jump. -/
+/-- Local assumptions for the slope and monotonicity criteria. The integrated law uses
+coexistence throughout a convex interval at positive temperatures and pressures, a positive
+gas constant, ideal vapour, zero liquid volume and constant latent heat. -/
 structure ModelAssumptions (ph : Phases) (P : ℝ → ℝ) (T : ℝ) : Prop
     extends CoexistenceAt ph P T where
+  /-- Positive absolute temperature at the coexistence point. -/
   temperature_pos : 0 < T
+  /-- The two molar volumes differ, so the Clapeyron slope is defined. -/
   volume_jump_ne : jump molarVolume ph (T, P T) ≠ 0
 
 variable {ph : Phases} {P : ℝ → ℝ} {T R : ℝ}
@@ -63,7 +73,9 @@ theorem idealVapour_log_slope_finiteLiquid (h : ModelAssumptions ph P T) (hp : 0
     ← idealVapour_volume_jump hgas, div_div]
   ring
 
-/-- The two-temperature formula requires a constant enthalpy jump on the interval. -/
+/-- Integrated law between any two points of a convex temperature interval. With `R > 0`,
+each point must have differentiable coexistence at positive temperature and pressure,
+ideal vapour (`P V = R t`), zero liquid volume and the same enthalpy jump `L`. -/
 theorem clausiusClapeyron_two_temperatures {I : Set ℝ} {a b L : ℝ}
     (hI : Convex ℝ I) (ha : a ∈ I) (hb : b ∈ I) (hR : 0 < R)
     (h : ∀ t ∈ I, CoexistenceAt ph P t) (hT : ∀ t ∈ I, 0 < t) (hp : ∀ t ∈ I, 0 < P t)
@@ -86,7 +98,42 @@ theorem clausiusClapeyron_two_temperatures {I : Set ℝ} {a b L : ℝ}
   dsimp [F] at heq
   linear_combination heq
 
-/-- Explicit positive-volume phases with coexistence pressure P(T) = T. -/
+/-- The potentials `-1` and `T log P` coexist along `P(T) = exp(-1/T)`. They realize
+the two-temperature hypotheses on the whole positive half-line with `R = L = 1`. -/
+theorem clausiusClapeyron_two_temperatures_witness :
+    ∃ (ph : Phases) (P : ℝ → ℝ), ∀ t : ℝ, 0 < t →
+      CoexistenceAt ph P t ∧ 0 < P t ∧ P t * molarVolume ph.second (t, P t) = 1 * t ∧
+        molarVolume ph.first (t, P t) = 0 ∧ jump molarEnthalpy ph (t, P t) = 1 := by
+  let P : ℝ → ℝ := fun t => Real.exp (-1 / t)
+  let ph : Phases := ⟨fun _ => -1, fun z => z.1 * Real.log z.2⟩
+  refine ⟨ph, P, ?_⟩
+  intro t ht
+  have hp : 0 < P t := Real.exp_pos _
+  have h₁ := hasFDerivAt_const (𝕜 := ℝ) (-1 : ℝ) (t, P t)
+  have h₂ := (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.fun_mul
+    ((ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.log (x := (t, P t)) hp.ne')
+  change HasFDerivAt ph.second _ (t, P t) at h₂
+  change HasFDerivAt ph.first _ (t, P t) at h₁
+  have hc : CoexistenceAt ph P t := by
+    refine ⟨h₁.differentiableAt, h₂.differentiableAt, ?_, ?_⟩
+    · exact (differentiableAt_const _ |>.div differentiableAt_id ht.ne').exp
+    · filter_upwards [lt_mem_nhds ht] with s hs
+      simp [ph, P]
+      field_simp
+  refine ⟨hc, hp, ?_, ?_, ?_⟩
+  · unfold molarVolume
+    rw [h₂.fderiv]
+    simp [P]
+    field_simp
+  · simp [molarVolume, ph]
+  · rw [coexistence_enthalpy_jump hc.equilibrium.eq_of_nhds]
+    unfold jump molarEntropy
+    rw [h₂.fderiv, h₁.fderiv]
+    simp [P]
+    field_simp
+
+/-- Local slope witness with two positive molar volumes and coexistence pressure `P(T) = T`.
+Its enthalpy jump varies with temperature. -/
 theorem modelAssumptions_realizable :
     ∃ (ph : Phases) (P : ℝ → ℝ), ∀ T : ℝ, 0 < T →
       ModelAssumptions ph P T ∧ jump molarVolume ph (T, P T) = 1 ∧

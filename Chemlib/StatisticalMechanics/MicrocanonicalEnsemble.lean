@@ -17,7 +17,11 @@ For independent systems with separately fixed energies the shell is a product.
 
 Temperature is the energy derivative with respect to entropy at fixed external
 parameters. For discrete spectra its differential interpretation requires a
-specified smooth interpolation of the shell counts. An unbounded spectrum
+specified interpolation of the shell counts. The discrete values alone do not determine
+a derivative. For a fixed positive differentiable density of states Ω (in fixed reference
+units), β = d log Ω / dE is unique and equals 1 / (k T) when a regular caloric inverse exists.
+Local monotonicity gives β ≥ 0. Strict positivity requires a positive slope at the level.
+An unbounded spectrum
 alone need not have increasing multiplicities. Two distinguishable oscillator
 modes in units of one energy quantum give an exact growing example; energies
 are measured above the ground state.
@@ -27,7 +31,7 @@ Reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
 ## ModelAssumptions
 
 - **Dimensions and positivity**: Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`), discrete shell
-  energies `energy` and caloric function `caloric` (`J`), smooth interpolated microstate count
+  energies `energy` and caloric function `caloric` (`J`), interpolated microstate count
   `count` (dimensionless) with positive derivative `slope` (`J⁻¹`, `growth : 0 < slope`), discrete
   shell family `shells : ℕ → Finset State` with `occupied : (shells level).Nonempty`, and
   dimensionless index `level : ℕ`, giving `shellEntropy` (`J·K⁻¹`) and `temperature` (`K`).
@@ -35,12 +39,12 @@ Reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
   (`shellProbability`, `equal_a_priori`), yielding Boltzmann entropy
   `shellEntropy k s = k * log s.card` (`boltzmann_entropy`) and additive entropy for independent
   product shells (`independent_entropy_add`). Microcanonical temperature (`temperature`) requires a
-  smooth increasing interpolation `count` of discrete shell cardinalities (`interpolates`,
+  differentiable interpolation `count` of discrete shell cardinalities (`interpolates`,
   `count_deriv`, `growth`) and a differentiable local caloric inverse (`caloric_regular`,
   `caloric_inverse`), excluding non-equilibrium ensembles and negative-temperature (`slope < 0`)
   regimes inside `ModelAssumptions`.
 - **Validity window**: No independent dimensionless thermodynamic-limit parameter (such as particle
-  number `N`) is formalized in `ModelAssumptions`; smooth interpolation and positive temperature
+  number `N`) is formalized in `ModelAssumptions`; differentiability and positive temperature
   hold at any level satisfying `occupied`, `growth`, `caloric_regular`, and `caloric_inverse` (as
   witnessed by the two-oscillator model `oscillator_temperature` for all `E ≥ 0`).
 - **Failure modes**: If `occupied` fails (`shells level = ∅`), `shell_probability_normalized` fails
@@ -144,6 +148,18 @@ theorem entropyProfile_hasDerivAt {count : ℝ → ℝ} {E slope : ℝ} (k : ℝ
     HasDerivAt (entropyProfile k count) (k * (slope / count E)) E :=
   (hc.log hpos.ne').const_mul k
 
+/-- For a fixed density of states, the logarithmic derivative is uniquely determined.
+Monotonicity on a neighborhood gives its sign, even at a point of zero slope. -/
+theorem inverseTemperature_unique {Ω : ℝ → ℝ} {E : ℝ} {s : Set ℝ}
+    (hΩ : 0 < Ω E) (hd : DifferentiableAt ℝ Ω E)
+    (hs : s ∈ 𝓝 E) (hm : MonotoneOn Ω s) :
+    (∃! b : ℝ, HasDerivAt (fun x => Real.log (Ω x)) b E) ∧
+      deriv (fun x => Real.log (Ω x)) E = deriv Ω E / Ω E ∧ 0 ≤ deriv Ω E / Ω E := by
+  have hlog := hd.hasDerivAt.log hΩ.ne'
+  refine ⟨⟨_, hlog, fun _ hb => hb.unique hlog⟩, hlog.deriv, div_nonneg ?_ hΩ.le⟩
+  rw [← derivWithin_of_mem_nhds hs]
+  exact hm.derivWithin_nonneg
+
 theorem temperature_eq_inv_entropy_deriv {U S : ℝ → ℝ} {E : ℝ}
     (hU : DifferentiableAt ℝ U (S E)) (hS : DifferentiableAt ℝ S E)
     (hinv : U ∘ S =ᶠ[𝓝 E] id) :
@@ -245,6 +261,8 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   simp [Function.comp_apply, oscillatorEnergy, entropyProfile,
       Real.exp_log (by linarith : 0 < x + 1)]
 
+/-- The chosen count interpolation matches the discrete entropy at the sampled energy
+and its positive slope gives positive caloric temperature. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     shellEntropy M.k (M.shells M.level) = entropyProfile M.k M.count (M.energy M.level) ∧
     0 < temperature M.caloric (shellEntropy M.k (M.shells M.level)) := by
@@ -256,6 +274,21 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
     exact_mod_cast M.occupied.card_pos
   exact ⟨heq, heq ▸ temperature_pos_of_count_growth M.k_pos M.count_deriv hpos M.growth
     M.caloric_regular M.caloric_inverse⟩
+
+/-- For the specified interpolation the logarithmic slope is the physical inverse
+temperature at the occupied level, including the Boltzmann factor. -/
+theorem inverseTemperature_eq_inv_kT (M : ModelAssumptions) :
+    HasDerivAt (fun E => Real.log (M.count E))
+      (M.k * temperature M.caloric (shellEntropy M.k (M.shells M.level)))⁻¹
+      (M.energy M.level) := by
+  have hp : 0 < M.count (M.energy M.level) := by
+    rw [M.interpolates]
+    exact_mod_cast M.occupied.card_pos
+  have hd := entropyProfile_hasDerivAt M.k M.count_deriv hp
+  rw [(modelAssumptions_bridge M).1,
+    temperature_eq_inv_entropy_deriv M.caloric_regular hd.differentiableAt M.caloric_inverse,
+    hd.deriv, mul_inv_rev, inv_inv, mul_right_comm, mul_inv_cancel₀ M.k_pos.ne', one_mul]
+  exact M.count_deriv.log hp.ne'
 
 end
 

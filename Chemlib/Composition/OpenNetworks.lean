@@ -7,7 +7,12 @@ import Chemlib.Composition.StoichiometricMonoid
 import Mathlib.Logic.Equiv.Sum
 
 /-!
-# Open reaction networks as cospans of finite sets
+# Finite open reaction networks with injective boundary maps
+
+Each network is a cospan of finite sets with embeddings X ↪ Place and
+Y ↪ Place. Distinct ports on the same side have distinct images. An inlet
+and an outlet may share a place. Arbitrary boundary functions are treated
+in `SymmetricMonoidalNetworks.Cospan`.
 
 The places of a serial composite are the quotient of a disjoint union by the
 shared boundary. Each transition retains both of its stoichiometric multisets,
@@ -396,9 +401,47 @@ theorem modelAssumptions_bridge {R : Type u} (A : ModelAssumptions X Y Z R) :
     rw [← Finsupp.mapDomain_comp,
         show k ∘ rightPlace A.first A.second = A.labelSecond from funext hr]
 
+/-- Gluing two one-step networks gives exactly the transitions A → B and B → C.
+The three places remain distinct and all four multisets have multiplicity one. -/
+theorem nontrivial_composition_witness :
+    ∃ M : ModelAssumptions Unit Unit Unit Unit,
+      ∃ (t : M.first.Transition) (u : M.second.Transition),
+        let C := compose M.first M.second
+        let b := leftPlace M.first M.second (M.first.outlet ())
+        b = rightPlace M.first M.second (M.second.inlet ()) ∧
+        C.inlet () ≠ b ∧ b ≠ C.outlet () ∧ C.inlet () ≠ C.outlet () ∧
+        (∀ v : C.Transition, v = Sum.inl t ∨ v = Sum.inr u) ∧
+        C.stoich .input (.inl t) = Finsupp.single (C.inlet ()) 1 ∧
+        C.stoich .output (.inl t) = Finsupp.single b 1 ∧
+        C.stoich .input (.inr u) = Finsupp.single b 1 ∧
+        C.stoich .output (.inr u) = Finsupp.single (C.outlet ()) 1 := by
+  let link : Network Unit Unit := {
+    Place := Bool
+    Transition := Unit
+    stoich := fun
+      | .input, _ => Finsupp.single false 1
+      | .output, _ => Finsupp.single true 1
+    inlet := ⟨fun _ => false, Function.injective_of_subsingleton _⟩
+    outlet := ⟨fun _ => true, Function.injective_of_subsingleton _⟩ }
+  let M : ModelAssumptions Unit Unit Unit Unit :=
+    ⟨link, link, fun _ => (), fun _ => (), fun _ => rfl⟩
+  let label := descend link link (fun p => if p then 1 else 0)
+    (fun p => if p then 2 else 1) (fun _ => rfl)
+  have seam := glue_boundary link.outlet link.inlet ()
+  refine ⟨M, (), (), seam, ?_, ?_, ?_, ?_, Finsupp.mapDomain_single,
+    Finsupp.mapDomain_single, ?_, Finsupp.mapDomain_single⟩
+  · exact fun h => zero_ne_one (congrArg label h)
+  · exact fun h => (by decide : (1 : ℕ) ≠ 2) (congrArg label h)
+  · exact fun h => (by decide : (0 : ℕ) ≠ 2) (congrArg label h)
+  · rintro (⟨⟩ | ⟨⟩)
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · exact Finsupp.mapDomain_single.trans (congrArg (fun p => Finsupp.single p 1) seam.symm)
+
 end
 
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit Unit Unit) :=
-  ⟨⟨identity Unit, identity Unit, id, id, fun _ => rfl⟩⟩
+theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit Unit Unit) := by
+  obtain ⟨M, _⟩ := nontrivial_composition_witness
+  exact ⟨M⟩
 
 end Chemlib.Composition.OpenNetworks

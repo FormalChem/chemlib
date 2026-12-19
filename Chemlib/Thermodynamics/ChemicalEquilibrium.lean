@@ -7,6 +7,7 @@ import Chemlib.Thermodynamics.GibbsHelmholtz
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Calculus.Darboux
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Fin
 
@@ -30,24 +31,28 @@ and `equilibrium_exists_unique` gives the unique stationary extent and strict gl
 minimum on the full feasible set. The isomerization example has equilibrium extent
 one half and curvature `4 R T`.
 
+For a finite reaction network, `network_stationary_iff_mass_action` uses the
+Fréchet differential and the Gibbs–Duhem relation for positive differentiable
+activities. In one extent, `nonideal_equilibrium_exists_unique` allows any
+differentiable convex excess Gibbs energy on the full positive-inventory interval.
+
 ## ModelAssumptions
 
-- **Premise structure**: No `ModelAssumptions` structure; each statement carries its
+- **Premise structure**: Each statement carries its
   parameters explicitly — the activity vector `a` with `∀ i, 0 < a i`, the stoichiometric
   coefficients `ν`, the standard potentials `μ0`, and `R * T ≠ 0` wherever a logarithm is
-  inverted.
-- **Physical idealizations**: The mixture is ideal, so each activity is a mole fraction at
-  the reference pressure and `μ_i = μ°_i + R T ln a_i`, with standard potentials fixed at
-  the chosen temperature and pressure and the initial inventory parameter `n0` fixed while actual
-  moles evolve as `n0 i + ν i * ξ`.
+  inverted. The network differential assumes Gibbs–Duhem in every extent direction.
+- **Physical idealizations**: Standard potentials are fixed and `μ_i = μ°_i + R T ln a_i`.
+  Inventories vary affinely with the extents. The ideal contribution uses mole fractions
+  at the reference pressure. An excess term may depend on the extent.
 - **Validity regime**: A finite species set, positive activities and positive `R` and `T`;
-  strict convexity and the interior minimum further require both positive and negative
-  stoichiometric coefficients and every species present at the stationary extent.
-- **Failure modes**: At a feasible endpoint an exhausted species drives the first derivative of
-  the Gibbs energy (the reaction Gibbs energy) to one-sided limits of infinite magnitude, which
-  confines the stationary point to the interior of the feasible interval with every inventory
-  strictly positive; the minimum is therefore never at the endpoint. A vanishing `R * T`
-  invalidates the logarithmic inversion and the sign law.
+  the one-extent minimum requires stoichiometric coefficients of both signs and a
+  feasible reference extent. Network stationarity alone gives no uniqueness when
+  reaction columns are dependent. Positive activities alone do not imply convexity.
+- **Failure modes**: At either endpoint of the one-extent interval an exhausted species
+  makes the ideal derivative diverge. Convexity of the excess prevents cancellation of
+  this divergence. The minimum is taken over strictly positive inventories only.
+  A vanishing `R * T` invalidates the logarithmic inversion and the sign law.
 - **Regime-independent results**: `reactionGibbs_eq`, `reactionGibbs_eq_RT_mul_log_ratio`
   and `standardReactionGibbs_eq_neg_RT_mul_log_K` are algebraic identities for positive
   activities, and `gibbs_second_deriv_nonneg` records convexity in the extent.
@@ -160,6 +165,85 @@ theorem reactionGibbs_pos_iff (ν μ0 a : ι → ℝ) (R T : ℝ)
   · intro h; by_contra hc; rw [not_lt] at hc
     nlinarith [mul_nonneg hRTpos.le (sub_nonneg.2 hc)]
   · intro h; nlinarith [mul_pos hRTpos (sub_pos.2 h)]
+
+/-! ## Finite reaction networks at fixed temperature and pressure -/
+
+section Network
+
+variable {m : ℕ}
+
+/-- The inventory of species i after advancing every reaction by its extent. -/
+def networkMoles (n0 : ι → ℝ) (ν : ι → Fin m → ℝ) (i : ι) (ξ : Fin m → ℝ) : ℝ :=
+  n0 i + ∑ r, ν i r * ξ r
+
+/-- Total Gibbs energy for activities that may depend on the whole extent vector. -/
+def networkGibbs (n0 μ0 : ι → ℝ) (ν : ι → Fin m → ℝ) (a : ι → (Fin m → ℝ) → ℝ)
+    (R T : ℝ) (ξ : Fin m → ℝ) : ℝ :=
+  ∑ i, networkMoles n0 ν i ξ * (μ0 i + R * T * Real.log (a i ξ))
+
+/-- The Gibbs–Duhem relation cancels the composition derivative of the potentials.
+The remaining differential pairs each reaction Gibbs energy with its extent increment. -/
+theorem networkGibbs_fderiv (n0 μ0 : ι → ℝ) (ν : ι → Fin m → ℝ)
+    (a : ι → (Fin m → ℝ) → ℝ) (R T : ℝ) (ξ : Fin m → ℝ)
+    (ha : ∀ i, 0 < a i ξ) (hd : ∀ i, DifferentiableAt ℝ (a i) ξ)
+    (hGD : ∀ v, ∑ i, networkMoles n0 ν i ξ *
+      fderiv ℝ (fun x => Real.log (a i x)) ξ v = 0) (v : Fin m → ℝ) :
+    fderiv ℝ (networkGibbs n0 μ0 ν a R T) ξ v =
+      ∑ r, reactionGibbs (fun i => ν i r) μ0 (fun i => a i ξ) R T * v r := by
+  have hn (i : ι) : HasFDerivAt (networkMoles n0 ν i)
+      (∑ r, ν i r • (ContinuousLinearMap.proj r : (Fin m → ℝ) →L[ℝ] ℝ)) ξ := by
+    apply HasFDerivAt.const_add
+    exact HasFDerivAt.fun_sum fun r _ => (hasFDerivAt_apply r ξ).const_mul (ν i r)
+  have hl (i : ι) := ((hd i).hasFDerivAt.log (ha i).ne').differentiableAt.hasFDerivAt
+  have hG := HasFDerivAt.fun_sum (u := Finset.univ) fun i _ =>
+    (hn i).fun_mul (((hl i).const_mul (R * T)).const_add (μ0 i))
+  unfold networkGibbs
+  rw [hG.fderiv]
+  simp only [sum_apply, add_apply, smul_apply, smul_eq_mul, ContinuousLinearMap.proj_apply,
+    Finset.sum_add_distrib]
+  conv_rhs =>
+    unfold reactionGibbs
+    simp only [Finset.sum_mul]
+    rw [Finset.sum_comm]
+  calc
+    _ = R * T * (∑ i, networkMoles n0 ν i ξ * fderiv ℝ (fun x => Real.log (a i x)) ξ v) +
+        ∑ i, ∑ r, ν i r * (μ0 i + R * T * Real.log (a i ξ)) * v r := by
+      rw [Finset.mul_sum]
+      congr 1
+      · exact Finset.sum_congr rfl fun i _ => by ring
+      · apply Finset.sum_congr rfl
+        intro i _
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun r _ => by ring
+    _ = _ := by rw [hGD v, mul_zero, zero_add]
+
+/-- Vanishing of the full differential is equivalent to zero reaction Gibbs
+energy for each column of the stoichiometric matrix, in turn equivalent to
+simultaneous mass action. No independence of the columns is needed. -/
+theorem network_stationary_iff_mass_action (n0 μ0 : ι → ℝ) (ν : ι → Fin m → ℝ)
+    (a : ι → (Fin m → ℝ) → ℝ) {R T : ℝ} (ξ : Fin m → ℝ)
+    (hR : 0 < R) (hT : 0 < T) (ha : ∀ i, 0 < a i ξ)
+    (hd : ∀ i, DifferentiableAt ℝ (a i) ξ)
+    (hGD : ∀ v, ∑ i, networkMoles n0 ν i ξ *
+      fderiv ℝ (fun x => Real.log (a i x)) ξ v = 0) :
+    (fderiv ℝ (networkGibbs n0 μ0 ν a R T) ξ = 0 ↔
+      ∀ r, reactionGibbs (fun i => ν i r) μ0 (fun i => a i ξ) R T = 0) ∧
+    ((∀ r, reactionGibbs (fun i => ν i r) μ0 (fun i => a i ξ) R T = 0) ↔
+      ∀ r, reactionQuotient (fun i => a i ξ) (fun i => ν i r) =
+        equilibriumConstant (standardReactionGibbs (fun i => ν i r) μ0) R T) := by
+  have df := networkGibbs_fderiv n0 μ0 ν a R T ξ ha hd hGD
+  refine ⟨⟨?_, ?_⟩, forall_congr' fun r => reactionGibbs_eq_zero_iff _ _ _ _ _ ha hR hT⟩
+  · intro h r
+    have he := df (Pi.single r 1)
+    rw [h] at he
+    simpa [Pi.single_apply] using he.symm
+  · intro h
+    apply ContinuousLinearMap.ext
+    intro v
+    rw [df]
+    simp [h]
+
+end Network
 
 /-! ## van 't Hoff equation, reusing `GibbsHelmholtz` -/
 
@@ -619,6 +703,62 @@ theorem equilibrium_exists_unique (n0 ν μ0 : ι → ℝ) {R T ref : ℝ}
   refine ⟨?_, gibbs_strict_global_min _ _ _ hR hT hp hn hm hstar hs x hxi⟩
   rw [← hs]
   exact (extent_deriv_strictMonoOn _ _ _ hR hT hp hn hm).injOn.eq_iff hxi hstar
+
+/-- A convex excess Gibbs energy preserves strict convexity on each feasible interval. -/
+theorem nonideal_gibbs_strictConvexOn (n0 ν μ0 : ι → ℝ) {R T lo hi : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hp : ∃ i, 0 < ν i) (hn : ∃ i, ν i < 0)
+    (hm : ∀ x ∈ Ioo lo hi, ∀ i, 0 < moles n0 ν i x)
+    {excess : ℝ → ℝ} (he : ConvexOn ℝ (Ioo lo hi) excess) :
+    StrictConvexOn ℝ (Ioo lo hi) (gibbsExtent n0 ν μ0 R T + excess) :=
+  (gibbs_strictConvexOn n0 ν μ0 hR hT hp hn hm).add_convexOn he
+
+/-- A differentiable convex excess term allows composition-dependent nonideality.
+Its derivative is bounded above to the left of the reference extent and below to the
+right. The ideal boundary divergences therefore bracket zero. Darboux's theorem
+supplies the unique interior equilibrium without endpoint regularity of the excess. -/
+theorem nonideal_equilibrium_exists_unique (n0 ν μ0 : ι → ℝ) {R T ref : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hp : ∃ i, 0 < ν i) (hn : ∃ i, ν i < 0)
+    (href : ∀ i, 0 < moles n0 ν i ref) {excess : ℝ → ℝ}
+    (he : ConvexOn ℝ {x | ∀ i, 0 < moles n0 ν i x} excess)
+    (hde : ∀ x, (∀ i, 0 < moles n0 ν i x) → DifferentiableAt ℝ excess x) :
+    let G := gibbsExtent n0 ν μ0 R T + excess
+    ∃ star, (∀ i, 0 < moles n0 ν i star) ∧ deriv G star = 0 ∧
+      ∀ x, (∀ i, 0 < moles n0 ν i x) →
+        (deriv G x = 0 ↔ x = star) ∧ (x ≠ star → G star < G x) := by
+  intro G
+  obtain ⟨lo, hi, hr, hfeas, hl, hu⟩ := feasible_extent_interval n0 ν href hp hn
+  have hm (x) (hx : x ∈ Ioo lo hi) := (hfeas x).mp hx
+  have hN (x) (hx : x ∈ Ioo lo hi) : 0 < totalMoles n0 ν x :=
+    Finset.sum_pos' (fun i _ => (hm x hx i).le) ⟨hp.choose, Finset.mem_univ _, hm x hx _⟩
+  have hd (x) (hx : x ∈ Ioo lo hi) : HasDerivAt G
+      (gibbsExtentDeriv n0 ν μ0 R T x + deriv excess x) x :=
+    (gibbs_first_deriv _ _ _ _ _ _ (hm x hx) (hN x hx)).add (hde x (hm x hx)).hasDerivAt
+  have hmono := he.monotoneOn_deriv hde
+  have hstrict : StrictMonoOn (deriv G) (Ioo lo hi) := by
+    intro x hx y hy hxy
+    rw [(hd x hx).deriv, (hd y hy).deriv]
+    exact add_lt_add_of_lt_of_le (extent_deriv_strictMonoOn n0 ν μ0 hR hT hp hn hm hx hy hxy)
+      (hmono (hm x hx) (hm y hy) hxy.le)
+  obtain ⟨hleft, hright⟩ := extent_boundary_limits n0 ν μ0 hR hT hp hn hr hm hl hu
+  obtain ⟨a, ha, hla⟩ := ((eventually_mem_set.mpr (Ioo_mem_nhdsGT hr.1)).and
+    (hleft.eventually (eventually_lt_atBot (-deriv excess ref)))).exists
+  obtain ⟨b, hb, hgb⟩ := ((eventually_mem_set.mpr (Ioo_mem_nhdsLT hr.2)).and
+    (hright.eventually (eventually_gt_atTop (-deriv excess ref)))).exists
+  have ha' : a ∈ Ioo lo hi := ⟨ha.1, ha.2.trans hr.2⟩
+  have hb' : b ∈ Ioo lo hi := ⟨hr.1.trans hb.1, hb.2⟩
+  have hzero : (0 : ℝ) ∈ Icc (deriv G a) (deriv G b) := by
+    rw [(hd a ha').deriv, (hd b hb').deriv]
+    constructor
+    · linarith only [hla, hmono (hm a ha') href ha.2.le]
+    · linarith only [hgb, hmono href (hm b hb') hb.1.le]
+  have himage := ordConnected_Ioo.image_deriv (fun x hx => (hd x hx).differentiableAt)
+  obtain ⟨star, hstar, hs⟩ := himage.out (mem_image_of_mem _ ha') (mem_image_of_mem _ hb') hzero
+  refine ⟨star, hm star hstar, hs, fun x hx => ?_⟩
+  have hxi := (hfeas x).mpr hx
+  refine ⟨?_, strict_min_of_deriv_strictMonoOn
+    (fun y hy => (hd y hy).differentiableAt.hasDerivAt) hstrict hstar hs x hxi⟩
+  rw [← hs]
+  exact hstrict.injOn.eq_iff hxi hstar
 
 /-! ## Concrete witness: the isomerization `A ⇌ B` -/
 

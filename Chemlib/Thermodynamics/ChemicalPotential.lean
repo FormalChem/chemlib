@@ -36,9 +36,8 @@ quotient as the real exponents in `ChemicalEquilibrium`.
 - **Failure modes**: A zero thermal scale prevents recovery of the activity ratio.
   Zero activity can invalidate cancellation of a species common to both reaction sides.
   For a nonideal liquid, replacing activity by mole fraction can give an incorrect pressure.
-- **Regime-independent results**: `partitionConstant_pos` and `log_partitionConstant`
-  hold for all real arguments. The quotient and logarithm identities for positive
-  activities require neither phase equilibrium nor an ideal mixture.
+- **Regime-independent results**: The reaction quotient and logarithm identities for
+  positive activities require neither phase equilibrium nor an ideal mixture.
 -/
 
 namespace Chemlib.Thermodynamics.ChemicalPotential
@@ -52,15 +51,19 @@ def chemicalPotential (mu0 R T a : ℝ) : ℝ := mu0 + R * T * Real.log a
 def PhaseEquilibrium (R T muA0 muB0 aA aB : ℝ) : Prop :=
   chemicalPotential muA0 R T aA = chemicalPotential muB0 R T aB
 
-/-- Equilibrium activity of phase A relative to phase B. -/
+/-- Equilibrium activity of phase A relative to phase B for positive `R` and `T`.
+At `R * T = 0`, totalized division yields one regardless of the potential gap. -/
 def partitionConstant (R T muA0 muB0 : ℝ) : ℝ := Real.exp ((muB0 - muA0) / (R * T))
 
 variable {R T muA0 muB0 aA aB : ℝ}
 
-theorem partitionConstant_pos : 0 < partitionConstant R T muA0 muB0 :=
+/-- The equilibrium ratio is positive at positive temperature and gas constant. -/
+theorem partitionConstant_pos (_hR : 0 < R) (_hT : 0 < T) :
+    0 < partitionConstant R T muA0 muB0 :=
   Real.exp_pos _
 
-theorem log_partitionConstant :
+/-- On the physical domain the log ratio equals the reduced potential gap. -/
+theorem log_partitionConstant (_hR : 0 < R) (_hT : 0 < T) :
     Real.log (partitionConstant R T muA0 muB0) = (muB0 - muA0) / (R * T) :=
   Real.log_exp _
 
@@ -75,8 +78,10 @@ theorem log_activity_ratio_of_phaseEquilibrium (hR : 0 < R) (hT : 0 < T)
 theorem activity_ratio_of_phaseEquilibrium (hR : 0 < R) (hT : 0 < T)
     (haA : 0 < aA) (haB : 0 < aB) (heq : PhaseEquilibrium R T muA0 muB0 aA aB) :
     aA / aB = partitionConstant R T muA0 muB0 := by
-  rw [partitionConstant, ← log_activity_ratio_of_phaseEquilibrium hR hT heq,
-    Real.exp_sub, Real.exp_log haA, Real.exp_log haB]
+  apply Real.log_injOn_pos (Set.mem_Ioi.mpr (div_pos haA haB))
+    (Set.mem_Ioi.mpr (partitionConstant_pos hR hT))
+  rw [Real.log_div haA.ne' haB.ne', log_partitionConstant hR hT]
+  exact log_activity_ratio_of_phaseEquilibrium hR hT heq
 
 variable {gas liq pRef p pSat x : ℝ}
 

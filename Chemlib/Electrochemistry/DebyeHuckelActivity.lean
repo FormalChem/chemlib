@@ -43,9 +43,9 @@ Phys. Z. 24 (1923), 185-206.
   At zero ionic strength the unscreened Coulomb profile has constant `u` and fails the
   decay condition for nonzero charge. The activity limit at zero strength still holds.
   Finite ion size and ion pairing can change the charging work outside the dilute regime.
-  Negative densities violate the hypothesis of `ionicStrength_nonneg` and lie outside
-  the physical domain of `inverseDebyeLength_eq`. The latter identity still holds in Lean
-  because `Real.sqrt` returns zero on negative inputs.
+  The physical screening law `inverseDebyeLength_eq_of_nonneg` requires nonnegative
+  densities. The single-ion and mean activity laws apply for `0 ≤ I`, including dilution
+  to zero. Signed density increments in the linear functional can give negative strength.
   A zero charge unit removes strict decrease of the mean activity coefficient.
 - **Prerequisite structure**: `ModelAssumptions` has nine fields for the reference scales,
   densities and a neutral binary salt. Positive multiplicities `np, nm` and valences
@@ -251,6 +251,9 @@ def inverseDebyeLength (eps thermal e : ℝ) (z c : ι → ℝ) : ℝ :=
 /-- Coefficient of the square root of ionic strength in the inverse screening length. -/
 def screeningScale (eps thermal e : ℝ) : ℝ := Real.sqrt (2 * e ^ 2 / (eps * thermal))
 
+/-- Algebraic factorization for signed weights. Squaring valences does not guarantee
+nonnegative strength when a density is negative. For negative strength both sides vanish
+by the convention for `Real.sqrt`. Use `inverseDebyeLength_eq_of_nonneg` for densities. -/
 theorem inverseDebyeLength_eq (eps thermal e : ℝ) (z c : ι → ℝ)
     (hε : 0 < eps) (ht : 0 < thermal) :
     inverseDebyeLength eps thermal e z c =
@@ -260,13 +263,26 @@ theorem inverseDebyeLength_eq (eps thermal e : ℝ) (z c : ι → ℝ)
   congr 1
   ring
 
+/-- Nonnegative number densities give a nonnegative susceptibility. The physical screening
+parameter is its nonnegative square root, including zero in the absence of charged ions. -/
+theorem inverseDebyeLength_eq_of_nonneg (eps thermal e : ℝ) (z c : ι → ℝ)
+    (hε : 0 < eps) (ht : 0 < thermal) (hc : ∀ i, 0 ≤ c i) :
+    inverseDebyeLength eps thermal e z c =
+      screeningScale eps thermal e * Real.sqrt (ionicStrength z c) := by
+  have hs := Finset.sum_nonneg (s := Finset.univ) fun i _ => mul_nonneg (hc i) (sq_nonneg (z i))
+  unfold inverseDebyeLength screeningScale
+  rw [Real.sqrt_eq_iff_eq_sq (mul_nonneg (by positivity) hs) (by positivity), mul_pow,
+    Real.sq_sqrt (by positivity), Real.sq_sqrt (ionicStrength_nonneg z hc)]
+  unfold ionicStrength
+  ring
+
 /-- With inverse thermal energy as `beta`, this is the coefficient of the potential
 in the screened operator of `ImplicitSolvationContinuum.poissonBoltzmann_linearization`. -/
 theorem inverseDebyeLength_sq_eq_pb_screening (eps thermal e : ℝ) (z c : ι → ℝ)
     (hε : 0 < eps) (ht : 0 < thermal) (hc : ∀ i, 0 ≤ c i) :
     (inverseDebyeLength eps thermal e z c) ^ 2 =
       2 * (1 / thermal) * ImplicitSolvationContinuum.ionicStrength c (fun i => e * z i) / eps := by
-  rw [inverseDebyeLength_eq eps thermal e z c hε ht, mul_pow,
+  rw [inverseDebyeLength_eq_of_nonneg eps thermal e z c hε ht hc, mul_pow,
     Real.sq_sqrt (ionicStrength_nonneg z hc), screeningScale, Real.sq_sqrt (by positivity),
     ← ionicStrength_mul_charge_sq_eq]
   ring
@@ -278,11 +294,14 @@ def singleIonActivity (eps thermal k q : ℝ) : ℝ := Real.exp (chargingEnergy 
 def limitingCoefficient (eps thermal e : ℝ) : ℝ :=
   e ^ 2 * screeningScale eps thermal e / (8 * Real.pi * eps * thermal)
 
-theorem log_singleIonActivity (eps thermal e z I : ℝ) :
+/-- The single-ion limiting law at nonnegative ionic strength, including the dilute endpoint. -/
+theorem log_singleIonActivity (eps thermal e z I : ℝ) (hI : 0 ≤ I) :
     Real.log (singleIonActivity eps thermal (screeningScale eps thermal e * Real.sqrt I) (e * z)) =
       -limitingCoefficient eps thermal e * z ^ 2 * Real.sqrt I := by
   rw [singleIonActivity, Real.log_exp, chargingEnergy_eq, limitingCoefficient]
-  ring
+  rcases hI.eq_or_lt with rfl | _
+  · simp
+  · ring
 
 /-- Stoichiometric geometric mean with positive real multiplicities. -/
 def meanActivity (np nm gp gm : ℝ) : ℝ := (gp ^ np * gm ^ nm) ^ (1 / (np + nm))
@@ -321,29 +340,33 @@ variable {np nm zp zm : ℝ} (hp : 0 < np) (hm : 0 < nm) (hzp : 0 < zp) (hzm : z
   (hn : np * zp + nm * zm = 0)
 include hp hm hzp hzm hn
 
-theorem meanActivityAt_eq_exp (eps thermal e I : ℝ) :
+/-- The mean activity of a neutral salt at nonnegative ionic strength. -/
+theorem meanActivityAt_eq_exp (eps thermal e I : ℝ) (hI : 0 ≤ I) :
     meanActivityAt eps thermal e np nm zp zm I =
       Real.exp (-limitingCoefficient eps thermal e * |zp * zm| * Real.sqrt I) := by
   unfold meanActivityAt
   rw [← log_meanActivity hp hm hzp hzm hn (Real.exp_pos _) (Real.exp_pos _)
-    (log_singleIonActivity eps thermal e zp I) (log_singleIonActivity eps thermal e zm I)]
+    (log_singleIonActivity eps thermal e zp I hI) (log_singleIonActivity eps thermal e zm I hI)]
   apply (Real.exp_log _).symm
   exact Real.rpow_pos_of_pos
     (mul_pos (Real.rpow_pos_of_pos (Real.exp_pos _) _) (Real.rpow_pos_of_pos (Real.exp_pos _) _)) _
 
 theorem meanActivityAt_tendsto_one (eps thermal e : ℝ) :
     Tendsto (meanActivityAt eps thermal e np nm zp zm) (𝓝[>] 0) (𝓝 1) := by
-  rw [funext (meanActivityAt_eq_exp hp hm hzp hzm hn eps thermal e)]
   have h := (Real.continuous_sqrt.tendsto (0 : ℝ)).const_mul
     (-limitingCoefficient eps thermal e * |zp * zm|)
-  simpa using h.rexp.mono_left nhdsWithin_le_nhds
+  have hlim := h.rexp.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+  rw [Real.sqrt_zero, mul_zero, Real.exp_zero] at hlim
+  apply hlim.congr'
+  filter_upwards [self_mem_nhdsWithin] with I (hI : 0 < I)
+  exact (meanActivityAt_eq_exp hp hm hzp hzm hn eps thermal e I hI.le).symm
 
 theorem meanActivityAt_strictAntiOn (eps thermal e : ℝ)
     (hA : 0 < limitingCoefficient eps thermal e) :
     StrictAntiOn (meanActivityAt eps thermal e np nm zp zm) (Set.Ici 0) := by
-  intro x hx y _ hxy
-  rw [meanActivityAt_eq_exp hp hm hzp hzm hn, meanActivityAt_eq_exp hp hm hzp hzm hn,
-    Real.exp_lt_exp]
+  intro x hx y hy hxy
+  rw [meanActivityAt_eq_exp hp hm hzp hzm hn eps thermal e y hy,
+    meanActivityAt_eq_exp hp hm hzp hzm hn eps thermal e x hx, Real.exp_lt_exp]
   exact mul_lt_mul_of_neg_left (Real.sqrt_lt_sqrt hx hxy)
     (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hA) (abs_pos.mpr (mul_ne_zero hzp.ne' hzm.ne)))
 
@@ -372,12 +395,14 @@ theorem modelAssumptions_bridge {eps thermal e np nm zp zm : ℝ} {c : ι → �
         -limitingCoefficient eps thermal e * |zp * zm| * Real.sqrt I := by
   rcases h with ⟨hε, ht, he, hc, hp, hm, hzp, hzm, hn⟩
   dsimp only
-  refine ⟨ionicStrength_nonneg z hc, ?_, ?_⟩
+  have hI := ionicStrength_nonneg z hc
+  refine ⟨hI, ?_, ?_⟩
   · unfold limitingCoefficient screeningScale
     positivity
-  · rw [inverseDebyeLength_eq eps thermal e z c hε ht]
+  · rw [inverseDebyeLength_eq_of_nonneg eps thermal e z c hε ht hc]
     exact log_meanActivity hp hm hzp hzm hn (Real.exp_pos _) (Real.exp_pos _)
-      (log_singleIonActivity eps thermal e zp _) (log_singleIonActivity eps thermal e zm _)
+      (log_singleIonActivity eps thermal e zp _ hI)
+      (log_singleIonActivity eps thermal e zm _ hI)
 
 theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions 1 1 1 1 1 1 (-1) (fun _ : Fin 2 => 1)) :=
