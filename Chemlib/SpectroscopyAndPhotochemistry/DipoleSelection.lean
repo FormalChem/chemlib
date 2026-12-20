@@ -22,11 +22,14 @@ variable {N : ℕ}
 def raising (d : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j => if i.val = j.val + 1 then d j else 0
 
+/-- Symmetric nearest-neighbor dipole operator connecting adjacent `J` multiplets. -/
 def dipole (d : Fin N → ℝ) := raising d + (raising d).transpose
 
+/-- Diagonal rigid-rotor Casimir operator `J(J + 1)` in reduced units. -/
 def casimir (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.diagonal fun i => energy 1 i.val
 
+/-- Matrix commutator `C * D - D * C`. -/
 def comm (C D : Matrix (Fin N) (Fin N) ℝ) := C * D - D * C
 
 theorem dipole_symmetric (d : Fin N → ℝ) : (dipole d).IsHermitian := by
@@ -97,6 +100,7 @@ theorem branch_ratio {B kT : ℝ} (hb : 0 < B) (_ht : 0 < kT)
 
 variable {s : Sector N} {δ B μ F α l q : ℝ}
 
+/-- Uniform lower bound `δ` on every unperturbed energy gap in `s`. -/
 def Separated (s : Sector N) (δ : ℝ) : Prop := ∀ i, δ ≤ |s.gap i|
 
 theorem nondegenerate (hd : 0 < δ) (hg : Separated s δ) (i : Fin N) : s.gap i ≠ 0 :=
