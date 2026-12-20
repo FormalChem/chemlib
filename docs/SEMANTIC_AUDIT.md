@@ -2,19 +2,19 @@
 
 > Bilingual mirror: [中文版](zh-CN/SEMANTIC_AUDIT.md)
 
-This ledger records independent dual-blind semantic audits covering all **168 proved catalog entries** (3,226 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
+This ledger records independent dual-blind semantic audits covering all **173 proved catalog entries** (3,368 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
 All historical `v0.5.0` through `v0.10.0` records (anchored through `4e6c6f4b`) remain preserved verbatim below; the `v0.11.0` records (3 promoted bridge modules, 8 new composable-core modules, 2 upgraded physics modules, 3 transitive-closure re-audits anchored at `497cdd1b`, plus 7 Schema v2 historical-caveat refinements anchored at `7f8ee8e2`) carry full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance. Entries whose watched files did not change retain their prior fresh anchor commits under the watched-files freshness protocol.
 
-## Coverage Summary (`v0.14.0`)
+## Coverage Summary (`v0.15.0`)
 
-- **Latest anchor commit**: `7fb0eccad5f7d4808d7f8427b5b4067848501fb8`
+- **Latest anchor commit**: `017589e3b95fe253d558ebf92725c9ad550de8f1`
 - **Previous release anchor (`v0.10.0`)**: `4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90`
 - **Migration root (`v0.5.0`)**: `696e092a6e8635726713ac25f0e589c747c655e6` (origin `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, merged at `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`)
 - **Migration module map SHA-256** (`catalog/v05_module_map.json`): `878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
 - **Migration FQN map SHA-256** (`catalog/v05_fqn_map.json`): `693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce`
-- **Catalog entries audited**: **168 / 168 (100%)** — **120** `verified_faithful`, **48** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
+- **Catalog entries audited**: **173 / 173 (100%)** — **123** `verified_faithful`, **50** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
 - **Infrastructure modules audited**: **1 / 1** (`Chemlib/Foundations/Premises.lean`, 12 declarations, `verified_faithful`)
-- **Total audited declarations**: **3,238** (3,226 catalog theorems + 12 shared foundation declarations)
+- **Total audited declarations**: **3,380** (3,368 catalog theorems + 12 shared foundation declarations)
 
 ## Audit Records
 
@@ -28131,7 +28131,7 @@ watched_files:
 - lake-manifest.json
 - lakefile.toml
 - lean-toolchain
-audited_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 scope: v0.14.0 upstream 1:1 promotion from FormalChem/ComputationalChemistry/Equivariance.lean (7 declarations)
 derived_status: fresh
 supersedes: null
@@ -28144,7 +28144,7 @@ caveats:
 - Forces are negative Cartesian gradients of a differentiable finite-particle potential, excluding singular or non-differentiable potentials; net torque balance is stated about the coordinate origin and witnessed for a two-particle harmonic pair potential.
 provenance:
   independent_of_author: true
-  review_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 audited_declarations_count: 7
 audited_declarations:
 - Chemlib.ComputationalChemistry.Equivariance.fderiv_eq_sum_dotProduct
@@ -28170,7 +28170,7 @@ watched_files:
 - lake-manifest.json
 - lakefile.toml
 - lean-toolchain
-audited_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 scope: v0.14.0 upstream 1:1 promotion from FormalChem/ChemicalEngineering/HagenPoiseuille.lean (16 declarations)
 derived_status: fresh
 supersedes: null
@@ -28181,7 +28181,7 @@ verdict: verified_faithful
 caveats: []
 provenance:
   independent_of_author: true
-  review_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 audited_declarations_count: 16
 audited_declarations:
 - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_zero_at_wall
@@ -28217,7 +28217,7 @@ watched_files:
 - lake-manifest.json
 - lakefile.toml
 - lean-toolchain
-audited_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 scope: v0.14.0 upstream 1:1 promotion from FormalChem/Structure/PolyaEnumeration.lean (16 declarations)
 derived_status: fresh
 supersedes: null
@@ -28228,7 +28228,7 @@ verdict: verified_faithful
 caveats: []
 provenance:
   independent_of_author: true
-  review_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 audited_declarations_count: 16
 audited_declarations:
 - Chemlib.Structure.PolyaEnumeration.weighted_burnside
@@ -28273,7 +28273,7 @@ watched_files:
 - lake-manifest.json
 - lakefile.toml
 - lean-toolchain
-audited_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 scope: v0.14.0 upstream 1:1 promotion from FormalChem/Electrochemistry/LimitingCurrent.lean (25 declarations)
 derived_status: fresh
 supersedes: null
@@ -28286,7 +28286,7 @@ caveats:
 - concentrationOverpotential_nonpos requires 0 <= i < i_lim (negative currents give a positive value), and concentrationOverpotential_eq_surface holds at cs <= 0 only via Lean's totalized Real.log (assigning 0 at surface depletion cs = 0, whereas the physical singularity is captured by the left-hand limit to -infinity).
 provenance:
   independent_of_author: true
-  review_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 audited_declarations_count: 25
 audited_declarations:
 - Chemlib.Electrochemistry.LimitingCurrent.migration_vanishes
@@ -28332,7 +28332,7 @@ watched_files:
 - lake-manifest.json
 - lakefile.toml
 - lean-toolchain
-audited_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 scope: v0.14.0 upstream 1:1 promotion from FormalChem/Electrochemistry/GouyChapman.lean (23 declarations)
 derived_status: fresh
 supersedes: null
@@ -28345,7 +28345,7 @@ caveats:
 - potential and its derivatives use totalized Real.artanh, which evaluates to 0 outside (-1, 1); all derivative, Poisson-Boltzmann, and far-field decay theorems are stated on the physical half-line x >= 0 where the screening factor lies strictly in (-1, 1).
 provenance:
   independent_of_author: true
-  review_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 audited_declarations_count: 23
 audited_declarations:
 - Chemlib.Electrochemistry.GouyChapman.kappa_eq
@@ -28388,7 +28388,7 @@ watched_files:
 - lake-manifest.json
 - lakefile.toml
 - lean-toolchain
-audited_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 scope: v0.14.0 upstream 1:1 promotion from FormalChem/Thermodynamics/EntropyProduction.lean (31 declarations)
 derived_status: fresh
 supersedes: null
@@ -28402,7 +28402,7 @@ caveats:
 - The one-dimensional field functional assumes a constant positive transport coefficient and fixed Dirichlet endpoints, measuring profile uniqueness on [0, ell] with one-sided endpoint derivatives.
 provenance:
   independent_of_author: true
-  review_commit: 7fb0eccad5f7d4808d7f8427b5b4067848501fb8
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
 audited_declarations_count: 31
 audited_declarations:
 - Chemlib.Thermodynamics.EntropyProduction.sigma_flux_force
@@ -28436,4 +28436,323 @@ audited_declarations:
 - Chemlib.Thermodynamics.EntropyProduction.field_cross_term_zero
 - Chemlib.Thermodynamics.EntropyProduction.field_strict_minimum
 - Chemlib.Thermodynamics.EntropyProduction.field_minimum
+```
+
+### `SA-M5-W20-SignalFlowGraphs-v1` (Chemlib/Composition/SignalFlowGraphs.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.15.0`.
+
+```yaml
+record_id: SA-M5-W20-SignalFlowGraphs-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-SignalFlowGraphs
+module: Chemlib/Composition/SignalFlowGraphs.lean
+watched_files:
+- Chemlib/Composition/SignalFlowGraphs.lean
+- Chemlib/Composition/WiringDiagrams.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+scope: v0.15.0 upstream 1:1 promotion from FormalChem/Composition/SignalFlowGraphs.lean (39 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+audited_declarations_count: 39
+audited_declarations:
+- Chemlib.Composition.SignalFlowGraphs.mem_ofMatrix
+- Chemlib.Composition.SignalFlowGraphs.mem_identity
+- Chemlib.Composition.SignalFlowGraphs.mem_comp
+- Chemlib.Composition.SignalFlowGraphs.mem_tensor
+- Chemlib.Composition.SignalFlowGraphs.mem_braiding
+- Chemlib.Composition.SignalFlowGraphs.comp_assoc
+- Chemlib.Composition.SignalFlowGraphs.identity_comp
+- Chemlib.Composition.SignalFlowGraphs.comp_identity
+- Chemlib.Composition.SignalFlowGraphs.ofMatrix_mul
+- Chemlib.Composition.SignalFlowGraphs.ofMatrix_injective
+- Chemlib.Composition.SignalFlowGraphs.ofMatrix_one
+- Chemlib.Composition.SignalFlowGraphs.tensor_comp
+- Chemlib.Composition.SignalFlowGraphs.tensor_identity
+- Chemlib.Composition.SignalFlowGraphs.braiding_involution
+- Chemlib.Composition.SignalFlowGraphs.braiding_naturality
+- Chemlib.Composition.SignalFlowGraphs.mem_feedback
+- Chemlib.Composition.SignalFlowGraphs.feedback_yanking
+- Chemlib.Composition.SignalFlowGraphs.feedback_tightening
+- Chemlib.Composition.SignalFlowGraphs.mem_castRel
+- Chemlib.Composition.SignalFlowGraphs.feedback_vanishing_zero
+- Chemlib.Composition.SignalFlowGraphs.feedback_vanishing
+- Chemlib.Composition.SignalFlowGraphs.feedback_superposing
+- Chemlib.Composition.SignalFlowGraphs.feedback_sliding
+- Chemlib.Composition.SignalFlowGraphs.mem_cap
+- Chemlib.Composition.SignalFlowGraphs.mem_cup
+- Chemlib.Composition.SignalFlowGraphs.feedback_cup_cap
+- Chemlib.Composition.SignalFlowGraphs.feedback_as_comp
+- Chemlib.Composition.SignalFlowGraphs.blockMatrix_mulVec
+- Chemlib.Composition.SignalFlowGraphs.feedback_ofMatrix
+- Chemlib.Composition.SignalFlowGraphs.eval_wires_substitute
+- Chemlib.Composition.SignalFlowGraphs.Realization.projection
+- Chemlib.Composition.SignalFlowGraphs.Realization.asFeedback
+- Chemlib.Composition.SignalFlowGraphs.eval_elimination
+- Chemlib.Composition.SignalFlowGraphs.eval_transfer
+- Chemlib.Composition.SignalFlowGraphs.modelAssumptions_bridge
+- Chemlib.Composition.SignalFlowGraphs.arity_strict
+- Chemlib.Composition.SignalFlowGraphs.SFG.rewrite_sound
+- Chemlib.Composition.SignalFlowGraphs.SFG.semanticsFunctor_eval
+- Chemlib.Composition.SignalFlowGraphs.modelAssumptions_nonempty
+```
+
+### `SA-M5-W26-MeanFieldMagnetization-v1` (Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.15.0`.
+
+```yaml
+record_id: SA-M5-W26-MeanFieldMagnetization-v1
+audit_kind: catalog_entry
+entry_id: M5-W26-MeanFieldMagnetization
+module: Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean
+watched_files:
+- Chemlib/StatisticalMechanics/IsingChain.lean
+- Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+scope: v0.15.0 upstream 1:1 promotion from FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean (31 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- The mean-field closure replaces each site's neighbors by a uniform magnetization, omitting spatial fluctuations and correlations; the derived critical exponents are therefore not exact for the three-dimensional Ising model.
+- Results cover uniform zero-field ordered and disordered branches, a positive-field critical isotherm, and linear zero-field susceptibility; finite-size effects, domains, short-range order, and dynamics are outside the model.
+provenance:
+  independent_of_author: true
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+audited_declarations_count: 31
+audited_declarations:
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_tanh
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.continuous_tanh
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.tanh_pos
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.tanh_lt_self
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.self_lt_tanh
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_artanh
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_hasDerivAt
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_deriv_eq_zero_iff
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_hasDerivAt
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_deriv_eq_zero_iff
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_zero_coupling
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_zero_coupling
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_iff_spin_average
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.beta_mul_coupling
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.subcritical_unique
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.subcritical_minimizer
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.spontaneous_mem
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.ordered_solutions
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.ordered_monotonicity
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.ordered_extrema
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.spontaneous_critical_limit
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.magnetization_temperature_limit
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_above
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_below
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_below
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_ratio
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_solution
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_limit
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.lattice_critical_isotherm
+- Chemlib.StatisticalMechanics.MeanFieldMagnetization.modelAssumptions_nonempty
+```
+
+### `SA-M5-W26-RouseDynamics-v1` (Chemlib/PolymerAndSoftMatter/RouseDynamics.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.15.0`.
+
+```yaml
+record_id: SA-M5-W26-RouseDynamics-v1
+audit_kind: catalog_entry
+entry_id: M5-W26-RouseDynamics
+module: Chemlib/PolymerAndSoftMatter/RouseDynamics.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean
+- Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+- Chemlib/PolymerAndSoftMatter/RouseDynamics.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+scope: v0.15.0 upstream 1:1 promotion from FormalChem/PolymerAndSoftMatter/RouseDynamics.lean (31 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- The dynamics are free-draining and Gaussian for an unentangled ideal bead-spring chain with uniform friction and free ends; hydrodynamic interactions, excluded volume, chain stiffness, and topological entanglement are omitted.
+- The continuum mode integrals and their 1/2-power dynamic moduli describe the intermediate asymptotic window between the longest and microscopic relaxation rates, with a free mode-weight scale; finite discrete chains have terminal storage and loss exponents 2 and 1.
+- The physical restrictions are documented in prose rather than packaged in a dedicated typed premise structure with a standalone non-vacuity witness; theorem-level positivity and regularity hypotheses are supplied individually.
+provenance:
+  independent_of_author: true
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+audited_declarations_count: 31
+audited_declarations:
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.connectivity_apply
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.cosine_eigenvector
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_zero
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_zero
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_strictMono
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_lt_four
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.cosine_orthogonal
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_ne_zero
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.cosine_modes_span
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_pos
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.spring_eq
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.modal_drift
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_trajectory
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.relaxation_rate
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.relaxation_spectrum_limit
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.center_of_mass_diffusion
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.center_of_mass_variance
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_time_correlation
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.shear_autocorrelation
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.stress_relaxation_sum
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.viscosity_integral
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.inverse_spectrum_limit
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.viscosity_per_bead_limit
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.maxwell_transform
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.storage_terminal
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.loss_terminal
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.discrete_terminal_moduli
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.quartic_integrals
+- Chemlib.PolymerAndSoftMatter.RouseDynamics.continuum_dynamic_moduli
+```
+
+### `SA-M4-W5-DarcyFlow-v1` (Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.15.0`.
+
+```yaml
+record_id: SA-M4-W5-DarcyFlow-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-DarcyFlow
+module: Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HagenPoiseuille.lean
+- Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+scope: v0.15.0 upstream 1:1 promotion from FormalChem/EnvironmentalAndGeochemistry/DarcyFlow.lean (18 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+audited_declarations_count: 18
+audited_declarations:
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_pos_of_deriv_neg
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_neg_of_deriv_pos
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_eq_zero_of_deriv_eq_zero
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.headProfile_hasDerivAt
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_headProfile
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_shift_invariant
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_pos_iff
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_eq_discharge_mul_inv_porosity
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_gt_discharge
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seriesDischarge_eq
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.lt_seriesConductivity_of_ne
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.parallelDischarge_eq
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_lt_max_of_ne
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_gt_seriesConductivity
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.modelAssumptions_nonempty
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.darcy_of_hagenPoiseuille
+- Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_eq_hagenPoiseuille_meanVelocity
+```
+
+### `SA-M5-W20-ContaminantTransport-v1` (Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.15.0`.
+
+```yaml
+record_id: SA-M5-W20-ContaminantTransport-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-ContaminantTransport
+module: Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/HagenPoiseuille.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean
+- Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+scope: v0.15.0 upstream 1:1 promotion from FormalChem/EnvironmentalAndGeochemistry/ContaminantTransport.lean (23 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 017589e3b95fe253d558ebf92725c9ad550de8f1
+audited_declarations_count: 23
+audited_declarations:
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.one_le_retardation
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.retardedADE_of_massBalance
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_bridge
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.frontVelocity_bounds
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_eq
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictMono_distribution
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictMono_density
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictAntiOn_porosity
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_fixed_discharge
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_zero
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_hasDerivAt
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_tendsto_atTop
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_tendsto_atBot
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_zero
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_of_pos
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_initial_trace
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_midpoint
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_arrival
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front
+- Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_nonempty
 ```
