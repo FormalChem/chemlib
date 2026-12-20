@@ -23,10 +23,12 @@ import Mathlib.Tactic.Positivity
 - **Premise structure**: A nonempty spectrum has summable weights and weighted moments
   through order two at the specified inverse temperature.
 - **Physical idealizations**: States have fixed energies. Independent systems add energies.
-- **Validity regime**: The oscillator requires positive reduced spacing. The phase comparison
-  identifies standard chemical potentials with molar free energies at positive R and T.
-- **Failure modes**: Divergent spectra cannot supply the summability proofs. At zero inverse
-  temperature, totalized division gives no physical free energy.
+- **Validity regime**: Helmholtz free energy here assumes `0 < β`. The exponent `β * E`
+  is dimensionless. Use molar energies and free energies with `β = 1 / (R * T)`, as in the
+  phase-equilibrium bridge, or per-particle values with `β = 1 / (k_B * T)` throughout.
+  The oscillator also requires positive reduced spacing.
+- **Failure modes**: Divergent spectra cannot supply the summability proofs. At `β = 0`,
+  Lean evaluates `1 / 0` and hence `freeEnergy` to zero, with no thermodynamic interpretation.
 - **Regime-independent results**: A common energy shift preserves probabilities and variance.
 -/
 
@@ -78,7 +80,9 @@ def secondMoment : ℝ := ∑' i, E.prob i * (E.energy i) ^ 2
 /-- Expected squared deviation from the mean energy. -/
 def energyVariance : ℝ := ∑' i, E.prob i * (E.energy i - E.meanEnergy) ^ 2
 
-/-- Helmholtz free energy. -/
+/-- Helmholtz free energy for `0 < β`, in the same units as each energy level.
+Use `1 / (R * T)` for molar energies and `1 / (k_B * T)` for per-particle energies.
+At `β = 0`, the value zero comes solely from Lean's convention `1 / 0 = 0`. -/
 def freeEnergy : ℝ := -(1 / β) * Real.log E.partitionZ
 
 /-- Heat capacity in units of the Boltzmann constant. -/
@@ -88,6 +92,12 @@ def heatCapacity : ℝ := β ^ 2 * E.energyVariance
 theorem partitionZ_pos : 0 < E.partitionZ := by
   obtain ⟨i⟩ := E.nonempty
   exact E.summable_weight.tsum_pos (fun _ => (Real.exp_pos _).le) i (Real.exp_pos _)
+
+/-- At positive inverse temperature, the free energy recovers the partition sum. -/
+theorem freeEnergy_physical (hβ : 0 < β) :
+    Real.exp (-(β * E.freeEnergy)) = E.partitionZ := by
+  rw [freeEnergy, ← mul_assoc, mul_neg, mul_one_div_cancel hβ.ne', neg_one_mul,
+    neg_neg, Real.exp_log E.partitionZ_pos]
 
 /-- Every microstate has positive probability. -/
 theorem prob_pos (i : ι) : 0 < E.prob i := div_pos (Real.exp_pos _) E.partitionZ_pos
@@ -298,8 +308,8 @@ theorem ofFintype_varE_eq : (ofFintype β e).energyVariance = BoltzmannGibbs.var
   simp only [energyVariance, tsum_fintype, ofFintype_prob_eq, ofFintype_meanEnergy_eq]
   rfl
 
-/-- The finite Helmholtz free energies agree. -/
-theorem ofFintype_freeEnergy_eq :
+/-- The finite Helmholtz free energies agree at positive inverse temperature. -/
+theorem ofFintype_freeEnergy_eq (_hβ : 0 < β) :
     (ofFintype β e).freeEnergy = BoltzmannGibbs.freeEnergy β e := by
   rw [freeEnergy, ofFintype_partitionZ_eq]
   rfl

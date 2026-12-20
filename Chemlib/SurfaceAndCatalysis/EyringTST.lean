@@ -39,8 +39,8 @@ values in fixed units.
 - **Physical idealizations**: A separable activated complex is in canonical quasi-equilibrium with
   independent reactants and has unit transmission. The barrier includes the zero-point offset,
   so the reaction mode uses the excitation partition sum.
-- **Validity regime**: At positive temperature with populated reactant spectra the classical
-  prefactor is recovered in the limit `h * nu / (kB * T) → 0`.
+- **Validity regime**: Both reactants and the activated complex have finite nonempty spectra.
+  For fixed positive `kB`, `T` and `h`, the classical prefactor is recovered as `nu → 0⁺`.
 - **Failure modes**: An empty reactant spectrum has zero partition sum and cannot normalize the
   complex population. At zero frequency the mode sum diverges.
 - **Regime-independent results**: The product of independent finite partition sums expands into a
@@ -71,15 +71,19 @@ def populationRatio (beta E0 : ℝ) (a : A → ℝ) (b : B → ℝ) (s : S → �
 def transverseRatio (beta : ℝ) (a : A → ℝ) (b : B → ℝ) (s : S → ℝ) : ℝ :=
   Z beta s / (Z beta a * Z beta b)
 
-theorem quasiEquilibrium_partitionRatio [Nonempty S] {beta : ℝ} (hb : 0 < beta)
+/-- Nonempty spectra give positive partition sums for both sectors of the ensemble. -/
+theorem quasiEquilibrium_partitionRatio [Nonempty A] [Nonempty B] [Nonempty S]
+    {beta : ℝ} (hb : 0 < beta)
     (E0 : ℝ) (a : A → ℝ) (b : B → ℝ) (s : S → ℝ) :
     populationRatio beta E0 a b s = transverseRatio beta a b s * Real.exp (-(beta * E0)) := by
+  have : Nonempty (S ⊕ (A × B)) := Nonempty.map Sum.inl (inferInstance : Nonempty S)
   unfold populationRatio boltz
   simp only [Sum.elim_inl, Sum.elim_inr, ← Finset.sum_div]
   rw [div_div_div_cancel_right₀ (Z_pos _ _ hb).ne']
   simp only [mul_add, neg_add, Real.exp_add, Fintype.sum_prod_type]
   simp only [← Finset.mul_sum, ← Finset.sum_mul, transverseRatio, Z]
-  ring
+  rw [div_mul_eq_mul_div]
+  exact (div_left_inj₀ (mul_pos (Z_pos beta a hb) (Z_pos beta b hb)).ne').mpr (mul_comm _ _)
 
 /-- Forward passages per unit population, with thermal energy u = kB T. -/
 def modeFlux (u h nu : ℝ) : ℝ :=
@@ -123,7 +127,8 @@ theorem highFrequency_flux_asymptote {u h : ℝ} (hu : 0 < u) (hh : 0 < h) :
   simp [modeFlux, HarmonicOscillatorEnsemble.excitationPartition_eq (mul_pos hc hn), hn.ne']
 
 /-- Classical rate from the canonical population and the oscillator flux. -/
-theorem eyringPolanyi_limit [Nonempty S] {kB T h : ℝ} (hk : 0 < kB) (ht : 0 < T)
+theorem eyringPolanyi_limit [Nonempty A] [Nonempty B] [Nonempty S]
+    {kB T h : ℝ} (hk : 0 < kB) (ht : 0 < T)
     (hh : 0 < h) (E0 : ℝ) (a : A → ℝ) (b : B → ℝ) (s : S → ℝ) :
     Tendsto (fun nu => modeFlux (kB * T) h nu * populationRatio (1 / (kB * T)) E0 a b s)
       (𝓝[>] 0) (𝓝 (kB * T / h * transverseRatio (1 /

@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 - **Premise structure**: `IsSlabReactionDiffusion` describes `D c″ = k c` from the symmetry
   plane to the surface at half-thickness `L`. `IsSphereReactionDiffusion` uses `u(r) = r c(r)`
   for positive radii, with `D u″ = k u`, `u(0) = 0` and `u(R) = R cs` at radius `R`.
+  `sphereReactionDiffusion_iff_radial` derives the reduced balance from the three-dimensional
+  radial divergence and conversely for a regular concentration with prescribed surface value.
 - **Physical idealizations**: Isothermal first-order irreversible reaction with constant rate
   constant and effective diffusivity, Fickian quasi-steady diffusion, undiminished activity and
   negligible external mass-transfer resistance.
@@ -295,6 +297,75 @@ structure IsSphereReactionDiffusion (D k R cs : ℝ) (c u : ℝ → ℝ) : Prop 
   continuous_deriv_u : ContinuousOn (deriv u) (Icc 0 R)
   hasDerivAt_u : ∀ r ∈ Icc 0 R, HasDerivAt u (deriv u r) r
   ode : ∀ r ∈ Ioo 0 R, HasDerivAt (deriv u) ((k / D) * u r) r
+
+private theorem radial_product_deriv {c : ℝ → ℝ} {r : ℝ} (hc : DifferentiableAt ℝ c r) :
+    HasDerivAt (fun t => t * c t) (c r + r * deriv c r) r := by
+  simpa using (hasDerivAt_id r).fun_mul hc.hasDerivAt
+
+/-- At any positive radius (including a regular surface point), the product rule
+gives `(r c)″ = r Δc` for the three-dimensional radial divergence. -/
+theorem radial_laplacian_reduction {c : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
+    (hc : ∀ᶠ t in 𝓝 r, DifferentiableAt ℝ c t) (hc' : DifferentiableAt ℝ (deriv c) r) :
+    HasDerivAt (deriv (fun t => t * c t))
+      (r * (deriv (fun t => t ^ 2 * deriv c t) r / r ^ 2)) r := by
+  have hu : deriv (fun t => t * c t) =ᶠ[𝓝 r] fun t => c t + t * deriv c t := by
+    filter_upwards [hc] with t ht using (radial_product_deriv ht).deriv
+  have hd := hc.self_of_nhds.hasDerivAt.fun_add ((hasDerivAt_id r).fun_mul hc'.hasDerivAt)
+  apply (hd.congr_of_eventuallyEq hu).congr_deriv
+  rw [((hasDerivAt_pow 2 r).fun_mul hc'.hasDerivAt).deriv]
+  norm_num
+  field_simp
+  ring
+
+/-- The radial divergence equation and `D u″ = k u` are equivalent at every
+positive radius where the concentration is twice differentiable. -/
+theorem radial_reaction_diffusion_iff {D k r : ℝ} {c : ℝ → ℝ} (hr : 0 < r)
+    (hc : ∀ᶠ t in 𝓝 r, DifferentiableAt ℝ c t) (hc' : DifferentiableAt ℝ (deriv c) r) :
+    D * (deriv (fun t => t ^ 2 * deriv c t) r / r ^ 2) = k * c r ↔
+      D * deriv (deriv (fun t => t * c t)) r = k * (r * c r) := by
+  rw [(radial_laplacian_reduction hr hc hc').deriv, mul_left_comm D r,
+    mul_left_comm k r, mul_right_inj' hr.ne']
+
+/-- For a C¹ profile on the closed radius interval, only interior second derivatives
+are needed. Multiplication by the radius supplies the center boundary condition. -/
+theorem sphereReactionDiffusion_iff_radial {D k R cs : ℝ} {c : ℝ → ℝ}
+    (hD : 0 < D) (hk : 0 < k) (hR : 0 < R) (hcs : 0 < cs)
+    (hc : ∀ r ∈ Icc 0 R, DifferentiableAt ℝ c r)
+    (hc' : ContinuousOn (deriv c) (Icc 0 R))
+    (hc'' : ∀ r ∈ Ioo 0 R, DifferentiableAt ℝ (deriv c) r) (hs : c R = cs) :
+    IsSphereReactionDiffusion D k R cs c (fun t => t * c t) ↔
+      ∀ r ∈ Ioo 0 R, D * (deriv (fun t => t ^ 2 * deriv c t) r / r ^ 2) = k * c r := by
+  have hnear (r) (hr : r ∈ Ioo 0 R) : ∀ᶠ t in 𝓝 r, DifferentiableAt ℝ c t :=
+    by filter_upwards [Ioo_mem_nhds hr.1 hr.2] with t ht using hc t (mem_Icc_of_Ioo ht)
+  have hd (r) (hr : r ∈ Icc 0 R) := radial_product_deriv (hc r hr)
+  constructor
+  · intro h r hr
+    rw [radial_reaction_diffusion_iff hr.1 (hnear r hr) (hc'' r hr), (h.ode r hr).deriv]
+    field_simp
+  · intro h
+    refine ⟨hD, hk, hR, hcs, fun _ _ => rfl, zero_mul _, by rw [hs],
+      fun r hr => (hd r hr).continuousAt.continuousWithinAt, ?_,
+      fun r hr => (hd r hr).differentiableAt.hasDerivAt, ?_⟩
+    · have hcont : ContinuousOn c (Icc 0 R) :=
+        fun r hr => (hc r hr).continuousAt.continuousWithinAt
+      exact (hcont.add (continuousOn_id.mul hc')).congr fun r hr => (hd r hr).deriv
+    · intro r hr
+      apply (radial_laplacian_reduction hr.1 (hnear r hr) (hc'' r hr)).congr_deriv
+      rw [mul_left_comm (k / D) r, div_mul_eq_mul_div, ← h r hr]
+      field_simp
+
+/-- The spherical volume element gives the same average as the reduced profile.
+Endpoint values of the integrands do not affect the integral. -/
+theorem sphere_volume_average_eq_reduced {D k R cs : ℝ} {c u : ℝ → ℝ}
+    (h : IsSphereReactionDiffusion D k R cs c u) :
+    (3 / R ^ 3) * (∫ r in (0 : ℝ)..R, r ^ 2 * (k * c r)) =
+      (3 / R ^ 3) * ∫ r in (0 : ℝ)..R, r * (k * u r) := by
+  congr 1
+  apply intervalIntegral.integral_congr_Ioo_of_le h.R_pos.le
+  intro r hr
+  dsimp
+  rw [h.u_eq r (Ioo_subset_Ioc_self hr)]
+  ring
 
 /-- Reduced concentration in the sphere, including its zero value at the center. -/
 def sphereReducedProfile (D k R cs r : ℝ) : ℝ :=

@@ -16,8 +16,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 ## ModelAssumptions
 
-- **Premise structure**: Each theorem states its own hypotheses. The engine takes heat
-  `QH` from the hot reservoir, rejects `QC` to the cold reservoir and delivers work `W`.
+- **Premise structure**: `HeatEngineCycle` collects the two reservoir balances. The engine takes
+  heat `QH` from the hot reservoir, rejects `QC` to the cold reservoir and delivers work `W`.
 - **Physical idealizations**: The gas is classical, monatomic, nonrelativistic and noninteracting.
   Planck's and Boltzmann's constants are set to one. The adiabat is quasistatic with constant
   heat-capacity ratio above one. The finite grand ensemble has fixed real energies and one state
@@ -25,7 +25,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 - **Validity regime**: Volume, temperature, mass and inverse temperature are positive. Physical
   particle counts start at one for the gas entropy, extended here to positive reals using
   Stirling's approximation `log(N!) ≈ N log N − N` in the thermodynamic limit. The Carnot
-  bound uses positive heat input, ordered positive temperatures and a cyclic energy balance.
+  bound uses positive heat input, ordered positive temperatures, cyclic energy conservation
+  and nonnegative entropy production in the two reservoirs together.
 - **Failure modes**: Small particle numbers can invalidate Stirling's approximation, and the
   finite ensemble omits states above its cutoff. Zero heat input leaves efficiency undefined.
 - **Regime-independent results**: Extensivity is exact for the stated entropy formula.
@@ -102,6 +103,43 @@ theorem adiabaticT_strictAnti (γ T0 V0 : ℝ) (hγ : 1 < γ) (hT0 : 0 < T0) (hV
   exact mul_lt_mul_of_pos_left (Real.rpow_lt_rpow (div_nonneg hV0.le (le_of_lt hy))
     (div_lt_div_of_pos_left hV0 hx hxy) (sub_pos.mpr hγ)) hT0
 
+/-- A two-reservoir cycle with no net change of internal energy or working-fluid entropy.
+Heat input and rejected heat are measured as positive transfers in their respective directions. -/
+structure HeatEngineCycle (QH QC TC TH W : ℝ) : Prop where
+  heat_pos : 0 < QH
+  cold_pos : 0 < TC
+  ordered : TC ≤ TH
+  first_law : W = QH - QC
+  second_law : 0 ≤ QC / TC - QH / TH
+
+/-- The efficiency lost to entropy production is exactly `TC ΔS / QH`. -/
+theorem HeatEngineCycle.efficiency_gap {QH QC TC TH W : ℝ}
+    (h : HeatEngineCycle QH QC TC TH W) :
+    1 - TC / TH - W / QH = TC / QH * (QC / TC - QH / TH) := by
+  rw [h.first_law]
+  field_simp [h.heat_pos.ne', h.cold_pos.ne', (h.cold_pos.trans_le h.ordered).ne']
+  ring
+
+/-- The first and second laws imply the Carnot bound even for equal temperatures. -/
+theorem HeatEngineCycle.carnot_bound {QH QC TC TH W : ℝ}
+    (h : HeatEngineCycle QH QC TC TH W) : W / QH ≤ 1 - TC / TH := by
+  rw [← sub_nonneg, h.efficiency_gap]
+  exact mul_nonneg (div_pos h.cold_pos h.heat_pos).le h.second_law
+
+/-- Attainment of the Carnot bound is equivalent to zero entropy production. -/
+theorem HeatEngineCycle.carnot_eq_iff {QH QC TC TH W : ℝ}
+    (h : HeatEngineCycle QH QC TC TH W) :
+    W / QH = 1 - TC / TH ↔ QC / TC - QH / TH = 0 := by
+  rw [eq_comm, ← sub_eq_zero, h.efficiency_gap, mul_eq_zero,
+    or_iff_right (div_pos h.cold_pos h.heat_pos).ne']
+
+/-- At the same heat input and temperatures, one cycle attains the bound and
+a second cycle produces entropy while delivering strictly positive work. -/
+theorem heatEngineCycle_witness :
+    HeatEngineCycle 4 2 1 2 2 ∧ (2 : ℝ) / 4 = 1 - 1 / 2 ∧
+    HeatEngineCycle 4 3 1 2 1 ∧ (1 : ℝ) / 4 < 1 - 1 / 2 := by
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩ <;> norm_num
+
 /-- Direct algebraic consequence of the entropy inequality already expressed in heat ratios. -/
 theorem carnot_efficiency_le (QH QC TC TH : ℝ) (_hQH : 0 < QH) (_hTC : 0 < TC)
     (_hTC_lt_TH : TC < TH) (hclausius : TC / TH ≤ QC / QH) :
@@ -117,12 +155,7 @@ bound the work delivered per unit of heat absorbed. -/
 theorem carnot_efficiency_le_of_clausius (QH QC TC TH W : ℝ) (hQH : 0 < QH) (hTC : 0 < TC)
     (hTC_lt_TH : TC < TH) (hclausius : 0 ≤ QC / TC - QH / TH) (hfirst : W = QH - QC) :
     W / QH ≤ 1 - TC / TH := by
-  have hTH := hTC.trans hTC_lt_TH
-  have h := (div_le_div_iff₀ hTH hTC).mp (sub_nonneg.mp hclausius)
-  rw [hfirst, sub_div, div_self hQH.ne']
-  apply carnot_efficiency_le QH QC TC TH hQH hTC hTC_lt_TH
-  rw [div_le_div_iff₀ hTH hQH, mul_comm TC]
-  exact h
+  exact HeatEngineCycle.carnot_bound ⟨hQH, hTC, hTC_lt_TH.le, hfirst, hclausius⟩
 
 private theorem factor_pos (β μ : ℝ) {n : ℕ} (E : Fin (n + 1) → ℝ) (N : Fin (n + 1)) :
     0 < boltzmannFactor β μ E N :=

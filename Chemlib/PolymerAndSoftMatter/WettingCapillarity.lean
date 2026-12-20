@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Thermodynamics.LegendreStability
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
@@ -16,6 +17,9 @@ The solid is smooth, rigid and chemically homogeneous. The interfacial tensions
 are constant. The drop has negligible gravity on its own length scale. Contact
 line hysteresis, line tension and roughness are excluded. For a narrow vertical
 tube, gravity enters separately through the hydrostatic head of the column.
+For positive contact cosine the meniscus is a spherical cap. The outward unit
+normal of the sphere fixes the curvature sign for gas minus liquid pressure.
+The cap model neglects hydrostatic variation across the meniscus itself.
 
 Reference: de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting
 Phenomena (2004), Ch. 2.
@@ -186,6 +190,62 @@ theorem jurin_height {lv dp k θ ρ g r h : ℝ} (hρ : 0 < ρ) (hg : 0 < g) (hr
   rw [← hwall]
   linear_combination r * (hp - hhead)
 
+/-- Extension of the outward unit normal of the sphere of radius R centered at zero. -/
+def sphereNormal (R : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  R⁻¹ • x
+
+/-- The wall point in the meridian plane lies on the sphere and its normal projects
+onto the radial wall direction with cosine θ. The derivative of the normal extension
+scales every vector, hence also both principal tangent directions, by cos θ / r. -/
+theorem sphericalMeniscus_geometry {r θ : ℝ} (hr : 0 < r) (hθ : 0 < Real.cos θ) :
+    let R := r / Real.cos θ
+    let wall : EuclideanSpace ℝ (Fin 3) := !₂[r, 0, -R * Real.sin θ]
+    ‖wall‖ = R ∧ sphereNormal R wall 0 = Real.cos θ ∧
+    ∀ x : EuclideanSpace ℝ (Fin 3), ‖x‖ = R →
+      ‖sphereNormal R x‖ = 1 ∧ ∀ v, fderiv ℝ (sphereNormal R) x v = (Real.cos θ / r) • v := by
+  intro R wall
+  have hR : 0 < R := div_pos hr hθ
+  have hw : R * Real.cos θ = r := div_mul_cancel₀ _ hθ.ne'
+  refine ⟨?_, ?_, fun x hx => ⟨?_, ?_⟩⟩
+  · rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+    change Real.sqrt (‖r‖ ^ 2 + ‖(0 : ℝ)‖ ^ 2 + ‖-R * Real.sin θ‖ ^ 2) = R
+    simp only [Real.norm_eq_abs, sq_abs, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      zero_pow, add_zero]
+    have he : r ^ 2 + (-R * Real.sin θ) ^ 2 = R ^ 2 := by
+      calc
+        _ = (R * Real.cos θ) ^ 2 + (-R * Real.sin θ) ^ 2 := by rw [hw]
+        _ = R ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) := by ring
+        _ = _ := by rw [Real.cos_sq_add_sin_sq, mul_one]
+    rw [he, Real.sqrt_sq hR.le]
+  · change R⁻¹ * r = Real.cos θ
+    rw [← hw, inv_mul_cancel_left₀ hR.ne']
+  · rw [sphereNormal, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR), hx,
+      inv_mul_cancel₀ hR.ne']
+  · intro v
+    have hd : HasFDerivAt (sphereNormal R)
+        (R⁻¹ • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 3))) x :=
+      (hasFDerivAt_id x).const_smul R⁻¹
+    rw [hd.fderiv, smul_apply, ContinuousLinearMap.id_apply, inv_div]
+
+/-- At a point on the spherical cap both principal curvatures (eigenvalues of the
+normal differential) are fixed by the tube geometry. Young–Laplace stationarity
+then gives the wall projection of mean curvature and Jurin's hydrostatic height. -/
+theorem sphericalMeniscus_jurin {r θ ρ g lv dp h k₁ k₂ : ℝ}
+    {x v₁ v₂ : EuclideanSpace ℝ (Fin 3)}
+    (hr : 0 < r) (hθ : 0 < Real.cos θ) (hρ : 0 < ρ) (hg : 0 < g)
+    (hx : ‖x‖ = r / Real.cos θ) (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0)
+    (hk₁ : fderiv ℝ (sphereNormal (r / Real.cos θ)) x v₁ = k₁ • v₁)
+    (hk₂ : fderiv ℝ (sphereNormal (r / Real.cos θ)) x v₂ = k₂ • v₂)
+    (hs : deriv (normalEnergy lv dp k₁ k₂) 0 = 0) (hhead : dp = ρ * g * h) :
+    k₁ = Real.cos θ / r ∧ k₂ = Real.cos θ / r ∧ r * ((k₁ + k₂) / 2) = Real.cos θ ∧
+      h = 2 * lv * Real.cos θ / (ρ * g * r) := by
+  have hnormal := ((sphericalMeniscus_geometry hr hθ).2.2 x hx).2
+  have h₁ : k₁ = Real.cos θ / r := smul_left_injective ℝ hv₁ (hk₁.symm.trans (hnormal v₁))
+  have h₂ : k₂ = Real.cos θ / r := smul_left_injective ℝ hv₂ (hk₂.symm.trans (hnormal v₂))
+  subst k₁ k₂
+  exact ⟨rfl, rfl, by field_simp; norm_num,
+    jurin_height hρ hg hr hs (mul_div_cancel₀ _ hr.ne') hhead⟩
+
 /-- Static tube data with the material contact angle and a hydrostatic column. -/
 structure ModelAssumptions where
   /-- Solid–vapor interfacial tension. -/
@@ -225,6 +285,32 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
      m.wall_projection m.hydrostatic⟩
 
 end
+
+/-- A partially wetting tube with contact angle π/3 and positive capillary rise. -/
+theorem nontrivial_capillary_rise_witness :
+    ∃ m : ModelAssumptions, contactAngle m.sv m.sl m.lv = Real.pi / 3 ∧
+      Real.cos (contactAngle m.sv m.sl m.lv) = 1 / 2 ∧ 0 < m.height := by
+  have ha : contactAngle 2 1 2 = Real.pi / 3 := by
+    rw [contactAngle, show ((2 : ℝ) - 1) / 2 = 1 / 2 by norm_num, ← Real.cos_pi_div_three]
+    exact Real.arccos_cos (by positivity) (by linarith [Real.pi_pos])
+  refine ⟨{
+    sv := 2
+    sl := 1
+    lv := 2
+    density := 1
+    gravity := 1
+    radius := 1
+    height := 2
+    pressureJump := 2
+    curvature := 1 / 2
+    tension_pos := by norm_num
+    density_pos := one_pos
+    gravity_pos := one_pos
+    radius_pos := one_pos
+    wall_projection := by rw [ha, Real.cos_pi_div_three, one_mul]
+    hydrostatic := by norm_num
+    stationary := (youngLaplace_iff_stationary ..).2 (by norm_num) },
+    ha, by rw [ha, Real.cos_pi_div_three], by norm_num⟩
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{

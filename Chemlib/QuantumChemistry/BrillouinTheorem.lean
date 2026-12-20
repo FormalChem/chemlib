@@ -24,9 +24,12 @@ Reference: Szabo and Ostlund, *Modern Quantum Chemistry* (1996), Ch. 3.
 - **Premise structure**: `ModelAssumptions` (7 local fields — `H`, `symmetric`, `h`, `g`, `rule`,
   `hermitian`, `stationary`; no parent).
 - **Physical idealizations**: Real orthonormal spin orbitals generate antisymmetric states with a
-  symmetric Hamiltonian and the single-substitution rule.
+  symmetric bilinear Hamiltonian and the single-substitution rule. Only the reference–single
+  entries are tied to the integrals. The other matrix elements and full tensor symmetries
+  are unconstrained. The occupied count may be odd. Spin pairing and a closed shell are
+  additional physical choices.
 - **Validity regime**: Use dimensionless occupied–virtual rotations near zero at a stationary
-  reference.
+  reference. The perturbative interpretation of singles requires nonzero occupied–virtual gaps.
 - **Failure modes**: A nonzero first derivative along a rotation implies nonzero reference–single
   coupling under the symmetry hypothesis.
 - **Regime-independent results**: Multilinearity expands the rotated determinant independently of
@@ -180,7 +183,8 @@ theorem singles_linear_contribution (c : Fin n → Fin m → ℝ) :
     M.H (reference n m) (∑ a, ∑ r, c a r • single a r) = 0 := by
   simp [brillouin]
 
-/-- Algebraic vanishing for arbitrary denominators under total division. -/
+/-- This algebraic identity uses Lean's total division, including `0 / 0 = 0`.
+For perturbation theory with separated orbital energies use `singles_second_order_orbital_gaps`. -/
 theorem singles_second_order (gap : Fin n → Fin m → ℝ) :
     (∑ a, ∑ r, (coupling M.H a r)^2 / gap a r) = 0 := by
   simp [coupling, brillouin]
@@ -193,6 +197,18 @@ theorem singles_second_order_nondegenerate (gap : Fin n → Fin m → ℝ)
   refine ⟨fun a r => ⟨hgap a r, ?_⟩, singles_second_order M gap⟩
   rw [div_eq_iff (hgap a r), coupling, brillouin]
   simp
+
+/-- In a canonical orbital basis, each excitation cost is nonzero by hypothesis.
+The perturbative denominator is the negative of that cost. -/
+theorem singles_second_order_orbital_gaps (ε : Orb n m → ℝ)
+    (hcanonical : fock M.h M.g = Matrix.diagonal ε)
+    (hgap : ∀ (i : Fin n) (a : Fin m), ε (.inr a) - ε (.inl i) ≠ 0) :
+    (∀ i a, fock M.h M.g (.inl i) (.inl i) - fock M.h M.g (.inr a) (.inr a) ≠ 0 ∧
+      (coupling M.H i a)^2 / (ε (.inl i) - ε (.inr a)) = 0) ∧
+    (∑ i, ∑ a, (coupling M.H i a)^2 / (ε (.inl i) - ε (.inr a))) = 0 := by
+  simp only [hcanonical, Matrix.diagonal_apply_eq]
+  exact singles_second_order_nondegenerate M (fun i a => ε (.inl i) - ε (.inr a))
+    (fun i a => sub_ne_zero.mpr (sub_ne_zero.mp (hgap i a)).symm)
 
 private def pairBra (p q : Orb 2 2) : Module.Dual ℝ (State 2 2) :=
   alternatingMapToDual ℝ _ 2 ![innerₛₗ ℝ (orbital p), innerₛₗ ℝ (orbital q)]
@@ -266,6 +282,47 @@ theorem nontrivial_hf_modelAssumptions_witness :
     simp [he] at href
   · change 0 < fock h g (.inr r) (.inr r) - fock h g (.inl a) (.inl a)
     simp [hf, ε]
+
+/-- One occupied and one virtual spin orbital. The one-electron Hamiltonian has levels
+−1 and 1. The antisymmetrized interaction shifts only the virtual Fock level, to 2. -/
+theorem twoOrbital_fock_witness :
+    ∃ M : ModelAssumptions 1 1, M.H ≠ 0 ∧ M.h ≠ 0 ∧
+      M.g (.inl 0) (.inr 0) (.inl 0) (.inr 0) = 1 ∧
+      M.H (reference 1 1) (reference 1 1) = -1 ∧
+      fock M.h M.g = Matrix.diagonal (Sum.elim (fun _ => -1) (fun _ => 2)) ∧
+      ∀ i a, fock M.h M.g (.inr a) (.inr a) - fock M.h M.g (.inl i) (.inl i) = 3 := by
+  let bra (p : Orb 1 1) : Module.Dual ℝ (State 1 1) :=
+    (innerₛₗ ℝ (orbital p)).comp (oneEquiv ℝ (Space 1 1)).toLinearMap
+  let H : Hamiltonian 1 1 := (bra (.inr 0)).smulRight (bra (.inr 0)) -
+    (bra (.inl 0)).smulRight (bra (.inl 0))
+  have sym (x y) : H x y = H y x := by simp [H, mul_comm]
+  have ov (p q : Orb 1 1) : inner ℝ (orbital p) (orbital q) = if p = q then 1 else 0 :=
+    orthonormal_iff_ite.mp (EuclideanSpace.basisFun (Orb 1 1) ℝ).orthonormal p q
+  have hn (p : Orb 1 1) : ‖orbital p‖ = 1 :=
+    (EuclideanSpace.basisFun (Orb 1 1) ℝ).orthonormal.1 p
+  have href : H (reference 1 1) (reference 1 1) = -1 := by
+    simp [H, bra, reference, slater, occupied, ov, hn]
+  have hs (i a : Fin 1) : coupling H i a = 0 := by
+    fin_cases i
+    simp [coupling, H, bra, reference, single, slater, occupied, ov, hn]
+  let h : Matrix (Orb 1 1) (Orb 1 1) ℝ := Matrix.diagonal (Sum.elim (fun _ => -1) (fun _ => 1))
+  let g (p q u v : Orb 1 1) : ℝ :=
+    (if p = u ∧ q = v then 1 else 0) - (if p = v ∧ q = u then 1 else 0)
+  have hf : fock h g = Matrix.diagonal (Sum.elim (fun _ => -1) (fun _ => 2)) := by
+    ext (i | i) (a | a) <;> fin_cases i <;> fin_cases a <;>
+      simp only [fock, Fin.sum_univ_one] <;> norm_num [h, g, Matrix.diagonal]
+  let W : ModelAssumptions 1 1 := ⟨H, sym, h, g, fun i a => by rw [hs, hf]; simp,
+    by rw [hf]; exact Matrix.isHermitian_diagonal _,
+    fun i a => (stationary_iff_coupling_zero H sym i a).mpr (hs i a)⟩
+  refine ⟨W, ?_, ?_, by simp [W, g], href, hf, ?_⟩
+  · intro he
+    change H = 0 at he
+    simp [he] at href
+  · intro he
+    have hh : h (.inr 0) (.inr 0) = 0 := congrFun (congrFun he (.inr 0)) (.inr 0)
+    simp [h] at hh
+  · intro i a
+    norm_num [W, hf]
 
 theorem model_nonempty (n m : ℕ) : Nonempty (ModelAssumptions n m) := by
   refine ⟨⟨0, by simp, 0, fun _ _ _ _ => 0, by simp [coupling, fock],

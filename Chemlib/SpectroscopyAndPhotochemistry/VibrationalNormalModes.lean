@@ -31,12 +31,18 @@ excludes anharmonicity, Coriolis coupling and higher-order mode mixing.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `position`, `mass`, `mass_pos`,
-  `force`, `force_psd`; no parent).
+- **Premise structure**: `ModelAssumptions` supplies `position`, `mass`, `mass_pos`, `force` and
+  `force_psd`. `IsolatedMoleculeAssumptions` adds `rigid_zero`.
+  `IsEuclideanInvariantEquilibrium` supplies `hasGrad` at every configuration, `equilibrium`
+  (zero gradient at the reference), `hasHessian` there, and global `trans_invariant` and
+  `rot_invariant` for translations and proper rotations.
+  `IsLocalEuclideanInvariantEquilibrium` adds `isOpen` and `mem` for a neighborhood `U`,
+  restricts `hasGrad` to `U` and tests each symmetry only when both endpoints lie in `U`.
+  Its `equilibrium` and `hasHessian` are unchanged.
 - **Physical idealizations**: Rigid motion separates from harmonic motion using the mass inner
-  product. For an isolated molecule, `IsEuclideanInvariantEquilibrium` assumes a potential
-  invariant under translations and proper rotations, with a differentiable gradient at
-  equilibrium. Differentiating the zero gradient along these motions yields `rigid_zero`.
+  product. Differentiating the zero gradient along short rigid paths yields `rigid_zero`.
+  The local formulation permits a collision-free open set for singular pair potentials.
+  Values assigned outside it are immaterial.
 - **Validity regime**: Positive masses and a positive semidefinite force matrix support real
   normal frequencies. Linear configurations require two distinct sites.
 - **Failure modes**: A zero mass makes the mass metric degenerate. Collinearity removes a
@@ -557,6 +563,21 @@ structure IsEuclideanInvariantEquilibrium {N : ℕ}
   rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
     Rᵀ * R = 1 → R.det = 1 → ∀ x, V (rotateConfig R x) = V x
 
+/-- Local translation and proper rotation symmetry near a stationary configuration.
+The domain need not contain a whole rigid orbit. -/
+structure IsLocalEuclideanInvariantEquilibrium {N : ℕ} (U : Set (Cartesian N))
+    (V : Cartesian N → ℝ) (g : Cartesian N → Cartesian N)
+    (r : Fin N → Vec3) (F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ) : Prop where
+  isOpen : IsOpen U
+  mem : toCartesian r ∈ U
+  hasGrad : ∀ x ∈ U, HasFDerivAt V (dotProductCLM (g x)) x
+  equilibrium : g (toCartesian r) = 0
+  hasHessian : HasFDerivAt g F.mulVecLin.toContinuousLinearMap (toCartesian r)
+  trans_invariant : ∀ (t : Vec3) x, x ∈ U → translateConfig t x ∈ U →
+    V (translateConfig t x) = V x
+  rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
+    Rᵀ * R = 1 → R.det = 1 → ∀ x ∈ U, rotateConfig R x ∈ U → V (rotateConfig R x) = V x
+
 theorem elementaryRotations_mem_SO3 (s : ℝ) :
     (rotX s)ᵀ * rotX s = 1 ∧ (rotX s).det = 1 ∧
     (rotY s)ᵀ * rotY s = 1 ∧ (rotY s).det = 1 ∧
@@ -576,19 +597,33 @@ section Symmetry
 variable {V : Cartesian N → ℝ} {g : Cartesian N → Cartesian N}
   {r : Fin N → Vec3} {F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ}
 
-theorem gradient_translate_invariant (h : IsEuclideanInvariantEquilibrium V g r F)
-    (t : Vec3) (x : Cartesian N) : g (translateConfig t x) = g x := by
+open Filter Topology
+
+variable {U : Set (Cartesian N)}
+
+/-- Global symmetry restricts to any open neighborhood of the equilibrium. -/
+theorem IsEuclideanInvariantEquilibrium.toLocal (h : IsEuclideanInvariantEquilibrium V g r F)
+    (hU : IsOpen U) (hx : toCartesian r ∈ U) : IsLocalEuclideanInvariantEquilibrium U V g r F :=
+  ⟨hU, hx, fun x _ => h.hasGrad x, h.equilibrium, h.hasHessian,
+    fun t x _ _ => h.trans_invariant t x, fun R ho hd x _ _ => h.rot_invariant R ho hd x⟩
+
+private theorem local_gradient_translate (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
+    (t : Vec3) (x : Cartesian N) (hx : x ∈ U) (htx : translateConfig t x ∈ U) :
+    g (translateConfig t x) = g x := by
   have ht : HasFDerivAt (translateConfig t) (ContinuousLinearMap.id ℝ _) x :=
     (hasFDerivAt_id x).add_const (fun ia : Fin N × Fin 3 => t ia.2)
-  have hd := (h.hasGrad _).comp x ht
-  rw [show V ∘ translateConfig t = V from funext (h.trans_invariant t)] at hd
+  have heq : V =ᶠ[𝓝 x] V ∘ translateConfig t := by
+    filter_upwards [h.isOpen.mem_nhds hx, ht.continuousAt (h.isOpen.mem_nhds htx)]
+      with y hy hty using (h.trans_invariant t y hy hty).symm
+  have hd := ((h.hasGrad _ htx).comp x ht).congr_of_eventuallyEq heq
   funext i
-  have he := DFunLike.congr_fun (hd.unique (h.hasGrad x)) (Pi.single i 1)
+  have he := DFunLike.congr_fun (hd.unique (h.hasGrad x hx)) (Pi.single i 1)
   change g (translateConfig t x) ⬝ᵥ Pi.single i 1 = g x ⬝ᵥ Pi.single i 1 at he
   simpa only [dotProduct_single_one] using he
 
-theorem gradient_rotate_eq_zero_at_equilibrium (h : IsEuclideanInvariantEquilibrium V g r F)
-    {R : Matrix (Fin 3) (Fin 3) ℝ} (hO : Rᵀ * R = 1) (hD : R.det = 1) :
+private theorem local_gradient_rotate (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
+    {R : Matrix (Fin 3) (Fin 3) ℝ} (hO : Rᵀ * R = 1) (hD : R.det = 1)
+    (hx : rotateConfig R (toCartesian r) ∈ U) :
     g (rotateConfig R (toCartesian r)) = 0 := by
   let L : Cartesian N →ₗ[ℝ] Cartesian N := {
     toFun := rotateConfig R
@@ -596,30 +631,45 @@ theorem gradient_rotate_eq_zero_at_equilibrium (h : IsEuclideanInvariantEquilibr
       congrFun (mulVec_add R (fun j => x (ia.1, j)) (fun j => y (ia.1, j))) ia.2
     map_smul' := fun c x => funext fun ia =>
       congrFun (mulVec_smul R c (fun j => x (ia.1, j))) ia.2 }
-  have hd := (h.hasGrad _).comp (toCartesian r) L.toContinuousLinearMap.hasFDerivAt
-  rw [show V ∘ ⇑L.toContinuousLinearMap = V from funext (h.rot_invariant R hO hD)] at hd
+  have ht := L.toContinuousLinearMap.hasFDerivAt (x := toCartesian r)
+  have heq : V =ᶠ[𝓝 (toCartesian r)] V ∘ ⇑L.toContinuousLinearMap := by
+    filter_upwards [h.isOpen.mem_nhds h.mem, ht.continuousAt (h.isOpen.mem_nhds hx)]
+      with y hy hry using (h.rot_invariant R hO hD y hy hry).symm
+  have hd := ((h.hasGrad _ hx).comp (toCartesian r) ht).congr_of_eventuallyEq heq
   have hi (w : Cartesian N) : rotateConfig R (rotateConfig Rᵀ w) = w := by
     funext ia
     change (R *ᵥ (Rᵀ *ᵥ fun j => w (ia.1, j))) ia.2 = _
     rw [mulVec_mulVec, mul_eq_one_comm.mp hO, one_mulVec]
   funext i
-  have he := DFunLike.congr_fun (hd.unique (h.hasGrad _)) (rotateConfig Rᵀ (Pi.single i 1))
+  have he := DFunLike.congr_fun (hd.unique (h.hasGrad _ h.mem))
+    (rotateConfig Rᵀ (Pi.single i 1))
   change g (rotateConfig R (toCartesian r)) ⬝ᵥ rotateConfig R (rotateConfig Rᵀ (Pi.single i 1)) =
     g (toCartesian r) ⬝ᵥ rotateConfig Rᵀ (Pi.single i 1) at he
   rw [hi, h.equilibrium, zero_dotProduct, dotProduct_single_one] at he
   exact he
 
+theorem gradient_translate_invariant (h : IsEuclideanInvariantEquilibrium V g r F)
+    (t : Vec3) (x : Cartesian N) : g (translateConfig t x) = g x :=
+  local_gradient_translate (h.toLocal isOpen_univ (Set.mem_univ _)) t x
+    (Set.mem_univ _) (Set.mem_univ _)
 
-private theorem stationary_path (h : IsEuclideanInvariantEquilibrium V g r F)
+theorem gradient_rotate_eq_zero_at_equilibrium (h : IsEuclideanInvariantEquilibrium V g r F)
+    {R : Matrix (Fin 3) (Fin 3) ℝ} (hO : Rᵀ * R = 1) (hD : R.det = 1) :
+    g (rotateConfig R (toCartesian r)) = 0 :=
+  local_gradient_rotate (h.toLocal isOpen_univ (Set.mem_univ _)) hO hD (Set.mem_univ _)
+
+private theorem stationary_path (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
     {p : ℝ → Cartesian N} {v : Cartesian N} (hp : p 0 = toCartesian r)
-    (hd : HasDerivAt p v 0) (hz : ∀ s, g (p s) = 0) : F *ᵥ v = 0 := by
+    (hd : HasDerivAt p v 0) (hz : ∀ s, p s ∈ U → g (p s) = 0) : F *ᵥ v = 0 := by
   have hg := h.hasHessian
   rw [← hp] at hg
   have hc := hg.comp_hasDerivAt 0 hd
-  rw [show g ∘ p = fun _ => 0 from funext hz] at hc
-  exact hc.unique (hasDerivAt_const _ _)
+  have heq : (fun _ => (0 : Cartesian N)) =ᶠ[𝓝 0] g ∘ p := by
+    filter_upwards [hd.continuousAt (h.isOpen.mem_nhds (hp.symm ▸ h.mem : p 0 ∈ U))]
+      with s hs using (hz s hs).symm
+  exact (hc.congr_of_eventuallyEq heq).unique (hasDerivAt_const _ _)
 
-private theorem rotation_path (h : IsEuclideanInvariantEquilibrium V g r F)
+private theorem rotation_path (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
     (R : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (w : Vec3)
     (hR : ∀ s, (R s)ᵀ * R s = 1 ∧ (R s).det = 1) (h0 : R 0 = 1)
     (hd : ∀ a : Vec3, HasDerivAt (fun s => R s *ᵥ a) (w ⨯₃ a) 0) :
@@ -631,9 +681,12 @@ private theorem rotation_path (h : IsEuclideanInvariantEquilibrium V g r F)
     intro ia
     simpa [rigidVelocity, rotateConfig, toCartesian] using
       hasDerivAt_pi.mp (hd (r ia.1)) ia.2
-  · exact fun s => gradient_rotate_eq_zero_at_equilibrium h (hR s).1 (hR s).2
+  · exact fun s => local_gradient_rotate h (hR s).1 (hR s).2
 
-theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
+/-- Translation and infinitesimal rotation velocities lie in the Hessian kernel
+even when the potential has singularities outside the open neighborhood. -/
+theorem hessian_mulVec_rigid_eq_zero_of_local
+    (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
     {u : Cartesian N} (hu : u ∈ rigidSubspace r) : F *ᵥ u = 0 := by
   obtain ⟨⟨t, w⟩, rfl⟩ := hu
   have ht : F *ᵥ rigidVelocity r (t, 0) = 0 := by
@@ -644,8 +697,8 @@ theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r 
       intro ia
       simpa [translateConfig, rigidVelocity] using
         ((hasDerivAt_id' (0 : ℝ)).mul_const (t ia.2)).const_add (toCartesian r ia)
-    · intro s
-      rw [gradient_translate_invariant h, h.equilibrium]
+    · intro s hs
+      rw [local_gradient_translate h _ _ h.mem hs, h.equilibrium]
   have dc : HasDerivAt Real.cos 0 0 := by simpa using Real.hasDerivAt_cos 0
   have ds : HasDerivAt Real.sin 1 0 := by simpa using Real.hasDerivAt_sin 0
   have hX : F *ᵥ rigidVelocity r (0, ![1, 0, 0]) = 0 := by
@@ -695,6 +748,16 @@ theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r 
     ext j <;> fin_cases j <;> simp
   rw [hw]
   simp only [map_add, map_smul, mulVec_add, mulVec_smul, ht, hX, hY, hZ, smul_zero, add_zero]
+
+theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
+    {u : Cartesian N} (hu : u ∈ rigidSubspace r) : F *ᵥ u = 0 :=
+  hessian_mulVec_rigid_eq_zero_of_local (h.toLocal isOpen_univ (Set.mem_univ _)) hu
+
+/-- Local symmetry suffices for the isolated-molecule normal mode decomposition. -/
+def isolatedMoleculeOfLocalEuclideanInvariant (M : ModelAssumptions N)
+    (h : IsLocalEuclideanInvariantEquilibrium U V g M.position M.force) :
+    IsolatedMoleculeAssumptions N :=
+  ⟨M, fun _ hu => hessian_mulVec_rigid_eq_zero_of_local h hu⟩
 
 /-- Promote a Euclidean-invariant equilibrium model to isolated-molecule assumptions. -/
 def isolatedMoleculeOfEuclideanInvariant (M : ModelAssumptions N)

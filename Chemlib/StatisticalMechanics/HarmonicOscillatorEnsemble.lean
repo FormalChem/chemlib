@@ -19,7 +19,8 @@ import Mathlib.Analysis.SpecificLimits.Normed
   hypotheses `x > 0` or `e > 0` and `β > 0`, where `x = β * e`.
 - **Physical idealizations**: One harmonic mode has infinitely many equally spaced levels.
   Including the zero-point energy shifts each level by half a quantum.
-- **Validity regime**: Positive reduced spacing makes the Boltzmann weights summable.
+- **Validity regime**: The physical domain is `x = β * ℏ * ω > 0`. At fixed positive
+  spacing the classical limit is `x → 0⁺` and the low-temperature limit is `x → +∞`.
 - **Failure modes**: For `x ≤ 0` the weights do not tend to zero and both series diverge.
 - **Regime-independent results**: A common energy shift preserves all level spacings.
 -/
@@ -44,7 +45,8 @@ def meanOccupation (x : ℝ) : ℝ :=
 /-- Mean energy including the zero-point contribution. -/
 def zpeMeanEnergy (e β : ℝ) : ℝ := -deriv (fun u => log (zpePartition (u * e))) β
 
-/-- Heat capacity in units of the Boltzmann constant. -/
+/-- Heat capacity in units of the Boltzmann constant for `0 < x`. At zero the formula
+evaluates to zero by totalized division, whereas its right-hand limit is one. -/
 def singleModeHeatCapacity (x : ℝ) : ℝ := x ^ 2 * exp x / (exp x - 1) ^ 2
 
 theorem excitation_hasSum {x : ℝ} (hx : 0 < x) :
@@ -182,19 +184,41 @@ theorem meanExcitation_anti {x₁ x₂ : ℝ} (hx : 0 < x₁) (h : x₁ ≤ x₂
     (sub_le_sub (exp_le_exp.mpr h) le_rfl)
 
 /-- The totalized heat capacity formula evaluates to zero at zero spacing. -/
-@[simp, chemlib_simp]
-theorem singleModeHeatCapacity_zero : singleModeHeatCapacity 0 = 0 := by
+private theorem singleModeHeatCapacity_zero : singleModeHeatCapacity 0 = 0 := by
   simp [singleModeHeatCapacity]
 
 /-- The heat capacity formula is even in the reduced spacing. -/
-@[simp, chemlib_simp]
-theorem singleModeHeatCapacity_neg (x : ℝ) :
+private theorem singleModeHeatCapacity_neg (x : ℝ) :
     singleModeHeatCapacity (-x) = singleModeHeatCapacity x := by
   rw [singleModeHeatCapacity, singleModeHeatCapacity, exp_neg, neg_sq,
     show (exp x)⁻¹ - 1 = -(exp x - 1) / exp x by field_simp; ring,
     div_pow, neg_sq, div_div_eq_mul_div]
   congr 1
   field_simp
+
+/-- The high-temperature limit from positive spacings is one in units of `k_B`. -/
+theorem singleModeHeatCapacity_tendsto_one :
+    Tendsto singleModeHeatCapacity (𝓝[>] 0) (𝓝 1) := by
+  have hs : Tendsto (fun x : ℝ => (exp x - 1) / x) (𝓝[>] 0) (𝓝 1) := by
+    simpa [smul_eq_mul, div_eq_inv_mul] using (hasDerivAt_exp 0).tendsto_slope_zero_right
+  have he : Tendsto exp (𝓝[>] 0) (𝓝 1) := by
+    simpa using (continuous_exp.continuousWithinAt (x := 0) (s := Set.Ioi 0)).tendsto
+  have h := he.div (hs.pow 2) (by norm_num)
+  rw [one_pow, div_one] at h
+  exact h.congr fun x => by
+    simp only [Pi.div_apply, div_pow, div_div_eq_mul_div, singleModeHeatCapacity, mul_comm]
+
+/-- The low-temperature limit at fixed positive level spacing is zero. -/
+theorem singleModeHeatCapacity_tendsto_zero :
+    Tendsto singleModeHeatCapacity atTop (𝓝 0) := by
+  have hd : Tendsto (fun x : ℝ => (1 - exp (-x)) ^ 2) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds.sub tendsto_exp_neg_atTop_nhds_zero
+      (a := (1 : ℝ))).pow 2
+  have h := (tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).div hd one_ne_zero
+  rw [div_one] at h
+  exact h.congr fun x => by
+    rw [Pi.div_apply, ← singleModeHeatCapacity_neg, singleModeHeatCapacity, neg_sq,
+      ← neg_sub (exp (-x)) 1, neg_sq]
 
 end
 

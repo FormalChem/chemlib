@@ -12,21 +12,21 @@ import Mathlib.Tactic.Ring
 
 ## ModelAssumptions
 
-- **Premise structure**: No `ModelAssumptions` structure; the coverage hypotheses are the
-  predicates `ClosedSimplex`, `OpenSimplex`, `ReducedClosedSimplex` and `ReducedOpenSimplex` on
-  a finite site type `ι`, together with the vacancy `1 - ∑ i, θ i`.
-- **Physical idealizations**: Coverages are site fractions — nonnegative and summing to one — and
-  vacant sites enter as one further coordinate through `withVacancy`.
-- **Validity regime**: Finite `ι`; `OpenSimplex` requires all listed species strictly positive
-  with sum `1`, while strictly positive vacancy corresponds to `ReducedOpenSimplex θ` or
-  `OpenSimplex (withVacancy θ)`.
-- **Failure modes**: When the listed coverages exhaust the sites the vacancy vanishes, so that
-  saturated coverage vector is a boundary point outside `ReducedOpenSimplex` rather than an
-  element of it; this does not empty `ReducedOpenSimplex`, which still contains vectors with a
-  strictly positive vacancy (a single species at `1/2`, for instance). Interior statements simply
-  have no instance at a boundary coverage vector.
-- **Regime-independent results**: `withVacancy_closed_iff`, `withVacancy_open_iff` and
-  `closedSimplexEquiv` match the reduced and the explicit-vacancy descriptions for every vector.
+- **Premise structure**: `ClosedSimplex` and `OpenSimplex` describe normalized vectors.
+  `ReducedClosedSimplex` and `ReducedOpenSimplex` omit the vacancy `1 - ∑ i, θ i`.
+  The finite type `ι` indexes occupied species. The coordinate `none` in `Option ι` denotes vacancy.
+- **Physical idealizations**: Each site is vacant or occupied by a single species. The fractions
+  of these mutually exclusive states sum to one.
+- **Validity regime**: The closed simplex requires nonnegative coordinates and unit sum.
+  The open simplex requires strictly positive coordinates and unit sum. In reduced coordinates
+  the occupied fractions sum to at most one in the closed case and less than one in the open
+  case, with the same respective sign conditions on every occupied fraction.
+- **Failure modes**: Saturation leaves zero vacancy. An absent species has zero coverage.
+  Either condition excludes a vector from the open simplex with explicit vacancy.
+  If the occupied fractions sum to more than one, the vacancy is negative.
+- **Regime-independent results**: Adding vacancy always normalizes the sum. Dropping and
+  recomputing vacancy recovers every normalized vector, even with signed entries.
+  `closedSimplexEquiv` and `openSimplexEquiv` restrict these maps to the respective simplices.
 -/
 
 namespace Chemlib.SurfaceAndCatalysis
@@ -59,8 +59,10 @@ def withVacancy (θ : ι → ℝ) : Option ι → ℝ := fun i => i.elim (vacanc
 /-- Restrict an extended coverage vector to occupied species. -/
 def dropVacancy (θ : Option ι → ℝ) : ι → ℝ := fun i => θ (some i)
 
+/-- Dropping the computed vacancy recovers all occupied fractions. -/
 @[simp] theorem dropVacancy_withVacancy (θ : ι → ℝ) : dropVacancy (withVacancy θ) = θ := rfl
 
+/-- Unit sum determines the omitted vacancy uniquely, without any sign assumption. -/
 theorem withVacancy_dropVacancy {θ : Option ι → ℝ} (h : ∑ i, θ i = 1) :
     withVacancy (dropVacancy θ) = θ := by
   rw [Fintype.sum_option] at h
@@ -69,24 +71,36 @@ theorem withVacancy_dropVacancy {θ : Option ι → ℝ} (h : ∑ i, θ i = 1) :
   | none => change 1 - ∑ i, θ (some i) = θ none; linarith
   | some => rfl
 
+/-- The extended vector sums to one for arbitrary real entries. -/
 theorem sum_withVacancy (θ : ι → ℝ) : ∑ i, withVacancy θ i = 1 := by
   rw [Fintype.sum_option]
   change (1 - ∑ i, θ i) + ∑ i, θ i = 1
   ring
 
+/-- Vacancy plus the sum of the occupied fractions equals one. -/
 @[simp] theorem vacancy_add_sum (θ : ι → ℝ) :
     withVacancy θ none + ∑ i, withVacancy θ (some i) = 1 := by
   rw [← Fintype.sum_option, sum_withVacancy]
 
+/-- The extended vector is in the closed simplex exactly when all fractions are nonnegative. -/
 theorem withVacancy_closed_iff (θ : ι → ℝ) :
     ClosedSimplex _ (withVacancy θ) ↔ ReducedClosedSimplex θ := by
   simp [ClosedSimplex, ReducedClosedSimplex, Option.forall, withVacancy, Fintype.sum_option,
     vacancy, and_comm]
 
+/-- The extended vector is in the open simplex exactly when all fractions are positive. -/
 theorem withVacancy_open_iff (θ : ι → ℝ) :
     OpenSimplex _ (withVacancy θ) ↔ ReducedOpenSimplex θ := by
   simp [OpenSimplex, ReducedOpenSimplex, Option.forall, withVacancy, Fintype.sum_option,
     vacancy, and_comm]
+
+/-- Two species each occupy one quarter of the sites, leaving half the sites vacant. -/
+theorem reducedOpenSimplex_witness :
+    let θ : Fin 2 → ℝ := fun _ => 1 / 4
+    ReducedOpenSimplex θ ∧ vacancy θ = 1 / 2 ∧ OpenSimplex _ (withVacancy θ) := by
+  dsimp only
+  rw [withVacancy_open_iff]
+  norm_num [ReducedOpenSimplex, vacancy, Fin.sum_univ_two]
 
 /-- Equivalence between reduced and explicit-vacancy closed simplices. -/
 def closedSimplexEquiv : {θ : ι → ℝ // ReducedClosedSimplex θ} ≃

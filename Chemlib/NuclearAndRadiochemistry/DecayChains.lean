@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Tactic
 
 /-!
@@ -80,6 +81,77 @@ theorem serialChain_total_conserved {n : ℕ} (c : SerialChain n) (t : ℝ) :
     exact (HasDerivAt.fun_sum (fun k _ => (c.ode s).1 k)).add (c.ode s).2
   exact is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) (fun s => (hd s).deriv) t 0
 
+/-! ## Finite chains with a pure initial parent -/
+
+/-- Bateman's divided differences on the prefix ending at `k`. A final rate of zero
+also permits a stable last member. -/
+def bateman {n : ℕ} (lam : Fin (n + 1) → ℝ) (P : ℝ) (k : Fin (n + 1)) (t : ℝ) : ℝ :=
+  P * (∏ j ∈ Finset.Iio k, lam j) *
+    ∑ i ∈ Finset.Iic k, Real.exp (-lam i * t) / ∏ j ∈ (Finset.Iic k).erase i, (lam j - lam i)
+
+variable {n : ℕ} {lam : Fin (n + 1) → ℝ}
+
+/-- The top coefficient of the constant interpolant at the nodes `-lam i` vanishes
+on every prefix with at least two members. -/
+theorem bateman_initial_population (hl : Function.Injective lam) (P : ℝ)
+    (k : Fin (n + 1)) : bateman lam P k 0 = if k = 0 then P else 0 := by
+  split_ifs with hk
+  · subst k
+    have he : Finset.Iio (0 : Fin (n + 1)) = ∅ := by ext; simp
+    simp [bateman, he]
+  have hcard : 1 < (Finset.Iic k).card := Finset.one_lt_card.mpr
+    ⟨0, Finset.mem_Iic.mpr (Fin.zero_le k), k, Finset.mem_Iic.mpr le_rfl, Ne.symm hk⟩
+  have hinj : Function.Injective (fun i => -lam i) := fun _ _ h => hl (neg_injective h)
+  have hc := Lagrange.coeff_eq_sum (s := Finset.Iic k) hinj.injOn (P := 1)
+    (by rw [Polynomial.degree_one]; exact_mod_cast Nat.zero_lt_of_lt hcard)
+  have hn : (Finset.Iic k).card - 1 ≠ 0 := by omega
+  rw [Polynomial.coeff_one, ite_eq_right (by omega)] at hc
+  simp only [Polynomial.eval_one, neg_sub_neg] at hc
+  simp only [bateman, mul_zero, Real.exp_zero, ← hc]
+
+private theorem linear_unique {f g b : ℝ → ℝ} {a : ℝ}
+    (hf : ∀ t, HasDerivAt f (b t - a * f t) t)
+    (hg : ∀ t, HasDerivAt g (b t - a * g t) t) (h0 : f 0 = g 0) : f = g := by
+  let w := fun t => (f t - g t) * Real.exp (a * t)
+  have hd (t : ℝ) : HasDerivAt w 0 t := by
+    apply (((hf t).sub (hg t)).mul ((hasDerivAt_id t).const_mul a).exp).congr_deriv
+    simp only [id_eq, Pi.sub_apply]
+    ring
+  funext t
+  have h := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
+    (fun s => (hd s).deriv) t 0
+  simpa [w, h0, Real.exp_ne_zero, sub_eq_zero] using h
+
+/-- Global uniqueness for arbitrary initial data, including repeated and zero rates. -/
+theorem chainRate_unique {N M : Fin (n + 1) → ℝ → ℝ}
+    (hN : ∀ t k, HasDerivAt (N k) (chainRate lam N k t) t)
+    (hM : ∀ t k, HasDerivAt (M k) (chainRate lam M k t) t)
+    (h0 : ∀ k, N k 0 = M k 0) : N = M := by
+  funext k
+  induction k using Fin.induction with
+  | zero =>
+    apply linear_unique (a := lam 0) (b := fun _ => 0) _ _ (h0 0)
+    · intro t
+      simpa [chainRate] using hN t 0
+    · intro t
+      simpa [chainRate] using hM t 0
+  | succ i ih =>
+    apply linear_unique (a := lam i.succ) (b := fun t => lam i.castSucc * M i.castSucc t)
+      _ (fun t => hM t i.succ) (h0 i.succ)
+    rw [← ih]
+    exact fun t => hN t i.succ
+
+/-- For two closed chains the same initial populations also fix the stable sink. -/
+theorem serialChain_unique (c d : SerialChain n) (hl : c.lam = d.lam)
+    (h0 : ∀ k, c.N k 0 = d.N k 0) (hs : c.S 0 = d.S 0) :
+    c.N = d.N ∧ c.S = d.S := by
+  have hN := chainRate_unique (fun t => (c.ode t).1)
+    (M := d.N) (fun t => by rw [hl]; exact (d.ode t).1) h0
+  refine ⟨hN, funext fun t => ?_⟩
+  have h := serialChain_total_conserved c t
+  rw [hN, hs, ← serialChain_total_conserved d t] at h
+  exact add_left_cancel h
+
 /-- Population of the parent. -/
 def batemanN1 (l1 N10 t : ℝ) : ℝ := N10 * Real.exp (-l1 * t)
 
@@ -105,6 +177,56 @@ def daughterPeakTime (l1 l2 : ℝ) : ℝ := Real.log (l2 / l1) / (l2 - l1)
 private theorem decayExp_deriv (l t : ℝ) :
     HasDerivAt (fun s => Real.exp (-l * s)) (Real.exp (-l * t) * -l) t := by
   simpa using ((hasDerivAt_id t).const_mul (-l)).exp
+
+/-- Every component of the explicit formula satisfies the corresponding balance,
+including the unforced parent equation at index zero. -/
+theorem hasDerivAt_bateman (hl : Function.Injective lam) (P t : ℝ) (k : Fin (n + 1)) :
+    HasDerivAt (bateman lam P k) (chainRate lam (bateman lam P) k t) t := by
+  let D (s : Finset (Fin (n + 1))) (i : Fin (n + 1)) := ∏ j ∈ s.erase i, (lam j - lam i)
+  let E (i : Fin (n + 1)) := Real.exp (-lam i * t)
+  apply ((HasDerivAt.fun_sum (u := Finset.Iic k) (fun i _ =>
+    (decayExp_deriv (lam i) t).div_const (D (Finset.Iic k) i))).const_mul
+      (P * ∏ j ∈ Finset.Iio k, lam j)).congr_deriv
+  induction k using Fin.cases with
+  | zero =>
+    change _ = -lam 0 * bateman lam P 0 t
+    simp [bateman, D]
+    ring
+  | succ i =>
+    let s := Finset.Iic i.castSucc
+    have hi : i.succ ∉ s := by simp [s]
+    have hs : Finset.Iic i.succ = insert i.succ s := by
+      ext j
+      simp only [s, Finset.mem_Iic, Finset.mem_insert, Fin.le_def, Fin.ext_iff,
+        Fin.val_succ, Fin.val_castSucc]
+      omega
+    have hp : Finset.Iio i.succ = insert i.castSucc (Finset.Iio i.castSucc) := by
+      ext j
+      simp only [Finset.mem_Iio, Finset.mem_insert, Fin.lt_def, Fin.ext_iff,
+        Fin.val_succ, Fin.val_castSucc]
+      omega
+    have hsum :
+        (∑ j ∈ Finset.Iic i.succ, E j * -lam j / D (Finset.Iic i.succ) j) +
+          lam i.succ * (∑ j ∈ Finset.Iic i.succ, E j / D (Finset.Iic i.succ) j) =
+        ∑ j ∈ s, E j / D s j := by
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib, hs, Finset.sum_insert hi]
+      rw [show E i.succ * -lam i.succ / D (insert i.succ s) i.succ +
+        lam i.succ * (E i.succ / D (insert i.succ s) i.succ) = 0 by ring, zero_add]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hne : i.succ ≠ j := ne_of_mem_of_not_mem hj hi |>.symm
+      have hdiff := sub_ne_zero.mpr (hl.ne hne)
+      unfold D
+      rw [Finset.erase_insert_of_ne hne, Finset.prod_insert
+        (fun h => hi (Finset.mem_of_mem_erase h))]
+      field_simp
+      ring
+    change _ = lam i.castSucc * bateman lam P i.castSucc t - lam i.succ * bateman lam P i.succ t
+    unfold bateman
+    rw [hp, Finset.prod_insert (by simp)]
+    dsimp only [E, D, s] at hsum
+    dsimp only [D]
+    rw [← hsum]
+    ring
 
 theorem hasDerivAt_batemanN1 {l1 : ℝ} (_hl1 : 0 < l1) (N10 t : ℝ) :
     HasDerivAt (batemanN1 l1 N10) (-l1 * batemanN1 l1 N10 t) t := by
@@ -212,9 +334,9 @@ theorem resonant_nonneg {l N10 N20 N30 : ℝ} (hl : 0 < l) (h1 : 0 ≤ N10)
     (fun s hs => mul_nonneg hl.le (daughter s hs)) _ ht
   rwa [batemanN3Res_zero]
 
-/-- Positivity of the peak time under the daughter-peak initial conditions. -/
-theorem daughterPeakTime_pos {l1 l2 N10 N20 : ℝ} (h1 : 0 < l1) (h2 : 0 < l2)
-    (hne : l1 ≠ l2) (_hN : 0 < N10) (_h0 : N20 = 0) : 0 < daughterPeakTime l1 l2 := by
+/-- The peak-time expression is positive for any two distinct positive rates. -/
+theorem daughterPeakTime_pos {l1 l2 : ℝ} (h1 : 0 < l1) (h2 : 0 < l2)
+    (hne : l1 ≠ l2) : 0 < daughterPeakTime l1 l2 := by
   rcases lt_or_gt_of_ne hne with h | h
   · exact div_pos (Real.log_pos ((one_lt_div h1).2 h)) (sub_pos.2 h)
   · exact div_pos_of_neg_of_neg (Real.log_neg (div_pos h2 h1) ((div_lt_one h1).2 h)) (sub_neg.2 h)

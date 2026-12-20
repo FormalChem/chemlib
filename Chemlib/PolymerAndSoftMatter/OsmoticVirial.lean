@@ -18,7 +18,9 @@ balances this chemical potential against the pressure work V1 * Pi.
 Mass concentration c gives phi = vBar * c, with constant partial specific
 volume vBar. The number of sites per chain is based on the number-average
 molar mass Mn. The model has one constant binary interaction parameter and
-excludes ternary interactions and polyelectrolyte effects.
+excludes ternary interactions and polyelectrolyte effects. In the mass concentration
+expansion `Π / (R T) = c / Mn + A₂ c² + …`, `secondVirial` is
+`A₂ = (1/2 - χ) vBar² / V1` (m³·mol·kg⁻² for c in kg·m⁻³).
 
 Reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.
 
@@ -32,8 +34,11 @@ Reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.
 - **Validity window:** For dimensionless volume fraction 0 ≤ φ < 1,
   `osmoticPressure_remainder_bound` controls the cubic tail. χ > 1/2 corresponds to a negative
   second virial coefficient (`secondVirial_neg_iff`).
-- **Failure modes:** Outside 0 ≤ φ < 1, `osmoticPressure_remainder_bound` does not apply. The
-  exact expansion identity `osmoticPressure_virial` still holds for all real c.
+  The free-energy derivatives require 0 < φ < 1. The dilute limits approach zero from
+  positive c. The analytic estimate `logTail_abs_le` holds on the larger interval |φ| < 1.
+- **Failure modes:** At φ ≥ 1 the solvent fraction is nonpositive. Lean's total `Real.log`
+  still gives algebraic identities for pressure balance and expansion, including the factored
+  identity for c > 0. Physical predictions require 0 ≤ vBar · c < 1.
 - **Premise structure:** `ModelAssumptions` has seven local fields (`Mn`, `V1`, `vBar`, `χ`,
   `Mn_pos`, `V1_pos`, `vBar_pos`), plus four inherited fields from `ThermalState`.
 -/
@@ -72,7 +77,7 @@ def solventPotential (N χ φ : ℝ) : ℝ :=
 def osmoticPressure (m : ModelAssumptions) (c : ℝ) : ℝ :=
   -(m.R * m.T / m.V1) * solventPotential (chainSites m) m.χ (m.vBar * c)
 
-/-- Osmotic second virial coefficient from the lattice interaction parameter. -/
+/-- Coefficient A₂ of c² in Π/(R T) for polymer mass concentration c. -/
 def secondVirial (m : ModelAssumptions) : ℝ :=
   m.vBar ^ 2 / m.V1 * (1 / 2 - m.χ)
 
@@ -108,6 +113,7 @@ theorem solventPotential_hasDerivAt_totalFreeEnergy {N χ φ : ℝ} (hN : 0 < N)
   simp
   ring
 
+/-- Algebraic pressure balance. Its physical use requires `0 ≤ vBar * c < 1`. -/
 theorem osmoticPressure_eq_iff_equilibrium (c p : ℝ) :
     p = osmoticPressure m c ↔
       m.V1 * p + m.R * m.T * solventPotential (chainSites m) m.χ (m.vBar * c) = 0 := by
@@ -125,6 +131,8 @@ theorem logTail_abs_le {φ : ℝ} (hφ : |φ| < 1) :
   rw [show logTail φ = -(φ + φ ^ 2 / 2 + Real.log (1 - φ)) by unfold logTail; ring, abs_neg]
   exact h
 
+/-- Algebraic expansion with the same total logarithm on both sides. For a positive
+solvent fraction and the physical error estimate use `osmoticPressure_physical`. -/
 theorem osmoticPressure_virial (c : ℝ) :
     osmoticPressure m c = idealPressure m c + m.R * m.T * secondVirial m * c ^ 2 +
       (m.R * m.T / m.V1) * logTail (m.vBar * c) := by
@@ -132,6 +140,8 @@ theorem osmoticPressure_virial (c : ℝ) :
   field_simp [m.vBar_pos.ne', m.Mn_pos.ne', m.V1_pos.ne']
   ring
 
+/-- Factoring requires nonzero concentration. Interpret this physically for
+`0 < vBar * c < 1`. -/
 theorem osmoticPressure_virial_factored {c : ℝ} (hc : 0 < c) :
     osmoticPressure m c = idealPressure m c *
       (1 + secondVirial m * m.Mn * c + m.Mn * logTail (m.vBar * c) / (m.V1 * c)) := by
@@ -148,6 +158,19 @@ theorem osmoticPressure_remainder_bound {c : ℝ} (hc : 0 ≤ c) (hφ : m.vBar *
   rw [osmoticPressure_virial, show ∀ a b d : ℝ, a + b + d - a - b = d by intros; ring,
     abs_mul, abs_of_pos hscale, mul_div_assoc (m.R * m.T / m.V1)]
   exact mul_le_mul_of_nonneg_left h hscale.le
+
+/-- On the physical interval the solvent fraction is positive, and solving the
+pressure balance gives the mass concentration expansion with a controlled remainder. -/
+theorem osmoticPressure_physical {c p : ℝ} (hφ : m.vBar * c ∈ Ico 0 1)
+    (heq : m.V1 * p + m.R * m.T * solventPotential (chainSites m) m.χ (m.vBar * c) = 0) :
+    0 < 1 - m.vBar * c ∧
+    p = idealPressure m c + m.R * m.T * secondVirial m * c ^ 2 +
+      (m.R * m.T / m.V1) * logTail (m.vBar * c) ∧
+    |p - idealPressure m c - m.R * m.T * secondVirial m * c ^ 2| ≤
+      (m.R * m.T / m.V1) * (m.vBar * c) ^ 3 / (1 - m.vBar * c) := by
+  rw [(osmoticPressure_eq_iff_equilibrium m c p).mpr heq]
+  exact ⟨sub_pos.mpr hφ.2, osmoticPressure_virial m c,
+    osmoticPressure_remainder_bound m (nonneg_of_mul_nonneg_right hφ.1 m.vBar_pos) hφ.2⟩
 
 theorem secondVirial_pos_iff : 0 < secondVirial m ↔ m.χ < 1 / 2 := by
   simp [secondVirial, mul_pos_iff_of_pos_left (div_pos (sq_pos_of_pos m.vBar_pos) m.V1_pos)]

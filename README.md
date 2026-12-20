@@ -4,7 +4,7 @@
 
 `chemlib` is the stable, downward-closed foundation of the FormalChem project: a lean,
 reusable set of definitions and theorems spanning theoretical, physical, computational,
-and mathematical chemistry. All 142 catalog entries (2,723 registered theorems) and the
+and mathematical chemistry. All 142 catalog entries (2,799 registered theorems) and the
 shared `Chemlib.Foundations.Premises` infrastructure module (12 declarations) are
 kernel-checked by Lean and covered by independent dual-blind semantic reviews. It is
 built on `mathlib` and depends on nothing below it.
@@ -17,7 +17,7 @@ See [Two-repository architecture](#two-repository-architecture) below.
 
 ---
 
-## What is in this release (`v0.9.0`)
+## What is in this release (`v0.10.0`)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
@@ -80,13 +80,36 @@ Every figure below is reproducible from a clean checkout with the commands in
   (with [`scripts/cache_release.py`](scripts/cache_release.py) for release packaging); an
   independent [`docs/build`](docs/build/README.md) `doc-gen4` project builds API
   documentation for all 152 modules.
-- **100% dual-blind semantic audit coverage**: all 142 catalog entries (2,723 registered
-  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 2,735
+- **Major caveat elimination and theorem generalizations (`v0.10.0`)**: 31 core modules were
+  upgraded (+76 net registered theorems; 30 entries promoted from `verified_with_caveats` to
+  `verified_faithful`), cutting `verified_with_caveats` nearly in half (**62 → 32**) while
+  raising `verified_faithful` to **110 / 142 (77.5%)**:
+  - *Generalizations*: arbitrary finite chain length $n$ Bateman solution and global ODE
+    uniqueness (`DecayChains`), exact low-temperature Debye $T^3$ law with closed coefficient
+    $12\pi^4 R / 5$ (`DulongPetit`), arbitrary-order Boys power series and Gaussian-integral
+    $F_0(T)$ evaluation (`GaussianIntegrals`), asymmetric ionic-valence Born–Landé scaling
+    at fixed spacing and fixed repulsion (`BornLandeLattice`), 3D spherical radial Laplacian
+    bidirectional reduction (`Transport`), 3D spherical meniscus principal-curvature derivation
+    of Jurin's height (`WettingCapillarity`), multi-reaction Fréchet Gibbs equilibrium and
+    non-ideal strict convexity (`ChemicalEquilibrium`), two-reservoir Carnot cycle derivation
+    (`IdealGasAndEnsembles`), explicit perturbation convergence radius lower bound
+    $\delta/(8B)$ (`PerturbationSeries`), open-neighborhood local $SE(3)$ vibrational
+    equilibrium (`VibrationalNormalModes`), logistic Lyapunov stability and global ODE
+    uniqueness (`LogisticGrowth`), and arbitrary $\beta$-C–H donor count with parabolic
+    crossing geometry (`CarbocationHyperconjugationStability`).
+  - *Domain guards & nontrivial witnesses*: eliminated vacuous `0/0` / `1/0` degeneracies
+    across `GrandCanonical`, `EyringTST`, `ChemicalPotential`, `DebyeHuckelActivity`,
+    `HarmonicOscillatorEnsemble`, and `EnsembleCore`; added non-ideal `HenryLaw` and Margules
+    `ActivityCoefficients` witnesses, spin-1/2 ladder-basis and two-orbital Fock witnesses,
+    and nontrivial `PetriNet` / `PlaceInvariants` / `OpenNetworks` / `WiringDiagrams`
+    witnesses plus the formal `stateEquation_not_sufficient_for_reachability` counterexample.
+- **100% dual-blind semantic audit coverage**: all 142 catalog entries (2,799 registered
+  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 2,811
   audited declarations in total — carry a current, independent heterogeneous dual-blind
-  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **80**
-  `verified_faithful`, **62** `verified_with_caveats`, **0** `needs_revision`, and **0**
-  `stale`. All 62 `verified_with_caveats` entries carry structured Schema v2 `caveats`.
-  The `v0.9.0` records are anchored to `1dca7ddc`; earlier records link directly
+  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **110**
+  `verified_faithful`, **32** `verified_with_caveats`, **0** `needs_revision`, and **0**
+  `stale`. All 32 remaining `verified_with_caveats` entries carry structured Schema v2 `caveats`.
+  The `v0.10.0` records are anchored to `4e6c6f4b`; earlier records link directly
   to their pinned upstream narrative reviews and recorded caveats in
   [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 
@@ -130,14 +153,14 @@ Add `chemlib` to your Lake project. Until Reservoir indexes the package, pin it 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake package name** | `chemlib` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.9.0"` |
+| **Pinned revision** | `rev = "v0.10.0"` |
 | **Reservoir scope (future)** | once `@FormalChem/chemlib` is indexed, `scope = "FormalChem"` also resolves it |
 
 > Reservoir's daily crawler indexes a public, non-fork, OSI-licensed repository that has a
 > root `lakefile.toml` and `lake-manifest.json` and at least two GitHub stars. Tag publication
 > and downstream use do not wait on indexing — pin the Git URL and tag until the
 > [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib) page is live.
-For now, pin the Git URL and `rev = "v0.9.0"`, and reuse the precompiled build artifacts
+For now, pin the Git URL and `rev = "v0.10.0"`, and reuse the precompiled build artifacts
 with [`scripts/get_cache.py`](scripts/get_cache.py) instead of rebuilding from source.
 Indexing by the Reservoir crawler is still pending and is not assumed below.
 
@@ -150,7 +173,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.9.0"
+rev = "v0.10.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -162,7 +185,7 @@ Once `@FormalChem/chemlib` is indexed by Reservoir, the dependency may instead b
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.9.0"
+version = "0.10.0"
 ```
 
 ### Usage

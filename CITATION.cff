@@ -9,7 +9,7 @@ authors:
   - name: "FormalChem Contributors"
 repository-code: "https://github.com/FormalChem/chemlib"
 license: "Apache-2.0"
-version: "0.9.0"
+version: "0.10.0"
 keywords:
   - "chemistry"
   - "thermodynamics"

@@ -243,6 +243,7 @@ entries:
     - Chemlib.SurfaceAndCatalysis.sum_withVacancy
     - Chemlib.SurfaceAndCatalysis.withVacancy_closed_iff
     - Chemlib.SurfaceAndCatalysis.withVacancy_open_iff
+    - Chemlib.SurfaceAndCatalysis.reducedOpenSimplex_witness
 - id: M1-ButlerVolmer
   title: Butler–Volmer rates
   domain: Electrochemistry
@@ -604,6 +605,10 @@ entries:
     - Chemlib.ChemicalEngineering.Transport.sphereReactionDiffusion_unique
     - Chemlib.ChemicalEngineering.Transport.sphereEffectiveness_eq_etaSphere
     - Chemlib.ChemicalEngineering.Transport.isSphereReactionDiffusion_witness
+    - Chemlib.ChemicalEngineering.Transport.radial_laplacian_reduction
+    - Chemlib.ChemicalEngineering.Transport.radial_reaction_diffusion_iff
+    - Chemlib.ChemicalEngineering.Transport.sphereReactionDiffusion_iff_radial
+    - Chemlib.ChemicalEngineering.Transport.sphere_volume_average_eq_reduced
 - id: M3-DecayChains
   title: Serial radioactive decay and the Bateman solutions
   domain: NuclearAndRadiochemistry
@@ -637,6 +642,10 @@ entries:
     - Chemlib.NuclearAndRadiochemistry.DecayChains.activityRatio_eq_of_rates
     - Chemlib.NuclearAndRadiochemistry.DecayChains.activityRatio_tendsto_one
     - Chemlib.NuclearAndRadiochemistry.DecayChains.activityRatio_diverges_of_gt
+    - Chemlib.NuclearAndRadiochemistry.DecayChains.bateman_initial_population
+    - Chemlib.NuclearAndRadiochemistry.DecayChains.chainRate_unique
+    - Chemlib.NuclearAndRadiochemistry.DecayChains.serialChain_unique
+    - Chemlib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_bateman
 - id: M3-IsotopeAndStability
   title: Isotopes, stability, and fractionation
   domain: NuclearAndRadiochemistry
@@ -761,6 +770,10 @@ entries:
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.meanN_hasDerivAt
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_nonneg
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_eq_zero_iff
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.HeatEngineCycle.efficiency_gap
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.HeatEngineCycle.carnot_bound
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.HeatEngineCycle.carnot_eq_iff
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.heatEngineCycle_witness
 - id: M4-W1-IdealSolutionMixing
   title: Ideal solution mixing Gibbs energy, entropy and Raoult law properties
   domain: Thermodynamics
@@ -1201,6 +1214,10 @@ entries:
     - Chemlib.Dynamics.LogisticGrowth.equilibrium_capacity
     - Chemlib.Dynamics.LogisticGrowth.solution_unique
     - Chemlib.Dynamics.LogisticGrowth.modelAssumptions_nonempty
+    - Chemlib.Dynamics.LogisticGrowth.carryingCapacity_lyapunov_stable
+    - Chemlib.Dynamics.LogisticGrowth.zero_equilibrium_unstable
+    - Chemlib.Dynamics.LogisticGrowth.logisticODE_unique
+    - Chemlib.Dynamics.LogisticGrowth.logisticODE_pos_of_init_pos
 - id: M4-W3-LeverRule
   title: Two-phase mass balance and the lever rule
   domain: Thermodynamics
@@ -1359,7 +1376,8 @@ entries:
     - Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_langmuir_of_zero_competitor
     - Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.modelAssumptions_nonempty
 - id: Electrochemistry-TafelIdentifiability
-  title: Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables
+  title: Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking
+    observables
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/TafelIdentifiability
@@ -1691,6 +1709,9 @@ entries:
     - Chemlib.ChemicalEngineering.HenryLaw.henryConstant_lt_henryConstant_of_pRef
     - Chemlib.ChemicalEngineering.HenryLaw.henryConstant_le_henryConstant_of_liq
     - Chemlib.ChemicalEngineering.HenryLaw.henryConstant_le_henryConstant_of_gas
+    - Chemlib.ChemicalEngineering.HenryLaw.nonIdeal_bridge
+    - Chemlib.ChemicalEngineering.HenryLaw.nonIdeal_infinite_dilution_limit
+    - Chemlib.ChemicalEngineering.HenryLaw.nonIdeal_witness
 - id: M4-W5-PetriNet
   title: 'Petri net semantics for reaction networks: markings and firing'
   domain: Composition
@@ -1718,8 +1739,10 @@ entries:
     - Chemlib.Composition.PetriNet.reaction_reachable_mem_stoichSubspace
     - Chemlib.Composition.PetriNet.modelAssumptions_nonempty
     - Chemlib.Composition.PetriNet.nontrivial_modelAssumptions_witness
+    - Chemlib.Composition.PetriNet.nontrivial_firing_witness
+    - Chemlib.Composition.PetriNet.stateEquation_not_sufficient_for_reachability
 - id: M4-W5-WiringDiagrams
-  title: Wiring diagrams and operadic interconnection
+  title: Finite parallel relational wiring diagrams and operadic substitution
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/WiringDiagrams.lean
@@ -1744,6 +1767,8 @@ entries:
     - Chemlib.Composition.WiringDiagrams.shapeFunctor_route
     - Chemlib.Composition.WiringDiagrams.eval_iff_shape_route
     - Chemlib.Composition.WiringDiagrams.modelAssumptions_nonempty
+    - Chemlib.Composition.WiringDiagrams.path_length_le_three
+    - Chemlib.Composition.WiringDiagrams.nontrivial_wiring_witness
 - id: M4-W5-FirstIntegrals
   title: First integrals and conservative planar systems
   domain: Dynamics
@@ -1908,6 +1933,11 @@ entries:
     - Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_dulongPetit
     - Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_zero
     - Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty
+    - Chemlib.MaterialsAndSolidState.DulongPetit.integral_debyeKernel
+    - Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_rescale
+    - Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic_integral
+    - Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic
+    - Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_bridge
 - id: M4-W5-AngularMomentum
   title: Angular momentum algebra and ladder operators
   domain: QuantumChemistry
@@ -1934,6 +1964,7 @@ entries:
     - Chemlib.QuantumChemistry.AngularMomentum.projection_spectrum
     - Chemlib.QuantumChemistry.AngularMomentum.casimir_scalar
     - Chemlib.QuantumChemistry.AngularMomentum.modelAssumptions_nonempty
+    - Chemlib.QuantumChemistry.AngularMomentum.spinHalf_ladderBasis_witness
 - id: M4-W5-SlaterDeterminant
   title: Slater determinants and antisymmetry of many-electron states
   domain: QuantumChemistry
@@ -1961,7 +1992,7 @@ entries:
     - Chemlib.QuantumChemistry.SlaterDeterminant.spin_shell_overfilled
     - Chemlib.QuantumChemistry.SlaterDeterminant.modelAssumptions_nonempty
 - id: M4-W5-KoopmansIonization
-  title: Koopmans' theorem and ionization energies from orbital energies
+  title: Koopmans frozen-orbital ionization energy and electron affinity
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
@@ -1986,6 +2017,7 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_singleton
     - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_pair
     - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.modelAssumptions_nonempty
+    - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.interacting_modelAssumptions_witness
 - id: M4-W5-MicrocanonicalEnsemble
   title: Microcanonical ensemble, equal a priori probability and Boltzmann entropy
   domain: StatisticalMechanics
@@ -2012,6 +2044,9 @@ entries:
     - Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_entropy_interpolation
     - Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_temperature
     - Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.modelAssumptions_nonempty
+    - Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.inverseTemperature_unique
+    - Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.inverseTemperature_eq_inv_kT
+    - Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.modelAssumptions_bridge
 - id: M4-W5-DegreeSequences
   title: Erdos-Gallai degree sequence characterization
   domain: Structure
@@ -2275,6 +2310,12 @@ entries:
     - Chemlib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_madelung_scale
     - Chemlib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_charge_scale
     - Chemlib.MaterialsAndSolidState.BornLandeLattice.modelAssumptions_nonempty
+    - Chemlib.MaterialsAndSolidState.BornLandeLattice.ionic_symmetric
+    - Chemlib.MaterialsAndSolidState.BornLandeLattice.ionic_bornLande
+    - Chemlib.MaterialsAndSolidState.BornLandeLattice.ionic_fixed_spacing_scale
+    - Chemlib.MaterialsAndSolidState.BornLandeLattice.equilibriumSpacing_scale
+    - Chemlib.MaterialsAndSolidState.BornLandeLattice.equilibrium_energy_scale
+    - Chemlib.MaterialsAndSolidState.BornLandeLattice.ionic_fixed_repulsion_scale
 - id: M4-W8-CarbocationHyperconjugationStability
   title: Carbocation stability, hyperconjugation and substituent ordering
   domain: OrganicAndInorganic
@@ -2301,6 +2342,13 @@ entries:
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_downhill_iff
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.hammond_downhill_rearrangement
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_nonempty
+    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_increment
+    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_eq_iff
+    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_reference_series
+    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.crossing_strictAnti_drivingForce
+    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.crossing_distance_balance
+    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.crossing_distance_order
+    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_crossing
 - id: M4-W10-OsmoticVirial
   title: Osmotic pressure and second virial coefficient of polymer solutions
   domain: PolymerAndSoftMatter
@@ -2327,6 +2375,8 @@ entries:
     - Chemlib.PolymerAndSoftMatter.OsmoticVirial.reducedPressure_tendsto_inv_molarMass
     - Chemlib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_div_ideal_tendsto_one
     - Chemlib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_nonempty
+    - Chemlib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_physical
+    - Chemlib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_bridge
 - id: M4-W10-WettingCapillarity
   title: Young equation and capillary pressure
   domain: PolymerAndSoftMatter
@@ -2353,6 +2403,10 @@ entries:
     - Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_sphere
     - Chemlib.PolymerAndSoftMatter.WettingCapillarity.jurin_height
     - Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_nonempty
+    - Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphericalMeniscus_geometry
+    - Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphericalMeniscus_jurin
+    - Chemlib.PolymerAndSoftMatter.WettingCapillarity.nontrivial_capillary_rise_witness
+    - Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_bridge
 - id: M4-W10-CatalyticCycle
   title: Steady-state catalytic cycles and detailed balance
   domain: SurfaceAndCatalysis
@@ -2406,7 +2460,7 @@ entries:
     - Chemlib.SurfaceAndCatalysis.EleyRideal.eventually_langmuirHinshelwoodRate_lt_rate
     - Chemlib.SurfaceAndCatalysis.EleyRideal.eleyRideal_witness
 - id: M4-W9-OpenNetworks
-  title: Open reaction networks as cospans of finite sets
+  title: Finite open reaction networks with injective boundary maps
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/OpenNetworks.lean
@@ -2431,6 +2485,7 @@ entries:
     - Chemlib.Composition.OpenNetworks.braiding_involutive
     - Chemlib.Composition.OpenNetworks.interchange
     - Chemlib.Composition.OpenNetworks.modelAssumptions_nonempty
+    - Chemlib.Composition.OpenNetworks.nontrivial_composition_witness
 - id: M4-W9-DebyeHuckelActivity
   title: Debye-Huckel activity coefficients and ionic strength
   domain: Electrochemistry
@@ -2462,6 +2517,7 @@ entries:
     - Chemlib.Electrochemistry.DebyeHuckelActivity.screenedPotential_isLinearizedSphericalPB
     - Chemlib.Electrochemistry.DebyeHuckelActivity.linearizedSphericalPB_unique
     - Chemlib.Electrochemistry.DebyeHuckelActivity.isLinearizedSphericalPB_witness
+    - Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_eq_of_nonneg
 - id: M4-W13-PhaseBoundaryClapeyron
   title: Clapeyron equation for phase boundaries
   domain: EnvironmentalAndGeochemistry
@@ -2478,6 +2534,7 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_realizable
     - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_nonempty
+    - Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures_witness
 - id: M4-W9-CourantFischer
   title: Courant-Fischer min-max principle and eigenvalue interlacing
   domain: Foundations
@@ -2674,6 +2731,10 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.force_orthogonal_rigid_of_euclideanInvariant
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.mode_mem_vibrationalSubspace_of_euclideanInvariant
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.isEuclideanInvariantEquilibrium_witness
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium.toLocal
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.hessian_mulVec_rigid_eq_zero_of_local
+  notes: Harmonic vibrational normal modes and zero-frequency rigid modes from global or open-neighborhood
+    local SE(3)-invariant equilibria.
 - id: M4-W9-ActivityCoefficients
   title: Activities, activity coefficients and Henry's law in non-ideal mixtures
   domain: Thermodynamics
@@ -2700,6 +2761,7 @@ entries:
     - Chemlib.Thermodynamics.ActivityCoefficients.margules_gibbsDuhem
     - Chemlib.Thermodynamics.ActivityCoefficients.margules_infiniteDilution
     - Chemlib.Thermodynamics.ActivityCoefficients.modelAssumptions_nonempty
+    - Chemlib.Thermodynamics.ActivityCoefficients.fitsExcess_nonideal_witness
 - id: M4-W11-SolventExtractionDistribution
   title: Solvent extraction, distribution ratios and multiple-stage extraction
   domain: AnalyticalChemistry
@@ -2919,8 +2981,9 @@ entries:
   path: Chemlib/SurfaceAndCatalysis/TemkinIsotherm.lean
   status: proved
   axioms: standard_only
-  notes: The logarithmic Temkin isotherm is an intermediate-pressure approximation to the integral of Langmuir occupancies over a uniform interval of site
-    strengths; it is exact if and only if Kmax*Kmin*p^2 = 1, and an explicit interior point of the admissible range where it is not exact is proved.
+  notes: The logarithmic Temkin isotherm is an intermediate-pressure approximation to the integral of
+    Langmuir occupancies over a uniform interval of site strengths; it is exact if and only if Kmax*Kmin*p^2
+    = 1, and an explicit interior point of the admissible range where it is not exact is proved.
   verified_declarations:
   - module: Chemlib.SurfaceAndCatalysis.TemkinIsotherm
     declarations:
@@ -2971,8 +3034,9 @@ entries:
   path: Chemlib/SurfaceAndCatalysis/MetalDispersion.lean
   status: proved
   axioms: standard_only
-  notes: The number of exposed metal atoms per unit catalyst mass is (D*w/M)*N_A, and dividing by the Avogadro constant instead gives a different value
-    whenever the exposed loading is nonzero. Dispersion tends to one exactly as the diameter decreases to the critical value 6*v_m/a_s from above; equating
+  notes: The number of exposed metal atoms per unit catalyst mass is (D*w/M)*N_A, and dividing by the
+    Avogadro constant instead gives a different value whenever the exposed loading is nonzero. Dispersion
+    tends to one exactly as the diameter decreases to the critical value 6*v_m/a_s from above; equating
     particle volume with one atomic volume does not ensure this calibration.
   verified_declarations:
   - module: Chemlib.SurfaceAndCatalysis.MetalDispersion
@@ -2999,8 +3063,9 @@ entries:
   path: Chemlib/Biochemistry/WymanLinkage.lean
   status: proved
   axioms: standard_only
-  notes: Positive linkage constrains the difference in mean ligand uptake between the selected occupancy sectors rather than every stepwise affinity; an
-    explicit two-site case in which positive linkage coexists with a decreasing first stepwise association constant is proved.
+  notes: Positive linkage constrains the difference in mean ligand uptake between the selected occupancy
+    sectors rather than every stepwise affinity; an explicit two-site case in which positive linkage coexists
+    with a decreasing first stepwise association constant is proved.
   verified_declarations:
   - module: Chemlib.Biochemistry.WymanLinkage
     declarations:
@@ -3052,8 +3117,9 @@ entries:
   path: Chemlib/SurfaceAndCatalysis/FowlerGuggenheim.lean
   status: proved
   axioms: standard_only
-  notes: For the isotherm ln(p/p0) = ln(theta/(1-theta)) + (z*w/(R*T))*theta the critical temperature is T_c = -z*w/(4*R), not -z*w/(2*R); factor_two_counterexample
-    gives a temperature below -z*w/(2*R) at which the isotherm is still strictly increasing, with no van der Waals loop.
+  notes: For the isotherm ln(p/p0) = ln(theta/(1-theta)) + (z*w/(R*T))*theta the critical temperature
+    is T_c = -z*w/(4*R), not -z*w/(2*R); factor_two_counterexample gives a temperature below -z*w/(2*R)
+    at which the isotherm is still strictly increasing, with no van der Waals loop.
   verified_declarations:
   - module: Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
     declarations:
@@ -3079,9 +3145,10 @@ entries:
   path: Chemlib/SurfaceAndCatalysis/EyringTST.lean
   status: proved
   axioms: standard_only
-  notes: For temperature-independent activation enthalpy and entropy, the apparent activation energy is Ea = DeltaH‡ + R*T. The bare-barrier relation Ea
-    = E0 + kB*T holds exactly when the temperature derivative of the transverse partition-function ratio vanishes at T; twoLevel_apparentEnergy_gt gives
-    a two-level example in which Ea strictly exceeds E0 + kB*T.
+  notes: For temperature-independent activation enthalpy and entropy, the apparent activation energy is
+    Ea = DeltaH‡ + R*T. The bare-barrier relation Ea = E0 + kB*T holds exactly when the temperature derivative
+    of the transverse partition-function ratio vanishes at T; twoLevel_apparentEnergy_gt gives a two-level
+    example in which Ea strictly exceeds E0 + kB*T.
   verified_declarations:
   - module: Chemlib.SurfaceAndCatalysis.EyringTST
     declarations:
@@ -3107,9 +3174,10 @@ entries:
   path: Chemlib/Kinetics/TransitionStateTheory.lean
   status: proved
   axioms: standard_only
-  notes: The Eyring partition-function rate expression is proved for unit transmission coefficient kappa = 1. transmission_entropy_counterexample shows
-    that kappa and DeltaS‡ cannot be identified separately from the Eyring-plot intercept alone. Ea = DeltaH‡ + R*T holds for a temperature-independent
-    standard state.
+  notes: The Eyring partition-function rate expression is proved for unit transmission coefficient kappa
+    = 1. transmission_entropy_counterexample shows that kappa and DeltaS‡ cannot be identified separately
+    from the Eyring-plot intercept alone. Ea = DeltaH‡ + R*T holds for a temperature-independent standard
+    state.
   verified_declarations:
   - module: Chemlib.Kinetics.TransitionStateTheory
     declarations:
@@ -3135,8 +3203,9 @@ entries:
   path: Chemlib/OrganicAndInorganic/KineticIsotopeEffect.lean
   status: proved
   axioms: standard_only
-  notes: A normal kinetic isotope effect k_H/k_D > 1 holds when the bond-breaking mode is removed in the transition state or a retained mode softens; stiffening
-    a retained mode gives an inverse effect (stiffening_inverse). The Westheimer maximum needs a mass-projection condition beyond reflection symmetry (symmetry_alone_counterexample).
+  notes: A normal kinetic isotope effect k_H/k_D > 1 holds when the bond-breaking mode is removed in the
+    transition state or a retained mode softens; stiffening a retained mode gives an inverse effect (stiffening_inverse).
+    The Westheimer maximum needs a mass-projection condition beyond reflection symmetry (symmetry_alone_counterexample).
   verified_declarations:
   - module: Chemlib.OrganicAndInorganic.KineticIsotopeEffect
     declarations:
@@ -3162,9 +3231,8 @@ entries:
   path: Chemlib/QuantumChemistry/PerturbationSeries.lean
   status: proved
   axioms: standard_only
-  notes: 'A finite-dimensional Hermitian Hamiltonian with a simple unperturbed level and a linear perturbation admits a local analytic eigenpair branch.
-    The module identifies the first- and second-order energy corrections. Reference: Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction
-    to Advanced Electronic Structure Theory (1996), Ch. 6.'
+  notes: Rayleigh-Schrodinger perturbation series with explicit operator-norm spectral-gap convergence
+    radius lower bound delta/(8B) and nontrivial second-order witness.
   verified_declarations:
   - module: Chemlib.QuantumChemistry.PerturbationSeries
     declarations:
@@ -3189,6 +3257,11 @@ entries:
     - Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.ground_second_order
     - Chemlib.QuantumChemistry.PerturbationSeries.projection_complement
     - Chemlib.QuantumChemistry.PerturbationSeries.modelAssumptions_nonempty
+    - Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.amplitude_iteration_converges
+    - Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.convergent_series_on_ball
+    - Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.empty_complement_eigenpair
+    - Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.series_radius_lower_bound
+    - Chemlib.QuantumChemistry.PerturbationSeries.nontrivial_secondOrder_witness
 - id: M5-W19-BrillouinTheorem
   title: Brillouin theorem for the Hartree-Fock reference
   domain: QuantumChemistry
@@ -3196,10 +3269,8 @@ entries:
   path: Chemlib/QuantumChemistry/BrillouinTheorem.lean
   status: proved
   axioms: standard_only
-  notes: 'Closed-shell Hartree-Fock determinants built from canonical orbitals in a finite basis. Non-claims: no multi-reference generalization and no numerical
-    accuracy statements. At a stationary Hartree-Fock determinant the Fock operator is block-diagonal between the occupied and virtual subspaces. Each block
-    admits its own orthonormal canonical eigenbasis. Reference: Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic
-    Structure Theory (1996), Ch. 3.'
+  notes: Abstract real-symmetric bilinear Brillouin theorem, canonical-orbital nonzero-gap second-order
+    singles suppression, and nontrivial two-orbital Fock witness.
   verified_declarations:
   - module: Chemlib.QuantumChemistry.BrillouinTheorem
     declarations:
@@ -3222,6 +3293,8 @@ entries:
     - Chemlib.QuantumChemistry.BrillouinTheorem.singles_second_order_nondegenerate
     - Chemlib.QuantumChemistry.BrillouinTheorem.nontrivial_hf_modelAssumptions_witness
     - Chemlib.QuantumChemistry.BrillouinTheorem.modelAssumptions_nonempty
+    - Chemlib.QuantumChemistry.BrillouinTheorem.singles_second_order_orbital_gaps
+    - Chemlib.QuantumChemistry.BrillouinTheorem.twoOrbital_fock_witness
 - id: M5-W19-BubbleDewPoint
   title: Bubble and dew points of ideal mixtures
   domain: ChemicalEngineering
@@ -3229,10 +3302,12 @@ entries:
   path: Chemlib/ChemicalEngineering/BubbleDewPoint.lean
   status: proved
   axioms: standard_only
-  notes: 'Ideal liquid mixture obeying Raoult''s law and an ideal gas phase at moderate pressure. Excludes activity coefficients, association in the vapour
-    and pressure-dependent saturation fugacities; the monotonicity statement uses a strictly increasing Antoine-type saturation curve. At fixed pressure,
-    the bubble temperature of a binary ideal mixture is strictly decreasing in the light-component liquid fraction when both saturation pressures strictly
-    increase with temperature and the light component has the higher saturation pressure. Reference: Seader, J. D., Henley, E. J. and Roper, D. K., Separation
+  notes: 'Ideal liquid mixture obeying Raoult''s law and an ideal gas phase at moderate pressure. Excludes
+    activity coefficients, association in the vapour and pressure-dependent saturation fugacities; the
+    monotonicity statement uses a strictly increasing Antoine-type saturation curve. At fixed pressure,
+    the bubble temperature of a binary ideal mixture is strictly decreasing in the light-component liquid
+    fraction when both saturation pressures strictly increase with temperature and the light component
+    has the higher saturation pressure. Reference: Seader, J. D., Henley, E. J. and Roper, D. K., Separation
     Process Principles, 3rd ed. (2011), Wiley, Ch. 4.'
   verified_declarations:
   - module: Chemlib.ChemicalEngineering.BubbleDewPoint
@@ -3263,8 +3338,9 @@ entries:
   path: Chemlib/Dynamics/DetailedBalance.lean
   status: proved
   axioms: standard_only
-  notes: 'Finite-state continuous-time Markov chains with bounded transition rates. Non-claims: no convergence rates beyond the stated spectral gap discussion
-    and no nonreversible chains. Reference: Anderson, D.F. and Kurtz, T.G., Stochastic Analysis of Biochemical Systems (2015), Ch. 2.'
+  notes: 'Finite-state continuous-time Markov chains with bounded transition rates. Non-claims: no convergence
+    rates beyond the stated spectral gap discussion and no nonreversible chains. Reference: Anderson,
+    D.F. and Kurtz, T.G., Stochastic Analysis of Biochemical Systems (2015), Ch. 2.'
   verified_declarations:
   - module: Chemlib.Dynamics.DetailedBalance
     declarations:
@@ -3294,8 +3370,9 @@ entries:
   path: Chemlib/StatisticalMechanics/IsingChain.lean
   status: proved
   axioms: standard_only
-  notes: 'Nearest-neighbour classical Ising chain with periodic boundary conditions; finite-size boundary corrections are separated from bulk statements.
-    The zero-temperature limit is excluded. Reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 13'
+  notes: 'Nearest-neighbour classical Ising chain with periodic boundary conditions; finite-size boundary
+    corrections are separated from bulk statements. The zero-temperature limit is excluded. Reference:
+    Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 13'
   verified_declarations:
   - module: Chemlib.StatisticalMechanics.IsingChain
     declarations:
@@ -3324,8 +3401,9 @@ entries:
   path: Chemlib/Structure/AdjacencySpectrum.lean
   status: proved
   axioms: standard_only
-  notes: 'Finite simple undirected graphs with nonnegative adjacency matrices. Non-claims: no bounds on individual nonleading eigenvalues and no results
-    for signed or weighted molecular graphs. Reference: Cvetkovic, D., Doob, M. and Sachs, H., Spectra of Graphs: Theory and Application (1980), Ch. 3.'
+  notes: 'Finite simple undirected graphs with nonnegative adjacency matrices. Non-claims: no bounds on
+    individual nonleading eigenvalues and no results for signed or weighted molecular graphs. Reference:
+    Cvetkovic, D., Doob, M. and Sachs, H., Spectra of Graphs: Theory and Application (1980), Ch. 3.'
   verified_declarations:
   - module: Chemlib.Structure.AdjacencySpectrum
     declarations:
@@ -3357,8 +3435,9 @@ entries:
   path: Chemlib/Composition/SymmetricMonoidalNetworks.lean
   status: proved
   axioms: standard_only
-  notes: 'Categorical semantics for finite open networks, formulated at the level of isomorphism classes. Non-claims: no bicategorical coherence and no
-    semantics for infinite networks. Reference: Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics
+  notes: 'Categorical semantics for finite open networks, formulated at the level of isomorphism classes.
+    Non-claims: no bicategorical coherence and no semantics for infinite networks. Reference: Baez, J.C.
+    and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics
     29 (2017), 1750028.'
   verified_declarations:
   - module: Chemlib.Composition.SymmetricMonoidalNetworks
@@ -3397,8 +3476,8 @@ entries:
   path: Chemlib/Composition/PlaceInvariants.lean
   status: proved
   axioms: standard_only
-  notes: 'Finite reaction networks over rationals with integer stoichiometry. Non-claims: no nonlinear conservation laws and no statements about approximate
-    conservation. Reference: Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.'
+  notes: Rational place-invariant weights and left-kernel conservation spaces on discrete natural-number
+    Petri-net markings with integer stoichiometry.
   verified_declarations:
   - module: Chemlib.Composition.PlaceInvariants
     declarations:
@@ -3416,6 +3495,7 @@ entries:
     - Chemlib.Composition.PlaceInvariants.IsConservative.structurallyBounded
     - Chemlib.Composition.PlaceInvariants.modelAssumptions_bridge
     - Chemlib.Composition.PlaceInvariants.modelAssumptions_nonempty
+    - Chemlib.Composition.PlaceInvariants.nontrivial_conservation_witness
 - id: M5-W19-ReversibleFirstOrder
   title: Reversible first-order reaction and approach to equilibrium
   domain: Kinetics
@@ -3423,8 +3503,9 @@ entries:
   path: Chemlib/Kinetics/ReversibleFirstOrder.lean
   status: proved
   axioms: standard_only
-  notes: 'Two-species first-order interconversion at constant volume and temperature; the equilibrium constant is treated as concentration based, so non-ideal
-    activity corrections are excluded. Reference: Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2'
+  notes: 'Two-species first-order interconversion at constant volume and temperature; the equilibrium
+    constant is treated as concentration based, so non-ideal activity corrections are excluded. Reference:
+    Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2'
   verified_declarations:
   - module: Chemlib.Kinetics.ReversibleFirstOrder
     declarations:
@@ -3448,8 +3529,9 @@ entries:
   path: Chemlib/Thermodynamics/GibbsHelmholtz.lean
   status: proved
   axioms: standard_only
-  notes: 'Single-component or fixed-composition systems with differentiable potentials. The identities are local and do not assert global convexity. Reference:
-    Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981), Ch. 5'
+  notes: 'Single-component or fixed-composition systems with differentiable potentials. The identities
+    are local and do not assert global convexity. Reference: Denbigh, The Principles of Chemical Equilibrium,
+    4th ed. (1981), Ch. 5'
   verified_declarations:
   - module: Chemlib.Thermodynamics.GibbsHelmholtz
     declarations:
@@ -3472,8 +3554,9 @@ entries:
   path: Chemlib/Composition/TInvariants.lean
   status: proved
   axioms: standard_only
-  notes: 'Finite Petri nets with integer incidence matrices. Non-claims: no converse of the state equation for reachability and no liveness characterization.
-    Reference: Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.'
+  notes: 'Finite Petri nets with integer incidence matrices. Non-claims: no converse of the state equation
+    for reachability and no liveness characterization. Reference: Murata, T., Petri nets: properties,
+    analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.'
   verified_declarations:
   - module: Chemlib.Composition.TInvariants
     declarations:
@@ -3495,9 +3578,10 @@ entries:
   path: Chemlib/QuantumChemistry/GaussianIntegrals.lean
   status: proved
   axioms: standard_only
-  notes: 'Primitive Cartesian Gaussian basis functions in three dimensions with positive exponents. Non-claims: no contraction schemes and no numerical
-    quadrature error analysis. Reference: Boys, S.F., Electronic wave functions I: a general method of calculation for the stationary states of any molecular
-    system, Proceedings of the Royal Society A 200 (1950), 542-554.'
+  notes: 'Primitive Cartesian Gaussian basis functions in three dimensions with positive exponents. Non-claims:
+    no contraction schemes and no numerical quadrature error analysis. Reference: Boys, S.F., Electronic
+    wave functions I: a general method of calculation for the stationary states of any molecular system,
+    Proceedings of the Royal Society A 200 (1950), 542-554.'
   verified_declarations:
   - module: Chemlib.QuantumChemistry.GaussianIntegrals
     declarations:
@@ -3527,6 +3611,10 @@ entries:
     - Chemlib.QuantumChemistry.GaussianIntegrals.g3D_memLp
     - Chemlib.QuantumChemistry.GaussianIntegrals.slater_amplitude_closed
     - Chemlib.QuantumChemistry.GaussianIntegrals.modelAssumptions_nonempty
+    - Chemlib.QuantumChemistry.GaussianIntegrals.boys_zero_order_gaussian
+    - Chemlib.QuantumChemistry.GaussianIntegrals.boys_zero_order_bounds
+    - Chemlib.QuantumChemistry.GaussianIntegrals.boys_hasSum
+    - Chemlib.QuantumChemistry.GaussianIntegrals.boys_zero_order_asymptotic
 - id: M5-W21-TermSymbols
   title: Atomic term symbols, Russell-Saunders coupling and Hund's rules
   domain: SpectroscopyAndPhotochemistry
@@ -3534,8 +3622,9 @@ entries:
   path: Chemlib/SpectroscopyAndPhotochemistry/TermSymbols.lean
   status: proved
   axioms: standard_only
-  notes: 'Light atoms in the LS-coupling limit with a well-defined configuration; intermediate and jj coupling regimes are excluded, and Hund''s rules are
-    ordering heuristics whose derivation requires explicit exchange integrals. Reference: Herzberg, Molecular Spectra and Molecular Structure I: Spectra
+  notes: 'Light atoms in the LS-coupling limit with a well-defined configuration; intermediate and jj
+    coupling regimes are excluded, and Hund''s rules are ordering heuristics whose derivation requires
+    explicit exchange integrals. Reference: Herzberg, Molecular Spectra and Molecular Structure I: Spectra
     of Diatomic Molecules, 2nd ed. (1950), Ch. V'
   verified_declarations:
   - module: Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
@@ -3567,9 +3656,11 @@ entries:
   path: Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
   status: proved
   axioms: standard_only
-  notes: 'Isotropic rotational diffusion of a spherical rotor with a single fluorescence lifetime and no energy transfer or static orientation; hindered
-    rotors and multi-exponential decays are excluded. Steady-state anisotropy strictly increases with positive viscosity for positive limiting anisotropy
-    and fixed positive lifetime, volume and temperature. Reference: Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 10'
+  notes: 'Isotropic rotational diffusion of a spherical rotor with a single fluorescence lifetime and
+    no energy transfer or static orientation; hindered rotors and multi-exponential decays are excluded.
+    Steady-state anisotropy strictly increases with positive viscosity for positive limiting anisotropy
+    and fixed positive lifetime, volume and temperature. Reference: Lakowicz, Principles of Fluorescence
+    Spectroscopy, 3rd ed. (2006), Ch. 10'
   verified_declarations:
   - module: Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
     declarations:
@@ -3605,8 +3696,9 @@ entries:
   path: Chemlib/SurfaceAndCatalysis/ThermalDesorption.lean
   status: proved
   axioms: standard_only
-  notes: 'First-order desorption from a uniform surface with a linear temperature ramp and a coverage-independent pre-exponential factor. Excludes readsorption,
-    lateral interactions, and second-order recombinative desorption; the Redhead formula is an approximate inversion with an explicit error bound. Reference:
+  notes: 'First-order desorption from a uniform surface with a linear temperature ramp and a coverage-independent
+    pre-exponential factor. Excludes readsorption, lateral interactions, and second-order recombinative
+    desorption; the Redhead formula is an approximate inversion with an explicit error bound. Reference:
     Redhead, P. A., Thermal desorption of gases, Vacuum 12 (1962) 203-211.'
   verified_declarations:
   - module: Chemlib.SurfaceAndCatalysis.ThermalDesorption
@@ -3658,8 +3750,9 @@ entries:
   path: Chemlib/Thermodynamics/ChemicalEquilibrium.lean
   status: proved
   axioms: standard_only
-  notes: 'Ideal or activity-corrected mixtures at fixed temperature and pressure; activities are assumed positive. No kinetic mechanism or catalyst effects
-    are modelled. Reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6'
+  notes: 'Ideal or activity-corrected mixtures at fixed temperature and pressure; activities are assumed
+    positive. No kinetic mechanism or catalyst effects are modelled. Reference: Atkins and de Paula, Physical
+    Chemistry, 10th ed. (2014), Ch. 6'
   verified_declarations:
   - module: Chemlib.Thermodynamics.ChemicalEquilibrium
     declarations:
@@ -3695,6 +3788,10 @@ entries:
     - Chemlib.Thermodynamics.ChemicalEquilibrium.equilibrium_exists_unique
     - Chemlib.Thermodynamics.ChemicalEquilibrium.isomerization_equilibrium
     - Chemlib.Thermodynamics.ChemicalEquilibrium.isomerization_minimum
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.networkGibbs_fderiv
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.network_stationary_iff_mass_action
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.nonideal_gibbs_strictConvexOn
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.nonideal_equilibrium_exists_unique
 - id: M5-W26-SachsTheorem
   title: Sachs theorem on the characteristic polynomial of a graph
   domain: Structure
@@ -3702,9 +3799,10 @@ entries:
   path: Chemlib/Structure/SachsTheorem.lean
   status: proved
   axioms: standard_only
-  notes: 'Finite simple graphs and the characteristic polynomial of the adjacency matrix. Non-claims: no molecular orbital interpretation beyond the explicit
-    energy formula and no results for non-symmetric matrices. Reference: Sachs, H., Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem
-    charakteristischen Polynom, Publicationes Mathematicae Debrecen 11 (1964), 119-134.'
+  notes: 'Finite simple graphs and the characteristic polynomial of the adjacency matrix. Non-claims:
+    no molecular orbital interpretation beyond the explicit energy formula and no results for non-symmetric
+    matrices. Reference: Sachs, H., Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und
+    seinem charakteristischen Polynom, Publicationes Mathematicae Debrecen 11 (1964), 119-134.'
   verified_declarations:
   - module: Chemlib.Structure.SachsTheorem
     declarations:
@@ -3756,8 +3854,9 @@ entries:
   path: Chemlib/Kinetics/EquilibriumFromKinetics.lean
   status: proved
   axioms: standard_only
-  notes: 'Elementary steps with mass-action kinetics and concentration-based equilibrium constants at fixed temperature; activity corrections and non-elementary
-    composite mechanisms are excluded. Reference: Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2'
+  notes: 'Elementary steps with mass-action kinetics and concentration-based equilibrium constants at
+    fixed temperature; activity corrections and non-elementary composite mechanisms are excluded. Reference:
+    Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2'
   verified_declarations:
   - module: Chemlib.Kinetics.EquilibriumFromKinetics
     declarations:
@@ -3779,9 +3878,10 @@ entries:
   path: Chemlib/ChemicalEngineering/FlashCalculation.lean
   status: proved
   axioms: standard_only
-  notes: 'Isothermal-isobaric flash with composition-independent K values and no reaction. Excludes three-phase flashes, non-ideal K values and the numerical
-    branch when the root lies outside the physical interval. Reference: Seader, J. D., Henley, E. J. and Roper, D. K., Separation Process Principles, 3rd
-    ed. (2011), Wiley, Ch. 4.'
+  notes: 'Isothermal-isobaric flash with composition-independent K values and no reaction. Excludes three-phase
+    flashes, non-ideal K values and the numerical branch when the root lies outside the physical interval.
+    Reference: Seader, J. D., Henley, E. J. and Roper, D. K., Separation Process Principles, 3rd ed. (2011),
+    Wiley, Ch. 4.'
   verified_declarations:
   - module: Chemlib.ChemicalEngineering.FlashCalculation
     declarations:
@@ -3814,10 +3914,12 @@ entries:
   path: Chemlib/Kinetics/RelaxationStability.lean
   status: proved
   axioms: standard_only
-  notes: 'The derivative of the production field acts on concentration perturbations. Spectra are taken after complexification. On a generalized eigenspace
-    the propagator is an exponential times a finite polynomial, so the decay criterion includes defective Jacobians. The trace of a stable two-variable
-    Jacobian is strictly negative. Its determinant is strictly positive. Conservation laws require restricting the perturbation to its stoichiometric compatibility
-    class. Reference: Gray and Scott, Chemical Oscillations and Instabilities: Non-Linear Chemical Kinetics (1990), Ch. 3'
+  notes: 'The derivative of the production field acts on concentration perturbations. Spectra are taken
+    after complexification. On a generalized eigenspace the propagator is an exponential times a finite
+    polynomial, so the decay criterion includes defective Jacobians. The trace of a stable two-variable
+    Jacobian is strictly negative. Its determinant is strictly positive. Conservation laws require restricting
+    the perturbation to its stoichiometric compatibility class. Reference: Gray and Scott, Chemical Oscillations
+    and Instabilities: Non-Linear Chemical Kinetics (1990), Ch. 3'
   verified_declarations:
   - module: Chemlib.Kinetics.RelaxationStability
     declarations:
@@ -3851,9 +3953,11 @@ entries:
   path: Chemlib/Kinetics/DetailedBalance.lean
   status: proved
   axioms: standard_only
-  notes: 'Wegscheider''s criterion for all real reaction cycles, including fractional and negative cycle coefficients. The free-energy derivative along
-    the reversible mass-action equation equals minus entropy production, including at stationary points. Reference: Wegscheider, Ueber simultane Gleichgewichte
-    und die Beziehungen zwischen Thermodynamik und Reactionskinetik, Zeitschrift fuer physikalische Chemie 39 (1901), 257-303'
+  notes: 'Wegscheider''s criterion for all real reaction cycles, including fractional and negative cycle
+    coefficients. The free-energy derivative along the reversible mass-action equation equals minus entropy
+    production, including at stationary points. Reference: Wegscheider, Ueber simultane Gleichgewichte
+    und die Beziehungen zwischen Thermodynamik und Reactionskinetik, Zeitschrift fuer physikalische Chemie
+    39 (1901), 257-303'
   verified_declarations:
   - module: Chemlib.Kinetics.DetailedBalance
     declarations:
@@ -3886,8 +3990,9 @@ entries:
   path: Chemlib/Thermodynamics/VanTHoffEquation.lean
   status: proved
   axioms: standard_only
-  notes: 'Differential van ''t Hoff law in the temperature and inverse-temperature coordinates. On an endothermic interval the equilibrium constant strictly
-    increases. Reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6'
+  notes: 'Differential van ''t Hoff law in the temperature and inverse-temperature coordinates. On an
+    endothermic interval the equilibrium constant strictly increases. Reference: Atkins and de Paula,
+    Physical Chemistry, 10th ed. (2014), Ch. 6'
   verified_declarations:
   - module: Chemlib.Thermodynamics.VanTHoffEquation
     declarations:
@@ -3911,8 +4016,10 @@ entries:
   path: Chemlib/Thermodynamics/ClapeyronEquation.lean
   status: proved
   axioms: standard_only
-  notes: 'The chain rule for the two equal potentials gives both forms of the Clapeyron slope. Equality at the coexistence point also fixes the latent heat.
-    Two-temperature integrated Clausius–Clapeyron law. Reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9'
+  notes: 'The chain rule for the two equal potentials gives both forms of the Clapeyron slope. Equality
+    at the coexistence point also fixes the latent heat. Two-temperature integrated Clausius–Clapeyron
+    law. Reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch.
+    9'
   verified_declarations:
   - module: Chemlib.Thermodynamics.ClapeyronEquation
     declarations:
@@ -3938,7 +4045,9 @@ entries:
   path: Chemlib/Thermodynamics/ChemicalPotential.lean
   status: proved
   axioms: standard_only
-  notes: Shared core for activity-based chemical potentials, two-equation phase-equilibrium calibration (Henry and Raoult laws), and equivalence among real, integer, and natural-monomial-ratio reaction quotients.
+  notes: Shared core for activity-based chemical potentials, two-equation phase-equilibrium calibration
+    (Henry and Raoult laws), and equivalence among real, integer, and natural-monomial-ratio reaction
+    quotients.
   verified_declarations:
   - module: Chemlib.Thermodynamics.ChemicalPotential
     declarations:
@@ -3969,7 +4078,9 @@ entries:
   path: Chemlib/Electrochemistry/InterfaceKinetics.lean
   status: proved
   axioms: standard_only
-  notes: Shared electrode-interface kinetics predicate reusing NernstEquation.nernstSlope, deriving Butler-Volmer from linear barrier partitioning and the symmetric alpha = 1/2 limit with exact quadratic remainder from Marcus parabolic crossings.
+  notes: Shared electrode-interface kinetics predicate reusing NernstEquation.nernstSlope, deriving Butler-Volmer
+    from linear barrier partitioning and the symmetric alpha = 1/2 limit with exact quadratic remainder
+    from Marcus parabolic crossings.
   verified_declarations:
   - module: Chemlib.Electrochemistry.InterfaceKinetics
     declarations:
@@ -4003,7 +4114,8 @@ entries:
   path: Chemlib/SurfaceAndCatalysis/Occupancy.lean
   status: proved
   axioms: standard_only
-  notes: General finite-species competitive Langmuir site equilibrium on ReducedOpenSimplex, proving closed-form existence and uniqueness and recovering single-species LangmuirIsotherm and binary CompetitiveLangmuir.
+  notes: General finite-species competitive Langmuir site equilibrium on ReducedOpenSimplex, proving closed-form
+    existence and uniqueness and recovering single-species LangmuirIsotherm and binary CompetitiveLangmuir.
   verified_declarations:
   - module: Chemlib.SurfaceAndCatalysis.Occupancy
     declarations:
@@ -4018,13 +4130,16 @@ entries:
     - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_bool_false_eq
     - Chemlib.SurfaceAndCatalysis.Occupancy.isSiteEquilibrium_witness
 - id: M6-W2-StoichCore
-  title: Stoichiometric reaction-network core, channel-to-complex balance, and reversible mass-action thermodynamics
+  title: Stoichiometric reaction-network core, channel-to-complex balance, and reversible mass-action
+    thermodynamics
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/StoichCore.lean
   status: proved
   axioms: standard_only
-  notes: Derives complex balance from channel detailed balance in MassAction, expresses reversible flux ratios via ChemicalPotential reaction quotients, and applies OpenThermodynamics to entropy production and Wegscheider cycle identities.
+  notes: Derives complex balance from channel detailed balance in MassAction, expresses reversible flux
+    ratios via ChemicalPotential reaction quotients, and applies OpenThermodynamics to entropy production
+    and Wegscheider cycle identities.
   verified_declarations:
   - module: Chemlib.Kinetics.StoichCore
     declarations:
@@ -4045,7 +4160,8 @@ entries:
   path: Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
   status: proved
   axioms: standard_only
-  notes: Derives the excitation and zero-point partition functions, mean occupation, energy, fluctuations, and single-mode heat capacity.
+  notes: Derives the excitation and zero-point partition functions, mean occupation, energy, fluctuations,
+    and single-mode heat capacity.
   verified_declarations:
   - module: Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
     declarations:
@@ -4064,8 +4180,8 @@ entries:
     - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_eq_sinh
     - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.excitationPartition_anti
     - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.meanExcitation_anti
-    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_zero
-    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_neg
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_tendsto_one
+    - Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_tendsto_zero
 - id: M6-W3-PhaseCoexistence
   title: Local coexistence of two phases of a pure substance
   domain: Thermodynamics
@@ -4073,7 +4189,8 @@ entries:
   path: Chemlib/Thermodynamics/PhaseCoexistence.lean
   status: proved
   axioms: standard_only
-  notes: Derives the Clapeyron slope from equality of molar Gibbs potentials along a coexistence curve and specializes it to the ideal vapour approximation.
+  notes: Derives the Clapeyron slope from equality of molar Gibbs potentials along a coexistence curve
+    and specializes it to the ideal vapour approximation.
   verified_declarations:
   - module: Chemlib.Thermodynamics.PhaseCoexistence
     declarations:
@@ -4095,7 +4212,8 @@ entries:
   path: Chemlib/StatisticalMechanics/GrandCanonical.lean
   status: proved
   axioms: standard_only
-  notes: Derives log partition derivatives, covariance response, Maxwell linkage, and monotonicity for finite ensembles with nonnegative coefficients and nonempty support.
+  notes: Derives log partition derivatives, covariance response, Maxwell linkage, and monotonicity for
+    finite ensembles with nonnegative coefficients and nonempty support.
   verified_declarations:
   - module: Chemlib.StatisticalMechanics.GrandCanonical
     declarations:
@@ -4119,7 +4237,9 @@ entries:
   path: Chemlib/Foundations/UnitSystems.lean
   status: proved
   axioms: standard_only
-  notes: Defines positive base-dimension unit scalings, dimensional scaling homomorphism laws, algebraic and calculus conversion theorems, exact 2019 SI chemical unit constants, and parameterized atomic units.
+  notes: Defines positive base-dimension unit scalings, dimensional scaling homomorphism laws, algebraic
+    and calculus conversion theorems, exact 2019 SI chemical unit constants, and parameterized atomic
+    units.
   verified_declarations:
   - module: Chemlib.Foundations.UnitSystems
     declarations:
@@ -4157,7 +4277,9 @@ entries:
   path: Chemlib/Structure/ChemicalGraph.lean
   status: proved
   axioms: standard_only
-  notes: Defines element-labeled molecular graphs with bond orders and formal charges, proves bond-order handshaking, the nitrogen rule, degree of unsaturation, and bridges molecular compositions to Stoichiometry.ElementBalanced and ReactionNetwork conservation.
+  notes: Defines element-labeled molecular graphs with bond orders and formal charges, proves bond-order
+    handshaking, the nitrogen rule, degree of unsaturation, and bridges molecular compositions to Stoichiometry.ElementBalanced
+    and ReactionNetwork conservation.
   verified_declarations:
   - module: Chemlib.Structure.ChemicalGraph
     declarations:
@@ -4182,7 +4304,8 @@ entries:
   path: Chemlib/Structure/TetrahedralChirality.lean
   status: proved
   axioms: standard_only
-  notes: Formalizes tetrahedral determinant orientation, reflection reversal, even-permutation invariance, orbit-stabilizer symmetry, and achirality under duplicate ligand labels.
+  notes: Formalizes tetrahedral determinant orientation, reflection reversal, even-permutation invariance,
+    orbit-stabilizer symmetry, and achirality under duplicate ligand labels.
   verified_declarations:
   - module: Chemlib.Structure.TetrahedralChirality
     declarations:
@@ -4205,7 +4328,9 @@ entries:
   path: Chemlib/StatisticalMechanics/EnsembleCore.lean
   status: proved
   axioms: standard_only
-  notes: Provides a unified summable canonical ensemble abstraction covering both finite Boltzmann-Gibbs systems and countable harmonic oscillators, proving energy-shift invariance, independent subsystem factorization, and partition-ratio bridges to ChemicalPotential.
+  notes: Provides a unified summable canonical ensemble abstraction covering both finite Boltzmann-Gibbs
+    systems and countable harmonic oscillators, proving energy-shift invariance, independent subsystem
+    factorization, and partition-ratio bridges to ChemicalPotential.
   verified_declarations:
   - module: Chemlib.StatisticalMechanics.EnsembleCore
     declarations:
@@ -4235,6 +4360,7 @@ entries:
     - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionConstant_of_freeEnergy_diff
     - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.phaseEquilibrium_activity_ratio_eq_partitionZ_ratio
     - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.summableEnsemble_nonempty
+    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.freeEnergy_physical
 - id: CORE-META-04
   title: Opt-in domain automation entrypoint and chemlib_auto tactic
   domain: Meta
@@ -4242,7 +4368,8 @@ entries:
   path: Chemlib/Meta/Automation.lean
   status: proved
   axioms: standard_only
-  notes: Re-exports Chemlib dimensional, positivity, simp, and gcongr automation across core physical chemistry modules and provides the chemlib_auto tactic without populating the empty Chemlib root facade.
+  notes: Re-exports Chemlib dimensional, positivity, simp, and gcongr automation across core physical
+    chemistry modules and provides the chemlib_auto tactic without populating the empty Chemlib root facade.
   verified_declarations:
   - module: Chemlib.Meta.Automation
     declarations:
@@ -4259,7 +4386,10 @@ entries:
   path: Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
   status: proved
   axioms: standard_only
-  notes: 'Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin correction at large extension, where the force diverges; the linear regime is r much less than the contour length. Reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2.'
+  notes: 'Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin
+    correction at large extension, where the force diverges; the linear regime is r much less than the
+    contour length. Reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University
+    Press, Ch. 2.'
   verified_declarations:
   - module: Chemlib.PolymerAndSoftMatter.GaussianChainSpring
     declarations:

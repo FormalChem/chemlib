@@ -32,13 +32,13 @@ Irreducibility then makes the descendants of one highest vector a basis.
   representation-theory module; validity is determined by exact `su(2)` commutation relations and
   finite-dimensional irreducibility, fixing `finrank ℂ V = n + 1` with half-integer spin
   `j = n / 2` in `modelAssumptions_bridge`.
-- **Failure modes**: Dropping `irreducible` breaks `irreducible_ladder_basis`, `casimir_scalar`,
-  and `modelAssumptions_bridge` (a reducible space splits into multiple `j` sectors), and dropping
-  `[FiniteDimensional ℂ V]` breaks `exists_highest_weight` and `quantized_ladder`. Still, the
-  algebraic commutator and Casimir identities `projection_raising`, `projection_lowering`,
-  `ladder_commutator`, `casimir_factorization`, `casimir_raising`, and `casimir_lowering` hold in
-  any associative `ℂ`-algebra satisfying `Cartesian`, and `quantized_ladder` still holds for any
-  highest-weight vector in a finite-dimensional reducible space.
+- **Failure modes**: Finite dimension ensures ladder termination. Irreducibility is used in
+  `irreducible_ladder_basis` to show that one ladder spans the space. With a `LadderBasis`
+  supplied, `casimir_scalar` only needs the Cartesian relations. A direct sum of equal-spin
+  multiplets still has scalar Casimir, although a single ladder need not span it. Different
+  spins give different Casimir scalars. The basis is algebraic, with no inner product or
+  orthonormality assumption. The commutator identities hold in any associative complex
+  algebra satisfying `Cartesian`.
 - **Prerequisite structure**: `ModelAssumptions` (5 local fields; no parent).
 -/
 
@@ -363,6 +363,7 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℂ) := by
   refine ⟨⟨0, 0, 0, ⟨by simp, by simp, by simp⟩, ?_⟩⟩
   exact fun S hS _ _ _ => (eq_bot_or_eq_top S).resolve_left hS
 
+/-- The standard coordinate vectors form a two-rung Pauli ladder. -/
 theorem spinHalf_ladderBasis :
     Nonempty (LadderBasis (SpinHalf.spinOp 0).mulVecLin (SpinHalf.spinOp 1).mulVecLin
       (SpinHalf.spinOp 2).mulVecLin 1) := by
@@ -386,5 +387,39 @@ theorem spinHalf_ladderBasis :
     fin_cases i
     · rfl
     · exact hd.symm
+
+open Complex Module in
+/-- In the Pauli doublet the two projections are ±1/2, the allowed ladder steps
+have coefficient one, and the Casimir acts by 3/4 on the whole space. -/
+theorem spinHalf_ladderBasis_witness :
+    let X := (SpinHalf.spinOp 0).mulVecLin
+    let Y := (SpinHalf.spinOp 1).mulVecLin
+    let Z := (SpinHalf.spinOp 2).mulVecLin
+    ∃ b : LadderBasis X Y Z 1,
+      Z (b.basis 0) = (1 / 2 : ℂ) • b.basis 0 ∧
+      Z (b.basis 1) = (-1 / 2 : ℂ) • b.basis 1 ∧
+      raising X Y (b.basis 0) = 0 ∧ raising X Y (b.basis 1) = b.basis 0 ∧
+      lowering X Y (b.basis 0) = b.basis 1 ∧ lowering X Y (b.basis 1) = 0 ∧
+      casimir X Y Z = (3 / 4 : ℂ) • (1 : End ℂ (Fin 2 → ℂ)) := by
+  intro X Y Z
+  obtain ⟨b⟩ := spinHalf_ladderBasis
+  have hc : Cartesian X Y Z := by
+    have transfer {A B C : Matrix (Fin 2) (Fin 2) ℂ} (h : ⁅A, B⁆ = I • C) :
+        ⁅A.mulVecLin, B.mulVecLin⁆ = I • C.mulVecLin := by
+      rw [Ring.lie_def] at h
+      have hh := congrArg Matrix.toLinAlgEquiv' h
+      rw [map_sub, map_mul, map_mul, map_smul] at hh
+      exact hh
+    exact ⟨transfer spinHalf_cartesian.xy, transfer spinHalf_cartesian.yz,
+      transfer spinHalf_cartesian.zx⟩
+  have h₀ : b.basis 0 = b.highest := b.basis_eq 0
+  have h₁ : b.basis 1 = rung (lowering X Y) b.highest 1 := b.basis_eq 1
+  refine ⟨b, ?_⟩
+  rw [h₀, h₁, descendant_weight hc b.weight, raising_descendant hc b.weight b.top_killed 0,
+    casimir_scalar hc b]
+  have hz : Z b.highest = (1 / 2 : ℂ) • b.highest := by simpa only [Nat.cast_one] using b.weight
+  have hb : lowering X Y (rung (lowering X Y) b.highest 1) = 0 := b.bottom_killed
+  rw [hz, hb, b.top_killed]
+  norm_num [rung]
 
 end Chemlib.QuantumChemistry.AngularMomentum

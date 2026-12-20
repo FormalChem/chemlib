@@ -9,7 +9,7 @@ import Mathlib.CategoryTheory.PathCategory.Basic
 import Mathlib.Data.Fintype.Sum
 
 /-!
-# Finite parallel wiring diagrams
+# Finite parallel relational wiring diagrams and operadic substitution
 
 A box has two banks of labeled ports. Two Boolean incidence matrices per box
 wire the shell inputs to its inputs and its outputs to the shell outputs.
@@ -21,6 +21,13 @@ The shape is the path category of the directed incidence graph. Each actual
 input or output wire is a separate edge, and each box contributes one process
 edge. All paths have length at most three. The interpretation sends wires to
 singleton relations and process edges to the assigned systems.
+
+A complete route has the form source → receiver → sender → sink through
+one box. There are no edges between boxes in the same layer and no feedback
+loops. Substitution composes the surrounding relations and flattens the
+parallel branches. Port banks are finite throughout. The model assumes
+finite families of boxes, while the diagram operations allow arbitrary
+index types.
 
 ## ModelAssumptions
 
@@ -280,6 +287,26 @@ inductive Edge (D : Diagram I O) : Vertex D → Vertex D → Type where
 /-- Directed graph of wire and process edges. -/
 local instance shapeQuiver (D : Diagram I O) : Quiver (Vertex D) := ⟨Edge D⟩
 
+/-- Each edge advances one level from the source toward the sink. -/
+theorem path_length_le_three {D : Diagram I O} {a b : Vertex D} (p : Quiver.Path a b) :
+    p.length ≤ 3 := by
+  let level : Vertex D → ℕ
+    | .source => 0
+    | .receiver _ => 1
+    | .sender _ => 2
+    | .sink => 3
+  have bound : p.length ≤ level b := by
+    induction p with
+    | nil => exact Nat.zero_le _
+    | cons p e ih =>
+      cases e <;> exact Nat.succ_le_succ ih
+  apply bound.trans
+  cases b with
+  | source => exact Nat.zero_le _
+  | receiver _ => exact Nat.succ_le_succ (Nat.zero_le _)
+  | sender _ => exact Nat.le_succ _
+  | sink => exact le_rfl
+
 /-- Paths compose by concatenation and the empty path is the identity. -/
 def shapeCategory (D : Diagram I O) : Cat := Cat.of (Paths (Vertex D))
 
@@ -383,11 +410,27 @@ theorem modelAssumptions_bridge [Fintype I] [Fintype J]
   rw [← eval_substitute m.diagram m.slot m.inserted m.outerSystems m.innerSystems]
   exact eval_iff_shape_route _ _ x y
 
-end Chemlib.Composition.WiringDiagrams
+/-- Inserting two parallel one-port boxes swaps the two shell ports.
+Each signal travels through its own box along an interpreted three-edge path. -/
+theorem nontrivial_wiring_witness :
+    ∃ M : ModelAssumptions Unit (Fin 2) ⟨2, 2⟩,
+      let D := substitute M.diagram M.slot M.inserted
+      let s := paste M.diagram M.slot M.inserted M.outerSystems M.innerSystems
+      ∀ i : Fin 2, ∃ r : Route D i i.rev,
+        r.box = .inr i ∧
+        Quiver.Path.length (a := Vertex.source (D := D)) (b := Vertex.sink) r.path = 3 ∧
+        (i, i.rev) ∈ ((shapeFunctor D s).map r.path).rel ∧ (i, i.rev) ∈ (eval D s).rel := by
+  let branches : Diagram (Fin 2) ⟨2, 2⟩ := fun i =>
+    ⟨⟨1, 1⟩, singleWire i 0, singleWire 0 i.rev⟩
+  let M : ModelAssumptions Unit (Fin 2) ⟨2, 2⟩ :=
+    ⟨identity _, (), branches, fun _ => 𝟙 _, fun _ => 𝟙 _⟩
+  refine ⟨M, ?_⟩
+  intro D s i
+  let r : Route D i i.rev :=
+    ⟨.inr i, (0 : Fin 1), (0 : Fin 1), ⟨i, rfl, rfl, rfl⟩, ⟨i.rev, ⟨rfl, rfl⟩, rfl⟩⟩
+  have signal := (shapeFunctor_route D s r).mpr rfl
+  exact ⟨r, rfl, rfl, signal, (eval_iff_shape_route D s i i.rev).mpr ⟨r, signal⟩⟩
 
-namespace Chemlib.Composition.WiringDiagrams
-
-open CategoryTheory in
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit ⟨1, 1⟩) :=
   ⟨⟨identity _, (), identity _, fun _ => 𝟙 _, fun _ => 𝟙 _⟩⟩
 

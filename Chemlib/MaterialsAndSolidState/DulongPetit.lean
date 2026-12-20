@@ -11,6 +11,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # The Dulong-Petit law and its classical limit
@@ -57,7 +60,9 @@ The weighted integral lies strictly below `3 R` at every positive temperature
 without bound (`debyeMolarHeatCapacity_tendsto_dulongPetit`) and tends to zero as
 the temperature tends to zero (`debyeMolarHeatCapacity_tendsto_zero`); the last
 two limits are instances of dominated convergence with control function
-`debyeDensity N_A thetaD theta * k_B`.
+`debyeDensity N_A thetaD theta * k_B`. Expanding the rescaled Debye integral
+into exponential moments gives the cubic low-temperature law with coefficient
+`12 π^4 R / 5` (`debyeMolarHeatCapacity_cubic`).
 
 A finite phonon spectrum with three branches, modelled as three separate
 characteristic temperatures, also stays below `3 R`, approaches `3 R` at high
@@ -785,6 +790,107 @@ theorem debyeMolarHeatCapacity_tendsto_zero {thetaD : ℝ} (hD : 0 < thetaD) :
         simpa using (tendsto_modeHeatCapacity_zero (kB := boltzmannConstant.value) hθ).const_mul
           (debyeDensity avogadroConstant.value thetaD theta))
   simpa [debyeMolarHeatCapacity] using hlim
+
+/-! ## Low-temperature Debye coefficient -/
+
+/-- Dimensionless integrand after the substitution `x = theta / T`. -/
+def debyeKernel (x : ℝ) : ℝ := x ^ 4 * Real.exp x / (Real.exp x - 1) ^ 2
+
+private def debyeTerm (n : ℕ) (x : ℝ) : ℝ :=
+  n * (x ^ 4 * Real.exp (-(n * x)))
+
+private theorem debyeKernel_hasSum {x : ℝ} (hx : 0 < x) :
+    HasSum (fun n => debyeTerm n x) (debyeKernel x) := by
+  have he : ‖Real.exp (-x)‖ < 1 := by
+    rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_lt_one_iff]
+    exact neg_neg_of_pos hx
+  convert (hasSum_coe_mul_geometric_of_norm_lt_one he).mul_left (x ^ 4) using 1
+  · funext n
+    rw [debyeTerm, ← Real.exp_nat_mul, mul_neg]
+    ring
+  · have h : debyeKernel x = x ^ 2 * einsteinFactor x := by
+      unfold debyeKernel einsteinFactor
+      ring
+    rw [h, einsteinFactor_alt hx, div_eq_mul_inv, ← inv_pow]
+    ring
+
+private theorem integral_debyeTerm (n : ℕ) :
+    (∫ x in Set.Ioi (0 : ℝ), debyeTerm n x) = 24 * (1 / (n : ℝ) ^ 4) := by
+  by_cases hn : n = 0
+  · simp [hn, debyeTerm]
+  have hpos : 0 < (n : ℝ) := by positivity
+  have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 5) (by norm_num) hpos
+  have hg : Real.Gamma 5 = 24 := by
+    simp [Nat.factorial]
+  rw [hg] at h
+  norm_num at h
+  unfold debyeTerm
+  rw [integral_const_mul, h]
+  field_simp
+
+/-- The positive half-line Debye integral equals `4! ζ(4)`. -/
+theorem integral_debyeKernel :
+    (∫ x in Set.Ioi (0 : ℝ), debyeKernel x) = 4 * Real.pi ^ 4 / 15 := by
+  have hi (n : ℕ) : IntegrableOn (debyeTerm n) (Set.Ioi 0) := by
+    by_cases hn : n = 0
+    · rw [hn, show debyeTerm 0 = 0 by ext; simp [debyeTerm]]
+      exact integrable_zero _ _ _
+    apply Integrable.of_integral_ne_zero
+    rw [integral_debyeTerm]
+    positivity
+  have hs : HasSum (fun n => ∫ x in Set.Ioi (0 : ℝ), debyeTerm n x)
+      (4 * Real.pi ^ 4 / 15) := by
+    simp_rw [integral_debyeTerm]
+    convert hasSum_zeta_four.mul_left 24 using 1
+    ring
+  have hnorm (n : ℕ) (x : ℝ) : ‖debyeTerm n x‖ = debyeTerm n x :=
+    Real.norm_of_nonneg (by unfold debyeTerm; positivity)
+  have h := hasSum_integral_of_summable_integral_norm (F := debyeTerm)
+    (μ := volume.restrict (Set.Ioi 0)) hi (by simp_rw [hnorm]; exact hs.summable)
+  refine Eq.trans ?_ (h.unique hs)
+  exact setIntegral_congr_fun measurableSet_Ioi fun x hx => (debyeKernel_hasSum hx).tsum_eq.symm
+
+/-- Rescaling isolates the cubic power and the moving dimensionless cutoff. -/
+theorem debyeMolarHeatCapacity_rescale {thetaD T : ℝ} (hD : 0 < thetaD) (hT : 0 < T) :
+    debyeMolarHeatCapacity boltzmannConstant.value thetaD T / (T / thetaD) ^ 3 =
+      9 * gasConstant.value * ∫ x in (0 : ℝ)..thetaD / T, debyeKernel x := by
+  have he (θ : ℝ) :
+      debyeDensity avogadroConstant.value thetaD θ * modeHeatCapacity boltzmannConstant.value θ T =
+      (9 * gasConstant.value * T ^ 2 / thetaD ^ 3) * debyeKernel (θ / T) := by
+    unfold debyeDensity modeHeatCapacity debyeKernel
+    rw [gasConstant_value_eq]
+    field_simp
+  unfold debyeMolarHeatCapacity
+  simp_rw [he]
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_div debyeKernel hT.ne',
+    zero_div, smul_eq_mul]
+  field_simp
+
+/-- Low-temperature cubic law in integral form at fixed positive cutoff. -/
+theorem debyeMolarHeatCapacity_cubic_integral {thetaD : ℝ} (hD : 0 < thetaD) :
+    Tendsto (fun T => debyeMolarHeatCapacity boltzmannConstant.value thetaD T / (T / thetaD) ^ 3)
+      (𝓝[>] (0 : ℝ)) (𝓝 (9 * gasConstant.value * ∫ x in Set.Ioi 0, debyeKernel x)) := by
+  have hi : IntegrableOn debyeKernel (Set.Ioi 0) :=
+    Integrable.of_integral_ne_zero (by rw [integral_debyeKernel]; positivity)
+  have ht : Tendsto (fun T => thetaD / T) (𝓝[>] (0 : ℝ)) atTop := by
+    simpa only [div_eq_mul_inv] using tendsto_inv_nhdsGT_zero.const_mul_atTop hD
+  refine ((intervalIntegral_tendsto_integral_Ioi 0 hi ht).const_mul _).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with T hT using
+    (debyeMolarHeatCapacity_rescale hD hT).symm
+
+/-- In reduced temperature `u = T / thetaD`, the cubic coefficient is `12 π^4 R / 5`. -/
+theorem debyeMolarHeatCapacity_cubic {thetaD : ℝ} (hD : 0 < thetaD) :
+    Tendsto (fun u => debyeMolarHeatCapacity boltzmannConstant.value thetaD (u * thetaD) / u ^ 3)
+      (𝓝[>] (0 : ℝ)) (𝓝 (12 * Real.pi ^ 4 / 5 * gasConstant.value)) := by
+  have ht : Tendsto (fun u => u * thetaD) (𝓝[>] (0 : ℝ)) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (0 : ℝ))
+        (show Tendsto id (𝓝 (0 : ℝ)) (𝓝 0) from tendsto_id)).mul_const thetaD
+    · filter_upwards [self_mem_nhdsWithin] with u hu using mul_pos hu hD
+  have h := (debyeMolarHeatCapacity_cubic_integral hD).comp ht
+  rw [integral_debyeKernel, show 9 * gasConstant.value * (4 * Real.pi ^ 4 / 15) =
+    12 * Real.pi ^ 4 / 5 * gasConstant.value by ring] at h
+  simpa only [Function.comp_def, mul_div_cancel_right₀ _ hD.ne'] using h
 
 /-! ## The model assumptions -/
 

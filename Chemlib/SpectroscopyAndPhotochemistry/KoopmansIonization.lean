@@ -6,47 +6,28 @@ Authors: FormalChem Contributors
 import Mathlib.Tactic
 
 /-!
-# Koopmans' theorem: ionization energies from Hartree-Fock orbital energies
+# Frozen-orbital Koopmans identities for removal and attachment
 
-The model uses spin-orbital labels `Fin m` and an arbitrary occupied set `S`. A closed shell
-and a canonical Hartree–Fock basis are physical interpretations. The formal data impose
-neither spin pairing nor a Fock eigenvalue equation. The determinant energy is
+For a finite occupied set `S` of spin-orbital labels, the electronic determinant energy is
+`E(S) = ∑ i ∈ S, h i + (1/2) ∑ i ∈ S, ∑ j ∈ S, (J i j - K i j)`.
+The same core, Coulomb and exchange data are used at fixed nuclear geometry for all
+occupations. A constant nuclear repulsion would cancel in energy differences.
+The formal Fock diagonal is `eps k = h k + ∑ j ∈ S, (J k j - K k j)`.
+In canonical closed-shell restricted Hartree–Fock (RHF) this is an orbital eigenvalue.
+Spin pairing, self-consistency and diagonalization are additional physical assumptions.
+The finite-sum identities also apply to arbitrary data satisfying their stated hypotheses.
 
-  `E(S) = sum_{i in S} h i + (1/2) sum_{i in S} sum_{j in S} (J i j - K i j)`,
+With symmetric `J` and `K` agreeing on the diagonal, the interaction of each pair occurs
+once in the determinant energy and twice in the sum of occupied Fock diagonals. Removing
+`k ∈ S` deletes its core term and each of its pair terms. The frozen ionization energy
+`E(S.erase k) - E(S)` is therefore `-eps k`. The highest occupied diagonal gives a minimum
+among these removal costs, allowing ties. For `a ∉ S`, the attachment convention is the
+energy released, `E(S) - E(insert a S) = -eps a`. Neither sign is assumed.
 
-built only from the one-electron core integrals `h i` (kinetic energy plus nuclear attraction) and
-the two-electron Coulomb and exchange integrals `J i j` and `K i j`. The diagonal of the
-Coulomb minus exchange matrix vanishes, so no electron repels itself, and the prefactor one half
-counts each unordered pair of distinct occupied spin-orbitals exactly once.
-
-The orbital energy `eps k = h k + sum_{j in S} (J k j - K k j)` is the diagonal of the Fock matrix
-in the orbital label basis. Removing the electron in an occupied orbital `k` while freezing every
-other orbital is performed by deleting the label `k` from `S`. Because `k` carries no self
-interaction and every remaining coupling of `k` is counted once in either determinant, the energy
-difference is `E(S) - E(S.erase k) = eps k`, hence the frozen-orbital ionization energy
-`I_k = E(S.erase k) - E(S)` equals `-eps k`. Placing an extra electron in a virtual label `a`
-outside `S`, that is, occupying `insert a S`, gives `E(N) - E(N+1) = -eps a` by the same expansion.
-
-Summing the orbital energies counts every pair twice, since each occupied label is summed as a
-row and as a column: `sum_k eps k = sum_k h k + 2 V`, where `V` is the repulsion energy. The total
-energy therefore equals the sum of occupied orbital energies minus the repulsion energy, that is,
-the repulsion is counted once instead of twice. Since the ionization energy of an occupied orbital
-is minus its orbital energy, comparing orbital energies reverses the order of ionization energies,
-and the highest occupied orbital energy carries the smallest ionization energy within the
-approximation.
-
-The variational bound compares a frozen cation trial state with a state `relaxed` whose
-energy is no greater than that of any admissible trial state. Only the frozen state must
-belong to the admissible set. Interpreting `relaxed` as a minimizer additionally requires
-its membership in that set. The assumed frozen energy gives the upper bound on the
-relaxed-cation ionization energy, measured against the same neutral
-Hartree-Fock reference energy `E(S)`, of `-eps k`. This is a bound on the
-ionization energy of the relaxed cation relative to one fixed neutral reference energy only. It is
-not a bound on the exact many-body ionization energy: the difference between the correlation
-energies of the neutral and of the cation enters with indefinite sign, and relaxation of the
-neutral is discarded, so the exact ionization energy may lie on either side of the frozen-orbital
-value. Electron correlation and orbital relaxation are outside the model of this file; the
-identities below concern the frozen-orbital approximate energies only.
+Both identities omit orbital relaxation and changes in correlation energy. The separate
+variational comparison assumes an admissible frozen cation and an energy no higher than
+any admissible trial energy. It bounds the cation energy difference against the same fixed
+neutral reference. It gives no bound on an exact many-body ionization energy.
 
 ## ModelAssumptions
 
@@ -54,12 +35,13 @@ identities below concern the frozen-orbital approximate energies only.
   `JK_self`, `S`, `homo`, `homo_mem`, `homo_max`, `virtual`, `virtual_not_mem`; no parent).
 - **Physical idealizations**: Removing an electron leaves the other orbitals frozen and pair terms
   symmetric with self-interaction cancellation.
-- **Validity regime**: Use a finite occupied set with a maximal occupied orbital and a virtual
-  label outside it. No temperature or gap cutoff is imposed.
-- **Failure modes**: Allowing orbital relaxation can introduce an additional energy difference
-  outside the frozen comparison.
-- **Regime-independent results**: Summing orbital energies counts each pair twice without using
-  the highest-orbital ordering.
+- **Validity regime**: The bundled bridge uses both a maximum occupied diagonal and an
+  unoccupied label. Removal alone requires only membership, and attachment only nonmembership,
+  in addition to pair symmetry and self-cancellation.
+- **Failure modes**: Reoptimizing orbitals changes the integrals. Correlation energy differences
+  can have either sign.
+- **Regime-independent results**: The orbital sum identities follow from the definitions for
+  arbitrary real arrays, including nonsymmetric arrays and the empty occupied set.
 -/
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
@@ -74,8 +56,8 @@ variable {m : ℕ}
 def coreEnergy (h : Fin m → ℝ) (S : Finset (Fin m)) : ℝ := ∑ i ∈ S, h i
 
 /-- Two-electron repulsion energy of a determinant. The Coulomb matrix `J` and the exchange
-matrix `K` are indexed by orbital labels; the one-half prefactor and the vanishing diagonal of
-`J - K` give one contribution per unordered pair of distinct occupied spin-orbitals. -/
+matrix `K` are indexed by orbital labels; for symmetric arrays the one-half prefactor
+and a zero diagonal of `J - K` count each unordered pair of distinct labels once. -/
 def repulsionEnergy (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m)) : ℝ :=
   (1 / 2) * ∑ i ∈ S, ∑ j ∈ S, (J i j - K i j)
 
@@ -83,8 +65,8 @@ def repulsionEnergy (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m)) : ℝ :
 def determinantEnergy (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m)) : ℝ :=
   coreEnergy h S + repulsionEnergy J K S
 
-/-- Hartree-Fock orbital energy of the label `k` in the field of the occupied set `S`, the
-diagonal entry of the Fock matrix in the orbital label basis. -/
+/-- Fock diagonal at label `k` for occupation `S`. Interpreting it as an eigenvalue
+requires a canonical orbital basis. -/
 def orbitalEnergy (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m))
     (k : Fin m) : ℝ :=
   h k + ∑ j ∈ S, (J k j - K k j)
@@ -117,7 +99,7 @@ def koopmansIonizationEnergy (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ)
     (k : Fin m) : ℝ :=
   -orbitalEnergy h J K S k
 
-/-- Splitting the double sum of the repulsion over `S` at the kept label `k` isolates the two
+/-- Splitting the double sum of the repulsion over `S` at the occupied label `k` isolates the two
 cross terms that involve `k`; symmetry and the vanishing diagonal turn them into twice the single
 sum over `S.erase k`. -/
 private theorem doubleSum_erase_difference (J K : Fin m → Fin m → ℝ)
@@ -142,9 +124,8 @@ private theorem doubleSum_erase_difference (J K : Fin m → Fin m → ℝ)
   rw [hD, hsym]
   ring
 
-/-- Removing the electron in orbital `k` lowers the determinant energy by the orbital energy of
-`k`, because the core term of `k` disappears and its couplings to the frozen orbitals are counted
-once in either determinant. -/
+/-- The original determinant minus the frozen cation retains the core term of `k`
+and each pair involving `k` once. No sign condition is needed. -/
 private theorem determinantEnergy_erase_difference (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ)
     (hJ : ∀ i j, J i j = J j i) (hK : ∀ i j, K i j = K j i)
     (hself : ∀ i, J i i - K i i = 0) {S : Finset (Fin m)} {k : Fin m} (hk : k ∈ S) :
@@ -178,8 +159,8 @@ theorem orbitalEnergy_excluding_self (h : Fin m → ℝ) (J K : Fin m → Fin m 
   unfold orbitalEnergy
   rw [← Finset.sum_erase_add S (fun j => J k j - K k j) hk, hself k, add_zero]
 
-/-- Summing the occupied orbital energies counts every pair of occupied electrons twice, once as
-a row and once as a column of the double sum. -/
+/-- Summing the occupied Fock diagonals gives the core sum plus the entire ordered
+double sum, twice the interaction energy by definition. -/
 theorem sum_orbitalEnergy_eq_core_add_two_mul_repulsion (h : Fin m → ℝ)
     (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m)) :
     ∑ k ∈ S, orbitalEnergy h J K S k = coreEnergy h S + 2 * repulsionEnergy J K S := by
@@ -187,8 +168,8 @@ theorem sum_orbitalEnergy_eq_core_add_two_mul_repulsion (h : Fin m → ℝ)
   rw [Finset.sum_add_distrib]
   ring
 
-/-- The sum of the occupied orbital energies exceeds the total electronic energy by the
-repulsion energy: the double counting of the electron-electron interaction. -/
+/-- The sum of the occupied Fock diagonals equals the electronic determinant energy
+plus one copy of the interaction term, with no positivity hypothesis. -/
 theorem sum_orbitalEnergy_eq_determinantEnergy_add_repulsion (h : Fin m → ℝ)
     (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m)) :
     ∑ k ∈ S, orbitalEnergy h J K S k = determinantEnergy h J K S + repulsionEnergy J K S := by
@@ -205,7 +186,8 @@ theorem determinantEnergy_eq_sum_orbitalEnergy_sub_repulsion (h : Fin m → ℝ)
   ring
 
 /-- Koopmans' theorem in the frozen-orbital approximation: the ionization energy of the electron in
-an occupied orbital is the negative of its Hartree-Fock orbital energy. -/
+an occupied spin orbital is the negative of its original Fock diagonal under symmetric
+pair integrals and self-interaction cancellation. -/
 theorem ionizationEnergy_eq_neg_orbitalEnergy (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ)
     (hJ : ∀ i j, J i j = J j i) (hK : ∀ i j, K i j = K j i)
     (hself : ∀ i, J i i - K i i = 0) (S : Finset (Fin m)) {k : Fin m} (hk : k ∈ S) :
@@ -241,8 +223,7 @@ theorem attachmentEnergy_eq_neg_orbitalEnergy (h : Fin m → ℝ) (J K : Fin m �
   unfold attachmentEnergy anionEnergy
   linarith
 
-/-- Adding one electron in the virtual label `a` raises the repulsion energy by the couplings of
-`a` to the already occupied labels, each counted once. -/
+/-- Inserting the unoccupied label `k` adds its signed pair contributions once each. -/
 theorem repulsionEnergy_insert (J K : Fin m → Fin m → ℝ) (hJ : ∀ i j, J i j = J j i)
     (hK : ∀ i j, K i j = K j i) (hself : ∀ i, J i i - K i i = 0) (S : Finset (Fin m))
     {k : Fin m} (hk : k ∉ S) :
@@ -257,8 +238,7 @@ theorem repulsionEnergy_insert (J K : Fin m → Fin m → ℝ) (hJ : ∀ i j, J 
   rw [hD]
   ring
 
-/-- Comparing orbital energies reverses the order of the frozen-orbital ionization energies: a
-larger orbital energy gives a smaller ionization energy. -/
+/-- Weak ordering of occupied Fock diagonals reverses for frozen removal costs. -/
 theorem ionizationEnergy_anti (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ)
     (hJ : ∀ i j, J i j = J j i) (hK : ∀ i j, K i j = K j i)
     (hself : ∀ i, J i i - K i i = 0) (S : Finset (Fin m)) {k k' : Fin m} (hk : k ∈ S)
@@ -279,8 +259,7 @@ theorem ionizationEnergy_strictAnti (h : Fin m → ℝ) (J K : Fin m → Fin m �
     ionizationEnergy_eq_neg_orbitalEnergy h J K hJ hK hself S hk]
   linarith
 
-/-- The highest occupied orbital energy carries the smallest frozen-orbital ionization energy, so
-the ordering of orbital energies reproduces the ordering of ionization energies. -/
+/-- Any maximizer of the occupied Fock diagonal minimizes the frozen removal cost. -/
 theorem ionizationEnergy_homo_le_occupied (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ)
     (hJ : ∀ i j, J i j = J j i) (hK : ∀ i j, K i j = K j i)
     (hself : ∀ i, J i i - K i i = 0) (S : Finset (Fin m)) {homo : Fin m} (hhom : homo ∈ S)
@@ -389,6 +368,41 @@ theorem modelAssumptions_bridge (M : ModelAssumptions m) :
     fun k hk =>
       ionizationEnergy_homo_le_occupied M.h M.J M.K M.J_symm M.K_symm hself M.S M.homo_mem
         M.homo_max hk⟩
+
+/-- Two occupied labels with unequal removal costs and one virtual label. Nonzero
+Coulomb and exchange entries cancel on the diagonal and give one unit per pair. -/
+theorem interacting_modelAssumptions_witness :
+    ∃ M : ModelAssumptions 3, M.S = {0, 1} ∧ M.homo = 1 ∧ M.virtual = 2 ∧
+      repulsionEnergy M.J M.K M.S = 1 ∧
+      ionizationEnergy M.h M.J M.K M.S 0 = 4 ∧
+      ionizationEnergy M.h M.J M.K M.S M.homo = 3 ∧
+      attachmentEnergy M.h M.J M.K M.S M.virtual = -1 := by
+  let M : ModelAssumptions 3 := {
+    h := ![-5, -4, -1]
+    J := fun _ _ => 2
+    K := fun i j => if i = j then 2 else 1
+    J_symm := fun _ _ => rfl
+    K_symm := fun i j => by simp [eq_comm]
+    JK_self := by simp
+    S := {0, 1}
+    homo := 1
+    homo_mem := by simp
+    homo_max := by
+      intro k hk
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hk
+      rcases hk with rfl | rfl <;> norm_num [orbitalEnergy]
+    virtual := 2
+    virtual_not_mem := by decide }
+  obtain ⟨hi, ha, _, _⟩ := modelAssumptions_bridge M
+  refine ⟨M, rfl, rfl, rfl, ?_, ?_, ?_, ?_⟩
+  · norm_num [M, repulsionEnergy]
+  · rw [ionizationEnergy_eq_neg_orbitalEnergy _ _ _ M.J_symm M.K_symm
+      (fun i => sub_eq_zero.mpr (M.JK_self i)) _ (by decide : (0 : Fin 3) ∈ M.S)]
+    norm_num [M, orbitalEnergy]
+  · rw [hi]
+    norm_num [M, orbitalEnergy]
+  · rw [ha]
+    norm_num [M, orbitalEnergy]
 
 end
 
