@@ -13,6 +13,7 @@ import Chemlib.StatisticalMechanics.GrandCanonical
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 import Chemlib.StatisticalMechanics.IsingChain
+import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 
