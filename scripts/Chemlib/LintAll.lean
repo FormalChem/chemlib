@@ -146,11 +146,13 @@ import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 import Chemlib.Structure.AdjacencySpectrum
 import Chemlib.Structure.All
+import Chemlib.Structure.AutomorphismActions
 import Chemlib.Structure.BurnsideOrbits
 import Chemlib.Structure.ChemicalGraph
 import Chemlib.Structure.DegreeSequences
 import Chemlib.Structure.MolecularCore
 import Chemlib.Structure.MolecularGraph
+import Chemlib.Structure.PointGroupOperations
 import Chemlib.Structure.PolyaEnumeration
 import Chemlib.Structure.SachsTheorem
 import Chemlib.Structure.TetrahedralChirality
