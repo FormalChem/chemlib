@@ -2,19 +2,19 @@
 
 > 双语镜像：[English](../SEMANTIC_AUDIT.md)
 
-本台账记录 `FormalChem/chemlib` 全部 **157 条 proved 目录条目**（3,007 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
+本台账记录 `FormalChem/chemlib` 全部 **162 条 proved 目录条目**（3,108 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
 所有 `v0.5.0` 至 `v0.10.0` 历史记录（锚定至 `4e6c6f4b`）均在下方逐字保留；本次 `v0.11.0` 记录（3 个整模块晋升桥梁、8 个新增可组合核心模块、2 个升级物理模块、3 条传递依赖复审锚定至 `497cdd1b`，另 7 条历史适用边界精细化复审锚定至 `7f8ee8e2`）均完整覆盖传递内部导入闭包、`lakefile.toml` 与 Schema v2 caveats/provenance。监听文件未发生变动的条目按文件新鲜度协议沿用其原有有效锚定提交。
 
-## 覆盖摘要（`v0.12.0`）
+## 覆盖摘要（`v0.13.0`）
 
-- **最新锚定提交**：`e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13`
+- **最新锚定提交**：`668c64d5632824b923359f92cad1d80412934ae9`
 - **上一版本锚点（`v0.10.0`）**：`4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90`
 - **迁移根提交（`v0.5.0`）**：`696e092a6e8635726713ac25f0e589c747c655e6`（溯源 `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`，合入于 `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`）
 - **模块映射表 SHA-256**（`catalog/v05_module_map.json`）：`878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
 - **FQN 映射表 SHA-256**（`catalog/v05_fqn_map.json`）：`693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce`
-- **已审目录条目**：**157 / 157（100%）**——**118** 条 `verified_faithful`、**39** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**162 / 162（100%）**——**118** 条 `verified_faithful`、**44** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**3,019**（3,007 条目录定理 + 12 条共享基础前提声明）
+- **已审声明总数**：**3,120**（3,108 条目录定理 + 12 条共享基础前提声明）
 
 ## 审计记录
 
@@ -27835,4 +27835,284 @@ audited_declarations:
 - Chemlib.Thermodynamics.VanDerWaals.helmholtz_legendre_internalEnergy
 - Chemlib.Thermodynamics.VanDerWaals.vdwInternalEnergy_hasDerivAt_volume
 - Chemlib.Thermodynamics.VanDerWaals.thermodynamic_internal_pressure
+```
+
+### `SA-M5-W19-BrownianLangevin-v1`（Chemlib/StatisticalMechanics/BrownianLangevin.lean）
+
+`chemlib v0.13.0` 独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W19-BrownianLangevin-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-BrownianLangevin
+module: Chemlib/StatisticalMechanics/BrownianLangevin.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/BrownianLangevin.lean
+- Chemlib/StatisticalMechanics/RandomWalkDiffusion.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 668c64d5632824b923359f92cad1d80412934ae9
+scope: v0.13.0 upstream 1:1 promotion from FormalChem/StatisticalMechanics/BrownianLangevin.lean (17 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Models a stationary one-dimensional Ornstein-Uhlenbeck velocity process with linear memoryless damping, white-noise forcing, and stipulated exponential velocity covariance; hydrodynamic memory kernels, external potentials, and nonequilibrium initial ensembles are outside scope.
+- stokes_einstein additionally assumes the unconfined spherical Stokes drag relation m * gamma = 6 * pi * eta * a, and random_walk_diffusivity uses the one-dimensional convention D = stepLength^2 / (2 * tau).
+provenance:
+  independent_of_author: true
+  review_commit: 668c64d5632824b923359f92cad1d80412934ae9
+audited_declarations_count: 17
+audited_declarations:
+- Chemlib.StatisticalMechanics.BrownianLangevin.model_nonempty
+- Chemlib.StatisticalMechanics.BrownianLangevin.fluctuation_dissipation
+- Chemlib.StatisticalMechanics.BrownianLangevin.covariance_even
+- Chemlib.StatisticalMechanics.BrownianLangevin.covariance_zero
+- Chemlib.StatisticalMechanics.BrownianLangevin.covariance_of_nonneg
+- Chemlib.StatisticalMechanics.BrownianLangevin.green_kubo
+- Chemlib.StatisticalMechanics.BrownianLangevin.einstein_relation
+- Chemlib.StatisticalMechanics.BrownianLangevin.stokes_einstein
+- Chemlib.StatisticalMechanics.BrownianLangevin.diffusivity_pos
+- Chemlib.StatisticalMechanics.BrownianLangevin.integrated_covariance
+- Chemlib.StatisticalMechanics.BrownianLangevin.covariance_slice
+- Chemlib.StatisticalMechanics.BrownianLangevin.msd_exact
+- Chemlib.StatisticalMechanics.BrownianLangevin.ballistic_limit
+- Chemlib.StatisticalMechanics.BrownianLangevin.diffusive_limit
+- Chemlib.StatisticalMechanics.BrownianLangevin.msd_derivative
+- Chemlib.StatisticalMechanics.BrownianLangevin.asymptotic_slope
+- Chemlib.StatisticalMechanics.BrownianLangevin.random_walk_diffusivity
+```
+
+### `SA-M5-W19-NernstPlanck-v1`（Chemlib/Electrochemistry/NernstPlanck.lean）
+
+`chemlib v0.13.0` 独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W19-NernstPlanck-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-NernstPlanck
+module: Chemlib/Electrochemistry/NernstPlanck.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstPlanck.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 668c64d5632824b923359f92cad1d80412934ae9
+scope: v0.13.0 upstream 1:1 promotion from FormalChem/Electrochemistry/NernstPlanck.lean (27 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Assumes an ideal dilute isothermal one-dimensional solution with constant mobility and Nernst-Einstein diffusivity, treating concentration as activity relative to an implicit standard state.
+- ghk_flux assumes steady stagnant constant-field transport with nonzero reduced field k * p != 0; transport-number full-current and binary-salt reductions require uniform electroneutrality or zero-current conditions, and limiting_current uses the zero-field Fick slab with right-face depletion b = 0.
+provenance:
+  independent_of_author: true
+  review_commit: 668c64d5632824b923359f92cad1d80412934ae9
+audited_declarations_count: 27
+audited_declarations:
+- Chemlib.Electrochemistry.NernstPlanck.model_nonempty
+- Chemlib.Electrochemistry.NernstPlanck.idealPotential_gradient
+- Chemlib.Electrochemistry.NernstPlanck.flux_from_potential
+- Chemlib.Electrochemistry.NernstPlanck.stagnant_flux
+- Chemlib.Electrochemistry.NernstPlanck.equilibrium_slope
+- Chemlib.Electrochemistry.NernstPlanck.equilibrium_boltzmann
+- Chemlib.Electrochemistry.NernstPlanck.equilibrium_nernst
+- Chemlib.Electrochemistry.NernstPlanck.ghk_flux
+- Chemlib.Electrochemistry.NernstPlanck.transportNumbers_sum
+- Chemlib.Electrochemistry.NernstPlanck.transportNumber_nonneg
+- Chemlib.Electrochemistry.NernstPlanck.migrationCurrent_eq
+- Chemlib.Electrochemistry.NernstPlanck.totalMigrationCurrent_eq
+- Chemlib.Electrochemistry.NernstPlanck.partialConductivity_eq_transportNumber_mul
+- Chemlib.Electrochemistry.NernstPlanck.migrationCurrent_eq_transportNumber_mul
+- Chemlib.Electrochemistry.NernstPlanck.totalMigrationCurrent_ne_zero_iff
+- Chemlib.Electrochemistry.NernstPlanck.migrationCurrent_fraction
+- Chemlib.Electrochemistry.NernstPlanck.electroneutral_current
+- Chemlib.Electrochemistry.NernstPlanck.uniform_current
+- Chemlib.Electrochemistry.NernstPlanck.uniform_current_fraction
+- Chemlib.Electrochemistry.NernstPlanck.binary_conductivity
+- Chemlib.Electrochemistry.NernstPlanck.binary_salt_flux
+- Chemlib.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current
+- Chemlib.Electrochemistry.NernstPlanck.zero_field_slab
+- Chemlib.Electrochemistry.NernstPlanck.limiting_current
+- Chemlib.Electrochemistry.NernstPlanck.ModelAssumptions.gas_pos
+- Chemlib.Electrochemistry.NernstPlanck.ModelAssumptions.temperature_pos
+- Chemlib.Electrochemistry.NernstPlanck.ModelAssumptions.faraday_pos
+```
+
+### `SA-M4-W5-ClausiusInequality-v1`（Chemlib/Thermodynamics/ClausiusInequality.lean）
+
+`chemlib v0.13.0` 独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M4-W5-ClausiusInequality-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-ClausiusInequality
+module: Chemlib/Thermodynamics/ClausiusInequality.lean
+watched_files:
+- Chemlib/Thermodynamics/ClausiusInequality.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 668c64d5632824b923359f92cad1d80412934ae9
+scope: v0.13.0 upstream 1:1 promotion from FormalChem/Thermodynamics/ClausiusInequality.lean (16 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Formulated in an abstract heat-ledger framework over a single reversibly connected equilibrium component with Kelvin-Planck and ideal Carnot auxiliary premises; mechanical work and reservoir states are not separate state coordinates.
+- Continuous integral-path Clausius and isolated-system statements require the continuous heat history to be attainable as a weak limit of endpoint-preserving finite-contact sequences for every continuous temperature weight.
+provenance:
+  independent_of_author: true
+  review_commit: 668c64d5632824b923359f92cad1d80412934ae9
+audited_declarations_count: 16
+audited_declarations:
+- Chemlib.Thermodynamics.ClausiusInequality.carnot_reference_heat
+- Chemlib.Thermodynamics.ClausiusInequality.reference_compensation
+- Chemlib.Thermodynamics.ClausiusInequality.finite_cycle_clausius
+- Chemlib.Thermodynamics.ClausiusInequality.finite_reversible_cycle_eq_zero
+- Chemlib.Thermodynamics.ClausiusInequality.entropy_difference_reference
+- Chemlib.Thermodynamics.ClausiusInequality.finite_path_clausius
+- Chemlib.Thermodynamics.ClausiusInequality.finite_reversible_iff_entropy_eq
+- Chemlib.Thermodynamics.ClausiusInequality.finite_isolated_entropy_nondecreasing
+- Chemlib.Thermodynamics.ClausiusInequality.finite_isolated_entropy_eq_iff_reversible
+- Chemlib.Thermodynamics.ClausiusInequality.isothermal_path_of_single_exchange
+- Chemlib.Thermodynamics.ClausiusInequality.integral_path_clausius
+- Chemlib.Thermodynamics.ClausiusInequality.integral_cycle_clausius
+- Chemlib.Thermodynamics.ClausiusInequality.integral_reversible_cycle_eq_zero
+- Chemlib.Thermodynamics.ClausiusInequality.isolated_entropy_nondecreasing
+- Chemlib.Thermodynamics.ClausiusInequality.isolated_entropy_eq_iff_reversible
+- Chemlib.Thermodynamics.ClausiusInequality.modelAssumptions_nonempty
+```
+
+### `SA-M5-W20-BendixsonDulac-v1`（Chemlib/Dynamics/BendixsonDulac.lean）
+
+`chemlib v0.13.0` 独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W20-BendixsonDulac-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-BendixsonDulac
+module: Chemlib/Dynamics/BendixsonDulac.lean
+watched_files:
+- Chemlib/Dynamics/BendixsonDulac.lean
+- Chemlib/Dynamics/FirstIntegrals.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 668c64d5632824b923359f92cad1d80412934ae9
+scope: v0.13.0 upstream 1:1 promotion from FormalChem/Dynamics/BendixsonDulac.lean (16 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The general Bendixson, Dulac, and massAction_no_periodicOrbit exclusion theorems are conditional on PlanarRegionGreenModel U, which supplies the Jordan interior and Green formula for periodic orbits of C^1 fields on U; only the rectangle divergence formula is proved internally, while massAction_no_periodicOrbit_of_descent gives an unconditional Lyapunov-descent proof in the open positive quadrant.
+- The omega-limit-set conclusions take the finite-equilibrium PoincareBendixsonTrichotomy F U classification (with compact nonempty omega-limit set inside U) as an explicit hypothesis rather than proving it internally.
+provenance:
+  independent_of_author: true
+  review_commit: 668c64d5632824b923359f92cad1d80412934ae9
+audited_declarations_count: 16
+audited_declarations:
+- Chemlib.Dynamics.BendixsonDulac.divergence_rescale
+- Chemlib.Dynamics.BendixsonDulac.rescaled_fluxDensity_zero
+- Chemlib.Dynamics.BendixsonDulac.fluxDensity_zero
+- Chemlib.Dynamics.BendixsonDulac.rescaled_boundaryFlux_zero
+- Chemlib.Dynamics.BendixsonDulac.boundaryFlux_zero
+- Chemlib.Dynamics.BendixsonDulac.divergence_continuousOn
+- Chemlib.Dynamics.BendixsonDulac.green_rectangle
+- Chemlib.Dynamics.BendixsonDulac.greenInterior_flux_ne_zero
+- Chemlib.Dynamics.BendixsonDulac.bendixson_flux_obstruction
+- Chemlib.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit
+- Chemlib.Dynamics.BendixsonDulac.dulac_no_periodicOrbit
+- Chemlib.Dynamics.BendixsonDulac.massAction_rescaled_divergence
+- Chemlib.Dynamics.BendixsonDulac.massAction_no_periodicOrbit
+- Chemlib.Dynamics.BendixsonDulac.massAction_no_periodicOrbit_of_descent
+- Chemlib.Dynamics.BendixsonDulac.omegaSet_equilibrium_or_connections
+- Chemlib.Dynamics.BendixsonDulac.omegaSet_singleton_of_no_connections
+```
+
+### `SA-M5-W19-LindemannFalloff-v1`（Chemlib/Kinetics/LindemannFalloff.lean）
+
+`chemlib v0.13.0` 独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W19-LindemannFalloff-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-LindemannFalloff
+module: Chemlib/Kinetics/LindemannFalloff.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/LindemannFalloff.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 668c64d5632824b923359f92cad1d80412934ae9
+scope: v0.13.0 upstream 1:1 promotion from FormalChem/Kinetics/LindemannFalloff.lean (25 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Models the constant-bath strong-collision single-intermediate Lindemann mechanism with irreversible product formation and real-valued concentrations (no nonnegativity constraint on A, A*, or P in IsSolution).
+- QSSA product-rate identities hold instantaneously on the stationary-intermediate nullcline rather than bounding transient approximation error; for m > 0 the exact slow relaxation rate is strictly below the QSSA effective rate, and two-mode spectral ordering requires m > 0.
+- high_pressure_tst assumes collisional activation and deactivation share the same Eyring dividing surface, prefactor, and standard-state convention.
+provenance:
+  independent_of_author: true
+  review_commit: 668c64d5632824b923359f92cad1d80412934ae9
+audited_declarations_count: 25
+audited_declarations:
+- Chemlib.Kinetics.LindemannFalloff.mass_conservation
+- Chemlib.Kinetics.LindemannFalloff.qssa_iff
+- Chemlib.Kinetics.LindemannFalloff.qssa_existsUnique
+- Chemlib.Kinetics.LindemannFalloff.effectiveRate_eq
+- Chemlib.Kinetics.LindemannFalloff.qssa_product_flux
+- Chemlib.Kinetics.LindemannFalloff.qssa_product_rate
+- Chemlib.Kinetics.LindemannFalloff.generator_mulVec
+- Chemlib.Kinetics.LindemannFalloff.generator_spectrum
+- Chemlib.Kinetics.LindemannFalloff.eigenvalue_order
+- Chemlib.Kinetics.LindemannFalloff.slow_relative_bounds
+- Chemlib.Kinetics.LindemannFalloff.slow_rate_bounds
+- Chemlib.Kinetics.LindemannFalloff.slow_rate_asymptotic
+- Chemlib.Kinetics.LindemannFalloff.high_pressure_limit
+- Chemlib.Kinetics.LindemannFalloff.high_pressure_limit_normalized
+- Chemlib.Kinetics.LindemannFalloff.high_pressure_tst
+- Chemlib.Kinetics.LindemannFalloff.low_pressure_limit
+- Chemlib.Kinetics.LindemannFalloff.low_pressure_product_flux
+- Chemlib.Kinetics.LindemannFalloff.inverse_plot
+- Chemlib.Kinetics.LindemannFalloff.secant_slope
+- Chemlib.Kinetics.LindemannFalloff.effectiveRate_strictMono
+- Chemlib.Kinetics.LindemannFalloff.effectiveRate_strictConcave
+- Chemlib.Kinetics.LindemannFalloff.half_pressure_iff
+- Chemlib.Kinetics.LindemannFalloff.effectiveRate_hasDerivAt
+- Chemlib.Kinetics.LindemannFalloff.effectiveRate_second_hasDerivAt
+- Chemlib.Kinetics.LindemannFalloff.effectiveRate_derivative_signs
 ```

@@ -16,7 +16,7 @@
 | `Composition` | 5 | 29 | 0 | 5 |
 | `ComputationalChemistry` | 3 | 23 | 0 | 3 |
 | `Dynamics` | 9 | 41 | 0 | 9 |
-| `Electrochemistry` | 17 | 156 | 16 | 17 |
+| `Electrochemistry` | 18 | 160 | 22 | 18 |
 | `EnvironmentalAndGeochemistry` | 2 | 8 | 0 | 2 |
 | `Foundations` | 14 | 34 | 4 | 14 |
 | `Kinetics` | 7 | 53 | 12 | 7 |
@@ -26,11 +26,11 @@
 | `PolymerAndSoftMatter` | 5 | 36 | 8 | 5 |
 | `QuantumChemistry` | 9 | 39 | 0 | 9 |
 | `SpectroscopyAndPhotochemistry` | 12 | 63 | 4 | 12 |
-| `StatisticalMechanics` | 6 | 33 | 2 | 6 |
+| `StatisticalMechanics` | 7 | 43 | 4 | 7 |
 | `Structure` | 3 | 9 | 0 | 3 |
 | `SurfaceAndCatalysis` | 11 | 92 | 12 | 11 |
-| `Thermodynamics` | 17 | 69 | 4 | 17 |
-| 合计 | 150 | 908 | 74 | 150 |
+| `Thermodynamics` | 18 | 76 | 4 | 18 |
+| 合计 | 153 | 929 | 82 | 153 |
 
 ## 域明细
 
@@ -111,6 +111,7 @@
 | [`Chemlib.Electrochemistry.InterfaceKinetics.IsInterfaceKinetics`](../../Chemlib/Electrochemistry/InterfaceKinetics.lean#L52) | `i0_pos`, `f_pos`, `jFwd_pos`, `jRev_pos`, `jFwd_zero`, `jRev_zero`, `detailed_balance_ratio`, `jFwd_strictMono`, `jRev_strictAnti` | — | 0 | [`isInterfaceKinetics_witness`](../../Chemlib/Electrochemistry/InterfaceKinetics.lean#L114) |
 | [`Chemlib.Electrochemistry.ModelAssumptions`](../../Chemlib/Electrochemistry/ButlerVolmer.lean#L82) | `i0`, `alpha`, `f`, `i0_pos`, `alpha_pos`, `alpha_lt_one`, `f_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Electrochemistry/ButlerVolmer.lean#L95) |
 | [`Chemlib.Electrochemistry.NernstEquation.ModelAssumptions`](../../Chemlib/Electrochemistry/NernstEquation.lean#L67) | `E0`, `n`, `n_pos`, `Q`, `Q_pos` | `ThermalState`, `FaradayConstant` | 6 | [`modelAssumptions_nonempty`](../../Chemlib/Electrochemistry/NernstEquation.lean#L413) |
+| [`Chemlib.Electrochemistry.NernstPlanck.ModelAssumptions`](../../Chemlib/Electrochemistry/NernstPlanck.lean#L74) | `z`, `u`, `charged`, `mobility_pos` | `ThermalState`, `FaradayConstant` | 6 | [`model_nonempty`](../../Chemlib/Electrochemistry/NernstPlanck.lean#L91) |
 | [`Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ECParams`](../../Chemlib/Electrochemistry/TafelIdentifiability/ECModel.lean#L34) | `k1p0`, `k1m0`, `kc`, `kcm`, `β1`, `f`, `k1p0_pos`, `k1m0_pos`, `kc_pos`, `kcm_pos`, `β1_pos`, `β1_lt_one`, `f_pos` | — | 0 | [`ecParams_witness`](../../Chemlib/Electrochemistry/TafelIdentifiability/ECModel.lean#L322) |
 | [`Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel.FrumkinParams`](../../Chemlib/Electrochemistry/TafelIdentifiability/FrumkinModel.lean#L38) | `K0`, `g`, `γ`, `f`, `K0_pos`, `g_gt`, `γ_mem`, `f_pos` | — | 0 | [`interactingFrumkinParams`](../../Chemlib/Electrochemistry/TafelIdentifiability/FrumkinModel.lean#L654) |
 | [`Chemlib.Electrochemistry.TafelIdentifiability.ModelAssumptions`](../../Chemlib/Electrochemistry/TafelIdentifiability/Main.lean#L50) | `f`, `c`, `M`, `g`, `f_pos`, `c_pos`, `M_gt_one`, `g_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Electrochemistry/TafelIdentifiability/Main.lean#L710) |
@@ -231,6 +232,7 @@
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
+| [`Chemlib.StatisticalMechanics.BrownianLangevin.ModelAssumptions`](../../Chemlib/StatisticalMechanics/BrownianLangevin.lean#L51) | `k`, `m`, `γ`, `Γ`, `k_pos`, `m_pos`, `γ_pos`, `moment`, `moment_ode`, `equilibrium` | `PositiveTemperature` | 2 | [`model_nonempty`](../../Chemlib/StatisticalMechanics/BrownianLangevin.lean#L68) |
 | [`Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble`](../../Chemlib/StatisticalMechanics/EnsembleCore.lean#L54) | `nonempty`, `summable_weight`, `summable_energy`, `summable_sq` | `DiscreteEnsemble ι` | 0 | [`summableEnsemble_nonempty`](../../Chemlib/StatisticalMechanics/EnsembleCore.lean#L425) |
 | [`Chemlib.StatisticalMechanics.Equipartition.ModelAssumptions`](../../Chemlib/StatisticalMechanics/Equipartition.lean#L81) | `k`, `k_pos`, `c`, `c_pos` | `PositiveTemperature` | 2 | [`modelAssumptions_nonempty`](../../Chemlib/StatisticalMechanics/Equipartition.lean#L89) |
 | [`Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble`](../../Chemlib/StatisticalMechanics/GrandCanonical.lean#L37) | `nonneg`, `supported` | — | 0 | [`isGrandEnsemble_witness`](../../Chemlib/StatisticalMechanics/GrandCanonical.lean#L201) |
@@ -269,6 +271,7 @@
 | [`Chemlib.Thermodynamics.ActivityCoefficients.ModelAssumptions`](../../Chemlib/Thermodynamics/ActivityCoefficients.lean#L148) | `open_domain`, `homogeneous`, `differentiable`, `thermal_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/ActivityCoefficients.lean#L301) |
 | [`Chemlib.Thermodynamics.ActivityKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L141) | `kForward`, `kReverse`, `kForward_pos`, `kReverse_pos`, `activity`, `activity_pos`, `ratio` | — | 0 | [`exchangeActivity`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L270) |
 | [`Chemlib.Thermodynamics.ClapeyronEquation.IdealVapourAt`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L107) | `temperature_pos`, `pressure_pos`, `gasConstant_pos`, `idealGas`, `condensedVolume` | `CoexistenceAt ph p T` | 0 | [`idealVapourAt_witness`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L336) |
+| [`Chemlib.Thermodynamics.ClausiusInequality.ModelAssumptions`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L97) | `reference`, `origin`, `possible`, `compose`, `kelvinPlanck`, `carnot`, `access` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L301) |
 | [`Chemlib.Thermodynamics.EquilibriumReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L204) | `referencePotential`, `exactAffinity` | — | 0 | [`exchangeReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L306) |
 | [`Chemlib.Thermodynamics.FreeEnergyPotential`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L198) | `energy`, `gradient` | — | 0 | [`exchangeFreeEnergy`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L293) |
 | [`Chemlib.Thermodynamics.GibbsDuhem.ExtensiveOn`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L35) | `isOpen`, `smul_mem`, `map_smul` | — | 0 | [`extensiveOn_witness`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L176) |

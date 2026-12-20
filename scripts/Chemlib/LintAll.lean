@@ -20,6 +20,7 @@ import Chemlib.Composition.WiringDiagrams
 import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
 import Chemlib.ComputationalChemistry.NudgedElasticBand
 import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
+import Chemlib.Dynamics.BendixsonDulac
 import Chemlib.Dynamics.DetailedBalance
 import Chemlib.Dynamics.FirstIntegrals
 import Chemlib.Dynamics.Flow
@@ -36,6 +37,7 @@ import Chemlib.Electrochemistry.InterfaceKinetics
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.NernstGuards
+import Chemlib.Electrochemistry.NernstPlanck
 import Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
 import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 import Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds
@@ -71,6 +73,7 @@ import Chemlib.Kinetics.DetailedBalance
 import Chemlib.Kinetics.DiffusionControlled
 import Chemlib.Kinetics.EquilibriumFromKinetics
 import Chemlib.Kinetics.FirstOrderRateLaws
+import Chemlib.Kinetics.LindemannFalloff
 import Chemlib.Kinetics.MassAction
 import Chemlib.Kinetics.Network
 import Chemlib.Kinetics.OpenStoichiometryBridge
@@ -121,6 +124,7 @@ import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 import Chemlib.StatisticalMechanics.All
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.BrownianLangevin
 import Chemlib.StatisticalMechanics.EnsembleBridge
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.Equipartition
@@ -158,6 +162,7 @@ import Chemlib.Thermodynamics.All
 import Chemlib.Thermodynamics.ChemicalEquilibrium
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
+import Chemlib.Thermodynamics.ClausiusInequality
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule
