@@ -49,12 +49,32 @@ def source_checks():
             rejects("cannot read public file Chemlib/A.lean", repo.hygiene)
         with patch.object(Path, "read_bytes", return_value=b"\xff"):
             rejects("invalid UTF-8 in Chemlib/A.lean", repo.hygiene)
-        for marker in ("stage2_catalog_fix", "KT3", "CAT-SURF-001"):
+        scientific = ["standing " + "wa" + "ve", "ba" + "tch adsorption", "Clau" + "de Shannon",
+                      "wa" + "ve-packet", "wa" + "ve equation", "wa" + "ve number",
+                      "ba" + "tch experiment", "ba" + "tch-mode"]
+        with patch.object(Path, "read_bytes", return_value="; ".join(scientific).encode()):
+            repo.hygiene()
+        for term in ("wa" + "ve", "ba" + "tch", "clau" + "de", "g" + "pt", "gem" + "ini",
+                     "plan " + "b+", "tier" + "-0", "sub" + "agent", "orches" + "trator",
+                     "/Us" + "ers/", "/m" + "nt/", "." + "t3"):
+            with patch.object(Path, "read_bytes", return_value=f"-- {term}".encode()):
+                rejects("internal reference", repo.hygiene)
+        for marker in ("sta" + "ge2_catalog_fix", "K" + "T3", "CA" + "T-SURF-001"):
             with patch.object(Path, "read_bytes", return_value=f"-- {marker}".encode()):
                 rejects(marker, repo.hygiene)
 
 
+    with patch.object(repo.tomllib, "loads", return_value={"quality": {
+            "require_zero_bare_mathlib_import": True, "hard_max_file_lines": 1}}):
+        rejects("exceeds hard_max_file_lines", repo.sources)
+
+
 def audit_checks():
+    review = dict(record_id="SA-A-v1", verdict="verified_with_caveats", caveats=["scope"])
+    meta = dict(record_id=review["record_id"], caveats_en=["scope"])
+    rejects("caveats_en mismatch", repo.active_caveats, "A", dict(meta, caveats_en=[]), review)
+    rejects("record_id mismatch", repo.active_caveats, "A", dict(meta, record_id="SA-A-v2"), review)
+
     text = """```yaml
 record_id: SA-A-v2
 entry_id: A

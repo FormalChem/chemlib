@@ -1,131 +1,152 @@
 # Contributing to chemlib
 
-`chemlib` is the strictly audited core of FormalChem. The bar is integrity, not credentials:
-a precise statement with honest assumptions, kernel-checked and independently reviewed. Human
-researchers, Lean formalizers, and AI-assisted contributors meet the exact same bar — there are
-no shortcuts around CI or independent review.
+`chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
+`mathlib` only and importing nothing below it. The current library contains **191 Lean 4
+modules**: **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml),
+containing **3,378 kernel-verified theorems**, plus the shared infrastructure module
+[`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations).
+Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
+`propext`, `Classical.choice`, and `Quot.sound`.
 
-Read [`GOVERNANCE.md`](GOVERNANCE.md) for the ownership model and the seven promotion criteria,
-and [`DECISION_MAKING.md`](DECISION_MAKING.md) for the decision tiers and review requirements.
+The bar is integrity, not credentials: a precise statement with explicit assumptions,
+kernel-checked and independently reviewed. Human researchers, Lean formalizers, and AI-assisted
+contributors are held to the same standard, with no shortcuts around CI or review.
 
-## Two ways to contribute
+Read [`GOVERNANCE.md`](GOVERNANCE.md) for project roles, ownership, and the seven promotion
+criteria; [`DECISION_MAKING.md`](DECISION_MAKING.md) for decision tiers, review requirements, and
+merge authority; and [`CODE_OF_CONDUCT.md`](https://github.com/FormalChem/.github/blob/main/CODE_OF_CONDUCT.md) for participation expectations.
 
-Choosing the right path saves a round trip.
+## Contributor and maintainer responsibilities
 
-### Path A — Incubate in the open platform, then promote (recommended for most work)
+### External contributors
 
-Most new chemistry starts in the open platform
-[`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem), where contribution is
-high-throughput and gated by CI and adversarial rubric review rather than by the full core bar.
-When a module is stable and meets every core criterion, open a promotion PR into `chemlib`.
+An external contributor prepares a clean module and a clear pull request. You are responsible for:
 
-This path fits: new domains still settling their API, results whose dependencies are not yet in
-the core, and anything exploratory. It lets the API stabilize under real use before it becomes a
-pinned public surface that downstream projects depend on.
+- **A clean Lean 4 module.** Follow the repository style and constraints: no `sorry`, `admit`,
+  `axiom`, `native_decide`, `unsafe`, `implemented_by`, `import all`, `@[csimp]`, or `@[extern]`;
+  no bare `import Mathlib`; no imports from `FormalChem/FormalChem` or other external projects.
+  Use targeted `import Mathlib.*` and existing `Chemlib.*` modules only.
+- **Explicit premises for premise-bearing modules.** If the module declares a physical premise
+  structure (for example `*Assumptions`, `*Hypotheses`, `*Premise`, or `*Regularity`), provide a
+  same-file public non-vacuity witness (a zero-argument declaration that constructs or inhabits
+  the structure) and a five-point `## ModelAssumptions` section in the module docstring (see
+  [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)). If the theorems state their
+  hypotheses directly as explicit scalar or predicate assumptions, put those hypotheses in the
+  theorem signatures or reuse [`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
+  instead of adding a boilerplate `ModelAssumptions` wrapper.
+- **Lint coverage.** Run `python3 -B scripts/new_module.py --sync-lintall` to update
+  [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean), or start from a generated
+  skeleton with `python3 -B scripts/new_module.py --scaffold`. `LintAll.lean` must import every
+  module in `Chemlib/` exactly once, in sorted order.
+- **A useful PR description.** State the concise scientific source and references for the
+  result, the assumption boundaries (applicability regime, units, limitations), and disclose any
+  AI-assisted tools used.
 
-### Path B — Direct core PR
+### Maintainers
 
-Open a PR directly against `chemlib` when you are adding a genuinely foundational module, fixing
-a defect in an existing core module, or making a reviewed cross-module API change. Direct core
-PRs carry the full promotion bar from their first review, so they suit focused, well-scoped
-changes whose dependencies already live in the core.
+Maintainers (`@FormalChem/maintainers`; see [`GOVERNANCE.md`](GOVERNANCE.md) and
+[`.github/CODEOWNERS`](.github/CODEOWNERS)) are responsible for:
 
-## The seven-criteria promotion checklist
-
-Every module admitted to the core — by either path — must satisfy all seven criteria in
-[`GOVERNANCE.md`](GOVERNANCE.md#4-promotion-criteria-into-chemlib) **simultaneously**. Verify each
-before opening the PR:
-
-- [ ] **1 — Dual-blind semantic audit.** Two independent heterogeneous model families reviewed the
-  module in clean-room sessions; the joint verdict is `verified_faithful` or
-  `verified_with_caveats` with zero unresolved `needs_revision` and zero `stale`, recorded in
-  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md).
-- [ ] **2 — Kernel and axiom purity.** Zero `sorry`, `admit`, `axiom`, `unsafe`, `implemented_by`,
-  `native_decide`, `import all`, `@[csimp]`, `@[extern]`; every registered declaration is a real
-  `theorem` and passes `scripts/verify_axioms.sh` under `standard_only`
-  (`propext`, `Classical.choice`, `Quot.sound`).
-- [ ] **3 — Downward closure.** Every transitive internal dependency is already in `Chemlib/`;
-  zero imports from the open platform, paper suites, conjectures, or comparator challenges; no
-  bare `import Mathlib`.
-- [ ] **4 — Explicit premises.** Each premise-bearing structure has a same-file zero-argument
-  non-vacuity witness and a five-point `## ModelAssumptions` docstring
-  (see [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)).
-- [ ] **5 — First-principles honesty.** Target laws are derived, not written into a `def` and
-  relabelled; empirical correlations state their applicability window, units, and limitations; the
-  five Stage 1 rubrics pass without `block`.
-- [ ] **6 — Mathlib standard linter.** Builds clean under `weak.linter.mathlibStandardSet = true`
-  with `warningAsError = true`, and passes `lake lint`.
-- [ ] **7 — Full CI and catalog sync.** `lake build`, `lake lint`, `scripts/check_repo.py`
-  (axioms enabled), `scripts/docs_build.py --check`, `scripts/self_test_ci.py`, and
-  `formalization.yaml` all pass on the PR.
+- **Independent dual-blind semantic audit.** Organize two clean-room reviews from distinct model
+  families, neither of them the author's model family, and record the audit in
+  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) and its Chinese mirror
+  [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md).
+- **Catalog, ledger, and release sync.** Synchronize the catalog and derived ledgers (such as
+  [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) and
+  [`catalog/ai_index.json`](catalog/ai_index.json)) after review, and cut annotated release tags
+  (`v*`).
 
 ## Local verification
 
-Run the full check suite before you open a PR. These are the same commands CI runs.
+The repository scripts need Python 3 with PyYAML, and `scripts/check_repo.py` needs a
+full-history checkout of `FormalChem/FormalChem` at `.lake/origin` (or a path set in
+`FORMALCHEM_ORIGIN`). One-time setup:
 
 ```bash
-lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build                         # 136 Chemlib modules, zero warnings
-lake lint                          # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 python3 -B -m pip install pyyaml
-git clone https://github.com/FormalChem/FormalChem.git .lake/origin  # or set FORMALCHEM_ORIGIN
-python3 -B scripts/check_repo.py   # import closure, LintAll 136/136 coverage, axioms, audit replay
+git clone https://github.com/FormalChem/FormalChem.git .lake/origin   # or set FORMALCHEM_ORIGIN
+```
+
+Standard build, lint, and example checks:
+
+```bash
+lake exe cache get               # fetch prebuilt mathlib oleans
+lake build                       # compile all 191 Chemlib modules with zero warnings
+lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
+bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
+```
+
+Development and pre-audit validation (before dual-blind audit records are written):
+
+```bash
+python3 -B scripts/check_repo.py --pre-audit
+```
+
+`--pre-audit` runs source policy, `LintAll` coverage, import closure, kernel axiom checks, the
+public-hygiene scan, and the pre-audit snapshot; it skips the semantic-audit replay.
+
+Full release-level validation (after the dual-blind audit records are in place):
+
+```bash
+python3 -B scripts/check_repo.py
 python3 -B scripts/docs_build.py --check
+python3 -B scripts/export_ai_index.py --check
 python3 -B scripts/self_test_ci.py
 ```
 
-For a single declaration's axiom profile, call `verify_axioms.sh` with its full argument form:
+To inspect the axiom profile of specific declarations, call `verify_axioms.sh` with its full
+argument form:
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only <module> <decl> [<decl> ...]
 ```
 
-`check_repo.py` already runs kernel axiom verification across every registered declaration; do not
-rely on an argument-free or module-omitting invocation.
+`check_repo.py` already runs kernel axiom verification across every registered declaration.
 
-## Conventions
+## Pull request process and scope
 
-- **Assumptions are explicit and lean.** Encode coupled model regimes, balance laws, or shared
-  multi-theorem hypotheses in a structure (`ModelAssumptions` or a domain-specific equivalent)
-  consumed directly by the module's theorems, and document the same restrictions in a five-point
-  `## ModelAssumptions` docstring. For simple scalar positivity hypotheses (`0 < x`), put the
-  hypotheses directly in theorem signatures or reuse `Chemlib.Foundations.Premises` instead of
-  adding a wrapper structure used only by a forwarding `modelAssumptions_bridge`. A physical
-  approximation baked into a definition is invisible and unauditable.
+- **Where changes belong.** Exploratory, domain-specific, or still-evolving work is incubated in
+  [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) and promoted to `chemlib`
+  once it meets all seven criteria in
+  [`GOVERNANCE.md`](GOVERNANCE.md#4-promotion-criteria-into-chemlib). Open a direct PR here for a
+  foundational module, a defect fix in an existing core module, or a reviewed cross-module API
+  change.
+- **Scope.** Keep each PR focused on one change or one module; do not mix unrelated refactors or
+  formatting sweeps. Changes to `GOVERNANCE.md`, `DECISION_MAKING.md`, `CONTRIBUTING.md`, CI
+  workflows, verification scripts, or the pinned toolchain follow the governance process in
+  [`DECISION_MAKING.md`](DECISION_MAKING.md).
+- **Branches and commits.** Work on a descriptive feature or fix branch and never push directly
+  to `main`. Do not commit credentials, private paths, personal data, or large generated files.
+- **PR description.** Follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)
+  and include the scientific source, assumption boundaries, the verification commands you ran,
+  and any AI-assistance disclosure. For upstream promotions, include the source module path and
+  commit SHA in `FormalChem/FormalChem`.
+- **Review and merge.** Every PR receives human review from the path owners in
+  [`.github/CODEOWNERS`](.github/CODEOWNERS), with no automated self-merge. Review follows the
+  decision tiers and lazy-consensus windows in [`DECISION_MAKING.md`](DECISION_MAKING.md). New
+  and promoted core modules also require the independent dual-blind semantic audit recorded in
+  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md).
+- **Conduct.** Be constructive in issues and reviews. Technical disagreements are resolved by
+  evidence — concrete counterexamples, primary references, and kernel-checked Lean output — in
+  line with [`CODE_OF_CONDUCT.md`](https://github.com/FormalChem/.github/blob/main/CODE_OF_CONDUCT.md).
+
+## Naming and style conventions
+
+- **Modules and namespaces.** Place modules at `Chemlib/<Domain>/<Module>.lean` under namespace
+  `Chemlib.<Domain>`, matching existing modules.
 - **Name for reading.** `gibbs_phase_rule_add`, not `thm_3_2_b`.
-- **Prefer reuse to duplication.** If a quantity already exists in `Foundations` or
-  `Thermodynamics`, import it. Duplicated definitions are where chemistry silently diverges.
-- **Register honestly.** Update [`formalization.yaml`](formalization.yaml) with the declarations
-  that actually back each entry; `verified_declarations` must name declarations that live in the
-  entry's own module. Never mark partial work as proved.
-
-## Clean-room review expectations
-
-Dual-blind review is the heart of the core bar, and it has hard procedural requirements:
-
-- **Zero credentials, zero private context.** Reviews run from a clean public checkout with no API
-  keys, tokens, or private paths. Nothing in the tree — code, docs, scripts, or audit records —
-  may contain credentials, internal paths, internal references, or personal data.
-- **Independence.** Each reviewer is distinct from the author and starts from a clean session with
-  no access to the author's scratchpad or the other reviewer's draft verdict. For AI-assisted
-  work, the two reviewing model families are distinct from each other and from the generating one.
-- **Generating a proof is not an audit.** A type-checked proof can still inhabit the wrong
-  statement; the statement needs independent semantic review regardless of who wrote the proof.
-- **Honest ledgers.** Never edit a theorem name in an index to match a claim, and never whitewash
-  or auto-upgrade an unresolved `needs_revision` finding. Fix the chemistry, then re-audit.
-
-## Pull request checklist
-
-- [ ] `lake build` passes with no warnings or errors.
-- [ ] `lake lint` reports zero diagnostics.
-- [ ] `python3 -B scripts/check_repo.py` passes with axioms enabled.
-- [ ] All seven promotion criteria are satisfied and evidenced in the PR body.
-- [ ] `formalization.yaml` updated; indexes regenerated from the catalog, not hand-edited.
-- [ ] `## ModelAssumptions` docstring and non-vacuity witness present for every premise structure.
-- [ ] New statements received independent dual-blind semantic review; the record is registered.
-- [ ] No private paths, credentials, internal references, or personal data anywhere in the tree.
-- [ ] No external Lean library introduced without passing the upstream evaluation and independent
-  reproduction policy.
+- **Reuse before duplication.** Import existing `Chemlib.Foundations.*` or domain definitions
+  rather than re-declaring them.
+- **Assumptions are explicit and lean.** No physical approximation may be hidden inside a
+  `def`. Encode coupled model regimes, balance laws, or shared hypotheses in a typed premise
+  structure consumed directly by the module's theorems, with a non-vacuity witness and a
+  five-point `## ModelAssumptions` docstring; for simple scalar hypotheses such as `0 < x`,
+  state them directly in theorem signatures or reuse `Chemlib.Foundations.Premises`.
+- **Honest status.** Never mark partial or unproved work as proved. Every declaration registered
+  in [`formalization.yaml`](formalization.yaml) must be a real `theorem` living in the entry's
+  own module.
+- **Clean-room hygiene.** Nothing in the tree — code, docs, scripts, or audit records — may
+  contain credentials, private paths, internal references, or personal data.
 
 By contributing you agree that your contributions are licensed under Apache-2.0
 ([`LICENSE`](LICENSE)).

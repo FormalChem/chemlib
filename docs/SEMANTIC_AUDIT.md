@@ -2,19 +2,23 @@
 
 > Bilingual mirror: [中文版](zh-CN/SEMANTIC_AUDIT.md)
 
-This ledger records independent dual-blind semantic audits covering all **175 proved catalog entries** (3,410 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
+<!-- generated:coverage:begin -->
+This ledger records independent dual-blind semantic audits covering all **175 proved catalog entries** (3,378 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
+
+## Coverage Summary
+
+- **Catalog entries audited**: **175 / 175 (100%)** — **100** `verified_faithful`, **75** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
+- **Infrastructure modules audited**: **1 / 1** (`Chemlib/Foundations/Premises.lean`, 12 declarations, `verified_faithful`)
+- **Total audited declarations**: **3,390** (3,378 catalog theorems + 12 shared foundation declarations)
+<!-- generated:coverage:end -->
+
 All historical `v0.5.0` through `v0.10.0` records (anchored through `4e6c6f4b`) remain preserved verbatim below; the `v0.11.0` records (3 promoted bridge modules, 8 new composable-core modules, 2 upgraded physics modules, 3 transitive-closure re-audits anchored at `497cdd1b`, plus 7 Schema v2 historical-caveat refinements anchored at `7f8ee8e2`) carry full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance. Entries whose watched files did not change retain their prior fresh anchor commits under the watched-files freshness protocol.
 
-## Coverage Summary (`v0.16.0`)
-
-- **Latest anchor commit**: `1e67fcfc0fee8e2777ce997646765a3a7f3804fc`
+- **v0.16.0 anchor commit**: `1e67fcfc0fee8e2777ce997646765a3a7f3804fc`
 - **Previous release anchor (`v0.10.0`)**: `4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90`
 - **Migration root (`v0.5.0`)**: `696e092a6e8635726713ac25f0e589c747c655e6` (origin `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, merged at `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`)
 - **Migration module map SHA-256** (`catalog/v05_module_map.json`): `878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
 - **Migration FQN map SHA-256** (`catalog/v05_fqn_map.json`): `693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce`
-- **Catalog entries audited**: **175 / 175 (100%)** — **123** `verified_faithful`, **52** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
-- **Infrastructure modules audited**: **1 / 1** (`Chemlib/Foundations/Premises.lean`, 12 declarations, `verified_faithful`)
-- **Total audited declarations**: **3,422** (3,410 catalog theorems + 12 shared foundation declarations)
 
 ## Audit Records
 

@@ -5,6 +5,8 @@ The English ledger at `docs/ASSUMPTION_LEDGER.md` and its Chinese mirror at
 `docs/zh-CN/ASSUMPTION_LEDGER.md` are both derived from the same structures.
 """
 import argparse
+from collections import Counter
+import tomllib
 from pathlib import Path
 import re
 
@@ -327,10 +329,22 @@ def witness_result(tokens, names, pos_reals=frozenset()):
     return structure_application(tokens, names)
 
 
-def witness(row):
+def quality_settings():
+    path = ROOT / "formalchem.toml"
+    if not path.exists():
+        return True, True
+    quality = tomllib.loads(path.read_text(encoding="utf-8"))["quality"]
+    flags = (quality["require_five_point_model_assumptions_for_core"],
+             quality["require_nonempty_premise_witness"])
+    if not all(type(flag) is bool for flag in flags):
+        raise ValueError("expected boolean premise requirements")
+    return flags
+
+
+def witness(row, require_section=True, require_witness=True):
     source = (ROOT / row["file"]).read_text()
     section = re.search(r"^## ModelAssumptions\s*$(.*?)-/", source, re.M | re.S)
-    if not section or len(re.findall(r"^\s*[-*] \*\*", section[1], re.M)) < 5:
+    if require_section and (not section or len(re.findall(r"^\s*[-*] \*\*", section[1], re.M)) < 5):
         raise ValueError(f"missing five-point ModelAssumptions section in {row['file']}")
     code = strip_comments(source)
     preferred = PREFERRED_WITNESSES.get(row["fqn"])
@@ -345,30 +359,38 @@ def witness(row):
             continue
         if witness_result(result_type(code, match.end()), names):
             return name, code.count("\n", 0, match.start()) + 1
+    if not require_witness:
+        return None, None
     detail = f" ({preferred})" if preferred else ""
     raise ValueError(f"missing public witness for {row['fqn']}{detail}")
 
 
+def witness_link(name, link, line):
+    return f"[`{name}`]({link}{line})" if name else "—"
+
+
 def render():
+    flags = quality_settings()
     structures = Structures()
     lines = ["# Chemlib Assumption Ledger", "",
              "| Structure | Local fields | Extends | Inherited from Premises | Witness |",
              "|---|---|---|---:|---|"]
     for row in sorted(structures.rows, key=lambda r: r["fqn"]):
-        name, line = witness(row)
+        name, line = witness(row, *flags)
         link = "../" + row["file"] + "#L"
         fields = ", ".join(f"`{n}`" for n in row["field_names"]) or "—"
         parents = ", ".join(f"`{n}`" for n in row["extends"]) or "—"
         lines.append(f"| [`{row['fqn']}`]({link}{row['line']}) | {fields} | {parents} | "
-                     f"{structures.inherited(row)} | [`{name}`]({link}{line}) |")
+                     f"{structures.inherited(row)} | {witness_link(name, link, line)} |")
     return "\n".join(lines) + "\n"
 
 
 def render_zh():
+    flags = quality_settings()
     structures = Structures()
     collected = []
     for row in sorted(structures.rows, key=lambda r: r["fqn"]):
-        name, line = witness(row)
+        name, line = witness(row, *flags)
         collected.append((row, name, line, structures.inherited(row)))
     domains = sorted({row["domain"] for row, _n, _l, _i in collected})
     by_domain = {domain: [] for domain in domains}
@@ -385,11 +407,11 @@ def render_zh():
         summary.append(
             f"| `{domain}` | {len(group)} | "
             f"{sum(row['nfields'] for row, _n, _l, _i in group)} | "
-            f"{sum(inherited for _r, _n, _l, inherited in group)} | {len(group)} |")
+            f"{sum(inherited for _r, _n, _l, inherited in group)} | {sum(bool(n) for _, n, _, _ in group)} |")
     summary.append(
         f"| 合计 | {len(collected)} | "
         f"{sum(row['nfields'] for row, _n, _l, _i in collected)} | "
-        f"{sum(inherited for _r, _n, _l, inherited in collected)} | {len(collected)} |")
+        f"{sum(inherited for _r, _n, _l, inherited in collected)} | {sum(bool(n) for _, n, _, _ in collected)} |")
 
     sections = []
     for domain in domains:
@@ -404,7 +426,7 @@ def render_zh():
             parents = ", ".join(f"`{n}`" for n in row["extends"]) or "—"
             block.append(
                 f"| [`{row['fqn']}`]({link}{row['line']}) | {fields} | {parents} | "
-                f"{inherited} | [`{name}`]({link}{line}) |")
+                f"{inherited} | {witness_link(name, link, line)} |")
         sections.append("\n".join(block))
 
     header = "\n".join([
@@ -424,10 +446,65 @@ def render_zh():
     return "\n\n".join([header, "\n".join(summary), "## 域明细", *sections]) + "\n"
 
 
+def coverage_outputs():
+    registry = ROOT / "docs/SEMANTIC_AUDIT.md"
+    if not registry.is_file():
+        return {}
+    import audit
+
+    entries = audit.load((ROOT / "formalization.yaml").read_bytes())["entries"]
+    active = audit.records(registry.read_text(encoding="utf-8"))
+    infra = active["SA-INFRA-Premises"]
+    shared = len(audit.declarations(infra))
+    rows = [active[e["id"]] for e in entries if e["id"] in active]
+    counts = Counter(row["verdict"] for row in rows)
+    stale = sum(row.get("derived_status") == "stale" for row in rows)
+    total = len(entries)
+    reviewed = len(rows)
+    percent = f"{reviewed / total:.0%}" if total else "0%"
+    registered = sum(len(group["declarations"]) for e in entries for group in e["verified_declarations"])
+    audited = sum(len(audit.declarations(row)) for row in rows)
+    verdicts = ("verified_faithful", "verified_with_caveats", "needs_revision", "stale")
+    counts["stale"] = stale
+    begin, end = "<!-- generated:coverage:begin -->", "<!-- generated:coverage:end -->"
+    outputs = {}
+    for zh, path in enumerate((registry, ROOT / "docs/zh-CN/SEMANTIC_AUDIT.md")):
+        text = path.read_bytes().decode("utf-8")
+        if text.count(begin) != 1 or text.count(end) != 1:
+            raise ValueError(f"missing or duplicate coverage markers: {path}")
+        before, rest = text.split(begin)
+        old, after = rest.split(end)
+        if "```" in old or "```" in before:
+            raise ValueError(f"coverage markers must precede audit records: {path}")
+        if zh:
+            breakdown = "、".join(f"**{counts[v]}** 条 `{v}`" for v in verdicts)
+            lines = [
+                f"本台账记录 `FormalChem/chemlib` 全部 **{total} 条 proved 目录条目**（{registered:,} 条登记定理）及 "
+                f"**`Chemlib.Foundations.Premises`** 基础设施模块（{shared} 条共享声明）的独立双盲语义审计结果。",
+                "", "## 覆盖摘要", "",
+                f"- **已审目录条目**：**{reviewed} / {total}（{percent}）**——{breakdown}",
+                f"- **已审基础设施模块**：**1 / 1**（`{infra['module']}`，{shared} 条声明，`{infra['verdict']}`）",
+                f"- **已审声明总数**：**{audited + shared:,}**（{audited:,} 条目录定理 + {shared} 条共享基础前提声明）",
+            ]
+        else:
+            breakdown = ", ".join(f"**{counts[v]}** `{v}`" for v in verdicts)
+            lines = [
+                f"This ledger records independent dual-blind semantic audits covering all **{total} proved catalog entries** "
+                f"({registered:,} registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module "
+                f"({shared} shared declarations) in `FormalChem/chemlib`.",
+                "", "## Coverage Summary", "",
+                f"- **Catalog entries audited**: **{reviewed} / {total} ({percent})** — {breakdown}",
+                f"- **Infrastructure modules audited**: **1 / 1** (`{infra['module']}`, {shared} declarations, `{infra['verdict']}`)",
+                f"- **Total audited declarations**: **{audited + shared:,}** ({audited:,} catalog theorems + {shared} shared foundation declarations)",
+            ]
+        outputs[path] = before + "\n".join([begin, *lines, end]) + after
+    return outputs
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
-    outputs = {LEDGER: render(), ZH_LEDGER: render_zh()}
+    outputs = {LEDGER: render(), ZH_LEDGER: render_zh(), **coverage_outputs()}
     if parser.parse_args().check:
         stale = [path for path, output in outputs.items()
                  if not path.exists() or path.read_bytes() != output.encode("utf-8")]
@@ -438,7 +515,8 @@ def main() -> int:
     else:
         for path, output in outputs.items():
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(output, encoding="utf-8")
+            if not path.exists() or path.read_bytes() != output.encode("utf-8"):
+                path.write_text(output, encoding="utf-8")
     print(f"Assumption ledger: {outputs[LEDGER].count('| [`Chemlib.')} structures")
     print(f"中文前提账目：{outputs[ZH_LEDGER].count('| [`Chemlib.')} 个结构体")
     return 0

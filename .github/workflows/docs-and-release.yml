@@ -46,7 +46,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   release-cache:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -54,6 +54,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -B -m pip install pyyaml
+      - name: Check release versions
+        run: |
+          python3 -B - "${GITHUB_REF_NAME#v}" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          import tomllib
+          import yaml
+
+          for path, parse in (("lakefile.toml", tomllib.loads), ("CITATION.cff", yaml.safe_load)):
+              version = parse(Path(path).read_text(encoding="utf-8"))["version"]
+              if version != sys.argv[1]:
+                  sys.exit(f"{path} version {version!r} differs from tag v{sys.argv[1]}")
+          PYTHON
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 import yaml
 
@@ -107,6 +108,10 @@ def lint_coverage(files, text):
 
 
 def sources():
+    quality = tomllib.loads((ROOT / "formalchem.toml").read_text())["quality"]
+    require(quality["require_zero_bare_mathlib_import"] is True, "bare Mathlib imports must be disabled")
+    limit = quality["hard_max_file_lines"]
+    require(type(limit) is int and limit > 0, "invalid hard_max_file_lines")
     files = sorted(Path("Chemlib").rglob("*.lean"))
     count = lint_coverage(files, LINT.read_text())
     print(f"LintAll: {count}/{len(files)} modules")
@@ -115,7 +120,10 @@ def sources():
     require(not list(lean_tokens(root.read_text())), "root facade must be empty")
     for path in [root, *files]:
         require(not path.is_symlink() and path.resolve().is_relative_to(ROOT), f"unsafe path {path}")
-        source_policy(path, path.read_text())
+        source = path.read_text()
+        if path != root:
+            require(len(source.splitlines()) <= limit, f"{path} exceeds hard_max_file_lines ({limit})")
+        source_policy(path, source)
     modules = module_names(files)
     require("Chemlib.Foundations.Premises" in modules, "missing Premises module")
     return modules
@@ -173,8 +181,7 @@ DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
 
 def check_semantic_metadata(entries):
     path = ROOT / "catalog/semantic_metadata.yaml"
-    if not path.exists():
-        return {}
+    require(path.is_file(), f"missing {path}")
     data = audit.load(path.read_bytes())
     require(isinstance(data, dict) and type(data.get("schema_version")) is int
             and data["schema_version"] == 1, "expected semantic metadata schema 1")
@@ -184,6 +191,7 @@ def check_semantic_metadata(entries):
     for key, item in metadata.items():
         require(isinstance(item, dict) and item.get("derivation_depth") in DEPTHS,
                 f"invalid derivation_depth: {key}")
+        require(nonempty(item.get("record_id")), f"missing record_id: {key}")
         primary = item.get("primary_theorem")
         require(nonempty(primary) and any(primary in group["declarations"]
                 for group in entries[key]["verified_declarations"]), f"invalid primary_theorem: {key}")
@@ -192,6 +200,14 @@ def check_semantic_metadata(entries):
         require(isinstance(caveats, list) and all(nonempty(c) for c in caveats),
                 f"invalid caveats_en: {key}")
     return metadata
+
+
+def active_caveats(key, meta, review):
+    require(review.get("verdict") in audit.VERDICTS, f"invalid active verdict: {key}")
+    require(meta["record_id"] == review["record_id"], f"record_id mismatch: {key}")
+    caveats = review.get("caveats", []) if review["verdict"] == "verified_with_caveats" else []
+    require(meta["caveats_en"] == caveats, f"caveats_en mismatch: {key}")
+    return caveats
 
 
 def catalog():
@@ -230,7 +246,9 @@ INTERNAL = re.compile(
     r"/(?:mnt|home|Users)/|\.(?:t3|formalchem-meta)\b|plan\s+b\+|"
     r"\b(?:mile[s]tone|m[89]|wa[v]e|pil[l]ar|ba[t]ch|tier[-]0|sub[a]gent|"
     r"orches[t]rator|clau[d]e|g[p]t|gem[i]ni)\b", re.I)
-SCIENCE = re.compile(r"\bwa[v]e[ -](?:vector|functions?)\b|"
+SCIENCE = re.compile(r"\bwa[v]e[ -](?:vector|functions?|packets?|equations?|numbers?)\b|"
+                     r"\bstanding[ -]wa[v]e\b|\bclau[d]e Shannon\b|"
+                     r"\bba[t]ch[ -](?:adsorption|experiments?|mode)\b|"
                      r"\bba[t]ch (?:kinetics|reactor|interconverts|uses|with)\b|"
                      r"(?<=closed )ba[t]ch\b|(?<=constant-volume )ba[t]ch\b|"
                      r"(?<=its )ba[t]ch\b", re.I)
@@ -261,7 +279,8 @@ def hygiene():
             if marker:
                 line = text.count("\n", 0, marker.start()) + 1
                 raise ValueError(f"internal reference: {path}:{line}: {marker[0]}")
-        if path.suffix == ".lean" or path.name == "formalization.yaml":
+        if path.suffix == ".lean" or path in {
+                Path("formalization.yaml"), Path("catalog/semantic_metadata.yaml"), Path("catalog/ai_index.json")}:
             text = SCIENCE.sub("", text)
         if path.parent == Path("Chemlib/Electrochemistry/TafelIdentifiability") and path.suffix == ".md":
             text = CREDITS.sub("", text)
@@ -305,7 +324,7 @@ def main():
         entries, groups = catalog()
         targets = ["Chemlib"]
     if not args.verify_only:
-        check_semantic_metadata(entries)
+        metadata = check_semantic_metadata(entries)
         modules = sources()
         hygiene()
     env = None
@@ -317,6 +336,10 @@ def main():
         verify(groups, env, mode, active)
     if not args.verify_only:
         audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit)
+        if not args.pre_audit and not args.allow_missing_audit:
+            reviews = audit.records(Path(audit.REGISTRY).read_text(encoding="utf-8"))
+            for key, meta in metadata.items():
+                active_caveats(key, meta, reviews[key])
 
 
 if __name__ == "__main__":
