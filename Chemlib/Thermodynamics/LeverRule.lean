@@ -23,32 +23,15 @@ the component balances rather than an extra hypothesis. Phase compositions are t
 phase boundary; interfacial effects, finite phase volumes and non-equilibrium splitting are not
 modelled.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (no parent; 6 local fields: dimensionless liquid-phase,
-  vapor-phase, and overall compositions `xL`, `xV`, `x` on a common mole- or mass-fraction basis,
-  together with strict phase separation `hsep : xL < xV` and tie-line enclosure `hxL : xL ≤ x`,
-  `hxV : x ≤ xV`).
-- **Physical idealizations**: Models equilibrium two-phase mass balance at fixed temperature and
-  pressure as a closed linear mixture of two homogeneous bulk phases of known phase-boundary
-  compositions `xL` and `xV` (`leverFractionL`, `leverFractionV`, `overallComposition`,
-  `overallVector`), excluding interfacial excess amounts, finite phase-volume effects, chemical
-  reactions, and non-equilibrium phase splitting.
-- **Validity regime**: Applies across the closed two-phase tie-line interval `x ∈ [xL, xV]` with
-  `xL < xV`, where the dimensionless lever fractions lie in `[0, 1]` and sum to `1`
-  (`modelAssumptions_bridge`); strictly interior compositions `xL < x < xV` yield fractions in
-  `(0, 1)` with opposite-segment ratio `(xV - x) / (x - xL)` (`leverFractionL_pos`,
-  `leverFractionL_lt_one`, `leverFractionV_pos`, `leverFractionV_lt_one`, `leverFraction_ratio`),
-  and because `[0, 1]` bounds on `xL` and `xV` are not hardcoded, the same algebra applies to mole
-  fractions, mass fractions, or specific extensive tie-line coordinates.
-- **Failure modes**: Violating `hsep` with `xL = xV` (as at a critical point or azeotrope) makes
-  `xV - xL = 0`, so division-by-zero totalization evaluates both `leverFractionL` and
-  `leverFractionV` to `0`, breaking `leverFractions_sum`, `leverFractionL_endpoint_liquid`,
-  `leverFractionL_eq_overall` (whenever `x ≠ xV`), `phaseFractions_unique`, and
-  `modelAssumptions_bridge`; violating `hxL` (`x < xL`) or `hxV` (`x > xV`) while `xL < xV` drives
-  one lever fraction below `0` and the other above `1`, breaking the `[0, 1]` bounds in
-  `modelAssumptions_bridge` and the strict interior bounds (`leverFractionL_pos`,
-  `leverFractionL_lt_one`, `leverFractionV_pos`, `leverFractionV_lt_one`).
+- **Physical idealizations**: Two homogeneous phases in equilibrium at fixed temperature and
+  pressure obey a closed material balance with no interfacial excess or chemical reaction.
+- **Validity regime**: Use the same composition basis for both phases and the mixture.
+  When `xL < xV` and `x ∈ [xL, xV]`, the phase fractions lie in `[0, 1]` and sum to one.
+  In the interior their ratio is `(xV - x) / (x - xL)`.
+- **Failure modes**: Coincident endpoints leave the fractions undetermined. Outside the
+  tie line one fraction is negative and the other exceeds one.
 - **Regime-independent results**: `leverFractions_sum`, `leverFractionV_eq_one_sub`,
   `leverFractionL_eq_overall`, `leverFractionV_eq_overall`, `leverFractionL_endpoint_vapour`, and
   `leverFractionL_endpoint_liquid` require only `xV ≠ xL` (holding for all real `x`, including
@@ -80,21 +63,6 @@ def overallComposition (fL xL xV : ℝ) : ℝ := fL * xL + (1 - fL) * xV
 /-- Componentwise composition vector reconstructed from a phase fraction. -/
 def overallVector {n : ℕ} (fL : ℝ) (xL xV : Fin n → ℝ) : Fin n → ℝ :=
   fun i => fL * xL i + (1 - fL) * xV i
-
-/-- Data for a two-phase equilibrium at fixed temperature and pressure. -/
-structure ModelAssumptions where
-  /-- Liquid-phase composition. -/
-  xL : ℝ
-  /-- Vapor-phase composition. -/
-  xV : ℝ
-  /-- Overall composition. -/
-  x : ℝ
-  hsep : xL < xV
-  hxL : xL ≤ x
-  hxV : x ≤ xV
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨0, 1, 1 / 2, one_pos, by norm_num, by norm_num⟩⟩
 
 theorem leverFractions_sum {x xL xV : ℝ} (h : xV ≠ xL) :
     leverFractionL x xL xV + leverFractionV x xL xV = 1 := by
@@ -184,20 +152,6 @@ theorem leverFractionL_eq_amountFraction {x xL xV : ℝ} (h : xL < xV) :
   unfold leverFractionL phaseFractionFromAmounts
   apply (div_eq_iff (sub_ne_zero.mpr h.ne')).mpr
   rw [sub_add_sub_cancel, div_mul_cancel₀ _ (sub_ne_zero.mpr h.ne')]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    leverFractionL M.x M.xL M.xV + leverFractionV M.x M.xL M.xV = 1 ∧
-      0 ≤ leverFractionL M.x M.xL M.xV ∧ leverFractionL M.x M.xL M.xV ≤ 1 ∧
-      0 ≤ leverFractionV M.x M.xL M.xV ∧ leverFractionV M.x M.xL M.xV ≤ 1 ∧
-      overallComposition (leverFractionL M.x M.xL M.xV) M.xL M.xV = M.x ∧
-      leverFractionL M.x M.xL M.xV =
-        phaseFractionFromAmounts (M.xV - M.x) (M.x - M.xL) := by
-  have hsum := leverFractions_sum (x := M.x) M.hsep.ne'
-  have hden := (sub_pos.mpr M.hsep).le
-  have hL : 0 ≤ leverFractionL M.x M.xL M.xV := div_nonneg (sub_nonneg.mpr M.hxV) hden
-  have hV : 0 ≤ leverFractionV M.x M.xL M.xV := div_nonneg (sub_nonneg.mpr M.hxL) hden
-  exact ⟨hsum, hL, by linarith only [hsum, hV], hV, by linarith only [hsum, hL],
-    leverFractionL_eq_overall M.hsep.ne', leverFractionL_eq_amountFraction M.hsep⟩
 
 end
 end Chemlib.Thermodynamics.LeverRule

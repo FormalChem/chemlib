@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.VTModel
 
-open Chemlib.SurfaceAndCatalysis Foundations Filter
+open Chemlib.SurfaceAndCatalysis TafelIdentifiability.Foundations Filter
 open scoped Topology
 
 noncomputable section

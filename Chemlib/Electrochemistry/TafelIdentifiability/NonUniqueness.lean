@@ -33,7 +33,7 @@ when both mechanisms are evaluated at a common point.
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness
 
-open Foundations VHModel ECModel VTModel FrumkinModel MultistepModel Filter
+open TafelIdentifiability.Foundations VHModel ECModel VTModel FrumkinModel MultistepModel Filter
 open Chemlib.SurfaceAndCatalysis
 open scoped Topology
 

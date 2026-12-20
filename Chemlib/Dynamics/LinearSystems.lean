@@ -21,30 +21,10 @@ On each complex generalized eigenspace, the exponential series reduces to a
 polynomial times a scalar exponential. Negative real part gives decay; on the
 imaginary axis a Jordan chain of length two already gives an unbounded orbit.
 
-## ModelAssumptions
+## Scope
 
-- **Dimensions and positivity**: Purely mathematical linear-ODE interface with no physical
-  constants or positivity fields: for a finite index type `n`, `initial : n → ℝ` carries state
-  units `[x]`, time `t : ℝ` carries `[t]`, and `generator : Matrix n n ℝ` carries `[t]⁻¹` (under
-  uniform state units) so `t • generator` is dimensionless.
-- **Model choices**: Finite-dimensional autonomous constant-coefficient linear system
-  `dx/dt = A *ᵥ x` on `ℝⁿ` (`trajectory_hasDerivAt`, `solution_eq_exponential`), analyzed
-  spectrally via scalar extension `complexify A` to `ℂⁿ` (`complexify_exponential`). Time-varying
-  generators, nonlinear perturbations, inhomogeneous forcing, and infinite-dimensional operators
-  are excluded.
-- **Validity window**: No independent dimensionless parameter exists in `ModelAssumptions` because
-  the matrix-exponential solution is globally exact on all of `ℝ` (`modelAssumptions_bridge`,
-  `trajectory_globalForward`); long-time behavior is determined solely by the real parts and Jordan
-  structure of complex eigenvalues (`lyapunovStable_iff_spectrum`,
-  `asymptoticallyStable_iff_spectrum`).
-- **Failure modes**: Any complex eigenvalue of `complexify A` with `z.re ≥ 0` breaks asymptotic
-  stability (`asymptoticallyStable_iff_spectrum`), and any eigenvalue with `z.re > 0` or `z.re = 0`
-  lacking `SemisimpleAt (complexify A) z` breaks Lyapunov stability (`unstable_iff_spectrum`). Even
-  for unstable generators, global existence, uniqueness, semigroup identities, and modal formulas
-  (`fundamental_zero`, `fundamental_add`, `exponential_isUnit`, `trajectory_globalForward`,
-  `solution_eq_exponential`, `modelAssumptions_bridge`, `generalizedEigenvector_trajectory`) still
-  hold unconditionally.
-- **Prerequisite structure**: `ModelAssumptions` (2 local fields; `no parent`).
+The matrix exponential solves the finite-dimensional autonomous system `dx/dt = A *ᵥ x`
+for all real times with a constant real matrix `A`. Stability depends on the spectrum of `A`.
 -/
 
 namespace Chemlib.Dynamics.LinearSystems
@@ -55,13 +35,6 @@ open NormedSpace Filter Set
 open scoped Matrix Topology Matrix.Norms.Operator
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- Data of the autonomous initial-value problem. -/
-structure ModelAssumptions (n : Type*) where
-  /-- Matrix generating the linear flow. -/
-  generator : Matrix n n ℝ
-  /-- State at time zero. -/
-  initial : n → ℝ
 
 /-- The fundamental matrix starts at the identity. -/
 theorem fundamental_zero (A : Matrix n n ℝ) : exp ((0 : ℝ) • A) = 1 := by simp
@@ -102,16 +75,6 @@ theorem solution_eq_exponential (A : Matrix n n ℝ) (x : ℝ → n → ℝ)
     (fun _ => L.lipschitzWith.lipschitzOnWith)
     (fun t => ⟨hx t, trivial⟩) (fun t => ⟨trajectory_hasDerivAt A (x 0) t, trivial⟩)
     (by simp)
-
-omit [DecidableEq n] in
-/-- The model data determine a unique solution on the entire real time line. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions n) :
-    ∃! x : ℝ → n → ℝ, x 0 = m.initial ∧ ∀ t, HasDerivAt x (m.generator *ᵥ x t) t := by
-  classical
-  refine ⟨fun t : ℝ => exp (t • m.generator) *ᵥ m.initial,
-    ⟨by simp, trajectory_hasDerivAt _ _⟩, ?_⟩
-  intro y hy
-  simpa only [hy.1] using solution_eq_exponential _ y hy.2
 
 /-- Complexification of a real generator in its original coordinate basis. -/
 abbrev complexify (A : Matrix n n ℝ) : Matrix n n ℂ := A.map Complex.ofReal
@@ -505,8 +468,5 @@ theorem asymptoticallyStable_iff_spectrum (A : Matrix n n ℝ) :
       exact ⟨hx.1.1, fun s hs => (hx.1.2 s hs.1).mono Icc_subset_Ici_self⟩
 
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) :=
-  ⟨⟨1, fun _ => 1⟩⟩
 
 end Chemlib.Dynamics.LinearSystems

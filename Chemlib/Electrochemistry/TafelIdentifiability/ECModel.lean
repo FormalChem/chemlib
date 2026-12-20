@@ -24,7 +24,7 @@ import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 
-open Foundations Chemlib.SurfaceAndCatalysis Filter
+open TafelIdentifiability.Foundations Chemlib.SurfaceAndCatalysis Filter
 open scoped Topology
 
 noncomputable section

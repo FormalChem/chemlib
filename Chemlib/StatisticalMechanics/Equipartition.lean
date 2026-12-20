@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -20,33 +19,13 @@ contributes half the thermal energy scale to the canonical mean. Summing these
 contributions gives the heat capacities of a monatomic ideal gas, a harmonic
 oscillator, and a classical harmonic crystal. Quantum freeze-out is outside this model.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`); Boltzmann constant `k`
-  (`J·K⁻¹`, `k_pos : 0 < k`) and quadratic energy coefficient `c` (`J·[x]⁻²` for generalized
-  coordinate `x`, `c_pos : 0 < c`). Composite energy definitions also take dimensionless counts
-  `n, N : ℕ` and positive quadratic coefficients `m`, `kappa` (`J·[x]⁻²`).
-- **Model choices**: Independent classical degrees of freedom with purely quadratic energy terms
-  integrated over `ℝ` under the canonical Boltzmann weight `boltzWeight b x = exp (-(b * x^2))`
-  (`dofEnergy`, `dofSumEnergy`). Quantum energy quantization (low-temperature freeze-out),
-  anharmonic couplings, and bounded coordinate domains are excluded.
-- **Validity window**: Physically valid in the classical high-temperature limit (`k * T ≫ ℏ * ω`
-  for harmonic modes), but no quantum frequency scale is parameterized in this module; all
-  formalized equipartition and heat-capacity results hold algebraically for all `k > 0`, `T > 0`,
-  and `c > 0`.
-- **Failure modes**: Taking `c ≤ 0` makes the Gaussian weight non-integrable and breaks
-  `equipartition_per_degree`, `equipartition_dofSum`, and `modelAssumptions_bridge`; anharmonic or
-  quantized spectra likewise break constant heat capacities (`idealGasHeatCapacity`,
-  `harmonicHeatCapacity`, `dulongPetit`). Independently of temperature interpretation, the Gaussian
-  integral identities `gaussZ_eq`, `gaussZ_pos`, `gaussMoment2_eq`, and `gaussMoment2_pos` still
-  hold for any `b > 0`, and `equipartition_per_degree` remains valid individually for each mode
-  with `c i > 0`.
-- **Prerequisite structure**: `ModelAssumptions` (4 local fields; `extends PositiveTemperature`).
+Each independent classical degree of freedom has a positive quadratic energy coefficient.
+The canonical average integrates over the real line at positive absolute temperature.
 -/
 
 namespace Chemlib.StatisticalMechanics.Equipartition
-
-open Chemlib.Foundations.Premises
 
 noncomputable section
 open MeasureTheory Filter
@@ -76,18 +55,6 @@ def harmonicMeanEnergy (k T m kappa : ℝ) : ℝ := dofEnergy k T m + dofEnergy 
 /-- Mean energy of three kinetic and three potential quadratic terms per crystal atom. -/
 def crystalMeanEnergy (N : ℕ) (k T : ℝ) : ℝ :=
   dofSumEnergy k T (6 * N) (fun _ => 1)
-
-/-- Positive Boltzmann constant, absolute temperature, and quadratic coefficient. -/
-structure ModelAssumptions extends PositiveTemperature where
-  /-- Boltzmann constant. -/
-  k : ℝ
-  k_pos : 0 < k
-  /-- Positive coefficient of the quadratic energy. -/
-  c : ℝ
-  c_pos : 0 < c
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{ T := 1, T_pos := one_pos, k := 1, k_pos := one_pos, c := 1, c_pos := one_pos }⟩
 
 /-- Reflection doubles the positive half-line integral, where the Gamma formula applies. -/
 private theorem gaussianMomentIntegral {b q : ℝ} (hb : 0 < b) (hq : -1 < q) :
@@ -189,11 +156,6 @@ theorem dofSumEnergy_nonneg {k T : ℝ} {n : ℕ} (c : Fin n → ℝ) (hk : 0 < 
     (hc : ∀ i, 0 < c i) : 0 ≤ dofSumEnergy k T n c := by
   rw [equipartition_dofSum c hk hT hc]
   positivity
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    dofEnergy M.k M.T M.c = M.k * M.T / 2 ∧ 0 < gaussMoment2 (M.c / (M.k * M.T)) :=
-  ⟨equipartition_per_degree M.k_pos M.T_pos M.c_pos,
-    gaussMoment2_pos (div_pos M.c_pos (mul_pos M.k_pos M.T_pos))⟩
 
 end
 end Chemlib.StatisticalMechanics.Equipartition

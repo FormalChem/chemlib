@@ -25,15 +25,11 @@ isothermal flow of a Newtonian fluid with constant viscosity and positive pressu
 tube length and radius; entrance effects, turbulence, compressibility and non-Newtonian rheology lie
 outside it.
 
-## ModelAssumptions
+## Scope
 
-- **Premise structure**: `ModelAssumptions` requires positive pressure drop `dp`, dynamic
-  viscosity `mu`, tube length `L` and radius `R`.
-- **Physical idealizations**: A Newtonian fluid of constant viscosity obeys no slip at the wall.
-- **Validity regime**: Flow is steady, fully developed, laminar and isothermal in a circular tube.
-- **Failure modes**: Entrance effects, turbulence and variable viscosity can alter the profile.
-- **Regime-independent results**: The wall velocity vanishes and the mean velocity equals half
-  the centreline velocity without positivity hypotheses.
+Steady, fully developed laminar flow in a circular tube assumes a Newtonian fluid with
+constant viscosity and no slip at the wall. The pressure drop, viscosity, length and radius
+are positive.
 -/
 
 namespace Chemlib.ChemicalEngineering.HagenPoiseuille
@@ -59,21 +55,6 @@ noncomputable def meanVelocity (dp mu L R : ℝ) : ℝ := flowRate dp mu L R / (
 the velocity profile. -/
 noncomputable def wallShear (mu dp L R : ℝ) : ℝ :=
   -mu * deriv (velocityProfile dp mu L R) R
-
-/-- Data for fully developed laminar flow in a circular tube. -/
-structure ModelAssumptions where
-  /-- Pressure drop along the tube. -/
-  dp : ℝ
-  dp_pos : 0 < dp
-  /-- Dynamic viscosity of the fluid. -/
-  mu : ℝ
-  mu_pos : 0 < mu
-  /-- Length of the tube. -/
-  L : ℝ
-  L_pos : 0 < L
-  /-- Inner radius of the tube. -/
-  R : ℝ
-  R_pos : 0 < R
 
 private theorem profile_hasDerivAt (dp mu L R r : ℝ) :
     HasDerivAt (velocityProfile dp mu L R) (dp * (-2 * r) / (4 * mu * L)) r := by
@@ -268,23 +249,6 @@ theorem velocityProfile_le_centreline {dp mu L R r : ℝ} (hdp : 0 < dp) (hmu : 
   unfold velocityProfile
   exact div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_left (sub_le_self _ (sq_nonneg r)) hdp.le) (by positivity)
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < velocityProfile M.dp M.mu M.L M.R 0 ∧
-      0 < flowRate M.dp M.mu M.L M.R ∧
-      0 < wallShear M.mu M.dp M.L M.R ∧
-      meanVelocity M.dp M.mu M.L M.R = velocityProfile M.dp M.mu M.L M.R 0 / 2 ∧
-      flowRate M.dp M.mu M.L M.R = Real.pi * M.R ^ 4 * M.dp / (8 * M.mu * M.L) := by
-  obtain ⟨dp, hdp, mu, hmu, L, hL, R, hR⟩ := M
-  refine ⟨?_, ?_, wallShear_pos hdp hmu hL hR, meanVelocity_eq_half_centreline,
-    flowRate_eq_hagenPoiseuille⟩
-  · rw [velocityProfile_centreline]
-    positivity
-  · rw [flowRate_eq_hagenPoiseuille]
-    positivity
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one⟩⟩
 
 end
 end Chemlib.ChemicalEngineering.HagenPoiseuille

@@ -16,17 +16,10 @@ For mixtures the component interaction areas add and the density is shared.
 
 Reference: Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `mu`, `beam`, `mu_pos`,
-  `incident_pos`, `balance`; no parent).
-- **Physical idealizations**: A homogeneous medium removes photons from a narrow beam with no
-  return by scattering.
-- **Validity regime**: Use nonnegative depth, positive incident intensity and positive attenuation
-  for nonnegative optical depth.
-- **Failure modes**: With zero attenuation the beam can stay constant and has no half-value depth.
-- **Regime-independent results**: Successive exponential transmission factors multiply by the
-  exponential addition law.
+A homogeneous absorber removes photons from a narrow beam without scattering them back into it.
+The attenuation law applies at nonnegative depths with positive incident intensity and attenuation.
 -/
 
 namespace Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
@@ -39,16 +32,6 @@ noncomputable section
 /-- Local balance of uncollided photons at physical depths. -/
 def Attenuates (mu : ℝ) (beam : ℝ → ℝ) : Prop :=
   ∀ x, 0 ≤ x → HasDerivAt beam (-mu * beam x) x
-
-/-- A homogeneous absorber with positive attenuation and incident intensity. -/
-structure ModelAssumptions where
-  /-- Linear attenuation coefficient. -/
-  mu : ℝ
-  /-- Uncollided beam intensity as a function of depth. -/
-  beam : ℝ → ℝ
-  mu_pos : 0 < mu
-  incident_pos : 0 < beam 0
-  balance : Attenuates mu beam
 
 /-- The exponential profile realizes the balance law and entrance condition. -/
 theorem exponential_solves_balance {mu : ℝ} (hmu : 0 < mu) (incident : ℝ) :
@@ -216,22 +199,6 @@ theorem multilayer_optical_depth (mu width : ℕ → ℝ) (beam : ℕ → ℝ �
     rw [join n (Nat.lt_succ_self n), intensity_eq_exponential (h n (Nat.lt_succ_self n))
       (hw n (Nat.lt_succ_self n)), prev, Finset.sum_range_succ, neg_add, Real.exp_add, mul_assoc]
 
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    StrictAntiOn m.beam (Ici 0) ∧
-    (∀ x, 0 ≤ x → cdf (expMeasure m.mu) x = 1 - m.beam x / m.beam 0) ∧
-    (∫ x : ℝ, x ∂expMeasure m.mu) = 1 / m.mu :=
-  ⟨intensity_strictAntiOn m.balance m.mu_pos m.incident_pos,
-   fun _ hx => interaction_probability_eq_loss m.balance m.mu_pos m.incident_pos hx,
-   mean_free_path m.mu_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    mu := 1
-    beam := fun x => 1 * Real.exp (-(1 * x))
-    mu_pos := zero_lt_one
-    incident_pos := by simp
-    balance := (exponential_solves_balance zero_lt_one 1).2 }⟩
 
 end Chemlib.NuclearAndRadiochemistry.RadiationAttenuation

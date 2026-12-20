@@ -15,20 +15,11 @@ Arrows relate entire banks of signals. Composition hides a common bank and trace
 hides a bank subject to equality of its input and output. The wire order is the
 order of `Fin.append`, including when one of the banks is empty.
 
-## ModelAssumptions
+## Scope
 
-- **Dimensions and positivity**: A bank of size `m` carries a vector `Fin m → K`. Empty banks
-  are allowed. The field `K` need not be ordered, and signals have no sign restrictions.
-- **Model choices**: Linear relations over a common field describe finite, time-invariant
-  diagrams. Parallel composition uses `Fin.append` order. Feedback equates the two ends of
-  each closed wire.
-- **Validity window**: `eval_elimination` applies to every diagram. For `eval_transfer`,
-  the internal block `D` of the realization must satisfy `IsUnit (1 - D).det`.
-- **Failure modes**: A singular pivot can leave the internal wire equations inconsistent or
-  admit several solutions for a given input. The projected relation still describes all
-  feasible pairs. The transfer formula makes no claim about dynamical stability.
-- **Prerequisite structure**: `ModelAssumptions` has two fields, the diagram `diagram` and the
-  determinant condition `pivot`. The identity on one rational signal supplies a witness.
+Finite linear diagrams over a common field allow empty signal banks and unrestricted signals.
+Elimination applies to every diagram. Transfer extraction requires an invertible internal
+block `1 - D`.
 
 Reference: J. C. Baez and J. Erbele, Categories in control, Theory and
 Applications of Categories 30 (2015), 836–881.
@@ -626,18 +617,6 @@ theorem eval_transfer (g : SFG K m n) (h : IsUnit (1 - (realize g).D).det) :
     eval g = ofMatrix ((realize g).A + (realize g).B * (1 - (realize g).D)⁻¹ * (realize g).C) :=
   (realize g).asFeedback.trans (feedback_ofMatrix _ _ _ _ h)
 
-/-- An ordered finite diagram equipped with the pivot condition for transfer extraction. -/
-structure ModelAssumptions (K : Type*) [Field K] (m n : ℕ) where
-  /-- Diagram with ordered input and output ports. -/
-  diagram : SFG K m n
-  /-- Invertibility condition for solving the internal wire equations. -/
-  pivot : IsUnit (1 - (realize diagram).D).det
-
-theorem modelAssumptions_bridge (H : ModelAssumptions K m n) :
-    eval H.diagram = ofMatrix ((realize H.diagram).A +
-      (realize H.diagram).B * (1 - (realize H.diagram).D)⁻¹ * (realize H.diagram).C) :=
-  eval_transfer H.diagram H.pivot
-
 /-- Arity objects are natural numbers. The field parameter keeps the category
 instance local to the chosen signal space. -/
 def Arity (_K : Type*) := ℕ
@@ -901,12 +880,5 @@ theorem semanticsFunctor_eval (f : SFG K m n) :
 end SFG
 
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℚ 1 1) := by
-  refine ⟨⟨.id 1, ?_⟩⟩
-  let D : Matrix (Fin 0) (Fin 0) ℚ := (realize (SFG.id (K := ℚ) 1)).D
-  change IsUnit (1 - D).det
-  rw [Matrix.det_fin_zero]
-  exact isUnit_one
 
 end Chemlib.Composition.SignalFlowGraphs

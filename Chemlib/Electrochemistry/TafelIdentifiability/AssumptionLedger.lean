@@ -33,7 +33,7 @@ import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
 
-open Foundations VHModel ECModel VTModel FrumkinModel Filter
+open TafelIdentifiability.Foundations VHModel ECModel VTModel FrumkinModel Filter
 open scoped Topology
 
 noncomputable section

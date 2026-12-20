@@ -24,28 +24,10 @@ The overlap matrix uses the bilinear pairing of coefficient rows. Complex conjug
 wave-function normalisation, infinite bases, Pfaffians and numerical evaluation lie outside
 this algebraic model.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Dimensionless orbital-expansion coefficients `psi i j : R` over an
-  arbitrary commutative ring `R` and discrete row index `occupied : Fin n`; no physical dimensions
-  and no positivity hypotheses `*_pos` appear in this algebraic module.
-- **Model choices**: Represents an unnormalized `n`-electron Slater determinant as
-  `(Matrix.of psi).det` for a finite `n × n` basis expansion and defines `overlapMatrix` via the
-  bilinear (unconjugated) row pairing `∑ k, psi i k * phi j k`, excluding complex conjugation,
-  `1 / √(n!)` wavefunction normalization, infinite bases, and numerical evaluation.
-- **Validity window**: No independent dimensionless parameter exists in this module; every
-  statement is an exact algebraic identity over any commutative ring `R` and any finite `n : ℕ`.
-- **Failure modes**: Because `overlapMatrix` uses an unconjugated bilinear pairing,
-  `overlapMatrix_det_eq` does not express Hermitian inner products of complex orbitals; duplicated
-  rows (`slaterDeterminant_duplicate_orbitals`) or a row equal to a linear combination of the
-  remaining rows (`slaterDeterminant_linear_dependent_orbitals`) cause the determinant to vanish
-  (over a general commutative ring with zero divisors, mere nontrivial linear dependence does not
-  force zero determinant). Even for singular or non-orthonormal coefficient matrices, the Leibniz
-  expansion `slaterDeterminant_permutation_expansion`, row antisymmetry
-  `slaterDeterminant_antisymmetry`, Laplace expansions `slaterDeterminant_row_expansion` and
-  `cofactor_column_expansion`, block factorization `slaterDeterminant_block_triangular`, and
-  `modelAssumptions_bridge` still hold identically.
-- **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
+The determinant describes an unnormalized antisymmetric product in a finite orbital basis.
+The overlap matrix uses a bilinear pairing without complex conjugation.
 -/
 
 namespace Chemlib.QuantumChemistry.DeterminantExpansion
@@ -65,13 +47,6 @@ def cofactor {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (i j : Fin (n 
 /-- The overlap matrix between two sets of occupied spin-orbitals. -/
 def overlapMatrix {n : ℕ} (psi phi : Fin n → Fin n → R) : Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j => ∑ k, psi i k * phi j k
-
-/-- Data for an antisymmetrised product of occupied spin-orbitals. -/
-structure ModelAssumptions (n : ℕ) where
-  /-- Square array of orbital values entering the determinant. -/
-  psi : Fin n → Fin n → R
-  /-- Distinguished occupied index. -/
-  occupied : Fin n
 
 /-- Direct specialization of Mathlib’s `Matrix.det_apply` to orbital coefficients. -/
 theorem slaterDeterminant_permutation_expansion {n : ℕ} (psi : Fin n → Fin n → R) :
@@ -169,19 +144,6 @@ theorem slaterDeterminant_linear_dependent_orbitals {n : ℕ} {psi : Fin n → F
   have hdet := Matrix.det_updateRow_sum (Matrix.of psi) i coeff
   rwa [← row_eq, Matrix.updateRow_eq_self, hcoeff, zero_smul] at hdet
 
-/-- Combine the expansion, transpose and scaling rules at the selected occupied orbital. -/
-theorem modelAssumptions_bridge {n : ℕ} (M : ModelAssumptions (R := R) n) :
-    slaterDeterminant M.psi =
-        ∑ sigma : Equiv.Perm (Fin n), sigma.sign • ∏ i, M.psi (sigma i) i ∧
-      slaterDeterminant (fun i j => M.psi j i) = slaterDeterminant M.psi ∧
-      slaterDeterminant (Function.update M.psi M.occupied (fun j => 2 * M.psi M.occupied j)) =
-        2 * slaterDeterminant M.psi := by
-  exact ⟨slaterDeterminant_permutation_expansion M.psi, slaterDeterminant_transpose M.psi,
-    slaterDeterminant_scale_orbital M.psi M.occupied 2⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (R := ℤ) 1) :=
-  ⟨⟨fun _ _ => 1, 0⟩⟩
 
 end Chemlib.QuantumChemistry.DeterminantExpansion

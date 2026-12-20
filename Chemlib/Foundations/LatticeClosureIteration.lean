@@ -16,17 +16,10 @@ Height counts strict inequalities, so a singleton lattice has height zero.
 Qualitative reachability enables a reaction when every reactant is available.
 Siphon contraction checks each reaction producing a retained species.
 
-## ModelAssumptions
+## Scope
 
-- **Premise structure**: `ModelAssumptions` (2 local fields — `monotone`, `heightBound`; no
-  parent).
-- **Physical idealizations**: Availability is Boolean and support iteration ignores amounts and
-  reaction times.
-- **Validity regime**: Monotonicity and a finite bound on strict chain length control iteration
-  from an extremal element.
-- **Failure modes**: An order-reversing map on two elements can alternate indefinitely.
-- **Regime-independent results**: Counting strict steps bounds any increasing chain independently
-  of the reaction interpretation.
+A monotone update on a lattice of bounded height stabilizes when iterated from either
+extremal element. Reaction support records availability without amounts or reaction times.
 -/
 
 namespace Chemlib.Foundations.LatticeClosureIteration
@@ -84,19 +77,6 @@ theorem iterate_bot_eq_lfp (bound : HeightBound α h) (f : α →o α) :
 theorem iterate_top_eq_gfp (bound : HeightBound α h) (f : α →o α) :
     f^[h] ⊤ = f.gfp :=
   iterate_bot_eq_lfp (heightBound_dual bound) f.dual
-
-/-- Hypotheses for applying the finite-height model to an unbundled update. -/
-structure ModelAssumptions (f : α → α) (h : ℕ) : Prop where
-  monotone : Monotone f
-  heightBound : HeightBound α h
-
-/-- Both endpoints of the fixed-point set are obtained with the supplied budget. -/
-theorem modelAssumptions_bridge {f : α → α} (model : ModelAssumptions f h) :
-    IsLeast (fixedPoints f) (f^[h] ⊥) ∧ IsGreatest (fixedPoints f) (f^[h] ⊤) := by
-  let F : α →o α := ⟨f, model.monotone⟩
-  change IsLeast (fixedPoints F) (F^[h] ⊥) ∧ IsGreatest (fixedPoints F) (F^[h] ⊤)
-  rw [iterate_bot_eq_lfp model.heightBound, iterate_top_eq_gfp model.heightBound]
-  exact ⟨F.isLeast_lfp, F.isGreatest_gfp⟩
 
 end FixedPoints
 
@@ -242,8 +222,5 @@ theorem closed_sets_dual_iso :
   exact ⟨fun h => X.property ▸ Z.property ▸ gc.monotone_u h, fun h => gc.monotone_l h⟩
 
 end Polarity
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (id : Set Unit → Set Unit) 1) :=
-  ⟨⟨monotone_id, by simpa using powerset_height_bound Unit⟩⟩
 
 end Chemlib.Foundations.LatticeClosureIteration

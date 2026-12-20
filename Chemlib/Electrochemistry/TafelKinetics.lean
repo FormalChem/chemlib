@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.ButlerVolmer
 import Chemlib.Electrochemistry.InterfaceKinetics
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -32,23 +31,14 @@ coefficient and no mass transport is assumed; multistep mechanisms with a shifti
 rate-determining step, porous electrodes and bubble coverage are excluded, and the current is
 written in arbitrary units so that only dimensionless current ratios are used.
 
-## ModelAssumptions
+## Scope
 
-- **Premise structure**: `ModelAssumptions` extends `ThermalState` and `FaradayConstant` with
-  `i0`, `i0_pos`, `alpha`, `alpha_pos` and `alpha_lt_one`.
-- **Physical idealizations**: One electron is transferred in a single step. Both branches of
-  `bvCurrent` share a positive exchange current and a constant transfer coefficient.
-- **Validity regime**: For positive `F`, `R`, `T` and `0 < alpha < 1`, the anodic limit takes
-  `f * η` to positive infinity with `f = InterfaceKinetics.inverseThermalVoltage 1 F R T`.
-- **Failure modes**: At equilibrium the branches cancel. At negative bias the reverse current
-  dominates. In both cases the net current lacks a physical logarithm.
-- **Regime-independent results**: The factorization of `bvCurrent` is exact at every bias.
-  The forward branch obeys the decade shift law wherever `alpha` and `f` are positive.
+A single electron transfers in one step with positive exchange current and `0 < alpha < 1`.
+For positive `F`, `R` and `T`, the anodic approximation applies as `f * η` tends to positive
+infinity. At equilibrium the two current branches cancel.
 -/
 
 namespace Chemlib.Electrochemistry.TafelKinetics
-
-open Chemlib.Foundations.Premises
 
 noncomputable section
 open Filter Topology
@@ -63,16 +53,6 @@ noncomputable def tafelSlope (alpha f : ℝ) : ℝ := Real.log 10 / (alpha * f)
 
 /-- Exchange current recovered from the intercept of the Tafel line at zero overpotential. -/
 noncomputable def exchangeCurrentFromIntercept (iRef b : ℝ) : ℝ := iRef * Real.exp b
-
-/-- Data for a one-electron single-step electrode reaction. -/
-structure ModelAssumptions extends ThermalState, FaradayConstant where
-  /-- Exchange current. -/
-  i0 : ℝ
-  i0_pos : 0 < i0
-  /-- Anodic transfer coefficient. -/
-  alpha : ℝ
-  alpha_pos : 0 < alpha
-  alpha_lt_one : alpha < 1
 
 private theorem reverse_eq_forward_mul_decay (k0 alpha f eta : ℝ) :
     bvReverse k0 alpha f eta = bvForward k0 alpha f eta * Real.exp (-(f * eta)) := by
@@ -219,36 +199,6 @@ theorem tafelRelativeError_le {k0 alpha f eta eps : ℝ} (hk0 : 0 < k0) (hf : 0 
       Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hthreshold hf.le))
     _ = eps := by
       rw [mul_div_cancel₀ _ hf.ne', one_div, Real.log_inv, neg_neg, Real.exp_log heps]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < tafelSlope M.alpha (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) ∧
-      tafelLog (Chemlib.Electrochemistry.bvForward M.i0 M.alpha
-          (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) 0) 1 = Real.log M.i0 ∧
-      exchangeCurrentFromIntercept 1
-          (tafelLog (Chemlib.Electrochemistry.bvForward M.i0 M.alpha
-            (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) 0) 1) = M.i0 ∧
-      StrictAnti (fun eta =>
-        Chemlib.Electrochemistry.bvReverse M.i0 M.alpha
-          (InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T) eta) := by
-  have hf : 0 < InterfaceKinetics.inverseThermalVoltage 1 M.F M.R M.T :=
-    InterfaceKinetics.inverseThermalVoltage_pos one_pos M.F_pos M.R_pos M.T_pos
-  refine ⟨tafelSlope_pos M.alpha_pos hf, ?_, exchangeCurrentFromIntercept_eq M.i0_pos zero_lt_one,
-    reverse_branch_strictAnti_overpotential M.i0_pos M.alpha_lt_one hf⟩
-  rw [tafelLog_eq_affine M.i0_pos zero_lt_one, div_one, mul_zero, add_zero]
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{
-    i0 := 1
-    alpha := 1 / 2
-    F := 1
-    R := 1
-    T := 1
-    i0_pos := one_pos
-    alpha_pos := by norm_num
-    alpha_lt_one := by norm_num
-    F_pos := one_pos
-    R_pos := one_pos
-    T_pos := one_pos }⟩
 
 end
 end Chemlib.Electrochemistry.TafelKinetics

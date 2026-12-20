@@ -18,18 +18,10 @@ At fixed observation time, diffusive rescaling yields a Gaussian law by the
 central limit theorem. Its density solves the one-dimensional heat equation.
 Reference: S. Chandrasekhar, Rev. Mod. Phys. 15 (1943), 1-89.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `stepLength`, `stepTime`,
-  `length_pos`, `time_pos`; no parent).
-- **Physical idealizations**: An unbiased walker makes independent equal-length steps at fixed
-  intervals.
-- **Validity regime**: Positive length and duration define a diffusive scale. The Gaussian
-  statement uses rescaling at fixed observation time.
-- **Failure modes**: Perfectly correlated steps can give quadratic variance growth in place of
-  additive variance.
-- **Regime-independent results**: Displacement is determined by the positive-step count for each
-  path, independently of its probability law.
+An unbiased walker takes independent steps of fixed positive length at fixed positive intervals.
+The Gaussian limit uses diffusive rescaling at a fixed observation time.
 -/
 
 namespace Chemlib.StatisticalMechanics.RandomWalkDiffusion
@@ -236,29 +228,6 @@ theorem heatKernel_diffusionEquation {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : 
   ring_nf
   simp [Real.sq_sqrt ht.le]
   ring
-
-/-- Physical length and duration of one microscopic step. -/
-structure ModelAssumptions where
-  /-- Distance of a single lattice step. -/
-  stepLength : ℝ
-  /-- Duration of one step. -/
-  stepTime : ℝ
-  length_pos : 0 < stepLength
-  time_pos : 0 < stepTime
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, one_pos, one_pos⟩⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) (n : ℕ) {t : ℝ} (ht : 0 < t) (x : ℝ) :
-    let D := diffusivity m.stepLength m.stepTime
-    0 < D ∧
-      (∫ w, displacement m.stepLength n w ^ 2 ∂pathMeasure) = 2 * D * (n * m.stepTime) ∧
-      deriv (fun s => heatKernel D s x) t = D * deriv (fun y => deriv (heatKernel D t) y) x := by
-  dsimp only
-  have hd : 0 < diffusivity m.stepLength m.stepTime := by
-    rw [diffusivity_eq]
-    exact div_pos (sq_pos_of_pos m.length_pos) (mul_pos (by norm_num) m.time_pos)
-  exact ⟨hd, meanSquareDisplacement_time _ m.time_pos n, heatKernel_diffusionEquation hd ht x⟩
 
 end
 end Chemlib.StatisticalMechanics.RandomWalkDiffusion

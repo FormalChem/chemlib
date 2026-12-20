@@ -16,9 +16,8 @@ any commutative rational algebra, so the weights may themselves be polynomials.
 
 Reference: G. Polya, Acta Mathematica 68 (1937), 145-254.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions C` requires at least one available colour.
 - **Physical idealizations**: Each site receives one colour. The group action identifies
   symmetry-equivalent colourings.
 - **Validity regime**: For finite sites, colours and symmetry group, a constant colouring
@@ -297,21 +296,6 @@ theorem benzene_disubstitution_orbits :
     rw [← h]
     norm_num)
 
-/-- A physically available colour supplies at least one substitution pattern. -/
-structure ModelAssumptions (C : Type*) : Prop where
-  available_colour : Nonempty C
-
-theorem modelAssumptions_bridge [Group G] [Fintype G] [MulAction G X] [Fintype X]
-    [Fintype C] [CommSemiring R] [Algebra ℚ R] (M : ModelAssumptions C) (w : C → R) :
-    (∑ o, orbitWeight G (X := X) w o) =
-      cycleIndex (MulAction.toPermHom G X) (fun n => ∑ c, w c ^ n) ∧
-      0 < Chemlib.Structure.BurnsideOrbits.orbitCount G (X → C) :=
-  ⟨polya_enumeration w,
-    Chemlib.Structure.BurnsideOrbits.orbitCount_pos ⟨fun _ => M.available_colour.some⟩⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) :=
-  ⟨⟨⟨false⟩⟩⟩
 
 end Chemlib.Structure.PolyaEnumeration

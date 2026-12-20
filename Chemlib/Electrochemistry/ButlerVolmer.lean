@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Electrochemistry.ElectrochemicalPotential
+import Chemlib.Kinetics.TransitionStateTheory
 import Chemlib.Meta.Attributes
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.GCongr
@@ -11,18 +13,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Butler–Volmer current and overpotential
 
-## ModelAssumptions
+A single charge-transfer step has a common equilibrium barrier and Eyring prefactor.
+The transition state responds linearly to overpotential. Its effective charge relative to
+the initial state is `-alpha * n` for oxidation and `(1 - alpha) * n` for reduction.
+The common reactive amount per area `Γ` converts each rate constant into a molar flux.
+Multiplying the flux difference by `n F` gives anodic-positive current density.
 
-- **Premise structure**: `ModelAssumptions` records `i0`, `alpha`, `f` and four strict bounds.
-- **Physical idealizations**: One charge-transfer step has a common exchange current in both
-  directions, constant transfer coefficient and no mass-transport limitation.
-- **Validity regime**: The exchange current and inverse thermal voltage are positive,
-  `0 < alpha < 1`, and `f * eta` is dimensionless. The anodic approximation requires
-  `f * eta` large and positive.
-- **Failure modes**: Zero exchange current or zero inverse thermal voltage removes strict
-  monotonicity. A relative error normalized by the forward current requires a nonzero branch.
-- **Regime-independent results**: Cancellation and the derivative at zero are exact for all
-  real parameters. The relative error formula holds at every bias for positive exchange current.
+For positive electrode and thermal parameters, `f = n F / (R T)` is an inverse voltage.
+The physical range is `0 < alpha < 1`, although the factorization holds for all real
+coefficients. The logarithmic slopes use natural logarithms of current magnitudes.
+The limits describe charge-transfer control with fixed activities and no transport losses.
 -/
 
 namespace Chemlib.Electrochemistry
@@ -77,23 +77,6 @@ theorem bv_ratio (kp km alpha f eta : ℝ) :
   rw [mul_div_mul_comm, ← Real.exp_sub]
   congr 2
   ring
-
-/-- Parameters of the single-step current law. -/
-structure ModelAssumptions where
-  /-- Exchange current. -/
-  i0 : ℝ
-  /-- Anodic transfer coefficient. -/
-  alpha : ℝ
-  /-- Inverse thermal voltage. -/
-  f : ℝ
-  i0_pos : 0 < i0
-  alpha_pos : 0 < alpha
-  alpha_lt_one : alpha < 1
-  f_pos : 0 < f
-
-/-- A symmetric barrier with unit exchange current and inverse thermal voltage. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1 / 2, 1, one_pos, by norm_num, by norm_num, one_pos⟩⟩
 
 /-- Net current, positive in the anodic direction. -/
 def bvCurrent (i0 alpha f eta : ℝ) : ℝ :=
@@ -154,15 +137,118 @@ theorem bvCurrent_anodic_rel_error {i0 : ℝ} (hi : 0 < i0) (alpha f eta : ℝ) 
   congr 1
   ring
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    StrictMono (bvCurrent M.i0 M.alpha M.f) ∧
-      (∀ eta, bvCurrent M.i0 M.alpha M.f eta = 0 ↔ eta = 0) ∧
-      HasDerivAt (bvCurrent M.i0 M.alpha M.f) (M.i0 * M.f) 0 ∧
-      ∀ eta, |bvCurrent M.i0 M.alpha M.f eta / bvForward M.i0 M.alpha M.f eta - 1| =
-        Real.exp (-M.f * eta) :=
-  ⟨bvCurrent_strictMono M.i0_pos M.alpha_pos M.alpha_lt_one M.f_pos,
-    fun _ => bvCurrent_eq_zero_iff M.i0_pos M.alpha_pos M.alpha_lt_one M.f_pos,
-    hasDerivAt_bvCurrent_zero _ _ _, bvCurrent_anodic_rel_error M.i0_pos M.alpha M.f⟩
+open Chemlib.Kinetics.TransitionStateTheory (eyringRate)
+open ElectrochemicalPotential (electrochem)
+open Filter Topology
+
+/-- Anodic and cathodic barriers coincide exactly at zero bias. -/
+theorem bv_barriers_eq_iff {n F : ℝ} (hn : 0 < n) (hF : 0 < F) (G alpha eta : ℝ) :
+    electrochem G (-alpha * n) F eta = electrochem G ((1 - alpha) * n) F eta ↔
+      eta = 0 := by
+  rw [← sub_eq_zero, show electrochem G (-alpha * n) F eta -
+      electrochem G ((1 - alpha) * n) F eta = -(n * F) * eta by unfold electrochem; ring]
+  exact mul_eq_zero.trans (or_iff_right (neg_ne_zero.mpr (mul_pos hn hF).ne'))
+
+/-- Electrical work shifts the Eyring exponent by the reduced overpotential. -/
+theorem bv_eyring_shift (trans kB planck R T G a n F eta : ℝ) :
+    eyringRate trans kB planck R T (electrochem G (-a * n) F eta) =
+      eyringRate trans kB planck R T G * Real.exp (a * (n * F / (R * T)) * eta) := by
+  unfold eyringRate electrochem
+  rw [mul_assoc _ (Real.exp _) _, ← Real.exp_add]
+  congr 2
+  ring
+
+/-- Equality of the two Eyring rates characterizes equilibrium for a nonzero prefactor. -/
+theorem bv_eyring_rates_eq_iff {trans kB planck R T n F : ℝ}
+    (hp : 0 < trans * kB / planck * T) (hRT : 0 < R * T) (hn : 0 < n) (hF : 0 < F)
+    (G alpha eta : ℝ) :
+    eyringRate trans kB planck R T (electrochem G (-alpha * n) F eta) =
+      eyringRate trans kB planck R T (electrochem G ((1 - alpha) * n) F eta) ↔
+      eta = 0 := by
+  rw [eyringRate, eyringRate, mul_right_inj' hp.ne', Real.exp_eq_exp, neg_inj,
+    div_left_inj₀ hRT.ne', bv_barriers_eq_iff hn hF]
+
+/-- The one-way equilibrium current density for a reactive amount per area `Γ`. -/
+def bvExchangeCurrent (trans kB planck R T G n F Γ : ℝ) : ℝ :=
+  n * F * Γ * eyringRate trans kB planck R T G
+
+/-- Faradaic current density obtained directly from the two transition-state fluxes. -/
+def bvEyringCurrent (trans kB planck R T G n F Γ alpha eta : ℝ) : ℝ :=
+  n * F * Γ * (eyringRate trans kB planck R T (electrochem G (-alpha * n) F eta) -
+    eyringRate trans kB planck R T (electrochem G ((1 - alpha) * n) F eta))
+
+/-- The single-step law for arbitrary transfer coefficient. -/
+theorem bvEyringCurrent_eq (trans kB planck R T G n F Γ alpha eta : ℝ) :
+    bvEyringCurrent trans kB planck R T G n F Γ alpha eta =
+      bvCurrent (bvExchangeCurrent trans kB planck R T G n F Γ) alpha (n * F / (R * T)) eta := by
+  unfold bvEyringCurrent bvCurrent bvExchangeCurrent bvForward bvReverse
+  have hc := bv_eyring_shift trans kB planck R T G (-(1 - alpha)) n F eta
+  rw [neg_neg] at hc
+  rw [bv_eyring_shift, hc, mul_sub, ← mul_assoc, ← mul_assoc]
+
+/-- Equal sharing of electrical work gives symmetric Butler–Volmer kinetics. -/
+theorem bvEyringCurrent_symmetric (trans kB planck R T G n F Γ eta : ℝ) :
+    bvEyringCurrent trans kB planck R T G n F Γ (1 / 2) eta =
+      bvCurrent (bvExchangeCurrent trans kB planck R T G n F Γ) (1 / 2) (n * F / (R * T)) eta :=
+  bvEyringCurrent_eq ..
+
+/-- With positive reactive loading and prefactor, only zero bias gives zero current. -/
+theorem bvEyringCurrent_eq_zero_iff {trans kB planck R T n F Γ : ℝ}
+    (hp : 0 < trans * kB / planck * T) (hRT : 0 < R * T) (hn : 0 < n) (hF : 0 < F)
+    (hΓ : 0 < Γ) (G alpha eta : ℝ) :
+    bvEyringCurrent trans kB planck R T G n F Γ alpha eta = 0 ↔ eta = 0 := by
+  rw [bvEyringCurrent, mul_eq_zero, or_iff_right (mul_pos (mul_pos hn hF) hΓ).ne',
+    sub_eq_zero, bv_eyring_rates_eq_iff hp hRT hn hF]
+
+/-- Polarization resistance as the limiting ratio of overpotential to current density. -/
+theorem bvCurrent_resistance {i0 n F R T : ℝ} (hi : 0 < i0) (hn : 0 < n) (hF : 0 < F)
+    (hRT : 0 < R * T) (alpha : ℝ) :
+    Tendsto (fun eta => eta / bvCurrent i0 alpha (n * F / (R * T)) eta)
+      (𝓝[≠] 0) (𝓝 (R * T / (n * F * i0))) := by
+  have h := (hasDerivAt_bvCurrent_zero i0 alpha (n * F / (R * T))).tendsto_slope_zero
+  have hp := mul_pos hi (div_pos (mul_pos hn hF) hRT)
+  simpa [smul_eq_mul, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using h.inv₀ hp.ne'
+/-- The dominant exponential determines the logarithmic slope of a difference. -/
+private theorem logSlope_limit {l : Filter ℝ} {i a b : ℝ} (hi : 0 < i)
+    (ht : Tendsto (fun x => Real.exp ((b - a) * x)) l (𝓝 0)) :
+    Tendsto (deriv (fun x => Real.log (i * Real.exp (a * x) - i * Real.exp (b * x))))
+      l (𝓝 a) := by
+  have h := ((ht.const_mul b).const_sub a).div (ht.const_sub 1) (by norm_num)
+  apply Tendsto.congr' _ (by simpa using h)
+  filter_upwards [ht.eventually (gt_mem_nhds zero_lt_one)] with x hx
+  have he : Real.exp (b * x) = Real.exp (a * x) * Real.exp ((b - a) * x) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have hne : 1 - Real.exp ((b - a) * x) ≠ 0 := (sub_pos.mpr hx).ne'
+  have hj : i * Real.exp (a * x) - i * Real.exp (b * x) ≠ 0 := by
+    rw [he, ← mul_assoc, ← mul_one_sub]
+    exact mul_ne_zero (mul_pos hi (Real.exp_pos _)).ne' hne
+  have hd (c : ℝ) := ((hasDerivAt_const_mul (x := x) c).exp.const_mul i)
+  rw [((hd a).fun_sub (hd b) |>.log hj).deriv]
+  dsimp
+  rw [he]
+  field_simp
+
+/-- Natural-log slope of the current magnitude at large positive overpotential. -/
+theorem bvCurrent_anodic_logSlope {i0 f : ℝ} (hi : 0 < i0) (hf : 0 < f) (alpha : ℝ) :
+    Tendsto (deriv (fun eta => Real.log |bvCurrent i0 alpha f eta|)) atTop
+      (𝓝 (alpha * f)) := by
+  simp only [Real.log_abs, bvCurrent, bvForward, bvReverse]
+  apply logSlope_limit hi
+  rw [show -(1 - alpha) * f - alpha * f = -f by ring]
+  exact Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hf))
+
+/-- Natural-log slope of the current magnitude at large negative overpotential. -/
+theorem bvCurrent_cathodic_logSlope {i0 f : ℝ} (hi : 0 < i0) (hf : 0 < f) (alpha : ℝ) :
+    Tendsto (deriv (fun eta => Real.log |bvCurrent i0 alpha f eta|)) atBot
+      (𝓝 (-(1 - alpha) * f)) := by
+  have swap (x y : ℝ) : Real.log |x - y| = Real.log (y - x) := by
+    rw [abs_sub_comm, Real.log_abs]
+  simp only [bvCurrent, swap, bvForward, bvReverse]
+  apply logSlope_limit hi
+  rw [show alpha * f - -(1 - alpha) * f = f by ring]
+  exact Real.tendsto_exp_atBot.comp ((tendsto_const_mul_atBot_of_pos hf).mpr tendsto_id)
 
 end
 end Chemlib.Electrochemistry

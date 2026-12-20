@@ -25,35 +25,15 @@ constant absolute age uncertainty to first order, with the exact difference
 `log((A + dA)/A)/λ` as the nonlinear correction. Reservoir variation, contamination and
 three-parameter reservoir models are excluded.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (6 local fields — `lam`, `lam_pos`, `A0`, `A0_pos`,
-  `A`, `A_pos`; no parent).
-- **Physical idealizations**: A closed reservoir decays exponentially from a known initial
-  activity.
-- **Validity regime**: A measured-to-initial ratio in `(0,1]` gives nonnegative age at positive
-  decay constant.
-- **Failure modes**: A zero activity cannot be reached in finite time from positive initial
-  activity.
-- **Regime-independent results**: The logarithm of a positive activity ratio is the difference of
-  the two logarithms.
+A closed reservoir decays exponentially with a positive decay constant. A measured activity
+between zero (exclusive) and the initial activity (inclusive) gives a nonnegative age.
 -/
 
 namespace Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 
 noncomputable section
-
-/-- Decay data of one closed radiocarbon reservoir. -/
-structure ModelAssumptions where
-  /-- Radioactive decay constant. -/
-  lam : ℝ
-  lam_pos : 0 < lam
-  /-- Initial specific activity. -/
-  A0 : ℝ
-  A0_pos : 0 < A0
-  /-- Measured specific activity. -/
-  A : ℝ
-  A_pos : 0 < A
 
 /-- Specific activity remaining after time `t`. -/
 noncomputable def activity (A0 lam t : ℝ) : ℝ := A0 * Real.exp (-(lam * t))
@@ -234,19 +214,6 @@ theorem age_linear_uncertainty {lam A0 A dA : ℝ} (hA0 : 0 < A0) (hlam : 0 < la
     congr 1
     field_simp
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < activity M.A0 M.lam 0 ∧
-      age M.lam M.A0 (activity M.A0 M.lam 0) = 0 ∧
-      HasDerivAt (age M.lam M.A0) (-(1 / (M.lam * M.A))) M.A ∧
-      |deriv (age M.lam M.A0) M.A| * 1 = 1 / (M.lam * M.A) := by
-  refine ⟨activity_pos M.A0_pos, ?_, age_hasDerivAt M.A0_pos M.lam_pos M.A_pos, ?_⟩
-  · rw [activity_zero, age_zero M.A0_pos]
-  · have h := age_linear_uncertainty M.A0_pos M.lam_pos M.A_pos (by norm_num : (0:ℝ) < 1)
-    exact h.1
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one⟩⟩
 
 end Chemlib.NuclearAndRadiochemistry.RadiocarbonDating

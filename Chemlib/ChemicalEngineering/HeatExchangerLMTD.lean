@@ -22,11 +22,9 @@ The coupled stream balances give the duty and area equations for both flow direc
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (8 local fields — `dT1`, `dT1_pos`, `dT2`, `dT2_pos`,
-  `Q`, `Q_pos`, `U`, `U_pos`; no parent). `CountercurrentBalance` (7 local fields — `U_pos`,
-  `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos`; no parent).
-  `CocurrentBalance` (7 local fields — `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`,
-  `cold_ode`, `driving_pos`; no parent).
+- **Premise structure**: `CountercurrentBalance` (7 local fields — `U_pos`, `Ch_pos`, `Cc_pos`,
+  `A_pos`, `hot_ode`, `cold_ode`, `driving_pos`; no parent). `CocurrentBalance` (7 local fields —
+  `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos`; no parent).
 - **Physical idealizations**: Constant heat capacities and transfer coefficient describe steady
   exchange.
 - **Validity regime**: Both end differences are positive, so their ratio has a real logarithm.
@@ -43,21 +41,6 @@ open Filter Topology
 
 section
 attribute [local instance 2100] PolynormableSpace.continuousSMul
-
-/-- Positive terminal temperature differences, heat duty and overall transfer coefficient. -/
-structure ModelAssumptions where
-  /-- First terminal temperature difference. -/
-  dT1 : ℝ
-  dT1_pos : 0 < dT1
-  /-- Second terminal temperature difference. -/
-  dT2 : ℝ
-  dT2_pos : 0 < dT2
-  /-- Heat duty. -/
-  Q : ℝ
-  Q_pos : 0 < Q
-  /-- Overall heat-transfer coefficient. -/
-  U : ℝ
-  U_pos : 0 < U
 
 /-- Logarithmic mean of two positive terminal temperature differences, with diagonal extension. -/
 noncomputable def logMean (x y : ℝ) : ℝ :=
@@ -279,15 +262,6 @@ theorem requiredArea_strictAntiOn_logMean {Q U : ℝ} (hQ : 0 < Q) (hU : 0 < U) 
     StrictAntiOn (fun L => Q / (U * L)) (Set.Ioi 0) := by
   intro a ha b _ hab
   exact div_lt_div_of_pos_left hQ (mul_pos hU ha) (mul_lt_mul_of_pos_left hab hU)
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < logMean M.dT1 M.dT2 ∧ Real.sqrt (M.dT1 * M.dT2) ≤ logMean M.dT1 M.dT2 ∧
-      logMean M.dT1 M.dT2 ≤ (M.dT1 + M.dT2) / 2 ∧
-      0 < requiredArea M.Q M.U M.dT1 M.dT2 := by
-  have hgeom := geom_le_logMean M.dT1_pos M.dT2_pos
-  have hpos := (Real.sqrt_pos.2 (mul_pos M.dT1_pos M.dT2_pos)).trans_le hgeom
-  exact ⟨hpos, hgeom, logMean_le_arith M.dT1_pos M.dT2_pos,
-    div_pos M.Q_pos (mul_pos M.U_pos hpos)⟩
 
 end
 
@@ -524,9 +498,6 @@ theorem firstPrinciples_lmtd_witness :
     refine ⟨h, by norm_num, by simp only [mul_zero, Real.exp_zero, mul_one]; ring, ?_⟩
     rw [← duty]
     ring
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨2, by norm_num, 1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one⟩⟩
 
 theorem countercurrentBalance_witness :
     ∃ Th Tc, CountercurrentBalance 1 1 2 2 Th Tc ∧ Th 0 = 100 ∧ Tc 0 = 60 := by

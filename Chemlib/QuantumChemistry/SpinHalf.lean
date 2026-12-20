@@ -19,27 +19,10 @@ eigenvalues ±1/2 along each coordinate axis. The Bloch map sends normalised spi
 the unit sphere, with orthogonality corresponding to antipodal points. Relativistic spinors
 and decoherence dynamics are outside the scope of this finite-dimensional model.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Dimensionless two-level quantum formalism (`ℏ = 1` convention)
-  with no positivity fields: `psi : Fin 2 → ℂ` carries dimensionless spinor amplitudes constrained
-  by normalization `pure : IsPureState psi` (`∑ i, Complex.normSq (psi i) = 1`), and `pauli`,
-  `spinOp`, `blochVector`, and `overlap` are dimensionless.
-- **Model choices**: Isolated nonrelativistic spin-1/2 state space `ℂ²` (`spin_state_dimension`)
-  restricted to normalized pure states (`IsPureState`), with spin operators
-  `spinOp k = (1 / 2) • pauli k`. Mixed density matrices (`‖blochVector‖ < 1`), open-system
-  decoherence, orbital degrees of freedom, and relativistic four-component spinors are excluded.
-- **Validity window**: No independent dimensionless parameter exists in this module because the
-  Pauli algebra and Bloch-sphere correspondence are exact for any isolated pure two-level state;
-  physically, the truncation requires couplings to higher states and environmental decoherence to
-  be negligible.
-- **Failure modes**: Dropping `pure : IsPureState psi` (for an unnormalized spinor or mixed state)
-  breaks `blochVector_dot_self`, `modelAssumptions_bridge`, `overlap_normSq_eq_bloch`, and
-  `bloch_orthogonal_iff_antipodal`. Independently of `IsPureState`, all Pauli and spin-operator
-  theorems (`pauli_isHermitian`, `pauli_trace_zero`, `pauli_sq`, `pauli_anticommute`,
-  `pauli_cyclic_commutator`, `spin_half_spectrum`) and `blochVector_third_eq_population_difference`
-  still hold.
-- **Prerequisite structure**: `ModelAssumptions` (2 local fields; `no parent`).
+A normalized two-component spinor describes a pure spin-1/2 state in units of `ħ = 1`.
+Its Bloch vector lies on the unit sphere.
 -/
 
 namespace Chemlib.QuantumChemistry.SpinHalf
@@ -84,12 +67,6 @@ noncomputable def blochVector (psi : Fin 2 → ℂ) : Fin 3 → ℝ :=
 
 /-- Euclidean dot product on `Fin 3 → ℝ`. -/
 noncomputable def dot (u v : Fin 3 → ℝ) : ℝ := ∑ k, u k * v k
-
-/-- Two-component spinor satisfying the pure-state condition. -/
-structure ModelAssumptions where
-  /-- Complex amplitudes of the spinor. -/
-  psi : Fin 2 → ℂ
-  pure : IsPureState psi
 
 /-- Every Pauli matrix is Hermitian. -/
 theorem pauli_isHermitian (k : Fin 3) : (pauli k).IsHermitian := by
@@ -269,13 +246,6 @@ theorem bloch_orthogonal_iff_antipodal {psi phi : Fin 2 → ℂ} (hpsi : IsPureS
     rw [h, dotProduct_neg, hp] at hid
     exact Complex.normSq_eq_zero.mp (by linarith)
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    dot (blochVector M.psi) (blochVector M.psi) = 1 := by
-  exact blochVector_dot_self M.pure
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨![1, 0], by norm_num [IsPureState, Fin.sum_univ_two]⟩⟩
 
 end Chemlib.QuantumChemistry.SpinHalf

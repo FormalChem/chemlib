@@ -22,10 +22,8 @@ are inside the admissible interval but give different coverages. The admissible
 interval specifies where the logarithmic approximation takes values between zero
 and one. As a function of log pressure it is affine and hence weakly concave.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (6 local fields — `K`, `a`, `p`, `K_pos`, `a_pos`,
-  `p_pos`; no parent).
 - **Physical idealizations**: Site strengths are uniformly ranked and each site obeys a local
   Langmuir isotherm.
 - **Validity regime**: For positive spread and pressure the intermediate approximation has
@@ -51,21 +49,6 @@ def meanCoverage (K a p : ℝ) : ℝ := ∫ s in (0 : ℝ)..1, coverage (K * exp
 
 /-- Middle-pressure logarithmic approximation. -/
 def temkinCoverage (K a p : ℝ) : ℝ := log (K * p) / a
-
-/-- Positive strongest-site equilibrium constant, reduced energy range and pressure. -/
-structure ModelAssumptions where
-  /-- Equilibrium constant at the strongest site. -/
-  K : ℝ
-  /-- Spread of adsorption energies in thermal units. -/
-  a : ℝ
-  /-- Gas pressure. -/
-  p : ℝ
-  K_pos : 0 < K
-  a_pos : 0 < a
-  p_pos : 0 < p
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
 
 private lemma min_pos {K a : ℝ} (hK : 0 < K) : 0 < minAffinity K a :=
   mul_pos hK (exp_pos _)
@@ -296,18 +279,6 @@ theorem temkin_logPressure_shape {K a : ℝ} (hK : 0 < K) (ha : 0 < a) :
     simp only [smul_eq_mul]
     apply le_of_eq
     linear_combination (log K / a) * huv
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    meanCoverage M.K M.a M.p ∈ Set.Ioo 0 1 ∧
-      meanCoverage M.K M.a M.p =
-        log ((1 + M.K * M.p) / (1 + minAffinity M.K M.a * M.p)) / M.a ∧
-      |meanCoverage M.K M.a M.p - temkinCoverage M.K M.a M.p| ≤
-        max (M.K * M.p)⁻¹ (minAffinity M.K M.a * M.p) / M.a := by
-  have b := meanCoverage_langmuir_bounds M.K_pos M.a_pos.le M.p_pos
-  exact ⟨⟨(LangmuirIsotherm.coverage_pos (min_pos M.K_pos) M.p_pos).trans_le b.1,
-    b.2.trans_lt (LangmuirIsotherm.coverage_lt_one M.K_pos M.p_pos)⟩,
-    meanCoverage_eq_logRatio M.K_pos M.a_pos M.p_pos.le,
-    intermediate_error_bound M.K_pos M.a_pos M.p_pos⟩
 
 end
 end Chemlib.SurfaceAndCatalysis.TemkinIsotherm
