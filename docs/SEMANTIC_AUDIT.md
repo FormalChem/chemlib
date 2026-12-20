@@ -2,19 +2,19 @@
 
 > Bilingual mirror: [中文版](zh-CN/SEMANTIC_AUDIT.md)
 
-This ledger records independent dual-blind semantic audits covering all **173 proved catalog entries** (3,368 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
+This ledger records independent dual-blind semantic audits covering all **175 proved catalog entries** (3,410 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
 All historical `v0.5.0` through `v0.10.0` records (anchored through `4e6c6f4b`) remain preserved verbatim below; the `v0.11.0` records (3 promoted bridge modules, 8 new composable-core modules, 2 upgraded physics modules, 3 transitive-closure re-audits anchored at `497cdd1b`, plus 7 Schema v2 historical-caveat refinements anchored at `7f8ee8e2`) carry full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance. Entries whose watched files did not change retain their prior fresh anchor commits under the watched-files freshness protocol.
 
-## Coverage Summary (`v0.15.0`)
+## Coverage Summary (`v0.16.0`)
 
-- **Latest anchor commit**: `017589e3b95fe253d558ebf92725c9ad550de8f1`
+- **Latest anchor commit**: `1e67fcfc0fee8e2777ce997646765a3a7f3804fc`
 - **Previous release anchor (`v0.10.0`)**: `4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90`
 - **Migration root (`v0.5.0`)**: `696e092a6e8635726713ac25f0e589c747c655e6` (origin `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, merged at `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`)
 - **Migration module map SHA-256** (`catalog/v05_module_map.json`): `878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
 - **Migration FQN map SHA-256** (`catalog/v05_fqn_map.json`): `693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce`
-- **Catalog entries audited**: **173 / 173 (100%)** — **123** `verified_faithful`, **50** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
+- **Catalog entries audited**: **175 / 175 (100%)** — **123** `verified_faithful`, **52** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
 - **Infrastructure modules audited**: **1 / 1** (`Chemlib/Foundations/Premises.lean`, 12 declarations, `verified_faithful`)
-- **Total audited declarations**: **3,380** (3,368 catalog theorems + 12 shared foundation declarations)
+- **Total audited declarations**: **3,422** (3,410 catalog theorems + 12 shared foundation declarations)
 
 ## Audit Records
 
@@ -28755,4 +28755,119 @@ audited_declarations:
 - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt
 - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front
 - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_nonempty
+```
+
+### `SA-M4-W4-AutomorphismActions-v1` (Chemlib/Structure/AutomorphismActions.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.16.0`.
+
+```yaml
+record_id: SA-M4-W4-AutomorphismActions-v1
+audit_kind: catalog_entry
+entry_id: M4-W4-AutomorphismActions
+module: Chemlib/Structure/AutomorphismActions.lean
+watched_files:
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 1e67fcfc0fee8e2777ce997646765a3a7f3804fc
+scope: v0.16.0 upstream 1:1 promotion from FormalChem/Structure/AutomorphismActions.lean (16 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Graph automorphisms act on the hydrogen-suppressed simple molecular graph and preserve vertex labels only; they do not construct or require three-dimensional spatial molecular symmetries.
+- refinedLabel captures a single one-step neighbourhood refinement (vertex label plus neighbour-label set) rather than iterated colour refinement, proving orbit invariance without its converse.
+- The order-twelve and six-edge-orbit theorems apply to the unlabelled six-cycle bond graph, and refined-label invariance assumes every graph automorphism preserves labels.
+provenance:
+  independent_of_author: true
+  review_commit: 1e67fcfc0fee8e2777ce997646765a3a7f3804fc
+audited_declarations_count: 16
+audited_declarations:
+- Chemlib.Structure.AutomorphismActions.graphAut_mul
+- Chemlib.Structure.AutomorphismActions.mem_edgeSet_map_iff
+- Chemlib.Structure.AutomorphismActions.orbit_card_dvd_group
+- Chemlib.Structure.AutomorphismActions.orbit_eq_of_mem
+- Chemlib.Structure.AutomorphismActions.finRotate_isAut_C6_and_vertexTransitive
+- Chemlib.Structure.AutomorphismActions.refinedLabel_eq_of_mem_orbit
+- Chemlib.Structure.AutomorphismActions.stabilizerChain_index_product
+- Chemlib.Structure.AutomorphismActions.vertexOrbitCount_eq_one_iff_vertexTransitive
+- Chemlib.Structure.AutomorphismActions.edgeOrbitCount_pos
+- Chemlib.Structure.AutomorphismActions.orbitCount_mul_stabilizerChain_index_product
+- Chemlib.Structure.AutomorphismActions.C6_automorphism_card_ge_six
+- Chemlib.Structure.AutomorphismActions.C6_vertexStabilizer_card_mul
+- Chemlib.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve
+- Chemlib.Structure.AutomorphismActions.C6_edgeOrbit_card_eq_six
+- Chemlib.Structure.AutomorphismActions.edgeOrbit_card_dvd_group_and_le
+- Chemlib.Structure.AutomorphismActions.modelAssumptions_nonempty
+```
+
+### `SA-M5-W19-PointGroupOperations-v1` (Chemlib/Structure/PointGroupOperations.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.16.0`.
+
+```yaml
+record_id: SA-M5-W19-PointGroupOperations-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-PointGroupOperations
+module: Chemlib/Structure/PointGroupOperations.lean
+watched_files:
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: 1e67fcfc0fee8e2777ce997646765a3a7f3804fc
+scope: v0.16.0 upstream 1:1 promotion from FormalChem/Structure/PointGroupOperations.lean (26 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Operations are origin-fixing orthogonal matrices with a unit axis vector (Rodrigues rotation, plane reflection, inversion, improper rotation); translations, screw axes, glide planes, and general affine isometries lie outside the model.
+- The spatial symmetry group pointGroup requires each operation to realize a single label-preserving graph automorphism at the given coordinates; vertex positions need not be distinct, so degenerate configurations may admit continuous symmetry groups.
+- The registered theorems establish algebraic identities for point-group operations (composition, orthogonality, determinant, orientation subgroup, trace characters, and powers) rather than classifying three-dimensional point groups or constructing character tables.
+provenance:
+  independent_of_author: true
+  review_commit: 1e67fcfc0fee8e2777ce997646765a3a7f3804fc
+audited_declarations_count: 26
+audited_declarations:
+- Chemlib.Structure.PointGroupOperations.rotation_mul
+- Chemlib.Structure.PointGroupOperations.rotation_orthogonal
+- Chemlib.Structure.PointGroupOperations.det_eq_one_or_neg_one
+- Chemlib.Structure.PointGroupOperations.det_rotation
+- Chemlib.Structure.PointGroupOperations.reflection_orthogonal
+- Chemlib.Structure.PointGroupOperations.det_reflection
+- Chemlib.Structure.PointGroupOperations.inversion_orthogonal
+- Chemlib.Structure.PointGroupOperations.det_inversion
+- Chemlib.Structure.PointGroupOperations.improperRotation_orthogonal
+- Chemlib.Structure.PointGroupOperations.det_improperRotation
+- Chemlib.Structure.PointGroupOperations.orthogonal_preserves_dot
+- Chemlib.Structure.PointGroupOperations.orthogonal_preserves_norm
+- Chemlib.Structure.PointGroupOperations.orthogonal_preserves_distance
+- Chemlib.Structure.PointGroupOperations.inverse_eq_transpose
+- Chemlib.Structure.PointGroupOperations.mem_properRotations
+- Chemlib.Structure.PointGroupOperations.properRotations_normal
+- Chemlib.Structure.PointGroupOperations.properRotations_index
+- Chemlib.Structure.PointGroupOperations.trace_identity
+- Chemlib.Structure.PointGroupOperations.trace_inversion
+- Chemlib.Structure.PointGroupOperations.trace_reflection
+- Chemlib.Structure.PointGroupOperations.trace_rotation
+- Chemlib.Structure.PointGroupOperations.trace_improperRotation
+- Chemlib.Structure.PointGroupOperations.trace_similarity
+- Chemlib.Structure.PointGroupOperations.trace_conjugate
+- Chemlib.Structure.PointGroupOperations.rotation_pow
+- Chemlib.Structure.PointGroupOperations.cyclic_rotation_pow
 ```

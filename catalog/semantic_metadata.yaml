@@ -1317,3 +1317,23 @@ entries:
     reference: C. W. Fetter, Contaminant Hydrogeology, 2nd ed. (1999), Ch. 5
     rationale: The module derives the retarded advection-dispersion equation from a two-phase equilibrium mass balance and proves that the complementary-error-function step profile solves it, together with closed-form arrival-time, retardation, initial-trace, and sharp-front limit results.
     caveats_en: []
+  M4-W4-AutomorphismActions:
+    record_id: SA-M4-W4-AutomorphismActions-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve
+    reference: Dummit and Foote, Abstract Algebra, 3rd ed. (2004); Diestel, Graph Theory, 5th ed. (2017)
+    rationale: Graph-automorphism subgroup construction, edge-set preservation, orbit-stabilizer divisibility, orbit partitioning, and label-invariant orbit refinement; a Schreier stabilizer-chain product and Burnside identity; the six-membered ring has automorphism group of order twelve with vertex and edge orbits of size six.
+    caveats_en:
+    - Graph automorphisms act on the hydrogen-suppressed simple molecular graph and preserve vertex labels only; they do not construct or require three-dimensional spatial molecular symmetries.
+    - refinedLabel captures a single one-step neighbourhood refinement (vertex label plus neighbour-label set) rather than iterated colour refinement, proving orbit invariance without its converse.
+    - The order-twelve and six-edge-orbit theorems apply to the unlabelled six-cycle bond graph, and refined-label invariance assumes every graph automorphism preserves labels.
+  M5-W19-PointGroupOperations:
+    record_id: SA-M5-W19-PointGroupOperations-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Structure.PointGroupOperations.properRotations_index
+    reference: F. A. Cotton, Chemical Applications of Group Theory, 3rd ed. (1990), Ch. 3
+    rationale: Rodrigues formula defines right-handed rotations with composition law and orthogonality; reflections, inversion, and improper rotations are orthogonal with determinants +/-1; proper rotations form a normal subgroup of index one or two; trace formulas match standard character values and are invariant under similarity and orthogonal conjugation.
+    caveats_en:
+    - Operations are origin-fixing orthogonal matrices with a unit axis vector (Rodrigues rotation, plane reflection, inversion, improper rotation); translations, screw axes, glide planes, and general affine isometries lie outside the model.
+    - The spatial symmetry group pointGroup requires each operation to realize a single label-preserving graph automorphism at the given coordinates; vertex positions need not be distinct, so degenerate configurations may admit continuous symmetry groups.
+    - The registered theorems establish algebraic identities for point-group operations (composition, orthogonality, determinant, orientation subgroup, trace characters, and powers) rather than classifying three-dimensional point groups or constructing character tables.
