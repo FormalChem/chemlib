@@ -4899,3 +4899,182 @@ entries:
     - Chemlib.Kinetics.LindemannFalloff.effectiveRate_hasDerivAt
     - Chemlib.Kinetics.LindemannFalloff.effectiveRate_second_hasDerivAt
     - Chemlib.Kinetics.LindemannFalloff.effectiveRate_derivative_signs
+- id: M3-Equivariance
+  title: Rigid-motion symmetries, O(3)-equivariant forces, zero net force and zero
+    net torque
+  domain: ComputationalChemistry
+  kind: core_library
+  path: Chemlib/ComputationalChemistry/Equivariance.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.ComputationalChemistry.Equivariance
+    declarations:
+    - Chemlib.ComputationalChemistry.Equivariance.fderiv_eq_sum_dotProduct
+    - Chemlib.ComputationalChemistry.Equivariance.force_translate
+    - Chemlib.ComputationalChemistry.Equivariance.force_orthogonal_equivariant
+    - Chemlib.ComputationalChemistry.Equivariance.sum_force_eq_zero
+    - Chemlib.ComputationalChemistry.Equivariance.sum_torque_eq_zero_of_SO3
+    - Chemlib.ComputationalChemistry.Equivariance.sum_torque_eq_zero_of_O3
+    - Chemlib.ComputationalChemistry.Equivariance.harmonicPairPotential_witness
+- id: M4-W3-HagenPoiseuille
+  title: Hagen-Poiseuille flow in a circular tube
+  domain: ChemicalEngineering
+  kind: core_library
+  path: Chemlib/ChemicalEngineering/HagenPoiseuille.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.ChemicalEngineering.HagenPoiseuille
+    declarations:
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_zero_at_wall
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_centreline
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_strictAntiOn
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_pos
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_satisfies_radialODE
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_eq_of_radialODE
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_quartic
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_linear_in_pressure
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_strictMono_radius
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_half_centreline
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.wallShear_eq
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.wallShear_pos
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_le_centreline
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.modelAssumptions_nonempty
+- id: M4-W9-PolyaEnumeration
+  title: Polya enumeration theorem and cycle index polynomials
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/PolyaEnumeration.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.PolyaEnumeration
+    declarations:
+    - Chemlib.Structure.PolyaEnumeration.weighted_burnside
+    - Chemlib.Structure.PolyaEnumeration.cycleLength_pos
+    - Chemlib.Structure.PolyaEnumeration.sum_cycleLengths
+    - Chemlib.Structure.PolyaEnumeration.colouringWeight_smul
+    - Chemlib.Structure.PolyaEnumeration.fixedColouring_iff
+    - Chemlib.Structure.PolyaEnumeration.cycleColouring_weight
+    - Chemlib.Structure.PolyaEnumeration.fixedColouring_sum
+    - Chemlib.Structure.PolyaEnumeration.polya_enumeration
+    - Chemlib.Structure.PolyaEnumeration.cycleMonomial_of_partition
+    - Chemlib.Structure.PolyaEnumeration.cycleMonomial_disjointUnion
+    - Chemlib.Structure.PolyaEnumeration.cycleIndex_disjointUnion
+    - Chemlib.Structure.PolyaEnumeration.cycleIndex_uniform
+    - Chemlib.Structure.PolyaEnumeration.cycleIndex_one
+    - Chemlib.Structure.PolyaEnumeration.benzene_fixed_pairs
+    - Chemlib.Structure.PolyaEnumeration.benzene_disubstitution_orbits
+    - Chemlib.Structure.PolyaEnumeration.modelAssumptions_nonempty
+- id: M5-W26-LimitingCurrent
+  title: Diffusion-limited current and the mass-transfer coefficient
+  domain: Electrochemistry
+  kind: core_library
+  path: Chemlib/Electrochemistry/LimitingCurrent.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Electrochemistry.LimitingCurrent
+    declarations:
+    - Chemlib.Electrochemistry.LimitingCurrent.migration_vanishes
+    - Chemlib.Electrochemistry.LimitingCurrent.toFick
+    - Chemlib.Electrochemistry.LimitingCurrent.concentration_profile
+    - Chemlib.Electrochemistry.LimitingCurrent.flux_eq
+    - Chemlib.Electrochemistry.LimitingCurrent.faraday_current
+    - Chemlib.Electrochemistry.LimitingCurrent.current_eq_massTransfer
+    - Chemlib.Electrochemistry.LimitingCurrent.current_eq
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_eq_massTransfer
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_eq
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_eq_current_zero
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_pos
+    - Chemlib.Electrochemistry.LimitingCurrent.le_limiting_iff_surface_nonneg
+    - Chemlib.Electrochemistry.LimitingCurrent.eq_limiting_iff_surface_zero
+    - Chemlib.Electrochemistry.LimitingCurrent.surface_relation
+    - Chemlib.Electrochemistry.LimitingCurrent.isLUB_limitingCurrent
+    - Chemlib.Electrochemistry.LimitingCurrent.isGreatest_limitingCurrent
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_scale_bulk
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_bulk
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_diffusivity
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_strictAntiOn_thickness
+    - Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_hasDerivAt_thickness
+    - Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_eq_surface
+    - Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_nonpos
+    - Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_strictAntiOn
+    - Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot
+- id: M5-W19-GouyChapman
+  title: Gouy-Chapman diffuse layer and Grahame equation
+  domain: Electrochemistry
+  kind: core_library
+  path: Chemlib/Electrochemistry/GouyChapman.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Electrochemistry.GouyChapman
+    declarations:
+    - Chemlib.Electrochemistry.GouyChapman.kappa_eq
+    - Chemlib.Electrochemistry.GouyChapman.kappa_pos
+    - Chemlib.Electrochemistry.GouyChapman.potential_closed_form
+    - Chemlib.Electrochemistry.GouyChapman.potential_one_one
+    - Chemlib.Electrochemistry.GouyChapman.potential_at_wall
+    - Chemlib.Electrochemistry.GouyChapman.half_prefactor_at_wall
+    - Chemlib.Electrochemistry.GouyChapman.potential_hasDerivAt
+    - Chemlib.Electrochemistry.GouyChapman.potential_second_hasDerivAt
+    - Chemlib.Electrochemistry.GouyChapman.potential_tendsto
+    - Chemlib.Electrochemistry.GouyChapman.potential_deriv_tendsto
+    - Chemlib.Electrochemistry.GouyChapman.potential_decay_rate
+    - Chemlib.Electrochemistry.GouyChapman.potential_solves_poissonBoltzmann
+    - Chemlib.Electrochemistry.GouyChapman.grahame
+    - Chemlib.Electrochemistry.GouyChapman.grahame_one_one
+    - Chemlib.Electrochemistry.GouyChapman.surfaceCharge_neg
+    - Chemlib.Electrochemistry.GouyChapman.surfaceCharge_zero
+    - Chemlib.Electrochemistry.GouyChapman.surfaceCharge_eq_zero_iff
+    - Chemlib.Electrochemistry.GouyChapman.surfaceCharge_hasDerivAt
+    - Chemlib.Electrochemistry.GouyChapman.differentialCapacitance_eq
+    - Chemlib.Electrochemistry.GouyChapman.differentialCapacitance_neg
+    - Chemlib.Electrochemistry.GouyChapman.differentialCapacitance_zero
+    - Chemlib.Electrochemistry.GouyChapman.differentialCapacitance_min
+    - Chemlib.Electrochemistry.GouyChapman.differentialCapacitance_eq_min_iff
+- id: M5-W22-EntropyProduction
+  title: Local entropy production and the minimum entropy production principle
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/EntropyProduction.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.EntropyProduction
+    declarations:
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_flux_force
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_quadratic
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_nonneg
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_pos
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_zero_iff
+    - Chemlib.Thermodynamics.EntropyProduction.flux_zero_iff
+    - Chemlib.Thermodynamics.EntropyProduction.clausius_reversible_iff
+    - Chemlib.Thermodynamics.EntropyProduction.form_apply
+    - Chemlib.Thermodynamics.EntropyProduction.form_symmetric
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_add
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_strictConvex
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_hasFDerivAt
+    - Chemlib.Thermodynamics.EntropyProduction.sigma_fderiv_apply
+    - Chemlib.Thermodynamics.EntropyProduction.flux_hasDerivAt
+    - Chemlib.Thermodynamics.EntropyProduction.force_flux_variation
+    - Chemlib.Thermodynamics.EntropyProduction.freeBlock_posDef
+    - Chemlib.Thermodynamics.EntropyProduction.stationary_iff_block
+    - Chemlib.Thermodynamics.EntropyProduction.stationary_excess
+    - Chemlib.Thermodynamics.EntropyProduction.stationary_strict_minimum
+    - Chemlib.Thermodynamics.EntropyProduction.existsUnique_stationary
+    - Chemlib.Thermodynamics.EntropyProduction.minimum_iff_stationary
+    - Chemlib.Thermodynamics.EntropyProduction.existsUnique_minimum
+    - Chemlib.Thermodynamics.EntropyProduction.relaxation_decay
+    - Chemlib.Thermodynamics.EntropyProduction.freeFlux_zero_iff_stationary_state
+    - Chemlib.Thermodynamics.EntropyProduction.steadyField_boundary
+    - Chemlib.Thermodynamics.EntropyProduction.steadyField_stationary
+    - Chemlib.Thermodynamics.EntropyProduction.stationary_field_unique
+    - Chemlib.Thermodynamics.EntropyProduction.field_variation
+    - Chemlib.Thermodynamics.EntropyProduction.field_cross_term_zero
+    - Chemlib.Thermodynamics.EntropyProduction.field_strict_minimum
+    - Chemlib.Thermodynamics.EntropyProduction.field_minimum

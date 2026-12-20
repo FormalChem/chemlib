@@ -12,7 +12,7 @@
 |---|---:|---:|---:|---:|
 | `AnalyticalChemistry` | 3 | 11 | 0 | 3 |
 | `Biochemistry` | 2 | 9 | 0 | 2 |
-| `ChemicalEngineering` | 14 | 126 | 4 | 14 |
+| `ChemicalEngineering` | 15 | 134 | 4 | 15 |
 | `Composition` | 5 | 29 | 0 | 5 |
 | `ComputationalChemistry` | 3 | 23 | 0 | 3 |
 | `Dynamics` | 9 | 41 | 0 | 9 |
@@ -27,10 +27,10 @@
 | `QuantumChemistry` | 9 | 39 | 0 | 9 |
 | `SpectroscopyAndPhotochemistry` | 12 | 63 | 4 | 12 |
 | `StatisticalMechanics` | 7 | 43 | 4 | 7 |
-| `Structure` | 3 | 9 | 0 | 3 |
+| `Structure` | 4 | 10 | 0 | 4 |
 | `SurfaceAndCatalysis` | 11 | 92 | 12 | 11 |
 | `Thermodynamics` | 18 | 76 | 4 | 18 |
-| 合计 | 153 | 929 | 82 | 153 |
+| 合计 | 155 | 938 | 82 | 155 |
 
 ## 域明细
 
@@ -58,6 +58,7 @@
 | [`Chemlib.ChemicalEngineering.FickDiffusion.IsDiluteMobilityTransport`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L77) | `mobility_pos`, `R_pos`, `T_pos`, `thickness_pos`, `left_value`, `right_value`, `concentration_continuous`, `flux_continuous`, `concentration_pos`, `mobility_flux`, `steady` | — | 0 | [`isDiluteMobilityTransport_witness`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L132) |
 | [`Chemlib.ChemicalEngineering.FickDiffusion.ModelAssumptions`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L66) | `diffusivity_pos`, `thickness_pos`, `left_value`, `right_value`, `concentration_continuous`, `flux_continuous`, `fick`, `steady` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L319) |
 | [`Chemlib.ChemicalEngineering.FlashCalculation.ModelAssumptions`](../../Chemlib/ChemicalEngineering/FlashCalculation.lean#L40) | `feed_pos`, `feed_sum`, `ratio_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/FlashCalculation.lean#L350) |
+| [`Chemlib.ChemicalEngineering.HagenPoiseuille.ModelAssumptions`](../../Chemlib/ChemicalEngineering/HagenPoiseuille.lean#L64) | `dp`, `dp_pos`, `mu`, `mu_pos`, `L`, `L_pos`, `R`, `R_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/HagenPoiseuille.lean#L286) |
 | [`Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L307) | `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos` | — | 0 | [`cocurrentBalance_witness`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L536) |
 | [`Chemlib.ChemicalEngineering.HeatExchangerLMTD.CountercurrentBalance`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L297) | `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos` | — | 0 | [`countercurrentBalance_witness`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L531) |
 | [`Chemlib.ChemicalEngineering.HeatExchangerLMTD.ModelAssumptions`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L48) | `dT1`, `dT1_pos`, `dT2`, `dT2_pos`, `Q`, `Q_pos`, `U`, `U_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L528) |
@@ -247,6 +248,7 @@
 | [`Chemlib.Structure.BurnsideOrbits.ModelAssumptions`](../../Chemlib/Structure/BurnsideOrbits.lean#L76) | `nonempty_sites` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Structure/BurnsideOrbits.lean#L289) |
 | [`Chemlib.Structure.ChemicalGraph.LabeledMolecularGraph`](../../Chemlib/Structure/ChemicalGraph.lean#L40) | `graph`, `elem`, `bondOrder`, `formalCharge`, `bondOrder_eq_zero_of_not_mem`, `bondOrder_pos_of_mem` | — | 0 | [`waterGraph`](../../Chemlib/Structure/ChemicalGraph.lean#L276) |
 | [`Chemlib.Structure.DegreeSequences.ModelAssumptions`](../../Chemlib/Structure/DegreeSequences.lean#L669) | `nonincreasing`, `valence_bound` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Structure/DegreeSequences.lean#L687) |
+| [`Chemlib.Structure.PolyaEnumeration.ModelAssumptions`](../../Chemlib/Structure/PolyaEnumeration.lean#L301) | `available_colour` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Structure/PolyaEnumeration.lean#L314) |
 
 ### `SurfaceAndCatalysis`
 
