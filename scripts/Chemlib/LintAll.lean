@@ -23,6 +23,7 @@ import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 import Chemlib.Dynamics.DetailedBalance
 import Chemlib.Dynamics.FirstIntegrals
 import Chemlib.Dynamics.Flow
+import Chemlib.Dynamics.LaSalle
 import Chemlib.Dynamics.LinearSystems
 import Chemlib.Dynamics.LogisticGrowth
 import Chemlib.Dynamics.NagumoTangency
@@ -123,6 +124,7 @@ import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.EnsembleBridge
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.Equipartition
+import Chemlib.StatisticalMechanics.FinsetEnsemble
 import Chemlib.StatisticalMechanics.GrandCanonical
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
@@ -159,6 +161,7 @@ import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule
+import Chemlib.Thermodynamics.HeatCapacityRelations
 import Chemlib.Thermodynamics.IdealSolutionMixing
 import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.Thermodynamics.LeverRule
@@ -166,4 +169,5 @@ import Chemlib.Thermodynamics.MaxwellRelations
 import Chemlib.Thermodynamics.OpenThermodynamics
 import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.StoichiometryBridge
+import Chemlib.Thermodynamics.VanDerWaals
 import Chemlib.Thermodynamics.VanTHoffEquation

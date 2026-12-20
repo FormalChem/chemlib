@@ -4623,3 +4623,128 @@ entries:
     declarations:
     - Chemlib.Meta.Tactics.pressure_mul_volume_dimension
     - Chemlib.Meta.Tactics.scaled_add_value
+- id: M6-W5-FinsetEnsemble
+  title: Finite-set canonical Boltzmann ensembles, Zwanzig/Gibbs-Bogoliubov bounds, and kT conformer averaging
+  domain: StatisticalMechanics
+  kind: core_library
+  path: Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.StatisticalMechanics.FinsetEnsemble
+    declarations:
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.partition_pos
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.weight_pos
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.weight_sum
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.weight_on_shell
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.expectation_const
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.expectation_scale
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.reweight
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.zwanzig
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.gibbs_upper
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.gibbs_bogoliubov
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.variance_nonneg
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.variance_eq_centered
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.partition_hasDerivAt
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.freeEnergy_path_hasDerivAt
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.moment_hasDerivAt_beta
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.partition_hasDerivAt_beta
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.log_partition_hasDerivAt_beta
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.expectation_energy_hasDerivAt_beta
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_pos
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_ratio
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_le_of_energy_le
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_lt_one_of_pos
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.fintypePartition_pos
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.fintypePartition_ge_lowest
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeFreeEnergy_le_energy
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeWeights_sum_one
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeAverage_const
+    - Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeAverage_bounds
+- id: M5-W20-LaSalle
+  title: Lyapunov functions and the LaSalle invariance principle
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/LaSalle.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.LaSalle
+    declarations:
+    - Chemlib.Dynamics.LaSalle.invariantCore_greatest
+    - Chemlib.Dynamics.LaSalle.energy_antitone
+    - Chemlib.Dynamics.LaSalle.sublevel_forwardInvariant
+    - Chemlib.Dynamics.LaSalle.omega_connected
+    - Chemlib.Dynamics.LaSalle.omega_energy_constant
+    - Chemlib.Dynamics.LaSalle.laSalle_invariance
+    - Chemlib.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore
+    - Chemlib.Dynamics.LaSalle.lyapunov_asymptotic_stability
+    - Chemlib.Dynamics.LaSalle.orbit_globalForward
+    - Chemlib.Dynamics.LaSalle.sublevel_asymptoticallyStable
+    - Chemlib.Dynamics.LaSalle.quadratic_positiveDefinite
+    - Chemlib.Dynamics.LaSalle.quadratic_orbitalDerivative
+    - Chemlib.Dynamics.LaSalle.quadratic_orbitalDerivative_neg
+    - Chemlib.Dynamics.LaSalle.quadratic_bounds
+    - Chemlib.Dynamics.LaSalle.quadratic_compact_sublevel
+    - Chemlib.Dynamics.LaSalle.quadratic_confinement
+    - Chemlib.Dynamics.LaSalle.quadratic_exponential_decay
+    - Chemlib.Dynamics.LaSalle.modelAssumptions_nonempty
+- id: M5-W19-HeatCapacityRelations
+  title: Heat capacity relations and the isothermal compressibility identity
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/HeatCapacityRelations.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.HeatCapacityRelations
+    declarations:
+    - Chemlib.Thermodynamics.HeatCapacityRelations.entropy_volume_eq_pressure_temperature
+    - Chemlib.Thermodynamics.HeatCapacityRelations.entropy_isobar_chainRule
+    - Chemlib.Thermodynamics.HeatCapacityRelations.pressure_implicit_partials
+    - Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope
+    - Chemlib.Thermodynamics.HeatCapacityRelations.pressure_temperature_eq_expansion_div_compressibility
+    - Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity
+    - Chemlib.Thermodynamics.HeatCapacityRelations.cv_eq_internalEnergy_partial
+    - Chemlib.Thermodynamics.HeatCapacityRelations.cv_eq_neg_temperature_mul_curvature
+    - Chemlib.Thermodynamics.HeatCapacityRelations.thermal_stability_iff
+    - Chemlib.Thermodynamics.HeatCapacityRelations.mechanical_stability_iff
+    - Chemlib.Thermodynamics.HeatCapacityRelations.cv_le_cp
+    - Chemlib.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio
+    - Chemlib.Thermodynamics.HeatCapacityRelations.one_lt_heatCapacityRatio
+    - Chemlib.Thermodynamics.HeatCapacityRelations.cp_mul_adiabaticCompressibility
+    - Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_pressure
+    - Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_volumeBranch
+    - Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv
+- id: M4-W9-VanDerWaals
+  title: Van der Waals equation, critical point and corresponding states
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/VanDerWaals.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.VanDerWaals
+    declarations:
+    - Chemlib.Thermodynamics.VanDerWaals.pressure_hasDerivAt
+    - Chemlib.Thermodynamics.VanDerWaals.pressure_deriv_hasDerivAt
+    - Chemlib.Thermodynamics.VanDerWaals.isCritical_iff
+    - Chemlib.Thermodynamics.VanDerWaals.existsUnique_criticalPoint
+    - Chemlib.Thermodynamics.VanDerWaals.critical_pressure
+    - Chemlib.Thermodynamics.VanDerWaals.critical_constants_iff
+    - Chemlib.Thermodynamics.VanDerWaals.critical_compressibility
+    - Chemlib.Thermodynamics.VanDerWaals.supercritical_deriv_neg
+    - Chemlib.Thermodynamics.VanDerWaals.supercritical_strictAntiOn
+    - Chemlib.Thermodynamics.VanDerWaals.subcritical_deriv_pos
+    - Chemlib.Thermodynamics.VanDerWaals.subcritical_spinodal_interval
+    - Chemlib.Thermodynamics.VanDerWaals.reducedVolume_gt_third
+    - Chemlib.Thermodynamics.VanDerWaals.corresponding_states_equation
+    - Chemlib.Thermodynamics.VanDerWaals.reducedPressure_eq
+    - Chemlib.Thermodynamics.VanDerWaals.corresponding_states
+    - Chemlib.Thermodynamics.VanDerWaals.modelAssumptions_nonempty
+    - Chemlib.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_volume
+    - Chemlib.Thermodynamics.VanDerWaals.pressure_eq_neg_deriv_helmholtz
+    - Chemlib.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_temp
+    - Chemlib.Thermodynamics.VanDerWaals.helmholtz_legendre_internalEnergy
+    - Chemlib.Thermodynamics.VanDerWaals.vdwInternalEnergy_hasDerivAt_volume
+    - Chemlib.Thermodynamics.VanDerWaals.thermodynamic_internal_pressure

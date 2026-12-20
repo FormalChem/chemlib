@@ -2,19 +2,19 @@
 
 > Bilingual mirror: [中文版](zh-CN/SEMANTIC_AUDIT.md)
 
-This ledger records independent dual-blind semantic audits covering all **153 proved catalog entries** (2,922 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
+This ledger records independent dual-blind semantic audits covering all **157 proved catalog entries** (3,007 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
 All historical `v0.5.0` through `v0.10.0` records (anchored through `4e6c6f4b`) remain preserved verbatim below; the `v0.11.0` records (3 promoted bridge modules, 8 new composable-core modules, 2 upgraded physics modules, 3 transitive-closure re-audits anchored at `497cdd1b`, plus 7 Schema v2 historical-caveat refinements anchored at `7f8ee8e2`) carry full transitive internal import closures, `lakefile.toml` coverage, and Schema v2 caveats/provenance. Entries whose watched files did not change retain their prior fresh anchor commits under the watched-files freshness protocol.
 
-## Coverage Summary (`v0.11.0`)
+## Coverage Summary (`v0.12.0`)
 
-- **Latest anchor commit**: `d9527ef686f27643a0ec15c0626c510d8b817781`
+- **Latest anchor commit**: `e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13`
 - **Previous release anchor (`v0.10.0`)**: `4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90`
 - **Migration root (`v0.5.0`)**: `696e092a6e8635726713ac25f0e589c747c655e6` (origin `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, merged at `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`)
 - **Migration module map SHA-256** (`catalog/v05_module_map.json`): `878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
 - **Migration FQN map SHA-256** (`catalog/v05_fqn_map.json`): `693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce`
-- **Catalog entries audited**: **153 / 153 (100%)** — **117** `verified_faithful`, **36** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
+- **Catalog entries audited**: **157 / 157 (100%)** — **118** `verified_faithful`, **39** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
 - **Infrastructure modules audited**: **1 / 1** (`Chemlib/Foundations/Premises.lean`, 12 declarations, `verified_faithful`)
-- **Total audited declarations**: **2,934** (2,922 catalog theorems + 12 shared foundation declarations)
+- **Total audited declarations**: **3,019** (3,007 catalog theorems + 12 shared foundation declarations)
 
 ## Audit Records
 
@@ -27616,4 +27616,223 @@ audited_declarations:
 - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.field_convergence
 - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.ground_gap
 - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.linear_gap
+```
+
+### `SA-M6-W5-FinsetEnsemble-v1` (Chemlib/StatisticalMechanics/FinsetEnsemble.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.12.0`.
+
+```yaml
+record_id: SA-M6-W5-FinsetEnsemble-v1
+audit_kind: catalog_entry
+entry_id: M6-W5-FinsetEnsemble
+module: Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+watched_files:
+- Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+scope: v0.12.0 new finite-set canonical Boltzmann ensemble, Zwanzig/Gibbs-Bogoliubov bounds, and kT conformer averaging
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- zwanzig omits 0 < β; at β = 0 both sides vanish via Lean's totalized 1 / 0 = 0, so thermodynamic free-energy content requires β > 0.
+- 'Unconditional kT-form declarations (boltzmannWeight_pos, boltzmannWeight_ratio, fintypePartition_pos, fintypePartition_ge_lowest, fintypeWeights_sum_one, fintypeAverage_const, fintypeAverage_bounds) rely on totalized division in -(E i) / kT: at kT = 0 every weight evaluates to 1 rather than the physical zero-temperature limit, and physical interpretation requires kT > 0.'
+provenance:
+  independent_of_author: true
+  review_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+audited_declarations_count: 28
+audited_declarations:
+- Chemlib.StatisticalMechanics.FinsetEnsemble.partition_pos
+- Chemlib.StatisticalMechanics.FinsetEnsemble.weight_pos
+- Chemlib.StatisticalMechanics.FinsetEnsemble.weight_sum
+- Chemlib.StatisticalMechanics.FinsetEnsemble.weight_on_shell
+- Chemlib.StatisticalMechanics.FinsetEnsemble.expectation_const
+- Chemlib.StatisticalMechanics.FinsetEnsemble.expectation_scale
+- Chemlib.StatisticalMechanics.FinsetEnsemble.reweight
+- Chemlib.StatisticalMechanics.FinsetEnsemble.zwanzig
+- Chemlib.StatisticalMechanics.FinsetEnsemble.gibbs_upper
+- Chemlib.StatisticalMechanics.FinsetEnsemble.gibbs_bogoliubov
+- Chemlib.StatisticalMechanics.FinsetEnsemble.variance_nonneg
+- Chemlib.StatisticalMechanics.FinsetEnsemble.variance_eq_centered
+- Chemlib.StatisticalMechanics.FinsetEnsemble.partition_hasDerivAt
+- Chemlib.StatisticalMechanics.FinsetEnsemble.freeEnergy_path_hasDerivAt
+- Chemlib.StatisticalMechanics.FinsetEnsemble.moment_hasDerivAt_beta
+- Chemlib.StatisticalMechanics.FinsetEnsemble.partition_hasDerivAt_beta
+- Chemlib.StatisticalMechanics.FinsetEnsemble.log_partition_hasDerivAt_beta
+- Chemlib.StatisticalMechanics.FinsetEnsemble.expectation_energy_hasDerivAt_beta
+- Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_pos
+- Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_ratio
+- Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_le_of_energy_le
+- Chemlib.StatisticalMechanics.FinsetEnsemble.boltzmannWeight_lt_one_of_pos
+- Chemlib.StatisticalMechanics.FinsetEnsemble.fintypePartition_pos
+- Chemlib.StatisticalMechanics.FinsetEnsemble.fintypePartition_ge_lowest
+- Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeFreeEnergy_le_energy
+- Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeWeights_sum_one
+- Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeAverage_const
+- Chemlib.StatisticalMechanics.FinsetEnsemble.fintypeAverage_bounds
+```
+
+### `SA-M5-W20-LaSalle-v1` (Chemlib/Dynamics/LaSalle.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.12.0`.
+
+```yaml
+record_id: SA-M5-W20-LaSalle-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-LaSalle
+module: Chemlib/Dynamics/LaSalle.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LaSalle.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/Attributes.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+scope: v0.12.0 upstream 1:1 promotion from FormalChem/Dynamics/LaSalle.lean (18 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+audited_declarations_count: 18
+audited_declarations:
+- Chemlib.Dynamics.LaSalle.invariantCore_greatest
+- Chemlib.Dynamics.LaSalle.energy_antitone
+- Chemlib.Dynamics.LaSalle.sublevel_forwardInvariant
+- Chemlib.Dynamics.LaSalle.omega_connected
+- Chemlib.Dynamics.LaSalle.omega_energy_constant
+- Chemlib.Dynamics.LaSalle.laSalle_invariance
+- Chemlib.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore
+- Chemlib.Dynamics.LaSalle.lyapunov_asymptotic_stability
+- Chemlib.Dynamics.LaSalle.orbit_globalForward
+- Chemlib.Dynamics.LaSalle.sublevel_asymptoticallyStable
+- Chemlib.Dynamics.LaSalle.quadratic_positiveDefinite
+- Chemlib.Dynamics.LaSalle.quadratic_orbitalDerivative
+- Chemlib.Dynamics.LaSalle.quadratic_orbitalDerivative_neg
+- Chemlib.Dynamics.LaSalle.quadratic_bounds
+- Chemlib.Dynamics.LaSalle.quadratic_compact_sublevel
+- Chemlib.Dynamics.LaSalle.quadratic_confinement
+- Chemlib.Dynamics.LaSalle.quadratic_exponential_decay
+- Chemlib.Dynamics.LaSalle.modelAssumptions_nonempty
+```
+
+### `SA-M5-W19-HeatCapacityRelations-v1` (Chemlib/Thermodynamics/HeatCapacityRelations.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.12.0`.
+
+```yaml
+record_id: SA-M5-W19-HeatCapacityRelations-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-HeatCapacityRelations
+module: Chemlib/Thermodynamics/HeatCapacityRelations.lean
+watched_files:
+- Chemlib/Thermodynamics/HeatCapacityRelations.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+scope: v0.12.0 upstream 1:1 promotion from FormalChem/Thermodynamics/HeatCapacityRelations.lean (17 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- isothermalCompressibility_eq_inverse_slope and cp_mul_adiabaticCompressibility omit V ≠ 0 (or V > 0); at V = 0 both sides collapse to 0 via totalized division, so physical compressibility requires V > 0.
+- thermal_stability_iff and cv_eq_neg_temperature_mul_curvature omit smoothness hypotheses on F; for non-smooth F they rely on totalized fderiv = 0, so the thermodynamic reading assumes the C^2 single-phase regime used in the rest of the module.
+- Fixed-composition single-phase local volume branch (ChartAt) excludes points on or beyond a spinodal.
+provenance:
+  independent_of_author: true
+  review_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+audited_declarations_count: 17
+audited_declarations:
+- Chemlib.Thermodynamics.HeatCapacityRelations.entropy_volume_eq_pressure_temperature
+- Chemlib.Thermodynamics.HeatCapacityRelations.entropy_isobar_chainRule
+- Chemlib.Thermodynamics.HeatCapacityRelations.pressure_implicit_partials
+- Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope
+- Chemlib.Thermodynamics.HeatCapacityRelations.pressure_temperature_eq_expansion_div_compressibility
+- Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity
+- Chemlib.Thermodynamics.HeatCapacityRelations.cv_eq_internalEnergy_partial
+- Chemlib.Thermodynamics.HeatCapacityRelations.cv_eq_neg_temperature_mul_curvature
+- Chemlib.Thermodynamics.HeatCapacityRelations.thermal_stability_iff
+- Chemlib.Thermodynamics.HeatCapacityRelations.mechanical_stability_iff
+- Chemlib.Thermodynamics.HeatCapacityRelations.cv_le_cp
+- Chemlib.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio
+- Chemlib.Thermodynamics.HeatCapacityRelations.one_lt_heatCapacityRatio
+- Chemlib.Thermodynamics.HeatCapacityRelations.cp_mul_adiabaticCompressibility
+- Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_pressure
+- Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_volumeBranch
+- Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv
+```
+
+### `SA-M4-W9-VanDerWaals-v1` (Chemlib/Thermodynamics/VanDerWaals.lean)
+
+Independent dual-blind semantic audit (Claude Opus 5.5 + Kimi K3.1 Pro) for `chemlib v0.12.0`.
+
+```yaml
+record_id: SA-M4-W9-VanDerWaals-v1
+audit_kind: catalog_entry
+entry_id: M4-W9-VanDerWaals
+module: Chemlib/Thermodynamics/VanDerWaals.lean
+watched_files:
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+scope: v0.12.0 upstream 1:1 promotion from FormalChem/Thermodynamics/VanDerWaals.lean (22 declarations)
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- helmholtzFreeEnergy_hasDerivAt_temp and helmholtz_legendre_internalEnergy omit b < V (relying on Real.log vanishing on nonpositive arguments), and vdwInternalEnergy_hasDerivAt_volume assumes only V ≠ 0; physical interpretation requires the homogeneous single-phase branch b < V.
+- The Helmholtz free energy is a configurational mean-field ansatz defined up to an arbitrary temperature-only ideal-gas term; subcritical_spinodal_interval establishes existence of a positive-slope open interval around 3b rather than maximal spinodal endpoints.
+provenance:
+  independent_of_author: true
+  review_commit: e2cbd704c18dd2a0280c50cb2a0678a78f1dcf13
+audited_declarations_count: 22
+audited_declarations:
+- Chemlib.Thermodynamics.VanDerWaals.pressure_hasDerivAt
+- Chemlib.Thermodynamics.VanDerWaals.pressure_deriv_hasDerivAt
+- Chemlib.Thermodynamics.VanDerWaals.isCritical_iff
+- Chemlib.Thermodynamics.VanDerWaals.existsUnique_criticalPoint
+- Chemlib.Thermodynamics.VanDerWaals.critical_pressure
+- Chemlib.Thermodynamics.VanDerWaals.critical_constants_iff
+- Chemlib.Thermodynamics.VanDerWaals.critical_compressibility
+- Chemlib.Thermodynamics.VanDerWaals.supercritical_deriv_neg
+- Chemlib.Thermodynamics.VanDerWaals.supercritical_strictAntiOn
+- Chemlib.Thermodynamics.VanDerWaals.subcritical_deriv_pos
+- Chemlib.Thermodynamics.VanDerWaals.subcritical_spinodal_interval
+- Chemlib.Thermodynamics.VanDerWaals.reducedVolume_gt_third
+- Chemlib.Thermodynamics.VanDerWaals.corresponding_states_equation
+- Chemlib.Thermodynamics.VanDerWaals.reducedPressure_eq
+- Chemlib.Thermodynamics.VanDerWaals.corresponding_states
+- Chemlib.Thermodynamics.VanDerWaals.modelAssumptions_nonempty
+- Chemlib.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_volume
+- Chemlib.Thermodynamics.VanDerWaals.pressure_eq_neg_deriv_helmholtz
+- Chemlib.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_temp
+- Chemlib.Thermodynamics.VanDerWaals.helmholtz_legendre_internalEnergy
+- Chemlib.Thermodynamics.VanDerWaals.vdwInternalEnergy_hasDerivAt_volume
+- Chemlib.Thermodynamics.VanDerWaals.thermodynamic_internal_pressure
 ```

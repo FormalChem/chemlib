@@ -15,7 +15,7 @@
 | `ChemicalEngineering` | 14 | 126 | 4 | 14 |
 | `Composition` | 5 | 29 | 0 | 5 |
 | `ComputationalChemistry` | 3 | 23 | 0 | 3 |
-| `Dynamics` | 8 | 39 | 0 | 8 |
+| `Dynamics` | 9 | 41 | 0 | 9 |
 | `Electrochemistry` | 17 | 156 | 16 | 17 |
 | `EnvironmentalAndGeochemistry` | 2 | 8 | 0 | 2 |
 | `Foundations` | 14 | 34 | 4 | 14 |
@@ -29,8 +29,8 @@
 | `StatisticalMechanics` | 6 | 33 | 2 | 6 |
 | `Structure` | 3 | 9 | 0 | 3 |
 | `SurfaceAndCatalysis` | 11 | 92 | 12 | 11 |
-| `Thermodynamics` | 16 | 66 | 4 | 16 |
-| 合计 | 148 | 903 | 74 | 148 |
+| `Thermodynamics` | 17 | 69 | 4 | 17 |
+| 合计 | 150 | 908 | 74 | 150 |
 
 ## 域明细
 
@@ -94,6 +94,7 @@
 | [`Chemlib.Dynamics.DetailedBalance.IsGenerator`](../../Chemlib/Dynamics/DetailedBalance.lean#L114) | `row_sum`, `offDiag` | — | 0 | [`twoState_generator`](../../Chemlib/Dynamics/DetailedBalance.lean#L530) |
 | [`Chemlib.Dynamics.DetailedBalance.ModelAssumptions`](../../Chemlib/Dynamics/DetailedBalance.lean#L123) | `generator`, `irreducible`, `positive`, `normalized`, `balance` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/DetailedBalance.lean#L524) |
 | [`Chemlib.Dynamics.FirstIntegrals.ModelAssumptions`](../../Chemlib/Dynamics/FirstIntegrals.lean#L58) | `field`, `energy`, `fieldC1`, `energyC1`, `annihilates` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/FirstIntegrals.lean#L332) |
+| [`Chemlib.Dynamics.LaSalle.ModelAssumptions`](../../Chemlib/Dynamics/LaSalle.lean#L39) | `flow`, `solves` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/LaSalle.lean#L520) |
 | [`Chemlib.Dynamics.LinearSystems.ModelAssumptions`](../../Chemlib/Dynamics/LinearSystems.lean#L60) | `generator`, `initial` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/LinearSystems.lean#L509) |
 | [`Chemlib.Dynamics.LogisticGrowth.ModelAssumptions`](../../Chemlib/Dynamics/LogisticGrowth.lean#L52) | `K`, `K_pos`, `r`, `r_pos`, `x0`, `x0_pos`, `x0_lt_K` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/LogisticGrowth.lean#L437) |
 | [`Chemlib.Dynamics.NagumoTangency.ModelAssumptions`](../../Chemlib/Dynamics/NagumoTangency.lean#L312) | `closed`, `convex`, `regular` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/NagumoTangency.lean#L330) |
@@ -280,4 +281,5 @@
 | [`Chemlib.Thermodynamics.MaxwellRelations.ModelAssumptions`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L303) | `energySmooth`, `temperatureVolume`, `entropyPressure`, `temperaturePressure` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L310) |
 | [`Chemlib.Thermodynamics.PhaseCoexistence.CoexistenceAt`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L64) | `first_diff`, `second_diff`, `pressure_diff`, `equilibrium` | — | 0 | [`coexistenceAt_witness`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L157) |
 | [`Chemlib.Thermodynamics.PositiveKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L51) | `domain`, `forward`, `reverse`, `forward_pos`, `reverse_pos` | — | 0 | [`exchangeKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L262) |
+| [`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L79) | `attraction_pos`, `excludedVolume_pos`, `gasConstant_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L88) |
 | [`Chemlib.Thermodynamics.VanTHoffEquation.ModelAssumptions`](../../Chemlib/Thermodynamics/VanTHoffEquation.lean#L45) | `gas_pos`, `interval`, `temp_pos`, `products`, `reactants` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/VanTHoffEquation.lean#L321) |
