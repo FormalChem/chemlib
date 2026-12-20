@@ -7,6 +7,7 @@ import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.EnsembleBridge
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.Equipartition
+import Chemlib.StatisticalMechanics.FinsetEnsemble
 import Chemlib.StatisticalMechanics.GrandCanonical
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.StatisticalMechanics.IdealGasAndEnsembles

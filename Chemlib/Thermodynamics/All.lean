@@ -10,6 +10,7 @@ import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule
+import Chemlib.Thermodynamics.HeatCapacityRelations
 import Chemlib.Thermodynamics.IdealSolutionMixing
 import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.Thermodynamics.LeverRule
@@ -17,6 +18,7 @@ import Chemlib.Thermodynamics.MaxwellRelations
 import Chemlib.Thermodynamics.OpenThermodynamics
 import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.StoichiometryBridge
+import Chemlib.Thermodynamics.VanDerWaals
 import Chemlib.Thermodynamics.VanTHoffEquation
 
 /-!
