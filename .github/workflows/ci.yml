@@ -40,9 +40,10 @@ jobs:
             .lake/build/lib/lean
             .lake/build/ir
           key: ${{ runner.os }}-${{ runner.arch }}-chemlib-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'scripts/Chemlib/LintAll.lean', 'Chemlib.lean', 'Chemlib/**/*.lean') }}
-      - run: lake build
-      - run: lake lint
       - run: python3 -B -m pip install pyyaml
+      - run: lake build
+      - run: bash scripts/check_examples.sh
+      - run: lake lint
       - run: python3 -B scripts/check_repo.py
       - run: python3 -B scripts/docs_build.py --check
       - run: python3 -B scripts/self_test_ci.py
