@@ -3,7 +3,7 @@
 **经严格审计、机器可核验的 Lean 4 化学核心库。**
 
 `chemlib` 是 FormalChem 项目稳定、向下封闭的基础层：一组精简、可复用的定义与定理，覆盖
-理论化学、物理化学、计算化学与数学化学。全部 142 条目录条目（2,723 条登记定理）及共享基础设施模块
+理论化学、物理化学、计算化学与数学化学。全部 142 条目录条目（2,799 条登记定理）及共享基础设施模块
 `Chemlib.Foundations.Premises`（12 条声明）均经 Lean 内核核验，并覆盖独立双盲语义忠实性审查。
 它构建于 `mathlib` 之上，向下不依赖任何其他库。其定位对标 Lean 生态中的 `mathlib4`，
 与 `CSLib`、`Physlib` 并列：一个下游可直接 `import` 并信赖的精选层。
@@ -14,7 +14,7 @@
 
 ---
 
-## 本次发布内容（`v0.9.0`）
+## 本次发布内容（`v0.10.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
@@ -61,13 +61,30 @@
 - **预构建缓存与 API 文档**：[`scripts/get_cache.py`](scripts/get_cache.py) 拉取并校验 `Chemlib`
   发布版预编译 `.olean` 缓存的 SHA-256（发版打包使用 [`scripts/cache_release.py`](scripts/cache_release.py)）；
   独立 [`docs/build`](docs/build/README.md) `doc-gen4` 工程为全部 152 个模块构建 API 文档。
-- **100% 双盲语义审计覆盖**：全部 142 条目录条目（2,723 条登记定理）加上 `Foundations.Premises`
-  基础设施模块（12 条声明），共 2,735 条已审声明，均在
+- **大规模 caveats 消减与数学推广（`v0.10.0`）**：升级 31 个核心模块（净增 76 条已登记定理，
+  30 条条目由 `verified_with_caveats` 升格为 `verified_faithful`），将 `verified_with_caveats`
+  减半近半（**62 → 32**），`verified_faithful` 提升至 **110 / 142（77.5%）**：
+  - *数学推广*：任意有限链长 $n$ Bateman 解析解与全局 ODE 唯一性（`DecayChains`）、
+    精确闭式系数 $12\pi^4 R / 5$ 的 Debye 低温 $T^3$ 定律（`DulongPetit`）、任意阶 Boys
+    幂级数与 $F_0(T)$ 高斯积分求值（`GaussianIntegrals`）、非对称价态 Born–Landé 固定间距与
+    固定排斥重平衡标度（`BornLandeLattice`）、三维球坐标径向拉普拉斯双向约化（`Transport`）、
+    三维球面弯液面法向场主曲率推导 Jurin 高度（`WettingCapillarity`）、多反应 Fréchet 平衡与
+    非理想严格凸性（`ChemicalEquilibrium`）、两热源循环导出 Carnot 上界（`IdealGasAndEnsembles`）、
+    显式微扰级数共同收敛半径下界 $\delta/(8B)$（`PerturbationSeries`）、开邻域局部 $SE(3)$ 振动平衡
+    （`VibrationalNormalModes`）、逻辑斯蒂 Lyapunov 稳定性与全局唯一性（`LogisticGrowth`）、
+    任意 $\beta$-C–H 供体数与抛物交叉几何推导（`CarbocationHyperconjugationStability`）。
+  - *物理域守卫与非平凡见证*：在 `GrandCanonical`、`EyringTST`、`ChemicalPotential`、
+    `DebyeHuckelActivity`、`HarmonicOscillatorEnsemble` 与 `EnsembleCore` 中消除空集/除零退化；
+    新增非理想 `HenryLaw` 与对称 Margules `ActivityCoefficients` 见证、自旋 $1/2$ 梯算符与双轨道
+    Fock 见证，以及非平凡 `PetriNet` / `PlaceInvariants` / `OpenNetworks` / `WiringDiagrams` 见证和
+    `stateEquation_not_sufficient_for_reachability` 形式化反例定理。
+- **100% 双盲语义审计覆盖**：全部 142 条目录条目（2,799 条登记定理）加上 `Foundations.Premises`
+  基础设施模块（12 条声明），共 2,811 条已审声明，均在
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)
   （英文版 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)）中持有当前、独立异构的双盲审查记录：
-  **80** 条 `verified_faithful`、**62** 条 `verified_with_caveats`、**0** 条 `needs_revision`、
-  **0** 条 `stale`。全部 62 条 `verified_with_caveats` 均具结构化 Schema v2 `caveats`。
-  `v0.9.0` 记录锚定至 `1dca7ddc`；更早记录均直接链接至固定版本上游完整评审正文与适用边界说明
+  **110** 条 `verified_faithful`、**32** 条 `verified_with_caveats`、**0** 条 `needs_revision`、
+  **0** 条 `stale`。全部 32 条留存 `verified_with_caveats` 均具结构化 Schema v2 `caveats`。
+  `v0.10.0` 记录锚定至 `4e6c6f4b`；更早记录均直接链接至固定版本上游完整评审正文与适用边界说明
   （[`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/zh-CN/SEMANTIC_AUDIT.md)）。
 
 物理理想化从不隐藏于散文：每个承载前提的结构体都附同文件非空见证与五点 `## ModelAssumptions`
@@ -108,13 +125,13 @@ FormalChem 拆分为两个信任模型与合并节奏各异的仓库，精准镜
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake 包名** | `chemlib` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.9.0"` |
+| **锁定版本** | `rev = "v0.10.0"` |
 | **Reservoir scope（未来）** | 一旦 `@FormalChem/chemlib` 被收录，`scope = "FormalChem"` 亦可解析 |
 
 > Reservoir 每日爬虫会收录满足以下条件的仓库：公开、非 fork、OSI 许可、根目录含
 > `lakefile.toml` 与 `lake-manifest.json`、且 GitHub stars ≥ 2。标签发布与下游使用不等待收录
 > ——在 [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib)
-> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.9.0"` 固定依赖，
+> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.10.0"` 固定依赖，
 并通过 [`scripts/get_cache.py`](scripts/get_cache.py) 复用预编译产物而无需从源码重建；
 `@FormalChem/chemlib` 仍待 Reservoir 爬虫收录。
 
@@ -127,7 +144,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.9.0"
+rev = "v0.10.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -139,7 +156,7 @@ name = "MyProject"
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.9.0"
+version = "0.10.0"
 ```
 
 ### 用法示例
