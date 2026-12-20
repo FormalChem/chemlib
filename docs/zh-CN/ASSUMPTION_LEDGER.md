@@ -27,10 +27,10 @@
 | `QuantumChemistry` | 9 | 39 | 0 | 9 |
 | `SpectroscopyAndPhotochemistry` | 12 | 63 | 4 | 12 |
 | `StatisticalMechanics` | 8 | 47 | 4 | 8 |
-| `Structure` | 4 | 10 | 0 | 4 |
+| `Structure` | 5 | 14 | 0 | 5 |
 | `SurfaceAndCatalysis` | 11 | 92 | 12 | 11 |
 | `Thermodynamics` | 18 | 76 | 4 | 18 |
-| 合计 | 159 | 963 | 82 | 159 |
+| 合计 | 160 | 967 | 82 | 160 |
 
 ## 域明细
 
@@ -249,6 +249,7 @@
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
+| [`Chemlib.Structure.AutomorphismActions.ModelAssumptions`](../../Chemlib/Structure/AutomorphismActions.lean#L101) | `Gr`, `lab`, `lab_invariant`, `v` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Structure/AutomorphismActions.lean#L416) |
 | [`Chemlib.Structure.BurnsideOrbits.ModelAssumptions`](../../Chemlib/Structure/BurnsideOrbits.lean#L76) | `nonempty_sites` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Structure/BurnsideOrbits.lean#L289) |
 | [`Chemlib.Structure.ChemicalGraph.LabeledMolecularGraph`](../../Chemlib/Structure/ChemicalGraph.lean#L40) | `graph`, `elem`, `bondOrder`, `formalCharge`, `bondOrder_eq_zero_of_not_mem`, `bondOrder_pos_of_mem` | — | 0 | [`waterGraph`](../../Chemlib/Structure/ChemicalGraph.lean#L276) |
 | [`Chemlib.Structure.DegreeSequences.ModelAssumptions`](../../Chemlib/Structure/DegreeSequences.lean#L669) | `nonincreasing`, `valence_bound` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Structure/DegreeSequences.lean#L687) |

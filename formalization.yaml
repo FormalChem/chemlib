@@ -5270,3 +5270,65 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt
     - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front
     - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_nonempty
+- id: M4-W4-AutomorphismActions
+  title: Automorphism groups, orbit-stabilizer and molecular orbits
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/AutomorphismActions.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.AutomorphismActions
+    declarations:
+    - Chemlib.Structure.AutomorphismActions.graphAut_mul
+    - Chemlib.Structure.AutomorphismActions.mem_edgeSet_map_iff
+    - Chemlib.Structure.AutomorphismActions.orbit_card_dvd_group
+    - Chemlib.Structure.AutomorphismActions.orbit_eq_of_mem
+    - Chemlib.Structure.AutomorphismActions.finRotate_isAut_C6_and_vertexTransitive
+    - Chemlib.Structure.AutomorphismActions.refinedLabel_eq_of_mem_orbit
+    - Chemlib.Structure.AutomorphismActions.stabilizerChain_index_product
+    - Chemlib.Structure.AutomorphismActions.vertexOrbitCount_eq_one_iff_vertexTransitive
+    - Chemlib.Structure.AutomorphismActions.edgeOrbitCount_pos
+    - Chemlib.Structure.AutomorphismActions.orbitCount_mul_stabilizerChain_index_product
+    - Chemlib.Structure.AutomorphismActions.C6_automorphism_card_ge_six
+    - Chemlib.Structure.AutomorphismActions.C6_vertexStabilizer_card_mul
+    - Chemlib.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve
+    - Chemlib.Structure.AutomorphismActions.C6_edgeOrbit_card_eq_six
+    - Chemlib.Structure.AutomorphismActions.edgeOrbit_card_dvd_group_and_le
+    - Chemlib.Structure.AutomorphismActions.modelAssumptions_nonempty
+- id: M5-W19-PointGroupOperations
+  title: Point-group operations as orthogonal transformations
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/PointGroupOperations.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.PointGroupOperations
+    declarations:
+    - Chemlib.Structure.PointGroupOperations.rotation_mul
+    - Chemlib.Structure.PointGroupOperations.rotation_orthogonal
+    - Chemlib.Structure.PointGroupOperations.det_eq_one_or_neg_one
+    - Chemlib.Structure.PointGroupOperations.det_rotation
+    - Chemlib.Structure.PointGroupOperations.reflection_orthogonal
+    - Chemlib.Structure.PointGroupOperations.det_reflection
+    - Chemlib.Structure.PointGroupOperations.inversion_orthogonal
+    - Chemlib.Structure.PointGroupOperations.det_inversion
+    - Chemlib.Structure.PointGroupOperations.improperRotation_orthogonal
+    - Chemlib.Structure.PointGroupOperations.det_improperRotation
+    - Chemlib.Structure.PointGroupOperations.orthogonal_preserves_dot
+    - Chemlib.Structure.PointGroupOperations.orthogonal_preserves_norm
+    - Chemlib.Structure.PointGroupOperations.orthogonal_preserves_distance
+    - Chemlib.Structure.PointGroupOperations.inverse_eq_transpose
+    - Chemlib.Structure.PointGroupOperations.mem_properRotations
+    - Chemlib.Structure.PointGroupOperations.properRotations_normal
+    - Chemlib.Structure.PointGroupOperations.properRotations_index
+    - Chemlib.Structure.PointGroupOperations.trace_identity
+    - Chemlib.Structure.PointGroupOperations.trace_inversion
+    - Chemlib.Structure.PointGroupOperations.trace_reflection
+    - Chemlib.Structure.PointGroupOperations.trace_rotation
+    - Chemlib.Structure.PointGroupOperations.trace_improperRotation
+    - Chemlib.Structure.PointGroupOperations.trace_similarity
+    - Chemlib.Structure.PointGroupOperations.trace_conjugate
+    - Chemlib.Structure.PointGroupOperations.rotation_pow
+    - Chemlib.Structure.PointGroupOperations.cyclic_rotation_pow
