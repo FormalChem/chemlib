@@ -54,7 +54,7 @@ private lemma connectivity_symm (N : ℕ) : (connectivity N)ᵀ = connectivity N
   have := j.isLt
   split_ifs <;> norm_num <;> omega
 
-/-- Discrete cosine wave number `p π / N` for mode `p` of an `N`-bead chain. -/
+/-- Discrete cosine wavenumber `p π / N` for mode `p` of an `N`-bead chain. -/
 def waveNumber (N p : ℕ) : ℝ := p * π / N
 
 /-- Unnormalized `p`-th discrete cosine normal mode at bead index `i`. -/
