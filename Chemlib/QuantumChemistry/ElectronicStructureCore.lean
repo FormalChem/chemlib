@@ -41,7 +41,7 @@ def referenceEnergy := S.H (reference n m) (reference n m)
 /-- Single-excitation orbital-rotation coupling matrix element. -/
 def rotationCoupling := coupling S.H
 
-/-- First-order stationarity of the reference energy under all occupied–virtual orbital rotations. -/
+/-- First-order stationarity of the reference energy under occupied–virtual orbital rotations. -/
 def Stationary : Prop := ∀ a r, HasDerivAt (energy S.H a r) 0 0
 
 /-- Embed a stationary finite-basis system into `BrillouinTheorem.ModelAssumptions`. -/
