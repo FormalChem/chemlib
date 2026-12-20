@@ -1180,3 +1180,49 @@ entries:
     caveats_en:
     - helmholtzFreeEnergy_hasDerivAt_temp and helmholtz_legendre_internalEnergy omit b < V (relying on Real.log vanishing on nonpositive arguments), and vdwInternalEnergy_hasDerivAt_volume assumes only V ≠ 0; physical interpretation requires the homogeneous single-phase branch b < V.
     - The Helmholtz free energy is a configurational mean-field ansatz defined up to an arbitrary temperature-only ideal-gas term; subcritical_spinodal_interval establishes existence of a positive-slope open interval around 3b rather than maximal spinodal endpoints.
+  M5-W19-BrownianLangevin:
+    record_id: SA-M5-W19-BrownianLangevin-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.BrownianLangevin.stokes_einstein
+    reference: A. Einstein, Annalen der Physik 322 (1905), 549-560; P. Langevin, C. R. Acad. Sci. 146 (1908), 530-533
+    rationale: Integrating the stationary Ornstein-Uhlenbeck velocity covariance over the observation square derives the exact mean-square displacement with ballistic and diffusive asymptotics, the Green-Kubo diffusivity, and the Einstein and Stokes-Einstein relations.
+    caveats_en:
+    - Models a stationary one-dimensional Ornstein-Uhlenbeck velocity process with linear memoryless damping, white-noise forcing, and stipulated exponential velocity covariance; hydrodynamic memory kernels, external potentials, and nonequilibrium initial ensembles are outside scope.
+    - stokes_einstein additionally assumes the unconfined spherical Stokes drag relation m * gamma = 6 * pi * eta * a, and random_walk_diffusivity uses the one-dimensional convention D = stepLength^2 / (2 * tau).
+  M5-W19-NernstPlanck:
+    record_id: SA-M5-W19-NernstPlanck-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Electrochemistry.NernstPlanck.equilibrium_nernst
+    reference: J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed. (2004), Ch. 11; Bard and Faulkner (2001), Ch. 4
+    rationale: Combining the ideal electrochemical potential gradient with constant molar mechanical mobility derives the Nernst-Planck flux, equilibrium Boltzmann and Nernst laws, constant-field Goldman-Hodgkin-Katz flux, transference numbers, binary-salt ambipolar diffusion, and the limiting-current bound.
+    caveats_en:
+    - Assumes an ideal dilute isothermal one-dimensional solution with constant mobility and Nernst-Einstein diffusivity, treating concentration as activity relative to an implicit standard state.
+    - ghk_flux assumes steady stagnant constant-field transport with nonzero reduced field k * p != 0; transport-number full-current and binary-salt reductions require uniform electroneutrality or zero-current conditions, and limiting_current uses the zero-field Fick slab with right-face depletion b = 0.
+  M4-W5-ClausiusInequality:
+    record_id: SA-M4-W5-ClausiusInequality-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.ClausiusInequality.finite_cycle_clausius
+    reference: R. Clausius, Annalen der Physik 125 (1865), 353-400; Fermi, Thermodynamics (1936), Ch. 4
+    rationale: Kelvin-Planck and ideal Carnot auxiliaries reduce arbitrary multi-reservoir cycles and finite or weakly attainable continuous paths to a single reference bath, yielding the finite and integral Clausius inequalities, origin-relative entropy, and isolated-system entropy monotonicity.
+    caveats_en:
+    - Formulated in an abstract heat-ledger framework over a single reversibly connected equilibrium component with Kelvin-Planck and ideal Carnot auxiliary premises; mechanical work and reservoir states are not separate state coordinates.
+    - Continuous integral-path Clausius and isolated-system statements require the continuous heat history to be attainable as a weak limit of endpoint-preserving finite-contact sequences for every continuous temperature weight.
+  M5-W20-BendixsonDulac:
+    record_id: SA-M5-W20-BendixsonDulac-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit
+    reference: I. Bendixson, Acta Mathematica 24 (1901), 1-88; H. Dulac, C. R. Acad. Sci. 204 (1937), 1703-1706
+    rationale: Rescaled divergence and vanishing trajectory boundary flux combine with Green's formula on enclosed orbit interiors to rule out periodic orbits under one-sided divergence, with a positive-quadrant mass-action application and Poincare-Bendixson limit-set reduction.
+    caveats_en:
+    - The general Bendixson, Dulac, and massAction_no_periodicOrbit exclusion theorems are conditional on PlanarRegionGreenModel U, which supplies the Jordan interior and Green formula for periodic orbits of C^1 fields on U; only the rectangle divergence formula is proved internally, while massAction_no_periodicOrbit_of_descent gives an unconditional Lyapunov-descent proof in the open positive quadrant.
+    - The omega-limit-set conclusions take the finite-equilibrium PoincareBendixsonTrichotomy F U classification (with compact nonempty omega-limit set inside U) as an explicit hypothesis rather than proving it internally.
+  M5-W19-LindemannFalloff:
+    record_id: SA-M5-W19-LindemannFalloff-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.LindemannFalloff.effectiveRate_eq
+    reference: F. A. Lindemann, Trans. Faraday Soc. 17 (1922), 598-599; Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 5
+    rationale: Solving the strong-collision excited-state balance yields the Lindemann falloff rate law, its strict monotonicity, concavity, double-reciprocal plot, high- and low-pressure limits, Eyring transition-state factorization, and exact two-mode spectral bounds on the slow relaxation rate.
+    caveats_en:
+    - Models the constant-bath strong-collision single-intermediate Lindemann mechanism with irreversible product formation and real-valued concentrations (no nonnegativity constraint on A, A*, or P in IsSolution).
+    - QSSA product-rate identities hold instantaneously on the stationary-intermediate nullcline rather than bounding transient approximation error; for m > 0 the exact slow relaxation rate is strictly below the QSSA effective rate, and two-mode spectral ordering requires m > 0.
+    - high_pressure_tst assumes collisional activation and deactivation share the same Eyring dividing surface, prefactor, and standard-state convention.
