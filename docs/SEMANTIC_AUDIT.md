@@ -7,7 +7,7 @@ All historical `v0.5.0` through `v0.10.0` records (anchored through `4e6c6f4b`) 
 
 ## Coverage Summary (`v0.11.0`)
 
-- **Latest anchor commit**: `497cdd1b3a42ef63e5647f84aa31ff6ba73ea1d5`
+- **Latest anchor commit**: `d9527ef686f27643a0ec15c0626c510d8b817781`
 - **Previous release anchor (`v0.10.0`)**: `4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90`
 - **Migration root (`v0.5.0`)**: `696e092a6e8635726713ac25f0e589c747c655e6` (origin `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, merged at `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`)
 - **Migration module map SHA-256** (`catalog/v05_module_map.json`): `878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
@@ -27360,4 +27360,260 @@ audited_declarations:
 - Chemlib.Electrochemistry.NernstGuards.PhysicalLaws.gibbsDerivatives
 - Chemlib.Electrochemistry.NernstGuards.PhysicalLaws.enthalpy
 - Chemlib.Electrochemistry.NernstGuards.standardCell
+```
+
+### `SA-M5-W38-UnitsBridge-v2` (Chemlib/Foundations/UnitsBridge.lean)
+
+Docstring-only `docBlame` completion refresh verified independently by Claude Opus 5.5 and Kimi K3.1 Pro (zero type, definition, or proof changes).
+
+```yaml
+record_id: SA-M5-W38-UnitsBridge-v2
+audit_kind: catalog_entry
+entry_id: M5-W38-UnitsBridge
+module: Chemlib/Foundations/UnitsBridge.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Foundations/UnitsBridge.lean
+- Chemlib/Meta/Attributes.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: fefd4cbe684888580357179465c178600d1d288a
+scope: docBlame docstring completion refresh (zero type, definition, or proof changes)
+derived_status: fresh
+supersedes: SA-M5-W38-UnitsBridge-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: fefd4cbe684888580357179465c178600d1d288a
+audited_declarations_count: 11
+audited_declarations:
+- Chemlib.Foundations.UnitsBridge.gasConstantOfUnits_R
+- Chemlib.Foundations.UnitsBridge.boltzmannConstantOfUnits_kB
+- Chemlib.Foundations.UnitsBridge.faradayConstantOfUnits_F
+- Chemlib.Foundations.UnitsBridge.planckConstantOfUnits_h
+- Chemlib.Foundations.UnitsBridge.thermalStateOf_T
+- Chemlib.Foundations.UnitsBridge.thermalStateOf_R
+- Chemlib.Foundations.UnitsBridge.thermalStateOfQuantity_value
+- Chemlib.Foundations.UnitsBridge.gasConstantOfUnits_eq_avogadro_mul_boltzmann
+- Chemlib.Foundations.UnitsBridge.faradayConstantOfUnits_eq_avogadro_mul_elementaryCharge
+- Chemlib.Foundations.UnitsBridge.molarEnergy_eq_avogadro_mul_molecularEnergy
+- Chemlib.Foundations.UnitsBridge.gasConstant_dimension_sub_boltzmann
+```
+
+### `SA-M6-W4-UnitsAdapters-v2` (Chemlib/Foundations/UnitsAdapters.lean)
+
+Docstring-only `docBlame` completion refresh verified independently by Claude Opus 5.5 and Kimi K3.1 Pro (zero type, definition, or proof changes).
+
+```yaml
+record_id: SA-M6-W4-UnitsAdapters-v2
+audit_kind: catalog_entry
+entry_id: M6-W4-UnitsAdapters
+module: Chemlib/Foundations/UnitsAdapters.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Foundations/UnitsAdapters.lean
+- Chemlib/Foundations/UnitsBridge.lean
+- Chemlib/Meta/Attributes.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: fefd4cbe684888580357179465c178600d1d288a
+scope: docBlame transitive refresh after UnitsBridge docstring completion (zero source changes in UnitsAdapters)
+derived_status: fresh
+supersedes: SA-M6-W4-UnitsAdapters-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: fefd4cbe684888580357179465c178600d1d288a
+audited_declarations_count: 26
+audited_declarations:
+- Chemlib.Foundations.UnitsAdapters.temperatureQuantity_pos
+- Chemlib.Foundations.UnitsAdapters.gasConstantQuantity_pos
+- Chemlib.Foundations.UnitsAdapters.boltzmannQuantity_pos
+- Chemlib.Foundations.UnitsAdapters.faradayQuantity_pos
+- Chemlib.Foundations.UnitsAdapters.planckQuantity_pos
+- Chemlib.Foundations.UnitsAdapters.molarThermalEnergyQuantity_pos
+- Chemlib.Foundations.UnitsAdapters.molecularThermalEnergyQuantity_pos
+- Chemlib.Foundations.UnitsAdapters.temperatureOf_temperatureQuantity
+- Chemlib.Foundations.UnitsAdapters.temperatureQuantity_thermalStateOfQuantity
+- Chemlib.Foundations.UnitsAdapters.gasConstantQuantity_ofUnits
+- Chemlib.Foundations.UnitsAdapters.boltzmannQuantity_ofUnits
+- Chemlib.Foundations.UnitsAdapters.faradayQuantity_ofUnits
+- Chemlib.Foundations.UnitsAdapters.planckQuantity_ofUnits
+- Chemlib.Foundations.UnitsAdapters.toUnits_pos
+- Chemlib.Foundations.UnitsAdapters.ofUnits_pos
+- Chemlib.Foundations.UnitsAdapters.thermalStateOfUnits_reading
+- Chemlib.Foundations.UnitsAdapters.thermalStateOfUnits_toUnits
+- Chemlib.Foundations.UnitsAdapters.toUnits_molarThermalEnergy
+- Chemlib.Foundations.UnitsAdapters.toUnits_molecularThermalEnergy
+- Chemlib.Foundations.UnitsAdapters.dimensionless_ratio_unit_invariant
+- Chemlib.Foundations.UnitsAdapters.molar_ratio_unit_invariant
+- Chemlib.Foundations.UnitsAdapters.molecular_ratio_unit_invariant
+- Chemlib.Foundations.UnitsAdapters.potential_ratio_unit_invariant
+- Chemlib.Foundations.UnitsAdapters.thermalEnergy_avogadro
+- Chemlib.Foundations.UnitsAdapters.thermochemScale_kilocaloriePerMole
+- Chemlib.Foundations.UnitsAdapters.thermal_ratio_298_15
+```
+
+### `SA-M6-W4-MolecularCore-v2` (Chemlib/Structure/MolecularCore.lean)
+
+Docstring-only `docBlame` completion refresh verified independently by Claude Opus 5.5 and Kimi K3.1 Pro (zero type, definition, or proof changes).
+
+```yaml
+record_id: SA-M6-W4-MolecularCore-v2
+audit_kind: catalog_entry
+entry_id: M6-W4-MolecularCore
+module: Chemlib/Structure/MolecularCore.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/StoichCore.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/ChemicalGraph.lean
+- Chemlib/Structure/DegreeSequences.lean
+- Chemlib/Structure/MolecularCore.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/TetrahedralChirality.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: d9527ef686f27643a0ec15c0626c510d8b817781
+scope: docBlame docstring completion and precision refinement (zero type, definition, or proof changes; v1 mathematical caveats preserved)
+derived_status: fresh
+supersedes: SA-M6-W4-MolecularCore-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- 'AchiralLabels is an element-label symmetry condition: duplicateLigands tests equality of attached element labels on the four ligand slots rather than full substituent graph isomorphism.'
+- organicBalance and carbonHydrogens use the neutral-valence model (implicitHydrogens fills OrganicElement.neutralValence without adjusting for formalCharge) on connected heavy-atom skeletons without explicit hydrogens.
+- Centre requires an exact four-neighbor site and an arbitrary real coordinate embedding; chirality is the sign of the oriented tetrahedral volume rather than a physical bond-geometry model.
+provenance:
+  independent_of_author: true
+  review_commit: d9527ef686f27643a0ec15c0626c510d8b817781
+audited_declarations_count: 9
+audited_declarations:
+- Chemlib.Structure.MolecularCore.unsaturation
+- Chemlib.Structure.MolecularCore.organicBalance
+- Chemlib.Structure.MolecularCore.carbonHydrogens
+- Chemlib.Structure.MolecularCore.chargeConservation
+- Chemlib.Structure.MolecularCore.duplicateLigands
+- Chemlib.Structure.MolecularCore.oddRelabel
+- Chemlib.Structure.MolecularCore.evenRelabel
+- Chemlib.Structure.MolecularCore.methane
+- Chemlib.Structure.MolecularCore.bromochlorofluoromethane
+```
+
+### `SA-M6-W4-ElectronicStructureCore-v2` (Chemlib/QuantumChemistry/ElectronicStructureCore.lean)
+
+Docstring-only `docBlame` completion refresh verified independently by Claude Opus 5.5 and Kimi K3.1 Pro (zero type, definition, or proof changes).
+
+```yaml
+record_id: SA-M6-W4-ElectronicStructureCore-v2
+audit_kind: catalog_entry
+entry_id: M6-W4-ElectronicStructureCore
+module: Chemlib/QuantumChemistry/ElectronicStructureCore.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/BrillouinTheorem.lean
+- Chemlib/QuantumChemistry/DeterminantExpansion.lean
+- Chemlib/QuantumChemistry/ElectronicStructureCore.lean
+- Chemlib/QuantumChemistry/GaussianIntegrals.lean
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- Chemlib/QuantumChemistry/SlaterDeterminant.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: d9527ef686f27643a0ec15c0626c510d8b817781
+scope: docBlame docstring completion and precision refinement (zero type, definition, or proof changes; v1 mathematical caveats preserved)
+derived_status: fresh
+supersedes: SA-M6-W4-ElectronicStructureCore-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- FiniteBasisSystem assumes the single-substitution Fock relation and Fock Hermiticity as structure fields rather than deriving them from H, hCore, and eri; Brillouin/stationarity results are conditional on this premise in a finite real spin-orbital basis.
+- gaussian_entries covers 1D s-type Gaussian overlaps with a common positive exponent; canonical_corrections treats a compressed one-occupied-orbital versus virtual-block perturbation with diagonal Fock matrix rather than general many-electron correlation.
+provenance:
+  independent_of_author: true
+  review_commit: d9527ef686f27643a0ec15c0626c510d8b817781
+audited_declarations_count: 7
+audited_declarations:
+- Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block
+- Chemlib.QuantumChemistry.ElectronicStructureCore.rotation_response
+- Chemlib.QuantumChemistry.ElectronicStructureCore.reference_coordinates
+- Chemlib.QuantumChemistry.ElectronicStructureCore.occupied_rotation
+- Chemlib.QuantumChemistry.ElectronicStructureCore.gaussian_entries
+- Chemlib.QuantumChemistry.ElectronicStructureCore.canonical_corrections
+- Chemlib.QuantumChemistry.ElectronicStructureCore.twoOrbital
+```
+
+### `SA-M6-W4-DipoleSelection-v2` (Chemlib/SpectroscopyAndPhotochemistry/DipoleSelection.lean)
+
+Docstring-only `docBlame` completion refresh verified independently by Claude Opus 5.5 and Kimi K3.1 Pro (zero type, definition, or proof changes).
+
+```yaml
+record_id: SA-M6-W4-DipoleSelection-v2
+audit_kind: catalog_entry
+entry_id: M6-W4-DipoleSelection
+module: Chemlib/SpectroscopyAndPhotochemistry/DipoleSelection.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/SpectroscopyAndPhotochemistry/DipoleSelection.lean
+- Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+- Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean
+- lake-manifest.json
+- lakefile.toml
+- lean-toolchain
+audited_commit: d9527ef686f27643a0ec15c0626c510d8b817781
+scope: docBlame docstring completion and precision refinement (zero type, definition, or proof changes; v1 mathematical caveats preserved)
+derived_status: fresh
+supersedes: SA-M6-W4-DipoleSelection-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- dipole d is a reduced symmetric nearest-neighbor ladder with one representative state per J multiplet and arbitrary nonzero coupling weights d (no M-degeneracy or full spherical-harmonic direction-cosine matrix).
+- strength B kT d i j uses lineIntensity B kT j at its second index j as population weight and |energy B i - energy B j| as frequency proxy; it is not symmetric in i and j and does not enforce j to be the lower level.
+- Stark results are restricted to the finite Sector model with linear permanent-dipole coupling, scalar induced work, separated gaps, and operator-norm convergence radius delta/(8*B).
+provenance:
+  independent_of_author: true
+  review_commit: d9527ef686f27643a0ec15c0626c510d8b817781
+audited_declarations_count: 10
+audited_declarations:
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.dipole_symmetric
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.casimir_identity
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.allowed_iff
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.forbidden
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.branch_ratio
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.nondegenerate
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.jet_coefficients
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.field_convergence
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.ground_gap
+- Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.linear_gap
 ```
