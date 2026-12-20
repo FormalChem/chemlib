@@ -1345,7 +1345,7 @@ entries:
       theorems.
     caveats_en: []
   M5-W38-UnitsBridge:
-    record_id: SA-M5-W38-UnitsBridge-v1
+    record_id: SA-M5-W38-UnitsBridge-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.UnitsBridge.molarEnergy_eq_avogadro_mul_molecularEnergy
     reference: BIPM, The International System of Units (SI), 9th edition (2019)
@@ -1362,7 +1362,7 @@ entries:
       monoid net reactions.
     caveats_en: []
   M6-W4-UnitsAdapters:
-    record_id: SA-M6-W4-UnitsAdapters-v1
+    record_id: SA-M6-W4-UnitsAdapters-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.UnitsAdapters.molar_ratio_unit_invariant
     reference: BIPM, The International System of Units (SI), 9th edition (2019); E. Buckingham, Phys. Rev. 4, 345 (1914)
@@ -1384,7 +1384,7 @@ entries:
     - Microcanonical shell results require a finite nonempty exact energy shell and positive entropy unit k; broadened or
       continuous densities of states are not covered.
   M6-W4-MolecularCore:
-    record_id: SA-M6-W4-MolecularCore-v1
+    record_id: SA-M6-W4-MolecularCore-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.MolecularCore.organicBalance
     reference: N. Trinajstic, Chemical Graph Theory (CRC Press, 1992); E. L. Eliel and S. H. Wilen, Stereochemistry of Organic
@@ -1399,7 +1399,7 @@ entries:
     - Centre requires an exact four-neighbor site and an arbitrary real coordinate embedding; chirality is the sign of the
       oriented tetrahedral volume rather than a physical bond-geometry model.
   M6-W4-ElectronicStructureCore:
-    record_id: SA-M6-W4-ElectronicStructureCore-v1
+    record_id: SA-M6-W4-ElectronicStructureCore-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block
     reference: A. Szabo and N. S. Ostlund, Modern Quantum Chemistry (Dover, 1996)
@@ -1413,7 +1413,7 @@ entries:
       compressed one-occupied-orbital versus virtual-block perturbation with diagonal Fock matrix rather than general many-electron
       correlation.
   M6-W4-DipoleSelection:
-    record_id: SA-M6-W4-DipoleSelection-v1
+    record_id: SA-M6-W4-DipoleSelection-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.allowed_iff
     reference: P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes and A. L. Schawlow,

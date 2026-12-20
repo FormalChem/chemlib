@@ -26,23 +26,30 @@ open Chemlib.Foundations.Units
 open Chemlib.Foundations.Premises
 noncomputable section
 
+/-- Symbolic molar gas constant populated from the exact 2019 SI `gasConstant`. -/
 def gasConstantOfUnits : GasConstant :=
   ⟨gasConstant.value, gasConstant_pos⟩
 
+/-- Symbolic Boltzmann constant populated from the exact 2019 SI `boltzmannConstant`. -/
 def boltzmannConstantOfUnits : BoltzmannConstant :=
   ⟨boltzmannConstant.value, boltzmannConstant_pos⟩
 
+/-- Symbolic Faraday constant populated from the exact 2019 SI `faradayConstant`. -/
 def faradayConstantOfUnits : FaradayConstant :=
   ⟨faradayConstant.value, faradayConstant_pos⟩
 
+/-- Symbolic Planck constant populated from the exact 2019 SI `planckConstant`. -/
 def planckConstantOfUnits : PlanckConstant :=
   ⟨planckConstant.value, planckConstant_pos⟩
 
+/-- Construct a `PositiveTemperature` premise record from a positive kelvin value `T`. -/
 def temperatureOf (T : ℝ) (hT : 0 < T) : PositiveTemperature := ⟨T, hT⟩
 
+/-- Construct a `ThermalState` at temperature `T` using the exact 2019 SI molar gas constant. -/
 def thermalStateOf (T : ℝ) (hT : 0 < T) : ThermalState :=
   { T := T, T_pos := hT, R := gasConstant.value, R_pos := gasConstant_pos }
 
+/-- Construct a `ThermalState` from a positive dimensioned temperature quantity `T`. -/
 def thermalStateOfQuantity (T : Quantity (base .temperature)) (hT : 0 < T.value) :
     ThermalState :=
   thermalStateOf T.value hT

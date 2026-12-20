@@ -19,13 +19,17 @@ variable {E V : Type*}
 
 /-- The four slots enumerate exactly the neighbors of the site. -/
 structure Centre (G : SimpleGraph V) (v : V) where
+  /-- Injection enumerating the four bonded neighbors of site `v`. -/
   ligand : Fin 4 ↪ V
   neighbors : ∀ w, G.Adj v w ↔ w ∈ Set.range ligand
+  /-- Three-dimensional Cartesian coordinates of the four ligands. -/
   position : Fin 4 → Fin 3 → ℝ
 
 /-- Absence of a site annotation does not assert achirality. -/
 structure MolecularRecord (E V : Type*) where
+  /-- Underlying labeled molecular graph. -/
   mol : LabeledMolecularGraph E V
+  /-- Optional four-coordinate geometric site annotation at each vertex. -/
   centres : ∀ v, Option (Centre mol.graph v) := fun _ => none
 
 section Skeleton
@@ -114,11 +118,13 @@ def carbonStar (z : Fin 4 → ℕ) : LabeledMolecularGraph ℕ (Option (Fin 4)) 
   bondOrder_eq_zero_of_not_mem _ h := ite_eq_right h
   bondOrder_pos_of_mem _ h := by simp [h]
 
+/-- Regular tetrahedral geometric site on the central carbon of `carbonStar z`. -/
 def carbonCentre (z : Fin 4 → ℕ) : Centre (carbonStar z).graph none where
   ligand := ⟨some, Option.some_injective _⟩
   neighbors w := by cases w <;> simp [carbonStar, Set.mem_range]
   position := regularTetrahedron
 
+/-- Molecular record for a single tetrahedral carbon bearing substituents `z`. -/
 def tetrahedralCarbon (z : Fin 4 → ℕ) : MolecularRecord ℕ (Option (Fin 4)) where
   mol := carbonStar z
   centres

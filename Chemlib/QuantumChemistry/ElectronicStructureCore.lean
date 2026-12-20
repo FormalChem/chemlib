@@ -20,8 +20,11 @@ noncomputable section
 /-- The ERIs use the antisymmetrized convention of the upstream Fock contraction.
 The single-substitution rule is independent of stationarity. -/
 structure FiniteBasisSystem (n m : ℕ) where
+  /-- One-electron core Hamiltonian matrix in the finite spin-orbital basis. -/
   hCore : Matrix (Orb n m) (Orb n m) ℝ
+  /-- Antisymmetrized two-electron repulsion integral tensor. -/
   eri : Orb n m → Orb n m → Orb n m → Orb n m → ℝ
+  /-- Bilinear many-electron Hamiltonian form on the antisymmetric exterior-power state space. -/
   H : Hamiltonian n m
   symmetric : ∀ x y, H x y = H y x
   rule : ∀ a r, coupling H a r = fock hCore eri (.inl a) (.inr r)
@@ -29,14 +32,19 @@ structure FiniteBasisSystem (n m : ℕ) where
 
 variable {n m : ℕ} (S : FiniteBasisSystem n m)
 
+/-- Fock matrix induced by the one- and two-electron integrals of `S`. -/
 def fockMatrix := fock S.hCore S.eri
 
+/-- Expectation value of `S.H` on the single-determinant reference state. -/
 def referenceEnergy := S.H (reference n m) (reference n m)
 
+/-- Single-excitation orbital-rotation coupling matrix element. -/
 def rotationCoupling := coupling S.H
 
+/-- First-order stationarity of the reference energy under occupied–virtual orbital rotations. -/
 def Stationary : Prop := ∀ a r, HasDerivAt (energy S.H a r) 0 0
 
+/-- Construct `BrillouinTheorem.ModelAssumptions` from a stationary finite-basis system. -/
 def toBrillouin (h : Stationary S) : BrillouinTheorem.ModelAssumptions n m :=
   ⟨S.H, S.symmetric, S.hCore, S.eri, S.rule, S.hermitian, h⟩
 
