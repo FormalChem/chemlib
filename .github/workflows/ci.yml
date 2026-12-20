@@ -46,4 +46,5 @@ jobs:
       - run: lake lint
       - run: python3 -B scripts/check_repo.py
       - run: python3 -B scripts/docs_build.py --check
+      - run: python3 -B scripts/export_ai_index.py --check
       - run: python3 -B scripts/self_test_ci.py
