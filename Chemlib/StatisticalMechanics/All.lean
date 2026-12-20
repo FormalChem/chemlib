@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.BrownianLangevin
 import Chemlib.StatisticalMechanics.EnsembleBridge
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.Equipartition

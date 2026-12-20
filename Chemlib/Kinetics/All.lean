@@ -9,6 +9,7 @@ import Chemlib.Kinetics.DetailedBalance
 import Chemlib.Kinetics.DiffusionControlled
 import Chemlib.Kinetics.EquilibriumFromKinetics
 import Chemlib.Kinetics.FirstOrderRateLaws
+import Chemlib.Kinetics.LindemannFalloff
 import Chemlib.Kinetics.MassAction
 import Chemlib.Kinetics.Network
 import Chemlib.Kinetics.OpenStoichiometryBridge
