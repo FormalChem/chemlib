@@ -13,6 +13,7 @@ import yaml
 
 from kernel import premises, require
 
+V2_ANCHOR = "4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90"
 BASE = "2bba3ddb9f57c41160c17241b1bb4ba2137c9399"
 ORIGIN = "a6f0e4470e54b9083764becb2a1c4a9040cddfb7"
 REGISTRY = "docs/SEMANTIC_AUDIT.md"
@@ -60,7 +61,25 @@ def migration_version(row):
     return int(match[1])
 
 
-def record_history(text, *, legacy_origin=False, migration_blocks=None):
+def check_review(row, legacy_commits=None):
+    rev = row.get("audited_commit")
+    if "caveats" not in row and "provenance" not in row and rev != V2_ANCHOR:
+        if legacy_commits is None or rev in legacy_commits:
+            return
+    rid = row["record_id"]
+    caveats = row.get("caveats")
+    require(isinstance(caveats, list) and all(isinstance(c, str) and c.strip() for c in caveats),
+            f"invalid caveats: {rid}")
+    require(row.get("verdict") in VERDICTS and
+            bool(caveats) == (row["verdict"] == "verified_with_caveats"),
+            f"caveats disagree with verdict: {rid}")
+    provenance = row.get("provenance")
+    require(isinstance(provenance, dict) and provenance.get("independent_of_author") is True
+            and isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev)
+            and provenance.get("review_commit") == rev, f"invalid provenance: {rid}")
+
+
+def record_history(text, *, legacy_origin=False, migration_blocks=None, legacy_commits=None):
     """Index all versions before validating predecessors, regardless of block order."""
     history, seen = {}, set()
     for block in re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", text, re.M | re.S):
@@ -75,6 +94,8 @@ def record_history(text, *, legacy_origin=False, migration_blocks=None):
                 migration_blocks.append(row)
             continue
         require("entry_id" in row, f"missing entry_id: {rid}")
+        if not legacy_origin:
+            check_review(row, legacy_commits)
         entry = row["entry_id"]
         if entry is None:
             key = prefix = "SA-INFRA-Premises"
@@ -100,8 +121,10 @@ def record_history(text, *, legacy_origin=False, migration_blocks=None):
     return history
 
 
-def records(text, *, legacy_origin=False, expected=None, first=None, migration_blocks=None):
-    history = record_history(text, legacy_origin=legacy_origin, migration_blocks=migration_blocks)
+def records(text, *, legacy_origin=False, expected=None, first=None, migration_blocks=None,
+            legacy_commits=None):
+    history = record_history(text, legacy_origin=legacy_origin, migration_blocks=migration_blocks,
+                             legacy_commits=legacy_commits)
     if expected is not None:
         for key in expected:
             require(key in history, f"missing origin record: {key}")
@@ -494,6 +517,7 @@ def check_current(rows, entries, expected, first, migrations=()):
         require(re.fullmatch("[a-f0-9]{40}", rev), f"invalid commit: {key}")
         require(row["verdict"] in VERDICTS and declarations(row) == names[key],
                 f"verdict or declaration mismatch: {key}")
+        check_review(row)
         auditors = row["auditors"]
         require(isinstance(auditors, dict) and len(auditors) == 2, f"expected two auditors: {key}")
         require(len({auditor_family(name) for name in auditors}) == 2,
@@ -559,6 +583,9 @@ def check(entries, allow_missing, env, *, pre_audit=False):
     zh_blocks = re.findall(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", zh_path.read_text(), re.M | re.S)
     require(en_blocks == zh_blocks, "bilingual SEMANTIC_AUDIT.md YAML blocks diverge")
     migration_blocks = []
-    rows = records(text, expected=expected, first=first, migration_blocks=migration_blocks)
+    # Only commits strictly preceding the transition may omit both review fields.
+    legacy_commits = set(git(".", "rev-list", V2_ANCHOR + "^").decode().splitlines())
+    rows = records(text, expected=expected, first=first, migration_blocks=migration_blocks,
+                   legacy_commits=legacy_commits)
     migrations = validate_toolchain_migrations(migration_blocks, first)
     check_current(rows, entries, expected, first, migrations)

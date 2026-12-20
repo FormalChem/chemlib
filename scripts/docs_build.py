@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Generate the core premise inventory directly from Lean sources."""
+"""Generate the core premise inventory directly from Lean sources.
+
+The English ledger at `docs/ASSUMPTION_LEDGER.md` and its Chinese mirror at
+`docs/zh-CN/ASSUMPTION_LEDGER.md` are both derived from the same structures.
+"""
 import argparse
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "docs/ASSUMPTION_LEDGER.md"
+ZH_LEDGER = ROOT / "docs/zh-CN/ASSUMPTION_LEDGER.md"
 LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
 EXTRA_PREMISE_STRUCTURES = {
     "CountercurrentBalance", "CocurrentBalance", "BoundedSpeedDescent", "CoexistenceAt",
@@ -359,14 +364,85 @@ def render():
     return "\n".join(lines) + "\n"
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def render_zh():
+    structures = Structures()
+    collected = []
+    for row in sorted(structures.rows, key=lambda r: r["fqn"]):
+        name, line = witness(row)
+        collected.append((row, name, line, structures.inherited(row)))
+    domains = sorted({row["domain"] for row, _n, _l, _i in collected})
+    by_domain = {domain: [] for domain in domains}
+    for entry in collected:
+        by_domain[entry[0]["domain"]].append(entry)
+
+    summary = [
+        "## 域汇总", "",
+        "| 域 | 结构体 | 本地字段 | 继承自 Premises | 见证 |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for domain in domains:
+        group = by_domain[domain]
+        summary.append(
+            f"| `{domain}` | {len(group)} | "
+            f"{sum(row['nfields'] for row, _n, _l, _i in group)} | "
+            f"{sum(inherited for _r, _n, _l, inherited in group)} | {len(group)} |")
+    summary.append(
+        f"| 合计 | {len(collected)} | "
+        f"{sum(row['nfields'] for row, _n, _l, _i in collected)} | "
+        f"{sum(inherited for _r, _n, _l, inherited in collected)} | {len(collected)} |")
+
+    sections = []
+    for domain in domains:
+        block = [
+            f"### `{domain}`", "",
+            "| 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |",
+            "|---|---|---|---:|---|",
+        ]
+        for row, name, line, inherited in by_domain[domain]:
+            link = "../../" + row["file"] + "#L"
+            fields = ", ".join(f"`{n}`" for n in row["field_names"]) or "—"
+            parents = ", ".join(f"`{n}`" for n in row["extends"]) or "—"
+            block.append(
+                f"| [`{row['fqn']}`]({link}{row['line']}) | {fields} | {parents} | "
+                f"{inherited} | [`{name}`]({link}{line}) |")
+        sections.append("\n".join(block))
+
+    header = "\n".join([
+        "# Chemlib 前提账目", "",
+        "> 英文版：[`../ASSUMPTION_LEDGER.md`](../ASSUMPTION_LEDGER.md)；"
+        "本页为中文镜像，条目与数据与英文版逐一对应。", "",
+        "本页由 `scripts/docs_build.py` 扫描 `Chemlib/**/*.lean` 源码生成，记录每个承载前提的结构体："
+        "完整的 Lean 限定名与声明位置、`where` 块中的本地显式字段、`extends` 列出的父结构、"
+        "沿继承链来自 `Chemlib/Foundations/Premises.lean` 共享前提底座的字段数，"
+        "以及同文件中构造该结构体实例的公开见证声明。", "",
+        "阅读约定：结构体名称以 `Assumptions`、`Hypotheses`、`Premise` 或 `Regularity` 结尾，"
+        "或属于显式列出的承载前提结构体。`结构` 与 `见证` 列给出 Lean 限定名，链接指向源文件中的声明行；"
+        "`本地字段` 列出结构体 `where` 块内的显式字段名，经 `extends` 继承的字段属于父结构，"
+        "不在子结构处重复计数；`父结构` 为 `extends` 子句列出的父结构；"
+        "`继承自 Premises` 为沿继承链继承自共享前提底座的字段数。",
+    ])
+    return "\n\n".join([header, "\n".join(summary), "## 域明细", *sections]) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
-    output = render()
+    outputs = {LEDGER: render(), ZH_LEDGER: render_zh()}
     if parser.parse_args().check:
-        if not LEDGER.exists() or LEDGER.read_bytes() != output.encode():
+        stale = [path for path, output in outputs.items()
+                 if not path.exists() or path.read_bytes() != output.encode("utf-8")]
+        for path in stale:
+            print(f"[stale] {path.relative_to(ROOT).as_posix()}")
+        if stale:
             raise SystemExit("stale ledger: run python3 -B scripts/docs_build.py")
     else:
-        LEDGER.parent.mkdir(exist_ok=True)
-        LEDGER.write_text(output)
-    print(f"Assumption ledger: {output.count('| [`Chemlib.')} structures")
+        for path, output in outputs.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(output, encoding="utf-8")
+    print(f"Assumption ledger: {outputs[LEDGER].count('| [`Chemlib.')} structures")
+    print(f"中文前提账目：{outputs[ZH_LEDGER].count('| [`Chemlib.')} 个结构体")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
