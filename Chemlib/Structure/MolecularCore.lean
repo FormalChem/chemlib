@@ -29,7 +29,7 @@ structure Centre (G : SimpleGraph V) (v : V) where
 structure MolecularRecord (E V : Type*) where
   /-- Underlying labeled molecular graph. -/
   mol : LabeledMolecularGraph E V
-  /-- Optional tetrahedral stereocentre annotation at each vertex. -/
+  /-- Optional four-coordinate geometric site annotation at each vertex. -/
   centres : ∀ v, Option (Centre mol.graph v) := fun _ => none
 
 section Skeleton
@@ -118,7 +118,7 @@ def carbonStar (z : Fin 4 → ℕ) : LabeledMolecularGraph ℕ (Option (Fin 4)) 
   bondOrder_eq_zero_of_not_mem _ h := ite_eq_right h
   bondOrder_pos_of_mem _ h := by simp [h]
 
-/-- Regular tetrahedral stereocentre on the central carbon of `carbonStar z`. -/
+/-- Regular tetrahedral geometric site on the central carbon of `carbonStar z`. -/
 def carbonCentre (z : Fin 4 → ℕ) : Centre (carbonStar z).graph none where
   ligand := ⟨some, Option.some_injective _⟩
   neighbors w := by cases w <;> simp [carbonStar, Set.mem_range]

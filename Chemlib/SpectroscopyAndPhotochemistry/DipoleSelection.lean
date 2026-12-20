@@ -100,7 +100,7 @@ theorem branch_ratio {B kT : ℝ} (hb : 0 < B) (_ht : 0 < kT)
 
 variable {s : Sector N} {δ B μ F α l q : ℝ}
 
-/-- Uniform lower bound `δ` on every unperturbed energy gap in `s`. -/
+/-- Uniform lower bound `δ` on the absolute energy-gap magnitude `|s.gap i|` in `s`. -/
 def Separated (s : Sector N) (δ : ℝ) : Prop := ∀ i, δ ≤ |s.gap i|
 
 theorem nondegenerate (hd : 0 < δ) (hg : Separated s δ) (i : Fin N) : s.gap i ≠ 0 :=

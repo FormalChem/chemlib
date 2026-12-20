@@ -24,7 +24,7 @@ structure FiniteBasisSystem (n m : ℕ) where
   hCore : Matrix (Orb n m) (Orb n m) ℝ
   /-- Antisymmetrized two-electron repulsion integral tensor. -/
   eri : Orb n m → Orb n m → Orb n m → Orb n m → ℝ
-  /-- Bilinear many-electron Hamiltonian form over determinant coordinates. -/
+  /-- Bilinear many-electron Hamiltonian form on the antisymmetric exterior-power state space. -/
   H : Hamiltonian n m
   symmetric : ∀ x y, H x y = H y x
   rule : ∀ a r, coupling H a r = fock hCore eri (.inl a) (.inr r)
@@ -44,7 +44,7 @@ def rotationCoupling := coupling S.H
 /-- First-order stationarity of the reference energy under occupied–virtual orbital rotations. -/
 def Stationary : Prop := ∀ a r, HasDerivAt (energy S.H a r) 0 0
 
-/-- Embed a stationary finite-basis system into `BrillouinTheorem.ModelAssumptions`. -/
+/-- Construct `BrillouinTheorem.ModelAssumptions` from a stationary finite-basis system. -/
 def toBrillouin (h : Stationary S) : BrillouinTheorem.ModelAssumptions n m :=
   ⟨S.H, S.symmetric, S.hCore, S.eri, S.rule, S.hermitian, h⟩
 
