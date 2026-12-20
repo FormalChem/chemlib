@@ -4,7 +4,7 @@
 
 `chemlib` is the stable, downward-closed foundation of the FormalChem project: a lean,
 reusable set of definitions and theorems spanning theoretical, physical, computational,
-and mathematical chemistry. All 175 catalog entries (3,410 registered theorems) and the
+and mathematical chemistry. All 175 catalog entries (3,378 registered theorems) and the
 shared `Chemlib.Foundations.Premises` infrastructure module (12 declarations) are
 kernel-checked by Lean and covered by independent dual-blind semantic reviews. It is
 built on `mathlib` and depends on nothing below it.
@@ -17,7 +17,7 @@ See [Two-repository architecture](#two-repository-architecture) below.
 
 ---
 
-## What is in this release (`v0.16.0`)
+## What is in this release (`v0.17.0`)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
@@ -26,16 +26,24 @@ Every figure below is reproducible from a clean checkout with the commands in
   entry points `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`.
   The root module `Chemlib.lean` stays empty, so downstream builds pay no extra import cost.
 - **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**3,410 registered theorems**), plus the shared infrastructure module
-  `Chemlib.Foundations.Premises` (12 declarations) — **3,422 audited declarations** in total.
+  (**3,378 registered theorems**), plus the shared infrastructure module
+  `Chemlib.Foundations.Premises` (12 declarations) — **3,390 audited declarations** in total.
 - **No `sorry` and no axioms** beyond the three Lean/`mathlib` standard axioms
   `[propext, Classical.choice, Quot.sound]`, verified per declaration by
   [`scripts/verify_axioms.sh`](scripts/verify_axioms.sh); the full-library audit reports
-  `all_chemlib: 12,427` declarations under the `standard_only` profile.
+  `all_chemlib: 11,739` declarations under the `standard_only` profile.
 - **Zero warnings** building under `weak.linter.mathlibStandardSet = true` together with
   `warningAsError = true`.
 - **Zero diagnostics** under `lake lint` (`batteries/runLinter`, driven through the single
   import entry point `Chemlib.LintAll`).
+- **Eyring-TST derivation of Butler–Volmer & legacy premise-shell cleanup (`v0.17.0`)**:
+  `Chemlib.Electrochemistry.ButlerVolmer` is upgraded from `L1_constitutive` to
+  `L3_first_principles` (+9 public theorems deriving the general and symmetric Butler–Volmer
+  equations, equilibrium zero-current criterion, charge-transfer polarization resistance
+  `RT/(n F j0)`, and anodic/cathodic Tafel log-slopes directly from
+  `Chemlib.Kinetics.TransitionStateTheory.eyringRate`), while 36 unused boilerplate
+  `ModelAssumptions` shells (41 wrapper declarations, 160 → 124 premise structures) are retired
+  with zero loss of scientific theorems.
 - **Molecular symmetry chain promotion (`v0.16.0`)**: the two-module structural symmetry chain
   (`Chemlib.Structure.AutomorphismActions` and `Chemlib.Structure.PointGroupOperations`, 42
   registered theorems total) is promoted 1:1 from `FormalChem`, enabling direct retirement and
@@ -164,8 +172,8 @@ Every figure below is reproducible from a clean checkout with the commands in
     `ActivityCoefficients` witnesses, spin-1/2 ladder-basis and two-orbital Fock witnesses,
     and nontrivial `PetriNet` / `PlaceInvariants` / `OpenNetworks` / `WiringDiagrams`
     witnesses plus the formal `stateEquation_not_sufficient_for_reachability` counterexample.
-- **100% dual-blind semantic audit coverage**: all 175 catalog entries (3,410 registered
-  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 3,422
+- **100% dual-blind semantic audit coverage**: all 175 catalog entries (3,378 registered
+  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 3,390
   audited declarations in total — carry a current, independent heterogeneous dual-blind
   review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **123**
   `verified_faithful`, **52** `verified_with_caveats`, **0** `needs_revision`, and **0**
@@ -178,8 +186,8 @@ Every figure below is reproducible from a clean checkout with the commands in
   upstream narrative reviews and recorded caveats in
   [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 
-Physical idealizations are never hidden in prose: every premise-bearing structure (160 premise
-structures in `v0.16.0`) carries a same-file non-vacuity witness and a five-point
+Physical idealizations are never hidden in prose: every premise-bearing structure (124 premise
+structures in `v0.17.0`) carries a same-file non-vacuity witness and a five-point
 `## ModelAssumptions` docstring, catalogued in
 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md), with a Chinese mirror at
 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
@@ -220,14 +228,14 @@ Add `chemlib` to your Lake project. Until Reservoir indexes the package, pin it 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake package name** | `chemlib` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.16.0"` |
+| **Pinned revision** | `rev = "v0.17.0"` |
 | **Reservoir scope (future)** | once `@FormalChem/chemlib` is indexed, `scope = "FormalChem"` also resolves it |
 
 > Reservoir's daily crawler indexes a public, non-fork, OSI-licensed repository that has a
 > root `lakefile.toml` and `lake-manifest.json` and at least two GitHub stars. Tag publication
 > and downstream use do not wait on indexing — pin the Git URL and tag until the
 > [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib) page is live.
-For now, pin the Git URL and `rev = "v0.16.0"`, and reuse the precompiled build artifacts
+For now, pin the Git URL and `rev = "v0.17.0"`, and reuse the precompiled build artifacts
 with [`scripts/get_cache.py`](scripts/get_cache.py) instead of rebuilding from source.
 Indexing by the Reservoir crawler is still pending and is not assumed below.
 
@@ -240,7 +248,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.16.0"
+rev = "v0.17.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -351,8 +359,8 @@ extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part 
 - [`GOVERNANCE.md`](GOVERNANCE.md) — roles, ownership, and the seven promotion criteria into the core.
 - [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, API stability, semantic-versioning, and the axiom registry policy.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute directly or promote from the open platform.
-- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (175 catalog entries / 3,410 registered theorems + 12 `Foundations.Premises` declarations), with full caveats, incremental watched-files freshness anchors, and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
-- [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses (160 premise structures), with a Chinese mirror at [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
+- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (175 catalog entries / 3,378 registered theorems + 12 `Foundations.Premises` declarations), with full caveats, incremental watched-files freshness anchors, and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
+- [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses (124 premise structures), with a Chinese mirror at [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
 - [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) and [`catalog/ai_index.json`](catalog/ai_index.json) — structured derivation-depth/reference metadata and the machine-readable AI-prover index.
 
 ## License
