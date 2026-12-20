@@ -19,13 +19,11 @@ multiplicatively, so pattern counts of a product of skeletons multiply.
 The statements concern finite group actions on finite sets only; weighted enumeration,
 infinite groups and continuous symmetry are outside the model.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (1 local field `nonempty_sites`; no parent).
 - **Physical idealizations**: Site colorings are identified along the action of the chosen
   symmetry group.
-- **Validity regime**: Finite groups and finite site sets give dimensionless cardinalities. The
-  packaged example assumes a nonempty set.
+- **Validity regime**: Finite groups and finite site sets give dimensionless cardinalities.
 - **Failure modes**: A smaller symmetry group can split one orbit into several distinguishable
   patterns.
 - **Regime-independent results**: The identity fixes the entire set, including the empty case.
@@ -71,10 +69,6 @@ def fixedPointSum (G : Type*) [Monoid G] (X : Type*) [MulAction G X] [Fintype X]
 /-- Number of substitution patterns, that is the number of orbits of the action. -/
 def orbitCount (G : Type*) [Group G] (X : Type*) [MulAction G X] [Fintype X] : ℕ :=
   Fintype.card (Quotient (orbitRel G X))
-
-/-- Hypotheses for a finite molecular automorphism group acting on a finite site set. -/
-structure ModelAssumptions (G X : Type*) [Group G] [MulAction G X] [Fintype G] [Fintype X] where
-  nonempty_sites : Nonempty X
 
 theorem fixedPointCount_one {G X : Type*} [Monoid G] [MulAction G X] [Fintype X] :
     fixedPointCount G X (1 : G) = Fintype.card X := by
@@ -277,16 +271,6 @@ theorem twoSitePatterns_antichain {p q : Fin 2 → Bool} (hp : p ∈ twoSitePatt
     · exact absurd h (by decide)
   · rfl
 
-theorem modelAssumptions_bridge {G X : Type*} [Group G] [MulAction G X] [Fintype G]
-    [Fintype X] (M : ModelAssumptions G X) :
-    (fixedPointSum G X : ℚ) / Fintype.card G = orbitCount G X ∧
-      0 < orbitCount G X ∧ fixedPointCount G X (1 : G) = Fintype.card X := by
-  exact ⟨burnside_average (G := G) (X := X), orbitCount_pos M.nonempty_sites,
-    fixedPointCount_one⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Equiv.Perm (Fin 2)) (Fin 2)) :=
-  ⟨⟨⟨0⟩⟩⟩
 
 end Chemlib.Structure.BurnsideOrbits

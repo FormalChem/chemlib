@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Meta.Attributes
-import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Convex.Deriv
@@ -26,52 +25,20 @@ change in curvature at `Ea / (2 * R)`. Curved Arrhenius plots arising from
 temperature-dependent pre-exponential factors or quantum tunneling lie outside
 the scope of these exact statements.
 
-## ModelAssumptions
+## Scope
 
-- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`) and `R` (`J·mol⁻¹·K⁻¹`,
-  `R_pos : 0 < R`); pre-exponential factor `A` (rate-constant units, e.g. `s⁻¹` for first-order
-  steps, `A_pos : 0 < A`) and molar activation energy `Ea` (`J·mol⁻¹`, `Ea_pos : 0 < Ea`). The
-  Kramers derivation additionally uses friction `γ` (`s⁻¹`), harmonic well/barrier frequencies
-  `ω₀`, `ωb` (`s⁻¹`), inverse thermal energy `β` (`mol·J⁻¹`), diffusivity `D`, and fugacity `C₀`.
-- **Model choices**: Elementary-step rate constant `arrhenius A Ea R T = A * exp (-(Ea / (R * T)))`
-  with temperature-independent `A` and `Ea`. Lower-level derivations assume either an exponential
-  reactive-mode Boltzmann energy tail (`boltzmannEnergyDensity`,
-  `arrhenius_of_boltzmann_threshold_integral`) or 1D overdamped steady Smoluchowski drift–diffusion
-  over a parabolic barrier (`HasSmoluchowskiFlux`, `kramers_harmonic_escape_eq_arrhenius`),
-  excluding tunneling and `T`-dependent prefactors.
-- **Validity window**: Curvature changes sign at dimensionless barrier `Ea / (R * T) = 2`
-  (`inflectionTemperature Ea R = Ea / (2 * R)`), separating strict convexity for
-  `0 < T < Ea / (2 * R)` (`arrhenius_strictConvexOn_below_inflection`) from strict concavity for
-  `T > Ea / (2 * R)` (`arrhenius_strictConcaveOn_above_inflection`); the Arrhenius formula itself
-  holds for all `T > 0`.
-- **Failure modes**: Dropping `Ea_pos` (`Ea ≤ 0`) breaks `arrhenius_strictMonoOn_of_pos`,
-  `arrhenius_lt_preExp`, `arrhenius_tendsto_zero`, the convexity/concavity split, and
-  `modelAssumptions_bridge` (with `Ea < 0` reversing monotonicity via
-  `arrhenius_strictAntiOn_of_neg`), while `T`-dependent `A` or `Ea` breaks
-  `activationEnergy_recovered` and `arrhenius_unique_of_differential_law`. Even for arbitrary real
-  `Ea`, `arrhenius_pos`, `log_arrhenius`, `arrhenius_hasDerivAt`, `arrhenius_two_temperatures`, and
-  `activationEnergy_recovered` (for `T₁ ≠ T₂`) still hold whenever `A > 0`, `R > 0`, and `T > 0`.
-- **Prerequisite structure**: `ModelAssumptions` (4 local fields; `extends ThermalState`).
+The Arrhenius law uses a temperature-independent prefactor and activation energy.
+With positive prefactor, gas constant and absolute temperature, the rate increases with
+temperature for positive activation energy and decreases for negative activation energy.
 -/
 
 namespace Chemlib.Kinetics.ArrheniusLaw
-
-open Chemlib.Foundations.Premises
 
 noncomputable section
 open Filter Topology
 
 section
 attribute [local instance 2100] PolynormableSpace.continuousSMul
-
-/-- Parameters for a positive activation energy at a positive absolute temperature. -/
-structure ModelAssumptions extends ThermalState where
-  /-- Arrhenius prefactor. -/
-  A : ℝ
-  A_pos : 0 < A
-  /-- Molar activation energy. -/
-  Ea : ℝ
-  Ea_pos : 0 < Ea
 
 /-- The rate constant for a temperature-independent pre-exponential factor `A`. -/
 noncomputable def arrhenius (A Ea R T : ℝ) : ℝ := A * Real.exp (-(Ea / (R * T)))
@@ -218,14 +185,6 @@ theorem arrhenius_tendsto_zero {A Ea R : ℝ} (hA : 0 < A) (hEa : 0 < Ea) (hR : 
   change Tendsto (fun T => arrhenius A Ea R T) _ _
   simpa [arrhenius_eq_exp_log hA, sub_eq_add_neg, Function.comp_def] using
     Real.tendsto_exp_atBot.comp hlog
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < arrhenius M.A M.Ea M.R M.T ∧
-      arrhenius M.A M.Ea M.R M.T < M.A ∧
-      Real.log (arrhenius M.A M.Ea M.R M.T) = Real.log M.A - M.Ea / (M.R * M.T) ∧
-      0 < inflectionTemperature M.Ea M.R :=
-  ⟨arrhenius_pos M.A_pos, arrhenius_lt_preExp M.A_pos M.Ea_pos M.R_pos M.T_pos,
-    log_arrhenius M.A_pos, div_pos M.Ea_pos (mul_pos (by norm_num) M.R_pos)⟩
 
 end
 
@@ -526,10 +485,6 @@ theorem firstPrinciples_arrhenius_witness :
       (fun x _ => hflux x) (by simp [ρ]) hN (by simp [ρ, Real.exp_pos]) zero_lt_one
       (by simp [Real.exp_pos])
     exact ⟨Real.exp (-3), fun x _ => hflux x, by simpa using h.2, div_one _⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one
-     A := 1, A_pos := zero_lt_one, Ea := 3, Ea_pos := by norm_num }⟩
 
 /-- With no activation barrier the rate equals the prefactor. -/
 @[simp, chemlib_simp]

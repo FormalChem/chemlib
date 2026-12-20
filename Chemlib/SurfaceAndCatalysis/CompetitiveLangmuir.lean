@@ -24,10 +24,8 @@ constants, since each affinity is the slope of the single-component isotherm at 
 The model treats surface coverages for an ideal gas mixture with independent adsorption on
 identical sites. It excludes lateral interactions, adsorbate ordering and multisite adsorption.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (8 local fields — `K1`, `K1_pos`, `K2`, `K2_pos`,
-  `p1`, `p1_pos`, `p2`, `p2_pos`; no parent).
 - **Physical idealizations**: Two species adsorb reversibly on the same homogeneous sites without
   lateral interactions.
 - **Validity regime**: Positive dimensionless products `K1 * p1` and `K2 * p2` give interior
@@ -70,21 +68,6 @@ def affinityVector (K1 K2 : ℝ) : Fin 2 → ℝ := ![K1, K2]
 
 /-- Partial-pressure vectors for the two-component system, indexed by `Fin 2`. -/
 def pressureVector (p1 p2 : ℝ) : Fin 2 → ℝ := ![p1, p2]
-
-/-- Data for two species competing on one homogeneous site type. -/
-structure ModelAssumptions where
-  /-- Adsorption equilibrium constant of the first species. -/
-  K1 : ℝ
-  K1_pos : 0 < K1
-  /-- Adsorption equilibrium constant of the second species. -/
-  K2 : ℝ
-  K2_pos : 0 < K2
-  /-- Partial pressure of the first species. -/
-  p1 : ℝ
-  p1_pos : 0 < p1
-  /-- Partial pressure of the second species. -/
-  p2 : ℝ
-  p2_pos : 0 < p2
 
 theorem coverage1_eq_competitiveCoverage {K1 K2 p1 p2 : ℝ} :
     coverage1 K1 K2 p1 p2 =
@@ -197,22 +180,6 @@ theorem coverage2_strictAnti_competitor {K1 K2 p2 : ℝ} (hK1 : 0 < K1) (hK2 : 0
 theorem coverage1_eq_langmuir_of_zero_competitor {K1 K2 p1 : ℝ} :
     coverage1 K1 K2 p1 0 = coverage K1 p1 := by
   simp [coverage1, coverage]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < coverage1 M.K1 M.K2 M.p1 M.p2 ∧
-      0 < coverage2 M.K1 M.K2 M.p1 M.p2 ∧
-      coverage1 M.K1 M.K2 M.p1 M.p2 + coverage2 M.K1 M.K2 M.p1 M.p2 < 1 ∧
-      coverage1 M.K1 M.K2 M.p1 M.p2 / coverage2 M.K1 M.K2 M.p1 M.p2 =
-        coverageRatio M.K1 M.K2 M.p1 M.p2 ∧
-      normalizedSelectivity M.K1 M.K2 M.p1 M.p2 = henryRatio M.K1 M.K2 := by
-  exact ⟨coverage1_pos M.K1_pos M.K2_pos M.p1_pos M.p2_pos,
-    coverage2_pos M.K1_pos M.K2_pos M.p1_pos M.p2_pos,
-    coverage_sum_lt_one M.K1_pos M.K2_pos M.p1_pos M.p2_pos,
-    coverage1_div_coverage2_eq_coverageRatio M.K1_pos M.K2_pos M.p1_pos M.p2_pos,
-    normalizedSelectivity_eq_henryRatio M.K1_pos M.K2_pos M.p1_pos M.p2_pos⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, one_pos, 2, by norm_num, 1, one_pos, 1, one_pos⟩⟩
 
 end
 end Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir

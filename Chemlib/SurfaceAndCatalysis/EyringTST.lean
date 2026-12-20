@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.QuantumChemistry.VariationalPrinciple
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -31,11 +30,8 @@ reactant level and two activated levels of gap one give a strict
 counterexample even for a unimolecular step. All logarithms use numerical
 values in fixed units.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `E0`, `reactantA`, `reactantB`,
-  `activated`; extends `PositiveTemperature`, `BoltzmannConstant`, `PlanckConstant` with 6
-  inherited fields — `T`, `T_pos`, `kB`, `kB_pos`, `h`, `h_pos`).
 - **Physical idealizations**: A separable activated complex is in canonical quasi-equilibrium with
   independent reactants and has unit transmission. The barrier includes the zero-point offset,
   so the reaction mode uses the excitation partition sum.
@@ -52,7 +48,6 @@ noncomputable section
 namespace Chemlib.SurfaceAndCatalysis.EyringTST
 
 open Chemlib.StatisticalMechanics
-open Chemlib.Foundations.Premises
 
 open Chemlib.StatisticalMechanics.BoltzmannGibbs (Z boltz Z_pos)
 open Chemlib.QuantumChemistry.VariationalPrinciple
@@ -266,41 +261,6 @@ theorem variational_rate_bound {n : ℕ} [Nonempty (Fin n)] (H : Matrix (Fin n) 
   exact Real.exp_le_exp.mpr (div_le_div_of_nonneg_right
     (neg_le_neg (sub_le_sub_right (rayleigh_ge_groundEnergy H hH psi hp) _)) (mul_pos hc ht).le)
 
-/-- Transverse spectra are relative to their sector origins. Unit transmission
-and independent reactants are encoded in the flux and product state space. -/
-structure ModelAssumptions (A B S : Type*) extends PositiveTemperature,
-    BoltzmannConstant, PlanckConstant where
-  /-- Reference energy barrier. -/
-  E0 : ℝ
-  /-- Energy levels of reactant A. -/
-  reactantA : A → ℝ
-  /-- Energy levels of reactant B. -/
-  reactantB : B → ℝ
-  /-- Energy levels of the activated complex. -/
-  activated : S → ℝ
-
-private theorem modelAssumptions_nonempty (A B S : Type*) : Nonempty (ModelAssumptions A B S) :=
-  ⟨{ T := 1, T_pos := one_pos, kB := 1, kB_pos := one_pos, h := 1, h_pos := one_pos
-     E0 := 0, reactantA := fun _ => 0, reactantB := fun _ => 0, activated := fun _ => 0 }⟩
-
-theorem modelAssumptions_bridge [Nonempty A] [Nonempty B]
-    [Nonempty S] (m : ModelAssumptions A B S) :
-    let u := m.kB * m.T
-    let K := populationRatio (1 / u) m.E0 m.reactantA m.reactantB m.activated
-    0 < K ∧ Tendsto (fun nu => modeFlux u m.h nu * K) (𝓝[>] 0)
-      (𝓝 (u / m.h * transverseRatio (1 / u) m.reactantA m.reactantB m.activated *
-        Real.exp (-m.E0 / u))) := by
-  dsimp only
-  refine ⟨?_, eyringPolanyi_limit m.kB_pos m.T_pos m.h_pos _ _ _ _⟩
-  exact populationRatio_pos (one_div_pos.mpr (mul_pos m.kB_pos m.T_pos)) _ _ _ _
-
 end Chemlib.SurfaceAndCatalysis.EyringTST
 
 end
-
-namespace Chemlib.SurfaceAndCatalysis.EyringTST
-
-theorem modelAssumptions_nonempty_witness : Nonempty (ModelAssumptions Unit Unit Unit) :=
-  modelAssumptions_nonempty Unit Unit Unit
-
-end Chemlib.SurfaceAndCatalysis.EyringTST

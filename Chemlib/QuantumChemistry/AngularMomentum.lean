@@ -19,27 +19,18 @@ Irreducibility then makes the descendants of one highest vector a basis.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Operators `x, y, z : End ℂ V` represent dimensionless
-  angular-momentum components in natural units `ħ = 1` (physical dimension `J·s` divided by `ħ`);
-  the structure carries no scalar `*_pos` fields, and finite nonzero dimension enters via
-  `[FiniteDimensional ℂ V] [Nontrivial V]` on `irreducible_ladder_basis` and
-  `modelAssumptions_bridge`.
-- **Model choices**: Postulates exact cyclic `su(2)` Cartesian commutation relations
-  (`relations : Cartesian x y z`) acting irreducibly (`irreducible : Irreducible x y z`) on a
-  finite-dimensional nonzero complex space `V`, excluding infinite-dimensional representations,
-  reducible multi-multiplet spaces, and symmetry-breaking perturbations.
-- **Validity window**: No independent dimensionless parameter exists in this exact
-  representation-theory module; validity is determined by exact `su(2)` commutation relations and
-  finite-dimensional irreducibility, fixing `finrank ℂ V = n + 1` with half-integer spin
-  `j = n / 2` in `modelAssumptions_bridge`.
-- **Failure modes**: Finite dimension ensures ladder termination. Irreducibility is used in
-  `irreducible_ladder_basis` to show that one ladder spans the space. With a `LadderBasis`
-  supplied, `casimir_scalar` only needs the Cartesian relations. A direct sum of equal-spin
-  multiplets still has scalar Casimir, although a single ladder need not span it. Different
-  spins give different Casimir scalars. The basis is algebraic, with no inner product or
-  orthonormality assumption. The commutator identities hold in any associative complex
-  algebra satisfying `Cartesian`.
-- **Prerequisite structure**: `ModelAssumptions` (5 local fields; no parent).
+- **Premise structure**: `Cartesian` (3 local fields — `xy`, `yz`, `zx`; no parent) and
+  `LadderBasis` (6 local fields — `basis`, `basis_eq`, `weight`, `top_killed`, `bottom_killed`,
+  `step_weight`; no parent).
+- **Physical idealizations**: Operators `x, y, z : End ℂ V` obey exact cyclic `su(2)` Cartesian
+  commutation relations in natural units `ħ = 1` on a finite-dimensional nonzero complex space `V`.
+- **Validity regime**: Exact finite-dimensional representation theory with `finrank ℂ V = n + 1`
+  and half-integer spin `j = n / 2` for an irreducible ladder.
+- **Failure modes**: Finite dimension ensures ladder termination; irreducibility ensures a single
+  ladder spans the space. Reducible multi-multiplet spaces have different Casimir scalars across
+  different spins.
+- **Regime-independent results**: The commutator identities hold in any associative complex
+  algebra satisfying `Cartesian`, with no inner product or orthonormality assumption.
 -/
 
 namespace Chemlib.QuantumChemistry.AngularMomentum
@@ -329,39 +320,7 @@ theorem casimir_scalar {n : ℕ} (b : LadderBasis X Y Z n) :
   rw [b.basis_eq]
   exact casimir_descendant h b.weight b.top_killed _
 
-/-- Primitive inputs for a finite, nonzero, irreducible complex representation. -/
-structure ModelAssumptions (V : Type*) [AddCommGroup V] [Module ℂ V] where
-  /-- First angular momentum component. -/
-  x : End ℂ V
-  /-- Second angular momentum component. -/
-  y : End ℂ V
-  /-- Third angular momentum component. -/
-  z : End ℂ V
-  relations : Cartesian x y z
-  irreducible : Irreducible x y z
-
-omit h in
-theorem modelAssumptions_bridge [FiniteDimensional ℂ V] [Nontrivial V] (M : ModelAssumptions V) :
-    ∃ (n : ℕ) (b : LadderBasis M.x M.y M.z n),
-      finrank ℂ V = n + 1 ∧
-      (∀ m : ℂ, M.z.HasEigenvalue m ↔ ∃ i : Fin (n + 1), (n : ℂ) / 2 - i.val = m) ∧
-      casimir M.x M.y M.z = (((n : ℂ) / 2) * (n / 2 + 1)) • (1 : End ℂ V) ∧
-      M.z (b.basis (Fin.last n)) = -((n : ℂ) / 2) • b.basis (Fin.last n) ∧
-      lowering M.x M.y (b.basis (Fin.last n)) = 0 := by
-  obtain ⟨n, ⟨b⟩⟩ := irreducible_ladder_basis M.relations M.irreducible
-  refine ⟨n, b, by simpa using finrank_eq_card_basis b.basis,
-    projection_spectrum M.relations b, casimir_scalar M.relations b, ?_, ?_⟩
-  · rw [b.basis_eq, descendant_weight M.relations b.weight, Fin.val_last]
-    congr 1
-    ring
-  · rw [b.basis_eq]
-    exact b.bottom_killed
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℂ) := by
-  refine ⟨⟨0, 0, 0, ⟨by simp, by simp, by simp⟩, ?_⟩⟩
-  exact fun S hS _ _ _ => (eq_bot_or_eq_top S).resolve_left hS
 
 /-- The standard coordinate vectors form a two-rung Pauli ladder. -/
 theorem spinHalf_ladderBasis :

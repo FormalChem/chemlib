@@ -37,21 +37,11 @@ exceeds the harmonic mean, and it equals it when the conductivities agree. Turbu
 unsaturated media, reactive transport and transient heads lie outside the model; `K` is a lumped
 medium property.
 
-## ModelAssumptions
+## Scope
 
-- **Dimensions and positivity**: Conductivity `K` (m/s) and length `L` (m) are positive.
-  The heads `h1` and `h2` (m) satisfy `h2 < h1`. Porosity `theta` is dimensionless and
-  satisfies `0 < theta < 1`. Discharge per unit area and seepage velocity both have units of m/s.
-- **Model choices**: Darcy's law relates discharge to the head gradient. Steady continuity
-  makes discharge constant along the column. The pore area is `theta` times the total area.
-- **Validity window**: The column is saturated and homogeneous, with laminar, isothermal flow.
-  The affine profile theorem requires continuous head up to both faces and a head derivative
-  in the interior, where the discharge has zero derivative.
-- **Failure modes**: At `K = 0`, a constant discharge no longer forces a constant gradient.
-  At `theta = 0`, the pore area vanishes. At `theta = 1`, seepage velocity equals discharge
-  per unit area, so the strict inequality fails.
-- **Prerequisite structure**: `ModelAssumptions` bundles the five column parameters and
-  their bounds. The capillary and layered flow theorems state their hypotheses separately.
+Steady laminar flow through a saturated homogeneous column assumes positive conductivity,
+length and head drop. Porosity lies strictly between zero and one, so seepage velocity
+exceeds discharge per unit area.
 -/
 
 namespace Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
@@ -107,26 +97,6 @@ def seriesConductivity (K1 K2 d1 d2 : ℝ) : ℝ := (d1 + d2) / (d1 / K1 + d2 / 
 /-- Equivalent conductivity of two layers in parallel, the width-weighted arithmetic mean of their
 conductivities. -/
 def parallelConductivity (K1 K2 w1 w2 : ℝ) : ℝ := (K1 * w1 + K2 * w2) / (w1 + w2)
-
-/-- Data for steady one-dimensional flow in a saturated homogeneous column: a positive conductivity,
-a porosity strictly between zero and one, a positive column length, and a positive head drop
-driving flow in the positive direction. -/
-structure ModelAssumptions where
-  /-- Saturated hydraulic conductivity. -/
-  K : ℝ
-  K_pos : 0 < K
-  /-- Effective porosity of the porous medium. -/
-  theta : ℝ
-  theta_pos : 0 < theta
-  theta_lt_one : theta < 1
-  /-- Column length along the flow axis. -/
-  L : ℝ
-  L_pos : 0 < L
-  /-- Upstream hydraulic head at `x = 0`. -/
-  h1 : ℝ
-  /-- Downstream hydraulic head at `x = L`. -/
-  h2 : ℝ
-  h2_lt_h1 : h2 < h1
 
 private theorem headProfile_hasDerivAt_gen (h1 h2 L x : ℝ) :
     HasDerivAt (headProfile h1 h2 L) ((h2 - h1) / L) x := by
@@ -351,38 +321,6 @@ theorem parallelConductivity_gt_seriesConductivity {K1 K2 w1 w2 : ℝ} (hK1 : 0 
       (mul_pos (mul_pos (mul_pos hK1 hK2) hW) hD)
   linarith
 
-/-- Bridge between the model assumptions and the quantitative content of the model. A saturated
-column with positive conductivity, porosity strictly between zero and one, positive length and a
-positive head drop has positive specific discharge at the upstream face, equal there to the column
-discharge; that discharge is positive, the seepage velocity is the discharge times the inverse
-porosity and strictly exceeds it, and the steady profile ends at the prescribed downstream head. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < specificDischarge M.K (headProfile M.h1 M.h2 M.L) 0 ∧
-      specificDischarge M.K (headProfile M.h1 M.h2 M.L) 0 = columnDischarge M.K M.h1 M.h2 M.L ∧
-      0 < columnDischarge M.K M.h1 M.h2 M.L ∧
-      seepageVelocity (columnDischarge M.K M.h1 M.h2 M.L) M.theta =
-        columnDischarge M.K M.h1 M.h2 M.L * M.theta⁻¹ ∧
-      columnDischarge M.K M.h1 M.h2 M.L <
-        seepageVelocity (columnDischarge M.K M.h1 M.h2 M.L) M.theta ∧
-      headProfile M.h1 M.h2 M.L M.L = M.h2 := by
-  obtain ⟨K, hK, theta, htheta, hlt, L, hL, h1, h2, h21⟩ := M
-  have hq : 0 < columnDischarge K h1 h2 L :=
-    (columnDischarge_pos_iff hK hL).mpr h21
-  have hspec : specificDischarge K (headProfile h1 h2 L) 0 = columnDischarge K h1 h2 L :=
-    specificDischarge_headProfile hL.ne'
-  have hvel :
-      seepageVelocity (columnDischarge K h1 h2 L) theta = columnDischarge K h1 h2 L * theta⁻¹ :=
-    (seepageVelocity_eq_discharge_mul_inv_porosity (Q := K * (h1 - h2)) (A := L) hL htheta).2
-  refine ⟨hspec ▸ hq, hspec, hq, hvel,
-    seepageVelocity_gt_discharge hq htheta hlt, ?_⟩
-  unfold headProfile
-  field_simp
-  ring
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨⟨1, zero_lt_one, 1 / 2, by norm_num, by norm_num, 1, zero_lt_one, 2, 1,
-    by norm_num⟩⟩
 
 end Chemlib.EnvironmentalAndGeochemistry.DarcyFlow

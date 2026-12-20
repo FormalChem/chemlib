@@ -23,20 +23,10 @@ of the rocksalt bulk modulus is 18 * s^4 in Gaussian units and
 cohesiveEnergy gives the molar potential energy relative to separated ions.
 Its value is negative for the bound lattice at equilibrium.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (16 local fields — `madelung`, `valence`,
-  `chargeUnit`, `permittivity`, `avogadro`, `repulsion`, `exponent`, `volumeFactor`,
-  `madelung_pos`, `valence_ne_zero`, `chargeUnit_pos`, `permittivity_pos`, `avogadro_pos`,
-  `repulsion_pos`, `exponent_gt_one`, `volumeFactor_pos`; no parent).
-- **Physical idealizations**: Point charges attract through a fixed Madelung sum and repel by a
-  single inverse power.
-- **Validity regime**: Positive spacing, attractive and repulsive scales and exponent above one
-  give a finite equilibrium length.
-- **Failure modes**: At exponent one both terms scale as inverse distance and cannot select an
-  isolated minimum.
-- **Regime-independent results**: The pair volume scales cubically with spacing independently of
-  the force law.
+At fixed lattice geometry, point charges interact through a Madelung attraction and a single
+inverse-power repulsion. The equilibrium results assume a repulsive exponent greater than one.
 -/
 
 namespace Chemlib.MaterialsAndSolidState.BornLandeLattice
@@ -329,82 +319,6 @@ theorem ionic_fixed_repulsion_scale {a p m M zp zm e eps : ℝ} (NA : ℝ)
     mul_left_comm NA]
   exact ⟨rfl, rfl⟩
 
-/-- Physical inputs for an occupied ionic lattice at fixed shape. -/
-structure ModelAssumptions where
-  /-- Madelung factor of the lattice. -/
-  madelung : ℝ
-  /-- Ionic valence parameter. -/
-  valence : ℝ
-  /-- Elementary charge scale. -/
-  chargeUnit : ℝ
-  /-- Electric permittivity. -/
-  permittivity : ℝ
-  /-- Number of ion pairs per mole. -/
-  avogadro : ℝ
-  /-- Coefficient of inverse-power repulsion. -/
-  repulsion : ℝ
-  /-- Exponent of the repulsive term. -/
-  exponent : ℝ
-  /-- Geometric factor converting cubed spacing to pair volume. -/
-  volumeFactor : ℝ
-  madelung_pos : 0 < madelung
-  valence_ne_zero : valence ≠ 0
-  chargeUnit_pos : 0 < chargeUnit
-  permittivity_pos : 0 < permittivity
-  avogadro_pos : 0 < avogadro
-  repulsion_pos : 0 < repulsion
-  exponent_gt_one : 1 < exponent
-  volumeFactor_pos : 0 < volumeFactor
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    let A := coulombCoefficient m.madelung m.valence m.chargeUnit m.permittivity
-    let U := potential A m.repulsion m.exponent
-    let s := equilibriumSpacing A m.repulsion m.exponent
-    0 < s ∧ (∀ r > 0, deriv U r = 0 ↔ r = s) ∧
-      (∀ r > 0, r ≠ s → U s < U r) ∧
-      m.avogadro * U s =
-        cohesiveEnergy m.avogadro m.madelung m.valence m.chargeUnit m.permittivity m.exponent s ∧
-      m.avogadro * U s < 0 ∧ 0 < deriv (deriv U) s ∧
-      bulkModulus A m.repulsion m.exponent m.volumeFactor s =
-        (m.exponent - 1) * A / (9 * m.volumeFactor * s ^ 4) ∧
-      0 < bulkModulus A m.repulsion m.exponent m.volumeFactor s := by
-  let A := coulombCoefficient m.madelung m.valence m.chargeUnit m.permittivity
-  have hA : 0 < A := div_pos
-    (mul_pos (mul_pos m.madelung_pos (sq_pos_of_ne_zero m.valence_ne_zero))
-      (pow_pos m.chargeUnit_pos _))
-    (mul_pos (mul_pos (by norm_num) Real.pi_pos) m.permittivity_pos)
-  have hB := m.repulsion_pos
-  have hn := m.exponent_gt_one
-  have hs := equilibriumSpacing_pos hA hB hn
-  refine ⟨hs, fun _ hr => stationary_iff_eq_equilibrium hA hB hn hr,
-    fun _ hr => equilibrium_strict_global_min hA hB hn hr,
-    bornLande_molar_energy _ _ _ _ _ hA hB hn, ?_, equilibrium_curvature_pos hA hB hn,
-    equilibrium_bulkModulus hA hB hn m.volumeFactor_pos,
-    equilibrium_bulkModulus_pos hA hB hn m.volumeFactor_pos⟩
-  rw [equilibrium_energy hA hB hn]
-  exact mul_neg_of_pos_of_neg m.avogadro_pos (mul_neg_of_neg_of_pos
-    (div_neg_of_neg_of_pos (neg_neg_of_pos hA) hs) (sub_pos.mpr
-        ((div_lt_one (zero_lt_one.trans hn)).mpr hn)))
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    madelung := 1
-    valence := 1
-    chargeUnit := 1
-    permittivity := 1
-    avogadro := 1
-    repulsion := 1
-    exponent := 2
-    volumeFactor := 1
-    madelung_pos := zero_lt_one
-    valence_ne_zero := one_ne_zero
-    chargeUnit_pos := zero_lt_one
-    permittivity_pos := zero_lt_one
-    avogadro_pos := zero_lt_one
-    repulsion_pos := zero_lt_one
-    exponent_gt_one := by norm_num
-    volumeFactor_pos := zero_lt_one }⟩
 
 end Chemlib.MaterialsAndSolidState.BornLandeLattice

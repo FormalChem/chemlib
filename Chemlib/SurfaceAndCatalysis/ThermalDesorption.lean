@@ -23,11 +23,8 @@ For the second-order law, increasing initial coverage lowers the interior peak
 temperature at fixed starting temperature. A ramp starting above a stationary
 peak can attain its largest measured rate at its initial endpoint.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (12 local fields — `energy`, `prefactor`,
-  `heatingRate`, `gasConstant`, `initialTemp`, `initialCoverage`, `energy_pos`, `prefactor_pos`,
-  `heatingRate_pos`, `gasConstant_pos`, `initialTemp_pos`, `initialCoverage_mem`; no parent).
 - **Physical idealizations**: A linear heating ramp drives desorption with fixed prefactor and
   activation energy.
 - **Validity regime**: Use positive temperatures, heating rate and reduced barrier with initial
@@ -58,27 +55,6 @@ open Set Filter
 open scoped Topology
 
 noncomputable section
-
-/-- Physical parameters of a uniform-surface desorption run. -/
-structure ModelAssumptions where
-  /-- Desorption activation energy. -/
-  energy : ℝ
-  /-- Temperature-independent desorption prefactor. -/
-  prefactor : ℝ
-  /-- Constant rate of temperature increase. -/
-  heatingRate : ℝ
-  /-- Molar gas constant. -/
-  gasConstant : ℝ
-  /-- Temperature at the start of the ramp. -/
-  initialTemp : ℝ
-  /-- Fraction of occupied sites at the start of heating. -/
-  initialCoverage : ℝ
-  energy_pos : 0 < energy
-  prefactor_pos : 0 < prefactor
-  heatingRate_pos : 0 < heatingRate
-  gasConstant_pos : 0 < gasConstant
-  initialTemp_pos : 0 < initialTemp
-  initialCoverage_mem : initialCoverage ∈ Ioc 0 1
 
 /-- Accumulated Arrhenius rate over the ramp, `∫_{T₀}^{T} k(u) du` with `k = arrhenius ν E R`. -/
 def desorptionIntegral (E ν R T₀ T : ℝ) : ℝ := ∫ u in T₀..T, arrhenius ν E R u
@@ -750,34 +726,6 @@ theorem secondOrder_peak_exists_unique {c E ν β R T₀ : ℝ} (hc : 0 < c) (hE
   rintro Q ⟨hQ, hstat⟩
   exact (balance_increasing hE hν hR hT₀).injOn (hT₀.trans hQ) (hT₀.trans hP)
     (((second_stationary_iff hc hE hν hβ hR hT₀ hQ.le).mp hstat).trans hPeq.symm)
-
-/-- The exact peak, its first-order rate maximum, and its Kissinger ordinate for
-one run with physical parameters. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    ∃ T > 0, IsPeak m.energy m.prefactor m.heatingRate m.gasConstant T ∧
-      BellShapedAt (desorptionRate m.initialCoverage m.energy m.prefactor m.heatingRate
-        m.gasConstant m.initialTemp) T ∧
-      Real.log (m.heatingRate / T^2) = Real.log (m.prefactor * m.gasConstant / m.energy) -
-        (m.energy / m.gasConstant) * (1/T) := by
-  obtain ⟨T, hT, hp⟩ := peak_exists m.energy_pos m.prefactor_pos m.heatingRate_pos m.gasConstant_pos
-  exact ⟨T, hT, hp, desorptionRate_bellShaped m.initialCoverage_mem.1 m.energy_pos m.prefactor_pos
-    m.heatingRate_pos m.gasConstant_pos m.initialTemp_pos hT hp,
-    kissinger_line m.energy_pos m.prefactor_pos m.heatingRate_pos m.gasConstant_pos hT hp⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{
-    energy := 1
-    prefactor := 1
-    heatingRate := 1
-    gasConstant := 1
-    initialTemp := 1
-    initialCoverage := 1 / 2
-    energy_pos := one_pos
-    prefactor_pos := one_pos
-    heatingRate_pos := one_pos
-    gasConstant_pos := one_pos
-    initialTemp_pos := one_pos
-    initialCoverage_mem := by norm_num [Set.mem_Ioc] }⟩
 
 end
 end Chemlib.SurfaceAndCatalysis.ThermalDesorption

@@ -28,7 +28,7 @@ import Mathlib.Tactic
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
 
-open Filter Set Foundations Chemlib.SurfaceAndCatalysis
+open Filter Set TafelIdentifiability.Foundations Chemlib.SurfaceAndCatalysis
 open scoped Topology NNReal
 
 noncomputable section

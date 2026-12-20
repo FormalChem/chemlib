@@ -35,8 +35,8 @@ The model excludes centrifugal distortion, asymmetric tops and internal rotation
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` supplies `B`, `B_pos`, `kT`, `kT_pos`.
-  `IsRigidRotorMultiplet` supplies `B_pos`, `relations`, `ladder`, `hamiltonian_eq`.
+- **Premise structure**: `IsRigidRotorMultiplet` supplies `B_pos`, `relations`, `ladder`, and
+  `hamiltonian_eq`.
 - **Physical idealizations**: In units of `ħ = 1`, the Hamiltonian of a rigid linear rotor
   is `B` times the angular momentum Casimir. Each level consists of one ladder with
   `n = 2J` for integer `J`. The selection rule and Boltzmann weights are separate inputs.
@@ -55,15 +55,6 @@ namespace Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 noncomputable section
 
 open Real
-
-/-- Spectroscopic parameters of one rigid rotor at fixed temperature. -/
-structure ModelAssumptions where
-  /-- Rotational energy constant. -/
-  B : ℝ
-  B_pos : 0 < B
-  /-- Thermal energy scale. -/
-  kT : ℝ
-  kT_pos : 0 < kT
 
 /-- Rotational energy of the level with quantum number `J`, in units of the rotational constant. -/
 noncomputable def energy (B J : ℝ) : ℝ := B * (J * (J + 1))
@@ -475,23 +466,6 @@ theorem lineIntensity_nat_max_of_local_peak {B kT : ℝ} (hB : 0 < B) (hkT : 0 <
         subst hmk
         exact le_rfl
 
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < energy M.B 1 ∧ 0 < lineSpacing M.B ∧ linePosition M.B 0 = lineSpacing M.B ∧
-      0 < lineIntensity M.B M.kT 0 ∧
-      M.B * (2 * peakQuantum M.B M.kT + 1) ^ 2 = 2 * M.kT := by
-  refine ⟨?_, ?_, ?_, ?_, peakQuantum_stationary M.B_pos M.kT_pos⟩
-  · unfold energy
-    nlinarith [M.B_pos]
-  · unfold lineSpacing
-    linarith [M.B_pos]
-  · unfold linePosition energy lineSpacing
-    ring
-  · exact lineIntensity_pos _ _ _ le_rfl
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, one_pos, 1, one_pos⟩⟩
 
 end Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum

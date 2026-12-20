@@ -40,7 +40,7 @@ is specific to the assigned protocols.
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability
 
-open Foundations VHModel ECModel VTModel FrumkinModel
+open TafelIdentifiability.Foundations VHModel ECModel VTModel FrumkinModel
     MultistepModel NonUniqueness EvidenceBounds Filter
 open scoped Topology
 

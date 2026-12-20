@@ -15,22 +15,11 @@ import Chemlib.Meta.Positivity
 /-!
 # Dimensional forms of scalar chemical laws
 
-## ModelAssumptions
+## Scope
 
-- **Premise structure**: `ModelAssumptions` supplies positive absolute temperature, rate
-  constant and molar activation energy. Strict monotonicity of Henry pressure requires
-  a positive fixed factor.
-- **Physical idealizations**: The gas uses the ideal vapour equation. The kinetic model uses
-  first-order decay at fixed temperature. Henry pressure is proportional to mole fraction
-  in the dilute limit.
-- **Validity regime**: Magnitudes are in coherent SI units. The molar gas equation requires
-  nonzero amount for cancellation. Physical Nernst data have positive electron count
-  and positive dimensionless reaction quotient.
-- **Failure modes**: A zero denominator makes the physical ratio undefined. Molar barriers
-  require the gas constant and single-particle barriers require the Boltzmann constant.
-- **Regime-independent results**: Scaling amount and volume together preserves the ideal gas
-  identity for any real factor. Converting both energy and thermal scale by the Avogadro
-  constant preserves their ratio.
+Magnitudes use coherent SI units. The gas law assumes ideal behaviour, first-order decay
+uses a constant rate, and Henry's law applies in the dilute limit. Molar barriers use the
+gas constant and single-particle barriers use the Boltzmann constant.
 -/
 
 namespace Chemlib.Foundations.DimensionalLaws
@@ -277,28 +266,6 @@ theorem nernstPotential_value (E₀ : Quantity ElectricPotential) (T : Quantity 
 theorem nernstPotential_at_one (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
     (n : Quantity Dimensionless) : nernstPotential E₀ T n Quantity.one = E₀ := by
   simp [nernstPotential]
-
-/-- Positive physical inputs for the temperature-dependent scales and first-order lifetime. -/
-structure ModelAssumptions where
-  /-- Absolute temperature. -/
-  T : Quantity (base .temperature)
-  /-- First-order decay constant. -/
-  k : Quantity Frequency
-  /-- Molar activation energy. -/
-  Ea : Quantity MolarEnergy
-  T_pos : 0 < T.value
-  k_pos : 0 < k.value
-  Ea_pos : 0 < Ea.value
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨⟨300⟩, ⟨2⟩, ⟨1000⟩, by norm_num, by norm_num, by norm_num⟩⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < (halfLife M.k).value ∧ 0 < (molarActivationRatio M.Ea M.T).value ∧
-      0 < (thermalPotential M.T).value :=
-  ⟨div_pos (Real.log_pos (by norm_num)) M.k_pos,
-    div_pos M.Ea_pos (mul_pos gasConstant_pos M.T_pos),
-    div_pos (mul_pos gasConstant_pos M.T_pos) faradayConstant_pos⟩
 
 end
 end Chemlib.Foundations.DimensionalLaws

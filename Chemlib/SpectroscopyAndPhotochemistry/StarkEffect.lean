@@ -19,17 +19,16 @@ perturbation series, in particular at a crossing, is asserted.
 ## ModelAssumptions
 
 - **Premise structure**: `Sector` (4 local fields — `gap`, `diagonal`, `coupling`, `block`; no
-  parent). `EnergyJet` (6 local fields — `u`, `v`, `firstCentre`, `firstSide`, `secondCentre`,
-  `secondSide`; no parent). `ModelAssumptions` (6 local fields — `B`, `B_pos`, `mu`, `polar`,
-  `field`, `applied`; no parent).
+  parent) and `EnergyJet` (6 local fields — `u`, `v`, `firstCentre`, `firstSide`, `secondCentre`,
+  `secondSide`; no parent).
 - **Physical idealizations**: A fixed symmetry sector has real dipole couplings and a formal
   expansion through second order.
 - **Validity regime**: Nonzero gaps allow the coefficient equations to be solved. The weak-field
   interpretation compares dipole energy to gaps without a numerical cutoff.
 - **Failure modes**: At a zero gap the first-order side equation may be inconsistent for a nonzero
   coupling.
-- **Regime-independent results**: Integrating a linear induced dipole gives quadratic work
-  independently of sector isolation.
+- **Regime-independent results**: The formal perturbation identities hold for any sector whose
+  adjacent level gaps are nonzero.
 -/
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
@@ -291,34 +290,7 @@ theorem shrinkingGaps_unbounded (s : Sector n) (mu F : ℝ)
   have hh := (lt_div_iff₀ (by positivity)).1 hδ
   nlinarith [mul_nonneg (sub_nonneg.mpr (le_abs_self R)) hb.le]
 
-/-- Positive rotational constant with nonzero dipole and applied field. -/
-structure ModelAssumptions where
-  /-- Rotational constant. -/
-  B : ℝ
-  B_pos : 0 < B
-  /-- Permanent dipole moment. -/
-  mu : ℝ
-  polar : mu ≠ 0
-  /-- Applied static field. -/
-  field : ℝ
-  applied : field ≠ 0
-
-private theorem modelAssumptions_inhabited : Nonempty ModelAssumptions :=
-  ⟨⟨1, by norm_num, 1, by norm_num, 1, by norm_num⟩⟩
-
-theorem modelAssumptions_bridge (a : ModelAssumptions) :
-    ∃ l q, Nonempty (EnergyJet (groundSector a.B) a.mu a.field 0 l q) ∧ l = 0 ∧ q < 0 := by
-  obtain ⟨l, q, ⟨j⟩⟩ := energyJet_exists (groundSector a.B)
-    (fun _ => (linePosition_pos a.B_pos le_rfl).ne') a.mu a.field 0
-  refine ⟨l, q, ⟨j⟩, by simp [firstOrder_diagonal j, groundSector], ?_⟩
-  rw [groundRotor_quadratic a.B_pos j]
-  exact div_neg_of_neg_of_pos (neg_lt_zero.mpr (mul_pos (sq_pos_of_ne_zero a.polar)
-    (sq_pos_of_ne_zero a.applied))) (mul_pos (by norm_num) a.B_pos)
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  modelAssumptions_inhabited
 
 theorem groundRotor_witness :
     ∃ s : Sector 1, s = groundSector 1 ∧

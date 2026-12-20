@@ -28,18 +28,11 @@ field is Lipschitz on the compact union of the two solution images. This gives u
 from nonnegative initial data and hence positivity from positive initial data.
 Delay, stochastic and spatially extended variants are excluded.
 
-## ModelAssumptions
+## Scope
 
-- **Premise structure**: `ModelAssumptions` (7 local fields — `K`, `K_pos`, `r`, `r_pos`, `x0`,
-  `x0_pos`, `x0_lt_K`; no parent).
-- **Physical idealizations**: Growth per individual decreases linearly with population.
-- **Validity regime**: With positive rate and capacity, the bridge describes growth from
-  `0 < x₀ < K`. Forward uniqueness includes every `x₀ ≥ 0`. Attraction to `K` holds for
-  every `x₀ > 0`, including populations above capacity.
-- **Failure modes**: At zero initial population the solution remains zero, so positive capacity
-  need not attract it.
-- **Regime-independent results**: Both zero and the carrying capacity annul the logistic vector
-  field for positive capacity.
+Growth per individual decreases linearly with population. For positive rate and capacity,
+every positive initial population approaches the carrying capacity, including populations
+that start above it. Zero population remains zero.
 -/
 
 namespace Chemlib.Dynamics.LogisticGrowth
@@ -47,19 +40,6 @@ namespace Chemlib.Dynamics.LogisticGrowth
 noncomputable section
 
 open Filter Topology
-
-/-- Parameters of a scalar logistic model with initial datum below the capacity. -/
-structure ModelAssumptions where
-  /-- Carrying capacity. -/
-  K : ℝ
-  K_pos : 0 < K
-  /-- Intrinsic growth rate. -/
-  r : ℝ
-  r_pos : 0 < r
-  /-- Population at time zero. -/
-  x0 : ℝ
-  x0_pos : 0 < x0
-  x0_lt_K : x0 < K
 
 /-- Right-hand side of the logistic equation. -/
 noncomputable def rhs (r K x : ℝ) : ℝ := r * x * (1 - x / K)
@@ -420,21 +400,6 @@ theorem solution_unique {K r x0 : ℝ} (hK : 0 < K) (hx0 : 0 < x0)
   rw [div_eq_iff (hy_pos s hs).ne'] at h2
   exact h2.symm
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < rhs M.r M.K M.x0 ∧ logistic M.K M.r M.x0 0 = M.x0 ∧
-      logistic M.K M.r M.x0 0 < M.K ∧
-      HasDerivAt (logistic M.K M.r M.x0) (rhs M.r M.K (logistic M.K M.r M.x0 0)) 0 ∧
-      Tendsto (logistic M.K M.r M.x0) atTop (nhds M.K) := by
-  have h0 := logistic_zero (K := M.K) (r := M.r) (x0 := M.x0) M.K_pos.ne'
-  refine ⟨rhs_pos_of_between M.r_pos M.K_pos M.x0_pos M.x0_lt_K, h0, ?_,
-    logistic_hasDerivAt M.K_pos M.x0_pos.le M.r_pos le_rfl,
-    logistic_tendsto M.r_pos M.K_pos.ne' M.x0_pos.ne'⟩
-  rw [h0]
-  exact M.x0_lt_K
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨2, by norm_num, 1, zero_lt_one, 1, zero_lt_one, by norm_num⟩⟩
 
 end Chemlib.Dynamics.LogisticGrowth

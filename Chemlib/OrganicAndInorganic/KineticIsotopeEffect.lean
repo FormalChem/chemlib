@@ -38,19 +38,10 @@ its partition factors cancel exactly. Away from balance they attenuate
 the KIE. This projected-mode hypothesis is stronger than reflection
 symmetry: an even curvature profile can give the opposite ordering.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (10 local fields — `light`, `heavy`, `reactant`,
-  `transition`, `temperature`, `light_pos`, `mass_order`, `transition_pos`, `softening`,
-  `temperature_pos`; no parent).
-- **Physical idealizations**: Isotopes share electronic surfaces and harmonic force constants.
-  Only masses differ.
-- **Validity regime**: Positive temperature, ordered positive masses and a softer retained
-  transition mode define the normal-effect regime in reduced units.
-- **Failure modes**: Identical masses give equal vibrational factors and remove the isotope
-  contrast.
-- **Regime-independent results**: Subtracting the two state gaps gives the net zero-point gap
-  without any low-temperature limit.
+The isotopes differ only in mass and share harmonic force constants. The normal isotope effect
+assumes positive temperature and a stable mode that softens at the transition state.
 -/
 
 namespace Chemlib.OrganicAndInorganic.KineticIsotopeEffect
@@ -380,45 +371,6 @@ theorem symmetry_alone_counterexample {T : ℝ} (ht : 0 < T) :
   · intro x
     exact ⟨by ring_nf, by positivity⟩
   · apply kie_strictAnti_curvature (by norm_num) (by norm_num) (by norm_num) ht <;> norm_num
-
-/-- Ordered isotope masses and a softened positive mode at positive temperature. -/
-structure ModelAssumptions where
-  /-- Light isotope mass. -/
-  light : ℝ
-  /-- Heavy isotope mass. -/
-  heavy : ℝ
-  /-- Reactant force constant. -/
-  reactant : ℝ
-  /-- Transition-state force constant. -/
-  transition : ℝ
-  /-- Temperature in energy units. -/
-  temperature : ℝ
-  light_pos : 0 < light
-  mass_order : light < heavy
-  transition_pos : 0 < transition
-  softening : transition < reactant
-  temperature_pos : 0 < temperature
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 4, 4, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩⟩
-
-/-- A softened stable stretch has a normal KIE, a positive net ZPE loss,
-and classical cancellation for the full partition-function quotient. -/
-theorem modelAssumptions_bridge (a : ModelAssumptions) :
-    1 < kie a.reactant (some a.transition) a.light a.heavy a.temperature ∧
-    0 < netGap a.reactant (some a.transition) a.light a.heavy ∧
-    Tendsto (kie a.reactant (some a.transition) a.light a.heavy) atTop (𝓝 1) := by
-  have hr := a.transition_pos.trans a.softening
-  refine ⟨(retained_normal_iff hr a.transition_pos a.light_pos a.mass_order a.temperature_pos).2
-    a.softening, ?_, retained_classical_limit hr a.transition_pos a.light_pos a.mass_order⟩
-  have factor (k : ℝ) : gap k a.light a.heavy = Real.sqrt k * gap 1 a.light a.heavy := by
-    simp only [gap, zpe, frequency, Real.sqrt_one]
-    ring
-  have diff := mul_lt_mul_of_pos_right (Real.sqrt_lt_sqrt a.transition_pos.le a.softening)
-    (sub_pos.2 (energy_order (k := 1) zero_lt_one a.light_pos a.mass_order))
-  change 0 < gap a.reactant a.light a.heavy - gap a.transition a.light a.heavy
-  rw [factor, factor a.transition]
-  exact sub_pos.2 diff
 
 end
 

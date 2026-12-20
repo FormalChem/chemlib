@@ -16,18 +16,15 @@ the group order, and a stabilizer chain computes that order from successive indi
 Burnside counting links transitivity to the number of vertex orbits. For the six-membered
 ring, the group has order twelve and the base edge has an orbit of size six.
 
-## ModelAssumptions
+## Physical scope
 
 - **Dimensions and positivity**: Orbit sizes and group orders are dimensionless counts.
-  The base vertex ensures that the vertex set is nonempty.
 - **Model choices**: A simple graph represents the hydrogen-suppressed molecular skeleton.
   Each refined label records the vertex label and the set of neighbouring labels.
 - **Validity window**: All graph automorphisms must preserve the labels for refined labels
   to agree along each orbit. The stabilizer product formula requires a trivial final stabilizer.
 - **Failure modes**: A permutation that exchanges distinct labels can change the refined label.
   A graph symmetry need not preserve the spatial geometry of a molecule.
-- **Prerequisite structure**: `ModelAssumptions V L` gives a graph `Gr` on a finite vertex type
-  with decidable equality, a labelling `lab`, its invariance proof `lab_invariant` and a vertex `v`.
 -/
 
 namespace Chemlib.Structure.AutomorphismActions
@@ -95,18 +92,6 @@ def pointStabilizer (H X : Type*) [Group H] [MulAction H X] (x : ℕ → X) (i :
 two subgroup orders. -/
 def relativeIndex {H : Type*} [Group H] [Fintype H] (L K : Subgroup H) : ℕ :=
   Fintype.card L / Fintype.card K
-
-/-- Data for a finite molecular graph with an automorphism-invariant labelling and a base
-vertex. -/
-structure ModelAssumptions (V L : Type*) [Fintype V] [DecidableEq V] where
-  /-- Simple graph of the molecular skeleton. -/
-  Gr : SimpleGraph V
-  /-- Label assigned to each vertex. -/
-  lab : V → L
-  /-- Every graph automorphism preserves the labels. -/
-  lab_invariant : InvariantLabelling Gr lab
-  /-- Base vertex for the orbit and its refined label. -/
-  v : V
 
 /-- The product of two graph automorphisms preserves adjacency. -/
 theorem graphAut_mul {V : Type*} {Gr : SimpleGraph V} {σ τ : Equiv.Perm V}
@@ -399,21 +384,6 @@ theorem edgeOrbit_card_dvd_group_and_le {V : Type*} [Fintype V] [DecidableEq V]
       Fintype.card (orbit (graphAut Gr) e) ≤ Fintype.card Gr.edgeSet := by
   exact ⟨orbit_card_dvd_group e, Fintype.card_subtype_le _⟩
 
-/-- The model gives label invariance, orbit divisibility and a transitivity criterion. -/
-theorem modelAssumptions_bridge {V L : Type*} [Fintype V] [DecidableEq V]
-    (M : ModelAssumptions V L) :
-    (∀ σ : graphAut M.Gr, refinedLabel M.Gr M.lab (σ • M.v) = refinedLabel M.Gr M.lab M.v) ∧
-      Fintype.card (orbit (graphAut M.Gr) M.v) ∣ Fintype.card (graphAut M.Gr) ∧
-      (Chemlib.Structure.BurnsideOrbits.orbitCount (graphAut M.Gr) V = 1 ↔
-        ∀ u w : V, ∃ σ : graphAut M.Gr, σ • u = w) := by
-  let : Nonempty V := ⟨M.v⟩
-  exact ⟨fun σ => refinedLabel_eq_of_mem_orbit M.lab_invariant σ M.v,
-    orbit_card_dvd_group M.v, vertexOrbitCount_eq_one_iff_vertexTransitive M.Gr⟩
-
 end
-
-/-- The six-membered ring with constant labels realizes the assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Fin 6) Unit) :=
-  ⟨⟨Chemlib.Structure.MolecularGraph.C6, fun _ => (), fun _ _ _ => rfl, 0⟩⟩
 
 end Chemlib.Structure.AutomorphismActions

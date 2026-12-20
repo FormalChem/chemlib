@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Order.Monotone.Union
@@ -24,41 +23,16 @@ Thus the surface mean-field critical temperature is -z * w / (4 * R) in molar un
 The proposed denominator 2 gives a false loop prediction even for R = T = 1,
 z * w = -3. The three roots in the loop describe stationary coverages.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (`extends PositiveTemperature`; 2 inherited fields `T`
-  [`K`], `T_pos : 0 < T` and 11 local fields: thermal constant `k` [`J·K⁻¹` or `J·mol⁻¹·K⁻¹`,
-  `k_pos`], lattice coordination number `z : ℕ` [dimensionless, `z_pos`], pairwise lateral
-  interaction energy `w` [`J` or `J·mol⁻¹`, unrestricted sign], gas pressure `p` and reference
-  pressure `p0` [matching pressure units, `p_pos`, `p0_pos`], and dimensionless surface coverage
-  `x` [`interior_coverage : x ∈ Ioo 0 1`]).
-- **Physical idealizations**: Encodes the Bragg–Williams mean-field lattice-gas Helmholtz free
-  energy per site (`freeEnergy`) for localized monolayer adsorption on equivalent sites of
-  coordination `z`, approximating occupied-pair probability by `x ^ 2` with effective interaction
-  `W = z * w` and ideal-gas activity `q = p / p0` (`stationary_iff_isotherm`, `frumkin_iff`,
-  `boltzmann_site_odds`), reducing to the Langmuir isotherm at `W = 0`
-  (`zero_interaction_iff_langmuir`); short-range correlations, multilayer adsorption, site
-  heterogeneity, and Maxwell equal-area tie-line construction are excluded.
-- **Validity regime**: Governed on interior coverages `x ∈ (0, 1)` by the dimensionless lateral
-  interaction ratio `a = W / (k * T) = z * w / (k * T)`: `logActivity a` is strictly increasing on
-  `(0, 1)` if and only if `-4 ≤ a` (`strictMonoOn_iff`, including all repulsive/ideal cases `W ≥ 0`
-  in `repulsive_strictMonoOn`), exhibits the unique critical inflection point if and only if
-  `a = -4` (`W = -4 * k * T`) and `x = 1 / 2` (`critical_point_iff`, `critical_interaction_iff`),
-  and fails to be strictly increasing on `(0, 1)` if and only if `a < -4`, equivalently
-  `T < -W / (4 * k)` (`strictMonoOn_iff`, `loop_temperature_iff`); for `a < -4`,
-  `subcritical_branches` produces two symmetric spinodal turning points and
-  `subcritical_three_coverages` proves the existence of an open log-activity interval
-  `Ioo low high` (`low < high`) such that every `y ∈ Ioo low high` admits exactly three interior
-  stationary coverages.
-- **Failure modes**: Taking `x ∉ Ioo 0 1` hits the logarithmic boundary singularities (where
-  totalized `Real.log 0 = 0`), so `freeEnergy_hasDerivAt`, `stationary_iff_isotherm`,
-  `frumkin_iff`, `zero_interaction_iff_langmuir`, `logActivity_hasDerivAt`, `critical_point_iff`,
-  `critical_interaction_iff`, and `modelAssumptions_bridge` no longer apply; taking `k ≤ 0` or
-  `T ≤ 0` invalidates `stationary_iff_isotherm`, `boltzmann_site_odds`, `loop_temperature_iff`,
-  `critical_interaction_iff`, and `modelAssumptions_bridge` (with `t = 0` collapsing `W / t` to `0`
-  and `t < 0` reversing `loop_temperature_iff`); taking `p ≤ 0` or `p0 ≤ 0` removes `frumkin_iff`,
-  `boltzmann_site_odds`, and `zero_interaction_iff_langmuir`; and taking `z = 0` breaks the
-  `w < -4 * t / z` equivalence in `modelAssumptions_bridge`.
+- **Physical idealizations**: Localized monolayer adsorption on equivalent sites follows the
+  Bragg–Williams approximation. The occupied-pair probability is approximated by `x ^ 2`.
+- **Validity regime**: Use interior coverage `0 < x < 1`, positive thermal energy `k * T` and
+  positive activity `p / p0`. For coordination number `z` and pair energy `w`, set `W = z * w`.
+  The isotherm reduces to Langmuir at `W = 0`. The reduced interaction `a = W / (k * T)`
+  gives a critical point at `a = -4`, `x = 1 / 2` and three branches for `a < -4`.
+- **Failure modes**: The logarithmic derivatives exclude empty and fully occupied surfaces.
+  The approximation omits short-range correlations and phase coexistence construction.
 - **Regime-independent results**: `logActivity_hasDerivAt`, `critical_point_iff`,
   `strictMonoOn_iff`, `subcritical_branches`, and `subcritical_three_coverages` hold in the
   dimensionless parameter `a : ℝ` independently of `k`, `T`, `z`, `w`, `p`, and `p0`;
@@ -75,26 +49,6 @@ open Set Real
 open Chemlib.StatisticalMechanics.BoltzmannGibbs (boltz boltz_ratio)
 open Chemlib.SurfaceAndCatalysis.LangmuirIsotherm (coverage coverage_over_vacancy)
 
-/-- Mean-field adsorption parameters with a positive temperature and an interior coverage. -/
-structure ModelAssumptions extends Foundations.Premises.PositiveTemperature where
-  /-- Thermal constant converting temperature to energy. -/
-  k : ℝ
-  /-- Coordination number. -/
-  z : ℕ
-  /-- Pair interaction energy. -/
-  w : ℝ
-  /-- Adsorbate pressure. -/
-  p : ℝ
-  /-- Reference pressure. -/
-  p0 : ℝ
-  /-- Fractional coverage. -/
-  x : ℝ
-  k_pos : 0 < k
-  z_pos : 0 < z
-  p_pos : 0 < p
-  p0_pos : 0 < p0
-  interior_coverage : x ∈ Ioo 0 1
-
 /-- Mixing and mean-field interaction terms in the site free energy. -/
 def freeEnergy (t W x : ℝ) : ℝ :=
   t * (x * log x + (1 - x) * log (1 - x)) + W / 2 * x ^ 2
@@ -104,11 +58,6 @@ def logActivity (a x : ℝ) : ℝ := log x - log (1 - x) + a * x
 
 /-- Coverage derivative of log activity on the open unit interval. -/
 def slope (a x : ℝ) : ℝ := 1 / (x * (1 - x)) + a
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{ k := 1, T := 1, z := 4, w := -1, p := 1, p0 := 1, x := 1 / 2,
-     k_pos := one_pos, T_pos := one_pos, z_pos := by decide, p_pos := one_pos,
-     p0_pos := one_pos, interior_coverage := by constructor <;> norm_num }⟩
 
 theorem freeEnergy_hasDerivAt (t W : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
     HasDerivAt (freeEnergy t W) (t * log (x / (1 - x)) + W * x) x := by
@@ -385,23 +334,6 @@ theorem subcritical_three_coverages {a : ℝ} (ha : a < -4) :
     · exact Or.inr (Or.inr (rightBranch.injOn ⟨le_of_not_ge hxu, hx.2⟩
         ⟨h₃.1.le, h₃.2⟩ (h.trans H₃.symm)))
   · rintro (rfl | rfl | rfl) <;> assumption
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let t := M.k * M.T
-    let W := M.z * M.w
-    let q := M.p / M.p0
-    (deriv (fun x => freeEnergy t W x - t * log q * x) M.x = 0 ↔
-      M.x / (1 - M.x) = q * exp (-(W / t * M.x))) ∧
-    (¬ StrictMonoOn (logActivity (W / t)) (Ioo 0 1) ↔ M.w < -4 * t / M.z) := by
-  dsimp only
-  have ht := mul_pos M.k_pos M.T_pos
-  have hz : 0 < (M.z : ℝ) := by exact_mod_cast M.z_pos
-  constructor
-  · rw [stationary_iff_isotherm ht M.interior_coverage, ← frumkin_iff (div_pos M.p_pos M.p0_pos)
-      M.interior_coverage, logActivity, Real.log_div M.interior_coverage.1.ne'
-        (sub_pos.mpr M.interior_coverage.2).ne']
-  · rw [strictMonoOn_iff, not_le, div_lt_iff₀ ht, lt_div_iff₀ hz]
-    constructor <;> intro h <;> linarith
 
 end
 end Chemlib.SurfaceAndCatalysis.FowlerGuggenheim

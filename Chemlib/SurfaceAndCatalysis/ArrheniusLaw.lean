@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
@@ -15,9 +14,9 @@ site fraction. Differentiating the Langmuir isotherm gives a vacancy factor in
 its logarithmic sensitivity. The adsorption constant follows the integrated
 van 't Hoff law with signed adsorption enthalpy and constant prefactor.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive inherited constants.
+- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive.
   `A` (s⁻¹), `Ea` (J·mol⁻¹), `B` (Pa⁻¹), and `p` (Pa) are strictly positive, while adsorption
   enthalpy `Hads` (J·mol⁻¹) is signed.
 - **Model choices:** Unimolecular surface rate given by `arrhenius A Ea R T` times Langmuir
@@ -28,35 +27,14 @@ van 't Hoff law with signed adsorption enthalpy and constant prefactor.
   (K p ≫ 1) limits.
 - **Failure modes:** Dropping Ea > 0 removes a hypothesis of `tenDegreeRatio_strictAntiOn`. The
   identity `logRate_affine_inverseTemperature` still holds under A > 0 alone.
-- **Premise structure:** `ModelAssumptions` has nine local fields (`A`, `A_pos`, `Ea`, `Ea_pos`,
-  `B`, `B_pos`, `Hads`, `p`, `p_pos`), plus four inherited fields from `ThermalState`.
 -/
 
 namespace Chemlib.SurfaceAndCatalysis.ArrheniusLaw
-
-open Chemlib.Foundations.Premises (ThermalState)
 
 noncomputable section
 open Filter Topology
 open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos arrhenius_hasDerivAt)
 open LangmuirIsotherm (coverage coverage_pos)
-
-/-- Positive thermal and kinetic scales with adsorption enthalpy and gas pressure. -/
-structure ModelAssumptions extends ThermalState where
-  /-- Arrhenius rate prefactor. -/
-  A : ℝ
-  A_pos : 0 < A
-  /-- Activation energy of the elementary reaction. -/
-  Ea : ℝ
-  Ea_pos : 0 < Ea
-  /-- Prefactor of the adsorption equilibrium constant. -/
-  B : ℝ
-  B_pos : 0 < B
-  /-- Adsorption enthalpy. -/
-  Hads : ℝ
-  /-- Gas pressure. -/
-  p : ℝ
-  p_pos : 0 < p
 
 /-- The adsorption equilibrium constant with temperature-independent enthalpy. -/
 def adsorptionConstant (B Hads R : ℝ) : ℝ → ℝ := arrhenius B Hads R
@@ -199,30 +177,6 @@ theorem apparentEnergy_saturation {A Ea B Hads R T : ℝ}
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp
   exact (apparentEnergy_eq hA hB hR hp hT).symm
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    StrictAntiOn (fun t => arrhenius M.A M.Ea M.R (t + 10) / arrhenius M.A M.Ea M.R t)
-      (Set.Ioi 0) ∧
-    apparentEnergy (surfaceRate M.A M.Ea M.B M.Hads M.R M.p) M.R M.T =
-      M.Ea + (1 - coverage (adsorptionConstant M.B M.Hads M.R M.T) M.p) * M.Hads :=
-  ⟨tenDegreeRatio_strictAntiOn M.A_pos M.Ea_pos M.R_pos,
-    apparentEnergy_eq M.A_pos M.B_pos M.R_pos M.p_pos M.T_pos⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{
-    A := 1
-    Ea := 2
-    B := 1
-    Hads := -1
-    R := 1
-    T := 1
-    p := 1
-    A_pos := one_pos
-    Ea_pos := by norm_num
-    B_pos := one_pos
-    R_pos := one_pos
-    T_pos := one_pos
-    p_pos := one_pos }⟩
 
 end
 end Chemlib.SurfaceAndCatalysis.ArrheniusLaw

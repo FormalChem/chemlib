@@ -27,10 +27,8 @@ by Avogadro's constant. Division gives a different result whenever exposed loadi
 is nonzero. The continuum laws apply physically only when the exposed count does
 not exceed the total count.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (7 local fields — `atomicVolume`, `footprint`,
-  `diameter`, `volume_pos`, `footprint_pos`, `diameter_pos`, `sites_le_atoms`; no parent).
 - **Physical idealizations**: Identical spherical crystallites have continuous volume and surface
   atom counts.
 - **Validity regime**: Positive geometric scales and a surface count at most the total keep
@@ -78,19 +76,6 @@ def uptake (σ v a d loading molarMass : ℝ) : ℝ :=
 /-- Events per unit catalyst mass and time for a size-dependent per-site frequency. -/
 def massRate (tof : ℝ → ℝ) (v a d loading molarMass : ℝ) : ℝ :=
   tof d * exposedPerMass v a d loading molarMass
-
-/-- Positive material and particle parameters with an available-atom budget. -/
-structure ModelAssumptions where
-  /-- Volume per metal atom. -/
-  atomicVolume : ℝ
-  /-- Surface area occupied by one exposed atom. -/
-  footprint : ℝ
-  /-- Crystallite diameter. -/
-  diameter : ℝ
-  volume_pos : 0 < atomicVolume
-  footprint_pos : 0 < footprint
-  diameter_pos : 0 < diameter
-  sites_le_atoms : surfaceAtoms footprint diameter ≤ totalAtoms atomicVolume diameter
 
 theorem sphereArea_div_volume {d : ℝ} (hd : 0 < d) :
     sphereArea d / sphereVolume d = 6 / d := by
@@ -231,28 +216,6 @@ theorem structureSensitive_powerLaw {v a d : ℝ} (hv : 0 < v) (ha : 0 < a) (hd 
   rw [massRate, exposedPerMass_eq, dispersion_eq_critical_div hv ha hd, pow_succ]
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨Real.pi / 6, 2 * Real.pi, 1, by positivity, by positivity, by norm_num, ?_⟩⟩
-  rw [singleAtomVolume_counterexample.1]
-  unfold surfaceAtoms sphereArea
-  rw [div_le_one (by positivity)]
-  nlinarith [Real.pi_pos]
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    0 < dispersion m.atomicVolume m.footprint m.diameter ∧
-      dispersion m.atomicVolume m.footprint m.diameter ≤ 1 ∧
-      criticalDiameter m.atomicVolume m.footprint ≤ m.diameter := by
-  have ht : 0 < totalAtoms m.atomicVolume m.diameter := by
-    unfold totalAtoms sphereVolume
-    exact div_pos (div_pos (mul_pos Real.pi_pos (pow_pos m.diameter_pos _)) (by norm_num))
-      m.volume_pos
-  have hs : 0 < surfaceAtoms m.footprint m.diameter := by
-    exact div_pos (mul_pos Real.pi_pos (pow_pos m.diameter_pos _)) m.footprint_pos
-  have hup : dispersion m.atomicVolume m.footprint m.diameter ≤ 1 :=
-    (div_le_one ht).2 m.sites_le_atoms
-  exact ⟨div_pos hs ht, hup,
-    (dispersion_le_one_iff m.volume_pos m.footprint_pos m.diameter_pos).1 hup⟩
 
 end
 

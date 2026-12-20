@@ -30,7 +30,7 @@ import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 
-open Foundations Chemlib.SurfaceAndCatalysis Filter
+open TafelIdentifiability.Foundations Chemlib.SurfaceAndCatalysis Filter
 open scoped Topology
 
 noncomputable section

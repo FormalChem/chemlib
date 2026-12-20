@@ -31,7 +31,7 @@ import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds
 
-open Foundations ECModel VHModel VTModel FrumkinModel MultistepModel Filter
+open TafelIdentifiability.Foundations ECModel VHModel VTModel FrumkinModel MultistepModel Filter
 open scoped Topology
 
 noncomputable section
