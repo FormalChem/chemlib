@@ -167,6 +167,33 @@ def registry(path):
         "megatheorems": []}, f"expected standard_only registry: {path}")
 
 
+DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
+          "L2_reduced_derivation", "L3_first_principles")
+
+
+def check_semantic_metadata(entries):
+    path = ROOT / "catalog/semantic_metadata.yaml"
+    if not path.exists():
+        return {}
+    data = audit.load(path.read_bytes())
+    require(isinstance(data, dict) and type(data.get("schema_version")) is int
+            and data["schema_version"] == 1, "expected semantic metadata schema 1")
+    metadata = data.get("entries")
+    require(isinstance(metadata, dict) and metadata.keys() == entries.keys(),
+            "semantic metadata must cover exactly the proved entries")
+    for key, item in metadata.items():
+        require(isinstance(item, dict) and item.get("derivation_depth") in DEPTHS,
+                f"invalid derivation_depth: {key}")
+        primary = item.get("primary_theorem")
+        require(nonempty(primary) and any(primary in group["declarations"]
+                for group in entries[key]["verified_declarations"]), f"invalid primary_theorem: {key}")
+        require(nonempty(item.get("reference")), f"missing reference: {key}")
+        caveats = item.get("caveats_en")
+        require(isinstance(caveats, list) and all(nonempty(c) for c in caveats),
+                f"invalid caveats_en: {key}")
+    return metadata
+
+
 def catalog():
     data = audit.load(Path("formalization.yaml").read_bytes())
     require(data["schema_version"] == 1 and data["core_library"] == "Chemlib"
@@ -278,6 +305,7 @@ def main():
         entries, groups = catalog()
         targets = ["Chemlib"]
     if not args.verify_only:
+        check_semantic_metadata(entries)
         modules = sources()
         hygiene()
     env = None

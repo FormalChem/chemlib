@@ -1,0 +1,191 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.EnsembleCore
+import Chemlib.StatisticalMechanics.GrandCanonical
+import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+import Chemlib.Thermodynamics.ChemicalPotential
+import Chemlib.Thermodynamics.ChemicalEquilibrium
+
+/-!
+# Canonical fluctuations, shell weights and chemical equilibrium
+
+## ModelAssumptions
+
+- **Premise structure**: Finite spectra support the temperature derivatives. Each chemical
+  species may have its own summable spectrum at the common molar inverse temperature.
+- **Physical idealizations**: Energy levels are temperature independent. The chemical bridge
+  assumes standard-state conventions under which each standard chemical potential equals
+  the corresponding molar ensemble free energy.
+- **Validity regime**: Thermal constants and absolute temperature are positive. Activities
+  are dimensionless and positive. Particle counts in the gas model range from zero to n.
+- **Failure modes**: An empty shell has no normalized uniform law. A Helmholtz free energy
+  alone does not determine a standard chemical potential without the standard-state premise.
+- **Regime-independent results**: The finite gas identities are algebraic. Equal energies
+  give equal canonical weights within a shell, without any thermodynamic limit.
+-/
+
+namespace Chemlib.StatisticalMechanics.EnsembleBridge
+
+open EnsembleCore EnsembleCore.SummableEnsemble
+open Chemlib.Thermodynamics ChemicalEquilibrium
+
+section Canonical
+
+open BoltzmannGibbs
+
+variable {ι : Type*} [Fintype ι] [Nonempty ι] (E : ι → ℝ) {kB R T : ℝ}
+
+theorem meanE_hasDerivAt_perParticle (hkB : 0 < kB) (hT : 0 < T) :
+    HasDerivAt (fun t => meanE (1 / (kB * t)) E)
+      (varE (1 / (kB * T)) E / (kB * T ^ 2)) T := by
+  have h : HasDerivAt (fun t : ℝ => kB * t) kB T := by
+    simpa using (hasDerivAt_id' T).const_mul kB
+  apply ((heatCapacity_eq_derivT (kB * T) E (mul_pos hkB hT)).comp T h).congr_deriv
+  rw [mul_comm, ← ofFintype_heatCapacity_eq]
+  exact (ofFintype _ E).heatCapacityPerParticle_eq_div_sq hkB hT rfl |>.trans
+    (by rw [ofFintype_varE_eq])
+
+theorem meanE_hasDerivAt_molar (hR : 0 < R) (hT : 0 < T) :
+    HasDerivAt (fun t => meanE (1 / (R * t)) E)
+      (varE (1 / (R * T)) E / (R * T ^ 2)) T :=
+  meanE_hasDerivAt_perParticle E hR hT
+
+theorem ofFintype_eq_boltzmann {β : ℝ} (hβ : 0 < β) :
+    (ofFintype β E).partitionZ = Z β E ∧
+    (ofFintype β E).meanEnergy = meanE β E ∧
+    (ofFintype β E).energyVariance = varE β E ∧
+    (ofFintype β E).freeEnergy = BoltzmannGibbs.freeEnergy β E :=
+  ⟨ofFintype_partitionZ_eq β E, ofFintype_meanEnergy_eq β E, ofFintype_varE_eq β E,
+    ofFintype_freeEnergy_eq β E hβ⟩
+
+theorem ofFintype_eq_grandCanonical {β : ℝ} (hβ : 0 < β) :
+    (ofFintype β E).partitionZ =
+      GrandCanonical.partition (fun _ => 1) (fun (_ : Unit) i => -E i) (fun _ => β) ∧
+    (ofFintype β E).meanEnergy =
+      GrandCanonical.mean (fun _ => 1) (fun (_ : Unit) i => -E i) E (fun _ => β) ∧
+    (ofFintype β E).energyVariance =
+      GrandCanonical.variance (fun _ => 1) (fun (_ : Unit) i => -E i) E (fun _ => β) := by
+  obtain ⟨hz, hm, hv⟩ := GrandCanonical.boltzmann_specialization E β hβ
+  rw [ofFintype_partitionZ_eq, ofFintype_meanEnergy_eq, ofFintype_varE_eq, hz, hm, hv]
+  exact ⟨rfl, rfl, rfl⟩
+
+end Canonical
+
+section Gas
+
+open IdealGasAndEnsembles GrandCanonical
+
+variable (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ)
+
+theorem grandZ_eq_partition :
+    grandZ β μ n E = partition (fun i => Real.exp (-(β * E i)))
+      (fun (_ : Unit) i => (i.val : ℝ)) (fun _ => β * μ) := by
+  unfold grandZ partition moment
+  apply Finset.sum_congr rfl
+  intro i _
+  change Real.exp (β * μ * i.val) * Real.exp (-(β * E i)) = _
+  simp [weight, mul_comm]
+
+private theorem grandMean_eq_sum (f : Fin (n + 1) → ℝ) :
+    mean (fun i => Real.exp (-(β * E i))) (fun (_ : Unit) i => (i.val : ℝ)) f
+      (fun _ => β * μ) = ∑ i, grandW β μ n E i * f i := by
+  rw [mean, ← grandZ_eq_partition, moment, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [grandW, div_mul_eq_mul_div]
+  change _ = Real.exp (β * μ * i.val) * Real.exp (-(β * E i)) * f i / _
+  simp [weight, mul_comm]
+
+theorem grandMeanN_eq_mean :
+    grandMeanN β μ n E = mean (fun i => Real.exp (-(β * E i)))
+      (fun (_ : Unit) i => (i.val : ℝ)) (fun i => (i.val : ℝ)) (fun _ => β * μ) :=
+  (grandMean_eq_sum β μ n E _).symm
+
+theorem grandVarN_eq_variance :
+    grandVarN β μ n E = variance (fun i => Real.exp (-(β * E i)))
+      (fun (_ : Unit) i => (i.val : ℝ)) (fun i => (i.val : ℝ)) (fun _ => β * μ) := by
+  rw [variance, covariance, ← grandMeanN_eq_mean, grandMean_eq_sum]
+  simp only [grandVarN, sq]
+
+end Gas
+
+open MicrocanonicalEnsemble in
+/-- The contribution of a nonempty energy shell to the canonical partition sum. -/
+theorem shellWeight_eq_exp_entropy {ι : Type*} (states : Finset ι) (E : ι → ℝ)
+    (β u : ℝ) {k : ℝ} (hk : 0 < k) (hs : (energyShell states E u).Nonempty) :
+    ∑ i ∈ energyShell states E u, Real.exp (-(β * E i)) =
+      Real.exp (shellEntropy k (energyShell states E u) / k - β * u) := by
+  rw [boltzmann_entropy hs, mul_div_cancel_left₀ _ hk.ne', sub_eq_add_neg, Real.exp_add,
+    Real.exp_log (by exact_mod_cast Finset.card_pos.mpr hs)]
+  calc
+    _ = ∑ _i ∈ energyShell states E u, Real.exp (-(β * u)) :=
+      Finset.sum_congr rfl fun _ hi => by rw [(mem_energyShell.mp hi).2]
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
+
+open MicrocanonicalEnsemble in
+/-- Normalize the shell weight by the full partition sum to obtain its probability. -/
+theorem shellProbability_eq_exp_div_partition {ι : Type*} {β : ℝ}
+    (S : SummableEnsemble ι β) (states : Finset ι) (u : ℝ) {k : ℝ} (hk : 0 < k)
+    (hs : (energyShell states S.energy u).Nonempty) :
+    ∑ i ∈ energyShell states S.energy u, S.prob i =
+      Real.exp (shellEntropy k (energyShell states S.energy u) / k - β * u) / S.partitionZ := by
+  rw [← shellWeight_eq_exp_entropy states S.energy β u hk hs, Finset.sum_div]
+  rfl
+
+section Reaction
+
+variable {σ : Type*} {Ω : σ → Type*} {R T : ℝ}
+  (S : ∀ i, SummableEnsemble (Ω i) (1 / (R * T))) (ν μ₀ : σ → ℝ)
+
+/-- Activity relative to the species partition sum sets the chemical potential. -/
+theorem chemicalPotential_eq_log_activity_div_partition (i : σ) {a : ℝ} (ha : 0 < a)
+    (hμ : μ₀ i = (S i).freeEnergy) :
+    ChemicalPotential.chemicalPotential (μ₀ i) R T a =
+      R * T * Real.log (a / (S i).partitionZ) := by
+  have hscale : 1 / (1 / (R * T)) = R * T := by simp only [one_div, inv_inv]
+  rw [ChemicalPotential.chemicalPotential, hμ, SummableEnsemble.freeEnergy, hscale,
+    Real.log_div ha.ne' (S i).partitionZ_pos.ne']
+  ring
+
+variable [Fintype σ]
+
+theorem standardReactionGibbs_eq_log_partition (hμ : ∀ i, μ₀ i = (S i).freeEnergy) :
+    standardReactionGibbs ν μ₀ =
+      -(R * T) * Real.log (reactionQuotient (fun i => (S i).partitionZ) ν) := by
+  rw [standardReactionGibbs, log_reactionQuotient _ _ (fun i => (S i).partitionZ_pos),
+    Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hscale : 1 / (1 / (R * T)) = R * T := by simp only [one_div, inv_inv]
+  rw [hμ, SummableEnsemble.freeEnergy, hscale, mul_left_comm]
+
+theorem equilibriumConstant_eq_partition (hR : 0 < R) (hT : 0 < T)
+    (hμ : ∀ i, μ₀ i = (S i).freeEnergy) :
+    equilibriumConstant (standardReactionGibbs ν μ₀) R T =
+      reactionQuotient (fun i => (S i).partitionZ) ν := by
+  rw [equilibriumConstant, standardReactionGibbs_eq_log_partition S ν μ₀ hμ,
+    neg_mul, neg_neg, mul_div_cancel_left₀ _ (mul_pos hR hT).ne',
+    Real.exp_log (reactionQuotient_pos _ _ (fun i => (S i).partitionZ_pos))]
+
+theorem equilibriumConstant_eq_partition_ratio (prod react : σ → ℕ)
+    (hR : 0 < R) (hT : 0 < T) (hμ : ∀ i, μ₀ i = (S i).freeEnergy) :
+    equilibriumConstant (standardReactionGibbs (fun i => (prod i : ℝ) - react i) μ₀) R T =
+      ChemicalPotential.reactionQuotientNatRatio (fun i => (S i).partitionZ) prod react := by
+  rw [ChemicalPotential.reactionQuotientNatRatio_eq_real _ _ _ (fun i => (S i).partitionZ_pos),
+    equilibriumConstant_eq_partition S _ μ₀ hR hT hμ]
+
+theorem reactionGibbs_eq_zero_iff_partition (a : σ → ℝ) (ha : ∀ i, 0 < a i)
+    (hR : 0 < R) (hT : 0 < T) (hμ : ∀ i, μ₀ i = (S i).freeEnergy) :
+    reactionGibbs ν μ₀ a R T = 0 ↔
+      reactionQuotient a ν = reactionQuotient (fun i => (S i).partitionZ) ν := by
+  rw [reactionGibbs_eq_zero_iff ν μ₀ a R T ha hR hT,
+    equilibriumConstant_eq_partition S ν μ₀ hR hT hμ]
+
+end Reaction
+
+end Chemlib.StatisticalMechanics.EnsembleBridge

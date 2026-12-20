@@ -85,7 +85,8 @@ Use `1 / (R * T)` for molar energies and `1 / (k_B * T)` for per-particle energi
 At `β = 0`, the value zero comes solely from Lean's convention `1 / 0 = 0`. -/
 def freeEnergy : ℝ := -(1 / β) * Real.log E.partitionZ
 
-/-- Heat capacity in units of the Boltzmann constant. -/
+/-- Dimensionless reduced heat capacity: `C_V / k_B` for per-particle energies with
+`β = 1 / (k_B * T)`, or `C_{V,m} / R` for molar energies with `β = 1 / (R * T)`. -/
 def heatCapacity : ℝ := β ^ 2 * E.energyVariance
 
 /-- The partition sum is positive because at least one state exists. -/
@@ -115,6 +116,37 @@ theorem energyVariance_nonneg : 0 ≤ E.energyVariance :=
 /-- Canonical heat capacity is nonnegative. -/
 theorem heatCapacity_nonneg : 0 ≤ E.heatCapacity :=
   mul_nonneg (sq_nonneg _) E.energyVariance_nonneg
+
+/-- Per-particle heat capacity for a spectrum in per-particle energy units. -/
+def heatCapacityPerParticle (kB : ℝ) : ℝ := kB * E.heatCapacity
+
+/-- Molar heat capacity for a spectrum in molar energy units. -/
+def heatCapacityMolar (R : ℝ) : ℝ := R * E.heatCapacity
+
+theorem heatCapacityPerParticle_nonneg {kB : ℝ} (hkB : 0 < kB) :
+    0 ≤ E.heatCapacityPerParticle kB :=
+  mul_nonneg hkB.le E.heatCapacity_nonneg
+
+theorem heatCapacityMolar_nonneg {R : ℝ} (hR : 0 < R) :
+    0 ≤ E.heatCapacityMolar R :=
+  mul_nonneg hR.le E.heatCapacity_nonneg
+
+/-- Convert the same reduced heat capacity between thermal units. -/
+theorem heatCapacityMolar_eq_mul_perParticle {R N_A kB : ℝ} (h : R = N_A * kB) :
+    E.heatCapacityMolar R = N_A * E.heatCapacityPerParticle kB := by
+  rw [heatCapacityMolar, heatCapacityPerParticle, h, mul_assoc]
+
+theorem heatCapacityPerParticle_eq_div_sq {kB T : ℝ} (hkB : 0 < kB) (hT : 0 < T)
+    (hβ : β = 1 / (kB * T)) :
+    E.heatCapacityPerParticle kB = E.energyVariance / (kB * T ^ 2) := by
+  subst β
+  unfold heatCapacityPerParticle heatCapacity
+  field_simp
+
+theorem heatCapacityMolar_eq_div_sq {R T : ℝ} (hR : 0 < R) (hT : 0 < T)
+    (hβ : β = 1 / (R * T)) :
+    E.heatCapacityMolar R = E.energyVariance / (R * T ^ 2) :=
+  E.heatCapacityPerParticle_eq_div_sq hR hT hβ
 
 /-- The probability ratio depends only on the energy gap. -/
 theorem prob_ratio_eq_exp (i j : ι) :

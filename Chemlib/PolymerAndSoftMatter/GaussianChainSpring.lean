@@ -14,7 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 The endpoint density is per unit Cartesian volume. Spherical integration supplies the
 factor (4πr²) for radial moments. The logarithm for a constrained endpoint uses
-the Cartesian density in a fixed reference volume. The force below is the applied
+the Cartesian density times a fixed positive volume `V₀` in cubic metres.
+The original `entropy` takes its numerical value to be one. The force below is the applied
 tension, with positive sign for stretching.
 
 Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
@@ -246,6 +247,49 @@ theorem force_temperature_deriv_pos (T : ℝ) {r : ℝ} (hr : 0 < r) :
 
 theorem force_temperature_strictMono {r : ℝ} (hr : 0 < r) : StrictMono (fun t => force M t r) :=
   strictMono_of_deriv_pos fun T => force_temperature_deriv_pos M T hr
+
+/-- Boltzmann entropy with a dimensionless count in a positive reference volume. -/
+def entropyWithRefVolume (V₀ r : ℝ) : ℝ := M.kB * log (multiplicity M r * V₀)
+
+/-- Helmholtz free energy for a fixed reference volume. -/
+def freeEnergyWithRefVolume (V₀ T r : ℝ) : ℝ :=
+  M.internalEnergy - T * entropyWithRefVolume M V₀ r
+
+variable {V₀ : ℝ}
+
+theorem entropyWithRefVolume_eq_add (hV : 0 < V₀) (r : ℝ) :
+    entropyWithRefVolume M V₀ r = entropy M r + M.kB * log V₀ := by
+  have hm : 0 < multiplicity M r := by
+    rw [multiplicity_eq]
+    exact mul_pos (by positivity) (density_pos M r)
+  rw [entropyWithRefVolume, log_mul hm.ne' hV.ne', mul_add, entropy]
+
+theorem entropyWithRefVolume_one (r : ℝ) : entropyWithRefVolume M 1 r = entropy M r := by
+  rw [entropyWithRefVolume, mul_one, entropy]
+
+theorem freeEnergyWithRefVolume_eq_sub (hV : 0 < V₀) (T r : ℝ) :
+    freeEnergyWithRefVolume M V₀ T r = freeEnergy M T r - M.kB * T * log V₀ := by
+  rw [freeEnergyWithRefVolume, entropyWithRefVolume_eq_add M hV, freeEnergy]
+  ring
+
+theorem stretching_work_withRefVolume (hV : 0 < V₀) (T r : ℝ) :
+    freeEnergyWithRefVolume M V₀ T r - freeEnergyWithRefVolume M V₀ T 0 =
+      3 * M.kB * T * r ^ 2 / (2 * M.segments * M.length ^ 2) := by
+  rw [freeEnergyWithRefVolume_eq_sub M hV, freeEnergyWithRefVolume_eq_sub M hV,
+    sub_sub_sub_cancel_right, stretching_work]
+
+theorem freeEnergyWithRefVolume_hasDerivAt (hV : 0 < V₀) (T r : ℝ) :
+    HasDerivAt (freeEnergyWithRefVolume M V₀ T) (force M T r) r := by
+  rw [funext (freeEnergyWithRefVolume_eq_sub M hV T), force_eq]
+  exact (freeEnergy_hasDerivAt M T r).sub_const _
+
+theorem deriv_freeEnergyWithRefVolume (hV : 0 < V₀) (T r : ℝ) :
+    deriv (freeEnergyWithRefVolume M V₀ T) r = force M T r :=
+  (freeEnergyWithRefVolume_hasDerivAt M hV T r).deriv
+
+theorem stiffness_withRefVolume (hV : 0 < V₀) (T : ℝ) :
+    deriv (deriv (freeEnergyWithRefVolume M V₀ T)) 0 = stiffness M T := by
+  rw [funext (deriv_freeEnergyWithRefVolume M hV T), stiffness]
 
 end
 end Chemlib.PolymerAndSoftMatter.GaussianChainSpring

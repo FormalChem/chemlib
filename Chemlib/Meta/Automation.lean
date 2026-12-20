@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Meta.Attributes
+import Chemlib.Meta.Tactics
 import Chemlib.Meta.Positivity
 import Chemlib.Foundations.Units
 import Chemlib.Foundations.UnitSystems
