@@ -1226,3 +1226,54 @@ entries:
     - Models the constant-bath strong-collision single-intermediate Lindemann mechanism with irreversible product formation and real-valued concentrations (no nonnegativity constraint on A, A*, or P in IsSolution).
     - QSSA product-rate identities hold instantaneously on the stationary-intermediate nullcline rather than bounding transient approximation error; for m > 0 the exact slow relaxation rate is strictly below the QSSA effective rate, and two-mode spectral ordering requires m > 0.
     - high_pressure_tst assumes collisional activation and deactivation share the same Eyring dividing surface, prefactor, and standard-state convention.
+  M3-Equivariance:
+    record_id: SA-M3-Equivariance-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.ComputationalChemistry.Equivariance.sum_force_eq_zero
+    reference: H. Goldstein, Classical Mechanics, 3rd ed. (2002), Ch. 1; Noether symmetry of Euclidean interatomic potentials
+    rationale: Forces are the gradient of a differentiable potential, and translation and orthogonal invariance of that potential are differentiated to yield force equivariance, vanishing total force and vanishing total torque, with a harmonic pair potential as witness.
+    caveats_en:
+    - Invariance assumptions are formulated as predicates (IsTranslationInvariant, IsSO3Invariant, IsO3Invariant) with per-theorem differentiability hypotheses at the evaluation configuration rather than a packaged premise structure.
+    - Forces are negative Cartesian gradients of a differentiable finite-particle potential, excluding singular or non-differentiable potentials; net torque balance is stated about the coordinate origin and witnessed for a two-particle harmonic pair potential.
+  M4-W3-HagenPoiseuille:
+    record_id: SA-M4-W3-HagenPoiseuille-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille
+    reference: G. Hagen (1839); J. L. M. Poiseuille (1840); Bird, Stewart, and Lightfoot, Transport Phenomena, 2nd ed. (2002), Ch. 2
+    rationale: The radial Stokes equation with no slip at the wall is solved as a boundary value problem for the axial velocity, and the profile is differentiated at the wall and integrated over the cross section to give the quartic Hagen–Poiseuille flow rate.
+    caveats_en: []
+  M4-W9-PolyaEnumeration:
+    record_id: SA-M4-W9-PolyaEnumeration-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.PolyaEnumeration.polya_enumeration
+    reference: G. Polya, Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254
+    rationale: Weighted Burnside counting over permutation cycles gives the cycle index and the Polya enumeration identity for weighted colourings of a finite action.
+    caveats_en: []
+  M5-W26-LimitingCurrent:
+    record_id: SA-M5-W26-LimitingCurrent-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_eq
+    reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 1 & 4; Newman and Thomas-Alyea (2004), Ch. 11
+    rationale: With a supporting electrolyte the Nernst–Planck flux reduces to Fick's law in the stagnant layer, steady conservation makes the profile affine and the flux uniform, and the vapour-free surface limit yields the limiting current density as the least upper bound of attainable currents.
+    caveats_en:
+    - Models a stagnant planar Nernst diffusion layer with zero migration and convection, constant diffusivity, and free surface concentration without electrode kinetics.
+    - concentrationOverpotential_nonpos requires 0 <= i < i_lim (negative currents give a positive value), and concentrationOverpotential_eq_surface holds at cs <= 0 only via Lean's totalized Real.log (assigning 0 at surface depletion cs = 0, whereas the physical singularity is captured by the left-hand limit to -infinity).
+  M5-W19-GouyChapman:
+    record_id: SA-M5-W19-GouyChapman-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Electrochemistry.GouyChapman.grahame
+    reference: G. Gouy, J. Phys. Theor. Appl. 9 (1910), 457-468; D. L. Chapman, Phil. Mag. 25 (1913), 475-481; Bard and Faulkner (2001), Ch. 13
+    rationale: The symmetric-electrolyte Poisson–Boltzmann equation in the diffuse layer is solved in closed form with the wall potential as boundary data, giving the Grahame surface-charge law, its differential capacitance and the decay rate of the potential.
+    caveats_en:
+    - Models the symmetric z:z point-ion Gouy-Chapman diffuse double layer at a planar electrode with constant absolute permittivity; finite ion size, Stern layer, specific adsorption, and asymmetric electrolytes lie outside scope.
+    - potential and its derivatives use totalized Real.artanh, which evaluates to 0 outside (-1, 1); all derivative, Poisson-Boltzmann, and far-field decay theorems are stated on the physical half-line x >= 0 where the screening factor lies strictly in (-1, 1).
+  M5-W22-EntropyProduction:
+    record_id: SA-M5-W22-EntropyProduction-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.EntropyProduction.existsUnique_minimum
+    reference: I. Prigogine, Etude thermodynamique des phenomenes irreversibles (1947); S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 5
+    rationale: A symmetric positive-definite conductance matrix gives a strictly convex entropy production, and constrained minimisation gives the unique stationary state with minimum dissipation.
+    caveats_en:
+    - Models linear irreversible thermodynamics with a constant symmetric positive-definite Onsager conductance matrix; nonlinear or antisymmetric transport is outside scope.
+    - clausius_reversible_iff takes the entropy balance (entropy excess equals the integrated production) as an explicit hypothesis rather than deriving it from ClausiusInequality.ModelAssumptions.
+    - The one-dimensional field functional assumes a constant positive transport coefficient and fixed Dirichlet endpoints, measuring profile uniqueness on [0, ell] with one-sided endpoint derivatives.

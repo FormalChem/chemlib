@@ -6,6 +6,7 @@ import Chemlib.Biochemistry.WymanLinkage
 import Chemlib.ChemicalEngineering.BubbleDewPoint
 import Chemlib.ChemicalEngineering.FickDiffusion
 import Chemlib.ChemicalEngineering.FlashCalculation
+import Chemlib.ChemicalEngineering.HagenPoiseuille
 import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 import Chemlib.ChemicalEngineering.HenryLaw
 import Chemlib.ChemicalEngineering.Reactors
@@ -17,6 +18,7 @@ import Chemlib.Composition.StoichiometricMonoid
 import Chemlib.Composition.SymmetricMonoidalNetworks
 import Chemlib.Composition.TInvariants
 import Chemlib.Composition.WiringDiagrams
+import Chemlib.ComputationalChemistry.Equivariance
 import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
 import Chemlib.ComputationalChemistry.NudgedElasticBand
 import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
@@ -33,7 +35,9 @@ import Chemlib.Electrochemistry.BatteryThermodynamics
 import Chemlib.Electrochemistry.ButlerVolmer
 import Chemlib.Electrochemistry.DebyeHuckelActivity
 import Chemlib.Electrochemistry.ElectrochemicalPotential
+import Chemlib.Electrochemistry.GouyChapman
 import Chemlib.Electrochemistry.InterfaceKinetics
+import Chemlib.Electrochemistry.LimitingCurrent
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.NernstGuards
@@ -142,6 +146,7 @@ import Chemlib.Structure.ChemicalGraph
 import Chemlib.Structure.DegreeSequences
 import Chemlib.Structure.MolecularCore
 import Chemlib.Structure.MolecularGraph
+import Chemlib.Structure.PolyaEnumeration
 import Chemlib.Structure.SachsTheorem
 import Chemlib.Structure.TetrahedralChirality
 import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
@@ -163,6 +168,7 @@ import Chemlib.Thermodynamics.ChemicalEquilibrium
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.ClausiusInequality
+import Chemlib.Thermodynamics.EntropyProduction
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule
