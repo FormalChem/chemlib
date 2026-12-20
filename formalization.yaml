@@ -5078,3 +5078,195 @@ entries:
     - Chemlib.Thermodynamics.EntropyProduction.field_cross_term_zero
     - Chemlib.Thermodynamics.EntropyProduction.field_strict_minimum
     - Chemlib.Thermodynamics.EntropyProduction.field_minimum
+- id: M5-W20-SignalFlowGraphs
+  title: Signal flow graphs and the categories-in-control framework
+  domain: Composition
+  kind: core_library
+  path: Chemlib/Composition/SignalFlowGraphs.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Composition.SignalFlowGraphs
+    declarations:
+    - Chemlib.Composition.SignalFlowGraphs.mem_ofMatrix
+    - Chemlib.Composition.SignalFlowGraphs.mem_identity
+    - Chemlib.Composition.SignalFlowGraphs.mem_comp
+    - Chemlib.Composition.SignalFlowGraphs.mem_tensor
+    - Chemlib.Composition.SignalFlowGraphs.mem_braiding
+    - Chemlib.Composition.SignalFlowGraphs.comp_assoc
+    - Chemlib.Composition.SignalFlowGraphs.identity_comp
+    - Chemlib.Composition.SignalFlowGraphs.comp_identity
+    - Chemlib.Composition.SignalFlowGraphs.ofMatrix_mul
+    - Chemlib.Composition.SignalFlowGraphs.ofMatrix_injective
+    - Chemlib.Composition.SignalFlowGraphs.ofMatrix_one
+    - Chemlib.Composition.SignalFlowGraphs.tensor_comp
+    - Chemlib.Composition.SignalFlowGraphs.tensor_identity
+    - Chemlib.Composition.SignalFlowGraphs.braiding_involution
+    - Chemlib.Composition.SignalFlowGraphs.braiding_naturality
+    - Chemlib.Composition.SignalFlowGraphs.mem_feedback
+    - Chemlib.Composition.SignalFlowGraphs.feedback_yanking
+    - Chemlib.Composition.SignalFlowGraphs.feedback_tightening
+    - Chemlib.Composition.SignalFlowGraphs.mem_castRel
+    - Chemlib.Composition.SignalFlowGraphs.feedback_vanishing_zero
+    - Chemlib.Composition.SignalFlowGraphs.feedback_vanishing
+    - Chemlib.Composition.SignalFlowGraphs.feedback_superposing
+    - Chemlib.Composition.SignalFlowGraphs.feedback_sliding
+    - Chemlib.Composition.SignalFlowGraphs.mem_cap
+    - Chemlib.Composition.SignalFlowGraphs.mem_cup
+    - Chemlib.Composition.SignalFlowGraphs.feedback_cup_cap
+    - Chemlib.Composition.SignalFlowGraphs.feedback_as_comp
+    - Chemlib.Composition.SignalFlowGraphs.blockMatrix_mulVec
+    - Chemlib.Composition.SignalFlowGraphs.feedback_ofMatrix
+    - Chemlib.Composition.SignalFlowGraphs.eval_wires_substitute
+    - Chemlib.Composition.SignalFlowGraphs.Realization.projection
+    - Chemlib.Composition.SignalFlowGraphs.Realization.asFeedback
+    - Chemlib.Composition.SignalFlowGraphs.eval_elimination
+    - Chemlib.Composition.SignalFlowGraphs.eval_transfer
+    - Chemlib.Composition.SignalFlowGraphs.modelAssumptions_bridge
+    - Chemlib.Composition.SignalFlowGraphs.arity_strict
+    - Chemlib.Composition.SignalFlowGraphs.SFG.rewrite_sound
+    - Chemlib.Composition.SignalFlowGraphs.SFG.semanticsFunctor_eval
+    - Chemlib.Composition.SignalFlowGraphs.modelAssumptions_nonempty
+- id: M5-W26-MeanFieldMagnetization
+  title: Mean-field magnetization, critical temperature and susceptibility divergence
+  domain: StatisticalMechanics
+  kind: core_library
+  path: Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.StatisticalMechanics.MeanFieldMagnetization
+    declarations:
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_tanh
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.continuous_tanh
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.tanh_pos
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.tanh_lt_self
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.self_lt_tanh
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_artanh
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_hasDerivAt
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_deriv_eq_zero_iff
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_hasDerivAt
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_deriv_eq_zero_iff
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_zero_coupling
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_zero_coupling
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_iff_spin_average
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.beta_mul_coupling
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.subcritical_unique
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.subcritical_minimizer
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.spontaneous_mem
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.ordered_solutions
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.ordered_monotonicity
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.ordered_extrema
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.spontaneous_critical_limit
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.magnetization_temperature_limit
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_above
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_below
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_below
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_ratio
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_solution
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_limit
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.lattice_critical_isotherm
+    - Chemlib.StatisticalMechanics.MeanFieldMagnetization.modelAssumptions_nonempty
+- id: M5-W26-RouseDynamics
+  title: Rouse model of unentangled polymer dynamics
+  domain: PolymerAndSoftMatter
+  kind: core_library
+  path: Chemlib/PolymerAndSoftMatter/RouseDynamics.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.PolymerAndSoftMatter.RouseDynamics
+    declarations:
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.connectivity_apply
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.cosine_eigenvector
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_zero
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_zero
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_strictMono
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_lt_four
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.cosine_orthogonal
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_ne_zero
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.cosine_modes_span
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.eigenvalue_pos
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.spring_eq
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.modal_drift
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_trajectory
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.relaxation_rate
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.relaxation_spectrum_limit
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.center_of_mass_diffusion
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.center_of_mass_variance
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.mode_time_correlation
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.shear_autocorrelation
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.stress_relaxation_sum
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.viscosity_integral
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.inverse_spectrum_limit
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.viscosity_per_bead_limit
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.maxwell_transform
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.storage_terminal
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.loss_terminal
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.discrete_terminal_moduli
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.quartic_integrals
+    - Chemlib.PolymerAndSoftMatter.RouseDynamics.continuum_dynamic_moduli
+- id: M4-W5-DarcyFlow
+  title: Darcy's law and one-dimensional groundwater flow
+  domain: EnvironmentalAndGeochemistry
+  kind: core_library
+  path: Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
+    declarations:
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_pos_of_deriv_neg
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_neg_of_deriv_pos
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_eq_zero_of_deriv_eq_zero
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.headProfile_hasDerivAt
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_headProfile
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_shift_invariant
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_pos_iff
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_eq_discharge_mul_inv_porosity
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_gt_discharge
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seriesDischarge_eq
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.lt_seriesConductivity_of_ne
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.parallelDischarge_eq
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_lt_max_of_ne
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_gt_seriesConductivity
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.modelAssumptions_nonempty
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.darcy_of_hagenPoiseuille
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_eq_hagenPoiseuille_meanVelocity
+- id: M5-W20-ContaminantTransport
+  title: Retardation of contaminants in advective-dispersive transport
+  domain: EnvironmentalAndGeochemistry
+  kind: core_library
+  path: Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+    declarations:
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.one_le_retardation
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.retardedADE_of_massBalance
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_bridge
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.frontVelocity_bounds
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_eq
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictMono_distribution
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictMono_density
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictAntiOn_porosity
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_fixed_discharge
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_zero
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_hasDerivAt
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_tendsto_atTop
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_tendsto_atBot
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_zero
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_of_pos
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_initial_trace
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_midpoint
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_arrival
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_nonempty

@@ -1277,3 +1277,43 @@ entries:
     - Models linear irreversible thermodynamics with a constant symmetric positive-definite Onsager conductance matrix; nonlinear or antisymmetric transport is outside scope.
     - clausius_reversible_iff takes the entropy balance (entropy excess equals the integrated production) as an explicit hypothesis rather than deriving it from ClausiusInequality.ModelAssumptions.
     - The one-dimensional field functional assumes a constant positive transport coefficient and fixed Dirichlet endpoints, measuring profile uniqueness on [0, ell] with one-sided endpoint derivatives.
+  M5-W20-SignalFlowGraphs:
+    record_id: SA-M5-W20-SignalFlowGraphs-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Composition.SignalFlowGraphs.feedback_ofMatrix
+    reference: J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories 30 (2015), 836-881
+    rationale: The module defines linear-relation semantics for signal-flow diagrams, proves the symmetric monoidal and traced feedback identities, and establishes Schur-complement transfer and wire-elimination theorems for every finite diagram under an explicitly stated invertible-pivot condition.
+    caveats_en: []
+  M5-W26-MeanFieldMagnetization:
+    record_id: SA-M5-W26-MeanFieldMagnetization-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram
+    reference: R. K. Pathria and P. D. Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12
+    rationale: The module formalizes the mean-field self-consistency equation through two equivalent free-energy stationarity conditions and proves the phase classification, order-parameter limits, susceptibility amplitudes, and critical isotherm.
+    caveats_en:
+    - The mean-field closure replaces each site's neighbors by a uniform magnetization, omitting spatial fluctuations and correlations; the derived critical exponents are therefore not exact for the three-dimensional Ising model.
+    - Results cover uniform zero-field ordered and disordered branches, a positive-field critical isotherm, and linear zero-field susceptibility; finite-size effects, domains, short-range order, and dynamics are outside the model.
+  M5-W26-RouseDynamics:
+    record_id: SA-M5-W26-RouseDynamics-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit
+    reference: P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280; M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 8
+    rationale: The module diagonalizes the free-end bead connectivity, solves the overdamped modal dynamics, and derives center-of-mass diffusion, stress autocorrelation, viscosity, terminal moduli, and continuum dynamic scaling under explicit positivity assumptions.
+    caveats_en:
+    - The dynamics are free-draining and Gaussian for an unentangled ideal bead-spring chain with uniform friction and free ends; hydrodynamic interactions, excluded volume, chain stiffness, and topological entanglement are omitted.
+    - The continuum mode integrals and their 1/2-power dynamic moduli describe the intermediate asymptotic window between the longest and microscopic relaxation rates, with a free mode-weight scale; finite discrete chains have terminal storage and loss exponents 2 and 1.
+    - The physical restrictions are documented in prose rather than packaged in a dedicated typed premise structure with a standalone non-vacuity witness; theorem-level positivity and regularity hypotheses are supplied individually.
+  M4-W5-DarcyFlow:
+    record_id: SA-M4-W5-DarcyFlow-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow
+    reference: H. Darcy, Les Fontaines Publiques de la Ville de Dijon (1856); J. Bear, Dynamics of Fluids in Porous Media (1972)
+    rationale: The module formalizes Darcy's law with sign- and unit-consistent definitions, derives the affine steady head profile from constant discharge and nonzero conductivity, and proves the seepage-velocity, layered-conductivity, and capillary-bundle relations with non-vacuous model assumptions.
+    caveats_en: []
+  M5-W20-ContaminantTransport:
+    record_id: SA-M5-W20-ContaminantTransport-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE
+    reference: C. W. Fetter, Contaminant Hydrogeology, 2nd ed. (1999), Ch. 5
+    rationale: The module derives the retarded advection-dispersion equation from a two-phase equilibrium mass balance and proves that the complementary-error-function step profile solves it, together with closed-form arrival-time, retardation, initial-trace, and sharp-front limit results.
+    caveats_en: []

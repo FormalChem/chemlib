@@ -14,6 +14,7 @@ import Chemlib.ChemicalEngineering.Transport
 import Chemlib.Composition.OpenNetworks
 import Chemlib.Composition.PetriNet
 import Chemlib.Composition.PlaceInvariants
+import Chemlib.Composition.SignalFlowGraphs
 import Chemlib.Composition.StoichiometricMonoid
 import Chemlib.Composition.SymmetricMonoidalNetworks
 import Chemlib.Composition.TInvariants
@@ -53,6 +54,8 @@ import Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness
 import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
 import Chemlib.Electrochemistry.TafelKinetics
+import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
 import Chemlib.Foundations.All
@@ -106,6 +109,7 @@ import Chemlib.PolymerAndSoftMatter.FloryHuggins
 import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
 import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 import Chemlib.PolymerAndSoftMatter.OsmoticVirial
+import Chemlib.PolymerAndSoftMatter.RouseDynamics
 import Chemlib.PolymerAndSoftMatter.StokesEinstein
 import Chemlib.PolymerAndSoftMatter.WettingCapillarity
 import Chemlib.QuantumChemistry.All
@@ -137,6 +141,7 @@ import Chemlib.StatisticalMechanics.GrandCanonical
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 import Chemlib.StatisticalMechanics.IsingChain
+import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 import Chemlib.Structure.AdjacencySpectrum
