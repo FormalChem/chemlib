@@ -85,9 +85,12 @@ rely on an argument-free or module-omitting invocation.
 
 ## Conventions
 
-- **Assumptions are data.** Encode empirical content in a structure (`ModelAssumptions` or a
-  domain-specific equivalent) with fields for the regime restrictions and their proof obligations,
-  and document the same restrictions in words in a `## ModelAssumptions` docstring. A physical
+- **Assumptions are explicit and lean.** Encode coupled model regimes, balance laws, or shared
+  multi-theorem hypotheses in a structure (`ModelAssumptions` or a domain-specific equivalent)
+  consumed directly by the module's theorems, and document the same restrictions in a five-point
+  `## ModelAssumptions` docstring. For simple scalar positivity hypotheses (`0 < x`), put the
+  hypotheses directly in theorem signatures or reuse `Chemlib.Foundations.Premises` instead of
+  adding a wrapper structure used only by a forwarding `modelAssumptions_bridge`. A physical
   approximation baked into a definition is invisible and unauditable.
 - **Name for reading.** `gibbs_phase_rule_add`, not `thm_3_2_b`.
 - **Prefer reuse to duplication.** If a quantity already exists in `Foundations` or

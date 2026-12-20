@@ -131,10 +131,22 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
      vendored persistence packages, and zero bare `import Mathlib`.
 
 4. **Explicit Typed Physical Premises, Non-Vacuity Witness, and Five-Point `## ModelAssumptions` Docstring**
-   - Every premise-bearing structure (`*Assumptions`, `*Hypotheses`, `*Premise`, `*Regularity`)
-     declared in the module is accompanied by a same-file public zero-argument satisfiability
-     witness proving the hypotheses are jointly non-vacuous.
-   - The module header docstring includes a complete `## ModelAssumptions` section documenting all
+   - Every physical approximation, domain restriction, and regularity hypothesis must appear
+     explicitly in theorem types or in a typed premise structure (`*Assumptions`, `*Hypotheses`,
+     `*Premise`, `*Regularity`).
+   - **When to declare a premise structure:** New or refactored modules should declare a
+     `ModelAssumptions` (or domain-specific premise) structure **only when** at least one of the
+     following holds: (a) multiple substantive theorems or core definitions in the module consume
+     it directly as an argument (explicitly or via `variable`), (b) a downstream module imports,
+     extends, or composes it, or (c) it packages coupled physical equations, balance laws, or
+     regularity predicates defining a nontrivial feasible domain. For modules whose theorems only
+     require a few independent positivity or scalar domain conditions (`0 < x`), state those
+     hypotheses directly in theorem signatures or reuse the shared records in
+     `Chemlib.Foundations.Premises`; do not add a standalone `ModelAssumptions` wrapper paired
+     only with a forwarding `modelAssumptions_bridge` theorem.
+   - Every premise-bearing structure declared in the module is accompanied by a same-file public
+     zero-argument satisfiability witness proving the hypotheses are jointly non-vacuous, and the
+     module header docstring includes a complete `## ModelAssumptions` section documenting all
      five required points: (1) structure name and local/inherited fields, (2) encoded physical
      idealizations, (3) validity regime and dimensionless window, (4) failure modes when key
      premises are dropped, and (5) regime-independent algebraic/structural results (see
