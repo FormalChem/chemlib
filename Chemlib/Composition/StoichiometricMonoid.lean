@@ -21,10 +21,8 @@ reactions, and balance of every matrix column is equivalent to element balance o
 Topology, measure theory, and uniqueness of element decompositions are outside the scope
 of these algebraic statements.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `elem`, `r`, `s`, `balanced_r`,
-  `balanced_s`; no parent).
 - **Physical idealizations**: Integer vectors record net changes without rates or ordering.
 - **Validity regime**: Element sums use finite species sets and integer multiplicities with no
   concentration scale.
@@ -82,17 +80,6 @@ def columnReaction {iota kappa : Type*} [Fintype iota]
 /-- A reaction is balanced when every element count vanishes. -/
 def ReactionBalanced {E S : Type*} [Fintype S] (elem : E → S → ℤ) (r : NetReaction S) : Prop :=
   elementCount elem r = 0
-
-/-- Data for a pair of balanced reactions over a finite species set. -/
-structure ModelAssumptions (E S : Type*) [Fintype S] where
-  /-- Element multiplicity of each species. -/
-  elem : E → S → ℤ
-  /-- First balanced reaction vector. -/
-  r : NetReaction S
-  /-- Second balanced reaction vector. -/
-  s : NetReaction S
-  balanced_r : ReactionBalanced elem r
-  balanced_s : ReactionBalanced elem s
 
 theorem netOfComplex_add {S : Type*} (c d : Complex S) :
     netOfComplex (c + d) = netOfComplex c + netOfComplex d := by
@@ -173,20 +160,6 @@ theorem elementBalanced_iff_column_balanced {eps iota kappa : Type*} [Fintype io
   simp only [reactionBalanced_iff]
   exact ⟨fun h e r => h r e, fun h r e => h e r⟩
 
-theorem modelAssumptions_bridge {E S : Type*} [Fintype S] (M : ModelAssumptions E S) :
-    ReactionBalanced M.elem (compose M.r M.s) ∧
-      ReactionBalanced M.elem (scaleReaction 2 M.r) ∧
-      ReactionBalanced M.elem (compose M.r (-M.s)) := by
-  refine ⟨reactionBalanced_compose M.balanced_r M.balanced_s, ?_, ?_⟩
-  · simpa only [scaleReaction, two_zsmul, compose] using
-      reactionBalanced_compose M.balanced_r M.balanced_r
-  · apply reactionBalanced_compose M.balanced_r
-    change elementCount M.elem (-M.s) = 0
-    rw [elementCount_neg, M.balanced_s, neg_zero]
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit) :=
-  ⟨⟨fun _ _ => 1, 0, 0, elementCount_zero _, elementCount_zero _⟩⟩
 
 end Chemlib.Composition.StoichiometricMonoid

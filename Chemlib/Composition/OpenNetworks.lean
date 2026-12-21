@@ -20,12 +20,11 @@ pushed forward to the new places. Parallel composition takes disjoint unions.
 
 Reference: J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.
 
-## ModelAssumptions
+## Physical scope
 
 - **Premise structure**: `Network` (7 local fields — `Place`, `Transition`, `finitePlace`,
   `finiteTransition`, `stoich`, `inlet`, `outlet`; no parent). `Iso` (5 local fields — `place`,
-  `transition`, `map_stoich`, `map_inlet`, `map_outlet`; no parent). `ModelAssumptions` (5 local
-  fields — `first`, `second`, `labelFirst`, `labelSecond`, `compatible`; no parent).
+  `transition`, `map_stoich`, `map_inlet`, `map_outlet`; no parent).
 - **Physical idealizations**: Serial wiring identifies shared places while retaining distinct
   transitions.
 - **Validity regime**: Finite places and transitions carry discrete multiplicities. No rate or
@@ -372,76 +371,6 @@ theorem interchange :
 
 end Interchange
 
-/-- Compatible place labels on two networks to be composed. -/
-structure ModelAssumptions (X Y Z R : Type u) where
-  /-- Upstream network. -/
-  first : Network X Y
-  /-- Downstream network. -/
-  second : Network Y Z
-  /-- Place labels on the upstream network. -/
-  labelFirst : first.Place → R
-  /-- Place labels on the downstream network. -/
-  labelSecond : second.Place → R
-  compatible : ∀ y, labelFirst (first.outlet y) = labelSecond (second.inlet y)
-
-/-- The common labeling is unique and computes labeled stoichiometry on either component. -/
-theorem modelAssumptions_bridge {R : Type u} (A : ModelAssumptions X Y Z R) :
-    ∃! k : (compose A.first A.second).Place → R,
-      (∀ p, k (leftPlace A.first A.second p) = A.labelFirst p) ∧
-      (∀ q, k (rightPlace A.first A.second q) = A.labelSecond q) ∧
-      (∀ s t, Finsupp.mapDomain k ((compose A.first A.second).stoich s t) =
-        Sum.elim (fun a => Finsupp.mapDomain A.labelFirst (A.first.stoich s a))
-          (fun b => Finsupp.mapDomain A.labelSecond (A.second.stoich s b)) t) := by
-  obtain ⟨k, ⟨hl, hr⟩, unique⟩ := glue_universal _ _ _ _ A.compatible
-  refine ⟨k, ⟨hl, hr, ?_⟩, fun m hm => unique m ⟨hm.1, hm.2.1⟩⟩
-  rintro s (t | t)
-  · change Finsupp.mapDomain k (Finsupp.mapDomain _ _) = Finsupp.mapDomain A.labelFirst _
-    rw [← Finsupp.mapDomain_comp, show k ∘ leftPlace A.first A.second = A.labelFirst from funext hl]
-  · change Finsupp.mapDomain k (Finsupp.mapDomain _ _) = Finsupp.mapDomain A.labelSecond _
-    rw [← Finsupp.mapDomain_comp,
-        show k ∘ rightPlace A.first A.second = A.labelSecond from funext hr]
-
-/-- Gluing two one-step networks gives exactly the transitions A → B and B → C.
-The three places remain distinct and all four multisets have multiplicity one. -/
-theorem nontrivial_composition_witness :
-    ∃ M : ModelAssumptions Unit Unit Unit Unit,
-      ∃ (t : M.first.Transition) (u : M.second.Transition),
-        let C := compose M.first M.second
-        let b := leftPlace M.first M.second (M.first.outlet ())
-        b = rightPlace M.first M.second (M.second.inlet ()) ∧
-        C.inlet () ≠ b ∧ b ≠ C.outlet () ∧ C.inlet () ≠ C.outlet () ∧
-        (∀ v : C.Transition, v = Sum.inl t ∨ v = Sum.inr u) ∧
-        C.stoich .input (.inl t) = Finsupp.single (C.inlet ()) 1 ∧
-        C.stoich .output (.inl t) = Finsupp.single b 1 ∧
-        C.stoich .input (.inr u) = Finsupp.single b 1 ∧
-        C.stoich .output (.inr u) = Finsupp.single (C.outlet ()) 1 := by
-  let link : Network Unit Unit := {
-    Place := Bool
-    Transition := Unit
-    stoich := fun
-      | .input, _ => Finsupp.single false 1
-      | .output, _ => Finsupp.single true 1
-    inlet := ⟨fun _ => false, Function.injective_of_subsingleton _⟩
-    outlet := ⟨fun _ => true, Function.injective_of_subsingleton _⟩ }
-  let M : ModelAssumptions Unit Unit Unit Unit :=
-    ⟨link, link, fun _ => (), fun _ => (), fun _ => rfl⟩
-  let label := descend link link (fun p => if p then 1 else 0)
-    (fun p => if p then 2 else 1) (fun _ => rfl)
-  have seam := glue_boundary link.outlet link.inlet ()
-  refine ⟨M, (), (), seam, ?_, ?_, ?_, ?_, Finsupp.mapDomain_single,
-    Finsupp.mapDomain_single, ?_, Finsupp.mapDomain_single⟩
-  · exact fun h => zero_ne_one (congrArg label h)
-  · exact fun h => (by decide : (1 : ℕ) ≠ 2) (congrArg label h)
-  · exact fun h => (by decide : (0 : ℕ) ≠ 2) (congrArg label h)
-  · rintro (⟨⟩ | ⟨⟩)
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · exact Finsupp.mapDomain_single.trans (congrArg (fun p => Finsupp.single p 1) seam.symm)
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit Unit Unit) := by
-  obtain ⟨M, _⟩ := nontrivial_composition_witness
-  exact ⟨M⟩
 
 end Chemlib.Composition.OpenNetworks

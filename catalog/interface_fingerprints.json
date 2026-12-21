@@ -880,7 +880,7 @@
         "Chemlib.Composition.StoichiometricMonoid",
         "Mathlib.Logic.Equiv.Sum"
       ],
-      "non_theorem_decls_sha256": "c44b53291f1e136b2dda8188ac9d85b775bd02a1b344166ae1e9bb89777a697c",
+      "non_theorem_decls_sha256": "eea497dcb62eeee260a1b1a881ce80689a0379348b0b68e3208a747050b2cc8b",
       "public_theorems": {
         "Chemlib.Composition.OpenNetworks.Glue.desc._proof_1": "3ca328232c373920df6d9fcbd04932038cfd2e6aabf7db7300c517ac45000c91",
         "Chemlib.Composition.OpenNetworks.Iso.map_inlet": "23663d1e34244480b6a0dd52d316974f687b2fb61bc290bd81a4b4c09e412edc",
@@ -889,10 +889,6 @@
         "Chemlib.Composition.OpenNetworks.Iso.mk.inj": "8d4798a5687aaa8bd0b584ea20d510ac4b261b68500ff19f59518d1db09dcf9e",
         "Chemlib.Composition.OpenNetworks.Iso.mk.injEq": "390b298a8f6cd671976d2b089eac67ad4f2d9211b726f7cd7b8dbc547b274b1d",
         "Chemlib.Composition.OpenNetworks.Iso.mk.sizeOf_spec": "c73a58a7042f6237116f4592a685e18ad826144100bbc4ea7d61f00b6979a1d0",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.compatible": "7d13ea323e1a190a52fffe4c278af773f4f2d5bd2831c6136d04cc5ed846ca21",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.mk.inj": "0940813edcfa6ca1d57b241da3bf158ca9933e82e5aa9437dafcd5dc2d51dcc7",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.mk.injEq": "c7a9176a29e054c2e6200cc15a24f82e2a17eca535b0e5105b06e1b9e68c37fd",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.mk.sizeOf_spec": "f66637c284b267a1143b18421eb76e58ac939a92ec720c3e08a6a293eba817ee",
         "Chemlib.Composition.OpenNetworks.Network.finitePlace": "cd7dfaa8102c435e2eff56b0ea6a74249bfb1ea7e2ac2d62cd1079640e97f7a4",
         "Chemlib.Composition.OpenNetworks.Network.finiteTransition": "2a3ded787c06ecc859b1412cc70797ce66a37a54a0474d71ea9082d4367c5e8b",
         "Chemlib.Composition.OpenNetworks.Network.mk.inj": "75fa42edff53501d3774b5b0c54439dcdddf38b3f377d0d6af5be04e67e3dedf",
@@ -930,9 +926,6 @@
         "Chemlib.Composition.OpenNetworks.interchangePlaces._proof_3": "3ee74a9ace53139f26ba74c72dee34833e754ba71fd2c7a1275a4a1c11ee1219",
         "Chemlib.Composition.OpenNetworks.interchangePlaces._proof_4": "532c39662f421af1a8a33bbdc45c53e5053bc819fa308d4616361ab8225641e7",
         "Chemlib.Composition.OpenNetworks.interchangePlaces._proof_5": "00cff0b75077e7362c7ff1f253422e34461b25f12377233dcaa3c2e7a02ae087",
-        "Chemlib.Composition.OpenNetworks.modelAssumptions_bridge": "20ce3ee2a571efb793a2910e39d694a44eeb6d8d246d5ba42bb8e3d2b5caff5f",
-        "Chemlib.Composition.OpenNetworks.modelAssumptions_nonempty": "f4aaf1e6f926f933e34bea26fefbe1789fb210d035250cfd5c5f019aa277b029",
-        "Chemlib.Composition.OpenNetworks.nontrivial_composition_witness": "f79be4da56f1714dae824a7237c18774d31fcf20b6f32b04dd950a5c220b9c46",
         "Chemlib.Composition.OpenNetworks.tensor._proof_1": "5cc2c7384252fbb055f3629fe66234f53c20a5bdd870e8c8eead5f511e2cc950",
         "Chemlib.Composition.OpenNetworks.tensor._proof_2": "5454d1b445ea4e362e5b7fb1bec619f5acaa53fe5937a3271e71af92c8025a21",
         "Chemlib.Composition.OpenNetworks.tensor_assoc": "9108938c4d9bd7cee3ec79e055eab67f96986421c2012a4cfc2d9c8382b14137",
@@ -949,14 +942,9 @@
         "Chemlib.Kinetics.Network",
         "Mathlib.Data.Matrix.Mul"
       ],
-      "non_theorem_decls_sha256": "ba63d9f1cd768ff8e5d4bbc6c3dc3cc7296e55fb6cccce29f1b8698055d73c3d",
+      "non_theorem_decls_sha256": "b67cdacf369bfb887ccded1dbea65c57cad617524930096adb5bb331ec379363",
       "public_theorems": {
         "Chemlib.Composition.PetriNet.Fires.brecOn": "4b3e92e0c3887127ca96a9d14e0b624242dcfab45c070003d37d9bcacf44efe7",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.execution": "ef871903fe10231e3a6715cfd2a31755d7ee3f5b859fad9f8c215a18b229f4cf",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.invariant": "c381ae93bb3e56c955589f314275286746b24eceeb9e20d3c1a9415413ee3962",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.mk.inj": "1167b821c1f2c3e09fe996a496de098c5622b1ce8cf18fe322d149e913efa770",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.mk.injEq": "cbc4c4516f20175aa058149b65cf8c662544b535aca500c173d84204f3b3090a",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.mk.sizeOf_spec": "9d620898c24219fd4b0db242be7fedcef2fb88662017073c4e3bae50b7a10ee0",
         "Chemlib.Composition.PetriNet.Net.mk.inj": "bbc7d956a69e6546a083e01d4d4b43b57e340d77b97ca6826d731873e6a5c935",
         "Chemlib.Composition.PetriNet.Net.mk.injEq": "38c2d2f26275cda7beb9731ae37bf73e4c8c83ed0cc26c019750580f8c4a15e1",
         "Chemlib.Composition.PetriNet.Net.mk.sizeOf_spec": "68f38debcb3c4e38919bfe715466806ee154b8800280b2b8dc09c22d18eb54fc",
@@ -971,10 +959,7 @@
         "Chemlib.Composition.PetriNet.firingCount.congr_simp": "46b79a9c032701470dc54bdd6770b0e94d3bc02bd5e92dcc5c74b59ff31770f5",
         "Chemlib.Composition.PetriNet.firingCount.eq_1": "5cbe07b24aff6b528beceb1da8b497b420b97bc7ec60b839fe7ce05f38f35262",
         "Chemlib.Composition.PetriNet.incidence.eq_1": "3cd129b42ec434a47b978d9eee8bca7140dc7b73203eeaa64a01c0b66fec6372",
-        "Chemlib.Composition.PetriNet.modelAssumptions_bridge": "e8b459df28e73f70125c73b68b337e38d1ea65393facb022af77fc45c4bc7abc",
-        "Chemlib.Composition.PetriNet.modelAssumptions_nonempty": "1ad7192559a9096344736c6165a04d7f037e3b0bd450e0843cb513c0c07956ee",
         "Chemlib.Composition.PetriNet.nontrivial_firing_witness": "62f1035094706a9ba3c44ceee26cb573cbef435f06a3d16ff28013ccafb88efa",
-        "Chemlib.Composition.PetriNet.nontrivial_modelAssumptions_witness": "d03fe3d54ac8f943e58ddd31cb4cabf388a20536093e387ed99feb2aa950e53f",
         "Chemlib.Composition.PetriNet.ofReactionNetwork.eq_1": "b4a5f150ca3c31915699370c10dde63c34799f759c33b677c93d25e1c5be70ed",
         "Chemlib.Composition.PetriNet.pInvariant_conserved": "cd715bdd0d100bbbf92e9d3e48d365905f02b5255e0a83c56840c28579dbcc8c",
         "Chemlib.Composition.PetriNet.reachable_add": "366507dccaab5d082fd5f257184fbebe04581c359f5adc6156370a6927db207e",
@@ -1181,13 +1166,8 @@
         "Chemlib.Foundations.Stoichiometry",
         "Mathlib.Algebra.MvPolynomial.CommRing"
       ],
-      "non_theorem_decls_sha256": "45e64ba0df57f36cd5efbd0b8a8772608c1b57d2571f47e930928f2c529326bf",
+      "non_theorem_decls_sha256": "855f404bd153fda821b7a9e4bc4f29c6e516e79f902b8f85d5a9acfec19254e4",
       "public_theorems": {
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions.balanced_r": "55e8eade6d803d650bdda9af037f0ec1e1ed92886b4c33a15a8a3f9a5a823556",
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions.balanced_s": "f50742f878de7831de2b78db5e7393d80e23832055511f0d8fa44d9ec0e29415",
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions.mk.inj": "5d2873b9388413ac27ddefc5535cba0f65e1c9fc7aeb7c1aba80cdeeeaffff05",
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions.mk.injEq": "5263274d61bcf40eeee6bf321ebff9b442e84803464cc652ca02db6fc9741580",
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions.mk.sizeOf_spec": "ca2bad3fe6bb7b52145aadc8fd7d7ac00047e4507b6fa312390d5971e27f947e",
         "Chemlib.Composition.StoichiometricMonoid.complexMonomial.eq_1": "2bd8ee5571548368660d012951f76a544d54c45d428c8d149604cbbfc0061a99",
         "Chemlib.Composition.StoichiometricMonoid.complexMonomial_injective": "8bf49b227fc097d057b1ad250c7d8c05044c65e6321ddcbb45c638ef5f71e8f5",
         "Chemlib.Composition.StoichiometricMonoid.complexMonomial_injective._simp_1_2": "4c1cc7418dad05a43bb2abce4c6c135efb8d9f73464623f65e5410339223c6b6",
@@ -1203,8 +1183,6 @@
         "Chemlib.Composition.StoichiometricMonoid.elementCount_neg": "3cce950ceaccb5f00748ddf8b5b131e2c9fb0862b0fc52dfe52008256e09990e",
         "Chemlib.Composition.StoichiometricMonoid.elementCount_zero": "42370c68516275d12b5e45c21a12b53369cf4444da1c300ce99ca6f86992664a",
         "Chemlib.Composition.StoichiometricMonoid.emptyReaction.eq_1": "7a3fdaa5bcfb8a058ffc4c2e0c751f76962dd18c176cbc74f858e72e6a0d7379",
-        "Chemlib.Composition.StoichiometricMonoid.modelAssumptions_bridge": "a3e39f9b1d3ec2c9652aa7b2d9ee5b231910d338ee5046f739c9fbe352cb5228",
-        "Chemlib.Composition.StoichiometricMonoid.modelAssumptions_nonempty": "6bf17506659c56ce34c84a723f5fc0132019bc0b4375217fa5481a149516350e",
         "Chemlib.Composition.StoichiometricMonoid.netOfComplex._proof_1": "ace1fb0145945b67a98bc0ca29a2f85460be61593acf003f9e0382cc6b74d6bf",
         "Chemlib.Composition.StoichiometricMonoid.netOfComplex_add": "99c1e552b39f2eb433af91b98b305f82c55891b274cf29345c47930a11221425",
         "Chemlib.Composition.StoichiometricMonoid.netOfComplex_injective": "5016232279e2a55ca1022d666a74f4789e8a571f1225c33e25db4322f0d927df",
@@ -1212,8 +1190,7 @@
         "Chemlib.Composition.StoichiometricMonoid.reactionBalanced_iff": "0c55f05c521ca6b1ed6e5ef320420f460249e1fd8568ae8f0e41fb6b35e84505",
         "Chemlib.Composition.StoichiometricMonoid.reactionLinearForm.eq_1": "48324f0c316ded157f5d56a29c511c8155bf2d599ceffe534b4125a7baf96448",
         "Chemlib.Composition.StoichiometricMonoid.reactionLinearForm_add": "771c85418ef0dac8fd7f55f9448c154b3d735efab2f8205e5f16ec8895e3a927",
-        "Chemlib.Composition.StoichiometricMonoid.reactionLinearForm_zero": "1548b590911a3bf1fb2d111f79358e5d639b275ebf34bc9d839b5d03d78c8853",
-        "Chemlib.Composition.StoichiometricMonoid.scaleReaction.eq_1": "46792eaad176177a3348685d2f80b3953b6898480321ee079dfde92928051a64"
+        "Chemlib.Composition.StoichiometricMonoid.reactionLinearForm_zero": "1548b590911a3bf1fb2d111f79358e5d639b275ebf34bc9d839b5d03d78c8853"
       }
     },
     "Chemlib/Composition/SymmetricMonoidalNetworks.lean": {
@@ -1535,12 +1512,8 @@
         "Mathlib.LinearAlgebra.Matrix.Hermitian",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "062aa6bbd39913cfebdbce05f949a718a93e23958b8463988011ed7f07ce2624",
+      "non_theorem_decls_sha256": "31d49429094d1ab029deb9c9593219fb7f37fbb5648843e7aad93db946906f80",
       "public_theorems": {
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.ModelAssumptions.consistent": "aec11c0a7921cf72ad2d1002e86f7cec58010e4b98423e5733e248e6495017aa",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.ModelAssumptions.mk.inj": "39ff882728d9c7042fddfd95d04bbc10d9a48005b76ee057876304cb5985f228",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.ModelAssumptions.mk.injEq": "d1944e064ad282936594f7e8677032d8d47d66c6766b069f249cd9c71b4a5bcd",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.ModelAssumptions.mk.sizeOf_spec": "6275e6756f452bc5ec34ffa171db806b52bce07380525cb1d6fd50a228c3a595",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.additiveEnergy.eq_1": "6368d0c99d7387e55b9c740571a3e3d0f6f888a9e613c33bcce4255fa3bd7995",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.additive_energy_of_noninteracting": "6dc2f7ede9bd28594b99e9596931c073b8a82f6b882cb0c61994e2eefd046b36",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.additive_partition": "60a31ab0bccde9eaa4d908f3d4513d1f7554e8c826c78b9b5dcc0df7eb2b7326",
@@ -1554,8 +1527,6 @@
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.mechanicalEnergy.eq_1": "4f3b04a1927af633ed1a75e8ccb3383bd7d7c9695898bc38848f3382b6858950",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.mechanical_embedding_energy": "b1b991e0f03b4b5a1d0f64635ec7b4fe5990e29facc5ea65cc33497a2465b145",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.mechanical_energy_state_difference": "953b6886b043f1cb33f6d2370139c53fb76fd7e3fae4956161b293625fcc6a6c",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.modelAssumptions_bridge": "28d7ed3b7513ef51390778bc139c91ea27b1d9680c6e62122a261e5385336064",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.modelAssumptions_nonempty": "4ba59013f3e3fa0a330c2ccff0c07f1da7f3e29a3d556f6b77412fe379c726ad",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.pointPotential.eq_1": "16c39a6e115479519d34508ec2c6fa1d45f8901f23d428fbd39622ad08584734",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.scheme_difference": "ce9d39010ddf82d2d23d66ab5b16a83bba4348b2589c7d9aaca174dbe6f7295d",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.schemes_equal_iff": "f25ea3fe3810aab9fee9173764a78b587daae84fa31af5f4a8daf3ce050daa66",
@@ -1949,11 +1920,8 @@
         "Mathlib.Tactic",
         "Mathlib.Topology.MetricSpace.HausdorffDistance"
       ],
-      "non_theorem_decls_sha256": "eaeac00e14c8bd90a910506f7eff1f73506191f927bb2e250315cdce66cdf740",
+      "non_theorem_decls_sha256": "f454cbedec1b448243879e7f5c5696266aef59a480cc2b13cf81437032a4db6f",
       "public_theorems": {
-        "Chemlib.Dynamics.NagumoTangency.ModelAssumptions.closed": "b0e6eee4d4cfba27157f4ac27331579a2aa4b493db9a6ebac50bb4a83df82f69",
-        "Chemlib.Dynamics.NagumoTangency.ModelAssumptions.convex": "52f906edb410a24dbb85259e7a398b40a7e0b873e58e0f122ce128939fef760e",
-        "Chemlib.Dynamics.NagumoTangency.ModelAssumptions.regular": "2eba841f6e0046ee9a09321ba70f87b593d930f8d1fc80cb14963332ac67a2c0",
         "Chemlib.Dynamics.NagumoTangency.PositivelyInvariant._proof_1": "dc6a09bd1e32b27104180f3f50e2d8065a9228a8de3df4eb6e03696bc401d902",
         "Chemlib.Dynamics.NagumoTangency.active_derivative_nonpos": "685c9207f760b73427d20e665ba070db963ee59507513ad738eeb3eb3750c6ea",
         "Chemlib.Dynamics.NagumoTangency.exists_forward_solution": "79e1f8ff3157a08f33da3ee3492d82b2ea4b245d4ab86c0473786e07e01f5353",
@@ -1964,8 +1932,6 @@
         "Chemlib.Dynamics.NagumoTangency.invariant_iff_support": "7f409b6fc1c27beb1a2121b9ef55e3311d0acbf423d307e8531ddc6557354775",
         "Chemlib.Dynamics.NagumoTangency.invariant_of_nearest_inner": "6e3941ef33fca064631f5b59250e3d7a003ebe192fa5c420e05dcf3ba9f03671",
         "Chemlib.Dynamics.NagumoTangency.linear_invariant_iff_active_support": "4e6f854480ea3783275db7986c8ab03b5e6f56f1ccf6396ea9b8fd73da872ca9",
-        "Chemlib.Dynamics.NagumoTangency.modelAssumptions_bridge": "e82f1aa065b46762937c09d41fc8ee45fc92f7ba0d573254baae1e34ac456500",
-        "Chemlib.Dynamics.NagumoTangency.modelAssumptions_nonempty": "04796221bb341989679668f01a192163e36c5e1ab2f1395dda932baa061d1653",
         "Chemlib.Dynamics.NagumoTangency.nearest_inner_nonpos": "3d32d06e651b23451c9e32b9d546e291ef6c5a24d470f53046cd38109d178b68",
         "Chemlib.Dynamics.NagumoTangency.nearest_supports_convex": "6fae628e56266a93fbe1ec095e820e15bdf76e84d9bdf2bd6608d4b587255679",
         "Chemlib.Dynamics.NagumoTangency.region.eq_1": "d16fa837194ad3a7fc0a2d72d6122d486aa19f14eb0d88c1119f919e39df2cd9",
@@ -1989,13 +1955,8 @@
         "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
         "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus"
       ],
-      "non_theorem_decls_sha256": "8104d24d5cd7f2e220a3800d5183c1b521daf6813829c3284751b0697dcacd35",
+      "non_theorem_decls_sha256": "628f5ecd8f6f7e6d86c513bb9713c3be668337f6cff5f39623c20c16adb069e3",
       "public_theorems": {
-        "Chemlib.Dynamics.ScalarFlows.ModelAssumptions.continuousField": "e5da18066ebb6aa7225bad07bd0d114f9e37b77b6a9f07120e4487b206bbb085",
-        "Chemlib.Dynamics.ScalarFlows.ModelAssumptions.equilibrium": "09a19cd3c8eca0191b7d8b362739f118ff8a38e833634ea55bbf1b82e3454ff5",
-        "Chemlib.Dynamics.ScalarFlows.ModelAssumptions.interiorPoint": "ebf2191c8e4cafa9479bbe97ffc2257a678383135585aff3e06f0b22f49b29dc",
-        "Chemlib.Dynamics.ScalarFlows.ModelAssumptions.linearization": "59337bc832a2693b194a04f5d9e64cbb18b4c5f4686fccc181f4aa6ddba86629",
-        "Chemlib.Dynamics.ScalarFlows.ModelAssumptions.simple": "08af1c3b1f33f9ca66816b5c77c0794a3fb2687b3397f5f54f7bfc1588481062",
         "Chemlib.Dynamics.ScalarFlows.SolvesOn._proof_1": "129f0d390ee843bcd24025c3cdebaee5923b0a69effd2d8ec0c6c3bce017a2c5",
         "Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg": "3ca48c2974d239cb657c7fb6b7bcc23edd7e4bd8ece4834dc75544fb8ec1d991",
         "Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg._simp_1_1": "016efb345b65df5dc05ef6baec8da21f368f612e304ac536f25935338b8d63da",
@@ -2003,8 +1964,6 @@
         "Chemlib.Dynamics.ScalarFlows.forwardSegment_iff": "6d759c2bb03fd290b29c2e256086261ba7fa048d6f3e5df06b6e407381561479",
         "Chemlib.Dynamics.ScalarFlows.local_exponential_estimate": "40e24b356caddb8c4338a92e855d1a45c56b1a80b4d713bcfa3f9c4d0db6e687",
         "Chemlib.Dynamics.ScalarFlows.lyapunovStable_of_deriv_neg": "31d5dc93a1e3a8ecdead06bc1c36bae92778725e74d2b202d4febaebb4bc7793",
-        "Chemlib.Dynamics.ScalarFlows.modelAssumptions_bridge": "89cd4d143d8eb75393d5a86244ed9bb1c40f2030cbc327d4313bdce522f96cc3",
-        "Chemlib.Dynamics.ScalarFlows.modelAssumptions_nonempty": "cf1bc676e2e4cf9b2eb256189da293de9bbb6d982398580294b869a414bdd42e",
         "Chemlib.Dynamics.ScalarFlows.nearby_forward_existence": "4be965593f89c0d8ed340167996b3bc318393d63c8039ac9866771f1e3ca33af",
         "Chemlib.Dynamics.ScalarFlows.nearby_forward_existence._simp_1_1": "2b809f1382cbbd874deaed4c0de7ce44cf6e4609e7f1eb3d79c1a2c2c3cb4ca0",
         "Chemlib.Dynamics.ScalarFlows.nearby_forward_existence._simp_1_2": "a7c17403941ea92dba01401040956c4d77fef380131e856e3d0d681ab3b8665d",
@@ -2029,22 +1988,11 @@
       "attribute_and_meta_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "direct_imports": [
         "Chemlib.Electrochemistry.NernstEquation",
-        "Chemlib.Foundations.Premises",
         "Mathlib.Analysis.Calculus.DerivativeTest",
         "Mathlib.Analysis.Calculus.LocalExtr.Basic"
       ],
-      "non_theorem_decls_sha256": "e7a1f0b9b942732867a0350cef8f102237ad6b92808e71fd4bf04ea4a2a5abcd",
+      "non_theorem_decls_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "public_theorems": {
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.electrical": "ecaf9f6eeec341c80ecd610ca3162c4f39da19e79f695a801d265945fefd88a8",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.electrons_pos": "3db4c86a344ae2ea6f503145524b216221a1a53f56696ef598caeaa1b02e870e",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.entropy_slope": "799c89ca11a3ac20be1f51cae48cb63f07d63c672283b8f5603fd61996755d6a",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.faraday_pos": "a07f47f14383d3cd0f00ea4ba83a507440b7c782354082a56716042a565594e7",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.first_law": "136307359be644cf3f97dfefd4fca4572133d3f432c3a3b7b3337b148ef7e6c4",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.isobaric": "7c921ba098c07c8fd26636a353e1e0c4034d24bc927594dd70317da4dd8c2a10",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.mk.inj": "fdc56004966b32d0536c930fe20327540097bd8c42f9983b61427a7a90565b73",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.mk.injEq": "1dfe22351b1013bcdaa293b6853aae947cdd414d16660a2f9f76649aeef388b0",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.mk.sizeOf_spec": "62558695d6845dad84966e154cad8d46560c24f1a3ed88fe3a9246fef285a179",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.temperature_pos": "1ddc9df29a57d0bce029989dd3650828644a8c95f100e7464538e42338fa1fd4",
         "Chemlib.Electrochemistry.BatteryThermodynamics.entropy_zero_iff_stationary": "e7708ba829d600114ca03afe95ffe3399cb8db64e203b46e4c1bae889099046b",
         "Chemlib.Electrochemistry.BatteryThermodynamics.gibbs_temperature_derivative": "50f7783b830e670913a4602aaee689dddd137174bb336c8c93f8bc54c9e46f91",
         "Chemlib.Electrochemistry.BatteryThermodynamics.heat_at_voltage_extremum": "d6ff326b1f9cac3c7442354316063074f7d06faf2e45cc94886de3e37aa9439c",
@@ -2054,8 +2002,6 @@
         "Chemlib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_mole": "585346d9eb0b84164304411d9f18c6fedf8a81f88b99315bbcedc00c5b17d750",
         "Chemlib.Electrochemistry.BatteryThermodynamics.maximum_of_entropy_sign_change": "4ac1cae34c6eb3bbd32c8e36494ab91e807f1a955a8d2d70fc33d93f035ff73b",
         "Chemlib.Electrochemistry.BatteryThermodynamics.minimum_of_entropy_sign_change": "e324b877bdce294cc337ad31f54fb2e5468b8ee3f9f964f5a0bddb3f7dae1a6f",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.modelAssumptions_bridge": "adad451229884bbee9ee51f4c00072672104071057967d1e3a39b9e36c171108",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.model_realizable": "d8980556dbc13ca7ebe16e1545080519850cd332566c787d7c34d543d5fb448e",
         "Chemlib.Electrochemistry.BatteryThermodynamics.plateau_counterexample": "d7d4b6f509d5b6ea2eb84ab7ce656e73206b039dd748d86986189751ca42991d",
         "Chemlib.Electrochemistry.BatteryThermodynamics.reversible_heat_rate": "213adc1d4941ee941744cb2d63703b958542e3f3b318ea52ed5f6d2c398e9e30",
         "Chemlib.Electrochemistry.BatteryThermodynamics.reversible_molar_heat": "7c0f2dcc54fbcda7088b874448f36b11ef3b85cc284c6a9e69fc828150895d30",
@@ -3686,17 +3632,8 @@
         "Chemlib.EnvironmentalAndGeochemistry.DarcyFlow",
         "Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral"
       ],
-      "non_theorem_decls_sha256": "fffaa42511ca5b674d89dda3d3db9775f3c822e39c9d0f5008cd978c67534970",
+      "non_theorem_decls_sha256": "b10c4be2cdcdda6b245edf9c0b1c20e02d737c236af85893a578edff2f5b6939",
       "public_theorems": {
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.density_nonneg": "29e851e525231a3443e803a0bc2e1f2839a35a481ab388840c1078322565731f",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.dispersion_pos": "c505a63a9f493460ed57f3d50f1162c01bdbbc905741270493273515f82409bb",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.distribution_nonneg": "8871876d567950851ebc0e4c4a0d980ab5bcf7d54b78af20d96c2f844b1f9280",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.equilibrium": "a26277a030ad6d15f50c11c26ac22c39cbda93872e987c8bdb4d4e32b7e37a22",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.gradient_regular": "131339293bb984f86712424b5f43c4a1b1c0f54451305a3a12f50f5d276460e5",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.mass_balance": "755e4b2654711e226681e614c5069c0fbb65d158b4dfe56d6018a59b578b3f91",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.porosity_pos": "050a57fe7ffe6f7f8ed00169e16140dbb39be912ba0842218bddb0b26a452070",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.space_regular": "35c3a890201406532da1b27f2a9e8458fcd5cf875ea50aaff8885a925a1e4fc2",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.time_regular": "eeba06f491fe3c762adacdfbeb35e68024489232165f72ab466f475b98cb6feb",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.aqueousFlux.eq_1": "55de7a13d173cf2ac03bd743fbe29684d22e2ff311d0834ba0f133d9cfc99fdf",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime.eq_1": "064b302805b3e0035e69b906e91d6f2fc079ca8578dd6eab6e25b65b61bbb556",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_eq": "f86efd720a2ebf7028c3b2e544a80fb881687352f56abdcc21121a762ae17920",
@@ -3720,8 +3657,6 @@
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.frontVelocity.eq_1": "72c5499f7f156ce2c30114ae248bd1c926619285cc9dc9ac638f2300c6cb11ce",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.frontVelocity_bounds": "d49a0a6d94cc10b0ce5c89a87c878df101b34e619e9ccc3ad100a4caf1a7a329",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt": "2fc33248ffca9c09a8e2c5099c2eea9d0edee24526412e6b538b58844aa01035",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_bridge": "2f1737c6e22ef34f5c431571d934f9d1bec73a11b5d1d7d28838488900358486",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_nonempty": "325c6e9bd668cb8c0a4633d0daedb77bd6be7527301b366ad57914e384fd5333",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv": "ab180973e9103b94598b5efafab9ce81e171218948f528c64422c00d723dfe7f",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.one_le_retardation": "069a99bc4cfa8f425e61849edb5a10e70c35939b0abf9075bc236adabf7ef8a5",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.retardation.eq_1": "c0c9e6886e25b77e2d8bd3ccda30bb508aeaf67cd21122f5e4902c7998113041",
@@ -3920,13 +3855,8 @@
         "Mathlib.Tactic.Positivity",
         "Mathlib.Tactic.Ring"
       ],
-      "non_theorem_decls_sha256": "5876f28471215993d1f3d7ced8716f6e0c7fc72644deb31cf5a500a4f6798516",
+      "non_theorem_decls_sha256": "743a2f4b5d66ff487c2a13acbd50024755a8db7c81a7edc1540934bd791a8e67",
       "public_theorems": {
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions.hermitian": "4b875f0b79f95872b2225880cb4ca8752d484218eefa8231f4a94ac02aa4bfde",
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions.mk.inj": "d495ed0f1cf6135914a073820e5d044180e9eed0dda2956aed034eb6ac10f6f4",
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions.mk.injEq": "346cccfeba54b929b0a715d3b2b8e36248925756a94558c51feb6be1371f81bb",
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions.mk.sizeOf_spec": "468a41407ed130cce343cbc7b9a43b653c182fef819bffeb6b56144e22731973",
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions.nonzero": "6780c7cadc7996a2be684b3dcd527fcfea0340781b3340145f5b39a0bca1bbae",
         "Chemlib.Foundations.CourantFischer.ascendingEigenvalue.congr_simp": "55afe8ffe7a75d9410256edf9c4bf75a4eccd20d850910c8d42c3cf30e136a72",
         "Chemlib.Foundations.CourantFischer.compression_interlacing": "e8b811dd245532d7808c665e5ea78bb46e1139eba99fccb0302ec2bb6d68d6a8",
         "Chemlib.Foundations.CourantFischer.compression_interlacing._proof_1": "f452cf7aea8cf55caae2b7d4a3e2a738c0161ab40a4cf85ab50f7ee72ae1602d",
@@ -3940,8 +3870,6 @@
         "Chemlib.Foundations.CourantFischer.exists_rayleigh_ge._proof_1_1": "d90ae58e4e545d4221e39bc424870cf567397441d8cd7422558ab037b5abdfc0",
         "Chemlib.Foundations.CourantFischer.exists_rayleigh_le": "c3a38aa3f828cee779c4f1a116ea8e5fc397179e0ff87bb2e911374d0efd5505",
         "Chemlib.Foundations.CourantFischer.exists_rayleigh_le._proof_1_1": "c0d2c74be64debd49cdf39650a4977022d12d8cac03f5ccabdba40d3abccc05e",
-        "Chemlib.Foundations.CourantFischer.modelAssumptions_bridge": "c640a7bb9c651f48ec2440585ffdebcbb49b46fc7f0f3225e7562a057e6ab65e",
-        "Chemlib.Foundations.CourantFischer.modelAssumptions_nonempty": "f9306420bb868f0837013ceec47941277c3078476334223bab7d12500231795f",
         "Chemlib.Foundations.CourantFischer.principal_interlacing": "a938884f90a26e2ac09b75cd0060110e7ee1ae8b69348bb6707bd8ac423d7c38",
         "Chemlib.Foundations.CourantFischer.principal_interlacing_codim_one": "2715c7d7920edbcd1ed7ad6fa1dfb16052ef5e498ebb51df1404176e1a8c2f7f",
         "Chemlib.Foundations.CourantFischer.principal_interlacing_codim_one._proof_1": "4285640de03c2692cdc4508fae88a44d53ce1b6eb1a0771371e8dc6ce730159e",
@@ -5421,7 +5349,6 @@
     "Chemlib/MaterialsAndSolidState/DulongPetit.lean": {
       "attribute_and_meta_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "direct_imports": [
-        "Chemlib.Foundations.Premises",
         "Chemlib.Foundations.Units",
         "Chemlib.StatisticalMechanics.Equipartition",
         "Mathlib.Analysis.Calculus.Deriv.Slope",
@@ -5433,13 +5360,8 @@
         "Mathlib.NumberTheory.ZetaValues",
         "Mathlib.Topology.Algebra.Order.Field"
       ],
-      "non_theorem_decls_sha256": "9383d473b06d065c88aef9d5a4e30e2e1eef9c8dcb0294003fe07290d69781d2",
+      "non_theorem_decls_sha256": "18d08f918c97964584ba078ddfa431d835ca8c1673162d33f48b71be029934ae",
       "public_theorems": {
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.atoms_pos": "941123cd7b09017dfec1f33aababfcd94e3e4d7d4c0d1d16552128b14050a113",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.mk.inj": "8e6603e2c66cbe322ecf119038ebdcc013df77379048cb388fac8fdf40c79b41",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.mk.injEq": "7be62023c5c29407875fcaa9fedb052c914e2123642856265cc9c3c9b62968b5",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.mk.sizeOf_spec": "f4177e7f59a8a7d11f1bf6a1a83e371d571b8f44761fe062af1677bcfddd0c44",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.theta_pos": "a205ab7f1c05212e5941c490744036c5932d9293582f1672b93b259c76dccf4e",
         "Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant": "2d9e596794b164bcc02c808038baee656dd65baceb864875666da2d98b9b6a2a",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeDensity._proof_1": "7bba8f9f11ab43b4ee114709ad8aa143471b5fa4eaffc1c77aa3f621e56cfb7e",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeDensity.eq_1": "de689c969c0d4b571b20e54770f6a892b277acf9df6bd65c82054dbf1eb6b7da",
@@ -5482,8 +5404,6 @@
         "Chemlib.MaterialsAndSolidState.DulongPetit.modePartition._proof_1": "2dd68384b24f7fef91b890942bf99da82f2cd47919b6be8b30e26d739e714bc4",
         "Chemlib.MaterialsAndSolidState.DulongPetit.modePartition.eq_1": "aaf7a053e6bc06b5eef534de7d7d78cdf6daf3ad496ed02b6c35a629a76a54e7",
         "Chemlib.MaterialsAndSolidState.DulongPetit.modePartition_eq_tsum": "aa356dbd16e477847705b5fd4424c9ab12f2d16129f8e45b23747d90ff1b9fa9",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_bridge": "0858f63685303bf7087dadd22af39c06abc23c02ced5fd9d3e3ad1ef3916eb75",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty": "77889222340712bca78814ad7065853cd41c899fff43e5d560e000e9332cf58c",
         "Chemlib.MaterialsAndSolidState.DulongPetit.molarEinsteinHeatCapacity._proof_1": "473d15a33aabef46257a4c2b1ea357bce6f801d5392ac9d00c9959d7ef5ebf1d",
         "Chemlib.MaterialsAndSolidState.DulongPetit.molarEinsteinHeatCapacity.eq_1": "ddd57ffa03934cc7221df986018271f6cd7441c7b9b84ff6b3fa10c1a84579cc",
         "Chemlib.MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit": "e5d4704b06a0ec2625f48cc5550162c6d1ce36a10d9427d62297ba61166d6d06",
@@ -6532,18 +6452,8 @@
         "Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "9e4bd5d3fd124a15ad2cd4546c5fcb13855284b36207f86012eb04cd44c2a4eb",
+      "non_theorem_decls_sha256": "ea7dd6bff503237992c3411ff206592c5021abcc99e922fae4ba4a249febf405",
       "public_theorems": {
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.density_pos": "6d0455d797e8e5c13462adf9aa2ae84cc1e59d2b20f5bc96bc3307a7fd068cd8",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.gravity_pos": "3b1b6edfa94f466d6f61e094effff4b59ce3843d3dba066be3afde2c7cf5569d",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.hydrostatic": "a877573d05d0a60befc6ea6ced333249f5f886804e394cfd54a8709f6f304dec",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.mk.inj": "d81c3c02af492b3296730cfd2574fb9d104ae9cf8b2f0cb82d29ba2db54c3d19",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.mk.injEq": "812fbc7fedf000a474cf1bb2f4a5b985b3f0b368595e4de0f18c34470bff0de9",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.mk.sizeOf_spec": "0eba66831032dd737c60a6f820c709fb147283b43f004f09b35613c48a5c9975",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.radius_pos": "e163dc067f1bb3bedc70253ac093df9dd91bc2b262e54983e9f72912e3ae2b48",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.stationary": "82f808a259bb183b0c0f7ee9913febaec6085c5c739fc9acd76e0599f6ab8321",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.tension_pos": "3a50cbef313558becbc463000ea22da9b994c99689553d76f7af554ada8d99d1",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.wall_projection": "a41f30427d1680e2cf49a6c7721cc5dc8a2e5bc7d0c7673f4523269f354c5f3b",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff": "2d7d3537b5c937a0db0858d1c9db323579cc024c685192fc714577bd0e459c4c",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff_angle_zero": "02a34f8c5a20b900ba2fd79fce2cff1d1a605a15e71e06136813f86d57f38a25",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.contactAngle.eq_1": "4c3a3f5123d21b71ecab34fd6f25216dc32800f38fb3b2775b75d0a37bcc3230",
@@ -6552,9 +6462,6 @@
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.filmEnergyChange.eq_1": "d2ef271d296b90ce24f471e06930d565a1f723e9f954404662e88ccb815992b2",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.filmEnergyChange_eq": "291d5b77e9fc6cb53bee322e2bff94b0cb22dc1f7c7c48ad0c11e915920baad0",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.jurin_height": "fba5f53013a2b5ff8b8418cadf27e07bcc8611e7bc5a26577812a2c57bd72e82",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_bridge": "cd35c5badd86a87b6a4588a2defdeb0ffa174973d7c6137ed16fdd4ae95aa13c",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_nonempty": "6c28919e64cee1f80fd4fb697be4bf8dea273c8df8b8ac24d715ed362b9f5994",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.nontrivial_capillary_rise_witness": "615c081e832585abaffc8754c800b5a90ca7845649ebd20e80c24f5de52684c8",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy_firstVariation": "c75fa4327d960cb42489f65ff19bed141748545e4709e3ce25152eecdfdc3675",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.parallelArea.eq_1": "9c684d3f4c8834ff7354cda5267ab7de0e4265afba5399ff9157627723220107",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.parallelArea_firstVariation": "acc71c3dc5e9fcace53858394a08043698f8e91e203d260f9b68ce74bd561dc8",
@@ -10120,7 +10027,6 @@
     "Chemlib/Thermodynamics/IdealSolutionMixing.lean": {
       "attribute_and_meta_sha256": "92d67cbde3febd140599bf9ed6ee79d2016a06f3cce2dc8c08ede82c3eec2661",
       "direct_imports": [
-        "Chemlib.Foundations.Premises",
         "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalPotential",
         "Chemlib.Thermodynamics.GibbsDuhem",
@@ -10131,14 +10037,8 @@
         "Mathlib.Analysis.SpecialFunctions.Log.NegMulLog",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "0d13bda1752a7b7f36e97c532eb41623a0dff00fd6f8e3317e9f2e023bdb8a31",
+      "non_theorem_decls_sha256": "ca56a23a322858a3e68521537a7baf93581dd0de474cade6e165c23c7060243d",
       "public_theorems": {
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions.N_pos": "da6e9daf1b423bbea2f664f00ed0a03896ec0ee8b49f2d4e0316d5ce8f10dc7d",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions.mk.inj": "a04aa5192aace55264944c563e1f16c0af8911d801a004a97161cb34c1406ec9",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions.mk.injEq": "78c8a57acb540411ed1af377d8544d1f4727d93e711acb531033e549addf0923",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions.mk.sizeOf_spec": "417bb9580f1d72977a5ad4d9b6bb6e892bc3946789507a562a04db7f872da1bd",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions.n_pos": "1a46b5386d58c5432708b7e6882709852bea3ad42e81a8c595ec9be2e734837b",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions.pStar_pos": "7fc3c8353ca4322738bd505afad114a315fe728022ee9e916925acc373842249",
         "Chemlib.Thermodynamics.IdealSolutionMixing.enthalpyMixing_eq_zero_of_gibbsHelmholtz": "1f6be5c61d3733bbfed0cf928816014e95172b23e727dd3937da62c091aa7319",
         "Chemlib.Thermodynamics.IdealSolutionMixing.entropyMixing.eq_1": "cea2abd3892f7c599bca308f9d4ab7bec2554a0f90a9aeb6a8afa5643dba4962",
         "Chemlib.Thermodynamics.IdealSolutionMixing.entropyMixing_eq_neg_deriv_gibbsMixing_T": "5b7f96fd77dc0e0c1618d768c4ed15cb2b54f437ffd3ef5f267a81f5bf7802e1",
@@ -10170,8 +10070,6 @@
         "Chemlib.Thermodynamics.IdealSolutionMixing.idealSolution_gibbsDuhem_isothermal_isobaric._simp_1_7": "686138d2d8ec3ce752f025a639b9265b448298c3f7a8e87a8e267e1f64a8b9b0",
         "Chemlib.Thermodynamics.IdealSolutionMixing.idealSolution_gibbsDuhem_isothermal_isobaric._simp_1_8": "44467110c8de41c6b21a1924eee5ce220a8407cd3007b619bc0b3bd7c2b63e10",
         "Chemlib.Thermodynamics.IdealSolutionMixing.idealSolution_gibbsDuhem_isothermal_isobaric._simp_1_9": "05e48515a84bc2f0002a1e1fb4dcee0a99e1b821da188ad8dfdab9290537a5d8",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.modelAssumptions_bridge": "856dfd9c6c67efbee8222eb01006da3e313a9d207202d8a2dd3cde96c709430c",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.modelAssumptions_nonempty": "03cc9d8256cc6c95533cb973c61f8d47f4921af1430e5abebcf3df798e26b588",
         "Chemlib.Thermodynamics.IdealSolutionMixing.moleFraction.eq_1": "a0ca8ed6eb4749eb2b4ad953cacb8e5a2ea8eaf2eda5373fe5971b87fda37dab",
         "Chemlib.Thermodynamics.IdealSolutionMixing.moleFraction_le_one": "9504c2d56fd6d3c86ba5798a3370975cf842c79c992c90f6bbd8024137c928d8",
         "Chemlib.Thermodynamics.IdealSolutionMixing.moleFraction_pos": "d63523a2f4283c310b159ad85d584b5138b1e332e04d1cbbe75f03cf3f09506d",
@@ -13382,56 +13280,6 @@
       ],
       "type_sha256": "e22ae7eb087252eacdd9a047ca6b65a20fdf4fabcb73e72dd89be3a879d2a12e"
     },
-    "Chemlib.Composition.OpenNetworks.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.first",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.second",
-        "Chemlib.Composition.OpenNetworks.Network",
-        "Chemlib.Composition.OpenNetworks.Network.Place",
-        "Chemlib.Composition.OpenNetworks.Network.Transition",
-        "Chemlib.Composition.OpenNetworks.Network.inlet",
-        "Chemlib.Composition.OpenNetworks.Network.outlet",
-        "Chemlib.Composition.OpenNetworks.Network.stoich",
-        "Chemlib.Composition.OpenNetworks.Side.input",
-        "Chemlib.Composition.OpenNetworks.Side.output",
-        "Chemlib.Composition.OpenNetworks.compose",
-        "Chemlib.Composition.OpenNetworks.leftPlace",
-        "Chemlib.Composition.OpenNetworks.nontrivial_composition_witness",
-        "Chemlib.Composition.OpenNetworks.rightPlace",
-        "Chemlib.Composition.StoichiometricMonoid.Complex"
-      ],
-      "type_sha256": "f4aaf1e6f926f933e34bea26fefbe1789fb210d035250cfd5c5f019aa277b029"
-    },
-    "Chemlib.Composition.OpenNetworks.nontrivial_composition_witness": {
-      "chemlib_deps": [
-        "Chemlib.Composition.OpenNetworks.Glue",
-        "Chemlib.Composition.OpenNetworks.Glue.left",
-        "Chemlib.Composition.OpenNetworks.Glue.right",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.first",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.mk",
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions.second",
-        "Chemlib.Composition.OpenNetworks.Network",
-        "Chemlib.Composition.OpenNetworks.Network.Place",
-        "Chemlib.Composition.OpenNetworks.Network.Transition",
-        "Chemlib.Composition.OpenNetworks.Network.inlet",
-        "Chemlib.Composition.OpenNetworks.Network.mk",
-        "Chemlib.Composition.OpenNetworks.Network.outlet",
-        "Chemlib.Composition.OpenNetworks.Network.stoich",
-        "Chemlib.Composition.OpenNetworks.Side",
-        "Chemlib.Composition.OpenNetworks.Side.input",
-        "Chemlib.Composition.OpenNetworks.Side.output",
-        "Chemlib.Composition.OpenNetworks.compose",
-        "Chemlib.Composition.OpenNetworks.glue_boundary",
-        "Chemlib.Composition.OpenNetworks.leftPlace",
-        "Chemlib.Composition.OpenNetworks.nontrivial_composition_witness.match_1_1",
-        "Chemlib.Composition.OpenNetworks.rightPlace",
-        "Chemlib.Composition.StoichiometricMonoid.Complex",
-        "_private.Chemlib.Composition.OpenNetworks.0.Chemlib.Composition.OpenNetworks.descend"
-      ],
-      "type_sha256": "f79be4da56f1714dae824a7237c18774d31fcf20b6f32b04dd950a5c220b9c46"
-    },
     "Chemlib.Composition.OpenNetworks.tensor_assoc": {
       "chemlib_deps": [
         "Chemlib.Composition.OpenNetworks.Iso",
@@ -13614,68 +13462,23 @@
       ],
       "type_sha256": "fbb2e5e6e6037a2cbcc32309308564c6e84dbf2ac19967159b95f6f36502d0f4"
     },
-    "Chemlib.Composition.PetriNet.modelAssumptions_nonempty": {
+    "Chemlib.Composition.PetriNet.nontrivial_firing_witness": {
       "chemlib_deps": [
         "Chemlib.Composition.PetriNet.Fire",
+        "Chemlib.Composition.PetriNet.Fires",
         "Chemlib.Composition.PetriNet.Fires.cons",
         "Chemlib.Composition.PetriNet.Fires.nil",
         "Chemlib.Composition.PetriNet.Marking",
-        "Chemlib.Composition.PetriNet.ModelAssumptions",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.mk",
         "Chemlib.Composition.PetriNet.Net",
         "Chemlib.Composition.PetriNet.Net.input",
         "Chemlib.Composition.PetriNet.Net.mk",
-        "Chemlib.Composition.PetriNet.Net.output",
-        "Chemlib.Composition.PetriNet.incidence"
-      ],
-      "type_sha256": "1ad7192559a9096344736c6165a04d7f037e3b0bd450e0843cb513c0c07956ee"
-    },
-    "Chemlib.Composition.PetriNet.nontrivial_firing_witness": {
-      "chemlib_deps": [
-        "Chemlib.Composition.PetriNet.Fires",
-        "Chemlib.Composition.PetriNet.Marking",
-        "Chemlib.Composition.PetriNet.ModelAssumptions",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.execution",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.finalMarking",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.initial",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.net",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.sequence",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.weight",
-        "Chemlib.Composition.PetriNet.Net",
-        "Chemlib.Composition.PetriNet.Net.input",
         "Chemlib.Composition.PetriNet.Net.output",
         "Chemlib.Composition.PetriNet.fires_stateEquation",
         "Chemlib.Composition.PetriNet.firingCount",
         "Chemlib.Composition.PetriNet.incidence",
-        "Chemlib.Composition.PetriNet.nontrivial_modelAssumptions_witness",
         "Chemlib.Composition.PetriNet.signedMarking"
       ],
       "type_sha256": "62f1035094706a9ba3c44ceee26cb573cbef435f06a3d16ff28013ccafb88efa"
-    },
-    "Chemlib.Composition.PetriNet.nontrivial_modelAssumptions_witness": {
-      "chemlib_deps": [
-        "Chemlib.Composition.PetriNet.Fire",
-        "Chemlib.Composition.PetriNet.Fires.cons",
-        "Chemlib.Composition.PetriNet.Fires.nil",
-        "Chemlib.Composition.PetriNet.IsPInvariant",
-        "Chemlib.Composition.PetriNet.Marking",
-        "Chemlib.Composition.PetriNet.ModelAssumptions",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.finalMarking",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.initial",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.mk",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.net",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.sequence",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.weight",
-        "Chemlib.Composition.PetriNet.Net",
-        "Chemlib.Composition.PetriNet.Net.input",
-        "Chemlib.Composition.PetriNet.Net.mk",
-        "Chemlib.Composition.PetriNet.Net.output",
-        "Chemlib.Composition.PetriNet.firingCount",
-        "Chemlib.Composition.PetriNet.incidence",
-        "Chemlib.Composition.PetriNet.modelAssumptions_bridge",
-        "Chemlib.Composition.PetriNet.signedMarking"
-      ],
-      "type_sha256": "d03fe3d54ac8f943e58ddd31cb4cabf388a20536093e387ed99feb2aa950e53f"
     },
     "Chemlib.Composition.PetriNet.pInvariant_conserved": {
       "chemlib_deps": [
@@ -14520,15 +14323,6 @@
         "Chemlib.Composition.StoichiometricMonoid.emptyReaction"
       ],
       "type_sha256": "42370c68516275d12b5e45c21a12b53369cf4444da1c300ce99ca6f86992664a"
-    },
-    "Chemlib.Composition.StoichiometricMonoid.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions",
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions.mk",
-        "Chemlib.Composition.StoichiometricMonoid.NetReaction",
-        "Chemlib.Composition.StoichiometricMonoid.elementCount_zero"
-      ],
-      "type_sha256": "6bf17506659c56ce34c84a723f5fc0132019bc0b4375217fa5481a149516350e"
     },
     "Chemlib.Composition.StoichiometricMonoid.netOfComplex_add": {
       "chemlib_deps": [
@@ -15920,13 +15714,6 @@
       ],
       "type_sha256": "953b6886b043f1cb33f6d2370139c53fb76fd7e3fae4956161b293625fcc6a6c"
     },
-    "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.ModelAssumptions",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.ModelAssumptions.mk"
-      ],
-      "type_sha256": "4ba59013f3e3fa0a330c2ccff0c07f1da7f3e29a3d556f6b77412fe379c726ad"
-    },
     "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.scheme_difference": {
       "chemlib_deps": [
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.additiveEnergy",
@@ -17088,13 +16875,6 @@
       ],
       "type_sha256": "4e6f854480ea3783275db7986c8ab03b5e6f56f1ccf6396ea9b8fd73da872ca9"
     },
-    "Chemlib.Dynamics.NagumoTangency.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Dynamics.NagumoTangency.ModelAssumptions",
-        "Chemlib.Dynamics.NagumoTangency.ModelAssumptions.mk"
-      ],
-      "type_sha256": "04796221bb341989679668f01a192163e36c5e1ab2f1395dda932baa061d1653"
-    },
     "Chemlib.Dynamics.NagumoTangency.nearest_inner_nonpos": {
       "chemlib_deps": [],
       "type_sha256": "3d32d06e651b23451c9e32b9d546e291ef6c5a24d470f53046cd38109d178b68"
@@ -17197,13 +16977,6 @@
         "_private.Chemlib.Dynamics.ScalarFlows.0.Chemlib.Dynamics.ScalarFlows.exp_weight_le_one"
       ],
       "type_sha256": "31d5dc93a1e3a8ecdead06bc1c36bae92778725e74d2b202d4febaebb4bc7793"
-    },
-    "Chemlib.Dynamics.ScalarFlows.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Dynamics.ScalarFlows.ModelAssumptions",
-        "_private.Chemlib.Dynamics.ScalarFlows.0.Chemlib.Dynamics.ScalarFlows.linear_model"
-      ],
-      "type_sha256": "cf1bc676e2e4cf9b2eb256189da293de9bbb6d982398580294b869a414bdd42e"
     },
     "Chemlib.Dynamics.ScalarFlows.nearby_forward_existence": {
       "chemlib_deps": [
@@ -17343,16 +17116,6 @@
         "Chemlib.Electrochemistry.BatteryThermodynamics.maximum_of_entropy_sign_change"
       ],
       "type_sha256": "e324b877bdce294cc337ad31f54fb2e5468b8ee3f9f964f5a0bddb3f7dae1a6f"
-    },
-    "Chemlib.Electrochemistry.BatteryThermodynamics.model_realizable": {
-      "chemlib_deps": [
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.mk",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions.q",
-        "Chemlib.Foundations.Premises.FaradayConstant.mk",
-        "Chemlib.Foundations.Premises.PositiveTemperature.mk"
-      ],
-      "type_sha256": "d8980556dbc13ca7ebe16e1545080519850cd332566c787d7c34d543d5fb448e"
     },
     "Chemlib.Electrochemistry.BatteryThermodynamics.plateau_counterexample": {
       "chemlib_deps": [],
@@ -23531,37 +23294,6 @@
       ],
       "type_sha256": "2fc33248ffca9c09a8e2c5099c2eea9d0edee24526412e6b538b58844aa01035"
     },
-    "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_bridge": {
-      "chemlib_deps": [
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.density_nonneg",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.dispersion_pos",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.distribution_nonneg",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.equilibrium",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.gradient_regular",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.mass_balance",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.porosity_pos",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.space_regular",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.time_regular",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.aqueousFlux",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.one_le_retardation",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.retardation",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.retardedADE_of_massBalance",
-        "Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity"
-      ],
-      "type_sha256": "2f1737c6e22ef34f5c431571d934f9d1bec73a11b5d1d7d28838488900358486"
-    },
-    "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions.mk",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.aqueousFlux",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv",
-        "Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity"
-      ],
-      "type_sha256": "325c6e9bd668cb8c0a4633d0daedb77bd6be7527301b366ad57914e384fd5333"
-    },
     "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv": {
       "chemlib_deps": [
         "Chemlib.ChemicalEngineering.FickDiffusion.affineConcentration",
@@ -24126,13 +23858,6 @@
         "_private.Chemlib.Foundations.CourantFischer.0.Chemlib.Foundations.CourantFischer.span_dimension"
       ],
       "type_sha256": "c3a38aa3f828cee779c4f1a116ea8e5fc397179e0ff87bb2e911374d0efd5505"
-    },
-    "Chemlib.Foundations.CourantFischer.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions",
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions.mk"
-      ],
-      "type_sha256": "f9306420bb868f0837013ceec47941277c3078476334223bab7d12500231795f"
     },
     "Chemlib.Foundations.CourantFischer.principal_interlacing": {
       "chemlib_deps": [
@@ -30254,43 +29979,6 @@
       ],
       "type_sha256": "aa356dbd16e477847705b5fd4424c9ab12f2d16129f8e45b23747d90ff1b9fa9"
     },
-    "Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_bridge": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.Premises.BoltzmannConstant.kB",
-        "Chemlib.Foundations.Premises.BoltzmannConstant.kB_pos",
-        "Chemlib.Foundations.Premises.PositiveTemperature.T",
-        "Chemlib.Foundations.Premises.PositiveTemperature.T_pos",
-        "Chemlib.Foundations.Units.Quantity.value",
-        "Chemlib.Foundations.Units.ReciprocalAmount",
-        "Chemlib.Foundations.Units.avogadroConstant",
-        "Chemlib.Foundations.Units.avogadroConstant_pos",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.atoms",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.atoms_pos",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.theta",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.theta_pos",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.toBoltzmannConstant",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions.toPositiveTemperature",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.classicalEnergy",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.classicalOscillatorEnergy",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.einsteinHeatCapacity",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.modeHeatCapacity",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.molarEinsteinHeatCapacity",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.molarEinsteinHeatCapacity._proof_1",
-        "_private.Chemlib.MaterialsAndSolidState.DulongPetit.0.Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_pos",
-        "_private.Chemlib.MaterialsAndSolidState.DulongPetit.0.Chemlib.MaterialsAndSolidState.DulongPetit.modeHeatCapacity_lt_classical",
-        "_private.Chemlib.MaterialsAndSolidState.DulongPetit.0.Chemlib.MaterialsAndSolidState.DulongPetit.oscillatorEnergy_eq"
-      ],
-      "type_sha256": "0858f63685303bf7087dadd22af39c06abc23c02ced5fd9d3e3ad1ef3916eb75"
-    },
-    "Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions",
-        "_private.Chemlib.MaterialsAndSolidState.DulongPetit.0.Chemlib.MaterialsAndSolidState.DulongPetit.sampleModel"
-      ],
-      "type_sha256": "77889222340712bca78814ad7065853cd41c899fff43e5d560e000e9332cf58c"
-    },
     "Chemlib.MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit": {
       "chemlib_deps": [
         "Chemlib.Foundations.Units.Entropy",
@@ -33563,59 +33251,6 @@
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_iff_stationary"
       ],
       "type_sha256": "fba5f53013a2b5ff8b8418cadf27e07bcc8611e7bc5a26577812a2c57bd72e82"
-    },
-    "Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_bridge": {
-      "chemlib_deps": [
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.CompleteWetting",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.curvature",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.density",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.density_pos",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.gravity",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.gravity_pos",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.height",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.hydrostatic",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.lv",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.pressureJump",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.radius",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.radius_pos",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.sl",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.stationary",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.sv",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.tension_pos",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.wall_projection",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff_angle_zero",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.contactAngle",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.jurin_height",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_iff_stationary"
-      ],
-      "type_sha256": "cd35c5badd86a87b6a4588a2defdeb0ffa174973d7c6137ed16fdd4ae95aa13c"
-    },
-    "Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.mk",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.contactAngle",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_iff_stationary"
-      ],
-      "type_sha256": "6c28919e64cee1f80fd4fb697be4bf8dea273c8df8b8ac24d715ed362b9f5994"
-    },
-    "Chemlib.PolymerAndSoftMatter.WettingCapillarity.nontrivial_capillary_rise_witness": {
-      "chemlib_deps": [
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.height",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.lv",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.mk",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.sl",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions.sv",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.contactAngle",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.contactAngle.eq_1",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_iff_stationary"
-      ],
-      "type_sha256": "615c081e832585abaffc8754c800b5a90ca7845649ebd20e80c24f5de52684c8"
     },
     "Chemlib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy_firstVariation": {
       "chemlib_deps": [
@@ -45992,16 +45627,6 @@
         "_private.Chemlib.Thermodynamics.IdealSolutionMixing.0.Chemlib.Thermodynamics.IdealSolutionMixing.isOpen_posOrthant"
       ],
       "type_sha256": "054a6a417650702abdb05d14dffb9c707b3ae62145cbec498b7bca42b6910c62"
-    },
-    "Chemlib.Thermodynamics.IdealSolutionMixing.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.Premises.GasConstant.mk",
-        "Chemlib.Foundations.Premises.PositiveTemperature.mk",
-        "Chemlib.Foundations.Premises.ThermalState.mk",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions.mk"
-      ],
-      "type_sha256": "03cc9d8256cc6c95533cb973c61f8d47f4921af1430e5abebcf3df798e26b588"
     },
     "Chemlib.Thermodynamics.IdealSolutionMixing.moleFraction_le_one": {
       "chemlib_deps": [

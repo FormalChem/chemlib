@@ -15,7 +15,7 @@ Only aqueous solute contributes to the advective and dispersive flux. The model 
 constant coefficients and uses the whole real line with an initial concentration jump.
 Arrival means arrival of the midpoint of this front at a positive distance.
 
-## ModelAssumptions
+## Physical scope
 
 - **Dimensions and positivity**: Porosity `θ` (dimensionless) and dispersion `D` (m²/s)
   are positive. Dry bulk density `ρ` (kg/m³) and distribution coefficient `K` (m³/kg)
@@ -28,8 +28,7 @@ Arrival means arrival of the midpoint of this front at a positive distance.
 - **Failure modes**: At zero porosity the mass balance cannot be divided by `θ`. At zero
   dispersion the similarity width vanishes. Rate-limited sorption and biodegradation
   would require different storage or source terms.
-- **Prerequisite structure**: `ModelAssumptions θ ρ K q D C S` is a proposition with nine
-  fields. The flux uses `DarcyFlow.seepageVelocity` and `FickDiffusion.slabFlux`.
+- **Flux**: The flux uses `DarcyFlow.seepageVelocity` and `FickDiffusion.slabFlux`.
 
 Reference: C. W. Fetter, *Contaminant Hydrogeology*, 2nd ed., Prentice Hall, 1999, Ch. 5.
 -/
@@ -86,30 +85,6 @@ theorem retardedADE_of_massBalance {θ ρ K q D x t ct : ℝ} {C S : ℝ → ℝ
   unfold retardation
   field_simp [hθ.ne']
   linear_combination hbalance
-
-/-- Local conservation and regularity in a saturated homogeneous medium. -/
-structure ModelAssumptions (θ ρ K q D : ℝ) (C S : ℝ → ℝ → ℝ) : Prop where
-  porosity_pos : 0 < θ
-  density_nonneg : 0 ≤ ρ
-  distribution_nonneg : 0 ≤ K
-  dispersion_pos : 0 < D
-  equilibrium : ∀ x t, S x t = K * C x t
-  time_regular : ∀ x t, 0 < t → DifferentiableAt ℝ (C x) t
-  space_regular : ∀ x t, 0 < t → DifferentiableAt ℝ (fun y => C y t) x
-  gradient_regular : ∀ x t, 0 < t → DifferentiableAt ℝ (deriv (fun y => C y t)) x
-  mass_balance : ∀ x t, 0 < t → θ * deriv (C x) t + ρ * deriv (S x) t =
-    -deriv (aqueousFlux θ q D (fun y => C y t)) x
-
-/-- Conservation in divergence form gives the retarded PDE and its storage bound. -/
-theorem modelAssumptions_bridge {θ ρ K q D : ℝ} {C S : ℝ → ℝ → ℝ}
-    (M : ModelAssumptions θ ρ K q D C S) (x : ℝ) {t : ℝ} (ht : 0 < t) :
-    1 ≤ retardation θ ρ K ∧ retardation θ ρ K * deriv (C x) t =
-      D * deriv (deriv (fun y => C y t)) x - seepageVelocity q θ * deriv (fun y => C y t) x := by
-  refine ⟨one_le_retardation M.porosity_pos M.density_nonneg M.distribution_nonneg,
-    retardedADE_of_massBalance M.porosity_pos (M.time_regular x t ht).hasDerivAt
-      (M.equilibrium x) ?_⟩
-  exact (M.mass_balance x t ht).trans (neg_flux_deriv M.dispersion_pos
-    (M.space_regular x t ht).hasDerivAt (M.gradient_regular x t ht).hasDerivAt)
 
 /-- Speed of the advected front for pore-water velocity v. -/
 def frontVelocity (v R : ℝ) : ℝ := v / R
@@ -385,16 +360,5 @@ theorem stepSolution_sharp_front (C₀ v x : ℝ) {R t : ℝ} (hR : 0 < R) (ht :
     simpa [stepDatum, hn.not_gt, hn.ne'] using scaled_erfc_right C₀ hn tendsto_const_nhds hz hp
 
 end
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (1 / 2) 1 1 1 1 (fun _ _ => 1) (fun _ _ => 1)) := by
-  refine ⟨⟨by norm_num, zero_le_one, zero_le_one, zero_lt_one, fun _ _ => by simp,
-    fun _ _ _ => differentiableAt_const _, fun _ _ _ => differentiableAt_const _, ?_, ?_⟩⟩
-  · intro x _ _
-    simp
-  · intro x _ _
-    rw [neg_flux_deriv (g := 0) (h := 0) zero_lt_one (hasDerivAt_const x (1 : ℝ))
-      (by simpa using hasDerivAt_const x (0 : ℝ))]
-    simp
 
 end Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport

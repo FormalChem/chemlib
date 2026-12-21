@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -23,14 +22,11 @@ give strictly positive entropy of mixing. Raoult's law makes the total vapour pr
 weighted mean of the pure-component pressures. Excess quantities and non-ideal interactions
 lie outside the model.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions (n : ℕ)` (`extends ThermalState`; 4 inherited fields
-  from `PositiveTemperature` and `GasConstant` — `T` [`K`, `T_pos`], `R` [`J·mol⁻¹·K⁻¹`, `R_pos`] —
-  and 5 local fields: component count `n_pos : 0 < n`, pure-component vapor pressures
-  `pStar : Fin n → ℝ` [`Pa`, `pStar_pos`], and component amounts `N : Fin n → ℝ` [`mol`, `N_pos`],
-  giving dimensionless `moleFraction`, `gibbsMixing` [`J`], `entropyMixing` [`J·K⁻¹`], and
-  `raoultPressure` / `totalPressure` [`Pa`]).
+- **Dimensions**: Temperature `T` (K), gas constant `R` (J·mol⁻¹·K⁻¹), pure-component vapor
+  pressures `pStar` (Pa) and amounts `N` (mol) determine dimensionless `moleFraction`,
+  `gibbsMixing` (J), `entropyMixing` (J·K⁻¹), `raoultPressure` and `totalPressure` (Pa).
 - **Physical idealizations**: Models a single-phase multicomponent ideal solution at fixed `T` and
   `p` with chemical potentials `μᵢ = μᵢ° + R * T * log xᵢ` (`idealChemicalPotential`), zero mixing
   enthalpy (`enthalpyMixing_eq_zero_of_gibbsHelmholtz`), zero mixing volume
@@ -46,12 +42,12 @@ lie outside the model.
   vapor-pressure lowering (`raoultPressure < pStar i`) require at least two distinct components
   (`∃ i j, i ≠ j`, characterized by `gibbsMixing_eq_zero_iff`).
 - **Failure modes**: Taking `n = 0` breaks `sum_moleFraction_eq_one` (`0 ≠ 1`) and
-  `0 < totalAmount M.N` in `modelAssumptions_bridge`; taking `N i ≤ 0` removes the hypotheses of
+  gives `totalAmount N = 0`. Taking `N i ≤ 0` removes the hypotheses of
   `moleFraction_pos`, `gibbsMixing_eq_RT_mul_sum_log`, `gibbsMixing_nonpos`, `entropyMixing_pos`,
   `raoultPressure_pos`, and `idealSolution_gibbsDuhem_isothermal_isobaric` (and `∑ j, N j = 0`
   collapses `moleFraction` to `0` via division-by-zero totalization); taking `R ≤ 0` or `T ≤ 0`
   invalidates `gibbsMixing_nonpos`, `gibbsMixing_neg_of_two_components`, `gibbsMixing_eq_zero_iff`,
-  `raoultPressure_of_phaseEquilibrium`, and `modelAssumptions_bridge` (with `T = 0` also breaking
+  and `raoultPressure_of_phaseEquilibrium` (with `T = 0` also breaking
   `entropyMixing_eq_neg_gibbs_div_T` via `-0 / 0 = 0`); taking `pStar i ≤ 0` breaks
   `raoultPressure_pos`, `raoultPressure_lt_pure`, and `totalPressure_between_extremes`; and `n = 1`
   (`Subsingleton (Fin n)`) makes `gibbsMixing = 0`, removing strict mixing inequalities.
@@ -69,24 +65,7 @@ lie outside the model.
 
 namespace Chemlib.Thermodynamics.IdealSolutionMixing
 
-open Chemlib.Foundations.Premises
-
 noncomputable section
-
-/-- Thermal state, saturation pressures and component amounts for ideal mixing. -/
-structure ModelAssumptions (n : ℕ) extends ThermalState where
-  n_pos : 0 < n
-  /-- Pure-component saturation pressures. -/
-  pStar : Fin n → ℝ
-  pStar_pos : ∀ i, 0 < pStar i
-  /-- Amounts of the mixture components. -/
-  N : Fin n → ℝ
-  N_pos : ∀ i, 0 < N i
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) :=
-  ⟨{ T := 1, T_pos := one_pos, R := 1, R_pos := one_pos, n_pos := by decide
-     pStar := fun _ => 1, pStar_pos := fun _ => one_pos
-     N := fun _ => 1, N_pos := fun _ => one_pos }⟩
 
 /-- Component amount divided by the total amount. -/
 noncomputable def moleFraction {n : ℕ} (N : Fin n → ℝ) (i : Fin n) : ℝ :=
@@ -243,15 +222,6 @@ theorem moleFraction_strictMono_in_component {n : ℕ} {N : Fin n → ℝ} (hN :
     Finset.sdiff_singleton_eq_erase]
   apply (div_lt_div_iff₀ (add_pos ha hs) (add_pos (ha.trans hab) hs)).2
   nlinarith only [mul_lt_mul_of_pos_right hab hs]
-
-theorem modelAssumptions_bridge {n : ℕ} (M : ModelAssumptions n) :
-    ∑ i, moleFraction M.N i = 1 ∧ gibbsMixing M.R M.T M.N ≤ 0 ∧
-      (∀ i, 0 < raoultPressure M.pStar M.N i) ∧
-      totalPressure M.pStar M.N = (∑ i, M.N i * M.pStar i) / totalAmount M.N ∧
-      0 < totalAmount M.N :=
-  ⟨sum_moleFraction_eq_one M.n_pos M.N_pos, gibbsMixing_nonpos M.n_pos M.R_pos M.T_pos M.N_pos,
-    raoultPressure_pos M.pStar_pos M.N_pos, totalPressure_eq_sum_mul_div,
-    amount_sum_pos M.N_pos ⟨0, M.n_pos⟩⟩
 
 open scoped Topology
 open Chemlib.Thermodynamics.ChemicalPotential

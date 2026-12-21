@@ -24,11 +24,8 @@ The cap model neglects hydrostatic variation across the meniscus itself.
 Reference: de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting
 Phenomena (2004), Ch. 2.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (16 local fields — `sv`, `sl`, `lv`, `density`,
-  `gravity`, `radius`, `height`, `pressureJump`, `curvature`, `tension_pos`, `density_pos`,
-  `gravity_pos`, `radius_pos`, `wall_projection`, `hydrostatic`, `stationary`; no parent).
 - **Physical idealizations**: Constant tensions describe a homogeneous rigid wall and a static
   liquid interface.
 - **Validity regime**: Use positive liquid–vapor tension, density, gravity and tube radius. A real
@@ -246,89 +243,6 @@ theorem sphericalMeniscus_jurin {r θ ρ g lv dp h k₁ k₂ : ℝ}
   exact ⟨rfl, rfl, by field_simp; norm_num,
     jurin_height hρ hg hr hs (mul_div_cancel₀ _ hr.ne') hhead⟩
 
-/-- Static tube data with the material contact angle and a hydrostatic column. -/
-structure ModelAssumptions where
-  /-- Solid–vapor interfacial tension. -/
-  sv : ℝ
-  /-- Solid–liquid interfacial tension. -/
-  sl : ℝ
-  /-- Liquid–vapor interfacial tension. -/
-  lv : ℝ
-  /-- Liquid density in the hydrostatic balance. -/
-  density : ℝ
-  /-- Gravitational acceleration. -/
-  gravity : ℝ
-  /-- Inner radius of the capillary. -/
-  radius : ℝ
-  /-- Signed capillary rise. -/
-  height : ℝ
-  /-- Pressure difference across the interface. -/
-  pressureJump : ℝ
-  /-- Signed curvature entering the pressure balance. -/
-  curvature : ℝ
-  tension_pos : 0 < lv
-  density_pos : 0 < density
-  gravity_pos : 0 < gravity
-  radius_pos : 0 < radius
-  wall_projection : radius * curvature = Real.cos (contactAngle sv sl lv)
-  hydrostatic : pressureJump = density * gravity * height
-  stationary : deriv (normalEnergy lv pressureJump curvature curvature) 0 = 0
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    (CompleteWetting m.sv m.sl m.lv ↔ contactAngle m.sv m.sl m.lv = 0) ∧
-    m.pressureJump = m.lv * (m.curvature + m.curvature) ∧
-    m.height = 2 * m.lv * Real.cos (contactAngle m.sv m.sl m.lv) /
-      (m.density * m.gravity * m.radius) :=
-  ⟨completeWetting_iff_angle_zero m.tension_pos,
-   (youngLaplace_iff_stationary ..).mp m.stationary,
-   jurin_height m.density_pos m.gravity_pos m.radius_pos m.stationary
-     m.wall_projection m.hydrostatic⟩
-
 end
-
-/-- A partially wetting tube with contact angle π/3 and positive capillary rise. -/
-theorem nontrivial_capillary_rise_witness :
-    ∃ m : ModelAssumptions, contactAngle m.sv m.sl m.lv = Real.pi / 3 ∧
-      Real.cos (contactAngle m.sv m.sl m.lv) = 1 / 2 ∧ 0 < m.height := by
-  have ha : contactAngle 2 1 2 = Real.pi / 3 := by
-    rw [contactAngle, show ((2 : ℝ) - 1) / 2 = 1 / 2 by norm_num, ← Real.cos_pi_div_three]
-    exact Real.arccos_cos (by positivity) (by linarith [Real.pi_pos])
-  refine ⟨{
-    sv := 2
-    sl := 1
-    lv := 2
-    density := 1
-    gravity := 1
-    radius := 1
-    height := 2
-    pressureJump := 2
-    curvature := 1 / 2
-    tension_pos := by norm_num
-    density_pos := one_pos
-    gravity_pos := one_pos
-    radius_pos := one_pos
-    wall_projection := by rw [ha, Real.cos_pi_div_three, one_mul]
-    hydrostatic := by norm_num
-    stationary := (youngLaplace_iff_stationary ..).2 (by norm_num) },
-    ha, by rw [ha, Real.cos_pi_div_three], by norm_num⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    sv := 1
-    sl := 1
-    lv := 1
-    density := 1
-    gravity := 1
-    radius := 1
-    height := 0
-    pressureJump := 0
-    curvature := 0
-    tension_pos := zero_lt_one
-    density_pos := zero_lt_one
-    gravity_pos := zero_lt_one
-    radius_pos := zero_lt_one
-    wall_projection := by simp [contactAngle]
-    hydrostatic := by norm_num
-    stationary := (youngLaplace_iff_stationary ..).2 (by norm_num) }⟩
 
 end Chemlib.PolymerAndSoftMatter.WettingCapillarity
