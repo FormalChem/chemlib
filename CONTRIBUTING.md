@@ -1,7 +1,7 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **191 Lean 4
+`mathlib` only and importing nothing below it. The current library contains **193 Lean 4
 modules**, composed of:
 
 - **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
@@ -13,8 +13,12 @@ modules**, composed of:
   `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`
   (184 + 6 = 190).
 - **1 shared infrastructure module**,
-  [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations),
-  which brings the total to 191.
+  [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations)
+  (190 + 1 = 191).
+- **2 `Chemlib/Meta/` support modules** split out of the shared tactic library,
+  [`Chemlib/Meta/SimpSets.lean`](Chemlib/Meta/SimpSets.lean) (attribute declarations) and
+  [`Chemlib/Meta/DimEq.lean`](Chemlib/Meta/DimEq.lean) (the `dim_eq` tactic), which bring the
+  total to 193.
 
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -124,10 +128,11 @@ provisioned, Zone 1 paths move to `@FormalChem/maintainers` and `/Chemlib/` move
 ## Local verification
 
 The repository scripts require **Python 3.11 or newer** (for the standard-library `tomllib`
-parser) with **PyYAML**. `scripts/check_repo.py` (including `--pre-audit`) runs fully standalone
-by default against the fixed immutable snapshot `catalog/v05_origin_snapshot.json` (with its
-protected digest anchors) and all current audit records, so no `FormalChem/FormalChem` checkout
-is needed. Only full cross-repository history replay
+parser) with **PyYAML**. `scripts/check_repo.py` runs fully standalone
+by default, validating the fixed immutable snapshot `catalog/v05_origin_snapshot.json` (with
+its protected digest anchors) and all current audit records; `--pre-audit` validates only the
+snapshot and skips the Phase II audit replay. No `FormalChem/FormalChem` checkout is needed.
+Only full cross-repository history replay
 (`python3 -B scripts/check_repo.py --with-origin`) reads a full-history `FormalChem/FormalChem`
 checkout: it uses the path in `FORMALCHEM_ORIGIN` when that variable is set; otherwise it uses
 `.lake/origin` if that directory exists and falls back to the sibling directory
@@ -144,7 +149,7 @@ Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 191 Chemlib modules with zero warnings
+lake build                       # compile all 193 Chemlib modules with zero warnings
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
 ```

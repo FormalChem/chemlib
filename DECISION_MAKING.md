@@ -35,10 +35,14 @@ and review settings).
 
 **Proportional review.** Tier 0 and Tier 1 are the lightweight path for routine documentation,
 CI configuration, and tooling fixes that leave verification semantics unchanged: they require
-green CI and reviewer approval, without the 7-day RFC comment window. That window, dual-blind
-heterogeneous review, and explicit Maintainer consensus remain reserved for Tier 3 decisions and
-for Tier 2 promotions or cross-module API evolution. Every merge, at every tier, requires green
-CI and review from the path owners in `.github/CODEOWNERS`.
+green CI and path-owner approval, without dual-blind heterogeneous review, explicit Maintainer
+consensus, or the 7-day public RFC comment window. Tier 1 still follows its 48-hour
+lazy-consensus window and the Stage 1 blocking rubrics. Tier 2 promotions and cross-module API
+evolution require mandatory dual-blind heterogeneous review and relevant Domain Working Group
+sign-off under the 72-hour lazy-consensus window; the 7-day RFC comment window applies only to
+Tier 3, and explicit Maintainer consensus is required only for escalated Tier 2 decisions (see
+§7) and Tier 3 decisions. Every merge, at every tier, requires green CI and review from the
+path owners in `.github/CODEOWNERS`.
 
 ### Tier 0 — Routine Maintenance and Documentation Fixes
 
@@ -69,7 +73,11 @@ CI and review from the path owners in `.github/CODEOWNERS`.
 
 ### Tier 3 — Governance, Security Boundaries, Axiom Registry, and Major Releases
 
-- Amending `GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, or `CONTRIBUTING.md`.
+- Amending `GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, or `CONTRIBUTING.md` in a
+  way that changes governance rules, roles, review requirements, protected paths, or policy.
+  Routine textual corrections, broken-link repairs, and factual number or description syncs in
+  `GOVERNANCE.md`, `DECISION_MAKING.md`, or `CONTRIBUTING.md` that leave every governance rule
+  and policy unchanged follow the Tier 0/Tier 1 lightweight path.
 - Modifying `.github/CODEOWNERS`, or changing `.github/workflows/*.yml` or verification logic in
   `scripts/check_repo.py` and `scripts/verify_axioms.sh` in a way that alters verification
   semantics, trust boundaries, or protected paths. Routine documentation, CI configuration, and
@@ -106,7 +114,9 @@ Version increments:
 
 - **PATCH.** Proof refactors, tactic or build performance work, documentation, and defect fixes
   that leave every existing public signature, axiom profile, and Full Lean Public API element
-  unchanged.
+  unchanged. Without changing any Lean declaration signature, pure catalog-metadata changes —
+  semantic-audit re-evaluations, `L0`–`L3` derivation-depth grading updates, or `caveats`
+  updates — also belong to PATCH.
 - **MINOR before `v1.0.0`.** Backward-compatible additive changes — new definitions, theorems,
   modules, attributes, tactics, or import paths that remove or re-type nothing existing — raise
   MINOR. Pure proof, documentation, or defect fixes raise PATCH. A breaking Full Lean Public API
@@ -170,8 +180,9 @@ declaration by `scripts/verify_axioms.sh --profile standard_only`.
 
 1. A proposal or pull request clearly states its Tier, scope, affected paths, and verification
    evidence.
-2. During the lazy-consensus window (**48 hours** for Tier 1, **72 hours** for Tier 2, **7 days**
-   for Tier 3 RFCs), any Maintainer, Core Reviewer, or domain contributor may raise a substantive
+2. During the lazy-consensus window (**48 hours** for Tier 1, **72 hours** for Tier 2, and the
+   **7-day** public RFC comment window for Tier 3 only), any Maintainer, Core Reviewer, or
+   domain contributor may raise a substantive
    technical objection citing concrete evidence (a physical counterexample, a violated rubric
    criterion, a dependency cycle, or a licensing gap).
 3. If no substantive objection is raised and all mandatory checks and approvals are complete, the
@@ -191,10 +202,11 @@ declaration by `scripts/verify_axioms.sh --profile standard_only`.
 - **No CI or branch-protection bypass.** Maintainers do not bypass failing Lean builds, kernel
   axiom checks, or public-hygiene scans.
 - **Consensus rule for Maintainers.** When explicit Maintainer consensus is required (Tier 3 or
-  escalated Tier 2), approval requires agreement from at least two human Maintainers with zero
-  unresolved vetoes. While the active roster has fewer than two members, Tier 3 decisions require
-  the active Maintainer's sign-off plus the full 7-day public comment window and independent
-  dual-blind review.
+  escalated Tier 2 — a Tier 2 change with an unresolved substantive objection or one escalated
+  to the Maintainers by a Core Reviewer or Maintainer), approval requires agreement from at
+  least two human Maintainers with zero unresolved vetoes. While the active roster has fewer
+  than two members, Tier 3 decisions require the active Maintainer's sign-off plus the full
+  7-day public comment window and independent dual-blind review.
 - **Emergency revert.** If a merged commit introduces a credential/hygiene leak, an unsound axiom
   escape hatch, a broken CI guard, or an unauthorized statement mutation, any human Maintainer may
   revert it immediately without waiting for a lazy-consensus window, then open a public
@@ -210,12 +222,20 @@ Repository verification has two explicitly bounded modes:
   validation runs fully independently of `FormalChem/FormalChem`. It validates the fixed,
   immutable snapshot [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json)
   (including its protected digest anchors) together with all current audit records, source
-  policy, import closure, kernel axiom profiles, and public hygiene. No external checkout is
-  required.
+  policy, import closure, kernel axiom profiles, and public hygiene. It requires no external
+  checkout, but it still depends on this repository's complete local Git history (the migration
+  root commit and the audit anchor commits recorded in
+  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)), so a shallow clone is not sufficient.
 - **Full history replay (`python3 -B scripts/check_repo.py --with-origin`).** Complete
-  cross-repository replay against a full-history checkout of `FormalChem/FormalChem` runs
-  blocking on pull requests that touch historical snapshots or audit scripts, and on every `v*`
-  release tag gate.
+  cross-repository replay against a full-history checkout of `FormalChem/FormalChem`.
+  [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml) invokes it via
+  `workflow_call`, on `pull_request` events that touch `catalog/v05_*`, `scripts/audit.py`,
+  `scripts/kernel.py`, `scripts/check_repo.py`, or
+  `.github/workflows/{origin-replay,docs-and-release}.yml`, on the monthly `schedule`, and on
+  `workflow_dispatch`. On a `v*` tag push,
+  [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls the workflow and
+  blocks the `release-cache` job — GitHub Release and `.olean` cache publication — until the
+  replay succeeds; the Pages documentation build is not gated by this replay.
 
 Both modes block on any failure. The standalone mode is the normal contributor path; the replay
 mode guards historical integrity at the points where repository history can change.

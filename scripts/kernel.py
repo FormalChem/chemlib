@@ -275,7 +275,8 @@ def meta_digest(path, source):
         return sha(canonical(words))
     commands = {"macro", "macro_rules", "elab", "elab_rules", "syntax", "notation",
                 "infix", "infixl", "infixr", "prefix", "postfix", "declare_syntax_cat",
-                "register_simp_attr"}
+                "register_simp_attr", "run_cmd", "run_elab", "run_meta",
+                "initialize", "builtin_initialize"}
     declarations = {"theorem", "lemma", "def", "abbrev", "opaque", "instance", "class",
                     "structure", "inductive", "example"}
     chunks = []

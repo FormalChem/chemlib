@@ -21,12 +21,19 @@
 - **独立验证基线（`v0.18.0`）**：常规本地与 PR 校验运行 `python3 -B scripts/check_repo.py`
   完全独立于 `FormalChem/FormalChem`，校验固定不可变快照
   [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json)（含受保护摘要锚点）及
-  全部当前审计记录；完整跨仓历史重放（`--with-origin`）在触及历史快照或审计脚本的 PR 与每次
-  `v*` 发布标签门禁中阻断式执行。两个稳定面（Audited Scientific Catalog 与 Full Lean Public API）
-  及语义化版本规则详见 [`DECISION_MAKING.md`](DECISION_MAKING.md#3-api-stability-and-semantic-versioning)。
-- **191 个 Lean 4 模块**，覆盖 **21 个科学域**，含 6 个领域聚合入口
-  `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`；
-  根模块 `Chemlib.lean` 保持为空，下游零额外导入开销。
+  全部当前审计记录，但仍依赖本仓完整的本地 Git 历史。完整跨仓历史重放（`--with-origin`，经
+  [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml) 调用）由
+  `workflow_call`、触及 `catalog/v05_*`、`scripts/{audit,kernel,check_repo}.py` 或
+  `.github/workflows/{origin-replay,docs-and-release}.yml` 的 `pull_request`、月度 `schedule`
+  与 `workflow_dispatch` 触发；在 `v*` 标签推送时，
+  [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) 调用该工作流并在重放成功前
+  阻断 `release-cache` 任务（GitHub Release 与 `.olean` 缓存发布，不阻断 Pages 文档构建）。
+  两个稳定面（Audited Scientific Catalog 与 Full Lean Public API）及语义化版本规则详见
+  [`DECISION_MAKING.md`](DECISION_MAKING.md#3-api-stability-and-semantic-versioning)。
+- **193 个 Lean 4 模块**，覆盖 **21 个科学域**：184 个目录条目文件、6 个领域聚合入口
+  `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`、
+  共享基础设施模块 `Chemlib.Foundations.Premises`，以及 2 个 `Chemlib/Meta/` 拆分支撑模块
+  （`SimpSets.lean`、`DimEq.lean`）；根模块 `Chemlib.lean` 保持为空，下游零额外导入开销。
 - **175 条 proved 目录条目**，登记于 [`formalization.yaml`](formalization.yaml)
   （**3,378 条登记定理**），另加共享基础设施模块 `Chemlib.Foundations.Premises`（12 条声明），
   共 **3,390 条已审声明**。
@@ -119,7 +126,7 @@
   lake lint`）；当前生产基线保持 Lean `v4.36.0` / `mathlib4 v4.36.0`。
 - **预构建缓存与 API 文档**：[`scripts/get_cache.py`](scripts/get_cache.py) 拉取并校验 `Chemlib`
   发布版预编译 `.olean` 缓存的 SHA-256（发版打包使用 [`scripts/cache_release.py`](scripts/cache_release.py)）；
-  独立 [`docs/build`](docs/build/README.md) `doc-gen4` 工程为全部 191 个模块构建 API 文档。
+  独立 [`docs/build`](docs/build/README.md) `doc-gen4` 工程为全部 193 个模块构建 API 文档。
 - **大规模 caveats 消减与数学推广（`v0.10.0` 引入）**：升级 31 个核心模块（净增 76 条已登记定理，
   30 条条目由 `verified_with_caveats` 升格为 `verified_faithful`）：
   - *数学推广*：任意有限链长 $n$ Bateman 解析解与全局 ODE 唯一性（`DecayChains`）、
@@ -140,8 +147,8 @@
   基础设施模块（12 条声明），共 3,390 条已审声明，均在
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)
   （英文版 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)）中持有当前、独立异构的双盲审查记录：
-  **123** 条 `verified_faithful`、**52** 条 `verified_with_caveats`、**0** 条 `needs_revision`、
-  **0** 条 `stale`。全部 52 条 `verified_with_caveats` 均具结构化 Schema v2 `caveats`，
+  **100** 条 `verified_faithful`、**75** 条 `verified_with_caveats`、**0** 条 `needs_revision`、
+  **0** 条 `stale`。全部 75 条 `verified_with_caveats` 均具结构化 Schema v2 `caveats`，
   7 条历史占位边界已全部升级为精确的 Schema v2 物理适用范围说明。按监听文件增量新鲜度规则，
   监听文件未变动的条目沿用既有有效锚点，新增与受影响条目锚定至 `497cdd1b`（7 条历史适用边界的
   Schema v2 细化锚定至 `7f8ee8e2`）；更早记录均直接链接至固定版本上游完整评审正文与适用边界说明
@@ -281,7 +288,7 @@ import Chemlib.Kinetics.All
 git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build                         # 构建 191 个 Chemlib 模块，零警告
+lake build                         # 构建 193 个 Chemlib 模块，零警告
 bash scripts/check_examples.sh    # 类型检查 4 个端到端 Examples/ 证明
 lake lint                          # 经 Chemlib.LintAll 驱动 batteries/runLinter，零诊断
 
@@ -297,19 +304,24 @@ python3 -B scripts/check_repo.py   # 固定快照、导入闭包、公理画像�
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/self_test_ci.py
 
-# 完整跨仓历史重放（本地可选；触及历史快照/审计脚本的 PR 与 v* 发布标签门禁中阻断式执行）：
+# 完整跨仓历史重放（本地可选；触及相关路径的 PR、月度定时与 v* 发布标签在 release-cache 前阻断式执行）：
 git clone https://github.com/FormalChem/FormalChem.git .lake/origin   # 或设置 FORMALCHEM_ORIGIN
 python3 -B scripts/check_repo.py --with-origin
 ```
 
 `check_repo.py` 默认独立运行：校验固定不可变快照
 [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json)（含受保护摘要锚点）及
-全部当前审计记录，无需 `FormalChem/FormalChem` 检出。完整跨仓历史重放需基于完整 Git 历史的
-`FormalChem/FormalChem` 检出（自动读取 `.lake/origin`、相邻目录 `../FormalChem` 或环境变量
-`FORMALCHEM_ORIGIN`），仅通过 `--with-origin` 运行，并在触及历史快照或审计脚本的 PR 与每次
-`v*` 发布标签门禁中阻断式执行。
+全部当前审计记录，无需 `FormalChem/FormalChem` 检出，但仍依赖本仓完整的本地 Git 历史。
+完整跨仓历史重放需基于完整 Git 历史的 `FormalChem/FormalChem` 检出（自动读取 `.lake/origin`、
+相邻目录 `../FormalChem` 或环境变量 `FORMALCHEM_ORIGIN`），仅通过 `--with-origin` 运行。
+[`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml) 通过 `workflow_call`、
+触及 `catalog/v05_*`、`scripts/{audit,kernel,check_repo}.py` 或
+`.github/workflows/{origin-replay,docs-and-release}.yml` 的 `pull_request`、月度 `schedule` 与
+`workflow_dispatch` 触发；在 `v*` 标签推送时，
+[`docs-and-release.yml`](.github/workflows/docs-and-release.yml) 调用该工作流并在重放成功前阻断
+`release-cache` 任务（GitHub Release 与 `.olean` 缓存发布，不阻断 Pages 文档构建）。
 `lake build` 仅编译默认目标 `Chemlib`。`lake lint` 驱动经单入口 `Chemlib.LintAll`
-（`scripts/Chemlib/LintAll.lean`）运行 `batteries/runLinter`，该入口对全部 191 个模块恰好
+（`scripts/Chemlib/LintAll.lean`）运行 `batteries/runLinter`，该入口对全部 193 个模块恰好
 各导入一次；`check_repo.py` 强校验该入口精确覆盖每个模块，零遗漏、零多余、零跨层导入。
 辅助库 `ChemlibLint` 不在 `defaultTargets` 中，故 `chemlib` 的下游消费者零额外构建开销。
 
