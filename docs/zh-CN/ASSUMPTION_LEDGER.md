@@ -22,12 +22,12 @@
 | `NuclearAndRadiochemistry` | 1 | 5 | 0 | 1 |
 | `PolymerAndSoftMatter` | 4 | 20 | 8 | 4 |
 | `QuantumChemistry` | 5 | 27 | 0 | 5 |
-| `SpectroscopyAndPhotochemistry` | 10 | 53 | 4 | 10 |
+| `SpectroscopyAndPhotochemistry` | 9 | 48 | 4 | 9 |
 | `StatisticalMechanics` | 6 | 39 | 2 | 6 |
 | `Structure` | 1 | 6 | 0 | 1 |
 | `SurfaceAndCatalysis` | 3 | 21 | 0 | 3 |
 | `Thermodynamics` | 16 | 65 | 0 | 16 |
-| 合计 | 98 | 578 | 40 | 98 |
+| 合计 | 97 | 573 | 40 | 97 |
 
 ## 域明细
 
@@ -159,7 +159,6 @@
 |---|---|---|---:|---|
 | [`Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L102) | `lower_pos`, `boltzmann`, `balance` | — | 0 | [`planckEquilibrium_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L316) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L63) | `nu`, `c`, `g1`, `g2`, `nu_pos`, `c_pos`, `g1_pos`, `g2_pos` | `PlanckConstant`, `BoltzmannConstant` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L77) |
-| [`Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean#L147) | `intensity_pos`, `lifetime_pos`, `correlation_pos`, `intensity_law`, `anisotropy_law` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean#L278) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ModelAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean#L320) | `h`, `J`, `K`, `J_symm`, `K_symm`, `JK_self`, `S`, `homo`, `homo_mem`, `homo_max`, `virtual`, `virtual_not_mem` | — | 0 | [`interacting_modelAssumptions_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean#L374) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.IsRigidRotorMultiplet`](../../Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean#L112) | `B_pos`, `relations`, `ladder`, `hamiltonian_eq` | — | 0 | [`isRigidRotorMultiplet_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean#L166) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.EnergyJet`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L75) | `u`, `v`, `firstCentre`, `firstSide`, `secondCentre`, `secondSide` | — | 0 | [`groundRotor_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L295) |

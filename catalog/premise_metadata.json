@@ -1523,28 +1523,6 @@
       "domain": "SpectroscopyAndPhotochemistry",
       "extends": [],
       "field_names": [
-        "intensity_pos",
-        "lifetime_pos",
-        "correlation_pos",
-        "intensity_law",
-        "anisotropy_law"
-      ],
-      "file": "Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean",
-      "fqn": "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions",
-      "from_base": false,
-      "inherited": 0,
-      "kind": "prop",
-      "line": 147,
-      "name": "ModelAssumptions",
-      "nfields": 5,
-      "witness_display": "modelAssumptions_nonempty",
-      "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty",
-      "witness_line": 278
-    },
-    {
-      "domain": "SpectroscopyAndPhotochemistry",
-      "extends": [],
-      "field_names": [
         "h",
         "J",
         "K",

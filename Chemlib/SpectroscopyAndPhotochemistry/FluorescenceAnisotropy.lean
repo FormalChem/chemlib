@@ -19,10 +19,8 @@ correlation time, and fluorescence has one lifetime. Energy transfer is excluded
 Reference: J. R. Lakowicz, *Principles of Fluorescence Spectroscopy*, 3rd ed.
 (2006), Ch. 10.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `intensity_pos`, `lifetime_pos`,
-  `correlation_pos`, `intensity_law`, `anisotropy_law`; no parent).
 - **Physical idealizations**: Intensity and orientational anisotropy each undergo
   single-exponential decay.
 - **Validity regime**: Positive intensity, lifetime and correlation time give a positive
@@ -143,14 +141,6 @@ def decay (amplitude time t : ℝ) : ℝ := amplitude * exp (-t / time)
 def steadyState (I r : ℝ → ℝ) : ℝ :=
   (∫ t in Ioi 0, I t * r t) / (∫ t in Ioi 0, I t)
 
-/-- Single-exponential intensity and anisotropy laws on the observed time interval. -/
-structure ModelAssumptions (I r : ℝ → ℝ) (I₀ r₀ τ θ : ℝ) : Prop where
-  intensity_pos : 0 < I₀
-  lifetime_pos : 0 < τ
-  correlation_pos : 0 < θ
-  intensity_law : EqOn I (decay I₀ τ) (Ioi 0)
-  anisotropy_law : EqOn r (decay r₀ θ) (Ioi 0)
-
 private theorem exp_rate_integral {a : ℝ} (ha : 0 < a) :
     (∫ t in Ioi 0, exp (-a * t)) = 1 / a := by
   simpa using integral_exp_mul_Ioi (neg_lt_zero.mpr ha) 0
@@ -175,14 +165,6 @@ theorem perrin_equation {I₀ τ θ : ℝ} (r₀ : ℝ) (hI : 0 < I₀) (hτ : 0
     steadyState (decay I₀ τ) (decay r₀ θ) = r₀ / (1 + τ / θ) := by
   rw [steadyState, intensity_integral _ hτ, weighted_integral _ _ hτ hθ]
   field_simp
-
-theorem modelAssumptions_bridge {I r : ℝ → ℝ} {I₀ r₀ τ θ : ℝ} (m : ModelAssumptions I r I₀ r₀ τ θ) :
-    steadyState I r = r₀ / (1 + τ / θ) := by
-  have hn := setIntegral_congr_fun (μ := volume) measurableSet_Ioi
-    (fun t ht => congrArg₂ (· * ·) (m.intensity_law ht) (m.anisotropy_law ht))
-  unfold steadyState
-  rw [hn, setIntegral_congr_fun measurableSet_Ioi m.intensity_law]
-  exact perrin_equation r₀ m.intensity_pos m.lifetime_pos m.correlation_pos
 
 theorem linear_perrin_plot {I₀ r₀ τ θ : ℝ} (hI : 0 < I₀) (hr : r₀ ≠ 0)
     (hτ : 0 < τ) (hθ : 0 < θ) :
@@ -274,9 +256,5 @@ theorem fast_tumbling_limit (r₀ : ℝ) (hτ : 0 < τ) (hV : 0 < V) (hT : 0 < T
     rw [add_div, div_self hd.ne'], div_div_eq_mul_div]
 
 end
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (decay 1 1) (decay (2 / 5) 1) 1 (2 / 5) 1 1) :=
-  ⟨⟨one_pos, one_pos, one_pos, fun _ _ => rfl, fun _ _ => rfl⟩⟩
 
 end Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy

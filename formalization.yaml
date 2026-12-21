@@ -3610,7 +3610,6 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.intensity_integral
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.weighted_integral
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
-    - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_bridge
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.linear_perrin_plot
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotor_perrin
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.viscosity_strictMonoOn
@@ -3619,7 +3618,6 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rigid_limit
     - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.fast_tumbling_limit
-    - Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty
 - id: M5-W25-ThermalDesorption
   title: Thermal desorption peak analysis
   domain: SurfaceAndCatalysis

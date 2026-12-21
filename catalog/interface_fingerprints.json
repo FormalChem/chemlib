@@ -7064,13 +7064,8 @@
         "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
         "Mathlib.Analysis.SpecialFunctions.Integrals.Basic"
       ],
-      "non_theorem_decls_sha256": "59acd5d221ebfd4a01633b0c537f94257549cecf5886a64a28730b915b688f6c",
+      "non_theorem_decls_sha256": "99c6b1473d5944400a9348e36266d90392ae017c54788d00089c0ed1e0aa7429",
       "public_theorems": {
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.anisotropy_law": "4666d829912ddaaee363ce32967aa3ed9b948a19181ee09787296ab5e289af08",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.correlation_pos": "88b6ecfc37bed9d3754b5a5238d2610f2b1936105ce1242e5154cbc86c5c97bf",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.intensity_law": "d6e0301d6770f5f7c9d42b0e4eb2a7fbb92030bb11fd7f75ee01dd99cf7f85fb",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.intensity_pos": "bd568629a81f77954cabd2d774d275110d8a20ad7f36ed9ffcb2780fdc25a0f2",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.lifetime_pos": "d39c3798ffa2530460cad9aa3ca1e9d44d2601177a796411acfba362bc6a957a",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy._proof_1": "2dd68384b24f7fef91b890942bf99da82f2cd47919b6be8b30e26d739e714bc4",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy.eq_1": "2dffadf5b32549f921f29c853eb18688f33fdb682a647e65cdbbd2b507bbcc27",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_bounds": "1aff0eb32cb81ca9c5dcf3085bce368053f5498daa3de5434b49f6b1937da6ea",
@@ -7098,8 +7093,6 @@
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_right_angle": "bf475eaf17b930bc3c15048499c5793f5b2de8c63b10f6ae75c4a5778533349b",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_zero_angle": "9fb9c1cbd7832270207122eacc73acc727b238e5feafa5426dea6f8e53bd5c62",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.linear_perrin_plot": "121af8495cbdd2895671216ca767998b3a6d6be57daf3b2ce0fe56cfc3ec0464",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_bridge": "158fa5a01b9313a7363fa2fb2e2d15e4e94f68358694518cf1f8e64f673812cd",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty": "d967f1ef09aec99829f6a7b18f5514128767865e5f69e0a54943915a07a5f511",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallelEmission_eq": "c7223831c3313ecf3680ffd1731e79ef4b3b89b4423309a60e521fe209eadf0a",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallel_polar_integral": "873589ff5de222e1d1e71c50f5c501d21d00b731c6caadf5987ee5fd68cac8ec",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perpendicular_polar_integral": "2176408c7bb0ebf6058f32d2bc075d82eaa7bac7fe7ee6f058abd613e7ac0f5a",
@@ -35528,28 +35521,6 @@
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.steadyState"
       ],
       "type_sha256": "121af8495cbdd2895671216ca767998b3a6d6be57daf3b2ce0fe56cfc3ec0464"
-    },
-    "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_bridge": {
-      "chemlib_deps": [
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.anisotropy_law",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.correlation_pos",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.intensity_law",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.intensity_pos",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.lifetime_pos",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.decay",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.steadyState"
-      ],
-      "type_sha256": "158fa5a01b9313a7363fa2fb2e2d15e4e94f68358694518cf1f8e64f673812cd"
-    },
-    "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions.mk",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.decay"
-      ],
-      "type_sha256": "d967f1ef09aec99829f6a7b18f5514128767865e5f69e0a54943915a07a5f511"
     },
     "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallelEmission_eq": {
       "chemlib_deps": [
