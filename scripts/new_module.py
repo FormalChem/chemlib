@@ -18,7 +18,8 @@ DEPTHS = {depth.split("_", 1)[0]: depth for depth in repo.DEPTHS}
 def sync_lintall():
     modules = repo.module_names(Path("Chemlib").rglob("*.lean"))
     data = "".join(f"import {name}\n" for name in sorted(modules)).encode()
-    require(not repo.LINT.is_symlink(), f"invalid lint target: {repo.LINT}")
+    require(not repo.LINT.is_symlink() and repo.LINT.resolve().is_relative_to(repo.ROOT),
+            f"invalid lint target: {repo.LINT}")
     if not repo.LINT.exists() or repo.LINT.read_bytes() != data:
         repo.LINT.parent.mkdir(parents=True, exist_ok=True)
         repo.LINT.write_bytes(data)
@@ -35,8 +36,8 @@ def scaffold(args):
             "expected Chemlib.<Domain>.<Name>")
     _, domain, _ = args.module.split(".")
     key = args.id
-    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", key) and key != "INFRA-Premises",
-            "invalid catalog ID")
+    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", key) and key != "INFRA-Premises"
+            and not key.startswith("MIGRATION-"), "invalid catalog ID")
     require(args.title.strip() and args.reference.strip(), "empty title or reference")
     path = Path(*args.module.split(".")).with_suffix(".lean")
     catalog = Path("formalization.yaml")

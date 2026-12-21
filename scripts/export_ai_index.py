@@ -28,6 +28,7 @@ def build_index():
         premises = sorted({row["fqn"] for row in structures
                            if Path(row["file"]).is_relative_to(path)})
         meta = metadata[key]
+        require(key in reviews, f"missing active audit record: {key}")
         review = reviews[key]
         items.append({
             "id": key,

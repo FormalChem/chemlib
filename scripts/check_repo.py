@@ -206,6 +206,8 @@ def active_caveats(key, meta, review):
     require(review.get("verdict") in audit.VERDICTS, f"invalid active verdict: {key}")
     require(meta["record_id"] == review["record_id"], f"record_id mismatch: {key}")
     caveats = review.get("caveats", []) if review["verdict"] == "verified_with_caveats" else []
+    require(bool(caveats) == (review["verdict"] == "verified_with_caveats"),
+            f"caveats disagree with verdict: {key}")
     require(meta["caveats_en"] == caveats, f"caveats_en mismatch: {key}")
     return caveats
 
@@ -247,7 +249,7 @@ INTERNAL = re.compile(
     r"\b(?:mile[s]tone|m[89]|wa[v]e|pil[l]ar|ba[t]ch|tier[-]0|sub[a]gent|"
     r"orches[t]rator|clau[d]e|g[p]t|gem[i]ni)\b", re.I)
 SCIENCE = re.compile(r"\bwa[v]e[ -](?:vector|functions?|packets?|equations?|numbers?)\b|"
-                     r"\bstanding[ -]wa[v]e\b|\bclau[d]e Shannon\b|"
+                     r"\bstanding[ -]wa[v]e\b|\bclau[d]e(?: E\.)? Shannon\b|"
                      r"\bba[t]ch[ -](?:adsorption|experiments?|mode)\b|"
                      r"\bba[t]ch (?:kinetics|reactor|interconverts|uses|with)\b|"
                      r"(?<=closed )ba[t]ch\b|(?<=constant-volume )ba[t]ch\b|"

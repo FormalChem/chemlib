@@ -2,9 +2,20 @@
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
 `mathlib` only and importing nothing below it. The current library contains **191 Lean 4
-modules**: **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml),
-containing **3,378 kernel-verified theorems**, plus the shared infrastructure module
-[`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations).
+modules**, composed of:
+
+- **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**3,378 kernel-verified theorems**). Those entries cover **184 `.lean` files**: 174
+  single-file entries plus one directory entry,
+  [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
+  which contains 10 modules.
+- **6 domain aggregate entry points**,
+  `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`
+  (184 + 6 = 190).
+- **1 shared infrastructure module**,
+  [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations),
+  which brings the total to 191.
+
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
 
@@ -35,32 +46,88 @@ An external contributor prepares a clean module and a clear pull request. You ar
   theorem signatures or reuse [`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   instead of adding a boilerplate `ModelAssumptions` wrapper.
 - **Lint coverage.** Run `python3 -B scripts/new_module.py --sync-lintall` to update
-  [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean), or start from a generated
-  skeleton with `python3 -B scripts/new_module.py --scaffold`. `LintAll.lean` must import every
-  module in `Chemlib/` exactly once, in sorted order.
+  [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean). Alternatively, start from a
+  generated skeleton with the full command:
+
+  ```bash
+  python3 -B scripts/new_module.py --scaffold --module Chemlib.<Domain>.<Name> --id <ID> --title "<Title>" --depth L2 --reference "<Ref>"
+  ```
+
+  All five flags are required together with `--scaffold`. `--depth` accepts `L0`, `L1`, `L2`, or
+  `L3`, stored in `catalog/semantic_metadata.yaml` as `L0_mathematical_foundation`,
+  `L1_constitutive`, `L2_reduced_derivation`, or `L3_first_principles` respectively. The command
+  creates the Lean module template `Chemlib/<Domain>/<Name>.lean`, updates
+  `scripts/Chemlib/LintAll.lean` to import it, and appends skeleton entries to both
+  [`formalization.yaml`](formalization.yaml) and
+  [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml). `LintAll.lean` must import
+  every module in `Chemlib/` exactly once, in sorted order.
+- **Catalog metadata — two legal paths.** You may either (1) submit the Lean module together with
+  `python3 -B scripts/new_module.py --sync-lintall` and a PR description, leaving the catalog
+  entries to the maintainers, or (2) use `--scaffold` to draft skeleton entries in
+  `formalization.yaml` and `catalog/semantic_metadata.yaml` alongside the module template. In
+  both cases the maintainers finalize the `record_id`, the `caveats_en` field, the independent
+  dual-blind semantic audit record in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) and its
+  Chinese mirror [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md), and the derived
+  index synchronization before merge.
 - **A useful PR description.** State the concise scientific source and references for the
   result, the assumption boundaries (applicability regime, units, limitations), and disclose any
   AI-assisted tools used.
 
+### Core Reviewers
+
+Core Reviewers (`@FormalChem/chemlib-reviewers`; see [`GOVERNANCE.md`](GOVERNANCE.md) §2.1 and
+[`DECISION_MAKING.md`](DECISION_MAKING.md) §2) are trusted domain scientists and Lean 4
+maintainers authorized to review the core library, verify API ergonomics and physical fidelity,
+and approve routine core updates. They are responsible for:
+
+- **Everyday review and merge of `Chemlib/` PRs.** For Tier 0 changes (routine maintenance and
+  documentation fixes), approve and merge on green CI. For Tier 1 changes (non-breaking core
+  module additions and fixes), require green CI, passing Stage 1 blocking rubrics, and one
+  reviewer approval, followed by the 48-hour lazy-consensus window; merge authority for Tier 0
+  and Tier 1 rests with a Maintainer or an authorized Core Reviewer.
+- **Review contribution to larger changes.** Tier 2 changes (core promotions and cross-module API
+  evolution) and Tier 3 changes (governance, security boundaries, axiom registry, and major
+  releases) require explicit merge by a human Maintainer; Core Reviewers take part in their
+  review, Domain Working Group sign-off, and dual-blind review as defined in
+  [`DECISION_MAKING.md`](DECISION_MAKING.md).
+
 ### Maintainers
 
-Maintainers (`@FormalChem/maintainers`; see [`GOVERNANCE.md`](GOVERNANCE.md) and
-[`.github/CODEOWNERS`](.github/CODEOWNERS)) are responsible for:
+Maintainers (`@FormalChem/maintainers`; see [`GOVERNANCE.md`](GOVERNANCE.md) §2.1 and
+[`DECISION_MAKING.md`](DECISION_MAKING.md)) are stewards responsible for repository integrity,
+governance, release management, CI and verification scripts, statement-lock protection, and
+final merge decisions, including exclusive merge authority for Tier 2 and Tier 3 changes. They
+are responsible for:
 
 - **Independent dual-blind semantic audit.** Organize two clean-room reviews from distinct model
   families, neither of them the author's model family, and record the audit in
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) and its Chinese mirror
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md).
-- **Catalog, ledger, and release sync.** Synchronize the catalog and derived ledgers (such as
+- **Catalog, ledger, and release sync.** Finalize each contributor's `record_id` and
+  `caveats_en`, synchronize the catalog and derived ledgers (such as
   [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) and
-  [`catalog/ai_index.json`](catalog/ai_index.json)) after review, and cut annotated release tags
+  [`catalog/ai_index.json`](catalog/ai_index.json)) before merge, and cut annotated release tags
   (`v*`).
+
+### Current `.github/CODEOWNERS` ownership
+
+`@FormalChem/maintainers` and `@FormalChem/chemlib-reviewers` are the governance roles defined in
+[`GOVERNANCE.md`](GOVERNANCE.md) §2.1 and referenced in
+[`DECISION_MAKING.md`](DECISION_MAKING.md) §2. Until those organization teams are provisioned
+with explicit Write access on this repository, [`.github/CODEOWNERS`](.github/CODEOWNERS) assigns
+every protected path — governance files, scripts, catalog maps, audit ledgers, `/Chemlib/`, and
+`/Chemlib/Megatheorems/` — and the default catch-all to the repository maintainer handle
+`@hukq16`. Every pull request therefore requires review from `@hukq16` today. Once the teams are
+provisioned, Zone 1 paths move to `@FormalChem/maintainers` and `/Chemlib/` moves to
+`@FormalChem/chemlib-reviewers`, as noted in the comments of `.github/CODEOWNERS`.
 
 ## Local verification
 
-The repository scripts need Python 3 with PyYAML, and `scripts/check_repo.py` needs a
-full-history checkout of `FormalChem/FormalChem` at `.lake/origin` (or a path set in
-`FORMALCHEM_ORIGIN`). One-time setup:
+The repository scripts require **Python 3.11 or newer** (for the standard-library `tomllib`
+parser) with **PyYAML**. `scripts/check_repo.py` (including `--pre-audit`) also needs a
+full-history checkout of `FormalChem/FormalChem`: it uses the path in `FORMALCHEM_ORIGIN` when
+that variable is set; otherwise it uses `.lake/origin` if that directory exists and falls back to
+the sibling directory `../FormalChem`. One-time setup:
 
 ```bash
 python3 -B -m pip install pyyaml
@@ -122,9 +189,12 @@ scripts/verify_axioms.sh --profile standard_only <module> <decl> [<decl> ...]
   and any AI-assistance disclosure. For upstream promotions, include the source module path and
   commit SHA in `FormalChem/FormalChem`.
 - **Review and merge.** Every PR receives human review from the path owners in
-  [`.github/CODEOWNERS`](.github/CODEOWNERS), with no automated self-merge. Review follows the
-  decision tiers and lazy-consensus windows in [`DECISION_MAKING.md`](DECISION_MAKING.md). New
-  and promoted core modules also require the independent dual-blind semantic audit recorded in
+  [`.github/CODEOWNERS`](.github/CODEOWNERS) (currently `@hukq16` for every path; see
+  [Core Reviewers](#core-reviewers), [Maintainers](#maintainers), and
+  [Current `.github/CODEOWNERS` ownership](#current-githubcodeowners-ownership)), with no
+  automated self-merge. Review follows the decision tiers and lazy-consensus windows in
+  [`DECISION_MAKING.md`](DECISION_MAKING.md). New and promoted core modules also require the
+  independent dual-blind semantic audit recorded in
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md).
 - **Conduct.** Be constructive in issues and reviews. Technical disagreements are resolved by
   evidence — concrete counterexamples, primary references, and kernel-checked Lean output — in
@@ -132,8 +202,15 @@ scripts/verify_axioms.sh --profile standard_only <module> <decl> [<decl> ...]
 
 ## Naming and style conventions
 
-- **Modules and namespaces.** Place modules at `Chemlib/<Domain>/<Module>.lean` under namespace
-  `Chemlib.<Domain>`, matching existing modules.
+- **Modules and namespaces.** The regular layout is one module at
+  `Chemlib/<Domain>/<Module>.lean` under `namespace Chemlib.<Domain>`, matching existing
+  modules. The exception is an existing multi-file directory suite, such as
+  `Chemlib/Electrochemistry/TafelIdentifiability/*.lean`, which uses nested namespaces
+  `Chemlib.<Domain>.<Suite>.<Module>` (for example
+  `Chemlib.Electrochemistry.TafelIdentifiability.Foundations` in
+  `Chemlib/Electrochemistry/TafelIdentifiability/Foundations.lean`) and is registered as a
+  single directory catalog entry. New modules should follow the regular three-segment layout
+  unless a multi-file suite is agreed with the maintainers in the PR.
 - **Name for reading.** `gibbs_phase_rule_add`, not `thm_3_2_b`.
 - **Reuse before duplication.** Import existing `Chemlib.Foundations.*` or domain definitions
   rather than re-declaring them.
