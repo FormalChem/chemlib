@@ -12,7 +12,7 @@ import yaml
 
 import audit
 from audit import lean_tokens
-from kernel import lean_env, require, verify, verify_all_chemlib
+from kernel import artifacts, lean_env, require, verify, verify_all_chemlib
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = Path("Chemlib/Megatheorems/registry.yaml")
@@ -299,6 +299,8 @@ def main():
     parser.add_argument("--allow-missing-audit", action="store_true")
     parser.add_argument("--pre-audit", action="store_true",
                         help="local pre-audit validation only: skip Phase II")
+    parser.add_argument("--with-origin", action="store_true")
+    parser.add_argument("--write-artifacts", action="store_true")
     parser.add_argument("--skip-axioms", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
     modes = parser.add_mutually_exclusive_group()
@@ -307,6 +309,8 @@ def main():
     parser.add_argument("--registry", type=Path, default=REGISTRY)
     parser.add_argument("names", nargs="*")
     args = parser.parse_args()
+    require(not (args.with_origin or args.write_artifacts) or not (args.skip_axioms or args.verify_only),
+            "origin replay and artifact generation require full verification")
     os.chdir(ROOT)
     mode = "statement" if args.check_statement else args.profile
     require(args.verify_only or (mode == "standard_only" and args.registry == REGISTRY),
@@ -335,9 +339,12 @@ def main():
         env = lean_env()
         if not args.verify_only:
             verify_all_chemlib(modules, env)
+            artifacts(env, groups, args.write_artifacts)
+            if args.write_artifacts:
+                hygiene()
         verify(groups, env, mode, active)
     if not args.verify_only:
-        audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit)
+        audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit, with_origin=args.with_origin)
         if not args.pre_audit and not args.allow_missing_audit:
             reviews = audit.records(Path(audit.REGISTRY).read_text(encoding="utf-8"))
             for key, meta in metadata.items():

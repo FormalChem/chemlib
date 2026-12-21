@@ -187,7 +187,7 @@ def active_checks():
         return audit.records(text, expected=expected, first=first)
 
     read_history(row)
-    for field in ("scope", "derived_status"):
+    for field in ("scope", "derived_status", "audit_kind"):
         rejects("origin mismatch", read_history, dict(row, **{field: "changed"}))
     with patch.object(audit, "import_graph", return_value=graph):
         for missing in ("lakefile.toml", indirect):
@@ -328,23 +328,245 @@ def migration_checks():
 
 def witness_checks():
     section = "/-\n## ModelAssumptions\n" + "- **Point**\n" * 5 + "-/\n"
-    row = dict(file="Example.lean", name="ModelAssumptions", fqn="Example.ModelAssumptions")
-    fallback = "theorem alternate : Nonempty ModelAssumptions := by trivial\n"
-    with patch.object(Path, "read_text", return_value=section + fallback):
-        docs_build.witness(row)
-        with patch.dict(docs_build.PREFERRED_WITNESSES, {row["fqn"]: "strong"}):
-            rejects("strong", docs_build.witness, row)
-    for result in ("ModelAssumptions → True", "Nonempty (Option ModelAssumptions)",
-                   "Nonempty ModelAssumptions → Nonempty ModelAssumptions",
-                   "False → Nonempty ModelAssumptions",
-                   "∀ h : False, Nonempty ModelAssumptions",
-                   "∀ h : Nonempty ModelAssumptions, Nonempty ModelAssumptions"):
-        decl = f"theorem strong : {result} := by trivial\n"
-        with patch.object(Path, "read_text", return_value=section + decl):
-            rejects("missing public witness", docs_build.witness, row)
-        with patch.object(Path, "read_text", return_value=section + decl + fallback), \
-                patch.dict(docs_build.PREFERRED_WITNESSES, {row["fqn"]: "strong"}):
-            rejects("strong", docs_build.witness, row)
+    row = dict(file="Example.lean", fqn="Example.ModelAssumptions", witness_fqn="Example.good",
+               witness_display="good", witness_line=8)
+    with patch.object(Path, "read_text", return_value=section):
+        assert docs_build.witness(row) == ("good", 8)
+        rejects("missing public witness", docs_build.witness, dict(row, witness_line=None))
+    with patch.object(Path, "read_text", return_value=section.replace("- **Point**", "", 1)):
+        rejects("five-point", docs_build.witness, row)
+    # Elaborate types without assuming any witness or introducing axioms.
+    forms = [
+        ("Nonempty M", True), ("∀ x : ℝ, 0 < x → Nonempty M", True),
+        ("∃ x : ℝ, True ∧ Nonempty M", True), ("let x := 0; Nonempty M", True),
+        ("M → True", False), ("Nonempty (Option M)", False), ("Option M", False),
+        ("Nonempty M → Nonempty M", False), ("False → Nonempty M", False),
+        ("∀ h : False, Nonempty M", False), ("∀ x : ℝ, x < 0 → Nonempty M", False),
+        ("∀ x : ℝ, 1 < x → Nonempty M", False), ("True → Nonempty M", False),
+        ("∀ x y : ℝ, x < y → Nonempty M", False), ("True ∨ Nonempty M", False),
+    ]
+    source = "import Chemlib.Foundations.Premises\n" + kernel.WITNESS + "\nstructure M where\n  x : Nat\n"
+    for i, (form, _) in enumerate(forms):
+        source += f"def fixture{i} := ({form})\n"
+    source += """
+run_cmd do
+  let env ← getEnv
+  for i in [0:FIXTURES] do
+    let some info := env.find? (s!"fixture{i}").toName | throwError "missing fixture"
+    let heads ← liftTermElabM <| witnessHeads info.value?.get!
+    IO.println s!"result {i} {heads.contains `M}"
+""".replace("FIXTURES", str(len(forms)))
+    result = subprocess.run(["lean", "--stdin"], input=source, text=True, env=kernel.lean_env(),
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    actual = [s for s in result.stdout.splitlines() if s.startswith("result ")]
+    assert result.returncode == 0 and actual == [
+        f"result {i} {str(ok).lower()}" for i, (_, ok) in enumerate(forms)], result.stdout
+
+
+def author_checks():
+    row = dict(audit_kind="catalog_entry", record_id="SA-A-v1",
+               auditors={"OpenAI-1": "", "Google_2": ""})
+    audit.check_authors(row, False)
+    audit.check_authors(dict(row, audit_kind="migration"), True)
+    for good in (dict(author_kind="human"), dict(generating_model_family="kimi"),
+                 dict(generating_model_families=["deepseek", "qwen", "llama", "grok"])):
+        audit.check_authors(dict(row, provenance=good), True)
+    for bad, error in [
+        ({}, "exactly one"), (dict(author_kind="bot"), "author kind"),
+        (dict(author_kind="human", generating_model_family="kimi"), "exactly one"),
+        (dict(generating_model_families=["kimi"], generating_model_family="kimi"), "exactly one"),
+        (dict(generating_model_family="codex"), "non-independent"),
+        (dict(generating_model_family="gem" + "ini"), "non-independent"),
+        (dict(generating_model_family="unknown"), "unknown auditor"),
+        (dict(generating_model_families=[]), "author families"),
+        (dict(generating_model_families=["kimi", "Kimi-2"]), "duplicate author"),
+        (dict(generating_model_families="kimi"), "author families"),
+        (dict(generating_model_family=["kimi"]), "unknown auditor"),
+    ]:
+        rejects(error, audit.check_authors, dict(row, provenance=bad), not bad)
+    migration = dict(record_id=audit.BASELINE_ID, audit_kind="migration",
+                     migration_type="fingerprint_baseline")
+    review = dict(row, entry_id="A", supersedes=None)
+    blocks = [f"```yaml\n{yaml.safe_dump(r)}```\n" for r in (migration, review)]
+    audit.records("".join(reversed(blocks)))
+    rejects("exactly one", audit.records, "".join(blocks))
+
+
+def snapshot_checks():
+    snapshot = audit.read_snapshot()
+    with patch.object(Path, "is_file", return_value=False):
+        rejects("missing origin snapshot", audit.read_snapshot)
+    mutations = [
+        lambda s: s.update(schema_version=2),
+        lambda s: s["origin_records"]["SA-INFRA-Premises"].update(audit_kind="catalog_entry"),
+        lambda s: s["migrated_files_sha256"].update({audit.INFRA: "0" * 64}),
+        lambda s: s["premises_old_pp_all"][0].append("changed"),
+    ]
+    for change in mutations:
+        bad = json.loads(json.dumps(snapshot))
+        change(bad)
+        with patch.object(Path, "read_bytes", return_value=kernel.canonical(bad)):
+            rejects("snapshot digest", audit.read_snapshot)
+
+    # Check the evidence independently of the file pin.
+    def read(path):
+        return audit.blob(".", audit.FIRST, path)
+
+    entries = {e["id"]: e for e in audit.load(read("formalization.yaml"))["entries"]}
+    bad = json.loads(json.dumps(snapshot))
+    bad["migrated_files_sha256"][audit.INFRA] = "0" * 64
+    rejects("evidence mismatch", audit.check_snapshot, None, read, entries, None, bad)
+    before = snapshot["origin_records"]["SA-INFRA-Premises"]
+    pp = snapshot["premises_old_pp_all"]
+    body = next(item for item in pp if item[2])
+    body[2] += " altered"
+    fqns = json.loads(read(audit.MAPS[1]))
+    env = kernel.lean_env()
+    rejects("Premises mismatch", lambda: kernel.premises(
+        None, read(audit.INFRA), before["audited_declarations"], fqns, env, snapshot=pp))
+
+
+def fingerprint_checks():
+    path = "Chemlib/A.lean"
+    def digest(s):
+        return kernel.meta_digest(path, s)
+    assert digest("@[simp] theorem a") == digest("-- ignore\n@[simp] /- x -/ theorem a")
+    assert digest("@[simp] theorem a") != digest("@[simp] theorem b")
+    assert digest("attribute [simp] a") != digest("attribute [simp] b")
+    assert digest("instance (priority := 1) : X") != digest("instance (priority := 2) : X")
+    assert digest('macro "a" : term => x') != digest('macro "b" : term => x')
+    assert kernel.meta_digest(audit.ATTR, "def a := 0") != kernel.meta_digest(audit.ATTR, "def a := 1")
+    source = "import Mathlib.A\nimport Lean\nimport Init\nimport Chemlib.A\n"
+    assert list(audit.direct_imports(source)) == ["Mathlib.A", "Lean", "Init", "Chemlib.A"]
+    row = dict(audited_declarations=["A"])
+    module = dict(public_theorems={"A": "a"}, direct_imports=[], non_theorem_decls_sha256="b",
+                  attribute_and_meta_sha256="c")
+    theorem = dict(type_sha256="a", chemlib_deps=[])
+    doc = dict(toolchain="t", modules={path: module}, theorems={"A": theorem})
+    audit.same_interface(row, {path}, doc, doc)
+    for field in module:
+        bad = dict(doc, modules={path: dict(module, **{field: "changed"})})
+        rejects("stale audit", audit.same_interface, row, {path}, doc, bad)
+    for field in theorem:
+        bad = dict(doc, theorems={"A": dict(theorem, **{field: "changed"})})
+        rejects("stale audit", audit.same_interface, row, {path}, doc, bad)
+    for bad in (dict(doc, modules={}), dict(doc, theorems={}), dict(doc, toolchain="other")):
+        rejects("stale audit", audit.same_interface, row, {path}, doc, bad)
+
+
+def freshness_checks():
+    first, base, split = "a" * 40, "b" * 40, "c" * 40
+    caller, name = "Chemlib/A.lean", "Chemlib.A.a"
+    key = "SA-INFRA-Premises"
+    verdict = "verified_faithful"
+    doc = dict(format="chemlib_interface_v1", schema_version=1, toolchain="t",
+               theorems={name: dict(type_sha256="t", chemlib_deps=[])},
+               modules={caller: dict(public_theorems={name: "t"}, direct_imports=[],
+                                     attribute_and_meta_sha256="a", non_theorem_decls_sha256="n")})
+    before = {caller: b"proof", audit.INFRA: b"premises", audit.FP: kernel.canonical(doc),
+              "lean-toolchain": b"t", "lake-manifest.json": b"{}", "lakefile.toml": LAKEFILE,
+              "Chemlib/notes.md": b"notes", audit.ATTR: b"attrs"}
+    after = before | {caller: b"another proof", "lakefile.toml": UPDATED_LAKEFILE}
+    graph = {caller: set(), audit.INFRA: set(), audit.ATTR: set()}
+    baseline = dict(migration_type="fingerprint_baseline", migration_commit=base)
+
+    def review(module, infra=False):
+        decls = [] if infra else [name]
+        return dict(record_id="SA-A-v1", audited_commit=first, verdict=verdict,
+                    auditors={"openai": verdict, "google": verdict}, module=module,
+                    audit_kind="infrastructure_module" if infra else "catalog_entry",
+                    audited_declarations=decls, audited_declarations_count=len(decls),
+                    watched_files=list(audit.CURRENT_CONFIG | {module, "Chemlib/notes.md"}))
+
+    def verify(head, *, working=None, live=True, anchor=None, migration=None, module=caller):
+        rows = {key: review(audit.INFRA, True), "A": review(module)}
+        entries = {"A": dict(path=module, verified_declarations=[dict(declarations=[name])])}
+        migrations = [baseline]
+        versions = {first: before, base: anchor or before, "HEAD": head}
+        if migration:
+            versions[split] = head
+            migrations.append(migration)
+            if module == caller:
+                rows["A"]["watched_files"].append(audit.ATTR)
+        with (patch.object(audit, "import_graph", return_value=graph),
+              patch.object(audit, "is_ancestor", return_value=True),
+              patch.object(audit, "blob", lambda _, rev, p: versions[rev][p]),
+              patch.object(Path, "read_bytes", lambda p: (working or head)[str(p)])):
+            audit.check_current(rows, entries, {key: (None, None, set())}, first, migrations,
+                                live_verified=live)
+
+    verify(after)
+    for change in ({"live": False}, {"working": before}, {"anchor": after}):
+        rejects("stale audit", lambda: verify(after, **change))
+    for path in (audit.INFRA, "Chemlib/notes.md", "lean-toolchain", "lake-manifest.json"):
+        rejects("stale audit", verify, after | {path: b"modified"})
+    new_files = audit.WATCH_MAP[audit.ATTR][:2]
+    graph.update({caller: {new_files[0]}, **{p: set() for p in new_files}})
+    moved = after | {audit.ATTR: b"facade", **{p: b"new" for p in new_files}}
+    transition = dict(migration_type="module_split", source_commit=base, migration_commit=split,
+                      changed_files={caller, audit.ATTR, *new_files}, watch_map=audit.WATCH_MAP)
+    verify(moved, migration=transition)
+    rejects("stale audit", lambda: verify(moved, migration=transition, module=audit.ATTR))
+    rejects("incomplete watch", lambda: verify(moved, migration=dict(transition, watch_map={})))
+
+
+def split_checks():
+    caller = "Chemlib/A.lean"
+    source, target = "a" * 40, "b" * 40
+    attr, simp = "Chemlib.Meta.Attributes", "Chemlib.Meta.SimpSets"
+    simp_file, dim_file, _ = audit.WATCH_MAP[audit.ATTR]
+    module = dict(public_theorems={}, non_theorem_decls_sha256="old",
+                  attribute_and_meta_sha256="attr", direct_imports=[attr])
+    doc = dict(format="chemlib_interface_v1", schema_version=1, toolchain="v1",
+               theorems={"A": {}}, modules={caller: module, audit.ATTR: {}})
+    new_doc = dict(doc, modules={caller: dict(module, direct_imports=[simp]), audit.ATTR: {},
+                                 simp_file: {}, dim_file: {}})
+    before = {audit.LINT: b"import Chemlib.A\nimport Chemlib.Meta.Attributes\n",
+              caller: b"import Chemlib.Meta.Attributes\ndef a := 1\n", audit.ATTR: b"old",
+              "lean-toolchain": b"v1", audit.FP: kernel.canonical(doc)}
+    after = {**before, audit.LINT: before[audit.LINT] + b"import Chemlib.Meta.DimEq\nimport Chemlib.Meta.SimpSets\n",
+             audit.FP: kernel.canonical(new_doc), caller: before[caller].replace(b"Attributes", b"SimpSets"),
+             audit.ATTR: b"facade", simp_file: b"simp", dim_file: b"dim"}
+    baseline = dict(record_id=audit.BASELINE_ID, migration_commit=source, migration_type="fingerprint_baseline",
+                    audit_kind="migration", fingerprints_sha256=audit.sha(before[audit.FP]))
+
+    def run(files, extra=None, parents=None):
+        versions = {source: before, target: files}
+        changed = {p: dict(before_sha256=audit.sha(before[p]) if p in before else None,
+                           after_sha256=audit.sha(data)) for p, data in files.items() if before.get(p) != data}
+        row = dict(record_id=audit.SPLIT_ID, migration_type="module_split", audit_kind="migration",
+                   migration_commit=target, source_commit=source, changed_files=changed,
+                   fingerprints_before_sha256=audit.sha(before[audit.FP]),
+                   fingerprints_after_sha256=audit.sha(files[audit.FP]), watch_map=audit.WATCH_MAP)
+        row.update(extra or {})
+
+        def git(_, cmd, *args):
+            if cmd == "rev-parse":
+                return "\n".join(parents or [target, source]).encode()
+            if cmd == "diff":
+                assert "--no-renames" in args
+                return "\0".join(changed).encode()
+            assert cmd == "ls-tree"
+            return b"100644 blob" if args[-1].removeprefix(":(literal)") in versions[args[1]] else b""
+
+        with (patch.object(audit, "blob", lambda _, rev, p: versions[rev][p]),
+              patch.object(audit, "git", git), patch.object(audit, "is_ancestor", return_value=True)):
+            audit.validate_baseline(baseline)
+            rejects("digest", audit.validate_baseline, dict(baseline, fingerprints_sha256="bad"))
+            audit.validate_refactor_migration(row, source)
+
+    run(after)
+    rejects("ancestry", run, after, {}, [target, source, "c" * 40])
+    rejects("watch_map", run, after, {"watch_map": {}})
+    rejects("digest", run, after, {"fingerprints_after_sha256": "wrong"})
+    rejects("changed_files", run, after, {"changed_files": {}})
+    rejects("config", run, after | {"lakefile.toml": b"version"})
+    rejects("LintAll", run, after | {audit.LINT: after[audit.LINT] + b"\n"})
+    rejects("non-import", run, after | {caller: after[caller] + b"def b := 2"})
+    rejects("theorem drift", run, after | {audit.FP: kernel.canonical(dict(new_doc, theorems={}))})
+    for key in module:
+        modules = new_doc["modules"] | {caller: dict(new_doc["modules"][caller], **{key: "drift"})}
+        rejects("module drift", run, after | {audit.FP: kernel.canonical(dict(new_doc, modules=modules))})
 
 
 def kernel_checks():
@@ -385,6 +607,11 @@ if __name__ == "__main__":
     os.chdir(repo.ROOT)
     source_checks()
     audit_checks()
+    author_checks()
+    snapshot_checks()
+    fingerprint_checks()
+    split_checks()
+    freshness_checks()
     witness_checks()
     kernel_checks()
     print("CI fault injection passed")

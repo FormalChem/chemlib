@@ -45,7 +45,12 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
+  origin-replay:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/origin-replay.yml
+
   release-cache:
+    needs: [origin-replay]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:

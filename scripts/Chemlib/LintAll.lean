@@ -95,7 +95,9 @@ import Chemlib.MaterialsAndSolidState.DulongPetit
 import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 import Chemlib.Meta.Attributes
 import Chemlib.Meta.Automation
+import Chemlib.Meta.DimEq
 import Chemlib.Meta.Positivity
+import Chemlib.Meta.SimpSets
 import Chemlib.Meta.Status
 import Chemlib.Meta.Tactics
 import Chemlib.NuclearAndRadiochemistry.DecayChains

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Kinetics.TransitionStateTheory
-import Chemlib.Meta.Attributes
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring

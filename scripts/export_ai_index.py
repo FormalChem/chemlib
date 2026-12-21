@@ -17,6 +17,9 @@ def build_index():
     metadata = check_repo.check_semantic_metadata(entries)
     reviews = audit.records(Path(audit.REGISTRY).read_text(encoding="utf-8"))
     structures = Structures().rows
+    by_file = {}
+    for row in structures:
+        by_file.setdefault(Path(row["file"]), set()).add(row["fqn"])
     items = []
     for key, entry in entries.items():
         path = Path(entry["path"])
@@ -25,8 +28,8 @@ def build_index():
         # A directory entry exposes all its constituent modules through Main.
         module = path / "Main.lean" if path.is_dir() else path
         require(module.is_file(), f"missing import module: {key}")
-        premises = sorted({row["fqn"] for row in structures
-                           if Path(row["file"]).is_relative_to(path)})
+        premises = sorted(name for file, names in by_file.items() if file.is_relative_to(path)
+                          for name in names)
         meta = metadata[key]
         require(key in reviews, f"missing active audit record: {key}")
         review = reviews[key]

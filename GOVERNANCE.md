@@ -49,8 +49,9 @@ configuration, see [`formalchem.toml`](formalchem.toml).
 
 ### 2.2 Domain Working Groups
 
-The 136 modules are organized across 21 scientific domains. Technical review and long-term
-curation are organized into four Domain Working Groups:
+The library was initially split at 136 core modules in `v0.5.0` and now spans 193 modules
+across 21 scientific domains. Technical review and long-term curation are organized into four
+Domain Working Groups:
 
 | Working Group | Covered Namespaces |
 |---|---|
@@ -97,6 +98,23 @@ pull request requires review from Code Owners before merge.
   carries an unresolved `needs_revision` audit finding. The audit ledger
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) is held at zero unresolved `needs_revision`
   and zero `stale` drift as a release gate.
+- **Two public stability surfaces.** The **Audited Scientific Catalog** — entries registered in
+  [`formalization.yaml`](formalization.yaml) under `standard_only` axiom checks, independent
+  dual-blind semantic audit, `L0`–`L3` derivation-depth grading, and premise-witness
+  constraints — is distinct from the **Full Lean Public API** — all public `def`, `abbrev`,
+  `structure`, field and constructor names, `class`, `instance`,
+  `@[chemlib_simp]`/`@[chemlib_dim]` attributes, tactics, and module import paths. Both surfaces
+  are versioned under [`DECISION_MAKING.md`](DECISION_MAKING.md) §3.
+- **Proportional review.** Routine documentation, CI configuration, and tooling maintenance
+  that leaves verification semantics unchanged follows the Tier 0/Tier 1 lightweight review
+  path (green CI plus path-owner approval, without dual-blind heterogeneous review, explicit
+  Maintainer consensus, or the 7-day public RFC comment window). Tier 1 still follows its
+  48-hour lazy-consensus window and the Stage 1 blocking rubrics. Tier 2 promotion and
+  cross-module API changes keep the 72-hour lazy-consensus window together with mandatory
+  dual-blind heterogeneous review and Domain Working Group sign-off; the 7-day RFC comment
+  window applies only to Tier 3, and explicit Maintainer consensus is required only for
+  escalated Tier 2 and Tier 3 decisions. Every merge, at every tier, requires green CI and
+  review from the owners in `.github/CODEOWNERS`.
 
 ---
 
@@ -177,10 +195,24 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
      verification enabled), `scripts/docs_build.py --check`, `scripts/self_test_ci.py`, and
      [`formalization.yaml`](formalization.yaml) metadata checks all pass cleanly on the
      promotion pull request.
+   - Routine local and pull-request validation runs `python3 -B scripts/check_repo.py` fully
+     independently of `FormalChem/FormalChem`, validating the fixed immutable snapshot
+     [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json) (including its
+     protected digest anchors) and every current audit record; it still requires this
+     repository's complete local Git history, only not an external checkout. Full
+     cross-repository history replay (`python3 -B scripts/check_repo.py --with-origin`) is
+     invoked by [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml)
+     through `workflow_call`, on `pull_request` events that touch `catalog/v05_*`,
+     `scripts/{audit,kernel,check_repo}.py`, or
+     `.github/workflows/{origin-replay,docs-and-release}.yml`, on the monthly `schedule`, and
+     on `workflow_dispatch`. On a `v*` tag push,
+     [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls it and blocks the
+     `release-cache` job — GitHub Release and `.olean` cache publication, not the Pages
+     documentation build — until the replay succeeds.
 
-> **Future Criterion 8 (`v0.6`).** Once `v0.5.x` completes the bottom-up migration of the 136
-> core modules to the Lean 4 `module` system, an eighth criterion is added: each compiled
-> `.olean` must report `isModule == true`. Criteria 1–7 retain their exact numbering and content.
+> **Future Criterion 8 (`v0.6`).** Once the bottom-up migration of the core modules to the
+> Lean 4 `module` system is complete, an eighth criterion is added: each compiled `.olean` must
+> report `isModule == true`. Criteria 1–7 retain their exact numbering and content.
 
 ### Review-Standard Reuse
 
@@ -218,7 +250,12 @@ foundational module contributed directly to the core, follows this five-step pro
    `docs/SEMANTIC_AUDIT.md` entry. Merge after `@FormalChem/chemlib-reviewers` human review and
    green CI.
 3. **Cut a new `chemlib` version tag.** Maintainers publish an immutable annotated semantic-version
-   tag (for example `v0.5.1` or `v0.6.0`).
+   tag (for example `v0.5.1` or `v0.6.0`); on the `v*` tag push,
+   [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls
+   [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml), which runs the
+   full cross-repository history replay `python3 -B scripts/check_repo.py --with-origin`
+   against `FormalChem/FormalChem` and blocks the `release-cache` job (GitHub Release and
+   `.olean` cache publication) until it succeeds.
 4. **Sync and clean up the platform in one atomic PR.** In `FormalChem/FormalChem`: (a) raise the
    `chemlib` `rev` to the new tag and update `lake-manifest.json` (changing only the `chemlib`
    entry); (b) delete the local copy at `FormalChem/<Domain>/<Module>.lean`; (c) switch remaining
@@ -243,6 +280,8 @@ foundational module contributed directly to the core, follows this five-step pro
   approximations, or API design are resolved on technical evidence — concrete counterexamples,
   literature citations, and Lean kernel checks over authority. Unresolved Working Group disputes
   escalate to the Maintainers under [`DECISION_MAKING.md`](DECISION_MAKING.md).
-- **Amendments.** Changes to this charter follow the Tier 3 governance process in
-  [`DECISION_MAKING.md`](DECISION_MAKING.md).
+- **Amendments.** Substantive changes to this charter follow the Tier 3 governance process in
+  [`DECISION_MAKING.md`](DECISION_MAKING.md); routine textual corrections, link repairs, and
+  factual number or description syncs that leave governance rules and policy unchanged follow
+  the Tier 0/Tier 1 lightweight path.
 

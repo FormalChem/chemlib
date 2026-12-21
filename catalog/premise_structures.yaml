@@ -1,0 +1,70 @@
+schema_version: 1
+suffixes:
+- Assumptions
+- Hypotheses
+- Premise
+- Regularity
+extra_structures:
+- ActivityKinetics
+- BoundedSpeedDescent
+- Cartesian
+- ChartAt
+- CocurrentBalance
+- CoexistenceAt
+- CountercurrentBalance
+- ECParams
+- EffectiveTwoStatePreEquilibrium
+- EnergyJet
+- Equilibrium
+- EquilibriumReservoirs
+- ExtensiveOn
+- FreeEnergyPotential
+- FrumkinParams
+- GibbsAt
+- HelmholtzAt
+- IdealVapourAt
+- IsDiluteMobilityTransport
+- IsEuclideanInvariantEquilibrium
+- IsGenerator
+- IsGrandEnsemble
+- IsIdealElectrochemEquilibrium
+- IsIdealVLEFromChemicalPotential
+- IsInterfaceKinetics
+- IsLinearizedSphericalPB
+- IsRigidRotorMultiplet
+- IsSiteEquilibrium
+- IsSlabReactionDiffusion
+- IsSphereReactionDiffusion
+- IsSteadyCSTRBalance
+- IsSteadyPFRProfile
+- LabeledMolecularGraph
+- LadderBasis
+- LocalDetailedBalance
+- PositiveKinetics
+- Sector
+- SerialChain
+- Solid
+- SteadyExterior
+- SummableEnsemble
+- ThreeStateCompetitivePreEquilibrium
+- ThreeStateMultistepQEParams
+- TwoStateMultistepQEParams
+- UnitScale
+- VHParams
+- VTParams
+preferred_witnesses:
+  Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble: isGrandEnsemble_witness
+  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium: isEuclideanInvariantEquilibrium_witness
+  Chemlib.Foundations.MatrixTree.ModelAssumptions: nontrivial_modelAssumptions_witness
+  Chemlib.Composition.PetriNet.ModelAssumptions: nontrivial_modelAssumptions_witness
+  Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions: nontrivial_hf_modelAssumptions_witness
+  Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions: nontrivial_modelAssumptions_witness
+  Chemlib.MaterialsAndSolidState.AvramiKinetics.ModelAssumptions: spherical_growth_modelAssumptions_witness
+  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.ModelAssumptions: diatomic_modelAssumptions_witness
+  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions: diatomic_modelAssumptions_witness
+  Chemlib.ChemicalEngineering.HeatExchangerLMTD.CountercurrentBalance: countercurrentBalance_witness
+  Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance: cocurrentBalance_witness
+  Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.Sector: groundRotor_witness
+  Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.EnergyJet: groundRotor_witness
+  Chemlib.Foundations.UnitSystems.UnitScale: unitScale_nonempty
+  Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble: summableEnsemble_nonempty

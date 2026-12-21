@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
-import Chemlib.Meta.Attributes
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv

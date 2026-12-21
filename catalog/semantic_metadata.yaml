@@ -9,7 +9,7 @@ entries:
       standard-axiom proofs by conjunction of the two tags.
     caveats_en: []
   CORE-META-02:
-    record_id: SA-CORE-META-02-v1
+    record_id: SA-CORE-META-02-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Attributes.dim_add_sub_cancel
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 documentation.
@@ -17,7 +17,7 @@ entries:
       scalar-multiple subtraction and difference identities for dimension maps.'
     caveats_en: []
   CORE-META-03:
-    record_id: SA-CORE-META-03-v6
+    record_id: SA-CORE-META-03-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Positivity.quantity_exp_pos_by_positivity
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.
@@ -1473,7 +1473,7 @@ entries:
       and the phase-equilibrium partition-ratio bridge.'
     caveats_en: []
   CORE-META-04:
-    record_id: SA-CORE-META-04-v5
+    record_id: SA-CORE-META-04-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Automation.activatedArrhenius_mono
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.
@@ -1613,7 +1613,7 @@ entries:
     - standardCell is an illustrative numerical witness using rounded SI constants (R = 8.314, F = 96485)
       and E0 = 1.10 V rather than a measured cell specification.
   CORE-META-05:
-    record_id: SA-CORE-META-05-v1
+    record_id: SA-CORE-META-05-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Tactics.pressure_mul_volume_dimension
     reference: BIPM, The International System of Units (SI), 9th edition (2019)

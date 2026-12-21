@@ -17,14 +17,32 @@ See [Two-repository architecture](#two-repository-architecture) below.
 
 ---
 
-## What is in this release (`v0.17.0`)
+## What is in this release (`v0.18.0`)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-- **191 Lean 4 modules** across **21 scientific domains**, including six domain aggregate
-  entry points `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`.
-  The root module `Chemlib.lean` stays empty, so downstream builds pay no extra import cost.
+- **Independent verification baseline (`v0.18.0`)**: routine local and pull-request validation
+  with `python3 -B scripts/check_repo.py` runs without a `FormalChem/FormalChem` checkout,
+  validating the fixed immutable snapshot
+  [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json) (including its
+  protected digest anchors) together with all current audit records; it still relies on this
+  repository's complete local Git history. Full cross-repository history replay
+  (`--with-origin`, via [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml))
+  is triggered by `workflow_call`, by `pull_request` events touching `catalog/v05_*`,
+  `scripts/{audit,kernel,check_repo}.py`, or
+  `.github/workflows/{origin-replay,docs-and-release}.yml`, by the monthly `schedule`, and by
+  `workflow_dispatch`; on `v*` tag pushes,
+  [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls it and blocks the
+  `release-cache` job (GitHub Release and `.olean` cache publication, not the Pages
+  documentation build) until it succeeds. The two stability surfaces (Audited Scientific
+  Catalog and Full Lean Public API) and semantic-versioning rules are set out in
+  [`DECISION_MAKING.md`](DECISION_MAKING.md#3-api-stability-and-semantic-versioning).
+- **193 Lean 4 modules** across **21 scientific domains**: 184 catalog entry files, six domain
+  aggregate entry points `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`,
+  the shared infrastructure module `Chemlib.Foundations.Premises`, and two `Chemlib/Meta/`
+  support modules (`SimpSets.lean`, `DimEq.lean`). The root module `Chemlib.lean` stays empty,
+  so downstream builds pay no extra import cost.
 - **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
   (**3,378 registered theorems**), plus the shared infrastructure module
   `Chemlib.Foundations.Premises` (12 declarations) — **3,390 audited declarations** in total.
@@ -149,7 +167,7 @@ Every figure below is reproducible from a clean checkout with the commands in
   downloads and SHA-256 verifies the released precompiled `.olean` cache for `Chemlib`
   (with [`scripts/cache_release.py`](scripts/cache_release.py) for release packaging); an
   independent [`docs/build`](docs/build/README.md) `doc-gen4` project builds API
-  documentation for all 191 modules.
+  documentation for all 193 modules.
 - **Major caveat elimination and theorem generalizations (introduced in `v0.10.0`)**: 31 core
   modules were upgraded (+76 net registered theorems; 30 entries promoted from
   `verified_with_caveats` to `verified_faithful`):
@@ -175,9 +193,9 @@ Every figure below is reproducible from a clean checkout with the commands in
 - **100% dual-blind semantic audit coverage**: all 175 catalog entries (3,378 registered
   theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 3,390
   audited declarations in total — carry a current, independent heterogeneous dual-blind
-  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **123**
-  `verified_faithful`, **52** `verified_with_caveats`, **0** `needs_revision`, and **0**
-  `stale`. All 52 `verified_with_caveats` entries carry structured Schema v2 `caveats`, and
+  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **100**
+  `verified_faithful`, **75** `verified_with_caveats`, **0** `needs_revision`, and **0**
+  `stale`. All 75 `verified_with_caveats` entries carry structured Schema v2 `caveats`, and
   all seven historical placeholder caveats have been upgraded to precise Schema v2
   physical-regime scope. Under the incremental watched-files freshness protocol, entries whose
   watched files did not change retain their prior valid anchor commits, while newly added and
@@ -187,7 +205,7 @@ Every figure below is reproducible from a clean checkout with the commands in
   [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 
 Physical idealizations are never hidden in prose: every premise-bearing structure (124 premise
-structures in `v0.17.0`) carries a same-file non-vacuity witness and a five-point
+structures in `v0.18.0`) carries a same-file non-vacuity witness and a five-point
 `## ModelAssumptions` docstring, catalogued in
 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md), with a Chinese mirror at
 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
@@ -228,14 +246,14 @@ Add `chemlib` to your Lake project. Until Reservoir indexes the package, pin it 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake package name** | `chemlib` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.17.0"` |
+| **Pinned revision** | `rev = "v0.18.0"` |
 | **Reservoir scope (future)** | once `@FormalChem/chemlib` is indexed, `scope = "FormalChem"` also resolves it |
 
 > Reservoir's daily crawler indexes a public, non-fork, OSI-licensed repository that has a
 > root `lakefile.toml` and `lake-manifest.json` and at least two GitHub stars. Tag publication
 > and downstream use do not wait on indexing — pin the Git URL and tag until the
 > [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib) page is live.
-For now, pin the Git URL and `rev = "v0.17.0"`, and reuse the precompiled build artifacts
+For now, pin the Git URL and `rev = "v0.18.0"`, and reuse the precompiled build artifacts
 with [`scripts/get_cache.py`](scripts/get_cache.py) instead of rebuilding from source.
 Indexing by the Reservoir crawler is still pending and is not assumed below.
 
@@ -248,7 +266,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.17.0"
+rev = "v0.18.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -260,7 +278,7 @@ Once `@FormalChem/chemlib` is indexed by Reservoir, the dependency may instead b
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.11.0"
+version = "0.18.0"
 ```
 
 ### Usage
@@ -325,7 +343,7 @@ records the L0–L3 derivation depth, primary theorem, and literature reference 
 git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build                         # builds the 191 Chemlib modules, zero warnings
+lake build                         # builds the 193 Chemlib modules, zero warnings
 bash scripts/check_examples.sh    # type-checks the 4 end-to-end Examples/ proofs
 lake lint                          # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 
@@ -335,19 +353,36 @@ python3 -B scripts/get_cache.py     # fetch and verify; supports --from-dir and 
 # Build the doc-gen4 API documentation locally:
 cd docs/build && lake exe cache get && lake build chemlib/ChemlibLint:docs
 
-# Full repository, axiom, migration-replay, assumption-ledger, and CI fault-injection checks:
+# Full repository, axiom, snapshot, assumption-ledger, and CI fault-injection checks
+# (runs standalone; no FormalChem checkout required):
 python3 -B -m pip install pyyaml
-git clone https://github.com/FormalChem/FormalChem.git .lake/origin
-python3 -B scripts/check_repo.py   # import closure, axiom profile, catalog and 0-stale audit replay
+python3 -B scripts/check_repo.py   # fixed snapshot, import closure, axiom profile, catalog and 0-stale audits
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/self_test_ci.py
+
+# Full cross-repository history replay (optional locally; blocking on matching PRs, monthly schedule, and v* release tags before release-cache):
+git clone https://github.com/FormalChem/FormalChem.git .lake/origin   # or set FORMALCHEM_ORIGIN
+python3 -B scripts/check_repo.py --with-origin
 ```
 
-`check_repo.py` replays the `v0.5.0` migration against a full-history checkout of
-`FormalChem/FormalChem` (either `.lake/origin`, a sibling `../FormalChem`, or any path
-set via `FORMALCHEM_ORIGIN`). `lake build` compiles the default `Chemlib` target only.
+`check_repo.py` runs standalone by default: it validates the fixed immutable snapshot
+[`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json) (including its protected
+digest anchors) together with all current audit records, with no `FormalChem/FormalChem`
+checkout required, though it still requires this repository's complete local Git history. Full
+cross-repository history replay against a full-history checkout of `FormalChem/FormalChem`
+(auto-detected from `.lake/origin`, a sibling `../FormalChem`, or any path set via
+`FORMALCHEM_ORIGIN`) runs only with `--with-origin`.
+[`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml) triggers it via
+`workflow_call`, on `pull_request` events touching `catalog/v05_*`,
+`scripts/{audit,kernel,check_repo}.py`, or
+`.github/workflows/{origin-replay,docs-and-release}.yml`, on the monthly `schedule`, and on
+`workflow_dispatch`; on `v*` tag pushes,
+[`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls it and blocks the
+`release-cache` job (GitHub Release and `.olean` cache publication, not the Pages
+documentation build) until the replay succeeds.
+`lake build` compiles the default `Chemlib` target only.
 The `lake lint` driver runs `batteries/runLinter` through the single import entry point
-`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 191 modules exactly
+`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 193 modules exactly
 once; `check_repo.py` asserts that this entry point covers every module with no omissions,
 extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part of
 `defaultTargets`, so downstream consumers of `chemlib` pay no extra build cost.
@@ -357,7 +392,7 @@ extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part 
 ## Governance and transparency
 
 - [`GOVERNANCE.md`](GOVERNANCE.md) — roles, ownership, and the seven promotion criteria into the core.
-- [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, API stability, semantic-versioning, and the axiom registry policy.
+- [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, the Audited Scientific Catalog and Full Lean Public API stability surfaces, semantic-versioning (including pre-1.0 MINOR/PATCH rules and deprecation aliases), verification modes, and the axiom registry policy.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute directly or promote from the open platform.
 - [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (175 catalog entries / 3,378 registered theorems + 12 `Foundations.Premises` declarations), with full caveats, incremental watched-files freshness anchors, and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses (124 premise structures), with a Chinese mirror at [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
