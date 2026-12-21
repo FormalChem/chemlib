@@ -27,19 +27,20 @@ def build_index():
         require(module.is_file(), f"missing import module: {key}")
         premises = sorted({row["fqn"] for row in structures
                            if Path(row["file"]).is_relative_to(path)})
-        meta = metadata.get(key, {})
-        review = reviews.get(key, {})
+        meta = metadata[key]
+        require(key in reviews, f"missing active audit record: {key}")
+        review = reviews[key]
         items.append({
             "id": key,
             "title": entry["title"],
             "domain": entry["domain"],
             "path": entry["path"],
             "import_module": ".".join(module.with_suffix("").parts),
-            "derivation_depth": meta.get("derivation_depth"),
-            "reference": meta.get("reference", entry.get("reference")),
-            "primary_theorem": meta.get("primary_theorem", entry.get("primary_theorem")),
-            "verdict": review.get("verdict"),
-            "caveats": review.get("caveats", meta.get("caveats_en", [])),
+            "derivation_depth": meta["derivation_depth"],
+            "reference": meta["reference"],
+            "primary_theorem": meta["primary_theorem"],
+            "verdict": review["verdict"],
+            "caveats": check_repo.active_caveats(key, meta, review),
             "premise_structures": premises,
             "declarations": declarations,
         })
@@ -56,7 +57,7 @@ def main():
     os.chdir(check_repo.ROOT)
     text = json.dumps(build_index(), ensure_ascii=False, indent=2) + "\n"
     data = text.encode("utf-8")
-    require(not check_repo.INTERNAL.search(text) and
+    require(not check_repo.INTERNAL.search(check_repo.SCIENCE.sub("", text)) and
             not any(re.search(pattern, data) for pattern in check_repo.REDACTIONS.values()),
             "index contains a non-public value")
     if args.check:

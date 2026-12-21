@@ -2,19 +2,23 @@
 
 > 双语镜像：[English](../SEMANTIC_AUDIT.md)
 
-本台账记录 `FormalChem/chemlib` 全部 **175 条 proved 目录条目**（3,410 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
+<!-- generated:coverage:begin -->
+本台账记录 `FormalChem/chemlib` 全部 **175 条 proved 目录条目**（3,378 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
+
+## 覆盖摘要
+
+- **已审目录条目**：**175 / 175（100%）**——**100** 条 `verified_faithful`、**75** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
+- **已审声明总数**：**3,390**（3,378 条目录定理 + 12 条共享基础前提声明）
+<!-- generated:coverage:end -->
+
 所有 `v0.5.0` 至 `v0.10.0` 历史记录（锚定至 `4e6c6f4b`）均在下方逐字保留；本次 `v0.11.0` 记录（3 个整模块晋升桥梁、8 个新增可组合核心模块、2 个升级物理模块、3 条传递依赖复审锚定至 `497cdd1b`，另 7 条历史适用边界精细化复审锚定至 `7f8ee8e2`）均完整覆盖传递内部导入闭包、`lakefile.toml` 与 Schema v2 caveats/provenance。监听文件未发生变动的条目按文件新鲜度协议沿用其原有有效锚定提交。
 
-## 覆盖摘要（`v0.16.0`）
-
-- **最新锚定提交**：`1e67fcfc0fee8e2777ce997646765a3a7f3804fc`
+- **v0.16.0 锚定提交**：`1e67fcfc0fee8e2777ce997646765a3a7f3804fc`
 - **上一版本锚点（`v0.10.0`）**：`4e6c6f4bbe86c459a0bca7c880b5a71cd97a9c90`
 - **迁移根提交（`v0.5.0`）**：`696e092a6e8635726713ac25f0e589c747c655e6`（溯源 `FormalChem/FormalChem@a6f0e4470e54b9083764becb2a1c4a9040cddfb7`，合入于 `2bba3ddb9f57c41160c17241b1bb4ba2137c9399`）
 - **模块映射表 SHA-256**（`catalog/v05_module_map.json`）：`878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7`
 - **FQN 映射表 SHA-256**（`catalog/v05_fqn_map.json`）：`693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce`
-- **已审目录条目**：**175 / 175（100%）**——**123** 条 `verified_faithful`、**52** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
-- **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**3,422**（3,410 条目录定理 + 12 条共享基础前提声明）
 
 ## 审计记录
 
