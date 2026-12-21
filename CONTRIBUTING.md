@@ -5,7 +5,7 @@
 modules**, composed of:
 
 - **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**3,378 kernel-verified theorems**). Those entries cover **184 `.lean` files**: 174
+  (**3,338 kernel-verified theorems**). Those entries cover **184 `.lean` files**: 174
   single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
@@ -48,7 +48,10 @@ An external contributor prepares a clean module and a clear pull request. You ar
   [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)). If the theorems state their
   hypotheses directly as explicit scalar or predicate assumptions, put those hypotheses in the
   theorem signatures or reuse [`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
-  instead of adding a boilerplate `ModelAssumptions` wrapper.
+  instead of adding a boilerplate `ModelAssumptions` wrapper. The current library contains
+  **97** premise structures (**42** locally or cross-repo consumed `ModelAssumptions`
+  structures and **55** domain-named structures, all with non-empty witnesses, with **0**
+  unconsumed boilerplate shells remaining).
 - **Lint coverage.** Run `python3 -B scripts/new_module.py --sync-lintall` to update
   [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean). Alternatively, start from a
   generated skeleton with the full command:
