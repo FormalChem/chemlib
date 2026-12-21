@@ -25,10 +25,8 @@ The statements cover finite probability vectors and normed real vector spaces of
 or infinite dimension; measure-theoretic versions and non-convex potentials are outside the
 model.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `w`, `x`, `w_nonneg`, `w_sum`; no
-  parent).
 - **Physical idealizations**: A convex scalar potential is evaluated on a mixture of finitely many
   states.
 - **Validity regime**: Nonnegative dimensionless weights sum to one and Jensen’s bound uses
@@ -46,15 +44,6 @@ noncomputable section
 open Set
 
 variable {ι : Type*} [Fintype ι]
-
-/-- Finite probability weights over `ι`. -/
-structure ModelAssumptions (ι : Type*) [Fintype ι] where
-  /-- Probability weight of each composition state. -/
-  w : ι → ℝ
-  /-- Composition state assigned to each index. -/
-  x : ι → ℝ
-  w_nonneg : ∀ i, 0 ≤ w i
-  w_sum : ∑ i, w i = 1
 
 /-- Convex Jensen inequality for a finite probability vector, a convex potential on a real
 normed vector space and the mean composition. -/
@@ -230,16 +219,6 @@ theorem convex_sq : ConvexOn ℝ univ (fun x : ℝ => x ^ 2) := by
   simp only [smul_eq_mul]
   nlinarith [sq_nonneg (a * x - b * y), mul_nonneg ha hb, sq_nonneg (x - y)]
 
-theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
-    0 < ∑ i, M.w i ∧ (∑ i, M.w i * M.x i) ^ 2 ≤ ∑ i, M.w i * (M.x i) ^ 2 := by
-  refine ⟨by rw [M.w_sum]; norm_num, ?_⟩
-  have h := jensen (E := ℝ) (s := Set.univ) (f := fun x : ℝ => x ^ 2) convex_sq
-    M.w M.x M.w_nonneg M.w_sum (fun i => Set.mem_univ _)
-  simpa [smul_eq_mul] using h
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) :=
-  ⟨⟨fun _ => 1, fun _ => 0, fun _ => zero_le_one, by simp⟩⟩
 
 end Chemlib.Foundations.JensenConvexity

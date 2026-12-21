@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Chemlib.Foundations.Units
 import Chemlib.StatisticalMechanics.Equipartition
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -76,13 +75,11 @@ upper bound that is approached only well above the characteristic temperature.
 The formal development covers independent harmonic oscillators at a common
 temperature and the Debye acoustic spectrum. It excludes anharmonicity,
 electronic contributions and the detailed quantum freezing of individual modes,
-which enters only through the limiting behaviour proved above. The bridge theorem
-`modelAssumptions_bridge` relates the fields of `ModelAssumptions` to the
-classical energy, its derivative and the quantum upper bound.
+which enters only through the limiting behaviour proved above.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity:** `T` (K) and `kB` (J·K⁻¹) are positive inherited constants.
+- **Dimensions and positivity:** `T` (K) and `kB` (J·K⁻¹) are positive.
   `atoms` (dimensionless count) and characteristic Einstein temperature `theta` (K) are strictly
   positive.
 - **Model choices:** Three-dimensional harmonic crystal modeled by classical equipartition and
@@ -95,14 +92,9 @@ classical energy, its derivative and the quantum upper bound.
   so the high-temperature limit `molarEinstein_tendsto_dulongPetit` fails (and `theta > 0` is a
   hypothesis of `molarEinstein_lt_dulongPetit`), whereas `dulongPetit_molar_heat_capacity` still
   holds for any T > 0.
-- **Premise structure:** `ModelAssumptions` has four local fields (`atoms`, `atoms_pos`,
-  `theta`, `theta_pos`), plus four inherited fields from `PositiveTemperature` and
-  `BoltzmannConstant`.
 -/
 
 namespace Chemlib.MaterialsAndSolidState.DulongPetit
-
-open Chemlib.Foundations.Premises (PositiveTemperature BoltzmannConstant)
 
 noncomputable section
 
@@ -172,17 +164,6 @@ single-mode heat capacity, with `n = N_A` so that the density integrates to `3 N
 def debyeMolarHeatCapacity (kB thetaD T : ℝ) : ℝ :=
   ∫ theta in (0 : ℝ)..thetaD,
     debyeDensity avogadroConstant.value thetaD theta * modeHeatCapacity kB theta T
-
-/-- A crystal of `atoms` independent three-dimensional harmonic oscillators with
-Boltzmann constant `kB`, a characteristic temperature `theta` for the quantum
-correction, and a working temperature `T`. -/
-structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
-  /-- Number of atoms in the sample. -/
-  atoms : ℝ
-  atoms_pos : 0 < atoms
-  /-- Characteristic (Einstein) temperature of the vibrational modes. -/
-  theta : ℝ
-  theta_pos : 0 < theta
 
 /-! ## The classical value from the phase-space integral -/
 
@@ -892,59 +873,6 @@ theorem debyeMolarHeatCapacity_cubic {thetaD : ℝ} (hD : 0 < thetaD) :
     12 * Real.pi ^ 4 / 5 * gasConstant.value by ring] at h
   simpa only [Function.comp_def, mul_div_cancel_right₀ _ hD.ne'] using h
 
-/-! ## The model assumptions -/
-
-/-- The assumptions are satisfiable: one atom, unit constants, unit temperature. -/
-private def sampleModel : ModelAssumptions where
-  atoms := 1
-  atoms_pos := one_pos
-  kB := 1
-  kB_pos := one_pos
-  theta := 1
-  theta_pos := one_pos
-  T := 1
-  T_pos := one_pos
-
-/-- The model assumptions jointly give the classical energy `3 N k_B T` of the sample, its
-strict positivity, its temperature derivative `3 N k_B`, the quantum heat capacity below
-the classical value `3 N_A k_B`, and a positive Einstein factor at the working
-temperature. Every field of the structure is consumed. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    classicalEnergy M.atoms M.kB M.T = 3 * M.atoms * M.kB * M.T ∧
-      0 < classicalEnergy M.atoms M.kB M.T ∧
-      HasDerivAt (fun s : ℝ => classicalEnergy M.atoms M.kB s) (3 * M.atoms * M.kB) M.T ∧
-      molarEinsteinHeatCapacity M.kB M.theta M.T < 3 * avogadroConstant.value * M.kB ∧
-      0 < einsteinFactor (M.theta / M.T) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · unfold classicalEnergy
-    rw [oscillatorEnergy_eq M.kB_pos M.T_pos]
-    ring
-  · unfold classicalEnergy
-    rw [oscillatorEnergy_eq M.kB_pos M.T_pos]
-    have := M.atoms_pos
-    have := M.kB_pos
-    have := M.T_pos
-    positivity
-  · have hlin : HasDerivAt (fun s : ℝ => 3 * M.atoms * M.kB * s)
-        (3 * M.atoms * M.kB) M.T := by
-      simpa using HasDerivAt.const_mul (3 * M.atoms * M.kB) (hasDerivAt_id M.T)
-    refine HasDerivAt.congr_of_eventuallyEq hlin ?_
-    filter_upwards [lt_mem_nhds M.T_pos] with s hs
-    unfold classicalEnergy
-    rw [oscillatorEnergy_eq M.kB_pos hs]
-    ring
-  · have h := modeHeatCapacity_lt_classical M.kB_pos M.theta_pos M.T_pos
-    have hpos : 0 < 3 * avogadroConstant.value := by
-      have := avogadroConstant_pos
-      linarith
-    have hmul := mul_lt_mul_of_pos_left h hpos
-    unfold molarEinsteinHeatCapacity einsteinHeatCapacity
-    nlinarith [hmul]
-  · exact einsteinFactor_pos (div_pos M.theta_pos M.T_pos)
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨sampleModel⟩
 
 end Chemlib.MaterialsAndSolidState.DulongPetit

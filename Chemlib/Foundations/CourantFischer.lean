@@ -21,10 +21,8 @@ The derivative in a complex vector space is taken along real lines.
 
 Reference: Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Chapter 4.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `matrix`, `hermitian`, `state`,
-  `nonzero`; no parent).
 - **Physical idealizations**: A Hermitian matrix represents a finite-dimensional observable.
 - **Validity regime**: Use nonzero trial vectors for the Rayleigh quotient. Spectral indices are
   dimensionless and start at zero.
@@ -383,28 +381,5 @@ theorem stationary_values_eq_spectrum :
     have hx := (sortedBasis hA).orthonormal.ne_zero k
     have hr := basis_eigen hA k
     exact ⟨_, hx, rayleigh_at_eigenvector hx hr, (rayleigh_stationary_iff hA hx).mpr ⟨_, hr⟩⟩
-
-/-- Data for a finite Hermitian problem with a specified nonzero state. -/
-structure ModelAssumptions (K n : Type*) [RCLike K] [Fintype n] where
-  /-- Hermitian matrix defining the Rayleigh quotient. -/
-  matrix : Matrix n n K
-  hermitian : matrix.IsHermitian
-  /-- Nonzero trial vector. -/
-  state : EuclideanSpace K n
-  nonzero : state ≠ 0
-
-/-- Specialize the stationary-point characterization to the supplied model. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions K n) :
-    (∀ v : E n, HasDerivAt (fun t : ℝ => rayleigh M.matrix (M.state + (t : K) • v)) 0 0) ↔
-    ∃ r : ℝ, M.matrix.toEuclideanLin M.state = (r : K) • M.state :=
-  rayleigh_stationary_iff M.hermitian M.nonzero
-
-end Chemlib.Foundations.CourantFischer
-
-namespace Chemlib.Foundations.CourantFischer
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℝ Unit) := by
-  refine ⟨⟨1, Matrix.isHermitian_one, PiLp.single 2 () (1 : ℝ), ?_⟩⟩
-  exact fun h => one_ne_zero ((PiLp.single_eq_zero_iff 2 ()).mp h)
 
 end Chemlib.Foundations.CourantFischer

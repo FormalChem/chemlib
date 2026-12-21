@@ -25,10 +25,8 @@ can be included separately in the classical term table.
 
 Reference: H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `low`, `high`, `forceField`,
-  `consistent`; no parent).
 - **Physical idealizations**: Each energy term belongs to the quantum region, environment or
   boundary exactly once.
 - **Validity regime**: All energies refer to one geometry and scale. The low level agrees with the
@@ -197,30 +195,6 @@ theorem link_atom_residual {L : Type*} [Fintype L] (low : Q ⊕ (M ⊕ B) → �
     Sum.elim_inl, Sum.elim_inr, Finset.sum_sub_distrib]
   ring
 
-/-- Independent force-field evaluations agree termwise on environment and mixed
-supports with the low-level whole-system calculation at the chosen geometry. -/
-structure ModelAssumptions (Q M B : Type*) where
-  /-- Low-level energies on all three groups of terms. -/
-  low : Q ⊕ (M ⊕ B) → ℝ
-  /-- High-level energies within the quantum region. -/
-  high : Q → ℝ
-  /-- Force-field energies for environment and interface terms. -/
-  forceField : M ⊕ B → ℝ
-  consistent : ∀ t, low (.inr t) = forceField t
-
-example : Nonempty (ModelAssumptions Unit Unit Unit) :=
-  ⟨⟨fun _ => 1, fun _ => 3, fun _ => 1, fun _ => rfl⟩⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions Q M B) :
-    subtractiveEnergy m.low m.high (fun i => m.low (.inl i)) =
-      additiveEnergy m.high (fun j => m.forceField (.inl j))
-        (fun b => m.forceField (.inr b)) := by
-  rw [subtractive_replaces_quantum_region, additive_partition]
-  simp only [m.consistent]
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit Unit) :=
-  ⟨⟨fun _ => 1, fun _ => 3, fun _ => 1, fun _ => rfl⟩⟩
 
 end Chemlib.ComputationalChemistry.QMMMEnergyPartitioning

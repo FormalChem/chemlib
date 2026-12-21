@@ -21,31 +21,29 @@ when using the forward continuation and stability predicates from Dynamics.Flow.
 Reference: Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations,
 Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.
 
-## ModelAssumptions
+## Physical scope
 
 - **Dimensions and positivity**: Purely mathematical scalar ODE interface with no built-in physical
   constants or positivity fields: state `a` and domain `D ⊆ ℝ` carry an arbitrary state unit `[x]`,
   time `t` carries `[t]`, `f : ℝ → ℝ` carries `[x]·[t]⁻¹`, and linearization slope `d` carries
-  `[t]⁻¹`, subject to `interiorPoint`, `continuousField`, `equilibrium`, `linearization`, and
-  `simple : d ≠ 0`.
+  `[t]⁻¹`, with `D ∈ 𝓝 a`, `ContinuousOn f D`, `f a = 0`, `HasDerivAt f d a`, and `d ≠ 0`.
 - **Model choices**: Autonomous one-dimensional ODE `dx/dt = f(x)` on real time intervals
   (`SolvesOn`), lifted to one-coordinate flows (`scalarField`) to connect with `Dynamics.Flow`.
   Phase-line uniqueness and monotonicity assume `C¹` regularity (`ContDiffOn ℝ 1 f D`) on a convex
-  domain `D`, while local stability assumes an interior hyperbolic rest point (`ModelAssumptions`),
+  domain `D`, while local stability assumes an interior hyperbolic rest point,
   excluding non-autonomous forcing, delays, and multi-dimensional phase spaces.
 - **Validity window**: No independent dimensionless parameter exists in this module because the
   theorems are qualitative and local; exponential decay and forward continuation
   (`local_exponential_estimate`, `nearby_forward_existence`, `asymptoticallyStable_of_deriv_neg`)
   hold within an unspecified positive radius `r > 0` around `a` determined by continuity of
   `dslope f a`.
-- **Failure modes**: If `simple : d ≠ 0` fails (non-hyperbolic rest point `d = 0`),
-  `simple_zero_isolated`, `asymptoticallyStable_iff_deriv_neg`, and `modelAssumptions_bridge` fail;
-  without `C¹` regularity on a convex domain, uniqueness (`trajectories_eqOn_of_meet`) and
+- **Failure modes**: If `d = 0`,
+  `simple_zero_isolated` and `asymptoticallyStable_iff_deriv_neg` can fail.
+  Without `C¹` regularity on a convex domain, uniqueness (`trajectories_eqOn_of_meet`) and
   `orbit_trichotomy` can fail. Without `C¹` regularity, `local_exponential_estimate` and
-  `lyapunovStable_of_deriv_neg` still hold from `f a = 0`, `HasDerivAt f d a`, and `d < 0`; without
-  `ModelAssumptions`, `forwardSegment_iff` holds unconditionally and `orbit_monotone_or_antitone` /
-  `periodic_trajectory_constant` still hold for any `C¹` field regardless of simple zeros.
-- **Prerequisite structure**: `ModelAssumptions` (5 local fields, `: Prop`; `no parent`).
+  `lyapunovStable_of_deriv_neg` still hold from `f a = 0`, `HasDerivAt f d a`, and `d < 0`.
+  `forwardSegment_iff` holds unconditionally. On a convex domain, `orbit_monotone_or_antitone` and
+  `periodic_trajectory_constant` hold for any `C¹` field regardless of simple zeros.
 -/
 
 namespace Chemlib.Dynamics.ScalarFlows
@@ -479,29 +477,5 @@ theorem asymptoticallyStable_iff_deriv_neg {D : Set ℝ} {f : ℝ → ℝ} {a d 
   have hseg := forwardSegment_iff.mpr ⟨rfl, hx⟩
   simpa only [coord_dist] using
     (hs (fun _ => x 0) hz (by rw [coord_dist]; exact h0.1) T hT _ hseg t ht).2
-
-/-- Local physical hypotheses for a simple rest point on the phase line. -/
-structure ModelAssumptions (D : Set ℝ) (f : ℝ → ℝ) (a d : ℝ) : Prop where
-  interiorPoint : D ∈ 𝓝 a
-  continuousField : ContinuousOn f D
-  equilibrium : f a = 0
-  linearization : HasDerivAt f d a
-  simple : d ≠ 0
-
-/-- The model gives an isolated rest point and its forward stability classification. -/
-theorem modelAssumptions_bridge {D : Set ℝ} {f : ℝ → ℝ} {a d : ℝ}
-    (h : ModelAssumptions D f a d) :
-    (∀ᶠ z in 𝓝[≠] a, f z ≠ 0) ∧
-      (LocallyAsymptoticallyStableWithin {z : Unit → ℝ | z () ∈ D}
-        (scalarField f) (fun _ => a) ↔ d < 0) :=
-  ⟨simple_zero_isolated h.equilibrium h.linearization h.simple,
-   asymptoticallyStable_iff_deriv_neg h.interiorPoint h.continuousField h.equilibrium
-     h.linearization h.simple⟩
-
-private theorem linear_model : ModelAssumptions univ (id : ℝ → ℝ) 0 1 :=
-  ⟨univ_mem, continuous_id.continuousOn, rfl, hasDerivAt_id 0, one_ne_zero⟩
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions univ (id : ℝ → ℝ) 0 1) :=
-  ⟨linear_model⟩
 
 end Chemlib.Dynamics.ScalarFlows

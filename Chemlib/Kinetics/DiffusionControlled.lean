@@ -20,15 +20,12 @@ The finite surface reactivity uses the Collins-Kimball radiation condition.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Contact radius `radius` (`m`, `radius_pos : 0 < radius`), constant
-  relative diffusivity `diffusion` (`m²·s⁻¹`, `diffusion_pos : 0 < diffusion`), far-field bulk
-  concentration `bulkConcentration` (`m⁻³` or `mol·m⁻³`, `bulk_pos : 0 < bulkConcentration`),
-  surface reactivity `reactivity` (`m·s⁻¹`, `reactivity_nonneg : 0 ≤ reactivity`), concentration
-  and exterior radial-slope fields `concentration slope : ℝ → ℝ`, together with steady exterior
-  conservation `exterior : SteadyExterior radius bulkConcentration concentration slope` and the
-  radiation boundary condition
-  `boundary : RadiationBoundary radius diffusion reactivity concentration slope`. The
-  independent-increments theorems additionally use sphere radius `a` (`m`), viscosity `η` (`Pa·s`),
+- **Dimensions and positivity**: Contact radius `R` (`m`, `0 < R`), constant relative diffusivity
+  `D` (`m²·s⁻¹`, `0 < D`), far-field concentration `bulk` (`m⁻³` or `mol·m⁻³`, `0 < bulk`),
+  surface reactivity `κ` (`m·s⁻¹`, `0 ≤ κ`), concentration and exterior radial-slope fields
+  `c g : ℝ → ℝ`, together with `SteadyExterior R bulk c g` and the radiation boundary condition
+  `RadiationBoundary R D κ c g`. The independent-increments theorems additionally use sphere
+  radius `a` (`m`), viscosity `η` (`Pa·s`),
   thermal energy `kT` (`J`), and elapsed time `t` (`s`).
 - **Model choices**: Models steady spherically symmetric exterior Fick diffusion (`SteadyExterior`)
   in a stagnant, isotropic continuum with constant diffusivity and no intermolecular interaction
@@ -44,23 +41,22 @@ The finite surface reactivity uses the Collins-Kimball radiation condition.
   `κ * R / D ≪ 1` approaches the reaction-controlled surface limit `4 * π * R ^ 2 * κ`
   (`reactionControlled_limit`), whereas `κ * R / D ≫ 1` approaches the Smoluchowski diffusion limit
   `4 * π * R * D` (`diffusionControlled_limit`).
-- **Failure modes**: Dropping `radius_pos` (`R ≤ 0`) removes the hypothesis of
+- **Failure modes**: Dropping `hR` (`R ≤ 0`) removes the hypothesis of
   `exterior_concentration`, `exterior_solution_exists`, `absorbing_concentration`,
-  `smoluchowski_rate`, and `collinsKimball_rate`; setting `bulkConcentration = 0` removes
-  `hb : 0 < bulk` from `smoluchowski_rate`, `collinsKimball_rate`, and `modelAssumptions_bridge`
-  (evaluating `uptakeRate` via Lean's `x / 0 = 0`); and violating `diffusion_pos` or
-  `reactivity_nonneg` allows `D + κ * R ≤ 0`, breaking `radiation_surfaceConcentration`,
+  `smoluchowski_rate`, and `collinsKimball_rate`; setting `bulk = 0` removes
+  `hb : 0 < bulk` from `smoluchowski_rate` and `collinsKimball_rate`
+  (evaluating `uptakeRate` via Lean's `x / 0 = 0`); and violating `hD` or
+  `hκ` allows `D + κ * R ≤ 0`, breaking `radiation_surfaceConcentration`,
   `collinsKimball_rate`, and `encounter_captureProbability`. Non-steady profiles,
   position-dependent diffusivity, or correlated particle motion violate `SteadyExterior` or
-  `IndepFun`. Outside `ModelAssumptions` and the radiation-boundary regime,
+  `IndepFun`. Outside the radiation-boundary regime,
   `radialCurrent_constant` holds for any `SteadyExterior` solution without positivity of `R`, `D`,
   or `bulk`; `exterior_solution_exists` requires only `0 < R`, while `exterior_concentration`
   requires `SteadyExterior R bulk c g`, `0 < R`, and `R ≤ r`; `absorbing_concentration` and
   `absorbing_flux` additionally require `c R = 0` (holding for arbitrary real `D` and `bulk`, with
   `smoluchowski_rate` adding `0 < bulk` at `r = R`); and `relativeDiffusivity_add` holds for any
   square-integrable independent variables at any real `t` without assuming Stokes drag.
-- **Prerequisite structure**: `ModelAssumptions` (12 local fields; no parent; depends on predicate
-  structure `SteadyExterior`, 3 local fields, no parent).
+- **Prerequisite structure**: `SteadyExterior` (3 local fields, no parent).
 -/
 
 namespace Chemlib.Kinetics.DiffusionControlled
@@ -267,44 +263,6 @@ theorem diffusionControlled_limit (hR : 0 < R) (hD : 0 < D) (hb : 0 < bulk) :
   ring
 
 end Limits
-
-/-- Physical parameters and a steady concentration field for a partially absorbing sphere. -/
-structure ModelAssumptions where
-  /-- Contact radius. -/
-  radius : ℝ
-  /-- Relative diffusion coefficient. -/
-  diffusion : ℝ
-  /-- Far-field concentration. -/
-  bulkConcentration : ℝ
-  /-- Surface reactivity. -/
-  reactivity : ℝ
-  /-- Concentration as a function of radial distance. -/
-  concentration : ℝ → ℝ
-  /-- Radial derivative profile of the concentration. -/
-  slope : ℝ → ℝ
-  radius_pos : 0 < radius
-  diffusion_pos : 0 < diffusion
-  bulk_pos : 0 < bulkConcentration
-  reactivity_nonneg : 0 ≤ reactivity
-  exterior : SteadyExterior radius bulkConcentration concentration slope
-  boundary : RadiationBoundary radius diffusion reactivity concentration slope
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    uptakeRate m.radius m.diffusion m.bulkConcentration m.slope =
-      (4 * Real.pi * m.radius * m.diffusion) *
-        (m.reactivity * m.radius / (m.diffusion + m.reactivity * m.radius)) :=
-  collinsKimball_rate m.exterior m.radius_pos m.diffusion_pos
-      m.bulk_pos m.reactivity_nonneg m.boundary
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨{ radius := 1, diffusion := 1, bulkConcentration := 2, reactivity := 1
-            concentration := fun x => 2 - 1 / x, slope := fun x => 1 / x ^ 2
-            radius_pos := zero_lt_one, diffusion_pos := zero_lt_one
-            bulk_pos := by norm_num
-            reactivity_nonneg := zero_le_one
-            exterior := exterior_solution_exists zero_lt_one 1
-            boundary := ?_ }⟩
-  norm_num [RadiationBoundary]
 
 theorem steadyExterior_witness :
     SteadyExterior 1 2 (fun x => 2 - 1 / x) (fun x => 1 / x ^ 2) :=

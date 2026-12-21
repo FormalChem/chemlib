@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic
@@ -25,10 +24,10 @@ the barrier (`ΔG‡_X < ΔG‡_H`) and a negative product raises it. The model 
 in one solvent: meta/para additivity holds only to first order, and steric and through-space
 effects are excluded.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive inherited constants.
-  `Kref` is the strictly positive reference rate or equilibrium constant (carrying the units of
+- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive constants.
+  `kh` is the strictly positive reference rate or equilibrium constant (carrying the units of
   the measured rate or equilibrium constant), while `rho` and `sigma` are dimensionless real
   parameters.
 - **Model choices:** Empirical linear free-energy correlation
@@ -40,28 +39,14 @@ effects are excluded.
   log rate ratio in sigma. The algebraic identities `rateRatio_pos` and `hammett_relation` still
   hold for all real `rho` and `sigma`, and `rateRatio_zero` gives ratio `1` at `sigma = 0` for
   all real `rho`.
-- **Premise structure:** `ModelAssumptions` has four local fields (`rho`, `sigma`, `Kref`,
-  `Kref_pos`), plus four inherited fields from `ThermalState`.
 -/
 
 namespace Chemlib.OrganicAndInorganic.HammettEquation
-
-open Chemlib.Foundations.Premises (ThermalState)
 
 noncomputable section
 
 /-- Base-ten logarithm as a real-valued function. -/
 noncomputable def log10 (x : ℝ) : ℝ := Real.log x / Real.log 10
-
-/-- Sensitivity parameters of one reaction series at fixed temperature. -/
-structure ModelAssumptions extends ThermalState where
-  /-- Reaction sensitivity to substitution. -/
-  rho : ℝ
-  /-- Substituent constant. -/
-  sigma : ℝ
-  /-- Reference equilibrium constant. -/
-  Kref : ℝ
-  Kref_pos : 0 < Kref
 
 /-- Rate ratio relative to the reference substituent, `k / k₀ = 10 ^ (ρ σ)`. -/
 noncomputable def rateRatio (rho sigma : ℝ) : ℝ := Real.exp (Real.log 10 * rho * sigma)
@@ -198,37 +183,6 @@ theorem rateRatio_add (rho sigma₁ sigma₂ : ℝ) :
   rw [← Real.exp_add]
   ring_nf
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < rateRatio M.rho M.sigma ∧
-      log10 (rateRatio M.rho M.sigma) = M.rho * M.sigma ∧
-      (log10 (M.Kref * rateRatio M.rho M.sigma / M.Kref) = M.rho * M.sigma ↔
-        freeEnergyDifference M.R M.T (M.Kref * rateRatio M.rho M.sigma) M.Kref =
-          deltaG M.R M.T M.rho M.sigma) ∧
-      (deltaG M.R M.T M.rho M.sigma < 0 ↔ 0 < M.rho * M.sigma) := by
-  refine ⟨rateRatio_pos _ _, hammett_relation _ _, ?_, barrier_lowered_iff M.R_pos M.T_pos⟩
-  exact hammett_iff_freeEnergy M.R_pos M.T_pos
-    (mul_pos M.Kref_pos (rateRatio_pos _ _)) M.Kref_pos
-
 end
-
-/-- Unit sensitivity and substituent constant give a tenfold rate increase. -/
-theorem nontrivial_modelAssumptions_witness :
-    ∃ M : ModelAssumptions, M.sigma ≠ 0 ∧ rateRatio M.rho M.sigma = 10 ∧
-      deltaG M.R M.T M.rho M.sigma < 0 := by
-  let M : ModelAssumptions := {
-    rho := 1
-    sigma := 1
-    R := 1
-    R_pos := zero_lt_one
-    T := 1
-    T_pos := zero_lt_one
-    Kref := 1
-    Kref_pos := zero_lt_one }
-  refine ⟨M, one_ne_zero, ?_, (barrier_lowered_iff M.R_pos M.T_pos).mpr ?_⟩
-  · simp [M, rateRatio, Real.exp_log (by norm_num : (0 : ℝ) < 10)]
-  · exact mul_pos one_pos one_pos
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  nontrivial_modelAssumptions_witness.elim fun M _ => ⟨M⟩
 
 end Chemlib.OrganicAndInorganic.HammettEquation

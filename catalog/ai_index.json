@@ -2,7 +2,7 @@
   "schema_version": 1,
   "package": "chemlib",
   "entries_count": 175,
-  "declarations_count": 3378,
+  "declarations_count": 3338,
   "entries": [
     {
       "id": "CORE-META-01",
@@ -161,10 +161,8 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); BIPM, The International System of Units (SI), 9th ed. (2019).",
       "primary_theorem": "Chemlib.Foundations.DimensionalLaws.idealGas_iff",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "The dimensional types do not encode every scalar physical precondition: ideal-gas molar cancellation requires nonzero amount, and physical Nernst evaluation requires positive electron count and reaction quotient; outside those physical domains the real-valued formulas inherit Lean's totalized division and logarithm."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.DimensionalLaws.idealGas_iff",
@@ -942,9 +940,7 @@
       "primary_theorem": "Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_RT_mul_sum_log",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Thermodynamics.IdealSolutionMixing.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Thermodynamics.IdealSolutionMixing.moleFraction_pos",
         "Chemlib.Thermodynamics.IdealSolutionMixing.sum_moleFraction_eq_one",
@@ -971,7 +967,6 @@
         "Chemlib.Thermodynamics.IdealSolutionMixing.volumeMixing_eq_zero_of_extensive",
         "Chemlib.Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium",
         "Chemlib.Thermodynamics.IdealSolutionMixing.firstPrinciples_idealSolution_witness",
-        "Chemlib.Thermodynamics.IdealSolutionMixing.modelAssumptions_nonempty",
         "Chemlib.Thermodynamics.IdealSolutionMixing.entropyMixing_single",
         "Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_single",
         "Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_anti_temp",
@@ -1093,10 +1088,8 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Langmuir, J. Am. Chem. Soc. 38 (1916), 2221-2295; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Homogeneous, non-interacting single-site adsorption at isothermal equilibrium with positive rate constants and ideal-gas chemical potential, excluding lateral interactions, multilayer uptake, and surface heterogeneity."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [
         "Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.ModelAssumptions"
       ],
@@ -1308,14 +1301,9 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Hammett, Chem. Rev. 17 (1935), 125-136; Lowry and Richardson, Mechanism and Theory in Organic Chemistry, 3rd ed. (1987).",
       "primary_theorem": "Chemlib.OrganicAndInorganic.HammettEquation.hammett_relation",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Empirical linear free-energy relation for a single reaction series in one solvent at fixed temperature with conserved mechanism; rho and sigma are free real parameters not derived from electronic structure, and steric, ortho, and through-space effects are excluded.",
-        "rateRatio_add is exact model-internal multiplicativity of 10^(rho*sigma) rather than a derivation of empirical meta/para substituent additivity, and no small-magnitude cutoff on |rho*sigma| is formalized."
-      ],
-      "premise_structures": [
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions"
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.OrganicAndInorganic.HammettEquation.log10_exp",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_pos",
@@ -1331,10 +1319,7 @@
         "Chemlib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_neg_iff",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti",
-        "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_add",
-        "Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty",
-        "Chemlib.OrganicAndInorganic.HammettEquation.nontrivial_modelAssumptions_witness",
-        "Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_bridge"
+        "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_add"
       ]
     },
     {
@@ -1418,9 +1403,7 @@
       "primary_theorem": "Chemlib.Foundations.JensenConvexity.jensen",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.JensenConvexity.jensen",
         "Chemlib.Foundations.JensenConvexity.secant_bound",
@@ -1436,8 +1419,7 @@
         "Chemlib.Foundations.JensenConvexity.convex_add_linear",
         "Chemlib.Foundations.JensenConvexity.convex_sum",
         "Chemlib.Foundations.JensenConvexity.convex_max",
-        "Chemlib.Foundations.JensenConvexity.convex_sq",
-        "Chemlib.Foundations.JensenConvexity.modelAssumptions_nonempty"
+        "Chemlib.Foundations.JensenConvexity.convex_sq"
       ]
     },
     {
@@ -1615,9 +1597,7 @@
       "primary_theorem": "Chemlib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Composition.StoichiometricMonoid.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Composition.StoichiometricMonoid.netOfComplex_add",
         "Chemlib.Composition.StoichiometricMonoid.netOfComplex_injective",
@@ -1633,8 +1613,7 @@
         "Chemlib.Composition.StoichiometricMonoid.elementCount_neg",
         "Chemlib.Composition.StoichiometricMonoid.reactionBalanced_iff",
         "Chemlib.Composition.StoichiometricMonoid.reactionBalanced_compose",
-        "Chemlib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced",
-        "Chemlib.Composition.StoichiometricMonoid.modelAssumptions_nonempty"
+        "Chemlib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced"
       ]
     },
     {
@@ -1678,7 +1657,8 @@
       "primary_theorem": "Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Identifiability and non-uniqueness results concern a finite collection of reduced kinetic mechanisms under ideal kinetic control; tolerance-based collisions compare specified benchmark points and do not cover arbitrary reaction networks or mass-transport-coupled kinetics."
+        "Finite-point collision theorems (CollisionWithin, approx_*_collision, cardinal_tafel_non_identifiable, localTafelSlope_not_unique_within_eps) allow the two mechanism witnesses to be evaluated at different overpotentials; equality of current curves at a common (c, eta) is established only for the reversible Volmer-Heyrovsky duality pair.",
+        "A few registered theorem signatures carry unused hypotheses (such as _hη2/_hr in consistent_window_*, _hc in frumkinVT_nonneg_g_alpha_bounds, and _hε in tafel_120_from_volmer_assumptions); these do not create vacuous premises."
       ],
       "premise_structures": [
         "Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ECParams",
@@ -2029,9 +2009,7 @@
       "primary_theorem": "Chemlib.Composition.PetriNet.fires_stateEquation",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Composition.PetriNet.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Composition.PetriNet.enabled_iff_input_le",
         "Chemlib.Composition.PetriNet.fire_state",
@@ -2048,8 +2026,6 @@
         "Chemlib.Composition.PetriNet.reaction_enabled_iff",
         "Chemlib.Composition.PetriNet.reaction_incidence_column",
         "Chemlib.Composition.PetriNet.reaction_reachable_mem_stoichSubspace",
-        "Chemlib.Composition.PetriNet.modelAssumptions_nonempty",
-        "Chemlib.Composition.PetriNet.nontrivial_modelAssumptions_witness",
         "Chemlib.Composition.PetriNet.nontrivial_firing_witness",
         "Chemlib.Composition.PetriNet.stateEquation_not_sufficient_for_reachability"
       ]
@@ -2065,9 +2041,7 @@
       "primary_theorem": "Chemlib.Composition.WiringDiagrams.substitute_assoc",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Composition.WiringDiagrams.relabel_id",
         "Chemlib.Composition.WiringDiagrams.relabel_comp",
@@ -2084,9 +2058,7 @@
         "Chemlib.Composition.WiringDiagrams.shapeFunctor_map_edge",
         "Chemlib.Composition.WiringDiagrams.shapeFunctor_route",
         "Chemlib.Composition.WiringDiagrams.eval_iff_shape_route",
-        "Chemlib.Composition.WiringDiagrams.modelAssumptions_nonempty",
-        "Chemlib.Composition.WiringDiagrams.path_length_le_three",
-        "Chemlib.Composition.WiringDiagrams.nontrivial_wiring_witness"
+        "Chemlib.Composition.WiringDiagrams.path_length_le_three"
       ]
     },
     {
@@ -2100,9 +2072,7 @@
       "primary_theorem": "Chemlib.Dynamics.FirstIntegrals.firstIntegral_constant",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Dynamics.FirstIntegrals.hasDerivAt_along_trajectory",
         "Chemlib.Dynamics.FirstIntegrals.firstIntegral_constant",
@@ -2118,8 +2088,7 @@
         "Chemlib.Dynamics.FirstIntegrals.massSpring_orbit_eq_level_and_periodic",
         "Chemlib.Dynamics.FirstIntegrals.lyapunov_antitone",
         "Chemlib.Dynamics.FirstIntegrals.lyapunov_periodic_stationary",
-        "Chemlib.Dynamics.FirstIntegrals.lyapunov_no_nonconstant_periodic",
-        "Chemlib.Dynamics.FirstIntegrals.modelAssumptions_nonempty"
+        "Chemlib.Dynamics.FirstIntegrals.lyapunov_no_nonconstant_periodic"
       ]
     },
     {
@@ -2161,13 +2130,9 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.",
       "primary_theorem": "Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Autonomous one-dimensional C1 scalar ODE on real time intervals with local hyperbolicity at an interior equilibrium, excluding non-autonomous forcing, delays, and multi-dimensional phase spaces."
-      ],
-      "premise_structures": [
-        "Chemlib.Dynamics.ScalarFlows.ModelAssumptions"
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Dynamics.ScalarFlows.forwardSegment_iff",
         "Chemlib.Dynamics.ScalarFlows.trajectories_eqOn_of_meet",
@@ -2183,8 +2148,7 @@
         "Chemlib.Dynamics.ScalarFlows.nearby_forward_existence",
         "Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_of_deriv_neg",
         "Chemlib.Dynamics.ScalarFlows.unstable_of_deriv_pos",
-        "Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg",
-        "Chemlib.Dynamics.ScalarFlows.modelAssumptions_nonempty"
+        "Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg"
       ]
     },
     {
@@ -2269,13 +2233,9 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "The classical 3R limit is approached only well above the characteristic temperature; the Einstein and Debye heat capacities stay strictly below 3R at finite temperature and vanish as T -> 0, excluding anharmonicity and electronic contributions."
-      ],
-      "premise_structures": [
-        "Chemlib.MaterialsAndSolidState.DulongPetit.ModelAssumptions"
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant",
         "Chemlib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity",
@@ -2292,12 +2252,10 @@
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_lt_dulongPetit",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_dulongPetit",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_zero",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty",
         "Chemlib.MaterialsAndSolidState.DulongPetit.integral_debyeKernel",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_rescale",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic_integral",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.modelAssumptions_bridge"
+        "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic"
       ]
     },
     {
@@ -2447,9 +2405,7 @@
       "primary_theorem": "Chemlib.Structure.DegreeSequences.erdos_gallai",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Structure.DegreeSequences.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Structure.DegreeSequences.degreeSum_eq_twice_edges",
         "Chemlib.Structure.DegreeSequences.even_oddDegree_count",
@@ -2465,8 +2421,7 @@
         "Chemlib.Structure.DegreeSequences.graphical_relabel",
         "Chemlib.Structure.DegreeSequences.molecularGraphical_iff",
         "Chemlib.Structure.DegreeSequences.molecular_erdos_gallai",
-        "Chemlib.Structure.DegreeSequences.hydrogenCount_of_realization",
-        "Chemlib.Structure.DegreeSequences.modelAssumptions_nonempty"
+        "Chemlib.Structure.DegreeSequences.hydrogenCount_of_realization"
       ]
     },
     {
@@ -2673,12 +2628,9 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "M. von Smoluchowski, Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Loesungen, Z. Phys. Chem. 92 (1917), 129-168.",
       "primary_theorem": "Chemlib.Kinetics.DiffusionControlled.smoluchowski_rate",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Steady spherically symmetric exterior Fick diffusion in a stagnant isotropic continuum with constant diffusivity and linear Collins-Kimball or absorbing boundary conditions, excluding transient depletion, convection, interparticle potentials, and hydrodynamic interactions."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions",
         "Chemlib.Kinetics.DiffusionControlled.SteadyExterior"
       ],
       "declarations": [
@@ -2696,8 +2648,7 @@
         "Chemlib.Kinetics.DiffusionControlled.encounter_captureProbability",
         "Chemlib.Kinetics.DiffusionControlled.observedRate_eq_encounterRate_mul_probability",
         "Chemlib.Kinetics.DiffusionControlled.reactionControlled_limit",
-        "Chemlib.Kinetics.DiffusionControlled.diffusionControlled_limit",
-        "Chemlib.Kinetics.DiffusionControlled.modelAssumptions_nonempty"
+        "Chemlib.Kinetics.DiffusionControlled.diffusionControlled_limit"
       ]
     },
     {
@@ -2783,9 +2734,7 @@
       "primary_theorem": "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.exactShift_balance",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_formula",
@@ -2802,7 +2751,6 @@
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_series",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_downhill_iff",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.hammond_downhill_rearrangement",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_nonempty",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_increment",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_eq_iff",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_reference_series",
@@ -2858,9 +2806,7 @@
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.contactEnergy_firstVariation",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin",
@@ -2877,11 +2823,8 @@
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_principalRadii",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_sphere",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.jurin_height",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_nonempty",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphericalMeniscus_geometry",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphericalMeniscus_jurin",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.nontrivial_capillary_rise_witness",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_bridge"
+        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphericalMeniscus_jurin"
       ]
     },
     {
@@ -2893,14 +2836,9 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_formula",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Fixed reservoir activities yield effective first-order steps around a closed catalytic cycle with constant positive rate coefficients, excluding catalyst deactivation and non-ideal activity corrections.",
-        "Rate-control normalizations require nonzero steady turnover and become singular at detailed balance."
-      ],
-      "premise_structures": [
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions"
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.loading_conserved",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.steady_flux_and_loading",
@@ -2916,8 +2854,7 @@
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_unique",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.cycle_campbell_sum",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.twoStep_scaling",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.twoStep_campbell_sum",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.modelAssumptions_nonempty"
+        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.twoStep_campbell_sum"
       ]
     },
     {
@@ -2962,9 +2899,7 @@
       "primary_theorem": "Chemlib.Composition.OpenNetworks.compose_assoc",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Composition.OpenNetworks.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Composition.OpenNetworks.glue_boundary",
         "Chemlib.Composition.OpenNetworks.glue_universal",
@@ -2980,9 +2915,7 @@
         "Chemlib.Composition.OpenNetworks.tensor_right_unit",
         "Chemlib.Composition.OpenNetworks.tensor_braiding",
         "Chemlib.Composition.OpenNetworks.braiding_involutive",
-        "Chemlib.Composition.OpenNetworks.interchange",
-        "Chemlib.Composition.OpenNetworks.modelAssumptions_nonempty",
-        "Chemlib.Composition.OpenNetworks.nontrivial_composition_witness"
+        "Chemlib.Composition.OpenNetworks.interchange"
       ]
     },
     {
@@ -2997,8 +2930,7 @@
       "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions"
+        "Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB"
       ],
       "declarations": [
         "Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_nonneg",
@@ -3016,7 +2948,6 @@
         "Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_mul_charge_sq_eq",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_sq_eq_pb_screening",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.screenedPotential_isLinearizedSphericalPB",
@@ -3060,9 +2991,7 @@
       "primary_theorem": "Chemlib.Foundations.CourantFischer.courant_fischer_min_max",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Foundations.CourantFischer.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.CourantFischer.rayleigh_at_eigenvector",
         "Chemlib.Foundations.CourantFischer.spectral_tail_maximum",
@@ -3078,8 +3007,7 @@
         "Chemlib.Foundations.CourantFischer.principal_interlacing_codim_one",
         "Chemlib.Foundations.CourantFischer.rayleigh_directional_derivative",
         "Chemlib.Foundations.CourantFischer.rayleigh_stationary_iff",
-        "Chemlib.Foundations.CourantFischer.stationary_values_eq_spectrum",
-        "Chemlib.Foundations.CourantFischer.modelAssumptions_nonempty"
+        "Chemlib.Foundations.CourantFischer.stationary_values_eq_spectrum"
       ]
     },
     {
@@ -3093,9 +3021,7 @@
       "primary_theorem": "Chemlib.Foundations.MatrixTree.principal_cofactor_eq_treeCount",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Foundations.MatrixTree.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.MatrixTree.incidence_transpose_mulVec",
         "Chemlib.Foundations.MatrixTree.laplacian_quadratic_form",
@@ -3111,9 +3037,7 @@
         "Chemlib.Foundations.MatrixTree.charpoly_linear_coeff_minors",
         "Chemlib.Foundations.MatrixTree.charpoly_linear_coeff_treeCount",
         "Chemlib.Foundations.MatrixTree.laplacian_hermitian",
-        "Chemlib.Foundations.MatrixTree.treeCount_eq_eigenvalue_product",
-        "Chemlib.Foundations.MatrixTree.modelAssumptions_nonempty",
-        "Chemlib.Foundations.MatrixTree.nontrivial_modelAssumptions_witness"
+        "Chemlib.Foundations.MatrixTree.treeCount_eq_eigenvalue_product"
       ]
     },
     {
@@ -3414,14 +3338,9 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Born, Z. Phys. 1 (1920), 45-48; Still, Tempczyk, Hawley and Hendrickson, J. Am. Chem. Soc. 112 (1990), 6127-6129.",
       "primary_theorem": "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "The exact two-shell Generalized-Born comparison (`233–241, 275–284`) benchmarks transfer between two uniform dielectric media rather than solving a general multi-cavity dielectric boundary-value PDE; the ionic screening results (`308–319, 364–384, 424–433`) establish pointwise first-order linearization at bulk electroneutrality and positivity of the Debye length.",
-        "PB is explicitly the *linearization* about φ=0 in a homogeneous dielectric; neutrality required; ionic strength carries the squared physical charge — all disclosed in the docstring (6–16) and encoded as hypotheses."
-      ],
-      "premise_structures": [
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions"
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.radialField_flux_iff",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.radialPotential_eq_coulomb",
@@ -3437,8 +3356,7 @@
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_zero",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_hasDerivAt_zero",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.poissonBoltzmann_linearization",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.debye_length_iff",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_nonempty"
+        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.debye_length_iff"
       ]
     },
     {
@@ -3450,14 +3368,9 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Henkelman, Uberuaga and Jonsson, J. Chem. Phys. 113 (2000), 9901-9904; Henkelman and Jonsson, J. Chem. Phys. 113 (2000), 9978-9985.",
       "primary_theorem": "Chemlib.ComputationalChemistry.NudgedElasticBand.climbing_image_first_order_saddle",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "The catalog title's 'search' covers variational/stationarity criteria, Morse-index-1 saddle characterization, and convergence-limit equilibrium (`320–327`, which assumes geometric convergence and vanishing force residual) — it does not prove algorithmic convergence of an iterative optimizer or existence of a continuous minimum-energy path; discrete tangents are supplied inputs.",
-        "scalar zero-rest-length spring model; tangents supplied by the discretization (disclosed)."
-      ],
-      "premise_structures": [
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.ModelAssumptions"
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.ComputationalChemistry.NudgedElasticBand.harmonic_spring_work",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.band_force_iff_projection",
@@ -3473,8 +3386,7 @@
         "Chemlib.ComputationalChemistry.NudgedElasticBand.smooth_single_barrier_degenerate",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.band_limit_equilibrium",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.discrete_equilibrium_misses_continuous_path",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.unequal_springs_change_discrete_polygon",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_nonempty"
+        "Chemlib.ComputationalChemistry.NudgedElasticBand.unequal_springs_change_discrete_polygon"
       ]
     },
     {
@@ -3488,12 +3400,10 @@
       "primary_theorem": "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.subtractive_replaces_quantum_region",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "No-double-counting relies on disjoint user-supplied interaction term lists (`32–34`), and the subtractive-vs-additive bridge (`184–198`) assumes term-by-term low-level/force-field consistency; electrostatic expectation formulas (`50–52, 115–118`) evaluate quadratic forms on a supplied state (physical expectation requires a normalized state and does not solve the self-consistent polarized ground state).",
-        "fixed geometry, finite orthonormal position-diagonal basis, positive sampled separations, atomic units, non-Coulomb boundary terms deferred to the classical table — all in docstring (8–19); energy identities stated as exact algebra (hold with/without normalization)."
+        "electrostatic_embedding_energy interprets Complex.normSq (psi x) as a Born density without imposing a normalization condition on psi; the identity holds algebraically for arbitrary amplitudes, while the physical density reading requires a normalized state.",
+        "whole_system_counterexample and link_atom_residual are abstract algebraic witnesses over finite index types and energy tables rather than concrete molecular Hamiltonians."
       ],
-      "premise_structures": [
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.additive_partition",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.coupling_vanishes",
@@ -3509,8 +3419,7 @@
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.schemes_equal_iff",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.schemes_equal_of_matched_terms",
         "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.whole_system_counterexample",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.link_atom_residual",
-        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.modelAssumptions_nonempty"
+        "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.link_atom_residual"
       ]
     },
     {
@@ -3524,9 +3433,7 @@
       "primary_theorem": "Chemlib.Dynamics.NagumoTangency.invariant_iff_boundary_tangent",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Dynamics.NagumoTangency.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Dynamics.NagumoTangency.exists_forward_solution",
         "Chemlib.Dynamics.NagumoTangency.solution_velocity_mem_tangent",
@@ -3542,8 +3449,7 @@
         "Chemlib.Dynamics.NagumoTangency.feasible_ray_of_strict",
         "Chemlib.Dynamics.NagumoTangency.tangent_iff_active_derivatives",
         "Chemlib.Dynamics.NagumoTangency.invariant_iff_active_derivatives",
-        "Chemlib.Dynamics.NagumoTangency.singular_constraint_counterexample",
-        "Chemlib.Dynamics.NagumoTangency.modelAssumptions_nonempty"
+        "Chemlib.Dynamics.NagumoTangency.singular_constraint_counterexample"
       ]
     },
     {
@@ -3555,14 +3461,9 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Isobaric, fixed-composition reversible cell at open circuit or quasi-static equilibrium with molar reversible work n * F * E, excluding irreversible polarization heat, side reactions, hysteresis, and coupled composition drift.",
-        "Host insertion voltage identities assume a differentiable single-variable host free energy evaluated at an interior local minimum."
-      ],
-      "premise_structures": [
-        "Chemlib.Electrochemistry.BatteryThermodynamics.ModelAssumptions"
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Electrochemistry.BatteryThermodynamics.voltage_of_work_balance",
         "Chemlib.Electrochemistry.BatteryThermodynamics.gibbs_temperature_derivative",
@@ -3577,8 +3478,7 @@
         "Chemlib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_charge",
         "Chemlib.Electrochemistry.BatteryThermodynamics.maximum_of_entropy_sign_change",
         "Chemlib.Electrochemistry.BatteryThermodynamics.minimum_of_entropy_sign_change",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.plateau_counterexample",
-        "Chemlib.Electrochemistry.BatteryThermodynamics.model_realizable"
+        "Chemlib.Electrochemistry.BatteryThermodynamics.plateau_counterexample"
       ]
     },
     {
@@ -3627,7 +3527,8 @@
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_eq_logRatio",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "The logarithmic Temkin law is an intermediate-pressure approximation to the integrated uniform-heterogeneity Langmuir coverage; it is exact only when Kmax*Kmin*p^2 = 1."
+        "temkinCoverage divides by a, and temkin_logPressure_affine is stated for arbitrary a; at a = 0 both sides rely on Lean's totalized division by zero, whereas the physical error, admissibility, and exactness theorems require 0 < a.",
+        "The logarithmic Temkin expression is formalized as an approximation to the uniform-heat-rank integral rather than an exact isotherm of an exponential site-energy distribution, with the exactness condition and an interior counterexample proved explicitly."
       ],
       "premise_structures": [],
       "declarations": [
@@ -3753,9 +3654,7 @@
       "primary_theorem": "Chemlib.Foundations.MotzkinTransposition.motzkin_transposition",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Foundations.MotzkinTransposition.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.MotzkinTransposition.free_farkas",
         "Chemlib.Foundations.MotzkinTransposition.normalize_strict",
@@ -3767,7 +3666,6 @@
         "Chemlib.Foundations.MotzkinTransposition.positive_flux_iff",
         "Chemlib.Foundations.MotzkinTransposition.positive_conservation_iff",
         "Chemlib.Foundations.MotzkinTransposition.reversible_coexistence",
-        "Chemlib.Foundations.MotzkinTransposition.modelAssumptions_satisfiable",
         "Chemlib.Foundations.MotzkinTransposition.closed_cone_separation",
         "Chemlib.Foundations.MotzkinTransposition.cone_separation",
         "Chemlib.Foundations.MotzkinTransposition.relative_interior_iff",
@@ -3784,10 +3682,8 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Fowler and Guggenheim, Statistical Thermodynamics (1939); Hill, An Introduction to Statistical Thermodynamics (1960).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Mean-field Bragg-Williams lattice-gas approximation on interior coverage 0 < x < 1 with critical temperature -z*w/(4*R); short-range correlations and equal-area coexistence construction are excluded."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [],
       "declarations": [
         "Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.freeEnergy_hasDerivAt",
@@ -4144,11 +4040,8 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "J. C. Baez and B. S. Pollard, A compositional framework for reaction networks, Rev. Math. Phys. 29 (2017), 1750028.",
       "primary_theorem": "Chemlib.Composition.SymmetricMonoidalNetworks.pentagon",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Formalizes the symmetric monoidal and special Frobenius categorical semantics of finite open stoichiometric/Petri network structures (preserving ports and stoichiometric multisets) without rate constants or mass-action dynamical semantics; comparisons to dynamical literature applications should retain this purely structural scope.",
-        "the explicit **non-claims** (\"no bicategorical coherence; no semantics for infinite networks\") are honest and consistent with the 1-categorical quotient construction and the pervasive finiteness hypotheses."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Composition.SymmetricMonoidalNetworks.ofNetwork_iso",
@@ -4191,9 +4084,7 @@
       "primary_theorem": "Chemlib.Composition.PlaceInvariants.isLeftKernel_iff_conserved",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.Composition.PlaceInvariants.isLeftKernel_intCast_iff",
         "Chemlib.Composition.PlaceInvariants.weightedMass_fire_change",
@@ -4206,10 +4097,7 @@
         "Chemlib.Composition.PlaceInvariants.finrank_conservationSpace_add_rank",
         "Chemlib.Composition.PlaceInvariants.conservative_iff_positive_leftKernel",
         "Chemlib.Composition.PlaceInvariants.reachable_place_le",
-        "Chemlib.Composition.PlaceInvariants.IsConservative.structurallyBounded",
-        "Chemlib.Composition.PlaceInvariants.modelAssumptions_bridge",
-        "Chemlib.Composition.PlaceInvariants.modelAssumptions_nonempty",
-        "Chemlib.Composition.PlaceInvariants.nontrivial_conservation_witness"
+        "Chemlib.Composition.PlaceInvariants.IsConservative.structurallyBounded"
       ]
     },
     {
@@ -4393,9 +4281,7 @@
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation",
       "verdict": "verified_faithful",
       "caveats": [],
-      "premise_structures": [
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_eq_zero_iff",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_bounds",
@@ -4412,7 +4298,6 @@
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.intensity_integral",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.weighted_integral",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_bridge",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.linear_perrin_plot",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotor_perrin",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.viscosity_strictMonoOn",
@@ -4420,8 +4305,7 @@
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.temperature_strictAntiOn",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn",
         "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rigid_limit",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.fast_tumbling_limit",
-        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty"
+        "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.fast_tumbling_limit"
       ]
     },
     {
@@ -4435,7 +4319,7 @@
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.ThermalDesorption.coverage_eq_redhead_form",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Uniform surface with a linear temperature ramp and coverage-independent prefactor, excluding readsorption and lateral interactions; the Redhead energy inversion is approximate, with the stated 2% relative-error bound valid on the window 25 <= E/(R*T_p) <= 40."
+        "formalization.yaml notes for M5-W25-ThermalDesorption still state that second-order recombinative desorption is excluded, whereas the module and registered declaration set include six proved second-order recombinative desorption theorems."
       ],
       "premise_structures": [],
       "declarations": [
@@ -5419,12 +5303,8 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "N. Trinajstic, Chemical Graph Theory (CRC Press, 1992); E. L. Eliel and S. H. Wilen, Stereochemistry of Organic Compounds (Wiley, 1994)",
       "primary_theorem": "Chemlib.Structure.MolecularCore.organicBalance",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "AchiralLabels is an element-label symmetry condition: duplicateLigands tests equality of attached element labels on the four ligand slots rather than full substituent graph isomorphism.",
-        "organicBalance and carbonHydrogens use the neutral-valence model (implicitHydrogens fills OrganicElement.neutralValence without adjusting for formalCharge) on connected heavy-atom skeletons without explicit hydrogens.",
-        "Centre requires an exact four-neighbor site and an arbitrary real coordinate embedding; chirality is the sign of the oriented tetrahedral volume rather than a physical bond-geometry model."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Structure.MolecularCore.unsaturation",
@@ -5820,8 +5700,8 @@
       "primary_theorem": "Chemlib.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "The general Bendixson, Dulac, and massAction_no_periodicOrbit exclusion theorems are conditional on PlanarRegionGreenModel U, which supplies the Jordan interior and Green formula for periodic orbits of C^1 fields on U; only the rectangle divergence formula is proved internally, while massAction_no_periodicOrbit_of_descent gives an unconditional Lyapunov-descent proof in the open positive quadrant.",
-        "The omega-limit-set conclusions take the finite-equilibrium PoincareBendixsonTrichotomy F U classification (with compact nonempty omega-limit set inside U) as an explicit hypothesis rather than proving it internally."
+        "bendixson_no_periodicOrbit and dulac_no_periodicOrbit are conditional on an explicit PlanarRegionGreenModel M supplying simple connectedness, a Jordan interior, and Green's formula for every C^1 test field; the general Jordan-domain/Green input is assumed rather than proved in this module.",
+        "The omega-limit conclusions omegaSet_equilibrium_or_connections and omegaSet_singleton_of_no_connections take the full Poincare-Bendixson trichotomy as an explicit hypothesis, so they are conditional implications rather than unconditional proofs."
       ],
       "premise_structures": [],
       "declarations": [
@@ -6024,11 +5904,8 @@
       "derivation_depth": "L3_first_principles",
       "reference": "G. Gouy, J. Phys. Theor. Appl. 9 (1910), 457-468; D. L. Chapman, Phil. Mag. 25 (1913), 475-481; Bard and Faulkner (2001), Ch. 13",
       "primary_theorem": "Chemlib.Electrochemistry.GouyChapman.grahame",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Models the symmetric z:z point-ion Gouy-Chapman diffuse double layer at a planar electrode with constant absolute permittivity; finite ion size, Stern layer, specific adsorption, and asymmetric electrolytes lie outside scope.",
-        "potential and its derivatives use totalized Real.artanh, which evaluates to 0 outside (-1, 1); all derivative, Poisson-Boltzmann, and far-field decay theorems are stated on the physical half-line x >= 0 where the screening factor lies strictly in (-1, 1)."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Electrochemistry.GouyChapman.kappa_eq",
@@ -6115,10 +5992,8 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "J. C. Baez and J. Erbele, \"Categories in control,\" Theory and Applications of Categories 30 (2015), 836-881",
       "primary_theorem": "Chemlib.Composition.SignalFlowGraphs.feedback_ofMatrix",
-      "verdict": "verified_with_caveats",
-      "caveats": [
-        "Finite diagrams of linear relations over a field; closed-loop transfer extraction requires the internal feedback block 1 - D to be invertible, and nonlinear or stochastic signal processing is outside the model."
-      ],
+      "verdict": "verified_faithful",
+      "caveats": [],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Composition.SignalFlowGraphs.mem_ofMatrix",
@@ -6306,16 +6181,14 @@
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "One-dimensional saturated homogeneous porous medium with constant coefficients and instantaneous linear equilibrium sorption; rate-limited sorption, biodegradation, variable flow, and finite-domain boundary conditions are excluded."
+        "stepSolution_at_arrival and stepSolution_midpoint omit positivity guards on dispersion D (and on retardation R in the midpoint theorem); at D = 0 equality holds via Lean's totalized division by zero rather than the vanishing-dispersion limit, while the physical regime requires D > 0 and R > 0.",
+        "Model idealizations and non-claims for this entry are documented in the Lean module header rather than in a formalization.yaml notes field."
       ],
-      "premise_structures": [
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.ModelAssumptions"
-      ],
+      "premise_structures": [],
       "declarations": [
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.one_le_retardation",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.retardedADE_of_massBalance",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_bridge",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.frontVelocity_bounds",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_eq",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictMono_distribution",
@@ -6333,8 +6206,7 @@
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_midpoint",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_arrival",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_nonempty"
+        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front"
       ]
     },
     {

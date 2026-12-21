@@ -14,10 +14,8 @@ import Mathlib.Tactic
 Time is restricted to the interval of existence. The positive tangent cone
 uses nonnegative dilations of displacements from the base point.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (3 local fields — `closed`, `convex`, `regular`; no
-  parent).
 - **Physical idealizations**: A locally Lipschitz field evolves on a closed convex constraint set.
 - **Validity regime**: Forward invariance concerns only the solution’s interval of existence. No
   scale separation is assumed.
@@ -307,28 +305,5 @@ theorem singular_constraint_counterexample :
     have hf := h 1 zero_lt_one id (by simp) (fun t _ ↦ hasDerivWithinAt_id t _)
     have := hf (right_mem_Icc.mpr zero_le_one)
     norm_num at this
-
-/-- Geometric and analytic data for the closed convex model. -/
-structure ModelAssumptions (S : Set E) (F : E → E) : Prop where
-  closed : IsClosed S
-  convex : Convex ℝ S
-  regular : LocallyLipschitz F
-
-example : ModelAssumptions (Iic (0 : ℝ)) (fun _ ↦ (1 : ℝ)) :=
-  ⟨isClosed_Iic, convex_Iic _, LocallyLipschitz.const _⟩
-
-theorem modelAssumptions_bridge (h : ModelAssumptions S F) :
-    (PositivelyInvariant S F ↔ ∀ x ∈ frontier S, F x ∈ posTangentConeAt S x) ∧
-    (PositivelyInvariant S F ↔ ∀ x ∈ S, ∀ l : E →L[ℝ] ℝ, IsMaxOn l S x → l (F x) ≤ 0) :=
-  ⟨invariant_iff_boundary_tangent h.closed h.regular,
-      invariant_iff_support h.closed h.convex h.regular⟩
-
-end Chemlib.Dynamics.NagumoTangency
-
-namespace Chemlib.Dynamics.NagumoTangency
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (Set.Iic (0 : ℝ)) (fun _ => (1 : ℝ))) :=
-  ⟨⟨isClosed_Iic, convex_Iic _, LocallyLipschitz.const _⟩⟩
 
 end Chemlib.Dynamics.NagumoTangency

@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.NernstEquation
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -17,18 +16,15 @@ cell. A virtual reversible reaction at open circuit gives molar quantities;
 actual heat flow also depends on the reaction rate. For insertion the host
 energy is measured relative to the reference electrode chemical potential.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Inherited from `PositiveTemperature` and `FaradayConstant`:
-  absolute temperature `T` (`K`, `T_pos : 0 < T`, alias `ModelAssumptions.temperature_pos`) and
-  Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`, alias `ModelAssumptions.faraday_pos`). Local
-  fields: fixed-composition molar enthalpy, entropy, and reversible cell potential functions
+- **Dimensions and positivity**: Absolute temperature `T` (K) and the Faraday constant `F`
+  (C·mol⁻¹) are positive. The model uses molar enthalpy, entropy and reversible cell potential
   `H S E : ℝ → ℝ` (`J·mol⁻¹`, `J·mol⁻¹·K⁻¹`, `V`), stoichiometric electron number `n`
-  (dimensionless, `electrons_pos : 0 < n`), local entropy derivative `s` (`J·mol⁻¹·K⁻²`,
-  `entropy_slope : HasDerivAt S s T`), reversible molar heat `q` (`J·mol⁻¹`), isobaric coupling
-  `isobaric : HasDerivAt H (T * s) T`, global-in-temperature reversible Gibbs–work balance
-  `electrical : ∀ t, (H t - t * S t) + n * F * E t = 0`, and first-law balance at `T`
-  (`first_law : H T = q - n * F * E T`).
+  (dimensionless, positive), local entropy derivative `s` (J·mol⁻¹·K⁻²) and reversible molar
+  heat `q` (J·mol⁻¹). The isobaric derivatives satisfy `HasDerivAt S s T` and
+  `HasDerivAt H (T * s) T`. The work balance is `∀ t, (H t - t * S t) + n * F * E t = 0`,
+  and the first law gives `H T = q - n * F * E T`.
 - **Model choices**: Models an isobaric, fixed-composition reversible electrochemical cell
   delivering molar electrical work `n * F * E` with heat taken positive into the cell
   (`voltage_of_work_balance`, `reversible_molar_heat`), plus local thermodynamic equilibrium for
@@ -37,18 +33,18 @@ energy is measured relative to the reference electrode chemical potential.
   shifts along the temperature sweep are excluded.
 - **Validity window**: Reversible open-circuit or quasi-static equilibrium at any `T > 0` with
   `n * F ≠ 0`, yielding `HasDerivAt E (S T / (n * F)) T`, `q = T * S T`, and the exact equivalence
-  `q = 0 ↔ deriv E T = 0` (`modelAssumptions_bridge`, `heat_zero_iff_stationary`). A local voltage
+  `q = 0 ↔ deriv E T = 0` (`heat_zero_iff_stationary`). A local voltage
   extremum is sufficient for `q = 0` (`heat_at_voltage_extremum`) and an entropy sign change across
   `T` is sufficient for a local extremum (`maximum_of_entropy_sign_change`,
   `minimum_of_entropy_sign_change`), whereas a flat voltage plateau exhibits local extrema without
   any strict slope sign (`plateau_counterexample`).
-- **Failure modes**: Violating `electrons_pos` or `F_pos` so that `n * F = 0` removes the
+- **Failure modes**: Setting `n * F = 0` removes the
   hypothesis `hq : n * F ≠ 0` of `voltage_of_work_balance`, `voltage_temperature_derivative`,
   `entropy_zero_iff_stationary`, `heat_zero_iff_stationary`, `heat_at_voltage_extremum`, and
   `insertion_voltage_per_mole` (where Lean's `x / 0 = 0` collapses `S T / (n * F)` to `0`); taking
-  `T = 0` violates `T_pos` and breaks `heat_zero_iff_stationary` (since `q = 0` even when
-  `deriv E 0 ≠ 0`); and irreversible overpotentials or non-isobaric drift break `electrical`,
-  `first_law`, or `isobaric` in `modelAssumptions_bridge`. Outside `ModelAssumptions`,
+  `T = 0` breaks `heat_zero_iff_stationary` (since `q = 0` even when `deriv E 0 ≠ 0`).
+  Irreversible overpotentials or pressure drift can invalidate the reversible work balance
+  or the isobaric derivative relation.
   `plateau_counterexample` holds unconditionally; without requiring positivity of `T`, `n`, or `F`,
   `gibbs_temperature_derivative` requires the two derivative hypotheses (`HasDerivAt H (T * s) T`
   and `HasDerivAt S s T`), `reversible_molar_heat` and `reversible_heat_rate` require both
@@ -62,13 +58,9 @@ energy is measured relative to the reference electrode chemical potential.
   only local differentiability and minimality; and `maximum_of_entropy_sign_change` /
   `minimum_of_entropy_sign_change` hold for any `0 < q` under their continuity, derivative, and
   entropy sign-change hypotheses without invoking `H` or the first law.
-- **Prerequisite structure**: `ModelAssumptions` (11 local fields;
-  `extends PositiveTemperature, FaradayConstant`).
 -/
 
 namespace Chemlib.Electrochemistry.BatteryThermodynamics
-
-open Chemlib.Foundations.Premises
 
 noncomputable section
 
@@ -170,48 +162,6 @@ theorem plateau_counterexample (C T : ℝ) :
     ∀ t : ℝ, deriv (fun _ : ℝ => C) t = 0 := by
   exact ⟨Filter.Eventually.of_forall (fun _ => le_rfl),
     Filter.Eventually.of_forall (fun _ => le_rfl), fun _ => deriv_const ..⟩
-
-/-- Data at a temperature and the fixed-composition reversible balance along its isobar. -/
-structure ModelAssumptions extends PositiveTemperature, FaradayConstant where
-  /-- Reaction enthalpy as a function of temperature. -/
-  H : ℝ → ℝ
-  /-- Reaction entropy as a function of temperature. -/
-  S : ℝ → ℝ
-  /-- Cell potential as a function of temperature. -/
-  E : ℝ → ℝ
-  /-- Number of electrons transferred per reaction. -/
-  n : ℝ
-  /-- Temperature derivative of reaction entropy at the reference state. -/
-  s : ℝ
-  /-- Heat in the first-law balance. -/
-  q : ℝ
-  electrons_pos : 0 < n
-  entropy_slope : HasDerivAt S s T
-  isobaric : HasDerivAt H (T * s) T
-  electrical : ∀ t, (H t - t * S t) + n * F * E t = 0
-  first_law : H T = q - n * F * E T
-
-/-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
-theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
-
-/-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
-theorem ModelAssumptions.faraday_pos (self : ModelAssumptions) : 0 < self.F := self.F_pos
-
-/-- Explicit cell with nonzero entropy, voltage slope and molar heat. -/
-theorem model_realizable : ∃ M : ModelAssumptions, M.q = 1 := by
-  refine ⟨{ H := fun _ => 0, S := fun _ => 1, E := id, T := 1, n := 1, F := 1,
-            s := 0, q := 1, T_pos := by norm_num, electrons_pos := by norm_num,
-            F_pos := by norm_num, entropy_slope := hasDerivAt_const _ _,
-            isobaric := by simpa using (hasDerivAt_const (1 : ℝ) (0 : ℝ)),
-            electrical := by intro t; simp, first_law := by norm_num }, rfl⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    HasDerivAt M.E (M.S M.T / (M.n * M.F)) M.T ∧ M.q = M.T * M.S M.T ∧
-    (M.q = 0 ↔ deriv M.E M.T = 0) := by
-  have hq := (mul_pos M.electrons_pos M.faraday_pos).ne'
-  have hd := voltage_temperature_derivative hq M.electrical M.isobaric M.entropy_slope
-  exact ⟨hd, reversible_molar_heat M.first_law (M.electrical M.T),
-    heat_zero_iff_stationary M.temperature_pos.ne' hq hd M.first_law (M.electrical M.T)⟩
 
 end
 end Chemlib.Electrochemistry.BatteryThermodynamics

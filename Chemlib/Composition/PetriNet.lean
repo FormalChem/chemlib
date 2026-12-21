@@ -16,11 +16,9 @@ The transition consuming one token and producing two satisfies the equation
 from zero to one with count one, but cannot start from zero. The cycle
 criterion concerns the counts of an executed sequence.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `Net` (2 local fields — `input`, `output`; no parent). `ModelAssumptions`
-  (7 local fields — `net`, `initial`, `finalMarking`, `sequence`, `execution`, `weight`,
-  `invariant`; no parent).
+- **Premise structure**: `Net` (2 local fields — `input`, `output`; no parent).
 - **Physical idealizations**: A firing consumes and produces exact token multisets.
 - **Validity regime**: Finite places and transitions use natural token counts and integer changes.
 - **Failure modes**: A transition demanding more tokens than available cannot fire, even if a
@@ -240,65 +238,15 @@ theorem reaction_reachable_mem_stoichSubspace (R : ReactionNetwork P C T)
 
 end ReactionNetworks
 
-/-- Executable firing sequence equipped with a conserved place weight. -/
-structure ModelAssumptions (P T : Type*) [Fintype P] [Fintype T] where
-  /-- Net in which the sequence fires. -/
-  net : Net P T
-  /-- Starting token counts. -/
-  initial : Marking P
-  /-- Token counts after the execution. -/
-  finalMarking : Marking P
-  /-- Ordered list of fired transitions. -/
-  sequence : List T
-  execution : Fires net initial sequence finalMarking
-  /-- Integer weight assigned to each place. -/
-  weight : P → ℤ
-  invariant : IsPInvariant net weight
-
-theorem modelAssumptions_bridge [DecidableEq T] (A : ModelAssumptions P T) :
-    signedMarking A.finalMarking =
-        signedMarking A.initial + (incidence A.net).mulVec (firingCount A.sequence) ∧
-      dotProduct A.weight (signedMarking A.finalMarking) =
-        dotProduct A.weight (signedMarking A.initial) :=
-  ⟨fires_stateEquation A.execution, pInvariant_conserved A.invariant ⟨A.sequence, A.execution⟩⟩
-
-/-- A single firing converts one token of A to B and conserves the total count. -/
-theorem nontrivial_modelAssumptions_witness :
-    ∃ M : ModelAssumptions (Fin 2) Unit,
-      M.net.input.col () = ![1, 0] ∧ M.net.output.col () = ![0, 1] ∧
-      M.initial = ![1, 0] ∧ M.sequence = [()] ∧ M.finalMarking = ![0, 1] ∧
-      M.initial ≠ M.finalMarking ∧ M.weight = ![1, 1] ∧ M.weight ≠ 0 ∧
-      M.weight ⬝ᵥ signedMarking M.initial = 1 ∧ M.weight ⬝ᵥ signedMarking M.finalMarking = 1 := by
-  let net : Net (Fin 2) Unit := ⟨fun p _ => ![1, 0] p, fun p _ => ![0, 1] p⟩
-  have step : Fire net ![1, 0] () ![0, 1] :=
-    ⟨0, (add_zero _).symm, (add_zero _).symm⟩
-  have inv : IsPInvariant net ![1, 1] := by
-    funext t
-    norm_num [vecMul, dotProduct, Fin.sum_univ_two, incidence, net]
-  let M : ModelAssumptions (Fin 2) Unit :=
-    ⟨net, ![1, 0], ![0, 1], [()], .cons step (.nil _), ![1, 1], inv⟩
-  have total : M.weight ⬝ᵥ signedMarking M.initial = 1 := by
-    norm_num [M, dotProduct, Fin.sum_univ_two, signedMarking]
-  exact ⟨M, rfl, rfl, rfl, rfl, rfl, fun h => one_ne_zero (congrFun h 0), rfl,
-    fun h => one_ne_zero (congrFun h 0), total, (modelAssumptions_bridge M).2.trans total⟩
-
 /-- The executed transition A → B has count one and realizes the signed state equation. -/
 theorem nontrivial_firing_witness :
     ∃ N : Net (Fin 2) Unit,
       N.input.col () = ![1, 0] ∧ N.output.col () = ![0, 1] ∧
       Fires N ![1, 0] [()] ![0, 1] ∧ firingCount [()] () = 1 ∧
       signedMarking ![0, 1] = signedMarking ![1, 0] + (incidence N).mulVec (firingCount [()]) := by
-  obtain ⟨M, hi, ho, hm, hs, hn, _⟩ := nontrivial_modelAssumptions_witness
-  have exec := M.execution
-  rw [hm, hs, hn] at exec
-  exact ⟨M.net, hi, ho, exec, by simp [firingCount], fires_stateEquation exec⟩
-
-/-- The one-place instance fires a token-preserving self-loop once. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit) := by
-  let N : Net Unit Unit := ⟨fun _ _ => 1, fun _ _ => 1⟩
-  have step : Fire N 1 () 1 := ⟨0, (add_zero _).symm, (add_zero _).symm⟩
-  refine ⟨⟨N, 1, 1, [()], .cons step (.nil _), 1, ?_⟩⟩
-  funext t
-  simp [vecMul, dotProduct, incidence, N]
+  let N : Net (Fin 2) Unit := ⟨fun p _ => ![1, 0] p, fun p _ => ![0, 1] p⟩
+  have step : Fire N ![1, 0] () ![0, 1] := ⟨0, (add_zero _).symm, (add_zero _).symm⟩
+  have exec : Fires N ![1, 0] [()] ![0, 1] := .cons step (.nil _)
+  exact ⟨N, rfl, rfl, exec, by simp [firingCount], fires_stateEquation exec⟩
 
 end Chemlib.Composition.PetriNet
