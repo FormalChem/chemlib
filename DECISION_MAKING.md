@@ -33,6 +33,13 @@ and review settings).
 | **Tier 2** | Core promotion & cross-module API evolution | All 7 promotion criteria (for promotions) + **mandatory dual-blind heterogeneous review** + relevant Domain Working Group sign-off | **72 hours** | Human Maintainer |
 | **Tier 3** | Governance, security boundaries, axiom registry & major releases | Public RFC / issue + **mandatory dual-blind heterogeneous review** + explicit Maintainer consensus | **7 days** (public comment window) | **Human Maintainer only** (never automated) |
 
+**Proportional review.** Tier 0 and Tier 1 are the lightweight path for routine documentation,
+CI configuration, and tooling fixes that leave verification semantics unchanged: they require
+green CI and reviewer approval, without the 7-day RFC comment window. That window, dual-blind
+heterogeneous review, and explicit Maintainer consensus remain reserved for Tier 3 decisions and
+for Tier 2 promotions or cross-module API evolution. Every merge, at every tier, requires green
+CI and review from the path owners in `.github/CODEOWNERS`.
+
 ### Tier 0 — Routine Maintenance and Documentation Fixes
 
 - Typo corrections, broken-link repairs, formatting normalization, and non-semantic comment
@@ -63,8 +70,11 @@ and review settings).
 ### Tier 3 — Governance, Security Boundaries, Axiom Registry, and Major Releases
 
 - Amending `GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, or `CONTRIBUTING.md`.
-- Modifying `.github/CODEOWNERS`, `.github/workflows/*.yml`, or verification logic in
-  `scripts/check_repo.py` and `scripts/verify_axioms.sh`.
+- Modifying `.github/CODEOWNERS`, or changing `.github/workflows/*.yml` or verification logic in
+  `scripts/check_repo.py` and `scripts/verify_axioms.sh` in a way that alters verification
+  semantics, trust boundaries, or protected paths. Routine documentation, CI configuration, and
+  tooling maintenance that preserves verification semantics follows the Tier 0/Tier 1
+  lightweight path.
 - Registering a new axiom in `Chemlib/Megatheorems/registry.yaml` (see §5).
 - Upgrading the pinned Lean/Mathlib toolchain (`lean-toolchain`, `lake-manifest.json`), changing
   repository structure or root namespaces, appointing/removing Maintainers, or cutting a release
@@ -75,19 +85,39 @@ and review settings).
 ## 3. API Stability and Semantic Versioning
 
 `chemlib` is a public upstream dependency. Downstream consumers pin it by annotated tag and rely
-on its public surface, so API changes follow semantic versioning:
+on its public surface, so API changes follow semantic versioning. Two distinct stability
+surfaces are versioned:
 
-- **Public surface.** The public API is the set of names, types, and axiom profiles of every
-  declaration registered in [`formalization.yaml`](formalization.yaml), together with the module
-  paths that host them.
-- **PATCH (`v0.5.z`).** New declarations, proof refactors, performance work, and documentation
-  that leave every existing public signature and axiom profile byte-for-byte intact.
-- **MINOR (`v0.y.0`, pre-1.0).** Additive public API, newly promoted modules, and the `v0.5.x`
-  bottom-up `module`-system migration. A MINOR bump may deprecate but not remove or re-type an
-  existing public declaration.
-- **Breaking changes** (renaming, removing, moving, or re-typing a public declaration) require a
-  Tier 2 review and are collected into a documented release; pre-1.0 they raise MINOR, post-1.0
-  they raise MAJOR. Each breaking release ships a migration note in `docs/`.
+- **Audited Scientific Catalog.** Every entry registered in
+  [`formalization.yaml`](formalization.yaml): each registered theorem is proved under the
+  `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`), carries a current
+  independent heterogeneous dual-blind semantic audit in
+  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), is graded `L0`–`L3` for derivation depth
+  in [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml), and, where
+  premise-bearing, satisfies the non-vacuity witness and five-point `## ModelAssumptions`
+  constraints. Catalog registration governs scientific auditing and admission.
+- **Full Lean Public API.** Every public element a downstream Lean project can import or depend
+  on: all public `def`, `abbrev`, `structure`, field and constructor names, `class`, `instance`,
+  `@[chemlib_simp]` and `@[chemlib_dim]` attributes, tactics, and module import paths (including
+  the domain aggregate `All` entry points). The Full Lean Public API is the compatibility surface
+  for downstream builds.
+
+Version increments:
+
+- **PATCH.** Proof refactors, tactic or build performance work, documentation, and defect fixes
+  that leave every existing public signature, axiom profile, and Full Lean Public API element
+  unchanged.
+- **MINOR before `v1.0.0`.** Backward-compatible additive changes — new definitions, theorems,
+  modules, attributes, tactics, or import paths that remove or re-type nothing existing — raise
+  MINOR. Pure proof, documentation, or defect fixes raise PATCH. A breaking Full Lean Public API
+  change before `v1.0.0` should provide a deprecation alias wherever practical, document the
+  migration in the Release Notes, and raise at least MINOR.
+- **Standard SemVer from `v1.0.0`.** After `v1.0.0`, removing, renaming, moving, or re-typing
+  any Full Lean Public API element raises MAJOR; backward-compatible additions raise MINOR; proof,
+  documentation, and defect fixes raise PATCH.
+- **Review and release notes.** Breaking Full Lean Public API changes require a Tier 2 review
+  and are collected into a documented release with a migration note in its Release Notes (and,
+  where applicable, `docs/MIGRATION_*.md`).
 - **Immutable tags.** Releases are annotated tags and are never moved or rewritten; an audit
   record that cites a commit must keep that commit reachable in `main` history (merge commits,
   never hash-rewriting squashes).
@@ -169,3 +199,23 @@ declaration by `scripts/verify_axioms.sh --profile standard_only`.
   escape hatch, a broken CI guard, or an unauthorized statement mutation, any human Maintainer may
   revert it immediately without waiting for a lazy-consensus window, then open a public
   post-mortem issue explaining the root cause and fix.
+
+---
+
+## 8. Verification Modes
+
+Repository verification has two explicitly bounded modes:
+
+- **Standalone default (`python3 -B scripts/check_repo.py`).** Routine local and pull-request
+  validation runs fully independently of `FormalChem/FormalChem`. It validates the fixed,
+  immutable snapshot [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json)
+  (including its protected digest anchors) together with all current audit records, source
+  policy, import closure, kernel axiom profiles, and public hygiene. No external checkout is
+  required.
+- **Full history replay (`python3 -B scripts/check_repo.py --with-origin`).** Complete
+  cross-repository replay against a full-history checkout of `FormalChem/FormalChem` runs
+  blocking on pull requests that touch historical snapshots or audit scripts, and on every `v*`
+  release tag gate.
+
+Both modes block on any failure. The standalone mode is the normal contributor path; the replay
+mode guards historical integrity at the points where repository history can change.

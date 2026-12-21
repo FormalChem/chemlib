@@ -14,10 +14,16 @@
 
 ---
 
-## 本次发布内容（`v0.17.0`）
+## 本次发布内容（`v0.18.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
+- **独立验证基线（`v0.18.0`）**：常规本地与 PR 校验运行 `python3 -B scripts/check_repo.py`
+  完全独立于 `FormalChem/FormalChem`，校验固定不可变快照
+  [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json)（含受保护摘要锚点）及
+  全部当前审计记录；完整跨仓历史重放（`--with-origin`）在触及历史快照或审计脚本的 PR 与每次
+  `v*` 发布标签门禁中阻断式执行。两个稳定面（Audited Scientific Catalog 与 Full Lean Public API）
+  及语义化版本规则详见 [`DECISION_MAKING.md`](DECISION_MAKING.md#3-api-stability-and-semantic-versioning)。
 - **191 个 Lean 4 模块**，覆盖 **21 个科学域**，含 6 个领域聚合入口
   `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`；
   根模块 `Chemlib.lean` 保持为空，下游零额外导入开销。
@@ -141,7 +147,7 @@
   Schema v2 细化锚定至 `7f8ee8e2`）；更早记录均直接链接至固定版本上游完整评审正文与适用边界说明
   （[`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/zh-CN/SEMANTIC_AUDIT.md)）。
 
-物理理想化从不隐藏于散文：每个承载前提的结构体（`v0.17.0` 共 124 个前提结构体）都附同文件非空见证与
+物理理想化从不隐藏于散文：每个承载前提的结构体（`v0.18.0` 共 124 个前提结构体）都附同文件非空见证与
 五点 `## ModelAssumptions` 文档串，汇编于
 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)
 （英文版 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)）。
@@ -181,13 +187,13 @@ FormalChem 拆分为两个信任模型与合并节奏各异的仓库，精准镜
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake 包名** | `chemlib` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.17.0"` |
+| **锁定版本** | `rev = "v0.18.0"` |
 | **Reservoir scope（未来）** | 一旦 `@FormalChem/chemlib` 被收录，`scope = "FormalChem"` 亦可解析 |
 
 > Reservoir 每日爬虫会收录满足以下条件的仓库：公开、非 fork、OSI 许可、根目录含
 > `lakefile.toml` 与 `lake-manifest.json`、且 GitHub stars ≥ 2。标签发布与下游使用不等待收录
 > ——在 [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib)
-> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.17.0"` 固定依赖，
+> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.18.0"` 固定依赖，
 并通过 [`scripts/get_cache.py`](scripts/get_cache.py) 复用预编译产物而无需从源码重建；
 `@FormalChem/chemlib` 仍待 Reservoir 爬虫收录。
 
@@ -200,7 +206,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.17.0"
+rev = "v0.18.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -212,7 +218,7 @@ name = "MyProject"
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.11.0"
+version = "0.18.0"
 ```
 
 ### 用法示例
@@ -285,16 +291,23 @@ python3 -B scripts/get_cache.py     # 支持 --from-dir 与 --verify-only
 # 本地生成 doc-gen4 API HTML 文档：
 cd docs/build && lake exe cache get && lake build chemlib/ChemlibLint:docs
 
-# 完整仓库校验、公理画像、迁移回放、前提台账与 CI 故障注入自检：
+# 完整仓库、公理、快照、前提台账与 CI 故障注入自检（默认独立运行，无需克隆 FormalChem）：
 python3 -B -m pip install pyyaml
-git clone https://github.com/FormalChem/FormalChem.git .lake/origin
-python3 -B scripts/check_repo.py   # 导入闭包、公理画像、目录与 0-stale 审计回放校验
+python3 -B scripts/check_repo.py   # 固定快照、导入闭包、公理画像、目录与 0-stale 审计校验
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/self_test_ci.py
+
+# 完整跨仓历史重放（本地可选；触及历史快照/审计脚本的 PR 与 v* 发布标签门禁中阻断式执行）：
+git clone https://github.com/FormalChem/FormalChem.git .lake/origin   # 或设置 FORMALCHEM_ORIGIN
+python3 -B scripts/check_repo.py --with-origin
 ```
 
-`check_repo.py` 需要基于完整 Git 历史的 `FormalChem/FormalChem` 检出回放 `v0.5.0` 迁移记录
-（自动读取 `.lake/origin`、相邻目录 `../FormalChem` 或环境变量 `FORMALCHEM_ORIGIN`）。
+`check_repo.py` 默认独立运行：校验固定不可变快照
+[`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json)（含受保护摘要锚点）及
+全部当前审计记录，无需 `FormalChem/FormalChem` 检出。完整跨仓历史重放需基于完整 Git 历史的
+`FormalChem/FormalChem` 检出（自动读取 `.lake/origin`、相邻目录 `../FormalChem` 或环境变量
+`FORMALCHEM_ORIGIN`），仅通过 `--with-origin` 运行，并在触及历史快照或审计脚本的 PR 与每次
+`v*` 发布标签门禁中阻断式执行。
 `lake build` 仅编译默认目标 `Chemlib`。`lake lint` 驱动经单入口 `Chemlib.LintAll`
 （`scripts/Chemlib/LintAll.lean`）运行 `batteries/runLinter`，该入口对全部 191 个模块恰好
 各导入一次；`check_repo.py` 强校验该入口精确覆盖每个模块，零遗漏、零多余、零跨层导入。
@@ -305,7 +318,7 @@ python3 -B scripts/self_test_ci.py
 ## 治理与透明度
 
 - [`GOVERNANCE.md`](GOVERNANCE.md) —— 角色、所有权与进入核心库的七项晋升标准。
-- [`DECISION_MAKING.md`](DECISION_MAKING.md) —— 决策分层、API 稳定性、语义化版本与公理注册表政策。
+- [`DECISION_MAKING.md`](DECISION_MAKING.md) —— 决策分层、Audited Scientific Catalog 与 Full Lean Public API 两个稳定面、语义化版本（含 v1.0 前 MINOR/PATCH 规则与弃用别名）、验证模式与公理注册表政策。
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) —— 如何直接贡献或从开放平台晋升。
 - [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)（英文版 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)）—— 机器校验的双盲审计台账（覆盖 175 条目录 / 3,378 条登记定理 + 12 条 `Foundations.Premises` 声明），附完整适用边界说明、监听文件增量新鲜度锚点，并逐条链接至上游评审（[`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/zh-CN/SEMANTIC_AUDIT.md)）。
 - [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)（英文版 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)）—— 含非空见证的物理前提台账（124 个前提结构体）。

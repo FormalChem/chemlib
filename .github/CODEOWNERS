@@ -34,6 +34,10 @@
 /scripts/                               @hukq16
 /catalog/v05_module_map.json            @hukq16
 /catalog/v05_fqn_map.json               @hukq16
+/catalog/interface_fingerprints.json    @hukq16
+/catalog/v05_origin_snapshot.json       @hukq16
+/catalog/premise_metadata.json          @hukq16
+/catalog/premise_structures.yaml        @hukq16
 /lakefile.toml                          @hukq16
 /lake-manifest.json                     @hukq16
 /lean-toolchain                         @hukq16

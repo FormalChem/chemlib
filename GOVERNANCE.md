@@ -49,8 +49,9 @@ configuration, see [`formalchem.toml`](formalchem.toml).
 
 ### 2.2 Domain Working Groups
 
-The 136 modules are organized across 21 scientific domains. Technical review and long-term
-curation are organized into four Domain Working Groups:
+The library was initially split at 136 core modules in `v0.5.0` and now spans 190+ modules
+across 21 scientific domains. Technical review and long-term curation are organized into four
+Domain Working Groups:
 
 | Working Group | Covered Namespaces |
 |---|---|
@@ -97,6 +98,17 @@ pull request requires review from Code Owners before merge.
   carries an unresolved `needs_revision` audit finding. The audit ledger
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) is held at zero unresolved `needs_revision`
   and zero `stale` drift as a release gate.
+- **Two public stability surfaces.** The **Audited Scientific Catalog** — entries registered in
+  [`formalization.yaml`](formalization.yaml) under `standard_only` axiom checks, independent
+  dual-blind semantic audit, `L0`–`L3` derivation-depth grading, and premise-witness
+  constraints — is distinct from the **Full Lean Public API** — all public `def`, `abbrev`,
+  `structure`, field and constructor names, `class`, `instance`,
+  `@[chemlib_simp]`/`@[chemlib_dim]` attributes, tactics, and module import paths. Both surfaces
+  are versioned under [`DECISION_MAKING.md`](DECISION_MAKING.md) §3.
+- **Proportional review.** Routine documentation, CI configuration, and tooling maintenance
+  that leaves verification semantics unchanged follows the Tier 0/Tier 1 lightweight review
+  path (green CI plus path-owner approval, without the 7-day RFC window). Every merge, at every
+  tier, requires green CI and review from the owners in `.github/CODEOWNERS`.
 
 ---
 
@@ -177,10 +189,16 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
      verification enabled), `scripts/docs_build.py --check`, `scripts/self_test_ci.py`, and
      [`formalization.yaml`](formalization.yaml) metadata checks all pass cleanly on the
      promotion pull request.
+   - Routine local and pull-request validation runs `python3 -B scripts/check_repo.py` fully
+     independently of `FormalChem/FormalChem`, validating the fixed immutable snapshot
+     [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json) (including its
+     protected digest anchors) and every current audit record. Full cross-repository history
+     replay (`python3 -B scripts/check_repo.py --with-origin`) runs blocking on pull requests
+     that touch historical snapshots or audit scripts and on every `v*` release tag gate.
 
-> **Future Criterion 8 (`v0.6`).** Once `v0.5.x` completes the bottom-up migration of the 136
-> core modules to the Lean 4 `module` system, an eighth criterion is added: each compiled
-> `.olean` must report `isModule == true`. Criteria 1–7 retain their exact numbering and content.
+> **Future Criterion 8 (`v0.6`).** Once the bottom-up migration of the core modules to the
+> Lean 4 `module` system is complete, an eighth criterion is added: each compiled `.olean` must
+> report `isModule == true`. Criteria 1–7 retain their exact numbering and content.
 
 ### Review-Standard Reuse
 
@@ -218,7 +236,9 @@ foundational module contributed directly to the core, follows this five-step pro
    `docs/SEMANTIC_AUDIT.md` entry. Merge after `@FormalChem/chemlib-reviewers` human review and
    green CI.
 3. **Cut a new `chemlib` version tag.** Maintainers publish an immutable annotated semantic-version
-   tag (for example `v0.5.1` or `v0.6.0`).
+   tag (for example `v0.5.1` or `v0.6.0`); the release tag gate runs the full cross-repository
+   history replay `python3 -B scripts/check_repo.py --with-origin` against
+   `FormalChem/FormalChem`.
 4. **Sync and clean up the platform in one atomic PR.** In `FormalChem/FormalChem`: (a) raise the
    `chemlib` `rev` to the new tag and update `lake-manifest.json` (changing only the `chemlib`
    entry); (b) delete the local copy at `FormalChem/<Domain>/<Module>.lean`; (c) switch remaining

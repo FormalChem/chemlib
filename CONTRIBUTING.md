@@ -124,13 +124,19 @@ provisioned, Zone 1 paths move to `@FormalChem/maintainers` and `/Chemlib/` move
 ## Local verification
 
 The repository scripts require **Python 3.11 or newer** (for the standard-library `tomllib`
-parser) with **PyYAML**. `scripts/check_repo.py` (including `--pre-audit`) also needs a
-full-history checkout of `FormalChem/FormalChem`: it uses the path in `FORMALCHEM_ORIGIN` when
-that variable is set; otherwise it uses `.lake/origin` if that directory exists and falls back to
-the sibling directory `../FormalChem`. One-time setup:
+parser) with **PyYAML**. `scripts/check_repo.py` (including `--pre-audit`) runs fully standalone
+by default against the fixed immutable snapshot `catalog/v05_origin_snapshot.json` (with its
+protected digest anchors) and all current audit records, so no `FormalChem/FormalChem` checkout
+is needed. Only full cross-repository history replay
+(`python3 -B scripts/check_repo.py --with-origin`) reads a full-history `FormalChem/FormalChem`
+checkout: it uses the path in `FORMALCHEM_ORIGIN` when that variable is set; otherwise it uses
+`.lake/origin` if that directory exists and falls back to the sibling directory
+`../FormalChem`. One-time setup:
 
 ```bash
 python3 -B -m pip install pyyaml
+
+# Only for full history replay (--with-origin):
 git clone https://github.com/FormalChem/FormalChem.git .lake/origin   # or set FORMALCHEM_ORIGIN
 ```
 
