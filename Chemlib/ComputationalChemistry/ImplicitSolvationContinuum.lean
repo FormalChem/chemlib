@@ -20,11 +20,8 @@ The electrolyte uses number densities and physical ionic charges, so the
 ionic strength here includes the square of the elementary charge. The
 Poisson-Boltzmann linearization is pointwise in a homogeneous dielectric.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (15 local fields — `charge`, `perm`, `dielectric`,
-  `radius`, `beta`, `density`, `ionCharge`, `charge_ne`, `perm_pos`, `dielectric_gt_one`,
-  `radius_pos`, `beta_pos`, `density_nonneg`, `carrier`, `neutral`; no parent).
 - **Physical idealizations**: A spherical charge polarizes a continuum. Mobile ions supply a
   linear screening response.
 - **Validity regime**: Use positive radius and permittivity and relative dielectric above one.
@@ -416,73 +413,6 @@ theorem debye_length_iff (n z : ι → ℝ) {beta perm L : ℝ} (hb : 0 < beta) 
     rw [Real.sq_sqrt hr.le]
     field_simp
 
-/-- Spherical charged solute and neutral bulk electrolyte at positive
-temperature, with at least one populated charged species. -/
-structure ModelAssumptions (ι : Type*) [Fintype ι] where
-  /-- Charge of the solute. -/
-  charge : ℝ
-  /-- Reference permittivity. -/
-  perm : ℝ
-  /-- Relative dielectric constant. -/
-  dielectric : ℝ
-  /-- Radius of the charged sphere. -/
-  radius : ℝ
-  /-- Inverse thermal energy. -/
-  beta : ℝ
-  /-- Number density of each ionic species. -/
-  density : ι → ℝ
-  /-- Charge of each ionic species. -/
-  ionCharge : ι → ℝ
-  charge_ne : charge ≠ 0
-  perm_pos : 0 < perm
-  dielectric_gt_one : 1 < dielectric
-  radius_pos : 0 < radius
-  beta_pos : 0 < beta
-  density_nonneg : ∀ i, 0 ≤ density i
-  carrier : ∃ i, 0 < density i ∧ ionCharge i ≠ 0
-  neutral : ∑ i, density i * ionCharge i = 0
-
-private theorem assumptions_inhabited : Nonempty (ModelAssumptions Bool) := by
-  refine ⟨⟨1, 1, 2, 1, 1, fun _ => 1, shellCharge, by norm_num, by norm_num,
-    by norm_num, by norm_num, by norm_num, fun _ => by norm_num,
-    ⟨false, by norm_num, by norm_num [shellCharge]⟩, ?_⟩⟩
-  norm_num [Fintype.sum_bool, shellCharge]
-
-theorem modelAssumptions_bridge (m : ModelAssumptions ι) :
-    sphericalWork m.charge m.perm m.dielectric m.radius < 0 ∧
-    ∃ L : ℝ, 0 < L ∧ L = √(m.perm * m.dielectric /
-        (2 * m.beta * ionicStrength m.density m.ionCharge)) ∧
-      ∀ (phi : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)),
-        ContDiffAt ℝ 2 phi x →
-        (fun t : ℝ => -(m.perm * m.dielectric) * (Δ (t • phi)) x -
-          ionicCharge m.density m.ionCharge m.beta ((t • phi) x) -
-          t * ((m.perm * m.dielectric) * (-((Δ phi) x) + (1 / L ^ 2) * phi x)))
-        =o[nhds 0] (fun t => t) := by
-  obtain ⟨i, hni, hzi⟩ := m.carrier
-  have hI : 0 < ionicStrength m.density m.ionCharge := by
-    unfold ionicStrength
-    apply div_pos _ zero_lt_two
-    exact Finset.sum_pos' (fun j _ => mul_nonneg (m.density_nonneg j) (sq_nonneg _))
-      ⟨i, Finset.mem_univ i, mul_pos hni (sq_pos_of_ne_zero hzi)⟩
-  have hp := mul_pos m.perm_pos (lt_trans zero_lt_one m.dielectric_gt_one)
-  constructor
-  · rw [born_charging_work _ _ _ m.radius_pos]
-    apply mul_neg_of_neg_of_pos
-    · exact div_neg_of_neg_of_pos (neg_lt_zero.mpr (sq_pos_of_ne_zero m.charge_ne))
-        (by have := m.perm_pos; have := m.radius_pos; positivity)
-    · have := one_div_lt_one_div_of_lt zero_lt_one m.dielectric_gt_one
-      simpa only [one_div, inv_one, sub_pos] using this
-  · let L := √(m.perm * m.dielectric / (2 * m.beta * ionicStrength m.density m.ionCharge))
-    have h := (debye_length_iff m.density m.ionCharge m.beta_pos hp hI (L := L)).mpr rfl
-    refine ⟨L, h.1, rfl, fun phi x hphi => ?_⟩
-    have hk : 1 / L ^ 2 = 2 * m.beta * ionicStrength m.density m.ionCharge /
-        (m.perm * m.dielectric) := (div_eq_iff (pow_ne_zero 2 h.1.ne')).mpr h.2.symm
-    rw [hk]
-    exact poissonBoltzmann_linearization _ _ _ hp m.neutral phi x hphi
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) :=
-  assumptions_inhabited
 
 end Chemlib.ComputationalChemistry.ImplicitSolvationContinuum

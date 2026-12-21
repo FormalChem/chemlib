@@ -993,17 +993,11 @@
         "Chemlib.Composition.PetriNet",
         "Mathlib.LinearAlgebra.Matrix.Rank"
       ],
-      "non_theorem_decls_sha256": "97e05154e52a9e56f7e597ab4247486e29f9bf5fc390e5ba088c117266287c3c",
+      "non_theorem_decls_sha256": "d1b9e98dcdce13feaf1e5fc4769036e5d408f021aa8bed447c1af799d7411995",
       "public_theorems": {
         "Chemlib.Composition.PlaceInvariants.IsConservative.eq_1": "86401141e1bed3d25bcf032ac0788da2236578855385ce7823a59e5eb0d3e079",
         "Chemlib.Composition.PlaceInvariants.IsConservative.structurallyBounded": "20f015eecc6924a1e4d47c60a827e51d8f50f3fb397cf418bc42ae506900da6a",
         "Chemlib.Composition.PlaceInvariants.IsPSemiflow.conserved": "69c7321057888eb8341f88155a61d23690ecf4b8b3834e289c61db5926458a2d",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.balance": "742e9f205f4858e587cb3d842b04a34d5fe272059dd0317836115ebe5cb36491",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.mk.inj": "1af48507aed715742eea48a5e72f1acfdde7a76a95baafae49cbdc22cf393ec4",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.mk.injEq": "d67b8107d7334af49ba3550bd619d75a17c66cc3c775ecf2909de817b6d365ff",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.mk.sizeOf_spec": "91680a139f2736c8e6caf5e2621d498ec52e4decf7bd165c724f76eaa171af11",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.positive": "153676aadb0af45ea6d922b456745a2bb364e531c90048e21cb863d4e0b62c66",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.reachable": "ca422b49ee4c4747a9eba1b1f9d31eccee393e4954496b27c1a9192fb2c21afd",
         "Chemlib.Composition.PlaceInvariants.conservationSpace._proof_1": "bcf4fb0f5871a7eb5805eda5bfc4ef3871a3e6dbabb195942ad943c5d11629a5",
         "Chemlib.Composition.PlaceInvariants.conservationSpace._proof_2": "004165ad5083527d253546050745a6d57bfc4082841fe4f2bfffce7cdf9b722b",
         "Chemlib.Composition.PlaceInvariants.conservationSpace._proof_3": "1a70977559d8365e1bb320d83ff59a9a801fe319f23dd6989d85964817463a1e",
@@ -1014,10 +1008,6 @@
         "Chemlib.Composition.PlaceInvariants.isLeftKernel_iff_conserved": "c20075616ecd2db64c2d738e019bb9057639651ef2bf05d05683d070b278b5f6",
         "Chemlib.Composition.PlaceInvariants.isLeftKernel_intCast_iff": "9d13a0448a8b233f2e0277c3ebfb5cb56341021e975deca4e9e9ee82e661575f",
         "Chemlib.Composition.PlaceInvariants.isLeftKernel_intCast_iff._simp_1_1": "e068c7f4ed13e1fb4f4da537c9ee5a20a4b337157a0c5141f7d303382ebf8e9e",
-        "Chemlib.Composition.PlaceInvariants.modelAssumptions_bridge": "4f5dbe16b24c09643dceea77c04fdd3ec7624c63198cda49b1bc5f1d5a181490",
-        "Chemlib.Composition.PlaceInvariants.modelAssumptions_nonempty": "76152ff833453075cb7ec798efdd947e711a5219b932b0757612bfe9870ef87f",
-        "Chemlib.Composition.PlaceInvariants.nontrivial_conservation_witness": "e2f0f7d3767834875c682c8fdf5f9e18e72882aa0ef0007d6e1b8a514e68d707",
-        "Chemlib.Composition.PlaceInvariants.rationalIncidence.eq_1": "ba4da26752361d519f499cbd48c56a1b01fbee4b68d26429d843d00336b902bb",
         "Chemlib.Composition.PlaceInvariants.reachable_place_le": "5f6b55645d9d71898cf2b9932e4fd4ac164952576f3968178b08968606d36fed",
         "Chemlib.Composition.PlaceInvariants.weightedMass._proof_1": "fd9a80ffb448662ea6256fd380653f796745ddefd4155a4599555aee5a7ac231",
         "Chemlib.Composition.PlaceInvariants.weightedMass._proof_2": "5c898be4c0d90b5662fc5a4c768344dde4627f9570e11a623c7f1103f4613a97",
@@ -1331,7 +1321,7 @@
         "Mathlib.CategoryTheory.PathCategory.Basic",
         "Mathlib.Data.Fintype.Sum"
       ],
-      "non_theorem_decls_sha256": "254f2487bac40bf1c1e7ce6767c3f6e80ffa3ca9575d786036900ed5754e6215",
+      "non_theorem_decls_sha256": "d888f92c68cf02abc76da7bc37187dcbe29f746618c7622189e905b4c3e95757",
       "public_theorems": {
         "Chemlib.Composition.WiringDiagrams.Branch.insert.eq_1": "1b98635e8d1c3bbee178f6646a1f6d1a551bcadfb6022d4850d00e3ff236557d",
         "Chemlib.Composition.WiringDiagrams.Branch.mk.inj": "355cc8c234289cae7f692640c89cd4a48207ef83798a3bf5687bc3420d7dceef",
@@ -1349,9 +1339,6 @@
         "Chemlib.Composition.WiringDiagrams.Interface.mk.inj": "807fb7e15c8ada0260fedfc19026e68f3477554e10d78ee9317d62df45f6945d",
         "Chemlib.Composition.WiringDiagrams.Interface.mk.injEq": "2c18cbdb40718585fe4fa92aa6a576ed0a085402059979d1c0bf1cdfd62b1fe5",
         "Chemlib.Composition.WiringDiagrams.Interface.mk.sizeOf_spec": "b04f86e308e43042bd336a7f5552e5e52877870b20db32b9a4b236e10d4e187c",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.mk.inj": "e2c2984137566b9918b2c0f2c8597abb56d30287ba69c479f30efb0f7ad38db9",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.mk.injEq": "1ddbc66b8b1bcd5dfb6b34589dd32a386e99a002173c8dda27960147e99ee85b",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.mk.sizeOf_spec": "6d1aaf4f04a7e0536a290e9f66391a47a6f93b22d1df4d9a270eb1b70c5d8603",
         "Chemlib.Composition.WiringDiagrams.Route.incoming": "4cc647b1c478ec7d44d75ea4a28ce62df6f584eac724e099fe9fca249533b365",
         "Chemlib.Composition.WiringDiagrams.Route.mk.inj": "e4f6e03286f54b104b0feb848d4aaea9b4d3ebde15802cee195d4d8a1a17db28",
         "Chemlib.Composition.WiringDiagrams.Route.mk.injEq": "4d03b93731f29f1ea028d357e3e3f95e1b882caa352c1767edc50ad11d91d7d0",
@@ -1377,15 +1364,12 @@
         "Chemlib.Composition.WiringDiagrams.leftUnitSlots._proof_2": "de474d13815a254322ad13295edfb768a9785e231a91efa98c9bcd3fbd0fe0ca",
         "Chemlib.Composition.WiringDiagrams.leftUnitSlots._proof_3": "ecaa227d178dc07776f46f9d8233565fa5508519cc30c1a5114c35e6af59f60c",
         "Chemlib.Composition.WiringDiagrams.leftUnitSlots.eq_1": "9177a2fffe8a32aab25076eda321bcf7a32654938f142601c19a41651c840351",
-        "Chemlib.Composition.WiringDiagrams.modelAssumptions_bridge": "396ec291d310ab35b1507aecadb5f2b4b025a6a931d569a618a727a47242ba5b",
-        "Chemlib.Composition.WiringDiagrams.modelAssumptions_nonempty": "6f13221264d06528ed48c15648446ff58a8455f6dd81e57eb69ca4de3c7a4cf0",
         "Chemlib.Composition.WiringDiagrams.nestedSlots._proof_1": "f006e413f0db868ef995bf0d36f36cbeec6ddf3b62c71363f42f55086eba2958",
         "Chemlib.Composition.WiringDiagrams.nestedSlots._proof_2": "c2a5eea650138ed3201da4c57feeef02b1dfd78ccff2748e3ba7336afd621431",
         "Chemlib.Composition.WiringDiagrams.nestedSlots._proof_3": "73a9b3bf4c3856b9a166d9e830af06e319d4ae95e0c8ecabe15ed7ed374ea6fc",
         "Chemlib.Composition.WiringDiagrams.nestedSlots._proof_4": "a0540329c662dca71b00fcefc17a8d089f70560d8f0a64c54ee642568a0afb9b",
         "Chemlib.Composition.WiringDiagrams.nestedSlots._proof_5": "988a3ef99e89d5b77d83accdb3e62bcbac4268585d7e62eb6e16db5317f9ca14",
         "Chemlib.Composition.WiringDiagrams.nestedSlots.eq_1": "7895f8a514d1b215d833729bba3c35638d2a9bc35cb8fd90524c213a026b9d8b",
-        "Chemlib.Composition.WiringDiagrams.nontrivial_wiring_witness": "821c013e65e340d0025ca58b45f762d7f735c146fca593f9ff3afe65c1b6425b",
         "Chemlib.Composition.WiringDiagrams.parallelSlots._proof_1": "468431f01c9233da16a934e8820a874b389903a4efc940095cdff28f9ae79b02",
         "Chemlib.Composition.WiringDiagrams.parallelSlots._proof_2": "c8fc3af7be12b88f4f799b37693399f6161da55b5d3dfed6fdefea9a24a25c8b",
         "Chemlib.Composition.WiringDiagrams.paste.eq_1": "2533619fe8a4cbe27f1ef54533f6708a53af6790388e0ea6e51165194706d971",
@@ -1461,19 +1445,8 @@
         "Mathlib.Analysis.SpecialFunctions.Sqrt",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "3febf7b279b1602885a38641a6b34889cb648e6d7f58ea4e7ea796e7bedb9688",
+      "non_theorem_decls_sha256": "66a231b613b50a9a4d82e95bda107f4eae6b4b8fa0d1c65bc367df5bfd241d20",
       "public_theorems": {
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.beta_pos": "c17616ccc812e57f52a14489ceda1acc441c932cac92b0bd9f9468c9e7a7ad84",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.carrier": "23e8403e381e931b31ac1881717d8f47568448d1cd2b962a384c92999ed6fdc8",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.charge_ne": "808daa9f5a1a192066847ab8b7e66afc287052600a5da870dca6c81f2e7c7164",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.density_nonneg": "bd007735b4cca9ca4b922ee5d6f3081a2f132387256efe8362842bf7b651f367",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.dielectric_gt_one": "3a5133f5142c42c6f492d734c0a436403e890ee7e0b48163aa1a28087c011ea4",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.mk.inj": "35f22e773aa809012c74c0f9b42dfe283a109d00e86d0cf8bf2e3349a49e6af0",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.mk.injEq": "590d2e9e6628958b9755438638f9ee7bed6ea87201adc894dced4744c8b52579",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.mk.sizeOf_spec": "db3f4c824ab3a05ddfb2f889cc9a6dcf7ea378b2e3d686810a638bf2f6054c17",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.neutral": "fd76e5d1282ca40dcc95431850c5f17d0db54046bf5f4c8570a2704310ec0845",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.perm_pos": "0ba5e7b54aa9b205c644177f154695651a76aef9e2d33cb39610d3828fa904ff",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions.radius_pos": "a6f873602d8566a5dac693f8c21cccca9d601f9648cc6416f1415be8bf272cad",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work": "8e2ec5f4711522e797d1dbe5bf7553489014d803718dd76fda8563a3d751e3cc",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.debye_length_iff": "b23254219b4bceeca7d3ab7640b6c4a4bca72c0db1daacfdc18f76461dc380a5",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.disjoint_shell_charging_work": "d4ab180fc77edef7c45573a27bac7bd3e65d8c5d48c9a518966627d70b240159",
@@ -1487,9 +1460,6 @@
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge.eq_1": "30d8772817df2867e401c554eab1f90dba69a588f76db443c37e9671d8c7e84d",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_hasDerivAt_zero": "1d899ef9ea41128bdf76b404fee2471fffe84d671ced2a99dccaadd639767de8",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_zero": "17ff55187a48497bd29839228fd5d0d12d6b8ca564963bf99363f90827b7be58",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_bridge": "8d8e67e846c599cc13069503bec79efd2d6280ad869c05db566f7f8f19926fab",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_bridge._simp_1_1": "123cf256693601bdb2f44b70961b09912aa930e6f8fe7e95a1304e2af143aed9",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_nonempty": "740dfe143fb08f0012b9c9de6fe4eceae0eb7f0e5c676d15f4ea5800c0213132",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.poissonBoltzmann_linearization": "0e81dd6b0f2d1bbaec5003728472579e6dd15204c204d7ac2c0110391e555ba1",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.radialField._proof_1": "7b385064099f96642c1f50a14fc14b45ba2b3c032d803b191d590d73b4244ee9",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.radialField.eq_1": "05fb85c3d3fa6fb5ab99b42d32987672c46b85944192f9d87e066a9975dce1dd",
@@ -1497,7 +1467,6 @@
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.radialPotential_eq_coulomb": "c420e54100092ba86454f654343c6efa1835e6705df0bcef8062d99182d90793",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.reactionPotential.eq_1": "8641fcbc425638ba6b5918ca1c2e89f39b907bf26c029e8f999ec42d060e1112",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.shellAverage._proof_1": "2dd68384b24f7fef91b890942bf99da82f2cd47919b6be8b30e26d739e714bc4",
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.shellCharge.eq_1": "65ec907b362cac8fdc27ef0d9304648c543567491a2ac2ba4f92e9a8b5ade43d",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.shellKernel.eq_1": "da2017c6afd3789204cda668cce035f5d66df2293183100cea1296a2e8f9034f",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.shellSeparation.eq_1": "e7dab920abb718ef9a4129340d1a392424b20a7cebb1e111dd69e5c9838743e3",
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.shell_average_coulomb": "e4d729fff7562917e7d77146abde9a70dc071bdf8b4b1272e3742e4ceee85f9d",
@@ -1521,14 +1490,10 @@
         "Mathlib.Analysis.InnerProductSpace.PiL2",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "6f344dd312e0be3465fb18d93035c40f7fa2a9fc3d1a7b18e8c5b4d3e16d6f64",
+      "non_theorem_decls_sha256": "e80e66280a1fa1a533a59ffdc25c135d99501420fb1ccff66ff59be33b7321b6",
       "public_theorems": {
         "Chemlib.ComputationalChemistry.NudgedElasticBand.IsBandForce.eq_1": "5d146dba42ce59420fbb50d1bd6d57bd4216c6fa3db0e962507105b62f8e0357",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.IsClimbingForce.eq_1": "0292623d273da4e5223c18032463a15c6ae9cf193785a53406254748da4aba6b",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.ModelAssumptions.differentiable": "6968efda0e021364a567df5ca2c149a0e231eb7629cfc393559b419a6eae5736",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.ModelAssumptions.positiveLeft": "5362689c27590a83cbebb18a1c49b31b506d6f0c66f757438f272e72d2b9c1ce",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.ModelAssumptions.positiveRight": "54a0b9b70e26a8a861f41fde5a45efd8088852e49785bbba89a33001e5d18b78",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.ModelAssumptions.unitTangent": "66ad0ae0c455a36d66ad69366812e5c463316444da13626f2ec81d7ea9d5a413",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.band_equilibrium_iff": "67b25a3cdb3e86e6275af060f15a888ebccada522e146e7d740d7256f5c13b0c",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.band_force_components": "39ee390a86c13f4bccf9a34439554edb28d7aaf87b8e038150380c0dc4bd487e",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.band_force_iff_projection": "7bd4cd9de262d81317f39dca3cfa2244d2ea1f8c30bee94032d3b8812bdba1e9",
@@ -1553,15 +1518,6 @@
         "Chemlib.ComputationalChemistry.NudgedElasticBand.horizontal._proof_1": "a999089932f6d5ef949d2f504ee6eb735792dfd631a0a46ce35568d45da3200d",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.horizontal.eq_1": "c74fe0ab8a8ca8668685ca9bec5b8bbfc3cb5d35a32a8fe0155275154f8d1059",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.minimax_activation_barrier": "4841180d3644787e6cda9b986a0daf68edd74f7827dc1fe2571f38eeb17617f7",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge": "612ba5ad28c3d1fbda579dbebedfa7ea9c8a40da6218608a9573f8add0a4d32e",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge._simp_1_1": "2b809f1382cbbd874deaed4c0de7ce44cf6e4609e7f1eb3d79c1a2c2c3cb4ca0",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge._simp_1_2": "a7c17403941ea92dba01401040956c4d77fef380131e856e3d0d681ab3b8665d",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge._simp_1_3": "bff73bcc4b0e543158cc20c140fc3c269acc119f47e2b217bd4ff78d301aa48c",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge._simp_1_4": "f55da4e826eb359c82db8a9ea1149543f0c416d5205f179d61e4480bb92788f3",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge._simp_1_5": "686138d2d8ec3ce752f025a639b9265b448298c3f7a8e87a8e267e1f64a8b9b0",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge._simp_1_6": "44467110c8de41c6b21a1924eee5ce220a8407cd3007b619bc0b3bd7c2b63e10",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_bridge._simp_1_7": "05e48515a84bc2f0002a1e1fb4dcee0a99e1b821da188ad8dfdab9290537a5d8",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_nonempty": "004452c0c63e1f033e63f66a4f794e37841a222608f1f80d9834d3c217975a6f",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.normalPart.eq_1": "4876a9437687f2786b9f4f3f65516b8844b55a03e3e6be93471ec09b9d71d0ba",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.normal_energy_derivative": "8b4a2cdcc4af5adb60f94d60becdf9a5d7bfc8ffea4ccc5960d477c2b480cfbb",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.point.eq_1": "08fcb0f30675120870f51c818627fda5b838154730a1ac0ec46f44682fd89335",
@@ -1749,7 +1705,6 @@
     "Chemlib/Dynamics/FirstIntegrals.lean": {
       "attribute_and_meta_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "direct_imports": [
-        "Mathlib.Analysis.Calculus.ContDiff.Deriv",
         "Mathlib.Analysis.Calculus.Deriv.MeanValue",
         "Mathlib.Analysis.Calculus.Deriv.Prod",
         "Mathlib.Analysis.Calculus.LocalExtr.Basic",
@@ -1757,15 +1712,9 @@
         "Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "0fc314af1033f6b218367110f03eda93600699fa859da0b8a91f638b60d40ca3",
+      "non_theorem_decls_sha256": "6abc20b5e87317f14832dba78f92cf6855c8cd64cc79f9dd6a18ca6614d0ff39",
       "public_theorems": {
         "Chemlib.Dynamics.FirstIntegrals.IsTrajectoryOn._proof_1": "06198f92fe6dcb3671d43763c47683d8efd55a1a849f79dca21da5d476cc0045",
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions.annihilates": "8205cdee4007bf77f3d3c2e21f2b4f716405e347ba16ca5499f7cd6a6f36a43c",
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions.energyC1": "b83184f2bdacb5301b1f2ef39a677d3bd57ac595f11e2fc650cecd35a890ea29",
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions.fieldC1": "0989348d9c5bd97fa52415196334212e2ea6a523048473c69c30d9074ece9e4d",
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions.mk.inj": "545e768a7c167b9b9585d140a774f188ac51e06276d3d75efd272e7732372d7e",
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions.mk.injEq": "6fe39db99e3f4579e464fc3e50d3c2e26a1c752882511bf487cb85ab7e8d232a",
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions.mk.sizeOf_spec": "c712cfc6f01401c8ad6eed9596d7a1fb04ec01d8e1f48551cd42df92bc872416",
         "Chemlib.Dynamics.FirstIntegrals.firstIntegral_constant": "9779d11ac02f29b16c1ce67e4ca8f89aa137eaceca48d07c08a9d0a7c0a6182f",
         "Chemlib.Dynamics.FirstIntegrals.firstIntegral_constant._simp_1_1": "c6baf5155c477470d3f6e94cfbf2c1085408d0abd0ab36567d0bc480f0a77a00",
         "Chemlib.Dynamics.FirstIntegrals.hamiltonian_energy_at_limit": "7b2732e36c974e9fbb1489849b9d2089f296fb1f1377ea5f684685b703a86e48",
@@ -1785,8 +1734,6 @@
         "Chemlib.Dynamics.FirstIntegrals.massSpring_orbit_eq_level_and_periodic._simp_1_5": "686138d2d8ec3ce752f025a639b9265b448298c3f7a8e87a8e267e1f64a8b9b0",
         "Chemlib.Dynamics.FirstIntegrals.massSpring_orbit_eq_level_and_periodic._simp_1_6": "44467110c8de41c6b21a1924eee5ce220a8407cd3007b619bc0b3bd7c2b63e10",
         "Chemlib.Dynamics.FirstIntegrals.massSpring_orbit_eq_level_and_periodic._simp_1_7": "05e48515a84bc2f0002a1e1fb4dcee0a99e1b821da188ad8dfdab9290537a5d8",
-        "Chemlib.Dynamics.FirstIntegrals.modelAssumptions_bridge": "30577ce7150fde0521486d40806541accc0bdc6c954c42bc863174079c034724",
-        "Chemlib.Dynamics.FirstIntegrals.modelAssumptions_nonempty": "ee01205cb294ccc39183cd6221f2e4c5d67811a99721ad6f5d92c42f2b4df467",
         "Chemlib.Dynamics.FirstIntegrals.oscillatorCircle.eq_1": "c6dde6d373f046aa714fa6bd31a9dcbf72263f92fd0d602a7528a0151a12ed55",
         "Chemlib.Dynamics.FirstIntegrals.oscillatorCircle_isTrajectory": "f757a5f0b6ff6c63693a8019b641c65dd7f819cf973cf1c740903652cfdb4b7d",
         "Chemlib.Dynamics.FirstIntegrals.oscillatorEnergy._proof_1": "2dd68384b24f7fef91b890942bf99da82f2cd47919b6be8b30e26d739e714bc4",
@@ -2172,7 +2119,7 @@
         "Mathlib.Tactic.LinearCombination",
         "Mathlib.Topology.Order.OrderClosed"
       ],
-      "non_theorem_decls_sha256": "b4ab90e69374ffd63add57928527042f4887e06337853cfc16cb758b67dfa5d1",
+      "non_theorem_decls_sha256": "8101032fef3aa388ba99e05020408c88529e59793500a202b7a10ee843c8df5f",
       "public_theorems": {
         "Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB.continuous_deriv_u": "61fbd83ee7ddf920d32f3e53596953cea2074f057306f4eef829254926bed3e6",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB.continuous_u": "81f373c0f7736ff86e9812c93dd06bcb14ec40b60273763f7c96c200840a9293",
@@ -2183,15 +2130,6 @@
         "Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB.ode": "bfcd9d4d1c38bb74b6f30c59dcaf34e8f0aafeacbc49a99e9179716a7a106ed9",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB.point_charge_bc": "b27c86436e65aee15fc22fef5afeb208f2769073f9e79a9379e130ae6493fbf5",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB.u_eq": "739d85ef620b79647d219ca9056dc594183fdd9fd56a3a9cea088291592b98f4",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.anionMultiplicity_pos": "7e24a3cec7f0f012023c742cb6c4ef862ea5aa8378a5d0198f28eb35cfa7efe5",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.anionValence_neg": "642d2b985841b374bec7ff83b67d0f3682a111bdaad45c617cf44787744173f8",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.cationMultiplicity_pos": "8314f1a71d883e526c1262d74db8332716dcac25d38214131e3e51ae9055803e",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.cationValence_pos": "a4850f4f2d278c885ad3496f8a0796afc443a6e644c76e3440f0e32c737b7048",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.chargeUnit_pos": "9e288e4583d4b1c0f1321f72992cba01ff61516234e169334062ddb226ecf930",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.concentration_nonneg": "2d52cd3884520053c1127e64ebc17af013bd7065e302dbd82bf710d4fde40fdb",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.neutral": "f8626ced4d9517a70672107dd6b4b56f9532718d6de92f06992d88ed77fb58da",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.permittivity_pos": "541b609f2ef3b6691094753f3e276dae6e7f58a800baf8009d9002adc0cd6563",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.thermal_pos": "91f9837e09dd09a9863758bd0d5475c7b7f843edd38f3f7a67f7a157a61be259",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.atmospherePotential_tendsto": "460d622c2be150ab1e7e4f9c83d3f75e23e8a722d71a3ea2a1e35f616a9adb0f",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.chargingEnergy_eq": "b6cb82c9c9a8625587d83cea749f91396fccf8670629ec76fbc6204a8ee7adf8",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.coulombPotential._proof_1": "7b385064099f96642c1f50a14fc14b45ba2b3c032d803b191d590d73b4244ee9",
@@ -2226,8 +2164,6 @@
         "Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp": "fe74d2d3ea8d4c1fbeb607a9564c28dbfc34f994b408dea1ffde4fdf8e0ee3b8",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn": "dfb8590637d5ca9f3f1b6930acec06c27d861e3efb29de0c78bdc34371822b46",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one": "de05eef1f8c37894a9457356ca0271c7e9cf400aad03b373c62c08a7ca95c91e",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_bridge": "f241a83bd706eb2d476a2cd34280533ed841dc9a7b78374c1b561399d5d2566c",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty": "593dde52a8114a043e52f7a04885effa01f50ec27c898f8c757de376facac7d9",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.neutralComponents_add": "165e7d928015a760ae52259877c88c65fbda5a466e9c802a564ffee7a6e60eba",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.screenedPotential.eq_1": "932d4559d51b5ea700d6ea20caf93671f897170e4494125002262444ccb3154e",
         "Chemlib.Electrochemistry.DebyeHuckelActivity.screenedPotential_isLinearizedSphericalPB": "104ff3dae36c52269c79cb7e3c504148005ec4320d2fe34747377c9b898ed43d",
@@ -4130,13 +4066,8 @@
         "Mathlib.Analysis.Convex.Jensen",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "1609a0d8deb6ce231ea5635cdae8121124a489c146ec69de7cc102c542a3b8ac",
+      "non_theorem_decls_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "public_theorems": {
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions.mk.inj": "7852db81e6576154fa2a9bd5318b339e219e534d099ab9d7f9c1b9bfda604899",
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions.mk.injEq": "6626fbd8773d4a14040f3cd09422d4e9e3ae885f9f7ff91c8f954e1659a3197f",
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions.mk.sizeOf_spec": "5c8b15d543549392e31c78334b9ac43da20d13b0f9bf8963bd3628fa346770c3",
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions.w_nonneg": "b5c2f28fce2ea48f464bdd153260091688ba73b8729e9b18f4b61e7166217627",
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions.w_sum": "67f46a0e3296156570c3c887398b7d3904a15f54d2f3271d709fd09d8ddaed33",
         "Chemlib.Foundations.JensenConvexity.convex_add_linear": "0f2a0c6a97fc1e1d2f92442887b6093014445619dff37e7bf3dfa68c9722db87",
         "Chemlib.Foundations.JensenConvexity.convex_iff_deriv2_nonneg": "24975eab939732819ae0b56c0910ec8d23ab1306098d5a77f8fd65ae23763b48",
         "Chemlib.Foundations.JensenConvexity.convex_max": "ca408ed4343fa40978de2514e383094441a0c2d05c1f2381e368b2a4e6974424",
@@ -4149,8 +4080,6 @@
         "Chemlib.Foundations.JensenConvexity.jensen": "70c90334eb63702acb36a9cdd06b4de4564eeeb809f3f35748e8a8edbfc44f7d",
         "Chemlib.Foundations.JensenConvexity.jensen_uniform": "83fe127f8465801dc6e5225cc28b00a8e37922f9bdc478df2d785bbf52a3e03b",
         "Chemlib.Foundations.JensenConvexity.local_min_is_global": "bdb87c8569f2910190f34e03bd1a859c4998c31ed513d8ccfd764e7c33667160",
-        "Chemlib.Foundations.JensenConvexity.modelAssumptions_bridge": "5ff4c0801555e8fb923e2dc9e74bd802074d142adb9d65f07ae56a8f9cefb17d",
-        "Chemlib.Foundations.JensenConvexity.modelAssumptions_nonempty": "2e0013661630214be29c61deaf34b4cb3ddb8fbd8a549f7357a5654ee16070ab",
         "Chemlib.Foundations.JensenConvexity.secant_bound": "f04314e10fb424a34f7fec7d8a99635663bd146ba98f37e6be66c372cb10591b",
         "Chemlib.Foundations.JensenConvexity.strict_convex_sq": "4653c8bc139d6e95a639a31e987e1ff3b0281db3b848a36b7dde4ad15f87b64f",
         "Chemlib.Foundations.JensenConvexity.strict_unique_min": "b0cd199cb6f59dac8964616c630b9e20361960d90a96abdbc82f0091080e6403"
@@ -4199,7 +4128,7 @@
         "Mathlib.Data.Finset.Sort",
         "Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff"
       ],
-      "non_theorem_decls_sha256": "3499c689f8f30743518e052edd1290c3199a08644501eaf5c22ae5db1b1d0e8a",
+      "non_theorem_decls_sha256": "55cca471911227fa715115b558e576787fe8c20f92380704110549d62a72990c",
       "public_theorems": {
         "Chemlib.Foundations.MatrixTree.Graph.IsSpanningTree.eq_1": "8b7b7847ac4ecb3a1ea6cc431a6e676571e4e37d7b3135c19b948dd0905ad1f1",
         "Chemlib.Foundations.MatrixTree.Graph.componentIndicator.eq_1": "177a647ede29ca8b335fd1e8373354b28ad06a743afe9edaa39ebee2ea00fbc0",
@@ -4210,8 +4139,6 @@
         "Chemlib.Foundations.MatrixTree.Graph.mk.inj": "3742bfe6f2b178f621b5d3bbd5849940f9933b595ac51b1e00e175192c54ec5a",
         "Chemlib.Foundations.MatrixTree.Graph.mk.injEq": "13d0373e1e8290e35bee9557da8e98d91f94fe226da188f96d55caf935c47f85",
         "Chemlib.Foundations.MatrixTree.Graph.mk.sizeOf_spec": "3aca5d0dc59e62237fb4d9741b16f0c32fa4d9561a091f7dfa00169d3620b2cd",
-        "Chemlib.Foundations.MatrixTree.ModelAssumptions.connected": "852883f2b82e1d60c6edd681b1332f7c177138a43cfd134071b62003979d7c86",
-        "Chemlib.Foundations.MatrixTree.ModelAssumptions.loopless": "c55194fee9891be80e3b55c36c78144e625787f4a34197cb052bc9a0b013df46",
         "Chemlib.Foundations.MatrixTree.abs_minor_eq_one_iff_spanningTree": "0e204c4c78021f908c5f8d879723a91cf79f2ebdafd06c01e23d499d6f73200f",
         "Chemlib.Foundations.MatrixTree.cauchy_binet_gram": "88f8b84c17a1ccb0d7fe8429d3ff9d7b9ae50d2595ee7418812118e288bd8006",
         "Chemlib.Foundations.MatrixTree.charpoly_linear_coeff_minors": "1a55c57118b6c98d0b4ae18f6bad991e35c134d759b1f69a973abb497bb87107",
@@ -4229,9 +4156,6 @@
         "Chemlib.Foundations.MatrixTree.laplacian_kernel_iff": "93fae225137d86ead321c339903fff9a24505e0d7ba3247418fdf647370d09f6",
         "Chemlib.Foundations.MatrixTree.laplacian_quadratic_form": "c535e8c095115ec4b8fb8a1687b758a23aa0329f3d572cfc571c0317675080e0",
         "Chemlib.Foundations.MatrixTree.laplacian_quadratic_nonneg": "fc608b8110b0736df775d9de6f3ca3807c42c33fe790bdb8433c8890d77c9011",
-        "Chemlib.Foundations.MatrixTree.modelAssumptions_bridge": "22ffb8a2343fe2c1f3eb370902b006ebf19a254e0f8ebe61bbb6d9d7d78d1060",
-        "Chemlib.Foundations.MatrixTree.modelAssumptions_nonempty": "3f19c1e172dfc49aedabfb4e806bd41b4cd492d88892ca4595d15f56a680bfda",
-        "Chemlib.Foundations.MatrixTree.nontrivial_modelAssumptions_witness": "236d49497772bf031040458e1567eba2531a1b50b0bfe5e4a77fae655dfa6401",
         "Chemlib.Foundations.MatrixTree.principal_cofactor_eq_treeCount": "70f4acd3bf9dc6e29122a279fd259db0dd4e5d0436702d74130b1e8c8d20e36f",
         "Chemlib.Foundations.MatrixTree.principal_cofactor_eq_treeCount._simp_1_1": "f81ce6b752e2ee3955534ffe89136d4c17e1572a2d4adaee179de6860ad52aee",
         "Chemlib.Foundations.MatrixTree.principal_cofactor_eq_treeCount._simp_1_2": "c6600dd7b8f4417c06d268b2898ae0dfadcd06301f5b172d70c2ca347800c9e7",
@@ -4248,11 +4172,9 @@
         "Mathlib.Analysis.Convex.Cone.Dual",
         "Mathlib.Analysis.Convex.Intrinsic"
       ],
-      "non_theorem_decls_sha256": "d8296e7917ef4a7347fe4772336d020ea3d50e63bc7138d6f43a20f196e1932d",
+      "non_theorem_decls_sha256": "4ad4afe880997f1ed2ce88d46e2c1d0528fdc2e6195337c098ecf64633aa71db",
       "public_theorems": {
         "Chemlib.Foundations.MotzkinTransposition.Certificate.eq_1": "5f9c1d617e3367538674bd907f2dcd836aa18f2bbdbf9937023cc0ec5e5358dc",
-        "Chemlib.Foundations.MotzkinTransposition.ModelAssumptions.nonnegative": "853419a9e32ce453f6cd488607d94ddb97e4f9d038bd30288d0a10d43f2737d9",
-        "Chemlib.Foundations.MotzkinTransposition.ModelAssumptions.strict": "c494cddb185f664635da27ff0b5d899384b98c8e36e5ecc21e77171b1f926f7b",
         "Chemlib.Foundations.MotzkinTransposition.closed_cone_separation": "e805256e4b792e84632ee7d8afd230ea909293025464eb604fa57baa28160839",
         "Chemlib.Foundations.MotzkinTransposition.cone_separation": "dffb2062d8a81a85fabe921f2772a764f0086e9a7e731c0e6aa50b91ce0f2ccc",
         "Chemlib.Foundations.MotzkinTransposition.coordinate_alternative": "666dbb94406804420a2b3096836d9cc09011811a9cfd2405a13f790a88c16fd0",
@@ -4265,8 +4187,6 @@
         "Chemlib.Foundations.MotzkinTransposition.free_farkas._simp_1_2": "1c5767cbaa2bc5941e730e6d46257ead94cd1d970146aa5d4c71456f7506949c",
         "Chemlib.Foundations.MotzkinTransposition.free_farkas._simp_1_3": "acf96b3130e4995bab406dc3290eeb881dbe69107fcaba9ce3b9b9fc0f7d2826",
         "Chemlib.Foundations.MotzkinTransposition.gordan": "df7f2ea673955e0e2c14c14eef5e33b23593b852f62e827b007b13eb35e55f63",
-        "Chemlib.Foundations.MotzkinTransposition.modelAssumptions_bridge": "01b60b646b8103e5e0503a2f0c0d2cc31204d79b5574534fa854d3f68d3b161e",
-        "Chemlib.Foundations.MotzkinTransposition.modelAssumptions_satisfiable": "7dddc18ec804c4c0edad8f46fe74b69c6f2790afefee273ae6f8a6cc26706bda",
         "Chemlib.Foundations.MotzkinTransposition.motzkin_transposition": "916c0237df1bdd95b8d68c95615f5be4540c45e9ae98f744d2c8095bfbf9aad0",
         "Chemlib.Foundations.MotzkinTransposition.motzkin_transposition._abel_1_4": "7e4359b1fc5cf552ec18f734d8b7fe3ae016eb8f2482c6b2607b97bd04ae1212",
         "Chemlib.Foundations.MotzkinTransposition.motzkin_transposition._proof_1_3": "e4d8ca3156f90b71258f0a55f3d4e2fc7a76974d70a48f6f6c365c9da333d79c",
@@ -4901,18 +4821,8 @@
         "Chemlib.Kinetics.CollisionTheory",
         "Mathlib.Probability.Moments.Variance"
       ],
-      "non_theorem_decls_sha256": "46730175c42cc15c5fae470f409f3040ef4237e9e3d373db47cab94cfdc34f0c",
+      "non_theorem_decls_sha256": "a7575fbaf1574528681a8dc7475e4d30c15a7a923a99df0fb94b70538ab78ae6",
       "public_theorems": {
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.boundary": "a77387a1379e93f28709874556fa1660f7006f4c617820da2dbaebd3c4bcdff6",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.bulk_pos": "2b5d9f6420a27cfa1a62c417b026476664548257cec048791cd9de2779682a33",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.diffusion_pos": "1a5c42e6e34cc816c17767678d6fb4025a43b101af333a5780d861c066c4e40c",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.exterior": "eae24542df369bc7e070270813b87b94c3964ff0cee395b89521c0cb9e8d8e95",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.mk.inj": "038378ab4da0ca2748da8cc063b86d27905aa3965ef5c5381cb12f3376415304",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.mk.injEq": "f9d40c6a9c995d38ec11600fad4e4f388027cd21d909a749d30fa67de644d116",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.mk.sizeOf_spec": "285d52d3a2d98edc7c481f22a83dd07f542dd7eadd5111754a039256e13f4c0c",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.radius_pos": "6c6087f42d65b712187323bafc338470960d45d897507b29d1519c687f407d20",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.reactivity_nonneg": "54f80e2e0dc90e208789d21cc960da6e722e67311c076ddf31051a6ccbdc216f",
-        "Chemlib.Kinetics.DiffusionControlled.RadiationBoundary.eq_1": "24b6bd3dcbda893bd174ff0f55ac89c52f9766cee39f3e89b111c21fa34ce9b9",
         "Chemlib.Kinetics.DiffusionControlled.SteadyExterior.conservation": "f69f87aaeab69f80a1ac63be26fc77df2e066bcd42538960382db09e300ec985",
         "Chemlib.Kinetics.DiffusionControlled.SteadyExterior.farField": "36ef3907b01de240a0ce48ef9b8d6f37648cf13cb073ef8ee61669ec60e1591c",
         "Chemlib.Kinetics.DiffusionControlled.SteadyExterior.gradient": "6119befd104d3cb33d26076d63e685b412d05cc535f3da4ff246b45d3a575036",
@@ -4950,8 +4860,6 @@
         "Chemlib.Kinetics.DiffusionControlled.exterior_solution_exists._simp_1_7": "05e48515a84bc2f0002a1e1fb4dcee0a99e1b821da188ad8dfdab9290537a5d8",
         "Chemlib.Kinetics.DiffusionControlled.inwardFlux._proof_1": "7b385064099f96642c1f50a14fc14b45ba2b3c032d803b191d590d73b4244ee9",
         "Chemlib.Kinetics.DiffusionControlled.inwardFlux.eq_1": "13638a39ea49f8263d7b74d2bb5d0a7893398c66994cc846f792eb917d90dea1",
-        "Chemlib.Kinetics.DiffusionControlled.modelAssumptions_bridge": "0f000dc6168a7109382b82449644ce71bc5c3219d9b02265c7f3e09fa1fb8292",
-        "Chemlib.Kinetics.DiffusionControlled.modelAssumptions_nonempty": "7460e158928b5fcc9efb9c353660ef503da34805661f7c663c56169df95942d6",
         "Chemlib.Kinetics.DiffusionControlled.observedRate_eq_encounterRate_mul_probability": "5151168427dc73355027c58e13a8577ede4a9faf30759f51965d61f483ca80c2",
         "Chemlib.Kinetics.DiffusionControlled.radialCurrent_constant": "b06b6304ef98a97d91b808aea8c5011972bb14d92e476f4f8848c67475b660cc",
         "Chemlib.Kinetics.DiffusionControlled.radiation_surfaceConcentration": "98c4a62884ee255015b607a76a8fadb34825d1e1ced087e4bfe7278cbdd64186",
@@ -6069,16 +5977,8 @@
         "Mathlib.Tactic.FieldSimp",
         "Mathlib.Tactic.NormNum"
       ],
-      "non_theorem_decls_sha256": "f7c47c92f9ea6077c9c6bcdbaf06664f1ad52d07a1850c6e283b6c5ce8013df2",
+      "non_theorem_decls_sha256": "92321901a76838d8c53bcbb8c37a5b263e4b3833700aca44d014b5d6ff866a88",
       "public_theorems": {
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.alkane_balance": "5ca597420bf3cd4b2d16449260d6c3d9e318f067b60f69e58406e7819ac58846",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.coupled": "cebd1b34ea1598b91326a48a07ff673fd4a3ce63d5f75907d63ade3f936014be",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.induction_nonneg": "ca844ced30f8b177c21bc48898a7504a22531b0be8c1674dc4555072376f4786",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.ion_balance": "f749abab7a8fd2ff1a4aaf34e83e0d9860600063a89edbe0eb5ff26bd9e2c178",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.levels_ordered": "63497df13d67ce7dc5cbc8579ac9633eb068d4fe2ff1f9a7fffb3b6de3682dad",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.mk.inj": "4f87f9f09b84f621decda7058a235a1d18272e412f273fb2d9d043629e933bb4",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.mk.injEq": "a2e9a95697c837435ebab14dfbb1e1f6d4cf41ec4de4083e179121641e6213c7",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.mk.sizeOf_spec": "6674d924cc6e60362719bc1cb9555c3fae3a266dc4bf44b3242e60d0f55a5ee9",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH.eq_1": "9277ff419117e8081a5bcbe773e3c70a6bdbfb62b6fa0f7b9418e371f240674d",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_counts": "31a8e327ebc06bcc5a0ee42ec891312763ab6726550c8fe4530140c3ac56854f",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_strictMono": "ec9e82a1ba337977eeedc679b966ee2686b018020c5278cbca9ce4c50c6298c8",
@@ -6097,8 +5997,6 @@
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_balance": "f1e46ceb30dec105a054867b352bfddff15150e3a66cb4f419c1034aaf4e3eb6",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_series": "67ef212e08759e73d429181d47d857d833aa7cdb6d0a3f32b3c029170e2d43cb",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary": "9442829c88e24e8e1978fe139407c67424a3d119dc32971404e07567db27a9a3",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_bridge": "b4cd9e779105d04267d4036707e613cbf8b1df66e536c4150dd9412e4925c750",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_nonempty": "1e260f708e28ec12ea9d5dae7eefe24793f38300b25eef6c5062ba5170fa2043",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_crossing": "9e6e4fec27c3297bd1f3792594aead175933516158d8bf471f857881b0728313",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_downhill_iff": "e31f6bcc172906dbe292da59e57577b0f77cbc89f6c7b355750ace7cbb0d5e34",
         "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_error_bound": "d5db2ee2ddb3ba9c79ac03323782b35ee35483eae0a009271cc6e8a1a729a6a1",
@@ -6119,17 +6017,12 @@
     "Chemlib/OrganicAndInorganic/HammettEquation.lean": {
       "attribute_and_meta_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "direct_imports": [
-        "Chemlib.Foundations.Premises",
         "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
         "Mathlib.Analysis.SpecialFunctions.Log.Basic",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "c5c7cbc733f96a762433c263eca7138e9b3b016d14e6b9cabe93490e543d61bd",
+      "non_theorem_decls_sha256": "a49fa58fbf19191e85bd41ec8cdc4a50f5ec3eaedac417d2eb40226a2db0d7d1",
       "public_theorems": {
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.Kref_pos": "61b9bf604891e06982aca09f90623fe0f910633fd38c489db1f5016070cf1d63",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.mk.inj": "04394aed4158e9b5b3f7e79978e4d61991d65ac483736e537e8935093d21d9b1",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.mk.injEq": "c034de21affc78709857d5ed7f962c2e5749f4702caa85c9080e5076157c26a9",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.mk.sizeOf_spec": "b3b8cfb531215bf57669aa4fd45d1b0fa4972eecadf221bed295320874f0e281",
         "Chemlib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff": "b6b0044325d184a90acc41df5fd8f60dbdf68cbc5fa14d68b8ca1de669f3e70c",
         "Chemlib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy": "66a678acaf33478389f351d4ba4d863de3602be446bfc14554c77ce5a1d00dcb",
         "Chemlib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy._simp_1_1": "2b809f1382cbbd874deaed4c0de7ce44cf6e4609e7f1eb3d79c1a2c2c3cb4ca0",
@@ -6151,9 +6044,6 @@
         "Chemlib.OrganicAndInorganic.HammettEquation.log10_exp._simp_1_5": "686138d2d8ec3ce752f025a639b9265b448298c3f7a8e87a8e267e1f64a8b9b0",
         "Chemlib.OrganicAndInorganic.HammettEquation.log10_exp._simp_1_6": "44467110c8de41c6b21a1924eee5ce220a8407cd3007b619bc0b3bd7c2b63e10",
         "Chemlib.OrganicAndInorganic.HammettEquation.log10_exp._simp_1_7": "05e48515a84bc2f0002a1e1fb4dcee0a99e1b821da188ad8dfdab9290537a5d8",
-        "Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_bridge": "7cc5b2a968a19c181ead56f182fb04e44aa66801f2e75c5b8d5fc4e6dc892905",
-        "Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty": "5da10dfec0f7f5c2c6192238ff7285eef745d0259bec0b966271d901276a016d",
-        "Chemlib.OrganicAndInorganic.HammettEquation.nontrivial_modelAssumptions_witness": "3cb3e1a1bf194d84141b9f3886a705abe87a793cf0d099ef9ee0204414769afc",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio.eq_1": "9653d9af9a6b6c600402b31f16d125a79ba648aab0cd7e60c031b7c996925646",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_add": "90b19dcffa5274ce87646b4faa4a0943a635b0281cc73ede10edda09729fe2de",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_pos": "7879f713cb1b6e841459c06489857c63cd436f3e795f130ab8328dd1e8af9b79",
@@ -8691,10 +8581,8 @@
         "Mathlib.Algebra.BigOperators.Fin",
         "Mathlib.Combinatorics.SimpleGraph.Operations"
       ],
-      "non_theorem_decls_sha256": "62c594c6b7779e7b6ea035591a16a006cc28452c4badf9d5ea4c0be176314bed",
+      "non_theorem_decls_sha256": "0dc86c5df533a611a846ec82d2e8af4e3a38f7c97deb276ea05c610b0bd9ec67",
       "public_theorems": {
-        "Chemlib.Structure.DegreeSequences.ModelAssumptions.nonincreasing": "387fdd6bf6a27d30b4742ccdd0d1a46b62ceb6ce86e7176dbc7d2731033d62c6",
-        "Chemlib.Structure.DegreeSequences.ModelAssumptions.valence_bound": "29ba8b1587f78fd0c2323e08650855600b05276d474d9733f7ff82bd314bac3b",
         "Chemlib.Structure.DegreeSequences.degreeSequence.eq_1": "7a6eab75fce9e74c45c62b1bb774dea9f89aedbde91317e1ed38be4dc65967d5",
         "Chemlib.Structure.DegreeSequences.degreeSum_eq_twice_edges": "a17f141dfb407b20c91e405b1d3c784030bb138d02b5cb101c6037be0990edef",
         "Chemlib.Structure.DegreeSequences.erdos_gallai": "dca9a81a1c34c9ecb0bbb15a124a95fe865db277726ac2da55c3da27291d92e8",
@@ -8713,8 +8601,6 @@
         "Chemlib.Structure.DegreeSequences.havel_hakimi._simp_1_5": "c6600dd7b8f4417c06d268b2898ae0dfadcd06301f5b172d70c2ca347800c9e7",
         "Chemlib.Structure.DegreeSequences.havel_hakimi_normal_form": "68811082c6ec6875fc44253b3ff79aff159ec2069fbdadaa818cf97bc3feac14",
         "Chemlib.Structure.DegreeSequences.hydrogenCount_of_realization": "80daae89efeb043f43d959546cbbfefd56c9d72f58d42eceb333f5bdb1b98a55",
-        "Chemlib.Structure.DegreeSequences.modelAssumptions_bridge": "0689ca79f9e4ae01f0236bc98fcbec495bb24ff0d92b6e5c0a51fde447f35675",
-        "Chemlib.Structure.DegreeSequences.modelAssumptions_nonempty": "3e991b310323187bd561f67e17bd0984c3c1d4c315f0de23a5836f49cee2b8b5",
         "Chemlib.Structure.DegreeSequences.molecularGraphical_iff": "56fb3966871141d8ac1556874ae159fdb4b6fc903f9735f1822ce44fc79bbe95",
         "Chemlib.Structure.DegreeSequences.molecular_erdos_gallai": "10b872740da9913f380b9988b19603e850ad5b5ea911bdedd0d5202881f1eaf7",
         "Chemlib.Structure.DegreeSequences.not_graphical_of_odd_sum": "9abd0e5b5a8af8dcc11bcfa77017cfcde9ef99fe174c0eb8fff7335bca5855c9",
@@ -9098,18 +8984,8 @@
         "Mathlib.Logic.Equiv.Fin.Rotate",
         "Mathlib.Tactic"
       ],
-      "non_theorem_decls_sha256": "e1f94cfbad3d422e22867dfc33c27330d6ad933288ac5a0cd5ce2fe237680905",
+      "non_theorem_decls_sha256": "0436a5cc9eeba1153ddba4e71ef14d763732c794317e05b2e3e2830e3a7fa197",
       "public_theorems": {
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.fluxBalance": "a69af58c6f41948c8c0977d896df4430fffdafd72017194d4ea00dd9d193f83a",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.forwardOne_pos": "cd86f8a569323ff289b4903bca8e37126db1324aeabce813d79ad2aae783f09d",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.forwardTwo_pos": "58a831c3ded21a8c9a4795f40d00206480e8d3cc22ebfd42a09fd1d95fc12133",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.loading_pos": "9ef6f4d316f4e71d6b9783731bae5e537578fdb086efa36d56b15ba6beeb076a",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.mk.inj": "14b23849fffe24f650edb8f5e64c8294a6b5e440135c330e69648e959faa4aba",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.mk.injEq": "e8f3247b902b8b4c1021aa60f4224d936e64789f48c97cb5b04eb38838a9afc0",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.mk.sizeOf_spec": "2845e851116a800593f6867012ea5770c4dfa5abc91b44427e249fef9de1f0b9",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.reverseOne_pos": "3b411069bc8e9ba1406154985d874568a3db6f67cfa4f31d8badce71c70334f5",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.reverseTwo_pos": "c74099145295aa12eb014ffe73eb5b0ab83d6730366694e850da34ae16b66a00",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.siteBalance": "9dcd859dd815320dc6a9bb14cf41cb88551d59da308f00b7f0d639708cc94090",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.Steady.eq_1": "7c5c6978bc07fe6005472da44ca4c2843307b975af420c4ae46a427874a5a02e",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.campbell_sum_of_homogeneous": "f9f3ea3a64c9f2e911760af7bc97d55c9d7a0641d21bcfa3cea815675c687837",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.campbell_sum_of_homogeneous._simp_1_2": "fe0ec246b10e98c6387ee0c590146b955868fe9f5e387e009ffbe65c4247195f",
@@ -9123,8 +8999,6 @@
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.existsUnique_steady_rate": "faf2bbca2d29b87393f3dd0d10f32dc349097787b616fbd4385f8a6fe134fa9a",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.inventory.eq_1": "cb99a86011c0b701727219d12853a37fc13d67c532bf76b597ef67c5b26f775f",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.loading_conserved": "085e0524a00267dc2b5b0efe1f1b9e0afc9a723028b085d03d2a5562812222b1",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.modelAssumptions_bridge": "27ba660f1443d9fb0a69f794482a5b1de704279fb01fb2adb8a6b1ec15018721",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.modelAssumptions_nonempty": "674c9ad89faf9ede4d5f13bb9eb257d46bea1026835079478699bcdf8f74d7fd",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.operating_product_ratio": "fe378cf61d70229011d11b82fc67df4577231c394953bfadbe6c060da8302177",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.rateControl.eq_1": "f0c7a0c5ab389dc2901eea9616e1f5e0001bdcddd5f4b1940445e47ad966eaa2",
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.rateSum.eq_1": "105a816b007087bf5615014aa479afecf88096d27e44153dadd8a433dee2723e",
@@ -14003,70 +13877,6 @@
       ],
       "type_sha256": "9d13a0448a8b233f2e0277c3ebfb5cb56341021e975deca4e9e9ee82e661575f"
     },
-    "Chemlib.Composition.PlaceInvariants.modelAssumptions_bridge": {
-      "chemlib_deps": [
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.balance",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.initial",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.net",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.observed",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.positive",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.reachable",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.weight",
-        "Chemlib.Composition.PlaceInvariants.reachable_place_le",
-        "Chemlib.Composition.PlaceInvariants.weightedMass",
-        "Chemlib.Composition.PlaceInvariants.weightedMass_reachable"
-      ],
-      "type_sha256": "4f5dbe16b24c09643dceea77c04fdd3ec7624c63198cda49b1bc5f1d5a181490"
-    },
-    "Chemlib.Composition.PlaceInvariants.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Composition.PetriNet.Fire",
-        "Chemlib.Composition.PetriNet.Fires",
-        "Chemlib.Composition.PetriNet.Fires.cons",
-        "Chemlib.Composition.PetriNet.Fires.nil",
-        "Chemlib.Composition.PetriNet.Marking",
-        "Chemlib.Composition.PetriNet.Net",
-        "Chemlib.Composition.PetriNet.Net.input",
-        "Chemlib.Composition.PetriNet.Net.mk",
-        "Chemlib.Composition.PetriNet.Net.output",
-        "Chemlib.Composition.PetriNet.incidence",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.mk",
-        "Chemlib.Composition.PlaceInvariants.rationalIncidence"
-      ],
-      "type_sha256": "76152ff833453075cb7ec798efdd947e711a5219b932b0757612bfe9870ef87f"
-    },
-    "Chemlib.Composition.PlaceInvariants.nontrivial_conservation_witness": {
-      "chemlib_deps": [
-        "Chemlib.Composition.PetriNet.Fires",
-        "Chemlib.Composition.PetriNet.IsPInvariant",
-        "Chemlib.Composition.PetriNet.Marking",
-        "Chemlib.Composition.PetriNet.ModelAssumptions",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.execution",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.finalMarking",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.initial",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.invariant",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.net",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.sequence",
-        "Chemlib.Composition.PetriNet.ModelAssumptions.weight",
-        "Chemlib.Composition.PetriNet.Net.input",
-        "Chemlib.Composition.PetriNet.Net.output",
-        "Chemlib.Composition.PetriNet.nontrivial_modelAssumptions_witness",
-        "Chemlib.Composition.PetriNet.signedMarking",
-        "Chemlib.Composition.PlaceInvariants.IsLeftKernel",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.initial",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.mk",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.net",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.observed",
-        "Chemlib.Composition.PlaceInvariants.ModelAssumptions.weight",
-        "Chemlib.Composition.PlaceInvariants.isLeftKernel_intCast_iff",
-        "Chemlib.Composition.PlaceInvariants.modelAssumptions_bridge",
-        "Chemlib.Composition.PlaceInvariants.weightedMass"
-      ],
-      "type_sha256": "e2f0f7d3767834875c682c8fdf5f9e18e72882aa0ef0007d6e1b8a514e68d707"
-    },
     "Chemlib.Composition.PlaceInvariants.reachable_place_le": {
       "chemlib_deps": [
         "Chemlib.Composition.PetriNet.Marking",
@@ -15457,62 +15267,6 @@
       ],
       "type_sha256": "80daac85d021244c1bb1b44dab6560359dd3f9a9d4eb274e316e76c356bf6ead"
     },
-    "Chemlib.Composition.WiringDiagrams.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Composition.WiringDiagrams.Branch.box",
-        "Chemlib.Composition.WiringDiagrams.Interface.inputs",
-        "Chemlib.Composition.WiringDiagrams.Interface.mk",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.mk",
-        "Chemlib.Composition.WiringDiagrams.PortSet",
-        "Chemlib.Composition.WiringDiagrams.identity"
-      ],
-      "type_sha256": "6f13221264d06528ed48c15648446ff58a8455f6dd81e57eb69ca4de3c7a4cf0"
-    },
-    "Chemlib.Composition.WiringDiagrams.nontrivial_wiring_witness": {
-      "chemlib_deps": [
-        "Chemlib.Composition.WiringDiagrams.Assignment",
-        "Chemlib.Composition.WiringDiagrams.Branch.box",
-        "Chemlib.Composition.WiringDiagrams.Branch.incoming",
-        "Chemlib.Composition.WiringDiagrams.Branch.mk",
-        "Chemlib.Composition.WiringDiagrams.Branch.outgoing",
-        "Chemlib.Composition.WiringDiagrams.Diagram",
-        "Chemlib.Composition.WiringDiagrams.Interface.inputs",
-        "Chemlib.Composition.WiringDiagrams.Interface.mk",
-        "Chemlib.Composition.WiringDiagrams.Interface.outputs",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.diagram",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.innerSystems",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.inserted",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.mk",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.outerSystems",
-        "Chemlib.Composition.WiringDiagrams.ModelAssumptions.slot",
-        "Chemlib.Composition.WiringDiagrams.PortSet",
-        "Chemlib.Composition.WiringDiagrams.Route",
-        "Chemlib.Composition.WiringDiagrams.Route.box",
-        "Chemlib.Composition.WiringDiagrams.Route.input",
-        "Chemlib.Composition.WiringDiagrams.Route.mk",
-        "Chemlib.Composition.WiringDiagrams.Route.output",
-        "Chemlib.Composition.WiringDiagrams.Route.path",
-        "Chemlib.Composition.WiringDiagrams.Slots",
-        "Chemlib.Composition.WiringDiagrams.Vertex",
-        "Chemlib.Composition.WiringDiagrams.Vertex.sink",
-        "Chemlib.Composition.WiringDiagrams.Vertex.source",
-        "Chemlib.Composition.WiringDiagrams.eval",
-        "Chemlib.Composition.WiringDiagrams.eval_iff_shape_route",
-        "Chemlib.Composition.WiringDiagrams.identity",
-        "Chemlib.Composition.WiringDiagrams.paste",
-        "Chemlib.Composition.WiringDiagrams.shapeCategory",
-        "Chemlib.Composition.WiringDiagrams.shapeFunctor",
-        "Chemlib.Composition.WiringDiagrams.shapeFunctor_route",
-        "Chemlib.Composition.WiringDiagrams.shapeObject",
-        "Chemlib.Composition.WiringDiagrams.shapeQuiver",
-        "Chemlib.Composition.WiringDiagrams.singleWire",
-        "Chemlib.Composition.WiringDiagrams.substitute",
-        "Chemlib.Composition.WiringDiagrams.systemCategory"
-      ],
-      "type_sha256": "821c013e65e340d0025ca58b45f762d7f735c146fca593f9ff3afe65c1b6425b"
-    },
     "Chemlib.Composition.WiringDiagrams.path_length_le_three": {
       "chemlib_deps": [
         "Chemlib.Composition.WiringDiagrams.Branch.box",
@@ -15897,13 +15651,6 @@
       ],
       "type_sha256": "17ff55187a48497bd29839228fd5d0d12d6b8ca564963bf99363f90827b7be58"
     },
-    "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ModelAssumptions",
-        "_private.Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.0.Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.assumptions_inhabited"
-      ],
-      "type_sha256": "740dfe143fb08f0012b9c9de6fe4eceae0eb7f0e5c676d15f4ea5800c0213132"
-    },
     "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.poissonBoltzmann_linearization": {
       "chemlib_deps": [
         "Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge",
@@ -16049,13 +15796,6 @@
         "Chemlib.ComputationalChemistry.NudgedElasticBand.pathBarrier"
       ],
       "type_sha256": "4841180d3644787e6cda9b986a0daf68edd74f7827dc1fe2571f38eeb17617f7"
-    },
-    "Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.ModelAssumptions",
-        "_private.Chemlib.ComputationalChemistry.NudgedElasticBand.0.Chemlib.ComputationalChemistry.NudgedElasticBand.model_witness"
-      ],
-      "type_sha256": "004452c0c63e1f033e63f66a4f794e37841a222608f1f80d9834d3c217975a6f"
     },
     "Chemlib.ComputationalChemistry.NudgedElasticBand.normal_energy_derivative": {
       "chemlib_deps": [
@@ -16750,15 +16490,6 @@
         "_private.Chemlib.Dynamics.FirstIntegrals.0.Chemlib.Dynamics.FirstIntegrals.oscillator_periodic"
       ],
       "type_sha256": "4377041bc9548468024102bfd0d5043748fd468e1f9997415a841c349689bc50"
-    },
-    "Chemlib.Dynamics.FirstIntegrals.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions",
-        "Chemlib.Dynamics.FirstIntegrals.ModelAssumptions.mk",
-        "Chemlib.Dynamics.FirstIntegrals.Plane",
-        "Chemlib.Dynamics.FirstIntegrals.lieDerivative"
-      ],
-      "type_sha256": "ee01205cb294ccc39183cd6221f2e4c5d67811a99721ad6f5d92c42f2b4df467"
     },
     "Chemlib.Dynamics.FirstIntegrals.oscillatorCircle_isTrajectory": {
       "chemlib_deps": [
@@ -17827,13 +17558,6 @@
         "Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp"
       ],
       "type_sha256": "de05eef1f8c37894a9457356ca0271c7e9cf400aad03b373c62c08a7ca95c91e"
-    },
-    "Chemlib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions",
-        "Chemlib.Electrochemistry.DebyeHuckelActivity.ModelAssumptions.mk"
-      ],
-      "type_sha256": "593dde52a8114a043e52f7a04885effa01f50ec27c898f8c757de376facac7d9"
     },
     "Chemlib.Electrochemistry.DebyeHuckelActivity.neutralComponents_add": {
       "chemlib_deps": [
@@ -25051,13 +24775,6 @@
       "chemlib_deps": [],
       "type_sha256": "bdb87c8569f2910190f34e03bd1a859c4998c31ed513d8ccfd764e7c33667160"
     },
-    "Chemlib.Foundations.JensenConvexity.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions",
-        "Chemlib.Foundations.JensenConvexity.ModelAssumptions.mk"
-      ],
-      "type_sha256": "2e0013661630214be29c61deaf34b4cb3ddb8fbd8a549f7357a5654ee16070ab"
-    },
     "Chemlib.Foundations.JensenConvexity.secant_bound": {
       "chemlib_deps": [],
       "type_sha256": "f04314e10fb424a34f7fec7d8a99635663bd146ba98f37e6be66c372cb10591b"
@@ -25335,35 +25052,6 @@
       ],
       "type_sha256": "fc608b8110b0736df775d9de6f3ca3807c42c33fe790bdb8433c8890d77c9011"
     },
-    "Chemlib.Foundations.MatrixTree.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.MatrixTree.Graph.Component",
-        "Chemlib.Foundations.MatrixTree.Graph.component",
-        "Chemlib.Foundations.MatrixTree.Graph.head",
-        "Chemlib.Foundations.MatrixTree.Graph.mk",
-        "Chemlib.Foundations.MatrixTree.Graph.tail",
-        "Chemlib.Foundations.MatrixTree.ModelAssumptions",
-        "Chemlib.Foundations.MatrixTree.ModelAssumptions.mk"
-      ],
-      "type_sha256": "3f19c1e172dfc49aedabfb4e806bd41b4cd492d88892ca4595d15f56a680bfda"
-    },
-    "Chemlib.Foundations.MatrixTree.nontrivial_modelAssumptions_witness": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.MatrixTree.Graph",
-        "Chemlib.Foundations.MatrixTree.Graph.Component",
-        "Chemlib.Foundations.MatrixTree.Graph.component",
-        "Chemlib.Foundations.MatrixTree.Graph.head",
-        "Chemlib.Foundations.MatrixTree.Graph.laplacian",
-        "Chemlib.Foundations.MatrixTree.Graph.mk",
-        "Chemlib.Foundations.MatrixTree.Graph.tail",
-        "Chemlib.Foundations.MatrixTree.Graph.treeCount",
-        "Chemlib.Foundations.MatrixTree.ModelAssumptions",
-        "Chemlib.Foundations.MatrixTree.ModelAssumptions.mk",
-        "Chemlib.Foundations.MatrixTree.principal_cofactor_eq_treeCount",
-        "_private.Chemlib.Foundations.MatrixTree.0.Chemlib.Foundations.MatrixTree.adjacent_component"
-      ],
-      "type_sha256": "236d49497772bf031040458e1567eba2531a1b50b0bfe5e4a77fae655dfa6401"
-    },
     "Chemlib.Foundations.MatrixTree.principal_cofactor_eq_treeCount": {
       "chemlib_deps": [
         "Chemlib.Foundations.MatrixTree.Graph",
@@ -25441,13 +25129,6 @@
         "Chemlib.Foundations.MotzkinTransposition.motzkin_transposition"
       ],
       "type_sha256": "df7f2ea673955e0e2c14c14eef5e33b23593b852f62e827b007b13eb35e55f63"
-    },
-    "Chemlib.Foundations.MotzkinTransposition.modelAssumptions_satisfiable": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.MotzkinTransposition.ModelAssumptions",
-        "Chemlib.Foundations.MotzkinTransposition.ModelAssumptions.mk"
-      ],
-      "type_sha256": "7dddc18ec804c4c0edad8f46fe74b69c6f2790afefee273ae6f8a6cc26706bda"
     },
     "Chemlib.Foundations.MotzkinTransposition.motzkin_transposition": {
       "chemlib_deps": [
@@ -28174,14 +27855,6 @@
         "Chemlib.Kinetics.DiffusionControlled.SteadyExterior.mk"
       ],
       "type_sha256": "e675c78af20749af537adf252a6cd008b6350b9b12f690b5f68c83aef05eae9a"
-    },
-    "Chemlib.Kinetics.DiffusionControlled.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions",
-        "Chemlib.Kinetics.DiffusionControlled.ModelAssumptions.mk",
-        "Chemlib.Kinetics.DiffusionControlled.exterior_solution_exists"
-      ],
-      "type_sha256": "7460e158928b5fcc9efb9c353660ef503da34805661f7c663c56169df95942d6"
     },
     "Chemlib.Kinetics.DiffusionControlled.observedRate_eq_encounterRate_mul_probability": {
       "chemlib_deps": [
@@ -31945,14 +31618,6 @@
       ],
       "type_sha256": "9442829c88e24e8e1978fe139407c67424a3d119dc32971404e07567db27a9a3"
     },
-    "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.ModelAssumptions.mk",
-        "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.seriesStability"
-      ],
-      "type_sha256": "1e260f708e28ec12ea9d5dae7eefe24793f38300b25eef6c5062ba5170fa2043"
-    },
     "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_crossing": {
       "chemlib_deps": [
         "Chemlib.Electrochemistry.Marcus.G_P",
@@ -32052,70 +31717,6 @@
         "Chemlib.OrganicAndInorganic.HammettEquation.log10._proof_1"
       ],
       "type_sha256": "143df866ebf8f9cfc54ed237a12f4c187d98303a82745c931f52849602019560"
-    },
-    "Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_bridge": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.Premises.GasConstant.R",
-        "Chemlib.Foundations.Premises.GasConstant.R_pos",
-        "Chemlib.Foundations.Premises.PositiveTemperature.T",
-        "Chemlib.Foundations.Premises.PositiveTemperature.T_pos",
-        "Chemlib.Foundations.Premises.ThermalState.toGasConstant",
-        "Chemlib.Foundations.Premises.ThermalState.toPositiveTemperature",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.Kref",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.Kref_pos",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.rho",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.sigma",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.toThermalState",
-        "Chemlib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff",
-        "Chemlib.OrganicAndInorganic.HammettEquation.deltaG",
-        "Chemlib.OrganicAndInorganic.HammettEquation.freeEnergyDifference",
-        "Chemlib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy",
-        "Chemlib.OrganicAndInorganic.HammettEquation.hammett_relation",
-        "Chemlib.OrganicAndInorganic.HammettEquation.log10",
-        "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio",
-        "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_pos"
-      ],
-      "type_sha256": "7cc5b2a968a19c181ead56f182fb04e44aa66801f2e75c5b8d5fc4e6dc892905"
-    },
-    "Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.Premises.GasConstant.R",
-        "Chemlib.Foundations.Premises.PositiveTemperature.T",
-        "Chemlib.Foundations.Premises.ThermalState.toGasConstant",
-        "Chemlib.Foundations.Premises.ThermalState.toPositiveTemperature",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.rho",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.sigma",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.toThermalState",
-        "Chemlib.OrganicAndInorganic.HammettEquation.deltaG",
-        "Chemlib.OrganicAndInorganic.HammettEquation.nontrivial_modelAssumptions_witness",
-        "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio"
-      ],
-      "type_sha256": "5da10dfec0f7f5c2c6192238ff7285eef745d0259bec0b966271d901276a016d"
-    },
-    "Chemlib.OrganicAndInorganic.HammettEquation.nontrivial_modelAssumptions_witness": {
-      "chemlib_deps": [
-        "Chemlib.Foundations.Premises.GasConstant.R",
-        "Chemlib.Foundations.Premises.GasConstant.R_pos",
-        "Chemlib.Foundations.Premises.GasConstant.mk",
-        "Chemlib.Foundations.Premises.PositiveTemperature.T",
-        "Chemlib.Foundations.Premises.PositiveTemperature.T_pos",
-        "Chemlib.Foundations.Premises.PositiveTemperature.mk",
-        "Chemlib.Foundations.Premises.ThermalState.mk",
-        "Chemlib.Foundations.Premises.ThermalState.toGasConstant",
-        "Chemlib.Foundations.Premises.ThermalState.toPositiveTemperature",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.mk",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.rho",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.sigma",
-        "Chemlib.OrganicAndInorganic.HammettEquation.ModelAssumptions.toThermalState",
-        "Chemlib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff",
-        "Chemlib.OrganicAndInorganic.HammettEquation.deltaG",
-        "Chemlib.OrganicAndInorganic.HammettEquation.log10._proof_1",
-        "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio"
-      ],
-      "type_sha256": "3cb3e1a1bf194d84141b9f3886a705abe87a793cf0d099ef9ee0204414769afc"
     },
     "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_add": {
       "chemlib_deps": [
@@ -40828,13 +40429,6 @@
       ],
       "type_sha256": "80daae89efeb043f43d959546cbbfefd56c9d72f58d42eceb333f5bdb1b98a55"
     },
-    "Chemlib.Structure.DegreeSequences.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.Structure.DegreeSequences.ModelAssumptions",
-        "Chemlib.Structure.DegreeSequences.ModelAssumptions.mk"
-      ],
-      "type_sha256": "3e991b310323187bd561f67e17bd0984c3c1d4c315f0de23a5836f49cee2b8b5"
-    },
     "Chemlib.Structure.DegreeSequences.molecularGraphical_iff": {
       "chemlib_deps": [
         "Chemlib.Structure.DegreeSequences.Graphical",
@@ -42148,13 +41742,6 @@
         "Chemlib.SurfaceAndCatalysis.CatalyticCycle.inventory"
       ],
       "type_sha256": "085e0524a00267dc2b5b0efe1f1b9e0afc9a723028b085d03d2a5562812222b1"
-    },
-    "Chemlib.SurfaceAndCatalysis.CatalyticCycle.modelAssumptions_nonempty": {
-      "chemlib_deps": [
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions",
-        "Chemlib.SurfaceAndCatalysis.CatalyticCycle.ModelAssumptions.mk"
-      ],
-      "type_sha256": "674c9ad89faf9ede4d5f13bb9eb257d46bea1026835079478699bcdf8f74d7fd"
     },
     "Chemlib.SurfaceAndCatalysis.CatalyticCycle.operating_product_ratio": {
       "chemlib_deps": [

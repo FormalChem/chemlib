@@ -14,9 +14,8 @@ The obstruction to a strictly positive steady flux for a stoichiometric matrix
 law satisfies `Sᵀ y = 0` and can coexist with a positive steady flux, as in
 the reversible two-species example below.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (2 local fields — `nonnegative`, `strict`; no parent).
 - **Physical idealizations**: A finite real stoichiometric matrix describes homogeneous flux
   balance.
 - **Validity regime**: The certificate has nonnegative components in `Sᵀ y` with at least one
@@ -276,21 +275,6 @@ theorem reversible_coexistence :
   exact ⟨S, fun he => by
     have := congrFun (congrFun he 0) 0
     norm_num [S] at this, ⟨1,fun _ => zero_lt_one,ht ▸ h⟩,1,fun _ => zero_lt_one,h⟩
-
-/-- Conditions on a proposed potential that obstruct positive steady flux. -/
-structure ModelAssumptions (S : Matrix I J ℝ) (y : I → ℝ) : Prop where
-  nonnegative : ∀ j, 0 ≤ (Sᵀ *ᵥ y) j
-  strict : ∃ j, 0 < (Sᵀ *ᵥ y) j
-
-/-- Both sign conditions on the observed potential exclude a positive flux. -/
-theorem modelAssumptions_bridge (S : Matrix I J ℝ) (y : I → ℝ) (h : ModelAssumptions S y) :
-    ¬ ∃ v, (∀ j, 0 < v j) ∧ S *ᵥ v = 0 :=
-  fun hv => (stiemke S).1 hv ⟨y,h.nonnegative,h.strict⟩
-
-/-- Unit production with unit potential satisfies both model assumptions. -/
-theorem modelAssumptions_satisfiable :
-    ∃ (S : Matrix Unit Unit ℝ) (y : Unit → ℝ), ModelAssumptions S y :=
-  ⟨1,1,by constructor <;> simp⟩
 
 omit [Fintype I] in
 /-- A closed convex cone separates each exterior point by a continuous

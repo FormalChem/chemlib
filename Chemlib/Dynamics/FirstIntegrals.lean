@@ -3,7 +3,6 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -20,10 +19,8 @@ oscillator, uniqueness and polar coordinates identify the entire energy level wi
 one orbit. For Lyapunov functions, a strict decrease away from stationary points
 rules out nonconstant periodic motions.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `field`, `energy`, `fieldC1`,
-  `energyC1`, `annihilates`; no parent).
 - **Physical idealizations**: An autonomous planar field transports a scalar observable with zero
   directional derivative.
 - **Validity regime**: Use continuously differentiable data on the trajectory’s interval of
@@ -53,16 +50,6 @@ def IsTrajectoryOn (F : Plane → Plane) (x : ℝ → Plane) (J : Set ℝ) : Pro
 /-- An integral curve defined for every real time. -/
 def IsTrajectory (F : Plane → Plane) (x : ℝ → Plane) : Prop :=
   ∀ t, HasDerivAt x (F (x t)) t
-
-/-- A C1 planar field with a C1 global first integral. -/
-structure ModelAssumptions where
-  /-- Autonomous velocity field. -/
-  field : Plane → Plane
-  /-- Scalar observable conserved along the flow. -/
-  energy : Plane → ℝ
-  fieldC1 : ContDiff ℝ 1 field
-  energyC1 : ContDiff ℝ 1 energy
-  annihilates : ∀ z, lieDerivative field energy z = 0
 
 variable {F : Plane → Plane} {H : Plane → ℝ} {x y : ℝ → Plane} {J : Set ℝ}
 
@@ -315,21 +302,6 @@ theorem lyapunov_no_nonconstant_periodic (hx : IsTrajectory F x) (hD : ∀ t, x 
   exact hst (is_const_of_deriv_eq_zero (fun u => (hx u).differentiableAt)
     (fun u => (hx u).deriv.trans (lyapunov_periodic_stationary hx hD hV hstrict hP hp u)) s t)
 
-/-- A C1 field gives C2 trajectories, and the first integral confines each to its initial level. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) (hx : IsTrajectory M.field x) :
-    ContDiff ℝ 2 x ∧ ∀ t, M.energy (x t) = M.energy (x 0) := by
-  have hd : Differentiable ℝ x := fun t => (hx t).differentiableAt
-  have he : deriv x = M.field ∘ x := funext fun t => (hx t).deriv
-  have hC1 := contDiff_one_iff_deriv.mpr ⟨hd, he ▸ M.fieldC1.continuous.comp hd.continuous⟩
-  constructor
-  · exact (contDiff_succ_iff_deriv (n := 1)).mpr ⟨hd, by simp, he ▸ M.fieldC1.comp hC1⟩
-  · intro t
-    exact trajectory_mapsTo_level convex_univ (fun u _ => (hx u).hasDerivWithinAt)
-      (M.energyC1.differentiable one_ne_zero) M.annihilates (mem_univ 0) (mem_univ t)
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨fun _ => 0, fun _ => 0, contDiff_const, contDiff_const, fun _ => by simp [lieDerivative]⟩⟩
 
 end Chemlib.Dynamics.FirstIntegrals

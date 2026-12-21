@@ -47,9 +47,7 @@ Phys. Z. 24 (1923), 185-206.
   densities. The single-ion and mean activity laws apply for `0 ≤ I`, including dilution
   to zero. Signed density increments in the linear functional can give negative strength.
   A zero charge unit removes strict decrease of the mean activity coefficient.
-- **Prerequisite structure**: `ModelAssumptions` has nine fields for the reference scales,
-  densities and a neutral binary salt. Positive multiplicities `np, nm` and valences
-  `zp > 0`, `zm < 0` satisfy `np * zp + nm * zm = 0` in `modelAssumptions_bridge`.
+- **Prerequisite structure**:
   `IsLinearizedSphericalPB` has nine fields for positive `eps` and `k`, the radial reduction,
   regularity of `u` and its derivative up to zero, the ODE and both boundary conditions.
 -/
@@ -371,43 +369,6 @@ theorem meanActivityAt_strictAntiOn (eps thermal e : ℝ)
     (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hA) (abs_pos.mpr (mul_ne_zero hzp.ne' hzm.ne)))
 
 end Dilution
-
-/-- Positive reference scales, nonnegative concentrations and charge-neutral binary salt. -/
-structure ModelAssumptions (eps thermal e np nm zp zm : ℝ) (c : ι → ℝ) : Prop where
-  permittivity_pos : 0 < eps
-  thermal_pos : 0 < thermal
-  chargeUnit_pos : 0 < e
-  concentration_nonneg : ∀ i, 0 ≤ c i
-  cationMultiplicity_pos : 0 < np
-  anionMultiplicity_pos : 0 < nm
-  cationValence_pos : 0 < zp
-  anionValence_neg : zm < 0
-  neutral : np * zp + nm * zm = 0
-
-/-- Connect a finite background mixture to the activities of a neutral binary salt. -/
-theorem modelAssumptions_bridge {eps thermal e np nm zp zm : ℝ} {c : ι → ℝ} (z : ι → ℝ)
-    (h : ModelAssumptions eps thermal e np nm zp zm c) :
-    let I := ionicStrength z c
-    let k := inverseDebyeLength eps thermal e z c
-    0 ≤ I ∧ 0 < limitingCoefficient eps thermal e ∧
-      Real.log (meanActivity np nm (singleIonActivity eps thermal k (e * zp))
-        (singleIonActivity eps thermal k (e * zm))) =
-        -limitingCoefficient eps thermal e * |zp * zm| * Real.sqrt I := by
-  rcases h with ⟨hε, ht, he, hc, hp, hm, hzp, hzm, hn⟩
-  dsimp only
-  have hI := ionicStrength_nonneg z hc
-  refine ⟨hI, ?_, ?_⟩
-  · unfold limitingCoefficient screeningScale
-    positivity
-  · rw [inverseDebyeLength_eq_of_nonneg eps thermal e z c hε ht hc]
-    exact log_meanActivity hp hm hzp hzm hn (Real.exp_pos _) (Real.exp_pos _)
-      (log_singleIonActivity eps thermal e zp _ hI)
-      (log_singleIonActivity eps thermal e zm _ hI)
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 1 1 1 1 1 (-1) (fun _ : Fin 2 => 1)) :=
-  ⟨⟨one_pos, one_pos, one_pos, fun _ => zero_le_one, one_pos, one_pos, one_pos,
-    by norm_num, by norm_num⟩⟩
 
 end
 

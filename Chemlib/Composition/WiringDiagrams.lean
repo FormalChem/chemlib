@@ -29,12 +29,11 @@ parallel branches. Port banks are finite throughout. The model assumes
 finite families of boxes, while the diagram operations allow arbitrary
 index types.
 
-## ModelAssumptions
+## Physical scope
 
 - **Premise structure**: `Interface` (2 local fields — `inputs`, `outputs`; no parent). `Branch`
   (3 local fields — `box`, `incoming`, `outgoing`; no parent). `Route` (5 local fields — `box`,
-  `input`, `output`, `incoming`, `outgoing`; no parent). `ModelAssumptions` (5 local fields —
-  `diagram`, `slot`, `inserted`, `outerSystems`, `innerSystems`; no parent).
+  `input`, `output`, `incoming`, `outgoing`; no parent).
 - **Physical idealizations**: Wires and processes are relations and branches transmit in parallel.
 - **Validity regime**: Finite port banks use Boolean incidence. The substitution model indexes
   both families by finite types.
@@ -384,54 +383,5 @@ theorem eval_iff_shape_route (D : Diagram I O) (s : Assignment D) (x : Fin O.inp
     exact ⟨⟨i, u, v, hu, hv⟩, huv⟩
   · rintro ⟨r, hr⟩
     exact ⟨r.box, r.input, r.incoming, r.output, hr, r.outgoing⟩
-
-/-- Outer and inserted diagrams with compatible interfaces and system assignments. -/
-structure ModelAssumptions (I J : Type) [Fintype I] [Fintype J] (O : Interface) where
-  /-- Outer family of branches. -/
-  diagram : Diagram I O
-  /-- Branch to replace. -/
-  slot : I
-  /-- Diagram fitting the chosen branch. -/
-  inserted : Diagram J (diagram slot).box
-  /-- Systems assigned to the outer boxes. -/
-  outerSystems : Assignment diagram
-  /-- Systems assigned to the inserted boxes. -/
-  innerSystems : Assignment inserted
-
-/-- A signal in the updated outer system is witnessed by an interpreted route
-in the flattened diagram. -/
-theorem modelAssumptions_bridge [Fintype I] [Fintype J]
-    (m : ModelAssumptions I J O) (x : Fin O.inputs)
-    (y : Fin O.outputs) :
-    (x, y) ∈ (eval m.diagram (Function.update m.outerSystems m.slot
-      (eval m.inserted m.innerSystems))).rel ↔
-    ∃ r : Route (substitute m.diagram m.slot m.inserted) x y,
-      (x, y) ∈ ((shapeFunctor _ (paste _ _ _ m.outerSystems m.innerSystems)).map r.path).rel := by
-  rw [← eval_substitute m.diagram m.slot m.inserted m.outerSystems m.innerSystems]
-  exact eval_iff_shape_route _ _ x y
-
-/-- Inserting two parallel one-port boxes swaps the two shell ports.
-Each signal travels through its own box along an interpreted three-edge path. -/
-theorem nontrivial_wiring_witness :
-    ∃ M : ModelAssumptions Unit (Fin 2) ⟨2, 2⟩,
-      let D := substitute M.diagram M.slot M.inserted
-      let s := paste M.diagram M.slot M.inserted M.outerSystems M.innerSystems
-      ∀ i : Fin 2, ∃ r : Route D i i.rev,
-        r.box = .inr i ∧
-        Quiver.Path.length (a := Vertex.source (D := D)) (b := Vertex.sink) r.path = 3 ∧
-        (i, i.rev) ∈ ((shapeFunctor D s).map r.path).rel ∧ (i, i.rev) ∈ (eval D s).rel := by
-  let branches : Diagram (Fin 2) ⟨2, 2⟩ := fun i =>
-    ⟨⟨1, 1⟩, singleWire i 0, singleWire 0 i.rev⟩
-  let M : ModelAssumptions Unit (Fin 2) ⟨2, 2⟩ :=
-    ⟨identity _, (), branches, fun _ => 𝟙 _, fun _ => 𝟙 _⟩
-  refine ⟨M, ?_⟩
-  intro D s i
-  let r : Route D i i.rev :=
-    ⟨.inr i, (0 : Fin 1), (0 : Fin 1), ⟨i, rfl, rfl, rfl⟩, ⟨i.rev, ⟨rfl, rfl⟩, rfl⟩⟩
-  have signal := (shapeFunctor_route D s r).mpr rfl
-  exact ⟨r, rfl, rfl, signal, (eval_iff_shape_route D s i i.rev).mpr ⟨r, signal⟩⟩
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit ⟨1, 1⟩) :=
-  ⟨⟨identity _, (), identity _, fun _ => 𝟙 _, fun _ => 𝟙 _⟩⟩
 
 end Chemlib.Composition.WiringDiagrams

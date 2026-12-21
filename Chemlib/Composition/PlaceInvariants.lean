@@ -22,10 +22,8 @@ concentration trajectory is assumed.
 Reference: T. Murata, *Petri nets: properties, analysis and applications*,
 Proceedings of the IEEE 77 (1989), 541–580.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (7 local fields — `net`, `initial`, `observed`,
-  `reachable`, `weight`, `positive`, `balance`; no parent).
 - **Physical idealizations**: A linear combination of token counts represents a conserved pool.
 - **Validity regime**: Rational weights in the left kernel give conservation. Positive weights
   also control individual counts.
@@ -163,57 +161,5 @@ theorem IsConservative.structurallyBounded (hN : IsConservative N) : IsStructura
   refine ⟨Finset.univ.sup bound, fun n hn p => ?_⟩
   have hp : (n p : ℚ) ≤ (bound p : ℚ) := (reachable_place_le hpos hy hn p).trans (Nat.le_ceil _)
   exact (Nat.cast_le.mp hp).trans (Finset.le_sup (Finset.mem_univ p))
-
-/-- Data for a conserved pool measured between two reachable markings. -/
-structure ModelAssumptions (P T : Type*) [Fintype P] [Fintype T] where
-  /-- Net carrying the conserved pool. -/
-  net : Net P T
-  /-- Initial token counts. -/
-  initial : Marking P
-  /-- Reachable token counts at observation. -/
-  observed : Marking P
-  reachable : Reachable net initial observed
-  /-- Rational mass assigned to each place. -/
-  weight : P → ℚ
-  positive : ∀ p, 0 < weight p
-  balance : IsLeftKernel net weight
-
-theorem modelAssumptions_bridge (A : ModelAssumptions P T) :
-    weightedMass A.weight A.observed = weightedMass A.weight A.initial ∧
-      ∀ p, (A.observed p : ℚ) ≤ weightedMass A.weight A.initial / A.weight p :=
-  ⟨weightedMass_reachable A.balance A.reachable,
-      reachable_place_le A.positive A.balance A.reachable⟩
-
-/-- One firing A → B preserves the unit pool with positive rational weights (1, 1). -/
-theorem nontrivial_conservation_witness :
-    ∃ M : ModelAssumptions (Fin 2) Unit,
-      M.net.input.col () = ![1, 0] ∧ M.net.output.col () = ![0, 1] ∧
-      M.initial = ![1, 0] ∧ M.observed = ![0, 1] ∧ Fires M.net M.initial [()] M.observed ∧
-      M.weight = ![1, 1] ∧ M.weight ≠ 0 ∧
-      weightedMass M.weight M.initial = 1 ∧ weightedMass M.weight M.observed = 1 := by
-  obtain ⟨A, hi, ho, hm, hs, hn, _, hw, _⟩ := PetriNet.nontrivial_modelAssumptions_witness
-  have exec := A.execution
-  rw [hm, hs, hn] at exec
-  have balance := (isLeftKernel_intCast_iff A.weight).mpr A.invariant
-  rw [hw] at balance
-  have cast : (fun p => ((![1, 1] p : ℤ) : ℚ)) = ![1, 1] := by
-    funext p
-    fin_cases p <;> norm_num
-  rw [cast] at balance
-  let M : ModelAssumptions (Fin 2) Unit :=
-    ⟨A.net, ![1, 0], ![0, 1], ⟨[()], exec⟩, ![1, 1], by intro p; fin_cases p <;> norm_num, balance⟩
-  have total : weightedMass M.weight M.initial = 1 := by
-    change (![1, 1] : Fin 2 → ℚ) ⬝ᵥ (fun p => (M.initial p : ℚ)) = 1
-    norm_num [M, dotProduct, Fin.sum_univ_two]
-  exact ⟨M, hi, ho, rfl, rfl, exec, rfl, fun h => one_ne_zero (congrFun h 0), total,
-    (modelAssumptions_bridge M).1.trans total⟩
-
-/-- The one-place instance conserves unit mass through a single self-loop. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit) := by
-  let N : Net Unit Unit := ⟨fun _ _ => 1, fun _ _ => 1⟩
-  have step : Fire N 1 () 1 := ⟨0, (add_zero _).symm, (add_zero _).symm⟩
-  refine ⟨⟨N, 1, 1, ⟨[()], .cons step (.nil _)⟩, 1, fun _ => zero_lt_one, ?_⟩⟩
-  funext t
-  simp [vecMul, dotProduct, rationalIncidence, incidence, N]
 
 end Chemlib.Composition.PlaceInvariants

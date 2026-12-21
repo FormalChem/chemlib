@@ -21,10 +21,8 @@ neighbors. Their signed changes in the longitudinal spring coordinate are +s
 and -s. This is the NEB spacing force, not the Cartesian derivative of a bent
 polygon's total spring energy. Tangents are supplied by the path discretization.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `differentiable`, `unitTangent`,
-  `positiveLeft`, `positiveRight`; no parent).
 - **Physical idealizations**: Springs act along the path tangent and the physical force is
   projected transversely.
 - **Validity regime**: The tangent has unit norm. Both stiffnesses are positive and the energy is
@@ -458,33 +456,6 @@ theorem unequal_springs_change_discrete_polygon :
     rw [inner_zero_right, harmonic_spring_work, center_lengths.1, center_lengths.2] at he
     linarith
 
-/-- A local physical model supplies a unit tangent and two positive edge
-stiffnesses. Physical force is obtained by differentiating the potential. -/
-structure ModelAssumptions (V : E → ℝ) (x t : E) (kL kR : ℝ) : Prop where
-  differentiable : DifferentiableAt ℝ V x
-  unitTangent : ‖t‖ = 1
-  positiveLeft : 0 < kL
-  positiveRight : 0 < kR
-
-private theorem model_witness : ModelAssumptions (fun x : ℝ => x ^ 2) 0 1 1 2 :=
-  ⟨by fun_prop, by norm_num, by norm_num, by norm_num⟩
-
-theorem modelAssumptions_bridge [CompleteSpace E] {V : E → ℝ} {t x : E} {kL kR : ℝ}
-    (m : ModelAssumptions V x t kL kR) (prev next : E) :
-    (IsBandForce t (-gradient V x) kL kR (dist prev x) (dist x next) 0 ↔
-      normalPart t (-gradient V x) = 0 ∧ dist x next = kL / kR * dist prev x) ∧
-    0 < kL / kR ∧ (IsClimbingForce t (-gradient V x) 0 ↔ fderiv ℝ V x = 0) := by
-  refine ⟨?_, div_pos m.positiveLeft m.positiveRight,
-    climbing_equilibrium_iff_stationary m.unitTangent m.differentiable⟩
-  rw [band_equilibrium_iff m.unitTangent]
-  apply and_congr_right
-  intro _
-  field_simp [m.positiveRight.ne']
-  constructor <;> intro h <;> linarith
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (fun x : ℝ => x ^ 2) 0 1 1 2) :=
-  ⟨model_witness⟩
 
 end Chemlib.ComputationalChemistry.NudgedElasticBand

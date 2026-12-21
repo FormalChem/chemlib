@@ -14,11 +14,8 @@ import Mathlib.Tactic.NormNum
 Reference: Lowry and Richardson, Mechanism and Theory in Organic Chemistry,
 3rd ed. (1987), Ch. 4.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (14 local fields — `sigma`, `p`, `beta`, `induction`,
-  `levels_ordered`, `coupled`, `induction_nonneg`, `hydride`, `neutralOffset`, `background`,
-  `ion`, `alkane`, `ion_balance`, `alkane_balance`; no parent).
 - **Physical idealizations**: Equivalent donors couple to one acceptor and inductive contributions
   add.
 - **Validity regime**: The level gap is positive. A small coupling-to-gap ratio supports the
@@ -276,58 +273,6 @@ theorem rearrangement_crossing {ref gap beta induction k qR qP : ℝ}
   have cross := (crossing_iff_eq_qTS hk hq dG q).2 rfl
   exact ⟨h, cross, (crossing_distance_order hk cross).1.mpr h⟩
 
-/-- Orbital energies, coupling and enthalpy balances for the four reference skeletons. -/
-structure ModelAssumptions where
-  /-- Energy of the occupied sigma orbital. -/
-  sigma : ℝ
-  /-- Energy of the empty acceptor orbital. -/
-  p : ℝ
-  /-- Effective donor–acceptor coupling. -/
-  beta : ℝ
-  /-- Inductive stabilization per alkyl group. -/
-  induction : ℝ
-  levels_ordered : sigma < p
-  coupled : beta ≠ 0
-  induction_nonneg : 0 ≤ induction
-  /-- Hydride reference contribution. -/
-  hydride : ℝ
-  /-- Common neutral enthalpy offset. -/
-  neutralOffset : ℝ
-  /-- Skeleton-dependent enthalpy common to ion and alkane. -/
-  background : Fin 4 → ℝ
-  /-- Ion enthalpy for each reference skeleton. -/
-  ion : Fin 4 → ℝ
-  /-- Alkane enthalpy for each reference skeleton. -/
-  alkane : Fin 4 → ℝ
-  ion_balance : ∀ k, ion k = background k - seriesStability (p - sigma) beta induction k
-  alkane_balance : ∀ k, alkane k = background k + neutralOffset
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let gap := M.p - M.sigma
-    secondOrderShift gap M.beta < 0 ∧ StrictMono (seriesStability gap M.beta M.induction) ∧
-      StrictAnti (fun k => hydrideAffinity (M.ion k) M.hydride (M.alkane k)) :=
-  ⟨secondOrderShift_neg (sub_pos.mpr M.levels_ordered) M.coupled,
-    seriesStability_strictMono (sub_pos.mpr M.levels_ordered) M.coupled M.induction_nonneg,
-    (hydrideAffinity_series M.hydride M.background M.ion M.alkane (sub_pos.mpr M.levels_ordered)
-      M.coupled M.induction_nonneg M.ion_balance M.alkane_balance).1⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    sigma := 0
-    p := 1
-    beta := 1
-    induction := 0
-    levels_ordered := zero_lt_one
-    coupled := one_ne_zero
-    induction_nonneg := le_rfl
-    hydride := 0
-    neutralOffset := 0
-    background := fun _ => 0
-    ion := fun k => -seriesStability 1 1 0 k
-    alkane := fun _ => 0
-    ion_balance := fun _ => by simp
-    alkane_balance := fun _ => by simp }⟩
 
 end Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability

@@ -18,10 +18,8 @@ lists", Discrete Mathematics 310 (2010), 843-844. At each index we maximize
 the degree among graphs respecting every cap and realizing all earlier degrees.
 The edge changes below rule out a deficit at that maximum.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (2 local fields — `nonincreasing`, `valence_bound`; no
-  parent).
 - **Physical idealizations**: Labeled simple graphs encode skeletal connectivity with a
   tetravalent cap.
 - **Validity regime**: Degrees are nonincreasing natural counts bounded by four. Graphicality also
@@ -665,26 +663,6 @@ theorem hydrogenCount_of_realization (G : SimpleGraph V) {d : V → ℕ}
   subst d
   simp [MolecularGraph.hydrogenCount, degreeSequence, sum_sub_distrib, mul_comm]
 
-/-- The input order and the valence cap for a tetravalent skeleton. -/
-structure ModelAssumptions {n : ℕ} (d : Fin n → ℕ) : Prop where
-  nonincreasing : Antitone d
-  valence_bound : ∀ i, d i ≤ 4
-
-open scoped Classical in
-theorem modelAssumptions_bridge {n : ℕ} {d : Fin n → ℕ} (h : ModelAssumptions d) :
-    (Even (∑ i, d i) ∧ PrefixBounds d) ↔
-      ∃ G : SimpleGraph (Fin n), degreeSequence G = d ∧ (∀ i, degreeSequence G i ≤ 4) ∧
-        MolecularGraph.hydrogenCount G = 4 * (n : ℤ) - ∑ i, (d i : ℤ) := by
-  constructor
-  · intro hp
-    obtain ⟨G, hr, hc⟩ := (molecular_erdos_gallai h.nonincreasing).2 ⟨h.valence_bound, hp⟩
-    exact ⟨G, hr, hc, by simpa using hydrogenCount_of_realization G hr⟩
-  · rintro ⟨G, hr, _, _⟩
-    exact (erdos_gallai h.nonincreasing).1 ⟨G, hr⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (fun _ : Fin 2 => 1)) :=
-  ⟨⟨antitone_const, fun _ => by decide⟩⟩
 
 end Chemlib.Structure.DegreeSequences

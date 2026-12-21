@@ -25,11 +25,8 @@ detailed balance. Its magnitude is positive on both sides.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern
 Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (14 local fields — `a`, `b`, `c`, `d`, `loading`, `x`,
-  `y`, `forwardOne_pos`, `reverseOne_pos`, `forwardTwo_pos`, `reverseTwo_pos`, `loading_pos`,
-  `siteBalance`, `fluxBalance`; no parent).
 - **Physical idealizations**: Fixed reservoirs give first-order steps around a closed catalyst
   cycle.
 - **Validity regime**: Positive rate coefficients and loading give a well-defined steady
@@ -286,65 +283,6 @@ theorem twoStep_campbell_sum {a b c d : ℝ} (h : rateSum a b c d ≠ 0)
   · simp [hbase, tof, h, sub_ne_zero.mpr hn]
   · intro t _
     rw [hbase, twoStep_scaling]
-
-/-- Two-state reversible cycle with positive rates, conserved loading and equal net step
-  fluxes. -/
-structure ModelAssumptions where
-  /-- Forward rate coefficient of step one. -/
-  a : ℝ
-  /-- Reverse rate coefficient of step one. -/
-  b : ℝ
-  /-- Forward rate coefficient of step two. -/
-  c : ℝ
-  /-- Reverse rate coefficient of step two. -/
-  d : ℝ
-  /-- Total catalyst site loading. -/
-  loading : ℝ
-  /-- Amount in the first catalyst state. -/
-  x : ℝ
-  /-- Amount in the second catalyst state. -/
-  y : ℝ
-  forwardOne_pos : 0 < a
-  reverseOne_pos : 0 < b
-  forwardTwo_pos : 0 < c
-  reverseTwo_pos : 0 < d
-  loading_pos : 0 < loading
-  siteBalance : x + y = loading
-  fluxBalance : a * x - b * y = c * y - d * x
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < M.x ∧ 0 < M.y ∧
-    M.a * M.x - M.b * M.y = M.loading * tof M.a M.b M.c M.d ∧
-    (tof M.a M.b M.c M.d = 0 ↔ M.a * M.c = M.b * M.d) ∧
-    (M.a * M.c ≠ M.b * M.d → ∑ i, rateControl (twoStepResponse M.a M.b M.c M.d) i = 1) := by
-  have h₁ := M.forwardOne_pos
-  have h₂ := M.reverseOne_pos
-  have h₃ := M.forwardTwo_pos
-  have h₄ := M.reverseTwo_pos
-  have hL := M.loading_pos
-  have hD : 0 < rateSum M.a M.b M.c M.d := by unfold rateSum; positivity
-  have hs : Steady M.a M.b M.c M.d M.loading M.x M.y := ⟨M.siteBalance, M.fluxBalance⟩
-  obtain ⟨hx, hy⟩ := (steady_coverages_iff hD.ne').mp hs
-  exact ⟨hx ▸ div_pos (mul_pos hL (add_pos h₂ h₃)) hD,
-    hy ▸ div_pos (mul_pos hL (add_pos h₁ h₄)) hD, (steady_rate_formula hD.ne' hs).1,
-    (zero_iff_detailed_balance hD.ne' hL hs).1, twoStep_campbell_sum hD.ne'⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{
-    a := 2
-    b := 1
-    c := 2
-    d := 1
-    loading := 2
-    x := 1
-    y := 1
-    forwardOne_pos := by norm_num
-    reverseOne_pos := one_pos
-    forwardTwo_pos := by norm_num
-    reverseTwo_pos := one_pos
-    loading_pos := by norm_num
-    siteBalance := by norm_num
-    fluxBalance := rfl }⟩
 
 end
 

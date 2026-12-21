@@ -1104,9 +1104,6 @@ entries:
     - Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono
     - Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti
     - Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_add
-    - Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
-    - Chemlib.OrganicAndInorganic.HammettEquation.nontrivial_modelAssumptions_witness
-    - Chemlib.OrganicAndInorganic.HammettEquation.modelAssumptions_bridge
 - id: M4-W2-RotationalSpectrum
   title: Rigid rotor rotational spectrum, line spacing and intensity envelope
   domain: SpectroscopyAndPhotochemistry
@@ -1186,7 +1183,6 @@ entries:
     - Chemlib.Foundations.JensenConvexity.convex_sum
     - Chemlib.Foundations.JensenConvexity.convex_max
     - Chemlib.Foundations.JensenConvexity.convex_sq
-    - Chemlib.Foundations.JensenConvexity.modelAssumptions_nonempty
 - id: M4-W2-LogisticGrowth
   title: 'Logistic growth: exact solution, equilibria and stability'
   domain: Dynamics
@@ -1757,9 +1753,7 @@ entries:
     - Chemlib.Composition.WiringDiagrams.shapeFunctor_map_edge
     - Chemlib.Composition.WiringDiagrams.shapeFunctor_route
     - Chemlib.Composition.WiringDiagrams.eval_iff_shape_route
-    - Chemlib.Composition.WiringDiagrams.modelAssumptions_nonempty
     - Chemlib.Composition.WiringDiagrams.path_length_le_three
-    - Chemlib.Composition.WiringDiagrams.nontrivial_wiring_witness
 - id: M4-W5-FirstIntegrals
   title: First integrals and conservative planar systems
   domain: Dynamics
@@ -1785,7 +1779,6 @@ entries:
     - Chemlib.Dynamics.FirstIntegrals.lyapunov_antitone
     - Chemlib.Dynamics.FirstIntegrals.lyapunov_periodic_stationary
     - Chemlib.Dynamics.FirstIntegrals.lyapunov_no_nonconstant_periodic
-    - Chemlib.Dynamics.FirstIntegrals.modelAssumptions_nonempty
 - id: M4-W5-LinearSystems
   title: Linear systems, matrix exponential and stability trichotomy
   domain: Dynamics
@@ -2059,7 +2052,6 @@ entries:
     - Chemlib.Structure.DegreeSequences.molecularGraphical_iff
     - Chemlib.Structure.DegreeSequences.molecular_erdos_gallai
     - Chemlib.Structure.DegreeSequences.hydrogenCount_of_realization
-    - Chemlib.Structure.DegreeSequences.modelAssumptions_nonempty
 - id: M4-W5-ArrheniusLaw
   title: Apparent catalytic activation energy and temperature sensitivity ratios
   domain: SurfaceAndCatalysis
@@ -2239,7 +2231,6 @@ entries:
     - Chemlib.Kinetics.DiffusionControlled.observedRate_eq_encounterRate_mul_probability
     - Chemlib.Kinetics.DiffusionControlled.reactionControlled_limit
     - Chemlib.Kinetics.DiffusionControlled.diffusionControlled_limit
-    - Chemlib.Kinetics.DiffusionControlled.modelAssumptions_nonempty
 - id: M4-W10-AvramiKinetics
   title: Johnson-Mehl-Avrami-Kolmogorov transformation kinetics
   domain: MaterialsAndSolidState
@@ -2323,7 +2314,6 @@ entries:
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_series
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_downhill_iff
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.hammond_downhill_rearrangement
-    - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_nonempty
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_increment
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_eq_iff
     - Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_reference_series
@@ -2414,7 +2404,6 @@ entries:
     - Chemlib.SurfaceAndCatalysis.CatalyticCycle.cycle_campbell_sum
     - Chemlib.SurfaceAndCatalysis.CatalyticCycle.twoStep_scaling
     - Chemlib.SurfaceAndCatalysis.CatalyticCycle.twoStep_campbell_sum
-    - Chemlib.SurfaceAndCatalysis.CatalyticCycle.modelAssumptions_nonempty
 - id: M4-W10-EleyRideal
   title: Eley-Rideal kinetics between adsorbed and gas-phase species
   domain: SurfaceAndCatalysis
@@ -2493,7 +2482,6 @@ entries:
     - Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp
     - Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one
     - Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn
-    - Chemlib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty
     - Chemlib.Electrochemistry.DebyeHuckelActivity.ionicStrength_mul_charge_sq_eq
     - Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_sq_eq_pb_screening
     - Chemlib.Electrochemistry.DebyeHuckelActivity.screenedPotential_isLinearizedSphericalPB
@@ -2568,8 +2556,6 @@ entries:
     - Chemlib.Foundations.MatrixTree.charpoly_linear_coeff_treeCount
     - Chemlib.Foundations.MatrixTree.laplacian_hermitian
     - Chemlib.Foundations.MatrixTree.treeCount_eq_eigenvalue_product
-    - Chemlib.Foundations.MatrixTree.modelAssumptions_nonempty
-    - Chemlib.Foundations.MatrixTree.nontrivial_modelAssumptions_witness
 - id: M4-W9-PerronFrobenius
   title: Perron-Frobenius theorem for nonnegative matrices
   domain: Foundations
@@ -2826,7 +2812,6 @@ entries:
     - Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_hasDerivAt_zero
     - Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.poissonBoltzmann_linearization
     - Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.debye_length_iff
-    - Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_nonempty
 - id: M4-W12-NudgedElasticBand
   title: Nudged elastic band and climbing-image transition-state search
   domain: ComputationalChemistry
@@ -2852,7 +2837,6 @@ entries:
     - Chemlib.ComputationalChemistry.NudgedElasticBand.band_limit_equilibrium
     - Chemlib.ComputationalChemistry.NudgedElasticBand.discrete_equilibrium_misses_continuous_path
     - Chemlib.ComputationalChemistry.NudgedElasticBand.unequal_springs_change_discrete_polygon
-    - Chemlib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_nonempty
 - id: M4-W12-QMMMEnergyPartitioning
   title: Quantum-mechanics/molecular-mechanics energy partitioning
   domain: ComputationalChemistry
@@ -3082,7 +3066,6 @@ entries:
     - Chemlib.Foundations.MotzkinTransposition.positive_flux_iff
     - Chemlib.Foundations.MotzkinTransposition.positive_conservation_iff
     - Chemlib.Foundations.MotzkinTransposition.reversible_coexistence
-    - Chemlib.Foundations.MotzkinTransposition.modelAssumptions_satisfiable
     - Chemlib.Foundations.MotzkinTransposition.closed_cone_separation
     - Chemlib.Foundations.MotzkinTransposition.cone_separation
     - Chemlib.Foundations.MotzkinTransposition.relative_interior_iff
@@ -3464,9 +3447,6 @@ entries:
     - Chemlib.Composition.PlaceInvariants.conservative_iff_positive_leftKernel
     - Chemlib.Composition.PlaceInvariants.reachable_place_le
     - Chemlib.Composition.PlaceInvariants.IsConservative.structurallyBounded
-    - Chemlib.Composition.PlaceInvariants.modelAssumptions_bridge
-    - Chemlib.Composition.PlaceInvariants.modelAssumptions_nonempty
-    - Chemlib.Composition.PlaceInvariants.nontrivial_conservation_witness
 - id: M5-W19-ReversibleFirstOrder
   title: Reversible first-order reaction and approach to equilibrium
   domain: Kinetics
