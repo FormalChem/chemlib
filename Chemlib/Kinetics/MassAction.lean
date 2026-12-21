@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Kinetics.Network
-import Chemlib.Meta.Attributes
+import Chemlib.Meta.SimpSets
 
 /-!
 # Mass-action rates and balance conditions

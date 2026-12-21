@@ -336,7 +336,7 @@
       "attribute_and_meta_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "direct_imports": [
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalPotential"
       ],
       "non_theorem_decls_sha256": "c97654343a1d5111ad8f2e6eaf1c41778b722a8dab53c04aa9326d4caa20735d",
@@ -401,7 +401,7 @@
       "direct_imports": [
         "Chemlib.ChemicalEngineering.Transport",
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalPotential",
         "Mathlib.Analysis.Calculus.Deriv.MeanValue"
       ],
@@ -639,7 +639,7 @@
       "attribute_and_meta_sha256": "57f75eed1a821b0216e65c1cfa1ddff2e0279fae8bf7fa038e41bc5921313e9f",
       "direct_imports": [
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalPotential",
         "Chemlib.Thermodynamics.GibbsDuhem",
         "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
@@ -1802,7 +1802,7 @@
       "attribute_and_meta_sha256": "367180f0ece2d5423d47b3dd10f462001547f98795b465f021daecc86f238909",
       "direct_imports": [
         "Chemlib.Kinetics.MassAction",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Mathlib.Analysis.Calculus.Deriv.Basic",
         "Mathlib.Analysis.Calculus.Deriv.Prod",
         "Mathlib.Analysis.Calculus.MeanValue",
@@ -2121,7 +2121,7 @@
       "direct_imports": [
         "Chemlib.Electrochemistry.ElectrochemicalPotential",
         "Chemlib.Kinetics.TransitionStateTheory",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
         "Mathlib.Tactic.GCongr",
         "Mathlib.Tactic.Ring"
@@ -2239,7 +2239,7 @@
       "attribute_and_meta_sha256": "61b92d25123b47ad625e2648730b26ebb0c338c91275dc3d0c8c9d3e067dd02e",
       "direct_imports": [
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalPotential",
         "Mathlib.Analysis.Calculus.MeanValue",
         "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
@@ -2386,7 +2386,7 @@
         "Chemlib.Electrochemistry.Marcus",
         "Chemlib.Electrochemistry.NernstEquation",
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Mathlib.Analysis.SpecialFunctions.Exp",
         "Mathlib.Tactic.FieldSimp",
         "Mathlib.Tactic.NormNum",
@@ -2544,7 +2544,7 @@
       "direct_imports": [
         "Chemlib.Electrochemistry.ElectrochemicalPotential",
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalPotential",
         "Chemlib.Thermodynamics.OpenThermodynamics",
         "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
@@ -4404,7 +4404,7 @@
       "attribute_and_meta_sha256": "5b1d3647024ea651350317220c522c831bac9055e7fc80980d748efff4df8517",
       "direct_imports": [
         "Chemlib.Foundations.Units",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Mathlib.Analysis.Calculus.Deriv.Comp",
         "Mathlib.Analysis.Calculus.Deriv.Mul",
         "Mathlib.Analysis.SpecialFunctions.Pow.Real",
@@ -4703,7 +4703,7 @@
     "Chemlib/Kinetics/ArrheniusLaw.lean": {
       "attribute_and_meta_sha256": "419ba10899618c5402911192e80124f9e26c35cc7d361d43655188c0efee681b",
       "direct_imports": [
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.StatisticalMechanics.Equipartition",
         "Mathlib.Analysis.Convex.Deriv",
         "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
@@ -5119,7 +5119,7 @@
       "attribute_and_meta_sha256": "3860f9ba175363692848fee9078135284ee2a9c2232965d275e3d9db5cbb9eb0",
       "direct_imports": [
         "Chemlib.Kinetics.Network",
-        "Chemlib.Meta.Attributes"
+        "Chemlib.Meta.SimpSets"
       ],
       "non_theorem_decls_sha256": "12c1df0cff7c9a440274aec62c2b77fb1cd3af07057f0f27bf357cf5502664af",
       "public_theorems": {
@@ -5643,13 +5643,12 @@
       }
     },
     "Chemlib/Meta/Attributes.lean": {
-      "attribute_and_meta_sha256": "1b336c77c7730f6b559c87d254f17b59ec3f639cd12d6efb87dd613450fa501e",
+      "attribute_and_meta_sha256": "5784bde8016bd15d62e22a870999e8e53087565629d8edf741c2dcd9870f2ccf",
       "direct_imports": [
-        "Mathlib.Algebra.Group.Pi.Basic",
-        "Mathlib.Data.Rat.Init",
-        "Mathlib.Tactic.Ring"
+        "Chemlib.Meta.DimEq",
+        "Chemlib.Meta.SimpSets"
       ],
-      "non_theorem_decls_sha256": "132bd56ad6cbe05b241eb3ae00c412aa0643cd2c6a0eb62ebef2806c7b314ee5",
+      "non_theorem_decls_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "public_theorems": {
         "Chemlib.Meta.Attributes.dim_add_sub_cancel": "8bc313e9728c132f3426c5ccf78084ddf39307712d2c68e2f4e232af0bcc3ac8",
         "Chemlib.Meta.Attributes.dim_smul_sub_self": "9410bbd6a6a5d6659c893caa7e4382f56a89762cfbbbfd6d0e7ac92b38cb8334",
@@ -5684,6 +5683,17 @@
         "Chemlib.Meta.Automation.scaledHenryConstant_pos": "1f95cf36ac7ccbb60019bdc484551d83a4ef39f4c1575d7c52c79f513eb9c313",
         "Chemlib.Meta.Automation.weightedActivatedRate_pos": "454c58d6406fbace6a7854997e8f530b4b241dbaa4edf20fa1f54c909c521c80"
       }
+    },
+    "Chemlib/Meta/DimEq.lean": {
+      "attribute_and_meta_sha256": "d5833ab9fd7e4173b583b1edf97af22c4fbb2826784251c367eb9daabe974409",
+      "direct_imports": [
+        "Chemlib.Meta.SimpSets",
+        "Mathlib.Algebra.Group.Pi.Basic",
+        "Mathlib.Data.Rat.Init",
+        "Mathlib.Tactic.Ring"
+      ],
+      "non_theorem_decls_sha256": "1a9ff8c079f984b846f2c983e1c93516ab2be12261b16cf36a5eecedcad6562e",
+      "public_theorems": {}
     },
     "Chemlib/Meta/Positivity.lean": {
       "attribute_and_meta_sha256": "6df2292d223bf8847d61c86f8696b11d1f4fe87edcc94b69b12f90a569e25726",
@@ -5732,6 +5742,14 @@
         "Chemlib.Meta.Positivity.quantity_exp_pos_by_positivity": "e16c1193b77ce0616a45c02a8fdc0fe7265af68cc65a80f4228931a82926fa78",
         "Chemlib.Meta.Positivity.siConstants_pos_by_positivity": "767c5777bfb2b72e11b9220ea83bbe18f5eac9503c2077d8589a4fdf36516a02"
       }
+    },
+    "Chemlib/Meta/SimpSets.lean": {
+      "attribute_and_meta_sha256": "7a3fd38c8b4de3ec5ef45d88f7d9563cd9480d9def0052719573723ff5b148c7",
+      "direct_imports": [
+        "Lean.Meta.Tactic.Simp.RegisterCommand"
+      ],
+      "non_theorem_decls_sha256": "b62ff0dabe30dde7e39ce245b12e34415605f6054ec941f8c18997bf5e318782",
+      "public_theorems": {}
     },
     "Chemlib/Meta/Status.lean": {
       "attribute_and_meta_sha256": "2087909a8f43fe85d7f87c71a9f07a6872d5558f3cbcdcec4b3649dcec7c904b",
@@ -7686,7 +7704,7 @@
     "Chemlib/StatisticalMechanics/BoltzmannGibbs.lean": {
       "attribute_and_meta_sha256": "876f34730122a31c3c20dea67feb47bc68aa01931f3bbbef37c6d003d74ee49b",
       "direct_imports": [
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Mathlib.Algebra.BigOperators.Field",
         "Mathlib.Analysis.SpecialFunctions.Log.Deriv"
       ],
@@ -7811,7 +7829,7 @@
     "Chemlib/StatisticalMechanics/EnsembleCore.lean": {
       "attribute_and_meta_sha256": "8e695b820fa319b43a9d9bcfdec603cbc42a573d7f3e04268cce491fc6878cf2",
       "direct_imports": [
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.StatisticalMechanics.BoltzmannGibbs",
         "Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble",
         "Chemlib.Thermodynamics.ChemicalPotential",
@@ -8097,7 +8115,7 @@
     "Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean": {
       "attribute_and_meta_sha256": "d71c394dd9b8dfec75f747a91ca867bf75de71da96b46c35d08083fee9614fe8",
       "direct_imports": [
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.StatisticalMechanics.BoltzmannGibbs",
         "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
         "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
@@ -8750,7 +8768,7 @@
     "Chemlib/Structure/MolecularGraph.lean": {
       "attribute_and_meta_sha256": "9b6caf7b5b1258df7925d5423970b308918693c2ce7c3bfddbc2c81b048f315e",
       "direct_imports": [
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Mathlib.Combinatorics.SimpleGraph.Acyclic",
         "Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite",
         "Mathlib.Combinatorics.SimpleGraph.DegreeSum",
@@ -9276,7 +9294,7 @@
       "attribute_and_meta_sha256": "9f8a172d6fd4a512a4e7a3f6879e44ef698249bc3572e97cbdca612be91f4173",
       "direct_imports": [
         "Chemlib.Dynamics.ScalarFlows",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.StatisticalMechanics.BoltzmannGibbs",
         "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
         "Mathlib.Analysis.Convex.Deriv",
@@ -9805,7 +9823,7 @@
       "attribute_and_meta_sha256": "be8c439b56e9b51fcfeeb081182e616bbb3304757e7c0e119e2b9ab91732e3ed",
       "direct_imports": [
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalEquilibrium",
         "Mathlib.Algebra.BigOperators.Fin",
         "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
@@ -10229,7 +10247,7 @@
       "attribute_and_meta_sha256": "92d67cbde3febd140599bf9ed6ee79d2016a06f3cce2dc8c08ede82c3eec2661",
       "direct_imports": [
         "Chemlib.Foundations.Premises",
-        "Chemlib.Meta.Attributes",
+        "Chemlib.Meta.SimpSets",
         "Chemlib.Thermodynamics.ChemicalPotential",
         "Chemlib.Thermodynamics.GibbsDuhem",
         "Mathlib.Algebra.BigOperators.Group.Finset.Basic",

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.ChemicalEngineering.Transport
 import Chemlib.Foundations.Premises
-import Chemlib.Meta.Attributes
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 

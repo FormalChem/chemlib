@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Meta.Attributes
+import Chemlib.Meta.SimpSets
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
