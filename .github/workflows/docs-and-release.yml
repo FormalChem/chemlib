@@ -74,8 +74,10 @@ jobs:
           lake exe cache get
           build=.lake/build
           shopt -s nullglob
-          # HTML is not cached. Force fromDb even when the module database is current.
-          rm -rf -- "$build/doc" "$build/doc-manifest.json" "$build"/doc-data/ChemlibLint--library.docs_built*
+          # HTML and bibPrepass outputs under $build/doc are not cached.
+          # Remove references.json* alongside $build/doc so Lake reruns bibPrepass
+          # and recreates $build/doc/references.bib before doc-gen4 fromDb.
+          rm -rf -- "$build/doc" "$build/doc-manifest.json" "$build"/doc-data/ChemlibLint--library.docs_built* "$build"/doc-data/references.json*
           prev_sha=""
           if [[ -f "$build/doc-data/source-commit" ]]; then
             prev_sha=$(<"$build/doc-data/source-commit")
