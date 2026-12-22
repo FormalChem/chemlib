@@ -17,15 +17,17 @@ entries:
       subtraction and difference identities for dimension maps.'
     caveats_en: []
   CORE-META-03:
-    record_id: SA-CORE-META-03-v9
+    record_id: SA-CORE-META-03-v10
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Positivity.quantity_exp_pos_by_positivity
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.
     rationale: 'Positivity rules for SI quantities and chemical expressions: exponential and absolute-value signs, partition
       sums, Arrhenius factors, Langmuir coverage and equilibrium constants.'
-    caveats_en: []
+    caveats_en:
+    - Positivity theorems thermal_scales_pos, adsorption_and_rate_pos, partial_currents_pos, transport_factors_pos, and ensemble_rate_product_pos
+      rely on Real.exp positivity for all real arguments and do not enforce T > 0 or beta > 0 explicitly in their signatures.
   CORE-FOUND-01:
-    record_id: SA-CORE-FOUND-01-v5
+    record_id: SA-CORE-FOUND-01-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.Units.gasConstant_value_eq
     reference: BIPM, The International System of Units (SI), 9th ed. (2019).
@@ -33,14 +35,18 @@ entries:
       F = N_A e), and dimension-checked arithmetic for common chemical quantities.
     caveats_en: []
   CORE-FOUND-02:
-    record_id: SA-CORE-FOUND-02-v12
+    record_id: SA-CORE-FOUND-02-v13
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Foundations.DimensionalLaws.idealGas_iff
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); BIPM, The International System of Units (SI), 9th
       ed. (2019).
     rationale: Dimensionally typed restatements of the ideal-gas, first-order half-life, Arrhenius, Nernst, Henry and Langmuir
       laws, with molar-particle scaling through the Avogadro constant.
-    caveats_en: []
+    caveats_en:
+    - Algebraic *_value lemmas (vdwPressureQ_value, vdwCriticalTempQ_value, vdwCriticalVolumeQ_value, vdwCriticalPressureQ_value,
+      bvForwardQ_value, bvReverseQ_value, bvCurrentQ_value, slabFluxQ_value, limitingCurrentQ_value, eyringGibbsRateQ_value,
+      vantHoffSlopeQ_value) are definitional total-function restatements that remain true under Lean's totalized division
+      outside the physical domain; physical interpretation relies on the companion positivity and regularity theorems.
   M1-Network:
     record_id: SA-M1-Network-v3
     derivation_depth: L0_mathematical_foundation
@@ -299,7 +305,7 @@ entries:
       and concavity, Lineweaver-Burk capacity recovery, the relaxation ODE and grand-canonical matching.
     caveats_en: []
   M4-W1-NernstEquation:
-    record_id: SA-M4-W1-NernstEquation-v9
+    record_id: SA-M4-W1-NernstEquation-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 2; Atkins and de Paula, Physical Chemistry,
@@ -310,6 +316,8 @@ entries:
     - Isothermal reversible electrochemical cell at zero net current with ideal-solution activities referenced to unit activity,
       excluding kinetic overpotentials, liquid-junction potentials, ohmic drop, and non-ideal activity coefficients.
     - Several algebraic and derivative identities rely on Lean totalized division outside the positive-parameter hypotheses.
+    - standardCell is an illustrative two-electron cell witness using rounded SI constants (R = 8.314, F = 96485, E0 = 1.10
+      V), not a measured reference cell specification.
   M4-W1-StokesEinstein:
     record_id: SA-M4-W1-StokesEinstein-v4
     derivation_depth: L3_first_principles
@@ -412,7 +420,7 @@ entries:
     - The reaction-probability interpretation requires a nonnegative energy threshold and pairs the hard-sphere collision
       flux with a one-dimensional exponential energy tail.
   M4-W3-TafelKinetics:
-    record_id: SA-M4-W3-TafelKinetics-v10
+    record_id: SA-M4-W3-TafelKinetics-v11
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.
@@ -545,7 +553,7 @@ entries:
     - The integrated solution is stated over real time for arbitrary real rate and initial value; physical exponential decay
       and unique half-life statements require positive rate and positive initial concentration.
   M4-W5-DulongPetit:
-    record_id: SA-M4-W5-DulongPetit-v8
+    record_id: SA-M4-W5-DulongPetit-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th
@@ -873,7 +881,7 @@ entries:
       exactly when the vector field satisfies the boundary tangent or active support inequalities.'
     caveats_en: []
   M4-W12-BatteryThermodynamics:
-    record_id: SA-M4-W12-BatteryThermodynamics-v10
+    record_id: SA-M4-W12-BatteryThermodynamics-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed.
@@ -915,7 +923,7 @@ entries:
       ODE, exponential relaxation, steady flux 1/(1/a + 1/b), apparent reaction orders and limiting regimes.
     caveats_en: []
   M4-W15-MetalDispersion:
-    record_id: SA-M4-W15-MetalDispersion-v6
+    record_id: SA-M4-W15-MetalDispersion-v7
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Satterfield, Heterogeneous
@@ -1205,7 +1213,7 @@ entries:
       Raoult laws, and equivalences between integer and real reaction quotients.
     caveats_en: []
   M6-W1-InterfaceKinetics:
-    record_id: SA-M6-W1-InterfaceKinetics-v8
+    record_id: SA-M6-W1-InterfaceKinetics-v9
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Marcus, Rev. Mod. Phys. 65 (1993), 599-610.
@@ -1266,7 +1274,7 @@ entries:
       variance positivity, Maxwell linkage relations and coordinate monotonicity.
     caveats_en: []
   CORE-FOUND-03:
-    record_id: SA-CORE-FOUND-03-v3
+    record_id: SA-CORE-FOUND-03-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.UnitSystems.toUnits_mul
     reference: BIPM, The International System of Units (SI), 9th ed. (2019).
@@ -1306,7 +1314,7 @@ entries:
       bridge.'
     caveats_en: []
   CORE-META-04:
-    record_id: SA-CORE-META-04-v9
+    record_id: SA-CORE-META-04-v10
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Automation.activatedArrhenius_mono
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.
@@ -1403,7 +1411,7 @@ entries:
       proxy.
     - Stark convergence results apply within the finite isolated Sector model with separated gaps and convergence radius delta/(8B).
   CORE-META-05:
-    record_id: SA-CORE-META-05-v3
+    record_id: SA-CORE-META-05-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Tactics.pressure_mul_volume_dimension
     reference: BIPM, The International System of Units (SI), 9th edition (2019)
@@ -1697,7 +1705,7 @@ entries:
     rationale: Coverage bounds and monotonicity imply vacancy bounds and reverse monotonicity on positive pressures.
     caveats_en: []
   CORE-KIN-01:
-    record_id: SA-CORE-KIN-01-v2
+    record_id: SA-CORE-KIN-01-v3
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Kinetics.ActivatedRateClass.rate_strictMonoOn_of_barrier_pos
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
@@ -1734,7 +1742,7 @@ entries:
     - HarmonicCanonical models a single equally spaced quantum harmonic oscillator with positive spacing e > 0 and positive
       inverse temperature beta > 0; HarmonicCanonical.ofTemperature assumes per-particle energy units consistent with BoltzmannConstant.
   CORE-META-06:
-    record_id: SA-CORE-META-06-v2
+    record_id: SA-CORE-META-06-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature
     reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 tactic documentation.
@@ -1745,16 +1753,18 @@ entries:
     record_id: SA-M4-W1-HaldaneRelationReversibleKinetics-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation
-    reference: See module docstring references.
+    reference: Haldane, Enzymes (1930); Segel, Enzyme Kinetics (1975), Ch. 9.
     rationale: Detailed balance of the four-state reversible Michaelis–Menten network is imposed and the module derives the
       Haldane relation, the equilibrium ratio, the rate sign relative to equilibrium and the monotonicity of the reversible
       rate through mass action and entropy production.
-    caveats_en: []
+    caveats_en:
+    - haldane_relation and several algebraic rate identities omit explicit positivity premises and hold at zero parameters
+      via Lean's totalized division; physical interpretation requires positive Vf, Vr, Ks, and Kp.
   M4-W7-ProteinChargeIsoelectricPoint:
     record_id: SA-M4-W7-ProteinChargeIsoelectricPoint-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_of_grandCanonical_isoelectricPoint
-    reference: See module docstring references.
+    reference: Cantor and Schimmel, Biophysical Chemistry Part I (1980), Ch. 2.
     rationale: Per-site fractional deprotonation is derived from both mass-action acid-dissociation equilibrium and a two-state
       grand-canonical partition function, yielding strict monotonicity of net charge, positive buffer capacity and a unique
       isoelectric point.
@@ -1763,7 +1773,7 @@ entries:
     record_id: SA-M4-W15-AllostericMWCModel-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.AllostericMWCModel.hillSlope_formula
-    reference: See module docstring references.
+    reference: Monod, Wyman and Changeux, J. Mol. Biol. 12 (1965), 88-118.
     rationale: The concerted two-state model supplies an explicit binding partition function, from which the relaxed fraction,
       saturation as its logarithmic activity derivative, the saturation odds, the Hill slope and its bounds are derived.
     caveats_en: []
@@ -1771,7 +1781,7 @@ entries:
     record_id: SA-M4-W11-NucleicAcidMelting-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.NucleicAcidMelting.halfHybridised_iff_reciprocal_temperature
-    reference: See module docstring references.
+    reference: J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95 (1998), 1460-1465.
     rationale: Two-state mass action combined with the van 't Hoff relation for the association constant yields the sigmoid
       duplex fraction, its strict decrease in temperature, the reciprocal-temperature half-hybridisation law and the salt
       and concentration shifts of the melting temperature.
@@ -1780,7 +1790,7 @@ entries:
     record_id: SA-M4-W11-ProtonMotiveForce-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.ProtonMotiveForce.mitchell_equation
-    reference: See module docstring references.
+    reference: Nicholls and Ferguson, Bioenergetics 4 (2013), Ch. 3.
     rationale: The electrochemical potential of proton transfer is integrated across the membrane to give the Mitchell proton-motive
       force, from which the Gibbs energies of inward and outward transfer, the ATP stoichiometry bound and the ionophore equilibria
       follow.
@@ -1789,16 +1799,20 @@ entries:
     record_id: SA-M4-W3-TwoStateProteinFolding-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.TwoStateProteinFolding.foldedFraction_slope_at_midpoint
-    reference: See module docstring references.
+    reference: Tanford, Adv. Protein Chem. 24 (1970), 1-95; Pace and Shaw, Proteins 4 (1988), 1-14.
     rationale: Normalisation of the folded and unfolded populations with their Boltzmann ratio gives the folded fraction,
-      and a linear free-energy model in denaturant gives its strict decrease, its transition midpoint and the midpoint slope
-      tied to the van 't Hoff enthalpy.
-    caveats_en: []
+      and a linear free-energy model in denaturant gives its strict decrease, its transition midpoint, and midpoint slope
+      -(m / (4 R T)); the van 't Hoff enthalpy relation is proved separately from the temperature dependence of the folded-over-unfolded
+      ratio.
+    caveats_en:
+    - foldedFraction_pos, foldedFraction_lt_one, foldedFraction_complement, foldedFraction_eq_sigmoid, and vanTHoff_slope
+      hold at RT = 0 or R = 0 via Lean's totalized division (exp 0 = 1); physical Boltzmann interpretation requires RT > 0
+      and R != 0.
   M4-W16-HSABHardness:
     record_id: SA-M4-W16-HSABHardness-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.HSABHardness.quadratic_taylor_remainder
-    reference: See module docstring references.
+    reference: Parr and Pearson, J. Am. Chem. Soc. 105 (1983), 7512-7516.
     rationale: Second-order Taylor expansion of any C^2 electronic energy functional E(N) yields the Parr–Pearson local quadratic
       model, finite-difference electronegativity and hardness limits, and the second-order variational charge-transfer energy.
     caveats_en: []
@@ -1806,7 +1820,7 @@ entries:
     record_id: SA-M4-W17-FrontierOrbitalPerturbation-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.klopmanSalem_decomposition
-    reference: See module docstring references.
+    reference: Fleming, *Frontier Orbitals and Organic Chemical Reactions*, chapter 2.
     rationale: The two-level secular problem for a donor-acceptor pair is solved, which yields the Klopman-Salem energy decomposition,
       the exact orbital splitting, the perturbative fourth-order error and the orbital-control criterion.
     caveats_en: []
@@ -1814,16 +1828,18 @@ entries:
     record_id: SA-M4-W4-CurtinHammettPrinciple-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.CurtinHammettPrinciple.productRatio_eq_ts_only
-    reference: See module docstring references.
+    reference: Curtin, Rec. Chem. Prog. 12 (1951), 111-128; Seeman, Chem. Rev. 83 (1983), 83-134.
     rationale: Transition-state rate constants applied to Boltzmann ground-state populations cancel the ground-state free
       energies, so the product ratio depends on transition-state free energies alone, with a finite-rate correction from the
       coupled population balances.
-    caveats_en: []
+    caveats_en:
+    - Boltzmann-factor and terminal-ratio identities (e.g. productRate_eq, curtinHammett_formula) do not all enforce RT >
+      0 or nonzero partition/denominator premises; physical interpretation requires positive RT and nonzero denominators.
   M4-W18-OrganometallicCatalyticCycle:
     record_id: SA-M4-W18-OrganometallicCatalyticCycle-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle.turnover_closed_form
-    reference: See module docstring references.
+    reference: Kozuch and Shaik, Acc. Chem. Res. 44 (2011), 101-110.
     rationale: Setting the steady state of a closed reversible catalytic cycle gives the common flux, the cycle-path identity
       and a closed-form turnover frequency constrained by detailed balance.
     caveats_en: []
@@ -1831,7 +1847,7 @@ entries:
     record_id: SA-M4-W14-E2AntiPeriplanarElimination-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination.overlapStrength_maximal_iff
-    reference: See module docstring references.
+    reference: Eliel and Wilen, Stereochemistry of Organic Compounds (1994), Ch. 11.
     rationale: Orbital overlap in a three-component angular-overlap model is maximised at the anti-periplanar dihedral and
       evaluated on the chair geometry, which yields the stereoelectronic requirement.
     caveats_en: []
@@ -1839,7 +1855,8 @@ entries:
     record_id: SA-M4-W16-WadeMingosClusterRules-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.WadeMingosClusterRules.closo_rule
-    reference: See module docstring references.
+    reference: Wade, Chem. Commun. (1971), doi:10.1039/C29710000792; Stone and Alderton, Inorg. Chem. (1982), doi:10.1021/ic00136a034;
+      Mingos, Chem. Commun. (1983), doi:10.1039/C39830000706.
     rationale: Euler and face-edge incidence counts of a triangulated sphere are combined with assumed surface-orbital spectral
       hypotheses to give the closo, nido, arachno and hypho skeletal electron counts.
     caveats_en: []
@@ -1847,7 +1864,7 @@ entries:
     record_id: SA-M4-W1-SolubilityProductPrecipitation-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique
-    reference: See module docstring references.
+    reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 9.
     rationale: The solubility product is tied to chemical-potential equality (ksp_of_chemicalPotential_equilibrium, molarSolubility_of_dissolution_equilibrium,
       dissolutionNetwork_detailedBalance_iff) rather than postulated, and the closed-form molar solubility, common-ion convexity
       and separation criteria follow from that equilibrium condition.
@@ -1856,7 +1873,7 @@ entries:
     record_id: SA-M4-W6-KineticMethodsOfAnalysis-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.concentration_eq_exp
-    reference: See module docstring references.
+    reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 33.
     rationale: The first-order rate law is posed as a differential equation and solved to give the exponential concentration
       profile, from which the fixed-time calibration, the rate bias of an average-rate approximation and the two-component
       resolution are derived.
@@ -1865,16 +1882,18 @@ entries:
     record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors
-    reference: See module docstring references.
+    reference: Ingle and Crouch, Spectrochemical Analysis (1988), Chapter 5.
     rationale: Derives the standardized Gaussian blank false-positive tail and strict monotonicity, detection power 1/2 at
       the critical limit L_C, Currie's symmetric-error detection limit L_D = 2*L_C, a distribution-free Chebyshev exceedance
       bound, and 1/sqrt(n) replicate-mean convergence from an affine additive-noise calibration model.
-    caveats_en: []
+    caveats_en:
+    - signalToNoise_linear and analyticalSensitivity_eq omit 0 < s and hold at s = 0 via Lean's totalized division; physical
+      SNR and sensitivity require positive noise standard deviation.
   M4-W11-ComplexometricAndRedoxTitration:
     record_id: SA-M4-W11-ComplexometricAndRedoxTitration-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration.conversion_target_iff
-    reference: See module docstring references.
+    reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 17-20.
     rationale: From the reduced 1:1 complexometric mass-action model the module derives the conditional formation constant,
       the monotone conversion–demand law, the quantitative feasibility thresholds and the redox equivalence relations.
     caveats_en: []
@@ -1882,16 +1901,18 @@ entries:
     record_id: SA-M4-W16-FourierTransformInstrumentation-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.FourierTransformInstrumentation.fellgett_detector_snr
-    reference: See module docstring references.
+    reference: Griffiths and de Haseth, Fourier Transform Infrared Spectrometry, 2nd ed. (2007), Ch. 2-3.
     rationale: An ideal interferogram with equal dwells and a centered independent read-noise model gives the multiplex-versus-scanning
       signal-to-noise comparison, and the DFT identities give the sinc line shapes, first-null resolution and apodization
       sidelobe bounds.
-    caveats_en: []
+    caveats_en:
+    - Nyquist reconstruction applies to L2 spectral densities on a finite band, and an endpoint sine line spectrum escapes
+      sampling (witnessed by nyquist_endpoint_counterexample); shot_noise_equal_flux also permits v = 0 via totalized square-root/division.
   M4-W2-ConformationalAveraging:
     record_id: SA-M4-W2-ConformationalAveraging-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.ConformationalAveraging.freeEnergy_le_energy
-    reference: See module docstring references.
+    reference: McQuarrie, Statistical Mechanics (2000), Ch. 2.
     rationale: Boltzmann weights normalize by the partition function, so the ensemble average of an observable is a convex
       combination within its extreme values, the ensemble free energy lies below the lowest conformer energy, and common energy
       shifts cancel.
@@ -1900,16 +1921,16 @@ entries:
     record_id: SA-M4-W17-CoupledClusterExponential-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.CoupledClusterExponential.bch_exact
-    reference: See module docstring references.
+    reference: Shavitt and Bartlett, Many-Body Methods in Chemistry and Physics (2009), Ch. 5.
     rationale: Excitation grades make the cluster operator nilpotent, so the exponential terminates and the similarity-transformed
       Hamiltonian takes an exact finite Baker–Campbell–Hausdorff form whose graded blocks give the reference, doubles and
-      fourth-order energy formulas.
+      terminating fourth-order Baker-Campbell-Hausdorff commutator expansion.
     caveats_en: []
   M4-W17-ConfigurationInteraction:
     record_id: SA-M4-W17-ConfigurationInteraction-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.ConfigurationInteraction.ci_variational_upper_bound
-    reference: See module docstring references.
+    reference: Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.
     rationale: The Rayleigh quotient of a Hermitian Hamiltonian matrix gives the variational upper bound and its attained
       ground state, principal compression gives monotone nested-CI energies with Cauchy interlacing, and size consistency
       is traced to a product basis with additive fragment terms.
@@ -1918,7 +1939,7 @@ entries:
     record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
-    reference: See module docstring references.
+    reference: Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83.
     rationale: Born-distributed walkers give an unbiased Rayleigh-quotient mean supported on the nonzero-amplitude set, and
       the local-energy variance is identified with the squared Hamiltonian residual, making zero variance equivalent to an
       eigenstate and the fixed-node energy the Dirichlet ground energy.
@@ -1927,7 +1948,7 @@ entries:
     record_id: SA-M4-W13-ComptonScatteringKinematics-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattered_energy
-    reference: See module docstring references.
+    reference: Jackson, Classical Electrodynamics, 3rd ed. (1999), Ch. 14.
     rationale: Energy-momentum conservation with the free-electron mass shell determines the scattered photon energy, the
       Compton shift and its angular monotonicity.
     caveats_en: []
@@ -1935,7 +1956,7 @@ entries:
     record_id: SA-M4-W18-DeuteronBoundState-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.unique_bound_state
-    reference: See module docstring references.
+    reference: Krane, Introductory Nuclear Physics (1988), Ch. 4.
     rationale: Matching interior sine and exterior decaying solutions of the reduced radial Schrodinger equation gives the
       cotangent quantisation condition, the unique bound state and the rms radius.
     caveats_en: []
@@ -1943,23 +1964,28 @@ entries:
     record_id: SA-M4-W18-AlphaDecayGamowTheory-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.transmission_closed
-    reference: See module docstring references.
+    reference: Gamow, Z. Phys. 51 (1928), 204-212; Krane, Introductory Nuclear Physics (1988), Ch. 8.
     rationale: The leading WKB Coulomb-barrier integral is evaluated in closed form, which gives the Gamow exponent, the transmission
       factor and the Geiger-Nuttall line.
-    caveats_en: []
+    caveats_en:
+    - Closed-form Gamow transmission and Geiger-Nuttall identities (e.g. transmission_closed) omit explicit mu > 0 and hbar
+      > 0 and rely on Lean's totalized division at hbar = 0; physical parameters are supplied by ModelAssumptions.
   M5-W24-MadelungLattice:
     record_id: SA-M5-W24-MadelungLattice-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.MadelungLattice.bornLande_lattice_analysis
-    reference: See module docstring references.
+    reference: Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 3; Borwein, Borwein and Taylor, 1985, doi:10.1063/1.526675.
     rationale: Madelung constants are obtained by explicitly summing the Coulomb interaction over lattice clusters, and the
       Born-Lande equilibrium spacing follows from minimising the electrostatic-plus-repulsion potential.
-    caveats_en: []
+    caveats_en:
+    - Proves finite Evjen cubes, first-shell neutrality, absolute divergence of unweighted sums, and 1D chain limits rather
+      than 3D infinite-lattice Madelung convergence; algebraic coulombEnergy_eq and latticeEnergy_eq also allow zero permittivity
+      or separation via totalized division.
   M4-W17-SommerfeldGas:
     record_id: SA-M4-W17-SommerfeldGas-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion
-    reference: See module docstring references.
+    reference: Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.
     rationale: Mode counting in a periodic box gives the density of states, and the Fermi energy, mean energy, degeneracy
       pressure and Sommerfeld moments follow from explicit integrals of the Fermi-Dirac occupation.
     caveats_en: []
@@ -1967,24 +1993,28 @@ entries:
     record_id: SA-M4-W17-WulffConstruction-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min
-    reference: See module docstring references.
-    rationale: The Wulff body is defined as the support envelope of the directional surface tension, and the fixed-volume
-      minimisation of the anisotropic surface energy follows from Brunn-Minkowski together with the first variation of volume
-      under displaced defining planes.
-    caveats_en: []
+    reference: Herring, Phys. Rev. 82 (1951), 87-93; Fonseca, Proc. R. Soc. Lond. A 447 (1994), 89-97.
+    rationale: The Wulff body is defined as the support envelope of the directional surface tension; fixedVolume_surfaceEnergy_min
+      is conditional on explicit HasAreaVariation and BrunnMinkowski hypotheses, with the first variation of volume under
+      displaced defining planes.
+    caveats_en:
+    - fixedVolume_surfaceEnergy_min is conditional on explicit HasAreaVariation and BrunnMinkowski hypotheses; general 3D
+      Brunn-Minkowski is not formalized beyond concrete witnesses.
   M5-W24-ClassicalNucleation:
     record_id: SA-M5-W24-ClassicalNucleation-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max
-    reference: See module docstring references.
+    reference: K. F. Kelton and A. L. Greer, *Nucleation in Condensed Matter* (2010), Ch. 2.
     rationale: The spherical-nucleus formation energy is assembled from a continuum surface term and a bulk driving force
       and then analysed by calculus, giving the critical radius, barrier and rate laws.
-    caveats_en: []
+    caveats_en:
+    - turnbull_scaling and selected barrier/radius identities rely on Lean's totalized division at zero latent heat, melting
+      temperature, or undercooling; physical interpretation requires strictly positive thermodynamic parameters.
   M5-W20-FugacityModel:
     record_id: SA-M5-W20-FugacityModel-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity
-    reference: See module docstring references.
+    reference: 'D. Mackay, *Multimedia Environmental Models: The Fugacity Approach*, 2nd ed. (2001), Ch. 3.'
     rationale: A closed level-I system with linear compartment capacities equalizes fugacity, so the balance determines a
       unique fugacity, the amounts and mass fractions, and the partition coefficients become capacity ratios.
     caveats_en: []
@@ -1992,7 +2022,7 @@ entries:
     record_id: SA-M4-W2-IsotopeMixing-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.delta_mixture_exact
-    reference: See module docstring references.
+    reference: Faure, Principles of Isotope Geology, 2nd ed. (1986), Ch. 5.
     rationale: Extensive isotope amounts conserved under mixing put the blend in a stoichiometric compatibility class, so
       the ratio mixing law and the affine delta mixing law are exact, with the effective fraction equalling the mass fraction
       only for equal denominator contents.
@@ -2001,7 +2031,7 @@ entries:
     record_id: SA-M4-W9-MetalSpeciation-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.fraction_eq_alpha
-    reference: See module docstring references.
+    reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
     rationale: Cumulative formation constants with a single monodentate ligand give the binding sum, so each species fraction
       is the corresponding alpha, the fractions sum to one, the mean ligation is strictly increasing and the conditional constants
       follow in the side-reaction model.

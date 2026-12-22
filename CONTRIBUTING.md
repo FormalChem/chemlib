@@ -1,24 +1,24 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **215 Lean 4
+`mathlib` only and importing nothing below it. The current library contains **241 Lean 4
 modules** under `Chemlib/`, composed of:
 
-- **182 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**3,560 kernel-verified theorems**). Those entries cover **191 `.lean` files**: 181
+- **208 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**4,081 kernel-verified theorems**). Those entries cover **217 `.lean` files**: 207
   single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
 - **21 domain aggregate entry points**, one `All.lean` barrel per scientific domain
   (`Chemlib/<Domain>/All.lean`, including `Chemlib/Meta/All.lean`; `Foundations/All.lean`
-  intentionally excludes the cross-domain `DimensionalLaws` and `DimensionalLawsExt` modules).
-  The root module [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
-  `Chemlib.Foundations.DimensionalLaws` and `Chemlib.Foundations.DimensionalLawsExt`.
+  intentionally excludes the cross-domain `DimensionalLaws` module). The root module
+  [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
+  `Chemlib.Foundations.DimensionalLaws`.
 - **1 shared infrastructure module**,
   [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations).
 - **2 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/DimEq.lean`,
-  `Chemlib/Meta/SimpSets.lean`; the remaining 7 `Chemlib/Meta/` modules are included in the
-  191 catalog-entry `.lean` files above, giving `191 + 21 + 1 + 2 = 215` modules).
+  `Chemlib/Meta/SimpSets.lean`; the remaining 6 `Chemlib/Meta/` catalog entries are included in
+  the 217 catalog-entry `.lean` files above, giving `217 + 21 + 1 + 2 = 241` modules).
 
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -49,9 +49,8 @@ An external contributor prepares a clean module and a clear pull request. You ar
   hypotheses directly as explicit scalar or predicate assumptions, put those hypotheses in the
   theorem signatures or reuse [`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   instead of adding a boilerplate `ModelAssumptions` wrapper. The current library contains
-  **97** premise structures (**42** locally or cross-repo consumed `ModelAssumptions`
-  structures and **55** domain-named structures, all with non-empty witnesses, with **0**
-  unconsumed boilerplate shells remaining).
+  **107** premise structures (**54** `ModelAssumptions` structures and **53** domain-named
+  structures, all with non-empty witnesses, with **0** unconsumed boilerplate shells remaining).
 - **Lint coverage.** Run `python3 -B scripts/new_module.py --refresh-lint` to update
   [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean), the domain `All.lean` barrels,
   and [`Chemlib.lean`](Chemlib.lean) (`--sync-lintall` is accepted as an alias). Alternatively,
@@ -151,7 +150,7 @@ Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 215 Chemlib modules with zero warnings
+lake build                       # compile all 241 Chemlib modules with zero warnings
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
 ```

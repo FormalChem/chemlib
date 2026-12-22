@@ -7,9 +7,9 @@
 
 ## 覆盖摘要
 
-- **已审目录条目**：**177 / 208（85%）**——**116** 条 `verified_faithful`、**61** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**208 / 208（100%）**——**136** 条 `verified_faithful`、**72** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**3,503**（3,491 条目录定理 + 12 条共享基础前提声明）
+- **已审声明总数**：**4,093**（4,081 条目录定理 + 12 条共享基础前提声明）
 <!-- generated:coverage:end -->
 
 ## 历史归档

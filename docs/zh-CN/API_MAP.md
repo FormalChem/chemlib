@@ -15,7 +15,7 @@ import Chemlib
 ```
 
 根入口重新导出全部领域汇总模块，以及跨领域的量纲定律层
-（`Chemlib.Foundations.DimensionalLaws` 与 `Chemlib.Foundations.DimensionalLawsExt`）。
+（`Chemlib.Foundations.DimensionalLaws`）。
 
 ### 按领域导入
 
@@ -53,10 +53,9 @@ import Chemlib.Meta.All
 | `Chemlib.Thermodynamics.All` | 热力学 |
 | `Chemlib.Meta.All` | 证明自动化 |
 
-`Chemlib.Foundations.All` 有意**不包含**两个跨领域模块
-`Chemlib.Foundations.DimensionalLaws` 与 `Chemlib.Foundations.DimensionalLawsExt`，
-以保持 `Foundations` 汇总模块不依赖任何化学领域。需要标量定律的量纲形式时请显式导入这两个
-模块（或导入根模块 `Chemlib`，它会一并引入）。
+`Chemlib.Foundations.All` 有意**不包含**跨领域模块
+`Chemlib.Foundations.DimensionalLaws`，以保持 `Foundations` 汇总模块不依赖任何化学领域。
+需要标量定律的量纲形式时请显式导入该模块（或导入根模块 `Chemlib`，它会一并引入）。
 
 ### 导入单个模块
 
@@ -164,7 +163,12 @@ example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapaci
 构造）与 `faradayConstant`（由阿伏伽德罗常数与元电荷构造），各自附有正性定理。诸如
 `pressure_add_volume : Pressure + Volume = Energy` 与
 `molarEntropy_add_temperature : MolarEntropy + base .temperature = MolarEnergy` 的指数恒等式
-由 `dim_eq` 策略直接证明。
+由 `dim_eq` 策略直接证明。该模块还提供 SI 单位到符号前提的桥接：
+`gasConstantOfUnits_R`、`boltzmannConstantOfUnits_kB`、`faradayConstantOfUnits_F`、
+`planckConstantOfUnits_h`、`thermalStateOf`、`thermalStateOfQuantity_value`、
+`gasConstantOfUnits_eq_avogadro_mul_boltzmann`、
+`faradayConstantOfUnits_eq_avogadro_mul_elementaryCharge`、
+`molarEnergy_eq_avogadro_mul_molecularEnergy` 与 `gasConstant_dimension_sub_boltzmann`。
 
 ### `Chemlib.Foundations.UnitSystems`
 
@@ -173,7 +177,11 @@ example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapaci
 读数之间转换。单位换算保序（`toUnits_strictMono`、`@[gcongr] toUnits_le_toUnits`），并对
 乘积、商、和与数乘分配。具体单位包括 `electronVolt`、`kilojoulePerMole`、
 `thermochemicalCalorie`、`kilocaloriePerMole`、`barPressure`、`standardAtmosphere`，以及
-参数化的 `atomicUnitScale`。
+参数化的 `atomicUnitScale`。该模块还提供双向 `Premises`–`Quantity` 适配器
+（`temperatureQuantity`、`gasConstantQuantity`、`boltzmannQuantity`、`faradayQuantity`、
+`planckQuantity`、`molarThermalEnergyQuantity`、`molecularThermalEnergyQuantity`、
+`toUnits_pos`、`ofUnits_pos`）、无量纲比值的单位标度不变性，以及
+`thermochemScale_kilocaloriePerMole` 与 `thermal_ratio_298_15` 换算。
 
 ### `Chemlib.Foundations.DimensionalLaws`
 
@@ -183,15 +191,14 @@ example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapaci
 `langmuirAdsorbed`、`henryConstantQ`、`arrheniusRate`、`thermalPotential` 与
 `nernstPotential`。
 
-### `Chemlib.Foundations.DimensionalLawsExt`
-
-流体、电极、输运与平衡定律的量纲形式：van der Waals 压力 `vdwPressureQ` 及其临界尺度
+同一模块还提供流体、电极、输运与平衡定律的量纲形式：van der Waals 压力 `vdwPressureQ` 及其临界尺度
 （`vdwCriticalTempQ`、`vdwCriticalVolumeQ`、`vdwCriticalPressureQ`，以及压缩因子恒等式
 `vdwCriticalCompressibility_eq_three_eighths`）；Butler–Volmer 电流密度 `bvForwardQ`、
 `bvReverseQ`、`bvCurrentQ`；Fick 平板通量 `slabFluxQ`；扩散极限电流 `limitingCurrentQ`；
 Eyring 频率 `eyringGibbsRateQ`；以及 van 't Hoff 斜率 `vantHoffSlopeQ`。
 
-两个量纲定律模块都不在 `Foundations.All` 之内；请直接导入，或经由根模块 `Chemlib` 导入。
+`Chemlib.Foundations.DimensionalLaws` 是唯一不在 `Foundations.All` 之内的模块；
+请直接导入，或经由根模块 `Chemlib` 导入。
 
 ```lean
 import Chemlib.Foundations.Units
@@ -224,13 +231,12 @@ example : Pressure + Volume = Energy := by dim_eq
 
 ### `positivity` 扩展
 
-化学函数的符号推断以 `@[positivity ...]` 扩展注册：`Chemlib.Meta.Positivity` 中有二十条
-规则（涵盖 `Quantity.value`、`Quantity.exp`、`arrhenius`、`LangmuirIsotherm.coverage`、
-`HenryLaw.henryConstant`、`bvForward`、`bvReverse`、`BoltzmannGibbs.Z`、`dimScale` 等），
-`Chemlib.Meta.PositivityExt` 中有十五条规则（涵盖量纲量 `molarThermalEnergy`、
-`arrheniusRate`、`henryConstantQ`、`bvForwardQ`、`limitingCurrentQ`、`eyringGibbsRateQ`，
-类型类投影 `ActivatedRateLaw.rate` 与 `CanonicalEnsemble.partitionZ`，以及有限系综的
-`partition` 与 `weight`）。
+化学函数的符号推断以 `@[positivity ...]` 扩展注册：`Chemlib.Meta.Positivity` 中共有 35 条
+规则，涵盖 `Quantity.value`、`Quantity.exp`、`arrhenius`、`LangmuirIsotherm.coverage`、
+`HenryLaw.henryConstant`、`bvForward`、`bvReverse`、`BoltzmannGibbs.Z`、`dimScale`，以及量纲量
+`molarThermalEnergy`、`arrheniusRate`、`henryConstantQ`、`bvForwardQ`、`limitingCurrentQ`、
+`eyringGibbsRateQ`，类型类投影 `ActivatedRateLaw.rate` 与 `CanonicalEnsemble.partitionZ`，
+以及有限系综的 `partition` 与 `weight`。
 
 ### `fun_prop` 规则
 
@@ -259,19 +265,19 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 
 | 领域 | 汇总模块导入路径 | 模块数 | 代表性理论 |
 | --- | --- | --- | --- |
-| 分析化学 | `Chemlib.AnalyticalChemistry.All` | 3 | 酸碱平衡、色谱保留、溶剂萃取分配 |
-| 生物化学 | `Chemlib.Biochemistry.All` | 2 | Adair 蛋白质–配体结合、Wyman 偶联关系 |
+| 分析化学 | `Chemlib.AnalyticalChemistry.All` | 8 | 酸碱平衡、色谱保留、溶剂萃取分配 |
+| 生物化学 | `Chemlib.Biochemistry.All` | 8 | Adair 蛋白质–配体结合、Wyman 偶联关系 |
 | 化学工程 | `Chemlib.ChemicalEngineering.All` | 8 | Fick 扩散、Henry 定律、反应器衡算、Hagen–Poiseuille 流、LMTD 换热、闪蒸与泡露点 |
 | 组合结构 | `Chemlib.Composition.All` | 8 | Petri 网、位置与 T 不变量、开放网络、对称幺半网络、连线图 |
-| 计算化学 | `Chemlib.ComputationalChemistry.All` | 4 | 微动弹性带、QM/MM 能量划分、隐式溶剂连续介质、等变性 |
+| 计算化学 | `Chemlib.ComputationalChemistry.All` | 8 | 微动弹性带、QM/MM 能量划分、隐式溶剂连续介质、等变性 |
 | 动力系统 | `Chemlib.Dynamics.All` | 9 | LaSalle 不变性、Bendixson–Dulac、细致平衡、Logistic 增长、Nagumo 相切 |
-| 电化学 | `Chemlib.Electrochemistry.All` | 22 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组 |
-| 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 4 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫 |
-| 数学基础 | `Chemlib.Foundations.All` | 15 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、矩阵树定理、化学计量、SI 单位与单位制 |
+| 电化学 | `Chemlib.Electrochemistry.All` | 21 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组 |
+| 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 7 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫 |
+| 数学基础 | `Chemlib.Foundations.All` | 12 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、矩阵树定理、化学计量、SI 单位与单位制 |
 | 化学动力学 | `Chemlib.Kinetics.All` | 16 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、活化速率类 |
-| 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 4 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学 |
-| 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 4 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性 |
-| 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 3 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
+| 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 8 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学 |
+| 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 7 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性 |
+| 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 9 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
 | 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 7 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细 |
 | 量子化学 | `Chemlib.QuantumChemistry.All` | 9 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分 |
 | 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 8 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离 |
@@ -279,15 +285,15 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 分子结构 | `Chemlib.Structure.All` | 11 | 化学图与分子图、Pólya 计数、Burnside 轨道、Sachs 定理、邻接谱、点群作用、四面体手性 |
 | 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 14 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、等温线类型类 |
 | 热力学 | `Chemlib.Thermodynamics.All` | 20 | van der Waals、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、状态方程类型类 |
-| 证明自动化（`Meta`） | `Chemlib.Meta.All` | 9 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`positivity` 与 `fun_prop` 扩展、形式化状态元数据 |
+| 证明自动化（`Meta`） | `Chemlib.Meta.All` | 8 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`positivity` 与 `fun_prop` 扩展、形式化状态元数据 |
 
 电化学的模块数包含十个模块的 `TafelIdentifiability` 模块组（经由
 `Chemlib.Electrochemistry.TafelIdentifiability.Main` 导入）。数学基础的模块数包含
-`DimensionalLaws` 与 `DimensionalLawsExt`，而 `Foundations.All` 汇总模块不导入它们。
+`DimensionalLaws`，而 `Foundations.All` 汇总模块不导入它。
 
 ## 6. 已编译教程
 
-`Examples/` 目录包含九个自包含教程。每个教程都能针对本库编译，并端到端地演示一种使用方式。
+`Examples/` 目录包含十个自包含教程。每个教程都能针对本库编译，并端到端地演示一种使用方式。
 
 | 教程 | 主题 |
 | --- | --- |
@@ -300,3 +306,4 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | `Examples/SurfaceCatalysisIsotherms.lean` | Langmuir、Temkin 与竞争覆盖度共享的单调性与界 |
 | `Examples/KineticsActivatedRates.lean` | 通过 `ActivatedRateLaw` 接口比较 Arrhenius、界面与 Butler–Volmer 速率 |
 | `Examples/ThermodynamicsPhaseAndEOS.lean` | 临界压缩因子、Clausius–Clapeyron 斜率与相平衡活度 |
+| `Examples/IntegratedChemistryPipeline.lean` | 等温气馈电极上的氢氧化周转速率，串联状态方程、等温吸附、Butler–Volmer、Marcus 与正则系综载体 |
