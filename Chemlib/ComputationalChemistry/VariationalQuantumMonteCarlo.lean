@@ -31,19 +31,25 @@ namespace Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-abbrev State (ι : Type*) [Fintype ι] := EuclideanSpace ℝ ι
+/-- Real wavefunction amplitudes indexed by configurations. -/
+abbrev State (ι : Type*) := EuclideanSpace ℝ ι
 
+/-- Rayleigh quotient of the trial state. -/
 def rayleigh (H : Matrix ι ι ℝ) (ψ : State ι) : ℝ :=
   inner ℝ ψ (H.toEuclideanLin ψ) / ‖ψ‖ ^ 2
 
+/-- Squared amplitude at a configuration divided by the squared state norm. -/
 def bornWeight (ψ : State ι) (x : ι) : ℝ := ψ x ^ 2 / ‖ψ‖ ^ 2
 
+/-- Local energy given by the ratio of the Hamiltonian action to the amplitude. -/
 def localEnergy (H : Matrix ι ι ℝ) (ψ : State ι) (x : ι) : ℝ :=
   (H.toEuclideanLin ψ) x / ψ x
 
+/-- Born-weighted mean squared deviation of local energy from the Rayleigh quotient. -/
 def variance (H : Matrix ι ι ℝ) (ψ : State ι) : ℝ :=
   ∑ x, bornWeight ψ x * (localEnergy H ψ x - rayleigh H ψ) ^ 2
 
+/-- The Hamiltonian action vanishes at every node of the trial state. -/
 def nodeCompatible (H : Matrix ι ι ℝ) (ψ : State ι) : Prop :=
   ∀ x, ψ x = 0 → (H.toEuclideanLin ψ) x = 0
 
@@ -204,6 +210,7 @@ theorem variance_tendsto_zero {H : Matrix ι ι ℝ} {ψ : State ι} {E : ℝ}
 
 variable [Nonempty ι]
 
+/-- Lowest eigenvalue of the Hermitian Hamiltonian. -/
 def groundEnergy {H : Matrix ι ι ℝ} (hH : H.IsHermitian) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty hH.eigenvalues
 
@@ -264,10 +271,12 @@ def projectedCoeff {H : Matrix ι ι ℝ} (hH : H.IsHermitian) (ψ : State ι)
     (Eref τ : ℝ) (i : ι) : ℝ :=
   Real.exp (-(hH.eigenvalues i - Eref) * τ) * inner ℝ (hH.eigenvectorBasis i) ψ
 
+/-- Imaginary-time evolution with reference energy shift `Eref`. -/
 def imaginaryTime {H : Matrix ι ι ℝ} (hH : H.IsHermitian) (ψ : State ι)
     (Eref τ : ℝ) : State ι :=
   ∑ i, projectedCoeff hH ψ Eref τ i • hH.eigenvectorBasis i
 
+/-- Orthogonal projection onto the full ground eigenspace. -/
 def groundProjection {H : Matrix ι ι ℝ} (hH : H.IsHermitian) (ψ : State ι) : State ι :=
   ∑ i, (if hH.eigenvalues i = groundEnergy hH then inner ℝ (hH.eigenvectorBasis i) ψ else 0)
     • hH.eigenvectorBasis i
@@ -332,6 +341,7 @@ private theorem nodal_mem {N : Set ι} {ψ : State ι} :
     ψ ∈ nodalStates N ↔ ‖ψ‖ = 1 ∧ ∀ x ∈ N, ψ x = 0 := by
   simp [nodalStates]
 
+/-- Infimum of the Rayleigh quotient over unit states vanishing on `N`. -/
 def fixedNodeEnergy (H : Matrix ι ι ℝ) (N : Set ι) : ℝ :=
   sInf (rayleigh H '' nodalStates N)
 

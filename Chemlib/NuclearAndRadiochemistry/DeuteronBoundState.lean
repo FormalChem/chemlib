@@ -50,9 +50,13 @@ def RadialODE (s : Set ℝ) (c : ℝ) (u v : ℝ → ℝ) : Prop :=
 /-- Regular at the origin, decaying at infinity, and matched in both value and slope.
 The nonzero initial slope fixes nontriviality while allowing any normalization. -/
 structure Mode (R k κ : ℝ) where
+  /-- Interior radial amplitude as a function of radius. -/
   inside : ℝ → ℝ
+  /-- Radial derivative of the interior amplitude. -/
   insideSlope : ℝ → ℝ
+  /-- Exterior radial amplitude as a function of distance beyond the well boundary. -/
   outside : ℝ → ℝ
+  /-- Radial derivative of the exterior amplitude. -/
   outsideSlope : ℝ → ℝ
   interiorODE : RadialODE (Icc 0 R) (-(k ^ 2)) inside insideSlope
   exteriorODE : RadialODE (Ici 0) (κ ^ 2) outside outsideSlope
@@ -361,6 +365,7 @@ private theorem inner_integrals {k : ℝ} (hk : 0 < k) (R : ℝ) :
 /-- Coefficients of the zeroth and second radial moments of the finite well.
 The exterior factors multiply the squared boundary value of the regular interior solution. -/
 def normFactor (R k κ : ℝ) := interiorNorm k R + sin (k*R)^2 / (2*κ)
+/-- Unnormalized second radial moment of the matched sine and exponential tail. -/
 def secondFactor (R k κ : ℝ) := interiorSecondMoment k R +
   sin (k*R)^2 * (R^2/(2*κ) + 2*R/(2*κ)^2 + 2/(2*κ)^3)
 
@@ -368,6 +373,7 @@ def secondFactor (R k κ : ℝ) := interiorSecondMoment k R +
 def radialMoment (R : ℝ) (u w : ℝ → ℝ) (n : ℕ) :=
   (∫ r in (0:ℝ)..R, r^n * (u r)^2) + ∫ t : ℝ in Ioi 0, (R+t)^n * (w t)^2
 
+/-- Root mean square radius of the combined interior and exterior mode. -/
 def rmsRadius (R : ℝ) (u w : ℝ → ℝ) := sqrt (radialMoment R u w 2 / radialMoment R u w 0)
 
 private theorem moment_split {R k κ : ℝ} (hR : 0 ≤ R) (hk : 0 < k) (hκ : 0 < κ)

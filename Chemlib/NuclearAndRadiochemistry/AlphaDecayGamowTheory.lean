@@ -54,11 +54,13 @@ def radiusCorrection (x : ℝ) := arcsin (√x) + √x * √(1 - x)
 def gamowExponent (k μ ℏ R E : ℝ) :=
   2 * √(2 * μ) / ℏ * ∫ r in R..turningRadius k E, √(k / r - E)
 
+/-- Barrier transmission probability in the Gamow approximation. -/
 def transmission (k μ ℏ R E : ℝ) := exp (-gamowExponent k μ ℏ R E)
 
 /-- `ν` includes the constant preformation probability. -/
 def decayConstant (ν k μ ℏ R E : ℝ) := ν * transmission k μ ℏ R E
 
+/-- Half-life computed from the alpha decay constant. -/
 def halfLife (ν k μ ℏ R E : ℝ) := log 2 / decayConstant ν k μ ℏ R E
 
 /-- Coefficient before the dimensionless barrier integral and inverse square-root energy. -/

@@ -34,14 +34,17 @@ open scoped BigOperators Kronecker
 
 variable {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
 
+/-- Complex coefficients in the determinant basis. -/
 abbrev State (ι : Type*) := EuclideanSpace ℂ ι
 
 /-- Rayleigh numerator in determinant coordinates. -/
 def expectation (A : Matrix I I ℂ) (x : State I) : ℝ :=
   (inner ℂ x (A.toEuclideanLin x)).re
 
+/-- Rayleigh quotient of the configuration interaction matrix. -/
 def energy (A : Matrix I I ℂ) (x : State I) : ℝ := expectation A x / ‖x‖ ^ 2
 
+/-- Lowest eigenvalue of the Hermitian matrix. -/
 def ground [Nonempty I] {A : Matrix I I ℂ} (h : A.IsHermitian) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty h.eigenvalues
 
@@ -108,6 +111,7 @@ theorem fullCI_rayleigh_minimum [Nonempty I] {A : Matrix I I ℂ} (h : A.IsHermi
   rintro _ ⟨y, hy, rfl⟩
   exact ci_variational_upper_bound h (norm_ne_zero_iff.mp (ne_of_eq_of_ne hy one_ne_zero))
 
+/-- Extend determinant coefficients by zero along an embedding of bases. -/
 abbrev extendState (f : I ↪ J) := LinearIsometry.piLpExtendByZero 2 ℂ ℂ f
 
 omit [DecidableEq I] [DecidableEq J] in
@@ -272,8 +276,10 @@ private theorem fragment_hermitian (g : ℝ) : (fragment g).IsHermitian := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [fragment, conjTranspose_apply]
 
+/-- Excitation rank of the reference or doubly excited fragment configuration. -/
 def excitationRank (i : Fin 2) : ℕ := if i = 0 then 0 else 2
 
+/-- The reference and the two single-fragment double excitations. -/
 def cisdBasis : Fin 3 ↪ (Fin 2 × Fin 2) :=
   ⟨![(0,0), (1,0), (0,1)], by decide⟩
 
@@ -282,6 +288,7 @@ theorem cisd_basis_iff (p : Fin 2 × Fin 2) :
   revert p
   decide
 
+/-- The two-fragment Hamiltonian restricted to the CISD basis. -/
 def cisdMatrix (g : ℝ) := (separated (fragment g) (fragment g)).submatrix cisdBasis cisdBasis
 
 private theorem cisd_hermitian (g : ℝ) : (cisdMatrix g).IsHermitian :=

@@ -45,17 +45,24 @@ noncomputable section
 open Matrix NormedSpace
 open scoped Kronecker
 
+/-- Real operator matrix in the determinant basis. -/
 abbrev Op (ι : Type*) := Matrix ι ι ℝ
 
 /-- A nonzero matrix element raises the excitation grade by at least `d`. -/
 def Raises {ι : Type*} (grade : ι → ℕ) (d : ℕ) (A : Op ι) : Prop :=
   ∀ i j, grade i < grade j + d → A i j = 0
 
+/-- Coupled-cluster data with a bounded excitation grade and a grade-raising cluster operator. -/
 structure ModelAssumptions (ι : Type*) where
+  /-- Hamiltonian matrix. -/
   H : Op ι
+  /-- Cluster operator. -/
   T : Op ι
+  /-- Index of the reference determinant. -/
   ref : ι
+  /-- Excitation grade of each determinant. -/
   grade : ι → ℕ
+  /-- Electron count bounding the excitation grades. -/
   electrons : ℕ
   hermitian : H.IsHermitian
   ref_grade : grade ref = 0
@@ -67,6 +74,7 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
 /-- Coordinates of the exponential ket in the determinant basis. -/
 def state (T : Op ι) (r : ι) : ι → ℝ := (exp T).col r
 
+/-- Similarity transform of the Hamiltonian by the cluster exponential. -/
 def similarity (H T : Op ι) : Op ι := exp (-T) * H * exp T
 
 /-- The reference projection in intermediate normalization. -/
