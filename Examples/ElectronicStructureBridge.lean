@@ -6,13 +6,17 @@ Authors: FormalChem Contributors
 import Chemlib.Structure.All
 import Chemlib.QuantumChemistry.All
 import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
-import Chemlib.Electrochemistry.NernstGuards
+import Chemlib.Electrochemistry.NernstEquation
+
+/-!
+# Examples of chirality, orbital coupling, dipole selection and the Nernst equation
+-/
 
 namespace Examples.MolecularModels
 open Chemlib.Structure.MolecularCore Chemlib.Structure.TetrahedralChirality
 open Chemlib.QuantumChemistry.ElectronicStructureCore
 open Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
-open Chemlib.Electrochemistry.NernstGuards Chemlib.Electrochemistry.NernstEquation
+open Chemlib.Electrochemistry.NernstEquation
 
 noncomputable section
 
@@ -30,7 +34,8 @@ example : ¬ AchiralLabels (molecule.mol.elem ∘ (carbonCentre ligands).ligand)
 
 /-- In a separate two-orbital model, a positive gap coexists with zero coupling. -/
 example : ∃ S : FiniteBasisSystem 1 1, referenceEnergy S = -1 ∧
-    rotationCoupling S 0 0 = 0 ∧ fockMatrix S (.inl 0) (.inl 0) < fockMatrix S (.inr 0) (.inr 0) := by
+    rotationCoupling S 0 0 = 0 ∧
+      fockMatrix S (.inl 0) (.inl 0) < fockMatrix S (.inr 0) (.inr 0) := by
   obtain ⟨S, _, hE, _, block, gap⟩ := twoOrbital
   refine ⟨S, hE, ?_, sub_pos.mp (gap.symm ▸ (by norm_num : (0 : ℝ) < 3))⟩
   rw [(rotation_response S 0 0).2.2]
