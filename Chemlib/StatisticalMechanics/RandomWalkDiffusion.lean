@@ -7,7 +7,11 @@ import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Diffusion from independent symmetric lattice steps

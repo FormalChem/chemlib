@@ -6,7 +6,10 @@ Authors: FormalChem Contributors
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Chemlib.StatisticalMechanics.Equipartition
 import Chemlib.StatisticalMechanics.RandomWalkDiffusion

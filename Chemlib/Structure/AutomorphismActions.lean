@@ -6,7 +6,8 @@ Authors: FormalChem Contributors
 import Chemlib.Structure.MolecularGraph
 import Chemlib.Structure.BurnsideOrbits
 import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Tactic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FinCases
 
 /-!
 # Automorphism groups, orbit-stabilizer and molecular orbits
