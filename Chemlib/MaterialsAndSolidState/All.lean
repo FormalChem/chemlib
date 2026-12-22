@@ -5,8 +5,12 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.MaterialsAndSolidState.AvramiKinetics
 import Chemlib.MaterialsAndSolidState.BornLandeLattice
+import Chemlib.MaterialsAndSolidState.ClassicalNucleation
 import Chemlib.MaterialsAndSolidState.DulongPetit
 import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+import Chemlib.MaterialsAndSolidState.MadelungLattice
+import Chemlib.MaterialsAndSolidState.SommerfeldGas
+import Chemlib.MaterialsAndSolidState.WulffConstruction
 
 /-!
 # MaterialsAndSolidState barrel module

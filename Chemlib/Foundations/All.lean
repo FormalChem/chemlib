@@ -14,8 +14,6 @@ import Chemlib.Foundations.Premises
 import Chemlib.Foundations.Stoichiometry
 import Chemlib.Foundations.UnitSystems
 import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitsAdapters
-import Chemlib.Foundations.UnitsBridge
 
 /-!
 # Foundations barrel module

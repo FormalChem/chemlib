@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
+import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
+import Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing
+import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
 import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
 

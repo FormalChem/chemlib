@@ -12,7 +12,6 @@ import Chemlib.Electrochemistry.InterfaceKinetics
 import Chemlib.Electrochemistry.LimitingCurrent
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Electrochemistry.NernstGuards
 import Chemlib.Electrochemistry.NernstPlanck
 import Chemlib.Electrochemistry.TafelIdentifiability.Main
 import Chemlib.Electrochemistry.TafelKinetics
