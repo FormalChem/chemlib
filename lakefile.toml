@@ -35,3 +35,8 @@ name = "ChemlibLint"
 srcDir = "scripts"
 roots = ["Chemlib.LintAll"]
 globs = ["Chemlib.LintAll"]
+
+[[lean_exe]]
+name = "chemlib-cache"
+srcDir = "tools/ChemlibCache"
+root = "Main"

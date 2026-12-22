@@ -107,7 +107,129 @@ def lint_coverage(files, text):
     return len(actual)
 
 
+FOUNDATION_EXCLUSIONS = {"Chemlib.Foundations.DimensionalLaws", "Chemlib.Foundations.DimensionalLawsExt"}
+
+
+def domain_dirs():
+    root = Path("Chemlib")
+    return sorted(p for p in root.iterdir() if p.is_dir() and any(p.rglob("*.lean")))
+
+
+def barrel_modules(domain_dir):
+    domain = domain_dir.name
+    modules = set()
+    for path in domain_dir.glob("*.lean"):
+        if path.name != "All.lean":
+            modules.add(f"Chemlib.{domain}.{path.stem}")
+    for sub in sorted(p for p in domain_dir.iterdir() if p.is_dir()):
+        if not any(sub.rglob("*.lean")):
+            continue
+        if (sub / "Main.lean").exists():
+            modules.add(f"Chemlib.{domain}.{sub.name}.Main")
+        else:
+            for path in sub.rglob("*.lean"):
+                rel = path.relative_to(sub).with_suffix("")
+                modules.add(f"Chemlib.{domain}.{sub.name}." + ".".join(rel.parts))
+    if domain == "Foundations":
+        modules -= FOUNDATION_EXCLUSIONS
+    return sorted(modules)
+
+
+def import_tokens(modules):
+    source = "".join(f"import {module}\n" for module in modules)
+    return [word for word, _ in audit.lean_tokens(source)]
+
+
+def require_import_only(path, text, expected):
+    require([word for word, _ in audit.lean_tokens(text)] == import_tokens(expected),
+            f"barrel must contain only imports: {path}")
+
+
+def check_barrel(domain_dir):
+    all_path = domain_dir / "All.lean"
+    require(all_path.is_file(), f"missing barrel module: {all_path}")
+    text = all_path.read_text(encoding="utf-8")
+    actual = list(audit.direct_imports(text))
+    expected = barrel_modules(domain_dir)
+    require(actual == expected, f"barrel import mismatch: {all_path}: "
+            f"{sorted(set(expected) ^ set(actual)) or 'wrong order'}")
+    require_import_only(all_path, text, expected)
+    return len(expected)
+
+
+def check_barrels():
+    dirs = domain_dirs()
+    require(len(dirs) == 21, f"expected 21 domain barrels, found {len(dirs)}")
+    for domain_dir in dirs:
+        check_barrel(domain_dir)
+    root = Path("Chemlib.lean")
+    text = root.read_text(encoding="utf-8")
+    actual = list(audit.direct_imports(text))
+    expected = sorted({f"Chemlib.{d.name}.All" for d in dirs}
+                      | {"Chemlib.Foundations.DimensionalLaws"})
+    require(actual == expected, f"root facade import mismatch: {root}: "
+            f"{sorted(set(expected) ^ set(actual)) or 'wrong order'}")
+    require_import_only(root, text, expected)
+    print(f"Barrels: {len(dirs)} domain barrels + Chemlib.lean")
+
+
+def validate_lakefile(data):
+    require(isinstance(data, dict) and data.get("name") == "chemlib", "invalid lakefile name")
+    require(isinstance(data.get("version"), str) and data["version"], "invalid lakefile version")
+    require(data.get("lintDriver") == "batteries/runLinter", "invalid lintDriver")
+    require(data.get("lintDriverArgs") == ["Chemlib.LintAll"], "invalid lintDriverArgs")
+    options = data.get("leanOptions")
+    require(isinstance(options, dict) and options.get("autoImplicit") is False
+            and options.get("relaxedAutoImplicit") is False, "invalid leanOptions")
+    requires = data.get("require")
+    require(isinstance(requires, list) and any(
+        isinstance(item, dict) and item.get("name") == "mathlib" for item in requires),
+        "missing mathlib require")
+    libs = data.get("lean_lib")
+    require(isinstance(libs, list), "missing lean_lib")
+    matches = [lib for lib in libs if isinstance(lib, dict) and lib.get("name") == "Chemlib"]
+    require(len(matches) == 1, "expected one Chemlib lean_lib")
+    lib = matches[0]
+    require(lib.get("roots") == ["Chemlib"], "invalid Chemlib roots")
+    require(lib.get("globs") == ["Chemlib.*"], "invalid Chemlib globs")
+    expected = {
+        "weak.linter.mathlibStandardSet": True,
+        "weak.linter.unusedVariables.analyzeTactics": True,
+        "weak.linter.style.longFile": 1500,
+        "weak.linter.style.longFileDefValue": 1500,
+        "warningAsError": True,
+    }
+    opts = lib.get("leanOptions")
+    require(isinstance(opts, dict), "invalid Chemlib linter options")
+
+    def flatten(value, prefix=""):
+        if not isinstance(value, dict):
+            return {prefix: value}
+        flat = {}
+        for key, item in value.items():
+            flat.update(flatten(item, f"{prefix}.{key}" if prefix else key))
+        return flat
+
+    flat = flatten(opts)
+    require(set(flat) == set(expected)
+            and all(type(flat[k]) is type(v) and flat[k] == v for k, v in expected.items()),
+            "invalid Chemlib linter options")
+    exes = data.get("lean_exe")
+    require(isinstance(exes, list), "missing chemlib-cache lean_exe")
+    matches = [exe for exe in exes
+               if isinstance(exe, dict) and exe.get("name") == "chemlib-cache"]
+    require(len(matches) == 1, "missing chemlib-cache lean_exe")
+    exe = matches[0]
+    require(exe.get("srcDir") == "tools/ChemlibCache" and exe.get("root") == "Main",
+            "invalid chemlib-cache lean_exe")
+
+
+def check_lakefile():
+    validate_lakefile(tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8")))
+
+
 def sources():
+    check_lakefile()
     quality = tomllib.loads((ROOT / "formalchem.toml").read_text())["quality"]
     require(quality["require_zero_bare_mathlib_import"] is True, "bare Mathlib imports must be disabled")
     limit = quality["hard_max_file_lines"]
@@ -117,7 +239,7 @@ def sources():
     print(f"LintAll: {count}/{len(files)} modules")
     require(len(files) >= 136, "incomplete core module set")
     root = Path("Chemlib.lean")
-    require(not list(lean_tokens(root.read_text())), "root facade must be empty")
+    check_barrels()
     for path in [root, *files]:
         require(not path.is_symlink() and path.resolve().is_relative_to(ROOT), f"unsafe path {path}")
         source = path.read_text()
@@ -126,6 +248,7 @@ def sources():
         source_policy(path, source)
     modules = module_names(files)
     require("Chemlib.Foundations.Premises" in modules, "missing Premises module")
+    modules.add("Chemlib")
     return modules
 
 
@@ -282,7 +405,8 @@ def hygiene():
                 line = text.count("\n", 0, marker.start()) + 1
                 raise ValueError(f"internal reference: {path}:{line}: {marker[0]}")
         if path.suffix == ".lean" or path in {
-                Path("formalization.yaml"), Path("catalog/semantic_metadata.yaml"), Path("catalog/ai_index.json")}:
+                Path("formalization.yaml"), Path("catalog/semantic_metadata.yaml"),
+                Path("catalog/ai_index.json"), Path("docs/API_MAP.md"), Path("docs/zh-CN/API_MAP.md")}:
             text = SCIENCE.sub("", text)
         if path.parent == Path("Chemlib/Electrochemistry/TafelIdentifiability") and path.suffix == ".md":
             text = CREDITS.sub("", text)
@@ -299,7 +423,6 @@ def main():
     parser.add_argument("--allow-missing-audit", action="store_true")
     parser.add_argument("--pre-audit", action="store_true",
                         help="local pre-audit validation only: skip Phase II")
-    parser.add_argument("--with-origin", action="store_true")
     parser.add_argument("--write-artifacts", action="store_true")
     parser.add_argument("--skip-axioms", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
@@ -309,8 +432,8 @@ def main():
     parser.add_argument("--registry", type=Path, default=REGISTRY)
     parser.add_argument("names", nargs="*")
     args = parser.parse_args()
-    require(not (args.with_origin or args.write_artifacts) or not (args.skip_axioms or args.verify_only),
-            "origin replay and artifact generation require full verification")
+    require(not args.write_artifacts or not (args.skip_axioms or args.verify_only),
+            "artifact generation requires full verification")
     os.chdir(ROOT)
     mode = "statement" if args.check_statement else args.profile
     require(args.verify_only or (mode == "standard_only" and args.registry == REGISTRY),
@@ -339,12 +462,12 @@ def main():
         env = lean_env()
         if not args.verify_only:
             verify_all_chemlib(modules, env)
-            artifacts(env, groups, args.write_artifacts)
+            artifacts(env, write=args.write_artifacts)
             if args.write_artifacts:
                 hygiene()
         verify(groups, env, mode, active)
     if not args.verify_only:
-        audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit, with_origin=args.with_origin)
+        audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit)
         if not args.pre_audit and not args.allow_missing_audit:
             reviews = audit.records(Path(audit.REGISTRY).read_text(encoding="utf-8"))
             for key, meta in metadata.items():

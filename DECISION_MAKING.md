@@ -216,26 +216,18 @@ declaration by `scripts/verify_axioms.sh --profile standard_only`.
 
 ## 8. Verification Modes
 
-Repository verification has two explicitly bounded modes:
+Repository verification has one standalone mode:
 
-- **Standalone default (`python3 -B scripts/check_repo.py`).** Routine local and pull-request
-  validation runs fully independently of `FormalChem/FormalChem`. It validates the fixed,
-  immutable snapshot [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json)
-  (including its protected digest anchors) together with all current audit records, source
-  policy, import closure, kernel axiom profiles, and public hygiene. It requires no external
-  checkout, but it still depends on this repository's complete local Git history (the migration
-  root commit and the audit anchor commits recorded in
+- **Standalone (`python3 -B scripts/check_repo.py`).** Routine local and pull-request
+  validation runs fully independently of `FormalChem/FormalChem`. It validates the compacted
+  audit baseline `SA-BASELINE-COMPACT-v1` anchored at commit
+  `52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`), every carried record against the
+  archived ledger, the `lakefile.toml` structural contract, root and domain barrel completeness,
+  source policy, import closure, kernel axiom profiles, and public hygiene. It requires no
+  external checkout, but it still depends on this repository's complete local Git history
+  (including the compaction baseline and the audit anchor commits recorded in
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)), so a shallow clone is not sufficient.
-- **Full history replay (`python3 -B scripts/check_repo.py --with-origin`).** Complete
-  cross-repository replay against a full-history checkout of `FormalChem/FormalChem`.
-  [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml) invokes it via
-  `workflow_call`, on `pull_request` events that touch `catalog/v05_*`, `scripts/audit.py`,
-  `scripts/kernel.py`, `scripts/check_repo.py`, or
-  `.github/workflows/{origin-replay,docs-and-release}.yml`, on the monthly `schedule`, and on
-  `workflow_dispatch`. On a `v*` tag push,
-  [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls the workflow and
-  blocks the `release-cache` job — GitHub Release and `.olean` cache publication — until the
-  replay succeeds; the Pages documentation build is not gated by this replay.
 
-Both modes block on any failure. The standalone mode is the normal contributor path; the replay
-mode guards historical integrity at the points where repository history can change.
+Verification blocks on any failure. Historical `v0.5`–`v0.19` metadata and the archived
+ledger remain permanently inspectable at commit
+`52b808304b6b91afc595dc761e84673a64ac48ac` and tag `v0.19.0`.

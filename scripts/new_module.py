@@ -15,6 +15,14 @@ from kernel import require
 DEPTHS = {depth.split("_", 1)[0]: depth for depth in repo.DEPTHS}
 
 
+HEADER = """/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+"""
+
+
 def sync_lintall():
     modules = repo.module_names(Path("Chemlib").rglob("*.lean"))
     data = "".join(f"import {name}\n" for name in sorted(modules)).encode()
@@ -23,6 +31,43 @@ def sync_lintall():
     if not repo.LINT.exists() or repo.LINT.read_bytes() != data:
         repo.LINT.parent.mkdir(parents=True, exist_ok=True)
         repo.LINT.write_bytes(data)
+
+
+def _rewrite_imports(path, imports, fallback):
+    require(not path.is_symlink() and path.resolve().is_relative_to(repo.ROOT),
+            f"invalid target: {path}")
+    data = HEADER + imports
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        marker = "\n/-!"
+        index = text.find(marker)
+        if text.startswith(HEADER) and index != -1:
+            data += text[index:]
+        else:
+            data += fallback
+    else:
+        data += fallback
+    if not path.exists() or path.read_text(encoding="utf-8") != data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data, encoding="utf-8")
+
+
+def sync_barrels():
+    dirs = repo.domain_dirs()
+    for domain_dir in dirs:
+        imports = "".join(f"import {name}\n" for name in repo.barrel_modules(domain_dir))
+        fallback = f"\n/-!\n# {domain_dir.name} barrel module\n\n{domain_dir.name} domain modules.\n-/\n"
+        _rewrite_imports(domain_dir / "All.lean", imports, fallback)
+    imports = "".join(f"import {name}\n" for name in sorted(
+        {f"Chemlib.{d.name}.All" for d in dirs} | {"Chemlib.Foundations.DimensionalLaws"}))
+    fallback = ("\n/-!\n# Chemlib root facade\n\n"
+                "Re-exports every domain barrel and the cross-domain dimensional-law layer.\n-/\n")
+    _rewrite_imports(Path("Chemlib.lean"), imports, fallback)
+
+
+def refresh_lint():
+    sync_barrels()
+    sync_lintall()
 
 
 def append_yaml(path, value, prefix=""):
@@ -78,17 +123,20 @@ end {args.module}
         file.write(source)
     catalog.write_text(new_catalog, encoding="utf-8")
     metadata.write_text(new_metadata, encoding="utf-8")
-    sync_lintall()
+    refresh_lint()
     print(f"Created {path}. Replace identity_example, update both catalogs and fill in the rationale.")
     print("Run python3 -B scripts/check_repo.py --pre-audit")
-    print("Maintainers must arrange an independent dual-blind audit, record its results in both")
-    print("ledgers and synchronize record_id and caveats_en before running python3 -B scripts/check_repo.py")
+    print("Maintainers must arrange an independent dual-blind audit, record its results in")
+    print("docs/SEMANTIC_AUDIT.md (the sole audit YAML ledger), update docs/zh-CN/SEMANTIC_AUDIT.md")
+    print("via scripts/docs_build.py coverage summary, and synchronize record_id and caveats_en")
+    print("before running python3 -B scripts/check_repo.py")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)
-    modes.add_argument("--sync-lintall", action="store_true")
+    modes.add_argument("--refresh-lint", "--sync-lintall", dest="refresh_lint",
+                       action="store_true")
     modes.add_argument("--watched-files", type=Path)
     modes.add_argument("--scaffold", action="store_true")
     fields = ("module", "id", "title", "depth", "reference")
@@ -100,8 +148,8 @@ def main():
         if args.scaffold != (getattr(args, field) is not None):
             parser.error(f"--{field} and --scaffold must be used together")
     try:
-        if args.sync_lintall:
-            sync_lintall()
+        if args.refresh_lint:
+            refresh_lint()
         elif args.watched_files:
             path = args.watched_files.resolve().relative_to(repo.ROOT)
             require(path.is_relative_to("Chemlib"), "expected a Chemlib path")

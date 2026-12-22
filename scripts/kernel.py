@@ -1,6 +1,5 @@
 """Lean environment probes shared by the catalog and the migration audit."""
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -87,7 +86,8 @@ run_cmd do
 def verify_all_chemlib(modules, env):
     """Reject local axioms and check public theorems, definitions and opaques by owner."""
     modules = sorted(set(modules))
-    require(modules and all(m.startswith("Chemlib.") for m in modules), "invalid Chemlib modules")
+    require(modules and all(m == "Chemlib" or m.startswith("Chemlib.") for m in modules),
+            "invalid Chemlib modules")
     imports = "".join(f"import {m}\n" for m in modules)
     result = subprocess.run(["lean", "--stdin"], input=imports + ALL_DECLARATIONS,
                             env=env, text=True,
@@ -96,60 +96,6 @@ def verify_all_chemlib(modules, env):
     require(result.returncode == 0 and match and int(match[1]) >= len(modules),
             result.stdout or "incomplete Chemlib declaration check")
     print(result.stdout.strip())
-
-
-PREMISES = r"""
-import Lean
-open Lean Elab Command in
-set_option pp.all true in
-run_cmd do
-  let env ← getEnv
-  let decls := (← IO.getEnv "PREMISE_NAMES").get!.splitOn "\n"
-  for decl in decls do
-    let n := decl.toName
-    let some info := env.find? n | throwError "missing {n}"
-    let some i := env.getModuleIdxFor? n | throwError "missing owner {n}"
-    unless env.header.moduleNames[i.toNat]! == n.getPrefix do throwError "wrong owner {n}"
-    let ty ← liftTermElabM <| Meta.ppExpr info.type
-    let body ← match info.value? (allowOpaque := true) with
-      | some v => do
-        unless info matches .thmInfo _ do throwError "unexpected value {n}"
-        pure ((← liftTermElabM <| Meta.ppExpr v).pretty 1000000)
-      | none => do
-        unless isStructure env n do throwError "missing value {n}"
-        pure ""
-    IO.println (toJson [decl, ty.pretty 1000000, body]).compress
-"""
-
-
-def premises(old, new, names, fqn, env, *, snapshot=None):
-    """Compile each snapshot separately so cached oleans cannot substitute for either file."""
-    def inspect(folder, module, source, decls):
-        path = Path(folder) / (module.replace(".", "/") + ".lean")
-        path.parent.mkdir(parents=True)
-        path.write_bytes(source)
-        subprocess.run(["lean", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false",
-                        "--root", folder, "-o", path.with_suffix(".olean"), path],
-                       env=env, check=True)
-        local = dict(env, LEAN_PATH=folder + os.pathsep + env["LEAN_PATH"],
-                     PREMISE_NAMES="\n".join(decls))
-        result = subprocess.run(["lean", "--stdin"], input=f"import {module}\n" + PREMISES,
-                                env=local, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        require(result.returncode == 0, result.stdout)
-        return [json.loads(line) for line in result.stdout.splitlines()]
-
-    with tempfile.TemporaryDirectory() as folder:
-        left = (inspect(folder, "ChemPaperLib.Foundations.Premises", old, names)
-                if old is not None else snapshot)
-        right = inspect(folder, "Chemlib.Foundations.Premises", new,
-                        [fqn[n]["new_fqn"] for n in names])
-    require(len(left) == len(right) == len(set(names)) == 12, "incomplete Premises probe")
-    require(sum(bool(row[2]) for row in left) == 6, "expected six theorem bodies")
-    for before, after in zip(left, right):
-        normalized = [re.sub(r"\bChemPaperLib(?=\.)", "Chemlib", s) for s in before]
-        require(normalized == after, f"Premises mismatch: {before[0]}")
-    print("Premises pp.all: 12/12 types, 6/6 theorem values, 6/6 structures without values")
-    return left
 
 
 WITNESS = r"""
@@ -266,92 +212,6 @@ def canonical(value):
     return (json.dumps(value, sort_keys=True, indent=2) + "\n").encode()
 
 
-def meta_digest(path, source):
-    from audit import lean_tokens, sha
-
-    tokens = list(lean_tokens(source, literals=True))
-    words = [w for w, _ in tokens]
-    if path.startswith("Chemlib/Meta/"):
-        return sha(canonical(words))
-    commands = {"macro", "macro_rules", "elab", "elab_rules", "syntax", "notation",
-                "infix", "infixl", "infixr", "prefix", "postfix", "declare_syntax_cat",
-                "register_simp_attr", "run_cmd", "run_elab", "run_meta",
-                "initialize", "builtin_initialize"}
-    declarations = {"theorem", "lemma", "def", "abbrev", "opaque", "instance", "class",
-                    "structure", "inductive", "example"}
-    chunks = []
-    attr_end = 0
-    for i, word in enumerate(words):
-        if i < attr_end:
-            continue
-        if word == "@[":
-            j = i
-            while j < len(words) and words[j] not in declarations | commands:
-                if words[j] == "@[":
-                    depth = 1
-                    j += 1
-                    while j < len(words) and depth:
-                        depth += int(words[j] in {"[", "@["}) - int(words[j] == "]")
-                        j += 1
-                    attr_end = j
-                else:
-                    j += 1
-            j += 2
-            while words[j:j+1] == ["."]:
-                j += 2
-        elif word == "instance":
-            j, depth = i + 1, 0
-            while j < len(words):
-                if depth == 0 and (words[j] == "where" or words[j:j+2] == [":", "="]):
-                    break
-                if words[j] in {"(", "[", "{"}:
-                    depth += 1
-                if words[j] in {")", "]", "}"}:
-                    if not depth:
-                        break
-                    depth -= 1
-                j += 1
-        elif word in commands or word == "attribute":
-            # Bound by the next command, retaining indented and multi-line syntax.
-            j = i + 1
-            while j < len(words):
-                if (words[j] in commands | declarations | {"end", "namespace", "attribute", "@["}
-                        and "\n" in source[tokens[j-1][1]:tokens[j][1]]):
-                    break
-                j += 1
-        else:
-            continue
-        start = i - 1 if i and words[i-1] in {"local", "scoped", "private"} else i
-        chunks.append(words[start:j])
-    return sha(canonical(chunks))
-
-
-def fingerprints(decls, groups):
-    from audit import direct_imports, sha
-
-    modules, others, theorems = {}, {}, {}
-    for file in sorted(Path("Chemlib").rglob("*.lean")):
-        path, text = file.as_posix(), file.read_text()
-        modules[path] = dict(public_theorems={}, direct_imports=sorted(direct_imports(text)),
-                             attribute_and_meta_sha256=meta_digest(path, text))
-        others[path] = []
-    registered = set(groups)
-    for mod, name, kind, ty, body, deps, *_ in decls:
-        path = mod.replace(".", "/") + ".lean"
-        if kind == "theorem":
-            digest = sha(ty.encode())
-            modules[path]["public_theorems"][name] = digest
-            if (mod, name) in registered:
-                theorems[name] = dict(type_sha256=digest, chemlib_deps=sorted(deps))
-        else:
-            others[path].append((name, kind, ty, body))
-    require(len(theorems) == len(groups), "missing registered fingerprints")
-    for path, rows in others.items():
-        modules[path]["non_theorem_decls_sha256"] = sha(canonical(sorted(rows)))
-    return dict(format="chemlib_interface_v1", schema_version=1,
-                toolchain=Path("lean-toolchain").read_text().strip(), modules=modules, theorems=theorems)
-
-
 def structure_header(path, line, short, parents):
     """Use source spelling only for links and rendered parent arguments."""
     from audit import lean_tokens
@@ -436,20 +296,15 @@ def premise_metadata(decls):
     return dict(schema_version=1, structures=rows)
 
 
-def artifacts(env, groups, write=False):
+def artifacts(env, groups=None, write=False):
     import time
     start = time.monotonic()
     decls = inspect_modules(env)
-    interface = fingerprints(decls, groups)
-    print(f"Interface: {len(groups)} theorems, {len(interface['modules'])} modules, "
-          f"{time.monotonic() - start:.1f}s", flush=True)
-    for name, build in (("interface_fingerprints", lambda: interface),
-                        ("premise_metadata", lambda: premise_metadata(decls))):
-        path = Path("catalog") / (name + ".json")
-        value = build()
-        data = canonical(value)
-        if write:
-            path.write_bytes(data)
-        require(path.read_bytes() == data, f"stale artifact: {path}")
-        if name == "premise_metadata":
-            print(f"Kernel premises: {len(value['structures'])} structures")
+    print(f"Kernel probe: {len(decls)} declarations, {time.monotonic() - start:.1f}s", flush=True)
+    path = Path("catalog/premise_metadata.json")
+    value = premise_metadata(decls)
+    data = canonical(value)
+    if write:
+        path.write_bytes(data)
+    require(path.read_bytes() == data, f"stale artifact: {path}")
+    print(f"Kernel premises: {len(value['structures'])} structures")
