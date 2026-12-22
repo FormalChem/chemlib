@@ -33,7 +33,9 @@ noncomputable section
 open Set Metric MeasureTheory Filter
 open scoped RealInnerProductSpace Pointwise Topology
 
+/-- Three-dimensional Euclidean space containing the Wulff body. -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
+/-- Unit normal directions in three-dimensional space. -/
 abbrev Direction := sphere (0 : Space) 1
 
 private instance : Nonempty Direction :=
@@ -41,14 +43,18 @@ private instance : Nonempty Direction :=
 
 /-- Uniformly positive and bounded tension. No convexity of the polar plot is required. -/
 structure ModelAssumptions (γ : Direction → ℝ) where
+  /-- Positive lower bound on the directional surface energy. -/
   innerRadius : ℝ
+  /-- Upper bound on the directional surface energy. -/
   outerRadius : ℝ
   positive : 0 < innerRadius
   lower : ∀ n, innerRadius ≤ γ n
   upper : ∀ n, γ n ≤ outerRadius
 
+/-- Intersection of the half-spaces with outward normals `n` and offsets `f n`. -/
 def wulff (f : Direction → ℝ) : Set Space := {x | ∀ n : Direction, ⟪x, (n : Space)⟫ ≤ f n}
 
+/-- Supremum of the projections of points in `K` onto direction `n`. -/
 def support (K : Set Space) (n : Direction) : ℝ :=
   sSup ((fun x : Space => ⟪x, (n : Space)⟫) '' K)
 
@@ -255,6 +261,7 @@ theorem isotropic_wulff {r : ℝ} (hr : 0 ≤ r) :
 /-- Lebesgue volume and total surface energy in normal coordinates. -/
 def bodyVolume (K : Set Space) : ℝ := volume.real K
 
+/-- Integral of directional surface energy against the surface area measure. -/
 def surfaceEnergy (γ : Direction → ℝ) (area : Measure Direction) : ℝ := ∫ n, γ n ∂area
 
 /-- The directional Aleksandrov first-variation formula for offsets `f` moved at speeds

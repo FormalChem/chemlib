@@ -28,10 +28,13 @@ open Chemlib.MaterialsAndSolidState.AvramiKinetics
 
 noncomputable section
 
+/-- Free energy of forming a spherical nucleus of radius `r`. -/
 def formationEnergy (γ g r : ℝ) : ℝ := 4 * π * r^2 * γ - (4 / 3) * π * r^3 * g
 
+/-- Critical radius for surface tension `γ` and bulk driving force `g`. -/
 def criticalRadius (γ g : ℝ) : ℝ := 2 * γ / g
 
+/-- Free energy of formation at the critical radius. -/
 def barrier (γ g : ℝ) : ℝ := 16 * π * γ^3 / (3 * g^2)
 
 theorem formationEnergy_hasDerivAt (γ g r : ℝ) :
@@ -198,6 +201,7 @@ theorem surface_dependence {g : ℝ} (hg : 0 < g) :
     exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left
       (pow_lt_pow_left₀ hab ha.le (by decide : 3 ≠ 0)) (by positivity)) (by positivity)
 
+/-- Bulk driving force in the linear approximation in undercooling. -/
 def drivingForce (latent melting undercooling : ℝ) : ℝ := latent * undercooling / melting
 
 theorem turnbull_scaling (γ latent melting u : ℝ) :

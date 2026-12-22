@@ -26,6 +26,7 @@ open scoped Topology
 
 noncomputable section
 
+/-- Positive binding capacity and normalized, positive formation coefficients. -/
 structure ModelAssumptions (N : ℕ) (β : ℕ → ℝ) : Prop where
   capacity_pos : 0 < N
   free_normalized : β 0 = 1
@@ -39,9 +40,11 @@ def bindingSum (N : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=
 def alpha (N : ℕ) (β : ℕ → ℝ) (x : ℝ) (i : ℕ) : ℝ :=
   β i * x ^ i / bindingSum N β x
 
+/-- Equilibrium mean number of bound ligands per metal ion. -/
 def mean (N : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=
   ∑ i ∈ range (N + 1), (i : ℝ) * alpha N β x i
 
+/-- Equilibrium variance of the number of bound ligands per metal ion. -/
 def variance (N : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=
   ∑ i ∈ range (N + 1), ((i : ℝ) - mean N β x) ^ 2 * alpha N β x i
 

@@ -35,13 +35,17 @@ open Finset Filter
 open scoped Topology
 open Chemlib.MaterialsAndSolidState.BornLandeLattice
 
+/-- Three-dimensional Euclidean space for ion positions. -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 
 /-- The centre has relative charge +1. Each listed site is a distinct neighbour,
 with charge ratio qᵢ/q₀. The minimum occupied radius is attained. -/
 structure Cluster (n : ℕ) where
+  /-- Position of each ion relative to the central ion. -/
   site : Fin n → Space
+  /-- Signed charge of each surrounding ion. -/
   charge : Fin n → ℝ
+  /-- Distance from the origin to the nearest surrounding ion. -/
   spacing : ℝ
   spacing_pos : 0 < spacing
   distinct : Function.Injective site
@@ -51,6 +55,7 @@ structure Cluster (n : ℕ) where
 
 variable {n m : ℕ}
 
+/-- Negative sum of charges divided by distances in units of the nearest-ion spacing. -/
 def madelung (c : Cluster n) : ℝ :=
   ∑ i, -c.charge i / (‖c.site i‖ / c.spacing)
 
@@ -68,6 +73,7 @@ def dilate (c : Cluster n) (s : ℝ) (hs : 0 < s) : Cluster n where
     exact ⟨i, by simp [norm_smul, Real.norm_eq_abs, abs_of_pos hs, hi]⟩
   neutral := c.neutral
 
+/-- Apply a linear isometry to all ion positions. -/
 def orient (c : Cluster n) (O : Space ≃ₗᵢ[ℝ] Space) : Cluster n where
   site i := O (c.site i)
   charge := c.charge
@@ -272,8 +278,10 @@ theorem unbalancedChain_tendsto :
     field_simp
     ring
 
+/-- Integer coordinates of a cubic lattice site. -/
 abbrev Site := ℤ × ℤ × ℤ
 
+/-- Squared distance from a lattice site to the origin. -/
 def radiusSq (v : Site) : ℤ := v.1 ^ 2 + v.2.1 ^ 2 + v.2.2 ^ 2
 
 /-- Physical Euclidean length, in lattice units. -/
@@ -307,15 +315,19 @@ theorem product_norm_absolute_diverges :
   intro k
   simp
 
+/-- Lattice sites with each coordinate between `-b` and `b`, inclusive. -/
 def cube (b : ℕ) : Finset Site :=
   let side := Finset.Icc (-(b : ℤ)) (b : ℤ)
   side ×ˢ (side ×ˢ side)
 
+/-- Alternating unit charge with positive sign at the origin. -/
 def naclCharge (v : Site) : ℝ :=
   if (v.1 + v.2.1 + v.2.2) % 2 = 0 then 1 else -1
 
+/-- Half weight at either endpoint and unit weight elsewhere. -/
 def boundaryWeight (b : ℕ) (x : ℤ) : ℝ := if x.natAbs = b then 1/2 else 1
 
+/-- Product of the three coordinate weights for Evjen summation. -/
 def evjenWeight (b : ℕ) (v : Site) : ℝ :=
   boundaryWeight b v.1 * boundaryWeight b v.2.1 * boundaryWeight b v.2.2
 
@@ -323,6 +335,7 @@ def evjenWeight (b : ℕ) (v : Site) : ℝ :=
 def evjenSum (b : ℕ) (K : ℤ → ℝ) : ℝ :=
   ∑ v ∈ cube b, evjenWeight b v * naclCharge v * K (radiusSq v)
 
+/-- Net charge of the cube with Evjen weights. -/
 def evjenCharge (b : ℕ) : ℝ := evjenSum b (fun _ => 1)
 
 /-- The inverse radius at the origin is zero in Lean, omitting self-interaction. -/
@@ -386,6 +399,7 @@ theorem second_cube_bounds : 1.74 < evjenMadelung 2 ∧ evjenMadelung 2 < 1.76 :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   constructor <;> linarith
 
+/-- Nearest neighbors of the origin in the cubic lattice. -/
 def firstShell : Finset Site := (cube 1).filter (fun v => radiusSq v = 1)
 
 theorem mem_firstShell (v : Site) : v ∈ firstShell ↔ radiusSq v = 1 := by

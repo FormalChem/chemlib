@@ -37,10 +37,15 @@ namespace Chemlib.MaterialsAndSolidState.SommerfeldGas
 
 open Chemlib.Foundations.Premises
 
+/-- Positive physical parameters of the free electron gas. -/
 structure ModelAssumptions extends BoltzmannConstant where
+  /-- Volume occupied by the gas. -/
   volume : ℝ
+  /-- Particle mass. -/
   mass : ℝ
+  /-- Reduced Planck constant. -/
   hbar : ℝ
+  /-- Particle number per unit volume. -/
   density : ℝ
   volume_pos : 0 < volume
   mass_pos : 0 < mass
@@ -56,11 +61,14 @@ private theorem kinetic_pos (M : ModelAssumptions) : 0 < kinetic M :=
 /-- Count both spin states in a ball of wave vectors of radius `k`. -/
 def modeCount (V k : ℝ) := 2 * V / (2 * π) ^ 3 * (4 * π / 3 * k ^ 3)
 
+/-- Coefficient of the square root of energy in the density of states. -/
 def prefactor (M : ModelAssumptions) :=
   M.volume / (2 * π ^ 2) * (kinetic M)⁻¹ ^ (3 / 2 : ℝ)
 
+/-- Density of states at energy `E`. -/
 def dos (M : ModelAssumptions) (E : ℝ) := prefactor M * √E
 
+/-- Zero-temperature Fermi energy at the specified number density. -/
 def fermiEnergy (M : ModelAssumptions) := kinetic M * (3 * π ^ 2 * M.density) ^ (2 / 3 : ℝ)
 
 private theorem prefactor_pos (M : ModelAssumptions) : 0 < prefactor M :=
@@ -88,6 +96,7 @@ theorem densityOfStates_from_modes (M : ModelAssumptions) {E : ℝ} (h : 0 < E) 
   rw [dos, sqrt_eq_rpow, show (3 / 2 : ℝ) - 1 = 1 / 2 by norm_num]
   ring
 
+/-- Fermi–Dirac occupation at thermal energy `θ` and chemical potential `μ`. -/
 def occupation (θ μ E : ℝ) := (1 + exp ((E - μ) / θ))⁻¹
 
 theorem occupation_zeroTemperature (μ E : ℝ) :
@@ -292,6 +301,7 @@ private theorem kernel_secondMoment : (∫ x in Ioi 0, x ^ 2 * kernel x) = π ^ 
 in units of that potential. The square root vanishes below the band bottom. -/
 def particleDifference (y : ℝ) := √(1 + y) - √(1 - y)
 
+/-- Difference of the energy weights at reduced energies `1 + y` and `1 - y`. -/
 def energyDifference (y : ℝ) := (1 + y) * √(1 + y) - (1 - y) * √(1 - y)
 
 private structure Profile (D : ℝ → ℝ) (s : ℝ) : Prop where
@@ -524,7 +534,9 @@ private theorem particleHole_pair (t y upper lower : ℝ) :
     show exp (y / t) + 1 ≠ 0 by positivity]
   ring
 
+/-- Thermal correction factor for particle number. -/
 abbrev numberFactor := thermalFactor (3 / 2) particleDifference
+/-- Thermal correction factor for total energy. -/
 abbrev energyFactor := thermalFactor (5 / 2) energyDifference
 
 private theorem compact_lower {w : ℝ → ℝ} (hw : Continuous w)
@@ -625,6 +637,7 @@ private theorem numberFactor_pos (t : ℝ) : 0 < numberFactor t := by
 def chemicalPotential (M : ModelAssumptions) (t : ℝ) :=
   fermiEnergy M * numberFactor t ^ (-(2 / 3) : ℝ)
 
+/-- Absolute temperature corresponding to the ratio `t` of thermal to chemical potential energy. -/
 def temperature (M : ModelAssumptions) (t : ℝ) := chemicalPotential M t * t / M.kB
 
 /-- Exact energy along the same branch, obtained from the integrated energy DOS. -/

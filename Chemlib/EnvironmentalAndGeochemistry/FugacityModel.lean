@@ -29,12 +29,19 @@ variable {ι : Type*} [Fintype ι]
 /-- Equilibrium observations and constitutive laws, with a common fugacity standard.
 `M` and `n` are amounts of the same solute, so amount and mass fractions coincide. -/
 structure EquilibriumState (V Z : ι → ℝ) (M : ℝ) where
+  /-- Standard chemical potential at the reference fugacity. -/
   μ₀ : ℝ
+  /-- Gas constant. -/
   R : ℝ
+  /-- Absolute temperature. -/
   T : ℝ
+  /-- Reference fugacity. -/
   f₀ : ℝ
+  /-- Fugacity in each compartment. -/
   f : ι → ℝ
+  /-- Concentration in each compartment. -/
   C : ι → ℝ
+  /-- Amount of substance in each compartment. -/
   n : ι → ℝ
   volume_pos : ∀ i, 0 < V i
   capacity_pos : ∀ i, 0 < Z i
