@@ -47,6 +47,10 @@ def blob(repo, rev, path):
     return git(repo, "cat-file", "blob", f"{rev}:{path}")
 
 
+def path_exists_at(repo, rev, path):
+    return bool(git(repo, "ls-tree", "-z", rev, "--", f":(literal){path}"))
+
+
 def is_ancestor(repo, older, newer):
     result = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", older, newer],
                             stderr=subprocess.PIPE)
@@ -550,7 +554,7 @@ def validate_toolchain_migrations(migrations, first=COMPACT_BASELINE, repo="."):
     return ordered
 
 
-def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None):
+def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None, history=None):
     """Compare HEAD and local files with each active audit cursor and migration."""
     graph = graph or import_graph()
     names = catalog_names(entries)
@@ -563,6 +567,9 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None)
     for key, row in retired_rows.items():
         require(key not in entries and key != "SA-INFRA-Premises",
                 f"retired entry still active: {key}")
+        require(history is not None and key in history and len(history[key]) >= 2,
+                f"missing retired history: {key}")
+        prev = history[key][sorted(history[key])[-2]]
         target = row.get("retired_into")
         require(isinstance(target, str) and target in entries, f"invalid retired_into: {key}")
         require("baseline_commit" not in active_rows[target],
@@ -572,6 +579,8 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None)
         check_review(row)
         require(ancestor(COMPACT_BASELINE, rev), f"audit predates baseline: {key}")
         require(ancestor(rev, "HEAD"), f"audit commit outside HEAD history: {key}")
+        require(ancestor(rev, active_rows[target]["audited_commit"]),
+                f"retired_into target audit predates retirement: {key} -> {target}")
         auditors = row["auditors"]
         require(isinstance(auditors, dict) and len(auditors) == 2, f"expected two auditors: {key}")
         require(len({auditor_family(name) for name in auditors}) == 2,
@@ -580,9 +589,23 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None)
         require(declarations(row) == set(), f"verdict or declaration mismatch: {key}")
         require(row.get("watched_files") == [], f"invalid watch set: {key}")
         module = row.get("module")
+        require(module == prev.get("module"), f"retired module mismatch: {key}")
         require(isinstance(module, str) and module.startswith("Chemlib/")
-                and ".." not in Path(module).parts and not Path(module).exists(),
+                and ".." not in Path(module).parts
+                and not Path(module).exists()
+                and not path_exists_at(".", "HEAD", module)
+                and not path_exists_at(".", rev, module),
                 f"retired module still exists or invalid: {key}")
+        old_prefix = prev["module"].removesuffix(".lean").rstrip("/").replace("/", ".") + "."
+        new_prefix = (active_rows[target]["module"].removesuffix(".lean")
+                      .rstrip("/").replace("/", ".") + ".")
+        target_decls = declarations(active_rows[target])
+        for old_decl in declarations(prev):
+            require(old_decl.startswith(old_prefix),
+                    f"invalid retired declaration prefix: {key}: {old_decl}")
+            mapped = new_prefix + old_decl[len(old_prefix):]
+            require(mapped in target_decls,
+                    f"retired declaration not preserved: {key}: {old_decl} -> {mapped}")
     for key, row in active_rows.items():
         rev = row["audited_commit"]
         require(isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev), f"invalid commit: {key}")
@@ -673,4 +696,4 @@ def check(entries, allow_missing, env=None, *, pre_audit=False):
                           and row.get("entry_id") is None and "baseline_commit" in row), None)
     require(infra_carried is not None, "missing baseline infrastructure record")
     check_current(rows, entries, migrations=migrations, graph=graph,
-                  infra_names=declarations(infra_carried))
+                  infra_names=declarations(infra_carried), history=history)
