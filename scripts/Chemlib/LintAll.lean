@@ -69,6 +69,7 @@ import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
 import Chemlib.Foundations.All
 import Chemlib.Foundations.CourantFischer
 import Chemlib.Foundations.DimensionalLaws
+import Chemlib.Foundations.DimensionalLawsExt
 import Chemlib.Foundations.Farkas
 import Chemlib.Foundations.JensenConvexity
 import Chemlib.Foundations.LatticeClosureIteration
@@ -81,6 +82,7 @@ import Chemlib.Foundations.UnitSystems
 import Chemlib.Foundations.Units
 import Chemlib.Foundations.UnitsAdapters
 import Chemlib.Foundations.UnitsBridge
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Kinetics.All
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.Kinetics.CollisionTheory
@@ -106,7 +108,9 @@ import Chemlib.Meta.All
 import Chemlib.Meta.Attributes
 import Chemlib.Meta.Automation
 import Chemlib.Meta.DimEq
+import Chemlib.Meta.FunProp
 import Chemlib.Meta.Positivity
+import Chemlib.Meta.PositivityExt
 import Chemlib.Meta.SimpSets
 import Chemlib.Meta.Status
 import Chemlib.Meta.Tactics
@@ -149,6 +153,7 @@ import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 import Chemlib.StatisticalMechanics.All
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.BrownianLangevin
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.StatisticalMechanics.EnsembleBridge
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.Equipartition
@@ -179,6 +184,7 @@ import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 import Chemlib.SurfaceAndCatalysis.EleyRideal
 import Chemlib.SurfaceAndCatalysis.EyringTST
 import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 import Chemlib.SurfaceAndCatalysis.MetalDispersion
@@ -193,6 +199,7 @@ import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.ClausiusInequality
 import Chemlib.Thermodynamics.EntropyProduction
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule

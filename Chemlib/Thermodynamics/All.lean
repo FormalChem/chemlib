@@ -9,6 +9,7 @@ import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.ClausiusInequality
 import Chemlib.Thermodynamics.EntropyProduction
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule

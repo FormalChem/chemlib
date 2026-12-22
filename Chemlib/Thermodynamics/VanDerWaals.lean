@@ -123,23 +123,25 @@ theorem pressure_eq_neg_deriv_helmholtz (hb : 0 < b) (hV : b < V) :
     pressure a b R T V = -deriv (helmholtzFreeEnergy a b R T) V := by
   rw [(helmholtzFreeEnergy_hasDerivAt_volume hb hV).deriv, neg_neg]
 
-/-- The temperature derivative of Helmholtz free energy equals negative entropy. -/
-theorem helmholtzFreeEnergy_hasDerivAt_temp :
+/-- The temperature derivative of Helmholtz free energy equals negative entropy on the
+fluid branch `b < V`. -/
+theorem helmholtzFreeEnergy_hasDerivAt_temp (_hb : 0 < b) (_hV : b < V) :
     HasDerivAt (fun t => helmholtzFreeEnergy a b R t V) (-vdwEntropy b R V) T := by
   have h := ((hasDerivAt_id T).const_mul (-R)).mul_const (Real.log (V - b))
   apply (h.sub_const (a / V)).congr_deriv
   simp [vdwEntropy]
 
-/-- Adding temperature times entropy to Helmholtz free energy recovers internal energy. -/
-theorem helmholtz_legendre_internalEnergy :
+/-- Adding temperature times entropy to Helmholtz free energy recovers internal energy on
+the fluid branch `b < V`. -/
+theorem helmholtz_legendre_internalEnergy (_hb : 0 < b) (_hV : b < V) :
     helmholtzFreeEnergy a b R T V + T * vdwEntropy b R V = vdwInternalEnergy a V := by
   unfold helmholtzFreeEnergy vdwEntropy vdwInternalEnergy
   ring
 
-/-- The volume derivative of internal energy is `a / V ^ 2` at nonzero volume. -/
-theorem vdwInternalEnergy_hasDerivAt_volume (hV : V ≠ 0) :
+/-- The volume derivative of internal energy is `a / V ^ 2` at positive volume. -/
+theorem vdwInternalEnergy_hasDerivAt_volume (hV : 0 < V) :
     HasDerivAt (vdwInternalEnergy a) (a / V ^ 2) V := by
-  apply ((hasDerivAt_const V (-a)).div (hasDerivAt_id V) hV).congr_deriv
+  apply ((hasDerivAt_const V (-a)).div (hasDerivAt_id V) hV.ne').congr_deriv
   simp
 
 /-- On the fluid branch, `T (∂p/∂T)ᵥ - p` equals the volume derivative of

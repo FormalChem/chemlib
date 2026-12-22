@@ -1880,3 +1880,57 @@ entries:
       form a normal subgroup of index one or two; trace formulas match standard character values and are
       invariant under similarity and orthogonal conjugation.
     caveats_en: []
+  CORE-SURF-01:
+    record_id: SA-CORE-SURF-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.SurfaceAndCatalysis.IsothermClass.vacancy_antiOn
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: Coverage bounds and monotonicity imply vacancy bounds and reverse monotonicity on positive
+      pressures.
+    caveats_en: []
+  CORE-KIN-01:
+    record_id: SA-CORE-KIN-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Kinetics.ActivatedRateClass.rate_strictMonoOn_of_barrier_pos
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: The exponential rate law implies strict growth in the positive thermal scale for positive
+      barriers.
+    caveats_en: []
+  CORE-THERMO-01:
+    record_id: SA-CORE-THERMO-01-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.EquationOfStateClass.vdw_critical_compressibility
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: The van der Waals critical parameters give a compressibility factor of three eighths.
+    caveats_en: []
+  CORE-STATMECH-02:
+    record_id: SA-CORE-STATMECH-02-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacity_nonneg
+    reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.
+    rationale: The assumed fluctuation identity and nonnegative variance imply nonnegative heat capacity.
+    caveats_en: []
+  CORE-FOUND-04:
+    record_id: SA-CORE-FOUND-04-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Foundations.DimensionalLawsExt.vdwCriticalCompressibility_eq_three_eighths
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: Dimensioned quantities recover scalar laws and the critical compressibility identity under
+      positive parameter hypotheses.
+    caveats_en: []
+  CORE-META-06:
+    record_id: SA-CORE-META-06-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature
+    reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 tactic documentation.
+    rationale: Function property rules propagate continuity and differentiability through chemical expressions
+      under the stated domain conditions.
+    caveats_en: []
+  CORE-META-07:
+    record_id: SA-CORE-META-07-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.PositivityExt.ensemble_rate_product_pos
+    reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 tactic documentation.
+    rationale: Sign inference combines local inequalities, finite set nonemptiness and the positivity laws
+      of the model interfaces.
+    caveats_en: []

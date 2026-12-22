@@ -23,8 +23,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 - **Failure modes** — The physical definition of `freeEnergy` uses `1 / β` and requires `0 < β`.
   Lean's total division at zero gives no physical free energy there.
 - **Regime-independent results** — Algebraic identities and differentiation of the partition
-  function and energy moments hold for every real `β`. The variational bounds and the physical
-  free energy derivative along a Hamiltonian path assume positive inverse temperature.
+  function and energy moments hold for every real `β`. The Zwanzig identity, variational bounds,
+  and free energy derivative along a Hamiltonian path assume positive inverse temperature.
 -/
 
 noncomputable section
@@ -122,8 +122,8 @@ theorem reweight (s : Finset α) (β : ℝ) (H K : α → ℝ) :
   congr 1
   ring
 
-/-- Endpoint form of the exact exponential-average identity. -/
-theorem zwanzig (hs : s.Nonempty) (β : ℝ) (H K : α → ℝ) :
+/-- Exponential averaging gives the free energy difference at positive inverse temperature. -/
+theorem zwanzig (hs : s.Nonempty) (β : ℝ) (H K : α → ℝ) (_hβ : 0 < β) :
     freeEnergy s β K - freeEnergy s β H = -(1 / β) *
       Real.log (expectation s β H (fun x => Real.exp (-β * (K x - H x)))) := by
   rw [reweight, Real.log_div (partition_pos hs β K).ne' (partition_pos hs β H).ne']
@@ -147,7 +147,7 @@ theorem gibbs_upper (hs : s.Nonempty) (hβ : 0 < β) (H K : α → ℝ) :
   change Real.exp (expectation s β H p) = expectation s β H (fun x => Real.exp (p x)) ↔ _ at he
   have hex : expectation s β H (fun x => Real.exp (p x)) = Real.exp (-β * dF) := by
     change _ = Real.exp (-β * (freeEnergy s β K - freeEnergy s β H))
-    rw [zwanzig hs β H K]
+    rw [zwanzig hs β H K hβ]
     rw [show ∀ y : ℝ, -β * (-(1 / β) * y) = y by intro y; field_simp]
     apply Eq.symm
     apply Real.exp_log
@@ -270,11 +270,12 @@ variable {ι : Type*}
 def boltzmannWeight (E : ι → ℝ) (kT : ℝ) (i : ι) : ℝ := Real.exp (-(E i) / kT)
 
 /-- Every Boltzmann factor is positive. -/
-theorem boltzmannWeight_pos (E : ι → ℝ) (kT : ℝ) (i : ι) : 0 < boltzmannWeight E kT i :=
+theorem boltzmannWeight_pos (E : ι → ℝ) (kT : ℝ) (i : ι) (_hkT : 0 < kT) :
+    0 < boltzmannWeight E kT i :=
   Real.exp_pos _
 
 /-- The ratio of two weights depends only on the energy difference. -/
-theorem boltzmannWeight_ratio {E : ι → ℝ} {kT : ℝ} (i j : ι) :
+theorem boltzmannWeight_ratio {E : ι → ℝ} {kT : ℝ} (i j : ι) (_hkT : 0 < kT) :
     boltzmannWeight E kT i / boltzmannWeight E kT j = Real.exp (-(E i - E j) / kT) := by
   unfold boltzmannWeight
   rw [← Real.exp_sub]
@@ -309,25 +310,26 @@ def fintypeAverage (O E : ι → ℝ) (kT : ℝ) : ℝ :=
 def fintypeFreeEnergy (E : ι → ℝ) (kT : ℝ) : ℝ := -kT * Real.log (fintypePartition E kT)
 
 /-- The partition sum is positive on a nonempty type. -/
-theorem fintypePartition_pos {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) :
+theorem fintypePartition_pos {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) (_hkT : 0 < kT) :
     0 < fintypePartition E kT := by
   unfold fintypePartition
-  exact Finset.sum_pos (fun i _ => boltzmannWeight_pos E kT i) ⟨hne.some, Finset.mem_univ _⟩
+  exact Finset.sum_pos (fun i _ => boltzmannWeight_pos E kT i _hkT) ⟨hne.some, Finset.mem_univ _⟩
 
 /-- The partition sum dominates each individual Boltzmann factor. -/
-theorem fintypePartition_ge_lowest {E : ι → ℝ} {kT : ℝ} (i₀ : ι) :
+theorem fintypePartition_ge_lowest {E : ι → ℝ} {kT : ℝ} (i₀ : ι) (_hkT : 0 < kT) :
     boltzmannWeight E kT i₀ ≤ fintypePartition E kT := by
   unfold fintypePartition
   exact Finset.single_le_sum (f := fun i => boltzmannWeight E kT i)
-    (fun i _ => (boltzmannWeight_pos E kT i).le) (Finset.mem_univ i₀)
+    (fun i _ => (boltzmannWeight_pos E kT i _hkT).le) (Finset.mem_univ i₀)
 
 /-- At positive temperature the free energy is at most every state energy. -/
 theorem fintypeFreeEnergy_le_energy {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (hne : Nonempty ι)
     (i₀ : ι) : fintypeFreeEnergy E kT ≤ E i₀ := by
-  have _hZ : 0 < fintypePartition E kT := fintypePartition_pos hne
-  have hle : boltzmannWeight E kT i₀ ≤ fintypePartition E kT := fintypePartition_ge_lowest i₀
+  have _hZ : 0 < fintypePartition E kT := fintypePartition_pos hne hkT
+  have hle : boltzmannWeight E kT i₀ ≤ fintypePartition E kT :=
+    fintypePartition_ge_lowest i₀ hkT
   have hlog : Real.log (boltzmannWeight E kT i₀) ≤ Real.log (fintypePartition E kT) :=
-    Real.log_le_log (boltzmannWeight_pos E kT i₀) hle
+    Real.log_le_log (boltzmannWeight_pos E kT i₀ hkT) hle
   have hw : Real.log (boltzmannWeight E kT i₀) = -(E i₀) / kT := by
     unfold boltzmannWeight
     rw [Real.log_exp]
@@ -340,26 +342,26 @@ theorem fintypeFreeEnergy_le_energy {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (
   linarith [this, heq.le, heq.ge]
 
 /-- The normalized weights sum to one. -/
-theorem fintypeWeights_sum_one {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) :
+theorem fintypeWeights_sum_one {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) (_hkT : 0 < kT) :
     (∑ i, boltzmannWeight E kT i / fintypePartition E kT) = 1 := by
-  have hZ : fintypePartition E kT ≠ 0 := (fintypePartition_pos hne).ne'
+  have hZ : fintypePartition E kT ≠ 0 := (fintypePartition_pos hne _hkT).ne'
   rw [← Finset.sum_div]
   exact div_self hZ
 
 /-- The Boltzmann average preserves constants. -/
-theorem fintypeAverage_const (E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) :
+theorem fintypeAverage_const (E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) (_hkT : 0 < kT) :
     fintypeAverage (fun _ => c) E kT = c := by
-  have hZ : 0 < fintypePartition E kT := fintypePartition_pos hne
+  have hZ : 0 < fintypePartition E kT := fintypePartition_pos hne _hkT
   unfold fintypeAverage
   rw [← Finset.mul_sum, ← fintypePartition]
   field_simp
 
 /-- Pointwise bounds on an observable also bound its Boltzmann average. -/
 theorem fintypeAverage_bounds {E O : ι → ℝ} {kT m M : ℝ} (hne : Nonempty ι)
-    (hm : ∀ i, m ≤ O i) (hM : ∀ i, O i ≤ M) :
+    (hm : ∀ i, m ≤ O i) (hM : ∀ i, O i ≤ M) (_hkT : 0 < kT) :
     m ≤ fintypeAverage O E kT ∧ fintypeAverage O E kT ≤ M := by
-  have hZ : 0 < fintypePartition E kT := fintypePartition_pos hne
-  have hw : ∀ i, 0 ≤ boltzmannWeight E kT i := fun i => (boltzmannWeight_pos E kT i).le
+  have hZ : 0 < fintypePartition E kT := fintypePartition_pos hne _hkT
+  have hw : ∀ i, 0 ≤ boltzmannWeight E kT i := fun i => (boltzmannWeight_pos E kT i _hkT).le
   have hsum : ∑ i, boltzmannWeight E kT i = fintypePartition E kT := rfl
   constructor
   · rw [fintypeAverage, le_div_iff₀ hZ]

@@ -107,7 +107,7 @@ theorem pressure_implicit_partials (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch
 
 /-- Compressibility is the negative reciprocal of volume times the isothermal pressure slope. -/
 theorem isothermalCompressibility_eq_inverse_slope (hF : ContDiffAt ℝ 2 F x)
-    (c : VolumeBranch F v x) :
+    (c : VolumeBranch F v x) (_hV : 0 < x.2) :
     isothermalCompressibility F v x = -1 / (x.2 * secondPartial (pressure F) x) := by
   have hp := (pressure_implicit_partials hF c).2
   have hn := left_ne_zero_of_mul (hp.trans_ne one_ne_zero)
@@ -118,14 +118,14 @@ theorem isothermalCompressibility_eq_inverse_slope (hF : ContDiffAt ℝ 2 F x)
 
 /-- The pressure derivative at fixed volume equals expansion divided by compressibility. -/
 theorem pressure_temperature_eq_expansion_div_compressibility (hF : ContDiffAt ℝ 2 F x)
-    (c : VolumeBranch F v x) (hV : x.2 ≠ 0) :
+    (c : VolumeBranch F v x) (hV : 0 < x.2) :
     firstPartial (pressure F) x = expansion F v x / isothermalCompressibility F v x := by
   rw [(pressure_implicit_partials hF c).1, expansion,
-    isothermalCompressibility_eq_inverse_slope hF c]
+    isothermalCompressibility_eq_inverse_slope hF c hV]
   field_simp
 
-/-- Mayer's general relation for a regular pressure chart at nonzero volume. -/
-theorem mayer_identity (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x) (hV : x.2 ≠ 0) :
+/-- Mayer's general relation for a regular pressure chart at positive volume. -/
+theorem mayer_identity (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x) (hV : 0 < x.2) :
     cp F v x - cv F x = x.1 * x.2 * expansion F v x ^ 2 / isothermalCompressibility F v x := by
   have hv : firstPartial v (toTP F x) = x.2 * expansion F v x := by
     unfold expansion
@@ -144,14 +144,14 @@ theorem cv_eq_internalEnergy_partial (hF : ContDiffAt ℝ 2 F x) :
   simp [cv, firstPartial, hd.fderiv, entropy]
 
 /-- Isochoric heat capacity is minus temperature times the thermal curvature of the potential. -/
-theorem cv_eq_neg_temperature_mul_curvature :
+theorem cv_eq_neg_temperature_mul_curvature (_hF : ContDiffAt ℝ 2 F x) :
     cv F x = -x.1 * firstPartial (firstPartial F) x := by
   simp [cv, entropy, firstPartial, fderiv_neg]
 
 /-- At positive temperature, nonpositive thermal curvature is equivalent to nonnegative `cv`. -/
-theorem thermal_stability_iff (hT : 0 < x.1) :
+theorem thermal_stability_iff (hT : 0 < x.1) (_hF : ContDiffAt ℝ 2 F x) :
     firstPartial (firstPartial F) x ≤ 0 ↔ 0 ≤ cv F x := by
-  rw [cv_eq_neg_temperature_mul_curvature, neg_mul, neg_nonneg]
+  rw [cv_eq_neg_temperature_mul_curvature _hF, neg_mul, neg_nonneg]
   simpa only [mul_zero] using
     (mul_le_mul_iff_right₀ hT (b := firstPartial (firstPartial F) x) (c := 0)).symm
 
@@ -161,7 +161,7 @@ theorem mechanical_stability_iff (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F
     0 < secondPartial (secondPartial F) x ↔ 0 < isothermalCompressibility F v x := by
   have hp : secondPartial (pressure F) x = -secondPartial (secondPartial F) x := by
     simp [pressure, secondPartial, fderiv_neg]
-  rw [isothermalCompressibility_eq_inverse_slope hF c, hp, mul_neg, neg_div_neg_eq,
+  rw [isothermalCompressibility_eq_inverse_slope hF c hV, hp, mul_neg, neg_div_neg_eq,
     one_div_pos, mul_pos_iff_of_pos_left hV]
 
 /-- For positive temperature, volume and compressibility, `cv` is at most `cp`. -/
@@ -169,7 +169,7 @@ theorem cv_le_cp (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x)
     (hT : 0 < x.1) (hV : 0 < x.2) (hκ : 0 < isothermalCompressibility F v x) :
     cv F x ≤ cp F v x := by
   apply sub_nonneg.mp
-  rw [mayer_identity hF c hV.ne']
+  rw [mayer_identity hF c hV]
   positivity
 
 /-- With positive temperature, volume, compressibility and `cv`, the ratio is at least one. -/
@@ -186,7 +186,7 @@ theorem one_lt_heatCapacityRatio (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F
     1 < heatCapacityRatio F v x := by
   apply (one_lt_div hCv).2
   apply sub_pos.mp
-  rw [mayer_identity hF c hV.ne']
+  rw [mayer_identity hF c hV]
   exact div_pos (mul_pos (mul_pos hT hV) (sq_pos_of_ne_zero hα)) hκ
 
 /-- Fractional volume response along an isentrope parametrized by pressure, with
@@ -208,7 +208,8 @@ in its compressibility form, including the case of vanishing thermal expansion. 
 theorem cp_mul_adiabaticCompressibility {t : ℝ → ℝ}
     (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x)
     (ht : DifferentiableAt ℝ t (pressure F x)) (h₀ : t (pressure F x) = x.1)
-    (hs : (fun p => entropy F (fromTP v (t p, p))) =ᶠ[𝓝 (pressure F x)] fun _ => entropy F x) :
+    (hs : (fun p => entropy F (fromTP v (t p, p))) =ᶠ[𝓝 (pressure F x)] fun _ => entropy F x)
+    (_hV : 0 < x.2) :
     cp F v x * adiabaticCompressibility F v t x =
       cv F x * isothermalCompressibility F v x := by
   let z := toTP F x
@@ -309,7 +310,7 @@ theorem idealGas_cp_sub_cv {A : ℝ → ℝ} {n R : ℝ} (hA : ContDiffAt ℝ 2 
     rw [hq.deriv, he]
     field_simp
     ring
-  rw [mayer_identity (idealGas_smooth hA hV.ne') (idealGas_volumeBranch hA hn hR hT hV) hV.ne',
+  rw [mayer_identity (idealGas_smooth hA hV.ne') (idealGas_volumeBranch hA hn hR hT hV) hV,
     hα, hκ, he]
   field_simp
 
