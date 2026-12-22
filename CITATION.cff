@@ -9,8 +9,8 @@ authors:
   - name: "FormalChem Contributors"
 repository-code: "https://github.com/FormalChem/chemlib"
 license: "Apache-2.0"
-version: "0.20.0"
-date-released: "2026-12-22"
+version: "0.21.0"
+date-released: "2026-12-23"
 keywords:
   - "chemistry"
   - "thermodynamics"
