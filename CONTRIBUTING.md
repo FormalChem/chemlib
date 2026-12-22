@@ -1,24 +1,23 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **193 Lean 4
-modules**, composed of:
+`mathlib` only and importing nothing below it. The current library contains **208 Lean 4
+modules** under `Chemlib/`, composed of:
 
 - **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
   (**3,338 kernel-verified theorems**). Those entries cover **184 `.lean` files**: 174
   single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
-- **6 domain aggregate entry points**,
-  `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`
-  (184 + 6 = 190).
+- **21 domain aggregate entry points**, one `All.lean` barrel per scientific domain
+  (`Chemlib/<Domain>/All.lean`, including `Chemlib/Meta/All.lean`; `Foundations/All.lean`
+  intentionally excludes the cross-domain `DimensionalLaws` layer). The root module
+  [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
+  `Chemlib.Foundations.DimensionalLaws`.
 - **1 shared infrastructure module**,
-  [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations)
-  (190 + 1 = 191).
-- **2 `Chemlib/Meta/` support modules** split out of the shared tactic library,
-  [`Chemlib/Meta/SimpSets.lean`](Chemlib/Meta/SimpSets.lean) (attribute declarations) and
-  [`Chemlib/Meta/DimEq.lean`](Chemlib/Meta/DimEq.lean) (the `dim_eq` tactic), which bring the
-  total to 193.
+  [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations).
+- The remaining **`Chemlib/Meta/` support modules** for simplification attributes, dimension
+  equalities, tactics, positivity, automation, and metadata.
 
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -52,9 +51,10 @@ An external contributor prepares a clean module and a clear pull request. You ar
   **97** premise structures (**42** locally or cross-repo consumed `ModelAssumptions`
   structures and **55** domain-named structures, all with non-empty witnesses, with **0**
   unconsumed boilerplate shells remaining).
-- **Lint coverage.** Run `python3 -B scripts/new_module.py --sync-lintall` to update
-  [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean). Alternatively, start from a
-  generated skeleton with the full command:
+- **Lint coverage.** Run `python3 -B scripts/new_module.py --refresh-lint` to update
+  [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean), the domain `All.lean` barrels,
+  and [`Chemlib.lean`](Chemlib.lean) (`--sync-lintall` is accepted as an alias). Alternatively,
+  start from a generated skeleton with the full command:
 
   ```bash
   python3 -B scripts/new_module.py --scaffold --module Chemlib.<Domain>.<Name> --id <ID> --title "<Title>" --depth L2 --reference "<Ref>"
@@ -63,19 +63,21 @@ An external contributor prepares a clean module and a clear pull request. You ar
   All five flags are required together with `--scaffold`. `--depth` accepts `L0`, `L1`, `L2`, or
   `L3`, stored in `catalog/semantic_metadata.yaml` as `L0_mathematical_foundation`,
   `L1_constitutive`, `L2_reduced_derivation`, or `L3_first_principles` respectively. The command
-  creates the Lean module template `Chemlib/<Domain>/<Name>.lean`, updates
-  `scripts/Chemlib/LintAll.lean` to import it, and appends skeleton entries to both
-  [`formalization.yaml`](formalization.yaml) and
+  creates the Lean module template `Chemlib/<Domain>/<Name>.lean`, refreshes
+  `scripts/Chemlib/LintAll.lean`, the domain `All.lean` barrel and `Chemlib.lean`, and appends
+  skeleton entries to both [`formalization.yaml`](formalization.yaml) and
   [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml). `LintAll.lean` must import
-  every module in `Chemlib/` exactly once, in sorted order.
+  every module in `Chemlib/` exactly once, in sorted order; each domain `All.lean` must import
+  every module of its domain exactly once.
 - **Catalog metadata — two legal paths.** You may either (1) submit the Lean module together with
-  `python3 -B scripts/new_module.py --sync-lintall` and a PR description, leaving the catalog
+  `python3 -B scripts/new_module.py --refresh-lint` and a PR description, leaving the catalog
   entries to the maintainers, or (2) use `--scaffold` to draft skeleton entries in
   `formalization.yaml` and `catalog/semantic_metadata.yaml` alongside the module template. In
   both cases the maintainers finalize the `record_id`, the `caveats_en` field, the independent
-  dual-blind semantic audit record in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) and its
-  Chinese mirror [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md), and the derived
-  index synchronization before merge.
+  dual-blind semantic audit record in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) (the sole
+  audit YAML ledger), the Chinese coverage summary in
+  [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md) via `scripts/docs_build.py`, and
+  the derived index synchronization before merge.
 - **A useful PR description.** State the concise scientific source and references for the
   result, the assumption boundaries (applicability regime, units, limitations), and disclose any
   AI-assisted tools used.
@@ -107,9 +109,10 @@ final merge decisions, including exclusive merge authority for Tier 2 and Tier 3
 are responsible for:
 
 - **Independent dual-blind semantic audit.** Organize two clean-room reviews from distinct model
-  families, neither of them the author's model family, and record the audit in
-  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) and its Chinese mirror
-  [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md).
+  families, neither of them the author's model family, and record the audit YAML in
+  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), which is the sole audit YAML ledger.
+  [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md) is the Chinese overview whose
+  coverage summary is refreshed by `scripts/docs_build.py` (no duplicated YAML records).
 - **Catalog, ledger, and release sync.** Finalize each contributor's `record_id` and
   `caveats_en`, synchronize the catalog and derived ledgers (such as
   [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) and
@@ -131,28 +134,23 @@ provisioned, Zone 1 paths move to `@FormalChem/maintainers` and `/Chemlib/` move
 ## Local verification
 
 The repository scripts require **Python 3.11 or newer** (for the standard-library `tomllib`
-parser) with **PyYAML**. `scripts/check_repo.py` runs fully standalone
-by default, validating the fixed immutable snapshot `catalog/v05_origin_snapshot.json` (with
-its protected digest anchors) and all current audit records; `--pre-audit` validates only the
-snapshot and skips the Phase II audit replay. No `FormalChem/FormalChem` checkout is needed.
-Only full cross-repository history replay
-(`python3 -B scripts/check_repo.py --with-origin`) reads a full-history `FormalChem/FormalChem`
-checkout: it uses the path in `FORMALCHEM_ORIGIN` when that variable is set; otherwise it uses
-`.lake/origin` if that directory exists and falls back to the sibling directory
-`../FormalChem`. One-time setup:
+parser) with **PyYAML**. `scripts/check_repo.py` runs fully standalone, validating the compacted
+audit baseline `SA-BASELINE-COMPACT-v1` anchored at commit
+`52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`), every carried record against the
+archived ledger, the `lakefile.toml` structural contract, root and domain barrel completeness,
+source policy, kernel axioms, and public hygiene. `--pre-audit` skips the Phase II audit
+validation. No `FormalChem/FormalChem` checkout is needed, though the complete local Git history
+is required. One-time setup:
 
 ```bash
 python3 -B -m pip install pyyaml
-
-# Only for full history replay (--with-origin):
-git clone https://github.com/FormalChem/FormalChem.git .lake/origin   # or set FORMALCHEM_ORIGIN
 ```
 
 Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 193 Chemlib modules with zero warnings
+lake build                       # compile all 208 Chemlib modules with zero warnings
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
 ```

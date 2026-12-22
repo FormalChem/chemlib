@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise CI failure paths without editing the working tree."""
 from contextlib import chdir
+import copy
 import hashlib
 import json
 import os
@@ -17,14 +18,18 @@ import docs_build
 import kernel
 
 
-def rejects(message, fn, *args):
+def rejects(message, fn, *args, **kwargs):
     try:
-        fn(*args)
+        fn(*args, **kwargs)
     except ValueError as exc:
         if message not in str(exc):
             raise
         return
     raise AssertionError(f"accepted bad input, expected {message}")
+
+
+def block(row):
+    return "```yaml\n" + yaml.safe_dump(row, sort_keys=False, allow_unicode=True) + "```\n"
 
 
 def source_checks():
@@ -63,10 +68,112 @@ def source_checks():
             with patch.object(Path, "read_bytes", return_value=f"-- {marker}".encode()):
                 rejects(marker, repo.hygiene)
 
+    api_paths = b"docs/API_MAP.md\0docs/zh-CN/API_MAP.md\0"
+    with patch.object(audit, "git", return_value=api_paths):
+        with patch.object(Path, "read_bytes", return_value=b"wa" + b"ve equation and ba" + b"tch adsorption"):
+            repo.hygiene()
+        with patch.object(Path, "read_bytes", return_value=b"clau" + b"de"):
+            rejects("internal reference", repo.hygiene)
 
-    with patch.object(repo.tomllib, "loads", return_value={"quality": {
-            "require_zero_bare_mathlib_import": True, "hard_max_file_lines": 1}}):
+    with patch.object(repo, "check_lakefile"), patch.object(
+            repo.tomllib, "loads", return_value={"quality": {
+                "require_zero_bare_mathlib_import": True, "hard_max_file_lines": 1}}):
         rejects("exceeds hard_max_file_lines", repo.sources)
+
+
+def lakefile_checks():
+    data = repo.tomllib.loads((repo.ROOT / "lakefile.toml").read_text(encoding="utf-8"))
+    repo.validate_lakefile(data)
+    repo.validate_lakefile(dict(data, version="9.9.9"))
+
+    def bad(mutator, message):
+        candidate = copy.deepcopy(data)
+        mutator(candidate)
+        rejects(message, repo.validate_lakefile, candidate)
+
+    bad(lambda d: d.update(name="other"), "invalid lakefile name")
+    bad(lambda d: d.pop("version"), "invalid lakefile version")
+    bad(lambda d: d.update(lintDriver="other"), "invalid lintDriver")
+    bad(lambda d: d.update(lintDriverArgs=["Chemlib.Other"]), "invalid lintDriverArgs")
+    bad(lambda d: d["leanOptions"].update(autoImplicit=True), "invalid leanOptions")
+    bad(lambda d: d["leanOptions"].update(relaxedAutoImplicit=True), "invalid leanOptions")
+    bad(lambda d: d.update(require=[r for r in d["require"] if r.get("name") != "mathlib"]),
+        "missing mathlib require")
+    bad(lambda d: d.pop("lean_lib"), "missing lean_lib")
+    lib_index = next(i for i, lib in enumerate(data["lean_lib"]) if lib.get("name") == "Chemlib")
+    bad(lambda d: d["lean_lib"][lib_index].update(roots=["Chemlib.Other"]), "invalid Chemlib roots")
+    bad(lambda d: d["lean_lib"][lib_index].update(globs=["Chemlib.*", "Other"]),
+        "invalid Chemlib globs")
+    opts = data["lean_lib"][lib_index]["leanOptions"]
+    for key, value in (("weak.linter.mathlibStandardSet", False),
+                       ("weak.linter.unusedVariables.analyzeTactics", False),
+                       ("weak.linter.style.longFile", 2000),
+                       ("weak.linter.style.longFileDefValue", 2000),
+                       ("warningAsError", False),
+                       ("weak.linter.style.longFile", 1500.0)):
+        bad(lambda d, k=key, v=value: d["lean_lib"][lib_index]["leanOptions"].update({k: v}),
+            "invalid Chemlib linter options")
+    bad(lambda d: d["lean_lib"][lib_index]["leanOptions"].pop("warningAsError"),
+        "invalid Chemlib linter options")
+    def flatten(value, prefix=""):
+        if not isinstance(value, dict):
+            return {prefix: value}
+        flat = {}
+        for key, item in value.items():
+            flat.update(flatten(item, f"{prefix}.{key}" if prefix else key))
+        return flat
+
+    assert set(flatten(opts)) == {
+        "weak.linter.mathlibStandardSet", "weak.linter.unusedVariables.analyzeTactics",
+        "weak.linter.style.longFile", "weak.linter.style.longFileDefValue", "warningAsError"}
+    exes = data.get("lean_exe")
+    assert isinstance(exes, list) and any(
+        exe.get("name") == "chemlib-cache" for exe in exes if isinstance(exe, dict))
+    exe_index = next(i for i, exe in enumerate(exes) if exe.get("name") == "chemlib-cache")
+    bad(lambda d: d.pop("lean_exe"), "missing chemlib-cache lean_exe")
+    bad(lambda d: d["lean_exe"][exe_index].update(name="other"), "missing chemlib-cache lean_exe")
+    bad(lambda d: d["lean_exe"][exe_index].update(srcDir="tools/Other"),
+        "invalid chemlib-cache lean_exe")
+    bad(lambda d: d["lean_exe"][exe_index].update(root="Other"),
+        "invalid chemlib-cache lean_exe")
+
+
+def barrel_checks():
+    with tempfile.TemporaryDirectory() as folder:
+        domain = Path(folder) / "Chemistry"
+        (domain / "Suite").mkdir(parents=True)
+        (domain / "A.lean").write_text("")
+        (domain / "B.lean").write_text("")
+        (domain / "Suite" / "Main.lean").write_text("")
+        (domain / "Suite" / "Helper.lean").write_text("")
+        expected = ["Chemlib.Chemistry.A", "Chemlib.Chemistry.B",
+                    "Chemlib.Chemistry.Suite.Main"]
+        assert repo.barrel_modules(domain) == expected
+        all_file = domain / "All.lean"
+        all_file.write_text("".join(f"import {m}\n" for m in expected))
+        assert repo.check_barrel(domain) == 3
+        for bad in ("".join(f"import {m}\n" for m in expected[:-1]),
+                    "".join(f"import {m}\n" for m in reversed(expected)),
+                    "".join(f"import {m}\n" for m in expected) + "import Chemlib.Chemistry.Suite.Helper\n",
+                    "".join(f"import {m}\n" for m in expected) + "import Mathlib.Init\n"):
+            all_file.write_text(bad)
+            rejects("barrel import mismatch", repo.check_barrel, domain)
+        all_file.write_text("".join(f"import {m}\n" for m in expected) + "\ndef extra := 1\n")
+        rejects("barrel must contain only imports", repo.check_barrel, domain)
+        all_file.unlink()
+        rejects("missing barrel module", repo.check_barrel, domain)
+
+        foundations = Path(folder) / "Foundations"
+        foundations.mkdir()
+        (foundations / "A.lean").write_text("")
+        (foundations / "DimensionalLaws.lean").write_text("")
+        assert repo.barrel_modules(foundations) == ["Chemlib.Foundations.A"]
+        (foundations / "All.lean").write_text("import Chemlib.Foundations.A\n")
+        repo.check_barrel(foundations)
+        (foundations / "All.lean").write_text(
+            "import Chemlib.Foundations.A\nimport Chemlib.Foundations.DimensionalLaws\n")
+        rejects("barrel import mismatch", repo.check_barrel, foundations)
+    repo.check_barrels()
 
 
 def audit_checks():
@@ -75,29 +182,109 @@ def audit_checks():
     rejects("caveats_en mismatch", repo.active_caveats, "A", dict(meta, caveats_en=[]), review)
     rejects("record_id mismatch", repo.active_caveats, "A", dict(meta, record_id="SA-A-v2"), review)
 
-    text = """```yaml
-record_id: SA-A-v2
-entry_id: A
-supersedes: SA-A-v1
-```
-```yaml
-record_id: SA-A-v1
-entry_id: A
-supersedes: null
-```
-"""
-    records = audit.records(text)
-    if records["A"]["record_id"] != "SA-A-v2":
+    baseline = dict(record_id=audit.BASELINE_ID, audit_kind="baseline",
+                    baseline_commit=audit.COMPACT_BASELINE, archived_tag=audit.ARCHIVED_TAG,
+                    archived_ledger_sha256="0" * 64, carried_records_count=1)
+    carried = dict(record_id="SA-A-v2", audit_kind="catalog_entry", entry_id="A",
+                   module="Chemlib/A.lean",
+                   watched_files=["Chemlib/A.lean", "lake-manifest.json", "lean-toolchain"],
+                   audited_commit="a" * 40, scope="original", derived_status="fresh",
+                   supersedes=None, baseline_commit=audit.COMPACT_BASELINE,
+                   auditors={"openai": "verified_faithful", "google": "verified_faithful"},
+                   verdict="verified_faithful", audited_declarations_count=0,
+                   audited_declarations=[])
+    successor = {k: v for k, v in carried.items() if k not in {"baseline_commit", "supersedes"}}
+    successor.update(record_id="SA-A-v3", supersedes="SA-A-v2", audited_commit="b" * 40,
+                     caveats=[], provenance={"author_kind": "human", "independent_of_author": True,
+                                             "review_commit": "b" * 40})
+    text = block(baseline) + block(carried) + block(successor)
+    rows = audit.records(text)
+    if rows["A"]["record_id"] != "SA-A-v3":
         raise AssertionError("selected obsolete record")
-    rejects("invalid supersedes", audit.records, text.replace("supersedes: SA-A-v1", "supersedes: SA-B-v1"))
-    rejects("invalid supersedes", audit.records, text.replace("supersedes: null", ""))
-    rejects("version gap", audit.records, text.replace("SA-A-v2", "SA-A-v3"))
-    rejects("record_id does not match entry_id", audit.records, text +
-            "```yaml\nrecord_id: SA-B-v1\nentry_id: A\nsupersedes: null\n```\n")
-    rejects("duplicate record", audit.records, text * 2)
-    infra = text.replace("SA-A", "SA-INFRA-Premises")
-    rejects("reserved record_id", audit.records, infra.replace("entry_id: A", "entry_id: INFRA-Premises"))
-    rejects("record_id does not match entry_id", audit.records, text.replace("entry_id: A", "entry_id: null"))
+    assert audit.records(block(baseline) + block(carried))["A"]["record_id"] == "SA-A-v2"
+
+    rejects("invalid baseline record", audit.records, block(carried))
+    for field, value, message in (
+            ("baseline_commit", "0" * 40, "baseline commit mismatch"),
+            ("archived_tag", "v0.0.0", "archived tag mismatch"),
+            ("archived_ledger_sha256", "bad", "invalid archived ledger digest"),
+            ("carried_records_count", 0, "invalid carried record count"),
+            ("carried_records_count", True, "invalid carried record count")):
+        rejects(message, audit.records, block(dict(baseline, **{field: value})) + block(carried))
+    rejects("invalid baseline record", audit.records,
+            block(dict(baseline, extra="x")) + block(carried))
+    rejects("invalid baseline record", audit.records,
+            block(dict(baseline, audit_kind="catalog_entry")) + block(carried))
+
+    rejects("invalid supersedes", audit.records,
+            block(baseline) + block(carried) + block(dict(successor, supersedes="SA-B-v2")))
+    rejects("invalid supersedes", audit.records,
+            block(baseline) + block({k: v for k, v in carried.items() if k != "supersedes"}))
+    rejects("version gap", audit.records,
+            block(baseline) + block(carried) + block(dict(successor, record_id="SA-A-v4")))
+    rejects("record_id does not match entry_id", audit.records,
+            block(baseline) + block(carried)
+            + block(dict(successor, record_id="SA-B-v3", entry_id="A")))
+    rejects("duplicate record", audit.records,
+            block(baseline) + block(carried) + block(carried))
+    infra = dict(carried, record_id="SA-INFRA-Premises-v2", entry_id=None,
+                 audit_kind="infrastructure_module")
+    rejects("reserved record_id", audit.records,
+            block(baseline) + block(infra)
+            + block(dict(infra, record_id="SA-INFRA-Premises-v3", entry_id="INFRA-Premises")))
+    rejects("record_id does not match entry_id", audit.records,
+            block(baseline) + block(dict(carried, entry_id=None,
+                                         audit_kind="infrastructure_module")))
+    rejects("missing baseline record", audit.records,
+            block(baseline) + block(successor))
+    new_entry = dict(successor, record_id="SA-B-v1", entry_id="B", supersedes=None)
+    assert audit.records(block(baseline) + block(carried) + block(new_entry))["B"]["record_id"] \
+        == "SA-B-v1"
+    bad_new = dict(new_entry)
+    bad_new.pop("provenance")
+    rejects("expected exactly one author source", audit.records,
+            block(baseline) + block(carried) + block(bad_new))
+    rejects("invalid baseline_commit", audit.records,
+            block(baseline) + block(dict(carried, baseline_commit="0" * 40)))
+    rejects("invalid supersedes", audit.records,
+            block(baseline) + block(dict(carried, supersedes="SA-A-v1")))
+    rejects("baseline coverage mismatch", audit.cross_check_baseline, {},
+            graph={"Chemlib/A.lean": set()})
+    bad_kind = dict(successor, audit_kind="unknown")
+    later = dict(successor, record_id="SA-A-v4", supersedes="SA-A-v3", audited_commit="c" * 40,
+                 provenance={"author_kind": "human", "independent_of_author": True,
+                             "review_commit": "c" * 40})
+    rejects("invalid audit_kind", audit.records,
+            block(baseline) + block(carried) + block(bad_kind) + block(later))
+    history = audit.record_history(block(baseline) + block(carried)
+                                   + block(successor) + block(later))
+    with patch.object(audit, "is_ancestor", return_value=False):
+        rejects("audit predates baseline", audit.validate_history, history)
+    with patch.object(audit, "is_ancestor",
+                      lambda repo, older, newer: not (older == "b" * 40 and newer == "HEAD")):
+        rejects("audit commit outside HEAD history", audit.validate_history, history)
+
+    # Post-baseline records must carry full strict provenance and caveats.
+    for change, message in (
+            ({"caveats": None}, "invalid caveats"),
+            ({"provenance": None}, "expected exactly one author source"),
+            ({"provenance": {"author_kind": "human", "independent_of_author": True,
+                             "review_commit": "b" * 40}, "caveats": ["scope"]},
+             "caveats disagree with verdict"),
+            ({"provenance": {"author_kind": "human", "independent_of_author": False,
+                             "review_commit": "b" * 40}}, "invalid provenance"),
+            ({"provenance": {"author_kind": "human", "independent_of_author": True,
+                             "review_commit": "a" * 40}}, "invalid provenance"),
+            ({"provenance": {"independent_of_author": True, "review_commit": "b" * 40}},
+             "expected exactly one author source")):
+        bad = dict(successor)
+        bad.update(change)
+        if change.get("caveats", "keep") is None:
+            bad.pop("caveats")
+        if change.get("provenance", "keep") is None:
+            bad.pop("provenance")
+        rejects(message, audit.records, block(baseline) + block(carried) + block(bad))
+
     header = """module
   public import Chemlib.A
 /- nested /- comment -/
@@ -111,121 +298,308 @@ meta import Chemlib.C -- import Chemlib.Fake
         raise AssertionError("incorrect internal imports")
     a, b, c = ("Chemlib/" + name + ".lean" for name in "ABC")
     graph = {a: {b}, b: {c}, c: set()}
-    paths = {a, b, c, "lake-manifest.json", "lean-toolchain", "lakefile.toml"}
-    audit.check_watch_set(a, paths, graph)
-    for missing in (c, "lakefile.toml"):
-        rejects(missing, audit.check_watch_set, a, paths - {missing}, graph)
-    config_checks()
-    active_checks()
-    migration_checks()
-    manifest = b'{"name": "FormalChem", "packages": [{"rev": "original"}]}'
-    expected = audit.replay("lake-manifest.json", manifest, {}, {})
-    if expected != manifest.replace(b"FormalChem", b"chemlib"):
-        raise AssertionError("manifest transformation changed package metadata")
-    before = b"ChemPaperLib/Example.lean (ChemPaperLib module)"
-    after = audit.replay("README.md", before, {}, {})
-    if after != b"Chemlib/Example.lean (ChemPaperLib module)":
-        raise AssertionError("unbounded documentation rewrite")
-
-
-LAKEFILE = b"""version = "0.5.0"
-lintDriver = "driver"
-allowNonModules = true
-[leanOptions]
-autoImplicit = false
-[[require]]
-rev = "v1"
-[[lean_lib]]
-leanOptions = { weak.linter.style.longFile = 1500 }
-"""
-UPDATED_LAKEFILE = LAKEFILE.replace(b"0.5.0", b"0.7.0")
-
-
-def config_checks():
-    path = "lakefile.toml"
-    assert audit.config_equiv(path, LAKEFILE, UPDATED_LAKEFILE)
-    for old, new in (
-        (b"autoImplicit = false", b"autoImplicit = true"),
-        (b'rev = "v1"', b'rev = "v2"'),
-        (b'"driver"', b'"other"'),
-        (b"allowNonModules = true", b"allowNonModules = 1"),
-        (b"1500", b"1500.0"),
-        (b'version = "0.5.0"', b''),
-        (b'"0.5.0"', b'7'),
-        (b'"0.5.0"', b'{ major = 7 }'),
-        (b'"0.5.0"', b'"\xff"'),
-        (b'"0.5.0"', b'"'),
-        (b'lintDriver = "driver"', b''),
-    ):
-        changed = LAKEFILE.replace(old, new)
-        assert not audit.config_equiv(path, LAKEFILE, changed), (old, new)
-        assert not audit.config_equiv(path, changed, LAKEFILE), (old, new)
-    for other in ("lean-toolchain", "Chemlib/A.lean"):
-        assert not audit.config_equiv(other, LAKEFILE, UPDATED_LAKEFILE)
-
-
-def active_checks():
-    key, first = "SA-INFRA-Premises", "a" * 40
-    verdict = "verified_faithful"
-    votes = {"gpt_6_2_astra": verdict, "claude_opus_5_5": verdict}
-    module, dep, indirect = audit.INFRA, "Chemlib/B.lean", "Chemlib/C.lean"
-    graph = {module: {dep}, dep: {indirect}, indirect: set()}
-    paths = audit.required_files(module, graph)
-    row = dict(record_id=key + "-v1", entry_id=None, audit_kind="infrastructure_module",
-               module=module, audited_commit=first, verdict=verdict, auditors=votes,
-               audited_declarations=[], audited_declarations_count=0, scope="original",
-               derived_status="fresh", origin_repo="FormalChem/FormalChem",
-               origin_record_id=key + "-v2", origin_commit=audit.ORIGIN,
-               watched_files=sorted(paths - {"lakefile.toml"}), supersedes=None)
-    origin = dict(row, record_id=row["origin_record_id"], module=module.replace("Chemlib", "ChemPaperLib"))
-    expected = {key: (origin, set(row["watched_files"]), set())}
-    successor = dict(row, record_id=key + "-v2", supersedes=row["record_id"], audited_commit="b" * 40,
-                     watched_files=sorted(paths))
-
-    def read_history(original):
-        text = "".join(f"```yaml\n{yaml.safe_dump(r)}```\n" for r in (successor, original))
-        return audit.records(text, expected=expected, first=first)
-
-    read_history(row)
-    for field in ("scope", "derived_status", "audit_kind"):
-        rejects("origin mismatch", read_history, dict(row, **{field: "changed"}))
-    with patch.object(audit, "import_graph", return_value=graph):
-        for missing in ("lakefile.toml", indirect):
-            bad = dict(row, watched_files=sorted(paths - {missing}))
-            rejects(missing, audit.check_current, {key: bad}, {}, expected, first)
-        for other in ("gpt_6_3_astra", "openai_2", "codex_1", "unknown_3"):
-            bad = dict(successor, auditors={"gpt_6_2_astra": verdict, other: verdict})
-            message = "unknown auditor" if other == "unknown_3" else "distinct auditor families"
-            rejects(message, audit.check_current, {key: bad}, {}, expected, first)
-        bad_first = dict(row, watched_files=sorted(paths),
-                         auditors={"gpt_6_2_astra": verdict, "gpt_6_3_astra": verdict})
-        rejects("distinct auditor families", audit.check_current, {key: bad_first}, {}, expected, first)
-
-    def check_config(head, local):
-        def read_blob(repo, rev, path):
-            if path != "lakefile.toml":
-                return b""
-            return {successor["audited_commit"]: LAKEFILE, "HEAD": head}[rev]
-
-        def read_local(path):
-            return local if path == Path("lakefile.toml") else b""
-
-        with (patch.object(audit, "import_graph", return_value=graph),
-              patch.object(audit, "git", return_value=b""),
-              patch.object(audit, "blob", read_blob),
-              patch.object(Path, "read_bytes", read_local)):
-            audit.check_current({key: successor}, {}, expected, first)
-
-    check_config(UPDATED_LAKEFILE, UPDATED_LAKEFILE)
-    rejects("stale audit", check_config, UPDATED_LAKEFILE, LAKEFILE)
-    for changed in (UPDATED_LAKEFILE.replace(b"false", b"true"),
-                    UPDATED_LAKEFILE.replace(b"true", b"1")):
-        rejects("stale audit", check_config, changed, changed)
-
+    required = audit.required_files(a, graph)
+    assert required == {a, b, c, "lake-manifest.json", "lean-toolchain"}
+    assert "lakefile.toml" not in required
+    audit.check_watch_set(a, required, graph)
+    for missing in (c, "lake-manifest.json", "lean-toolchain"):
+        rejects(missing, audit.check_watch_set, a, required - {missing}, graph)
     assert list(audit.internal_imports("import Chemlib.A Chemlib.B\n")) == [
         "Chemlib/A.lean", "Chemlib/B.lean"]
     assert list(audit.internal_imports("import Chemlib.A\n\nnamespace Chemlib.B\n")) == [
         "Chemlib/A.lean"]
+
+
+def author_checks():
+    row = dict(audit_kind="catalog_entry", record_id="SA-A-v1",
+               auditors={"OpenAI-1": "", "Google_2": ""})
+    rejects("exactly one", audit.check_authors, row, True)
+    audit.check_authors(row, False)
+    audit.check_authors(dict(row, audit_kind="migration"), True)
+    for good in (dict(author_kind="human"), dict(generating_model_family="kimi"),
+                 dict(generating_model_families=["deepseek", "qwen", "llama", "grok"])):
+        audit.check_authors(dict(row, provenance=good), True)
+    for bad, error in [
+        ({}, "exactly one"), (dict(author_kind="bot"), "author kind"),
+        (dict(author_kind="human", generating_model_family="kimi"), "exactly one"),
+        (dict(generating_model_families=["kimi"], generating_model_family="kimi"), "exactly one"),
+        (dict(generating_model_family="codex"), "non-independent"),
+        (dict(generating_model_family="gem" + "ini"), "non-independent"),
+        (dict(generating_model_family="unknown"), "unknown auditor"),
+        (dict(generating_model_families=[]), "author families"),
+        (dict(generating_model_families=["kimi", "Kimi-2"]), "duplicate author"),
+        (dict(generating_model_families="kimi"), "author families"),
+        (dict(generating_model_family=["kimi"]), "unknown auditor"),
+    ]:
+        rejects(error, audit.check_authors, dict(row, provenance=bad), True)
+
+    rev = "a" * 40
+    review = dict(record_id="SA-A-v1", audited_commit=rev, verdict="verified_faithful",
+                  caveats=[], provenance={"author_kind": "human", "independent_of_author": True,
+                                          "review_commit": rev})
+    audit.check_review(review)
+    for change, message in (
+            ({"caveats": ["scope"]}, "caveats disagree with verdict"),
+            ({"verdict": "verified_with_caveats"}, "caveats disagree with verdict"),
+            ({"provenance": {"author_kind": "human", "independent_of_author": False,
+                             "review_commit": rev}}, "invalid provenance"),
+            ({"provenance": {"author_kind": "human", "independent_of_author": True,
+                             "review_commit": "b" * 40}}, "invalid provenance"),
+            ({"audited_commit": "short"}, "invalid provenance")):
+        rejects(message, audit.check_review, dict(review, **change))
+    bad = dict(review)
+    bad.pop("caveats")
+    rejects("invalid caveats", audit.check_review, bad)
+    bad = dict(review)
+    bad.pop("provenance")
+    rejects("invalid provenance", audit.check_review, bad)
+
+
+def baseline_checks():
+    old = dict(record_id="SA-A-v2", audit_kind="catalog_entry", entry_id="A",
+               module="Chemlib/A.lean",
+               watched_files=["Chemlib/A.lean", "lakefile.toml", "lean-toolchain"],
+               audited_commit="a" * 40, scope="original", derived_status="fresh",
+               supersedes="SA-A-v1",
+               auditors={"openai": "verified_faithful", "google": "verified_faithful"},
+               verdict="verified_faithful", audited_declarations_count=0,
+               audited_declarations=[])
+    archived = block(old).encode()
+    baseline = dict(record_id=audit.BASELINE_ID, audit_kind="baseline",
+                    baseline_commit=audit.COMPACT_BASELINE, archived_tag=audit.ARCHIVED_TAG,
+                    archived_ledger_sha256=audit.sha(archived), carried_records_count=1)
+    carried = {k: v for k, v in old.items() if k not in {"watched_files", "supersedes"}}
+    carried.update(record_id="SA-A-v2", watched_files=["Chemlib/A.lean", "lake-manifest.json",
+                                                       "lean-toolchain"],
+                   supersedes=None, baseline_commit=audit.COMPACT_BASELINE)
+    text = block(baseline) + block(carried)
+
+    def read_blob(repo, rev, path):
+        assert (rev, path) == (audit.COMPACT_BASELINE, audit.REGISTRY)
+        return archived
+
+    with (patch.object(audit, "blob", read_blob),
+          patch.object(audit, "is_ancestor", return_value=True)):
+        audit.validate_baseline(baseline, text)
+        for field, value, message in (
+                ("baseline_commit", "0" * 40, "baseline commit mismatch"),
+                ("archived_tag", "v0.0.0", "archived tag mismatch"),
+                ("archived_ledger_sha256", "0" * 64, "archived ledger digest mismatch"),
+                ("carried_records_count", 2, "carried record count mismatch")):
+            rejects(message, audit.validate_baseline, dict(baseline, **{field: value}), text)
+        with patch.object(audit, "is_ancestor", return_value=False):
+            rejects("baseline outside HEAD history", audit.validate_baseline, baseline, text)
+
+        graph = {"Chemlib/A.lean": set()}
+        audit.cross_check_baseline({"A": {2: carried}}, graph)
+        successor = {k: v for k, v in carried.items()
+                     if k not in {"baseline_commit", "supersedes"}}
+        successor.update(record_id="SA-A-v3", supersedes="SA-A-v2", audited_commit="b" * 40,
+                         caveats=[], provenance={"author_kind": "human",
+                                                 "independent_of_author": True,
+                                                 "review_commit": "b" * 40})
+        history = {"A": {2: carried, 3: successor}}
+        audit.cross_check_baseline(history, graph)
+        rejects("baseline record mismatch: A: verdict", audit.cross_check_baseline,
+                {"A": {2: dict(carried, verdict="verified_with_caveats"), 3: successor}}, graph)
+        rejects("baseline record mismatch: A: audited_commit", audit.cross_check_baseline,
+                {"A": {2: dict(carried, audited_commit="b" * 40), 3: successor}}, graph)
+        infra = dict(record_id="SA-INFRA-Premises-v1", audit_kind="infrastructure_module",
+                     entry_id=None, module=audit.INFRA,
+                     watched_files=sorted(audit.required_files(
+                         audit.INFRA, {"Chemlib/A.lean": set(), audit.INFRA: set()})),
+                     audited_commit="a" * 40, scope="original", derived_status="fresh",
+                     supersedes=None, baseline_commit=audit.COMPACT_BASELINE,
+                     auditors={"openai": "verified_faithful", "google": "verified_faithful"},
+                     verdict="verified_faithful", audited_declarations_count=0,
+                     audited_declarations=[])
+        full_graph = {"Chemlib/A.lean": set(), audit.INFRA: set()}
+        entries = {"A": dict(path="Chemlib/A.lean", verified_declarations=[])}
+
+        def read_any(repo, rev, path):
+            return archived if path == audit.REGISTRY else b"x"
+
+        with (patch.object(audit, "blob", read_any),
+              patch.object(audit, "is_ancestor", return_value=True),
+              patch.object(Path, "read_bytes", lambda p: b"x")):
+            audit.cross_check_baseline(history, full_graph)
+            audit.check_current({"A": successor, "SA-INFRA-Premises": infra}, entries,
+                                graph=full_graph, infra_names=set())
+        for change, message in (
+                ({"verdict": "verified_with_caveats"}, "baseline record mismatch: A: verdict"),
+                ({"audited_commit": "b" * 40}, "baseline record mismatch: A: audited_commit"),
+                ({"auditors": {"openai": "verified_faithful", "google": "verified_with_caveats"}},
+                 "baseline record mismatch: A: auditors"),
+                ({"provenance": {"author_kind": "human"}},
+                 "baseline record mismatch: A: fields"),
+                ({"watched_files": ["Chemlib/A.lean", "lean-toolchain"]},
+                 "stale watched files: A"),
+                ({"watched_files": ["Chemlib/A.lean", "lakefile.toml", "lake-manifest.json",
+                                    "lean-toolchain"]}, "stale watched files: A"),
+                ({"supersedes": "SA-A-v1"}, "invalid supersedes: A"),
+                ({"baseline_commit": "0" * 40}, "invalid baseline_commit: A")):
+            rejects(message, audit.cross_check_baseline,
+                    {"A": {2: dict(carried, **change)}}, graph)
+        rejects("baseline coverage mismatch", audit.cross_check_baseline, {}, graph)
+
+    # A pre-v2 archived record must not gain fabricated caveats/provenance.
+    old_caveat = dict(old, verdict="verified_with_caveats", caveats=["scope"])
+    archived_caveat = block(old_caveat).encode()
+    baseline_caveat = dict(baseline, archived_ledger_sha256=audit.sha(archived_caveat))
+    carried_caveat = dict(carried, verdict="verified_with_caveats", caveats=["scope"])
+    text_caveat = block(baseline_caveat) + block(carried_caveat)
+
+    def read_caveat(repo, rev, path):
+        return archived_caveat
+
+    with (patch.object(audit, "blob", read_caveat),
+          patch.object(audit, "is_ancestor", return_value=True)):
+        audit.validate_baseline(baseline_caveat, text_caveat)
+        audit.cross_check_baseline({"A": {2: carried_caveat}}, {"Chemlib/A.lean": set()})
+        rejects("baseline record mismatch: A: caveats", audit.cross_check_baseline,
+                {"A": {2: {k: v for k, v in carried_caveat.items() if k != "caveats"}}},
+                {"Chemlib/A.lean": set()})
+        rejects("baseline record mismatch: A: fields", audit.cross_check_baseline,
+                {"A": {2: dict(carried_caveat, provenance={"author_kind": "human"})}},
+                {"Chemlib/A.lean": set()})
+
+
+def zh_checks():
+    with tempfile.TemporaryDirectory() as folder, chdir(folder):
+        Path("docs/zh-CN").mkdir(parents=True)
+        path = Path(audit.ZH_REGISTRY)
+        rejects("missing bilingual mirror", audit.check_zh)
+        path.write_text("参见 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)\n")
+        audit.check_zh()
+        path.write_text("```yaml\nrecord_id: x\n```\n../SEMANTIC_AUDIT.md\n")
+        rejects("0 YAML blocks", audit.check_zh)
+        path.write_text("no link\n")
+        rejects("must link to ../SEMANTIC_AUDIT.md", audit.check_zh)
+
+
+def current_checks():
+    carried_rev, post_rev, head = "a" * 40, "b" * 40, "HEAD"
+    baseline = audit.COMPACT_BASELINE
+    rank = {carried_rev: -1, baseline: 0, post_rev: 1, head: 2, "c" * 40: 3}
+    module, dep = "Chemlib/A.lean", "Chemlib/B.lean"
+    graph = {module: {dep}, dep: set(), audit.INFRA: set()}
+    name = "Chemlib.A.a"
+    verdict = "verified_faithful"
+    config = {"lake-manifest.json": b"{}", "lean-toolchain": b"t"}
+
+    def make_row(key, infra=False, *, carried=True, **extra):
+        target = audit.INFRA if infra else module
+        decls = [] if infra else [name]
+        files = sorted(audit.required_files(target, graph))
+        row = dict(record_id=key + "-v1", audit_kind="infrastructure_module" if infra else "catalog_entry",
+                   entry_id=None if infra else key, module=target, watched_files=files,
+                   audited_commit=carried_rev, scope="original", derived_status="fresh",
+                   supersedes=None, auditors={"openai": verdict, "google": verdict},
+                   verdict=verdict, audited_declarations=decls,
+                   audited_declarations_count=len(decls))
+        if carried:
+            row["baseline_commit"] = baseline
+        else:
+            row.update(record_id=key + "-v2", supersedes=key + "-v1", audited_commit=post_rev,
+                       caveats=[], provenance={"author_kind": "human", "independent_of_author": True,
+                                               "review_commit": post_rev})
+        row.update(extra)
+        return row
+
+    files_at = {
+        baseline: {module: b"proof", dep: b"dep", audit.INFRA: b"premises", **config},
+        post_rev: {module: b"proof", dep: b"dep", audit.INFRA: b"premises", **config},
+        head: {module: b"proof", dep: b"dep", audit.INFRA: b"premises", **config},
+    }
+
+    def verify(rows, *, versions=None, working=None, ancestors=None):
+        versions = versions or files_at
+        working = working if working is not None else versions[head]
+        entries = {"A": dict(path=module, verified_declarations=[dict(declarations=[name])])}
+
+        def read_blob(repo, rev, path):
+            return versions[rev][path]
+
+        def is_ancestor(repo, older, newer):
+            if older not in rank or newer not in rank:
+                return False
+            return rank[older] <= rank[newer]
+
+        with (patch.object(audit, "import_graph", return_value=graph),
+              patch.object(audit, "is_ancestor", is_ancestor),
+              patch.object(audit, "blob", read_blob),
+              patch.object(Path, "read_bytes", lambda p: working[str(p)])):
+            audit.check_current(rows, entries, graph=graph, infra_names=set())
+
+    rows = {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": make_row("A")}
+    verify(rows)
+    verify({"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True, carried=False),
+            "A": make_row("A", carried=False)})
+
+    # Watched-file staleness against HEAD and working tree.
+    for path in (module, dep, "lake-manifest.json", "lean-toolchain"):
+        changed_head = {**files_at, head: dict(files_at[head], **{path: b"changed"})}
+        rejects("stale audit", verify, rows, versions=changed_head)
+    rejects("stale audit", verify, rows,
+            working={**files_at[head], module: b"uncommitted"})
+    rejects("stale audit", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True, carried=False),
+             "A": make_row("A", carried=False)},
+            versions={**files_at, post_rev: {**files_at[post_rev], dep: b"changed"}})
+
+    # Strict post-baseline provenance and baseline ancestry.
+    bad = make_row("A", carried=False)
+    bad.pop("provenance")
+    rejects("expected exactly one author source", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A", carried=False, caveats=["scope"])
+    rejects("caveats disagree with verdict", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A", carried=False, audited_commit=carried_rev,
+                   provenance={"author_kind": "human", "independent_of_author": True,
+                               "review_commit": carried_rev})
+    rejects("audit predates baseline", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A", carried=False, audited_commit="c" * 40,
+                   provenance={"author_kind": "human", "independent_of_author": True,
+                               "review_commit": "c" * 40})
+    rejects("outside HEAD history", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+
+    # Watch-set exactness and path policy.
+    bad = make_row("A")
+    bad["watched_files"] = sorted(set(bad["watched_files"]) | {"Chemlib/Extra.lean"})
+    rejects("stale watched files: A", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A")
+    bad["watched_files"] = [p for p in bad["watched_files"] if p != dep]
+    rejects("stale watched files: A", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A", carried=False)
+    bad["watched_files"] = [p for p in bad["watched_files"] if p != dep]
+    rejects("incomplete watch set", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A", carried=False)
+    bad["watched_files"] = sorted(set(bad["watched_files"]) | {"Chemlib/Extra.lean"})
+    rejects("stale watched files: A", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A")
+    bad["watched_files"] = sorted(set(bad["watched_files"]) | {"lakefile.toml"})
+    rejects("invalid watched path", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+
+    # Auditor families and joint verdict.
+    for other in ("gpt_6_3_astra", "openai_2", "codex_1", "unknown_3"):
+        bad = make_row("A", auditors={"gpt_6_2_astra": verdict, other: verdict})
+        message = "unknown auditor" if other == "unknown_3" else "distinct auditor families"
+        rejects(message, verify,
+                {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A", auditors={"gpt_6_2_astra": verdict, "gpt_6_3_astra": verdict})
+    rejects("distinct auditor families", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+    bad = make_row("A", auditors={"openai": "verified_with_caveats", "google": verdict})
+    rejects("invalid joint verdict", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
 
 
 def migration_checks():
@@ -239,18 +613,26 @@ def migration_checks():
         packages = [{"name": "mathlib", "rev": "a" * 39 + str(version), "inputRev": tag},
                     {"name": "other", "rev": "fixed"}]
         return {"lean-toolchain": f"leanprover/lean4:{tag}\n".encode(),
-                "lakefile.toml": LAKEFILE.replace(b'rev = "v1"', f'name = "mathlib"\nrev = "{tag}"'.encode()),
+                "lakefile.toml": (b'version = "0.20.0"\n'
+                                  b'lintDriver = "batteries/runLinter"\n'
+                                  b'[leanOptions]\nautoImplicit = false\n'
+                                  b'[[require]]\nname = "mathlib"\n'
+                                  + f'rev = "{tag}"\n'.encode()),
                 "lake-manifest.json": json.dumps({"packages": packages}).encode(),
                 audit.INFRA: b"-- unchanged\n"}
 
-    def save(files, parent=None):
+    def save(files, parent=None, extra_parent=None):
         for name, data in files.items():
             path = Path(name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         audit.git(".", "add", "-A")
         tree = audit.git(".", "write-tree").decode().strip()
-        parents = ["-p", parent] if parent else []
+        parents = []
+        if parent:
+            parents += ["-p", parent]
+        if extra_parent:
+            parents += ["-p", extra_parent]
         rev = audit.git(".", "-c", "user.name=CI", "-c", "user.email=ci@example.org",
                         "commit-tree", tree, *parents, "-m", "fixture").decode().strip()
         audit.git(".", "update-ref", "HEAD", rev)
@@ -260,10 +642,10 @@ def migration_checks():
     def digest(data):
         return None if data is None else hashlib.sha256(data).hexdigest()
 
-    def fixture(after):
-        rev = save(after, first)
-        row = dict(record_id="SA-MIGRATION-TOOLCHAIN-v1", audit_kind="migration",
-                   migration_type="toolchain", source_commit=first, migration_commit=rev,
+    def fixture(after, before, source, version=1):
+        rev = save(after, source)
+        row = dict(record_id=f"SA-MIGRATION-TOOLCHAIN-v{version}", audit_kind="migration",
+                   migration_type="toolchain", source_commit=source, migration_commit=rev,
                    changed_files={})
         for side, direction, files in (("before", "from", before), ("after", "to", after)):
             for label, path in configs.items():
@@ -272,58 +654,114 @@ def migration_checks():
             package = json.loads(files["lake-manifest.json"])["packages"][0]
             row[f"mathlib_{direction}_commit"] = package["rev"]
             row[f"mathlib_{direction}_input_rev"] = package["inputRev"]
-        for path in (before.keys() | after.keys()) - audit.CURRENT_CONFIG:
+        for path in (before.keys() | after.keys()) - audit.CHANGED_CONFIG:
             if before.get(path) != after.get(path):
                 row["changed_files"][path] = dict(before_sha256=digest(before.get(path)),
                                                   after_sha256=digest(after.get(path)))
         return row
 
-    def replay(migration, anchor):
-        entry = dict(record_id=key + "-v1", entry_id=None, supersedes=None,
-                     audit_kind="infrastructure_module", module=audit.INFRA,
-                     watched_files=sorted(audit.CURRENT_CONFIG | {audit.INFRA}),
-                     audited_commit=anchor, verdict=verdict, audited_declarations=[],
-                     audited_declarations_count=0, auditors={"openai": verdict, "google": verdict})
-        text = "".join(f"```yaml\n{yaml.safe_dump(r)}```\n" for r in (entry, migration))
-        blocks = []
-        rows = audit.records(text, migration_blocks=blocks)
-        migrations = audit.validate_toolchain_migrations(blocks, first)
-        audit.check_current(rows, {}, {key: (None, None, set())}, first, migrations)
+    def baseline_record():
+        return dict(record_id=audit.BASELINE_ID, audit_kind="baseline",
+                    baseline_commit=audit.COMPACT_BASELINE, archived_tag=audit.ARCHIVED_TAG,
+                    archived_ledger_sha256="0" * 64, carried_records_count=1)
+
+    def entry(anchor, *, carried=True, **extra):
+        row = dict(record_id=key + "-v1", entry_id=None, supersedes=None,
+                   audit_kind="infrastructure_module", module=audit.INFRA,
+                   watched_files=sorted(audit.CONFIG_FILES | {audit.INFRA}),
+                   audited_commit=anchor, scope="original", derived_status="fresh",
+                   verdict=verdict, audited_declarations=[],
+                   audited_declarations_count=0,
+                   auditors={"openai": verdict, "google": verdict})
+        if carried:
+            row["baseline_commit"] = audit.COMPACT_BASELINE
+        else:
+            row.pop("supersedes")
+            row.update(record_id=key + "-v2", supersedes=key + "-v1",
+                       caveats=[], provenance={"author_kind": "human",
+                                               "independent_of_author": True,
+                                               "review_commit": anchor})
+        row.update(extra)
+        return row
+
+    def replay(migration, anchor, *, carried=True, expect_error=None):
+        with patch.object(audit, "COMPACT_BASELINE", first):
+            text = block(baseline_record()) + block(entry(anchor, carried=carried))
+            blocks = []
+            rows = audit.records(text + block(migration), migration_blocks=blocks)
+            migrations = audit.validate_toolchain_migrations(blocks, first)
+            audit.check_current(rows, {}, migrations=migrations,
+                                graph={audit.INFRA: set()}, infra_names=set())
 
     with tempfile.TemporaryDirectory() as folder, chdir(folder):
         audit.git(".", "init", "-q")
         before, after = snapshot(1), snapshot(2)
         first = save(before)
-        good = fixture(after)
+        good = fixture(after, before, first)
         replay(good, first)
         for label in configs:
             field = f"{label}_after_sha256"
             rejects(field, replay, dict(good, **{field: "0" * 64}), first)
         for field in ("entry_id", "supersedes"):
             rejects("invalid migration", replay, dict(good, **{field: None}), first)
-        rejects("migration version gap", replay, dict(good, record_id="SA-MIGRATION-TOOLCHAIN-v2"), first)
+        rejects("invalid migration", replay, dict(good, baseline_commit="0" * 40), first)
+        rejects("migration version gap", replay, dict(good, record_id="SA-MIGRATION-TOOLCHAIN-v2"),
+                first)
         for path, old, new, error in (
             ("lake-manifest.json", b"fixed", b"other", "unauthorized manifest"),
-            ("lake-manifest.json", b'"rev": "fixed"', b'"rev": "x", "rev": "fixed"', "duplicate manifest"),
+            ("lake-manifest.json", b'"rev": "fixed"', b'"rev": "x", "rev": "fixed"',
+             "duplicate manifest"),
             ("lakefile.toml", b"false", b"true", "unauthorized lakefile"),
         ):
-            bad = fixture(after | {path: after[path].replace(old, new)})
+            bad = fixture(after | {path: after[path].replace(old, new)}, before, first)
             rejects(error, replay, bad, first)
-        rejects("empty migration", replay, fixture(before), first)
+        rejects("empty migration", replay, fixture(before, before, first), first)
 
+        # Watched .lean changes require a newer post-migration audit record.
         changed = after | {"README.md": b"notes", audit.INFRA: b"-- changed\n"}
-        migration = fixture(changed)
+        migration = fixture(changed, before, first)
         for path in migration["changed_files"]:
             incomplete = migration["changed_files"].copy()
             del incomplete[path]
-            rejects("incomplete changed_files", replay, dict(migration, changed_files=incomplete), first)
+            rejects("incomplete changed_files", replay,
+                    dict(migration, changed_files=incomplete), first)
         stale = f"stale audit: {key} at {audit.INFRA}"
         rejects(stale, replay, migration, first)
-        replay(migration, migration["migration_commit"])
+        successor = entry(migration["migration_commit"], carried=False)
+        with patch.object(audit, "COMPACT_BASELINE", first):
+            text = (block(baseline_record()) + block(entry(first))
+                    + block(successor) + block(migration))
+            blocks = []
+            rows = audit.records(text, migration_blocks=blocks)
+            migrations = audit.validate_toolchain_migrations(blocks, first)
+            audit.check_current(rows, {}, migrations=migrations,
+                                graph={audit.INFRA: set()}, infra_names=set())
         # Restoring the original bytes later cannot renew the old audit.
         save(after, migration["migration_commit"])
         rejects(stale, replay, migration, first)
         audit.blob.cache_clear()
+
+        # Single-parent ancestry and out-of-order migration rejection.
+        sibling = save(after, first)
+        merge = save(after, first, extra_parent=sibling)
+        merge_row = fixture(after, before, first)
+        merge_row.update(migration_commit=merge, source_commit=first)
+        rejects("expected single migration parent", replay, merge_row, first)
+
+        save(after, first)
+        second_before = after
+        second_after = snapshot(3)
+        m2 = fixture(second_after, second_before, first, version=2)
+        with patch.object(audit, "COMPACT_BASELINE", first):
+            text = block(baseline_record()) + block(entry(first))
+            blocks = []
+            audit.records(text + block(good) + block(m2), migration_blocks=blocks)
+            rejects("out-of-order migration", audit.validate_toolchain_migrations, blocks, first)
+
+        # Migration outside HEAD history.
+        audit.git(".", "update-ref", "HEAD", first)
+        rejects("migration outside HEAD history", audit.validate_toolchain_migrations, [good],
+                first)
 
 
 def witness_checks():
@@ -363,212 +801,6 @@ run_cmd do
         f"result {i} {str(ok).lower()}" for i, (_, ok) in enumerate(forms)], result.stdout
 
 
-def author_checks():
-    row = dict(audit_kind="catalog_entry", record_id="SA-A-v1",
-               auditors={"OpenAI-1": "", "Google_2": ""})
-    audit.check_authors(row, False)
-    audit.check_authors(dict(row, audit_kind="migration"), True)
-    for good in (dict(author_kind="human"), dict(generating_model_family="kimi"),
-                 dict(generating_model_families=["deepseek", "qwen", "llama", "grok"])):
-        audit.check_authors(dict(row, provenance=good), True)
-    for bad, error in [
-        ({}, "exactly one"), (dict(author_kind="bot"), "author kind"),
-        (dict(author_kind="human", generating_model_family="kimi"), "exactly one"),
-        (dict(generating_model_families=["kimi"], generating_model_family="kimi"), "exactly one"),
-        (dict(generating_model_family="codex"), "non-independent"),
-        (dict(generating_model_family="gem" + "ini"), "non-independent"),
-        (dict(generating_model_family="unknown"), "unknown auditor"),
-        (dict(generating_model_families=[]), "author families"),
-        (dict(generating_model_families=["kimi", "Kimi-2"]), "duplicate author"),
-        (dict(generating_model_families="kimi"), "author families"),
-        (dict(generating_model_family=["kimi"]), "unknown auditor"),
-    ]:
-        rejects(error, audit.check_authors, dict(row, provenance=bad), not bad)
-    migration = dict(record_id=audit.BASELINE_ID, audit_kind="migration",
-                     migration_type="fingerprint_baseline")
-    review = dict(row, entry_id="A", supersedes=None)
-    blocks = [f"```yaml\n{yaml.safe_dump(r)}```\n" for r in (migration, review)]
-    audit.records("".join(reversed(blocks)))
-    rejects("exactly one", audit.records, "".join(blocks))
-
-
-def snapshot_checks():
-    snapshot = audit.read_snapshot()
-    with patch.object(Path, "is_file", return_value=False):
-        rejects("missing origin snapshot", audit.read_snapshot)
-    mutations = [
-        lambda s: s.update(schema_version=2),
-        lambda s: s["origin_records"]["SA-INFRA-Premises"].update(audit_kind="catalog_entry"),
-        lambda s: s["migrated_files_sha256"].update({audit.INFRA: "0" * 64}),
-        lambda s: s["premises_old_pp_all"][0].append("changed"),
-    ]
-    for change in mutations:
-        bad = json.loads(json.dumps(snapshot))
-        change(bad)
-        with patch.object(Path, "read_bytes", return_value=kernel.canonical(bad)):
-            rejects("snapshot digest", audit.read_snapshot)
-
-    # Check the evidence independently of the file pin.
-    def read(path):
-        return audit.blob(".", audit.FIRST, path)
-
-    entries = {e["id"]: e for e in audit.load(read("formalization.yaml"))["entries"]}
-    bad = json.loads(json.dumps(snapshot))
-    bad["migrated_files_sha256"][audit.INFRA] = "0" * 64
-    rejects("evidence mismatch", audit.check_snapshot, None, read, entries, None, bad)
-    before = snapshot["origin_records"]["SA-INFRA-Premises"]
-    pp = snapshot["premises_old_pp_all"]
-    body = next(item for item in pp if item[2])
-    body[2] += " altered"
-    fqns = json.loads(read(audit.MAPS[1]))
-    env = kernel.lean_env()
-    rejects("Premises mismatch", lambda: kernel.premises(
-        None, read(audit.INFRA), before["audited_declarations"], fqns, env, snapshot=pp))
-
-
-def fingerprint_checks():
-    path = "Chemlib/A.lean"
-    def digest(s):
-        return kernel.meta_digest(path, s)
-    assert digest("@[simp] theorem a") == digest("-- ignore\n@[simp] /- x -/ theorem a")
-    assert digest("@[simp] theorem a") != digest("@[simp] theorem b")
-    assert digest("attribute [simp] a") != digest("attribute [simp] b")
-    assert digest("instance (priority := 1) : X") != digest("instance (priority := 2) : X")
-    assert digest('macro "a" : term => x') != digest('macro "b" : term => x')
-    assert kernel.meta_digest(audit.ATTR, "def a := 0") != kernel.meta_digest(audit.ATTR, "def a := 1")
-    source = "import Mathlib.A\nimport Lean\nimport Init\nimport Chemlib.A\n"
-    assert list(audit.direct_imports(source)) == ["Mathlib.A", "Lean", "Init", "Chemlib.A"]
-    row = dict(audited_declarations=["A"])
-    module = dict(public_theorems={"A": "a"}, direct_imports=[], non_theorem_decls_sha256="b",
-                  attribute_and_meta_sha256="c")
-    theorem = dict(type_sha256="a", chemlib_deps=[])
-    doc = dict(toolchain="t", modules={path: module}, theorems={"A": theorem})
-    audit.same_interface(row, {path}, doc, doc)
-    for field in module:
-        bad = dict(doc, modules={path: dict(module, **{field: "changed"})})
-        rejects("stale audit", audit.same_interface, row, {path}, doc, bad)
-    for field in theorem:
-        bad = dict(doc, theorems={"A": dict(theorem, **{field: "changed"})})
-        rejects("stale audit", audit.same_interface, row, {path}, doc, bad)
-    for bad in (dict(doc, modules={}), dict(doc, theorems={}), dict(doc, toolchain="other")):
-        rejects("stale audit", audit.same_interface, row, {path}, doc, bad)
-
-
-def freshness_checks():
-    first, base, split = "a" * 40, "b" * 40, "c" * 40
-    caller, name = "Chemlib/A.lean", "Chemlib.A.a"
-    key = "SA-INFRA-Premises"
-    verdict = "verified_faithful"
-    doc = dict(format="chemlib_interface_v1", schema_version=1, toolchain="t",
-               theorems={name: dict(type_sha256="t", chemlib_deps=[])},
-               modules={caller: dict(public_theorems={name: "t"}, direct_imports=[],
-                                     attribute_and_meta_sha256="a", non_theorem_decls_sha256="n")})
-    before = {caller: b"proof", audit.INFRA: b"premises", audit.FP: kernel.canonical(doc),
-              "lean-toolchain": b"t", "lake-manifest.json": b"{}", "lakefile.toml": LAKEFILE,
-              "Chemlib/notes.md": b"notes", audit.ATTR: b"attrs"}
-    after = before | {caller: b"another proof", "lakefile.toml": UPDATED_LAKEFILE}
-    graph = {caller: set(), audit.INFRA: set(), audit.ATTR: set()}
-    baseline = dict(migration_type="fingerprint_baseline", migration_commit=base)
-
-    def review(module, infra=False):
-        decls = [] if infra else [name]
-        return dict(record_id="SA-A-v1", audited_commit=first, verdict=verdict,
-                    auditors={"openai": verdict, "google": verdict}, module=module,
-                    audit_kind="infrastructure_module" if infra else "catalog_entry",
-                    audited_declarations=decls, audited_declarations_count=len(decls),
-                    watched_files=list(audit.CURRENT_CONFIG | {module, "Chemlib/notes.md"}))
-
-    def verify(head, *, working=None, live=True, anchor=None, migration=None, module=caller):
-        rows = {key: review(audit.INFRA, True), "A": review(module)}
-        entries = {"A": dict(path=module, verified_declarations=[dict(declarations=[name])])}
-        migrations = [baseline]
-        versions = {first: before, base: anchor or before, "HEAD": head}
-        if migration:
-            versions[split] = head
-            migrations.append(migration)
-            if module == caller:
-                rows["A"]["watched_files"].append(audit.ATTR)
-        with (patch.object(audit, "import_graph", return_value=graph),
-              patch.object(audit, "is_ancestor", return_value=True),
-              patch.object(audit, "blob", lambda _, rev, p: versions[rev][p]),
-              patch.object(Path, "read_bytes", lambda p: (working or head)[str(p)])):
-            audit.check_current(rows, entries, {key: (None, None, set())}, first, migrations,
-                                live_verified=live)
-
-    verify(after)
-    for change in ({"live": False}, {"working": before}, {"anchor": after}):
-        rejects("stale audit", lambda: verify(after, **change))
-    for path in (audit.INFRA, "Chemlib/notes.md", "lean-toolchain", "lake-manifest.json"):
-        rejects("stale audit", verify, after | {path: b"modified"})
-    new_files = audit.WATCH_MAP[audit.ATTR][:2]
-    graph.update({caller: {new_files[0]}, **{p: set() for p in new_files}})
-    moved = after | {audit.ATTR: b"facade", **{p: b"new" for p in new_files}}
-    transition = dict(migration_type="module_split", source_commit=base, migration_commit=split,
-                      changed_files={caller, audit.ATTR, *new_files}, watch_map=audit.WATCH_MAP)
-    verify(moved, migration=transition)
-    rejects("stale audit", lambda: verify(moved, migration=transition, module=audit.ATTR))
-    rejects("incomplete watch", lambda: verify(moved, migration=dict(transition, watch_map={})))
-
-
-def split_checks():
-    caller = "Chemlib/A.lean"
-    source, target = "a" * 40, "b" * 40
-    attr, simp = "Chemlib.Meta.Attributes", "Chemlib.Meta.SimpSets"
-    simp_file, dim_file, _ = audit.WATCH_MAP[audit.ATTR]
-    module = dict(public_theorems={}, non_theorem_decls_sha256="old",
-                  attribute_and_meta_sha256="attr", direct_imports=[attr])
-    doc = dict(format="chemlib_interface_v1", schema_version=1, toolchain="v1",
-               theorems={"A": {}}, modules={caller: module, audit.ATTR: {}})
-    new_doc = dict(doc, modules={caller: dict(module, direct_imports=[simp]), audit.ATTR: {},
-                                 simp_file: {}, dim_file: {}})
-    before = {audit.LINT: b"import Chemlib.A\nimport Chemlib.Meta.Attributes\n",
-              caller: b"import Chemlib.Meta.Attributes\ndef a := 1\n", audit.ATTR: b"old",
-              "lean-toolchain": b"v1", audit.FP: kernel.canonical(doc)}
-    after = {**before, audit.LINT: before[audit.LINT] + b"import Chemlib.Meta.DimEq\nimport Chemlib.Meta.SimpSets\n",
-             audit.FP: kernel.canonical(new_doc), caller: before[caller].replace(b"Attributes", b"SimpSets"),
-             audit.ATTR: b"facade", simp_file: b"simp", dim_file: b"dim"}
-    baseline = dict(record_id=audit.BASELINE_ID, migration_commit=source, migration_type="fingerprint_baseline",
-                    audit_kind="migration", fingerprints_sha256=audit.sha(before[audit.FP]))
-
-    def run(files, extra=None, parents=None):
-        versions = {source: before, target: files}
-        changed = {p: dict(before_sha256=audit.sha(before[p]) if p in before else None,
-                           after_sha256=audit.sha(data)) for p, data in files.items() if before.get(p) != data}
-        row = dict(record_id=audit.SPLIT_ID, migration_type="module_split", audit_kind="migration",
-                   migration_commit=target, source_commit=source, changed_files=changed,
-                   fingerprints_before_sha256=audit.sha(before[audit.FP]),
-                   fingerprints_after_sha256=audit.sha(files[audit.FP]), watch_map=audit.WATCH_MAP)
-        row.update(extra or {})
-
-        def git(_, cmd, *args):
-            if cmd == "rev-parse":
-                return "\n".join(parents or [target, source]).encode()
-            if cmd == "diff":
-                assert "--no-renames" in args
-                return "\0".join(changed).encode()
-            assert cmd == "ls-tree"
-            return b"100644 blob" if args[-1].removeprefix(":(literal)") in versions[args[1]] else b""
-
-        with (patch.object(audit, "blob", lambda _, rev, p: versions[rev][p]),
-              patch.object(audit, "git", git), patch.object(audit, "is_ancestor", return_value=True)):
-            audit.validate_baseline(baseline)
-            rejects("digest", audit.validate_baseline, dict(baseline, fingerprints_sha256="bad"))
-            audit.validate_refactor_migration(row, source)
-
-    run(after)
-    rejects("ancestry", run, after, {}, [target, source, "c" * 40])
-    rejects("watch_map", run, after, {"watch_map": {}})
-    rejects("digest", run, after, {"fingerprints_after_sha256": "wrong"})
-    rejects("changed_files", run, after, {"changed_files": {}})
-    rejects("config", run, after | {"lakefile.toml": b"version"})
-    rejects("LintAll", run, after | {audit.LINT: after[audit.LINT] + b"\n"})
-    rejects("non-import", run, after | {caller: after[caller] + b"def b := 2"})
-    rejects("theorem drift", run, after | {audit.FP: kernel.canonical(dict(new_doc, theorems={}))})
-    for key in module:
-        modules = new_doc["modules"] | {caller: dict(new_doc["modules"][caller], **{key: "drift"})}
-        rejects("module drift", run, after | {audit.FP: kernel.canonical(dict(new_doc, modules=modules))})
-
-
 def kernel_checks():
     env = kernel.lean_env()
     with tempfile.TemporaryDirectory() as folder:
@@ -600,18 +832,21 @@ end Chemlib.Probe
         for kind in ("def", "opaque"):
             module = "Chemlib.Probe" + kind.title()
             compile_module(module, f"import External\nnoncomputable {kind} bad : Nat := externalValue\n")
-            rejects("bad depends on forbidden axiom externalValue", kernel.verify_all_chemlib, {module}, env)
+            rejects("bad depends on forbidden axiom externalValue", kernel.verify_all_chemlib,
+                    {module}, env)
 
 
 if __name__ == "__main__":
     os.chdir(repo.ROOT)
     source_checks()
+    lakefile_checks()
+    barrel_checks()
     audit_checks()
     author_checks()
-    snapshot_checks()
-    fingerprint_checks()
-    split_checks()
-    freshness_checks()
+    baseline_checks()
+    zh_checks()
+    current_checks()
+    migration_checks()
     witness_checks()
     kernel_checks()
     print("CI fault injection passed")

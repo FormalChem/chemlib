@@ -196,19 +196,12 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
      [`formalization.yaml`](formalization.yaml) metadata checks all pass cleanly on the
      promotion pull request.
    - Routine local and pull-request validation runs `python3 -B scripts/check_repo.py` fully
-     independently of `FormalChem/FormalChem`, validating the fixed immutable snapshot
-     [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json) (including its
-     protected digest anchors) and every current audit record; it still requires this
-     repository's complete local Git history, only not an external checkout. Full
-     cross-repository history replay (`python3 -B scripts/check_repo.py --with-origin`) is
-     invoked by [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml)
-     through `workflow_call`, on `pull_request` events that touch `catalog/v05_*`,
-     `scripts/{audit,kernel,check_repo}.py`, or
-     `.github/workflows/{origin-replay,docs-and-release}.yml`, on the monthly `schedule`, and
-     on `workflow_dispatch`. On a `v*` tag push,
-     [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls it and blocks the
-     `release-cache` job — GitHub Release and `.olean` cache publication, not the Pages
-     documentation build — until the replay succeeds.
+     independently of `FormalChem/FormalChem`, validating the compacted audit baseline
+     `SA-BASELINE-COMPACT-v1` anchored at commit
+     `52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`), every carried record against
+     the archived ledger, and every post-baseline audit record; it still requires this
+     repository's complete local Git history, only not an external checkout. Historical
+     `v0.5`–`v0.19` metadata remains permanently inspectable at that commit and tag.
 
 > **Future Criterion 8 (`v0.6`).** Once the bottom-up migration of the core modules to the
 > Lean 4 `module` system is complete, an eighth criterion is added: each compiled `.olean` must
@@ -251,11 +244,9 @@ foundational module contributed directly to the core, follows this five-step pro
    green CI.
 3. **Cut a new `chemlib` version tag.** Maintainers publish an immutable annotated semantic-version
    tag (for example `v0.5.1` or `v0.6.0`); on the `v*` tag push,
-   [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls
-   [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml), which runs the
-   full cross-repository history replay `python3 -B scripts/check_repo.py --with-origin`
-   against `FormalChem/FormalChem` and blocks the `release-cache` job (GitHub Release and
-   `.olean` cache publication) until it succeeds.
+   [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) builds and lints the
+   library, verifies the packaged `.olean` release cache with both `scripts/get_cache.py` and
+   `lake exe chemlib-cache verify`, and publishes the GitHub Release.
 4. **Sync and clean up the platform in one atomic PR.** In `FormalChem/FormalChem`: (a) raise the
    `chemlib` `rev` to the new tag and update `lake-manifest.json` (changing only the `chemlib`
    entry); (b) delete the local copy at `FormalChem/<Domain>/<Module>.lean`; (c) switch remaining

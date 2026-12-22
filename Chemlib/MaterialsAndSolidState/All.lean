@@ -1,0 +1,15 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+import Chemlib.MaterialsAndSolidState.AvramiKinetics
+import Chemlib.MaterialsAndSolidState.BornLandeLattice
+import Chemlib.MaterialsAndSolidState.DulongPetit
+import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+
+/-!
+# MaterialsAndSolidState barrel module
+
+MaterialsAndSolidState domain modules.
+-/

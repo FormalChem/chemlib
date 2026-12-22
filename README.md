@@ -22,27 +22,22 @@ See [Two-repository architecture](#two-repository-architecture) below.
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-- **Independent verification baseline (`v0.19.0`)**: routine local and pull-request validation
-  with `python3 -B scripts/check_repo.py` runs without a `FormalChem/FormalChem` checkout,
-  validating the fixed immutable snapshot
-  [`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json) (including its
-  protected digest anchors) together with all current audit records; it still relies on this
-  repository's complete local Git history. Full cross-repository history replay
-  (`--with-origin`, via [`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml))
-  is triggered by `workflow_call`, by `pull_request` events touching `catalog/v05_*`,
-  `scripts/{audit,kernel,check_repo}.py`, or
-  `.github/workflows/{origin-replay,docs-and-release}.yml`, by the monthly `schedule`, and by
-  `workflow_dispatch`; on `v*` tag pushes,
-  [`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls it and blocks the
-  `release-cache` job (GitHub Release and `.olean` cache publication, not the Pages
-  documentation build) until it succeeds. The two stability surfaces (Audited Scientific
-  Catalog and Full Lean Public API) and semantic-versioning rules are set out in
+- **Compacted audit baseline**: routine local and pull-request validation with
+  `python3 -B scripts/check_repo.py` runs fully standalone, with no `FormalChem/FormalChem`
+  checkout and no cross-repository replay. The active
+  [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) ledger is anchored at the pre-compaction
+  commit `52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`) via
+  `SA-BASELINE-COMPACT-v1`; every carried record is cross-checked against the archived ledger,
+  and every post-baseline record requires strict provenance and independent dual-blind review.
+  Historical `v0.5`–`v0.19` metadata remains permanently inspectable at that commit and tag.
+  The two stability surfaces (Audited Scientific Catalog and Full Lean Public API) and
+  semantic-versioning rules are set out in
   [`DECISION_MAKING.md`](DECISION_MAKING.md#3-api-stability-and-semantic-versioning).
-- **193 Lean 4 modules** across **21 scientific domains**: 184 catalog entry files, six domain
-  aggregate entry points `Chemlib/{Foundations,Thermodynamics,Kinetics,StatisticalMechanics,QuantumChemistry,Structure}/All.lean`,
-  the shared infrastructure module `Chemlib.Foundations.Premises`, and two `Chemlib/Meta/`
-  support modules (`SimpSets.lean`, `DimEq.lean`). The root module `Chemlib.lean` stays empty,
-  so downstream builds pay no extra import cost.
+- **208 Lean 4 modules** across **21 scientific domains**: 184 catalog entry files, 21 domain
+  aggregate entry points `Chemlib/<Domain>/All.lean`, the shared infrastructure module
+  `Chemlib.Foundations.Premises`, and the `Chemlib/Meta/` support modules. The root module
+  `Chemlib.lean` re-exports all 21 domain barrels together with
+  `Chemlib.Foundations.DimensionalLaws`.
 - **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
   (**3,338 registered theorems**), plus the shared infrastructure module
   `Chemlib.Foundations.Premises` (12 declarations) — **3,350 audited declarations** in total.
@@ -122,7 +117,7 @@ Every figure below is reproducible from a clean checkout with the commands in
   `Chemlib.Electrochemistry.NernstGuards` (positive-parameter guarded Nernst algebraic and
   thermodynamic derivative laws).
 - **Standalone package and AI-prover ergonomics**: the domain-independent pure tactic library
-  `Chemlib.Meta.Tactics`; six domain aggregate entry points (e.g. `import Chemlib.Kinetics.All`);
+  `Chemlib.Meta.Tactics`; 21 domain aggregate entry points (e.g. `import Chemlib.Kinetics.All`);
   four runnable end-to-end proof examples in [`Examples/`](Examples/) checked in CI by
   [`scripts/check_examples.sh`](scripts/check_examples.sh); structured per-entry metadata in
   [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) (L0–L3 derivation depth,
@@ -141,8 +136,9 @@ Every figure below is reproducible from a clean checkout with the commands in
   with partition function, mean energy, energy variance, free energy, and heat capacity;
   `BoltzmannGibbs` and `HarmonicOscillatorEnsemble` are extended accordingly.
 - **On-demand automation and normalization lemmas**: `Chemlib.Meta.Automation` is imported
-  explicitly and provides the `chemlib_auto` tactic while the root module `Chemlib.lean`
-  stays empty, so downstream builds pay no extra cost; `Chemlib.Meta.Positivity` now has
+  explicitly and provides the `chemlib_auto` tactic; downstream code can import targeted
+  modules or domain barrels directly, while the root module `Chemlib.lean` re-exports all 21
+  domain barrels together with `Chemlib.Foundations.DimensionalLaws`; `Chemlib.Meta.Positivity` now has
   **20** `@[positivity]` rules; `@[simp]`, `@[chemlib_simp]`, and `@[gcongr]` lemmas are
   exported across `DimensionalLaws`, `ChemicalPotential`, `ArrheniusLaw`, `LangmuirIsotherm`,
   `IdealSolutionMixing`, `InterfaceKinetics`, `HenryLaw`, `ButlerVolmer`, and
@@ -176,7 +172,7 @@ Every figure below is reproducible from a clean checkout with the commands in
   downloads and SHA-256 verifies the released precompiled `.olean` cache for `Chemlib`
   (with [`scripts/cache_release.py`](scripts/cache_release.py) for release packaging); an
   independent [`docs/build`](docs/build/README.md) `doc-gen4` project builds API
-  documentation for all 193 modules.
+  documentation for all 208 modules.
 - **Major caveat elimination and theorem generalizations (introduced in `v0.10.0`)**: 31 core
   modules were upgraded (+76 net registered theorems; 30 entries promoted from
   `verified_with_caveats` to `verified_faithful`):
@@ -314,7 +310,9 @@ open Chemlib.Foundations.Units
 
 `entropyProduction_nonneg` is declared under `namespace Chemlib.Thermodynamics` inside the
 module `Chemlib.Thermodynamics.OpenThermodynamics`, so its fully qualified name omits the
-module segment. See [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) for the full name map.
+module segment. Historical `v0.5`–`v0.19` naming maps are archived at commit
+`52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`); see the Historical Archive table in
+[`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md).
 
 Importing a domain aggregate entry point pulls in every module of that domain, for example:
 
@@ -355,46 +353,37 @@ records the L0–L3 derivation depth, primary theorem, and literature reference 
 git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build                         # builds the 193 Chemlib modules, zero warnings
+lake build                         # builds the 208 Chemlib modules, zero warnings
 bash scripts/check_examples.sh    # type-checks the 4 end-to-end Examples/ proofs
 lake lint                          # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 
 # Reuse precompiled Chemlib oleans from the matching GitHub Release (optional):
-python3 -B scripts/get_cache.py     # fetch and verify; supports --from-dir and --verify-only
+lake exe chemlib-cache get          # same verified download/install as scripts/get_cache.py
+lake exe chemlib-cache verify --from-dir <dir>   # verify a local archive without installing
+python3 -B scripts/get_cache.py     # underlying verifier; supports --from-dir and --verify-only
 
 # Build the doc-gen4 API documentation locally:
 cd docs/build && lake exe cache get && lake build chemlib/ChemlibLint:docs
 
-# Full repository, axiom, snapshot, assumption-ledger, and CI fault-injection checks
+# Full repository, axiom, assumption-ledger, and CI fault-injection checks
 # (runs standalone; no FormalChem checkout required):
 python3 -B -m pip install pyyaml
-python3 -B scripts/check_repo.py   # fixed snapshot, import closure, axiom profile, catalog and 0-stale audits
+python3 -B scripts/check_repo.py   # compacted baseline, import closure, axiom profile, catalog and 0-stale audits
 python3 -B scripts/docs_build.py --check
+python3 -B scripts/export_ai_index.py --check
 python3 -B scripts/self_test_ci.py
-
-# Full cross-repository history replay (optional locally; blocking on matching PRs, monthly schedule, and v* release tags before release-cache):
-git clone https://github.com/FormalChem/FormalChem.git .lake/origin   # or set FORMALCHEM_ORIGIN
-python3 -B scripts/check_repo.py --with-origin
 ```
 
-`check_repo.py` runs standalone by default: it validates the fixed immutable snapshot
-[`catalog/v05_origin_snapshot.json`](catalog/v05_origin_snapshot.json) (including its protected
-digest anchors) together with all current audit records, with no `FormalChem/FormalChem`
-checkout required, though it still requires this repository's complete local Git history. Full
-cross-repository history replay against a full-history checkout of `FormalChem/FormalChem`
-(auto-detected from `.lake/origin`, a sibling `../FormalChem`, or any path set via
-`FORMALCHEM_ORIGIN`) runs only with `--with-origin`.
-[`.github/workflows/origin-replay.yml`](.github/workflows/origin-replay.yml) triggers it via
-`workflow_call`, on `pull_request` events touching `catalog/v05_*`,
-`scripts/{audit,kernel,check_repo}.py`, or
-`.github/workflows/{origin-replay,docs-and-release}.yml`, on the monthly `schedule`, and on
-`workflow_dispatch`; on `v*` tag pushes,
-[`docs-and-release.yml`](.github/workflows/docs-and-release.yml) calls it and blocks the
-`release-cache` job (GitHub Release and `.olean` cache publication, not the Pages
-documentation build) until the replay succeeds.
-`lake build` compiles the default `Chemlib` target only.
+`check_repo.py` runs standalone: it validates the compacted audit baseline
+`SA-BASELINE-COMPACT-v1` anchored at `52b808304b6b91afc595dc761e84673a64ac48ac` (tag
+`v0.19.0`), every carried record against the archived ledger, the structural contract of
+`lakefile.toml`, root and domain barrel completeness, source policy, import closure, kernel
+axiom profiles, and public hygiene. It requires no `FormalChem/FormalChem` checkout, though it
+still requires this repository's complete local Git history.
+`lake build` compiles the default `Chemlib` target (including `Chemlib.lean` and all 21 domain
+`All.lean` barrels).
 The `lake lint` driver runs `batteries/runLinter` through the single import entry point
-`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 193 modules exactly
+`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 208 modules exactly
 once; `check_repo.py` asserts that this entry point covers every module with no omissions,
 extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part of
 `defaultTargets`, so downstream consumers of `chemlib` pay no extra build cost.
