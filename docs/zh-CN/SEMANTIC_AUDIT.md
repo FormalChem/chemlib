@@ -3,7 +3,7 @@
 > 英文台账：[`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)
 
 <!-- generated:coverage:begin -->
-本台账记录 `FormalChem/chemlib` 全部 **182 条 proved 目录条目**（3,542 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
+本台账记录 `FormalChem/chemlib` 全部 **182 条 proved 目录条目**（3,560 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
 
 ## 覆盖摘要
 

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "package": "chemlib",
   "entries_count": 182,
-  "declarations_count": 3542,
+  "declarations_count": 3560,
   "entries": [
     {
       "id": "CORE-META-01",
@@ -6308,7 +6308,11 @@
         "Chemlib.SurfaceAndCatalysis.IsothermClass.temkin_surface_nonempty",
         "Chemlib.SurfaceAndCatalysis.IsothermClass.mean_coverage_zero",
         "Chemlib.SurfaceAndCatalysis.IsothermClass.mean_coverage_monoOn",
-        "Chemlib.SurfaceAndCatalysis.IsothermClass.competitive_slice_nonempty"
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.competitive_slice_nonempty",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.dissociativeLangmuir_nonempty",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.DissociativeLangmuir.equilibrium",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.competitiveSpeciesTwo_nonempty",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.CompetitiveSpeciesTwo.background_lt_vacancy"
       ]
     },
     {
@@ -6335,7 +6339,12 @@
         "Chemlib.Kinetics.ActivatedRateClass.arrhenius_process_nonempty",
         "Chemlib.Kinetics.ActivatedRateClass.rate_eq_arrhenius",
         "Chemlib.Kinetics.ActivatedRateClass.interfacial_process_nonempty",
-        "Chemlib.Kinetics.ActivatedRateClass.butler_volmer_anodic_nonempty"
+        "Chemlib.Kinetics.ActivatedRateClass.butler_volmer_anodic_nonempty",
+        "Chemlib.Kinetics.ActivatedRateClass.molarRate_pos",
+        "Chemlib.Kinetics.ActivatedRateClass.butler_volmer_cathodic_nonempty",
+        "Chemlib.Kinetics.ActivatedRateClass.butlerVolmer_rate_ratio",
+        "Chemlib.Kinetics.ActivatedRateClass.marcusElectronTransfer_nonempty",
+        "Chemlib.Kinetics.ActivatedRateClass.MarcusElectronTransfer.rate_eq_prefactor_iff"
       ]
     },
     {
@@ -6363,7 +6372,13 @@
         "Chemlib.Thermodynamics.EquationOfStateClass.idealGas_compressibility_eq_one",
         "Chemlib.Thermodynamics.EquationOfStateClass.idealGas_internalPressure_eq_zero",
         "Chemlib.Thermodynamics.EquationOfStateClass.vdw_internalPressure_eq",
-        "Chemlib.Thermodynamics.EquationOfStateClass.vdw_critical_compressibility"
+        "Chemlib.Thermodynamics.EquationOfStateClass.vdw_critical_compressibility",
+        "Chemlib.Thermodynamics.EquationOfStateClass.nobleAbelEOS_nonempty",
+        "Chemlib.Thermodynamics.EquationOfStateClass.NobleAbelEOS.pressure_eq_vdw",
+        "Chemlib.Thermodynamics.EquationOfStateClass.NobleAbelEOS.ideal_lt_pressure",
+        "Chemlib.Thermodynamics.EquationOfStateClass.secondVirialEOS_nonempty",
+        "Chemlib.Thermodynamics.EquationOfStateClass.SecondVirialEOS.compressibility_eq",
+        "Chemlib.Thermodynamics.EquationOfStateClass.VanDerWaalsEOS.pressure_sub_secondVirial"
       ]
     },
     {
@@ -6388,7 +6403,10 @@
         "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityPerParticle_nonneg",
         "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityMolar_nonneg",
         "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityMolar_eq_mul_perParticle",
-        "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityPerParticle_eq_div_sq"
+        "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityPerParticle_eq_div_sq",
+        "Chemlib.StatisticalMechanics.CanonicalSystem.harmonicCanonical_nonempty",
+        "Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical.meanEnergy_eq",
+        "Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical.groundProbability_eq"
       ]
     },
     {

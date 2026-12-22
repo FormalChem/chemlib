@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 import Chemlib.Kinetics.ArrheniusLaw
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Hard-sphere collision theory and the steric factor
