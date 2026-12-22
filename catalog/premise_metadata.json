@@ -47,6 +47,28 @@
       "domain": "AnalyticalChemistry",
       "extends": [],
       "field_names": [
+        "k",
+        "c",
+        "k_pos",
+        "initial_nonneg",
+        "ode"
+      ],
+      "file": "Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean",
+      "fqn": "Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 49,
+      "name": "ModelAssumptions",
+      "nfields": 5,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.modelAssumptions_nonempty",
+      "witness_line": 58
+    },
+    {
+      "domain": "AnalyticalChemistry",
+      "extends": [],
+      "field_names": [
         "partition_pos",
         "aqueous_volume_pos",
         "organic_volume_pos"
@@ -448,6 +470,32 @@
       "witness_line": 565
     },
     {
+      "domain": "ComputationalChemistry",
+      "extends": [],
+      "field_names": [
+        "H",
+        "T",
+        "ref",
+        "grade",
+        "electrons",
+        "hermitian",
+        "ref_grade",
+        "bounded",
+        "excitation"
+      ],
+      "file": "Chemlib/ComputationalChemistry/CoupledClusterExponential.lean",
+      "fqn": "Chemlib.ComputationalChemistry.CoupledClusterExponential.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 56,
+      "name": "ModelAssumptions",
+      "nfields": 9,
+      "witness_display": "model_exists",
+      "witness_fqn": "Chemlib.ComputationalChemistry.CoupledClusterExponential.model_exists",
+      "witness_line": 392
+    },
+    {
       "domain": "Dynamics",
       "extends": [],
       "field_names": [
@@ -628,12 +676,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 72,
+      "line": 78,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Electrochemistry.NernstEquation.modelAssumptions_nonempty",
-      "witness_line": 418
+      "witness_line": 424
     },
     {
       "domain": "Electrochemistry",
@@ -908,6 +956,26 @@
     },
     {
       "domain": "EnvironmentalAndGeochemistry",
+      "extends": [],
+      "field_names": [
+        "capacity_pos",
+        "free_normalized",
+        "complex_pos"
+      ],
+      "file": "Chemlib/EnvironmentalAndGeochemistry/MetalSpeciation.lean",
+      "fqn": "Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 44,
+      "name": "ModelAssumptions",
+      "nfields": 3,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.modelAssumptions_nonempty",
+      "witness_line": 328
+    },
+    {
+      "domain": "EnvironmentalAndGeochemistry",
       "extends": [
         "CoexistenceAt ph P T"
       ],
@@ -1095,12 +1163,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 35,
+      "line": 39,
       "name": "UnitScale",
       "nfields": 2,
       "witness_display": "unitScale_nonempty",
       "witness_fqn": "Chemlib.Foundations.UnitSystems.unitScale_nonempty",
-      "witness_line": 236
+      "witness_line": 240
     },
     {
       "domain": "Kinetics",
@@ -1243,6 +1311,102 @@
       "witness_line": 274
     },
     {
+      "domain": "MaterialsAndSolidState",
+      "extends": [
+        "BoltzmannConstant"
+      ],
+      "field_names": [
+        "volume",
+        "mass",
+        "hbar",
+        "density",
+        "volume_pos",
+        "mass_pos",
+        "hbar_pos",
+        "density_pos"
+      ],
+      "file": "Chemlib/MaterialsAndSolidState/SommerfeldGas.lean",
+      "fqn": "Chemlib.MaterialsAndSolidState.SommerfeldGas.ModelAssumptions",
+      "from_base": false,
+      "inherited": 2,
+      "kind": "data",
+      "line": 55,
+      "name": "ModelAssumptions",
+      "nfields": 8,
+      "witness_display": "model_exists",
+      "witness_fqn": "Chemlib.MaterialsAndSolidState.SommerfeldGas.model_exists",
+      "witness_line": 865
+    },
+    {
+      "domain": "MaterialsAndSolidState",
+      "extends": [],
+      "field_names": [
+        "innerRadius",
+        "outerRadius",
+        "positive",
+        "lower",
+        "upper"
+      ],
+      "file": "Chemlib/MaterialsAndSolidState/WulffConstruction.lean",
+      "fqn": "Chemlib.MaterialsAndSolidState.WulffConstruction.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 59,
+      "name": "ModelAssumptions",
+      "nfields": 5,
+      "witness_display": "model_exists",
+      "witness_fqn": "Chemlib.MaterialsAndSolidState.WulffConstruction.model_exists",
+      "witness_line": 458
+    },
+    {
+      "domain": "NuclearAndRadiochemistry",
+      "extends": [],
+      "field_names": [
+        "attempt_pos",
+        "coupling_pos",
+        "mass_pos",
+        "hbar_pos",
+        "radius_pos",
+        "energy_pos",
+        "below_barrier"
+      ],
+      "file": "Chemlib/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean",
+      "fqn": "Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 70,
+      "name": "ModelAssumptions",
+      "nfields": 7,
+      "witness_display": "model_exists",
+      "witness_fqn": "Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.model_exists",
+      "witness_line": 349
+    },
+    {
+      "domain": "NuclearAndRadiochemistry",
+      "extends": [],
+      "field_names": [
+        "incident_pos",
+        "rest_pos",
+        "energy",
+        "momentum_x",
+        "momentum_y",
+        "mass_shell"
+      ],
+      "file": "Chemlib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean",
+      "fqn": "Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 37,
+      "name": "ModelAssumptions",
+      "nfields": 6,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.modelAssumptions_nonempty",
+      "witness_line": 169
+    },
+    {
       "domain": "NuclearAndRadiochemistry",
       "extends": [],
       "field_names": [
@@ -1263,6 +1427,90 @@
       "witness_display": "batemanChain",
       "witness_fqn": "Chemlib.NuclearAndRadiochemistry.DecayChains.batemanChain",
       "witness_line": 511
+    },
+    {
+      "domain": "NuclearAndRadiochemistry",
+      "extends": [],
+      "field_names": [
+        "radius_pos",
+        "mass_pos",
+        "hbar_pos",
+        "above_first",
+        "through_second"
+      ],
+      "file": "Chemlib/NuclearAndRadiochemistry/DeuteronBoundState.lean",
+      "fqn": "Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 511,
+      "name": "ModelAssumptions",
+      "nfields": 5,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.modelAssumptions_nonempty",
+      "witness_line": 571
+    },
+    {
+      "domain": "OrganicAndInorganic",
+      "extends": [],
+      "field_names": [
+        "homo",
+        "lumo",
+        "coupling",
+        "penalty",
+        "occupiedOverlap",
+        "donorCharge",
+        "acceptorCharge",
+        "dielectric",
+        "distance",
+        "energy_order",
+        "penalty_nonneg",
+        "dielectric_pos",
+        "distance_pos"
+      ],
+      "file": "Chemlib/OrganicAndInorganic/FrontierOrbitalPerturbation.lean",
+      "fqn": "Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 48,
+      "name": "ModelAssumptions",
+      "nfields": 13,
+      "witness_display": "model_exists",
+      "witness_fqn": "Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.model_exists",
+      "witness_line": 226
+    },
+    {
+      "domain": "OrganicAndInorganic",
+      "extends": [],
+      "field_names": [
+        "sites",
+        "holes",
+        "parentSize",
+        "removedFromParent",
+        "sitesRemain",
+        "edges",
+        "faces",
+        "euler",
+        "incidence",
+        "singlet",
+        "singlet_mem",
+        "radial",
+        "tangent",
+        "radialGround",
+        "paired"
+      ],
+      "file": "Chemlib/OrganicAndInorganic/WadeMingosClusterRules.lean",
+      "fqn": "Chemlib.OrganicAndInorganic.WadeMingosClusterRules.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 58,
+      "name": "ModelAssumptions",
+      "nfields": 15,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.OrganicAndInorganic.WadeMingosClusterRules.modelAssumptions_nonempty",
+      "witness_line": 113
     },
     {
       "domain": "PolymerAndSoftMatter",

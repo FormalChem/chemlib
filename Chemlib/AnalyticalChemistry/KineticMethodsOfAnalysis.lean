@@ -21,6 +21,20 @@ At fixed time the calibration in initial concentration is exact at every
 conversion. The small-conversion approximation concerns the use of an average
 rate in place of the initial tangent. For a mixture, two readings at t and 2t
 resolve two independent components with different rate constants.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` packages a positive effective rate
+  constant `k`, a nonnegative initial concentration `c 0`, and the global
+  first-order depletion ODE `HasDerivAt c (-k * c t) t`.
+- **Physical idealizations**: Homogeneous excess-reagent pseudo-first-order
+  depletion with 1:1 stoichiometry and linear baseline-corrected detection.
+- **Validity regime**: Positive rate constants and nonnegative measurement times
+  (`0 ≤ t`), with distinct rates for two-component mixture resolution.
+- **Failure modes**: Induction periods, reagent depletion, or nonlinear enzyme
+  kinetics violate constant-coefficient exponential decay.
+- **Regime-independent results**: Algebraic conversion identities and fixed-time
+  proportionality follow directly from the first-order initial-value problem.
 -/
 
 namespace Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis

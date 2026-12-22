@@ -24,6 +24,20 @@ normal, so the integral is the usual sum of tension times facet area. The compar
 uses inclusion of the Minkowski sum in the displaced half-spaces and a right derivative.
 For aligned orthorhombic boxes we prove the inequality directly from Lebesgue volume
 and the six-atom facet area measure.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions γ` bounds the directional surface
+  tension `γ : Direction → ℝ` uniformly between `0 < innerRadius` and
+  `outerRadius`.
+- **Physical idealizations**: Equilibrium crystal shape minimizes orientation-
+  dependent surface free energy at fixed bulk volume without edge or strain terms.
+- **Validity regime**: Strictly positive, uniformly bounded surface tension over
+  unit outward normals in three-dimensional Euclidean space.
+- **Failure modes**: Elastic misfit strain, kinetic growth trapping, or line
+  tension at edges can cause non-Wulff morphologies.
+- **Regime-independent results**: Convexity, compactness, support-function
+  bounds, and orthorhombic box optimality hold without polar-plot convexity.
 -/
 
 namespace Chemlib.MaterialsAndSolidState.WulffConstruction

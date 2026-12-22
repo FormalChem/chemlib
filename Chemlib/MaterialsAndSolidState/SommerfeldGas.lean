@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Three-dimensional Sommerfeld gas
 
-## ModelAssumptions
+## Physical scope
 
 Two spin states per periodic-box momentum, a continuum of modes with cell volume
 `(2π)³/V`, dispersion `E = ℏ² k²/(2m)`, independent occupations and a rigid box.
@@ -25,6 +25,20 @@ volume. Thermal energy is `θ = k_B T`. Low-temperature coefficients refer to
 fixed particle number. We pair particle and hole energies about μ and compute the
 tail moment by a geometric series and the Basel sum. Dominated convergence
 is applied separately to the integral and its temperature derivative.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` extends `BoltzmannConstant` with
+  positive box volume `volume`, particle mass `mass`, reduced Planck constant
+  `hbar`, and number density `density`.
+- **Physical idealizations**: Non-interacting spin-1/2 fermions with parabolic
+  dispersion `E = ℏ² k²/(2m)` in a rigid three-dimensional periodic box.
+- **Validity regime**: Degenerate low-temperature regime `0 < k_B T ≪ E_F` for
+  Sommerfeld expansion asymptotics at fixed particle number.
+- **Failure modes**: Electron–electron interactions, non-parabolic bands, and
+  relativistic dispersion depart from the free quadratic density of states.
+- **Regime-independent results**: Exact mode counting, Fermi–Dirac integral
+  identities, and particle–hole pairing hold for any positive chemical potential.
 
 Reference: Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.
 -/
@@ -58,7 +72,7 @@ def kinetic (M : ModelAssumptions) := M.hbar ^ 2 / (2 * M.mass)
 private theorem kinetic_pos (M : ModelAssumptions) : 0 < kinetic M :=
   div_pos (sq_pos_of_pos M.hbar_pos) (mul_pos (by norm_num) M.mass_pos)
 
-/-- Count both spin states in a ball of wave vectors of radius `k`. -/
+/-- Count both spin states in a ball of wavevectors of radius `k`. -/
 def modeCount (V k : ℝ) := 2 * V / (2 * π) ^ 3 * (4 * π / 3 * k ^ 3)
 
 /-- Coefficient of the square root of energy in the density of states. -/

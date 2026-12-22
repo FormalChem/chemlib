@@ -8,7 +8,7 @@ import Mathlib.Data.Finset.Card
 /-!
 # Wade-Mingos skeletal electron counts
 
-## ModelAssumptions
+## Physical scope
 
 The parent has the Euler and face-edge incidence counts of a triangulated sphere.
 In an ideal closed-shell surface-orbital model exactly the coherent radial singlet
@@ -32,6 +32,20 @@ subtracts 48 electrons; the 50-electron deltahedral interface requires one
 additional pair. Capping here is regular face fusion with an electron-precise
 tetrahedron. Arbitrary caps or changes in frontier-level ordering are outside
 this model.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` encodes a triangulated spherical
+  parent (`4 ≤ sites.card`, Euler and `3*faces = 2*edges` relations), removed
+  `holes ⊂ sites`, unique negative radial `singlet`, and paired tangential modes.
+- **Physical idealizations**: Ideal closed-shell Stone–Wade–Mingos surface-
+  orbital spectrum with isolobal external-pair conversion and regular capping.
+- **Validity regime**: Main-group deltahedral boranes/carboranes and isolobal
+  transition-metal carbonyl clusters obeying closed-shell surface pairing.
+- **Failure modes**: Open-shell or high-nuclearity metal clusters with frontier-
+  level inversions or irregular caps deviate from the `n + 1` pair count.
+- **Regime-independent results**: Topological Euler identities and exact finite-
+  set electron counting hold for any structure satisfying the axioms.
 
 References: Wade, Chem. Commun. (1971), doi:10.1039/C29710000792;
 Stone and Alderton, Inorg. Chem. (1982), doi:10.1021/ic00136a034;

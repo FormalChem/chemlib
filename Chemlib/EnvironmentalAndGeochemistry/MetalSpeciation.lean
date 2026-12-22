@@ -17,6 +17,20 @@ are cumulative formation constants. In the side-reaction model, primed
 concentrations include the uncomplexed pool in all its side-reaction forms.
 
 Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions N β` requires positive coordination
+  capacity `0 < N`, unit free-metal normalization `β 0 = 1`, and strictly
+  positive cumulative formation constants `0 < β i` for `1 ≤ i ≤ N`.
+- **Physical idealizations**: Ideal aqueous equilibria for one metal ion binding
+  up to `N` monodentate ligands with constant activity coefficients.
+- **Validity regime**: Positive free-metal and free-ligand concentrations
+  (`0 < c 0`, `0 < x`) and positive side-reaction coefficients.
+- **Failure modes**: Polynuclear complexes, precipitation, or ionic-strength
+  shifts violate the single-center constant-`β` binding polynomial.
+- **Regime-independent results**: Normalization, moment identities, and
+  monotonicity of mean ligand number hold for any positive polynomial weights.
 -/
 
 namespace Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation

@@ -18,7 +18,7 @@ import Mathlib.Tactic.Positivity
 
 ## Physical scope
 
-We count reduced radial S-wave eigenfunctions up to overall amplitude. The positive binding
+We count reduced radial S-state eigenfunctions up to overall amplitude. The positive binding
 energy is measured down from the continuum. In dimensional variables the depth parameter is
 `q = k₀ R`, with `k₀² = 2 μ V₀ / ℏ²`. The coordinate outside the well is distance from its edge.
 The radius below is the rms neutron–proton separation for the finite well. The angular argument
@@ -28,8 +28,8 @@ uses the observed triplet, positive-parity deuteron channel and the one-body qua
 
 - **Premise structure**: `ModelAssumptions` requires positive radius, reduced mass and reduced
   Planck constant, with π / 2 < k₀ R ≤ 3π / 2.
-- **Physical idealizations**: The central square well describes the radial S wave.
-- **Validity regime**: The depth interval selects exactly one bound S-wave level.
+- **Physical idealizations**: The central square well describes the radial S-state channel.
+- **Validity regime**: The depth interval selects exactly one bound S-state level.
 - **Failure modes**: At the lower endpoint the threshold solution fails to decay.
 - **Regime-independent results**: The radial matching equations apply beyond the single-level
   interval.
@@ -480,7 +480,7 @@ theorem pure_s_quadrupole_zero {ρ : ℝ → ℝ → ℝ} {p : ℝ → ℝ}
       rw [h r hr z hz]), intervalIntegral.integral_mul_const, kernel]; ring)]
   simp
 
-/-- In a partial-wave expansion of the positive-parity triplet, the selection rules and
+/-- In an angular-momentum expansion of the positive-parity triplet, the selection rules and
 spherical symmetry of each S amplitude force a nonzero D amplitude whenever Q is nonzero.
 The spin components remain complex, so interference and relative phases are retained. -/
 theorem nonzero_quadrupole_requires_d {J T : ℕ} (hJ : Couples 0 1 J) (hT : T ≤ 1)
@@ -545,7 +545,7 @@ theorem model_exists {μ ℏ : ℝ} (hμ : 0 < μ) (hh : 0 < ℏ) :
 def BoundEnergy (R k₀ μ ℏ B : ℝ) : Prop :=
   0 < B ∧ ∃ k κ, PhysicalLevel R k₀ k κ ∧ B = bindingEnergy μ ℏ κ
 
-/-- Every admissible finite well has precisely one S-wave binding energy in physical units. -/
+/-- Every admissible finite well has precisely one S-state binding energy in physical units. -/
 theorem modelAssumptions_bridge {R k₀ μ ℏ : ℝ} (h : ModelAssumptions R k₀ μ ℏ) :
     ∃! B, BoundEnergy R k₀ μ ℏ B := by
   obtain ⟨x,hx,hunique⟩ := (unique_bound_state (by linarith [h.above_first,pi_pos])).mpr

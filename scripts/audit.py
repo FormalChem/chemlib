@@ -74,7 +74,7 @@ def migration_version(row):
 
 
 def check_authors(row, required=True):
-    if row.get("audit_kind") not in {"catalog_entry", "infrastructure_module"}:
+    if row.get("audit_kind") not in {"catalog_entry", "infrastructure_module", "retired_entry"}:
         return
     provenance = row.get("provenance", {})
     require(isinstance(provenance, dict), "invalid provenance")
@@ -103,9 +103,16 @@ def check_review(row):
     caveats = row.get("caveats")
     require(isinstance(caveats, list) and all(isinstance(c, str) and c.strip() for c in caveats),
             f"invalid caveats: {rid}")
-    require(row.get("verdict") in VERDICTS and
-            bool(caveats) == (row["verdict"] == "verified_with_caveats"),
-            f"caveats disagree with verdict: {rid}")
+    if row.get("audit_kind") == "retired_entry":
+        require(row.get("verdict") == "retired" and not caveats,
+                f"caveats disagree with verdict: {rid}")
+        target = row.get("retired_into")
+        require(isinstance(target, str) and bool(target.strip()) and target != row.get("entry_id"),
+                f"invalid retired_into: {rid}")
+    else:
+        require(row.get("verdict") in VERDICTS and
+                bool(caveats) == (row["verdict"] == "verified_with_caveats"),
+                f"caveats disagree with verdict: {rid}")
     provenance = row.get("provenance")
     rev = row.get("audited_commit")
     require(isinstance(provenance, dict) and provenance.get("independent_of_author") is True
@@ -144,17 +151,17 @@ def record_history(text, *, migration_blocks=None):
         seen.add(rid)
         require("entry_id" in row, f"missing entry_id: {rid}")
         entry = row["entry_id"]
+        carried = "baseline_commit" in row
         if entry is None:
             key = prefix = "SA-INFRA-Premises"
-            expected_kind = "infrastructure_module"
+            allowed_kinds = {"infrastructure_module"}
         else:
             require(isinstance(entry, str) and entry and entry != "SA-INFRA-Premises",
                     f"invalid entry_id: {rid}")
             key, prefix = entry, f"SA-{entry}"
             require(prefix != "SA-INFRA-Premises", f"reserved record_id: {rid}")
-            expected_kind = "catalog_entry"
-        require(row.get("audit_kind") == expected_kind, f"invalid audit_kind: {rid}")
-        carried = "baseline_commit" in row
+            allowed_kinds = {"catalog_entry"} if carried else {"catalog_entry", "retired_entry"}
+        require(row.get("audit_kind") in allowed_kinds, f"invalid audit_kind: {rid}")
         if carried:
             require(row["baseline_commit"] == COMPACT_BASELINE,
                     f"invalid baseline_commit: {rid}")
@@ -182,6 +189,9 @@ def record_history(text, *, migration_blocks=None):
             if index != indices[0]:
                 require("baseline_commit" not in row,
                         f"invalid baseline_commit: {row['record_id']}")
+            if row.get("audit_kind") == "retired_entry":
+                require(index != indices[0] and index == indices[-1],
+                        f"invalid retired_entry position: {row['record_id']}")
             previous = row["record_id"]
     return history
 
@@ -546,9 +556,34 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None)
     names = catalog_names(entries)
     names["SA-INFRA-Premises"] = (set(infra_names) if infra_names is not None
                                   else declarations(rows["SA-INFRA-Premises"]))
-    require(set(rows) == set(names), "incomplete audit coverage")
+    retired_rows = {k: r for k, r in rows.items() if r.get("audit_kind") == "retired_entry"}
+    active_rows = {k: r for k, r in rows.items() if r.get("audit_kind") != "retired_entry"}
+    require(set(active_rows) == set(names), "incomplete audit coverage")
     ancestor = lru_cache(None)(lambda a, b: is_ancestor(".", a, b))
-    for key, row in rows.items():
+    for key, row in retired_rows.items():
+        require(key not in entries and key != "SA-INFRA-Premises",
+                f"retired entry still active: {key}")
+        target = row.get("retired_into")
+        require(isinstance(target, str) and target in entries, f"invalid retired_into: {key}")
+        require("baseline_commit" not in active_rows[target],
+                f"retired_into target not re-audited: {key} -> {target}")
+        rev = row["audited_commit"]
+        check_authors(row, True)
+        check_review(row)
+        require(ancestor(COMPACT_BASELINE, rev), f"audit predates baseline: {key}")
+        require(ancestor(rev, "HEAD"), f"audit commit outside HEAD history: {key}")
+        auditors = row["auditors"]
+        require(isinstance(auditors, dict) and len(auditors) == 2, f"expected two auditors: {key}")
+        require(len({auditor_family(name) for name in auditors}) == 2,
+                f"expected distinct auditor families: {key}")
+        require(set(auditors.values()) == {"retired"}, f"invalid joint verdict: {key}")
+        require(declarations(row) == set(), f"verdict or declaration mismatch: {key}")
+        require(row.get("watched_files") == [], f"invalid watch set: {key}")
+        module = row.get("module")
+        require(isinstance(module, str) and module.startswith("Chemlib/")
+                and ".." not in Path(module).parts and not Path(module).exists(),
+                f"retired module still exists or invalid: {key}")
+    for key, row in active_rows.items():
         rev = row["audited_commit"]
         require(isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev), f"invalid commit: {key}")
         require(row["verdict"] in VERDICTS and declarations(row) == names[key],
@@ -604,7 +639,8 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None)
             stale = f"stale audit: {key} at {path}"
             require(head == Path(path).read_bytes(), stale)
             require(blob(".", cursor, path) == head, stale)
-    print(f"Phase II: {len(entries)} catalog entries + Premises, 0 stale")
+    suffix = f", {len(retired_rows)} retired" if retired_rows else ""
+    print(f"Phase II: {len(entries)} catalog entries + Premises{suffix}, 0 stale")
 
 
 def check_zh():

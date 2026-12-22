@@ -6153,7 +6153,7 @@ entries:
     - Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.nonzero_quadrupole_requires_d
     - Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.model_exists
     - Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.modelAssumptions_nonempty
-  notes: Central square-well model of the s-wave neutron-proton system. The interior-exterior matching condition k*cot(k*R)
+  notes: Central square-well model of the S-state neutron-proton system. The interior-exterior matching condition k*cot(k*R)
     = -kappa admits exactly one bound state precisely when pi/2 < k0*R <= 3*pi/2, with the 2.224 MeV binding energy as witness
     and no excited radial level. A pure S-state has zero electric quadrupole moment, so the measured nonzero quadrupole moment
     requires a D-state admixture. The tensor force and that admixture are not otherwise modelled.

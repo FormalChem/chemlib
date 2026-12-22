@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Frontier-orbital perturbation in a single donor–acceptor channel
 
-## ModelAssumptions
+## Physical scope
 
 Fixed geometry, real orthonormal fragment orbitals, a doubly occupied donor and
 an empty acceptor. The one-electron Hamiltonian has diagonal entries E and E+g
@@ -22,6 +22,20 @@ energy (Coulomb units). Both backgrounds are held fixed during orbital mixing.
 The single-contact approximation factors v into a contact integral and two
 local orbital coefficients. Site rankings concern this interaction energy in
 a common series; other contributions to activation barriers are outside the model.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` packages donor `homo`, acceptor
+  `lumo` with `homo < lumo`, coupling `coupling`, nonnegative overlap `penalty`,
+  charges, positive `dielectric`, and positive `distance`.
+- **Physical idealizations**: Two-level real orthonormal frontier-orbital mixing
+  with fixed closed-shell overlap repulsion and screened Coulomb background.
+- **Validity regime**: Non-degenerate donor–acceptor gap (`homo < lumo`) where
+  second-order Klopman–Salem perturbation captures early interaction energies.
+- **Failure modes**: Degenerate or crossing frontier levels, strong charge
+  transfer, or solvent reorganization invalidate fixed-background perturbation.
+- **Regime-independent results**: Exact quadratic completion of the square and
+  two-level eigenvalue bounds hold for all nonzero gaps.
 
 Reference: Fleming, *Frontier Orbitals and Organic Chemical Reactions*, chapter 2.
 -/
