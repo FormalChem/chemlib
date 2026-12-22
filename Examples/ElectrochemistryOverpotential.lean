@@ -3,12 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.DimensionalLawsExt
+import Chemlib.Foundations.DimensionalLaws
 import Chemlib.Meta.FunProp
+
+/-!
+# Electrode currents and concentration overpotential
+-/
 
 namespace Examples.ElectrochemistryOverpotential
 open Chemlib.Electrochemistry NernstEquation LimitingCurrent
-open Chemlib.Foundations.Units Chemlib.Foundations.DimensionalLawsExt
+open Chemlib.Foundations.Units Chemlib.Foundations.DimensionalLaws
 
 -- The measured current vanishes exactly at the Nernst potential.
 example {i₀ α R T n F : ℝ} (hi : 0 < i₀) (ha : 0 < α) (ha' : α < 1)

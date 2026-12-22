@@ -107,7 +107,7 @@ def lint_coverage(files, text):
     return len(actual)
 
 
-FOUNDATION_EXCLUSIONS = {"Chemlib.Foundations.DimensionalLaws", "Chemlib.Foundations.DimensionalLawsExt"}
+FOUNDATION_EXCLUSIONS = {"Chemlib.Foundations.DimensionalLaws"}
 
 
 def domain_dirs():

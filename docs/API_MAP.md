@@ -18,8 +18,7 @@ import Chemlib
 ```
 
 The root facade re-exports every domain barrel together with the cross-domain
-dimensional-law layer (`Chemlib.Foundations.DimensionalLaws` and
-`Chemlib.Foundations.DimensionalLawsExt`).
+dimensional-law layer (`Chemlib.Foundations.DimensionalLaws`).
 
 ### One domain at a time
 
@@ -57,11 +56,10 @@ The twenty-one barrels are:
 | `Chemlib.Thermodynamics.All` | thermodynamics |
 | `Chemlib.Meta.All` | proof automation |
 
-`Chemlib.Foundations.All` deliberately **excludes** the two cross-domain modules
-`Chemlib.Foundations.DimensionalLaws` and `Chemlib.Foundations.DimensionalLawsExt`,
-so that the `Foundations` barrel stays free of chemistry-domain dependencies.
-Import those two modules explicitly when you need the dimensional forms of the
-scalar laws (or import the root `Chemlib`, which pulls them in).
+`Chemlib.Foundations.All` deliberately **excludes** the cross-domain module
+`Chemlib.Foundations.DimensionalLaws`, so that the `Foundations` barrel stays free
+of chemistry-domain dependencies. Import that module explicitly when you need the
+dimensional forms of the scalar laws (or import the root `Chemlib`, which pulls it in).
 
 ### A single module
 
@@ -174,7 +172,12 @@ the Avogadro and Boltzmann constants), and `faradayConstant` (built from the
 Avogadro constant and the elementary charge), each with a positivity theorem.
 Exponent identities such as `pressure_add_volume : Pressure + Volume = Energy` and
 `molarEntropy_add_temperature : MolarEntropy + base .temperature = MolarEnergy` are
-discharged by the `dim_eq` tactic.
+discharged by the `dim_eq` tactic. The module also supplies the SI-to-premise bridge:
+`gasConstantOfUnits_R`, `boltzmannConstantOfUnits_kB`, `faradayConstantOfUnits_F`,
+`planckConstantOfUnits_h`, `thermalStateOf`, `thermalStateOfQuantity_value`,
+`gasConstantOfUnits_eq_avogadro_mul_boltzmann`,
+`faradayConstantOfUnits_eq_avogadro_mul_elementaryCharge`,
+`molarEnergy_eq_avogadro_mul_molecularEnergy`, and `gasConstant_dimension_sub_boltzmann`.
 
 ### `Chemlib.Foundations.UnitSystems`
 
@@ -185,7 +188,12 @@ reading in a chosen system. Conversion is order-preserving (`toUnits_strictMono`
 `@[gcongr] toUnits_le_toUnits`) and distributes over products, quotients, sums, and
 scalar multiples. Concrete units include `electronVolt`, `kilojoulePerMole`,
 `thermochemicalCalorie`, `kilocaloriePerMole`, `barPressure`, `standardAtmosphere`,
-and the parameterized `atomicUnitScale`.
+and the parameterized `atomicUnitScale`. The module also provides bidirectional
+`Premises`–`Quantity` adapters (`temperatureQuantity`, `gasConstantQuantity`,
+`boltzmannQuantity`, `faradayQuantity`, `planckQuantity`,
+`molarThermalEnergyQuantity`, `molecularThermalEnergyQuantity`, `toUnits_pos`,
+`ofUnits_pos`), unit-scale invariance of dimensionless ratios, and the
+`thermochemScale_kilocaloriePerMole` and `thermal_ratio_298_15` conversions.
 
 ### `Chemlib.Foundations.DimensionalLaws`
 
@@ -196,18 +204,16 @@ its magnitude to the underlying scalar law: `IdealGas` and `idealGas_iff_molar`,
 `langmuirAdsorbed`, `henryConstantQ`, `arrheniusRate`, `thermalPotential`, and
 `nernstPotential`.
 
-### `Chemlib.Foundations.DimensionalLawsExt`
-
-Dimensional forms of fluid, electrode, transport, and equilibrium laws: the van der
-Waals pressure `vdwPressureQ` with its critical scales
+The same module also provides dimensional forms of fluid, electrode, transport, and
+equilibrium laws: the van der Waals pressure `vdwPressureQ` with its critical scales
 (`vdwCriticalTempQ`, `vdwCriticalVolumeQ`, `vdwCriticalPressureQ`, and the
 compressibility identity `vdwCriticalCompressibility_eq_three_eighths`); the
 Butler–Volmer densities `bvForwardQ`, `bvReverseQ`, `bvCurrentQ`; the Fick slab flux
 `slabFluxQ`; the diffusion-limited `limitingCurrentQ`; the Eyring frequency
 `eyringGibbsRateQ`; and the van 't Hoff slope `vantHoffSlopeQ`.
 
-Both dimensional-law modules sit outside `Foundations.All`; import them directly or
-through the root `Chemlib`.
+`Chemlib.Foundations.DimensionalLaws` is the only module outside `Foundations.All`;
+import it directly or through the root `Chemlib`.
 
 ```lean
 import Chemlib.Foundations.Units
@@ -243,14 +249,13 @@ discharger extensions used throughout the library.
 ### `positivity` extensions
 
 Sign inference for chemistry functions is registered as `@[positivity ...]`
-extensions: twenty rules in `Chemlib.Meta.Positivity` (covering, among others,
+extensions: 35 rules in `Chemlib.Meta.Positivity`, covering among others
 `Quantity.value`, `Quantity.exp`, `arrhenius`, `LangmuirIsotherm.coverage`,
-`HenryLaw.henryConstant`, `bvForward`, `bvReverse`, `BoltzmannGibbs.Z`, and
-`dimScale`) and fifteen rules in `Chemlib.Meta.PositivityExt` (covering the
-dimensional-law quantities `molarThermalEnergy`, `arrheniusRate`, `henryConstantQ`,
-`bvForwardQ`, `limitingCurrentQ`, `eyringGibbsRateQ`, the typeclass projections
-`ActivatedRateLaw.rate` and `CanonicalEnsemble.partitionZ`, and the finite-ensemble
-`partition` and `weight`).
+`HenryLaw.henryConstant`, `bvForward`, `bvReverse`, `BoltzmannGibbs.Z`,
+`dimScale`, the dimensional-law quantities `molarThermalEnergy`, `arrheniusRate`,
+`henryConstantQ`, `bvForwardQ`, `limitingCurrentQ`, `eyringGibbsRateQ`, the typeclass
+projections `ActivatedRateLaw.rate` and `CanonicalEnsemble.partitionZ`, and the
+finite-ensemble `partition` and `weight`.
 
 ### `fun_prop` rules
 
@@ -282,19 +287,19 @@ barrel. Module counts exclude the `All.lean` barrel itself.
 
 | Domain | Barrel import | Modules | Flagship theories |
 | --- | --- | --- | --- |
-| Analytical chemistry | `Chemlib.AnalyticalChemistry.All` | 3 | acid–base equilibria, chromatographic retention, solvent-extraction distribution |
-| Biochemistry | `Chemlib.Biochemistry.All` | 2 | Adair protein–ligand binding, Wyman linkage |
+| Analytical chemistry | `Chemlib.AnalyticalChemistry.All` | 8 | acid–base equilibria, chromatographic retention, solvent-extraction distribution |
+| Biochemistry | `Chemlib.Biochemistry.All` | 8 | Adair protein–ligand binding, Wyman linkage |
 | Chemical engineering | `Chemlib.ChemicalEngineering.All` | 8 | Fick diffusion, Henry's law, reactor balances, Hagen–Poiseuille flow, LMTD heat exchange, flash and bubble/dew points |
 | Composition | `Chemlib.Composition.All` | 8 | Petri nets, place and T-invariants, open networks, symmetric monoidal networks, wiring diagrams |
-| Computational chemistry | `Chemlib.ComputationalChemistry.All` | 4 | nudged elastic band, QM/MM energy partitioning, implicit solvation continuum, equivariance |
+| Computational chemistry | `Chemlib.ComputationalChemistry.All` | 8 | nudged elastic band, QM/MM energy partitioning, implicit solvation continuum, equivariance |
 | Dynamics | `Chemlib.Dynamics.All` | 9 | LaSalle invariance, Bendixson–Dulac, detailed balance, logistic growth, Nagumo tangency |
-| Electrochemistry | `Chemlib.Electrochemistry.All` | 22 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package |
-| Environmental and geochemistry | `Chemlib.EnvironmentalAndGeochemistry.All` | 4 | contaminant transport, Darcy flow, phase-boundary Clapeyron, radiative forcing |
-| Foundations | `Chemlib.Foundations.All` | 15 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, matrix-tree, stoichiometry, SI units and unit systems |
+| Electrochemistry | `Chemlib.Electrochemistry.All` | 21 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package |
+| Environmental and geochemistry | `Chemlib.EnvironmentalAndGeochemistry.All` | 7 | contaminant transport, Darcy flow, phase-boundary Clapeyron, radiative forcing |
+| Foundations | `Chemlib.Foundations.All` | 12 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, matrix-tree, stoichiometry, SI units and unit systems |
 | Kinetics | `Chemlib.Kinetics.All` | 16 | mass action, Arrhenius law, transition-state theory, collision theory, Lindemann falloff, reaction networks, activated-rate class |
-| Materials and solid state | `Chemlib.MaterialsAndSolidState.All` | 4 | Born–Landé lattice energy, Dulong–Petit, Einstein heat capacity, Avrami kinetics |
-| Nuclear and radiochemistry | `Chemlib.NuclearAndRadiochemistry.All` | 4 | decay chains, radiocarbon dating, radiation attenuation, isotope stability |
-| Organic and inorganic | `Chemlib.OrganicAndInorganic.All` | 3 | Hammett equation, kinetic isotope effect, carbocation hyperconjugation stability |
+| Materials and solid state | `Chemlib.MaterialsAndSolidState.All` | 8 | Born–Landé lattice energy, Dulong–Petit, Einstein heat capacity, Avrami kinetics |
+| Nuclear and radiochemistry | `Chemlib.NuclearAndRadiochemistry.All` | 7 | decay chains, radiocarbon dating, radiation attenuation, isotope stability |
+| Organic and inorganic | `Chemlib.OrganicAndInorganic.All` | 9 | Hammett equation, kinetic isotope effect, carbocation hyperconjugation stability |
 | Polymer and soft matter | `Chemlib.PolymerAndSoftMatter.All` | 7 | Flory–Huggins, freely jointed chain, Gaussian-chain spring, Rouse dynamics, Stokes–Einstein, osmotic virial, wetting capillarity |
 | Quantum chemistry | `Chemlib.QuantumChemistry.All` | 9 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals |
 | Spectroscopy and photochemistry | `Chemlib.SpectroscopyAndPhotochemistry.All` | 8 | Einstein coefficients, dipole selection rules, rotational spectrum, term symbols, Stark effect, Koopmans ionization |
@@ -302,16 +307,16 @@ barrel. Module counts exclude the `All.lean` barrel itself.
 | Molecular structure | `Chemlib.Structure.All` | 11 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Sachs theorem, adjacency spectrum, point-group operations, tetrahedral chirality |
 | Surfaces and catalysis | `Chemlib.SurfaceAndCatalysis.All` | 14 | Langmuir/Temkin/competitive/Fowler–Guggenheim isotherms, Eyring TST, Mars–van Krevelen, Eley–Rideal, catalytic cycle, isotherm class |
 | Thermodynamics | `Chemlib.Thermodynamics.All` | 20 | van der Waals, Maxwell relations, chemical potential, Clausius inequality, Gibbs phase rule, Gibbs–Duhem, van 't Hoff, phase coexistence, equation-of-state class |
-| Proof automation (`Meta`) | `Chemlib.Meta.All` | 9 | simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `positivity` and `fun_prop` extensions, formalization-status metadata |
+| Proof automation (`Meta`) | `Chemlib.Meta.All` | 8 | simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `positivity` and `fun_prop` extensions, formalization-status metadata |
 
 The Electrochemistry count includes the ten-module `TafelIdentifiability` package
 (imported through `Chemlib.Electrochemistry.TafelIdentifiability.Main`). The
-Foundations count includes `DimensionalLaws` and `DimensionalLawsExt`, which the
-`Foundations.All` barrel omits.
+Foundations count includes `DimensionalLaws`, which the `Foundations.All` barrel
+omits.
 
 ## 6. Compiled tutorials
 
-The `Examples/` directory holds nine self-contained tutorials. Each compiles against
+The `Examples/` directory holds ten self-contained tutorials. Each compiles against
 the library and demonstrates a usage pattern end to end.
 
 | Tutorial | Theme |
@@ -325,4 +330,5 @@ the library and demonstrates a usage pattern end to end.
 | `Examples/SurfaceCatalysisIsotherms.lean` | monotonicity and bounds shared by Langmuir, Temkin, and competitive coverage |
 | `Examples/KineticsActivatedRates.lean` | comparing Arrhenius, interfacial, and Butler–Volmer rates through the `ActivatedRateLaw` interface |
 | `Examples/ThermodynamicsPhaseAndEOS.lean` | critical compressibility, the Clausius–Clapeyron slope, and phase-equilibrium activities |
+| `Examples/IntegratedChemistryPipeline.lean` | hydrogen oxidation turnover at a gas-fed electrode combining equation-of-state, isotherm, Butler–Volmer, Marcus, and canonical-ensemble carriers |
 

@@ -5,6 +5,11 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.AnalyticalChemistry.AcidBase
 import Chemlib.AnalyticalChemistry.Chromatography
+import Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
+import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
+import Chemlib.AnalyticalChemistry.FourierTransformInstrumentation
+import Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis
+import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
 import Chemlib.AnalyticalChemistry.SolventExtractionDistribution
 
 /-!

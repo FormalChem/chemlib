@@ -3,7 +3,7 @@
 **经严格审计、机器可核验的 Lean 4 化学核心库。**
 
 `chemlib` 是 FormalChem 项目稳定、向下封闭的基础层：一组精简、可复用的定义与定理，覆盖
-理论化学、物理化学、计算化学与数学化学。全部 182 条目录条目（3,560 条登记定理）及共享基础设施模块
+理论化学、物理化学、计算化学与数学化学。全部 208 条目录条目（4,081 条登记定理）及共享基础设施模块
 `Chemlib.Foundations.Premises`（12 条声明）均经 Lean 内核核验，并覆盖独立双盲语义忠实性审查。
 它构建于 `mathlib` 之上，向下不依赖任何其他库。其定位对标 Lean 生态中的 `mathlib4`，
 与 `CSLib`、`Physlib` 并列：一个下游可直接 `import` 并信赖的精选层。
@@ -14,10 +14,15 @@
 
 ---
 
-## 本次发布内容（`v0.20.0`）
+## 本次发布内容（`v0.21.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
+- **模块整合与目录晋升（`v0.21.0`）**：新增并审计 31 条 proved 目录条目（22 条 `verified_faithful`、
+  9 条 `verified_with_caveats`），同时将五个补丁模块并入统一模块：`UnitsBridge` 并入 `Units`，
+  `UnitsAdapters` 并入 `UnitSystems`，`DimensionalLawsExt` 并入 `DimensionalLaws`，
+  `PositivityExt` 并入 `Positivity`，`NernstGuards` 并入 `NernstEquation`。全库现有 **241 个
+  Lean 4 模块**、**208 条 proved 目录条目**（**4,081 条登记定理**）与 **107 个前提结构体**。
 - **轻装历史归档重置（`v0.20.0`）**：活动工作树只保留单一审计台账
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 与轻量中文概览
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)。v0.20 之前拆分维护的名称映射与接口指纹、
@@ -30,11 +35,11 @@
   `lake exe chemlib-cache get` 与 `lake exe chemlib-cache verify` 封装预编译缓存的下载、校验与安装流程。
 - **核心化学类型类**：`AdsorptionIsotherm`、`ActivatedRateLaw`、`EquationOfState` 与
   `CanonicalEnsemble` 各自固定一类模型的最小载体数据，一次性证明通用定理，并由具名实例继承全部通用结果；
-  `Chemlib.Foundations.DimensionalLawsExt` 将 `Quantity` 量纲定律扩展至 van der Waals 压力、
+  `Chemlib.Foundations.DimensionalLaws` 将 `Quantity` 量纲定律扩展至 van der Waals 压力、
   Butler–Volmer 电流、平板通量、极限电流、Eyring 速率与 van 't Hoff 斜率。
 - **下游证明自动化**：`Chemlib.Meta.FunProp` 注册 130 条 `@[fun_prop]` 规则，在 13 个核心化学函数上传播
-  连续性与可微性；`Chemlib.Meta.PositivityExt` 在 `Chemlib.Meta.Positivity` 的 20 条规则之上新增 15 条
-  下游 `@[positivity]` 扩展；`chemlib_auto` 依次尝试 `dim_eq`、`positivity`、`fun_prop` 与
+  连续性与可微性；`Chemlib.Meta.Positivity` 共提供 35 条 `@[positivity]` 扩展，其中包含 15 条
+  下游量纲定律与系综规则；`chemlib_auto` 依次尝试 `dim_eq`、`positivity`、`fun_prop` 与
   `chemlib_simp`。
 - **物理域守卫**：`LimitingCurrent`、`ContaminantTransport`、`FinsetEnsemble`、`TemkinIsotherm`、
   `HeatCapacityRelations` 与 `VanDerWaals` 六个核心模块新增显式物理域守卫，消除此前的全函数化边界情形，
@@ -47,13 +52,13 @@
   `v0.5`–`v0.19` 元数据永久保存在该提交与标签中。两个稳定面（Audited Scientific Catalog 与
   Full Lean Public API）及语义化版本规则详见
   [`DECISION_MAKING.md`](DECISION_MAKING.md#3-api-stability-and-semantic-versioning)。
-- **215 个 Lean 4 模块**（位于 `Chemlib/` 下），覆盖 **21 个科学域**：184 个领域目录条目文件、
+- **241 个 Lean 4 模块**（位于 `Chemlib/` 下），覆盖 **21 个科学域**：217 个目录条目 `.lean` 文件、
   21 个领域聚合入口 `Chemlib/<Domain>/All.lean`、共享基础设施模块 `Chemlib.Foundations.Premises`，
-  以及 9 个 `Chemlib/Meta/` 模块（7 个目录条目与 2 个支撑模块）；根门面 `Chemlib.lean` 重新导出全部
-  21 个领域聚合入口与 `Chemlib.Foundations.DimensionalLaws`、`Chemlib.Foundations.DimensionalLawsExt`。
-- **182 条 proved 目录条目**，登记于 [`formalization.yaml`](formalization.yaml)
-  （**3,560 条登记定理**），另加共享基础设施模块 `Chemlib.Foundations.Premises`（12 条声明），
-  共 **3,572 条已审声明**。
+  以及 2 个 `Chemlib/Meta/` 支撑模块（`DimEq` 与 `SimpSets`）；根门面 `Chemlib.lean` 重新导出全部
+  21 个领域聚合入口与 `Chemlib.Foundations.DimensionalLaws`（`Foundations.All` 唯一排除的模块）。
+- **208 条 proved 目录条目**，登记于 [`formalization.yaml`](formalization.yaml)
+  （**4,081 条登记定理**），另加共享基础设施模块 `Chemlib.Foundations.Premises`（12 条声明），
+  共 **4,093 条已审声明**。
 - **零 `sorry`、零额外公理**：除 Lean/`mathlib` 的三条标准公理
   `[propext, Classical.choice, Quot.sound]` 外无任何公理，由
   [`scripts/verify_axioms.sh`](scripts/verify_axioms.sh) 逐声明核验；全库审计在 `standard_only`
@@ -61,9 +66,9 @@
 - 在 `weak.linter.mathlibStandardSet = true` 与 `warningAsError = true` 下构建 **零警告**。
 - 在 `lake lint`（`batteries/runLinter`，经单入口 `Chemlib.LintAll` 驱动）下 **零诊断**。
 - **无消费样板 `ModelAssumptions` 外壳彻底退场（`v0.19.0`）**：退场全部 27 个无消费样板
-  `ModelAssumptions` 外壳（40 条样板声明，前提结构体由 124 精简至 97 个），零科学定理损失。
-  剩余 **97 个前提结构体**中，**42** 个为本地或跨仓真实消费的 `ModelAssumptions` 结构体，
-  **55** 个为领域命名结构体，全部带非空见证，**0** 个无消费样板壳残留。登记定理由 3,378 条
+  `ModelAssumptions` 外壳（40 条样板声明，前提结构体在 `v0.19.0` 由 124 精简至 97 个），零科学定理损失。
+  当前代码树共有 **107 个前提结构体**，其中 **54** 个为 `ModelAssumptions` 结构体，
+  **53** 个为领域命名结构体，全部带非空见证，**0** 个无消费样板壳残留。登记定理由 3,378 条
   降至 **3,338 条**（连同 12 条 `Chemlib.Foundations.Premises` 声明共 **3,350 条已审声明**）；
   `v0.19.0` 全模块独立双盲重审（最新审计锁定提交 `179303b` / `478690f`）记录 **115** 条
   `verified_faithful`、**60** 条 `verified_with_caveats`。
@@ -99,8 +104,8 @@
 - **化学计量与开放反应网络统一桥梁**：`Chemlib.Kinetics.StoichiometryBridge` 与
   `Chemlib.Thermodynamics.StoichiometryBridge` 自 `FormalChem` 晋升；
   `Chemlib.Kinetics.OpenStoichiometryBridge` 统一开放储库化学计量、Petri 网与单子视角。
-- **纯基础层的量纲与前提桥**：晋升的 `Chemlib.Foundations.UnitsBridge` 连接 SI 单位与符号前提；
-  `Chemlib.Foundations.UnitsAdapters` 提供双向 `Premises`–`Quantity` 适配器与单位标度不变性。
+- **纯基础层的量纲与前提桥**：`Chemlib.Foundations.Units` 连接 SI 单位与符号前提；
+  `Chemlib.Foundations.UnitSystems` 提供双向 `Premises`–`Quantity` 适配器与单位标度不变性。
 - **统计力学系综统一与物理补强**：`Chemlib.StatisticalMechanics.EnsembleCore` 明确区分单粒子与摩尔热容；
   `Chemlib.PolymerAndSoftMatter.GaussianChainSpring` 以显式正参考体积 $V_0$ 陈述不变性；新增的
   `Chemlib.StatisticalMechanics.EnsembleBridge` 统一系综、热导数与化学平衡桥。
@@ -108,11 +113,11 @@
   （分子图、不饱和度与四面体手性）、`Chemlib.QuantumChemistry.ElectronicStructureCore`
   （衔接 Slater、Brillouin、Gaussian 与微扰模块）、
   `Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection`（转动偶极选择定则与 Stark 微扰收敛）与
-  `Chemlib.Electrochemistry.NernstGuards`（正参数守卫的 Nernst 代数与热力学导数定律）。
+  `Chemlib.Electrochemistry.NernstEquation`（包含正参数守卫的 Nernst 代数与热力学导数定律）。
 - **独立包与 AI 证明器易用性**：无域依赖的纯策略库 `Chemlib.Meta.Tactics`；21 个领域聚合入口
   （如 `import Chemlib.Kinetics.All`）；[`Examples/`](Examples/) 下 10 个可运行端到端证明示例，
   由 CI 中的 [`scripts/check_examples.sh`](scripts/check_examples.sh) 核验；
-  [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) 为全部 182 条条目记录 L0–L3
+  [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) 为全部 208 条条目记录 L0–L3
   推导深度、主定理与文献出处；面向 AI 证明器的机器可读索引
   [`catalog/ai_index.json`](catalog/ai_index.json) 由
   [`scripts/export_ai_index.py`](scripts/export_ai_index.py) 导出。
@@ -125,8 +130,8 @@
   涵盖配分函数、平均能量、能量方差、自由能与热容；`BoltzmannGibbs` 与 `HarmonicOscillatorEnsemble` 同步增强。
 - **按需自动化与规范化引理**：`Chemlib.Meta.Automation` 需显式导入，提供 `chemlib_auto`
   战术；下游可按需导入单个模块或领域聚合入口，根模块 `Chemlib.lean` 重新导出全部 21 个领域聚合入口
-  与 `Chemlib.Foundations.DimensionalLaws`、`Chemlib.Foundations.DimensionalLawsExt`；`Chemlib.Meta.Positivity`
-  扩展至 **20** 条 `@[positivity]` 规则；`DimensionalLaws`、`ChemicalPotential`、`ArrheniusLaw`、
+  与 `Chemlib.Foundations.DimensionalLaws`；`Chemlib.Meta.Positivity` 扩展至 **35** 条
+  `@[positivity]` 规则；`DimensionalLaws`、`ChemicalPotential`、`ArrheniusLaw`、
   `LangmuirIsotherm`、`IdealSolutionMixing`、`InterfaceKinetics`、`HenryLaw`、`ButlerVolmer`
   与 `NernstEquation` 导出 `@[simp]`、`@[chemlib_simp]` 与 `@[gcongr]` 引理。
 - **来自 `FormalChem` 的整模块晋升**：`Chemlib.PolymerAndSoftMatter.GaussianChainSpring`
@@ -151,7 +156,7 @@
   lake lint`）；当前生产基线保持 Lean `v4.36.0` / `mathlib4 v4.36.0`。
 - **预构建缓存与 API 文档**：[`scripts/get_cache.py`](scripts/get_cache.py) 拉取并校验 `Chemlib`
   发布版预编译 `.olean` 缓存的 SHA-256（发版打包使用 [`scripts/cache_release.py`](scripts/cache_release.py)）；
-  独立 [`docs/build`](docs/build/README.md) `doc-gen4` 工程为全部 215 个模块构建 API 文档。
+  独立 [`docs/build`](docs/build/README.md) `doc-gen4` 工程为全部 241 个模块构建 API 文档。
 - **大规模 caveats 消减与数学推广（`v0.10.0` 引入）**：升级 31 个核心模块（净增 76 条已登记定理，
   30 条条目由 `verified_with_caveats` 升格为 `verified_faithful`）：
   - *数学推广*：任意有限链长 $n$ Bateman 解析解与全局 ODE 唯一性（`DecayChains`）、
@@ -168,19 +173,18 @@
     新增非理想 `HenryLaw` 与对称 Margules `ActivityCoefficients` 见证、自旋 $1/2$ 梯算符与双轨道
     Fock 见证，以及非平凡 `PetriNet` / `PlaceInvariants` / `OpenNetworks` / `WiringDiagrams` 见证和
     `stateEquation_not_sufficient_for_reachability` 形式化反例定理。
-- **100% 双盲语义审计覆盖**：全部 182 条目录条目（3,560 条登记定理）加上 `Foundations.Premises`
-  基础设施模块（12 条声明），共 3,572 条已审声明，均在
+- **100% 双盲语义审计覆盖**：全部 208 条目录条目（4,081 条登记定理）加上 `Foundations.Premises`
+  基础设施模块（12 条声明），共 4,093 条已审声明，均在
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)
   （英文版 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)）中持有当前、独立异构的双盲审查记录：
-  **118** 条 `verified_faithful`、**64** 条 `verified_with_caveats`、**0** 条 `needs_revision`、
-  **0** 条 `stale`。全部 64 条 `verified_with_caveats` 均具结构化 Schema v2 `caveats`，
+  **136** 条 `verified_faithful`、**72** 条 `verified_with_caveats`、**0** 条 `needs_revision`、
+  **0** 条 `stale`。全部 72 条 `verified_with_caveats` 均具结构化 Schema v2 `caveats`，
   7 条历史占位边界已全部升级为精确的 Schema v2 物理适用范围说明。按监听文件增量新鲜度规则，
-  监听文件未变动的条目沿用既有有效锚点，新增与受影响条目锚定至 `ab006f8` 与 `179303b` / `478690f`
-  （`v0.19.0` 两批退场提交；7 条历史适用边界的 Schema v2 细化锚定至 `7f8ee8e2`）；更早记录均直接链接至固定版本上游完整评审正文与适用边界说明
+  监听文件未变动的条目沿用既有有效锚点，新增、整合与新鲜度重审条目锚定至 `4b4dd0b`；更早记录均保留原有锚点并直接链接至固定版本上游完整评审正文与适用边界说明
   （[`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/zh-CN/SEMANTIC_AUDIT.md)）。
 
-物理理想化从不隐藏于散文：每个承载前提的结构体（`v0.19.0` 共 97 个前提结构体：42 个真实消费的
-`ModelAssumptions` 结构体与 55 个领域命名结构体，全部带非空见证，0 个无消费样板壳残留）都附同文件非空见证与
+物理理想化从不隐藏于散文：每个承载前提的结构体（当前代码树共 107 个前提结构体：54 个
+`ModelAssumptions` 结构体与 53 个领域命名结构体，全部带非空见证，0 个无消费样板壳残留）都附同文件非空见证与
 五点 `## ModelAssumptions` 文档串，汇编于
 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)
 （英文版 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)）。
@@ -220,13 +224,13 @@ FormalChem 拆分为两个信任模型与合并节奏各异的仓库，精准镜
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake 包名** | `chemlib` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.20.0"` |
+| **锁定版本** | `rev = "v0.21.0"` |
 | **Reservoir scope（未来）** | 一旦 `@FormalChem/chemlib` 被收录，`scope = "FormalChem"` 亦可解析 |
 
 > Reservoir 每日爬虫会收录满足以下条件的仓库：公开、非 fork、OSI 许可、根目录含
 > `lakefile.toml` 与 `lake-manifest.json`、且 GitHub stars ≥ 2。标签发布与下游使用不等待收录
 > ——在 [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib)
-> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.20.0"` 固定依赖，
+> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.21.0"` 固定依赖，
 并通过 [`scripts/get_cache.py`](scripts/get_cache.py) 复用预编译产物而无需从源码重建；
 `@FormalChem/chemlib` 仍待 Reservoir 爬虫收录。
 
@@ -239,7 +243,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.20.0"
+rev = "v0.21.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -251,7 +255,7 @@ name = "MyProject"
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.20.0"
+version = "0.21.0"
 ```
 
 ### 用法示例
@@ -316,7 +320,7 @@ import Chemlib.Kinetics.All
 [`catalog/ai_index.json`](catalog/ai_index.json)（由
 [`scripts/export_ai_index.py`](scripts/export_ai_index.py) 重新生成）逐条列出全部 proved 目录条目的
 导入模块、主定理、登记声明、前提结构体、推导深度与语义审计裁决。
-[`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) 为全部 182 条条目记录 L0–L3
+[`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) 为全部 208 条条目记录 L0–L3
 推导深度、主定理与文献出处。
 
 ---
@@ -327,7 +331,7 @@ import Chemlib.Kinetics.All
 git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build                         # 构建 215 个 Chemlib 模块，零警告
+lake build                         # 构建 241 个 Chemlib 模块，零警告
 bash scripts/check_examples.sh    # 类型检查 10 个端到端 Examples/ 证明
 lake lint                          # 经 Chemlib.LintAll 驱动 batteries/runLinter，零诊断
 
@@ -353,7 +357,7 @@ python3 -B scripts/self_test_ci.py
 无需 `FormalChem/FormalChem` 检出，但仍依赖本仓完整的本地 Git 历史。
 `lake build` 仅编译默认目标 `Chemlib`（含 `Chemlib.lean` 与全部 21 个领域 `All.lean` 聚合入口）。
 `lake lint` 驱动经单入口 `Chemlib.LintAll`（`scripts/Chemlib/LintAll.lean`）运行
-`batteries/runLinter`，该入口对全部 215 个模块恰好各导入一次；`check_repo.py` 强校验该入口
+`batteries/runLinter`，该入口对全部 241 个模块恰好各导入一次；`check_repo.py` 强校验该入口
 精确覆盖每个模块，零遗漏、零多余、零跨层导入。辅助库 `ChemlibLint` 不在 `defaultTargets` 中，
 故 `chemlib` 的下游消费者零额外构建开销。
 
@@ -364,9 +368,9 @@ python3 -B scripts/self_test_ci.py
 - [`GOVERNANCE.md`](GOVERNANCE.md) —— 角色、所有权与进入核心库的七项晋升标准。
 - [`DECISION_MAKING.md`](DECISION_MAKING.md) —— 决策分层、Audited Scientific Catalog 与 Full Lean Public API 两个稳定面、语义化版本（含 v1.0 前 MINOR/PATCH 规则与弃用别名）、验证模式与公理注册表政策。
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) —— 如何直接贡献或从开放平台晋升。
-- [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)（英文版 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)）—— 机器校验的双盲审计台账（覆盖 182 条目录 / 3,560 条登记定理 + 12 条 `Foundations.Premises` 声明），附完整适用边界说明、监听文件增量新鲜度锚点，并逐条链接至上游评审（[`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/zh-CN/SEMANTIC_AUDIT.md)）。
+- [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)（英文版 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)）—— 机器校验的双盲审计台账（覆盖 208 条目录 / 4,081 条登记定理 + 12 条 `Foundations.Premises` 声明，共 4,093 条已审声明），附完整适用边界说明、监听文件增量新鲜度锚点，并逐条链接至上游评审（[`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/zh-CN/SEMANTIC_AUDIT.md)）。
 - [`docs/zh-CN/API_MAP.md`](docs/zh-CN/API_MAP.md)（英文版 [`docs/API_MAP.md`](docs/API_MAP.md)）—— API Map 与领域导航指南：导入面、核心化学类型类、SI 单位层、证明自动化属性与战术、领域目录与可编译教程。
-- [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)（英文版 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)）—— 含非空见证的物理前提台账（97 个前提结构体）。
+- [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)（英文版 [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)）—— 含非空见证的物理前提台账（107 个前提结构体）。
 - [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) 与 [`catalog/ai_index.json`](catalog/ai_index.json) —— 推导深度与文献出处的结构化元数据，以及面向 AI 证明器的机器可读索引。
 
 ## 许可证

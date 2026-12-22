@@ -4,12 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.StatisticalMechanics.All
-import Chemlib.Foundations.UnitsBridge
+import Chemlib.Foundations.Units
 import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
+
+/-!
+# Canonical heat capacities and Gaussian chain elasticity
+-/
 
 namespace Examples.Canonical
 open Chemlib.StatisticalMechanics EnsembleCore.SummableEnsemble
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitsBridge
+open Chemlib.Foundations.Units
 open Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 
 noncomputable section

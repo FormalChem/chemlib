@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 import Chemlib.Meta.Attributes
 import Chemlib.Meta.Tactics
 import Chemlib.Meta.Positivity
-import Chemlib.Meta.PositivityExt
 import Chemlib.Meta.FunProp
 import Chemlib.Foundations.Units
 import Chemlib.Foundations.UnitSystems

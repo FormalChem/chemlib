@@ -167,7 +167,6 @@ def barrel_checks():
         foundations.mkdir()
         (foundations / "A.lean").write_text("")
         (foundations / "DimensionalLaws.lean").write_text("")
-        (foundations / "DimensionalLawsExt.lean").write_text("")
         assert repo.barrel_modules(foundations) == ["Chemlib.Foundations.A"]
         (foundations / "All.lean").write_text("import Chemlib.Foundations.A\n")
         repo.check_barrel(foundations)
@@ -513,10 +512,13 @@ def current_checks():
         head: {module: b"proof", dep: b"dep", audit.INFRA: b"premises", **config},
     }
 
-    def verify(rows, *, versions=None, working=None, ancestors=None):
+    def verify(rows, *, versions=None, working=None, ancestors=None, history=None,
+               existing_at=None, extra_decls=()):
         versions = versions or files_at
         working = working if working is not None else versions[head]
-        entries = {"A": dict(path=module, verified_declarations=[dict(declarations=[name])])}
+        decls = [name, *extra_decls]
+        entries = {"A": dict(path=module, verified_declarations=[dict(declarations=decls)])}
+        existing_at = existing_at or set()
 
         def read_blob(repo, rev, path):
             return versions[rev][path]
@@ -529,8 +531,9 @@ def current_checks():
         with (patch.object(audit, "import_graph", return_value=graph),
               patch.object(audit, "is_ancestor", is_ancestor),
               patch.object(audit, "blob", read_blob),
+              patch.object(audit, "path_exists_at", lambda repo, rev, p: (rev, p) in existing_at),
               patch.object(Path, "read_bytes", lambda p: working[str(p)])):
-            audit.check_current(rows, entries, graph=graph, infra_names=set())
+            audit.check_current(rows, entries, graph=graph, infra_names=set(), history=history)
 
     rows = {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": make_row("A")}
     verify(rows)
@@ -601,6 +604,101 @@ def current_checks():
     bad = make_row("A", auditors={"openai": "verified_with_caveats", "google": verdict})
     rejects("invalid joint verdict", verify,
             {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True), "A": bad})
+
+    # Retired entry lifecycle: valid retirement into a re-audited target, plus rejection paths.
+    carried_r = dict(record_id="SA-R-v1", audit_kind="catalog_entry", entry_id="R",
+                     module="Chemlib/Retired.lean",
+                     watched_files=["Chemlib/Retired.lean", "lake-manifest.json", "lean-toolchain"],
+                     audited_commit=carried_rev, scope="original", derived_status="fresh",
+                     supersedes=None, baseline_commit=audit.COMPACT_BASELINE,
+                     auditors={"openai": verdict, "google": verdict},
+                     verdict=verdict, audited_declarations_count=1,
+                     audited_declarations=["Chemlib.Retired.r"])
+    retired = dict(
+        record_id="SA-R-v2", audit_kind="retired_entry", entry_id="R",
+        retired_into="A", module="Chemlib/Retired.lean", watched_files=[],
+        audited_commit=post_rev, scope="retired into A", derived_status="fresh",
+        supersedes="SA-R-v1",
+        auditors={"claude_opus": "retired", "deepseek_flash": "retired"},
+        verdict="retired", caveats=[],
+        provenance={"generating_model_family": "openai", "independent_of_author": True,
+                    "review_commit": post_rev},
+        audited_declarations=[], audited_declarations_count=0,
+    )
+    target_a = make_row("A", carried=False, audited_declarations=[name, "Chemlib.A.r"],
+                        audited_declarations_count=2)
+    hist_re = {"R": {1: carried_r, 2: retired}, "A": {2: target_a}}
+    active_re = {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True),
+                 "A": target_a, "R": retired}
+    verify(active_re, history=hist_re, extra_decls=("Chemlib.A.r",))
+    rejects("missing retired history", verify, active_re, extra_decls=("Chemlib.A.r",))
+    rejects("retired_into target not re-audited", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True),
+             "A": make_row("A", carried=True, audited_declarations=[name, "Chemlib.A.r"],
+                           audited_declarations_count=2), "R": retired},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
+    rejects("invalid retired_into", verify, {**active_re, "R": dict(retired, retired_into="MISSING")},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
+    rejects("invalid joint verdict", verify,
+            {**active_re, "R": dict(retired, auditors={"claude_opus": "retired",
+                                                       "deepseek_flash": "verified_faithful"})},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
+    rejects("invalid watch set", verify,
+            {**active_re, "R": dict(retired, watched_files=["Chemlib/Retired.lean"])},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
+    rejects("verdict or declaration mismatch", verify,
+            {**active_re, "R": dict(retired, audited_declarations=["Chemlib.Retired.r"],
+                                    audited_declarations_count=1)},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
+    rejects("caveats disagree with verdict", verify,
+            {**active_re, "R": dict(retired, caveats=["leftover"])},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
+    # Module mismatch against predecessor record (attempting to name a fake nonexistent path).
+    rejects("retired module mismatch", verify,
+            {**active_re, "R": dict(retired, module="Chemlib/DummyNonexistent.lean")},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
+    # Historical module still exists in working tree, HEAD, or retirement commit.
+    still_in_tree = dict(carried_r, module="Chemlib/Foundations/Premises.lean")
+    rejects("retired module still exists", verify,
+            {**active_re, "R": dict(retired, module="Chemlib/Foundations/Premises.lean")},
+            history={**hist_re, "R": {1: still_in_tree, 2: dict(retired, module="Chemlib/Foundations/Premises.lean")}},
+            extra_decls=("Chemlib.A.r",))
+    rejects("retired module still exists", verify, active_re,
+            history=hist_re, existing_at={(head, "Chemlib/Retired.lean")},
+            extra_decls=("Chemlib.A.r",))
+    rejects("retired module still exists", verify, active_re,
+            history=hist_re, existing_at={(post_rev, "Chemlib/Retired.lean")},
+            extra_decls=("Chemlib.A.r",))
+    # Dropped declaration not preserved in target.
+    rejects("retired declaration not preserved", verify,
+            {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True),
+             "A": make_row("A", carried=False), "R": retired},
+            history=hist_re)
+    # Target audit predates retirement commit.
+    later_rev = "d" * 40
+    rank[later_rev] = 2
+    rank[head] = 3
+    rank["c" * 40] = 4
+    later_retired = dict(retired, audited_commit=later_rev,
+                         provenance={"generating_model_family": "openai",
+                                     "independent_of_author": True,
+                                     "review_commit": later_rev})
+    rejects("retired_into target audit predates retirement", verify,
+            {**active_re, "R": later_retired},
+            history={**hist_re, "R": {1: carried_r, 2: later_retired}},
+            extra_decls=("Chemlib.A.r",))
+    baseline_r = dict(record_id=audit.BASELINE_ID, audit_kind="baseline",
+                      baseline_commit=audit.COMPACT_BASELINE, archived_tag=audit.ARCHIVED_TAG,
+                      archived_ledger_sha256="0" * 64, carried_records_count=1)
+    assert audit.records(block(baseline_r) + block(carried_r) + block(retired))["R"]["verdict"] == "retired"
+    rejects("invalid retired_entry position", audit.records,
+            block(baseline_r) + block(dict(retired, record_id="SA-R-v1", supersedes=None)))
+    unretired = dict(carried_r, record_id="SA-R-v3", supersedes="SA-R-v2", audited_commit=post_rev,
+                     caveats=[], provenance={"author_kind": "human", "independent_of_author": True,
+                                             "review_commit": post_rev})
+    unretired.pop("baseline_commit")
+    rejects("invalid retired_entry position", audit.records,
+            block(baseline_r) + block(carried_r) + block(retired) + block(unretired))
 
 
 def migration_checks():
