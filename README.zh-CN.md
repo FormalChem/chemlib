@@ -125,7 +125,7 @@
   涵盖配分函数、平均能量、能量方差、自由能与热容；`BoltzmannGibbs` 与 `HarmonicOscillatorEnsemble` 同步增强。
 - **按需自动化与规范化引理**：`Chemlib.Meta.Automation` 需显式导入，提供 `chemlib_auto`
   战术；下游可按需导入单个模块或领域聚合入口，根模块 `Chemlib.lean` 重新导出全部 21 个领域聚合入口
-  与 `Chemlib.Foundations.DimensionalLaws`；`Chemlib.Meta.Positivity`
+  与 `Chemlib.Foundations.DimensionalLaws`、`Chemlib.Foundations.DimensionalLawsExt`；`Chemlib.Meta.Positivity`
   扩展至 **20** 条 `@[positivity]` 规则；`DimensionalLaws`、`ChemicalPotential`、`ArrheniusLaw`、
   `LangmuirIsotherm`、`IdealSolutionMixing`、`InterfaceKinetics`、`HenryLaw`、`ButlerVolmer`
   与 `NernstEquation` 导出 `@[simp]`、`@[chemlib_simp]` 与 `@[gcongr]` 引理。

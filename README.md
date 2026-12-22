@@ -167,7 +167,8 @@ Every figure below is reproducible from a clean checkout with the commands in
 - **On-demand automation and normalization lemmas**: `Chemlib.Meta.Automation` is imported
   explicitly and provides the `chemlib_auto` tactic; downstream code can import targeted
   modules or domain barrels directly, while the root module `Chemlib.lean` re-exports all 21
-  domain barrels together with `Chemlib.Foundations.DimensionalLaws`; `Chemlib.Meta.Positivity` now has
+  domain barrels together with `Chemlib.Foundations.DimensionalLaws` and
+  `Chemlib.Foundations.DimensionalLawsExt`; `Chemlib.Meta.Positivity` has
   **20** `@[positivity]` rules; `@[simp]`, `@[chemlib_simp]`, and `@[gcongr]` lemmas are
   exported across `DimensionalLaws`, `ChemicalPotential`, `ArrheniusLaw`, `LangmuirIsotherm`,
   `IdealSolutionMixing`, `InterfaceKinetics`, `HenryLaw`, `ButlerVolmer`, and

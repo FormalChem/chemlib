@@ -11,13 +11,14 @@ modules** under `Chemlib/`, composed of:
   which contains 10 modules.
 - **21 domain aggregate entry points**, one `All.lean` barrel per scientific domain
   (`Chemlib/<Domain>/All.lean`, including `Chemlib/Meta/All.lean`; `Foundations/All.lean`
-  intentionally excludes the cross-domain `DimensionalLaws` layer). The root module
-  [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
-  `Chemlib.Foundations.DimensionalLaws`.
+  intentionally excludes the cross-domain `DimensionalLaws` and `DimensionalLawsExt` modules).
+  The root module [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
+  `Chemlib.Foundations.DimensionalLaws` and `Chemlib.Foundations.DimensionalLawsExt`.
 - **1 shared infrastructure module**,
   [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations).
-- **9 `Chemlib/Meta/` modules**: 7 catalog entries and 2 support modules
-  (`Chemlib/Meta/DimEq.lean`, `Chemlib/Meta/SimpSets.lean`).
+- **2 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/DimEq.lean`,
+  `Chemlib/Meta/SimpSets.lean`; the remaining 7 `Chemlib/Meta/` modules are included in the
+  191 catalog-entry `.lean` files above, giving `191 + 21 + 1 + 2 = 215` modules).
 
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
