@@ -7,7 +7,26 @@ import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 import Chemlib.QuantumChemistry.PerturbationSeries
 
-/-! Reduced rotor matrix elements and the analytic Stark branch. -/
+/-!
+# Reduced rotor matrix elements and the analytic Stark branch
+
+## Physical scope
+
+- **Physical idealizations**: Rigid rotor with one reduced state per `J` multiplet, a
+  reduced dipole operator coupling adjacent `J` multiplets (`ΔJ = ±1`), the diagonal
+  Casimir operator `J(J + 1)`, and a linear Stark perturbation of a separated sector plus
+  scalar induced work.
+- **Validity regime**: Finite truncation `N` of rotational levels; nonzero transition
+  dipoles `d` for selection-rule statements, separated sector gaps `δ ≤ |gap i|`, symmetric
+  blocks, positive rotational constant `B` and energy scale `kT`, and field
+  `|F| * perturbationNorm < δ / 8` for analytic convergence.
+- **Failure modes**: Truncation-boundary effects, degenerate gaps, nonsymmetric blocks,
+  fields outside the convergence radius, and omitted induced work lie outside the stated
+  hypotheses.
+- **Regime-independent results**: `dipole_symmetric`, `casimir_identity`, `allowed_iff`,
+  `forbidden`, `branch_ratio`, `jet_coefficients`, `field_convergence`, `ground_gap` and
+  `linear_gap`.
+-/
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
 

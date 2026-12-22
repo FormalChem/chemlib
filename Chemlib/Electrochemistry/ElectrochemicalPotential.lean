@@ -8,7 +8,11 @@ import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Electrochemical potential, Galvani potential differences and Donnan equilibrium

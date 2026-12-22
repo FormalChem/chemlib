@@ -3,7 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Frozen-orbital Koopmans identities for removal and attachment

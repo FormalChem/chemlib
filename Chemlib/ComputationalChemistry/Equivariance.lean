@@ -13,7 +13,23 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
 
-/-! # Forces from rigid-motion invariant potentials -/
+/-!
+# Forces from rigid-motion invariant potentials
+
+## Physical scope
+
+- **Physical idealizations**: Classical particles in three Cartesian dimensions with a
+  potential `V` invariant under common translations and, optionally, `O(3)` or `SO(3)`
+  rotations; force is the negative Cartesian gradient of `V`.
+- **Validity regime**: Finite particle set `N` and `V` differentiable at the configuration
+  `r`; translation invariance gives zero net force, and rotational invariance gives the
+  corresponding torque balance.
+- **Failure modes**: Non-differentiable potentials, external fields breaking translation or
+  rotational invariance, and non-Euclidean configuration spaces lie outside the model.
+- **Regime-independent results**: `fderiv_eq_sum_dotProduct`, `force_translate`,
+  `force_orthogonal_equivariant`, `sum_force_eq_zero`, `sum_torque_eq_zero_of_SO3`,
+  `sum_torque_eq_zero_of_O3` and `harmonicPairPotential_witness`.
+-/
 
 noncomputable section
 

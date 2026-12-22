@@ -7,7 +7,26 @@ import Chemlib.Structure.ChemicalGraph
 import Chemlib.Structure.MolecularGraph
 import Chemlib.Structure.TetrahedralChirality
 
-/-! Bond multiplicity, composition and ordered tetrahedral sites on one graph. -/
+/-!
+# Bond multiplicity, composition and ordered tetrahedral sites on one graph
+
+## Physical scope
+
+- **Physical idealizations**: Finite labeled molecular graph with element labels, bond
+  orders, formal charges and optional four-coordinate tetrahedral stereocentre geometry;
+  connected organic skeletons with bond orders bounded by neutral valence, and tetrahedral
+  carbon with four monatomic substituents.
+- **Validity regime**: Finite vertex and edge sets with decidable adjacency; connected graph
+  for unsaturation and balance statements; bonded neighbor counts within neutral valence;
+  four-centre ligand injection enumerating all neighbors; nondegenerate tetrahedral
+  orientation for chirality statements.
+- **Failure modes**: Disconnected graphs, hypervalent or radical species outside the
+  neutral-valence bounds, missing stereocentre annotations (`none` does not assert
+  achirality), and planar or other coordination geometries lie outside the model.
+- **Regime-independent results**: `unsaturation`, `organicBalance`, `carbonHydrogens`,
+  `chargeConservation`, `duplicateLigands`, `oddRelabel`, `evenRelabel`, `methane` and
+  `bromochlorofluoromethane`.
+-/
 
 namespace Chemlib.Structure.MolecularCore
 

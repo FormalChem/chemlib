@@ -6,7 +6,9 @@ Authors: FormalChem Contributors
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Data.Finset.NatAntidiagonal
 import Mathlib.Data.Finset.Prod
-import Mathlib.Tactic
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # The microcanonical ensemble

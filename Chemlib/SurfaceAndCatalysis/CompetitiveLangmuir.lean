@@ -5,7 +5,9 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # Competitive Langmuir adsorption and separation selectivity

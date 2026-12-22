@@ -5,7 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Two-layer QM/MM energy partitioning

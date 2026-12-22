@@ -4,7 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Data.Nat.Dist
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Order.Prod.Lex.Basic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 
 /-!
 # Atomic term symbols, Russell–Saunders coupling and Hund's rules

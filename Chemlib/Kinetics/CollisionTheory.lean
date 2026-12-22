@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 import Chemlib.Kinetics.ArrheniusLaw
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Hard-sphere collision theory and the steric factor
@@ -21,11 +22,23 @@ tail above a nonnegative threshold. The steric factor compares observed and coll
 prefactors. It is at most one when the reactive cross section is bounded by the geometric cross
 section. The model excludes explicit orientational dynamics, long-range forces and resonances.
 
-## Scope
+## Physical scope
 
-Two distinct hard-sphere species in a dilute classical gas have a Maxwell–Boltzmann
-relative-speed distribution and a speed-independent cross section. Positive collision
-frequency assumes positive temperature, reduced mass, cross section and number densities.
+- **Physical idealizations**: Two distinct hard-sphere species in a dilute classical gas
+  with a Maxwell–Boltzmann relative-speed distribution, a speed-independent cross section,
+  and an independent exponential energy distribution along the reaction coordinate.
+- **Validity regime**: Positive temperature `T`, Boltzmann constant `k`, reduced mass `mu`,
+  cross section `sigma` and number densities; nonnegative threshold `Ea` for the exceedance
+  probability; steric factor at most one when the reactive cross section is bounded by the
+  geometric cross section.
+- **Failure modes**: Explicit orientational dynamics, long-range forces, resonances,
+  non-Maxwellian distributions and negative thresholds lie outside the model;
+  `stericFactor_of_arrhenius` requires a nonzero reference prefactor.
+- **Regime-independent results**: `meanRelativeSpeed_eq_closedForm`,
+  `meanRelativeSpeed_scaling`, `collisionFrequency_eq_density_mul_flux`,
+  `collisionFrequency_linear_in_density`, `rateCoefficient_strictMono_temperature`,
+  `reactionProbability_eq`, `thresholdRateCoefficient_eq`,
+  `stericFactor_le_one_of_crossSection_le` and `stericFactor_of_arrhenius`.
 -/
 
 namespace Chemlib.Kinetics.CollisionTheory

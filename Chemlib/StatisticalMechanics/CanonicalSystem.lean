@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.FinsetEnsemble
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -18,10 +20,11 @@ that records the thermodynamic observables of a canonical ensemble: inverse
 temperature, partition function, mean energy, energy variance, Helmholtz free
 energy, and constant-volume heat capacity, together with their defining laws.
 Generic fluctuation and thermodynamic identities are derived from the class,
-and three concrete carriers instantiate it: the summable discrete ensembles of
+and the concrete instances include the summable discrete ensembles of
 `EnsembleCore.SummableEnsemble`, the finite Boltzmann-Gibbs ensembles wrapped
 by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
-`FinsetCanonical`.
+`FinsetCanonical`. The harmonic mode requires positive spacing and inverse
+temperature for convergence of its infinite partition sum.
 
 ## ModelAssumptions
 
@@ -34,7 +37,7 @@ by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
 - **Physical idealizations**: States carry fixed energies and the canonical ensemble is defined
   at a single fixed volume; the variance of the total energy supplies the constant-volume heat
   capacity through the fluctuation-dissipation relation `C_V = β ^ 2 Var(E)`, and energies are
-  expressed either per particle or per mole without quantum or phase-coexistence corrections.
+  expressed either per particle or per mole. The harmonic mode has equally spaced levels.
 - **Validity regime**: The fluctuation identities `heatCapacity_nonneg`,
   `heatCapacityMolar_nonneg`, and `heatCapacityPerParticle_nonneg` hold for every real inverse
   temperature; the physical free-energy statements `freeEnergy_physical` and
@@ -52,8 +55,10 @@ by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
   `heatCapacityMolar_nonneg`, and `heatCapacityMolar_eq_mul_perParticle` hold for all real
   inverse temperatures and positive scaling constants; the concrete instances
   `SummableEnsemble`, `BoltzmannCanonical`, and `FinsetCanonical` satisfy the class laws for
-  every real inverse temperature, with `partitionZ_pos` and `energyVariance_nonneg` proved
-  directly from the nonempty state space.
+  every real inverse temperature (with `partitionZ_pos` and `energyVariance_nonneg` proved
+  directly from the nonempty state space), while `HarmonicCanonical` models a single quantum
+  harmonic oscillator restricted to positive level spacing `e > 0` and positive inverse
+  temperature `β > 0`.
 -/
 
 namespace Chemlib.StatisticalMechanics.CanonicalSystem
@@ -203,6 +208,61 @@ instance {α : Type*} : CanonicalEnsemble (FinsetCanonical α) where
   energyVariance_nonneg m := FinsetEnsemble.variance_nonneg m.nonempty m.β m.energy m.energy
   heatCapacity_eq := fun _ => rfl
   freeEnergy_eq := fun _ => rfl
+
+open Chemlib.Foundations.Premises HarmonicOscillatorEnsemble
+
+/-- A quantum harmonic mode, including its zero-point energy. -/
+structure HarmonicCanonical where
+  /-- Energy spacing between successive levels. -/
+  e : ℝ
+  /-- Inverse thermal energy. -/
+  β : ℝ
+  e_pos : 0 < e
+  β_pos : 0 < β
+
+theorem harmonicCanonical_nonempty : Nonempty HarmonicCanonical :=
+  ⟨⟨1, 1, one_pos, one_pos⟩⟩
+
+/-- Use per-particle spacing and the positive absolute temperature of the bath. -/
+def HarmonicCanonical.ofTemperature (k : BoltzmannConstant) (t : PositiveTemperature)
+    (e : ℝ) (he : 0 < e) : HarmonicCanonical :=
+  ⟨e, 1 / (k.kB * t.T), he, one_div_pos.mpr (mul_pos k.kB_pos t.T_pos)⟩
+
+instance : CanonicalEnsemble HarmonicCanonical where
+  invTemp m := m.β
+  partitionZ m := zpePartition (m.β * m.e)
+  meanEnergy m := zpeMeanEnergy m.e m.β
+  energyVariance m := m.e ^ 2 * Real.exp (m.β * m.e) / (Real.exp (m.β * m.e) - 1) ^ 2
+  freeEnergy m := -(1 / m.β) * Real.log (zpePartition (m.β * m.e))
+  heatCapacity m := singleModeHeatCapacity (m.β * m.e)
+  partitionZ_pos m := by
+    have hx := mul_pos m.β_pos m.e_pos
+    rw [zpePartition_eq_exp_mul_excitation hx]
+    exact mul_pos (Real.exp_pos _) (excitationPartition_pos hx)
+  energyVariance_nonneg m := div_nonneg (mul_nonneg (sq_nonneg _) (Real.exp_pos _).le)
+    (sq_nonneg _)
+  heatCapacity_eq m := by
+    unfold singleModeHeatCapacity
+    ring
+  freeEnergy_eq _ := rfl
+
+@[chemlib_simp] theorem HarmonicCanonical.partitionZ_eq (m : HarmonicCanonical) :
+    partitionZ m = zpePartition (m.β * m.e) := rfl
+
+/-- Mean energy splits into zero-point and thermal contributions. -/
+theorem HarmonicCanonical.meanEnergy_eq (m : HarmonicCanonical) :
+    meanEnergy m = m.e * (1 / 2 + meanOccupation (m.β * m.e)) :=
+  zpeMeanEnergy_eq m.e_pos m.β_pos
+
+@[chemlib_simp] theorem HarmonicCanonical.heatCapacity_eq (m : HarmonicCanonical) :
+    heatCapacity m = singleModeHeatCapacity (m.β * m.e) := rfl
+
+/-- The ground-state Boltzmann weight divided by the full partition sum. -/
+theorem HarmonicCanonical.groundProbability_eq (m : HarmonicCanonical) :
+    Real.exp (-(m.β * m.e) / 2) / partitionZ m = 1 - Real.exp (-(m.β * m.e)) := by
+  rw [m.partitionZ_eq, zpePartition_eq_exp_mul_excitation (mul_pos m.β_pos m.e_pos),
+    excitationPartition_eq (mul_pos m.β_pos m.e_pos), ← div_eq_mul_inv,
+    div_div_eq_mul_div, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
 end
 

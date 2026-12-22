@@ -31,11 +31,22 @@ coefficient and no mass transport is assumed; multistep mechanisms with a shifti
 rate-determining step, porous electrodes and bubble coverage are excluded, and the current is
 written in arbitrary units so that only dimensionless current ratios are used.
 
-## Scope
+## Physical scope
 
-A single electron transfers in one step with positive exchange current and `0 < alpha < 1`.
-For positive `F`, `R` and `T`, the anodic approximation applies as `f * η` tends to positive
-infinity. At equilibrium the two current branches cancel.
+- **Physical idealizations**: One-electron single-step Butler–Volmer kinetics with a
+  constant transfer coefficient `alpha` and exchange current `k0`; current is written in
+  arbitrary units so only dimensionless current ratios appear.
+- **Validity regime**: Positive exchange current and `F`, `R`, `T`; the anodic Tafel
+  approximation applies as `f * η` tends to positive infinity, and at equilibrium the two
+  current branches cancel. The reverse branch decreases strictly with overpotential when
+  `0 < alpha < 1`.
+- **Failure modes**: Multistep mechanisms with a shifting rate-determining step, mass
+  transport, porous electrodes, bubble coverage, and `alpha = 0` (degenerate slope) or
+  `alpha ≥ 1` lie outside the stated assumptions.
+- **Regime-independent results**: `bvCurrent_eq_forward_scaled`, `bvCurrent_ratio_tendsto_one`,
+  `reverse_branch_negligible`, `branches_intersect_at_zero`, `tafelLog_eq_affine`,
+  `tafelSlope_eq`, `tafelLine_decade_shift`, `tafelLine_decade_shift_iff`,
+  `exchangeCurrentFromIntercept_eq` and `tafelRelativeError_le`.
 -/
 
 namespace Chemlib.Electrochemistry.TafelKinetics

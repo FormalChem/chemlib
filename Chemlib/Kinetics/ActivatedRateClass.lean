@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.Electrochemistry.InterfaceKinetics
 
@@ -167,6 +168,80 @@ instance : ActivatedRateLaw ButlerVolmerAnodic where
     rw [neg_neg]
     congr 2
     ring
+
+open Chemlib.Foundations.Premises
+
+/-- Evaluate a law with a molar barrier at an absolute temperature. -/
+def molarRate {α : Type*} [ActivatedRateLaw α] (m : α) (r : GasConstant)
+    (t : PositiveTemperature) : ℝ := rate m (r.R * t.T)
+
+theorem molarRate_pos {α : Type*} [ActivatedRateLaw α] (m : α) (r : GasConstant)
+    (t : PositiveTemperature) : 0 < molarRate m r t :=
+  rate_pos m (mul_pos r.R_pos t.T_pos)
+
+@[chemlib_simp] theorem molarRate_eq_arrhenius (m : ArrheniusProcess) (r : GasConstant)
+    (t : PositiveTemperature) :
+    molarRate m r t = ArrheniusLaw.arrhenius m.A m.Ea r.R t.T :=
+  rate_eq_arrhenius m r.R t.T
+
+/-- The cathodic branch uses the same electrode parameters as the anodic branch. -/
+structure ButlerVolmerCathodic where
+  /-- Matching anodic branch, with anodic transfer coefficient α. -/
+  anodic : ButlerVolmerAnodic
+
+theorem butler_volmer_cathodic_nonempty : Nonempty ButlerVolmerCathodic :=
+  butler_volmer_anodic_nonempty.map ButlerVolmerCathodic.mk
+
+instance : ActivatedRateLaw ButlerVolmerCathodic where
+  prefactor m := m.anodic.k0
+  barrier m := (1 - m.anodic.α) * m.anodic.n * m.anodic.F * m.anodic.η
+  prefactor_pos m := m.anodic.k0_pos
+  rate m rt := bvReverse m.anodic.k0 m.anodic.α (m.anodic.n * m.anodic.F / rt) m.anodic.η
+  rate_eq m _ _ := by
+    unfold bvReverse
+    congr 2
+    ring
+
+@[chemlib_simp] theorem rate_eq_bvReverse (m : ButlerVolmerCathodic) (rt : ℝ) :
+    rate m rt =
+      bvReverse m.anodic.k0 m.anodic.α (m.anodic.n * m.anodic.F / rt) m.anodic.η := rfl
+
+/-- Detailed balance eliminates both the exchange rate and the transfer coefficient
+at positive thermal energy. -/
+theorem butlerVolmer_rate_ratio (m : ButlerVolmerAnodic) {rt : ℝ} (_hrt : 0 < rt) :
+    rate m rt / rate (ButlerVolmerCathodic.mk m) rt = Real.exp (m.n * m.F / rt * m.η) := by
+  change bvForward m.k0 m.α (m.n * m.F / rt) m.η /
+    bvReverse m.k0 m.α (m.n * m.F / rt) m.η = _
+  rw [bv_ratio, div_self m.k0_pos.ne', one_mul]
+
+/-- Electron transfer with fixed driving free energy and positive reorganization energy. -/
+structure MarcusElectronTransfer where
+  /-- Attempt rate. -/
+  A : ℝ
+  /-- Reorganization energy. -/
+  lam : ℝ
+  /-- Standard reaction free energy in the same units as the reorganization energy. -/
+  dG0 : ℝ
+  A_pos : 0 < A
+  lam_pos : 0 < lam
+
+theorem marcusElectronTransfer_nonempty : Nonempty MarcusElectronTransfer :=
+  ⟨⟨1, 1, 0, one_pos, one_pos⟩⟩
+
+instance : ActivatedRateLaw MarcusElectronTransfer where
+  prefactor := MarcusElectronTransfer.A
+  barrier m := Marcus.marcusBarrier m.lam m.dG0
+  prefactor_pos := MarcusElectronTransfer.A_pos
+  rate m rt := Marcus.marcusRate m.A m.lam rt m.dG0
+  rate_eq _ _ _ := rfl
+
+@[chemlib_simp] theorem rate_eq_marcusRate (m : MarcusElectronTransfer) (rt : ℝ) :
+    rate m rt = Marcus.marcusRate m.A m.lam rt m.dG0 := rfl
+
+/-- The activationless Marcus point is the unique driving energy attaining the prefactor. -/
+theorem MarcusElectronTransfer.rate_eq_prefactor_iff (m : MarcusElectronTransfer)
+    {rt : ℝ} (hrt : 0 < rt) : rate m rt = prefactor m ↔ m.dG0 = -m.lam :=
+  Marcus.marcusRate_eq_A_iff m.A_pos m.lam_pos hrt m.dG0
 
 end
 

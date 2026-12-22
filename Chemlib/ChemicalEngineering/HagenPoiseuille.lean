@@ -7,7 +7,14 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Hagen-Poiseuille flow in a circular tube
@@ -25,11 +32,20 @@ isothermal flow of a Newtonian fluid with constant viscosity and positive pressu
 tube length and radius; entrance effects, turbulence, compressibility and non-Newtonian rheology lie
 outside it.
 
-## Scope
+## Physical scope
 
-Steady, fully developed laminar flow in a circular tube assumes a Newtonian fluid with
-constant viscosity and no slip at the wall. The pressure drop, viscosity, length and radius
-are positive.
+- **Physical idealizations**: Steady, fully developed laminar flow of an incompressible
+  Newtonian fluid with constant viscosity in a circular tube, with no slip at the wall.
+- **Validity regime**: Positive pressure drop `dp`, viscosity `mu`, tube length `L` and radius
+  `R`; the axial velocity is continuous on the closed radial interval with finite gradient
+  on its interior, and the radial Stokes equation holds on `(0, R)`.
+- **Failure modes**: Turbulence, entrance effects, compressibility, non-Newtonian rheology
+  and nonpositive physical parameters lie outside the model; the wall shear closed form
+  requires `mu`, `L` and `R` nonzero.
+- **Regime-independent results**: `velocityProfile_eq_of_radialODE`,
+  `flowRate_eq_hagenPoiseuille`, `flowRate_quartic`, `flowRate_linear_in_pressure`,
+  `flowRate_strictMono_radius`, `meanVelocity_eq_closedForm`,
+  `meanVelocity_eq_half_centreline` and `wallShear_eq`.
 -/
 
 namespace Chemlib.ChemicalEngineering.HagenPoiseuille

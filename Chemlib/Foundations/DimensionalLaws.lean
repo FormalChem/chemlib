@@ -15,11 +15,24 @@ import Chemlib.Meta.Positivity
 /-!
 # Dimensional forms of scalar chemical laws
 
-## Scope
+## Physical scope
 
-Magnitudes use coherent SI units. The gas law assumes ideal behaviour, first-order decay
-uses a constant rate, and Henry's law applies in the dilute limit. Molar barriers use the
-gas constant and single-particle barriers use the Boltzmann constant.
+- **Physical idealizations**: Coherent SI dimensional quantities using
+  `Chemlib.Foundations.Units`; ideal gas law, Henry's law in the dilute limit, first-order
+  decay with constant rate, Arrhenius law with molar or particle barriers, Nernst potential
+  via `R T / F`, Langmuir adsorption and temperature-dependent Henry constant.
+- **Validity regime**: Positivity of physical constants where required (temperature, amount,
+  reference pressure, Avogadro constant); pressure–volume work equals `n R T` and unit
+  conversions preserve dimensional exponents.
+- **Failure modes**: Non-ideal gas behaviour, concentrated solutions outside Henry's law,
+  variable rate constants and dimensionally inconsistent quantities lie outside the model;
+  `idealGas_iff_molar` requires nonzero amount.
+- **Regime-independent results**: `idealGas_iff`, `idealGas_scale_amount`,
+  `idealGas_of_idealVapourAt`, `halfLife_iff`, `molarActivationRatio_eq_particle`,
+  `molarActivationRatio_eq_particleEnergy`, `langmuirCoverage_value`,
+  `langmuirAdsorbed_value`, `henryConstantQ_value`, `arrheniusRate_value`,
+  `thermalPotential_div_eq_nernstSlope`, `nernst_eq`, `nernstPotential_value` and
+  `nernstPotential_at_one`.
 -/
 
 namespace Chemlib.Foundations.DimensionalLaws

@@ -5,7 +5,11 @@ Authors: FormalChem Contributors
 -/
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Set.Card
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
 
 /-!
 # Burnside orbit counting for molecular substitution patterns

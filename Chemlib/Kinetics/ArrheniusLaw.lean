@@ -8,7 +8,14 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import Chemlib.StatisticalMechanics.Equipartition
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -25,11 +32,24 @@ change in curvature at `Ea / (2 * R)`. Curved Arrhenius plots arising from
 temperature-dependent pre-exponential factors or quantum tunneling lie outside
 the scope of these exact statements.
 
-## Scope
+## Physical scope
 
-The Arrhenius law uses a temperature-independent prefactor and activation energy.
-With positive prefactor, gas constant and absolute temperature, the rate increases with
-temperature for positive activation energy and decreases for negative activation energy.
+- **Physical idealizations**: Single elementary step with temperature-independent
+  pre-exponential factor `A` and activation energy `Ea`, `arrhenius A Ea R T =
+  A * exp (-(Ea / (R * T)))`; Boltzmann-threshold and Kramers harmonic-well escape
+  refinements use the same exponential barrier form.
+- **Validity regime**: Positive prefactor `A`, gas constant `R` and absolute temperature `T`;
+  positive `Ea` gives strict increase, strict convexity below `Ea / (2 * R)` and strict
+  concavity above it, and two-temperature data recover `Ea`.
+- **Failure modes**: Temperature-dependent prefactors, quantum tunneling, curved Arrhenius
+  plots, non-Boltzmann distributions and non-stationary escape lie outside the model;
+  nonpositive temperature or `R = 0` are excluded from the curvature and monotonicity
+  statements.
+- **Regime-independent results**: `arrhenius_eq_preExp_mul_exp`, `log_arrhenius`,
+  `arrhenius_two_temperatures`, `activationEnergy_recovered`, `arrhenius_lt_preExp`,
+  `arrhenius_zero_barrier`, `arrhenius_mono_prefactor`, `arrhenius_anti_barrier`,
+  `arrhenius_mono_temp`, `kramers_harmonic_escape_eq_arrhenius`,
+  `kramers_barrier_activation_energy` and `firstPrinciples_arrhenius_witness`.
 -/
 
 namespace Chemlib.Kinetics.ArrheniusLaw

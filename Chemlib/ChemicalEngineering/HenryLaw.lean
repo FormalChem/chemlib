@@ -8,7 +8,11 @@ import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.GibbsDuhem
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Henry's law for a dilute solute

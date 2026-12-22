@@ -23,6 +23,22 @@ For positive electrode and thermal parameters, `f = n F / (R T)` is an inverse v
 The physical range is `0 < alpha < 1`, although the factorization holds for all real
 coefficients. The logarithmic slopes use natural logarithms of current magnitudes.
 The limits describe charge-transfer control with fixed activities and no transport losses.
+
+## Physical scope
+
+- **Physical idealizations**: Single charge-transfer step at an electrode with a common
+  equilibrium barrier and Eyring prefactor, linear transition-state response to
+  overpotential, transfer coefficient `alpha`, and anodic-positive current density
+  `bvCurrent = bvForward - bvReverse`.
+- **Validity regime**: Positive electrode and thermal parameters give `f = n F / (R T) > 0`;
+  the physical range is `0 < alpha < 1`, with fixed activities and no transport losses.
+- **Failure modes**: Mass-transport limitation, multistep mechanisms, a changing transfer
+  coefficient and nonpositive `n`, `F`, `R`, `T` lie outside the model; strict monotonicity
+  requires `0 < alpha < 1` and positive exchange current and `f`.
+- **Regime-independent results**: `bv_ratio`, `bvCurrent_eq_zero_iff`,
+  `hasDerivAt_bvCurrent_zero` (small-signal conductance independent of `alpha`),
+  `bvEyringCurrent_eq`, `bv_barriers_eq_iff`, `bvCurrent_resistance` and the anodic and
+  cathodic logarithmic-slope limits.
 -/
 
 namespace Chemlib.Electrochemistry

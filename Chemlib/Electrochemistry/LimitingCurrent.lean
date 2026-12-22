@@ -29,6 +29,23 @@ nonpositive, strictly decreasing in `i`, and diverges to `-∞` as `i → i_lim�
 
 Reference: A. J. Bard and L. R. Faulkner, *Electrochemical Methods*, 2nd ed.
 (Wiley, 2001), Ch. 1.
+
+## Physical scope
+
+- **Physical idealizations**: Single electroactive species crossing a stagnant Nernst
+  diffusion layer of thickness `δ` between the electrode surface (`x = 0`, concentration
+  `cs`) and a well-stirred bulk (`x = δ`, concentration `cb`), with a supporting electrolyte
+  making migration and convection vanish.
+- **Validity regime**: Positive `n`, `F`, `D`, `δ` and `cb`; the Nernst–Planck flux reduces
+  to the Fickian flux and steady conservation makes it uniform, giving `i_lim = n F D cb / δ`
+  at surface depletion `cs = 0`.
+- **Failure modes**: Nonzero migration, convection, transient diffusion, multiple species and
+  currents above `i_lim` (negative surface concentration) lie outside the model; the
+  concentration overpotential is defined below `i_lim`.
+- **Regime-independent results**: `migration_vanishes`, `concentration_profile`, `flux_eq`,
+  `faraday_current`, `limitingCurrent_eq`, `le_limiting_iff_surface_nonneg`,
+  `isLUB_limitingCurrent`, `isGreatest_limitingCurrent`, `concentrationOverpotential_nonpos`,
+  `concentrationOverpotential_strictAntiOn` and `concentrationOverpotential_tendsto_atBot`.
 -/
 
 namespace Chemlib.Electrochemistry.LimitingCurrent

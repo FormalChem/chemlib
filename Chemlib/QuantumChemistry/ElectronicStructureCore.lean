@@ -8,7 +8,28 @@ import Chemlib.QuantumChemistry.BrillouinTheorem
 import Chemlib.QuantumChemistry.GaussianIntegrals
 import Chemlib.QuantumChemistry.PerturbationSeries
 
-/-! A real spin-orbital basis with an occupied/virtual partition. -/
+/-!
+# Finite spin-orbital electronic structure core
+
+A real spin-orbital basis with an occupied/virtual partition.
+
+## Physical scope
+
+- **Physical idealizations**: Finite real spin-orbital basis with `n` occupied and `m`
+  virtual orbitals; one- and two-electron integrals define a symmetric bilinear
+  many-electron Hamiltonian on the antisymmetric exterior-power state space, with
+  occupied–virtual orbital rotations and Brillouin stationarity.
+- **Validity regime**: Finite basis dimensions; symmetric `H` whose coupling equals the
+  Hermitian Fock matrix and an antisymmetrized ERI tensor; stationarity is equivalent to a
+  vanishing occupied–virtual Fock block, and compressed canonical perturbation theory requires
+  a nondegenerate spectral gap.
+- **Failure modes**: Non-stationary references, degenerate levels (zero gaps), truncated
+  bases violating the variational bound, and non-Hermitian effective Hamiltonians lie
+  outside the stated assumptions.
+- **Regime-independent results**: `stationary_iff_zero_block`, `rotation_response`,
+  `reference_coordinates`, `occupied_rotation`, `gaussian_entries`,
+  `canonical_corrections` and `twoOrbital`.
+-/
 
 namespace Chemlib.QuantumChemistry.ElectronicStructureCore
 

@@ -7,7 +7,10 @@ import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Einstein coefficients, stimulated emission and the Planck law

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "package": "chemlib",
   "entries_count": 182,
-  "declarations_count": 3542,
+  "declarations_count": 3560,
   "entries": [
     {
       "id": "CORE-META-01",
@@ -6308,7 +6308,11 @@
         "Chemlib.SurfaceAndCatalysis.IsothermClass.temkin_surface_nonempty",
         "Chemlib.SurfaceAndCatalysis.IsothermClass.mean_coverage_zero",
         "Chemlib.SurfaceAndCatalysis.IsothermClass.mean_coverage_monoOn",
-        "Chemlib.SurfaceAndCatalysis.IsothermClass.competitive_slice_nonempty"
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.competitive_slice_nonempty",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.dissociativeLangmuir_nonempty",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.DissociativeLangmuir.equilibrium",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.competitiveSpeciesTwo_nonempty",
+        "Chemlib.SurfaceAndCatalysis.IsothermClass.CompetitiveSpeciesTwo.background_lt_vacancy"
       ]
     },
     {
@@ -6335,7 +6339,12 @@
         "Chemlib.Kinetics.ActivatedRateClass.arrhenius_process_nonempty",
         "Chemlib.Kinetics.ActivatedRateClass.rate_eq_arrhenius",
         "Chemlib.Kinetics.ActivatedRateClass.interfacial_process_nonempty",
-        "Chemlib.Kinetics.ActivatedRateClass.butler_volmer_anodic_nonempty"
+        "Chemlib.Kinetics.ActivatedRateClass.butler_volmer_anodic_nonempty",
+        "Chemlib.Kinetics.ActivatedRateClass.molarRate_pos",
+        "Chemlib.Kinetics.ActivatedRateClass.butler_volmer_cathodic_nonempty",
+        "Chemlib.Kinetics.ActivatedRateClass.butlerVolmer_rate_ratio",
+        "Chemlib.Kinetics.ActivatedRateClass.marcusElectronTransfer_nonempty",
+        "Chemlib.Kinetics.ActivatedRateClass.MarcusElectronTransfer.rate_eq_prefactor_iff"
       ]
     },
     {
@@ -6350,7 +6359,8 @@
       "verdict": "verified_with_caveats",
       "caveats": [
         "The generic EquationOfState carrier admits arbitrary single-phase pressure laws without imposing global thermodynamic stability or a caloric equation of state; internalPressure_eq_zero_of_linear_in_temp checks pointwise temperature linearity at (T, V).",
-        "compressibilityFactor, isothermalSlope, isochoricSlope, and internalPressure are Lean-totalized at T = 0 or non-differentiable points, while the registered physical theorems guard T > 0, V > minVolume, and HasDerivAt."
+        "compressibilityFactor, isothermalSlope, isochoricSlope, and internalPressure are Lean-totalized at T = 0 or non-differentiable points, while the registered physical theorems guard T > 0, V > minVolume, and HasDerivAt; NobleAbelEOS.pressure_eq_vdw is an algebraic identity interpreted physically for b < V.",
+        "SecondVirialEOS is a truncated dilute-gas approximation admitting an arbitrary B : ℝ → ℝ without global stability or positive-pressure guarantees (V > 0 alone does not ensure p > 0); VanDerWaalsEOS.secondVirial divides by R * T and is interpreted physically for T > 0 with remainder identity requiring b < V."
       ],
       "premise_structures": [],
       "declarations": [
@@ -6363,7 +6373,13 @@
         "Chemlib.Thermodynamics.EquationOfStateClass.idealGas_compressibility_eq_one",
         "Chemlib.Thermodynamics.EquationOfStateClass.idealGas_internalPressure_eq_zero",
         "Chemlib.Thermodynamics.EquationOfStateClass.vdw_internalPressure_eq",
-        "Chemlib.Thermodynamics.EquationOfStateClass.vdw_critical_compressibility"
+        "Chemlib.Thermodynamics.EquationOfStateClass.vdw_critical_compressibility",
+        "Chemlib.Thermodynamics.EquationOfStateClass.nobleAbelEOS_nonempty",
+        "Chemlib.Thermodynamics.EquationOfStateClass.NobleAbelEOS.pressure_eq_vdw",
+        "Chemlib.Thermodynamics.EquationOfStateClass.NobleAbelEOS.ideal_lt_pressure",
+        "Chemlib.Thermodynamics.EquationOfStateClass.secondVirialEOS_nonempty",
+        "Chemlib.Thermodynamics.EquationOfStateClass.SecondVirialEOS.compressibility_eq",
+        "Chemlib.Thermodynamics.EquationOfStateClass.VanDerWaalsEOS.pressure_sub_secondVirial"
       ]
     },
     {
@@ -6377,8 +6393,9 @@
       "primary_theorem": "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacity_nonneg",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Fixed-volume classical canonical carrier: the fluctuation-dissipation relation heatCapacity = invTemp^2 * energyVariance and freeEnergy_eq are carrier axioms rather than derived from a microscopic Hamiltonian, and energy-unit normalization for per-particle vs molar heat capacities is supplied by the caller.",
-        "CanonicalEnsemble permits invTemp = 0 where freeEnergy_eq is Lean-totalized to 0; the physical free-energy and partition theorems explicitly guard 0 < invTemp or invTemp ≠ 0."
+        "Fixed-volume generic canonical carrier: the fluctuation-dissipation relation heatCapacity = invTemp^2 * energyVariance and freeEnergy_eq are carrier axioms rather than derived from a microscopic Hamiltonian, and energy-unit normalization for per-particle vs molar heat capacities is supplied by the caller.",
+        "CanonicalEnsemble permits invTemp = 0 where freeEnergy_eq is Lean-totalized to 0, while the physical free-energy and partition theorems explicitly guard 0 < invTemp or invTemp != 0.",
+        "HarmonicCanonical models a single equally spaced quantum harmonic oscillator with positive spacing e > 0 and positive inverse temperature beta > 0; HarmonicCanonical.ofTemperature assumes per-particle energy units consistent with BoltzmannConstant."
       ],
       "premise_structures": [],
       "declarations": [
@@ -6388,7 +6405,10 @@
         "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityPerParticle_nonneg",
         "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityMolar_nonneg",
         "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityMolar_eq_mul_perParticle",
-        "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityPerParticle_eq_div_sq"
+        "Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacityPerParticle_eq_div_sq",
+        "Chemlib.StatisticalMechanics.CanonicalSystem.harmonicCanonical_nonempty",
+        "Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical.meanEnergy_eq",
+        "Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical.groundProbability_eq"
       ]
     },
     {

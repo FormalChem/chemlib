@@ -4,8 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Structure.BurnsideOrbits
+import Mathlib.Algebra.Algebra.Defs
+import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.NormNum
 
 /-!
 # Polya enumeration theorem and cycle index polynomials

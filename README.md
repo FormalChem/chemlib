@@ -4,7 +4,7 @@
 
 `chemlib` is the stable, downward-closed foundation of the FormalChem project: a lean,
 reusable set of definitions and theorems spanning theoretical, physical, computational,
-and mathematical chemistry. All 182 catalog entries (3,542 registered theorems) and the
+and mathematical chemistry. All 182 catalog entries (3,560 registered theorems) and the
 shared `Chemlib.Foundations.Premises` infrastructure module (12 declarations) are
 kernel-checked by Lean and covered by independent dual-blind semantic reviews. It is
 built on `mathlib` and depends on nothing below it.
@@ -32,7 +32,7 @@ Every figure below is reproducible from a clean checkout with the commands in
 - **Mathlib/Physlib-style ergonomics**: `import Chemlib` re-exports all 21 domain `All.lean`
   barrels and both dimensional-law modules; a bilingual API Map
   ([English](docs/API_MAP.md) / [中文](docs/zh-CN/API_MAP.md)) covers import surfaces, core
-  typeclasses, SI units, proof automation, domains, and tutorials; nine compiled tutorials live
+  typeclasses, SI units, proof automation, domains, and tutorials; ten compiled tutorials live
   in [`Examples/`](Examples/); and `lake exe chemlib-cache get` / `lake exe chemlib-cache verify`
   wrap the prebuilt-cache download, verification, and installation workflow.
 - **Core chemistry typeclasses**: `AdsorptionIsotherm`, `ActivatedRateLaw`, `EquationOfState`,
@@ -68,8 +68,8 @@ Every figure below is reproducible from a clean checkout with the commands in
   barrels together with `Chemlib.Foundations.DimensionalLaws` and
   `Chemlib.Foundations.DimensionalLawsExt`.
 - **182 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**3,542 registered theorems**), plus the shared infrastructure module
-  `Chemlib.Foundations.Premises` (12 declarations) — **3,554 audited declarations** in total.
+  (**3,560 registered theorems**), plus the shared infrastructure module
+  `Chemlib.Foundations.Premises` (12 declarations) — **3,572 audited declarations** in total.
 - **No `sorry` and no axioms** beyond the three Lean/`mathlib` standard axioms
   `[propext, Classical.choice, Quot.sound]`, verified per declaration by
   [`scripts/verify_axioms.sh`](scripts/verify_axioms.sh); the full-library audit reports
@@ -147,7 +147,7 @@ Every figure below is reproducible from a clean checkout with the commands in
   thermodynamic derivative laws).
 - **Standalone package and AI-prover ergonomics**: the domain-independent pure tactic library
   `Chemlib.Meta.Tactics`; 21 domain aggregate entry points (e.g. `import Chemlib.Kinetics.All`);
-  nine runnable end-to-end proof examples in [`Examples/`](Examples/) checked in CI by
+  ten runnable end-to-end proof examples in [`Examples/`](Examples/) checked in CI by
   [`scripts/check_examples.sh`](scripts/check_examples.sh); structured per-entry metadata in
   [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) (L0–L3 derivation depth,
   primary theorem, and literature reference for all 182 entries); and a machine-readable
@@ -225,8 +225,8 @@ Every figure below is reproducible from a clean checkout with the commands in
     `ActivityCoefficients` witnesses, spin-1/2 ladder-basis and two-orbital Fock witnesses,
     and nontrivial `PetriNet` / `PlaceInvariants` / `OpenNetworks` / `WiringDiagrams`
     witnesses plus the formal `stateEquation_not_sufficient_for_reachability` counterexample.
-- **100% dual-blind semantic audit coverage**: all 182 catalog entries (3,542 registered
-  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 3,554
+- **100% dual-blind semantic audit coverage**: all 182 catalog entries (3,560 registered
+  theorems) plus the `Foundations.Premises` infrastructure module (12 declarations) — 3,572
   audited declarations in total — carry a current, independent heterogeneous dual-blind
   review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **118**
   `verified_faithful`, **64** `verified_with_caveats`, **0** `needs_revision`, and **0**
@@ -352,7 +352,7 @@ import Chemlib.Kinetics.All
 
 ### End-to-end examples
 
-Nine runnable, warning-free proof examples live in [`Examples/`](Examples/):
+Ten runnable, warning-free proof examples live in [`Examples/`](Examples/):
 
 - [`Examples/StoichiometryConservation.lean`](Examples/StoichiometryConservation.lean) — element
   conservation along compatibility classes of an open reaction network.
@@ -372,6 +372,9 @@ Nine runnable, warning-free proof examples live in [`Examples/`](Examples/):
   Arrhenius, interfacial, and Butler–Volmer rates through `ActivatedRateLaw`.
 - [`Examples/ThermodynamicsPhaseAndEOS.lean`](Examples/ThermodynamicsPhaseAndEOS.lean) — critical
   compressibility, Clausius–Clapeyron slope, and phase-equilibrium activities.
+- [`Examples/IntegratedChemistryPipeline.lean`](Examples/IntegratedChemistryPipeline.lean) —
+  hydrogen oxidation turnover at a gas-fed electrode combining equation-of-state, isotherm,
+  Butler–Volmer, Marcus, and canonical-ensemble carriers.
 
 Each example is type-checked with `lake env lean -DwarningAsError=true` by
 [`scripts/check_examples.sh`](scripts/check_examples.sh), which runs in CI.
@@ -393,7 +396,7 @@ git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # fetch prebuilt mathlib oleans
 lake build                         # builds the 215 Chemlib modules, zero warnings
-bash scripts/check_examples.sh    # type-checks the 9 end-to-end Examples/ proofs
+bash scripts/check_examples.sh    # type-checks the 10 end-to-end Examples/ proofs
 lake lint                          # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 
 # Reuse precompiled Chemlib oleans from the matching GitHub Release (optional):
@@ -434,7 +437,7 @@ extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part 
 - [`GOVERNANCE.md`](GOVERNANCE.md) — roles, ownership, and the seven promotion criteria into the core.
 - [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, the Audited Scientific Catalog and Full Lean Public API stability surfaces, semantic-versioning (including pre-1.0 MINOR/PATCH rules and deprecation aliases), verification modes, and the axiom registry policy.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute directly or promote from the open platform.
-- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (182 catalog entries / 3,542 registered theorems + 12 `Foundations.Premises` declarations), with full caveats, incremental watched-files freshness anchors, and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md); a lightweight Chinese overview is at [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md).
+- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (182 catalog entries / 3,560 registered theorems + 12 `Foundations.Premises` declarations), with full caveats, incremental watched-files freshness anchors, and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md); a lightweight Chinese overview is at [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md).
 - [`docs/API_MAP.md`](docs/API_MAP.md) (中文版 [`docs/zh-CN/API_MAP.md`](docs/zh-CN/API_MAP.md)) — the API map and domain navigation guide: import surfaces, core chemistry typeclasses, SI units, proof-automation attributes and tactics, domain directory, and compiled tutorials.
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses (97 premise structures), with a Chinese mirror at [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
 - [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) and [`catalog/ai_index.json`](catalog/ai_index.json) — structured derivation-depth/reference metadata and the machine-readable AI-prover index.

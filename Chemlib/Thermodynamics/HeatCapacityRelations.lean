@@ -18,6 +18,29 @@ Both differentiations of the pressure equation below use the same branch.
 
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Chapter 3.
+
+## Physical scope
+
+- **Physical idealizations**: Fixed-composition Helmholtz potential `F(T, V)` in
+  temperature–volume coordinates with a local volume branch `v(T, p)`; entropy
+  `S = -∂F/∂T`, pressure `p = -∂F/∂V`, internal energy `U = F + T S`, heat capacities
+  `cv` and `cp`, thermal expansion, isothermal and adiabatic compressibility, and the
+  ideal-gas Helmholtz potential.
+- **Validity regime**: Twice continuously differentiable Helmholtz potential; a local
+  `VolumeBranch` chart around the state; positive temperature, volume and isothermal
+  compressibility where stated, and positive `cv` for heat-capacity ratio statements.
+- **Failure modes**: Phase boundaries or branch points where the local volume chart fails,
+  nonsmooth potentials, negative volume or compressibility, and general non-ideal equations
+  of state away from the stated branch lie outside the model.
+- **Regime-independent results**: `entropy_volume_eq_pressure_temperature`,
+  `entropy_isobar_chainRule`, `pressure_implicit_partials`,
+  `isothermalCompressibility_eq_inverse_slope`,
+  `pressure_temperature_eq_expansion_div_compressibility`, `mayer_identity`,
+  `cv_eq_internalEnergy_partial`, `cv_eq_neg_temperature_mul_curvature`,
+  `thermal_stability_iff`, `mechanical_stability_iff`, `cv_le_cp`,
+  `one_le_heatCapacityRatio`, `one_lt_heatCapacityRatio`,
+  `cp_mul_adiabaticCompressibility`, `idealGas_pressure`, `idealGas_volumeBranch` and
+  `idealGas_cp_sub_cv`.
 -/
 
 namespace Chemlib.Thermodynamics.HeatCapacityRelations
