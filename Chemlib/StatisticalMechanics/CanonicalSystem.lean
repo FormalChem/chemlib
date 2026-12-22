@@ -55,8 +55,10 @@ temperature for convergence of its infinite partition sum.
   `heatCapacityMolar_nonneg`, and `heatCapacityMolar_eq_mul_perParticle` hold for all real
   inverse temperatures and positive scaling constants; the concrete instances
   `SummableEnsemble`, `BoltzmannCanonical`, and `FinsetCanonical` satisfy the class laws for
-  every real inverse temperature, with `partitionZ_pos` and `energyVariance_nonneg` proved
-  directly from the nonempty state space.
+  every real inverse temperature (with `partitionZ_pos` and `energyVariance_nonneg` proved
+  directly from the nonempty state space), while `HarmonicCanonical` models a single quantum
+  harmonic oscillator restricted to positive level spacing `e > 0` and positive inverse
+  temperature `β > 0`.
 -/
 
 namespace Chemlib.StatisticalMechanics.CanonicalSystem

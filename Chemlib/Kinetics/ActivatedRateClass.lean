@@ -206,8 +206,9 @@ instance : ActivatedRateLaw ButlerVolmerCathodic where
     rate m rt =
       bvReverse m.anodic.k0 m.anodic.α (m.anodic.n * m.anodic.F / rt) m.anodic.η := rfl
 
-/-- Detailed balance eliminates both the exchange rate and the transfer coefficient. -/
-theorem butlerVolmer_rate_ratio (m : ButlerVolmerAnodic) (rt : ℝ) :
+/-- Detailed balance eliminates both the exchange rate and the transfer coefficient
+at positive thermal energy. -/
+theorem butlerVolmer_rate_ratio (m : ButlerVolmerAnodic) {rt : ℝ} (_hrt : 0 < rt) :
     rate m rt / rate (ButlerVolmerCathodic.mk m) rt = Real.exp (m.n * m.F / rt * m.η) := by
   change bvForward m.k0 m.α (m.n * m.F / rt) m.η /
     bvReverse m.k0 m.α (m.n * m.F / rt) m.η = _

@@ -27,9 +27,10 @@ Waals, Noble–Abel and second virial pressure laws.
 - **Premise structure**: `class EquationOfState (α : Type*)` requires a nonnegative excluded molar
   volume `minVolume : α → ℝ` in `m³·mol⁻¹`, a strictly positive molar gas constant `gasConstant :
   α → ℝ` in `J·mol⁻¹·K⁻¹`, and a pressure `pressure : α → ℝ → ℝ → ℝ` in `Pa` evaluated at
-  temperature `T` in `K` and molar volume `V` in `m³·mol⁻¹`; the concrete carriers `IdealGasEOS`
-  and `VanDerWaalsEOS` additionally require positive `R` and `VanDerWaals.ModelAssumptions a b R`
-  respectively.
+  temperature `T` in `K` and molar volume `V` in `m³·mol⁻¹`; the concrete carriers `IdealGasEOS`,
+  `VanDerWaalsEOS`, `NobleAbelEOS`, and `SecondVirialEOS` add positive `R`,
+  `VanDerWaals.ModelAssumptions a b R`, positive excluded volume `b`, and a temperature-dependent
+  second virial coefficient `B` respectively.
 - **Physical idealizations**: A single homogeneous pure-fluid phase is described by one pressure
   law `p(T, V)`; the compressibility factor `Z = p V / (R T)`, the slopes `(∂p/∂V)_T` and
   `(∂p/∂T)_V`, and the thermodynamic internal pressure `(∂U/∂V)_T = T (∂p/∂T)_V - p` are derived
@@ -48,8 +49,9 @@ Waals, Noble–Abel and second virial pressure laws.
 - **Regime-independent results**: `internalPressure_eq_of_hasDerivAt`,
   `internalPressure_eq_zero_of_linear_in_temp`, and `isothermalSlope_eq_of_hasDerivAt` hold for all
   real `T` and `V` on the stated physical domain as soon as the corresponding `HasDerivAt`
-  hypothesis is supplied, and the ideal-gas and van der Waals carrier theorems hold for arbitrary
-  real `T` and `V` subject only to the stated positivity or criticality hypotheses.
+  hypothesis is supplied; the concrete carrier theorems (`idealGas_*`, `vdw_*`, `NobleAbelEOS.*`,
+  `SecondVirialEOS.*`, `VanDerWaalsEOS.pressure_sub_secondVirial`) hold on their stated
+  positivity, excluded-volume (`b < V`), or criticality hypotheses.
 -/
 
 namespace Chemlib.Thermodynamics.EquationOfStateClass
@@ -253,7 +255,7 @@ instance : EquationOfState SecondVirialEOS where
   gasConstant_pos m := m.R_pos
   pressure m T V := m.R * T / V * (1 + m.B T / V)
 
-/-- The reduced pressure retains the term linear in molar density. -/
+/-- The compressibility factor retains the term linear in molar density. -/
 theorem SecondVirialEOS.compressibility_eq (m : SecondVirialEOS) {T V : ℝ}
     (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 + m.B T / V := by
   change m.R * T / V * (1 + m.B T / V) * V / (m.R * T) = _

@@ -8,9 +8,12 @@ import Chemlib
 /-!
 # Hydrogen oxidation at an isothermal gas-fed electrode
 
-Hydrogen dissociates on equivalent sites. Assume only adsorbed atoms in the vibrational
-ground state undergo one-electron oxidation. At fixed temperature compare a symmetric
-Butler–Volmer branch with a Marcus model calibrated to the same exchange rate.
+Hydrogen dissociates on equivalent sites. Under a reduced mean-field factorization assuming
+equilibrium vibrational occupancy independent of site loading, direct substitution of the
+equation-of-state pressure into the Langmuir isotherm (without fugacity corrections), and
+consistent molar/per-particle thermal scales (`R = N_A * k_B`), only adsorbed atoms in the
+vibrational ground state undergo one-electron oxidation. At fixed temperature compare a
+symmetric Butler–Volmer branch with a Marcus model calibrated to the same exchange rate.
 All input quantities use SI magnitudes. The output is forward turnover per site in s⁻¹.
 -/
 

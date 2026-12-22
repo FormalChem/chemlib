@@ -25,9 +25,9 @@ import Mathlib.Data.Rat.Init
 
 ## Guarantees
 
-- **Behavior**: `dim_eq` proves the equality by `funext`, optional `simp` with
-  `chemlib_dim` and pointwise `Pi` lemmas, `zsmul`/`nsmul` normalization, and `ring`;
-  on failure it leaves the goal unchanged.
+- **Behavior**: `dim_eq` applies `funext _` and then attempts `simp` with `chemlib_dim`
+  and pointwise `Pi` lemmas, `zsmul`/`nsmul` normalization, and `ring`; if the goal is
+  not closed, it leaves the resulting pointwise residual goal for the caller.
 -/
 
 /-- Prove equalities between rational dimension exponent maps (`α → ℚ`) by unfolding
