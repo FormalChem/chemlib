@@ -3,7 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Kinetics.ActivatedRateClass
+import Chemlib.StatisticalMechanics.CanonicalSystem
+import Chemlib.SurfaceAndCatalysis.IsothermClass
+import Chemlib.Thermodynamics.EquationOfStateClass
 
 /-!
 # Hydrogen oxidation at an isothermal gas-fed electrode
@@ -20,7 +24,7 @@ All input quantities use SI magnitudes. The output is forward turnover per site 
 namespace Examples.IntegratedChemistryPipeline
 
 open Chemlib.Foundations.Premises Chemlib.Foundations.Units
-open Chemlib.Foundations.UnitsAdapters Chemlib.Foundations.UnitsBridge
+open Chemlib.Foundations.UnitSystems
 open Chemlib.Thermodynamics.EquationOfStateClass Chemlib.Kinetics.ActivatedRateClass
 open Chemlib.SurfaceAndCatalysis.IsothermClass Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Electrochemistry

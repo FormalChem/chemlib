@@ -5,12 +5,16 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Foundations.DimensionalLawsExt
+import Chemlib.Foundations.DimensionalLaws
+
+/-!
+# Critical compressibility, vapour pressure and phase equilibrium
+-/
 
 namespace Examples.ThermodynamicsPhaseAndEOS
 open Chemlib.Thermodynamics EquationOfStateClass PhaseCoexistence ClapeyronEquation
 open Chemlib.Thermodynamics.ChemicalPotential
-open Chemlib.Foundations.Units Chemlib.Foundations.DimensionalLawsExt
+open Chemlib.Foundations.Units Chemlib.Foundations.DimensionalLaws
 
 -- Compare the critical compressibility with the same ratio in physical units.
 example (m : VanDerWaalsEOS) {T V : ℝ} (hc : VanDerWaals.IsCritical m.a m.b m.R T V)
