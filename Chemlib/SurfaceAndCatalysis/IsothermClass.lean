@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
+import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Fractional coverage along an adsorption isotherm
@@ -15,6 +16,7 @@ import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 - **Pressure**: The target species has nonnegative pressure and vanishes at zero pressure.
 - **Normalization**: Coverage is the fraction of sites occupied by the target species.
 - **Site distribution**: The Temkin surface averages Langmuir sites over uniform heat rank.
+- **Dissociation**: A molecule occupies two sites, so the site odds scale as √(K p).
 - **Competition**: Background loading stays fixed. Vacancy includes sites occupied by competitors.
 -/
 
@@ -184,6 +186,72 @@ instance : AdsorptionIsotherm CompetitiveSlice where
       exact (LangmuirIsotherm.coverage_strictMonoOn m.K_pos).monotoneOn
     exact (coverage1_strictMono_pressure m.K_pos one_pos h).monotoneOn
   coverage_zero m := by simp [coverage1]
+
+/-- Dissociative adsorption of a diatomic molecule on two equivalent sites. -/
+structure DissociativeLangmuir where
+  /-- Equilibrium constant in inverse pressure units. -/
+  K : ℝ
+  K_pos : 0 < K
+
+theorem dissociativeLangmuir_nonempty : Nonempty DissociativeLangmuir := ⟨⟨1, one_pos⟩⟩
+
+instance : AdsorptionIsotherm DissociativeLangmuir where
+  coverage m p := LangmuirIsotherm.coverage 1 (Real.sqrt (m.K * p))
+  coverage_nonneg _ _ _ := coverage_nonneg (LangmuirSite.mk 1 one_pos) (Real.sqrt_nonneg _)
+  coverage_le_one _ _ _ := coverage_le_one (LangmuirSite.mk 1 one_pos) (Real.sqrt_nonneg _)
+  coverage_monoOn m := fun _ _ _ _ h =>
+    LangmuirIsotherm.coverage_mono_pressure zero_le_one (Real.sqrt_nonneg _)
+      (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left h m.K_pos.le))
+  coverage_zero m := by simp [LangmuirIsotherm.coverage_zero_pressure]
+
+@[chemlib_simp] theorem DissociativeLangmuir.coverage_eq (m : DissociativeLangmuir) (p : ℝ) :
+    coverage m p = LangmuirIsotherm.coverage 1 (Real.sqrt (m.K * p)) := rfl
+
+/-- The squared ratio of occupied to vacant sites equals the molecular loading. -/
+theorem DissociativeLangmuir.equilibrium (m : DissociativeLangmuir) {p : ℝ} (hp : 0 < p) :
+    (coverage m p / vacancy m p) ^ 2 = m.K * p := by
+  rw [vacancy, m.coverage_eq, LangmuirIsotherm.coverage_over_vacancy one_pos
+    (Real.sqrt_pos.mpr (mul_pos m.K_pos hp)), one_mul, Real.sq_sqrt (mul_pos m.K_pos hp).le]
+
+/-- Species two on a binary surface with species one held at fixed positive pressure. -/
+structure CompetitiveSpeciesTwo where
+  /-- Affinity of the background species. -/
+  K₁ : ℝ
+  /-- Affinity of the target species. -/
+  K₂ : ℝ
+  /-- Background partial pressure. -/
+  p₁ : ℝ
+  K₁_pos : 0 < K₁
+  K₂_pos : 0 < K₂
+  p₁_pos : 0 < p₁
+
+theorem competitiveSpeciesTwo_nonempty : Nonempty CompetitiveSpeciesTwo :=
+  ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
+
+instance : AdsorptionIsotherm CompetitiveSpeciesTwo where
+  coverage m := coverage2 m.K₁ m.K₂ m.p₁
+  coverage_nonneg m p hp := by
+    have := m.K₁_pos
+    have := m.K₂_pos
+    have := m.p₁_pos
+    unfold coverage2
+    positivity
+  coverage_le_one m p hp := by
+    have := m.K₁_pos
+    have := m.K₂_pos
+    have := m.p₁_pos
+    unfold coverage2
+    exact (div_le_one (by positivity)).mpr (le_add_of_nonneg_left (by positivity))
+  coverage_monoOn m := (coverage2_strictMono_pressure m.K₁_pos m.K₂_pos m.p₁_pos).monotoneOn
+  coverage_zero m := by simp [coverage2]
+
+@[chemlib_simp] theorem CompetitiveSpeciesTwo.coverage_eq (m : CompetitiveSpeciesTwo) (p : ℝ) :
+    coverage m p = coverage2 m.K₁ m.K₂ m.p₁ p := rfl
+
+/-- The complement of species two contains both species one and genuinely empty sites. -/
+theorem CompetitiveSpeciesTwo.background_lt_vacancy (m : CompetitiveSpeciesTwo) {p : ℝ}
+    (hp : 0 < p) : coverage1 m.K₁ m.K₂ m.p₁ p < vacancy m p :=
+  lt_sub_iff_add_lt.mpr (coverage_sum_lt_one m.K₁_pos m.K₂_pos m.p₁_pos hp)
 
 end
 

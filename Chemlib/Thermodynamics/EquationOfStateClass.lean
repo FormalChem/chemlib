@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.VanDerWaals
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Tactic.FieldSimp
@@ -17,8 +19,8 @@ This module introduces a carrier-parameterized `EquationOfState` typeclass that
 records the minimal data of a pure-fluid equation of state: an excluded molar
 volume, a positive molar gas constant, and a pressure function of temperature
 and molar volume. Generic observables (compressibility factor, isothermal and
-isochoric slopes, and internal pressure) are derived from the class, and two
-concrete carriers (`IdealGasEOS` and `VanDerWaalsEOS`) instantiate it.
+isochoric slopes, and internal pressure) are derived from the class, with ideal, van der
+Waals, Noble–Abel and second virial pressure laws.
 
 ## ModelAssumptions
 
@@ -34,9 +36,9 @@ concrete carriers (`IdealGasEOS` and `VanDerWaalsEOS`) instantiate it.
   without phase coexistence, critical fluctuations, or caloric data.
 - **Validity regime**: The generic statements use the physical domain `0 < T` and
   `minVolume m < V` (strictly positive molar volume above the excluded volume); derivative
-  statements additionally assume the relevant `HasDerivAt` hypothesis, and the concrete carriers
-  are restricted to `IdealGasEOS` (excluded volume zero) and `VanDerWaalsEOS` (excluded volume
-  `b` with `VanDerWaals.ModelAssumptions a b R`).
+  statements additionally assume the relevant `HasDerivAt` hypothesis, and both covolume laws
+  require `b < V`. The second virial approximation is intended for dilute gases. Its algebraic
+  domain `V > 0` alone does not guarantee positive pressure.
 - **Failure modes**: Outside `0 < T` or `minVolume m < V` the volume and gas-constant factors in
   `compressibilityFactor` may vanish or change sign, so `compressibilityFactor_pos_of_pressure_pos`,
   `compressibilityFactor_eq_one_iff`, and `pressure_eq_ideal_of_compressibility_eq_one` no longer
@@ -200,6 +202,77 @@ theorem vdw_critical_compressibility (m : VanDerWaalsEOS) {T V : ℝ}
     compressibilityFactor m T V = 3 / 8 := by
   unfold compressibilityFactor
   exact VanDerWaals.critical_compressibility m.assumptions hc
+
+open Chemlib.Foundations.Premises
+
+/-- Reuse the positive molar gas constant supplied by a thermal state. -/
+def IdealGasEOS.ofGasConstant (r : GasConstant) : IdealGasEOS := ⟨r.R, r.R_pos⟩
+
+@[chemlib_simp] theorem idealGas_pressure_ofGasConstant (r : GasConstant) (T V : ℝ) :
+    EquationOfState.pressure (IdealGasEOS.ofGasConstant r) T V = r.R * T / V := rfl
+
+/-- The Noble–Abel gas retains the excluded volume and neglects attraction. -/
+structure NobleAbelEOS extends GasConstant where
+  /-- Molar covolume. -/
+  b : ℝ
+  b_pos : 0 < b
+
+theorem nobleAbelEOS_nonempty : Nonempty NobleAbelEOS := ⟨⟨⟨1, one_pos⟩, 1, one_pos⟩⟩
+
+instance : EquationOfState NobleAbelEOS where
+  minVolume m := m.b
+  minVolume_nonneg m := m.b_pos.le
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := m.R * T / (V - m.b)
+
+/-- Setting the attraction coefficient to zero gives the covolume law. -/
+theorem NobleAbelEOS.pressure_eq_vdw (m : NobleAbelEOS) (T V : ℝ) :
+    EquationOfState.pressure m T V = VanDerWaals.pressure 0 m.b m.R T V := by
+  simp only [VanDerWaals.pressure, zero_div, sub_zero]
+  rfl
+
+/-- Excluding volume raises the pressure above the ideal value. -/
+theorem NobleAbelEOS.ideal_lt_pressure (m : NobleAbelEOS) {T V : ℝ}
+    (hT : 0 < T) (hV : m.b < V) :
+    EquationOfState.pressure (IdealGasEOS.ofGasConstant m.toGasConstant) T V <
+      EquationOfState.pressure m T V :=
+  div_lt_div_of_pos_left (mul_pos m.R_pos hT) (sub_pos.mpr hV) (sub_lt_self V m.b_pos)
+
+/-- The density virial expansion truncated after the second coefficient. -/
+structure SecondVirialEOS extends GasConstant where
+  /-- Temperature-dependent second virial coefficient in molar volume units. -/
+  B : ℝ → ℝ
+
+theorem secondVirialEOS_nonempty : Nonempty SecondVirialEOS := ⟨⟨⟨1, one_pos⟩, fun _ => 1⟩⟩
+
+instance : EquationOfState SecondVirialEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := m.R * T / V * (1 + m.B T / V)
+
+/-- The reduced pressure retains the term linear in molar density. -/
+theorem SecondVirialEOS.compressibility_eq (m : SecondVirialEOS) {T V : ℝ}
+    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 + m.B T / V := by
+  change m.R * T / V * (1 + m.B T / V) * V / (m.R * T) = _
+  field_simp [m.R_pos.ne']
+
+/-- The second virial coefficient predicted by the van der Waals model. -/
+def VanDerWaalsEOS.secondVirial (m : VanDerWaalsEOS) : SecondVirialEOS :=
+  ⟨⟨m.R, m.assumptions.gasConstant_pos⟩, fun T => m.b - m.a / (m.R * T)⟩
+
+/-- The exact pressure remainder quantifies the error of the density truncation. -/
+theorem VanDerWaalsEOS.pressure_sub_secondVirial (m : VanDerWaalsEOS) {T V : ℝ}
+    (hT : 0 < T) (hV : m.b < V) :
+    VanDerWaals.pressure m.a m.b m.R T V - EquationOfState.pressure m.secondVirial T V =
+      m.R * T * m.b ^ 2 / (V ^ 2 * (V - m.b)) := by
+  change m.R * T / (V - m.b) - m.a / V ^ 2 -
+    m.R * T / V * (1 + (m.b - m.a / (m.R * T)) / V) = _
+  have hv := m.assumptions.excludedVolume_pos.trans hV
+  field_simp [m.assumptions.gasConstant_pos.ne', (sub_pos.mpr hV).ne']
+  ring
 
 end
 
