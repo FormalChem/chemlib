@@ -42,18 +42,25 @@ namespace Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 
 /-- Energies are signed level labels relative to the closed-shell gap. -/
 structure ModelAssumptions where
+  /-- Vertex labels of the parent cluster. -/
   sites : Finset ℕ
+  /-- Parent vertices removed to form the cluster. -/
   holes : Finset ℕ
   parentSize : 4 ≤ sites.card
   removedFromParent : holes ⊆ sites
   sitesRemain : holes.card < sites.card
+  /-- Number of edges of the parent polyhedron. -/
   edges : ℕ
+  /-- Number of faces of the parent polyhedron. -/
   faces : ℕ
   euler : sites.card + faces = edges + 2
   incidence : 3 * faces = 2 * edges
+  /-- Index of the unique negative radial mode. -/
   singlet : ℕ
   singlet_mem : singlet ∈ sites
+  /-- Signed radial mode energy at each index. -/
   radial : ℕ → ℤ
+  /-- Signed energies of the two tangential modes at each index. -/
   tangent : Bool → ℕ → ℤ
   radialGround : ∀ i ∈ sites, radial i < 0 ↔ i = singlet
   paired : ∀ i ∈ sites, (tangent false i < 0 ∧ 0 < tangent true i) ∨
@@ -65,8 +72,10 @@ def skeletalPairs (m : ModelAssumptions) : ℕ :=
   (m.sites.filter (fun i => m.tangent false i < 0)).card +
   (m.sites.filter (fun i => m.tangent true i < 0)).card
 
+/-- Number of parent vertices remaining after removal. -/
 def vertexCount (m : ModelAssumptions) : ℕ := (m.sites \ m.holes).card
 
+/-- Electron count with six local pairs per remaining vertex plus the skeletal pairs. -/
 def metalValence (m : ModelAssumptions) : ℕ :=
   2 * (6 * vertexCount m + skeletalPairs m)
 
@@ -192,19 +201,26 @@ theorem hexaborate_counterexample :
 
 /-- Common labels identify orbitals (and atoms) across the two fragments. -/
 structure Fragment where
+  /-- Atom labels belonging to the fragment. -/
   vertices : Finset ℕ
+  /-- Labels of occupied orbitals in the fragment. -/
   occupied : Finset ℕ
 
+/-- Valence electron count with two electrons per occupied orbital. -/
 def Fragment.valence (f : Fragment) : ℕ := 2 * f.occupied.card
 
+/-- Combine fragments by counting shared atoms and occupied orbitals once. -/
 def Fragment.fuse (a b : Fragment) : Fragment :=
   ⟨a.vertices ∪ b.vertices, a.occupied ∪ b.occupied⟩
 
 /-- Local pairs use one metal slot, two-centre bonds use two. Optional additional
 delocalized interface modes include the extra pair of a 50-electron triangle. -/
 structure Interface (a b : Fragment) where
+  /-- Labels of local pairs using one metal slot each. -/
   localPairs : Finset ℕ
+  /-- Labels of two-centre bonds using two metal slots each. -/
   bonds : Finset ℕ
+  /-- Labels of additional delocalized interface modes. -/
   delocalized : Finset ℕ
   separateBonds : Disjoint localPairs bonds
   separateExtra : Disjoint (localPairs ∪ bonds) delocalized

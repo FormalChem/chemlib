@@ -30,15 +30,25 @@ noncomputable section
 
 namespace Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation
 
+/-- Orbital energies, interactions and geometric constraints for the perturbation model. -/
 structure ModelAssumptions where
+  /-- Energy of the highest occupied donor orbital. -/
   homo : ℝ
+  /-- Energy of the lowest unoccupied acceptor orbital. -/
   lumo : ℝ
+  /-- Coupling between the donor and acceptor frontier orbitals. -/
   coupling : ℝ
+  /-- Coefficient of the squared occupied-orbital overlap. -/
   penalty : ℝ
+  /-- Overlap between occupied orbitals on the two partners. -/
   occupiedOverlap : ℝ
+  /-- Charge assigned to the donor. -/
   donorCharge : ℝ
+  /-- Charge assigned to the acceptor. -/
   acceptorCharge : ℝ
+  /-- Dielectric factor screening the electrostatic interaction. -/
   dielectric : ℝ
+  /-- Separation between the donor and acceptor. -/
   distance : ℝ
   energy_order : homo < lumo
   penalty_nonneg : 0 ≤ penalty
@@ -47,8 +57,11 @@ structure ModelAssumptions where
 
 variable (M : ModelAssumptions)
 
+/-- Acceptor LUMO energy minus donor HOMO energy. -/
 def gap := M.lumo - M.homo
+/-- Repulsive energy due to overlap of occupied orbitals. -/
 def repulsion := M.penalty * M.occupiedOverlap ^ 2
+/-- Screened Coulomb interaction energy of the two charges. -/
 def electrostatic := M.donorCharge * M.acceptorCharge / (M.dielectric * M.distance)
 
 /-- Positive sign denotes an energy gain per electron. -/
@@ -97,6 +110,7 @@ theorem orbital_control_iff :
 
 /-- Splitting and downward shift for the exact two-state Hamiltonian. -/
 def splitting (g v : ℝ) := Real.sqrt (g ^ 2 + 4 * v ^ 2)
+/-- Half the increase in level splitting due to coupling. -/
 def lowering (g v : ℝ) := (splitting g v - g) / 2
 
 private theorem splitting_sq (g v : ℝ) :

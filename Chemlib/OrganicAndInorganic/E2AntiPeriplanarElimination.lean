@@ -36,15 +36,21 @@ open Real
 
 /-- Coefficients in the invariant channel and the two transverse channels. -/
 structure Orbital where
+  /-- Component unchanged by rotation about the bond axis. -/
   invariant : ℝ
+  /-- Transverse component along the x-axis. -/
   transverseX : ℝ
+  /-- Transverse component along the y-axis. -/
   transverseY : ℝ
 
+/-- Donor orbital with a unit transverse component at the given angle. -/
 def donor (angle : ℝ) : Orbital := ⟨1, cos angle, sin angle⟩
 
+/-- Acceptor orbital with invariant component s and reversed transverse amplitude p. -/
 def acceptor (s p angle : ℝ) : Orbital :=
   ⟨s, -p * cos angle, -p * sin angle⟩
 
+/-- Dot product of the donor and acceptor orbital components. -/
 def orbitalOverlap (d a : Orbital) : ℝ :=
   d.invariant * a.invariant + d.transverseX * a.transverseX + d.transverseY * a.transverseY
 
@@ -117,10 +123,12 @@ def frontAngle : Site → ℝ
   | .axial => 0
   | .equatorial => π - π / 3
 
+/-- Angular position of a site on the back carbon of the chair. -/
 def backAngle : Site → ℝ
   | .axial => π
   | .equatorial => π / 3
 
+/-- Signed angle from the front site to the back site. -/
 def chairDihedral (front back : Site) : ℝ := backAngle back - frontAngle front
 
 theorem chair_axial_dihedral : chairDihedral .axial .axial = π := by
@@ -156,6 +164,7 @@ inductive Geometry where
   | Z
   | E
 
+/-- The signs of the two side coordinates give the specified E or Z geometry. -/
 def sidesRealize (u v : ℝ) : Geometry → Prop
   | .Z => 0 < u * v
   | .E => u * v < 0
@@ -217,10 +226,12 @@ def frontRetainedAngle : PriorityLigand → ℝ
   | .ring => -(π - π / 3)
   | .exocyclic => frontAngle .equatorial
 
+/-- Angle of the retained priority ligand on the back carbon. -/
 def backRetainedAngle : PriorityLigand → ℝ
   | .ring => -(π / 3)
   | .exocyclic => backAngle .equatorial
 
+/-- The retained ligands yield geometry g after anti elimination from the chair. -/
 def chairProduct (front back : PriorityLigand) (g : Geometry) : Prop :=
   AntiProduct (sin (frontRetainedAngle front)) (sin (backRetainedAngle back)) g
 

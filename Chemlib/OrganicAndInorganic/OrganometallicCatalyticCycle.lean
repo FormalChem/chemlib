@@ -37,16 +37,22 @@ open scoped BigOperators Fin.CommRing
 
 variable {n : ℕ} [NeZero n]
 
+/-- Real values indexed by the n positions of the catalytic cycle. -/
 abbrev Profile (n : ℕ) := Rates (Fin n)
 
+/-- Net forward flux from position i to its successor. -/
 def flux (f b x : Profile n) (i : Fin n) : ℝ := f i * x i - b i * x (i + 1)
 
+/-- Rate of change at position i given by incoming minus outgoing flux. -/
 def velocity (f b x : Profile n) (i : Fin n) : ℝ := flux f b x (i - 1) - flux f b x i
 
+/-- Every catalyst concentration has zero rate of change. -/
 def Steady (f b x : Profile n) : Prop := ∀ i, velocity f b x i = 0
 
+/-- Total catalyst concentration across all positions. -/
 def total (x : Profile n) : ℝ := ∑ i, x i
 
+/-- Net flux through edge zero per unit of total catalyst concentration. -/
 def turnover (f b x : Profile n) : ℝ := flux f b x 0 / total x
 
 /-- At every vertex the steady equation equates the incoming and outgoing currents. -/
@@ -84,6 +90,7 @@ theorem turnover_eq_common_flux (f b x : Profile n) (hs : Steady f b x) (i : Fin
     turnover f b x = flux f b x i / total x := by
   rw [(steady_iff_common_flux _ _ _).mp hs i, turnover]
 
+/-- Product of the rates around the cycle. -/
 def rateProduct (f : Profile n) : ℝ := ∏ i, f i
 
 /-- Time contribution of the cut after `r` edges from root `i`: the product of
@@ -97,8 +104,10 @@ def pathWeight (f b : Profile n) (i r : Fin n) : ℝ :=
   (∏ j ∈ Finset.range r.val, b (i + (j : Fin n))) *
   ∏ j ∈ Finset.range (n - (r.val + 1)), f (i + ((r.val + 1 + j : ℕ) : Fin n))
 
+/-- Sum of path weights for root i. -/
 def rootWeight (f b : Profile n) (i : Fin n) : ℝ := ∑ r, pathWeight f b i r
 
+/-- Sum of the root weights over the cycle. -/
 def denominator (f b : Profile n) : ℝ := ∑ i, rootWeight f b i
 
 omit [NeZero n] in
@@ -218,8 +227,10 @@ theorem inconsistent_example :
     norm_num
   · norm_num [Fin.prod_univ_two]
 
+/-- Reverse rates scaled by the corresponding activity factors. -/
 def effectiveReverse (b q : Profile n) : Profile n := fun i => b i * q i
 
+/-- Reaction free energy from the activity product and equilibrium constant K. -/
 def reactionFreeEnergy (RT K : ℝ) (q : Profile n) : ℝ := RT * Real.log (rateProduct q / K)
 
 /-- The independently specified reaction free energy at the working activities
@@ -251,6 +262,7 @@ cycle. A−B is the step reaction free energy, including working activities. -/
 def pathSpan (A B : Profile n) (i : Fin n) (r : ℕ) : ℝ :=
   (∑ j ∈ Finset.range r, (A (i + (j : Fin n)) - B (i + (j : Fin n)))) + A (i + (r : Fin n))
 
+/-- Maximum path span over all starting positions and allowed path lengths. -/
 def energeticSpan (A B : Profile n) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun p : Fin n × Fin n => pathSpan A B p.1 p.2.val)
 

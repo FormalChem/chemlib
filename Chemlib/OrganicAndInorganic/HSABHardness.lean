@@ -32,17 +32,25 @@ namespace Chemlib.OrganicAndInorganic.HSABHardness
 
 noncomputable section
 
+/-- Parameters of a quadratic energy model for changes in electron number. -/
 structure Species where
+  /-- Energy at zero change in electron number. -/
   reference : ℝ
+  /-- Chemical potential at the reference electron number. -/
   mu : ℝ
+  /-- Chemical hardness, equal to half the energy curvature. -/
   eta : ℝ
 
+/-- Energy after a change of n electrons from the reference state. -/
 def energy (s : Species) (n : ℝ) : ℝ := s.reference + s.mu * n + s.eta * n ^ 2
 
+/-- Electronegativity, defined as the negative reference chemical potential. -/
 def chi (s : Species) : ℝ := -s.mu
 
+/-- Energy required to remove one electron. -/
 def ionization (s : Species) : ℝ := energy s (-1) - energy s 0
 
+/-- Energy released on adding one electron. -/
 def affinity (s : Species) : ℝ := energy s 0 - energy s 1
 
 private theorem energy_slope (s : Species) (n : ℝ) :
@@ -74,9 +82,11 @@ theorem pearson_hardness (s : Species) :
   unfold ionization affinity energy
   ring
 
+/-- Net energy change when q electrons move from b to a. -/
 def transferEnergy (a b : Species) (q : ℝ) : ℝ :=
   (energy a q - energy a 0) + (energy b (-q) - energy b 0)
 
+/-- Transfer minimizing the energy when the combined hardness is positive. -/
 def optimalTransfer (a b : Species) : ℝ :=
   (chi a - chi b) / (2 * (a.eta + b.eta))
 
@@ -197,6 +207,7 @@ theorem sanderson_equalization (a b : Species) (h : 0 < a.eta + b.eta) (q : ℝ)
     eq_div_iff (mul_ne_zero (by norm_num) h.ne')]
   constructor <;> intro heq <;> linarith only [heq]
 
+/-- Signed energy change at the optimal transfer. -/
 def stabilization (a b : Species) : ℝ := transferEnergy a b (optimalTransfer a b)
 
 theorem stabilization_energy (a b : Species) (h : 0 < a.eta + b.eta) :
