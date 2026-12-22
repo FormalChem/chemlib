@@ -198,6 +198,7 @@ def enzymeNetwork : Chemlib.Kinetics.ReactionNetwork (Fin 4) (Fin 3) (Fin 4) whe
 /-- Each elementary channel is paired with its reverse. -/
 def enzymeRev : Fin 4 → Fin 4 := ![1, 0, 3, 2]
 
+/-- Forward and reverse rate constants for substrate binding, then product release. -/
 def enzymeRates (k₁ km₁ k₂ km₂ : ℝ) : Chemlib.Kinetics.Rates (Fin 4) := ![k₁, km₁, k₂, km₂]
 
 /-- Forward and reverse fluxes for substrate binding (true) and product release (false). -/

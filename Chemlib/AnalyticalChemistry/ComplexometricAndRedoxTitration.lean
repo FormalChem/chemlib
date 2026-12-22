@@ -25,12 +25,19 @@ namespace Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 /-- Analytical totals of a metal and EDTA at fixed pH.
 The active ligand is the fully deprotonated part of the unbound pool. -/
 structure EDTAEquilibrium where
+  /-- Total concentration of free and complexed metal. -/
   metalTotal : ℝ
+  /-- Total concentration of free and complexed EDTA. -/
   ligandTotal : ℝ
+  /-- Free metal ion concentration. -/
   metal : ℝ
+  /-- Concentration of unbound EDTA across all protonation states. -/
   ligand : ℝ
+  /-- Concentration of fully deprotonated unbound EDTA. -/
   active : ℝ
+  /-- Concentration of the metal–EDTA complex. -/
   bound : ℝ
+  /-- Formation constant for binding of fully deprotonated EDTA to free metal. -/
   absoluteK : ℝ
   metal_pos : 0 < metal
   active_pos : 0 < active
@@ -121,10 +128,15 @@ theorem conversion_999_per_mille (m : EDTAEquilibrium)
 the same number n of electrons, so one A oxidized produces one B reduced.
 The common natural-log Nernst slope is s = R*T/(n*F). -/
 structure RedoxMixture (formalA formalB s : ℝ) where
+  /-- Concentration of oxidized analyte A. -/
   oxA : ℝ
+  /-- Concentration of reduced analyte A. -/
   redA : ℝ
+  /-- Concentration of oxidized titrant B. -/
   oxB : ℝ
+  /-- Concentration of reduced titrant B. -/
   redB : ℝ
+  /-- Equilibrium potential shared by the two redox couples. -/
   potential : ℝ
   oxA_pos : 0 < oxA
   redA_pos : 0 < redA
@@ -135,6 +147,7 @@ structure RedoxMixture (formalA formalB s : ℝ) where
 
 variable {formalA formalB s : ℝ}
 
+/-- At equivalence, the total concentrations of A and B are equal. -/
 def AtEquivalence (m : RedoxMixture formalA formalB s) : Prop :=
   m.oxA + m.redA = m.oxB + m.redB
 

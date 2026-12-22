@@ -33,7 +33,9 @@ open scoped Topology
 /-- The trajectory satisfies a constant-coefficient depletion law. Time zero is
 the initial sample, and reported measurements use nonnegative times. -/
 structure ModelAssumptions where
+  /-- First-order depletion rate constant. -/
   k : ℝ
+  /-- Analyte concentration as a function of time. -/
   c : ℝ → ℝ
   k_pos : 0 < k
   initial_nonneg : 0 ≤ c 0

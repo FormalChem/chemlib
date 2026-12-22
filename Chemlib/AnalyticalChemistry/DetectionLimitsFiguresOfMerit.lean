@@ -32,6 +32,7 @@ open MeasureTheory ProbabilityTheory Set
 
 noncomputable section
 
+/-- Blank-corrected signal divided by the noise standard deviation. -/
 def signalToNoise (response : ℝ → ℝ) (s c : ℝ) : ℝ :=
   (response c - response 0) / s
 
@@ -43,6 +44,7 @@ def limitAt (response : ℝ → ℝ) (s k : ℝ) : ℝ :=
 def analyticalSensitivity (response : ℝ → ℝ) (s : ℝ) : ℝ :=
   deriv (signalToNoise response s) 0
 
+/-- Noise standard deviation relative to the absolute blank-corrected signal. -/
 def relativeSignalSD (response : ℝ → ℝ) (s c : ℝ) : ℝ :=
   s / |response c - response 0|
 
@@ -125,6 +127,7 @@ section Replicates
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {n : ℕ} {X : Fin n → Ω → ℝ}
 
+/-- Pointwise arithmetic mean of the replicate measurements. -/
 def replicateMean (X : Fin n → Ω → ℝ) : Ω → ℝ :=
   fun ω => (n : ℝ)⁻¹ * (∑ i, X i) ω
 

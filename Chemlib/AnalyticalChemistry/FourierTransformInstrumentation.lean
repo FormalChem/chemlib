@@ -50,9 +50,11 @@ variable {N : ℕ} [NeZero N]
 /-- Finite probability law for centered errors. Diagonal covariance is the exact
 second-moment consequence of pairwise independence used by the decoder. -/
 structure ReadNoise (N : ℕ) (Ω : Type*) [Fintype Ω] (v : ℝ) where
+  /-- Probability mass of each noise outcome. -/
   mass : Ω → ℝ
   nonneg : ∀ s, 0 ≤ mass s
   total : ∑ s, mass s = 1
+  /-- Complex read error for each index and noise outcome. -/
   error : ZMod N → Ω → ℂ
   centered : ∀ j, ∑ s, (mass s : ℂ) * error j s = 0
   diagonal : ∀ i j, ∑ s, (mass s : ℂ) * (error i s * conj (error j s)) =
