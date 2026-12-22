@@ -3,13 +3,13 @@
 > 英文台账：[`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)
 
 <!-- generated:coverage:begin -->
-本台账记录 `FormalChem/chemlib` 全部 **175 条 proved 目录条目**（3,338 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
+本台账记录 `FormalChem/chemlib` 全部 **182 条 proved 目录条目**（3,542 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计结果。
 
 ## 覆盖摘要
 
-- **已审目录条目**：**175 / 175（100%）**——**115** 条 `verified_faithful`、**60** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**182 / 182（100%）**——**118** 条 `verified_faithful`、**64** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**3,350**（3,338 条目录定理 + 12 条共享基础前提声明）
+- **已审声明总数**：**3,554**（3,542 条目录定理 + 12 条共享基础前提声明）
 <!-- generated:coverage:end -->
 
 ## 历史归档
@@ -23,6 +23,6 @@
 
 ## 审计方法
 
-英文台账以 `SA-BASELINE-COMPACT-v1` 锚定上述压缩基线，并保留 176 条当前有效审计记录（175 条 proved 目录条目与 `Chemlib.Foundations.Premises` 基础设施模块）。每条结转记录保留原始标识、审计提交、结论、审计员、声明清单以及已有的 caveats 与 provenance，不补造缺失字段；其 `watched_files` 按当前传递导入图重新计算。基线之后新增或更新的记录必须提供完整 provenance、两位来自不同模型族的独立审计员以及独立审查提交。
+英文台账以 `SA-BASELINE-COMPACT-v1` 锚定上述压缩基线，并结转 176 条历史有效审计记录（175 条 proved 目录条目与 `Chemlib.Foundations.Premises` 基础设施模块）；基线之后新增与复审记录按版本链顺序追加于其后。每条结转记录保留原始标识、审计提交、结论、审计员、声明清单以及已有的 caveats 与 provenance，不补造缺失字段；其 `watched_files` 按当前传递导入图重新计算。基线之后新增或更新的记录必须提供完整 provenance、两位来自不同模型族的独立审计员以及独立审查提交。
 
 `scripts/audit.py` 逐条对照归档台账校验结转记录的字段与摘要，并强制校验目录覆盖、声明清单、watched_files 完整性及前向工具链迁移记录。`scripts/check_repo.py` 另行校验 `lakefile.toml` 结构契约、根模块与全部领域聚合模块的导入完整性以及公共文件规范。

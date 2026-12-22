@@ -257,9 +257,10 @@ theorem limitingCurrent_hasDerivAt_thickness (hδ : δ ≠ 0) :
   rw [hfun, show -(n * F * D * cb) / δ ^ 2 = n * F * D * cb * (-(δ ^ 2)⁻¹) by ring]
   exact (hasDerivAt_inv hδ).const_mul (n * F * D * cb)
 
-/-- The two overpotential forms agree through the surface-concentration relation. -/
+/-- The two overpotential forms agree through the surface-concentration relation at
+positive surface concentration. -/
 theorem concentrationOverpotential_eq_surface (hn : 0 < n) (hF : 0 < F) (hD : 0 < D)
-    (hδ : 0 < δ) (hcb : 0 < cb) :
+    (hδ : 0 < δ) (hcb : 0 < cb) (_hcs : 0 < cs) :
     concentrationOverpotential R T n F D δ cb (current n F D δ cs cb)
       = overpotential R T n F cs cb := by
   have hco := coeff_pos hn hF hD hδ

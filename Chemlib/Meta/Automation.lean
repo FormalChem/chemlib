@@ -6,6 +6,8 @@ Authors: FormalChem Contributors
 import Chemlib.Meta.Attributes
 import Chemlib.Meta.Tactics
 import Chemlib.Meta.Positivity
+import Chemlib.Meta.PositivityExt
+import Chemlib.Meta.FunProp
 import Chemlib.Foundations.Units
 import Chemlib.Foundations.UnitSystems
 import Chemlib.Foundations.DimensionalLaws
@@ -39,11 +41,12 @@ open Chemlib.Foundations.DimensionalLaws Chemlib.StatisticalMechanics.EnsembleCo
 open Chemlib.ChemicalEngineering.HenryLaw Chemlib.Kinetics.ArrheniusLaw
 open Chemlib.Electrochemistry.InterfaceKinetics
 
-/-- Try dimensional equality, sign inference, then the chemical simplification rules. -/
+/-- Try dimensions, signs, function properties and chemical simplification in order. -/
 syntax (name := chemlibAuto) "chemlib_auto" : tactic
 
 macro_rules
-  | `(tactic| chemlib_auto) => `(tactic| first | dim_eq | positivity | simp only [chemlib_simp])
+  | `(tactic| chemlib_auto) =>
+    `(tactic| first | dim_eq | positivity | fun_prop | simp only [chemlib_simp])
 
 /-- Converting a positive Henry constant to another pressure unit preserves its sign. -/
 theorem scaledHenryConstant_pos (u : UnitScale) {p : ℝ} (hp : 0 < p) (T gas liq : ℝ) :
@@ -72,5 +75,13 @@ theorem weightedActivatedRate_pos {ι : Type*} {β : ℝ} (E : SummableEnsemble 
 /-- With both barriers zero the combined rate equals the initial prefactor. -/
 theorem activatedArrhenius_zero_barriers (A R T : ℝ) :
     activatedRate (arrhenius A 0 R T) 0 (R * T) = A := by chemlib_auto
+
+/-- Positive absolute temperature gives positive thermal energy. -/
+theorem thermal_energy_pos {T : Quantity (base .temperature)} (hT : 0 < T) :
+    0 < thermalEnergy T := by chemlib_auto
+
+/-- Varying the activation barrier continuously changes the rate at fixed temperature. -/
+theorem continuous_barrier_rate (A R T : ℝ) :
+    Continuous (fun E : ℝ => arrhenius A E R T) := by chemlib_auto
 
 end Chemlib.Meta.Automation

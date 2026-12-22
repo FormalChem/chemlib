@@ -1,0 +1,302 @@
+# Chemlib API 地图与领域导航指南
+
+本指南是在 Lean 中使用 `chemlib` 的入口。它列出全部导入入口、核心化学类型类、SI 单位层、
+证明自动化属性与策略、完整领域目录，以及已编译的教程。下文所有模块名、导入路径、声明名与
+策略名均直接取自源码树。
+
+本指南的英文版本见 [docs/API_MAP.md](../API_MAP.md)。
+
+## 1. 快速导入指南
+
+### 一次导入全部内容
+
+```lean
+import Chemlib
+```
+
+根入口重新导出全部领域汇总模块，以及跨领域的量纲定律层
+（`Chemlib.Foundations.DimensionalLaws` 与 `Chemlib.Foundations.DimensionalLawsExt`）。
+
+### 按领域导入
+
+每个领域提供一个 `All` 汇总模块，按需导入即可：
+
+```lean
+import Chemlib.Thermodynamics.All
+import Chemlib.Kinetics.All
+import Chemlib.Meta.All
+```
+
+二十一个汇总模块如下：
+
+| 导入路径 | 范围 |
+| --- | --- |
+| `Chemlib.AnalyticalChemistry.All` | 分析化学 |
+| `Chemlib.Biochemistry.All` | 生物化学 |
+| `Chemlib.ChemicalEngineering.All` | 化学工程 |
+| `Chemlib.Composition.All` | 反应网络的组合结构 |
+| `Chemlib.ComputationalChemistry.All` | 计算化学 |
+| `Chemlib.Dynamics.All` | 动力系统 |
+| `Chemlib.Electrochemistry.All` | 电化学 |
+| `Chemlib.EnvironmentalAndGeochemistry.All` | 环境与地球化学 |
+| `Chemlib.Foundations.All` | 数学基础与 SI 单位 |
+| `Chemlib.Kinetics.All` | 化学动力学 |
+| `Chemlib.MaterialsAndSolidState.All` | 材料与固体化学 |
+| `Chemlib.NuclearAndRadiochemistry.All` | 核化学与放射化学 |
+| `Chemlib.OrganicAndInorganic.All` | 有机与无机化学 |
+| `Chemlib.PolymerAndSoftMatter.All` | 高分子与软物质 |
+| `Chemlib.QuantumChemistry.All` | 量子化学 |
+| `Chemlib.SpectroscopyAndPhotochemistry.All` | 光谱与光化学 |
+| `Chemlib.StatisticalMechanics.All` | 统计力学 |
+| `Chemlib.Structure.All` | 分子结构与图论 |
+| `Chemlib.SurfaceAndCatalysis.All` | 表面与催化 |
+| `Chemlib.Thermodynamics.All` | 热力学 |
+| `Chemlib.Meta.All` | 证明自动化 |
+
+`Chemlib.Foundations.All` 有意**不包含**两个跨领域模块
+`Chemlib.Foundations.DimensionalLaws` 与 `Chemlib.Foundations.DimensionalLawsExt`，
+以保持 `Foundations` 汇总模块不依赖任何化学领域。需要标量定律的量纲形式时请显式导入这两个
+模块（或导入根模块 `Chemlib`，它会一并引入）。
+
+### 导入单个模块
+
+需要最轻量的依赖时，直接导入单个模块：
+
+```lean
+import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+import Chemlib.Foundations.Units
+```
+
+## 2. 核心化学类型类
+
+四个以载体参数化的类型类把各自的模型族统一到同一接口之下。每个类型类固定一个模型的最小
+数据，一次性证明通用定理，再由若干具名载体实例化，从而继承全部通用结论。
+
+| 类型类 | 模块 | 载体数据 | 实例 |
+| --- | --- | --- | --- |
+| `AdsorptionIsotherm` | `Chemlib.SurfaceAndCatalysis.IsothermClass` | `coverage : α → ℝ → ℝ`，以及非负性、单位上界、单调性与零压定律 | `LangmuirSite`、`TemkinSurface`、`CompetitiveSlice` |
+| `ActivatedRateLaw` | `Chemlib.Kinetics.ActivatedRateClass` | `prefactor`、`barrier`、`rate`，以及正前因子与 Boltzmann 因子定律 `rate_eq` | `ArrheniusProcess`、`InterfacialProcess`、`ButlerVolmerAnodic` |
+| `EquationOfState` | `Chemlib.Thermodynamics.EquationOfStateClass` | `minVolume`、`gasConstant`、`pressure`，以及非负排除体积与正气相常数 | `IdealGasEOS`、`VanDerWaalsEOS` |
+| `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalSystem` | `invTemp`、`partitionZ`、`meanEnergy`、`energyVariance`、`freeEnergy`、`heatCapacity`，以及 `partitionZ_pos`、`energyVariance_nonneg`、`heatCapacity_eq`、`freeEnergy_eq` | `EnsembleCore.SummableEnsemble`、`BoltzmannCanonical`、`FinsetCanonical` |
+
+### `AdsorptionIsotherm`
+
+通用结论包括 `vacancy_nonneg`、`vacancy_le_one`、`vacancy_antiOn`、
+`coverage_add_vacancy`、`coverage_mem_Icc` 与 `coverage_le_of_le`。
+
+```lean
+import Chemlib.SurfaceAndCatalysis.IsothermClass
+open Chemlib.SurfaceAndCatalysis.IsothermClass AdsorptionIsotherm
+
+-- 在任意载体上，占据分数与空位分数之和为 1。
+example (m : TemkinSurface) (p : ℝ) : coverage m p + vacancy m p = 1 :=
+  coverage_add_vacancy m p
+```
+
+### `ActivatedRateLaw`
+
+通用结论包括 `rate_pos`、`log_rate_eq`、`rate_eq_prefactor_of_barrier_zero`、
+`rate_le_prefactor_of_barrier_nonneg`、`rate_strictMonoOn_of_barrier_pos`、
+`rate_strictAntiOn_of_barrier_neg` 与 `rate_ratio_eq_exp`。
+
+```lean
+import Chemlib.Kinetics.ActivatedRateClass
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+-- 在正热能下，每个活化过程的速率均为正。
+example (m : ArrheniusProcess) {rt : ℝ} (hrt : 0 < rt) : 0 < rate m rt :=
+  rate_pos m hrt
+```
+
+### `EquationOfState`
+
+派生观测量为 `compressibilityFactor`、`isothermalSlope`、`isochoricSlope` 与
+`internalPressure`。通用结论包括 `compressibilityFactor_eq_one_iff`、
+`pressure_eq_ideal_of_compressibility_eq_one`、`internalPressure_eq_of_hasDerivAt`、
+`internalPressure_eq_zero_of_linear_in_temp`，以及载体定理
+`idealGas_internalPressure_eq_zero`、`vdw_internalPressure_eq` 与
+`vdw_critical_compressibility`（普适值 `3 / 8`）。
+
+```lean
+import Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+-- van der Waals 内压等于引力项 a / V²。
+example (m : VanDerWaalsEOS) {T V : ℝ} (hT : 0 < T) (hV : m.b < V) :
+    internalPressure m T V = m.a / V ^ 2 :=
+  vdw_internalPressure_eq m hT hV
+```
+
+### `CanonicalEnsemble`
+
+派生观测量为 `heatCapacityPerParticle` 与 `heatCapacityMolar`。通用结论包括
+`heatCapacity_nonneg`、`freeEnergy_physical`、`log_partitionZ_eq`、
+`heatCapacityPerParticle_nonneg`、`heatCapacityMolar_nonneg`、
+`heatCapacityMolar_eq_mul_perParticle` 与 `heatCapacityPerParticle_eq_div_sq`。
+
+```lean
+import Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
+
+-- 涨落耗散关系给出非负热容。
+example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapacity m :=
+  heatCapacity_nonneg m
+```
+
+## 3. SI 单位与量纲定律
+
+### `Chemlib.Foundations.Units`
+
+`Quantity d` 把实数量值与量纲 `d : Dimension` 配对，其中 `Dimension := BaseDimension → ℚ`
+为七个 SI 基本量纲（`length`、`mass`、`time`、`current`、`temperature`、`amount`、
+`luminousIntensity`）各赋一个有理指数。乘法相加指数（`HMul` 得到 `Quantity (d + e)`），
+除法相减指数（`HDiv` 得到 `Quantity (d - e)`），加法要求量纲相同。每个固定量纲上，
+`Quantity d` 具备 `AddCommGroup`、`Module ℝ` 与 `LinearOrder` 实例。
+
+具名量纲缩写（均带 `@[chemlib_dim]` 标签）包括 `Volume`、`Dimensionless`、`Pressure`、
+`Frequency`、`InversePressure`、`AdsorptionRateConst`、`MolarVolume`、`Concentration`、
+`ReactionRate`、`ElectricPotential`、`MolarEnergy`、`Charge`、`Energy`、`Entropy`、
+`MolarEntropy`、`Action`、`MolarCharge`、`ReciprocalAmount`、`Force`、`Area`、`Velocity`、
+`Power`、`MolarMass` 与 `Density`。
+
+精确的 2019 SI 常数以带量纲的量给出：`avogadroConstant`、`boltzmannConstant`、
+`elementaryCharge`、`planckConstant`、`gasConstant`（由阿伏伽德罗常数与 Boltzmann 常数
+构造）与 `faradayConstant`（由阿伏伽德罗常数与元电荷构造），各自附有正性定理。诸如
+`pressure_add_volume : Pressure + Volume = Energy` 与
+`molarEntropy_add_temperature : MolarEntropy + base .temperature = MolarEnergy` 的指数恒等式
+由 `dim_eq` 策略直接证明。
+
+### `Chemlib.Foundations.UnitSystems`
+
+`UnitScale` 记录每个基本单位的正 SI 量值，`siScale` 为相干 SI 制。`dimScale u d` 给出量纲
+`d` 的一个相干单位在 SI 中的量值，`toUnits`/`ofUnits` 在 `Quantity` 与选定单位制下的数值
+读数之间转换。单位换算保序（`toUnits_strictMono`、`@[gcongr] toUnits_le_toUnits`），并对
+乘积、商、和与数乘分配。具体单位包括 `electronVolt`、`kilojoulePerMole`、
+`thermochemicalCalorie`、`kilocaloriePerMole`、`barPressure`、`standardAtmosphere`，以及
+参数化的 `atomicUnitScale`。
+
+### `Chemlib.Foundations.DimensionalLaws`
+
+核心标量定律的量纲形式，每个都配有 `..._value` 引理把量值与其底层标量定律对应起来：
+`IdealGas` 与 `idealGas_iff_molar`、`henryPressure`、`halfLife`、`molarThermalEnergy`、
+`thermalEnergy`、`molarActivationRatio`、`particleActivationRatio`、`langmuirCoverage`、
+`langmuirAdsorbed`、`henryConstantQ`、`arrheniusRate`、`thermalPotential` 与
+`nernstPotential`。
+
+### `Chemlib.Foundations.DimensionalLawsExt`
+
+流体、电极、输运与平衡定律的量纲形式：van der Waals 压力 `vdwPressureQ` 及其临界尺度
+（`vdwCriticalTempQ`、`vdwCriticalVolumeQ`、`vdwCriticalPressureQ`，以及压缩因子恒等式
+`vdwCriticalCompressibility_eq_three_eighths`）；Butler–Volmer 电流密度 `bvForwardQ`、
+`bvReverseQ`、`bvCurrentQ`；Fick 平板通量 `slabFluxQ`；扩散极限电流 `limitingCurrentQ`；
+Eyring 频率 `eyringGibbsRateQ`；以及 van 't Hoff 斜率 `vantHoffSlopeQ`。
+
+两个量纲定律模块都不在 `Foundations.All` 之内；请直接导入，或经由根模块 `Chemlib` 导入。
+
+```lean
+import Chemlib.Foundations.Units
+open Chemlib.Foundations.Units
+
+-- 压力乘以体积具有能量的量纲。
+example : Pressure + Volume = Energy := by dim_eq
+```
+
+## 4. 证明自动化与策略属性
+
+`Chemlib.Meta` 目录提供全库使用的化简集合、策略与求解器扩展。
+
+### 化简属性
+
+`Chemlib.Meta.SimpSets` 注册两个属性：
+
+- `@[chemlib_dim]` —— 把 SI 量纲缩写展开为指数映射。
+- `@[chemlib_simp]` —— 化学领域的规范化引理，包括 `Quantity` 的数值投影与 `..._value` 桥接
+  引理。
+
+### 策略
+
+- `dim_eq`（`Chemlib.Meta.DimEq`）通过展开 `@[chemlib_dim]`、化简逐点运算并用 `ring` 收尾，
+  证明有理量纲指数映射之间的等式。
+- `chemlib_dim`（`Chemlib.Meta.Tactics`）规范化量纲指数，或化简量表达式
+  （`first | dim_eq | simp only [chemlib_simp]`）。
+- `chemlib_auto`（`Chemlib.Meta.Automation`）按顺序尝试 `dim_eq`、`positivity`、`fun_prop`
+  与 `simp only [chemlib_simp]`。
+
+### `positivity` 扩展
+
+化学函数的符号推断以 `@[positivity ...]` 扩展注册：`Chemlib.Meta.Positivity` 中有二十条
+规则（涵盖 `Quantity.value`、`Quantity.exp`、`arrhenius`、`LangmuirIsotherm.coverage`、
+`HenryLaw.henryConstant`、`bvForward`、`bvReverse`、`BoltzmannGibbs.Z`、`dimScale` 等），
+`Chemlib.Meta.PositivityExt` 中有十五条规则（涵盖量纲量 `molarThermalEnergy`、
+`arrheniusRate`、`henryConstantQ`、`bvForwardQ`、`limitingCurrentQ`、`eyringGibbsRateQ`，
+类型类投影 `ActivatedRateLaw.rate` 与 `CanonicalEnsemble.partitionZ`，以及有限系综的
+`partition` 与 `weight`）。
+
+### `fun_prop` 规则
+
+`Chemlib.Meta.FunProp` 注册了 130 条 `@[fun_prop]` 规则，在十三个核心化学函数上传播连续性与
+可微性：`arrhenius`、`henryConstant`、`chemicalPotential`、`partitionConstant`、`coverage`、
+`activatedRate`、`bvForward`、`bvReverse`、`bvCurrent`、`limitingCurrent`、
+`boltzmannWeight`、`boltz` 与 van der Waals `pressure`。
+
+### `gcongr`
+
+各领域模块中的单调性引理带有 Mathlib 的 `@[gcongr]` 标签，因此关于速率、覆盖度、Henry 常数
+与单位换算的序关系目标可由 `gcongr` 策略直接关闭。
+
+```lean
+import Chemlib.Meta.Automation
+open Chemlib.Foundations.Units
+
+-- 正的绝对温度推出正的热能。
+example {T : Quantity (base .temperature)} (hT : 0 < T) :
+    0 < Chemlib.Foundations.DimensionalLaws.thermalEnergy T := by chemlib_auto
+```
+
+## 5. 领域目录地图
+
+二十个化学领域与 `Meta` 自动化目录各自提供一个 `All` 汇总模块。模块数不计 `All.lean` 本身。
+
+| 领域 | 汇总模块导入路径 | 模块数 | 代表性理论 |
+| --- | --- | --- | --- |
+| 分析化学 | `Chemlib.AnalyticalChemistry.All` | 3 | 酸碱平衡、色谱保留、溶剂萃取分配 |
+| 生物化学 | `Chemlib.Biochemistry.All` | 2 | Adair 蛋白质–配体结合、Wyman 偶联关系 |
+| 化学工程 | `Chemlib.ChemicalEngineering.All` | 8 | Fick 扩散、Henry 定律、反应器衡算、Hagen–Poiseuille 流、LMTD 换热、闪蒸与泡露点 |
+| 组合结构 | `Chemlib.Composition.All` | 8 | Petri 网、位置与 T 不变量、开放网络、对称幺半网络、连线图 |
+| 计算化学 | `Chemlib.ComputationalChemistry.All` | 4 | 微动弹性带、QM/MM 能量划分、隐式溶剂连续介质、等变性 |
+| 动力系统 | `Chemlib.Dynamics.All` | 9 | LaSalle 不变性、Bendixson–Dulac、细致平衡、Logistic 增长、Nagumo 相切 |
+| 电化学 | `Chemlib.Electrochemistry.All` | 22 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组 |
+| 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 4 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫 |
+| 数学基础 | `Chemlib.Foundations.All` | 15 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、矩阵树定理、化学计量、SI 单位与单位制 |
+| 化学动力学 | `Chemlib.Kinetics.All` | 16 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、活化速率类 |
+| 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 4 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学 |
+| 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 4 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性 |
+| 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 3 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
+| 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 7 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细 |
+| 量子化学 | `Chemlib.QuantumChemistry.All` | 9 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分 |
+| 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 8 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离 |
+| 统计力学 | `Chemlib.StatisticalMechanics.All` | 14 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin |
+| 分子结构 | `Chemlib.Structure.All` | 11 | 化学图与分子图、Pólya 计数、Burnside 轨道、Sachs 定理、邻接谱、点群作用、四面体手性 |
+| 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 14 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、等温线类型类 |
+| 热力学 | `Chemlib.Thermodynamics.All` | 20 | van der Waals、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、状态方程类型类 |
+| 证明自动化（`Meta`） | `Chemlib.Meta.All` | 9 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`positivity` 与 `fun_prop` 扩展、形式化状态元数据 |
+
+电化学的模块数包含十个模块的 `TafelIdentifiability` 模块组（经由
+`Chemlib.Electrochemistry.TafelIdentifiability.Main` 导入）。数学基础的模块数包含
+`DimensionalLaws` 与 `DimensionalLawsExt`，而 `Foundations.All` 汇总模块不导入它们。
+
+## 6. 已编译教程
+
+`Examples/` 目录包含九个自包含教程。每个教程都能针对本库编译，并端到端地演示一种使用方式。
+
+| 教程 | 主题 |
+| --- | --- |
+| `Examples/StoichiometryConservation.lean` | 开放反应网络兼容类上的元素守恒，以一氧化碳氧化为例 |
+| `Examples/DimensionalConversion.lean` | 在 SI、热化学与原子单位之间换算摩尔活化能垒并构造 Arrhenius 指数 |
+| `Examples/CanonicalEnsembleThermo.lean` | 三能级系统的配分函数与摩尔/单粒子热容 |
+| `Examples/ElectronicStructureBridge.lean` | CHBrClF 模型的四面体手性与电子结构桥接 |
+| `Examples/TypeclassUnification.lean` | 每个类型类一条引理，统一作用于全部四类载体 |
+| `Examples/ElectrochemistryOverpotential.lean` | Butler–Volmer 电流在 Nernst 电势处为零，以及低于输运极限的浓差极化 |
+| `Examples/SurfaceCatalysisIsotherms.lean` | Langmuir、Temkin 与竞争覆盖度共享的单调性与界 |
+| `Examples/KineticsActivatedRates.lean` | 通过 `ActivatedRateLaw` 接口比较 Arrhenius、界面与 Butler–Volmer 速率 |
+| `Examples/ThermodynamicsPhaseAndEOS.lean` | 临界压缩因子、Clausius–Clapeyron 斜率与相平衡活度 |

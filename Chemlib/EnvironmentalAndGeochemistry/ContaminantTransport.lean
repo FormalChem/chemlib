@@ -45,6 +45,7 @@ noncomputable section
 /-- Total equilibrium storage per unit aqueous storage. -/
 def retardation (θ ρ K : ℝ) : ℝ := 1 + ρ / θ * K
 
+/-- Retardation is at least one for positive porosity and nonnegative sorption parameters. -/
 theorem one_le_retardation {θ ρ K : ℝ} (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     1 ≤ retardation θ ρ K :=
   le_add_of_nonneg_right (mul_nonneg (div_nonneg hρ hθ.le) hK)
@@ -92,17 +93,20 @@ def frontVelocity (v R : ℝ) : ℝ := v / R
 /-- Travel time to distance L at the front speed. -/
 def arrivalTime (L v θ ρ K : ℝ) : ℝ := L / frontVelocity v (retardation θ ρ K)
 
+/-- The retarded front moves forward but no faster than the pore-water velocity. -/
 theorem frontVelocity_bounds {v θ ρ K : ℝ} (hv : 0 < v) (hθ : 0 < θ)
     (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     0 < frontVelocity v (retardation θ ρ K) ∧ frontVelocity v (retardation θ ρ K) ≤ v := by
   have hR := one_le_retardation hθ hρ hK
   exact ⟨div_pos hv (lt_of_lt_of_le zero_lt_one hR), div_le_self hv.le hR⟩
 
+/-- Arrival time equals the advective travel time multiplied by the retardation factor. -/
 theorem arrivalTime_eq (L v θ ρ K : ℝ) :
     arrivalTime L v θ ρ K = L / v * retardation θ ρ K := by
   simp [arrivalTime, frontVelocity, div_div_eq_mul_div]
   ring
 
+/-- Arrival time increases strictly with the distribution coefficient. -/
 theorem arrivalTime_strictMono_distribution {L v θ ρ : ℝ} (hL : 0 < L) (hv : 0 < v)
     (hθ : 0 < θ) (hρ : 0 < ρ) : StrictMono (arrivalTime L v θ ρ) := by
   intro a b hab
@@ -110,6 +114,7 @@ theorem arrivalTime_strictMono_distribution {L v θ ρ : ℝ} (hL : 0 < L) (hv :
   exact mul_lt_mul_of_pos_left (add_lt_add_right
     (mul_lt_mul_of_pos_left hab (div_pos hρ hθ)) 1) (div_pos hL hv)
 
+/-- Arrival time increases strictly with the dry bulk density. -/
 theorem arrivalTime_strictMono_density {L v θ K : ℝ} (hL : 0 < L) (hv : 0 < v)
     (hθ : 0 < θ) (hK : 0 < K) : StrictMono (fun ρ => arrivalTime L v θ ρ K) := by
   intro a b hab
@@ -143,12 +148,15 @@ private theorem gaussian_continuous : Continuous gaussian := by unfold gaussian;
 /-- Complementary error function, normalized using the whole-line Gaussian integral. -/
 def erfc (u : ℝ) : ℝ := (2 / √π) * ∫ s in Ioi u, gaussian s
 
+/-- The complementary error function equals one at zero. -/
 theorem erfc_zero : erfc 0 = 1 := by
   have hi : ∫ s in Ioi (0 : ℝ), gaussian s = √π / 2 := by
     simpa [gaussian] using integral_gaussian_Ioi 1
   rw [erfc, hi]
   field_simp [(Real.sqrt_pos.2 pi_pos).ne']
 
+/-- The derivative of the complementary error function is the negative normalized
+Gaussian kernel. -/
 theorem erfc_hasDerivAt (u : ℝ) :
     HasDerivAt erfc (-(2 / √π) * exp (-(u ^ 2))) u := by
   have heq : erfc = fun y => (2 / √π) *
@@ -166,11 +174,13 @@ theorem erfc_hasDerivAt (u : ℝ) :
   convert (hi.const_sub (∫ s in Ioi 0, gaussian s)).const_mul (2 / √π) using 1
   simp [gaussian]
 
+/-- The complementary error function vanishes at positive infinity. -/
 theorem erfc_tendsto_atTop : Tendsto erfc atTop (𝓝 0) := by
   unfold erfc
   simpa using (tendsto_integral_Ioi_zero (f := gaussian) (μ := volume)
     (tendsto_id (α := ℝ) (x := atTop))).const_mul (2 / √π)
 
+/-- The complementary error function approaches two at negative infinity. -/
 theorem erfc_tendsto_atBot : Tendsto erfc atBot (𝓝 2) := by
   have hi : ∫ s, gaussian s = √π := by simpa [gaussian] using integral_gaussian 1
   have hmass (u : ℝ) : (∫ s in Iic u, gaussian s) + (∫ s in Ioi u, gaussian s) = √π :=
@@ -201,9 +211,11 @@ separately because the similarity coordinate is singular there. -/
 def stepSolution (C₀ v D R x t : ℝ) : ℝ :=
   if t = 0 then stepDatum C₀ x else profile C₀ (frontVelocity v R) (D / R) x t
 
+/-- At time zero the step solution is the prescribed initial step datum. -/
 theorem stepSolution_at_zero (C₀ v D R x : ℝ) :
     stepSolution C₀ v D R x 0 = stepDatum C₀ x := by simp [stepSolution]
 
+/-- At positive time the step solution is the error-function similarity profile. -/
 theorem stepSolution_of_pos (C₀ v D R x : ℝ) {t : ℝ} (ht : 0 < t) :
     stepSolution C₀ v D R x t =
       C₀ / 2 * erfc ((x - v * t / R) / (2 * √(D * t / R))) := by
@@ -317,13 +329,16 @@ theorem stepSolution_initial_trace (C₀ v : ℝ) {D R x : ℝ} (hD : 0 < D) (hR
   · simpa [stepDatum, h] using scaled_erfc_left C₀ h hn hz hp
   · simpa [stepDatum, h.not_gt, hx] using scaled_erfc_right C₀ h hn hz hp
 
-/-- The moving midpoint has concentration C₀/2 for every positive time. -/
-theorem stepSolution_midpoint (C₀ v D R : ℝ) {t : ℝ} (ht : 0 < t) :
+/-- The moving midpoint has concentration C₀/2 for every positive time with positive
+dispersion and retardation. -/
+theorem stepSolution_midpoint (C₀ v D R : ℝ) (_hD : 0 < D) (_hR : 0 < R) {t : ℝ}
+    (ht : 0 < t) :
     stepSolution C₀ v D R (v * t / R) t = C₀ / 2 := by
   simp [stepSolution_of_pos _ _ _ _ _ ht, erfc_zero]
 
 /-- At the predicted arrival time a station at L measures half the input concentration. -/
-theorem stepSolution_at_arrival {L v θ ρ K : ℝ} (C₀ D : ℝ) (hL : 0 < L) (hv : 0 < v)
+theorem stepSolution_at_arrival {L v θ ρ K : ℝ} (C₀ D : ℝ) (_hD : 0 < D)
+    (hL : 0 < L) (hv : 0 < v)
     (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     stepSolution C₀ v D (retardation θ ρ K) L (arrivalTime L v θ ρ K) = C₀ / 2 := by
   have hR : 0 < retardation θ ρ K := zero_lt_one.trans_le (one_le_retardation hθ hρ hK)
@@ -331,7 +346,7 @@ theorem stepSolution_at_arrival {L v θ ρ K : ℝ} (C₀ D : ℝ) (hL : 0 < L) 
   have hx : v * arrivalTime L v θ ρ K / retardation θ ρ K = L := by
     rw [arrivalTime_eq]
     field_simp [hv.ne', hR.ne']
-  simpa only [hx] using stepSolution_midpoint C₀ v D (retardation θ ρ K) ht
+  simpa only [hx] using stepSolution_midpoint C₀ v D (retardation θ ρ K) _hD hR ht
 
 /-- The trajectory of the half-concentration level has derivative v/R. -/
 theorem midpoint_hasDerivAt (v R t : ℝ) :

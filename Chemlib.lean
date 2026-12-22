@@ -13,6 +13,7 @@ import Chemlib.Electrochemistry.All
 import Chemlib.EnvironmentalAndGeochemistry.All
 import Chemlib.Foundations.All
 import Chemlib.Foundations.DimensionalLaws
+import Chemlib.Foundations.DimensionalLawsExt
 import Chemlib.Kinetics.All
 import Chemlib.MaterialsAndSolidState.All
 import Chemlib.Meta.All

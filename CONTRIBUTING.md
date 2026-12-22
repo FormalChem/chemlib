@@ -1,23 +1,24 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **208 Lean 4
+`mathlib` only and importing nothing below it. The current library contains **215 Lean 4
 modules** under `Chemlib/`, composed of:
 
-- **175 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**3,338 kernel-verified theorems**). Those entries cover **184 `.lean` files**: 174
+- **182 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**3,542 kernel-verified theorems**). Those entries cover **191 `.lean` files**: 181
   single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
 - **21 domain aggregate entry points**, one `All.lean` barrel per scientific domain
   (`Chemlib/<Domain>/All.lean`, including `Chemlib/Meta/All.lean`; `Foundations/All.lean`
-  intentionally excludes the cross-domain `DimensionalLaws` layer). The root module
-  [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
-  `Chemlib.Foundations.DimensionalLaws`.
+  intentionally excludes the cross-domain `DimensionalLaws` and `DimensionalLawsExt` modules).
+  The root module [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
+  `Chemlib.Foundations.DimensionalLaws` and `Chemlib.Foundations.DimensionalLawsExt`.
 - **1 shared infrastructure module**,
   [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations).
-- The remaining **`Chemlib/Meta/` support modules** for simplification attributes, dimension
-  equalities, tactics, positivity, automation, and metadata.
+- **2 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/DimEq.lean`,
+  `Chemlib/Meta/SimpSets.lean`; the remaining 7 `Chemlib/Meta/` modules are included in the
+  191 catalog-entry `.lean` files above, giving `191 + 21 + 1 + 2 = 215` modules).
 
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -150,7 +151,7 @@ Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 208 Chemlib modules with zero warnings
+lake build                       # compile all 215 Chemlib modules with zero warnings
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
 ```
@@ -223,7 +224,8 @@ scripts/verify_axioms.sh --profile standard_only <module> <decl> [<decl> ...]
   `Chemlib/Electrochemistry/TafelIdentifiability/Foundations.lean`) and is registered as a
   single directory catalog entry. New modules should follow the regular three-segment layout
   unless a multi-file suite is agreed with the maintainers in the PR.
-- **Name for reading.** `gibbs_phase_rule_add`, not `thm_3_2_b`.
+- **Naming convention.** New theorems and lemmas use `snake_case`
+  (for example `gibbs_phase_rule_add`, not `thm_3_2_b`).
 - **Reuse before duplication.** Import existing `Chemlib.Foundations.*` or domain definitions
   rather than re-declaring them.
 - **Assumptions are explicit and lean.** No physical approximation may be hidden inside a

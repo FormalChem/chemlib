@@ -166,7 +166,7 @@ def check_barrels():
     text = root.read_text(encoding="utf-8")
     actual = list(audit.direct_imports(text))
     expected = sorted({f"Chemlib.{d.name}.All" for d in dirs}
-                      | {"Chemlib.Foundations.DimensionalLaws"})
+                      | FOUNDATION_EXCLUSIONS)
     require(actual == expected, f"root facade import mismatch: {root}: "
             f"{sorted(set(expected) ^ set(actual)) or 'wrong order'}")
     require_import_only(root, text, expected)

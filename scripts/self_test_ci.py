@@ -167,6 +167,7 @@ def barrel_checks():
         foundations.mkdir()
         (foundations / "A.lean").write_text("")
         (foundations / "DimensionalLaws.lean").write_text("")
+        (foundations / "DimensionalLawsExt.lean").write_text("")
         assert repo.barrel_modules(foundations) == ["Chemlib.Foundations.A"]
         (foundations / "All.lean").write_text("import Chemlib.Foundations.A\n")
         repo.check_barrel(foundations)

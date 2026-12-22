@@ -59,7 +59,7 @@ def sync_barrels():
         fallback = f"\n/-!\n# {domain_dir.name} barrel module\n\n{domain_dir.name} domain modules.\n-/\n"
         _rewrite_imports(domain_dir / "All.lean", imports, fallback)
     imports = "".join(f"import {name}\n" for name in sorted(
-        {f"Chemlib.{d.name}.All" for d in dirs} | {"Chemlib.Foundations.DimensionalLaws"}))
+        {f"Chemlib.{d.name}.All" for d in dirs} | repo.FOUNDATION_EXCLUSIONS))
     fallback = ("\n/-!\n# Chemlib root facade\n\n"
                 "Re-exports every domain barrel and the cross-domain dimensional-law layer.\n-/\n")
     _rewrite_imports(Path("Chemlib.lean"), imports, fallback)

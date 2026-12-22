@@ -162,6 +162,7 @@ theorem highPressure_error {K a p : ℝ} (hK : 0 < K) (ha : 0 < a) (hp : 0 < p) 
   exact ⟨div_nonneg e.1 ha.le, by simpa only [div_mul_eq_mul_div] using
     (div_le_div_of_nonneg_right e.2 ha.le)⟩
 
+/-- Coverage vanishes at zero pressure for every nonnegative heat width. -/
 theorem meanCoverage_tendsto_zero {K a : ℝ} (hK : 0 < K) (ha : 0 ≤ a) :
     Tendsto (meanCoverage K a) (𝓝[>] 0) (𝓝 0) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
@@ -170,6 +171,7 @@ theorem meanCoverage_tendsto_zero {K a : ℝ} (hK : 0 < K) (ha : 0 ≤ a) :
   · filter_upwards [self_mem_nhdsWithin] with p hp using (meanCoverage_langmuir_bounds hK ha hp).1
   · filter_upwards [self_mem_nhdsWithin] with p hp using (meanCoverage_langmuir_bounds hK ha hp).2
 
+/-- Coverage approaches saturation at infinite pressure for every nonnegative heat width. -/
 theorem meanCoverage_tendsto_one {K a : ℝ} (hK : 0 < K) (ha : 0 ≤ a) :
     Tendsto (meanCoverage K a) atTop (𝓝 1) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
@@ -262,7 +264,9 @@ theorem temkin_interior_counterexample :
   · rw [ne_eq, temkin_exact_iff one_pos (log_pos (by norm_num)) (by norm_num)]
     norm_num [minAffinity, exp_neg, exp_log]
 
-theorem temkin_logPressure_affine {K : ℝ} (hK : 0 < K) (a x : ℝ) :
+/-- On positive heat width, the logarithmic Temkin coverage is affine in log pressure
+with slope `1 / a`. -/
+theorem temkin_logPressure_affine {K a : ℝ} (hK : 0 < K) (_ha : 0 < a) (x : ℝ) :
     temkinCoverage K a (exp x) = (log K + x) / a := by
   rw [temkinCoverage, log_mul hK.ne' (exp_pos x).ne', log_exp]
 
@@ -270,7 +274,7 @@ theorem temkin_logPressure_affine {K : ℝ} (hK : 0 < K) (a x : ℝ) :
 theorem temkin_logPressure_shape {K a : ℝ} (hK : 0 < K) (ha : 0 < a) :
     StrictMono (fun x => temkinCoverage K a (exp x)) ∧
       ConcaveOn ℝ Set.univ (fun x => temkinCoverage K a (exp x)) := by
-  simp_rw [temkin_logPressure_affine hK]
+  simp_rw [temkin_logPressure_affine hK ha]
   constructor
   · intro x y h
     exact div_lt_div_of_pos_right (by linarith : log K + x < log K + y) ha
