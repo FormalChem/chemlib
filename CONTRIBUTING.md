@@ -5,7 +5,7 @@
 modules** under `Chemlib/`, composed of:
 
 - **182 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**3,542 kernel-verified theorems**). Those entries cover **191 `.lean` files**: 181
+  (**3,560 kernel-verified theorems**). Those entries cover **191 `.lean` files**: 181
   single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
