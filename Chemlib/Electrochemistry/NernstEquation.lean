@@ -8,7 +8,12 @@ import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.OpenThermodynamics
