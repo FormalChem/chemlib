@@ -9,7 +9,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Logistic growth: closed form, equilibria and stability
@@ -28,11 +33,19 @@ field is Lipschitz on the compact union of the two solution images. This gives u
 from nonnegative initial data and hence positivity from positive initial data.
 Delay, stochastic and spatially extended variants are excluded.
 
-## Scope
+## Physical scope
 
-Growth per individual decreases linearly with population. For positive rate and capacity,
-every positive initial population approaches the carrying capacity, including populations
-that start above it. Zero population remains zero.
+- **Physical idealizations**: Closed population whose per-capita growth rate decreases
+  linearly with population, `rhs r K x = r * x * (1 - x / K)`, with positive rate `r` and
+  carrying capacity `K`.
+- **Validity regime**: Nonnegative initial population and forward time `t ≥ 0`; positive
+  initial populations increase toward `K` from below, decrease toward `K` from above, and
+  `K` is Lyapunov stable while `0` is unstable.
+- **Failure modes**: Negative initial data, backward time (where the closed form
+  singularizes), delays, stochasticity and spatial extension lie outside the model.
+- **Regime-independent results**: `logistic_hasDerivAt`, `logistic_eq_deviation_form`,
+  `logistic_tendsto`, `carryingCapacity_lyapunov_stable`, `zero_equilibrium_unstable`,
+  `logisticODE_unique`, `logisticODE_pos_of_init_pos` and `solution_unique`.
 -/
 
 namespace Chemlib.Dynamics.LogisticGrowth

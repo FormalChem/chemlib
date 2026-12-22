@@ -21,10 +21,19 @@ On each complex generalized eigenspace, the exponential series reduces to a
 polynomial times a scalar exponential. Negative real part gives decay; on the
 imaginary axis a Jordan chain of length two already gives an unbounded orbit.
 
-## Scope
+## Physical scope
 
-The matrix exponential solves the finite-dimensional autonomous system `dx/dt = A *ᵥ x`
-for all real times with a constant real matrix `A`. Stability depends on the spectrum of `A`.
+- **Physical idealizations**: Finite-dimensional autonomous linear system
+  `dx/dt = A *ᵥ x` with a constant real coefficient matrix `A`, on all real time.
+- **Validity regime**: The matrix exponential gives the unique global solution for every
+  initial state; Lyapunov stability and asymptotic stability are characterized by the
+  complex spectrum of `complexify A`, with neutral eigenvalues requiring semisimplicity.
+- **Failure modes**: Non-constant or nonlinear generators lie outside the model; a complex
+  eigenvalue on the imaginary axis with a nontrivial Jordan chain produces unbounded
+  polynomial growth, and only forward time `t ≥ 0` is characterized.
+- **Regime-independent results**: `trajectory_hasDerivAt`, `solution_eq_exponential`,
+  `segment_eq_exponential`, `lyapunovStable_iff_bounded`, `lyapunovStable_iff_spectrum`,
+  `unstable_iff_spectrum` and `asymptoticallyStable_iff_spectrum`.
 -/
 
 namespace Chemlib.Dynamics.LinearSystems

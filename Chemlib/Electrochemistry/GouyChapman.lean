@@ -20,6 +20,21 @@ Using the latter with `artanh` gives only half the prescribed wall potential.
 
 Reference: D. C. Grahame, The electrical double layer and the theory of
 electrocapillarity, Chem. Rev. 41 (1947), 441–501.
+
+## Physical scope
+
+- **Physical idealizations**: Planar diffuse double layer of a symmetric binary electrolyte
+  with valences `±z`, bulk molar concentration `c` and absolute permittivity `ε`; point
+  ions in mean-field Poisson–Boltzmann theory with zero bulk potential and wall potential `ψ`.
+- **Validity regime**: Positive `R`, `T`, `F`, `ε`, `c` and `z`; the potential decays to zero
+  at infinity, solves the nonlinear Poisson–Boltzmann equation and attains `ψ` at the wall.
+- **Failure modes**: Finite ion size, dielectric saturation, specific adsorption, nonsymmetric
+  electrolytes and concentrated solutions lie outside the model; the half-sized prefactor
+  logarithm gives only half the wall potential (`half_prefactor_at_wall`).
+- **Regime-independent results**: `potential_closed_form`, `potential_at_wall`,
+  `potential_hasDerivAt`, `potential_second_hasDerivAt`, `potential_tendsto`, `grahame`,
+  `surfaceCharge_neg`, `surfaceCharge_eq_zero_iff`, `differentialCapacitance_eq`,
+  `differentialCapacitance_min` and `potential_decay_rate`.
 -/
 
 namespace Chemlib.Electrochemistry.GouyChapman

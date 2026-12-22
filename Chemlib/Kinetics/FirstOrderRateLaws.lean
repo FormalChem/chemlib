@@ -13,11 +13,23 @@ first-order step consumes reactant at rate k times its concentration. Time is
 extended to the real line, with the initial measurement at zero. Multiplying
 the differential balance by an integrating factor gives the integrated law.
 
-## Scope
+## Physical scope
 
-A closed isothermal reactor of constant volume obeys `dc/dt = -k * c(t)` for a single
-irreversible first-order reaction. A positive constant rate and positive initial concentration
-give exponential decay. The solution formula holds for any real rate and initial value.
+- **Physical idealizations**: Closed, constant-volume, isothermal batch with a single
+  irreversible first-order step obeying `dc/dt = -k * c(t)` on real time with initial
+  measurement at zero and constant rate `k`.
+- **Validity regime**: Positive constant rate `k` and positive initial concentration give
+  strictly decreasing exponential decay, unique trajectory, and half-life `log 2 / k`
+  independent of initial concentration; the solution formula holds for any real `k` and
+  initial value.
+- **Failure modes**: Reversible steps, concentration orders other than one, variable volume
+  or temperature, and spatial gradients lie outside the model; `half_life_iff` needs
+  positive `k` and positive initial concentration.
+- **Regime-independent results**: `integrating_factor_constant`, `integrated_rate_law`,
+  `solution_existsUnique`, `concentration_after_interval`, `concentration_pos`,
+  `concentration_strictAnti`, `concentration_tendsto_zero`, `log_concentration_affine`,
+  `rate_eq_neg_log_secant`, `concentration_after_half_life`, `half_life_independent_of_initial`,
+  `concentration_after_n_half_lives` and `half_life_iff_arrhenius`.
 -/
 
 namespace Chemlib.Kinetics.FirstOrderRateLaws

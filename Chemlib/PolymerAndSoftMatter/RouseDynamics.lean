@@ -23,6 +23,26 @@ This integral represents the intermediate window between the longest and microsc
 
 References: P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280;
 M. Rubinstein and R. H. Colby, Polymer Physics, chapter 8.
+
+## Physical scope
+
+- **Physical idealizations**: Free-draining Rouse bead-spring chain of `N` beads with free
+  ends, Gaussian springs between neighboring beads and independent local friction; the
+  overdamped linear connectivity Laplacian is diagonalized by discrete cosine modes.
+- **Validity regime**: Positive spring constant and friction; the finite chain has terminal
+  storage and loss exponents `2` and `1`; replacing the mode sum by the continuum integral on
+  `(0, ∞)` gives exponent `1 / 2` in the intermediate window between the longest and
+  microscopic rates.
+- **Failure modes**: Entanglements, hydrodynamic interactions, excluded volume, finite
+  extensibility, and the very-short-time or longest-time crossovers outside the intermediate
+  window lie outside the model; discrete statements may require `N > 1` or positive mode
+  indices as stated.
+- **Regime-independent results**: `cosine_eigenvector`, `cosine_orthogonal`,
+  `cosine_modes_span`, `eigenvalue_pos`, `mode_trajectory`, `relaxation_spectrum_limit`,
+  `longest_relaxation_limit`, `center_of_mass_diffusion`, `center_of_mass_variance`,
+  `mode_time_correlation`, `shear_autocorrelation`, `viscosity_integral`,
+  `inverse_spectrum_limit`, `viscosity_per_bead_limit`, `discrete_terminal_moduli` and
+  `continuum_dynamic_moduli`.
 -/
 
 namespace Chemlib.PolymerAndSoftMatter.RouseDynamics

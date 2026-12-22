@@ -15,11 +15,18 @@ Arrows relate entire banks of signals. Composition hides a common bank and trace
 hides a bank subject to equality of its input and output. The wire order is the
 order of `Fin.append`, including when one of the banks is empty.
 
-## Scope
+## Mathematical scope
 
-Finite linear diagrams over a common field allow empty signal banks and unrestricted signals.
-Elimination applies to every diagram. Transfer extraction requires an invertible internal
-block `1 - D`.
+- **Objects and morphisms**: Linear relations `LinRel K m n` between finite banks of `m`
+  input and `n` output signals over a field `K`, with composition, tensor product, braiding
+  and feedback; `SFG` gives finite abstract signal-flow diagrams evaluated by `eval`.
+- **Validity regime**: Finite arities with empty banks allowed; `eval_elimination` applies to
+  every diagram, while transfer extraction requires the internal block `1 - D` to be
+  invertible (`IsUnit (1 - D).det`).
+- **Guarantees**: `comp_assoc`, `tensor_comp`, `feedback_tightening`, `eval_elimination`,
+  `eval_transfer`, `rewrite_sound`, `arity_strict` and the strict symmetric monoidal
+  categorical structure on `Arity K`; `semanticsFunctor` sends diagram rewrites to equal
+  linear relations.
 
 Reference: J. C. Baez and J. Erbele, Categories in control, Theory and
 Applications of Categories 30 (2015), 836–881.

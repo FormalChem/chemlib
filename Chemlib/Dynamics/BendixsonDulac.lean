@@ -21,6 +21,24 @@ of any divergence sign. Clockwise motion and nonminimal periods are allowed.
 The final limit-set implications take the finite-equilibrium Poincaré–Bendixson
 classification as a hypothesis (Teschl, *Ordinary Differential Equations and
 Dynamical Systems*, chapter 7).
+
+## Physical scope
+
+- **Physical idealizations**: Autonomous planar flow `z' = F z` on a domain `U ⊆ ℝ²`, with
+  the mass-action chemical example on the positive concentration quadrant; periodic orbits
+  are nonconstant full trajectories returning after a positive time.
+- **Validity regime**: `F` (and a Dulac multiplier `B`) is `C¹` on an open `U`; a periodic
+  orbit lies in `U` together with an enclosed region satisfying Green's formula, supplied by
+  `PlanarRegionGreenModel`.
+- **Failure modes**: Divergence sign conditions failing on some open subset, non-simply-
+  connected domains, or fields without the supplied geometric enclosure leave the criterion
+  inapplicable; limit-set conclusions assume the finite-equilibrium Poincaré–Bendixson
+  trichotomy as a hypothesis.
+- **Regime-independent results**: `divergence_rescale`, `boundaryFlux_zero`,
+  `green_rectangle`, `greenInterior_flux_ne_zero`, `bendixson_flux_obstruction`,
+  `bendixson_no_periodicOrbit`, `dulac_no_periodicOrbit`, `massAction_no_periodicOrbit`,
+  `massAction_no_periodicOrbit_of_descent` and `omegaSet_singleton_of_no_connections`;
+  clockwise motion and nonminimal periods are allowed.
 -/
 
 namespace Chemlib.Dynamics.BendixsonDulac

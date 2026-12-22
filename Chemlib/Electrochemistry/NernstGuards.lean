@@ -5,7 +5,25 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Electrochemistry.NernstEquation
 
-/-! Positive-domain consequences for the reversible Nernst model. -/
+/-!
+# Positive-domain consequences for the reversible Nernst model
+
+## Physical scope
+
+- **Physical idealizations**: Reversible electrochemical cell at zero current in the
+  ideal-solution Nernst model with standard potential `E`, gas constant `R`, temperature `T`,
+  electron number `n`, Faraday constant `F` and reaction quotient `Q`; potential
+  `E - (R T / (n F)) log Q`, with Gibbs-energy and equilibrium-constant conversions.
+- **Validity regime**: Positive `R`, `T`, `n`, `F` and `Q`; `PhysicalLaws` packages slope
+  positivity, cancellation identities, equilibrium condition, derivative laws and
+  monotonicity, and `standardCell` illustrates a two-electron cell with SI constants.
+- **Failure modes**: Nonzero current, non-ideal activity coefficients, junction or ohmic
+  potentials, and nonpositive `Q`, `n`, `F`, `R` or `T` lie outside the model; division by
+  `n F` requires a nonzero charge denominator.
+- **Regime-independent results**: `physicalLaws`, `modelLaws`, `PhysicalLaws.gibbsDerivatives`,
+  `PhysicalLaws.enthalpy` and `standardCell`, together with standard-potential, quotient,
+  temperature and Gibbs derivative relations.
+-/
 
 namespace Chemlib.Electrochemistry.NernstGuards
 

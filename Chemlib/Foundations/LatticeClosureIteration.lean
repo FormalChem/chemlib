@@ -16,10 +16,21 @@ Height counts strict inequalities, so a singleton lattice has height zero.
 Qualitative reachability enables a reaction when every reactant is available.
 Siphon contraction checks each reaction producing a retained species.
 
-## Scope
+## Physical scope
 
-A monotone update on a lattice of bounded height stabilizes when iterated from either
-extremal element. Reaction support records availability without amounts or reaction times.
+- **Physical idealizations**: Qualitative reaction-network support on the species power set;
+  availability is Boolean, recording which species are present without reaction rates,
+  stoichiometric amounts or time scales.
+- **Validity regime**: Finite species, complexes and reactions; the powerset height bound is
+  `Nat.card S`, so iteration from seeds (`reachStep`) or from `W` (`siphonStep`) stabilizes
+  within `Nat.card S` steps.
+- **Failure modes**: Infinite species sets, quantitative kinetics and transport-limited
+  networks outside the finite support abstraction lie outside the model.
+- **Regime-independent results**: `strict_orbit_length_le`, `iterate_fixed_of_height`,
+  `iterate_bot_eq_lfp`, `iterate_top_eq_gfp`, `powerset_height_bound`,
+  `reachStep_fixed_iff`, `reach_iterate_isLeast`, `siphonStep_fixed_iff`,
+  `siphon_gfp_isGreatest`, `existsUnique_maximal_siphon`, `siphon_iterate_eq_gfp`,
+  `species_closure_laws`, `reaction_closure_laws` and `closed_sets_dual_iso`.
 -/
 
 namespace Chemlib.Foundations.LatticeClosureIteration

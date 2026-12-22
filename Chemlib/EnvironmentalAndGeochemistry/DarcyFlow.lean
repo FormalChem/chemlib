@@ -37,11 +37,21 @@ exceeds the harmonic mean, and it equals it when the conductivities agree. Turbu
 unsaturated media, reactive transport and transient heads lie outside the model; `K` is a lumped
 medium property.
 
-## Scope
+## Physical scope
 
-Steady laminar flow through a saturated homogeneous column assumes positive conductivity,
-length and head drop. Porosity lies strictly between zero and one, so seepage velocity
-exceeds discharge per unit area.
+- **Physical idealizations**: Saturated, isothermal, laminar flow of a constant-density,
+  constant-viscosity fluid through a homogeneous isotropic porous medium obeying Darcy's
+  law `q = -K h'` with steady continuity; a conservative tracer moves at `q / theta`, and
+  layered aquifers combine in series or parallel.
+- **Validity regime**: Positive conductivity `K`, length `L` and head drop; porosity
+  `0 < theta < 1` so seepage velocity exceeds specific discharge; positive layer thicknesses
+  or widths for the harmonic and arithmetic means.
+- **Failure modes**: Turbulent or unsaturated flow, reactive transport, transient heads and
+  non-lumped media lie outside the model; `K = 0` breaks the affine head uniqueness.
+- **Regime-independent results**: `darcy_of_hagenPoiseuille`, `specificDischarge_headProfile`,
+  `head_affine_of_steady_flow`, `columnDischarge_shift_invariant`, `columnDischarge_pos_iff`,
+  `seepageVelocity_eq_discharge_mul_inv_porosity`, `seepageVelocity_gt_discharge`,
+  `seriesDischarge_eq`, `parallelDischarge_eq` and `parallelConductivity_gt_seriesConductivity`.
 -/
 
 namespace Chemlib.EnvironmentalAndGeochemistry.DarcyFlow

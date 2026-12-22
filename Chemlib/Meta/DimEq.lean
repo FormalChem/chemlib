@@ -8,7 +8,27 @@ import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Group.Pi.Basic
 import Mathlib.Data.Rat.Init
 
-/-! # Tactic for dimension equalities -/
+/-!
+# Tactic for dimension equalities
+
+## Mathematical scope
+
+- **Objects**: Rational dimension-exponent maps `α → ℚ` with pointwise addition,
+  subtraction, negation, natural and integer scalar multiplication and zero;
+  `@[chemlib_dim]` abbreviations unfold under `simp`.
+
+## Validity
+
+- **Applicability**: Goals are equalities between dimension-exponent maps that become
+  syntactic pointwise equalities after unfolding and scalar normalization; any residual
+  equality is discharged by `ring`.
+
+## Guarantees
+
+- **Behavior**: `dim_eq` proves the equality by `funext`, optional `simp` with
+  `chemlib_dim` and pointwise `Pi` lemmas, `zsmul`/`nsmul` normalization, and `ring`;
+  on failure it leaves the goal unchanged.
+-/
 
 /-- Prove equalities between rational dimension exponent maps (`α → ℚ`) by unfolding
 `@[chemlib_dim]` abbreviations, reducing pointwise operations, and closing with `ring`. -/
