@@ -73,14 +73,14 @@ theorem gaussianBlank_upperTail (b s k : ℝ) (hs : 0 < s) :
   change (b + s * k < b + s * z) ↔ k < z
   simp [hs]
 
-theorem signalToNoise_linear (hf : ∀ c, f c = b + m * c) (c : ℝ) :
+theorem signalToNoise_linear (hf : ∀ c, f c = b + m * c) (hs : 0 < s) (c : ℝ) :
     signalToNoise f s c = (m / s) * c := by
   rw [signalToNoise, netSignal_eq hf]
-  ring
+  field_simp
 
-theorem analyticalSensitivity_eq (hf : ∀ c, f c = b + m * c) :
+theorem analyticalSensitivity_eq (hf : ∀ c, f c = b + m * c) (hs : 0 < s) :
     analyticalSensitivity f s = m / s := by
-  rw [analyticalSensitivity, funext (signalToNoise_linear (s := s) hf)]
+  rw [analyticalSensitivity, funext (signalToNoise_linear hf hs)]
   simp
 
 theorem criterion_iff (hf : ∀ c, f c = b + m * c) (hm : 0 < m) (hs : 0 < s) (k c : ℝ) :
@@ -105,7 +105,7 @@ theorem quantificationLimit_proportional (hf : ∀ c, f c = b + m * c) (hm : 0 <
 
 theorem limit_times_sensitivity (hf : ∀ c, f c = b + m * c) (hm : 0 < m) (hs : 0 < s) (k : ℝ) :
     limitAt f s k * analyticalSensitivity f s = k := by
-  rw [limitAt_eq hf hm hs, analyticalSensitivity_eq hf]
+  rw [limitAt_eq hf hm hs, analyticalSensitivity_eq hf hs]
   field_simp
 
 private theorem relativeSD_at_limit (hf : ∀ c, f c = b + m * c) (hm : 0 < m)

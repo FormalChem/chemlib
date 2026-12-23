@@ -135,7 +135,8 @@ theorem turningRadius_potential {k E : ℝ} (hk : 0 < k) (hE : 0 < E) :
   field_simp
 
 /-- Factor out the energy in the physical WKB momentum integral. -/
-theorem gamowExponent_closed {k E R : ℝ} (μ ℏ : ℝ) (hk : 0 < k) (hE : 0 < E)
+theorem gamowExponent_closed {k E R : ℝ} (μ ℏ : ℝ) (hk : 0 < k)
+    (_hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E)
     (hR : 0 ≤ R) (hRc : R ≤ turningRadius k E) :
     gamowExponent k μ ℏ R E = actionScale k μ ℏ / √E *
       (π / 2 - radiusCorrection (R / turningRadius k E)) := by
@@ -153,24 +154,23 @@ theorem gamowExponent_closed {k E R : ℝ} (μ ℏ : ℝ) (hk : 0 < k) (hE : 0 <
   have hs := Real.sqrt_pos.2 hE
   generalize π / 2 - radiusCorrection (R / turningRadius k E) = B
   unfold actionScale turningRadius
-  by_cases hh : ℏ = 0
-  · simp [hh]
-  field_simp [hs.ne']
+  field_simp [hs.ne', hh.ne']
   ring_nf
   rw [Real.sq_sqrt hE.le]
   ring
 
-theorem transmission_closed {k E R : ℝ} (μ ℏ : ℝ) (hk : 0 < k) (hE : 0 < E)
+theorem transmission_closed {k E R : ℝ} (μ ℏ : ℝ) (hk : 0 < k)
+    (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E)
     (hR : 0 ≤ R) (hRc : R ≤ turningRadius k E) :
     transmission k μ ℏ R E = exp (-(actionScale k μ ℏ / √E *
       (π / 2 - radiusCorrection (R / turningRadius k E)))) := by
-  rw [transmission, gamowExponent_closed μ ℏ hk hE hR hRc]
+  rw [transmission, gamowExponent_closed μ ℏ hk hm hh hE hR hRc]
 
 /-- For the point nucleus the exponent is 2πk/(ℏv), with v = √(2E/μ). -/
 theorem gamowExponent_point_velocity {k μ ℏ E : ℝ} (hk : 0 < k) (hm : 0 < μ)
     (hh : 0 < ℏ) (hE : 0 < E) :
     gamowExponent k μ ℏ 0 E = 2 * π * k / (ℏ * √(2 * E / μ)) := by
-  rw [gamowExponent_closed μ ℏ hk hE le_rfl (div_pos hk hE).le]
+  rw [gamowExponent_closed μ ℏ hk hm hh hE le_rfl (div_pos hk hE).le]
   simp [radiusCorrection, actionScale, Real.sqrt_div (by positivity : 0 ≤ 2 * E),
     Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
   field_simp
@@ -191,13 +191,15 @@ theorem transmission_between_zero_and_one {k μ ℏ R E : ℝ} (hk : 0 < k) (hm 
   have hshape := correction_strictMono ⟨div_nonneg hR hc.le, hx.le⟩ (right_mem_Icc.2 zero_le_one) hx
   simp only [radiusCorrection, sqrt_one, arcsin_one, sub_self, sqrt_zero, mul_zero,
     add_zero] at hshape
-  rw [transmission_closed μ ℏ hk hE hR hRc.le]
+  rw [transmission_closed μ ℏ hk hm hh hE hR hRc.le]
   refine ⟨exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos (mul_pos ?_ ?_))⟩
   · unfold actionScale
     positivity
   · exact sub_pos.2 hshape
 
-theorem survival_at_halfLife {ν : ℝ} (k μ ℏ R E : ℝ) (hν : 0 < ν) :
+theorem survival_at_halfLife {ν : ℝ} (k μ ℏ R E : ℝ) (hν : 0 < ν)
+    (_hk : 0 < k) (_hm : 0 < μ) (_hh : 0 < ℏ) (_hE : 0 < E)
+    (_hR : 0 ≤ R) (_hRc : R ≤ turningRadius k E) :
     exp (-(decayConstant ν k μ ℏ R E * halfLife ν k μ ℏ R E)) = 1 / 2 := by
   have hl : 0 < decayConstant ν k μ ℏ R E := mul_pos hν (exp_pos _)
   have ht : decayConstant ν k μ ℏ R E * halfLife ν k μ ℏ R E = log 2 := by
@@ -214,18 +216,20 @@ private theorem log_halfLife_action {ν : ℝ} (k μ ℏ R E : ℝ) (hν : 0 < �
   ring
 
 theorem geigerNuttall_finiteRadius {ν k R E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k)
-    (hE : 0 < E) (hR : 0 ≤ R) (hRc : R ≤ turningRadius k E) :
+    (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E) (hR : 0 ≤ R) (hRc : R ≤ turningRadius k E) :
     log (halfLife ν k μ ℏ R E) = log (log 2 / ν) +
       actionScale k μ ℏ / √E * (π / 2 - radiusCorrection (R / turningRadius k E)) := by
-  rw [log_halfLife_action _ _ _ _ _ hν, gamowExponent_closed μ ℏ hk hE hR hRc]
+  rw [log_halfLife_action _ _ _ _ _ hν, gamowExponent_closed μ ℏ hk hm hh hE hR hRc]
 
-theorem geigerNuttall_point {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k) (hE : 0 < E) :
+theorem geigerNuttall_point {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k)
+    (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E) :
     log (halfLife ν k μ ℏ 0 E) = log (log 2 / ν) + (π / 2 * actionScale k μ ℏ) * (1 / √E) := by
-  rw [geigerNuttall_finiteRadius μ ℏ hν hk hE le_rfl (div_pos hk hE).le]
+  rw [geigerNuttall_finiteRadius μ ℏ hν hk hm hh hE le_rfl (div_pos hk hE).le]
   simp [radiusCorrection]
   ring
 
-theorem geigerNuttall_radius_limit {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k) (hE : 0 < E) :
+theorem geigerNuttall_radius_limit {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k)
+    (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E) :
     Tendsto (fun R => log (halfLife ν k μ ℏ R E)) (𝓝[>] 0)
       (𝓝 (log (log 2 / ν) + (π / 2 * actionScale k μ ℏ) * (1 / √E))) := by
   have hc : 0 < turningRadius k E := div_pos hk hE
@@ -236,7 +240,7 @@ theorem geigerNuttall_radius_limit {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) 
   have hlim := hcont.continuousAt (x := 0) |>.continuousWithinAt (s := Ioi 0)
   have heq : (fun R => log (halfLife ν k μ ℏ R E)) =ᶠ[𝓝[>] 0] f := by
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hc)] with R hR hRc
-    exact geigerNuttall_finiteRadius μ ℏ hν hk hE (le_of_lt hR) (le_of_lt hRc)
+    exact geigerNuttall_finiteRadius μ ℏ hν hk hm hh hE (le_of_lt hR) (le_of_lt hRc)
   have hz : f 0 = log (log 2 / ν) + (π / 2 * actionScale k μ ℏ) * (1 / √E) := by
     simp [f, radiusCorrection]
     ring
@@ -248,9 +252,10 @@ theorem finiteRadius_shortens_halfLife {ν k μ ℏ R E : ℝ} (h : ModelAssumpt
   have hp (r : ℝ) : 0 < halfLife ν k μ ℏ r E :=
     div_pos (Real.log_pos (by norm_num)) (mul_pos h.attempt_pos (exp_pos _))
   apply (Real.log_lt_log_iff (hp R) (hp 0)).mp
-  rw [geigerNuttall_finiteRadius μ ℏ h.attempt_pos h.coupling_pos h.energy_pos h.radius_pos.le
-    h.below_barrier.le, geigerNuttall_finiteRadius μ ℏ h.attempt_pos h.coupling_pos h.energy_pos
-    le_rfl (div_pos h.coupling_pos h.energy_pos).le]
+  rw [geigerNuttall_finiteRadius μ ℏ h.attempt_pos h.coupling_pos h.mass_pos h.hbar_pos
+      h.energy_pos h.radius_pos.le h.below_barrier.le,
+    geigerNuttall_finiteRadius μ ℏ h.attempt_pos h.coupling_pos h.mass_pos h.hbar_pos
+      h.energy_pos le_rfl (div_pos h.coupling_pos h.energy_pos).le]
   have hx := div_pos h.radius_pos (div_pos h.coupling_pos h.energy_pos)
   have hscale : 0 < actionScale k μ ℏ / √E := by
     unfold actionScale
@@ -276,7 +281,8 @@ theorem finiteRadius_nonaffine :
     have he : 0 < t ^ 2 := pow_pos ht.1 _
     have he' : t ^ 2 < 1 := by nlinarith [mul_pos ht.1 (sub_pos.2 ht.2)]
     have heq := hab (t ^ 2) ⟨he, he'⟩
-    rw [geigerNuttall_finiteRadius _ _ hl (by norm_num) he (by norm_num)
+    rw [geigerNuttall_finiteRadius (1 / 2) 2 hl (by norm_num) (by norm_num) (by norm_num)
+      he (by norm_num)
       (by exact (le_div_iff₀ he).2 (by linarith))] at heq
     norm_num [actionScale, turningRadius, Real.sqrt_sq ht.1.le, hl.ne'] at heq
     field_simp [ht.1.ne'] at heq
@@ -307,7 +313,10 @@ theorem finiteRadius_nonaffine :
   linarith
 
 /-- An exponent difference of n log 10 is exactly the threshold for n decades. -/
-theorem halfLife_decades_iff {ν : ℝ} (k μ ℏ R E₁ E₂ : ℝ) (n : ℕ) (hν : 0 < ν) :
+theorem halfLife_decades_iff {ν : ℝ} (k μ ℏ R E₁ E₂ : ℝ) (n : ℕ) (hν : 0 < ν)
+    (_hk : 0 < k) (_hm : 0 < μ) (_hh : 0 < ℏ) (_hR : 0 ≤ R)
+    (_hE₁ : 0 < E₁) (_hE₂ : 0 < E₂)
+    (_h₁ : R ≤ turningRadius k E₁) (_h₂ : R ≤ turningRadius k E₂) :
     (10 : ℝ) ^ n ≤ halfLife ν k μ ℏ R E₁ / halfLife ν k μ ℏ R E₂ ↔
       n * log 10 ≤ gamowExponent k μ ℏ R E₁ - gamowExponent k μ ℏ R E₂ := by
   have hp (e : ℝ) : 0 < halfLife ν k μ ℏ R e :=
@@ -320,10 +329,15 @@ theorem halfLife_decades_iff {ν : ℝ} (k μ ℏ R E₁ E₂ : ℝ) (n : ℕ) (
 predicted half-life by at least twenty decades. The example uses MeV and fm. -/
 theorem three_MeV_twenty_decades {ν : ℝ} (hν : 0 < ν) :
     (10 : ℝ) ^ 20 ≤ halfLife ν 256 3698 197 10 1 / halfLife ν 256 3698 197 10 4 := by
-  apply (halfLife_decades_iff _ _ _ _ _ _ _ hν).2
-  rw [gamowExponent_closed _ _ (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num [turningRadius]), gamowExponent_closed _ _ (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num [turningRadius])]
+  have hk : (0 : ℝ) < 256 := by norm_num
+  have hm : (0 : ℝ) < 3698 := by norm_num
+  have hh : (0 : ℝ) < 197 := by norm_num
+  have hR : (0 : ℝ) ≤ 10 := by norm_num
+  have h₁ : 10 ≤ turningRadius 256 1 := by norm_num [turningRadius]
+  have h₂ : 10 ≤ turningRadius 256 4 := by norm_num [turningRadius]
+  apply (halfLife_decades_iff _ _ _ _ _ _ _ hν hk hm hh hR one_pos (by norm_num) h₁ h₂).2
+  rw [gamowExponent_closed _ _ hk hm hh one_pos hR h₁,
+    gamowExponent_closed _ _ hk hm hh (by norm_num) hR h₂]
   have h₁ := correction_strictMono.monotoneOn (a := (10 : ℝ) / 256) (b := 10 / 64)
     (by constructor <;> norm_num) (by constructor <;> norm_num) (by norm_num)
   have h₂ := correction_strictMono.monotoneOn (a := (10 : ℝ) / 64) (b := 1 / 4)
@@ -359,7 +373,7 @@ theorem modelAssumptions_bridge {ν k μ ℏ R E : ℝ} (h : ModelAssumptions ν
   obtain ⟨hp, hlt⟩ := transmission_between_zero_and_one h.coupling_pos h.mass_pos h.hbar_pos
     h.energy_pos h.radius_pos.le h.below_barrier
   exact ⟨mul_pos h.attempt_pos hp, mul_lt_of_lt_one_right h.attempt_pos hlt,
-    geigerNuttall_finiteRadius _ _ h.attempt_pos h.coupling_pos h.energy_pos h.radius_pos.le
-      h.below_barrier.le⟩
+    geigerNuttall_finiteRadius _ _ h.attempt_pos h.coupling_pos h.mass_pos h.hbar_pos
+      h.energy_pos h.radius_pos.le h.below_barrier.le⟩
 
 end Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory

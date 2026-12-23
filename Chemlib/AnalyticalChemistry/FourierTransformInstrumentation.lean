@@ -118,7 +118,7 @@ theorem fellgett_detector_snr {Ω : Type*} [Fintype Ω] {v : ℝ} (hv : 0 < v)
   exact ⟨rfl, by rw [div_div_eq_mul_div]; ring⟩
 
 /-- Equal per-channel shot variance accumulates across all N channels in each dwell. -/
-theorem shot_noise_equal_flux {Ω : Type*} [Fintype Ω] {v : ℝ}
+theorem shot_noise_equal_flux {Ω : Type*} [Fintype Ω] {v : ℝ} (_hv : 0 < v)
     (law : ReadNoise N Ω (N * v)) (a : ZMod N → ℂ) (k : ZMod N) :
     decodedPower law a k = v ∧ ‖a k‖ / sqrt (decodedPower law a k) = ‖a k‖ / sqrt v := by
   rw [decodedPower_eq, mul_div_cancel_left₀ _ (NeZero.ne (N : ℝ))]
@@ -381,7 +381,7 @@ def binFrequency (n : ℕ) (d : ℝ) (k : ℕ) : ℝ := k / (n*d)
 
 omit [NeZero N] in
 /-- The standard DFT is evaluation of the record transform on the reciprocal-duration grid. -/
-theorem dft_bin_spacing {d : ℝ} (hd : 0 < d) (x : ℕ → ℂ) (k : ℕ) :
+theorem dft_bin_spacing {d : ℝ} (_hN : 0 < N) (hd : 0 < d) (x : ℕ → ℂ) (k : ℕ) :
     binFrequency N d (k+1) - binFrequency N d k = 1/(N*d) ∧
     recordSpectrum N d x (binFrequency N d k) =
       ∑ j ∈ range N, x j * Complex.exp (-2 * π * Complex.I * k * j / N) := by
