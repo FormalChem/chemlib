@@ -1055,12 +1055,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 34,
+      "line": 43,
       "name": "ModelAssumptions",
       "nfields": 3,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.modelAssumptions_nonempty",
-      "witness_line": 198
+      "witness_line": 207
     },
     {
       "domain": "Foundations",
@@ -1391,12 +1391,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 225,
+      "line": 236,
       "name": "ModelAssumptions",
       "nfields": 10,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Kinetics.RRKMRate.modelAssumptions_nonempty",
-      "witness_line": 401
+      "witness_line": 412
     },
     {
       "domain": "Kinetics",
@@ -1774,12 +1774,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 33,
+      "line": 42,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty",
-      "witness_line": 44
+      "witness_line": 53
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -1891,12 +1891,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 108,
+      "line": 119,
       "name": "ModelAssumptions",
       "nfields": 3,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.StepGrowth.modelAssumptions_nonempty",
-      "witness_line": 660
+      "witness_line": 671
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2292,12 +2292,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 40,
+      "line": 48,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.DebyeModel.modelAssumptions_nonempty",
-      "witness_line": 54
+      "witness_line": 62
     },
     {
       "domain": "StatisticalMechanics",
@@ -2317,12 +2317,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 40,
+      "line": 47,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.EinsteinSolid.modelAssumptions_nonempty",
-      "witness_line": 51
+      "witness_line": 58
     },
     {
       "domain": "StatisticalMechanics",
@@ -2456,12 +2456,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 40,
+      "line": 47,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.TwoLevelSystem.modelAssumptions_nonempty",
-      "witness_line": 51
+      "witness_line": 58
     },
     {
       "domain": "Structure",
@@ -2666,12 +2666,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 139,
+      "line": 150,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "reversible_isomerization",
       "witness_fqn": "Chemlib.Thermodynamics.DeDonderAffinity.reversible_isomerization",
-      "witness_line": 216
+      "witness_line": 227
     },
     {
       "domain": "Thermodynamics",
