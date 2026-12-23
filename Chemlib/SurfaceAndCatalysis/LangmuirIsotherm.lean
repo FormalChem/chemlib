@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -460,6 +461,15 @@ theorem coverage_mono_K {K L p : ℝ} (hp : 0 ≤ p) (hK : 0 ≤ K) (h : K ≤ L
 theorem adsorbedAmount_mono_pressure {nMax K p q : ℝ} (hn : 0 ≤ nMax) (hK : 0 ≤ K)
     (hp : 0 ≤ p) (h : p ≤ q) : adsorbedAmount nMax K p ≤ adsorbedAmount nMax K q :=
   mul_le_mul_of_nonneg_left (coverage_mono_pressure hK hp h) hn
+
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- Linear occupancy odds determine Langmuir coverage below saturation. -/
+theorem coverage_eq_of_linear_odds {α : Type*} [AdsorptionIsotherm α] (m : α)
+    {K p : ℝ} (hp : 0 ≤ p) (hs : AdsorptionIsotherm.coverage m p < 1)
+    (ho : occupancyOdds m p = K * p) :
+    AdsorptionIsotherm.coverage m p = coverage K p := by
+  rw [coverage_eq_odds_div_one_add_odds m hp hs, ho, coverage]
 
 end
 end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm

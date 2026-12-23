@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Kinetics.ActivatedRateInterface
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -542,6 +543,15 @@ theorem arrhenius_mono_temp {A Ea R T₁ T₂ : ℝ} (hA : 0 ≤ A) (hEa : 0 ≤
 theorem arrhenius_lt_preExp_of_thermalState (s : Chemlib.Foundations.Premises.ThermalState)
     {A Ea : ℝ} (hA : 0 < A) (hEa : 0 < Ea) : arrhenius A Ea s.R s.T < A :=
   arrhenius_lt_preExp hA hEa s.R_pos s.T_pos
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+open Chemlib.Foundations.Premises
+
+/-- Any fixed molar barrier gives an Arrhenius rate at positive temperature. -/
+theorem molarRate_eq_of_activatedRateLaw {α : Type*} [ActivatedRateLaw α] (m : α)
+    (r : GasConstant) (t : PositiveTemperature) :
+    molarRate m r t = arrhenius (prefactor m) (barrier m) r.R t.T := by
+  rw [molarRate, rate_eq m (mul_pos r.R_pos t.T_pos), neg_div, arrhenius]
 
 end
 end Chemlib.Kinetics.ArrheniusLaw
