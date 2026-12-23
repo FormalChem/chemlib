@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
@@ -265,6 +267,21 @@ theorem velocityProfile_le_centreline {dp mu L R r : ℝ} (hdp : 0 < dp) (hmu : 
   unfold velocityProfile
   exact div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_left (sub_le_self _ (sq_nonneg r)) hdp.le) (by positivity)
+
+open Chemlib.Foundations.Premises
+
+/-- Advective solute throughput at uniform concentration, inferred from the
+ideal dilute osmotic pressure of a non-dissociating solute. -/
+def molarFlow (s : ThermalState) (osm dp mu L R : ℝ) : ℝ :=
+  osm / (s.R * s.T) * flowRate dp mu L R
+
+/-- Substitute the capillary flow law into the molar throughput. -/
+@[chemlib_simp]
+theorem molarFlow_eq (s : ThermalState) {osm dp mu L R : ℝ} (_hosm : 0 < osm)
+    (_hdp : 0 < dp) (_hmu : 0 < mu) (_hL : 0 < L) (_hR : 0 < R) :
+    molarFlow s osm dp mu L R =
+      osm / (s.R * s.T) * (Real.pi * R ^ 4 * dp / (8 * mu * L)) := by
+  rw [molarFlow, flowRate_eq_hagenPoiseuille]
 
 end
 end Chemlib.ChemicalEngineering.HagenPoiseuille
