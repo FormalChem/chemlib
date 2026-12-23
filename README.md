@@ -17,18 +17,21 @@ See [Two-repository architecture](#two-repository-architecture) below.
 
 ---
 
-## What is in this release (`v0.21.0`)
+## What is in this release (`v0.22.0`)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-- **Module consolidation and catalog promotions (`v0.21.0`)**: 31 newly proved catalog entries
-  are added and audited (22 `verified_faithful`, 9 `verified_with_caveats`), while five patch
-  modules are folded into their unified modules: `UnitsBridge` into `Units`, `UnitsAdapters`
-  into `UnitSystems`, `DimensionalLawsExt` into `DimensionalLaws`, `PositivityExt` into
-  `Positivity`, and `NernstGuards` into `NernstEquation`. The library now has **244 Lean 4
-  modules**, **211 active proved catalog entries** (**4,171 registered theorems**), and **107 premise
-  structures**.
+- **Positivity guard tightening, FunProp split, and dimensional chemistry (`v0.22.0`)**:
+  physical positivity guards are tightened across 11 modules, lifting `verified_faithful` from
+  136 to **146** (with **65** `verified_with_caveats` and **0** `stale`); `Chemlib.Meta.FunProp`
+  is split into `Chemlib.Meta.FunPropContinuity` and `Chemlib.Meta.FunPropDifferentiability`
+  behind a `Chemlib.Meta.FunProp` facade with all 133 declarations preserved; the
+  pure-`Foundations` module `Chemlib.Foundations.DimensionalChemistry` adds 7 dimensionally
+  typed laws (30 theorems); and additive `Premises` bridges, `@[chemlib_simp]` lemmas, and 9
+  typeclass carrier instances are added across 29 modules. The library now has **244 Lean 4
+  modules**, **211 active proved catalog entries** (**4,171 registered theorems**), and **107
+  premise structures** (4,183 audited declarations in total).
 - **Travel-light historical archive reset (`v0.20.0`)**: the active tree keeps a single audit
   ledger [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) with a lightweight Chinese overview
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md). The pre-v0.20 split naming maps
@@ -290,14 +293,14 @@ Add `chemlib` to your Lake project. Until Reservoir indexes the package, pin it 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake package name** | `chemlib` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.21.0"` |
+| **Pinned revision** | `rev = "v0.22.0"` |
 | **Reservoir scope (future)** | once `@FormalChem/chemlib` is indexed, `scope = "FormalChem"` also resolves it |
 
 > Reservoir's daily crawler indexes a public, non-fork, OSI-licensed repository that has a
 > root `lakefile.toml` and `lake-manifest.json` and at least two GitHub stars. Tag publication
 > and downstream use do not wait on indexing — pin the Git URL and tag until the
 > [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib) page is live.
-For now, pin the Git URL and `rev = "v0.21.0"`, and reuse the precompiled build artifacts
+For now, pin the Git URL and `rev = "v0.22.0"`, and reuse the precompiled build artifacts
 with [`scripts/get_cache.py`](scripts/get_cache.py) instead of rebuilding from source.
 Indexing by the Reservoir crawler is still pending and is not assumed below.
 
@@ -310,7 +313,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.21.0"
+rev = "v0.22.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -322,7 +325,7 @@ Once `@FormalChem/chemlib` is indexed by Reservoir, the dependency may instead b
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.21.0"
+version = "0.22.0"
 ```
 
 ### Usage

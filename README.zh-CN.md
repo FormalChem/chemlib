@@ -14,15 +14,18 @@
 
 ---
 
-## 本次发布内容（`v0.21.0`）
+## 本次发布内容（`v0.22.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
-- **模块整合与目录晋升（`v0.21.0`）**：新增并审计 31 条 proved 目录条目（22 条 `verified_faithful`、
-  9 条 `verified_with_caveats`），同时将五个补丁模块并入统一模块：`UnitsBridge` 并入 `Units`，
-  `UnitsAdapters` 并入 `UnitSystems`，`DimensionalLawsExt` 并入 `DimensionalLaws`，
-  `PositivityExt` 并入 `Positivity`，`NernstGuards` 并入 `NernstEquation`。全库现有 **244 个
-  Lean 4 模块**、**211 条 active proved 目录条目**（**4,171 条登记定理**）与 **107 个前提结构体**。
+- **正性守卫收紧、FunProp 拆分与量纲化学（`v0.22.0`）**：在 11 个模块中收紧物理正性守卫，
+  将 `verified_faithful` 由 136 条提升至 **146** 条（另有 **65** 条 `verified_with_caveats`、
+  **0** 条 `stale`）；`Chemlib.Meta.FunProp` 拆分为 `Chemlib.Meta.FunPropContinuity` 与
+  `Chemlib.Meta.FunPropDifferentiability`，经 `Chemlib.Meta.FunProp` 门面导出并保留全部
+  133 条声明；纯 `Foundations` 模块 `Chemlib.Foundations.DimensionalChemistry` 新增 7 条量纲类型化
+  定律（30 条定理）；并在 29 个模块中增量补充 `Premises` 桥接、`@[chemlib_simp]` 引理与 9 个
+  类型类载体实例。全库现有 **244 个 Lean 4 模块**、**211 条 active proved 目录条目**
+  （**4,171 条登记定理**）与 **107 个前提结构体**（共 **4,183 条已审声明**）。
 - **轻装历史归档重置（`v0.20.0`）**：活动工作树只保留单一审计台账
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 与轻量中文概览
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)。v0.20 之前拆分维护的名称映射与接口指纹、
@@ -225,13 +228,13 @@ FormalChem 拆分为两个信任模型与合并节奏各异的仓库，精准镜
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake 包名** | `chemlib` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.21.0"` |
+| **锁定版本** | `rev = "v0.22.0"` |
 | **Reservoir scope（未来）** | 一旦 `@FormalChem/chemlib` 被收录，`scope = "FormalChem"` 亦可解析 |
 
 > Reservoir 每日爬虫会收录满足以下条件的仓库：公开、非 fork、OSI 许可、根目录含
 > `lakefile.toml` 与 `lake-manifest.json`、且 GitHub stars ≥ 2。标签发布与下游使用不等待收录
 > ——在 [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib)
-> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.21.0"` 固定依赖，
+> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.22.0"` 固定依赖，
 并通过 [`scripts/get_cache.py`](scripts/get_cache.py) 复用预编译产物而无需从源码重建；
 `@FormalChem/chemlib` 仍待 Reservoir 爬虫收录。
 
@@ -244,7 +247,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.21.0"
+rev = "v0.22.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -256,7 +259,7 @@ name = "MyProject"
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.21.0"
+version = "0.22.0"
 ```
 
 ### 用法示例
