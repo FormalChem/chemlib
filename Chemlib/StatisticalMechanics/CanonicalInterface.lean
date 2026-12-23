@@ -81,6 +81,50 @@ theorem log_partitionZ_eq (m : α) (hβ : invTemp m ≠ 0) :
   rw [freeEnergy_eq m]
   field_simp
 
+section
+
+open Chemlib.Foundations.Premises
+
+variable {β : Type*} [CanonicalEnsemble β]
+
+/-- At a shared nonzero inverse temperature, a log partition ratio measures ΔF. -/
+theorem log_partitionZ_div_eq_neg_invTemp_mul_freeEnergy_sub (m₁ : α) (m₂ : β)
+    (hβ : invTemp m₁ = invTemp m₂) (hβne : invTemp m₁ ≠ 0) :
+    Real.log (partitionZ m₁ / partitionZ m₂) = -invTemp m₁ * (freeEnergy m₁ - freeEnergy m₂) := by
+  rw [Real.log_div (partitionZ_pos m₁).ne' (partitionZ_pos m₂).ne',
+    log_partitionZ_eq m₁ hβne, log_partitionZ_eq m₂ (hβ ▸ hβne), ← hβ, mul_sub]
+
+/-- Exponentiating the free energy difference gives the partition ratio. -/
+theorem partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub (m₁ : α) (m₂ : β)
+    (hβ : invTemp m₁ = invTemp m₂) (hβne : invTemp m₁ ≠ 0) :
+    partitionZ m₁ / partitionZ m₂ = Real.exp (-invTemp m₁ * (freeEnergy m₁ - freeEnergy m₂)) := by
+  rw [← log_partitionZ_div_eq_neg_invTemp_mul_freeEnergy_sub m₁ m₂ hβ hβne,
+    Real.exp_log (div_pos (partitionZ_pos m₁) (partitionZ_pos m₂))]
+
+/-- Molar free energy in units of the thermal scale gives the negative log partition sum. -/
+theorem log_partitionZ_eq_of_thermalState (m : α) (s : ThermalState)
+    (hβ : invTemp m = 1 / (s.R * s.T)) :
+    Real.log (partitionZ m) = -freeEnergy m / (s.R * s.T) := by
+  have h : 0 < invTemp m := hβ.symm ▸ one_div_pos.mpr (mul_pos s.R_pos s.T_pos)
+  rw [log_partitionZ_eq m h.ne', hβ]
+  ring
+
+/-- The molar Helmholtz free energy is minus RT times the log partition sum. -/
+theorem freeEnergy_eq_of_thermalState (m : α) (s : ThermalState)
+    (hβ : invTemp m = 1 / (s.R * s.T)) :
+    freeEnergy m = -(s.R * s.T) * Real.log (partitionZ m) := by
+  rw [freeEnergy_eq, hβ, one_div_one_div]
+
+/-- Two ensembles in the same molar thermal state give a log ratio of −ΔF/(RT). -/
+theorem log_partitionZ_div_eq_of_thermalState (m₁ : α) (m₂ : β) (s : ThermalState)
+    (h₁ : invTemp m₁ = 1 / (s.R * s.T)) (h₂ : invTemp m₂ = 1 / (s.R * s.T)) :
+    Real.log (partitionZ m₁ / partitionZ m₂) = -(freeEnergy m₁ - freeEnergy m₂) / (s.R * s.T) := by
+  rw [Real.log_div (partitionZ_pos m₁).ne' (partitionZ_pos m₂).ne',
+    log_partitionZ_eq_of_thermalState m₁ s h₁, log_partitionZ_eq_of_thermalState m₂ s h₂]
+  ring
+
+end
+
 /-- Per-particle heat capacity is nonnegative at positive `kB`. -/
 theorem heatCapacityPerParticle_nonneg (m : α) {kB : ℝ} (hkB : 0 < kB) :
     0 ≤ heatCapacityPerParticle m kB :=

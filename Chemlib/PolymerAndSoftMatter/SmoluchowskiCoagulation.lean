@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.PolymerAndSoftMatter.StokesEinstein
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.ODE.Gronwall
@@ -371,6 +372,12 @@ theorem meanSize_linear {K N₀ t : ℝ} (hK : 0 ≤ K) (hN : 0 < N₀) (ht : 0 
   unfold remaining
   have _hd : 0 < 1 + K * N₀ / 2 * t := by positivity
   field_simp
+
+/-- A positive initial number concentration halves exactly at the coagulation half-time. -/
+theorem numberProfile_eq_half_iff (c₀ : Chemlib.Foundations.Premises.PositiveConcentration)
+    {K t : ℝ} (hK : 0 < K) (ht : 0 ≤ t) :
+    numberProfile K c₀.c t = c₀.c / 2 ↔ t = halfTime K c₀.c :=
+  (halfTime_characterization hK c₀.c_pos ht).2
 
 end
 

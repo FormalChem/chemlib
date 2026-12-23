@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalEquilibrium
 import Chemlib.Thermodynamics.EntropyProduction
 
@@ -243,6 +244,13 @@ theorem atp_driven_conversion :
     let v : Fin 2 → ℝ := ![1, 1]
     A 0 * v 0 = -1 ∧ A 1 * v 1 = 3 ∧ networkProduction A v 1 = 2 := by
   norm_num [networkAffinity, affinity, networkProduction, dotProduct, Fin.sum_univ_succ]
+
+/-- At a thermal state, affinity vanishes exactly at the equilibrium quotient. -/
+theorem affinity_zero_iff_quotient_of_thermalState (s : Chemlib.Foundations.Premises.ThermalState)
+    (ν μ0 a : ι → ℝ) (ha : ∀ i, 0 < a i) :
+    affinity ν (activityPotential μ0 a s.R s.T) = 0 ↔
+      reactionQuotient a ν = equilibriumConstant (standardReactionGibbs ν μ0) s.R s.T :=
+  affinity_zero_iff_quotient ν μ0 a ha s.R_pos s.T_pos
 
 end
 

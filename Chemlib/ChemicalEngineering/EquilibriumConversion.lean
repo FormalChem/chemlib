@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.ChemicalEngineering.Reactors
 
@@ -270,6 +271,13 @@ theorem squareRootRate_finiteVolume {e : ℝ} (he : e ∈ Ioo 0 1) :
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds he.1)]
         with X hX hpos
     exact (squareRootRate_volume he ⟨le_of_lt hpos, le_of_lt (mem_Iio.mp hX)⟩).symm
+
+/-- At a thermal state, zero reaction Gibbs energy characterizes equilibrium conversion. -/
+theorem reactionGibbs_zero_iff_of_thermalState (s : Chemlib.Foundations.Premises.ThermalState)
+    {a b X : ℝ} {G : ℝ → ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hX : X < 1) (hB : 0 < b + a * X) :
+    G s.T + s.R * s.T * Real.log ((b + a * X) / (a * (1 - X))) = 0 ↔
+      AtEquilibrium a b (equilibriumConstant s.R G s.T) X :=
+  reactionGibbs_zero_iff s.R_pos s.T_pos ha hb hX hB
 
 end
 
