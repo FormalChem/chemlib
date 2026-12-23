@@ -49,7 +49,6 @@ theorem extendZeroPressure_of_nonpos (f : ℝ → ℝ) {p : ℝ} (hp : p ≤ 0) 
     extendZeroPressure f p = 0 := ite_eq_left hp
 
 /-- The extended response vanishes at zero pressure. -/
-@[simp]
 theorem extendZeroPressure_zero (f : ℝ → ℝ) : extendZeroPressure f 0 = 0 :=
   extendZeroPressure_of_nonpos f le_rfl
 

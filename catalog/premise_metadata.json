@@ -69,6 +69,30 @@
       "domain": "AnalyticalChemistry",
       "extends": [],
       "field_names": [
+        "target",
+        "v",
+        "size_pos",
+        "variance_pos",
+        "reading",
+        "law",
+        "independent"
+      ],
+      "file": "Chemlib/AnalyticalChemistry/QualityControlCharts.lean",
+      "fqn": "Chemlib.AnalyticalChemistry.QualityControlCharts.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 54,
+      "name": "ModelAssumptions",
+      "nfields": 7,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.AnalyticalChemistry.QualityControlCharts.modelAssumptions_nonempty",
+      "witness_line": 70
+    },
+    {
+      "domain": "AnalyticalChemistry",
+      "extends": [],
+      "field_names": [
         "partition_pos",
         "aqueous_volume_pos",
         "organic_volume_pos"
@@ -84,6 +108,29 @@
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.AnalyticalChemistry.SolventExtractionDistribution.modelAssumptions_nonempty",
       "witness_line": 51
+    },
+    {
+      "domain": "AnalyticalChemistry",
+      "extends": [],
+      "field_names": [
+        "design",
+        "scale_pos",
+        "square_integrable",
+        "independent",
+        "response_mean",
+        "response_variance"
+      ],
+      "file": "Chemlib/AnalyticalChemistry/WeightedCalibrationRegression.lean",
+      "fqn": "Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 262,
+      "name": "ModelAssumptions",
+      "nfields": 6,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.modelAssumptions_nonempty",
+      "witness_line": 277
     },
     {
       "domain": "Biochemistry",
@@ -1774,12 +1821,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 42,
+      "line": 43,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty",
-      "witness_line": 53
+      "witness_line": 54
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2487,6 +2534,29 @@
       "witness_line": 276
     },
     {
+      "domain": "Structure",
+      "extends": [],
+      "field_names": [
+        "siteEnergy",
+        "hopping",
+        "hopping_neg",
+        "level",
+        "level_eq",
+        "symmetricSpectrum"
+      ],
+      "file": "Chemlib/Structure/CoulsonFormula.lean",
+      "fqn": "Chemlib.Structure.CoulsonFormula.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 184,
+      "name": "ModelAssumptions",
+      "nfields": 6,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.Structure.CoulsonFormula.modelAssumptions_nonempty",
+      "witness_line": 571
+    },
+    {
       "domain": "SurfaceAndCatalysis",
       "extends": [],
       "field_names": [
@@ -2666,12 +2736,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 150,
+      "line": 151,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "reversible_isomerization",
       "witness_fqn": "Chemlib.Thermodynamics.DeDonderAffinity.reversible_isomerization",
-      "witness_line": 227
+      "witness_line": 228
     },
     {
       "domain": "Thermodynamics",
@@ -2691,6 +2761,27 @@
       "witness_display": "exchangeReservoirs",
       "witness_fqn": "Chemlib.Thermodynamics.exchangeReservoirs",
       "witness_line": 309
+    },
+    {
+      "domain": "Thermodynamics",
+      "extends": [],
+      "field_names": [
+        "accessible",
+        "heat_append",
+        "workBy_append",
+        "cycle_balance"
+      ],
+      "file": "Chemlib/Thermodynamics/FirstLawCycle.lean",
+      "fqn": "Chemlib.Thermodynamics.FirstLawCycle.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 82,
+      "name": "ModelAssumptions",
+      "nfields": 4,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.Thermodynamics.FirstLawCycle.modelAssumptions_nonempty",
+      "witness_line": 101
     },
     {
       "domain": "Thermodynamics",
@@ -2876,6 +2967,27 @@
       "witness_display": "exchangeKinetics",
       "witness_fqn": "Chemlib.Thermodynamics.exchangeKinetics",
       "witness_line": 265
+    },
+    {
+      "domain": "Thermodynamics",
+      "extends": [],
+      "field_names": [
+        "ordered",
+        "enthalpyContinuous",
+        "molarDerivative",
+        "capacityIntegrable"
+      ],
+      "file": "Chemlib/Thermodynamics/Thermochemistry.lean",
+      "fqn": "Chemlib.Thermodynamics.Thermochemistry.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 159,
+      "name": "ModelAssumptions",
+      "nfields": 4,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.Thermodynamics.Thermochemistry.modelAssumptions_nonempty",
+      "witness_line": 169
     },
     {
       "domain": "Thermodynamics",

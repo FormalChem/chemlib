@@ -9052,20 +9052,22 @@ entries:
     Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909),
     355-386.'
   verified_declarations:
-  - module: Chemlib.Thermodynamics.CaratheodoryIntegrability
+  - module: Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
     declarations:
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.hasIntegratingFactor_univ_iff
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.entropy_const_of_leg
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.entropy_const_of_reachable
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.inaccessible_of_integratingFactor
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.exactForm_inaccessible
+    - Chemlib.Thermodynamics.CaratheodoryIntegrability.reachable_nhds_of_obstruction_ne_zero
+    - Chemlib.Thermodynamics.CaratheodoryIntegrability.reachable_open_of_obstruction_ne_zero
+    - Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible
+  - module: Chemlib.Thermodynamics.CaratheodoryIntegrability
+    declarations:
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.dX_apply
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.dY_apply
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.dZ_apply
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.darboux_apply
-    - Chemlib.Thermodynamics.CaratheodoryIntegrability.reachable_nhds_of_obstruction_ne_zero
-    - Chemlib.Thermodynamics.CaratheodoryIntegrability.reachable_open_of_obstruction_ne_zero
-    - Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.darboux_affineLeg
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.darboux_reachable
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.darboux_not_inaccessible

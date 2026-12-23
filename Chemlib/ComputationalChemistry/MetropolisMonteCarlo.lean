@@ -129,6 +129,7 @@ theorem detailed_balance (E : S → ℝ) (T : ℝ) (hT : 0 < T) {Q : Matrix S S 
   linear_combination Q j i * (∑ k, weight E T k)⁻¹ * hab
 
 /-- At positive thermal energy the Boltzmann distribution is stationary for symmetric proposals. -/
+@[nolint unusedArguments]
 theorem boltzmann_stationary [Nonempty S] (E : S → ℝ) (T : ℝ) (hT : 0 < T) {Q : Matrix S S ℝ}
     (hQ : Q ∈ rowStochastic ℝ S) (hs : ∀ i j, Q i j = Q j i) :
     boltzmann E T ᵥ* transition E T Q = boltzmann E T := by
