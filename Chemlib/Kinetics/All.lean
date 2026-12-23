@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Kinetics.ActivatedRateInterface
+import Chemlib.Kinetics.ActivationVolume
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.Kinetics.CollisionTheory
 import Chemlib.Kinetics.DetailedBalance

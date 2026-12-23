@@ -2666,3 +2666,268 @@ entries:
       and Nernst's postulate is shown equivalent to the absence of a finite-step adiabatic path to zero
       temperature.
     caveats_en: []
+  M4-W10-MethodValidationStatistics:
+    record_id: SA-M4-W10-MethodValidationStatistics-v2
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance
+    reference: Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Chs.
+      3–4
+    rationale: Generic sampling theory—unbiased sample variance, the chi-square and t laws, orthogonal
+      separation of mean and residual, and the bias–variance decomposition of the mean squared error—with
+      no chemical constitutive assumption in the statements.
+    caveats_en: []
+  M4-W7-QualityControlCharts:
+    record_id: SA-M4-W7-QualityControlCharts-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits
+    reference: Montgomery, Introduction to Statistical Quality Control
+    rationale: 'Gaussian subgroup theory of charting: the mean and variance of the subgroup average, its
+      exact Gaussian law, the standardized three-sigma limits with rational bounds on the tail, run-rule
+      probabilities and CUSUM drift identities.'
+    caveats_en: []
+  M4-W10-WeightedCalibrationRegression:
+    record_id: SA-M4-W10-WeightedCalibrationRegression-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.gaussMarkov
+    reference: Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Ch. 5
+    rationale: 'Weighted least-squares theory for a full-rank linear design: normal equations, the residual-sum
+      decomposition, Aitken''s theorem for the minimum-variance linear unbiased estimator and inverse-calibration
+      standard errors, with linearity of the response as a statistical model rather than a chemical postulate.'
+    caveats_en: []
+  M4-W11-EnergyChargeCoupling:
+    record_id: SA-M4-W11-EnergyChargeCoupling-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.EnergyChargeCoupling.composition_existsUnique
+    reference: Nelson and Cox, Lehninger Principles of Biochemistry, 7th ed., Ch. 13
+    rationale: The adenylate kinase mass-action model at conserved total pool fixes a unique composition
+      for each energy charge, and the module derives the charge range, its pure-pool endpoints, strictly
+      monotone charge–ratio maps and additivity of the pathway Gibbs change.
+    caveats_en: []
+  M4-W11-PHRateProfile:
+    record_id: SA-M4-W11-PHRateProfile-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.PHRateProfile.optimum_pH
+    reference: Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5
+    rationale: Two successive dissociation equilibria plus a single active EH species define the reduced
+      ionisation model, from which the bell-shaped rate, the optimum pH at the mean of the two pKa values,
+      the half-height condition and the asymptotic log slopes are derived.
+    caveats_en: []
+  M4-W15-ZeroOrderUltrasensitivity:
+    record_id: SA-M4-W15-ZeroOrderUltrasensitivity-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.ZeroOrderUltrasensitivity.hillCoefficient_formula
+    reference: Goldbeter and Koshland, An amplified sensitivity arising from covalent modification in
+      biological systems
+    rationale: The Goldbeter–Koshland single-site cycle is reduced to a quadratic rate balance whose unique
+      physical root yields the response curve, the half-activation condition and the closed-form Hill
+      coefficient with its limits.
+    caveats_en: []
+  M4-W12-ConsecutiveReactions:
+    record_id: SA-M4-W12-ConsecutiveReactions-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal
+    reference: Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8
+    rationale: The lumped isothermal first-order ODE balance for A → B → C with constant rate constants
+      is solved in closed form via integrating factors, including the equal-rate coalescence limit, and
+      the intermediate peak time, peak concentration and peak yield are derived from that closed-form
+      solution.
+    caveats_en: []
+  M4-W6-ConversionSelectivity:
+    record_id: SA-M4-W6-ConversionSelectivity-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity
+    reference: Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8
+    rationale: Steady single-pass balances on reactant-equivalent flows give the extent identities, from
+      which conversion, yield and fractional selectivity are related and the CSTR and plug-flow selectivity
+      expressions are derived.
+    caveats_en: []
+  M4-W12-DistanceGeometryEmbedding:
+    record_id: SA-M4-W12-DistanceGeometryEmbedding-v2
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.ComputationalChemistry.DistanceGeometryEmbedding.realizable_iff_gram
+    reference: Crippen and Havel, Distance Geometry and Molecular Conformation
+    rationale: Anchored Gram matrices characterize exact distance realizability by positive semidefiniteness
+      and rank at most three, and triangle-inequality bound propagation is shown to tighten intervals
+      while preserving compatibility.
+    caveats_en: []
+  M4-W12-GraphCanonicalization:
+    record_id: SA-M4-W12-GraphCanonicalization-v2
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.ComputationalChemistry.GraphCanonicalization.canonicalString_eq_iff
+    reference: McKay and Piperno, Practical graph isomorphism, II
+    rationale: An exhaustive canonical string is shown invariant and complete for molecular-graph isomorphism,
+      while colour refinement is proved to be polynomial, stable and strictly coarser than automorphism
+      orbits.
+    caveats_en: []
+  M4-W12-MetropolisMonteCarlo:
+    record_id: SA-M4-W12-MetropolisMonteCarlo-v3
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.ComputationalChemistry.MetropolisMonteCarlo.boltzmann_stationary
+    reference: Metropolis et al., Equation of State Calculations by Fast Computing Machines
+    rationale: Metropolis transition kernels with symmetric proposals satisfy detailed balance for the
+      Boltzmann distribution, are row stochastic and, under primitivity, converge to a unique stationary
+      law with the corresponding empirical-mean variance.
+    caveats_en: []
+  M5-W33-RotatingDisk:
+    record_id: SA-M5-W33-RotatingDisk-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Electrochemistry.RotatingDisk.levich_plot
+    reference: Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9
+    rationale: The convective-diffusion boundary layer over a uniformly accessible rotating disk with
+      the quadratic near-wall axial velocity is solved for the concentration profile and its surface gradient,
+      yielding the Levich current and its scaling in rotation rate, diffusivity and viscosity.
+    caveats_en: []
+  M5-W23-ActivationVolume:
+    record_id: SA-M5-W23-ActivationVolume-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Kinetics.ActivationVolume.rate_eq_of_constant_volume
+    reference: Evans and Polanyi, Some Applications of the Transition State Method (1935)
+    rationale: With the activation Gibbs energy as a pressure-dependent barrier, Eyring rate theory gives
+      the activation volume as the logarithmic pressure slope, hence the exponential pressure law at constant
+      volume, monotonicity for a signed volume and the compressibility correction.
+    caveats_en: []
+  M5-W23-AdditionTheorem:
+    record_id: SA-M5-W23-AdditionTheorem-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.QuantumChemistry.AdditionTheorem.addition_theorem
+    reference: Edmonds, Angular Momentum in Quantum Mechanics
+    rationale: The spinor construction of the degree-2l symmetric power and the binomial contraction of
+      two copies give the spherical-harmonic addition theorem and the Unsold sum.
+    caveats_en: []
+  M5-W22-ClebschGordan:
+    record_id: SA-M5-W22-ClebschGordan-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.QuantumChemistry.ClebschGordan.tensor_product_decomposition
+    reference: Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3
+    rationale: Ladder operators, Casimir eigenvalues and the character series give the Clebsch-Gordan
+      matrix as a unitary change of basis and the direct-sum decomposition of the tensor product into
+      multiplets.
+    caveats_en: []
+  M5-W32-WignerEckart:
+    record_id: SA-M5-W32-WignerEckart-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.QuantumChemistry.WignerEckart.wigner_eckart
+    reference: Edmonds, Angular Momentum in Quantum Mechanics
+    rationale: Coupling to the spherical tensor channels and normalising the Clebsch-Gordan columns give
+      the Wigner-Eckart factorisation, the unique reduced element per channel and the triangle and magnetic
+      selection rules.
+    caveats_en: []
+  M5-W31-ExcitonCoupling:
+    record_id: SA-M5-W31-ExcitonCoupling-v3
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting
+    reference: Kasha, Energy Transfer Mechanisms and the Molecular Exciton Model for Molecular Aggregates
+      (1963)
+    rationale: Diagonalising the one-excitation dimer Hamiltonian gives the symmetric and antisymmetric
+      exciton states, their Davydov splitting and the dipole selection rules with the magic-angle coupling
+      zero.
+    caveats_en: []
+  M5-W31-ResonanceEnergyTransfer:
+    record_id: SA-M5-W31-ResonanceEnergyTransfer-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_scale
+    reference: Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Ch. 13
+    rationale: The golden-rule rate with point transition dipoles gives the orientation factor and the
+      sixth-power distance law for Forster transfer, together with the transfer efficiency.
+    caveats_en: []
+  M4-W14-ChemicalEquilibriumStatMech:
+    record_id: SA-M4-W14-ChemicalEquilibriumStatMech-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product
+    reference: McQuarrie, Statistical Mechanics
+    rationale: Grand-canonical occupation weights with the Gibbs factorial give number densities in terms
+      of molecular partition functions, and zero affinity then yields the equilibrium density product.
+    caveats_en: []
+  M5-W23-EnsembleEquivalence:
+    record_id: SA-M5-W23-EnsembleEquivalence-v3
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence
+    reference: Hill, Statistical Mechanics, Ch. 2
+    rationale: The logarithmic partition function generates the mean and variance of the energy, and the
+      saddle-point estimate at the dominant Gibbs level gives microcanonical-canonical equivalence in
+      the thermodynamic limit.
+    caveats_en: []
+  M5-W30-FokkerPlanck:
+    record_id: SA-M5-W30-FokkerPlanck-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation
+    reference: Risken, The Fokker–Planck Equation, 2nd ed., Ch. 4
+    rationale: The Kramers-Moyal expansion of the jump kernel truncated at second order gives the forward
+      Fokker-Planck generator, and zero-current stationarity gives the Gibbs solution and first-passage
+      equations.
+    caveats_en: []
+  M4-W3-RigidRotor:
+    record_id: SA-M4-W3-RigidRotor-v3
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop
+    reference: McQuarrie, Statistical Mechanics
+    rationale: The exact level sum over J for a linear rotor gives the quantum partition function, mean
+      energy and heat capacity, whose classical, low- and high-temperature limits follow analytically.
+    caveats_en: []
+  M5-W27-TransferMatrix:
+    record_id: SA-M5-W27-TransferMatrix-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.TransferMatrix.perron_thermodynamic_limit
+    reference: Baxter, Exactly Solved Models in Statistical Mechanics, Ch. 2
+    rationale: Tracing the transfer matrix over a periodic chain gives the partition function, and the
+      Perron-Frobenius eigenvalue with its parity amplitudes gives the free-energy density, correlations
+      and correlation length.
+    caveats_en: []
+  M5-W34-CoulsonFormula:
+    record_id: SA-M5-W34-CoulsonFormula-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Structure.CoulsonFormula.graph_coulson
+    reference: Coulson, On the calculation of the energy in unsaturated hydrocarbon molecules (1940)
+    rationale: The determinant integral of the resolvent gives the Coulson formula for the sum of absolute
+      adjacency eigenvalues, from which the half-filled pi-electron energy and its matching monotonicity
+      follow.
+    caveats_en: []
+  M4-W8-AdsorptionRelaxation:
+    record_id: SA-M4-W8-AdsorptionRelaxation-v3
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula
+    reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 2
+    rationale: The first-order adsorption-desorption balance is solved by an integrating factor, giving
+      the exponential approach to the Langmuir equilibrium and the relaxation time.
+    caveats_en: []
+  M5-W23-SurfaceDiffusion:
+    record_id: SA-M5-W23-SurfaceDiffusion-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.einstein_limit
+    reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3
+    rationale: The tracer hop law on a hypercubic lattice with an independent Poisson clock gives the
+      mean-square displacement, the diffusivity per dimension and the activated Arrhenius form.
+    caveats_en: []
+  M5-W25-CaratheodoryIntegrability:
+    record_id: SA-M5-W25-CaratheodoryIntegrability-v3
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible
+    reference: Carathéodory, Untersuchungen über die Grundlagen der Thermodynamik (1909)
+    rationale: An integrating factor makes entropy constant along adiabatic curves, and the three-dimensional
+      Frobenius obstruction shows inaccessibility forces a vanishing obstruction, with the Darboux form
+      as counterexample.
+    caveats_en: []
+  M4-W6-FirstLawCycle:
+    record_id: SA-M4-W6-FirstLawCycle-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.FirstLawCycle.balance_path_independent
+    reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2
+    rationale: Cyclic heat-work balance with a common return leg makes the net balance path independent,
+      which constructs an internal-energy potential and its adiabatic-work consequences.
+    caveats_en: []
+  M2-LiebYngvason:
+    record_id: SA-M2-LiebYngvason-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique
+    reference: Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics
+    rationale: The adiabatic accessibility axioms on scaled products give the reference-cut entropy representation,
+      and the affine uniqueness theorem fixes it up to the reference constants.
+    caveats_en: []
+  M4-W8-Thermochemistry:
+    record_id: SA-M4-W8-Thermochemistry-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.Thermochemistry.kirchhoff_integral
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 2
+    rationale: Species enthalpies with molar heat capacities integrated over temperature give Kirchhoff's
+      law, and element-balanced stoichiometry gives Hess's law and the formation-enthalpy differences.
+    caveats_en: []

@@ -10,8 +10,11 @@ import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
 import Chemlib.AnalyticalChemistry.DimensionalAnalytical
 import Chemlib.AnalyticalChemistry.FourierTransformInstrumentation
 import Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis
+import Chemlib.AnalyticalChemistry.MethodValidationStatistics
+import Chemlib.AnalyticalChemistry.QualityControlCharts
 import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
 import Chemlib.AnalyticalChemistry.SolventExtractionDistribution
+import Chemlib.AnalyticalChemistry.WeightedCalibrationRegression
 
 /-!
 # AnalyticalChemistry barrel module

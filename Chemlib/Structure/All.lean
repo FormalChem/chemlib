@@ -7,6 +7,7 @@ import Chemlib.Structure.AdjacencySpectrum
 import Chemlib.Structure.AutomorphismActions
 import Chemlib.Structure.BurnsideOrbits
 import Chemlib.Structure.ChemicalGraph
+import Chemlib.Structure.CoulsonFormula
 import Chemlib.Structure.DegreeSequences
 import Chemlib.Structure.MolecularCore
 import Chemlib.Structure.MolecularGraph
