@@ -33,34 +33,48 @@ noncomputable section
 
 /-- Gas parameters, electrode conditions and a single adsorbate vibrational mode. -/
 structure Cell where
+  /-- Bath temperature and molar gas constant. -/
   bath : ThermalState
+  /-- Boltzmann constant for the vibrational mode. -/
   k : BoltzmannConstant
+  /-- Measured molar volume of the feed. -/
   V : Quantity MolarVolume
+  /-- Van der Waals attraction parameter. -/
   a : Quantity (Pressure + 2 • MolarVolume)
+  /-- Excluded molar volume. -/
   b : Quantity MolarVolume
   a_pos : 0 < a.value
   b_pos : 0 < b.value
   volume_gt : b.value < V.value
+  /-- Dissociative adsorption model for hydrogen. -/
   site : DissociativeLangmuir
+  /-- Energy gap between adjacent vibrational levels. -/
   spacing : Quantity Energy
   spacing_pos : 0 < spacing.value
+  /-- Attempt frequency for electron transfer. -/
   attempt : Quantity Frequency
   attempt_pos : 0 < attempt.value
+  /-- Molar reorganization energy. -/
   reorg : Quantity MolarEnergy
   reorg_pos : 0 < reorg.value
+  /-- Electrode overpotential. -/
   bias : Quantity ElectricPotential
 
 namespace Cell
 
 variable (c : Cell)
 
+/-- Ideal gas at the bath gas constant. -/
 def ideal : IdealGasEOS := IdealGasEOS.ofGasConstant c.bath.toGasConstant
 
+/-- Noble–Abel gas with the measured excluded volume. -/
 def covolume : NobleAbelEOS := ⟨c.bath.toGasConstant, c.b.value, c.b_pos⟩
 
+/-- Van der Waals gas with both attraction and excluded volume. -/
 def fluid : VanDerWaalsEOS :=
   ⟨c.a.value, c.b.value, c.bath.R, ⟨c.a_pos, c.b_pos, c.bath.R_pos⟩⟩
 
+/-- Feed pressure predicted at the bath temperature and measured volume. -/
 def feed {α : Type} [EquationOfState α] (gas : α) : Quantity Pressure :=
   ⟨EquationOfState.pressure gas c.bath.T c.V.value⟩
 
@@ -72,6 +86,7 @@ theorem ideal_loading_le_covolume : c.loading c.ideal ≤ c.loading c.covolume :
   coverage_le_of_le c.site (div_pos (mul_pos c.bath.R_pos c.bath.T_pos)
     (c.b_pos.trans c.volume_gt)) (c.covolume.ideal_lt_pressure c.bath.T_pos c.volume_gt).le
 
+/-- Canonical oscillator for adsorbed hydrogen. -/
 def vibration : HarmonicCanonical :=
   HarmonicCanonical.ofTemperature c.k c.bath.toPositiveTemperature c.spacing.value c.spacing_pos
 
@@ -89,10 +104,12 @@ theorem reactiveFraction_nonneg (hp : 0 ≤ (c.feed c.fluid).value) :
 def exchange : ArrheniusProcess :=
   ⟨c.attempt.value, c.reorg.value / 4, c.attempt_pos⟩
 
+/-- Anodic Butler–Volmer branch with symmetric charge transfer. -/
 def anodic : ButlerVolmerAnodic :=
   ⟨molarRate c.exchange c.bath.toGasConstant c.bath.toPositiveTemperature,
     1 / 2, 1, faradayConstantOfUnits.F, c.bias.value, molarRate_pos _ _ _⟩
 
+/-- Marcus step driven by the electrode overpotential. -/
 def transfer : MarcusElectronTransfer :=
   ⟨c.attempt.value, c.reorg.value, -(1 * faradayConstantOfUnits.F * c.bias.value),
     c.attempt_pos, c.reorg_pos⟩

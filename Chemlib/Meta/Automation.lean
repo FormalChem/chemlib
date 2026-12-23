@@ -62,9 +62,11 @@ theorem activatedArrhenius_mono {A B : ℝ} (h : A ≤ B) (Ea R T g : ℝ) :
 
 /-- Henry pressure in SI units reduces to the scalar dilute solution law. -/
 theorem henryPressure_si (T : Quantity (base .temperature)) (p : Quantity Pressure)
-    (gas liq : Quantity MolarEnergy) (x : Quantity Dimensionless) :
+    (gas liq : Quantity MolarEnergy) (x : Quantity Dimensionless)
+    (hT : 0 < T.value) (hp : 0 < p.value) :
     toUnits siScale (henryPressure (henryConstantQ T p gas liq) x) =
-      henryConstant gasConstant.value T.value p.value gas.value liq.value * x.value := by simp
+      henryConstant gasConstant.value T.value p.value gas.value liq.value * x.value := by
+  simp [henryConstantQ_value T p gas liq hT hp]
 
 /-- A state probability times a positive interfacial rate is positive. -/
 theorem weightedActivatedRate_pos {ι : Type*} {β : ℝ} (E : SummableEnsemble ι β) (i : ι)

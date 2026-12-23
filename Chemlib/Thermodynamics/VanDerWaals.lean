@@ -63,10 +63,7 @@ Reference: H. E. Stanley, Introduction to Phase Transitions and Critical Phenome
 - **Regime-independent results**: `pressure_hasDerivAt` and `pressure_deriv_hasDerivAt` require
   only `0 < b` and `b < V` (holding for arbitrary real `a`, `R`, and `T`, including subcritical or
   non-positive `T`); `reducedVolume_gt_third` requires only `0 < b` and `b < V`;
-  `corresponding_states_equation`, `reducedPressure_eq`, and `corresponding_states` hold for all
-  real `T` (supercritical, subcritical, or non-positive) given `ModelAssumptions a b R` and `b <
-  V`; and `subcritical_deriv_pos` holds for all `T < 8 * a / (27 * R * b)` without requiring `0 <
-  T`.
+  the reduced pressure laws and the subcritical slope require positive absolute temperatures.
 -/
 
 namespace Chemlib.Thermodynamics.VanDerWaals
@@ -276,7 +273,8 @@ theorem supercritical_strictAntiOn (M : ModelAssumptions a b R) (hT : 8 * a / (2
     exact supercritical_deriv_neg M hT (interior_subset hv)
 
 /-- Below the critical temperature the pressure slope at volume `3 * b` is positive. -/
-theorem subcritical_deriv_pos (M : ModelAssumptions a b R) (hT : T < 8 * a / (27 * R * b)) :
+theorem subcritical_deriv_pos (M : ModelAssumptions a b R) (_hTpos : 0 < T)
+    (hT : T < 8 * a / (27 * R * b)) :
     0 < deriv (pressure a b R T) (3 * b) := by
   obtain ⟨_, hb, hR⟩ := M
   have hV : b < 3 * b := by linarith
@@ -286,14 +284,14 @@ theorem subcritical_deriv_pos (M : ModelAssumptions a b R) (hT : T < 8 * a / (27
   linarith only [mul_lt_mul_of_pos_right ht (pow_pos hb 2)]
 
 /-- A positive subcritical temperature gives an interval of positive pressure slope. -/
-theorem subcritical_spinodal_interval (M : ModelAssumptions a b R) (_hT : 0 < T)
+theorem subcritical_spinodal_interval (M : ModelAssumptions a b R) (hT : 0 < T)
     (ht : T < 8 * a / (27 * R * b)) :
     ∃ l u : ℝ, 3 * b ∈ Ioo l u ∧ Ioo l u ⊆ {v | b < v ∧ 0 < deriv (pressure a b R T) v} := by
   have hV : b < 3 * b := by linarith [M.excludedVolume_pos]
   have hc := (pressure_deriv_hasDerivAt (a := a) (R := R) (T := T)
     M.excludedVolume_pos hV).continuousAt
   exact ((lt_mem_nhds hV).and (continuousAt_const.eventually_lt hc
-    (subcritical_deriv_pos M ht))).exists_Ioo_subset
+    (subcritical_deriv_pos M hT ht))).exists_Ioo_subset
 
 /-- Reduced coordinates use the scales identified by the critical-point equations. -/
 def reducedVolume (b V : ℝ) : ℝ := V / (3 * b)
@@ -309,7 +307,8 @@ theorem reducedVolume_gt_third (hb : 0 < b) (hV : b < V) : 1 / 3 < reducedVolume
   linarith
 
 /-- The van der Waals equation in reduced coordinates. -/
-theorem corresponding_states_equation (M : ModelAssumptions a b R) (hV : b < V) :
+theorem corresponding_states_equation (M : ModelAssumptions a b R) (_hT : 0 < T)
+    (hV : b < V) :
     (reducedPressure a b R T V + 3 / reducedVolume b V ^ 2) * (3 * reducedVolume b V - 1) =
       8 * reducedTemperature a b R T := by
   unfold reducedPressure reducedVolume reducedTemperature pressure
@@ -318,20 +317,22 @@ theorem corresponding_states_equation (M : ModelAssumptions a b R) (hV : b < V) 
   ring
 
 /-- Reduced pressure as a function of reduced temperature and volume. -/
-theorem reducedPressure_eq (M : ModelAssumptions a b R) (hV : b < V) :
+theorem reducedPressure_eq (M : ModelAssumptions a b R) (hT : 0 < T)
+    (hV : b < V) :
     reducedPressure a b R T V =
       8 * reducedTemperature a b R T / (3 * reducedVolume b V - 1) - 3 / reducedVolume b V ^ 2 := by
   have hd : 3 * reducedVolume b V - 1 ≠ 0 := by
     linarith [reducedVolume_gt_third M.excludedVolume_pos hV]
-  exact eq_sub_iff_add_eq.mpr ((eq_div_iff hd).2 (corresponding_states_equation M hV))
+  exact eq_sub_iff_add_eq.mpr ((eq_div_iff hd).2 (corresponding_states_equation M hT hV))
 
 /-- Equal reduced temperatures and volumes imply equal reduced pressures. -/
 theorem corresponding_states {a' b' R' T' V' : ℝ} (M : ModelAssumptions a b R)
-    (M' : ModelAssumptions a' b' R') (hV : b < V) (hV' : b' < V')
+    (M' : ModelAssumptions a' b' R') (hT : 0 < T) (hT' : 0 < T')
+    (hV : b < V) (hV' : b' < V')
     (ht : reducedTemperature a b R T = reducedTemperature a' b' R' T')
     (hv : reducedVolume b V = reducedVolume b' V') :
     reducedPressure a b R T V = reducedPressure a' b' R' T' V' := by
-  rw [reducedPressure_eq M hV, reducedPressure_eq M' hV', ht, hv]
+  rw [reducedPressure_eq M hT hV, reducedPressure_eq M' hT' hV', ht, hv]
 
 /-- The unique critical point has positive pressure and `R * T` and factor `3 / 8`. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions a b R) :

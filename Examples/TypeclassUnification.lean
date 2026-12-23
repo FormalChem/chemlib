@@ -5,6 +5,10 @@ Authors: FormalChem Contributors
 -/
 import Chemlib
 
+/-!
+# Shared laws across chemical models
+-/
+
 namespace Examples.TypeclassUnification
 open Chemlib.SurfaceAndCatalysis.IsothermClass
 open Chemlib.Kinetics.ActivatedRateClass

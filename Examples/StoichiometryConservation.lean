@@ -5,6 +5,10 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Kinetics.All
 
+/-!
+# Conservation in carbon monoxide oxidation
+-/
+
 namespace Examples.CarbonMonoxide
 open Chemlib.Foundations Chemlib.Kinetics Matrix
 open Chemlib.Kinetics.StoichiometryBridge Chemlib.Kinetics.OpenStoichiometryBridge
@@ -14,6 +18,7 @@ open Chemlib.Thermodynamics.StoichiometryBridge
 def oxidation : ReactionNetwork (Fin 2) (Fin 2) Unit :=
   ⟨![![2, 0], ![0, 2]], fun _ => 0, fun _ => 1⟩
 
+/-- Each internal species contains one carbon atom. -/
 def carbon : Matrix Unit (Fin 2) ℤ := of fun _ _ => 1
 
 example {x c : Fin 2 → ℝ} (hx : x ∈ CompatClass oxidation c) :

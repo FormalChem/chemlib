@@ -6,6 +6,10 @@ Authors: FormalChem Contributors
 import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.Foundations.DimensionalLaws
 
+/-!
+# Pressure and coverage bounds for adsorption isotherms
+-/
+
 namespace Examples.SurfaceCatalysisIsotherms
 open Chemlib.SurfaceAndCatalysis IsothermClass
 open Chemlib.Foundations.Units Chemlib.Foundations.DimensionalLaws
@@ -28,7 +32,7 @@ example (t : TemkinSurface) {p : ℝ} (hp : 0 < p) :
 
 example (K : Quantity InversePressure) (p : Quantity Pressure) (hK : 0 < K) (hp : 0 < p) :
     (langmuirCoverage K p).value < 1 := by
-  rw [langmuirCoverage_value]
+  rw [langmuirCoverage_value K p (le_of_lt hK) (le_of_lt hp)]
   exact LangmuirIsotherm.coverage_lt_one hK hp
 
 end Examples.SurfaceCatalysisIsotherms
