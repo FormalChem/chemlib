@@ -384,4 +384,36 @@ theorem clausiusClapeyron_of_boyle (m : α) (t : PositiveTemperature)
   exact clausiusClapeyron_log_hasDerivAt h t.T_pos hp (EquationOfState.gasConstant_pos m) hg hl
 
 end
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Ideal vapour used in the negligible-liquid-volume approximation. -/
+structure IdealVaporFluid extends GasConstant
+
+/-- Unit scales give an admissible carrier. -/
+theorem IdealVaporFluid.nonempty : Nonempty IdealVaporFluid :=
+  ⟨⟨⟨1, one_pos⟩⟩⟩
+
+noncomputable instance : EquationOfState IdealVaporFluid where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := m.R * T / V
+
+/-- The ideal pressure law has unit compressibility factor. -/
+theorem IdealVaporFluid.factor (m : IdealVaporFluid) {T V : ℝ}
+    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 :=
+  (compressibilityFactor_eq_one_iff m hT hV).mpr (div_mul_cancel₀ _ hV.ne')
+
+/-- The ideal vapour law supplies the Boyle condition for the logarithmic slope. -/
+theorem IdealVaporFluid.logSlope (m : IdealVaporFluid) (t : PositiveTemperature)
+    {ph : Phases} {p : ℝ → ℝ} (h : CoexistenceAt ph p t.T) (hp : 0 < p t.T)
+    (hv : 0 < molarVolume ph.second (t.T, p t.T))
+    (he : m.R * t.T / molarVolume ph.second (t.T, p t.T) = p t.T)
+    (hl : molarVolume ph.first (t.T, p t.T) = 0) :
+    HasDerivAt (fun u => Real.log (p u))
+      (jump molarEnthalpy ph (t.T, p t.T) / (m.R * t.T ^ 2)) t.T :=
+  clausiusClapeyron_of_boyle m t h hp hv he ((boyle_condition_iff m t.T_pos hv).mpr rfl) hl
+
 end Chemlib.Thermodynamics.ClapeyronEquation

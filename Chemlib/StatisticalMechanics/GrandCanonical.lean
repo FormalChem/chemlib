@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Chemlib.StatisticalMechanics.CanonicalSystem
@@ -249,5 +250,38 @@ theorem canonical_entropy (m : BoltzmannCanonical ι) (hb : 0 < m.β) :
   rfl
 
 end
+
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Classical grand gas parametrized by a fixed positive mean particle count per mole. -/
+structure GrandCanonicalIdealGasEOS extends BoltzmannConstant where
+  /-- Mean particle number held fixed by adjusting the chemical potential. -/
+  meanN : ℝ
+  meanN_pos : 0 < meanN
+
+/-- Unit scales give an admissible carrier. -/
+theorem GrandCanonicalIdealGasEOS.nonempty : Nonempty GrandCanonicalIdealGasEOS :=
+  ⟨⟨⟨1, one_pos⟩, 1, one_pos⟩⟩
+
+noncomputable instance : EquationOfState GrandCanonicalIdealGasEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.meanN * m.kB
+  gasConstant_pos m := mul_pos m.meanN_pos m.kB_pos
+  pressure m T V := m.meanN * m.kB * T / V
+
+/-- The ideal pressure law has unit compressibility factor. -/
+theorem GrandCanonicalIdealGasEOS.factor (m : GrandCanonicalIdealGasEOS) {T V : ℝ}
+    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 :=
+  (compressibilityFactor_eq_one_iff m hT hV).mpr (div_mul_cancel₀ _ hV.ne')
+
+/-- Pressure times volume recovers the mean particle number in thermal units. -/
+theorem GrandCanonicalIdealGasEOS.mean_from_pressure (m : GrandCanonicalIdealGasEOS) {T V : ℝ}
+    (ht : 0 < T) (hv : 0 < V) :
+    EquationOfState.pressure m T V * V / (m.kB * T) = m.meanN := by
+  rw [div_eq_iff (mul_pos m.kB_pos ht).ne', pressure_mul_volume m ht hv,
+    m.factor ht hv, one_mul]
+  exact mul_assoc m.meanN m.kB T
 
 end Chemlib.StatisticalMechanics.GrandCanonical

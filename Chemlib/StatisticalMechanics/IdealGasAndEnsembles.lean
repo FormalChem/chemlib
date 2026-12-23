@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Chemlib.StatisticalMechanics.CanonicalSystem
@@ -301,5 +302,35 @@ theorem idealGas_partitionZ (g : IdealGasCanonical) : partitionZ g = g.partition
 @[chemlib_simp]
 theorem idealGas_heatCapacity (g : IdealGasCanonical) :
     heatCapacityPerParticle g g.k.kB = g.k.kB * (3 * g.particles / 2) := rfl
+
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Fixed canonical sample on a one-mole basis with R = N kB. -/
+structure CanonicalIdealGasEOS extends IdealGasCanonical
+
+/-- Unit scales give an admissible carrier. -/
+theorem CanonicalIdealGasEOS.nonempty : Nonempty CanonicalIdealGasEOS :=
+  ⟨⟨idealGasCanonical_nonempty.some⟩⟩
+
+noncomputable instance : EquationOfState CanonicalIdealGasEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.particles * m.k.kB
+  gasConstant_pos m := mul_pos (Nat.cast_pos.mpr m.particles_pos) m.k.kB_pos
+  pressure m T V := m.particles * m.k.kB * T / V
+
+/-- The ideal pressure law has unit compressibility factor. -/
+theorem CanonicalIdealGasEOS.factor (m : CanonicalIdealGasEOS) {T V : ℝ}
+    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 :=
+  (compressibilityFactor_eq_one_iff m hT hV).mpr (div_mul_cancel₀ _ hV.ne')
+
+/-- At the canonical state the pressure work equals N times the single-particle thermal scale. -/
+theorem CanonicalIdealGasEOS.work (m : CanonicalIdealGasEOS) :
+    EquationOfState.pressure m m.temp.T m.volume * m.volume =
+      m.particles * m.toIdealGasCanonical.thermalEnergy := by
+  rw [pressure_mul_volume m m.temp.T_pos m.volume_pos, m.factor m.temp.T_pos m.volume_pos,
+    one_mul]
+  exact mul_assoc (m.particles : ℝ) m.k.kB m.temp.T
 
 end Chemlib.StatisticalMechanics.IdealGasAndEnsembles

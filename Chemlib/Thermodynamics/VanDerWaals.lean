@@ -361,4 +361,45 @@ theorem critical_compressibility_of_eos {α : Type*} [EquationOfState α] (m : �
   rw [compressibilityFactor, hp, hr, critical_compressibility M hc]
 
 end
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Van der Waals fluid with positive attraction and excluded volume. -/
+structure VanDerWaalsFluid extends GasConstant where
+  /-- Attraction coefficient. -/
+  a : ℝ
+  /-- Excluded molar volume. -/
+  b : ℝ
+  a_pos : 0 < a
+  b_pos : 0 < b
+
+/-- Unit scales give an admissible carrier. -/
+theorem VanDerWaalsFluid.nonempty : Nonempty VanDerWaalsFluid :=
+  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
+
+noncomputable instance : EquationOfState VanDerWaalsFluid where
+  minVolume m := m.b
+  minVolume_nonneg m := m.b_pos.le
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := pressure m.a m.b m.R T V
+
+/-- The carrier recovers the scalar hypotheses for the critical-point analysis. -/
+theorem VanDerWaalsFluid.assumptions (g : GasConstant) {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) : ModelAssumptions a b g.R :=
+  ⟨ha, hb, g.R_pos⟩
+
+/-- The two contributions to the isothermal slope have opposite signs. -/
+theorem VanDerWaalsFluid.slope (m : VanDerWaalsFluid) {T V : ℝ}
+    (hT : 0 < T) (hV : m.b < V) :
+    isothermalSlope m T V = 2 * m.a / V ^ 3 - m.R * T / (V - m.b) ^ 2 :=
+  isothermalSlope_eq_of_hasDerivAt m hT hV (pressure_hasDerivAt m.b_pos hV)
+
+/-- Above the critical temperature the bulk modulus is positive. -/
+theorem VanDerWaalsFluid.bulkModulus_pos (m : VanDerWaalsFluid) {T V : ℝ}
+    (hT : 0 < T) (hc : 8 * m.a / (27 * m.R * m.b) < T) (hV : m.b < V) :
+    0 < isothermalBulkModulus m T V :=
+  isothermalBulkModulus_pos m hT hV
+    (supercritical_deriv_neg (assumptions m.toGasConstant m.a_pos m.b_pos) hc hV)
+
 end Chemlib.Thermodynamics.VanDerWaals
