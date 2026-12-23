@@ -3,6 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -170,5 +174,34 @@ theorem modelAssumptions_nonempty :
     ∃ s u px py, Nonempty (ModelAssumptions 1 1 s u px py) := by
   obtain ⟨s, u, px, py, h⟩ := model_exists (E := 1) (R := 1) one_pos one_pos
   exact ⟨s, u, px, py, ⟨h⟩⟩
+
+/-! ### Dimensional bridge -/
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+variable (p : PlanckConstant) (c : Quantity Velocity) (e : Quantity Energy)
+
+/-- Photon wavelength from its energy and vacuum propagation speed. -/
+def photonWavelength (p : PlanckConstant) (c : Quantity Velocity) (e : Quantity Energy) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq) (planckQuantity p * c / e)
+
+/-- Positive photon energy gives a positive wavelength. -/
+theorem photonWavelength_pos (hc : 0 < c.value) (he : 0 < e.value) :
+    0 < (photonWavelength p c e).value :=
+  div_pos (mul_pos p.h_pos hc) he
+
+/-- The Compton wavelength shift has the same length scale as the rest-energy wavelength. -/
+theorem wavelength_shift_quantity (rest : Quantity Energy) (sc : ℝ → Quantity Energy)
+    {u px py : ℝ → ℝ} (m : ModelAssumptions e.value rest.value (fun t => (sc t).value) u px py)
+    (_hc : 0 < c.value) (t : ℝ) :
+    (photonWavelength p c (sc t) - photonWavelength p c e).value =
+      (photonWavelength p c rest).value * (1 - Real.cos t) :=
+  wavelength_shift m (p.h * c.value) t
+
+end
 
 end Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics

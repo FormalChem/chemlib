@@ -3,6 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -523,5 +527,30 @@ def batemanChain : SerialChain 1 where
       · exact hasDerivAt_batemanN1 zero_lt_one 1 t
       · exact hasDerivAt_batemanN2 zero_lt_one h₂ hne 1 0 t
     · exact hasDerivAt_batemanN3 zero_lt_one h₂ hne 1 0 0 t
+
+/-! ### Dimensional bridge -/
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+variable (k₁ k₂ : Quantity Frequency)
+
+/-- Daughter peak time for two distinct decay rates. -/
+def peakTime (k₁ k₂ : Quantity Frequency) : Quantity (base .time) :=
+  Quantity.cast (by dim_eq)
+    ((Quantity.cast (by dim_eq) (k₂ / k₁) : Quantity Dimensionless).log / (k₂ - k₁))
+
+/-- The dimensionless rate ratio recovers the scalar peak formula. -/
+theorem peakTime_si (_h₁ : 0 < k₁.value) (_h₂ : 0 < k₂.value) (_hne : k₁.value ≠ k₂.value) :
+    (peakTime k₁ k₂).value = daughterPeakTime k₁.value k₂.value := rfl
+
+/-- The daughter peak occurs after the initial time for either ordering of rates. -/
+theorem peakTime_pos (h₁ : 0 < k₁.value) (h₂ : 0 < k₂.value) (hne : k₁.value ≠ k₂.value) :
+    0 < (peakTime k₁ k₂).value :=
+  daughterPeakTime_pos h₁ h₂ hne
+
+end
 
 end Chemlib.NuclearAndRadiochemistry.DecayChains

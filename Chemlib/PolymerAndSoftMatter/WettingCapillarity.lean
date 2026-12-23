@@ -3,6 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Chemlib.Thermodynamics.LegendreStability
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -245,6 +249,33 @@ theorem sphericalMeniscus_jurin {r θ ρ g lv dp h k₁ k₂ : ℝ}
   subst k₁ k₂
   exact ⟨rfl, rfl, by field_simp; norm_num,
     jurin_height hρ hg hr hs (mul_div_cancel₀ _ hr.ne') hhead⟩
+
+end
+
+/-! ### Dimensional bridge -/
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+variable (sv sl lv : Quantity (Energy - Area)) (A : Quantity Area)
+
+/-- Energy change when a film replaces a dry interface. -/
+def filmEnergy (sv sl lv : Quantity (Energy - Area)) (A : Quantity Area) : Quantity Energy :=
+  Quantity.cast (by dim_eq) (sl * A + lv * A - sv * A)
+
+/-- Film formation recovers the scalar energy balance. -/
+theorem filmEnergy_si (_hsv : 0 < sv.value) (_hsl : 0 < sl.value) (_hlv : 0 < lv.value)
+    (_hA : 0 < A.value) :
+    (filmEnergy sv sl lv A).value = filmEnergyChange sv.value sl.value lv.value A.value := rfl
+
+/-- Complete wetting makes film formation energetically favorable or neutral. -/
+theorem filmEnergy_nonpos (hsv : 0 < sv.value) (hsl : 0 < sl.value) (hlv : 0 < lv.value)
+    (hA : 0 < A.value) (hw : CompleteWetting sv.value sl.value lv.value) :
+    (filmEnergy sv sl lv A).value ≤ 0 := by
+  rw [filmEnergy_si sv sl lv A hsv hsl hlv hA]
+  exact hw A.value hA
 
 end
 
