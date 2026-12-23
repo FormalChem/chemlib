@@ -25,6 +25,22 @@
 \proves{Chemlib.Kinetics.DimensionalKinetics.firstOrderHalfLife_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
+\section{Transient accuracy of the Lindemann stationary approximation}
+\label{Chemlib.Kinetics.LindemannTransientBounds}
+\lean{Chemlib.Kinetics.LindemannTransientBounds}
+\leanok
+\uses{Chemlib.Kinetics.LindemannFalloff}
+\proves{Chemlib.Kinetics.LindemannFalloff.productFlux_error}
+\noindent\textit{Primary literature:} Laidler, Chemical Kinetics.\par
+
+\section{Reversible branches and dimensionless affinity}
+\label{Chemlib.Kinetics.ReversibleInterface}
+\lean{Chemlib.Kinetics.ReversibleInterface}
+\leanok
+\uses{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.Marcus,Chemlib.SurfaceAndCatalysis.CatalyticCycle}
+\proves{Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg}
+\noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
+
 \section{Mass-action kinetics}
 \label{Chemlib.Kinetics.MassAction}
 \lean{Chemlib.Kinetics.MassAction}

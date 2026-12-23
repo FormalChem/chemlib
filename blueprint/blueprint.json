@@ -23,12 +23,13 @@
     "ComputationalChemistry",
     "EnvironmentalAndGeochemistry",
     "Composition",
+    "Bridges",
     "Megatheorems",
     "Meta"
   ],
-  "entries": 294,
+  "entries": 312,
   "github": "https://github.com/FormalChem/chemlib",
   "lean_version": "4.36.0",
-  "modules": 306,
+  "modules": 324,
   "title": "Chemlib Blueprint"
 }

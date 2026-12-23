@@ -9,6 +9,14 @@
 \proves{Chemlib.Electrochemistry.DimensionalElectrochemistry.thermalVoltage_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
+\section{Nernst potentials in coherent units}
+\label{Chemlib.Electrochemistry.NernstQuantityBridge}
+\lean{Chemlib.Electrochemistry.NernstQuantityBridge}
+\leanok
+\uses{Chemlib.Electrochemistry.DimensionalElectrochemistry,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.QuantityBridge}
+\proves{Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_reading}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods.\par
+
 \section{Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.Main}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.Main}

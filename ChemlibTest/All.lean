@@ -6,3 +6,4 @@ Authors: FormalChem Contributors
 import ChemlibTest.Automation
 import ChemlibTest.Typeclasses
 import ChemlibTest.UnitsAndPremises
+import ChemlibTest.V26NewAPIs

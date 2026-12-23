@@ -33,6 +33,30 @@
 \proves{Chemlib.Foundations.DimensionalChemistry.michaelisMenten_toUnits}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
+\section{Scalar and coupled linear transport}
+\label{Chemlib.Foundations.LinearTransportInterface}
+\lean{Chemlib.Foundations.LinearTransportInterface}
+\leanok
+\uses{Chemlib.Electrochemistry.LimitingCurrent,Chemlib.EnvironmentalAndGeochemistry.DarcyFlow,Chemlib.Thermodynamics.EntropyProduction}
+\proves{Chemlib.Foundations.LinearFluxLaw.onsager_nonneg}
+\noindent\textit{Primary literature:} Onsager, Reciprocal Relations in Irreversible Processes (1931); Bird et al., Transport Phenomena.\par
+
+\section{Coherent readings and dimensionless ratios}
+\label{Chemlib.Foundations.QuantityBridge}
+\lean{Chemlib.Foundations.QuantityBridge}
+\leanok
+\uses{Chemlib.Foundations.UnitSystems}
+\proves{Chemlib.Foundations.QuantityBridge.sameDimRatio_in_units}
+\noindent\textit{Primary literature:} BIPM, The International System of Units (SI), 9th edition.\par
+
+\section{Species balances from integer stoichiometry}
+\label{Chemlib.Foundations.StoichiometricSystemInterface}
+\lean{Chemlib.Foundations.StoichiometricSystemInterface}
+\leanok
+\uses{Chemlib.ChemicalEngineering.ConversionSelectivity,Chemlib.Composition.OpenNetworks,Chemlib.Composition.PetriNet,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.StoichiometryBridge,Chemlib.Thermodynamics.StoichiometryBridge}
+\proves{Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory.\par
+
 \section{Finitely generated cone closure, matrix Farkas, Gordan and Stiemke alternatives}
 \label{Chemlib.Foundations.Farkas}
 \lean{Chemlib.Foundations.Farkas}

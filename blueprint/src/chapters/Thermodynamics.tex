@@ -40,6 +40,30 @@
 \proves{Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible}
 \noindent\textit{Primary literature:} Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386.\par
 
+\section{Molar equations of state in coherent units}
+\label{Chemlib.Thermodynamics.EquationOfStateQuantity}
+\lean{Chemlib.Thermodynamics.EquationOfStateQuantity}
+\leanok
+\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Thermodynamics.EquationOfStateInterface}
+\proves{Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading}
+\noindent\textit{Primary literature:} Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).\par
+
+\section{Free energy of an open nonideal solution}
+\label{Chemlib.Thermodynamics.NonidealOpenThermodynamics}
+\lean{Chemlib.Thermodynamics.NonidealOpenThermodynamics}
+\leanok
+\uses{Chemlib.Thermodynamics.NonidealSolution,Chemlib.Thermodynamics.OpenThermodynamics}
+\proves{Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance}
+\noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
+
+\section{Gibbs energy and nonideal mixtures}
+\label{Chemlib.Thermodynamics.NonidealSolution}
+\lean{Chemlib.Thermodynamics.NonidealSolution}
+\leanok
+\uses{Chemlib.Thermodynamics.ActivityCoefficients,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.IdealSolutionMixing}
+\proves{Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric}
+\noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics; Prausnitz et al., Molecular Thermodynamics of Fluid-Phase Equilibria.\par
+
 \section{Open-system thermodynamics}
 \label{Chemlib.Thermodynamics.OpenThermodynamics}
 \lean{Chemlib.Thermodynamics.OpenThermodynamics}

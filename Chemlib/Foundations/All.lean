@@ -8,10 +8,13 @@ import Chemlib.Foundations.DimensionalChemistry
 import Chemlib.Foundations.Farkas
 import Chemlib.Foundations.JensenConvexity
 import Chemlib.Foundations.LatticeClosureIteration
+import Chemlib.Foundations.LinearTransportInterface
 import Chemlib.Foundations.MatrixTree
 import Chemlib.Foundations.MotzkinTransposition
 import Chemlib.Foundations.PerronFrobenius
 import Chemlib.Foundations.Premises
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.Foundations.StoichiometricSystemInterface
 import Chemlib.Foundations.Stoichiometry
 import Chemlib.Foundations.UnitSystems
 import Chemlib.Foundations.Units
@@ -19,5 +22,5 @@ import Chemlib.Foundations.Units
 /-!
 # Foundations barrel module
 
-Pure foundation modules (excluding DimensionalLaws to keep Foundations domain-free).
+Foundations and interfaces, excluding DimensionalLaws.
 -/

@@ -54,7 +54,7 @@ theorem evolve_add (s t : ℝ) : evolve A (s + t) = evolve A s * evolve A t := b
 
 /-- Backward propagation inverts forward propagation. -/
 theorem evolve_neg (t : ℝ) : evolve A (-t) = (evolve A t)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_left
+  refine eq_inv_of_mul_eq_one_left (a := evolve A (-t)) (b := evolve A t) ?_
   rw [← evolve_add, neg_add_cancel, evolve_zero]
 
 /-- Evolution preserves state norms. -/

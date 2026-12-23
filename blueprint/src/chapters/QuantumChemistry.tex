@@ -1,6 +1,38 @@
 % Generated from chemlib metadata; domain: QuantumChemistry
 \chapter{QuantumChemistry}
 
+\section{Schrödinger evolution for bounded and diagonal generators}
+\label{Chemlib.QuantumChemistry.Operators.BoundedEvolution}
+\lean{Chemlib.QuantumChemistry.Operators.BoundedEvolution}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.Symmetric}
+\proves{Chemlib.QuantumChemistry.Operators.hasDerivAt_evolve}
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
+
+\section{Variational bounds for the bottom of the energy spectrum}
+\label{Chemlib.QuantumChemistry.Operators.Rayleigh}
+\lean{Chemlib.QuantumChemistry.Operators.Rayleigh}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.BoundedEvolution,Chemlib.QuantumChemistry.Operators.Symmetric}
+\proves{Chemlib.QuantumChemistry.Operators.eigenvector_of_rayleigh_min}
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics IV, Analysis of Operators.\par
+
+\section{Symmetric quantum observables}
+\label{Chemlib.QuantumChemistry.Operators.Symmetric}
+\lean{Chemlib.QuantumChemistry.Operators.Symmetric}
+\leanok
+\uses{Chemlib.QuantumChemistry.SpinHalf,Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi}
+\proves{Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors}
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
+
+\section{Uncertainty relations on the common domain}
+\label{Chemlib.QuantumChemistry.Operators.Uncertainty}
+\lean{Chemlib.QuantumChemistry.Operators.Uncertainty}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.Symmetric}
+\proves{Chemlib.QuantumChemistry.Operators.robertson_schrodinger}
+\noindent\textit{Primary literature:} Robertson, The Uncertainty Principle (1929); Schrödinger, Zum Heisenbergschen Unschärfeprinzip (1930).\par
+
 \section{Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem}
 \label{Chemlib.QuantumChemistry.VariationalPrinciple}
 \lean{Chemlib.QuantumChemistry.VariationalPrinciple}

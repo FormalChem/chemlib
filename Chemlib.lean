@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.AnalyticalChemistry.All
 import Chemlib.Biochemistry.All
+import Chemlib.Bridges.All
 import Chemlib.ChemicalEngineering.All
 import Chemlib.Composition.All
 import Chemlib.ComputationalChemistry.All

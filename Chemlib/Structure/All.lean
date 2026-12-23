@@ -12,6 +12,7 @@ import Chemlib.Structure.DegreeSequences
 import Chemlib.Structure.MolecularCore
 import Chemlib.Structure.MolecularGraph
 import Chemlib.Structure.PointGroupOperations
+import Chemlib.Structure.PointGroupRepresentation
 import Chemlib.Structure.PolyaEnumeration
 import Chemlib.Structure.SachsTheorem
 import Chemlib.Structure.SachsTheoremCore
