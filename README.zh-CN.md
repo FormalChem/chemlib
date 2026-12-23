@@ -14,11 +14,13 @@
 
 ---
 
-## 本次发布内容（`v0.22.0`）
+## 本次发布内容（`v0.22.1`）
+
+`v0.22.1` 将 `lakefile.toml` 与 `CITATION.cff` 的发布版本元数据对齐到标签，代码与各项已核验数字与 `v0.22.0` 相同。
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
-- **正性守卫收紧、FunProp 拆分与量纲化学（`v0.22.0`）**：在 11 个模块中收紧物理正性守卫，
+- **正性守卫收紧、FunProp 拆分与量纲化学（`v0.22.1`）**：在 11 个模块中收紧物理正性守卫，
   将 `verified_faithful` 由 136 条提升至 **146** 条（另有 **65** 条 `verified_with_caveats`、
   **0** 条 `stale`）；`Chemlib.Meta.FunProp` 拆分为 `Chemlib.Meta.FunPropContinuity` 与
   `Chemlib.Meta.FunPropDifferentiability`，经 `Chemlib.Meta.FunProp` 门面导出并保留全部
@@ -228,13 +230,13 @@ FormalChem 拆分为两个信任模型与合并节奏各异的仓库，精准镜
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake 包名** | `chemlib` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.22.0"` |
+| **锁定版本** | `rev = "v0.22.1"` |
 | **Reservoir scope（未来）** | 一旦 `@FormalChem/chemlib` 被收录，`scope = "FormalChem"` 亦可解析 |
 
 > Reservoir 每日爬虫会收录满足以下条件的仓库：公开、非 fork、OSI 许可、根目录含
 > `lakefile.toml` 与 `lake-manifest.json`、且 GitHub stars ≥ 2。标签发布与下游使用不等待收录
 > ——在 [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib)
-> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.22.0"` 固定依赖，
+> 页面上线前，统一按 Git URL 与标签固定。当前可直接使用 Git URL 加 `rev = "v0.22.1"` 固定依赖，
 并通过 [`scripts/get_cache.py`](scripts/get_cache.py) 复用预编译产物而无需从源码重建；
 `@FormalChem/chemlib` 仍待 Reservoir 爬虫收录。
 
@@ -247,7 +249,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.22.0"
+rev = "v0.22.1"
 
 [[lean_lib]]
 name = "MyProject"
@@ -259,7 +261,7 @@ name = "MyProject"
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.22.0"
+version = "0.22.1"
 ```
 
 ### 用法示例
