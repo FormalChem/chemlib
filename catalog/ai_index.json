@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "package": "chemlib",
-  "entries_count": 233,
-  "declarations_count": 4599,
+  "entries_count": 263,
+  "declarations_count": 5300,
   "entries": [
     {
       "id": "CORE-META-01",
@@ -260,7 +260,7 @@
       "domain": "Kinetics",
       "path": "Chemlib/Kinetics/MassAction.lean",
       "import_module": "Chemlib.Kinetics.MassAction",
-      "derivation_depth": "L1_constitutive",
+      "derivation_depth": "L2_reduced_derivation",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.massActionVF_eq_sum",
       "verdict": "verified_faithful",
@@ -274,7 +274,12 @@
         "Chemlib.Kinetics.monomial_zero",
         "Chemlib.Kinetics.monomial_one",
         "Chemlib.Kinetics.monomial_single",
-        "Chemlib.Kinetics.ReactionNetwork.sourceFluxMap_apply"
+        "Chemlib.Kinetics.ReactionNetwork.sourceFluxMap_apply",
+        "Chemlib.Kinetics.ReactionNetwork.channelNetFlux_factor",
+        "Chemlib.Kinetics.ReactionNetwork.channelNetFlux_zero_iff",
+        "Chemlib.Kinetics.ReactionNetwork.channelDetailedBalanced_iff_quotient",
+        "Chemlib.Kinetics.ReactionNetwork.channelNetFlux_pos_iff_affinity",
+        "Chemlib.Kinetics.ReactionNetwork.channelDissipation_nonneg"
       ]
     },
     {
@@ -585,7 +590,7 @@
       "domain": "AnalyticalChemistry",
       "path": "Chemlib/AnalyticalChemistry/Chromatography.lean",
       "import_module": "Chemlib.AnalyticalChemistry.Chromatography",
-      "derivation_depth": "L1_constitutive",
+      "derivation_depth": "L2_reduced_derivation",
       "reference": "van Deemter, Zuiderweg and Klinkenberg, Chem. Eng. Sci. 5 (1956), 271-289; Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).",
       "primary_theorem": "Chemlib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin",
       "verdict": "verified_faithful",
@@ -615,7 +620,10 @@
         "Chemlib.AnalyticalChemistry.Chromatography.modelAssumptions_nonempty",
         "Chemlib.AnalyticalChemistry.Chromatography.retentionIsotherm_nonempty",
         "Chemlib.AnalyticalChemistry.Chromatography.RetentionIsotherm.odds_eq",
-        "Chemlib.AnalyticalChemistry.Chromatography.RetentionIsotherm.resolution_eq"
+        "Chemlib.AnalyticalChemistry.Chromatography.RetentionIsotherm.resolution_eq",
+        "Chemlib.AnalyticalChemistry.Chromatography.plateHeight_of_variances",
+        "Chemlib.AnalyticalChemistry.Chromatography.plateNumber_of_variances",
+        "Chemlib.AnalyticalChemistry.Chromatography.purnell_of_gaussian_width"
       ]
     },
     {
@@ -627,8 +635,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Flory, Principles of Polymer Chemistry (1953), Ch. XII-XIII.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`FloryHugginsOsmoticEOS` assumes a fixed temperature-independent `χ`, yielding zero internal pressure under the purely entropic effective interaction."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy",
@@ -655,7 +665,10 @@
         "Chemlib.PolymerAndSoftMatter.FloryHuggins.singlePhase_unique_min_of_lt_chiCrit",
         "Chemlib.PolymerAndSoftMatter.FloryHuggins.commonTangent_requires_supercritical_chi",
         "Chemlib.PolymerAndSoftMatter.FloryHuggins.firstPrinciples_floryHuggins_witness",
-        "Chemlib.PolymerAndSoftMatter.FloryHuggins.latticeContactEnthalpy_thermal"
+        "Chemlib.PolymerAndSoftMatter.FloryHuggins.latticeContactEnthalpy_thermal",
+        "Chemlib.PolymerAndSoftMatter.FloryHuggins.FloryHugginsOsmoticEOS.nonempty",
+        "Chemlib.PolymerAndSoftMatter.FloryHuggins.FloryHugginsOsmoticEOS.internal_zero",
+        "Chemlib.PolymerAndSoftMatter.FloryHuggins.FloryHugginsOsmoticEOS.thermalSlope"
       ]
     },
     {
@@ -974,8 +987,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).",
       "primary_theorem": "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.sackurTetrode_extensive",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`CanonicalIdealGasEOS` uses the sample-scoped `particles * k_B` as carrier gas constant; molar normalization holds when `particles = N_A`."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.sackurTetrode_extensive",
@@ -996,7 +1011,10 @@
         "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.idealGasCanonical_nonempty",
         "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.IdealGasCanonical.thermalEnergy_pos",
         "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.idealGas_partitionZ",
-        "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.idealGas_heatCapacity"
+        "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.idealGas_heatCapacity",
+        "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.CanonicalIdealGasEOS.nonempty",
+        "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.CanonicalIdealGasEOS.factor",
+        "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.CanonicalIdealGasEOS.work"
       ]
     },
     {
@@ -1388,7 +1406,7 @@
       "domain": "OrganicAndInorganic",
       "path": "Chemlib/OrganicAndInorganic/HammettEquation.lean",
       "import_module": "Chemlib.OrganicAndInorganic.HammettEquation",
-      "derivation_depth": "L1_constitutive",
+      "derivation_depth": "L2_reduced_derivation",
       "reference": "Hammett, Chem. Rev. 17 (1935), 125-136; Lowry and Richardson, Mechanism and Theory in Organic Chemistry, 3rd ed. (1987).",
       "primary_theorem": "Chemlib.OrganicAndInorganic.HammettEquation.hammett_relation",
       "verdict": "verified_faithful",
@@ -1410,7 +1428,11 @@
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti",
         "Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_add",
-        "Chemlib.OrganicAndInorganic.HammettEquation.thermal_barrier_lowered_iff"
+        "Chemlib.OrganicAndInorganic.HammettEquation.thermal_barrier_lowered_iff",
+        "Chemlib.OrganicAndInorganic.HammettEquation.eyringRatio",
+        "Chemlib.OrganicAndInorganic.HammettEquation.eyringRatio_eq_rateRatio",
+        "Chemlib.OrganicAndInorganic.HammettEquation.ln_eyringRatio",
+        "Chemlib.OrganicAndInorganic.HammettEquation.log10_eyringRatio"
       ]
     },
     {
@@ -2329,7 +2351,8 @@
         "Chemlib.Kinetics.FirstOrderRateLaws.half_life_independent_of_initial",
         "Chemlib.Kinetics.FirstOrderRateLaws.concentration_after_n_half_lives",
         "Chemlib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius",
-        "Chemlib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius_of_pos_temp"
+        "Chemlib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius_of_pos_temp",
+        "Chemlib.Kinetics.FirstOrderRateLaws.fraction_remaining"
       ]
     },
     {
@@ -2358,7 +2381,8 @@
         "Chemlib.MaterialsAndSolidState.DulongPetit.integral_debyeKernel",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_rescale",
         "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic_integral",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic"
+        "Chemlib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_cubic",
+        "Chemlib.MaterialsAndSolidState.DulongPetit.einsteinHeatCapacity_lt_classical"
       ]
     },
     {
@@ -2572,8 +2596,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 1; Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).",
       "primary_theorem": "Chemlib.Thermodynamics.MaxwellRelations.maxwell_gibbs",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`MaxwellFluidEOS` is a generic `U(s(T,V),V)` interface wrapper whose theorems are derivative identities without enforcing constitutive Maxwell consistency."
+      ],
       "premise_structures": [
         "Chemlib.Thermodynamics.MaxwellRelations.ChartAt",
         "Chemlib.Thermodynamics.MaxwellRelations.ModelAssumptions"
@@ -2596,7 +2622,12 @@
         "Chemlib.Thermodynamics.MaxwellRelations.maxwell_gibbs",
         "Chemlib.Thermodynamics.MaxwellRelations.modelAssumptions_nonempty",
         "Chemlib.Thermodynamics.MaxwellRelations.temperatureVolumeSlope_eq",
-        "Chemlib.Thermodynamics.MaxwellRelations.temperatureVolumeSlope_ratio"
+        "Chemlib.Thermodynamics.MaxwellRelations.temperatureVolumeSlope_ratio",
+        "Chemlib.Thermodynamics.MaxwellRelations.modelAssumptions_bridge",
+        "Chemlib.Thermodynamics.MaxwellRelations.chartAt_witness",
+        "Chemlib.Thermodynamics.MaxwellRelations.MaxwellFluidEOS.nonempty",
+        "Chemlib.Thermodynamics.MaxwellRelations.MaxwellFluidEOS.internal",
+        "Chemlib.Thermodynamics.MaxwellRelations.MaxwellFluidEOS.compressibility_pos"
       ]
     },
     {
@@ -2839,7 +2870,8 @@
         "Chemlib.MaterialsAndSolidState.BornLandeLattice.equilibrium_energy_scale",
         "Chemlib.MaterialsAndSolidState.BornLandeLattice.ionic_fixed_repulsion_scale",
         "Chemlib.MaterialsAndSolidState.BornLandeLattice.ionicCoefficient_symmetric",
-        "Chemlib.MaterialsAndSolidState.BornLandeLattice.ionicCohesiveEnergy_symmetric"
+        "Chemlib.MaterialsAndSolidState.BornLandeLattice.ionicCohesiveEnergy_symmetric",
+        "Chemlib.MaterialsAndSolidState.BornLandeLattice.sample_equilibrium_energy_neg"
       ]
     },
     {
@@ -2888,8 +2920,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`OsmoticVirialEOS` applies the truncated second-virial law on all `V > 0` with an unconstrained sign of `B₂`; physically valid in the dilute regime only."
+      ],
       "premise_structures": [
         "Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions"
       ],
@@ -2913,7 +2947,10 @@
         "Chemlib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_physical",
         "Chemlib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_bridge",
         "Chemlib.PolymerAndSoftMatter.OsmoticVirial.idealPressureQuantity_si",
-        "Chemlib.PolymerAndSoftMatter.OsmoticVirial.idealPressureQuantity_pos"
+        "Chemlib.PolymerAndSoftMatter.OsmoticVirial.idealPressureQuantity_pos",
+        "Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialEOS.nonempty",
+        "Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialEOS.factor",
+        "Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialEOS.vanthoff"
       ]
     },
     {
@@ -2947,7 +2984,8 @@
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphericalMeniscus_geometry",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphericalMeniscus_jurin",
         "Chemlib.PolymerAndSoftMatter.WettingCapillarity.filmEnergy_si",
-        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.filmEnergy_nonpos"
+        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.filmEnergy_nonpos",
+        "Chemlib.PolymerAndSoftMatter.WettingCapillarity.sphere_pressure_ratio_gt_one"
       ]
     },
     {
@@ -3533,7 +3571,8 @@
         "Chemlib.ComputationalChemistry.NudgedElasticBand.smooth_single_barrier_degenerate",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.band_limit_equilibrium",
         "Chemlib.ComputationalChemistry.NudgedElasticBand.discrete_equilibrium_misses_continuous_path",
-        "Chemlib.ComputationalChemistry.NudgedElasticBand.unequal_springs_change_discrete_polygon"
+        "Chemlib.ComputationalChemistry.NudgedElasticBand.unequal_springs_change_discrete_polygon",
+        "Chemlib.ComputationalChemistry.NudgedElasticBand.sampled_barrier_boltzmann_bounds"
       ]
     },
     {
@@ -3662,7 +3701,9 @@
         "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.groundRotor_quadratic",
         "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.shrinkingGaps_unbounded",
         "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.inducedWork_zero_field",
-        "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.inducedWork_zero_polarizability"
+        "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.inducedWork_zero_polarizability",
+        "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.induced_frequency_shift_neg",
+        "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.groundRotor_witness"
       ]
     },
     {
@@ -3737,12 +3778,13 @@
       "domain": "SurfaceAndCatalysis",
       "path": "Chemlib/SurfaceAndCatalysis/MetalDispersion.lean",
       "import_module": "Chemlib.SurfaceAndCatalysis.MetalDispersion",
-      "derivation_depth": "L1_constitutive",
+      "derivation_depth": "L2_reduced_derivation",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Satterfield, Heterogeneous Catalysis in Industrial Practice, 2nd ed. (1991).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Continuum spherical dispersion applies at or above the critical diameter where exposed sites do not exceed total atoms; exposed atoms per catalyst mass include an explicit Avogadro factor."
+        "Continuum spherical dispersion applies at or above the critical diameter where exposed sites do not exceed total atoms; exposed atoms per catalyst mass include an explicit Avogadro factor.",
+        "Spherical-shell algebraic identities (`sphericalShellFraction`, `sphericalShell_eq_volume_iff`) hold over all real `d, δ` without restricting to the physical shell domain `0 < δ ≤ d/2`."
       ],
       "premise_structures": [],
       "declarations": [
@@ -3762,7 +3804,14 @@
         "Chemlib.SurfaceAndCatalysis.MetalDispersion.structureSensitive_powerLaw",
         "Chemlib.SurfaceAndCatalysis.MetalDispersion.probeIsotherm_nonempty",
         "Chemlib.SurfaceAndCatalysis.MetalDispersion.ProbeIsotherm.uptake_eq",
-        "Chemlib.SurfaceAndCatalysis.MetalDispersion.ProbeIsotherm.half_uptake"
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.ProbeIsotherm.half_uptake",
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.cubeArea_div_volume",
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.slabFraction_eq_dispersion",
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.cubeSlabFraction",
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.slab_eq_volume_iff",
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.sphericalShellFraction",
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.sphericalShell_eq_volume_iff",
+        "Chemlib.SurfaceAndCatalysis.MetalDispersion.dispersion_of_specificSurfaceArea"
       ]
     },
     {
@@ -4580,7 +4629,8 @@
         "Chemlib.Thermodynamics.ChemicalEquilibrium.nonideal_gibbs_strictConvexOn",
         "Chemlib.Thermodynamics.ChemicalEquilibrium.nonideal_equilibrium_exists_unique",
         "Chemlib.Thermodynamics.ChemicalEquilibrium.isomerization_equilibrium",
-        "Chemlib.Thermodynamics.ChemicalEquilibrium.isomerization_minimum"
+        "Chemlib.Thermodynamics.ChemicalEquilibrium.isomerization_minimum",
+        "Chemlib.Thermodynamics.ChemicalEquilibrium.stationary_iff_mass_action_at"
       ]
     },
     {
@@ -4832,7 +4882,11 @@
         "Chemlib.Thermodynamics.ClapeyronEquation.deriv_log_pressure_at",
         "Chemlib.Thermodynamics.ClapeyronEquation.molarVolume_affineGibbs",
         "Chemlib.Thermodynamics.ClapeyronEquation.clapeyron_eos",
-        "Chemlib.Thermodynamics.ClapeyronEquation.clausiusClapeyron_of_boyle"
+        "Chemlib.Thermodynamics.ClapeyronEquation.clausiusClapeyron_of_boyle",
+        "Chemlib.Thermodynamics.ClapeyronEquation.idealVapourAt_witness",
+        "Chemlib.Thermodynamics.ClapeyronEquation.IdealVaporFluid.nonempty",
+        "Chemlib.Thermodynamics.ClapeyronEquation.IdealVaporFluid.factor",
+        "Chemlib.Thermodynamics.ClapeyronEquation.IdealVaporFluid.logSlope"
       ]
     },
     {
@@ -4867,7 +4921,10 @@
         "Chemlib.Thermodynamics.ChemicalPotential.reactionQuotientNatRatio_same",
         "Chemlib.Thermodynamics.ChemicalPotential.chemicalPotential_mono_activity",
         "Chemlib.Thermodynamics.ChemicalPotential.partitionConstant_mono_muB0",
-        "Chemlib.Thermodynamics.ChemicalPotential.partitionConstant_anti_muA0"
+        "Chemlib.Thermodynamics.ChemicalPotential.partitionConstant_anti_muA0",
+        "Chemlib.Thermodynamics.ChemicalPotential.IdealGasPotentialEOS.nonempty",
+        "Chemlib.Thermodynamics.ChemicalPotential.IdealGasPotentialEOS.factor",
+        "Chemlib.Thermodynamics.ChemicalPotential.IdealGasPotentialEOS.potential"
       ]
     },
     {
@@ -4910,7 +4967,8 @@
         "Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_zero_n",
         "Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_mono_prefactor",
         "Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_anti_barrier",
-        "Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_mono_n"
+        "Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_mono_n",
+        "Chemlib.Electrochemistry.InterfaceKinetics.nernstSlope_mul_inverseThermalVoltage_at"
       ]
     },
     {
@@ -5030,7 +5088,10 @@
         "Chemlib.Thermodynamics.PhaseCoexistence.clausiusClapeyron_log_hasDerivAt",
         "Chemlib.Thermodynamics.PhaseCoexistence.coexistenceAt_witness",
         "Chemlib.Thermodynamics.PhaseCoexistence.eos_volume_jump",
-        "Chemlib.Thermodynamics.PhaseCoexistence.boyle_volume_jump"
+        "Chemlib.Thermodynamics.PhaseCoexistence.boyle_volume_jump",
+        "Chemlib.Thermodynamics.PhaseCoexistence.CoexistingVaporEOS.nonempty",
+        "Chemlib.Thermodynamics.PhaseCoexistence.CoexistingVaporEOS.factor",
+        "Chemlib.Thermodynamics.PhaseCoexistence.CoexistingVaporEOS.volumeJump"
       ]
     },
     {
@@ -5042,8 +5103,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Hill, Statistical Mechanics: Principles and Selected Applications (1956).",
       "primary_theorem": "Chemlib.StatisticalMechanics.GrandCanonical.maxwell_linkage",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`GrandCanonicalIdealGasEOS` uses the sample-scoped `meanN * k_B` as carrier gas constant; molar normalization holds under the one-mole reading."
+      ],
       "premise_structures": [
         "Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble"
       ],
@@ -5064,7 +5127,10 @@
         "Chemlib.StatisticalMechanics.GrandCanonical.mean_one",
         "Chemlib.StatisticalMechanics.GrandCanonical.partition_boltzmann_at",
         "Chemlib.StatisticalMechanics.GrandCanonical.canonical_heatCapacityMolar",
-        "Chemlib.StatisticalMechanics.GrandCanonical.canonical_entropy"
+        "Chemlib.StatisticalMechanics.GrandCanonical.canonical_entropy",
+        "Chemlib.StatisticalMechanics.GrandCanonical.GrandCanonicalIdealGasEOS.nonempty",
+        "Chemlib.StatisticalMechanics.GrandCanonical.GrandCanonicalIdealGasEOS.factor",
+        "Chemlib.StatisticalMechanics.GrandCanonical.GrandCanonicalIdealGasEOS.mean_from_pressure"
       ]
     },
     {
@@ -5681,7 +5747,12 @@
         "Chemlib.Thermodynamics.VanDerWaals.helmholtz_legendre_internalEnergy",
         "Chemlib.Thermodynamics.VanDerWaals.vdwInternalEnergy_hasDerivAt_volume",
         "Chemlib.Thermodynamics.VanDerWaals.thermodynamic_internal_pressure",
-        "Chemlib.Thermodynamics.VanDerWaals.critical_compressibility_of_eos"
+        "Chemlib.Thermodynamics.VanDerWaals.critical_compressibility_of_eos",
+        "Chemlib.Thermodynamics.VanDerWaals.modelAssumptions_bridge",
+        "Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid.nonempty",
+        "Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid.assumptions",
+        "Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid.slope",
+        "Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid.bulkModulus_pos"
       ]
     },
     {
@@ -6011,7 +6082,8 @@
         "Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_eq_surface",
         "Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_nonpos",
         "Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_strictAntiOn",
-        "Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot"
+        "Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot",
+        "Chemlib.Electrochemistry.LimitingCurrent.current_lt_limiting_of_positive_surface"
       ]
     },
     {
@@ -6304,7 +6376,8 @@
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_midpoint",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_arrival",
         "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt",
-        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front"
+        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front",
+        "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_half_at_arrival"
       ]
     },
     {
@@ -6346,7 +6419,7 @@
       "domain": "Structure",
       "path": "Chemlib/Structure/PointGroupOperations.lean",
       "import_module": "Chemlib.Structure.PointGroupOperations",
-      "derivation_depth": "L1_constitutive",
+      "derivation_depth": "L0_mathematical_foundation",
       "reference": "F. A. Cotton, Chemical Applications of Group Theory, 3rd ed. (1990), Ch. 3",
       "primary_theorem": "Chemlib.Structure.PointGroupOperations.properRotations_index",
       "verdict": "verified_faithful",
@@ -6378,7 +6451,14 @@
         "Chemlib.Structure.PointGroupOperations.trace_similarity",
         "Chemlib.Structure.PointGroupOperations.trace_conjugate",
         "Chemlib.Structure.PointGroupOperations.rotation_pow",
-        "Chemlib.Structure.PointGroupOperations.cyclic_rotation_pow"
+        "Chemlib.Structure.PointGroupOperations.cyclic_rotation_pow",
+        "Chemlib.Structure.PointGroupOperations.rotation_preserves_dot",
+        "Chemlib.Structure.PointGroupOperations.rotation_preserves_norm",
+        "Chemlib.Structure.PointGroupOperations.axialRotation_mul",
+        "Chemlib.Structure.PointGroupOperations.axialRotation_inv",
+        "Chemlib.Structure.PointGroupOperations.inverse_mulVec_cancel",
+        "Chemlib.Structure.PointGroupOperations.cartesianAction_dot",
+        "Chemlib.Structure.PointGroupOperations.cartesianAction_sites"
       ]
     },
     {
@@ -7373,8 +7453,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`FermiDegeneracyEOS` extends the zero-temperature degeneracy pressure `(2/3)E₀/V` independently of `T`, valid in the degenerate regime `k_B T ≪ E_F`; `gasConstant = N k_B` matches molar `R` at the one-mole reading `N = N_A`."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.MaterialsAndSolidState.SommerfeldGas.fermiDirac_moments",
@@ -7383,7 +7465,11 @@
         "Chemlib.MaterialsAndSolidState.SommerfeldGas.chemicalPotential_lowTemperature",
         "Chemlib.MaterialsAndSolidState.SommerfeldGas.heatCapacity_linear",
         "Chemlib.MaterialsAndSolidState.SommerfeldGas.heatCapacity_density",
-        "Chemlib.MaterialsAndSolidState.SommerfeldGas.modelAssumptions_bridge"
+        "Chemlib.MaterialsAndSolidState.SommerfeldGas.modelAssumptions_bridge",
+        "Chemlib.MaterialsAndSolidState.SommerfeldGas.FermiDegeneracyEOS.nonempty",
+        "Chemlib.MaterialsAndSolidState.SommerfeldGas.FermiDegeneracyEOS.pressure_pos",
+        "Chemlib.MaterialsAndSolidState.SommerfeldGas.FermiDegeneracyEOS.factor_pos",
+        "Chemlib.MaterialsAndSolidState.SommerfeldGas.FermiDegeneracyEOS.internal"
       ]
     },
     {
@@ -7527,7 +7613,8 @@
         "Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.fraction_from_delta",
         "Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.mix_idem",
         "Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.lightMixed_zero",
-        "Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.heavyMixed_zero"
+        "Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.heavyMixed_zero",
+        "Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.mixture_ratio_of_positive_amounts"
       ]
     },
     {
@@ -7898,7 +7985,8 @@
         "Chemlib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity",
         "Chemlib.MaterialsAndSolidState.DulongPetit.modePartition_eq_tsum",
         "Chemlib.MaterialsAndSolidState.DulongPetit.modeMeanEnergy_eq_neg_deriv_log_partition",
-        "Chemlib.MaterialsAndSolidState.DulongPetit.hasDerivAt_modeMeanEnergy"
+        "Chemlib.MaterialsAndSolidState.DulongPetit.hasDerivAt_modeMeanEnergy",
+        "Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_at"
       ]
     },
     {
@@ -8435,6 +8523,1100 @@
         "Chemlib.AnalyticalChemistry.DimensionalAnalytical.indicatorThermalVoltage_pos",
         "Chemlib.AnalyticalChemistry.DimensionalAnalytical.indicatorThermalVoltage_toUnits",
         "Chemlib.AnalyticalChemistry.DimensionalAnalytical.indicatorThermalVoltage_si"
+      ]
+    },
+    {
+      "id": "M4-W16-PathwayThermodynamicFeasibility",
+      "title": "Thermodynamic feasibility of steady-state pathway fluxes",
+      "domain": "Biochemistry",
+      "path": "Chemlib/Biochemistry/PathwayThermodynamicFeasibility.lean",
+      "import_module": "Chemlib.Biochemistry.PathwayThermodynamicFeasibility",
+      "derivation_depth": "L3_first_principles",
+      "reference": "FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.",
+      "primary_theorem": "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.gibbs_from_massAction",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.gibbs_eq_potential",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.netConversion_energy",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.potential_iff_cycleLaw",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.linearPath_energy",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.dissipation_zero_criterion",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.reversible_dissipation",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.stalled_counterexample",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.zeroLoopEnergy_counterexample",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.concentrationWindow_iff",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.mdf_attained",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.concentrationMargin_iff_le_mdf",
+        "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.mdf_weighted_bound"
+      ]
+    },
+    {
+      "id": "M4-W11-EffectivenessNTU",
+      "title": "Effectiveness-NTU relations for heat exchangers",
+      "domain": "ChemicalEngineering",
+      "path": "Chemlib/ChemicalEngineering/EffectivenessNTU.lean",
+      "import_module": "Chemlib.ChemicalEngineering.EffectivenessNTU",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Ch. 11.",
+      "primary_theorem": "Chemlib.ChemicalEngineering.EffectivenessNTU.counter_of_balances",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.terminal_gap",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.parallel_of_balances",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.balanced_of_balances",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.counter_of_balances",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.counter_unbalanced",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.counter_balanced",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.reservoir_value",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.balanced_limit",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.reservoir_limit",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.effectiveness_bounds",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.effectiveness_strictMono",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.balanced_strictConcave",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.parallel_lt_counter",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.counter_tendsto_one",
+        "Chemlib.ChemicalEngineering.EffectivenessNTU.counter_area_limit_iff"
+      ]
+    },
+    {
+      "id": "M4-W12-EquilibriumConversion",
+      "title": "Equilibrium conversion for reversible reactions",
+      "domain": "ChemicalEngineering",
+      "path": "Chemlib/ChemicalEngineering/EquilibriumConversion.lean",
+      "import_module": "Chemlib.ChemicalEngineering.EquilibriumConversion",
+      "derivation_depth": "L3_first_principles",
+      "reference": "FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.",
+      "primary_theorem": "Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.equilibrium_with_product_iff",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.pureFeed_equilibrium_existsUnique",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_mem_Ioo",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_strictMonoOn",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.reactionGibbs_zero_iff",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConstant_hasDerivAt",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.exothermic_conversion_strictAntiOn",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.netRate_factorization",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.netRate_pos_iff",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.cstrVolume_eq",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.cstrVolume_tendsto",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.pfrVolume_eq",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.pfrVolume_tendsto",
+        "Chemlib.ChemicalEngineering.EquilibriumConversion.squareRootRate_finiteVolume"
+      ]
+    },
+    {
+      "id": "M5-W28-LiquidJunction",
+      "title": "Liquid junction potential and the Henderson approximation",
+      "domain": "Electrochemistry",
+      "path": "Chemlib/Electrochemistry/LiquidJunction.lean",
+      "import_module": "Chemlib.Electrochemistry.LiquidJunction",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2.",
+      "primary_theorem": "Chemlib.Electrochemistry.LiquidJunction.potential_difference",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.Electrochemistry.LiquidJunction.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.Electrochemistry.LiquidJunction.ModelAssumptions.gas_pos",
+        "Chemlib.Electrochemistry.LiquidJunction.ModelAssumptions.temperature_pos",
+        "Chemlib.Electrochemistry.LiquidJunction.ModelAssumptions.faraday_pos",
+        "Chemlib.Electrochemistry.LiquidJunction.strength_pos",
+        "Chemlib.Electrochemistry.LiquidJunction.transport_pos_sum",
+        "Chemlib.Electrochemistry.LiquidJunction.weightedSlope_eq",
+        "Chemlib.Electrochemistry.LiquidJunction.gradient_of_zero_current",
+        "Chemlib.Electrochemistry.LiquidJunction.local_log_gradient",
+        "Chemlib.Electrochemistry.LiquidJunction.potential_difference",
+        "Chemlib.Electrochemistry.LiquidJunction.junction_uniform",
+        "Chemlib.Electrochemistry.LiquidJunction.junction_reverse_orientation",
+        "Chemlib.Electrochemistry.LiquidJunction.junction_reverse_path",
+        "Chemlib.Electrochemistry.LiquidJunction.mix_electroneutral",
+        "Chemlib.Electrochemistry.LiquidJunction.integral_affine_reciprocal",
+        "Chemlib.Electrochemistry.LiquidJunction.logFactor_limit",
+        "Chemlib.Electrochemistry.LiquidJunction.junction_mix_eq_henderson",
+        "Chemlib.Electrochemistry.LiquidJunction.henderson_unequal",
+        "Chemlib.Electrochemistry.LiquidJunction.henderson_equal",
+        "Chemlib.Electrochemistry.LiquidJunction.henderson_limit",
+        "Chemlib.Electrochemistry.LiquidJunction.henderson_identical",
+        "Chemlib.Electrochemistry.LiquidJunction.henderson_swap",
+        "Chemlib.Electrochemistry.LiquidJunction.junction_constant_transport",
+        "Chemlib.Electrochemistry.LiquidJunction.junction_identical_of_constant_transport",
+        "Chemlib.Electrochemistry.LiquidJunction.transport_scaled",
+        "Chemlib.Electrochemistry.LiquidJunction.junction_fixed_stoichiometry",
+        "Chemlib.Electrochemistry.LiquidJunction.binary_electroneutral",
+        "Chemlib.Electrochemistry.LiquidJunction.binary_junction",
+        "Chemlib.Electrochemistry.LiquidJunction.binary_one_one",
+        "Chemlib.Electrochemistry.LiquidJunction.binary_one_one_diffusivity",
+        "Chemlib.Electrochemistry.LiquidJunction.binary_equal_diffusivities",
+        "Chemlib.Electrochemistry.LiquidJunction.modelAssumptions_nonempty"
+      ]
+    },
+    {
+      "id": "M5-W28-Bioaccumulation",
+      "title": "Bioaccumulation and biomagnification factors",
+      "domain": "EnvironmentalAndGeochemistry",
+      "path": "Chemlib/EnvironmentalAndGeochemistry/Bioaccumulation.lean",
+      "import_module": "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation",
+      "derivation_depth": "L2_reduced_derivation",
+      "reference": "Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry, 2nd ed. (2003), Wiley, Ch. 16.",
+      "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.steady_state_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.concentration_solves",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.integrating_factor_constant",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.solution_unique",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_from_below",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.clearance_from_above",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.tendsto_steady_state",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.depuration",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.depuration_half_life_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.depuration_at_half_life",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_after_half_lives",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_at_half_life",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.dietary_bmf",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.trophic_profile",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.trophic_amplification_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.equilibrium_bcf",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.factor_from_fugacities",
+        "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.lipid_bmf_and_fugacity"
+      ]
+    },
+    {
+      "id": "M4-W7-SolubilityProduct",
+      "title": "Solubility product and common-ion precipitation",
+      "domain": "EnvironmentalAndGeochemistry",
+      "path": "Chemlib/EnvironmentalAndGeochemistry/SolubilityProduct.lean",
+      "import_module": "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct",
+      "derivation_depth": "L2_reduced_derivation",
+      "reference": "Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.",
+      "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.ionProduct_eq",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.detailedBalance_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.pureWater_product",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.dissolutionProduct_strictMonoOn",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.solubility_spec",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.pureWater_solubility",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.solubility_strictAnti",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.commonIon_lt_pureWater",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.precipitationGibbs_eq_neg_log_ratio",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.precipitation_favorable_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.chemicalEquilibrium_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_pos_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_neg_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_zero_iff",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.modelAssumptions_bridge",
+        "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.modelAssumptions_nonempty"
+      ]
+    },
+    {
+      "id": "M5-W29-SurfaceComplexation",
+      "title": "Surface complexation and pH-dependent surface charge",
+      "domain": "EnvironmentalAndGeochemistry",
+      "path": "Chemlib/EnvironmentalAndGeochemistry/SurfaceComplexation.lean",
+      "import_module": "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation",
+      "derivation_depth": "L2_reduced_derivation",
+      "reference": "Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide (1990), Wiley, Ch. 3.",
+      "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.fractions_sum",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.fractions_satisfy_mass_action",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.speciation_of_mass_action",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_from_populations",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_eq_zero_iff_populations_eq",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_eq_mean",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_strictMonoOn_h",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_bounds",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_zero_iff_h",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.surface_fractions_of_mass_action",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.siteCharge_formula",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.siteCharge_strictAnti_ph",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.siteCharge_strictAnti_potential",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.fixedPotentialPzc_zero",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.fixedPotential_signs",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.zeroPotential_signs",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.grahame_strictMono",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.grahame_surjective",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.existsUnique_potential",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibrium_grahame",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumPotential_strictAnti",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumCharge_strictAnti",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumCharge_strictMonoOn_bulkH",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumPotential_at_pzc",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumPotential_signs",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumCharge_signs",
+        "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibrium_potential_charge_signs"
+      ]
+    },
+    {
+      "id": "M5-W29-RRKMRate",
+      "title": "RRKM microcanonical rate and its thermal average",
+      "domain": "Kinetics",
+      "path": "Chemlib/Kinetics/RRKMRate.lean",
+      "import_module": "Chemlib.Kinetics.RRKMRate",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical Physics 20 (1952), 359-364",
+      "primary_theorem": "Chemlib.Kinetics.RRKMRate.harmonic_rate_eq",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.Kinetics.RRKMRate.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.Kinetics.RRKMRate.microRate_below",
+        "Chemlib.Kinetics.RRKMRate.microRate_above",
+        "Chemlib.Kinetics.RRKMRate.microRate_at_threshold",
+        "Chemlib.Kinetics.RRKMRate.stateSum_pos",
+        "Chemlib.Kinetics.RRKMRate.microRate_pos",
+        "Chemlib.Kinetics.RRKMRate.microRate_monotone_of_log_slopes",
+        "Chemlib.Kinetics.RRKMRate.harmonic_stateSum",
+        "Chemlib.Kinetics.RRKMRate.harmonic_rate_eq",
+        "Chemlib.Kinetics.RRKMRate.harmonic_strictMono",
+        "Chemlib.Kinetics.RRKMRate.harmonic_lt_prefactor",
+        "Chemlib.Kinetics.RRKMRate.harmonic_high_energy_limit",
+        "Chemlib.Kinetics.RRKMRate.partition_pos",
+        "Chemlib.Kinetics.RRKMRate.boltzmann_stateSum",
+        "Chemlib.Kinetics.RRKMRate.ModelAssumptions.temperature_pos",
+        "Chemlib.Kinetics.RRKMRate.ModelAssumptions.boltzmann_pos",
+        "Chemlib.Kinetics.RRKMRate.ModelAssumptions.planck_pos",
+        "Chemlib.Kinetics.RRKMRate.boltzmann_stateSum_at_temperature",
+        "Chemlib.Kinetics.RRKMRate.thermal_rate_eq_tst",
+        "Chemlib.Kinetics.RRKMRate.collisionRate_eq_lindemann",
+        "Chemlib.Kinetics.RRKMRate.collisionRate_limit",
+        "Chemlib.Kinetics.RRKMRate.unimolecular_le_thermal",
+        "Chemlib.Kinetics.RRKMRate.unimolecular_high_pressure_limit",
+        "Chemlib.Kinetics.RRKMRate.modelAssumptions_nonempty"
+      ]
+    },
+    {
+      "id": "M5-W33-DebyeHeatCapacity",
+      "title": "Debye temperature scaling, monotonicity and sound-velocity bounds in solids",
+      "domain": "MaterialsAndSolidState",
+      "path": "Chemlib/MaterialsAndSolidState/DebyeHeatCapacity.lean",
+      "import_module": "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.",
+      "primary_theorem": "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictMono",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_bounds",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_bounds",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictAnti_theta",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_theta_lt",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_cubic_law",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_zero",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_one",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.einstein_to_debye_tendsto_zero",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.waveNumber_count_iff",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_formula",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_spacing",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_inverse_spacing",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_speed_scaling",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_lt_of_speed_lt",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_speed_lt",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.soundSpeed_bounds",
+        "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.worked_example"
+      ]
+    },
+    {
+      "id": "M5-W37-GruneisenExpansion",
+      "title": "Gruneisen relation between thermal expansion and heat capacity",
+      "domain": "MaterialsAndSolidState",
+      "path": "Chemlib/MaterialsAndSolidState/GruneisenExpansion.lean",
+      "import_module": "Chemlib.MaterialsAndSolidState.GruneisenExpansion",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.",
+      "primary_theorem": "Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.gruneisen_log_derivative",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.internalEnergy_eq",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.mie_gruneisen",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.thermalPressure_hasDerivAt",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.isobar_expansion",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.cyclic_derivative_product",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.isotropic_expansion",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.linear_formula",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.isotropic_linear_formula",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.harmonic_zero",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.expansion_ne_zero_iff",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.inverse_volume_example",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.expansion_proportional",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.expansion_strictMono",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.capacity_difference",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.capacity_ratio",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.capacity_example",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_internalEnergy",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_heatCapacity",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_pressure_derivative",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_isotropic_expansion",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_cubic_law",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_dulongPetit",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_volumetric_formula",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_difference",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_ratio",
+        "Chemlib.MaterialsAndSolidState.GruneisenExpansion.quadratic_helmholtz_example"
+      ]
+    },
+    {
+      "id": "M4-W14-LigandSubstitutionMechanisms",
+      "title": "Ligand substitution mechanisms and the trans effect in square-planar platinum(II)",
+      "domain": "OrganicAndInorganic",
+      "path": "Chemlib/OrganicAndInorganic/LigandSubstitutionMechanisms.lean",
+      "import_module": "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms",
+      "derivation_depth": "L2_reduced_derivation",
+      "reference": "FormalChem semantic audit, SA-M4-W14-LigandSubstitutionMechanisms-v2.",
+      "primary_theorem": "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.parent_loss_both_routes",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.observed_affine",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.ligandOrder_formula",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.zero_order_iff",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.mixed_order_iff",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.first_order_iff",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.kinetic_order_trichotomy",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.dissociative_independence_iff",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.two_concentrations_identify",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.interchange_second_order",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.parent_loss_both_routes",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.intermediate_detection_counterexample",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.trans_capture_ratio",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.trans_rate_lt_iff",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.trans_series_strictMono",
+        "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.ground_state_order_counterexample"
+      ]
+    },
+    {
+      "id": "M5-W29-FloryExponent",
+      "title": "Flory exponent from excluded-volume balance",
+      "domain": "PolymerAndSoftMatter",
+      "path": "Chemlib/PolymerAndSoftMatter/FloryExponent.lean",
+      "import_module": "Chemlib.PolymerAndSoftMatter.FloryExponent",
+      "derivation_depth": "L3_first_principles",
+      "reference": "de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch. I.",
+      "primary_theorem": "Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.elasticEnergy_eq_stretching_work",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_pos",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_balance",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.freeEnergy_strictConvexOn",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.critical_iff",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.freeEnergy_strict_minimum",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.gaussian_freeEnergy_strict_minimum",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.floryExponent_dimensions",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_power_law",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_eq_fixman",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_tendsto_atTop",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_eventually_gt_one",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_eq_fixman",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.crossoverLength_formula",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_at_crossover",
+        "Chemlib.PolymerAndSoftMatter.FloryExponent.crossover_regimes"
+      ]
+    },
+    {
+      "id": "M5-W20-RadiusOfGyration",
+      "title": "Radius of gyration of an ideal chain",
+      "domain": "PolymerAndSoftMatter",
+      "path": "Chemlib/PolymerAndSoftMatter/RadiusOfGyration.lean",
+      "import_module": "Chemlib.PolymerAndSoftMatter.RadiusOfGyration",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2.",
+      "primary_theorem": "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.radiusSq_eq_ordered_pairs",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.radiusSq_eq_unordered_pairs",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussian_radius_endpoint_ratio",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_eq",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_strictMonoOn",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_scale",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_div_sqrt",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.bead_last",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.bead_pair_mean_square",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.discrete_radiusSq_mean",
+        "Chemlib.PolymerAndSoftMatter.RadiusOfGyration.discrete_radius_endpoint_ratio_tendsto"
+      ]
+    },
+    {
+      "id": "M4-W10-SmoluchowskiCoagulation",
+      "title": "Smoluchowski coagulation of Brownian particles",
+      "domain": "PolymerAndSoftMatter",
+      "path": "Chemlib/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean",
+      "import_module": "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation",
+      "derivation_depth": "L2_reduced_derivation",
+      "reference": "M. von Smoluchowski, Z. Phys. Chem. 92 (1917), 129-168.",
+      "primary_theorem": "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.absorbingKernel_eq",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.equalSphereKernel_eq",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.equalSphereKernel_radius_independent",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.stickingRate_bound",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.number_hasDerivAt",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.mass_conserved",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberProfile_hasDerivAt",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.halfTime_characterization",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_initial",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_number",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_mass",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_solves",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_unique",
+        "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.meanSize_linear"
+      ]
+    },
+    {
+      "id": "M3-StepGrowth",
+      "title": "Carothers equation, Schulz–Flory dispersity and Flory–Stockmayer gelation threshold",
+      "domain": "PolymerAndSoftMatter",
+      "path": "Chemlib/PolymerAndSoftMatter/StepGrowth.lean",
+      "import_module": "Chemlib.PolymerAndSoftMatter.StepGrowth",
+      "derivation_depth": "L3_first_principles",
+      "reference": "FormalChem semantic audit, SA-M3-StepGrowth-v1.",
+      "primary_theorem": "Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_one",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_denom_pos",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_ge_one",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_strictMono_p",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersDPn_strictMonoOn",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_strictMono_r",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_complete_conversion",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.sfNumber_of_model",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.hasSum_sfNumber",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.tsum_sfNumber",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.tsum_sfNumberAt",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.hasSum_sfWeight",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.tsum_sfWeight",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.sfDPn_eq_carothers",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.sfDPw_eq",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_lt_two",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.gelPoint_pos",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.gelPoint_le_half",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_ge_one",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_strictMonoOn",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.tendsto_floryStockmayerDPw_atTop",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_of_group_balance",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.secondOrder_conversion_of_ode",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_totalChains_ode",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_masterEq_solution",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_masterEq_unique",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.sfNumber_sfWeight_of_masterEq",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_of_branching_expectation",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.firstPrinciples_stepGrowth_witness",
+        "Chemlib.PolymerAndSoftMatter.StepGrowth.modelAssumptions_nonempty"
+      ]
+    },
+    {
+      "id": "M5-W28-DegeneratePerturbation",
+      "title": "Degenerate perturbation theory and secular equations",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/DegeneratePerturbation.lean",
+      "import_module": "Chemlib.QuantumChemistry.DegeneratePerturbation",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6.",
+      "primary_theorem": "Chemlib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.compression_symmetric",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.differentiated_eigenbranch",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.complementary_equation",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.adapted_basis",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.secular_determinant",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.secular_basis_invariance",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.simple_shift_phase",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.complementary_basis",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.second_order",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.split_first_order",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.two_orbital_states",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.two_orbital_determinant",
+        "Chemlib.QuantumChemistry.DegeneratePerturbation.two_orbital_splitting"
+      ]
+    },
+    {
+      "id": "M5-W28-HylleraasUndheimMacDonald",
+      "title": "Hylleraas-Undheim-MacDonald interlacing theorem",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/HylleraasUndheimMacDonald.lean",
+      "import_module": "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald",
+      "derivation_depth": "L3_first_principles",
+      "reference": "MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical Review 43 (1933), 830-833.",
+      "primary_theorem": "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.projected_action",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.exact_le_ritz",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.nested_interlacing",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.ritz_monotone",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.ritz_eq_exact_of_top",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.perturbation_ritz_bound",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.overlap_posDef",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.trial_basis_rayleigh",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.stationary_iff",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.secular_iff_stationary_value",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.chain_hermitian",
+        "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.strict_chain_witness"
+      ]
+    },
+    {
+      "id": "M4-W16-KramersDegeneracy",
+      "title": "Kramers degeneracy from time-reversal symmetry",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/KramersDegeneracy.lean",
+      "import_module": "Chemlib.QuantumChemistry.KramersDegeneracy",
+      "derivation_depth": "L3_first_principles",
+      "reference": "FormalChem semantic audit, SA-M4-W16-KramersDegeneracy-v2.",
+      "primary_theorem": "Chemlib.QuantumChemistry.KramersDegeneracy.kramers_degeneracy",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.KramersDegeneracy.partner_orthogonal",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.partner_energy_iff",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.kramers_partner",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.eigenspace_finrank_even",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.kramers_degeneracy",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.perturbation_preserves_evenness",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.spinReversal_pauli",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.spinReversal_square",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.electron_tensor_square",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.odd_electron_square",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.even_electron_square",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.electron_tensor_antiunitary",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.two_electron_simple_energy",
+        "Chemlib.QuantumChemistry.KramersDegeneracy.nonreal_simple_energy"
+      ]
+    },
+    {
+      "id": "M5-W21-FranckCondon",
+      "title": "Franck-Condon factors, vertical transitions and harmonic turning-point bounds",
+      "domain": "SpectroscopyAndPhotochemistry",
+      "path": "Chemlib/SpectroscopyAndPhotochemistry/FranckCondon.lean",
+      "import_module": "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. IV",
+      "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.condon_probability",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.factor_sum_rule",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.displacement_sq",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.huangRhys_nonneg",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.ladderCoeff_eq",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_norm",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_coeff",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_lowering",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.numberState_norm",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.numberState_eigenenergy",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_eq",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_vacuum",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.displaced_oscillator_poisson",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_sum",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_mean",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_variance",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.mode_iff",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.floor_is_mode",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.integer_modes",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.vertical_energy",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.vertical_turning_radius",
+        "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.modal_turning_radius_bound"
+      ]
+    },
+    {
+      "id": "M3-SelectionRules",
+      "title": "Inversion selection rules and Morse vibrational levels",
+      "domain": "SpectroscopyAndPhotochemistry",
+      "path": "Chemlib/SpectroscopyAndPhotochemistry/SelectionRules.lean",
+      "import_module": "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules",
+      "derivation_depth": "L3_first_principles",
+      "reference": "FormalChem semantic audit, SA-M3-SelectionRules-v1.",
+      "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.projG_apply",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.projU_apply",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.projG_add_projU",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.decomp_gerade_ungerade",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.isEvenState_iff_snd_eq_zero",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.isOddState_iff_fst_eq_zero",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.not_even_and_odd",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.projG_idempotent",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.projU_idempotent",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_even_odd_eq_zero",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_odd_even_eq_zero",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_even",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_odd",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_flips_parity",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_couples_same_parity",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_couples_opposite_parity",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion_example",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.example_transition_nonvanishing",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_eq",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_strictAnti",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_pos_iff",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_zero_iff",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_iff_vertex",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseVMax_lt",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.birgeSponer_telescope",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_le_dissoc",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_eq_iff",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseDissocBound_attained_iff",
+        "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morse_bound_sum_lt_dissoc"
+      ]
+    },
+    {
+      "id": "M5-W21-TwoLevelRabi",
+      "title": "Two-level Rabi oscillation under the RWA",
+      "domain": "SpectroscopyAndPhotochemistry",
+      "path": "Chemlib/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean",
+      "import_module": "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2",
+      "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.hamiltonian_isHermitian",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_hasDerivAt",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_conserved",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_eq_one_of_normalized",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_eq_one",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.solution_unique",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.rabiState_groundIVP",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.groundIVP_iff_eq_rabiState",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_frequency",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_population",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_pulses",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_maximum",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_eq_ratio_sq",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.frequency_lt_of_abs_detuning_lt",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_lt_of_abs_detuning_lt",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.off_resonance_bounds",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_at_half_width",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.population_envelope",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.detuned_maximum",
+        "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.full_inversion_iff_resonant_laser"
+      ]
+    },
+    {
+      "id": "M5-W31-BoseEinsteinCondensation",
+      "title": "Bose-Einstein condensation of the ideal Bose gas",
+      "domain": "StatisticalMechanics",
+      "path": "Chemlib/StatisticalMechanics/BoseEinsteinCondensation.lean",
+      "import_module": "Chemlib.StatisticalMechanics.BoseEinsteinCondensation",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7",
+      "primary_theorem": "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.bose_hasSum",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.bose_continuous",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.bose_strictMono",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.bose_zero",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.saturation_zeta",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.bose_le_saturation",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.kernel_integrable",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.bose_integral",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.zeta_bounds",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.wavelength_formula",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.excited_series",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density_scaling",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_pos",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_formula",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_characterization",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_existsUnique",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_existsUnique",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_chemicalPotential",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_at_critical",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.chemicalPotential_at_critical",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.load_high",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_high",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.boltzmann_limit",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_capacity",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.ground_occupation",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_pinning",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_vanishes_above_critical",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_mem_unitInterval",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.equilibrium_condensate_fraction",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_positive",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_fugacity_existsUnique",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_condensed_limit",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.thermodynamic_limit_condensation",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_state_exists",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_decreasing",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_zero",
+        "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_critical"
+      ]
+    },
+    {
+      "id": "M5-W27-DebyeModel",
+      "title": "Debye model, phonon density of states and the low-temperature T-cubed law",
+      "domain": "StatisticalMechanics",
+      "path": "Chemlib/StatisticalMechanics/DebyeModel.lean",
+      "import_module": "Chemlib.StatisticalMechanics.DebyeModel",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 5",
+      "primary_theorem": "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.StatisticalMechanics.DebyeModel.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.StatisticalMechanics.DebyeModel.modelAssumptions_nonempty",
+        "Chemlib.StatisticalMechanics.DebyeModel.modeCount",
+        "Chemlib.StatisticalMechanics.DebyeModel.modeCount_eq_iff",
+        "Chemlib.StatisticalMechanics.DebyeModel.density_normalized",
+        "Chemlib.StatisticalMechanics.DebyeModel.einstein_mode",
+        "Chemlib.StatisticalMechanics.DebyeModel.oscillatorCapacity_eq",
+        "Chemlib.StatisticalMechanics.DebyeModel.kernel_continuous",
+        "Chemlib.StatisticalMechanics.DebyeModel.kernel_intervalIntegrable",
+        "Chemlib.StatisticalMechanics.DebyeModel.kernel_quadratic",
+        "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_integral",
+        "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_bounds",
+        "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_strictMono",
+        "Chemlib.StatisticalMechanics.DebyeModel.kernel_normalized_tendsto",
+        "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_tendsto_dulongPetit",
+        "Chemlib.StatisticalMechanics.DebyeModel.bose_integral",
+        "Chemlib.StatisticalMechanics.DebyeModel.kernel_integrable",
+        "Chemlib.StatisticalMechanics.DebyeModel.debye_integral",
+        "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_lowTemperature_ratio",
+        "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law"
+      ]
+    },
+    {
+      "id": "M5-W20-EinsteinSolid",
+      "title": "Einstein solid, harmonic partition function and Dulong-Petit limit",
+      "domain": "StatisticalMechanics",
+      "path": "Chemlib/StatisticalMechanics/EinsteinSolid.lean",
+      "import_module": "Chemlib.StatisticalMechanics.EinsteinSolid",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3",
+      "primary_theorem": "Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.StatisticalMechanics.EinsteinSolid.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.StatisticalMechanics.EinsteinSolid.modelAssumptions_nonempty",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.occupationShell_card",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.occupationShell_entropy",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.modeSum_shifted",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.modeSum_absolute",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.partition_shifted",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.partition_absolute",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.meanEnergy_shifted",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.meanEnergy_absolute",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.meanEnergy_hasDerivAt_temperature",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_bounds",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_dulongPetit",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_lowTemperature_ratio",
+        "Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_zero"
+      ]
+    },
+    {
+      "id": "M5-W23-FreeEnergyPerturbation",
+      "title": "Free energy perturbation and thermodynamic integration",
+      "domain": "StatisticalMechanics",
+      "path": "Chemlib/StatisticalMechanics/FreeEnergyPerturbation.lean",
+      "import_module": "Chemlib.StatisticalMechanics.FreeEnergyPerturbation",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Zwanzig, High-Temperature Equation of State by a Perturbation Method I, Journal of Chemical Physics 22 (1954), 1420-1426",
+      "primary_theorem": "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.partition_pos",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.weight_sum",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.weight_on_shell",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.zwanzig",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.zwanzig_forward_reverse",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.constant_shift",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.zero_shift",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.gibbs_bogoliubov",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.variance_nonneg",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy_path_hasDerivAt",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration_eq_zwanzig",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_hasDerivAt",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_second",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.cumulants_at_zero",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_concave",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.linear_thermodynamic_integration",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.second_order_cumulant",
+        "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.two_state_truncation_strict"
+      ]
+    },
+    {
+      "id": "M5-W21-PlanckRadiation",
+      "title": "Photon gas, Planck spectrum and the Stefan-Boltzmann law",
+      "domain": "StatisticalMechanics",
+      "path": "Chemlib/StatisticalMechanics/PlanckRadiation.lean",
+      "import_module": "Chemlib.StatisticalMechanics.PlanckRadiation",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7",
+      "primary_theorem": "Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.StatisticalMechanics.PlanckRadiation.partition_eq",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.polarization_pair_partition",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.occupation_eq",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.occupation_pos",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.occupation_eq_log_deriv",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.rayleigh_jeans_limit",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.wien_tail",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.planck_spectrum",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.spectral_scaling",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.profile_hasDerivAt",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.wien_root_bounds",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.wien_equation",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.wien_equation_exp_neg",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.wien_equation_iff",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.profile_increases",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.profile_decreases",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.profile_strict_max",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.peakFrequency_strictMono",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.spectrum_strict_max",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.bose_kernel_series",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.integral_cubic_exp",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.profile_integral_series",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.profile_integral",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.profile_integral_zeta",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.totalDensity_scaling",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_density",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.flux_eq_quarter",
+        "Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux"
+      ]
+    },
+    {
+      "id": "M5-W23-TwoLevelSystem",
+      "title": "Two-level system, Schottky anomaly and negative temperature",
+      "domain": "StatisticalMechanics",
+      "path": "Chemlib/StatisticalMechanics/TwoLevelSystem.lean",
+      "import_module": "Chemlib.StatisticalMechanics.TwoLevelSystem",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3",
+      "primary_theorem": "Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.modelAssumptions_nonempty",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.singlePartition_eq",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.partition_eq",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.level_probabilities",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.population_ratio",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.meanEnergy_eq_population",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.logPartition_hasDerivAt",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.canonicalEntropy_eq_gibbs",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.meanEnergy_temperature_hasDerivAt",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_cosh",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_pos",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_limit",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_asymptotic",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_limit",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_asymptotic",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_hasDerivAt",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_stationary_iff",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_coth",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_exp",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_unique_root",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.configuration_energy",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.shellEntropy_eq",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_symmetric",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_increasing",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_central_max",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_decreasing",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_eq",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_hasDerivAt",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_hasDerivAt",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.inverseTemperature_eq_entropy_deriv",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.temperature_below_half",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.entropy_maximum",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.temperature_under_inversion",
+        "Chemlib.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_monotonicity"
+      ]
+    },
+    {
+      "id": "M5-W34-DeDonderAffinity",
+      "title": "De Donder affinity and entropy production of chemical reactions",
+      "domain": "Thermodynamics",
+      "path": "Chemlib/Thermodynamics/DeDonderAffinity.lean",
+      "import_module": "Chemlib.Thermodynamics.DeDonderAffinity",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8",
+      "primary_theorem": "Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [
+        "Chemlib.Thermodynamics.DeDonderAffinity.ModelAssumptions"
+      ],
+      "declarations": [
+        "Chemlib.Thermodynamics.DeDonderAffinity.networkAffinity_eq_neg_transpose",
+        "Chemlib.Thermodynamics.DeDonderAffinity.gibbs_extent_hasDerivAt",
+        "Chemlib.Thermodynamics.DeDonderAffinity.affinity_mass_action",
+        "Chemlib.Thermodynamics.DeDonderAffinity.affinity_zero_iff_quotient",
+        "Chemlib.Thermodynamics.DeDonderAffinity.extent_equilibrium",
+        "Chemlib.Thermodynamics.DeDonderAffinity.single_entropy_balance",
+        "Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance",
+        "Chemlib.Thermodynamics.DeDonderAffinity.networkProduction_onsager",
+        "Chemlib.Thermodynamics.DeDonderAffinity.rate_log_dissipation",
+        "Chemlib.Thermodynamics.DeDonderAffinity.spontaneous_direction",
+        "Chemlib.Thermodynamics.DeDonderAffinity.mass_action_production",
+        "Chemlib.Thermodynamics.DeDonderAffinity.mass_action_network_nonneg",
+        "Chemlib.Thermodynamics.DeDonderAffinity.gibbs_time_dissipation",
+        "Chemlib.Thermodynamics.DeDonderAffinity.coupling_criterion",
+        "Chemlib.Thermodynamics.DeDonderAffinity.reversible_isomerization",
+        "Chemlib.Thermodynamics.DeDonderAffinity.atp_driven_conversion"
+      ]
+    },
+    {
+      "id": "M5-W27-LeChatelierBraun",
+      "title": "Le Chatelier-Braun response of stable equilibria",
+      "domain": "Thermodynamics",
+      "path": "Chemlib/Thermodynamics/LeChatelierBraun.lean",
+      "import_module": "Chemlib.Thermodynamics.LeChatelierBraun",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8",
+      "primary_theorem": "Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Thermodynamics.LeChatelierBraun.susceptibility_posDef",
+        "Chemlib.Thermodynamics.LeChatelierBraun.susceptibility_posSemidef",
+        "Chemlib.Thermodynamics.LeChatelierBraun.semidefinite_response",
+        "Chemlib.Thermodynamics.LeChatelierBraun.extensive_response",
+        "Chemlib.Thermodynamics.LeChatelierBraun.potential_response",
+        "Chemlib.Thermodynamics.LeChatelierBraun.single_force_response",
+        "Chemlib.Thermodynamics.LeChatelierBraun.response_work_pos",
+        "Chemlib.Thermodynamics.LeChatelierBraun.relaxed_force",
+        "Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds",
+        "Chemlib.Thermodynamics.LeChatelierBraun.stiffness_drop_pos_iff",
+        "Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_lt",
+        "Chemlib.Thermodynamics.LeChatelierBraun.stiffness_drop_posDef",
+        "Chemlib.Thermodynamics.LeChatelierBraun.susceptibility_block",
+        "Chemlib.Thermodynamics.LeChatelierBraun.relaxed_susceptibility_bounds",
+        "Chemlib.Thermodynamics.LeChatelierBraun.responseMatrix_posDef_iff",
+        "Chemlib.Thermodynamics.LeChatelierBraun.two_coordinate_bounds",
+        "Chemlib.Thermodynamics.LeChatelierBraun.heatCapacity_schur",
+        "Chemlib.Thermodynamics.LeChatelierBraun.heatCapacity_difference_nonneg",
+        "Chemlib.Thermodynamics.LeChatelierBraun.compressibility_schur",
+        "Chemlib.Thermodynamics.LeChatelierBraun.compressibility_difference_nonneg"
+      ]
+    },
+    {
+      "id": "M5-W29-ThirdLawNernst",
+      "title": "Nernst heat theorem, third law and unattainability of absolute zero",
+      "domain": "Thermodynamics",
+      "path": "Chemlib/Thermodynamics/ThirdLawNernst.lean",
+      "import_module": "Chemlib.Thermodynamics.ThirdLawNernst",
+      "derivation_depth": "L3_first_principles",
+      "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11",
+      "primary_theorem": "Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Thermodynamics.ThirdLawNernst.entropy_strictMono",
+        "Chemlib.Thermodynamics.ThirdLawNernst.entropy_tendsto",
+        "Chemlib.Thermodynamics.ThirdLawNernst.nernst_entropy_difference",
+        "Chemlib.Thermodynamics.ThirdLawNernst.capacity_liminf_zero",
+        "Chemlib.Thermodynamics.ThirdLawNernst.capacity_limit_eq_zero",
+        "Chemlib.Thermodynamics.ThirdLawNernst.capacity_tendsto_of_monotone_near",
+        "Chemlib.Thermodynamics.ThirdLawNernst.cp_cv_tendsto_zero",
+        "Chemlib.Thermodynamics.ThirdLawNernst.expansion_tendsto_zero",
+        "Chemlib.Thermodynamics.ThirdLawNernst.finite_cooling_positive",
+        "Chemlib.Thermodynamics.ThirdLawNernst.adiabat_to_zero_of_gap",
+        "Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat",
+        "Chemlib.Thermodynamics.ThirdLawNernst.adiabat_to_zero_at_intermediate_pressure",
+        "Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_finite_cooling",
+        "Chemlib.Thermodynamics.ThirdLawNernst.debye_integral",
+        "Chemlib.Thermodynamics.ThirdLawNernst.debye_low_temperature",
+        "Chemlib.Thermodynamics.ThirdLawNernst.debye_pressure_maxwell",
+        "Chemlib.Thermodynamics.ThirdLawNernst.coolingRatio_spec",
+        "Chemlib.Thermodynamics.ThirdLawNernst.debye_adiabat_temperature",
+        "Chemlib.Thermodynamics.ThirdLawNernst.debye_geometric_cooling"
       ]
     }
   ]

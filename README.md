@@ -4,7 +4,7 @@
 
 `chemlib` is the stable, downward-closed foundation of the FormalChem project: a lean,
 reusable set of definitions and theorems spanning theoretical, physical, computational,
-and mathematical chemistry. All 233 catalog entries (4,599 registered theorems) and the
+and mathematical chemistry. All 263 catalog entries (5,300 registered theorems) and the
 shared `Chemlib.Foundations.Premises` infrastructure module (12 audited declarations) are
 kernel-checked by Lean and covered by independent dual-blind semantic reviews. It is
 built on `mathlib` and depends on nothing below it.
@@ -17,15 +17,28 @@ See [Two-repository architecture](#two-repository-architecture) below.
 
 ---
 
-## What is in this release (`v0.23.0`)
+## What is in this release (`v0.24.0`)
 
-Release `v0.23.0` completes the core architecture decomposition and dimensional-chemistry
-layer: all six monolithic modules are split behind thin facades with exact fully qualified name
-preservation, the four core chemistry typeclasses move into pure interface modules, the shared
-`Premises` infrastructure gains seven positive-state structures, and twelve domains receive
-`Quantity`-typed dimensional modules. Every figure below is reproducible from a clean checkout
-with the commands in [Build and verify](#build-and-verify); none is a forecast.
+Release `v0.24.0` promotes 30 verified modules into the core, deepens five existing modules,
+spreads the `EquationOfState` interface across ten further modules, and adopts the shared
+`Premises` structures in twelve more modules. Every figure below is reproducible from a clean
+checkout with the commands in [Build and verify](#build-and-verify); none is a forecast.
 
+- **Promotions and deepening (`v0.24.0`)**: 30 modules in polymer, environmental, statistical
+  mechanics, materials, thermodynamics, quantum chemistry, spectroscopy, kinetics, chemical
+  engineering, electrochemistry, biochemistry, and organic chemistry are added, each with an
+  independent dual-blind `verified_faithful` review. Five existing modules gain derivations and
+  are re-audited: `MassAction`, `Chromatography`, `MetalDispersion`, and `HammettEquation` move to
+  `L2_reduced_derivation`, and `PointGroupOperations` moves to `L0_mathematical_foundation`
+  (`cartesianAction_sites` is a bridge lemma unpacking point-group membership into
+  `cartesianAction`). `EquationOfState` has **11** instance modules and **12** domain
+  consumers, `Chemlib.Foundations.Premises` structures appear in the public signatures of **128**
+  modules, and the tree keeps **0** files over 800 lines. Six `EquationOfState` carriers record
+  physical-regime caveats from the reviews. The library now has **296 Lean 4 modules** under
+  `Chemlib/` (275 non-barrel modules plus 21 `All.lean` barrels), **263 active proved catalog
+  entries** (**5,300 registered theorems**), **125 premise structures**, and **5,312 audited
+  declarations** in total (5,300 catalog theorems + 12 shared foundation declarations). The
+  derivation-depth breakdown is **55** `L0`, **20** `L1`, **63** `L2`, and **125** `L3`.
 - **Architecture completion (`v0.23.0`)**: the six monoliths are split into `*Core` modules plus
   facades (`SachsTheoremCore`, `SommerfeldGasCore`, `SignalFlowGraphsCore`, `DulongPetitCore`,
   `ChemicalEquilibriumCore`, `SymmetricMonoidalNetworksCore`) with **0** files over 800 lines;
@@ -36,8 +49,8 @@ with the commands in [Build and verify](#build-and-verify); none is a forecast.
   `PositiveConcentration`, `PositiveActivity`, `FluidState`, and `SolutionState` and is adopted
   in **110** signature-level modules; twelve domains add `Quantity`-typed dimensional modules
   (**27** domain `Quantity` modules across **12** domains), and `CORE-FOUND-02`
-  (`Chemlib.Foundations.DimensionalLaws`) is upgraded to `verified_faithful`. The library now
-  has **266 Lean 4 modules** under `Chemlib/` across **21 domains**, **233 active proved catalog
+  (`Chemlib.Foundations.DimensionalLaws`) is upgraded to `verified_faithful`. That release had
+  **266 Lean 4 modules** under `Chemlib/` across **21 domains**, **233 active proved catalog
   entries** (**4,599 registered theorems**), **116 premise structures** (55 `ModelAssumptions`
   and 61 domain-named), and **4,611 audited declarations** in total
   (4,599 catalog theorems + 12 shared foundation declarations).
@@ -92,17 +105,17 @@ with the commands in [Build and verify](#build-and-verify); none is a forecast.
   The two stability surfaces (Audited Scientific Catalog and Full Lean Public API) and
   semantic-versioning rules are set out in
   [`DECISION_MAKING.md`](DECISION_MAKING.md#3-api-stability-and-semantic-versioning).
-- **266 Lean 4 modules** under `Chemlib/` across **21 scientific domains** with **0** files over
-  800 lines: 242 catalog-entry `.lean` files (232 single-file entries plus the 10-module
+- **296 Lean 4 modules** under `Chemlib/` across **21 scientific domains** with **0** files over
+  800 lines: 272 catalog-entry `.lean` files (262 single-file entries plus the 10-module
   `TafelIdentifiability` directory), 21 domain aggregate entry points
   `Chemlib/<Domain>/All.lean`, the shared infrastructure module `Chemlib.Foundations.Premises`,
   and 2 uncataloged `Chemlib/Meta/` support modules (`DimEq` and `SimpSets`). The root facade
   `Chemlib.lean` re-exports all 21 domain barrels together with
   `Chemlib.Foundations.DimensionalLaws` (the only module excluded from `Foundations.All`).
   Architecture metrics are measured by `scripts/architecture_metrics.py --check-v023`.
-- **233 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**4,599 registered theorems**), plus the shared infrastructure module
-  `Chemlib.Foundations.Premises` (12 audited declarations) — **4,611 audited declarations** in
+- **263 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**5,300 registered theorems**), plus the shared infrastructure module
+  `Chemlib.Foundations.Premises` (12 audited declarations) — **5,312 audited declarations** in
   total.
 - **No `sorry` and no axioms** beyond the three Lean/`mathlib` standard axioms
   `[propext, Classical.choice, Quot.sound]`, verified per declaration by
@@ -115,7 +128,7 @@ with the commands in [Build and verify](#build-and-verify); none is a forecast.
 - **Complete retirement of unconsumed boilerplate `ModelAssumptions` shells (`v0.19.0`)**:
   all 27 unconsumed boilerplate `ModelAssumptions` shells (40 boilerplate declarations, 124 → 97
   premise structures at `v0.19.0`) are retired with no loss of scientific theorems; the current
-  tree has **116 premise structures** — **55** `ModelAssumptions` structures and **61**
+  tree has **125 premise structures** — **64** `ModelAssumptions` structures and **61**
   domain-named structures, all with non-empty witnesses and **0** unconsumed boilerplate shells
   remaining. Registered theorems are reduced from 3,378 to **3,338** (**3,350 audited
   declarations** including the 12 `Chemlib.Foundations.Premises` declarations), and the v0.19.0
@@ -183,7 +196,7 @@ with the commands in [Build and verify](#build-and-verify); none is a forecast.
   ten runnable end-to-end proof examples in [`Examples/`](Examples/) checked in CI by
   [`scripts/check_examples.sh`](scripts/check_examples.sh); structured per-entry metadata in
   [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) (L0–L3 derivation depth,
-  primary theorem, and literature reference for all 233 entries); and a machine-readable
+  primary theorem, and literature reference for all 263 entries); and a machine-readable
   AI-prover index [`catalog/ai_index.json`](catalog/ai_index.json) exported by
   [`scripts/export_ai_index.py`](scripts/export_ai_index.py).
 - **Unit conversion and dimensional checking**: `Chemlib.Foundations.UnitSystems` provides
@@ -234,7 +247,7 @@ with the commands in [Build and verify](#build-and-verify); none is a forecast.
   downloads and SHA-256 verifies the released precompiled `.olean` cache for `Chemlib`
   (with [`scripts/cache_release.py`](scripts/cache_release.py) for release packaging); an
   independent [`docs/build`](docs/build/README.md) `doc-gen4` project builds API
-  documentation for all 266 modules.
+  documentation for all 296 modules.
 - **Major caveat elimination and theorem generalizations (introduced in `v0.10.0`)**: 31 core
   modules were upgraded (+76 net registered theorems; 30 entries promoted from
   `verified_with_caveats` to `verified_faithful`):
@@ -257,22 +270,22 @@ with the commands in [Build and verify](#build-and-verify); none is a forecast.
     `ActivityCoefficients` witnesses, spin-1/2 ladder-basis and two-orbital Fock witnesses,
     and nontrivial `PetriNet` / `PlaceInvariants` / `OpenNetworks` / `WiringDiagrams`
     witnesses plus the formal `stateEquation_not_sufficient_for_reachability` counterexample.
-- **100% dual-blind semantic audit coverage**: all 233 catalog entries (4,599 registered
+- **100% dual-blind semantic audit coverage**: all 263 catalog entries (5,300 registered
   theorems) plus the `Foundations.Premises` infrastructure module (12 audited declarations) —
-  4,611 audited declarations in total — carry a current, independent heterogeneous dual-blind
-  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **171**
-  `verified_faithful`, **62** `verified_with_caveats`, **0** `needs_revision`, **0**
-  `stale`, and **5** retired. All 62 `verified_with_caveats` entries carry structured Schema v2 `caveats`, and
+  5,312 audited declarations in total — carry a current, independent heterogeneous dual-blind
+  review in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md): **195**
+  `verified_faithful`, **68** `verified_with_caveats`, **0** `needs_revision`, **0**
+  `stale`, and **5** retired. All 68 `verified_with_caveats` entries carry structured Schema v2 `caveats`, and
   all seven historical placeholder caveats have been upgraded to precise Schema v2
   physical-regime scope. Under the incremental watched-files freshness protocol, entries whose
   watched files did not change retain their prior valid anchor commits, while newly added,
-  consolidated, and freshness re-audited entries are anchored to `58856f6`; earlier records
+  consolidated, and freshness re-audited entries are anchored to `e811b2c`; earlier records
   retain their pinned anchors and link directly to their pinned upstream narrative reviews and
   recorded caveats in
   [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md).
 
-Physical idealizations are never hidden in prose: every premise-bearing structure (116 premise
-structures in the current tree: 55 `ModelAssumptions` structures and 61 domain-named
+Physical idealizations are never hidden in prose: every premise-bearing structure (125 premise
+structures in the current tree: 64 `ModelAssumptions` structures and 61 domain-named
 structures, all with non-empty witnesses and 0 unconsumed boilerplate shells remaining)
 carries a same-file non-vacuity witness and a five-point
 `## ModelAssumptions` docstring, catalogued in
@@ -315,14 +328,14 @@ Add `chemlib` to your Lake project. Until Reservoir indexes the package, pin it 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` |
 | **Lake package name** | `chemlib` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.23.0"` |
+| **Pinned revision** | `rev = "v0.24.0"` |
 | **Reservoir scope (future)** | once `@FormalChem/chemlib` is indexed, `scope = "FormalChem"` also resolves it |
 
 > Reservoir's daily crawler indexes a public, non-fork, OSI-licensed repository that has a
 > root `lakefile.toml` and `lake-manifest.json` and at least two GitHub stars. Tag publication
 > and downstream use do not wait on indexing — pin the Git URL and tag until the
 > [`@FormalChem/chemlib`](https://reservoir.lean-lang.org/packages/@FormalChem/chemlib) page is live.
-For now, pin the Git URL and `rev = "v0.23.0"`, and reuse the precompiled build artifacts
+For now, pin the Git URL and `rev = "v0.24.0"`, and reuse the precompiled build artifacts
 with [`scripts/get_cache.py`](scripts/get_cache.py) instead of rebuilding from source.
 Indexing by the Reservoir crawler is still pending and is not assumed below.
 
@@ -335,7 +348,7 @@ defaultTargets = ["MyProject"]
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.23.0"
+rev = "v0.24.0"
 
 [[lean_lib]]
 name = "MyProject"
@@ -347,7 +360,7 @@ Once `@FormalChem/chemlib` is indexed by Reservoir, the dependency may instead b
 [[require]]
 name = "chemlib"
 scope = "FormalChem"
-version = "0.23.0"
+version = "0.24.0"
 ```
 
 ### Usage
@@ -416,7 +429,7 @@ Each example is type-checked with `lake env lean -DwarningAsError=true` by
 [`scripts/export_ai_index.py`](scripts/export_ai_index.py)) lists every proved catalog entry with
 its import module, primary theorem, registered declarations, premise structures, derivation
 depth, and semantic-audit verdict. [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml)
-records the L0–L3 derivation depth, primary theorem, and literature reference for all 233 entries.
+records the L0–L3 derivation depth, primary theorem, and literature reference for all 263 entries.
 
 ---
 
@@ -426,7 +439,7 @@ records the L0–L3 derivation depth, primary theorem, and literature reference 
 git clone https://github.com/FormalChem/chemlib.git
 cd chemlib
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build                         # builds the 266 Chemlib modules, zero warnings
+lake build                         # builds the 296 Chemlib modules, zero warnings
 bash scripts/check_examples.sh    # type-checks the 10 end-to-end Examples/ proofs
 lake lint                          # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 
@@ -456,7 +469,7 @@ still requires this repository's complete local Git history.
 `lake build` compiles the default `Chemlib` target (including `Chemlib.lean` and all 21 domain
 `All.lean` barrels).
 The `lake lint` driver runs `batteries/runLinter` through the single import entry point
-`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 266 modules exactly
+`Chemlib.LintAll` (`scripts/Chemlib/LintAll.lean`), which imports all 296 modules exactly
 once; `check_repo.py` asserts that this entry point covers every module with no omissions,
 extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part of
 `defaultTargets`, so downstream consumers of `chemlib` pay no extra build cost.
@@ -468,9 +481,9 @@ extras, or cross-layer imports. The auxiliary `ChemlibLint` library is not part 
 - [`GOVERNANCE.md`](GOVERNANCE.md) — roles, ownership, and the seven promotion criteria into the core.
 - [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, the Audited Scientific Catalog and Full Lean Public API stability surfaces, semantic-versioning (including pre-1.0 MINOR/PATCH rules and deprecation aliases), verification modes, and the axiom registry policy.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute directly or promote from the open platform.
-- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (233 catalog entries / 4,599 registered theorems + 12 `Foundations.Premises` declarations — 4,611 audited declarations), with full caveats, incremental watched-files freshness anchors, and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md); a lightweight Chinese overview is at [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md).
+- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — machine-checked dual-blind audit ledger (263 catalog entries / 5,300 registered theorems + 12 `Foundations.Premises` declarations — 5,312 audited declarations), with full caveats, incremental watched-files freshness anchors, and direct links to upstream reviews in [`FormalChem/FormalChem@2bba3ddb`](https://github.com/FormalChem/FormalChem/blob/2bba3ddb9f57c41160c17241b1bb4ba2137c9399/docs/SEMANTIC_AUDIT.md); a lightweight Chinese overview is at [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md).
 - [`docs/API_MAP.md`](docs/API_MAP.md) (中文版 [`docs/zh-CN/API_MAP.md`](docs/zh-CN/API_MAP.md)) — the API map and domain navigation guide: import surfaces, core chemistry typeclasses, SI units, proof-automation attributes and tactics, domain directory, and compiled tutorials.
-- [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses (116 premise structures), with a Chinese mirror at [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
+- [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses (125 premise structures), with a Chinese mirror at [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md).
 - [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml) and [`catalog/ai_index.json`](catalog/ai_index.json) — structured derivation-depth/reference metadata and the machine-readable AI-prover index.
 
 ## License
