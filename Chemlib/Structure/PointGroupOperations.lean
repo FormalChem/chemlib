@@ -317,4 +317,63 @@ theorem cyclic_rotation_pow {u : Vec3} (hu : UnitAxis u) {n : ℕ} (hn : 0 < n) 
   simp only [sub_zero, Real.sin_zero, neg_zero] at hs
   simp [rotation, Real.cos_int_mul_two_pi, hs]
 
+/-- Rodrigues rotation bundled with its orthogonality certificate. -/
+def axialRotation {u : Vec3} (hu : UnitAxis u) (θ : ℝ) : O3 :=
+  ⟨rotation u θ, (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mpr (rotation_orthogonal hu θ)⟩
+
+/-- The Rodrigues formula preserves the Cartesian inner product. -/
+theorem rotation_preserves_dot {u : Vec3} (hu : UnitAxis u) (θ : ℝ) (x y : Vec3) :
+    (rotation u θ *ᵥ x) ⬝ᵥ (rotation u θ *ᵥ y) = x ⬝ᵥ y :=
+  orthogonal_preserves_dot (axialRotation hu θ) x y
+
+/-- Length in the Euclidean norm is invariant under Rodrigues rotation. -/
+theorem rotation_preserves_norm {u : Vec3} (hu : UnitAxis u) (θ : ℝ) (x : Vec3) :
+    ‖WithLp.toLp 2 (rotation u θ *ᵥ x)‖ = ‖WithLp.toLp 2 x‖ :=
+  orthogonal_preserves_norm (axialRotation hu θ) x
+
+/-- Fixed-axis rotations are closed under group multiplication. -/
+theorem axialRotation_mul {u : Vec3} (hu : UnitAxis u) (α β : ℝ) :
+    axialRotation hu α * axialRotation hu β = axialRotation hu (α + β) :=
+  Subtype.ext (rotation_mul hu α β)
+
+/-- Reversing the angle gives the inverse group element. -/
+theorem axialRotation_inv {u : Vec3} (hu : UnitAxis u) (θ : ℝ) :
+    (axialRotation hu θ)⁻¹ = axialRotation hu (-θ) :=
+  Subtype.ext (transpose_rotation u θ)
+
+/-- Applying the inverse operation restores every Cartesian position. -/
+theorem inverse_mulVec_cancel (Q : O3) (x : Vec3) :
+    (Q⁻¹).val *ᵥ (Q.val *ᵥ x) = x := by
+  rw [mulVec_mulVec]
+  change (Q⁻¹ * Q).val *ᵥ x = x
+  rw [inv_mul_cancel]
+  exact one_mulVec x
+
+/-- Cartesian permutation representation of any spatial subgroup, including pointGroup. -/
+def cartesianAction (G : Subgroup O3) : G →* Equiv.Perm Vec3 where
+  toFun Q :=
+    { toFun := fun x => Q.val.val *ᵥ x
+      invFun := fun x => (Q.val⁻¹).val *ᵥ x
+      left_inv := inverse_mulVec_cancel Q.val
+      right_inv := fun x => by
+        simpa only [inv_inv] using inverse_mulVec_cancel Q.val⁻¹ x }
+  map_one' := by
+    ext x : 1
+    exact one_mulVec x
+  map_mul' Q T := by
+    ext x : 1
+    exact (mulVec_mulVec x Q.val.val T.val.val).symm
+
+/-- The permutation action preserves the Gram matrix of any collection of positions. -/
+theorem cartesianAction_dot (G : Subgroup O3) (Q : G) (x y : Vec3) :
+    cartesianAction G Q x ⬝ᵥ cartesianAction G Q y = x ⬝ᵥ y :=
+  orthogonal_preserves_dot Q.val x y
+
+/-- A labelled point group acts on sites through a single label-preserving automorphism. -/
+theorem cartesianAction_sites {V L : Type*} [Fintype V] (G : SimpleGraph V) (label : V → L)
+    (position : V → Vec3) (Q : pointGroup G label position) :
+    ∃ σ : AutomorphismActions.graphAut G, ∀ v, label (σ.val v) = label v ∧
+      cartesianAction (pointGroup G label position) Q (position v) = position (σ.val v) :=
+  Q.property
+
 end Chemlib.Structure.PointGroupOperations
