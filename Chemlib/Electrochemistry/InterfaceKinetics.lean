@@ -249,5 +249,13 @@ theorem inverseThermalVoltage_mono_n {n m F R T : ℝ} (hF : 0 ≤ F) (hR : 0 �
     inverseThermalVoltage n F R T ≤ inverseThermalVoltage m F R T :=
   div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h hF) (mul_nonneg hR hT)
 
+open Chemlib.Foundations.Premises
+
+/-- The Nernst slope cancels the inverse thermal voltage at a common thermal state. -/
+theorem nernstSlope_mul_inverseThermalVoltage_at (s : ThermalState) (f : FaradayConstant)
+    {n : ℝ} (hn : 0 < n) :
+    NernstEquation.nernstSlope s.R s.T n f.F * inverseThermalVoltage n f.F s.R s.T = 1 :=
+  nernstSlope_mul_inverseThermalVoltage hn f.F_pos s.R_pos s.T_pos
+
 end
 end Chemlib.Electrochemistry.InterfaceKinetics

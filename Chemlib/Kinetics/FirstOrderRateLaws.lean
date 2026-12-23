@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Kinetics.ArrheniusLaw
 
 /-!
@@ -173,5 +174,14 @@ theorem half_life_iff_arrhenius_of_pos_temp {A Ea R T : ℝ} (hA : 0 < A) (hR : 
     (c (s + d) = c s / 2 ↔ d = Real.log 2 / ArrheniusLaw.arrhenius A Ea R T) :=
   ⟨ArrheniusLaw.arrhenius_pos hA, fun hEa => ArrheniusLaw.arrhenius_lt_preExp hA hEa hR hT,
     half_life_iff_arrhenius hA hR hT hc h₀ s d hs hd⟩
+
+open Chemlib.Foundations.Premises
+
+/-- The fraction remaining from a positive initial concentration is independent of its size. -/
+theorem fraction_remaining (initial : PositiveConcentration) (hc : IsSolution k c)
+    (hk : 0 < k) (hinit : c 0 = initial.c) {t : ℝ} (ht : 0 ≤ t) :
+    c t / initial.c = Real.exp (-k * t) := by
+  rw [integrated_rate_law hc hk (hinit.symm ▸ initial.c_pos) t ht, hinit,
+    mul_div_cancel_left₀ _ initial.c_pos.ne']
 
 end Chemlib.Kinetics.FirstOrderRateLaws

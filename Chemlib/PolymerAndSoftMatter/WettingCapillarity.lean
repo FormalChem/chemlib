@@ -277,6 +277,16 @@ theorem filmEnergy_nonpos (hsv : 0 < sv.value) (hsl : 0 < sl.value) (hlv : 0 < l
   rw [filmEnergy_si sv sl lv A hsv hsl hlv hA]
   exact hw A.value hA
 
+/-- A stationary spherical drop with positive tension exceeds the ambient pressure. -/
+theorem sphere_pressure_ratio_gt_one (inside ambient : PositivePressure) {lv R : ℝ}
+    (hlv : 0 < lv) (hR : 0 < R)
+    (hs : deriv (normalEnergy lv (inside.P - ambient.P) (1 / R) (1 / R)) 0 = 0) :
+    1 < inside.P / ambient.P := by
+  rw [one_lt_div ambient.P_pos]
+  apply sub_pos.mp
+  rw [youngLaplace_sphere hR hs]
+  exact div_pos (mul_pos zero_lt_two hlv) hR
+
 end
 
 end Chemlib.PolymerAndSoftMatter.WettingCapillarity

@@ -230,6 +230,16 @@ theorem fraction_from_delta {f RA RB Rstd : ℝ} (hR : Rstd ≠ 0) (h : RA ≠ R
   field_simp
   linarith [hq]
 
+open Chemlib.Foundations.Premises
+
+/-- Positive light-isotope amounts make the ratio formula valid even at either endpoint. -/
+theorem mixture_ratio_of_positive_amounts (a b : PositiveAmount) (HA HB : ℝ)
+    {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
+    mixtureRatio q a.n HA b.n HB =
+      mix (effectiveFraction q a.n b.n) (HA / a.n) (HB / b.n) :=
+  mixture_ratio_eq_mix a.n_pos.ne' b.n_pos.ne'
+    (mix_pos hq.1 hq.2 a.n_pos b.n_pos).ne'
+
 end
 
 /-- A pure second endmember retains its light isotope amount. -/

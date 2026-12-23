@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.MaterialsAndSolidState.DulongPetitCore
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -671,6 +672,14 @@ theorem debyeMolarHeatCapacity_cubic {thetaD : ℝ} (hD : 0 < thetaD) :
   rw [integral_debyeKernel, show 9 * gasConstant.value * (4 * Real.pi ^ 4 / 15) =
     12 * Real.pi ^ 4 / 5 * gasConstant.value by ring] at h
   simpa only [Function.comp_def, mul_div_cancel_right₀ _ hD.ne'] using h
+
+open Chemlib.Foundations.Premises
+
+/-- A finite-temperature Einstein solid lies below the classical limit for its mode count. -/
+theorem einsteinHeatCapacity_lt_classical (b : BoltzmannConstant) (t : PositiveTemperature)
+    {m θ : ℝ} (hm : 0 < m) (hθ : 0 < θ) :
+    einsteinHeatCapacity m b.kB θ t.T < m * b.kB :=
+  mul_lt_mul_of_pos_left (modeHeatCapacity_lt_classical b.kB_pos hθ t.T_pos) hm
 
 end
 

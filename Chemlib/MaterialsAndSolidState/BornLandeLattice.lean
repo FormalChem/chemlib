@@ -321,6 +321,18 @@ theorem ionic_fixed_repulsion_scale {a p m M zp zm e eps : ℝ} (NA : ℝ)
     mul_left_comm NA]
   exact ⟨rfl, rfl⟩
 
+open Chemlib.Foundations.Premises
+
+/-- At equilibrium a positive sample releases energy on lattice formation. -/
+theorem sample_equilibrium_energy_neg (sample : PositiveAmount) {NA A B n : ℝ}
+    (hNA : 0 < NA) (hA : 0 < A) (hB : 0 < B) (hn : 1 < n) :
+    sample.n * (NA * potential A B n (equilibriumSpacing A B n)) < 0 := by
+  rw [equilibrium_energy hA hB hn]
+  have hs := equilibriumSpacing_pos hA hB hn
+  have hf : 0 < 1 - 1 / n := sub_pos.mpr ((div_lt_one (zero_lt_one.trans hn)).mpr hn)
+  exact mul_neg_of_pos_of_neg sample.n_pos (mul_neg_of_pos_of_neg hNA
+    (mul_neg_of_neg_of_pos (div_neg_of_neg_of_pos (neg_lt_zero.mpr hA) hs) hf))
+
 end
 
 /-- Equal charge magnitudes give the symmetric Coulomb coefficient. -/

@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Foundations.Units
 import Chemlib.StatisticalMechanics.Equipartition
 
@@ -243,6 +244,14 @@ theorem hasDerivAt_modeMeanEnergy {kB theta T : ℝ} (hθ : 0 < theta) (hT : 0 <
   rw [hderiv]
   convert hcomp using 1
   ext s; simp [modeMeanEnergy, Function.comp]
+
+open Chemlib.Foundations.Premises
+
+/-- With the calibration R = Nₐ kB, the classical molar energy is 3RT. -/
+theorem classicalMolarEnergy_at (b : BoltzmannConstant) (s : ThermalState)
+    (hR : s.R = avogadroConstant.value * b.kB) :
+    classicalMolarEnergy b.kB s.T = 3 * s.R * s.T := by
+  rw [classicalMolarEnergy_eq b.kB_pos s.T_pos, hR, mul_assoc 3 avogadroConstant.value]
 
 end
 

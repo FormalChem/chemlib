@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -460,6 +462,20 @@ theorem unequal_springs_change_discrete_polygon :
       (dist (point (-1) 0) (point 0 0)) (dist (point 0 0) (point 1 0)) at he
     rw [inner_zero_right, harmonic_spring_work, center_lengths.1, center_lengths.2] at he
     linarith
+
+open Chemlib.Foundations.Premises
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
+/-- The Boltzmann factor of a sampled per-particle barrier lies in (0, 1]. -/
+theorem sampled_barrier_boltzmann_bounds (b : BoltzmannConstant) (t : PositiveTemperature)
+    {n : ℕ} (V : E → ℝ) (x : Fin (n + 1) → E) (c : Fin (n + 1))
+    (hc : ∀ i, V (x i) ≤ V (x c)) :
+    Real.exp (-(univ.sup' univ_nonempty (fun i => V (x i) - V (x 0))) / (b.kB * t.T)) ∈
+      Set.Ioc (0 : ℝ) 1 := by
+  rw [sampled_activation_barrier V x c hc]
+  exact ⟨Real.exp_pos _, Real.exp_le_one_iff.mpr
+    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sub_nonneg.mpr (hc 0)))
+      (mul_pos b.kB_pos t.T_pos).le)⟩
 
 end
 

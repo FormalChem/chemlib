@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 import Chemlib.ChemicalEngineering.FickDiffusion
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -396,6 +397,14 @@ theorem stepSolution_sharp_front (C₀ v x : ℝ) {R t : ℝ} (hC : 0 < C₀) (h
   · simp [stepDatum, erfc_zero]
   · have hn := sub_pos.mpr h
     simpa [stepDatum, hn.not_gt, hn.ne'] using scaled_erfc_right C₀ hn tendsto_const_nhds hz hp
+
+open Chemlib.Foundations.Premises
+
+/-- The concentration at the retarded arrival time is half the positive inlet value. -/
+theorem stepSolution_half_at_arrival (inlet : PositiveConcentration) {D L v θ ρ K : ℝ}
+    (hD : 0 < D) (hL : 0 < L) (hv : 0 < v) (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
+    stepSolution inlet.c v D (retardation θ ρ K) L (arrivalTime L v θ ρ K) = inlet.c / 2 :=
+  stepSolution_at_arrival inlet.c D inlet.c_pos hD hL hv hθ hρ hK
 
 end
 
