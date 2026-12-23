@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -310,4 +313,33 @@ def exchangeReservoirs : EquilibriumReservoirs exchangeBalance where
     simp [OpenStoichiometry.externalAffinity, exchangeBalance, reservoirExchange, stoichPotential]
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable {A J : Type*} [Fintype J] (rates : PositiveKinetics A J) (t : ThermalState)
+
+/-- Dissipation power for molar flows with affinities measured in units of RT. -/
+def networkDissipation (x : A → ℝ) : Quantity Power :=
+  Quantity.cast (by dim_eq) (molarThermalEnergyQuantity t *
+    (⟨rates.entropyProduction x⟩ : Quantity (base .amount - base .time)))
+
+/-- Positive molar thermal energy preserves the entropy production inequality. -/
+theorem networkDissipation_nonneg {x : A → ℝ} (hx : x ∈ rates.domain) :
+    0 ≤ (networkDissipation rates t x).value :=
+  mul_nonneg (molarThermalEnergyQuantity_pos t).le (entropyProduction_nonneg rates hx)
+
+variable {B : Type*} [Fintype A] [Fintype B] {network : OpenStoichiometry A B J}
+
+/-- The external power balance in SI units for molar flows. -/
+theorem networkDissipation_balance (L : LocalDetailedBalance network rates)
+    {x : A → ℝ} (hx : x ∈ rates.domain) :
+    (networkDissipation rates t x).value = t.R * t.T *
+      (-potentialDifferential (L.muX x) (network.vectorField rates x) + externalPower L x) := by
+  rw [← entropyProduction_balance L hx]
+  rfl
+
+end
+
 end Chemlib.Thermodynamics

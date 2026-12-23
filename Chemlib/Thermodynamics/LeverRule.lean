@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Basic.Real.Basic
 import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Tactic.FieldSimp
@@ -154,4 +157,32 @@ theorem leverFractionL_eq_amountFraction {x xL xV : ℝ} (h : xL < xV) :
   rw [sub_add_sub_cancel, div_mul_cancel₀ _ (sub_ne_zero.mpr h.ne')]
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable (l g : Quantity (base .amount))
+
+/-- Dimensionless liquid fraction in a two-phase sample. -/
+def liquidFraction : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (l / (l + g))
+
+/-- The liquid fraction reproduces the amount formula in every coherent system. -/
+theorem liquidFraction_toUnits (u : UnitScale) (_hl : 0 < l.value) (_hg : 0 < g.value) :
+    (liquidFraction l g).value = phaseFractionFromAmounts (toUnits u l) (toUnits u g) := by
+  rw [phaseFractionFromAmounts, ← toUnits_add, dimensionless_ratio_unit_invariant]
+  rfl
+
+/-- At a common thermal state the two extensive RT scales give the same liquid fraction. -/
+theorem liquidFraction_thermal (t : ThermalState) (hl : 0 < l.value) (hg : 0 < g.value) :
+    phaseFractionFromAmounts (l * molarThermalEnergyQuantity t).value
+      (g * molarThermalEnergyQuantity t).value = (liquidFraction l g).value := by
+  rw [phaseFractionFromAmounts, Quantity.mul_value, Quantity.mul_value, ← add_mul,
+    mul_div_mul_right _ _ (molarThermalEnergyQuantity_pos t).ne',
+    liquidFraction_toUnits l g siScale hl hg, toUnits_si, toUnits_si]
+  rfl
+
+end
+
 end Chemlib.Thermodynamics.LeverRule

@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Chemlib.Electrochemistry.DebyeHuckelActivity
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -382,6 +385,34 @@ theorem differentialCapacitance_eq_min_iff (ψ : ℝ) :
     have hlt := lt_mul_of_one_lt_right (mul_pos p.ε_pos (kappa_pos p)) (Real.one_lt_cosh.mpr harg)
     rw [differentialCapacitance_zero, differentialCapacitance_eq] at h
     exact hlt.ne' h, fun h => h ▸ rfl⟩
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable (a : Parameters)
+
+/-- Thermal state supplied by the diffuse-layer parameters. -/
+def layerState : ThermalState :=
+  { T := a.T, T_pos := a.T_pos, R := a.R, R_pos := a.R_pos }
+
+/-- Potential scale of an ion with positive valence magnitude. -/
+def layerVoltage : Quantity ElectricPotential :=
+  Quantity.cast (by dim_eq) (molarThermalEnergyQuantity (layerState a) /
+    (a.z • faradayQuantity ⟨a.F, a.F_pos⟩))
+
+/-- The voltage scale is positive for a physical electrolyte. -/
+theorem layerVoltage_pos (hz : 0 < a.z) : 0 < (layerVoltage a).value :=
+  div_pos (mul_pos a.R_pos a.T_pos) (mul_pos hz a.F_pos)
+
+/-- A positive wall voltage reduced by the layer scale gives the model coordinate. -/
+theorem layerVoltage_ratio (φ : Quantity ElectricPotential) (_hφ : 0 < φ.value) :
+    (φ / layerVoltage a).value = dimensionless a φ.value := by
+  change φ.value / (a.R * a.T / (a.z * a.F)) = a.z * a.F * φ.value / (a.R * a.T)
+  rw [div_div_eq_mul_div, mul_comm φ.value]
 
 end
 

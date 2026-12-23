@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -460,6 +463,30 @@ theorem field_minimum (hℓ : 0 < ℓ) (hκ : 0 < κ) {u : ℝ → ℝ}
     exact ⟨hprod.ge, iff_of_true hprod he⟩
   · have hlt := field_strict_minimum hℓ hκ hu h0 hL he
     exact ⟨hlt.le, iff_of_false hlt.ne' he⟩
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable {d : ℕ} (A : System d) (Y : Force d) (t : PositiveTemperature)
+
+/-- Dissipated power when the quadratic production is read in watts per kelvin. -/
+def dissipationPower : Quantity Power :=
+  Quantity.cast (by dim_eq)
+    (temperatureQuantity t * (⟨sigma A Y⟩ : Quantity (Entropy - base .time)))
+
+/-- Nonzero forcing dissipates positive power at positive temperature. -/
+theorem dissipationPower_pos (hY : Y ≠ 0) :
+    0 < (dissipationPower A Y t).value :=
+  mul_pos t.T_pos (sigma_pos A hY)
+
+/-- Dividing dissipated power by absolute temperature recovers entropy production. -/
+theorem dissipationPower_div_temperature (_hY : Y ≠ 0) :
+    (dissipationPower A Y t / temperatureQuantity t).value = sigma A Y :=
+  mul_div_cancel_left₀ _ t.T_pos.ne'
 
 end
 

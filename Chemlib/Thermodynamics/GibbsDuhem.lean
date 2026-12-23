@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Chemlib.Thermodynamics.OpenThermodynamics
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
@@ -190,4 +193,37 @@ theorem extensiveOn_witness :
     ring
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable (s : Quantity Entropy) (v : Quantity Volume) (n : Quantity (base .amount))
+  (dt : PositiveTemperature) (dp : Quantity Pressure) (dμ : Quantity MolarEnergy)
+
+/-- Single-component Gibbs–Duhem residual for a positive temperature increment. -/
+def pureResidual : Quantity Energy :=
+  Quantity.cast (by dim_eq) (s * temperatureQuantity dt) -
+    Quantity.cast (by dim_eq) (v * dp) + Quantity.cast (by dim_eq) (n * dμ)
+
+/-- The typed energy residual agrees with the single-component differential pairing. -/
+theorem pureResidual_si (_hs : 0 < s.value) (_hv : 0 < v.value) (_hn : 0 < n.value) :
+    (pureResidual s v n dt dp dμ).value =
+      intensiveResidual (ι := Unit) (s.value, v.value, fun _ => n.value)
+        (dt.T, dp.value, fun _ => dμ.value) := by
+  rw [intensiveResidual_apply, Fintype.sum_unique]
+  rfl
+
+/-- At zero residual the pressure and temperature terms determine the chemical increment. -/
+theorem pureResidual_solve (_hs : 0 < s.value) (_hv : 0 < v.value) (hn : 0 < n.value)
+    (h : pureResidual s v n dt dp dμ = 0) :
+    dμ.value = (v.value * dp.value - s.value * dt.T) / n.value := by
+  have he := congrArg Quantity.value h
+  change s.value * dt.T - v.value * dp.value + n.value * dμ.value = 0 at he
+  apply (eq_div_iff hn.ne').mpr
+  rw [mul_comm, ← neg_sub]
+  exact eq_neg_of_add_eq_zero_left (by rw [add_comm]; exact he)
+
+end
+
 end Chemlib.Thermodynamics.GibbsDuhem
