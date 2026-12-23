@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -23,6 +24,10 @@ unphysical loop of the homogeneous equation of state.
 
 Reference: H. E. Stanley, Introduction to Phase Transitions and Critical Phenomena
 (1971), Chapter 2.
+
+## Physical scope
+
+Any carrier matching the pressure and gas constant at criticality inherits the critical Z.
 
 ## ModelAssumptions
 
@@ -345,6 +350,15 @@ theorem modelAssumptions_bridge (M : ModelAssumptions a b R) :
     exact div_pos M.attraction_pos (mul_pos (by norm_num) (pow_pos M.excludedVolume_pos 2))
   exact ⟨q, ⟨hq, hp, mul_pos M.gasConstant_pos hq.1, critical_compressibility M hq⟩,
     fun x hx => unique x hx.1⟩
+
+open EquationOfStateClass in
+/-- A matching equation of state has the van der Waals critical compressibility factor. -/
+theorem critical_compressibility_of_eos {α : Type*} [EquationOfState α] (m : α)
+    (M : ModelAssumptions a b R) (hc : IsCritical a b R T V)
+    (hp : EquationOfState.pressure m T V = pressure a b R T V)
+    (hr : EquationOfState.gasConstant m = R) :
+    compressibilityFactor m T V = 3 / 8 := by
+  rw [compressibilityFactor, hp, hr, critical_compressibility M hc]
 
 end
 end Chemlib.Thermodynamics.VanDerWaals

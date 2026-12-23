@@ -3,8 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Thermodynamics.VanDerWaals
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Tactic.FieldSimp
@@ -15,12 +14,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Equation-of-state carrier class
 
-This module introduces a carrier-parameterized `EquationOfState` typeclass that
-records the minimal data of a pure-fluid equation of state: an excluded molar
-volume, a positive molar gas constant, and a pressure function of temperature
-and molar volume. Generic observables (compressibility factor, isothermal and
-isochoric slopes, and internal pressure) are derived from the class, with ideal, van der
-Waals, Noble–Abel, second virial, Redlich–Kwong and Berthelot pressure laws.
+The six carriers implement the common pressure law and specialize its observables.
+
+## Physical scope
+
+The models describe homogeneous fluids with model-specific volume and dilution bounds.
 
 ## ModelAssumptions
 
@@ -62,93 +60,91 @@ namespace Chemlib.Thermodynamics.EquationOfStateClass
 
 noncomputable section
 
-/-- A pure-fluid equation-of-state carrier. -/
-class EquationOfState (α : Type*) where
-  /-- Excluded molar volume `b` in `m³·mol⁻¹`. -/
-  minVolume : α → ℝ
-  /-- The excluded molar volume is nonnegative. -/
-  minVolume_nonneg : ∀ m, 0 ≤ minVolume m
-  /-- Molar gas constant `R` in `J·mol⁻¹·K⁻¹`. -/
-  gasConstant : α → ℝ
-  /-- The molar gas constant is positive. -/
-  gasConstant_pos : ∀ m, 0 < gasConstant m
-  /-- Pressure `p(T, V)` in `Pa` at temperature `T` and molar volume `V`. -/
-  pressure : α → ℝ → ℝ → ℝ
+open Chemlib.Foundations.Premises
 
-variable {α : Type*} [EquationOfState α]
+-- Lean bundles inherited fields into one constructor argument. Keep the flat public
+-- constructor, projections and eliminators available to clients of the original API.
+namespace Carriers
 
-/-- Compressibility factor `Z = p V / (R T)`. -/
-def compressibilityFactor (m : α) (T V : ℝ) : ℝ :=
-  EquationOfState.pressure m T V * V / (EquationOfState.gasConstant m * T)
+set_option genSizeOf false in
+/-- Ideal gas with the positive molar gas constant as its sole premise. -/
+structure IdealGasEOS extends GasConstant
 
-/-- Isothermal pressure slope `(∂p/∂V)_T`. -/
-def isothermalSlope (m : α) (T V : ℝ) : ℝ := deriv (fun v => EquationOfState.pressure m T v) V
-
-/-- Isochoric pressure slope `(∂p/∂T)_V`. -/
-def isochoricSlope (m : α) (T V : ℝ) : ℝ := deriv (fun t => EquationOfState.pressure m t V) T
-
-/-- Thermodynamic internal pressure `(∂U/∂V)_T = T (∂p/∂T)_V - p`. -/
-def internalPressure (m : α) (T V : ℝ) : ℝ :=
-  T * isochoricSlope m T V - EquationOfState.pressure m T V
-
-/-- The compressibility factor is one exactly when `p V = R T`. -/
-theorem compressibilityFactor_eq_one_iff (m : α) {T V : ℝ} (hT : 0 < T)
-    (_hV : EquationOfState.minVolume m < V) :
-    compressibilityFactor m T V = 1 ↔
-      EquationOfState.pressure m T V * V = EquationOfState.gasConstant m * T := by
-  unfold compressibilityFactor
-  have hRT : EquationOfState.gasConstant m * T ≠ 0 :=
-    (mul_pos (EquationOfState.gasConstant_pos m) hT).ne'
-  rw [div_eq_one_iff_eq hRT]
-
-/-- A fluid with unit compressibility factor obeys the ideal-gas pressure law. -/
-theorem pressure_eq_ideal_of_compressibility_eq_one (m : α) {T V : ℝ} (hT : 0 < T)
-    (hV : EquationOfState.minVolume m < V) (hZ : compressibilityFactor m T V = 1) :
-    EquationOfState.pressure m T V = EquationOfState.gasConstant m * T / V := by
-  have hVpos : 0 < V := lt_of_le_of_lt (EquationOfState.minVolume_nonneg m) hV
-  have h := (compressibilityFactor_eq_one_iff m hT hV).mp hZ
-  rw [eq_div_iff_mul_eq hVpos.ne']
-  exact h
-
-/-- Positive pressure on the physical domain gives a positive compressibility factor. -/
-theorem compressibilityFactor_pos_of_pressure_pos (m : α) {T V : ℝ} (hT : 0 < T)
-    (hV : EquationOfState.minVolume m < V) (hp : 0 < EquationOfState.pressure m T V) :
-    0 < compressibilityFactor m T V := by
-  have hVpos : 0 < V := lt_of_le_of_lt (EquationOfState.minVolume_nonneg m) hV
-  unfold compressibilityFactor
-  exact div_pos (mul_pos hp hVpos) (mul_pos (EquationOfState.gasConstant_pos m) hT)
-
-/-- On a differentiable isochore the internal pressure equals `T (∂p/∂T)_V - p`. -/
-theorem internalPressure_eq_of_hasDerivAt (m : α) {T V slope : ℝ}
-    (_hT : 0 < T) (_hV : EquationOfState.minVolume m < V)
-    (h : HasDerivAt (fun t => EquationOfState.pressure m t V) slope T) :
-    internalPressure m T V = T * slope - EquationOfState.pressure m T V := by
-  unfold internalPressure isochoricSlope
-  rw [h.deriv]
-
-/-- A pressure law linear in temperature through the origin has zero internal pressure. -/
-theorem internalPressure_eq_zero_of_linear_in_temp (m : α) {T V slope : ℝ}
-    (hT : 0 < T) (hV : EquationOfState.minVolume m < V)
-    (h : HasDerivAt (fun t => EquationOfState.pressure m t V) slope T)
-    (hlin : EquationOfState.pressure m T V = slope * T) :
-    internalPressure m T V = 0 := by
-  rw [internalPressure_eq_of_hasDerivAt m hT hV h, hlin]
-  ring
-
-/-- On a differentiable isotherm the isothermal slope equals the derivative. -/
-theorem isothermalSlope_eq_of_hasDerivAt (m : α) {T V slope : ℝ}
-    (_hT : 0 < T) (_hV : EquationOfState.minVolume m < V)
-    (h : HasDerivAt (fun v => EquationOfState.pressure m T v) slope V) :
-    isothermalSlope m T V = slope := by
-  unfold isothermalSlope
-  exact h.deriv
+end Carriers
 
 /-- Carrier for the ideal-gas equation of state `p = R T / V`. -/
-structure IdealGasEOS where
-  /-- Molar gas constant `R` in `J·mol⁻¹·K⁻¹`. -/
-  R : ℝ
-  /-- The gas constant is positive. -/
-  R_pos : 0 < R
+abbrev IdealGasEOS := Carriers.IdealGasEOS
+
+namespace IdealGasEOS
+
+universe u
+
+/-- The underlying positive molar gas constant. -/
+abbrev toGasConstant (self : IdealGasEOS) : GasConstant :=
+  Carriers.IdealGasEOS.toGasConstant self
+
+/-- Molar gas constant in J/(mol K). -/
+abbrev R (self : IdealGasEOS) : ℝ := self.toGasConstant.R
+
+/-- Positivity of the molar gas constant. -/
+theorem R_pos (self : IdealGasEOS) : 0 < self.R := self.toGasConstant.R_pos
+
+/-- Construct an ideal gas from the value and its positivity proof. -/
+@[match_pattern] abbrev mk (R : ℝ) (R_pos : 0 < R) : IdealGasEOS := ⟨⟨R, R_pos⟩⟩
+
+/-- Flat construction from the two fields. -/
+abbrev mk._flat_ctor := @mk
+
+/-- The ideal gas has a single constructor. -/
+abbrev ctorIdx (_ : IdealGasEOS) : Nat := 0
+
+/-- Eliminate an ideal gas using its gas constant and positivity proof. -/
+abbrev rec {motive : IdealGasEOS → Sort u}
+    (mk : ∀ (R : ℝ) (R_pos : 0 < R), motive (IdealGasEOS.mk R R_pos))
+    (t : IdealGasEOS) : motive t := mk t.R t.R_pos
+
+/-- Dependent elimination with the carrier first. -/
+abbrev recOn {motive : IdealGasEOS → Sort u} (t : IdealGasEOS)
+    (mk : ∀ (R : ℝ) (R_pos : 0 < R), motive (IdealGasEOS.mk R R_pos)) : motive t :=
+  mk t.R t.R_pos
+
+/-- Case analysis on the gas constant. -/
+abbrev casesOn {motive : IdealGasEOS → Sort u} (t : IdealGasEOS)
+    (mk : ∀ (R : ℝ) (R_pos : 0 < R), motive (IdealGasEOS.mk R R_pos)) : motive t :=
+  mk t.R t.R_pos
+
+/-- Equal ideal gases have equal gas constants. -/
+theorem mk.inj {R : ℝ} {R_pos : 0 < R} {R_1 : ℝ} {R_pos_1 : 0 < R_1}
+    (h : mk R R_pos = mk R_1 R_pos_1) : R = R_1 := congrArg IdealGasEOS.R h
+
+/-- Equality of ideal gases reduces to equality of their gas constants. -/
+theorem mk.injEq (R : ℝ) (R_pos : 0 < R) (R_1 : ℝ) (R_pos_1 : 0 < R_1) :
+    (mk R R_pos = mk R_1 R_pos_1) = (R = R_1) := by
+  exact propext ⟨mk.inj, by rintro rfl; rfl⟩
+
+/-- Equality elimination on the original scalar field. -/
+abbrev noConfusionType (P : Sort u) (t t' : IdealGasEOS) := (t.R = t'.R → P) → P
+
+/-- Apply a continuation to equality of gas constants. -/
+abbrev noConfusion {P : Sort u} {t t' : IdealGasEOS} (h : t = t') :
+    noConfusionType P t t' := fun k => k (congrArg IdealGasEOS.R h)
+
+/-- Constructor equality exposes the scalar equality. -/
+abbrev mk.noConfusion {P : Sort u} {R : ℝ} {R_pos : 0 < R} {R' : ℝ} {R_pos' : 0 < R'}
+    (h : mk R R_pos = mk R' R_pos') (k : R = R' → P) : P := k (mk.inj h)
+
+-- Retain the original generated name for existing clients.
+set_option linter.auxLemma false in
+/-- The original flat representation has the size of the gas constant. -/
+def _sizeOf_1 (t : IdealGasEOS) : Nat := sizeOf t.toGasConstant
+
+instance _sizeOf_inst : SizeOf IdealGasEOS := ⟨fun t => sizeOf t.toGasConstant⟩
+
+/-- Structural size using the original two constructor arguments. -/
+theorem mk.sizeOf_spec (R : ℝ) (R_pos : 0 < R) :
+    sizeOf (mk R R_pos) = 1 + sizeOf R + sizeOf R_pos := rfl
+
+end IdealGasEOS
 
 /-- The ideal-gas carrier realizes an equation of state with zero excluded volume. -/
 instance : EquationOfState IdealGasEOS where
@@ -205,14 +201,11 @@ theorem vdw_internalPressure_eq (m : VanDerWaalsEOS) {T V : ℝ} (_hT : 0 < T)
 /-- At a van der Waals critical point the compressibility factor is three eighths. -/
 theorem vdw_critical_compressibility (m : VanDerWaalsEOS) {T V : ℝ}
     (hc : VanDerWaals.IsCritical m.a m.b m.R T V) :
-    compressibilityFactor m T V = 3 / 8 := by
-  unfold compressibilityFactor
-  exact VanDerWaals.critical_compressibility m.assumptions hc
-
-open Chemlib.Foundations.Premises
+    compressibilityFactor m T V = 3 / 8 :=
+  VanDerWaals.critical_compressibility_of_eos m m.assumptions hc rfl rfl
 
 /-- Reuse the positive molar gas constant supplied by a thermal state. -/
-def IdealGasEOS.ofGasConstant (r : GasConstant) : IdealGasEOS := ⟨r.R, r.R_pos⟩
+def IdealGasEOS.ofGasConstant (r : GasConstant) : IdealGasEOS := ⟨r⟩
 
 @[chemlib_simp] theorem idealGas_pressure_ofGasConstant (r : GasConstant) (T V : ℝ) :
     EquationOfState.pressure (IdealGasEOS.ofGasConstant r) T V = r.R * T / V := rfl
@@ -282,81 +275,6 @@ theorem VanDerWaalsEOS.pressure_sub_secondVirial (m : VanDerWaalsEOS) {T V : ℝ
 
 open EquationOfState Filter
 open scoped Topology
-
-/-- The reciprocal volume response to isothermal compression, in Pa. -/
-def isothermalBulkModulus (m : α) (T V : ℝ) : ℝ := -V * isothermalSlope m T V
-
-/-- Fractional volume response per unit pressure on a regular isotherm. -/
-def isothermalCompressibility (m : α) (T V : ℝ) : ℝ := -1 / (V * isothermalSlope m T V)
-
-/-- A decreasing isotherm has positive bulk modulus. -/
-theorem isothermalBulkModulus_pos (m : α) {T V : ℝ} (_hT : 0 < T)
-    (hV : minVolume m < V) (hs : isothermalSlope m T V < 0) :
-    0 < isothermalBulkModulus m T V :=
-  mul_pos_of_neg_of_neg (neg_neg_of_pos ((minVolume_nonneg m).trans_lt hV)) hs
-
-/-- Mechanical stability gives positive compressibility. -/
-theorem isothermalCompressibility_pos (m : α) {T V : ℝ} (_hT : 0 < T)
-    (hV : minVolume m < V) (hs : isothermalSlope m T V < 0) :
-    0 < isothermalCompressibility m T V :=
-  div_pos_of_neg_of_neg neg_one_lt_zero
-    (mul_neg_of_pos_of_neg ((minVolume_nonneg m).trans_lt hV) hs)
-
-/-- Compressibility and bulk modulus are reciprocal on a stable branch. -/
-theorem isothermalCompressibility_mul_bulkModulus (m : α) {T V : ℝ} (hT : 0 < T)
-    (hV : minVolume m < V) (hs : isothermalSlope m T V < 0) :
-    isothermalCompressibility m T V * isothermalBulkModulus m T V = 1 := by
-  have hn := (isothermalBulkModulus_pos m hT hV hs).ne'
-  rw [isothermalCompressibility, neg_div, ← div_neg, ← neg_mul]
-  exact one_div_mul_cancel hn
-
-/-- Dimensionless departure from the ideal pressure at the same temperature and volume. -/
-def compressibilityDeparture (m : α) (T V : ℝ) : ℝ := compressibilityFactor m T V - 1
-
-/-- Recover pressure by scaling the ideal pressure by the compressibility factor. -/
-theorem pressure_eq_compressibility_mul_ideal (m : α) {T V : ℝ} (hT : 0 < T)
-    (hV : minVolume m < V) :
-    pressure m T V = compressibilityFactor m T V * (gasConstant m * T / V) := by
-  have hv := (minVolume_nonneg m).trans_lt hV
-  unfold compressibilityFactor
-  field_simp [(gasConstant_pos m).ne']
-
-/-- The molar pressure-volume work scale is the thermal scale multiplied by Z. -/
-theorem pressure_mul_volume (m : α) {T V : ℝ} (hT : 0 < T) (_hV : minVolume m < V) :
-    pressure m T V * V = compressibilityFactor m T V * (gasConstant m * T) :=
-  (div_mul_cancel₀ _ (mul_pos (gasConstant_pos m) hT).ne').symm
-
-/-- At a Boyle point the pressure agrees with the ideal law at that state. -/
-theorem boyle_condition_iff (m : α) {T V : ℝ} (hT : 0 < T) (hV : minVolume m < V) :
-    compressibilityDeparture m T V = 0 ↔ pressure m T V = gasConstant m * T / V := by
-  rw [compressibilityDeparture, sub_eq_zero, compressibilityFactor_eq_one_iff m hT hV,
-    eq_div_iff ((minVolume_nonneg m).trans_lt hV).ne']
-
-/-- Positive departure means that the pressure-volume product exceeds the thermal scale. -/
-theorem compressibilityDeparture_pos_iff (m : α) {T V : ℝ} (hT : 0 < T)
-    (_hV : minVolume m < V) :
-    0 < compressibilityDeparture m T V ↔ gasConstant m * T < pressure m T V * V := by
-  rw [compressibilityDeparture, sub_pos, compressibilityFactor,
-    lt_div_iff₀ (mul_pos (gasConstant_pos m) hT), one_mul]
-
-/-- Negative departure means that the pressure-volume product is below the thermal scale. -/
-theorem compressibilityDeparture_neg_iff (m : α) {T V : ℝ} (hT : 0 < T)
-    (_hV : minVolume m < V) :
-    compressibilityDeparture m T V < 0 ↔ pressure m T V * V < gasConstant m * T := by
-  rw [compressibilityDeparture, sub_neg, compressibilityFactor,
-    div_lt_iff₀ (mul_pos (gasConstant_pos m) hT), one_mul]
-
-/-- Internal pressure vanishes exactly when the isochoric tangent passes through the origin. -/
-theorem internalPressure_eq_ideal_zero_iff (m : α) {T V : ℝ} (hT : 0 < T)
-    (_hV : minVolume m < V) :
-    internalPressure m T V = 0 ↔ isochoricSlope m T V = pressure m T V / T := by
-  rw [internalPressure, sub_eq_zero, eq_div_iff hT.ne', mul_comm]
-
-/-- With no internal pressure, pressure divided by temperature gives the thermal slope. -/
-theorem isochoricSlope_eq_of_internalPressure_zero (m : α) {T V : ℝ} (hT : 0 < T)
-    (hV : minVolume m < V) (hi : internalPressure m T V = 0) :
-    isochoricSlope m T V = pressure m T V / T :=
-  (internalPressure_eq_ideal_zero_iff m hT hV).mp hi
 
 private theorem dilute_limit {r b a c : ℝ} (hr : 0 < r) (hb : 0 < b) (hc : 0 ≤ c) :
     Tendsto (fun V => (r / (V - b) - a / (V * (V + c))) * V / r) atTop (𝓝 1) := by

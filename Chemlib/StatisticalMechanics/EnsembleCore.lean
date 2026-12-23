@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.StatisticalMechanics.CanonicalInterface
 import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
@@ -18,6 +19,10 @@ import Mathlib.Tactic.Positivity
 
 /-!
 # Discrete canonical ensembles
+
+## Physical scope
+
+Summability supplies canonical observables at fixed β. Physical free energy uses β > 0.
 
 ## ModelAssumptions
 
@@ -113,6 +118,14 @@ theorem tsum_prob_eq_one : ∑' i, E.prob i = 1 := by
 /-- The variance is a sum of nonnegative terms. -/
 theorem energyVariance_nonneg : 0 ≤ E.energyVariance :=
   tsum_nonneg fun i => mul_nonneg (E.prob_pos i).le (sq_nonneg _)
+
+open CanonicalSystem CanonicalSystem.CanonicalEnsemble in
+/-- A carrier matching a summable spectrum has its partition representation of entropy. -/
+theorem canonicalEntropy_eq {α : Type*} [CanonicalEnsemble α] (m : α)
+    (hβ : β ≠ 0) (ht : invTemp m = β) (hz : CanonicalEnsemble.partitionZ m = E.partitionZ)
+    (he : CanonicalEnsemble.meanEnergy m = E.meanEnergy) :
+    canonicalEntropy m = Real.log E.partitionZ + β * E.meanEnergy := by
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy m (ht.trans_ne hβ), ht, hz, he]
 
 /-- Canonical heat capacity is nonnegative. -/
 theorem heatCapacity_nonneg : 0 ≤ E.heatCapacity :=
