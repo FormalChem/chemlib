@@ -273,7 +273,7 @@ theorem ConformerExit.productRatio (a b : ConformerExit) (gas : GasConstant)
         productRatioFromTS a.Gts b.Gts (gas.R * t.T) := by
   change productRate a.A a.Gts a.Gstate _ Z / productRate b.A b.Gts b.Gstate _ Z = _
   rw [← h]
-  exact productRatio_eq_ts_only a.A_pos.ne' hZ.ne'
+  exact productRatio_eq_ts_only a.A_pos (mul_pos gas.R_pos t.T_pos) hZ
 
 /-- Heating favors the exit with the larger local barrier before population weighting. -/
 theorem ConformerExit.selectivity_strictMonoOn (a b : ConformerExit)

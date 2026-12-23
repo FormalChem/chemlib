@@ -6,10 +6,12 @@ Authors: FormalChem Contributors
 import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
+import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
 import Chemlib.SurfaceAndCatalysis.EleyRideal
 import Chemlib.SurfaceAndCatalysis.EyringTST
 import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 import Chemlib.SurfaceAndCatalysis.IsothermClass
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 import Chemlib.SurfaceAndCatalysis.MetalDispersion

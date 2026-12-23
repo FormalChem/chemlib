@@ -17,19 +17,19 @@
 | `Dynamics` | 4 | 19 | 0 | 4 |
 | `Electrochemistry` | 14 | 128 | 12 | 14 |
 | `EnvironmentalAndGeochemistry` | 3 | 11 | 0 | 3 |
-| `Foundations` | 8 | 14 | 4 | 8 |
+| `Foundations` | 15 | 24 | 16 | 15 |
 | `Kinetics` | 3 | 22 | 6 | 3 |
 | `MaterialsAndSolidState` | 5 | 26 | 2 | 5 |
-| `NuclearAndRadiochemistry` | 4 | 23 | 0 | 4 |
+| `NuclearAndRadiochemistry` | 5 | 44 | 0 | 5 |
 | `OrganicAndInorganic` | 2 | 28 | 0 | 2 |
-| `PolymerAndSoftMatter` | 4 | 20 | 8 | 4 |
+| `PolymerAndSoftMatter` | 5 | 29 | 12 | 5 |
 | `QuantumChemistry` | 5 | 27 | 0 | 5 |
 | `SpectroscopyAndPhotochemistry` | 9 | 48 | 4 | 9 |
 | `StatisticalMechanics` | 6 | 39 | 2 | 6 |
 | `Structure` | 1 | 6 | 0 | 1 |
 | `SurfaceAndCatalysis` | 3 | 21 | 0 | 3 |
 | `Thermodynamics` | 16 | 65 | 0 | 16 |
-| 合计 | 107 | 649 | 42 | 107 |
+| 合计 | 116 | 689 | 58 | 116 |
 
 ## 域明细
 
@@ -37,35 +37,35 @@
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.AnalyticalChemistry.AcidBase.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/AcidBase.lean#L62) | `ka_pos`, `ca_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/AcidBase.lean#L66) |
-| [`Chemlib.AnalyticalChemistry.Chromatography.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/Chromatography.lean#L75) | `length_pos`, `eddy_nonneg`, `diffusion_pos`, `massTransfer_pos`, `selectivity_gt_one`, `retention_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/Chromatography.lean#L83) |
-| [`Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean#L49) | `k`, `c`, `k_pos`, `initial_nonneg`, `ode` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean#L58) |
-| [`Chemlib.AnalyticalChemistry.SolventExtractionDistribution.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/SolventExtractionDistribution.lean#L44) | `partition_pos`, `aqueous_volume_pos`, `organic_volume_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/SolventExtractionDistribution.lean#L49) |
+| [`Chemlib.AnalyticalChemistry.AcidBase.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/AcidBase.lean#L64) | `ka_pos`, `ca_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/AcidBase.lean#L68) |
+| [`Chemlib.AnalyticalChemistry.Chromatography.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/Chromatography.lean#L77) | `length_pos`, `eddy_nonneg`, `diffusion_pos`, `massTransfer_pos`, `selectivity_gt_one`, `retention_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/Chromatography.lean#L85) |
+| [`Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean#L51) | `k`, `c`, `k_pos`, `initial_nonneg`, `ode` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean#L60) |
+| [`Chemlib.AnalyticalChemistry.SolventExtractionDistribution.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/SolventExtractionDistribution.lean#L46) | `partition_pos`, `aqueous_volume_pos`, `organic_volume_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/SolventExtractionDistribution.lean#L51) |
 
 ### `Biochemistry`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.Biochemistry.ProteinLigandBindingAdair.ModelAssumptions`](../../Chemlib/Biochemistry/ProteinLigandBindingAdair.lean#L114) | `sites_pos`, `unbound`, `nonnegative`, `fully_bound_pos` | — | 0 | [`fourSite_cooperativity_counterexample`](../../Chemlib/Biochemistry/ProteinLigandBindingAdair.lean#L376) |
-| [`Chemlib.Biochemistry.WymanLinkage.ModelAssumptions`](../../Chemlib/Biochemistry/WymanLinkage.lean#L57) | `countX`, `countY`, `coeff`, `nonneg`, `supported` | — | 0 | [`twoSiteExample`](../../Chemlib/Biochemistry/WymanLinkage.lean#L299) |
+| [`Chemlib.Biochemistry.ProteinLigandBindingAdair.ModelAssumptions`](../../Chemlib/Biochemistry/ProteinLigandBindingAdair.lean#L116) | `sites_pos`, `unbound`, `nonnegative`, `fully_bound_pos` | — | 0 | [`fourSite_cooperativity_counterexample`](../../Chemlib/Biochemistry/ProteinLigandBindingAdair.lean#L378) |
+| [`Chemlib.Biochemistry.WymanLinkage.ModelAssumptions`](../../Chemlib/Biochemistry/WymanLinkage.lean#L59) | `countX`, `countY`, `coeff`, `nonneg`, `supported` | — | 0 | [`twoSiteExample`](../../Chemlib/Biochemistry/WymanLinkage.lean#L301) |
 
 ### `ChemicalEngineering`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.ChemicalEngineering.BubbleDewPoint.IsIdealVLEFromChemicalPotential`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L84) | `R_pos`, `T_pos`, `pressure_pos`, `ref_pos`, `sat_pos`, `liquid_nonneg`, `liquid_sum`, `partialP_nonneg`, `partialP_sum`, `vapor_def`, `pure_equilibrium`, `mixture_equilibrium`, `zero_component_partialP` | — | 0 | [`isIdealVLEFromChemicalPotential_witness`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L145) |
-| [`Chemlib.ChemicalEngineering.BubbleDewPoint.ModelAssumptions`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L43) | `P`, `x`, `y`, `sat`, `partialP`, `pressure_pos`, `sat_pos`, `liquid_nonneg`, `vapor_nonneg`, `liquid_sum`, `vapor_sum`, `raoult`, `dalton` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L63) |
+| [`Chemlib.ChemicalEngineering.BubbleDewPoint.IsIdealVLEFromChemicalPotential`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L85) | `R_pos`, `T_pos`, `pressure_pos`, `ref_pos`, `sat_pos`, `liquid_nonneg`, `liquid_sum`, `partialP_nonneg`, `partialP_sum`, `vapor_def`, `pure_equilibrium`, `mixture_equilibrium`, `zero_component_partialP` | — | 0 | [`isIdealVLEFromChemicalPotential_witness`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L146) |
+| [`Chemlib.ChemicalEngineering.BubbleDewPoint.ModelAssumptions`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L44) | `P`, `x`, `y`, `sat`, `partialP`, `pressure_pos`, `sat_pos`, `liquid_nonneg`, `vapor_nonneg`, `liquid_sum`, `vapor_sum`, `raoult`, `dalton` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/BubbleDewPoint.lean#L64) |
 | [`Chemlib.ChemicalEngineering.FickDiffusion.IsDiluteMobilityTransport`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L77) | `mobility_pos`, `R_pos`, `T_pos`, `thickness_pos`, `left_value`, `right_value`, `concentration_continuous`, `flux_continuous`, `concentration_pos`, `mobility_flux`, `steady` | — | 0 | [`isDiluteMobilityTransport_witness`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L132) |
 | [`Chemlib.ChemicalEngineering.FickDiffusion.ModelAssumptions`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L66) | `diffusivity_pos`, `thickness_pos`, `left_value`, `right_value`, `concentration_continuous`, `flux_continuous`, `fick`, `steady` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/FickDiffusion.lean#L319) |
-| [`Chemlib.ChemicalEngineering.FlashCalculation.ModelAssumptions`](../../Chemlib/ChemicalEngineering/FlashCalculation.lean#L40) | `feed_pos`, `feed_sum`, `ratio_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/FlashCalculation.lean#L350) |
-| [`Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L285) | `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos` | — | 0 | [`cocurrentBalance_witness`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L511) |
-| [`Chemlib.ChemicalEngineering.HeatExchangerLMTD.CountercurrentBalance`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L275) | `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos` | — | 0 | [`countercurrentBalance_witness`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L506) |
-| [`Chemlib.ChemicalEngineering.HenryLaw.ModelAssumptions`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L246) | `U`, `z`, `differentiable`, `minimum`, `pRef`, `p`, `x`, `gas`, `liq`, `pRef_pos`, `p_pos`, `x_pos`, `gas_model`, `liquid_model` | `ThermalState` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L347) |
-| [`Chemlib.ChemicalEngineering.HenryLaw.NonIdealModelAssumptions`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L289) | `R_pos`, `T_pos`, `pRef_pos`, `p_pos`, `x_pos`, `x_le_one`, `gamma_pos`, `realization` | — | 0 | [`nonIdeal_witness`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L351) |
-| [`Chemlib.ChemicalEngineering.Reactors.IsSteadyCSTRBalance`](../../Chemlib/ChemicalEngineering/Reactors.lean#L329) | `Q_pos`, `V_pos`, `rate_pos`, `balance` | — | 0 | [`isSteadyCSTRBalance_witness`](../../Chemlib/ChemicalEngineering/Reactors.lean#L385) |
-| [`Chemlib.ChemicalEngineering.Reactors.IsSteadyPFRProfile`](../../Chemlib/ChemicalEngineering/Reactors.lean#L336) | `v_pos`, `L_pos`, `inlet_gt_outlet`, `inlet_value`, `outlet_value`, `rate_continuous`, `rate_pos`, `profile_in_range`, `ode` | — | 0 | [`isSteadyPFRProfile_witness`](../../Chemlib/ChemicalEngineering/Reactors.lean#L389) |
-| [`Chemlib.ChemicalEngineering.Transport.IsSlabReactionDiffusion`](../../Chemlib/ChemicalEngineering/Transport.lean#L271) | `D_pos`, `k_pos`, `L_pos`, `cs_pos`, `continuous_c`, `continuous_deriv`, `hasDerivAt_c`, `ode`, `symmetry_zero`, `surface_value` | — | 0 | [`isSlabReactionDiffusion_witness`](../../Chemlib/ChemicalEngineering/Transport.lean#L481) |
-| [`Chemlib.ChemicalEngineering.Transport.IsSphereReactionDiffusion`](../../Chemlib/ChemicalEngineering/Transport.lean#L288) | `D_pos`, `k_pos`, `R_pos`, `cs_pos`, `u_eq`, `u_zero`, `u_surface`, `continuous_u`, `continuous_deriv_u`, `hasDerivAt_u`, `ode` | — | 0 | [`isSphereReactionDiffusion_witness`](../../Chemlib/ChemicalEngineering/Transport.lean#L565) |
+| [`Chemlib.ChemicalEngineering.FlashCalculation.ModelAssumptions`](../../Chemlib/ChemicalEngineering/FlashCalculation.lean#L42) | `feed_pos`, `feed_sum`, `ratio_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/FlashCalculation.lean#L399) |
+| [`Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L287) | `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos` | — | 0 | [`cocurrentBalance_witness`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L513) |
+| [`Chemlib.ChemicalEngineering.HeatExchangerLMTD.CountercurrentBalance`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L277) | `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos` | — | 0 | [`countercurrentBalance_witness`](../../Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean#L508) |
+| [`Chemlib.ChemicalEngineering.HenryLaw.ModelAssumptions`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L247) | `U`, `z`, `differentiable`, `minimum`, `pRef`, `p`, `x`, `gas`, `liq`, `pRef_pos`, `p_pos`, `x_pos`, `gas_model`, `liquid_model` | `ThermalState` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L348) |
+| [`Chemlib.ChemicalEngineering.HenryLaw.NonIdealModelAssumptions`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L290) | `R_pos`, `T_pos`, `pRef_pos`, `p_pos`, `x_pos`, `x_le_one`, `gamma_pos`, `realization` | — | 0 | [`nonIdeal_witness`](../../Chemlib/ChemicalEngineering/HenryLaw.lean#L352) |
+| [`Chemlib.ChemicalEngineering.Reactors.IsSteadyCSTRBalance`](../../Chemlib/ChemicalEngineering/Reactors.lean#L331) | `Q_pos`, `V_pos`, `rate_pos`, `balance` | — | 0 | [`isSteadyCSTRBalance_witness`](../../Chemlib/ChemicalEngineering/Reactors.lean#L387) |
+| [`Chemlib.ChemicalEngineering.Reactors.IsSteadyPFRProfile`](../../Chemlib/ChemicalEngineering/Reactors.lean#L338) | `v_pos`, `L_pos`, `inlet_gt_outlet`, `inlet_value`, `outlet_value`, `rate_continuous`, `rate_pos`, `profile_in_range`, `ode` | — | 0 | [`isSteadyPFRProfile_witness`](../../Chemlib/ChemicalEngineering/Reactors.lean#L391) |
+| [`Chemlib.ChemicalEngineering.Transport.IsSlabReactionDiffusion`](../../Chemlib/ChemicalEngineering/Transport.lean#L273) | `D_pos`, `k_pos`, `L_pos`, `cs_pos`, `continuous_c`, `continuous_deriv`, `hasDerivAt_c`, `ode`, `symmetry_zero`, `surface_value` | — | 0 | [`isSlabReactionDiffusion_witness`](../../Chemlib/ChemicalEngineering/Transport.lean#L483) |
+| [`Chemlib.ChemicalEngineering.Transport.IsSphereReactionDiffusion`](../../Chemlib/ChemicalEngineering/Transport.lean#L290) | `D_pos`, `k_pos`, `R_pos`, `cs_pos`, `u_eq`, `u_zero`, `u_surface`, `continuous_u`, `continuous_deriv_u`, `hasDerivAt_u`, `ode` | — | 0 | [`isSphereReactionDiffusion_witness`](../../Chemlib/ChemicalEngineering/Transport.lean#L567) |
 
 ### `ComputationalChemistry`
 
@@ -86,7 +86,7 @@
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB`](../../Chemlib/Electrochemistry/DebyeHuckelActivity.lean#L120) | `eps_pos`, `k_pos`, `u_eq`, `continuous_u`, `continuous_deriv_u`, `hasDerivAt_u`, `ode`, `point_charge_bc`, `decay_at_infinity` | — | 0 | [`isLinearizedSphericalPB_witness`](../../Chemlib/Electrochemistry/DebyeHuckelActivity.lean#L211) |
+| [`Chemlib.Electrochemistry.DebyeHuckelActivity.IsLinearizedSphericalPB`](../../Chemlib/Electrochemistry/DebyeHuckelActivity.lean#L122) | `eps_pos`, `k_pos`, `u_eq`, `continuous_u`, `continuous_deriv_u`, `hasDerivAt_u`, `ode`, `point_charge_bc`, `decay_at_infinity` | — | 0 | [`isLinearizedSphericalPB_witness`](../../Chemlib/Electrochemistry/DebyeHuckelActivity.lean#L213) |
 | [`Chemlib.Electrochemistry.ElectrochemicalPotential.IsIdealElectrochemEquilibrium`](../../Chemlib/Electrochemistry/ElectrochemicalPotential.lean#L95) | `R_pos`, `T_pos`, `F_pos`, `z_ne`, `a1_pos`, `a2_pos`, `balance` | — | 0 | [`isIdealElectrochemEquilibrium_witness`](../../Chemlib/Electrochemistry/ElectrochemicalPotential.lean#L299) |
 | [`Chemlib.Electrochemistry.InterfaceKinetics.IsInterfaceKinetics`](../../Chemlib/Electrochemistry/InterfaceKinetics.lean#L52) | `i0_pos`, `f_pos`, `jFwd_pos`, `jRev_pos`, `jFwd_zero`, `jRev_zero`, `detailed_balance_ratio`, `jFwd_strictMono`, `jRev_strictAnti` | — | 0 | [`isInterfaceKinetics_witness`](../../Chemlib/Electrochemistry/InterfaceKinetics.lean#L114) |
 | [`Chemlib.Electrochemistry.NernstEquation.ModelAssumptions`](../../Chemlib/Electrochemistry/NernstEquation.lean#L72) | `E0`, `n`, `n_pos`, `Q`, `Q_pos` | `ThermalState`, `FaradayConstant` | 6 | [`modelAssumptions_nonempty`](../../Chemlib/Electrochemistry/NernstEquation.lean#L436) |
@@ -106,63 +106,75 @@
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
 | [`Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.ModelAssumptions`](../../Chemlib/EnvironmentalAndGeochemistry/MetalSpeciation.lean#L44) | `capacity_pos`, `free_normalized`, `complex_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/EnvironmentalAndGeochemistry/MetalSpeciation.lean#L328) |
-| [`Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.ModelAssumptions`](../../Chemlib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean#L43) | `temperature_pos`, `volume_jump_ne` | `CoexistenceAt ph P T` | 0 | [`modelAssumptions_realizable`](../../Chemlib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean#L137) |
-| [`Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.ModelAssumptions`](../../Chemlib/EnvironmentalAndGeochemistry/RadiativeForcing.lean#L75) | `decay`, `decay_pos`, `contrast`, `contrast_pos`, `edge`, `unitDepth` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/EnvironmentalAndGeochemistry/RadiativeForcing.lean#L189) |
+| [`Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.ModelAssumptions`](../../Chemlib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean#L45) | `temperature_pos`, `volume_jump_ne` | `CoexistenceAt ph P T` | 0 | [`modelAssumptions_realizable`](../../Chemlib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean#L139) |
+| [`Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.ModelAssumptions`](../../Chemlib/EnvironmentalAndGeochemistry/RadiativeForcing.lean#L77) | `decay`, `decay_pos`, `contrast`, `contrast_pos`, `edge`, `unitDepth` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/EnvironmentalAndGeochemistry/RadiativeForcing.lean#L191) |
 
 ### `Foundations`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
 | [`Chemlib.Foundations.PerronFrobenius.ModelAssumptions`](../../Chemlib/Foundations/PerronFrobenius.lean#L566) | `nonnegative`, `positive_power` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Foundations/PerronFrobenius.lean#L588) |
-| [`Chemlib.Foundations.Premises.BoltzmannConstant`](../../Chemlib/Foundations/Premises.lean#L49) | `kB`, `kB_pos` | — | 0 | [`boltzmannConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L75) |
-| [`Chemlib.Foundations.Premises.FaradayConstant`](../../Chemlib/Foundations/Premises.lean#L55) | `F`, `F_pos` | — | 0 | [`faradayConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L78) |
-| [`Chemlib.Foundations.Premises.GasConstant`](../../Chemlib/Foundations/Premises.lean#L43) | `R`, `R_pos` | — | 0 | [`gasConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L72) |
-| [`Chemlib.Foundations.Premises.PlanckConstant`](../../Chemlib/Foundations/Premises.lean#L61) | `h`, `h_pos` | — | 0 | [`planckConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L81) |
-| [`Chemlib.Foundations.Premises.PositiveTemperature`](../../Chemlib/Foundations/Premises.lean#L37) | `T`, `T_pos` | — | 0 | [`positiveTemperature_nonempty`](../../Chemlib/Foundations/Premises.lean#L69) |
-| [`Chemlib.Foundations.Premises.ThermalState`](../../Chemlib/Foundations/Premises.lean#L67) | — | `PositiveTemperature`, `GasConstant` | 4 | [`thermalState_nonempty`](../../Chemlib/Foundations/Premises.lean#L84) |
+| [`Chemlib.Foundations.Premises.BoltzmannConstant`](../../Chemlib/Foundations/Premises.lean#L59) | `kB`, `kB_pos` | — | 0 | [`boltzmannConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L85) |
+| [`Chemlib.Foundations.Premises.FaradayConstant`](../../Chemlib/Foundations/Premises.lean#L65) | `F`, `F_pos` | — | 0 | [`faradayConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L88) |
+| [`Chemlib.Foundations.Premises.FluidState`](../../Chemlib/Foundations/Premises.lean#L128) | — | `ThermalState`, `PositiveVolume
+
+/-- A thermal state with positive concentration. -/
+structure SolutionState extends ThermalState` | 6 | [`fluidState_nonempty`](../../Chemlib/Foundations/Premises.lean#L148) |
+| [`Chemlib.Foundations.Premises.GasConstant`](../../Chemlib/Foundations/Premises.lean#L53) | `R`, `R_pos` | — | 0 | [`gasConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L82) |
+| [`Chemlib.Foundations.Premises.PlanckConstant`](../../Chemlib/Foundations/Premises.lean#L71) | `h`, `h_pos` | — | 0 | [`planckConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L91) |
+| [`Chemlib.Foundations.Premises.PositiveActivity`](../../Chemlib/Foundations/Premises.lean#L122) | `a`, `a_pos` | — | 0 | [`positiveActivity_nonempty`](../../Chemlib/Foundations/Premises.lean#L145) |
+| [`Chemlib.Foundations.Premises.PositiveAmount`](../../Chemlib/Foundations/Premises.lean#L110) | `n`, `n_pos` | — | 0 | [`positiveAmount_nonempty`](../../Chemlib/Foundations/Premises.lean#L139) |
+| [`Chemlib.Foundations.Premises.PositiveConcentration`](../../Chemlib/Foundations/Premises.lean#L116) | `c`, `c_pos` | — | 0 | [`positiveConcentration_nonempty`](../../Chemlib/Foundations/Premises.lean#L142) |
+| [`Chemlib.Foundations.Premises.PositivePressure`](../../Chemlib/Foundations/Premises.lean#L104) | `P`, `P_pos` | — | 0 | [`positivePressure_nonempty`](../../Chemlib/Foundations/Premises.lean#L136) |
+| [`Chemlib.Foundations.Premises.PositiveTemperature`](../../Chemlib/Foundations/Premises.lean#L47) | `T`, `T_pos` | — | 0 | [`positiveTemperature_nonempty`](../../Chemlib/Foundations/Premises.lean#L79) |
+| [`Chemlib.Foundations.Premises.PositiveVolume`](../../Chemlib/Foundations/Premises.lean#L98) | `V`, `V_pos` | — | 0 | [`positiveVolume_nonempty`](../../Chemlib/Foundations/Premises.lean#L133) |
+| [`Chemlib.Foundations.Premises.SolutionState`](../../Chemlib/Foundations/Premises.lean#L131) | — | `ThermalState`, `PositiveConcentration` | 6 | [`solutionState_nonempty`](../../Chemlib/Foundations/Premises.lean#L151) |
+| [`Chemlib.Foundations.Premises.ThermalState`](../../Chemlib/Foundations/Premises.lean#L77) | — | `PositiveTemperature`, `GasConstant` | 4 | [`thermalState_nonempty`](../../Chemlib/Foundations/Premises.lean#L94) |
 | [`Chemlib.Foundations.UnitSystems.UnitScale`](../../Chemlib/Foundations/UnitSystems.lean#L39) | `scale`, `scale_pos` | — | 0 | [`unitScale_nonempty`](../../Chemlib/Foundations/UnitSystems.lean#L240) |
 
 ### `Kinetics`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.Kinetics.DiffusionControlled.SteadyExterior`](../../Chemlib/Kinetics/DiffusionControlled.lean#L71) | `gradient`, `conservation`, `farField` | — | 0 | [`steadyExterior_witness`](../../Chemlib/Kinetics/DiffusionControlled.lean#L267) |
-| [`Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions`](../../Chemlib/Kinetics/ReversibleFirstOrder.lean#L40) | `kf`, `kr`, `forward_pos`, `reverse_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Kinetics/ReversibleFirstOrder.lean#L240) |
+| [`Chemlib.Kinetics.DiffusionControlled.SteadyExterior`](../../Chemlib/Kinetics/DiffusionControlled.lean#L73) | `gradient`, `conservation`, `farField` | — | 0 | [`steadyExterior_witness`](../../Chemlib/Kinetics/DiffusionControlled.lean#L269) |
+| [`Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions`](../../Chemlib/Kinetics/ReversibleFirstOrder.lean#L40) | `kf`, `kr`, `forward_pos`, `reverse_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Kinetics/ReversibleFirstOrder.lean#L255) |
 | [`Chemlib.Kinetics.TransitionStateTheory.ModelAssumptions`](../../Chemlib/Kinetics/TransitionStateTheory.lean#L77) | `mass`, `planck`, `trans`, `surface`, `reactant`, `qSurface`, `qReactant`, `mass_pos`, `planck_pos`, `trans_nonneg`, `trans_le_one`, `reactant_pos`, `qSurface_pos`, `qReactant_pos`, `quasiEquilibrium` | `ThermalState`, `BoltzmannConstant` | 6 | [`modelAssumptions_nonempty`](../../Chemlib/Kinetics/TransitionStateTheory.lean#L301) |
 
 ### `MaterialsAndSolidState`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.MaterialsAndSolidState.AvramiKinetics.ModelAssumptions`](../../Chemlib/MaterialsAndSolidState/AvramiKinetics.lean#L66) | `nucleation_pos`, `shape_pos`, `speed_pos`, `initial`, `impingement` | — | 0 | [`spherical_growth_modelAssumptions_witness`](../../Chemlib/MaterialsAndSolidState/AvramiKinetics.lean#L266) |
-| [`Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.ModelAssumptions`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L55) | `atoms_pos`, `planck_pos`, `frequency_pos`, `boltzmann_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L271) |
-| [`Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.Solid`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L44) | `atoms`, `planck`, `frequency`, `boltzmann` | — | 0 | [`solid_witness`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L274) |
-| [`Chemlib.MaterialsAndSolidState.SommerfeldGas.ModelAssumptions`](../../Chemlib/MaterialsAndSolidState/SommerfeldGas.lean#L55) | `volume`, `mass`, `hbar`, `density`, `volume_pos`, `mass_pos`, `hbar_pos`, `density_pos` | `BoltzmannConstant` | 2 | [`model_exists`](../../Chemlib/MaterialsAndSolidState/SommerfeldGas.lean#L865) |
+| [`Chemlib.MaterialsAndSolidState.AvramiKinetics.ModelAssumptions`](../../Chemlib/MaterialsAndSolidState/AvramiKinetics.lean#L68) | `nucleation_pos`, `shape_pos`, `speed_pos`, `initial`, `impingement` | — | 0 | [`spherical_growth_modelAssumptions_witness`](../../Chemlib/MaterialsAndSolidState/AvramiKinetics.lean#L268) |
+| [`Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.ModelAssumptions`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L57) | `atoms_pos`, `planck_pos`, `frequency_pos`, `boltzmann_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L295) |
+| [`Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.Solid`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L46) | `atoms`, `planck`, `frequency`, `boltzmann` | — | 0 | [`solid_witness`](../../Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean#L298) |
+| [`Chemlib.MaterialsAndSolidState.SommerfeldGas.ModelAssumptions`](../../Chemlib/MaterialsAndSolidState/SommerfeldGasCore.lean#L55) | `volume`, `mass`, `hbar`, `density`, `volume_pos`, `mass_pos`, `hbar_pos`, `density_pos` | `BoltzmannConstant` | 2 | [`model_exists`](../../Chemlib/MaterialsAndSolidState/SommerfeldGasCore.lean#L251) |
 | [`Chemlib.MaterialsAndSolidState.WulffConstruction.ModelAssumptions`](../../Chemlib/MaterialsAndSolidState/WulffConstruction.lean#L59) | `innerRadius`, `outerRadius`, `positive`, `lower`, `upper` | — | 0 | [`model_exists`](../../Chemlib/MaterialsAndSolidState/WulffConstruction.lean#L458) |
 
 ### `NuclearAndRadiochemistry`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.ModelAssumptions`](../../Chemlib/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean#L70) | `attempt_pos`, `coupling_pos`, `mass_pos`, `hbar_pos`, `radius_pos`, `energy_pos`, `below_barrier` | — | 0 | [`model_exists`](../../Chemlib/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean#L363) |
-| [`Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.ModelAssumptions`](../../Chemlib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean#L37) | `incident_pos`, `rest_pos`, `energy`, `momentum_x`, `momentum_y`, `mass_shell` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean#L169) |
-| [`Chemlib.NuclearAndRadiochemistry.DecayChains.SerialChain`](../../Chemlib/NuclearAndRadiochemistry/DecayChains.lean#L62) | `lam`, `lam_pos`, `N`, `S`, `ode` | — | 0 | [`batemanChain`](../../Chemlib/NuclearAndRadiochemistry/DecayChains.lean#L511) |
-| [`Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.ModelAssumptions`](../../Chemlib/NuclearAndRadiochemistry/DeuteronBoundState.lean#L511) | `radius_pos`, `mass_pos`, `hbar_pos`, `above_first`, `through_second` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/NuclearAndRadiochemistry/DeuteronBoundState.lean#L571) |
+| [`Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.ModelAssumptions`](../../Chemlib/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean#L72) | `attempt_pos`, `coupling_pos`, `mass_pos`, `hbar_pos`, `radius_pos`, `energy_pos`, `below_barrier` | — | 0 | [`model_exists`](../../Chemlib/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean#L365) |
+| [`Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.ModelAssumptions`](../../Chemlib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean#L41) | `incident_pos`, `rest_pos`, `energy`, `momentum_x`, `momentum_y`, `mass_shell` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean#L173) |
+| [`Chemlib.NuclearAndRadiochemistry.DecayChains.SerialChain`](../../Chemlib/NuclearAndRadiochemistry/DecayChains.lean#L66) | `lam`, `lam_pos`, `N`, `S`, `ode` | — | 0 | [`batemanChain`](../../Chemlib/NuclearAndRadiochemistry/DecayChains.lean#L515) |
+| [`Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.ModelAssumptions`](../../Chemlib/NuclearAndRadiochemistry/DeuteronBoundState.lean#L513) | `radius_pos`, `mass_pos`, `hbar_pos`, `above_first`, `through_second` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/NuclearAndRadiochemistry/DeuteronBoundState.lean#L573) |
+| [`Chemlib.NuclearAndRadiochemistry.IsotopeAndStability.ModelAssumptions`](../../Chemlib/NuclearAndRadiochemistry/IsotopeAndStability.lean#L52) | `A`, `aC`, `aA`, `mH`, `mn`, `R0`, `α`, `f`, `c`, `T`, `k`, `μH`, `μD`, `ωH`, `ωD`, `drop`, `masses`, `reservoir`, `thermal`, `isotopes`, `modes` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/NuclearAndRadiochemistry/IsotopeAndStability.lean#L97) |
 
 ### `OrganicAndInorganic`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.ModelAssumptions`](../../Chemlib/OrganicAndInorganic/FrontierOrbitalPerturbation.lean#L48) | `homo`, `lumo`, `coupling`, `penalty`, `occupiedOverlap`, `donorCharge`, `acceptorCharge`, `dielectric`, `distance`, `energy_order`, `penalty_nonneg`, `dielectric_pos`, `distance_pos` | — | 0 | [`model_exists`](../../Chemlib/OrganicAndInorganic/FrontierOrbitalPerturbation.lean#L226) |
-| [`Chemlib.OrganicAndInorganic.WadeMingosClusterRules.ModelAssumptions`](../../Chemlib/OrganicAndInorganic/WadeMingosClusterRules.lean#L58) | `sites`, `holes`, `parentSize`, `removedFromParent`, `sitesRemain`, `edges`, `faces`, `euler`, `incidence`, `singlet`, `singlet_mem`, `radial`, `tangent`, `radialGround`, `paired` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/OrganicAndInorganic/WadeMingosClusterRules.lean#L113) |
+| [`Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.ModelAssumptions`](../../Chemlib/OrganicAndInorganic/FrontierOrbitalPerturbation.lean#L50) | `homo`, `lumo`, `coupling`, `penalty`, `occupiedOverlap`, `donorCharge`, `acceptorCharge`, `dielectric`, `distance`, `energy_order`, `penalty_nonneg`, `dielectric_pos`, `distance_pos` | — | 0 | [`model_exists`](../../Chemlib/OrganicAndInorganic/FrontierOrbitalPerturbation.lean#L228) |
+| [`Chemlib.OrganicAndInorganic.WadeMingosClusterRules.ModelAssumptions`](../../Chemlib/OrganicAndInorganic/WadeMingosClusterRules.lean#L60) | `sites`, `holes`, `parentSize`, `removedFromParent`, `sitesRemain`, `edges`, `faces`, `euler`, `incidence`, `singlet`, `singlet_mem`, `radial`, `tangent`, `radialGround`, `paired` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/OrganicAndInorganic/WadeMingosClusterRules.lean#L115) |
 
 ### `PolymerAndSoftMatter`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean#L325) | `segments`, `segments_pos`, `length`, `length_pos` | — | 0 | [`unitChain`](../../Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean#L334) |
-| [`Chemlib.PolymerAndSoftMatter.GaussianChainSpring.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean#L69) | `internalEnergy` | `Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions`, `Chemlib.Foundations.Premises.BoltzmannConstant` | 2 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean#L74) |
-| [`Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean#L56) | `Mn`, `V1`, `vBar`, `χ`, `Mn_pos`, `V1_pos`, `vBar_pos` | `ThermalState` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean#L228) |
+| [`Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean#L327) | `segments`, `segments_pos`, `length`, `length_pos` | — | 0 | [`unitChain`](../../Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean#L336) |
+| [`Chemlib.PolymerAndSoftMatter.GaussianChainSpring.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean#L70) | `internalEnergy` | `Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions`, `Chemlib.Foundations.Premises.BoltzmannConstant` | 2 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean#L75) |
+| [`Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean#L59) | `Mn`, `V1`, `vBar`, `χ`, `Mn_pos`, `V1_pos`, `vBar_pos` | `ThermalState` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean#L231) |
+| [`Chemlib.PolymerAndSoftMatter.RouseDynamics.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/RouseDynamics.lean#L671) | `beads`, `beads_pos`, `friction`, `friction_pos`, `length`, `length_pos`, `springConstant`, `springConstant_pos`, `gaussian_spring` | `PositiveTemperature`, `BoltzmannConstant` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/RouseDynamics.lean#L687) |
 | [`Chemlib.PolymerAndSoftMatter.StokesEinstein.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/StokesEinstein.lean#L53) | `k`, `k_pos`, `eta`, `eta_pos`, `a`, `a_pos`, `kappa`, `kappa_pos` | `PositiveTemperature` | 2 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/StokesEinstein.lean#L313) |
 
 ### `QuantumChemistry`
@@ -173,7 +185,7 @@
 | [`Chemlib.QuantumChemistry.AngularMomentum.LadderBasis`](../../Chemlib/QuantumChemistry/AngularMomentum.lean#L226) | `highest`, `weight`, `top_killed`, `bottom_killed`, `basis`, `basis_eq` | — | 0 | [`spinHalf_ladderBasis`](../../Chemlib/QuantumChemistry/AngularMomentum.lean#L326) |
 | [`Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions`](../../Chemlib/QuantumChemistry/BrillouinTheorem.lean#L125) | `H`, `symmetric`, `h`, `g`, `rule`, `hermitian`, `stationary` | — | 0 | [`nontrivial_hf_modelAssumptions_witness`](../../Chemlib/QuantumChemistry/BrillouinTheorem.lean#L222) |
 | [`Chemlib.QuantumChemistry.GaussianIntegrals.ModelAssumptions`](../../Chemlib/QuantumChemistry/GaussianIntegrals.lean#L458) | `exponent`, `exponent_pos`, `position`, `angular` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/QuantumChemistry/GaussianIntegrals.lean#L493) |
-| [`Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions`](../../Chemlib/QuantumChemistry/PerturbationSeries.lean#L70) | `base`, `level`, `simple`, `diagonal`, `coupling`, `block`, `hermitian` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/QuantumChemistry/PerturbationSeries.lean#L587) |
+| [`Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions`](../../Chemlib/QuantumChemistry/PerturbationSeries.lean#L72) | `base`, `level`, `simple`, `diagonal`, `coupling`, `block`, `hermitian` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/QuantumChemistry/PerturbationSeries.lean#L597) |
 
 ### `SpectroscopyAndPhotochemistry`
 
@@ -181,10 +193,10 @@
 |---|---|---|---:|---|
 | [`Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L116) | `lower_pos`, `boltzmann`, `balance` | — | 0 | [`planckEquilibrium_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L330) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L67) | `nu`, `c`, `g1`, `g2`, `nu_pos`, `c_pos`, `g1_pos`, `g2_pos` | `PlanckConstant`, `BoltzmannConstant` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean#L81) |
-| [`Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ModelAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean#L324) | `h`, `J`, `K`, `J_symm`, `K_symm`, `JK_self`, `S`, `homo`, `homo_mem`, `homo_max`, `virtual`, `virtual_not_mem` | — | 0 | [`interacting_modelAssumptions_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean#L378) |
-| [`Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.IsRigidRotorMultiplet`](../../Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean#L118) | `B_pos`, `relations`, `ladder`, `hamiltonian_eq` | — | 0 | [`isRigidRotorMultiplet_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean#L172) |
-| [`Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.EnergyJet`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L75) | `u`, `v`, `firstCentre`, `firstSide`, `secondCentre`, `secondSide` | — | 0 | [`groundRotor_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L295) |
-| [`Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.Sector`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L44) | `gap`, `diagonal`, `coupling`, `block` | — | 0 | [`groundRotor_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L295) |
+| [`Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ModelAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean#L326) | `h`, `J`, `K`, `J_symm`, `K_symm`, `JK_self`, `S`, `homo`, `homo_mem`, `homo_max`, `virtual`, `virtual_not_mem` | — | 0 | [`interacting_modelAssumptions_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean#L380) |
+| [`Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.IsRigidRotorMultiplet`](../../Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean#L119) | `B_pos`, `relations`, `ladder`, `hamiltonian_eq` | — | 0 | [`isRigidRotorMultiplet_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean#L173) |
+| [`Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.EnergyJet`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L87) | `u`, `v`, `firstCentre`, `firstSide`, `secondCentre`, `secondSide` | — | 0 | [`groundRotor_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L307) |
+| [`Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.Sector`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L46) | `gap`, `diagonal`, `coupling`, `block` | — | 0 | [`groundRotor_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L307) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L512) | `hasGrad`, `equilibrium`, `hasHessian`, `trans_invariant`, `rot_invariant` | — | 0 | [`isEuclideanInvariantEquilibrium_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L731) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L337) | `rigid_zero` | `ModelAssumptions N` | 0 | [`diatomic_modelAssumptions_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L439) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.ModelAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L327) | `position`, `mass`, `mass_pos`, `force`, `force_psd` | — | 0 | [`diatomic_modelAssumptions_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L439) |
@@ -193,12 +205,12 @@
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.StatisticalMechanics.BrownianLangevin.ModelAssumptions`](../../Chemlib/StatisticalMechanics/BrownianLangevin.lean#L51) | `k`, `m`, `γ`, `Γ`, `k_pos`, `m_pos`, `γ_pos`, `moment`, `moment_ode`, `equilibrium` | `PositiveTemperature` | 2 | [`model_nonempty`](../../Chemlib/StatisticalMechanics/BrownianLangevin.lean#L68) |
-| [`Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble`](../../Chemlib/StatisticalMechanics/EnsembleCore.lean#L54) | `nonempty`, `summable_weight`, `summable_energy`, `summable_sq` | `DiscreteEnsemble ι` | 0 | [`summableEnsemble_nonempty`](../../Chemlib/StatisticalMechanics/EnsembleCore.lean#L425) |
-| [`Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble`](../../Chemlib/StatisticalMechanics/GrandCanonical.lean#L39) | `nonneg`, `supported` | — | 0 | [`isGrandEnsemble_witness`](../../Chemlib/StatisticalMechanics/GrandCanonical.lean#L203) |
+| [`Chemlib.StatisticalMechanics.BrownianLangevin.ModelAssumptions`](../../Chemlib/StatisticalMechanics/BrownianLangevin.lean#L52) | `k`, `m`, `γ`, `Γ`, `k_pos`, `m_pos`, `γ_pos`, `moment`, `moment_ode`, `equilibrium` | `PositiveTemperature` | 2 | [`model_nonempty`](../../Chemlib/StatisticalMechanics/BrownianLangevin.lean#L69) |
+| [`Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble`](../../Chemlib/StatisticalMechanics/EnsembleCore.lean#L60) | `nonempty`, `summable_weight`, `summable_energy`, `summable_sq` | `DiscreteEnsemble ι` | 0 | [`summableEnsemble_nonempty`](../../Chemlib/StatisticalMechanics/EnsembleCore.lean#L445) |
+| [`Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble`](../../Chemlib/StatisticalMechanics/GrandCanonical.lean#L40) | `nonneg`, `supported` | — | 0 | [`isGrandEnsemble_witness`](../../Chemlib/StatisticalMechanics/GrandCanonical.lean#L204) |
 | [`Chemlib.StatisticalMechanics.IsingChain.ModelAssumptions`](../../Chemlib/StatisticalMechanics/IsingChain.lean#L42) | `β`, `J`, `h`, `positive` | — | 0 | [`model_nonempty`](../../Chemlib/StatisticalMechanics/IsingChain.lean#L51) |
-| [`Chemlib.StatisticalMechanics.MeanFieldMagnetization.ModelAssumptions`](../../Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean#L737) | `exchange_pos`, `coordination_pos`, `boltzmann_pos`, `temperature_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean#L794) |
-| [`Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.ModelAssumptions`](../../Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean#L219) | `State`, `shells`, `energy`, `level`, `occupied`, `k`, `k_pos`, `count`, `interpolates`, `slope`, `count_deriv`, `growth`, `caloric`, `caloric_regular`, `caloric_inverse` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean#L245) |
+| [`Chemlib.StatisticalMechanics.MeanFieldMagnetization.ModelAssumptions`](../../Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean#L704) | `exchange_pos`, `coordination_pos`, `boltzmann_pos`, `temperature_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean#L794) |
+| [`Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.ModelAssumptions`](../../Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean#L220) | `State`, `shells`, `energy`, `level`, `occupied`, `k`, `k_pos`, `count`, `interpolates`, `slope`, `count_deriv`, `growth`, `caloric`, `caloric_regular`, `caloric_inverse` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean#L246) |
 
 ### `Structure`
 
@@ -210,27 +222,27 @@
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.ModelAssumptions`](../../Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean#L67) | `ka`, `ka_pos`, `kd`, `kd_pos`, `nMax`, `nMax_pos`, `p`, `p_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean#L415) |
-| [`Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.ModelAssumptions`](../../Chemlib/SurfaceAndCatalysis/MarsVanKrevelen.lean#L76) | `kRed`, `kOx`, `pR`, `pO`, `kRed_pos`, `kOx_pos`, `pR_pos`, `pO_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/SurfaceAndCatalysis/MarsVanKrevelen.lean#L90) |
-| [`Chemlib.SurfaceAndCatalysis.Occupancy.IsSiteEquilibrium`](../../Chemlib/SurfaceAndCatalysis/Occupancy.lean#L50) | `ka_pos`, `kd_pos`, `p_pos`, `simplex`, `balance` | — | 0 | [`isSiteEquilibrium_witness`](../../Chemlib/SurfaceAndCatalysis/Occupancy.lean#L124) |
+| [`Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.ModelAssumptions`](../../Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean#L69) | `ka`, `ka_pos`, `kd`, `kd_pos`, `nMax`, `nMax_pos`, `p`, `p_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean#L426) |
+| [`Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.ModelAssumptions`](../../Chemlib/SurfaceAndCatalysis/MarsVanKrevelen.lean#L78) | `kRed`, `kOx`, `pR`, `pO`, `kRed_pos`, `kOx_pos`, `pR_pos`, `pO_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/SurfaceAndCatalysis/MarsVanKrevelen.lean#L92) |
+| [`Chemlib.SurfaceAndCatalysis.Occupancy.IsSiteEquilibrium`](../../Chemlib/SurfaceAndCatalysis/Occupancy.lean#L52) | `ka_pos`, `kd_pos`, `p_pos`, `simplex`, `balance` | — | 0 | [`isSiteEquilibrium_witness`](../../Chemlib/SurfaceAndCatalysis/Occupancy.lean#L126) |
 
 ### `Thermodynamics`
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
 | [`Chemlib.Thermodynamics.ActivityCoefficients.ModelAssumptions`](../../Chemlib/Thermodynamics/ActivityCoefficients.lean#L150) | `open_domain`, `homogeneous`, `differentiable`, `thermal_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/ActivityCoefficients.lean#L303) |
-| [`Chemlib.Thermodynamics.ActivityKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L141) | `kForward`, `kReverse`, `kForward_pos`, `kReverse_pos`, `activity`, `activity_pos`, `ratio` | — | 0 | [`exchangeActivity`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L270) |
-| [`Chemlib.Thermodynamics.ClapeyronEquation.IdealVapourAt`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L109) | `temperature_pos`, `pressure_pos`, `gasConstant_pos`, `idealGas`, `condensedVolume` | `CoexistenceAt ph p T` | 0 | [`idealVapourAt_witness`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L338) |
-| [`Chemlib.Thermodynamics.ClausiusInequality.ModelAssumptions`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L97) | `reference`, `origin`, `possible`, `compose`, `kelvinPlanck`, `carnot`, `access` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L301) |
-| [`Chemlib.Thermodynamics.EquilibriumReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L204) | `referencePotential`, `exactAffinity` | — | 0 | [`exchangeReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L306) |
-| [`Chemlib.Thermodynamics.FreeEnergyPotential`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L198) | `energy`, `gradient` | — | 0 | [`exchangeFreeEnergy`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L293) |
-| [`Chemlib.Thermodynamics.GibbsDuhem.ExtensiveOn`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L35) | `isOpen`, `smul_mem`, `map_smul` | — | 0 | [`extensiveOn_witness`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L176) |
-| [`Chemlib.Thermodynamics.GibbsHelmholtz.GibbsAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L47) | `energy`, `state`, `temp_eq`, `pressure_eq` | — | 0 | [`quadratic_gibbsAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L202) |
-| [`Chemlib.Thermodynamics.GibbsHelmholtz.HelmholtzAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L54) | `energy`, `entropy`, `temp_eq` | — | 0 | [`quadratic_helmholtzAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L191) |
-| [`Chemlib.Thermodynamics.LocalDetailedBalance`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L120) | `muX`, `muY`, `muElectron`, `balance` | — | 0 | [`exchangeBalance`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L282) |
-| [`Chemlib.Thermodynamics.MaxwellRelations.ChartAt`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L170) | `through`, `smooth`, `solves` | — | 0 | [`chartAt_witness`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L350) |
-| [`Chemlib.Thermodynamics.MaxwellRelations.ModelAssumptions`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L303) | `energySmooth`, `temperatureVolume`, `entropyPressure`, `temperaturePressure` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L310) |
-| [`Chemlib.Thermodynamics.PhaseCoexistence.CoexistenceAt`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L64) | `first_diff`, `second_diff`, `pressure_diff`, `equilibrium` | — | 0 | [`coexistenceAt_witness`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L157) |
-| [`Chemlib.Thermodynamics.PositiveKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L51) | `domain`, `forward`, `reverse`, `forward_pos`, `reverse_pos` | — | 0 | [`exchangeKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L262) |
-| [`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L79) | `attraction_pos`, `excludedVolume_pos`, `gasConstant_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L88) |
+| [`Chemlib.Thermodynamics.ActivityKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L144) | `kForward`, `kReverse`, `kForward_pos`, `kReverse_pos`, `activity`, `activity_pos`, `ratio` | — | 0 | [`exchangeActivity`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L273) |
+| [`Chemlib.Thermodynamics.ClapeyronEquation.IdealVapourAt`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L110) | `temperature_pos`, `pressure_pos`, `gasConstant_pos`, `idealGas`, `condensedVolume` | `CoexistenceAt ph p T` | 0 | [`idealVapourAt_witness`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L339) |
+| [`Chemlib.Thermodynamics.ClausiusInequality.ModelAssumptions`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L105) | `reference`, `origin`, `possible`, `compose`, `kelvinPlanck`, `carnot`, `access` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L309) |
+| [`Chemlib.Thermodynamics.EquilibriumReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L207) | `referencePotential`, `exactAffinity` | — | 0 | [`exchangeReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L309) |
+| [`Chemlib.Thermodynamics.FreeEnergyPotential`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L201) | `energy`, `gradient` | — | 0 | [`exchangeFreeEnergy`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L296) |
+| [`Chemlib.Thermodynamics.GibbsDuhem.ExtensiveOn`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L38) | `isOpen`, `smul_mem`, `map_smul` | — | 0 | [`extensiveOn_witness`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L179) |
+| [`Chemlib.Thermodynamics.GibbsHelmholtz.GibbsAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L49) | `energy`, `state`, `temp_eq`, `pressure_eq` | — | 0 | [`quadratic_gibbsAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L204) |
+| [`Chemlib.Thermodynamics.GibbsHelmholtz.HelmholtzAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L56) | `energy`, `entropy`, `temp_eq` | — | 0 | [`quadratic_helmholtzAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L193) |
+| [`Chemlib.Thermodynamics.LocalDetailedBalance`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L123) | `muX`, `muY`, `muElectron`, `balance` | — | 0 | [`exchangeBalance`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L285) |
+| [`Chemlib.Thermodynamics.MaxwellRelations.ChartAt`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L173) | `through`, `smooth`, `solves` | — | 0 | [`chartAt_witness`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L353) |
+| [`Chemlib.Thermodynamics.MaxwellRelations.ModelAssumptions`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L306) | `energySmooth`, `temperatureVolume`, `entropyPressure`, `temperaturePressure` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L313) |
+| [`Chemlib.Thermodynamics.PhaseCoexistence.CoexistenceAt`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L66) | `first_diff`, `second_diff`, `pressure_diff`, `equilibrium` | — | 0 | [`coexistenceAt_witness`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L182) |
+| [`Chemlib.Thermodynamics.PositiveKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L54) | `domain`, `forward`, `reverse`, `forward_pos`, `reverse_pos` | — | 0 | [`exchangeKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L265) |
+| [`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L81) | `attraction_pos`, `excludedVolume_pos`, `gasConstant_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L90) |
 | [`Chemlib.Thermodynamics.VanTHoffEquation.ModelAssumptions`](../../Chemlib/Thermodynamics/VanTHoffEquation.lean#L47) | `gas_pos`, `interval`, `temp_pos`, `products`, `reactants` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/VanTHoffEquation.lean#L323) |

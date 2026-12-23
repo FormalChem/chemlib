@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.ChemicalEngineering.BubbleDewPoint
+import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.ChemicalEngineering.FickDiffusion
 import Chemlib.ChemicalEngineering.FlashCalculation
 import Chemlib.ChemicalEngineering.HagenPoiseuille

@@ -377,8 +377,8 @@ theorem steadyRate_strictMonoOn_of_temperature
 
 /-- At the critical radius the formation energy reduces to the nucleation barrier. -/
 @[chemlib_simp]
-theorem formationEnergy_criticalRadius {γ g : ℝ} (hg : 0 < g) :
+theorem formationEnergy_criticalRadius {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     formationEnergy γ g (criticalRadius γ g) = barrier γ g :=
-  (barrier_at_critical hg).1
+  (barrier_at_critical hγ hg).1
 
 end Chemlib.MaterialsAndSolidState.ClassicalNucleation

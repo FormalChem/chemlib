@@ -554,7 +554,7 @@ entries:
   M4-W5-DulongPetit:
     record_id: SA-M4-W5-DulongPetit-v10
     derivation_depth: L3_first_principles
-    primary_theorem: Chemlib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity
+    primary_theorem: Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th
       ed. (2005).
     rationale: Classical equipartition derives the Dulong-Petit 3R molar heat capacity, while Einstein and Debye canonical
@@ -1137,7 +1137,7 @@ entries:
   M5-W26-SachsTheorem:
     record_id: SA-M5-W26-SachsTheorem-v4
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Structure.SachsTheorem.sachs_coeff
+    primary_theorem: Chemlib.Structure.SachsTheorem.coeff_leading_eq_one
     reference: 'Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application
       (1980).'
     rationale: The Sachs coefficient formula for graph characteristic polynomials via elementary figures, with bipartite and
@@ -1612,7 +1612,7 @@ entries:
   M5-W20-SignalFlowGraphs:
     record_id: SA-M5-W20-SignalFlowGraphs-v4
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Composition.SignalFlowGraphs.feedback_ofMatrix
+    primary_theorem: Chemlib.Composition.SignalFlowGraphs.arity_strict
     reference: J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories 30 (2015), 836-881
     rationale: The module defines linear-relation semantics for signal-flow diagrams, proves the symmetric monoidal and traced
       feedback identities, and establishes Schur-complement transfer and wire-elimination theorems for every finite diagram
@@ -1699,14 +1699,14 @@ entries:
   CORE-SURF-01:
     record_id: SA-CORE-SURF-01-v2
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.SurfaceAndCatalysis.IsothermClass.vacancy_antiOn
+    primary_theorem: Chemlib.SurfaceAndCatalysis.IsothermClass.langmuir_site_nonempty
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
     rationale: Coverage bounds and monotonicity imply vacancy bounds and reverse monotonicity on positive pressures.
     caveats_en: []
   CORE-KIN-01:
     record_id: SA-CORE-KIN-01-v4
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.Kinetics.ActivatedRateClass.rate_strictMonoOn_of_barrier_pos
+    primary_theorem: Chemlib.Kinetics.ActivatedRateClass.arrhenius_process_nonempty
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
     rationale: The exponential rate law implies strict growth in the positive thermal scale for positive barriers.
     caveats_en: []
@@ -1729,7 +1729,7 @@ entries:
   CORE-STATMECH-02:
     record_id: SA-CORE-STATMECH-02-v3
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacity_nonneg
+    primary_theorem: Chemlib.StatisticalMechanics.CanonicalSystem.harmonicCanonical_nonempty
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.
     rationale: The assumed fluctuation identity and nonnegative variance imply nonnegative heat capacity.
     caveats_en:
@@ -2046,4 +2046,183 @@ entries:
     reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun_prop documentation.
     rationale: Differentiability fun_prop rules propagate differentiability through chemical expressions under stated domain
       conditions.
+    caveats_en: []
+  CORE-STRUCT-03:
+    record_id: SA-CORE-STRUCT-03-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.SachsTheorem.charPoly_monic
+    reference: 'Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application
+      (1980).'
+    rationale: Sachs coefficient identities and perfect-matching core; split cleanly from M5-W26-SachsTheorem with exact FQN
+      preservation.
+    caveats_en: []
+  CORE-MAT-01:
+    record_id: SA-CORE-MAT-01-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes
+    reference: Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.
+    rationale: Zero-temperature Fermi gas foundations and Fermi-Dirac tail moment; split cleanly from M4-W17-SommerfeldGas
+      with exact FQN preservation.
+    caveats_en: []
+  CORE-COMP-01:
+    record_id: SA-CORE-COMP-01-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Composition.SignalFlowGraphs.mem_ofMatrix
+    reference: J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories 30 (2015), 836-881
+    rationale: Linear signal-flow relations, feedback axioms, and realization core; split cleanly from M5-W20-SignalFlowGraphs
+      with exact FQN preservation.
+    caveats_en: []
+  CORE-MAT-02:
+    record_id: SA-CORE-MAT-02-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant
+    reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th
+      ed. (2005).
+    rationale: Classical equipartition and single-mode quantum oscillator foundations; split cleanly from M4-W5-DulongPetit
+      with exact FQN preservation.
+    caveats_en: []
+  CORE-THERMO-02:
+    record_id: SA-CORE-THERMO-02-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.ChemicalEquilibrium.reactionQuotient_pos
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6.
+    rationale: Reaction quotient, mass action, and equilibrium constant foundations; split cleanly from M5-W26-ChemicalEquilibrium
+      with exact FQN preservation.
+    caveats_en: []
+  CORE-COMP-02:
+    record_id: SA-CORE-COMP-02-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Composition.SymmetricMonoidalNetworks.ofNetwork_iso
+    reference: J. C. Baez and B. S. Pollard, A compositional framework for reaction networks, Rev. Math. Phys. 29 (2017),
+      1750028.
+    rationale: Decorated cospan reaction networks and boundary-preserving isomorphism core; split cleanly from M5-W19-SymmetricMonoidalNetworks
+      with exact FQN preservation.
+    caveats_en: []
+  CORE-THERMO-03:
+    record_id: SA-CORE-THERMO-03-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.EquationOfStateClass.compressibilityFactor_eq_one_iff
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: Pure EquationOfState typeclass interface and generic fluid laws; split cleanly from CORE-THERMO-01 with exact
+      FQN preservation.
+    caveats_en: []
+  CORE-STATMECH-03:
+    record_id: SA-CORE-STATMECH-03-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacity_nonneg
+    reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.
+    rationale: Pure CanonicalEnsemble typeclass interface and generic fluctuation laws; split cleanly from CORE-STATMECH-02
+      with exact FQN preservation.
+    caveats_en: []
+  CORE-KIN-02:
+    record_id: SA-CORE-KIN-02-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Kinetics.ActivatedRateClass.rate_pos
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: Pure ActivatedRateLaw typeclass interface and generic selectivity laws; split cleanly from CORE-KIN-01 with
+      exact FQN preservation.
+    caveats_en: []
+  CORE-SURF-02:
+    record_id: SA-CORE-SURF-02-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.SurfaceAndCatalysis.IsothermClass.vacancy_nonneg
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: Pure AdsorptionIsotherm typeclass interface and generic coverage laws; split cleanly from CORE-SURF-01 with
+      exact FQN preservation.
+    caveats_en: []
+  CORE-THERMO-04:
+    record_id: SA-CORE-THERMO-04-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Thermodynamics.DimensionalThermodynamics.idealGasPressure_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed thermodynamic state, work, Gibbs, and van t Hoff laws with unit-scaling invariance and
+      explicit positivity guards.
+    caveats_en: []
+  CORE-KIN-03:
+    record_id: SA-CORE-KIN-03-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Kinetics.DimensionalKinetics.firstOrderHalfLife_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed reaction-order, Eyring, collision, and Arrhenius laws with unit-scaling invariance and
+      explicit positivity guards.
+    caveats_en: []
+  CORE-ECHEM-01:
+    record_id: SA-CORE-ECHEM-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Electrochemistry.DimensionalElectrochemistry.thermalVoltage_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed thermal voltage, Nernst slope, ohmic, power, and double-layer laws with unit-scaling invariance
+      and explicit positivity guards.
+    caveats_en: []
+  CORE-SPEC-01:
+    record_id: SA-CORE-SPEC-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy.photonEnergy_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed photon, wavenumber, rotor, zero-point, and thermal-ratio laws with unit-scaling invariance
+      and explicit positivity guards.
+    caveats_en: []
+  CORE-CHEMENG-01:
+    record_id: SA-CORE-CHEMENG-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.ChemicalEngineering.DimensionalTransport.fickFlux_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed Fick, Peclet, Poiseuille, residence-time, and Sherwood laws with unit-scaling invariance
+      and explicit positivity guards.
+    caveats_en: []
+  CORE-BIOCHEM-01:
+    record_id: SA-CORE-BIOCHEM-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed proton-motive force, catalysis, osmosis, folding, and turnover laws with unit-scaling invariance
+      and explicit positivity guards.
+    caveats_en: []
+  CORE-NUCLEAR-01:
+    record_id: SA-CORE-NUCLEAR-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed radioactive activity, lifetime, half-life, rest-energy, and attenuation laws with unit-scaling
+      invariance and explicit positivity guards.
+    caveats_en: []
+  CORE-POLYMER-01:
+    record_id: SA-CORE-POLYMER-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed entropic spring, osmotic, capillary, Rouse-time, and viscous-stress laws with unit-scaling
+      invariance and explicit positivity guards.
+    caveats_en: []
+  CORE-SURF-03:
+    record_id: SA-CORE-SURF-03-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed turnover frequency, Langmuir exposure, surface energy, BET, and impingement laws with unit-scaling
+      invariance and explicit positivity guards.
+    caveats_en: []
+  CORE-MAT-03:
+    record_id: SA-CORE-MAT-03-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed Dulong-Petit, lattice, nucleation, Fermi, and thermal-wavelength laws with unit-scaling
+      invariance and explicit positivity guards.
+    caveats_en: []
+  CORE-ENV-01:
+    record_id: SA-CORE-ENV-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.darcyFlux_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed Darcy, seepage, retardation, optical-depth, and barometric-scale laws with unit-scaling
+      invariance and explicit positivity guards.
+    caveats_en: []
+  CORE-ANALYT-01:
+    record_id: SA-CORE-ANALYT-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_pos
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed absorbance, retention-time, plate-height, coulometric, and indicator-voltage laws with
+      unit-scaling invariance and explicit positivity guards.
     caveats_en: []

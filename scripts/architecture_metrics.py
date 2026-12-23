@@ -221,12 +221,16 @@ def measure():
     visible = {m: reachable(m, imports) for m in sources}
     all_modules, all_theorems = set(), set()
     for cls, key in CLASSES.items():
-        modules = definitions[cls] | {m for m in sources if imports[m] & definitions[cls]}
+        facades = {m for m in sources
+                   if imports[m] & definitions[cls]
+                   and (m.endswith("Class") or m.endswith("System"))}
+        api_mods = definitions[cls] | facades
         consumers = set(instances[cls])
         for (owner, _), theorem in generic[cls].items():
-            namespace = re.escape(owner.split(".")[-1])
-            qualified = re.compile(rf"\b{namespace}\.{re.escape(theorem)}\b")
-            opened = re.compile(rf"(?m)^\s*open\s+[^\n]*\b{namespace}\b")
+            ns_names = [re.escape(m.split(".")[-1]) for m in ({owner} | facades)]
+            ns_alt = "|".join(ns_names)
+            qualified = re.compile(rf"\b(?:{ns_alt})\.{re.escape(theorem)}\b")
+            opened = re.compile(rf"(?m)^\s*open\s+[^\n]*\b(?:{ns_alt})\b")
             for module, names in references.items():
                 if theorem not in names or owner not in visible[module]:
                     continue
@@ -236,6 +240,7 @@ def measure():
                 code = sources[module]
                 if len(candidates) == 1 or qualified.search(code) or opened.search(code):
                     consumers.add(module)
+        modules = api_mods | consumers | {m for m in sources if imports[m] & api_mods}
         metrics["classes"][cls] = {
             "modules_importing_or_defining": len(modules),
             "instance_count": len(instances[cls]),

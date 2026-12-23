@@ -5,11 +5,14 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Thermodynamics.ActivityCoefficients
 import Chemlib.Thermodynamics.ChemicalEquilibrium
+import Chemlib.Thermodynamics.ChemicalEquilibriumCore
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.ClausiusInequality
+import Chemlib.Thermodynamics.DimensionalThermodynamics
 import Chemlib.Thermodynamics.EntropyProduction
 import Chemlib.Thermodynamics.EquationOfStateClass
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule

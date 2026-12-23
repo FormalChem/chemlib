@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 import Chemlib.Electrochemistry.BatteryThermodynamics
 import Chemlib.Electrochemistry.ButlerVolmer
 import Chemlib.Electrochemistry.DebyeHuckelActivity
+import Chemlib.Electrochemistry.DimensionalElectrochemistry
 import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Electrochemistry.GouyChapman
 import Chemlib.Electrochemistry.InterfaceKinetics

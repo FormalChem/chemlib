@@ -7,6 +7,7 @@ import Chemlib.AnalyticalChemistry.AcidBase
 import Chemlib.AnalyticalChemistry.Chromatography
 import Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
+import Chemlib.AnalyticalChemistry.DimensionalAnalytical
 import Chemlib.AnalyticalChemistry.FourierTransformInstrumentation
 import Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis
 import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation

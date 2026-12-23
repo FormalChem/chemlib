@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Biochemistry.AllostericMWCModel
+import Chemlib.Biochemistry.DimensionalBiochemistry
 import Chemlib.Biochemistry.HaldaneRelationReversibleKinetics
 import Chemlib.Biochemistry.NucleicAcidMelting
 import Chemlib.Biochemistry.ProteinChargeIsoelectricPoint
