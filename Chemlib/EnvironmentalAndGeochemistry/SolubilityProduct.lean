@@ -21,6 +21,15 @@ positive temperature. A negative precipitation Gibbs energy concerns the
 thermodynamic direction, independently of nucleation kinetics.
 
 Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
+
+## ModelAssumptions
+
+- **Premise structure**: Positive stoichiometric counts and a positive solubility product.
+- **Physical idealizations**: Free ion concentrations represent activities in standard units.
+- **Validity regime**: The initial common-ion concentration is nonnegative in a dilute solution.
+- **Failure modes**: Complex formation changes the free ion concentrations.
+- **Regime-independent results**: The pure-water product identity holds for arbitrary real
+  solubility inputs.
 -/
 
 namespace Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct

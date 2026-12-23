@@ -24,6 +24,14 @@ linear acoustic branches have the same positive sound speed and a common sharp c
 Each mode has the Einstein oscillator heat capacity. The reduced Planck constant,
 Boltzmann constant, and temperatures used for the thermal laws are positive.
 
+- **Premise structure**: Site count, volume, sound speed and both physical constants are
+  positive.
+- **Physical idealizations**: All three branches share a linear dispersion relation.
+- **Validity regime**: Long wavelengths dominate the low-temperature acoustic contribution.
+- **Failure modes**: Optical branches can add heat capacity outside the acoustic model.
+- **Regime-independent results**: Continuity of the dimensionless kernel requires no material
+  parameters.
+
 Reference: Kittel, *Introduction to Solid State Physics*, 8th ed. (2005), Ch. 5.
 -/
 

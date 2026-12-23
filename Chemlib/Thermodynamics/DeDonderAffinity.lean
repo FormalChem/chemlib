@@ -25,6 +25,17 @@ and local detailed balance in the Marcelin–De Donder form. Positivity and the
 equality conditions for entropy production follow from these assumptions.
 Coarse reaction coordinates may instead be constrained to move together, as in
 the ATP-driven example. There the second law constrains their combined power.
+
+## ModelAssumptions
+
+- **Premise structure**: Both rates, the gas constant and temperature are positive.
+- **Physical idealizations**: Local detailed balance sets affinity to RT times the log rate
+  ratio.
+- **Validity regime**: The rate argument applies to a reversible channel with both fluxes
+  present.
+- **Failure modes**: A vanishing reverse flux makes the physical log ratio undefined.
+- **Regime-independent results**: The network affinity identity follows from matrix
+  multiplication alone.
 -/
 
 namespace Chemlib.Thermodynamics.DeDonderAffinity

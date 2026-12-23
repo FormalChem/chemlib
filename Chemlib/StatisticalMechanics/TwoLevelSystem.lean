@@ -25,6 +25,13 @@ bath temperatures. For the isolated system we count the finite energy shell
 exactly and take the energy derivative of the continuous Shannon entropy
 profile in the thermodynamic description.
 
+- **Premise structure**: The spin count, level gap and Boltzmann constant are positive.
+- **Physical idealizations**: Independent spins share two nondegenerate levels.
+- **Validity regime**: The heat-capacity peak is studied at positive bath temperature.
+- **Failure modes**: Spin interactions can split states with the same excitation count.
+- **Regime-independent results**: The single-spin partition sum simplifies for any real gap and
+  inverse temperature.
+
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 3.
 -/
 

@@ -23,6 +23,13 @@ with the same positive frequency. Planck's reduced constant and Boltzmann's cons
 are positive. The canonical formulas apply at positive inverse temperature or positive
 absolute temperature. Volume and frequency are fixed in the temperature derivative.
 
+- **Premise structure**: The site count, frequency and both physical constants are positive.
+- **Physical idealizations**: Each site contributes three identical independent oscillators.
+- **Validity regime**: The canonical sums converge at positive inverse temperature.
+- **Failure modes**: A single frequency misses gapless acoustic excitations.
+- **Regime-independent results**: Counting occupations at fixed quantum number requires no bath
+  temperature.
+
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 3.
 -/
 

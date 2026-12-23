@@ -23,6 +23,17 @@ and s − 1 stable transition-state modes. The bath model uses equal collisional
 activation and deactivation coefficients at each energy.
 
 R. A. Marcus, J. Chem. Phys. 20 (1952), 359–364.
+
+## ModelAssumptions
+
+- **Premise structure**: Positive temperature, constants and barrier accompany two densities
+  with finite Boltzmann integrals.
+- **Physical idealizations**: Every crossing of the dividing surface leads to reaction.
+- **Validity regime**: Rapid energy redistribution supports statistical counting at fixed
+  energy.
+- **Failure modes**: Recrossing reduces transmission through the dividing surface.
+- **Regime-independent results**: The state integral vanishes at threshold for any transition-
+  state density.
 -/
 
 namespace Chemlib.Kinetics.RRKMRate

@@ -26,6 +26,17 @@ import Mathlib.Tactic.Ring
 The conversion is `p`, and `r` is the initial ratio of limiting to excess functional
 groups. The Schulz–Flory distributions use index `k` for a chain of length `k + 1`.
 The branching model describes tree-like clusters below the gel point.
+
+## ModelAssumptions
+
+- **Premise structure**: Conversion lies in [0, 1), with constant reactivity and zero
+  cyclization at every length.
+- **Physical idealizations**: Each successful intermolecular step extends a linear chain.
+- **Validity regime**: The geometric distribution applies when survival starts at one and
+  follows the stated recurrence.
+- **Failure modes**: Ring closure consumes functional groups without joining chains.
+- **Regime-independent results**: Setting the feed ratio to one recovers the balanced Carothers
+  formula algebraically.
 -/
 
 namespace Chemlib.PolymerAndSoftMatter.StepGrowth

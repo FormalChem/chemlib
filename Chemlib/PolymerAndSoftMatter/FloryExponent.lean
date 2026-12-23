@@ -19,6 +19,15 @@ The variational family uses a positive real dimension and a positive real segmen
 count, so that the same size law can be evaluated on integer chain lengths.
 
 Reference: P.-G. de Gennes, *Scaling Concepts in Polymer Physics* (1979), Ch. I.
+
+## ModelAssumptions
+
+- **Premise structure**: Thermal energy, segment length and excluded volume are positive.
+- **Physical idealizations**: Gaussian stretching competes with a mean-field pair repulsion.
+- **Validity regime**: The swollen chain has positive size, segment count and dimension.
+- **Failure modes**: In a poor solvent the effective pair interaction can become attractive.
+- **Regime-independent results**: Evaluating the exponent at dimension three gives 3/5 without
+  material parameters.
 -/
 
 namespace Chemlib.PolymerAndSoftMatter.FloryExponent
