@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 When only the folded and unfolded states are populated, the folded fraction is obtained from the
 normalisation of the two populations together with their Boltzmann ratio, so it equals the folding
 equilibrium constant divided by one plus that constant. Here `dG = G_F - G_U` is the folding free
-energy and `RT` is the thermal energy. Denaturant raises the folding free energy
+energy and `RT` is positive. The gas constant `R` is positive. Denaturant raises the free energy
 linearly, `dG = dG0 + m C` with positive slope `m`, so the folded fraction decreases strictly with
 denaturant concentration, the transition midpoint is where the folding free energy vanishes, and
 the slope of the folded fraction at the midpoint is minus the slope parameter divided by four times
@@ -85,29 +85,33 @@ theorem foldedFractionFromConstant_eq_population {pF pU K : ℝ} (hsum : pF + pU
   apply (eq_div_iff (left_ne_zero_of_mul_eq_one hnorm)).2
   linear_combination (1 + K) * hpop + K * hnorm
 
-private theorem foldedFraction_eq_sigmoid (dG RT : ℝ) :
+private theorem foldedFraction_eq_sigmoid (dG : ℝ) {RT : ℝ} (_hRT : 0 < RT) :
     foldedFraction dG RT = Real.sigmoid (-(dG / RT)) := by
   rw [← Real.sigmoid_mul_rexp_neg, Real.sigmoid_def]
   simp only [foldedFraction, foldedFractionFromConstant, equilibriumConstant, div_eq_mul_inv,
     mul_comm]
 
-theorem foldedFraction_pos (dG RT : ℝ) : 0 < foldedFraction dG RT := by
-  rw [foldedFraction_eq_sigmoid]
+/-- The folded population fraction is positive at positive thermal energy. -/
+theorem foldedFraction_pos (dG RT : ℝ) (hRT : 0 < RT) : 0 < foldedFraction dG RT := by
+  rw [foldedFraction_eq_sigmoid _ hRT]
   exact Real.sigmoid_pos _
 
-theorem foldedFraction_lt_one (dG RT : ℝ) : foldedFraction dG RT < 1 := by
-  rw [foldedFraction_eq_sigmoid]
+/-- A positive unfolded weight keeps the folded fraction below one. -/
+theorem foldedFraction_lt_one (dG RT : ℝ) (hRT : 0 < RT) : foldedFraction dG RT < 1 := by
+  rw [foldedFraction_eq_sigmoid _ hRT]
   exact Real.sigmoid_lt_one _
 
-theorem foldedFraction_complement (dG RT : ℝ) :
+/-- The two population fractions sum to one at positive thermal energy. -/
+theorem foldedFraction_complement (dG RT : ℝ) (_hRT : 0 < RT) :
     foldedFraction dG RT + unfoldedFraction dG RT = 1 := by
   unfold foldedFraction unfoldedFraction foldedFractionFromConstant equilibriumConstant
   rw [← add_div, add_comm (Real.exp _), div_self (by positivity)]
 
+/-- The folded fraction decreases strictly with folding free energy. -/
 theorem foldedFraction_strictAnti_freeEnergy {RT : ℝ} (hRT : 0 < RT) :
     StrictAnti (fun dG => foldedFraction dG RT) := by
   intro x y hxy
-  simp only [foldedFraction_eq_sigmoid]
+  simp only [foldedFraction_eq_sigmoid _ hRT]
   exact Real.sigmoid_strictMono (neg_lt_neg ((div_lt_div_iff_of_pos_right hRT).2 hxy))
 
 /-- Denaturant lowers the folded fraction: the derivative of the folding free energy in the
@@ -118,20 +122,23 @@ theorem foldedFraction_strictAnti_denaturant {dG0 m RT : ℝ} (hm : 0 < m) (hRT 
   exact foldedFraction_strictAnti_freeEnergy hRT
     (show dG0 + m * x < dG0 + m * y from add_lt_add_right (mul_lt_mul_of_pos_left hxy hm) _)
 
+/-- A nonzero slope gives zero folding free energy at the midpoint. -/
 theorem midpoint_eq_freeEnergy_zero {dG0 m : ℝ} (hm : m ≠ 0) :
     foldingFreeEnergy dG0 m (midpoint dG0 m) = 0 := by
   unfold foldingFreeEnergy midpoint
   field_simp
   ring
 
-theorem foldedFraction_at_midpoint {dG0 m RT : ℝ} (hm : m ≠ 0) (hRT : RT ≠ 0) :
+/-- At positive thermal energy half the population is folded at the midpoint. -/
+theorem foldedFraction_at_midpoint {dG0 m RT : ℝ} (hm : m ≠ 0) (hRT : 0 < RT) :
     foldedFraction (foldingFreeEnergy dG0 m (midpoint dG0 m)) RT = 1 / 2 := by
   have hzero : foldingFreeEnergy dG0 m (midpoint dG0 m) / RT = 0 := by
-    apply (div_eq_iff hRT).2
+    apply (div_eq_iff hRT.ne').2
     simpa using midpoint_eq_freeEnergy_zero hm
-  rw [foldedFraction_eq_sigmoid, hzero]
+  rw [foldedFraction_eq_sigmoid _ hRT, hzero]
   norm_num
 
+/-- The midpoint derivative is minus the denaturant slope divided by four times RT. -/
 theorem foldedFraction_slope_at_midpoint {dG0 m RT : ℝ} (hm : 0 < m) (hRT : 0 < RT) :
     HasDerivAt (fun C => foldedFraction (foldingFreeEnergy dG0 m C) RT) (midpointSlope m RT)
       (midpoint dG0 m) := by
@@ -140,7 +147,7 @@ theorem foldedFraction_slope_at_midpoint {dG0 m RT : ℝ} (hm : 0 < m) (hRT : 0 
     simpa [foldingFreeEnergy] using!
       ((((hasDerivAt_id c).const_mul m).const_add dG0).div_const RT).neg
   have hzero : foldingFreeEnergy dG0 m c = 0 := midpoint_eq_freeEnergy_zero hm.ne'
-  simp_rw [foldedFraction_eq_sigmoid]
+  simp_rw [foldedFraction_eq_sigmoid _ hRT]
   apply ((Real.hasDerivAt_sigmoid _).comp c harg).congr_deriv
   rw [hzero, zero_div, neg_zero, Real.sigmoid_zero]
   unfold midpointSlope
@@ -154,49 +161,49 @@ theorem meanEnergy_eq_unfolded_add_foldedExcess (pF pU EF EU : ℝ) (hsum : pF +
   unfold meanEnergy calorimetricEnthalpy
   linear_combination EU * hsum
 
+/-- The folded fraction tends to zero as the folding free energy tends to infinity. -/
 theorem foldedFraction_tendsto_zero {RT : ℝ} (hRT : 0 < RT) :
     Tendsto (fun dG => foldedFraction dG RT) atTop (nhds 0) := by
-  simp_rw [foldedFraction_eq_sigmoid]
+  simp_rw [foldedFraction_eq_sigmoid _ hRT]
   exact Real.tendsto_sigmoid_atBot.comp
     (tendsto_neg_atTop_atBot.comp ((tendsto_div_const_atTop_of_pos hRT).2 tendsto_id))
 
+/-- The folded fraction tends to one as the folding free energy tends to minus infinity. -/
 theorem foldedFraction_tendsto_one {RT : ℝ} (hRT : 0 < RT) :
     Tendsto (fun dG => foldedFraction dG RT) atBot (nhds 1) := by
-  simp_rw [foldedFraction_eq_sigmoid]
+  simp_rw [foldedFraction_eq_sigmoid _ hRT]
   exact Real.tendsto_sigmoid_atTop.comp
     (tendsto_neg_atBot_atTop.comp ((tendsto_div_const_atBot_of_pos hRT).2 tendsto_id))
 
 /-- Boltzmann populations of the two states give the folded-over-unfolded population ratio written
 as an exponential with the folding enthalpy over the gas constant as exponent coefficient. -/
-theorem equilibrium_eq_boltzmann_ratio {EF EU R b : ℝ} (hR : R ≠ 0) :
+theorem equilibrium_eq_boltzmann_ratio {EF EU R b : ℝ} (hR : 0 < R) :
     boltzmannRatio EF EU R b = Real.exp (-((EF - EU) / R) * b) := by
   rw [boltzmannRatio, ← Real.exp_sub]
   congr 1
-  field_simp [hR]
+  field_simp [hR.ne']
   ring
 
 /-- The logarithmic derivative of the folded-over-unfolded Boltzmann ratio with respect to the
 inverse temperature is minus the folding enthalpy over the gas constant. -/
-theorem vanTHoff_slope {EF EU R b : ℝ} :
+theorem vanTHoff_slope {EF EU R b : ℝ} (hR : 0 < R) :
     HasDerivAt (fun t => Real.log (boltzmannRatio EF EU R t)) (-((EF - EU) / R)) b := by
-  by_cases hR : R = 0
-  · simpa [hR, boltzmannRatio] using hasDerivAt_const b (0 : ℝ)
-  · simp_rw [equilibrium_eq_boltzmann_ratio hR, Real.log_exp]
-    simpa using (hasDerivAt_id b).const_mul (-((EF - EU) / R))
+  simp_rw [equilibrium_eq_boltzmann_ratio hR, Real.log_exp]
+  simpa using (hasDerivAt_id b).const_mul (-((EF - EU) / R))
 
-private theorem enthalpy_from_log_deriv {EF EU R : ℝ} (hR : R ≠ 0) (b : ℝ) :
+private theorem enthalpy_from_log_deriv {EF EU R : ℝ} (hR : 0 < R) (b : ℝ) :
     vanTHoffEnthalpy (deriv (fun t => Real.log (boltzmannRatio EF EU R t)) b) R =
       calorimetricEnthalpy EF EU := by
-  rw [vanTHoff_slope.deriv]
+  rw [(vanTHoff_slope hR).deriv]
   unfold vanTHoffEnthalpy calorimetricEnthalpy
   field_simp
 
 /-- Two-state consistency: the van 't Hoff enthalpy read off the temperature dependence of the
 population ratio of the same two-state model equals the calorimetric enthalpy, the folded-minus-
 unfolded endpoint difference. No identification of the two enthalpies is assumed. -/
-theorem vanTHoffEnthalpy_eq_calorimetric {EF EU R : ℝ} (hR : R ≠ 0) :
+theorem vanTHoffEnthalpy_eq_calorimetric {EF EU R : ℝ} (hR : 0 < R) :
     vanTHoffEnthalpy (-((EF - EU) / R)) R = calorimetricEnthalpy EF EU := by
-  simpa only [vanTHoff_slope.deriv] using enthalpy_from_log_deriv (EF := EF) (EU := EU) hR 1
+  simpa only [(vanTHoff_slope hR).deriv] using enthalpy_from_log_deriv (EF := EF) (EU := EU) hR 1
 
 end
 
