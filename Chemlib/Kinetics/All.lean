@@ -14,12 +14,14 @@ import Chemlib.Kinetics.DimensionalKinetics
 import Chemlib.Kinetics.EquilibriumFromKinetics
 import Chemlib.Kinetics.FirstOrderRateLaws
 import Chemlib.Kinetics.LindemannFalloff
+import Chemlib.Kinetics.LindemannTransientBounds
 import Chemlib.Kinetics.MassAction
 import Chemlib.Kinetics.Network
 import Chemlib.Kinetics.OpenStoichiometryBridge
 import Chemlib.Kinetics.RRKMRate
 import Chemlib.Kinetics.RelaxationStability
 import Chemlib.Kinetics.ReversibleFirstOrder
+import Chemlib.Kinetics.ReversibleInterface
 import Chemlib.Kinetics.StoichCore
 import Chemlib.Kinetics.StoichiometryBridge
 import Chemlib.Kinetics.TransitionStateTheory

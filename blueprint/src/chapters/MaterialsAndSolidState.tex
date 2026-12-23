@@ -1,0 +1,106 @@
+% Generated from chemlib metadata; domain: MaterialsAndSolidState
+\chapter{MaterialsAndSolidState}
+
+\section{Zero-temperature Fermi gas foundations and Fermi-Dirac tail moment}
+\label{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
+\lean{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.IdealGasAndEnsembles}
+\proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes}
+\noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
+
+\section{Classical equipartition and single-mode quantum oscillator foundations}
+\label{Chemlib.MaterialsAndSolidState.DulongPetitCore}
+\lean{Chemlib.MaterialsAndSolidState.DulongPetitCore}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.StatisticalMechanics.Equipartition}
+\proves{Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant}
+\noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).\par
+
+\section{Dimensionally typed Dulong-Petit, lattice, nucleation, Fermi, and thermal-wavelength laws}
+\label{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
+\lean{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Johnson-Mehl-Avrami-Kolmogorov transformation kinetics}
+\label{Chemlib.MaterialsAndSolidState.AvramiKinetics}
+\lean{Chemlib.MaterialsAndSolidState.AvramiKinetics}
+\leanok
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass}
+\proves{Chemlib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine}
+\noindent\textit{Primary literature:} M. Avrami, Kinetics of Phase Change. I General Theory, J. Chem. Phys. 7 (1939), 1103-1112, doi:10.1063/1.1750380.\par
+
+\section{Born-Lande lattice energy and bulk modulus}
+\label{Chemlib.MaterialsAndSolidState.BornLandeLattice}
+\lean{Chemlib.MaterialsAndSolidState.BornLandeLattice}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
+\proves{Chemlib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy}
+\noindent\textit{Primary literature:} Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 3.\par
+
+\section{Sommerfeld free electron gas}
+\label{Chemlib.MaterialsAndSolidState.SommerfeldGas}
+\lean{Chemlib.MaterialsAndSolidState.SommerfeldGas}
+\leanok
+\uses{Chemlib.MaterialsAndSolidState.SommerfeldGasCore,Chemlib.Thermodynamics.EquationOfStateInterface}
+\proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion}
+\noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
+
+\section{Wulff construction for equilibrium crystal shape}
+\label{Chemlib.MaterialsAndSolidState.WulffConstruction}
+\lean{Chemlib.MaterialsAndSolidState.WulffConstruction}
+\leanok
+\uses{Chemlib.Thermodynamics.GibbsDuhem}
+\proves{Chemlib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min}
+\noindent\textit{Primary literature:} Herring, Phys. Rev. 82 (1951), 87-93; Fonseca, Proc. R. Soc. Lond. A 447 (1994), 89-97.\par
+
+\section{Dulong-Petit law and its classical limit}
+\label{Chemlib.MaterialsAndSolidState.DulongPetit}
+\lean{Chemlib.MaterialsAndSolidState.DulongPetit}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.DulongPetitCore}
+\proves{Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one}
+\noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).\par
+
+\section{Einstein model of lattice heat capacity}
+\label{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity}
+\lean{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
+\proves{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq}
+\noindent\textit{Primary literature:} A. Einstein, Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Warme, Ann. Phys. 327 (1907), 180-190.\par
+
+\section{Classical nucleation theory and the critical nucleus}
+\label{Chemlib.MaterialsAndSolidState.ClassicalNucleation}
+\lean{Chemlib.MaterialsAndSolidState.ClassicalNucleation}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.AvramiKinetics,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
+\proves{Chemlib.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max}
+\noindent\textit{Primary literature:} K. F. Kelton and A. L. Greer, *Nucleation in Condensed Matter* (2010), Ch. 2.\par
+
+\section{Madelung sums and ionic lattice stability}
+\label{Chemlib.MaterialsAndSolidState.MadelungLattice}
+\lean{Chemlib.MaterialsAndSolidState.MadelungLattice}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.BornLandeLattice,Chemlib.Meta.SimpSets}
+\proves{Chemlib.MaterialsAndSolidState.MadelungLattice.bornLande_lattice_analysis}
+\noindent\textit{Primary literature:} Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 3; Borwein, Borwein and Taylor, 1985, doi:10.1063/1.526675.\par
+
+\section{Debye temperature scaling, monotonicity and sound-velocity bounds in solids}
+\label{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity}
+\lean{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity}
+\leanok
+\uses{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity,Chemlib.StatisticalMechanics.DebyeModel}
+\proves{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states}
+\noindent\textit{Primary literature:} Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.\par
+
+\section{Gruneisen relation between thermal expansion and heat capacity}
+\label{Chemlib.MaterialsAndSolidState.GruneisenExpansion}
+\lean{Chemlib.MaterialsAndSolidState.GruneisenExpansion}
+\leanok
+\uses{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity,Chemlib.Thermodynamics.HeatCapacityRelations}
+\proves{Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula}
+\noindent\textit{Primary literature:} Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.\par

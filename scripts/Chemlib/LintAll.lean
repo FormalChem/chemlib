@@ -25,6 +25,9 @@ import Chemlib.Biochemistry.ProtonMotiveForce
 import Chemlib.Biochemistry.TwoStateProteinFolding
 import Chemlib.Biochemistry.WymanLinkage
 import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
+import Chemlib.Bridges.All
+import Chemlib.Bridges.DimensionalCrossDomain
+import Chemlib.Bridges.ThermodynamicCrossDomain
 import Chemlib.ChemicalEngineering.All
 import Chemlib.ChemicalEngineering.BubbleDewPoint
 import Chemlib.ChemicalEngineering.ConsecutiveReactions
@@ -85,6 +88,7 @@ import Chemlib.Electrochemistry.LiquidJunction
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.NernstPlanck
+import Chemlib.Electrochemistry.NernstQuantityBridge
 import Chemlib.Electrochemistry.RotatingDisk
 import Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
 import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
@@ -116,10 +120,13 @@ import Chemlib.Foundations.DimensionalLaws
 import Chemlib.Foundations.Farkas
 import Chemlib.Foundations.JensenConvexity
 import Chemlib.Foundations.LatticeClosureIteration
+import Chemlib.Foundations.LinearTransportInterface
 import Chemlib.Foundations.MatrixTree
 import Chemlib.Foundations.MotzkinTransposition
 import Chemlib.Foundations.PerronFrobenius
 import Chemlib.Foundations.Premises
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.Foundations.StoichiometricSystemInterface
 import Chemlib.Foundations.Stoichiometry
 import Chemlib.Foundations.UnitSystems
 import Chemlib.Foundations.Units
@@ -135,12 +142,14 @@ import Chemlib.Kinetics.DimensionalKinetics
 import Chemlib.Kinetics.EquilibriumFromKinetics
 import Chemlib.Kinetics.FirstOrderRateLaws
 import Chemlib.Kinetics.LindemannFalloff
+import Chemlib.Kinetics.LindemannTransientBounds
 import Chemlib.Kinetics.MassAction
 import Chemlib.Kinetics.Network
 import Chemlib.Kinetics.OpenStoichiometryBridge
 import Chemlib.Kinetics.RRKMRate
 import Chemlib.Kinetics.RelaxationStability
 import Chemlib.Kinetics.ReversibleFirstOrder
+import Chemlib.Kinetics.ReversibleInterface
 import Chemlib.Kinetics.StoichCore
 import Chemlib.Kinetics.StoichiometryBridge
 import Chemlib.Kinetics.TransitionStateTheory
@@ -213,6 +222,10 @@ import Chemlib.QuantumChemistry.ElectronicStructureCore
 import Chemlib.QuantumChemistry.GaussianIntegrals
 import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 import Chemlib.QuantumChemistry.KramersDegeneracy
+import Chemlib.QuantumChemistry.Operators.BoundedEvolution
+import Chemlib.QuantumChemistry.Operators.Rayleigh
+import Chemlib.QuantumChemistry.Operators.Symmetric
+import Chemlib.QuantumChemistry.Operators.Uncertainty
 import Chemlib.QuantumChemistry.PerturbationSeries
 import Chemlib.QuantumChemistry.SlaterDeterminant
 import Chemlib.QuantumChemistry.SpinHalf
@@ -226,6 +239,7 @@ import Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
 import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
 import Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
 import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 import Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
 import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
@@ -238,6 +252,7 @@ import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
 import Chemlib.StatisticalMechanics.BrownianLangevin
 import Chemlib.StatisticalMechanics.CanonicalInterface
+import Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
 import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 import Chemlib.StatisticalMechanics.DebyeModel
@@ -270,6 +285,7 @@ import Chemlib.Structure.DegreeSequences
 import Chemlib.Structure.MolecularCore
 import Chemlib.Structure.MolecularGraph
 import Chemlib.Structure.PointGroupOperations
+import Chemlib.Structure.PointGroupRepresentation
 import Chemlib.Structure.PolyaEnumeration
 import Chemlib.Structure.SachsTheorem
 import Chemlib.Structure.SachsTheoremCore
@@ -307,6 +323,7 @@ import Chemlib.Thermodynamics.DimensionalThermodynamics
 import Chemlib.Thermodynamics.EntropyProduction
 import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.EquationOfStateInterface
+import Chemlib.Thermodynamics.EquationOfStateQuantity
 import Chemlib.Thermodynamics.FirstLawCycle
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
@@ -318,6 +335,8 @@ import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.Thermodynamics.LeverRule
 import Chemlib.Thermodynamics.LiebYngvason
 import Chemlib.Thermodynamics.MaxwellRelations
+import Chemlib.Thermodynamics.NonidealOpenThermodynamics
+import Chemlib.Thermodynamics.NonidealSolution
 import Chemlib.Thermodynamics.OpenThermodynamics
 import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.StoichiometryBridge

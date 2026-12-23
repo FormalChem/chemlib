@@ -1,0 +1,95 @@
+% Generated from chemlib metadata; domain: AnalyticalChemistry
+\chapter{AnalyticalChemistry}
+
+\section{Dimensionally typed absorbance, retention-time, plate-height, coulometric, and indicator-voltage laws}
+\label{Chemlib.AnalyticalChemistry.DimensionalAnalytical}
+\lean{Chemlib.AnalyticalChemistry.DimensionalAnalytical}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Monoprotic aqueous charge balance, Henderson–Hasselbalch and Van Slyke buffer capacity}
+\label{Chemlib.AnalyticalChemistry.AcidBase}
+\lean{Chemlib.AnalyticalChemistry.AcidBase}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.SimpSets}
+\proves{Chemlib.AnalyticalChemistry.AcidBase.henderson_hasselbalch}
+\noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).\par
+
+\section{van Deemter optimal mobile-phase velocity and Purnell chromatographic resolution}
+\label{Chemlib.AnalyticalChemistry.Chromatography}
+\lean{Chemlib.AnalyticalChemistry.Chromatography}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\proves{Chemlib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin}
+\noindent\textit{Primary literature:} van Deemter, Zuiderweg and Klinkenberg, Chem. Eng. Sci. 5 (1956), 271-289; Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).\par
+
+\section{Solubility product equilibria, general common-ion convexity and selective precipitation criteria}
+\label{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation}
+\lean{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.SimpSets}
+\proves{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique}
+\noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 9.\par
+
+\section{Statistical comparison of analytical methods: bias, precision and outliers}
+\label{Chemlib.AnalyticalChemistry.MethodValidationStatistics}
+\lean{Chemlib.AnalyticalChemistry.MethodValidationStatistics}
+\leanok
+\proves{Chemlib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance}
+\noindent\textit{Primary literature:} Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Chs. 3–4\par
+
+\section{Weighted least squares for heteroscedastic calibration}
+\label{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression}
+\lean{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression}
+\leanok
+\proves{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.gaussMarkov}
+\noindent\textit{Primary literature:} Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Ch. 5\par
+
+\section{Complexometric and redox titration feasibility}
+\label{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
+\lean{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration.conversion_target_iff}
+\noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 17-20.\par
+
+\section{Solvent extraction, distribution ratios and multiple-stage extraction}
+\label{Chemlib.AnalyticalChemistry.SolventExtractionDistribution}
+\lean{Chemlib.AnalyticalChemistry.SolventExtractionDistribution}
+\leanok
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\proves{Chemlib.AnalyticalChemistry.SolventExtractionDistribution.single_extracted_fraction}
+\noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 30.\par
+
+\section{Fourier-transform instrumentation: sampling, resolution and apodization}
+\label{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation}
+\lean{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation.fellgett_detector_snr}
+\noindent\textit{Primary literature:} Griffiths and de Haseth, Fourier Transform Infrared Spectrometry, 2nd ed. (2007), Ch. 2-3.\par
+
+\section{Detection limits and figures of merit for a linear calibration}
+\label{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit}
+\lean{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors}
+\noindent\textit{Primary literature:} Ingle and Crouch, Spectrochemical Analysis (1988), Chapter 5.\par
+
+\section{Kinetic methods of analysis: initial-rate and fixed-time determinations}
+\label{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis}
+\lean{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
+\proves{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.concentration_eq_exp}
+\noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 33.\par
+
+\section{Statistical quality control charts for analytical measurement}
+\label{Chemlib.AnalyticalChemistry.QualityControlCharts}
+\lean{Chemlib.AnalyticalChemistry.QualityControlCharts}
+\leanok
+\proves{Chemlib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits}
+\noindent\textit{Primary literature:} Montgomery, Introduction to Statistical Quality Control\par

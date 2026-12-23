@@ -159,7 +159,7 @@ def check_barrel(domain_dir):
 
 def check_barrels():
     dirs = domain_dirs()
-    require(len(dirs) == 21, f"expected 21 domain barrels, found {len(dirs)}")
+    require(len(dirs) == 22, f"expected 22 domain barrels, found {len(dirs)}")
     for domain_dir in dirs:
         check_barrel(domain_dir)
     root = Path("Chemlib.lean")

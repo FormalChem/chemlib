@@ -30,7 +30,7 @@ import Chemlib.Kinetics.All
 import Chemlib.Meta.All
 ```
 
-The twenty-one barrels are:
+The twenty-two barrels are:
 
 | Import | Scope |
 | --- | --- |
@@ -156,7 +156,7 @@ example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapaci
 The `v0.23.0` architecture completion adds 22 modules: four pure typeclass
 interfaces, six split `*Core` modules, and twelve domain `Quantity` dimensional
 modules. The pure interfaces are decoupled from concrete carriers and are adopted
-across 60 modules with 105 generic theorems.
+across 65 modules with 140 generic theorems.
 
 | Pure interface | Scope |
 | --- | --- |
@@ -376,12 +376,11 @@ The Electrochemistry count includes the ten-module `TafelIdentifiability` packag
 Foundations count includes `DimensionalLaws`, which the `Foundations.All` barrel
 omits, and `DimensionalChemistry`, which the barrel imports. Domain counts include
 the pure `*Interface` modules, split `*Core` modules, and domain `Quantity`
-dimensional modules; the library has 327 Lean 4 modules in total (306 non-barrel modules and 21 `All.lean` barrels) with no file over
-800 lines.
+dimensional modules; the library has 347 Lean 4 modules in total (324 non-barrel modules, 22 domain `All.lean` barrels, and `Chemlib.lean`) with no file over 800 lines.
 
 ## 6. Compiled tutorials
 
-The `Examples/` directory holds ten self-contained tutorials. Each compiles against
+The `Examples/` directory holds fourteen self-contained tutorials. Each compiles against
 the library and demonstrates a usage pattern end to end.
 
 | Tutorial | Theme |

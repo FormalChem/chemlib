@@ -20,7 +20,13 @@ CLASSES = {
     "CanonicalEnsemble": "canonical_modules",
     "ActivatedRateLaw": "activated_modules",
     "AdsorptionIsotherm": "isotherm_modules",
+    "StoichiometricSystem": "stoichiometric_modules",
+    "LinearTransportLaw": "transport_modules",
+    "ReversibleInterface": "reversible_modules",
 }
+# Scalar and coupled laws share one interface module and one coverage metric.
+FAMILY = {name: name for name in CLASSES}
+FAMILY["LinearFluxLaw"] = "LinearTransportLaw"
 MINIMUM = {
     "eos_modules": 8, "canonical_modules": 10, "activated_modules": 12,
     "isotherm_modules": 10, "total_typeclass_modules": 40,
@@ -43,7 +49,7 @@ COMMAND = re.compile(
 BINDER = re.compile(r"[(\{]\s*([\w'\s]+?)\s*:\s*([^(){}]+)[)}]")
 CLASS_BINDER = re.compile(
     r"\[\s*(?:(\w+'*)\s*:\s*)?(?:[\w']+\.)*("
-    + "|".join(CLASSES) + r")\b([^\]]*)\]"
+    + "|".join(FAMILY) + r")\b([^\]]*)\]"
 )
 QUANTITY = re.compile(r"\bQuantity\b")
 TOOLS = re.compile(r"\b(?:dim_eq|positivity|chemlib_simp|UnitScale|toUnits)\b")
@@ -114,7 +120,10 @@ def declarations(code):
             for scope in scopes:
                 for variables in scope:
                     for binder in CLASS_BINDER.finditer(variables):
-                        if binder[1] in used or used.intersection(WORDS.findall(binder[3])):
+                        # The first argument is the model. Sharing a species or
+                        # reaction index alone does not use its class instance.
+                        model = WORDS.search(binder[3])
+                        if binder[1] in used or (model and model[0] in used):
                             active.append(binder[0])
             yield command, text, sig + " " + " ".join(active)
 
@@ -160,9 +169,22 @@ def measure():
         "domain_quantity_with_dim_tactic": 0, "chemlib_simp_modules": 0,
         "chemlib_simp_rules": 0, "dim_eq_modules": 0, "classes": {},
     }
-    definitions = {cls: set() for cls in CLASSES}
-    instances = {cls: [] for cls in CLASSES}
-    generic = {cls: {} for cls in CLASSES}
+    # An island has no direct consumer outside the barrels. Count imports
+    # only when both endpoints are library sources, never facades or Mathlib.
+    edges = {(src, dst) for src in sources for dst in imports[src] if dst in sources}
+    cross_domain = {(src, dst) for src, dst in edges if src.split(".")[1] != dst.split(".")[1]}
+    imported = {dst for _, dst in edges}
+    islands = sorted(sources.keys() - imported)
+    metrics.update(
+        cross_domain_import_edges=len(cross_domain),
+        cross_domain_modules=len({m for edge in cross_domain for m in edge}),
+        modules_with_consumers=len(imported), island_count=len(islands),
+        island_modules=islands,
+        isolated_modules=sorted(set(islands) - {src for src, _ in edges}),
+    )
+    definitions = {cls: set() for cls in FAMILY}
+    instances = {cls: [] for cls in FAMILY}
+    generic = {cls: {} for cls in FAMILY}
     references, owners, domains = {}, {}, set()
     for module, code in sources.items():
         metrics["bare_mathlib_tactic"] += len(re.findall(
@@ -177,13 +199,13 @@ def measure():
             if name and kind != "example":
                 owners.setdefault(name, set()).add(module)
             rules += bool(SIMP.search(cmd["attrs"]))
-            if kind == "class" and name in CLASSES:
+            if kind == "class" and name in FAMILY:
                 definitions[name].add(module)
             if kind == "instance":
                 # A class in a parameter is not the result of the instance.
                 result = signature(text, result_type=True)
                 match = re.match(r"(?:[\w']+\.)*(\w+)\b", result)
-                if match and match[1] in CLASSES:
+                if match and match[1] in FAMILY:
                     instances[match[1]].append(module)
             if public and kind in ("theorem", "lemma"):
                 for binder in CLASS_BINDER.finditer(sig):
@@ -220,7 +242,17 @@ def measure():
     metrics["quantity_domains"] = sorted(domains)
     visible = {m: reachable(m, imports) for m in sources}
     all_modules, all_theorems = set(), set()
+    metrics["class_details"] = {
+        name: {"instances": len(instances[name]), "generic_theorems": len(generic[name])}
+        for name in FAMILY
+    }
     for cls, key in CLASSES.items():
+        members = [name for name, family in FAMILY.items() if family == cls]
+        for name in members:
+            if name != cls:
+                definitions[cls].update(definitions[name])
+                instances[cls].extend(instances[name])
+                generic[cls].update(generic[name])
         facades = {m for m in sources
                    if imports[m] & definitions[cls]
                    and (m.endswith("Class") or m.endswith("System"))}
@@ -270,6 +302,10 @@ def markdown(metrics):
     print("| Metric | Count |\n|---|---:|")
     labels = {
         "non_barrel_modules": "Non-barrel modules",
+        "cross_domain_import_edges": "Direct cross-domain imports",
+        "cross_domain_modules": "Modules participating in cross-domain imports",
+        "modules_with_consumers": "Modules imported by non-barrel modules",
+        "island_count": "Modules without non-barrel consumers",
         "files_over_800": "Files over 800 lines",
         "bare_mathlib_tactic": "Bare `import Mathlib.Tactic` lines",
         "import_premises": "Modules importing Premises",
@@ -292,6 +328,7 @@ def markdown(metrics):
     print("|---|---:|---:|---:|---:|---:|")
     for cls, row in metrics["classes"].items():
         print(f"| {cls} | " + " | ".join(map(str, row.values())) + " |")
+    print("\nLinearTransportLaw includes LinearFluxLaw.")
     print("\nTotals count distinct modules and declarations across classes.")
     print("\nPremises structures include " + ", ".join(metrics["premises_structures"]) + ".")
     if metrics["quantity_domains"]:

@@ -13,6 +13,10 @@ import Chemlib.QuantumChemistry.ElectronicStructureCore
 import Chemlib.QuantumChemistry.GaussianIntegrals
 import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 import Chemlib.QuantumChemistry.KramersDegeneracy
+import Chemlib.QuantumChemistry.Operators.BoundedEvolution
+import Chemlib.QuantumChemistry.Operators.Rayleigh
+import Chemlib.QuantumChemistry.Operators.Symmetric
+import Chemlib.QuantumChemistry.Operators.Uncertainty
 import Chemlib.QuantumChemistry.PerturbationSeries
 import Chemlib.QuantumChemistry.SlaterDeterminant
 import Chemlib.QuantumChemistry.SpinHalf

@@ -1,0 +1,81 @@
+% Generated from chemlib metadata; domain: Composition
+\chapter{Composition}
+
+\section{Linear signal-flow relations, feedback axioms, and realization core}
+\label{Chemlib.Composition.SignalFlowGraphsCore}
+\lean{Chemlib.Composition.SignalFlowGraphsCore}
+\leanok
+\uses{Chemlib.Composition.WiringDiagrams}
+\proves{Chemlib.Composition.SignalFlowGraphs.mem_ofMatrix}
+\noindent\textit{Primary literature:} J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories 30 (2015), 836-881\par
+
+\section{Decorated cospan reaction networks and boundary-preserving isomorphism core}
+\label{Chemlib.Composition.SymmetricMonoidalNetworksCore}
+\lean{Chemlib.Composition.SymmetricMonoidalNetworksCore}
+\leanok
+\uses{Chemlib.Composition.OpenNetworks}
+\proves{Chemlib.Composition.SymmetricMonoidalNetworks.ofNetwork_iso}
+\noindent\textit{Primary literature:} J. C. Baez and B. S. Pollard, A compositional framework for reaction networks, Rev. Math. Phys. 29 (2017), 1750028.\par
+
+\section{Stoichiometry as a monoid homomorphism on free commutative monoids}
+\label{Chemlib.Composition.StoichiometricMonoid}
+\lean{Chemlib.Composition.StoichiometricMonoid}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry}
+\proves{Chemlib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2.\par
+
+\section{Petri net semantics for reaction networks: markings and firing}
+\label{Chemlib.Composition.PetriNet}
+\lean{Chemlib.Composition.PetriNet}
+\leanok
+\uses{Chemlib.Kinetics.Network}
+\proves{Chemlib.Composition.PetriNet.fires_stateEquation}
+\noindent\textit{Primary literature:} Murata, Petri nets: Properties, analysis and applications, Proc. IEEE 77 (1989), 541-580.\par
+
+\section{Finite parallel relational wiring diagrams and operadic substitution}
+\label{Chemlib.Composition.WiringDiagrams}
+\lean{Chemlib.Composition.WiringDiagrams}
+\leanok
+\proves{Chemlib.Composition.WiringDiagrams.substitute_assoc}
+\noindent\textit{Primary literature:} Mac Lane, Categories for the Working Mathematician, 2nd ed. (1998).\par
+
+\section{Finite open reaction networks with injective boundary maps}
+\label{Chemlib.Composition.OpenNetworks}
+\lean{Chemlib.Composition.OpenNetworks}
+\leanok
+\uses{Chemlib.Composition.StoichiometricMonoid}
+\proves{Chemlib.Composition.OpenNetworks.compose_assoc}
+\noindent\textit{Primary literature:} J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.\par
+
+\section{Place invariants and conserved species pools}
+\label{Chemlib.Composition.PlaceInvariants}
+\lean{Chemlib.Composition.PlaceInvariants}
+\leanok
+\uses{Chemlib.Composition.PetriNet}
+\proves{Chemlib.Composition.PlaceInvariants.isLeftKernel_iff_conserved}
+\noindent\textit{Primary literature:} T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.\par
+
+\section{Symmetric monoidal category of open reaction networks}
+\label{Chemlib.Composition.SymmetricMonoidalNetworks}
+\lean{Chemlib.Composition.SymmetricMonoidalNetworks}
+\leanok
+\uses{Chemlib.Composition.SymmetricMonoidalNetworksCore}
+\proves{Chemlib.Composition.SymmetricMonoidalNetworks.pentagon}
+\noindent\textit{Primary literature:} J. C. Baez and B. S. Pollard, A compositional framework for reaction networks, Rev. Math. Phys. 29 (2017), 1750028.\par
+
+\section{Signal flow graphs and the categories-in-control framework}
+\label{Chemlib.Composition.SignalFlowGraphs}
+\lean{Chemlib.Composition.SignalFlowGraphs}
+\leanok
+\uses{Chemlib.Composition.SignalFlowGraphsCore}
+\proves{Chemlib.Composition.SignalFlowGraphs.arity_strict}
+\noindent\textit{Primary literature:} J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories 30 (2015), 836-881\par
+
+\section{State equation and T-invariants of a Petri net}
+\label{Chemlib.Composition.TInvariants}
+\lean{Chemlib.Composition.TInvariants}
+\leanok
+\uses{Chemlib.Composition.PetriNet}
+\proves{Chemlib.Composition.TInvariants.stateEquation}
+\noindent\textit{Primary literature:} T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.\par

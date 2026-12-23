@@ -1,0 +1,71 @@
+% Generated from chemlib metadata; domain: Dynamics
+\chapter{Dynamics}
+
+\section{Forward trajectories and convergence}
+\label{Chemlib.Dynamics.Flow}
+\lean{Chemlib.Dynamics.Flow}
+\leanok
+\uses{Chemlib.Kinetics.MassAction,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Dynamics.isGlobalForwardSolution_iff_ici}
+\noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013).\par
+
+\section{Nagumo tangent condition and positive invariance of regions}
+\label{Chemlib.Dynamics.NagumoTangency}
+\lean{Chemlib.Dynamics.NagumoTangency}
+\leanok
+\proves{Chemlib.Dynamics.NagumoTangency.invariant_iff_boundary_tangent}
+\noindent\textit{Primary literature:} Khalil, Nonlinear Systems, 3rd ed. (2002), Ch. 4; Nagumo, Proc. Phys.-Math. Soc. Japan 24 (1942), 551-559.\par
+
+\section{Logistic growth: exact solution, equilibria and stability}
+\label{Chemlib.Dynamics.LogisticGrowth}
+\lean{Chemlib.Dynamics.LogisticGrowth}
+\leanok
+\proves{Chemlib.Dynamics.LogisticGrowth.logisticODE_unique}
+\noindent\textit{Primary literature:} Verhulst, Corresp. Math. Phys. 10 (1838), 113-121; Strogatz, Nonlinear Dynamics and Chaos, 2nd ed. (2015), Ch. 2.\par
+
+\section{First integrals and conservative planar systems}
+\label{Chemlib.Dynamics.FirstIntegrals}
+\lean{Chemlib.Dynamics.FirstIntegrals}
+\leanok
+\proves{Chemlib.Dynamics.FirstIntegrals.firstIntegral_constant}
+\noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013).\par
+
+\section{Linear systems, matrix exponential and stability trichotomy}
+\label{Chemlib.Dynamics.LinearSystems}
+\lean{Chemlib.Dynamics.LinearSystems}
+\leanok
+\uses{Chemlib.Dynamics.Flow}
+\proves{Chemlib.Dynamics.LinearSystems.solution_eq_exponential}
+\noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013); Perko, Differential Equations and Dynamical Systems, 3rd ed. (2001).\par
+
+\section{Classification of equilibria in scalar autonomous flows}
+\label{Chemlib.Dynamics.ScalarFlows}
+\lean{Chemlib.Dynamics.ScalarFlows}
+\leanok
+\uses{Chemlib.Dynamics.Flow}
+\proves{Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg}
+\noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.\par
+
+\section{Detailed balance and convergence of continuous-time Markov chains}
+\label{Chemlib.Dynamics.DetailedBalance}
+\lean{Chemlib.Dynamics.DetailedBalance}
+\leanok
+\uses{Chemlib.Dynamics.LinearSystems,Chemlib.Foundations.PerronFrobenius}
+\proves{Chemlib.Dynamics.DetailedBalance.transition_tendsto}
+\noindent\textit{Primary literature:} Anderson and Kurtz, Stochastic Analysis of Biochemical Systems (2015), Ch. 2.\par
+
+\section{Bendixson-Dulac negative criterion for planar flows}
+\label{Chemlib.Dynamics.BendixsonDulac}
+\lean{Chemlib.Dynamics.BendixsonDulac}
+\leanok
+\uses{Chemlib.Dynamics.FirstIntegrals}
+\proves{Chemlib.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit}
+\noindent\textit{Primary literature:} I. Bendixson, Acta Mathematica 24 (1901), 1-88; H. Dulac, C. R. Acad. Sci. 204 (1937), 1703-1706\par
+
+\section{Lyapunov functions and the LaSalle invariance principle}
+\label{Chemlib.Dynamics.LaSalle}
+\lean{Chemlib.Dynamics.LaSalle}
+\leanok
+\uses{Chemlib.Dynamics.LinearSystems}
+\proves{Chemlib.Dynamics.LaSalle.laSalle_invariance}
+\noindent\textit{Primary literature:} J. P. LaSalle, Proc. Natl. Acad. Sci. USA 46 (1960), 363–365; H. K. Khalil, Nonlinear Systems (3rd ed., 2002), Ch. 4\par

@@ -16,6 +16,7 @@ import Chemlib.Thermodynamics.DimensionalThermodynamics
 import Chemlib.Thermodynamics.EntropyProduction
 import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.EquationOfStateInterface
+import Chemlib.Thermodynamics.EquationOfStateQuantity
 import Chemlib.Thermodynamics.FirstLawCycle
 import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.GibbsHelmholtz
@@ -27,6 +28,8 @@ import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.Thermodynamics.LeverRule
 import Chemlib.Thermodynamics.LiebYngvason
 import Chemlib.Thermodynamics.MaxwellRelations
+import Chemlib.Thermodynamics.NonidealOpenThermodynamics
+import Chemlib.Thermodynamics.NonidealSolution
 import Chemlib.Thermodynamics.OpenThermodynamics
 import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.StoichiometryBridge

@@ -1,0 +1,145 @@
+% Generated from chemlib metadata; domain: SurfaceAndCatalysis
+\chapter{SurfaceAndCatalysis}
+
+\section{Adsorption isotherms and vacancy bounds}
+\label{Chemlib.SurfaceAndCatalysis.IsothermClass}
+\lean{Chemlib.SurfaceAndCatalysis.IsothermClass}
+\leanok
+\uses{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir,Chemlib.SurfaceAndCatalysis.IsothermInterface,Chemlib.SurfaceAndCatalysis.TemkinIsotherm}
+\proves{Chemlib.SurfaceAndCatalysis.IsothermClass.LangmuirSite.occupancyOdds_eq}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Pure AdsorptionIsotherm typeclass interface and generic coverage laws}
+\label{Chemlib.SurfaceAndCatalysis.IsothermInterface}
+\lean{Chemlib.SurfaceAndCatalysis.IsothermInterface}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.SimpSets}
+\proves{Chemlib.SurfaceAndCatalysis.IsothermClass.vacancy_nonneg}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Dimensionally typed turnover frequency, Langmuir exposure, surface energy, BET, and impingement laws}
+\label{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis}
+\lean{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Surface coverage simplices}
+\label{Chemlib.SurfaceAndCatalysis.Simplex}
+\lean{Chemlib.SurfaceAndCatalysis.Simplex}
+\leanok
+\proves{Chemlib.SurfaceAndCatalysis.withVacancy_closed_iff}
+\noindent\textit{Primary literature:} Boyd and Vandenberghe, Convex Optimization (2004), Ch. 2.\par
+
+\section{Langmuir adsorption isotherm, concavity, Lineweaver-Burk linearization and capacity recovery}
+\label{Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\lean{Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\leanok
+\uses{Chemlib.Dynamics.ScalarFlows,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.SurfaceAndCatalysis.IsothermInterface}
+\proves{Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance}
+\noindent\textit{Primary literature:} Langmuir, J. Am. Chem. Soc. 38 (1916), 2221-2295; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Steady-state catalytic cycles and detailed balance}
+\label{Chemlib.SurfaceAndCatalysis.CatalyticCycle}
+\lean{Chemlib.SurfaceAndCatalysis.CatalyticCycle}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.MassAction}
+\proves{Chemlib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_formula}
+\noindent\textit{Primary literature:} I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5.\par
+
+\section{Eley-Rideal kinetics between adsorbed and gas-phase species}
+\label{Chemlib.SurfaceAndCatalysis.EleyRideal}
+\lean{Chemlib.SurfaceAndCatalysis.EleyRideal}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.Occupancy}
+\proves{Chemlib.SurfaceAndCatalysis.EleyRideal.rate_of_siteEquilibrium}
+\noindent\textit{Primary literature:} G. C. Bond, Catalysis by Metals (1962), Academic Press, Ch. 3.\par
+
+\section{Mars-van Krevelen lattice-oxygen redox kinetics}
+\label{Chemlib.SurfaceAndCatalysis.MarsVanKrevelen}
+\lean{Chemlib.SurfaceAndCatalysis.MarsVanKrevelen}
+\leanok
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass}
+\proves{Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.steady_flux_law}
+\noindent\textit{Primary literature:} Mars and van Krevelen, Chem. Eng. Sci. 3 (1954), 41-59; Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).\par
+
+\section{Metal dispersion and crystallite size}
+\label{Chemlib.SurfaceAndCatalysis.MetalDispersion}
+\lean{Chemlib.SurfaceAndCatalysis.MetalDispersion}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\proves{Chemlib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq}
+\noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Satterfield, Heterogeneous Catalysis in Industrial Practice, 2nd ed. (1991).\par
+
+\section{Temkin isotherm for energetically heterogeneous surfaces}
+\label{Chemlib.SurfaceAndCatalysis.TemkinIsotherm}
+\lean{Chemlib.SurfaceAndCatalysis.TemkinIsotherm}
+\leanok
+\uses{Chemlib.SurfaceAndCatalysis.IsothermInterface,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\proves{Chemlib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_eq_logRatio}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Somorjai and Li, Introduction to Surface Chemistry and Catalysis, 2nd ed. (2010).\par
+
+\section{Eyring transition-state theory rate expression}
+\label{Chemlib.SurfaceAndCatalysis.EyringTST}
+\lean{Chemlib.SurfaceAndCatalysis.EyringTST}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.TransitionStateTheory,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.VariationalPrinciple,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
+\proves{Chemlib.SurfaceAndCatalysis.EyringTST.eyring_gibbs}
+\noindent\textit{Primary literature:} Eyring, J. Chem. Phys. 3 (1935), 107-115; Evans and Polanyi, Trans. Faraday Soc. 31 (1935), 875-894.\par
+
+\section{Fowler-Guggenheim mean-field lattice-gas isotherm}
+\label{Chemlib.SurfaceAndCatalysis.FowlerGuggenheim}
+\lean{Chemlib.SurfaceAndCatalysis.FowlerGuggenheim}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\proves{Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff}
+\noindent\textit{Primary literature:} Fowler and Guggenheim, Statistical Thermodynamics (1939); Hill, An Introduction to Statistical Thermodynamics (1960).\par
+
+\section{Competitive Langmuir adsorption and separation selectivity}
+\label{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
+\lean{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
+\leanok
+\uses{Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\proves{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.normalizedSelectivity_eq_henryRatio}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).\par
+
+\section{Apparent catalytic activation energy and temperature sensitivity ratios}
+\label{Chemlib.SurfaceAndCatalysis.ArrheniusLaw}
+\lean{Chemlib.SurfaceAndCatalysis.ArrheniusLaw}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.ArrheniusLaw,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\proves{Chemlib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq}
+\noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Laidler, Chemical Kinetics, 3rd ed. (1987).\par
+
+\section{Adsorption-desorption relaxation kinetics}
+\label{Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation}
+\lean{Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation}
+\leanok
+\uses{Chemlib.Dynamics.Flow,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\proves{Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula}
+\noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 2\par
+
+\section{Surface diffusion as a random walk}
+\label{Chemlib.SurfaceAndCatalysis.SurfaceDiffusion}
+\lean{Chemlib.SurfaceAndCatalysis.SurfaceDiffusion}
+\leanok
+\uses{Chemlib.SurfaceAndCatalysis.ArrheniusLaw}
+\proves{Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.einstein_limit}
+\noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3\par
+
+\section{Thermal desorption peak analysis}
+\label{Chemlib.SurfaceAndCatalysis.ThermalDesorption}
+\lean{Chemlib.SurfaceAndCatalysis.ThermalDesorption}
+\leanok
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Meta.SimpSets,Chemlib.SurfaceAndCatalysis.ArrheniusLaw}
+\proves{Chemlib.SurfaceAndCatalysis.ThermalDesorption.coverage_eq_redhead_form}
+\noindent\textit{Primary literature:} P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.\par
+
+\section{Multi-species site occupancy core on the coverage simplex}
+\label{Chemlib.SurfaceAndCatalysis.Occupancy}
+\lean{Chemlib.SurfaceAndCatalysis.Occupancy}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.SurfaceAndCatalysis.Simplex}
+\proves{Chemlib.SurfaceAndCatalysis.Occupancy.coverage_eq_competitive}
+\noindent\textit{Primary literature:} Langmuir, J. Am. Chem. Soc. 38 (1916), 2221-2295; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par

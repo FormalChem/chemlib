@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 *.olean
 *.ilean
+
+/blueprint/web/

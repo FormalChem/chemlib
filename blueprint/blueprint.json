@@ -1,0 +1,35 @@
+{
+  "authors": [
+    "FormalChem contributors"
+  ],
+  "domains": [
+    "Foundations",
+    "Structure",
+    "QuantumChemistry",
+    "Thermodynamics",
+    "StatisticalMechanics",
+    "Kinetics",
+    "SurfaceAndCatalysis",
+    "Electrochemistry",
+    "MaterialsAndSolidState",
+    "OrganicAndInorganic",
+    "Biochemistry",
+    "Dynamics",
+    "AnalyticalChemistry",
+    "PolymerAndSoftMatter",
+    "ChemicalEngineering",
+    "SpectroscopyAndPhotochemistry",
+    "NuclearAndRadiochemistry",
+    "ComputationalChemistry",
+    "EnvironmentalAndGeochemistry",
+    "Composition",
+    "Bridges",
+    "Megatheorems",
+    "Meta"
+  ],
+  "entries": 312,
+  "github": "https://github.com/FormalChem/chemlib",
+  "lean_version": "4.36.0",
+  "modules": 324,
+  "title": "Chemlib Blueprint"
+}

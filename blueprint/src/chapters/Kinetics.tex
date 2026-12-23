@@ -1,0 +1,177 @@
+% Generated from chemlib metadata; domain: Kinetics
+\chapter{Kinetics}
+
+\section{Activated rate laws and thermal scale dependence}
+\label{Chemlib.Kinetics.ActivatedRateClass}
+\lean{Chemlib.Kinetics.ActivatedRateClass}
+\leanok
+\uses{Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.ArrheniusLaw}
+\proves{Chemlib.Kinetics.ActivatedRateClass.butlerVolmer_rate_ratio}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Pure ActivatedRateLaw typeclass interface and generic selectivity laws}
+\label{Chemlib.Kinetics.ActivatedRateInterface}
+\lean{Chemlib.Kinetics.ActivatedRateInterface}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.ActivatedRateClass.rate_pos}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Dimensionally typed reaction-order, Eyring, collision, and Arrhenius laws}
+\label{Chemlib.Kinetics.DimensionalKinetics}
+\lean{Chemlib.Kinetics.DimensionalKinetics}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.DimensionalKinetics.firstOrderHalfLife_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Transient accuracy of the Lindemann stationary approximation}
+\label{Chemlib.Kinetics.LindemannTransientBounds}
+\lean{Chemlib.Kinetics.LindemannTransientBounds}
+\leanok
+\uses{Chemlib.Kinetics.LindemannFalloff}
+\proves{Chemlib.Kinetics.LindemannFalloff.productFlux_error}
+\noindent\textit{Primary literature:} Laidler, Chemical Kinetics.\par
+
+\section{Reversible branches and dimensionless affinity}
+\label{Chemlib.Kinetics.ReversibleInterface}
+\lean{Chemlib.Kinetics.ReversibleInterface}
+\leanok
+\uses{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.Marcus,Chemlib.SurfaceAndCatalysis.CatalyticCycle}
+\proves{Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg}
+\noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
+
+\section{Mass-action kinetics}
+\label{Chemlib.Kinetics.MassAction}
+\lean{Chemlib.Kinetics.MassAction}
+\leanok
+\uses{Chemlib.Kinetics.Network,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.ReactionNetwork.massActionVF_eq_sum}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.\par
+
+\section{Finite reaction networks}
+\label{Chemlib.Kinetics.Network}
+\lean{Chemlib.Kinetics.Network}
+\leanok
+\proves{Chemlib.Kinetics.ReactionNetwork.sum_incidenceColumn}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2.\par
+
+\section{Stoichiometric compatibility and conservation bridge for reaction networks}
+\label{Chemlib.Kinetics.StoichiometryBridge}
+\lean{Chemlib.Kinetics.StoichiometryBridge}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.Network}
+\proves{Chemlib.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank}
+\noindent\textit{Primary literature:} M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019)\par
+
+\section{Arrhenius rate law monotonicity, curvature inflection and two-temperature inversion}
+\label{Chemlib.Kinetics.ArrheniusLaw}
+\lean{Chemlib.Kinetics.ArrheniusLaw}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.Equipartition}
+\proves{Chemlib.Kinetics.ArrheniusLaw.activationEnergy_recovered}
+\noindent\textit{Primary literature:} Laidler, Chemical Kinetics, 3rd ed. (1987); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Diffusion-controlled reaction rates and the Smoluchowski encounter rate}
+\label{Chemlib.Kinetics.DiffusionControlled}
+\lean{Chemlib.Kinetics.DiffusionControlled}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.CollisionTheory}
+\proves{Chemlib.Kinetics.DiffusionControlled.smoluchowski_rate}
+\noindent\textit{Primary literature:} M. von Smoluchowski, Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Loesungen, Z. Phys. Chem. 92 (1917), 129-168.\par
+
+\section{Eyring transition state theory and activation parameters}
+\label{Chemlib.Kinetics.TransitionStateTheory}
+\lean{Chemlib.Kinetics.TransitionStateTheory}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.CollisionTheory,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring}
+\noindent\textit{Primary literature:} Eyring, J. Chem. Phys. 3 (1935), 107-115; Laidler, Chemical Kinetics, 3rd ed. (1987).\par
+
+\section{Hard-sphere collision theory and the steric factor}
+\label{Chemlib.Kinetics.CollisionTheory}
+\lean{Chemlib.Kinetics.CollisionTheory}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.CollisionTheory.meanRelativeSpeed_eq_closedForm}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Laidler, Chemical Kinetics, 3rd ed. (1987).\par
+
+\section{First-order rate laws, half-life and exponential decay}
+\label{Chemlib.Kinetics.FirstOrderRateLaws}
+\lean{Chemlib.Kinetics.FirstOrderRateLaws}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw}
+\proves{Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law}
+\noindent\textit{Primary literature:} Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Lindemann-Hinshelwood falloff of unimolecular reactions}
+\label{Chemlib.Kinetics.LindemannFalloff}
+\lean{Chemlib.Kinetics.LindemannFalloff}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.TransitionStateTheory}
+\proves{Chemlib.Kinetics.LindemannFalloff.effectiveRate_eq}
+\noindent\textit{Primary literature:} F. A. Lindemann, Trans. Faraday Soc. 17 (1922), 598-599; Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 5\par
+
+\section{Reversible first-order reaction and approach to equilibrium}
+\label{Chemlib.Kinetics.ReversibleFirstOrder}
+\lean{Chemlib.Kinetics.ReversibleFirstOrder}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.FirstOrderRateLaws,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.ReversibleFirstOrder.deviation_decay}
+\noindent\textit{Primary literature:} K. J. Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2.\par
+
+\section{Activation volume and the pressure dependence of rate constants}
+\label{Chemlib.Kinetics.ActivationVolume}
+\lean{Chemlib.Kinetics.ActivationVolume}
+\leanok
+\uses{Chemlib.Kinetics.TransitionStateTheory}
+\proves{Chemlib.Kinetics.ActivationVolume.rate_eq_of_constant_volume}
+\noindent\textit{Primary literature:} Evans and Polanyi, Some Applications of the Transition State Method (1935)\par
+
+\section{Equilibrium constants from forward and reverse rate constants}
+\label{Chemlib.Kinetics.EquilibriumFromKinetics}
+\lean{Chemlib.Kinetics.EquilibriumFromKinetics}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleFirstOrder,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential}
+\proves{Chemlib.Kinetics.EquilibriumFromKinetics.detailed_balance_iff_quotient}
+\noindent\textit{Primary literature:} K. J. Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2.\par
+
+\section{Linear stability and relaxation of reaction network steady states}
+\label{Chemlib.Kinetics.RelaxationStability}
+\lean{Chemlib.Kinetics.RelaxationStability}
+\leanok
+\uses{Chemlib.Dynamics.DetailedBalance,Chemlib.Dynamics.LinearSystems,Chemlib.Kinetics.ReversibleFirstOrder}
+\proves{Chemlib.Kinetics.RelaxationStability.linearized_stability_iff}
+\noindent\textit{Primary literature:} Strogatz, Nonlinear Dynamics and Chaos, 2nd ed. (2015); Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013).\par
+
+\section{RRKM microcanonical rate and its thermal average}
+\label{Chemlib.Kinetics.RRKMRate}
+\lean{Chemlib.Kinetics.RRKMRate}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.LindemannFalloff}
+\proves{Chemlib.Kinetics.RRKMRate.harmonic_rate_eq}
+\noindent\textit{Primary literature:} Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical Physics 20 (1952), 359-364\par
+
+\section{Detailed balance, Wegscheider conditions and thermodynamic consistency}
+\label{Chemlib.Kinetics.DetailedBalance}
+\lean{Chemlib.Kinetics.DetailedBalance}
+\leanok
+\uses{Chemlib.Dynamics.DetailedBalance,Chemlib.Kinetics.EquilibriumFromKinetics}
+\proves{Chemlib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle}
+\noindent\textit{Primary literature:} R. Wegscheider, Uber simultane Gleichgewichte und die Beziehungen zwischen Thermodynamik und Reaktionskinetik (1901).\par
+
+\section{Stoichiometric reaction-network core, channel-to-complex balance, and reversible mass-action thermodynamics}
+\label{Chemlib.Kinetics.StoichCore}
+\lean{Chemlib.Kinetics.StoichCore}
+\leanok
+\uses{Chemlib.Kinetics.MassAction,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.OpenThermodynamics}
+\proves{Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019); Wegscheider, Uber simultane Gleichgewichte (1901).\par
+
+\section{Unified open-reservoir stoichiometry, Petri net, and monoid bridge}
+\label{Chemlib.Kinetics.OpenStoichiometryBridge}
+\lean{Chemlib.Kinetics.OpenStoichiometryBridge}
+\leanok
+\uses{Chemlib.Composition.PetriNet,Chemlib.Composition.StoichiometricMonoid,Chemlib.Kinetics.StoichCore,Chemlib.Kinetics.StoichiometryBridge,Chemlib.Thermodynamics.StoichiometryBridge}
+\proves{Chemlib.Kinetics.OpenStoichiometryBridge.reversibleMassAction_vectorField_apply}
+\noindent\textit{Primary literature:} M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019); J. Baez and B. Pollard, Compositionality of Reaction Networks (2017)\par

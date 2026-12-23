@@ -105,6 +105,12 @@ jobs:
           taskset -c 0,1 lake build chemlib/ChemlibLint:docs
           mkdir -p "$build/doc-data"
           printf '%s\n' "$GITHUB_SHA" > "$build/doc-data/source-commit"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -B -m pip install pyyaml
+      - name: Build interactive Blueprint portal
+        run: python3 -B scripts/build_blueprint.py --web-out docs/build/.lake/build/doc/blueprint
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         with:

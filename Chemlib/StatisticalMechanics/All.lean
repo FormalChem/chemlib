@@ -7,6 +7,7 @@ import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
 import Chemlib.StatisticalMechanics.BrownianLangevin
 import Chemlib.StatisticalMechanics.CanonicalInterface
+import Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
 import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 import Chemlib.StatisticalMechanics.DebyeModel

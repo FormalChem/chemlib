@@ -1,7 +1,7 @@
 schema_version: 1
 entries:
   CORE-META-01:
-    record_id: SA-CORE-META-01-v2
+    record_id: SA-CORE-META-01-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.isDeclaredStandardProved_iff
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 documentation.
@@ -2938,3 +2938,205 @@ entries:
     reference: Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386.
     rationale: Smooth Pfaffian heat forms, local inaccessibility, and 3D Frobenius obstruction foundations; split cleanly from M5-W25-CaratheodoryIntegrability with exact FQN preservation.
     caveats_en: []
+  CORE-BRIDGE-01:
+    record_id: SA-CORE-BRIDGE-01-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Bridges.DimensionalCrossDomain.osmoticPressure_eq_idealGasPressure
+    reference: Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).
+    rationale: At concentration n/V, the van 't Hoff pressure equals the ideal gas pressure. The quantity
+      equalities preserve dimensions. Scalar models use the SI values of their inputs. The algebraic identities
+      extend to Lean's total division. Physical interpretations require positive rates, temperatures,
+      frequencies and denominators.
+    caveats_en:
+      - Several theorems are definitional identifications across independently named APIs and extend through total division; physical readings require positive rates, temperatures, frequencies, and nonzero denominators.
+  CORE-BRIDGE-02:
+    record_id: SA-CORE-BRIDGE-02-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Bridges.ThermodynamicCrossDomain.boltz_stationary
+    reference: Metropolis et al., Equation of State Calculations by Fast Computing Machines (1953); Atkins
+      et al., Physical Chemistry.
+    rationale: Every symmetric stochastic proposal preserves the canonical distribution. The Metropolis
+      temperature parameter is thermal energy in reduced units. For an absolute temperature in kelvin,
+      substitute k_B T before taking the reciprocal. The duplex model uses molar energies and RT. Mixture
+      fractions can be inferred from a component only when its two endpoint compositions differ.
+    caveats_en:
+      - Flash recovery is algebraic for a separating component (not proving `0 ≤ β ≤ 1` or a Rachford–Rice root); Metropolis temperature is thermal energy (`k_B T` for kelvin); Hess identities assume a fixed species-enthalpy assignment.
+  CORE-ECHEM-02:
+    record_id: SA-CORE-ECHEM-02-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_reading
+    reference: Bard and Faulkner, Electrochemical Methods.
+    rationale: Evaluating the Nernst equation on coherent readings gives the potential in those units.
+      The reaction quotient is positive and dimensionless. A concentration ratio represents an activity
+      ratio only when the chosen chemical model justifies that substitution. The electron count is a positive
+      scalar and the potential uses the reduction convention.
+    caveats_en:
+      - "`ofRatio` accepts any two positive same-dimension quantities without proving the ratio equals a reaction quotient, and electron count is a positive real rather than a checked stoichiometric integer."
+  CORE-FOUND-06:
+    record_id: SA-CORE-FOUND-06-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Foundations.LinearFluxLaw.onsager_nonneg
+    reference: Onsager, Reciprocal Relations in Irreversible Processes (1931); Bird et al., Transport
+      Phenomena.
+    rationale: Positive definiteness of the Onsager system ensures passive response. For a scalar drop
+      x, the mathematical power x * J is nonnegative. For conjugate variables in power units at absolute
+      temperature T > 0, the entropy production is σ = (x * J) / T. Concentration and head drops may require
+      additional physical conversion factors. The coupled law pairs a test force with a flux in the dual
+      space. Nonnegative dissipation does not imply reciprocity. Antisymmetric responses, including Hall
+      terms in a magnetic field, make no contribution to the diagonal pairing.
+    caveats_en:
+      - Five scalar adapters and one coupled Onsager adapter; scalar `x * J` is physical power only for conjugate units and requires positive absolute temperature for entropy production; passivity does not imply reciprocity.
+  CORE-FOUND-07:
+    record_id: SA-CORE-FOUND-07-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.QuantityBridge.sameDimRatio_in_units
+    reference: BIPM, The International System of Units (SI), 9th edition.
+    rationale: The common scale cancels in the ratio. A reading uses positive multiplicative base scales.
+      Absolute temperatures must already use a scale with absolute zero as its origin. Ratios use Lean's
+      total division, so callers modeling a physical quotient must separately justify a nonzero denominator.
+    caveats_en:
+      - Ratios use total division (physical quotients require a nonzero denominator), and absolute-temperature readings require a scale anchored at absolute zero.
+  CORE-FOUND-08:
+    record_id: SA-CORE-FOUND-08-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory
+    reference: Feinberg, Foundations of Chemical Reaction Network Theory.
+    rationale: A conserved weight gives a first integral along any solution of the balance. Columns describe
+      signed net changes. Real fluxes need not be realizable firing counts. A trajectory conserves a weighted
+      sum only when its entire velocity is accounted for. The cycle identity assumes a single enthalpy
+      value for each species across all reactions.
+    caveats_en:
+      - Real fluxes need not be realizable firing counts, trajectory conservation requires the full velocity to satisfy the balance, and the internal open-system projection excludes reservoirs and electrons.
+  CORE-KIN-04:
+    record_id: SA-CORE-KIN-04-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.LindemannFalloff.productFlux_error
+    reference: Laidler, Chemical Kinetics.
+    rationale: Multiplication by the product formation constant transfers the exact error. Fixed positive
+      bath-gas concentration and single-intermediate kinetics are essential. The estimate separates the
+      initial mismatch from forcing by the moving reactant level.
+    caveats_en: []
+  CORE-KIN-05:
+    record_id: SA-CORE-KIN-05-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg
+    reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
+    rationale: Flux and force have nonnegative product. Detailed balance constrains the ratio of positive
+      branches on the stated domain. It leaves room for inverted Marcus kinetics. Donnan branches compare
+      activities at equilibrium and carry no transport time scale.
+    caveats_en:
+      - Donnan branches represent equilibrium activity/concentration comparison rather than kinetic fluxes; physical Butler–Volmer parameters require additional restrictions (such as `0 < α < 1`, `f > 0`) beyond positive exchange current.
+  CORE-QUANT-01:
+    record_id: SA-CORE-QUANT-01-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Operators.hasDerivAt_evolve
+    reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
+    rationale: The operator-norm derivative of the propagator is `-i A U(t)`. For a bounded self-adjoint
+      Hamiltonian, the operator exponential solves the Schrödinger equation in operator norm, with ℏ =
+      1. On ℓ² a real sequence instead gives a concrete diagonal model, including unbounded oscillator
+      energies. Its unitary group is constructed coordinate by coordinate. No general Stone theorem for
+      unbounded operators is claimed.
+    caveats_en:
+    - Uses `ℏ = 1`; operator-norm time derivative is for bounded self-adjoint generators only; the unbounded diagonal `ℓ²` model proves unitary group laws and domain invariance, not strong continuity, an unbounded generator derivative, or a general Stone theorem.
+  CORE-QUANT-02:
+    record_id: SA-CORE-QUANT-02-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Operators.eigenvector_of_rayleigh_min
+    reference: Reed and Simon, Methods of Modern Mathematical Physics IV, Analysis of Operators.
+    rationale: If a unit vector minimizes the quotient on the sphere, it is an eigenvector at the global
+      infimum over all nonzero states. Trial states give upper bounds even when no minimizing state exists.
+      For bounded self-adjoint Hamiltonians, a minimizing unit vector is an eigenvector. For partial operators
+      the infimum uses only unit vectors in the domain. The diagonal oscillator attains its infimum at
+      the zeroth coordinate.
+    caveats_en:
+      - "`groundEnergyInf` uses `sInf` (which defaults to zero on empty or unbounded-below sets); its variational interpretation requires a nonempty unit domain and a lower bound."
+  CORE-QUANT-03:
+    record_id: SA-CORE-QUANT-03-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors
+    reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
+    rationale: Eigenvectors at distinct levels are orthogonal in the ambient space. Symmetry on the operator
+      domain suffices for reality of expectations and orthogonality of different energy levels. It does
+      not require a dense domain or imply self-adjointness.
+    caveats_en: []
+  CORE-QUANT-04:
+    record_id: SA-CORE-QUANT-04-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Operators.robertson_schrodinger
+    reference: Robertson, The Uncertainty Principle (1929); Schrödinger, Zum Heisenbergschen Unschärfeprinzip
+      (1930).
+    rationale: Robertson–Schrödinger for two everywhere-defined symmetric observables. For a unit state,
+      the variance is the squared norm of a fluctuation vector. This needs one application of each observable.
+      Only the commutator and anticommutator formulas require the two mixed products to be defined. Units
+      are chosen so that ℏ = 1.
+    caveats_en: []
+  CORE-SPEC-02:
+    record_id: SA-CORE-SPEC-02-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_transition_forbidden_of_char_sum_zero
+    reference: Cotton, Chemical Applications of Group Theory.
+    rationale: Real dipole selection by the Cartesian trace and the two state characters. A dipole amplitude
+      intertwines the tensor product of the polar-vector and initial representations with the final representation.
+      The character test counts the whole space of such maps, including when the tensor product is reducible.
+      Parity alone can forbid a matrix element but cannot guarantee a nonzero intensity.
+    caveats_en:
+      - Zero character sum is a sufficient forbiddance test (allowed transitions may still vanish); Laporte matrix-element theorems use a real invariant bilinear pairing, and `allowed_but_zero` is a parity-only example rather than a self-adjoint dipole model.
+  CORE-STATMECH-04:
+    record_id: SA-CORE-STATMECH-04-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.heatCapacity_eq_finset
+    reference: McQuarrie, Statistical Mechanics.
+    rationale: The measured response agrees with the finite canonical carrier at matching β. The energy
+      levels and accessible states are fixed. Temperature is in energy units with the Boltzmann constant
+      set to one. The heat capacity is a temperature derivative.
+    caveats_en:
+      - Finite nonempty state space with temperature-independent energy spectrum and `k_B = 1`; heat capacity is the temperature derivative of mean energy with no thermodynamic-limit claim.
+  CORE-STRUCT-04:
+    record_id: SA-CORE-STRUCT-04-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.PointGroupRepresentation.force_cartesian_equivariant
+    reference: Cotton, Chemical Applications of Group Theory.
+    rationale: Forces derived from an orthogonally invariant potential transform as polar vectors. The
+      real action describes polar vectors, including forces. Its complexification acts on complex amplitudes.
+      Both actions exist for arbitrary subgroups of O(3). Finite character orthogonality requires `[Fintype
+      G]`. Linear molecules can have continuous stabilizers. Inversion belongs to the chosen group only
+      when explicitly present.
+    caveats_en: []
+  CORE-THERMO-06:
+    record_id: SA-CORE-THERMO-06-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading
+    reference: Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).
+    rationale: The isothermal pressure derivative scales by the volume scale over the pressure scale.
+      Use this carrier for molar models only. The numerical interface alone cannot distinguish molar volume
+      and the molar gas constant from total volume and a particle count times Boltzmann's constant. Particle-scale
+      ensembles require separate normalization.
+    caveats_en:
+      - Molar normalization carrier only (distinct from particle-scale ensembles); pressure derivatives are local and require positive temperature and volume above the model's excluded volume.
+  CORE-THERMO-07:
+    record_id: SA-CORE-THERMO-07-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance
+    reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
+    rationale: Along a solution the reservoir power supplies chemical storage and dissipation. Amounts
+      remain in the positive orthant at fixed temperature and pressure. The reservoir potentials and log
+      rate ratios use dimensionless units. Local detailed balance is an explicit kinetic assumption. Activity
+      coefficients alone cannot imply it. The electrochemical balance tracks chemical energy separately
+      from the work associated with internal charge transfer. The external affinity already includes the
+      electron reservoir.
+    caveats_en:
+      - Positive orthant, fixed T and p, explicit local detailed balance; the electrical term is the negative rate of the internal `∑ nᵢ zᵢ F φ` contribution at fixed `φ` (not a variable-potential field or circuit balance), with electron-reservoir work already in external affinity.
+  CORE-THERMO-08:
+    record_id: SA-CORE-THERMO-08-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric
+    reference: Callen, Thermodynamics and an Introduction to Thermostatistics; Prausnitz et al., Molecular
+      Thermodynamics of Fluid-Phase Equilibria.
+    rationale: At fixed T and p the ideal and fitted excess contributions together obey Gibbs–Duhem. The
+      general Gibbs differential allows temperature and pressure to vary. Extensivity scales only the
+      amounts. The solution model below is isothermal and isobaric on the interior of the positive orthant,
+      with a common standard state for activities and chemical potentials. An arbitrary externally supplied
+      family of activity coefficients need not integrate to an excess Gibbs potential. The fit and differentiability
+      hypotheses specify that compatibility.
+    caveats_en:
+      - Arbitrary activity-coefficient families need not integrate to an excess potential (`FitsExcess` and differentiability supply integrability); solution Gibbs–Duhem is fixed-T, fixed-p with a common standard state on the positive orthant.

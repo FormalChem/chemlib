@@ -25,6 +25,7 @@ domains:
 - ComputationalChemistry
 - EnvironmentalAndGeochemistry
 - Composition
+- Bridges
 - Megatheorems
 - Meta
 entries:
@@ -9193,3 +9194,361 @@ entries:
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.dY_apply
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.dZ_apply
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.darboux_apply
+- id: CORE-BRIDGE-01
+  title: Common dimensional laws across chemical disciplines
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/DimensionalCrossDomain.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.DimensionalCrossDomain
+    declarations:
+    - Chemlib.Bridges.DimensionalCrossDomain.halfLife_eq
+    - Chemlib.Bridges.DimensionalCrossDomain.thermalVoltage_eq
+    - Chemlib.Bridges.DimensionalCrossDomain.osmoticPressure_eq
+    - Chemlib.Bridges.DimensionalCrossDomain.osmoticPressure_eq_idealGasPressure
+    - Chemlib.Bridges.DimensionalCrossDomain.fickFlux_eq_slabFlux
+    - Chemlib.Bridges.DimensionalCrossDomain.criticalRadius_eq
+    - Chemlib.Bridges.DimensionalCrossDomain.criticalRadius_maximizes
+    - Chemlib.Bridges.DimensionalCrossDomain.coverage_eq_of_exposure
+    - Chemlib.Bridges.DimensionalCrossDomain.exposure_eq_odds
+    - Chemlib.Bridges.DimensionalCrossDomain.thermalPhotonRatio_eq
+- id: CORE-BRIDGE-02
+  title: Equilibrium measures, mixture balances, reaction cycles and inversion symmetry
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/ThermodynamicCrossDomain.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.ThermodynamicCrossDomain
+    declarations:
+    - Chemlib.Bridges.ThermodynamicCrossDomain.metropolis_eq_boltz
+    - Chemlib.Bridges.ThermodynamicCrossDomain.boltz_stationary
+    - Chemlib.Bridges.ThermodynamicCrossDomain.stationary_eq_boltz
+    - Chemlib.Bridges.ThermodynamicCrossDomain.association_eq_partitionConstant
+    - Chemlib.Bridges.ThermodynamicCrossDomain.flash_leverFractionV
+    - Chemlib.Bridges.ThermodynamicCrossDomain.isotope_leverFractionL
+    - Chemlib.Bridges.ThermodynamicCrossDomain.isotope_lever_eq_mass_iff
+    - Chemlib.Bridges.ThermodynamicCrossDomain.hess_stoichiometric_cycle
+    - Chemlib.Bridges.ThermodynamicCrossDomain.outlet_enthalpy
+    - Chemlib.Bridges.ThermodynamicCrossDomain.outlet_cycle
+    - Chemlib.Bridges.ThermodynamicCrossDomain.force_equivariant
+    - Chemlib.Bridges.ThermodynamicCrossDomain.force_odd
+    - Chemlib.Bridges.ThermodynamicCrossDomain.even_force_pairing_zero
+- id: CORE-ECHEM-02
+  title: Nernst potentials in coherent units
+  domain: Electrochemistry
+  kind: core_library
+  path: Chemlib/Electrochemistry/NernstQuantityBridge.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Electrochemistry.NernstQuantityBridge
+    declarations:
+    - Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.log_ratio_in_units
+    - Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.slopeQ_standard
+    - Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_value
+    - Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_reading
+- id: CORE-FOUND-06
+  title: Scalar and coupled linear transport
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/LinearTransportInterface.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.LinearTransportInterface
+    declarations:
+    - Chemlib.Foundations.LinearTransportLaw.flux_zero
+    - Chemlib.Foundations.LinearTransportLaw.flux_neg
+    - Chemlib.Foundations.LinearTransportLaw.flux_add
+    - Chemlib.Foundations.LinearTransportLaw.flux_smul
+    - Chemlib.Foundations.LinearTransportLaw.dissipation_nonneg
+    - Chemlib.Foundations.LinearTransportLaw.flux_mono
+    - Chemlib.Foundations.LinearTransportLaw.strictMono_of_pos
+    - Chemlib.Foundations.LinearTransportLaw.series_resistance
+    - Chemlib.Foundations.LinearTransportLaw.parallel_conductance
+    - Chemlib.Foundations.LinearTransportLaw.fick_flux
+    - Chemlib.Foundations.LinearTransportLaw.darcy_flux
+    - Chemlib.Foundations.LinearTransportLaw.pipe_flux
+    - Chemlib.Foundations.LinearTransportLaw.film_current
+    - Chemlib.Foundations.LinearTransportLaw.film_limitingCurrent
+    - Chemlib.Foundations.LinearTransportLaw.migration_conductivity
+    - Chemlib.Foundations.LinearTransportLaw.migration_current
+    - Chemlib.Foundations.LinearFluxLaw.dissipation_nonneg_of_posSemidef
+    - Chemlib.Foundations.LinearFluxLaw.reciprocity_of_symm
+    - Chemlib.Foundations.LinearFluxLaw.dissipation_eq_symm_part
+    - Chemlib.Foundations.LinearFluxLaw.onsager_response
+    - Chemlib.Foundations.LinearFluxLaw.onsager_dissipation
+    - Chemlib.Foundations.LinearFluxLaw.onsager_nonneg
+    - Chemlib.Foundations.LinearFluxLaw.onsager_reciprocity
+- id: CORE-FOUND-07
+  title: Coherent readings and dimensionless ratios
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/QuantityBridge.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.QuantityBridge
+    declarations:
+    - Chemlib.Foundations.QuantityBridge.Reading.toUnits_si
+    - Chemlib.Foundations.QuantityBridge.Reading.si_value
+    - Chemlib.Foundations.QuantityBridge.Reading.si_pos_iff
+    - Chemlib.Foundations.QuantityBridge.sameDimRatio_value
+    - Chemlib.Foundations.QuantityBridge.sameDimRatio_in_units
+    - Chemlib.Foundations.QuantityBridge.toUnits_sub
+    - Chemlib.Foundations.QuantityBridge.toUnits_dimensionless
+    - Chemlib.Foundations.QuantityBridge.pressure_add_molarVolume
+    - Chemlib.Foundations.QuantityBridge.molarEnergy_sub_molarVolume
+    - Chemlib.Foundations.QuantityBridge.pressure_mul_molarVolume_eq_molarEnergy
+- id: CORE-FOUND-08
+  title: Species balances from integer stoichiometry
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/StoichiometricSystemInterface.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.StoichiometricSystemInterface
+    declarations:
+    - Chemlib.Foundations.StoichiometricSystem.change_add
+    - Chemlib.Foundations.StoichiometricSystem.change_smul
+    - Chemlib.Foundations.StoichiometricSystem.change_zero
+    - Chemlib.Foundations.StoichiometricSystem.change_mem_stoichSubspace
+    - Chemlib.Foundations.StoichiometricSystem.change_relabel
+    - Chemlib.Foundations.StoichiometricSystem.conserved
+    - Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory
+    - Chemlib.Foundations.StoichiometricSystem.cycle_enthalpy_zero
+    - Chemlib.Foundations.StoichiometricSystem.change_massAction
+    - Chemlib.Foundations.StoichiometricSystem.massAction_conservation
+    - Chemlib.Foundations.StoichiometricSystem.change_petri
+    - Chemlib.Foundations.StoichiometricSystem.change_openNetwork
+    - Chemlib.Foundations.StoichiometricSystem.change_internal
+    - Chemlib.Foundations.StoichiometricSystem.parallel_outlet
+    - Chemlib.Foundations.StoichiometricSystem.series_outlet
+- id: CORE-KIN-04
+  title: Transient accuracy of the Lindemann stationary approximation
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/LindemannTransientBounds.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Kinetics.LindemannTransientBounds
+    declarations:
+    - Chemlib.Kinetics.LindemannFalloff.residual_hasDerivAt
+    - Chemlib.Kinetics.LindemannFalloff.residual_bound
+    - Chemlib.Kinetics.LindemannFalloff.solution_residual_bound
+    - Chemlib.Kinetics.LindemannFalloff.productFlux_error
+- id: CORE-KIN-05
+  title: Reversible branches and dimensionless affinity
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/ReversibleInterface.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Kinetics.ReversibleInterface
+    declarations:
+    - Chemlib.Kinetics.ReversibleInterface.affinity_eq_log_ratio
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_eq
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_eq_zero_iff
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_pos_iff
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_neg_iff
+    - Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg
+    - Chemlib.Kinetics.ReversibleInterface.dissipation_eq_zero_iff
+    - Chemlib.Kinetics.ReversibleInterface.relativeNetFlux_eq
+    - Chemlib.Kinetics.ReversibleInterface.hasDerivAt_netFlux_at_eq
+    - Chemlib.Kinetics.ReversibleInterface.bv_netFlux
+    - Chemlib.Kinetics.ReversibleInterface.current_netFlux
+    - Chemlib.Kinetics.ReversibleInterface.marcus_mirror
+    - Chemlib.Kinetics.ReversibleInterface.marcus_inverted
+    - Chemlib.Kinetics.ReversibleInterface.donnan_equilibrium
+    - Chemlib.Kinetics.ReversibleInterface.haldane_netFlux
+    - Chemlib.Kinetics.ReversibleInterface.haldane_equilibrium
+    - Chemlib.Kinetics.ReversibleInterface.cycle_netFlux
+- id: CORE-QUANT-01
+  title: Schrödinger evolution for bounded and diagonal generators
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Operators/BoundedEvolution.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Operators.BoundedEvolution
+    declarations:
+    - Chemlib.QuantumChemistry.Operators.evolve_zero
+    - Chemlib.QuantumChemistry.Operators.evolve_add
+    - Chemlib.QuantumChemistry.Operators.evolve_neg
+    - Chemlib.QuantumChemistry.Operators.norm_evolve
+    - Chemlib.QuantumChemistry.Operators.expectation_evolve
+    - Chemlib.QuantumChemistry.Operators.hasDerivAt_evolve
+    - Chemlib.QuantumChemistry.Operators.Diagonal.infinite_dimensional
+    - Chemlib.QuantumChemistry.Operators.Diagonal.mem_domain_iff
+    - Chemlib.QuantumChemistry.Operators.Diagonal.multiplier_apply
+    - Chemlib.QuantumChemistry.Operators.Diagonal.multiplier_symmetric
+    - Chemlib.QuantumChemistry.Operators.Diagonal.level
+    - Chemlib.QuantumChemistry.Operators.Diagonal.oscillator_unbounded
+    - Chemlib.QuantumChemistry.Operators.Diagonal.evolve_apply
+    - Chemlib.QuantumChemistry.Operators.Diagonal.norm_evolve
+    - Chemlib.QuantumChemistry.Operators.Diagonal.evolve_zero
+    - Chemlib.QuantumChemistry.Operators.Diagonal.evolve_add
+    - Chemlib.QuantumChemistry.Operators.Diagonal.evolve_domain
+- id: CORE-QUANT-02
+  title: Variational bounds for the bottom of the energy spectrum
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Operators/Rayleigh.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Operators.Rayleigh
+    declarations:
+    - Chemlib.QuantumChemistry.Operators.rayleigh_real
+    - Chemlib.QuantumChemistry.Operators.rayleigh_inf_le_trials
+    - Chemlib.QuantumChemistry.Operators.eigenvector_of_rayleigh_min
+    - Chemlib.QuantumChemistry.Operators.groundEnergyInf_le
+    - Chemlib.QuantumChemistry.Operators.groundEnergyInf_le_expectation
+    - Chemlib.QuantumChemistry.Operators.Diagonal.lower_bound
+    - Chemlib.QuantumChemistry.Operators.Diagonal.groundEnergyInf_eq
+    - Chemlib.QuantumChemistry.Operators.Diagonal.oscillator_groundEnergyInf
+- id: CORE-QUANT-03
+  title: Symmetric quantum observables
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Operators/Symmetric.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Operators.Symmetric
+    declarations:
+    - Chemlib.QuantumChemistry.Operators.expectation_im
+    - Chemlib.QuantumChemistry.Operators.conj_eigenvalue
+    - Chemlib.QuantumChemistry.Operators.eigenvalue_im
+    - Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors
+    - Chemlib.QuantumChemistry.Operators.symmetric_eigenvalue_im
+    - Chemlib.QuantumChemistry.Operators.symmetric_orthogonal
+    - Chemlib.QuantumChemistry.Operators.selfAdjoint_eigenvalue_im
+    - Chemlib.QuantumChemistry.Operators.selfAdjoint_orthogonal
+    - Chemlib.QuantumChemistry.Operators.matrix_symmetric
+    - Chemlib.QuantumChemistry.Operators.pauli_symmetric
+    - Chemlib.QuantumChemistry.Operators.rabi_symmetric
+- id: CORE-QUANT-04
+  title: Uncertainty relations on the common domain
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Operators/Uncertainty.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Operators.Uncertainty
+    declarations:
+    - Chemlib.QuantumChemistry.Operators.inner_quadratic_le
+    - Chemlib.QuantumChemistry.Operators.centeredOperator_apply
+    - Chemlib.QuantumChemistry.Operators.uncertainty_form
+    - Chemlib.QuantumChemistry.Operators.uncertainty_products
+    - Chemlib.QuantumChemistry.Operators.robertson_schrodinger
+    - Chemlib.QuantumChemistry.Operators.heisenberg
+- id: CORE-SPEC-02
+  title: Representation-theoretic selection rules
+  domain: SpectroscopyAndPhotochemistry
+  kind: core_library
+  path: Chemlib/SpectroscopyAndPhotochemistry/RepresentationSelection.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+    declarations:
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.forbidden_of_inequivalent
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.intertwiningMap_eq_zero_of_char_sum_zero
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.cartesian_isOddState
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.cartesianComplex_isOddState
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_transition_forbidden_of_char_sum_zero
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_transition_forbidden_of_char_sum_zero_complex
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_gerade_gerade
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_ungerade_ungerade
+    - Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.allowed_but_zero
+- id: CORE-STATMECH-04
+  title: Finite canonical response from microscopic energies
+  domain: StatisticalMechanics
+  kind: core_library
+  path: Chemlib/StatisticalMechanics/CanonicalMicroscopicBridge.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
+    declarations:
+    - Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.log_partition_response
+    - Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.log_partition_curvature
+    - Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.energy_response
+    - Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.heatCapacity_eq_finset
+- id: CORE-STRUCT-04
+  title: Cartesian representations of molecular point groups
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/PointGroupRepresentation.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.PointGroupRepresentation
+    declarations:
+    - Chemlib.Structure.PointGroupRepresentation.cartesianRepReal_character
+    - Chemlib.Structure.PointGroupRepresentation.cartesianRepComplex_character
+    - Chemlib.Structure.PointGroupRepresentation.character_rotation
+    - Chemlib.Structure.PointGroupRepresentation.character_reflection
+    - Chemlib.Structure.PointGroupRepresentation.character_inversion
+    - Chemlib.Structure.PointGroupRepresentation.euclideanAction_inner
+    - Chemlib.Structure.PointGroupRepresentation.euclideanAction_norm
+    - Chemlib.Structure.PointGroupRepresentation.force_cartesian_equivariant
+- id: CORE-THERMO-06
+  title: Molar equations of state in coherent units
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/EquationOfStateQuantity.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.EquationOfStateQuantity
+    declarations:
+    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.nonempty
+    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.zQ_value
+    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.pressure_eq_ideal
+    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.ideal_reading
+    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.pressure_reading_from_units
+    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading
+- id: CORE-THERMO-07
+  title: Free energy of an open nonideal solution
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/NonidealOpenThermodynamics.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.NonidealOpenThermodynamics
+    declarations:
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.reducedPotential_eq_activity
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.reducedEnergy_extensive
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.reducedEnergy_hasFDerivAt
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.nonidealPotential_energy
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.electrochemical_balance
+- id: CORE-THERMO-08
+  title: Gibbs energy and nonideal mixtures
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/NonidealSolution.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.NonidealSolution
+    declarations:
+    - Chemlib.Thermodynamics.NonidealSolution.gibbsDifferential
+    - Chemlib.Thermodynamics.NonidealSolution.gibbsEuler
+    - Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem
+    - Chemlib.Thermodynamics.NonidealSolution.activity_eq_fugacityRatio
+    - Chemlib.Thermodynamics.NonidealSolution.chemicalPotential_eq_ideal_add_excess
+    - Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric
+    - Chemlib.Thermodynamics.NonidealSolution.margules_witness
