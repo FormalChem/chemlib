@@ -253,6 +253,113 @@ theorem CompetitiveSpeciesTwo.background_lt_vacancy (m : CompetitiveSpeciesTwo) 
     (hp : 0 < p) : coverage1 m.K₁ m.K₂ m.p₁ p < vacancy m p :=
   lt_sub_iff_add_lt.mpr (coverage_sum_lt_one m.K₁_pos m.K₂_pos m.p₁_pos hp)
 
+section
+
+variable {α β : Type*} [AdsorptionIsotherm α] [AdsorptionIsotherm β]
+
+/-- Transport a response curve along a map of model parameters. -/
+@[instance_reducible]
+def AdsorptionIsotherm.comap {γ : Type*} (f : γ → α) : AdsorptionIsotherm γ where
+  coverage m := coverage (f m)
+  coverage_nonneg m := coverage_nonneg (f m)
+  coverage_le_one m := coverage_le_one (f m)
+  coverage_monoOn m := coverage_monoOn (f m)
+  coverage_zero m := coverage_zero (f m)
+
+/-- Occupied-to-vacant ratio, physically meaningful below full saturation. -/
+def occupancyOdds (m : α) (p : ℝ) : ℝ := coverage m p / vacancy m p
+
+/-- Half of the sites belong to the target population. -/
+def IsHalfCoverage (m : α) (p : ℝ) : Prop := coverage m p = 1 / 2
+
+variable (m : α) {p : ℝ}
+
+/-- Physical pressures give nonnegative occupancy odds. -/
+theorem occupancyOdds_nonneg (hp : 0 ≤ p) : 0 ≤ occupancyOdds m p :=
+  div_nonneg (coverage_nonneg m hp) (vacancy_nonneg m hp)
+
+/-- Below saturation the odds determine the occupied fraction. -/
+theorem coverage_eq_odds_div_one_add_odds (hp : 0 ≤ p) (h : coverage m p < 1) :
+    coverage m p = occupancyOdds m p / (1 + occupancyOdds m p) := by
+  have hd := add_pos_of_pos_of_nonneg one_pos (occupancyOdds_nonneg m hp)
+  have _hv : 0 < 1 - coverage m p := sub_pos.mpr h
+  apply (eq_div_iff hd.ne').2
+  unfold occupancyOdds vacancy
+  field_simp
+  ring
+
+/-- The complement is equally populated at half saturation. -/
+theorem vacancy_eq_half_of_isHalfCoverage (_hp : 0 ≤ p) (h : IsHalfCoverage m p) :
+    vacancy m p = 1 / 2 := by
+  rw [vacancy, show coverage m p = 1 / 2 from h]
+  norm_num
+
+/-- Equal populations give unit odds. -/
+theorem occupancyOdds_eq_one_of_isHalfCoverage (hp : 0 ≤ p) (h : IsHalfCoverage m p) :
+    occupancyOdds m p = 1 := by
+  rw [occupancyOdds, vacancy_eq_half_of_isHalfCoverage m hp h, show coverage m p = 1 / 2 from h]
+  norm_num
+
+/-- Dominance on the physical domain orders coverage and reverses vacancy. -/
+theorem coverage_le_of_dominates (n : β)
+    (h : ∀ x, 0 ≤ x → coverage m x ≤ coverage n x) (hp : 0 ≤ p) :
+    coverage m p ≤ coverage n p ∧ vacancy n p ≤ vacancy m p :=
+  ⟨h p hp, sub_le_sub_left (h p hp) 1⟩
+
+/-- Two independent patches weighted by their shares of total site capacity. -/
+structure PatchMixtureIsotherm (α β : Type*) where
+  /-- Local model on the first patch. -/
+  left : α
+  /-- Local model on the second patch. -/
+  right : β
+  /-- Fraction of all sites on the first patch. -/
+  w : ℝ
+  weight : w ∈ Set.Icc (0 : ℝ) 1
+
+/-- Any inhabited pair of site populations admits an equal mixture. -/
+theorem patchMixture_nonempty (α β : Type*) [Nonempty α] [Nonempty β] :
+    Nonempty (PatchMixtureIsotherm α β) := by
+  obtain ⟨a⟩ := ‹Nonempty α›
+  obtain ⟨b⟩ := ‹Nonempty β›
+  exact ⟨⟨a, b, 1 / 2, by constructor <;> norm_num⟩⟩
+
+instance : AdsorptionIsotherm (PatchMixtureIsotherm α β) where
+  coverage s x := s.w * coverage s.left x + (1 - s.w) * coverage s.right x
+  coverage_nonneg s _ hx := add_nonneg (mul_nonneg s.weight.1 (coverage_nonneg _ hx))
+    (mul_nonneg (sub_nonneg.mpr s.weight.2) (coverage_nonneg _ hx))
+  coverage_le_one s _ hx := by
+    have h := add_le_add (mul_le_mul_of_nonneg_left (coverage_le_one s.left hx) s.weight.1)
+      (mul_le_mul_of_nonneg_left (coverage_le_one s.right hx) (sub_nonneg.mpr s.weight.2))
+    simpa using h
+  coverage_monoOn s := fun _ hx _ hy hxy => add_le_add
+    (mul_le_mul_of_nonneg_left (coverage_monoOn _ hx hy hxy) s.weight.1)
+    (mul_le_mul_of_nonneg_left (coverage_monoOn _ hx hy hxy) (sub_nonneg.mpr s.weight.2))
+  coverage_zero s := by simp [coverage_zero]
+
+/-- Overall coverage averages the two local coverages. -/
+theorem coverage_patchMixture_eq (s : PatchMixtureIsotherm α β) (x : ℝ) :
+    coverage s x = s.w * coverage s.left x + (1 - s.w) * coverage s.right x := rfl
+
+/-- The same site weights average local vacancies. -/
+theorem vacancy_patchMixture_eq (s : PatchMixtureIsotherm α β) (x : ℝ) :
+    vacancy s x = s.w * vacancy s.left x + (1 - s.w) * vacancy s.right x := by
+  unfold vacancy
+  rw [coverage_patchMixture_eq]
+  ring
+
+end
+
+/-- Reciprocal affinity is the half-saturation pressure. -/
+theorem LangmuirSite.halfCoverage_at_inv_K (m : LangmuirSite) : IsHalfCoverage m (1 / m.K) :=
+  (LangmuirIsotherm.coverage_half_saturation_unique m.K_pos).2 rfl
+
+/-- Langmuir odds scale linearly with pressure, including the empty surface. -/
+theorem LangmuirSite.occupancyOdds_eq (m : LangmuirSite) {p : ℝ} (hp : 0 ≤ p) :
+    occupancyOdds m p = m.K * p := by
+  rcases hp.eq_or_lt with h | h
+  · simp [← h, occupancyOdds, coverage_zero]
+  exact LangmuirIsotherm.coverage_over_vacancy m.K_pos h
+
 end
 
 end Chemlib.SurfaceAndCatalysis.IsothermClass

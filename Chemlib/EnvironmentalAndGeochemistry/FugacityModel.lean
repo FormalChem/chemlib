@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.ChemicalEngineering.HenryLaw
 
 /-!
@@ -250,5 +252,37 @@ theorem strictAntiOn_other_capacity (hV : ∀ j, 0 < V j) (hZ : ∀ j, 0 < Z j)
     (add_lt_add_left (mul_lt_mul_of_pos_left hxy (hV k)) _)
 
 end Variation
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- One compartment of variable fugacity capacity in a fixed isothermal environment. -/
+structure CompartmentIsotherm extends PositiveTemperature where
+  /-- Volume of the selected compartment. -/
+  volume : ℝ
+  /-- Combined volume times capacity of all other compartments. -/
+  rest : ℝ
+  volume_pos : 0 < volume
+  rest_pos : 0 < rest
+
+/-- A unit volume and unit background capacity define a two-compartment example. -/
+theorem compartmentIsotherm_nonempty : Nonempty CompartmentIsotherm :=
+  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
+
+noncomputable instance : AdsorptionIsotherm CompartmentIsotherm :=
+  AdsorptionIsotherm.comap fun m =>
+    LangmuirSite.mk (m.volume / m.rest) (div_pos m.volume_pos m.rest_pos)
+
+/-- Varying one capacity coefficient traces the corresponding equilibrium mass share. -/
+theorem coverage_eq_capacityShare [DecidableEq ι] (t : PositiveTemperature)
+    (hV : ∀ j, 0 < V j) (hZ : ∀ j, 0 < Z j) (hcard : 2 ≤ Fintype.card ι)
+    (i : ι) (x : ℝ) :
+    AdsorptionIsotherm.coverage
+      (CompartmentIsotherm.mk t (V i) _ (hV i) (remaining_pos hV hZ hcard i)) x =
+      capacityShare V (Function.update Z i x) i := by
+  rw [own_share_update]
+  change V i / remainingCapacity V Z i * x / (1 + V i / remainingCapacity V Z i * x) = _
+  have hr := remaining_pos hV hZ hcard i
+  rw [div_mul_eq_mul_div, one_add_div hr.ne', add_comm (remainingCapacity V Z i),
+    div_div_div_cancel_right₀ hr.ne']
 
 end Chemlib.EnvironmentalAndGeochemistry.FugacityModel

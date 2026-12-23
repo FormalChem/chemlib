@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.StatisticalMechanics.GrandCanonical
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
@@ -477,6 +479,53 @@ theorem modelAssumptions_bridge (h : ModelAssumptions n β) :
   intro x hx
   exact ⟨fractionalOccupancy_mem_Ioo h hx, fractionalOccupancy_deriv_pos h hx,
     hillCoefficient_le_sites h hx⟩
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- A fixed-temperature binding polynomial normalized by its unbound weight. -/
+structure AdairIsotherm extends PositiveTemperature where
+  /-- Number of ligand sites. -/
+  sites : ℕ
+  /-- Macroscopic formation constants. -/
+  coeff : ℕ → ℝ
+  valid : ModelAssumptions sites coeff
+
+/-- A single site of unit affinity has both endpoint weights equal to one. -/
+theorem adairIsotherm_nonempty : Nonempty AdairIsotherm :=
+  ⟨⟨⟨1, one_pos⟩, 1, fun _ => 1, ⟨by decide, rfl, fun _ _ => zero_le_one, one_pos⟩⟩⟩
+
+private theorem empty_fraction (m : AdairIsotherm) :
+    fractionalOccupancy m.sites m.coeff 0 = 0 := by
+  have hz : firstMomentSum m.sites m.coeff 0 = 0 := by
+    unfold firstMomentSum weightedSum
+    apply Finset.sum_eq_zero
+    intro i _
+    cases i <;> simp
+  simp [fractionalOccupancy, meanOccupancy, hz]
+
+instance : AdsorptionIsotherm AdairIsotherm where
+  coverage m := fractionalOccupancy m.sites m.coeff
+  coverage_nonneg m _ hx := by
+    rcases hx.eq_or_lt with h | h
+    · rw [← h, empty_fraction]
+    exact (fractionalOccupancy_mem_Ioo m.valid h).1.le
+  coverage_le_one m _ hx := by
+    rcases hx.eq_or_lt with h | h
+    · rw [← h, empty_fraction]
+      exact zero_le_one
+    exact (fractionalOccupancy_mem_Ioo m.valid h).2.le
+  coverage_monoOn m := (fractionalOccupancy_strictMonoOn m.valid).monotoneOn
+  coverage_zero := empty_fraction
+
+/-- The occupied fraction is the normalized first moment of the binding polynomial. -/
+theorem AdairIsotherm.coverage_eq (m : AdairIsotherm) (a : ℝ) :
+    AdsorptionIsotherm.coverage m a = fractionalOccupancy m.sites m.coeff a := rfl
+
+/-- At half coverage the Hill coefficient measures fluctuations per site. -/
+theorem AdairIsotherm.hill_at_half (m : AdairIsotherm) {a : ℝ} (ha : 0 < a)
+    (h : IsHalfCoverage m a) :
+    hillCoefficient m.sites m.coeff a = 4 * occupancyVariance m.sites m.coeff a / m.sites :=
+  halfSaturation_hillCoefficient m.valid ha h
 
 end
 

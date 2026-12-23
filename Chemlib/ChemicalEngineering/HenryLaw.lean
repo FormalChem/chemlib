@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalPotential
@@ -375,6 +376,47 @@ theorem pressure_div_activity_thermal (s : ThermalState) (hpRef : 0 < pRef)
     (hp : 0 < p) (ha : 0 < a) (heq : Equilibrium s.R s.T pRef gas liq p a) :
     p / a = henryConstant s.R s.T pRef gas liq :=
   (div_eq_iff ha.ne').mpr (pressure_eq_henry_mul_activity s.R_pos s.T_pos hpRef hp ha heq)
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- Unit-affinity sites in contact with a Henry-law liquid at fixed temperature. -/
+structure HenrySite extends ThermalState where
+  /-- Standard gas pressure. -/
+  reference : ℝ
+  /-- Gas standard chemical potential. -/
+  gasPotential : ℝ
+  /-- Liquid standard chemical potential. -/
+  liquidPotential : ℝ
+  reference_pos : 0 < reference
+
+/-- Matching standard potentials at unit reference pressure give unit Henry constant. -/
+theorem henrySite_nonempty : Nonempty HenrySite :=
+  ⟨⟨⟨⟨1, one_pos⟩, ⟨1, one_pos⟩⟩, 1, 0, 0, one_pos⟩⟩
+
+/-- Henry pressure scale for unit liquid activity. -/
+def HenrySite.H (m : HenrySite) : ℝ :=
+  henryConstant m.R m.T m.reference m.gasPotential m.liquidPotential
+
+instance : AdsorptionIsotherm HenrySite :=
+  AdsorptionIsotherm.comap fun m =>
+    LangmuirSite.mk m.H⁻¹ (inv_pos.mpr (henryConstant_pos m.reference_pos))
+
+/-- At equilibrium the occupied-to-vacant ratio equals dissolved activity. -/
+theorem HenrySite.odds_eq_activity (m : HenrySite) (hp : 0 < p) (ha : 0 < a)
+    (heq : Equilibrium m.R m.T m.reference m.gasPotential m.liquidPotential p a) :
+    occupancyOdds m p = a := by
+  have h : 0 < m.H := henryConstant_pos m.reference_pos
+  have e : m.H * a = p :=
+    (pressure_eq_henry_mul_activity m.R_pos m.T_pos m.reference_pos hp ha heq).symm
+  exact (LangmuirSite.occupancyOdds_eq ⟨_, inv_pos.mpr h⟩ hp.le).trans
+    (by rw [← e, inv_mul_cancel_left₀ h.ne'])
+
+/-- Unit liquid activity gives half saturation at the Henry pressure. -/
+theorem HenrySite.half_at_H (m : HenrySite) : IsHalfCoverage m m.H := by
+  have h : 0 < m.H := henryConstant_pos m.reference_pos
+  change IsHalfCoverage (LangmuirSite.mk _ (inv_pos.mpr h)) m.H
+  simpa only [one_div, inv_inv] using
+    (LangmuirSite.mk _ (inv_pos.mpr h)).halfCoverage_at_inv_K
 
 end
 end Chemlib.ChemicalEngineering.HenryLaw
