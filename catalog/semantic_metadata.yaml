@@ -1744,7 +1744,7 @@ entries:
   CORE-META-06:
     record_id: SA-CORE-META-06-v3
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature
+    primary_theorem: Chemlib.Meta.FunProp.continuous_at_arrhenius_current
     reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 tactic documentation.
     rationale: Function property rules propagate continuity and differentiability through chemical expressions under the stated
       domain conditions.
@@ -2035,4 +2035,27 @@ entries:
     rationale: Cumulative formation constants with a single monodentate ligand give the binding sum, so each species fraction
       is the corresponding alpha, the fractions sum to one, the mean ligation is strictly increasing and the conditional constants
       follow in the side-reaction model.
+    caveats_en: []
+  CORE-FOUND-05:
+    record_id: SA-CORE-FOUND-05-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Foundations.DimensionalChemistry.michaelisMenten_toUnits
+    reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
+    rationale: Dimensionally typed formulations of seven fundamental chemistry laws with unit-scaling invariance and physical
+      positivity guards.
+    caveats_en: []
+  CORE-META-08:
+    record_id: SA-CORE-META-08-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature
+    reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun_prop documentation.
+    rationale: Continuity fun_prop rules propagate continuity through chemical expressions under stated domain conditions.
+    caveats_en: []
+  CORE-META-09:
+    record_id: SA-CORE-META-09-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.FunProp.differentiable_arrhenius_fixed_temperature
+    reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun_prop documentation.
+    rationale: Differentiability fun_prop rules propagate differentiability through chemical expressions under stated domain
+      conditions.
     caveats_en: []

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.CourantFischer
+import Chemlib.Foundations.DimensionalChemistry
 import Chemlib.Foundations.Farkas
 import Chemlib.Foundations.JensenConvexity
 import Chemlib.Foundations.LatticeClosureIteration

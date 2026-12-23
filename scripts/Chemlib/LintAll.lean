@@ -85,6 +85,7 @@ import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
 import Chemlib.Foundations.All
 import Chemlib.Foundations.CourantFischer
+import Chemlib.Foundations.DimensionalChemistry
 import Chemlib.Foundations.DimensionalLaws
 import Chemlib.Foundations.Farkas
 import Chemlib.Foundations.JensenConvexity
@@ -127,6 +128,8 @@ import Chemlib.Meta.Attributes
 import Chemlib.Meta.Automation
 import Chemlib.Meta.DimEq
 import Chemlib.Meta.FunProp
+import Chemlib.Meta.FunPropContinuity
+import Chemlib.Meta.FunPropDifferentiability
 import Chemlib.Meta.Positivity
 import Chemlib.Meta.SimpSets
 import Chemlib.Meta.Status
