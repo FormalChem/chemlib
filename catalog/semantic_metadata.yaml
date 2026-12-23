@@ -2901,7 +2901,7 @@ entries:
   M5-W25-CaratheodoryIntegrability:
     record_id: SA-M5-W25-CaratheodoryIntegrability-v3
     derivation_depth: L3_first_principles
-    primary_theorem: Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible
+    primary_theorem: Chemlib.Thermodynamics.CaratheodoryIntegrability.composite_entropy_affine_unique
     reference: Carathéodory, Untersuchungen über die Grundlagen der Thermodynamik (1909)
     rationale: An integrating factor makes entropy constant along adiabatic curves, and the three-dimensional
       Frobenius obstruction shows inaccessibility forces a vanishing obstruction, with the Darboux form
@@ -2930,4 +2930,11 @@ entries:
     reference: Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 2
     rationale: Species enthalpies with molar heat capacities integrated over temperature give Kirchhoff's
       law, and element-balanced stoichiometry gives Hess's law and the formation-enthalpy differences.
+    caveats_en: []
+  CORE-THERMO-05:
+    record_id: SA-CORE-THERMO-05-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible
+    reference: Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386.
+    rationale: Smooth Pfaffian heat forms, local inaccessibility, and 3D Frobenius obstruction foundations; split cleanly from M5-W25-CaratheodoryIntegrability with exact FQN preservation.
     caveats_en: []
