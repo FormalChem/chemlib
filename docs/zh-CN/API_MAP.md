@@ -27,7 +27,7 @@ import Chemlib.Kinetics.All
 import Chemlib.Meta.All
 ```
 
-二十一个汇总模块如下：
+二十二个汇总模块如下：
 
 | 导入路径 | 范围 |
 | --- | --- |
@@ -147,7 +147,7 @@ example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapaci
 ### 架构模块（`v0.23.0`）
 
 `v0.23.0` 架构补全新增 22 个模块：四个纯类型类接口、六个拆分的 `*Core` 模块，以及十二个领域
-`Quantity` 量纲化模块。纯接口与具体载体解耦，已在 60 个模块中采用并覆盖 105 条通用定理。
+`Quantity` 量纲化模块。纯接口与具体载体解耦，已在 65 个模块中采用并覆盖 140 条通用定理。
 
 | 纯接口 | 范围 |
 | --- | --- |
@@ -345,11 +345,11 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 `Chemlib.Electrochemistry.TafelIdentifiability.Main` 导入）。数学基础的模块数包含
 `DimensionalLaws`（`Foundations.All` 汇总模块不导入它）以及 `Foundations.All` 已导入的
 `DimensionalChemistry`。领域模块数包含纯 `*Interface` 模块、拆分的 `*Core` 模块与领域
-`Quantity` 量纲化模块；全库共 327 个 Lean 4 模块（306 个非聚合模块与 21 个 `All.lean` 聚合入口），且没有任何文件超过 800 行。
+`Quantity` 量纲化模块；全库共 347 个 Lean 4 模块（324 个非聚合模块、22 个领域 `All.lean` 聚合入口及 `Chemlib.lean`），且没有任何文件超过 800 行。
 
 ## 6. 已编译教程
 
-`Examples/` 目录包含十个自包含教程。每个教程都能针对本库编译，并端到端地演示一种使用方式。
+`Examples/` 目录包含十四个自包含教程。每个教程都能针对本库编译，并端到端地演示一种使用方式。
 
 | 教程 | 主题 |
 | --- | --- |

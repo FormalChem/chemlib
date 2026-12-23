@@ -1,26 +1,26 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **327 Lean 4
+`mathlib` only and importing nothing below it. The current library contains **347 Lean 4
 modules** under `Chemlib/`, composed of:
 
-- **294 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**5,929 kernel-verified theorems**). Those entries cover **303 `.lean` files**: 293
+- **312 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**6,107 kernel-verified theorems**). Those entries cover **324 `.lean` files**: 314
   single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
-- **21 domain aggregate entry points**, one `All.lean` barrel per scientific domain
+- **22 domain aggregate entry points**, one `All.lean` barrel per scientific domain
   (`Chemlib/<Domain>/All.lean`, including `Chemlib/Meta/All.lean`; `Foundations/All.lean`
   intentionally excludes the cross-domain `DimensionalLaws` module). The root module
-  [`Chemlib.lean`](Chemlib.lean) imports all 21 domain barrels together with
+  [`Chemlib.lean`](Chemlib.lean) imports all 22 domain barrels together with
   `Chemlib.Foundations.DimensionalLaws`.
 - **1 shared infrastructure module**,
   [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 audited shared
-  declarations; extended with seven positive-state structures in `v0.23.0` and adopted in 135
+  declarations; extended with seven positive-state structures in `v0.23.0` and adopted in 137
   signature-level modules).
 - **2 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/DimEq.lean`,
   `Chemlib/Meta/SimpSets.lean`; the remaining 8 `Chemlib/Meta/` catalog entries are included in
-  the 303 catalog-entry `.lean` files above, giving `303 + 21 + 1 + 2 = 327` modules).
+  the 324 catalog-entry `.lean` files above, giving `324 + 22 + 1 = 347` modules).
 
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -152,7 +152,7 @@ Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 327 Chemlib modules with zero warnings
+lake build                       # compile all 347 Chemlib modules with zero warnings
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
 ```

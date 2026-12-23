@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.26.0] - 2026-12-24
+
+### Added
+
+- Seven Mathlib/PhysLib-grade additions: `QuantityBridge`, `StoichiometricSystemInterface`,
+  `LinearTransportInterface`, `EquationOfStateQuantity`, `NonidealSolution`,
+  `NonidealOpenThermodynamics`, and `NernstQuantityBridge`.
+- Reusable reversible-kinetics laws and transient Lindemann bounds; finite-state canonical
+  microscopic response; quantum operator foundations for evolution, Rayleigh quotients,
+  symmetry, and uncertainty; point-group representations; spectroscopy selection rules; and
+  dimensional and thermodynamic cross-domain bridges.
+- Fourteen end-to-end `Examples/` tutorials and expanded `ChemlibTest/` API coverage.
+
+### Changed
+
+- Catalog totals: **347** Lean modules (324 non-barrel modules, 22 domain `All.lean` barrels,
+  and `Chemlib.lean`), **312** proved entries (**6,107** registered theorems), **6,119**
+  audited declarations, and **130** witnessed premise structures.
+- The semantic audit covers all entries: **230** `verified_faithful`, **82**
+  `verified_with_caveats`, **0** stale; four core typeclasses provide **140** generic theorems.
+- Minor compatibility note: `Chemlib.Meta.Status.Domain` gained the `bridges` constructor.
+
 All notable changes to `chemlib` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
