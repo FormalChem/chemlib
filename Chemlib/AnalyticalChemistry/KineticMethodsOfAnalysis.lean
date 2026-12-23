@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Kinetic methods of analysis
@@ -245,6 +247,14 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) {t : ℝ} (ht : 0 < t) :
   exact ⟨by rw [concentration_eq_exp]; positivity,
     by rw [fixedTime_change]; exact mul_nonneg hc (fixedTime_slope_bounds m.k_pos ht).1.le,
     by unfold change; ring⟩
+
+open Chemlib.Foundations.Premises
+
+/-- Dividing the measured change by the initial concentration gives the conversion. -/
+@[chemlib_simp] theorem change_div_initial (m : ModelAssumptions)
+    (initial : PositiveConcentration) (hc : m.c 0 = initial.c) (t : ℝ) :
+    change m t / initial.c = conversion m.k t := by
+  rw [fixedTime_change, hc, mul_div_cancel_left₀ _ initial.c_pos.ne']
 
 end
 

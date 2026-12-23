@@ -12,6 +12,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Absolute hardness and charge transfer
@@ -321,6 +323,15 @@ theorem hsab_exchange_counterexample :
       0 < exchangeFreeEnergy ha sa hb sb 0 := by
   refine ⟨⟨0, -5, 2⟩, ⟨0, -3, 1⟩, ⟨0, -2, 2⟩, ⟨0, -1, 1⟩, ?_⟩
   norm_num [exchangeFreeEnergy, stabilization, transferEnergy, optimalTransfer, energy, chi]
+
+open Chemlib.Foundations.Premises
+
+/-- Stabilization in units of RT vanishes exactly at equal electronegativity. -/
+@[chemlib_simp] theorem thermal_stabilization_eq_zero_iff (state : ThermalState)
+    (a b : Species) (h : 0 < a.eta + b.eta) :
+    stabilization a b / (state.R * state.T) = 0 ↔ chi a = chi b := by
+  rw [div_eq_zero_iff, or_iff_left (mul_pos state.R_pos state.T_pos).ne']
+  exact (stabilization_energy a b h).2.2
 
 end
 

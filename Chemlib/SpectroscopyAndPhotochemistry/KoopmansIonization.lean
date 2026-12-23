@@ -8,6 +8,8 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Frozen-orbital Koopmans identities for removal and attachment
@@ -407,6 +409,16 @@ theorem interacting_modelAssumptions_witness :
     norm_num [M, orbitalEnergy]
   · rw [ha]
     norm_num [M, orbitalEnergy]
+
+open Chemlib.Foundations.Premises
+
+/-- The threshold photon frequency equals the negative occupied orbital energy divided by h. -/
+@[chemlib_simp] theorem ionization_threshold_frequency (planck : PlanckConstant)
+    (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ) (hJ : ∀ i j, J i j = J j i)
+    (hK : ∀ i j, K i j = K j i) (hself : ∀ i, J i i - K i i = 0)
+    (S : Finset (Fin m)) {k : Fin m} (hk : k ∈ S) :
+    ionizationEnergy h J K S k / planck.h = -orbitalEnergy h J K S k / planck.h := by
+  rw [ionizationEnergy_eq_neg_orbitalEnergy h J K hJ hK hself S hk]
 
 end
 

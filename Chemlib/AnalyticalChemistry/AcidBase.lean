@@ -11,6 +11,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Chemlib.Kinetics.MassAction
 import Mathlib.Topology.Order.IntermediateValue
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Monoprotic acid titration
@@ -422,6 +424,13 @@ theorem firstPrinciples_acidBase_witness :
         (by norm_num) (fun _ => zero_lt_one)).2
     norm_num
   · norm_num [pH, pKa]
+
+open Chemlib.Foundations.Premises
+
+/-- A positive hydrogen concentration is recovered by inverting its pH. -/
+@[chemlib_simp] theorem hOfPH_pH_concentration (hydrogen : PositiveConcentration) :
+    hOfPH (pH hydrogen.c) = hydrogen.c :=
+  hOfPH_pH hydrogen.c_pos
 
 end
 end Chemlib.AnalyticalChemistry.AcidBase

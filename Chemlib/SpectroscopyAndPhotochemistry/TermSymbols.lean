@@ -13,6 +13,8 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Atomic term symbols, Russell–Saunders coupling and Hund's rules
@@ -290,6 +292,15 @@ theorem ionizationThreshold_centroid {m : ℕ} (M : KoopmansIonization.ModelAssu
   rw [sum_add_distrib, spinOrbit_barycenter, add_zero, ← sum_mul, weights,
     (KoopmansIonization.modelAssumptions_bridge M).1]
   field_simp
+
+open Chemlib.Foundations.Premises
+
+/-- The signed frequency interval between adjacent fine-structure levels is AJ/h. -/
+@[chemlib_simp] theorem lande_frequency_interval (planck : PlanckConstant) (A : ℝ)
+    (t : Term) {lower upper : ℕ} (hadj : upper = lower + 2) :
+    (spinOrbitEnergy A t upper - spinOrbitEnergy A t lower) / planck.h =
+      A * (upper / 2 : ℝ) / planck.h := by
+  rw [lande_interval A t hadj]
 
 end
 

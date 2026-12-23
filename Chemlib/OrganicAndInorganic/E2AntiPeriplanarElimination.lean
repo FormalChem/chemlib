@@ -6,6 +6,8 @@ Authors: FormalChem Contributors
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Anti-periplanar E2 elimination
@@ -253,6 +255,15 @@ theorem rigid_product_degenerate_iff (u v : ℝ) :
     exact h (rigid_product_existsUnique u v hn.1 hn.2).exists
   · rintro (rfl | rfl) ⟨g, hg⟩ <;> cases g <;>
       simp [rigid_product_iff, sidesRealize] at hg
+
+open Chemlib.Foundations.Premises
+
+/-- In molar thermal units the anti geometry retains its strict energy advantage. -/
+@[chemlib_simp] theorem anti_shift_lt_thermal (state : ThermalState) {s p gap θ : ℝ}
+    (hs : 0 < s) (hp : 0 < p) (hg : 0 < gap) (h : ¬ IsAnti θ) :
+    -(overlapStrength s p π) / gap / (state.R * state.T) <
+      -(overlapStrength s p θ) / gap / (state.R * state.T) :=
+  div_lt_div_of_pos_right (anti_energy_shift_strict hs hp hg h) (mul_pos state.R_pos state.T_pos)
 
 end
 

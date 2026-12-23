@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Mathlib.Data.Finset.Card
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Wade-Mingos skeletal electron counts
@@ -303,5 +305,13 @@ theorem capping_principle (core tet : Fragment) (i : Interface core tet)
   unfold Fragment.valence at e ⊢
   unfold Fragment.skeletalPairs
   omega
+
+open Chemlib.Foundations.Premises
+
+/-- Per mole of closo clusters the skeletal pair amount exceeds the vertex amount by one. -/
+@[chemlib_simp] theorem closo_pairs_per_cluster (sample : PositiveAmount) (m : ModelAssumptions)
+    (h : m.holes.card = 0) :
+    sample.n * (skeletalPairs m : ℝ) / sample.n = ((vertexCount m + 1 : ℕ) : ℝ) := by
+  rw [mul_div_cancel_left₀ _ sample.n_pos.ne', (closo_rule m h).1]
 
 end Chemlib.OrganicAndInorganic.WadeMingosClusterRules

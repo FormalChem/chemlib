@@ -8,6 +8,8 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.ZMod.Defs
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # A reversible single catalytic cycle
@@ -315,6 +317,16 @@ theorem energetic_span_upper_bound (ν RT : ℝ) (A B x : Profile n) (hν : 0 < 
       (denominator_ge_time hf hb i r)
   rw [eyring_path_time ν RT A B hν hRT, ← he] at hbound
   simpa [neg_div, Real.exp_neg, div_eq_mul_inv] using hbound
+
+open Chemlib.Foundations.Premises
+
+omit [NeZero n] in
+/-- Removing the molar thermal scale recovers the log activity quotient relative to equilibrium. -/
+@[chemlib_simp] theorem reactionFreeEnergy_div_RT (state : ThermalState) (K : ℝ)
+    (q : Profile n) :
+    reactionFreeEnergy (state.R * state.T) K q / (state.R * state.T) =
+      Real.log (rateProduct q / K) := by
+  exact mul_div_cancel_left₀ _ (mul_pos state.R_pos state.T_pos).ne'
 
 end
 end Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle

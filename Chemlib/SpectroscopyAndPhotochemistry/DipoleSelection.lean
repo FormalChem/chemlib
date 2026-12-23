@@ -6,6 +6,8 @@ Authors: FormalChem Contributors
 import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 import Chemlib.QuantumChemistry.PerturbationSeries
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Reduced rotor matrix elements and the analytic Stark branch
@@ -204,6 +206,16 @@ theorem linear_gap (hb : 0 < B) {J : ℕ} (hj : 0 < J) (M : ℤ) :
   · change 2 * B ≤ |(linearSector B J M).gap 1|
     rw [(rotor_signedGaps B J M).2, abs_of_pos (by positivity)]
     nlinarith
+
+open Chemlib.Foundations.Premises
+
+/-- The common thermal population cancels in the ratio of the two allowed branches. -/
+@[chemlib_simp] theorem thermal_branch_ratio (k : BoltzmannConstant) (temp : PositiveTemperature)
+    (hb : 0 < B) (d : Fin N → ℝ) (lo j hi : Fin N) (hl : j.val = lo.val + 1)
+    (hu : hi.val = j.val + 1) (dl : d lo ≠ 0) (dj : d j ≠ 0) :
+    strength B (k.kB * temp.T) d hi j / strength B (k.kB * temp.T) d lo j =
+      (d j)^2 * linePosition B j.val / ((d lo)^2 * linePosition B lo.val) :=
+  (branch_ratio hb (mul_pos k.kB_pos temp.T_pos) d lo j hi hl hu dl dj).2.2
 
 end
 end Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
