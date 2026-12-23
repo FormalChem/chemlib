@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -283,6 +284,16 @@ theorem temkin_logPressure_shape {K a : ℝ} (hK : 0 < K) (ha : 0 < a) :
     simp only [smul_eq_mul]
     apply le_of_eq
     linear_combination (log K / a) * huv
+
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- A homogeneous reference with the strongest site's odds bounds the patch mean above. -/
+theorem meanCoverage_le_of_linear_odds {α : Type*} [AdsorptionIsotherm α] (m : α)
+    {K a p : ℝ} (hK : 0 < K) (ha : 0 ≤ a) (hp : 0 < p)
+    (hs : AdsorptionIsotherm.coverage m p < 1) (ho : occupancyOdds m p = K * p) :
+    meanCoverage K a p ≤ AdsorptionIsotherm.coverage m p := by
+  rw [LangmuirIsotherm.coverage_eq_of_linear_odds m hp.le hs ho]
+  exact (meanCoverage_langmuir_bounds hK ha hp).2
 
 end
 end Chemlib.SurfaceAndCatalysis.TemkinIsotherm

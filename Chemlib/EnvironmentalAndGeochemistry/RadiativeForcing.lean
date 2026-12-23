@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -190,5 +192,20 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   refine ⟨⟨1, zero_lt_one, 1, zero_lt_one, Real.log, ?_⟩⟩
   intro c hc
   simp [opticalDepth, Real.exp_neg, Real.exp_log hc, hc.ne']
+
+/-- At zero detuning the depth equals the concentration scale. -/
+@[chemlib_simp] theorem opticalDepth_center (s c : ℝ) : opticalDepth s c 0 = c := by
+  simp [opticalDepth]
+
+open Chemlib.StatisticalMechanics.BoltzmannGibbs in
+/-- An energy gap measured in units of kBT determines the optical depth. -/
+theorem opticalDepth_of_thermalGap (k : Chemlib.Foundations.Premises.BoltzmannConstant)
+    (t : Chemlib.Foundations.Premises.PositiveTemperature) {ι : Type*} [Fintype ι] [Nonempty ι]
+    (E : ι → ℝ) (i j : ι) {s x : ℝ} (c : ℝ)
+    (h : E i - E j = k.kB * t.T * (s * x)) :
+    c * (boltz (k.kB * t.T)⁻¹ E i / boltz (k.kB * t.T)⁻¹ E j) = opticalDepth s c x := by
+  have hkt := mul_pos k.kB_pos t.T_pos
+  apply opticalDepth_of_boltzmann_ratio E i j c (inv_pos.mpr hkt)
+  rw [h, inv_mul_cancel_left₀ hkt.ne']
 
 end Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.StatisticalMechanics.CanonicalInterface
+import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.Thermodynamics.ChemicalPotential
@@ -17,6 +19,10 @@ import Mathlib.Tactic.Positivity
 
 /-!
 # Discrete canonical ensembles
+
+## Physical scope
+
+Summability supplies canonical observables at fixed β. Physical free energy uses β > 0.
 
 ## ModelAssumptions
 
@@ -113,6 +119,14 @@ theorem tsum_prob_eq_one : ∑' i, E.prob i = 1 := by
 theorem energyVariance_nonneg : 0 ≤ E.energyVariance :=
   tsum_nonneg fun i => mul_nonneg (E.prob_pos i).le (sq_nonneg _)
 
+open CanonicalSystem CanonicalSystem.CanonicalEnsemble in
+/-- A carrier matching a summable spectrum has its partition representation of entropy. -/
+theorem canonicalEntropy_eq {α : Type*} [CanonicalEnsemble α] (m : α)
+    (hβ : β ≠ 0) (ht : invTemp m = β) (hz : CanonicalEnsemble.partitionZ m = E.partitionZ)
+    (he : CanonicalEnsemble.meanEnergy m = E.meanEnergy) :
+    canonicalEntropy m = Real.log E.partitionZ + β * E.meanEnergy := by
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy m (ht.trans_ne hβ), ht, hz, he]
+
 /-- Canonical heat capacity is nonnegative. -/
 theorem heatCapacity_nonneg : 0 ≤ E.heatCapacity :=
   mul_nonneg (sq_nonneg _) E.energyVariance_nonneg
@@ -147,6 +161,12 @@ theorem heatCapacityMolar_eq_div_sq {R T : ℝ} (hR : 0 < R) (hT : 0 < T)
     (hβ : β = 1 / (R * T)) :
     E.heatCapacityMolar R = E.energyVariance / (R * T ^ 2) :=
   E.heatCapacityPerParticle_eq_div_sq hR hT hβ
+
+open Chemlib.Foundations.Premises in
+/-- Molar heat capacity in the thermal state defining the inverse temperature. -/
+theorem heatCapacityMolar_thermalState (s : ThermalState) (hβ : β = 1 / (s.R * s.T)) :
+    E.heatCapacityMolar s.R = E.energyVariance / (s.R * s.T ^ 2) :=
+  E.heatCapacityMolar_eq_div_sq s.R_pos s.T_pos hβ
 
 /-- The probability ratio depends only on the energy gap. -/
 theorem prob_ratio_eq_exp (i j : ι) :

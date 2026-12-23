@@ -69,14 +69,16 @@ import Chemlib.Foundations.Units
 ## 2. 核心化学类型类
 
 四个以载体参数化的类型类把各自的模型族统一到同一接口之下。每个类型类固定一个模型的最小
-数据，一次性证明通用定理，再由若干具名载体实例化，从而继承全部通用结论。
+数据，一次性证明通用定理，再由若干具名载体实例化，从而继承全部通用结论。自 `v0.23.0`
+起，每个类型类都声明在与具体载体解耦的纯 `*Interface` 模块中；载体实例与派生观测量位于对应的
+`Class` 或 `System` 模块，该模块导入接口模块。
 
 | 类型类 | 模块 | 载体数据 | 实例 |
 | --- | --- | --- | --- |
-| `AdsorptionIsotherm` | `Chemlib.SurfaceAndCatalysis.IsothermClass` | `coverage : α → ℝ → ℝ`，以及非负性、单位上界、单调性与零压定律 | `LangmuirSite`、`TemkinSurface`、`CompetitiveSlice` |
-| `ActivatedRateLaw` | `Chemlib.Kinetics.ActivatedRateClass` | `prefactor`、`barrier`、`rate`，以及正前因子与 Boltzmann 因子定律 `rate_eq` | `ArrheniusProcess`、`InterfacialProcess`、`ButlerVolmerAnodic` |
-| `EquationOfState` | `Chemlib.Thermodynamics.EquationOfStateClass` | `minVolume`、`gasConstant`、`pressure`，以及非负排除体积与正气相常数 | `IdealGasEOS`、`VanDerWaalsEOS` |
-| `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalSystem` | `invTemp`、`partitionZ`、`meanEnergy`、`energyVariance`、`freeEnergy`、`heatCapacity`，以及 `partitionZ_pos`、`energyVariance_nonneg`、`heatCapacity_eq`、`freeEnergy_eq` | `EnsembleCore.SummableEnsemble`、`BoltzmannCanonical`、`FinsetCanonical` |
+| `AdsorptionIsotherm` | `Chemlib.SurfaceAndCatalysis.IsothermInterface`（载体位于 `Chemlib.SurfaceAndCatalysis.IsothermClass`） | `coverage : α → ℝ → ℝ`，以及非负性、单位上界、单调性与零压定律 | `LangmuirSite`、`TemkinSurface`、`CompetitiveSlice` |
+| `ActivatedRateLaw` | `Chemlib.Kinetics.ActivatedRateInterface`（载体位于 `Chemlib.Kinetics.ActivatedRateClass`） | `prefactor`、`barrier`、`rate`，以及正前因子与 Boltzmann 因子定律 `rate_eq` | `ArrheniusProcess`、`InterfacialProcess`、`ButlerVolmerAnodic` |
+| `EquationOfState` | `Chemlib.Thermodynamics.EquationOfStateInterface`（载体位于 `Chemlib.Thermodynamics.EquationOfStateClass`） | `minVolume`、`gasConstant`、`pressure`，以及非负排除体积与正气相常数 | `IdealGasEOS`、`VanDerWaalsEOS` |
+| `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalInterface`（载体位于 `Chemlib.StatisticalMechanics.CanonicalSystem`） | `invTemp`、`partitionZ`、`meanEnergy`、`energyVariance`、`freeEnergy`、`heatCapacity`，以及 `partitionZ_pos`、`energyVariance_nonneg`、`heatCapacity_eq`、`freeEnergy_eq` | `EnsembleCore.SummableEnsemble`、`BoltzmannCanonical`、`FinsetCanonical` |
 
 ### `AdsorptionIsotherm`
 
@@ -141,6 +143,46 @@ open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
 example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapacity m :=
   heatCapacity_nonneg m
 ```
+
+### 架构模块（`v0.23.0`）
+
+`v0.23.0` 架构补全新增 22 个模块：四个纯类型类接口、六个拆分的 `*Core` 模块，以及十二个领域
+`Quantity` 量纲化模块。纯接口与具体载体解耦，已在 55 个模块中采用并覆盖 86 条通用定理。
+
+| 纯接口 | 范围 |
+| --- | --- |
+| `Chemlib.SurfaceAndCatalysis.IsothermInterface` | `AdsorptionIsotherm` 类型类与通用覆盖度定律 |
+| `Chemlib.Kinetics.ActivatedRateInterface` | `ActivatedRateLaw` 类型类与通用选择性定律 |
+| `Chemlib.Thermodynamics.EquationOfStateInterface` | `EquationOfState` 类型类与通用流体定律 |
+| `Chemlib.StatisticalMechanics.CanonicalInterface` | `CanonicalEnsemble` 类型类与通用涨落定律 |
+
+| 拆分核心模块 | 范围 |
+| --- | --- |
+| `Chemlib.Structure.SachsTheoremCore` | Sachs 系数定理与分子图中的匹配 |
+| `Chemlib.MaterialsAndSolidState.SommerfeldGasCore` | 三维 Sommerfeld 费米气体 |
+| `Chemlib.Composition.SignalFlowGraphsCore` | 信号流图的线性关系与实现 |
+| `Chemlib.MaterialsAndSolidState.DulongPetitCore` | 经典能量均分与量子谐振模式 |
+| `Chemlib.Thermodynamics.ChemicalEquilibriumCore` | 质量作用定律与 van 't Hoff 方程 |
+| `Chemlib.Composition.SymmetricMonoidalNetworksCore` | 开放反应网络的对称幺半范畴 |
+
+| 领域量纲化模块 | 范围 |
+| --- | --- |
+| `Chemlib.Thermodynamics.DimensionalThermodynamics` | 理想气体压强、等温功、Gibbs 能、Mayer 关系、van 't Hoff 比 |
+| `Chemlib.Kinetics.DimensionalKinetics` | 一级半衰期、二级速率、Eyring 前因子、热运动速率、Arrhenius 比 |
+| `Chemlib.Electrochemistry.DimensionalElectrochemistry` | 热电压、Nernst 斜率、欧姆压降、电功率、双电层电荷 |
+| `Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy` | 光子能量、光谱频率、转动能、零点能、热光子比 |
+| `Chemlib.ChemicalEngineering.DimensionalTransport` | Fick 通量、Péclet 数、Poiseuille 标度、停留时间、Sherwood 数 |
+| `Chemlib.Biochemistry.DimensionalBiochemistry` | 质子动力势、催化效率、渗透压、折叠能、周转时间 |
+| `Chemlib.NuclearAndRadiochemistry.DimensionalNuclear` | 放射性活度、平均寿命、半衰期、静止能量、光学厚度 |
+| `Chemlib.PolymerAndSoftMatter.DimensionalPolymer` | 弹簧常数、渗透压、毛细压强、Rouse 时间、黏性应力 |
+| `Chemlib.SurfaceAndCatalysis.DimensionalCatalysis` | 周转频率、Langmuir 暴露量、表面能、BET 容量、碰撞通量 |
+| `Chemlib.MaterialsAndSolidState.DimensionalMaterials` | Dulong–Petit、晶格能、临界半径、Fermi 能、热波长 |
+| `Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental` | Darcy 通量、渗流速度、阻滞到达时间、光学厚度、气压标高 |
+| `Chemlib.AnalyticalChemistry.DimensionalAnalytical` | 摩尔吸光度、保留时间、塔板高度、库仑电荷、指示剂热电压 |
+
+每个领域量纲化模块为其五条 `Quantity` 类型化定律提供 `_pos`、`_toUnits` 与 `_si` 引理，
+并配合 `UnitScale` 换算与显式正性守卫。`CORE-FOUND-02`（`Chemlib.Foundations.DimensionalLaws`）
+在同一版本中升级为 `verified_faithful`。
 
 ## 3. SI 单位与量纲定律
 
@@ -277,32 +319,33 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 
 | 领域 | 汇总模块导入路径 | 模块数 | 代表性理论 |
 | --- | --- | --- | --- |
-| 分析化学 | `Chemlib.AnalyticalChemistry.All` | 8 | 酸碱平衡、色谱保留、溶剂萃取分配 |
-| 生物化学 | `Chemlib.Biochemistry.All` | 8 | Adair 蛋白质–配体结合、Wyman 偶联关系 |
-| 化学工程 | `Chemlib.ChemicalEngineering.All` | 8 | Fick 扩散、Henry 定律、反应器衡算、Hagen–Poiseuille 流、LMTD 换热、闪蒸与泡露点 |
-| 组合结构 | `Chemlib.Composition.All` | 8 | Petri 网、位置与 T 不变量、开放网络、对称幺半网络、连线图 |
+| 分析化学 | `Chemlib.AnalyticalChemistry.All` | 9 | 酸碱平衡、色谱保留、溶剂萃取分配、量纲化分析化学定律 |
+| 生物化学 | `Chemlib.Biochemistry.All` | 9 | Adair 蛋白质–配体结合、Wyman 偶联关系、量纲化生物化学定律 |
+| 化学工程 | `Chemlib.ChemicalEngineering.All` | 9 | Fick 扩散、Henry 定律、反应器衡算、Hagen–Poiseuille 流、LMTD 换热、闪蒸与泡露点、量纲化输运定律 |
+| 组合结构 | `Chemlib.Composition.All` | 10 | Petri 网、位置与 T 不变量、开放网络、对称幺半网络、连线图、信号流图与对称幺半网络核心模块 |
 | 计算化学 | `Chemlib.ComputationalChemistry.All` | 8 | 微动弹性带、QM/MM 能量划分、隐式溶剂连续介质、等变性 |
 | 动力系统 | `Chemlib.Dynamics.All` | 9 | LaSalle 不变性、Bendixson–Dulac、细致平衡、Logistic 增长、Nagumo 相切 |
-| 电化学 | `Chemlib.Electrochemistry.All` | 21 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组 |
-| 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 7 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫 |
+| 电化学 | `Chemlib.Electrochemistry.All` | 22 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组、量纲化电化学定律 |
+| 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 8 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫、量纲化环境定律 |
 | 数学基础 | `Chemlib.Foundations.All` | 13 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、矩阵树定理、化学计量、SI 单位与单位制、量纲化学定律 |
-| 化学动力学 | `Chemlib.Kinetics.All` | 16 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、活化速率类 |
-| 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 8 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学 |
-| 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 7 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性 |
+| 化学动力学 | `Chemlib.Kinetics.All` | 18 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、活化速率接口、量纲化动力学定律 |
+| 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 11 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学、Sommerfeld 与 Dulong–Petit 核心模块、量纲化材料定律 |
+| 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 8 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性、量纲化核化学定律 |
 | 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 9 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
-| 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 7 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细 |
+| 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 8 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细、量纲化高分子定律 |
 | 量子化学 | `Chemlib.QuantumChemistry.All` | 9 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分 |
-| 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 8 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离 |
-| 统计力学 | `Chemlib.StatisticalMechanics.All` | 14 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin |
-| 分子结构 | `Chemlib.Structure.All` | 11 | 化学图与分子图、Pólya 计数、Burnside 轨道、Sachs 定理、邻接谱、点群作用、四面体手性 |
-| 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 14 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、等温线类型类 |
-| 热力学 | `Chemlib.Thermodynamics.All` | 20 | van der Waals、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、状态方程类型类 |
+| 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 9 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离、量纲化光谱定律 |
+| 统计力学 | `Chemlib.StatisticalMechanics.All` | 15 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin、正则系综接口 |
+| 分子结构 | `Chemlib.Structure.All` | 12 | 化学图与分子图、Pólya 计数、Burnside 轨道、Sachs 定理与 Sachs 定理核心模块、邻接谱、点群作用、四面体手性 |
+| 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 16 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、等温线接口、量纲化催化定律 |
+| 热力学 | `Chemlib.Thermodynamics.All` | 23 | van der Waals、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、状态方程接口、化学平衡核心模块、量纲化热力学定律 |
 | 证明自动化（`Meta`） | `Chemlib.Meta.All` | 10 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`positivity` 与拆分后的 `fun_prop` 扩展、形式化状态元数据 |
 
 电化学的模块数包含十个模块的 `TafelIdentifiability` 模块组（经由
 `Chemlib.Electrochemistry.TafelIdentifiability.Main` 导入）。数学基础的模块数包含
 `DimensionalLaws`（`Foundations.All` 汇总模块不导入它）以及 `Foundations.All` 已导入的
-`DimensionalChemistry`。
+`DimensionalChemistry`。领域模块数包含纯 `*Interface` 模块、拆分的 `*Core` 模块与领域
+`Quantity` 量纲化模块；全库共 266 个 Lean 4 模块，且没有任何文件超过 800 行。
 
 ## 6. 已编译教程
 

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.Premises
 import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -59,6 +61,16 @@ theorem inducedWork_quadratic (alpha field : ℝ) :
     inducedWork alpha field = -alpha * field ^ 2 / 2 := by
   rw [inducedWork, intervalIntegral.integral_const_mul, integral_id]
   ring
+
+/-- No work is induced at zero field. -/
+@[chemlib_simp]
+theorem inducedWork_zero_field (alpha : ℝ) : inducedWork alpha 0 = 0 := by
+  simp [inducedWork_quadratic]
+
+/-- A vanishing polarizability eliminates the induced contribution. -/
+@[chemlib_simp]
+theorem inducedWork_zero_polarizability (field : ℝ) : inducedWork 0 field = 0 := by
+  simp [inducedWork_quadratic]
 
 /-- The centre component of the dipole-field operator acting on a state
 with centre amplitude a and complementary amplitudes v. -/

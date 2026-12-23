@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Kinetics.ActivatedRateInterface
 import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Kinetics.TransitionStateTheory
@@ -280,6 +281,17 @@ theorem bvCurrent_thermal_eq_zero_iff (s : ThermalState) (f : FaradayConstant)
     (k : BoltzmannConstant) (h : PlanckConstant) (trans G n Γ alpha : ℝ) :
     bvEyringCurrent trans k.kB h.h s.R s.T G n f.F Γ alpha 0 = 0 := by
   rw [bvEyringCurrent_eq, bvCurrent_zero]
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- Equal prefactors and a barrier gap of nFη give the Butler–Volmer branch ratio. -/
+theorem bv_ratio_of_barrier_gap {α β : Type*} [ActivatedRateLaw α] [ActivatedRateLaw β]
+    (a : α) (c : β) (n F η : ℝ) {rt : ℝ} (hrt : 0 < rt)
+    (hk : prefactor a = prefactor c) (hg : barrier c - barrier a = n * F * η) :
+    rate a rt / rate c rt = Real.exp (n * F / rt * η) := by
+  change selectivityRatio a c rt = _
+  rw [selectivityRatio_eq_exp a c hrt, hk, div_self (prefactor_pos c).ne', one_mul,
+    neg_sub, hg, div_mul_eq_mul_div]
 
 end
 end Chemlib.Electrochemistry

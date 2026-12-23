@@ -1,0 +1,197 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.Meta.DimEq
+import Mathlib.Tactic.Positivity
+
+/-!
+# Dimensional transport
+
+## Physical scope
+
+All readings are positive magnitudes. Fick flux uses a linear concentration profile and constant
+diffusivity. The flow scale omits the circular tube factor π/8 for steady laminar Newtonian flow.
+Residence time assumes constant volumetric throughput. Both dimensionless numbers use the same
+characteristic length convention.
+-/
+
+namespace Chemlib.ChemicalEngineering.DimensionalTransport
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Area per time. -/
+@[chemlib_dim] def Diffusivity : Dimension := Area - base .time
+
+/-- Dynamic viscosity. -/
+@[chemlib_dim] def Viscosity : Dimension := Pressure + base .time
+
+/-- Volume per time. -/
+@[chemlib_dim] def VolumeFlow : Dimension := Volume - base .time
+
+/-- Amount per area per time. -/
+@[chemlib_dim] def MolarFlux : Dimension := base .amount - Area - base .time
+
+section
+
+variable (D : Quantity Diffusivity) (c : Quantity Concentration) (L : Quantity (base .length))
+
+/-- Diffusive molar flux magnitude. -/
+def fickFlux (D : Quantity Diffusivity) (c : Quantity Concentration) (L : Quantity (base .length))
+    :
+    Quantity MolarFlux :=
+  Quantity.cast (by dim_eq) ((D * c) / L)
+
+/-- Positivity of the diffusive molar flux magnitude. -/
+theorem fickFlux_pos (hD : 0 < D.value) (hc : 0 < c.value) (hL : 0 < L.value) :
+    0 < (fickFlux D c L).value :=
+  div_pos (mul_pos hD hc) hL
+
+/-- Coherent unit conversion for the diffusive molar flux magnitude. -/
+theorem fickFlux_toUnits (u : UnitScale)
+    (_hD : 0 < D.value) (_hc : 0 < c.value) (_hL : 0 < L.value) :
+    toUnits u (fickFlux D c L) =
+      (toUnits u D * toUnits u c) / toUnits u L := by
+  simp only [fickFlux, toUnits_cast, toUnits_mul, toUnits_div]
+
+/-- SI reading of the diffusive molar flux magnitude. -/
+theorem fickFlux_si (hD : 0 < D.value) (hc : 0 < c.value) (hL : 0 < L.value) :
+    (fickFlux D c L).value =
+      (D.value * c.value) / L.value := by
+  simpa only [toUnits_si] using fickFlux_toUnits D c L siScale hD hc hL
+
+end
+
+section
+
+variable (v : Quantity Velocity) (L : Quantity (base .length)) (D : Quantity Diffusivity)
+
+/-- Mass Péclet number. -/
+def pecletNumber (v : Quantity Velocity) (L : Quantity (base .length)) (D : Quantity Diffusivity)
+    :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((v * L) / D)
+
+/-- Positivity of the mass Péclet number. -/
+theorem pecletNumber_pos (hv : 0 < v.value) (hL : 0 < L.value) (hD : 0 < D.value) :
+    0 < (pecletNumber v L D).value :=
+  div_pos (mul_pos hv hL) hD
+
+/-- Coherent unit conversion for the mass Péclet number. -/
+theorem pecletNumber_toUnits (u : UnitScale)
+    (_hv : 0 < v.value) (_hL : 0 < L.value) (_hD : 0 < D.value) :
+    toUnits u (pecletNumber v L D) =
+      (toUnits u v * toUnits u L) / toUnits u D := by
+  simp only [pecletNumber, toUnits_cast, toUnits_mul, toUnits_div]
+
+/-- SI reading of the mass Péclet number. -/
+theorem pecletNumber_si (hv : 0 < v.value) (hL : 0 < L.value) (hD : 0 < D.value) :
+    (pecletNumber v L D).value =
+      (v.value * L.value) / D.value := by
+  simpa only [toUnits_si] using pecletNumber_toUnits v L D siScale hv hL hD
+
+end
+
+section
+
+variable (P : Quantity Pressure) (r : Quantity (base .length)) (μ : Quantity Viscosity)
+    (L : Quantity (base .length))
+
+/-- Hagen–Poiseuille flow scale. -/
+def poiseuilleScale (P : Quantity Pressure) (r : Quantity (base .length)) (μ : Quantity Viscosity)
+    (L : Quantity (base .length)) :
+    Quantity VolumeFlow :=
+  Quantity.cast (by dim_eq) (P * r * r * r * r / (μ * L))
+
+/-- Positivity of the Hagen–Poiseuille flow scale. -/
+theorem poiseuilleScale_pos (hP : 0 < P.value) (hr : 0 < r.value) (hμ : 0 < μ.value)
+    (hL : 0 < L.value) :
+    0 < (poiseuilleScale P r μ L).value :=
+  div_pos (mul_pos (mul_pos (mul_pos (mul_pos hP hr) hr) hr) hr) (mul_pos hμ hL)
+
+/-- Coherent unit conversion for the Hagen–Poiseuille flow scale. -/
+theorem poiseuilleScale_toUnits (u : UnitScale)
+    (_hP : 0 < P.value) (_hr : 0 < r.value) (_hμ : 0 < μ.value) (_hL : 0 < L.value) :
+    toUnits u (poiseuilleScale P r μ L) =
+      toUnits u P * toUnits u r ^ 4 / (toUnits u μ * toUnits u L) := by
+  simp only [poiseuilleScale, toUnits_cast, toUnits_mul, toUnits_div, pow_succ, pow_zero,
+    one_mul, mul_assoc]
+
+/-- SI reading of the Hagen–Poiseuille flow scale. -/
+theorem poiseuilleScale_si (hP : 0 < P.value) (hr : 0 < r.value) (hμ : 0 < μ.value)
+    (hL : 0 < L.value) :
+    (poiseuilleScale P r μ L).value =
+      P.value * r.value ^ 4 / (μ.value * L.value) := by
+  simpa only [toUnits_si] using poiseuilleScale_toUnits P r μ L siScale hP hr hμ hL
+
+end
+
+section
+
+variable (V : Quantity Volume) (Q : Quantity VolumeFlow)
+
+/-- Mean residence time. -/
+def residenceTime (V : Quantity Volume) (Q : Quantity VolumeFlow) :
+    Quantity (base .time) :=
+  Quantity.cast (by dim_eq) (V / Q)
+
+/-- Positivity of the mean residence time. -/
+theorem residenceTime_pos (hV : 0 < V.value) (hQ : 0 < Q.value) :
+    0 < (residenceTime V Q).value :=
+  div_pos hV hQ
+
+/-- Coherent unit conversion for the mean residence time. -/
+theorem residenceTime_toUnits (u : UnitScale)
+    (_hV : 0 < V.value) (_hQ : 0 < Q.value) :
+    toUnits u (residenceTime V Q) =
+      toUnits u V / toUnits u Q := by
+  simp only [residenceTime, toUnits_cast, toUnits_div]
+
+/-- SI reading of the mean residence time. -/
+theorem residenceTime_si (hV : 0 < V.value) (hQ : 0 < Q.value) :
+    (residenceTime V Q).value =
+      V.value / Q.value := by
+  simpa only [toUnits_si] using residenceTime_toUnits V Q siScale hV hQ
+
+end
+
+section
+
+variable (a : Quantity Velocity) (L : Quantity (base .length)) (D : Quantity Diffusivity)
+
+/-- Sherwood number for transfer coefficient a. -/
+def sherwoodNumber (a : Quantity Velocity) (L : Quantity (base .length))
+    (D : Quantity Diffusivity) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((a * L) / D)
+
+/-- Positivity of the Sherwood number for transfer coefficient a. -/
+theorem sherwoodNumber_pos (ha : 0 < a.value) (hL : 0 < L.value) (hD : 0 < D.value) :
+    0 < (sherwoodNumber a L D).value :=
+  div_pos (mul_pos ha hL) hD
+
+/-- Coherent unit conversion for the Sherwood number for transfer coefficient a. -/
+theorem sherwoodNumber_toUnits (u : UnitScale)
+    (_ha : 0 < a.value) (_hL : 0 < L.value) (_hD : 0 < D.value) :
+    toUnits u (sherwoodNumber a L D) =
+      (toUnits u a * toUnits u L) / toUnits u D := by
+  simp only [sherwoodNumber, toUnits_cast, toUnits_mul, toUnits_div]
+
+/-- SI reading of the Sherwood number for transfer coefficient a. -/
+theorem sherwoodNumber_si (ha : 0 < a.value) (hL : 0 < L.value) (hD : 0 < D.value) :
+    (sherwoodNumber a L D).value =
+      (a.value * L.value) / D.value := by
+  simpa only [toUnits_si] using sherwoodNumber_toUnits a L D siScale ha hL hD
+
+end
+
+end
+
+end Chemlib.ChemicalEngineering.DimensionalTransport

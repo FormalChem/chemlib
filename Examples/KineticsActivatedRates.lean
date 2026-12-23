@@ -6,6 +6,10 @@ Authors: FormalChem Contributors
 import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Meta.Automation
 
+/-!
+# Comparing activated rates
+-/
+
 namespace Examples.KineticsActivatedRates
 open Chemlib.Kinetics.ArrheniusLaw Chemlib.Kinetics.ActivatedRateClass
 open Chemlib.Electrochemistry.InterfaceKinetics

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.GrandCanonical
@@ -187,5 +189,64 @@ theorem reactionGibbs_eq_zero_iff_partition (a : σ → ℝ) (ha : ∀ i, 0 < a 
     equilibriumConstant_eq_partition S ν μ₀ hR hT hμ]
 
 end Reaction
+
+open CanonicalSystem MicrocanonicalEnsemble Chemlib.Foundations.Premises
+
+variable {ι : Type*}
+
+/-- Restrict a canonical bath to the occupied shell. -/
+noncomputable def shellCanonical (s : CanonicalShell ι) : FinsetCanonical ι :=
+  ⟨energyShell s.states s.energy s.level, s.occupied, 1 / (s.k.kB * s.bath.T), s.energy⟩
+
+/-- Conditioning fixes the canonical mean energy. -/
+theorem shellCanonical_meanEnergy (s : CanonicalShell ι) :
+    CanonicalEnsemble.meanEnergy (shellCanonical s) = s.level := by
+  let b := 1 / (s.k.kB * s.bath.T)
+  change FinsetEnsemble.expectation _ b s.energy s.energy = _
+  exact (Finset.sum_congr rfl fun i hi =>
+    congrArg (FinsetEnsemble.weight _ b s.energy i * ·) (mem_energyShell.mp hi).2).trans
+      (FinsetEnsemble.expectation_const s.occupied b s.energy s.level)
+
+/-- A fixed shell has no energy fluctuations and hence no canonical heat capacity. -/
+theorem shellCanonical_heatCapacity (s : CanonicalShell ι) :
+    CanonicalEnsemble.heatCapacity (shellCanonical s) = 0 := by
+  let m := shellCanonical s
+  rw [CanonicalEnsemble.heatCapacity_eq]
+  refine mul_eq_zero_of_right _ ?_
+  change FinsetEnsemble.variance m.states m.β s.energy s.energy = 0
+  have hmean : FinsetEnsemble.expectation m.states m.β s.energy s.energy = s.level :=
+    shellCanonical_meanEnergy s
+  rw [FinsetEnsemble.variance_eq_centered m.nonempty, hmean]
+  apply Finset.sum_eq_zero
+  intro i hi
+  have he : s.energy i = s.level := (mem_energyShell.mp hi).2
+  simp [he]
+
+/-- Bath temperature cancels from the conditioned entropy, leaving Boltzmann's law. -/
+theorem shellCanonical_entropy (s : CanonicalShell ι) :
+    s.k.kB * canonicalEntropy (shellCanonical s) =
+      shellEntropy s.k.kB (energyShell s.states s.energy s.level) := by
+  have hb : 0 < CanonicalEnsemble.invTemp (shellCanonical s) :=
+    one_div_pos.mpr (mul_pos s.k.kB_pos s.bath.T_pos)
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy _ hb.ne', shellCanonical_meanEnergy,
+    boltzmann_entropy s.occupied]
+  let b := 1 / (s.k.kB * s.bath.T)
+  change s.k.kB * (Real.log (∑ i ∈ energyShell s.states s.energy s.level,
+    Real.exp (-b * s.energy i)) + b * s.level) = _
+  have hc : (0 : ℝ) < (energyShell s.states s.energy s.level).card := by
+    exact_mod_cast Finset.card_pos.mpr s.occupied
+  rw [s.partition_eq, Real.log_mul hc.ne' (Real.exp_pos _).ne', Real.log_exp, neg_mul,
+    add_assoc, neg_add_cancel, add_zero]
+
+/-- A finite canonical spectrum has the molar response predicted by its variance. -/
+theorem canonical_molar_response [Fintype ι] (t : ThermalState) (m : BoltzmannCanonical ι)
+    (hb : m.β = 1 / (t.R * t.T)) :
+    HasDerivAt (fun u => BoltzmannGibbs.meanE (1 / (t.R * u)) m.energy)
+      (heatCapacityMolar m t.R) t.T := by
+  let _ := m.nonempty
+  rw [show heatCapacityMolar m t.R = BoltzmannGibbs.varE m.β m.energy / (t.R * t.T ^ 2) from
+    CanonicalSystem.heatCapacityPerParticle_eq_div_sq m t.R_pos t.T_pos hb]
+  rw [hb]
+  exact meanE_hasDerivAt_molar m.energy t.R_pos t.T_pos
 
 end Chemlib.StatisticalMechanics.EnsembleBridge

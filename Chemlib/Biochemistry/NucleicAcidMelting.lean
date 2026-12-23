@@ -3,6 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Tactic.FieldSimp
@@ -357,6 +361,39 @@ theorem absorbance_linear_melted {C u d melted coilExt duplexExt : ℝ} (hC : 0 
   rw [he]
   apply (div_eq_iff (sub_ne_zero.mpr h.ne')).2
   ring
+
+end
+
+/-! ### Dimensional bridge -/
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+variable (H : Quantity MolarEnergy) (S : Quantity MolarEntropy) (r : GasConstant)
+  (C a : Quantity Concentration)
+
+/-- Two-state melting temperature with a dimensionless concentration ratio. -/
+def meltingPoint (H : Quantity MolarEnergy) (S : Quantity MolarEntropy)
+    (r : GasConstant) (C a : Quantity Concentration) : Quantity (base .temperature) :=
+  Quantity.cast (by dim_eq)
+    (H / (S + Real.log (C.value / a.value) • gasConstantQuantity r))
+
+/-- SI temperature agrees with the concentration-dependent melting law. -/
+theorem meltingPoint_si (_hC : 0 < C.value) (_ha : 0 < a.value)
+    (_hd : S.value + r.R * Real.log (C.value / a.value) < 0) :
+    (meltingPoint H S r C a).value = meltingTemperature H.value S.value r.R C.value a.value := by
+  unfold meltingTemperature
+  rw [mul_comm r.R]
+  rfl
+
+/-- Exothermic association with negative effective entropy has positive melting temperature. -/
+theorem meltingPoint_pos (hC : 0 < C.value) (ha : 0 < a.value) (hH : H.value < 0)
+    (hd : S.value + r.R * Real.log (C.value / a.value) < 0) :
+    0 < (meltingPoint H S r C a).value := by
+  rw [meltingPoint_si H S r C a hC ha hd]
+  exact div_pos_of_neg_of_neg hH hd
 
 end
 

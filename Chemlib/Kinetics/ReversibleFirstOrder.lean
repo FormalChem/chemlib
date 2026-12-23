@@ -138,10 +138,14 @@ theorem deviation_decay (h : IsSolution M A B) (t : ℝ) :
   have hd := integrating_factor_hasDerivAt h
   have hc := is_const_of_deriv_eq_zero (fun x => (hd x).differentiableAt)
     (fun x => (hd x).deriv) t 0
-  constructor
-  · rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  have hA : A t - (equilibrium M (A 0 + B 0)).1 =
+      (A 0 - (equilibrium M (A 0 + B 0)).1) * Real.exp (-(M.kf + M.kr) * t) := by
+    rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
     simpa [mul_comm] using hc
-  · exact FirstOrderRateLaws.integrated_rate_law (deviation_balances h).2 t
+  refine ⟨hA, ?_⟩
+  have hs := (equilibrium_balances M (A 0 + B 0)).2
+  linear_combination total_conserved h t - hA +
+    (1 - Real.exp (-(M.kf + M.kr) * t)) * hs.symm
 
 /-- Every initial pair determines exactly one solution to the coupled balances. -/
 theorem solution_existsUnique (M : ModelAssumptions) (a b : ℝ) :
@@ -151,7 +155,14 @@ theorem solution_existsUnique (M : ModelAssumptions) (a b : ℝ) :
   change -M.kf * e.1 + M.kr * e.2 = 0 at ha
   change M.kf * e.1 - M.kr * e.2 = 0 at hb
   change e.1 + e.2 = a + b at hs
-  obtain ⟨d, ⟨hd, h₀⟩, hu⟩ := FirstOrderRateLaws.solution_existsUnique (M.kf + M.kr) (a - e.1)
+  -- A deviation from equilibrium can have either sign.
+  let d := fun t : ℝ => (a - e.1) * Real.exp (-(M.kf + M.kr) * t)
+  have h₀ : d 0 = a - e.1 := by simp [d]
+  have hd : FirstOrderRateLaws.IsSolution (M.kf + M.kr) d := by
+    intro t
+    apply (((hasDerivAt_id t).const_mul (-(M.kf + M.kr))).exp.const_mul (a - e.1)).congr_deriv
+    simp only [id, d]
+    ring
   refine ⟨(fun t => e.1 + d t, fun t => e.2 - d t), ⟨?_, ?_, ?_⟩, ?_⟩
   · intro t
     constructor
@@ -171,9 +182,11 @@ theorem solution_existsUnique (M : ModelAssumptions) (a b : ℝ) :
     change IsSolution M A B at h
     change A 0 = a at hA
     change B 0 = b at hB
-    have hc := (deviation_balances h).1
-    rw [hA, hB] at hc
-    have he := hu (fun t => A t - e.1) ⟨hc, congrArg (fun x => x - e.1) hA⟩
+    have he : (fun t => A t - e.1) = d := by
+      funext t
+      have hdec := (deviation_decay h t).1
+      rw [hA, hB] at hdec
+      exact hdec
     apply Prod.ext <;> funext t
     · have := congrFun he t
       dsimp at this ⊢
@@ -204,12 +217,14 @@ theorem concentrations_nonneg (h : IsSolution M A B) (hA : 0 ≤ A 0) (hB : 0 �
 theorem concentrations_tendsto_equilibrium (h : IsSolution M A B) :
     Tendsto A atTop (𝓝 (equilibrium M (A 0 + B 0)).1) ∧
     Tendsto B atTop (𝓝 (equilibrium M (A 0 + B 0)).2) := by
-  obtain ⟨ha, hb⟩ := deviation_balances h
+  have ht := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
+    (tendsto_id.const_mul_atTop (rate_pos M)))
   have restore {f : ℝ → ℝ} {e : ℝ}
-      (hd : FirstOrderRateLaws.IsSolution (M.kf + M.kr) (fun t => f t - e)) :
+      (hd : ∀ t, f t - e = (f 0 - e) * Real.exp (-(M.kf + M.kr) * t)) :
       Tendsto f atTop (𝓝 e) := by
-    simpa using (FirstOrderRateLaws.concentration_tendsto_zero hd (rate_pos M)).add_const e
-  exact ⟨restore ha, restore hb⟩
+    simpa only [Function.comp_def, id, ← neg_mul, ← hd, sub_add_cancel, mul_zero, zero_add] using
+      (ht.const_mul (f 0 - e)).add_const e
+  exact ⟨restore (fun t => (deviation_decay h t).1), restore (fun t => (deviation_decay h t).2)⟩
 
 /-- AM–GM bounds the relaxation rate, with equality precisely at equal rates. -/
 theorem relaxation_rate_bound (M : ModelAssumptions) :

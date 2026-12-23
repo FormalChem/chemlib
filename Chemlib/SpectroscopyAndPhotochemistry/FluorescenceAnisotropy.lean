@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.Premises
 import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -189,6 +191,17 @@ theorem rotor_perrin (r₀ : ℝ) (hτ : 0 < τ) (hη : 0 < η) (hV : 0 < V) (hT
   have hθ : 0 < correlationTime m η V T := div_pos (mul_pos hη hV) (mul_pos m.kB_pos hT)
   rw [rotorAnisotropy, perrin_equation r₀ one_pos hτ hθ, correlationTime, div_div_eq_mul_div]
   ring
+
+open Chemlib.Foundations.Premises in
+/-- Perrin anisotropy at a positive bath temperature. -/
+theorem rotor_perrin_at_temperature (t : PositiveTemperature) (r₀ : ℝ)
+    (hτ : 0 < τ) (hη : 0 < η) (hV : 0 < V) :
+    rotorAnisotropy m r₀ τ η V t.T = r₀ / (1 + τ * m.kB * t.T / (η * V)) :=
+  rotor_perrin m r₀ hτ hη hV t.T_pos
+
+/-- The initial signal equals its amplitude. -/
+@[chemlib_simp]
+theorem decay_zero (a τ : ℝ) : decay a τ 0 = a := by simp [decay]
 
 theorem viscosity_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hV : 0 < V) (hT : 0 < T) :
     StrictMonoOn (fun η => rotorAnisotropy m r₀ τ η V T) (Ioi 0) := by

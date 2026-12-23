@@ -7,6 +7,7 @@ import Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory
 import Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics
 import Chemlib.NuclearAndRadiochemistry.DecayChains
 import Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
+import Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
 import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
 import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating

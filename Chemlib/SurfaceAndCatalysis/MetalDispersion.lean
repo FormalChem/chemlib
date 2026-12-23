@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.Foundations.Units
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Topology.Algebra.Order.Field
@@ -215,6 +217,37 @@ theorem structureSensitive_powerLaw {v a d : ℝ} (hv : 0 < v) (ha : 0 < a) (hd 
         d ^ (n + 1) := by
   rw [massRate, exposedPerMass_eq, dispersion_eq_critical_div hv ha hd, pow_succ]
   simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- A chemisorption probe with fixed affinity and stoichiometry per exposed atom. -/
+structure ProbeIsotherm extends PositiveTemperature, LangmuirSite where
+  /-- Adsorbed probe per exposed atom at saturation. -/
+  σ : ℝ
+  stoich_pos : 0 < σ
+
+/-- Unit stoichiometry describes one probe per exposed atom. -/
+theorem probeIsotherm_nonempty : Nonempty ProbeIsotherm :=
+  ⟨⟨⟨1, one_pos⟩, ⟨1, one_pos⟩, 1, one_pos⟩⟩
+
+instance : AdsorptionIsotherm ProbeIsotherm :=
+  AdsorptionIsotherm.comap ProbeIsotherm.toLangmuirSite
+
+/-- Partial coverage scales saturation uptake by the fraction of occupied exposed sites. -/
+theorem ProbeIsotherm.uptake_eq (m : ProbeIsotherm) (p v a d loading molarMass : ℝ) :
+    uptake (m.σ * AdsorptionIsotherm.coverage m p) v a d loading molarMass =
+      AdsorptionIsotherm.coverage m p * uptake m.σ v a d loading molarMass := by
+  unfold uptake
+  ring
+
+/-- At reciprocal affinity the probe uptake is half the saturation value. -/
+theorem ProbeIsotherm.half_uptake (m : ProbeIsotherm) (v a d loading molarMass : ℝ) :
+    uptake (m.σ * AdsorptionIsotherm.coverage m (1 / m.K)) v a d loading molarMass =
+      uptake m.σ v a d loading molarMass / 2 := by
+  have h : AdsorptionIsotherm.coverage m (1 / m.K) = 1 / 2 :=
+    m.toLangmuirSite.halfCoverage_at_inv_K
+  rw [m.uptake_eq, h]
   ring
 
 end

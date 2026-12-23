@@ -9,6 +9,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Hammett substituent constants and the linear free-energy relation
@@ -185,6 +187,13 @@ theorem rateRatio_add (rho sigma₁ sigma₂ : ℝ) :
   unfold rateRatio
   rw [← Real.exp_add]
   ring_nf
+
+open Chemlib.Foundations.Premises
+
+/-- At positive temperature the substituent lowers the barrier exactly when ρσ is positive. -/
+@[chemlib_simp] theorem thermal_barrier_lowered_iff (state : ThermalState) (ρ σ : ℝ) :
+    deltaG state.R state.T ρ σ < 0 ↔ 0 < ρ * σ :=
+  barrier_lowered_iff state.R_pos state.T_pos
 
 end
 

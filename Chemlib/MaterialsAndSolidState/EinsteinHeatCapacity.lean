@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecificLimits.Basic
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
@@ -265,6 +267,28 @@ theorem modelAssumptions_bridge (a : ModelAssumptions s) {T : ℝ} (hT : 0 < T) 
     0 < heatCapacity s T ∧ heatCapacity s T < 3 * s.atoms * s.boltzmann ∧
       StrictMonoOn (heatCapacity s) (Ioi 0) :=
   ⟨heatCapacity_pos a hT, heatCapacity_lt_classical a hT, heatCapacity_strictMonoOn a⟩
+
+open CanonicalSystem Chemlib.Foundations.Premises
+
+/-- One of the crystal's identical independent modes at the bath temperature. -/
+def crystalMode (a : ModelAssumptions s) (t : PositiveTemperature) : HarmonicCanonical :=
+  HarmonicCanonical.ofTemperature ⟨s.boltzmann, a.boltzmann_pos⟩ t s.quantum (quantum_pos a)
+
+/-- The crystal partition function factors over all three polarizations per atom. -/
+theorem crystal_partition (a : ModelAssumptions s) (t : PositiveTemperature) :
+    partition s.quantum (1 / (s.boltzmann * t.T)) ^ (3 * s.atoms) =
+      CanonicalEnsemble.partitionZ (crystalMode a t) ^ (3 * s.atoms) := rfl
+
+/-- The calorimetric response is the sum of the canonical mode heat capacities. -/
+theorem heatCapacity_eq_canonical (a : ModelAssumptions s) (t : PositiveTemperature) :
+    heatCapacity s t.T =
+      3 * (s.atoms : ℝ) * heatCapacityPerParticle (crystalMode a t) s.boltzmann := by
+  rw [heatCapacity_eq a t.T_pos, heatCapacityPerParticle, HarmonicCanonical.heatCapacity_eq]
+  change _ = 3 * (s.atoms : ℝ) * (s.boltzmann *
+    HarmonicOscillatorEnsemble.singleModeHeatCapacity (1 / (s.boltzmann * t.T) * s.quantum))
+  rw [show 1 / (s.boltzmann * t.T) * s.quantum = s.theta / t.T by unfold Solid.theta; ring]
+  unfold HarmonicOscillatorEnsemble.singleModeHeatCapacity
+  ring
 
 end
 

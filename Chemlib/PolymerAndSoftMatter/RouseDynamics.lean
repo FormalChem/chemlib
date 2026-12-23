@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 import Chemlib.Dynamics.Flow
 import Mathlib.Probability.Moments.Variance
@@ -24,7 +26,11 @@ This integral represents the intermediate window between the longest and microsc
 References: P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280;
 M. Rubinstein and R. H. Colby, Polymer Physics, chapter 8.
 
-## Physical scope
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` extends `PositiveTemperature` and `BoltzmannConstant`.
+  The bead count, friction per bead (kg/s), segment length (m) and spring constant (N/m)
+  are positive. The spring constant equals `3 kB T / length²`.
 
 - **Physical idealizations**: Free-draining Rouse bead-spring chain of `N` beads with free
   ends, Gaussian springs between neighboring beads and independent local friction; the
@@ -658,6 +664,46 @@ theorem continuum_dynamic_moduli {omega sR : ℝ} (hw : 0 < omega) (hs : 0 < sR)
     rw [← mul_div_assoc, ← hb2]
     field_simp
     ring
+
+open Chemlib.Foundations.Premises
+
+/-- Free-draining chain with Gaussian springs at a fixed absolute temperature. -/
+structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
+  /-- Number of beads. -/
+  beads : ℕ
+  beads_pos : 0 < beads
+  /-- Local friction coefficient of one bead. -/
+  friction : ℝ
+  friction_pos : 0 < friction
+  /-- Root mean square segment length. -/
+  length : ℝ
+  length_pos : 0 < length
+  /-- Spring constant of one Gaussian segment. -/
+  springConstant : ℝ
+  springConstant_pos : 0 < springConstant
+  gaussian_spring : springConstant = 3 * kB * T / length ^ 2
+
+/-- Two beads with unit segment length and unit thermal energy realize the model. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨{ T := 1, T_pos := zero_lt_one, kB := 1, kB_pos := zero_lt_one,
+     beads := 2, beads_pos := by decide
+     friction := 1, friction_pos := zero_lt_one, length := 1, length_pos := zero_lt_one,
+     springConstant := 3, springConstant_pos := by norm_num
+     gaussian_spring := by norm_num }⟩
+
+/-- Each internal mode has a positive relaxation time. -/
+theorem relaxationTime_pos (m : ModelAssumptions) {p : ℕ} (hp : 0 < p) (hn : p < m.beads) :
+    0 < relaxationTime m.springConstant m.friction m.beads p :=
+  div_pos m.friction_pos (mul_pos m.springConstant_pos (eigenvalue_pos hp hn))
+
+/-- The center of mass diffuses with the combined friction of all beads. -/
+theorem center_of_mass_diffusion_of_model (m : ModelAssumptions) (dt : ℝ) :
+    (∑ i : Fin m.beads, ∑ j : Fin m.beads,
+      if i = j then 2 * (m.kB * m.T) * dt / m.friction else 0) / (m.beads : ℝ)^2 =
+      2 * (m.kB * m.T / (m.beads * m.friction)) * dt :=
+  center_of_mass_diffusion m.beads_pos (m.kB * m.T) m.friction dt
+
+attribute [chemlib_simp] eigenvalue_zero mode_zero
 
 end
 end Chemlib.PolymerAndSoftMatter.RouseDynamics

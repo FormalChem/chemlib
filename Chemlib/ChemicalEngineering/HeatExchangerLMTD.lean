@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Convex.Deriv
@@ -514,4 +516,19 @@ theorem cocurrentBalance_witness :
   firstPrinciples_lmtd_witness.2.2.1
 
 end
+/-- Equal terminal temperature differences give a uniform driving force. -/
+@[chemlib_simp] theorem logMean_self (x : ℝ) : logMean x x = x := by
+  simp [logMean]
+
+/-- Positive terminal gaps yield positive area for positive duty and conductance per area. -/
+theorem requiredArea_pos_of_temperatures
+    (hi ho ci co : Chemlib.Foundations.Premises.PositiveTemperature)
+    {Q U : ℝ} (hQ : 0 < Q) (hU : 0 < U) (ha : co.T < hi.T) (hb : ci.T < ho.T) :
+    0 < requiredArea Q U (hi.T - co.T) (ho.T - ci.T) := by
+  apply div_pos hQ (mul_pos hU _)
+  by_cases h : hi.T - co.T = ho.T - ci.T
+  · rw [h, logMean_self]
+    exact sub_pos.mpr hb
+  exact logMean_pos (sub_pos.mpr ha) (sub_pos.mpr hb) h
+
 end Chemlib.ChemicalEngineering.HeatExchangerLMTD

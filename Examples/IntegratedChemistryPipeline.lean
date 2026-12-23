@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.UnitSystems
+import Chemlib.Thermodynamics.DimensionalThermodynamics
+import Chemlib.Kinetics.DimensionalKinetics
+import Chemlib.Electrochemistry.DimensionalElectrochemistry
 import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.SurfaceAndCatalysis.IsothermClass
@@ -33,34 +36,48 @@ noncomputable section
 
 /-- Gas parameters, electrode conditions and a single adsorbate vibrational mode. -/
 structure Cell where
+  /-- Bath temperature and molar gas constant. -/
   bath : ThermalState
+  /-- Boltzmann constant for the vibrational mode. -/
   k : BoltzmannConstant
+  /-- Measured molar volume of the feed. -/
   V : Quantity MolarVolume
+  /-- Van der Waals attraction parameter. -/
   a : Quantity (Pressure + 2 • MolarVolume)
+  /-- Excluded molar volume. -/
   b : Quantity MolarVolume
   a_pos : 0 < a.value
   b_pos : 0 < b.value
   volume_gt : b.value < V.value
+  /-- Dissociative adsorption model for hydrogen. -/
   site : DissociativeLangmuir
+  /-- Energy gap between adjacent vibrational levels. -/
   spacing : Quantity Energy
   spacing_pos : 0 < spacing.value
+  /-- Attempt frequency for electron transfer. -/
   attempt : Quantity Frequency
   attempt_pos : 0 < attempt.value
+  /-- Molar reorganization energy. -/
   reorg : Quantity MolarEnergy
   reorg_pos : 0 < reorg.value
+  /-- Electrode overpotential. -/
   bias : Quantity ElectricPotential
 
 namespace Cell
 
 variable (c : Cell)
 
+/-- Ideal gas at the bath gas constant. -/
 def ideal : IdealGasEOS := IdealGasEOS.ofGasConstant c.bath.toGasConstant
 
+/-- Noble–Abel gas with the measured excluded volume. -/
 def covolume : NobleAbelEOS := ⟨c.bath.toGasConstant, c.b.value, c.b_pos⟩
 
+/-- Van der Waals gas with both attraction and excluded volume. -/
 def fluid : VanDerWaalsEOS :=
   ⟨c.a.value, c.b.value, c.bath.R, ⟨c.a_pos, c.b_pos, c.bath.R_pos⟩⟩
 
+/-- Feed pressure predicted at the bath temperature and measured volume. -/
 def feed {α : Type} [EquationOfState α] (gas : α) : Quantity Pressure :=
   ⟨EquationOfState.pressure gas c.bath.T c.V.value⟩
 
@@ -72,6 +89,7 @@ theorem ideal_loading_le_covolume : c.loading c.ideal ≤ c.loading c.covolume :
   coverage_le_of_le c.site (div_pos (mul_pos c.bath.R_pos c.bath.T_pos)
     (c.b_pos.trans c.volume_gt)) (c.covolume.ideal_lt_pressure c.bath.T_pos c.volume_gt).le
 
+/-- Canonical oscillator for adsorbed hydrogen. -/
 def vibration : HarmonicCanonical :=
   HarmonicCanonical.ofTemperature c.k c.bath.toPositiveTemperature c.spacing.value c.spacing_pos
 
@@ -89,10 +107,12 @@ theorem reactiveFraction_nonneg (hp : 0 ≤ (c.feed c.fluid).value) :
 def exchange : ArrheniusProcess :=
   ⟨c.attempt.value, c.reorg.value / 4, c.attempt_pos⟩
 
+/-- Anodic Butler–Volmer branch with symmetric charge transfer. -/
 def anodic : ButlerVolmerAnodic :=
   ⟨molarRate c.exchange c.bath.toGasConstant c.bath.toPositiveTemperature,
     1 / 2, 1, faradayConstantOfUnits.F, c.bias.value, molarRate_pos _ _ _⟩
 
+/-- Marcus step driven by the electrode overpotential. -/
 def transfer : MarcusElectronTransfer :=
   ⟨c.attempt.value, c.reorg.value, -(1 * faradayConstantOfUnits.F * c.bias.value),
     c.attempt_pos, c.reorg_pos⟩
@@ -134,5 +154,91 @@ theorem turnover_le_bv (hp : 0 ≤ (c.feed c.fluid).value) :
     (mul_pos (mul_pos (by norm_num) c.reorg_pos) (mul_pos c.bath.R_pos c.bath.T_pos)).le)
 
 end Cell
+
+/-! ## Parallel channels on a molecular Langmuir surface
+
+A one-mole ideal feed and a well-mixed solution share a bath. The dissolved reactant is
+replenished so its concentration stays fixed over one half-life of a reference clock.
+Only occupied sites in the vibrational ground state contribute to either channel.
+-/
+
+namespace ParallelChannels
+
+open Chemlib.Thermodynamics.DimensionalThermodynamics Chemlib.Kinetics.DimensionalKinetics
+open Chemlib.Electrochemistry.DimensionalElectrochemistry
+open ActivatedRateLaw
+
+/-- Conditions common to the two first-order channels, with SI gas constants. -/
+structure Experiment where
+  /-- Gas volume for one mole. -/
+  gas : FluidState
+  /-- Dissolved reactant reservoir. -/
+  sol : SolutionState
+  sameBath : gas.toThermalState = sol.toThermalState
+  gasConstant_eq : sol.R = gasConstant.value
+  /-- Molecular adsorption sites. -/
+  site : LangmuirSite
+  /-- Vibrational level spacing per molecule. -/
+  gap : Quantity Energy
+  gap_pos : 0 < gap.value
+  /-- Rate constant of an independent first-order clock. -/
+  clock : Quantity Frequency
+  clock_pos : 0 < clock.value
+
+variable (x : Experiment)
+
+/-- Feed pressure evaluated by the ideal equation of state. -/
+def pressure : ℝ :=
+  EquationOfState.pressure (IdealGasEOS.ofGasConstant x.gas.toGasConstant) x.gas.T x.gas.V
+
+/-- Thermal energy per mole recovered from the one-electron thermal voltage. -/
+def thermalEnergy : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq)
+    (faradayConstant * thermalVoltage (temperatureQuantity x.sol.toPositiveTemperature))
+
+/-- Time-integrated reactant concentration weighted by reactive site availability. -/
+def exposure : Quantity (Concentration + base .time) :=
+  let m := HarmonicCanonical.ofTemperature boltzmannConstantOfUnits
+    x.sol.toPositiveTemperature x.gap.value x.gap_pos
+  let odds := occupancyOdds x.site (pressure x)
+  let ground := Real.exp (-(m.β * m.e) / 2) / CanonicalEnsemble.partitionZ m
+  (odds / (1 + odds) * ground) •
+    ((⟨x.sol.c⟩ : Quantity Concentration) * firstOrderHalfLife x.clock)
+
+/-- Product formed over the observation interval at a constant effective rate. -/
+def product {α : Type} [ActivatedRateLaw α] (a : α) : Quantity Concentration :=
+  Quantity.cast (by dim_eq)
+    (exposure x * (⟨rate a (thermalEnergy x).value⟩ : Quantity Frequency))
+
+/-- The positive common exposure cancels, leaving only the activated selectivity. -/
+theorem productRatio_eq_exp {α β : Type} [ActivatedRateLaw α] [ActivatedRateLaw β]
+    (a : α) (b : β) :
+    (product x a).value / (product x b).value =
+      prefactor a / prefactor b * Real.exp (-(barrier a - barrier b) / (x.sol.R * x.sol.T)) := by
+  have hfeed : pressure x = (idealGasPressure ⟨1⟩ (temperatureQuantity
+      x.sol.toPositiveTemperature) ⟨x.gas.V⟩).value := by
+    simp only [pressure, chemlib_simp]
+    change x.gas.toThermalState.R * x.gas.toThermalState.T / x.gas.V =
+      1 * gasConstant.value * x.sol.T / x.gas.V
+    rw [x.sameBath, one_mul, x.gasConstant_eq]
+  have hp : 0 < pressure x := by
+    rw [hfeed]
+    exact idealGasPressure_pos _ _ _ one_pos x.sol.T_pos x.gas.V_pos
+  have ho : 0 < occupancyOdds x.site (pressure x) := by
+    rw [LangmuirSite.occupancyOdds_eq x.site hp.le]
+    exact mul_pos x.site.K_pos hp
+  have hx : 0 < (exposure x).value := by
+    have ht := firstOrderHalfLife_pos x.clock x.clock_pos
+    exact mul_pos (mul_pos (div_pos ho (by positivity))
+      (div_pos (Real.exp_pos _) (CanonicalEnsemble.partitionZ_pos _))) (mul_pos x.sol.c_pos ht)
+  have he : (thermalEnergy x).value = x.sol.R * x.sol.T := by
+    change faradayConstant.value * (gasConstant.value * x.sol.T / faradayConstant.value) = _
+    rw [x.gasConstant_eq, mul_div_cancel₀ _ faradayConstant_pos.ne']
+  simp only [product, Quantity.cast_value, Quantity.mul_value, he]
+  rw [mul_div_mul_left _ _ hx.ne']
+  exact selectivityRatio_eq_exp a b (mul_pos x.sol.R_pos x.sol.T_pos)
+
+end ParallelChannels
+
 end
 end Examples.IntegratedChemistryPipeline

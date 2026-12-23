@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.InnerProductSpace.Laplacian
@@ -416,6 +418,14 @@ theorem debye_length_iff (n z : ι → ℝ) {beta perm L : ℝ} (hb : 0 < beta) 
     refine ⟨Real.sqrt_pos.mpr hr, ?_⟩
     rw [Real.sq_sqrt hr.le]
     field_simp
+
+open Chemlib.Foundations.Premises in
+/-- Debye screening length with inverse thermal energy fixed by the bath. -/
+theorem debye_length_at_temperature (k : BoltzmannConstant) (t : PositiveTemperature)
+    (n z : ι → ℝ) {perm L : ℝ} (hp : 0 < perm) (hI : 0 < ionicStrength n z) :
+    (0 < L ∧ (2 * (k.kB * t.T)⁻¹ * ionicStrength n z / perm) * L ^ 2 = 1) ↔
+      L = √(perm / (2 * (k.kB * t.T)⁻¹ * ionicStrength n z)) :=
+  debye_length_iff n z (inv_pos.mpr (mul_pos k.kB_pos t.T_pos)) hp hI
 
 end
 

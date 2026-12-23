@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Chemlib.StatisticalMechanics.IsingChain
@@ -46,7 +48,6 @@ noncomputable section
 open Set Filter Topology Real
 
 /-! ## Hyperbolic-tangent calculus lemmas -/
-
 /-- Derivative of `tanh`: `tanh' x = 1 - tanh² x`. -/
 theorem hasDerivAt_tanh (x : ℝ) : HasDerivAt tanh (1 - tanh x ^ 2) x := by
   have hc : cosh x ≠ 0 := (cosh_pos x).ne'
@@ -56,20 +57,16 @@ theorem hasDerivAt_tanh (x : ℝ) : HasDerivAt tanh (1 - tanh x ^ 2) x := by
   convert h using 1
   beta_reduce
   field_simp
-
 /-- `tanh` is continuous. -/
 theorem continuous_tanh : Continuous tanh := by
   have h : tanh = fun y => sinh y / cosh y := funext tanh_eq_sinh_div_cosh
   rw [h]
   exact Real.continuous_sinh.div Real.continuous_cosh fun x => (cosh_pos x).ne'
-
 /-- `tanh` is strictly positive on the positive reals. -/
 theorem tanh_pos {x : ℝ} (hx : 0 < x) : 0 < tanh x := by
   rw [tanh_eq_sinh_div_cosh]
   exact div_pos (sinh_pos_iff.mpr hx) (cosh_pos x)
-
 private def deficit (x : ℝ) := x - tanh x
-
 private theorem deficit_inc : StrictMonoOn deficit (Ici 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ici 0) (continuous_id.sub continuous_tanh).continuousOn
   intro x hx
@@ -78,14 +75,12 @@ private theorem deficit_inc : StrictMonoOn deficit (Ici 0) := by
   change 0 < deriv deficit x
   rw [hd.deriv, sub_sub_cancel]
   exact sq_pos_of_pos (tanh_pos hx)
-
 /-- The elementary strict inequality driving the paramagnetic phase: `tanh x < x`
 for every `x > 0`.  Equivalently `t ↦ t - tanh t` is strictly increasing on `[0, ∞)`
 because its derivative is `tanh² t`. -/
 theorem tanh_lt_self {x : ℝ} (hx : 0 < x) : tanh x < x := by
   have h := deficit_inc (mem_Ici.mpr le_rfl) hx.le hx
   simpa [deficit] using h
-
 /-- Reflection of `tanh_lt_self`: `x < tanh x` for every `x < 0`. -/
 theorem self_lt_tanh {x : ℝ} (hx : x < 0) : x < tanh x := by
   have h := tanh_lt_self (show 0 < -x by linarith)
@@ -93,7 +88,6 @@ theorem self_lt_tanh {x : ℝ} (hx : x < 0) : x < tanh x := by
   linarith
 
 /-! ## Inverse-tangent (`artanh`) calculus -/
-
 /-- Derivative of `artanh` on `(-1, 1)`: `artanh' x = 1 / (1 - x²)`.  Built from the
 logarithmic form `artanh x = ½ (log (1 + x) - log (1 - x))`. -/
 theorem hasDerivAt_artanh {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
@@ -134,7 +128,6 @@ def mfFreeEnergy (β K h m : ℝ) : ℝ :=
 def bwFreeEnergy (β K h m : ℝ) : ℝ :=
   -(K * m ^ 2) / 2 - h * m
     + β⁻¹ * ((1 + m) / 2 * Real.log ((1 + m) / 2) + (1 - m) / 2 * Real.log ((1 - m) / 2))
-
 /-- Derivative of the single-site mean-field free energy:
 `f'(m) = K (m − tanh (β (K m + h)))`. -/
 theorem mfFreeEnergy_hasDerivAt (β K h m : ℝ) (hβ : β ≠ 0) :
@@ -164,7 +157,6 @@ theorem mfFreeEnergy_deriv_eq_zero_iff (β K h m : ℝ) (hβ : β ≠ 0) (hK : K
   rw [(mfFreeEnergy_hasDerivAt β K h m hβ).deriv, mul_eq_zero, sub_eq_zero]
   unfold SelfConsistent
   exact or_iff_right hK
-
 /-- Derivative of the Bragg–Williams entropy-form free energy:
 `f_BW'(m) = −K m − h + β⁻¹ artanh m`. -/
 theorem bwFreeEnergy_hasDerivAt (β K h m : ℝ) (hm : m ∈ Ioo (-1 : ℝ) 1) :
@@ -315,22 +307,17 @@ theorem subcritical_minimizer (β K m : ℝ) (hβ : 0 < β) (hK : 0 < K) (hα : 
   · exact hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hgt.le) hgt
 
 /-! ## The positive ordered branch, parametrized by the reduced temperature -/
-
 private def secant := dslope tanh 0
-
 private theorem secant_zero : secant 0 = 1 := by
   simp [secant, (hasDerivAt_tanh 0).deriv]
-
 private theorem secant_eq {x : ℝ} (hx : x ≠ 0) : secant x = tanh x / x := by
   simp [secant, dslope_of_ne _ hx, slope_def_field]
-
 private theorem secant_cont : Continuous secant := by
   apply continuous_iff_continuousAt.mpr
   intro x
   rcases eq_or_ne x 0 with rfl | hx
   · exact continuousAt_dslope_same.mpr (hasDerivAt_tanh 0).differentiableAt
   · exact (continuousAt_dslope_of_ne hx).mpr continuous_tanh.continuousAt
-
 private theorem tangent_gap {x : ℝ} (hx : 0 < x) :
     x * (1 - tanh x ^ 2) < tanh x := by
   let g (y : ℝ) := tanh y - y * (1 - tanh y ^ 2)
@@ -348,7 +335,6 @@ private theorem tangent_gap {x : ℝ} (hx : 0 < x) :
       (sub_pos.mpr (tanh_sq_lt_one y))
   have h := hinc (show (0:ℝ) ∈ Ici 0 from mem_Ici.mpr le_rfl) hx.le hx
   simpa [g] using h
-
 private theorem secant_anti : StrictAntiOn secant (Ici 0) := by
   apply strictAntiOn_of_deriv_neg (convex_Ici 0) secant_cont.continuousOn
   intro x hx
@@ -360,7 +346,6 @@ private theorem secant_anti : StrictAntiOn secant (Ici 0) := by
   rw [((hasDerivAt_tanh x).fun_div (hasDerivAt_id x) hx.ne').deriv]
   exact div_neg_of_neg_of_pos (by simpa [mul_comm] using sub_neg.mpr (tangent_gap hx))
     (sq_pos_of_pos hx)
-
 private theorem root_exists {t : ℝ} (ht : t ∈ Ioo 0 1) :
     ∃ x, 0 < x ∧ secant x = t := by
   have hi : 0 < t⁻¹ := inv_pos.mpr ht.1
@@ -370,25 +355,20 @@ private theorem root_exists {t : ℝ} (ht : t ∈ Ioo 0 1) :
   obtain ⟨x, hx, h⟩ := intermediate_value_Icc' hi.le secant_cont.continuousOn
     (show t ∈ Icc (secant t⁻¹) (secant 0) from ⟨he, secant_zero ▸ ht.2.le⟩)
   exact ⟨x, lt_of_le_of_ne hx.1 (by rintro rfl; rw [secant_zero] at h; linarith [ht.2]), h⟩
-
 private def root (t : ℝ) := if ht : t ∈ Ioo 0 1 then (root_exists ht).choose else 0
-
 private theorem root_spec {t : ℝ} (ht : t ∈ Ioo 0 1) :
     0 < root t ∧ secant (root t) = t := by
   simpa only [root, dite_eq_left ht] using (root_exists ht).choose_spec
 
 /-- Positive spontaneous magnetization as a function of reduced temperature t = T / Tc. -/
 def spontaneous (t : ℝ) := tanh (root t)
-
 theorem spontaneous_mem {t : ℝ} (ht : t ∈ Ioo 0 1) : spontaneous t ∈ Ioo 0 1 :=
   ⟨tanh_pos (root_spec ht).1, tanh_lt_one _⟩
-
 private theorem spontaneous_eq {t : ℝ} (ht : t ∈ Ioo 0 1) :
     spontaneous t = t * root t := by
   obtain ⟨hx, h⟩ := root_spec ht
   rw [secant_eq hx.ne'] at h
   exact (div_eq_iff hx.ne').mp h
-
 private theorem positive_solution {t m : ℝ} (ht : t ∈ Ioo 0 1) (hm : 0 < m) :
     m = tanh (m / t) ↔ m = spontaneous t := by
   obtain ⟨hx, he⟩ := root_spec ht
@@ -416,11 +396,9 @@ theorem ordered_solutions {β K t : ℝ} (ht : t ∈ Ioo 0 1) (h : β * K = t⁻
   · have hp := (spontaneous_mem ht).1
     have := positive_solution ht hm
     grind
-
 private theorem below_one : ∀ᶠ t : ℝ in 𝓝[<] 1, t ∈ Ioo 0 1 := by
   filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ)), self_mem_nhdsWithin]
     with t h₁ h₂ using ⟨h₁, h₂⟩
-
 private theorem root_tendsto : Tendsto root (𝓝[<] 1) (𝓝[>] 0) := by
   have ht := below_one
   apply tendsto_nhdsWithin_iff.mpr
@@ -465,7 +443,6 @@ theorem ordered_monotonicity {β K t : ℝ} (hβ : 0 < β) (hK : 0 < K)
     rw [(hd x).deriv]
     exact mul_pos hK (sub_pos.mpr (by
       simpa only [show t * (x / t) = x by field_simp [ht.1.ne']] using hs))
-
 private theorem energy_abs (β K x : ℝ) : mfFreeEnergy β K 0 |x| = mfFreeEnergy β K 0 x := by
   rcases le_or_gt 0 x with hx | hx
   · rw [abs_of_nonneg hx]
@@ -497,7 +474,6 @@ theorem ordered_extrema {β K t : ℝ} (hβ : 0 < β) (hK : 0 < K)
     exact ha ⟨le_rfl, hp.le⟩ ⟨abs_nonneg _, (abs_lt.mpr hm).le⟩ (abs_pos.mpr hn)
 
 /-! ## The cubic term and the order parameter -/
-
 private theorem cubic_limit :
     Tendsto (fun x : ℝ => (x - tanh x) / x ^ 3) (𝓝[>] 0) (𝓝 (1 / 3)) := by
   apply HasDerivAt.lhopital_zero_right_on_Ico (b := 1) (by norm_num)
@@ -520,7 +496,6 @@ private theorem cubic_limit :
     filter_upwards [self_mem_nhdsWithin] with x hx
     rw [secant_eq (ne_of_gt hx)]
     ring
-
 private theorem spontaneous_squared_limit :
     Tendsto (fun t => spontaneous t ^ 2 / (1 - t)) (𝓝[<] 1) (𝓝 3) := by
   have h := ((tendsto_id.mono_left nhdsWithin_le_nhds).pow 2).div
@@ -545,14 +520,12 @@ theorem spontaneous_critical_limit :
 
 /-- Critical temperature in physical units for coupling J and coordination q. -/
 def curieTemperature (J : ℝ) (q : ℕ) (k : ℝ) := J * q / k
-
 private theorem reduced_from_left {c : ℝ} (hc : 0 < c) :
     Tendsto (fun T : ℝ => T / c) (𝓝[<] c) (𝓝[<] 1) := by
   apply tendsto_nhdsWithin_iff.mpr
   refine ⟨?_, (by filter_upwards [self_mem_nhdsWithin] with T hT using (div_lt_one hc).mpr hT)⟩
   simpa [hc.ne'] using ((continuous_id.div_const c).continuousAt (x := c)).tendsto.mono_left
     (nhdsWithin_le_nhds (s := Iio c))
-
 theorem magnetization_temperature_limit {c : ℝ} (hc : 0 < c) :
     Tendsto (fun T => spontaneous (T / c) / Real.sqrt (1 - T / c)) (𝓝[<] c)
       (𝓝 (Real.sqrt 3)) := spontaneous_critical_limit.comp (reduced_from_left hc)
@@ -565,7 +538,6 @@ with the indicated derivative in physical field units. -/
 def ResponseBranch (k c T m chi : ℝ) : Prop :=
   ∃ M : ℝ → ℝ, M 0 = m ∧ (∀ᶠ h in 𝓝 0, SelfConsistent (k * T)⁻¹ (k * c) h (M h)) ∧
     HasDerivAt M chi 0
-
 private theorem response_at {k c T x : ℝ} (hT : k * T ≠ 0)
     (he : k * T * x = k * c * tanh x) (hn : k * (T - c * (1 - tanh x ^ 2)) ≠ 0) :
     ResponseBranch k c T (tanh x) (susceptibility k c T (tanh x)) := by
@@ -657,16 +629,13 @@ theorem susceptibility_amplitude_ratio {k c : ℝ} (hk : 0 < k) (hc : 0 < c) :
   ring
 
 /-! ## The critical isotherm -/
-
 private theorem critical_root_exists {u : ℝ} (hu : 0 < u) : ∃ x, 0 < x ∧ deficit x = u := by
   have he : u ≤ deficit (u + 1) := by unfold deficit; linarith [tanh_lt_one (u+1)]
   obtain ⟨x, hx, h⟩ := intermediate_value_Icc (by linarith : 0 ≤ u + 1)
     (f := deficit) (continuous_id.sub continuous_tanh).continuousOn
     (show u ∈ Icc (deficit 0) (deficit (u + 1)) from ⟨by simpa [deficit] using hu.le, he⟩)
   exact ⟨x, lt_of_le_of_ne hx.1 (by rintro rfl; simp [deficit] at h; linarith), h⟩
-
 private def criticalRoot (u : ℝ) := if hu : 0 < u then (critical_root_exists hu).choose else 0
-
 private theorem critical_root_spec {u : ℝ} (hu : 0 < u) :
     0 < criticalRoot u ∧ deficit (criticalRoot u) = u := by
   simpa only [criticalRoot, dite_eq_left hu] using (critical_root_exists hu).choose_spec
@@ -691,7 +660,6 @@ theorem critical_isotherm_solution {u : ℝ} (hu : 0 < u) (m : ℝ) :
     unfold deficit at he
     unfold criticalMagnetization
     rw [show tanh (criticalRoot u) + u = criticalRoot u by linarith]
-
 private theorem critical_root_tendsto : Tendsto criticalRoot (𝓝[>] 0) (𝓝[>] 0) := by
   have hp : ∀ᶠ u : ℝ in 𝓝[>] 0, 0 < criticalRoot u :=
     (by filter_upwards [self_mem_nhdsWithin] with u hu using (critical_root_spec hu).1)
@@ -702,7 +670,6 @@ private theorem critical_root_tendsto : Tendsto criticalRoot (𝓝[>] 0) (𝓝[>
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hb')] with u hu hub
   exact (deficit_inc.lt_iff_lt (critical_root_spec hu).1.le hb.le).mp
     (by rwa [(critical_root_spec hu).2])
-
 private theorem critical_reduced_limit :
     Tendsto (fun u => criticalMagnetization u / u ^ (1/3 : ℝ)) (𝓝[>] 0)
       (𝓝 ((3 : ℝ) ^ (1/3 : ℝ))) := by
@@ -739,7 +706,6 @@ structure ModelAssumptions (J : ℝ) (q : ℕ) (k T : ℝ) : Prop where
   coordination_pos : 0 < q
   boltzmann_pos : 0 < k
   temperature_pos : 0 < T
-
 private theorem admissible_temperatures {T : ℝ} (hT : 0 < T) : ModelAssumptions 1 1 1 T :=
   ⟨one_pos, Nat.zero_lt_one, one_pos, hT⟩
 
@@ -789,8 +755,42 @@ theorem lattice_critical_isotherm {J k h : ℝ} {q : ℕ} (hJ : 0 < J) (hq : 0 <
     show J * q * m / (J * q) = m by field_simp]
   exact critical_isotherm_solution (div_pos hh hK) m
 
-end
+open CanonicalSystem Chemlib.Foundations.Premises FinsetEnsemble
 
+/-- One spin in a fixed effective Weiss field, with the aligned state labelled true. -/
+def meanFieldSpinCanonical (k : BoltzmannConstant) (t : PositiveTemperature) (H : ℝ) :
+    FinsetCanonical Bool :=
+  ⟨Finset.univ, Finset.univ_nonempty, 1 / (k.kB * t.T), fun up => if up then -H else H⟩
+
+/-- The canonical spin average recovers the Weiss fixed point. -/
+theorem canonical_magnetization (k : BoltzmannConstant) (t : PositiveTemperature)
+    (K h m : ℝ) (hm : SelfConsistent (1 / (k.kB * t.T)) K h m) :
+    let s := meanFieldSpinCanonical k t (K * m + h)
+    expectation s.states s.β s.energy (fun up => if up then 1 else -1) = m := by
+  refine Eq.trans ?_ hm.symm
+  generalize K * m + h = H
+  simp [meanFieldSpinCanonical, expectation, weight, partition, Real.tanh_eq]
+  ring
+
+/-- At fixed effective field the local susceptibility is β times the spin variance. -/
+theorem canonical_spin_response (k : BoltzmannConstant) (t : PositiveTemperature) (H : ℝ) :
+    let s := meanFieldSpinCanonical k t H
+    HasDerivAt (fun h => tanh (s.β * h))
+      (CanonicalEnsemble.invTemp s * variance s.states s.β s.energy
+        (fun up => if up then 1 else -1)) H := by
+  intro s
+  have hm := canonical_magnetization k t 0 H (tanh (s.β * H))
+    (by unfold SelfConsistent; rw [zero_mul, zero_add]; rfl)
+  rw [zero_mul, zero_add] at hm
+  have hs : (fun up : Bool => (if up then (1 : ℝ) else -1) ^ 2) = fun _ => 1 := by
+    funext up
+    cases up <;> norm_num
+  apply ((hasDerivAt_tanh (s.β * H)).comp H ((hasDerivAt_id' H).const_mul s.β)).congr_deriv
+  rw [variance, hs, expectation_const s.nonempty, show expectation s.states s.β s.energy
+    (fun up => if up then 1 else -1) = tanh (s.β * H) from hm, mul_one, mul_comm]
+  rfl
+
+end
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1) :=
   ⟨admissible_temperatures one_pos⟩
 

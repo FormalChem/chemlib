@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
 import Mathlib.Tactic.Ring
@@ -351,5 +354,35 @@ theorem chartAt_witness :
     ChartAt (tp (fun x => (x.1 ^ 2 - x.2 ^ 2) / 2)) id (1, 1) := by
   obtain ⟨m⟩ := modelAssumptions_nonempty
   exact m.temperaturePressure
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable (U : Field) (s : Quantity Entropy) (v : Quantity Volume)
+
+/-- Temperature change per volume at fixed entropy, evaluated in SI coordinates. -/
+def temperatureVolumeSlope : Quantity (base .temperature - Volume) :=
+  ⟨secondPartial (temperature U) (s.value, v.value)⟩
+
+/-- The pressure derivative has the same dimension and opposite sign. -/
+theorem temperatureVolumeSlope_eq (t : PositiveTemperature)
+    (_ht : temperature U (s.value, v.value) = t.T) (_hv : 0 < v.value)
+    (hU : ContDiffAt ℝ 2 U (s.value, v.value)) :
+    temperatureVolumeSlope U s v = Quantity.cast (by dim_eq)
+      (⟨-firstPartial (pressure U) (s.value, v.value)⟩ : Quantity (Pressure - Entropy)) :=
+  Quantity.value_injective (maxwell_internalEnergy hU)
+
+/-- Multiplying the Maxwell slope by volume gives a temperature scale relative to T. -/
+theorem temperatureVolumeSlope_ratio (t : PositiveTemperature)
+    (ht : temperature U (s.value, v.value) = t.T) (hv : 0 < v.value)
+    (hU : ContDiffAt ℝ 2 U (s.value, v.value)) :
+    (temperatureVolumeSlope U s v * v / temperatureQuantity t).value =
+      -firstPartial (pressure U) (s.value, v.value) * v.value / t.T := by
+  rw [temperatureVolumeSlope_eq U s v t ht hv hU]
+  rfl
+
+end
 
 end Chemlib.Thermodynamics.MaxwellRelations

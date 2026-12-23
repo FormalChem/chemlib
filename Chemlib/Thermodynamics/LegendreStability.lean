@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Mathlib.Analysis.Convex.Approximation
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -222,6 +224,33 @@ theorem isothermalCompressibility_localInverse {F : ℝ → ℝ} {I : Set ℝ} {
   · rw [hinv.deriv]
     exact neg_lt_zero.mpr (one_div_pos.mpr hVV)
   · simp [isothermalCompressibility, hinv.deriv, one_div, mul_comm]
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Foundations.Premises
+
+variable {α : Type*} [EquationOfState α]
+
+/-- Local agreement with Helmholtz pressure identifies the isothermal slope with minus curvature. -/
+theorem isothermalSlope_eq_neg_curvature (m : α) (t : PositiveTemperature) {v : ℝ}
+    (_hv : EquationOfState.minVolume m < v) {F : ℝ → ℝ}
+    (hp : EquationOfState.pressure m t.T =ᶠ[𝓝 v] pressure F) :
+    isothermalSlope m t.T v = -deriv (deriv F) v := by
+  rw [isothermalSlope, hp.deriv_eq]
+  exact deriv.neg
+
+/-- On a convex branch the pressure and Helmholtz formulas give equal positive responses. -/
+theorem eos_compressibility_of_curvature (m : α) (t : PositiveTemperature) {v : ℝ}
+    (hv : EquationOfState.minVolume m < v) {F : ℝ → ℝ}
+    (hp : EquationOfState.pressure m t.T =ᶠ[𝓝 v] pressure F)
+    (hc : 0 < deriv (deriv F) v) :
+    EquationOfStateClass.isothermalCompressibility m t.T v =
+      isothermalCompressibility v (deriv (deriv F) v) ∧
+      0 < EquationOfStateClass.isothermalCompressibility m t.T v := by
+  have hs := isothermalSlope_eq_neg_curvature m t hv hp
+  refine ⟨?_, EquationOfStateClass.isothermalCompressibility_pos m t.T_pos hv
+    (hs.trans_lt (neg_neg_of_pos hc))⟩
+  rw [EquationOfStateClass.isothermalCompressibility, hs, mul_neg, neg_div_neg_eq]
+  rfl
 
 end
 end Chemlib.Thermodynamics.LegendreStability

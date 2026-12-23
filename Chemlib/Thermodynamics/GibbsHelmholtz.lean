@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.MaxwellRelations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -26,7 +28,7 @@ Reference: Denbigh, *The Principles of Chemical Equilibrium*, 4th ed. (1981), Ch
   locally consistent charts.
 - **Validity regime**: Temperature differentiation holds pressure or volume fixed in the
   corresponding chart. Quotient identities use nonzero temperature.
-- **Failure modes**: At zero temperature the energy-to-temperature ratios no longer admit the
+- **Failure modes**: At zero temperature the energy-to-temperature ratios no longer support the
   usual quotient argument.
 - **Regime-independent results**: The Legendre identities follow from substitution without
   differentiating either chart.
@@ -233,6 +235,30 @@ theorem quadratic_energy_example :
     norm_num [enthalpyTP, E, q₀, x]
   · convert helmholtz_div_temperature ha hT using 1
     norm_num [E, fromTV, x]
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Foundations.Premises
+
+variable {α : Type*} [EquationOfState α]
+
+/-- At a state consistent with the pressure law, molar enthalpy differs from energy by ZRT. -/
+theorem enthalpyTP_eq_energy_add_compressibility (m : α) (t : PositiveTemperature)
+    {P : ℝ} (hv : EquationOfState.minVolume m < (q (t.T, P)).2)
+    (hp : EquationOfState.pressure m t.T (q (t.T, P)).2 = P) :
+    enthalpyTP U q (t.T, P) = U (q (t.T, P)) +
+      compressibilityFactor m t.T (q (t.T, P)).2 * (EquationOfState.gasConstant m * t.T) := by
+  rw [← pressure_mul_volume m t.T_pos hv, hp]
+  rfl
+
+/-- The inverse-temperature derivative of G/T contains the real-fluid work term ZRT. -/
+theorem gibbs_inverse_temperature_eos (m : α) (t : PositiveTemperature)
+    {P : ℝ} (h : GibbsAt U q (t.T, P)) (hv : EquationOfState.minVolume m < (q (t.T, P)).2)
+    (hp : EquationOfState.pressure m t.T (q (t.T, P)).2 = P) :
+    HasDerivAt (fun β => gibbs U q (β⁻¹, P) / β⁻¹)
+      (U (q (t.T, P)) + compressibilityFactor m t.T (q (t.T, P)).2 *
+        (EquationOfState.gasConstant m * t.T)) t.T⁻¹ := by
+  rw [← enthalpyTP_eq_energy_add_compressibility m t hv hp]
+  exact gibbs_inverse_temperature h t.T_pos.ne'
 
 end
 

@@ -14,6 +14,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # The Haldane relation for reversible enzyme kinetics
@@ -414,6 +416,14 @@ theorem firstPrinciples_haldane_witness :
         Fin.prod_univ_four]
   · rw [enzyme_field]
     norm_num [elementaryKeq, Matrix.cons_val_succ', Matrix.cons_val_zero']
+
+open Chemlib.Foundations.Premises
+
+/-- For positive substrate and product concentrations the equilibrium ratio detects zero flux. -/
+@[chemlib_simp] theorem zero_flux_iff_equilibrium_ratio (s p : PositiveConcentration)
+    {Vf Vr Ks Kp : ℝ} (hf : 0 < Vf) (hr : 0 < Vr) (hs : 0 < Ks) (hp : 0 < Kp) :
+    reversibleRate Vf Vr Ks Kp s.c p.c = 0 ↔ p.c / s.c = equilibriumRatio Vf Vr Ks Kp :=
+  rate_eq_zero_iff_product_ratio hf hr hs hp s.c_pos p.c_pos
 
 end
 

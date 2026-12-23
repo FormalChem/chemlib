@@ -228,7 +228,11 @@ def structure_header(path, line, short, parents):
             for parent in parents:
                 start = j + 1
                 j = start
-                while j < len(words) and words[j] not in {",", "where", "theorem", "end", "def", "lemma"}:
+                while j < len(words) and words[j] not in {
+                    ",", "where", "theorem", "end", "def", "lemma",
+                    "structure", "class", "abbrev", "inductive", "instance",
+                    "noncomputable", "private", "protected", "section", "namespace",
+                }:
                     j += 1
                 display = source[tokens[start][1]:tokens[j-1][1]+len(words[j-1])].strip()
                 require(parent.endswith("." + display.split()[0]) or parent == display.split()[0],

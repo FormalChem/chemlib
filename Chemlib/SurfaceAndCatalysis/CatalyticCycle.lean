@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Kinetics.MassAction
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -287,6 +289,30 @@ theorem twoStep_campbell_sum {a b c d : ℝ} (h : rateSum a b c d ≠ 0)
   · simp [hbase, tof, h, sub_ne_zero.mpr hn]
   · intro t _
     rw [hbase, twoStep_scaling]
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- One directed elementary step of a catalytic cycle at fixed activities. -/
+structure CycleStep extends ArrheniusProcess where
+
+/-- A normalized example of this process. -/
+theorem CycleStep.nonempty : Nonempty CycleStep :=
+  arrhenius_process_nonempty.map CycleStep.mk
+
+instance : ActivatedRateLaw CycleStep where
+  prefactor m := m.A
+  barrier m := m.Ea
+  prefactor_pos m := m.A_pos
+  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
+  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
+
+/-- The products of activated forward and reverse rates determine the turnover sign. -/
+theorem CycleStep.tof_pos_iff (a b c d : CycleStep) (gas : GasConstant)
+    (t : PositiveTemperature) :
+    0 < tof (molarRate a gas t) (molarRate b gas t) (molarRate c gas t) (molarRate d gas t) ↔
+      molarRate b gas t * molarRate d gas t < molarRate a gas t * molarRate c gas t :=
+  (turnover_direction (add_pos (add_pos (add_pos (molarRate_pos a gas t)
+    (molarRate_pos b gas t)) (molarRate_pos c gas t)) (molarRate_pos d gas t))).1
 
 end
 

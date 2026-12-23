@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.AnalyticalChemistry.AcidBase
 import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.Probability.Distributions.Binomial
@@ -252,6 +254,37 @@ theorem craig_gaussian_limit {K aq org : ℝ} (h : ModelAssumptions K aq org) :
   simpa only [charFun_map_mul_comp Measurable.of_discrete.aemeasurable, transferCharFun,
     Measure.map_id, charFun_gaussianReal, Complex.ofReal_zero, mul_zero, zero_mul,
     NNReal.coe_one, Complex.ofReal_one, one_mul, zero_sub, neg_div, B] using limit
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- A fixed aqueous sample contacted with a variable volume of organic solvent. -/
+structure ExtractionIsotherm extends PositiveTemperature where
+  /-- Organic-to-aqueous concentration ratio at equilibrium. -/
+  K : ℝ
+  /-- Aqueous volume. -/
+  aq : ℝ
+  K_pos : 0 < K
+  aq_pos : 0 < aq
+
+/-- Unit aqueous volume and equal phase concentrations give a reference extraction. -/
+theorem extractionIsotherm_nonempty : Nonempty ExtractionIsotherm :=
+  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
+
+instance : AdsorptionIsotherm ExtractionIsotherm :=
+  AdsorptionIsotherm.comap fun m => LangmuirSite.mk (m.K / m.aq) (div_pos m.K_pos m.aq_pos)
+
+/-- The occupied fraction is the solute share transferred to the organic phase. -/
+theorem ExtractionIsotherm.coverage_eq (m : ExtractionIsotherm) (org : ℝ) :
+    AdsorptionIsotherm.coverage m org = extractedFraction m.K m.aq org := by
+  change m.K / m.aq * org / (1 + m.K / m.aq * org) = _
+  rw [div_mul_eq_mul_div, one_add_div m.aq_pos.ne', div_div_div_cancel_right₀ m.aq_pos.ne']
+  rfl
+
+/-- The complementary fraction stays in water. -/
+theorem ExtractionIsotherm.vacancy_eq (m : ExtractionIsotherm) {org : ℝ} (h : 0 < org) :
+    vacancy m org = remainingFraction m.K m.aq org := by
+  rw [vacancy, m.coverage_eq]
+  exact (eq_sub_of_add_eq (fractions_sum_to_one ⟨m.K_pos, m.aq_pos, h⟩)).symm
 
 end
 end Chemlib.AnalyticalChemistry.SolventExtractionDistribution

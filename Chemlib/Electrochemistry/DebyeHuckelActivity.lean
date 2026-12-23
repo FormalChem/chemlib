@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -381,6 +383,30 @@ open Chemlib.Foundations.Premises
     meanActivityAt eps (k.kB * t.T) e np nm zp zm 0 = 1 := by
   rw [meanActivityAt_eq_exp hp hm hzp hzm hn _ _ _ _ le_rfl, Real.sqrt_zero, mul_zero,
     Real.exp_zero]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable (q : Quantity Concentration)
+
+/-- Ionic strength of a symmetric monovalent electrolyte at concentration q per species. -/
+def monovalentStrength : Quantity Concentration :=
+  ⟨ionicStrength ![1, -1] ![q.value, q.value]⟩
+
+/-- The ionic strength equals the concentration of either species. -/
+theorem monovalentStrength_eq (_hq : 0 < q.value) : monovalentStrength q = q :=
+  Quantity.value_injective (ionicStrength_one_one q.value)
+
+/-- The ionic strength times RT supplies a positive pressure scale. -/
+theorem monovalentStrength_pressure_pos (t : ThermalState) (hq : 0 < q.value) :
+    0 < (Quantity.cast (by dim_eq)
+      (monovalentStrength q * molarThermalEnergyQuantity t) : Quantity Pressure).value := by
+  rw [monovalentStrength_eq q hq]
+  exact mul_pos hq (molarThermalEnergyQuantity_pos t)
 
 end
 

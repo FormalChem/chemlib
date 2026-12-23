@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -204,6 +206,71 @@ unfolded endpoint difference. No identification of the two enthalpies is assumed
 theorem vanTHoffEnthalpy_eq_calorimetric {EF EU R : ℝ} (hR : 0 < R) :
     vanTHoffEnthalpy (-((EF - EU) / R)) R = calorimetricEnthalpy EF EU := by
   simpa only [(vanTHoff_slope hR).deriv] using enthalpy_from_log_deriv (EF := EF) (EU := EU) hR 1
+
+open Chemlib.StatisticalMechanics Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations.Premises FinsetEnsemble
+
+/-- Two nondegenerate levels with a fixed molar gap and unfolded energy zero.
+The gap equals the folding free energy when both levels have the same internal entropy. -/
+def twoStateFoldingCanonical (gap : ℝ) (t : ThermalState) : FinsetCanonical Bool :=
+  ⟨Finset.univ, Finset.univ_nonempty, 1 / (t.R * t.T), fun folded => if folded then gap else 0⟩
+
+/-- The unfolded reference contributes one unit of statistical weight. -/
+theorem folding_partitionZ (gap : ℝ) (t : ThermalState) :
+    CanonicalEnsemble.partitionZ (twoStateFoldingCanonical gap t) =
+      1 + equilibriumConstant gap (t.R * t.T) := by
+  change partition Finset.univ (1 / (t.R * t.T)) (fun f : Bool => if f then gap else 0) = _
+  simp [partition, equilibriumConstant, div_eq_mul_inv, mul_comm, add_comm]
+
+/-- The native Boltzmann probability is the folded fraction. -/
+theorem canonical_foldedFraction (gap : ℝ) (t : ThermalState) :
+    let s := twoStateFoldingCanonical gap t
+    weight s.states s.β s.energy true = foldedFraction gap (t.R * t.T) := by
+  intro s
+  change Real.exp (-(1 / (t.R * t.T)) * gap) / CanonicalEnsemble.partitionZ s = _
+  rw [folding_partitionZ]
+  simp [foldedFraction, foldedFractionFromConstant, equilibriumConstant, div_eq_mul_inv, mul_comm]
+
+/-- Ensemble free energy relative to the unfolded reference. -/
+theorem folding_freeEnergy (gap : ℝ) (t : ThermalState) :
+    CanonicalEnsemble.freeEnergy (twoStateFoldingCanonical gap t) =
+      -(t.R * t.T) * Real.log (1 + equilibriumConstant gap (t.R * t.T)) := by
+  rw [CanonicalEnsemble.freeEnergy_eq, folding_partitionZ]
+  change -(1 / (1 / (t.R * t.T))) * _ = _
+  rw [one_div_one_div]
+
+/-- The energy variance is the squared gap times the Bernoulli variance. -/
+theorem folding_energyVariance (gap : ℝ) (t : ThermalState) :
+    let p := foldedFraction gap (t.R * t.T)
+    CanonicalEnsemble.energyVariance (twoStateFoldingCanonical gap t) = gap ^ 2 * p * (1 - p) := by
+  let s := twoStateFoldingCanonical gap t
+  change variance s.states s.β s.energy s.energy = _
+  have hp : weight Finset.univ s.β s.energy true = foldedFraction gap (t.R * t.T) :=
+    canonical_foldedFraction gap t
+  rw [variance]
+  simp only [expectation, show s.states = Finset.univ from rfl, Fintype.sum_bool,
+    show s.energy false = 0 from rfl, show s.energy true = gap from rfl, hp]
+  ring
+
+/-- The cooperative fluctuation factor peaks at equal populations. The full heat
+capacity also contains the temperature-dependent squared reduced gap. -/
+theorem folding_heatCapacity_deficit (gap : ℝ) (t : ThermalState) :
+    let s := twoStateFoldingCanonical gap t
+    (s.β * gap) ^ 2 / 4 - CanonicalEnsemble.heatCapacity s =
+      (s.β * gap) ^ 2 * (foldedFraction gap (t.R * t.T) - 1 / 2) ^ 2 := by
+  intro s
+  rw [CanonicalEnsemble.heatCapacity_eq, folding_energyVariance]
+  change _ - s.β ^ 2 * _ = _
+  ring
+
+/-- Upper envelope of the two-state heat capacity at a given reduced energy gap. -/
+theorem folding_heatCapacity_le (gap : ℝ) (t : ThermalState) :
+    let s := twoStateFoldingCanonical gap t
+    CanonicalEnsemble.heatCapacity s ≤ (s.β * gap) ^ 2 / 4 := by
+  intro s
+  apply sub_nonneg.mp
+  rw [folding_heatCapacity_deficit]
+  exact mul_nonneg (sq_nonneg _) (sq_nonneg _)
 
 end
 

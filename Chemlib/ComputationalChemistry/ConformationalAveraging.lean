@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.FinsetEnsemble
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -62,6 +64,15 @@ omit [Fintype ι] in
 theorem weight_ratio {E : ι → ℝ} {kT : ℝ} (i j : ι) (hkT : 0 < kT) :
     weight E kT i / weight E kT j = Real.exp (-(E i - E j) / kT) :=
   FinsetEnsemble.boltzmannWeight_ratio i j hkT
+
+open Chemlib.Foundations.Premises in
+omit [Fintype ι] in
+/-- Relative populations at thermal energy kB T. -/
+theorem weight_ratio_at_temperature (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E : ι → ℝ) (i j : ι) :
+    weight E (k.kB * t.T) i / weight E (k.kB * t.T) j =
+      Real.exp (-(E i - E j) / (k.kB * t.T)) :=
+  weight_ratio i j (mul_pos k.kB_pos t.T_pos)
 
 omit [Fintype ι] in
 theorem weight_le_of_energy_le {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) {i j : ι}

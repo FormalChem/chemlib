@@ -8,6 +8,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 
 /-!
 # Frontier-orbital perturbation in a single donor–acceptor channel
@@ -237,5 +239,14 @@ theorem modelAssumptions_bridge :
     (electrostatic M < 0 ↔ M.donorCharge * M.acceptorCharge < 0) :=
   ⟨gap_pos M, closedShell_nonneg M, (mixing_minimum M 0).1,
     (fourth_order_bound (gap_pos M) M.coupling).1, electrostatic_attractive_iff M⟩
+
+open Chemlib.Foundations.Premises
+
+/-- At fixed coupling a larger gap reduces stabilization measured in units of RT. -/
+@[chemlib_simp] theorem thermal_stabilization_lt_of_gap_lt (state : ThermalState)
+    {g₁ g₂ v : ℝ} (hg : 0 < g₁) (hlt : g₁ < g₂) (hv : v ≠ 0) :
+    stabilization g₂ v / (state.R * state.T) < stabilization g₁ v / (state.R * state.T) :=
+  div_lt_div_of_pos_right (stabilization_strictAnti_gap hg hlt hv)
+    (mul_pos state.R_pos state.T_pos)
 
 end Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation

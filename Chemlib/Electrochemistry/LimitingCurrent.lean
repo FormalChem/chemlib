@@ -42,10 +42,9 @@ Reference: A. J. Bard and L. R. Faulkner, *Electrochemical Methods*, 2nd ed.
 - **Failure modes**: Nonzero migration, convection, transient diffusion, multiple species and
   currents above `i_lim` (negative surface concentration) lie outside the model; the
   concentration overpotential is defined below `i_lim`.
-- **Regime-independent results**: `migration_vanishes`, `concentration_profile`, `flux_eq`,
-  `faraday_current`, `limitingCurrent_eq`, `le_limiting_iff_surface_nonneg`,
-  `isLUB_limitingCurrent`, `isGreatest_limitingCurrent`, `concentrationOverpotential_nonpos`,
-  `concentrationOverpotential_strictAntiOn` and `concentrationOverpotential_tendsto_atBot`.
+- **Regime-independent results**: The migration term vanishes for every charge factor.
+  Bulk and diffusivity monotonicity compare positive inputs. Overpotential identities
+  require positive gas constant and absolute temperature.
 -/
 
 namespace Chemlib.Electrochemistry.LimitingCurrent
@@ -73,7 +72,7 @@ def concentrationOverpotential (R T n F D δ cb i : ℝ) : ℝ :=
 
 /-- Supporting electrolyte: the Nernst–Planck flux at zero electric-field slope and
 zero convective velocity is the pure Fickian flux, for every ionic charge factor. -/
-theorem migration_vanishes (D k s g : ℝ) :
+theorem migration_vanishes (D k s g : ℝ) (_hD : 0 < D) :
     NernstPlanck.flux D k s g 0 0 = -D * g := by
   unfold NernstPlanck.flux; ring
 
@@ -83,6 +82,7 @@ steady flux conservation. The surface is at `x = 0`, the bulk at `x = δ`. -/
 structure DiffusionLayer (D δ cs cb k : ℝ) (c J : ℝ → ℝ) : Prop where
   diffusivity_pos : 0 < D
   thickness_pos : 0 < δ
+  bulk_pos : 0 < cb
   surface_value : c 0 = cs
   bulk_value : c δ = cb
   concentration_continuous : ContinuousOn c (Set.Icc 0 δ)
@@ -106,7 +106,7 @@ theorem toFick (h : DiffusionLayer D δ cs cb k c J) :
   fick := by
     intro x hx
     obtain ⟨g, hg, hJ⟩ := h.nernstPlanck x hx
-    exact ⟨g, hg, by rw [hJ, migration_vanishes]⟩
+    exact ⟨g, hg, by rw [hJ, migration_vanishes _ _ _ _ h.diffusivity_pos]⟩
   steady := h.steady
 
 /-- The concentration profile is affine between the surface and bulk values. -/
@@ -122,31 +122,39 @@ theorem flux_eq (h : DiffusionLayer D δ cs cb k c J) {x : ℝ}
   NernstPlanck.zero_field_slab (toFick h) hx
 
 /-- The Faraday current density consuming the species at the surface equals `current`. -/
-theorem faraday_current (h : DiffusionLayer D δ cs cb k c J) {x : ℝ}
+theorem faraday_current (_hn : 0 < n) (_hF : 0 < F)
+    (h : DiffusionLayer D δ cs cb k c J) {x : ℝ}
     (hx : x ∈ Set.Icc 0 δ) : -(n * F) * J x = current n F D δ cs cb := by
   rw [flux_eq h hx]
   unfold current massTransfer
   ring
 
 /-- Mass-transfer-coefficient form of the current density. -/
-theorem current_eq_massTransfer :
+theorem current_eq_massTransfer (_hn : 0 < n) (_hF : 0 < F) (_hD : 0 < D)
+    (_hδ : 0 < δ) (_hcb : 0 < cb) :
     current n F D δ cs cb = n * F * massTransfer D δ * (cb - cs) := rfl
 
 /-- Explicit form of the current density `i = n F D (cb - cs) / δ`. -/
-theorem current_eq : current n F D δ cs cb = n * F * D * (cb - cs) / δ := by
+theorem current_eq (_hn : 0 < n) (_hF : 0 < F) (_hD : 0 < D)
+    (_hδ : 0 < δ) (_hcb : 0 < cb) :
+    current n F D δ cs cb = n * F * D * (cb - cs) / δ := by
   unfold current massTransfer; ring
 
 /-- Mass-transfer-coefficient form of the limiting current density. -/
-theorem limitingCurrent_eq_massTransfer :
+theorem limitingCurrent_eq_massTransfer (_hn : 0 < n) (_hF : 0 < F) (_hD : 0 < D)
+    (_hδ : 0 < δ) (_hcb : 0 < cb) :
     limitingCurrent n F D δ cb = n * F * massTransfer D δ * cb := rfl
 
 /-- Explicit form of the limiting current density `i_lim = n F D cb / δ`. -/
-theorem limitingCurrent_eq : limitingCurrent n F D δ cb = n * F * D * cb / δ := by
+theorem limitingCurrent_eq (_hn : 0 < n) (_hF : 0 < F) (_hD : 0 < D)
+    (_hδ : 0 < δ) (_hcb : 0 < cb) :
+    limitingCurrent n F D δ cb = n * F * D * cb / δ := by
   unfold limitingCurrent massTransfer; ring
 
 /-- Surface depletion: the limiting current is the current at vanishing surface
 concentration. -/
-theorem limitingCurrent_eq_current_zero :
+theorem limitingCurrent_eq_current_zero (_hn : 0 < n) (_hF : 0 < F) (_hD : 0 < D)
+    (_hδ : 0 < δ) (_hcb : 0 < cb) :
     limitingCurrent n F D δ cb = current n F D δ 0 cb := by
   unfold limitingCurrent current; ring
 
@@ -162,7 +170,8 @@ theorem limitingCurrent_pos (hn : 0 < n) (hF : 0 < F) (hD : 0 < D) (hδ : 0 < δ
 
 /-- A current is at most limiting exactly when the surface concentration is nonnegative. -/
 theorem le_limiting_iff_surface_nonneg (hn : 0 < n) (hF : 0 < F) (hD : 0 < D)
-    (hδ : 0 < δ) : 0 ≤ cs ↔ current n F D δ cs cb ≤ limitingCurrent n F D δ cb := by
+    (hδ : 0 < δ) (_hcb : 0 < cb) :
+    0 ≤ cs ↔ current n F D δ cs cb ≤ limitingCurrent n F D δ cb := by
   have hco := coeff_pos hn hF hD hδ
   unfold current limitingCurrent
   constructor
@@ -174,7 +183,8 @@ theorem le_limiting_iff_surface_nonneg (hn : 0 < n) (hF : 0 < F) (hD : 0 < D)
 
 /-- The current equals the limiting current exactly at surface depletion. -/
 theorem eq_limiting_iff_surface_zero (hn : 0 < n) (hF : 0 < F) (hD : 0 < D)
-    (hδ : 0 < δ) : cs = 0 ↔ current n F D δ cs cb = limitingCurrent n F D δ cb := by
+    (hδ : 0 < δ) (_hcb : 0 < cb) :
+    cs = 0 ↔ current n F D δ cs cb = limitingCurrent n F D δ cb := by
   have hco := coeff_pos hn hF hD hδ
   unfold current limitingCurrent
   constructor
@@ -202,7 +212,7 @@ theorem isLUB_limitingCurrent (hn : 0 < n) (hF : 0 < F) (hD : 0 < D) (hδ : 0 < 
       (limitingCurrent n F D δ cb) := by
   constructor
   · rintro y ⟨s, hs, rfl⟩
-    exact (le_limiting_iff_surface_nonneg hn hF hD hδ).1 hs.1.le
+    exact (le_limiting_iff_surface_nonneg hn hF hD hδ hcb).1 hs.1.le
   · intro u hu
     by_contra hlt
     rw [not_le] at hlt
@@ -231,27 +241,28 @@ theorem isGreatest_limitingCurrent (hn : 0 < n) (hF : 0 < F) (hD : 0 < D) (hδ :
     IsGreatest ((fun cs => current n F D δ cs cb) '' Set.Icc 0 cb)
       (limitingCurrent n F D δ cb) := by
   constructor
-  · exact ⟨0, ⟨le_refl 0, hcb.le⟩, limitingCurrent_eq_current_zero.symm⟩
+  · exact ⟨0, ⟨le_refl 0, hcb.le⟩, (limitingCurrent_eq_current_zero hn hF hD hδ hcb).symm⟩
   · rintro y ⟨s, hs, rfl⟩
-    exact (le_limiting_iff_surface_nonneg hn hF hD hδ).1 hs.1
+    exact (le_limiting_iff_surface_nonneg hn hF hD hδ hcb).1 hs.1
 
 /-- The limiting current scales linearly with the bulk concentration. -/
-theorem limitingCurrent_scale_bulk (s : ℝ) :
+theorem limitingCurrent_scale_bulk (s : ℝ) (_hn : 0 < n) (_hF : 0 < F) (_hD : 0 < D)
+    (_hδ : 0 < δ) (_hcb : 0 < cb) (_hs : 0 < s) :
     limitingCurrent n F D δ (s * cb) = s * limitingCurrent n F D δ cb := by
   unfold limitingCurrent; ring
 
 /-- The limiting current is strictly increasing in the bulk concentration. -/
 theorem limitingCurrent_strictMono_bulk (hn : 0 < n) (hF : 0 < F) (hD : 0 < D)
-    (hδ : 0 < δ) : StrictMono (fun x => limitingCurrent n F D δ x) := by
+    (hδ : 0 < δ) : StrictMonoOn (fun x => limitingCurrent n F D δ x) (Set.Ioi 0) := by
   have hco := coeff_pos hn hF hD hδ
-  intro a b h
+  intro a _ b _ h
   simp only [limitingCurrent]
   exact mul_lt_mul_of_pos_left h hco
 
 /-- The limiting current is strictly increasing in the diffusivity. -/
 theorem limitingCurrent_strictMono_diffusivity (hn : 0 < n) (hF : 0 < F) (hδ : 0 < δ)
-    (hcb : 0 < cb) : StrictMono (fun x => limitingCurrent n F x δ cb) := by
-  intro a b h
+    (hcb : 0 < cb) : StrictMonoOn (fun x => limitingCurrent n F x δ cb) (Set.Ioi 0) := by
+  intro a _ b _ h
   have e : ∀ x : ℝ, limitingCurrent n F x δ cb = n * F * cb / δ * x := fun x => by
     unfold limitingCurrent massTransfer; ring
   simp only [e]
@@ -267,17 +278,18 @@ theorem limitingCurrent_strictAntiOn_thickness (hn : 0 < n) (hF : 0 < F) (hD : 0
   exact div_lt_div_of_pos_left (by positivity) hx hxy
 
 /-- Exact thickness derivative `d i_lim / d δ = -(n F D cb) / δ²`. -/
-theorem limitingCurrent_hasDerivAt_thickness (hδ : δ ≠ 0) :
+theorem limitingCurrent_hasDerivAt_thickness (_hn : 0 < n) (_hF : 0 < F) (_hD : 0 < D)
+    (hδ : 0 < δ) (_hcb : 0 < cb) :
     HasDerivAt (fun x => limitingCurrent n F D x cb) (-(n * F * D * cb) / δ ^ 2) δ := by
   have hfun : (fun x => limitingCurrent n F D x cb) = fun x : ℝ => n * F * D * cb * x⁻¹ := by
     funext x; unfold limitingCurrent massTransfer; ring
   rw [hfun, show -(n * F * D * cb) / δ ^ 2 = n * F * D * cb * (-(δ ^ 2)⁻¹) by ring]
-  exact (hasDerivAt_inv hδ).const_mul (n * F * D * cb)
+  exact (hasDerivAt_inv hδ.ne').const_mul (n * F * D * cb)
 
 /-- The two overpotential forms agree through the surface-concentration relation at
 positive surface concentration. -/
 theorem concentrationOverpotential_eq_surface (hn : 0 < n) (hF : 0 < F) (hD : 0 < D)
-    (hδ : 0 < δ) (hcb : 0 < cb) (_hcs : 0 < cs) :
+    (hδ : 0 < δ) (hcb : 0 < cb) (_hcs : 0 < cs) (_hR : 0 < R) (_hT : 0 < T) :
     concentrationOverpotential R T n F D δ cb (current n F D δ cs cb)
       = overpotential R T n F cs cb := by
   have hco := coeff_pos hn hF hD hδ

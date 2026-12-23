@@ -319,4 +319,11 @@ end
 theorem modelAssumptions_nonempty : ∃ c J, Nonempty (ModelAssumptions 1 1 1 0 c J) :=
   ⟨_, _, ⟨affineSolution one_pos one_pos⟩⟩
 
+/-- The mobility law fixes the steady flux through the molar thermal energy. -/
+theorem steadyFlux_of_thermalState (state : ThermalState) {u mu0 x L a b : ℝ}
+    {c J : ℝ → ℝ}
+    (h : IsDiluteMobilityTransport u state.R state.T L a b mu0 c J) (hx : x ∈ Icc 0 L) :
+    J x = u * state.R * state.T * (a - b) / L :=
+  steadyFlux_eq (modelAssumptions_of_diluteMobilityTransport h) hx
+
 end Chemlib.ChemicalEngineering.FickDiffusion

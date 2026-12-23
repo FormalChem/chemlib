@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -375,5 +377,17 @@ theorem modelAssumptions_bridge {ν k μ ℏ R E : ℝ} (h : ModelAssumptions ν
   exact ⟨mul_pos h.attempt_pos hp, mul_lt_of_lt_one_right h.attempt_pos hlt,
     geigerNuttall_finiteRadius _ _ h.attempt_pos h.coupling_pos h.mass_pos h.hbar_pos
       h.energy_pos h.radius_pos.le h.below_barrier.le⟩
+
+/-- With reduced Planck constant h/(2π), sub-barrier transmission lies in (0, 1). -/
+theorem transmission_bounds_of_planckConstant (p : Chemlib.Foundations.Premises.PlanckConstant)
+    {k μ R E : ℝ} (hk : 0 < k) (hm : 0 < μ) (hE : 0 < E)
+    (hR : 0 ≤ R) (hRc : R < turningRadius k E) :
+    0 < transmission k μ (p.h / (2 * π)) R E ∧ transmission k μ (p.h / (2 * π)) R E < 1 :=
+  transmission_between_zero_and_one hk hm (div_pos p.h_pos (by positivity)) hE hR hRc
+
+/-- The finite-radius correction vanishes in the point limit. -/
+@[chemlib_simp]
+theorem radiusCorrection_zero : radiusCorrection 0 = 0 := by
+  simp [radiusCorrection]
 
 end Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory

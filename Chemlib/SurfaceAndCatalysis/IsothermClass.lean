@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
 import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 import Mathlib.Analysis.Real.Sqrt
@@ -24,63 +25,7 @@ namespace Chemlib.SurfaceAndCatalysis.IsothermClass
 
 noncomputable section
 
-/-- Equilibrium coverage of a target species that adsorbs monotonically with pressure. -/
-class AdsorptionIsotherm (α : Type*) where
-  /-- Fraction of sites occupied by the target species. -/
-  coverage : α → ℝ → ℝ
-  /-- Occupied fractions are nonnegative at physical pressures. -/
-  coverage_nonneg : ∀ (m : α) {p : ℝ}, 0 ≤ p → 0 ≤ coverage m p
-  /-- Occupancy cannot exceed the site capacity. -/
-  coverage_le_one : ∀ (m : α) {p : ℝ}, 0 ≤ p → coverage m p ≤ 1
-  /-- Raising positive pressure cannot lower coverage. -/
-  coverage_monoOn : ∀ m, MonotoneOn (coverage m) (Set.Ioi 0)
-  /-- The target species is absent at zero pressure. -/
-  coverage_zero : ∀ m, coverage m 0 = 0
-
 open AdsorptionIsotherm
-
-section
-
-variable {α : Type*} [AdsorptionIsotherm α] (m : α) {p : ℝ}
-
-/-- Fraction of sites unoccupied by the target species. -/
-def vacancy (p : ℝ) : ℝ := 1 - coverage m p
-
-/-- The fraction outside the target population is nonnegative. -/
-theorem vacancy_nonneg (hp : 0 ≤ p) : 0 ≤ vacancy m p :=
-  sub_nonneg.mpr (coverage_le_one m hp)
-
-/-- Vacancy cannot exceed the total site fraction. -/
-theorem vacancy_le_one (hp : 0 ≤ p) : vacancy m p ≤ 1 :=
-  sub_le_self _ (coverage_nonneg m hp)
-
-/-- Increasing positive pressure cannot increase vacancy. -/
-theorem vacancy_antiOn : AntitoneOn (vacancy m) (Set.Ioi 0) :=
-  fun _ hx _ hy hxy => sub_le_sub_left (coverage_monoOn m hx hy hxy) _
-
-/-- Target occupancy and its complement account for all sites. -/
-theorem coverage_add_vacancy (p : ℝ) : coverage m p + vacancy m p = 1 := by
-  unfold vacancy
-  ring
-
-/-- At zero pressure all sites are free of the target species. -/
-theorem vacancy_zero : vacancy m 0 = 1 := by
-  rw [vacancy, coverage_zero, sub_zero]
-
-/-- At physical pressures coverage lies in the unit interval. -/
-theorem coverage_mem_Icc (hp : 0 ≤ p) : coverage m p ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨coverage_nonneg m hp, coverage_le_one m hp⟩
-
-/-- At physical pressures vacancy lies in the unit interval. -/
-theorem vacancy_mem_Icc (hp : 0 ≤ p) : vacancy m p ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨vacancy_nonneg m hp, vacancy_le_one m hp⟩
-
-/-- Comparing two positive pressures orders their equilibrium coverages. -/
-theorem coverage_le_of_le {p₁ p₂ : ℝ} (hp : 0 < p₁) (hle : p₁ ≤ p₂) :
-    coverage m p₁ ≤ coverage m p₂ :=
-  coverage_monoOn m hp (hp.trans_le hle) hle
-
-end
 
 /-- A homogeneous site population with positive adsorption affinity. -/
 structure LangmuirSite where
@@ -252,6 +197,17 @@ instance : AdsorptionIsotherm CompetitiveSpeciesTwo where
 theorem CompetitiveSpeciesTwo.background_lt_vacancy (m : CompetitiveSpeciesTwo) {p : ℝ}
     (hp : 0 < p) : coverage1 m.K₁ m.K₂ m.p₁ p < vacancy m p :=
   lt_sub_iff_add_lt.mpr (coverage_sum_lt_one m.K₁_pos m.K₂_pos m.p₁_pos hp)
+
+/-- Reciprocal affinity is the half-saturation pressure. -/
+theorem LangmuirSite.halfCoverage_at_inv_K (m : LangmuirSite) : IsHalfCoverage m (1 / m.K) :=
+  (LangmuirIsotherm.coverage_half_saturation_unique m.K_pos).2 rfl
+
+/-- Langmuir odds scale linearly with pressure, including the empty surface. -/
+theorem LangmuirSite.occupancyOdds_eq (m : LangmuirSite) {p : ℝ} (hp : 0 ≤ p) :
+    occupancyOdds m p = m.K * p := by
+  rcases hp.eq_or_lt with h | h
+  · simp [← h, occupancyOdds, coverage_zero]
+  exact LangmuirIsotherm.coverage_over_vacancy m.K_pos h
 
 end
 

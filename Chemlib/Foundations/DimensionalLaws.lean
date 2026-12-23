@@ -39,10 +39,14 @@ are densities. Positive slab flux points from left to right.
   volume, with molar volume above the excluded volume. The Butler–Volmer projections
   require positive exchange density, positive inverse thermal voltage and `0 < α < 1`.
   Slab concentrations are nonnegative and thickness and diffusivity are positive.
+  Activation ratios, Henry constants, Nernst potentials and kinetic rates require
+  positive absolute temperature. Henry reference pressure, Arrhenius prefactor,
+  electron count and reaction quotient are positive. Langmuir affinity and pressure
+  are nonnegative. Sampling times and half-life delays are nonnegative.
   The van 't Hoff slope uses fixed-pressure Gibbs charts at positive temperature.
 - **Failure modes**: `idealGas_iff_molar` needs nonzero amount. Lean's total division
   does not confer physical meaning on a zero denominator.
-- **Regime-independent results**: SI magnitudes recover the scalar laws on their stated domains.
+- **Regime-independent results**: SI projections recover the scalar laws on their stated domains.
   Consistent conversion between molar and particle barriers preserves the activation ratio.
 -/
 
@@ -118,9 +122,9 @@ def halfLife (k : Quantity Frequency) : Quantity (base .time) :=
 
 theorem halfLife_iff {c : ℝ → ℝ} (k : Quantity Frequency)
     (hc : FirstOrderRateLaws.IsSolution k.value c) (hk : 0 < k.value) (hc₀ : 0 < c 0)
-    (s d : Quantity (base .time)) :
+    (s d : Quantity (base .time)) (hs : 0 ≤ s.value) (hd : 0 ≤ d.value) :
     c (s + d).value = c s.value / 2 ↔ d = halfLife k :=
-  (FirstOrderRateLaws.half_life_iff hc hk hc₀ s.value d.value).trans
+  (FirstOrderRateLaws.half_life_iff hc hk hc₀ s.value d.value hs hd).trans
     ⟨Quantity.ext, fun h => congrArg Quantity.value h⟩
 
 /-- Molar thermal energy at absolute temperature `T`. -/
@@ -146,7 +150,8 @@ def particleActivationRatio (E : Quantity Energy) (T : Quantity (base .temperatu
     Quantity Dimensionless :=
   Quantity.cast (sub_self Energy) (E / thermalEnergy T)
 
-theorem molarActivationRatio_eq_particle (E : Quantity Energy) (T : Quantity (base .temperature)) :
+theorem molarActivationRatio_eq_particle (E : Quantity Energy) (T : Quantity (base .temperature))
+    (_hT : 0 < T.value) :
     molarActivationRatio (Quantity.cast reciprocalAmount_add_energy (avogadroConstant * E)) T =
       particleActivationRatio E T := by
   apply Quantity.ext
@@ -160,9 +165,10 @@ def particleEnergy (Ea : Quantity MolarEnergy) : Quantity Energy :=
 
 /-- Changing both energy scales from molar to particle units preserves the exponent. -/
 theorem molarActivationRatio_eq_particleEnergy (Ea : Quantity MolarEnergy)
-    (T : Quantity (base .temperature)) :
+    (T : Quantity (base .temperature))
+    (hT : 0 < T.value) :
     molarActivationRatio Ea T = particleActivationRatio (particleEnergy Ea) T := by
-  rw [← molarActivationRatio_eq_particle]
+  rw [← molarActivationRatio_eq_particle _ T hT]
   congr 1
   apply Quantity.ext
   exact (mul_div_cancel₀ Ea.value avogadroConstant_pos.ne').symm
@@ -186,14 +192,15 @@ def langmuirCoverage (K : Quantity InversePressure) (p : Quantity Pressure) :
 
 /-- The fractional occupancy agrees with the scalar isotherm. -/
 @[simp, chemlib_simp]
-theorem langmuirCoverage_value (K : Quantity InversePressure) (p : Quantity Pressure) :
+theorem langmuirCoverage_value (K : Quantity InversePressure) (p : Quantity Pressure)
+    (_hK : 0 ≤ K.value) (_hp : 0 ≤ p.value) :
     (langmuirCoverage K p).value = LangmuirIsotherm.coverage K.value p.value := rfl
 
 /-- Positive affinity and pressure give positive occupancy. -/
 theorem langmuirCoverage_pos {K : Quantity InversePressure} {p : Quantity Pressure}
     (hK : 0 < K) (hp : 0 < p) : 0 < langmuirCoverage K p := by
   rw [Quantity.pos_iff] at hK hp ⊢
-  rw [langmuirCoverage_value]
+  rw [langmuirCoverage_value K p hK.le hp.le]
   exact LangmuirIsotherm.coverage_pos hK hp
 
 /-- Adsorbed amount for a monolayer capacity of `nMax`. -/
@@ -204,7 +211,8 @@ def langmuirAdsorbed (nMax : Quantity (base .amount)) (K : Quantity InversePress
 /-- The adsorbed amount agrees with the scalar capacity law. -/
 @[simp, chemlib_simp]
 theorem langmuirAdsorbed_value (nMax : Quantity (base .amount)) (K : Quantity InversePressure)
-    (p : Quantity Pressure) :
+    (p : Quantity Pressure)
+    (_hm : 0 < nMax.value) (_hK : 0 ≤ K.value) (_hp : 0 ≤ p.value) :
     (langmuirAdsorbed nMax K p).value =
       LangmuirIsotherm.adsorbedAmount nMax.value K.value p.value := rfl
 
@@ -217,15 +225,17 @@ def henryConstantQ (T : Quantity (base .temperature)) (pRef : Quantity Pressure)
 /-- The pressure scale agrees with the scalar Henry constant. -/
 @[simp, chemlib_simp]
 theorem henryConstantQ_value (T : Quantity (base .temperature)) (pRef : Quantity Pressure)
-    (gas liq : Quantity MolarEnergy) :
+    (gas liq : Quantity MolarEnergy)
+    (_hT : 0 < T.value) (_hp : 0 < pRef.value) :
     (henryConstantQ T pRef gas liq).value =
       HenryLaw.henryConstant gasConstant.value T.value pRef.value gas.value liq.value := rfl
 
-/-- Positive reference pressure gives a positive Henry constant. -/
+/-- Positive temperature and reference pressure give a positive Henry constant. -/
 theorem henryConstantQ_pos (T : Quantity (base .temperature)) {pRef : Quantity Pressure}
-    (hp : 0 < pRef) (gas liq : Quantity MolarEnergy) : 0 < henryConstantQ T pRef gas liq := by
+    (hp : 0 < pRef) (gas liq : Quantity MolarEnergy) (hT : 0 < T) :
+    0 < henryConstantQ T pRef gas liq := by
   rw [Quantity.pos_iff] at hp ⊢
-  rw [henryConstantQ_value]
+  rw [henryConstantQ_value T pRef gas liq hT hp]
   exact HenryLaw.henryConstant_pos hp
 
 /-- A first-order prefactor gives a first-order Arrhenius rate. -/
@@ -237,17 +247,19 @@ def arrheniusRate (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
 /-- The rate magnitude agrees with the scalar Arrhenius law. -/
 @[simp, chemlib_simp]
 theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
-    (T : Quantity (base .temperature)) :
+    (T : Quantity (base .temperature))
+    (_hA : 0 < A.value) (_hT : 0 < T.value) :
     (arrheniusRate A Ea T).value =
       ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value := rfl
 
 theorem arrheniusRate_eq_mul_exp (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
-    (T : Quantity (base .temperature)) :
+    (T : Quantity (base .temperature))
+    (_hA : 0 < A.value) (_hT : 0 < T.value) :
     arrheniusRate A Ea T =
       Quantity.cast (add_zero Frequency) (A * Quantity.exp (-molarActivationRatio Ea T)) := rfl
 
 theorem arrheniusRate_pos {A : Quantity Frequency} (hA : 0 < A) (Ea : Quantity MolarEnergy)
-    (T : Quantity (base .temperature)) : 0 < arrheniusRate A Ea T :=
+    (T : Quantity (base .temperature)) (_hT : 0 < T) : 0 < arrheniusRate A Ea T :=
   Quantity.mul_pos_value (x := A) (y := Quantity.exp (-molarActivationRatio Ea T))
     hA (Quantity.exp_pos _)
 
@@ -256,7 +268,8 @@ def thermalPotential (T : Quantity (base .temperature)) : Quantity ElectricPoten
   Quantity.cast molarEnergy_sub_molarCharge (molarThermalEnergy T / faradayConstant)
 
 theorem thermalPotential_div_eq_nernstSlope (T : Quantity (base .temperature))
-    (n : Quantity Dimensionless) :
+    (n : Quantity Dimensionless)
+    (_hT : 0 < T.value) (_hn : 0 < n.value) :
     (thermalPotential T).value / n.value =
       NernstEquation.nernstSlope gasConstant.value T.value n.value faradayConstant.value := by
   change gasConstant.value * T.value / faradayConstant.value / n.value =
@@ -265,10 +278,11 @@ theorem thermalPotential_div_eq_nernstSlope (T : Quantity (base .temperature))
 
 /-- The full Nernst equation with dimensionless electron count and reaction quotient. -/
 theorem nernst_eq (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
-    (n Q : Quantity Dimensionless) :
+    (n Q : Quantity Dimensionless)
+    (hT : 0 < T.value) (hn : 0 < n.value) (_hQ : 0 < Q.value) :
     NernstEquation.nernst E₀.value gasConstant.value T.value n.value faradayConstant.value Q.value =
       E₀.value - (thermalPotential T).value / n.value * Real.log Q.value := by
-  rw [thermalPotential_div_eq_nernstSlope]
+  rw [thermalPotential_div_eq_nernstSlope T n hT hn]
   rfl
 
 /-- Electrode potential corrected for the dimensionless reaction quotient. -/
@@ -279,15 +293,17 @@ def nernstPotential (E₀ : Quantity ElectricPotential) (T : Quantity (base .tem
 /-- The potential magnitude agrees with the scalar Nernst equation. -/
 @[simp, chemlib_simp]
 theorem nernstPotential_value (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
-    (n Q : Quantity Dimensionless) :
+    (n Q : Quantity Dimensionless)
+    (hT : 0 < T.value) (hn : 0 < n.value) (hQ : 0 < Q.value) :
     (nernstPotential E₀ T n Q).value =
       NernstEquation.nernst E₀.value gasConstant.value T.value n.value faradayConstant.value
         Q.value := by
-  rw [nernst_eq, nernstPotential, Quantity.sub_value, Quantity.smul_value]
+  rw [nernst_eq E₀ T n Q hT hn hQ, nernstPotential, Quantity.sub_value, Quantity.smul_value]
   ring
 
 theorem nernstPotential_at_one (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
-    (n : Quantity Dimensionless) : nernstPotential E₀ T n Quantity.one = E₀ := by
+    (n : Quantity Dimensionless)
+    (_hT : 0 < T.value) (_hn : 0 < n.value) : nernstPotential E₀ T n Quantity.one = E₀ := by
   simp [nernstPotential]
 
 section VanDerWaalsLaw
@@ -303,8 +319,7 @@ def vdwPressureQ : Quantity Pressure :=
 /-- The pressure magnitude agrees with the scalar equation of state. -/
 @[simp, chemlib_simp]
 theorem vdwPressureQ_value
-    (_ha : 0 < a.value) (_hb : 0 < b.value)
-    (_hT : 0 < T.value) (_hV : b.value < V.value) :
+    (_ha : 0 < a.value) (_hb : 0 < b.value) (_hT : 0 < T.value) (_hV : b.value < V.value) :
     (vdwPressureQ a b T V).value =
       VanDerWaals.pressure a.value b.value gasConstant.value T.value V.value := rfl
 
@@ -464,7 +479,7 @@ def limitingCurrentQ (n : Quantity Dimensionless) (D : Quantity (Area - base .ti
 @[simp, chemlib_simp]
 theorem limitingCurrentQ_value (n : Quantity Dimensionless) (D : Quantity (Area - base .time))
     (δ : Quantity (base .length)) (cb : Quantity Concentration)
-    (_hn : 0 < n.value) (_hD : 0 < D.value) (_hδ : 0 < δ.value) (_hc : 0 < cb.value) :
+    (_hn : 0 < n.value) (_hD : 0 < D.value) (_hδ : 0 < δ.value) (_hcb : 0 < cb.value) :
     (limitingCurrentQ n D δ cb).value =
       LimitingCurrent.limitingCurrent n.value faradayConstant.value D.value δ.value cb.value := rfl
 

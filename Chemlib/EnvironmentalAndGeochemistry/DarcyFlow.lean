@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.ChemicalEngineering.HagenPoiseuille
+import Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
 
 /-!
 # Darcy's law and one-dimensional groundwater flow
@@ -330,6 +331,39 @@ theorem parallelConductivity_gt_seriesConductivity {K1 K2 w1 w2 : ℝ} (hK1 : 0 
     div_pos (mul_pos (mul_pos hw1 hw2) hsq)
       (mul_pos (mul_pos (mul_pos hK1 hK2) hW) hD)
   linarith
+
+section PressureDrivenFlow
+
+open Chemlib.Foundations.Units Chemlib.Foundations.Premises
+open Chemlib.EnvironmentalAndGeochemistry
+
+variable (bath : PositiveTemperature) (K : PositiveTemperature → Quantity Velocity)
+  (inlet outlet : PositivePressure) (γ : Quantity (Force - Volume)) (L : Quantity (base .length))
+
+/-- Pressure head loss in a horizontal column of fluid with specific weight γ. -/
+def pressureHeadLoss (inlet outlet : PositivePressure) (γ : Quantity (Force - Volume)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq) ((⟨inlet.P - outlet.P⟩ : Quantity Pressure) / γ)
+
+/-- At the bath temperature, a pressure drop drives positive discharge. -/
+theorem pressureDrivenFlux_pos (hK : 0 < (K bath).value) (hp : outlet.P < inlet.P)
+    (hγ : 0 < γ.value) (hL : 0 < L.value) :
+    0 < (DimensionalEnvironmental.darcyFlux (K bath)
+      (pressureHeadLoss inlet outlet γ) L).value :=
+  DimensionalEnvironmental.darcyFlux_pos _ _ _ hK (div_pos (sub_pos.mpr hp) hγ) hL
+
+/-- Pore speed exceeds the discharge computed from the two pressure heads. -/
+theorem pressureDrivenSeepage_gt_discharge (θ : Quantity Dimensionless)
+    (hK : 0 < (K bath).value) (hp : outlet.P < inlet.P) (hγ : 0 < γ.value)
+    (hL : 0 < L.value) (hθ : 0 < θ.value) (hpor : θ.value < 1) :
+    columnDischarge (K bath).value (inlet.P / γ.value) (outlet.P / γ.value) L.value <
+      (DimensionalEnvironmental.seepageVelocity (DimensionalEnvironmental.darcyFlux
+        (K bath) (pressureHeadLoss inlet outlet γ) L) θ).value := by
+  rw [columnDischarge, ← sub_div]
+  exact seepageVelocity_gt_discharge
+    (pressureDrivenFlux_pos bath K inlet outlet γ L hK hp hγ hL) hθ hpor
+
+end PressureDrivenFlow
 
 end
 

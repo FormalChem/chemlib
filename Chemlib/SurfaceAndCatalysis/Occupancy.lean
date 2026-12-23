@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Fintype.BigOperators
 import Chemlib.SurfaceAndCatalysis.Simplex
@@ -126,6 +128,35 @@ theorem isSiteEquilibrium_witness :
   ⟨fun _ => 1, fun _ => 1, fun _ => 1, _,
     competitiveCoverage_isSiteEquilibrium (fun _ => one_pos) (fun _ => one_pos)
       (fun _ => one_pos)⟩
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- Adsorption and desorption rates of one site family at fixed temperature. -/
+structure KineticSite extends PositiveTemperature where
+  /-- Adsorption rate coefficient. -/
+  ka : ℝ
+  /-- Desorption rate coefficient. -/
+  kd : ℝ
+  ka_pos : 0 < ka
+  kd_pos : 0 < kd
+
+/-- Equal unit rates give unit equilibrium affinity. -/
+theorem kineticSite_nonempty : Nonempty KineticSite :=
+  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
+
+instance : AdsorptionIsotherm KineticSite :=
+  AdsorptionIsotherm.comap fun m => LangmuirSite.mk (m.ka / m.kd) (div_pos m.ka_pos m.kd_pos)
+
+/-- With a single adsorbate the competitive site balance gives this response curve. -/
+theorem KineticSite.coverage_eq (m : KineticSite) (x : ℝ) :
+    AdsorptionIsotherm.coverage m x =
+      competitiveCoverage (siteEquilibriumK (fun _ => m.ka) (fun _ => m.kd)) (fun _ => x) () :=
+  (competitiveCoverage_unit_eq_langmuir (fun _ => m.ka) (fun _ => m.kd) (fun _ => x)).symm
+
+/-- The ratio of forward and reverse rate scales sets the odds. -/
+theorem KineticSite.odds_eq (m : KineticSite) {x : ℝ} (hx : 0 ≤ x) :
+    occupancyOdds m x = m.ka / m.kd * x :=
+  LangmuirSite.occupancyOdds_eq ⟨_, div_pos m.ka_pos m.kd_pos⟩ hx
 
 end
 end Chemlib.SurfaceAndCatalysis.Occupancy

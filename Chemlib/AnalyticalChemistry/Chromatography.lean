@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Convex.Deriv
@@ -237,6 +239,32 @@ theorem resolutionOfVelocity_eq_opt_iff (h : ModelAssumptions L A B C α k) (hu 
     exact (resolutionOfVelocity_strict_of_ne h hu hne).ne heq
   · rintro rfl
     rfl
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- Linear partition at fixed temperature as the stationary-to-mobile volume ratio varies. -/
+structure RetentionIsotherm extends PositiveTemperature where
+  /-- Stationary-to-mobile concentration ratio. -/
+  partition : ℝ
+  partition_pos : 0 < partition
+
+/-- Equal concentrations in both phases give a unit partition coefficient. -/
+theorem retentionIsotherm_nonempty : Nonempty RetentionIsotherm :=
+  ⟨⟨⟨1, one_pos⟩, 1, one_pos⟩⟩
+
+instance : AdsorptionIsotherm RetentionIsotherm :=
+  AdsorptionIsotherm.comap fun m => LangmuirSite.mk m.partition m.partition_pos
+
+/-- Stationary-to-mobile amount odds are the retention factor. -/
+theorem RetentionIsotherm.odds_eq (m : RetentionIsotherm) {ratio : ℝ} (h : 0 ≤ ratio) :
+    occupancyOdds m ratio = m.partition * ratio :=
+  LangmuirSite.occupancyOdds_eq ⟨_, m.partition_pos⟩ h
+
+/-- The retention term in the Purnell equation is the stationary-phase fraction. -/
+theorem RetentionIsotherm.resolution_eq (m : RetentionIsotherm) (N selectivity ratio : ℝ) :
+    purnellResolution N selectivity (m.partition * ratio) =
+      Real.sqrt N / 4 * ((selectivity - 1) / selectivity) *
+        AdsorptionIsotherm.coverage m ratio := rfl
 
 end
 end Chemlib.AnalyticalChemistry.Chromatography

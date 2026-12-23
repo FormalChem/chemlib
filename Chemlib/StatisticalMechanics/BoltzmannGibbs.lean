@@ -3,12 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.StatisticalMechanics.CanonicalInterface
+import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Boltzmann probabilities and Gibbs entropy
+
+## Physical scope
+
+Finite Gibbs entropy agrees with canonical entropy for matching β, Z and mean energy.
 
 ## ModelAssumptions
 
@@ -227,6 +233,13 @@ theorem heatCapacity_eq_zero_iff (β : ℝ) (E : ι → ℝ) (hβ : 0 < β) :
     heatCapacity β E = 0 ↔ ∀ i j, E i = E j := by
   simp [heatCapacity, hβ.ne', varE_eq_zero_iff β E hβ]
 
+open Chemlib.Foundations.Premises in
+/-- At positive temperature heat capacity vanishes exactly for a constant spectrum. -/
+theorem heatCapacity_zero_at_temperature_iff (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E : ι → ℝ) :
+    heatCapacity (k.kB * t.T)⁻¹ E = 0 ↔ ∀ i j, E i = E j :=
+  heatCapacity_eq_zero_iff _ E (inv_pos.mpr (mul_pos k.kB_pos t.T_pos))
+
 /-- The first derivative of log Z with respect to inverse temperature. -/
 theorem logZ_hasDerivAt (β : ℝ) (E : ι → ℝ) (hβ : 0 < β) :
     HasDerivAt (fun β => Real.log (Z β E)) (-(meanE β E)) β := by
@@ -290,5 +303,15 @@ theorem freeEnergy_const (β c : ℝ) (hβ : β ≠ 0) :
 @[simp, chemlib_simp]
 theorem heatCapacity_const (β c : ℝ) : heatCapacity β (fun _ : ι => c) = 0 := by
   simp [heatCapacity]
+
+open CanonicalSystem CanonicalSystem.CanonicalEnsemble in
+/-- A finite Gibbs distribution realizes the entropy of a matching canonical carrier. -/
+theorem entropy_eq_canonicalEntropy {α : Type*} [CanonicalEnsemble α] (m : α)
+    (β : ℝ) (E : ι → ℝ) (hβ : 0 < β) (ht : invTemp m = β)
+    (hz : partitionZ m = Z β E) (he : meanEnergy m = meanE β E) :
+    entropy β E = canonicalEntropy m := by
+  rw [entropy_eq_beta_energy_sub_logZ β E hβ,
+    canonicalEntropy_eq_log_partition_add_meanEnergy m (ht.trans_ne hβ.ne'),
+    ht, hz, he, add_comm]
 
 end Chemlib.StatisticalMechanics.BoltzmannGibbs

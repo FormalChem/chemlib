@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -394,6 +396,36 @@ theorem isSteadyPFRProfile_witness : ∃ v L Cin Cout r C, IsSteadyPFRProfile v 
     exact ⟨Real.exp_le_exp.mpr (neg_le_neg hz.2), Real.exp_le_one_iff.mpr (neg_nonpos.mpr hz.1)⟩
   · intro z _
     simpa using (hasDerivAt_id z).neg.exp
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- First-order consumption in an isothermal plug-flow reactor. -/
+structure FirstOrderStep extends ArrheniusProcess where
+
+/-- A normalized example of this process. -/
+theorem FirstOrderStep.nonempty : Nonempty FirstOrderStep :=
+  arrhenius_process_nonempty.map FirstOrderStep.mk
+
+instance : ActivatedRateLaw FirstOrderStep where
+  prefactor m := m.A
+  barrier m := m.Ea
+  prefactor_pos m := m.A_pos
+  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
+  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
+
+/-- Half conversion in plug flow requires exactly one half-life. -/
+theorem FirstOrderStep.tauPFR_half (m : FirstOrderStep) (gas : GasConstant)
+    (t : PositiveTemperature) :
+    tauPFRFirstOrder (molarRate m gas t) (1 / 2) = halfLife m (gas.R * t.T) := by
+  rw [tauPFRFirstOrder, show (1 : ℝ) - 1 / 2 = 2⁻¹ by norm_num, Real.log_inv, halfLife,
+    molarRate]
+  ring
+
+/-- The residence time needed for half conversion is positive. -/
+theorem FirstOrderStep.tauPFR_half_pos (m : FirstOrderStep) (gas : GasConstant)
+    (t : PositiveTemperature) : 0 < tauPFRFirstOrder (molarRate m gas t) (1 / 2) := by
+  rw [m.tauPFR_half]
+  exact halfLife_pos m (mul_pos gas.R_pos t.T_pos)
 
 end
 

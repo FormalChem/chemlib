@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.Biochemistry.ProteinLigandBindingAdair
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -396,6 +398,51 @@ theorem saturation_eq_fractionalOccupancy (n : ℕ) (c L a : ℝ) :
       cases i <;> simp
     rw [zero_mul, hz]
   · rw [(bindingPolynomial_hasDerivAt_firstMoment n β ha).deriv, mul_div_cancel₀ _ ha]
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- A two-conformation oligomer with at least one site at fixed temperature. -/
+structure MWCIsotherm extends PositiveTemperature where
+  /-- Number of sites beyond the first. -/
+  k : ℕ
+  /-- Relative ligand affinity of the tense state. -/
+  c : ℝ
+  /-- Tense-to-relaxed weight ratio without ligand. -/
+  L : ℝ
+  c_nonneg : 0 ≤ c
+  L_nonneg : 0 ≤ L
+
+/-- Two sites with equal conformational weights and affinities are admissible. -/
+theorem mwcIsotherm_nonempty : Nonempty MWCIsotherm :=
+  ⟨⟨⟨1, one_pos⟩, 1, 1, 1, zero_le_one, zero_le_one⟩⟩
+
+private def normalizedAdair (m : MWCIsotherm) : AdairIsotherm where
+  toPositiveTemperature := m.toPositiveTemperature
+  sites := m.k + 1
+  coeff i := (1 + m.L)⁻¹ * ((Nat.choose (m.k + 1) i : ℝ) * (1 + m.L * m.c ^ i))
+  valid := by
+    have := m.L_nonneg
+    have := m.c_nonneg
+    refine ⟨Nat.succ_pos _, ?_, fun i _ => ?_, ?_⟩
+    · simp [inv_mul_cancel₀ (show 1 + m.L ≠ 0 by positivity)]
+    · positivity
+    · rw [Nat.choose_self]
+      positivity
+
+instance : AdsorptionIsotherm MWCIsotherm := AdsorptionIsotherm.comap normalizedAdair
+
+/-- Normalizing by the empty-state weight leaves MWC saturation unchanged. -/
+theorem MWCIsotherm.coverage_eq (m : MWCIsotherm) (a : ℝ) :
+    AdsorptionIsotherm.coverage m a = saturation (m.k + 1) m.c m.L a := by
+  have := m.L_nonneg
+  rw [saturation_eq_fractionalOccupancy]
+  exact fractionalOccupancy_scale (c := (1 + m.L)⁻¹) (by positivity) _ _ _
+
+/-- Half saturation balances the two conformational contributions. -/
+theorem MWCIsotherm.half_iff (m : MWCIsotherm) {a : ℝ} (ha : 0 ≤ a) :
+    IsHalfCoverage m a ↔
+      (a - 1) * (1 + a) ^ m.k + (m.c * a - 1) * m.L * (1 + m.c * a) ^ m.k = 0 := by
+  rw [IsHalfCoverage, m.coverage_eq, half_saturation_iff m.k m.c_nonneg m.L_nonneg ha]
 
 end
 end Chemlib.Biochemistry.AllostericMWCModel

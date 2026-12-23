@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
@@ -223,6 +224,29 @@ theorem partition_boltzmann_at [Nonempty ι] (k : BoltzmannConstant)
     partition (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s)
       (fun _ => 1 / (k.kB * t.T)) = BoltzmannGibbs.Z (1 / (k.kB * t.T)) E :=
   (boltzmann_specialization E _ (one_div_pos.mpr (mul_pos k.kB_pos t.T_pos))).1
+
+open CanonicalSystem CanonicalSystem.CanonicalEnsemble
+
+/-- The energy-only grand ensemble has the canonical molar heat capacity. -/
+theorem canonical_heatCapacityMolar (m : BoltzmannCanonical ι) (t : ThermalState)
+    (hb : m.β = 1 / (t.R * t.T)) :
+    heatCapacityMolar m t.R =
+      variance (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -m.energy s) m.energy
+        (fun _ => m.β) / (t.R * t.T ^ 2) := by
+  let _ := m.nonempty
+  have hp : 0 < m.β := hb.symm ▸ one_div_pos.mpr (mul_pos t.R_pos t.T_pos)
+  rw [(boltzmann_specialization m.energy m.β hp).2.2]
+  exact heatCapacityPerParticle_eq_div_sq m t.R_pos t.T_pos hb
+
+/-- The canonical entropy is the grand log partition plus the energy term. -/
+theorem canonical_entropy (m : BoltzmannCanonical ι) (hb : 0 < m.β) :
+    canonicalEntropy m =
+      logPartition (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -m.energy s) (fun _ => m.β) +
+      m.β * meanEnergy m := by
+  let _ := m.nonempty
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy m hb.ne', logPartition,
+    (boltzmann_specialization m.energy m.β hb).1]
+  rfl
 
 end
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.ChemicalPotential
@@ -248,6 +249,33 @@ theorem bubble_temperature_le_dew_temperature {u v : ℝ} (ha : StrictMono A) (h
   change bubblePressure _ _ x ≤ bubblePressure _ _ x
   rw [bubble]
   exact dew_pressure_le_bubble_pressure hAv hBv hx dew
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Foundations.Premises
+
+/-- The bubble sum fixes the ideal vapour molar volume through the thermal scale. -/
+theorem bubble_sum_mul_volume (t : ThermalState) {V : ℝ} (hv : 0 < V)
+    (hp : EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V = m.P) :
+    (∑ i, m.x i * m.sat i) * V = t.R * t.T := by
+  rw [bubble_equation, ← hp, idealGas_pressure_ofGasConstant]
+  exact div_mul_cancel₀ _ hv.ne'
+
+/-- The dew composition determines the ideal vapour volume by reciprocal saturation pressures. -/
+theorem dew_volume (t : ThermalState) {V : ℝ} (hv : 0 < V)
+    (hp : EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V = m.P) :
+    V = (∑ i, m.y i / m.sat i) * (t.R * t.T) := by
+  have h : (∑ i, m.y i / m.sat i) * m.P = 1 := by
+    rw [Finset.sum_mul, ← dew_equation m]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [← bubble_sum_mul_volume m t hv hp, bubble_equation, ← mul_assoc, h, one_mul]
+
+/-- Distribution ratios grow linearly with ideal vapour volume at fixed saturation pressure. -/
+theorem distribution_ratio_ideal_volume (t : ThermalState) {V : ℝ} (hv : 0 < V)
+    (hp : EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V = m.P)
+    (i : ι) (hx : 0 < m.x i) :
+    m.y i / m.x i = m.sat i * V / (t.R * t.T) := by
+  rw [distribution_ratio m i hx, ← bubble_sum_mul_volume m t hv hp, bubble_equation]
+  field_simp [m.pressure_pos.ne']
 
 end
 end Chemlib.ChemicalEngineering.BubbleDewPoint

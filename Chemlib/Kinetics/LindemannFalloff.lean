@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Kinetics.TransitionStateTheory
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
@@ -368,6 +370,41 @@ theorem effectiveRate_derivative_signs {m : ℝ} (hm : 0 < m) :
   have h₂ := k.reaction_pos
   exact ⟨div_pos (mul_pos h₁ (pow_pos h₂ _)) (pow_pos hv _),
     div_neg_of_neg_of_pos (neg_lt_zero.mpr (by positivity)) (pow_pos hv _)⟩
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- Lindemann activation at a fixed positive bath concentration. -/
+structure ActivatedCollision where
+  /-- Bimolecular activation parameters. -/
+  collision : ArrheniusProcess
+  /-- Bath concentration. -/
+  bath : ℝ
+  bath_pos : 0 < bath
+
+/-- A normalized example of this process. -/
+theorem ActivatedCollision.nonempty : Nonempty ActivatedCollision :=
+  ⟨⟨⟨1, 1, one_pos⟩, 1, one_pos⟩⟩
+
+instance : ActivatedRateLaw ActivatedCollision where
+  prefactor m := m.collision.A * m.bath
+  barrier m := m.collision.Ea
+  prefactor_pos m := mul_pos m.collision.A_pos m.bath_pos
+  rate m rt := ActivatedRateLaw.rate m.collision rt * m.bath
+  rate_eq m _ h := by
+    rw [ActivatedRateLaw.rate_eq m.collision h, mul_right_comm]
+    rfl
+
+/-- Matching the bimolecular coefficient recovers the activation frequency. -/
+theorem ActivatedCollision.activation_eq (m : ActivatedCollision) (gas : GasConstant)
+    (t : PositiveTemperature) (h : k.k₁ = molarRate m.collision gas t) :
+    activation k m.bath = molarRate m gas t := by
+  rw [activation, h]
+  rfl
+
+/-- Heating increases the activation frequency for a positive collision barrier. -/
+theorem ActivatedCollision.strictMonoOn (m : ActivatedCollision) (h : 0 < m.collision.Ea) :
+    StrictMonoOn (ActivatedRateLaw.rate m) (Set.Ioi 0) :=
+  rate_strictMonoOn_of_barrier_pos m h
 
 end
 end Chemlib.Kinetics.LindemannFalloff

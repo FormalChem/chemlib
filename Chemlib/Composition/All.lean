@@ -7,8 +7,10 @@ import Chemlib.Composition.OpenNetworks
 import Chemlib.Composition.PetriNet
 import Chemlib.Composition.PlaceInvariants
 import Chemlib.Composition.SignalFlowGraphs
+import Chemlib.Composition.SignalFlowGraphsCore
 import Chemlib.Composition.StoichiometricMonoid
 import Chemlib.Composition.SymmetricMonoidalNetworks
+import Chemlib.Composition.SymmetricMonoidalNetworksCore
 import Chemlib.Composition.TInvariants
 import Chemlib.Composition.WiringDiagrams
 

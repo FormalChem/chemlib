@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -348,4 +350,14 @@ theorem firstPrinciples_solubility_witness :
     (by norm_num) (by norm_num) (by norm_num) hdb (by norm_num [x]) (by norm_num [x])
 
 end
+/-- At a fixed thermal state, zero dissolution energy determines the saturation product. -/
+theorem dissolutionGibbs_eq_zero_iff (state : Chemlib.Foundations.Premises.ThermalState)
+    (a b : ℕ) (μA μB μS : ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    dissolutionGibbs a b state.R state.T μA μB μS x y = 0 ↔
+      x ^ a * y ^ b = Real.exp (-((a * μA + b * μB - μS) / (state.R * state.T))) :=
+  (ksp_of_chemicalPotential_equilibrium (a := a) (b := b) (mu0A := μA) (mu0B := μB)
+    (mu0S := μS) state.R_pos state.T_pos hx hy).1
+
+attribute [chemlib_simp] solubilityOneOne_at_zero
+
 end Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.MaterialsAndSolidState.AvramiKinetics
 
@@ -364,5 +366,19 @@ theorem avrami_acceleration {d : ℕ} {prefactor γ θ a b c v : ℝ} {X Y : ℝ
       exact (fraction_eq_half_iff hkb hn htb.le).mpr rfl
 
 end
+
+/-- At fixed absolute temperature the rate increases with positive driving force. -/
+theorem steadyRate_strictMonoOn_of_temperature
+    (t : Chemlib.Foundations.Premises.PositiveTemperature)
+    (b : Chemlib.Foundations.Premises.BoltzmannConstant)
+    {prefactor γ : ℝ} (hp : 0 < prefactor) (hγ : 0 < γ) :
+    StrictMonoOn (steadyRate prefactor γ (b.kB * t.T)) (Ioi 0) :=
+  steadyRate_strictMonoOn hp hγ (mul_pos b.kB_pos t.T_pos)
+
+/-- At the critical radius the formation energy reduces to the nucleation barrier. -/
+@[chemlib_simp]
+theorem formationEnergy_criticalRadius {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
+    formationEnergy γ g (criticalRadius γ g) = barrier γ g :=
+  (barrier_at_critical hγ hg).1
 
 end Chemlib.MaterialsAndSolidState.ClassicalNucleation

@@ -3,7 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalInterface
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Chemlib.StatisticalMechanics.EnsembleCore
 import Chemlib.StatisticalMechanics.FinsetEnsemble
@@ -15,12 +15,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Canonical ensemble carrier class
 
-This module introduces a carrier-parameterized `CanonicalEnsemble` typeclass
-that records the thermodynamic observables of a canonical ensemble: inverse
-temperature, partition function, mean energy, energy variance, Helmholtz free
-energy, and constant-volume heat capacity, together with their defining laws.
-Generic fluctuation and thermodynamic identities are derived from the class,
-and the concrete instances include the summable discrete ensembles of
+These instances realize the canonical observables and fluctuation identities.
+
+## Physical scope
+
+The concrete instances include the summable discrete ensembles of
 `EnsembleCore.SummableEnsemble`, the finite Boltzmann-Gibbs ensembles wrapped
 by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
 `FinsetCanonical`. The harmonic mode requires positive spacing and inverse
@@ -67,81 +66,7 @@ noncomputable section
 
 open scoped BigOperators
 
-/-- A canonical ensemble carrier with partition function, free energy, and heat capacity. -/
-class CanonicalEnsemble (α : Type*) where
-  /-- Inverse temperature `β`. -/
-  invTemp : α → ℝ
-  /-- Canonical partition function `Z`. -/
-  partitionZ : α → ℝ
-  /-- Mean energy `⟨E⟩`. -/
-  meanEnergy : α → ℝ
-  /-- Energy variance `⟨(E - ⟨E⟩) ^ 2⟩`. -/
-  energyVariance : α → ℝ
-  /-- Helmholtz free energy `F = -(1 / β) log Z`. -/
-  freeEnergy : α → ℝ
-  /-- Constant-volume heat capacity `C_V = β ^ 2 Var(E)`. -/
-  heatCapacity : α → ℝ
-  /-- The partition function is positive. -/
-  partitionZ_pos : ∀ m, 0 < partitionZ m
-  /-- The energy variance is nonnegative. -/
-  energyVariance_nonneg : ∀ m, 0 ≤ energyVariance m
-  /-- Heat capacity equals inverse temperature squared times energy variance. -/
-  heatCapacity_eq : ∀ m, heatCapacity m = (invTemp m) ^ 2 * energyVariance m
-  /-- Free energy equals `-(1 / β) log Z`. -/
-  freeEnergy_eq : ∀ m, freeEnergy m = -(1 / invTemp m) * Real.log (partitionZ m)
-
 open CanonicalEnsemble
-
-variable {α : Type*} [CanonicalEnsemble α]
-
-/-- Per-particle heat capacity for a spectrum in per-particle energy units. -/
-def heatCapacityPerParticle (m : α) (kB : ℝ) : ℝ := kB * heatCapacity m
-
-/-- Molar heat capacity for a spectrum in molar energy units. -/
-def heatCapacityMolar (m : α) (R : ℝ) : ℝ := R * heatCapacity m
-
-/-- Canonical heat capacity is nonnegative because energy variance is nonnegative. -/
-theorem heatCapacity_nonneg (m : α) : 0 ≤ heatCapacity m := by
-  rw [heatCapacity_eq m]
-  exact mul_nonneg (sq_nonneg _) (energyVariance_nonneg m)
-
-/-- At positive inverse temperature the free energy recovers the partition function. -/
-theorem freeEnergy_physical (m : α) (hβ : 0 < invTemp m) :
-    Real.exp (-(invTemp m * freeEnergy m)) = partitionZ m := by
-  rw [freeEnergy_eq m]
-  have hβ' : invTemp m ≠ 0 := hβ.ne'
-  have h : -(invTemp m * (-(1 / invTemp m) * Real.log (partitionZ m))) =
-      Real.log (partitionZ m) := by
-    field_simp
-  rw [h, Real.exp_log (partitionZ_pos m)]
-
-/-- The log partition function is minus inverse temperature times the free energy. -/
-theorem log_partitionZ_eq (m : α) (hβ : invTemp m ≠ 0) :
-    Real.log (partitionZ m) = -invTemp m * freeEnergy m := by
-  rw [freeEnergy_eq m]
-  field_simp
-
-/-- Per-particle heat capacity is nonnegative at positive `kB`. -/
-theorem heatCapacityPerParticle_nonneg (m : α) {kB : ℝ} (hkB : 0 < kB) :
-    0 ≤ heatCapacityPerParticle m kB :=
-  mul_nonneg hkB.le (heatCapacity_nonneg m)
-
-/-- Molar heat capacity is nonnegative at positive `R`. -/
-theorem heatCapacityMolar_nonneg (m : α) {R : ℝ} (hR : 0 < R) :
-    0 ≤ heatCapacityMolar m R :=
-  mul_nonneg hR.le (heatCapacity_nonneg m)
-
-/-- Convert the same reduced heat capacity between thermal units. -/
-theorem heatCapacityMolar_eq_mul_perParticle (m : α) {R N_A kB : ℝ} (h : R = N_A * kB) :
-    heatCapacityMolar m R = N_A * heatCapacityPerParticle m kB := by
-  rw [heatCapacityMolar, heatCapacityPerParticle, h, mul_assoc]
-
-/-- The per-particle heat capacity equals the variance divided by `kB * T ^ 2`. -/
-theorem heatCapacityPerParticle_eq_div_sq (m : α) {kB T : ℝ} (hkB : 0 < kB) (hT : 0 < T)
-    (hβ : invTemp m = 1 / (kB * T)) :
-    heatCapacityPerParticle m kB = energyVariance m / (kB * T ^ 2) := by
-  rw [heatCapacityPerParticle, heatCapacity_eq m, hβ]
-  field_simp
 
 /-- Every summable discrete ensemble is a canonical ensemble at its inverse temperature. -/
 instance {ι : Type*} {β : ℝ} :

@@ -3,6 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -216,6 +220,31 @@ theorem age_linear_uncertainty {lam A0 A dA : ℝ} (hA0 : 0 < A0) (hlam : 0 < la
     rw [← Real.log_div (by positivity) (by positivity)]
     congr 1
     field_simp
+
+end
+
+/-! ### Dimensional bridge -/
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+variable (k ref sample : Quantity Frequency)
+
+/-- Elapsed time inferred from the ratio of reference and sample activities. -/
+def sampleAge (k ref sample : Quantity Frequency) : Quantity (base .time) :=
+  Quantity.cast (by dim_eq)
+    ((Quantity.cast (by dim_eq) (ref / sample) : Quantity Dimensionless).log / k)
+
+/-- SI reading of the radiocarbon age. -/
+theorem sampleAge_si (_hk : 0 < k.value) (_hr : 0 < ref.value) (_hs : 0 < sample.value) :
+    (sampleAge k ref sample).value = age k.value ref.value sample.value := rfl
+
+/-- A depleted sample of positive activity has positive age. -/
+theorem sampleAge_pos (hk : 0 < k.value) (hs : 0 < sample.value) (hlt : sample.value < ref.value) :
+    0 < (sampleAge k ref sample).value :=
+  age_pos hs hk hlt
 
 end
 

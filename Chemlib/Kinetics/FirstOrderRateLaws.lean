@@ -20,16 +20,12 @@ the differential balance by an integrating factor gives the integrated law.
   measurement at zero and constant rate `k`.
 - **Validity regime**: Positive constant rate `k` and positive initial concentration give
   strictly decreasing exponential decay, unique trajectory, and half-life `log 2 / k`
-  independent of initial concentration; the solution formula holds for any real `k` and
-  initial value.
-- **Failure modes**: Reversible steps, concentration orders other than one, variable volume
-  or temperature, and spatial gradients lie outside the model; `half_life_iff` needs
-  positive `k` and positive initial concentration.
-- **Regime-independent results**: `integrating_factor_constant`, `integrated_rate_law`,
-  `solution_existsUnique`, `concentration_after_interval`, `concentration_pos`,
-  `concentration_strictAnti`, `concentration_tendsto_zero`, `log_concentration_affine`,
-  `rate_eq_neg_log_secant`, `concentration_after_half_life`, `half_life_independent_of_initial`,
-  `concentration_after_n_half_lives` and `half_life_iff_arrhenius`.
+  independent of initial concentration. Sampling times and delays are nonnegative.
+  The ODE uses a real-line extension for two-sided derivatives at the initial time.
+  Arrhenius rates require positive prefactor, gas constant and absolute temperature.
+- **Failure modes**: Reversible steps, variable volume or temperature, spatial gradients
+  and other reaction orders lie outside this model.
+- **Regime-independent results**: The integrating-factor proof uses the real-line extension.
 -/
 
 namespace Chemlib.Kinetics.FirstOrderRateLaws
@@ -46,8 +42,7 @@ private theorem exp_linear_hasDerivAt (a t : ℝ) :
     HasDerivAt (fun s : ℝ => Real.exp (a * s)) (Real.exp (a * t) * a) t := by
   simpa using ((hasDerivAt_id t).const_mul a).exp
 
-/-- The integrating factor cancels the loss term for every solution. -/
-theorem integrating_factor_constant (hc : IsSolution k c) (t : ℝ) :
+private theorem factor_identity (hc : IsSolution k c) (t : ℝ) :
     c t * Real.exp (k * t) = c 0 := by
   have h (s : ℝ) : HasDerivAt (fun x => c x * Real.exp (k * x)) 0 s := by
     apply ((hc s).fun_mul (exp_linear_hasDerivAt k s)).congr_deriv
@@ -55,13 +50,23 @@ theorem integrating_factor_constant (hc : IsSolution k c) (t : ℝ) :
   simpa using is_const_of_deriv_eq_zero (fun x => (h x).differentiableAt)
     (fun x => (h x).deriv) t 0
 
-theorem integrated_rate_law (hc : IsSolution k c) (t : ℝ) :
+private theorem trajectory (hc : IsSolution k c) (t : ℝ) :
     c t = c 0 * Real.exp (-k * t) := by
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
-  exact integrating_factor_constant hc t
+  exact factor_identity hc t
 
-/-- Every initial value determines exactly one differentiable trajectory. -/
-theorem solution_existsUnique (k c₀ : ℝ) :
+/-- The integrating factor cancels decay at each sampling time. -/
+theorem integrating_factor_constant (hc : IsSolution k c) (_hk : 0 < k) (_h₀ : 0 < c 0)
+    (t : ℝ) (_ht : 0 ≤ t) : c t * Real.exp (k * t) = c 0 :=
+  factor_identity hc t
+
+/-- First-order decay from the initial concentration. -/
+theorem integrated_rate_law (hc : IsSolution k c) (_hk : 0 < k) (_h₀ : 0 < c 0)
+    (t : ℝ) (_ht : 0 ≤ t) : c t = c 0 * Real.exp (-k * t) :=
+  trajectory hc t
+
+/-- A positive rate and initial concentration determine a unique extended trajectory. -/
+theorem solution_existsUnique (k c₀ : ℝ) (_hk : 0 < k) (_h₀ : 0 < c₀) :
     ∃! c : ℝ → ℝ, IsSolution k c ∧ c 0 = c₀ := by
   refine ⟨fun t => c₀ * Real.exp (-k * t), ⟨?_, by simp⟩, ?_⟩
   · intro t
@@ -69,86 +74,104 @@ theorem solution_existsUnique (k c₀ : ℝ) :
     ring
   · intro c h
     funext t
-    rw [integrated_rate_law h.1 t, h.2]
+    rw [trajectory h.1 t, h.2]
 
-theorem concentration_after_interval (hc : IsSolution k c) (s t : ℝ) :
+theorem concentration_after_interval (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
+    (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     c (s + t) = c s * Real.exp (-k * t) := by
-  rw [integrated_rate_law hc (s + t), mul_add, Real.exp_add, ← mul_assoc,
-    ← integrated_rate_law hc s]
+  rw [integrated_rate_law hc hk h₀ (s + t) (add_nonneg hs ht), mul_add, Real.exp_add,
+    ← mul_assoc, ← integrated_rate_law hc hk h₀ s hs]
 
-theorem concentration_pos (hc : IsSolution k c) (h₀ : 0 < c 0) (t : ℝ) : 0 < c t := by
-  rw [integrated_rate_law hc t]
+theorem concentration_pos (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
+    (t : ℝ) (ht : 0 ≤ t) : 0 < c t := by
+  rw [integrated_rate_law hc hk h₀ t ht]
   exact mul_pos h₀ (Real.exp_pos _)
 
 theorem concentration_strictAnti (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) :
-    StrictAnti c := by
-  apply strictAnti_of_deriv_neg
-  intro t
-  rw [(hc t).deriv]
-  exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr hk) (concentration_pos hc h₀ t)
+    StrictAntiOn c (Set.Ici 0) := by
+  intro s hs t ht h
+  rw [integrated_rate_law hc hk h₀ s hs, integrated_rate_law hc hk h₀ t ht]
+  exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr
+    (mul_lt_mul_of_neg_left h (neg_lt_zero.mpr hk))) h₀
 
-theorem concentration_tendsto_zero (hc : IsSolution k c) (hk : 0 < k) :
+theorem concentration_tendsto_zero (hc : IsSolution k c) (hk : 0 < k) (_h₀ : 0 < c 0) :
     Tendsto c atTop (𝓝 0) := by
   have h := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
     (tendsto_id.const_mul_atTop hk))
-  simpa [Function.comp_def, ← neg_mul, ← integrated_rate_law hc] using h.const_mul (c 0)
+  simpa [Function.comp_def, ← neg_mul, ← trajectory hc] using h.const_mul (c 0)
 
-theorem log_concentration_affine (hc : IsSolution k c) (h₀ : 0 < c 0) (t : ℝ) :
+theorem log_concentration_affine (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
+    (t : ℝ) (ht : 0 ≤ t) :
     Real.log (c t) = Real.log (c 0) - k * t := by
-  rw [integrated_rate_law hc t, Real.log_mul h₀.ne' (Real.exp_pos _).ne', Real.log_exp]
+  rw [integrated_rate_law hc hk h₀ t ht, Real.log_mul h₀.ne' (Real.exp_pos _).ne', Real.log_exp]
   ring
 
-theorem log_concentration_hasDerivAt (hc : IsSolution k c) (h₀ : 0 < c 0) (t : ℝ) :
+theorem log_concentration_hasDerivAt (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
+    (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun s => Real.log (c s)) (-k) t := by
-  have ht := (concentration_pos hc h₀ t).ne'
+  have ht := (concentration_pos hc hk h₀ t ht).ne'
   exact ((hc t).log ht).congr_deriv (mul_div_cancel_right₀ _ ht)
 
 /-- Two distinct sampling times recover the same rate as the local log slope. -/
-theorem rate_eq_neg_log_secant (hc : IsSolution k c) (h₀ : 0 < c 0) {s t : ℝ}
+theorem rate_eq_neg_log_secant (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (hne : t ≠ s) : k = -((Real.log (c t) - Real.log (c s)) / (t - s)) := by
-  rw [log_concentration_affine hc h₀ t, log_concentration_affine hc h₀ s]
+  rw [log_concentration_affine hc hk h₀ t ht, log_concentration_affine hc hk h₀ s hs]
   field_simp [sub_ne_zero.mpr hne]
   ring
 
-theorem concentration_after_half_life (hc : IsSolution k c) (hk : 0 < k) (s : ℝ) :
+theorem concentration_after_half_life (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
+    (s : ℝ) (hs : 0 ≤ s) :
     c (s + Real.log 2 / k) = c s / 2 := by
-  rw [concentration_after_interval hc, neg_mul, ← mul_div_assoc, mul_div_cancel_left₀ _ hk.ne',
+  have hd := div_nonneg (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)) hk.le
+  rw [concentration_after_interval hc hk h₀ s _ hs hd, neg_mul,
+    ← mul_div_assoc, mul_div_cancel_left₀ _ hk.ne',
     Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), div_eq_mul_inv]
 
 /-- A positive concentration reaches half its starting value at exactly one delay. -/
-theorem half_life_iff (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) (s d : ℝ) :
+theorem half_life_iff (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) (s d : ℝ)
+    (hs : 0 ≤ s) (hd : 0 ≤ d) :
     c (s + d) = c s / 2 ↔ d = Real.log 2 / k := by
-  rw [← concentration_after_half_life hc hk s,
-    (concentration_strictAnti hc hk h₀).injective.eq_iff, add_right_inj]
+  have hl := div_nonneg (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)) hk.le
+  rw [← concentration_after_half_life hc hk h₀ s hs,
+    (concentration_strictAnti hc hk h₀).injOn.eq_iff (add_nonneg hs hd) (add_nonneg hs hl),
+    add_right_inj]
 
 theorem half_life_independent_of_initial {b : ℝ → ℝ} (hc : IsSolution k c)
-    (hb : IsSolution k b) (hk : 0 < k) (hc₀ : 0 < c 0) (hb₀ : 0 < b 0) (d : ℝ) :
+    (hb : IsSolution k b) (hk : 0 < k) (hc₀ : 0 < c 0) (hb₀ : 0 < b 0)
+    (d : ℝ) (hd : 0 ≤ d) :
     c d = c 0 / 2 ↔ b d = b 0 / 2 := by
-  simpa using (half_life_iff hc hk hc₀ 0 d).trans (half_life_iff hb hk hb₀ 0 d).symm
+  simpa using (half_life_iff hc hk hc₀ 0 d le_rfl hd).trans
+    (half_life_iff hb hk hb₀ 0 d le_rfl hd).symm
 
-theorem concentration_after_n_half_lives (hc : IsSolution k c) (hk : 0 < k) (s : ℝ) (n : ℕ) :
+theorem concentration_after_n_half_lives (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
+    (s : ℝ) (hs : 0 ≤ s) (n : ℕ) :
     c (s + n * (Real.log 2 / k)) = c s / 2 ^ n := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc, concentration_after_half_life hc hk,
+    have hl := div_nonneg (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)) hk.le
+    rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc,
+      concentration_after_half_life hc hk h₀ _ (add_nonneg hs (mul_nonneg (Nat.cast_nonneg n) hl)),
       ih, div_div, pow_succ]
 
 /-- A fixed-temperature Arrhenius rate fixes the halving time of its batch. -/
-theorem half_life_iff_arrhenius {A Ea R T : ℝ} (hA : 0 < A)
-    (hc : IsSolution (ArrheniusLaw.arrhenius A Ea R T) c) (h₀ : 0 < c 0) (s d : ℝ) :
+theorem half_life_iff_arrhenius {A Ea R T : ℝ} (hA : 0 < A) (_hR : 0 < R)
+    (_hT : 0 < T) (hc : IsSolution (ArrheniusLaw.arrhenius A Ea R T) c) (h₀ : 0 < c 0) (s d : ℝ)
+    (hs : 0 ≤ s) (hd : 0 ≤ d) :
     c (s + d) = c s / 2 ↔ d = Real.log 2 / ArrheniusLaw.arrhenius A Ea R T :=
-  half_life_iff hc (ArrheniusLaw.arrhenius_pos hA) h₀ s d
+  half_life_iff hc (ArrheniusLaw.arrhenius_pos hA) h₀ s d hs hd
 
 /-- At positive absolute temperature a positive activation barrier lowers the rate
 below the prefactor, and the Arrhenius rate determines the unique halving delay. -/
 theorem half_life_iff_arrhenius_of_pos_temp {A Ea R T : ℝ} (hA : 0 < A) (hR : 0 < R)
     (hT : 0 < T) (hc : IsSolution (ArrheniusLaw.arrhenius A Ea R T) c)
-    (h₀ : 0 < c 0) (s d : ℝ) :
+    (h₀ : 0 < c 0) (s d : ℝ)
+    (hs : 0 ≤ s) (hd : 0 ≤ d) :
     0 < ArrheniusLaw.arrhenius A Ea R T ∧
     (0 < Ea → ArrheniusLaw.arrhenius A Ea R T < A) ∧
     (c (s + d) = c s / 2 ↔ d = Real.log 2 / ArrheniusLaw.arrhenius A Ea R T) :=
   ⟨ArrheniusLaw.arrhenius_pos hA, fun hEa => ArrheniusLaw.arrhenius_lt_preExp hA hEa hR hT,
-    half_life_iff_arrhenius hA hc h₀ s d⟩
+    half_life_iff_arrhenius hA hR hT hc h₀ s d hs hd⟩
 
 end Chemlib.Kinetics.FirstOrderRateLaws

@@ -3,6 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Chemlib.AnalyticalChemistry.AcidBase
 import Chemlib.Electrochemistry.NernstEquation
 
@@ -147,6 +151,38 @@ theorem uncoupler_equilibrium_iff (hF : 0 < F) (hi : 0 < inside) (ho : 0 < outsi
 theorem atp_uphill_at_uncoupler_equilibrium (hCost : 0 < atpCost) (heq : gH = 0) :
     0 < synthesisEnergy atpCost n gH := by
   simpa [synthesisEnergy, heq] using hCost
+
+end
+
+/-! ### Dimensional bridge -/
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+open Chemlib.AnalyticalChemistry
+
+noncomputable section
+
+variable (state : ThermalState) (f : FaradayConstant)
+
+/-- Voltage drop per unit pH difference. -/
+def pHCoefficient (state : ThermalState) (f : FaradayConstant) : Quantity ElectricPotential :=
+  Quantity.cast (by dim_eq)
+    ((Real.log 10 • gasConstantQuantity state.toGasConstant) *
+      temperatureQuantity state.toPositiveTemperature / faradayQuantity f)
+
+/-- A positive absolute temperature gives a positive pH coefficient. -/
+theorem pHCoefficient_pos (hT : 0 < state.T) :
+    0 < (pHCoefficient state f).value :=
+  pH_coefficient_pos state.R_pos hT f.F_pos
+
+/-- The typed voltage drop recovers the Mitchell equation for positive activities. -/
+theorem protonMotiveForce_quantity (v : Quantity ElectricPotential)
+    {i o : ℝ} (hi : 0 < i) (ho : 0 < o) :
+    protonMotiveForce state.R state.T f.F v.value i o =
+      (v - (AcidBase.pH i - AcidBase.pH o) • pHCoefficient state f).value := by
+  rw [mitchell_equation f.F_pos hi ho, Quantity.sub_value, Quantity.smul_value, mul_comm
+    (AcidBase.pH i - AcidBase.pH o)]
+  rfl
 
 end
 

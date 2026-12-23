@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -371,6 +373,46 @@ theorem symmetry_alone_counterexample {T : ℝ} (ht : 0 < T) :
   · intro x
     exact ⟨by ring_nf, by positivity⟩
   · apply kie_strictAnti_curvature (by norm_num) (by norm_num) (by norm_num) ht <;> norm_num
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- Ground-state isotope channel in units with Boltzmann constant one. -/
+structure GroundChannel where
+  /-- Electronic prefactor and uncorrected barrier. -/
+  electronic : ArrheniusProcess
+  /-- Reactant force constant. -/
+  reactant : ℝ
+  /-- Optional retained transition-state mode. -/
+  saddle : Option ℝ
+  /-- Isotopic mass. -/
+  mass : ℝ
+  reactant_pos : 0 < reactant
+  saddle_stable : stable saddle
+  mass_pos : 0 < mass
+
+/-- A normalized example of this process. -/
+theorem GroundChannel.nonempty : Nonempty GroundChannel :=
+  ⟨⟨⟨1, 1, one_pos⟩, 1, none, 1, one_pos, trivial, one_pos⟩⟩
+
+instance : ActivatedRateLaw GroundChannel where
+  prefactor m := m.electronic.A
+  barrier m := m.electronic.Ea + m.saddle.elim 0 (fun k => zpe k m.mass) - zpe m.reactant m.mass
+  prefactor_pos m := m.electronic.A_pos
+  rate m := groundRate m.electronic.A m.electronic.Ea m.reactant m.saddle m.mass
+  rate_eq _ _ _ := by rw [groundRate, neg_div]
+
+/-- Changing only the mass gives precisely the zero-point isotope effect. -/
+theorem GroundChannel.selectivity_eq (m : GroundChannel) (t : PositiveTemperature)
+    {D : ℝ} (hd : 0 < D) :
+    selectivityRatio m { m with mass := D, mass_pos := hd } t.T =
+      zpeKIE m.reactant m.saddle m.mass D t.T :=
+  (bigeleisenMayer_rateRatio m.electronic.A_pos m.electronic.Ea m.reactant
+    m.saddle m.mass D t.T).2
+
+/-- Ground-state isotope channels have positive rates at positive temperature. -/
+theorem GroundChannel.groundRate_pos (m : GroundChannel) (t : PositiveTemperature) :
+    0 < groundRate m.electronic.A m.electronic.Ea m.reactant m.saddle m.mass t.T :=
+  rate_pos m t.T_pos
 
 end
 

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.PhaseCoexistence
 
 /-!
@@ -164,5 +166,13 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions
   change fderiv ℝ (⇑B) (1, 1) (0, 1) - fderiv ℝ (⇑A) (1, 1) (0, 1) ≠ 0
   rw [A.fderiv, B.fderiv]
   norm_num [A, B]
+
+/-- At positive absolute temperature the coexistence slope is the latent heat over TΔV. -/
+theorem pressure_slope_of_temperature (t : Chemlib.Foundations.Premises.PositiveTemperature)
+    {ph : Phases} {P : ℝ → ℝ} (h : CoexistenceAt ph P t.T)
+    (hv : jump molarVolume ph (t.T, P t.T) ≠ 0) :
+    deriv P t.T = jump molarEnthalpy ph (t.T, P t.T) /
+      (t.T * jump molarVolume ph (t.T, P t.T)) :=
+  clapeyron_enthalpy_slope h t.T_pos.ne' hv
 
 end Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron

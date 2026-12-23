@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Dynamics.Flow
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -290,5 +292,34 @@ theorem modelAssumptions_nonempty : ModelAssumptions 0 1 1 1 (fun t => 1 - Real.
   intro t _
   rw [hvol, deriv_id]
   simpa using (((hasDerivAt_id t).neg.exp).const_sub 1).hasDerivWithinAt
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- Activated nucleation at fixed growth speed and shape factor. -/
+structure ActivatedNucleation extends ArrheniusProcess where
+
+/-- A normalized example of this process. -/
+theorem ActivatedNucleation.nonempty : Nonempty ActivatedNucleation :=
+  arrhenius_process_nonempty.map ActivatedNucleation.mk
+
+noncomputable instance : ActivatedRateLaw ActivatedNucleation where
+  prefactor m := m.A
+  barrier m := m.Ea
+  prefactor_pos m := m.A_pos
+  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
+  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
+
+/-- The activated nucleation intensity gives a positive Avrami coefficient. -/
+theorem ActivatedNucleation.rateConstant_pos (m : ActivatedNucleation) (gas : GasConstant)
+    (t : PositiveTemperature) (d : ℕ) {c v : ℝ} (hc : 0 < c) (hv : 0 < v) :
+    0 < rateConstant d (molarRate m gas t) c v :=
+  div_pos (mul_pos (mul_pos (molarRate_pos m gas t) hc) (pow_pos hv d)) (by positivity)
+
+/-- The Avrami half-time characterizes half conversion under activated nucleation. -/
+theorem ActivatedNucleation.fraction_eq_half (m : ActivatedNucleation) (gas : GasConstant)
+    (t : PositiveTemperature) (d : ℕ) {c v τ : ℝ} (hc : 0 < c) (hv : 0 < v) (hτ : 0 ≤ τ) :
+    fraction (rateConstant d (molarRate m gas t) c v) (d + 1) τ = 1 / 2 ↔
+      τ = halfTime (rateConstant d (molarRate m gas t) c v) (d + 1) :=
+  fraction_eq_half_iff (m.rateConstant_pos gas t d hc hv) (by positivity) hτ
 
 end Chemlib.MaterialsAndSolidState.AvramiKinetics

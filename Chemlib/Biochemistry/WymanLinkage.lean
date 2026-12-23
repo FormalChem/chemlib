@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.StatisticalMechanics.GrandCanonical
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -428,6 +430,36 @@ theorem medianActivity_equalAreas {n : ℕ} (hn : 0 < n)
     rw [intervalIntegral.integral_sub (intervalIntegrable_const) (hc.intervalIntegrable ..), hi]
     simp only [intervalIntegral.integral_const, smul_eq_mul]
     ring
+
+open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- Conditional binding between two adjacent X sectors at fixed Y activity and temperature. -/
+structure SectorPair extends PositiveTemperature where
+  /-- Lower sector partition sum. -/
+  lower : ℝ
+  /-- Upper sector partition sum. -/
+  upper : ℝ
+  lower_pos : 0 < lower
+  upper_pos : 0 < upper
+
+/-- Equal sector weights give unit stepwise association. -/
+theorem sectorPair_nonempty : Nonempty SectorPair :=
+  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
+
+instance : AdsorptionIsotherm SectorPair :=
+  AdsorptionIsotherm.comap fun m =>
+    LangmuirSite.mk (m.upper / m.lower) (div_pos m.upper_pos m.lower_pos)
+
+/-- Condition the ensemble on two neighboring occupied sectors at log activity v. -/
+def adjacentPair (t : PositiveTemperature) {k : ℕ} (hk : Occupied M k)
+    (hl : Occupied M (k + 1)) (v : ℝ) : SectorPair :=
+  ⟨t, sectorSum M k v, sectorSum M (k + 1) v, sector_pos M hk v, sector_pos M hl v⟩
+
+/-- The upper-to-lower probability ratio is the stepwise association times X activity. -/
+theorem adjacentPair_odds (t : PositiveTemperature) {k : ℕ} (hk : Occupied M k)
+    (hl : Occupied M (k + 1)) (v : ℝ) {a : ℝ} (ha : 0 ≤ a) :
+    occupancyOdds (adjacentPair M t hk hl v) a = association M k (k + 1) v * a :=
+  LangmuirSite.occupancyOdds_eq ⟨_, div_pos (sector_pos M hl v) (sector_pos M hk v)⟩ ha
 
 end
 

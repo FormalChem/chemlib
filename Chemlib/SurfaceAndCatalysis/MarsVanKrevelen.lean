@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Dynamics.Flow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -362,6 +364,37 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   have hb := mul_pos M.kOx_pos M.pO_pos
   have h := rate_resistance_and_bounds ha hb
   exact ⟨physicalSites_globally_converges ha.le hb.le (add_pos ha hb), h.2.1, h.1⟩
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- A reduction or reoxidation step at fixed positive feed pressure. -/
+structure RedoxStep where
+  /-- Pressure-normalized kinetic coefficient. -/
+  coeff : ArrheniusProcess
+  /-- Partial pressure of the corresponding feed. -/
+  pressure : ℝ
+  pressure_pos : 0 < pressure
+
+/-- A normalized example of this process. -/
+theorem RedoxStep.nonempty : Nonempty RedoxStep :=
+  ⟨⟨⟨1, 1, one_pos⟩, 1, one_pos⟩⟩
+
+instance : ActivatedRateLaw RedoxStep where
+  prefactor m := m.coeff.A * m.pressure
+  barrier m := m.coeff.Ea
+  prefactor_pos m := mul_pos m.coeff.A_pos m.pressure_pos
+  rate m rt := ActivatedRateLaw.rate m.coeff rt * m.pressure
+  rate_eq m _ h := by
+    rw [ActivatedRateLaw.rate_eq m.coeff h, mul_right_comm]
+    rfl
+
+/-- The mean turnover time sums the waiting times for the two redox steps. -/
+theorem RedoxStep.turnoverTime_eq (a b : RedoxStep) (gas : GasConstant)
+    (t : PositiveTemperature) :
+    (pressureRate (molarRate a.coeff gas t) (molarRate b.coeff gas t) a.pressure b.pressure)⁻¹ =
+      characteristicTime a (gas.R * t.T) + characteristicTime b (gas.R * t.T) := by
+  simp only [characteristicTime, one_div]
+  exact (rate_resistance_and_bounds (molarRate_pos a gas t) (molarRate_pos b gas t)).1
 
 end
 end Chemlib.SurfaceAndCatalysis.MarsVanKrevelen

@@ -532,8 +532,10 @@ meta def evalArrheniusRate : PositivityExt where
       | 0, ~q(Quantity Frequency), ~q(arrheniusRate $A $E $T) =>
         let some hA := (← core q(inferInstance) (some q(inferInstance)) A).toPositive
           | return .none
+        let some hT := (← core q(inferInstance) (some q(inferInstance)) T).toPositive
+          | return .none
         assertInstancesCommute
-        pure (.positive q(arrheniusRate_pos $hA $E $T))
+        pure (.positive q(arrheniusRate_pos $hA $E $T $hT))
       | _, _, _ => pure .none
 
 /-- Infer strict positivity of `langmuirCoverage` from its defining sign conditions. -/
@@ -566,8 +568,10 @@ meta def evalHenryConstantQ : PositivityExt where
       | 0, ~q(Quantity Pressure), ~q(henryConstantQ $T $p $g $l) =>
         let some hp := (← core q(inferInstance) (some q(inferInstance)) p).toPositive
           | return .none
+        let some hT := (← core q(inferInstance) (some q(inferInstance)) T).toPositive
+          | return .none
         assertInstancesCommute
-        pure (.positive q(henryConstantQ_pos $T $hp $g $l))
+        pure (.positive q(henryConstantQ_pos $T $hp $g $l $hT))
       | _, _, _ => pure .none
 
 /-- Infer strict positivity of `bvForwardQ` from its defining sign conditions. -/
@@ -750,11 +754,10 @@ theorem thermal_scales_pos {T : Quantity (base .temperature)} (hT : 0 < T)
     0 < molarThermalEnergy T ∧ 0 < thermalEnergy T ∧ 0 < eyringGibbsRateQ T G :=
   ⟨by positivity, by positivity, by positivity⟩
 
-/-- Positive temperature and reference pressure give positive rate and coverage. -/
+/-- Henry pressure feeds the Langmuir law at positive temperature and reference pressure. -/
 theorem adsorption_and_rate_pos {A : Quantity Frequency} {K : Quantity InversePressure}
     {p : Quantity Pressure} (hA : 0 < A) (hK : 0 < K) (hp : 0 < p)
-    (T : Quantity (base .temperature)) (g l : Quantity MolarEnergy)
-    (_hT : 0 < T) :
+    (T : Quantity (base .temperature)) (g l : Quantity MolarEnergy) (hT : 0 < T) :
     0 < arrheniusRate A g T ∧ 0 < langmuirCoverage K (henryConstantQ T p g l) :=
   ⟨by positivity, by positivity⟩
 

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.MaxwellRelations
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -348,6 +349,34 @@ theorem idealGas_cp_sub_cv_at (s : ThermalState) {A : ℝ → ℝ} {n V : ℝ}
     cp (idealGasHelmholtz A n s.R) (idealGasVolume n s.R) (s.T, V) -
       cv (idealGasHelmholtz A n s.R) (s.T, V) = n * s.R :=
   idealGas_cp_sub_cv (x := (s.T, V)) hA hn s.R_pos s.T_pos hV
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+variable {α : Type*} [EquationOfState α]
+
+/-- The inverse pressure chart and the pressure law give the same volume response. -/
+theorem compressibility_eq_eos (m : α) (t : PositiveTemperature) {V : ℝ}
+    (hv : EquationOfState.minVolume m < V) (hF : ContDiffAt ℝ 2 F (t.T, V))
+    (c : VolumeBranch F v (t.T, V))
+    (hp : (fun w => pressure F (t.T, w)) =ᶠ[𝓝 V] EquationOfState.pressure m t.T) :
+    isothermalCompressibility F v (t.T, V) =
+      EquationOfStateClass.isothermalCompressibility m t.T V := by
+  rw [isothermalCompressibility_eq_inverse_slope hF c
+    ((EquationOfState.minVolume_nonneg m).trans_lt hv),
+    secondPartial_eq_deriv _ _ (partials_differentiable hF).2]
+  exact congrArg (fun d => -1 / (V * d)) hp.deriv_eq
+
+/-- Mayer's heat-capacity difference expressed through the isothermal bulk modulus. -/
+theorem mayer_identity_bulkModulus (m : α) (t : PositiveTemperature) {V : ℝ}
+    (hv : EquationOfState.minVolume m < V) (hF : ContDiffAt ℝ 2 F (t.T, V))
+    (c : VolumeBranch F v (t.T, V))
+    (hp : (fun w => pressure F (t.T, w)) =ᶠ[𝓝 V] EquationOfState.pressure m t.T) :
+    cp F v (t.T, V) - cv F (t.T, V) =
+      t.T * V * expansion F v (t.T, V) ^ 2 * isothermalBulkModulus m t.T V := by
+  rw [mayer_identity hF c ((EquationOfState.minVolume_nonneg m).trans_lt hv),
+    compressibility_eq_eos m t hv hF c hp, EquationOfStateClass.isothermalCompressibility,
+    isothermalBulkModulus, div_div_eq_mul_div]
+  ring
 
 end
 end Chemlib.Thermodynamics.HeatCapacityRelations

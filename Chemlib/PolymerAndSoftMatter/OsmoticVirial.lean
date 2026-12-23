@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Units
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Chemlib.Foundations.Premises
 import Chemlib.PolymerAndSoftMatter.FloryHuggins
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -238,5 +241,30 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
     Mn_pos := zero_lt_one
     V1_pos := zero_lt_one
     vBar_pos := zero_lt_one }⟩
+
+/-! ### Dimensional bridge -/
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+variable (m : ModelAssumptions) (c : Quantity Density)
+
+/-- Ideal polymer pressure from mass concentration and number-average molar mass. -/
+def idealPressureQuantity (m : ModelAssumptions) (c : Quantity Density) : Quantity Pressure :=
+  Quantity.cast (by dim_eq)
+    (molarThermalEnergyQuantity m.toThermalState * c / (⟨m.Mn⟩ : Quantity MolarMass))
+
+/-- The mass concentration convention reproduces the ideal virial term. -/
+theorem idealPressureQuantity_si (_hc : 0 < c.value) :
+    (idealPressureQuantity m c).value = idealPressure m c.value := rfl
+
+/-- The ideal term is positive at positive mass concentration. -/
+theorem idealPressureQuantity_pos (hc : 0 < c.value) :
+    0 < (idealPressureQuantity m c).value :=
+  div_pos (mul_pos (molarThermalEnergyQuantity_pos m.toThermalState) hc) m.Mn_pos
+
+end
 
 end Chemlib.PolymerAndSoftMatter.OsmoticVirial

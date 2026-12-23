@@ -13,6 +13,7 @@ import Chemlib.Structure.MolecularGraph
 import Chemlib.Structure.PointGroupOperations
 import Chemlib.Structure.PolyaEnumeration
 import Chemlib.Structure.SachsTheorem
+import Chemlib.Structure.SachsTheoremCore
 import Chemlib.Structure.TetrahedralChirality
 
 /-!

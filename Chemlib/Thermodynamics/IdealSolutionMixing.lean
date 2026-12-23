@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -480,6 +481,35 @@ theorem moleFraction_single (a : Fin 1 → ℝ) (ha : 0 < a 0) (i : Fin 1) :
     moleFraction a i = 1 := by
   rw [Subsingleton.elim i 0]
   simp [moleFraction, div_self ha.ne']
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- For an ideal vapour, Raoult's partial pressure is the mole fraction times RT/V. -/
+theorem raoultPressure_ideal_volume (t : ThermalState) {pStar W : Fin n → ℝ}
+    (hp : ∀ i, pStar i =
+      EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T (W i))
+    (i : Fin n) : raoultPressure pStar N i = moleFraction N i * (t.R * t.T / W i) := by
+  rw [raoultPressure, hp, idealGas_pressure_ofGasConstant]
+
+/-- In an ideal vapour the bubble pressure scales with the mean reciprocal saturation volume. -/
+theorem totalPressure_ideal_volume (t : ThermalState) {pStar W : Fin n → ℝ}
+    (hp : ∀ i, pStar i =
+      EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T (W i)) :
+    totalPressure pStar N = t.R * t.T * ∑ i, moleFraction N i / W i := by
+  rw [totalPressure, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by rw [raoultPressure_ideal_volume t hp]; ring
+
+/-- The mixture saturation volume is the weighted harmonic mean of pure vapour volumes. -/
+theorem bubble_reciprocal_volume (t : ThermalState) {pStar W : Fin n → ℝ} {V : ℝ}
+    (hp : ∀ i, pStar i =
+      EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T (W i))
+    (hb : totalPressure pStar N =
+      EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V) :
+    1 / V = ∑ i, moleFraction N i / W i := by
+  rw [totalPressure_ideal_volume t hp, idealGas_pressure_ofGasConstant] at hb
+  apply mul_left_cancel₀ (mul_pos t.R_pos t.T_pos).ne'
+  rw [← mul_div_assoc, mul_one]
+  exact hb.symm
 
 end
 end Chemlib.Thermodynamics.IdealSolutionMixing

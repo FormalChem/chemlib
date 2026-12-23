@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.DimEq
 import Chemlib.Electrochemistry.DebyeHuckelActivity
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -382,6 +385,56 @@ theorem differentialCapacitance_eq_min_iff (ψ : ℝ) :
     have hlt := lt_mul_of_one_lt_right (mul_pos p.ε_pos (kappa_pos p)) (Real.one_lt_cosh.mpr harg)
     rw [differentialCapacitance_zero, differentialCapacitance_eq] at h
     exact hlt.ne' h, fun h => h ▸ rfl⟩
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable (a : Parameters)
+
+/-- Thermal state supplied by the diffuse-layer parameters. -/
+def layerState : ThermalState :=
+  { T := a.T, T_pos := a.T_pos, R := a.R, R_pos := a.R_pos }
+
+/-- Potential scale of an ion with positive valence magnitude. -/
+def layerVoltage : Quantity ElectricPotential :=
+  Quantity.cast (by dim_eq) (molarThermalEnergyQuantity (layerState a) /
+    (a.z • faradayQuantity ⟨a.F, a.F_pos⟩))
+
+/-- The voltage scale is positive for a physical electrolyte. -/
+theorem layerVoltage_pos (hz : 0 < a.z) : 0 < (layerVoltage a).value :=
+  div_pos (mul_pos a.R_pos a.T_pos) (mul_pos hz a.F_pos)
+
+/-- A positive wall voltage reduced by the layer scale gives the model coordinate. -/
+theorem layerVoltage_ratio (φ : Quantity ElectricPotential) (_hφ : 0 < φ.value) :
+    (φ / layerVoltage a).value = dimensionless a φ.value := by
+  change φ.value / (a.R * a.T / (a.z * a.F)) = a.z * a.F * φ.value / (a.R * a.T)
+  rw [div_div_eq_mul_div, mul_comm φ.value]
+
+/-- Thermal data of the electrolyte, shared with the voltage calculation. -/
+def Parameters.toThermalState (p : Parameters) : ThermalState := layerState p
+
+/-- Molar charge of singly charged ions. -/
+def Parameters.toFaradayConstant (p : Parameters) : FaradayConstant := ⟨p.F, p.F_pos⟩
+
+/-- Set the bulk state while retaining permittivity, valence and Faraday constant. -/
+def Parameters.withSolutionState (p : Parameters) (s : SolutionState) : Parameters :=
+  { p with R := s.R, T := s.T, c := s.c, R_pos := s.R_pos, T_pos := s.T_pos, c_pos := s.c_pos }
+
+/-- The squared screening length is the reciprocal bulk susceptibility. -/
+theorem debyeLength_sq_of_solutionState (s : SolutionState) :
+    (kappa (a.withSolutionState s))⁻¹ ^ 2 =
+      a.ε * s.R * s.T / (2 * a.z ^ 2 * a.toFaradayConstant.F ^ 2 * s.c) := by
+  rw [inv_pow, kappa_sq, inv_div]
+  rfl
+
+/-- Positive thermal energy and molar charge give a positive ionic voltage scale. -/
+theorem thermalVoltage_pos (hz : 0 < a.z) : 0 < thermalVoltage a :=
+  div_pos (molarThermalEnergyQuantity_pos a.toThermalState)
+    (mul_pos hz a.toFaradayConstant.F_pos)
 
 end
 
