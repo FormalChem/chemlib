@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.Premises
 import Mathlib.Algebra.Group.Action.Option
 import Mathlib.Analysis.Calculus.FDeriv.Norm
 import Mathlib.Analysis.Complex.LocallyUniformLimit
@@ -119,6 +121,14 @@ def perturbation : Matrix (Option (Fin n)) (Option (Fin n)) ℂ
 
 /-- State with reference coefficient one and remaining amplitudes `w`. -/
 def state (w : Fin n → ℂ) (i : Option (Fin n)) : ℂ := i.elim 1 w
+
+/-- Intermediate normalization fixes the reference amplitude at one. -/
+@[chemlib_simp]
+theorem state_none (w : Fin n → ℂ) : state w none = 1 := rfl
+
+/-- A complementary component returns its expansion coefficient. -/
+@[chemlib_simp]
+theorem state_some (w : Fin n → ℂ) (i : Fin n) : state w (some i) = w i := rfl
 
 theorem perturbation_hermitian : M.perturbation.IsHermitian := by
   apply Matrix.IsHermitian.ext

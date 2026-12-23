@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Convex.Deriv
@@ -339,6 +340,15 @@ open StatisticalMechanics.BoltzmannGibbs
 /-- The empty site has zero grand energy. An occupied site exchanges one molecule with the gas. -/
 def singleSiteGrandEnergy (eps μ : ℝ) (occupied : Bool) : ℝ :=
   if occupied then eps - μ else 0
+
+/-- A vacant site carries zero grand energy. -/
+@[chemlib_simp]
+theorem singleSiteGrandEnergy_vacant (eps μ : ℝ) : singleSiteGrandEnergy eps μ false = 0 := rfl
+
+/-- Occupation contributes the binding energy less the chemical potential. -/
+@[chemlib_simp]
+theorem singleSiteGrandEnergy_occupied (eps μ : ℝ) :
+    singleSiteGrandEnergy eps μ true = eps - μ := rfl
 
 /-- The site can be vacant or occupied by one molecule of a single species. -/
 def competitiveSiteGrandEnergy {n : ℕ} (eps μ : Fin n → ℝ) : Option (Fin n) → ℝ

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.NernstEquation
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -72,6 +74,12 @@ theorem voltage_of_work_balance {g E n F : ℝ} (hq : n * F ≠ 0)
     (hw : g + n * F * E = 0) : E = cellPotentialOfGibbs g n F := by
   apply (eq_div_iff hq).2
   linarith only [hw, mul_comm E (n * F)]
+
+open Chemlib.Foundations.Premises in
+/-- A positive electron count and Faraday constant determine the voltage from work balance. -/
+theorem voltage_of_faraday_balance (f : FaradayConstant) {g E n : ℝ} (hn : 0 < n)
+    (hw : g + n * f.F * E = 0) : E = cellPotentialOfGibbs g n f.F :=
+  voltage_of_work_balance (mul_pos hn f.F_pos).ne' hw
 
 /-- Differentiate the Legendre transform using dH = T dS at fixed pressure. -/
 theorem gibbs_temperature_derivative {H S : ℝ → ℝ} {T s : ℝ}

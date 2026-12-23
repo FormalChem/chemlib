@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.Premises
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Topology.ContinuousMap.Basic
 import Mathlib.Tactic.Abel
@@ -91,6 +93,12 @@ def ledger (c : List Contact) : Ledger := (c.map fun p => bath p.1 p.2).sum
 
 /-- Sum of signed heats divided by their respective reservoir temperatures. -/
 def reducedHeat (c : List Contact) : ℝ := (c.map fun p => p.2 / p.1.val).sum
+
+open Chemlib.Foundations.Premises in
+/-- A single bath contributes the exchanged heat divided by its absolute temperature. -/
+@[chemlib_simp]
+theorem reducedHeat_singleton (t : PositiveTemperature) (q : ℝ) :
+    reducedHeat [(⟨t.T, t.T_pos⟩, q)] = q / t.T := by simp [reducedHeat]
 
 /-- The Carnot field specifies the signed heat ratio of a reversible auxiliary.
 The last field supplies reference-bath access in both directions. -/

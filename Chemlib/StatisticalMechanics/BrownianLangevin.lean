@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -92,6 +93,10 @@ theorem covariance_even (t : ℝ) : covariance p (-t) = covariance p t := by
   simp [covariance]
 
 theorem covariance_zero : covariance p 0 = variance p := by simp [covariance]
+
+/-- The particle has no displacement at the initial time. -/
+@[chemlib_simp]
+theorem msd_zero : msd p 0 = 0 := by simp [msd]
 
 theorem covariance_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
     covariance p t = variance p * exp (-p.γ * t) := by simp [covariance, abs_of_nonneg ht]

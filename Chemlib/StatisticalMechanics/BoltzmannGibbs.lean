@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Algebra.BigOperators.Field
@@ -226,6 +227,13 @@ theorem heatCapacity_nonneg (β : ℝ) (E : ι → ℝ) (hβ : 0 < β) : 0 ≤ h
 theorem heatCapacity_eq_zero_iff (β : ℝ) (E : ι → ℝ) (hβ : 0 < β) :
     heatCapacity β E = 0 ↔ ∀ i j, E i = E j := by
   simp [heatCapacity, hβ.ne', varE_eq_zero_iff β E hβ]
+
+open Chemlib.Foundations.Premises in
+/-- At positive temperature heat capacity vanishes exactly for a constant spectrum. -/
+theorem heatCapacity_zero_at_temperature_iff (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E : ι → ℝ) :
+    heatCapacity (k.kB * t.T)⁻¹ E = 0 ↔ ∀ i j, E i = E j :=
+  heatCapacity_eq_zero_iff _ E (inv_pos.mpr (mul_pos k.kB_pos t.T_pos))
 
 /-- The first derivative of log Z with respect to inverse temperature. -/
 theorem logZ_hasDerivAt (β : ℝ) (E : ι → ℝ) (hβ : 0 < β) :
