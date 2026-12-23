@@ -1,0 +1,776 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
+import Chemlib.ChemicalEngineering.HenryLaw
+import Chemlib.Electrochemistry.ButlerVolmer
+import Chemlib.Electrochemistry.InterfaceKinetics
+import Chemlib.Electrochemistry.LimitingCurrent
+import Chemlib.Kinetics.ArrheniusLaw
+import Chemlib.StatisticalMechanics.BoltzmannGibbs
+import Chemlib.StatisticalMechanics.EnsembleCore
+import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+import Chemlib.Thermodynamics.ChemicalPotential
+import Chemlib.Thermodynamics.VanDerWaals
+
+/-!
+# Continuity of chemical laws
+
+The rules cover continuity globally, at a point, and on a set.
+
+## Physical scope
+
+The laws use real parameters and fixed microstate energies. Varying denominators and
+logarithm arguments must stay nonzero. A specified microstate ensures a positive partition sum.
+-/
+
+namespace Chemlib.Meta.FunProp
+
+open Chemlib.ChemicalEngineering.HenryLaw Chemlib.Kinetics.ArrheniusLaw
+open Chemlib.Electrochemistry Chemlib.Electrochemistry.InterfaceKinetics
+open Chemlib.Electrochemistry.LimitingCurrent Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.StatisticalMechanics.EnsembleCore
+open Chemlib.Thermodynamics.ChemicalPotential Chemlib.Thermodynamics.VanDerWaals
+
+private theorem partition_ne_zero {ι : Type*} [Fintype ι] (E : ι → ℝ) (i : ι) (β : ℝ) :
+    Z β E ≠ 0 :=
+  (Finset.sum_pos (s := Finset.univ) (f := fun j => Real.exp (-(β * E j)))
+    (fun _ _ => Real.exp_pos _) ⟨i, Finset.mem_univ _⟩).ne'
+
+section Continuity
+
+variable {X : Type*} [TopologicalSpace X] {s : Set X} {x : X}
+
+/-- Continuity of `arrhenius` at fixed temperature. -/
+@[fun_prop] theorem continuous_arrhenius_fixed_temperature (R T : ℝ) {A Ea : X → ℝ}
+    (hA : Continuous A)
+    (hEa : Continuous Ea) :
+    Continuous (fun x => arrhenius (A x) (Ea x) R T) := by
+  unfold arrhenius
+  fun_prop
+
+/-- Continuity at a point of `arrhenius` at fixed temperature. -/
+@[fun_prop] theorem continuous_at_arrhenius_fixed_temperature (R T : ℝ) {A Ea : X → ℝ}
+    (hA : ContinuousAt A x)
+    (hEa : ContinuousAt Ea x) :
+    ContinuousAt (fun x => arrhenius (A x) (Ea x) R T) x := by
+  unfold arrhenius
+  fun_prop
+
+/-- Continuity on a set of `arrhenius` at fixed temperature. -/
+@[fun_prop] theorem continuous_on_arrhenius_fixed_temperature (R T : ℝ) {A Ea : X → ℝ}
+    (hA : ContinuousOn A s)
+    (hEa : ContinuousOn Ea s) :
+    ContinuousOn (fun x => arrhenius (A x) (Ea x) R T) s := by
+  unfold arrhenius
+  fun_prop
+
+/-- Continuity of `arrhenius`. -/
+@[fun_prop] theorem continuous_arrhenius {A Ea R T : X → ℝ} (hA : Continuous A)
+    (hEa : Continuous Ea)
+    (hR : Continuous R)
+    (hT : Continuous T)
+    (h : ∀ x, R x * T x ≠ 0) :
+    Continuous (fun x => arrhenius (A x) (Ea x) (R x) (T x)) := by
+  unfold arrhenius
+  fun_prop
+
+/-- Continuity of `arrhenius` at nonzero temperature. -/
+@[fun_prop] theorem continuous_arrhenius_of_temperature_ne_zero
+    (R : ℝ) {A Ea T : X → ℝ} (hA : Continuous A)
+    (hEa : Continuous Ea)
+    (hT : Continuous T)
+    (h : ∀ x, T x ≠ 0) :
+    Continuous (fun x => arrhenius (A x) (Ea x) R (T x)) := by
+  unfold arrhenius
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity at a point of `arrhenius`. -/
+@[fun_prop] theorem continuous_at_arrhenius {A Ea R T : X → ℝ} (hA : ContinuousAt A x)
+    (hEa : ContinuousAt Ea x)
+    (hR : ContinuousAt R x)
+    (hT : ContinuousAt T x)
+    (h : R x * T x ≠ 0) :
+    ContinuousAt (fun x => arrhenius (A x) (Ea x) (R x) (T x)) x := by
+  unfold arrhenius
+  fun_prop
+
+/-- Continuity at a point of `arrhenius` at nonzero temperature. -/
+@[fun_prop] theorem continuous_at_arrhenius_of_temperature_ne_zero
+    (R : ℝ) {A Ea T : X → ℝ} (hA : ContinuousAt A x)
+    (hEa : ContinuousAt Ea x)
+    (hT : ContinuousAt T x)
+    (h : T x ≠ 0) :
+    ContinuousAt (fun x => arrhenius (A x) (Ea x) R (T x)) x := by
+  unfold arrhenius
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity on a set of `arrhenius`. -/
+@[fun_prop] theorem continuous_on_arrhenius {A Ea R T : X → ℝ} (hA : ContinuousOn A s)
+    (hEa : ContinuousOn Ea s)
+    (hR : ContinuousOn R s)
+    (hT : ContinuousOn T s)
+    (h : ∀ x ∈ s, R x * T x ≠ 0) :
+    ContinuousOn (fun x => arrhenius (A x) (Ea x) (R x) (T x)) s := by
+  unfold arrhenius
+  fun_prop
+
+/-- Continuity on a set of `arrhenius` at nonzero temperature. -/
+@[fun_prop] theorem continuous_on_arrhenius_of_temperature_ne_zero
+    (R : ℝ) {A Ea T : X → ℝ} (hA : ContinuousOn A s)
+    (hEa : ContinuousOn Ea s)
+    (hT : ContinuousOn T s)
+    (h : ∀ x ∈ s, T x ≠ 0) :
+    ContinuousOn (fun x => arrhenius (A x) (Ea x) R (T x)) s := by
+  unfold arrhenius
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity of `coverage`. -/
+@[fun_prop] theorem continuous_coverage {K p : X → ℝ} (hK : Continuous K) (hp : Continuous p)
+    (h : ∀ x, 1 + K x * p x ≠ 0) :
+    Continuous (fun x => coverage (K x) (p x)) := by
+  unfold coverage
+  fun_prop
+
+/-- Continuity of `coverage` at nonnegative pressure. -/
+@[fun_prop] theorem continuous_coverage_of_nonneg
+    (K : ℝ) {p : X → ℝ} (hp : Continuous p)
+    (hk : 0 < K) (hn : ∀ x, 0 ≤ p x) :
+    Continuous (fun x => coverage K (p x)) :=
+  continuous_coverage (K := fun _ => K) (by fun_prop) hp
+    (fun y => (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hk.le (hn y))).ne')
+
+/-- Continuity at a point of `coverage`. -/
+@[fun_prop] theorem continuous_at_coverage {K p : X → ℝ} (hK : ContinuousAt K x)
+    (hp : ContinuousAt p x)
+    (h : 1 + K x * p x ≠ 0) :
+    ContinuousAt (fun x => coverage (K x) (p x)) x := by
+  unfold coverage
+  fun_prop
+
+/-- Continuity at a point of `coverage` at nonnegative pressure. -/
+@[fun_prop] theorem continuous_at_coverage_of_nonneg
+    (K : ℝ) {p : X → ℝ}
+    (hp : ContinuousAt p x)
+    (hk : 0 < K) (hn : 0 ≤ p x) :
+    ContinuousAt (fun x => coverage K (p x)) x :=
+  continuous_at_coverage (K := fun _ => K) (by fun_prop) hp
+    ((add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hk.le (hn))).ne')
+
+/-- Continuity on a set of `coverage`. -/
+@[fun_prop] theorem continuous_on_coverage {K p : X → ℝ} (hK : ContinuousOn K s)
+    (hp : ContinuousOn p s)
+    (h : ∀ x ∈ s, 1 + K x * p x ≠ 0) :
+    ContinuousOn (fun x => coverage (K x) (p x)) s := by
+  unfold coverage
+  fun_prop
+
+/-- Continuity on a set of `coverage` at nonnegative pressure. -/
+@[fun_prop] theorem continuous_on_coverage_of_nonneg
+    (K : ℝ) {p : X → ℝ}
+    (hp : ContinuousOn p s)
+    (hk : 0 < K) (hn : ∀ x ∈ s, 0 ≤ p x) :
+    ContinuousOn (fun x => coverage K (p x)) s :=
+  continuous_on_coverage (K := fun _ => K) (by fun_prop) hp
+    (fun y hy => (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hk.le (hn y hy))).ne')
+
+/-- Continuity of `partitionConstant` at fixed temperature. -/
+@[fun_prop] theorem continuous_partition_constant_fixed_temperature (R T : ℝ) {μA μB : X → ℝ}
+    (hμA : Continuous μA)
+    (hμB : Continuous μB) :
+    Continuous (fun x => partitionConstant R T (μA x) (μB x)) := by
+  unfold partitionConstant
+  fun_prop
+
+/-- Continuity at a point of `partitionConstant` at fixed temperature. -/
+@[fun_prop] theorem continuous_at_partition_constant_fixed_temperature (R T : ℝ)
+    {μA μB : X → ℝ}
+    (hμA : ContinuousAt μA x)
+    (hμB : ContinuousAt μB x) :
+    ContinuousAt (fun x => partitionConstant R T (μA x) (μB x)) x := by
+  unfold partitionConstant
+  fun_prop
+
+/-- Continuity on a set of `partitionConstant` at fixed temperature. -/
+@[fun_prop] theorem continuous_on_partition_constant_fixed_temperature (R T : ℝ)
+    {μA μB : X → ℝ}
+    (hμA : ContinuousOn μA s)
+    (hμB : ContinuousOn μB s) :
+    ContinuousOn (fun x => partitionConstant R T (μA x) (μB x)) s := by
+  unfold partitionConstant
+  fun_prop
+
+/-- Continuity of `partitionConstant`. -/
+@[fun_prop] theorem continuous_partition_constant {R T μA μB : X → ℝ} (hR : Continuous R)
+    (hT : Continuous T)
+    (hμA : Continuous μA)
+    (hμB : Continuous μB)
+    (h : ∀ x, R x * T x ≠ 0) :
+    Continuous (fun x => partitionConstant (R x) (T x) (μA x) (μB x)) := by
+  unfold partitionConstant
+  fun_prop
+
+/-- Continuity of `partitionConstant` at nonzero temperature. -/
+@[fun_prop] theorem continuous_partition_constant_of_temperature_ne_zero
+    (R : ℝ) {T μA μB : X → ℝ}
+    (hT : Continuous T)
+    (hμA : Continuous μA)
+    (hμB : Continuous μB)
+    (h : ∀ x, T x ≠ 0) :
+    Continuous (fun x => partitionConstant R (T x) (μA x) (μB x)) := by
+  unfold partitionConstant
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity at a point of `partitionConstant`. -/
+@[fun_prop] theorem continuous_at_partition_constant {R T μA μB : X → ℝ}
+    (hR : ContinuousAt R x)
+    (hT : ContinuousAt T x)
+    (hμA : ContinuousAt μA x)
+    (hμB : ContinuousAt μB x)
+    (h : R x * T x ≠ 0) :
+    ContinuousAt (fun x => partitionConstant (R x) (T x) (μA x) (μB x)) x := by
+  unfold partitionConstant
+  fun_prop
+
+/-- Continuity at a point of `partitionConstant` at nonzero temperature. -/
+@[fun_prop] theorem continuous_at_partition_constant_of_temperature_ne_zero
+    (R : ℝ) {T μA μB : X → ℝ}
+    (hT : ContinuousAt T x)
+    (hμA : ContinuousAt μA x)
+    (hμB : ContinuousAt μB x)
+    (h : T x ≠ 0) :
+    ContinuousAt (fun x => partitionConstant R (T x) (μA x) (μB x)) x := by
+  unfold partitionConstant
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity on a set of `partitionConstant`. -/
+@[fun_prop] theorem continuous_on_partition_constant {R T μA μB : X → ℝ}
+    (hR : ContinuousOn R s)
+    (hT : ContinuousOn T s)
+    (hμA : ContinuousOn μA s)
+    (hμB : ContinuousOn μB s)
+    (h : ∀ x ∈ s, R x * T x ≠ 0) :
+    ContinuousOn (fun x => partitionConstant (R x) (T x) (μA x) (μB x)) s := by
+  unfold partitionConstant
+  fun_prop
+
+/-- Continuity on a set of `partitionConstant` at nonzero temperature. -/
+@[fun_prop] theorem continuous_on_partition_constant_of_temperature_ne_zero
+    (R : ℝ) {T μA μB : X → ℝ}
+    (hT : ContinuousOn T s)
+    (hμA : ContinuousOn μA s)
+    (hμB : ContinuousOn μB s)
+    (h : ∀ x ∈ s, T x ≠ 0) :
+    ContinuousOn (fun x => partitionConstant R (T x) (μA x) (μB x)) s := by
+  unfold partitionConstant
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity of `chemicalPotential` at fixed activity. -/
+@[fun_prop] theorem continuous_chemical_potential_fixed_activity (a : ℝ) {μ R T : X → ℝ}
+    (hμ : Continuous μ)
+    (hR : Continuous R)
+    (hT : Continuous T) :
+    Continuous (fun x => chemicalPotential (μ x) (R x) (T x) a) := by
+  unfold chemicalPotential
+  fun_prop
+
+/-- Continuity at a point of `chemicalPotential` at fixed activity. -/
+@[fun_prop] theorem continuous_at_chemical_potential_fixed_activity (a : ℝ) {μ R T : X → ℝ}
+    (hμ : ContinuousAt μ x)
+    (hR : ContinuousAt R x)
+    (hT : ContinuousAt T x) :
+    ContinuousAt (fun x => chemicalPotential (μ x) (R x) (T x) a) x := by
+  unfold chemicalPotential
+  fun_prop
+
+/-- Continuity on a set of `chemicalPotential` at fixed activity. -/
+@[fun_prop] theorem continuous_on_chemical_potential_fixed_activity (a : ℝ) {μ R T : X → ℝ}
+    (hμ : ContinuousOn μ s)
+    (hR : ContinuousOn R s)
+    (hT : ContinuousOn T s) :
+    ContinuousOn (fun x => chemicalPotential (μ x) (R x) (T x) a) s := by
+  unfold chemicalPotential
+  fun_prop
+
+/-- Continuity of `chemicalPotential`. -/
+@[fun_prop] theorem continuous_chemical_potential {μ R T a : X → ℝ} (hμ : Continuous μ)
+    (hR : Continuous R)
+    (hT : Continuous T)
+    (ha : Continuous a)
+    (h : ∀ x, a x ≠ 0) :
+    Continuous (fun x => chemicalPotential (μ x) (R x) (T x) (a x)) := by
+  unfold chemicalPotential
+  fun_prop
+
+/-- Continuity of `chemicalPotential` at positive activity. -/
+@[fun_prop] theorem continuous_chemical_potential_of_pos
+    {μ R T a : X → ℝ} (hμ : Continuous μ)
+    (hR : Continuous R)
+    (hT : Continuous T)
+    (ha : Continuous a)
+    (h : ∀ x, 0 < a x) :
+    Continuous (fun x => chemicalPotential (μ x) (R x) (T x) (a x)) :=
+  continuous_chemical_potential hμ hR hT ha (fun y => (h y).ne')
+
+/-- Continuity at a point of `chemicalPotential`. -/
+@[fun_prop] theorem continuous_at_chemical_potential {μ R T a : X → ℝ} (hμ : ContinuousAt μ x)
+    (hR : ContinuousAt R x)
+    (hT : ContinuousAt T x)
+    (ha : ContinuousAt a x)
+    (h : a x ≠ 0) :
+    ContinuousAt (fun x => chemicalPotential (μ x) (R x) (T x) (a x)) x := by
+  unfold chemicalPotential
+  fun_prop
+
+/-- Continuity at a point of `chemicalPotential` at positive activity. -/
+@[fun_prop] theorem continuous_at_chemical_potential_of_pos
+    {μ R T a : X → ℝ} (hμ : ContinuousAt μ x)
+    (hR : ContinuousAt R x)
+    (hT : ContinuousAt T x)
+    (ha : ContinuousAt a x)
+    (h : 0 < a x) :
+    ContinuousAt (fun x => chemicalPotential (μ x) (R x) (T x) (a x)) x :=
+  continuous_at_chemical_potential hμ hR hT ha ((h).ne')
+
+/-- Continuity on a set of `chemicalPotential`. -/
+@[fun_prop] theorem continuous_on_chemical_potential {μ R T a : X → ℝ} (hμ : ContinuousOn μ s)
+    (hR : ContinuousOn R s)
+    (hT : ContinuousOn T s)
+    (ha : ContinuousOn a s)
+    (h : ∀ x ∈ s, a x ≠ 0) :
+    ContinuousOn (fun x => chemicalPotential (μ x) (R x) (T x) (a x)) s := by
+  unfold chemicalPotential
+  fun_prop
+
+/-- Continuity on a set of `chemicalPotential` at positive activity. -/
+@[fun_prop] theorem continuous_on_chemical_potential_of_pos
+    {μ R T a : X → ℝ} (hμ : ContinuousOn μ s)
+    (hR : ContinuousOn R s)
+    (hT : ContinuousOn T s)
+    (ha : ContinuousOn a s)
+    (h : ∀ x ∈ s, 0 < a x) :
+    ContinuousOn (fun x => chemicalPotential (μ x) (R x) (T x) (a x)) s :=
+  continuous_on_chemical_potential hμ hR hT ha (fun y hy => (h y hy).ne')
+
+/-- Continuity of `henryConstant` at fixed temperature. -/
+@[fun_prop] theorem continuous_henry_constant_fixed_temperature (R T : ℝ)
+    {pRef gas liq : X → ℝ}
+    (hpRef : Continuous pRef)
+    (hgas : Continuous gas)
+    (hliq : Continuous liq) :
+    Continuous (fun x => henryConstant R T (pRef x) (gas x) (liq x)) := by
+  unfold henryConstant partitionConstant
+  fun_prop
+
+/-- Continuity at a point of `henryConstant` at fixed temperature. -/
+@[fun_prop] theorem continuous_at_henry_constant_fixed_temperature (R T : ℝ)
+    {pRef gas liq : X → ℝ}
+    (hpRef : ContinuousAt pRef x)
+    (hgas : ContinuousAt gas x)
+    (hliq : ContinuousAt liq x) :
+    ContinuousAt (fun x => henryConstant R T (pRef x) (gas x) (liq x)) x := by
+  unfold henryConstant partitionConstant
+  fun_prop
+
+/-- Continuity on a set of `henryConstant` at fixed temperature. -/
+@[fun_prop] theorem continuous_on_henry_constant_fixed_temperature (R T : ℝ)
+    {pRef gas liq : X → ℝ}
+    (hpRef : ContinuousOn pRef s)
+    (hgas : ContinuousOn gas s)
+    (hliq : ContinuousOn liq s) :
+    ContinuousOn (fun x => henryConstant R T (pRef x) (gas x) (liq x)) s := by
+  unfold henryConstant partitionConstant
+  fun_prop
+
+/-- Continuity of `henryConstant`. -/
+@[fun_prop] theorem continuous_henry_constant {R T pRef gas liq : X → ℝ} (hR : Continuous R)
+    (hT : Continuous T)
+    (hpRef : Continuous pRef)
+    (hgas : Continuous gas)
+    (hliq : Continuous liq)
+    (h : ∀ x, R x * T x ≠ 0) :
+    Continuous (fun x => henryConstant (R x) (T x) (pRef x) (gas x) (liq x)) := by
+  unfold henryConstant partitionConstant
+  fun_prop
+
+/-- Continuity of `henryConstant` at nonzero temperature. -/
+@[fun_prop] theorem continuous_henry_constant_of_temperature_ne_zero
+    (R : ℝ) {T pRef gas liq : X → ℝ}
+    (hT : Continuous T)
+    (hpRef : Continuous pRef)
+    (hgas : Continuous gas)
+    (hliq : Continuous liq)
+    (h : ∀ x, T x ≠ 0) :
+    Continuous (fun x => henryConstant R (T x) (pRef x) (gas x) (liq x)) := by
+  unfold henryConstant partitionConstant
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity at a point of `henryConstant`. -/
+@[fun_prop] theorem continuous_at_henry_constant {R T pRef gas liq : X → ℝ}
+    (hR : ContinuousAt R x)
+    (hT : ContinuousAt T x)
+    (hpRef : ContinuousAt pRef x)
+    (hgas : ContinuousAt gas x)
+    (hliq : ContinuousAt liq x)
+    (h : R x * T x ≠ 0) :
+    ContinuousAt (fun x => henryConstant (R x) (T x) (pRef x) (gas x) (liq x)) x := by
+  unfold henryConstant partitionConstant
+  fun_prop
+
+/-- Continuity at a point of `henryConstant` at nonzero temperature. -/
+@[fun_prop] theorem continuous_at_henry_constant_of_temperature_ne_zero
+    (R : ℝ) {T pRef gas liq : X → ℝ}
+    (hT : ContinuousAt T x)
+    (hpRef : ContinuousAt pRef x)
+    (hgas : ContinuousAt gas x)
+    (hliq : ContinuousAt liq x)
+    (h : T x ≠ 0) :
+    ContinuousAt (fun x => henryConstant R (T x) (pRef x) (gas x) (liq x)) x := by
+  unfold henryConstant partitionConstant
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity on a set of `henryConstant`. -/
+@[fun_prop] theorem continuous_on_henry_constant {R T pRef gas liq : X → ℝ}
+    (hR : ContinuousOn R s)
+    (hT : ContinuousOn T s)
+    (hpRef : ContinuousOn pRef s)
+    (hgas : ContinuousOn gas s)
+    (hliq : ContinuousOn liq s)
+    (h : ∀ x ∈ s, R x * T x ≠ 0) :
+    ContinuousOn (fun x => henryConstant (R x) (T x) (pRef x) (gas x) (liq x)) s := by
+  unfold henryConstant partitionConstant
+  fun_prop
+
+/-- Continuity on a set of `henryConstant` at nonzero temperature. -/
+@[fun_prop] theorem continuous_on_henry_constant_of_temperature_ne_zero
+    (R : ℝ) {T pRef gas liq : X → ℝ}
+    (hT : ContinuousOn T s)
+    (hpRef : ContinuousOn pRef s)
+    (hgas : ContinuousOn gas s)
+    (hliq : ContinuousOn liq s)
+    (h : ∀ x ∈ s, T x ≠ 0) :
+    ContinuousOn (fun x => henryConstant R (T x) (pRef x) (gas x) (liq x)) s := by
+  unfold henryConstant partitionConstant
+  simp only [div_mul_eq_div_div]
+  fun_prop
+
+/-- Continuity of `boltz`. -/
+@[fun_prop] theorem continuous_boltz {ι : Type*} [Fintype ι] (E : ι → ℝ) (i : ι) {β : X → ℝ}
+    (hβ : Continuous β) :
+    Continuous (fun x => boltz (β x) E i) := by
+  unfold boltz Z
+  fun_prop (disch := intros; exact partition_ne_zero E i _)
+
+/-- Continuity at a point of `boltz`. -/
+@[fun_prop] theorem continuous_at_boltz {ι : Type*} [Fintype ι] (E : ι → ℝ) (i : ι) {β : X → ℝ}
+    (hβ : ContinuousAt β x) :
+    ContinuousAt (fun x => boltz (β x) E i) x := by
+  unfold boltz Z
+  fun_prop (disch := intros; exact partition_ne_zero E i _)
+
+/-- Continuity on a set of `boltz`. -/
+@[fun_prop] theorem continuous_on_boltz {ι : Type*} [Fintype ι] (E : ι → ℝ) (i : ι) {β : X → ℝ}
+    (hβ : ContinuousOn β s) :
+    ContinuousOn (fun x => boltz (β x) E i) s := by
+  unfold boltz Z
+  fun_prop (disch := intros; exact partition_ne_zero E i _)
+
+/-- Continuity of `boltzmannWeight`. -/
+@[fun_prop] theorem continuous_boltzmann_weight {ι : Type*} (E : DiscreteEnsemble ι) (i : ι)
+    {β : X → ℝ}
+    (hβ : Continuous β) :
+    Continuous (fun x => boltzmannWeight E (β x) i) := by
+  unfold boltzmannWeight
+  fun_prop
+
+/-- Continuity at a point of `boltzmannWeight`. -/
+@[fun_prop] theorem continuous_at_boltzmann_weight {ι : Type*} (E : DiscreteEnsemble ι) (i : ι)
+    {β : X → ℝ}
+    (hβ : ContinuousAt β x) :
+    ContinuousAt (fun x => boltzmannWeight E (β x) i) x := by
+  unfold boltzmannWeight
+  fun_prop
+
+/-- Continuity on a set of `boltzmannWeight`. -/
+@[fun_prop] theorem continuous_on_boltzmann_weight {ι : Type*} (E : DiscreteEnsemble ι) (i : ι)
+    {β : X → ℝ}
+    (hβ : ContinuousOn β s) :
+    ContinuousOn (fun x => boltzmannWeight E (β x) i) s := by
+  unfold boltzmannWeight
+  fun_prop
+
+/-- Continuity of `bvForward`. -/
+@[fun_prop] theorem continuous_bv_forward {k α f η : X → ℝ} (hk : Continuous k)
+    (hα : Continuous α)
+    (hf : Continuous f)
+    (hη : Continuous η) :
+    Continuous (fun x => bvForward (k x) (α x) (f x) (η x)) := by
+  unfold bvForward
+  fun_prop
+
+/-- Continuity at a point of `bvForward`. -/
+@[fun_prop] theorem continuous_at_bv_forward {k α f η : X → ℝ} (hk : ContinuousAt k x)
+    (hα : ContinuousAt α x)
+    (hf : ContinuousAt f x)
+    (hη : ContinuousAt η x) :
+    ContinuousAt (fun x => bvForward (k x) (α x) (f x) (η x)) x := by
+  unfold bvForward
+  fun_prop
+
+/-- Continuity on a set of `bvForward`. -/
+@[fun_prop] theorem continuous_on_bv_forward {k α f η : X → ℝ} (hk : ContinuousOn k s)
+    (hα : ContinuousOn α s)
+    (hf : ContinuousOn f s)
+    (hη : ContinuousOn η s) :
+    ContinuousOn (fun x => bvForward (k x) (α x) (f x) (η x)) s := by
+  unfold bvForward
+  fun_prop
+
+/-- Continuity of `bvReverse`. -/
+@[fun_prop] theorem continuous_bv_reverse {k α f η : X → ℝ} (hk : Continuous k)
+    (hα : Continuous α)
+    (hf : Continuous f)
+    (hη : Continuous η) :
+    Continuous (fun x => bvReverse (k x) (α x) (f x) (η x)) := by
+  unfold bvReverse
+  fun_prop
+
+/-- Continuity at a point of `bvReverse`. -/
+@[fun_prop] theorem continuous_at_bv_reverse {k α f η : X → ℝ} (hk : ContinuousAt k x)
+    (hα : ContinuousAt α x)
+    (hf : ContinuousAt f x)
+    (hη : ContinuousAt η x) :
+    ContinuousAt (fun x => bvReverse (k x) (α x) (f x) (η x)) x := by
+  unfold bvReverse
+  fun_prop
+
+/-- Continuity on a set of `bvReverse`. -/
+@[fun_prop] theorem continuous_on_bv_reverse {k α f η : X → ℝ} (hk : ContinuousOn k s)
+    (hα : ContinuousOn α s)
+    (hf : ContinuousOn f s)
+    (hη : ContinuousOn η s) :
+    ContinuousOn (fun x => bvReverse (k x) (α x) (f x) (η x)) s := by
+  unfold bvReverse
+  fun_prop
+
+/-- Continuity of `bvCurrent`. -/
+@[fun_prop] theorem continuous_bv_current {k α f η : X → ℝ} (hk : Continuous k)
+    (hα : Continuous α)
+    (hf : Continuous f)
+    (hη : Continuous η) :
+    Continuous (fun x => bvCurrent (k x) (α x) (f x) (η x)) := by
+  unfold bvCurrent
+  fun_prop
+
+/-- Continuity at a point of `bvCurrent`. -/
+@[fun_prop] theorem continuous_at_bv_current {k α f η : X → ℝ} (hk : ContinuousAt k x)
+    (hα : ContinuousAt α x)
+    (hf : ContinuousAt f x)
+    (hη : ContinuousAt η x) :
+    ContinuousAt (fun x => bvCurrent (k x) (α x) (f x) (η x)) x := by
+  unfold bvCurrent
+  fun_prop
+
+/-- Continuity on a set of `bvCurrent`. -/
+@[fun_prop] theorem continuous_on_bv_current {k α f η : X → ℝ} (hk : ContinuousOn k s)
+    (hα : ContinuousOn α s)
+    (hf : ContinuousOn f s)
+    (hη : ContinuousOn η s) :
+    ContinuousOn (fun x => bvCurrent (k x) (α x) (f x) (η x)) s := by
+  unfold bvCurrent
+  fun_prop
+
+/-- Continuity of `activatedRate` at fixed rt. -/
+@[fun_prop] theorem continuous_activated_rate_fixed_rt (rt : ℝ) {A g : X → ℝ}
+    (hA : Continuous A)
+    (hg : Continuous g) :
+    Continuous (fun x => activatedRate (A x) (g x) rt) := by
+  unfold activatedRate
+  fun_prop
+
+/-- Continuity at a point of `activatedRate` at fixed rt. -/
+@[fun_prop] theorem continuous_at_activated_rate_fixed_rt (rt : ℝ) {A g : X → ℝ}
+    (hA : ContinuousAt A x)
+    (hg : ContinuousAt g x) :
+    ContinuousAt (fun x => activatedRate (A x) (g x) rt) x := by
+  unfold activatedRate
+  fun_prop
+
+/-- Continuity on a set of `activatedRate` at fixed rt. -/
+@[fun_prop] theorem continuous_on_activated_rate_fixed_rt (rt : ℝ) {A g : X → ℝ}
+    (hA : ContinuousOn A s)
+    (hg : ContinuousOn g s) :
+    ContinuousOn (fun x => activatedRate (A x) (g x) rt) s := by
+  unfold activatedRate
+  fun_prop
+
+/-- Continuity of `activatedRate`. -/
+@[fun_prop] theorem continuous_activated_rate {A g rt : X → ℝ} (hA : Continuous A)
+    (hg : Continuous g)
+    (hrt : Continuous rt)
+    (h : ∀ x, rt x ≠ 0) :
+    Continuous (fun x => activatedRate (A x) (g x) (rt x)) := by
+  unfold activatedRate
+  fun_prop
+
+/-- Continuity at a point of `activatedRate`. -/
+@[fun_prop] theorem continuous_at_activated_rate {A g rt : X → ℝ} (hA : ContinuousAt A x)
+    (hg : ContinuousAt g x)
+    (hrt : ContinuousAt rt x)
+    (h : rt x ≠ 0) :
+    ContinuousAt (fun x => activatedRate (A x) (g x) (rt x)) x := by
+  unfold activatedRate
+  fun_prop
+
+/-- Continuity on a set of `activatedRate`. -/
+@[fun_prop] theorem continuous_on_activated_rate {A g rt : X → ℝ} (hA : ContinuousOn A s)
+    (hg : ContinuousOn g s)
+    (hrt : ContinuousOn rt s)
+    (h : ∀ x ∈ s, rt x ≠ 0) :
+    ContinuousOn (fun x => activatedRate (A x) (g x) (rt x)) s := by
+  unfold activatedRate
+  fun_prop
+
+/-- Continuity of `pressure` at fixed volume. -/
+@[fun_prop] theorem continuous_pressure_fixed_volume (a b R V : ℝ) {T : X → ℝ}
+    (hT : Continuous T) :
+    Continuous (fun x => pressure a b R (T x) V) := by
+  unfold pressure
+  fun_prop
+
+/-- Continuity at a point of `pressure` at fixed volume. -/
+@[fun_prop] theorem continuous_at_pressure_fixed_volume (a b R V : ℝ) {T : X → ℝ}
+    (hT : ContinuousAt T x) :
+    ContinuousAt (fun x => pressure a b R (T x) V) x := by
+  unfold pressure
+  fun_prop
+
+/-- Continuity on a set of `pressure` at fixed volume. -/
+@[fun_prop] theorem continuous_on_pressure_fixed_volume (a b R V : ℝ) {T : X → ℝ}
+    (hT : ContinuousOn T s) :
+    ContinuousOn (fun x => pressure a b R (T x) V) s := by
+  unfold pressure
+  fun_prop
+
+/-- Continuity of `pressure`. -/
+@[fun_prop] theorem continuous_pressure (a b R : ℝ) {T V : X → ℝ} (hT : Continuous T)
+    (hV : Continuous V)
+    (h : ∀ x, V x - b ≠ 0)
+    (hne : ∀ x, V x ≠ 0) :
+    Continuous (fun x => pressure a b R (T x) (V x)) := by
+  unfold pressure
+  have hs : ∀ x, V x ^ 2 ≠ 0 := fun y => pow_ne_zero _ (hne y)
+  fun_prop
+
+/-- Continuity of `pressure` when 0 < b < V. -/
+@[fun_prop] theorem continuous_pressure_of_lt
+    (a b R : ℝ) {T V : X → ℝ} (hT : Continuous T)
+    (hV : Continuous V)
+    (hb : 0 < b) (hv : ∀ x, b < V x) :
+    Continuous (fun x => pressure a b R (T x) (V x)) :=
+  continuous_pressure a b R hT hV
+    (fun y => sub_ne_zero.mpr (hv y).ne') (fun y => (hb.trans (hv y)).ne')
+
+/-- Continuity at a point of `pressure`. -/
+@[fun_prop] theorem continuous_at_pressure (a b R : ℝ) {T V : X → ℝ} (hT : ContinuousAt T x)
+    (hV : ContinuousAt V x)
+    (h : V x - b ≠ 0)
+    (hne : V x ≠ 0) :
+    ContinuousAt (fun x => pressure a b R (T x) (V x)) x := by
+  unfold pressure
+  have hs : V x ^ 2 ≠ 0 := pow_ne_zero _ hne
+  fun_prop
+
+/-- Continuity at a point of `pressure` when 0 < b < V. -/
+@[fun_prop] theorem continuous_at_pressure_of_lt
+    (a b R : ℝ) {T V : X → ℝ} (hT : ContinuousAt T x)
+    (hV : ContinuousAt V x)
+    (hb : 0 < b) (hv : b < V x) :
+    ContinuousAt (fun x => pressure a b R (T x) (V x)) x :=
+  continuous_at_pressure a b R hT hV
+    (sub_ne_zero.mpr (hv).ne') ((hb.trans (hv)).ne')
+
+/-- Continuity on a set of `pressure`. -/
+@[fun_prop] theorem continuous_on_pressure (a b R : ℝ) {T V : X → ℝ} (hT : ContinuousOn T s)
+    (hV : ContinuousOn V s)
+    (h : ∀ x ∈ s, V x - b ≠ 0)
+    (hne : ∀ x ∈ s, V x ≠ 0) :
+    ContinuousOn (fun x => pressure a b R (T x) (V x)) s := by
+  unfold pressure
+  have hs : ∀ x ∈ s, V x ^ 2 ≠ 0 := fun y hy => pow_ne_zero _ (hne y hy)
+  fun_prop
+
+/-- Continuity on a set of `pressure` when 0 < b < V. -/
+@[fun_prop] theorem continuous_on_pressure_of_lt
+    (a b R : ℝ) {T V : X → ℝ} (hT : ContinuousOn T s)
+    (hV : ContinuousOn V s)
+    (hb : 0 < b) (hv : ∀ x ∈ s, b < V x) :
+    ContinuousOn (fun x => pressure a b R (T x) (V x)) s :=
+  continuous_on_pressure a b R hT hV
+    (fun y hy => sub_ne_zero.mpr (hv y hy).ne') (fun y hy => (hb.trans (hv y hy)).ne')
+
+/-- Continuity of `limitingCurrent` at fixed thickness. -/
+@[fun_prop] theorem continuous_limiting_current_fixed_thickness (n F δ : ℝ) {D cb : X → ℝ}
+    (hD : Continuous D)
+    (hcb : Continuous cb) :
+    Continuous (fun x => limitingCurrent n F (D x) δ (cb x)) := by
+  unfold limitingCurrent massTransfer
+  fun_prop
+
+/-- Continuity at a point of `limitingCurrent` at fixed thickness. -/
+@[fun_prop] theorem continuous_at_limiting_current_fixed_thickness (n F δ : ℝ) {D cb : X → ℝ}
+    (hD : ContinuousAt D x)
+    (hcb : ContinuousAt cb x) :
+    ContinuousAt (fun x => limitingCurrent n F (D x) δ (cb x)) x := by
+  unfold limitingCurrent massTransfer
+  fun_prop
+
+/-- Continuity on a set of `limitingCurrent` at fixed thickness. -/
+@[fun_prop] theorem continuous_on_limiting_current_fixed_thickness (n F δ : ℝ) {D cb : X → ℝ}
+    (hD : ContinuousOn D s)
+    (hcb : ContinuousOn cb s) :
+    ContinuousOn (fun x => limitingCurrent n F (D x) δ (cb x)) s := by
+  unfold limitingCurrent massTransfer
+  fun_prop
+
+/-- Continuity of `limitingCurrent`. -/
+@[fun_prop] theorem continuous_limiting_current (n F : ℝ) {D δ cb : X → ℝ} (hD : Continuous D)
+    (hδ : Continuous δ)
+    (hcb : Continuous cb)
+    (h : ∀ x, δ x ≠ 0) :
+    Continuous (fun x => limitingCurrent n F (D x) (δ x) (cb x)) := by
+  unfold limitingCurrent massTransfer
+  fun_prop
+
+/-- Continuity at a point of `limitingCurrent`. -/
+@[fun_prop] theorem continuous_at_limiting_current (n F : ℝ) {D δ cb : X → ℝ}
+    (hD : ContinuousAt D x)
+    (hδ : ContinuousAt δ x)
+    (hcb : ContinuousAt cb x)
+    (h : δ x ≠ 0) :
+    ContinuousAt (fun x => limitingCurrent n F (D x) (δ x) (cb x)) x := by
+  unfold limitingCurrent massTransfer
+  fun_prop
+
+/-- Continuity on a set of `limitingCurrent`. -/
+@[fun_prop] theorem continuous_on_limiting_current (n F : ℝ) {D δ cb : X → ℝ}
+    (hD : ContinuousOn D s)
+    (hδ : ContinuousOn δ s)
+    (hcb : ContinuousOn cb s)
+    (h : ∀ x ∈ s, δ x ≠ 0) :
+    ContinuousOn (fun x => limitingCurrent n F (D x) (δ x) (cb x)) s := by
+  unfold limitingCurrent massTransfer
+  fun_prop
+
+end Continuity
+
+end Chemlib.Meta.FunProp
