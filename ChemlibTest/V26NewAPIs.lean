@@ -39,6 +39,17 @@ example {M E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [LinearFluxLaw 
 
 open Kinetics Kinetics.ReversibleInterface
 
+noncomputable section
+
+example : StoichiometricSystem (StoichiometricSystem.KineticStoich (Fin 3) (Fin 2) (Fin 1))
+    (Fin 3) (Fin 1) := inferInstance
+example : LinearTransportLaw LinearTransportLaw.FickSlab := inferInstance
+example : LinearFluxLaw (LinearFluxLaw.OnsagerLinearFlux 2)
+    (Thermodynamics.EntropyProduction.Force 2) := inferInstance
+example : ReversibleInterface ButlerVolmer ℝ := inferInstance
+
+end
+
 example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X) (hx : x ∈ domain m) :
     netFlux m x = 0 ↔ affinity m x = 0 :=
   netFlux_eq_zero_iff m x hx

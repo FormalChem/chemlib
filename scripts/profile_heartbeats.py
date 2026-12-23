@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Profile built Lean sources sequentially from the repository root.
 
-Lean 4.36 reports raw allocations in Elab.command traces. A command may
+Lean 4.36 reports heartbeat counts in Elab.command traces. A command may
 generate multiple declarations, so its peak is a conservative estimate for
 an individual declaration. Nested commands overlap and must not be summed.
 """
@@ -68,7 +68,8 @@ def select_files(args):
         raw = subprocess.check_output(["git", "diff", "--name-only", "-z", "--diff-filter=ACMR",
                                        "--end-of-options", f"{args.git_diff}...HEAD", "--",
                                        "Chemlib/*.lean"])
-        files = [os.fsdecode(name) for name in raw.split(b"\0") if name]
+        files = [os.fsdecode(name) for name in raw.split(b"\0") if name
+                 and name != b"Chemlib.lean" and not name.endswith(b"/All.lean")]
     if not files and args.sample:
         files = SAMPLE
     paths = list(dict.fromkeys(map(Path, files or [])))

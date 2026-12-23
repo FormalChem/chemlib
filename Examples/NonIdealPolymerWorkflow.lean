@@ -27,9 +27,11 @@ example {c : ℝ} (_hc : 0 < c) :
 
 -- Check local mixing stability and the sign of the first nonideal correction.
 example {c : ℝ} (hχ : m.χ < 1 / 2)
+    (hφ0 : 0 < m.vBar * c) (hφ1 : m.vBar * c < 1)
     (h : m.χ < chiSpinodal (chainSites m) (m.vBar * c)) :
-    0 < fhDeriv2 (chainSites m) m.χ (m.vBar * c) ∧ 0 < secondVirial m :=
-  ⟨fhDeriv2_pos_iff.mpr h, (secondVirial_pos_iff m).mpr hχ⟩
+    0 < fhDeriv2 (chainSites m) m.χ (m.vBar * c) ∧ 0 < secondVirial m := by
+  have _hφ : m.vBar * c ∈ Set.Ioo (0 : ℝ) 1 := ⟨hφ0, hφ1⟩
+  exact ⟨fhDeriv2_pos_iff.mpr h, (secondVirial_pos_iff m).mpr hχ⟩
 
 -- A positive calibration factor converts the virial coefficient to segment excluded volume.
 example (kT b a : ℝ) (ht : 0 < kT) (hb : 0 < b) (ha : 0 < a) (hχ : m.χ < 1 / 2) :

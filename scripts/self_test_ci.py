@@ -909,6 +909,11 @@ def performance_checks():
     assert perf.parse_profile(traces, timing) == (217.265, 0.0025)
     rejects("missing Lean", perf.parse_profile, "", timing)
     rejects("invalid Elab.command", perf.parse_profile, traces.replace("217265", "?"), timing)
+    diff = b"Chemlib.lean\0Chemlib/Foundations/All.lean\0Chemlib/Meta/Attributes.lean\0"
+    with patch.object(perf.subprocess, "check_output", return_value=diff), \
+            patch.object(perf, "measure", return_value=(1, 1, 0.1)) as measure, patch("builtins.print"):
+        assert perf.main(["--git-diff", "main"]) == 0
+        measure.assert_called_once_with(Path("Chemlib/Meta/Attributes.lean"))
     limits = perf.budgets(Path("catalog/perf_budgets.json"))
     wall, peak = limits["max_wall_seconds"], limits["max_decl_heartbeats"]
     args = ["--files", perf.SAMPLE[0], "--fail-on-regression"]
