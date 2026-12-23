@@ -7,7 +7,7 @@
 双盲语义审查。它构建于 `mathlib` 之上，向下不依赖任何其他库，在 Lean 生态中与 `mathlib4`、
 `batteries`、`physlib` 处于同一层次：一个下游可直接 `import` 并信赖的基础库。
 
-[API 文档](https://formalchem.github.io/chemlib/) · [FormalChem 门户](https://formalchem.github.io/) · [更新日志](CHANGELOG.md) · [English](README.md) · Apache-2.0 · Lean 4.36.0
+[API 文档](https://formalchem.github.io/chemlib/) · [Blueprint 与依赖图](blueprint/README.md) · [在线 Blueprint](https://formalchem.github.io/chemlib/blueprint/) · [FormalChem 门户](https://formalchem.github.io/) · [更新日志](CHANGELOG.md) · [English](README.md) · Apache-2.0 · Lean 4.36.0
 
 ## 安装与快速开始
 

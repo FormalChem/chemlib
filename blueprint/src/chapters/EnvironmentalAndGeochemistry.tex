@@ -1,0 +1,90 @@
+% Generated from chemlib metadata; domain: EnvironmentalAndGeochemistry
+\chapter{EnvironmentalAndGeochemistry}
+
+\section{Dimensionally typed Darcy, seepage, retardation, optical-depth, and barometric-scale laws}
+\label{Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental}
+\lean{Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.darcyFlux_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Logarithmic radiative forcing by greenhouse gases}
+\label{Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing}
+\lean{Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.BoltzmannGibbs}
+\proves{Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio}
+\noindent\textit{Primary literature:} Myhre, Highwood, Shine and Stuber, Geophys. Res. Lett. 25 (1998), 2715-2718; Pierrehumbert, Principles of Planetary Climate (2010).\par
+
+\section{Clapeyron equation for phase boundaries}
+\label{Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron}
+\lean{Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.PhaseCoexistence}
+\proves{Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
+
+\section{Two-endmember isotope mass balance}
+\label{Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing}
+\lean{Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Stoichiometry,Chemlib.Meta.SimpSets}
+\proves{Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.delta_mixture_exact}
+\noindent\textit{Primary literature:} Faure, Principles of Isotope Geology, 2nd ed. (1986), Ch. 5.\par
+
+\section{Darcy's law and one-dimensional groundwater flow}
+\label{Chemlib.EnvironmentalAndGeochemistry.DarcyFlow}
+\lean{Chemlib.EnvironmentalAndGeochemistry.DarcyFlow}
+\leanok
+\uses{Chemlib.ChemicalEngineering.HagenPoiseuille,Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental}
+\proves{Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow}
+\noindent\textit{Primary literature:} H. Darcy, Les Fontaines Publiques de la Ville de Dijon (1856); J. Bear, Dynamics of Fluids in Porous Media (1972)\par
+
+\section{Solubility product and common-ion precipitation}
+\label{Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct}
+\lean{Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct}
+\leanok
+\uses{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation,Chemlib.Kinetics.MassAction}
+\proves{Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility}
+\noindent\textit{Primary literature:} Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.\par
+
+\section{Metal-ligand speciation and conditional formation constants}
+\label{Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation}
+\lean{Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation}
+\leanok
+\uses{Chemlib.AnalyticalChemistry.AcidBase}
+\proves{Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.fraction_eq_alpha}
+\noindent\textit{Primary literature:} Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.\par
+
+\section{Retardation of contaminants in advective-dispersive transport}
+\label{Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport}
+\lean{Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport}
+\leanok
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.EnvironmentalAndGeochemistry.DarcyFlow,Chemlib.Foundations.Premises}
+\proves{Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE}
+\noindent\textit{Primary literature:} C. W. Fetter, Contaminant Hydrogeology, 2nd ed. (1999), Ch. 5\par
+
+\section{Equilibrium fugacity partitioning among environmental compartments}
+\label{Chemlib.EnvironmentalAndGeochemistry.FugacityModel}
+\lean{Chemlib.EnvironmentalAndGeochemistry.FugacityModel}
+\leanok
+\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\proves{Chemlib.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity}
+\noindent\textit{Primary literature:} D. Mackay, *Multimedia Environmental Models: The Fugacity Approach*, 2nd ed. (2001), Ch. 3.\par
+
+\section{Bioaccumulation and biomagnification factors}
+\label{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation}
+\lean{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation}
+\leanok
+\uses{Chemlib.EnvironmentalAndGeochemistry.FugacityModel}
+\proves{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state}
+\noindent\textit{Primary literature:} Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry, 2nd ed. (2003), Wiley, Ch. 16.\par
+
+\section{Surface complexation and pH-dependent surface charge}
+\label{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation}
+\lean{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation}
+\leanok
+\uses{Chemlib.Electrochemistry.GouyChapman,Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation}
+\proves{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula}
+\noindent\textit{Primary literature:} Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide (1990), Wiley, Ch. 3.\par

@@ -1,0 +1,97 @@
+% Generated from chemlib metadata; domain: Foundations
+\chapter{Foundations}
+
+\section{SI quantities, dimensions and defining constants}
+\label{Chemlib.Foundations.Units}
+\lean{Chemlib.Foundations.Units}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Attributes}
+\proves{Chemlib.Foundations.Units.gasConstant_value_eq}
+\noindent\textit{Primary literature:} BIPM, The International System of Units (SI), 9th ed. (2019).\par
+
+\section{Dimensionally typed restatements of core physical laws}
+\label{Chemlib.Foundations.DimensionalLaws}
+\lean{Chemlib.Foundations.DimensionalLaws}
+\leanok
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Kinetics.FirstOrderRateLaws,Chemlib.SurfaceAndCatalysis.EyringTST,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ClapeyronEquation,Chemlib.Thermodynamics.VanDerWaals,Chemlib.Thermodynamics.VanTHoffEquation}
+\proves{Chemlib.Foundations.DimensionalLaws.idealGas_iff}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); BIPM, The International System of Units (SI), 9th ed. (2019).\par
+
+\section{Unit scaling homomorphisms and chemical unit systems}
+\label{Chemlib.Foundations.UnitSystems}
+\lean{Chemlib.Foundations.UnitSystems}
+\leanok
+\uses{Chemlib.Foundations.Units,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Foundations.UnitSystems.toUnits_mul}
+\noindent\textit{Primary literature:} BIPM, The International System of Units (SI), 9th ed. (2019).\par
+
+\section{Dimensionally typed fundamental chemistry laws}
+\label{Chemlib.Foundations.DimensionalChemistry}
+\lean{Chemlib.Foundations.DimensionalChemistry}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Foundations.DimensionalChemistry.michaelisMenten_toUnits}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Finitely generated cone closure, matrix Farkas, Gordan and Stiemke alternatives}
+\label{Chemlib.Foundations.Farkas}
+\lean{Chemlib.Foundations.Farkas}
+\leanok
+\proves{Chemlib.Foundations.Farkas.farkas_eq}
+\noindent\textit{Primary literature:} Schrijver, Theory of Linear and Integer Programming (1986), Ch. 7.\par
+
+\section{Stoichiometric matrices, element/charge balance and open-system conservation}
+\label{Chemlib.Foundations.Stoichiometry}
+\lean{Chemlib.Foundations.Stoichiometry}
+\leanok
+\proves{Chemlib.Foundations.Stoichiometry.elementBalanced_iff_mul_eq_zero}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2.\par
+
+\section{Motzkin transposition theorem and strict polyhedral alternatives}
+\label{Chemlib.Foundations.MotzkinTransposition}
+\lean{Chemlib.Foundations.MotzkinTransposition}
+\leanok
+\uses{Chemlib.Foundations.Farkas}
+\proves{Chemlib.Foundations.MotzkinTransposition.motzkin_transposition}
+\noindent\textit{Primary literature:} Schrijver, Theory of Linear and Integer Programming (1986), Ch. 7.\par
+
+\section{Jensen inequality and convexity of thermodynamic potentials}
+\label{Chemlib.Foundations.JensenConvexity}
+\lean{Chemlib.Foundations.JensenConvexity}
+\leanok
+\proves{Chemlib.Foundations.JensenConvexity.jensen}
+\noindent\textit{Primary literature:} Rockafellar, Convex Analysis (1970), Ch. 1; Boyd and Vandenberghe, Convex Optimization (2004).\par
+
+\section{Finite-height lattice fixed-point iteration and chemical closure operators}
+\label{Chemlib.Foundations.LatticeClosureIteration}
+\lean{Chemlib.Foundations.LatticeClosureIteration}
+\leanok
+\uses{Chemlib.Kinetics.Network}
+\proves{Chemlib.Foundations.LatticeClosureIteration.iterate_bot_eq_lfp}
+\noindent\textit{Primary literature:} Birkhoff, Lattice Theory, 3rd ed. (1967); Davey and Priestley, Introduction to Lattices and Order, 2nd ed. (2002).\par
+
+\section{Courant-Fischer min-max principle and eigenvalue interlacing}
+\label{Chemlib.Foundations.CourantFischer}
+\lean{Chemlib.Foundations.CourantFischer}
+\leanok
+\proves{Chemlib.Foundations.CourantFischer.courant_fischer_min_max}
+\noindent\textit{Primary literature:} Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Chapter 4.\par
+
+\section{Matrix-tree theorem and spanning-tree enumeration}
+\label{Chemlib.Foundations.MatrixTree}
+\lean{Chemlib.Foundations.MatrixTree}
+\leanok
+\proves{Chemlib.Foundations.MatrixTree.principal_cofactor_eq_treeCount}
+\noindent\textit{Primary literature:} N. Biggs, Algebraic Graph Theory, 2nd ed., Ch. 6 (1993).\par
+
+\section{Perron-Frobenius theorem for nonnegative matrices}
+\label{Chemlib.Foundations.PerronFrobenius}
+\lean{Chemlib.Foundations.PerronFrobenius}
+\leanok
+\proves{Chemlib.Foundations.PerronFrobenius.exists_perron}
+\noindent\textit{Primary literature:} Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Ch. 8; Berman and Plemmons, Nonnegative Matrices in the Mathematical Sciences (1994).\par
+
+\section{Premises}
+\label{Chemlib.Foundations.Premises}
+\lean{Chemlib.Foundations.Premises}
+\leanok

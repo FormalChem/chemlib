@@ -1,0 +1,106 @@
+% Generated from chemlib metadata; domain: ChemicalEngineering
+\chapter{ChemicalEngineering}
+
+\section{Dimensionally typed Fick, Peclet, Poiseuille, residence-time, and Sherwood laws}
+\label{Chemlib.ChemicalEngineering.DimensionalTransport}
+\lean{Chemlib.ChemicalEngineering.DimensionalTransport}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.ChemicalEngineering.DimensionalTransport.fickFlux_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Ideal reactor space times and Semenov steady states}
+\label{Chemlib.ChemicalEngineering.Reactors}
+\lean{Chemlib.ChemicalEngineering.Reactors}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass}
+\proves{Chemlib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR}
+\noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).\par
+
+\section{Internal effectiveness factors for porous catalysts}
+\label{Chemlib.ChemicalEngineering.Transport}
+\lean{Chemlib.ChemicalEngineering.Transport}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.ChemicalEngineering.Transport.etaSphere_eq_frac}
+\noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).\par
+
+\section{Logarithmic mean temperature difference bounds, monotonicity and exchanger area identities}
+\label{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
+\lean{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean}
+\noindent\textit{Primary literature:} Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Ch. 11.\par
+
+\section{Effectiveness-NTU relations for heat exchangers}
+\label{Chemlib.ChemicalEngineering.EffectivenessNTU}
+\lean{Chemlib.ChemicalEngineering.EffectivenessNTU}
+\leanok
+\uses{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
+\proves{Chemlib.ChemicalEngineering.EffectivenessNTU.counter_of_balances}
+\noindent\textit{Primary literature:} Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Ch. 11.\par
+
+\section{Optimal time in consecutive first-order reactions}
+\label{Chemlib.ChemicalEngineering.ConsecutiveReactions}
+\lean{Chemlib.ChemicalEngineering.ConsecutiveReactions}
+\leanok
+\uses{Chemlib.Dynamics.Flow}
+\proves{Chemlib.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal}
+\noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8\par
+
+\section{Equilibrium conversion for reversible reactions}
+\label{Chemlib.ChemicalEngineering.EquilibriumConversion}
+\lean{Chemlib.ChemicalEngineering.EquilibriumConversion}
+\leanok
+\uses{Chemlib.ChemicalEngineering.Reactors,Chemlib.Foundations.Premises,Chemlib.Thermodynamics.LegendreStability}
+\proves{Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq}
+\noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.\par
+
+\section{Hagen-Poiseuille flow in a circular tube}
+\label{Chemlib.ChemicalEngineering.HagenPoiseuille}
+\lean{Chemlib.ChemicalEngineering.HagenPoiseuille}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille}
+\noindent\textit{Primary literature:} G. Hagen (1839); J. L. M. Poiseuille (1840); Bird, Stewart, and Lightfoot, Transport Phenomena, 2nd ed. (2002), Ch. 2\par
+
+\section{Fick's law and steady one-dimensional diffusion}
+\label{Chemlib.ChemicalEngineering.FickDiffusion}
+\lean{Chemlib.ChemicalEngineering.FickDiffusion}
+\leanok
+\uses{Chemlib.ChemicalEngineering.Transport,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential}
+\proves{Chemlib.ChemicalEngineering.FickDiffusion.concentration_eq_affine}
+\noindent\textit{Primary literature:} Cussler, Diffusion: Mass Transfer in Fluid Systems, 3rd ed. (2009), Ch. 2.\par
+
+\section{Henry's law and phase distribution coefficients}
+\label{Chemlib.ChemicalEngineering.HenryLaw}
+\lean{Chemlib.ChemicalEngineering.HenryLaw}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.GibbsDuhem}
+\proves{Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity}
+\noindent\textit{Primary literature:} Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch. 2.\par
+
+\section{Conversion, yield and selectivity relations}
+\label{Chemlib.ChemicalEngineering.ConversionSelectivity}
+\lean{Chemlib.ChemicalEngineering.ConversionSelectivity}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry}
+\proves{Chemlib.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity}
+\noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8\par
+
+\section{Bubble and dew points of ideal mixtures}
+\label{Chemlib.ChemicalEngineering.BubbleDewPoint}
+\lean{Chemlib.ChemicalEngineering.BubbleDewPoint}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.EquationOfStateClass}
+\proves{Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_equation}
+\noindent\textit{Primary literature:} Seader, Henley and Roper, Separation Process Principles, Ch. 4.\par
+
+\section{Rachford-Rice flash equation}
+\label{Chemlib.ChemicalEngineering.FlashCalculation}
+\lean{Chemlib.ChemicalEngineering.FlashCalculation}
+\leanok
+\uses{Chemlib.ChemicalEngineering.BubbleDewPoint,Chemlib.Foundations.Premises,Chemlib.Thermodynamics.EquationOfStateClass}
+\proves{Chemlib.ChemicalEngineering.FlashCalculation.unique_interior_root_iff}
+\noindent\textit{Primary literature:} Seader, Henley and Roper, Separation Process Principles, 3rd ed. (2011), Ch. 4, section 4.4.\par

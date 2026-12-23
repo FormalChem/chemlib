@@ -1,0 +1,97 @@
+% Generated from chemlib metadata; domain: PolymerAndSoftMatter
+\chapter{PolymerAndSoftMatter}
+
+\section{Dimensionally typed entropic spring, osmotic, capillary, Rouse-time, and viscous-stress laws}
+\label{Chemlib.PolymerAndSoftMatter.DimensionalPolymer}
+\lean{Chemlib.PolymerAndSoftMatter.DimensionalPolymer}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Flory–Huggins polymer solution mixing free energy, spinodal curve and critical consolute point}
+\label{Chemlib.PolymerAndSoftMatter.FloryHuggins}
+\lean{Chemlib.PolymerAndSoftMatter.FloryHuggins}
+\leanok
+\uses{Chemlib.Foundations.JensenConvexity,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.EquationOfStateInterface}
+\proves{Chemlib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff}
+\noindent\textit{Primary literature:} Flory, Principles of Polymer Chemistry (1953), Ch. XII-XIII.\par
+
+\section{Carothers equation, Schulz–Flory dispersity and Flory–Stockmayer gelation threshold}
+\label{Chemlib.PolymerAndSoftMatter.StepGrowth}
+\lean{Chemlib.PolymerAndSoftMatter.StepGrowth}
+\leanok
+\proves{Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq}
+\noindent\textit{Primary literature:} FormalChem semantic audit, SA-M3-StepGrowth-v1.\par
+
+\section{Einstein relation, Stokes-Einstein diffusivity and 3D mean-square displacement}
+\label{Chemlib.PolymerAndSoftMatter.StokesEinstein}
+\lean{Chemlib.PolymerAndSoftMatter.StokesEinstein}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.Equipartition,Chemlib.StatisticalMechanics.RandomWalkDiffusion}
+\proves{Chemlib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein}
+\noindent\textit{Primary literature:} Einstein, Ann. Phys. 322 (1905), 549-560; Rubinstein and Colby, Polymer Physics (2003), Ch. 2.\par
+
+\section{Osmotic pressure and second virial coefficient of polymer solutions}
+\label{Chemlib.PolymerAndSoftMatter.OsmoticVirial}
+\lean{Chemlib.PolymerAndSoftMatter.OsmoticVirial}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.PolymerAndSoftMatter.FloryHuggins,Chemlib.Thermodynamics.EquationOfStateInterface}
+\proves{Chemlib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial}
+\noindent\textit{Primary literature:} P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.\par
+
+\section{Smoluchowski coagulation of Brownian particles}
+\label{Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation}
+\lean{Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.PolymerAndSoftMatter.StokesEinstein}
+\proves{Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique}
+\noindent\textit{Primary literature:} M. von Smoluchowski, Z. Phys. Chem. 92 (1917), 129-168.\par
+
+\section{Young equation and capillary pressure}
+\label{Chemlib.PolymerAndSoftMatter.WettingCapillarity}
+\lean{Chemlib.PolymerAndSoftMatter.WettingCapillarity}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Thermodynamics.LegendreStability}
+\proves{Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin}
+\noindent\textit{Primary literature:} de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting Phenomena (2004), Ch. 2.\par
+
+\section{Freely jointed chain statistics}
+\label{Chemlib.PolymerAndSoftMatter.FreelyJointedChain}
+\lean{Chemlib.PolymerAndSoftMatter.FreelyJointedChain}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.PolymerAndSoftMatter.FreelyJointedChain.joint_gaussian_limit}
+\noindent\textit{Primary literature:} M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.\par
+
+\section{Entropic elasticity of a Gaussian chain}
+\label{Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
+\lean{Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.PolymerAndSoftMatter.FreelyJointedChain,Chemlib.StatisticalMechanics.BoltzmannGibbs}
+\proves{Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_eq}
+\noindent\textit{Primary literature:} M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.\par
+
+\section{Radius of gyration of an ideal chain}
+\label{Chemlib.PolymerAndSoftMatter.RadiusOfGyration}
+\lean{Chemlib.PolymerAndSoftMatter.RadiusOfGyration}
+\leanok
+\uses{Chemlib.PolymerAndSoftMatter.FreelyJointedChain}
+\proves{Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq}
+\noindent\textit{Primary literature:} Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2.\par
+
+\section{Rouse model of unentangled polymer dynamics}
+\label{Chemlib.PolymerAndSoftMatter.RouseDynamics}
+\lean{Chemlib.PolymerAndSoftMatter.RouseDynamics}
+\leanok
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
+\proves{Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit}
+\noindent\textit{Primary literature:} P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280; M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 8\par
+
+\section{Flory exponent from excluded-volume balance}
+\label{Chemlib.PolymerAndSoftMatter.FloryExponent}
+\lean{Chemlib.PolymerAndSoftMatter.FloryExponent}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
+\proves{Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three}
+\noindent\textit{Primary literature:} de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch. I.\par

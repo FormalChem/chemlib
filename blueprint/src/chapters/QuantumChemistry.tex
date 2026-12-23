@@ -1,0 +1,119 @@
+% Generated from chemlib metadata; domain: QuantumChemistry
+\chapter{QuantumChemistry}
+
+\section{Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem}
+\label{Chemlib.QuantumChemistry.VariationalPrinciple}
+\lean{Chemlib.QuantumChemistry.VariationalPrinciple}
+\leanok
+\proves{Chemlib.QuantumChemistry.VariationalPrinciple.rayleigh_ge_groundEnergy}
+\noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2.\par
+
+\section{Pauli spin-half algebra, coordinate-axis spectra, and Bloch sphere surjection}
+\label{Chemlib.QuantumChemistry.SpinHalf}
+\lean{Chemlib.QuantumChemistry.SpinHalf}
+\leanok
+\proves{Chemlib.QuantumChemistry.SpinHalf.spin_half_spectrum}
+\noindent\textit{Primary literature:} Sakurai, Modern Quantum Mechanics (1994), Ch. 3; Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011).\par
+
+\section{Kramers degeneracy from time-reversal symmetry}
+\label{Chemlib.QuantumChemistry.KramersDegeneracy}
+\lean{Chemlib.QuantumChemistry.KramersDegeneracy}
+\leanok
+\uses{Chemlib.QuantumChemistry.SpinHalf}
+\proves{Chemlib.QuantumChemistry.KramersDegeneracy.kramers_degeneracy}
+\noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W16-KramersDegeneracy-v2.\par
+
+\section{Laplace expansion and cofactor identities for determinants}
+\label{Chemlib.QuantumChemistry.DeterminantExpansion}
+\lean{Chemlib.QuantumChemistry.DeterminantExpansion}
+\leanok
+\proves{Chemlib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_antisymmetry}
+\noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2; Horn and Johnson, Matrix Analysis, 2nd ed. (2013).\par
+
+\section{Angular momentum algebra and ladder operators}
+\label{Chemlib.QuantumChemistry.AngularMomentum}
+\lean{Chemlib.QuantumChemistry.AngularMomentum}
+\leanok
+\uses{Chemlib.QuantumChemistry.SpinHalf}
+\proves{Chemlib.QuantumChemistry.AngularMomentum.irreducible_ladder_basis}
+\noindent\textit{Primary literature:} Sakurai, Modern Quantum Mechanics (1994), Ch. 3; Griffiths, Introduction to Quantum Mechanics, 2nd ed. (2005).\par
+
+\section{Slater determinants and antisymmetry of many-electron states}
+\label{Chemlib.QuantumChemistry.SlaterDeterminant}
+\lean{Chemlib.QuantumChemistry.SlaterDeterminant}
+\leanok
+\uses{Chemlib.QuantumChemistry.DeterminantExpansion,Chemlib.QuantumChemistry.SpinHalf}
+\proves{Chemlib.QuantumChemistry.SlaterDeterminant.zero_iff_dependent}
+\noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2.\par
+
+\section{Brillouin theorem for the Hartree-Fock reference}
+\label{Chemlib.QuantumChemistry.BrillouinTheorem}
+\lean{Chemlib.QuantumChemistry.BrillouinTheorem}
+\leanok
+\uses{Chemlib.QuantumChemistry.SlaterDeterminant}
+\proves{Chemlib.QuantumChemistry.BrillouinTheorem.brillouin}
+\noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 3.\par
+
+\section{Nondegenerate Rayleigh-Schrodinger perturbation series}
+\label{Chemlib.QuantumChemistry.PerturbationSeries}
+\lean{Chemlib.QuantumChemistry.PerturbationSeries}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.AngularMomentum}
+\proves{Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.second_order}
+\noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.\par
+
+\section{Gaussian product theorem and Boys integral evaluation}
+\label{Chemlib.QuantumChemistry.GaussianIntegrals}
+\lean{Chemlib.QuantumChemistry.GaussianIntegrals}
+\leanok
+\uses{Chemlib.QuantumChemistry.SlaterDeterminant}
+\proves{Chemlib.QuantumChemistry.GaussianIntegrals.gaussian_product_3D}
+\noindent\textit{Primary literature:} Boys, Proc. R. Soc. A 200 (1950), 542-554; Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 3.\par
+
+\section{Clebsch-Gordan series and addition of angular momenta}
+\label{Chemlib.QuantumChemistry.ClebschGordan}
+\lean{Chemlib.QuantumChemistry.ClebschGordan}
+\leanok
+\uses{Chemlib.QuantumChemistry.AngularMomentum}
+\proves{Chemlib.QuantumChemistry.ClebschGordan.tensor_product_decomposition}
+\noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3\par
+
+\section{Spherical harmonic addition theorem and Unsold theorem}
+\label{Chemlib.QuantumChemistry.AdditionTheorem}
+\lean{Chemlib.QuantumChemistry.AdditionTheorem}
+\leanok
+\uses{Chemlib.QuantumChemistry.AngularMomentum}
+\proves{Chemlib.QuantumChemistry.AdditionTheorem.addition_theorem}
+\noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics\par
+
+\section{Degenerate perturbation theory and secular equations}
+\label{Chemlib.QuantumChemistry.DegeneratePerturbation}
+\lean{Chemlib.QuantumChemistry.DegeneratePerturbation}
+\leanok
+\uses{Chemlib.QuantumChemistry.PerturbationSeries}
+\proves{Chemlib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector}
+\noindent\textit{Primary literature:} Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6.\par
+
+\section{Hylleraas-Undheim-MacDonald interlacing theorem}
+\label{Chemlib.QuantumChemistry.HylleraasUndheimMacDonald}
+\lean{Chemlib.QuantumChemistry.HylleraasUndheimMacDonald}
+\leanok
+\uses{Chemlib.Foundations.CourantFischer,Chemlib.QuantumChemistry.PerturbationSeries}
+\proves{Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing}
+\noindent\textit{Primary literature:} MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical Review 43 (1933), 830-833.\par
+
+\section{Wigner-Eckart theorem for spherical tensor operators}
+\label{Chemlib.QuantumChemistry.WignerEckart}
+\lean{Chemlib.QuantumChemistry.WignerEckart}
+\leanok
+\uses{Chemlib.QuantumChemistry.ClebschGordan}
+\proves{Chemlib.QuantumChemistry.WignerEckart.wigner_eckart}
+\noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics\par
+
+\section{Finite-basis electronic-structure core bridging Slater, Brillouin, Gaussian, and perturbation modules}
+\label{Chemlib.QuantumChemistry.ElectronicStructureCore}
+\lean{Chemlib.QuantumChemistry.ElectronicStructureCore}
+\leanok
+\uses{Chemlib.QuantumChemistry.BrillouinTheorem,Chemlib.QuantumChemistry.GaussianIntegrals,Chemlib.QuantumChemistry.PerturbationSeries,Chemlib.QuantumChemistry.SlaterDeterminant}
+\proves{Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block}
+\noindent\textit{Primary literature:} A. Szabo and N. S. Ostlund, Modern Quantum Chemistry (Dover, 1996)\par

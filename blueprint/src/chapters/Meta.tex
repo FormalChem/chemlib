@@ -1,0 +1,76 @@
+% Generated from chemlib metadata; domain: Meta
+\chapter{Meta}
+
+\section{Formalization metadata and proof status}
+\label{Chemlib.Meta.Status}
+\lean{Chemlib.Meta.Status}
+\leanok
+\proves{Chemlib.Meta.isDeclaredStandardProved_iff}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 documentation.\par
+
+\section{Dimension simplification attributes}
+\label{Chemlib.Meta.Attributes}
+\lean{Chemlib.Meta.Attributes}
+\leanok
+\uses{Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Meta.Attributes.dim_add_sub_cancel}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 documentation.\par
+
+\section{Positivity of quantities and chemical expressions}
+\label{Chemlib.Meta.Positivity}
+\lean{Chemlib.Meta.Positivity}
+\leanok
+\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Electrochemistry.NernstEquation,Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport,Chemlib.Foundations.DimensionalLaws,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.ArrheniusLaw,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.StatisticalMechanics.FinsetEnsemble,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
+\proves{Chemlib.Meta.Positivity.quantity_exp_pos_by_positivity}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.\par
+
+\section{Opt-in domain automation entrypoint and chemlib\_auto tactic}
+\label{Chemlib.Meta.Automation}
+\lean{Chemlib.Meta.Automation}
+\leanok
+\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.DimensionalLaws,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.Attributes,Chemlib.Meta.FunProp,Chemlib.Meta.Positivity,Chemlib.Meta.Tactics,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
+\proves{Chemlib.Meta.Automation.activatedArrhenius_mono}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.\par
+
+\section{Domain-free dimensional and simplification tactics}
+\label{Chemlib.Meta.Tactics}
+\lean{Chemlib.Meta.Tactics}
+\leanok
+\uses{Chemlib.Foundations.Units,Chemlib.Meta.Attributes}
+\proves{Chemlib.Meta.Tactics.pressure_mul_volume_dimension}
+\noindent\textit{Primary literature:} BIPM, The International System of Units (SI), 9th edition (2019)\par
+
+\section{Continuity and differentiability rules for chemical laws}
+\label{Chemlib.Meta.FunProp}
+\lean{Chemlib.Meta.FunProp}
+\leanok
+\uses{Chemlib.Meta.FunPropContinuity,Chemlib.Meta.FunPropDifferentiability}
+\proves{Chemlib.Meta.FunProp.continuous_at_arrhenius_current}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 tactic documentation.\par
+
+\section{Continuity fun\_prop rules for chemical laws}
+\label{Chemlib.Meta.FunPropContinuity}
+\lean{Chemlib.Meta.FunPropContinuity}
+\leanok
+\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Kinetics.ArrheniusLaw,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.VanDerWaals}
+\proves{Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun\_prop documentation.\par
+
+\section{Differentiability fun\_prop rules for chemical laws}
+\label{Chemlib.Meta.FunPropDifferentiability}
+\lean{Chemlib.Meta.FunPropDifferentiability}
+\leanok
+\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Kinetics.ArrheniusLaw,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.VanDerWaals}
+\proves{Chemlib.Meta.FunProp.differentiable_arrhenius_fixed_temperature}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun\_prop documentation.\par
+
+\section{DimEq}
+\label{Chemlib.Meta.DimEq}
+\lean{Chemlib.Meta.DimEq}
+\leanok
+\uses{Chemlib.Meta.SimpSets}
+
+\section{SimpSets}
+\label{Chemlib.Meta.SimpSets}
+\lean{Chemlib.Meta.SimpSets}
+\leanok

@@ -9,7 +9,7 @@ non-standard axioms, and covered by independent dual-blind semantic review. It i
 `mathlib` and depends on nothing below it, playing the role of `mathlib4`, `batteries`, and
 `physlib` in the Lean ecosystem: a foundation downstream projects can import and trust.
 
-[API documentation](https://formalchem.github.io/chemlib/) · [FormalChem portal](https://formalchem.github.io/) · [Changelog](CHANGELOG.md) · [中文](README.zh-CN.md) · Apache-2.0 · Lean 4.36.0
+[API documentation](https://formalchem.github.io/chemlib/) · [Blueprint & dependency graph](blueprint/README.md) · [Live Blueprint](https://formalchem.github.io/chemlib/blueprint/) · [FormalChem portal](https://formalchem.github.io/) · [Changelog](CHANGELOG.md) · [中文](README.zh-CN.md) · Apache-2.0 · Lean 4.36.0
 
 ## Installation and quick start
 

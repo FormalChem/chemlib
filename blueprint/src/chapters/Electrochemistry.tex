@@ -1,0 +1,176 @@
+% Generated from chemlib metadata; domain: Electrochemistry
+\chapter{Electrochemistry}
+
+\section{Dimensionally typed thermal voltage, Nernst slope, ohmic, power, and double-layer laws}
+\label{Chemlib.Electrochemistry.DimensionalElectrochemistry}
+\lean{Chemlib.Electrochemistry.DimensionalElectrochemistry}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Electrochemistry.DimensionalElectrochemistry.thermalVoltage_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.Main}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.Main}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger,Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds,Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+\proves{Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).\par
+
+\section{Butler–Volmer rates}
+\label{Chemlib.Electrochemistry.ButlerVolmer}
+\lean{Chemlib.Electrochemistry.ButlerVolmer}
+\leanok
+\uses{Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.TransitionStateTheory,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Electrochemistry.bvEyringCurrent_eq}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.\par
+
+\section{Diabatic Marcus electron-transfer barrier, inverted region and cross relation}
+\label{Chemlib.Electrochemistry.Marcus}
+\lean{Chemlib.Electrochemistry.Marcus}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Electrochemistry.Marcus.marcusBarrier_from_parabolas}
+\noindent\textit{Primary literature:} R. A. Marcus, Rev. Mod. Phys. 65 (1993), 599-610, Eqs. (5a,b), (9), (10).\par
+
+\section{Nernst equation, equilibrium constant relation and Gibbs temperature-pressure coefficients}
+\label{Chemlib.Electrochemistry.NernstEquation}
+\lean{Chemlib.Electrochemistry.NernstEquation}
+\leanok
+\uses{Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.OpenThermodynamics}
+\proves{Chemlib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 2; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Open-circuit voltage and entropy of electrochemical cells}
+\label{Chemlib.Electrochemistry.BatteryThermodynamics}
+\lean{Chemlib.Electrochemistry.BatteryThermodynamics}
+\leanok
+\uses{Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Tafel asymptotics of electrode kinetics}
+\label{Chemlib.Electrochemistry.TafelKinetics}
+\lean{Chemlib.Electrochemistry.TafelKinetics}
+\leanok
+\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.\par
+
+\section{Electrochemical potential and phase equilibria}
+\label{Chemlib.Electrochemistry.ElectrochemicalPotential}
+\lean{Chemlib.Electrochemistry.ElectrochemicalPotential}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential}
+\proves{Chemlib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Debye-Huckel activity coefficients and ionic strength}
+\label{Chemlib.Electrochemistry.DebyeHuckelActivity}
+\lean{Chemlib.Electrochemistry.DebyeHuckelActivity}
+\leanok
+\uses{Chemlib.ComputationalChemistry.ImplicitSolvationContinuum,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Electrochemistry.DebyeHuckelActivity.log_singleIonActivity}
+\noindent\textit{Primary literature:} P. Debye and E. Huckel, Zur Theorie der Elektrolyte, Phys. Z. 24 (1923), 185-206.\par
+
+\section{Gouy-Chapman diffuse layer and Grahame equation}
+\label{Chemlib.Electrochemistry.GouyChapman}
+\lean{Chemlib.Electrochemistry.GouyChapman}
+\leanok
+\uses{Chemlib.Electrochemistry.DebyeHuckelActivity,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.DimEq}
+\proves{Chemlib.Electrochemistry.GouyChapman.grahame}
+\noindent\textit{Primary literature:} G. Gouy, J. Phys. Theor. Appl. 9 (1910), 457-468; D. L. Chapman, Phil. Mag. 25 (1913), 475-481; Bard and Faulkner (2001), Ch. 13\par
+
+\section{Nernst-Planck transport and transport numbers}
+\label{Chemlib.Electrochemistry.NernstPlanck}
+\lean{Chemlib.Electrochemistry.NernstPlanck}
+\leanok
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Foundations.Premises}
+\proves{Chemlib.Electrochemistry.NernstPlanck.equilibrium_nernst}
+\noindent\textit{Primary literature:} J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed. (2004), Ch. 11; Bard and Faulkner (2001), Ch. 4\par
+
+\section{Diffusion-limited current and the mass-transfer coefficient}
+\label{Chemlib.Electrochemistry.LimitingCurrent}
+\lean{Chemlib.Electrochemistry.LimitingCurrent}
+\leanok
+\uses{Chemlib.Electrochemistry.NernstPlanck,Chemlib.Foundations.Premises}
+\proves{Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_eq}
+\noindent\textit{Primary literature:} A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 1 \& 4; Newman and Thomas-Alyea (2004), Ch. 11\par
+
+\section{Liquid junction potential and the Henderson approximation}
+\label{Chemlib.Electrochemistry.LiquidJunction}
+\lean{Chemlib.Electrochemistry.LiquidJunction}
+\leanok
+\uses{Chemlib.Electrochemistry.NernstPlanck,Chemlib.Foundations.Premises}
+\proves{Chemlib.Electrochemistry.LiquidJunction.potential_difference}
+\noindent\textit{Primary literature:} Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2.\par
+
+\section{Rotating disk electrode and the Levich equation}
+\label{Chemlib.Electrochemistry.RotatingDisk}
+\lean{Chemlib.Electrochemistry.RotatingDisk}
+\leanok
+\uses{Chemlib.ChemicalEngineering.Transport,Chemlib.Electrochemistry.LimitingCurrent}
+\proves{Chemlib.Electrochemistry.RotatingDisk.levich_plot}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9\par
+
+\section{Electrode interface kinetics core, linear-barrier Butler-Volmer, and Marcus parabolic reduction}
+\label{Chemlib.Electrochemistry.InterfaceKinetics}
+\lean{Chemlib.Electrochemistry.InterfaceKinetics}
+\leanok
+\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.Marcus,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Marcus, Rev. Mod. Phys. 65 (1993), 599-610.\par
+
+\section{AssumptionLedger}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+
+\section{ECModel}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.ECModel}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.ECModel}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
+
+\section{EvidenceBounds}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+
+\section{Foundations}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
+\leanok
+\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.SurfaceAndCatalysis.Simplex}
+
+\section{FrumkinModel}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+
+\section{MultistepModel}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+
+\section{NonUniqueness}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+
+\section{VHModel}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.VHModel}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.VHModel}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
+
+\section{VTModel}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}

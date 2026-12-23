@@ -1,0 +1,104 @@
+% Generated from chemlib metadata; domain: Biochemistry
+\chapter{Biochemistry}
+
+\section{Dimensionally typed proton-motive force, catalysis, osmosis, folding, and turnover laws}
+\label{Chemlib.Biochemistry.DimensionalBiochemistry}
+\lean{Chemlib.Biochemistry.DimensionalBiochemistry}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_pos}
+\noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
+
+\section{Reversible enzyme kinetics, detailed balance and the Haldane relation}
+\label{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics}
+\lean{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.OpenThermodynamics}
+\proves{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation}
+\noindent\textit{Primary literature:} Haldane, Enzymes (1930); Segel, Enzyme Kinetics (1975), Ch. 9.\par
+
+\section{Adenylate energy charge and thermodynamic coupling}
+\label{Chemlib.Biochemistry.EnergyChargeCoupling}
+\lean{Chemlib.Biochemistry.EnergyChargeCoupling}
+\leanok
+\proves{Chemlib.Biochemistry.EnergyChargeCoupling.composition_existsUnique}
+\noindent\textit{Primary literature:} Nelson and Cox, Lehninger Principles of Biochemistry, 7th ed., Ch. 13\par
+
+\section{Nucleic acid melting, nearest-neighbour additivity and hybridisation}
+\label{Chemlib.Biochemistry.NucleicAcidMelting}
+\lean{Chemlib.Biochemistry.NucleicAcidMelting}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq}
+\proves{Chemlib.Biochemistry.NucleicAcidMelting.halfHybridised_iff_reciprocal_temperature}
+\noindent\textit{Primary literature:} J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95 (1998), 1460-1465.\par
+
+\section{pH-rate profiles and active-site ionisation}
+\label{Chemlib.Biochemistry.PHRateProfile}
+\lean{Chemlib.Biochemistry.PHRateProfile}
+\leanok
+\uses{Chemlib.AnalyticalChemistry.AcidBase}
+\proves{Chemlib.Biochemistry.PHRateProfile.optimum_pH}
+\noindent\textit{Primary literature:} Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5\par
+
+\section{Binding polynomials, Adair equation and the Hill coefficient}
+\label{Chemlib.Biochemistry.ProteinLigandBindingAdair}
+\lean{Chemlib.Biochemistry.ProteinLigandBindingAdair}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\proves{Chemlib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_eq_variance}
+\noindent\textit{Primary literature:} J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 2.\par
+
+\section{Chemiosmotic coupling and the proton motive force}
+\label{Chemlib.Biochemistry.ProtonMotiveForce}
+\lean{Chemlib.Biochemistry.ProtonMotiveForce}
+\leanok
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq}
+\proves{Chemlib.Biochemistry.ProtonMotiveForce.mitchell_equation}
+\noindent\textit{Primary literature:} Nicholls and Ferguson, Bioenergetics 4 (2013), Ch. 3.\par
+
+\section{The Monod-Wyman-Changeux two-state allosteric model}
+\label{Chemlib.Biochemistry.AllostericMWCModel}
+\lean{Chemlib.Biochemistry.AllostericMWCModel}
+\leanok
+\uses{Chemlib.Biochemistry.ProteinLigandBindingAdair,Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\proves{Chemlib.Biochemistry.AllostericMWCModel.hillSlope_formula}
+\noindent\textit{Primary literature:} Monod, Wyman and Changeux, J. Mol. Biol. 12 (1965), 88-118.\par
+
+\section{Wyman linkage relations between ligand and effector binding}
+\label{Chemlib.Biochemistry.WymanLinkage}
+\lean{Chemlib.Biochemistry.WymanLinkage}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\proves{Chemlib.Biochemistry.WymanLinkage.mixedPartials_eq_covariance}
+\noindent\textit{Primary literature:} J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 1.\par
+
+\section{Zero-order ultrasensitivity in covalent modification cycles}
+\label{Chemlib.Biochemistry.ZeroOrderUltrasensitivity}
+\lean{Chemlib.Biochemistry.ZeroOrderUltrasensitivity}
+\leanok
+\proves{Chemlib.Biochemistry.ZeroOrderUltrasensitivity.hillCoefficient_formula}
+\noindent\textit{Primary literature:} Goldbeter and Koshland, An amplified sensitivity arising from covalent modification in biological systems\par
+
+\section{Thermodynamic feasibility of steady-state pathway fluxes}
+\label{Chemlib.Biochemistry.PathwayThermodynamicFeasibility}
+\lean{Chemlib.Biochemistry.PathwayThermodynamicFeasibility}
+\leanok
+\uses{Chemlib.Foundations.MotzkinTransposition,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction}
+\proves{Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree}
+\noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.\par
+
+\section{Two-state protein folding and the linear free-energy model}
+\label{Chemlib.Biochemistry.TwoStateProteinFolding}
+\lean{Chemlib.Biochemistry.TwoStateProteinFolding}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.CanonicalSystem}
+\proves{Chemlib.Biochemistry.TwoStateProteinFolding.foldedFraction_slope_at_midpoint}
+\noindent\textit{Primary literature:} Tanford, Adv. Protein Chem. 24 (1970), 1-95; Pace and Shaw, Proteins 4 (1988), 1-14.\par
+
+\section{Net protein charge, buffering and the isoelectric point}
+\label{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint}
+\lean{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint}
+\leanok
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_of_grandCanonical_isoelectricPoint}
+\noindent\textit{Primary literature:} Cantor and Schimmel, Biophysical Chemistry Part I (1980), Ch. 2.\par

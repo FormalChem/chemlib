@@ -1,0 +1,104 @@
+% Generated from chemlib metadata; domain: Structure
+\chapter{Structure}
+
+\section{Element-labeled molecular graphs, valence, and stoichiometric conservation}
+\label{Chemlib.Structure.ChemicalGraph}
+\lean{Chemlib.Structure.ChemicalGraph}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.Network,Chemlib.Kinetics.StoichCore,Chemlib.Structure.DegreeSequences,Chemlib.Structure.MolecularGraph}
+\proves{Chemlib.Structure.ChemicalGraph.bondOrder_handshaking}
+\noindent\textit{Primary literature:} Trinajstic, Chemical Graph Theory, 2nd ed. (1992); Feinberg, Foundations of Chemical Reaction Network Theory (2019).\par
+
+\section{Tetrahedral orientation, chiral sign, and ligand-orbit symmetry}
+\label{Chemlib.Structure.TetrahedralChirality}
+\lean{Chemlib.Structure.TetrahedralChirality}
+\leanok
+\proves{Chemlib.Structure.TetrahedralChirality.chiralSign_wellDefined}
+\noindent\textit{Primary literature:} Eliel and Wilen, Stereochemistry of Organic Compounds (1994); Fulton and Harris, Representation Theory: A First Course (1991).\par
+
+\section{Sachs coefficient identities and perfect-matching core}
+\label{Chemlib.Structure.SachsTheoremCore}
+\lean{Chemlib.Structure.SachsTheoremCore}
+\leanok
+\uses{Chemlib.Structure.AdjacencySpectrum}
+\proves{Chemlib.Structure.SachsTheorem.charPoly_monic}
+\noindent\textit{Primary literature:} Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application (1980).\par
+
+\section{Molecular graph cycle rank, alkane formula and alternating-hydrocarbon parity}
+\label{Chemlib.Structure.MolecularGraph}
+\lean{Chemlib.Structure.MolecularGraph}
+\leanok
+\uses{Chemlib.Meta.SimpSets}
+\proves{Chemlib.Structure.MolecularGraph.hydrogenCount_eq}
+\noindent\textit{Primary literature:} Trinajstic, Chemical Graph Theory, 2nd ed. (1992).\par
+
+\section{Burnside lemma and orbit counting for molecular substitution patterns}
+\label{Chemlib.Structure.BurnsideOrbits}
+\lean{Chemlib.Structure.BurnsideOrbits}
+\leanok
+\proves{Chemlib.Structure.BurnsideOrbits.burnside_average}
+\noindent\textit{Primary literature:} Dummit and Foote, Abstract Algebra, 3rd ed. (2004).\par
+
+\section{Automorphism groups, orbit-stabilizer and molecular orbits}
+\label{Chemlib.Structure.AutomorphismActions}
+\lean{Chemlib.Structure.AutomorphismActions}
+\leanok
+\uses{Chemlib.Structure.BurnsideOrbits,Chemlib.Structure.MolecularGraph}
+\proves{Chemlib.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve}
+\noindent\textit{Primary literature:} Dummit and Foote, Abstract Algebra, 3rd ed. (2004); Diestel, Graph Theory, 5th ed. (2017)\par
+
+\section{Erdos-Gallai degree sequence characterization}
+\label{Chemlib.Structure.DegreeSequences}
+\lean{Chemlib.Structure.DegreeSequences}
+\leanok
+\uses{Chemlib.Structure.MolecularGraph}
+\proves{Chemlib.Structure.DegreeSequences.erdos_gallai}
+\noindent\textit{Primary literature:} Tripathi, Venugopalan and West, Discrete Mathematics 310 (2010), 843-844; Bondy and Murty, Graph Theory with Applications (1976).\par
+
+\section{Polya enumeration theorem and cycle index polynomials}
+\label{Chemlib.Structure.PolyaEnumeration}
+\lean{Chemlib.Structure.PolyaEnumeration}
+\leanok
+\uses{Chemlib.Structure.BurnsideOrbits}
+\proves{Chemlib.Structure.PolyaEnumeration.polya_enumeration}
+\noindent\textit{Primary literature:} G. Polya, Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254\par
+
+\section{Spectral radius bounds for molecular adjacency matrices}
+\label{Chemlib.Structure.AdjacencySpectrum}
+\lean{Chemlib.Structure.AdjacencySpectrum}
+\leanok
+\uses{Chemlib.Foundations.PerronFrobenius,Chemlib.Structure.MolecularGraph}
+\proves{Chemlib.Structure.AdjacencySpectrum.radius_le_maxDegree}
+\noindent\textit{Primary literature:} D. Cvetkovic, M. Doob and H. Sachs, Spectra of Graphs: Theory and Application (1980), Ch. 3.\par
+
+\section{Point-group operations as orthogonal transformations}
+\label{Chemlib.Structure.PointGroupOperations}
+\lean{Chemlib.Structure.PointGroupOperations}
+\leanok
+\uses{Chemlib.Structure.AutomorphismActions}
+\proves{Chemlib.Structure.PointGroupOperations.properRotations_index}
+\noindent\textit{Primary literature:} F. A. Cotton, Chemical Applications of Group Theory, 3rd ed. (1990), Ch. 3\par
+
+\section{Sachs theorem on the characteristic polynomial of a graph}
+\label{Chemlib.Structure.SachsTheorem}
+\lean{Chemlib.Structure.SachsTheorem}
+\leanok
+\uses{Chemlib.Structure.SachsTheoremCore}
+\proves{Chemlib.Structure.SachsTheorem.coeff_leading_eq_one}
+\noindent\textit{Primary literature:} Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application (1980).\par
+
+\section{Coulson integral formula for total pi-electron energy}
+\label{Chemlib.Structure.CoulsonFormula}
+\lean{Chemlib.Structure.CoulsonFormula}
+\leanok
+\uses{Chemlib.Structure.SachsTheorem}
+\proves{Chemlib.Structure.CoulsonFormula.graph_coulson}
+\noindent\textit{Primary literature:} Coulson, On the calculation of the energy in unsaturated hydrocarbon molecules (1940)\par
+
+\section{Unified molecular graph, unsaturation, and tetrahedral chirality core}
+\label{Chemlib.Structure.MolecularCore}
+\lean{Chemlib.Structure.MolecularCore}
+\leanok
+\uses{Chemlib.Structure.ChemicalGraph,Chemlib.Structure.MolecularGraph,Chemlib.Structure.TetrahedralChirality}
+\proves{Chemlib.Structure.MolecularCore.organicBalance}
+\noindent\textit{Primary literature:} N. Trinajstic, Chemical Graph Theory (CRC Press, 1992); E. L. Eliel and S. H. Wilen, Stereochemistry of Organic Compounds (Wiley, 1994)\par
