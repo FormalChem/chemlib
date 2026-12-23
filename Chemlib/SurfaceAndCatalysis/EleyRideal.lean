@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.SurfaceAndCatalysis.Occupancy
 
 /-!
@@ -178,6 +181,40 @@ theorem eleyRideal_witness :
     constructor <;> norm_num [ReducedOpenSimplex, vacancy, Fintype.sum_unique]
   refine ⟨_, h, rfl, rate_of_siteEquilibrium h, ?_⟩
   norm_num [rate, coverage, langmuirK]
+
+open Chemlib.Foundations.Premises IsothermClass
+
+/-- A reactive site at fixed temperature and standard gas pressure of one. -/
+structure ReactiveSite extends ThermalState where
+  /-- Standard molar adsorption free energy. -/
+  G : ℝ
+  /-- Rate coefficient for reaction with the gas phase. -/
+  k : ℝ
+  rate_pos : 0 < k
+
+/-- A thermoneutral site with unit reaction coefficient. -/
+theorem reactiveSite_nonempty : Nonempty ReactiveSite :=
+  thermalState_nonempty.map fun s => ⟨s, 0, 1, one_pos⟩
+
+/-- The standard adsorption free energy fixes the site affinity. -/
+def ReactiveSite.site (m : ReactiveSite) : LangmuirSite :=
+  ⟨Real.exp (-m.G / (m.R * m.T)), Real.exp_pos _⟩
+
+instance : AdsorptionIsotherm ReactiveSite where
+  coverage m := AdsorptionIsotherm.coverage m.site
+  coverage_nonneg m := AdsorptionIsotherm.coverage_nonneg m.site
+  coverage_le_one m := AdsorptionIsotherm.coverage_le_one m.site
+  coverage_monoOn m := AdsorptionIsotherm.coverage_monoOn m.site
+  coverage_zero m := AdsorptionIsotherm.coverage_zero m.site
+
+/-- The reactive fraction multiplies the incident gas pressure. -/
+theorem ReactiveSite.rate_eq (m : ReactiveSite) {pA pB : ℝ} (_ha : 0 ≤ pA) (_hb : 0 ≤ pB) :
+    rate m.k m.site.K pA pB = m.k * AdsorptionIsotherm.coverage m pA * pB :=
+  rfl
+
+/-- Without adsorbate the reaction stops. -/
+@[chemlib_simp] theorem rate_zero_adsorbate (k K pB : ℝ) : rate k K 0 pB = 0 := by
+  simp [rate]
 
 end
 end Chemlib.SurfaceAndCatalysis.EleyRideal

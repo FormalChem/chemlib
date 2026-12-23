@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 import Chemlib.Dynamics.Flow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -726,6 +729,41 @@ theorem secondOrder_peak_exists_unique {c E ν β R T₀ : ℝ} (hc : 0 < c) (hE
   rintro Q ⟨hQ, hstat⟩
   exact (balance_increasing hE hν hR hT₀).injOn (hT₀.trans hQ) (hT₀.trans hP)
     (((second_stationary_iff hc hE hν hβ hR hT₀ hQ.le).mp hstat).trans hPeq.symm)
+
+open Chemlib.Foundations.Premises Chemlib.Kinetics.ActivatedRateClass
+
+/-- First-order desorption with positive attempt frequency and binding energy. -/
+structure DesorptionSite where
+  /-- Attempt frequency. -/
+  ν : ℝ
+  /-- Desorption barrier. -/
+  E : ℝ
+  frequency_pos : 0 < ν
+  energy_pos : 0 < E
+
+/-- Unit frequency and barrier give an admissible site. -/
+theorem desorptionSite_nonempty : Nonempty DesorptionSite :=
+  ⟨⟨1, 1, one_pos, one_pos⟩⟩
+
+instance : ActivatedRateLaw DesorptionSite where
+  prefactor := DesorptionSite.ν
+  barrier := DesorptionSite.E
+  prefactor_pos := DesorptionSite.frequency_pos
+  rate m rt := m.ν * Real.exp (-(m.E / rt))
+  rate_eq _ _ _ := by rw [neg_div]
+
+/-- The instantaneous flux is the molar rate times the remaining coverage. -/
+theorem DesorptionSite.flux (m : DesorptionSite) (s : ThermalState)
+    {θ β T₀ : ℝ} (_hθ : 0 ≤ θ) (_hβ : 0 < β) (_h₀ : 0 < T₀) (_ht : T₀ ≤ s.T) :
+    desorptionRate θ m.E m.ν β s.R T₀ s.T =
+      molarRate m s.toGasConstant s.toPositiveTemperature * coverage θ m.E m.ν β s.R T₀ s.T :=
+  rfl
+
+/-- An initially empty surface remains empty during heating. -/
+@[chemlib_simp] theorem coverage_empty (s : ThermalState) {E ν β T₀ : ℝ}
+    (_he : 0 < E) (_hn : 0 < ν) (_hb : 0 < β) (_h₀ : 0 < T₀) (_ht : T₀ ≤ s.T) :
+    coverage 0 E ν β s.R T₀ s.T = 0 := by
+  rw [coverage, zero_mul]
 
 end
 end Chemlib.SurfaceAndCatalysis.ThermalDesorption

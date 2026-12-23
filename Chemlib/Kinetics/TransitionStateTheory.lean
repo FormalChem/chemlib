@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Premises
 import Chemlib.Kinetics.CollisionTheory
 
@@ -325,6 +326,12 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   have hp := (mul_pos (div_pos (mul_pos M.kB_pos M.T_pos) M.planck_pos)
     (div_pos M.qSurface_pos M.qReactant_pos)).le
   exact ⟨mul_nonneg M.trans_nonneg hp, mul_le_of_le_one_left hp M.trans_le_one⟩
+
+/-- A barrierless transition leaves only the transmitted thermal flux. -/
+@[chemlib_simp] theorem eyringRate_zero_barrier (s : ThermalState) (k : BoltzmannConstant)
+    (h : PlanckConstant) (trans : ℝ) :
+    eyringRate trans k.kB h.h s.R s.T 0 = trans * k.kB / h.h * s.T := by
+  simp [eyringRate]
 
 end
 end Chemlib.Kinetics.TransitionStateTheory

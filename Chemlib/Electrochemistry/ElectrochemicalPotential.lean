@@ -302,6 +302,12 @@ theorem isIdealElectrochemEquilibrium_witness :
     one_pos, by norm_num, ?_⟩
   simp [idealElectrochem_balance_iff]
 
+/-- Equal phase potentials preserve the reference concentration. -/
+@[chemlib_simp] theorem donnanConcentration_self (s : ThermalState)
+    (f : Chemlib.Foundations.Premises.FaradayConstant) (a z phi : ℝ) :
+    donnanConcentration a z f.F s.R s.T phi phi = a := by
+  rw [donnanConcentration, donnanRatio_self, mul_one]
+
 end
 
 end Chemlib.Electrochemistry.ElectrochemicalPotential

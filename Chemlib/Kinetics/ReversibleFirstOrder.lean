@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Kinetics.FirstOrderRateLaws
 
 /-!
@@ -237,6 +239,22 @@ theorem relaxation_time_bound (M : ModelAssumptions) :
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨2, 1, by norm_num, zero_lt_one⟩⟩
+
+open Chemlib.Foundations.Premises
+
+/-- Detailed balance expressed through a molar free energy difference. -/
+theorem equilibrium_ratio_of_freeEnergy (s : ThermalState) {a b C G : ℝ}
+    (he : IsEquilibrium M a b) (hc : a + b = C) (hC : 0 < C)
+    (hg : G = -(s.R * s.T) * Real.log (M.kf / M.kr)) :
+    b / a = Real.exp (-G / (s.R * s.T)) := by
+  rw [equilibrium_ratio he hc hC, hg, neg_mul, neg_neg,
+      mul_div_cancel_left₀ _ (mul_pos s.R_pos s.T_pos).ne',
+      Real.exp_log (div_pos M.forward_pos M.reverse_pos)]
+
+/-- Equal kinetic coefficients give a unit equilibrium constant. -/
+@[chemlib_simp] theorem equilibrium_ratio_one (m : ModelAssumptions) (h : m.kf = m.kr) :
+    m.kf / m.kr = 1 := by
+  rw [h, div_self m.reverse_pos.ne']
 
 end
 end Chemlib.Kinetics.ReversibleFirstOrder

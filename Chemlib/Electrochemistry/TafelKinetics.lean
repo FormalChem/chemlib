@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Electrochemistry.ButlerVolmer
 import Chemlib.Electrochemistry.InterfaceKinetics
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -210,6 +213,37 @@ theorem tafelRelativeError_le {k0 alpha f eta eps : ℝ} (hk0 : 0 < k0) (hf : 0 
       Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hthreshold hf.le))
     _ = eps := by
       rw [mul_div_cancel₀ _ hf.ne', one_div, Real.log_inv, neg_neg, Real.exp_log heps]
+
+open Chemlib.Foundations.Premises Chemlib.Kinetics.ActivatedRateClass
+
+/-- An anodic branch with physical transfer coefficient and positive charge scale. -/
+structure TafelBranch extends ButlerVolmerAnodic where
+  alpha_pos : 0 < α
+  alpha_lt_one : α < 1
+  n_pos : 0 < n
+  F_pos : 0 < F
+
+/-- Symmetric transfer of one electron gives an admissible branch. -/
+theorem tafelBranch_nonempty : Nonempty TafelBranch :=
+  ⟨⟨⟨1, 1 / 2, 1, 1, 1, one_pos⟩, by norm_num, by norm_num, one_pos, one_pos⟩⟩
+
+instance : ActivatedRateLaw TafelBranch where
+  prefactor m := m.k0
+  barrier m := ActivatedRateLaw.barrier m.toButlerVolmerAnodic
+  prefactor_pos m := m.k0_pos
+  rate m := ActivatedRateLaw.rate m.toButlerVolmerAnodic
+  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toButlerVolmerAnodic h
+
+/-- The generic molar rate gives the linear anodic Tafel ordinate. -/
+theorem TafelBranch.log_molarRate (m : TafelBranch) (s : ThermalState)
+    {ref : ℝ} (hr : 0 < ref) :
+    tafelLog (molarRate m s.toGasConstant s.toPositiveTemperature) ref =
+      Real.log (m.k0 / ref) + m.α * (m.n * m.F / (s.R * s.T)) * m.η :=
+  tafelLog_eq_affine m.k0_pos hr
+
+/-- Referencing a positive current to itself sets the ordinate to zero. -/
+@[chemlib_simp] theorem tafelLog_self {i : ℝ} (hi : 0 < i) : tafelLog i i = 0 := by
+  rw [tafelLog, div_self hi.ne', Real.log_one]
 
 end
 end Chemlib.Electrochemistry.TafelKinetics

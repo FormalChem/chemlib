@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Order.Monotone.Union
@@ -334,6 +337,45 @@ theorem subcritical_three_coverages {a : ℝ} (ha : a < -4) :
     · exact Or.inr (Or.inr (rightBranch.injOn ⟨le_of_not_ge hxu, hx.2⟩
         ⟨h₃.1.le, h₃.2⟩ (h.trans H₃.symm)))
   · rintro (rfl | rfl | rfl) <;> assumption
+
+open Chemlib.Foundations.Premises IsothermClass
+
+/-- Noninteracting sites parameterized by their half-coverage pressure. -/
+structure IdealSurface where
+  /-- Pressure at half coverage. -/
+  p₀ : ℝ
+  pressure_pos : 0 < p₀
+
+/-- Unit reference pressure defines an ideal surface. -/
+theorem idealSurface_nonempty : Nonempty IdealSurface := ⟨⟨1, one_pos⟩⟩
+
+/-- The ideal limit has reciprocal reference pressure as its affinity. -/
+def IdealSurface.site (m : IdealSurface) : LangmuirSite :=
+  ⟨1 / m.p₀, one_div_pos.mpr m.pressure_pos⟩
+
+instance : AdsorptionIsotherm IdealSurface where
+  coverage m := AdsorptionIsotherm.coverage m.site
+  coverage_nonneg m := AdsorptionIsotherm.coverage_nonneg m.site
+  coverage_le_one m := AdsorptionIsotherm.coverage_le_one m.site
+  coverage_monoOn m := AdsorptionIsotherm.coverage_monoOn m.site
+  coverage_zero m := AdsorptionIsotherm.coverage_zero m.site
+
+/-- At zero interaction energy the isotherm characterizes stationary coverage. -/
+theorem IdealSurface.equilibrium_iff (m : IdealSurface) (k : BoltzmannConstant)
+    (t : PositiveTemperature) {p x : ℝ} (hp : 0 < p) (hx : x ∈ Ioo 0 1) :
+    deriv (fun y => freeEnergy (k.kB * t.T) 0 y -
+      k.kB * t.T * log (p / m.p₀) * y) x = 0 ↔
+      x = AdsorptionIsotherm.coverage m p := by
+  rw [stationary_iff_isotherm (mul_pos k.kB_pos t.T_pos) hx, zero_div,
+    Real.log_div hx.1.ne' (sub_pos.mpr hx.2).ne']
+  exact zero_interaction_iff_langmuir hp m.pressure_pos hx
+
+/-- The reference pressure gives half coverage. -/
+@[chemlib_simp] theorem IdealSurface.half_coverage (m : IdealSurface) :
+    AdsorptionIsotherm.coverage m m.p₀ = 1 / 2 := by
+  change coverage (1 / m.p₀) m.p₀ = _
+  rw [coverage, div_mul_cancel₀ _ m.pressure_pos.ne']
+  norm_num
 
 end
 end Chemlib.SurfaceAndCatalysis.FowlerGuggenheim

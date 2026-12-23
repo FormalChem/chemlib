@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -369,6 +371,16 @@ theorem meanActivityAt_strictAntiOn (eps thermal e : ℝ)
     (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hA) (abs_pos.mpr (mul_ne_zero hzp.ne' hzm.ne)))
 
 end Dilution
+
+open Chemlib.Foundations.Premises
+
+/-- The limiting law gives unit mean activity coefficient at zero ionic strength. -/
+@[chemlib_simp] theorem meanActivityAt_zero (k : BoltzmannConstant) (t : PositiveTemperature)
+    {eps e np nm zp zm : ℝ} (_heps : 0 < eps) (_he : 0 < e) (hp : 0 < np) (hm : 0 < nm)
+    (hzp : 0 < zp) (hzm : zm < 0) (hn : np * zp + nm * zm = 0) :
+    meanActivityAt eps (k.kB * t.T) e np nm zp zm 0 = 1 := by
+  rw [meanActivityAt_eq_exp hp hm hzp hzm hn _ _ _ _ le_rfl, Real.sqrt_zero, mul_zero,
+    Real.exp_zero]
 
 end
 
