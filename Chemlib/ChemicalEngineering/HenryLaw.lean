@@ -359,5 +359,22 @@ theorem nonIdeal_witness :
     exact idealWitness.liquid_model
   exact ⟨m, by linarith [(nonIdeal_bridge m).2]⟩
 
+/-- Predicted pressure at a specified liquid activity. -/
+def henryPressure (r : GasConstant) (t : PositiveTemperature) (pRef gas liq a : ℝ) : ℝ :=
+  henryConstant r.R t.T pRef gas liq * a
+
+/-- Normalizing the predicted pressure by activity recovers the Henry constant. -/
+@[chemlib_simp]
+theorem henryPressure_div_activity (r : GasConstant) (t : PositiveTemperature)
+    (_hpRef : 0 < pRef) (ha : 0 < a) :
+    henryPressure r t pRef gas liq a / a = henryConstant r.R t.T pRef gas liq :=
+  mul_div_cancel_right₀ _ ha.ne'
+
+/-- The pressure per unit activity at equilibrium is the Henry constant. -/
+theorem pressure_div_activity_thermal (s : ThermalState) (hpRef : 0 < pRef)
+    (hp : 0 < p) (ha : 0 < a) (heq : Equilibrium s.R s.T pRef gas liq p a) :
+    p / a = henryConstant s.R s.T pRef gas liq :=
+  (div_eq_iff ha.ne').mpr (pressure_eq_henry_mul_activity s.R_pos s.T_pos hpRef hp ha heq)
+
 end
 end Chemlib.ChemicalEngineering.HenryLaw

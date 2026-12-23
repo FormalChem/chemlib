@@ -102,7 +102,7 @@ Setting the repulsion coefficient to zero isolates the electrostatic energy. -/
 def coulombEnergy (c : Cluster n) (z e eps : ℝ) : ℝ :=
   ∑ i, potential (coulombCoefficient (-c.charge i) z e eps) 0 1 ‖c.site i‖
 
-theorem coulombEnergy_eq (c : Cluster n) (z e eps : ℝ) :
+theorem coulombEnergy_eq (c : Cluster n) (z e eps : ℝ) (_heps : 0 < eps) :
     coulombEnergy c z e eps =
       -(madelung c * z ^ 2 * e ^ 2) / (4 * Real.pi * eps * c.spacing) := by
   simp only [coulombEnergy, madelung, potential, coulombCoefficient, zero_div, add_zero]
@@ -112,9 +112,10 @@ theorem coulombEnergy_eq (c : Cluster n) (z e eps : ℝ) :
   ring_nf
   field_simp [c.spacing_pos.ne']
 
-theorem coulombEnergy_dilate (c : Cluster n) {s : ℝ} (hs : 0 < s) (z e eps : ℝ) :
+theorem coulombEnergy_dilate (c : Cluster n) {s : ℝ} (hs : 0 < s) (z e eps : ℝ)
+    (heps : 0 < eps) :
     coulombEnergy (dilate c s hs) z e eps = coulombEnergy c z e eps / s := by
-  rw [coulombEnergy_eq, coulombEnergy_eq, madelung_dilate]
+  rw [coulombEnergy_eq _ _ _ _ heps, coulombEnergy_eq _ _ _ _ heps, madelung_dilate]
   simp only [dilate, div_eq_mul_inv, mul_inv_rev]
   ring
 
@@ -124,7 +125,7 @@ inverse-power repulsion `B/rⁿ`. -/
 def latticeEnergy (M z e eps B n : ℝ) : ℝ → ℝ :=
   potential (coulombCoefficient M z e eps) B n
 
-theorem latticeEnergy_eq (M z e eps B n r : ℝ) :
+theorem latticeEnergy_eq (M z e eps B n r : ℝ) (_heps : 0 < eps) (_hr : 0 < r) :
     latticeEnergy M z e eps B n r =
       -(M * z ^ 2 * e ^ 2) / (4 * Real.pi * eps * r) + B / r ^ n := by
   change potential (coulombCoefficient M z e eps) B n r = _
@@ -170,20 +171,21 @@ theorem bornLande_lattice_analysis {M z e eps B n : ℝ}
 def chainSum (N : ℕ) : ℝ := 2 * ∑ k ∈ range N, (-1 : ℝ) ^ k / (k + 1)
 
 /-- Signed contribution at an integer site with qⱼ = (−1)ʲ.
-The central term vanishes by the convention for division at zero. -/
-def chainTerm (j : ℤ) : ℝ := -((-1 : ℝ) ^ j) / (j.natAbs : ℝ)
+Exclude the central ion from its own potential. -/
+def chainTerm (j : ℤ) : ℝ :=
+  if j = 0 then 0 else -((-1 : ℝ) ^ j) / (j.natAbs : ℝ)
 
-private theorem chainTerm_ofNat (k : ℕ) :
+private theorem chainTerm_ofNat (k : ℕ) (hk : k ≠ 0) :
     chainTerm (k : ℤ) = -((-1 : ℝ) ^ k) / (k : ℝ) := by
-  simp [chainTerm]
+  simp [chainTerm, hk]
 
-private theorem chainTerm_neg_ofNat (k : ℕ) :
+private theorem chainTerm_neg_ofNat (k : ℕ) (hk : k ≠ 0) :
     chainTerm (-(k : ℤ)) = -((-1 : ℝ) ^ k) / (k : ℝ) := by
   have hinv : ((-1 : ℝ) ^ k)⁻¹ = (-1 : ℝ) ^ k := by
     rcases Nat.even_or_odd k with h | h
     · rw [h.neg_one_pow]; norm_num
     · rw [h.neg_one_pow]; norm_num
-  simp [chainTerm, zpow_neg, hinv]
+  simp [chainTerm, zpow_neg, hinv, hk]
 
 theorem chainSum_eq_symmetric_interval (N : ℕ) :
     ∑ j ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), chainTerm j = chainSum N := by
@@ -200,9 +202,9 @@ theorem chainSum_eq_symmetric_interval (N : ℕ) :
     have hm : -(↑(N+1) : ℤ) ∉ insert (↑(N+1) : ℤ) (Finset.Icc (-(N : ℤ)) (N : ℤ)) := by
       simp only [Finset.mem_insert, Finset.mem_Icc]
       omega
-    rw [hset, Finset.sum_insert hm, Finset.sum_insert hp, ih, chainTerm_ofNat,
-      chainTerm_neg_ofNat]
-    simp only [chainSum, Finset.sum_range_succ]
+    rw [hset, Finset.sum_insert hm, Finset.sum_insert hp, ih,
+      chainTerm_ofNat _ (Nat.succ_ne_zero N), chainTerm_neg_ofNat _ (Nat.succ_ne_zero N)]
+    simp only [chainSum, Finset.sum_range_succ, pow_succ]
     push_cast
     ring
 
@@ -296,11 +298,15 @@ private theorem axis_diverges (r : Site → ℝ)
     have hcast : (a : ℤ) = (b : ℤ) := congrArg Prod.fst hab
     exact_mod_cast hcast
   apply Real.not_summable_one_div_natCast
-  apply (h.comp_injective inj).congr
+  apply (summable_nat_add_iff 1).mp
+  apply ((summable_nat_add_iff 1).mpr (h.comp_injective inj)).congr
   intro k
-  by_cases hk : k = 0
-  · simp [hk]
-  · simp [axis, hk]
+  have hne : (((k + 1 : ℕ) : ℤ), 0, 0) ≠ (0 : Site) := by
+    intro heq
+    have he := congrArg Prod.fst heq
+    change ((k + 1 : ℕ) : ℤ) = 0 at he
+    omega
+  simp only [Function.comp_apply, ite_eq_right hne, axis]
 
 theorem nacl_absolute_diverges :
     ¬ Summable (fun v : Site => if v = 0 then 0 else 1 / radius v) := by
@@ -338,8 +344,9 @@ def evjenSum (b : ℕ) (K : ℤ → ℝ) : ℝ :=
 /-- Net charge of the cube with Evjen weights. -/
 def evjenCharge (b : ℕ) : ℝ := evjenSum b (fun _ => 1)
 
-/-- The inverse radius at the origin is zero in Lean, omitting self-interaction. -/
-def evjenMadelung (b : ℕ) : ℝ := -evjenSum b (fun r => (Real.sqrt (r : ℝ))⁻¹)
+/-- Exclude self-interaction before evaluating the inverse radius. -/
+def evjenMadelung (b : ℕ) : ℝ :=
+  -evjenSum b (fun r => if 0 < r then (Real.sqrt (r : ℝ))⁻¹ else 0)
 
 private theorem side_one : Finset.Icc (-1 : ℤ) 1 = {-1, 0, 1} := by decide
 private theorem side_two : Finset.Icc (-2 : ℤ) 2 = {-2, -1, 0, 1, 2} := by decide

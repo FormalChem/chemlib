@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -159,6 +161,18 @@ theorem dofSumEnergy_nonneg {k T : ℝ} {n : ℕ} (c : Fin n → ℝ) (hk : 0 < 
     (hc : ∀ i, 0 < c i) : 0 ≤ dofSumEnergy k T n c := by
   rw [equipartition_dofSum c hk hT hc]
   positivity
+
+open Chemlib.Foundations.Premises
+
+/-- Mean energy of a positive quadratic mode at a prescribed temperature. -/
+def modeEnergy (k : BoltzmannConstant) (t : PositiveTemperature) (c : ℝ) : ℝ :=
+  dofEnergy k.kB t.T c
+
+/-- Each quadratic mode contributes half the thermal energy. -/
+@[chemlib_simp]
+theorem modeEnergy_eq (k : BoltzmannConstant) (t : PositiveTemperature) {c : ℝ}
+    (hc : 0 < c) : modeEnergy k t c = k.kB * t.T / 2 :=
+  equipartition_per_degree k.kB_pos t.T_pos hc
 
 end
 end Chemlib.StatisticalMechanics.Equipartition

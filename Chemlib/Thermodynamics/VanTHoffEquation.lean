@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.ChemicalEquilibrium
 
 /-!
@@ -324,6 +326,16 @@ theorem modelAssumptions_nonempty :
   ⟨exampleEnergy 0, exampleEnergy 0, exampleChart, exampleChart, 1, 1, Ioi 0,
     ⟨⟨one_pos, convex_Ioi _, fun _ ht => ht, fun t _ => exampleGibbsAt 0 t,
       fun t _ => exampleGibbsAt 0 t⟩⟩⟩
+
+open Chemlib.Foundations.Premises
+
+/-- Evaluate the logarithmic equilibrium slope at the given thermal state. -/
+@[chemlib_simp]
+theorem deriv_logK_at (s : ThermalState)
+    (hp : GibbsAt Up qp (s.T, P)) (hr : GibbsAt Ur qr (s.T, P)) :
+    deriv (fun t => Real.log (vanTHoffConstant Up Ur qp qr s.R P t)) s.T =
+      H s.T / (s.R * s.T ^ 2) :=
+  (vanTHoff hp hr s.T_pos.ne' s.R_pos.ne').deriv
 
 end
 

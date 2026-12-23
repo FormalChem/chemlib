@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -326,6 +329,62 @@ theorem spontaneous_magnetization (β J : ℝ) (hb : 0 < β) :
   have hd : deriv (freeEnergy β J) 0 = 0 := by linarith
   simpa [Pi.neg_def, hd] using
       ((ha 0).deriv.continuousAt.neg.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
+
+open Chemlib.Foundations.Premises
+
+open CanonicalSystem CanonicalSystem.CanonicalEnsemble
+
+/-- Periodic chain of length `n + 1` at positive inverse temperature. -/
+structure IsingCanonical extends ModelAssumptions where
+  /-- Number of sites after the initial spin. -/
+  n : ℕ
+
+/-- A two-site chain with unit coupling and no field. -/
+theorem isingCanonical_nonempty : Nonempty IsingCanonical :=
+  ⟨⟨⟨1, 1, 0, one_pos⟩, 1⟩⟩
+
+/-- Convert physical temperature and Boltzmann scale to inverse energy. -/
+def IsingCanonical.ofTemperature (k : BoltzmannConstant) (t : PositiveTemperature)
+    (J h : ℝ) (n : ℕ) : IsingCanonical :=
+  ⟨⟨1 / (k.kB * t.T), J, h, one_div_pos.mpr (mul_pos k.kB_pos t.T_pos)⟩, n⟩
+
+/-- Enumerate periodic configurations by the initial spin and the remaining sites. -/
+def IsingCanonical.ensemble (m : IsingCanonical) : BoltzmannCanonical (Fin 2 × Sites m.n) where
+  nonempty := by
+    have hs : Nonempty (Sites m.n) := Fintype.card_pos_iff.mp (by
+      rw [configuration_count]
+      positivity)
+    exact ⟨(0, Classical.choice hs)⟩
+  β := m.β
+  energy s := energy m.J m.h m.n s.1 s.2 s.1
+
+/-- The finite Boltzmann sum agrees with the closed-chain partition function. -/
+theorem IsingCanonical.partition_eq (m : IsingCanonical) :
+    partitionZ m.ensemble = partition m.β m.J m.h m.n := by
+  change BoltzmannGibbs.Z m.β m.ensemble.energy = _
+  simp only [BoltzmannGibbs.Z, Fintype.sum_prod_type, IsingCanonical.ensemble,
+    partition, neg_mul]
+
+/-- All energy moments use the same periodic configurations as the partition sum. -/
+instance : CanonicalEnsemble IsingCanonical where
+  invTemp m := m.β
+  partitionZ m := partition m.β m.J m.h m.n
+  meanEnergy m := meanEnergy m.ensemble
+  energyVariance m := energyVariance m.ensemble
+  freeEnergy m := CanonicalEnsemble.freeEnergy m.ensemble
+  heatCapacity m := heatCapacity m.ensemble
+  partitionZ_pos m := m.partition_eq ▸ partitionZ_pos m.ensemble
+  energyVariance_nonneg m := energyVariance_nonneg m.ensemble
+  heatCapacity_eq m := heatCapacity_eq m.ensemble
+  freeEnergy_eq m := by
+    rw [← m.partition_eq]
+    exact freeEnergy_eq m.ensemble
+
+/-- Evaluate the canonical partition sum by a transfer-matrix trace. -/
+@[chemlib_simp]
+theorem ising_partitionZ_trace (m : IsingCanonical) :
+    partitionZ m = (transfer m.β m.J m.h ^ (m.n + 1)).trace :=
+  partition_trace m.β m.J m.h m.n
 
 end
 end Chemlib.StatisticalMechanics.IsingChain

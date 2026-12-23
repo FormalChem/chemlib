@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -512,6 +514,16 @@ theorem firstPrinciples_floryHuggins_witness :
       (np0 := 1) (cEff := 5) (χ := 1) (by decide) (by decide) (by decide) (by norm_num)
   · intro x hx y hy hxy ht
     exact (commonTangent_requires_supercritical_chi (by norm_num) hx hy hxy ht).not_gt hχ
+
+open Chemlib.Foundations.Premises
+
+/-- Express contact enthalpy in units of the molecular thermal energy. -/
+@[chemlib_simp]
+theorem latticeContactEnthalpy_thermal (k : BoltzmannConstant) (s : ThermalState)
+    {z : ℝ} (_hz : 0 < z) (ss pp sp : ℝ) {φ : ℝ} (_hφ : φ ∈ Ioo 0 1) :
+    latticeContactEnthalpyPerSite z (k.kB * s.T) ss pp sp φ =
+      chiOfContacts z (k.kB * s.T) ss pp sp * φ * (1 - φ) :=
+  lattice_contact_enthalpy_per_site (mul_pos k.kB_pos s.T_pos).ne'
 
 end
 

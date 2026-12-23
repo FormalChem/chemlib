@@ -3,6 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.Kinetics.ActivatedRateClass
+import Chemlib.Kinetics.TransitionStateTheory
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.QuantumChemistry.VariationalPrinciple
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -261,6 +265,100 @@ theorem variational_rate_bound {n : ℕ} [Nonempty (Fin n)] (H : Matrix (Fin n) 
   exact Real.exp_le_exp.mpr (div_le_div_of_nonneg_right
     (neg_le_neg (sub_le_sub_right (rayleigh_ge_groundEnergy H hH psi hp) _)) (mul_pos hc ht).le)
 
+open Chemlib.Foundations.Premises Chemlib.Kinetics.ActivatedRateClass
+
+/-- Freeze the thermal prefactor at the indicated state before varying the barrier factor. -/
+structure EyringProcess extends ThermalState, BoltzmannConstant, PlanckConstant where
+  /-- Molar activation free energy at this state. -/
+  G : ℝ
+
+/-- A barrierless process in normalized units. -/
+theorem eyringProcess_nonempty : Nonempty EyringProcess :=
+  ⟨{ T := 1, T_pos := one_pos, R := 1, R_pos := one_pos, kB := 1, kB_pos := one_pos,
+     h := 1, h_pos := one_pos, G := 0 }⟩
+
+instance : ActivatedRateLaw EyringProcess where
+  prefactor m := m.kB * m.T / m.h
+  barrier m := m.G
+  prefactor_pos m := div_pos (mul_pos m.kB_pos m.T_pos) m.h_pos
+  rate m rt := m.kB * m.T / m.h * Real.exp (-m.G / rt)
+  rate_eq _ _ _ := rfl
+
+/-- Evaluating at the same state recovers the full Gibbs rate. -/
+@[chemlib_simp] theorem EyringProcess.molarRate_eq (m : EyringProcess) :
+    molarRate m m.toGasConstant m.toPositiveTemperature = gibbsRate m.kB m.h m.R m.T m.G :=
+  rfl
+
 end Chemlib.SurfaceAndCatalysis.EyringTST
+
+-- The rate class depends on both kinetic models through Butler–Volmer theory.
+-- Their instances therefore live downstream of the class.
+namespace Chemlib.Kinetics.CollisionTheory
+
+open Chemlib.Foundations.Premises Chemlib.Kinetics.ActivatedRateClass
+
+/-- A threshold process with the collision frequency factor fixed at a reference temperature. -/
+structure ThresholdProcess extends PositiveTemperature, BoltzmannConstant where
+  /-- Reduced mass. -/
+  mu : ℝ
+  /-- Reactive cross section. -/
+  sigma : ℝ
+  /-- Threshold energy per collision. -/
+  Ea : ℝ
+  mass_pos : 0 < mu
+  crossSection_pos : 0 < sigma
+  threshold_nonneg : 0 ≤ Ea
+
+/-- Positive unit parameters describe a threshold process. -/
+theorem thresholdProcess_nonempty : Nonempty ThresholdProcess :=
+  ⟨⟨⟨1, one_pos⟩, ⟨1, one_pos⟩, 1, 1, 1, one_pos, one_pos, zero_le_one⟩⟩
+
+instance : ActivatedRateLaw ThresholdProcess where
+  prefactor m := rateCoefficient m.kB m.T m.mu m.sigma
+  barrier m := m.Ea
+  prefactor_pos m := mul_pos m.crossSection_pos
+    (meanRelativeSpeed_pos m.kB_pos m.T_pos m.mass_pos)
+  rate m rt := rateCoefficient m.kB m.T m.mu m.sigma * Real.exp (-m.Ea / rt)
+  rate_eq _ _ _ := rfl
+
+/-- At the reference thermal energy the integral tail gives the generic activation factor. -/
+@[chemlib_simp] theorem ThresholdProcess.rate_eq (m : ThresholdProcess) :
+    ActivatedRateLaw.rate m (m.kB * m.T) =
+      thresholdRateCoefficient m.kB m.T m.mu m.sigma m.Ea := by
+  rw [thresholdRateCoefficient, reactionProbability_eq m.kB_pos m.T_pos m.threshold_nonneg,
+    ActivatedRateLaw.rate_eq m (mul_pos m.kB_pos m.T_pos), neg_div]
+  rfl
+
+end Chemlib.Kinetics.CollisionTheory
+
+namespace Chemlib.Kinetics.TransitionStateTheory
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.SurfaceAndCatalysis.EyringTST
+
+/-- A transition state with nonzero transmission at a fixed reference temperature. -/
+structure TransmittedProcess extends EyringProcess where
+  /-- Fraction of crossings that reach products. -/
+  trans : ℝ
+  trans_pos : 0 < trans
+  trans_le_one : trans ≤ 1
+
+/-- Unit transmission is admissible. -/
+theorem transmittedProcess_nonempty : Nonempty TransmittedProcess :=
+  eyringProcess_nonempty.map fun m => ⟨m, 1, one_pos, le_rfl⟩
+
+instance : ActivatedRateLaw TransmittedProcess where
+  prefactor m := m.trans * m.kB / m.h * m.T
+  barrier m := m.G
+  prefactor_pos m := mul_pos (div_pos (mul_pos m.trans_pos m.kB_pos) m.h_pos) m.T_pos
+  rate m rt := m.trans * m.kB / m.h * m.T * Real.exp (-(m.G / rt))
+  rate_eq _ _ _ := by rw [neg_div]
+
+/-- Restoring the reference thermal energy gives the transmission-corrected Eyring law. -/
+@[chemlib_simp] theorem TransmittedProcess.molarRate_eq (m : TransmittedProcess) :
+    molarRate m m.toGasConstant m.toPositiveTemperature =
+      eyringRate m.trans m.kB m.h m.R m.T m.G :=
+  rfl
+
+end Chemlib.Kinetics.TransitionStateTheory
 
 end

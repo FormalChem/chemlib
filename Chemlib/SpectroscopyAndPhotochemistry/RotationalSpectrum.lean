@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.QuantumChemistry.AngularMomentum
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -469,6 +471,16 @@ theorem lineIntensity_nat_max_of_local_peak {B kT : ℝ} (hB : 0 < B) (hkT : 0 <
       · have hmk : m = k + 1 := by omega
         subst hmk
         exact le_rfl
+
+open Chemlib.Foundations.Premises
+
+/-- Adjacent rotational intensities at positive thermal energy. -/
+@[chemlib_simp]
+theorem lineIntensity_ratio_thermal (k : BoltzmannConstant) (s : ThermalState)
+    {B J : ℝ} (_hB : 0 < B) (hJ : 0 ≤ J) :
+    lineIntensity B (k.kB * s.T) (J + 1) / lineIntensity B (k.kB * s.T) J =
+      (2 * J + 3) / (2 * J + 1) * exp (-(2 * B * (J + 1)) / (k.kB * s.T)) :=
+  lineIntensity_ratio (mul_pos k.kB_pos s.T_pos) (by positivity)
 
 end
 

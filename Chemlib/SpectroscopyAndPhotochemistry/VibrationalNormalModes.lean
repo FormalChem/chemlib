@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
@@ -57,14 +59,11 @@ noncomputable section
 
 open Matrix Module
 open scoped Matrix BigOperators
-
 /-- Three Cartesian components of a spatial vector. -/
 abbrev Vec3 := Fin 3 → ℝ
 /-- Cartesian components indexed by nucleus and coordinate. -/
 abbrev Cartesian (N : ℕ) := Fin N × Fin 3 → ℝ
-
 variable {N : ℕ}
-
 /-- Evaluate the translational and angular velocity at every nuclear site. -/
 def rigidVelocity (r : Fin N → Vec3) : Vec3 × Vec3 →ₗ[ℝ] Cartesian N where
   toFun p ia := (p.1 + p.2 ⨯₃ r ia.1) ia.2
@@ -74,24 +73,19 @@ def rigidVelocity (r : Fin N → Vec3) : Vec3 × Vec3 →ₗ[ℝ] Cartesian N wh
   map_smul' c p := by
     funext ia
     simp [map_smul, mul_add]
-
 /-- Space of velocities induced by rigid motions. -/
 def rigidSubspace (r : Fin N → Vec3) := LinearMap.range (rigidVelocity r)
-
 /-- Two bonds from the same site span a plane. -/
 def Nonlinear (r : Fin N → Vec3) : Prop :=
   ∃ a b c, (r b - r a) ⨯₃ (r c - r a) ≠ 0
-
 /-- All sites lie on the line through two distinct nuclear positions. -/
 def LinearGeometry (r : Fin N → Vec3) : Prop :=
   ∃ a b, r b - r a ≠ 0 ∧ ∀ i, ∃ s : ℝ, s • (r b - r a) = r i - r a
-
 private theorem parallel_of_cross_zero {u v : Vec3} (hu : u ≠ 0) (h : u ⨯₃ v = 0) :
     ∃ s : ℝ, s • u = v := by
   by_contra! hn
   exact (crossProduct_ne_zero_iff_linearIndependent.mpr
     ((LinearIndependent.pair_iff' hu).mpr hn)) h
-
 private theorem rigid_kernel_iff (r : Fin N → Vec3) (a : Fin N) (p : Vec3 × Vec3) :
     p ∈ LinearMap.ker (rigidVelocity r) ↔
       p.1 = -(p.2 ⨯₃ r a) ∧ ∀ i, p.2 ⨯₃ (r i - r a) = 0 := by
@@ -110,10 +104,8 @@ private theorem rigid_kernel_iff (r : Fin N → Vec3) (a : Fin N) (p : Vec3 × V
     change (p.1 + p.2 ⨯₃ r i) j = 0
     rw [ht, h, neg_add_cancel]
     rfl
-
 private theorem parameter_dimension : finrank ℝ (Vec3 × Vec3) = 6 := by
   simp [Vec3, Module.finrank_prod]
-
 theorem rigid_finrank_nonlinear {r : Fin N → Vec3} (hr : Nonlinear r) :
     finrank ℝ (rigidSubspace r) = 6 := by
   obtain ⟨a, b, c, hbc⟩ := hr
@@ -131,7 +123,6 @@ theorem rigid_finrank_nonlinear {r : Fin N → Vec3} (hr : Nonlinear r) :
   have h := (rigidVelocity r).finrank_range_add_finrank_ker
   rw [hk, finrank_bot, add_zero, parameter_dimension] at h
   exact h
-
 theorem rigid_finrank_linear {r : Fin N → Vec3} (hr : LinearGeometry r) :
     finrank ℝ (rigidSubspace r) = 5 := by
   obtain ⟨a, b, hd, hline⟩ := hr
@@ -162,20 +153,16 @@ theorem rigid_finrank_linear {r : Fin N → Vec3} (hr : LinearGeometry r) :
   rw [hk, finrank_span_singleton haxis, parameter_dimension] at h
   change finrank ℝ (LinearMap.range _) = 5
   exact Nat.add_right_cancel (m := 1) h
-
 /-- The mass of a nucleus occurs on each of its three Cartesian coordinates. -/
 def nuclearMass (m : Fin N → ℝ) : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ :=
   diagonal fun ia => m ia.1
-
 /-- Mass-orthogonal complement of the rigid velocities. -/
 def vibrationalSubspace (m : Fin N → ℝ) (r : Fin N → Vec3) :=
   (nuclearMass m).toBilin'.orthogonal (rigidSubspace r)
-
 theorem mem_vibrationalSubspace (m : Fin N → ℝ) (r : Fin N → Vec3) (v : Cartesian N) :
     v ∈ vibrationalSubspace m r ↔
       ∀ u ∈ rigidSubspace r, u ⬝ᵥ (nuclearMass m *ᵥ v) = 0 := by
   simp only [vibrationalSubspace, LinearMap.BilinForm.mem_orthogonal_iff, Matrix.toBilin'_apply']
-
 private theorem vibration_codimension {m : Fin N → ℝ} (hm : ∀ i, 0 < m i)
     (r : Fin N → Vec3) : finrank ℝ (vibrationalSubspace m r) =
       3 * N - finrank ℝ (rigidSubspace r) := by
@@ -184,19 +171,15 @@ private theorem vibration_codimension {m : Fin N → ℝ} (hm : ∀ i, 0 < m i)
       simp [nuclearMass, det_diagonal, Finset.prod_ne_zero_iff, (hm _).ne'])
   rw [vibrationalSubspace, LinearMap.BilinForm.finrank_orthogonal hn]
   simp [Nat.mul_comm]
-
 theorem vibrational_finrank_nonlinear {m : Fin N → ℝ} (hm : ∀ i, 0 < m i)
     {r : Fin N → Vec3} (hr : Nonlinear r) :
     finrank ℝ (vibrationalSubspace m r) = 3 * N - 6 := by
   rw [vibration_codimension hm, rigid_finrank_nonlinear hr]
-
 theorem vibrational_finrank_linear {m : Fin N → ℝ} (hm : ∀ i, 0 < m i)
     {r : Fin N → Vec3} (hr : LinearGeometry r) :
     finrank ℝ (vibrationalSubspace m r) = 3 * N - 5 := by
   rw [vibration_codimension hm, rigid_finrank_linear hr]
-
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
 /-- Change from displacement coordinates to mass-weighted coordinates. -/
 def massWeight {m : ι → ℝ} (hm : ∀ i, 0 < m i) : (ι → ℝ) ≃ₗ[ℝ] (ι → ℝ) where
   toFun v i := √(m i) * v i
@@ -205,20 +188,16 @@ def massWeight {m : ι → ℝ} (hm : ∀ i, 0 < m i) : (ι → ℝ) ≃ₗ[ℝ]
   right_inv q := funext fun i => by simp [(Real.sqrt_pos.mpr (hm i)).ne']
   map_add' v w := funext fun i => by simp [mul_add]
   map_smul' c v := funext fun i => by simp [mul_left_comm]
-
 /-- Diagonal matrix of reciprocal square roots of masses. -/
 def inverseSqrtMass (m : ι → ℝ) := diagonal fun i => (√(m i))⁻¹
-
 /-- Force matrix scaled by inverse square root masses on both sides. -/
 def weightedHessian (m : ι → ℝ) (F : Matrix ι ι ℝ) :=
   inverseSqrtMass m * F * inverseSqrtMass m
-
 theorem weightedHessian_isHermitian (m : ι → ℝ) {F : Matrix ι ι ℝ} (hF : F.IsHermitian) :
     (weightedHessian m F).IsHermitian := by
   have hD := isHermitian_diagonal (fun i => (√(m i))⁻¹)
   rw [weightedHessian, IsHermitian, conjTranspose_mul, conjTranspose_mul,
     show (inverseSqrtMass m)ᴴ = inverseSqrtMass m from hD.eq, hF.eq, Matrix.mul_assoc]
-
 theorem generalized_iff_GF {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     (F : Matrix ι ι ℝ) (v : ι → ℝ) (l : ℝ) :
     F *ᵥ v = l • (diagonal m *ᵥ v) ↔ ((diagonal m)⁻¹ * F) *ᵥ v = l • v := by
@@ -231,7 +210,6 @@ theorem generalized_iff_GF {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   · intro h
     have hh := congrArg (fun x => diagonal m *ᵥ x) h
     simpa only [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ hu, mulVec_smul] using hh
-
 theorem generalized_iff_weighted {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     (F : Matrix ι ι ℝ) (v : ι → ℝ) (l : ℝ) :
     F *ᵥ v = l • (diagonal m *ᵥ v) ↔
@@ -250,7 +228,6 @@ theorem generalized_iff_weighted {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   rw [← Real.sq_sqrt (hm i).le]
   rw [Real.sqrt_sq (Real.sqrt_nonneg _)]
   ring_nf
-
 theorem generalized_eigenvalue_nonneg {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.PosSemidef) {v : ι → ℝ} (hv : v ≠ 0) {l : ℝ}
     (he : F *ᵥ v = l • (diagonal m *ᵥ v)) : 0 ≤ l := by
@@ -259,23 +236,19 @@ theorem generalized_eigenvalue_nonneg {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   have hnn : 0 ≤ v ⬝ᵥ (F *ᵥ v) := by simpa using hF.dotProduct_mulVec_nonneg v
   rw [he, dotProduct_smul, smul_eq_mul] at hnn
   exact nonneg_of_mul_nonneg_left hnn hpos
-
 /-- Spectral basis of the weighted Hessian pulled back to displacement space. -/
 def normalBasis {m : ι → ℝ} (hm : ∀ i, 0 < m i) {F : Matrix ι ι ℝ}
     (hF : F.IsHermitian) : Basis ι ℝ (ι → ℝ) :=
   (weightedHessian_isHermitian m hF).eigenvectorBasis.toBasis.map
     ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).trans (massWeight hm).symm)
-
 /-- Eigenvalues of the Hermitian mass-weighted Hessian. -/
 def normalEigenvalue (m : ι → ℝ) {F : Matrix ι ι ℝ} (hF : F.IsHermitian) :=
   (weightedHessian_isHermitian m hF).eigenvalues
-
 private theorem weight_normalBasis {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (k : ι) :
     massWeight hm (normalBasis hm hF k) =
       WithLp.ofLp ((weightedHessian_isHermitian m hF).eigenvectorBasis k) := by
   simp [normalBasis]
-
 theorem normalBasis_generalized {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (k : ι) :
     F *ᵥ normalBasis hm hF k =
@@ -283,7 +256,6 @@ theorem normalBasis_generalized {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   apply (generalized_iff_weighted hm ..).mpr
   rw [weight_normalBasis]
   exact (weightedHessian_isHermitian m hF).mulVec_eigenvectorBasis k
-
 private theorem weighted_dot {m : ι → ℝ} (hm : ∀ i, 0 < m i) (x y : ι → ℝ) :
     x ⬝ᵥ (diagonal m *ᵥ y) = massWeight hm x ⬝ᵥ massWeight hm y := by
   apply Finset.sum_congr rfl
@@ -291,7 +263,6 @@ private theorem weighted_dot {m : ι → ℝ} (hm : ∀ i, 0 < m i) (x y : ι �
   change x i * _ = (√(m i) * x i) * (√(m i) * y i)
   rw [mulVec_diagonal]
   linear_combination -(x i * y i) * Real.sq_sqrt (hm i).le
-
 theorem normalBasis_mass_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (j k : ι) :
     normalBasis hm hF j ⬝ᵥ (diagonal m *ᵥ normalBasis hm hF k) =
@@ -306,7 +277,6 @@ theorem normalBasis_force_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
       normalEigenvalue m hF k * (if j = k then 1 else 0) := by
   rw [normalBasis_generalized hm hF, dotProduct_smul, normalBasis_mass_orthogonal hm hF,
     smul_eq_mul]
-
 /-- Synthesize a physical displacement or velocity from its modal components. -/
 def fromModes (b : Basis ι ℝ (ι → ℝ)) (Q : ι → ℝ) : ι → ℝ := ∑ k, Q k • b k
 
@@ -337,7 +307,6 @@ theorem potential_energy_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
       (1 / 2 : ℝ) * ∑ k, normalEigenvalue m hF k * Q k ^ 2 := by
   dsimp only
   rw [quadratic_in_modes _ _ _ Q (normalBasis_force_orthogonal hm hF)]
-
 /-- In unit modal mass the canonical momentum equals the modal velocity. -/
 theorem harmonic_hamiltonian_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.PosSemidef) (P Q : ι → ℝ) :
@@ -354,7 +323,6 @@ theorem harmonic_hamiltonian_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   have hk := generalized_eigenvalue_nonneg hm hF ((normalBasis hm hF.isHermitian).ne_zero k)
     (normalBasis_generalized hm hF.isHermitian k)
   rw [Real.sq_sqrt hk]
-
 /-- Nuclear geometry, inertial parameters, and the Cartesian Hessian at a minimum. -/
 structure ModelAssumptions (N : ℕ) where
   /-- Equilibrium position of each nucleus. -/
@@ -365,7 +333,6 @@ structure ModelAssumptions (N : ℕ) where
   /-- Cartesian force-constant matrix. -/
   force : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ
   force_psd : force.PosSemidef
-
 /-- Rigid translations and rotations are zero modes of the Cartesian Hessian. -/
 structure IsolatedMoleculeAssumptions (N : ℕ) extends ModelAssumptions N where
   rigid_zero : ∀ u ∈ rigidSubspace position, force *ᵥ u = 0
@@ -373,13 +340,11 @@ structure IsolatedMoleculeAssumptions (N : ℕ) extends ModelAssumptions N where
 namespace IsolatedMoleculeAssumptions
 
 variable (M : IsolatedMoleculeAssumptions N)
-
 /-- Symmetry annihilates the mixed force term in either order. -/
 theorem force_orthogonal_rigid (v : Cartesian N) {u : Cartesian N}
     (hu : u ∈ rigidSubspace M.position) : u ⬝ᵥ (M.force *ᵥ v) = 0 := by
   rw [dotProduct_mulVec, ← mulVec_transpose, M.force_psd.isHermitian.isSymm.eq,
     M.rigid_zero u hu, zero_dotProduct]
-
 /-- The mass-inverted force maps every displacement into the vibrational space. -/
 theorem inverse_mass_force_mem_vibrationalSubspace (v : Cartesian N) :
     ((nuclearMass M.mass)⁻¹ * M.force) *ᵥ v ∈ vibrationalSubspace M.mass M.position := by
@@ -389,7 +354,6 @@ theorem inverse_mass_force_mem_vibrationalSubspace (v : Cartesian N) :
   intro u h
   rw [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ hu]
   exact M.force_orthogonal_rigid v h
-
 /-- For uniform masses the Cartesian force itself preserves the vibrational space. -/
 theorem force_mem_vibrationalSubspace_of_equal_mass {m : ℝ} (hm : ∀ i, M.mass i = m)
     (v : Cartesian N) : M.force *ᵥ v ∈ vibrationalSubspace M.mass M.position := by
@@ -399,7 +363,6 @@ theorem force_mem_vibrationalSubspace_of_equal_mass {m : ℝ} (hm : ∀ i, M.mas
     funext i
     rw [nuclearMass, mulVec_diagonal, hm, Pi.smul_apply, smul_eq_mul]
   rw [heq, dotProduct_smul, M.force_orthogonal_rigid v h, smul_zero]
-
 /-- Any generalized mode with nonzero eigenvalue is mass-orthogonal to rigid motion. -/
 theorem mode_mem_vibrationalSubspace {v : Cartesian N} {l : ℝ} (hl : l ≠ 0)
     (he : M.force *ᵥ v = l • (nuclearMass M.mass *ᵥ v)) :
@@ -411,7 +374,6 @@ theorem mode_mem_vibrationalSubspace {v : Cartesian N} {l : ℝ} (hl : l ≠ 0)
   exact (mul_eq_zero.mp h).resolve_left hl
 
 end IsolatedMoleculeAssumptions
-
 /-- Restrict the harmonic form to actual vibrational displacements. Its basis
 has exactly the size computed by the two vibrational dimension theorems.
 The eigen-equation is tested against every allowed displacement. -/
@@ -473,7 +435,6 @@ theorem modelAssumptions_bridge (model : ModelAssumptions N) :
     change (C u : Cartesian N) ⬝ᵥ (model.force *ᵥ (C (b k) : Cartesian N)) =
       (√(l k)) ^ 2 * ((C u : Cartesian N) ⬝ᵥ (M *ᵥ (C (b k) : Cartesian N)))
     rw [hforce, hmass, Real.sq_sqrt (hnn k), heig, dotProduct_smul, smul_eq_mul]
-
 /-- The unit-mass diatomic molecule has one stretch of angular frequency √2. -/
 theorem diatomic_modelAssumptions_witness :
     let e : Vec3 := ![1, 0, 0]
@@ -517,15 +478,12 @@ theorem diatomic_modelAssumptions_witness :
     fun h => one_ne_zero (α := ℝ) (congrFun h (0, 0)), by positivity, ?_⟩
   rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   exact heig
-
 /-- Flatten `N` nuclear 3-vectors into a single Cartesian coordinate vector. -/
 def toCartesian {N : ℕ} (r : Fin N → Vec3) : Cartesian N :=
   fun ia => r ia.1 ia.2
-
 /-- Translate every nuclear site in a Cartesian configuration by `t`. -/
 def translateConfig {N : ℕ} (t : Vec3) (x : Cartesian N) : Cartesian N :=
   fun ia => x ia + t ia.2
-
 /-- Apply a spatial `3 × 3` matrix `R` simultaneously to every nuclear site. -/
 def rotateConfig {N : ℕ} (R : Matrix (Fin 3) (Fin 3) ℝ) (x : Cartesian N) : Cartesian N :=
   fun ia => (R *ᵥ fun a => x (ia.1, a)) ia.2
@@ -544,14 +502,12 @@ open Real in
 /-- Elementary right-handed rotation by angle `s` about the z-axis. -/
 def rotZ (s : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![cos s, -sin s, 0; sin s, cos s, 0; 0, 0, 1]
-
 /-- Continuous linear functional pairing a Cartesian vector with `v` by dot product. -/
 def dotProductCLM {N : ℕ} (v : Cartesian N) : Cartesian N →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap {
     toFun := fun u => v ⬝ᵥ u
     map_add' := dotProduct_add v
     map_smul' := fun c u => dotProduct_smul c v u }
-
 /-- A stationary configuration of a Euclidean-invariant potential with Hessian `F`. -/
 structure IsEuclideanInvariantEquilibrium {N : ℕ}
     (V : Cartesian N → ℝ) (g : Cartesian N → Cartesian N)
@@ -562,7 +518,6 @@ structure IsEuclideanInvariantEquilibrium {N : ℕ}
   trans_invariant : ∀ (t : Vec3) (x : Cartesian N), V (translateConfig t x) = V x
   rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
     Rᵀ * R = 1 → R.det = 1 → ∀ x, V (rotateConfig R x) = V x
-
 /-- Local translation and proper rotation symmetry near a stationary configuration.
 The domain need not contain a whole rigid orbit. -/
 structure IsLocalEuclideanInvariantEquilibrium {N : ℕ} (U : Set (Cartesian N))
@@ -600,7 +555,6 @@ variable {V : Cartesian N → ℝ} {g : Cartesian N → Cartesian N}
 open Filter Topology
 
 variable {U : Set (Cartesian N)}
-
 /-- Global symmetry restricts to any open neighborhood of the equilibrium. -/
 theorem IsEuclideanInvariantEquilibrium.toLocal (h : IsEuclideanInvariantEquilibrium V g r F)
     (hU : IsOpen U) (hx : toCartesian r ∈ U) : IsLocalEuclideanInvariantEquilibrium U V g r F :=
@@ -682,7 +636,6 @@ private theorem rotation_path (h : IsLocalEuclideanInvariantEquilibrium U V g r 
     simpa [rigidVelocity, rotateConfig, toCartesian] using
       hasDerivAt_pi.mp (hd (r ia.1)) ia.2
   · exact fun s => local_gradient_rotate h (hR s).1 (hR s).2
-
 /-- Translation and infinitesimal rotation velocities lie in the Hessian kernel
 even when the potential has singularities outside the open neighborhood. -/
 theorem hessian_mulVec_rigid_eq_zero_of_local
@@ -752,13 +705,11 @@ theorem hessian_mulVec_rigid_eq_zero_of_local
 theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
     {u : Cartesian N} (hu : u ∈ rigidSubspace r) : F *ᵥ u = 0 :=
   hessian_mulVec_rigid_eq_zero_of_local (h.toLocal isOpen_univ (Set.mem_univ _)) hu
-
 /-- Local symmetry suffices for the isolated-molecule normal mode decomposition. -/
 def isolatedMoleculeOfLocalEuclideanInvariant (M : ModelAssumptions N)
     (h : IsLocalEuclideanInvariantEquilibrium U V g M.position M.force) :
     IsolatedMoleculeAssumptions N :=
   ⟨M, fun _ hu => hessian_mulVec_rigid_eq_zero_of_local h hu⟩
-
 /-- Promote a Euclidean-invariant equilibrium model to isolated-molecule assumptions. -/
 def isolatedMoleculeOfEuclideanInvariant (M : ModelAssumptions N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) : IsolatedMoleculeAssumptions N :=
@@ -776,7 +727,6 @@ theorem mode_mem_vibrationalSubspace_of_euclideanInvariant (M : ModelAssumptions
   (isolatedMoleculeOfEuclideanInvariant M h).mode_mem_vibrationalSubspace hl he
 
 end Symmetry
-
 /-- A quartic bond potential with a nonzero rank-one Hessian at unit separation. -/
 theorem isEuclideanInvariantEquilibrium_witness :
     let q : Cartesian 2 → ℝ := fun x => (∑ j : Fin 3, (x (0, j) - x (1, j)) ^ 2) - 1
@@ -827,6 +777,19 @@ theorem isEuclideanInvariantEquilibrium_witness :
       A (0, 0) (0, 0)) hz
     norm_num [F, vecMulVec, b] at he
 
+open Chemlib.Foundations.Premises
+/-- Energy spacing for a mode with squared angular frequency λ. -/
+def modeSpacing (p : PlanckConstant) (l : ℝ) : ℝ := p.h * Real.sqrt l / (2 * Real.pi)
+/-- A stable nonzero normal mode has positive spacing. -/
+theorem normalModeSpacing_pos (p : PlanckConstant) {m : ι → ℝ} (_hm : ∀ i, 0 < m i)
+    {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (k : ι) (hl : 0 < normalEigenvalue m hF k) :
+    0 < modeSpacing p (normalEigenvalue m hF k) :=
+  div_pos (mul_pos p.h_pos (Real.sqrt_pos.mpr hl)) (mul_pos two_pos Real.pi_pos)
+/-- Recover the angular frequency factor from the mode spacing. -/
+@[chemlib_simp]
+theorem modeSpacing_mul_two_pi (p : PlanckConstant) {l : ℝ} (_hl : 0 < l) :
+    modeSpacing p l * (2 * Real.pi) = p.h * Real.sqrt l :=
+  div_mul_cancel₀ _ (mul_pos two_pos Real.pi_pos).ne'
 
 end
 

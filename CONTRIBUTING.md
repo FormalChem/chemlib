@@ -1,11 +1,11 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **241 Lean 4
+`mathlib` only and importing nothing below it. The current library contains **244 Lean 4
 modules** under `Chemlib/`, composed of:
 
-- **208 proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**4,081 kernel-verified theorems**). Those entries cover **217 `.lean` files**: 207
+- **211 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**4,171 kernel-verified theorems**). Those entries cover **220 `.lean` files**: 210
   single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
@@ -17,8 +17,8 @@ modules** under `Chemlib/`, composed of:
 - **1 shared infrastructure module**,
   [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 declarations).
 - **2 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/DimEq.lean`,
-  `Chemlib/Meta/SimpSets.lean`; the remaining 6 `Chemlib/Meta/` catalog entries are included in
-  the 217 catalog-entry `.lean` files above, giving `217 + 21 + 1 + 2 = 241` modules).
+  `Chemlib/Meta/SimpSets.lean`; the remaining 8 `Chemlib/Meta/` catalog entries are included in
+  the 220 catalog-entry `.lean` files above, giving `220 + 21 + 1 + 2 = 244` modules).
 
 Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -150,7 +150,7 @@ Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 241 Chemlib modules with zero warnings
+lake build                       # compile all 244 Chemlib modules with zero warnings
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
 ```

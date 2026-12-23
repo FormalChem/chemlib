@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Kinetics.TransitionStateTheory
 import Chemlib.Meta.SimpSets
@@ -265,6 +266,20 @@ theorem bvCurrent_cathodic_logSlope {i0 f : ℝ} (hi : 0 < i0) (hf : 0 < f) (alp
   apply logSlope_limit hi
   rw [show alpha * f - -(1 - alpha) * f = f by ring]
   exact Real.tendsto_exp_atBot.comp ((tendsto_const_mul_atBot_of_pos hf).mpr tendsto_id)
+
+open Chemlib.Foundations.Premises
+
+/-- At a positive thermal voltage the only current zero is equilibrium. -/
+theorem bvCurrent_thermal_eq_zero_iff (s : ThermalState) (f : FaradayConstant)
+    {i alpha n eta : ℝ} (hi : 0 < i) (ha : 0 < alpha) (ha' : alpha < 1) (hn : 0 < n) :
+    bvCurrent i alpha (n * f.F / (s.R * s.T)) eta = 0 ↔ eta = 0 :=
+  bvCurrent_eq_zero_iff hi ha ha' (div_pos (mul_pos hn f.F_pos) (mul_pos s.R_pos s.T_pos))
+
+/-- At equilibrium the two Eyring fluxes cancel. -/
+@[chemlib_simp] theorem bvEyringCurrent_zero (s : ThermalState) (f : FaradayConstant)
+    (k : BoltzmannConstant) (h : PlanckConstant) (trans G n Γ alpha : ℝ) :
+    bvEyringCurrent trans k.kB h.h s.R s.T G n f.F Γ alpha 0 = 0 := by
+  rw [bvEyringCurrent_eq, bvCurrent_zero]
 
 end
 end Chemlib.Electrochemistry

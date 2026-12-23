@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 ## Physical scope
 
 One enzyme interconverts a single substrate and product through one bound complex.
-The rate law uses positive Michaelis constants and nonnegative concentrations.
+The rate law uses positive velocities and Michaelis constants with nonnegative concentrations.
 With positive maximal velocities and positive substrate and product concentrations,
 zero flux fixes the product-to-substrate ratio at `Vf * Kp / (Vr * Ks)`.
 
@@ -63,56 +63,64 @@ noncomputable def microscopicVf (k₂ Et : ℝ) : ℝ := k₂ * Et
 /-- Reverse maximal velocity `k_{-1} E_t`. -/
 noncomputable def microscopicVr (km₁ Et : ℝ) : ℝ := km₁ * Et
 
-theorem rateLaw_eq_ratio {Vf Vr Ks Kp S P : ℝ} (hKs : 0 < Ks) (hKp : 0 < Kp) :
+/-- Clearing the positive Michaelis constants gives a positive common denominator. -/
+theorem rateLaw_eq_ratio {Vf Vr Ks Kp S P : ℝ} (_hVf : 0 < Vf) (_hVr : 0 < Vr)
+    (hKs : 0 < Ks) (hKp : 0 < Kp) (_hS : 0 ≤ S) (_hP : 0 ≤ P) :
     reversibleRate Vf Vr Ks Kp S P = (Vf * S * Kp - Vr * P * Ks) / (Ks * Kp + S * Kp + P * Ks) := by
   unfold reversibleRate
   rw [← mul_div_mul_right _ _ (mul_ne_zero hKs.ne' hKp.ne')]
   congr 1 <;> field_simp
 
+/-- Nonnegative concentrations make the rate denominator positive. -/
 theorem denominator_pos {Ks Kp S P : ℝ} (hKs : 0 < Ks) (hKp : 0 < Kp) (hS : 0 ≤ S) (hP : 0 ≤ P) :
     0 < denominator Ks Kp S P := by
   unfold denominator
   positivity
 
-theorem reversibleRate_eq_zero_iff {Vf Vr Ks Kp S P : ℝ} (hKs : 0 < Ks) (hKp : 0 < Kp)
+/-- Flux vanishes exactly when the forward and reverse terms agree. -/
+theorem reversibleRate_eq_zero_iff {Vf Vr Ks Kp S P : ℝ} (_hVf : 0 < Vf) (_hVr : 0 < Vr)
+    (hKs : 0 < Ks) (hKp : 0 < Kp)
     (hS : 0 ≤ S) (hP : 0 ≤ P) :
     reversibleRate Vf Vr Ks Kp S P = 0 ↔ Vf * S / Ks = Vr * P / Kp := by
   change (_ / denominator Ks Kp S P = 0) ↔ _
   rw [div_eq_zero_iff, or_iff_left (denominator_pos hKs hKp hS hP).ne', sub_eq_zero]
 
+/-- Positive kinetic constants give a positive equilibrium ratio. -/
 theorem equilibriumRatio_pos {Vf Vr Ks Kp : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 0 < Ks)
     (hKp : 0 < Kp) : 0 < equilibriumRatio Vf Vr Ks Kp := by
   exact div_pos (mul_pos hVf hKp) (mul_pos hVr hKs)
 
-theorem haldane_relation {Vf Vr Ks Kp : ℝ} :
+/-- The equilibrium ratio is the quotient of the two positive specificities. -/
+theorem haldane_relation {Vf Vr Ks Kp : ℝ}
+    (_hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 0 < Ks) (hKp : 0 < Kp) :
     equilibriumRatio Vf Vr Ks Kp = specificity Vf Ks / specificity Vr Kp := by
-  simp [equilibriumRatio, specificity, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+  unfold equilibriumRatio specificity
+  field_simp
 
+/-- Detailed balance at positive concentrations fixes the product to substrate ratio. -/
 theorem detailedBalance_forces_Keq {k₁ km₁ k₂ km₂ S P E ES : ℝ} (h₁ : 0 < k₁) (hm₁ : 0 < km₁)
-    (h₂ : 0 < k₂) (hm₂ : 0 < km₂) (hS : 0 < S) (hP : 0 < P) (hE : E ≠ 0) (hES : ES ≠ 0)
+    (h₂ : 0 < k₂) (hm₂ : 0 < km₂) (hS : 0 < S) (hP : 0 < P) (hE : 0 < E) (hES : 0 < ES)
     (hb₁ : k₁ * S * E = km₁ * ES) (hb₂ : k₂ * ES = km₂ * E * P) :
     P / S = elementaryKeq k₁ km₁ k₂ km₂ := by
   have hflux : (k₁ * S * E) / (km₁ * ES) = (km₂ * E * P) / (k₂ * ES) := by
-    rw [← hb₁, hb₂, div_self (mul_ne_zero (mul_pos h₁ hS).ne' hE),
-      div_self (mul_ne_zero (mul_ne_zero hm₂.ne' hE) hP.ne')]
-  have hcross := (div_eq_div_iff (mul_ne_zero hm₁.ne' hES) (mul_ne_zero h₂.ne' hES)).mp hflux
+    rw [← hb₁, hb₂, div_self (mul_pos (mul_pos h₁ hS) hE).ne',
+      div_self (mul_pos (mul_pos hm₂ hE) hP).ne']
+  have hcross := (div_eq_div_iff (mul_pos hm₁ hES).ne' (mul_pos h₂ hES).ne').mp hflux
   apply (div_eq_div_iff hS.ne' (mul_pos hm₁ hm₂).ne').2
-  apply mul_right_cancel₀ (mul_ne_zero hE hES)
+  apply mul_right_cancel₀ (mul_pos hE hES).ne'
   linear_combination -hcross
 
+/-- Detailed balance identifies the concentration ratio with the specificity ratio. -/
 theorem haldane_necessary {k₁ km₁ k₂ km₂ Et S P E ES : ℝ} (h₁ : 0 < k₁) (hm₁ : 0 < km₁)
-    (h₂ : 0 < k₂) (hm₂ : 0 < km₂) (hEt : 0 < Et) (hS : 0 < S) (hE : 0 < E)
-    (hb₁ : k₁ * S * E = km₁ * ES) (hb₂ : k₂ * ES = km₂ * E * P) :
+    (h₂ : 0 < k₂) (hm₂ : 0 < km₂) (hEt : 0 < Et) (hS : 0 < S) (hP : 0 < P)
+    (hE : 0 < E) (hES : 0 < ES) (hb₁ : k₁ * S * E = km₁ * ES) (hb₂ : k₂ * ES = km₂ * E * P) :
     P / S = specificity (microscopicVf k₂ Et) (microscopicKs k₁ km₁ k₂) /
         specificity (microscopicVr km₁ Et) (microscopicKp km₁ k₂ km₂) := by
-  have hKeq : P / S = elementaryKeq k₁ km₁ k₂ km₂ := by
-    apply (div_eq_div_iff hS.ne' (mul_pos hm₁ hm₂).ne').2
-    apply mul_right_cancel₀ hE.ne'
-    linear_combination -k₂ * hb₁ - km₁ * hb₂
-  rw [hKeq]
+  rw [detailedBalance_forces_Keq h₁ hm₁ h₂ hm₂ hS hP hE hES hb₁ hb₂]
   unfold elementaryKeq specificity microscopicVf microscopicVr microscopicKs microscopicKp
   field_simp [h₁.ne', hm₁.ne', hm₂.ne', hEt.ne', (add_pos hm₁ h₂).ne']
 
+/-- The rate increases strictly with substrate concentration. -/
 theorem rate_strictMonoOn_S {Vf Vr Ks Kp P : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 0 < Ks)
     (hKp : 0 < Kp) (hP : 0 ≤ P) :
     StrictMonoOn (fun S => reversibleRate Vf Vr Ks Kp S P) (Set.Ici 0) := by
@@ -126,6 +134,7 @@ theorem rate_strictMonoOn_S {Vf Vr Ks Kp P : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr) 
       (Vf * x / Ks - Vr * P / Kp) * (1 + y / Ks + P / Kp) =
       (y - x) / Ks * (Vf + (Vf + Vr) * (P / Kp)) by ring, hinc]
 
+/-- The rate decreases strictly with product concentration. -/
 theorem rate_strictAntiOn_P {Vf Vr Ks Kp S : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 0 < Ks)
     (hKp : 0 < Kp) (hS : 0 ≤ S) :
     StrictAntiOn (fun P => reversibleRate Vf Vr Ks Kp S P) (Set.Ici 0) := by
@@ -139,6 +148,7 @@ theorem rate_strictAntiOn_P {Vf Vr Ks Kp S : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr) 
   rw [hswap y, hswap x, neg_lt_neg_iff]
   exact rate_strictMonoOn_S hVr hVf hKp hKs hS hx hy hxy
 
+/-- The forward maximal velocity bounds the net rate from above. -/
 theorem rate_le_Vf {Vf Vr Ks Kp S P : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 0 < Ks)
     (hKp : 0 < Kp) (hS : 0 ≤ S) (hP : 0 ≤ P) :
     reversibleRate Vf Vr Ks Kp S P ≤ Vf := by
@@ -148,36 +158,48 @@ theorem rate_le_Vf {Vf Vr Ks Kp S P : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 
   linarith only [show Vf * (1 + S / Ks + P / Kp) - (Vf * S / Ks - Vr * P / Kp) =
       Vf + (Vf + Vr) * (P / Kp) by ring, hgap]
 
-theorem rate_scale_invariant {Vf Vr Ks Kp lam : ℝ} (hlam : 0 < lam) :
+/-- Common positive rescaling of both velocities preserves the equilibrium ratio. -/
+theorem rate_scale_invariant {Vf Vr Ks Kp lam : ℝ} (hlam : 0 < lam)
+    (_hVf : 0 < Vf) (_hVr : 0 < Vr) (_hKs : 0 < Ks) (_hKp : 0 < Kp) :
     equilibriumRatio (lam * Vf) (lam * Vr) Ks Kp = equilibriumRatio Vf Vr Ks Kp := by
   unfold equilibriumRatio
   simpa only [mul_assoc] using mul_div_mul_left (Vf * Kp) (Vr * Ks) hlam.ne'
 
-theorem haldane_reverse {Vf Vr Ks Kp : ℝ} (h : Vf * Kp ≠ 0) :
+/-- Reversing the reaction inverts the positive equilibrium ratio. -/
+theorem haldane_reverse {Vf Vr Ks Kp : ℝ}
+    (hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 0 < Ks) (hKp : 0 < Kp) :
     equilibriumRatio Vf Vr Ks Kp = 1 / equilibriumRatio Vr Vf Kp Ks := by
   unfold equilibriumRatio
-  simpa only [div_self h] using (div_div_div_cancel_right₀ h (Vf * Kp) (Vr * Ks)).symm
+  field_simp
 
 /-- The reverse-to-forward flux ratio equals the concentration ratio relative to equilibrium. -/
-private theorem fluxRatio_eq {Vf Vr Ks Kp S P : ℝ} :
+private theorem fluxRatio_eq {Vf Vr Ks Kp S P : ℝ}
+    (hVf : 0 < Vf) (hVr : 0 < Vr) (hKs : 0 < Ks) (hKp : 0 < Kp)
+    (hS : 0 < S) (_hP : 0 < P) :
     (Vr * P / Kp) / (Vf * S / Ks) = (P / S) / equilibriumRatio Vf Vr Ks Kp := by
-  simp [equilibriumRatio, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+  unfold equilibriumRatio
+  field_simp
 
+/-- Flux is positive exactly below the equilibrium concentration ratio. -/
 theorem rate_sign_iff_below_equilibrium {Vf Vr Ks Kp S P : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr)
     (hKs : 0 < Ks) (hKp : 0 < Kp) (hS : 0 < S) (hP : 0 < P) :
     0 < reversibleRate Vf Vr Ks Kp S P ↔ P / S < equilibriumRatio Vf Vr Ks Kp := by
   change (0 < _ / denominator Ks Kp S P) ↔ _
   rw [div_pos_iff_of_pos_right (denominator_pos hKs hKp hS.le hP.le), sub_pos,
-    ← div_lt_one (div_pos (mul_pos hVf hS) hKs), fluxRatio_eq,
+    ← div_lt_one (div_pos (mul_pos hVf hS) hKs),
+    fluxRatio_eq hVf hVr hKs hKp hS hP,
     div_lt_one (equilibriumRatio_pos hVf hVr hKs hKp)]
 
+/-- Zero flux characterizes the equilibrium ratio for positive concentrations. -/
 theorem rate_eq_zero_iff_product_ratio {Vf Vr Ks Kp S P : ℝ} (hVf : 0 < Vf) (hVr : 0 < Vr)
     (hKs : 0 < Ks) (hKp : 0 < Kp) (hS : 0 < S) (hP : 0 < P) :
     reversibleRate Vf Vr Ks Kp S P = 0 ↔ P / S = equilibriumRatio Vf Vr Ks Kp := by
-  rw [reversibleRate_eq_zero_iff hKs hKp hS.le hP.le, eq_comm (a := Vf * S / Ks),
-    ← div_eq_one_iff_eq (div_pos (mul_pos hVf hS) hKs).ne', fluxRatio_eq,
+  rw [reversibleRate_eq_zero_iff hVf hVr hKs hKp hS.le hP.le, eq_comm (a := Vf * S / Ks),
+    ← div_eq_one_iff_eq (div_pos (mul_pos hVf hS) hKs).ne',
+    fluxRatio_eq hVf hVr hKs hKp hS hP,
     div_eq_one_iff_eq (equilibriumRatio_pos hVf hVr hKs hKp).ne']
 
+/-- Positive velocity and Michaelis constant give positive specificity. -/
 theorem specificity_pos {V K : ℝ} (hV : 0 < V) (hK : 0 < K) : 0 < specificity V K := by
   exact div_pos hV hK
 
@@ -270,7 +292,7 @@ theorem enzymeNetwork_detailedBalance_forces_haldane {k₁ km₁ k₂ km₂ Et :
 /-- Eliminating free and bound enzyme from the complex QSSA yields the reversible rate law. -/
 theorem reversibleRate_of_massAction_qssa {k₁ km₁ k₂ km₂ Et : ℝ} {x : Fin 4 → ℝ}
     (h₁ : 0 < k₁) (hm₁ : 0 < km₁) (h₂ : 0 < k₂) (hm₂ : 0 < km₂)
-    (hS : 0 ≤ x spS) (hP : 0 ≤ x spP) (hEt : x spE + x spES = Et)
+    (_hEtPos : 0 < Et) (hS : 0 ≤ x spS) (hP : 0 ≤ x spP) (hEt : x spE + x spES = Et)
     (hqssa : enzymeNetwork.massActionVF (enzymeRates k₁ km₁ k₂ km₂) x spES = 0) :
     enzymeNetwork.massActionVF (enzymeRates k₁ km₁ k₂ km₂) x spP =
       reversibleRate (microscopicVf k₂ Et) (microscopicVr km₁ Et)
@@ -293,7 +315,7 @@ theorem haldane_of_zero_qssa_flux {k₁ km₁ k₂ km₂ Et : ℝ} {x : Fin 4 �
     (hqssa : enzymeNetwork.massActionVF (enzymeRates k₁ km₁ k₂ km₂) x spES = 0) :
     enzymeNetwork.massActionVF (enzymeRates k₁ km₁ k₂ km₂) x spP = 0 ↔
       x spP / x spS = elementaryKeq k₁ km₁ k₂ km₂ := by
-  rw [reversibleRate_of_massAction_qssa h₁ hm₁ h₂ hm₂ hS.le hP.le hcons hqssa,
+  rw [reversibleRate_of_massAction_qssa h₁ hm₁ h₂ hm₂ hEt hS.le hP.le hcons hqssa,
     ← microscopic_equilibriumRatio h₁ hm₁ h₂ hm₂ hEt]
   exact rate_eq_zero_iff_product_ratio (mul_pos h₂ hEt) (mul_pos hm₁ hEt)
     (div_pos (add_pos hm₁ h₂) h₁) (div_pos (add_pos hm₁ h₂) hm₂) hS hP

@@ -601,12 +601,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 118,
+      "line": 120,
       "name": "IsLinearizedSphericalPB",
       "nfields": 9,
       "witness_display": "isLinearizedSphericalPB_witness",
       "witness_fqn": "Chemlib.Electrochemistry.DebyeHuckelActivity.isLinearizedSphericalPB_witness",
-      "witness_line": 209
+      "witness_line": 211
     },
     {
       "domain": "Electrochemistry",
@@ -676,12 +676,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 78,
+      "line": 72,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Electrochemistry.NernstEquation.modelAssumptions_nonempty",
-      "witness_line": 424
+      "witness_line": 436
     },
     {
       "domain": "Electrochemistry",
@@ -1204,12 +1204,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 38,
+      "line": 40,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Kinetics.ReversibleFirstOrder.modelAssumptions_nonempty",
-      "witness_line": 238
+      "witness_line": 240
     },
     {
       "domain": "Kinetics",
@@ -1239,12 +1239,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 76,
+      "line": 77,
       "name": "ModelAssumptions",
       "nfields": 15,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty",
-      "witness_line": 300
+      "witness_line": 301
     },
     {
       "domain": "MaterialsAndSolidState",
@@ -1381,7 +1381,7 @@
       "nfields": 7,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.model_exists",
-      "witness_line": 349
+      "witness_line": 363
     },
     {
       "domain": "NuclearAndRadiochemistry",
@@ -1600,12 +1600,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 52,
+      "line": 53,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.StokesEinstein.modelAssumptions_nonempty",
-      "witness_line": 305
+      "witness_line": 313
     },
     {
       "domain": "QuantumChemistry",
@@ -1732,12 +1732,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 105,
+      "line": 116,
       "name": "Equilibrium",
       "nfields": 3,
       "witness_display": "planckEquilibrium_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckEquilibrium_witness",
-      "witness_line": 319
+      "witness_line": 330
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -1760,12 +1760,12 @@
       "from_base": false,
       "inherited": 4,
       "kind": "data",
-      "line": 66,
+      "line": 67,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.modelAssumptions_nonempty",
-      "witness_line": 80
+      "witness_line": 81
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -1810,12 +1810,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 116,
+      "line": 118,
       "name": "IsRigidRotorMultiplet",
       "nfields": 4,
       "witness_display": "isRigidRotorMultiplet_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.isRigidRotorMultiplet_witness",
-      "witness_line": 170
+      "witness_line": 172
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -1876,12 +1876,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 556,
+      "line": 512,
       "name": "IsEuclideanInvariantEquilibrium",
       "nfields": 5,
       "witness_display": "isEuclideanInvariantEquilibrium_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.isEuclideanInvariantEquilibrium_witness",
-      "witness_line": 781
+      "witness_line": 731
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -1896,12 +1896,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 370,
+      "line": 337,
       "name": "IsolatedMoleculeAssumptions",
       "nfields": 1,
       "witness_display": "diatomic_modelAssumptions_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_modelAssumptions_witness",
-      "witness_line": 478
+      "witness_line": 439
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -1918,12 +1918,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 359,
+      "line": 327,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "diatomic_modelAssumptions_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_modelAssumptions_witness",
-      "witness_line": 478
+      "witness_line": 439
     },
     {
       "domain": "StatisticalMechanics",
@@ -1989,12 +1989,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 37,
+      "line": 39,
       "name": "IsGrandEnsemble",
       "nfields": 2,
       "witness_display": "isGrandEnsemble_witness",
       "witness_fqn": "Chemlib.StatisticalMechanics.GrandCanonical.isGrandEnsemble_witness",
-      "witness_line": 201
+      "witness_line": 203
     },
     {
       "domain": "StatisticalMechanics",
@@ -2010,12 +2010,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 39,
+      "line": 42,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "model_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.IsingChain.model_nonempty",
-      "witness_line": 48
+      "witness_line": 51
     },
     {
       "domain": "StatisticalMechanics",
@@ -2179,12 +2179,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 148,
+      "line": 150,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.ActivityCoefficients.modelAssumptions_nonempty",
-      "witness_line": 301
+      "witness_line": 303
     },
     {
       "domain": "Thermodynamics",
@@ -2227,12 +2227,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 107,
+      "line": 109,
       "name": "IdealVapourAt",
       "nfields": 5,
       "witness_display": "idealVapourAt_witness",
       "witness_fqn": "Chemlib.Thermodynamics.ClapeyronEquation.idealVapourAt_witness",
-      "witness_line": 336
+      "witness_line": 338
     },
     {
       "domain": "Thermodynamics",
@@ -2497,12 +2497,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 45,
+      "line": 47,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.VanTHoffEquation.modelAssumptions_nonempty",
-      "witness_line": 321
+      "witness_line": 323
     }
   ]
 }

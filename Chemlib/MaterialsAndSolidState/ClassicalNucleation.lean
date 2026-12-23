@@ -60,7 +60,7 @@ theorem formationEnergy_second (γ g r : ℝ) :
 theorem criticalRadius_pos {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) : 0 < criticalRadius γ g :=
   div_pos (mul_pos (by norm_num) hγ) hg
 
-theorem positive_critical_iff {γ g r : ℝ} (hg : 0 < g) (hr : 0 < r) :
+theorem positive_critical_iff {γ g r : ℝ} (_hγ : 0 < γ) (hg : 0 < g) (hr : 0 < r) :
     deriv (formationEnergy γ g) r = 0 ↔ r = criticalRadius γ g := by
   rw [formationEnergy_deriv, mul_eq_zero, or_iff_right (by positivity : 4 * π * r ≠ 0),
     sub_eq_zero, criticalRadius, eq_div_iff hg.ne', eq_comm]
@@ -75,7 +75,7 @@ theorem critical_curvature {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
   rw [heq]
   exact ⟨rfl, neg_lt_zero.mpr (by positivity)⟩
 
-theorem formationEnergy_strictMonoOn {γ g : ℝ} (hg : 0 < g) :
+theorem formationEnergy_strictMonoOn {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     StrictMonoOn (formationEnergy γ g) (Icc 0 (criticalRadius γ g)) := by
   apply strictMonoOn_of_deriv_pos (convex_Icc ..)
     (fun r _ => (formationEnergy_hasDerivAt γ g r).continuousAt.continuousWithinAt)
@@ -98,7 +98,7 @@ theorem critical_strict_global_max {γ g r : ℝ} (hγ : 0 < γ) (hg : 0 < g)
     (hr : 0 ≤ r) (hne : r ≠ criticalRadius γ g) :
     formationEnergy γ g r < formationEnergy γ g (criticalRadius γ g) := by
   rcases lt_or_gt_of_ne hne with h | h
-  · exact formationEnergy_strictMonoOn hg ⟨hr, h.le⟩ ⟨(criticalRadius_pos hγ hg).le, le_rfl⟩ h
+  · exact formationEnergy_strictMonoOn hγ hg ⟨hr, h.le⟩ ⟨(criticalRadius_pos hγ hg).le, le_rfl⟩ h
   · exact formationEnergy_strictAntiOn hγ hg (show criticalRadius γ g ≤ _ from le_rfl) h.le h
 
 theorem critical_strict_local_max {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
@@ -108,7 +108,7 @@ theorem critical_strict_local_max {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     (lt_mem_nhds (criticalRadius_pos hγ hg))] with r hne hr
   exact critical_strict_global_max hγ hg hr.le hne
 
-theorem growth_threshold {γ g : ℝ} (hg : 0 < g) :
+theorem growth_threshold {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     3 * γ / g = (3 / 2) * criticalRadius γ g ∧
     ∀ r > 0, formationEnergy γ g r < 0 ↔ 3 * γ / g < r := by
   refine ⟨by unfold criticalRadius; ring, ?_⟩
@@ -121,7 +121,7 @@ theorem growth_threshold {γ g : ℝ} (hg : 0 < g) :
   exact ⟨fun h => sub_neg.mp (neg_of_mul_neg_right h hpos.le),
     fun h => mul_neg_of_pos_of_neg hpos (sub_neg.mpr h)⟩
 
-theorem barrier_at_critical {γ g : ℝ} (hg : 0 < g) :
+theorem barrier_at_critical {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     formationEnergy γ g (criticalRadius γ g) = barrier γ g ∧
     barrier γ g = (1 / 3) * (4 * π * (criticalRadius γ g)^2 * γ) := by
   unfold formationEnergy criticalRadius barrier
@@ -133,7 +133,7 @@ theorem critical_force_instability {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     pressure (formationEnergy γ g) (criticalRadius γ g) = 0 ∧
     0 < deriv (pressure (formationEnergy γ g)) (criticalRadius γ g) := by
   unfold pressure
-  rw [((positive_critical_iff hg (criticalRadius_pos hγ hg)).mpr rfl), neg_zero]
+  rw [((positive_critical_iff hγ hg (criticalRadius_pos hγ hg)).mpr rfl), neg_zero]
   change 0 = 0 ∧ 0 < deriv (-deriv (formationEnergy γ g)) (criticalRadius γ g)
   rw [(formationEnergy_second γ g (criticalRadius γ g)).neg.deriv]
   have hn := (critical_curvature hγ hg).2
@@ -142,7 +142,7 @@ theorem critical_force_instability {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
 
 /-- The radial force increases throughout the negative-curvature branch.
 Apply the Legendre stability theorem to the sign-reversed energy. -/
-theorem negative_curvature_force_strictMonoOn {γ g : ℝ} (hg : 0 < g) :
+theorem negative_curvature_force_strictMonoOn {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     StrictMonoOn (pressure (formationEnergy γ g)) (Ioi (γ / g)) := by
   have hreg : ContDiffOn ℝ 2 (-(formationEnergy γ g)) (Ioi (γ / g)) := by
     apply ContDiffOn.neg
@@ -160,12 +160,12 @@ theorem negative_curvature_force_strictMonoOn {γ g : ℝ} (hg : 0 < g) :
   simp only [pressure, deriv.neg, neg_neg] at h
   exact neg_lt_neg h
 
-theorem criticalRadius_force_hasDerivAt {γ g : ℝ} (hg : 0 < g) :
+theorem criticalRadius_force_hasDerivAt {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     HasDerivAt (criticalRadius γ) (-(2 * γ) / g^2) g := by
   apply ((hasDerivAt_const g (2 * γ)).div (hasDerivAt_id g) hg.ne').congr_deriv
   simp
 
-theorem barrier_force_hasDerivAt {γ g : ℝ} (hg : 0 < g) :
+theorem barrier_force_hasDerivAt {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     HasDerivAt (barrier γ) (-(32 * π * γ^3) / (3 * g^3)) g := by
   apply ((hasDerivAt_const g _).div ((hasDerivAt_pow 2 g).const_mul 3)
     (by dsimp; positivity)).congr_deriv
@@ -175,8 +175,8 @@ theorem barrier_force_hasDerivAt {γ g : ℝ} (hg : 0 < g) :
 
 theorem force_dependence {γ : ℝ} (hγ : 0 < γ) :
     StrictAntiOn (criticalRadius γ) (Ioi 0) ∧ StrictAntiOn (barrier γ) (Ioi 0) := by
-  have hr {g : ℝ} (hg : 0 < g) := criticalRadius_force_hasDerivAt (γ := γ) hg
-  have hb {g : ℝ} (hg : 0 < g) := barrier_force_hasDerivAt (γ := γ) hg
+  have hr {g : ℝ} (hg : 0 < g) := criticalRadius_force_hasDerivAt hγ hg
+  have hb {g : ℝ} (hg : 0 < g) := barrier_force_hasDerivAt hγ hg
   constructor
   · apply strictAntiOn_of_deriv_neg (convex_Ioi _)
       (fun g hg => (hr hg).continuousAt.continuousWithinAt)
@@ -204,13 +204,13 @@ theorem surface_dependence {g : ℝ} (hg : 0 < g) :
 /-- Bulk driving force in the linear approximation in undercooling. -/
 def drivingForce (latent melting undercooling : ℝ) : ℝ := latent * undercooling / melting
 
-theorem turnbull_scaling (γ latent melting u : ℝ) :
+theorem turnbull_scaling (γ latent melting u : ℝ) (_hγ : 0 < γ)
+    (hL : 0 < latent) (hM : 0 < melting) (hu : 0 < u) :
     criticalRadius γ (drivingForce latent melting u) = 2 * γ * melting / (latent * u) ∧
     barrier γ (drivingForce latent melting u) =
       16 * π * γ^3 * melting^2 / (3 * latent^2 * u^2) := by
   unfold criticalRadius barrier drivingForce
-  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv, mul_pow, ← inv_pow]
-  constructor <;> ring
+  constructor <;> field_simp
 
 /-- Steady-state rate with thermal energy θ = k_B T. -/
 def steadyRate (prefactor γ θ g : ℝ) : ℝ := prefactor * exp (-(barrier γ g) / θ)
@@ -246,7 +246,7 @@ theorem fixedThermal_superexponential {γ θ latent melting : ℝ} (prefactor a 
   apply (show Tendsto _ _ (𝓝 (0 : ℝ)) by simpa only [mul_zero] using hzero).congr'
   filter_upwards [self_mem_nhdsWithin] with u (hu : 0 < u)
   dsimp [Function.comp_def, steadyRate]
-  rw [(turnbull_scaling ..).2, mul_div_assoc, ← exp_sub]
+  rw [(turnbull_scaling _ _ _ _ hγ hL hM hu).2, mul_div_assoc, ← exp_sub]
   congr 2
   dsimp [C]
   field_simp
@@ -281,7 +281,7 @@ private theorem rate_lt_of_denominator_lt {prefactor γ k latent melting a b : �
       undercooledRate prefactor γ k latent melting u =
         prefactor * exp (-(C / denominator melting u)) := by
     unfold undercooledRate steadyRate
-    rw [(turnbull_scaling ..).2]
+    rw [(turnbull_scaling _ _ _ _ hγ hL hM hu.1).2]
     congr 2
     dsimp [C, denominator]
     have huz := hu.1.ne'

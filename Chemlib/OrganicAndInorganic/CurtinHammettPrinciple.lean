@@ -13,7 +13,8 @@ import Mathlib.Tactic.Ring
 
 ## Physical scope
 
-Two conformers in rapid equilibrium feed irreversible product-forming steps. The populations are the
+Thermal energy, the frequency prefactor and partition sums are positive. Two conformers in rapid
+equilibrium feed irreversible product-forming steps. The populations are the
 Boltzmann populations of the two ground states, and each product-forming rate is a transition-state
 rate constant times its conformer population. Because the transition-state rate constant carries the
 exponential of the activation free energy and the population carries the exponential of the ground
@@ -66,78 +67,94 @@ the coupled two-conformer system. -/
 def terminalRatio (k12 k21 kA kB A0 B0 : ℝ) : ℝ :=
   kA / kB * ((k21 + kB) * A0 + k21 * B0) / (k12 * A0 + (k12 + kA) * B0)
 
-theorem rateConstant_pos {A Gts Gstate RT : ℝ} (hA : 0 < A) : 0 < rateConstant A Gts Gstate RT := by
+/-- A positive prefactor gives a positive transition-state rate at positive RT. -/
+theorem rateConstant_pos {A Gts Gstate RT : ℝ} (hA : 0 < A) (_hRT : 0 < RT) :
+    0 < rateConstant A Gts Gstate RT := by
   exact mul_pos hA (Real.exp_pos _)
 
-theorem population_pos {Gstate RT Z : ℝ} (hZ : 0 < Z) : 0 < population Gstate RT Z := by
+/-- Each Boltzmann population is positive for positive RT and partition sum. -/
+theorem population_pos {Gstate RT Z : ℝ} (_hRT : 0 < RT) (hZ : 0 < Z) :
+    0 < population Gstate RT Z := by
   exact div_pos (Real.exp_pos _) hZ
 
-theorem partition_pos (GA GB RT : ℝ) : 0 < partition GA GB RT := by
+/-- The sum of the two Boltzmann weights is positive at positive RT. -/
+theorem partition_pos (GA GB RT : ℝ) (_hRT : 0 < RT) : 0 < partition GA GB RT := by
   exact add_pos (Real.exp_pos _) (Real.exp_pos _)
 
 /-- Pre-equilibrium population ratio is the Boltzmann factor of the ground-state free-energy
 difference. -/
-theorem population_ratio {GA GB RT Z : ℝ} (hZ : Z ≠ 0) :
+theorem population_ratio {GA GB RT Z : ℝ} (hRT : 0 < RT) (hZ : 0 < Z) :
     population GA RT Z / population GB RT Z = Real.exp (-((GA - GB) / RT)) := by
   unfold population
-  rw [div_div_div_cancel_right₀ hZ, ← Real.exp_sub]
+  rw [div_div_div_cancel_right₀ hZ.ne', ← Real.exp_sub]
   congr 1
+  field_simp
   ring
 
-theorem population_normalized {GA GB RT : ℝ} :
+/-- Normalization by the positive partition sum gives unit total population. -/
+theorem population_normalized {GA GB RT : ℝ} (hRT : 0 < RT) :
     population GA RT (partition GA GB RT) + population GB RT (partition GA GB RT) = 1 := by
   unfold population
   rw [← add_div]
-  exact div_self (partition_pos GA GB RT).ne'
+  exact div_self (partition_pos GA GB RT hRT).ne'
 
 /-- The product-forming rate of a branch is proportional to the exponential of the absolute
 transition-state free energy: the ground-state free energy cancels. -/
-theorem productRate_eq (A Gts Gstate RT Z : ℝ) :
+theorem productRate_eq (A Gts Gstate RT Z : ℝ) (_hA : 0 < A) (hRT : 0 < RT)
+    (_hZ : 0 < Z) :
     productRate A Gts Gstate RT Z = A * Real.exp (-(Gts / RT)) / Z := by
   unfold productRate rateConstant population
   rw [← mul_div_assoc, mul_assoc, ← Real.exp_add]
   congr 3
+  field_simp
   ring
 
 /-- Curtin-Hammett decomposition: the product ratio is the rate-constant ratio times the Boltzmann
 population ratio of the ground states. -/
-theorem curtinHammett_formula {A GtsA GtsB GA GB RT Z : ℝ} (hA : A ≠ 0) (hZ : Z ≠ 0) :
+theorem curtinHammett_formula {A GtsA GtsB GA GB RT Z : ℝ}
+    (hA : 0 < A) (hRT : 0 < RT) (hZ : 0 < Z) :
     productRate A GtsA GA RT Z / productRate A GtsB GB RT Z =
       rateConstant A GtsA GA RT / rateConstant A GtsB GB RT * Real.exp (-((GA - GB) / RT)) := by
-  rw [← population_ratio hZ]
+  rw [← population_ratio hRT hZ]
   unfold productRate
-  have hrate : rateConstant A GtsB GB RT ≠ 0 := mul_ne_zero hA (Real.exp_ne_zero _)
-  have hpop : population GB RT Z ≠ 0 := div_ne_zero (Real.exp_ne_zero _) hZ
+  have hrate : rateConstant A GtsB GB RT ≠ 0 := (rateConstant_pos hA hRT).ne'
+  have hpop : population GB RT Z ≠ 0 := (population_pos hRT hZ).ne'
   apply (div_eq_iff (mul_ne_zero hrate hpop)).2
   rw [div_mul_div_comm, div_mul_cancel₀ _ (mul_ne_zero hrate hpop)]
 
 /-- The product ratio equals the transition-state-only ratio and does not involve the ground-state
 free energies. -/
-theorem productRatio_eq_ts_only {A GtsA GtsB GA GB RT Z : ℝ} (hA : A ≠ 0) (hZ : Z ≠ 0) :
+theorem productRatio_eq_ts_only {A GtsA GtsB GA GB RT Z : ℝ}
+    (hA : 0 < A) (hRT : 0 < RT) (hZ : 0 < Z) :
     productRate A GtsA GA RT Z / productRate A GtsB GB RT Z = productRatioFromTS GtsA GtsB RT := by
-  rw [productRate_eq, productRate_eq, div_div_div_cancel_right₀ hZ,
-    mul_div_mul_left _ _ hA, ← Real.exp_sub]
+  rw [productRate_eq _ _ _ _ _ hA hRT hZ, productRate_eq _ _ _ _ _ hA hRT hZ,
+    div_div_div_cancel_right₀ hZ.ne',
+    mul_div_mul_left _ _ hA.ne', ← Real.exp_sub]
   unfold productRatioFromTS
   congr 1
+  field_simp
   ring
 
 /-- Detailed balance in the fast-exchange limit: when the forward and reverse interconversion
 quotients equal the Boltzmann population ratio of the ground states and each product-forming rate is
 the transition-state rate constant of its conformer, the ratio of the two rate constants over the
 interconversion quotient is exactly the transition-state-only product ratio. -/
-theorem detailedBalance_fastExchangeRatio {A GtsA GtsB GA GB RT Z : ℝ} (hA : A ≠ 0)
-    (hZ : Z ≠ 0) :
+theorem detailedBalance_fastExchangeRatio {A GtsA GtsB GA GB RT Z : ℝ} (hA : 0 < A)
+    (hRT : 0 < RT) (hZ : 0 < Z) :
     rateConstant A GtsA GA RT / rateConstant A GtsB GB RT /
         (population GB RT Z / population GA RT Z) = productRatioFromTS GtsA GtsB RT := by
-  rw [← productRatio_eq_ts_only hA hZ (GA := GA) (GB := GB), curtinHammett_formula hA hZ,
-    ← population_ratio hZ]
+  rw [← productRatio_eq_ts_only hA hRT hZ (GA := GA) (GB := GB),
+    curtinHammett_formula hA hRT hZ,
+    ← population_ratio hRT hZ]
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
 
+/-- Raising the first barrier strictly lowers the ratio at positive RT. -/
 theorem productRatioFromTS_strictAnti {GtsB RT : ℝ} (hRT : 0 < RT) :
     StrictAnti (fun GtsA => productRatioFromTS GtsA GtsB RT) := by
   intro x y hxy
   exact Real.exp_lt_exp.mpr (neg_lt_neg (div_lt_div_of_pos_right (sub_lt_sub_right hxy _) hRT))
 
+/-- The lower transition state gives the larger product yield. -/
 theorem lowerTS_dominates {GtsA GtsB RT : ℝ} (hRT : 0 < RT) (h : GtsA < GtsB) :
     1 < productRatioFromTS GtsA GtsB RT := by
   simpa [productRatioFromTS] using
@@ -155,10 +172,10 @@ theorem twoStateFlux_conserved {k12 k21 kA kB : ℝ} {A B : ℝ → ℝ} {t : �
 
 /-- Integrated balance of the coupled two-conformer system: taking the integrated population
 balances (`hA`, `hB`) as algebraic premises for the given initial populations, the terminal
-product ratio equals the finite-rate expression (physical ratio interpretation additionally
-requires positive denominator `kB * IB > 0`). -/
-theorem fluxBalance_terminalRatio {k12 k21 kA kB A0 B0 IA IB : ℝ} (hkB : kB ≠ 0)
-    (hdet : k12 * kB + k21 * kA + kA * kB ≠ 0)
+product ratio equals the finite-rate expression. Positive rates and positive integrated
+population of B ensure both ratio denominators are positive. -/
+theorem fluxBalance_terminalRatio {k12 k21 kA kB A0 B0 IA IB : ℝ}
+    (hk12 : 0 < k12) (hk21 : 0 < k21) (hkA : 0 < kA) (hkB : 0 < kB) (hIB : 0 < IB)
     (hA : A0 = (k12 + kA) * IA - k21 * IB) (hB : B0 = -k12 * IA + (k21 + kB) * IB) :
     kA * IA / (kB * IB) = terminalRatio k12 k21 kA kB A0 B0 := by
   unfold terminalRatio
@@ -168,18 +185,18 @@ theorem fluxBalance_terminalRatio {k12 k21 kA kB A0 B0 IA IB : ℝ} (hkB : kB �
       k21 * (-k12 * IA + (k21 + kB) * IB) = IA * d := by dsimp [d]; ring
   have hden : k12 * ((k12 + kA) * IA - k21 * IB) +
       (k12 + kA) * (-k12 * IA + (k21 + kB) * IB) = IB * d := by dsimp [d]; ring
-  rw [hnum, hden, ← mul_assoc, mul_div_mul_right _ _ hdet]
-  rw [← div_div]
-  congr 1
-  apply (div_eq_iff hkB).2
-  rw [mul_right_comm, div_mul_cancel₀ _ hkB]
+  have hd : 0 < d :=
+    add_pos (add_pos (mul_pos hk12 hkB) (mul_pos hk21 hkA)) (mul_pos hkA hkB)
+  rw [hnum, hden]
+  field_simp
 
 /-- Fast-exchange limit with detailed balance: when the interconversion quotient equals the
 ground-state population ratio and each product-forming rate is the transition-state rate constant of
 its conformer, the finite-rate terminal product ratio of the integrated balance tends to the
 transition-state-only product ratio. -/
-theorem fastExchange_tendsto {A GtsA GtsB GA GB RT Z A0 B0 : ℝ} (hA : A ≠ 0) (hZ : Z ≠ 0)
-    (hAB : A0 + B0 ≠ 0) :
+theorem fastExchange_tendsto {A GtsA GtsB GA GB RT Z A0 B0 : ℝ}
+    (hA : 0 < A) (hRT : 0 < RT) (hZ : 0 < Z)
+    (_hA0 : 0 ≤ A0) (hB0 : 0 ≤ B0) (hAB : 0 < A0 + B0) :
     Tendsto (fun k21 : ℝ =>
         terminalRatio ((population GB RT Z / population GA RT Z) * k21) k21
           (rateConstant A GtsA GA RT) (rateConstant A GtsB GB RT) A0 B0) atTop
@@ -187,9 +204,9 @@ theorem fastExchange_tendsto {A GtsA GtsB GA GB RT Z A0 B0 : ℝ} (hA : A ≠ 0)
   let K := population GB RT Z / population GA RT Z
   let kA := rateConstant A GtsA GA RT
   let kB := rateConstant A GtsB GB RT
-  have hK : K ≠ 0 := by
-    dsimp [K, population]
-    exact div_ne_zero (div_ne_zero (Real.exp_ne_zero _) hZ) (div_ne_zero (Real.exp_ne_zero _) hZ)
+  have hK : 0 < K := div_pos (population_pos hRT hZ) (population_pos hRT hZ)
+  have hkA : 0 < kA := rateConstant_pos hA hRT
+  have hkB : 0 < kB := rateConstant_pos hA hRT
   have hsmall (c : ℝ) : Tendsto (fun k : ℝ => c / k) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop tendsto_id
   have hnum : Tendsto (fun k : ℝ => A0 + B0 + kB * A0 / k) atTop (𝓝 (A0 + B0)) := by
@@ -197,16 +214,22 @@ theorem fastExchange_tendsto {A GtsA GtsB GA GB RT Z A0 B0 : ℝ} (hA : A ≠ 0)
   have hden : Tendsto (fun k : ℝ => K * (A0 + B0) + kA * B0 / k) atTop
       (𝓝 (K * (A0 + B0))) := by
     simpa using (hsmall (kA * B0)).const_add (K * (A0 + B0))
-  have hlim := (hnum.const_mul (kA / kB)).div hden (mul_ne_zero hK hAB)
-  rw [mul_div_mul_right _ _ hAB] at hlim
-  rw [← detailedBalance_fastExchangeRatio hA hZ (GA := GA) (GB := GB)]
+  have hlim := (hnum.const_mul (kA / kB)).div hden (mul_pos hK hAB).ne'
+  rw [mul_div_mul_right _ _ hAB.ne'] at hlim
+  rw [← detailedBalance_fastExchangeRatio hA hRT hZ (GA := GA) (GB := GB)]
   apply hlim.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with k hk
   change kA / kB * (A0 + B0 + kB * A0 / k) / (K * (A0 + B0) + kA * B0 / k) =
     terminalRatio (K * k) k kA kB A0 B0
-  rw [← mul_div_mul_right _ _ hk.ne']
+  have hd : 0 < K * (A0 + B0) + kA * B0 / k :=
+    add_pos_of_pos_of_nonneg (mul_pos hK hAB) (div_nonneg (mul_nonneg hkA.le hB0) hk.le)
+  have ht : 0 < K * k * A0 + (K * k + kA) * B0 := by
+    rw [show K * k * A0 + (K * k + kA) * B0 = K * k * (A0 + B0) + kA * B0 by ring]
+    exact add_pos_of_pos_of_nonneg (mul_pos (mul_pos hK hk) hAB) (mul_nonneg hkA.le hB0)
   unfold terminalRatio
-  congr 1 <;> field_simp <;> ring
+  apply (div_eq_div_iff hd.ne' ht.ne').2
+  field_simp
+  ring
 
 /-- At finite interconversion rates the terminal product ratio differs from the fast-exchange value:
 with unit interconversion rates, product-forming rate constants `4` and `2` and strictly positive

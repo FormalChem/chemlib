@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -233,5 +236,70 @@ theorem grandVarN_eq_zero_iff (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) 
     simpa using heq
   · rintro rfl
     simp [grandVarN, grandMeanN]
+
+open Chemlib.Foundations.Premises
+
+open CanonicalSystem CanonicalSystem.CanonicalEnsemble
+
+/-- Classical monatomic gas with a fixed positive particle count and Planck constant one. -/
+structure IdealGasCanonical where
+  /-- Number of indistinguishable particles. -/
+  particles : ℕ
+  particles_pos : 0 < particles
+  /-- Container volume. -/
+  volume : ℝ
+  volume_pos : 0 < volume
+  /-- Single-particle mass. -/
+  mass : ℝ
+  mass_pos : 0 < mass
+  /-- Energy scale per unit temperature. -/
+  k : BoltzmannConstant
+  /-- Absolute temperature. -/
+  temp : PositiveTemperature
+
+/-- One particle in a unit volume gives an admissible gas. -/
+theorem idealGasCanonical_nonempty : Nonempty IdealGasCanonical :=
+  ⟨⟨1, Nat.zero_lt_one, 1, one_pos, 1, one_pos, ⟨1, one_pos⟩, ⟨1, one_pos⟩⟩⟩
+
+/-- Thermal energy in the units used by the wavelength formula. -/
+def IdealGasCanonical.thermalEnergy (g : IdealGasCanonical) : ℝ := g.k.kB * g.temp.T
+
+/-- Positive thermal energy ensures a finite inverse temperature. -/
+theorem IdealGasCanonical.thermalEnergy_pos (g : IdealGasCanonical) : 0 < g.thermalEnergy :=
+  mul_pos g.k.kB_pos g.temp.T_pos
+
+/-- Exact classical canonical sum including the Gibbs factorial. -/
+def IdealGasCanonical.partition (g : IdealGasCanonical) : ℝ :=
+  (g.volume / thermalWavelength g.mass g.thermalEnergy ^ 3) ^ g.particles /
+    (g.particles.factorial : ℝ)
+
+/-- The translational modes contribute three quadratic degrees per particle. -/
+instance : CanonicalEnsemble IdealGasCanonical where
+  invTemp g := 1 / g.thermalEnergy
+  partitionZ g := g.partition
+  meanEnergy g := 3 * g.particles / 2 * g.thermalEnergy
+  energyVariance g := 3 * g.particles / 2 * g.thermalEnergy ^ 2
+  freeEnergy g := -g.thermalEnergy * Real.log g.partition
+  heatCapacity g := 3 * g.particles / 2
+  partitionZ_pos g := by
+    have hm := g.mass_pos
+    have hv := g.volume_pos
+    have ht := g.thermalEnergy_pos
+    unfold IdealGasCanonical.partition thermalWavelength
+    positivity
+  energyVariance_nonneg g := by positivity
+  heatCapacity_eq g := by
+    have ht := g.thermalEnergy_pos
+    field_simp
+  freeEnergy_eq g := by simp
+
+/-- The canonical API exposes the gas partition function. -/
+@[chemlib_simp]
+theorem idealGas_partitionZ (g : IdealGasCanonical) : partitionZ g = g.partition := rfl
+
+/-- Restoring the Boltzmann scale yields the monatomic heat capacity. -/
+@[chemlib_simp]
+theorem idealGas_heatCapacity (g : IdealGasCanonical) :
+    heatCapacityPerParticle g g.k.kB = g.k.kB * (3 * g.particles / 2) := rfl
 
 end Chemlib.StatisticalMechanics.IdealGasAndEnsembles

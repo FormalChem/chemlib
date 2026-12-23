@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.Basic
@@ -299,6 +300,13 @@ theorem firstPrinciples_stokesEinstein_witness :
     simp [mobility, dragCoefficient]
   · simp [stokesEinstein zero_lt_one]
   · simpa [trapVariance] using trapVariance_of_equipartition zero_lt_one zero_lt_one zero_lt_one
+
+/-- Eliminate the trap stiffness at a positive thermal state. -/
+@[chemlib_simp]
+theorem diffusionCoefficient_thermal (k : BoltzmannConstant) (s : ThermalState)
+    {eta a kappa : ℝ} (_heta : 0 < eta) (_ha : 0 < a) (hkappa : 0 < kappa) :
+    diffusionCoefficient k.kB s.T eta a kappa = k.kB * s.T / (6 * Real.pi * eta * a) :=
+  stokesEinstein hkappa
 
 end
 

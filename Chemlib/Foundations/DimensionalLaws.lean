@@ -36,11 +36,13 @@ are densities. Positive slab flux points from left to right.
   Butler–Volmer branches share an exchange density. Steady planar diffusion uses
   constant diffusivity and complete surface depletion at limiting current.
 - **Validity regime**: The van der Waals fluid has positive attraction and excluded molar
-  volume, with molar volume above the excluded volume. A slab has positive thickness.
+  volume, with molar volume above the excluded volume. The Butler–Volmer projections
+  require positive exchange density, positive inverse thermal voltage and `0 < α < 1`.
+  Slab concentrations are nonnegative and thickness and diffusivity are positive.
   The van 't Hoff slope uses fixed-pressure Gibbs charts at positive temperature.
 - **Failure modes**: `idealGas_iff_molar` needs nonzero amount. Lean's total division
   does not confer physical meaning on a zero denominator.
-- **Regime-independent results**: Projection to SI magnitudes recovers the scalar laws.
+- **Regime-independent results**: SI magnitudes recover the scalar laws on their stated domains.
   Consistent conversion between molar and particle barriers preserves the activation ratio.
 -/
 
@@ -300,7 +302,9 @@ def vdwPressureQ : Quantity Pressure :=
 
 /-- The pressure magnitude agrees with the scalar equation of state. -/
 @[simp, chemlib_simp]
-theorem vdwPressureQ_value :
+theorem vdwPressureQ_value
+    (_ha : 0 < a.value) (_hb : 0 < b.value)
+    (_hT : 0 < T.value) (_hV : b.value < V.value) :
     (vdwPressureQ a b T V).value =
       VanDerWaals.pressure a.value b.value gasConstant.value T.value V.value := rfl
 
@@ -310,7 +314,8 @@ def vdwCriticalTempQ : Quantity (base .temperature) :=
 
 /-- Magnitude of the critical temperature in kelvin. -/
 @[simp, chemlib_simp]
-theorem vdwCriticalTempQ_value :
+theorem vdwCriticalTempQ_value
+    (_ha : 0 < a.value) (_hb : 0 < b.value) :
     (vdwCriticalTempQ a b).value = 8 * a.value / (27 * gasConstant.value * b.value) := rfl
 
 /-- Critical molar volume of the mean-field fluid. -/
@@ -318,7 +323,8 @@ def vdwCriticalVolumeQ : Quantity MolarVolume := (3 : ℝ) • b
 
 /-- The critical molar volume is three times the excluded molar volume. -/
 @[simp, chemlib_simp]
-theorem vdwCriticalVolumeQ_value : (vdwCriticalVolumeQ b).value = 3 * b.value := rfl
+theorem vdwCriticalVolumeQ_value
+    (_hb : 0 < b.value) : (vdwCriticalVolumeQ b).value = 3 * b.value := rfl
 
 /-- Critical pressure of the mean-field fluid. -/
 def vdwCriticalPressureQ : Quantity Pressure :=
@@ -326,7 +332,8 @@ def vdwCriticalPressureQ : Quantity Pressure :=
 
 /-- Magnitude of the critical pressure in pascals. -/
 @[simp, chemlib_simp]
-theorem vdwCriticalPressureQ_value :
+theorem vdwCriticalPressureQ_value
+    (_ha : 0 < a.value) (_hb : 0 < b.value) :
     (vdwCriticalPressureQ a b).value = a.value / (27 * b.value ^ 2) := rfl
 
 variable {a b}
@@ -335,8 +342,8 @@ variable {a b}
 theorem vdwCritical_pos (ha : 0 < a) (hb : 0 < b) :
     0 < vdwCriticalTempQ a b ∧ 0 < vdwCriticalVolumeQ b ∧ 0 < vdwCriticalPressureQ a b := by
   rw [Quantity.pos_iff] at ha hb
-  simp only [Quantity.pos_iff, vdwCriticalTempQ_value, vdwCriticalVolumeQ_value,
-    vdwCriticalPressureQ_value]
+  simp only [Quantity.pos_iff, vdwCriticalTempQ_value a b ha hb,
+    vdwCriticalVolumeQ_value b hb, vdwCriticalPressureQ_value a b ha hb]
   exact ⟨div_pos (mul_pos (by norm_num) ha) (mul_pos (mul_pos (by norm_num) gasConstant_pos) hb),
     by positivity, by positivity⟩
 
@@ -349,7 +356,7 @@ theorem vdwCriticalCompressibility_eq_three_eighths (ha : 0 < a) (hb : 0 < b) :
   have hc : VanDerWaals.IsCritical a.value b.value gasConstant.value
       (vdwCriticalTempQ a b).value (vdwCriticalVolumeQ b).value :=
     (VanDerWaals.isCritical_iff m).mpr ⟨rfl, rfl⟩
-  rw [vdwCriticalPressureQ_value, ← VanDerWaals.critical_pressure m hc]
+  rw [vdwCriticalPressureQ_value a b ha hb, ← VanDerWaals.critical_pressure m hc]
   exact VanDerWaals.critical_compressibility m hc
 
 end VanDerWaalsLaw
@@ -374,17 +381,20 @@ def bvCurrentQ : Quantity (base .current - Area) :=
 
 /-- Magnitude of the forward Butler–Volmer term. -/
 @[simp, chemlib_simp]
-theorem bvForwardQ_value :
+theorem bvForwardQ_value
+    (_hi : 0 < i₀.value) (_hα : 0 < α.value) (_hα1 : α.value < 1) (_hf : 0 < f.value) :
     (bvForwardQ i₀ α f η).value = bvForward i₀.value α.value f.value η.value := rfl
 
 /-- Magnitude of the reverse Butler–Volmer term. -/
 @[simp, chemlib_simp]
-theorem bvReverseQ_value :
+theorem bvReverseQ_value
+    (_hi : 0 < i₀.value) (_hα : 0 < α.value) (_hα1 : α.value < 1) (_hf : 0 < f.value) :
     (bvReverseQ i₀ α f η).value = bvReverse i₀.value α.value f.value η.value := rfl
 
 /-- The signed density agrees with the scalar Butler–Volmer current. -/
 @[simp, chemlib_simp]
-theorem bvCurrentQ_value :
+theorem bvCurrentQ_value
+    (_hi : 0 < i₀.value) (_hα : 0 < α.value) (_hα1 : α.value < 1) (_hf : 0 < f.value) :
     (bvCurrentQ i₀ α f η).value = bvCurrent i₀.value α.value f.value η.value := rfl
 
 /-- Positive exchange density makes the forward term positive. -/
@@ -418,7 +428,9 @@ def slabFluxQ : Quantity (base .amount - Area - base .time) :=
 
 /-- The scalar slab law takes the signed concentration drop as its third argument. -/
 @[simp, chemlib_simp]
-theorem slabFluxQ_value :
+theorem slabFluxQ_value
+    (_hD : 0 < D.value) (_hL : 0 < L.value)
+    (_hl : 0 ≤ cLeft.value) (_hr : 0 ≤ cRight.value) :
     (slabFluxQ D L cLeft cRight).value =
       FickDiffusion.slabFlux D.value L.value (cLeft.value - cRight.value) :=
   (FickDiffusion.slabFlux_eval _ _ _).symm
@@ -426,16 +438,21 @@ theorem slabFluxQ_value :
 variable {D L cLeft cRight}
 
 /-- A concentration drop drives positive flux across a slab of positive thickness. -/
-theorem slabFluxQ_pos_of_drop (hD : 0 < D) (hL : 0 < L) (hc : cRight < cLeft) :
+theorem slabFluxQ_pos_of_drop (hD : 0 < D) (hL : 0 < L) (hc : cRight < cLeft)
+    (hr : 0 ≤ cRight.value) :
     0 < slabFluxQ D L cLeft cRight := by
-  rw [Quantity.pos_iff, slabFluxQ_value, FickDiffusion.slabFlux_eval]
+  rw [Quantity.pos_iff, slabFluxQ_value D L cLeft cRight hD hL (hr.trans hc.le) hr,
+    FickDiffusion.slabFlux_eval]
   exact div_pos (mul_pos hD (sub_pos.mpr hc)) hL
 
 /-- Equal face concentrations give zero flux. -/
-theorem slabFluxQ_zero_of_eq (h : cLeft = cRight) :
+theorem slabFluxQ_zero_of_eq (h : cLeft = cRight) (hD : 0 < D) (hL : 0 < L)
+    (hr : 0 ≤ cRight.value) :
     slabFluxQ D L cLeft cRight = 0 := by
   apply Quantity.ext
-  simp [FickDiffusion.slabFlux_eval, h]
+  subst cLeft
+  rw [slabFluxQ_value D L cRight cRight hD hL hr hr, FickDiffusion.slabFlux_eval]
+  simp
 
 /-- Diffusion-limited current density at complete surface depletion. -/
 def limitingCurrentQ (n : Quantity Dimensionless) (D : Quantity (Area - base .time))
@@ -446,7 +463,8 @@ def limitingCurrentQ (n : Quantity Dimensionless) (D : Quantity (Area - base .ti
 /-- Magnitude of the limiting current density with the SI Faraday constant. -/
 @[simp, chemlib_simp]
 theorem limitingCurrentQ_value (n : Quantity Dimensionless) (D : Quantity (Area - base .time))
-    (δ : Quantity (base .length)) (cb : Quantity Concentration) :
+    (δ : Quantity (base .length)) (cb : Quantity Concentration)
+    (_hn : 0 < n.value) (_hD : 0 < D.value) (_hδ : 0 < δ.value) (_hc : 0 < cb.value) :
     (limitingCurrentQ n D δ cb).value =
       LimitingCurrent.limitingCurrent n.value faradayConstant.value D.value δ.value cb.value := rfl
 
@@ -454,7 +472,7 @@ theorem limitingCurrentQ_value (n : Quantity Dimensionless) (D : Quantity (Area 
 theorem limitingCurrentQ_pos {n : Quantity Dimensionless} {δ : Quantity (base .length)}
     {cb : Quantity Concentration} (hn : 0 < n) (hD : 0 < D) (hδ : 0 < δ) (hcb : 0 < cb) :
     0 < limitingCurrentQ n D δ cb := by
-  rw [Quantity.pos_iff, limitingCurrentQ_value]
+  rw [Quantity.pos_iff, limitingCurrentQ_value n D δ cb hn hD hδ hcb]
   exact LimitingCurrent.limitingCurrent_pos hn faradayConstant_pos hD hδ hcb
 
 end Transport
@@ -467,14 +485,16 @@ def eyringGibbsRateQ (T : Quantity (base .temperature)) (G : Quantity MolarEnerg
 
 /-- The frequency magnitude agrees with the scalar Gibbs rate in SI units. -/
 @[simp, chemlib_simp]
-theorem eyringGibbsRateQ_value (T : Quantity (base .temperature)) (G : Quantity MolarEnergy) :
+theorem eyringGibbsRateQ_value (T : Quantity (base .temperature)) (G : Quantity MolarEnergy)
+    (_hT : 0 < T.value) (_hh : 0 < planckConstant.value) (_hR : 0 < gasConstant.value) :
     (eyringGibbsRateQ T G).value = EyringTST.gibbsRate boltzmannConstant.value
       planckConstant.value gasConstant.value T.value G.value := rfl
 
 /-- The Eyring frequency is positive at positive absolute temperature. -/
 theorem eyringGibbsRateQ_pos {T : Quantity (base .temperature)} (hT : 0 < T)
     (G : Quantity MolarEnergy) : 0 < eyringGibbsRateQ T G := by
-  rw [Quantity.pos_iff, eyringGibbsRateQ_value, EyringTST.gibbsRate]
+  rw [Quantity.pos_iff, eyringGibbsRateQ_value T G hT planckConstant_pos gasConstant_pos,
+    EyringTST.gibbsRate]
   exact mul_pos (div_pos (mul_pos boltzmannConstant_pos hT) planckConstant_pos) (Real.exp_pos _)
 
 /-- Slope of log equilibrium constant against reciprocal temperature. -/
@@ -483,7 +503,8 @@ def vantHoffSlopeQ (ΔH : Quantity MolarEnergy) : Quantity (base .temperature) :
 
 /-- The inverse-temperature slope has magnitude in kelvin with the sign of negative ΔH. -/
 @[simp, chemlib_simp]
-theorem vantHoffSlopeQ_value (ΔH : Quantity MolarEnergy) :
+theorem vantHoffSlopeQ_value (ΔH : Quantity MolarEnergy)
+    (_hR : 0 < gasConstant.value) :
     (vantHoffSlopeQ ΔH).value = -ΔH.value / gasConstant.value := rfl
 
 open ChemicalEquilibrium GibbsHelmholtz MaxwellRelations in

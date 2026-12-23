@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -143,6 +145,7 @@ theorem transferCoeff_mem_Ioo_iff («hλ» : 0 < lam) (dG0 : ℝ) :
   rw [abs_lt, transferCoeff_eq_div «hλ», lt_div_iff₀ hden, div_lt_iff₀ hden]
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
+@[chemlib_simp]
 theorem transferCoeff_selfExchange («hλ» : 0 < lam) : transferCoeff lam 0 = 1 / 2 := by
   rw [transferCoeff_eq_div «hλ», add_zero]
   field_simp
@@ -303,6 +306,19 @@ theorem marcus_cross_eq_sqrt_iff (h11 : 0 < lam11) (h22 : 0 < lam22)
   simp [hp.ne', crossFactor_eq_one_iff h12 hT]
 
 end CrossRelation
+
+open Chemlib.Foundations.Premises
+
+/-- At zero reaction free energy the equilibrium constant is unity. -/
+@[chemlib_simp] theorem eqConst_zero (k : BoltzmannConstant) (t : PositiveTemperature) :
+    eqConst (k.kB * t.T) 0 = 1 := by
+  simp [eqConst]
+
+/-- Activationless transfer realizes the full attempt rate. -/
+@[chemlib_simp] theorem marcusRate_activationless (k : BoltzmannConstant)
+    (t : PositiveTemperature) {A lam : ℝ} (ha : 0 < A) (hl : 0 < lam) :
+    marcusRate A lam (k.kB * t.T) (-lam) = A :=
+  (marcusRate_eq_A_iff ha hl (mul_pos k.kB_pos t.T_pos) _).mpr rfl
 
 end
 end Chemlib.Electrochemistry.Marcus

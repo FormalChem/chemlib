@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -86,6 +87,16 @@ variable (m : ModelAssumptions)
 
 /-- Dimensionless photon energy at temperature T. -/
 def thermalExponent (T : ℝ) : ℝ := m.h * m.nu / (m.kB * T)
+
+/-- Photon energy in thermal units at a positive temperature. -/
+@[chemlib_simp]
+theorem thermalExponent_mul_thermalEnergy (s : ThermalState) :
+    thermalExponent m s.T * (m.kB * s.T) = m.h * m.nu :=
+  div_mul_cancel₀ _ (mul_pos m.kB_pos s.T_pos).ne'
+
+/-- Both the transition energy and the thermal energy are positive. -/
+theorem thermalExponent_pos (s : ThermalState) : 0 < thermalExponent m s.T :=
+  div_pos (mul_pos m.h_pos m.nu_pos) (mul_pos m.kB_pos s.T_pos)
 
 /-- Frequency-dependent numerator of the reference Planck spectrum. -/
 def planckPrefactor : ℝ := 8 * Real.pi * m.h * m.nu ^ 3 / m.c ^ 3

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Kinetics.ArrheniusLaw
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -238,6 +240,19 @@ theorem stericFactor_of_arrhenius {A1 A2 Ea R T : ℝ} (h2 : A2 ≠ 0) :
         (Chemlib.Kinetics.ArrheniusLaw.arrhenius A2 Ea R T) = A1 / A2 := by
   unfold stericFactor Chemlib.Kinetics.ArrheniusLaw.arrhenius
   field_simp [h2, Real.exp_ne_zero]
+
+open Chemlib.Foundations.Premises
+
+/-- Without a threshold every collision is reactive. -/
+@[chemlib_simp] theorem reactionProbability_zero (k : BoltzmannConstant)
+    (t : PositiveTemperature) : reactionProbability k.kB t.T 0 = 1 := by
+  rw [reactionProbability_eq k.kB_pos t.T_pos le_rfl, zero_div, neg_zero, Real.exp_zero]
+
+/-- Positive cross section and reduced mass give a positive collision prefactor. -/
+theorem rateCoefficient_pos (k : BoltzmannConstant) (t : PositiveTemperature)
+    {mu sigma : ℝ} (hm : 0 < mu) (hs : 0 < sigma) :
+    0 < rateCoefficient k.kB t.T mu sigma :=
+  mul_pos hs (meanRelativeSpeed_pos k.kB_pos t.T_pos hm)
 
 end
 end Chemlib.Kinetics.CollisionTheory

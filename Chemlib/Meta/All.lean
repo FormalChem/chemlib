@@ -7,6 +7,8 @@ import Chemlib.Meta.Attributes
 import Chemlib.Meta.Automation
 import Chemlib.Meta.DimEq
 import Chemlib.Meta.FunProp
+import Chemlib.Meta.FunPropContinuity
+import Chemlib.Meta.FunPropDifferentiability
 import Chemlib.Meta.Positivity
 import Chemlib.Meta.SimpSets
 import Chemlib.Meta.Status

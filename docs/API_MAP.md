@@ -215,6 +215,19 @@ Butler–Volmer densities `bvForwardQ`, `bvReverseQ`, `bvCurrentQ`; the Fick sla
 `Chemlib.Foundations.DimensionalLaws` is the only module outside `Foundations.All`;
 import it directly or through the root `Chemlib`.
 
+### `Chemlib.Foundations.DimensionalChemistry`
+
+Dimensionally typed formulations of seven chemistry laws with coherent-unit scaling
+and explicit positivity guards: photon energy `photonEnergy`, de Broglie wavelength
+`deBroglieWavelength`, decadic absorbance `beerLambert`, initial Michaelis–Menten
+velocity `michaelisMenten`, electrolysis charge `faradayCharge` and amount
+`faradayAmount`, Nernst–Einstein diffusivity `nernstEinstein`, and Stokes–Einstein
+diffusivity `stokesEinstein`. Each law carries `_pos`, `_toUnits`, and `_si` lemmas,
+together with `michaelisMenten_lt_max`, `michaelisMenten_strictMono`,
+`michaelisMenten_half_max`, `faradayAmount_charge`, and the viscosity and radius
+monotonicity theorems `stokesEinstein_strictAnti_viscosity` and
+`stokesEinstein_strictAnti_radius`.
+
 ```lean
 import Chemlib.Foundations.Units
 open Chemlib.Foundations.Units
@@ -259,11 +272,14 @@ finite-ensemble `partition` and `weight`.
 
 ### `fun_prop` rules
 
-`Chemlib.Meta.FunProp` registers 130 `@[fun_prop]` rules propagating continuity and
-differentiability across thirteen core chemistry functions: `arrhenius`,
+`Chemlib.Meta.FunPropContinuity` registers 78 continuity `@[fun_prop]` rules and
+`Chemlib.Meta.FunPropDifferentiability` registers 52 differentiability `@[fun_prop]`
+rules, for 130 rules in total across thirteen core chemistry functions: `arrhenius`,
 `henryConstant`, `chemicalPotential`, `partitionConstant`, `coverage`,
 `activatedRate`, `bvForward`, `bvReverse`, `bvCurrent`, `limitingCurrent`,
-`boltzmannWeight`, `boltz`, and the van der Waals `pressure`.
+`boltzmannWeight`, `boltz`, and the van der Waals `pressure`. The
+`Chemlib.Meta.FunProp` facade re-exports both rule sets and adds three combined
+example theorems.
 
 ### `gcongr`
 
@@ -295,7 +311,7 @@ barrel. Module counts exclude the `All.lean` barrel itself.
 | Dynamics | `Chemlib.Dynamics.All` | 9 | LaSalle invariance, Bendixson–Dulac, detailed balance, logistic growth, Nagumo tangency |
 | Electrochemistry | `Chemlib.Electrochemistry.All` | 21 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package |
 | Environmental and geochemistry | `Chemlib.EnvironmentalAndGeochemistry.All` | 7 | contaminant transport, Darcy flow, phase-boundary Clapeyron, radiative forcing |
-| Foundations | `Chemlib.Foundations.All` | 12 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, matrix-tree, stoichiometry, SI units and unit systems |
+| Foundations | `Chemlib.Foundations.All` | 13 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, matrix-tree, stoichiometry, SI units and unit systems, dimensional chemistry laws |
 | Kinetics | `Chemlib.Kinetics.All` | 16 | mass action, Arrhenius law, transition-state theory, collision theory, Lindemann falloff, reaction networks, activated-rate class |
 | Materials and solid state | `Chemlib.MaterialsAndSolidState.All` | 8 | Born–Landé lattice energy, Dulong–Petit, Einstein heat capacity, Avrami kinetics |
 | Nuclear and radiochemistry | `Chemlib.NuclearAndRadiochemistry.All` | 7 | decay chains, radiocarbon dating, radiation attenuation, isotope stability |
@@ -307,12 +323,12 @@ barrel. Module counts exclude the `All.lean` barrel itself.
 | Molecular structure | `Chemlib.Structure.All` | 11 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Sachs theorem, adjacency spectrum, point-group operations, tetrahedral chirality |
 | Surfaces and catalysis | `Chemlib.SurfaceAndCatalysis.All` | 14 | Langmuir/Temkin/competitive/Fowler–Guggenheim isotherms, Eyring TST, Mars–van Krevelen, Eley–Rideal, catalytic cycle, isotherm class |
 | Thermodynamics | `Chemlib.Thermodynamics.All` | 20 | van der Waals, Maxwell relations, chemical potential, Clausius inequality, Gibbs phase rule, Gibbs–Duhem, van 't Hoff, phase coexistence, equation-of-state class |
-| Proof automation (`Meta`) | `Chemlib.Meta.All` | 8 | simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `positivity` and `fun_prop` extensions, formalization-status metadata |
+| Proof automation (`Meta`) | `Chemlib.Meta.All` | 10 | simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `positivity` and split `fun_prop` extensions, formalization-status metadata |
 
 The Electrochemistry count includes the ten-module `TafelIdentifiability` package
 (imported through `Chemlib.Electrochemistry.TafelIdentifiability.Main`). The
 Foundations count includes `DimensionalLaws`, which the `Foundations.All` barrel
-omits.
+omits, and `DimensionalChemistry`, which the barrel imports.
 
 ## 6. Compiled tutorials
 

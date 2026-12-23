@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
@@ -206,6 +208,21 @@ theorem isGrandEnsemble_witness :
       (fun i => (i : ℝ)) (fun i => (i : ℝ)) (fun _ => 0) := by
   refine ⟨⟨fun _ => zero_le_one, 0, zero_lt_one⟩, ?_⟩
   norm_num [variance, covariance, mean, partition, moment, weight, Fin.sum_univ_two]
+
+open Chemlib.Foundations.Premises
+
+/-- The average of the unit observable is one for a supported ensemble. -/
+@[chemlib_simp]
+theorem mean_one (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η : A → ℝ) :
+    mean coeff obs (fun _ => 1) η = 1 :=
+  div_self (partition_pos h obs η).ne'
+
+/-- With energy as the only constraint the grand sum reduces to the canonical sum. -/
+theorem partition_boltzmann_at [Nonempty ι] (k : BoltzmannConstant)
+    (t : PositiveTemperature) (E : ι → ℝ) :
+    partition (fun _ => (1 : ℝ)) (fun (_ : Unit) s => -E s)
+      (fun _ => 1 / (k.kB * t.T)) = BoltzmannGibbs.Z (1 / (k.kB * t.T)) E :=
+  (boltzmann_specialization E _ (one_div_pos.mpr (mul_pos k.kB_pos t.T_pos))).1
 
 end
 

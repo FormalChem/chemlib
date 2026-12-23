@@ -316,6 +316,8 @@ entries:
     - Chemlib.Electrochemistry.bvCurrent_zero_i0
     - Chemlib.Electrochemistry.bvCurrent_le_bvCurrent_of_eta
     - Chemlib.Electrochemistry.bvCurrent_lt_bvCurrent_of_eta
+    - Chemlib.Electrochemistry.bvCurrent_thermal_eq_zero_iff
+    - Chemlib.Electrochemistry.bvEyringCurrent_zero
 - id: M1-Flow
   title: Forward trajectories and convergence
   domain: Dynamics
@@ -554,6 +556,7 @@ entries:
     - Chemlib.PolymerAndSoftMatter.FloryHuggins.singlePhase_unique_min_of_lt_chiCrit
     - Chemlib.PolymerAndSoftMatter.FloryHuggins.commonTangent_requires_supercritical_chi
     - Chemlib.PolymerAndSoftMatter.FloryHuggins.firstPrinciples_floryHuggins_witness
+    - Chemlib.PolymerAndSoftMatter.FloryHuggins.latticeContactEnthalpy_thermal
 - id: M3-Marcus
   title: Diabatic Marcus electron-transfer barrier, inverted region and cross relation
   domain: Electrochemistry
@@ -589,6 +592,8 @@ entries:
     - Chemlib.Electrochemistry.Marcus.crossFactor_eq_one_iff
     - Chemlib.Electrochemistry.Marcus.marcus_cross_le_sqrt
     - Chemlib.Electrochemistry.Marcus.marcus_cross_eq_sqrt_iff
+    - Chemlib.Electrochemistry.Marcus.eqConst_zero
+    - Chemlib.Electrochemistry.Marcus.marcusRate_activationless
 - id: M3-Reactors
   title: Ideal reactor space times and Semenov steady states
   domain: ChemicalEngineering
@@ -817,6 +822,10 @@ entries:
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.HeatEngineCycle.carnot_bound
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.HeatEngineCycle.carnot_eq_iff
     - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.heatEngineCycle_witness
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.idealGasCanonical_nonempty
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.IdealGasCanonical.thermalEnergy_pos
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.idealGas_partitionZ
+    - Chemlib.StatisticalMechanics.IdealGasAndEnsembles.idealGas_heatCapacity
 - id: M4-W1-IdealSolutionMixing
   title: Ideal solution mixing Gibbs energy, entropy and Raoult law properties
   domain: Thermodynamics
@@ -856,6 +865,9 @@ entries:
     - Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_single
     - Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_anti_temp
     - Chemlib.Thermodynamics.IdealSolutionMixing.totalPressure_mono_pStar
+    - Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_nonpos_at
+    - Chemlib.Thermodynamics.IdealSolutionMixing.entropyMixing_pos_ofGasConstant
+    - Chemlib.Thermodynamics.IdealSolutionMixing.moleFraction_single
 - id: M4-W1-ArrheniusLaw
   title: Arrhenius rate law monotonicity, curvature inflection and two-temperature inversion
   domain: Kinetics
@@ -944,6 +956,7 @@ entries:
     - Chemlib.StatisticalMechanics.Equipartition.harmonicHeatCapacity
     - Chemlib.StatisticalMechanics.Equipartition.dulongPetit
     - Chemlib.StatisticalMechanics.Equipartition.dofSumEnergy_nonneg
+    - Chemlib.StatisticalMechanics.Equipartition.modeEnergy_eq
 - id: M4-W1-LangmuirIsotherm
   title: Langmuir adsorption isotherm, concavity, Lineweaver-Burk linearization and capacity recovery
   domain: SurfaceAndCatalysis
@@ -1063,6 +1076,7 @@ entries:
     - Chemlib.PolymerAndSoftMatter.StokesEinstein.perAxisMSD_of_heatKernel_variance
     - Chemlib.PolymerAndSoftMatter.StokesEinstein.firstPrinciples_stokesEinstein_witness
     - Chemlib.PolymerAndSoftMatter.StokesEinstein.modelAssumptions_nonempty
+    - Chemlib.PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient_thermal
 - id: M4-W1-HeatExchangerLMTD
   title: Logarithmic mean temperature difference bounds, monotonicity and exchanger area identities
   domain: ChemicalEngineering
@@ -1175,6 +1189,7 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_degeneracy
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rigidRotor_transition_energy
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.isRigidRotorMultiplet_witness
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio_thermal
 - id: M4-W2-RadiocarbonDating
   title: 'Radiocarbon dating: inversion and uncertainty'
   domain: NuclearAndRadiochemistry
@@ -1304,6 +1319,8 @@ entries:
     - Chemlib.Kinetics.CollisionTheory.thresholdRateCoefficient_eq
     - Chemlib.Kinetics.CollisionTheory.stericFactor_le_one_of_crossSection_le
     - Chemlib.Kinetics.CollisionTheory.stericFactor_of_arrhenius
+    - Chemlib.Kinetics.CollisionTheory.reactionProbability_zero
+    - Chemlib.Kinetics.CollisionTheory.rateCoefficient_pos
 - id: M4-W3-TafelKinetics
   title: Tafel asymptotics of electrode kinetics
   domain: Electrochemistry
@@ -1329,6 +1346,9 @@ entries:
     - Chemlib.Electrochemistry.TafelKinetics.tafelLine_decade_shift_iff
     - Chemlib.Electrochemistry.TafelKinetics.exchangeCurrentFromIntercept_eq
     - Chemlib.Electrochemistry.TafelKinetics.tafelRelativeError_le
+    - Chemlib.Electrochemistry.TafelKinetics.tafelBranch_nonempty
+    - Chemlib.Electrochemistry.TafelKinetics.TafelBranch.log_molarRate
+    - Chemlib.Electrochemistry.TafelKinetics.tafelLog_self
 - id: M4-W3-DeterminantExpansion
   title: Laplace expansion and cofactor identities for determinants
   domain: QuantumChemistry
@@ -1740,6 +1760,8 @@ entries:
     - Chemlib.ChemicalEngineering.HenryLaw.nonIdeal_bridge
     - Chemlib.ChemicalEngineering.HenryLaw.nonIdeal_infinite_dilution_limit
     - Chemlib.ChemicalEngineering.HenryLaw.nonIdeal_witness
+    - Chemlib.ChemicalEngineering.HenryLaw.henryPressure_div_activity
+    - Chemlib.ChemicalEngineering.HenryLaw.pressure_div_activity_thermal
 - id: M4-W5-PetriNet
   title: 'Petri net semantics for reaction networks: markings and firing'
   domain: Composition
@@ -1901,6 +1923,7 @@ entries:
     - Chemlib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_self
     - Chemlib.Electrochemistry.ElectrochemicalPotential.donnanRatio_self
     - Chemlib.Electrochemistry.ElectrochemicalPotential.electrochem_le_electrochem_of_mu_le
+    - Chemlib.Electrochemistry.ElectrochemicalPotential.donnanConcentration_self
 - id: M4-W5-FirstOrderRateLaws
   title: First-order rate laws, half-life and exponential decay
   domain: Kinetics
@@ -2463,6 +2486,9 @@ entries:
     - Chemlib.SurfaceAndCatalysis.EleyRideal.langmuirHinshelwoodRate_tendsto_zero
     - Chemlib.SurfaceAndCatalysis.EleyRideal.eventually_langmuirHinshelwoodRate_lt_rate
     - Chemlib.SurfaceAndCatalysis.EleyRideal.eleyRideal_witness
+    - Chemlib.SurfaceAndCatalysis.EleyRideal.reactiveSite_nonempty
+    - Chemlib.SurfaceAndCatalysis.EleyRideal.ReactiveSite.rate_eq
+    - Chemlib.SurfaceAndCatalysis.EleyRideal.rate_zero_adsorbate
 - id: M4-W9-OpenNetworks
   title: Finite open reaction networks with injective boundary maps
   domain: Composition
@@ -2519,6 +2545,7 @@ entries:
     - Chemlib.Electrochemistry.DebyeHuckelActivity.linearizedSphericalPB_unique
     - Chemlib.Electrochemistry.DebyeHuckelActivity.isLinearizedSphericalPB_witness
     - Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_eq_of_nonneg
+    - Chemlib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_zero
 - id: M4-W13-PhaseBoundaryClapeyron
   title: Clapeyron equation for phase boundaries
   domain: EnvironmentalAndGeochemistry
@@ -2691,6 +2718,8 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.twoLevel_boltzmann_ratio
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_eq_modeDensity_mul_meanOccupation
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_of_boltzmann_and_harmonicMode
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent_mul_thermalEnergy
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent_pos
 - id: M4-W9-VibrationalNormalModes
   title: Normal modes of polyatomic molecules and the GF eigenvalue problem
   domain: SpectroscopyAndPhotochemistry
@@ -2731,6 +2760,8 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.isEuclideanInvariantEquilibrium_witness
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium.toLocal
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.hessian_mulVec_rigid_eq_zero_of_local
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalModeSpacing_pos
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modeSpacing_mul_two_pi
   notes: Harmonic vibrational normal modes and zero-frequency rigid modes from global or open-neighborhood local SE(3)-invariant
     equilibria.
 - id: M4-W9-ActivityCoefficients
@@ -2760,6 +2791,8 @@ entries:
     - Chemlib.Thermodynamics.ActivityCoefficients.margules_infiniteDilution
     - Chemlib.Thermodynamics.ActivityCoefficients.modelAssumptions_nonempty
     - Chemlib.Thermodynamics.ActivityCoefficients.fitsExcess_nonideal_witness
+    - Chemlib.Thermodynamics.ActivityCoefficients.chemicalPotential_activity_at
+    - Chemlib.Thermodynamics.ActivityCoefficients.activity_self
 - id: M4-W11-SolventExtractionDistribution
   title: Solvent extraction, distribution ratios and multiple-stage extraction
   domain: AnalyticalChemistry
@@ -3125,6 +3158,9 @@ entries:
     - Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.factor_two_counterexample
     - Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff
     - Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.subcritical_three_coverages
+    - Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.idealSurface_nonempty
+    - Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.IdealSurface.equilibrium_iff
+    - Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.IdealSurface.half_coverage
 - id: M4-W16-EyringTST
   title: Eyring transition-state theory rate expression
   domain: SurfaceAndCatalysis
@@ -3152,6 +3188,12 @@ entries:
     - Chemlib.SurfaceAndCatalysis.EyringTST.isotope_rate_ratio
     - Chemlib.SurfaceAndCatalysis.EyringTST.detailed_balance
     - Chemlib.SurfaceAndCatalysis.EyringTST.variational_rate_bound
+    - Chemlib.SurfaceAndCatalysis.EyringTST.eyringProcess_nonempty
+    - Chemlib.SurfaceAndCatalysis.EyringTST.EyringProcess.molarRate_eq
+    - Chemlib.Kinetics.CollisionTheory.thresholdProcess_nonempty
+    - Chemlib.Kinetics.CollisionTheory.ThresholdProcess.rate_eq
+    - Chemlib.Kinetics.TransitionStateTheory.transmittedProcess_nonempty
+    - Chemlib.Kinetics.TransitionStateTheory.TransmittedProcess.molarRate_eq
 - id: M4-W16-TransitionStateTheory
   title: Eyring transition state theory and activation parameters
   domain: Kinetics
@@ -3180,6 +3222,7 @@ entries:
     - Chemlib.Kinetics.TransitionStateTheory.microscopicReversibility
     - Chemlib.Kinetics.TransitionStateTheory.detailedBalance_iff
     - Chemlib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
+    - Chemlib.Kinetics.TransitionStateTheory.eyringRate_zero_barrier
 - id: M4-W16-KineticIsotopeEffect
   title: Primary kinetic isotope effects from zero-point energy differences
   domain: OrganicAndInorganic
@@ -3376,6 +3419,9 @@ entries:
     - Chemlib.StatisticalMechanics.IsingChain.free_energy_analytic
     - Chemlib.StatisticalMechanics.IsingChain.zero_field_temperature_analytic
     - Chemlib.StatisticalMechanics.IsingChain.spontaneous_magnetization
+    - Chemlib.StatisticalMechanics.IsingChain.isingCanonical_nonempty
+    - Chemlib.StatisticalMechanics.IsingChain.IsingCanonical.partition_eq
+    - Chemlib.StatisticalMechanics.IsingChain.ising_partitionZ_trace
 - id: M5-W19-AdjacencySpectrum
   title: Spectral radius bounds for molecular adjacency matrices
   domain: Structure
@@ -3500,6 +3546,8 @@ entries:
     - Chemlib.Kinetics.ReversibleFirstOrder.relaxation_rate_bound
     - Chemlib.Kinetics.ReversibleFirstOrder.relaxation_time_bound
     - Chemlib.Kinetics.ReversibleFirstOrder.modelAssumptions_nonempty
+    - Chemlib.Kinetics.ReversibleFirstOrder.equilibrium_ratio_of_freeEnergy
+    - Chemlib.Kinetics.ReversibleFirstOrder.equilibrium_ratio_one
 - id: M5-W20-GibbsHelmholtz
   title: Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials
   domain: Thermodynamics
@@ -3713,6 +3761,9 @@ entries:
     - Chemlib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_strictAnti_initialCoverage
     - Chemlib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_strictMax
     - Chemlib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_exists_unique
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionSite_nonempty
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.DesorptionSite.flux
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.coverage_empty
 - id: M5-W26-ChemicalEquilibrium
   title: Chemical equilibrium, reaction quotient and standard Gibbs energy
   domain: Thermodynamics
@@ -3761,6 +3812,8 @@ entries:
     - Chemlib.Thermodynamics.ChemicalEquilibrium.network_stationary_iff_mass_action
     - Chemlib.Thermodynamics.ChemicalEquilibrium.nonideal_gibbs_strictConvexOn
     - Chemlib.Thermodynamics.ChemicalEquilibrium.nonideal_equilibrium_exists_unique
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_zero_iff_at
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.equilibriumConstant_zero
 - id: M5-W26-SachsTheorem
   title: Sachs theorem on the characteristic polynomial of a graph
   domain: Structure
@@ -3975,6 +4028,7 @@ entries:
     - Chemlib.Thermodynamics.VanTHoffEquation.endothermic_isomerization
     - Chemlib.Thermodynamics.VanTHoffEquation.exothermic_isomerization
     - Chemlib.Thermodynamics.VanTHoffEquation.modelAssumptions_nonempty
+    - Chemlib.Thermodynamics.VanTHoffEquation.deriv_logK_at
 - id: M5-W34-ClapeyronEquation
   title: Clapeyron and Clausius-Clapeyron equations for phase coexistence
   domain: Thermodynamics
@@ -4003,6 +4057,8 @@ entries:
     - Chemlib.Thermodynamics.ClapeyronEquation.liquid_vapour_example
     - Chemlib.Thermodynamics.ClapeyronEquation.ice_like_melting_example
     - Chemlib.Thermodynamics.ClapeyronEquation.constant_latent_heat_example
+    - Chemlib.Thermodynamics.ClapeyronEquation.deriv_log_pressure_at
+    - Chemlib.Thermodynamics.ClapeyronEquation.molarVolume_affineGibbs
 - id: M6-W1-ChemicalPotential
   title: Unified chemical potential, phase equilibrium, and reaction-quotient equivalences
   domain: Thermodynamics
@@ -4191,6 +4247,8 @@ entries:
     - Chemlib.StatisticalMechanics.GrandCanonical.mean_monotone_coord
     - Chemlib.StatisticalMechanics.GrandCanonical.boltzmann_specialization
     - Chemlib.StatisticalMechanics.GrandCanonical.isGrandEnsemble_witness
+    - Chemlib.StatisticalMechanics.GrandCanonical.mean_one
+    - Chemlib.StatisticalMechanics.GrandCanonical.partition_boltzmann_at
 - id: CORE-FOUND-03
   title: Unit scaling homomorphisms and chemical unit systems
   domain: Foundations
@@ -4650,6 +4708,7 @@ entries:
     - Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_pressure
     - Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_volumeBranch
     - Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv
+    - Chemlib.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv_at
 - id: M4-W9-VanDerWaals
   title: Van der Waals equation, critical point and corresponding states
   domain: Thermodynamics
@@ -4875,6 +4934,7 @@ entries:
     - Chemlib.ChemicalEngineering.HagenPoiseuille.wallShear_eq
     - Chemlib.ChemicalEngineering.HagenPoiseuille.wallShear_pos
     - Chemlib.ChemicalEngineering.HagenPoiseuille.velocityProfile_le_centreline
+    - Chemlib.ChemicalEngineering.HagenPoiseuille.molarFlow_eq
 - id: M4-W9-PolyaEnumeration
   title: Polya enumeration theorem and cycle index polynomials
   domain: Structure
@@ -5367,136 +5427,6 @@ entries:
   verified_declarations:
   - module: Chemlib.Meta.FunProp
     declarations:
-    - Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_at_arrhenius_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_on_arrhenius_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_arrhenius
-    - Chemlib.Meta.FunProp.continuous_arrhenius_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_at_arrhenius
-    - Chemlib.Meta.FunProp.continuous_at_arrhenius_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_on_arrhenius
-    - Chemlib.Meta.FunProp.continuous_on_arrhenius_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_coverage
-    - Chemlib.Meta.FunProp.continuous_coverage_of_nonneg
-    - Chemlib.Meta.FunProp.continuous_at_coverage
-    - Chemlib.Meta.FunProp.continuous_at_coverage_of_nonneg
-    - Chemlib.Meta.FunProp.continuous_on_coverage
-    - Chemlib.Meta.FunProp.continuous_on_coverage_of_nonneg
-    - Chemlib.Meta.FunProp.continuous_partition_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_at_partition_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_on_partition_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_partition_constant
-    - Chemlib.Meta.FunProp.continuous_partition_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_at_partition_constant
-    - Chemlib.Meta.FunProp.continuous_at_partition_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_on_partition_constant
-    - Chemlib.Meta.FunProp.continuous_on_partition_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_chemical_potential_fixed_activity
-    - Chemlib.Meta.FunProp.continuous_at_chemical_potential_fixed_activity
-    - Chemlib.Meta.FunProp.continuous_on_chemical_potential_fixed_activity
-    - Chemlib.Meta.FunProp.continuous_chemical_potential
-    - Chemlib.Meta.FunProp.continuous_chemical_potential_of_pos
-    - Chemlib.Meta.FunProp.continuous_at_chemical_potential
-    - Chemlib.Meta.FunProp.continuous_at_chemical_potential_of_pos
-    - Chemlib.Meta.FunProp.continuous_on_chemical_potential
-    - Chemlib.Meta.FunProp.continuous_on_chemical_potential_of_pos
-    - Chemlib.Meta.FunProp.continuous_henry_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_at_henry_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_on_henry_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.continuous_henry_constant
-    - Chemlib.Meta.FunProp.continuous_henry_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_at_henry_constant
-    - Chemlib.Meta.FunProp.continuous_at_henry_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_on_henry_constant
-    - Chemlib.Meta.FunProp.continuous_on_henry_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.continuous_boltz
-    - Chemlib.Meta.FunProp.continuous_at_boltz
-    - Chemlib.Meta.FunProp.continuous_on_boltz
-    - Chemlib.Meta.FunProp.continuous_boltzmann_weight
-    - Chemlib.Meta.FunProp.continuous_at_boltzmann_weight
-    - Chemlib.Meta.FunProp.continuous_on_boltzmann_weight
-    - Chemlib.Meta.FunProp.continuous_bv_forward
-    - Chemlib.Meta.FunProp.continuous_at_bv_forward
-    - Chemlib.Meta.FunProp.continuous_on_bv_forward
-    - Chemlib.Meta.FunProp.continuous_bv_reverse
-    - Chemlib.Meta.FunProp.continuous_at_bv_reverse
-    - Chemlib.Meta.FunProp.continuous_on_bv_reverse
-    - Chemlib.Meta.FunProp.continuous_bv_current
-    - Chemlib.Meta.FunProp.continuous_at_bv_current
-    - Chemlib.Meta.FunProp.continuous_on_bv_current
-    - Chemlib.Meta.FunProp.continuous_activated_rate_fixed_rt
-    - Chemlib.Meta.FunProp.continuous_at_activated_rate_fixed_rt
-    - Chemlib.Meta.FunProp.continuous_on_activated_rate_fixed_rt
-    - Chemlib.Meta.FunProp.continuous_activated_rate
-    - Chemlib.Meta.FunProp.continuous_at_activated_rate
-    - Chemlib.Meta.FunProp.continuous_on_activated_rate
-    - Chemlib.Meta.FunProp.continuous_pressure_fixed_volume
-    - Chemlib.Meta.FunProp.continuous_at_pressure_fixed_volume
-    - Chemlib.Meta.FunProp.continuous_on_pressure_fixed_volume
-    - Chemlib.Meta.FunProp.continuous_pressure
-    - Chemlib.Meta.FunProp.continuous_pressure_of_lt
-    - Chemlib.Meta.FunProp.continuous_at_pressure
-    - Chemlib.Meta.FunProp.continuous_at_pressure_of_lt
-    - Chemlib.Meta.FunProp.continuous_on_pressure
-    - Chemlib.Meta.FunProp.continuous_on_pressure_of_lt
-    - Chemlib.Meta.FunProp.continuous_limiting_current_fixed_thickness
-    - Chemlib.Meta.FunProp.continuous_at_limiting_current_fixed_thickness
-    - Chemlib.Meta.FunProp.continuous_on_limiting_current_fixed_thickness
-    - Chemlib.Meta.FunProp.continuous_limiting_current
-    - Chemlib.Meta.FunProp.continuous_at_limiting_current
-    - Chemlib.Meta.FunProp.continuous_on_limiting_current
-    - Chemlib.Meta.FunProp.differentiable_arrhenius_fixed_temperature
-    - Chemlib.Meta.FunProp.differentiable_at_arrhenius_fixed_temperature
-    - Chemlib.Meta.FunProp.differentiable_arrhenius
-    - Chemlib.Meta.FunProp.differentiable_arrhenius_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.differentiable_at_arrhenius
-    - Chemlib.Meta.FunProp.differentiable_at_arrhenius_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.differentiable_coverage
-    - Chemlib.Meta.FunProp.differentiable_coverage_of_nonneg
-    - Chemlib.Meta.FunProp.differentiable_at_coverage
-    - Chemlib.Meta.FunProp.differentiable_at_coverage_of_nonneg
-    - Chemlib.Meta.FunProp.differentiable_partition_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.differentiable_at_partition_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.differentiable_partition_constant
-    - Chemlib.Meta.FunProp.differentiable_partition_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.differentiable_at_partition_constant
-    - Chemlib.Meta.FunProp.differentiable_at_partition_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.differentiable_chemical_potential_fixed_activity
-    - Chemlib.Meta.FunProp.differentiable_at_chemical_potential_fixed_activity
-    - Chemlib.Meta.FunProp.differentiable_chemical_potential
-    - Chemlib.Meta.FunProp.differentiable_chemical_potential_of_pos
-    - Chemlib.Meta.FunProp.differentiable_at_chemical_potential
-    - Chemlib.Meta.FunProp.differentiable_at_chemical_potential_of_pos
-    - Chemlib.Meta.FunProp.differentiable_henry_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.differentiable_at_henry_constant_fixed_temperature
-    - Chemlib.Meta.FunProp.differentiable_henry_constant
-    - Chemlib.Meta.FunProp.differentiable_henry_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.differentiable_at_henry_constant
-    - Chemlib.Meta.FunProp.differentiable_at_henry_constant_of_temperature_ne_zero
-    - Chemlib.Meta.FunProp.differentiable_boltz
-    - Chemlib.Meta.FunProp.differentiable_at_boltz
-    - Chemlib.Meta.FunProp.differentiable_boltzmann_weight
-    - Chemlib.Meta.FunProp.differentiable_at_boltzmann_weight
-    - Chemlib.Meta.FunProp.differentiable_bv_forward
-    - Chemlib.Meta.FunProp.differentiable_at_bv_forward
-    - Chemlib.Meta.FunProp.differentiable_bv_reverse
-    - Chemlib.Meta.FunProp.differentiable_at_bv_reverse
-    - Chemlib.Meta.FunProp.differentiable_bv_current
-    - Chemlib.Meta.FunProp.differentiable_at_bv_current
-    - Chemlib.Meta.FunProp.differentiable_activated_rate_fixed_rt
-    - Chemlib.Meta.FunProp.differentiable_at_activated_rate_fixed_rt
-    - Chemlib.Meta.FunProp.differentiable_activated_rate
-    - Chemlib.Meta.FunProp.differentiable_at_activated_rate
-    - Chemlib.Meta.FunProp.differentiable_pressure_fixed_volume
-    - Chemlib.Meta.FunProp.differentiable_at_pressure_fixed_volume
-    - Chemlib.Meta.FunProp.differentiable_pressure
-    - Chemlib.Meta.FunProp.differentiable_pressure_of_lt
-    - Chemlib.Meta.FunProp.differentiable_at_pressure
-    - Chemlib.Meta.FunProp.differentiable_at_pressure_of_lt
-    - Chemlib.Meta.FunProp.differentiable_limiting_current_fixed_thickness
-    - Chemlib.Meta.FunProp.differentiable_at_limiting_current_fixed_thickness
-    - Chemlib.Meta.FunProp.differentiable_limiting_current
-    - Chemlib.Meta.FunProp.differentiable_at_limiting_current
     - Chemlib.Meta.FunProp.continuous_at_arrhenius_current
     - Chemlib.Meta.FunProp.continuous_on_coverage_path
     - Chemlib.Meta.FunProp.differentiable_at_activated_current
@@ -6408,3 +6338,193 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_formation_le
     - Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_monoprotic
     - Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.modelAssumptions_nonempty
+- id: CORE-FOUND-05
+  title: Dimensionally typed fundamental chemistry laws
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/DimensionalChemistry.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.DimensionalChemistry
+    declarations:
+    - Chemlib.Foundations.DimensionalChemistry.photonEnergy_pos
+    - Chemlib.Foundations.DimensionalChemistry.photonEnergy_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.photonEnergy_si
+    - Chemlib.Foundations.DimensionalChemistry.deBroglieWavelength_pos
+    - Chemlib.Foundations.DimensionalChemistry.deBroglieWavelength_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.deBroglieWavelength_si
+    - Chemlib.Foundations.DimensionalChemistry.beerLambert_pos
+    - Chemlib.Foundations.DimensionalChemistry.beerLambert_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.beerLambert_si
+    - Chemlib.Foundations.DimensionalChemistry.michaelisMenten_pos
+    - Chemlib.Foundations.DimensionalChemistry.michaelisMenten_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.michaelisMenten_si
+    - Chemlib.Foundations.DimensionalChemistry.michaelisMenten_lt_max
+    - Chemlib.Foundations.DimensionalChemistry.michaelisMenten_strictMono
+    - Chemlib.Foundations.DimensionalChemistry.michaelisMenten_half_max
+    - Chemlib.Foundations.DimensionalChemistry.faradayCharge_pos
+    - Chemlib.Foundations.DimensionalChemistry.faradayCharge_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.faradayCharge_si
+    - Chemlib.Foundations.DimensionalChemistry.faradayAmount_pos
+    - Chemlib.Foundations.DimensionalChemistry.faradayAmount_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.faradayAmount_si
+    - Chemlib.Foundations.DimensionalChemistry.faradayAmount_charge
+    - Chemlib.Foundations.DimensionalChemistry.nernstEinstein_pos
+    - Chemlib.Foundations.DimensionalChemistry.nernstEinstein_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.nernstEinstein_si
+    - Chemlib.Foundations.DimensionalChemistry.stokesEinstein_pos
+    - Chemlib.Foundations.DimensionalChemistry.stokesEinstein_toUnits
+    - Chemlib.Foundations.DimensionalChemistry.stokesEinstein_si
+    - Chemlib.Foundations.DimensionalChemistry.stokesEinstein_strictAnti_viscosity
+    - Chemlib.Foundations.DimensionalChemistry.stokesEinstein_strictAnti_radius
+- id: CORE-META-08
+  title: Continuity fun_prop rules for chemical laws
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/FunPropContinuity.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.FunPropContinuity
+    declarations:
+    - Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_at_arrhenius_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_on_arrhenius_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_arrhenius
+    - Chemlib.Meta.FunProp.continuous_arrhenius_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_at_arrhenius
+    - Chemlib.Meta.FunProp.continuous_at_arrhenius_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_on_arrhenius
+    - Chemlib.Meta.FunProp.continuous_on_arrhenius_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_coverage
+    - Chemlib.Meta.FunProp.continuous_coverage_of_nonneg
+    - Chemlib.Meta.FunProp.continuous_at_coverage
+    - Chemlib.Meta.FunProp.continuous_at_coverage_of_nonneg
+    - Chemlib.Meta.FunProp.continuous_on_coverage
+    - Chemlib.Meta.FunProp.continuous_on_coverage_of_nonneg
+    - Chemlib.Meta.FunProp.continuous_partition_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_at_partition_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_on_partition_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_partition_constant
+    - Chemlib.Meta.FunProp.continuous_partition_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_at_partition_constant
+    - Chemlib.Meta.FunProp.continuous_at_partition_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_on_partition_constant
+    - Chemlib.Meta.FunProp.continuous_on_partition_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_chemical_potential_fixed_activity
+    - Chemlib.Meta.FunProp.continuous_at_chemical_potential_fixed_activity
+    - Chemlib.Meta.FunProp.continuous_on_chemical_potential_fixed_activity
+    - Chemlib.Meta.FunProp.continuous_chemical_potential
+    - Chemlib.Meta.FunProp.continuous_chemical_potential_of_pos
+    - Chemlib.Meta.FunProp.continuous_at_chemical_potential
+    - Chemlib.Meta.FunProp.continuous_at_chemical_potential_of_pos
+    - Chemlib.Meta.FunProp.continuous_on_chemical_potential
+    - Chemlib.Meta.FunProp.continuous_on_chemical_potential_of_pos
+    - Chemlib.Meta.FunProp.continuous_henry_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_at_henry_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_on_henry_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.continuous_henry_constant
+    - Chemlib.Meta.FunProp.continuous_henry_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_at_henry_constant
+    - Chemlib.Meta.FunProp.continuous_at_henry_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_on_henry_constant
+    - Chemlib.Meta.FunProp.continuous_on_henry_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.continuous_boltz
+    - Chemlib.Meta.FunProp.continuous_at_boltz
+    - Chemlib.Meta.FunProp.continuous_on_boltz
+    - Chemlib.Meta.FunProp.continuous_boltzmann_weight
+    - Chemlib.Meta.FunProp.continuous_at_boltzmann_weight
+    - Chemlib.Meta.FunProp.continuous_on_boltzmann_weight
+    - Chemlib.Meta.FunProp.continuous_bv_forward
+    - Chemlib.Meta.FunProp.continuous_at_bv_forward
+    - Chemlib.Meta.FunProp.continuous_on_bv_forward
+    - Chemlib.Meta.FunProp.continuous_bv_reverse
+    - Chemlib.Meta.FunProp.continuous_at_bv_reverse
+    - Chemlib.Meta.FunProp.continuous_on_bv_reverse
+    - Chemlib.Meta.FunProp.continuous_bv_current
+    - Chemlib.Meta.FunProp.continuous_at_bv_current
+    - Chemlib.Meta.FunProp.continuous_on_bv_current
+    - Chemlib.Meta.FunProp.continuous_activated_rate_fixed_rt
+    - Chemlib.Meta.FunProp.continuous_at_activated_rate_fixed_rt
+    - Chemlib.Meta.FunProp.continuous_on_activated_rate_fixed_rt
+    - Chemlib.Meta.FunProp.continuous_activated_rate
+    - Chemlib.Meta.FunProp.continuous_at_activated_rate
+    - Chemlib.Meta.FunProp.continuous_on_activated_rate
+    - Chemlib.Meta.FunProp.continuous_pressure_fixed_volume
+    - Chemlib.Meta.FunProp.continuous_at_pressure_fixed_volume
+    - Chemlib.Meta.FunProp.continuous_on_pressure_fixed_volume
+    - Chemlib.Meta.FunProp.continuous_pressure
+    - Chemlib.Meta.FunProp.continuous_pressure_of_lt
+    - Chemlib.Meta.FunProp.continuous_at_pressure
+    - Chemlib.Meta.FunProp.continuous_at_pressure_of_lt
+    - Chemlib.Meta.FunProp.continuous_on_pressure
+    - Chemlib.Meta.FunProp.continuous_on_pressure_of_lt
+    - Chemlib.Meta.FunProp.continuous_limiting_current_fixed_thickness
+    - Chemlib.Meta.FunProp.continuous_at_limiting_current_fixed_thickness
+    - Chemlib.Meta.FunProp.continuous_on_limiting_current_fixed_thickness
+    - Chemlib.Meta.FunProp.continuous_limiting_current
+    - Chemlib.Meta.FunProp.continuous_at_limiting_current
+    - Chemlib.Meta.FunProp.continuous_on_limiting_current
+- id: CORE-META-09
+  title: Differentiability fun_prop rules for chemical laws
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/FunPropDifferentiability.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.FunPropDifferentiability
+    declarations:
+    - Chemlib.Meta.FunProp.differentiable_arrhenius_fixed_temperature
+    - Chemlib.Meta.FunProp.differentiable_at_arrhenius_fixed_temperature
+    - Chemlib.Meta.FunProp.differentiable_arrhenius
+    - Chemlib.Meta.FunProp.differentiable_arrhenius_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.differentiable_at_arrhenius
+    - Chemlib.Meta.FunProp.differentiable_at_arrhenius_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.differentiable_coverage
+    - Chemlib.Meta.FunProp.differentiable_coverage_of_nonneg
+    - Chemlib.Meta.FunProp.differentiable_at_coverage
+    - Chemlib.Meta.FunProp.differentiable_at_coverage_of_nonneg
+    - Chemlib.Meta.FunProp.differentiable_partition_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.differentiable_at_partition_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.differentiable_partition_constant
+    - Chemlib.Meta.FunProp.differentiable_partition_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.differentiable_at_partition_constant
+    - Chemlib.Meta.FunProp.differentiable_at_partition_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.differentiable_chemical_potential_fixed_activity
+    - Chemlib.Meta.FunProp.differentiable_at_chemical_potential_fixed_activity
+    - Chemlib.Meta.FunProp.differentiable_chemical_potential
+    - Chemlib.Meta.FunProp.differentiable_chemical_potential_of_pos
+    - Chemlib.Meta.FunProp.differentiable_at_chemical_potential
+    - Chemlib.Meta.FunProp.differentiable_at_chemical_potential_of_pos
+    - Chemlib.Meta.FunProp.differentiable_henry_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.differentiable_at_henry_constant_fixed_temperature
+    - Chemlib.Meta.FunProp.differentiable_henry_constant
+    - Chemlib.Meta.FunProp.differentiable_henry_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.differentiable_at_henry_constant
+    - Chemlib.Meta.FunProp.differentiable_at_henry_constant_of_temperature_ne_zero
+    - Chemlib.Meta.FunProp.differentiable_boltz
+    - Chemlib.Meta.FunProp.differentiable_at_boltz
+    - Chemlib.Meta.FunProp.differentiable_boltzmann_weight
+    - Chemlib.Meta.FunProp.differentiable_at_boltzmann_weight
+    - Chemlib.Meta.FunProp.differentiable_bv_forward
+    - Chemlib.Meta.FunProp.differentiable_at_bv_forward
+    - Chemlib.Meta.FunProp.differentiable_bv_reverse
+    - Chemlib.Meta.FunProp.differentiable_at_bv_reverse
+    - Chemlib.Meta.FunProp.differentiable_bv_current
+    - Chemlib.Meta.FunProp.differentiable_at_bv_current
+    - Chemlib.Meta.FunProp.differentiable_activated_rate_fixed_rt
+    - Chemlib.Meta.FunProp.differentiable_at_activated_rate_fixed_rt
+    - Chemlib.Meta.FunProp.differentiable_activated_rate
+    - Chemlib.Meta.FunProp.differentiable_at_activated_rate
+    - Chemlib.Meta.FunProp.differentiable_pressure_fixed_volume
+    - Chemlib.Meta.FunProp.differentiable_at_pressure_fixed_volume
+    - Chemlib.Meta.FunProp.differentiable_pressure
+    - Chemlib.Meta.FunProp.differentiable_pressure_of_lt
+    - Chemlib.Meta.FunProp.differentiable_at_pressure
+    - Chemlib.Meta.FunProp.differentiable_at_pressure_of_lt
+    - Chemlib.Meta.FunProp.differentiable_limiting_current_fixed_thickness
+    - Chemlib.Meta.FunProp.differentiable_at_limiting_current_fixed_thickness
+    - Chemlib.Meta.FunProp.differentiable_limiting_current
+    - Chemlib.Meta.FunProp.differentiable_at_limiting_current
