@@ -122,7 +122,7 @@ If you use `chemlib` in your research, cite it with [`CITATION.cff`](CITATION.cf
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.25.0},
+  version = {0.26.0},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}
