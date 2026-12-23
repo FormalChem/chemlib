@@ -264,6 +264,85 @@ theorem HarmonicCanonical.groundProbability_eq (m : HarmonicCanonical) :
     excitationPartition_eq (mul_pos m.β_pos m.e_pos), ← div_eq_mul_inv,
     div_div_eq_mul_div, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
+/-- Dimensionless entropy in units of the thermal constant. -/
+def canonicalEntropy (m : α) : ℝ := invTemp m * (meanEnergy m - freeEnergy m)
+
+/-- Partition representation of the dimensionless entropy. -/
+theorem canonicalEntropy_eq_log_partition_add_meanEnergy (m : α) (hβ : invTemp m ≠ 0) :
+    canonicalEntropy m = Real.log (partitionZ m) + invTemp m * meanEnergy m := by
+  rw [canonicalEntropy, log_partitionZ_eq m hβ]
+  ring
+
+/-- Recover Helmholtz free energy at positive inverse temperature. -/
+theorem freeEnergy_eq_meanEnergy_sub_entropy_div_invTemp (m : α) (hβ : 0 < invTemp m) :
+    freeEnergy m = meanEnergy m - canonicalEntropy m / invTemp m := by
+  rw [canonicalEntropy, mul_div_cancel_left₀ _ hβ.ne', sub_sub_cancel]
+
+/-- Dimensionless Helmholtz identity, requiring no division. -/
+theorem helmholtz_gibbs_identity (m : α) :
+    invTemp m * freeEnergy m = invTemp m * meanEnergy m - canonicalEntropy m := by
+  rw [canonicalEntropy, mul_sub, sub_sub_cancel]
+
+/-- Independent subsystems in equilibrium with the same bath. -/
+structure ProductCanonical (A B : Type*) [CanonicalEnsemble A] [CanonicalEnsemble B] where
+  /-- First subsystem. -/
+  left : A
+  /-- Second subsystem. -/
+  right : B
+  shared : invTemp left = invTemp right
+
+variable {B : Type*} [CanonicalEnsemble B]
+
+/-- A compatible pair supplies a product carrier. -/
+theorem productCanonical_nonempty (a : α) (b : B) (h : invTemp a = invTemp b) :
+    Nonempty (ProductCanonical α B) := ⟨⟨a, b, h⟩⟩
+
+instance : CanonicalEnsemble (ProductCanonical α B) where
+  invTemp p := invTemp p.left
+  partitionZ p := partitionZ p.left * partitionZ p.right
+  meanEnergy p := meanEnergy p.left + meanEnergy p.right
+  energyVariance p := energyVariance p.left + energyVariance p.right
+  freeEnergy p := freeEnergy p.left + freeEnergy p.right
+  heatCapacity p := heatCapacity p.left + heatCapacity p.right
+  partitionZ_pos p := mul_pos (partitionZ_pos p.left) (partitionZ_pos p.right)
+  energyVariance_nonneg p :=
+    add_nonneg (energyVariance_nonneg p.left) (energyVariance_nonneg p.right)
+  heatCapacity_eq p := by
+    rw [heatCapacity_eq p.left, heatCapacity_eq p.right, p.shared, mul_add]
+  freeEnergy_eq p := by
+    rw [freeEnergy_eq p.left, freeEnergy_eq p.right, p.shared,
+      Real.log_mul (partitionZ_pos p.left).ne' (partitionZ_pos p.right).ne', mul_add]
+
+namespace ProductCanonical
+
+variable (p : ProductCanonical α B)
+
+/-- Independent partition sums multiply. -/
+theorem partitionZ_eq : partitionZ p = partitionZ p.left * partitionZ p.right := rfl
+
+/-- Mean energies add. -/
+theorem meanEnergy_eq : meanEnergy p = meanEnergy p.left + meanEnergy p.right := rfl
+
+/-- Independence removes the covariance term. -/
+theorem energyVariance_eq :
+    energyVariance p = energyVariance p.left + energyVariance p.right := rfl
+
+/-- Helmholtz free energies add at shared temperature. -/
+theorem freeEnergy_eq : freeEnergy p = freeEnergy p.left + freeEnergy p.right := rfl
+
+/-- Reduced heat capacities add. -/
+theorem heatCapacity_eq : heatCapacity p = heatCapacity p.left + heatCapacity p.right := rfl
+
+/-- Entropy is extensive for independent subsystems. -/
+theorem canonicalEntropy_eq :
+    canonicalEntropy p = canonicalEntropy p.left + canonicalEntropy p.right := by
+  unfold canonicalEntropy
+  rw [p.meanEnergy_eq, p.freeEnergy_eq, ← p.shared]
+  change invTemp p.left * _ = _
+  ring
+
+end ProductCanonical
+
 end
 
 end Chemlib.StatisticalMechanics.CanonicalSystem

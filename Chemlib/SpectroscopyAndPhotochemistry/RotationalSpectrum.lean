@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.QuantumChemistry.AngularMomentum
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -481,6 +482,29 @@ theorem lineIntensity_ratio_thermal (k : BoltzmannConstant) (s : ThermalState)
     lineIntensity B (k.kB * s.T) (J + 1) / lineIntensity B (k.kB * s.T) J =
       (2 * J + 3) / (2 * J + 1) * exp (-(2 * B * (J + 1)) / (k.kB * s.T)) :=
   lineIntensity_ratio (mul_pos k.kB_pos s.T_pos) (by positivity)
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- The singlet ground state and the three magnetic substates of the first excited level. -/
+def twoLevelRotorCanonical (B : ℝ) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    BoltzmannCanonical (Fin 4) :=
+  ⟨inferInstance, 1 / (k.kB * t.T), fun i => energy B (if i = 0 then 0 else 1)⟩
+
+/-- The two lowest population proxies sum to the truncated partition function. -/
+theorem rotor_partitionZ (B : ℝ) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    CanonicalEnsemble.partitionZ (twoLevelRotorCanonical B k t) =
+      lineIntensity B (k.kB * t.T) 0 + lineIntensity B (k.kB * t.T) 1 := by
+  change Chemlib.StatisticalMechanics.BoltzmannGibbs.Z _ _ = _
+  norm_num [Chemlib.StatisticalMechanics.BoltzmannGibbs.Z, twoLevelRotorCanonical,
+    Fin.sum_univ_succ, lineIntensity, div_eq_mul_inv, mul_comm]
+
+/-- The truncated rotor Helmholtz energy includes the triplet degeneracy. -/
+theorem rotor_freeEnergy (B : ℝ) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    CanonicalEnsemble.freeEnergy (twoLevelRotorCanonical B k t) =
+      -(k.kB * t.T) * log (lineIntensity B (k.kB * t.T) 0 + lineIntensity B (k.kB * t.T) 1) := by
+  rw [CanonicalEnsemble.freeEnergy_eq, rotor_partitionZ]
+  change -(1 / (1 / (k.kB * t.T))) * _ = _
+  rw [one_div_one_div]
 
 end
 

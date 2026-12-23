@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Data.Finset.NatAntidiagonal
 import Mathlib.Data.Finset.Prod
@@ -291,6 +292,36 @@ theorem inverseTemperature_eq_inv_kT (M : ModelAssumptions) :
     temperature_eq_inv_entropy_deriv M.caloric_regular hd.differentiableAt M.caloric_inverse,
     hd.deriv, mul_inv_rev, inv_inv, mul_right_comm, mul_inv_cancel₀ M.k_pos.ne', one_mul]
   exact M.count_deriv.log hp.ne'
+
+open Chemlib.Foundations.Premises
+
+/-- A nonempty shell in contact with a bath, with energies measured per particle. -/
+structure CanonicalShell (ι : Type*) where
+  /-- Available states before conditioning. -/
+  states : Finset ι
+  /-- Energy of each state. -/
+  energy : ι → ℝ
+  /-- Energy selected by conditioning. -/
+  level : ℝ
+  occupied : (energyShell states energy level).Nonempty
+  /-- Boltzmann constant in the chosen units. -/
+  k : BoltzmannConstant
+  /-- Bath temperature. -/
+  bath : PositiveTemperature
+
+/-- A singleton ground state is an occupied shell. -/
+theorem canonicalShell_nonempty : Nonempty (CanonicalShell Unit) := by
+  refine ⟨⟨{()}, fun _ => 0, 0, ⟨(), ?_⟩, ⟨1, one_pos⟩, ⟨1, one_pos⟩⟩⟩
+  exact mem_energyShell.mpr ⟨Finset.mem_singleton_self _, rfl⟩
+
+/-- The restricted partition sum factors into multiplicity and one Boltzmann weight. -/
+theorem CanonicalShell.partition_eq (s : CanonicalShell α) (b : ℝ) :
+    ∑ i ∈ energyShell s.states s.energy s.level, Real.exp (-b * s.energy i) =
+      (energyShell s.states s.energy s.level).card * Real.exp (-b * s.level) := by
+  calc
+    _ = ∑ _i ∈ energyShell s.states s.energy s.level, Real.exp (-b * s.level) :=
+      Finset.sum_congr rfl fun _ hi => by rw [(mem_energyShell.mp hi).2]
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
 end
 
