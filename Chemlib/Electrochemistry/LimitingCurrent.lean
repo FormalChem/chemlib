@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.NernstPlanck
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -361,6 +362,17 @@ theorem concentrationOverpotential_tendsto_atBot (hn : 0 < n) (hF : 0 < F) (hR :
   have hcomp := Real.tendsto_log_nhdsGT_zero.comp harg
   have hfin := hcomp.const_mul_atBot hc
   simpa only [concentrationOverpotential, Function.comp_def] using hfin
+
+open Chemlib.Foundations.Premises
+
+/-- A positive surface concentration keeps the current strictly below its diffusion limit. -/
+theorem current_lt_limiting_of_positive_surface (f : FaradayConstant)
+    (surface bulk : PositiveConcentration) (hn : 0 < n) (hD : 0 < D) (hδ : 0 < δ) :
+    current n f.F D δ surface.c bulk.c < limitingCurrent n f.F D δ bulk.c :=
+  lt_of_le_of_ne
+    ((le_limiting_iff_surface_nonneg hn f.F_pos hD hδ bulk.c_pos).mp surface.c_pos.le)
+    (fun h => surface.c_pos.ne'
+      ((eq_limiting_iff_surface_zero hn f.F_pos hD hδ bulk.c_pos).mpr h))
 
 end
 end Chemlib.Electrochemistry.LimitingCurrent

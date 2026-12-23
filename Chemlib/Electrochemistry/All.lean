@@ -11,6 +11,7 @@ import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Electrochemistry.GouyChapman
 import Chemlib.Electrochemistry.InterfaceKinetics
 import Chemlib.Electrochemistry.LimitingCurrent
+import Chemlib.Electrochemistry.LiquidJunction
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.NernstPlanck

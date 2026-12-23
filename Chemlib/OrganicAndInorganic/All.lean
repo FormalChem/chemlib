@@ -10,6 +10,7 @@ import Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation
 import Chemlib.OrganicAndInorganic.HSABHardness
 import Chemlib.OrganicAndInorganic.HammettEquation
 import Chemlib.OrganicAndInorganic.KineticIsotopeEffect
+import Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms
 import Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
 import Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 

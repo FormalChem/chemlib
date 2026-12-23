@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalEquilibriumCore
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.Darboux
@@ -596,6 +597,16 @@ theorem isomerization_minimum (R T : ℝ) (hR : 0 < R) (hT : 0 < T) :
   · simpa [equilibriumConstant, standardReactionGibbs, Fin.sum_univ_two, isoStandard] using eqK
   · exact gibbs_strict_global_min _ _ _ hR hT ⟨1, by norm_num [isoStoich]⟩
       ⟨0, by norm_num [isoStoich]⟩ hm hs hd
+
+open Chemlib.Foundations.Premises
+
+/-- For an interior ideal mixture, stationarity in extent is the mass-action equation. -/
+theorem stationary_iff_mass_action_at (s : ThermalState) (n0 ν μ0 : ι → ℝ) {ξ : ℝ}
+    (hm : ∀ i, 0 < moles n0 ν i ξ) (hN : 0 < totalMoles n0 ν ξ) :
+    deriv (gibbsExtent n0 ν μ0 s.R s.T) ξ = 0 ↔
+      reactionQuotient (moleFraction n0 ν ξ) ν =
+        equilibriumConstant (standardReactionGibbs ν μ0) s.R s.T :=
+  (extent_mass_action n0 ν μ0 s.R_pos s.T_pos hm hN).2.1
 
 end
 

@@ -665,6 +665,30 @@
         "FaradayConstant"
       ],
       "field_names": [
+        "z",
+        "D",
+        "charged",
+        "diff_pos"
+      ],
+      "file": "Chemlib/Electrochemistry/LiquidJunction.lean",
+      "fqn": "Chemlib.Electrochemistry.LiquidJunction.ModelAssumptions",
+      "from_base": false,
+      "inherited": 6,
+      "kind": "data",
+      "line": 83,
+      "name": "ModelAssumptions",
+      "nfields": 4,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.Electrochemistry.LiquidJunction.modelAssumptions_nonempty",
+      "witness_line": 404
+    },
+    {
+      "domain": "Electrochemistry",
+      "extends": [
+        "ThermalState",
+        "FaradayConstant"
+      ],
+      "field_names": [
         "E0",
         "n",
         "n_pos",
@@ -1019,6 +1043,26 @@
       "witness_line": 191
     },
     {
+      "domain": "EnvironmentalAndGeochemistry",
+      "extends": [],
+      "field_names": [
+        "m_pos",
+        "n_pos",
+        "ksp_pos"
+      ],
+      "file": "Chemlib/EnvironmentalAndGeochemistry/SolubilityProduct.lean",
+      "fqn": "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 43,
+      "name": "ModelAssumptions",
+      "nfields": 3,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.modelAssumptions_nonempty",
+      "witness_line": 207
+    },
+    {
       "domain": "Foundations",
       "extends": [],
       "field_names": [
@@ -1322,6 +1366,37 @@
       "witness_display": "steadyExterior_witness",
       "witness_fqn": "Chemlib.Kinetics.DiffusionControlled.steadyExterior_witness",
       "witness_line": 269
+    },
+    {
+      "domain": "Kinetics",
+      "extends": [
+        "PositiveTemperature",
+        "BoltzmannConstant",
+        "PlanckConstant"
+      ],
+      "field_names": [
+        "ts",
+        "rho",
+        "barrier",
+        "barrier_pos",
+        "ts_cont",
+        "rho_meas",
+        "ts_pos",
+        "rho_pos",
+        "ts_integrable",
+        "rho_integrable"
+      ],
+      "file": "Chemlib/Kinetics/RRKMRate.lean",
+      "fqn": "Chemlib.Kinetics.RRKMRate.ModelAssumptions",
+      "from_base": false,
+      "inherited": 6,
+      "kind": "data",
+      "line": 236,
+      "name": "ModelAssumptions",
+      "nfields": 10,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.Kinetics.RRKMRate.modelAssumptions_nonempty",
+      "witness_line": 412
     },
     {
       "domain": "Kinetics",
@@ -1687,6 +1762,29 @@
       "domain": "PolymerAndSoftMatter",
       "extends": [],
       "field_names": [
+        "thermalEnergy",
+        "b",
+        "v",
+        "thermalEnergy_pos",
+        "b_pos",
+        "v_pos"
+      ],
+      "file": "Chemlib/PolymerAndSoftMatter/FloryExponent.lean",
+      "fqn": "Chemlib.PolymerAndSoftMatter.FloryExponent.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 42,
+      "name": "ModelAssumptions",
+      "nfields": 6,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty",
+      "witness_line": 53
+    },
+    {
+      "domain": "PolymerAndSoftMatter",
+      "extends": [],
+      "field_names": [
         "segments",
         "segments_pos",
         "length",
@@ -1744,12 +1842,12 @@
       "from_base": false,
       "inherited": 4,
       "kind": "data",
-      "line": 59,
+      "line": 60,
       "name": "ModelAssumptions",
       "nfields": 7,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_nonempty",
-      "witness_line": 231
+      "witness_line": 232
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -1779,6 +1877,26 @@
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.RouseDynamics.modelAssumptions_nonempty",
       "witness_line": 687
+    },
+    {
+      "domain": "PolymerAndSoftMatter",
+      "extends": [],
+      "field_names": [
+        "conversion",
+        "equalReactivity",
+        "noCyclization"
+      ],
+      "file": "Chemlib/PolymerAndSoftMatter/StepGrowth.lean",
+      "fqn": "Chemlib.PolymerAndSoftMatter.StepGrowth.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 119,
+      "name": "ModelAssumptions",
+      "nfields": 3,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.PolymerAndSoftMatter.StepGrowth.modelAssumptions_nonempty",
+      "witness_line": 671
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2038,7 +2156,7 @@
       "nfields": 6,
       "witness_display": "groundRotor_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.groundRotor_witness",
-      "witness_line": 307
+      "witness_line": 317
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -2059,7 +2177,7 @@
       "nfields": 4,
       "witness_display": "groundRotor_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.groundRotor_witness",
-      "witness_line": 307
+      "witness_line": 317
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -2157,6 +2275,58 @@
     {
       "domain": "StatisticalMechanics",
       "extends": [
+        "BoltzmannConstant"
+      ],
+      "field_names": [
+        "N",
+        "V",
+        "soundSpeed",
+        "hbar",
+        "sites_pos",
+        "volume_pos",
+        "speed_pos",
+        "hbar_pos"
+      ],
+      "file": "Chemlib/StatisticalMechanics/DebyeModel.lean",
+      "fqn": "Chemlib.StatisticalMechanics.DebyeModel.ModelAssumptions",
+      "from_base": false,
+      "inherited": 2,
+      "kind": "data",
+      "line": 48,
+      "name": "ModelAssumptions",
+      "nfields": 8,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.StatisticalMechanics.DebyeModel.modelAssumptions_nonempty",
+      "witness_line": 62
+    },
+    {
+      "domain": "StatisticalMechanics",
+      "extends": [
+        "BoltzmannConstant"
+      ],
+      "field_names": [
+        "N",
+        "hbar",
+        "omega",
+        "sites_pos",
+        "hbar_pos",
+        "omega_pos"
+      ],
+      "file": "Chemlib/StatisticalMechanics/EinsteinSolid.lean",
+      "fqn": "Chemlib.StatisticalMechanics.EinsteinSolid.ModelAssumptions",
+      "from_base": false,
+      "inherited": 2,
+      "kind": "data",
+      "line": 47,
+      "name": "ModelAssumptions",
+      "nfields": 6,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.StatisticalMechanics.EinsteinSolid.modelAssumptions_nonempty",
+      "witness_line": 58
+    },
+    {
+      "domain": "StatisticalMechanics",
+      "extends": [
         "DiscreteEnsemble \u03b9"
       ],
       "field_names": [
@@ -2189,12 +2359,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 40,
+      "line": 41,
       "name": "IsGrandEnsemble",
       "nfields": 2,
       "witness_display": "isGrandEnsemble_witness",
       "witness_fqn": "Chemlib.StatisticalMechanics.GrandCanonical.isGrandEnsemble_witness",
-      "witness_line": 204
+      "witness_line": 205
     },
     {
       "domain": "StatisticalMechanics",
@@ -2269,6 +2439,29 @@
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.modelAssumptions_nonempty",
       "witness_line": 246
+    },
+    {
+      "domain": "StatisticalMechanics",
+      "extends": [],
+      "field_names": [
+        "N",
+        "gap",
+        "k",
+        "N_pos",
+        "gap_pos",
+        "k_pos"
+      ],
+      "file": "Chemlib/StatisticalMechanics/TwoLevelSystem.lean",
+      "fqn": "Chemlib.StatisticalMechanics.TwoLevelSystem.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "data",
+      "line": 47,
+      "name": "ModelAssumptions",
+      "nfields": 6,
+      "witness_display": "modelAssumptions_nonempty",
+      "witness_fqn": "Chemlib.StatisticalMechanics.TwoLevelSystem.modelAssumptions_nonempty",
+      "witness_line": 58
     },
     {
       "domain": "Structure",
@@ -2462,6 +2655,28 @@
       "domain": "Thermodynamics",
       "extends": [],
       "field_names": [
+        "gas_pos",
+        "temp_pos",
+        "forward_pos",
+        "backward_pos",
+        "detailed_balance"
+      ],
+      "file": "Chemlib/Thermodynamics/DeDonderAffinity.lean",
+      "fqn": "Chemlib.Thermodynamics.DeDonderAffinity.ModelAssumptions",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 150,
+      "name": "ModelAssumptions",
+      "nfields": 5,
+      "witness_display": "reversible_isomerization",
+      "witness_fqn": "Chemlib.Thermodynamics.DeDonderAffinity.reversible_isomerization",
+      "witness_line": 227
+    },
+    {
+      "domain": "Thermodynamics",
+      "extends": [],
+      "field_names": [
         "referencePotential",
         "exactAffinity"
       ],
@@ -2591,12 +2806,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 173,
+      "line": 174,
       "name": "ChartAt",
       "nfields": 3,
       "witness_display": "chartAt_witness",
       "witness_fqn": "Chemlib.Thermodynamics.MaxwellRelations.chartAt_witness",
-      "witness_line": 353
+      "witness_line": 354
     },
     {
       "domain": "Thermodynamics",
@@ -2612,12 +2827,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 306,
+      "line": 307,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.MaxwellRelations.modelAssumptions_nonempty",
-      "witness_line": 313
+      "witness_line": 314
     },
     {
       "domain": "Thermodynamics",

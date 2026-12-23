@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.FieldSimp
 import Chemlib.Kinetics.Network
 import Chemlib.Meta.SimpSets
 
@@ -117,6 +119,69 @@ def IsChannelDetailedBalanced (rev : R → R) (k : Rates R) (x : S → ℝ) : Pr
 /-- Freeze the surviving species before evaluating mass action in the embedded network. -/
 def embeddedRates (σ : Finset S) (k : Rates R) (b : {i : S // i ∉ σ} → ℝ) : Rates R :=
   fun r => k r * ∏ i, b i ^ N.complexVec (N.source r) i.val
+
+/-- Product activities divided by reactant activities for one oriented channel. -/
+def channelQuotient (x : S → ℝ) (r : R) : ℝ :=
+  monomial (N.complexVec (N.target r)) x / monomial (N.complexVec (N.source r)) x
+
+/-- Forward minus reverse flux for an elementary step with reverse coefficient kr. -/
+def channelNetFlux (x : S → ℝ) (r : R) (kf kr : ℝ) : ℝ :=
+  kf * monomial (N.complexVec (N.source r)) x -
+    kr * monomial (N.complexVec (N.target r)) x
+
+private theorem activity_pos {x : S → ℝ} (hx : IsPos x) (c : C) :
+    0 < monomial (N.complexVec c) x :=
+  Finset.prod_pos fun i _ => pow_pos (hx i) _
+
+/-- The kinetic imbalance factors into a positive scale and the displacement K − Q. -/
+theorem channelNetFlux_factor {x : S → ℝ} (hx : IsPos x) (r : R) (kf : ℝ)
+    {kr : ℝ} (hr : 0 < kr) :
+    N.channelNetFlux x r kf kr =
+      kr * monomial (N.complexVec (N.source r)) x * (kf / kr - N.channelQuotient x r) := by
+  unfold channelNetFlux channelQuotient
+  field_simp [(N.activity_pos hx (N.source r)).ne']
+
+/-- A reversible elementary step stops precisely at the kinetic equilibrium constant. -/
+@[chemlib_simp] theorem channelNetFlux_zero_iff {x : S → ℝ} (hx : IsPos x) (r : R)
+    (kf : ℝ) {kr : ℝ} (hr : 0 < kr) :
+    N.channelNetFlux x r kf kr = 0 ↔ N.channelQuotient x r = kf / kr := by
+  rw [N.channelNetFlux_factor hx r kf hr, mul_eq_zero,
+    or_iff_right (mul_pos hr (N.activity_pos hx _)).ne', sub_eq_zero, eq_comm]
+
+/-- For a specified reversal involution, microscopic balance imposes Q = K on every step. -/
+theorem channelDetailedBalanced_iff_quotient {x : S → ℝ} (hx : IsPos x)
+    {k : Rates R} (hk : PosRates k) {rev : R → R} (hi : Function.Involutive rev)
+    (hs : ∀ r, N.source (rev r) = N.target r) :
+    N.IsChannelDetailedBalanced rev k x ↔
+      ∀ r, N.channelQuotient x r = k r / k (rev r) := by
+  constructor
+  · intro h r
+    exact (N.channelNetFlux_zero_iff hx r _ (hk _)).mp (sub_eq_zero.mpr (h.2.2 r).2.2)
+  · intro h
+    refine ⟨hx, hi, fun r => ⟨hs r, (hs (rev r)).symm.trans (congrArg N.source (hi r)), ?_⟩⟩
+    exact sub_eq_zero.mp ((N.channelNetFlux_zero_iff hx r _ (hk _)).mpr (h r))
+
+/-- Net forward flux and ideal Gibbs affinity RT ln(K/Q) have the same positive direction. -/
+theorem channelNetFlux_pos_iff_affinity {x : S → ℝ} (hx : IsPos x) (r : R)
+    {kf kr RT : ℝ} (hf : 0 < kf) (hr : 0 < kr) (ht : 0 < RT) :
+    0 < N.channelNetFlux x r kf kr ↔
+      0 < RT * Real.log (kf / kr / N.channelQuotient x r) := by
+  have hq : 0 < N.channelQuotient x r :=
+    div_pos (N.activity_pos hx _) (N.activity_pos hx _)
+  rw [N.channelNetFlux_factor hx r kf hr,
+    mul_pos_iff_of_pos_left (mul_pos hr (N.activity_pos hx _)), sub_pos,
+    mul_pos_iff_of_pos_left ht, Real.log_pos_iff (div_pos (div_pos hf hr) hq).le,
+    one_lt_div hq]
+
+/-- The flux times the dimensionless affinity is nonnegative even for reverse turnover. -/
+theorem channelDissipation_nonneg {x : S → ℝ} (hx : IsPos x) (r : R)
+    {kf kr : ℝ} (hf : 0 < kf) (hr : 0 < kr) :
+    0 ≤ N.channelNetFlux x r kf kr * Real.log (kf / kr / N.channelQuotient x r) := by
+  have h := N.channelNetFlux_pos_iff_affinity hx r hf hr zero_lt_one
+  rw [one_mul] at h
+  by_cases hp : 0 < N.channelNetFlux x r kf kr
+  · exact (mul_pos hp (h.mp hp)).le
+  exact mul_nonneg_of_nonpos_of_nonpos (le_of_not_gt hp) (le_of_not_gt (mt h.mpr hp))
 
 end ReactionNetwork
 end

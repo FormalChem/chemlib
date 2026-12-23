@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Foundations.Premises
 import Chemlib.Foundations.UnitSystems
 import Chemlib.Meta.DimEq
@@ -384,5 +385,41 @@ theorem temperatureVolumeSlope_ratio (t : PositiveTemperature)
   rfl
 
 end
+
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Internal energy and an entropy branch in temperature-volume coordinates. -/
+structure MaxwellFluidEOS extends GasConstant where
+  /-- Molar internal energy in entropy-volume coordinates. -/
+  U : Field
+  /-- Local entropy as a function of temperature and volume. -/
+  s : Field
+
+/-- Unit scales give an admissible carrier. -/
+theorem MaxwellFluidEOS.nonempty : Nonempty MaxwellFluidEOS :=
+  ⟨⟨⟨1, one_pos⟩, fun _ => 0, fun _ => 0⟩⟩
+
+noncomputable instance : EquationOfState MaxwellFluidEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := pressure m.U (fromTV m.s (T, V))
+
+/-- Internal pressure in terms of the temperature derivative on the entropy branch. -/
+theorem MaxwellFluidEOS.internal (m : MaxwellFluidEOS) {T V d : ℝ}
+    (ht : 0 < T) (hv : 0 < V)
+    (hd : HasDerivAt (fun t => pressure m.U (fromTV m.s (t, V))) d T) :
+    internalPressure m T V = T * d - pressure m.U (fromTV m.s (T, V)) :=
+  internalPressure_eq_of_hasDerivAt m ht hv hd
+
+/-- On a decreasing pressure branch the inverse volume response is positive. -/
+theorem MaxwellFluidEOS.compressibility_pos (m : MaxwellFluidEOS) {T V d : ℝ}
+    (ht : 0 < T) (hv : 0 < V)
+    (hd : HasDerivAt (fun v => pressure m.U (fromTV m.s (T, v))) d V) (hs : d < 0) :
+    0 < isothermalCompressibility m T V :=
+  isothermalCompressibility_pos m ht hv
+    ((isothermalSlope_eq_of_hasDerivAt m ht hv hd).trans_lt hs)
 
 end Chemlib.Thermodynamics.MaxwellRelations

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.ChemicalEngineering.BubbleDewPoint
 import Chemlib.ChemicalEngineering.DimensionalTransport
+import Chemlib.ChemicalEngineering.EffectivenessNTU
+import Chemlib.ChemicalEngineering.EquilibriumConversion
 import Chemlib.ChemicalEngineering.FickDiffusion
 import Chemlib.ChemicalEngineering.FlashCalculation
 import Chemlib.ChemicalEngineering.HagenPoiseuille

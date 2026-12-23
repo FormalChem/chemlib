@@ -185,4 +185,41 @@ theorem coexistenceAt_witness : CoexistenceAt ⟨Prod.snd, fun z => z.2 + z.2 - 
   refine ⟨A.differentiableAt, B.differentiableAt, differentiableAt_id, ?_⟩
   exact Filter.Eventually.of_forall fun t => by simp
 
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Vapour with constant positive compressibility along the coexistence curve. -/
+structure CoexistingVaporEOS extends GasConstant where
+  /-- Constant vapour compressibility factor. -/
+  Z : ℝ
+  Z_pos : 0 < Z
+
+/-- Unit scales give an admissible carrier. -/
+theorem CoexistingVaporEOS.nonempty : Nonempty CoexistingVaporEOS :=
+  ⟨⟨⟨1, one_pos⟩, 1, one_pos⟩⟩
+
+noncomputable instance : EquationOfState CoexistingVaporEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := m.Z * (m.R * T) / V
+
+/-- The measured factor recovers the vapour parameter. -/
+theorem CoexistingVaporEOS.factor (m : CoexistingVaporEOS) {T V : ℝ}
+    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = m.Z := by
+  apply mul_right_cancel₀ (mul_pos m.R_pos hT).ne'
+  exact (pressure_mul_volume m hT hV).symm.trans (div_mul_cancel₀ _ hV.ne')
+
+/-- Pressure work on vaporization retains the liquid volume correction. -/
+theorem CoexistingVaporEOS.volumeJump (m : CoexistingVaporEOS) (t : PositiveTemperature)
+    {ph : Phases} {P : ℝ → ℝ} (hv : 0 < molarVolume ph.second (t.T, P t.T))
+    (hp : EquationOfState.pressure m t.T (molarVolume ph.second (t.T, P t.T)) = P t.T) :
+    P t.T * jump molarVolume ph (t.T, P t.T) =
+      m.Z * (m.R * t.T) - P t.T * molarVolume ph.first (t.T, P t.T) := by
+  have hw := pressure_mul_volume m t.T_pos hv
+  rw [hp, m.factor t.T_pos hv] at hw
+  rw [jump, mul_sub, hw]
+  rfl
+
 end Chemlib.Thermodynamics.PhaseCoexistence

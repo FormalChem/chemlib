@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
 
 /-!
@@ -672,5 +673,55 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
     simpa using ((mu_limit M).mul right_zero).div_const M.kB
   · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t) using
       div_pos (mul_pos (mu_pos M t) ht) M.kB_pos
+
+
+/-!
+## ModelAssumptions
+
+- **Premise structure**: The carrier inherits the positive parameters of the Sommerfeld gas.
+- **Physical idealizations**: Free quadratic dispersion at fixed particle count per mole.
+- **Validity regime**: Positive molar volume. The pressure is the zero-temperature term only.
+- **Failure modes**: Thermal corrections and interactions are absent from this extension.
+- **Regime-independent results**: Pressure positivity includes T = 0. Reduced pressure uses T > 0.
+-/
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Ground-state gas at fixed particle number, normalized to a mole of electrons. -/
+structure FermiDegeneracyEOS extends ModelAssumptions
+
+/-- Unit scales give an admissible carrier. -/
+theorem FermiDegeneracyEOS.nonempty : Nonempty FermiDegeneracyEOS :=
+  ⟨⟨⟨⟨1, one_pos⟩, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos⟩⟩⟩
+
+noncomputable instance : EquationOfState FermiDegeneracyEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.volume * m.density * m.kB
+  gasConstant_pos m := mul_pos (mul_pos m.volume_pos m.density_pos) m.kB_pos
+  pressure m _ V := 2 / 3 * groundEnergyAtVolume m.toModelAssumptions V / V
+
+/-- The cold pressure is positive for any positive volume, including at zero temperature. -/
+theorem FermiDegeneracyEOS.pressure_pos (m : FermiDegeneracyEOS) (T : ℝ) {V : ℝ}
+    (hv : 0 < V) : 0 < EquationOfState.pressure m T V := by
+  let M := m.toModelAssumptions
+  change 0 < 2 / 3 * groundEnergyAtVolume M V / V
+  unfold groundEnergyAtVolume
+  have hk := kinetic_pos M
+  have hn := mul_pos M.volume_pos M.density_pos
+  positivity
+
+/-- A positive reference temperature gives a positive reduced cold pressure. -/
+theorem FermiDegeneracyEOS.factor_pos (m : FermiDegeneracyEOS) {T V : ℝ}
+    (ht : 0 < T) (hv : 0 < V) : 0 < compressibilityFactor m T V :=
+  compressibilityFactor_pos_of_pressure_pos m ht hv (m.pressure_pos T hv)
+
+/-- The temperature-independent extension has internal pressure equal to minus cold pressure. -/
+theorem FermiDegeneracyEOS.internal (m : FermiDegeneracyEOS) {T V : ℝ}
+    (ht : 0 < T) (hv : 0 < V) :
+    internalPressure m T V = -EquationOfState.pressure m 0 V := by
+  have hd := hasDerivAt_const T (EquationOfState.pressure m 0 V)
+  exact (internalPressure_eq_of_hasDerivAt m ht hv hd).trans
+    (by rw [mul_zero, zero_sub]; rfl)
 
 end Chemlib.MaterialsAndSolidState.SommerfeldGas

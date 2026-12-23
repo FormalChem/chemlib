@@ -320,32 +320,32 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 领域 | 汇总模块导入路径 | 模块数 | 代表性理论 |
 | --- | --- | --- | --- |
 | 分析化学 | `Chemlib.AnalyticalChemistry.All` | 9 | 酸碱平衡、色谱保留、溶剂萃取分配、量纲化分析化学定律 |
-| 生物化学 | `Chemlib.Biochemistry.All` | 9 | Adair 蛋白质–配体结合、Wyman 偶联关系、量纲化生物化学定律 |
-| 化学工程 | `Chemlib.ChemicalEngineering.All` | 9 | Fick 扩散、Henry 定律、反应器衡算、Hagen–Poiseuille 流、LMTD 换热、闪蒸与泡露点、量纲化输运定律 |
+| 生物化学 | `Chemlib.Biochemistry.All` | 10 | Adair 蛋白质–配体结合、Wyman 偶联关系、量纲化生物化学定律 |
+| 化学工程 | `Chemlib.ChemicalEngineering.All` | 11 | Fick 扩散、Henry 定律、反应器衡算、Hagen–Poiseuille 流、LMTD 换热、闪蒸与泡露点、量纲化输运定律 |
 | 组合结构 | `Chemlib.Composition.All` | 10 | Petri 网、位置与 T 不变量、开放网络、对称幺半网络、连线图、信号流图与对称幺半网络核心模块 |
 | 计算化学 | `Chemlib.ComputationalChemistry.All` | 8 | 微动弹性带、QM/MM 能量划分、隐式溶剂连续介质、等变性 |
 | 动力系统 | `Chemlib.Dynamics.All` | 9 | LaSalle 不变性、Bendixson–Dulac、细致平衡、Logistic 增长、Nagumo 相切 |
-| 电化学 | `Chemlib.Electrochemistry.All` | 22 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组、量纲化电化学定律 |
-| 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 8 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫、量纲化环境定律 |
+| 电化学 | `Chemlib.Electrochemistry.All` | 23 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组、量纲化电化学定律 |
+| 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 11 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫、量纲化环境定律 |
 | 数学基础 | `Chemlib.Foundations.All` | 13 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、矩阵树定理、化学计量、SI 单位与单位制、量纲化学定律 |
-| 化学动力学 | `Chemlib.Kinetics.All` | 18 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、活化速率接口、量纲化动力学定律 |
-| 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 11 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学、Sommerfeld 与 Dulong–Petit 核心模块、量纲化材料定律 |
+| 化学动力学 | `Chemlib.Kinetics.All` | 19 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、活化速率接口、量纲化动力学定律 |
+| 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 13 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学、Sommerfeld 与 Dulong–Petit 核心模块、量纲化材料定律 |
 | 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 8 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性、量纲化核化学定律 |
-| 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 9 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
-| 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 8 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细、量纲化高分子定律 |
-| 量子化学 | `Chemlib.QuantumChemistry.All` | 9 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分 |
-| 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 9 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离、量纲化光谱定律 |
-| 统计力学 | `Chemlib.StatisticalMechanics.All` | 15 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin、正则系综接口 |
+| 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 10 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
+| 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 12 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细、量纲化高分子定律 |
+| 量子化学 | `Chemlib.QuantumChemistry.All` | 12 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分 |
+| 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 12 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离、量纲化光谱定律 |
+| 统计力学 | `Chemlib.StatisticalMechanics.All` | 21 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin、正则系综接口 |
 | 分子结构 | `Chemlib.Structure.All` | 12 | 化学图与分子图、Pólya 计数、Burnside 轨道、Sachs 定理与 Sachs 定理核心模块、邻接谱、点群作用、四面体手性 |
 | 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 16 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、等温线接口、量纲化催化定律 |
-| 热力学 | `Chemlib.Thermodynamics.All` | 23 | van der Waals、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、状态方程接口、化学平衡核心模块、量纲化热力学定律 |
+| 热力学 | `Chemlib.Thermodynamics.All` | 26 | van der Waals、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、状态方程接口、化学平衡核心模块、量纲化热力学定律 |
 | 证明自动化（`Meta`） | `Chemlib.Meta.All` | 10 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`positivity` 与拆分后的 `fun_prop` 扩展、形式化状态元数据 |
 
 电化学的模块数包含十个模块的 `TafelIdentifiability` 模块组（经由
 `Chemlib.Electrochemistry.TafelIdentifiability.Main` 导入）。数学基础的模块数包含
 `DimensionalLaws`（`Foundations.All` 汇总模块不导入它）以及 `Foundations.All` 已导入的
 `DimensionalChemistry`。领域模块数包含纯 `*Interface` 模块、拆分的 `*Core` 模块与领域
-`Quantity` 量纲化模块；全库共 266 个 Lean 4 模块，且没有任何文件超过 800 行。
+`Quantity` 量纲化模块；全库共 296 个 Lean 4 模块，且没有任何文件超过 800 行。
 
 ## 6. 已编译教程
 

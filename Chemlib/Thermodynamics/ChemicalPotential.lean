@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalEquilibrium
@@ -213,4 +214,36 @@ theorem partitionConstant_anti_muA0 {a : ℝ} (hR : 0 ≤ R) (hT : 0 ≤ T) (ha 
   Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (sub_le_sub le_rfl ha) (mul_nonneg hR hT))
 
 end
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Ideal gas with activity given by the pressure ratio to a reference state. -/
+structure IdealGasPotentialEOS extends GasConstant
+
+/-- Unit scales give an admissible carrier. -/
+theorem IdealGasPotentialEOS.nonempty : Nonempty IdealGasPotentialEOS :=
+  ⟨⟨⟨1, one_pos⟩⟩⟩
+
+noncomputable instance : EquationOfState IdealGasPotentialEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := m.R * T / V
+
+/-- The ideal pressure law has unit compressibility factor. -/
+theorem IdealGasPotentialEOS.factor (m : IdealGasPotentialEOS) {T V : ℝ}
+    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 :=
+  (compressibilityFactor_eq_one_iff m hT hV).mpr (div_mul_cancel₀ _ hV.ne')
+
+/-- Pressure work sets the logarithmic activity scale of the ideal chemical potential. -/
+theorem IdealGasPotentialEOS.potential (t : ThermalState) (μ₀ a : ℝ) {V : ℝ}
+    (hv : 0 < V) :
+    chemicalPotential μ₀ t.R t.T a =
+      μ₀ + EquationOfState.pressure (IdealGasPotentialEOS.mk t.toGasConstant) t.T V * V *
+        Real.log a := by
+  let m : IdealGasPotentialEOS := ⟨t.toGasConstant⟩
+  have hw := (compressibilityFactor_eq_one_iff m t.T_pos hv).mp (m.factor t.T_pos hv)
+  exact congrArg (fun x => μ₀ + x * Real.log a) hw.symm
+
 end Chemlib.Thermodynamics.ChemicalPotential

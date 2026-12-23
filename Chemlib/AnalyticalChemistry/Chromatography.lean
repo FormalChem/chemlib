@@ -266,5 +266,37 @@ theorem RetentionIsotherm.resolution_eq (m : RetentionIsotherm) (N selectivity r
       Real.sqrt N / 4 * ((selectivity - 1) / selectivity) *
         AdsorptionIsotherm.coverage m ratio := rfl
 
+/-- Independent spatial variance contributions accumulate over the column.
+Diffusion scales with transit time and mass transfer with velocity times length. -/
+theorem plateHeight_of_variances {σ σA σB σC : ℝ} (hL : 0 < L)
+    (hsum : σ ^ 2 = σA ^ 2 + σB ^ 2 + σC ^ 2)
+    (ha : σA ^ 2 = A * L) (hb : σB ^ 2 = B * (L / u)) (hc : σC ^ 2 = C * u * L) :
+    σ ^ 2 / L = vanDeemter A B C u := by
+  rw [hsum, ha, hb, hc, div_eq_iff hL.ne', vanDeemter]
+  ring
+
+/-- The squared column length in band standard deviations counts theoretical plates. -/
+theorem plateNumber_of_variances {σ σA σB σC : ℝ} (hL : 0 < L)
+    (hsum : σ ^ 2 = σA ^ 2 + σB ^ 2 + σC ^ 2)
+    (ha : σA ^ 2 = A * L) (hb : σB ^ 2 = B * (L / u)) (hc : σC ^ 2 = C * u * L) :
+    plateNumber L (vanDeemter A B C u) = (L / σ) ^ 2 := by
+  rw [← plateHeight_of_variances hL hsum ha hb hc, plateNumber, div_div_eq_mul_div,
+    div_pow, sq L]
+
+/-- Purnell resolution using the later peak's Gaussian base width as the common width.
+The retention factors are measured relative to the same mobile-phase transit time. -/
+theorem purnell_of_gaussian_width {t₀ t₁ t₂ σ w N k₁ : ℝ}
+    (ht : 0 < t₀) (hs : 0 < σ) (hk : 0 < k) (hα : 1 < α)
+    (h₁ : t₁ = t₀ * (1 + k₁)) (h₂ : t₂ = t₀ * (1 + k))
+    (hsel : k = α * k₁) (hw : w = 4 * σ) (hN : N = (t₂ / σ) ^ 2) :
+    (t₂ - t₁) / w = purnellResolution N α k := by
+  have ha : 0 < α := lt_trans zero_lt_one hα
+  have hp : 0 < 1 + k := by positivity
+  have ht₂ : 0 < t₂ := h₂.symm ▸ mul_pos ht hp
+  have hret : k₁ = k / α := (eq_div_iff ha.ne').mpr ((mul_comm _ _).trans hsel.symm)
+  rw [purnellResolution, hN, Real.sqrt_sq (div_pos ht₂ hs).le, hw, h₂, h₁, hret]
+  field_simp
+  ring
+
 end
 end Chemlib.AnalyticalChemistry.Chromatography

@@ -16,6 +16,7 @@ import Chemlib.Kinetics.LindemannFalloff
 import Chemlib.Kinetics.MassAction
 import Chemlib.Kinetics.Network
 import Chemlib.Kinetics.OpenStoichiometryBridge
+import Chemlib.Kinetics.RRKMRate
 import Chemlib.Kinetics.RelaxationStability
 import Chemlib.Kinetics.ReversibleFirstOrder
 import Chemlib.Kinetics.StoichCore

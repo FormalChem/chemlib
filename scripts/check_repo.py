@@ -372,9 +372,9 @@ INTERNAL = re.compile(
     r"\b(?:mile[s]tone|m[89]|wa[v]e|pil[l]ar|ba[t]ch|tier[-]0|sub[a]gent|"
     r"orches[t]rator|clau[d]e|g[p]t|gem[i]ni)\b", re.I)
 SCIENCE = re.compile(r"\bwa[v]e[ -](?:vector|functions?|packets?|equations?|numbers?)\b|"
-                     r"\bstanding[ -]wa[v]e\b|\bclau[d]e(?: E\.)? Shannon\b|"
+                     r"\b(?:standing|rotating)[ -]wa[v]e\b|\bclau[d]e(?: E\.)? Shannon\b|"
                      r"\bba[t]ch[ -](?:adsorption|experiments?|mode)\b|"
-                     r"\bba[t]ch (?:kinetics|reactor|interconverts|uses|with)\b|"
+                     r"\bba[t]ch (?:balances|kinetics|reactor|interconverts|uses|with)\b|"
                      r"(?<=closed )ba[t]ch\b|(?<=constant-volume )ba[t]ch\b|"
                      r"(?<=its )ba[t]ch\b", re.I)
 CREDITS = re.compile(r"`Gem[i]ni, Clau[d]e, G[P]T, Keqin Hu`")

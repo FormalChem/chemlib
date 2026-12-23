@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Convex.Deriv
@@ -526,5 +527,47 @@ theorem latticeContactEnthalpy_thermal (k : BoltzmannConstant) (s : ThermalState
   lattice_contact_enthalpy_per_site (mul_pos k.kB_pos s.T_pos).ne'
 
 end
+
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Lattice solution with fixed interaction parameter and molar volume per site. -/
+structure FloryHugginsOsmoticEOS extends GasConstant where
+  /-- Number of sites occupied by a chain. -/
+  N : ℝ
+  /-- Molar volume per site. -/
+  v : ℝ
+  /-- Contact interaction parameter. -/
+  χ : ℝ
+  N_pos : 0 < N
+  v_pos : 0 < v
+
+/-- Unit scales give an admissible carrier. -/
+theorem FloryHugginsOsmoticEOS.nonempty : Nonempty FloryHugginsOsmoticEOS :=
+  ⟨⟨⟨1, one_pos⟩, 1, 1, 0, one_pos, one_pos⟩⟩
+
+noncomputable instance : EquationOfState FloryHugginsOsmoticEOS where
+  minVolume m := m.N * m.v
+  minVolume_nonneg m := (mul_pos m.N_pos m.v_pos).le
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V :=
+    let φ := m.N * m.v / V
+    m.R / m.v * (φ * mixingFreeEnergyDeriv1 m.N m.χ φ - mixingFreeEnergy m.N m.χ φ) * T
+
+/-- At fixed interaction parameter the osmotic isochore passes through the origin. -/
+theorem FloryHugginsOsmoticEOS.internal_zero (m : FloryHugginsOsmoticEOS) {T V : ℝ}
+    (ht : 0 < T) (hv : m.N * m.v < V) : internalPressure m T V = 0 := by
+  let φ := m.N * m.v / V
+  let d := m.R / m.v * (φ * mixingFreeEnergyDeriv1 m.N m.χ φ - mixingFreeEnergy m.N m.χ φ)
+  exact internalPressure_eq_zero_of_linear_in_temp m ht hv
+    (by simpa using (hasDerivAt_id' T).const_mul d :
+      HasDerivAt (fun t => d * t) d T) rfl
+
+/-- Osmotic pressure per kelvin is the thermal slope at fixed dilution. -/
+theorem FloryHugginsOsmoticEOS.thermalSlope (m : FloryHugginsOsmoticEOS) {T V : ℝ}
+    (ht : 0 < T) (hv : m.N * m.v < V) :
+    isochoricSlope m T V = EquationOfState.pressure m T V / T :=
+  isochoricSlope_eq_of_internalPressure_zero m ht hv (m.internal_zero ht hv)
 
 end Chemlib.PolymerAndSoftMatter.FloryHuggins

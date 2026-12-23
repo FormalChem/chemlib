@@ -250,6 +250,53 @@ theorem ProbeIsotherm.half_uptake (m : ProbeIsotherm) (v a d loading molarMass :
   rw [m.uptake_eq, h]
   ring
 
+/-- Six square faces enclose a cube of edge length d. -/
+theorem cubeArea_div_volume {d : ℝ} (hd : 0 < d) :
+    6 * d ^ 2 / d ^ 3 = 6 / d := by
+  field_simp
+
+/-- One atomic volume per surface footprint gives the effective monolayer thickness. -/
+def layerThickness (v a : ℝ) : ℝ := v / a
+
+/-- The planar monolayer approximation counts a slab of thickness v/a at every surface point. -/
+theorem slabFraction_eq_dispersion {v a d : ℝ} (hv : 0 < v) (ha : 0 < a) (hd : 0 < d) :
+    sphereArea d * layerThickness v a / sphereVolume d = dispersion v a d := by
+  rw [mul_comm, mul_div_assoc, sphereArea_div_volume hd, layerThickness, dispersion_eq hv ha hd]
+  ring
+
+/-- A cube and a sphere of matching edge and diameter give the same slab fraction. -/
+theorem cubeSlabFraction {v a d : ℝ} (hd : 0 < d) :
+    6 * d ^ 2 * layerThickness v a / d ^ 3 = 6 * v / (a * d) := by
+  rw [mul_comm _ (layerThickness v a), mul_div_assoc, cubeArea_div_volume hd, layerThickness]
+  ring
+
+/-- The effective surface slab exhausts the crystallite volume exactly at the model cutoff. -/
+theorem slab_eq_volume_iff {v a d : ℝ} (hv : 0 < v) (ha : 0 < a) (hd : 0 < d) :
+    sphereArea d * layerThickness v a = sphereVolume d ↔ d = criticalDiameter v a := by
+  have hV : 0 < sphereVolume d := by unfold sphereVolume; positivity
+  rw [← div_eq_one_iff_eq hV.ne', slabFraction_eq_dispersion hv ha hd,
+    dispersion_eq_critical_div hv ha hd, div_eq_one_iff_eq hd.ne', eq_comm]
+
+/-- Subtracting the inner sphere exhibits the curvature corrections to the slab model. -/
+theorem sphericalShellFraction {d : ℝ} (hd : 0 < d) (δ : ℝ) :
+    (sphereVolume d - sphereVolume (d - 2 * δ)) / sphereVolume d =
+      6 * δ / d - 12 * (δ / d) ^ 2 + 8 * (δ / d) ^ 3 := by
+  unfold sphereVolume
+  field_simp [Real.pi_ne_zero]
+  ring
+
+/-- The exact shell fills the sphere when its inner diameter reaches zero. -/
+theorem sphericalShell_eq_volume_iff (d δ : ℝ) :
+    sphereVolume d - sphereVolume (d - 2 * δ) = sphereVolume d ↔ d = 2 * δ := by
+  simp [sphereVolume, Real.pi_ne_zero, sub_eq_zero]
+
+/-- Density converts area per mass to area per volume, hence to monolayer fraction. -/
+theorem dispersion_of_specificSurfaceArea {v a d ρ : ℝ} (hv : 0 < v) (ha : 0 < a)
+    (hd : 0 < d) (hρ : 0 < ρ) :
+    dispersion v a d = layerThickness v a * ρ * specificSurfaceArea ρ d := by
+  rw [dispersion_eq hv ha hd, specificSurfaceArea_eq ρ hd, layerThickness]
+  field_simp
+
 end
 
 end Chemlib.SurfaceAndCatalysis.MetalDispersion

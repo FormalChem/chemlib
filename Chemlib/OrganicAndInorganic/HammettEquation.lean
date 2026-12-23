@@ -195,6 +195,40 @@ open Chemlib.Foundations.Premises
     deltaG state.R state.T ρ σ < 0 ↔ 0 < ρ * σ :=
   barrier_lowered_iff state.R_pos state.T_pos
 
+/-- Eyring rate with unit transmission coefficient and molar activation energy. -/
+def eyringRate (s : ThermalState) (b : BoltzmannConstant) (p : PlanckConstant) (G : ℝ) : ℝ :=
+  b.kB * s.T / p.h * Real.exp (-G / (s.R * s.T))
+
+/-- A shared Eyring prefactor cancels, leaving only the change in activation energy. -/
+theorem eyringRatio (s : ThermalState) (b : BoltzmannConstant) (p : PlanckConstant)
+    (G G₀ : ℝ) :
+    eyringRate s b p G / eyringRate s b p G₀ = Real.exp ((G₀ - G) / (s.R * s.T)) := by
+  have h := div_pos (mul_pos b.kB_pos s.T_pos) p.h_pos
+  unfold eyringRate
+  rw [mul_div_mul_left _ _ h.ne', ← Real.exp_sub, ← sub_div, neg_sub_neg]
+
+/-- A linear perturbation of the activation barrier gives the Hammett rate ratio. -/
+theorem eyringRatio_eq_rateRatio (s : ThermalState) (b : BoltzmannConstant)
+    (p : PlanckConstant) {G G₀ ρ σ : ℝ}
+    (hG : G = G₀ - ρ * σ * s.R * s.T * Real.log 10) :
+    eyringRate s b p G / eyringRate s b p G₀ = rateRatio ρ σ := by
+  rw [eyringRatio, hG, sub_sub_cancel, rateRatio]
+  congr 1
+  field_simp [s.R_pos.ne', s.T_pos.ne']
+
+/-- Natural logarithm of the Eyring rate ratio under a Hammett perturbation. -/
+theorem ln_eyringRatio (s : ThermalState) (b : BoltzmannConstant) (p : PlanckConstant)
+    {G G₀ ρ σ : ℝ} (hG : G = G₀ - ρ * σ * s.R * s.T * Real.log 10) :
+    Real.log (eyringRate s b p G / eyringRate s b p G₀) = ρ * σ * Real.log 10 := by
+  rw [eyringRatio_eq_rateRatio s b p hG, rateRatio, Real.log_exp]
+  ring
+
+/-- Decimal logarithm of the Eyring rate ratio recovers the Hammett equation. -/
+theorem log10_eyringRatio (s : ThermalState) (b : BoltzmannConstant) (p : PlanckConstant)
+    {G G₀ ρ σ : ℝ} (hG : G = G₀ - ρ * σ * s.R * s.T * Real.log 10) :
+    log10 (eyringRate s b p G / eyringRate s b p G₀) = ρ * σ := by
+  rw [eyringRatio_eq_rateRatio s b p hG, hammett_relation]
+
 end
 
 end Chemlib.OrganicAndInorganic.HammettEquation

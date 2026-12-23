@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Foundations.Units
 import Chemlib.Foundations.UnitSystems
 import Chemlib.Meta.DimEq
@@ -266,5 +267,38 @@ theorem idealPressureQuantity_pos (hc : 0 < c.value) :
   div_pos (mul_pos (molarThermalEnergyQuantity_pos m.toThermalState) hc) m.Mn_pos
 
 end
+
+
+open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Dilute chains with a constant second molar virial coefficient. -/
+structure OsmoticVirialEOS extends GasConstant where
+  /-- Second virial coefficient in volume per mole of chains. -/
+  B₂ : ℝ
+
+/-- Unit scales give an admissible carrier. -/
+theorem OsmoticVirialEOS.nonempty : Nonempty OsmoticVirialEOS :=
+  ⟨⟨⟨1, one_pos⟩, 0⟩⟩
+
+noncomputable instance : EquationOfState OsmoticVirialEOS where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.R
+  gasConstant_pos m := m.R_pos
+  pressure m T V := m.R * T / V * (1 + m.B₂ / V)
+
+/-- The osmotic factor is affine in chain molarity. -/
+theorem OsmoticVirialEOS.factor (m : OsmoticVirialEOS) {T V : ℝ}
+    (ht : 0 < T) (hv : 0 < V) : compressibilityFactor m T V = 1 + m.B₂ / V := by
+  apply mul_right_cancel₀ (mul_pos m.R_pos ht).ne'
+  refine (pressure_mul_volume m ht hv).symm.trans ?_
+  change m.R * T / V * (1 + m.B₂ / V) * V = _
+  rw [mul_comm (m.R * T / V), mul_assoc, div_mul_cancel₀ _ hv.ne']
+
+/-- A zero second coefficient recovers the van 't Hoff pressure. -/
+theorem OsmoticVirialEOS.vanthoff (m : OsmoticVirialEOS) {T V : ℝ}
+    (ht : 0 < T) (hv : 0 < V) (hb : m.B₂ = 0) :
+    EquationOfState.pressure m T V = m.R * T / V :=
+  pressure_eq_ideal_of_compressibility_eq_one m ht hv (by simp [m.factor ht hv, hb])
 
 end Chemlib.PolymerAndSoftMatter.OsmoticVirial

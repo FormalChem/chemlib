@@ -302,6 +302,16 @@ theorem shrinkingGaps_unbounded (s : Sector n) (mu F : ℝ)
   have hh := (lt_div_iff₀ (by positivity)).1 hδ
   nlinarith [mul_nonneg (sub_nonneg.mpr (le_abs_self R)) hb.le]
 
+open Chemlib.Foundations.Premises
+
+/-- A more polarizable upper level gives a negative induced frequency shift in nonzero field. -/
+theorem induced_frequency_shift_neg (p : PlanckConstant) {upper lower field : ℝ}
+    (hα : lower < upper) (hf : field ≠ 0) :
+    (inducedWork upper field - inducedWork lower field) / p.h < 0 := by
+  rw [inducedWork_quadratic, inducedWork_quadratic]
+  exact div_neg_of_neg_of_pos (sub_neg.mpr (div_lt_div_of_pos_right
+    (mul_lt_mul_of_pos_right (neg_lt_neg hα) (sq_pos_of_ne_zero hf)) zero_lt_two)) p.h_pos
+
 end
 
 theorem groundRotor_witness :
