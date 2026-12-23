@@ -31,8 +31,11 @@ noncomputable section
 
 /-- Positive thermal energy, segment length and excluded volume. -/
 structure ModelAssumptions where
+  /-- Thermal energy `k_B T`. -/
   thermalEnergy : ℝ
+  /-- Statistical segment length. -/
   b : ℝ
+  /-- Effective excluded volume per pair of segments. -/
   v : ℝ
   thermalEnergy_pos : 0 < thermalEnergy
   b_pos : 0 < b

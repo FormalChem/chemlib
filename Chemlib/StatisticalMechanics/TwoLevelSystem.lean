@@ -38,8 +38,11 @@ open Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
 /-- Spin count, energy gap and Boltzmann constant for independent spins. -/
 structure ModelAssumptions where
+  /-- Number of two-level spins. -/
   N : ℕ
+  /-- Energy difference between the excited and ground states. -/
   gap : ℝ
+  /-- Boltzmann constant. -/
   k : ℝ
   N_pos : 0 < N
   gap_pos : 0 < gap

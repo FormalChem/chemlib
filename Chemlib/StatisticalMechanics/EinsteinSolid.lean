@@ -38,8 +38,11 @@ open Chemlib.StatisticalMechanics.MicrocanonicalEnsemble (shellEntropy boltzmann
 
 /-- Site count and positive constants for identical harmonic oscillators. -/
 structure ModelAssumptions extends BoltzmannConstant where
+  /-- Number of lattice sites, each with three harmonic modes. -/
   N : ℕ
+  /-- Reduced Planck constant. -/
   hbar : ℝ
+  /-- Angular frequency shared by all harmonic modes. -/
   omega : ℝ
   sites_pos : 0 < N
   hbar_pos : 0 < hbar

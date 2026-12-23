@@ -216,9 +216,13 @@ theorem zeta_bounds : 2 < zetaThreeHalves ∧ zetaThreeHalves < 3 := by
 
 /-- Parameters for a gas of spinless bosons at fixed positive number density. -/
 structure Gas where
+  /-- Reduced Planck constant. -/
   hbar : ℝ
+  /-- Mass of one boson. -/
   mass : ℝ
+  /-- Boltzmann constant. -/
   k : ℝ
+  /-- Number of bosons per unit volume. -/
   density : ℝ
   hbar_pos : 0 < hbar
   mass_pos : 0 < mass
