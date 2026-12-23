@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Premises
 import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
@@ -290,6 +291,16 @@ theorem deriv_freeEnergyWithRefVolume (hV : 0 < V₀) (T r : ℝ) :
 theorem stiffness_withRefVolume (hV : 0 < V₀) (T : ℝ) :
     deriv (deriv (freeEnergyWithRefVolume M V₀ T)) 0 = stiffness M T := by
   rw [funext (deriv_freeEnergyWithRefVolume M hV T), stiffness]
+
+/-- Any nonzero extension costs work at positive absolute temperature. -/
+theorem stretching_work_of_temperature (t : Chemlib.Foundations.Premises.PositiveTemperature)
+    {r : ℝ} (hr : r ≠ 0) : freeEnergy M t.T 0 < freeEnergy M t.T r :=
+  stretching_work_pos M t.T_pos hr
+
+/-- The Gaussian spring exerts no tension at zero extension. -/
+@[chemlib_simp]
+theorem force_zero (T : ℝ) : force M T 0 = 0 := by
+  rw [force_linear, mul_zero]
 
 end
 end Chemlib.PolymerAndSoftMatter.GaussianChainSpring

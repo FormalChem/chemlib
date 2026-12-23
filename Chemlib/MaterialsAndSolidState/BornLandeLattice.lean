@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.LegendreStability
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -320,5 +322,17 @@ theorem ionic_fixed_repulsion_scale {a p m M zp zm e eps : ℝ} (NA : ℝ)
   exact ⟨rfl, rfl⟩
 
 end
+
+/-- Equal charge magnitudes give the symmetric Coulomb coefficient. -/
+@[chemlib_simp]
+theorem ionicCoefficient_symmetric (M z e eps : ℝ) :
+    ionicCoefficient M z z e eps = coulombCoefficient M z e eps := by
+  simp [ionicCoefficient, coulombCoefficient, sq]
+
+/-- Equal charge magnitudes recover the symmetric molar cohesive energy. -/
+@[chemlib_simp]
+theorem ionicCohesiveEnergy_symmetric (NA M z e eps n r : ℝ) :
+    ionicCohesiveEnergy NA M z z e eps n r = cohesiveEnergy NA M z e eps n r :=
+  (ionic_symmetric NA M z e eps n r).2
 
 end Chemlib.MaterialsAndSolidState.BornLandeLattice

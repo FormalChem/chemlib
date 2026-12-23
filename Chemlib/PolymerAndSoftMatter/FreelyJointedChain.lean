@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Tactic.FieldSimp
@@ -342,6 +344,8 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
         radialDensity M.segments M.length (radialMode M.segments M.length) :=
   ⟨endpoint_mean_square .., rms_eq _ M.length_pos.le, radialMode_lt_rms M.segments_pos M.length_pos,
     fun _ => radialMode_unique_max M.segments_pos M.length_pos⟩
+
+attribute [chemlib_simp] bond_squaredLength endpoint_mean_square
 
 end
 end Chemlib.PolymerAndSoftMatter.FreelyJointedChain

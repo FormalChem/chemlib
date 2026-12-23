@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.PSeries
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
@@ -426,6 +428,8 @@ theorem firstShell_charge : ∑ v ∈ firstShell, naclCharge v = -6 := by
 theorem firstShell_non_neutral : ∑ v ∈ firstShell, naclCharge v ≠ 0 := by
   rw [firstShell_charge]
   norm_num
+
+attribute [chemlib_simp] madelung_dilate madelung_orient
 
 end
 end Chemlib.MaterialsAndSolidState.MadelungLattice

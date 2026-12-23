@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.NuclearAndRadiochemistry.DecayChains
 import Mathlib.Probability.Distributions.Exponential
 
@@ -200,5 +202,12 @@ theorem multilayer_optical_depth (mu width : ℕ → ℝ) (beam : ℕ → ℝ �
       (hw n (Nat.lt_succ_self n)), prev, Finset.sum_range_succ, neg_add, Real.exp_add, mul_assoc]
 
 end
+
+/-- At the entrance face the probability of a prior interaction is zero. -/
+@[chemlib_simp]
+theorem interaction_probability_zero {mu : ℝ} (hmu : 0 < mu) :
+    cdf (expMeasure mu) 0 = 0 := by
+  rw [interaction_probability hmu le_rfl]
+  simp
 
 end Chemlib.NuclearAndRadiochemistry.RadiationAttenuation

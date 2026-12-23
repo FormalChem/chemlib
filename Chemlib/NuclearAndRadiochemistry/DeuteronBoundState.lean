@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -572,5 +574,16 @@ theorem modelAssumptions_nonempty :
     ∃ R k₀, Nonempty (ModelAssumptions R k₀ 1 1) := by
   obtain ⟨R, k₀, _, _, h, _⟩ := model_exists (μ := 1) (ℏ := 1) one_pos one_pos
   exact ⟨R, k₀, ⟨h⟩⟩
+
+/-- A decaying exterior mode has positive binding energy with ℏ = h/(2π). -/
+theorem bindingEnergy_pos_of_planckConstant (p : Chemlib.Foundations.Premises.PlanckConstant)
+    {μ κ : ℝ} (hμ : 0 < μ) (hκ : 0 < κ) :
+    0 < bindingEnergy μ (p.h / (2 * Real.pi)) κ :=
+  (binding_energy_range hμ (div_pos p.h_pos (by positivity)) hκ).1
+
+/-- Zero decay coefficient gives the binding threshold. -/
+@[chemlib_simp]
+theorem bindingEnergy_zero (μ ℏ : ℝ) : bindingEnergy μ ℏ 0 = 0 := by
+  simp [bindingEnergy]
 
 end Chemlib.NuclearAndRadiochemistry.DeuteronBoundState

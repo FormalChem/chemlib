@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -536,6 +537,11 @@ theorem arrhenius_mono_temp {A Ea R T₁ T₂ : ℝ} (hA : 0 ≤ A) (hEa : 0 ≤
     arrhenius A Ea R T₁ ≤ arrhenius A Ea R T₂ :=
   mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg
     (div_le_div_of_nonneg_left hEa (mul_pos hR hT) (mul_le_mul_of_nonneg_left h hR.le)))) hA
+
+/-- A positive barrier suppresses the rate below the prefactor at any thermal state. -/
+theorem arrhenius_lt_preExp_of_thermalState (s : Chemlib.Foundations.Premises.ThermalState)
+    {A Ea : ℝ} (hA : 0 < A) (hEa : 0 < Ea) : arrhenius A Ea s.R s.T < A :=
+  arrhenius_lt_preExp hA hEa s.R_pos s.T_pos
 
 end
 end Chemlib.Kinetics.ArrheniusLaw

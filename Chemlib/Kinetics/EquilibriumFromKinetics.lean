@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Kinetics.ReversibleFirstOrder
 import Chemlib.Kinetics.MassAction
 import Chemlib.Thermodynamics.ChemicalPotential
@@ -203,6 +205,19 @@ theorem first_order_ratio_tendsto (k : RatePair) {A B : ℝ → ℝ}
   obtain ⟨hA, hB⟩ := ReversibleFirstOrder.concentrations_tendsto_equilibrium h
   rw [equilibriumConstant, ← ReversibleFirstOrder.equilibrium_ratio he.1 he.2 hC]
   exact hB.div hA heA.ne'
+
+/-- Reversing an elementary step inverts its equilibrium constant. -/
+@[chemlib_simp]
+theorem equilibriumConstant_reversed (k : RatePair) :
+    equilibriumConstant (reversed k) = (equilibriumConstant k)⁻¹ := by
+  rw [equilibriumConstant, equilibriumConstant, inv_div]
+  rfl
+
+/-- A faster forward step gives a negative standard Gibbs energy and conversely. -/
+theorem standardGibbs_neg_iff (s : Chemlib.Foundations.Premises.ThermalState) (k : RatePair) :
+    standardGibbs s.R s.T (equilibriumConstant k) < 0 ↔ k.kr < k.kf := by
+  have h := (gibbs_sign_trichotomy k s.R_pos s.T_pos).1
+  exact (h.1.trans h.2).symm
 
 end
 end Chemlib.Kinetics.EquilibriumFromKinetics
