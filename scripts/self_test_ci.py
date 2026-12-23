@@ -16,6 +16,7 @@ import audit
 import check_repo as repo
 import docs_build
 import kernel
+import profile_heartbeats as perf
 
 
 def rejects(message, fn, *args, **kwargs):
@@ -900,6 +901,24 @@ run_cmd do
         f"result {i} {str(ok).lower()}" for i, (_, ok) in enumerate(forms)], result.stdout
 
 
+def performance_checks():
+    traces = ("[Elab.command] [1200.000000] namespace Example\n"
+              "[Elab.command] [217265.000000] theorem example\n"
+              "  [Meta.synthInstance] [999999.000000] nested trace\n")
+    timing = "cumulative profiling times:\n\telaboration 2.5ms\n"
+    assert perf.parse_profile(traces, timing) == (217.265, 0.0025)
+    rejects("missing Lean", perf.parse_profile, "", timing)
+    rejects("invalid Elab.command", perf.parse_profile, traces.replace("217265", "?"), timing)
+    limits = perf.budgets(Path("catalog/perf_budgets.json"))
+    wall, peak = limits["max_wall_seconds"], limits["max_decl_heartbeats"]
+    args = ["--files", perf.SAMPLE[0], "--fail-on-regression"]
+    with patch.object(perf, "measure") as measure, patch("builtins.print"):
+        for seconds, count, code in [(wall, peak, 0), (wall + 1, 1, 1), (1, peak + 1, 1)]:
+            measure.return_value = seconds, count, 0.1
+            assert perf.main(args) == code
+        assert perf.main(args[:-1]) == 0
+
+
 def kernel_checks():
     env = kernel.lean_env()
     with tempfile.TemporaryDirectory() as folder:
@@ -947,5 +966,6 @@ if __name__ == "__main__":
     current_checks()
     migration_checks()
     witness_checks()
+    performance_checks()
     kernel_checks()
     print("CI fault injection passed")

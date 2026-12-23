@@ -37,6 +37,16 @@ jobs:
             ${{ runner.os }}-${{ runner.arch }}-chemlib-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - run: python3 -B -m pip install pyyaml
       - run: lake build
+      - name: Profile changed Lean modules
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python3 -B scripts/profile_heartbeats.py --git-diff "origin/$BASE_REF" \
+            --max-files 10 --sample --github-summary --fail-on-regression
+      - name: Validate performance budgets
+        if: github.event_name == 'push'
+        run: python3 -B scripts/profile_heartbeats.py --check-config
       - run: bash scripts/check_examples.sh
       - run: bash scripts/check_tests.sh
       - run: lake lint
