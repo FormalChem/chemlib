@@ -9,6 +9,7 @@ import Chemlib.Thermodynamics.ChemicalEquilibriumCore
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.ClapeyronEquation
 import Chemlib.Thermodynamics.ClausiusInequality
+import Chemlib.Thermodynamics.DeDonderAffinity
 import Chemlib.Thermodynamics.DimensionalThermodynamics
 import Chemlib.Thermodynamics.EntropyProduction
 import Chemlib.Thermodynamics.EquationOfStateClass
@@ -18,12 +19,14 @@ import Chemlib.Thermodynamics.GibbsHelmholtz
 import Chemlib.Thermodynamics.GibbsPhaseRule
 import Chemlib.Thermodynamics.HeatCapacityRelations
 import Chemlib.Thermodynamics.IdealSolutionMixing
+import Chemlib.Thermodynamics.LeChatelierBraun
 import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.Thermodynamics.LeverRule
 import Chemlib.Thermodynamics.MaxwellRelations
 import Chemlib.Thermodynamics.OpenThermodynamics
 import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.StoichiometryBridge
+import Chemlib.Thermodynamics.ThirdLawNernst
 import Chemlib.Thermodynamics.VanDerWaals
 import Chemlib.Thermodynamics.VanTHoffEquation
 

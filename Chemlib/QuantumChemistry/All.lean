@@ -5,9 +5,12 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.QuantumChemistry.AngularMomentum
 import Chemlib.QuantumChemistry.BrillouinTheorem
+import Chemlib.QuantumChemistry.DegeneratePerturbation
 import Chemlib.QuantumChemistry.DeterminantExpansion
 import Chemlib.QuantumChemistry.ElectronicStructureCore
 import Chemlib.QuantumChemistry.GaussianIntegrals
+import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+import Chemlib.QuantumChemistry.KramersDegeneracy
 import Chemlib.QuantumChemistry.PerturbationSeries
 import Chemlib.QuantumChemistry.SlaterDeterminant
 import Chemlib.QuantumChemistry.SpinHalf

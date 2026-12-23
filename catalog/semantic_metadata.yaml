@@ -2383,3 +2383,270 @@ entries:
     rationale: Dimensionally typed absorbance, retention-time, plate-height, coulometric, and indicator-voltage
       laws with unit-scaling invariance and explicit positivity guards.
     caveats_en: []
+  M4-W16-PathwayThermodynamicFeasibility:
+    record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree
+    reference: FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.
+    rationale: Ideal-solution chemical potentials give the Gibbs driving force, the loop-freedom cycle law
+      characterizes when a potential exists, and that criterion is shown equivalent to flux feasibility
+      of the oriented pathway with a zero-dissipation boundary.
+    caveats_en: []
+  M4-W11-EffectivenessNTU:
+    record_id: SA-M4-W11-EffectivenessNTU-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.ChemicalEngineering.EffectivenessNTU.counter_of_balances
+    reference: Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Ch. 11.
+    rationale: The two differential energy balances at constant overall coefficient and capacity rates are
+      solved for the terminal temperature gap, which yields the parallel, counterflow, balanced and reservoir
+      effectiveness formulas as consequences of the stated orientation.
+    caveats_en: []
+  M4-W12-EquilibriumConversion:
+    record_id: SA-M4-W12-EquilibriumConversion-v3
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq
+    reference: FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.
+    rationale: The reaction quotient at constant volume defines the equilibrium condition, the standard
+      Gibbs energy gives the equilibrium constant through its temperature derivative, and detailed balance
+      fixes the forward and reverse coefficients, yielding the equilibrium conversion and its exothermic
+      temperature decrease.
+    caveats_en: []
+  M5-W28-LiquidJunction:
+    record_id: SA-M5-W28-LiquidJunction-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Electrochemistry.LiquidJunction.potential_difference
+    reference: 'Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications,
+      2nd ed. (2001), Wiley, Ch. 2.'
+    rationale: Zero total current in a dilute isothermal ionic mixture with constant diffusivities gives
+      the local potential gradient from Nernst–Planck fluxes, whose integral along the composition path
+      is the liquid-junction potential, with Henderson's linear interpolation recovered as a special case.
+    caveats_en: []
+  M5-W28-Bioaccumulation:
+    record_id: SA-M5-W28-Bioaccumulation-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state
+    reference: Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry,
+      2nd ed. (2003), Wiley, Ch. 16.
+    rationale: A one-compartment uptake–elimination balance with constant external concentration gives the
+      steady state, the bioconcentration factor as the uptake-to-elimination ratio, the explicit exposure
+      and depuration solutions, and the dietary biomagnification factor on a lipid basis.
+    caveats_en: []
+  M4-W7-SolubilityProduct:
+    record_id: SA-M4-W7-SolubilityProduct-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility
+    reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
+    rationale: Ideal-dilute activities with unit solid activity give the dissolution product, whose strict
+      monotonicity yields a unique solubility for each added common-ion concentration, together with the
+      common-ion decrease, the saturation index and the precipitation Gibbs sign.
+    caveats_en: []
+  M5-W29-SurfaceComplexation:
+    record_id: SA-M5-W29-SurfaceComplexation-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula
+    reference: 'Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide
+      (1990), Wiley, Ch. 3.'
+    rationale: Mass action for an amphoteric site binding zero, one or two protons gives the site fractions
+      and the closed-form site charge, whose monotonicity in pH and potential and whose coupling to the
+      Grahame diffuse-layer equation fix a unique equilibrium potential.
+    caveats_en: []
+  M5-W29-RRKMRate:
+    record_id: SA-M5-W29-RRKMRate-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Kinetics.RRKMRate.harmonic_rate_eq
+    reference: Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical
+      Physics 20 (1952), 359-364
+    rationale: The microcanonical rate is the transition-state state sum divided by h times the reactant
+      density above the barrier, which yields the harmonic closed form, its monotonicity and high-energy
+      limit, and a Boltzmann average that reduces to transition-state theory coupled to a Lindemann collision
+      rate.
+    caveats_en: []
+  M5-W33-DebyeHeatCapacity:
+    record_id: SA-M5-W33-DebyeHeatCapacity-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states
+    reference: Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.
+    rationale: Reduced heat capacity is expressed through the Debye mode integral, which gives the reduced-temperature
+      corresponding states, the T-cubed law and the sound-speed monotonicity bounds.
+    caveats_en: []
+  M5-W37-GruneisenExpansion:
+    record_id: SA-M5-W37-GruneisenExpansion-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
+    reference: Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.
+    rationale: A quasi-harmonic Helmholtz energy with a single frequency scale is differentiated along an
+      isobar, which yields the Mie-Gruneisen thermal pressure, the volumetric and linear expansion coefficients
+      and the debt to the heat capacity.
+    caveats_en: []
+  M4-W14-LigandSubstitutionMechanisms:
+    record_id: SA-M4-W14-LigandSubstitutionMechanisms-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.parent_loss_both_routes
+    reference: FormalChem semantic audit, SA-M4-W14-LigandSubstitutionMechanisms-v2.
+    rationale: A ligand-independent plus first-order-in-entering-ligand rate law is combined with the local
+      reaction order, which shows the mechanistic ambiguity of the kinetic orders and the two-route parent
+      loss.
+    caveats_en: []
+  M5-W29-FloryExponent:
+    record_id: SA-M5-W29-FloryExponent-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three
+    reference: de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch.
+      I.
+    rationale: Minimising the Gaussian stretching energy against the excluded-volume contact term over a
+      variational size gives the Flory balance equation, the dimension-dependent exponent and the swelling
+      ratio.
+    caveats_en: []
+  M5-W20-RadiusOfGyration:
+    record_id: SA-M5-W20-RadiusOfGyration-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq
+    reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2.
+    rationale: The finite-configuration pair identity and the Gaussian contour kernel give the squared radius
+      of gyration, its scaling and the discrete freely jointed average.
+    caveats_en: []
+  M4-W10-SmoluchowskiCoagulation:
+    record_id: SA-M4-W10-SmoluchowskiCoagulation-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique
+    reference: M. von Smoluchowski, Z. Phys. Chem. 92 (1917), 129-168.
+    rationale: The diffusion-limited equal-sphere encounter kernel is evaluated from the exterior steady
+      diffusion profile, and the constant-kernel coagulation hierarchy is solved for the number density
+      and mean size.
+    caveats_en: []
+  M3-StepGrowth:
+    record_id: SA-M3-StepGrowth-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq
+    reference: FormalChem semantic audit, SA-M3-StepGrowth-v1.
+    rationale: Carothers conversion relations, the Schulz-Flory mass distribution and the Flory-Stockmayer
+      branching threshold are derived from second-order step kinetics and the master equation.
+    caveats_en: []
+  M5-W28-DegeneratePerturbation:
+    record_id: SA-M5-W28-DegeneratePerturbation-v3
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector
+    reference: 'Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic
+      Structure Theory (1996), Ch. 6.'
+    rationale: Differentiating a supplied eigenbranch gives the secular eigenvector problem in the unperturbed
+      eigenspace, and the second-order coefficient is confined to the orthogonal complement.
+    caveats_en: []
+  M5-W28-HylleraasUndheimMacDonald:
+    record_id: SA-M5-W28-HylleraasUndheimMacDonald-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing
+    reference: MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical
+      Review 43 (1933), 830-833.
+    rationale: Compressing the Hermitian Hamiltonian onto a trial frame gives Ritz energies that interlace
+      on enlargement and bound the exact eigenvalue from above.
+    caveats_en: []
+  M4-W16-KramersDegeneracy:
+    record_id: SA-M4-W16-KramersDegeneracy-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.QuantumChemistry.KramersDegeneracy.kramers_degeneracy
+    reference: FormalChem semantic audit, SA-M4-W16-KramersDegeneracy-v2.
+    rationale: An antiunitary square-minus-one operator pairs orthogonal states and forces even complex
+      dimension of every eigenspace of a symmetric commuting Hamiltonian, giving Kramers degeneracy.
+    caveats_en: []
+  M5-W21-FranckCondon:
+    record_id: SA-M5-W21-FranckCondon-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization
+    reference: 'Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd
+      ed. (1950), Ch. IV'
+    rationale: Separating the Born-Oppenheimer transition dipole into electronic and nuclear factors gives
+      the Condon factorisation, and displacing a harmonic well into the number basis gives the Poisson line
+      strengths.
+    caveats_en: []
+  M3-SelectionRules:
+    record_id: SA-M3-SelectionRules-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion
+    reference: FormalChem semantic audit, SA-M3-SelectionRules-v1.
+    rationale: Inversion parity decomposition with group-invariant bilinear forms separates even and odd
+      operators, which gives the mutual exclusion of infrared and Raman activity and the Morse level spacings.
+    caveats_en: []
+  M5-W21-TwoLevelRabi:
+    record_id: SA-M5-W21-TwoLevelRabi-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq
+    reference: Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2
+    rationale: The RWA Hamiltonian is diagonalised in the rotating frame, giving the conserved
+      total probability, the excited population and its resonant and detuned extrema.
+    caveats_en: []
+  M5-W31-BoseEinsteinCondensation:
+    record_id: SA-M5-W31-BoseEinsteinCondensation-v6
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
+    reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7
+    rationale: The continuum density of states with a separately counted ground state and number conservation
+      fix the saturation condition and the condensate fraction; a unique finite-volume equilibrium fugacity
+      is constructed for positive temperature and volume, and its thermodynamic limit yields the condensation
+      limit and equilibrium condensate fraction.
+    caveats_en: []
+  M5-W27-DebyeModel:
+    record_id: SA-M5-W27-DebyeModel-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law
+    reference: Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 5
+    rationale: The Debye density of states from three acoustic branches gives the mode-count integral and
+      the heat capacity, with the T-cubed law and Dulong-Petit limit derived from the Bose integral.
+    caveats_en: []
+  M5-W20-EinsteinSolid:
+    record_id: SA-M5-W20-EinsteinSolid-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq
+    reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3
+    rationale: Independent harmonic modes give the geometric mode sums and the closed-form heat capacity,
+      with its Dulong-Petit saturation and low-temperature exponential suppression.
+    caveats_en: []
+  M5-W23-FreeEnergyPerturbation:
+    record_id: SA-M5-W23-FreeEnergyPerturbation-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration
+    reference: Zwanzig, High-Temperature Equation of State by a Perturbation Method I, Journal of Chemical
+      Physics 22 (1954), 1420-1426
+    rationale: Partition sums over a common microstate set give the exact Zwanzig identity and its thermodynamic-integration
+      counterpart, with concavity and cumulant structure of the coupling free energy.
+    caveats_en: []
+  M5-W21-PlanckRadiation:
+    record_id: SA-M5-W21-PlanckRadiation-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux
+    reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7
+    rationale: The geometric mode partition and occupation give the Planck spectral density, whose frequency
+      integral yields the Stefan-Boltzmann law and the quarter-flux relation.
+    caveats_en: []
+  M5-W23-TwoLevelSystem:
+    record_id: SA-M5-W23-TwoLevelSystem-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly
+    reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3
+    rationale: The two-level partition function gives the Schottky heat-capacity peak, and the exact shell
+      count with its Shannon entropy gives the negative-temperature branch above half excitation.
+    caveats_en: []
+  M5-W34-DeDonderAffinity:
+    record_id: SA-M5-W34-DeDonderAffinity-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance
+    reference: Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8
+    rationale: The Gibbs composition differential with stoichiometric species rates gives the reaction affinity,
+      and the entropy balance decomposes dissipation into affinity times extent rate.
+    caveats_en: []
+  M5-W27-LeChatelierBraun:
+    record_id: SA-M5-W27-LeChatelierBraun-v4
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds
+    reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8
+    rationale: The equilibrium Hessian and its Schur complement give the relaxed stiffness and susceptibility
+      under constrained secondary variables, bounding them in the Lowner order.
+    caveats_en: []
+  M5-W29-ThirdLawNernst:
+    record_id: SA-M5-W29-ThirdLawNernst-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat
+    reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11
+    rationale: Entropy increments integrate the heat capacity over temperature with the ground-state constant,
+      and Nernst's postulate is shown equivalent to the absence of a finite-step adiabatic path to zero
+      temperature.
+    caveats_en: []
