@@ -200,6 +200,16 @@ Eyring 频率 `eyringGibbsRateQ`；以及 van 't Hoff 斜率 `vantHoffSlopeQ`。
 `Chemlib.Foundations.DimensionalLaws` 是唯一不在 `Foundations.All` 之内的模块；
 请直接导入，或经由根模块 `Chemlib` 导入。
 
+### `Chemlib.Foundations.DimensionalChemistry`
+
+七个化学定律的量纲化表述，具有相干单位标度与显式正性守卫：光子能量 `photonEnergy`、
+de Broglie 波长 `deBroglieWavelength`、十进制吸光度 `beerLambert`、Michaelis–Menten 初始速率
+`michaelisMenten`、电解电荷 `faradayCharge` 与电解物质的量 `faradayAmount`、Nernst–Einstein
+扩散系数 `nernstEinstein` 与 Stokes–Einstein 扩散系数 `stokesEinstein`。每个定律均带 `_pos`、
+`_toUnits` 与 `_si` 引理，并包含 `michaelisMenten_lt_max`、`michaelisMenten_strictMono`、
+`michaelisMenten_half_max`、`faradayAmount_charge`，以及黏度与半径单调性定理
+`stokesEinstein_strictAnti_viscosity` 与 `stokesEinstein_strictAnti_radius`。
+
 ```lean
 import Chemlib.Foundations.Units
 open Chemlib.Foundations.Units
@@ -240,10 +250,12 @@ example : Pressure + Volume = Energy := by dim_eq
 
 ### `fun_prop` 规则
 
-`Chemlib.Meta.FunProp` 注册了 130 条 `@[fun_prop]` 规则，在十三个核心化学函数上传播连续性与
-可微性：`arrhenius`、`henryConstant`、`chemicalPotential`、`partitionConstant`、`coverage`、
-`activatedRate`、`bvForward`、`bvReverse`、`bvCurrent`、`limitingCurrent`、
-`boltzmannWeight`、`boltz` 与 van der Waals `pressure`。
+`Chemlib.Meta.FunPropContinuity` 注册 78 条连续性 `@[fun_prop]` 规则，
+`Chemlib.Meta.FunPropDifferentiability` 注册 52 条可微性 `@[fun_prop]` 规则，共 130 条，
+在十三个核心化学函数上传播连续性与可微性：`arrhenius`、`henryConstant`、`chemicalPotential`、
+`partitionConstant`、`coverage`、`activatedRate`、`bvForward`、`bvReverse`、`bvCurrent`、
+`limitingCurrent`、`boltzmannWeight`、`boltz` 与 van der Waals `pressure`。
+`Chemlib.Meta.FunProp` 门面重新导出两套规则并补充三条组合示例定理。
 
 ### `gcongr`
 
@@ -273,7 +285,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 动力系统 | `Chemlib.Dynamics.All` | 9 | LaSalle 不变性、Bendixson–Dulac、细致平衡、Logistic 增长、Nagumo 相切 |
 | 电化学 | `Chemlib.Electrochemistry.All` | 21 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组 |
 | 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 7 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫 |
-| 数学基础 | `Chemlib.Foundations.All` | 12 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、矩阵树定理、化学计量、SI 单位与单位制 |
+| 数学基础 | `Chemlib.Foundations.All` | 13 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、矩阵树定理、化学计量、SI 单位与单位制、量纲化学定律 |
 | 化学动力学 | `Chemlib.Kinetics.All` | 16 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、活化速率类 |
 | 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 8 | Born–Landé 晶格能、Dulong–Petit、Einstein 热容、Avrami 动力学 |
 | 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 7 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性 |
@@ -285,11 +297,12 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 分子结构 | `Chemlib.Structure.All` | 11 | 化学图与分子图、Pólya 计数、Burnside 轨道、Sachs 定理、邻接谱、点群作用、四面体手性 |
 | 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 14 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、等温线类型类 |
 | 热力学 | `Chemlib.Thermodynamics.All` | 20 | van der Waals、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、状态方程类型类 |
-| 证明自动化（`Meta`） | `Chemlib.Meta.All` | 8 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`positivity` 与 `fun_prop` 扩展、形式化状态元数据 |
+| 证明自动化（`Meta`） | `Chemlib.Meta.All` | 10 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`positivity` 与拆分后的 `fun_prop` 扩展、形式化状态元数据 |
 
 电化学的模块数包含十个模块的 `TafelIdentifiability` 模块组（经由
 `Chemlib.Electrochemistry.TafelIdentifiability.Main` 导入）。数学基础的模块数包含
-`DimensionalLaws`，而 `Foundations.All` 汇总模块不导入它。
+`DimensionalLaws`（`Foundations.All` 汇总模块不导入它）以及 `Foundations.All` 已导入的
+`DimensionalChemistry`。
 
 ## 6. 已编译教程
 
