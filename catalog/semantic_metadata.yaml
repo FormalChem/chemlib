@@ -2448,7 +2448,7 @@ entries:
       and depuration solutions, and the dietary biomagnification factor on a lipid basis.
     caveats_en: []
   M4-W7-SolubilityProduct:
-    record_id: SA-M4-W7-SolubilityProduct-v1
+    record_id: SA-M4-W7-SolubilityProduct-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility
     reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
@@ -2467,7 +2467,7 @@ entries:
       Grahame diffuse-layer equation fix a unique equilibrium potential.
     caveats_en: []
   M5-W29-RRKMRate:
-    record_id: SA-M5-W29-RRKMRate-v1
+    record_id: SA-M5-W29-RRKMRate-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.RRKMRate.harmonic_rate_eq
     reference: Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical
@@ -2478,7 +2478,7 @@ entries:
       rate.
     caveats_en: []
   M5-W33-DebyeHeatCapacity:
-    record_id: SA-M5-W33-DebyeHeatCapacity-v1
+    record_id: SA-M5-W33-DebyeHeatCapacity-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states
     reference: Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.
@@ -2486,7 +2486,7 @@ entries:
       corresponding states, the T-cubed law and the sound-speed monotonicity bounds.
     caveats_en: []
   M5-W37-GruneisenExpansion:
-    record_id: SA-M5-W37-GruneisenExpansion-v1
+    record_id: SA-M5-W37-GruneisenExpansion-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
     reference: Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.
@@ -2504,7 +2504,7 @@ entries:
       loss.
     caveats_en: []
   M5-W29-FloryExponent:
-    record_id: SA-M5-W29-FloryExponent-v1
+    record_id: SA-M5-W29-FloryExponent-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three
     reference: de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch.
@@ -2531,7 +2531,7 @@ entries:
       and mean size.
     caveats_en: []
   M3-StepGrowth:
-    record_id: SA-M3-StepGrowth-v1
+    record_id: SA-M3-StepGrowth-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq
     reference: FormalChem semantic audit, SA-M3-StepGrowth-v1.
@@ -2601,7 +2601,7 @@ entries:
       limit and equilibrium condensate fraction.
     caveats_en: []
   M5-W27-DebyeModel:
-    record_id: SA-M5-W27-DebyeModel-v1
+    record_id: SA-M5-W27-DebyeModel-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law
     reference: Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 5
@@ -2609,7 +2609,7 @@ entries:
       the heat capacity, with the T-cubed law and Dulong-Petit limit derived from the Bose integral.
     caveats_en: []
   M5-W20-EinsteinSolid:
-    record_id: SA-M5-W20-EinsteinSolid-v1
+    record_id: SA-M5-W20-EinsteinSolid-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3
@@ -2634,7 +2634,7 @@ entries:
       integral yields the Stefan-Boltzmann law and the quarter-flux relation.
     caveats_en: []
   M5-W23-TwoLevelSystem:
-    record_id: SA-M5-W23-TwoLevelSystem-v1
+    record_id: SA-M5-W23-TwoLevelSystem-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3
@@ -2642,7 +2642,7 @@ entries:
       count with its Shannon entropy gives the negative-temperature branch above half excitation.
     caveats_en: []
   M5-W34-DeDonderAffinity:
-    record_id: SA-M5-W34-DeDonderAffinity-v1
+    record_id: SA-M5-W34-DeDonderAffinity-v2
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance
     reference: Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8

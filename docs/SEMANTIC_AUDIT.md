@@ -48868,3 +48868,671 @@ watched_files:
 - lake-manifest.json
 - lean-toolchain
 ```
+
+### `SA-M4-W7-SolubilityProduct-v2` (Chemlib/EnvironmentalAndGeochemistry/SolubilityProduct.lean)
+
+```yaml
+record_id: SA-M4-W7-SolubilityProduct-v2
+entry_id: M4-W7-SolubilityProduct
+audit_kind: catalog_entry
+module: Chemlib/EnvironmentalAndGeochemistry/SolubilityProduct.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M4-W7-SolubilityProduct-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 17
+audited_declarations:
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.ionProduct_eq
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.detailedBalance_iff
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.pureWater_product
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.dissolutionProduct_strictMonoOn
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.solubility_spec
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.pureWater_solubility
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.solubility_strictAnti
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.commonIon_lt_pureWater
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.precipitationGibbs_eq_neg_log_ratio
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.precipitation_favorable_iff
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.chemicalEquilibrium_iff
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_pos_iff
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_neg_iff
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_zero_iff
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.modelAssumptions_bridge
+- Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.modelAssumptions_nonempty
+watched_files:
+- Chemlib/AnalyticalChemistry/SolubilityProductPrecipitation.lean
+- Chemlib/EnvironmentalAndGeochemistry/SolubilityProduct.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W29-RRKMRate-v2` (Chemlib/Kinetics/RRKMRate.lean)
+
+```yaml
+record_id: SA-M5-W29-RRKMRate-v2
+entry_id: M5-W29-RRKMRate
+audit_kind: catalog_entry
+module: Chemlib/Kinetics/RRKMRate.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W29-RRKMRate-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 23
+audited_declarations:
+- Chemlib.Kinetics.RRKMRate.microRate_below
+- Chemlib.Kinetics.RRKMRate.microRate_above
+- Chemlib.Kinetics.RRKMRate.microRate_at_threshold
+- Chemlib.Kinetics.RRKMRate.stateSum_pos
+- Chemlib.Kinetics.RRKMRate.microRate_pos
+- Chemlib.Kinetics.RRKMRate.microRate_monotone_of_log_slopes
+- Chemlib.Kinetics.RRKMRate.harmonic_stateSum
+- Chemlib.Kinetics.RRKMRate.harmonic_rate_eq
+- Chemlib.Kinetics.RRKMRate.harmonic_strictMono
+- Chemlib.Kinetics.RRKMRate.harmonic_lt_prefactor
+- Chemlib.Kinetics.RRKMRate.harmonic_high_energy_limit
+- Chemlib.Kinetics.RRKMRate.partition_pos
+- Chemlib.Kinetics.RRKMRate.boltzmann_stateSum
+- Chemlib.Kinetics.RRKMRate.ModelAssumptions.temperature_pos
+- Chemlib.Kinetics.RRKMRate.ModelAssumptions.boltzmann_pos
+- Chemlib.Kinetics.RRKMRate.ModelAssumptions.planck_pos
+- Chemlib.Kinetics.RRKMRate.boltzmann_stateSum_at_temperature
+- Chemlib.Kinetics.RRKMRate.thermal_rate_eq_tst
+- Chemlib.Kinetics.RRKMRate.collisionRate_eq_lindemann
+- Chemlib.Kinetics.RRKMRate.collisionRate_limit
+- Chemlib.Kinetics.RRKMRate.unimolecular_le_thermal
+- Chemlib.Kinetics.RRKMRate.unimolecular_high_pressure_limit
+- Chemlib.Kinetics.RRKMRate.modelAssumptions_nonempty
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateClass.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/LindemannFalloff.lean
+- Chemlib/Kinetics/RRKMRate.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W33-DebyeHeatCapacity-v2` (Chemlib/MaterialsAndSolidState/DebyeHeatCapacity.lean)
+
+```yaml
+record_id: SA-M5-W33-DebyeHeatCapacity-v2
+entry_id: M5-W33-DebyeHeatCapacity
+audit_kind: catalog_entry
+module: Chemlib/MaterialsAndSolidState/DebyeHeatCapacity.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W33-DebyeHeatCapacity-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 19
+audited_declarations:
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictMono
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_bounds
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_bounds
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictAnti_theta
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_theta_lt
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_cubic_law
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_zero
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_one
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.einstein_to_debye_tendsto_zero
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.waveNumber_count_iff
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_formula
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_spacing
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_inverse_spacing
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_speed_scaling
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_lt_of_speed_lt
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_speed_lt
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.soundSpeed_bounds
+- Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.worked_example
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/MaterialsAndSolidState/DebyeHeatCapacity.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/MaterialsAndSolidState/DulongPetitCore.lean
+- Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/CanonicalSystem.lean
+- Chemlib/StatisticalMechanics/DebyeModel.lean
+- Chemlib/StatisticalMechanics/EinsteinSolid.lean
+- Chemlib/StatisticalMechanics/EnsembleCore.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W37-GruneisenExpansion-v2` (Chemlib/MaterialsAndSolidState/GruneisenExpansion.lean)
+
+```yaml
+record_id: SA-M5-W37-GruneisenExpansion-v2
+entry_id: M5-W37-GruneisenExpansion
+audit_kind: catalog_entry
+module: Chemlib/MaterialsAndSolidState/GruneisenExpansion.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W37-GruneisenExpansion-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 28
+audited_declarations:
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.gruneisen_log_derivative
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.internalEnergy_eq
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.mie_gruneisen
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.thermalPressure_hasDerivAt
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.isobar_expansion
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.cyclic_derivative_product
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.isotropic_expansion
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.linear_formula
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.isotropic_linear_formula
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.harmonic_zero
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.expansion_ne_zero_iff
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.inverse_volume_example
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.expansion_proportional
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.expansion_strictMono
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.capacity_difference
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.capacity_ratio
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.capacity_example
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_internalEnergy
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_heatCapacity
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_pressure_derivative
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_isotropic_expansion
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_cubic_law
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.debye_dulongPetit
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_volumetric_formula
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_difference
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_ratio
+- Chemlib.MaterialsAndSolidState.GruneisenExpansion.quadratic_helmholtz_example
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/MaterialsAndSolidState/DebyeHeatCapacity.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/MaterialsAndSolidState/DulongPetitCore.lean
+- Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+- Chemlib/MaterialsAndSolidState/GruneisenExpansion.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/CanonicalSystem.lean
+- Chemlib/StatisticalMechanics/DebyeModel.lean
+- Chemlib/StatisticalMechanics/EinsteinSolid.lean
+- Chemlib/StatisticalMechanics/EnsembleCore.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/HeatCapacityRelations.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W29-FloryExponent-v2` (Chemlib/PolymerAndSoftMatter/FloryExponent.lean)
+
+```yaml
+record_id: SA-M5-W29-FloryExponent-v2
+entry_id: M5-W29-FloryExponent
+audit_kind: catalog_entry
+module: Chemlib/PolymerAndSoftMatter/FloryExponent.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W29-FloryExponent-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 18
+audited_declarations:
+- Chemlib.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty
+- Chemlib.PolymerAndSoftMatter.FloryExponent.elasticEnergy_eq_stretching_work
+- Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_pos
+- Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_balance
+- Chemlib.PolymerAndSoftMatter.FloryExponent.freeEnergy_strictConvexOn
+- Chemlib.PolymerAndSoftMatter.FloryExponent.critical_iff
+- Chemlib.PolymerAndSoftMatter.FloryExponent.freeEnergy_strict_minimum
+- Chemlib.PolymerAndSoftMatter.FloryExponent.gaussian_freeEnergy_strict_minimum
+- Chemlib.PolymerAndSoftMatter.FloryExponent.floryExponent_dimensions
+- Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three
+- Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_power_law
+- Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_eq_fixman
+- Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_tendsto_atTop
+- Chemlib.PolymerAndSoftMatter.FloryExponent.swelling_eventually_gt_one
+- Chemlib.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_eq_fixman
+- Chemlib.PolymerAndSoftMatter.FloryExponent.crossoverLength_formula
+- Chemlib.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_at_crossover
+- Chemlib.PolymerAndSoftMatter.FloryExponent.crossover_regimes
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/PolymerAndSoftMatter/FloryExponent.lean
+- Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean
+- Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M3-StepGrowth-v2` (Chemlib/PolymerAndSoftMatter/StepGrowth.lean)
+
+```yaml
+record_id: SA-M3-StepGrowth-v2
+entry_id: M3-StepGrowth
+audit_kind: catalog_entry
+module: Chemlib/PolymerAndSoftMatter/StepGrowth.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M3-StepGrowth-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 31
+audited_declarations:
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_one
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_denom_pos
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_ge_one
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_strictMono_p
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersDPn_strictMonoOn
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_strictMono_r
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_complete_conversion
+- Chemlib.PolymerAndSoftMatter.StepGrowth.sfNumber_of_model
+- Chemlib.PolymerAndSoftMatter.StepGrowth.hasSum_sfNumber
+- Chemlib.PolymerAndSoftMatter.StepGrowth.tsum_sfNumber
+- Chemlib.PolymerAndSoftMatter.StepGrowth.tsum_sfNumberAt
+- Chemlib.PolymerAndSoftMatter.StepGrowth.hasSum_sfWeight
+- Chemlib.PolymerAndSoftMatter.StepGrowth.tsum_sfWeight
+- Chemlib.PolymerAndSoftMatter.StepGrowth.sfDPn_eq_carothers
+- Chemlib.PolymerAndSoftMatter.StepGrowth.sfDPw_eq
+- Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq
+- Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_lt_two
+- Chemlib.PolymerAndSoftMatter.StepGrowth.gelPoint_pos
+- Chemlib.PolymerAndSoftMatter.StepGrowth.gelPoint_le_half
+- Chemlib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_ge_one
+- Chemlib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_strictMonoOn
+- Chemlib.PolymerAndSoftMatter.StepGrowth.tendsto_floryStockmayerDPw_atTop
+- Chemlib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_of_group_balance
+- Chemlib.PolymerAndSoftMatter.StepGrowth.secondOrder_conversion_of_ode
+- Chemlib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_totalChains_ode
+- Chemlib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_masterEq_solution
+- Chemlib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_masterEq_unique
+- Chemlib.PolymerAndSoftMatter.StepGrowth.sfNumber_sfWeight_of_masterEq
+- Chemlib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_of_branching_expectation
+- Chemlib.PolymerAndSoftMatter.StepGrowth.firstPrinciples_stepGrowth_witness
+- Chemlib.PolymerAndSoftMatter.StepGrowth.modelAssumptions_nonempty
+watched_files:
+- Chemlib/PolymerAndSoftMatter/StepGrowth.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W27-DebyeModel-v2` (Chemlib/StatisticalMechanics/DebyeModel.lean)
+
+```yaml
+record_id: SA-M5-W27-DebyeModel-v2
+entry_id: M5-W27-DebyeModel
+audit_kind: catalog_entry
+module: Chemlib/StatisticalMechanics/DebyeModel.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W27-DebyeModel-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 19
+audited_declarations:
+- Chemlib.StatisticalMechanics.DebyeModel.modelAssumptions_nonempty
+- Chemlib.StatisticalMechanics.DebyeModel.modeCount
+- Chemlib.StatisticalMechanics.DebyeModel.modeCount_eq_iff
+- Chemlib.StatisticalMechanics.DebyeModel.density_normalized
+- Chemlib.StatisticalMechanics.DebyeModel.einstein_mode
+- Chemlib.StatisticalMechanics.DebyeModel.oscillatorCapacity_eq
+- Chemlib.StatisticalMechanics.DebyeModel.kernel_continuous
+- Chemlib.StatisticalMechanics.DebyeModel.kernel_intervalIntegrable
+- Chemlib.StatisticalMechanics.DebyeModel.kernel_quadratic
+- Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_integral
+- Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_bounds
+- Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_strictMono
+- Chemlib.StatisticalMechanics.DebyeModel.kernel_normalized_tendsto
+- Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_tendsto_dulongPetit
+- Chemlib.StatisticalMechanics.DebyeModel.bose_integral
+- Chemlib.StatisticalMechanics.DebyeModel.kernel_integrable
+- Chemlib.StatisticalMechanics.DebyeModel.debye_integral
+- Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_lowTemperature_ratio
+- Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/MaterialsAndSolidState/DulongPetitCore.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/DebyeModel.lean
+- Chemlib/StatisticalMechanics/EinsteinSolid.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W20-EinsteinSolid-v2` (Chemlib/StatisticalMechanics/EinsteinSolid.lean)
+
+```yaml
+record_id: SA-M5-W20-EinsteinSolid-v2
+entry_id: M5-W20-EinsteinSolid
+audit_kind: catalog_entry
+module: Chemlib/StatisticalMechanics/EinsteinSolid.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W20-EinsteinSolid-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 15
+audited_declarations:
+- Chemlib.StatisticalMechanics.EinsteinSolid.modelAssumptions_nonempty
+- Chemlib.StatisticalMechanics.EinsteinSolid.occupationShell_card
+- Chemlib.StatisticalMechanics.EinsteinSolid.occupationShell_entropy
+- Chemlib.StatisticalMechanics.EinsteinSolid.modeSum_shifted
+- Chemlib.StatisticalMechanics.EinsteinSolid.modeSum_absolute
+- Chemlib.StatisticalMechanics.EinsteinSolid.partition_shifted
+- Chemlib.StatisticalMechanics.EinsteinSolid.partition_absolute
+- Chemlib.StatisticalMechanics.EinsteinSolid.meanEnergy_shifted
+- Chemlib.StatisticalMechanics.EinsteinSolid.meanEnergy_absolute
+- Chemlib.StatisticalMechanics.EinsteinSolid.meanEnergy_hasDerivAt_temperature
+- Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq
+- Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_bounds
+- Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_dulongPetit
+- Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_lowTemperature_ratio
+- Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_zero
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/MaterialsAndSolidState/DulongPetitCore.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/EinsteinSolid.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W23-TwoLevelSystem-v2` (Chemlib/StatisticalMechanics/TwoLevelSystem.lean)
+
+```yaml
+record_id: SA-M5-W23-TwoLevelSystem-v2
+entry_id: M5-W23-TwoLevelSystem
+audit_kind: catalog_entry
+module: Chemlib/StatisticalMechanics/TwoLevelSystem.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W23-TwoLevelSystem-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 36
+audited_declarations:
+- Chemlib.StatisticalMechanics.TwoLevelSystem.modelAssumptions_nonempty
+- Chemlib.StatisticalMechanics.TwoLevelSystem.singlePartition_eq
+- Chemlib.StatisticalMechanics.TwoLevelSystem.partition_eq
+- Chemlib.StatisticalMechanics.TwoLevelSystem.level_probabilities
+- Chemlib.StatisticalMechanics.TwoLevelSystem.population_ratio
+- Chemlib.StatisticalMechanics.TwoLevelSystem.meanEnergy_eq_population
+- Chemlib.StatisticalMechanics.TwoLevelSystem.logPartition_hasDerivAt
+- Chemlib.StatisticalMechanics.TwoLevelSystem.canonicalEntropy_eq_gibbs
+- Chemlib.StatisticalMechanics.TwoLevelSystem.meanEnergy_temperature_hasDerivAt
+- Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_cosh
+- Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_pos
+- Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_limit
+- Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_asymptotic
+- Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_limit
+- Chemlib.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_asymptotic
+- Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_hasDerivAt
+- Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_stationary_iff
+- Chemlib.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_coth
+- Chemlib.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_exp
+- Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_unique_root
+- Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly
+- Chemlib.StatisticalMechanics.TwoLevelSystem.configuration_energy
+- Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity
+- Chemlib.StatisticalMechanics.TwoLevelSystem.shellEntropy_eq
+- Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_symmetric
+- Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_increasing
+- Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_central_max
+- Chemlib.StatisticalMechanics.TwoLevelSystem.multiplicity_decreasing
+- Chemlib.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_eq
+- Chemlib.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_hasDerivAt
+- Chemlib.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_hasDerivAt
+- Chemlib.StatisticalMechanics.TwoLevelSystem.inverseTemperature_eq_entropy_deriv
+- Chemlib.StatisticalMechanics.TwoLevelSystem.temperature_below_half
+- Chemlib.StatisticalMechanics.TwoLevelSystem.entropy_maximum
+- Chemlib.StatisticalMechanics.TwoLevelSystem.temperature_under_inversion
+- Chemlib.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_monotonicity
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- Chemlib/StatisticalMechanics/TwoLevelSystem.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W34-DeDonderAffinity-v2` (Chemlib/Thermodynamics/DeDonderAffinity.lean)
+
+```yaml
+record_id: SA-M5-W34-DeDonderAffinity-v2
+entry_id: M5-W34-DeDonderAffinity
+audit_kind: catalog_entry
+module: Chemlib/Thermodynamics/DeDonderAffinity.lean
+audited_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+scope: v0.24.0 five-point ModelAssumptions docstring refresh dual-blind semantic re-audit
+review_date: '2026-12-23'
+derived_status: fresh
+supersedes: SA-M5-W34-DeDonderAffinity-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: eae2da6350b6cbd6d84afac2a5914b96a835aeb5
+audited_declarations_count: 16
+audited_declarations:
+- Chemlib.Thermodynamics.DeDonderAffinity.networkAffinity_eq_neg_transpose
+- Chemlib.Thermodynamics.DeDonderAffinity.gibbs_extent_hasDerivAt
+- Chemlib.Thermodynamics.DeDonderAffinity.affinity_mass_action
+- Chemlib.Thermodynamics.DeDonderAffinity.affinity_zero_iff_quotient
+- Chemlib.Thermodynamics.DeDonderAffinity.extent_equilibrium
+- Chemlib.Thermodynamics.DeDonderAffinity.single_entropy_balance
+- Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance
+- Chemlib.Thermodynamics.DeDonderAffinity.networkProduction_onsager
+- Chemlib.Thermodynamics.DeDonderAffinity.rate_log_dissipation
+- Chemlib.Thermodynamics.DeDonderAffinity.spontaneous_direction
+- Chemlib.Thermodynamics.DeDonderAffinity.mass_action_production
+- Chemlib.Thermodynamics.DeDonderAffinity.mass_action_network_nonneg
+- Chemlib.Thermodynamics.DeDonderAffinity.gibbs_time_dissipation
+- Chemlib.Thermodynamics.DeDonderAffinity.coupling_criterion
+- Chemlib.Thermodynamics.DeDonderAffinity.reversible_isomerization
+- Chemlib.Thermodynamics.DeDonderAffinity.atp_driven_conversion
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ClausiusInequality.lean
+- Chemlib/Thermodynamics/DeDonderAffinity.lean
+- Chemlib/Thermodynamics/EntropyProduction.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
