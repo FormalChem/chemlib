@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.ChemicalEngineering.BubbleDewPoint
 
 /-!
@@ -277,6 +279,53 @@ theorem binaryVaporFraction_strictMono {light heavy : ℝ} (hl : 1 < light) (hh 
   intro u v huv
   exact (div_lt_div_iff_of_pos_right (mul_pos (sub_pos.mpr hl) (sub_pos.mpr hh))).2
     (by linarith [mul_lt_mul_of_pos_right huv (sub_pos.mpr (hh.trans hl))])
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Foundations.Premises
+
+/-- At the bubble endpoint the residual compares Raoult pressure with ideal vapour pressure. -/
+theorem bubble_residual_ideal_volume (t : ThermalState) {V : ℝ} (hv : 0 < V)
+    (hz : ∑ i, z i = 1) (sat : ι → ℝ) :
+    rachfordRice z (fun i =>
+      sat i / EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V) 0 =
+      (∑ i, z i * sat i) * V / (t.R * t.T) - 1 := by
+  rw [rachfordRice_zero hz, Finset.sum_mul, Finset.sum_div]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [idealGas_pressure_ofGasConstant]
+  field_simp [t.R_pos.ne', t.T_pos.ne']
+
+/-- At the dew endpoint the residual measures the relative excess over the dew volume. -/
+theorem dew_residual_ideal_volume (t : ThermalState) {V : ℝ} (hv : 0 < V)
+    (hz : ∑ i, z i = 1) {sat : ι → ℝ} (hs : ∀ i, 0 < sat i) :
+    rachfordRice z (fun i =>
+      sat i / EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V) 1 =
+      1 - (∑ i, z i / sat i) * (t.R * t.T) / V := by
+  simp only [idealGas_pressure_ofGasConstant]
+  rw [rachfordRice_one hz (fun i => div_pos (hs i) (div_pos (mul_pos t.R_pos t.T_pos) hv)),
+    Finset.sum_mul, Finset.sum_div]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  field_simp [(hs i).ne', t.R_pos.ne', t.T_pos.ne']
+
+/-- A unique two-phase split occurs between the ideal bubble and dew volume bounds. -/
+theorem unique_flash_ideal_volume_iff (t : ThermalState) {V : ℝ} (hv : 0 < V)
+    (hz : ∀ i, 0 < z i) (hsum : ∑ i, z i = 1) {sat : ι → ℝ} (hs : ∀ i, 0 < sat i)
+    (hn : ∃ i, sat i / (t.R * t.T / V) ≠ 1) :
+    (∃! b, b ∈ Ioo 0 1 ∧ rachfordRice z (fun i =>
+      sat i / EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V) b = 0) ↔
+      t.R * t.T < (∑ i, z i * sat i) * V ∧ V < (∑ i, z i / sat i) * (t.R * t.T) := by
+  have hrt := mul_pos t.R_pos t.T_pos
+  have hK := fun i => div_pos (hs i) (div_pos hrt hv)
+  have hb := bubble_residual_ideal_volume t hv hsum sat
+  have hd := dew_residual_ideal_volume t hv hsum hs
+  simp only [idealGas_pressure_ofGasConstant] at hb hd ⊢
+  rw [rachfordRice_zero hsum, sub_left_inj] at hb
+  rw [rachfordRice_one hsum hK, sub_right_inj] at hd
+  rw [unique_interior_root_iff ⟨hz, hsum, hK⟩ hn, hb, hd, lt_div_iff₀ hrt,
+    lt_div_iff₀ hv, one_mul, one_mul]
 
 variable [DecidableEq ι]
 

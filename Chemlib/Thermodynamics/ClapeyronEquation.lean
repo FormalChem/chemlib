@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.ChemicalEquilibrium
 import Chemlib.Thermodynamics.PhaseCoexistence
 
@@ -353,6 +354,34 @@ theorem deriv_log_pressure_at (s : ThermalState) (h : IdealVapourAt ph p s.R s.T
 theorem molarVolume_affineGibbs (a s v : ℝ) (z : State) :
     molarVolume (affineGibbs a s v) z = v := by
   simp [molarVolume, (affine_differential _ _ _ _).fderiv, oneForm]
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+variable {α : Type*} [EquationOfState α]
+
+/-- The real-vapour Clapeyron slope retains both Z and the finite liquid volume. -/
+theorem clapeyron_eos (m : α) (t : PositiveTemperature) (h : CoexistenceAt ph p t.T)
+    (hp : 0 < p t.T) (hv : EquationOfState.minVolume m < molarVolume ph.second (t.T, p t.T))
+    (he : EquationOfState.pressure m t.T (molarVolume ph.second (t.T, p t.T)) = p t.T)
+    (hj : jump molarVolume ph (t.T, p t.T) ≠ 0) :
+    deriv p t.T = p t.T * jump molarEnthalpy ph (t.T, p t.T) /
+      (t.T * (compressibilityFactor m t.T (molarVolume ph.second (t.T, p t.T)) *
+        (EquationOfState.gasConstant m * t.T) - p t.T * molarVolume ph.first (t.T, p t.T))) := by
+  rw [← eos_volume_jump m t hv he, clapeyron_enthalpy_slope h t.T_pos.ne' hj]
+  field_simp [t.T_pos.ne']
+
+/-- A vapour at a Boyle point gives the classical logarithmic slope for zero liquid volume. -/
+theorem clausiusClapeyron_of_boyle (m : α) (t : PositiveTemperature)
+    (h : CoexistenceAt ph p t.T) (hp : 0 < p t.T)
+    (hv : EquationOfState.minVolume m < molarVolume ph.second (t.T, p t.T))
+    (he : EquationOfState.pressure m t.T (molarVolume ph.second (t.T, p t.T)) = p t.T)
+    (hz : compressibilityDeparture m t.T (molarVolume ph.second (t.T, p t.T)) = 0)
+    (hl : molarVolume ph.first (t.T, p t.T) = 0) :
+    HasDerivAt (fun u => Real.log (p u))
+      (jump molarEnthalpy ph (t.T, p t.T) / (EquationOfState.gasConstant m * t.T ^ 2)) t.T := by
+  have hg := (compressibilityFactor_eq_one_iff m t.T_pos hv).mp (sub_eq_zero.mp hz)
+  rw [he] at hg
+  exact clausiusClapeyron_log_hasDerivAt h t.T_pos hp (EquationOfState.gasConstant_pos m) hg hl
 
 end
 end Chemlib.Thermodynamics.ClapeyronEquation

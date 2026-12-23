@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateClass
 import Chemlib.Thermodynamics.GibbsPhaseRule
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -151,6 +153,29 @@ theorem clausiusClapeyron_log_hasDerivAt (h : CoexistenceAt ph P T)
     HasDerivAt (fun t => Real.log (P t)) (jump molarEnthalpy ph (T, P T) / (R * T ^ 2)) T := by
   apply ((clausiusClapeyron_pressure_hasDerivAt h hT hp hR hgas hliquid).log hp.ne').congr_deriv
   field_simp
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Foundations.Premises
+
+variable {α : Type*} [EquationOfState α]
+
+/-- Exact pressure-volume jump for a real vapour above a finite-volume liquid. -/
+theorem eos_volume_jump (m : α) (t : PositiveTemperature)
+    (hv : EquationOfState.minVolume m < molarVolume ph.second (t.T, P t.T))
+    (hp : EquationOfState.pressure m t.T (molarVolume ph.second (t.T, P t.T)) = P t.T) :
+    P t.T * jump molarVolume ph (t.T, P t.T) =
+      compressibilityFactor m t.T (molarVolume ph.second (t.T, P t.T)) *
+        (EquationOfState.gasConstant m * t.T) - P t.T * molarVolume ph.first (t.T, P t.T) := by
+  rw [← pressure_mul_volume m t.T_pos hv, hp, jump, mul_sub]
+
+/-- At a Boyle point the pressure-volume jump has the ideal-vapour form. -/
+theorem boyle_volume_jump (m : α) (t : PositiveTemperature)
+    (hv : EquationOfState.minVolume m < molarVolume ph.second (t.T, P t.T))
+    (hp : EquationOfState.pressure m t.T (molarVolume ph.second (t.T, P t.T)) = P t.T)
+    (hz : compressibilityDeparture m t.T (molarVolume ph.second (t.T, P t.T)) = 0) :
+    P t.T * jump molarVolume ph (t.T, P t.T) =
+      EquationOfState.gasConstant m * t.T - P t.T * molarVolume ph.first (t.T, P t.T) := by
+  rw [eos_volume_jump m t hv hp, sub_eq_zero.mp hz, one_mul]
 
 end
 
