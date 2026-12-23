@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Mathlib.Probability.Moments.Variance
 import Chemlib.Kinetics.CollisionTheory
 
@@ -267,6 +269,42 @@ end Limits
 theorem steadyExterior_witness :
     SteadyExterior 1 2 (fun x => 2 - 1 / x) (fun x => 1 / x ^ 2) :=
   exterior_solution_exists zero_lt_one 1
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- Absorbing spheres with Arrhenius relative diffusivity. -/
+structure ActivatedEncounter where
+  /-- Encounter radius. -/
+  radius : ℝ
+  /-- Diffusivity prefactor and diffusion barrier. -/
+  diffusion : ArrheniusProcess
+  radius_pos : 0 < radius
+
+/-- A normalized example of this process. -/
+theorem ActivatedEncounter.nonempty : Nonempty ActivatedEncounter :=
+  ⟨⟨1, ⟨1, 1, one_pos⟩, one_pos⟩⟩
+
+instance : ActivatedRateLaw ActivatedEncounter where
+  prefactor m := 4 * Real.pi * m.radius * m.diffusion.A
+  barrier m := m.diffusion.Ea
+  prefactor_pos m := mul_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos) m.radius_pos)
+    m.diffusion.A_pos
+  rate m rt := 4 * Real.pi * m.radius * ActivatedRateLaw.rate m.diffusion rt
+  rate_eq m _ h := by
+    rw [ActivatedRateLaw.rate_eq m.diffusion h, ← mul_assoc]
+    rfl
+
+/-- The absorbing boundary gives the activated Smoluchowski coefficient. -/
+theorem ActivatedEncounter.uptake_eq (m : ActivatedEncounter) (gas : GasConstant)
+    (t : PositiveTemperature) (s : SteadyExterior m.radius bulk c g) (hb : 0 < bulk)
+    (ha : c m.radius = 0) :
+    uptakeRate m.radius (molarRate m.diffusion gas t) bulk g = molarRate m gas t :=
+  smoluchowski_rate s m.radius_pos hb ha
+
+/-- Heating accelerates encounters for a positive diffusion barrier. -/
+theorem ActivatedEncounter.strictMonoOn (m : ActivatedEncounter) (h : 0 < m.diffusion.Ea) :
+    StrictMonoOn (ActivatedRateLaw.rate m) (Set.Ioi 0) :=
+  rate_strictMonoOn_of_barrier_pos m h
 
 end
 end Chemlib.Kinetics.DiffusionControlled

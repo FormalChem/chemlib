@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -239,6 +241,45 @@ theorem finiteExchange_ne_fastExchange :
     terminalRatio 1 1 4 2 9 1 = 4 ∧
       terminalRatio 1 1 4 2 9 1 ≠ 4 / 2 / (1 / 1) := by
   norm_num [terminalRatio]
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- Irreversible exit from a conformer through one transition state. -/
+structure ConformerExit where
+  /-- Common frequency scale for this channel. -/
+  A : ℝ
+  /-- Transition-state free energy. -/
+  Gts : ℝ
+  /-- Conformer free energy. -/
+  Gstate : ℝ
+  A_pos : 0 < A
+
+/-- A normalized example of this process. -/
+theorem ConformerExit.nonempty : Nonempty ConformerExit :=
+  ⟨⟨1, 1, 0, one_pos⟩⟩
+
+instance : ActivatedRateLaw ConformerExit where
+  prefactor := ConformerExit.A
+  barrier m := m.Gts - m.Gstate
+  prefactor_pos := ConformerExit.A_pos
+  rate m := rateConstant m.A m.Gts m.Gstate
+  rate_eq _ _ _ := by rw [rateConstant, neg_div]
+
+/-- Weighting each exit rate by its population cancels conformer energies at equal prefactors. -/
+theorem ConformerExit.productRatio (a b : ConformerExit) (gas : GasConstant)
+    (t : PositiveTemperature) {Z : ℝ} (hZ : 0 < Z) (h : a.A = b.A) :
+    molarRate a gas t * population a.Gstate (gas.R * t.T) Z /
+      (molarRate b gas t * population b.Gstate (gas.R * t.T) Z) =
+        productRatioFromTS a.Gts b.Gts (gas.R * t.T) := by
+  change productRate a.A a.Gts a.Gstate _ Z / productRate b.A b.Gts b.Gstate _ Z = _
+  rw [← h]
+  exact productRatio_eq_ts_only a.A_pos.ne' hZ.ne'
+
+/-- Heating favors the exit with the larger local barrier before population weighting. -/
+theorem ConformerExit.selectivity_strictMonoOn (a b : ConformerExit)
+    (h : b.Gts - b.Gstate < a.Gts - a.Gstate) :
+    StrictMonoOn (selectivityRatio a b) (Set.Ioi 0) :=
+  selectivityRatio_strictMonoOn_of_barrier_lt a b h
 
 end
 

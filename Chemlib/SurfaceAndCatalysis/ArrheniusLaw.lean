@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Kinetics.ActivatedRateClass
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
@@ -177,6 +179,36 @@ theorem apparentEnergy_saturation {A Ea B Hads R T : ℝ}
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp
   exact (apparentEnergy_eq hA hB hR hp hT).symm
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- Intrinsic surface reaction before weighting by Langmuir coverage. -/
+structure SurfaceStep extends ArrheniusProcess where
+
+/-- A normalized example of this process. -/
+theorem SurfaceStep.nonempty : Nonempty SurfaceStep :=
+  arrhenius_process_nonempty.map SurfaceStep.mk
+
+instance : ActivatedRateLaw SurfaceStep where
+  prefactor m := m.A
+  barrier m := m.Ea
+  prefactor_pos m := m.A_pos
+  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
+  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
+
+/-- The observed rate weights the activated step by the occupied fraction. -/
+theorem SurfaceStep.surfaceRate_eq (m : SurfaceStep) (gas : GasConstant)
+    (t : PositiveTemperature) (B H p : ℝ) :
+    surfaceRate m.A m.Ea B H gas.R p t.T =
+      molarRate m gas t * coverage (adsorptionConstant B H gas.R t.T) p := by
+  unfold surfaceRate
+  rw [← molarRate_eq_arrhenius m.toArrheniusProcess]
+  rfl
+
+/-- The intrinsic step accelerates on heating for positive activation energy. -/
+theorem SurfaceStep.strictMonoOn (m : SurfaceStep) (h : 0 < m.Ea) :
+    StrictMonoOn (ActivatedRateLaw.rate m) (Set.Ioi 0) :=
+  rate_strictMonoOn_of_barrier_pos m h
 
 end
 end Chemlib.SurfaceAndCatalysis.ArrheniusLaw

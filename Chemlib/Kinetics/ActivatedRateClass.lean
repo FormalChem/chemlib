@@ -96,6 +96,100 @@ theorem rate_ratio_eq_exp {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   congr 1
   ring
 
+/-- Time scale for exponential decay at the given rate. -/
+def characteristicTime (rt : ℝ) : ℝ := 1 / rate m rt
+
+/-- Time to halve a population undergoing first-order decay. -/
+def halfLife (rt : ℝ) : ℝ := Real.log 2 / rate m rt
+
+/-- A positive thermal energy gives a positive half-life. -/
+theorem halfLife_pos (hrt : 0 < rt) : 0 < halfLife m rt :=
+  div_pos (Real.log_pos (by norm_num)) (rate_pos m hrt)
+
+/-- A positive barrier makes the half-life decrease strictly on heating. -/
+theorem halfLife_strictAntiOn_of_barrier_pos (hb : 0 < barrier m) :
+    StrictAntiOn (halfLife m) (Set.Ioi 0) := by
+  intro x hx y hy hxy
+  exact div_lt_div_of_pos_left (Real.log_pos (by norm_num)) (rate_pos m hx)
+    (rate_strictMonoOn_of_barrier_pos m hb hx hy hxy)
+
+/-- The slope of an Arrhenius plot against inverse thermal energy is the negated barrier. -/
+theorem hasDerivAt_log_rate_invThermal {u : ℝ} (hu : 0 < u) :
+    HasDerivAt (fun v => Real.log (rate m (1 / v))) (-barrier m) u := by
+  have h := ((hasDerivAt_id' u).const_mul (barrier m)).const_sub (Real.log (prefactor m))
+  rw [mul_one] at h
+  apply h.congr_of_eventuallyEq
+  filter_upwards [lt_mem_nhds hu] with v hv
+  rw [log_rate_eq m (one_div_pos.mpr hv), one_div, div_inv_eq_mul]
+
+variable {β : Type*} [ActivatedRateLaw β] (n : β)
+
+/-- Ratio of two rates evaluated at a common thermal energy in compatible units. -/
+def selectivityRatio (rt : ℝ) : ℝ := rate m rt / rate n rt
+
+/-- Selectivity is positive for any two activated channels. -/
+theorem selectivityRatio_pos (hrt : 0 < rt) : 0 < selectivityRatio m n rt :=
+  div_pos (rate_pos m hrt) (rate_pos n hrt)
+
+/-- The prefactor ratio and barrier difference determine selectivity. -/
+theorem selectivityRatio_eq_exp (hrt : 0 < rt) :
+    selectivityRatio m n rt =
+      prefactor m / prefactor n * Real.exp (-(barrier m - barrier n) / rt) := by
+  rw [selectivityRatio, rate_eq m hrt, rate_eq n hrt, mul_div_mul_comm, ← Real.exp_sub,
+    ← sub_div, neg_sub, neg_sub_neg]
+
+/-- Log selectivity is affine in reciprocal thermal energy. -/
+theorem log_selectivityRatio_eq (hrt : 0 < rt) :
+    Real.log (selectivityRatio m n rt) =
+      Real.log (prefactor m / prefactor n) - (barrier m - barrier n) / rt := by
+  rw [selectivityRatio_eq_exp m n hrt,
+    Real.log_mul (div_pos (prefactor_pos m) (prefactor_pos n)).ne' (Real.exp_pos _).ne',
+    Real.log_exp, neg_div, ← sub_eq_add_neg]
+
+/-- Heating favors the numerator channel when it has the higher barrier. -/
+theorem selectivityRatio_strictMonoOn_of_barrier_lt (hb : barrier n < barrier m) :
+    StrictMonoOn (selectivityRatio m n) (Set.Ioi 0) := by
+  intro x (hx : 0 < x) y (hy : 0 < y) hxy
+  rw [selectivityRatio_eq_exp m n hx, selectivityRatio_eq_exp m n hy, neg_div, neg_div]
+  exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr
+    (neg_lt_neg (div_lt_div_of_pos_left (sub_pos.mpr hb) hx hxy)))
+    (div_pos (prefactor_pos m) (prefactor_pos n))
+
+/-- Candidate thermal energy at which the two rates coincide. -/
+def isokineticThermalEnergy : ℝ :=
+  (barrier m - barrier n) / Real.log (prefactor m / prefactor n)
+
+/-- Compensation requires the barrier difference and log prefactor ratio to agree in sign. -/
+theorem isokineticThermalEnergy_pos
+    (hc : 0 < (barrier m - barrier n) * Real.log (prefactor m / prefactor n)) :
+    0 < isokineticThermalEnergy m n := by
+  rcases mul_pos_iff.mp hc with h | h
+  · exact div_pos h.1 h.2
+  · exact div_pos_of_neg_of_neg h.1 h.2
+
+/-- Under strict compensation the two channels have equal rates at the crossover. -/
+theorem selectivityRatio_eq_one_at_isokinetic
+    (hc : 0 < (barrier m - barrier n) * Real.log (prefactor m / prefactor n)) :
+    selectivityRatio m n (isokineticThermalEnergy m n) = 1 := by
+  have ht := isokineticThermalEnergy_pos m n hc
+  have hb := left_ne_zero_of_mul hc.ne'
+  rw [← Real.exp_log (selectivityRatio_pos m n ht), log_selectivityRatio_eq m n ht,
+    isokineticThermalEnergy, div_div_eq_mul_div, mul_div_cancel_left₀ _ hb, sub_self,
+    Real.exp_zero]
+
+/-- Strict compensation excludes equal barriers and gives a unique positive crossover. -/
+theorem existsUnique_isokineticThermalEnergy
+    (hc : 0 < (barrier m - barrier n) * Real.log (prefactor m / prefactor n)) :
+    ∃! rt : ℝ, 0 < rt ∧ rate m rt = rate n rt := by
+  have ht := isokineticThermalEnergy_pos m n hc
+  refine ⟨_, ⟨ht, (div_eq_one_iff_eq (rate_pos n ht).ne').mp
+    (selectivityRatio_eq_one_at_isokinetic m n hc)⟩, ?_⟩
+  rintro x ⟨hx, he⟩
+  have h := log_selectivityRatio_eq m n hx
+  rw [selectivityRatio, he, div_self (rate_pos n hx).ne', Real.log_one] at h
+  rw [isokineticThermalEnergy, sub_eq_zero.mp h.symm, div_div_eq_mul_div,
+    mul_div_cancel_left₀ _ (left_ne_zero_of_mul hc.ne')]
+
 end
 
 /-- An Arrhenius process with fixed activation energy and frequency factor. -/
