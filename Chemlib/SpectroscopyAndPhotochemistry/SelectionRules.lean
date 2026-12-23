@@ -260,11 +260,8 @@ def planeRep : Multiplicative (ZMod 2) →* Module.End ℝ (ℝ × ℝ) where
   map_mul' g h := by
     have hs : planeInversion.inv ≠ 1 := by decide
     rcases plane_cases g with rfl | rfl <;> rcases plane_cases h with rfl | rfl <;>
-      simp only [one_mul, mul_one, planeInversion.sq, if_pos rfl, if_neg hs]
-    apply LinearMap.ext
-    intro v
-    change v = (v.1, - -v.2)
-    simp
+      simp only [one_mul, mul_one, planeInversion.sq, ite_true, ite_eq_right hs]
+    ext <;> simp [reflection]
 
 /-- Euclidean bilinear form on the real plane. -/
 def planeDot : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) →ₗ[ℝ] ℝ :=

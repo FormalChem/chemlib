@@ -36,8 +36,11 @@ noncomputable section
 
 /-- Intrinsic dissociation constants and total density of amphoteric sites. -/
 structure Sites where
+  /-- Dissociation constant of the positively charged site. -/
   ka1 : ℝ
+  /-- Dissociation constant of the neutral site. -/
   ka2 : ℝ
+  /-- Total surface site density. -/
   total : ℝ
   ka1_pos : 0 < ka1
   ka2_pos : 0 < ka2
@@ -136,6 +139,7 @@ theorem charge_eq_mean {h : ℝ} (hh : 0 < h) :
     ring
   rw [charge_formula]
   congr 1
+  change (_ / denominator s h) = _
   simp [MetalSpeciation.mean, MetalSpeciation.alpha, Finset.sum_range_succ, beta, hb]
   field_simp [s.ka1_pos.ne', s.ka2_pos.ne', (denom_pos s hh).ne']
   unfold denominator

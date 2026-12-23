@@ -38,9 +38,13 @@ open Chemlib.MaterialsAndSolidState.DulongPetit (modeHeatCapacity einsteinFactor
 
 /-- Positive material parameters for the isotropic acoustic continuum. -/
 structure ModelAssumptions extends BoltzmannConstant where
+  /-- Number of lattice sites. -/
   N : ℕ
+  /-- Crystal volume. -/
   V : ℝ
+  /-- Isotropic speed of sound. -/
   soundSpeed : ℝ
+  /-- Reduced Planck constant. -/
   hbar : ℝ
   sites_pos : 0 < N
   volume_pos : 0 < V
@@ -393,7 +397,7 @@ theorem bose_integral :
       ring
     simp_rw [heq, tsum_mul_left, tsum_geometric_of_lt_one (exp_pos _).le hr, exp_neg]
     have hd := (sub_pos.mpr (one_lt_exp_iff.mpr hx)).ne'
-    have hr' : 1 - (exp x)⁻¹ ≠ 0 := by rw [← exp_neg]; exact (sub_pos.mpr hr).ne'
+    have _hr' : 1 - (exp x)⁻¹ ≠ 0 := by rw [← exp_neg]; exact (sub_pos.mpr hr).ne'
     field_simp
   calc
     _ = ∫ x in Ioi 0, ∑' n, term n x :=
@@ -438,7 +442,7 @@ private theorem boundary_tendsto :
   change y ^ 4 * exp (-y) / (1 - exp (-y)) = y * bose y
   rw [exp_neg, bose]
   have hd₁ := (sub_pos.mpr (one_lt_exp_iff.mpr hy)).ne'
-  have hd₂ : 1 - (exp y)⁻¹ ≠ 0 := by
+  have _hd₂ : 1 - (exp y)⁻¹ ≠ 0 := by
     rw [← exp_neg]
     exact (sub_pos.mpr (exp_lt_one_iff.mpr (neg_lt_zero.mpr hy))).ne'
   field_simp

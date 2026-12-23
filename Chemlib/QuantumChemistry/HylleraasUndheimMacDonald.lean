@@ -150,8 +150,8 @@ theorem perturbation_ritz_bound {s : ℕ}
     simp [Matrix.IsHermitian, M.perturbation_hermitian.eq, conjTranspose_smul]
   exact ⟨M.unperturbed_hermitian.add ht, exact_le_ritz P _ k⟩
 
-omit [DecidableEq m] in
 set_option linter.unusedDecidableInType false in
+omit [DecidableEq m] in
 /-- Independent columns in an arbitrary trial basis give a positive overlap matrix. -/
 theorem overlap_posDef (B : Matrix n m K) (hB : Function.Injective B.mulVec) :
     (Bᴴ * B).PosDef := by
