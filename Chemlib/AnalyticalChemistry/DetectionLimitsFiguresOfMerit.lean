@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Moments.Variance
 
@@ -283,5 +285,20 @@ theorem detectionLimit_replicateMean_tendsto_zero :
 end ReplicateLimits
 
 end
+
+/-- The blank has zero net signal. -/
+@[chemlib_simp] theorem signalToNoise_blank (response : ℝ → ℝ) (σ : ℝ) :
+    signalToNoise response σ 0 = 0 := by
+  simp [signalToNoise]
+
+/-- Detection limit for a linear voltage response with Johnson noise over bandwidth B. -/
+theorem detectionLimit_johnsonNoise (k : Chemlib.Foundations.Premises.BoltzmannConstant)
+    (t : Chemlib.Foundations.Premises.PositiveTemperature) {R B m b : ℝ}
+    {response : ℝ → ℝ} (hf : ∀ x, response x = b + m * x)
+    (hm : 0 < m) (hR : 0 < R) (hB : 0 < B) :
+    limitAt response (Real.sqrt (4 * k.kB * t.T * R * B)) 3 =
+      3 * Real.sqrt (4 * k.kB * t.T * R * B) / m :=
+  detectionLimit_eq hf hm (Real.sqrt_pos.mpr
+    (mul_pos (mul_pos (mul_pos (mul_pos (by norm_num) k.kB_pos) t.T_pos) hR) hB))
 
 end Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit

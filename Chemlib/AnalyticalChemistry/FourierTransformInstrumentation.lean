@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -426,5 +428,13 @@ private def twoReadLaw : ReadNoise 2 (Fin 4) 1 where
       norm_num [Fin.sum_univ_four, hi]
 
 end
+
+/-- A nonempty rectangular observation window has unit response at line centre. -/
+@[chemlib_simp] theorem boxLine_center {L : ℝ} (hL : 0 < L) : boxLine L 0 = 1 := by
+  simp [boxLine_eq_sinc hL]
+
+/-- The zero-frequency bin is independent of record length and sampling interval. -/
+@[chemlib_simp] theorem binFrequency_zero (n : ℕ) (d : ℝ) : binFrequency n d 0 = 0 := by
+  simp [binFrequency]
 
 end Chemlib.AnalyticalChemistry.FourierTransformInstrumentation

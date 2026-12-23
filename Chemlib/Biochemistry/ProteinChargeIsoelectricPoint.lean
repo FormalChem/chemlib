@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.AnalyticalChemistry.AcidBase
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
@@ -268,5 +270,19 @@ theorem twoSite_isoelectricPoint_iff (a b p : ℝ) :
     (hp.trans hm.symm), fun hp => hp ▸ hm⟩
 
 end
+
+/-- The calibrated site energy gap in units of kBT gives the dissociated fraction. -/
+theorem deprotonated_of_thermalGap (kB : Chemlib.Foundations.Premises.BoltzmannConstant)
+    (t : Chemlib.Foundations.Premises.PositiveTemperature) {ε μ k p : ℝ}
+    (h : ε - μ = kB.kB * t.T * (Real.log 10 * (p - k))) :
+    1 / siteGrandPartition (kB.kB * t.T)⁻¹ ε μ = deprotonated k p := by
+  apply deprotonated_of_grandCanonical
+  unfold SiteCalibration
+  rw [h, inv_mul_cancel_left₀ (mul_pos kB.kB_pos t.T_pos).ne']
+
+/-- Equal site and reservoir energies give two equally weighted states. -/
+@[chemlib_simp] theorem siteGrandPartition_equal (β ε : ℝ) :
+    siteGrandPartition β ε ε = 2 := by
+  norm_num [siteGrandPartition]
 
 end Chemlib.Biochemistry.ProteinChargeIsoelectricPoint

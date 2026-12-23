@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Positivity
 
@@ -227,5 +229,14 @@ theorem endpoint_potential_jump (beforeMix afterMix : RedoxMixture formalA forma
   have hB := mul_le_mul_of_nonneg_left (Real.log_le_log (inv_pos.mpr hr) hb) hs.le
   rw [Real.log_inv] at hB
   linarith only [beforeMix.nernstA, afterMix.nernstB, hA, hB]
+
+/-- For a one-electron couple the Nernst factor RT/F sets the required separation. -/
+theorem redox_ratio_iff_thermalSeparation (state : Chemlib.Foundations.Premises.ThermalState)
+    (faraday : Chemlib.Foundations.Premises.FaradayConstant)
+    (m : RedoxMixture formalA formalB (state.R * state.T / faraday.F))
+    (he : AtEquivalence m) {r : ℝ} (hr : 0 < r) :
+    r ≤ m.oxA / m.redA ↔
+      2 * (state.R * state.T / faraday.F) * Real.log r ≤ formalB - formalA :=
+  redox_ratio_iff_separation m he (div_pos (mul_pos state.R_pos state.T_pos) faraday.F_pos) hr
 
 end Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Foundations.Stoichiometry
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -229,5 +231,13 @@ theorem fraction_from_delta {f RA RB Rstd : ℝ} (hR : Rstd ≠ 0) (h : RA ≠ R
   linarith [hq]
 
 end
+
+/-- A pure second endmember retains its light isotope amount. -/
+@[chemlib_simp] theorem lightMixed_zero (a b : ℝ) : lightMixed 0 a b = b := by
+  simp [lightMixed]
+
+/-- A pure second endmember retains its heavy isotope amount. -/
+@[chemlib_simp] theorem heavyMixed_zero (a b : ℝ) : heavyMixed 0 a b = b := by
+  simp [heavyMixed]
 
 end Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing

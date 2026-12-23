@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -567,4 +569,15 @@ theorem isSphereReactionDiffusion_witness :
   ⟨1, 1, 1, 1, _, _, sphereReducedProfile_isSolution one_pos one_pos one_pos one_pos⟩
 
 end
+/-- The reduced spherical concentration vanishes at the centre by radial symmetry. -/
+@[chemlib_simp] theorem sphereReducedProfile_center (D k R cs : ℝ) :
+    sphereReducedProfile D k R cs 0 = 0 := by
+  simp [sphereReducedProfile]
+
+/-- An Arrhenius rate with positive prefactor gives positive slab effectiveness. -/
+theorem etaSlab_arrhenius_pos (state : Chemlib.Foundations.Premises.ThermalState)
+    {A D L : ℝ} (Ea : ℝ) (hA : 0 < A) (hD : 0 < D) (hL : 0 < L) :
+    0 < etaSlab (L * Real.sqrt (A * Real.exp (-Ea / (state.R * state.T)) / D)) :=
+  etaSlab_pos (mul_pos hL (Real.sqrt_pos.mpr (div_pos (mul_pos hA (Real.exp_pos _)) hD)))
+
 end Chemlib.ChemicalEngineering.Transport
