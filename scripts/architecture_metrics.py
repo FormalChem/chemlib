@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Measure Chemlib source architecture without building Lean.
+
+Counts are syntactic. Imports are direct, aggregate counts are unions, and
+file lengths include comments and blank lines. Generic calls are identified by
+theorem names visible through the import graph, without Lean elaboration.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PREMISES = "Chemlib.Foundations.Premises"
+CLASSES = {
+    "EquationOfState": "eos_modules",
+    "CanonicalEnsemble": "canonical_modules",
+    "ActivatedRateLaw": "activated_modules",
+    "AdsorptionIsotherm": "isotherm_modules",
+}
+MINIMUM = {
+    "eos_modules": 8, "canonical_modules": 10, "activated_modules": 12,
+    "isotherm_modules": 10, "total_typeclass_modules": 40,
+    "total_generic_theorems": 30, "signature_premises_modules": 100,
+    "domain_quantity_modules": 25, "domain_quantity_domains": 10,
+}
+
+# Scan delimiters separately inside nested comments so quotes and -- in
+# documentation cannot swallow a closing delimiter.
+LEX = re.compile(r'/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.S)
+BLOCK = re.compile(r'/-|-/')
+IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta|private) +)*import[ \t]+([\w.']+)")
+COMMAND = re.compile(
+    r"(?m)^[ \t]*(?P<attrs>(?:@\[[^\]]*\]\s*)*)"
+    r"(?P<mods>(?:(?:noncomputable|private|protected|public|local|scoped|unsafe|partial)\s+)*)"
+    r"(?P<kind>section|namespace|end|variables?|instance|class|structure|"
+    r"theorem|lemma|def|abbrev|example|opaque|axiom|inductive|open|export|"
+    r"attribute|macro_rules|syntax|elab|macro|initialize|set_option|import|#\w+)\b"
+)
+BINDER = re.compile(r"[(\{]\s*([\w'\s]+?)\s*:\s*([^(){}]+)[)}]")
+CLASS_BINDER = re.compile(
+    r"\[\s*(?:(\w+'*)\s*:\s*)?(?:[\w']+\.)*("
+    + "|".join(CLASSES) + r")\b([^\]]*)\]"
+)
+QUANTITY = re.compile(r"\bQuantity\b")
+TOOLS = re.compile(r"\b(?:dim_eq|positivity|chemlib_simp|UnitScale|toUnits)\b")
+SIMP = re.compile(r"@\[[^\]]*\bchemlib_simp\b")
+WORDS = re.compile(r"[\w']+")
+
+
+def code_only(source):
+    pieces = []
+    pos = 0
+    while match := LEX.search(source, pos):
+        pieces.append(source[pos:match.start()])
+        pos = match.end()
+        if match[0] == "/-":
+            depth = 1
+            while depth:
+                token = BLOCK.search(source, pos)
+                if not token:
+                    raise ValueError("unclosed Lean block comment")
+                depth += 1 if token[0] == "/-" else -1
+                pos = token.end()
+        pieces.append(" " + "\n" * source.count("\n", match.start(), pos))
+    return "".join(pieces) + source[pos:]
+
+
+def signature(text, result_type=False):
+    """Ignore named arguments and defaults inside balanced binders."""
+    depth = 0
+    for token in re.finditer(r"[(){}\[\]⟨⟩]|:=|:|\bwhere\b|^\s*\|", text, re.M):
+        if token[0] in "({[⟨":
+            depth += 1
+        elif token[0] in ")}]⟩":
+            depth -= 1
+        elif token[0] == ":":
+            if result_type and depth == 0:
+                return text[token.end():].lstrip()
+        elif depth == 0:
+            return "" if result_type else text[:token.start()]
+    return "" if result_type else text
+
+
+def declarations(code):
+    """Yield commands with the section variables used by their signatures."""
+    scopes = [[]]
+    commands = list(COMMAND.finditer(code))
+    for i, command in enumerate(commands):
+        kind = command["kind"]
+        stop = commands[i + 1].start() if i + 1 < len(commands) else len(code)
+        text = code[command.end():stop].strip()
+        if kind in ("namespace", "section"):
+            scopes.append([])
+        elif kind == "end":
+            if len(scopes) > 1:
+                scopes.pop()
+        elif kind in ("variable", "variables"):
+            scopes[-1].append(text)
+        elif kind in ("class", "structure", "instance", "theorem", "lemma", "def",
+                      "abbrev", "example", "opaque", "axiom"):
+            sig = signature(text)
+            used = set(WORDS.findall(sig))
+            active = []
+            for scope in reversed(scopes):
+                for variables in reversed(scope):
+                    for binder in reversed(list(BINDER.finditer(variables))):
+                        if used.intersection(binder[1].split()):
+                            active.append(binder[0])
+                            used.update(WORDS.findall(binder[2]))
+            for scope in scopes:
+                for variables in scope:
+                    for binder in CLASS_BINDER.finditer(variables):
+                        if binder[1] in used or used.intersection(WORDS.findall(binder[3])):
+                            active.append(binder[0])
+            yield command, text, sig + " " + " ".join(active)
+
+
+def reachable(module, imports):
+    seen = set()
+    todo = list(imports[module])
+    while todo:
+        name = todo.pop()
+        if name not in seen:
+            seen.add(name)
+            todo.extend(imports.get(name, ()))
+    return seen
+
+
+def measure():
+    sources, imports, long_files = {}, {}, []
+    for path in sorted((ROOT / "Chemlib").rglob("*.lean")):
+        relative = path.relative_to(ROOT)
+        name = ".".join(relative.with_suffix("").parts)
+        raw = path.read_text(encoding="utf-8")
+        code = code_only(raw)
+        imports[name] = set(IMPORT.findall(code))
+        if path.name == "All.lean":
+            continue
+        sources[name] = code
+        lines = len(raw.splitlines())
+        if lines > 800:
+            long_files.append({"path": relative.as_posix(), "lines": lines})
+
+    structures = sorted(text.split()[0].split(".")[-1]
+                        for cmd, text, _ in declarations(sources[PREMISES])
+                        if cmd["kind"] == "structure")
+    if not structures:
+        raise ValueError("no Premises structures found")
+    premises = re.compile(r"\b(?:" + "|".join(map(re.escape, structures)) + r")\b")
+    metrics = {
+        "non_barrel_modules": len(sources), "files_over_800": len(long_files),
+        "over_800": long_files, "bare_mathlib_tactic": 0,
+        "premises_structures": structures, "import_premises": 0,
+        "signature_premises_modules": 0, "bare_constants_without_premises": 0,
+        "total_quantity_modules": 0, "domain_quantity_modules": 0,
+        "domain_quantity_with_dim_tactic": 0, "chemlib_simp_modules": 0,
+        "chemlib_simp_rules": 0, "dim_eq_modules": 0, "classes": {},
+    }
+    definitions = {cls: set() for cls in CLASSES}
+    instances = {cls: [] for cls in CLASSES}
+    generic = {cls: {} for cls in CLASSES}
+    references, owners, domains = {}, {}, set()
+    for module, code in sources.items():
+        metrics["bare_mathlib_tactic"] += len(re.findall(
+            r"(?m)^[ \t]*import[ \t]+Mathlib\.Tactic[ \t]*$", code))
+        has_premises = bare = quantity_tool = dim = False
+        rules = 0
+        references[module] = set()
+        for cmd, text, sig in declarations(code):
+            kind = cmd["kind"]
+            public = "private" not in cmd["mods"]
+            name = text.split()[0].split(".")[-1] if text else ""
+            if name and kind != "example":
+                owners.setdefault(name, set()).add(module)
+            rules += bool(SIMP.search(cmd["attrs"]))
+            if kind == "class" and name in CLASSES:
+                definitions[name].add(module)
+            if kind == "instance":
+                # A class in a parameter is not the result of the instance.
+                result = signature(text, result_type=True)
+                match = re.match(r"(?:[\w']+\.)*(\w+)\b", result)
+                if match and match[1] in CLASSES:
+                    instances[match[1]].append(module)
+            if public and kind in ("theorem", "lemma"):
+                for binder in CLASS_BINDER.finditer(sig):
+                    generic[binder[2]][module, cmd.start()] = name
+            if public and kind in ("theorem", "lemma", "def", "structure"):
+                if kind != "structure" or re.search(r"\bextends\b", sig):
+                    has_premises |= bool(premises.search(sig[len(text.split()[0]):]))
+                    bare |= any(typ.strip() == "ℝ" and
+                                {"R", "kB", "F", "NA"}.intersection(names.split())
+                                for names, typ in BINDER.findall(sig))
+            if kind in ("theorem", "lemma", "def", "example", "instance", "abbrev"):
+                expression = text if kind in ("example", "instance") else text[len(text.split()[0]):]
+                references[module].update(WORDS.findall(expression))
+                dim |= bool(re.search(r"\bdim_eq\b", expression))
+                if kind in ("theorem", "lemma", "def"):
+                    quantity_tool |= bool(QUANTITY.search(expression + " " + sig)
+                                          and TOOLS.search(expression))
+        if module != PREMISES:
+            metrics["import_premises"] += PREMISES in imports[module]
+            metrics["signature_premises_modules"] += has_premises
+            metrics["bare_constants_without_premises"] += bare and not has_premises
+        if QUANTITY.search(IMPORT.sub("", code)):
+            metrics["total_quantity_modules"] += 1
+            parts = module.split(".")
+            if len(parts) > 2 and parts[1] not in ("Foundations", "Meta"):
+                domains.add(parts[1])
+                metrics["domain_quantity_modules"] += 1
+                metrics["domain_quantity_with_dim_tactic"] += quantity_tool
+        metrics["chemlib_simp_rules"] += rules
+        metrics["chemlib_simp_modules"] += rules > 0
+        metrics["dim_eq_modules"] += dim
+
+    metrics["domain_quantity_domains"] = len(domains)
+    metrics["quantity_domains"] = sorted(domains)
+    visible = {m: reachable(m, imports) for m in sources}
+    all_modules, all_theorems = set(), set()
+    for cls, key in CLASSES.items():
+        modules = definitions[cls] | {m for m in sources if imports[m] & definitions[cls]}
+        consumers = set(instances[cls])
+        for (owner, _), theorem in generic[cls].items():
+            namespace = re.escape(owner.split(".")[-1])
+            qualified = re.compile(rf"\b{namespace}\.{re.escape(theorem)}\b")
+            opened = re.compile(rf"(?m)^\s*open\s+[^\n]*\b{namespace}\b")
+            for module, names in references.items():
+                if theorem not in names or owner not in visible[module]:
+                    continue
+                # Do not infer a generic call from a concrete projection
+                # with the same short name in another visible namespace.
+                candidates = owners[theorem] & (visible[module] | {module})
+                code = sources[module]
+                if len(candidates) == 1 or qualified.search(code) or opened.search(code):
+                    consumers.add(module)
+        metrics["classes"][cls] = {
+            "modules_importing_or_defining": len(modules),
+            "instance_count": len(instances[cls]),
+            "modules_with_instances": len(set(instances[cls])),
+            "generic_theorems_with_class_binder": len(generic[cls]),
+            "domain_consumer_modules": len(consumers - definitions[cls]),
+        }
+        metrics[key] = len(modules)
+        all_modules.update(modules)
+        all_theorems.update(generic[cls])
+    metrics["total_typeclass_modules"] = len(all_modules)
+    metrics["total_generic_theorems"] = len(all_theorems)
+    return metrics
+
+
+def failures(metrics):
+    for key in ("files_over_800", "bare_mathlib_tactic"):
+        if metrics[key]:
+            yield f"{key} == 0 (actual {metrics[key]})"
+    for key, limit in MINIMUM.items():
+        if metrics[key] < limit:
+            yield f"{key} >= {limit} (actual {metrics[key]})"
+
+
+def markdown(metrics):
+    print("# Chemlib architecture\n")
+    print("| Metric | Count |\n|---|---:|")
+    labels = {
+        "non_barrel_modules": "Non-barrel modules",
+        "files_over_800": "Files over 800 lines",
+        "bare_mathlib_tactic": "Bare `import Mathlib.Tactic` lines",
+        "import_premises": "Modules importing Premises",
+        "signature_premises_modules": "Modules with Premises in public signatures",
+        "bare_constants_without_premises": "Bare constant modules without Premises signatures",
+        "total_quantity_modules": "All Quantity modules",
+        "domain_quantity_modules": "Domain Quantity modules",
+        "domain_quantity_with_dim_tactic": "Domain modules using Quantity and automation or units together",
+        "chemlib_simp_modules": "Modules declaring `chemlib_simp` rules",
+        "chemlib_simp_rules": "`chemlib_simp` rules",
+        "dim_eq_modules": "Modules invoking `dim_eq`",
+        "domain_quantity_domains": "Domains using Quantity",
+        "total_typeclass_modules": "Distinct modules importing or defining core classes",
+        "total_generic_theorems": "Distinct generic theorems",
+    }
+    for key, value in metrics.items():
+        if isinstance(value, int) and key not in CLASSES.values():
+            print(f"| {labels[key]} | {value} |")
+    print("\n| Class | Importing or defining | Instances | Instance modules | Generic theorems | Domain consumers |")
+    print("|---|---:|---:|---:|---:|---:|")
+    for cls, row in metrics["classes"].items():
+        print(f"| {cls} | " + " | ".join(map(str, row.values())) + " |")
+    print("\nTotals count distinct modules and declarations across classes.")
+    print("\nPremises structures include " + ", ".join(metrics["premises_structures"]) + ".")
+    if metrics["quantity_domains"]:
+        print("\nQuantity domains include " + ", ".join(metrics["quantity_domains"]) + ".")
+    if metrics["over_800"]:
+        print("\n| File over 800 lines | Lines |\n|---|---:|")
+        for item in metrics["over_800"]:
+            print(f"| `{item['path']}` | {item['lines']} |")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="print machine-readable counts")
+    parser.add_argument("--check-v023", action="store_true", help="enforce v0.2.3 thresholds")
+    args = parser.parse_args()
+    metrics = measure()
+    if args.json:
+        print(json.dumps(metrics, indent=2, sort_keys=True))
+    else:
+        markdown(metrics)
+    if args.check_v023:
+        failed = list(failures(metrics))
+        for failure in failed:
+            print(f"Failed: {failure}", file=sys.stderr)
+        return int(bool(failed))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
