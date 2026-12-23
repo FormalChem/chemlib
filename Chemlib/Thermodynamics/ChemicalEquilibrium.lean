@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.GibbsHelmholtz
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -810,6 +812,20 @@ theorem isomerization_minimum (R T : ℝ) (hR : 0 < R) (hT : 0 < T) :
   · exact gibbs_strict_global_min _ _ _ hR hT ⟨1, by norm_num [isoStoich]⟩
       ⟨0, by norm_num [isoStoich]⟩ hm hs hd
 
+
+open Chemlib.Foundations.Premises
+
+/-- Mass action at a prescribed positive thermal state. -/
+theorem reactionGibbs_eq_zero_iff_at (s : ThermalState) (ν μ0 a : ι → ℝ)
+    (ha : ∀ i, 0 < a i) :
+    reactionGibbs ν μ0 a s.R s.T = 0 ↔
+      reactionQuotient a ν = equilibriumConstant (standardReactionGibbs ν μ0) s.R s.T :=
+  reactionGibbs_eq_zero_iff ν μ0 a s.R s.T ha s.R_pos s.T_pos
+
+/-- Zero standard reaction energy gives unit equilibrium constant. -/
+@[chemlib_simp]
+theorem equilibriumConstant_zero (s : ThermalState) : equilibriumConstant 0 s.R s.T = 1 := by
+  simp [equilibriumConstant]
 
 end
 

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.IdealSolutionMixing
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -400,6 +402,20 @@ theorem modelAssumptions_bridge (M : ModelAssumptions G D rt) {n : Amounts k} (h
   refine ⟨excessGibbs_euler M hn, molarExcessGibbs M hn hfit, fun i => ?_⟩
   rw [fittedLog M.thermal_pos hfit i]
   field_simp [M.thermal_pos.ne']
+
+open Chemlib.Foundations.Premises
+
+/-- Integrate the fugacity law at fixed temperature. -/
+theorem chemicalPotential_activity_at (s : ThermalState) {mu : ℝ → ℝ} {f fRef : ℝ}
+    (hd : ∀ p : ℝ, 0 < p → HasDerivAt mu (s.R * s.T / p) p)
+    (hf : 0 < f) (hr : 0 < fRef) :
+    mu f = mu fRef + s.R * s.T * Real.log (activity f fRef) :=
+  chemicalPotential_activity hd hf hr
+
+/-- The reference fugacity has unit activity. -/
+@[chemlib_simp]
+theorem activity_self {f : ℝ} (hf : 0 < f) : activity f f = 1 :=
+  div_self hf.ne'
 
 end
 end Chemlib.Thermodynamics.ActivityCoefficients

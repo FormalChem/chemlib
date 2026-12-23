@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.MaxwellRelations
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -336,6 +338,16 @@ theorem idealGas_cp_sub_cv {A : ℝ → ℝ} {n R : ℝ} (hA : ContDiffAt ℝ 2 
   rw [mayer_identity (idealGas_smooth hA hV.ne') (idealGas_volumeBranch hA hn hR hT hV) hV,
     hα, hκ, he]
   field_simp
+
+open Chemlib.Foundations.Premises
+
+/-- Mayer's relation for a positive amount of gas at a fixed thermal state. -/
+@[chemlib_simp]
+theorem idealGas_cp_sub_cv_at (s : ThermalState) {A : ℝ → ℝ} {n V : ℝ}
+    (hA : ContDiffAt ℝ 2 A s.T) (hn : 0 < n) (hV : 0 < V) :
+    cp (idealGasHelmholtz A n s.R) (idealGasVolume n s.R) (s.T, V) -
+      cv (idealGasHelmholtz A n s.R) (s.T, V) = n * s.R :=
+  idealGas_cp_sub_cv (x := (s.T, V)) hA hn s.R_pos s.T_pos hV
 
 end
 end Chemlib.Thermodynamics.HeatCapacityRelations

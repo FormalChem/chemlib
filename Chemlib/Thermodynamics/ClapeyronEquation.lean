@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Meta.SimpSets
 import Chemlib.Thermodynamics.ChemicalEquilibrium
 import Chemlib.Thermodynamics.PhaseCoexistence
 
@@ -337,6 +339,20 @@ theorem idealVapourAt_witness :
     IdealVapourAt ⟨fun _ => 0, fun z => 1 + z.1 * Real.log z.2⟩
       (fun t => Real.exp (-t⁻¹)) 1 1 :=
   (constant_latent_heat_example zero_lt_one).1
+
+open Chemlib.Foundations.Premises
+
+/-- The slope of log vapour pressure at a positive thermal state. -/
+theorem deriv_log_pressure_at (s : ThermalState) (h : IdealVapourAt ph p s.R s.T) :
+    deriv (fun t => Real.log (p t)) s.T =
+      jump molarEnthalpy ph (s.T, p s.T) / (s.R * s.T ^ 2) :=
+  (clausiusClapeyron h).1.deriv
+
+/-- The affine phase has constant molar volume. -/
+@[chemlib_simp]
+theorem molarVolume_affineGibbs (a s v : ℝ) (z : State) :
+    molarVolume (affineGibbs a s v) z = v := by
+  simp [molarVolume, (affine_differential _ _ _ _).fderiv, oneForm]
 
 end
 end Chemlib.Thermodynamics.ClapeyronEquation

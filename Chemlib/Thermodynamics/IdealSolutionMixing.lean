@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -460,6 +461,25 @@ theorem totalPressure_mono_pStar {p q : Fin n → ℝ} (hN : ∀ i, 0 ≤ N i) (
     totalPressure p N ≤ totalPressure q N :=
   Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (h i)
     (div_nonneg (hN i) (Finset.sum_nonneg fun j _ => hN j))
+
+open Chemlib.Foundations.Premises
+
+/-- Ideal mixing cannot increase Gibbs energy at a positive thermal state. -/
+theorem gibbsMixing_nonpos_at (s : ThermalState) (hn : 0 < n) (hN : ∀ i, 0 < N i) :
+    gibbsMixing s.R s.T N ≤ 0 :=
+  gibbsMixing_nonpos hn s.R_pos s.T_pos hN
+
+/-- A mixture with two distinct components has positive entropy of mixing. -/
+theorem entropyMixing_pos_ofGasConstant (r : GasConstant) (hN : ∀ i, 0 < N i)
+    (h : ∃ i j : Fin n, i ≠ j) : 0 < entropyMixing r.R N :=
+  entropyMixing_pos r.R_pos hN h
+
+/-- A pure component occupies the whole mole fraction. -/
+@[chemlib_simp]
+theorem moleFraction_single (a : Fin 1 → ℝ) (ha : 0 < a 0) (i : Fin 1) :
+    moleFraction a i = 1 := by
+  rw [Subsingleton.elim i 0]
+  simp [moleFraction, div_self ha.ne']
 
 end
 end Chemlib.Thermodynamics.IdealSolutionMixing
