@@ -156,7 +156,7 @@ example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapaci
 The `v0.23.0` architecture completion adds 22 modules: four pure typeclass
 interfaces, six split `*Core` modules, and twelve domain `Quantity` dimensional
 modules. The pure interfaces are decoupled from concrete carriers and are adopted
-across 55 modules with 86 generic theorems.
+across 60 modules with 105 generic theorems.
 
 | Pure interface | Scope |
 | --- | --- |
@@ -349,26 +349,26 @@ barrel. Module counts exclude the `All.lean` barrel itself.
 
 | Domain | Barrel import | Modules | Flagship theories |
 | --- | --- | --- | --- |
-| Analytical chemistry | `Chemlib.AnalyticalChemistry.All` | 9 | acid–base equilibria, chromatographic retention, solvent-extraction distribution, dimensional analytical laws |
-| Biochemistry | `Chemlib.Biochemistry.All` | 10 | Adair protein–ligand binding, Wyman linkage, dimensional biochemistry laws |
-| Chemical engineering | `Chemlib.ChemicalEngineering.All` | 11 | Fick diffusion, Henry's law, reactor balances, Hagen–Poiseuille flow, LMTD heat exchange, flash and bubble/dew points, dimensional transport laws |
+| Analytical chemistry | `Chemlib.AnalyticalChemistry.All` | 12 | acid–base equilibria, chromatographic retention, solvent-extraction distribution, dimensional analytical laws |
+| Biochemistry | `Chemlib.Biochemistry.All` | 13 | Adair protein–ligand binding, Wyman linkage, dimensional biochemistry laws |
+| Chemical engineering | `Chemlib.ChemicalEngineering.All` | 13 | Fick diffusion, Henry's law, reactor balances, Hagen–Poiseuille flow, LMTD heat exchange, flash and bubble/dew points, dimensional transport laws |
 | Composition | `Chemlib.Composition.All` | 10 | Petri nets, place and T-invariants, open networks, symmetric monoidal networks, wiring diagrams, signal-flow graph and symmetric-monoidal network cores |
-| Computational chemistry | `Chemlib.ComputationalChemistry.All` | 8 | nudged elastic band, QM/MM energy partitioning, implicit solvation continuum, equivariance |
+| Computational chemistry | `Chemlib.ComputationalChemistry.All` | 11 | nudged elastic band, QM/MM energy partitioning, implicit solvation continuum, equivariance |
 | Dynamics | `Chemlib.Dynamics.All` | 9 | LaSalle invariance, Bendixson–Dulac, detailed balance, logistic growth, Nagumo tangency |
-| Electrochemistry | `Chemlib.Electrochemistry.All` | 23 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package, dimensional electrochemistry laws |
+| Electrochemistry | `Chemlib.Electrochemistry.All` | 24 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package, dimensional electrochemistry laws |
 | Environmental and geochemistry | `Chemlib.EnvironmentalAndGeochemistry.All` | 11 | contaminant transport, Darcy flow, phase-boundary Clapeyron, radiative forcing, dimensional environmental laws |
 | Foundations | `Chemlib.Foundations.All` | 13 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, matrix-tree, stoichiometry, SI units and unit systems, dimensional chemistry laws |
-| Kinetics | `Chemlib.Kinetics.All` | 19 | mass action, Arrhenius law, transition-state theory, collision theory, Lindemann falloff, reaction networks, activated-rate interface, dimensional kinetics laws |
+| Kinetics | `Chemlib.Kinetics.All` | 20 | mass action, Arrhenius law, transition-state theory, collision theory, Lindemann falloff, reaction networks, activated-rate interface, dimensional kinetics laws |
 | Materials and solid state | `Chemlib.MaterialsAndSolidState.All` | 13 | Born–Landé lattice energy, Dulong–Petit, Einstein heat capacity, Avrami kinetics, Sommerfeld and Dulong–Petit cores, dimensional materials laws |
 | Nuclear and radiochemistry | `Chemlib.NuclearAndRadiochemistry.All` | 8 | decay chains, radiocarbon dating, radiation attenuation, isotope stability, dimensional nuclear laws |
 | Organic and inorganic | `Chemlib.OrganicAndInorganic.All` | 10 | Hammett equation, kinetic isotope effect, carbocation hyperconjugation stability |
 | Polymer and soft matter | `Chemlib.PolymerAndSoftMatter.All` | 12 | Flory–Huggins, freely jointed chain, Gaussian-chain spring, Rouse dynamics, Stokes–Einstein, osmotic virial, wetting capillarity, dimensional polymer laws |
-| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 12 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals |
-| Spectroscopy and photochemistry | `Chemlib.SpectroscopyAndPhotochemistry.All` | 12 | Einstein coefficients, dipole selection rules, rotational spectrum, term symbols, Stark effect, Koopmans ionization, dimensional spectroscopy laws |
-| Statistical mechanics | `Chemlib.StatisticalMechanics.All` | 21 | Boltzmann–Gibbs, canonical/grand-canonical/microcanonical ensembles, Ising chain, mean-field magnetization, equipartition, Brownian–Langevin, canonical interface |
-| Molecular structure | `Chemlib.Structure.All` | 12 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Sachs theorem and Sachs theorem core, adjacency spectrum, point-group operations, tetrahedral chirality |
-| Surfaces and catalysis | `Chemlib.SurfaceAndCatalysis.All` | 16 | Langmuir/Temkin/competitive/Fowler–Guggenheim isotherms, Eyring TST, Mars–van Krevelen, Eley–Rideal, catalytic cycle, isotherm interface, dimensional catalysis laws |
-| Thermodynamics | `Chemlib.Thermodynamics.All` | 26 | van der Waals, Maxwell relations, chemical potential, Clausius inequality, Gibbs phase rule, Gibbs–Duhem, van 't Hoff, phase coexistence, equation-of-state interface, chemical-equilibrium core, dimensional thermodynamics laws |
+| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 15 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals |
+| Spectroscopy and photochemistry | `Chemlib.SpectroscopyAndPhotochemistry.All` | 14 | Einstein coefficients, dipole selection rules, rotational spectrum, term symbols, Stark effect, Koopmans ionization, dimensional spectroscopy laws |
+| Statistical mechanics | `Chemlib.StatisticalMechanics.All` | 26 | Boltzmann–Gibbs, canonical/grand-canonical/microcanonical ensembles, Ising chain, mean-field magnetization, equipartition, Brownian–Langevin, canonical interface |
+| Molecular structure | `Chemlib.Structure.All` | 13 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Sachs theorem and Sachs theorem core, adjacency spectrum, point-group operations, tetrahedral chirality |
+| Surfaces and catalysis | `Chemlib.SurfaceAndCatalysis.All` | 18 | Langmuir/Temkin/competitive/Fowler–Guggenheim isotherms, Eyring TST, Mars–van Krevelen, Eley–Rideal, catalytic cycle, isotherm interface, dimensional catalysis laws |
+| Thermodynamics | `Chemlib.Thermodynamics.All` | 31 | van der Waals, Maxwell relations, chemical potential, Clausius inequality, Gibbs phase rule, Gibbs–Duhem, van 't Hoff, phase coexistence, equation-of-state interface, chemical-equilibrium core, dimensional thermodynamics laws |
 | Proof automation (`Meta`) | `Chemlib.Meta.All` | 10 | simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `positivity` and split `fun_prop` extensions, formalization-status metadata |
 
 The Electrochemistry count includes the ten-module `TafelIdentifiability` package
@@ -376,7 +376,7 @@ The Electrochemistry count includes the ten-module `TafelIdentifiability` packag
 Foundations count includes `DimensionalLaws`, which the `Foundations.All` barrel
 omits, and `DimensionalChemistry`, which the barrel imports. Domain counts include
 the pure `*Interface` modules, split `*Core` modules, and domain `Quantity`
-dimensional modules; the library has 296 Lean 4 modules in total with no file over
+dimensional modules; the library has 327 Lean 4 modules in total (306 non-barrel modules and 21 `All.lean` barrels) with no file over
 800 lines.
 
 ## 6. Compiled tutorials
