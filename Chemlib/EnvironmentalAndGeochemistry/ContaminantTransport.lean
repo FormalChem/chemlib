@@ -19,7 +19,9 @@ Arrival means arrival of the midpoint of this front at a positive distance.
 
 - **Dimensions and positivity**: Porosity `θ` (dimensionless) and dispersion `D` (m²/s)
   are positive. Dry bulk density `ρ` (kg/m³) and distribution coefficient `K` (m³/kg)
-  are nonnegative. Darcy discharge per unit area `q` (m/s) may have either sign.
+  are nonnegative. Discharge `q` and pore velocity `v` (m/s) are positive.
+  The step has positive amplitude `C₀` and positive retardation `R`. Stations lie downstream
+  at positive `x` or `L`, with the initial trace also covering the upstream side of the jump.
 - **Model choices**: Instantaneous linear equilibrium gives `S x t = K * C x t`. The mass
   balance counts aqueous and sorbed solute, with only the aqueous phase carrying flux.
 - **Validity window**: The medium is saturated and homogeneous with constant coefficients.
@@ -57,6 +59,7 @@ def aqueousFlux (θ q D : ℝ) (c : ℝ → ℝ) (x : ℝ) : ℝ :=
 
 /-- The negative divergence of aqueous flux gives the dispersion and advection terms. -/
 theorem neg_flux_deriv {θ q D x g h : ℝ} {c : ℝ → ℝ} (hD : 0 < D)
+    (_hθ : 0 < θ) (_hq : 0 < q) (_hx : 0 < x)
     (hc : HasDerivAt c g x) (hg : HasDerivAt (deriv c) h x) :
     -deriv (aqueousFlux θ q D c) x = θ * D * h - θ * seepageVelocity q θ * g := by
   have hflux (y : ℝ) : slabFlux D 1 (-deriv c y) = -D * deriv c y := by
@@ -75,7 +78,8 @@ theorem neg_flux_deriv {θ q D x g h : ℝ} {c : ℝ → ℝ} (hD : 0 < D)
 /-- Differentiate the equilibrium isotherm in time and divide the saturated mass
 balance by porosity. Concentration fields take position first and time second. -/
 theorem retardedADE_of_massBalance {θ ρ K q D x t ct : ℝ} {C S : ℝ → ℝ → ℝ}
-    (hθ : 0 < θ) (hc : HasDerivAt (C x) ct t)
+    (hθ : 0 < θ) (_hρ : 0 ≤ ρ) (_hK : 0 ≤ K) (_hq : 0 < q)
+    (_hD : 0 < D) (_hx : 0 < x) (_ht : 0 < t) (hc : HasDerivAt (C x) ct t)
     (hs : ∀ s, S x s = K * C x s)
     (hbalance : θ * deriv (C x) t + ρ * deriv (S x) t =
       θ * D * deriv (deriv (fun y => C y t)) x -
@@ -101,24 +105,30 @@ theorem frontVelocity_bounds {v θ ρ K : ℝ} (hv : 0 < v) (hθ : 0 < θ)
   exact ⟨div_pos hv (lt_of_lt_of_le zero_lt_one hR), div_le_self hv.le hR⟩
 
 /-- Arrival time equals the advective travel time multiplied by the retardation factor. -/
-theorem arrivalTime_eq (L v θ ρ K : ℝ) :
+theorem arrivalTime_eq {L v θ ρ K : ℝ} (_hL : 0 < L) (_hv : 0 < v) (_hθ : 0 < θ)
+    (_hρ : 0 ≤ ρ) (_hK : 0 ≤ K) :
     arrivalTime L v θ ρ K = L / v * retardation θ ρ K := by
   simp [arrivalTime, frontVelocity, div_div_eq_mul_div]
   ring
 
 /-- Arrival time increases strictly with the distribution coefficient. -/
 theorem arrivalTime_strictMono_distribution {L v θ ρ : ℝ} (hL : 0 < L) (hv : 0 < v)
-    (hθ : 0 < θ) (hρ : 0 < ρ) : StrictMono (arrivalTime L v θ ρ) := by
-  intro a b hab
-  simp only [arrivalTime_eq, retardation]
+    (hθ : 0 < θ) (hρ : 0 < ρ) :
+    StrictMonoOn (arrivalTime L v θ ρ) (Ici 0) := by
+  intro a ha b hb hab
+  rw [arrivalTime_eq hL hv hθ hρ.le ha, arrivalTime_eq hL hv hθ hρ.le hb]
+  unfold retardation
   exact mul_lt_mul_of_pos_left (add_lt_add_right
     (mul_lt_mul_of_pos_left hab (div_pos hρ hθ)) 1) (div_pos hL hv)
 
 /-- Arrival time increases strictly with the dry bulk density. -/
 theorem arrivalTime_strictMono_density {L v θ K : ℝ} (hL : 0 < L) (hv : 0 < v)
-    (hθ : 0 < θ) (hK : 0 < K) : StrictMono (fun ρ => arrivalTime L v θ ρ K) := by
-  intro a b hab
-  simp only [arrivalTime_eq, retardation]
+    (hθ : 0 < θ) (hK : 0 < K) :
+    StrictMonoOn (fun ρ => arrivalTime L v θ ρ K) (Ici 0) := by
+  intro a ha b hb hab
+  dsimp only
+  rw [arrivalTime_eq hL hv hθ ha hK.le, arrivalTime_eq hL hv hθ hb hK.le]
+  unfold retardation
   exact mul_lt_mul_of_pos_left (add_lt_add_right
     (mul_lt_mul_of_pos_right (div_lt_div_of_pos_right hab hθ) hK) 1) (div_pos hL hv)
 
@@ -126,15 +136,19 @@ theorem arrivalTime_strictMono_density {L v θ K : ℝ} (hL : 0 < L) (hv : 0 < v
 theorem arrivalTime_strictAntiOn_porosity {L v ρ K : ℝ} (hL : 0 < L) (hv : 0 < v)
     (hρ : 0 < ρ) (hK : 0 < K) :
     StrictAntiOn (fun θ => arrivalTime L v θ ρ K) (Ioi 0) := by
-  intro a ha b _ hab
-  simp only [arrivalTime_eq, retardation]
+  intro a ha b hb hab
+  dsimp only
+  rw [arrivalTime_eq hL hv ha hρ.le hK.le, arrivalTime_eq hL hv hb hρ.le hK.le]
+  unfold retardation
   exact mul_lt_mul_of_pos_left (add_lt_add_right
     (mul_lt_mul_of_pos_right (div_lt_div_of_pos_left hρ ha hab) hK) 1) (div_pos hL hv)
 
 /-- With fixed Darcy discharge the pore-water velocity itself varies with porosity. -/
-theorem arrivalTime_fixed_discharge {θ : ℝ} (hθ : 0 < θ) (L q ρ K : ℝ) :
+theorem arrivalTime_fixed_discharge {θ L q ρ K : ℝ} (hθ : 0 < θ) (hL : 0 < L)
+    (hq : 0 < q) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     arrivalTime L (seepageVelocity q θ) θ ρ K = L / q * (θ + ρ * K) := by
-  rw [arrivalTime_eq, seepageVelocity, retardation, div_div_eq_mul_div]
+  rw [seepageVelocity, arrivalTime_eq hL (div_pos hq hθ) hθ hρ hK, retardation,
+    div_div_eq_mul_div]
   field_simp [hθ.ne']
 
 private def gaussian (s : ℝ) : ℝ := exp (-(s ^ 2))
@@ -212,11 +226,13 @@ def stepSolution (C₀ v D R x t : ℝ) : ℝ :=
   if t = 0 then stepDatum C₀ x else profile C₀ (frontVelocity v R) (D / R) x t
 
 /-- At time zero the step solution is the prescribed initial step datum. -/
-theorem stepSolution_at_zero (C₀ v D R x : ℝ) :
+theorem stepSolution_at_zero (C₀ v D R x : ℝ) (_hC : 0 < C₀) (_hv : 0 < v)
+    (_hD : 0 < D) (_hR : 0 < R) (_hx : 0 < x) :
     stepSolution C₀ v D R x 0 = stepDatum C₀ x := by simp [stepSolution]
 
 /-- At positive time the step solution is the error-function similarity profile. -/
-theorem stepSolution_of_pos (C₀ v D R x : ℝ) {t : ℝ} (ht : 0 < t) :
+theorem stepSolution_of_pos {C₀ v D R x t : ℝ} (_hC : 0 < C₀) (_hv : 0 < v)
+    (_hD : 0 < D) (_hR : 0 < R) (_hx : 0 < x) (ht : 0 < t) :
     stepSolution C₀ v D R x t =
       C₀ / 2 * erfc ((x - v * t / R) / (2 * √(D * t / R))) := by
   simp only [stepSolution, ite_eq_right ht.ne', profile, width, frontVelocity]
@@ -267,9 +283,9 @@ private theorem profile_ade (C₀ a x : ℝ) {b t : ℝ} (hb : 0 < b) (ht : 0 < 
   ring
 
 /-- The normalized step profile solves the retarded advection-dispersion equation
-classically at every spatial point for positive time. -/
+classically at downstream stations for positive time. -/
 theorem stepSolution_retardedADE (C₀ v x : ℝ) {D R t : ℝ}
-    (hD : 0 < D) (hR : 0 < R) (ht : 0 < t) :
+    (_hC : 0 < C₀) (_hv : 0 < v) (_hx : 0 < x) (hD : 0 < D) (hR : 0 < R) (ht : 0 < t) :
     R * deriv (stepSolution C₀ v D R x) t =
       D * deriv (deriv (fun y => stepSolution C₀ v D R y t)) x -
       v * deriv (fun y => stepSolution C₀ v D R y t) x := by
@@ -309,8 +325,9 @@ private theorem scaled_erfc_right {ι : Type*} {l : Filter ι} {n z : ι → ℝ
 
 /-- Positive-time solutions attain the initial data as a right-hand limit at
 every continuity point of the initial step. -/
-theorem stepSolution_initial_trace (C₀ v : ℝ) {D R x : ℝ} (hD : 0 < D) (hR : 0 < R)
-    (hx : x ≠ 0) : Tendsto (stepSolution C₀ v D R x) (𝓝[>] 0) (𝓝 (stepDatum C₀ x)) := by
+theorem stepSolution_initial_trace (C₀ v : ℝ) {D R x : ℝ} (_hC : 0 < C₀) (_hv : 0 < v)
+    (hD : 0 < D) (hR : 0 < R) (hx : x ≠ 0) :
+    Tendsto (stepSolution C₀ v D R x) (𝓝[>] 0) (𝓝 (stepDatum C₀ x)) := by
   have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
   have hn : Tendsto (fun t => x - (v / R) * t) (𝓝[>] 0) (𝓝 x) := by
     simpa using (ht.const_mul (v / R)).const_sub x
@@ -331,31 +348,33 @@ theorem stepSolution_initial_trace (C₀ v : ℝ) {D R x : ℝ} (hD : 0 < D) (hR
 
 /-- The moving midpoint has concentration C₀/2 for every positive time with positive
 dispersion and retardation. -/
-theorem stepSolution_midpoint (C₀ v D R : ℝ) (_hD : 0 < D) (_hR : 0 < R) {t : ℝ}
-    (ht : 0 < t) :
+theorem stepSolution_midpoint (C₀ v D R : ℝ) (hC : 0 < C₀) (hv : 0 < v)
+    (hD : 0 < D) (hR : 0 < R) {t : ℝ} (ht : 0 < t) :
     stepSolution C₀ v D R (v * t / R) t = C₀ / 2 := by
-  simp [stepSolution_of_pos _ _ _ _ _ ht, erfc_zero]
+  rw [stepSolution_of_pos hC hv hD hR (div_pos (mul_pos hv ht) hR) ht]
+  simp [erfc_zero]
 
 /-- At the predicted arrival time a station at L measures half the input concentration. -/
-theorem stepSolution_at_arrival {L v θ ρ K : ℝ} (C₀ D : ℝ) (_hD : 0 < D)
-    (hL : 0 < L) (hv : 0 < v)
+theorem stepSolution_at_arrival {L v θ ρ K : ℝ} (C₀ D : ℝ) (hC : 0 < C₀)
+    (hD : 0 < D) (hL : 0 < L) (hv : 0 < v)
     (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     stepSolution C₀ v D (retardation θ ρ K) L (arrivalTime L v θ ρ K) = C₀ / 2 := by
   have hR : 0 < retardation θ ρ K := zero_lt_one.trans_le (one_le_retardation hθ hρ hK)
   have ht : 0 < arrivalTime L v θ ρ K := div_pos hL (div_pos hv hR)
   have hx : v * arrivalTime L v θ ρ K / retardation θ ρ K = L := by
-    rw [arrivalTime_eq]
+    rw [arrivalTime_eq hL hv hθ hρ hK]
     field_simp [hv.ne', hR.ne']
-  simpa only [hx] using stepSolution_midpoint C₀ v D (retardation θ ρ K) _hD hR ht
+  simpa only [hx] using stepSolution_midpoint C₀ v D (retardation θ ρ K) hC hv hD hR ht
 
 /-- The trajectory of the half-concentration level has derivative v/R. -/
-theorem midpoint_hasDerivAt (v R t : ℝ) :
+theorem midpoint_hasDerivAt (v R t : ℝ) (_hv : 0 < v) (_hR : 0 < R) (_ht : 0 < t) :
     HasDerivAt (fun s => v * s / R) (frontVelocity v R) t := by
   simpa [frontVelocity] using ((hasDerivAt_id t).const_mul v).div_const R
 
 /-- At fixed positive time, the vanishing-dispersion limit is the transported step,
 including the half-concentration value exactly on the front. -/
-theorem stepSolution_sharp_front (C₀ v x : ℝ) {R t : ℝ} (hR : 0 < R) (ht : 0 < t) :
+theorem stepSolution_sharp_front (C₀ v x : ℝ) {R t : ℝ} (hC : 0 < C₀) (hv : 0 < v)
+    (hx : 0 < x) (hR : 0 < R) (ht : 0 < t) :
     Tendsto (fun D => stepSolution C₀ v D R x t) (𝓝[>] 0)
       (𝓝 (stepDatum C₀ (x - v * t / R))) := by
   have hlim : Tendsto (fun D : ℝ => D) (𝓝[>] 0) (𝓝 0) :=
@@ -366,7 +385,11 @@ theorem stepSolution_sharp_front (C₀ v x : ℝ) {R t : ℝ} (hR : 0 < R) (ht :
     by
       filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with D hD
       exact div_pos (mul_pos hD ht) hR
-  simp only [stepSolution_of_pos _ _ _ _ _ ht]
+  have he : (fun D => stepSolution C₀ v D R x t) =ᶠ[𝓝[>] 0]
+      fun D => C₀ / 2 * erfc ((x - v * t / R) / (2 * √(D * t / R))) := by
+    filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with D hD
+    exact stepSolution_of_pos hC hv hD hR hx ht
+  apply (tendsto_congr' he).mpr
   rcases lt_trichotomy x (v * t / R) with h | rfl | h
   · have hn := sub_neg.mpr h
     simpa [stepDatum, hn] using scaled_erfc_left C₀ hn tendsto_const_nhds hz hp

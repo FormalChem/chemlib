@@ -20,9 +20,9 @@ For electrostatic embedding we use a finite orthonormal configuration basis in
 which positions are diagonal. Complex amplitudes describe the quantum state.
 All quantum charges, including fixed nuclei if desired, interact with the
 environmental point charges by the Coulomb law in atomic units. All sampled
-separations are positive. Quadratic forms give energies on normalized states;
-the identities also hold without normalization. Non-Coulomb boundary terms
-can be included separately in the classical term table.
+separations are positive. The electrostatic energy shift assumes a normalized
+state so the Born weights sum to one. Non-Coulomb boundary terms can be
+included separately in the classical term table.
 
 Reference: H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.
 
@@ -130,7 +130,8 @@ theorem embedded_hamiltonian_hermitian {H : Matrix X X ℂ} (hH : H.IsHermitian)
 
 /-- The electrostatic shift weights the external potential by the Born density. -/
 theorem electrostatic_embedding_energy (H : Matrix X X ℂ) (ψ : X → ℂ)
-    (z : A → ℝ) (q : J → ℝ) (r : Separations X A J) :
+    (z : A → ℝ) (q : J → ℝ) (r : Separations X A J)
+    (_hnorm : ∑ x, Complex.normSq (ψ x) = 1) :
     quantumEnergy (embeddedHamiltonian H z q r) ψ = quantumEnergy H ψ +
       ∑ x, Complex.normSq (ψ x) * ∑ a, z a * pointPotential q r x a := by
   unfold quantumEnergy

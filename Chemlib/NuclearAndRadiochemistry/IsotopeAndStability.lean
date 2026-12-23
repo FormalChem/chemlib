@@ -16,10 +16,8 @@ import Mathlib.Tactic.Ring
 
 ## ModelAssumptions
 
-- **Premise structure**: No `ModelAssumptions` structure; each model is parameterized directly, by
-  mass number `A` with Coulomb and asymmetry coefficients for the liquid drop, by the isotope ratio
-  `R0`, fractionation factor `α` and remaining fraction `f` for fractionation, and by vibrational
-  frequencies `ω` and temperature `T` for the kinetic isotope effect.
+- **Premise structure**: `ModelAssumptions` collects one admissible parameter set for each
+  of the three independent models. Each individual law uses only the premises it needs.
 - **Physical idealizations**: Bethe–Weizsäcker spherical liquid drop at fixed mass number, retaining
   the atomic hydrogen and neutron mass contributions and the smooth Coulomb and asymmetry terms
   with positive coefficients, and dropping the terms constant along the isobaric chain. Rayleigh
@@ -32,7 +30,9 @@ import Mathlib.Tactic.Ring
 - **Validity regime**: Positive mass number, Coulomb and asymmetry coefficients and force constant,
   `R0 > 0`, a constant positive `α`, `0 < f ≤ 1`, and positive absolute temperature; frequencies are
   positive square roots of the force constant over the reduced mass, so a larger reduced mass gives
-  a lower frequency; integer charges range over `0 ≤ Z ≤ ⌊A⌋₊`.
+  a lower frequency. In common mass-energy units, the sufficient bound
+  `0 ≤ mn - mH ≤ 4 * aA` places the vertex in `[0, A]`. Integer charges range from zero
+  to `⌊A⌋₊`. For nonintegral `A`, a vertex above that last integer selects the endpoint.
 - **Failure modes**: The smooth isobaric model omits pairing, which alternates with charge parity
   at even mass number, and adjacent charges can tie so the integer minimum is not unique; the
   harmonic single-mode treatment ignores anharmonicity and tunnelling.
@@ -48,6 +48,56 @@ noncomputable section
 open Set Filter
 open scoped Topology
 
+/-- Joint physical parameters for the isobaric, reservoir and vibrational laws. -/
+structure ModelAssumptions where
+  /-- Mass number in the continuous approximation. -/
+  A : ℝ
+  /-- Coulomb coefficient. -/
+  aC : ℝ
+  /-- Asymmetry coefficient. -/
+  aA : ℝ
+  /-- Atomic hydrogen mass. -/
+  mH : ℝ
+  /-- Neutron mass. -/
+  mn : ℝ
+  /-- Initial isotope ratio. -/
+  R0 : ℝ
+  /-- Fractionation factor. -/
+  α : ℝ
+  /-- Remaining fraction. -/
+  f : ℝ
+  /-- Positive scale in the vibrational partition function. -/
+  c : ℝ
+  /-- Absolute temperature. -/
+  T : ℝ
+  /-- Shared force constant. -/
+  k : ℝ
+  /-- Light reduced mass. -/
+  μH : ℝ
+  /-- Heavy reduced mass. -/
+  μD : ℝ
+  /-- Light angular frequency. -/
+  ωH : ℝ
+  /-- Heavy angular frequency. -/
+  ωD : ℝ
+  /-- Positive mass number and liquid-drop coefficients. -/
+  drop : 0 < A ∧ 0 < aC ∧ 0 < aA
+  /-- Positive masses with a bounded neutron excess in mass. -/
+  masses : 0 < mH ∧ mn - mH ∈ Icc 0 (4 * aA)
+  /-- Admissible Rayleigh parameters. -/
+  reservoir : 0 < R0 ∧ 0 < α ∧ f ∈ Ioc 0 1
+  /-- Positive thermal and mechanical scales. -/
+  thermal : 0 < c ∧ 0 < T ∧ 0 < k
+  /-- Ordered reduced masses and positive frequencies. -/
+  isotopes : 0 < μH ∧ μH < μD ∧ 0 < ωH ∧ 0 < ωD
+  /-- Both isotopes have the same force constant. -/
+  modes : k = μH * ωH ^ 2 ∧ k = μD * ωD ^ 2
+
+/-- An illustrative choice in scaled units with a common force constant of four. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+  refine ⟨⟨56, 0.7, 23, 939, 940, 0.01, 1.01, 0.5, 1, 300, 4, 1, 4, 2, 1,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;> norm_num [Set.mem_Icc, Set.mem_Ioc]
+
 /-- Smooth charge-dependent mass along an isobaric chain. -/
 def bwMass (A aC aA mH mn Z : ℝ) : ℝ :=
   mH * Z + mn * (A - Z) + aC * Z ^ 2 * A ^ (-(1 / 3 : ℝ)) + aA * (A - 2 * Z) ^ 2 / A
@@ -62,6 +112,19 @@ variable {A aC aA mH mn : ℝ}
 private theorem curvature_pos (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) :
     0 < 4 * aA / A + aC * A ^ (-(1 / 3 : ℝ)) :=
   add_pos (div_pos (mul_pos (by norm_num) ha) hA) (mul_pos hC (Real.rpow_pos_of_pos hA _))
+
+/-- The physical mass gap keeps the stationary charge between zero and the mass number. -/
+theorem betaStableZ_mem_Icc (p : ModelAssumptions) :
+    betaStableZ p.A p.aC p.aA p.mH p.mn ∈ Icc 0 p.A := by
+  obtain ⟨hA, hC, ha⟩ := p.drop
+  obtain ⟨hlo, hhi⟩ := p.masses.2
+  have hc := mul_pos hC (Real.rpow_pos_of_pos hA (-(1 / 3 : ℝ)))
+  have hd := mul_pos zero_lt_two (add_pos hc (div_pos (by positivity : 0 < 4 * p.aA) hA))
+  unfold betaStableZ
+  refine ⟨div_nonneg (by linarith) hd.le, (div_le_iff₀ hd).mpr ?_⟩
+  rw [← mul_assoc, mul_add, mul_right_comm p.A 2 (4 * p.aA / p.A),
+    mul_div_cancel₀ _ hA.ne']
+  nlinarith [mul_pos hA hc]
 
 theorem bwMass_eq_quadratic (hA : 0 < A) (Z : ℝ) :
     bwMass A aC aA mH mn Z =
