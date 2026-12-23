@@ -33,7 +33,8 @@ import Chemlib.StatisticalMechanics.CanonicalSystem
 - **Premise structure**: Sign hypotheses are local to each expression. Partition sums use nonempty
   state spaces with finite or summable weights. Finite sets need a local proof of nonemptiness.
 - **Physical idealizations**: Each rule inherits the assumptions of its scalar or dimensional law.
-- **Validity regime**: Rates require a positive prefactor or thermal scale as specified by the law.
+- **Validity regime**: Thermal laws use positive temperatures and ensemble laws use positive
+  inverse temperatures. The sign tactic itself follows the algebra of each expression.
 - **Failure modes**: A vanishing prefactor can prevent strict positivity. An empty state
   space has zero partition sum.
 - **Regime-independent results**: Real exponentials are positive and absolute values are
@@ -372,12 +373,14 @@ meta def evalActivatedRate : PositivityExt where
 theorem dimScale_pos_by_positivity (u : UnitScale) (d : Dimension) :
     0 < dimScale u d := by positivity
 
-/-- Summable weights on a nonempty ensemble have positive total mass. -/
-theorem partitionZ_pos_by_positivity {ι : Type*} {β : ℝ} (E : SummableEnsemble ι β) :
+/-- At positive inverse temperature, summable ensemble weights have positive total mass. -/
+theorem partitionZ_pos_by_positivity {ι : Type*} {β : ℝ} (E : SummableEnsemble ι β)
+    (_hβ : 0 < β) :
     0 < E.partitionZ := by positivity
 
-/-- Each state has positive normalized weight. -/
-theorem prob_pos_by_positivity {ι : Type*} {β : ℝ} (E : SummableEnsemble ι β) (i : ι) :
+/-- Each state has positive normalized weight at positive inverse temperature. -/
+theorem prob_pos_by_positivity {ι : Type*} {β : ℝ} (E : SummableEnsemble ι β) (i : ι)
+    (_hβ : 0 < β) :
     0 < E.prob i := by positivity
 
 /-- Positive excitation spacing gives a positive oscillator partition sum. -/
@@ -389,8 +392,9 @@ theorem inverseThermalVoltage_pos_by_positivity {n F R T : ℝ}
     (hn : 0 < n) (hF : 0 < F) (hR : 0 < R) (hT : 0 < T) :
     0 < inverseThermalVoltage n F R T := by positivity
 
-/-- A positive prefactor suffices for a positive activated rate. -/
-theorem activatedRate_pos_by_positivity {A : ℝ} (hA : 0 < A) (g rt : ℝ) :
+/-- Positive prefactor and thermal energy give a positive activated rate. -/
+theorem activatedRate_pos_by_positivity {A : ℝ} (hA : 0 < A) (g rt : ℝ)
+    (_hrt : 0 < rt) :
     0 < activatedRate A g rt := by positivity
 
 /-- All six SI constants have positive numerical values. -/
@@ -408,16 +412,19 @@ theorem quantity_exp_pos_by_positivity (x : Quantity Dimensionless) :
 theorem quantity_abs_nonneg_by_positivity {d : Dimension} (x : Quantity d) :
     0 ≤ Quantity.abs x := by positivity
 
-/-- The partition constant is positive for all real inputs. -/
-theorem partitionConstant_pos_by_positivity (R T a b : ℝ) :
+/-- The partition constant is positive for positive gas constant and temperature. -/
+theorem partitionConstant_pos_by_positivity (R T a b : ℝ)
+    (_hR : 0 < R) (_hT : 0 < T) :
     0 < partitionConstant R T a b := by positivity
 
-/-- A positive prefactor gives a positive rate. -/
-theorem arrhenius_pos_by_positivity {A : ℝ} (hA : 0 < A) (Ea R T : ℝ) :
+/-- At positive R and T a positive prefactor gives a positive rate. -/
+theorem arrhenius_pos_by_positivity {A : ℝ} (hA : 0 < A) (Ea R T : ℝ)
+    (_hR : 0 < R) (_hT : 0 < T) :
     0 < arrhenius A Ea R T := by positivity
 
-/-- A nonnegative prefactor gives a nonnegative rate. -/
-theorem arrhenius_nonneg_by_positivity {A : ℝ} (hA : 0 ≤ A) (Ea R T : ℝ) :
+/-- At positive R and T a nonnegative prefactor gives a nonnegative rate. -/
+theorem arrhenius_nonneg_by_positivity {A : ℝ} (hA : 0 ≤ A) (Ea R T : ℝ)
+    (_hR : 0 < R) (_hT : 0 < T) :
     0 ≤ arrhenius A Ea R T := by positivity
 
 /-- Positive pressure and affinity give positive coverage. -/
@@ -432,17 +439,20 @@ theorem langmuir_coverage_nonneg_by_positivity {K p : ℝ} (hK : 0 ≤ K) (hp : 
 theorem langmuirK_pos_by_positivity {ka kd : ℝ} (ha : 0 < ka) (hd : 0 < kd) :
     0 < langmuirK ka kd := by positivity
 
-/-- The finite partition sum and each normalized weight are positive. -/
+/-- At positive β the finite partition sum and each normalized weight are positive. -/
 theorem boltzmann_Z_and_boltz_pos_by_positivity {ι : Type*} [Fintype ι] [Nonempty ι]
-    (β : ℝ) (E : ι → ℝ) (i : ι) : 0 < Z β E ∧ 0 < boltz β E i :=
+    (β : ℝ) (E : ι → ℝ) (i : ι)
+    (_hβ : 0 < β) : 0 < Z β E ∧ 0 < boltz β E i :=
   ⟨by positivity, by positivity⟩
 
-/-- Positive reference pressure gives a positive Henry constant. -/
-theorem henryConstant_pos_by_positivity {pRef : ℝ} (hp : 0 < pRef) (R T gas liq : ℝ) :
+/-- Positive reference pressure, gas constant and temperature give a positive Henry constant. -/
+theorem henryConstant_pos_by_positivity {pRef : ℝ} (hp : 0 < pRef) (R T gas liq : ℝ)
+    (_hR : 0 < R) (_hT : 0 < T) :
     0 < henryConstant R T pRef gas liq := by positivity
 
-/-- Both Butler–Volmer rates are positive for positive exchange rate. -/
-theorem butlerVolmer_branches_pos_by_positivity {k : ℝ} (hk : 0 < k) (a f η : ℝ) :
+/-- Both rates are positive for positive exchange rate and f with 0 < a < 1. -/
+theorem butlerVolmer_branches_pos_by_positivity {k : ℝ} (hk : 0 < k) (a f η : ℝ)
+    (_ha : 0 < a) (_ha1 : a < 1) (_hf : 0 < f) :
     0 < bvForward k a f η ∧ 0 < bvReverse k a f η :=
   ⟨by positivity, by positivity⟩
 
@@ -452,9 +462,10 @@ theorem nernstSlope_and_equilibriumConstant_pos_by_positivity {R T n F : ℝ}
     0 < nernstSlope R T n F ∧ 0 < equilibriumConstantFromE0 E R T n F :=
   ⟨by positivity, by positivity⟩
 
-/-- Langmuir coverage with two Arrhenius rates at positive pressure is positive. -/
+/-- Arrhenius adsorption and desorption give positive coverage at positive T and p. -/
 theorem composite_chemistry_pos_by_positivity {A B p : ℝ}
-    (ha : 0 < A) (hb : 0 < B) (hp : 0 < p) (Ea Ed T : ℝ) :
+    (ha : 0 < A) (hb : 0 < B) (hp : 0 < p) (Ea Ed T : ℝ)
+    (_hT : 0 < T) :
     0 < coverage (langmuirK (arrhenius A Ea gasConstant.value T)
       (arrhenius B Ed gasConstant.value T)) p := by positivity
 
@@ -739,19 +750,21 @@ theorem thermal_scales_pos {T : Quantity (base .temperature)} (hT : 0 < T)
     0 < molarThermalEnergy T ∧ 0 < thermalEnergy T ∧ 0 < eyringGibbsRateQ T G :=
   ⟨by positivity, by positivity, by positivity⟩
 
-/-- Henry pressure feeds the Langmuir law at positive reference pressure. -/
+/-- Positive temperature and reference pressure give positive rate and coverage. -/
 theorem adsorption_and_rate_pos {A : Quantity Frequency} {K : Quantity InversePressure}
     {p : Quantity Pressure} (hA : 0 < A) (hK : 0 < K) (hp : 0 < p)
-    (T : Quantity (base .temperature)) (g l : Quantity MolarEnergy) :
+    (T : Quantity (base .temperature)) (g l : Quantity MolarEnergy)
+    (_hT : 0 < T) :
     0 < arrheniusRate A g T ∧ 0 < langmuirCoverage K (henryConstantQ T p g l) :=
   ⟨by positivity, by positivity⟩
 
-/-- Both partial currents are positive at a positive diffusion-limited current scale. -/
+/-- Both partial currents are positive for 0 < a < 1 and positive f and limiting current. -/
 theorem partial_currents_pos {n : Quantity Dimensionless} {D : Quantity (Area - base .time)}
     {δ : Quantity (base .length)} {c : Quantity Concentration}
     (hn : 0 < n) (hD : 0 < D) (hδ : 0 < δ) (hc : 0 < c)
     (a : Quantity Dimensionless) (f : Quantity (-ElectricPotential))
-    (η : Quantity ElectricPotential) :
+    (η : Quantity ElectricPotential)
+    (_ha : 0 < a.value) (_ha1 : a.value < 1) (_hf : 0 < f) :
     0 < bvForwardQ (limitingCurrentQ n D δ c) a f η ∧
       0 < bvReverseQ (limitingCurrentQ n D δ c) a f η :=
   ⟨by positivity, by positivity⟩
@@ -761,10 +774,11 @@ theorem transport_factors_pos {n F D δ c θ ρ K : ℝ} (hn : 0 < n) (hF : 0 < 
     (hD : 0 < D) (hδ : 0 < δ) (hc : 0 < c) (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     0 < limitingCurrent n F D δ c * retardation θ ρ K := by positivity
 
-/-- A canonical partition, activated rate and finite ensemble factors have positive product. -/
+/-- The product is positive at positive thermal energy and inverse temperature. -/
 theorem ensemble_rate_product_pos {α γ ι : Type*} [CanonicalEnsemble α] [ActivatedRateLaw γ]
     (m : α) (r : γ) {rt : ℝ} (hrt : 0 < rt) {s : Finset ι} (hs : s.Nonempty)
-    (β : ℝ) (H : ι → ℝ) (x : ι) :
+    (β : ℝ) (H : ι → ℝ) (x : ι)
+    (_hβ : 0 < β) :
     0 < CanonicalEnsemble.partitionZ m * ActivatedRateLaw.rate r rt *
       partition s β H * weight s β H x := by positivity
 

@@ -53,16 +53,10 @@ identities, equilibrium condition, derivatives and monotonicity in `PhysicalLaws
   `nernst_eq_zero_iff`) and the zero-current reversible limit (`K.entropyProduction x = 0` in
   `nernst_of_openThermodynamics_zeroCurrent`); no numerical ionic-strength or current-density
   threshold is formalized.
-- **Failure modes**: Violating `Q_pos` (`Q ≤ 0`) breaks `nernst_eq_standard_add_log_inv`,
-  `nernst_eq_zero_iff`, `nernst_hasDerivAt_log`, and `modelAssumptions_bridge`; violating `n_pos`
-  (`n = 0`) breaks `nernst_slope_pos`, `nernst_strictAntiOn`, and `cellEMF_of_electrochem_balance`;
-  and nonzero current breaks `E = Eeq` in `nernst_of_openThermodynamics_zeroCurrent`. Nevertheless,
-  `nernst_at_unit_quotient`, `equilibrium_constant_from_E0`, `nernst_eq_gibbs`, and the derivative
-  laws `nernst_temperatureCoefficient_of_gibbs`, `nernst_pressureCoefficient_of_gibbs`, and
-  `gibbsHelmholtz_enthalpy_of_cellPotential` (given `n * F ≠ 0` together with their respective
-  Gibbs–potential relation and derivative hypotheses) still hold, and
-  `nernst_of_openThermodynamics_zeroCurrent` still classifies forward versus reverse net flux away
-  from `Eeq`.
+- **Failure modes**: Nonpositive activities invalidate the logarithmic model. Zero charge
+  prevents recovery of the cell voltage from electrical work. The concentration-cell identity
+  also applies to signed ionic valences with nonzero charge. Gibbs derivative identities use
+  a nonzero charge denominator. Nonzero current can shift the potential away from equilibrium.
 - **Prerequisite structure**: `ModelAssumptions` (5 local fields;
   `extends ThermalState, FaradayConstant`).
 -/
@@ -98,43 +92,49 @@ noncomputable def equilibriumConstantFromE0 (E0 R T n F : ℝ) : ℝ :=
 /-- The cell potential obtained from the Gibbs energy of reaction, `E = -dG / (n F)`. -/
 noncomputable def cellPotentialOfGibbs (dG n F : ℝ) : ℝ := -dG / (n * F)
 
-theorem nernst_eq_standard_add_log_inv {E0 R T n F Q : ℝ} (hQ : 0 < Q) :
+theorem nernst_eq_standard_add_log_inv {E0 R T n F Q : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) (hQ : 0 < Q) :
     nernst E0 R T n F Q = E0 + (R * T / (n * F)) * Real.log (1 / Q) := by
   rw [nernst, Real.log_div one_ne_zero hQ.ne', Real.log_one]
   ring
 
 @[simp, chemlib_simp]
-theorem nernst_at_unit_quotient {E0 R T n F : ℝ} : nernst E0 R T n F 1 = E0 := by
+theorem nernst_at_unit_quotient {E0 R T n F : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) : nernst E0 R T n F 1 = E0 := by
   simp [nernst]
 
-theorem nernst_strictAntiOn {E0 R T n F : ℝ} (hRT : 0 < R * T) (hnF : 0 < n * F) :
+theorem nernst_strictAntiOn {E0 R T n F : ℝ} (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) :
     StrictAntiOn (nernst E0 R T n F) (Set.Ioi 0) := by
   intro x hx y _ hxy
-  exact sub_lt_sub_left (mul_lt_mul_of_pos_left (Real.log_lt_log hx hxy) (div_pos hRT hnF)) E0
+  exact sub_lt_sub_left (mul_lt_mul_of_pos_left (Real.log_lt_log hx hxy)
+    (div_pos (mul_pos hR hT) (mul_pos hn hF))) E0
 
 @[gcongr]
-theorem nernst_le_nernst_of_E0 {E₁ E₂ R T n F Q : ℝ} (h : E₁ ≤ E₂) :
+theorem nernst_le_nernst_of_E0 {E₁ E₂ R T n F Q : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) (_hQ : 0 < Q) (h : E₁ ≤ E₂) :
     nernst E₁ R T n F Q ≤ nernst E₂ R T n F Q :=
   sub_le_sub_right h _
 
 @[gcongr]
-theorem nernst_lt_nernst_of_E0 {E₁ E₂ R T n F Q : ℝ} (h : E₁ < E₂) :
+theorem nernst_lt_nernst_of_E0 {E₁ E₂ R T n F Q : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) (_hQ : 0 < Q) (h : E₁ < E₂) :
     nernst E₁ R T n F Q < nernst E₂ R T n F Q :=
   sub_lt_sub_right h _
 
 @[gcongr]
 theorem nernst_le_nernst_of_Q {E0 R T n F Q₁ Q₂ : ℝ}
-    (hRT : 0 < R * T) (hnF : 0 < n * F) (hQ₁ : 0 < Q₁) (h : Q₁ ≤ Q₂) :
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (hQ₁ : 0 < Q₁) (h : Q₁ ≤ Q₂) :
     nernst E0 R T n F Q₂ ≤ nernst E0 R T n F Q₁ :=
-  (nernst_strictAntiOn hRT hnF).antitoneOn hQ₁ (hQ₁.trans_le h) h
+  (nernst_strictAntiOn hR hT hn hF).antitoneOn hQ₁ (hQ₁.trans_le h) h
 
 @[gcongr]
 theorem nernst_lt_nernst_of_Q {E0 R T n F Q₁ Q₂ : ℝ}
-    (hRT : 0 < R * T) (hnF : 0 < n * F) (hQ₁ : 0 < Q₁) (h : Q₁ < Q₂) :
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (hQ₁ : 0 < Q₁) (h : Q₁ < Q₂) :
     nernst E0 R T n F Q₂ < nernst E0 R T n F Q₁ :=
-  nernst_strictAntiOn hRT hnF hQ₁ (hQ₁.trans h) h
+  nernst_strictAntiOn hR hT hn hF hQ₁ (hQ₁.trans h) h
 
-theorem nernst_hasDerivAt_log {E0 R T n F Q : ℝ} (hQ : 0 < Q) :
+theorem nernst_hasDerivAt_log {E0 R T n F Q : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) (hQ : 0 < Q) :
     HasDerivAt (nernst E0 R T n F) (-(R * T / (n * F)) / Q) Q := by
   unfold nernst
   simpa [div_eq_mul_inv] using
@@ -145,45 +145,53 @@ theorem nernst_slope_pos {R T n F : ℝ} (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) 
   exact div_pos (mul_pos hR hT) (mul_pos hn hF)
 
 @[simp, chemlib_simp]
-theorem equilibriumConstantFromE0_zero (R T n F : ℝ) :
+theorem equilibriumConstantFromE0_zero (R T n F : ℝ)
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) :
     equilibriumConstantFromE0 0 R T n F = 1 := by
   simp [equilibriumConstantFromE0]
 
 @[simp, chemlib_simp]
-theorem cellPotentialOfGibbs_zero (n F : ℝ) : cellPotentialOfGibbs 0 n F = 0 := by
+theorem cellPotentialOfGibbs_zero (n F : ℝ) (_hn : 0 < n) (_hF : 0 < F) :
+    cellPotentialOfGibbs 0 n F = 0 := by
   simp [cellPotentialOfGibbs]
 
 @[gcongr]
 theorem equilibriumConstantFromE0_le_of_E0 {E₁ E₂ R T n F : ℝ}
-    (hRT : 0 < R * T) (hnF : 0 ≤ n * F) (h : E₁ ≤ E₂) :
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (h : E₁ ≤ E₂) :
     equilibriumConstantFromE0 E₁ R T n F ≤ equilibriumConstantFromE0 E₂ R T n F := by
   unfold equilibriumConstantFromE0
   gcongr
 
 @[simp, chemlib_simp]
-theorem equilibrium_constant_from_E0 {E0 R T n F : ℝ} :
+theorem equilibrium_constant_from_E0 {E0 R T n F : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) :
     Real.log (equilibriumConstantFromE0 E0 R T n F) = n * F * E0 / (R * T) := by
   exact Real.log_exp _
 
-theorem nernst_eq_zero_iff {E0 R T n F Q : ℝ} (hQ : 0 < Q) (hRT : R * T ≠ 0)
-    (hnF : n * F ≠ 0) : nernst E0 R T n F Q = 0 ↔ Real.log Q = n * F * E0 / (R * T) := by
-  rw [nernst_eq_standard_add_log_inv hQ, one_div, Real.log_inv, mul_neg, ← sub_eq_add_neg,
-    sub_eq_zero, div_mul_eq_mul_div, eq_div_iff hnF, eq_div_iff hRT]
+theorem nernst_eq_zero_iff {E0 R T n F Q : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (hQ : 0 < Q) :
+    nernst E0 R T n F Q = 0 ↔ Real.log Q = n * F * E0 / (R * T) := by
+  rw [nernst_eq_standard_add_log_inv hR hT hn hF hQ, one_div, Real.log_inv, mul_neg,
+    ← sub_eq_add_neg, sub_eq_zero, div_mul_eq_mul_div, eq_div_iff (mul_pos hn hF).ne',
+    eq_div_iff (mul_pos hR hT).ne']
   constructor <;> intro h <;> linarith only [h]
 
-theorem nernst_conc_cell {R T n F Q : ℝ} (hQ : 0 < Q) :
+/-- Concentration cells allow signed, nonzero ionic valence. -/
+theorem nernst_conc_cell {R T n F Q : ℝ} (_hQ : 0 < Q)
+    (_hnF : n * F ≠ 0 := by exact mul_ne_zero (by assumption) (by positivity)) :
     nernst 0 R T n F Q = -(R * T / (n * F)) * Real.log Q := by
-  rw [nernst_eq_standard_add_log_inv hQ, one_div, Real.log_inv]
-  ring
+  simp [nernst]
 
-theorem nernst_temperature_slope {E0 R n F Q : ℝ} (hQ : 0 < Q) (T : ℝ) :
+theorem nernst_temperature_slope {E0 R n F Q : ℝ} (_hQ : 0 < Q) (T : ℝ)
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) :
     HasDerivAt (fun T => nernst E0 R T n F Q) (-(R / (n * F)) * Real.log Q) T := by
-  simp_rw [nernst_eq_standard_add_log_inv hQ]
-  simpa [one_div, neg_mul] using
+  unfold nernst
+  simpa [neg_mul] using
     (((((hasDerivAt_id T).const_mul R).div_const (n * F)).mul_const
-        (Real.log (1 / Q))).const_add E0)
+        (Real.log Q)).const_sub E0)
 
-theorem nernst_eq_gibbs {dG0 R T n F Q : ℝ} :
+theorem nernst_eq_gibbs {dG0 R T n F Q : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) (_hQ : 0 < Q) :
     nernst (-(dG0 / (n * F))) R T n F Q = cellPotentialOfGibbs (dG0 + R * T * Real.log Q) n F := by
   unfold nernst cellPotentialOfGibbs
   simp only [div_eq_mul_inv]
@@ -205,23 +213,23 @@ theorem nernst_pressureCoefficient_of_gibbs {E dG : ℝ → ℝ → ℝ} {n F dV
   apply (hgibbs.neg.div (hasDerivAt_const p (n * F)) hnF).congr_deriv
   simp [sq, mul_div_mul_right _ _ hnF, neg_div]
 
-theorem nernst_strictMono_in_E0 {R T n F : ℝ} (hRT : 0 < R * T) (hnF : 0 < n * F) {Q : ℝ}
+theorem nernst_strictMono_in_E0 {R T n F : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) {Q : ℝ}
     (hQ : 0 < Q) {E₁ E₂ : ℝ} (h : E₁ < E₂) : nernst E₁ R T n F Q < nernst E₂ R T n F Q := by
-  -- Express both potentials in units of the positive Nernst slope.
-  have hs := div_pos hRT hnF
-  rw [nernst_eq_standard_add_log_inv hQ, nernst_eq_standard_add_log_inv hQ]
-  apply (div_lt_div_iff_of_pos_right hs).mp
-  simpa only [add_div, add_lt_add_iff_right] using (div_lt_div_iff_of_pos_right hs).mpr h
+  exact nernst_lt_nernst_of_E0 hR hT hn hF hQ h
 
-theorem nernst_additive_in_log {E0 R T n F Q₁ Q₂ : ℝ} (h₁ : 0 < Q₁) (h₂ : 0 < Q₂) :
+theorem nernst_additive_in_log {E0 R T n F Q₁ Q₂ : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) (h₁ : 0 < Q₁) (h₂ : 0 < Q₂) :
     nernst E0 R T n F (Q₁ * Q₂) = nernst E0 R T n F Q₁ + nernst E0 R T n F Q₂ - E0 := by
   rw [nernst, Real.log_mul h₁.ne' h₂.ne']
   unfold nernst
   ring
 
-theorem nernst_le_standard_of_quotient_ge_one {E0 R T n F Q : ℝ} (hRT : 0 < R * T)
-    (hnF : 0 < n * F) (hQ : 0 < Q) (hQ1 : 1 ≤ Q) : nernst E0 R T n F Q ≤ E0 := by
-  exact sub_le_self _ (mul_nonneg (div_pos hRT hnF).le ((Real.log_nonneg_iff hQ).2 hQ1))
+theorem nernst_le_standard_of_quotient_ge_one {E0 R T n F Q : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (hQ : 0 < Q) (hQ1 : 1 ≤ Q) :
+    nernst E0 R T n F Q ≤ E0 := by
+  exact sub_le_self _ (mul_nonneg (div_pos (mul_pos hR hT) (mul_pos hn hF)).le
+    ((Real.log_nonneg_iff hQ).2 hQ1))
 
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     0 < nernstSlope M.R M.T M.n M.F ∧
@@ -229,7 +237,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
         -(M.R * M.T / (M.n * M.F)) * Real.log M.Q ∧
       0 < equilibriumConstantFromE0 M.E0 M.R M.T M.n M.F := by
   refine ⟨nernst_slope_pos M.R_pos M.T_pos M.n_pos M.F_pos, ?_, Real.exp_pos _⟩
-  rw [nernst_eq_standard_add_log_inv M.Q_pos, one_div, Real.log_inv]
+  rw [nernst_eq_standard_add_log_inv M.R_pos M.T_pos M.n_pos M.F_pos M.Q_pos, one_div, Real.log_inv]
   ring
 
 /-- Standard reaction Gibbs energy `Δ_r G^0 = ∑_i ν_i μ_i^0`. -/
@@ -241,7 +249,8 @@ noncomputable def reactionGibbs {ι : Type*} [Fintype ι] (ν : ι → ℤ) (mu 
   Thermodynamics.stoichPotential (fun i (_ : Unit) => ν i) mu ()
 
 private theorem idealCellPotential {ι : Type*} [Fintype ι] {ν : ι → ℤ} {mu0 a : ι → ℝ}
-    {R T n F : ℝ} (ha : ∀ i, 0 < a i) :
+    {R T n F : ℝ} (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F)
+    (ha : ∀ i, 0 < a i) :
     cellPotentialOfGibbs
         (reactionGibbs ν (fun i => ChemicalPotential.chemicalPotential (mu0 i) R T (a i))) n F =
       nernst (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F
@@ -251,35 +260,38 @@ private theorem idealCellPotential {ι : Type*} [Fintype ι] {ν : ι → ℤ} {
         R * T * Real.log (ChemicalPotential.reactionQuotientInt a ν) := by
     rw [ChemicalPotential.reactionQuotientInt_eq_real a ν ha]
     exact ChemicalEquilibrium.reactionGibbs_eq (fun i => (ν i : ℝ)) mu0 a R T ha
-  rw [hG, ← nernst_eq_gibbs]
+  have hQ : 0 < ChemicalPotential.reactionQuotientInt a ν :=
+    Finset.prod_pos (fun i _ => zpow_pos (ha i) _)
+  rw [hG, ← nernst_eq_gibbs hR hT hn hF hQ]
   simp only [cellPotentialOfGibbs, neg_div]
 
 /-- Electron electrochemical balance fixes the cathode potential relative to the anode. -/
 theorem cellEMF_of_electrochem_balance {dG n F muE phiAlpha phiBeta : ℝ}
-    (hnF : n * F ≠ 0)
+    (hn : 0 < n) (hF : 0 < F)
     (hbal : dG + n * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
       ElectrochemicalPotential.electrochem muE (-1) F phiBeta) = 0) :
     phiBeta - phiAlpha = cellPotentialOfGibbs dG n F := by
   unfold ElectrochemicalPotential.electrochem at hbal
-  apply (eq_div_iff hnF).2
+  apply (eq_div_iff (mul_pos hn hF).ne').2
   linear_combination hbal
 
 /-- Ideal chemical potentials and reversible electron balance give the Nernst equation. -/
 theorem nernst_of_ideal_electrochem_balance {ι : Type*} [Fintype ι]
     {ν : ι → ℤ} {mu0 a : ι → ℝ} {R T n F muE phiAlpha phiBeta : ℝ}
-    (ha : ∀ i, 0 < a i) (hnF : n * F ≠ 0)
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (ha : ∀ i, 0 < a i)
     (hbal : reactionGibbs ν (fun i => ChemicalPotential.chemicalPotential (mu0 i) R T (a i)) +
       n * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
         ElectrochemicalPotential.electrochem muE (-1) F phiBeta) = 0) :
     phiBeta - phiAlpha =
       nernst (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F
         (ChemicalPotential.reactionQuotientInt a ν) := by
-  exact (cellEMF_of_electrochem_balance hnF hbal).trans (idealCellPotential ha)
+  exact (cellEMF_of_electrochem_balance hn hF hbal).trans
+    (idealCellPotential hR hT hn hF ha)
 
 /-- A common shift of both electrode potentials preserves the equilibrium EMF. -/
 theorem nernst_gauge_invariant {ι : Type*} [Fintype ι]
     {ν : ι → ℤ} {mu0 a : ι → ℝ} {R T n F muE phiAlpha phiBeta c : ℝ}
-    (ha : ∀ i, 0 < a i) (hnF : n * F ≠ 0)
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (ha : ∀ i, 0 < a i)
     (hbal : reactionGibbs ν (fun i => ChemicalPotential.chemicalPotential (mu0 i) R T (a i)) +
       n * (ElectrochemicalPotential.electrochem muE (-1) F (phiAlpha + c) -
         ElectrochemicalPotential.electrochem muE (-1) F (phiBeta + c)) = 0) :
@@ -287,7 +299,7 @@ theorem nernst_gauge_invariant {ι : Type*} [Fintype ι]
       nernst (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F
         (ChemicalPotential.reactionQuotientInt a ν) := by
   rw [ElectrochemicalPotential.electrochem_difference_shift_invariant] at hbal
-  exact nernst_of_ideal_electrochem_balance ha hnF hbal
+  exact nernst_of_ideal_electrochem_balance hR hT hn hF ha hbal
 
 /-- For positive electron stoichiometry, the Nernst potential characterizes zero entropy
 production and separates forward from reverse net flux. -/
@@ -314,7 +326,7 @@ theorem nernst_of_openThermodynamics_zeroCurrent {X : Type*} [Fintype X]
       ((N.nuElectron () : ℝ) * F / (R * T)) * (Eeq - E) := by
     rw [L.balance x hx (), Thermodynamics.OpenStoichiometry.externalAffinity]
     dsimp only [Eeq]
-    rw [← idealCellPotential ha, cellPotentialOfGibbs, hmuE]
+    rw [← idealCellPotential hR hT hn hF ha, cellPotentialOfGibbs, hmuE]
     simp [Thermodynamics.stoichPotential, reactionGibbs, hmuX, mul_div_assoc',
       ← Finset.sum_div]
     field_simp
@@ -345,12 +357,11 @@ theorem equilibriumConstant_of_zeroPotential {ι : Type*} [Fintype ι]
     ChemicalPotential.reactionQuotientInt a ν =
       equilibriumConstantFromE0 (cellPotentialOfGibbs
           (standardReactionGibbs ν mu0) n F) R T n F := by
-  have hnF := (mul_pos hn hF).ne'
   have hQ : 0 < ChemicalPotential.reactionQuotientInt a ν :=
     Finset.prod_pos (fun i _ => zpow_pos (ha i) _)
-  have hE := nernst_of_ideal_electrochem_balance ha hnF hbal
+  have hE := nernst_of_ideal_electrochem_balance hR hT hn hF ha hbal
   rw [sub_self] at hE
-  have hlog := (nernst_eq_zero_iff hQ (mul_pos hR hT).ne' hnF).mp hE.symm
+  have hlog := (nernst_eq_zero_iff hR hT hn hF hQ).mp hE.symm
   exact (Real.exp_log hQ).symm.trans (congrArg Real.exp hlog)
 
 /-- The Gibbs energy temperature derivative gives the reversible cell enthalpy formula. -/
@@ -402,7 +413,8 @@ theorem firstPrinciples_nernst_witness :
     norm_num [hG, ElectrochemicalPotential.electrochem]
   have hQ : ChemicalPotential.reactionQuotientInt a ν = Real.exp 1 := by
     simp [ChemicalPotential.reactionQuotientInt, ν, a]
-  refine ⟨ha, ?_, hQ, hG, hbal, cellEMF_of_electrochem_balance (by norm_num) hbal, ?_, ?_⟩
+  refine ⟨ha, ?_, hQ, hG, hbal,
+    cellEMF_of_electrochem_balance (by norm_num) one_pos hbal, ?_, ?_⟩
   · norm_num [standardReactionGibbs, Thermodynamics.stoichPotential, Fintype.sum_bool, ν, mu0]
   · norm_num [hQ, nernst]
   · let N : Thermodynamics.OpenStoichiometry Bool Empty Unit :=
@@ -467,18 +479,21 @@ theorem physicalLaws (E : ℝ) {R T n F Q : ℝ}
   have ht := mul_pos hR hT
   have hd := mul_pos hn hF
   refine ⟨⟨ht.ne', hd.ne', hQ.ne'⟩, div_pos ht hd, div_mul_cancel₀ _ hd.ne', ?_,
-    nernst_eq_standard_add_log_inv hQ, nernst_at_unit_quotient, nernst_conc_cell hQ,
-    fun _ h => nernst_additive_in_log hQ h, fun _ => nernst_eq_gibbs,
-    cellPotentialOfGibbs_zero n F, equilibriumConstantFromE0_zero R T n F,
-    equilibrium_constant_from_E0, ?_, nernst_hasDerivAt_log hQ, ?_,
-    nernst_temperature_slope hQ T, fun _ _ h => nernst_lt_nernst_of_E0 h,
-    nernst_strictAntiOn ht hd⟩
+    nernst_eq_standard_add_log_inv hR hT hn hF hQ, nernst_at_unit_quotient hR hT hn hF,
+    nernst_conc_cell hQ hd.ne',
+    fun _ h => nernst_additive_in_log hR hT hn hF hQ h,
+    fun _ => nernst_eq_gibbs hR hT hn hF hQ,
+    cellPotentialOfGibbs_zero n F hn hF, equilibriumConstantFromE0_zero R T n F hR hT hn hF,
+    equilibrium_constant_from_E0 hR hT hn hF, ?_, nernst_hasDerivAt_log hR hT hn hF hQ, ?_,
+    nernst_temperature_slope hQ T hR hT hn hF,
+    fun _ _ h => nernst_lt_nernst_of_E0 hR hT hn hF hQ h,
+    nernst_strictAntiOn hR hT hn hF⟩
   · rw [nernst, sub_sub_cancel, mul_right_comm, div_mul_cancel₀ _ hd.ne']
-  · rw [nernst_eq_zero_iff hQ ht.ne' hd.ne',
-      ← equilibrium_constant_from_E0]
+  · rw [nernst_eq_zero_iff hR hT hn hF hQ,
+      ← equilibrium_constant_from_E0 hR hT hn hF]
     exact Real.log_injOn_pos.eq_iff hQ
       (show 0 < equilibriumConstantFromE0 E R T n F from Real.exp_pos _)
-  · rw [(nernst_hasDerivAt_log hQ).deriv]
+  · rw [(nernst_hasDerivAt_log hR hT hn hF hQ).deriv]
     exact div_neg_of_neg_of_pos (neg_neg_of_pos (div_pos ht hd)) hQ
 
 theorem modelLaws (M : ModelAssumptions) : PhysicalLaws M.E0 M.R M.T M.n M.F M.Q :=
@@ -507,7 +522,8 @@ theorem standardCell :
       nernstSlope 8.314 298.15 2 96485 < 0.013 ∧
       nernst 1.10 8.314 298.15 2 96485 1 = 1.10 := by
   refine ⟨physicalLaws _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) one_pos,
-    ?_, ?_, nernst_at_unit_quotient⟩ <;> norm_num [nernstSlope]
+    ?_, ?_, nernst_at_unit_quotient (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
+    <;> norm_num [nernstSlope]
 
 end
 end Chemlib.Electrochemistry.NernstEquation
