@@ -1,0 +1,165 @@
+# Changelog
+
+All notable changes to `chemlib` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.25.0] - 2026-12-23
+
+### Added
+
+- **30 promoted modules** with independent dual-blind `verified_faithful` reviews:
+  - Thermodynamics: `LiebYngvason`, `FirstLawCycle`, `Thermochemistry`,
+    `CaratheodoryIntegrability`.
+  - Statistical mechanics: `RigidRotor`, `ChemicalEquilibriumStatMech`,
+    `EnsembleEquivalence`, `TransferMatrix`, `FokkerPlanck`.
+  - Quantum chemistry: `ClebschGordan`, `AdditionTheorem`, `WignerEckart`.
+  - Analytical chemistry: `MethodValidationStatistics`, `QualityControlCharts`,
+    `WeightedCalibrationRegression`.
+  - Biochemistry: `EnergyChargeCoupling`, `PHRateProfile`, `ZeroOrderUltrasensitivity`.
+  - Computational chemistry: `DistanceGeometryEmbedding`, `GraphCanonicalization`,
+    `MetropolisMonteCarlo`.
+  - Chemical engineering: `ConsecutiveReactions`, `ConversionSelectivity`.
+  - Spectroscopy and photochemistry: `ExcitonCoupling`, `ResonanceEnergyTransfer`.
+  - Surface and catalysis: `AdsorptionRelaxation`, `SurfaceDiffusion`.
+  - `ActivationVolume` (kinetics), `RotatingDisk` (electrochemistry), and `CoulsonFormula`
+    (structure).
+- **`CORE-THERMO-05`**: `CaratheodoryIntegrabilityCore` is split out of
+  `CaratheodoryIntegrability` as a standalone core entry with exact fully qualified names
+  preserved.
+- **API ergonomics for core interfaces** (strictly additive):
+  - `AdsorptionIsotherm.ofPositivePressure` and `extendZeroPressure` construct and extend
+    isotherms from positive-pressure data, with positive-pressure and `Quantity Pressure`
+    coverage lemmas.
+  - Shared-`invTemp` two-ensemble `CanonicalEnsemble` bridges relate partition-function
+    ratios to Helmholtz free-energy differences, including `ThermalState` formulations.
+  - `Premises` and `Quantity` bridges across `EquationOfStateInterface`,
+    `ActivatedRateInterface`, `IsothermInterface`, and `CanonicalInterface`.
+  - `Premises` constructors and bridges in `EquilibriumConversion`, `FloryExponent`,
+    `SmoluchowskiCoagulation`, and `DeDonderAffinity`.
+
+### Changed
+
+- Catalog totals: **327** Lean modules (306 non-barrel plus 21 `All.lean` barrels),
+  **294** proved catalog entries (**5,929** registered theorems) plus **5** retired entries,
+  **5,941** audited declarations, and **130** witnessed premise structures.
+- Semantic audit coverage: **226** `verified_faithful`, **68** `verified_with_caveats`,
+  **0** `stale`; fresh dual-blind audit records cover all 31 new entries and all 123
+  affected existing entries.
+- Architecture metrics: **105** generic theorems across the four core typeclasses,
+  **135** signature-level `Premises` modules, and **30** domain `Quantity` modules across
+  **12** domains.
+
+## [0.24.0] - 2026-12-23
+
+### Added
+
+- **30 promoted modules** across polymer and soft matter, environmental and geochemistry,
+  statistical mechanics, materials, thermodynamics, quantum chemistry, spectroscopy,
+  kinetics, chemical engineering, electrochemistry, biochemistry, and organic and inorganic
+  chemistry.
+- **Derivation deepening** for five existing modules: `MassAction`, `Chromatography`,
+  `MetalDispersion`, and `HammettEquation` move to `L2_reduced_derivation`;
+  `PointGroupOperations` moves to `L0_mathematical_foundation`.
+- **Interface spread**: `EquationOfState` is adopted across ten further modules, and
+  `Chemlib.Foundations.Premises` is adopted in twelve more modules.
+- Five-point `ModelAssumptions` documentation and physical-regime caveats for the relevant
+  carriers.
+
+### Changed
+
+- Catalog totals: **296** Lean modules, **263** proved catalog entries (**5,300** registered
+  theorems), **125** premise structures, and **5,312** audited declarations.
+- Semantic audit coverage: **195** `verified_faithful`, **68** `verified_with_caveats`,
+  **0** `stale`.
+
+## [0.23.0] - 2026-12-23
+
+### Added
+
+- Four core typeclasses (`EquationOfState`, `CanonicalEnsemble`, `ActivatedRateLaw`,
+  `AdsorptionIsotherm`) in pure `*Interface` modules decoupled from concrete carriers.
+- Six `*Core` modules split from monoliths with facade re-exports: `SachsTheoremCore`,
+  `SommerfeldGasCore`, `SignalFlowGraphsCore`, `DulongPetitCore`,
+  `ChemicalEquilibriumCore`, and `SymmetricMonoidalNetworksCore`.
+- Twelve domain `Quantity` dimensional modules.
+- Seven positive-state structures in `Chemlib.Foundations.Premises`: `PositiveVolume`,
+  `PositivePressure`, `PositiveAmount`, `PositiveConcentration`, `PositiveActivity`,
+  `FluidState`, and `SolutionState`.
+
+### Changed
+
+- `CORE-FOUND-02` (`Chemlib.Foundations.DimensionalLaws`) is upgraded to
+  `verified_faithful`.
+- Catalog totals: **266** Lean modules across **21** domains, **233** proved catalog entries
+  (**4,599** registered theorems), **116** premise structures, and **4,611** audited
+  declarations; **0** files over 800 lines.
+
+## [0.22.1] - 2026-12-23
+
+### Changed
+
+- Aligned `lakefile.toml`, `CITATION.cff`, and README release metadata with the `v0.22.1`
+  tag.
+
+## [0.22.0] - 2026-12-23
+
+### Added
+
+- `Chemlib.Meta.FunPropContinuity` and `Chemlib.Meta.FunPropDifferentiability` behind the
+  `Chemlib.Meta.FunProp` facade, preserving all 133 declarations.
+- `Chemlib.Foundations.DimensionalChemistry` with seven dimensionally typed laws (30
+  theorems).
+- Additive `Premises` bridges, `@[chemlib_simp]` lemmas, and nine typeclass carrier
+  instances across 29 modules.
+
+### Changed
+
+- Physical positivity guards tightened across 11 modules; `verified_faithful` rises from 136
+  to **146** (with **65** `verified_with_caveats` and **0** `stale`).
+- Catalog totals: **244** Lean modules, **211** proved catalog entries (**4,171** registered
+  theorems), **107** premise structures, and **4,183** audited declarations.
+
+## [0.21.0] - 2026-12-23
+
+### Added
+
+- 31 proved catalog entries with dual-blind semantic audits (**22** `verified_faithful`,
+  **9** `verified_with_caveats`).
+- Expanded core typeclasses and `Quantity` dimensional laws.
+
+### Changed
+
+- Five legacy patch modules are folded into their unified modules with no loss of
+  declarations: `UnitsBridge` into `Units`, `UnitsAdapters` into `UnitSystems`,
+  `DimensionalLawsExt` into `DimensionalLaws`, `PositivityExt` into `Positivity`, and
+  `NernstGuards` into `NernstEquation`.
+- Zero bare `import Mathlib.Tactic` lines; catalog totals: **241** Lean modules, **208**
+  proved catalog entries (**4,081** registered theorems), and **107** premise structures.
+
+## [0.20.0] - 2026-12-23
+
+### Added
+
+- Single active audit ledger (`docs/SEMANTIC_AUDIT.md`) with a Chinese overview
+  (`docs/zh-CN/SEMANTIC_AUDIT.md`) and the compacted baseline
+  `SA-BASELINE-COMPACT-v1` anchored at commit
+  `52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`).
+- Bilingual API Map (`docs/API_MAP.md`, `docs/zh-CN/API_MAP.md`), compiled `Examples/`
+  tutorials, `chemlib-cache` command-line workflow, and root facade `Chemlib.lean`.
+- Core chemistry typeclasses, `Chemlib.Foundations.Premises` infrastructure, and proof
+  automation (`dim_eq`, `positivity`, `fun_prop`, `chemlib_auto`).
+
+### Changed
+
+- Pre-v0.20 split naming maps, interface fingerprints, migration notes, and legacy replay
+  workflow archived at commit `52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`).
+- Catalog totals at release: **182** proved catalog entries (**3,542** registered theorems).
+
+[0.25.0]: https://github.com/FormalChem/chemlib/compare/v0.24.0...v0.25.0
+[0.24.0]: https://github.com/FormalChem/chemlib/compare/v0.23.0...v0.24.0
+[0.23.0]: https://github.com/FormalChem/chemlib/compare/v0.22.1...v0.23.0
+[0.22.1]: https://github.com/FormalChem/chemlib/compare/v0.22.0...v0.22.1
+[0.22.0]: https://github.com/FormalChem/chemlib/compare/v0.21.0...v0.22.0
+[0.21.0]: https://github.com/FormalChem/chemlib/compare/v0.20.0...v0.21.0
+[0.20.0]: https://github.com/FormalChem/chemlib/compare/v0.19.0...v0.20.0

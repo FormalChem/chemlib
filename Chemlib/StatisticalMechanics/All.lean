@@ -8,12 +8,15 @@ import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
 import Chemlib.StatisticalMechanics.BrownianLangevin
 import Chemlib.StatisticalMechanics.CanonicalInterface
 import Chemlib.StatisticalMechanics.CanonicalSystem
+import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 import Chemlib.StatisticalMechanics.DebyeModel
 import Chemlib.StatisticalMechanics.EinsteinSolid
 import Chemlib.StatisticalMechanics.EnsembleBridge
 import Chemlib.StatisticalMechanics.EnsembleCore
+import Chemlib.StatisticalMechanics.EnsembleEquivalence
 import Chemlib.StatisticalMechanics.Equipartition
 import Chemlib.StatisticalMechanics.FinsetEnsemble
+import Chemlib.StatisticalMechanics.FokkerPlanck
 import Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 import Chemlib.StatisticalMechanics.GrandCanonical
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
@@ -23,6 +26,8 @@ import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 import Chemlib.StatisticalMechanics.PlanckRadiation
 import Chemlib.StatisticalMechanics.RandomWalkDiffusion
+import Chemlib.StatisticalMechanics.RigidRotor
+import Chemlib.StatisticalMechanics.TransferMatrix
 import Chemlib.StatisticalMechanics.TwoLevelSystem
 
 /-!

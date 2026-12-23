@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.Ring
@@ -200,6 +201,29 @@ def molarRate {α : Type*} [ActivatedRateLaw α] (m : α) (r : GasConstant)
 theorem molarRate_pos {α : Type*} [ActivatedRateLaw α] (m : α) (r : GasConstant)
     (t : PositiveTemperature) : 0 < molarRate m r t :=
   rate_pos m (mul_pos r.R_pos t.T_pos)
+
+variable {α β : Type*} [ActivatedRateLaw α] [ActivatedRateLaw β] (m : α) (n : β)
+
+/-- A molar activated process has positive rate at any thermal state. -/
+theorem rate_pos_of_thermalState (s : ThermalState) : 0 < rate m (s.R * s.T) :=
+  rate_pos m (mul_pos s.R_pos s.T_pos)
+
+/-- The log rate uses the molar thermal scale of the state. -/
+theorem log_rate_eq_of_thermalState (s : ThermalState) :
+    Real.log (rate m (s.R * s.T)) = Real.log (prefactor m) - barrier m / (s.R * s.T) :=
+  log_rate_eq m (mul_pos s.R_pos s.T_pos)
+
+/-- The molar barrier difference controls log selectivity at a shared thermal state. -/
+theorem log_selectivityRatio_eq_of_thermalState (s : ThermalState) :
+    Real.log (selectivityRatio m n (s.R * s.T)) =
+      Real.log (prefactor m / prefactor n) - (barrier m - barrier n) / (s.R * s.T) :=
+  log_selectivityRatio_eq m n (mul_pos s.R_pos s.T_pos)
+
+open Chemlib.Foundations.Units in
+/-- A positive molar thermal energy gives a positive rate for a molar barrier. -/
+theorem rate_pos_of_molarEnergy (q : Quantity MolarEnergy) (hq : 0 < q.value) :
+    0 < rate m q.value :=
+  rate_pos m hq
 
 end
 

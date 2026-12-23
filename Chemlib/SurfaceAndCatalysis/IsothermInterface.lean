@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 import Chemlib.Meta.SimpSets
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -38,6 +39,45 @@ class AdsorptionIsotherm (α : Type*) where
   coverage_zero : ∀ m, coverage m 0 = 0
 
 open AdsorptionIsotherm
+
+/-- Extend a positive-pressure response by zero at all nonpositive pressures. -/
+def extendZeroPressure (f : ℝ → ℝ) (p : ℝ) : ℝ := if p ≤ 0 then 0 else f p
+
+/-- A nonpositive pressure gives zero response. -/
+@[simp]
+theorem extendZeroPressure_of_nonpos (f : ℝ → ℝ) {p : ℝ} (hp : p ≤ 0) :
+    extendZeroPressure f p = 0 := ite_eq_left hp
+
+/-- The extended response vanishes at zero pressure. -/
+theorem extendZeroPressure_zero (f : ℝ → ℝ) : extendZeroPressure f 0 = 0 :=
+  extendZeroPressure_of_nonpos f le_rfl
+
+/-- Positive pressure preserves the original response. -/
+@[simp]
+theorem extendZeroPressure_of_pos (f : ℝ → ℝ) {p : ℝ} (hp : 0 < p) :
+    extendZeroPressure f p = f p := ite_eq_right hp.not_ge
+
+/-- Construct an isotherm from bounds and monotonicity on positive pressures alone. -/
+@[instance_reducible]
+def AdsorptionIsotherm.ofPositivePressure {α : Type*} (cov : α → ℝ → ℝ)
+    (h₀ : ∀ m {p}, 0 < p → 0 ≤ cov m p) (h₁ : ∀ m {p}, 0 < p → cov m p ≤ 1)
+    (hmono : ∀ m, MonotoneOn (cov m) (Set.Ioi 0)) : AdsorptionIsotherm α where
+  coverage m := extendZeroPressure (cov m)
+  coverage_nonneg m p hp := by
+    rcases hp.eq_or_lt with h | h
+    · simp [← h]
+    · rw [extendZeroPressure_of_pos _ h]
+      exact h₀ m h
+  coverage_le_one m p hp := by
+    rcases hp.eq_or_lt with h | h
+    · simp [← h]
+    · rw [extendZeroPressure_of_pos _ h]
+      exact h₁ m h
+  coverage_monoOn m := by
+    intro x (hx : 0 < x) y (hy : 0 < y) hxy
+    rw [extendZeroPressure_of_pos _ hx, extendZeroPressure_of_pos _ hy]
+    exact hmono m hx hy hxy
+  coverage_zero m := extendZeroPressure_zero _
 
 section
 
@@ -79,6 +119,29 @@ theorem vacancy_mem_Icc (hp : 0 ≤ p) : vacancy m p ∈ Set.Icc (0 : ℝ) 1 :=
 theorem coverage_le_of_le {p₁ p₂ : ℝ} (hp : 0 < p₁) (hle : p₁ ≤ p₂) :
     coverage m p₁ ≤ coverage m p₂ :=
   coverage_monoOn m hp (hp.trans_le hle) hle
+
+open Chemlib.Foundations.Premises
+
+/-- A positive pressure gives an occupied fraction in the unit interval. -/
+theorem coverage_mem_Icc_of_positivePressure (q : PositivePressure) :
+    coverage m q.P ∈ Set.Icc (0 : ℝ) 1 :=
+  coverage_mem_Icc m q.P_pos.le
+
+/-- A positive pressure gives a vacant fraction in the unit interval. -/
+theorem vacancy_mem_Icc_of_positivePressure (q : PositivePressure) :
+    vacancy m q.P ∈ Set.Icc (0 : ℝ) 1 :=
+  vacancy_mem_Icc m q.P_pos.le
+
+/-- Ordering positive pressure records orders the occupied fractions. -/
+theorem coverage_le_of_positivePressure_le (q r : PositivePressure) (h : q.P ≤ r.P) :
+    coverage m q.P ≤ coverage m r.P :=
+  coverage_le_of_le m q.P_pos h
+
+open Chemlib.Foundations.Units in
+/-- A nonnegative pressure quantity gives a bounded occupied fraction. -/
+theorem coverage_mem_Icc_of_pressureQuantity (q : Quantity Pressure) (hq : 0 ≤ q.value) :
+    coverage m q.value ∈ Set.Icc (0 : ℝ) 1 :=
+  coverage_mem_Icc m hq
 
 end
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
 import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -287,6 +288,19 @@ theorem crossover_regimes {N : ℝ} (hN : 0 < N) :
   rw [← idealEnergyRatio_at_crossover M]
   exact ⟨hm.lt_iff_lt hN (crossover_pos M), hm.injOn.eq_iff hN (crossover_pos M),
     hm.lt_iff_lt (crossover_pos M) hN⟩
+
+open Chemlib.Foundations.Premises
+
+/-- Build a Flory model with thermal energy supplied by the molecular thermal scale. -/
+def ModelAssumptions.ofTemperature (k : BoltzmannConstant) (t : PositiveTemperature)
+    {b v : ℝ} (hb : 0 < b) (hv : 0 < v) : ModelAssumptions :=
+  ⟨k.kB * t.T, b, v, mul_pos k.kB_pos t.T_pos, hb, hv⟩
+
+/-- The thermal energy in this model is exactly the Boltzmann constant times temperature. -/
+@[simp]
+theorem thermalEnergy_ofTemperature (k : BoltzmannConstant) (t : PositiveTemperature)
+    {b v : ℝ} (hb : 0 < b) (hv : 0 < v) :
+    (ModelAssumptions.ofTemperature k t hb hv).thermalEnergy = k.kB * t.T := rfl
 
 end
 

@@ -10,7 +10,7 @@
 
 | 域 | 结构体 | 本地字段 | 继承自 Premises | 见证 |
 |---|---:|---:|---:|---:|
-| `AnalyticalChemistry` | 4 | 16 | 0 | 4 |
+| `AnalyticalChemistry` | 6 | 29 | 0 | 6 |
 | `Biochemistry` | 2 | 9 | 0 | 2 |
 | `ChemicalEngineering` | 13 | 118 | 4 | 13 |
 | `ComputationalChemistry` | 1 | 9 | 0 | 1 |
@@ -26,10 +26,10 @@
 | `QuantumChemistry` | 5 | 27 | 0 | 5 |
 | `SpectroscopyAndPhotochemistry` | 9 | 48 | 4 | 9 |
 | `StatisticalMechanics` | 9 | 59 | 6 | 9 |
-| `Structure` | 1 | 6 | 0 | 1 |
+| `Structure` | 2 | 12 | 0 | 2 |
 | `SurfaceAndCatalysis` | 3 | 21 | 0 | 3 |
-| `Thermodynamics` | 17 | 70 | 0 | 17 |
-| 合计 | 125 | 740 | 74 | 125 |
+| `Thermodynamics` | 19 | 78 | 0 | 19 |
+| 合计 | 130 | 767 | 74 | 130 |
 
 ## 域明细
 
@@ -40,7 +40,9 @@
 | [`Chemlib.AnalyticalChemistry.AcidBase.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/AcidBase.lean#L64) | `ka_pos`, `ca_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/AcidBase.lean#L68) |
 | [`Chemlib.AnalyticalChemistry.Chromatography.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/Chromatography.lean#L77) | `length_pos`, `eddy_nonneg`, `diffusion_pos`, `massTransfer_pos`, `selectivity_gt_one`, `retention_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/Chromatography.lean#L85) |
 | [`Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean#L51) | `k`, `c`, `k_pos`, `initial_nonneg`, `ode` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean#L60) |
+| [`Chemlib.AnalyticalChemistry.QualityControlCharts.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/QualityControlCharts.lean#L54) | `target`, `v`, `size_pos`, `variance_pos`, `reading`, `law`, `independent` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/QualityControlCharts.lean#L70) |
 | [`Chemlib.AnalyticalChemistry.SolventExtractionDistribution.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/SolventExtractionDistribution.lean#L46) | `partition_pos`, `aqueous_volume_pos`, `organic_volume_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/SolventExtractionDistribution.lean#L51) |
+| [`Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.ModelAssumptions`](../../Chemlib/AnalyticalChemistry/WeightedCalibrationRegression.lean#L262) | `design`, `scale_pos`, `square_integrable`, `independent`, `response_mean`, `response_variance` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/AnalyticalChemistry/WeightedCalibrationRegression.lean#L277) |
 
 ### `Biochemistry`
 
@@ -171,7 +173,7 @@
 
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
-| [`Chemlib.PolymerAndSoftMatter.FloryExponent.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/FloryExponent.lean#L42) | `thermalEnergy`, `b`, `v`, `thermalEnergy_pos`, `b_pos`, `v_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/FloryExponent.lean#L53) |
+| [`Chemlib.PolymerAndSoftMatter.FloryExponent.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/FloryExponent.lean#L43) | `thermalEnergy`, `b`, `v`, `thermalEnergy_pos`, `b_pos`, `v_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/FloryExponent.lean#L54) |
 | [`Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean#L327) | `segments`, `segments_pos`, `length`, `length_pos` | — | 0 | [`unitChain`](../../Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean#L336) |
 | [`Chemlib.PolymerAndSoftMatter.GaussianChainSpring.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean#L70) | `internalEnergy` | `Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions`, `Chemlib.Foundations.Premises.BoltzmannConstant` | 2 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean#L75) |
 | [`Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions`](../../Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean#L60) | `Mn`, `V1`, `vBar`, `χ`, `Mn_pos`, `V1_pos`, `vBar_pos` | `ThermalState` | 4 | [`modelAssumptions_nonempty`](../../Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean#L232) |
@@ -222,6 +224,7 @@
 | 结构 | 本地字段 | 父结构 | 继承自 Premises | 见证 |
 |---|---|---|---:|---|
 | [`Chemlib.Structure.ChemicalGraph.LabeledMolecularGraph`](../../Chemlib/Structure/ChemicalGraph.lean#L40) | `graph`, `elem`, `bondOrder`, `formalCharge`, `bondOrder_eq_zero_of_not_mem`, `bondOrder_pos_of_mem` | — | 0 | [`waterGraph`](../../Chemlib/Structure/ChemicalGraph.lean#L276) |
+| [`Chemlib.Structure.CoulsonFormula.ModelAssumptions`](../../Chemlib/Structure/CoulsonFormula.lean#L184) | `siteEnergy`, `hopping`, `hopping_neg`, `level`, `level_eq`, `symmetricSpectrum` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Structure/CoulsonFormula.lean#L571) |
 
 ### `SurfaceAndCatalysis`
 
@@ -239,8 +242,9 @@
 | [`Chemlib.Thermodynamics.ActivityKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L144) | `kForward`, `kReverse`, `kForward_pos`, `kReverse_pos`, `activity`, `activity_pos`, `ratio` | — | 0 | [`exchangeActivity`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L273) |
 | [`Chemlib.Thermodynamics.ClapeyronEquation.IdealVapourAt`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L110) | `temperature_pos`, `pressure_pos`, `gasConstant_pos`, `idealGas`, `condensedVolume` | `CoexistenceAt ph p T` | 0 | [`idealVapourAt_witness`](../../Chemlib/Thermodynamics/ClapeyronEquation.lean#L339) |
 | [`Chemlib.Thermodynamics.ClausiusInequality.ModelAssumptions`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L105) | `reference`, `origin`, `possible`, `compose`, `kelvinPlanck`, `carnot`, `access` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/ClausiusInequality.lean#L309) |
-| [`Chemlib.Thermodynamics.DeDonderAffinity.ModelAssumptions`](../../Chemlib/Thermodynamics/DeDonderAffinity.lean#L150) | `gas_pos`, `temp_pos`, `forward_pos`, `backward_pos`, `detailed_balance` | — | 0 | [`reversible_isomerization`](../../Chemlib/Thermodynamics/DeDonderAffinity.lean#L227) |
+| [`Chemlib.Thermodynamics.DeDonderAffinity.ModelAssumptions`](../../Chemlib/Thermodynamics/DeDonderAffinity.lean#L151) | `gas_pos`, `temp_pos`, `forward_pos`, `backward_pos`, `detailed_balance` | — | 0 | [`reversible_isomerization`](../../Chemlib/Thermodynamics/DeDonderAffinity.lean#L228) |
 | [`Chemlib.Thermodynamics.EquilibriumReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L207) | `referencePotential`, `exactAffinity` | — | 0 | [`exchangeReservoirs`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L309) |
+| [`Chemlib.Thermodynamics.FirstLawCycle.ModelAssumptions`](../../Chemlib/Thermodynamics/FirstLawCycle.lean#L82) | `accessible`, `heat_append`, `workBy_append`, `cycle_balance` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/FirstLawCycle.lean#L101) |
 | [`Chemlib.Thermodynamics.FreeEnergyPotential`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L201) | `energy`, `gradient` | — | 0 | [`exchangeFreeEnergy`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L296) |
 | [`Chemlib.Thermodynamics.GibbsDuhem.ExtensiveOn`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L38) | `isOpen`, `smul_mem`, `map_smul` | — | 0 | [`extensiveOn_witness`](../../Chemlib/Thermodynamics/GibbsDuhem.lean#L179) |
 | [`Chemlib.Thermodynamics.GibbsHelmholtz.GibbsAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L49) | `energy`, `state`, `temp_eq`, `pressure_eq` | — | 0 | [`quadratic_gibbsAt`](../../Chemlib/Thermodynamics/GibbsHelmholtz.lean#L204) |
@@ -250,5 +254,6 @@
 | [`Chemlib.Thermodynamics.MaxwellRelations.ModelAssumptions`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L307) | `energySmooth`, `temperatureVolume`, `entropyPressure`, `temperaturePressure` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/MaxwellRelations.lean#L314) |
 | [`Chemlib.Thermodynamics.PhaseCoexistence.CoexistenceAt`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L66) | `first_diff`, `second_diff`, `pressure_diff`, `equilibrium` | — | 0 | [`coexistenceAt_witness`](../../Chemlib/Thermodynamics/PhaseCoexistence.lean#L182) |
 | [`Chemlib.Thermodynamics.PositiveKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L54) | `domain`, `forward`, `reverse`, `forward_pos`, `reverse_pos` | — | 0 | [`exchangeKinetics`](../../Chemlib/Thermodynamics/OpenThermodynamics.lean#L265) |
+| [`Chemlib.Thermodynamics.Thermochemistry.ModelAssumptions`](../../Chemlib/Thermodynamics/Thermochemistry.lean#L159) | `ordered`, `enthalpyContinuous`, `molarDerivative`, `capacityIntegrable` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/Thermochemistry.lean#L169) |
 | [`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L81) | `attraction_pos`, `excludedVolume_pos`, `gasConstant_pos` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/VanDerWaals.lean#L90) |
 | [`Chemlib.Thermodynamics.VanTHoffEquation.ModelAssumptions`](../../Chemlib/Thermodynamics/VanTHoffEquation.lean#L47) | `gas_pos`, `interval`, `temp_pos`, `products`, `reactants` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Thermodynamics/VanTHoffEquation.lean#L323) |

@@ -15,6 +15,7 @@ import Chemlib.Electrochemistry.LiquidJunction
 import Chemlib.Electrochemistry.Marcus
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.Electrochemistry.NernstPlanck
+import Chemlib.Electrochemistry.RotatingDisk
 import Chemlib.Electrochemistry.TafelIdentifiability.Main
 import Chemlib.Electrochemistry.TafelKinetics
 

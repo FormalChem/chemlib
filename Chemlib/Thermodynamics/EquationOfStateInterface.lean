@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Tactic.FieldSimp
@@ -185,6 +186,49 @@ theorem isochoricSlope_eq_of_internalPressure_zero (m : α) {T V : ℝ} (hT : 0 
     (hV : minVolume m < V) (hi : internalPressure m T V = 0) :
     isochoricSlope m T V = pressure m T V / T :=
   (internalPressure_eq_ideal_zero_iff m hT hV).mp hi
+
+open Chemlib.Foundations.Premises
+
+/-- A positive pressure gives positive compressibility factor at admissible molar volume. -/
+theorem compressibilityFactor_pos_of_positivePressure (m : α) (t : PositiveTemperature)
+    (v : PositiveVolume) (hv : minVolume m < v.V) (hp : 0 < pressure m t.T v.V) :
+    0 < compressibilityFactor m t.T v.V :=
+  compressibilityFactor_pos_of_pressure_pos m t.T_pos hv hp
+
+/-- The pressure-volume product equals the thermal scale multiplied by Z. -/
+theorem pressure_mul_volume_of_thermalState (m : α) (s : ThermalState) (v : PositiveVolume)
+    (hR : gasConstant m = s.R) (hv : minVolume m < v.V) :
+    pressure m s.T v.V * v.V = compressibilityFactor m s.T v.V * (s.R * s.T) := by
+  rw [pressure_mul_volume m s.T_pos hv, hR]
+
+/-- Unit compressibility factor characterizes the ideal law for a matching fluid state. -/
+theorem compressibilityFactor_eq_one_iff_of_fluidState (m : α) (s : FluidState)
+    (hR : gasConstant m = s.R) (hv : minVolume m < s.V) :
+    compressibilityFactor m s.T s.V = 1 ↔ pressure m s.T s.V * s.V = s.R * s.T := by
+  rw [compressibilityFactor_eq_one_iff m s.T_pos hv, hR]
+
+/-- Unit compressibility factor gives the ideal pressure at the supplied fluid state. -/
+theorem pressure_eq_ideal_of_fluidState_unit_compressibility (m : α) (s : FluidState)
+    (hR : gasConstant m = s.R) (hv : minVolume m < s.V)
+    (hZ : compressibilityFactor m s.T s.V = 1) :
+    pressure m s.T s.V = s.R * s.T / s.V := by
+  rw [pressure_eq_ideal_of_compressibility_eq_one m s.T_pos hv hZ, hR]
+
+/-- An isochoric tangent through the origin gives zero internal pressure. -/
+theorem internalPressure_eq_zero_of_fluidState_linear (m : α) (s : FluidState)
+    {slope : ℝ} (hv : minVolume m < s.V)
+    (h : HasDerivAt (fun t => pressure m t s.V) slope s.T)
+    (hlin : pressure m s.T s.V = slope * s.T) :
+    internalPressure m s.T s.V = 0 :=
+  internalPressure_eq_zero_of_linear_in_temp m s.T_pos hv h hlin
+
+open Chemlib.Foundations.Units in
+/-- Recover pressure from dimensioned temperature and molar volume at unit Z. -/
+theorem pressure_eq_ideal_of_quantities (m : α) (t : Quantity (base .temperature))
+    (v : Quantity MolarVolume) (ht : 0 < t.value) (hv : minVolume m < v.value)
+    (hZ : compressibilityFactor m t.value v.value = 1) :
+    pressure m t.value v.value = EquationOfState.gasConstant m * t.value / v.value :=
+  pressure_eq_ideal_of_compressibility_eq_one m ht hv hZ
 
 end
 
