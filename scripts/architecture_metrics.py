@@ -246,7 +246,7 @@ def measure():
             "instance_count": len(instances[cls]),
             "modules_with_instances": len(set(instances[cls])),
             "generic_theorems_with_class_binder": len(generic[cls]),
-            "domain_consumer_modules": len(consumers - definitions[cls]),
+            "domain_consumer_modules": len(consumers - api_mods),
         }
         metrics[key] = len(modules)
         all_modules.update(modules)

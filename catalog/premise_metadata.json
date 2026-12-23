@@ -1079,7 +1079,7 @@
       "domain": "Foundations",
       "extends": [
         "ThermalState",
-        "PositiveVolume\n\n/-- A thermal state with positive concentration. -/\nstructure SolutionState extends ThermalState"
+        "PositiveVolume"
       ],
       "field_names": [],
       "file": "Chemlib/Foundations/Premises.lean",

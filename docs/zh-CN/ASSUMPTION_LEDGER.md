@@ -116,10 +116,7 @@
 | [`Chemlib.Foundations.PerronFrobenius.ModelAssumptions`](../../Chemlib/Foundations/PerronFrobenius.lean#L566) | `nonnegative`, `positive_power` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Foundations/PerronFrobenius.lean#L588) |
 | [`Chemlib.Foundations.Premises.BoltzmannConstant`](../../Chemlib/Foundations/Premises.lean#L59) | `kB`, `kB_pos` | — | 0 | [`boltzmannConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L85) |
 | [`Chemlib.Foundations.Premises.FaradayConstant`](../../Chemlib/Foundations/Premises.lean#L65) | `F`, `F_pos` | — | 0 | [`faradayConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L88) |
-| [`Chemlib.Foundations.Premises.FluidState`](../../Chemlib/Foundations/Premises.lean#L128) | — | `ThermalState`, `PositiveVolume
-
-/-- A thermal state with positive concentration. -/
-structure SolutionState extends ThermalState` | 6 | [`fluidState_nonempty`](../../Chemlib/Foundations/Premises.lean#L148) |
+| [`Chemlib.Foundations.Premises.FluidState`](../../Chemlib/Foundations/Premises.lean#L128) | — | `ThermalState`, `PositiveVolume` | 6 | [`fluidState_nonempty`](../../Chemlib/Foundations/Premises.lean#L148) |
 | [`Chemlib.Foundations.Premises.GasConstant`](../../Chemlib/Foundations/Premises.lean#L53) | `R`, `R_pos` | — | 0 | [`gasConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L82) |
 | [`Chemlib.Foundations.Premises.PlanckConstant`](../../Chemlib/Foundations/Premises.lean#L71) | `h`, `h_pos` | — | 0 | [`planckConstant_nonempty`](../../Chemlib/Foundations/Premises.lean#L91) |
 | [`Chemlib.Foundations.Premises.PositiveActivity`](../../Chemlib/Foundations/Premises.lean#L122) | `a`, `a_pos` | — | 0 | [`positiveActivity_nonempty`](../../Chemlib/Foundations/Premises.lean#L145) |
