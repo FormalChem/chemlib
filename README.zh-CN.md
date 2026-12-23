@@ -40,7 +40,7 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 -- 每个状态方程都继承通用压缩因子定律。
 example {α : Type*} [EquationOfState α] (m : α) (t : PositiveTemperature)
-    (v : PositiveVolume) (hv : minVolume m < v.V)
+    (v : PositiveVolume) (hv : EquationOfState.minVolume m < v.V)
     (hp : 0 < EquationOfState.pressure m t.T v.V) :
     0 < compressibilityFactor m t.T v.V :=
   compressibilityFactor_pos_of_positivePressure m t v hv hp
@@ -48,7 +48,7 @@ example {α : Type*} [EquationOfState α] (m : α) (t : PositiveTemperature)
 -- 每个吸附等温线都继承通用覆盖度界。
 example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
     AdsorptionIsotherm.coverage m q.P ∈ Set.Icc (0 : ℝ) 1 :=
-  coverage_mem_Icc_of_positivePressure q
+  coverage_mem_Icc_of_positivePressure m q
 ```
 
 ## 库概览

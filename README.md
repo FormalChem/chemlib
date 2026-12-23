@@ -42,7 +42,7 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 -- Every equation of state inherits the generic compressibility laws.
 example {α : Type*} [EquationOfState α] (m : α) (t : PositiveTemperature)
-    (v : PositiveVolume) (hv : minVolume m < v.V)
+    (v : PositiveVolume) (hv : EquationOfState.minVolume m < v.V)
     (hp : 0 < EquationOfState.pressure m t.T v.V) :
     0 < compressibilityFactor m t.T v.V :=
   compressibilityFactor_pos_of_positivePressure m t v hv hp
@@ -50,7 +50,7 @@ example {α : Type*} [EquationOfState α] (m : α) (t : PositiveTemperature)
 -- Every adsorption isotherm inherits the generic coverage bounds.
 example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
     AdsorptionIsotherm.coverage m q.P ∈ Set.Icc (0 : ℝ) 1 :=
-  coverage_mem_Icc_of_positivePressure q
+  coverage_mem_Icc_of_positivePressure m q
 ```
 
 ## Library overview
