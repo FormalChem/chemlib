@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Reaction networks and stoichiometric subspaces
@@ -255,6 +256,29 @@ def IsMinimalActiveEmbeddedClass (σ : Finset S) (L : (N.embeddedNetwork σ).Lin
   N.IsActiveEmbeddedClass σ L ∧ ∃ a : N.EmbeddedComplex σ,
     (N.embeddedNetwork σ).linkageClassOf a = L ∧ ∀ b : N.EmbeddedComplex σ,
       N.IsActiveEmbeddedVertex σ b → b.val ≤ a.val → b = a
+
+open Chemlib.Foundations.Units
+
+/-- A labeled loop contributes no net species change at any extent. -/
+@[chemlib_simp] theorem rxnVec_of_loop {r : R} (h : N.target r = N.source r) :
+    N.rxnVec r = 0 := by
+  ext i
+  simp [rxnVec, h]
+
+/-- Distinct complexes make a zero column equivalent to a loop. -/
+theorem rxnVec_eq_zero_iff (hd : N.HasDistinctComplexes) (r : R) :
+    N.rxnVec r = 0 ↔ N.target r = N.source r := by
+  refine ⟨fun h => hd ?_, N.rxnVec_of_loop⟩
+  funext i
+  have hi := congrFun h i
+  simpa [rxnVec, sub_eq_zero] using hi
+
+/-- A single extent contributes signed amounts in the same units as the extent. -/
+@[chemlib_simp] theorem extentChange_value (r : R) (i : S) (ξ : Quantity (base .amount)) :
+    (N.rxnVec r i • ξ).value =
+      (N.complexVec (N.target r) i : ℝ) * ξ.value -
+        (N.complexVec (N.source r) i : ℝ) * ξ.value := by
+  rw [Quantity.smul_value, rxnVec, sub_mul]
 
 end ReactionNetwork
 end

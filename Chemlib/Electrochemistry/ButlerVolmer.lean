@@ -11,6 +11,8 @@ import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.StoichiometricSystemInterface
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Butler–Volmer current and overpotential
@@ -292,6 +294,37 @@ theorem bv_ratio_of_barrier_gap {α β : Type*} [ActivatedRateLaw α] [Activated
   change selectivityRatio a c rt = _
   rw [selectivityRatio_eq_exp a c hrt, hk, div_self (prefactor_pos c).ne', one_mul,
     neg_sub, hg, div_mul_eq_mul_div]
+
+open Chemlib.Foundations
+
+/-- A single electrode step converts current to molar extent rate by Faraday's law.
+The resulting source is the unit reaction column scaled by the signed turnover. -/
+theorem bv_species_source {M S : Type*} [StoichiometricSystem M S Unit] (m : M)
+    (s : ThermalState) (f : FaradayConstant) (i₀ α η : ℝ) {n : ℝ} (hn : 0 < n) :
+    let i := bvCurrent i₀ α (n * f.F / (s.R * s.T)) η
+    (n * f.F) • StoichiometricSystem.change m (fun _ : Unit => i / (n * f.F)) =
+      i • StoichiometricSystem.change m (fun _ : Unit => 1) := by
+  intro i
+  rw [← StoichiometricSystem.change_smul, ← StoichiometricSystem.change_smul]
+  congr 1
+  funext r
+  simp [mul_div_cancel₀ _ (mul_pos hn f.F_pos).ne']
+
+/-- With nonzero exchange current and voltage scale, the branch ratio alone fixes
+the current zero, even without bounds on the transfer coefficient. -/
+theorem bvCurrent_zero_iff_of_pos {i₀ f : ℝ} (hi : 0 < i₀) (hf : 0 < f) (α η : ℝ) :
+    bvCurrent i₀ α f η = 0 ↔ η = 0 := by
+  rw [bvCurrent, sub_eq_zero, ← div_eq_one_iff_eq (bvReverse_pos hi α f η).ne',
+    bv_ratio, div_self hi.ne', one_mul, Real.exp_eq_one_iff, mul_eq_zero,
+    or_iff_right hf.ne']
+
+open Units
+
+/-- The product of molar charge and overpotential is a molar energy. -/
+@[chemlib_simp] theorem bvBias_value (n : ℝ) (F : Quantity MolarCharge)
+    (η : Quantity ElectricPotential) :
+    (Quantity.cast (e := MolarEnergy) (by dim_eq) ((n • F) * η)).value =
+      n * F.value * η.value := rfl
 
 end
 end Chemlib.Electrochemistry

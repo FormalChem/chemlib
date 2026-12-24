@@ -16,6 +16,8 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
+import Chemlib.Foundations.StoichiometricSystemInterface
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # The Haldane relation for reversible enzyme kinetics
@@ -424,6 +426,41 @@ open Chemlib.Foundations.Premises
     {Vf Vr Ks Kp : ℝ} (hf : 0 < Vf) (hr : 0 < Vr) (hs : 0 < Ks) (hp : 0 < Kp) :
     reversibleRate Vf Vr Ks Kp s.c p.c = 0 ↔ p.c / s.c = equilibriumRatio Vf Vr Ks Kp :=
   rate_eq_zero_iff_product_ratio hf hr hs hp s.c_pos p.c_pos
+
+open Chemlib.Foundations Units
+
+/-- The bound complex also carries one substrate equivalent. Its inclusion makes the
+sum of substrate, product and bound complex invariant along the full mechanism. -/
+theorem enzymeNetwork_substrate_conserved (k : Chemlib.Kinetics.Rates (Fin 4))
+    (x : ℝ → Fin 4 → ℝ)
+    (hx : ∀ t i, HasDerivAt (fun s => x s i) (enzymeNetwork.massActionVF k (x t) i) t)
+    (t t₀ : ℝ) :
+    x t spS + x t spP + x t spES = x t₀ spS + x t₀ spP + x t₀ spES := by
+  let w : Fin 4 → ℝ := ![1, 1, 0, 1]
+  have hw : w ∈ Stoichiometry.conservationSubspace
+      (Stoichiometry.castReal (Chemlib.Kinetics.StoichiometryBridge.netStoichMatrix
+        enzymeNetwork)) := by
+    rw [Stoichiometry.mem_conservationSubspace_iff]
+    intro r
+    rw [Chemlib.Kinetics.StoichiometryBridge.castReal_netStoichMatrix_col_eq_rxnVec]
+    fin_cases r <;> norm_num [w, dotProduct, Fin.sum_univ_four, enzymeNetwork,
+      Chemlib.Kinetics.ReactionNetwork.rxnVec]
+  let v := fun u r => k r * Chemlib.Kinetics.monomial
+    (enzymeNetwork.complexVec (enzymeNetwork.source r)) (x u)
+  have h := StoichiometricSystem.conservation_on_trajectory
+    (StoichiometricSystem.KineticStoich.mk enzymeNetwork) hw x v (by
+      intro u i
+      unfold v
+      rw [StoichiometricSystem.change_massAction]
+      exact hx u i) t t₀
+  simpa [dotProduct, w, Fin.sum_univ_four, add_assoc] using h
+
+/-- Saturation divides each directional velocity by a concentration scale,
+so the specificity constant is a frequency. -/
+@[chemlib_simp] theorem specificity_value (V : Quantity ReactionRate)
+    (K : Quantity Concentration) :
+    (Quantity.cast (e := Frequency) (by dim_eq) (V / K)).value =
+      specificity V.value K.value := rfl
 
 end
 

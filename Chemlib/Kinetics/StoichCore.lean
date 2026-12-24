@@ -9,6 +9,9 @@ import Chemlib.Thermodynamics.ChemicalPotential
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Chemlib.Foundations.StoichiometricSystemInterface
+import Chemlib.Kinetics.ReversibleInterface
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Stoichiometry and reversible mass action
@@ -192,6 +195,48 @@ theorem stoichCore_witness :
     norm_num [stoichPotential, intStoich, net, Fin.sum_univ_two]
   · funext i
     simp [OpenStoichiometry.vectorField, blockFlux, PositiveKinetics.netFlux, he]
+
+open Chemlib.Foundations StoichiometricSystem
+
+/-- Every conserved weight of the internal block annihilates the reversible velocity. -/
+theorem reversibleMassAction_conserved (x : S → ℝ) {w : S → ℝ}
+    (hw : w ∈ Stoichiometry.conservationSubspace (Stoichiometry.castReal
+      (Thermodynamics.StoichiometryBridge.openInternalMatrix (toOpenStoich N)))) :
+    dotProduct w ((toOpenStoich N).vectorField (reversibleMassActionKinetics N kf kr hkf hkr)
+      x) = 0 :=
+  StoichiometricSystem.conserved (InternalOpenStoich.mk (toOpenStoich N)) hw
+    ((reversibleMassActionKinetics N kf kr hkf hkr).netFlux x)
+
+/-- Evaluating a positive mechanism at a reaction label gives reversible branches. -/
+instance channelInterface {X J : Type*} :
+    ReversibleInterface (PositiveKinetics X J) (J × (X → ℝ)) where
+  domain K := {p | p.2 ∈ K.domain}
+  fwd K p := K.forward p.1 p.2
+  rev K p := K.reverse p.1 p.2
+  affinity K p := Real.log (K.forward p.1 p.2 / K.reverse p.1 p.2)
+  fwd_pos K p h := K.forward_pos p.2 h p.1
+  rev_pos K p h := K.reverse_pos p.2 h p.1
+  ratio K p h := (Real.exp_log (div_pos (K.forward_pos p.2 h p.1)
+    (K.reverse_pos p.2 h p.1))).symm
+
+/-- The normalized net rate is determined by the activity quotient and the rate ratio. -/
+theorem relative_flux_eq {x : S → ℝ} (hx : IsPos x) (r : R) :
+    let K := reversibleMassActionKinetics N kf kr hkf hkr
+    K.netFlux x r / K.forward r x = 1 - (kf r / kr r / N.channelQuotient x r)⁻¹ := by
+  intro K
+  have h := ReversibleInterface.relativeNetFlux_eq K (r, x) hx
+  rw [Real.exp_neg, ← ReversibleInterface.ratio K (r, x) hx] at h
+  change K.netFlux x r / K.forward r x = 1 - (K.forward r x / K.reverse r x)⁻¹ at h
+  rw [h, reversibleMassAction_flux_ratio N kf kr hkf hkr hx, div_eq_mul_inv (kf r / kr r)]
+  rfl
+
+open Units
+
+/-- A molar flux accumulated over a time interval has concentration units. -/
+@[chemlib_simp] theorem channelIncrement_value (f b : Quantity ReactionRate)
+    (dt : Quantity (base .time)) :
+    (Quantity.cast (e := Concentration) (by dim_eq) ((f - b) * dt)).value =
+      (f.value - b.value) * dt.value := rfl
 
 end
 end Chemlib.Kinetics.StoichCore

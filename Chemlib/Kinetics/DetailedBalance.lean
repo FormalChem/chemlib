@@ -6,6 +6,8 @@ Authors: FormalChem Contributors
 import Chemlib.Kinetics.EquilibriumFromKinetics
 import Chemlib.Dynamics.DetailedBalance
 import Mathlib.LinearAlgebra.Matrix.Dual
+import Chemlib.Foundations.StoichiometricSystemInterface
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Detailed balance for reversible mass-action networks
@@ -438,6 +440,31 @@ theorem triangle_consistent : ∃ x, Balanced triangle (triangleRates 6 (by norm
 theorem triangle_inconsistent : ¬ ∃ x, Balanced triangle (triangleRates 5 (by norm_num)) x := by
   rw [exists_balanced_iff_productCycle, triangle_product_iff]
   norm_num [triangleRates]
+
+open Chemlib.Foundations StoichiometricSystem
+
+/-- Every conserved weight of the directed mechanism annihilates its paired velocity. -/
+theorem velocity_conserved {w : S → ℝ}
+    (hw : w ∈ Stoichiometry.conservationSubspace
+      (Stoichiometry.castReal (StoichiometryBridge.netStoichMatrix (directedChannels N))))
+    (x : S → ℝ) : dotProduct w (velocity N k x) = 0 := by
+  rw [velocity_eq_massActionVF, ← change_massAction]
+  exact StoichiometricSystem.conserved (KineticStoich.mk (directedChannels N)) hw _
+
+/-- Detailed balance cancels every channel before the species projection. -/
+@[chemlib_simp] theorem Balanced.velocity_eq_zero {x : S → ℝ} (h : Balanced N k x) :
+    velocity N k x = 0 := by
+  rw [velocity, funext h.2, sub_self, map_zero]
+
+open Units QuantityBridge
+
+omit [Fintype R] [DecidableEq R] in
+/-- The log constant compares frequencies measured in a common system of units. -/
+theorem logConstant_in_units (u : UnitSystems.UnitScale) (r : R) :
+    logConstant k r = Real.log
+      (UnitSystems.toUnits u (⟨(k r).kf⟩ : Quantity Frequency) /
+        UnitSystems.toUnits u (⟨(k r).kr⟩ : Quantity Frequency)) :=
+  congrArg Real.log (equilibriumConstant_in_units (k r) u)
 
 end
 end Chemlib.Kinetics.DetailedBalance

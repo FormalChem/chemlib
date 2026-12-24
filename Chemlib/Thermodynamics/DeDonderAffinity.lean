@@ -6,6 +6,9 @@ Authors: FormalChem Contributors
 import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.ChemicalEquilibrium
 import Chemlib.Thermodynamics.EntropyProduction
+import Chemlib.Foundations.StoichiometricSystemInterface
+import Chemlib.Kinetics.ReversibleInterface
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # De Donder affinity and entropy production of chemical reactions
@@ -251,6 +254,34 @@ theorem affinity_zero_iff_quotient_of_thermalState (s : Chemlib.Foundations.Prem
     affinity ν (activityPotential μ0 a s.R s.T) = 0 ↔
       reactionQuotient a ν = equilibriumConstant (standardReactionGibbs ν μ0) s.R s.T :=
   affinity_zero_iff_quotient ν μ0 a ha s.R_pos s.T_pos
+
+open Chemlib.Foundations Chemlib.Kinetics
+
+/-- For a stoichiometric cycle the affinity sum weighted by the extents vanishes. -/
+theorem cycle_production_zero {M : Type*} [StoichiometricSystem M ι ρ] (m : M)
+    (μ : ι → ℝ) (v : ρ → ℝ) (T : ℝ) (hv : StoichiometricSystem.change m v = 0) :
+    networkProduction
+      (networkAffinity (Stoichiometry.castReal (StoichiometricSystem.ν m)) μ) v T = 0 := by
+  rw [StoichiometricSystem.balance] at hv
+  rw [networkProduction, networkAffinity_eq_neg_transpose, neg_dotProduct]
+  have h := StoichiometricSystem.cycle_enthalpy_zero m μ hv
+  change ((Stoichiometry.castReal (StoichiometricSystem.ν m))ᵀ *ᵥ μ) ⬝ᵥ v = 0 at h
+  rw [h, neg_zero, zero_div]
+
+/-- Multiplying dimensionless affinity by RT supplies all local balance premises. -/
+theorem reversible_model {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
+    (hx : x ∈ ReversibleInterface.domain m) (s : Premises.ThermalState) :
+    ModelAssumptions (s.R * s.T * ReversibleInterface.affinity m x) s.R s.T
+      (ReversibleInterface.fwd m x) (ReversibleInterface.rev m x) :=
+  ⟨s.R_pos, s.T_pos, ReversibleInterface.fwd_pos m x hx, ReversibleInterface.rev_pos m x hx,
+    by rw [ReversibleInterface.affinity_eq_log_ratio m x hx]⟩
+
+open Units
+
+/-- An affinity times an extent rate gives chemical power. -/
+@[chemlib_simp] theorem chemicalPower_value (A : Quantity MolarEnergy)
+    (v : Quantity (base .amount - base .time)) :
+    (Quantity.cast (e := Power) (by dim_eq) (A * v)).value = A.value * v.value := rfl
 
 end
 

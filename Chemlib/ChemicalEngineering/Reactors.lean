@@ -9,6 +9,9 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Chemlib.Foundations.StoichiometricSystemInterface
+import Chemlib.Kinetics.ReversibleInterface
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Ideal reactor space times and Semenov steady states
@@ -426,6 +429,37 @@ theorem FirstOrderStep.tauPFR_half_pos (m : FirstOrderStep) (gas : GasConstant)
     (t : PositiveTemperature) : 0 < tauPFRFirstOrder (molarRate m gas t) (1 / 2) := by
   rw [m.tauPFR_half]
   exact halfLife_pos m (mul_pos gas.R_pos t.T_pos)
+
+open Chemlib.Foundations StoichiometricSystem Chemlib.Kinetics
+
+/-- Parallel volumetric rates scaled by tank volume give the two outlet product flows. -/
+theorem parallel_cstr_outlet (feed V desired other : ℝ) :
+    ![feed, 0, 0] + V • StoichiometricSystem.change ReactorStoich.parallel ![desired, other] =
+      ![feed - (V * desired + V * other), V * desired, V * other] := by
+  rw [← StoichiometricSystem.change_smul, parallel_outlet]
+  have hv : V • ![desired, other] = ![V * desired, V * other] := by
+    funext i
+    fin_cases i <;> rfl
+  rw [hv, ConversionSelectivity.parallel_outlet_from_extents]
+
+/-- Net consumption in a steady stirred tank requires positive outlet affinity.
+Factoring the rate shows the dependence of space time on the reverse branch. -/
+theorem reversible_cstr_spaceTime {M : Type*} [ReversibleInterface M ℝ]
+    (m : M) {Q V Cin Cout : ℝ} (hx : Cout ∈ ReversibleInterface.domain m)
+    (h : IsSteadyCSTRBalance Q V Cin Cout (ReversibleInterface.netFlux m)) :
+    0 < ReversibleInterface.affinity m Cout ∧
+      V / Q = (Cin - Cout) / (ReversibleInterface.rev m Cout *
+        (Real.exp (ReversibleInterface.affinity m Cout) - 1)) := by
+  refine ⟨(ReversibleInterface.netFlux_pos_iff m Cout hx).mp h.rate_pos, ?_⟩
+  rw [cstr_spaceTime_eq_tauCSTR h, tauCSTR, ReversibleInterface.netFlux_eq m Cout hx]
+
+open Units
+
+/-- Dividing the concentration drop by the outlet volumetric rate gives a time. -/
+@[chemlib_simp] theorem tauCSTR_value (r : ℝ → Quantity ReactionRate)
+    (Cin Cout : Quantity Concentration) :
+    (Quantity.cast (e := base .time) (by dim_eq) ((Cin - Cout) / r Cout.value)).value =
+      tauCSTR (fun c => (r c).value) Cout.value Cin.value := rfl
 
 end
 

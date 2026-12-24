@@ -8,6 +8,8 @@ import Chemlib.Meta.SimpSets
 import Chemlib.Kinetics.ReversibleFirstOrder
 import Chemlib.Kinetics.MassAction
 import Chemlib.Thermodynamics.ChemicalPotential
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Equilibrium constants from reversible elementary kinetics
@@ -218,6 +220,43 @@ theorem standardGibbs_neg_iff (s : Chemlib.Foundations.Premises.ThermalState) (k
     standardGibbs s.R s.T (equilibriumConstant k) < 0 ↔ k.kr < k.kf := by
   have h := (gibbs_sign_trichotomy k s.R_pos s.T_pos).1
   exact (h.1.trans h.2).symm
+
+open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
+
+/-- Equal-order forward and reverse frequencies give a unit-independent equilibrium ratio. -/
+theorem equilibriumConstant_in_units (k : RatePair)
+    (u : Chemlib.Foundations.UnitSystems.UnitScale) :
+    equilibriumConstant k =
+      Chemlib.Foundations.UnitSystems.toUnits u (⟨k.kf⟩ : Quantity Frequency) /
+        Chemlib.Foundations.UnitSystems.toUnits u (⟨k.kr⟩ : Quantity Frequency) :=
+  sameDimRatio_in_units u (⟨k.kf⟩ : Quantity Frequency) ⟨k.kr⟩
+
+/-- Positive standard activities make the logarithmic equilibrium criterion unambiguous. -/
+theorem log_quotient_eq_iff_balance (k : RatePair) (α β : S → ℕ) {c : S → ℝ}
+    (hc : IsPos c) :
+    Real.log (ChemicalPotential.reactionQuotientNatRatio c β α) =
+      Real.log (equilibriumConstant k) ↔ k.kf * monomial α c = k.kr * monomial β c := by
+  rw [detailed_balance_iff_quotient k α β hc]
+  exact Real.log_injOn_pos.eq_iff (div_pos (monomial_pos β hc) (monomial_pos α hc))
+    (constant_pos k)
+
+open Chemlib.Foundations
+
+/-- If each kinetic standard Gibbs energy is a sum of formation potentials, then
+the log equilibrium constants cancel around every real stoichiometric cycle. -/
+theorem cycle_logConstant_zero {A : Type*} [StoichiometricSystem A S M] (a : A)
+    (k : M → RatePair) (s : Premises.ThermalState) (μ : S → ℝ)
+    (hg : ∀ r, standardGibbs s.R s.T (equilibriumConstant (k r)) =
+      dotProduct (fun i => (StoichiometricSystem.ν a i r : ℝ)) μ)
+    (v : M → ℝ) (hv : StoichiometricSystem.change a v = 0) :
+    dotProduct (fun r => Real.log (equilibriumConstant (k r))) v = 0 := by
+  rw [StoichiometricSystem.balance] at hv
+  have h := StoichiometricSystem.cycle_enthalpy_zero a μ hv
+  rw [← funext hg] at h
+  change dotProduct ((-(s.R * s.T)) •
+    (fun r => Real.log (equilibriumConstant (k r)))) v = 0 at h
+  rw [smul_dotProduct, smul_eq_mul] at h
+  exact (mul_eq_zero.mp h).resolve_left (neg_ne_zero.mpr (mul_pos s.R_pos s.T_pos).ne')
 
 end
 end Chemlib.Kinetics.EquilibriumFromKinetics

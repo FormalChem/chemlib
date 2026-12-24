@@ -7,6 +7,9 @@ import Chemlib.Foundations.MotzkinTransposition
 import Chemlib.Kinetics.DetailedBalance
 import Chemlib.Kinetics.MassAction
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Chemlib.Foundations.StoichiometricSystemInterface
+import Chemlib.Kinetics.ReversibleInterface
+import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Ideal-solution pathway thermodynamics
@@ -291,6 +294,42 @@ theorem mdf_weighted_bound (A : J → I → ℝ) (g0 : J → ℝ) {rt : ℝ} (hr
   simp only [hstep, Finset.sum_neg_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
     netConversion_energy]
   exact neg_le_neg (add_le_add_right (mul_le_mul_of_nonneg_left hmin hrt) _)
+
+open Chemlib.Foundations
+
+omit [Nonempty J] in
+/-- Consistent formation energies give zero total Gibbs change on any closed pathway. -/
+theorem pathway_cycle_gibbs {M : Type*} [StoichiometricSystem M I J] (m : M)
+    (μ₀ c : I → ℝ) (rt : ℝ) (v : J → ℝ) (hv : StoichiometricSystem.change m v = 0) :
+    let a := fun j i => (StoichiometricSystem.ν m i j : ℝ)
+    (∑ j, v j * gibbs (a j) (μ₀ ⬝ᵥ a j) rt c) = 0 := by
+  intro a
+  rw [StoichiometricSystem.balance] at hv
+  have h := StoichiometricSystem.cycle_enthalpy_zero m (μ₀ + rt • (Real.log ∘ c)) hv
+  rw [dotProduct_comm] at h
+  refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_) h
+  rw [gibbs_eq_potential, dotProduct_comm (μ₀ + _)]
+
+omit [Nonempty J] in
+/-- For a family of reversible steps the positive branches exclude off-equilibrium stalls. -/
+theorem pathway_dissipation_iff {M X : Type*} [ReversibleInterface M X]
+    (m : J → M) (x : X) (hx : ∀ j, x ∈ ReversibleInterface.domain (m j)) :
+    dissipation (fun j => ReversibleInterface.netFlux (m j) x)
+      (fun j => -ReversibleInterface.affinity (m j) x) = 0 ↔
+        ∀ j, ReversibleInterface.affinity (m j) x = 0 := by
+  simp only [dissipation, neg_neg]
+  rw [Finset.sum_eq_zero_iff_of_nonneg
+    (fun j _ => ReversibleInterface.dissipation_nonneg (m j) x (hx j))]
+  simp only [Finset.mem_univ, forall_const,
+    fun j => ReversibleInterface.dissipation_eq_zero_iff (m j) x (hx j)]
+
+open Units
+
+/-- Each pathway contribution has units of power per volume. -/
+@[chemlib_simp] theorem dissipationDensity_value (v : Quantity ReactionRate)
+    (g : Quantity MolarEnergy) :
+    (Quantity.cast (e := Power - Volume) (by dim_eq) (v * -g)).value =
+      v.value * -g.value := rfl
 
 end
 
