@@ -13,15 +13,18 @@ Callister and Rethwisch, *Materials Science and Engineering: An Introduction*,
 
 ## ModelAssumptions
 
-1. The concentration is spatially differentiable. The prescribed scalar diffusivity and
-   each gradient component are differentiable at the point of interest.
-2. Isotropic Fick flux and local conservation describe a continuum without sources. The
-   diffusivity may vary in space independently of concentration.
-3. The product rule applies in any finite Cartesian dimension. The Gaussian solution uses
-   the whole line at positive times. The steady slab has positive thickness and diffusivity
-   with prescribed face values. Arrhenius diffusion fixes the prefactor, barrier and gas constant.
-4. A source term changes the balance. An anisotropic medium generally requires a tensor.
-5. The divergence product rule itself requires only spatial differentiability at the point.
+- **Premise structure**: The concentration is spatially differentiable. The prescribed scalar
+  diffusivity and each gradient component are differentiable at the point of interest.
+- **Physical idealizations**: Isotropic Fick flux and local conservation describe a continuum
+  without sources. The diffusivity may vary in space independently of concentration.
+- **Validity regime**: The product rule applies in any finite Cartesian dimension. The Gaussian
+  solution uses the whole line at positive times. The steady slab has positive thickness and
+  diffusivity with prescribed face values. Arrhenius diffusion fixes the prefactor, barrier and
+  gas constant.
+- **Failure modes**: A source term changes the balance. An anisotropic medium generally requires
+  a tensor.
+- **Independent scope**: The divergence product rule itself requires only spatial
+  differentiability at the point.
 -/
 @[expose] public section
 namespace Chemlib.MaterialsAndSolidState.SolidStateDiffusion

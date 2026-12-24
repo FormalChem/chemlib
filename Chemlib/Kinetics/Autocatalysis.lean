@@ -21,17 +21,21 @@ chapter 5 (1998).
 
 ## ModelAssumptions
 
-1. The closed batch rate constant and total concentration are positive. In scaled flow coordinates
-   the gain and loss are positive and the squared gain exceeds three times the loss.
-2. The batch uses second-order kinetics. The flow model assumes perfect mixing and quasistatic
-   variation of feed, excluding thermal feedback and finite sweep-rate effects.
-3. The open interval from extinction to ignition has three equilibria. The two outer branches
-   attract and the middle branch repels. The folds bound an interval of width four times
-   the cube of the fold radius.
-4. The two folds coalesce when the squared gain equals three times the loss. At four times
-   the loss, extinction reaches zero feed. Larger gains put extinction below zero feed.
-5. The closed batch solution and its inflection at half conversion are independent of the feed.
-   The cubic fold factorizations remain valid when the extinction feed is nonpositive.
+- **Premise structure**: The closed batch rate constant and total concentration are positive. In
+  scaled flow coordinates the gain and loss are positive and the squared gain exceeds three
+  times the loss.
+- **Physical idealizations**: The batch uses second-order kinetics. The flow model assumes
+  perfect mixing and quasistatic variation of feed, excluding thermal feedback and finite
+  sweep-rate effects.
+- **Validity regime**: The open interval from extinction to ignition has three equilibria. The
+  two outer branches attract and the middle branch repels. The folds bound an interval of width
+  four times the cube of the fold radius.
+- **Failure modes**: The two folds coalesce when the squared gain equals three times the loss.
+  At four times the loss, extinction reaches zero feed. Larger gains put extinction below zero
+  feed.
+- **Independent scope**: The closed batch solution and its inflection at half conversion are
+  independent of the feed. The cubic fold factorizations remain valid when the extinction feed
+  is nonpositive.
 -/
 @[expose] public section
 noncomputable section

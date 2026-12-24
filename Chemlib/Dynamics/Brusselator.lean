@@ -18,11 +18,15 @@ dissipative systems II*, Journal of Chemical Physics 48 (1968), 1695–1700.
 
 ## ModelAssumptions
 
-1. Positive parameters A and B fix the feed in the homogeneous rate equations.
-2. Concentrations evolve without diffusion or spatial gradients.
-3. The stability criterion applies to the linearized flow near the positive steady state.
-4. At the threshold the eigenvalues are imaginary. Nonlinear stability requires further analysis.
-5. The trace and determinant formulas hold algebraically for arbitrary real parameters.
+- **Premise structure**: Positive parameters A and B fix the feed in the homogeneous rate
+  equations.
+- **Physical idealizations**: Concentrations evolve without diffusion or spatial gradients.
+- **Validity regime**: The stability criterion applies to the linearized flow near the positive
+  steady state.
+- **Failure modes**: At the threshold the eigenvalues are imaginary. Nonlinear stability requires
+  further analysis.
+- **Independent scope**: The trace and determinant formulas hold algebraically for arbitrary real
+  parameters.
 -/
 @[expose] public section
 namespace Chemlib.Dynamics.Brusselator

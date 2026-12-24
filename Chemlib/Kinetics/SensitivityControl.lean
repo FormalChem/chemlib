@@ -14,16 +14,19 @@ Reference: R. Heinrich and S. Schuster, *The Regulation of Cellular Systems*
 
 ## ModelAssumptions
 
-1. The reduced stoichiometric matrix acts on a finite set of reactions. Reference enzyme
-   levels and concentrations are positive, with nonzero fluxes and zero net production.
-2. Each enzyme scales its specific rate multiplicatively. The specific rates have a strict
-   derivative at the reference state and the reduced linearization is asymptotically stable.
-3. The dimensionless control coefficients describe infinitesimal relative perturbations on the
-   local branch. No finite range of perturbations is assumed.
-4. A singular reduced Jacobian can prevent local inversion. A zero reference flux prevents
-   normalization of its response.
-5. Scaling every enzyme by a common factor scales every rate at fixed concentrations,
-   independently of stability. The two-enzyme example has a reversible step and a drain.
+- **Premise structure**: The reduced stoichiometric matrix acts on a finite set of reactions.
+  Reference enzyme levels and concentrations are positive, with nonzero fluxes and zero net
+  production.
+- **Physical idealizations**: Each enzyme scales its specific rate multiplicatively. The
+  specific rates have a strict derivative at the reference state and the reduced linearization
+  is asymptotically stable.
+- **Validity regime**: The dimensionless control coefficients describe infinitesimal relative
+  perturbations on the local branch. No finite range of perturbations is assumed.
+- **Failure modes**: A singular reduced Jacobian can prevent local inversion. A zero reference
+  flux prevents normalization of its response.
+- **Independent scope**: Scaling every enzyme by a common factor scales every rate at fixed
+  concentrations, independently of stability. The two-enzyme example has a reversible step and
+  a drain.
 -/
 @[expose] public section
 noncomputable section

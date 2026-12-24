@@ -16,6 +16,21 @@ At fixed particle number the first law annihilates tangent vectors to the equili
 manifold. The Legendre transform exchanges entropy and temperature in this differential.
 The gas example uses dimensionless units with heat capacity and gas constant both one,
 entropy reference fixed by S = log T + log V, and strictly positive T and V.
+
+## ModelAssumptions
+
+- **Premise structure**: `Equilibrium` is a smooth field on a manifold `M` with smooth `U`, `S`,
+  `V`, `T`, `P` whose pulled-back contact form `dU - T dS + P dV` vanishes everywhere.
+- **Physical idealizations**: Fixed particle number closes the first law on the equilibrium
+  manifold; the ideal gas sets heat capacity and gas constant both one, `S = log T + log V`,
+  and strictly positive `T` and `V`.
+- **Validity regime**: The Helmholtz differential `dF = -S dT - P dV` holds at every point of
+  `M`; the entropy-volume and temperature-volume charts and the Legendre inverse require
+  positive volume, and the latter also positive temperature.
+- **Failure modes**: Without the contact condition the Legendre transform would not exchange
+  `S` for `T`; a nonpositive volume or temperature lies outside the physical chart.
+- **Independent scope**: `helmholtz_differential` uses only smoothness and the contact
+  condition, while `idealGas_law` holds on all of `Plane` for the exponential definitions.
 -/
 @[expose] public section
 noncomputable section

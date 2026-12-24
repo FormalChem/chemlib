@@ -25,13 +25,17 @@ Only local branch regularity is used; stability and global uniqueness are unnece
 
 ## ModelAssumptions
 
-1. `Pathway` supplies a linear balance map, kinetics and a state response. `ModelAssumptions`
-   normalizes state and kinetics at unity, requires both derivatives there, local steady balance
-   and injectivity of the balance map composed with the elasticity map.
-2. Activities scale individual rates multiplicatively along a differentiable steady branch.
-3. Control coefficients describe infinitesimal changes in dimensionless activities near one.
-4. A singular reduced Jacobian can leave multiple state responses to the same perturbation.
-5. `massAction_balance` rewrites the scaled mass-action vector field without branch regularity.
+- **Premise structure**: `Pathway` supplies a linear balance map, kinetics and a state response.
+  `ModelAssumptions` normalizes state and kinetics at unity, requires both derivatives there,
+  local steady balance and injectivity of the balance map composed with the elasticity map.
+- **Physical idealizations**: Activities scale individual rates multiplicatively along a
+  differentiable steady branch.
+- **Validity regime**: Control coefficients describe infinitesimal changes in dimensionless
+  activities near one.
+- **Failure modes**: A singular reduced Jacobian can leave multiple state responses to the same
+  perturbation.
+- **Independent scope**: `massAction_balance` rewrites the scaled mass-action vector field
+  without branch regularity.
 -/
 @[expose] public section
 namespace Chemlib.Biochemistry.MetabolicControlAnalysis
