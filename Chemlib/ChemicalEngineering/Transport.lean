@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Analysis.Calculus.LHopital
@@ -579,5 +580,25 @@ theorem etaSlab_arrhenius_pos (state : Chemlib.Foundations.Premises.ThermalState
     {A D L : ℝ} (Ea : ℝ) (hA : 0 < A) (hD : 0 < D) (hL : 0 < L) :
     0 < etaSlab (L * Real.sqrt (A * Real.exp (-Ea / (state.R * state.T)) / D)) :=
   etaSlab_pos (mul_pos hL (Real.sqrt_pos.mpr (div_pos (mul_pos hA (Real.exp_pos _)) hD)))
+
+open Chemlib.Foundations.Units DimensionalTransport
+
+/-- Slab consumption per exposed area, corrected for internal diffusion. -/
+noncomputable def slabUptake (D : Quantity Diffusivity) (k : Quantity Frequency)
+    (L : Quantity (base .length)) (cs : Quantity Concentration) : Quantity MolarFlux :=
+  etaSlab (L.value * Real.sqrt (k.value / D.value)) •
+    Quantity.cast (by dim_eq) (L * (k * cs))
+
+/-- The effectiveness theorem identifies the uptake with the integrated reaction rate. -/
+theorem slabUptake_eq_integral {D : Quantity Diffusivity} {k : Quantity Frequency}
+    {L : Quantity (base .length)} {cs : Quantity Concentration} {c : ℝ → ℝ}
+    (h : IsSlabReactionDiffusion D.value k.value L.value cs.value c) :
+    (slabUptake D k L cs).value = ∫ x in (0 : ℝ)..L.value, k.value * c x := by
+  rw [slabUptake, Quantity.smul_value, Quantity.cast_value, Quantity.mul_value,
+    Quantity.mul_value, ← slabEffectiveness_eq_etaSlab h]
+  have := h.L_pos
+  have := h.k_pos
+  have := h.cs_pos
+  field_simp
 
 end Chemlib.ChemicalEngineering.Transport

@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.NernstPlanck
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -373,6 +374,35 @@ theorem current_lt_limiting_of_positive_surface (f : FaradayConstant)
     ((le_limiting_iff_surface_nonneg hn f.F_pos hD hδ bulk.c_pos).mp surface.c_pos.le)
     (fun h => surface.c_pos.ne'
       ((eq_limiting_iff_surface_zero hn f.F_pos hD hδ bulk.c_pos).mpr h))
+
+open Chemlib.Foundations.Units DimensionalTransport
+
+/-- A stagnant layer at any prescribed surface concentration realizes the steady model. -/
+theorem affineDiffusionLayer (hD : 0 < D) (hδ : 0 < δ) (hcb : 0 < cb) (cs k : ℝ) :
+    DiffusionLayer D δ cs cb k (FickDiffusion.affineConcentration δ cs cb)
+      (fun _ => FickDiffusion.slabFlux D δ (cs - cb)) := by
+  have h := FickDiffusion.affineSolution (a := cs) (b := cb) hD hδ
+  refine ⟨hD, hδ, hcb, h.left_value, h.right_value, h.concentration_continuous,
+    h.flux_continuous, ?_, h.steady⟩
+  intro x hx
+  obtain ⟨g, hg, hJ⟩ := h.fick x hx
+  exact ⟨g, hg, by rw [migration_vanishes _ _ _ _ hD, hJ]⟩
+
+/-- Multiplying the inward molar flux by molar charge gives current per area. -/
+def filmCurrentDensity (n : ℝ) (f : Quantity MolarCharge) (D : Quantity Diffusivity)
+    (δ : Quantity (base .length)) (surface bulk : Quantity Concentration) :
+    Quantity (base .current - Area) :=
+  Quantity.cast (by dim_eq) ((n • f) * FickDiffusion.boundaryFlux D δ bulk surface)
+
+/-- The dimensional current has the sign convention of the consuming electrode. -/
+@[chemlib_simp] theorem filmCurrentDensity_value (n : ℝ) (f : Quantity MolarCharge)
+    (D : Quantity Diffusivity) (δ : Quantity (base .length))
+    (surface bulk : Quantity Concentration) :
+    (filmCurrentDensity n f D δ surface bulk).value =
+      current n f.value D.value δ.value surface.value bulk.value := by
+  rw [filmCurrentDensity, Quantity.cast_value, Quantity.mul_value, Quantity.smul_value,
+    FickDiffusion.boundaryFlux_value, FickDiffusion.slabFlux_eval, current, massTransfer]
+  ring
 
 end
 end Chemlib.Electrochemistry.LimitingCurrent

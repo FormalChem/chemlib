@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+import Chemlib.Foundations.Units
+import Chemlib.Meta.DimEq
 import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 import Chemlib.QuantumChemistry.PerturbationSeries
@@ -216,6 +219,36 @@ open Chemlib.Foundations.Premises
     strength B (k.kB * temp.T) d hi j / strength B (k.kB * temp.T) d lo j =
       (d j)^2 * linePosition B j.val / ((d lo)^2 * linePosition B lo.val) :=
   (branch_ratio hb (mul_pos k.kB_pos temp.T_pos) d lo j hi hl hu dl dj).2.2
+
+open Chemlib.Structure.PointGroupOperations Chemlib.Structure.PointGroupRepresentation
+open RepresentationSelection
+open scoped TensorProduct
+
+/-- A zero dipole character sum suppresses the line even for adjacent rotor levels. -/
+theorem strength_eq_zero_of_char_sum_zero {G : Subgroup O3} [Fintype G]
+    {V W : Type*} [AddCommGroup V] [AddCommGroup W] [Module ℝ V] [Module ℝ W]
+    [FiniteDimensional ℝ V] [FiniteDimensional ℝ W]
+    {ρ : Representation ℝ G V} {σ : Representation ℝ G W}
+    (h : ∑ g : G, σ.character g * ((g⁻¹).val.val.trace * ρ.character g⁻¹) = 0)
+    (T : ((cartesianRepReal G).tprod ρ).IntertwiningMap σ)
+    (x : Vec3) (v : V) (readout : W →ₗ[ℝ] ℝ) (B kT : ℝ)
+    (d : Fin N → ℝ) (i j : Fin N) (hd : dipole d i j = readout (T (x ⊗ₜ[ℝ] v))) :
+    strength B kT d i j = 0 := by
+  rw [dipole_transition_forbidden_of_char_sum_zero h T] at hd
+  simp [strength, hd]
+
+open Chemlib.Foundations.Units
+
+/-- The permanent dipole times the electric field gives the first-order Stark energy. -/
+def firstOrderEnergy (s : Sector N) (μ : Quantity (Charge + base .length))
+    (field : Quantity (ElectricPotential - base .length)) : Quantity Energy :=
+  Quantity.cast (by dim_eq) (-(μ * field) * (⟨s.diagonal⟩ : Quantity Dimensionless))
+
+/-- The linear term of the energy jet is the dimensional Stark shift. -/
+theorem firstOrderEnergy_eq {μ : Quantity (Charge + base .length)}
+    {field : Quantity (ElectricPotential - base .length)}
+    (j : EnergyJet s μ.value field.value α l q) : (firstOrderEnergy s μ field).value = l :=
+  (firstOrder_diagonal j).symm
 
 end
 end Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection

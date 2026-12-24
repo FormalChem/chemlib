@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+import Chemlib.Foundations.Units
+import Chemlib.Meta.DimEq
 import Chemlib.QuantumChemistry.SpinHalf
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -380,5 +383,50 @@ theorem spinHalf_ladderBasis_witness :
   have hb : lowering X Y (rung (lowering X Y) b.highest 1) = 0 := b.bottom_killed
   rw [hz, hb, b.top_killed]
   norm_num [rung]
+
+open Chemlib.Structure.PointGroupOperations Chemlib.Structure.PointGroupRepresentation
+open Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+open Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+
+/-- An inversion-symmetric linear coupling from a polar vector to angular momentum vanishes. -/
+theorem polar_to_axial_eq_zero {G : Subgroup O3} (ι : CentralInvolution G)
+    (hi : ι.inv.val.val = inversion)
+    (T : (cartesianRepReal G).IntertwiningMap (axialRep G)) : T = 0 := by
+  apply Representation.IntertwiningMap.ext
+  apply LinearMap.ext
+  intro x
+  have h : T (cartesianRepReal G ι.inv x) = axialRep G ι.inv (T x) :=
+    T.isIntertwining _ _ ι.inv x
+  rw [show cartesianRepReal G ι.inv x = -x from cartesian_isOddState ι hi x,
+    map_neg, axialRep_inversion hi] at h
+  change T x = 0
+  funext i
+  have hi : -(T x i) = T x i := congrFun h i
+  change T x i = 0
+  linarith
+
+/-- A ladder embedded in a reducible space retains its own Casimir eigenvalue. -/
+theorem casimir_on_embedded_ladder {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [AddCommGroup W] [Module ℂ W] {X Y Z : Module.End ℂ V} {X' Y' Z' : Module.End ℂ W}
+    (h : Cartesian X Y Z) {n : ℕ} (b : LadderBasis X Y Z n) (f : V →ₗ[ℂ] W)
+    (hx : ∀ v, X' (f v) = f (X v)) (hy : ∀ v, Y' (f v) = f (Y v))
+    (hz : ∀ v, Z' (f v) = f (Z v)) (v : V) :
+    casimir X' Y' Z' (f v) = (((n : ℂ) / 2) * (n / 2 + 1)) • f v := by
+  have he : casimir X' Y' Z' (f v) = f (casimir X Y Z v) := by
+    simp only [casimir, sq, LinearMap.add_apply, mul_apply_eq_comp, hx, hy, hz, map_add]
+  rw [he, casimir_scalar h b, LinearMap.smul_apply, one_apply_eq_self, map_smul]
+
+open Chemlib.Foundations.Units
+
+/-- Restore angular momentum units to the real projection quantum number. -/
+noncomputable def projectionAction (m : ℝ) : Quantity Action :=
+  Quantity.cast (by dim_eq) (planckConstant * (⟨m / (2 * Real.pi)⟩ : Quantity Dimensionless))
+
+/-- Two successive rungs differ in projection by one reduced Planck constant. -/
+@[chemlib_simp] theorem projectionAction_step (m : ℝ) :
+    (projectionAction m - projectionAction (m - 1)).value =
+      planckConstant.value / (2 * Real.pi) := by
+  simp only [projectionAction, Quantity.sub_value, Quantity.cast_value, Quantity.mul_value]
+  ring
 
 end Chemlib.QuantumChemistry.AngularMomentum

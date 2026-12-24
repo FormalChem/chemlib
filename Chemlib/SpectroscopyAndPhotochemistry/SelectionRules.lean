@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Structure.PointGroupRepresentation
+import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.BilinearForm.Hom
 import Mathlib.LinearAlgebra.Prod
@@ -412,5 +414,37 @@ theorem morse_bound_sum_lt_dissoc {ωe xe : ℝ} (hω : 0 < ωe) (hx : 0 < xe) (
   positivity
 
 end Morse
+
+open Chemlib.Structure.PointGroupOperations Chemlib.Structure.PointGroupRepresentation
+open scoped Matrix
+
+/-- In a centrosymmetric point group the polar representation has no even component. -/
+@[chemlib_simp] theorem cartesian_projG_eq_zero {G : Subgroup O3} (I : CentralInvolution G)
+    (hi : I.inv.val.val = inversion) (x : Vec3) : projG I (cartesianRepReal G) x = 0 := by
+  have h : cartesianRepReal G I.inv x = -x := by
+    change I.inv.val.val *ᵥ x = -x
+    rw [hi, inversion, Matrix.neg_mulVec, Matrix.one_mulVec]
+  rw [projG_apply, h, add_neg_cancel, smul_zero]
+
+/-- The axial representation has no odd component under the same inversion. -/
+@[chemlib_simp] theorem axial_projU_eq_zero {G : Subgroup O3} (I : CentralInvolution G)
+    (hi : I.inv.val.val = inversion) (x : Vec3) : projU I (axialRep G) x = 0 := by
+  rw [projU_apply, axialRep_inversion hi, sub_self, smul_zero]
+
+open Chemlib.Foundations.Units DimensionalSpectroscopy
+
+/-- Convert a Morse spacing expressed in wavenumbers to energy. -/
+def morseTransitionEnergy (speed : Quantity Velocity) (ωe : Quantity Wavenumber)
+    (xe v : ℝ) : Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    (planckConstant * speed * (⟨morseSpacing ωe.value xe v⟩ : Quantity Wavenumber))
+
+/-- Anharmonicity reduces the energy spacing by a factor linear in the lower level. -/
+@[chemlib_simp] theorem morseTransitionEnergy_value (speed : Quantity Velocity)
+    (ωe : Quantity Wavenumber) (xe v : ℝ) :
+    (morseTransitionEnergy speed ωe xe v).value =
+      planckConstant.value * speed.value * (ωe.value * (1 - 2 * xe * (v + 1))) := by
+  rw [morseTransitionEnergy, morseSpacing_eq]
+  rfl
 
 end Chemlib.SpectroscopyAndPhotochemistry.SelectionRules

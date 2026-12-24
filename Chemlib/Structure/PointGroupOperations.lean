@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Mathlib.RepresentationTheory.Basic
+import Chemlib.Foundations.Units
+import Chemlib.Meta.DimEq
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.GroupTheory.Index
@@ -375,5 +378,46 @@ theorem cartesianAction_sites {V L : Type*} [Fintype V] (G : SimpleGraph V) (lab
     ∃ σ : AutomorphismActions.graphAut G, ∀ v, label (σ.val v) = label v ∧
       cartesianAction (pointGroup G label position) Q (position v) = position (σ.val v) :=
   Q.property
+
+/-- An axial vector transforms by the Cartesian matrix times its determinant. -/
+def axialRep (G : Subgroup O3) : Representation ℝ G Vec3 where
+  toFun Q := Q.val.val.det • Q.val.val.toLin'
+  map_one' := by
+    change (1 : Mat3).det • (1 : Mat3).toLin' = _
+    rw [det_one, one_smul, toLin'_one]
+    rfl
+  map_mul' Q T := by
+    apply LinearMap.ext
+    intro x
+    change (Q.val.val * T.val.val).det • ((Q.val.val * T.val.val) *ᵥ x) =
+      Q.val.val.det • (Q.val.val *ᵥ (T.val.val.det • (T.val.val *ᵥ x)))
+    rw [det_mul, mulVec_smul, mulVec_mulVec, smul_smul]
+
+/-- Proper rotations act identically on polar and axial vectors. -/
+theorem axialRep_of_proper {G : Subgroup O3} {Q : G} (h : Q ∈ properRotations G) (x : Vec3) :
+    axialRep G Q x = cartesianAction G Q x := by
+  change Q.val.val.det • (Q.val.val *ᵥ x) = Q.val.val *ᵥ x
+  rw [(mem_properRotations Q).mp h, one_smul]
+
+/-- Inversion fixes every axial vector. -/
+@[chemlib_simp] theorem axialRep_inversion {G : Subgroup O3} {Q : G}
+    (h : Q.val.val = inversion) (x : Vec3) : axialRep G Q x = x := by
+  change Q.val.val.det • (Q.val.val *ᵥ x) = x
+  rw [h, det_inversion, inversion, neg_mulVec, one_mulVec, neg_one_smul, neg_neg]
+
+open Chemlib.Foundations.Units
+
+/-- Squared separation of two sites with coordinates in the same length unit. -/
+def squaredSeparation (unit : Quantity (base .length)) (x y : Vec3) : Quantity Area :=
+  ((x - y) ⬝ᵥ (x - y)) • Quantity.cast (by dim_eq) (unit * unit)
+
+/-- Every point-group operation preserves the physical squared separation. -/
+theorem squaredSeparation_invariant (G : Subgroup O3) (Q : G)
+    (unit : Quantity (base .length)) (x y : Vec3) :
+    squaredSeparation unit (cartesianAction G Q x) (cartesianAction G Q y) =
+      squaredSeparation unit x y := by
+  have h : cartesianAction G Q x - cartesianAction G Q y = cartesianAction G Q (x - y) :=
+    (mulVec_sub Q.val.val x y).symm
+  rw [squaredSeparation, h, cartesianAction_dot, squaredSeparation]
 
 end Chemlib.Structure.PointGroupOperations

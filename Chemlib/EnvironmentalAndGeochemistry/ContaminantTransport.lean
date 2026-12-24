@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.LinearTransportInterface
 import Chemlib.Foundations.Premises
 import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 import Chemlib.ChemicalEngineering.FickDiffusion
@@ -405,6 +406,36 @@ theorem stepSolution_half_at_arrival (inlet : PositiveConcentration) {D L v θ �
     (hD : 0 < D) (hL : 0 < L) (hv : 0 < v) (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     stepSolution inlet.c v D (retardation θ ρ K) L (arrivalTime L v θ ρ K) = inlet.c / 2 :=
   stepSolution_at_arrival inlet.c D inlet.c_pos hD hL hv hθ hρ hK
+
+open Chemlib.Foundations.LinearTransportLaw Chemlib.Foundations.Units
+
+/-- The sorption delay is dimensionless when the partition coefficient is volume per mass. -/
+def storageFactor (θ : Quantity Dimensionless) (ρ : Quantity Density)
+    (K : Quantity (Volume - base .mass)) : Quantity Dimensionless :=
+  Quantity.one + Quantity.cast (by dim_eq) (ρ / θ * K)
+
+/-- The storage ratio is the retardation multiplying the time derivative. -/
+@[chemlib_simp] theorem storageFactor_value (θ : Quantity Dimensionless) (ρ : Quantity Density)
+    (K : Quantity (Volume - base .mass)) :
+    (storageFactor θ ρ K).value = retardation θ.value ρ.value K.value := rfl
+
+/-- At fixed concentration profile, changing only the hydraulic head affects advection. -/
+theorem aqueousFlux_head_increment (a : DarcyColumn) {θ : ℝ} (hθ : 0 < θ)
+    (D h Δh : ℝ) (c : ℝ → ℝ) (x : ℝ) :
+    aqueousFlux θ (J a (h + Δh)) D c x - aqueousFlux θ (J a h) D c x =
+      J a Δh * c x := by
+  rw [flux_add, aqueousFlux, aqueousFlux, seepageVelocity, seepageVelocity]
+  field_simp
+  ring
+
+/-- Head increases cannot reduce solute flux at a point of nonnegative concentration. -/
+theorem aqueousFlux_mono_head (a : DarcyColumn) {θ : ℝ} (hθ : 0 < θ)
+    (D : ℝ) (c : ℝ → ℝ) (x : ℝ) (hc : 0 ≤ c x) :
+    Monotone (fun h => aqueousFlux θ (J a h) D c x) := by
+  intro h h' hh
+  exact mul_le_mul_of_nonneg_left
+    (add_le_add_left (mul_le_mul_of_nonneg_right
+      (div_le_div_of_nonneg_right (flux_mono a hh) hθ.le) hc) _) hθ.le
 
 end
 

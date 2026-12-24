@@ -365,6 +365,25 @@ theorem pressureDrivenSeepage_gt_discharge (θ : Quantity Dimensionless)
 
 end PressureDrivenFlow
 
+open Chemlib.Foundations.Units
+
+/-- The head loss needed to sustain a prescribed specific discharge. -/
+def requiredHead (K q : Quantity Velocity) (d : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq) (q * d / K)
+
+/-- The dimensional head loss agrees with the layer resistance formula. -/
+@[chemlib_simp] theorem requiredHead_value (K q : Quantity Velocity)
+    (d : Quantity (base .length)) :
+    (requiredHead K q d).value = headDrop K.value d.value q.value := rfl
+
+/-- Applying the required head restores the prescribed discharge at any outlet head. -/
+theorem columnDischarge_requiredHead {K : Quantity Velocity} (q : Quantity Velocity)
+    {d : Quantity (base .length)} (hK : K.value ≠ 0) (hd : d.value ≠ 0) (outlet : ℝ) :
+    columnDischarge K.value (outlet + (requiredHead K q d).value) outlet d.value = q.value := by
+  rw [columnDischarge, add_sub_cancel_left, requiredHead_value, headDrop]
+  field_simp
+
 end
 
 end Chemlib.EnvironmentalAndGeochemistry.DarcyFlow

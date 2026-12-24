@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.LinearTransportInterface
+import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Probability.Distributions.Poisson.Basic
@@ -226,5 +229,32 @@ theorem arrheniusPlot_slope (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (x : ℝ) :
   simpa using (((hasDerivAt_id x).const_mul (E / R)).const_sub (Real.log (diffusivity d a ν)))
 
 end Temperature
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.LinearTransportLaw
+open Chemlib.Foundations.Units Chemlib.ChemicalEngineering.DimensionalTransport
+
+/-- Mean squared hop length times hop frequency gives area per time after normalization. -/
+def hopDiffusivity (d : ℕ) (a : Quantity (base .length)) (rate : Quantity Frequency) :
+    Quantity Diffusivity :=
+  Quantity.cast (by dim_eq) (a.pow 2 * rate / (⟨2 * d⟩ : Quantity Dimensionless))
+
+/-- The dimensional coefficient is the Einstein diffusivity of the jump process. -/
+@[chemlib_simp] theorem hopDiffusivity_value (d : ℕ) (a : Quantity (base .length))
+    (rate : Quantity Frequency) :
+    (hopDiffusivity d a rate).value = diffusivity d a.value rate.value := rfl
+
+/-- The activated random walk sets the conductance along a uniform surface strip. -/
+def surfaceStrip (state : ThermalState) {d : ℕ} {a ν ℓ : ℝ} (E : ℝ)
+    (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (hℓ : 0 < ℓ) : FickSlab :=
+  ⟨activatedDiffusivity d a ν E state.R state.T, ℓ, activated_pos hd ha hν, hℓ⟩
+
+/-- At fixed temperature the surface flux increases strictly with the density drop. -/
+theorem surfaceFlux_strictMono (state : ThermalState) {d : ℕ} {a ν ℓ : ℝ} (E : ℝ)
+    (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (hℓ : 0 < ℓ) :
+    StrictMono (Chemlib.ChemicalEngineering.FickDiffusion.slabFlux
+      (activatedDiffusivity d a ν E state.R state.T) ℓ) :=
+  strictMono_of_pos (surfaceStrip state E hd ha hν hℓ)
+    (div_pos (activated_pos hd ha hν) hℓ)
+
 end
 end Chemlib.SurfaceAndCatalysis.SurfaceDiffusion

@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.ChemicalEngineering.Transport
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
@@ -325,5 +326,28 @@ theorem steadyFlux_of_thermalState (state : ThermalState) {u mu0 x L a b : ℝ}
     (h : IsDiluteMobilityTransport u state.R state.T L a b mu0 c J) (hx : x ∈ Icc 0 L) :
     J x = u * state.R * state.T * (a - b) / L :=
   steadyFlux_eq (modelAssumptions_of_diluteMobilityTransport h) hx
+
+open Chemlib.Foundations.Units DimensionalTransport
+
+/-- The signed diffusive flux computed from the two boundary concentrations. -/
+noncomputable def boundaryFlux (D : Quantity Diffusivity) (L : Quantity (base .length))
+    (left right : Quantity Concentration) : Quantity MolarFlux :=
+  Quantity.cast (by dim_eq) ((D / L) * (left - right))
+
+/-- The dimensional flux agrees with the derivative of the affine profile. -/
+@[chemlib_simp] theorem boundaryFlux_value (D : Quantity Diffusivity)
+    (L : Quantity (base .length)) (left right : Quantity Concentration) :
+    (boundaryFlux D L left right).value =
+      slabFlux D.value L.value (left.value - right.value) := by
+  rw [slabFlux_eval]
+  exact div_mul_eq_mul_div _ _ _
+
+/-- The same dimensional reading applies throughout any steady slab. -/
+theorem steadyFlux_eq_boundaryFlux {D : Quantity Diffusivity} {L : Quantity (base .length)}
+    {left right : Quantity Concentration} {c J : ℝ → ℝ}
+    (h : ModelAssumptions D.value L.value left.value right.value c J)
+    {x : ℝ} (hx : x ∈ Icc 0 L.value) :
+    J x = (boundaryFlux D L left right).value := by
+  rw [boundaryFlux_value, slabFlux_eval, steadyFlux_eq h hx]
 
 end Chemlib.ChemicalEngineering.FickDiffusion

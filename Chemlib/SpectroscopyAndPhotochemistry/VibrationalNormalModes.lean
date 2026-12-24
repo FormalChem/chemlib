@@ -3,6 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Structure.PointGroupRepresentation
+import Chemlib.Foundations.Units
+import Chemlib.Meta.DimEq
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Mathlib.Algebra.Order.Star.Real
@@ -52,11 +55,8 @@ excludes anharmonicity, Coriolis coupling and higher-order mode mixing.
 - **Regime-independent results**: The rigid velocity space is a linear image independent of the
   force constants.
 -/
-
 namespace Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
-
 noncomputable section
-
 open Matrix Module
 open scoped Matrix BigOperators
 /-- Three Cartesian components of a spatial vector. -/
@@ -270,7 +270,6 @@ theorem normalBasis_mass_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   rw [weighted_dot hm, weight_normalBasis, weight_normalBasis, dotProduct_comm]
   simpa only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] using
     (orthonormal_iff_ite.mp (weightedHessian_isHermitian m hF).eigenvectorBasis.orthonormal j k)
-
 theorem normalBasis_force_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (j k : ι) :
     normalBasis hm hF j ⬝ᵥ (F *ᵥ normalBasis hm hF k) =
@@ -279,7 +278,6 @@ theorem normalBasis_force_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     smul_eq_mul]
 /-- Synthesize a physical displacement or velocity from its modal components. -/
 def fromModes (b : Basis ι ℝ (ι → ℝ)) (Q : ι → ℝ) : ι → ℝ := ∑ k, Q k • b k
-
 private theorem quadratic_in_modes (A : Matrix ι ι ℝ) (b : Basis ι ℝ (ι → ℝ))
     (d Q : ι → ℝ) (h : ∀ j k, b j ⬝ᵥ (A *ᵥ b k) = d k * (if j = k then 1 else 0)) :
     fromModes b Q ⬝ᵥ (A *ᵥ fromModes b Q) = ∑ k, d k * Q k ^ 2 := by
@@ -290,7 +288,6 @@ private theorem quadratic_in_modes (A : Matrix ι ι ℝ) (b : Basis ι ℝ (ι 
   simp only [smul_dotProduct, dotProduct_sum, mulVec_smul, dotProduct_smul, h, smul_eq_mul]
   simp [mul_ite, sq]
   ring
-
 theorem kinetic_energy_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (P : ι → ℝ) :
     let v := fromModes (normalBasis hm hF) P
@@ -299,7 +296,6 @@ theorem kinetic_energy_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   rw [quadratic_in_modes _ _ (fun _ => 1) P (fun j k => by
     simpa using normalBasis_mass_orthogonal hm hF j k)]
   simp
-
 theorem potential_energy_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (Q : ι → ℝ) :
     let x := fromModes (normalBasis hm hF) Q
@@ -336,9 +332,7 @@ structure ModelAssumptions (N : ℕ) where
 /-- Rigid translations and rotations are zero modes of the Cartesian Hessian. -/
 structure IsolatedMoleculeAssumptions (N : ℕ) extends ModelAssumptions N where
   rigid_zero : ∀ u ∈ rigidSubspace position, force *ᵥ u = 0
-
 namespace IsolatedMoleculeAssumptions
-
 variable (M : IsolatedMoleculeAssumptions N)
 /-- Symmetry annihilates the mixed force term in either order. -/
 theorem force_orthogonal_rigid (v : Cartesian N) {u : Cartesian N}
@@ -372,7 +366,6 @@ theorem mode_mem_vibrationalSubspace {v : Cartesian N} {l : ℝ} (hl : l ≠ 0)
   have h := M.force_orthogonal_rigid v hu
   rw [he, dotProduct_smul, smul_eq_mul] at h
   exact (mul_eq_zero.mp h).resolve_left hl
-
 end IsolatedMoleculeAssumptions
 /-- Restrict the harmonic form to actual vibrational displacements. Its basis
 has exactly the size computed by the two vibrational dimension theorems.
@@ -487,17 +480,14 @@ def translateConfig {N : ℕ} (t : Vec3) (x : Cartesian N) : Cartesian N :=
 /-- Apply a spatial `3 × 3` matrix `R` simultaneously to every nuclear site. -/
 def rotateConfig {N : ℕ} (R : Matrix (Fin 3) (Fin 3) ℝ) (x : Cartesian N) : Cartesian N :=
   fun ia => (R *ᵥ fun a => x (ia.1, a)) ia.2
-
 open Real in
 /-- Elementary right-handed rotation by angle `s` about the x-axis. -/
 def rotX (s : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![1, 0, 0; 0, cos s, -sin s; 0, sin s, cos s]
-
 open Real in
 /-- Elementary right-handed rotation by angle `s` about the y-axis. -/
 def rotY (s : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![cos s, 0, sin s; 0, 1, 0; -sin s, 0, cos s]
-
 open Real in
 /-- Elementary right-handed rotation by angle `s` about the z-axis. -/
 def rotZ (s : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -548,12 +538,9 @@ theorem elementaryRotations_mem_SO3 (s : ℝ) :
   all_goals linarith [Real.sin_sq_add_cos_sq s]
 
 section Symmetry
-
 variable {V : Cartesian N → ℝ} {g : Cartesian N → Cartesian N}
   {r : Fin N → Vec3} {F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ}
-
 open Filter Topology
-
 variable {U : Set (Cartesian N)}
 /-- Global symmetry restricts to any open neighborhood of the equilibrium. -/
 theorem IsEuclideanInvariantEquilibrium.toLocal (h : IsEuclideanInvariantEquilibrium V g r F)
@@ -612,6 +599,13 @@ theorem gradient_rotate_eq_zero_at_equilibrium (h : IsEuclideanInvariantEquilibr
     g (rotateConfig R (toCartesian r)) = 0 :=
   local_gradient_rotate (h.toLocal isOpen_univ (Set.mem_univ _)) hO hD (Set.mem_univ _)
 
+open Chemlib.Structure.PointGroupOperations Chemlib.Structure.PointGroupRepresentation in
+/-- Acting on each nucleus by a proper point-group operation preserves equilibrium. -/
+theorem gradient_cartesianRep_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
+    {G : Subgroup O3} (Q : G) (hq : Q ∈ properRotations G) :
+    g (toCartesian (fun i => cartesianRepReal G Q (r i))) = 0 :=
+  gradient_rotate_eq_zero_at_equilibrium h
+    ((Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp Q.val.property) ((mem_properRotations Q).mp hq)
 private theorem stationary_path (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
     {p : ℝ → Cartesian N} {v : Cartesian N} (hp : p 0 = toCartesian r)
     (hd : HasDerivAt p v 0) (hz : ∀ s, p s ∈ U → g (p s) = 0) : F *ᵥ v = 0 := by
@@ -780,6 +774,13 @@ theorem isEuclideanInvariantEquilibrium_witness :
 open Chemlib.Foundations.Premises
 /-- Energy spacing for a mode with squared angular frequency λ. -/
 def modeSpacing (p : PlanckConstant) (l : ℝ) : ℝ := p.h * Real.sqrt l / (2 * Real.pi)
+open Chemlib.Foundations.Units in
+/-- Restoring energy units from a nonnegative angular frequency gives the mode spacing. -/
+theorem modeSpacing_of_frequency (p : PlanckConstant) (ω : Quantity Frequency) (h : 0 ≤ ω.value) :
+    (Quantity.cast (by dim_eq) ((⟨p.h⟩ : Quantity Action) * ω) : Quantity Energy).value /
+      (2 * Real.pi) = modeSpacing p (ω.value ^ 2) := by
+  rw [modeSpacing, Real.sqrt_sq h]
+  rfl
 /-- A stable nonzero normal mode has positive spacing. -/
 theorem normalModeSpacing_pos (p : PlanckConstant) {m : ι → ℝ} (_hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (k : ι) (hl : 0 < normalEigenvalue m hF k) :
@@ -792,8 +793,6 @@ theorem modeSpacing_mul_two_pi (p : PlanckConstant) {l : ℝ} (_hl : 0 < l) :
   div_mul_cancel₀ _ (mul_pos two_pos Real.pi_pos).ne'
 
 end
-
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) :=
   ⟨⟨fun _ => 0, fun _ => 1, fun _ => one_pos, 1, Matrix.PosSemidef.one⟩⟩
-
 end Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
