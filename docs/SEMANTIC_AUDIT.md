@@ -84955,3 +84955,61 @@ watched_files:
 - lake-manifest.json
 - lean-toolchain
 ```
+
+### `SA-M5-W19-SymmetricMonoidalNetworks-v8` (Chemlib/Composition/SymmetricMonoidalNetworks.lean)
+
+```yaml
+record_id: SA-M5-W19-SymmetricMonoidalNetworks-v8
+entry_id: M5-W19-SymmetricMonoidalNetworks
+audit_kind: catalog_entry
+module: Chemlib/Composition/SymmetricMonoidalNetworks.lean
+audited_commit: 1b929defb6fc739020e1e32bdba07035a0dbcece
+scope: v0.27.1 SymmetricMonoidalNetworks definition-exposure dual-blind semantic audit
+review_date: '2026-12-24'
+derived_status: fresh
+supersedes: SA-M5-W19-SymmetricMonoidalNetworks-v7
+auditors:
+  claude_opus_5_6: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: codex
+  independent_of_author: true
+  review_commit: 1b929defb6fc739020e1e32bdba07035a0dbcece
+audited_declarations_count: 25
+audited_declarations:
+- Chemlib.Composition.SymmetricMonoidalNetworks.multiplication_assoc
+- Chemlib.Composition.SymmetricMonoidalNetworks.multiplication_left_unit
+- Chemlib.Composition.SymmetricMonoidalNetworks.multiplication_right_unit
+- Chemlib.Composition.SymmetricMonoidalNetworks.multiplication_comm
+- Chemlib.Composition.SymmetricMonoidalNetworks.comultiplication_assoc
+- Chemlib.Composition.SymmetricMonoidalNetworks.comultiplication_left_counit
+- Chemlib.Composition.SymmetricMonoidalNetworks.comultiplication_right_counit
+- Chemlib.Composition.SymmetricMonoidalNetworks.comultiplication_comm
+- Chemlib.Composition.SymmetricMonoidalNetworks.special
+- Chemlib.Composition.SymmetricMonoidalNetworks.frobenius_left
+- Chemlib.Composition.SymmetricMonoidalNetworks.frobenius_right
+- Chemlib.Composition.SymmetricMonoidalNetworks.ofNetwork_comp
+- Chemlib.Composition.SymmetricMonoidalNetworks.ofNetwork_identity
+- Chemlib.Composition.SymmetricMonoidalNetworks.ofNetwork_tensor
+- Chemlib.Composition.SymmetricMonoidalNetworks.pentagon
+- Chemlib.Composition.SymmetricMonoidalNetworks.triangle
+- Chemlib.Composition.SymmetricMonoidalNetworks.hexagon_forward
+- Chemlib.Composition.SymmetricMonoidalNetworks.hexagon_reverse
+- Chemlib.Composition.SymmetricMonoidalNetworks.symmetry
+- Chemlib.Composition.SymmetricMonoidalNetworks.multiplication_tensor
+- Chemlib.Composition.SymmetricMonoidalNetworks.comultiplication_tensor
+- Chemlib.Composition.SymmetricMonoidalNetworks.unit_tensor
+- Chemlib.Composition.SymmetricMonoidalNetworks.counit_tensor
+- Chemlib.Composition.SymmetricMonoidalNetworks.unit_empty
+- Chemlib.Composition.SymmetricMonoidalNetworks.counit_empty
+watched_files:
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Composition/SymmetricMonoidalNetworks.lean
+- Chemlib/Composition/SymmetricMonoidalNetworksCore.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- lake-manifest.json
+- lean-toolchain
+```

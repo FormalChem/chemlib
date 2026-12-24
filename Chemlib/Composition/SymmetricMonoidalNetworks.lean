@@ -16,7 +16,7 @@ Serial gluing and disjoint union give the category and tensor product on decorat
 Folding and copying ports give each object a special commutative Frobenius structure.
 -/
 
-public section
+@[expose] public section
 
 namespace Chemlib.Composition.SymmetricMonoidalNetworks
 
@@ -31,7 +31,8 @@ attribute [local instance] Network.finitePlace Network.finiteTransition
 
 variable {A B C D E : Type}
 
-private abbrev core (P T : Type) [Finite P] [Finite T] (st : Side → T → Complex P) :
+/-- The underlying reaction network with empty boundaries. -/
+abbrev core (P T : Type) [Finite P] [Finite T] (st : Side → T → Complex P) :
     Network Empty Empty := ⟨P, T, st, Function.Embedding.ofIsEmpty, Function.Embedding.ofIsEmpty⟩
 
 private abbrev Fixed (N M : Cospan A B) := Relabel N M id id
@@ -39,12 +40,17 @@ private abbrev Fixed (N M : Cospan A B) := Relabel N M id id
 private theorem sound {N M : Cospan A B} (e : Fixed N M) : arrow N = arrow M :=
   arrow_eq_iff.mpr ⟨e⟩
 
-private inductive Seam (f : B → A) (g : B → C) : A ⊕ C → A ⊕ C → Prop
+/-- The relation identifying the two images of each shared port. -/
+inductive Seam (f : B → A) (g : B → C) : A ⊕ C → A ⊕ C → Prop
+  /-- Identify the two images of a port. -/
   | port (b : B) : Seam f g (.inl (f b)) (.inr (g b))
 
-private abbrev PO (f : B → A) (g : B → C) := Quot (Seam f g)
-private abbrev left (f : B → A) (g : B → C) (a : A) : PO f g := Quot.mk _ (.inl a)
-private abbrev right (f : B → A) (g : B → C) (c : C) : PO f g := Quot.mk _ (.inr c)
+/-- The pushout of the two boundary maps. -/
+abbrev PO (f : B → A) (g : B → C) := Quot (Seam f g)
+/-- The left map into the pushout. -/
+abbrev left (f : B → A) (g : B → C) (a : A) : PO f g := Quot.mk _ (.inl a)
+/-- The right map into the pushout. -/
+abbrev right (f : B → A) (g : B → C) (c : C) : PO f g := Quot.mk _ (.inr c)
 private theorem seam (f : B → A) (g : B → C) (b : B) :
     left f g (f b) = right f g (g b) := Quot.sound (.port b)
 
@@ -52,20 +58,23 @@ private abbrev desc {f : B → A} {g : B → C} (l : A → D) (r : C → D)
     (agree : ∀ b, l (f b) = r (g b)) : PO f g → D :=
   Quot.lift (Sum.elim l r) (by rintro _ _ ⟨b⟩; exact agree b)
 
-private instance {f : B → A} {g : B → C} [Finite A] [Finite C] : Finite (PO f g) :=
+instance {f : B → A} {g : B → C} [Finite A] [Finite C] : Finite (PO f g) :=
   Finite.of_surjective (Quot.mk _) Quot.mk_surjective
 
-private abbrev merge {N : Cospan A B} {M : Cospan C D} (l : N.Place → E) (r : M.Place → E)
+/-- Transport both stoichiometries to a common place type. -/
+abbrev merge {N : Cospan A B} {M : Cospan C D} (l : N.Place → E) (r : M.Place → E)
     (s : Side) : N.Transition ⊕ M.Transition → Complex E :=
   Sum.elim (fun t => Finsupp.mapDomain l (N.stoich s t))
     (fun t => Finsupp.mapDomain r (M.stoich s t))
 
-private abbrev serial (N : Cospan A B) (M : Cospan B C) : Cospan A C :=
+/-- Compose cospans by identifying places along the shared boundary. -/
+abbrev serial (N : Cospan A B) (M : Cospan B C) : Cospan A C :=
   let l := left N.output M.input
   let r := right N.output M.input
   ⟨core _ _ (merge (N := N) (M := M) l r), l ∘ N.input, r ∘ M.output⟩
 
-private abbrev parallel (N : Cospan A B) (M : Cospan C D) : Cospan (A ⊕ C) (B ⊕ D) :=
+/-- Combine cospans by disjoint union of places and transitions. -/
+abbrev parallel (N : Cospan A B) (M : Cospan C D) : Cospan (A ⊕ C) (B ⊕ D) :=
   ⟨core _ _ (merge (N := N) (M := M) Sum.inl Sum.inr),
     Sum.map N.input M.input, Sum.map N.output M.output⟩
 
@@ -122,12 +131,12 @@ private def parallelIso {N N' : Cospan A B} {M M' : Cospan C D}
 /-- Serial composition on isomorphism classes of decorated cospans. -/
 def comp (f : Arrow A B) (g : Arrow B C) : Arrow A C :=
   Quotient.liftOn₂ f g (fun n m => arrow (serial n m))
-    (fun _ _ _ _ ⟨e⟩ ⟨k⟩ => sound (serialIso e k))
+    (by rintro _ _ _ _ ⟨e⟩ ⟨k⟩; exact sound (serialIso e k))
 
 /-- Parallel composition on isomorphism classes of decorated cospans. -/
 def ten (f : Arrow A B) (g : Arrow C D) : Arrow (A ⊕ C) (B ⊕ D) :=
   Quotient.liftOn₂ f g (fun n m => arrow (parallel n m))
-    (fun _ _ _ _ ⟨e⟩ ⟨k⟩ => sound (parallelIso e k))
+    (by rintro _ _ _ _ ⟨e⟩ ⟨k⟩; exact sound (parallelIso e k))
 
 /-- The class of a serial composite agrees with the embedded-port construction. -/
 private theorem embedded_comp (N : Network A B) (M : Network B C) :
@@ -390,12 +399,13 @@ instance monoidal : MonoidalCategory OpenNetCat where
     simp only [assoc_hom, left_hom, right_hom, whisker_fwd_l, whisker_fwd_r, forward_comp]
     apply fwd_ext; rintro ((x | x) | x) <;> first | rfl | exact x.elim
 
-private abbrev swap (X Y : OpenNetCat) : X ⊗ Y ≅ Y ⊗ X := equivIso (Equiv.sumComm _ _)
+/-- Exchange the two summands of a tensor product. -/
+abbrev swap (X Y : OpenNetCat) : X ⊗ Y ≅ Y ⊗ X := equivIso (Equiv.sumComm _ _)
 
-@[no_expose] instance symmetric : SymmetricCategory OpenNetCat where
+instance symmetric : SymmetricCategory OpenNetCat where
   braiding := swap
-  braiding_naturality_right X _ _ f := swap_natural (𝟙 X) f
-  braiding_naturality_left f Z := swap_natural f (𝟙 Z)
+  braiding_naturality_right X _ _ f := by exact swap_natural (𝟙 X) f
+  braiding_naturality_left f Z := by exact swap_natural f (𝟙 Z)
   hexagon_forward X Y Z := by
     simp only [swap, equivIso, assoc_hom, whisker_fwd_l, whisker_fwd_r, forward_comp]
     apply fwd_ext; rintro ((x | x) | x) <;> rfl
@@ -407,7 +417,8 @@ private abbrev swap (X Y : OpenNetCat) : X ⊗ Y ≅ Y ⊗ X := equivIso (Equiv.
       forward (X := Y ⊗ X) (Y := X ⊗ Y) (Equiv.sumComm Y X) = forward id
     rw [forward_comp]; apply fwd_ext; rintro (x | x) <;> rfl
 
-private abbrev fold (X : Type) : X ⊕ X → X := Sum.elim id id
+/-- Identify the two copies of each boundary port. -/
+abbrev fold (X : Type) : X ⊕ X → X := Sum.elim id id
 
 /-- Fold two copies of a boundary onto one. -/
 def multiplication (X : OpenNetCat) : X ⊗ X ⟶ X := forward (fold X)

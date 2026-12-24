@@ -17,7 +17,7 @@
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.27.0"
+rev = "v0.27.1"
 ```
 
 先用 `lake exe cache get` 获取预编译的 `mathlib` oleans。预编译的 `chemlib` 产物可通过
@@ -120,7 +120,7 @@ python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公�
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.27.0},
+  version = {0.27.1},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}

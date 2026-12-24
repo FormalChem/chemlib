@@ -1064,7 +1064,7 @@ entries:
     caveats_en:
     - Finite simple undirected graph with unit edge weights; connectivity and bipartiteness are explicit hypotheses where used, while multiple bond orders and heteroatom weights lie outside the model.
   M5-W19-SymmetricMonoidalNetworks:
-    record_id: SA-M5-W19-SymmetricMonoidalNetworks-v7
+    record_id: SA-M5-W19-SymmetricMonoidalNetworks-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.SymmetricMonoidalNetworks.pentagon
     reference: J. C. Baez and B. S. Pollard, A compositional framework for reaction networks, Rev. Math.

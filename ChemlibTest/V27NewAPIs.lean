@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 
 import Chemlib
+import Chemlib.Composition.SymmetricMonoidalNetworks
 
 /-! # Public chemistry APIs available through the root facade -/
 
@@ -72,5 +73,29 @@ example (s : ThermalState) (A : Quantity Frequency) (E : Quantity MolarEnergy)
     (ha : 0 < A.value) (hb : 0 < B.value) (hp : 0 < p.value) :
     0 < turnover s A E B H p :=
   (turnover_bounds s E H ha hb hp).1
+
+section
+
+open CategoryTheory Chemlib.Composition.SymmetricMonoidalNetworks
+open scoped MonoidalCategory
+
+variable {X Y Z W : OpenNetCat}
+
+example (N : Cospan X Y) (M : Cospan Y Z) :
+    ((arrow N : X ⟶ Y) ≫ (arrow M : Y ⟶ Z) : X ⟶ Z) = arrow (serial N M) := rfl
+
+example (N : Cospan X Y) (M : Cospan Z W) :
+    ((arrow N : X ⟶ Y) ⊗ₘ (arrow M : Z ⟶ W) : X ⊗ Z ⟶ Y ⊗ W) =
+      arrow (parallel N M) := rfl
+
+example (f : X → Y) : forward f = arrow (bare f id) := rfl
+example (f : X → Y) : backward f = arrow (bare id f) := rfl
+
+example : (α_ X Y Z).hom = forward (Equiv.sumAssoc X Y Z) := rfl
+example : (λ_ X).hom = forward (Equiv.emptySum Empty X) := rfl
+example : (ρ_ X).hom = forward (Equiv.sumEmpty X Empty) := rfl
+example : (β_ X Y).hom = forward (Equiv.sumComm X Y) := rfl
+
+end
 
 end ChemlibTest.V27NewAPIs
