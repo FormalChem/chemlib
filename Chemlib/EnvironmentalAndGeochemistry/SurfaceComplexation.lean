@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Electrochemistry.GouyChapman
 import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Amphoteric surface sites and diffuse-layer charge
@@ -375,6 +377,39 @@ theorem equilibrium_potential_charge_signs (ph : ℝ) :
   obtain ⟨hp, hz, hn⟩ := equilibriumPotential_signs s p ph
   obtain ⟨hp', hz', hn'⟩ := equilibriumCharge_signs s p ph
   exact ⟨hp.trans hp'.symm, hz.trans hz'.symm, hn.trans hn'.symm⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Surface charge per area obtained from the net charged-site fraction. -/
+def chargeDensity (h : PositiveActivity) : Quantity (Charge - Area) :=
+  let sites : Quantity (base .amount - Area) := ⟨s.total⟩
+  Quantity.cast (by dim_eq) (((⟨p.F⟩ : Quantity MolarCharge) * sites) *
+    (⟨alphaPlus s h.a - alphaMinus s h.a⟩ : Quantity Dimensionless))
+
+/-- The charge density has the same sign convention as the population balance. -/
+@[chemlib_simp] theorem chargeDensity_value (h : PositiveActivity) :
+    (chargeDensity s p h).value = chargeOfH s p h.a := rfl
+
+/-- A neutral surface selects the geometric mean of the site dissociation constants. -/
+theorem chargeDensity_zero_iff (h : PositiveActivity) :
+    chargeDensity s p h = 0 ↔ h.a = √(s.ka1 * s.ka2) := by
+  rw [← Quantity.value_injective.eq_iff, chargeDensity_value, Quantity.zero_value]
+  exact charge_zero_iff_h s p h.a_pos
+
+/-- Symmetric electrolyte built from a positive solution state and ionic parameters. -/
+def electrolyte (θ : SolutionState) (f : FaradayConstant) {ε z : ℝ} (hε : 0 < ε) (hz : 0 < z) :
+    GouyChapman.Parameters :=
+  ⟨θ.R, θ.T, f.F, ε, θ.c, z, θ.R_pos, θ.T_pos, f.F_pos, hε, θ.c_pos, hz⟩
+
+/-- The potential giving a prescribed positive surface enrichment is independent
+of the permittivity and electrolyte valence at fixed temperature. -/
+theorem boltzmann_at_log_activity (θ : SolutionState) (f : FaradayConstant)
+    {ε z : ℝ} (hε : 0 < ε) (hz : 0 < z) (a : PositiveActivity) :
+    boltzmann (electrolyte θ f hε hz) (-(θ.R * θ.T) * Real.log a.a / f.F) = a.a := by
+  have hrt := (mul_pos θ.R_pos θ.T_pos).ne'
+  simp only [boltzmann, electrolyte]
+  rw [mul_div_cancel₀ _ f.F_pos.ne', neg_mul, neg_neg, mul_div_cancel_left₀ _ hrt,
+    Real.exp_log a.a_pos]
 
 end
 end Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation

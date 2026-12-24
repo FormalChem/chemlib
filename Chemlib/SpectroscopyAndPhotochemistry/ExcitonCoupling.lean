@@ -8,6 +8,8 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Kasha exciton coupling in a molecular dimer
@@ -316,6 +318,26 @@ theorem vibronic_strength_sum {ι H : Type*} [NormedAddCommGroup H] [InnerProduc
     (∑' j, vibronicStrength (transition a b minusState) (basis j) i) = 2 * ‖a‖ ^ 2 := by
   simpa only [vibronicStrength, tsum_mul_left, FranckCondon.factor_sum_rule basis i hi, mul_one]
     using dipole_strength_sum a b h
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Exciton splitting measured in units of thermal energy. -/
+def thermalGap (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E₁ E₂ J : Quantity Energy) : Quantity Dimensionless :=
+  let Δ : Quantity Energy := ⟨gap E₁.value E₂.value J.value⟩
+  Quantity.cast (by dim_eq)
+    (Δ / ((⟨k.kB⟩ : Quantity Entropy) * (⟨t.T⟩ : Quantity (base .temperature))))
+
+/-- The reduced splitting is the spectral gap divided by kB T. -/
+@[chemlib_simp] theorem thermalGap_value (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E₁ E₂ J : Quantity Energy) :
+    (thermalGap k t E₁ E₂ J).value = gap E₁.value E₂.value J.value / (k.kB * t.T) := rfl
+
+/-- Coupling alone sets a lower bound on the reduced splitting even under detuning. -/
+theorem thermalGap_lower (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E₁ E₂ J : Quantity Energy) :
+    2 * |J.value| / (k.kB * t.T) ≤ (thermalGap k t E₁ E₂ J).value :=
+  div_le_div_of_nonneg_right (heterodimer_splitting _ _ _).2 (mul_pos k.kB_pos t.T_pos).le
 
 end
 end Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling

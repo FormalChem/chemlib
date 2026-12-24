@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Chemlib.Foundations.Units
 
 /-!
 # Tafel asymptotics of electrode kinetics
@@ -244,6 +245,37 @@ theorem TafelBranch.log_molarRate (m : TafelBranch) (s : ThermalState)
 /-- Referencing a positive current to itself sets the ordinate to zero. -/
 @[chemlib_simp] theorem tafelLog_self {i : ℝ} (hi : 0 < i) : tafelLog i i = 0 := by
   rw [tafelLog, div_self hi.ne', Real.log_one]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- The overpotential at which the reverse branch is a specified fraction of the
+forward branch, for a charge transfer of n electrons. -/
+def errorVoltage (θ : ThermalState) (f : FaradayConstant) (n : ℝ)
+    (ε : Quantity Dimensionless) : Quantity ElectricPotential :=
+  let rt := (⟨θ.R⟩ : Quantity MolarEntropy) * (⟨θ.T⟩ : Quantity (base .temperature))
+  let charge := n • (⟨f.F⟩ : Quantity MolarCharge)
+  Quantity.cast (by dim_eq) (Quantity.log (⟨1 / ε.value⟩ : Quantity Dimensionless) / (charge / rt))
+
+/-- The threshold voltage is the logarithmic tolerance divided by inverse thermal voltage. -/
+@[chemlib_simp] theorem errorVoltage_value (θ : ThermalState) (f : FaradayConstant)
+    (n : ℝ) (ε : Quantity Dimensionless) :
+    (errorVoltage θ f n ε).value =
+      Real.log (1 / ε.value) / InterfaceKinetics.inverseThermalVoltage n f.F θ.R θ.T := rfl
+
+/-- The relative error criterion is necessary and sufficient at finite bias.
+The transfer coefficient cancels and the electron number need only be positive. -/
+theorem tafelRelativeError_iff (θ : ThermalState) (f : FaradayConstant) {n i₀ : ℝ}
+    (hn : 0 < n) (hi : 0 < i₀) (α : ℝ) (η : Quantity ElectricPotential)
+    (ε : Quantity Dimensionless) (hε : 0 < ε.value) :
+    let v := InterfaceKinetics.inverseThermalVoltage n f.F θ.R θ.T
+    |bvCurrent i₀ α v η.value / bvForward i₀ α v η.value - 1| ≤ ε.value ↔
+      errorVoltage θ f n ε ≤ η := by
+  have hv := InterfaceKinetics.inverseThermalVoltage_pos hn f.F_pos θ.R_pos θ.T_pos
+  dsimp only
+  rw [net_div_forward hi, sub_sub_cancel_left, abs_neg, abs_of_pos (Real.exp_pos _),
+    ← Real.le_log_iff_exp_le hε, Quantity.le_iff, errorVoltage_value,
+    div_le_iff₀ hv, one_div, Real.log_inv, mul_comm η.value]
+  constructor <;> intro h <;> linarith
 
 end
 end Chemlib.Electrochemistry.TafelKinetics

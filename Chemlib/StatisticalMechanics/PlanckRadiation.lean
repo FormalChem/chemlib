@@ -9,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Photon gas, Planck spectrum and the Stefan-Boltzmann law
@@ -377,6 +379,27 @@ theorem stefan_boltzmann_flux {h k c T : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 
   rw [flux_eq_quarter hh hk hc hT, stefan_boltzmann_density hh hk hc hT]
   field_simp
   ring
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Frequency of the maximum of the spectrum per unit frequency. -/
+def wienFrequency (p : PlanckConstant) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq)
+    ((wienRoot • (⟨k.kB⟩ : Quantity Entropy) / (⟨p.h⟩ : Quantity Action)) *
+      (⟨t.T⟩ : Quantity (base .temperature)))
+
+/-- The frequency form of Wien's displacement law. -/
+@[chemlib_simp] theorem wienFrequency_value (p : PlanckConstant) (k : BoltzmannConstant)
+    (t : PositiveTemperature) : (wienFrequency p k t).value = peakFrequency p.h k.kB t.T := rfl
+
+/-- Every other positive frequency has strictly smaller spectral density. -/
+theorem wienFrequency_max (p : PlanckConstant) (k : BoltzmannConstant) (t : PositiveTemperature)
+    {c : Quantity Velocity} {ν : Quantity Frequency} (hc : 0 < c) (hν : 0 < ν)
+    (hne : ν ≠ wienFrequency p k t) :
+    spectralDensity p.h k.kB c.value t.T ν.value <
+      spectralDensity p.h k.kB c.value t.T (wienFrequency p k t).value :=
+  spectrum_strict_max p.h_pos k.kB_pos hc t.T_pos hν (fun he => hne (Quantity.value_injective he))
 
 end
 

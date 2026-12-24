@@ -7,6 +7,8 @@ import Chemlib.Thermodynamics.GibbsDuhem
 import Chemlib.Thermodynamics.ActivityCoefficients
 import Chemlib.Thermodynamics.IdealSolutionMixing
 import Chemlib.Thermodynamics.ChemicalPotential
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Gibbs energy and nonideal mixtures
@@ -150,6 +152,29 @@ theorem margules_witness (μ₀ : Amounts 2) :
   refine ⟨heq, i, ?_⟩
   rw [heq, (modelAssumptions_bridge M hn hfit).2.2 i, one_mul]
   exact lt_add_of_pos_right _ (Real.log_pos hi)
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Molar chemical potential evaluated at a positive dimensionless activity. -/
+def activityPotential (θ : ThermalState) (μ : Quantity MolarEnergy) (a : PositiveActivity) :
+    Quantity MolarEnergy :=
+  let rt := (⟨θ.R⟩ : Quantity MolarEntropy) * (⟨θ.T⟩ : Quantity (base .temperature))
+  μ + Quantity.cast (by dim_eq) (rt * Quantity.log ⟨a.a⟩)
+
+/-- The reference contribution is additive in coherent units. -/
+@[chemlib_simp] theorem activityPotential_value (θ : ThermalState) (μ : Quantity MolarEnergy)
+    (a : PositiveActivity) :
+    (activityPotential θ μ a).value = chemicalPotential μ.value θ.R θ.T a.a := rfl
+
+/-- A fitted excess model supplies a positive activity and the corresponding potential
+without an independent positivity assumption on the activity coefficient. -/
+theorem fitted_activity_witness (θ : ThermalState) (μ₀ : Amounts k)
+    (hfit : FitsExcess G (θ.R * θ.T) γ x) (i : Fin k) :
+    ∃ a : PositiveActivity, a.a = γ x i * moleFraction x i ∧
+      (activityPotential θ ⟨μ₀ i⟩ a).value =
+        idealChemicalPotential θ.R θ.T μ₀ x i + partialExcess G x i := by
+  obtain ⟨f, ref, hf, hr, he⟩ := activity_eq_fugacityRatio hfit i
+  exact ⟨⟨_, he.symm ▸ div_pos hf hr⟩, rfl, chemicalPotential_eq_ideal_add_excess μ₀ hfit i⟩
 
 end
 

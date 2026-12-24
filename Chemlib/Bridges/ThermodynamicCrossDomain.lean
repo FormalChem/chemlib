@@ -16,6 +16,8 @@ import Chemlib.Structure.PointGroupOperations
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.LeverRule
 import Chemlib.Thermodynamics.Thermochemistry
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Equilibrium measures, mixture balances, reaction cycles and inversion symmetry
@@ -208,6 +210,62 @@ theorem even_force_pairing_zero (hinv : IsO3Invariant V) (hd : Differentiable �
   invariantBilin_even_odd_eq_zero spatialInversion _ hB hu (force_odd hinv hd i)
 
 end Inversion
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Energy scale for molecular Metropolis moves at a specified kelvin temperature. -/
+def metropolisEnergy (k : BoltzmannConstant) (t : PositiveTemperature) : Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨k.kB⟩ : Quantity Entropy) * (⟨t.T⟩ : Quantity (base .temperature)))
+
+/-- The reduced temperature parameter is the product kB T. -/
+@[chemlib_simp] theorem metropolisEnergy_value (k : BoltzmannConstant)
+    (t : PositiveTemperature) : (metropolisEnergy k t).value = k.kB * t.T := rfl
+
+/-- A symmetric stochastic proposal at kelvin temperature preserves molecular Gibbs weights. -/
+theorem boltz_stationary_kelvin {S : Type*} [Fintype S] [Nonempty S] [DecidableEq S]
+    (k : BoltzmannConstant) (t : PositiveTemperature) (E : S → Quantity Energy)
+    {Q : Matrix S S ℝ} (hQ : Q ∈ rowStochastic ℝ S) (hs : ∀ i j, Q i j = Q j i) :
+    let ε := fun i => (E i).value
+    let u := (metropolisEnergy k t).value
+    BoltzmannGibbs.boltz u⁻¹ ε ᵥ* MetropolisMonteCarlo.transition ε u Q =
+      BoltzmannGibbs.boltz u⁻¹ ε :=
+  boltz_stationary _ (mul_pos k.kB_pos t.T_pos) hQ hs
+
+open FlashCalculation LeverRule
+
+/-- The bubble and dew inequalities select a unique physical flash. Both phases normalize
+and every component with a nonunit distribution ratio recovers the same vapor fraction. -/
+theorem physical_flash_lever {ι : Type*} [Fintype ι] {z K : ι → ℝ}
+    (m : FlashCalculation.ModelAssumptions z K) (hn : ∃ i, K i ≠ 1)
+    (hb : 1 ≤ ∑ i, z i * K i) (hd : 1 ≤ ∑ i, z i / K i) :
+    ∃! β, β ∈ Set.Icc (0 : ℝ) 1 ∧ rachfordRice z K β = 0 ∧
+      (∑ i, liquid z K β i) = 1 ∧ (∑ i, vapor z K β i) = 1 ∧
+      ∀ i, K i ≠ 1 → leverFractionV (z i) (liquid z K β i) (vapor z K β i) = β := by
+  obtain ⟨β, ⟨hβ, hr⟩, hu⟩ := (unique_closed_root_iff m hn).mpr ⟨hb, hd⟩
+  have hp := unitInterval_subset_poleFreeInterval m.ratio_pos hβ
+  obtain ⟨hl, hv⟩ := (phase_normalization_iff m.feed_sum hp).mpr hr
+  refine ⟨β, ⟨hβ, hr, hl, hv, ?_⟩, fun b h => hu b ⟨h.1, h.2.1⟩⟩
+  intro i hi
+  apply flash_leverFractionV z K hp i
+  intro he
+  unfold vapor liquid at he
+  have h := (div_left_inj₀ (hp i).ne').mp he
+  exact hi (mul_right_cancel₀ (m.feed_pos i).ne' (h.trans (one_mul _).symm))
+
+/-- When the species enthalpies change between steps, a closed reaction cycle retains
+exactly the weighted deviations from any common enthalpy reference. -/
+theorem hess_cycle_drift {S J : Type*} [Fintype S] [Fintype J] (ν : StoichMatrix S J)
+    (ξ : J → ℝ) (h : J → S → ℝ) (ref : S → ℝ) (hc : (castReal ν) *ᵥ ξ = 0) :
+    ∑ j, ξ j * Thermochemistry.reactionEnthalpy ((castReal ν).col j) (h j) =
+      ∑ j, ξ j * Thermochemistry.reactionEnthalpy ((castReal ν).col j) (h j - ref) := by
+  have hz := hess_stoichiometric_cycle ν ξ ref hc
+  have hsub (v a b : S → ℝ) : Thermochemistry.reactionEnthalpy v (a - b) =
+      Thermochemistry.reactionEnthalpy v a - Thermochemistry.reactionEnthalpy v b := by
+    simp only [Thermochemistry.reactionEnthalpy, Thermochemistry.stateEnthalpy, dotProduct_sub]
+    ring
+  simp_rw [hsub, mul_sub]
+  rw [Finset.sum_sub_distrib, hz, sub_zero]
 
 end
 

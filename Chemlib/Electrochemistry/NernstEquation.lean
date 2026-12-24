@@ -18,6 +18,7 @@ import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Thermodynamics.ChemicalPotential
 import Chemlib.Thermodynamics.OpenThermodynamics
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Chemlib.Foundations.Units
 
 /-!
 # The Nernst equation and reversible cell thermodynamics
@@ -524,6 +525,48 @@ theorem standardCell :
   refine ⟨physicalLaws _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) one_pos,
     ?_, ?_, nernst_at_unit_quotient (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
     <;> norm_num [nernstSlope]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Voltage correction for a positive multiplicative factor in the reaction quotient. -/
+def quotientShift (θ : ThermalState) (f : FaradayConstant) (n : ℝ) (γ : PositiveActivity) :
+    Quantity ElectricPotential :=
+  let rt := (⟨θ.R⟩ : Quantity MolarEntropy) * (⟨θ.T⟩ : Quantity (base .temperature))
+  Quantity.cast (by dim_eq)
+    (-(rt / (n • (⟨f.F⟩ : Quantity MolarCharge))) * Quantity.log ⟨γ.a⟩)
+
+/-- A factor above unity lowers the voltage for a positive electron number. -/
+@[chemlib_simp] theorem quotientShift_value (θ : ThermalState) (f : FaradayConstant)
+    (n : ℝ) (γ : PositiveActivity) :
+    (quotientShift θ f n γ).value = -nernstSlope θ.R θ.T n f.F * Real.log γ.a := rfl
+
+/-- Species activity coefficients contribute a signed stoichiometric log correction.
+No prescription for the composition dependence of those coefficients is required. -/
+theorem nernst_activity_correction {ι : Type*} [Fintype ι] (θ : ThermalState)
+    (f : FaradayConstant) (E : Quantity ElectricPotential) (n : ℝ) (ν : ι → ℤ)
+    (x γ : ι → PositiveActivity) :
+    nernst E.value θ.R θ.T n f.F
+        (ChemicalPotential.reactionQuotientInt (fun i => (γ i).a * (x i).a) ν) =
+      nernst E.value θ.R θ.T n f.F
+        (ChemicalPotential.reactionQuotientInt (fun i => (x i).a) ν) +
+      ∑ i, (ν i : ℝ) * (quotientShift θ f n (γ i)).value := by
+  unfold nernst
+  rw [ChemicalPotential.log_reactionQuotientInt _ _ (fun i => mul_pos (γ i).a_pos (x i).a_pos),
+    ChemicalPotential.log_reactionQuotientInt _ _ (fun i => (x i).a_pos)]
+  have hlog (i : ι) := Real.log_mul (γ i).a_pos.ne' (x i).a_pos.ne'
+  simp only [hlog, mul_add, Finset.sum_add_distrib, quotientShift_value, nernstSlope,
+    Finset.mul_sum]
+  have h (i : ι) : (ν i : ℝ) * (-(θ.R * θ.T / (n * f.F)) * Real.log (γ i).a) =
+      -(θ.R * θ.T / (n * f.F) * ((ν i : ℝ) * Real.log (γ i).a)) := by ring
+  simp_rw [h, Finset.sum_neg_distrib]
+  ring
+
+/-- The two-electron unit-quotient witness using the exact SI defining constants. -/
+theorem twoElectronCellSI (E : Quantity ElectricPotential) (t : PositiveTemperature) :
+    PhysicalLaws E.value gasConstant.value t.T 2 faradayConstant.value 1 ∧
+      nernst E.value gasConstant.value t.T 2 faradayConstant.value 1 = E.value :=
+  ⟨physicalLaws _ gasConstant_pos t.T_pos two_pos faradayConstant_pos one_pos,
+    nernst_at_unit_quotient gasConstant_pos t.T_pos two_pos faradayConstant_pos⟩
 
 end
 end Chemlib.Electrochemistry.NernstEquation

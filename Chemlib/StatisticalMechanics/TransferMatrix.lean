@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.StatisticalMechanics.IsingChain
 import Chemlib.Foundations.PerronFrobenius
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Transfer matrices of finite periodic chains
@@ -667,6 +669,31 @@ theorem ising_correlation_length (β J : ℝ) (hx : 0 < β * J) :
       fin_cases j <;> simp_all)
   simpa [correlationLength, isingSpectrum, abs_of_pos hs, x, mul_div_mul_left _ _ (two_ne_zero'
       ℝ)] using H
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Transfer weight of a bond of energy E at absolute temperature t. -/
+def bondWeight (k : BoltzmannConstant) (t : PositiveTemperature) (E : Quantity Energy) :
+    Quantity Dimensionless :=
+  let thermal := (⟨k.kB⟩ : Quantity Entropy) * (⟨t.T⟩ : Quantity (base .temperature))
+  Quantity.exp (Quantity.cast (by dim_eq) (-thermal.inv * E))
+
+/-- The entries of the Boltzmann transfer matrix are dimensionless bond weights. -/
+@[chemlib_simp] theorem bondWeight_value (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E : Quantity Energy) :
+    (bondWeight k t E).value = Real.exp (-(k.kB * t.T)⁻¹ * E.value) := rfl
+
+/-- The dimensioned transfer matrix has a free energy per site fixed by a positive root. -/
+theorem bond_free_energy [NeZero q] (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E : Fin q → Fin q → Quantity Energy) :
+    let β := (k.kB * t.T)⁻¹
+    let A : Matrix (Fin q) (Fin q) ℝ := fun i j => (bondWeight k t (E i j)).value
+    ∃ p : ℝ, 0 < p ∧ A.charpoly.rootMultiplicity p = 1 ∧
+      Tendsto (fun n => -(Real.log (partition A n) / (n+1)) / β) atTop
+        (𝓝 (-Real.log p / β)) := by
+  obtain ⟨p, hp, hm, _, hl⟩ := boltzmann_free_energy (inv_pos.mpr (mul_pos k.kB_pos t.T_pos))
+    (fun i j => (E i j).value)
+  exact ⟨p, hp, hm, hl⟩
 
 end
 end Chemlib.StatisticalMechanics.TransferMatrix

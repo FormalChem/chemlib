@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.AnalyticalChemistry.AcidBase
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Active-site ionisation and pH-rate profiles
@@ -340,6 +342,33 @@ theorem singleFraction_inflection {k : ℝ} (hk : 0 < k) (p : ℝ) :
     And.intro (hanti.lt_iff_gt (a := pKa k) (b := p))
       (And.intro (hanti.injective.eq_iff (a := p) (b := pKa k))
         (hanti.lt_iff_gt (a := p) (b := pKa k)))
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Rapid equilibrium scales the intrinsic rate without changing its dimension. -/
+def activeRate {d : Dimension} (a b h : PositiveActivity) (V : Quantity d) : Quantity d :=
+  Quantity.cast (by dim_eq) (V / (⟨denominator a.a b.a h.a⟩ : Quantity Dimensionless))
+
+/-- The active rate uses the scalar ionisation profile in any coherent rate units. -/
+@[chemlib_simp] theorem activeRate_value {d : Dimension} (a b h : PositiveActivity)
+    (V : Quantity d) : (activeRate a b h V).value = rate a.a b.a V.value h.a := rfl
+
+/-- For a positive intrinsic rate, every reading lies below the intrinsic scale. -/
+theorem activeRate_lt_intrinsic {d : Dimension} (a b h : PositiveActivity)
+    (V : Quantity d) (hV : 0 < V) : activeRate a b h V < V := by
+  rw [Quantity.lt_iff, activeRate_value]
+  have hp := peak_lt_intrinsic a.a_pos b.a_pos ((Quantity.pos_iff V).mp hV)
+  by_cases he : h.a = optimum a.a b.a
+  · rw [he]
+    exact hp
+  exact (strict_global_maximum a.a_pos b.a_pos hV h.a_pos he).trans hp
+
+/-- On the ideal concentration scale, the optimum proton concentration is the
+reference concentration times the geometric mean of the dissociation activities. -/
+theorem ideal_solution_stationary_iff (a b : PositiveActivity) (s : SolutionState)
+    (ref : PositiveConcentration) {V : ℝ} (hV : 0 < V) :
+    deriv (rate a.a b.a V) (s.c / ref.c) = 0 ↔ s.c = optimum a.a b.a * ref.c := by
+  rw [stationary_iff a.a_pos b.a_pos hV (div_pos s.c_pos ref.c_pos), div_eq_iff ref.c_pos.ne']
 
 end
 

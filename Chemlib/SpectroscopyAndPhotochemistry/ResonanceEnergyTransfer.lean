@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.Units
 
 /-!
 # Förster resonance energy transfer
@@ -458,6 +460,27 @@ theorem efficiency_log_sensitivity_max {R₀ R : ℝ} (h₀ : 0 < R₀) (hR : 0 
     nlinarith [sq_nonneg (R ^ 6 - R₀ ^ 6)]
   · rintro rfl
     ring
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Golden-rule rate for a density of final states per unit energy, using h rather than ℏ. -/
+def goldenFrequency (p : PlanckConstant) (ρ : Quantity (-Energy)) (V : Quantity Energy) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq)
+    (((4 * π ^ 2 : ℝ) • ρ / (⟨p.h⟩ : Quantity Action)) * V.abs.pow 2)
+
+/-- Under this convention the golden-rule prefactor is 4π² times the state density over h. -/
+@[chemlib_simp] theorem goldenFrequency_value (p : PlanckConstant) (ρ : Quantity (-Energy))
+    (V : Quantity Energy) :
+    (goldenFrequency p ρ V).value = goldenRate (4 * π ^ 2 * ρ.value / p.h) V.value := rfl
+
+/-- At positive density the golden-rule transfer channel closes exactly at zero coupling. -/
+theorem goldenFrequency_eq_zero_iff (p : PlanckConstant) {ρ : Quantity (-Energy)}
+    (hρ : 0 < ρ.value) (V : Quantity Energy) : goldenFrequency p ρ V = 0 ↔ V = 0 := by
+  have hg : 0 < 4 * π ^ 2 * ρ.value / p.h := div_pos (by positivity) p.h_pos
+  rw [← Quantity.value_injective.eq_iff, goldenFrequency_value, Quantity.zero_value,
+    ← Quantity.value_injective.eq_iff (a := V)]
+  simp [goldenRate, hg.ne']
 
 end
 
