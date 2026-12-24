@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Configuration interaction in a fixed finite orbital basis
@@ -24,6 +26,8 @@ parity. Its even sector consists of the two doubly occupied configurations. A si
 excitation changes local parity. In the product of the two even sectors, CISD retains
 the reference and either local double; exciting both fragments has total rank four.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -260,7 +264,9 @@ theorem separated_spectrum {A : Matrix I I ℂ} {B : Matrix J J ℂ}
 
 theorem fullCI_size_consistent [Nonempty I] [Nonempty J] {A : Matrix I I ℂ}
     {B : Matrix J J ℂ} (ha : A.IsHermitian) (hb : B.IsHermitian) :
-    ground (separated_hermitian ha hb) = ground ha + ground hb := by
+    ground (A := separated A B) (by
+      simp [IsHermitian, separated, conjTranspose_kronecker, ha.eq, hb.eq]) =
+        ground ha + ground hb := by
   apply (ground_isLeast_spectrum (separated_hermitian ha hb)).unique
   rw [separated_spectrum ha hb]
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty ha.eigenvalues
@@ -272,9 +278,10 @@ theorem fullCI_size_consistent [Nonempty I] [Nonempty J] {A : Matrix I I ℂ}
 /-- Local reference/double coupling in a two-configuration symmetry sector. -/
 def fragment (g : ℝ) : Matrix (Fin 2) (Fin 2) ℂ := !![0, (g : ℂ); (g : ℂ), 0]
 
-private theorem fragment_hermitian (g : ℝ) : (fragment g).IsHermitian := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [fragment, conjTranspose_apply]
+local macro "fragment_hermitian" : term =>
+  `(fun g : ℝ => show (fragment g).IsHermitian from by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [fragment, conjTranspose_apply])
 
 /-- Excitation rank of the reference or doubly excited fragment configuration. -/
 def excitationRank (i : Fin 2) : ℕ := if i = 0 then 0 else 2
@@ -291,8 +298,12 @@ theorem cisd_basis_iff (p : Fin 2 × Fin 2) :
 /-- The two-fragment Hamiltonian restricted to the CISD basis. -/
 def cisdMatrix (g : ℝ) := (separated (fragment g) (fragment g)).submatrix cisdBasis cisdBasis
 
-private theorem cisd_hermitian (g : ℝ) : (cisdMatrix g).IsHermitian :=
-  (separated_hermitian (fragment_hermitian g) (fragment_hermitian g)).submatrix _
+local macro "cisd_hermitian" : term =>
+  `(fun g : ℝ => show (cisdMatrix g).IsHermitian from by
+    have h := fragment_hermitian g
+    have hs : (separated (fragment g) (fragment g)).IsHermitian := by
+      simp [IsHermitian, separated, conjTranspose_kronecker, h.eq]
+    exact hs.submatrix _)
 
 private theorem cisd_entries (g : ℝ) :
     cisdMatrix g = !![0, (g : ℂ), g; g, 0, 0; g, 0, 0] := by

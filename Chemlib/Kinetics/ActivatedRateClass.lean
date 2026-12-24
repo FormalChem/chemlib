@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Electrochemistry.InterfaceKinetics
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Electrochemistry.InterfaceKinetics
 
 /-!
 # Activated rates at fixed prefactor and barrier
@@ -18,6 +20,8 @@ import Chemlib.Electrochemistry.InterfaceKinetics
 - **Electrode conditions**: Overpotential and transfer parameters stay fixed as temperature varies.
 - **Scope**: The law describes a single branch and excludes temperature-dependent prefactors.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.ActivatedRateClass
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.LegendreStability
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.LegendreStability
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Born-Lande energy of an ionic lattice
@@ -30,6 +32,8 @@ Its value is negative for the bound lattice at equilibrium.
 At fixed lattice geometry, point charges interact through a Madelung attraction and a single
 inverse-power repulsion. The equilibrium results assume a repulsive exponent greater than one.
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.BornLandeLattice
 

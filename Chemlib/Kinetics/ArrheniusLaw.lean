@@ -3,26 +3,28 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.StatisticalMechanics.Equipartition
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Chemlib.Foundations.Units
 
 /-!
 # Arrhenius rate law
@@ -54,6 +56,8 @@ the scope of these exact statements.
   `arrhenius_mono_temp`, `kramers_harmonic_escape_eq_arrhenius`,
   `kramers_barrier_activation_energy` and `firstPrinciples_arrhenius_witness`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.ArrheniusLaw
 

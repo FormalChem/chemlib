@@ -3,13 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
-import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
-import Chemlib.Foundations.DimensionalChemistry
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+public import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+public import Chemlib.Foundations.DimensionalChemistry
 
 /-!
 # Resonant excitation and absorbance of the excited population
 -/
+
+@[expose] public section
 
 namespace Examples.SpectroscopyQuantumWorkflow
 open Chemlib.SpectroscopyAndPhotochemistry SelectionRules TwoLevelRabi

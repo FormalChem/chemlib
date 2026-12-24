@@ -38,13 +38,13 @@ MINIMUM = {
 # documentation cannot swallow a closing delimiter.
 LEX = re.compile(r'/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.S)
 BLOCK = re.compile(r'/-|-/')
-IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta|private) +)*import[ \t]+([\w.']+)")
+IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta|private)[ \t]+)*import[ \t]+([\w.']+)")
 COMMAND = re.compile(
     r"(?m)^[ \t]*(?P<attrs>(?:@\[[^\]]*\]\s*)*)"
-    r"(?P<mods>(?:(?:noncomputable|private|protected|public|local|scoped|unsafe|partial)\s+)*)"
+    r"(?P<mods>(?:(?:noncomputable|private|protected|public|meta|local|scoped|unsafe|partial)\s+)*)"
     r"(?P<kind>section|namespace|end|variables?|instance|class|structure|"
     r"theorem|lemma|def|abbrev|example|opaque|axiom|inductive|open|export|"
-    r"attribute|macro_rules|syntax|elab|macro|initialize|set_option|import|#\w+)\b"
+    r"attribute|macro_rules|syntax|elab|macro|initialize|set_option|module|import|#\w+)\b"
 )
 BINDER = re.compile(r"[(\{]\s*([\w'\s]+?)\s*:\s*([^(){}]+)[)}]")
 CLASS_BINDER = re.compile(
@@ -191,8 +191,7 @@ def measure():
     generic = {cls: {} for cls in FAMILY}
     references, owners, domains = {}, {}, set()
     for module, code in sources.items():
-        metrics["bare_mathlib_tactic"] += len(re.findall(
-            r"(?m)^[ \t]*import[ \t]+Mathlib\.Tactic[ \t]*$", code))
+        metrics["bare_mathlib_tactic"] += IMPORT.findall(code).count("Mathlib.Tactic")
         # Count a module once, whether it imports the theory or uses its API directly.
         metrics["representation_modules"] += bool(REPRESENTATION.search(code))
         metrics["manifold_modules"] += bool(MANIFOLD.search(code))

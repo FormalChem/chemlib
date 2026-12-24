@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Slater determinants, Laplace expansion and cofactor identities
@@ -29,6 +31,8 @@ this algebraic model.
 The determinant describes an unnormalized antisymmetric product in a finite orbital basis.
 The overlap matrix uses a bilinear pairing without complex conjugation.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.DeterminantExpansion
 

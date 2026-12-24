@@ -3,7 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.PerturbationSeries
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Chemlib.QuantumChemistry.PerturbationSeries
 
 /-!
 # Degenerate Rayleigh–Schrödinger perturbation theory
@@ -23,6 +26,8 @@ quadratic coefficient (`second_order`) involves only the orthogonal complement
 of that space.
 Reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.DegeneratePerturbation
 

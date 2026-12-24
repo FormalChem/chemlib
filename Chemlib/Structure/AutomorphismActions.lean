@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.MolecularGraph
-import Chemlib.Structure.BurnsideOrbits
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Data.Fintype.Perm
-import Mathlib.GroupTheory.Perm.Fin
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FinCases
+module
+
+public import Chemlib.Structure.MolecularGraph
+public import Chemlib.Structure.BurnsideOrbits
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Automorphism groups, orbit-stabilizer and molecular orbits
@@ -29,6 +31,8 @@ ring, the group has order twelve and the base edge has an orbit of size six.
 - **Failure modes**: A permutation that exchanges distinct labels can change the refined label.
   A graph symmetry need not preserve the spatial geometry of a molecule.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.AutomorphismActions
 

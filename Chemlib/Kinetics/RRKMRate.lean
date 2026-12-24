@@ -3,11 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.LindemannFalloff
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.Prod
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.LindemannFalloff
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # RRKM microcanonical rate and its thermal average
 
@@ -35,7 +35,7 @@ R. A. Marcus, J. Chem. Phys. 20 (1952), 359–364.
 - **Regime-independent results**: The state integral vanishes at threshold for any transition-
   state density.
 -/
-
+@[expose] public section
 namespace Chemlib.Kinetics.RRKMRate
 
 open Chemlib.Kinetics

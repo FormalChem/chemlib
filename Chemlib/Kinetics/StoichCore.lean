@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.MassAction
-import Chemlib.Thermodynamics.OpenThermodynamics
-import Chemlib.Thermodynamics.ChemicalPotential
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
+module
+
+public import Chemlib.Kinetics.MassAction
+public import Chemlib.Thermodynamics.OpenThermodynamics
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Stoichiometry and reversible mass action
@@ -35,6 +37,8 @@ import Chemlib.Foundations.QuantityBridge
   apply at every state. The implications from channel balance to pair balance, complex
   balance and equilibrium use no potential representation.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.StoichCore
 

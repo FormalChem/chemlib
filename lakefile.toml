@@ -14,8 +14,6 @@ platformIndependent = true
 lintDriver = "batteries/runLinter"
 lintDriverArgs = ["Chemlib.LintAll"]
 
-allowNonModules = true
-
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
@@ -51,3 +49,7 @@ globs = ["ChemlibTest.*"]
 name = "chemlib-cache"
 srcDir = "tools/ChemlibCache"
 root = "Main"
+
+[[lean_exe]]
+name = "module-system"
+root = "scripts.ModuleSystem"

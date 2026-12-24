@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Two-layer QM/MM energy partitioning
@@ -37,6 +39,8 @@ Reference: H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.
 - **Regime-independent results**: Splitting a sum over the three index sets needs no agreement of
   the energy models.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 

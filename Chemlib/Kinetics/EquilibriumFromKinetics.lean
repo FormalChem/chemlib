@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ReversibleClass
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Kinetics.ReversibleFirstOrder
-import Chemlib.Kinetics.MassAction
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Foundations.StoichiometricSystemInterface
+module
+
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Kinetics.ReversibleFirstOrder
+public import Chemlib.Kinetics.MassAction
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Equilibrium constants from reversible elementary kinetics
@@ -34,6 +36,8 @@ import Chemlib.Foundations.StoichiometricSystemInterface
 
 Reference: K. J. Laidler, *Chemical Kinetics*, 3rd ed. (1987), Ch. 1–2.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.EquilibriumFromKinetics
 

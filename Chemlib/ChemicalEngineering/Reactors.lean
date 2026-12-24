@@ -3,16 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
 /-!
 # Ideal reactor space times and Semenov steady states
 
@@ -42,7 +42,7 @@ import Chemlib.Foundations.QuantityBridge
   the positive rate. The balances alone allow equality for a constant rate. The Semenov
   residual `ψ * exp θ - θ` is affine in `ψ` at every temperature.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.Reactors
 
 open Set Filter MeasureTheory

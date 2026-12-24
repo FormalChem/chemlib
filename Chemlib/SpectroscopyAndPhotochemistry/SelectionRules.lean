@@ -3,18 +3,20 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.PointGroupRepresentation
-import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.BilinearForm.Hom
-import Mathlib.LinearAlgebra.Prod
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Structure.PointGroupRepresentation
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Hom
+public import Mathlib.LinearAlgebra.Prod
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Inversion selection rules and Morse vibrational levels
@@ -35,6 +37,8 @@ For anharmonicity below one the ground state is bound. The bound vibrational
 indices are natural numbers strictly below the vertex of the energy parabola.
 The Birge–Sponer sum measures energy relative to the ground state.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -252,18 +256,16 @@ private theorem plane_cases (g : Multiplicative (ZMod 2)) : g = 1 ∨ g = planeI
   change ∀ g : Fin 2, g = 0 ∨ g = 1
   exact Fin.forall_fin_two.mpr ⟨Or.inl rfl, Or.inr rfl⟩
 
-private def reflection : Module.End ℝ (ℝ × ℝ) :=
-  LinearMap.prodMap (1 : Module.End ℝ ℝ) (-1 : Module.End ℝ ℝ)
-
 /-- The nontrivial group element reflects the second coordinate. -/
 def planeRep : Multiplicative (ZMod 2) →* Module.End ℝ (ℝ × ℝ) where
-  toFun g := if g = 1 then 1 else reflection
+  toFun g := if g = 1 then 1 else
+    LinearMap.prodMap (1 : Module.End ℝ ℝ) (-1 : Module.End ℝ ℝ)
   map_one' := by simp
   map_mul' g h := by
     have hs : planeInversion.inv ≠ 1 := by decide
     rcases plane_cases g with rfl | rfl <;> rcases plane_cases h with rfl | rfl <;>
       simp only [one_mul, mul_one, planeInversion.sq, ite_true, ite_eq_right hs]
-    ext <;> simp [reflection]
+    ext <;> simp
 
 /-- Euclidean bilinear form on the real plane. -/
 def planeDot : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) →ₗ[ℝ] ℝ :=

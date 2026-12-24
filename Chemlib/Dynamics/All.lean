@@ -3,17 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.BendixsonDulac
-import Chemlib.Dynamics.Brusselator
-import Chemlib.Dynamics.DetailedBalance
-import Chemlib.Dynamics.FirstIntegrals
-import Chemlib.Dynamics.Flow
-import Chemlib.Dynamics.LaSalle
-import Chemlib.Dynamics.LinearSystems
-import Chemlib.Dynamics.LogisticGrowth
-import Chemlib.Dynamics.LotkaVolterra
-import Chemlib.Dynamics.NagumoTangency
-import Chemlib.Dynamics.ScalarFlows
+module
+
+public import Chemlib.Dynamics.BendixsonDulac
+public import Chemlib.Dynamics.Brusselator
+public import Chemlib.Dynamics.DetailedBalance
+public import Chemlib.Dynamics.FirstIntegrals
+public import Chemlib.Dynamics.Flow
+public import Chemlib.Dynamics.LaSalle
+public import Chemlib.Dynamics.LinearSystems
+public import Chemlib.Dynamics.LogisticGrowth
+public import Chemlib.Dynamics.LotkaVolterra
+public import Chemlib.Dynamics.NagumoTangency
+public import Chemlib.Dynamics.ScalarFlows
 
 /-!
 # Dynamics barrel module

@@ -1,10 +1,10 @@
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import Chemlib.Dynamics.LinearSystems
-
+module
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import Chemlib.Dynamics.LinearSystems
 /-!
 # The homogeneous Brusselator
 
@@ -24,7 +24,7 @@ dissipative systems II*, Journal of Chemical Physics 48 (1968), 1695–1700.
 4. At the threshold the eigenvalues are imaginary. Nonlinear stability requires further analysis.
 5. The trace and determinant formulas hold algebraically for arbitrary real parameters.
 -/
-
+@[expose] public section
 namespace Chemlib.Dynamics.Brusselator
 
 noncomputable section

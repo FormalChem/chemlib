@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
+module
+
+public import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
 
 /-!
 # Bioaccumulation and biomagnification factors
@@ -19,6 +21,8 @@ or depuration, and the differential balance is imposed only for nonnegative time
 Reference: Schwarzenbach, Gschwend and Imboden, *Environmental Organic Chemistry*,
 2nd ed. (2003), Ch. 16.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation
 

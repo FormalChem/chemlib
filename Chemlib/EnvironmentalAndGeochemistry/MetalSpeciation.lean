@@ -3,9 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Arsinh
-import Chemlib.AnalyticalChemistry.AcidBase
-
+module
+public import Mathlib.Analysis.SpecialFunctions.Arsinh
+public import Chemlib.AnalyticalChemistry.AcidBase
 /-!
 # Metal-ligand speciation and conditional formation constants
 
@@ -32,7 +32,7 @@ Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
 - **Regime-independent results**: Normalization, moment identities, and
   monotonicity of mean ligand number hold for any positive polynomial weights.
 -/
-
+@[expose] public section
 namespace Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
 
 open Finset Filter

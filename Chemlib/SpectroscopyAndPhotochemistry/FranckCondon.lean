@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Integral.Prod
-import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
+module
+
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 
 /-!
 # Franck-Condon factors, vertical transitions and harmonic turning-point bounds
@@ -32,6 +34,8 @@ density to a continuum spectral envelope.
 References: Atkins and Friedman, *Molecular Quantum Mechanics*, 5th ed. (2011),
 Ch. 11; Herzberg, *Molecular Spectra and Molecular Structure I*, 2nd ed., Ch. IV.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
 
@@ -174,7 +178,7 @@ private theorem ladderVector_norm (α : ℝ) :
   nlinarith [Real.exp_pos (α ^ 2 / 2), norm_nonneg (ladderVector α)]
 
 /-- Normalize the recursively constructed vacuum of the shifted well in ℓ². -/
-def displacedVacuum (α : ℝ) : NumberSpace :=
+@[no_expose] def displacedVacuum (α : ℝ) : NumberSpace :=
   (‖ladderVector α‖⁻¹ : ℝ) • ladderVector α
 
 theorem displacedVacuum_norm (α : ℝ) : ‖displacedVacuum α‖ = 1 := by

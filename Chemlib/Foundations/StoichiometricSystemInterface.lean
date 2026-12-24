@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.StoichiometricSystemClass
-import Chemlib.ChemicalEngineering.ConversionSelectivity
-import Chemlib.Composition.OpenNetworks
-import Chemlib.Composition.PetriNet
-import Chemlib.Kinetics.MassAction
-import Chemlib.Kinetics.StoichiometryBridge
-import Chemlib.Thermodynamics.StoichiometryBridge
+module
+
+public import Chemlib.Foundations.StoichiometricSystemClass
+public import Chemlib.ChemicalEngineering.ConversionSelectivity
+public import Chemlib.Composition.OpenNetworks
+public import Chemlib.Composition.PetriNet
+public import Chemlib.Kinetics.MassAction
+public import Chemlib.Kinetics.StoichiometryBridge
+public import Chemlib.Thermodynamics.StoichiometryBridge
 
 /-!
 # Stoichiometric balances for networks and reactors
@@ -19,6 +21,8 @@ import Chemlib.Thermodynamics.StoichiometryBridge
 Each model specifies its own reaction columns. Open systems can restrict the balance
 to internal species, and reactor outlets include the initial feed.
 -/
+
+@[expose] public section
 
 noncomputable section
 

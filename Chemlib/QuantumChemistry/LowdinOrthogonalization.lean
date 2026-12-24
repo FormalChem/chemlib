@@ -1,4 +1,9 @@
-import Chemlib.QuantumChemistry.SlaterDeterminant
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import Chemlib.QuantumChemistry.SlaterDeterminant
 
 /-!
 # Löwdin symmetric orthogonalization of nonorthogonal orbitals
@@ -15,6 +20,8 @@ inner product space. Its Gram matrix is therefore positive definite.
 P.-O. Löwdin, “On the non-orthogonality problem connected with the use of atomic
 wave functions in the theory of molecules and crystals”, J. Chem. Phys. 18 (1950), 365–375.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.LowdinOrthogonalization
 

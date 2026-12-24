@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Steady-state fluorescence anisotropy and the Perrin equation
@@ -31,6 +33,8 @@ Reference: J. R. Lakowicz, *Principles of Fluorescence Spectroscopy*, 3rd ed.
 - **Regime-independent results**: The angular projection averages are independent of the two decay
   times.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
 

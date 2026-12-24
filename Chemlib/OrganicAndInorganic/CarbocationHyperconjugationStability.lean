@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.Marcus
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Electrochemistry.Marcus
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Hyperconjugation in simple alkyl carbocations
@@ -39,6 +41,8 @@ from the reaction free energy. A separate conditional result allows other
 models satisfying Hammond's hypothesis. These gas-phase or non-nucleophilic
 medium comparisons exclude dominant heteroatom donation and strain relief.
 -/
+
+@[expose] public section
 
 namespace Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 

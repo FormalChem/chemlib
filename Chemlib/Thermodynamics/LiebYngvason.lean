@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Finsupp.Order
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Module
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Finsupp.Order
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Module
 
 /-!
 # Entropy for scaled products of one thermodynamic system
@@ -29,6 +31,8 @@ proof and in the generalized reference cut (equations 2.11 and 2.14).
 - **Failure modes**: Equivalent reference states cannot fix a unit of entropy.
 - **Regime-independent results**: The product arithmetic does not depend on accessibility.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.LiebYngvason
 
@@ -312,7 +316,7 @@ private theorem cut_sup_equiv {v : V Γ} (hv : mass v = 0) :
     module
 
 /-- Parameters of all generalized reference mixtures accessible to x from below. -/
-def referenceCut (x : Γ) : Set ℝ := cut R ((state x).val - (state R.low).val)
+@[no_expose] def referenceCut (x : Γ) : Set ℝ := cut R ((state x).val - (state R.low).val)
 
 /-- Positive-product version of the generalized reference comparison, valid for
 all real parameters. A negative reference coefficient moves to the right. -/

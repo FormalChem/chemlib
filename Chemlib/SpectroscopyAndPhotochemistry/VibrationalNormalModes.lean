@@ -3,23 +3,22 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.PointGroupRepresentation
-import Chemlib.Foundations.Units
-import Chemlib.Meta.DimEq
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import Mathlib.LinearAlgebra.CrossProduct
-import Mathlib.LinearAlgebra.Matrix.BilinearForm
-import Mathlib.LinearAlgebra.QuadraticForm.Basic
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Pow
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-
-/-!
-# Normal modes of polyatomic molecules and the GF eigenvalue problem
+module
+public import Chemlib.Structure.PointGroupRepresentation
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.DimEq
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.LinearAlgebra.CrossProduct
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.FDeriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+/-! # Normal modes of polyatomic molecules and the GF eigenvalue problem
 
 At equilibrium, rigid velocities have the form t + w x r. The kernel of this
 map detects the rotation about the molecular axis in the linear case.
@@ -55,6 +54,7 @@ excludes anharmonicity, Coriolis coupling and higher-order mode mixing.
 - **Regime-independent results**: The rigid velocity space is a linear image independent of the
   force constants.
 -/
+@[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 noncomputable section
 open Matrix Module

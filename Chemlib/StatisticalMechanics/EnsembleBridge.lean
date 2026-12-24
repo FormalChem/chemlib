@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.StatisticalMechanics.EnsembleCore
-import Chemlib.StatisticalMechanics.GrandCanonical
-import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Thermodynamics.ChemicalEquilibrium
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.GrandCanonical
+public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Thermodynamics.ChemicalEquilibrium
 
 /-!
 # Canonical fluctuations, shell weights and chemical equilibrium
@@ -30,6 +32,8 @@ import Chemlib.Thermodynamics.ChemicalEquilibrium
 - **Regime-independent results**: The finite gas identities are algebraic. Equal energies
   give equal canonical weights within a shell, without any thermodynamic limit.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.EnsembleBridge
 
@@ -90,7 +94,6 @@ theorem grandZ_eq_partition :
   unfold grandZ partition moment
   apply Finset.sum_congr rfl
   intro i _
-  change Real.exp (β * μ * i.val) * Real.exp (-(β * E i)) = _
   simp [weight, mul_comm]
 
 private theorem grandMean_eq_sum (f : Fin (n + 1) → ℝ) :

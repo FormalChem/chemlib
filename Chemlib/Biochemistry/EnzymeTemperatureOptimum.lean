@@ -1,7 +1,7 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 /-!
 # Enzyme temperature optima
 
@@ -42,7 +42,7 @@ for a finite optimum.
 - **Regime-independent results**: `survival_initial_and_hasDerivAt` holds for all real rates and
   times.
 -/
-
+@[expose] public section
 namespace Chemlib.Biochemistry.EnzymeTemperatureOptimum
 
 open Chemlib.Kinetics.ArrheniusLaw Set

@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Composition.StoichiometricMonoid
-import Mathlib.Logic.Equiv.Sum
+module
+
+public import Chemlib.Composition.StoichiometricMonoid
+public import Mathlib.Logic.Equiv.Sum
 
 /-!
 # Finite open reaction networks with injective boundary maps
@@ -34,6 +36,8 @@ Reference: J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.
 - **Regime-independent results**: Boundary identification follows from the quotient relation
   alone.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Composition.OpenNetworks
 
@@ -133,18 +137,14 @@ theorem glue_right_injective : Function.Injective (Glue.right f g) := by
 
 end Pushout
 
-/-- Transport the incidence data of a disjoint union of transitions. -/
-private def mergeStoich {P Q R T U : Type u} (l : P → R) (r : Q → R)
-    (a : T → Complex P) (b : U → Complex Q) : T ⊕ U → Complex R :=
-  Sum.elim (fun t => Finsupp.mapDomain l (a t)) (fun t => Finsupp.mapDomain r (b t))
-
 /-- Serial composite obtained by identifying the common boundary. -/
 abbrev compose (N : Network X Y) (M : Network Y Z) : Network X Z where
   Place := Glue N.outlet M.inlet
   Transition := N.Transition ⊕ M.Transition
   finitePlace := Finite.of_surjective (Quot.mk (Seam N.outlet M.inlet)) Quot.mk_surjective
-  stoich s := mergeStoich (Glue.left N.outlet M.inlet) (Glue.right N.outlet M.inlet)
-    (N.stoich s) (M.stoich s)
+  stoich s := Sum.elim
+    (fun t => Finsupp.mapDomain (Glue.left N.outlet M.inlet) (N.stoich s t))
+    (fun t => Finsupp.mapDomain (Glue.right N.outlet M.inlet) (M.stoich s t))
   inlet := N.inlet.trans ⟨_, glue_left_injective N.outlet M.inlet⟩
   outlet := M.outlet.trans ⟨_, glue_right_injective N.outlet M.inlet⟩
 
@@ -160,7 +160,9 @@ abbrev identity (X : Type u) [Finite X] : Network X X where
 abbrev tensor (N : Network X Y) (M : Network X' Y') : Network (X ⊕ X') (Y ⊕ Y') where
   Place := N.Place ⊕ M.Place
   Transition := N.Transition ⊕ M.Transition
-  stoich s := mergeStoich Sum.inl Sum.inr (N.stoich s) (M.stoich s)
+  stoich s := Sum.elim
+    (fun t => Finsupp.mapDomain Sum.inl (N.stoich s t))
+    (fun t => Finsupp.mapDomain Sum.inr (M.stoich s t))
   inlet := N.inlet.sumMap M.inlet
   outlet := N.outlet.sumMap M.outlet
 
@@ -185,22 +187,18 @@ theorem tensor_stoich (N : Network X Y) (M : Network X' Y') (s : Side) :
   exact ⟨fun t p => Finsupp.mapDomain_apply_of_injective Sum.inl_injective (N.stoich s t) p,
     fun t p => Finsupp.mapDomain_apply_of_injective Sum.inr_injective (M.stoich s t) p⟩
 
-private abbrev descend (N : Network X Y) (M : Network Y Z) {R : Type u}
-    (l : N.Place → R) (r : M.Place → R) (h : ∀ y, l (N.outlet y) = r (M.inlet y)) :
-    (compose N M).Place → R := Glue.desc _ _ l r h
-
 /-- Rebracket glued places. Each direction descends through both of the seams. -/
 def composeAssocPlaces (N : Network X Y) (M : Network Y Z) (K : Network Z W) :
     (compose (compose N M) K).Place ≃ (compose N (compose M K)).Place := by
   let nm := compose N M
   let mk := compose M K
-  let forwardNM := descend N M (leftPlace N mk) (rightPlace N mk ∘ leftPlace M K)
+  let forwardNM := Glue.desc N.outlet M.inlet (leftPlace N mk) (rightPlace N mk ∘ leftPlace M K)
     (glue_boundary N.outlet mk.inlet)
-  let forward := descend nm K forwardNM (rightPlace N mk ∘ rightPlace M K)
+  let forward := Glue.desc nm.outlet K.inlet forwardNM (rightPlace N mk ∘ rightPlace M K)
     (fun z => congrArg (rightPlace N mk) (glue_boundary M.outlet K.inlet z))
-  let backMK := descend M K (leftPlace nm K ∘ rightPlace N M) (rightPlace nm K)
+  let backMK := Glue.desc M.outlet K.inlet (leftPlace nm K ∘ rightPlace N M) (rightPlace nm K)
     (glue_boundary nm.outlet K.inlet)
-  let back := descend N mk (leftPlace nm K ∘ leftPlace N M) backMK
+  let back := Glue.desc N.outlet mk.inlet (leftPlace nm K ∘ leftPlace N M) backMK
     (fun y => congrArg (leftPlace nm K) (glue_boundary N.outlet M.inlet y))
   refine ⟨forward, back, ?_, ?_⟩
   · rintro ⟨(⟨a⟩ | p)⟩
@@ -219,14 +217,14 @@ theorem compose_assoc (N : Network X Y) (M : Network Y Z) (K : Network Z W) :
     rfl, rfl⟩
   rintro s ((t | t) | t) <;>
     simp only [Equiv.sumAssoc_apply_inl_inl, Equiv.sumAssoc_apply_inl_inr,
-        Equiv.sumAssoc_apply_inr, compose, mergeStoich, Sum.elim_inl, Sum.elim_inr,
+        Equiv.sumAssoc_apply_inr, compose, Sum.elim_inl, Sum.elim_inr,
         ← Finsupp.mapDomain_comp] <;> rfl
 
 theorem compose_left_unit [Finite X] (N : Network X Y) :
     ∃ i : Iso (Equiv.refl X) (Equiv.refl Y) (compose (identity X) N) N,
       (∀ p, i.place (rightPlace (identity X) N p) = p) ∧ i.transition = Equiv.emptySum _ _ := by
   let e : (compose (identity X) N).Place ≃ N.Place := {
-    toFun := descend (identity X) N N.inlet id (fun _ => rfl)
+    toFun := Glue.desc (identity X).outlet N.inlet N.inlet id (fun _ => rfl)
     invFun := rightPlace (identity X) N
     left_inv := by
       rintro ⟨(x | p)⟩
@@ -244,7 +242,7 @@ theorem compose_right_unit [Finite Y] (N : Network X Y) :
     ∃ i : Iso (Equiv.refl X) (Equiv.refl Y) (compose N (identity Y)) N,
       (∀ p, i.place (leftPlace N (identity Y) p) = p) ∧ i.transition = Equiv.sumEmpty _ _ := by
   let e : (compose N (identity Y)).Place ≃ N.Place := {
-    toFun := descend N (identity Y) id N.outlet (fun _ => rfl)
+    toFun := Glue.desc N.outlet (identity Y).inlet id N.outlet (fun _ => rfl)
     invFun := leftPlace N (identity Y)
     left_inv := by
       rintro ⟨(p | y)⟩
@@ -265,7 +263,7 @@ theorem tensor_assoc {A B : Type u} (N : Network X Y) (M : Network X' Y') (K : N
   refine ⟨⟨Equiv.sumAssoc _ _ _, Equiv.sumAssoc _ _ _, ?_, ?_, ?_⟩, rfl, rfl⟩
   · rintro s ((t | t) | t) <;>
       simp only [Equiv.sumAssoc_apply_inl_inl, Equiv.sumAssoc_apply_inl_inr,
-        Equiv.sumAssoc_apply_inr, tensor, mergeStoich, Sum.elim_inl, Sum.elim_inr,
+        Equiv.sumAssoc_apply_inr, tensor, Sum.elim_inl, Sum.elim_inr,
         ← Finsupp.mapDomain_comp] <;> rfl
   · rintro ((x | x) | x) <;> rfl
   · rintro ((y | y) | y) <;> rfl
@@ -314,7 +312,7 @@ def braiding (N : Network X Y) (M : Network X' Y') :
   transition := Equiv.sumComm _ _
   map_stoich := by
     rintro s (t | t) <;>
-      dsimp only [tensor, mergeStoich, Equiv.sumComm, Sum.elim_inl, Sum.elim_inr] <;>
+      dsimp only [tensor, Equiv.sumComm, Sum.elim_inl, Sum.elim_inr] <;>
       simp only [← Finsupp.mapDomain_comp] <;> rfl
   map_inlet := by rintro (x | x) <;> rfl
   map_outlet := by rintro (y | y) <;> rfl
@@ -340,11 +338,13 @@ def interchangePlaces :
     (tensor (compose N K) (compose M L)).Place ≃ (compose (tensor N M) (tensor K L)).Place := by
   let left := tensor N M
   let right := tensor K L
-  let fromNK := descend N K (leftPlace left right ∘ Sum.inl) (rightPlace left right ∘ Sum.inl)
+  let fromNK := Glue.desc N.outlet K.inlet
+    (leftPlace left right ∘ Sum.inl) (rightPlace left right ∘ Sum.inl)
     (fun y => glue_boundary left.outlet right.inlet (Sum.inl y))
-  let fromML := descend M L (leftPlace left right ∘ Sum.inr) (rightPlace left right ∘ Sum.inr)
+  let fromML := Glue.desc M.outlet L.inlet
+    (leftPlace left right ∘ Sum.inr) (rightPlace left right ∘ Sum.inr)
     (fun y => glue_boundary left.outlet right.inlet (Sum.inr y))
-  let back := descend left right (Sum.map (leftPlace N K) (leftPlace M L))
+  let back := Glue.desc left.outlet right.inlet (Sum.map (leftPlace N K) (leftPlace M L))
     (Sum.map (rightPlace N K) (rightPlace M L)) (by
       rintro (y | y)
       · exact congrArg Sum.inl (glue_boundary N.outlet K.inlet y)

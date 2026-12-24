@@ -3,17 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.Attributes
-import Mathlib.Tactic.Ring
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Algebra.Module.Defs
-import Mathlib.Algebra.Module.Equiv.Defs
-import Mathlib.Algebra.Order.Group.Defs
-import Mathlib.Algebra.Order.Module.Defs
-import Mathlib.Order.Hom.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.Attributes
+public import Mathlib.Tactic.Ring
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Algebra.Module.Equiv.Defs
+public import Mathlib.Algebra.Order.Group.Defs
+public import Mathlib.Algebra.Order.Module.Defs
+public import Mathlib.Order.Hom.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Base dimensions and units
@@ -34,6 +36,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
   real scalar multiplication and order. Casts preserve magnitude. The Avogadro factor
   relates molecular and molar thermal energy at every positive temperature.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.Units
 

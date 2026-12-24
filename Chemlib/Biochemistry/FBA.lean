@@ -1,8 +1,10 @@
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Foundations.Farkas
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Foundations.Farkas
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Flux balance analysis and conserved metabolite pools
@@ -13,6 +15,8 @@ The primal maximizes a linear objective on steady-state fluxes with finite bound
 The dual assigns separate nonnegative multipliers to upper and lower bounds.
 Along a concentration trajectory, each left-kernel vector gives a conserved pool.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.FBA
 

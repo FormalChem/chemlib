@@ -3,12 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Meta.Automation
+module
+
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Meta.Automation
 
 /-!
 # Comparing activated rates
 -/
+
+@[expose] public section
 
 namespace Examples.KineticsActivatedRates
 open Chemlib.Kinetics.ArrheniusLaw Chemlib.Kinetics.ActivatedRateClass

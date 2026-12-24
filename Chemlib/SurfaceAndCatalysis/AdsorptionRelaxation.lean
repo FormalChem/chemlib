@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.Flow
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Foundations.StoichiometricSystemInterface
+module
+
+public import Chemlib.Dynamics.Flow
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Adsorption and desorption at constant pressure
@@ -25,6 +27,8 @@ from the site balance.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern
 Catalysis and Kinetics (2003), Wiley-VCH, Ch. 2.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
 

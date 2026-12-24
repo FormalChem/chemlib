@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Statistical comparison of analytical methods
@@ -34,6 +36,8 @@ its tabulation presumes an otherwise normal sample.
 - **Thresholds**: Critical values are supplied externally.
 - **Ordering**: The gap rule uses one endpoint of a sorted sample.
 -/
+
+@[expose] public section
 
 namespace Chemlib.AnalyticalChemistry.MethodValidationStatistics
 

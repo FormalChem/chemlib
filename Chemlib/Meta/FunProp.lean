@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.FunPropContinuity
-import Chemlib.Meta.FunPropDifferentiability
+module
+
+public import Chemlib.Meta.FunPropContinuity
+public import Chemlib.Meta.FunPropDifferentiability
 
 /-!
 # Function properties of chemical laws
@@ -22,6 +24,8 @@ combine these rules for parameter functions on a common domain.
 - **Regime-independent results**: Fixed divisors use Lean's total division. A specified
   microstate witnesses nonemptiness, so the finite partition sum is positive for every β.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Meta.FunProp
 

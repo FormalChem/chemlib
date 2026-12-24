@@ -1,9 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-
+module
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
 /-!
 # Kinetic proofreading with competing first-order exits
 
@@ -37,7 +37,7 @@ coarse-graining and implies no finite microscopic log forward/backward rate rati
 - **Regime-independent results**: `successful_path_work` counts fuel on a successful path for any
   real work per entry.
 -/
-
+@[expose] public section
 namespace Chemlib.Biochemistry.KineticProofreading
 
 noncomputable section

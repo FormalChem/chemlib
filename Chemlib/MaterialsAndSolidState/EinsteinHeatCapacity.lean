@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecificLimits.Basic
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 /-!
 # Einstein model of lattice heat capacity
 
@@ -33,7 +33,7 @@ der spezifischen Warme, Ann. Phys. 327 (1907), 180-190.
 - **Regime-independent results**: The level spacing is Planck’s constant times frequency
   regardless of temperature.
 -/
-
+@[expose] public section
 namespace Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 
 noncomputable section
@@ -272,8 +272,8 @@ open CanonicalSystem Chemlib.Foundations.Premises
 
 /-- One of the crystal's identical independent modes at the bath temperature. -/
 def crystalMode (a : ModelAssumptions s) (t : PositiveTemperature) : HarmonicCanonical :=
-  HarmonicCanonical.ofTemperature ⟨s.boltzmann, a.boltzmann_pos⟩ t s.quantum (quantum_pos a)
-
+  HarmonicCanonical.ofTemperature ⟨s.boltzmann, a.boltzmann_pos⟩ t s.quantum
+    (mul_pos a.planck_pos a.frequency_pos)
 /-- The crystal partition function factors over all three polarizations per atom. -/
 theorem crystal_partition (a : ModelAssumptions s) (t : PositiveTemperature) :
     partition s.quantum (1 / (s.boltzmann * t.T)) ^ (3 * s.atoms) =

@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.Network
-import Mathlib.Data.Matrix.Mul
+module
+
+public import Chemlib.Kinetics.Network
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Finite Petri nets for reaction networks
@@ -26,6 +28,8 @@ criterion concerns the counts of an executed sequence.
 - **Regime-independent results**: The incidence matrix is the signed output minus input
   independently of reachability.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Composition.PetriNet
 

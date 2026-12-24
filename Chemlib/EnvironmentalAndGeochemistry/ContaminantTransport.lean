@@ -3,11 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.LinearTransportInterface
-import Chemlib.Foundations.Premises
-import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Retardation of contaminants in advective-dispersive transport
@@ -36,6 +39,8 @@ Arrival means arrival of the midpoint of this front at a positive distance.
 
 Reference: C. W. Fetter, *Contaminant Hydrogeology*, 2nd ed., Prentice Hall, 1999, Ch. 5.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 
@@ -162,7 +167,7 @@ private theorem gaussian_integrable : Integrable gaussian := by
 private theorem gaussian_continuous : Continuous gaussian := by unfold gaussian; fun_prop
 
 /-- Complementary error function, normalized using the whole-line Gaussian integral. -/
-def erfc (u : ℝ) : ℝ := (2 / √π) * ∫ s in Ioi u, gaussian s
+@[no_expose] def erfc (u : ℝ) : ℝ := (2 / √π) * ∫ s in Ioi u, gaussian s
 
 /-- The complementary error function equals one at zero. -/
 theorem erfc_zero : erfc 0 = 1 := by
@@ -224,7 +229,7 @@ private def profile (C₀ a b x t : ℝ) : ℝ :=
 
 /-- Whole-line solution with speed v/R and dispersion D/R. Time zero is specified
 separately because the similarity coordinate is singular there. -/
-def stepSolution (C₀ v D R x t : ℝ) : ℝ :=
+@[no_expose] def stepSolution (C₀ v D R x t : ℝ) : ℝ :=
   if t = 0 then stepDatum C₀ x else profile C₀ (frontVelocity v R) (D / R) x t
 
 /-- At time zero the step solution is the prescribed initial step datum. -/

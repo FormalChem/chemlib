@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.FloryHuggins
-import Mathlib.Analysis.Calculus.Deriv.Slope
-
+module
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.FloryHuggins
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 /-!
 # Osmotic virial expansion of a binary polymer solution
 
@@ -46,7 +46,7 @@ Reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.
 - **Premise structure:** `ModelAssumptions` has seven local fields (`Mn`, `V1`, `vBar`, `χ`,
   `Mn_pos`, `V1_pos`, `vBar_pos`), plus four inherited fields from `ThermalState`.
 -/
-
+@[expose] public section
 namespace Chemlib.PolymerAndSoftMatter.OsmoticVirial
 
 open Chemlib.Foundations.Premises (ThermalState)

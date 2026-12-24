@@ -3,11 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Mathlib.Probability.Moments.Variance
-import Chemlib.Kinetics.CollisionTheory
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Mathlib.Probability.Moments.Variance
+public import Chemlib.Kinetics.CollisionTheory
 /-!
 # Steady diffusion to a reactive sphere
 
@@ -60,7 +60,7 @@ The finite surface reactivity uses the Collins-Kimball radiation condition.
   square-integrable independent variables at any real `t` without assuming Stokes drag.
 - **Prerequisite structure**: `SteadyExterior` (3 local fields, no parent).
 -/
-
+@[expose] public section
 namespace Chemlib.Kinetics.DiffusionControlled
 
 open Filter Set MeasureTheory ProbabilityTheory

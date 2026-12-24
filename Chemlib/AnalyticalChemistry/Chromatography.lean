@@ -3,16 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 /-! # Plate height and resolution in chromatography
 
 The van Deemter equation gives the plate height at a positive mobile-phase velocity.
@@ -46,7 +46,7 @@ The Purnell equation uses the resulting plate number, selectivity and retention 
   `purnellResolution_strictMono_k` holds whenever `0 < N` and `1 < α`.
 - **Prerequisite structure**: `ModelAssumptions` (6 local fields; no parent).
 -/
-
+@[expose] public section
 namespace Chemlib.AnalyticalChemistry.Chromatography
 
 noncomputable section

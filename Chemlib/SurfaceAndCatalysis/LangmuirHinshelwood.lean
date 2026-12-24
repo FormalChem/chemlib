@@ -1,5 +1,7 @@
-import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+
+public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Langmuir-Hinshelwood bimolecular surface kinetics
@@ -14,6 +16,8 @@ adsorbate ordering and product inhibition beyond explicit site competition.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern
 Catalysis and Kinetics (2003), Wiley-VCH, Chapter 4.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 
@@ -191,10 +195,8 @@ theorem apparentOrder_tendsto_low (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy :
     Tendsto (fun p => apparentOrder k KA KB p pB) (𝓝[>] 0) (𝓝 1) := by
   have hc : ContinuousAt (fun p : ℝ => (1 + KB * pB - KA * p) / (1 + KA * p + KB * pB)) 0 := by
     apply ContinuousAt.div
-    · change ContinuousAt (fun p : ℝ => 1 + KB * pB - KA * p) 0
-      fun_prop
-    · change ContinuousAt (fun p : ℝ => 1 + KA * p + KB * pB) 0
-      fun_prop
+    · fun_prop
+    · fun_prop
     · change 1 + KA * 0 + KB * pB ≠ 0
       positivity
   have hl : Tendsto (fun p : ℝ => (1 + KB * pB - KA * p) / (1 + KA * p + KB * pB))

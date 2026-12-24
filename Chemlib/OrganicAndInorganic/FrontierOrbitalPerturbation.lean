@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-
+module
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 /-!
 # Frontier-orbital perturbation in a single donor–acceptor channel
 
@@ -41,7 +41,7 @@ a common series; other contributions to activation barriers are outside the mode
 
 Reference: Fleming, *Frontier Orbitals and Organic Chemical Reactions*, chapter 2.
 -/
-
+@[expose] public section
 noncomputable section
 
 namespace Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation

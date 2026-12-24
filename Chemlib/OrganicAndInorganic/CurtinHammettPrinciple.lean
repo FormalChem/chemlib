@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # The Curtin-Hammett principle
@@ -35,6 +37,8 @@ prefactor, the limiting product ratio depends only on the transition-state free-
 difference at fixed positive RT. The model excludes product interconversion and
 diffusion-limited association.
 -/
+
+@[expose] public section
 
 namespace Chemlib.OrganicAndInorganic.CurtinHammettPrinciple
 

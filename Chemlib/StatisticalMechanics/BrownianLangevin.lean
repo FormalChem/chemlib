@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.Calculus.LHopital
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Chemlib.StatisticalMechanics.RandomWalkDiffusion
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 /-! # Stationary one-dimensional Langevin motion
 
 The equilibrium second-moment equation and equipartition determine the noise
@@ -40,7 +40,7 @@ square gives the displacement variance, including the inertial transient.
   `covariance_even` / `covariance_zero` require neither positivity nor `moment_ode`.
 - **Prerequisite structure**: `ModelAssumptions` (10 local fields; `extends PositiveTemperature`).
  -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.BrownianLangevin
 
 open Chemlib.Foundations.Premises

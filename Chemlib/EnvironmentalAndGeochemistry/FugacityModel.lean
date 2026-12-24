@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.ChemicalEngineering.HenryLaw
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.ChemicalEngineering.HenryLaw
 
 /-!
 # Equilibrium fugacity partitioning among environmental compartments
@@ -20,6 +22,8 @@ The model describes the final equilibrium, without specifying transfer kinetics.
 Reference: D. Mackay, *Multimedia Environmental Models: The Fugacity Approach*,
 2nd ed. (2001), Lewis Publishers, Ch. 3.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.FugacityModel
 
@@ -277,7 +281,10 @@ theorem coverage_eq_capacityShare [DecidableEq ι] (t : PositiveTemperature)
     (hV : ∀ j, 0 < V j) (hZ : ∀ j, 0 < Z j) (hcard : 2 ≤ Fintype.card ι)
     (i : ι) (x : ℝ) :
     AdsorptionIsotherm.coverage
-      (CompartmentIsotherm.mk t (V i) _ (hV i) (remaining_pos hV hZ hcard i)) x =
+      (CompartmentIsotherm.mk t (V i) (remainingCapacity V Z i) (hV i) (by
+        obtain ⟨j, hj⟩ := Fintype.exists_ne_of_one_lt_card hcard i
+        exact Finset.sum_pos (fun k _ => mul_pos (hV k) (hZ k))
+          ⟨j, Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩⟩)) x =
       capacityShare V (Function.update Z i x) i := by
   rw [own_share_update]
   change V i / remainingCapacity V Z i * x / (1 + V i / remainingCapacity V Z i * x) = _

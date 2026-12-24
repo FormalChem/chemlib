@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.GibbsDuhem
-import Chemlib.Thermodynamics.ActivityCoefficients
-import Chemlib.Thermodynamics.IdealSolutionMixing
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Thermodynamics.GibbsDuhem
+public import Chemlib.Thermodynamics.ActivityCoefficients
+public import Chemlib.Thermodynamics.IdealSolutionMixing
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Gibbs energy and nonideal mixtures
@@ -21,6 +23,8 @@ the positive orthant, with a common standard state for activities and chemical p
 An arbitrary externally supplied family of activity coefficients need not integrate to an
 excess Gibbs potential. The fit and differentiability hypotheses specify that compatibility.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.NonidealSolution
 

@@ -3,6 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+module
+
 import Chemlib
 
 namespace ChemlibTest.V26NewAPIs
@@ -22,7 +24,8 @@ example {M : Type*} [EquationOfState M] {m : M} (s : MolarState m)
 
 example (s : Electrochemistry.NernstQuantityBridge.NernstState) :
     s.nernstPotentialQ.value =
-      Electrochemistry.NernstEquation.nernst s.E0.value s.R.value s.T.value s.n s.F.value s.Q.value :=
+      Electrochemistry.NernstEquation.nernst
+        s.E0.value s.R.value s.T.value s.n s.F.value s.Q.value :=
   s.nernstPotentialQ_value
 
 example {M S R : Type*} [Fintype R] [StoichiometricSystem M S R] (m : M) :
@@ -65,14 +68,16 @@ example : groundEnergyInf (Diagonal.multiplier Diagonal.oscillator) = 1 / 2 :=
   Diagonal.oscillator_groundEnergyInf
 
 example (k : Quantity Frequency) :
-    DimensionalKinetics.firstOrderHalfLife k = NuclearAndRadiochemistry.DimensionalNuclear.halfLife k :=
+    DimensionalKinetics.firstOrderHalfLife k =
+      NuclearAndRadiochemistry.DimensionalNuclear.halfLife k :=
   Bridges.DimensionalCrossDomain.halfLife_eq k
 
 -- These declarations must also be available to clients of the root facade.
 example := @pauli_symmetric
 example := @robertson_schrodinger
 example := @Structure.PointGroupRepresentation.character_inversion
-example := @SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_transition_forbidden_of_char_sum_zero
+open SpectroscopyAndPhotochemistry.RepresentationSelection in
+example := @dipole_transition_forbidden_of_char_sum_zero
 example := @Kinetics.LindemannFalloff.productFlux_error
 example := @StatisticalMechanics.CanonicalMicroscopicBridge.heatCapacity_eq_finset
 example := @Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric

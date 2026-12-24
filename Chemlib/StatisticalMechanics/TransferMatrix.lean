@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.IsingChain
-import Chemlib.Foundations.PerronFrobenius
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.StatisticalMechanics.IsingChain
+public import Chemlib.Foundations.PerronFrobenius
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Transfer matrices of finite periodic chains
@@ -17,6 +19,8 @@ Following Baxter, *Exactly Solved Models in Statistical Mechanics*, Ch. 2.
 A chain of length `n+1` has an actual spin configuration on `Fin (n+1)`.
 Distances in a marked ring are the lengths of its two complementary arcs.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.TransferMatrix
 

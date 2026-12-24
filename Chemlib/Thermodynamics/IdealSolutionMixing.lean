@@ -3,21 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Chemlib.Thermodynamics.GibbsDuhem
-import Chemlib.Thermodynamics.ChemicalPotential
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Chemlib.Thermodynamics.GibbsDuhem
+public import Chemlib.Thermodynamics.ChemicalPotential
 
 /-!
 # Ideal solution mixing
@@ -68,6 +70,8 @@ lie outside the model.
   arbitrary real `R`, `T`, and `mu0`; and `firstPrinciples_idealSolution_witness` is an
   unconditional binary witness.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.IdealSolutionMixing
 

@@ -1,11 +1,13 @@
-import Chemlib.Foundations.Stoichiometry
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Electron equivalents and growth yields
@@ -21,6 +23,8 @@ The optimum is stoichiometric, with no kinetic or thermodynamic restrictions.
 Reference: Palsson, Systems Biology: Constraint-Based Reconstruction and Analysis
 (2015), Chapter 3.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.DegreeOfReductionBalance
 

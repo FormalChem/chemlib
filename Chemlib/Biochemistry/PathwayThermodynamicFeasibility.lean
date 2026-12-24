@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.MotzkinTransposition
-import Chemlib.Kinetics.DetailedBalance
-import Chemlib.Kinetics.MassAction
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
+module
+
+public import Chemlib.Foundations.MotzkinTransposition
+public import Chemlib.Kinetics.DetailedBalance
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Ideal-solution pathway thermodynamics
@@ -30,6 +32,8 @@ with consistent standard energies. A prescribed concentration window requires
 the separate window criterion. Zero dissipation allows a stalled reaction at
 nonzero affinity unless kinetics excludes stalling away from equilibrium.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.PathwayThermodynamicFeasibility
 

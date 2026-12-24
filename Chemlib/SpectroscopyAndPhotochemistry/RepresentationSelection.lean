@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.PointGroupRepresentation
-import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
-import Mathlib.RepresentationTheory.Subrepresentation
-import Mathlib.RepresentationTheory.Irreducible
-import Mathlib.RepresentationTheory.Character
+module
+
+public import Chemlib.Structure.PointGroupRepresentation
+public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+public import Mathlib.RepresentationTheory.Subrepresentation
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RepresentationTheory.Character
 
 /-!
 # Representation-theoretic selection rules
@@ -17,6 +19,8 @@ representations with the final representation. The character test counts the who
 space of such maps, including when the tensor product is reducible. Parity alone
 can forbid a matrix element but cannot guarantee a nonzero intensity.
 -/
+
+@[expose] public section
 
 noncomputable section
 

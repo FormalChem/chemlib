@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.StatisticalMechanics.GrandCanonical
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.StatisticalMechanics.GrandCanonical
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 /-!
 # Wyman linkage for two ligands
 
@@ -44,7 +44,7 @@ to satisfy Wyman's equal-area condition.
 
 Reference: J. Wyman and S. J. Gill, *Binding and Linkage* (1990), Ch. 1.
 -/
-
+public section
 namespace Chemlib.Biochemistry.WymanLinkage
 
 open Chemlib.StatisticalMechanics

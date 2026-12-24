@@ -3,17 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Ideal gas entropy, adiabats and finite grand canonical ensembles
@@ -36,6 +38,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 - **Regime-independent results**: Extensivity is exact for the stated entropy formula.
   The Clausius argument for the Carnot bound is independent of the working substance.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -61,11 +65,11 @@ private def boltzmannFactor (β μ : ℝ) {n : ℕ} (E : Fin (n + 1) → ℝ) (N
 
 /-- Partition function with particle counts from zero to `n` inclusive. -/
 def grandZ (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) : ℝ :=
-  ∑ N, boltzmannFactor β μ E N
+  ∑ N, Real.exp (β * μ * N.val) * Real.exp (-(β * E N))
 
 /-- Normalized probability of the state with particle count `N`. -/
 def grandW (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) (N : Fin (n + 1)) : ℝ :=
-  boltzmannFactor β μ E N / grandZ β μ n E
+  Real.exp (β * μ * N.val) * Real.exp (-(β * E N)) / grandZ β μ n E
 
 /-- Expected particle count. -/
 def grandMeanN (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) : ℝ :=
@@ -191,13 +195,13 @@ private theorem grandW_hasDerivAt (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → �
   have hZ : HasDerivAt (fun u => grandZ β u n E)
       (β * (grandMeanN β μ n E * grandZ β μ n E)) μ := by
     apply (HasDerivAt.fun_sum (fun i _ => factor_hasDerivAt β μ E i)).congr_deriv
-    unfold grandMeanN grandW
+    unfold grandMeanN grandW boltzmannFactor
     rw [Finset.sum_mul, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
     field_simp [(grandZ_pos β μ n E).ne']
   apply ((factor_hasDerivAt β μ E N).div hZ (grandZ_pos β μ n E).ne').congr_deriv
-  unfold grandW
+  unfold grandW boltzmannFactor
   field_simp [(grandZ_pos β μ n E).ne']
 
 theorem meanN_hasDerivAt (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) (_hβ : 0 < β) :

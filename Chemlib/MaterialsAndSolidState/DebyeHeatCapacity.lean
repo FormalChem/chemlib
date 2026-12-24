@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
-import Chemlib.StatisticalMechanics.DebyeModel
+module
+
+public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+public import Chemlib.StatisticalMechanics.DebyeModel
 
 /-!
 # Corresponding states and acoustic scaling for Debye solids
@@ -26,6 +28,8 @@ contributions.
 
 Reference: P. Debye, Zur Theorie der spezifischen Wärmen, Ann. Phys. (1912).
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.Equipartition
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Rigid rotor partition function, symmetry number and rotational heat capacity
@@ -31,6 +33,8 @@ constant and is positive, and the classical two-degree-of-freedom energy matches
 value. Centrifugal distortion, internal rotation and nuclear-spin statistics lie outside these
 statements.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.RigidRotor
 

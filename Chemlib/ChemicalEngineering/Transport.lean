@@ -3,16 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.LinearTransportClass
-import Chemlib.ChemicalEngineering.DimensionalTransport
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.Calculus.LHopital
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-
+module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Internal effectiveness factors for porous catalysts
 
@@ -37,9 +38,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
   modulus. For each boundary value problem the unique profile (in the sphere, the reduced
   profile) gives the corresponding effectiveness factor by volume averaging.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.Transport
-
 open Filter Set Topology
 noncomputable section
 

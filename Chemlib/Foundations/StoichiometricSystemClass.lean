@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Stoichiometry
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Species balances from integer stoichiometry
@@ -17,6 +19,8 @@ Columns describe signed net changes. Real fluxes need not be realizable firing c
 A trajectory conserves a weighted sum only when its entire velocity is accounted for.
 The cycle identity assumes a single enthalpy value for each species across all reactions.
 -/
+
+@[expose] public section
 
 noncomputable section
 

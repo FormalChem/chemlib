@@ -3,13 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.All
-import Chemlib.Foundations.Units
-import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
+module
+
+public import Chemlib.StatisticalMechanics.All
+public import Chemlib.Foundations.Units
+public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 
 /-!
 # Canonical heat capacities and Gaussian chain elasticity
 -/
+
+@[expose] public section
 
 namespace Examples.Canonical
 open Chemlib.StatisticalMechanics EnsembleCore.SummableEnsemble

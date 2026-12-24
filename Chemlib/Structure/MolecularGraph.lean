@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Data.ZMod.Basic
 
 /-! # Molecular graphs
 
@@ -29,6 +31,8 @@ import Mathlib.Data.ZMod.Basic
   the cycle rank to connectivity for every finite graph, and `walk_parity` propagates the labelling
   along a walk of any length.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.MolecularGraph
 

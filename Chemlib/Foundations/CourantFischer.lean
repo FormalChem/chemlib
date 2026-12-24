@@ -3,15 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-! # Courant-Fischer and Cauchy interlacing
 
@@ -31,6 +34,8 @@ Reference: Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Chapter 4.
 - **Regime-independent results**: The Rayleigh quotient of a nonzero eigenvector recovers its
   eigenvalue without a spectral gap.
 -/
+
+@[expose] public section
 
 noncomputable section
 

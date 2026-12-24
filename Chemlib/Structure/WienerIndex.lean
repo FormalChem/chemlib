@@ -1,10 +1,12 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-import Mathlib.Combinatorics.SimpleGraph.Star
-import Mathlib.Data.Nat.Dist
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Star
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Wiener index
@@ -18,6 +20,8 @@ concern trees of fixed order.
 Reference: H. Wiener, "Structural Determination of Paraffin Boiling Points",
 Journal of the American Chemical Society 69 (1947), 17-20.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.WienerIndex
 

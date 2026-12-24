@@ -3,8 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
-
+module
+public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 /-!
 # Electrochemical and chemical steps in the EC model
 
@@ -21,7 +21,7 @@ import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 - **Regime-independent results**: The steady coverage formula follows by solving a linear equation
   with nonzero total rate.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 
 open TafelIdentifiability.Foundations Chemlib.SurfaceAndCatalysis Filter

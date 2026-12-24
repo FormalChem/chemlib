@@ -1,6 +1,8 @@
-import Chemlib.Foundations.Stoichiometry
-import Mathlib.Geometry.Convex.Cone.Basic
-import Mathlib.Order.Minimal
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Mathlib.Geometry.Convex.Cone.Basic
+public import Mathlib.Order.Minimal
 
 /-!
 # Steady-state flux cones and elementary flux modes
@@ -12,6 +14,8 @@ No upper capacities or kinetic laws are imposed. Reversible reactions can be spl
 into two directions. A cancelling forward and reverse pair has zero net flux and
 must be excluded when projecting modes to the original network.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.FluxCone
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Kinetics.TransitionStateTheory
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Foundations.StoichiometricSystemInterface
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Kinetics.TransitionStateTheory
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Lindemann–Hinshelwood falloff of unimolecular reactions
@@ -26,6 +28,8 @@ The exact transient generally has two relaxation rates.
 Lindemann, “Discussion on the Radiation Theory of Chemical Action”,
 Transactions of the Faraday Society 17 (1922), 598–606. DOI 10.1039/TF9221700598.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.LindemannFalloff
 
@@ -135,9 +139,11 @@ private def gap (m : ℝ) :=
   Real.sqrt ((activation k m - loss k m) ^ 2 + 4 * activation k m * (k.kr * m))
 
 /-- Eigenvalue of the generator for the slower relaxation mode. -/
+@[no_expose]
 def slowEigenvalue (m : ℝ) := (-(activation k m + loss k m) + gap k m) / 2
 
 /-- Eigenvalue of the generator for the faster relaxation mode. -/
+@[no_expose]
 def fastEigenvalue (m : ℝ) := (-(activation k m + loss k m) - gap k m) / 2
 
 private theorem gap_squared {m : ℝ} (hm : 0 < m) :

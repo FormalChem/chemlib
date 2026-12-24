@@ -3,18 +3,20 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.GroupTheory.Perm.Sign
-import Mathlib.GroupTheory.GroupAction.Basic
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
 
-import Mathlib.Tactic.Ring
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.GroupTheory.Perm.Sign
+public import Mathlib.GroupTheory.GroupAction.Basic
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+
+public import Mathlib.Tactic.Ring
 
 /-! # Tetrahedral chirality
 
@@ -28,6 +30,8 @@ import Mathlib.Tactic.Ring
 - **Regime-independent results** The determinant identities hold even for coincident sites.
   Orbit sizes depend only on the finite group action.
 -/
+
+@[expose] public section
 
 noncomputable section
 

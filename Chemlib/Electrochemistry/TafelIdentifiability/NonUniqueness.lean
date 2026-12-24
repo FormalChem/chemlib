@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
-import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
-import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
-import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
-import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
+module
+
+public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 
 /-!
 # Nonuniqueness of mechanisms inferred from Tafel observables
@@ -30,6 +32,8 @@ when both mechanisms are evaluated at a common point.
 - **Regime-independent results**: The paired Volmer and Heyrovsky parameter choices yield equal
   currents without measuring coverage.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness
 

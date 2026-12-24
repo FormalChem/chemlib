@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.TransitionStateTheory
+module
+
+public import Chemlib.Kinetics.TransitionStateTheory
 
 /-!
 # Activation volume and pressure dependence of rate constants
@@ -29,6 +31,8 @@ Transactions of the Faraday Society 31 (1935), 875–894.
 - **Failure modes**: Pressure-dependent transmission adds a term to the log-rate derivative.
 - **Regime-independent results**: Local derivatives require no constant-volume law.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.ActivationVolume
 

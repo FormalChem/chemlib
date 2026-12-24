@@ -1,9 +1,9 @@
-import Chemlib.Kinetics.MassAction
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Add
-
+module
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Analysis.Calculus.FDeriv.Equiv
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Add
 /-!
 # Metabolic control at a regular steady state
 
@@ -33,7 +33,7 @@ Only local branch regularity is used; stability and global uniqueness are unnece
 4. A singular reduced Jacobian can leave multiple state responses to the same perturbation.
 5. `massAction_balance` rewrites the scaled mass-action vector field without branch regularity.
 -/
-
+@[expose] public section
 namespace Chemlib.Biochemistry.MetabolicControlAnalysis
 
 open Filter Chemlib.Kinetics

@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.Thermodynamics.MaxwellRelations
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.FieldSimp
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.Thermodynamics.MaxwellRelations
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Tactic.FieldSimp
 /-!
 # Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials
 
@@ -33,7 +33,7 @@ Reference: Denbigh, *The Principles of Chemical Equilibrium*, 4th ed. (1981), Ch
 - **Regime-independent results**: The Legendre identities follow from substitution without
   differentiating either chart.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.GibbsHelmholtz
 
 open MaxwellRelations Filter Set

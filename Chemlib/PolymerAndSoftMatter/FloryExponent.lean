@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Flory size from the excluded-volume free energy
 
@@ -30,7 +30,7 @@ Reference: P.-G. de Gennes, *Scaling Concepts in Polymer Physics* (1979), Ch. I.
 - **Regime-independent results**: Evaluating the exponent at dimension three gives 3/5 without
   material parameters.
 -/
-
+@[expose] public section
 namespace Chemlib.PolymerAndSoftMatter.FloryExponent
 
 open Chemlib.PolymerAndSoftMatter
@@ -60,10 +60,10 @@ private abbrev elasticCoeff (N : ℝ) := 3 * M.thermalEnergy / (2 * N * M.b ^ 2)
 private abbrev interactionCoeff (N : ℝ) := M.thermalEnergy * M.v * N ^ 2
 
 /-- Gaussian stretching energy at chain size `R`. -/
-def elasticEnergy (N R : ℝ) := elasticCoeff M N * R ^ 2
+@[no_expose] def elasticEnergy (N R : ℝ) := elasticCoeff M N * R ^ 2
 
 /-- Excluded-volume repulsion in dimension `d`. -/
-def interactionEnergy (d N R : ℝ) := interactionCoeff M N * R ^ (-d)
+@[no_expose] def interactionEnergy (d N R : ℝ) := interactionCoeff M N * R ^ (-d)
 
 /-- Sum of elastic and excluded-volume energies. -/
 def freeEnergy (d N R : ℝ) := elasticEnergy M N R + interactionEnergy M d N R

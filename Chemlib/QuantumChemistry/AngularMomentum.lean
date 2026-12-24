@@ -3,16 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
-import Chemlib.Foundations.Units
-import Chemlib.Meta.DimEq
-import Chemlib.QuantumChemistry.SpinHalf
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-
+module
+public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.DimEq
+public import Chemlib.QuantumChemistry.SpinHalf
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 /-!
 # Finite angular momentum multiplets
 
@@ -35,7 +35,7 @@ Irreducibility then makes the descendants of one highest vector a basis.
 - **Regime-independent results**: The commutator identities hold in any associative complex
   algebra satisfying `Cartesian`, with no inner product or orthonormality assumption.
 -/
-
+@[expose] public section
 namespace Chemlib.QuantumChemistry.AngularMomentum
 
 noncomputable section

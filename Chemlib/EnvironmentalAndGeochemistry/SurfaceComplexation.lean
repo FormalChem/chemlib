@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.GouyChapman
-import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Electrochemistry.GouyChapman
+public import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Amphoteric surface sites and diffuse-layer charge
@@ -28,6 +30,8 @@ nonzero potential shifts that bulk pH through the Boltzmann factor.
 Reference: Dzombak and Morel, *Surface Complexation Modeling: Hydrous Ferric
 Oxide* (1990), chapter 3.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation
 
@@ -133,7 +137,11 @@ private theorem binding_model : MetalSpeciation.ModelAssumptions 2 (beta s) := b
 
 /-- Site valence is the mean bound proton count minus one. -/
 theorem charge_eq_mean {h : ℝ} (hh : 0 < h) :
-    chargeOfH s p h = p.F * s.total * (MetalSpeciation.mean 2 (beta s) h - 1) := by
+    chargeOfH s p h = p.F * s.total * (MetalSpeciation.mean 2 (fun
+      | 0 => 1
+      | 1 => 1 / s.ka2
+      | _ + 2 => 1 / (s.ka1 * s.ka2)) h - 1) := by
+  change chargeOfH s p h = p.F * s.total * (MetalSpeciation.mean 2 (beta s) h - 1)
   have hb : MetalSpeciation.bindingSum 2 (beta s) h =
       denominator s h / (s.ka1 * s.ka2) := by
     simp [MetalSpeciation.bindingSum, Finset.sum_range_succ, beta, denominator]
@@ -323,7 +331,7 @@ theorem existsUnique_potential (ph : ℝ) :
       (hx.le.trans ((grahame_strictMono p h).le.trans hy.ge))).false)
 
 /-- Surface potential determined by site charge and the diffuse layer. -/
-def equilibriumPotential (ph : ℝ) : ℝ := (existsUnique_potential s p ph).exists.choose
+@[no_expose] def equilibriumPotential (ph : ℝ) : ℝ := (existsUnique_potential s p ph).exists.choose
 
 /-- Surface charge density at the self-consistent diffuse-layer potential. -/
 def equilibriumCharge (ph : ℝ) : ℝ := siteCharge s p ph (equilibriumPotential s p ph)

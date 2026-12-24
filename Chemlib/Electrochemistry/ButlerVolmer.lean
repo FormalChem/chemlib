@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Kinetics.TransitionStateTheory
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Foundations.QuantityBridge
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Kinetics.TransitionStateTheory
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Butler–Volmer current and overpotential
@@ -44,6 +46,8 @@ The limits describe charge-transfer control with fixed activities and no transpo
   `bvEyringCurrent_eq`, `bv_barriers_eq_iff`, `bvCurrent_resistance` and the anodic and
   cathodic logarithmic-slope limits.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry
 

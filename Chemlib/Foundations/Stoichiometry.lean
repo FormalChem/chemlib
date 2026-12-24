@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Stoichiometric matrices and conservation laws
@@ -29,6 +31,8 @@ import Mathlib.LinearAlgebra.Matrix.Rank
   and `dotProduct_eq_zero_of_mem_conservationSubspace` give the range–kernel duality without
   numerical hypotheses.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.Stoichiometry
 

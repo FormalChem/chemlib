@@ -3,13 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.ChemicalEquilibrium
-import Chemlib.Thermodynamics.EntropyProduction
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.ChemicalEquilibrium
+public import Chemlib.Thermodynamics.EntropyProduction
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
 /-!
 # De Donder affinity and entropy production of chemical reactions
 
@@ -41,7 +41,7 @@ the ATP-driven example. There the second law constrains their combined power.
 - **Regime-independent results**: The network affinity identity follows from matrix
   multiplication alone.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.DeDonderAffinity
 
 open Chemlib.Thermodynamics

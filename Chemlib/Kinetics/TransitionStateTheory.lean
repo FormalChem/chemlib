@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.CollisionTheory
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Foundations.StoichiometricSystemInterface
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.CollisionTheory
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 /-!
 # Canonical transition state theory
 
@@ -46,7 +46,7 @@ can yield a curved plot even at unit transmission. The slope and extrapolated in
 local tangent still recover the local enthalpy and entropy when dG/dT = -S
 at fixed pressure and the transmission is known and constant.
 -/
-
+@[expose] public section
 namespace Chemlib.Kinetics.TransitionStateTheory
 
 open Chemlib.Foundations.Premises

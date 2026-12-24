@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Biochemistry.ProteinLigandBindingAdair
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Biochemistry.ProteinLigandBindingAdair
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # The concerted two-state Monod–Wyman–Changeux model
@@ -33,6 +35,8 @@ L = 2 is strictly concave throughout. An effector shifting the relative weights
 changes the saturation in the direction determined by which conformation binds
 the substrate more tightly.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.AllostericMWCModel
 
@@ -429,6 +433,7 @@ private def normalizedAdair (m : MWCIsotherm) : AdairIsotherm where
     · rw [Nat.choose_self]
       positivity
 
+@[no_expose]
 instance : AdsorptionIsotherm MWCIsotherm := AdsorptionIsotherm.comap normalizedAdair
 
 /-- Normalizing by the empty-state weight leaves MWC saturation unchanged. -/

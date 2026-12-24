@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Thermodynamics.EquationOfStateInterface
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 
 /-!
 # Molar equations of state in coherent units
@@ -21,6 +23,8 @@ Use this carrier for molar models only. The numerical interface alone cannot dis
 molar volume and the molar gas constant from total volume and a particle count times
 Boltzmann's constant. Particle-scale ensembles require separate normalization.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.EquationOfStateQuantity
 

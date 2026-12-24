@@ -3,27 +3,29 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Qq
-import Mathlib.Util.Qq
-import Mathlib.Tactic.Positivity.Core
-import Chemlib.Foundations.Units
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Foundations.UnitSystems
-import Chemlib.StatisticalMechanics.EnsembleCore
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Chemlib.Electrochemistry.InterfaceKinetics
-import Chemlib.Foundations.DimensionalLaws
-import Chemlib.StatisticalMechanics.FinsetEnsemble
-import Chemlib.Electrochemistry.LimitingCurrent
-import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.StatisticalMechanics.CanonicalSystem
+module
+
+public meta import Qq
+public import Mathlib.Util.Qq
+public import Mathlib.Tactic.Positivity.Core
+public import Chemlib.Foundations.Units
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Chemlib.Electrochemistry.InterfaceKinetics
+public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.StatisticalMechanics.FinsetEnsemble
+public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.StatisticalMechanics.CanonicalSystem
 
 /-!
 # Positivity of quantities and chemical expressions
@@ -41,6 +43,8 @@ import Chemlib.StatisticalMechanics.CanonicalSystem
   nonnegative in every dimension. The canonical ensemble supplies partition positivity.
 -/
 
+@[expose] public section
+
 namespace Chemlib.Meta.Positivity
 
 open Lean Meta Qq Mathlib.Meta.Positivity
@@ -56,14 +60,6 @@ open Chemlib.Electrochemistry Chemlib.Electrochemistry.NernstEquation
 open Chemlib.Foundations.UnitSystems Chemlib.StatisticalMechanics.EnsembleCore
 open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 open Chemlib.Electrochemistry.InterfaceKinetics
-
-private theorem Z_pos_of_nonempty {ι : Type*} [Fintype ι] [Nonempty ι]
-    (β : ℝ) (E : ι → ℝ) : 0 < Z β E :=
-  Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty
-
-private theorem boltz_pos_of_nonempty {ι : Type*} [Fintype ι] [Nonempty ι]
-    (β : ℝ) (E : ι → ℝ) (i : ι) : 0 < boltz β E i :=
-  div_pos (Real.exp_pos _) (Z_pos_of_nonempty β E)
 
 /-- Reuse the arithmetic sign rules after checking the defining expression. -/
 private meta def evalFormula {α : Q(Type)} (z : Q(Zero $α))
@@ -267,7 +263,8 @@ meta def evalBoltzmannZ : PositivityExt where
       | 0, ~q(ℝ), ~q(@Z $ι $inst $β $E) =>
         let some ne ← synthInstanceQ? q(Nonempty $ι) | return .none
         assertInstancesCommute
-        pure (.positive q(@Z_pos_of_nonempty $ι $inst $ne $β $E))
+        pure (.positive q(show 0 < @Z $ι $inst $β $E from
+          Finset.sum_pos (fun _ _ => Real.exp_pos _) (@Finset.univ_nonempty $ι $inst $ne)))
       | _, _, _ => pure .none
 
 /-- Determine the sign of `boltz`. -/
@@ -282,7 +279,9 @@ meta def evalBoltzmannBoltz : PositivityExt where
       | 0, ~q(ℝ), ~q(@boltz $ι $inst $β $E $i) =>
         let some ne ← synthInstanceQ? q(Nonempty $ι) | return .none
         assertInstancesCommute
-        pure (.positive q(@boltz_pos_of_nonempty $ι $inst $ne $β $E $i))
+        pure (.positive q(show 0 < @boltz $ι $inst $β $E $i from
+          div_pos (Real.exp_pos _) (Finset.sum_pos (fun _ _ => Real.exp_pos _)
+            (@Finset.univ_nonempty $ι $inst $ne))))
       | _, _, _ => pure .none
 
 /-- Determine the sign of `dimScale`. -/
@@ -480,14 +479,6 @@ open Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 open Chemlib.Kinetics.ActivatedRateClass
 open Chemlib.StatisticalMechanics.CanonicalSystem
 
-private theorem thermal_energy_pos {T : Quantity (base .temperature)} (hT : 0 < T) :
-    0 < thermalEnergy T :=
-  mul_pos boltzmannConstant_pos (Quantity.pos_iff T |>.mp hT)
-
-private theorem retardation_pos {θ ρ K : ℝ} (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
-    0 < retardation θ ρ K :=
-  zero_lt_one.trans_le (one_le_retardation hθ hρ hK)
-
 /-- Infer strict positivity of `molarThermalEnergy` from its defining sign conditions. -/
 @[positivity Chemlib.Foundations.DimensionalLaws.molarThermalEnergy _]
 meta def evalMolarThermalEnergy : PositivityExt where
@@ -517,7 +508,8 @@ meta def evalThermalEnergy : PositivityExt where
         let some hT := (← core q(inferInstance) (some q(inferInstance)) T).toPositive
           | return .none
         assertInstancesCommute
-        pure (.positive q(thermal_energy_pos $hT))
+        pure (.positive q(show 0 < thermalEnergy $T from
+          mul_pos boltzmannConstant_pos ((Quantity.pos_iff $T).mp $hT)))
       | _, _, _ => pure .none
 
 /-- Infer strict positivity of `arrheniusRate` from its defining sign conditions. -/
@@ -685,7 +677,7 @@ meta def evalRetardation : PositivityExt where
         let some hK := (← core q(inferInstance) (some q(inferInstance)) K).toNonneg
           | return .none
         assertInstancesCommute
-        pure (.positive q(retardation_pos $hθ $hρ $hK))
+        pure (.positive q(zero_lt_one.trans_le (one_le_retardation $hθ $hρ $hK)))
       | _, _, _ => pure .none
 
 /-- Infer strict positivity of `ActivatedRateLaw.rate` from its defining sign conditions. -/

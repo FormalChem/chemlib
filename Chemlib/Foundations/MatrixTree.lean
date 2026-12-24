@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Combinatorics.Enumerative.DoubleCounting
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.Data.Finset.Sort
 
 /-! # Matrix-tree theorem and spanning-tree enumeration
 
@@ -29,6 +31,8 @@ Reference: N. Biggs, Algebraic Graph Theory, 2nd ed., Ch. 6 (1993).
 - **Regime-independent results**: The Laplacian quadratic form is a sum of squared edge
   differences even without connectivity.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.MatrixTree
 

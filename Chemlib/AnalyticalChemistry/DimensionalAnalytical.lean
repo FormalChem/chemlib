@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Dimensional laws for analytical measurements
@@ -21,6 +23,8 @@ effective plate count. Charge integrates a constant current magnitude. The indic
 voltage is the one-electron Nernst coefficient for a natural logarithm at equilibrium.
 All inputs are positive magnitudes.
 -/
+
+@[expose] public section
 
 namespace Chemlib.AnalyticalChemistry.DimensionalAnalytical
 

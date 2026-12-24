@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Chemlib.Thermodynamics.OpenThermodynamics
-import Mathlib.Analysis.Calculus.Deriv.Mul
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Chemlib.Thermodynamics.OpenThermodynamics
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Gibbs–Duhem relation
 
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 - **Regime-independent results**: Differentiation along a ray pairs the differential with its
   direction without assuming extensivity.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.GibbsDuhem
 
 open Set Filter

@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Förster resonance energy transfer
@@ -28,6 +30,8 @@ Reference: J. R. Lakowicz, *Principles of Fluorescence Spectroscopy*, 3rd ed., C
 - **Normalization**: The donor emission density integrates to one.
 - **Overlap**: The product weighted by the fourth power of wavelength is integrable.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
 

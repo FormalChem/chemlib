@@ -3,10 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.PhaseCoexistence
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.PhaseCoexistence
 /-!
 # Pressure along a phase boundary
 
@@ -31,7 +31,7 @@ import Chemlib.Thermodynamics.PhaseCoexistence
 - **Regime-independent results**: The monotonicity criterion requires no ideal gas law
   and allows either sign of the volume jump.
 -/
-
+@[expose] public section
 namespace Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 
 open Chemlib.Thermodynamics.PhaseCoexistence

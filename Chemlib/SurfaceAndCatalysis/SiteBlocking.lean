@@ -1,6 +1,8 @@
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
-import Chemlib.Kinetics.ArrheniusLaw
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
+public import Chemlib.Kinetics.ArrheniusLaw
 
 /-!
 # Site blocking by an inert poison
@@ -22,6 +24,8 @@ reconstruction and bulk diffusion.
 Reference: C. H. Bartholomew, Mechanisms of catalyst deactivation,
 Applied Catalysis A 212 (2001), 17-60.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.SiteBlocking
 

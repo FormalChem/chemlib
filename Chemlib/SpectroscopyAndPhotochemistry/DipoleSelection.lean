@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
-import Chemlib.Foundations.Units
-import Chemlib.Meta.DimEq
-import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
-import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
-import Chemlib.QuantumChemistry.PerturbationSeries
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.DimEq
+public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+public import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
+public import Chemlib.QuantumChemistry.PerturbationSeries
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 
 /-!
 # Reduced rotor matrix elements and the analytic Stark branch
@@ -32,6 +34,8 @@ import Chemlib.Meta.SimpSets
   `forbidden`, `branch_ratio`, `jet_coefficients`, `field_convergence`, `ground_gap` and
   `linear_gap`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
 

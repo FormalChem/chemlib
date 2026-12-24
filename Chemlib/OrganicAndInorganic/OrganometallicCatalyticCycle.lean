@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.MassAction
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
+module
+
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 
 /-!
 # A reversible single catalytic cycle
@@ -29,6 +31,8 @@ For positive forward and reverse rates, the turnover formula assumes a steady
 state with positive total catalyst. With a common positive Eyring prefactor and
 positive RT, the energetic span gives an upper bound on forward turnover.
 -/
+
+@[expose] public section
 
 namespace Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
 

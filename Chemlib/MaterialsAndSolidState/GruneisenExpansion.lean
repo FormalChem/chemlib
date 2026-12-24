@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
-import Chemlib.Thermodynamics.HeatCapacityRelations
+module
+
+public import Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
+public import Chemlib.Thermodynamics.HeatCapacityRelations
 
 /-!
 # Quasi-harmonic Grüneisen thermal expansion
@@ -29,6 +31,8 @@ temperature and the entropy to unit reduced temperature. Zero-point pressure,
 if present, is included in the static pressure. A purely harmonic crystal
 here has volume-independent frequencies.
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.GruneisenExpansion
 

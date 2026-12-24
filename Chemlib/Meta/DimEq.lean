@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Data.Rat.Init
+module
+
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Data.Rat.Init
 
 /-!
 # Tactic for dimension equalities
@@ -29,6 +31,8 @@ import Mathlib.Data.Rat.Init
   and pointwise `Pi` lemmas, `zsmul`/`nsmul` normalization, and `ring`; if the goal is
   not closed, it leaves the resulting pointwise residual goal for the caller.
 -/
+
+@[expose] public section
 
 /-- Prove equalities between rational dimension exponent maps (`α → ℚ`) by unfolding
 `@[chemlib_dim]` abbreviations, reducing pointwise operations, and closing with `ring`. -/

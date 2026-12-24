@@ -1,9 +1,9 @@
-import Chemlib.Dynamics.ScalarFlows
-import Chemlib.Kinetics.RelaxationStability
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Tactic.NormNum.RealSqrt
-
+module
+public import Chemlib.Dynamics.ScalarFlows
+public import Chemlib.Kinetics.RelaxationStability
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Autocatalysis, bistability and ignition–extinction hysteresis
 
@@ -33,7 +33,7 @@ chapter 5 (1998).
 5. The closed batch solution and its inflection at half conversion are independent of the feed.
    The cubic fold factorizations remain valid when the extinction feed is nonpositive.
 -/
-
+@[expose] public section
 noncomputable section
 
 namespace Chemlib.Kinetics.Autocatalysis
@@ -328,11 +328,11 @@ private def highIso : Ici (upperFold M) ≃o Ici (extinction M) := by
   obtain ⟨x, hx, he⟩ := intermediate_value_Ici (feed_continuous M).continuousOn
     (feed_limits M).2 μ.2
   exact ⟨⟨x, hx⟩, Subtype.ext he⟩
-
 /-- Low-concentration inverse branch, extended by its endpoint above ignition. -/
+@[no_expose]
 def low (μ : ℝ) : ℝ := (lowIso M).symm ⟨min μ (ignition M), min_le_right μ (ignition M)⟩
-
 /-- High-concentration inverse branch, extended by its endpoint below extinction. -/
+@[no_expose]
 def high (μ : ℝ) : ℝ := (highIso M).symm ⟨max μ (extinction M), le_max_right μ (extinction M)⟩
 
 private theorem low_spec {μ} (h : μ ≤ ignition M) :

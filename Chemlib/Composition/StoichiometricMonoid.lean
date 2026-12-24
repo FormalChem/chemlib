@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Stoichiometry
-import Mathlib.Algebra.MvPolynomial.CommRing
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Mathlib.Algebra.MvPolynomial.CommRing
 
 /-!
 # Complexes, net reaction vectors and the free commutative algebra on species
@@ -31,6 +33,8 @@ of these algebraic statements.
 - **Regime-independent results**: Adding complexes multiplies their monomials regardless of
   element balance.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Composition.StoichiometricMonoid
 

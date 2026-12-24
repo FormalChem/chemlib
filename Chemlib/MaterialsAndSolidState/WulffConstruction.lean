@@ -3,11 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.GibbsDuhem
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-
+module
+public import Chemlib.Thermodynamics.GibbsDuhem
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Wulff construction in three-dimensional Euclidean space
 
@@ -39,7 +39,7 @@ and the six-atom facet area measure.
 - **Regime-independent results**: Convexity, compactness, support-function
   bounds, and orthorhombic box optimality hold without polar-plot convexity.
 -/
-
+@[expose] public section
 namespace Chemlib.MaterialsAndSolidState.WulffConstruction
 
 noncomputable section
@@ -373,7 +373,7 @@ private theorem tension_axial (a : Fin 3 → ℝ) (i : Fin 3) (p : Bool) :
   cases p <;> simp [orthorhombicTension, axialNormal, PiLp.single_apply, apply_ite]
 
 /-- Each of the two faces normal to axis `i` has area `4 (∏ wⱼ) / wᵢ`. -/
-def orthorhombicArea (w : Fin 3 → ℝ) : Measure Direction :=
+@[no_expose] def orthorhombicArea (w : Fin 3 → ℝ) : Measure Direction :=
   ∑ i, ENNReal.ofReal (4 * (∏ j, w j) / w i) •
     (Measure.dirac (axialNormal i true) + Measure.dirac (axialNormal i false))
 

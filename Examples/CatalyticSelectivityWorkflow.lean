@@ -3,15 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.Meta.Tactics
+module
+
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.Meta.Tactics
 
 /-!
 # Coverage and ensemble weighting of parallel catalytic channels
 -/
+
+@[expose] public section
 
 namespace Examples.CatalyticSelectivityWorkflow
 open Chemlib.Foundations.Units Chemlib.Foundations.Premises

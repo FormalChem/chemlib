@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 # Pure-fluid equation of state
@@ -24,6 +26,8 @@ Temperature is in K, pressure in Pa and molar volume in m³/mol. Physical states
 positive temperature and volume above the excluded volume. The derivative identities
 require the indicated derivatives. Positive response coefficients use a decreasing isotherm.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.EquationOfStateClass
 

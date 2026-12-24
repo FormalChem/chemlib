@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.HeatCapacityRelations
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
+module
+
+public import Chemlib.Thermodynamics.HeatCapacityRelations
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Le Chatelier and Le Chatelier–Braun in local linear response
@@ -29,6 +31,8 @@ Matrices use the Löwner order. In the semidefinite case Mathlib's total matrix
 inverse is zero on singular matrices. A physical inverse response on the whole
 space requires a nonsingular Hessian.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.LeChatelierBraun
 

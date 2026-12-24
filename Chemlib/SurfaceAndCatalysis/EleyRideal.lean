@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.SurfaceAndCatalysis.Occupancy
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.SurfaceAndCatalysis.Occupancy
 
 /-!
 # Eley-Rideal kinetics
@@ -33,6 +35,8 @@ Reference: G. C. Bond, Catalysis by Metals (1962), Academic Press, Ch. 3.
 - **Regime-independent results**: At fixed A coverage the impact law is linear in B pressure,
   including at zero pressure.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.EleyRideal
 

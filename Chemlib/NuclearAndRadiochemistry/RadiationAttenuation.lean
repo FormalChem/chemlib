@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.NuclearAndRadiochemistry.DecayChains
-import Mathlib.Probability.Distributions.Exponential
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.NuclearAndRadiochemistry.DecayChains
+public import Mathlib.Probability.Distributions.Exponential
 
 /-!
 # Narrow-beam photon attenuation
@@ -23,6 +25,8 @@ Reference: Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
 A homogeneous absorber removes photons from a narrow beam without scattering them back into it.
 The attenuation law applies at nonnegative depths with positive incident intensity and attenuation.
 -/
+
+@[expose] public section
 
 namespace Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.Network
-import Mathlib.Data.Set.Card
-import Mathlib.Order.FixedPoints
-import Mathlib.Order.Iterate
-import Mathlib.Order.RelSeries
+module
+
+public import Chemlib.Kinetics.Network
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.Iterate
+public import Mathlib.Order.RelSeries
 
 /-!
 # Finite-height fixed points and reaction supports
@@ -32,6 +34,8 @@ Siphon contraction checks each reaction producing a retained species.
   `siphon_gfp_isGreatest`, `existsUnique_maximal_siphon`, `siphon_iterate_eq_gfp`,
   `species_closure_laws`, `reaction_closure_laws` and `closed_sets_dual_iso`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.LatticeClosureIteration
 

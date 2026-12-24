@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.LinearTransportClass
-import Chemlib.ChemicalEngineering.DimensionalTransport
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.NernstPlanck
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Order.Filter.AtTopBot.Field
+module
+
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.NernstPlanck
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Order.Filter.AtTopBot.Field
 
 /-!
 # Steady diffusion-limited current at a planar electrode
@@ -49,6 +51,8 @@ Reference: A. J. Bard and L. R. Faulkner, *Electrochemical Methods*, 2nd ed.
   Bulk and diffusivity monotonicity compare positive inputs. Overpotential identities
   require positive gas constant and absolute temperature.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.LimitingCurrent
 

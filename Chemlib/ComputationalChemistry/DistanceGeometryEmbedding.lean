@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Exact distance geometry and triangle bound propagation
@@ -23,6 +25,8 @@ not squared distances. A list of pivots can include repeated visits.
 - **Intervals**: Bounds apply to distances in each direction.
 - **Updates**: Each pivot acts simultaneously on all pairs.
 -/
+
+@[expose] public section
 
 noncomputable section
 

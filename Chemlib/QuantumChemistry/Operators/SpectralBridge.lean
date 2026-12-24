@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.Operators.Unbounded
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.QuantumChemistry.Operators.Unbounded
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Strongly continuous quantum dynamics
@@ -17,6 +19,8 @@ theorem or maximality of an arbitrary generator domain. Ehrenfest's formula uses
 observable and a possibly unbounded Hamiltonian. For the oscillator the strong derivative
 is obtained by integrating the continuous velocity in ℓ².
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Chemlib.Foundations.QuantityBridge
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Reaction networks and stoichiometric subspaces
@@ -24,6 +26,8 @@ import Chemlib.Foundations.QuantityBridge
 - **Regime-independent results**: Every incidence column sums to zero independently of positivity
   or reversibility.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics
 

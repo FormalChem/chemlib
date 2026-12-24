@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.NormNum.RealSqrt
-import Chemlib.Kinetics.MassAction
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Solubility products and selective precipitation
@@ -23,6 +25,8 @@ form no complexes. At saturation the ion product equals the solubility product.
 For two 1:1 salts sharing a precipitant, the separation criterion characterizes the
 existence of a precipitant concentration between their respective thresholds.
 -/
+
+@[expose] public section
 
 namespace Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
 

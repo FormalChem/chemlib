@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Dynamics.Flow
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Dynamics.Flow
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Johnson-Mehl-Avrami-Kolmogorov kinetics
 
@@ -37,7 +37,7 @@ J. Chem. Phys. 7 (1939), 1103-1112, doi:10.1063/1.1750380.
 - **Regime-independent results**: At zero extended volume the exponential overlap formula gives
   zero transformed fraction.
 -/
-
+@[expose] public section
 namespace Chemlib.MaterialsAndSolidState.AvramiKinetics
 
 open Set Filter

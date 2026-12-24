@@ -23,7 +23,7 @@ if not files:
     sys.exit("No test modules found in ChemlibTest/")
 imports = barrel.read_text(encoding="utf-8").splitlines()
 for path in files:
-    if f"import ChemlibTest.{path.stem}" not in imports:
+    if f"public import ChemlibTest.{path.stem}" not in imports:
         sys.exit(f"Missing import for {path} in {barrel}")
 
 # Make the barrel resolve only freshly compiled test modules.

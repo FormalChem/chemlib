@@ -3,33 +3,35 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Kinetics.ActivationVolume
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Kinetics.Autocatalysis
-import Chemlib.Kinetics.CollisionTheory
-import Chemlib.Kinetics.DetailedBalance
-import Chemlib.Kinetics.DiffusionControlled
-import Chemlib.Kinetics.DimensionalKinetics
-import Chemlib.Kinetics.EquilibriumFromKinetics
-import Chemlib.Kinetics.FirstOrderRateLaws
-import Chemlib.Kinetics.LindemannFalloff
-import Chemlib.Kinetics.LindemannTransientBounds
-import Chemlib.Kinetics.MassAction
-import Chemlib.Kinetics.Network
-import Chemlib.Kinetics.OpenStoichiometryBridge
-import Chemlib.Kinetics.ParallelReactions
-import Chemlib.Kinetics.RRKMRate
-import Chemlib.Kinetics.ReactionDiffusionMeasure
-import Chemlib.Kinetics.RelaxationStability
-import Chemlib.Kinetics.ReversibleClass
-import Chemlib.Kinetics.ReversibleFirstOrder
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Kinetics.SensitivityControl
-import Chemlib.Kinetics.StoichCore
-import Chemlib.Kinetics.StoichiometryBridge
-import Chemlib.Kinetics.TransitionStateTheory
+module
+
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Kinetics.ActivationVolume
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Kinetics.Autocatalysis
+public import Chemlib.Kinetics.CollisionTheory
+public import Chemlib.Kinetics.DetailedBalance
+public import Chemlib.Kinetics.DiffusionControlled
+public import Chemlib.Kinetics.DimensionalKinetics
+public import Chemlib.Kinetics.EquilibriumFromKinetics
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Chemlib.Kinetics.LindemannFalloff
+public import Chemlib.Kinetics.LindemannTransientBounds
+public import Chemlib.Kinetics.MassAction
+public import Chemlib.Kinetics.Network
+public import Chemlib.Kinetics.OpenStoichiometryBridge
+public import Chemlib.Kinetics.ParallelReactions
+public import Chemlib.Kinetics.RRKMRate
+public import Chemlib.Kinetics.ReactionDiffusionMeasure
+public import Chemlib.Kinetics.RelaxationStability
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.Kinetics.ReversibleFirstOrder
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Kinetics.SensitivityControl
+public import Chemlib.Kinetics.StoichCore
+public import Chemlib.Kinetics.StoichiometryBridge
+public import Chemlib.Kinetics.TransitionStateTheory
 
 /-!
 # Kinetics barrel module

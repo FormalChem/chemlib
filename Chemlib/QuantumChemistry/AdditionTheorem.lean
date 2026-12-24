@@ -3,15 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.AngularMomentum
-import Mathlib.Analysis.Quaternion
-import Mathlib.Analysis.Normed.Field.UnitBall
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.Algebra.MvPolynomial.PDeriv
+module
+public import Chemlib.QuantumChemistry.AngularMomentum
+public import Mathlib.Analysis.Quaternion
+public import Mathlib.Analysis.Normed.Field.UnitBall
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.Algebra.MvPolynomial.PDeriv
 
 /-!
 # Spherical harmonic addition theorem
@@ -22,9 +23,8 @@ The spinor construction uses the middle weight of the symmetric power of
 degree `2 * ℓ`. The binomial theorem contracts two copies of this multiplet.
 The relative spinor overlap gives the cosine of the angle through the Bloch map.
 -/
-
+public section
 namespace Chemlib.QuantumChemistry.AdditionTheorem
-
 noncomputable section
 open Polynomial Finset Complex
 open scoped ComplexConjugate

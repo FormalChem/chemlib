@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Algebra.MvPolynomial.Coeff
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Algebra.MvPolynomial.Coeff
 
 /-!
 # Labelled trees and Prufer words
@@ -17,6 +19,8 @@ of the word generating polynomial then counts trees with prescribed degrees.
 Reference: A. Cayley, "A theorem on trees", Quarterly Journal of Mathematics
 23 (1889), 376-378.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.CayleyPrufer
 
@@ -286,7 +290,7 @@ private theorem trace_word_unique (k : ℕ) {V : Type} [LinearOrder V] [Fintype 
 abbrev LabelledTree (n : ℕ) := {G : SimpleGraph (Fin n) // G.IsTree}
 
 /-- The Prufer word, stored in deletion order. -/
-def encodeList {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) : List (Fin n) :=
+@[no_expose] def encodeList {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) : List (Fin n) :=
   (exists_trace_word (n - 2) (by simp; omega) T.val T.property).choose
 
 private theorem encode_spec {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) :
@@ -323,7 +327,7 @@ private theorem ofFn_encode {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) :
   apply List.ext_getElem <;> simp [encode, encode_length]
 
 /-- Attach a leaf to each successive letter and join the last two labels. -/
-def decode {n : ℕ} (hn : 2 ≤ n) (w : Fin (n - 2) → Fin n) : LabelledTree n :=
+@[no_expose] def decode {n : ℕ} (hn : 2 ≤ n) (w : Fin (n - 2) → Fin n) : LabelledTree n :=
   let h := exists_trace_tree (n - 2) (by simp; omega) (List.ofFn w) (List.length_ofFn)
   ⟨h.choose, (trace_facts _ (by simp; omega) h.choose_spec).1⟩
 

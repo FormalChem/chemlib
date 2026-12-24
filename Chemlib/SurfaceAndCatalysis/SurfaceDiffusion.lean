@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.LinearTransportInterface
-import Chemlib.ChemicalEngineering.DimensionalTransport
-import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Probability.Distributions.Poisson.Basic
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Probability.Distributions.Poisson.Basic
 
 /-!
 # Adsorbate diffusion on a hypercubic lattice
@@ -24,6 +26,8 @@ An activated hop has a temperature-independent attempt frequency and barrier.
 Reference: Chorkendorff and Niemantsverdriet, *Concepts of Modern Catalysis
 and Kinetics* (2003), Ch. 3.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Primary kinetic isotope effects in harmonic transition-state theory
@@ -45,6 +47,8 @@ symmetry: an even curvature profile can give the opposite ordering.
 The isotopes differ only in mass and share harmonic force constants. The normal isotope effect
 assumes positive temperature and a stable mode that softens at the transition state.
 -/
+
+@[expose] public section
 
 namespace Chemlib.OrganicAndInorganic.KineticIsotopeEffect
 

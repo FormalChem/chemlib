@@ -3,10 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Data.Finset.Card
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-
+module
+public import Mathlib.Data.Finset.Card
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 /-!
 # Wade-Mingos skeletal electron counts
 
@@ -53,7 +53,7 @@ References: Wade, Chem. Commun. (1971), doi:10.1039/C29710000792;
 Stone and Alderton, Inorg. Chem. (1982), doi:10.1021/ic00136a034;
 Mingos, Chem. Commun. (1983), doi:10.1039/C39830000706.
 -/
-
+@[expose] public section
 namespace Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 
 /-- Energies are signed level labels relative to the closed-shell gap. -/

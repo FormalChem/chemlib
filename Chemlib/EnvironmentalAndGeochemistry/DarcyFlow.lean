@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.LinearTransportClass
-import Chemlib.ChemicalEngineering.HagenPoiseuille
-import Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
+module
+
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.HagenPoiseuille
+public import Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
 
 /-!
 # Darcy's law and one-dimensional groundwater flow
@@ -55,6 +57,8 @@ medium property.
   `seepageVelocity_eq_discharge_mul_inv_porosity`, `seepageVelocity_gt_discharge`,
   `seriesDischarge_eq`, `parallelDischarge_eq` and `parallelConductivity_gt_seriesConductivity`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 

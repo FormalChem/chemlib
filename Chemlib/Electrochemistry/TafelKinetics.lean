@@ -3,17 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.InterfaceKinetics
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.InterfaceKinetics
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Units
 
 /-!
 # Tafel asymptotics of electrode kinetics
@@ -52,6 +54,8 @@ written in arbitrary units so that only dimensionless current ratios are used.
   `tafelSlope_eq`, `tafelLine_decade_shift`, `tafelLine_decade_shift_iff`,
   `exchangeCurrentFromIntercept_eq` and `tafelRelativeError_le`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.TafelKinetics
 

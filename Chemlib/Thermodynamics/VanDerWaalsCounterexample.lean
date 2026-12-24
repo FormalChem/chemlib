@@ -1,9 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.VanDerWaals
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.VanDerWaals
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Finite-volume comparisons with ideal-gas pressure
@@ -17,6 +19,8 @@ cases use the pressure law outside the strictly positive parameter assumptions
 of the critical-point model. With both coefficients positive, cancellation at
 one state gives unit compressibility without identifying an ideal gas.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.VanDerWaalsCounterexample
 

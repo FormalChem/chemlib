@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Tactic.Ring
 
 /-!
 # Scalar and coupled linear transport
@@ -20,6 +22,8 @@ The coupled law pairs a test force with a flux in the dual space. Nonnegative di
 does not imply reciprocity. Antisymmetric responses, including Hall terms in a magnetic
 field, make no contribution to the diagonal pairing.
 -/
+
+@[expose] public section
 
 noncomputable section
 

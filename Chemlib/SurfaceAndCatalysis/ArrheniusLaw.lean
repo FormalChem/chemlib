@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Temperature sensitivity of a unimolecular surface step
@@ -30,6 +32,8 @@ van 't Hoff law with signed adsorption enthalpy and constant prefactor.
 - **Failure modes:** Dropping Ea > 0 removes a hypothesis of `tenDegreeRatio_strictAntiOn`. The
   identity `logRate_affine_inverseTemperature` still holds under A > 0 alone.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 

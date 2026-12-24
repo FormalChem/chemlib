@@ -3,21 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.Attributes
-import Chemlib.Meta.Tactics
-import Chemlib.Meta.Positivity
-import Chemlib.Meta.FunProp
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.DimensionalLaws
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Electrochemistry.InterfaceKinetics
-import Chemlib.StatisticalMechanics.EnsembleCore
+module
+
+public import Chemlib.Meta.Attributes
+public import Chemlib.Meta.Tactics
+public import Chemlib.Meta.Positivity
+public import Chemlib.Meta.FunProp
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Electrochemistry.InterfaceKinetics
+public import Chemlib.StatisticalMechanics.EnsembleCore
 
 /-!
 # Automation for dimensional and scalar chemical laws
@@ -32,6 +34,8 @@ import Chemlib.StatisticalMechanics.EnsembleCore
 - **Regime-independent results**: Dimension identities and zero-barrier reductions hold
   independently of the numerical temperature.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Meta.Automation
 

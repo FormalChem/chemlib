@@ -195,7 +195,11 @@ run_cmd do
 
 
 def inspect_modules(env):
-    source = Path("scripts/Chemlib/LintAll.lean").read_text() + "\n" + INTERFACE
+    from audit import direct_imports
+
+    # Load full declaration bodies and source ranges for the kernel probe.
+    modules = direct_imports(Path("scripts/Chemlib/LintAll.lean").read_text())
+    source = "".join(f"import {m}\n" for m in modules) + INTERFACE
     # Keep large pp.all terms out of the command elaborator's captured stdout.
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "interface.jsonl"

@@ -3,12 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.PerronFrobenius
-import Chemlib.Structure.MolecularGraph
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Chemlib.Foundations.PerronFrobenius
+public import Chemlib.Structure.MolecularGraph
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 
 /-! # Spectral radius bounds for molecular adjacency matrices
 
@@ -37,6 +40,8 @@ Application* (1980), Ch. 3.
 - **Regime-independent results**: `norm_eigenvalue_le_radius` and `averageDegree_le_radius` bound
   the spectrum for every finite graph, and `adjacency_hermitian` needs no hypothesis.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.AdjacencySpectrum
 

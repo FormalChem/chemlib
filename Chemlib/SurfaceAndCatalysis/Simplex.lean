@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.BigOperators.Option
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.BigOperators.Option
+public import Mathlib.Tactic.Ring
 
 /-!
 # Site fractions on the coverage simplex
@@ -28,6 +30,8 @@ import Mathlib.Tactic.Ring
   recomputing vacancy recovers every normalized vector, even with signed entries.
   `closedSimplexEquiv` and `openSimplexEquiv` restrict these maps to the respective simplices.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis
 

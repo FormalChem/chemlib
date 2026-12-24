@@ -25,7 +25,7 @@ Authors: FormalChem Contributors
 
 def sync_lintall():
     modules = repo.module_names(Path("Chemlib").rglob("*.lean"))
-    data = "".join(f"import {name}\n" for name in sorted(modules)).encode()
+    data = repo.public_imports(sorted(modules)).encode()
     require(not repo.LINT.is_symlink() and repo.LINT.resolve().is_relative_to(repo.ROOT),
             f"invalid lint target: {repo.LINT}")
     if not repo.LINT.exists() or repo.LINT.read_bytes() != data:
@@ -55,10 +55,10 @@ def _rewrite_imports(path, imports, fallback):
 def sync_barrels():
     dirs = repo.domain_dirs()
     for domain_dir in dirs:
-        imports = "".join(f"import {name}\n" for name in repo.barrel_modules(domain_dir))
+        imports = repo.public_imports(repo.barrel_modules(domain_dir))
         fallback = f"\n/-!\n# {domain_dir.name} barrel module\n\n{domain_dir.name} domain modules.\n-/\n"
         _rewrite_imports(domain_dir / "All.lean", imports, fallback)
-    imports = "".join(f"import {name}\n" for name in sorted(
+    imports = repo.public_imports(sorted(
         {f"Chemlib.{d.name}.All" for d in dirs} | repo.FOUNDATION_EXCLUSIONS))
     fallback = ("\n/-!\n# Chemlib root facade\n\n"
                 "Re-exports every domain barrel and the cross-domain dimensional-law layer.\n-/\n")
@@ -100,7 +100,11 @@ def scaffold(args):
             f"path already covered by catalog: {path}")
 
     theorem = args.module + ".identity_example"
-    source = f"""namespace {args.module}
+    source = HEADER + f"""module
+
+@[expose] public section
+
+namespace {args.module}
 
 -- Replace this example and update both catalog entries before review.
 theorem identity_example (n : Nat) : id n = n := rfl

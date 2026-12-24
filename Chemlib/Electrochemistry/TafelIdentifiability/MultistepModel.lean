@@ -3,9 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-
+module
+public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 /-!
 # Multistep current models
 
@@ -27,7 +27,7 @@ import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 - **Regime-independent results**: The two successive equilibrium ratios multiply to the terminal
   weight.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 
 open TafelIdentifiability.Foundations Chemlib.SurfaceAndCatalysis Filter

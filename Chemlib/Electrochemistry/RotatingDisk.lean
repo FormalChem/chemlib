@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.LimitingCurrent
-import Chemlib.ChemicalEngineering.Transport
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.ChemicalEngineering.Transport
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Rotating disk electrode and the Levich equation
@@ -31,6 +33,8 @@ numerical corollaries. Radius is the length convention for all dimensionless gro
 - **Failure modes**: Edge effects can make the current density depend on radius.
 - **Regime-independent results**: Area scaling follows directly from uniform current density.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.RotatingDisk
 

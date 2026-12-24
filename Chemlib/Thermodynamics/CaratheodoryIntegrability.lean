@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
-import Chemlib.Thermodynamics.ClausiusInequality
+module
+
+public import Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
+public import Chemlib.Thermodynamics.ClausiusInequality
 
 /-!
 # Carathéodory integrability: entropy and absolute temperature
@@ -49,6 +51,8 @@ Main results.
 Reference: C. Carathéodory, *Untersuchungen über die Grundlagen der
 Thermodynamik*, Math. Ann. 67 (1909), 355–386.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.CaratheodoryIntegrability
 

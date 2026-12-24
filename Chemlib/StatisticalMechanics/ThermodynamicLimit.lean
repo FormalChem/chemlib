@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Subadditive
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+module
+
+public import Mathlib.Analysis.Subadditive
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Subadditive thermodynamic limits
@@ -17,6 +19,8 @@ The example uses reduced pressure (log grand partition function per site), with
 chemical potential and repulsion measured in thermal units. Pair interactions are
 restricted to disjoint nearest-neighbor dimers, leaving one free site at odd size.
 -/
+
+@[expose] public section
 
 noncomputable section
 

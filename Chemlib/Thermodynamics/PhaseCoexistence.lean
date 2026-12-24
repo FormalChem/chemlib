@@ -3,13 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.Thermodynamics.GibbsPhaseRule
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.Thermodynamics.GibbsPhaseRule
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Local coexistence of two phases of a pure substance
 
@@ -31,7 +31,7 @@ Jumps are measured from the first phase to the second.
 - **Regime-independent results**: Equality of the potentials at a single state gives
   the enthalpy jump identity without division or a local coexistence graph.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.PhaseCoexistence
 
 open Filter

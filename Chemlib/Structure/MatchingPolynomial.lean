@@ -1,6 +1,8 @@
-import Chemlib.Structure.SachsTheorem
-import Mathlib.Combinatorics.SimpleGraph.Star
-import Mathlib.Combinatorics.SimpleGraph.Sum
+module
+
+public import Chemlib.Structure.SachsTheorem
+public import Mathlib.Combinatorics.SimpleGraph.Star
+public import Mathlib.Combinatorics.SimpleGraph.Sum
 
 /-!
 # Matching and acyclic polynomials of molecular graphs
@@ -16,6 +18,8 @@ acyclicity. All coefficients and polynomial identities are over the real numbers
 Reference: I. Gutman, *The acyclic polynomial of a graph*, Publ. Inst. Math.
 (Beograd) 22 (1977), 63–69.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.MatchingPolynomial
 
@@ -50,7 +54,7 @@ variable [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 abbrev ModelAssumptions (F : SimpleGraph V) : Prop := F.IsAcyclic
 
 /-- Sum of the signed monomials of the disjoint edge sets. -/
-def matchingPoly : ℝ[X] := enumerator (Fintype.card V) G.edgeFinset
+@[no_expose] def matchingPoly : ℝ[X] := enumerator (Fintype.card V) G.edgeFinset
 
 private theorem covered_card {M : Finset (Sym2 V)} (h : M ∈ families G.edgeFinset) :
     (covered M).card = 2 * M.card := by

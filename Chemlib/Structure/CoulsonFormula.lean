@@ -3,11 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.SachsTheorem
-import Mathlib.RingTheory.Polynomial.Vieta
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Combinatorics.SimpleGraph.Star
-
+module
+public import Chemlib.Structure.SachsTheorem
+public import Mathlib.RingTheory.Polynomial.Vieta
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Combinatorics.SimpleGraph.Star
 /-! # Coulson's real logarithmic formula
 
 ## Physical scope
@@ -31,7 +31,7 @@ hydrocarbon molecules*, Proc. Cambridge Philos. Soc. 36 (1940), 201–203.
 - **Symmetry**: Negation preserves the multiset of adjacency eigenvalues.
 - **Filling**: At half filling, bonding levels are doubly occupied and zero modes singly occupied.
 -/
-
+@[expose] public section
 namespace Chemlib.Structure.CoulsonFormula
 
 open MeasureTheory Set Real Matrix Finset SimpleGraph
@@ -79,7 +79,7 @@ private lemma scalar_data (a : ℝ) :
     apply (integrable_prod_iff kernel_cont.aestronglyMeasurable).2
     constructor
     · filter_upwards [hpos] with t ht
-      exact (integrable_inv_one_add_mul_sq ht.ne').const_mul _
+      exact (integrable_inv_one_add_mul_sq ht.ne').const_mul (2 * t)
     · apply (integrableOn_const (s := Ioc 0 |a|) (C := 2 * π) (by simp)).congr
       filter_upwards [hpos] with t ht
       change 2 * π = ∫ y, ‖kernel t y‖

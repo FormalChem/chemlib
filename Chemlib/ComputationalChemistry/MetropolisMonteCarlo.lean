@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.LinearAlgebra.Matrix.Stochastic
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Metropolis sampling in a finite configuration space
@@ -39,6 +41,8 @@ count for anticorrelated observations.
 - **Mixing**: Convergence uses a strictly positive common matrix power.
 - **Observables**: Lag calculations assume stationary covariances.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ComputationalChemistry.MetropolisMonteCarlo
 

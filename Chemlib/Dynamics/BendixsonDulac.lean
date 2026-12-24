@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.FirstIntegrals
-import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+module
+
+public import Chemlib.Dynamics.FirstIntegrals
+public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 
 /-!
 # Bendixson–Dulac negative criterion for planar flows
@@ -40,6 +42,8 @@ Dynamical Systems*, chapter 7).
   `massAction_no_periodicOrbit_of_descent` and `omegaSet_singleton_of_no_connections`;
   clockwise motion and nonminimal periods are allowed.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Dynamics.BendixsonDulac
 

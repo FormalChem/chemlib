@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.AnalyticalChemistry.AcidBase
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.AnalyticalChemistry.AcidBase
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Active-site ionisation and pH-rate profiles
@@ -30,6 +32,8 @@ Reference: Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5.
 - **Catalysis**: Only EH contributes to the rate-limiting step.
 - **Scale**: The intrinsic rate is constant across pH at fixed substrate conditions.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.PHRateProfile
 

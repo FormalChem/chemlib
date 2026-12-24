@@ -3,10 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.ChemicalEngineering.BubbleDewPoint
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.ChemicalEngineering.BubbleDewPoint
 /-!
 # Isothermal-isobaric flash calculation
 
@@ -29,7 +29,7 @@ Reference: Seader, Henley and Roper, *Separation Process Principles*, 3rd ed.
 - **Failure modes**: If all ratios equal one, the residual vanishes for every vapor fraction.
 - **Regime-independent results**: The pole-free set is convex by affinity of each denominator.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.FlashCalculation
 
 open scoped BigOperators

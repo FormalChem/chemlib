@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.RigidRotor
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Tactic.NormNum.RealSqrt
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.StatisticalMechanics.RigidRotor
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Ideal gas chemical equilibrium
@@ -27,6 +29,8 @@ the Gibbs factorial. Chemical equilibrium is zero reaction affinity.
 - **Internal modes**: Vibrational and electronic factors multiply the rotor contribution.
 - **Equilibrium**: The reaction affinity vanishes at equilibrium.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 

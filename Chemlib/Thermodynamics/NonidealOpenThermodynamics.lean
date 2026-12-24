@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.NonidealSolution
-import Chemlib.Thermodynamics.OpenThermodynamics
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Thermodynamics.NonidealSolution
+public import Chemlib.Thermodynamics.OpenThermodynamics
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Free energy of an open nonideal solution
@@ -19,6 +21,8 @@ kinetic assumption. Activity coefficients alone cannot imply it. The electrochem
 tracks chemical energy separately from the work associated with internal charge transfer.
 The external affinity already includes the electron reservoir.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.NonidealOpenThermodynamics
 

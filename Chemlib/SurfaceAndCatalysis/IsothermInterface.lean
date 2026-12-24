@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.Meta.SimpSets
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Fractional coverage along an adsorption isotherm
@@ -20,6 +22,8 @@ import Mathlib.Tactic.Ring
 - **Vacancy**: The complement counts all sites free of the target species.
 - **Mixing**: Independent patches contribute in proportion to their site capacities.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.IsothermClass
 

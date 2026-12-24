@@ -3,13 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Stoichiometry
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-
+module
+public import Chemlib.Foundations.Stoichiometry
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 /-!
 # Thermochemistry at fixed standard pressure
 
@@ -67,7 +67,7 @@ Reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 2.
   `idealGas_reactionEnthalpy_sub_internalEnergy` hold at fixed temperature independently of
   `ModelAssumptions`.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.Thermochemistry
 
 open Matrix MeasureTheory Set

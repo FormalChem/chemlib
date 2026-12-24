@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.CategoryTheory.Monoidal.Comon_
-import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-import Chemlib.Composition.SymmetricMonoidalNetworksCore
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Comon_
+public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+public import Chemlib.Composition.SymmetricMonoidalNetworksCore
 
 /-!
 # Symmetric monoidal category of open reaction networks
@@ -13,6 +15,8 @@ import Chemlib.Composition.SymmetricMonoidalNetworksCore
 Serial gluing and disjoint union give the category and tensor product on decorated cospans.
 Folding and copying ports give each object a special commutative Frobenius structure.
 -/
+
+public section
 
 namespace Chemlib.Composition.SymmetricMonoidalNetworks
 
@@ -65,8 +69,10 @@ private abbrev parallel (N : Cospan A B) (M : Cospan C D) : Cospan (A ⊕ C) (B 
   ⟨core _ _ (merge (N := N) (M := M) Sum.inl Sum.inr),
     Sum.map N.input M.input, Sum.map N.output M.output⟩
 
-private abbrev bare {P : Type} [Finite P] (i : A → P) (o : B → P) : Cospan A B :=
-  ⟨core P Empty (fun _ => Empty.elim), i, o⟩
+/-- An empty reaction network with the specified boundary maps. -/
+abbrev bare {P : Type} [Finite P] (i : A → P) (o : B → P) : Cospan A B :=
+  ⟨⟨P, Empty, fun _ => Empty.elim, Function.Embedding.ofIsEmpty,
+    Function.Embedding.ofIsEmpty⟩, i, o⟩
 
 private abbrev L (N : Cospan A B) (M : Cospan B C) := left N.output M.input
 private abbrev R (N : Cospan A B) (M : Cospan B C) := right N.output M.input
@@ -113,11 +119,13 @@ private def parallelIso {N N' : Cospan A B} {M M' : Cospan C D}
   inp := Sum.rec (fun x => congrArg Sum.inl (e.inp x)) (fun x => congrArg Sum.inr (f.inp x))
   out := Sum.rec (fun x => congrArg Sum.inl (e.out x)) (fun x => congrArg Sum.inr (f.out x))
 
-private def comp (f : Arrow A B) (g : Arrow B C) : Arrow A C :=
+/-- Serial composition on isomorphism classes of decorated cospans. -/
+def comp (f : Arrow A B) (g : Arrow B C) : Arrow A C :=
   Quotient.liftOn₂ f g (fun n m => arrow (serial n m))
     (fun _ _ _ _ ⟨e⟩ ⟨k⟩ => sound (serialIso e k))
 
-private def ten (f : Arrow A B) (g : Arrow C D) : Arrow (A ⊕ C) (B ⊕ D) :=
+/-- Parallel composition on isomorphism classes of decorated cospans. -/
+def ten (f : Arrow A B) (g : Arrow C D) : Arrow (A ⊕ C) (B ⊕ D) :=
   Quotient.liftOn₂ f g (fun n m => arrow (parallel n m))
     (fun _ _ _ _ ⟨e⟩ ⟨k⟩ => sound (parallelIso e k))
 
@@ -214,7 +222,8 @@ private theorem backward_comp {X Y Z : OpenNetCat} (f : Y → X) (g : Z → Y) :
 
 private theorem forward_id (X : OpenNetCat) : forward (id : X → X) = 𝟙 X := rfl
 
-private def equivIso {X Y : OpenNetCat} (e : X ≃ Y) : X ≅ Y where
+/-- Relabel the ports by a bijection. -/
+def equivIso {X Y : OpenNetCat} (e : X ≃ Y) : X ≅ Y where
   hom := forward e
   inv := forward e.symm
   hom_inv_id := by rw [forward_comp, Equiv.symm_comp_self, forward_id]
@@ -273,8 +282,8 @@ private theorem ten_backward {X Y U V : OpenNetCat} (f : Y → X) (g : V → U) 
   simpa only [backward, Sum.map_id_id] using ten_bare id f id g
 
 instance monoidalStruct : MonoidalCategoryStruct OpenNetCat where
-  tensorObj := sumObj
-  tensorUnit := unitObj
+  tensorObj X Y := ⟨X ⊕ Y⟩
+  tensorUnit := ⟨Empty⟩
   tensorHom := ten
   whiskerLeft X _ _ f := ten (𝟙 X) f
   whiskerRight f Y := ten f (𝟙 Y)
@@ -367,13 +376,13 @@ instance monoidal : MonoidalCategory OpenNetCat where
     have h := (interchange f (𝟙 U) (𝟙 Y) g).symm
     rw [Category.comp_id, Category.id_comp] at h
     exact h
-  id_tensorHom_id := tensor_id
-  tensorHom_comp_tensorHom := interchange
-  whiskerLeft_id := tensor_id
-  id_whiskerRight := tensor_id
-  associator_naturality := assoc_natural
-  leftUnitor_naturality := left_natural
-  rightUnitor_naturality := right_natural
+  id_tensorHom_id := by exact tensor_id
+  tensorHom_comp_tensorHom := by exact interchange
+  whiskerLeft_id := by exact tensor_id
+  id_whiskerRight := by exact tensor_id
+  associator_naturality := by exact assoc_natural
+  leftUnitor_naturality := by exact left_natural
+  rightUnitor_naturality := by exact right_natural
   pentagon W X Y Z := by
     simp only [assoc_hom, whisker_fwd_l, whisker_fwd_r, forward_comp]
     apply fwd_ext; rintro (((x | x) | x) | x) <;> rfl
@@ -383,7 +392,7 @@ instance monoidal : MonoidalCategory OpenNetCat where
 
 private abbrev swap (X Y : OpenNetCat) : X ⊗ Y ≅ Y ⊗ X := equivIso (Equiv.sumComm _ _)
 
-instance symmetric : SymmetricCategory OpenNetCat where
+@[no_expose] instance symmetric : SymmetricCategory OpenNetCat where
   braiding := swap
   braiding_naturality_right X _ _ f := swap_natural (𝟙 X) f
   braiding_naturality_left f Z := swap_natural f (𝟙 Z)

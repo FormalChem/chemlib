@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Chemlib.MaterialsAndSolidState.DulongPetit
-import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Chemlib.MaterialsAndSolidState.DulongPetit
+public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 /-!
 # Einstein solid, harmonic partition function and Dulong-Petit limit
 
@@ -32,7 +32,7 @@ absolute temperature. Volume and frequency are fixed in the temperature derivati
 
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 3.
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.EinsteinSolid
 
 open Chemlib.Foundations.Premises

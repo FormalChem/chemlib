@@ -1,10 +1,10 @@
-import Chemlib.Foundations.LinearTransportClass
-import Chemlib.Foundations.Premises
-import Chemlib.MaterialsAndSolidState.DulongPetit
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-
+module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Foundations.Premises
+public import Chemlib.MaterialsAndSolidState.DulongPetit
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Fick's laws and diffusivity in solids
 
@@ -23,7 +23,7 @@ Callister and Rethwisch, *Materials Science and Engineering: An Introduction*,
 4. A source term changes the balance. An anisotropic medium generally requires a tensor.
 5. The divergence product rule itself requires only spatial differentiability at the point.
 -/
-
+@[expose] public section
 namespace Chemlib.MaterialsAndSolidState.SolidStateDiffusion
 
 noncomputable section
@@ -133,7 +133,7 @@ private def gaussianAtScale (M a x : ℝ) :=
   M / Real.sqrt (Real.pi * a) * Real.exp (-(x ^ 2) / a)
 
 /-- The whole-line Gaussian with mass `M` and squared length scale `4 D t`. -/
-def gaussian (M D t x : ℝ) := gaussianAtScale M (4 * D * t) x
+@[no_expose] def gaussian (M D t x : ℝ) := gaussianAtScale M (4 * D * t) x
 
 private theorem gaussian_space_derivative (M a x : ℝ) :
     HasDerivAt (gaussianAtScale M a) (gaussianAtScale M a x * (-2 * x / a)) x := by

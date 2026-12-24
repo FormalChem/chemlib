@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.ChemicalEquilibriumCore
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Calculus.Darboux
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Foundations.QuantityBridge
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.ChemicalEquilibriumCore
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Calculus.Darboux
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Chemical equilibrium: reaction Gibbs energy, equilibrium constant, and Gibbs minimization
@@ -56,6 +58,8 @@ differentiable convex excess Gibbs energy on the full positive-inventory interva
   and `standardReactionGibbs_eq_neg_RT_mul_log_K` are algebraic identities for positive
   activities, and `gibbs_second_deriv_nonneg` records convexity in the extent.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.ChemicalEquilibrium
 

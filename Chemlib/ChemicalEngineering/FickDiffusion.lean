@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.LinearTransportClass
-import Chemlib.ChemicalEngineering.DimensionalTransport
-import Chemlib.ChemicalEngineering.Transport
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.ChemicalPotential
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-
+module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.ChemicalEngineering.Transport
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Steady one-dimensional Fick diffusion
 
@@ -53,7 +53,7 @@ own concentration drop. Summing the drops eliminates the internal interfaces.
 - **Prerequisite structure**: `IsDiluteMobilityTransport` (11 local fields) implies
   `ModelAssumptions` (8 local fields). Neither structure has a parent.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.FickDiffusion
 
 open Chemlib.Thermodynamics

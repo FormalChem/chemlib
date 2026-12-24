@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Dimensional laws for surface catalysis
@@ -20,6 +22,8 @@ BET capacity is the amount covering the accessible area at a fixed molar footpri
 factor P/(k_B T) in Hertz–Knudsen impingement is a number density. A one-sided normal velocity
 factor is still needed for flux.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
 

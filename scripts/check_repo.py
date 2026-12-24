@@ -98,13 +98,18 @@ def module_names(files):
     return {p.with_suffix("").as_posix().replace("/", ".") for p in files}
 
 
+def public_imports(modules):
+    return "module\n\n" + "".join(f"public import {name}\n" for name in modules)
+
+
 def lint_coverage(files, text):
     modules = module_names(files)
     actual = [line for line in text.splitlines() if line.strip()]
-    expected = sorted("import " + m for m in modules)
+    expected = public_imports(sorted(modules)).splitlines()
+    expected = [line for line in expected if line]
     require(actual == expected, f"LintAll mismatch: {sorted(set(expected) ^ set(actual))} "
                                 "(also check duplicates and order)")
-    return len(actual)
+    return len(modules)
 
 
 FOUNDATION_EXCLUSIONS = {"Chemlib.Foundations.DimensionalLaws"}
@@ -136,7 +141,7 @@ def barrel_modules(domain_dir):
 
 
 def import_tokens(modules):
-    source = "".join(f"import {module}\n" for module in modules)
+    source = public_imports(modules)
     return [word for word, _ in audit.lean_tokens(source)]
 
 

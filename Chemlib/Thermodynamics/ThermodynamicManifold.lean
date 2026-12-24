@@ -3,10 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Geometry.Manifold.Diffeomorph
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-
+module
+public import Mathlib.Geometry.Manifold.Diffeomorph
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Equilibrium states and the Helmholtz chart
 
@@ -17,7 +17,7 @@ manifold. The Legendre transform exchanges entropy and temperature in this diffe
 The gas example uses dimensionless units with heat capacity and gas constant both one,
 entropy reference fixed by S = log T + log V, and strictly positive T and V.
 -/
-
+@[expose] public section
 noncomputable section
 
 namespace Chemlib.Thermodynamics.ThermodynamicManifold

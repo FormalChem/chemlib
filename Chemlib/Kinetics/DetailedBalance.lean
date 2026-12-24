@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ReversibleClass
-import Chemlib.Kinetics.EquilibriumFromKinetics
-import Chemlib.Dynamics.DetailedBalance
-import Mathlib.LinearAlgebra.Matrix.Dual
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Foundations.QuantityBridge
+module
+
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.Kinetics.EquilibriumFromKinetics
+public import Chemlib.Dynamics.DetailedBalance
+public import Mathlib.LinearAlgebra.Matrix.Dual
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Detailed balance for reversible mass-action networks
@@ -36,6 +38,8 @@ import Chemlib.Foundations.QuantityBridge
 Reference: R. Wegscheider, *Über simultane Gleichgewichte und die Beziehungen
 zwischen Thermodynamik und Reaktionskinetik* (1901).
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.DetailedBalance
 

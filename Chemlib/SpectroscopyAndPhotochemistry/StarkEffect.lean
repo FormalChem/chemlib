@@ -3,11 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Weak static fields in a rigid rotor
 
@@ -32,7 +32,7 @@ perturbation series, in particular at a crossing, is asserted.
 - **Regime-independent results**: The formal perturbation identities hold for any sector whose
   adjacent level gaps are nonzero.
 -/
-
+@[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 
 noncomputable section

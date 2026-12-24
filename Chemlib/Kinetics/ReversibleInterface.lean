@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ReversibleClass
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.Marcus
-import Chemlib.Electrochemistry.InterfaceKinetics
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Biochemistry.HaldaneRelationReversibleKinetics
-import Chemlib.SurfaceAndCatalysis.CatalyticCycle
+module
+
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.Marcus
+public import Chemlib.Electrochemistry.InterfaceKinetics
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Biochemistry.HaldaneRelationReversibleKinetics
+public import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 
 /-!
 # Reversible branches and dimensionless affinity
@@ -20,6 +22,8 @@ Detailed balance constrains the ratio of positive branches on the stated domain.
 It leaves room for inverted Marcus kinetics. Donnan branches compare activities
 at equilibrium and carry no transport time scale.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics
 

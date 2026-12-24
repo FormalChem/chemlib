@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Tactic.NormNum.RealSqrt
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Chemlib.Foundations.Units
 
 /-!
 # Hard-sphere collision theory and the steric factor
@@ -43,6 +45,8 @@ section. The model excludes explicit orientational dynamics, long-range forces a
   `reactionProbability_eq`, `thresholdRateCoefficient_eq`,
   `stericFactor_le_one_of_crossSection_le` and `stericFactor_of_arrhenius`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.CollisionTheory
 

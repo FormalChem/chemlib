@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ArrheniusLaw
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ArrheniusLaw
 
 /-!
 # First-order batch kinetics
@@ -28,6 +30,8 @@ the differential balance by an integrating factor gives the integrated law.
   and other reaction orders lie outside this model.
 - **Regime-independent results**: The integrating-factor proof uses the real-line extension.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.FirstOrderRateLaws
 

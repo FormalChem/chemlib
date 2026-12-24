@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.LindemannFalloff
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import Chemlib.Kinetics.LindemannFalloff
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Transient accuracy of the Lindemann stationary approximation
@@ -15,6 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Fixed positive bath-gas concentration and single-intermediate kinetics are essential.
 The estimate separates the initial mismatch from forcing by the moving reactant level.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.LindemannFalloff
 

@@ -3,21 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Biochemistry.NucleicAcidMelting
-import Chemlib.ChemicalEngineering.ConversionSelectivity
-import Chemlib.ChemicalEngineering.FlashCalculation
-import Chemlib.ComputationalChemistry.Equivariance
-import Chemlib.ComputationalChemistry.MetropolisMonteCarlo
-import Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.Structure.PointGroupOperations
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Thermodynamics.LeverRule
-import Chemlib.Thermodynamics.Thermochemistry
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Biochemistry.NucleicAcidMelting
+public import Chemlib.ChemicalEngineering.ConversionSelectivity
+public import Chemlib.ChemicalEngineering.FlashCalculation
+public import Chemlib.ComputationalChemistry.Equivariance
+public import Chemlib.ComputationalChemistry.MetropolisMonteCarlo
+public import Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.Structure.PointGroupOperations
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Thermodynamics.LeverRule
+public import Chemlib.Thermodynamics.Thermochemistry
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Equilibrium measures, mixture balances, reaction cycles and inversion symmetry
@@ -27,6 +29,8 @@ temperature in kelvin, substitute k_B T before taking the reciprocal. The duplex
 molar energies and RT. Mixture fractions can be inferred from a component only when its
 two endpoint compositions differ.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Bridges.ThermodynamicCrossDomain
 

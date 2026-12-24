@@ -3,17 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.Marcus
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.Units
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.Marcus
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Units
 /-!
 # Electrode interface kinetics from activation barriers
 
@@ -35,7 +35,7 @@ import Chemlib.Foundations.Units
 - **Regime-independent results**: The Marcus ratio, quadratic remainder and Gaussian rate
   factorization are exact at every bias for the stated parameters.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.InterfaceKinetics
 
 noncomputable section

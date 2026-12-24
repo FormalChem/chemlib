@@ -1,5 +1,7 @@
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Foundations.Farkas
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Foundations.Farkas
 
 /-!
 # Reaction balancing and steady-state fluxes
@@ -11,6 +13,8 @@ nontrivial or strictly positive natural coefficients. A reaction uses opposite
 signs for the reactant and product columns. A network uses its stoichiometric
 matrix directly.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.ReactionBalancing
 

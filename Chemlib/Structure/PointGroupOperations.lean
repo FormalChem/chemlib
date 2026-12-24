@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.RepresentationTheory.Basic
-import Chemlib.Foundations.Units
-import Chemlib.Meta.DimEq
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Chemlib.Structure.AutomorphismActions
+module
+
+public import Mathlib.RepresentationTheory.Basic
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.DimEq
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Chemlib.Structure.AutomorphismActions
 
 /-!
 # Point-group operations as orthogonal transformations
@@ -26,6 +28,8 @@ operation realizes a label-preserving automorphism of the finite bond graph at t
 specified coordinates. The subgroup construction also covers degenerate configurations,
 whose spatial symmetry group can be infinite.
 -/
+
+@[expose] public section
 
 noncomputable section
 

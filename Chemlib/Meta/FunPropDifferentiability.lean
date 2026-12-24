@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.InterfaceKinetics
-import Chemlib.Electrochemistry.LimitingCurrent
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.StatisticalMechanics.EnsembleCore
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Thermodynamics.VanDerWaals
+module
+
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.InterfaceKinetics
+public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Thermodynamics.VanDerWaals
 
 /-!
 # Differentiability of chemical laws
@@ -24,6 +26,8 @@ The rules cover real differentiability globally and at a point.
 The laws use real parameters and fixed microstate energies. Varying denominators and
 logarithm arguments must stay nonzero. A specified microstate ensures a positive partition sum.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Meta.FunProp
 

@@ -3,23 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Thermodynamics.OpenThermodynamics
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Chemlib.Foundations.Units
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Thermodynamics.OpenThermodynamics
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Chemlib.Foundations.Units
 /-!
 # The Nernst equation and reversible cell thermodynamics
 
@@ -61,7 +61,7 @@ identities, equilibrium condition, derivatives and monotonicity in `PhysicalLaws
 - **Prerequisite structure**: `ModelAssumptions` (5 local fields;
   `extends ThermalState, FaradayConstant`).
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.NernstEquation
 
 open Chemlib.Foundations.Premises

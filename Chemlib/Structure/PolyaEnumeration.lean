@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.BurnsideOrbits
-import Mathlib.Algebra.Algebra.Defs
-import Mathlib.Algebra.Group.TypeTags.Finite
-import Mathlib.GroupTheory.Perm.Cycle.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Structure.BurnsideOrbits
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Polya enumeration theorem and cycle index polynomials
@@ -29,6 +31,8 @@ Reference: G. Polya, Acta Mathematica 68 (1937), 145-254.
 - **Regime-independent results**: The weighted enumeration identity holds even for an empty
   colour type.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.PolyaEnumeration
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Two-state protein folding and the linear free-energy model
@@ -34,6 +36,8 @@ two-state model without assuming the identification in advance. Intermediates, a
 curved baselines are excluded, and the module tests consistency with two-state behaviour rather
 than certifying it.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.TwoStateProteinFolding
 

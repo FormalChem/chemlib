@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.SachsTheoremCore
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.Combinatorics.SimpleGraph.Clique
+module
+
+public import Chemlib.Structure.SachsTheoremCore
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 /-! # The Sachs coefficient theorem and the Coulson integral for molecular graphs
 
@@ -51,6 +53,8 @@ Soc. 36 (1940), 201–203.
   `coulson_integral_sachsPolynomial` computes the graph energy from the logarithmic derivative on
   the imaginary axis.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.SachsTheorem
 

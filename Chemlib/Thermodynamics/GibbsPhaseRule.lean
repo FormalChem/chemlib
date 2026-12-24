@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Thermodynamics.GibbsDuhem
-import Mathlib.Analysis.Calculus.Implicit
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Thermodynamics.GibbsDuhem
+public import Mathlib.Analysis.Calculus.Implicit
 
 /-!
 # Gibbs phase rule and local coexistence
@@ -28,6 +30,8 @@ import Mathlib.Analysis.Calculus.Implicit
 - **Regime-independent results**: `finrank_state`, `jointResidual_eq_zero_iff` and
   `finrank_affinitySpace` hold for every stoichiometric matrix and every phase count.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.GibbsPhaseRule
 
@@ -115,22 +119,39 @@ theorem exists_local_coexistence_parametrization [Finite Phase] [Finite R] (S : 
   have hf := jointResidual_hasStrictFDerivAt S hΦ
   have hr : A.range = ⊤ := LinearMap.range_eq_top.mpr hsurj
   let e := hf.implicitToOpenPartialHomeomorph f A hr
-  let g := hf.implicitFunction f A hr 0
+  let g := fun u : A.ker => e.symm (0, u)
   let U := (fun u : A.ker => ((0 : (Phase → ℝ) × AffinitySpace S), u)) ⁻¹' e.target
   have he₀ : e z₀ = (0, 0) := (hf.implicitToOpenPartialHomeomorph_self hr).trans (by rw [hzero])
   have hzV : z₀ ∈ e.source := hf.mem_implicitToOpenPartialHomeomorph_source hr
+  have fst (z : State ι) : (e z).1 = f z := hf.implicitToOpenPartialHomeomorph_fst hr z
+  have hg : g 0 = z₀ := by simp only [g, ← he₀, e.left_inv hzV]
   refine ⟨g, U, e.source, e.open_target.preimage (continuous_const.prodMk continuous_id),
     show (0, 0) ∈ e.target by rw [← he₀]; exact e.map_source hzV, e.open_source, hzV, ?_, ?_, ?_⟩
-  · simpa only [g, f, hzero] using hf.implicitFunction_apply_image hr
-  · simpa only [g, f, hzero] using hf.to_implicitFunction hr
+  · exact hg
+  · have hmem : ((0 : (Phase → ℝ) × AffinitySpace S), (0 : A.ker)) ∈ e.target := by
+      rw [← he₀]
+      exact e.map_source hzV
+    have hcont : ContinuousAt g 0 :=
+      (e.symm.continuousAt hmem).comp (continuousAt_const.prodMk_nhds continuousAt_id)
+    have ht : Tendsto g (𝓝 0) (𝓝 z₀) := hg ▸ hcont.tendsto
+    have hd : HasStrictFDerivAt (hf.implicitFunction f A hr 0) A.ker.subtypeL 0 := by
+      simpa only [f, hzero] using hf.to_implicitFunction hr
+    apply hd.congr_of_eventuallyEq
+    filter_upwards [ht.eventually (hf.eq_implicitFunction hr),
+      (e.open_target.preimage (continuous_const.prodMk continuous_id)).mem_nhds hmem]
+      with u hu htarget
+    have he : e (g u) = (0, u) := e.right_inv htarget
+    have h : hf.implicitFunction f A hr (f (g u)) (e (g u)).2 = g u := hu
+    rw [← fst, he] at h
+    exact h
   · refine ⟨?_, ?_, ?_⟩
     · intro u hu
-      exact ⟨e.map_target hu, congrArg Prod.fst (e.right_inv hu)⟩
+      exact ⟨e.map_target hu, (fst (g u)).symm.trans (congrArg Prod.fst (e.right_inv hu))⟩
     · intro u hu v hv huv
       have h : e.symm (0, u) = e.symm (0, v) := huv
       exact congrArg Prod.snd ((e.right_inv hu).symm.trans ((congrArg e h).trans (e.right_inv hv)))
     · rintro z ⟨hz, hzero'⟩
-      have he : e z = (0, (e z).2) := Prod.ext hzero' rfl
+      have he : e z = (0, (e z).2) := Prod.ext ((fst z).trans hzero') rfl
       refine ⟨(e z).2, ?_, ?_⟩
       · change (0, (e z).2) ∈ e.target
         rw [← he]

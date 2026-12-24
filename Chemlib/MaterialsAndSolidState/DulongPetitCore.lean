@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.StatisticalMechanics.Equipartition
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.StatisticalMechanics.Equipartition
 
 /-!
 # Classical equipartition and the quantum harmonic mode
@@ -33,6 +35,8 @@ capacity is then the temperature derivative of the mean energy, derived in
 `hasDerivAt_modeMeanEnergy` and written in closed form as `modeHeatCapacity`. The
 Einstein factor is the dimensionless form of that derivative.
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.DulongPetit
 

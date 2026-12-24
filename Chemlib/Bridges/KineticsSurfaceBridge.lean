@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Apparent activation energy from a surface turnover measurement
@@ -21,6 +23,8 @@ The calculation assumes a single population of Langmuir sites in adsorption equi
 and a unimolecular surface step. The temperature derivative holds the pressure,
 prefactors and energies fixed.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Bridges.KineticsSurfaceBridge
 

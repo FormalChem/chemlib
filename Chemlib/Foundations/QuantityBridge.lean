@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.UnitSystems
+module
+
+public import Chemlib.Foundations.UnitSystems
 
 /-!
 # Coherent readings and dimensionless ratios
@@ -14,6 +16,8 @@ A reading uses positive multiplicative base scales. Absolute temperatures must a
 use a scale with absolute zero as its origin. Ratios use Lean's total division, so callers
 modeling a physical quotient must separately justify a nonzero denominator.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.QuantityBridge
 

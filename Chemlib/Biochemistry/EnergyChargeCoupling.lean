@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Adenylate energy charge and thermodynamic coupling
@@ -36,6 +38,8 @@ driving criterion concerns the local Gibbs change at the current composition.
 - **Reference state**: Temperature, pH and ionic strength are common to all steps.
 - **Coupling**: The steps share a forward extent at the current composition.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.EnergyChargeCoupling
 
@@ -189,7 +193,7 @@ private def chargeFromADPRatio (K x : ℝ) : ℝ :=
   (K * x ^ 2 + x / 2) / (K * x ^ 2 + x + 1)
 
 /-- Equilibrium energy charge at ATP to AMP ratio `r`. -/
-def chargeFromRatio (K r : ℝ) : ℝ := chargeFromADPRatio K (Real.sqrt (r / K))
+@[no_expose] def chargeFromRatio (K r : ℝ) : ℝ := chargeFromADPRatio K (Real.sqrt (r / K))
 
 theorem charge_eq_of_atp_amp_ratio {p : Pool} {K : ℝ} (hK : 0 < K)
     (hd : 0 ≤ p.adp) (hm : 0 < p.amp) (hk : p.AtEquilibrium K) :

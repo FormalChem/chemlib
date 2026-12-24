@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Farkas
-import Mathlib.Analysis.Convex.Intrinsic
-import Mathlib.Analysis.Convex.Cone.Dual
+module
+
+public import Chemlib.Foundations.Farkas
+public import Mathlib.Analysis.Convex.Intrinsic
+public import Mathlib.Analysis.Convex.Cone.Dual
 
 /-! # Strict alternatives for finite real matrices
 
@@ -25,6 +27,8 @@ the reversible two-species example below.
 - **Regime-independent results**: The transpose pairing identity holds for arbitrary real matrices
   and vectors.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.MotzkinTransposition
 

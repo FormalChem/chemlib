@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.Complex.ExponentialBounds
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Logarithmic radiative forcing in a saturated band
 
@@ -40,7 +40,7 @@ doi:10.1029/98GL01908, supply the empirical CO2 coefficient in W/m^2.
   a unique edge.
 - **Regime-independent results**: Differences of edge positions telescope for any three loadings.
 -/
-
+@[expose] public section
 namespace Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
 
 noncomputable section

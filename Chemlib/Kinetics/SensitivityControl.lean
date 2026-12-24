@@ -1,6 +1,6 @@
-import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
-import Chemlib.Kinetics.RelaxationStability
-
+module
+public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
+public import Chemlib.Kinetics.RelaxationStability
 /-!
 # Metabolic control at a stable steady state
 
@@ -25,7 +25,7 @@ Reference: R. Heinrich and S. Schuster, *The Regulation of Cellular Systems*
 5. Scaling every enzyme by a common factor scales every rate at fixed concentrations,
    independently of stability. The two-enzyme example has a reversible step and a drain.
 -/
-
+@[expose] public section
 noncomputable section
 
 namespace Chemlib.Kinetics.SensitivityControl
@@ -143,8 +143,8 @@ private theorem partial_invertible :
   · rw [← action_mul, nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (jacobian_det_ne_zero M))]
     ext1 x
     exact one_mulVec x
-
 /-- The locally unique branch of steady-state concentrations through the reference. -/
+@[no_expose]
 def concentration := (production_strictDeriv M).implicitFunctionOfProdDomain (partial_invertible M)
 
 /-- Steady-state reaction fluxes on the implicit branch. -/
@@ -505,8 +505,8 @@ def model : ModelAssumptions (Fin 2) (Fin 1) where
     · exact p.e₁_pos
     · exact p.e₂_pos
   concentration_pos i := by fin_cases i; exact equilibrium_pos p
-  flux_ne i := (reference_rates p i) ▸ (throughput_pos p).ne'
-  specificRate_deriv := specificRates_deriv p _
+  flux_ne i := by exact (reference_rates p i) ▸ (throughput_pos p).ne'
+  specificRate_deriv := by exact specificRates_deriv p _
   steady := by
     ext i
     fin_cases i

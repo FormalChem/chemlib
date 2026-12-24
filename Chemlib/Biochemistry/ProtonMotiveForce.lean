@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Chemlib.AnalyticalChemistry.AcidBase
-import Chemlib.Electrochemistry.NernstEquation
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Chemlib.AnalyticalChemistry.AcidBase
+public import Chemlib.Electrochemistry.NernstEquation
 
 /-!
 # Chemiosmotic coupling
@@ -24,6 +26,8 @@ proton budget, fixed synthase stoichiometry and no leak. Other coupled work
 may use some of the pumped protons. Oxygen is counted in oxygen atoms.
 Passive proton equilibration is treated separately from this flux budget.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Biochemistry.ProtonMotiveForce
 

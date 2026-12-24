@@ -3,20 +3,21 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-
+module
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 /-!
 # Alpha decay through a Coulomb barrier
 
@@ -38,9 +39,8 @@ included by integration of the locally integrable singularity.
 - **Failure modes**: At the turning radius the action vanishes and strict suppression ceases.
 - **Regime-independent results**: The action integral also admits the point-radius limit.
 -/
-
+@[expose] public section
 noncomputable section
-
 namespace Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory
 
 open Real Set Filter
@@ -292,7 +292,7 @@ theorem finiteRadius_nonaffine :
   have slope (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) : 2 * √(1 - t ^ 2) = -b := by
     have he := pow_pos ht.1 2
     have he' : t ^ 2 < 1 := by nlinarith [mul_pos ht.1 (sub_pos.2 ht.2)]
-    have hd := (correction_deriv he he').comp t ((hasDerivAt_id t).pow 2)
+    have hd := (correction_deriv he he').comp t (h := fun x => x ^ 2) (hasDerivAt_pow 2 t)
     have hd' := (((hasDerivAt_id t).const_mul b).const_sub (π / 2 - a))
     have hsame : (fun z => radiusCorrection (z ^ 2)) =ᶠ[𝓝 t] (fun z => π / 2 - a - b * z) := by
       filter_upwards [Ioo_mem_nhds ht.1 ht.2] with z hz using eqn z hz

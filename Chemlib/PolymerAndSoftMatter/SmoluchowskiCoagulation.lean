@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.StokesEinstein
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.ODE.Gronwall
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.StokesEinstein
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.ODE.Gronwall
 
 /-!
 # Constant-kernel Brownian coagulation
@@ -64,6 +66,8 @@ physical sizes, including the full gain convolution without a size cutoff.
   and `meanSize_linear` requiring `0 ≤ K`, `0 < N₀`, `0 ≤ t`); and `stickingRate_bound` holds
   for any `0 < K` and `p ∈ Icc 0 1`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
 
@@ -206,7 +210,7 @@ def halfTime (K N₀ : ℝ) : ℝ := 2 / (K * N₀)
 private abbrev remaining (K N₀ t : ℝ) : ℝ := 1 / (1 + (K * N₀ / 2) * t)
 
 /-- Total cluster density at time `t` from initial density `N₀`. -/
-def numberProfile (K N₀ t : ℝ) : ℝ := N₀ * remaining K N₀ t
+@[no_expose] def numberProfile (K N₀ t : ℝ) : ℝ := N₀ * remaining K N₀ t
 
 private lemma remaining_deriv {K N₀ t : ℝ} (hd : 1 + (K * N₀ / 2) * t ≠ 0) :
     HasDerivAt (remaining K N₀) (-(K * N₀ / 2) * remaining K N₀ t ^ 2) t := by
@@ -264,7 +268,7 @@ theorem halfTime_characterization {K N₀ t : ℝ} (hK : 0 < K) (hN : 0 < N₀) 
     constructor <;> intro h <;> nlinarith [mul_pos hK hN]
 
 /-- The concentration of size n+1 for monodisperse initial data. -/
-def monodisperse (K N₀ t : ℝ) (n : ℕ) : ℝ :=
+@[no_expose] def monodisperse (K N₀ t : ℝ) (n : ℕ) : ℝ :=
   N₀ * remaining K N₀ t ^ 2 * (1 - remaining K N₀ t) ^ n
 
 theorem monodisperse_initial (K N₀ : ℝ) (n : ℕ) :

@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
-import Chemlib.Kinetics.Network
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.QuantityBridge
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Chemlib.Kinetics.Network
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Mass-action rates and balance conditions
@@ -29,6 +31,8 @@ import Chemlib.Foundations.QuantityBridge
   every state, `massActionVF_eq_sum` expands the velocity reaction by reaction, and
   `IsComplexBalanced.isPosEquilibrium` holds for arbitrary coefficients.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics
 

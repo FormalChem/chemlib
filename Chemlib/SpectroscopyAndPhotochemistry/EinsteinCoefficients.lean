@@ -3,16 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 /-!
 # Einstein coefficients, stimulated emission and the Planck law
 
@@ -54,7 +54,7 @@ Zeitschrift 18 (1917), 121-128.
 - **Prerequisite structure**: `ModelAssumptions` (8 local fields;
   `extends PlanckConstant, BoltzmannConstant`).
 -/
-
+@[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 open Chemlib.StatisticalMechanics

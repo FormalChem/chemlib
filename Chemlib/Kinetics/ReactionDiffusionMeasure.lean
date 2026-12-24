@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Reaction–diffusion balances on a measure space
@@ -19,6 +21,8 @@ in space. Local domination justifies differentiation of each tested integral. No
 existence or spatial regularity theorem is assumed for a specific geometry.
 The relative entropy uses unit reference concentration and strictly positive solutions.
 -/
+
+@[expose] public section
 
 noncomputable section
 

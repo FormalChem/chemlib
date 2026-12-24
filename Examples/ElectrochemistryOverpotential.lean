@@ -3,12 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.DimensionalLaws
-import Chemlib.Meta.FunProp
+module
+
+public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Meta.FunProp
 
 /-!
 # Electrode currents and concentration overpotential
 -/
+
+@[expose] public section
 
 namespace Examples.ElectrochemistryOverpotential
 open Chemlib.Electrochemistry NernstEquation LimitingCurrent

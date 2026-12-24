@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.LinearTransportClass
-import Chemlib.ChemicalEngineering.DimensionalTransport
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.ChemicalEngineering.FickDiffusion
-
+module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.ChemicalEngineering.FickDiffusion
 /-!
 # Dilute isothermal ion transport in one dimension
 
@@ -61,7 +61,7 @@ with positive flux directed from the left face to the right face.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields;
   `extends ThermalState, FaradayConstant`).
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.NernstPlanck
 
 open Chemlib.Foundations.Premises

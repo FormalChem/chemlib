@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Reversible branches and dimensionless affinity
@@ -16,6 +18,8 @@ import Mathlib.Topology.Algebra.Module.ModuleTopology
 Positive forward and reverse branches satisfy local detailed balance on a common domain.
 The linear response formula requires differentiability at an interior equilibrium.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics
 

@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Calculus.ImplicitContDiff
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Chemlib.Dynamics.FirstIntegrals
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+module
+
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Chemlib.Dynamics.FirstIntegrals
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
 # The two-species Lotka–Volterra system
@@ -20,6 +22,8 @@ radius in every direction. Integrating the reciprocal angular speed gives physic
 Reference: Hirsch, Smale and Devaney, *Differential Equations, Dynamical Systems,
 and an Introduction to Chaos*, 3rd ed., Chapter 4.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Dynamics.LotkaVolterra
 

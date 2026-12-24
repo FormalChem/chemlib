@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.StatisticalMechanics.EnsembleCore
-import Chemlib.StatisticalMechanics.FinsetEnsemble
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.FinsetEnsemble
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 # Canonical ensemble carrier class
@@ -59,6 +61,8 @@ temperature for convergence of its infinite partition sum.
   harmonic oscillator restricted to positive level spacing `e > 0` and positive inverse
   temperature `β > 0`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.CanonicalSystem
 

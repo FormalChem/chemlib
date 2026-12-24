@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.Positivity
-import Chemlib.Foundations.QuantityBridge
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Chemlib.Meta.Positivity
+public import Chemlib.Foundations.QuantityBridge
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Sign, unit and algebra tactics for chemistry
@@ -21,6 +23,8 @@ import Mathlib.Tactic.FieldSimp
 The tactics use the hypotheses of the current goal. Dimensional agreement alone supplies
 neither positivity nor permission to cancel a denominator.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.UnitSystems
 
@@ -93,10 +97,6 @@ private meta def premiseSigns : MetaM (Array Hypothesis) := do
         facts := facts.push { userName := field, type, value }
   return facts
 
-/-- Transfer a nonzero denominator to its real coordinate. -/
-private theorem quantity_ne_zero {d : Dimension} (x : Quantity d) :
-    x ≠ 0 ↔ x.value ≠ 0 := not_congr Quantity.ext_iff
-
 /-- Prove strict positivity, nonnegativity or nonzeroness using premise projections and
 the registered chemistry rules. If necessary, retry on real coordinates of quantities. -/
 elab (name := chemlibPos) "chemlib_pos" : tactic => do
@@ -110,7 +110,9 @@ elab (name := chemlibPos) "chemlib_pos" : tactic => do
   try
     liftMetaFinishingTactic Mathlib.Meta.Positivity.positivity
   catch err =>
-    let retry ← `(tactic| simp only [quantity_ne_zero, chemlib_simp] at * <;> positivity)
+    let retry ← `(tactic| simp only [
+      show ∀ {d : Dimension} (x : Quantity d), x ≠ 0 ↔ x.value ≠ 0 from
+        fun {_} _ => not_congr Quantity.ext_iff, chemlib_simp] at * <;> positivity)
     unless ← tryTactic (withoutRecover (evalTactic retry)) do
       throwTacticEx `chemlib_pos (← getMainGoal) err.toMessageData
 

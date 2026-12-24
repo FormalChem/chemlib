@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.Operators.Rayleigh
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import Chemlib.QuantumChemistry.Operators.Rayleigh
+public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Symmetric operators with dense domain
@@ -16,6 +18,8 @@ does not ensure self-adjointness. The variational estimate assumes a lower bound
 unit sphere. The parameter derivative uses a fixed domain and a differentiable eigenbranch,
 without differentiating an unbounded operator applied to a moving state.
 -/
+
+@[expose] public section
 
 noncomputable section
 

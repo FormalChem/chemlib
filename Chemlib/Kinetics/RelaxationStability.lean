@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.DetailedBalance
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Chemlib.Kinetics.ReversibleFirstOrder
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Foundations.StoichiometricSystemInterface
+module
+
+public import Chemlib.Dynamics.DetailedBalance
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Chemlib.Kinetics.ReversibleFirstOrder
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Linear relaxation about a kinetic steady state
@@ -45,6 +47,8 @@ restricting the perturbation to its stoichiometric compatibility class.
   and `dampedSolution_hasDerivAt` solves the planar system in the oscillatory regime for arbitrary
   initial data.
 -/
+
+@[expose] public section
 
 noncomputable section
 

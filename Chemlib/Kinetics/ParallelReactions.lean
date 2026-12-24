@@ -1,4 +1,6 @@
-import Chemlib.Kinetics.FirstOrderRateLaws
+module
+
+public import Chemlib.Kinetics.FirstOrderRateLaws
 
 /-!
 # Parallel competing reactions and product branching selectivity
@@ -13,6 +15,8 @@ selectivities describe positive times, when products are present.
 
 Reference: K. J. Laidler, *Chemical Kinetics*, 3rd ed. (1987), Chapters 1–2.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.ParallelReactions
 

@@ -35,7 +35,9 @@ def digest(path):
 
 def allowed(name):
     module = r"Chemlib(?:/[\w'-]+)*"
-    return bool(re.fullmatch(r"lib/lean/" + module + r"\.(?:[oi]lean(?:\.hash)?|trace)", name)
+    # Native modules also produce server/private oleans and separate executable IR.
+    artifact = r"(?:olean(?:\.(?:server|private))?|ilean|ir(?:\.sig)?)"
+    return bool(re.fullmatch(r"lib/lean/" + module + rf"\.(?:{artifact}(?:\.hash)?|trace)", name)
                 or re.fullmatch("ir/" + module + r"\.c(?:\.hash)?", name))
 
 

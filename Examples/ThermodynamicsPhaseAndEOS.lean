@@ -3,13 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Foundations.DimensionalLaws
+module
+
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Foundations.DimensionalLaws
 
 /-!
 # Critical compressibility, vapour pressure and phase equilibrium
 -/
+
+@[expose] public section
 
 namespace Examples.ThermodynamicsPhaseAndEOS
 open Chemlib.Thermodynamics EquationOfStateClass PhaseCoexistence ClapeyronEquation

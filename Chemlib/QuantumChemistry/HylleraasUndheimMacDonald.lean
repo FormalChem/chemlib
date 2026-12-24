@@ -3,8 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.PerturbationSeries
-import Chemlib.Foundations.CourantFischer
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Chemlib.QuantumChemistry.PerturbationSeries
+public import Chemlib.Foundations.CourantFischer
 
 /-!
 # Hylleraas–Undheim–MacDonald interlacing
@@ -24,6 +27,8 @@ consecutive new energies.
 References: Hylleraas and Undheim (1930), Z. Phys. 65, 759–772;
 MacDonald (1933), Phys. Rev. 43, 830–833.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -75,7 +80,7 @@ theorem projected_action (c : m → K) :
 
 /-- Every trial energy is an upper bound for the exact energy at the same index. -/
 theorem exact_le_ritz (k : Fin (Fintype.card m)) :
-    ascendingEigenvalue hA ⟨k, k.isLt.trans_le (frameDim P)⟩ ≤ ritzEnergy P hA k := by
+    ascendingEigenvalue hA ⟨k, k.isLt.trans_le (by exact frameDim P)⟩ ≤ ritzEnergy P hA k := by
   have hd := frameDim P
   exact (compression_interlacing hA P.columns P.orthonormal
     (d := Fintype.card n - Fintype.card m) (by omega) k).1
@@ -117,7 +122,7 @@ theorem nested_interlacing (h : trialSpace P ≤ trialSpace Q) {d : ℕ}
 omit [DecidableEq n] in
 /-- Each successive Ritz approximation descends under trial-space inclusion. -/
 theorem ritz_monotone (h : trialSpace P ≤ trialSpace Q) (k : Fin (Fintype.card m)) :
-    ritzEnergy Q hA ⟨k, k.isLt.trans_le (nestedDim P Q h)⟩ ≤ ritzEnergy P hA k := by
+    ritzEnergy Q hA ⟨k, k.isLt.trans_le (by exact nestedDim P Q h)⟩ ≤ ritzEnergy P hA k := by
   have hl := nestedDim P Q h
   exact (nested_interlacing P Q hA h (d := Fintype.card l - Fintype.card m) (by omega) k).1
 
@@ -131,7 +136,7 @@ theorem hum_interlacing (h : trialSpace P ≤ trialSpace Q)
 
 /-- A frame spanning the whole space gives exact energies in every basis. -/
 theorem ritz_eq_exact_of_top (h : trialSpace P = ⊤) (k : Fin (Fintype.card m)) :
-    ritzEnergy P hA k = ascendingEigenvalue hA ⟨k, k.isLt.trans_le (frameDim P)⟩ := by
+    ritzEnergy P hA k = ascendingEigenvalue hA ⟨k, k.isLt.trans_le (by exact frameDim P)⟩ := by
   have hd : Fintype.card n = Fintype.card m := by
     rw [← frameRank P]
     change _ = finrank K (trialSpace P)
@@ -145,7 +150,7 @@ theorem perturbation_ritz_bound {s : ℕ}
     (t : ℝ) (P : TrialFrame ℂ (Option (Fin s)) m) (k : Fin (Fintype.card m)) :
     let H := M.unperturbedMatrix + (t : ℂ) • M.perturbation
     ∃ hH : H.IsHermitian,
-      ascendingEigenvalue hH ⟨k, k.isLt.trans_le (frameDim P)⟩ ≤ ritzEnergy P hH k := by
+      ascendingEigenvalue hH ⟨k, k.isLt.trans_le (by exact frameDim P)⟩ ≤ ritzEnergy P hH k := by
   have ht : ((t : ℂ) • M.perturbation).IsHermitian := by
     simp [Matrix.IsHermitian, M.perturbation_hermitian.eq, conjTranspose_smul]
   exact ⟨M.unperturbed_hermitian.add ht, exact_le_ritz P _ k⟩
@@ -162,7 +167,7 @@ local notation "V" => EuclideanSpace K m
 private def form (H : Matrix m m K) (c : V) := RCLike.re (inner K (H.toEuclideanLin c) c)
 
 /-- Generalized Rayleigh quotient in coordinates with overlap matrix S. -/
-def generalizedRayleigh (H S : Matrix m m K) (c : V) := form H c / form S c
+@[no_expose] def generalizedRayleigh (H S : Matrix m m K) (c : V) := form H c / form S c
 
 private theorem pullback_form (B : Matrix n m K) (A : Matrix n n K) (c : V) :
     form (Bᴴ * A * B) c = form A (B.toEuclideanLin c) := by
