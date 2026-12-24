@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.27.1] - 2026-12-24
+
+### Fixed
+
+- Exposed the `Chemlib.Composition.SymmetricMonoidalNetworks` definitions and category
+  instances (cospan composition, monoidal and symmetric structures, Frobenius operations)
+  so Lean 4.36 native module consumers can refer to them across module boundaries.
+- Added regression coverage for the exposed APIs in `ChemlibTest/V27NewAPIs.lean`.
+
 ## [0.27.0] - 2026-12-24
 
 ### Added
@@ -225,6 +234,7 @@ All notable changes to `chemlib` are recorded here. The format follows
   workflow archived at commit `52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`).
 - Catalog totals at release: **182** proved catalog entries (**3,542** registered theorems).
 
+[0.27.1]: https://github.com/FormalChem/chemlib/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/FormalChem/chemlib/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/FormalChem/chemlib/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/FormalChem/chemlib/compare/v0.24.0...v0.25.0
