@@ -226,6 +226,7 @@ All notable changes to `chemlib` are recorded here. The format follows
 - Catalog totals at release: **182** proved catalog entries (**3,542** registered theorems).
 
 [0.27.0]: https://github.com/FormalChem/chemlib/compare/v0.26.0...v0.27.0
+[0.26.0]: https://github.com/FormalChem/chemlib/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/FormalChem/chemlib/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/FormalChem/chemlib/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/FormalChem/chemlib/compare/v0.22.1...v0.23.0

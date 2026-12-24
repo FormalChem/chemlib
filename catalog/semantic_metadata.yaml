@@ -3004,7 +3004,7 @@ entries:
       at a given expenditure.
     caveats_en: []
   CORE-BIOCHEM-07:
-    record_id: SA-CORE-BIOCHEM-07-v1
+    record_id: SA-CORE-BIOCHEM-07-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity
     reference: Heinrich and Schuster, The Regulation of Cellular Systems (1996).
@@ -3020,7 +3020,7 @@ entries:
       determines the vacancy correction to the apparent barrier.
     caveats_en: []
   CORE-DYN-01:
-    record_id: SA-CORE-DYN-01-v1
+    record_id: SA-CORE-DYN-01-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Dynamics.Brusselator.linearized_asymptoticallyStable_iff
     reference: Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.
@@ -3064,7 +3064,7 @@ entries:
       is given by the stoichiometric balance.
     caveats_en: []
   CORE-KIN-06:
-    record_id: SA-CORE-KIN-06-v1
+    record_id: SA-CORE-KIN-06-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.Autocatalysis.positive_feed_hysteresis
     reference: Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5.
@@ -3097,7 +3097,7 @@ entries:
       affinity have matching signs.
     caveats_en: []
   CORE-KIN-10:
-    record_id: SA-CORE-KIN-10-v1
+    record_id: SA-CORE-KIN-10-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.SensitivityControl.flux_control_connectivity
     reference: Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3.
@@ -3106,7 +3106,7 @@ entries:
       enzyme multipliers.
     caveats_en: []
   CORE-MAT-04:
-    record_id: SA-CORE-MAT-04-v1
+    record_id: SA-CORE-MAT-04-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
     reference: Callister and Rethwisch, Materials Science and Engineering, 9th ed. (2014), Ch. 5.
@@ -3207,7 +3207,7 @@ entries:
       ensemble rate as poison pressure increases.
     caveats_en: []
   CORE-THERMO-09:
-    record_id: SA-CORE-THERMO-09-v1
+    record_id: SA-CORE-THERMO-09-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).

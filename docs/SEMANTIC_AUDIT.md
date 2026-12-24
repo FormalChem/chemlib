@@ -84499,3 +84499,459 @@ watched_files:
 - lake-manifest.json
 - lean-toolchain
 ```
+
+### `SA-CORE-BIOCHEM-07-v2` (Chemlib/Biochemistry/MetabolicControlAnalysis.lean)
+
+```yaml
+record_id: SA-CORE-BIOCHEM-07-v2
+entry_id: CORE-BIOCHEM-07
+audit_kind: catalog_entry
+module: Chemlib/Biochemistry/MetabolicControlAnalysis.lean
+audited_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+scope: v0.27.0 comment-only ModelAssumptions standardization dual-blind semantic audit
+review_date: '2026-12-24'
+derived_status: fresh
+supersedes: SA-CORE-BIOCHEM-07-v1
+auditors:
+  gpt_6_3_astra: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: claude
+  independent_of_author: true
+  review_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+audited_declarations_count: 16
+audited_declarations:
+- Chemlib.Biochemistry.MetabolicControlAnalysis.massAction_balance
+- Chemlib.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance
+- Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous
+- Chemlib.Biochemistry.MetabolicControlAnalysis.flux_homogeneous
+- Chemlib.Biochemistry.MetabolicControlAnalysis.flux_derivative
+- Chemlib.Biochemistry.MetabolicControlAnalysis.differentiated_balance
+- Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_euler
+- Chemlib.Biochemistry.MetabolicControlAnalysis.flux_euler
+- Chemlib.Biochemistry.MetabolicControlAnalysis.flux_summation
+- Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_summation
+- Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity
+- Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_connectivity
+- Chemlib.Biochemistry.MetabolicControlAnalysis.response_factorization
+- Chemlib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_bridge
+- Chemlib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable
+- Chemlib.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
+watched_files:
+- Chemlib/Biochemistry/MetabolicControlAnalysis.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-DYN-01-v2` (Chemlib/Dynamics/Brusselator.lean)
+
+```yaml
+record_id: SA-CORE-DYN-01-v2
+entry_id: CORE-DYN-01
+audit_kind: catalog_entry
+module: Chemlib/Dynamics/Brusselator.lean
+audited_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+scope: v0.27.0 comment-only ModelAssumptions standardization dual-blind semantic audit
+review_date: '2026-12-24'
+derived_status: fresh
+supersedes: SA-CORE-DYN-01-v1
+auditors:
+  gpt_6_3_astra: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: claude
+  independent_of_author: true
+  review_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+audited_declarations_count: 20
+audited_declarations:
+- Chemlib.Dynamics.Brusselator.steadyState_iff
+- Chemlib.Dynamics.Brusselator.steadyState_pos
+- Chemlib.Dynamics.Brusselator.field_hasFDerivAt
+- Chemlib.Dynamics.Brusselator.jacobian_trace
+- Chemlib.Dynamics.Brusselator.jacobian_det
+- Chemlib.Dynamics.Brusselator.jacobian_charpoly
+- Chemlib.Dynamics.Brusselator.discriminant_neg_iff
+- Chemlib.Dynamics.Brusselator.hasEigenvalue_iff
+- Chemlib.Dynamics.Brusselator.node_spectrum
+- Chemlib.Dynamics.Brusselator.focus_spectrum
+- Chemlib.Dynamics.Brusselator.onset_spectrum
+- Chemlib.Dynamics.Brusselator.onset_transversality
+- Chemlib.Dynamics.Brusselator.eigenvalue_re_pos
+- Chemlib.Dynamics.Brusselator.linearized_asymptoticallyStable_iff
+- Chemlib.Dynamics.Brusselator.linearized_unstable
+- Chemlib.Dynamics.Brusselator.linearized_stable_at_onset
+- Chemlib.Dynamics.Brusselator.linearized_exponential_decay
+- Chemlib.Dynamics.Brusselator.quadratic_lyapunov
+- Chemlib.Dynamics.Brusselator.modelAssumptions_bridge
+- Chemlib.Dynamics.Brusselator.modelAssumptions_nonempty
+watched_files:
+- Chemlib/Dynamics/Brusselator.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-KIN-06-v2` (Chemlib/Kinetics/Autocatalysis.lean)
+
+```yaml
+record_id: SA-CORE-KIN-06-v2
+entry_id: CORE-KIN-06
+audit_kind: catalog_entry
+module: Chemlib/Kinetics/Autocatalysis.lean
+audited_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+scope: v0.27.0 comment-only ModelAssumptions standardization dual-blind semantic audit
+review_date: '2026-12-24'
+derived_status: fresh
+supersedes: SA-CORE-KIN-06-v1
+auditors:
+  gpt_6_3_astra: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: claude
+  independent_of_author: true
+  review_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+audited_declarations_count: 38
+audited_declarations:
+- Chemlib.Kinetics.Autocatalysis.product_hasDerivAt
+- Chemlib.Kinetics.Autocatalysis.product_bounds
+- Chemlib.Kinetics.Autocatalysis.product_initial
+- Chemlib.Kinetics.Autocatalysis.batch_balance
+- Chemlib.Kinetics.Autocatalysis.product_limits
+- Chemlib.Kinetics.Autocatalysis.product_strictMono
+- Chemlib.Kinetics.Autocatalysis.product_inflection
+- Chemlib.Kinetics.Autocatalysis.product_sigmoidal
+- Chemlib.Kinetics.Autocatalysis.fold_order
+- Chemlib.Kinetics.Autocatalysis.field_hasDerivAt
+- Chemlib.Kinetics.Autocatalysis.stationary_slopes
+- Chemlib.Kinetics.Autocatalysis.hysteresis_width
+- Chemlib.Kinetics.Autocatalysis.fold_factorizations
+- Chemlib.Kinetics.Autocatalysis.extinction_pos_iff
+- Chemlib.Kinetics.Autocatalysis.extinction_eq_zero_iff
+- Chemlib.Kinetics.Autocatalysis.extinction_neg_iff
+- Chemlib.Kinetics.Autocatalysis.positive_steady_state
+- Chemlib.Kinetics.Autocatalysis.branch_monotonicity
+- Chemlib.Kinetics.Autocatalysis.branch_separation
+- Chemlib.Kinetics.Autocatalysis.three_steady_states
+- Chemlib.Kinetics.Autocatalysis.unique_steady_state
+- Chemlib.Kinetics.Autocatalysis.steady_state_linearization
+- Chemlib.Kinetics.Autocatalysis.stability_signs
+- Chemlib.Kinetics.Autocatalysis.stability_of_equilibrium
+- Chemlib.Kinetics.Autocatalysis.three_steady_states_stability
+- Chemlib.Kinetics.Autocatalysis.basin_convergence
+- Chemlib.Kinetics.Autocatalysis.sweep_equilibria
+- Chemlib.Kinetics.Autocatalysis.sweep_separation
+- Chemlib.Kinetics.Autocatalysis.branches_continuous
+- Chemlib.Kinetics.Autocatalysis.ignition_jump
+- Chemlib.Kinetics.Autocatalysis.extinction_jump
+- Chemlib.Kinetics.Autocatalysis.positive_feed_hysteresis
+- Chemlib.Kinetics.Autocatalysis.example_folds
+- Chemlib.Kinetics.Autocatalysis.example_steady_states
+- Chemlib.Kinetics.Autocatalysis.positiveFeed_folds
+- Chemlib.Kinetics.Autocatalysis.positiveFeed_steady_states
+- Chemlib.Kinetics.Autocatalysis.positiveFeed_stability
+- Chemlib.Kinetics.Autocatalysis.positiveFeed_jumps
+watched_files:
+- Chemlib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/StoichiometricSystemInterface.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateClass.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/Autocatalysis.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/RelaxationStability.lean
+- Chemlib/Kinetics/ReversibleClass.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Kinetics/ReversibleInterface.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-KIN-10-v2` (Chemlib/Kinetics/SensitivityControl.lean)
+
+```yaml
+record_id: SA-CORE-KIN-10-v2
+entry_id: CORE-KIN-10
+audit_kind: catalog_entry
+module: Chemlib/Kinetics/SensitivityControl.lean
+audited_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+scope: v0.27.0 comment-only ModelAssumptions standardization dual-blind semantic audit
+review_date: '2026-12-24'
+derived_status: fresh
+supersedes: SA-CORE-KIN-10-v1
+auditors:
+  gpt_6_3_astra: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: claude
+  independent_of_author: true
+  review_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+audited_declarations_count: 24
+audited_declarations:
+- Chemlib.Kinetics.SensitivityControl.jacobian_det_ne_zero
+- Chemlib.Kinetics.SensitivityControl.rates_strictDeriv
+- Chemlib.Kinetics.SensitivityControl.concentration_reference
+- Chemlib.Kinetics.SensitivityControl.flux_chain_rule
+- Chemlib.Kinetics.SensitivityControl.steady_flux_balance
+- Chemlib.Kinetics.SensitivityControl.concentration_sensitivity_identity
+- Chemlib.Kinetics.SensitivityControl.flux_sensitivity_identity
+- Chemlib.Kinetics.SensitivityControl.fluxControl_normalized_derivative
+- Chemlib.Kinetics.SensitivityControl.concentrationControl_normalized_derivative
+- Chemlib.Kinetics.SensitivityControl.elasticity_normalized_derivative
+- Chemlib.Kinetics.SensitivityControl.branch_scaling
+- Chemlib.Kinetics.SensitivityControl.flux_control_summation
+- Chemlib.Kinetics.SensitivityControl.concentration_control_summation
+- Chemlib.Kinetics.SensitivityControl.unbranched_flux_summation
+- Chemlib.Kinetics.SensitivityControl.flux_control_connectivity
+- Chemlib.Kinetics.SensitivityControl.concentration_control_connectivity
+- Chemlib.Kinetics.SensitivityControl.TwoEnzyme.equilibrium_iff
+- Chemlib.Kinetics.SensitivityControl.TwoEnzyme.stable
+- Chemlib.Kinetics.SensitivityControl.TwoEnzyme.steady_state
+- Chemlib.Kinetics.SensitivityControl.TwoEnzyme.local_closed_forms
+- Chemlib.Kinetics.SensitivityControl.TwoEnzyme.elasticities
+- Chemlib.Kinetics.SensitivityControl.TwoEnzyme.control_identities
+- Chemlib.Kinetics.SensitivityControl.TwoEnzyme.controls
+- Chemlib.Kinetics.SensitivityControl.modelAssumptions_nonempty
+watched_files:
+- Chemlib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/StoichiometricSystemInterface.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateClass.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/RelaxationStability.lean
+- Chemlib/Kinetics/ReversibleClass.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Kinetics/ReversibleInterface.lean
+- Chemlib/Kinetics/SensitivityControl.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-MAT-04-v2` (Chemlib/MaterialsAndSolidState/SolidStateDiffusion.lean)
+
+```yaml
+record_id: SA-CORE-MAT-04-v2
+entry_id: CORE-MAT-04
+audit_kind: catalog_entry
+module: Chemlib/MaterialsAndSolidState/SolidStateDiffusion.lean
+audited_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+scope: v0.27.0 comment-only ModelAssumptions standardization dual-blind semantic audit
+review_date: '2026-12-24'
+derived_status: fresh
+supersedes: SA-CORE-MAT-04-v1
+auditors:
+  gpt_6_3_astra: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: claude
+  independent_of_author: true
+  review_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+audited_declarations_count: 22
+audited_declarations:
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law_1D
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.heat_equation_1D
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.divergence_diffusivity_gradient
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_bridge
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.heat_equation
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.gaussian_heat_equation
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.gaussian_mass
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.affine_slab_solution
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.steady_slab_unique
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_hasDerivAt
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_strictMonoOn
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.log_diffusivity_affine
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_classical_molar_energy
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux_strictMonoOn_temperature
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.slabFlux_strictMonoOn_temperature
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos_of_thermalState
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_nonempty
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux1D_uniform
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux1D_immobile
+- Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux1D_downhill
+watched_files:
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/ChemicalEngineering/DimensionalTransport.lean
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/StoichiometricSystemInterface.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/MaterialsAndSolidState/DulongPetitCore.lean
+- Chemlib/MaterialsAndSolidState/SolidStateDiffusion.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-THERMO-09-v2` (Chemlib/Thermodynamics/ThermodynamicManifold.lean)
+
+```yaml
+record_id: SA-CORE-THERMO-09-v2
+entry_id: CORE-THERMO-09
+audit_kind: catalog_entry
+module: Chemlib/Thermodynamics/ThermodynamicManifold.lean
+audited_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+scope: v0.27.0 comment-only ModelAssumptions standardization dual-blind semantic audit
+review_date: '2026-12-24'
+derived_status: fresh
+supersedes: SA-CORE-THERMO-09-v1
+auditors:
+  gpt_6_3_astra: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: claude
+  independent_of_author: true
+  review_commit: b44f32a92045d2a7f21a5c24c8b0e1b9b504eb0f
+audited_declarations_count: 3
+audited_declarations:
+- Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential
+- Chemlib.Thermodynamics.ThermodynamicManifold.idealGas_law
+- Chemlib.Thermodynamics.ThermodynamicManifold.legendre_idealGas
+watched_files:
+- Chemlib/Thermodynamics/ThermodynamicManifold.lean
+- lake-manifest.json
+- lean-toolchain
+```

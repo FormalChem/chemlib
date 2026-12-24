@@ -204,12 +204,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 75,
+      "line": 79,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_satisfiable",
       "witness_fqn": "Chemlib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable",
-      "witness_line": 268
+      "witness_line": 272
     },
     {
       "domain": "Biochemistry",
@@ -662,12 +662,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 36,
+      "line": 40,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Dynamics.Brusselator.modelAssumptions_nonempty",
-      "witness_line": 362
+      "witness_line": 366
     },
     {
       "domain": "Dynamics",
@@ -1513,12 +1513,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 46,
+      "line": 50,
       "name": "ModelAssumptions",
       "nfields": 9,
       "witness_display": "exampleModel",
       "witness_fqn": "Chemlib.Kinetics.Autocatalysis.exampleModel",
-      "witness_line": 697
+      "witness_line": 701
     },
     {
       "domain": "Kinetics",
@@ -1613,12 +1613,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 55,
+      "line": 58,
       "name": "ModelAssumptions",
       "nfields": 11,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Kinetics.SensitivityControl.modelAssumptions_nonempty",
-      "witness_line": 606
+      "witness_line": 609
     },
     {
       "domain": "Kinetics",
@@ -1733,12 +1733,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 88,
+      "line": 91,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_nonempty",
-      "witness_line": 305
+      "witness_line": 308
     },
     {
       "domain": "MaterialsAndSolidState",
@@ -3185,12 +3185,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 32,
+      "line": 47,
       "name": "Equilibrium",
       "nfields": 11,
       "witness_display": "idealGas",
       "witness_fqn": "Chemlib.Thermodynamics.ThermodynamicManifold.idealGas",
-      "witness_line": 83
+      "witness_line": 98
     },
     {
       "domain": "Thermodynamics",

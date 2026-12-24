@@ -36,6 +36,7 @@ The twenty-two barrels are:
 | --- | --- |
 | `Chemlib.AnalyticalChemistry.All` | analytical chemistry |
 | `Chemlib.Biochemistry.All` | biochemistry |
+| `Chemlib.Bridges.All` | cross-domain bridges |
 | `Chemlib.ChemicalEngineering.All` | chemical engineering |
 | `Chemlib.Composition.All` | reaction-network composition |
 | `Chemlib.ComputationalChemistry.All` | computational chemistry |
@@ -72,13 +73,17 @@ import Chemlib.Foundations.Units
 
 ## 2. Core chemistry typeclasses
 
-Four carrier-parameterized typeclasses unify families of concrete models behind a
+Seven carrier-parameterized typeclasses unify families of concrete models behind a
 single interface. Each class fixes the minimal data of a model, proves the generic
 theorems once, and then instantiates several named carriers that inherit every
-generic result. Since `v0.23.0` each class is declared in a pure `*Interface`
-module decoupled from concrete carriers; the carrier instances and derived
-observables live in the corresponding `Class` or `System` module, which imports the
-interface.
+generic result. For the four original classes (`AdsorptionIsotherm`,
+`ActivatedRateLaw`, `EquationOfState`, `CanonicalEnsemble`), each class is declared
+in a pure `*Interface` module decoupled from concrete carriers; the carrier
+instances and derived observables live in the corresponding `Class` or `System`
+module, which imports the interface. For the three `v0.27.0` classes
+(`StoichiometricSystem`, `LinearTransportLaw`, `ReversibleInterface`), the pure
+class and its generic theorems live in the `*Class` module and the carrier
+instances live in the corresponding `*Interface` module, which imports the class.
 
 | Class | Module | Carrier data | Instances |
 | --- | --- | --- | --- |
@@ -86,6 +91,9 @@ interface.
 | `ActivatedRateLaw` | `Chemlib.Kinetics.ActivatedRateInterface` (carriers in `Chemlib.Kinetics.ActivatedRateClass`) | `prefactor`, `barrier`, `rate` with positive prefactor and the Boltzmann-factor law `rate_eq` | `ArrheniusProcess`, `InterfacialProcess`, `ButlerVolmerAnodic` |
 | `EquationOfState` | `Chemlib.Thermodynamics.EquationOfStateInterface` (carriers in `Chemlib.Thermodynamics.EquationOfStateClass`) | `minVolume`, `gasConstant`, `pressure` with nonnegative excluded volume and positive gas constant | `IdealGasEOS`, `VanDerWaalsEOS` |
 | `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalInterface` (carriers in `Chemlib.StatisticalMechanics.CanonicalSystem`) | `invTemp`, `partitionZ`, `meanEnergy`, `energyVariance`, `freeEnergy`, `heatCapacity` with `partitionZ_pos`, `energyVariance_nonneg`, `heatCapacity_eq`, `freeEnergy_eq` | `EnsembleCore.SummableEnsemble`, `BoltzmannCanonical`, `FinsetCanonical` |
+| `StoichiometricSystem` | `Chemlib.Foundations.StoichiometricSystemClass` (carriers in `Chemlib.Foundations.StoichiometricSystemInterface`) | `ν : M → Matrix S R ℤ` signed species counts per reaction, `change : M → (R → ℝ) → S → ℝ`, and `balance : change m v = (castReal (ν m)).mulVec v` | `KineticStoich`, `PetriStoich`, `OpenNetworkStoich`, `InternalOpenStoich`, `ReactorStoich` |
+| `LinearTransportLaw` | `Chemlib.Foundations.LinearTransportClass` (carriers in `Chemlib.Foundations.LinearTransportInterface`) | `L : M → ℝ` conductance and `J : M → ℝ → ℝ` flux with `0 ≤ L m` and `J m x = L m * x`; companion `LinearFluxLaw` pairs test and driving forces through `response : M → E →L[ℝ] E →L[ℝ] ℝ` | `FickSlab`, `DarcyColumn`, `ViscousPipe`, `DiffusionFilm`, `ElectrolyteMigration`, `OnsagerLinearFlux` |
+| `ReversibleInterface` | `Chemlib.Kinetics.ReversibleClass` (carriers in `Chemlib.Kinetics.ReversibleInterface`) | `domain`, positive branches `fwd` and `rev`, and dimensionless `affinity` with `fwd / rev = exp affinity` | `ButlerVolmer`, `CurrentPair`, `MarcusPair`, `Donnan`, `Haldane`, `CycleEdge` |
 
 ### `AdsorptionIsotherm`
 
@@ -151,6 +159,58 @@ example {ι : Type*} [Fintype ι] (m : BoltzmannCanonical ι) : 0 ≤ heatCapaci
   heatCapacity_nonneg m
 ```
 
+### `StoichiometricSystem`
+
+Generic results include `change_add`, `change_smul`, `change_zero`,
+`change_mem_stoichSubspace`, `change_relabel`, `conserved`,
+`conservation_on_trajectory`, and the cycle identity `cycle_enthalpy_zero`.
+
+```lean
+import Chemlib.Foundations.StoichiometricSystemClass
+open Chemlib.Foundations StoichiometricSystem
+
+-- Independent changes add for any stoichiometric model.
+example {M S R : Type*} [Fintype R] [StoichiometricSystem M S R]
+    (m : M) (v u : R → ℝ) :
+    change m (v + u) = change m v + change m u :=
+  change_add m v u
+```
+
+### `LinearTransportLaw`
+
+Generic scalar results include `flux_zero`, `flux_neg`, `flux_add`, `flux_smul`,
+`dissipation_nonneg`, `flux_mono`, `strictMono_of_pos`, `series_resistance`, and
+`parallel_conductance`. The companion `LinearFluxLaw` supplies the coupled
+`response` pairing, `dissipation`, `symmPart`, `dissipation_nonneg_of_posSemidef`,
+`reciprocity_of_symm`, and `dissipation_eq_symm_part`.
+
+```lean
+import Chemlib.Foundations.LinearTransportClass
+open Chemlib.Foundations LinearTransportLaw
+
+-- Passive scalar transport has nonnegative dissipation.
+example {M : Type*} [LinearTransportLaw M] (m : M) (x : ℝ) : 0 ≤ x * J m x :=
+  dissipation_nonneg m x
+```
+
+### `ReversibleInterface`
+
+Derived observables are `netFlux`, and generic results include
+`affinity_eq_log_ratio`, `netFlux_eq`, `netFlux_eq_zero_iff`, `netFlux_pos_iff`,
+`netFlux_neg_iff`, `dissipation_nonneg`, `dissipation_eq_zero_iff`,
+`relativeNetFlux_eq`, and the linear-response derivative
+`hasDerivAt_netFlux_at_eq`.
+
+```lean
+import Chemlib.Kinetics.ReversibleClass
+open Chemlib.Kinetics ReversibleInterface
+
+-- Detailed balance makes flux and affinity have a nonnegative product.
+example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
+    (hx : x ∈ domain m) : 0 ≤ netFlux m x * affinity m x :=
+  dissipation_nonneg m x hx
+```
+
 ### Architecture modules (`v0.23.0`)
 
 The `v0.23.0` architecture completion adds 22 modules: four pure typeclass
@@ -193,6 +253,19 @@ Each domain dimensional module provides `_pos`, `_toUnits`, and `_si` lemmas for
 its five `Quantity`-typed laws, alongside `UnitScale` conversions and explicit
 positivity guards. `CORE-FOUND-02` (`Chemlib.Foundations.DimensionalLaws`) is
 upgraded to `verified_faithful` in the same release.
+
+### Mathematical foundation modules (`v0.27.0`)
+
+Six modules provide higher-level mathematical foundations for the chemistry domains:
+
+| Module | Scope |
+| --- | --- |
+| `Chemlib.QuantumChemistry.Operators.Unbounded` | `DenselyDefinedSymmetricOp` on a dense complex domain: real expectations and eigenvalues, orthogonal eigenvectors, a Rayleigh lower bound from a unit-sphere energy floor, graph norm, operator closedness, and the Hellmann–Feynman derivative for a fixed domain |
+| `Chemlib.QuantumChemistry.Operators.SpectralBridge` | strongly continuous `OneParamUnitaryGroup` dynamics with an explicit invariant `GeneratorDomain`: norm and amplitude preservation, energy conservation, Ehrenfest's identity for bounded observables, eigenstate phases, and the oscillator evolution derivative |
+| `Chemlib.Thermodynamics.ThermodynamicManifold` | smooth `Equilibrium` field on a manifold whose pulled-back contact form `dU - T dS + P dV` vanishes: `helmholtz_differential` with `dF = -S dT - P dV`, the ideal-gas law on `Plane`, and the Legendre diffeomorphism exchanging entropy and temperature on the positive charts |
+| `Chemlib.Structure.ConfigurationManifold` | smooth potential energy surface `PES` on a configuration manifold: coordinate-independent `Critical` set under diffeomorphisms, torsion periodic on its dihedral covering coordinate, and a threefold critical-point witness |
+| `Chemlib.StatisticalMechanics.ThermodynamicLimit` | subadditive `StableSequence` with a linear stability bound: density limit, comparison bounds, monotonicity and convexity, and a dimer lattice-gas example with pressure identities |
+| `Chemlib.Kinetics.ReactionDiffusionMeasure` | measure-space reaction–diffusion `Flow` with a weak no-flux integration rule: mass and energy balances, `energy_antitone`, relative-entropy `entropy_antitone`, and relaxation witnesses |
 
 ## 3. SI units and dimensional laws
 
@@ -304,6 +377,16 @@ discharger extensions used throughout the library.
   a quantity expression (`first | dim_eq | simp only [chemlib_simp]`).
 - `chemlib_auto` (`Chemlib.Meta.Automation`) tries, in order,
   `dim_eq`, `positivity`, `fun_prop`, and `simp only [chemlib_simp]`.
+- `chemlib_pos` (`Chemlib.Meta.ChemTactics`) proves strict positivity, nonnegativity,
+  or nonzeroness by exposing the positivity fields inherited from `Premises`
+  structures to `positivity`, retaining positivity through `UnitScale.scale`
+  conversions and retrying on the real coordinates of quantities.
+- `chemlib_units` (`Chemlib.Meta.ChemTactics`) proves a dimension identity or reduces
+  an equality of quantities or readings to scalar arithmetic, clearing provably
+  nonzero factors with `chemlib_pos`.
+- `chemlib_simp_all` (`Chemlib.Meta.ChemTactics`) simplifies with the chemistry simp
+  set while discharging side conditions through `chemlib_pos`, then closes the
+  remaining goal with `chemlib_pos` or `chemlib_units`.
 
 ### `positivity` extensions
 
@@ -314,7 +397,8 @@ extensions: 35 rules in `Chemlib.Meta.Positivity`, covering among others
 `dimScale`, the dimensional-law quantities `molarThermalEnergy`, `arrheniusRate`,
 `henryConstantQ`, `bvForwardQ`, `limitingCurrentQ`, `eyringGibbsRateQ`, the typeclass
 projections `ActivatedRateLaw.rate` and `CanonicalEnsemble.partitionZ`, and the
-finite-ensemble `partition` and `weight`.
+finite-ensemble `partition` and `weight`. `Chemlib.Meta.ChemTactics` adds the
+`UnitScale.scale` positivity-retention extension used by `chemlib_pos`.
 
 ### `fun_prop` rules
 
@@ -344,39 +428,43 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 
 ## 5. Domain directory map
 
-Twenty chemistry domains and the `Meta` automation directory each expose an `All`
-barrel. Module counts exclude the `All.lean` barrel itself.
+Twenty-one domain directories (twenty chemistry domains plus `Bridges`) and the
+`Meta` automation directory each expose an `All` barrel. Module counts exclude the
+`All.lean` barrel itself.
 
 | Domain | Barrel import | Modules | Flagship theories |
 | --- | --- | --- | --- |
 | Analytical chemistry | `Chemlib.AnalyticalChemistry.All` | 12 | acid–base equilibria, chromatographic retention, solvent-extraction distribution, dimensional analytical laws |
-| Biochemistry | `Chemlib.Biochemistry.All` | 13 | Adair protein–ligand binding, Wyman linkage, dimensional biochemistry laws |
+| Biochemistry | `Chemlib.Biochemistry.All` | 19 | Adair protein–ligand binding, Wyman linkage, kinetic proofreading, metabolic control analysis, flux balance and flux-cone analysis, degree-of-reduction balance, enzyme temperature optimum, dimensional biochemistry laws |
+| Bridges | `Chemlib.Bridges.All` | 3 | cross-domain dimensional laws, apparent activation energy from surface turnover, equilibrium measures and mixture balances |
 | Chemical engineering | `Chemlib.ChemicalEngineering.All` | 13 | Fick diffusion, Henry's law, reactor balances, Hagen–Poiseuille flow, LMTD heat exchange, flash and bubble/dew points, dimensional transport laws |
 | Composition | `Chemlib.Composition.All` | 10 | Petri nets, place and T-invariants, open networks, symmetric monoidal networks, wiring diagrams, signal-flow graph and symmetric-monoidal network cores |
 | Computational chemistry | `Chemlib.ComputationalChemistry.All` | 11 | nudged elastic band, QM/MM energy partitioning, implicit solvation continuum, equivariance |
-| Dynamics | `Chemlib.Dynamics.All` | 9 | LaSalle invariance, Bendixson–Dulac, detailed balance, logistic growth, Nagumo tangency |
-| Electrochemistry | `Chemlib.Electrochemistry.All` | 24 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package, dimensional electrochemistry laws |
+| Dynamics | `Chemlib.Dynamics.All` | 11 | LaSalle invariance, Bendixson–Dulac, detailed balance, logistic growth, Nagumo tangency, Brusselator, Lotka–Volterra |
+| Electrochemistry | `Chemlib.Electrochemistry.All` | 25 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package, dimensional electrochemistry laws |
 | Environmental and geochemistry | `Chemlib.EnvironmentalAndGeochemistry.All` | 11 | contaminant transport, Darcy flow, phase-boundary Clapeyron, radiative forcing, dimensional environmental laws |
-| Foundations | `Chemlib.Foundations.All` | 13 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, matrix-tree, stoichiometry, SI units and unit systems, dimensional chemistry laws |
-| Kinetics | `Chemlib.Kinetics.All` | 20 | mass action, Arrhenius law, transition-state theory, collision theory, Lindemann falloff, reaction networks, activated-rate interface, dimensional kinetics laws |
-| Materials and solid state | `Chemlib.MaterialsAndSolidState.All` | 13 | Born–Landé lattice energy, Dulong–Petit, Einstein heat capacity, Avrami kinetics, Sommerfeld and Dulong–Petit cores, dimensional materials laws |
+| Foundations | `Chemlib.Foundations.All` | 19 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, matrix-tree, stoichiometry, reaction balancing, SI units and unit systems, dimensional chemistry laws, stoichiometric-system and linear-transport interfaces |
+| Kinetics | `Chemlib.Kinetics.All` | 27 | mass action, Arrhenius law, transition-state theory, collision theory, Lindemann falloff, reaction networks, autocatalysis, parallel reactions, sensitivity control, reaction–diffusion measure, activated-rate and reversible interfaces, dimensional kinetics laws |
+| Materials and solid state | `Chemlib.MaterialsAndSolidState.All` | 14 | Born–Landé lattice energy, Dulong–Petit, Einstein heat capacity, Avrami kinetics, solid-state diffusion, Sommerfeld and Dulong–Petit cores, dimensional materials laws |
 | Nuclear and radiochemistry | `Chemlib.NuclearAndRadiochemistry.All` | 8 | decay chains, radiocarbon dating, radiation attenuation, isotope stability, dimensional nuclear laws |
 | Organic and inorganic | `Chemlib.OrganicAndInorganic.All` | 10 | Hammett equation, kinetic isotope effect, carbocation hyperconjugation stability |
 | Polymer and soft matter | `Chemlib.PolymerAndSoftMatter.All` | 12 | Flory–Huggins, freely jointed chain, Gaussian-chain spring, Rouse dynamics, Stokes–Einstein, osmotic virial, wetting capillarity, dimensional polymer laws |
-| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 15 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals |
-| Spectroscopy and photochemistry | `Chemlib.SpectroscopyAndPhotochemistry.All` | 14 | Einstein coefficients, dipole selection rules, rotational spectrum, term symbols, Stark effect, Koopmans ionization, dimensional spectroscopy laws |
-| Statistical mechanics | `Chemlib.StatisticalMechanics.All` | 26 | Boltzmann–Gibbs, canonical/grand-canonical/microcanonical ensembles, Ising chain, mean-field magnetization, equipartition, Brownian–Langevin, canonical interface |
-| Molecular structure | `Chemlib.Structure.All` | 13 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Sachs theorem and Sachs theorem core, adjacency spectrum, point-group operations, tetrahedral chirality |
-| Surfaces and catalysis | `Chemlib.SurfaceAndCatalysis.All` | 18 | Langmuir/Temkin/competitive/Fowler–Guggenheim isotherms, Eyring TST, Mars–van Krevelen, Eley–Rideal, catalytic cycle, isotherm interface, dimensional catalysis laws |
-| Thermodynamics | `Chemlib.Thermodynamics.All` | 31 | van der Waals, Maxwell relations, chemical potential, Clausius inequality, Gibbs phase rule, Gibbs–Duhem, van 't Hoff, phase coexistence, equation-of-state interface, chemical-equilibrium core, dimensional thermodynamics laws |
-| Proof automation (`Meta`) | `Chemlib.Meta.All` | 10 | simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `positivity` and split `fun_prop` extensions, formalization-status metadata |
+| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 22 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals, Löwdin orthogonalization, unbounded symmetric operators, spectral bridge |
+| Spectroscopy and photochemistry | `Chemlib.SpectroscopyAndPhotochemistry.All` | 15 | Einstein coefficients, dipole selection rules, rotational spectrum, term symbols, Stark effect, Koopmans ionization, dimensional spectroscopy laws |
+| Statistical mechanics | `Chemlib.StatisticalMechanics.All` | 28 | Boltzmann–Gibbs, canonical/grand-canonical/microcanonical ensembles, Ising chain, mean-field magnetization, equipartition, Brownian–Langevin, canonical interface, thermodynamic limit |
+| Molecular structure | `Chemlib.Structure.All` | 18 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Cayley–Prüfer, Wiener index, matching polynomial, Sachs theorem and Sachs theorem core, adjacency spectrum, point-group operations, configuration manifold, tetrahedral chirality |
+| Surfaces and catalysis | `Chemlib.SurfaceAndCatalysis.All` | 20 | Langmuir/Temkin/competitive/Fowler–Guggenheim isotherms, Langmuir–Hinshelwood, site blocking, Eyring TST, Mars–van Krevelen, Eley–Rideal, catalytic cycle, isotherm interface, dimensional catalysis laws |
+| Thermodynamics | `Chemlib.Thermodynamics.All` | 36 | van der Waals, van der Waals counterexample, Maxwell relations, chemical potential, Clausius inequality, Gibbs phase rule, Gibbs–Duhem, van 't Hoff, phase coexistence, thermodynamic manifold, equation-of-state interface, chemical-equilibrium core, dimensional thermodynamics laws |
+| Proof automation (`Meta`) | `Chemlib.Meta.All` | 11 | simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `chemlib_pos`/`chemlib_units`/`chemlib_simp_all` chemistry tactics, `positivity` and split `fun_prop` extensions, formalization-status metadata |
 
 The Electrochemistry count includes the ten-module `TafelIdentifiability` package
 (imported through `Chemlib.Electrochemistry.TafelIdentifiability.Main`). The
 Foundations count includes `DimensionalLaws`, which the `Foundations.All` barrel
 omits, and `DimensionalChemistry`, which the barrel imports. Domain counts include
-the pure `*Interface` modules, split `*Core` modules, and domain `Quantity`
-dimensional modules; the library has 347 Lean 4 modules in total (324 non-barrel modules, 22 domain `All.lean` barrels, and `Chemlib.lean`) with no file over 800 lines.
+the pure `*Interface` and `*Class` modules, split `*Core` modules, and domain
+`Quantity` dimensional modules; the library has 378 Lean 4 modules in total (355
+non-barrel modules, 22 domain `All.lean` barrels, and `Chemlib.lean`) with no file
+over 800 lines.
 
 ## 6. Compiled tutorials
 
@@ -395,4 +483,8 @@ the library and demonstrates a usage pattern end to end.
 | `Examples/KineticsActivatedRates.lean` | comparing Arrhenius, interfacial, and Butler–Volmer rates through the `ActivatedRateLaw` interface |
 | `Examples/ThermodynamicsPhaseAndEOS.lean` | critical compressibility, the Clausius–Clapeyron slope, and phase-equilibrium activities |
 | `Examples/IntegratedChemistryPipeline.lean` | hydrogen oxidation turnover at a gas-fed electrode combining equation-of-state, isotherm, Butler–Volmer, Marcus, and canonical-ensemble carriers |
+| `Examples/CatalyticSelectivityWorkflow.lean` | coverage and ensemble weighting of parallel catalytic channels |
+| `Examples/ElectrochemicalCellWorkflow.lean` | from open-circuit voltage through the Nernst equation to an anodic Tafel decade |
+| `Examples/NonIdealPolymerWorkflow.lean` | osmotic pressure and coil swelling in a good solvent |
+| `Examples/SpectroscopyQuantumWorkflow.lean` | resonant excitation and absorbance of the excited population |
 
