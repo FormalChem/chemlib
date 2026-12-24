@@ -3,19 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.PerronFrobenius
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.LinearAlgebra.Matrix.Stochastic
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Foundations.PerronFrobenius
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 /-!
 # Detailed balance and convergence of continuous-time Markov chains
 
@@ -40,7 +40,7 @@ Reference: Anderson and Kurtz, *Stochastic Analysis of Biochemical Systems* (201
 - **Regime-independent results**: Pairwise balance and zero row sums imply stationarity without
   irreducibility.
 -/
-
+@[expose] public section
 namespace Chemlib.Dynamics.DetailedBalance
 
 noncomputable section

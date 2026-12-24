@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
+public import Mathlib.Tactic.Ring
 /-!
 # Maxwell relations at fixed composition
 
@@ -46,12 +48,10 @@ holds the other natural coordinate fixed.
   with their coordinate-matching temperature/pressure equalities.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields; no parent).
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.MaxwellRelations
-
 open Filter Set
 open scoped Topology
-
 noncomputable section
 
 /-- Pair of real thermodynamic coordinates. -/

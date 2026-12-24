@@ -3,10 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.NernstPlanck
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.NernstPlanck
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Liquid junction potential (Bard and Faulkner, 2nd ed., Chapter 2)
 
@@ -67,7 +67,7 @@ can vary along this path even when its total conductivity is constant.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields, parameterized by `ι : Type*`;
   `extends ThermalState, FaradayConstant`).
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.LiquidJunction
 
 open Chemlib.Foundations.Premises

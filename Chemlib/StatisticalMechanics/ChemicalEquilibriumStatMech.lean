@@ -3,9 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.RigidRotor
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.StatisticalMechanics.RigidRotor
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Ideal gas chemical equilibrium
@@ -25,6 +29,8 @@ the Gibbs factorial. Chemical equilibrium is zero reaction affinity.
 - **Internal modes**: Vibrational and electronic factors multiply the rotor contribution.
 - **Equilibrium**: The reaction affinity vanishes at equilibrium.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 
@@ -241,6 +247,29 @@ theorem diatomic_mass_factor (s : RotorSpecies) (a b length : ℝ)
 theorem ground_energy_cancels {β ep er : ℝ} (hb : 0 < β) :
     Real.exp (-β * (ep - er)) = 1 ↔ ep = er := by
   simp [Real.exp_eq_one_iff, hb.ne', sub_eq_zero]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Mean particle density for energies per molecule and a dimensionless state count. -/
+def numberDensity (v : PositiveVolume) (k : BoltzmannConstant) (t : PositiveTemperature)
+    (q : Quantity Dimensionless) (E μ : Quantity Energy) : Quantity (-Volume) :=
+  let β := ((⟨k.kB⟩ : Quantity Entropy) * (⟨t.T⟩ : Quantity (base .temperature))).inv
+  let x := Quantity.exp (Quantity.cast (by dim_eq) (β * (μ - E)))
+  let count : Quantity Dimensionless := ⟨meanOccupation (q.value * x.value)⟩
+  Quantity.cast (by dim_eq) (count / (⟨v.V⟩ : Quantity Volume))
+
+/-- The grand canonical calculation uses inverse molecular thermal energy. -/
+@[chemlib_simp] theorem numberDensity_value (v : PositiveVolume) (k : BoltzmannConstant)
+    (t : PositiveTemperature) (q : Quantity Dimensionless) (E μ : Quantity Energy) :
+    (numberDensity v k t q E μ).value =
+      density v.V (k.kB * t.T)⁻¹ q.value E.value μ.value := rfl
+
+/-- A positive single-particle partition factor yields a positive number density. -/
+theorem numberDensity_pos (v : PositiveVolume) (k : BoltzmannConstant) (t : PositiveTemperature)
+    {q : Quantity Dimensionless} (hq : 0 < q.value) (E μ : Quantity Energy) :
+    0 < numberDensity v k t q E μ := by
+  rw [Quantity.pos_iff, numberDensity_value, density_eq]
+  exact mul_pos (div_pos hq v.V_pos) (Real.exp_pos _)
 
 end
 

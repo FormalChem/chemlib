@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Composition.PetriNet
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Chemlib.Composition.PetriNet
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Place invariants and conserved species pools
@@ -31,6 +33,8 @@ Proceedings of the IEEE 77 (1989), 541–580.
 - **Regime-independent results**: The change in mass of one firing is its weighted incidence
   column even for unbalanced weights.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Composition.PlaceInvariants
 

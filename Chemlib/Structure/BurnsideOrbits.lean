@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Set.Card
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Set.Card
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Ring
 
 /-!
 # Burnside orbit counting for molecular substitution patterns
@@ -32,6 +34,8 @@ infinite groups and continuous symmetry are outside the model.
   patterns.
 - **Regime-independent results**: The identity fixes the entire set, including the empty case.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.BurnsideOrbits
 

@@ -3,13 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.EinsteinSolid
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.NumberTheory.ZetaValues
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.EinsteinSolid
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.NumberTheory.ZetaValues
 /-!
 # Debye heat capacity of an isotropic solid
 
@@ -34,7 +34,7 @@ Boltzmann constant, and temperatures used for the thermal laws are positive.
 
 Reference: Kittel, *Introduction to Solid State Physics*, 8th ed. (2005), Ch. 5.
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.DebyeModel
 
 open Chemlib.Foundations.Premises
@@ -133,7 +133,7 @@ private def einsteinAt {ω : ℝ} (hω : 0 < ω) : EinsteinSolid.ModelAssumption
 /-- Per-mode canonical heat capacity, obtained by dividing the Einstein solid's
 temperature derivative by its number of independent modes. At zero frequency
 the response takes its continuous limiting value. -/
-def oscillatorCapacity (ω T : ℝ) :=
+@[no_expose] def oscillatorCapacity (ω T : ℝ) :=
   if hω : 0 < ω then EinsteinSolid.heatCapacity (einsteinAt M hω) T / (3 * M.N) else M.kB
 
 theorem oscillatorCapacity_eq {ω T : ℝ} (hω : 0 < ω) (hT : 0 < T) :

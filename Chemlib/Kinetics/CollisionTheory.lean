@@ -3,12 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Chemlib.Foundations.Units
 
 /-!
 # Hard-sphere collision theory and the steric factor
@@ -42,6 +45,8 @@ section. The model excludes explicit orientational dynamics, long-range forces a
   `reactionProbability_eq`, `thresholdRateCoefficient_eq`,
   `stericFactor_le_one_of_crossSection_le` and `stericFactor_of_arrhenius`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.CollisionTheory
 
@@ -253,6 +258,42 @@ theorem rateCoefficient_pos (k : BoltzmannConstant) (t : PositiveTemperature)
     {mu sigma : ℝ} (hm : 0 < mu) (hs : 0 < sigma) :
     0 < rateCoefficient k.kB t.T mu sigma :=
   mul_pos hs (meanRelativeSpeed_pos k.kB_pos t.T_pos hm)
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Reactive volume swept per unit time by a pair of hard spheres. -/
+def reactiveVolumeRate (k : BoltzmannConstant) (t : PositiveTemperature)
+    (μ : Quantity (base .mass)) (σ : Quantity Area) (E : Quantity Energy) :
+    Quantity (Volume - base .time) :=
+  let speed : Quantity Velocity := ⟨meanRelativeSpeed k.kB t.T μ.value⟩
+  let tail : Quantity Dimensionless := ⟨reactionProbability k.kB t.T E.value⟩
+  Quantity.cast (by dim_eq) (σ * speed * tail)
+
+/-- The reactive volume rate uses the threshold-weighted collision coefficient. -/
+@[chemlib_simp] theorem reactiveVolumeRate_value (k : BoltzmannConstant)
+    (t : PositiveTemperature) (μ : Quantity (base .mass)) (σ : Quantity Area)
+    (E : Quantity Energy) :
+    (reactiveVolumeRate k t μ σ E).value =
+      thresholdRateCoefficient k.kB t.T μ.value σ.value E.value := rfl
+
+/-- The exponential integral is a probability exactly for nonnegative thresholds. -/
+theorem reactionProbability_mem_iff (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E : Quantity Energy) :
+    reactionProbability k.kB t.T E.value ∈ Set.Ioc (0 : ℝ) 1 ↔ 0 ≤ E := by
+  rw [exponentialTailIntegral k.kB_pos t.T_pos, Set.mem_Ioc, and_iff_right (Real.exp_pos _),
+    Real.exp_le_one_iff, neg_nonpos, le_div_iff₀ (mul_pos k.kB_pos t.T_pos), zero_mul,
+    Quantity.nonneg_iff]
+
+/-- At positive cross section and mass the threshold model never exceeds the collision
+rate precisely in the physical energy range. -/
+theorem reactiveVolumeRate_le_iff (k : BoltzmannConstant) (t : PositiveTemperature)
+    {μ : Quantity (base .mass)} {σ : Quantity Area} (hm : 0 < μ.value) (hs : 0 < σ.value)
+    (E : Quantity Energy) :
+    (reactiveVolumeRate k t μ σ E).value ≤ rateCoefficient k.kB t.T μ.value σ.value ↔
+      0 ≤ E := by
+  rw [reactiveVolumeRate_value, thresholdRateCoefficient,
+    mul_le_iff_le_one_right (rateCoefficient_pos k t hm hs), ← reactionProbability_mem_iff k t E,
+    Set.mem_Ioc, exponentialTailIntegral k.kB_pos t.T_pos, and_iff_right (Real.exp_pos _)]
 
 end
 end Chemlib.Kinetics.CollisionTheory

@@ -3,17 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.ComputationalChemistry.ConfigurationInteraction
-import Chemlib.ComputationalChemistry.ConformationalAveraging
-import Chemlib.ComputationalChemistry.CoupledClusterExponential
-import Chemlib.ComputationalChemistry.DistanceGeometryEmbedding
-import Chemlib.ComputationalChemistry.Equivariance
-import Chemlib.ComputationalChemistry.GraphCanonicalization
-import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
-import Chemlib.ComputationalChemistry.MetropolisMonteCarlo
-import Chemlib.ComputationalChemistry.NudgedElasticBand
-import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
-import Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
+module
+
+public import Chemlib.ComputationalChemistry.ConfigurationInteraction
+public import Chemlib.ComputationalChemistry.ConformationalAveraging
+public import Chemlib.ComputationalChemistry.CoupledClusterExponential
+public import Chemlib.ComputationalChemistry.DistanceGeometryEmbedding
+public import Chemlib.ComputationalChemistry.Equivariance
+public import Chemlib.ComputationalChemistry.GraphCanonicalization
+public import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
+public import Chemlib.ComputationalChemistry.MetropolisMonteCarlo
+public import Chemlib.ComputationalChemistry.NudgedElasticBand
+public import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
+public import Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
 
 /-!
 # ComputationalChemistry barrel module

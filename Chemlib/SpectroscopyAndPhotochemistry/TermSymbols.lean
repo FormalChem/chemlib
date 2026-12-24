@@ -3,18 +3,20 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.Data.Nat.Dist
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Order.Prod.Lex.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Order.Prod.Lex.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 
 /-!
 # Atomic term symbols, Russell–Saunders coupling and Hund's rules
@@ -44,6 +46,8 @@ Reference: P. Atkins and R. Friedman, *Molecular Quantum Mechanics*, 5th ed.
   orbital and spin dimensions.
 -/
 
+@[expose] public section
+
 namespace Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 
 open Finset
@@ -70,7 +74,7 @@ private def ladderStep (d : ℕ) : ℕ ↪ ℕ where
   inj' := by intro i j h; dsimp at h; omega
 
 /-- The step of two in this enumeration represents a unit step in J. -/
-def allowedTwoJ (t : Term) : Finset ℕ :=
+@[no_expose] def allowedTwoJ (t : Term) : Finset ℕ :=
   (range (min (2 * t.L) t.twoS + 1)).map (ladderStep (lowestTwoJ t))
 
 theorem mem_allowedTwoJ (t : Term) (twoJ : ℕ) :

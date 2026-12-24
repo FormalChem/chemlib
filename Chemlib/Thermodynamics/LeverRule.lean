@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Mathlib.Basic.Real.Basic
-import Mathlib.Order.Interval.Set.Defs
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # Two-phase mass balance and the lever rule
@@ -44,6 +46,8 @@ modelled.
   `xL = xV`); and `overallVector_from_component_balance` holds for arbitrary `n`-component
   composition vectors whenever `nL + nV ≠ 0`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.LeverRule
 

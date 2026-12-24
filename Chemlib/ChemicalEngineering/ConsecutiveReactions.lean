@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.Flow
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Dynamics.Flow
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Consecutive first-order reactions
@@ -31,6 +33,8 @@ Only A is present initially. Peak yield uses unit feed and time in units of 1/k1
 - **Initial state**: Only A is present at time zero.
 - **Peak yield**: The initial concentration and first rate constant are scaled to one.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ChemicalEngineering.ConsecutiveReactions
 

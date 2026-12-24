@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.Operators.Symmetric
-import Mathlib.Analysis.CStarAlgebra.Exponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.InnerProductSpace.l2Space
+module
+
+public import Chemlib.QuantumChemistry.Operators.Symmetric
+public import Mathlib.Analysis.CStarAlgebra.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
 # Schrödinger evolution for bounded and diagonal generators
@@ -18,6 +20,8 @@ equation in operator norm, with ℏ = 1. On ℓ² a real sequence instead gives 
 diagonal model, including unbounded oscillator energies. Its unitary group is constructed
 coordinate by coordinate. No general Stone theorem for unbounded operators is claimed.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -103,7 +107,7 @@ private def weighted : Space →ₗ[ℂ] (ℕ → ℂ) where
 
 /-- Maximal domain on which multiplication by the energy sequence stays in ℓ². -/
 def domain : Submodule ℂ Space where
-  carrier := {ψ | Memℓp (weighted w ψ) 2}
+  carrier := {ψ | Memℓp (fun n => (w n : ℂ) * ψ n) 2}
   zero_mem' := by
     change Memℓp (weighted w 0) 2
     rw [map_zero]
@@ -123,9 +127,9 @@ def domain : Submodule ℂ Space where
 def multiplier : Space →ₗ.[ℂ] Space where
   domain := domain w
   toFun :=
-    { toFun := fun x => ⟨weighted w x.val, x.property⟩
-      map_add' := fun x y => lp.ext (map_add (weighted w) x.val y.val)
-      map_smul' := fun c x => lp.ext (map_smul (weighted w) c x.val) }
+    { toFun := fun x => ⟨fun n => (w n : ℂ) * x.val n, x.property⟩
+      map_add' := by exact fun x y => lp.ext (map_add (weighted w) x.val y.val)
+      map_smul' := by exact fun c x => lp.ext (map_smul (weighted w) c x.val) }
 
 /-- Membership is precisely square summability of the weighted sequence. -/
 theorem mem_domain_iff (ψ : Space) :
@@ -208,7 +212,7 @@ private theorem propagate_norm (t : ℝ) (ψ : Space) : ‖propagate w t ψ‖ =
     (lp.norm_mono (by norm_num) fun n => (h n).ge)
 
 /-- The unitary time evolution on all states, including those outside the domain. -/
-def evolve (t : ℝ) : Space ≃ₗᵢ[ℂ] Space where
+@[no_expose] def evolve (t : ℝ) : Space ≃ₗᵢ[ℂ] Space where
   toFun := propagate w t
   invFun := propagate w (-t)
   left_inv ψ := by rw [← propagate_add, neg_add_cancel, propagate_zero]
@@ -219,7 +223,7 @@ def evolve (t : ℝ) : Space ≃ₗᵢ[ℂ] Space where
 
 /-- Each coordinate acquires the phase exp(-i t wₙ). -/
 theorem evolve_apply (t : ℝ) (ψ : Space) (n : ℕ) :
-    evolve w t ψ n = Complex.exp (Complex.I * ↑(-t * w n)) * ψ n := rfl
+    evolve w t ψ n = Complex.exp (Complex.I * ↑(-t * w n)) * ψ n := by rfl
 
 /-- Diagonal time evolution preserves the ℓ² norm. -/
 theorem norm_evolve (t : ℝ) (ψ : Space) : ‖evolve w t ψ‖ = ‖ψ‖ :=

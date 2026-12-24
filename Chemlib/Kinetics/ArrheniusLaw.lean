@@ -3,25 +3,28 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.StatisticalMechanics.Equipartition
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Chemlib.Foundations.Units
 
 /-!
 # Arrhenius rate law
@@ -53,6 +56,8 @@ the scope of these exact statements.
   `arrhenius_mono_temp`, `kramers_harmonic_escape_eq_arrhenius`,
   `kramers_barrier_activation_energy` and `firstPrinciples_arrhenius_witness`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.ArrheniusLaw
 
@@ -552,6 +557,34 @@ theorem molarRate_eq_of_activatedRateLaw {α : Type*} [ActivatedRateLaw α] (m :
     (r : GasConstant) (t : PositiveTemperature) :
     molarRate m r t = arrhenius (prefactor m) (barrier m) r.R t.T := by
   rw [molarRate, rate_eq m (mul_pos r.R_pos t.T_pos), neg_div, arrhenius]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Arrhenius rate retaining the dimension of the prefactor, for any reaction order. -/
+def activatedQuantity {d : Dimension} (θ : ThermalState) (A : Quantity d)
+    (E : Quantity MolarEnergy) : Quantity d :=
+  let rt := (⟨θ.R⟩ : Quantity MolarEntropy) * (⟨θ.T⟩ : Quantity (base .temperature))
+  let ratio : Quantity Dimensionless := Quantity.cast (by dim_eq) (E / rt)
+  Quantity.cast (by dim_eq) (A * Quantity.exp (-ratio))
+
+/-- Evaluation in coherent units recovers the scalar Arrhenius rate. -/
+@[chemlib_simp] theorem activatedQuantity_value {d : Dimension} (θ : ThermalState)
+    (A : Quantity d) (E : Quantity MolarEnergy) :
+    (activatedQuantity θ A E).value = arrhenius A.value E.value θ.R θ.T := rfl
+
+/-- A temperature-dependent prefactor contributes its logarithmic derivative to the
+apparent barrier. The intrinsic barrier is held fixed. -/
+theorem varying_prefactor_sensitivity (θ : ThermalState) (E : ℝ)
+    {A : ℝ → ℝ} {dA : ℝ} (ha : 0 < A θ.T) (hd : HasDerivAt A dA θ.T) :
+    HasDerivAt (fun t => Real.log (arrhenius (A t) E θ.R t))
+      (dA / A θ.T + E / (θ.R * θ.T ^ 2)) θ.T := by
+  have hk := arrhenius_hasDerivAt (Ea := E) zero_lt_one θ.R_pos θ.T_pos
+  have he := (hd.log ha.ne').add (hk.log (arrhenius_pos zero_lt_one).ne')
+  rw [mul_div_cancel_left₀ _ (arrhenius_pos zero_lt_one).ne'] at he
+  apply he.congr_of_eventuallyEq
+  filter_upwards [hd.continuousAt.eventually (eventually_gt_nhds ha)] with t ht
+  simp only [Pi.add_apply, log_arrhenius ht, log_arrhenius zero_lt_one, Real.log_one]
+  ring
 
 end
 end Chemlib.Kinetics.ArrheniusLaw

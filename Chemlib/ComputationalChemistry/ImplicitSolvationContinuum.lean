@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.InnerProductSpace.Laplacian
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Born charging, generalized Born response, and ionic screening
@@ -37,6 +39,8 @@ Poisson-Boltzmann linearization is pointwise in a homogeneous dielectric.
 - **Regime-independent results**: The effective distance on a coincident pair reduces to the
   radius for equal positive radii independently of ionic densities.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
 

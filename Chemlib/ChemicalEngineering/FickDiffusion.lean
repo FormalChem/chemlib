@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.ChemicalEngineering.Transport
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.ChemicalPotential
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-
+module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.ChemicalEngineering.Transport
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Steady one-dimensional Fick diffusion
 
@@ -51,7 +53,7 @@ own concentration drop. Summing the drops eliminates the internal interfaces.
 - **Prerequisite structure**: `IsDiluteMobilityTransport` (11 local fields) implies
   `ModelAssumptions` (8 local fields). Neither structure has a parent.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.FickDiffusion
 
 open Chemlib.Thermodynamics
@@ -325,5 +327,50 @@ theorem steadyFlux_of_thermalState (state : ThermalState) {u mu0 x L a b : ℝ}
     (h : IsDiluteMobilityTransport u state.R state.T L a b mu0 c J) (hx : x ∈ Icc 0 L) :
     J x = u * state.R * state.T * (a - b) / L :=
   steadyFlux_eq (modelAssumptions_of_diluteMobilityTransport h) hx
+
+open Chemlib.Foundations.Units DimensionalTransport
+
+/-- The signed diffusive flux computed from the two boundary concentrations. -/
+noncomputable def boundaryFlux (D : Quantity Diffusivity) (L : Quantity (base .length))
+    (left right : Quantity Concentration) : Quantity MolarFlux :=
+  Quantity.cast (by dim_eq) ((D / L) * (left - right))
+
+/-- The dimensional flux agrees with the derivative of the affine profile. -/
+@[chemlib_simp] theorem boundaryFlux_value (D : Quantity Diffusivity)
+    (L : Quantity (base .length)) (left right : Quantity Concentration) :
+    (boundaryFlux D L left right).value =
+      slabFlux D.value L.value (left.value - right.value) := by
+  rw [slabFlux_eval]
+  exact div_mul_eq_mul_div _ _ _
+
+/-- The same dimensional reading applies throughout any steady slab. -/
+theorem steadyFlux_eq_boundaryFlux {D : Quantity Diffusivity} {L : Quantity (base .length)}
+    {left right : Quantity Concentration} {c J : ℝ → ℝ}
+    (h : ModelAssumptions D.value L.value left.value right.value c J)
+    {x : ℝ} (hx : x ∈ Icc 0 L.value) :
+    J x = (boundaryFlux D L left right).value := by
+  rw [boundaryFlux_value, slabFlux_eval, steadyFlux_eq h hx]
+
+open Chemlib.Foundations
+
+/-- A zero concentration drop produces no diffusive flux. -/
+@[chemlib_simp] theorem slabFlux_zero_drop (D L : ℝ) : slabFlux D L 0 = 0 := by
+  rw [slabFlux_eval, mul_zero, zero_div]
+
+/-- A constant boundary concentration gives the same value throughout the slab. -/
+@[chemlib_simp] theorem affineConcentration_self (L a x : ℝ) :
+    affineConcentration L a a x = a := by simp [affineConcentration]
+
+/-- An external film and a steady slab in series sustain the sum of their drops. -/
+theorem film_slab_drop {M : Type*} [LinearTransportLaw M] (m : M)
+    {D L a b u : ℝ} {c J : ℝ → ℝ} (h : ModelAssumptions D L a b c J)
+    (hm : 0 < LinearTransportLaw.L m) (hf : LinearTransportLaw.J m (a - u) = -J 0) :
+    u - b = ((LinearTransportLaw.L m)⁻¹ + L / D) * J 0 := by
+  have hs := steadyFlux_eq h (left_mem_Icc.mpr h.thickness_pos.le)
+  rw [← neg_sub u a, LinearTransportLaw.flux_neg, neg_inj, LinearTransportLaw.linear] at hf
+  have drop : L / D * J 0 = a - b := by
+    rw [hs]
+    field_simp [h.diffusivity_pos.ne', h.thickness_pos.ne']
+  rw [add_mul, drop, ← hf, inv_mul_cancel_left₀ hm.ne', sub_add_sub_cancel]
 
 end Chemlib.ChemicalEngineering.FickDiffusion

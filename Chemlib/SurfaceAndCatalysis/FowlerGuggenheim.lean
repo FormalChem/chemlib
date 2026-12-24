@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Order.Monotone.Union
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Order.Monotone.Union
 
 /-!
 # Fowler-Guggenheim adsorption on a mean-field surface lattice
@@ -43,6 +45,8 @@ z * w = -3. The three roots in the loop describe stationary coverages.
   `zero_interaction_iff_langmuir` requires only `0 < p`, `0 < p0`, and `x ∈ Ioo 0 1`; and
   `factor_two_counterexample` is an unconditional closed witness.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 

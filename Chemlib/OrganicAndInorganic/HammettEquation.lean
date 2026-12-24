@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 
 /-!
 # Hammett substituent constants and the linear free-energy relation
@@ -45,6 +47,8 @@ effects are excluded.
   hold for all real `rho` and `sigma`, and `rateRatio_zero` gives ratio `1` at `sigma = 0` for
   all real `rho`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.OrganicAndInorganic.HammettEquation
 

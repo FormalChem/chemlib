@@ -3,20 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-
+module
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.DimEq
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Logarithmic mean temperature difference in steady heat exchangers
 
@@ -39,7 +42,7 @@ The coupled stream balances give the duty and area equations for both flow direc
 - **Regime-independent results**: Exchanging the terminal differences preserves the logarithmic
   mean.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.HeatExchangerLMTD
 
 noncomputable section
@@ -505,11 +508,13 @@ theorem firstPrinciples_lmtd_witness :
     rw [← duty]
     ring
 
+/-- An explicit temperature pair realizes the countercurrent heat balance. -/
 theorem countercurrentBalance_witness :
     ∃ Th Tc, CountercurrentBalance 1 1 2 2 Th Tc ∧ Th 0 = 100 ∧ Tc 0 = 60 := by
   obtain ⟨Th, Tc, hTh, hTc, h, _⟩ := firstPrinciples_lmtd_witness.2.1
   exact ⟨Th, Tc, h, hTh, hTc⟩
 
+/-- Symmetric temperature deviations give a cocurrent heat-balance solution. -/
 theorem cocurrentBalance_witness :
     CocurrentBalance 1 1 1 1 (fun a => 80 + 20 * Real.exp (-2 * a))
       (fun a => 80 - 20 * Real.exp (-2 * a)) :=
@@ -530,5 +535,78 @@ theorem requiredArea_pos_of_temperatures
   · rw [h, logMean_self]
     exact sub_pos.mpr hb
   exact logMean_pos (sub_pos.mpr ha) (sub_pos.mpr hb) h
+
+open Chemlib.Foundations Chemlib.Foundations.Units
+
+/-- Fixed heat-transfer coefficient and active exchanger area. -/
+structure HeatTransferSurface where
+  /-- Overall coefficient per area and temperature difference. -/
+  coefficient : Quantity (Power - Area - base .temperature)
+  /-- Area exposed to both fluids. -/
+  area : Quantity Area
+  coefficient_pos : 0 < coefficient.value
+  area_pos : 0 < area.value
+
+/-- Every countercurrent balance provides a heat-transfer surface. -/
+def CountercurrentBalance.surface {U Ch Cc A : ℝ} {Th Tc : ℝ → ℝ}
+    (h : CountercurrentBalance U Ch Cc A Th Tc) : HeatTransferSurface :=
+  ⟨⟨U⟩, ⟨A⟩, h.U_pos, h.A_pos⟩
+
+/-- The countercurrent example has unit coefficient and area two. -/
+theorem heatTransferSurface_witness :
+    ∃ s : HeatTransferSurface, s.coefficient.value = 1 ∧ s.area.value = 2 := by
+  obtain ⟨_, _, h, _, _⟩ := countercurrentBalance_witness
+  exact ⟨h.surface, rfl, rfl⟩
+
+/-- Heat transferred per unit time at a given mean temperature difference. -/
+noncomputable def heatDuty (s : HeatTransferSurface) (gap : Quantity (base .temperature)) :
+    Quantity Power :=
+  Quantity.cast (by dim_eq) (s.coefficient * s.area * gap)
+
+/-- At fixed area, heat duty is a passive linear response to the mean gap. -/
+noncomputable instance instHeatTransferSurface : LinearTransportLaw HeatTransferSurface where
+  L s := s.coefficient.value * s.area.value
+  J s x := (heatDuty s ⟨x⟩).value
+  nonneg s := (mul_pos s.coefficient_pos s.area_pos).le
+  linear _ _ := rfl
+
+/-- A larger mean temperature difference strictly increases heat duty. -/
+theorem heatDuty_strictMono (s : HeatTransferSurface) :
+    StrictMono (fun x => (heatDuty s ⟨x⟩).value) :=
+  LinearTransportLaw.strictMono_of_pos s (mul_pos s.coefficient_pos s.area_pos)
+
+/-- The integrated hot-side energy balance evaluates the response at the log mean. -/
+theorem countercurrent_duty_eq_flux {U Ch Cc A : ℝ} {Th Tc : ℝ → ℝ}
+    (h : CountercurrentBalance U Ch Cc A Th Tc) :
+    Ch * (Th 0 - Th A) = LinearTransportLaw.J h.surface (logMean (Th 0 - Tc 0) (Th A - Tc A)) :=
+  countercurrent_duty_eq_UA_logMean h
+
+/-- Two uniform reservoirs exchange equal and opposite heat flows driven by their gap. -/
+noncomputable instance instReservoirFlux : LinearFluxLaw HeatTransferSurface (ℝ × ℝ) where
+  response s :=
+    let gap := ContinuousLinearMap.fst ℝ ℝ ℝ - ContinuousLinearMap.snd ℝ ℝ ℝ
+    gap.smulRight (LinearTransportLaw.L s • gap)
+
+/-- The test temperatures pair with the outgoing and incoming heat duty. -/
+theorem reservoir_response (s : HeatTransferSurface) (x y : ℝ × ℝ) :
+    LinearFluxLaw.response s x y = (x.1 - x.2) * LinearTransportLaw.J s (y.1 - y.2) := rfl
+
+/-- The quadratic pairing of temperature and heat flow is nonnegative. -/
+theorem reservoir_dissipation_nonneg (s : HeatTransferSurface) (x : ℝ × ℝ) :
+    0 ≤ LinearFluxLaw.dissipation s x := by
+  apply LinearFluxLaw.dissipation_nonneg_of_posSemidef
+  intro y
+  rw [reservoir_response]
+  exact LinearTransportLaw.dissipation_nonneg s _
+
+/-- For positive reservoir temperatures the entropy gain is the pairing divided by T₁ T₂. -/
+theorem reservoir_entropy_gain (s : HeatTransferSurface) (a b : Premises.PositiveTemperature) :
+    LinearTransportLaw.J s (a.T - b.T) * (1 / b.T - 1 / a.T) =
+      LinearFluxLaw.dissipation s (a.T, b.T) / (a.T * b.T) := by
+  rw [LinearFluxLaw.dissipation, reservoir_response]
+  have := a.T_pos
+  have := b.T_pos
+  dsimp only
+  field_simp
 
 end Chemlib.ChemicalEngineering.HeatExchangerLMTD

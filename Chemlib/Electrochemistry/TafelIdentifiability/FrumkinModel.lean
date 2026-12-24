@@ -3,18 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 /-!
 # Frumkin adsorption and current response
 
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
   argument no longer applies.
 - **Regime-independent results**: At zero interaction the adsorption map reduces to the log odds.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
 
 open Filter Set TafelIdentifiability.Foundations Chemlib.SurfaceAndCatalysis

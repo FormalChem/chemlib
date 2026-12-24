@@ -3,15 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.SlaterDeterminant
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Data.Nat.Factorial.DoubleFactorial
-
+module
+public import Chemlib.QuantumChemistry.SlaterDeterminant
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 /-!
 # Gaussian product theorem and Boys integral evaluation
 
@@ -37,7 +37,7 @@ Integration by parts gives both the whole-line and finite-interval recurrences.
 S. F. Boys, “Electronic wave functions I: a general method of calculation for the stationary
 states of any molecular system”, Proceedings of the Royal Society A 200 (1950), 542–554.
 -/
-
+@[expose] public section
 namespace Chemlib.QuantumChemistry.GaussianIntegrals
 
 noncomputable section
@@ -104,7 +104,7 @@ theorem overlap_cartesian (a b : ℝ) (A B : Cartesian) (l m : Fin 3 → ℕ) :
 private def kernel (p : ℝ) (n : ℕ) (x : ℝ) := x ^ n * exp (-p * x ^ 2)
 
 /-- Integral of the order-`n` Gaussian moment kernel. -/
-def moment (p : ℝ) (n : ℕ) : ℝ := ∫ x, kernel p n x
+@[no_expose] def moment (p : ℝ) (n : ℕ) : ℝ := ∫ x, kernel p n x
 
 private theorem integrable_kernel {p : ℝ} (hp : 0 < p) (n : ℕ) : Integrable (kernel p n) := by
   change Integrable (fun x : ℝ => x ^ n * exp (-p * x ^ 2))
@@ -171,7 +171,7 @@ theorem moment_even {p : ℝ} (hp : 0 < p) (k : ℕ) :
     field_simp
 
 /-- Finite-interval Boys integral of order m. -/
-def boys (m : ℕ) (T : ℝ) := ∫ t in (0 : ℝ)..1, kernel T (2 * m) t
+@[no_expose] def boys (m : ℕ) (T : ℝ) := ∫ t in (0 : ℝ)..1, kernel T (2 * m) t
 
 theorem boys_recurrence (m : ℕ) (T : ℝ) :
     2 * T * boys (m + 1) T = (2 * m + 1) * boys m T - exp (-T) := by

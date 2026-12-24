@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.AngularMomentum
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
-import Mathlib.LinearAlgebra.TensorProduct.Matrix
-import Mathlib.Analysis.Normed.Module.Normalize
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.QuantumChemistry.AngularMomentum
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import Mathlib.LinearAlgebra.TensorProduct.Matrix
+public import Mathlib.Analysis.Normed.Module.Normalize
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Clebsch–Gordan series and addition of angular momenta
@@ -23,6 +25,8 @@ The Hilbert space of the tensor product is written in product-basis coordinates.
 
 Reference: A. R. Edmonds, *Angular Momentum in Quantum Mechanics* (1957), Chapter 3.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.ClebschGordan
 
@@ -247,9 +251,9 @@ private theorem cartesian_ladder {e f z : A} (he : ⁅z, e⁆ = e) (hf : ⁅z, f
 end Cartesian
 
 /-- Cartesian spin matrix along the x axis. -/
-def xAxis (n : ℕ) := cartX (plus n) (minus n)
+def xAxis (n : ℕ) := (1 / 2 : ℂ) • (plus n + minus n)
 /-- Cartesian spin matrix along the y axis. -/
-def yAxis (n : ℕ) := cartY (plus n) (minus n)
+def yAxis (n : ℕ) := (-I / 2) • (plus n - minus n)
 
 theorem spin_cartesian (n : ℕ) : Cartesian (xAxis n) (yAxis n) (zAxis n) :=
   cartesian_ladder (z_plus n) (z_minus n) (plus_minus n)
@@ -300,7 +304,7 @@ private theorem relations (a b : ℕ) : Cartesian (X a b) (Y a b) (Z a b) := by
 theorem total_raising (a b : ℕ) :
     raising (X a b) (Y a b) = (total (plus a) (plus b)).toEuclideanLin := by
   rw [← recover_plus (plus a) (minus a), ← recover_plus (plus b) (minus b)]
-  simp only [raising, total_add, total_smul, map_add, map_smul, X, Y, xAxis, yAxis]
+  simp only [raising, total_add, total_smul, map_add, map_smul, X, Y, xAxis, yAxis, cartX, cartY]
 
 theorem total_lowering (a b : ℕ) :
     lowering (X a b) (Y a b) = (total (minus a) (minus b)).toEuclideanLin := by
@@ -308,7 +312,7 @@ theorem total_lowering (a b : ℕ) :
   have negTotal (A : Matrix (Level a) (Level a) ℂ) (B : Matrix (Level b) (Level b) ℂ) :
       total (-A) (-B) = -total A B := by simpa using total_smul (-1) A B
   simp only [lowering, sub_eq_add_neg, total_add, negTotal, total_smul, map_add, map_neg,
-    map_smul, X, Y, xAxis, yAxis]
+    map_smul, X, Y, xAxis, yAxis, cartX, cartY]
 
 private theorem total_diagonal (a b : ℕ) : total (zAxis a) (zAxis b) =
     diagonal fun p : ProductIndex a b => ((weight a p.1 + weight b p.2 : ℝ) : ℂ) := by
@@ -351,7 +355,8 @@ theorem projection_casimir_commute (a b : ℕ) :
     projection_raising h, neg_mul, neg_add_cancel, sq, lie_mul, lie_self]
   simp
 
-private def slice {a b : ℕ} (r : Channel a b) : (Level r.val → ℂ) →ₗ[ℂ] Space a b where
+/-- Embed a vector supported on a fixed total projection in the product basis. -/
+def slice {a b : ℕ} (r : Channel a b) : (Level r.val → ℂ) →ₗ[ℂ] Space a b where
   toFun u := WithLp.toLp 2 fun p =>
     if h : p.1.val + p.2.val = r.val then u ⟨p.1.val, by omega⟩ else 0
   map_add' u v := by ext p; dsimp; split <;> simp
@@ -546,7 +551,7 @@ private theorem count_states : Fintype.card (CoupledIndex a b) = finrank ℂ (Sp
   exact finrank_euclideanSpace.symm
 
 /-- Normalized descendants, with phase fixed by the positive first highest-weight coefficient. -/
-def coupledBasis (a b : ℕ) : OrthonormalBasis (CoupledIndex a b) ℂ (Space a b) :=
+@[no_expose] def coupledBasis (a b : ℕ) : OrthonormalBasis (CoupledIndex a b) ℂ (Space a b) :=
   (basisOfOrthonormalOfCardEqFinrank ket_orthonormal count_states).toOrthonormalBasis
     (by simpa using (ket_orthonormal (a := a) (b := b)))
 

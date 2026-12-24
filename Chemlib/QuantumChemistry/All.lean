@@ -3,25 +3,30 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.AdditionTheorem
-import Chemlib.QuantumChemistry.AngularMomentum
-import Chemlib.QuantumChemistry.BrillouinTheorem
-import Chemlib.QuantumChemistry.ClebschGordan
-import Chemlib.QuantumChemistry.DegeneratePerturbation
-import Chemlib.QuantumChemistry.DeterminantExpansion
-import Chemlib.QuantumChemistry.ElectronicStructureCore
-import Chemlib.QuantumChemistry.GaussianIntegrals
-import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
-import Chemlib.QuantumChemistry.KramersDegeneracy
-import Chemlib.QuantumChemistry.Operators.BoundedEvolution
-import Chemlib.QuantumChemistry.Operators.Rayleigh
-import Chemlib.QuantumChemistry.Operators.Symmetric
-import Chemlib.QuantumChemistry.Operators.Uncertainty
-import Chemlib.QuantumChemistry.PerturbationSeries
-import Chemlib.QuantumChemistry.SlaterDeterminant
-import Chemlib.QuantumChemistry.SpinHalf
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Chemlib.QuantumChemistry.WignerEckart
+module
+
+public import Chemlib.QuantumChemistry.AdditionTheorem
+public import Chemlib.QuantumChemistry.AngularMomentum
+public import Chemlib.QuantumChemistry.BrillouinTheorem
+public import Chemlib.QuantumChemistry.ClebschGordan
+public import Chemlib.QuantumChemistry.DegeneratePerturbation
+public import Chemlib.QuantumChemistry.DeterminantExpansion
+public import Chemlib.QuantumChemistry.ElectronicStructureCore
+public import Chemlib.QuantumChemistry.GaussianIntegrals
+public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+public import Chemlib.QuantumChemistry.KramersDegeneracy
+public import Chemlib.QuantumChemistry.LowdinOrthogonalization
+public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
+public import Chemlib.QuantumChemistry.Operators.Rayleigh
+public import Chemlib.QuantumChemistry.Operators.SpectralBridge
+public import Chemlib.QuantumChemistry.Operators.Symmetric
+public import Chemlib.QuantumChemistry.Operators.Unbounded
+public import Chemlib.QuantumChemistry.Operators.Uncertainty
+public import Chemlib.QuantumChemistry.PerturbationSeries
+public import Chemlib.QuantumChemistry.SlaterDeterminant
+public import Chemlib.QuantumChemistry.SpinHalf
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Chemlib.QuantumChemistry.WignerEckart
 
 /-!
 # QuantumChemistry barrel module

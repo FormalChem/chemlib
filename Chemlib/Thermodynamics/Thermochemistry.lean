@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Stoichiometry
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-
+module
+public import Chemlib.Foundations.Stoichiometry
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 /-!
 # Thermochemistry at fixed standard pressure
 
@@ -65,7 +67,7 @@ Reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 2.
   `idealGas_reactionEnthalpy_sub_internalEnergy` hold at fixed temperature independently of
   `ModelAssumptions`.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.Thermochemistry
 
 open Matrix MeasureTheory Set
@@ -248,6 +250,29 @@ theorem idealGas_reactionEnthalpy_sub_internalEnergy [DecidableEq S]
   apply Finset.sum_congr rfl
   intro i hi
   rw [mul_left_comm, hgas i hi]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Ideal-gas pressure-volume contribution per mole of reaction. -/
+def gasCorrection (θ : ThermalState) (Δν : ℝ) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq)
+    ((Δν • (⟨θ.R⟩ : Quantity MolarEntropy)) * (⟨θ.T⟩ : Quantity (base .temperature)))
+
+/-- The signed stoichiometric gas increment scales RT. -/
+@[chemlib_simp] theorem gasCorrection_value (θ : ThermalState) (Δν : ℝ) :
+    (gasCorrection θ Δν).value = Δν * θ.R * θ.T := rfl
+
+/-- With no net condensed-phase volume change, enthalpy and internal energy agree
+exactly when the net gas stoichiometry vanishes. -/
+theorem enthalpy_eq_internalEnergy_iff [DecidableEq S] (θ : ThermalState)
+    (gas : Finset S) (ν h u v : S → ℝ) (p : ℝ) (hpv : h = u + p • v)
+    (hgas : ∀ i ∈ gas, p * v i = θ.R * θ.T) (hc : ∑ i ∈ gasᶜ, ν i * v i = 0) :
+    reactionEnthalpy ν h - ν ⬝ᵥ u = (gasCorrection θ (∑ i ∈ gas, ν i)).value ∧
+      (reactionEnthalpy ν h = ν ⬝ᵥ u ↔ (∑ i ∈ gas, ν i) = 0) := by
+  have he := idealGas_reactionEnthalpy_sub_internalEnergy gas ν h u v p θ.R θ.T hpv hgas hc
+  refine ⟨he, ?_⟩
+  rw [← sub_eq_zero, he]
+  simp [θ.R_pos.ne', θ.T_pos.ne']
 
 end
 

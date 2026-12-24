@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Radius of gyration of an ideal chain
@@ -20,6 +22,8 @@ including both the initial bead and the endpoint among its beads.
 Reference: M. Rubinstein and R. H. Colby, *Polymer Physics*, Oxford University
 Press (2003), Chapter 2.
 -/
+
+@[expose] public section
 
 namespace Chemlib.PolymerAndSoftMatter.RadiusOfGyration
 
@@ -170,7 +174,7 @@ private def prefixWeight {N : ℕ} (j : Fin (N + 1)) (k : Fin N) : ℝ :=
   if k.val < j.val then 1 else 0
 
 /-- Bead j is the vector sum of the bonds with indices strictly below j. -/
-def bead {N : ℕ} (b : ℝ) (p : Path N) (j : Fin (N + 1)) : EuclideanSpace ℝ (Fin 3) :=
+@[no_expose] def bead {N : ℕ} (b : ℝ) (p : Path N) (j : Fin (N + 1)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun a => ∑ k, prefixWeight j k * bond b (p k) a
 
 /-- The last bead is the endpoint in the freely jointed chain model. -/

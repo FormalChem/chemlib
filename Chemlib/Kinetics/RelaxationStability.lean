@@ -3,13 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.DetailedBalance
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Chemlib.Kinetics.ReversibleFirstOrder
+module
+
+public import Chemlib.Dynamics.DetailedBalance
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Chemlib.Kinetics.ReversibleFirstOrder
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Linear relaxation about a kinetic steady state
@@ -42,6 +47,8 @@ restricting the perturbation to its stoichiometric compatibility class.
   and `dampedSolution_hasDerivAt` solves the planar system in the oscillatory regime for arbitrary
   initial data.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -462,6 +469,59 @@ theorem pair_spectrum_real_nonpositive (M : ModelAssumptions) {x : Plane}
   apply Chemlib.Dynamics.DetailedBalance.spectrum_real_nonpositive gen hb.1 bal
   change z ∈ spectrum ℂ ((pairJacobian M).map Complex.ofReal)ᵀ
   simpa using hz
+
+/-- The pair's dimensionless force compares its rate ratio with the composition ratio. -/
+instance pairInterface : ReversibleInterface ModelAssumptions Plane where
+  domain _ := {x | IsPos x}
+  fwd M x := M.kf * x 0
+  rev M x := M.kr * x 1
+  affinity M x := Real.log (M.kf / M.kr) + Real.log (x 0) - Real.log (x 1)
+  fwd_pos M _ h := mul_pos M.forward_pos (h 0)
+  rev_pos M _ h := mul_pos M.reverse_pos (h 1)
+  ratio M x h := by
+    rw [Real.exp_sub, Real.exp_add, Real.exp_log (div_pos M.forward_pos M.reverse_pos),
+      Real.exp_log (h 0), Real.exp_log (h 1)]
+    ring
+
+/-- At positive concentrations the B component of the linear production field
+points forward precisely when the reaction affinity is positive. -/
+theorem pair_production_pos_iff (M : ModelAssumptions) {x : Plane} (hx : IsPos x) :
+    0 < (pairJacobian M *ᵥ x) 1 ↔ 0 < ReversibleInterface.affinity M x := by
+  rw [← ReversibleInterface.netFlux_pos_iff M x hx]
+  change _ ↔ 0 < M.kf * x 0 - M.kr * x 1
+  simp [pairJacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two, sub_eq_add_neg]
+
+/-- On every positive compatibility class the stationary composition has zero affinity. -/
+@[chemlib_simp] theorem pair_equilibrium_affinity (M : ModelAssumptions) {C : ℝ} (hC : 0 < C) :
+    let e := ReversibleFirstOrder.equilibrium M C
+    ReversibleInterface.affinity M ![e.1, e.2] = 0 := by
+  intro e
+  have h := pair_detailedBalance M hC
+  exact (ReversibleInterface.netFlux_eq_zero_iff M ![e.1, e.2] h.1).mp
+    (sub_eq_zero.mpr (pair_flux_equality M h))
+
+open Chemlib.Foundations.Units
+
+/-- The inverse of the decay frequency is the relaxation time. -/
+@[chemlib_simp] theorem pairRelaxationTime_value (kf kr : Quantity Frequency) :
+    (Quantity.cast (e := base .time) (by dim_eq) (Quantity.one / (kf + kr))).value =
+      1 / (kf.value + kr.value) := rfl
+
+open Chemlib.Foundations
+
+/-- The pair Jacobian produces the same species change as one net reaction column. -/
+theorem pairJacobian_change (M : ModelAssumptions) (x : Plane) :
+    pairJacobian M *ᵥ x =
+      StoichiometricSystem.change M (fun _ : Unit => ReversibleInterface.netFlux M x) := by
+  change _ = ![-(M.kf * x 0 - M.kr * x 1), M.kf * x 0 - M.kr * x 1]
+  funext i
+  fin_cases i <;> simp [pairJacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+
+/-- A stationary pair generates no stoichiometric displacement. -/
+theorem pair_stationary_of_zero_affinity (M : ModelAssumptions) {x : Plane} (hx : IsPos x)
+    (hz : ReversibleInterface.affinity M x = 0) : pairJacobian M *ᵥ x = 0 := by
+  rw [pairJacobian_change, (ReversibleInterface.netFlux_eq_zero_iff M x hx).mpr hz]
+  exact StoichiometricSystem.change_zero M
 
 end ReversiblePair
 

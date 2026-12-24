@@ -3,17 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Algebra.Spectrum
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Eigenspace.Zero
-import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-
+module
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 /-! # Perron eigenvalues of finite nonnegative matrices
 
 For a positive matrix, maximize the feasible growth rate on the unit simplex.
@@ -49,7 +49,7 @@ the kernel of the left eigenvector. This yields convergence of all powers.
   multiplicity and strictly positive left and right eigenvectors.
 - **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
 -/
-
+@[expose] public section
 namespace Chemlib.Foundations.PerronFrobenius
 
 open Matrix Finset Filter Topology

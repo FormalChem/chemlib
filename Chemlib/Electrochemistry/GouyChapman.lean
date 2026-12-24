@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Chemlib.Electrochemistry.DebyeHuckelActivity
-import Mathlib.Analysis.SpecialFunctions.Artanh
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Chemlib.Electrochemistry.DebyeHuckelActivity
+public import Mathlib.Analysis.SpecialFunctions.Artanh
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Gouy-Chapman diffuse layer and Grahame equation
@@ -39,6 +41,8 @@ electrocapillarity, Chem. Rev. 41 (1947), 441–501.
   `surfaceCharge_neg`, `surfaceCharge_eq_zero_iff`, `differentialCapacitance_eq`,
   `differentialCapacitance_min` and `potential_decay_rate`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.GouyChapman
 
@@ -111,6 +115,7 @@ private def screeningFactor (ψ x : ℝ) : ℝ :=
   Real.tanh (ψ / (4 * thermalVoltage p)) * Real.exp (-(kappa p * x))
 
 /-- Electrolyte potential at distance `x ≥ 0` for prescribed electrode potential `ψ`. -/
+@[no_expose]
 def potential (ψ x : ℝ) : ℝ := 4 * thermalVoltage p * Real.artanh (screeningFactor p ψ x)
 
 theorem potential_closed_form (ψ x : ℝ) :

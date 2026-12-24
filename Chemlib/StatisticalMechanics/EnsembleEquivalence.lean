@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.FinsetEnsemble
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Analysis.SpecialFunctions.Stirling
+module
+
+public import Chemlib.StatisticalMechanics.FinsetEnsemble
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Analysis.SpecialFunctions.Stirling
 
 /-!
 # Equivalence of microcanonical and canonical ensembles
@@ -22,6 +24,8 @@ entropy at every filling fraction, including zero and one.
 
 Reference: T. L. Hill, *Statistical Mechanics*, Chapter 2 (1956).
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.EnsembleEquivalence
 
@@ -249,7 +253,7 @@ theorem shellEntropy_legendre_bound {α : Type*} (states : Finset α) (E : α �
     shellEntropy 1 (energyShell states E e) ≤
       log (levelPartition L (fun t => (energyShell states E t).card) b) + b * e := by
   rw [boltzmann_entropy hs, one_mul]
-  exact legendre_bound he hs.card_pos b
+  exact legendre_bound (Ω := fun t => (energyShell states E t).card) he hs.card_pos b
 
 theorem exists_dominant_level {L : Finset ℝ} (hL : L.Nonempty) (Ω : ℝ → ℕ) (b : ℝ) :
     ∃ e ∈ L, (∀ t ∈ L, levelWeight Ω b t ≤ levelWeight Ω b e) ∧
@@ -538,7 +542,7 @@ private theorem choose_density_identity {n k : ℕ} (hk : k ≤ n) (hn : n ≠ 0
   have hnr : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hcomp : 1 - (k : ℝ) / n = ((n - k : ℕ) : ℝ) / n := by
     rw [Nat.cast_sub hk]; field_simp
-  rw [log_choose hk, binEntropy, hcomp, log_inv, log_inv]
+  rw [log_choose hk, binEntropy_eq_negMulLog_add_negMulLog_one_sub, hcomp, negMulLog_def]
   unfold remainder
   field_simp [hnr]
   have h₁ := fraction_log k n hn
@@ -595,7 +599,8 @@ theorem binary_legendre_duality (b : ℝ) :
 theorem binary_canonical_entropy (b : ℝ) :
     binEntropy (meanEnergy binaryEnergy b) = log (partition binaryEnergy b) +
       b * meanEnergy binaryEnergy b := by
-  simp only [binEntropy, log_inv, (binary_logs b).1, (binary_logs b).2]
+  rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog_def]
+  simp only [(binary_logs b).1, (binary_logs b).2]
   ring
 
 /-- At the canonical filling the two physical entropy densities have a common limit. -/

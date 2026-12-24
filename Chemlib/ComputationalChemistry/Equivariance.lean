@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.LinearAlgebra.CrossProduct
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.LinearAlgebra.CrossProduct
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Forces from rigid-motion invariant potentials
@@ -30,6 +32,8 @@ import Mathlib.Tactic.NormNum
   `force_orthogonal_equivariant`, `sum_force_eq_zero`, `sum_torque_eq_zero_of_SO3`,
   `sum_torque_eq_zero_of_O3` and `harmonicPairPotential_witness`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.Flow
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import Chemlib.Dynamics.Flow
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Adsorption and desorption at constant pressure
@@ -22,6 +27,8 @@ from the site balance.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern
 Catalysis and Kinetics (2003), Wiley-VCH, Ch. 2.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
 
@@ -183,6 +190,71 @@ theorem relaxationTime_strictAntiOn_pressure (ha : 0 < ka) (hd : 0 < kd) :
     StrictAntiOn (fun p => 1 / rate ka kd p) (Ici 0) := by
   intro p hp q _ hpq
   exact one_div_lt_one_div_of_lt (rate_pos ha.le hd hp) (rate_strictMono_pressure ha hpq)
+
+open Chemlib.Kinetics
+
+/-- Fixed adsorption and desorption coefficients at a specified pressure. -/
+structure Bath where
+  /-- Adsorption rate per pressure. -/
+  ka : ℝ
+  /-- Desorption frequency. -/
+  kd : ℝ
+  /-- Gas pressure. -/
+  p : ℝ
+  adsorption_pos : 0 < ka
+  desorption_pos : 0 < kd
+  pressure_pos : 0 < p
+
+/-- Unit pressure and equal coefficients give an interior equilibrium at half coverage. -/
+theorem Bath.half_coverage : ∃ b : Bath, equilibrium b.ka b.kd b.p = 1 / 2 := by
+  refine ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩, ?_⟩
+  norm_num [equilibrium, rate]
+
+/-- Interior coverages have positive adsorption and desorption branches. -/
+instance Bath.interface : ReversibleInterface Bath ℝ where
+  domain _ := Ioo 0 1
+  fwd b x := b.ka * b.p * (1 - x)
+  rev b x := b.kd * x
+  affinity b x := Real.log (b.ka * b.p / b.kd) + Real.log (1 - x) - Real.log x
+  fwd_pos b _ h := mul_pos (mul_pos b.adsorption_pos b.pressure_pos) (sub_pos.mpr h.2)
+  rev_pos b _ h := mul_pos b.desorption_pos h.1
+  ratio b x h := by
+    rw [Real.exp_sub, Real.exp_add, Real.exp_log
+      (div_pos (mul_pos b.adsorption_pos b.pressure_pos) b.desorption_pos),
+      Real.exp_log (sub_pos.mpr h.2), Real.exp_log h.1]
+    ring
+
+/-- The unique zero of the interior adsorption affinity is the stationary coverage. -/
+@[chemlib_simp] theorem affinity_zero_iff (b : Bath) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    ReversibleInterface.affinity b x = 0 ↔ x = equilibrium b.ka b.kd b.p :=
+  (ReversibleInterface.netFlux_eq_zero_iff b x hx).symm.trans
+    (equilibrium_iff_zero_flux
+      (rate_pos b.adsorption_pos.le b.desorption_pos b.pressure_pos.le).ne' x)
+
+open Chemlib.Foundations.Units
+
+/-- Adsorption and desorption contribute additively to the relaxation frequency. -/
+@[chemlib_simp] theorem rate_value (a : Quantity AdsorptionRateConst) (d : Quantity Frequency)
+    (pressure : Quantity Pressure) :
+    (Quantity.cast (by dim_eq) (a * pressure) + d).value =
+      rate a.value d.value pressure.value := rfl
+
+open Chemlib.Foundations
+
+/-- A positive adsorption extent consumes one vacancy and creates one occupied site. -/
+instance Bath.stoichiometry : StoichiometricSystem Bath (Fin 2) Unit where
+  ν _ := Matrix.of fun i _ => ![-1, 1] i
+  change _ v := ![-v (), v ()]
+  balance _ v := by
+    funext i
+    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Stoichiometry.castReal]
+
+/-- Site conservation lifts the scalar coverage balance to vacancy and occupancy rates. -/
+theorem site_balance (b : Bath) (h : SolvesBalance b.ka b.kd b.p theta) (t : ℝ) :
+    ![deriv (fun u => 1 - theta u) t, deriv theta t] =
+      StoichiometricSystem.change b (fun _ : Unit => ReversibleInterface.netFlux b (theta t)) := by
+  rw [((h t).const_sub 1).deriv, (h t).deriv]
+  rfl
 
 end
 end Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation

@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Chemlib.Meta.SimpSets
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Canonical ensemble of a quantum harmonic oscillator
@@ -24,6 +26,8 @@ import Mathlib.Analysis.SpecificLimits.Normed
 - **Failure modes**: For `x ≤ 0` the weights do not tend to zero and both series diverge.
 - **Regime-independent results**: A common energy shift preserves all level spacings.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 

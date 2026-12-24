@@ -3,11 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib
+module
+
+public import Chemlib
 
 /-!
 # Shared laws across chemical models
 -/
+
+@[expose] public section
 
 namespace Examples.TypeclassUnification
 open Chemlib.SurfaceAndCatalysis.IsothermClass

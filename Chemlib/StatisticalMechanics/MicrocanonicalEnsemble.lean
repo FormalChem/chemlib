@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Data.Finset.NatAntidiagonal
-import Mathlib.Data.Finset.Prod
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Data.Finset.NatAntidiagonal
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 /-!
 # The microcanonical ensemble
 
@@ -61,7 +61,7 @@ Reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
   respectively with `U ∘ S =ᶠ[𝓝 E] id`, regardless of the sign of `slope`.
 - **Prerequisite structure**: `ModelAssumptions` (15 local fields; `no parent`).
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
 noncomputable section

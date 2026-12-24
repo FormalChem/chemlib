@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.ChemicalEngineering.FickDiffusion
-
+module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.ChemicalEngineering.FickDiffusion
 /-!
 # Dilute isothermal ion transport in one dimension
 
@@ -59,7 +61,7 @@ with positive flux directed from the left face to the right face.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields;
   `extends ThermalState, FaradayConstant`).
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.NernstPlanck
 
 open Chemlib.Foundations.Premises
@@ -360,6 +362,52 @@ theorem limiting_current {D L a b q : ℝ} {s J : ℝ → ℝ}
   · gcongr
     linarith
   · simp [hq.ne', hd.ne', hl.ne', mul_sub]
+
+open Chemlib.Foundations.Units DimensionalTransport
+open Filter Topology
+
+/-- The ion's charge-to-thermal-energy ratio has units of inverse voltage. -/
+def inverseVoltage (m : ModelAssumptions) : Quantity (-ElectricPotential) :=
+  Quantity.cast (by dim_eq)
+    ((m.z • (⟨m.F⟩ : Quantity MolarCharge)) /
+      ((⟨m.R⟩ : Quantity MolarEntropy) * (⟨m.T⟩ : Quantity (base .temperature))))
+
+/-- The inverse voltage is the coefficient in the migration term. -/
+@[chemlib_simp] theorem inverseVoltage_value :
+    (inverseVoltage M).value = chargeFactor M := rfl
+
+/-- At vanishing reduced field the constant-field flux converges to the Fick slab flux. -/
+theorem ghk_flux_tendsto_zero {L : ℝ} (hL : 0 < L) (D a b : ℝ) :
+    Tendsto (fun u : ℝ => D * u * (a - b * Real.exp (u * L)) / (Real.exp (u * L) - 1))
+      (𝓝[≠] 0) (𝓝 (FickDiffusion.slabFlux D L (a - b))) := by
+  have hd : HasDerivAt (fun u : ℝ => Real.exp (u * L)) L 0 := by
+    simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const L).exp
+  have hs := hasDerivAt_iff_tendsto_slope.mp hd
+  have he : Tendsto (fun u : ℝ => Real.exp (u * L)) (𝓝[≠] 0) (𝓝 1) := by
+    simpa using hd.continuousAt.continuousWithinAt (s := {0}ᶜ) |>.tendsto
+  rw [FickDiffusion.slabFlux_eval]
+  have ht := (tendsto_const_nhds (x := D) |>.mul
+    (tendsto_const_nhds (x := a) |>.sub (tendsto_const_nhds (x := b) |>.mul he))).div hs hL.ne'
+  simp only [mul_one] at ht
+  refine ht.congr fun u => ?_
+  simp only [Pi.div_apply, slope_def_field, zero_mul, Real.exp_zero, sub_zero, div_div_eq_mul_div]
+  ring
+
+open Chemlib.Foundations
+
+/-- In a stagnant, field-free solution only diffusion remains. -/
+@[chemlib_simp] theorem flux_no_field_no_flow (D k c g : ℝ) :
+    flux D k c g 0 0 = -D * g := by simp [flux]
+
+/-- A species of zero valence makes no contribution to the conductivity weight. -/
+@[chemlib_simp] theorem weight_neutral (D c : ℝ) : weight 0 D c = 0 := by simp [weight]
+
+/-- Conductivity calibrated on a unit field predicts the current at any gradient. -/
+theorem migration_of_unit_field {A : Type*} [LinearTransportLaw A] (a : A)
+    (F R T z D c p : ℝ) (h : LinearTransportLaw.J a 1 = partialConductivity F R T z D c) :
+    LinearTransportLaw.J a (-p) = migrationCurrent F R T z D c p := by
+  rw [LinearTransportLaw.flux_neg, ← mul_one p, LinearTransportLaw.flux_smul, h,
+    migrationCurrent_eq, mul_one, neg_mul, mul_comm]
 
 end
 end Chemlib.Electrochemistry.NernstPlanck

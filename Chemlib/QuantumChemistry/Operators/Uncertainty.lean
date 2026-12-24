@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.Operators.Symmetric
+module
+
+public import Chemlib.QuantumChemistry.Operators.Symmetric
 
 /-!
 # Uncertainty relations on the common domain
@@ -14,6 +16,8 @@ For a unit state, the variance is the squared norm of a fluctuation vector. This
 one application of each observable. Only the commutator and anticommutator formulas
 require the two mixed products to be defined. Units are chosen so that ℏ = 1.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.ClebschGordan
+module
+
+public import Chemlib.QuantumChemistry.ClebschGordan
 
 /-!
 # Wigner–Eckart theorem
@@ -22,6 +24,8 @@ directly (there is no extra dimension factor).
 - **Raising**: The raising identity relates adjacent components toward the highest weight.
 - **Lowering**: The lowering identity relates them toward the lowest weight.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.WignerEckart
 
@@ -369,7 +373,7 @@ private theorem spin_brackets (n : ℕ) :
     by simpa only [hp, hm] using ladder_commutator h⟩
 
 /-- The angular momentum operator itself satisfies all three Racah commutators. -/
-def angularMomentumTensor (n : ℕ) : SphericalTensor n 2 n := by
+@[no_expose] def angularMomentumTensor (n : ℕ) : SphericalTensor n 2 n := by
   obtain ⟨hzp,hzm,hpm⟩ := spin_brackets n
   have hpz : ⁅plus n, zAxis n⁆ = -plus n := by rw [← lie_skew (plus n), hzp]
   have hmz : ⁅minus n, zAxis n⁆ = minus n := by rw [← lie_skew (minus n), hzm, neg_neg]

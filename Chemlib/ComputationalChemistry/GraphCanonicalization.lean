@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Tactic.Ring
-import Std.Data.String.ToNat
+module
+
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Tactic.Ring
+public import Std.Data.String.ToNat
 
 /-!
 # Molecular graph canonicalisation and colour refinement
@@ -27,6 +29,8 @@ serve different purposes. Cross-graph colours are compared on a disjoint union.
 - **Loops**: Diagonal bond labels vanish.
 - **Comparison**: An isomorphism preserves both kinds of label.
 -/
+
+public section
 
 namespace Chemlib.ComputationalChemistry.GraphCanonicalization
 

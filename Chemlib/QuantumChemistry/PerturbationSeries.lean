@@ -3,21 +3,22 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Mathlib.Algebra.Group.Action.Option
-import Mathlib.Analysis.Calculus.FDeriv.Norm
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Data.FinEnum
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.MeasureTheory.Order.Group.Lattice
-import Mathlib.RingTheory.Flat.Basic
-import Mathlib.RingTheory.SimpleModule.Rank
-import Mathlib.Topology.MetricSpace.Contracting
-import Chemlib.QuantumChemistry.AngularMomentum
-
+module
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Mathlib.Algebra.Group.Action.Option
+public import Mathlib.Analysis.Calculus.FDeriv.Norm
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Data.FinEnum
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.MeasureTheory.Order.Group.Lattice
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.SimpleModule.Rank
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Chemlib.QuantumChemistry.AngularMomentum
 /-!
 # Nondegenerate Rayleigh–Schrödinger perturbation series
 
@@ -59,9 +60,8 @@ Reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
   for non-ground simple levels without `hg`.
 - **Prerequisite structure**: `ModelAssumptions` (7 local fields; no parent).
 -/
-
+@[expose] public section
 namespace Chemlib.QuantumChemistry.PerturbationSeries
-
 noncomputable section
 
 open Filter Complex
@@ -282,7 +282,7 @@ private theorem row_bounds {B : ℝ} (hB : M.perturbationNorm ≤ B)
 
 /-- Fixed point update for the complementary amplitudes after eliminating the energy
 via the reference row of the eigenvalue equation. -/
-def amplitudeStep (t : ℂ) (w : Fin n → ℂ) : Fin n → ℂ := t • M.rhs w
+@[no_expose] def amplitudeStep (t : ℂ) (w : Fin n → ℂ) : Fin n → ℂ := t • M.rhs w
 
 private theorem step_bounds {δ B : ℝ} (hδ : 0 < δ) (hb : 0 < B)
     (hgap : ∀ i, δ ≤ |M.level i - M.base|) (hB : M.perturbationNorm ≤ B)

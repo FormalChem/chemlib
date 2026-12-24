@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-
+module
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 /-!
 # Frozen-orbital Koopmans identities for removal and attachment
 
@@ -49,7 +49,7 @@ neutral reference. It gives no bound on an exact many-body ionization energy.
 - **Regime-independent results**: The orbital sum identities follow from the definitions for
   arbitrary real arrays, including nonsymmetric arrays and the empty occupied set.
 -/
-
+@[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
 
 noncomputable section

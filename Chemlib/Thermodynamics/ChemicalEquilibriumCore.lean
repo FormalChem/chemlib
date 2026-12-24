@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.GibbsHelmholtz
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.GibbsHelmholtz
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Chemical equilibrium: mass action and the van 't Hoff equation
@@ -31,6 +33,8 @@ of the equilibrium constant.
   reaction directions can prevent uniqueness of stationary extents.
 - **Regime-independent results**: The reaction quotient is positive for positive activities.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.ChemicalEquilibrium
 

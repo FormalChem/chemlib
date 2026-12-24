@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.PointGroupOperations
-import Chemlib.ComputationalChemistry.Equivariance
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.RepresentationTheory.Character
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Chemlib.Structure.PointGroupOperations
+public import Chemlib.ComputationalChemistry.Equivariance
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Character
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Cartesian representations of molecular point groups
@@ -19,6 +21,8 @@ on complex amplitudes. Both actions exist for arbitrary subgroups of O(3). Finit
 character orthogonality requires `[Fintype G]`. Linear molecules can have continuous
 stabilizers. Inversion belongs to the chosen group only when explicitly present.
 -/
+
+@[expose] public section
 
 noncomputable section
 

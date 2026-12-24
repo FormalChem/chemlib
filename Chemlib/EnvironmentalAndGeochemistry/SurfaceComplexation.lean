@@ -3,8 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.GouyChapman
-import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
+module
+
+public import Chemlib.Electrochemistry.GouyChapman
+public import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Amphoteric surface sites and diffuse-layer charge
@@ -26,6 +30,8 @@ nonzero potential shifts that bulk pH through the Boltzmann factor.
 Reference: Dzombak and Morel, *Surface Complexation Modeling: Hydrous Ferric
 Oxide* (1990), chapter 3.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation
 
@@ -131,7 +137,11 @@ private theorem binding_model : MetalSpeciation.ModelAssumptions 2 (beta s) := b
 
 /-- Site valence is the mean bound proton count minus one. -/
 theorem charge_eq_mean {h : ℝ} (hh : 0 < h) :
-    chargeOfH s p h = p.F * s.total * (MetalSpeciation.mean 2 (beta s) h - 1) := by
+    chargeOfH s p h = p.F * s.total * (MetalSpeciation.mean 2 (fun
+      | 0 => 1
+      | 1 => 1 / s.ka2
+      | _ + 2 => 1 / (s.ka1 * s.ka2)) h - 1) := by
+  change chargeOfH s p h = p.F * s.total * (MetalSpeciation.mean 2 (beta s) h - 1)
   have hb : MetalSpeciation.bindingSum 2 (beta s) h =
       denominator s h / (s.ka1 * s.ka2) := by
     simp [MetalSpeciation.bindingSum, Finset.sum_range_succ, beta, denominator]
@@ -321,7 +331,7 @@ theorem existsUnique_potential (ph : ℝ) :
       (hx.le.trans ((grahame_strictMono p h).le.trans hy.ge))).false)
 
 /-- Surface potential determined by site charge and the diffuse layer. -/
-def equilibriumPotential (ph : ℝ) : ℝ := (existsUnique_potential s p ph).exists.choose
+@[no_expose] def equilibriumPotential (ph : ℝ) : ℝ := (existsUnique_potential s p ph).exists.choose
 
 /-- Surface charge density at the self-consistent diffuse-layer potential. -/
 def equilibriumCharge (ph : ℝ) : ℝ := siteCharge s p ph (equilibriumPotential s p ph)
@@ -375,6 +385,39 @@ theorem equilibrium_potential_charge_signs (ph : ℝ) :
   obtain ⟨hp, hz, hn⟩ := equilibriumPotential_signs s p ph
   obtain ⟨hp', hz', hn'⟩ := equilibriumCharge_signs s p ph
   exact ⟨hp.trans hp'.symm, hz.trans hz'.symm, hn.trans hn'.symm⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Surface charge per area obtained from the net charged-site fraction. -/
+def chargeDensity (h : PositiveActivity) : Quantity (Charge - Area) :=
+  let sites : Quantity (base .amount - Area) := ⟨s.total⟩
+  Quantity.cast (by dim_eq) (((⟨p.F⟩ : Quantity MolarCharge) * sites) *
+    (⟨alphaPlus s h.a - alphaMinus s h.a⟩ : Quantity Dimensionless))
+
+/-- The charge density has the same sign convention as the population balance. -/
+@[chemlib_simp] theorem chargeDensity_value (h : PositiveActivity) :
+    (chargeDensity s p h).value = chargeOfH s p h.a := rfl
+
+/-- A neutral surface selects the geometric mean of the site dissociation constants. -/
+theorem chargeDensity_zero_iff (h : PositiveActivity) :
+    chargeDensity s p h = 0 ↔ h.a = √(s.ka1 * s.ka2) := by
+  rw [← Quantity.value_injective.eq_iff, chargeDensity_value, Quantity.zero_value]
+  exact charge_zero_iff_h s p h.a_pos
+
+/-- Symmetric electrolyte built from a positive solution state and ionic parameters. -/
+def electrolyte (θ : SolutionState) (f : FaradayConstant) {ε z : ℝ} (hε : 0 < ε) (hz : 0 < z) :
+    GouyChapman.Parameters :=
+  ⟨θ.R, θ.T, f.F, ε, θ.c, z, θ.R_pos, θ.T_pos, f.F_pos, hε, θ.c_pos, hz⟩
+
+/-- The potential giving a prescribed positive surface enrichment is independent
+of the permittivity and electrolyte valence at fixed temperature. -/
+theorem boltzmann_at_log_activity (θ : SolutionState) (f : FaradayConstant)
+    {ε z : ℝ} (hε : 0 < ε) (hz : 0 < z) (a : PositiveActivity) :
+    boltzmann (electrolyte θ f hε hz) (-(θ.R * θ.T) * Real.log a.a / f.F) = a.a := by
+  have hrt := (mul_pos θ.R_pos θ.T_pos).ne'
+  simp only [boltzmann, electrolyte]
+  rw [mul_div_cancel₀ _ f.F_pos.ne', neg_mul, neg_neg, mul_div_cancel_left₀ _ hrt,
+    Real.exp_log a.a_pos]
 
 end
 end Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation

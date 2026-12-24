@@ -3,21 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
-import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
-import Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
-import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
-import Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
-import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
-import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
-import Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
-import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
-import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
-import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
-import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
-import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
-import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+public import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+public import Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
+public import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
+public import Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
+public import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+public import Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
+public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+public import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
+public import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+public import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+public import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 
 /-!
 # SpectroscopyAndPhotochemistry barrel module

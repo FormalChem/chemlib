@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Lean.Meta.Tactic.Simp.RegisterCommand
+module
+
+public meta import Lean.Meta.Tactic.Simp.RegisterCommand
 
 /-!
 # Chemistry simplification attributes
@@ -24,6 +26,8 @@ import Lean.Meta.Tactic.Simp.RegisterCommand
 - **Behavior**: Declarations tagged `@[chemlib_dim]` or `@[chemlib_simp]` are collected by
   `simp` in downstream modules, and the attributes are global to the imported environment.
 -/
+
+@[expose] public section
 
 /-- Simplification attribute for unfolding SI physical dimension abbreviations. -/
 register_simp_attr chemlib_dim

@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+module
+
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 /-!
 # Two-level Rabi oscillation and the rotating wave approximation
@@ -25,6 +27,8 @@ drops the counter-rotating terms.
 Reference: M. O. Scully and M. S. Zubairy, *Quantum Optics* (1997), Ch. 5.
 See also L. Allen and J. H. Eberly, *Optical Resonance and Two-Level Atoms* (1975), Ch. 2.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 

@@ -3,18 +3,20 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Kinetics.MassAction
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Reversible catalytic cycles at steady state
@@ -42,6 +44,8 @@ Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5.
 - **Regime-independent results**: Summing the site balances cancels internal transfers at any
   loading.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.CatalyticCycle
 

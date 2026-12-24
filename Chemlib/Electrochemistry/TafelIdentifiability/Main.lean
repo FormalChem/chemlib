@@ -3,16 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
-import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
-import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
-import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
-import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
-import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
-import Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
-import Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness
-import Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds
-
+module
+public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
+public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
+public import Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness
+public import Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds
 /-!
 # Identifiability of electrocatalytic mechanisms from Tafel data
 
@@ -37,7 +37,7 @@ is specific to the assigned protocols.
 - **Regime-independent results**: Equal current functions give equal derivative-based observables
   at the same point.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.TafelIdentifiability
 
 open TafelIdentifiability.Foundations VHModel ECModel VTModel FrumkinModel
@@ -229,13 +229,13 @@ theorem sixty_mV_degeneracy_resolution (e : ECParams) (p : FrumkinParams) {c kT 
     IsGreatest (Set.range (fun x => (1 / ideal.f) * deriv (frumkinTheta ideal c) x)) (1/4) ∧
     IsGreatest (Set.range (fun x => (1 / p.f) * deriv (frumkinTheta p c) x)) (1 / (4 + p.g)) ∧
     1 / (4 + p.g) < 1/4 := by
-  dsimp only
+  intro η vt vh ideal
   have ht := frumkinTheta_eq_half_at p c
   obtain ⟨_, haT, haH⟩ := frumkin_alpha_half_coverage_symmetric p c _ (1/2) one_pos hT hk hc ht hγ
   obtain ⟨hoH, hoT, hoE⟩ := reactionOrder_separates_temkinVH_from_ec_and_temkinVT p hk hT hc ht hγ
   refine ⟨haT, haH.trans (by norm_num), fun _ hε => approx_60_ec_vs_temkinVT e.f_pos hε, hoH, hoT,
     fun x => (hoE e c hc x).trans_eq hoT.symm, by rw [hoT, hoH]; norm_num, ?_, ?_, ?_,
-    equilibrium_peak_separates_langmuir_from_repulsive_frumkin _ p hc rfl hg⟩
+    equilibrium_peak_separates_langmuir_from_repulsive_frumkin ideal p hc rfl hg⟩
   · exact ⟨apparentAlpha_frumkinVHCurrent_tendsto_beta p c _ hk hc,
       frumkinVHCurrent_tendsto_atTop p c hk (by norm_num) hc, by norm_num⟩
   · exact ⟨apparentAlpha_ecIrrev2Current_tendsto_zero e hc, ecIrrev2Current_tendsto_plateau e hc,
@@ -475,7 +475,7 @@ private def temkinScan (M : ModelAssumptions) (j : ℝ → ℝ → ℝ) : Benchm
 /-- The dual pair uses concentration one and the positive overpotential limit. The other
 six scans use `M.c`. The three low-coverage scans take the negative overpotential limit
 and the Temkin scans sample the finite half-coverage point. -/
-def benchmarkScan (M : ModelAssumptions) : BenchmarkRegime → BenchmarkScan
+@[no_expose] def benchmarkScan (M : ModelAssumptions) : BenchmarkRegime → BenchmarkScan
   | .volmerRDSLow => dualityScan M (vhDualityVolmer M.f M.M M.f_pos M.M_gt_one)
   | .heyrovskySat => dualityScan M (vhDualityHeyrovskySat M.f M.M M.f_pos M.M_gt_one)
   | .vhQELow => ⟨vhIrrev2Current (benchmarkVH M), vhIrrev2Theta (benchmarkVH M),
@@ -646,8 +646,8 @@ theorem benchmarkObservables_grounded (M : ModelAssumptions) (r : BenchmarkRegim
     exact ⟨ha, hn, hh, ht, idealPeak 1 _ one_pos M.c_pos⟩
   | ecQELow =>
     obtain ⟨ha, hn, ht⟩ := low_ec_scan M
-    exact ⟨ha, hn, apparentAlpha_ecIrrev2Current_tendsto_zero _ M.c_pos,
-        ht, idealPeak 1 _ one_pos M.c_pos⟩
+    exact ⟨ha, hn, apparentAlpha_ecIrrev2Current_tendsto_zero (ecCollisionParams M.f_pos 1 one_pos)
+      M.c_pos, ht, idealPeak 1 _ one_pos M.c_pos⟩
   | vtQELow =>
     obtain ⟨ha, hn, ht⟩ := low_vt_scan M
     exact ⟨ha, hn, (vtQE_plateau one_pos one_pos M.c_pos M.f_pos).1,

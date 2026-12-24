@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Thermodynamics.DimensionalThermodynamics
-import Chemlib.Kinetics.DimensionalKinetics
-import Chemlib.Electrochemistry.DimensionalElectrochemistry
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Thermodynamics.EquationOfStateClass
+module
+
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Kinetics.DimensionalKinetics
+public import Chemlib.Electrochemistry.DimensionalElectrochemistry
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Thermodynamics.EquationOfStateClass
 
 /-!
 # Hydrogen oxidation at an isothermal gas-fed electrode
@@ -23,6 +25,8 @@ vibrational ground state undergo one-electron oxidation. At fixed temperature co
 symmetric Butler–Volmer branch with a Marcus model calibrated to the same exchange rate.
 All input quantities use SI magnitudes. The output is forward turnover per site in s⁻¹.
 -/
+
+@[expose] public section
 
 namespace Examples.IntegratedChemistryPipeline
 

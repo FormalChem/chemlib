@@ -3,10 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Retardation of contaminants in advective-dispersive transport
@@ -35,6 +39,8 @@ Arrival means arrival of the midpoint of this front at a positive distance.
 
 Reference: C. W. Fetter, *Contaminant Hydrogeology*, 2nd ed., Prentice Hall, 1999, Ch. 5.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 
@@ -161,7 +167,7 @@ private theorem gaussian_integrable : Integrable gaussian := by
 private theorem gaussian_continuous : Continuous gaussian := by unfold gaussian; fun_prop
 
 /-- Complementary error function, normalized using the whole-line Gaussian integral. -/
-def erfc (u : ℝ) : ℝ := (2 / √π) * ∫ s in Ioi u, gaussian s
+@[no_expose] def erfc (u : ℝ) : ℝ := (2 / √π) * ∫ s in Ioi u, gaussian s
 
 /-- The complementary error function equals one at zero. -/
 theorem erfc_zero : erfc 0 = 1 := by
@@ -223,7 +229,7 @@ private def profile (C₀ a b x t : ℝ) : ℝ :=
 
 /-- Whole-line solution with speed v/R and dispersion D/R. Time zero is specified
 separately because the similarity coordinate is singular there. -/
-def stepSolution (C₀ v D R x t : ℝ) : ℝ :=
+@[no_expose] def stepSolution (C₀ v D R x t : ℝ) : ℝ :=
   if t = 0 then stepDatum C₀ x else profile C₀ (frontVelocity v R) (D / R) x t
 
 /-- At time zero the step solution is the prescribed initial step datum. -/
@@ -405,6 +411,36 @@ theorem stepSolution_half_at_arrival (inlet : PositiveConcentration) {D L v θ �
     (hD : 0 < D) (hL : 0 < L) (hv : 0 < v) (hθ : 0 < θ) (hρ : 0 ≤ ρ) (hK : 0 ≤ K) :
     stepSolution inlet.c v D (retardation θ ρ K) L (arrivalTime L v θ ρ K) = inlet.c / 2 :=
   stepSolution_at_arrival inlet.c D inlet.c_pos hD hL hv hθ hρ hK
+
+open Chemlib.Foundations.LinearTransportLaw Chemlib.Foundations.Units
+
+/-- The sorption delay is dimensionless when the partition coefficient is volume per mass. -/
+def storageFactor (θ : Quantity Dimensionless) (ρ : Quantity Density)
+    (K : Quantity (Volume - base .mass)) : Quantity Dimensionless :=
+  Quantity.one + Quantity.cast (by dim_eq) (ρ / θ * K)
+
+/-- The storage ratio is the retardation multiplying the time derivative. -/
+@[chemlib_simp] theorem storageFactor_value (θ : Quantity Dimensionless) (ρ : Quantity Density)
+    (K : Quantity (Volume - base .mass)) :
+    (storageFactor θ ρ K).value = retardation θ.value ρ.value K.value := rfl
+
+/-- At fixed concentration profile, changing only the hydraulic head affects advection. -/
+theorem aqueousFlux_head_increment (a : DarcyColumn) {θ : ℝ} (hθ : 0 < θ)
+    (D h Δh : ℝ) (c : ℝ → ℝ) (x : ℝ) :
+    aqueousFlux θ (J a (h + Δh)) D c x - aqueousFlux θ (J a h) D c x =
+      J a Δh * c x := by
+  rw [flux_add, aqueousFlux, aqueousFlux, seepageVelocity, seepageVelocity]
+  field_simp
+  ring
+
+/-- Head increases cannot reduce solute flux at a point of nonnegative concentration. -/
+theorem aqueousFlux_mono_head (a : DarcyColumn) {θ : ℝ} (hθ : 0 < θ)
+    (D : ℝ) (c : ℝ → ℝ) (x : ℝ) (hc : 0 ≤ c x) :
+    Monotone (fun h => aqueousFlux θ (J a h) D c x) := by
+  intro h h' hh
+  exact mul_le_mul_of_nonneg_left
+    (add_le_add_left (mul_le_mul_of_nonneg_right
+      (div_le_div_of_nonneg_right (flux_mono a hh) hθ.le) hc) _) hθ.le
 
 end
 

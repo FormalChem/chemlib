@@ -3,17 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 /-!
 # Finite grand canonical ensembles
 
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
   assumptions. The normalized Boltzmann specialization assumes a nonempty state space and
   positive inverse temperature.
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.GrandCanonical
 
 noncomputable section

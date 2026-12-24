@@ -13,6 +13,14 @@
 \label{Chemlib.Bridges.ThermodynamicCrossDomain}
 \lean{Chemlib.Bridges.ThermodynamicCrossDomain}
 \leanok
-\uses{Chemlib.Biochemistry.NucleicAcidMelting,Chemlib.ChemicalEngineering.ConversionSelectivity,Chemlib.ChemicalEngineering.FlashCalculation,Chemlib.ComputationalChemistry.Equivariance,Chemlib.ComputationalChemistry.MetropolisMonteCarlo,Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing,Chemlib.Foundations.Stoichiometry,Chemlib.SpectroscopyAndPhotochemistry.SelectionRules,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.Structure.PointGroupOperations,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.LeverRule,Chemlib.Thermodynamics.Thermochemistry}
+\uses{Chemlib.Biochemistry.NucleicAcidMelting,Chemlib.ChemicalEngineering.ConversionSelectivity,Chemlib.ChemicalEngineering.FlashCalculation,Chemlib.ComputationalChemistry.Equivariance,Chemlib.ComputationalChemistry.MetropolisMonteCarlo,Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing,Chemlib.Foundations.Premises,Chemlib.Foundations.Stoichiometry,Chemlib.Foundations.Units,Chemlib.SpectroscopyAndPhotochemistry.SelectionRules,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.Structure.PointGroupOperations,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.LeverRule,Chemlib.Thermodynamics.Thermochemistry}
 \proves{Chemlib.Bridges.ThermodynamicCrossDomain.boltz_stationary}
 \noindent\textit{Primary literature:} Metropolis et al., Equation of State Calculations by Fast Computing Machines (1953); Atkins et al., Physical Chemistry.\par
+
+\section{Apparent activation energy from a surface turnover measurement}
+\label{Chemlib.Bridges.KineticsSurfaceBridge}
+\lean{Chemlib.Bridges.KineticsSurfaceBridge}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.SurfaceAndCatalysis.ArrheniusLaw,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\proves{Chemlib.Bridges.KineticsSurfaceBridge.apparentEnergy_from_turnover}
+\noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).\par

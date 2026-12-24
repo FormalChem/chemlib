@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Dimensional transport
@@ -20,6 +22,8 @@ diffusivity. The flow scale omits the circular tube factor π/8 for steady lamin
 Residence time assumes constant volumetric throughput. Both dimensionless numbers use the same
 characteristic length convention.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ChemicalEngineering.DimensionalTransport
 

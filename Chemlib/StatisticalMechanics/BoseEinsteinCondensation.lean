@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.PlanckRadiation
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.StatisticalMechanics.PlanckRadiation
+public import Mathlib.Analysis.SumIntegralComparisons
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Bose–Einstein condensation in the three-dimensional ideal gas
@@ -35,6 +37,8 @@ between two and three. Reference: Pathria and Beale, *Statistical Mechanics*,
 3rd ed., chapter 7.
 -/
 
+@[expose] public section
+
 namespace Chemlib.StatisticalMechanics.BoseEinsteinCondensation
 
 noncomputable section
@@ -61,7 +65,7 @@ private lemma term_sum {z : ℝ} (hz : z ∈ Icc 0 1) (p : ℕ → ℕ) :
   coeff_sum.of_norm_bounded (fun j => majorant hz j (p j))
 
 /-- Fugacity series for the polylogarithm of order three halves. -/
-def bose (z : ℝ) : ℝ := ∑' j : ℕ, z ^ (j+1) * coeff j
+@[no_expose] def bose (z : ℝ) : ℝ := ∑' j : ℕ, z ^ (j+1) * coeff j
 
 theorem bose_hasSum {z : ℝ} (hz : z ∈ Icc 0 1) :
     HasSum (fun j : ℕ => z ^ (j+1) / ((j : ℝ)+1) ^ (3/2 : ℝ)) (bose z) := by

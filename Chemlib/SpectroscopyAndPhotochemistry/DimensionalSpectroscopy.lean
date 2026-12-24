@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Dimensional spectroscopy
@@ -19,6 +21,8 @@ The speed v and wavelength refer to the same medium. Frequency and wavenumber co
 rotor is rigid and the oscillator harmonic. The thermal to photon energy ratio compares scales
 only and does not predict a Doppler linewidth. All inputs are positive.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 

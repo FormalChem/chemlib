@@ -3,8 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.NonidealSolution
-import Chemlib.Thermodynamics.OpenThermodynamics
+module
+
+public import Chemlib.Thermodynamics.NonidealSolution
+public import Chemlib.Thermodynamics.OpenThermodynamics
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Free energy of an open nonideal solution
@@ -17,6 +21,8 @@ kinetic assumption. Activity coefficients alone cannot imply it. The electrochem
 tracks chemical energy separately from the work associated with internal charge transfer.
 The external affinity already includes the electron reservoir.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.NonidealOpenThermodynamics
 
@@ -153,6 +159,41 @@ theorem electrochemical_balance (z : Amounts k) (F φ : ℝ)
   convert (hd.hasFDerivWithinAt.comp_hasDerivWithinAt t hode hu) using 1
   rw [entropyProduction_balance L hx, hsplit]
   ring
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Reduced electrical power for molar flow rates, expressed as amount per time. -/
+def reducedElectricalPower (θ : ThermalState) (f : FaradayConstant) (z : Amounts k)
+    (φ : Quantity ElectricPotential) (v : Fin k → Quantity (base .amount - base .time)) :
+    Quantity (base .amount - base .time) :=
+  let rt := (⟨θ.R⟩ : Quantity MolarEntropy) * (⟨θ.T⟩ : Quantity (base .temperature))
+  let work := (⟨f.F⟩ : Quantity MolarCharge) * φ
+  Quantity.cast (by dim_eq) (-(∑ i, z i • work * v i) / rt)
+
+/-- The sign is positive for electrical work delivered to the chemical subsystem. -/
+@[chemlib_simp] theorem reducedElectricalPower_value (θ : ThermalState) (f : FaradayConstant)
+    (z : Amounts k) (φ : Quantity ElectricPotential)
+    (v : Fin k → Quantity (base .amount - base .time)) :
+    (reducedElectricalPower θ f z φ v).value =
+      electricalPower θ.R θ.T z f.F φ.value (fun i => (v i).value) := by
+  have hsum {d : Dimension} (x : Fin k → Quantity d) :
+      (∑ i, x i).value = ∑ i, (x i).value :=
+    map_sum (Quantity.valueAddEquiv d) x Finset.univ
+  simp only [reducedElectricalPower, Quantity.cast_value, Quantity.div_value, Quantity.neg_value,
+    hsum, Quantity.mul_value, Quantity.smul_value, electricalPower, mul_assoc]
+
+/-- A changing potential adds the charge times its time derivative to the storage rate. -/
+theorem electricalStorage_hasDerivAt (θ : ThermalState) (f : FaradayConstant) (z : Amounts k)
+    {φ : ℝ → ℝ} {dφ : ℝ} {v : Amounts k} (hu : HasDerivAt u v t) (hφ : HasDerivAt φ dφ t) :
+    HasDerivAt (fun r => (∑ i, z i * f.F * φ r * u r i) / (θ.R * θ.T))
+      (-electricalPower θ.R θ.T z f.F (φ t) v +
+        (∑ i, z i * f.F * dφ * u t i) / (θ.R * θ.T)) t := by
+  rw [electricalPower, neg_div, neg_neg, ← add_div, ← Finset.sum_add_distrib]
+  apply HasDerivAt.div_const
+  apply HasDerivAt.fun_sum
+  intro i _
+  rw [add_comm]
+  exact (hφ.const_mul (z i * f.F)).mul ((hasDerivAt_pi.mp hu) i)
 
 end
 

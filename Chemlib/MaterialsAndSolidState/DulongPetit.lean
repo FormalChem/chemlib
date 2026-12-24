@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.MaterialsAndSolidState.DulongPetitCore
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.NumberTheory.ZetaValues
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.MaterialsAndSolidState.DulongPetitCore
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # The Dulong-Petit law and its classical limit
@@ -93,6 +95,8 @@ which enters only through the limiting behaviour proved above.
   hypothesis of `molarEinstein_lt_dulongPetit`), whereas `dulongPetit_molar_heat_capacity` still
   holds for any T > 0.
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.DulongPetit
 

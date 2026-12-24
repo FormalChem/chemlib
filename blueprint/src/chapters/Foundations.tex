@@ -33,11 +33,11 @@
 \proves{Chemlib.Foundations.DimensionalChemistry.michaelisMenten_toUnits}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
-\section{Scalar and coupled linear transport}
+\section{Scalar transport channels and the Onsager response}
 \label{Chemlib.Foundations.LinearTransportInterface}
 \lean{Chemlib.Foundations.LinearTransportInterface}
 \leanok
-\uses{Chemlib.Electrochemistry.LimitingCurrent,Chemlib.EnvironmentalAndGeochemistry.DarcyFlow,Chemlib.Thermodynamics.EntropyProduction}
+\uses{Chemlib.Electrochemistry.LimitingCurrent,Chemlib.EnvironmentalAndGeochemistry.DarcyFlow,Chemlib.Foundations.LinearTransportClass,Chemlib.Thermodynamics.EntropyProduction}
 \proves{Chemlib.Foundations.LinearFluxLaw.onsager_nonneg}
 \noindent\textit{Primary literature:} Onsager, Reciprocal Relations in Irreversible Processes (1931); Bird et al., Transport Phenomena.\par
 
@@ -49,11 +49,34 @@
 \proves{Chemlib.Foundations.QuantityBridge.sameDimRatio_in_units}
 \noindent\textit{Primary literature:} BIPM, The International System of Units (SI), 9th edition.\par
 
-\section{Species balances from integer stoichiometry}
+\section{Stoichiometric balances for networks and reactors}
 \label{Chemlib.Foundations.StoichiometricSystemInterface}
 \lean{Chemlib.Foundations.StoichiometricSystemInterface}
 \leanok
-\uses{Chemlib.ChemicalEngineering.ConversionSelectivity,Chemlib.Composition.OpenNetworks,Chemlib.Composition.PetriNet,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.StoichiometryBridge,Chemlib.Thermodynamics.StoichiometryBridge}
+\uses{Chemlib.ChemicalEngineering.ConversionSelectivity,Chemlib.Composition.OpenNetworks,Chemlib.Composition.PetriNet,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.StoichiometryBridge,Chemlib.Thermodynamics.StoichiometryBridge}
+\proves{Chemlib.Foundations.StoichiometricSystem.massAction_conservation}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory.\par
+
+\section{Scalar and coupled linear transport}
+\label{Chemlib.Foundations.LinearTransportClass}
+\lean{Chemlib.Foundations.LinearTransportClass}
+\leanok
+\proves{Chemlib.Foundations.LinearFluxLaw.dissipation_eq_symm_part}
+\noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
+
+\section{Reaction balancing and steady-state fluxes}
+\label{Chemlib.Foundations.ReactionBalancing}
+\lean{Chemlib.Foundations.ReactionBalancing}
+\leanok
+\uses{Chemlib.Foundations.Farkas,Chemlib.Foundations.Stoichiometry}
+\proves{Chemlib.Foundations.ReactionBalancing.exists_pos_balancing_iff}
+\noindent\textit{Primary literature:} Schrijver, Theory of Linear and Integer Programming.\par
+
+\section{Species balances from integer stoichiometry}
+\label{Chemlib.Foundations.StoichiometricSystemClass}
+\lean{Chemlib.Foundations.StoichiometricSystemClass}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry}
 \proves{Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory}
 \noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory.\par
 

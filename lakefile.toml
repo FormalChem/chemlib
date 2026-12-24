@@ -1,7 +1,8 @@
 name = "chemlib"
-version = "0.26.0"
+version = "0.27.0"
 description = "Strictly audited, machine-checked core library of chemistry in Lean 4."
-keywords = ["chemistry", "thermodynamics", "kinetics", "quantum-chemistry", "electrochemistry", "mathlib", "formal-verification"]
+keywords = ["chemistry", "thermodynamics", "kinetics", "quantum-chemistry",
+  "electrochemistry", "mathlib", "formal-verification"]
 homepage = "https://github.com/FormalChem/chemlib"
 license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
@@ -12,8 +13,6 @@ platformIndependent = true
 
 lintDriver = "batteries/runLinter"
 lintDriverArgs = ["Chemlib.LintAll"]
-
-allowNonModules = true
 
 [leanOptions]
 autoImplicit = false
@@ -28,7 +27,12 @@ rev = "v4.36.0"
 name = "Chemlib"
 roots = ["Chemlib"]
 globs = ["Chemlib.*"]
-leanOptions = { weak.linter.mathlibStandardSet = true, weak.linter.unusedVariables.analyzeTactics = true, weak.linter.style.longFile = 1500, weak.linter.style.longFileDefValue = 1500, warningAsError = true }
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 800
+weak.linter.style.longFileDefValue = 800
+warningAsError = true
 
 [[lean_lib]]
 name = "ChemlibLint"
@@ -45,3 +49,7 @@ globs = ["ChemlibTest.*"]
 name = "chemlib-cache"
 srcDir = "tools/ChemlibCache"
 root = "Main"
+
+[[lean_exe]]
+name = "module-system"
+root = "scripts.ModuleSystem"

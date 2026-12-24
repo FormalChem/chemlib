@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
+module
+
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
 
 /-!
 # Low-temperature expansion of the three-dimensional Sommerfeld gas
@@ -12,6 +14,8 @@ import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
 Particle–hole pairing gives the thermal corrections to particle number and energy.
 Along the fixed-density branch these determine the chemical potential and heat capacity.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Real Filter Set MeasureTheory
@@ -647,9 +651,7 @@ private theorem oneMode (θ μ E : ℝ) :
     grandW (1 / θ) μ 1 (fun n => (n.val : ℝ) * E) 1 = occupation θ μ E := by
   unfold grandW grandZ
   rw [Fin.sum_univ_two]
-  change (exp ((1 / θ) * μ * 1) * exp (-((1 / θ) * (1 * E)))) /
-    (exp ((1 / θ) * μ * 0) * exp (-((1 / θ) * (0 * E))) +
-      exp ((1 / θ) * μ * 1) * exp (-((1 / θ) * (1 * E)))) = _
+  simp only [Fin.val_zero, Fin.val_one, Nat.cast_zero, Nat.cast_one]
   simp only [mul_one, one_mul, mul_zero, zero_mul, neg_zero, exp_zero]
   rw [← exp_add, show 1 / θ * μ + -(1 / θ * E) = -((E - μ) / θ) by ring, exp_neg, occupation]
   field_simp [(exp_pos ((E - μ) / θ)).ne', show 1 + exp ((E - μ) / θ) ≠ 0 by positivity,

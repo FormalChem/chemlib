@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.NernstEquation
-import Mathlib.Analysis.Calculus.DerivativeTest
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+module
+
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.NernstEquation
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # Reversible cell thermodynamics
@@ -61,6 +63,8 @@ energy is measured relative to the reference electrode chemical potential.
   `minimum_of_entropy_sign_change` hold for any `0 < q` under their continuity, derivative, and
   entropy sign-change hypotheses without invoking `H` or the first law.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.BatteryThermodynamics
 

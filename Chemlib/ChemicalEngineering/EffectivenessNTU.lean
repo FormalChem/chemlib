@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.ChemicalEngineering.HeatExchangerLMTD
-import Mathlib.Analysis.Calculus.DSlope
+module
+
+public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
+public import Mathlib.Analysis.Calculus.DSlope
 
 /-!
 # Effectiveness of a single-pass heat exchanger
@@ -19,6 +21,8 @@ balance is H' = -(H-C). The other balance is C' = s (H-C), where s is the
 signed capacity ratio: positive for parallel flow, negative for counterflow.
 The zero ratio represents an isothermal reservoir as a limiting model.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ChemicalEngineering.EffectivenessNTU
 

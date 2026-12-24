@@ -3,11 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-
+module
+public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 /-!
 # Kinetic methods of analysis
 
@@ -38,7 +38,7 @@ resolve two independent components with different rate constants.
 - **Regime-independent results**: Algebraic conversion identities and fixed-time
   proportionality follow directly from the first-order initial-value problem.
 -/
-
+@[expose] public section
 namespace Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis
 
 noncomputable section

@@ -3,11 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Kasha exciton coupling in a molecular dimer
@@ -23,6 +27,8 @@ axis; folding it to the acute quadrant gives a unique magic angle.
 Reference: M. Kasha, *Energy Transfer Mechanisms and the Molecular Exciton Model
 for Molecular Aggregates*, Radiation Research 20 (1963), 55–70.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
 
@@ -43,10 +49,10 @@ private theorem c_sq : c ^ 2 = 1 / 2 := by
   norm_num [c, inv_pow, Real.sq_sqrt]
 
 /-- Symmetric and antisymmetric one-excitation states in the site basis. -/
-def plusState : Fin 2 → ℝ := ![c, c]
+@[no_expose] def plusState : Fin 2 → ℝ := ![c, c]
 
 /-- Normalized antisymmetric combination of the site states. -/
-def minusState : Fin 2 → ℝ := ![c, -c]
+@[no_expose] def minusState : Fin 2 → ℝ := ![c, -c]
 
 theorem homodimer_eigenstates (E J : ℝ) :
     (hamiltonian E E J) *ᵥ plusState = (E + J) • plusState ∧
@@ -316,6 +322,26 @@ theorem vibronic_strength_sum {ι H : Type*} [NormedAddCommGroup H] [InnerProduc
     (∑' j, vibronicStrength (transition a b minusState) (basis j) i) = 2 * ‖a‖ ^ 2 := by
   simpa only [vibronicStrength, tsum_mul_left, FranckCondon.factor_sum_rule basis i hi, mul_one]
     using dipole_strength_sum a b h
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Exciton splitting measured in units of thermal energy. -/
+def thermalGap (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E₁ E₂ J : Quantity Energy) : Quantity Dimensionless :=
+  let Δ : Quantity Energy := ⟨gap E₁.value E₂.value J.value⟩
+  Quantity.cast (by dim_eq)
+    (Δ / ((⟨k.kB⟩ : Quantity Entropy) * (⟨t.T⟩ : Quantity (base .temperature))))
+
+/-- The reduced splitting is the spectral gap divided by kB T. -/
+@[chemlib_simp] theorem thermalGap_value (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E₁ E₂ J : Quantity Energy) :
+    (thermalGap k t E₁ E₂ J).value = gap E₁.value E₂.value J.value / (k.kB * t.T) := rfl
+
+/-- Coupling alone sets a lower bound on the reduced splitting even under detuning. -/
+theorem thermalGap_lower (k : BoltzmannConstant) (t : PositiveTemperature)
+    (E₁ E₂ J : Quantity Energy) :
+    2 * |J.value| / (k.kB * t.T) ≤ (thermalGap k t E₁ E₂ J).value :=
+  div_le_div_of_nonneg_right (heterodimer_splitting _ _ _).2 (mul_pos k.kB_pos t.T_pos).le
 
 end
 end Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling

@@ -3,8 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Basic.Real.Basic
-
+module
+public import Mathlib.Basic.Real.Basic
 /-!
 # Symbolic parameters for thermodynamic models
 
@@ -40,7 +40,7 @@ This module introduces no physical axioms, typeclasses, or `@[simp]` lemmas.
 - **Regime-independent results**: Each record admits a unit-valued witness independently of any
   constitutive law. In a fluid state, `R * T / V` is positive by arithmetic alone.
 -/
-
+@[expose] public section
 namespace Chemlib.Foundations.Premises
 
 /-- Absolute temperature in kelvins. -/

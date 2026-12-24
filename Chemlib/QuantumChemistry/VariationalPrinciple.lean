@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Finite-dimensional variational principle
@@ -35,6 +37,8 @@ import Mathlib.Tactic.Ring
 - **Regime-independent results**: `rayleigh_ge_groundEnergy`, `groundEnergy_attained` and
   `hellmann_feynman` hold for every Hermitian matrix and every admissible path.
 -/
+
+@[expose] public section
 
 noncomputable section
 

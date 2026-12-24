@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.AdjacencySpectrum
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian.Perm
-import Mathlib.Combinatorics.SimpleGraph.Matching
+module
+
+public import Chemlib.Structure.AdjacencySpectrum
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian.Perm
+public import Mathlib.Combinatorics.SimpleGraph.Matching
 
 /-! # The Sachs coefficient theorem and matchings in molecular graphs
 
@@ -41,6 +43,8 @@ charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964), 119–134.
   unweighted model, and on an odd cycle the constant term does not split into perfect matchings.
 - **Regime-independent results**: `sachs_coeff` holds for every finite simple graph.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.SachsTheorem
 
@@ -236,7 +240,7 @@ private theorem reconstruct {p : Perm V} (o : Orientations (components p)) :
     simpa only [isCycle_inv] using (mem_cycleFactorsFinset_iff.mp hc).1
 
 /-- The fiber of forgetting all directions is the product of the local orientation choices. -/
-def orientationEquiv (F : ↥(sachsFigures G)) :
+@[no_expose] def orientationEquiv (F : ↥(sachsFigures G)) :
     {p : ↥(orientedFigures G) // components p.val = F.val} ≃ Orientations F.val := by
   classical
   apply Equiv.ofBijective (fun p => readDirections p.val.val p.prop)
@@ -511,7 +515,7 @@ theorem perfect_matching_count :
     (Nat.card_eq_fintype_card.trans (Fintype.card_coe _))
 
 /-- Edge-only spanning figures are in bijection with perfect matchings as graph subgraphs. -/
-def perfectMatchingEquiv : ↥((sachsFigures G).filter (fun F => cycleCount F = 0)) ≃
+@[no_expose] def perfectMatchingEquiv : ↥((sachsFigures G).filter (fun F => cycleCount F = 0)) ≃
     {M : G.Subgraph // M.IsPerfectMatching} :=
   (matesEquivFigures G).symm.trans (matesEquivMatchings G)
 

@@ -3,8 +3,8 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
-
+module
+public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 /-!
 # Volmer–Heyrovsky kinetics
 
@@ -21,7 +21,7 @@ import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 - **Regime-independent results**: Solving the affine rate balance only requires a nonzero combined
   coefficient.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 
 open Chemlib.SurfaceAndCatalysis TafelIdentifiability.Foundations Filter

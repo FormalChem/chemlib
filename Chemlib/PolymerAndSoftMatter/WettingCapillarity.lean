@@ -3,19 +3,21 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Chemlib.Thermodynamics.LegendreStability
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Chemlib.Thermodynamics.LegendreStability
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # Static wetting and capillarity
@@ -42,6 +44,8 @@ Phenomena (2004), Ch. 2.
 - **Regime-independent results**: The film energy change is minus area times spreading coefficient
   independently of the tube geometry.
 -/
+
+@[expose] public section
 
 namespace Chemlib.PolymerAndSoftMatter.WettingCapillarity
 

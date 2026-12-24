@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.StoichCore
-import Chemlib.Kinetics.StoichiometryBridge
-import Chemlib.Thermodynamics.StoichiometryBridge
-import Chemlib.Composition.StoichiometricMonoid
-import Chemlib.Composition.PetriNet
+module
+
+public import Chemlib.Kinetics.StoichCore
+public import Chemlib.Kinetics.StoichiometryBridge
+public import Chemlib.Thermodynamics.StoichiometryBridge
+public import Chemlib.Composition.StoichiometricMonoid
+public import Chemlib.Composition.PetriNet
 
 /-!
 # Reaction networks with reservoir and electron exchange
@@ -26,6 +28,8 @@ import Chemlib.Composition.PetriNet
 - **Regime-independent results**: Integer columns agree across network, multiset
   and Petri representations without any kinetic or balance assumption.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.OpenStoichiometryBridge
 

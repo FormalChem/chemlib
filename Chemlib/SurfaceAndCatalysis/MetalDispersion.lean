@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Foundations.Units
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Foundations.Units
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Metal dispersion and crystallite size
@@ -40,6 +42,8 @@ not exceed the total count.
 - **Regime-independent results**: The area-to-volume ratio is six divided by positive diameter
   independently of atomic packing.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.MetalDispersion
 

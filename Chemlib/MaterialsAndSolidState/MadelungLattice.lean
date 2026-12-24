@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.PSeries
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.Tactic.NormNum.RealSqrt
-import Chemlib.MaterialsAndSolidState.BornLandeLattice
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.PSeries
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Chemlib.MaterialsAndSolidState.BornLandeLattice
 
 /-!
 # Madelung sums of point charges
@@ -28,6 +30,8 @@ Those infinite-volume 3D convergence/divergence results are literature context a
 not formalized here; this module formalizes the first two finite neutral Evjen cubes,
 first-shell charge, absolute divergence of unweighted NaCl sums, and 1D chain limits.
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.MadelungLattice
 

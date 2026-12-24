@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.SpinHalf
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+module
+
+public import Chemlib.QuantumChemistry.SpinHalf
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 
 /-!
 # Kramers degeneracy
@@ -24,6 +26,8 @@ has a simple nonreal eigenvalue. Perturbations may move the energies.
 Electron spin spaces below are actual complex tensor products. Each factor
 has spin one half; the vacuum is the complex scalar line.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.KramersDegeneracy
 
@@ -194,7 +198,7 @@ def vacuum : SpinSpace where
 def singleElectron : SpinSpace where
   carrier := Spinor
   theta := spinReversal
-  reverseInner := spinReversal_inner
+  reverseInner := by apply spinReversal_inner
 
 /-- The semilinear tensor product acts on general entangled states by additivity. -/
 def spinTensor (S R : SpinSpace) : SpinSpace where

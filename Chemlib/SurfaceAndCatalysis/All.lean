@@ -3,24 +3,28 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
-import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
-import Chemlib.SurfaceAndCatalysis.CatalyticCycle
-import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
-import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-import Chemlib.SurfaceAndCatalysis.EleyRideal
-import Chemlib.SurfaceAndCatalysis.EyringTST
-import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.SurfaceAndCatalysis.IsothermInterface
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
-import Chemlib.SurfaceAndCatalysis.MetalDispersion
-import Chemlib.SurfaceAndCatalysis.Occupancy
-import Chemlib.SurfaceAndCatalysis.Simplex
-import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
-import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
-import Chemlib.SurfaceAndCatalysis.ThermalDesorption
+module
+
+public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
+public import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
+public import Chemlib.SurfaceAndCatalysis.CatalyticCycle
+public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
+public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+public import Chemlib.SurfaceAndCatalysis.EleyRideal
+public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
+public import Chemlib.SurfaceAndCatalysis.MetalDispersion
+public import Chemlib.SurfaceAndCatalysis.Occupancy
+public import Chemlib.SurfaceAndCatalysis.Simplex
+public import Chemlib.SurfaceAndCatalysis.SiteBlocking
+public import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
+public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
 
 /-!
 # SurfaceAndCatalysis barrel module

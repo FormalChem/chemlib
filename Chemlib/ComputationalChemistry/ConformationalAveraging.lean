@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.FinsetEnsemble
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.FinsetEnsemble
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Conformational ensembles and Boltzmann averaging
@@ -29,6 +31,8 @@ exponentially in its energy gap above the minimum.
 Conformational entropy inside a single basin, and any coupling between conformers, are
 outside the model.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ComputationalChemistry.ConformationalAveraging
 

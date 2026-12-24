@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Thermodynamics.OpenThermodynamics
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Thermodynamics.OpenThermodynamics
 
 /-!
 # Open-system stoichiometry bridge
@@ -35,6 +37,8 @@ same balance (`openStoichiometry_conservation_witness`).
 - **Regime-independent results**: Flux identities and full balance require no rate law
   or equilibrium assumption.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.StoichiometryBridge
 

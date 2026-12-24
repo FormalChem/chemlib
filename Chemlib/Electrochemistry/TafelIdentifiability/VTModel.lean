@@ -3,10 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-
+module
+public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Volmer–Tafel kinetics
 
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 - **Regime-independent results**: The two-site consumption factor relates current to the squared
   coverage independently of quasi-equilibrium.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.TafelIdentifiability.VTModel
 
 open Chemlib.SurfaceAndCatalysis TafelIdentifiability.Foundations Filter

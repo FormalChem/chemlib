@@ -3,17 +3,20 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 
 /-!
 # Absolute hardness and charge transfer
@@ -29,6 +32,8 @@ Comparisons between configurations need more information than the curvature
 of one quadratic. We give a sufficient constraint for maximum hardness and
 an exchange criterion with an explicit residual free-energy contribution.
 -/
+
+@[expose] public section
 
 namespace Chemlib.OrganicAndInorganic.HSABHardness
 

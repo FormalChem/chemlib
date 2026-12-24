@@ -3,10 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Kinetics.TransitionStateTheory
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Kinetics.TransitionStateTheory
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Lindemann–Hinshelwood falloff of unimolecular reactions
@@ -23,6 +28,8 @@ The exact transient generally has two relaxation rates.
 Lindemann, “Discussion on the Radiation Theory of Chemical Action”,
 Transactions of the Faraday Society 17 (1922), 598–606. DOI 10.1039/TF9221700598.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.LindemannFalloff
 
@@ -132,9 +139,11 @@ private def gap (m : ℝ) :=
   Real.sqrt ((activation k m - loss k m) ^ 2 + 4 * activation k m * (k.kr * m))
 
 /-- Eigenvalue of the generator for the slower relaxation mode. -/
+@[no_expose]
 def slowEigenvalue (m : ℝ) := (-(activation k m + loss k m) + gap k m) / 2
 
 /-- Eigenvalue of the generator for the faster relaxation mode. -/
+@[no_expose]
 def fastEigenvalue (m : ℝ) := (-(activation k m + loss k m) - gap k m) / 2
 
 private theorem gap_squared {m : ℝ} (hm : 0 < m) :
@@ -405,6 +414,72 @@ theorem ActivatedCollision.activation_eq (m : ActivatedCollision) (gas : GasCons
 theorem ActivatedCollision.strictMonoOn (m : ActivatedCollision) (h : 0 < m.collision.Ea) :
     StrictMonoOn (ActivatedRateLaw.rate m) (Set.Ioi 0) :=
   rate_strictMonoOn_of_barrier_pos m h
+
+/-- The activation and collisional deactivation branches share the bath concentration.
+The irreversible product channel is excluded from this affinity. -/
+instance collisionInterface : ReversibleInterface RateConstants (ℝ × ℝ × ℝ) where
+  domain _ := {x | 0 < x.1 ∧ 0 < x.2.1 ∧ 0 < x.2.2}
+  fwd k x := activationFlux k x.1 x.2.1
+  rev k x := deactivationFlux k x.1 x.2.2
+  affinity k x := Real.log (k.k₁ * x.2.1 / (k.kr * x.2.2))
+  fwd_pos k _ h := mul_pos (mul_pos k.activation_pos h.1) h.2.1
+  rev_pos k _ h := mul_pos (mul_pos k.deactivation_pos h.1) h.2.2
+  ratio k x h := by
+    rw [Real.exp_log (div_pos (mul_pos k.activation_pos h.2.1)
+      (mul_pos k.deactivation_pos h.2.2))]
+    unfold activationFlux activation deactivationFlux
+    rw [mul_right_comm k.k₁, mul_right_comm k.kr, mul_div_mul_right _ _ h.1.ne']
+
+/-- A positive bath and reactant force a strictly positive collisional affinity at QSSA,
+since activation must also supply the irreversible product flux. -/
+theorem qssa_affinity_pos {m a e : ℝ} (hm : 0 < m) (ha : 0 < a)
+    (hs : excitedBalance k m a e = 0) :
+    0 < ReversibleInterface.affinity k (m, a, e) := by
+  have he : 0 < e := by
+    rw [(qssa_iff k hm.le).mp hs]
+    exact div_pos (mul_pos (mul_pos k.activation_pos hm) ha) (loss_pos k hm.le)
+  apply (ReversibleInterface.netFlux_pos_iff k (m, a, e) (And.intro hm ⟨ha, he⟩)).mp
+  change 0 < activationFlux k m a - deactivationFlux k m e
+  rw [sub_eq_zero.mp hs]
+  exact mul_pos k.reaction_pos he
+
+/-- Unit positive rates and a constant all-product state solve the full balances. -/
+theorem stationary_product_witness :
+    ∃ k : RateConstants, IsSolution k 1 (fun _ => 0) (fun _ => 0) (fun _ => 1) := by
+  refine ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩, zero_le_one, ?_, ?_, ?_⟩ <;>
+    intro t <;> simp [reactantBalance, excitedBalance, activationFlux, deactivationFlux,
+      productFlux, hasDerivAt_const]
+
+open Chemlib.Foundations.Units
+
+/-- Multiplication by bath concentration turns a bimolecular constant into a frequency. -/
+@[chemlib_simp] theorem activation_value (m : Quantity Concentration) :
+    (Quantity.cast (e := Frequency) (by dim_eq)
+      ((⟨k.k₁⟩ : Quantity (Frequency - Concentration)) * m)).value = activation k m.value :=
+  rfl
+
+open Chemlib.Foundations StoichiometricSystem
+
+/-- The full Lindemann velocity is the series balance of collisional exchange and
+product formation. Splitting the columns keeps the irreversible sink explicit. -/
+theorem lindemann_series_change (m a e : ℝ) :
+    ![reactantBalance k m a e, excitedBalance k m a e, productFlux k e] =
+      StoichiometricSystem.change ReactorStoich.series
+        ![ReversibleInterface.netFlux k (m, a, e), 0] +
+      StoichiometricSystem.change ReactorStoich.series ![0, productFlux k e] := by
+  rw [← StoichiometricSystem.change_add]
+  let j := activationFlux k m a - deactivationFlux k m e
+  have hv : ![ReversibleInterface.netFlux k (m, a, e), 0] + ![0, productFlux k e] =
+      ![j, productFlux k e] := by
+    funext i
+    fin_cases i <;> simp
+    rfl
+  rw [hv]
+  have ho := series_outlet 0 ![j, productFlux k e]
+  rw [Chemlib.ChemicalEngineering.ConversionSelectivity.series_outlet_from_extents] at ho
+  have hz : (![0, 0, 0] : Fin 3 → ℝ) = 0 := by ext i; fin_cases i <;> rfl
+  rw [hz, zero_add, zero_sub, neg_sub] at ho
+  exact ho.symm
 
 end
 end Chemlib.Kinetics.LindemannFalloff

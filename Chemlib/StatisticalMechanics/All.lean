@@ -3,33 +3,36 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
-import Chemlib.StatisticalMechanics.BrownianLangevin
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
-import Chemlib.StatisticalMechanics.DebyeModel
-import Chemlib.StatisticalMechanics.EinsteinSolid
-import Chemlib.StatisticalMechanics.EnsembleBridge
-import Chemlib.StatisticalMechanics.EnsembleCore
-import Chemlib.StatisticalMechanics.EnsembleEquivalence
-import Chemlib.StatisticalMechanics.Equipartition
-import Chemlib.StatisticalMechanics.FinsetEnsemble
-import Chemlib.StatisticalMechanics.FokkerPlanck
-import Chemlib.StatisticalMechanics.FreeEnergyPerturbation
-import Chemlib.StatisticalMechanics.GrandCanonical
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
-import Chemlib.StatisticalMechanics.IsingChain
-import Chemlib.StatisticalMechanics.MeanFieldMagnetization
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Chemlib.StatisticalMechanics.PlanckRadiation
-import Chemlib.StatisticalMechanics.RandomWalkDiffusion
-import Chemlib.StatisticalMechanics.RigidRotor
-import Chemlib.StatisticalMechanics.TransferMatrix
-import Chemlib.StatisticalMechanics.TwoLevelSystem
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
+public import Chemlib.StatisticalMechanics.BrownianLangevin
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
+public import Chemlib.StatisticalMechanics.DebyeModel
+public import Chemlib.StatisticalMechanics.EinsteinSolid
+public import Chemlib.StatisticalMechanics.EnsembleBridge
+public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.EnsembleEquivalence
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Chemlib.StatisticalMechanics.FinsetEnsemble
+public import Chemlib.StatisticalMechanics.FokkerPlanck
+public import Chemlib.StatisticalMechanics.FreeEnergyPerturbation
+public import Chemlib.StatisticalMechanics.GrandCanonical
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+public import Chemlib.StatisticalMechanics.IsingChain
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Chemlib.StatisticalMechanics.PlanckRadiation
+public import Chemlib.StatisticalMechanics.RandomWalkDiffusion
+public import Chemlib.StatisticalMechanics.RigidRotor
+public import Chemlib.StatisticalMechanics.ThermodynamicLimit
+public import Chemlib.StatisticalMechanics.TransferMatrix
+public import Chemlib.StatisticalMechanics.TwoLevelSystem
 
 /-!
 # StatisticalMechanics barrel module

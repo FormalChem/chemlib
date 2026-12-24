@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SurfaceAndCatalysis.IsothermInterface
-import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
-import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
+public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Fractional coverage along an adsorption isotherm
@@ -20,6 +22,8 @@ import Mathlib.Analysis.Real.Sqrt
 - **Dissociation**: A molecule occupies two sites, so the site odds scale as √(K p).
 - **Competition**: Background loading stays fixed. Vacancy includes sites occupied by competitors.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.IsothermClass
 

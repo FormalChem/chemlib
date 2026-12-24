@@ -33,6 +33,13 @@
 \proves{Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.heatCapacity_eq_finset}
 \noindent\textit{Primary literature:} McQuarrie, Statistical Mechanics.\par
 
+\section{Subadditive thermodynamic limits}
+\label{Chemlib.StatisticalMechanics.ThermodynamicLimit}
+\lean{Chemlib.StatisticalMechanics.ThermodynamicLimit}
+\leanok
+\proves{Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.tendsto_density}
+\noindent\textit{Primary literature:} Ruelle, Statistical Mechanics, Rigorous Results. Mathlib.Analysis.Subadditive.\par
+
 \section{Finite canonical ensemble, Gibbs inequality and fluctuation-dissipation identities}
 \label{Chemlib.StatisticalMechanics.BoltzmannGibbs}
 \lean{Chemlib.StatisticalMechanics.BoltzmannGibbs}
@@ -61,7 +68,7 @@
 \label{Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech}
 \lean{Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech}
 \leanok
-\uses{Chemlib.StatisticalMechanics.RigidRotor}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.StatisticalMechanics.RigidRotor}
 \proves{Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product}
 \noindent\textit{Primary literature:} McQuarrie, Statistical Mechanics\par
 
@@ -69,7 +76,7 @@
 \label{Chemlib.StatisticalMechanics.RigidRotor}
 \lean{Chemlib.StatisticalMechanics.RigidRotor}
 \leanok
-\uses{Chemlib.StatisticalMechanics.Equipartition}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.StatisticalMechanics.Equipartition}
 \proves{Chemlib.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop}
 \noindent\textit{Primary literature:} McQuarrie, Statistical Mechanics\par
 
@@ -116,7 +123,7 @@
 \label{Chemlib.StatisticalMechanics.PlanckRadiation}
 \lean{Chemlib.StatisticalMechanics.PlanckRadiation}
 \leanok
-\uses{Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
 \proves{Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7\par
 
@@ -164,7 +171,7 @@
 \label{Chemlib.StatisticalMechanics.TransferMatrix}
 \lean{Chemlib.StatisticalMechanics.TransferMatrix}
 \leanok
-\uses{Chemlib.Foundations.PerronFrobenius,Chemlib.StatisticalMechanics.IsingChain}
+\uses{Chemlib.Foundations.PerronFrobenius,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.StatisticalMechanics.IsingChain}
 \proves{Chemlib.StatisticalMechanics.TransferMatrix.perron_thermodynamic_limit}
 \noindent\textit{Primary literature:} Baxter, Exactly Solved Models in Statistical Mechanics, Ch. 2\par
 

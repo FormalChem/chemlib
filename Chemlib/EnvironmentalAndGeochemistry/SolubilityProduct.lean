@@ -3,10 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
-import Chemlib.Kinetics.MassAction
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-
+module
+public import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 /-!
 # Equilibrium of a sparingly soluble salt
 
@@ -31,7 +31,7 @@ Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
 - **Regime-independent results**: The pure-water product identity holds for arbitrary real
   solubility inputs.
 -/
-
+@[expose] public section
 namespace Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct
 
 noncomputable section

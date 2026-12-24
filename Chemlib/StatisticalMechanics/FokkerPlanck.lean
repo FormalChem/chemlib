@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Chemlib.StatisticalMechanics.BrownianLangevin
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Chemlib.StatisticalMechanics.BrownianLangevin
 
 /-! # One-dimensional Fokker–Planck diffusion
 
@@ -19,6 +21,8 @@ has a reflecting left endpoint and an absorbing right endpoint.
 
 Reference: H. Risken, *The Fokker–Planck Equation*, 2nd ed., Ch. 4.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.FokkerPlanck
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Canonical ensembles on finite state spaces
@@ -27,6 +29,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
   function and energy moments hold for every real `β`. The Zwanzig identity, variational bounds,
   and free energy derivative along a Hamiltonian path assume positive inverse temperature.
 -/
+
+@[expose] public section
 
 noncomputable section
 

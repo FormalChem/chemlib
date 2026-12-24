@@ -3,17 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # Goldbeter–Koshland single-site modification cycle
@@ -44,6 +46,8 @@ first-order regime the ratio `a/b → k` sets the hyperbola `r/(r+k)`.
 - **Steady state**: The forward and reverse modification rates agree.
 -/
 
+@[expose] public section
+
 namespace Chemlib.Biochemistry.ZeroOrderUltrasensitivity
 
 noncomputable section
@@ -63,7 +67,7 @@ private def odds (r a b : ℝ) : ℝ :=
   (Real.sqrt (c ^ 2 + 4 * a * r * b) - c) / (2 * a)
 
 /-- Physical steady-state fraction, expressed in terms of the positive odds root. -/
-def wStar (r a b : ℝ) : ℝ := odds r a b / (1 + odds r a b)
+@[no_expose] def wStar (r a b : ℝ) : ℝ := odds r a b / (1 + odds r a b)
 
 /-- The quadratic degenerates to a linear equation when the activities agree. -/
 theorem balance_iff_quadratic {r a b w : ℝ} (ha : 0 < a) (hb : 0 < b)

@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Thermodynamics.VanDerWaals
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.VanDerWaals
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Equation-of-state carrier class
@@ -55,6 +57,8 @@ The models describe homogeneous fluids with model-specific volume and dilution b
   `SecondVirialEOS.*`, `VanDerWaalsEOS.pressure_sub_secondVirial`) hold on their stated
   positivity, excluded-volume (`b < V`), or criticality hypotheses.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.EquationOfStateClass
 

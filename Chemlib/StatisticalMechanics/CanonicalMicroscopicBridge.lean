@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.CanonicalSystem
+module
+
+public import Chemlib.StatisticalMechanics.CanonicalSystem
 
 /-!
 # Finite canonical response from microscopic energies
@@ -13,6 +15,8 @@ import Chemlib.StatisticalMechanics.CanonicalSystem
 The energy levels and accessible states are fixed. Temperature is in energy units
 with the Boltzmann constant set to one. The heat capacity is a temperature derivative.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Dimensional laws for solids
@@ -21,6 +23,8 @@ scale absorbs the geometric factor into effective permittivity ε. Nucleation as
 interface and positive bulk driving magnitude. Free particles have parabolic dispersion with
 reduced Planck constant ℏ. Thermal wavelengths use the ordinary Planck constant.
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.DimensionalMaterials
 

@@ -3,11 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.LinearAlgebra.Matrix.Integer
-import Mathlib.Topology.Instances.RealVectorSpace
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.LinearAlgebra.Matrix.RowCol
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Matrix.Integer
+public import Mathlib.Topology.Instances.RealVectorSpace
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-! # Matrix alternatives over the reals and the integers
 
@@ -29,6 +32,8 @@ the rationals yields exact certificates on a prescribed support.
 - **Regime-independent results**: `farkas_eq` and `farkas_le` are exact alternatives for any real
   matrix, and `isClosed_nonnegImage` closes every finitely generated real cone.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.Farkas
 

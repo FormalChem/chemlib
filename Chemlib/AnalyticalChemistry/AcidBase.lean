@@ -3,17 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Chemlib.Kinetics.MassAction
-import Mathlib.Topology.Order.IntermediateValue
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-
+module
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Topology.Order.IntermediateValue
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 /-!
 # Monoprotic acid titration
 
@@ -52,9 +53,8 @@ compared with the analytical concentration.
   `henderson_hasselbalch` are independent of positivity of `Ca` and `Kw`.
 - **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
 -/
-
+@[expose] public section
 namespace Chemlib.AnalyticalChemistry.AcidBase
-
 noncomputable section
 
 section

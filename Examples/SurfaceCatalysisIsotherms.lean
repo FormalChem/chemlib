@@ -3,12 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Foundations.DimensionalLaws
+module
+
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Foundations.DimensionalLaws
 
 /-!
 # Pressure and coverage bounds for adsorption isotherms
 -/
+
+@[expose] public section
 
 namespace Examples.SurfaceCatalysisIsotherms
 open Chemlib.SurfaceAndCatalysis IsothermClass

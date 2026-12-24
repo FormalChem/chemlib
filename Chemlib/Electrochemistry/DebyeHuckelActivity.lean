@@ -3,19 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Order.Filter.AtTopBot.Field
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Topology.Order.OrderClosed
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Order.Filter.AtTopBot.Field
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Topology.Order.OrderClosed
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Chemlib.ComputationalChemistry.ImplicitSolvationContinuum
 /-!
 # Debye-Huckel activity coefficients and ionic strength
 
@@ -55,7 +55,7 @@ Phys. Z. 24 (1923), 185-206.
   `IsLinearizedSphericalPB` has nine fields for positive `eps` and `k`, the radial reduction,
   regularity of `u` and its derivative up to zero, the ODE and both boundary conditions.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.DebyeHuckelActivity
 
 noncomputable section

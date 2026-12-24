@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.SlaterDeterminant
-import Chemlib.QuantumChemistry.BrillouinTheorem
-import Chemlib.QuantumChemistry.GaussianIntegrals
-import Chemlib.QuantumChemistry.PerturbationSeries
+module
+
+public import Chemlib.QuantumChemistry.SlaterDeterminant
+public import Chemlib.QuantumChemistry.BrillouinTheorem
+public import Chemlib.QuantumChemistry.GaussianIntegrals
+public import Chemlib.QuantumChemistry.PerturbationSeries
 
 /-!
 # Finite spin-orbital electronic structure core
@@ -30,6 +32,8 @@ A real spin-orbital basis with an occupied/virtual partition.
   `reference_coordinates`, `occupied_rotation`, `gaussian_entries`,
   `canonical_corrections` and `twoOrbital`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.ElectronicStructureCore
 

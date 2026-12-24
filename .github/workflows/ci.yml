@@ -37,6 +37,7 @@ jobs:
             ${{ runner.os }}-${{ runner.arch }}-chemlib-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - run: python3 -B -m pip install pyyaml
       - run: lake build
+      - run: lake exe module-system
       - name: Profile changed Lean modules
         if: github.event_name == 'pull_request'
         env:

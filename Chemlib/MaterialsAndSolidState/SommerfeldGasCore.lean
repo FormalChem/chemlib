@@ -3,16 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.NumberTheory.ZetaValues
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.LHopital
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Three-dimensional Sommerfeld gas
 
@@ -42,7 +42,7 @@ is applied separately to the integral and its temperature derivative.
 
 Reference: Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.
 -/
-
+@[expose] public section
 noncomputable section
 open Real Filter Set MeasureTheory
 open scoped Topology

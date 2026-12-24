@@ -21,6 +21,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.SelectionRules}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.SelectionRules}
 \leanok
+\uses{Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy,Chemlib.Structure.PointGroupRepresentation}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M3-SelectionRules-v1.\par
 
@@ -60,7 +61,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.Structure.PointGroupRepresentation}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled}
 \noindent\textit{Primary literature:} Wilson, Decius and Cross, Molecular Vibrations (1955), Ch. 4.\par
 
@@ -100,7 +101,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling}
 \leanok
-\uses{Chemlib.SpectroscopyAndPhotochemistry.FranckCondon}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.SpectroscopyAndPhotochemistry.FranckCondon}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting}
 \noindent\textit{Primary literature:} Kasha, Energy Transfer Mechanisms and the Molecular Exciton Model for Molecular Aggregates (1963)\par
 
@@ -108,7 +109,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer}
 \leanok
-\uses{Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_scale}
 \noindent\textit{Primary literature:} Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Ch. 13\par
 
@@ -116,6 +117,6 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.PerturbationSeries,Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum,Chemlib.SpectroscopyAndPhotochemistry.StarkEffect}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.PerturbationSeries,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection,Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum,Chemlib.SpectroscopyAndPhotochemistry.StarkEffect}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.allowed_iff}
 \noindent\textit{Primary literature:} P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes and A. L. Schawlow, Microwave Spectroscopy (Dover, 1975)\par

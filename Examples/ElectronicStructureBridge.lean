@@ -3,14 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.All
-import Chemlib.QuantumChemistry.All
-import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
-import Chemlib.Electrochemistry.NernstEquation
+module
+
+public import Chemlib.Structure.All
+public import Chemlib.QuantumChemistry.All
+public import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+public import Chemlib.Electrochemistry.NernstEquation
 
 /-!
 # Examples of chirality, orbital coupling, dipole selection and the Nernst equation
 -/
+
+@[expose] public section
 
 namespace Examples.MolecularModels
 open Chemlib.Structure.MolecularCore Chemlib.Structure.TetrahedralChirality

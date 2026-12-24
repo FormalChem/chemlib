@@ -3,19 +3,21 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.JensenConvexity
-import Mathlib.Analysis.SpecialFunctions.Stirling
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Data.Nat.Choose.Basic
+module
+
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.JensenConvexity
+public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Data.Nat.Choose.Basic
 
 /-!
 # Flory–Huggins mixing free energy
@@ -52,6 +54,8 @@ unordered nearest-neighbor contacts under random mixing gives the enthalpy per s
   curvature sign with the spinodal parameter, and `lattice_contact_enthalpy_per_site` recovers
   the random-mixing enthalpy from the three contact energies.
 -/
+
+@[expose] public section
 
 namespace Chemlib.PolymerAndSoftMatter.FloryHuggins
 

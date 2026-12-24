@@ -24,7 +24,7 @@ CLASSES = {
     "LinearTransportLaw": "transport_modules",
     "ReversibleInterface": "reversible_modules",
 }
-# Scalar and coupled laws share one interface module and one coverage metric.
+# Scalar and coupled laws share both API modules and one coverage metric.
 FAMILY = {name: name for name in CLASSES}
 FAMILY["LinearFluxLaw"] = "LinearTransportLaw"
 MINIMUM = {
@@ -38,19 +38,22 @@ MINIMUM = {
 # documentation cannot swallow a closing delimiter.
 LEX = re.compile(r'/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.S)
 BLOCK = re.compile(r'/-|-/')
-IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta|private) +)*import[ \t]+([\w.']+)")
+IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta|private)[ \t]+)*import[ \t]+([\w.']+)")
 COMMAND = re.compile(
     r"(?m)^[ \t]*(?P<attrs>(?:@\[[^\]]*\]\s*)*)"
-    r"(?P<mods>(?:(?:noncomputable|private|protected|public|local|scoped|unsafe|partial)\s+)*)"
+    r"(?P<mods>(?:(?:noncomputable|private|protected|public|meta|local|scoped|unsafe|partial)\s+)*)"
     r"(?P<kind>section|namespace|end|variables?|instance|class|structure|"
     r"theorem|lemma|def|abbrev|example|opaque|axiom|inductive|open|export|"
-    r"attribute|macro_rules|syntax|elab|macro|initialize|set_option|import|#\w+)\b"
+    r"attribute|macro_rules|syntax|elab|macro|initialize|set_option|module|import|#\w+)\b"
 )
 BINDER = re.compile(r"[(\{]\s*([\w'\s]+?)\s*:\s*([^(){}]+)[)}]")
 CLASS_BINDER = re.compile(
-    r"\[\s*(?:(\w+'*)\s*:\s*)?(?:[\w']+\.)*("
+    r"(?<!\!)\[\s*(?:(\w+'*)\s*:\s*)?(?:[\w']+\.)*("
     + "|".join(FAMILY) + r")\b([^\]]*)\]"
 )
+REPRESENTATION = re.compile(r"\b(?:RepresentationTheory|PointGroupRepresentation|Representation)\b")
+MANIFOLD = re.compile(
+    r"\b(?:Manifold|IsManifold|ChartedSpace|ModelWithCorners|ContMDiff|MDifferentiable)\b")
 QUANTITY = re.compile(r"\bQuantity\b")
 TOOLS = re.compile(r"\b(?:dim_eq|positivity|chemlib_simp|UnitScale|toUnits)\b")
 SIMP = re.compile(r"@\[[^\]]*\bchemlib_simp\b")
@@ -168,6 +171,7 @@ def measure():
         "total_quantity_modules": 0, "domain_quantity_modules": 0,
         "domain_quantity_with_dim_tactic": 0, "chemlib_simp_modules": 0,
         "chemlib_simp_rules": 0, "dim_eq_modules": 0, "classes": {},
+        "representation_modules": 0, "manifold_modules": 0,
     }
     # An island has no direct consumer outside the barrels. Count imports
     # only when both endpoints are library sources, never facades or Mathlib.
@@ -187,8 +191,10 @@ def measure():
     generic = {cls: {} for cls in FAMILY}
     references, owners, domains = {}, {}, set()
     for module, code in sources.items():
-        metrics["bare_mathlib_tactic"] += len(re.findall(
-            r"(?m)^[ \t]*import[ \t]+Mathlib\.Tactic[ \t]*$", code))
+        metrics["bare_mathlib_tactic"] += IMPORT.findall(code).count("Mathlib.Tactic")
+        # Count a module once, whether it imports the theory or uses its API directly.
+        metrics["representation_modules"] += bool(REPRESENTATION.search(code))
+        metrics["manifold_modules"] += bool(MANIFOLD.search(code))
         has_premises = bare = quantity_tool = dim = False
         rules = 0
         references[module] = set()
@@ -217,7 +223,9 @@ def measure():
                                 {"R", "kB", "F", "NA"}.intersection(names.split())
                                 for names, typ in BINDER.findall(sig))
             if kind in ("theorem", "lemma", "def", "example", "instance", "abbrev"):
-                expression = text if kind in ("example", "instance") else text[len(text.split()[0]):]
+                expression = text
+                if kind not in ("example", "instance"):
+                    expression = text[len(text.split()[0]):]
                 references[module].update(WORDS.findall(expression))
                 dim |= bool(re.search(r"\bdim_eq\b", expression))
                 if kind in ("theorem", "lemma", "def"):
@@ -226,7 +234,9 @@ def measure():
         if module != PREMISES:
             metrics["import_premises"] += PREMISES in imports[module]
             metrics["signature_premises_modules"] += has_premises
-            metrics["bare_constants_without_premises"] += bare and not has_premises
+            # Meta tactics also use R and F as generic real parameters.
+            if not module.startswith("Chemlib.Meta."):
+                metrics["bare_constants_without_premises"] += bare and not has_premises
         if QUANTITY.search(IMPORT.sub("", code)):
             metrics["total_quantity_modules"] += 1
             parts = module.split(".")
@@ -253,16 +263,21 @@ def measure():
                 definitions[cls].update(definitions[name])
                 instances[cls].extend(instances[name])
                 generic[cls].update(generic[name])
-        facades = {m for m in sources
-                   if imports[m] & definitions[cls]
-                   and (m.endswith("Class") or m.endswith("System"))}
-        api_mods = definitions[cls] | facades
+        # The class can live in either half of a pair. Canonical uses System for carriers.
+        api_mods = definitions[cls].copy()
+        for owner in definitions[cls]:
+            stem = re.sub(r"(?:Class|Interface)$", "", owner)
+            for suffix in ("Class", "Interface", "System"):
+                partner = stem + suffix
+                if partner in sources and owner in imports[partner]:
+                    api_mods.add(partner)
+        # Some APIs use the class name itself as the namespace.
+        namespaces = {m.split(".")[-1] for m in api_mods} | set(members)
+        ns_alt = "|".join(map(re.escape, sorted(namespaces)))
+        opened = re.compile(rf"(?m)^\s*open\s+[^\n]*\b(?:{ns_alt})\b")
         consumers = set(instances[cls])
         for (owner, _), theorem in generic[cls].items():
-            ns_names = [re.escape(m.split(".")[-1]) for m in ({owner} | facades)]
-            ns_alt = "|".join(ns_names)
             qualified = re.compile(rf"\b(?:{ns_alt})\.{re.escape(theorem)}\b")
-            opened = re.compile(rf"(?m)^\s*open\s+[^\n]*\b(?:{ns_alt})\b")
             for module, names in references.items():
                 if theorem not in names or owner not in visible[module]:
                     continue
@@ -302,6 +317,8 @@ def markdown(metrics):
     print("| Metric | Count |\n|---|---:|")
     labels = {
         "non_barrel_modules": "Non-barrel modules",
+        "representation_modules": "Modules using representation theory",
+        "manifold_modules": "Modules using manifolds",
         "cross_domain_import_edges": "Direct cross-domain imports",
         "cross_domain_modules": "Modules participating in cross-domain imports",
         "modules_with_consumers": "Modules imported by non-barrel modules",
@@ -313,7 +330,9 @@ def markdown(metrics):
         "bare_constants_without_premises": "Bare constant modules without Premises signatures",
         "total_quantity_modules": "All Quantity modules",
         "domain_quantity_modules": "Domain Quantity modules",
-        "domain_quantity_with_dim_tactic": "Domain modules using Quantity and automation or units together",
+        "domain_quantity_with_dim_tactic": (
+            "Domain modules using Quantity and automation or units together"
+        ),
         "chemlib_simp_modules": "Modules declaring `chemlib_simp` rules",
         "chemlib_simp_rules": "`chemlib_simp` rules",
         "dim_eq_modules": "Modules invoking `dim_eq`",
@@ -324,7 +343,8 @@ def markdown(metrics):
     for key, value in metrics.items():
         if isinstance(value, int) and key not in CLASSES.values():
             print(f"| {labels[key]} | {value} |")
-    print("\n| Class | Importing or defining | Instances | Instance modules | Generic theorems | Domain consumers |")
+    print("\n| Class | Importing or defining | Instances | Instance modules | "
+          "Generic theorems | Domain consumers |")
     print("|---|---:|---:|---:|---:|---:|")
     for cls, row in metrics["classes"].items():
         print(f"| {cls} | " + " | ".join(map(str, row.values())) + " |")

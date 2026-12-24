@@ -3,19 +3,27 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Biochemistry.AllostericMWCModel
-import Chemlib.Biochemistry.DimensionalBiochemistry
-import Chemlib.Biochemistry.EnergyChargeCoupling
-import Chemlib.Biochemistry.HaldaneRelationReversibleKinetics
-import Chemlib.Biochemistry.NucleicAcidMelting
-import Chemlib.Biochemistry.PHRateProfile
-import Chemlib.Biochemistry.PathwayThermodynamicFeasibility
-import Chemlib.Biochemistry.ProteinChargeIsoelectricPoint
-import Chemlib.Biochemistry.ProteinLigandBindingAdair
-import Chemlib.Biochemistry.ProtonMotiveForce
-import Chemlib.Biochemistry.TwoStateProteinFolding
-import Chemlib.Biochemistry.WymanLinkage
-import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
+module
+
+public import Chemlib.Biochemistry.AllostericMWCModel
+public import Chemlib.Biochemistry.DegreeOfReductionBalance
+public import Chemlib.Biochemistry.DimensionalBiochemistry
+public import Chemlib.Biochemistry.EnergyChargeCoupling
+public import Chemlib.Biochemistry.EnzymeTemperatureOptimum
+public import Chemlib.Biochemistry.FBA
+public import Chemlib.Biochemistry.FluxCone
+public import Chemlib.Biochemistry.HaldaneRelationReversibleKinetics
+public import Chemlib.Biochemistry.KineticProofreading
+public import Chemlib.Biochemistry.MetabolicControlAnalysis
+public import Chemlib.Biochemistry.NucleicAcidMelting
+public import Chemlib.Biochemistry.PHRateProfile
+public import Chemlib.Biochemistry.PathwayThermodynamicFeasibility
+public import Chemlib.Biochemistry.ProteinChargeIsoelectricPoint
+public import Chemlib.Biochemistry.ProteinLigandBindingAdair
+public import Chemlib.Biochemistry.ProtonMotiveForce
+public import Chemlib.Biochemistry.TwoStateProteinFolding
+public import Chemlib.Biochemistry.WymanLinkage
+public import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
 
 /-!
 # Biochemistry barrel module

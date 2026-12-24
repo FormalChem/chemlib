@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
+module
+
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
 
 /-!
 # Simplification attributes and dimension equalities
@@ -18,6 +20,8 @@ import Chemlib.Meta.DimEq
 - **Regime-independent results**: Cancellation and scalar multiplication identities follow
   pointwise from rational arithmetic.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Meta.Attributes
 

@@ -3,9 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Tactic.Linarith
-
+module
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Tactic.Linarith
 /-!
 # The first law for closed-system processes
 
@@ -62,7 +62,7 @@ Reference: H. B. Callen, Thermodynamics and an Introduction to Thermostatistics,
   `workBy_append`, `cycle_heat_add_workOn` and `adiabatic_cycle_work_zero` use only
   `cycle_balance`, and `balance_return` does not use `accessible`.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.FirstLawCycle
 
 /-- Endpoint-indexed processes and their measured net transfers. -/

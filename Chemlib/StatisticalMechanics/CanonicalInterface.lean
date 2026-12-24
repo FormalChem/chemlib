@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 # Canonical observables and independent products
@@ -22,6 +24,8 @@ supplies the fluctuation and Helmholtz identities. Products share inverse temper
 Heat capacity and entropy are dimensionless. Physical free energy requires positive
 inverse temperature. Totalized division at zero has no thermodynamic interpretation.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.CanonicalSystem
 

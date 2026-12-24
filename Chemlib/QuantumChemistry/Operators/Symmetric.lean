@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.LinearPMap
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.Matrix.Hermitian
-import Chemlib.QuantumChemistry.SpinHalf
-import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+module
+
+public import Mathlib.Analysis.InnerProductSpace.LinearPMap
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.Matrix.Hermitian
+public import Chemlib.QuantumChemistry.SpinHalf
+public import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 
 /-!
 # Symmetric quantum observables
@@ -18,6 +20,8 @@ import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 Symmetry on the operator domain suffices for reality of expectations and orthogonality
 of different energy levels. It does not require a dense domain or imply self-adjointness.
 -/
+
+@[expose] public section
 
 noncomputable section
 

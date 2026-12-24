@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.Dynamics.OmegaLimit
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-
+module
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.Dynamics.OmegaLimit
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 /-!
 # Lyapunov functions and the LaSalle invariance principle
 
@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 Reference: J. P. LaSalle, *Some extensions of Liapunov's second method*,
 IRE Transactions on Circuit Theory 7 (1960), 520–527.
 -/
-
+@[expose] public section
 namespace Chemlib.Dynamics.LaSalle
 
 open Set Filter Topology

@@ -3,16 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.Marcus
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.Marcus
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Units
 /-!
 # Electrode interface kinetics from activation barriers
 
@@ -34,7 +35,7 @@ import Mathlib.Tactic.Ring
 - **Regime-independent results**: The Marcus ratio, quadratic remainder and Gaussian rate
   factorization are exact at every bias for the stated parameters.
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.InterfaceKinetics
 
 noncomputable section
@@ -256,6 +257,29 @@ theorem nernstSlope_mul_inverseThermalVoltage_at (s : ThermalState) (f : Faraday
     {n : ℝ} (hn : 0 < n) :
     NernstEquation.nernstSlope s.R s.T n f.F * inverseThermalVoltage n f.F s.R s.T = 1 :=
   nernstSlope_mul_inverseThermalVoltage hn f.F_pos s.R_pos s.T_pos
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Signed electrical work per mole of reaction at an applied overpotential. -/
+def biasWork (f : FaradayConstant) (n : ℝ) (η : Quantity ElectricPotential) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((n • (⟨f.F⟩ : Quantity MolarCharge)) * η)
+
+/-- Molar work uses the same charge scale as the electrochemical barrier difference. -/
+@[chemlib_simp] theorem biasWork_value (f : FaradayConstant) (n : ℝ)
+    (η : Quantity ElectricPotential) : (biasWork f n η).value = n * f.F * η.value := rfl
+
+/-- Even in the inverted regime, detailed balance fixes the direction of the net Marcus
+current. Global monotonicity of the two branches is unnecessary. -/
+theorem marcus_forward_dominates_iff (θ : ThermalState) (f : FaradayConstant)
+    {A n : ℝ} (hA : 0 < A) (hn : 0 < n) {lam : Quantity MolarEnergy} (hl : 0 < lam.value)
+    (η : Quantity ElectricPotential) :
+    Marcus.marcusRate A lam.value (θ.R * θ.T) (biasWork f n η).value <
+      Marcus.marcusRate A lam.value (θ.R * θ.T) (-(biasWork f n η).value) ↔ 0 < η := by
+  have hv := inverseThermalVoltage_pos hn f.F_pos θ.R_pos θ.T_pos
+  have hr := Marcus.marcusRate_pos hA hl (mul_pos θ.R_pos θ.T_pos) (biasWork f n η).value
+  rw [← one_lt_div hr, biasWork_value, marcus_electrochemical_ratio hl n f.F hA,
+    Real.one_lt_exp_iff, mul_pos_iff_of_pos_left hv, Quantity.pos_iff]
 
 end
 end Chemlib.Electrochemistry.InterfaceKinetics

@@ -3,14 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.PolymerAndSoftMatter.FloryHuggins
-import Chemlib.PolymerAndSoftMatter.OsmoticVirial
-import Chemlib.PolymerAndSoftMatter.FloryExponent
-import Chemlib.Thermodynamics.EquationOfStateClass
+module
+
+public import Chemlib.PolymerAndSoftMatter.FloryHuggins
+public import Chemlib.PolymerAndSoftMatter.OsmoticVirial
+public import Chemlib.PolymerAndSoftMatter.FloryExponent
+public import Chemlib.Thermodynamics.EquationOfStateClass
 
 /-!
 # Osmotic pressure and coil swelling in a good solvent
 -/
+
+@[expose] public section
 
 namespace Examples.NonIdealPolymerWorkflow
 open Chemlib.PolymerAndSoftMatter OsmoticVirial FloryHuggins

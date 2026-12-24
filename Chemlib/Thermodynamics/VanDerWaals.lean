@@ -3,17 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 /-!
 # Van der Waals equation, critical point and corresponding states
 
@@ -70,7 +72,7 @@ Any carrier matching the pressure and gas constant at criticality inherits the c
   non-positive `T`); `reducedVolume_gt_third` requires only `0 < b` and `b < V`;
   the reduced pressure laws and the subcritical slope require positive absolute temperatures.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.VanDerWaals
 
 open Set
@@ -359,6 +361,38 @@ theorem critical_compressibility_of_eos {α : Type*} [EquationOfState α] (m : �
     (hr : EquationOfState.gasConstant m = R) :
     compressibilityFactor m T V = 3 / 8 := by
   rw [compressibilityFactor, hp, hr, critical_compressibility M hc]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Attractive contribution to the molar internal energy. -/
+def attractionEnergy (a : Quantity (Pressure + 2 • MolarVolume)) (v : Quantity MolarVolume) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (-a / v)
+
+/-- The attraction parameter is specified in pressure times squared molar volume. -/
+@[chemlib_simp] theorem attractionEnergy_value (a : Quantity (Pressure + 2 • MolarVolume))
+    (v : Quantity MolarVolume) : (attractionEnergy a v).value = vdwInternalEnergy a.value v.value :=
+  rfl
+
+/-- Adding an arbitrary temperature-only Helmholtz contribution preserves the pressure. -/
+theorem pressure_with_thermal_term (θ : ThermalState) (g : ℝ → ℝ) (hb : 0 < b) (hv : b < V) :
+    HasDerivAt (fun v => helmholtzFreeEnergy a b θ.R θ.T v + g θ.T)
+      (-pressure a b θ.R θ.T V) V :=
+  (helmholtzFreeEnergy_hasDerivAt_volume hb hv).add_const _
+
+/-- A differentiable temperature-only Helmholtz term contributes minus its derivative
+to entropy and g minus T g' to the molar internal energy. -/
+theorem caloric_correction (θ : ThermalState) {g : ℝ → ℝ} {dg : ℝ}
+    (hg : HasDerivAt g dg θ.T) (hb : 0 < b) (hv : b < V) :
+    HasDerivAt (fun t => helmholtzFreeEnergy a b θ.R t V + g t)
+        (-(vdwEntropy b θ.R V - dg)) θ.T ∧
+      helmholtzFreeEnergy a b θ.R θ.T V + g θ.T + θ.T * (vdwEntropy b θ.R V - dg) =
+        vdwInternalEnergy a V + (g θ.T - θ.T * dg) := by
+  constructor
+  · rw [neg_sub, sub_eq_add_neg, add_comm dg]
+    exact (helmholtzFreeEnergy_hasDerivAt_temp hb hv).add hg
+  · rw [← helmholtz_legendre_internalEnergy (R := θ.R) (T := θ.T) hb hv]
+    ring
 
 end
 

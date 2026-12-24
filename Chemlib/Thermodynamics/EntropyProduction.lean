@@ -3,20 +3,22 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.DimEq
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.FDeriv.Bilinear
-import Mathlib.Analysis.Convex.Function
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Symmetric
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
-import Mathlib.Tactic.LinearCombination
-import Chemlib.Thermodynamics.ClausiusInequality
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.DimEq
+public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+public import Mathlib.Tactic.LinearCombination
+public import Chemlib.Thermodynamics.ClausiusInequality
 
 /-!
 # Local entropy production and the minimum entropy production principle
@@ -32,6 +34,8 @@ minimization. Relaxation uses a positive-definite mobility on the free channels.
 The one-dimensional field has fixed endpoint data and a constant positive
 transport coefficient in the linear regime.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.EntropyProduction
 

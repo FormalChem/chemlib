@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Ring
 
 /-!
 # Activated rates at fixed prefactor and barrier
@@ -19,6 +21,8 @@ import Mathlib.Tactic.Ring
 - **Barrier**: The effective barrier is constant and may have either sign.
 - **Scope**: The law describes a single branch and excludes temperature-dependent prefactors.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.ActivatedRateClass
 

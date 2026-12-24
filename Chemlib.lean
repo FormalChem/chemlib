@@ -3,29 +3,31 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.AnalyticalChemistry.All
-import Chemlib.Biochemistry.All
-import Chemlib.Bridges.All
-import Chemlib.ChemicalEngineering.All
-import Chemlib.Composition.All
-import Chemlib.ComputationalChemistry.All
-import Chemlib.Dynamics.All
-import Chemlib.Electrochemistry.All
-import Chemlib.EnvironmentalAndGeochemistry.All
-import Chemlib.Foundations.All
-import Chemlib.Foundations.DimensionalLaws
-import Chemlib.Kinetics.All
-import Chemlib.MaterialsAndSolidState.All
-import Chemlib.Meta.All
-import Chemlib.NuclearAndRadiochemistry.All
-import Chemlib.OrganicAndInorganic.All
-import Chemlib.PolymerAndSoftMatter.All
-import Chemlib.QuantumChemistry.All
-import Chemlib.SpectroscopyAndPhotochemistry.All
-import Chemlib.StatisticalMechanics.All
-import Chemlib.Structure.All
-import Chemlib.SurfaceAndCatalysis.All
-import Chemlib.Thermodynamics.All
+module
+
+public import Chemlib.AnalyticalChemistry.All
+public import Chemlib.Biochemistry.All
+public import Chemlib.Bridges.All
+public import Chemlib.ChemicalEngineering.All
+public import Chemlib.Composition.All
+public import Chemlib.ComputationalChemistry.All
+public import Chemlib.Dynamics.All
+public import Chemlib.Electrochemistry.All
+public import Chemlib.EnvironmentalAndGeochemistry.All
+public import Chemlib.Foundations.All
+public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Kinetics.All
+public import Chemlib.MaterialsAndSolidState.All
+public import Chemlib.Meta.All
+public import Chemlib.NuclearAndRadiochemistry.All
+public import Chemlib.OrganicAndInorganic.All
+public import Chemlib.PolymerAndSoftMatter.All
+public import Chemlib.QuantumChemistry.All
+public import Chemlib.SpectroscopyAndPhotochemistry.All
+public import Chemlib.StatisticalMechanics.All
+public import Chemlib.Structure.All
+public import Chemlib.SurfaceAndCatalysis.All
+public import Chemlib.Thermodynamics.All
 
 /-!
 # Chemlib root facade

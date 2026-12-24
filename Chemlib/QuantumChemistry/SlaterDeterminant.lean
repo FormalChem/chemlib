@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.DeterminantExpansion
-import Chemlib.QuantumChemistry.SpinHalf
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
+module
+
+public import Chemlib.QuantumChemistry.DeterminantExpansion
+public import Chemlib.QuantumChemistry.SpinHalf
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!
 # Finite Slater states
@@ -26,6 +28,8 @@ number the fermionic sector is the corresponding exterior power.
 A single exterior product represents a fermionic state in a finite orthonormal basis.
 Orthonormal occupied orbitals give a normalized state.
 -/
+
+@[expose] public section
 
 namespace Chemlib.QuantumChemistry.SlaterDeterminant
 

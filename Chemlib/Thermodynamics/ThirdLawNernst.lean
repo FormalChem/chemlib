@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.HeatCapacityRelations
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Topology.Order.LiminfLimsup
+module
+
+public import Chemlib.Thermodynamics.HeatCapacityRelations
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Topology.Order.LiminfLimsup
 
 /-!
 # Nernst's heat theorem and reversible cooling
@@ -23,6 +25,8 @@ overlapping entropy ranges. Continuity then supplies the starting temperature.
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Chapter 11.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.ThirdLawNernst
 

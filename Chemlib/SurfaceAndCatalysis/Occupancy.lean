@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Data.Fintype.BigOperators
-import Chemlib.SurfaceAndCatalysis.Simplex
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Data.Fintype.BigOperators
+public import Chemlib.SurfaceAndCatalysis.Simplex
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 /-!
 # Equilibrium occupancy of a shared population of sites
 
@@ -32,7 +32,7 @@ and hence every coverage. The resulting fractions also satisfy the original bala
 - **Regime-independent results**: The one- and two-species formulas agree algebraically with
   the Langmuir and competitive Langmuir isotherms without positivity assumptions.
 -/
-
+@[expose] public section
 namespace Chemlib.SurfaceAndCatalysis.Occupancy
 
 noncomputable section

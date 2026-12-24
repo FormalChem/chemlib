@@ -3,12 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Mathlib.Analysis.Calculus.LHopital
-import Mathlib.Analysis.SpecialFunctions.Artanh
-import Chemlib.StatisticalMechanics.IsingChain
-
+module
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Analysis.SpecialFunctions.Artanh
+public import Chemlib.StatisticalMechanics.IsingChain
 /-!
 # Bragg–Williams / Weiss mean-field magnetization
 
@@ -41,9 +42,8 @@ of the positive ordered branch. The cubic limit (x - tanh x) / x³ → 1/3 fixes
 the order-parameter and critical-isotherm amplitudes. Inverting the local
 field–magnetization relation gives both susceptibility amplitudes.
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.MeanFieldMagnetization
-
 noncomputable section
 open Set Filter Topology Real
 
@@ -361,7 +361,7 @@ private theorem root_spec {t : ℝ} (ht : t ∈ Ioo 0 1) :
   simpa only [root, dite_eq_left ht] using (root_exists ht).choose_spec
 
 /-- Positive spontaneous magnetization as a function of reduced temperature t = T / Tc. -/
-def spontaneous (t : ℝ) := tanh (root t)
+@[no_expose] def spontaneous (t : ℝ) := tanh (root t)
 theorem spontaneous_mem {t : ℝ} (ht : t ∈ Ioo 0 1) : spontaneous t ∈ Ioo 0 1 :=
   ⟨tanh_pos (root_spec ht).1, tanh_lt_one _⟩
 private theorem spontaneous_eq {t : ℝ} (ht : t ∈ Ioo 0 1) :
@@ -641,7 +641,7 @@ private theorem critical_root_spec {u : ℝ} (hu : 0 < u) :
   simpa only [criticalRoot, dite_eq_left hu] using (critical_root_exists hu).choose_spec
 
 /-- Critical-isotherm magnetization at reduced field u = h / (k Tc), for u > 0. -/
-def criticalMagnetization (u : ℝ) := tanh (criticalRoot u)
+@[no_expose] def criticalMagnetization (u : ℝ) := tanh (criticalRoot u)
 
 /-- The positive-field solution at criticality is unique, including among signed m. -/
 theorem critical_isotherm_solution {u : ℝ} (hu : 0 < u) (m : ℝ) :

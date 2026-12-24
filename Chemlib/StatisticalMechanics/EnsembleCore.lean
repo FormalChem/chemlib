@@ -3,20 +3,20 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Meta.SimpSets
-import Mathlib.Topology.Algebra.InfiniteSum.Ring
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-
+module
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Topology.Algebra.InfiniteSum.Ring
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
 /-!
 # Discrete canonical ensembles
 
@@ -37,7 +37,7 @@ Summability supplies canonical observables at fixed β. Physical free energy use
   Lean evaluates `1 / 0` and hence `freeEnergy` to zero, with no thermodynamic interpretation.
 - **Regime-independent results**: A common energy shift preserves probabilities and variance.
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.EnsembleCore
 
 noncomputable section
@@ -392,7 +392,7 @@ private theorem oscillator_moment (hβε : 0 < β * ε) (k : ℕ) :
   ring
 
 /-- Oscillator levels measured from the ground state, with positive reduced spacing. -/
-def ofHarmonicOscillator (hβε : 0 < β * ε) : SummableEnsemble ℕ β where
+@[no_expose] def ofHarmonicOscillator (hβε : 0 < β * ε) : SummableEnsemble ℕ β where
   energy n := ε * n
   nonempty := inferInstance
   summable_weight := (excitation_hasSum hβε).summable.congr fun n =>

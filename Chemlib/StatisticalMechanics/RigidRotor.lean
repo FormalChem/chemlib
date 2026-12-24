@@ -3,11 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.Equipartition
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.Analysis.Calculus.Deriv.Basic
+module
+
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Rigid rotor partition function, symmetry number and rotational heat capacity
@@ -29,6 +33,8 @@ constant and is positive, and the classical two-degree-of-freedom energy matches
 value. Centrifugal distortion, internal rotation and nuclear-spin statistics lie outside these
 statements.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.RigidRotor
 
@@ -532,6 +538,23 @@ theorem rotClassicalHeatCapacity_eq {R sigma theta T : ℝ} (hR : 0 < R) (hs : 0
   apply HasDerivAt.deriv
   apply (hasDerivAt_id T).congr_of_eventuallyEq
   filter_upwards [lt_mem_nhds hT] with s hs' using classical_energy hs ht hs'
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Quantum molar rotational heat capacity from the variance in temperature units. -/
+def rotorHeatCapacity (s : ThermalState) (θ : PositiveTemperature) : Quantity MolarEntropy :=
+  let variance : Quantity (2 • base .temperature) := ⟨rotEnergyVariance θ.T s.T⟩
+  let temp : Quantity (base .temperature) := ⟨s.T⟩
+  Quantity.cast (by dim_eq) ((⟨s.R⟩ : Quantity MolarEntropy) * (variance / temp.pow 2))
+
+/-- The reduced heat capacity is converted to molar units with R. -/
+@[chemlib_simp] theorem rotorHeatCapacity_value (s : ThermalState) (θ : PositiveTemperature) :
+    (rotorHeatCapacity s θ).value = s.R * rotHeatCapacityOverR θ.T s.T := rfl
+
+/-- The quantum rotational contribution is positive at every positive temperature. -/
+theorem rotorHeatCapacity_pos (s : ThermalState) (θ : PositiveTemperature) :
+    0 < rotorHeatCapacity s θ :=
+  mul_pos s.R_pos (rotHeatCapacityOverR_pos θ.T_pos s.T_pos)
 
 end
 end Chemlib.StatisticalMechanics.RigidRotor

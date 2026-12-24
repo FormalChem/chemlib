@@ -3,14 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
-import Chemlib.Dynamics.Flow
-import Mathlib.Probability.Moments.Variance
-import Mathlib.NumberTheory.ZetaValues
-import Mathlib.Analysis.Normed.Group.Tannery
-
+module
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
+public import Chemlib.Dynamics.Flow
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Analysis.Normed.Group.Tannery
 /-!
 # Free-draining Rouse dynamics
 
@@ -50,9 +51,8 @@ M. Rubinstein and R. H. Colby, Polymer Physics, chapter 8.
   `inverse_spectrum_limit`, `viscosity_per_bead_limit`, `discrete_terminal_moduli` and
   `continuum_dynamic_moduli`.
 -/
-
+@[expose] public section
 namespace Chemlib.PolymerAndSoftMatter.RouseDynamics
-
 open Real Filter Set MeasureTheory Matrix
 open scoped Topology BigOperators
 noncomputable section

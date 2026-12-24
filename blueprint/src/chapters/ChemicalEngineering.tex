@@ -13,7 +13,7 @@
 \label{Chemlib.ChemicalEngineering.Reactors}
 \lean{Chemlib.ChemicalEngineering.Reactors}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.ReversibleInterface}
 \proves{Chemlib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR}
 \noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.ChemicalEngineering.Transport}
 \lean{Chemlib.ChemicalEngineering.Transport}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.ChemicalEngineering.DimensionalTransport,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
 \proves{Chemlib.ChemicalEngineering.Transport.etaSphere_eq_frac}
 \noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
 \lean{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportInterface,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
 \proves{Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean}
 \noindent\textit{Primary literature:} Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Ch. 11.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.ChemicalEngineering.FickDiffusion}
 \lean{Chemlib.ChemicalEngineering.FickDiffusion}
 \leanok
-\uses{Chemlib.ChemicalEngineering.Transport,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential}
+\uses{Chemlib.ChemicalEngineering.DimensionalTransport,Chemlib.ChemicalEngineering.Transport,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential}
 \proves{Chemlib.ChemicalEngineering.FickDiffusion.concentration_eq_affine}
 \noindent\textit{Primary literature:} Cussler, Diffusion: Mass Transfer in Fluid Systems, 3rd ed. (2009), Ch. 2.\par
 

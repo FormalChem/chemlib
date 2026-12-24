@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.MolecularGraph
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Combinatorics.SimpleGraph.Operations
+module
+
+public import Chemlib.Structure.MolecularGraph
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Combinatorics.SimpleGraph.Operations
 
 /-! # Degree sequences of finite simple graphs
 
@@ -28,6 +30,8 @@ The edge changes below rule out a deficit at that maximum.
 - **Regime-independent results**: The degree sum counts each edge twice regardless of order or
   valence limit.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.DegreeSequences
 

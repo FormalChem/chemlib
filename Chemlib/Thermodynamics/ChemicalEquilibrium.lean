@@ -3,10 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.ChemicalEquilibriumCore
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Calculus.Darboux
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.ChemicalEquilibriumCore
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Calculus.Darboux
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Chemical equilibrium: reaction Gibbs energy, equilibrium constant, and Gibbs minimization
@@ -54,6 +58,8 @@ differentiable convex excess Gibbs energy on the full positive-inventory interva
   and `standardReactionGibbs_eq_neg_RT_mul_log_K` are algebraic identities for positive
   activities, and `gibbs_second_deriv_nonneg` records convexity in the extent.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.ChemicalEquilibrium
 
@@ -607,6 +613,27 @@ theorem stationary_iff_mass_action_at (s : ThermalState) (n0 ν μ0 : ι → ℝ
       reactionQuotient (moleFraction n0 ν ξ) ν =
         equilibriumConstant (standardReactionGibbs ν μ0) s.R s.T :=
   (extent_mass_action n0 ν μ0 s.R_pos s.T_pos hm hN).2.1
+
+open Chemlib.Foundations Stoichiometry
+
+/-- A conserved species weight is unchanged by any simultaneous reaction extents. -/
+theorem networkMoles_conserved {M : Type*} {m : ℕ} [StoichiometricSystem M ι (Fin m)]
+    (model : M) (n₀ w : ι → ℝ) (ξ : Fin m → ℝ)
+    (hw : w ∈ conservationSubspace (castReal (StoichiometricSystem.ν model))) :
+    dotProduct w (fun i =>
+      networkMoles n₀ (castReal (StoichiometricSystem.ν model)) i ξ) = dotProduct w n₀ := by
+  have h := StoichiometricSystem.conserved model hw ξ
+  rw [StoichiometricSystem.balance] at h
+  change dotProduct w (n₀ + (castReal (StoichiometricSystem.ν model)).mulVec ξ) = _
+  rw [dotProduct_add, h, add_zero]
+
+open Units
+
+omit [Fintype ι] in
+/-- Extent adds an amount to the initial inventory, with dimensionless signed counts. -/
+@[chemlib_simp] theorem moles_value (n₀ : ι → Quantity (base .amount)) (ν : ι → ℝ)
+    (i : ι) (ξ : Quantity (base .amount)) :
+    (n₀ i + ν i • ξ).value = moles (fun j => (n₀ j).value) ν i ξ.value := rfl
 
 end
 

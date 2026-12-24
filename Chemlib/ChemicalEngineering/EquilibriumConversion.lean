@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.LegendreStability
-import Chemlib.ChemicalEngineering.Reactors
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.LegendreStability
+public import Chemlib.ChemicalEngineering.Reactors
 
 /-!
 # Equilibrium conversion of an ideal reversible isomerization
@@ -27,6 +29,8 @@ The divergence results concern limits from below equilibrium. A continuous rate
 with a square-root zero illustrates the need for a kinetic hypothesis in
 the plug-flow divergence claim.
 -/
+
+@[expose] public section
 
 namespace Chemlib.ChemicalEngineering.EquilibriumConversion
 

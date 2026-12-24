@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Electrochemistry.DimensionalElectrochemistry
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Electrochemistry.DimensionalElectrochemistry
 
 /-!
 # Nernst potentials in coherent units
@@ -16,6 +18,8 @@ The reaction quotient is positive and dimensionless. A concentration ratio repre
 an activity ratio only when the chosen chemical model justifies that substitution.
 The electron count is a positive scalar and the potential uses the reduction convention.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.NernstQuantityBridge
 

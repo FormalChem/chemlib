@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Dimensional laws for nuclear systems
@@ -20,6 +22,8 @@ A constant decay rate describes independent nuclei with positive population. Res
 vacuum speed of light c. Optical depth assumes a homogeneous absorber and a narrow beam with no
 buildup.
 -/
+
+@[expose] public section
 
 namespace Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
 

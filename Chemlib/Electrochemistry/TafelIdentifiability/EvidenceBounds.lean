@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
-import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
-import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
-import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
-import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
+module
+
+public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 
 /-!
 # Bounds on observable Tafel slopes and reaction orders
@@ -28,6 +30,8 @@ import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
   and `vhIrrev2_alpha_strict_bounds` enforce the stated envelopes at every overpotential once
   their positivity and barrier hypotheses hold.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds
 

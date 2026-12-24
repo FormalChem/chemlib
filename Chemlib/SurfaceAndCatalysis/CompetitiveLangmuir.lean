@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Competitive Langmuir adsorption and separation selectivity
@@ -37,6 +39,8 @@ identical sites. It excludes lateral interactions, adsorbate ordering and multis
 - **Regime-independent results**: For nonzero common denominator and `K2 * p2 ≠ 0`, the ratio
   of coverages is `K1 * p1 / (K2 * p2)` independently of the vacancy fraction.
 -/
+
+@[expose] public section
 
 namespace Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 

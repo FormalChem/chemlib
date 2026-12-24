@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.Flow
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import Chemlib.Dynamics.Flow
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Finite-dimensional constant-coefficient linear systems
@@ -35,6 +37,8 @@ imaginary axis a Jordan chain of length two already gives an unbounded orbit.
   `segment_eq_exponential`, `lyapunovStable_iff_bounded`, `lyapunovStable_iff_spectrum`,
   `unstable_iff_spectrum` and `asymptoticallyStable_iff_spectrum`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Dynamics.LinearSystems
 

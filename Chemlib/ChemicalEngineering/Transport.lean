@@ -3,13 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.Calculus.LHopital
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-
+module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Internal effectiveness factors for porous catalysts
 
@@ -34,9 +38,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
   modulus. For each boundary value problem the unique profile (in the sphere, the reduced
   profile) gives the corresponding effectiveness factor by volume averaging.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.Transport
-
 open Filter Set Topology
 noncomputable section
 
@@ -579,5 +582,51 @@ theorem etaSlab_arrhenius_pos (state : Chemlib.Foundations.Premises.ThermalState
     {A D L : ℝ} (Ea : ℝ) (hA : 0 < A) (hD : 0 < D) (hL : 0 < L) :
     0 < etaSlab (L * Real.sqrt (A * Real.exp (-Ea / (state.R * state.T)) / D)) :=
   etaSlab_pos (mul_pos hL (Real.sqrt_pos.mpr (div_pos (mul_pos hA (Real.exp_pos _)) hD)))
+
+open Chemlib.Foundations.Units DimensionalTransport
+
+/-- Slab consumption per exposed area, corrected for internal diffusion. -/
+noncomputable def slabUptake (D : Quantity Diffusivity) (k : Quantity Frequency)
+    (L : Quantity (base .length)) (cs : Quantity Concentration) : Quantity MolarFlux :=
+  etaSlab (L.value * Real.sqrt (k.value / D.value)) •
+    Quantity.cast (by dim_eq) (L * (k * cs))
+
+/-- The effectiveness theorem identifies the uptake with the integrated reaction rate. -/
+theorem slabUptake_eq_integral {D : Quantity Diffusivity} {k : Quantity Frequency}
+    {L : Quantity (base .length)} {cs : Quantity Concentration} {c : ℝ → ℝ}
+    (h : IsSlabReactionDiffusion D.value k.value L.value cs.value c) :
+    (slabUptake D k L cs).value = ∫ x in (0 : ℝ)..L.value, k.value * c x := by
+  rw [slabUptake, Quantity.smul_value, Quantity.cast_value, Quantity.mul_value,
+    Quantity.mul_value, ← slabEffectiveness_eq_etaSlab h]
+  have := h.L_pos
+  have := h.k_pos
+  have := h.cs_pos
+  field_simp
+
+open Chemlib.Foundations
+
+/-- Slab uptake per area vanishes in the absence of surface reactant. -/
+@[chemlib_simp] theorem slabUptake_zero (D : Quantity Diffusivity) (k : Quantity Frequency)
+    (L : Quantity (base .length)) : (slabUptake D k L 0).value = 0 := by
+  rw [slabUptake, Quantity.smul_value, Quantity.cast_value, Quantity.mul_value,
+    Quantity.mul_value, Quantity.zero_value, mul_zero, mul_zero, mul_zero]
+
+/-- At the slab face the imposed concentration is recovered exactly. -/
+@[chemlib_simp] theorem slabConcentrationProfile_face (D k L cs : ℝ) :
+    slabConcentrationProfile D k L cs L = cs := by
+  exact mul_div_cancel_right₀ _ (Real.cosh_pos _).ne'
+
+/-- Balancing a linear external film against internal uptake determines the surface level. -/
+theorem film_slab_balance {M : Type*} [LinearTransportLaw M] (m : M)
+    (D : Quantity Diffusivity) (k : Quantity Frequency) (L : Quantity (base .length))
+    (cb cs : Quantity Concentration)
+    (h : LinearTransportLaw.J m (cb.value - cs.value) = (slabUptake D k L cs).value) :
+    LinearTransportLaw.J m cb.value =
+      (LinearTransportLaw.L m + etaSlab (L.value * Real.sqrt (k.value / D.value)) *
+        L.value * k.value) * cs.value := by
+  rw [sub_eq_add_neg, LinearTransportLaw.flux_add, LinearTransportLaw.flux_neg,
+    LinearTransportLaw.linear m cs.value, slabUptake, Quantity.smul_value,
+    Quantity.cast_value, Quantity.mul_value, Quantity.mul_value] at h
+  linear_combination h
 
 end Chemlib.ChemicalEngineering.Transport

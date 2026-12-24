@@ -3,13 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.ChemicalPotential
-
-/-!
-# Bubble and dew points of ideal mixtures
+module
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.ChemicalPotential
+/-! # Bubble and dew points of ideal mixtures
 At a given temperature each pure liquid fixes its saturation pressure. The
 liquid uses the pure-component (Raoult) activity convention. Partial pressures
 obey Dalton's law. Temperature comparisons concern existing roots at the same
@@ -32,6 +31,7 @@ Reference: Seader, Henley and Roper, Separation Process Principles, Ch. 4.
 - **Regime-independent results**: Summing component pressures is linear in the liquid fractions
   whenever the component pressures obey Raoult's law.
 -/
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.BubbleDewPoint
 
 open Chemlib.Thermodynamics

@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Mathlib.Analysis.Convex.Approximation
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Mathlib.Analysis.Convex.Approximation
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Legendre transforms and thermodynamic stability
@@ -37,6 +39,8 @@ import Mathlib.Tactic.Ring
   the finiteness hypothesis that the fixed temperature `T` lies in `temperatureDomain U domS v`
   for every spectator point `v ∈ domVn`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.LegendreStability
 

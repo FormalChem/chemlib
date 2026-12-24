@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.MassAction
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-
+module
+public import Chemlib.Kinetics.MassAction
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Forward solutions, continuation and stability of flows
 
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 - **Regime-independent results**: The half-line solution characterization uses only derivatives on
   the time domain.
 -/
-
+@[expose] public section
 namespace Chemlib.Dynamics
 
 open Chemlib.Kinetics

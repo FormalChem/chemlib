@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Composition.PetriNet
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import Chemlib.Composition.PetriNet
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # State equation and T-invariants of a Petri net
@@ -32,6 +34,8 @@ Proceedings of the IEEE 77 (1989), 541–580.
 - **Regime-independent results**: `stateEquation` and `cycle_isTInvariant` link firing sequences to
   the incidence matrix, and `isTSemiflow_iff_nonempty_cycle` turns semiflows into nonempty cycles.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Composition.TInvariants
 

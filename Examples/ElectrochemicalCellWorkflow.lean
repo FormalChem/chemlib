@@ -3,13 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.DimensionalLaws
-import Chemlib.Electrochemistry.TafelKinetics
-import Chemlib.Electrochemistry.NernstEquation
+module
+
+public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Electrochemistry.TafelKinetics
+public import Chemlib.Electrochemistry.NernstEquation
 
 /-!
 # From open-circuit voltage to an anodic Tafel decade
 -/
+
+@[expose] public section
 
 namespace Examples.ElectrochemicalCellWorkflow
 open Chemlib.Foundations.Premises Chemlib.Foundations.Units Chemlib.Foundations.DimensionalLaws
@@ -20,7 +24,8 @@ noncomputable section
 variable (s : ThermalState) (f : FaradayConstant)
 
 /-- One-electron equilibrium potential for a given reaction quotient. -/
-def equilibrium (E₀ : Quantity ElectricPotential) (Q : ℝ) (hQ : 0 < Q) : Quantity ElectricPotential :=
+def equilibrium (E₀ : Quantity ElectricPotential) (Q : ℝ) (hQ : 0 < Q) :
+    Quantity ElectricPotential :=
   let cell : NernstEquation.ModelAssumptions := ⟨s, f, E₀.value, 1, one_pos, Q, hQ⟩
   ⟨nernst cell.E0 cell.R cell.T cell.n cell.F cell.Q⟩
 

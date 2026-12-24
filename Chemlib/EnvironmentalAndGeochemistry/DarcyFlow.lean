@@ -3,8 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.ChemicalEngineering.HagenPoiseuille
-import Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
+module
+
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.HagenPoiseuille
+public import Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
 
 /-!
 # Darcy's law and one-dimensional groundwater flow
@@ -54,6 +57,8 @@ medium property.
   `seepageVelocity_eq_discharge_mul_inv_porosity`, `seepageVelocity_gt_discharge`,
   `seriesDischarge_eq`, `parallelDischarge_eq` and `parallelConductivity_gt_seriesConductivity`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 
@@ -364,6 +369,41 @@ theorem pressureDrivenSeepage_gt_discharge (θ : Quantity Dimensionless)
     (pressureDrivenFlux_pos bath K inlet outlet γ L hK hp hγ hL) hθ hpor
 
 end PressureDrivenFlow
+
+open Chemlib.Foundations.Units
+
+/-- The head loss needed to sustain a prescribed specific discharge. -/
+def requiredHead (K q : Quantity Velocity) (d : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq) (q * d / K)
+
+/-- The dimensional head loss agrees with the layer resistance formula. -/
+@[chemlib_simp] theorem requiredHead_value (K q : Quantity Velocity)
+    (d : Quantity (base .length)) :
+    (requiredHead K q d).value = headDrop K.value d.value q.value := rfl
+
+/-- Applying the required head restores the prescribed discharge at any outlet head. -/
+theorem columnDischarge_requiredHead {K : Quantity Velocity} (q : Quantity Velocity)
+    {d : Quantity (base .length)} (hK : K.value ≠ 0) (hd : d.value ≠ 0) (outlet : ℝ) :
+    columnDischarge K.value (outlet + (requiredHead K q d).value) outlet d.value = q.value := by
+  rw [columnDischarge, add_sub_cancel_left, requiredHead_value, headDrop]
+  field_simp
+
+open Chemlib.Foundations
+
+/-- Equal heads produce no discharge. -/
+@[chemlib_simp] theorem columnDischarge_self (K h L : ℝ) : columnDischarge K h h L = 0 := by
+  simp [columnDischarge]
+
+/-- No throughflow requires no hydraulic head drop. -/
+@[chemlib_simp] theorem headDrop_zero (K d : ℝ) : headDrop K d 0 = 0 := by simp [headDrop]
+
+/-- A passive channel with the column conductance dissipates hydraulic head. -/
+theorem column_dissipation {M : Type*} [LinearTransportLaw M] (m : M)
+    {K L : ℝ} (h : LinearTransportLaw.L m = K / L) (a b : ℝ) :
+    0 ≤ (a - b) * columnDischarge K a b L := by
+  have hp := LinearTransportLaw.dissipation_nonneg m (a - b)
+  rwa [LinearTransportLaw.linear, h, div_mul_eq_mul_div, ← columnDischarge] at hp
 
 end
 

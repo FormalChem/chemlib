@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-! # Forward invariance and the positive tangent cone
 
@@ -26,6 +28,8 @@ uses nonnegative dilations of displacements from the base point.
 - **Regime-independent results**: The tangent condition for a confined differentiable curve
   follows from its one-sided difference quotients.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Dynamics.NagumoTangency
 

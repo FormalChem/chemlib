@@ -3,16 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Topology.ContinuousMap.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Convert
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.ContinuousMap.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Convert
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 /-!
 # Clausius inequality
 
@@ -68,7 +68,7 @@ finite operations with the same endpoints, tested against every continuous weigh
   `finite_isolated_entropy_nondecreasing`, and `finite_isolated_entropy_eq_iff_reversible` hold
   without continuous `HeatPath` or quasi-static limit assumptions.
 -/
-
+@[expose] public section
 namespace Chemlib.Thermodynamics.ClausiusInequality
 
 open Filter MeasureTheory

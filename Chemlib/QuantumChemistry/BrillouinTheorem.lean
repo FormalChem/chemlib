@@ -3,10 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.SlaterDeterminant
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-
+module
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Chemlib.QuantumChemistry.SlaterDeterminant
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Brillouin theorem for the Hartree-Fock reference
 
@@ -35,9 +36,8 @@ Reference: Szabo and Ostlund, *Modern Quantum Chemistry* (1996), Ch. 3.
 - **Regime-independent results**: Multilinearity expands the rotated determinant independently of
   stationarity.
 -/
-
+@[expose] public section
 namespace Chemlib.QuantumChemistry.BrillouinTheorem
-
 noncomputable section
 
 open SlaterDeterminant exteriorPower

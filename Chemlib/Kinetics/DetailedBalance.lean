@@ -3,9 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Kinetics.EquilibriumFromKinetics
-import Chemlib.Dynamics.DetailedBalance
-import Mathlib.LinearAlgebra.Matrix.Dual
+module
+
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.Kinetics.EquilibriumFromKinetics
+public import Chemlib.Dynamics.DetailedBalance
+public import Mathlib.LinearAlgebra.Matrix.Dual
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Detailed balance for reversible mass-action networks
@@ -33,6 +38,8 @@ import Mathlib.LinearAlgebra.Matrix.Dual
 Reference: R. Wegscheider, *Über simultane Gleichgewichte und die Beziehungen
 zwischen Thermodynamik und Reaktionskinetik* (1901).
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics.DetailedBalance
 
@@ -438,6 +445,44 @@ theorem triangle_consistent : ∃ x, Balanced triangle (triangleRates 6 (by norm
 theorem triangle_inconsistent : ¬ ∃ x, Balanced triangle (triangleRates 5 (by norm_num)) x := by
   rw [exists_balanced_iff_productCycle, triangle_product_iff]
   norm_num [triangleRates]
+
+open Chemlib.Foundations StoichiometricSystem
+
+/-- Every conserved weight of the directed mechanism annihilates its paired velocity. -/
+theorem velocity_conserved {w : S → ℝ}
+    (hw : w ∈ Stoichiometry.conservationSubspace
+      (Stoichiometry.castReal (StoichiometryBridge.netStoichMatrix (directedChannels N))))
+    (x : S → ℝ) : dotProduct w (velocity N k x) = 0 := by
+  rw [velocity_eq_massActionVF, ← change_massAction]
+  exact StoichiometricSystem.conserved (KineticStoich.mk (directedChannels N)) hw _
+
+/-- Detailed balance cancels every channel before the species projection. -/
+@[chemlib_simp] theorem Balanced.velocity_eq_zero {x : S → ℝ} (h : Balanced N k x) :
+    velocity N k x = 0 := by
+  rw [velocity, funext h.2, sub_self, map_zero]
+
+open Units QuantityBridge
+
+omit [Fintype R] [DecidableEq R] in
+/-- The log constant compares frequencies measured in a common system of units. -/
+theorem logConstant_in_units (u : UnitSystems.UnitScale) (r : R) :
+    logConstant k r = Real.log
+      (UnitSystems.toUnits u (⟨(k r).kf⟩ : Quantity Frequency) /
+        UnitSystems.toUnits u (⟨(k r).kr⟩ : Quantity Frequency)) :=
+  congrArg Real.log (equilibriumConstant_in_units (k r) u)
+
+/-- A positive network state is balanced precisely when each channel has zero affinity. -/
+theorem balanced_iff_zero_affinities {x : S → ℝ} (hx : IsPos x) :
+    Balanced N k x ↔ ∀ r, ReversibleInterface.affinity (k r)
+      (monomial (N.complexVec (N.source r)) x, monomial (N.complexVec (N.target r)) x) = 0 := by
+  rw [Balanced, and_iff_right hx]
+  apply forall_congr'
+  intro r
+  rw [← ReversibleInterface.netFlux_eq_zero_iff (k r)
+    (monomial (N.complexVec (N.source r)) x, monomial (N.complexVec (N.target r)) x)
+    (And.intro (monomial_pos hx _) (monomial_pos hx _)),
+    ReversibleInterface.netFlux, sub_eq_zero]
+  rfl
 
 end
 end Chemlib.Kinetics.DetailedBalance

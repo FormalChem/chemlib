@@ -3,18 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Chemlib.StatisticalMechanics.Equipartition
-import Chemlib.StatisticalMechanics.RandomWalkDiffusion
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 /-!
 # Stokes–Einstein diffusion
 
@@ -42,7 +42,7 @@ the per-axis displacement as a second moment.
 - **Regime-independent results**: Cancelling the common stiffness in the variance-to-time ratio
   only needs nonzero divisors.
 -/
-
+@[expose] public section
 namespace Chemlib.PolymerAndSoftMatter.StokesEinstein
 
 open Chemlib.Foundations.Premises

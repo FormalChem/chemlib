@@ -3,19 +3,21 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Foundations.Units
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Kinetics.FirstOrderRateLaws
-import Chemlib.Thermodynamics.ClapeyronEquation
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.Electrochemistry.LimitingCurrent
-import Chemlib.SurfaceAndCatalysis.EyringTST
-import Chemlib.Thermodynamics.VanDerWaals
-import Chemlib.Thermodynamics.VanTHoffEquation
+module
+
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Foundations.Units
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Chemlib.Thermodynamics.ClapeyronEquation
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Chemlib.Thermodynamics.VanDerWaals
+public import Chemlib.Thermodynamics.VanTHoffEquation
 
 /-!
 # Dimensional forms of scalar chemical laws
@@ -49,6 +51,8 @@ are densities. Positive slab flux points from left to right.
 - **Regime-independent results**: SI projections recover the scalar laws on their stated domains.
   Consistent conversion between molar and particle barriers preserves the activation ratio.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Foundations.DimensionalLaws
 

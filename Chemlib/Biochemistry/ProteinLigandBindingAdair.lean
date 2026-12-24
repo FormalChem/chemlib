@@ -3,18 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.StatisticalMechanics.GrandCanonical
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.StatisticalMechanics.GrandCanonical
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 /-!
 # Adair equilibrium binding and the Hill slope
 
@@ -41,7 +41,7 @@ the converse fails, even at half saturation, as the four-site example shows.
 - **Regime-independent results**: The binding polynomial is the zeroth weighted sum even at zero
   activity.
 -/
-
+@[expose] public section
 namespace Chemlib.Biochemistry.ProteinLigandBindingAdair
 
 noncomputable section
@@ -515,7 +515,7 @@ instance : AdsorptionIsotherm AdairIsotherm where
       exact zero_le_one
     exact (fractionalOccupancy_mem_Ioo m.valid h).2.le
   coverage_monoOn m := (fractionalOccupancy_strictMonoOn m.valid).monotoneOn
-  coverage_zero := empty_fraction
+  coverage_zero m := by exact empty_fraction m
 
 /-- The occupied fraction is the normalized first moment of the binding polynomial. -/
 theorem AdairIsotherm.coverage_eq (m : AdairIsotherm) (a : ℝ) :

@@ -3,10 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
-import Chemlib.Kinetics.Network
-import Chemlib.Meta.SimpSets
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Chemlib.Kinetics.Network
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Mass-action rates and balance conditions
@@ -28,6 +31,8 @@ import Chemlib.Meta.SimpSets
   every state, `massActionVF_eq_sum` expands the velocity reaction by reaction, and
   `IsComplexBalanced.isPosEquilibrium` holds for arbitrary coefficients.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics
 
@@ -182,6 +187,23 @@ theorem channelDissipation_nonneg {x : S → ℝ} (hx : IsPos x) (r : R)
   by_cases hp : 0 < N.channelNetFlux x r kf kr
   · exact (mul_pos hp (h.mp hp)).le
   exact mul_nonneg_of_nonpos_of_nonpos (le_of_not_gt hp) (le_of_not_gt (mt h.mpr hp))
+
+open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
+
+/-- Normalizing concentrations by a positive standard gives positive source activities. -/
+theorem channelQuotient_pos (c : S → Quantity Concentration) (c₀ : Quantity Concentration)
+    (hc : ∀ i, 0 < (c i).value) (h₀ : 0 < c₀.value) (r : R) :
+    0 < N.channelQuotient (fun i => (sameDimRatio (c i) c₀).value) r := by
+  have hx : IsPos (fun i => (sameDimRatio (c i) c₀).value) := fun i => div_pos (hc i) h₀
+  exact div_pos (N.activity_pos hx _) (N.activity_pos hx _)
+
+/-- A first-order source monomial converts a frequency into a volumetric rate. -/
+@[chemlib_simp] theorem firstOrderFlux_value (k : Quantity Frequency)
+    (c : S → Quantity Concentration) (i : S) :
+    (Quantity.cast (e := ReactionRate) (by dim_eq) (k * c i)).value =
+      k.value * monomial (Pi.single i 1) (fun j => (c j).value) := by
+  rw [monomial_single, pow_one]
+  rfl
 
 end ReactionNetwork
 end

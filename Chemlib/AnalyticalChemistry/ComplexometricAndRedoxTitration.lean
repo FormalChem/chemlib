@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Complexometric and redox titration feasibility
@@ -21,6 +23,8 @@ medium effects on the redox couples are included in their formal potentials.
 The results concern equilibrium; electrode kinetics, indicator transition
 widths and kinetic hindrance are outside the model.
 -/
+
+@[expose] public section
 
 namespace Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Dynamics.Flow
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Dynamics.Flow
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Scalar autonomous flows
@@ -45,6 +47,8 @@ Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.
   `forwardSegment_iff` holds unconditionally. On a convex domain, `orbit_monotone_or_antitone` and
   `periodic_trajectory_constant` hold for any `C¹` field regardless of simple zeros.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Dynamics.ScalarFlows
 

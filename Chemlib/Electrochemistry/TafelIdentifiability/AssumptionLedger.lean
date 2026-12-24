@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
-import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
-import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
-import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
+module
+
+public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
+public import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
 
 /-!
 # Assumptions for Tafel identifiability
@@ -31,6 +33,8 @@ import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
   are ratio inequalities that use only positivity of the denominator.
 -/
 
+@[expose] public section
+
 namespace Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
 
 open TafelIdentifiability.Foundations VHModel ECModel VTModel FrumkinModel Filter
@@ -53,19 +57,19 @@ private abbrev vhDen (p : VHParams) (c η : ℝ) :=
   c * vhK1p p η + vhK1m p η + c * vhK2p p η
 
 /-- Upper bound on the normalized forward Volmer contribution. -/
-def VHLowCoverageWeight (p : VHParams) (c η ε : ℝ) : Prop :=
+@[no_expose] def VHLowCoverageWeight (p : VHParams) (c η ε : ℝ) : Prop :=
   c * vhK1p p η / vhDen p c η ≤ ε
 
 /-- Upper bound on the normalized forward Heyrovsky contribution. -/
-def VHFastPreExchangeWeight (p : VHParams) (c η ε : ℝ) : Prop :=
+@[no_expose] def VHFastPreExchangeWeight (p : VHParams) (c η ε : ℝ) : Prop :=
   c * vhK2p p η / vhDen p c η ≤ ε
 
 /-- Small combined weight of both Volmer terms. -/
-def VHVolmerDominance (p : VHParams) (c η ε : ℝ) : Prop :=
+@[no_expose] def VHVolmerDominance (p : VHParams) (c η ε : ℝ) : Prop :=
   (c * vhK1p p η + vhK1m p η) / vhDen p c η ≤ ε
 
 /-- Small combined weight of reverse Volmer and forward Heyrovsky terms. -/
-def VHHexSatDominance (p : VHParams) (c η ε : ℝ) : Prop :=
+@[no_expose] def VHHexSatDominance (p : VHParams) (c η ε : ℝ) : Prop :=
   (vhK1m p η + c * vhK2p p η) / vhDen p c η ≤ ε
 
 /-- Small forward adsorption and chemical loss relative to the total irreversible EC

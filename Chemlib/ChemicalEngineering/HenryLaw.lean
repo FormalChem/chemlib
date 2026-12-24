@@ -3,18 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Thermodynamics.GibbsDuhem
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Thermodynamics.GibbsDuhem
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 /-!
 # Henry's law for a dilute solute
 
@@ -66,7 +66,7 @@ Reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch.
   `henryConstant` also simplify the totalized expression at `R * T = 0`. Only positive
   `R` and `T` give the equilibrium interpretation.
 -/
-
+@[expose] public section
 namespace Chemlib.ChemicalEngineering.HenryLaw
 
 open Chemlib.Foundations.Premises

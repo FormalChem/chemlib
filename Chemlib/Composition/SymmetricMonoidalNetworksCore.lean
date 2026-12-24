@@ -3,7 +3,9 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Composition.OpenNetworks
+module
+
+public import Chemlib.Composition.OpenNetworks
 
 /-!
 # Symmetric monoidal category of open reaction networks
@@ -34,6 +36,8 @@ When the legs are embeddings the construction agrees with the original gluing.
 place and transition sets and a natural-number multiset on each side of each
 transition. Isomorphisms preserve both multisets and both port maps.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Composition.SymmetricMonoidalNetworks
 
@@ -99,9 +103,10 @@ private def transIso {N M K : Cospan A B} (e : Fixed N M) (f : Fixed M K) : Fixe
 
 /-- Equivalence relation given by relabeling the decorated apex. -/
 def networkSetoid (A B : Type) : Setoid (Cospan A B) where
-  r N M := Nonempty (Fixed N M)
-  iseqv := ⟨fun N => ⟨reflIso N⟩, fun h => h.map symIso,
-    fun ⟨e⟩ ⟨f⟩ => ⟨transIso e f⟩⟩
+  r N M := Nonempty (Relabel N M id id)
+  iseqv := by
+    exact ⟨fun N => ⟨reflIso N⟩, fun h => h.map symIso,
+      fun ⟨e⟩ ⟨f⟩ => ⟨transIso e f⟩⟩
 
 /-- Decorated cospans modulo relabeling. -/
 abbrev Arrow (A B : Type) := Quotient (networkSetoid A B)

@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.Attributes
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Meta.Attributes
+public import Chemlib.Foundations.Units
 
 /-!
 # Dimension equalities and quantity simplification
@@ -17,6 +19,8 @@ import Chemlib.Foundations.Units
 - **Failure modes**: Unregistered dimension abbreviations may need explicit unfolding.
 - **Regime-independent results**: Exponent arithmetic and scalar projection use no physical law.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Meta.Tactics
 

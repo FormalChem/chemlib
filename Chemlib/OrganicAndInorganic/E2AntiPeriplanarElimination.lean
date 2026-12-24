@@ -3,11 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
 
 /-!
 # Anti-periplanar E2 elimination
@@ -29,6 +31,8 @@ flattening. Anti alignment uniquely maximizes squared overlap modulo a full
 turn when both coefficients are positive. With a zero invariant coefficient,
 syn and anti tie.
 -/
+
+@[expose] public section
 
 namespace Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
 

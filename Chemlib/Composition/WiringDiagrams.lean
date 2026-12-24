@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Category.RelCat
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Category.RelCat
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mathlib.Data.Fintype.Sum
 
 /-!
 # Finite parallel relational wiring diagrams and operadic substitution
@@ -40,6 +42,8 @@ index types.
 - **Failure modes**: An empty family transmits no signal because there is no witnessing branch.
 - **Regime-independent results**: Identity reindexing leaves any diagram unchanged.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Composition.WiringDiagrams
 
@@ -180,7 +184,7 @@ private def swapLabel {i b : I} (h : b ≠ i) :
   | .inr k => .inl ⟨.inr k, by simp⟩
 
 /-- Match slots obtained by inserting at two distinct branches in opposite orders. -/
-def parallelSlots {i b : I} (h : b ≠ i) :
+@[no_expose] def parallelSlots {i b : I} (h : b ≠ i) :
     Slots (Slots I i J) (.inl ⟨b, h⟩) K ≃ Slots (Slots I b K) (.inl ⟨i, h.symm⟩) J where
   toFun := swapLabel h
   invFun := swapLabel h.symm

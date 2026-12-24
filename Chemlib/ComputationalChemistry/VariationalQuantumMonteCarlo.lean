@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Variational and diffusion quantum Monte Carlo
@@ -21,6 +23,8 @@ Imaginary time is treated by exact finite spectral calculus, allowing degenerate
 Fixed nodes impose homogeneous Dirichlet values on a set of configurations. The DMC energy here
 is the ideal Dirichlet variational energy; time-step and population errors are outside the model.
 -/
+
+@[expose] public section
 
 noncomputable section
 

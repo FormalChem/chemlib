@@ -3,15 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Tactic.NoncommRing
-import Mathlib.RingTheory.Nilpotent.Basic
-import Mathlib.Tactic.FinCases
-
+module
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.RingTheory.Nilpotent.Basic
+public import Mathlib.Tactic.FinCases
 /-!
 # Coupled-cluster theory with a single reference
 
@@ -37,7 +37,7 @@ The projected singles example retains the disconnected double in the exponential
 - **Regime-independent results**: The four-factor commutator identity uses a separate algebraic
   hypothesis.
 -/
-
+@[expose] public section
 namespace Chemlib.ComputationalChemistry.CoupledClusterExponential
 
 noncomputable section
@@ -310,7 +310,7 @@ def singlesCluster : Op (Fin 4) :=
 private def coupling : Fin 4 → ℝ := ![1,1,1,-4]
 
 /-- A positive semidefinite rank-one Hamiltonian. -/
-def singlesHamiltonian : Op (Fin 4) := vecMulVec coupling (star coupling)
+@[no_expose] def singlesHamiltonian : Op (Fin 4) := vecMulVec coupling (star coupling)
 
 private theorem singles_psd : singlesHamiltonian.PosSemidef :=
   posSemidef_vecMulVec_self_star coupling

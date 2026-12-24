@@ -37,7 +37,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.DarcyFlow}
 \lean{Chemlib.EnvironmentalAndGeochemistry.DarcyFlow}
 \leanok
-\uses{Chemlib.ChemicalEngineering.HagenPoiseuille,Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental}
+\uses{Chemlib.ChemicalEngineering.HagenPoiseuille,Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental,Chemlib.Foundations.LinearTransportClass}
 \proves{Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow}
 \noindent\textit{Primary literature:} H. Darcy, Les Fontaines Publiques de la Ville de Dijon (1856); J. Bear, Dynamics of Fluids in Porous Media (1972)\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport}
 \lean{Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport}
 \leanok
-\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.EnvironmentalAndGeochemistry.DarcyFlow,Chemlib.Foundations.Premises}
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.EnvironmentalAndGeochemistry.DarcyFlow,Chemlib.Foundations.LinearTransportInterface,Chemlib.Foundations.Premises}
 \proves{Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE}
 \noindent\textit{Primary literature:} C. W. Fetter, Contaminant Hydrogeology, 2nd ed. (1999), Ch. 5\par
 
@@ -85,6 +85,6 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation}
 \lean{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation}
 \leanok
-\uses{Chemlib.Electrochemistry.GouyChapman,Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation}
+\uses{Chemlib.Electrochemistry.GouyChapman,Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation,Chemlib.Foundations.Premises,Chemlib.Foundations.Units}
 \proves{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula}
 \noindent\textit{Primary literature:} Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide (1990), Wiley, Ch. 3.\par

@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Detection limits and figures of merit for a linear calibration
@@ -27,6 +29,8 @@ noise are outside the model.
 
 Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Chapter 5.
 -/
+
+@[expose] public section
 
 namespace Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
 

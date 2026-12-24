@@ -3,13 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.AnalyticalChemistry.AcidBase
-import Mathlib.Probability.CentralLimitTheorem
-import Mathlib.Probability.Distributions.Binomial
-import Mathlib.MeasureTheory.Measure.LevyConvergence
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.AnalyticalChemistry.AcidBase
+public import Mathlib.Probability.CentralLimitTheorem
+public import Mathlib.Probability.Distributions.Binomial
+public import Mathlib.MeasureTheory.Measure.LevyConvergence
 /-!
 # Solvent extraction and Craig countercurrent distribution
 
@@ -34,7 +34,7 @@ Reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry,
 - **Regime-independent results**: The two fractions sum to one whenever their common denominator
   is nonzero.
 -/
-
+@[expose] public section
 namespace Chemlib.AnalyticalChemistry.SolventExtractionDistribution
 
 open MeasureTheory ProbabilityTheory Filter

@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Composition.WiringDiagrams
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+module
+
+public import Chemlib.Composition.WiringDiagrams
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
 /-!
 # Linear relations and realizations of signal flow graphs
@@ -15,6 +17,8 @@ Signal banks compose by identifying shared ports. Feedback identifies an output 
 with an input bank. A realization expresses the resulting relation by homogeneous
 wire equations and yields a transfer matrix when the internal block is invertible.
 -/
+
+public section
 
 namespace Chemlib.Composition.SignalFlowGraphs
 
@@ -218,7 +222,7 @@ theorem feedback_tightening (P : LinRel K p m) (R : LinRel K (m + k) (n + k)) (Q
     exact ⟨z, a, z, ⟨h, rfl⟩, b, z, g, h', rfl⟩
 
 /-- Transport a relation across equal arities, retaining the port order. -/
-def castRel (hm : m = p) (hn : n = q) (R : LinRel K m n) : LinRel K p q :=
+@[expose] def castRel (hm : m = p) (hn : n = q) (R : LinRel K m n) : LinRel K p q :=
   hm ▸ hn ▸ R
 
 theorem mem_castRel (hm : m = p) (hn : n = q) (R : LinRel K m n)
@@ -385,7 +389,7 @@ inductive SFG (K : Type*) : ℕ → ℕ → Type _ where
   | trace {m n k : ℕ} : SFG K (m + k) (n + k) → SFG K m n
 
 /-- Interpret a diagram as a linear relation on its external signals. -/
-def eval : {m n : ℕ} → SFG K m n → LinRel K m n
+@[expose] def eval : {m n : ℕ} → SFG K m n → LinRel K m n
   | _, _, .id m => identity K m
   | _, _, .add => addition
   | _, _, .copy => copy

@@ -3,24 +3,24 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.SurfaceAndCatalysis.IsothermInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Chemlib.Dynamics.ScalarFlows
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-
+module
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Chemlib.Dynamics.ScalarFlows
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
 /-!
 # Langmuir adsorption at isothermal equilibrium
 
@@ -59,7 +59,7 @@ Lateral interactions, multilayer adsorption and surface restructuring are outsid
   multi-species site conservation and per-species rate balance).
 - **Prerequisite structure**: `ModelAssumptions` (8 local fields; `no parent`).
 -/
-
+@[expose] public section
 namespace Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 noncomputable section

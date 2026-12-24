@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.CollisionTheory
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.CollisionTheory
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
 /-!
 # Canonical transition state theory
 
@@ -44,7 +46,7 @@ can yield a curved plot even at unit transmission. The slope and extrapolated in
 local tangent still recover the local enthalpy and entropy when dG/dT = -S
 at fixed pressure and the transmission is known and constant.
 -/
-
+@[expose] public section
 namespace Chemlib.Kinetics.TransitionStateTheory
 
 open Chemlib.Foundations.Premises
@@ -332,6 +334,48 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
     (h : PlanckConstant) (trans : ℝ) :
     eyringRate trans k.kB h.h s.R s.T 0 = trans * k.kB / h.h * s.T := by
   simp [eyringRate]
+
+/-- Positive transmission is exactly what makes the population-derived rate positive. -/
+theorem surfaceRate_pos_iff (M : ModelAssumptions) :
+    0 < surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant ↔
+      0 < M.trans := by
+  rw [surfaceRate_eq_partition, mul_pos_iff_of_pos_right
+    (mul_pos (div_pos (mul_pos M.kB_pos M.T_pos) M.planck_pos)
+      (div_pos M.qSurface_pos M.qReactant_pos))]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
+
+/-- Eyring's thermal frequency times the dimensionless Boltzmann weight. -/
+@[chemlib_simp] theorem eyringRate_quantity (κ : ℝ) (k : Quantity Entropy)
+    (h : Quantity Action) (gas : Quantity MolarEntropy) (T : Quantity (base .temperature))
+    (G : Quantity MolarEnergy) :
+    (Quantity.cast (e := Frequency) (by dim_eq)
+      ((κ • k / h) * T * Quantity.exp
+        (-(sameDimRatio G (Quantity.cast (by dim_eq) (gas * T)))))).value =
+      eyringRate κ k.value h.value gas.value T.value G.value := rfl
+
+open Chemlib.Foundations
+
+/-- For a common saddle in each direction, log rate ratios sum to zero on a cycle
+when the well energy differences come from species formation energies. -/
+theorem eyring_cycle_logRatio {M S J : Type*} [Fintype S] [Fintype J]
+    [StoichiometricSystem M S J] (m : M) (s : ThermalState) (k : BoltzmannConstant)
+    (h : PlanckConstant) {κ : ℝ} (hκ : 0 < κ) (μ : S → ℝ) (saddle gA gB : J → ℝ)
+    (hg : ∀ j, gB j - gA j = dotProduct (fun i => (StoichiometricSystem.ν m i j : ℝ)) μ)
+    (v : J → ℝ) (hv : StoichiometricSystem.change m v = 0) :
+    dotProduct (fun j => Real.log
+      (eyringRate κ k.kB h.h s.R s.T (saddle j - gA j) /
+        eyringRate κ k.kB h.h s.R s.T (saddle j - gB j))) v = 0 := by
+  rw [StoichiometricSystem.balance] at hv
+  have hp := div_pos (mul_pos hκ k.kB_pos) h.h_pos
+  let g := fun j => dotProduct (fun i => (StoichiometricSystem.ν m i j : ℝ)) μ
+  have hz : dotProduct g v = 0 := StoichiometricSystem.cycle_enthalpy_zero m μ hv
+  refine Eq.trans (b := dotProduct ((-(s.R * s.T)⁻¹) • g) v) ?_ ?_
+  · apply congrArg (fun f => dotProduct f v)
+    funext j
+    rw [microscopicReversibility hp s.T_pos, Real.log_exp, hg, Pi.smul_apply, smul_eq_mul,
+      neg_mul, mul_comm _ (g j), div_eq_mul_inv]
+  · rw [smul_dotProduct, hz, smul_zero]
 
 end
 end Chemlib.Kinetics.TransitionStateTheory

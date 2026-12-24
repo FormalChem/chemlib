@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.FinsetEnsemble
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.StatisticalMechanics.FinsetEnsemble
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Free energy perturbation and thermodynamic integration
@@ -19,6 +21,8 @@ concern ensemble expectations, with no sampling approximation.
 Reference: R. W. Zwanzig, *High-Temperature Equation of State by a Perturbation
 Method. I*, Journal of Chemical Physics 22 (1954), 1420–1426.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 

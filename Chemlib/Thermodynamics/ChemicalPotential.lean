@@ -3,16 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.ChemicalEquilibrium
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.ChemicalEquilibrium
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Chemical potentials, phase equilibrium and reaction quotients
@@ -40,6 +42,8 @@ quotient as the real exponents in `ChemicalEquilibrium`.
 - **Regime-independent results**: The reaction quotient and logarithm identities for
   positive activities require neither phase equilibrium nor an ideal mixture.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.ChemicalPotential
 

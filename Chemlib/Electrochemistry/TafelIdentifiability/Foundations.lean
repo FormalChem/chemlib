@@ -3,15 +3,17 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.ButlerVolmer
-import Chemlib.SurfaceAndCatalysis.Simplex
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.SurfaceAndCatalysis.Simplex
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Current, apparent transfer coefficients and reaction orders
@@ -32,6 +34,8 @@ import Mathlib.Tactic.Ring
   `hasDerivAt_log10Current_eq_inv_localTafelSlope` are calculus identities that refer to no
   kinetic model.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 

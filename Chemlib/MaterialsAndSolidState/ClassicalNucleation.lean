@@ -3,10 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.LegendreStability
-import Chemlib.MaterialsAndSolidState.AvramiKinetics
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.LegendreStability
+public import Chemlib.MaterialsAndSolidState.AvramiKinetics
 
 /-!
 # Homogeneous nucleation of a spherical nucleus
@@ -20,6 +22,8 @@ approximation the driving force is proportional to undercooling.
 Reference: K. F. Kelton and A. L. Greer, *Nucleation in Condensed Matter*
 (2010), Ch. 2.
 -/
+
+@[expose] public section
 
 namespace Chemlib.MaterialsAndSolidState.ClassicalNucleation
 

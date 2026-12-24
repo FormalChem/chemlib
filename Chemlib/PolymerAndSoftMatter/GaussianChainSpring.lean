@@ -3,13 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-!
 # Entropic elasticity of a Gaussian chain
 
@@ -57,7 +57,7 @@ Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
   `force_temperature_deriv_pos` and `force_temperature_strictMono` hold for all `T : ℝ` whenever
   `0 < r`.
 -/
-
+@[expose] public section
 namespace Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 
 open Chemlib.PolymerAndSoftMatter.FreelyJointedChain
@@ -86,7 +86,7 @@ private lemma rate_pos : 0 < rate M := by
   positivity
 
 /-- Gaussian endpoint probability density per unit Cartesian volume. -/
-def density (r : ℝ) := (rate M / π) ^ (3 / 2 : ℝ) * exp (-rate M * r ^ 2)
+@[no_expose] def density (r : ℝ) := (rate M / π) ^ (3 / 2 : ℝ) * exp (-rate M * r ^ 2)
 
 theorem density_pos (r : ℝ) : 0 < density M r := by
   have := rate_pos M

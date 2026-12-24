@@ -3,11 +3,15 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Electrochemistry.LimitingCurrent
-import Chemlib.ChemicalEngineering.Transport
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+
+public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.ChemicalEngineering.Transport
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Rotating disk electrode and the Levich equation
@@ -29,6 +33,8 @@ numerical corollaries. Radius is the length convention for all dimensionless gro
 - **Failure modes**: Edge effects can make the current density depend on radius.
 - **Regime-independent results**: Area scaling follows directly from uniform current density.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Electrochemistry.RotatingDisk
 
@@ -420,6 +426,28 @@ theorem levich_factor_bounds :
     0.619 < (thicknessFactor 0.51023)⁻¹ ∧ (thicknessFactor 0.51023)⁻¹ < 0.622 := by
   obtain ⟨hl, hu, il, iu⟩ := levich_rounding_bounds
   exact ⟨hl, by linarith, by linarith, by linarith⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Levich current density from the diffusivity and the integrated diffusion thickness. -/
+def diskCurrent (f : FaradayConstant) (a n : ℝ) (D nu : Quantity (Area - base .time))
+    (w : Quantity Frequency) (bulk : Quantity Concentration) : Quantity (base .current - Area) :=
+  let δ : Quantity (base .length) := ⟨thickness (cubicRate a D.value nu.value w.value)⟩
+  Quantity.cast (by dim_eq) ((n • (⟨f.F⟩ : Quantity MolarCharge)) * (D / δ) * bulk)
+
+/-- The dimensioned disk current agrees with the positive consumption convention. -/
+@[chemlib_simp] theorem diskCurrent_value (f : FaradayConstant) (a n : ℝ)
+    (D nu : Quantity (Area - base .time)) (w : Quantity Frequency)
+    (bulk : Quantity Concentration) :
+    (diskCurrent f a n D nu w bulk).value = currentDensity a n f.F D.value nu.value w.value
+      bulk.value := rfl
+
+/-- Increasing rotation at fixed positive bulk concentration increases the current. -/
+theorem diskCurrent_lt (f : FaradayConstant) {a n : ℝ} (ha : 0 < a) (hn : 0 < n)
+    {D nu : Quantity (Area - base .time)} {bulk : Quantity Concentration}
+    (hd : 0 < D) (hv : 0 < nu) (hc : 0 < bulk) {u w : Quantity Frequency}
+    (hu : 0 < u) (hw : u < w) : diskCurrent f a n D nu u bulk < diskCurrent f a n D nu w bulk :=
+  current_strictMono_rotation ha hd hv hn f.F_pos hc hu (hu.trans hw) hw
 
 end
 end Chemlib.Electrochemistry.RotatingDisk

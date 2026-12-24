@@ -3,22 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Meta.SimpSets
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Thermodynamics.OpenThermodynamics
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-
+module
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Thermodynamics.OpenThermodynamics
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Chemlib.Foundations.Units
 /-!
 # The Nernst equation and reversible cell thermodynamics
 
@@ -60,7 +61,7 @@ identities, equilibrium condition, derivatives and monotonicity in `PhysicalLaws
 - **Prerequisite structure**: `ModelAssumptions` (5 local fields;
   `extends ThermalState, FaradayConstant`).
 -/
-
+@[expose] public section
 namespace Chemlib.Electrochemistry.NernstEquation
 
 open Chemlib.Foundations.Premises
@@ -231,6 +232,7 @@ theorem nernst_le_standard_of_quotient_ge_one {E0 R T n F Q : ℝ}
   exact sub_le_self _ (mul_nonneg (div_pos (mul_pos hR hT) (mul_pos hn hF)).le
     ((Real.log_nonneg_iff hQ).2 hQ1))
 
+/-- The Nernst correction has the logarithmic form and the equilibrium constant is positive. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     0 < nernstSlope M.R M.T M.n M.F ∧
       nernst M.E0 M.R M.T M.n M.F M.Q - M.E0 =
@@ -524,6 +526,48 @@ theorem standardCell :
   refine ⟨physicalLaws _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) one_pos,
     ?_, ?_, nernst_at_unit_quotient (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
     <;> norm_num [nernstSlope]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Voltage correction for a positive multiplicative factor in the reaction quotient. -/
+def quotientShift (θ : ThermalState) (f : FaradayConstant) (n : ℝ) (γ : PositiveActivity) :
+    Quantity ElectricPotential :=
+  let rt := (⟨θ.R⟩ : Quantity MolarEntropy) * (⟨θ.T⟩ : Quantity (base .temperature))
+  Quantity.cast (by dim_eq)
+    (-(rt / (n • (⟨f.F⟩ : Quantity MolarCharge))) * Quantity.log ⟨γ.a⟩)
+
+/-- A factor above unity lowers the voltage for a positive electron number. -/
+@[chemlib_simp] theorem quotientShift_value (θ : ThermalState) (f : FaradayConstant)
+    (n : ℝ) (γ : PositiveActivity) :
+    (quotientShift θ f n γ).value = -nernstSlope θ.R θ.T n f.F * Real.log γ.a := rfl
+
+/-- Species activity coefficients contribute a signed stoichiometric log correction.
+No prescription for the composition dependence of those coefficients is required. -/
+theorem nernst_activity_correction {ι : Type*} [Fintype ι] (θ : ThermalState)
+    (f : FaradayConstant) (E : Quantity ElectricPotential) (n : ℝ) (ν : ι → ℤ)
+    (x γ : ι → PositiveActivity) :
+    nernst E.value θ.R θ.T n f.F
+        (ChemicalPotential.reactionQuotientInt (fun i => (γ i).a * (x i).a) ν) =
+      nernst E.value θ.R θ.T n f.F
+        (ChemicalPotential.reactionQuotientInt (fun i => (x i).a) ν) +
+      ∑ i, (ν i : ℝ) * (quotientShift θ f n (γ i)).value := by
+  unfold nernst
+  rw [ChemicalPotential.log_reactionQuotientInt _ _ (fun i => mul_pos (γ i).a_pos (x i).a_pos),
+    ChemicalPotential.log_reactionQuotientInt _ _ (fun i => (x i).a_pos)]
+  have hlog (i : ι) := Real.log_mul (γ i).a_pos.ne' (x i).a_pos.ne'
+  simp only [hlog, mul_add, Finset.sum_add_distrib, quotientShift_value, nernstSlope,
+    Finset.mul_sum]
+  have h (i : ι) : (ν i : ℝ) * (-(θ.R * θ.T / (n * f.F)) * Real.log (γ i).a) =
+      -(θ.R * θ.T / (n * f.F) * ((ν i : ℝ) * Real.log (γ i).a)) := by ring
+  simp_rw [h, Finset.sum_neg_distrib]
+  ring
+
+/-- The two-electron unit-quotient witness using the exact SI defining constants. -/
+theorem twoElectronCellSI (E : Quantity ElectricPotential) (t : PositiveTemperature) :
+    PhysicalLaws E.value gasConstant.value t.T 2 faradayConstant.value 1 ∧
+      nernst E.value gasConstant.value t.T 2 faradayConstant.value 1 = E.value :=
+  ⟨physicalLaws _ gasConstant_pos t.T_pos two_pos faradayConstant_pos one_pos,
+    nernst_at_unit_quotient gasConstant_pos t.T_pos two_pos faradayConstant_pos⟩
 
 end
 end Chemlib.Electrochemistry.NernstEquation

@@ -3,14 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Thermodynamics.EquationOfStateClass
-import Chemlib.Thermodynamics.MaxwellRelations
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.EquationOfStateClass
+public import Chemlib.Thermodynamics.MaxwellRelations
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Heat capacity relations and the isothermal compressibility identity
@@ -45,6 +47,8 @@ Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics
   `cp_mul_adiabaticCompressibility`, `idealGas_pressure`, `idealGas_volumeBranch` and
   `idealGas_cp_sub_cv`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Thermodynamics.HeatCapacityRelations
 

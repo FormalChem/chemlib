@@ -3,21 +3,23 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.AnalyticalChemistry.DimensionalAnalytical
-import Chemlib.Biochemistry.DimensionalBiochemistry
-import Chemlib.ChemicalEngineering.DimensionalTransport
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Chemlib.Electrochemistry.DimensionalElectrochemistry
-import Chemlib.Foundations.DimensionalChemistry
-import Chemlib.Kinetics.DimensionalKinetics
-import Chemlib.MaterialsAndSolidState.ClassicalNucleation
-import Chemlib.MaterialsAndSolidState.DimensionalMaterials
-import Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
-import Chemlib.PolymerAndSoftMatter.DimensionalPolymer
-import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
-import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.Thermodynamics.DimensionalThermodynamics
+module
+
+public import Chemlib.AnalyticalChemistry.DimensionalAnalytical
+public import Chemlib.Biochemistry.DimensionalBiochemistry
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Chemlib.Electrochemistry.DimensionalElectrochemistry
+public import Chemlib.Foundations.DimensionalChemistry
+public import Chemlib.Kinetics.DimensionalKinetics
+public import Chemlib.MaterialsAndSolidState.ClassicalNucleation
+public import Chemlib.MaterialsAndSolidState.DimensionalMaterials
+public import Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
+public import Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.Thermodynamics.DimensionalThermodynamics
 
 /-!
 # Common dimensional laws across chemical disciplines
@@ -26,6 +28,8 @@ The quantity equalities preserve dimensions. Scalar models use the SI values of 
 The algebraic identities extend to Lean's total division. Physical interpretations require
 positive rates, temperatures, frequencies and denominators.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Bridges.DimensionalCrossDomain
 

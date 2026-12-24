@@ -3,12 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.Meta.DimEq
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.Meta.DimEq
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Dimensional laws for polymer systems
@@ -19,6 +21,8 @@ Gaussian chains have N statistical segments of length b. The free-draining Rouse
 numerical mode factors and uses segment friction. Osmosis is dilute and ideal. The pressure jump
 is for a spherical interface and the shear stress is Newtonian.
 -/
+
+@[expose] public section
 
 namespace Chemlib.PolymerAndSoftMatter.DimensionalPolymer
 

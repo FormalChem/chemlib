@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.ChemicalGraph
-import Chemlib.Structure.MolecularGraph
-import Chemlib.Structure.TetrahedralChirality
+module
+
+public import Chemlib.Structure.ChemicalGraph
+public import Chemlib.Structure.MolecularGraph
+public import Chemlib.Structure.TetrahedralChirality
 
 /-!
 # Bond multiplicity, composition and ordered tetrahedral sites on one graph
@@ -27,6 +29,8 @@ import Chemlib.Structure.TetrahedralChirality
   `chargeConservation`, `duplicateLigands`, `oddRelabel`, `evenRelabel`, `methane` and
   `bromochlorofluoromethane`.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Structure.MolecularCore
 

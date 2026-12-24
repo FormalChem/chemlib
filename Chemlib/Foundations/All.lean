@@ -3,21 +3,26 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.CourantFischer
-import Chemlib.Foundations.DimensionalChemistry
-import Chemlib.Foundations.Farkas
-import Chemlib.Foundations.JensenConvexity
-import Chemlib.Foundations.LatticeClosureIteration
-import Chemlib.Foundations.LinearTransportInterface
-import Chemlib.Foundations.MatrixTree
-import Chemlib.Foundations.MotzkinTransposition
-import Chemlib.Foundations.PerronFrobenius
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Foundations.Units
+module
+
+public import Chemlib.Foundations.CourantFischer
+public import Chemlib.Foundations.DimensionalChemistry
+public import Chemlib.Foundations.Farkas
+public import Chemlib.Foundations.JensenConvexity
+public import Chemlib.Foundations.LatticeClosureIteration
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Foundations.MatrixTree
+public import Chemlib.Foundations.MotzkinTransposition
+public import Chemlib.Foundations.PerronFrobenius
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.ReactionBalancing
+public import Chemlib.Foundations.StoichiometricSystemClass
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Foundations.Units
 
 /-!
 # Foundations barrel module

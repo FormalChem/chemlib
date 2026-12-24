@@ -3,8 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Kinetics.Network
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Kinetics.Network
 
 /-!
 # Network compatibility classes and integer stoichiometry
@@ -19,6 +21,8 @@ import Chemlib.Kinetics.Network
 - **Regime-independent results**: The span and rank identities require no kinetic law
   or positivity assumption.
 -/
+
+@[expose] public section
 
 namespace Chemlib.Kinetics
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.QuantumChemistry.Operators.Symmetric
-import Chemlib.QuantumChemistry.Operators.BoundedEvolution
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
+module
+
+public import Chemlib.QuantumChemistry.Operators.Symmetric
+public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
 /-!
 # Variational bounds for the bottom of the energy spectrum
@@ -17,6 +19,8 @@ self-adjoint Hamiltonians, a minimizing unit vector is an eigenvector. For parti
 operators the infimum uses only unit vectors in the domain. The diagonal oscillator
 attains its infimum at the zeroth coordinate.
 -/
+
+@[expose] public section
 
 noncomputable section
 

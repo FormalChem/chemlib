@@ -3,12 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+module
+
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
 
 /-!
 # Photon gas, Planck spectrum and the Stefan-Boltzmann law
@@ -25,6 +29,8 @@ uniform direction cosine on the interval from −1 to 1.
 
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 7.
 -/
+
+@[expose] public section
 
 namespace Chemlib.StatisticalMechanics.PlanckRadiation
 
@@ -195,7 +201,7 @@ private theorem exists_wien_root : ∃ x ∈ Ioo 2 3, wienNumerator x = 0 := by
     simpa [wienNumerator] using hp
 
 /-- Dimensionless peak frequency selected by the Wien equation. -/
-def wienRoot : ℝ := exists_wien_root.choose
+@[no_expose] def wienRoot : ℝ := exists_wien_root.choose
 
 theorem wien_root_bounds : wienRoot ∈ Ioo 2 3 := exists_wien_root.choose_spec.1
 
@@ -377,6 +383,27 @@ theorem stefan_boltzmann_flux {h k c T : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 
   rw [flux_eq_quarter hh hk hc hT, stefan_boltzmann_density hh hk hc hT]
   field_simp
   ring
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Frequency of the maximum of the spectrum per unit frequency. -/
+def wienFrequency (p : PlanckConstant) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq)
+    ((wienRoot • (⟨k.kB⟩ : Quantity Entropy) / (⟨p.h⟩ : Quantity Action)) *
+      (⟨t.T⟩ : Quantity (base .temperature)))
+
+/-- The frequency form of Wien's displacement law. -/
+@[chemlib_simp] theorem wienFrequency_value (p : PlanckConstant) (k : BoltzmannConstant)
+    (t : PositiveTemperature) : (wienFrequency p k t).value = peakFrequency p.h k.kB t.T := rfl
+
+/-- Every other positive frequency has strictly smaller spectral density. -/
+theorem wienFrequency_max (p : PlanckConstant) (k : BoltzmannConstant) (t : PositiveTemperature)
+    {c : Quantity Velocity} {ν : Quantity Frequency} (hc : 0 < c) (hν : 0 < ν)
+    (hne : ν ≠ wienFrequency p k t) :
+    spectralDensity p.h k.kB c.value t.T ν.value <
+      spectralDensity p.h k.kB c.value t.T (wienFrequency p k t).value :=
+  spectrum_strict_max p.h_pos k.kB_pos hc t.T_pos hν (fun he => hne (Quantity.value_injective he))
 
 end
 

@@ -3,7 +3,10 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import ChemlibTest.Automation
-import ChemlibTest.Typeclasses
-import ChemlibTest.UnitsAndPremises
-import ChemlibTest.V26NewAPIs
+module
+
+public import ChemlibTest.Automation
+public import ChemlibTest.Typeclasses
+public import ChemlibTest.UnitsAndPremises
+public import ChemlibTest.V26NewAPIs
+public import ChemlibTest.V27NewAPIs

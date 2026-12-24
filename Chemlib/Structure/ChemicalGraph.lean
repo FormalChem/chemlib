@@ -3,19 +3,19 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Structure.MolecularGraph
-import Chemlib.Structure.DegreeSequences
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Kinetics.Network
-import Chemlib.Kinetics.StoichCore
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Star
-import Mathlib.Data.Sym.Sym2
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-
+module
+public import Chemlib.Structure.MolecularGraph
+public import Chemlib.Structure.DegreeSequences
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Kinetics.Network
+public import Chemlib.Kinetics.StoichCore
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Star
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 /-! # Element labels and bond orders in molecular graphs
 
 ## ModelAssumptions
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 - **Regime-independent results** Weighted degree counting requires no valence assumptions.
   Reaction balance implies conservation throughout each stoichiometric compatibility class.
 -/
-
+@[expose] public section
 namespace Chemlib.Structure.ChemicalGraph
 
 open Finset Foundations Kinetics

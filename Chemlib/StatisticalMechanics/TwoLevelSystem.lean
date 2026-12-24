@@ -3,12 +3,12 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Mathlib.Order.Interval.Set.Monotone
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-
+module
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Mathlib.Order.Interval.Set.Monotone
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Two-level system, Schottky anomaly and negative temperature
 
@@ -34,7 +34,7 @@ profile in the thermodynamic description.
 
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 3.
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.TwoLevelSystem
 
 noncomputable section
@@ -427,7 +427,7 @@ def entropyPerSpin (k u : ℝ) : ℝ := k * Real.binEntropy u
 
 theorem entropyPerSpin_eq (k u : ℝ) :
     entropyPerSpin k u = -k * (u * log u + (1 - u) * log (1 - u)) := by
-  simp only [entropyPerSpin, Real.binEntropy, Real.log_inv]
+  rw [entropyPerSpin, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog_def]
   ring
 
 theorem entropyPerSpin_hasDerivAt (k : ℝ) {u : ℝ} (hu : u ∈ Ioo 0 1) :

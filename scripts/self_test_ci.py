@@ -35,7 +35,7 @@ def block(row):
 
 def source_checks():
     files = [Path("Chemlib/A.lean"), Path("Chemlib/B.lean")]
-    text = "import Chemlib.A\nimport Chemlib.B\n"
+    text = "module\n\npublic import Chemlib.A\npublic import Chemlib.B\n"
     repo.lint_coverage(files, text)
     for bad in [text.splitlines()[0], text * 2, text + "import Chemlib.C\n",
                 text + "import FormalChem.C\n"]:
@@ -151,7 +151,8 @@ def barrel_checks():
                     "Chemlib.Chemistry.Suite.Main"]
         assert repo.barrel_modules(domain) == expected
         all_file = domain / "All.lean"
-        all_file.write_text("".join(f"import {m}\n" for m in expected))
+        header = "module\n" + "".join(f"public import {m}\n" for m in expected)
+        all_file.write_text(header)
         assert repo.check_barrel(domain) == 3
         for bad in ("".join(f"import {m}\n" for m in expected[:-1]),
                     "".join(f"import {m}\n" for m in reversed(expected)),
@@ -159,7 +160,7 @@ def barrel_checks():
                     "".join(f"import {m}\n" for m in expected) + "import Mathlib.Init\n"):
             all_file.write_text(bad)
             rejects("barrel import mismatch", repo.check_barrel, domain)
-        all_file.write_text("".join(f"import {m}\n" for m in expected) + "\ndef extra := 1\n")
+        all_file.write_text(header + "\ndef extra := 1\n")
         rejects("barrel must contain only imports", repo.check_barrel, domain)
         all_file.unlink()
         rejects("missing barrel module", repo.check_barrel, domain)
@@ -169,7 +170,7 @@ def barrel_checks():
         (foundations / "A.lean").write_text("")
         (foundations / "DimensionalLaws.lean").write_text("")
         assert repo.barrel_modules(foundations) == ["Chemlib.Foundations.A"]
-        (foundations / "All.lean").write_text("import Chemlib.Foundations.A\n")
+        (foundations / "All.lean").write_text("module\npublic import Chemlib.Foundations.A\n")
         repo.check_barrel(foundations)
         (foundations / "All.lean").write_text(
             "import Chemlib.Foundations.A\nimport Chemlib.Foundations.DimensionalLaws\n")

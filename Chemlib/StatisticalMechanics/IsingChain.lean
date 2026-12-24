@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Meta.SimpSets
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Meta.SimpSets
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 /-!
 # Periodic one-dimensional Ising chain
 
@@ -31,7 +31,7 @@ exactly once. Temperatures are in units with Boltzmann's constant equal to one.
 - **Regime-independent results**: Expanding the transfer trace counts closed paths independently
   of the signs of field and coupling.
 -/
-
+@[expose] public section
 namespace Chemlib.StatisticalMechanics.IsingChain
 
 noncomputable section

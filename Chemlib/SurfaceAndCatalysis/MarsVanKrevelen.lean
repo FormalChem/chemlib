@@ -3,14 +3,14 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ActivatedRateClass
-import Chemlib.Dynamics.Flow
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.Kinetics.ActivatedRateClass
+public import Chemlib.Dynamics.Flow
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Mars–van Krevelen lattice-oxygen kinetics
 
@@ -38,7 +38,7 @@ pressures and rate; their boundary values below are one-sided limits.
   state need not be unique.
 - **Regime-independent results**: The site field is affine with slope `-(a + b)` at any rates.
 -/
-
+@[expose] public section
 namespace Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 
 noncomputable section
