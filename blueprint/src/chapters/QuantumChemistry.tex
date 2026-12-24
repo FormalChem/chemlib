@@ -33,6 +33,30 @@
 \proves{Chemlib.QuantumChemistry.Operators.robertson_schrodinger}
 \noindent\textit{Primary literature:} Robertson, The Uncertainty Principle (1929); Schrödinger, Zum Heisenbergschen Unschärfeprinzip (1930).\par
 
+\section{Löwdin symmetric orthogonalization of nonorthogonal orbitals}
+\label{Chemlib.QuantumChemistry.LowdinOrthogonalization}
+\lean{Chemlib.QuantumChemistry.LowdinOrthogonalization}
+\leanok
+\uses{Chemlib.QuantumChemistry.SlaterDeterminant}
+\proves{Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal}
+\noindent\textit{Primary literature:} Löwdin, J. Chem. Phys. 18 (1950), 365–375.\par
+
+\section{Strongly continuous quantum dynamics}
+\label{Chemlib.QuantumChemistry.Operators.SpectralBridge}
+\lean{Chemlib.QuantumChemistry.Operators.SpectralBridge}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.Unbounded}
+\proves{Chemlib.QuantumChemistry.Operators.GeneratorDomain.ehrenfest}
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
+
+\section{Symmetric operators with dense domain}
+\label{Chemlib.QuantumChemistry.Operators.Unbounded}
+\lean{Chemlib.QuantumChemistry.Operators.Unbounded}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.Rayleigh}
+\proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.hellmann_feynman}
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
+
 \section{Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem}
 \label{Chemlib.QuantumChemistry.VariationalPrinciple}
 \lean{Chemlib.QuantumChemistry.VariationalPrinciple}
@@ -66,7 +90,7 @@
 \label{Chemlib.QuantumChemistry.AngularMomentum}
 \lean{Chemlib.QuantumChemistry.AngularMomentum}
 \leanok
-\uses{Chemlib.QuantumChemistry.SpinHalf}
+\uses{Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.QuantumChemistry.SpinHalf,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection}
 \proves{Chemlib.QuantumChemistry.AngularMomentum.irreducible_ladder_basis}
 \noindent\textit{Primary literature:} Sakurai, Modern Quantum Mechanics (1994), Ch. 3; Griffiths, Introduction to Quantum Mechanics, 2nd ed. (2005).\par
 

@@ -52,7 +52,7 @@
 \label{Chemlib.Thermodynamics.NonidealOpenThermodynamics}
 \lean{Chemlib.Thermodynamics.NonidealOpenThermodynamics}
 \leanok
-\uses{Chemlib.Thermodynamics.NonidealSolution,Chemlib.Thermodynamics.OpenThermodynamics}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Thermodynamics.NonidealSolution,Chemlib.Thermodynamics.OpenThermodynamics}
 \proves{Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance}
 \noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
 
@@ -60,9 +60,24 @@
 \label{Chemlib.Thermodynamics.NonidealSolution}
 \lean{Chemlib.Thermodynamics.NonidealSolution}
 \leanok
-\uses{Chemlib.Thermodynamics.ActivityCoefficients,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.IdealSolutionMixing}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Thermodynamics.ActivityCoefficients,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.IdealSolutionMixing}
 \proves{Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics; Prausnitz et al., Molecular Thermodynamics of Fluid-Phase Equilibria.\par
+
+\section{Equilibrium states and the Helmholtz chart}
+\label{Chemlib.Thermodynamics.ThermodynamicManifold}
+\lean{Chemlib.Thermodynamics.ThermodynamicManifold}
+\leanok
+\proves{Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential}
+\noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
+
+\section{Finite-volume comparisons with ideal-gas pressure}
+\label{Chemlib.Thermodynamics.VanDerWaalsCounterexample}
+\lean{Chemlib.Thermodynamics.VanDerWaalsCounterexample}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Thermodynamics.VanDerWaals}
+\proves{Chemlib.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
 \section{Open-system thermodynamics}
 \label{Chemlib.Thermodynamics.OpenThermodynamics}
@@ -154,7 +169,7 @@
 \label{Chemlib.Thermodynamics.Thermochemistry}
 \lean{Chemlib.Thermodynamics.Thermochemistry}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Stoichiometry,Chemlib.Foundations.Units}
 \proves{Chemlib.Thermodynamics.Thermochemistry.kirchhoff_integral}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 2\par
 
@@ -170,7 +185,7 @@
 \label{Chemlib.Thermodynamics.VanDerWaals}
 \lean{Chemlib.Thermodynamics.VanDerWaals}
 \leanok
-\uses{Chemlib.Thermodynamics.EquationOfStateInterface}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Thermodynamics.EquationOfStateInterface}
 \proves{Chemlib.Thermodynamics.VanDerWaals.pressure_eq_neg_deriv_helmholtz}
 \noindent\textit{Primary literature:} J. D. van der Waals, Over de Continuiteit van den Gas- en Vloeistoftoestand (1873); Callen (1985), Ch. 3 \& 9\par
 
@@ -210,7 +225,7 @@
 \label{Chemlib.Thermodynamics.ChemicalEquilibrium}
 \lean{Chemlib.Thermodynamics.ChemicalEquilibrium}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Thermodynamics.ChemicalEquilibriumCore}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Thermodynamics.ChemicalEquilibriumCore}
 \proves{Chemlib.Thermodynamics.ChemicalEquilibrium.equilibrium_exists_unique}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6.\par
 
@@ -242,7 +257,7 @@
 \label{Chemlib.Thermodynamics.DeDonderAffinity}
 \lean{Chemlib.Thermodynamics.DeDonderAffinity}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EntropyProduction}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.ReversibleInterface,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EntropyProduction}
 \proves{Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance}
 \noindent\textit{Primary literature:} Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8\par
 

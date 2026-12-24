@@ -1,5 +1,52 @@
 # Changelog
 
+## [0.27.0] - 2026-12-24
+
+### Added
+
+- **31 proved catalog entries** with independent dual-blind `verified_faithful` reviews:
+  - Deep-math modules: `Unbounded`, `SpectralBridge`, `ThermodynamicManifold`,
+    `ConfigurationManifold`, `ThermodynamicLimit`, and `ReactionDiffusionMeasure`.
+  - Interface, bridge, and tactic modules: `ChemTactics`, `KineticsSurfaceBridge`,
+    `StoichiometricSystemClass`, `LinearTransportClass`, and `ReversibleClass`.
+  - Promoted chemistry modules: `EnzymeTemperatureOptimum`, `KineticProofreading`,
+    `DegreeOfReductionBalance`, `Brusselator`, `LotkaVolterra`, `ParallelReactions`,
+    `Autocatalysis`, `SensitivityControl`, `SolidStateDiffusion`, `LangmuirHinshelwood`,
+    `SiteBlocking`, `VanDerWaalsCounterexample`, `FBA`, `FluxCone`,
+    `MetabolicControlAnalysis`, `ReactionBalancing`, `LowdinOrthogonalization`,
+    `CayleyPrufer`, `WienerIndex`, and `MatchingPolynomial`.
+- `Chemlib/Meta/ChemTactics` with the `chemlib_pos`, `chemlib_units`, and `chemlib_simp_all`
+  tactics for sign witnesses, dimensioned equalities, and chemical simplification.
+- Native Lean 4.36 `module` system across all library sources with `public import`
+  re-exports, plus `lake exe module-system` verifying `ModuleData.isModule = true` for every
+  compiled `.olean`.
+- `ChemlibTest/V27NewAPIs` regression coverage for the new public APIs and tactics.
+
+### Changed
+
+- Catalog totals: **378** compiled Lean modules (**355** non-barrel modules, **22** domain
+  `All.lean` barrels, and `Chemlib.lean`), **343** proved entries (**6,736** registered
+  theorems) plus **5** retired entries, **6,748** audited declarations, and **138** witnessed
+  premise structures.
+- Semantic audit coverage: **262** `verified_faithful` (76.4%), **81**
+  `verified_with_caveats` (23.6%), and **0** `stale`; all active entries and
+  `Chemlib.Foundations.Premises` were re-audited at the completed Lean 4.36 module state.
+- `ThermodynamicCrossDomain` (`CORE-BRIDGE-02`) is upgraded to `verified_faithful`. Caveats are
+  narrowed for `NernstEquation`, `TafelKinetics`, `InterfaceKinetics`, `ArrheniusLaw`,
+  `CollisionTheory`, `ReversibleFirstOrder`, `EquilibriumFromKinetics`, `StoichCore`,
+  `ButlerVolmer`, `NernstPlanck`, `LimitingCurrent`, `VanDerWaals`, `Network`,
+  `DetailedBalance`, `RelaxationStability`, `LindemannFalloff`, `TransitionStateTheory`, and
+  `AngularMomentum` to reflect the newly proved closures (including the zero-field GHK limit,
+  the Marcus inverted-region direction, variable-prefactor Arrhenius sensitivity, exact-SI and
+  activity-coefficient Nernst witnesses, and temperature-only Helmholtz terms in the van der
+  Waals caloric laws).
+- Architecture metrics: **7** core interface groups spanning **89** modules with **155**
+  generic theorems and **9–15** domain consumers each; **90** `Quantity` modules (**81** domain
+  modules across **16** domains); **115** `@[chemlib_simp]` modules (**266** rules); **76**
+  `dim_eq` modules; **7** representation-theory modules; **2** manifold modules; **690**
+  cross-domain import edges; **0** files over 800 lines, **0** bare `import Mathlib.Tactic`
+  lines, and **0** domain bare-constant modules without `Premises`.
+
 ## [0.26.0] - 2026-12-24
 
 ### Added
@@ -178,6 +225,7 @@ All notable changes to `chemlib` are recorded here. The format follows
   workflow archived at commit `52b808304b6b91afc595dc761e84673a64ac48ac` (tag `v0.19.0`).
 - Catalog totals at release: **182** proved catalog entries (**3,542** registered theorems).
 
+[0.27.0]: https://github.com/FormalChem/chemlib/compare/v0.26.0...v0.27.0
 [0.25.0]: https://github.com/FormalChem/chemlib/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/FormalChem/chemlib/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/FormalChem/chemlib/compare/v0.22.1...v0.23.0

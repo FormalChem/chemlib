@@ -17,7 +17,7 @@
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.26.0"
+rev = "v0.27.0"
 ```
 
 先用 `lake exe cache get` 获取预编译的 `mathlib` oleans。预编译的 `chemlib` 产物可通过
@@ -55,24 +55,28 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 
 | 指标 | 数值 |
 |---|---:|
-| `Chemlib/` 下的 Lean 模块 | **347**（324 个非聚合模块 + 22 个领域 `All.lean` 聚合入口 + `Chemlib.lean`） |
-| 目录条目 | **312** 条 proved（**6,107** 条登记定理） |
-| 已审声明 | **6,119** 条（6,107 条目录定理 + 12 条 `Foundations.Premises`） |
-| 语义审计结论 | **230** 条 `verified_faithful`、**82** 条 `verified_with_caveats`、**0** 条 `stale` |
-| 带见证的前提结构体 | **130** 个 |
+| Lean 4 模块 | `Chemlib/` 下 **377** 个（**355** 个非聚合模块 + **22** 个领域 `All.lean` 聚合入口）加根模块 `Chemlib.lean`，共 **378** 个已编译模块 |
+| 目录条目 | **343** 条 proved（**6,736** 条登记定理；另有 **5** 条已退役条目） |
+| 已审声明 | **6,748** 条（6,736 条目录定理 + 12 条共享 `Foundations.Premises` 声明） |
+| 语义审计结论 | **262** 条 `verified_faithful`（76.4%）、**81** 条 `verified_with_caveats`（23.6%）、**0** 条 `stale` |
+| 带见证的前提结构体 | **138** 个 |
 | `sorry`、额外公理、超过 800 行的文件 | **0**、**0**、**0** |
+| 裸 `import Mathlib.Tactic` 行、无 `Premises` 的领域裸常量模块 | **0**、**0** |
 
-- **核心类型类**：`EquationOfState`、`CanonicalEnsemble`、`ActivatedRateLaw` 与
-  `AdsorptionIsotherm` 各自固定一类模型的最小载体数据，一次性证明通用定理，并由具名载体实例
-  继承全部通用结果。四个接口共提供 **140** 条通用定理。
+- **核心接口**：`EquationOfState`、`CanonicalEnsemble`、`ActivatedRateLaw`、`AdsorptionIsotherm`、
+  `StoichiometricSystem`、`LinearTransportLaw`（含 `LinearFluxLaw`）与 `ReversibleInterface`
+  各自固定一类模型的最小载体数据，一次性证明通用定理，并由具名载体实例继承全部通用结果。
+  七个接口分组覆盖 **89** 个模块，共提供 **155** 条通用定理，每个接口有 **9–15** 个领域消费模块。
 - **共享前提**：[`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   记录物理状态假设（正温度、压力、体积、物质的量、浓度与活度，以及流体态与溶液态），
-  出现在 **137** 个模块的公开签名中。
+  出现在 **157** 个模块的公开签名中。
 - **量纲化量**：`Chemlib.Foundations.Units` 定义以有理 SI 量纲为索引的 `Quantity d`、
-  精确基本常量与单位标度；`dim_eq` 策略负责量纲恒等式。**13** 个领域的 **33** 个领域模块使用 `Quantity`。
-- **领域**：**20** 个化学领域与 `Meta` 证明自动化目录各自提供一个 `All` 汇总模块；
-  `import Chemlib` 重新导出全部 22 个汇总模块以及 `Chemlib.Foundations.DimensionalLaws`。
-  证明自动化包括 `dim_eq`、`chemlib_simp`、`positivity` 与 `fun_prop` 扩展以及 `chemlib_auto`。
+  精确基本常量与单位标度；`dim_eq` 在 **76** 个模块中使用，**115** 个模块声明 **266** 条
+  `chemlib_simp` 规则。**16** 个领域的 **81** 个领域模块使用 `Quantity`（合计 **90** 个模块）。
+- **领域**：全部 **22** 个领域目录均提供 `All` 聚合入口；`import Chemlib` 重新导出全部 22 个
+  汇总模块以及 `Chemlib.Foundations.DimensionalLaws`。证明自动化包括 `dim_eq`、`chemlib_simp`、
+  `positivity` 与 `fun_prop` 扩展、`chemlib_auto`，以及 `Chemlib.Meta.ChemTactics` 提供的
+  `chemlib_pos`、`chemlib_units` 与 `chemlib_simp_all` 策略。
 
 ## 文档与验证
 
@@ -90,11 +94,13 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 ```bash
 lake build                         # 以警告即错误模式编译全库
 lake lint                          # 经 Chemlib.LintAll 运行 batteries/runLinter
+lake exe module-system             # 校验全部 378 个已编译模块的 Lean 4.36 module 数据
 python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公理与公共规范检查
 ```
 
 `check_repo.py` 依托本地 Git 历史独立运行。其他检查：
 `python3 -B scripts/docs_build.py --check`、`python3 -B scripts/export_ai_index.py --check`、
+`python3 -B scripts/build_blueprint.py --check`、`python3 -B scripts/architecture_metrics.py --check-v023`、
 `python3 -B scripts/self_test_ci.py` 与 `bash scripts/check_examples.sh`。
 
 ## 生态、贡献与引用
@@ -114,7 +120,7 @@ python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公�
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.26.0},
+  version = {0.27.0},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}

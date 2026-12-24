@@ -9,11 +9,58 @@
 \proves{Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
+\section{Electron equivalents and growth yields}
+\label{Chemlib.Biochemistry.DegreeOfReductionBalance}
+\lean{Chemlib.Biochemistry.DegreeOfReductionBalance}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry}
+\proves{Chemlib.Biochemistry.DegreeOfReductionBalance.maximum_product_yield}
+\noindent\textit{Primary literature:} Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.\par
+
+\section{Enzyme temperature optima}
+\label{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
+\lean{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw}
+\proves{Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff}
+\noindent\textit{Primary literature:} Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed. (2012).\par
+
+\section{Flux balance analysis and conserved metabolite pools}
+\label{Chemlib.Biochemistry.FBA}
+\lean{Chemlib.Biochemistry.FBA}
+\leanok
+\uses{Chemlib.Foundations.Farkas,Chemlib.Foundations.Stoichiometry}
+\proves{Chemlib.Biochemistry.FBA.fba_strong_duality}
+\noindent\textit{Primary literature:} Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.\par
+
+\section{Steady-state flux cones and elementary flux modes}
+\label{Chemlib.Biochemistry.FluxCone}
+\lean{Chemlib.Biochemistry.FluxCone}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry}
+\proves{Chemlib.Biochemistry.FluxCone.isEFM_iff_extremeRay}
+\noindent\textit{Primary literature:} Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems (1994).\par
+
+\section{Kinetic proofreading with competing first-order exits}
+\label{Chemlib.Biochemistry.KineticProofreading}
+\lean{Chemlib.Biochemistry.KineticProofreading}
+\leanok
+\proves{Chemlib.Biochemistry.KineticProofreading.work_error_bound}
+\noindent\textit{Primary literature:} Hopfield, PNAS 71 (1974), 4135–4139.\par
+
+\section{Metabolic control at a regular steady state}
+\label{Chemlib.Biochemistry.MetabolicControlAnalysis}
+\lean{Chemlib.Biochemistry.MetabolicControlAnalysis}
+\leanok
+\uses{Chemlib.Kinetics.MassAction}
+\proves{Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity}
+\noindent\textit{Primary literature:} Heinrich and Schuster, The Regulation of Cellular Systems (1996).\par
+
 \section{Reversible enzyme kinetics, detailed balance and the Haldane relation}
 \label{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics}
 \lean{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.OpenThermodynamics}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.OpenThermodynamics}
 \proves{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation}
 \noindent\textit{Primary literature:} Haldane, Enzymes (1930); Segel, Enzyme Kinetics (1975), Ch. 9.\par
 
@@ -36,7 +83,7 @@
 \label{Chemlib.Biochemistry.PHRateProfile}
 \lean{Chemlib.Biochemistry.PHRateProfile}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase}
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.Foundations.Units}
 \proves{Chemlib.Biochemistry.PHRateProfile.optimum_pH}
 \noindent\textit{Primary literature:} Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5\par
 
@@ -83,7 +130,7 @@
 \label{Chemlib.Biochemistry.PathwayThermodynamicFeasibility}
 \lean{Chemlib.Biochemistry.PathwayThermodynamicFeasibility}
 \leanok
-\uses{Chemlib.Foundations.MotzkinTransposition,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction}
+\uses{Chemlib.Foundations.MotzkinTransposition,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleInterface}
 \proves{Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.\par
 

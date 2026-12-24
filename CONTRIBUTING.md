@@ -1,12 +1,12 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **347 Lean 4
-modules** under `Chemlib/`, composed of:
+`mathlib` only and importing nothing below it. The current library contains **377 Lean 4
+modules** under `Chemlib/` plus the root `Chemlib.lean` (**378** compiled modules), composed of:
 
-- **312 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**6,107 kernel-verified theorems**). Those entries cover **324 `.lean` files**: 314
-  single-file entries plus one directory entry,
+- **343 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**6,736 kernel-verified theorems**; plus **5** retired entries). Those entries cover **352
+  `.lean` files**: 342 single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
   which contains 10 modules.
 - **22 domain aggregate entry points**, one `All.lean` barrel per scientific domain
@@ -16,14 +16,17 @@ modules** under `Chemlib/`, composed of:
   `Chemlib.Foundations.DimensionalLaws`.
 - **1 shared infrastructure module**,
   [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 audited shared
-  declarations; extended with seven positive-state structures in `v0.23.0` and adopted in 137
+  declarations; extended with seven positive-state structures in `v0.23.0` and adopted in 157
   signature-level modules).
 - **2 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/DimEq.lean`,
-  `Chemlib/Meta/SimpSets.lean`; the remaining 8 `Chemlib/Meta/` catalog entries are included in
-  the 324 catalog-entry `.lean` files above, giving `324 + 22 + 1 = 347` modules).
+  `Chemlib/Meta/SimpSets.lean`; the remaining 9 `Chemlib/Meta/` catalog entries are included in
+  the 352 catalog-entry `.lean` files above, giving `352 + 22 + 1 + 2 = 377` modules under
+  `Chemlib/`, plus `Chemlib.lean`).
 
-Every declaration is free of `sorry` and `admit` and checks under the three standard axioms
-`propext`, `Classical.choice`, and `Quot.sound`.
+Every source uses the Lean 4.36 `module` system with `public import` re-exports;
+`lake exe module-system` verifies that all **378** compiled `.olean` files carry
+`ModuleData.isModule = true`. Every declaration is free of `sorry` and `admit` and checks under
+the three standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
 The bar is integrity, not credentials: a precise statement with explicit assumptions,
 kernel-checked and independently reviewed. Human researchers, Lean formalizers, and AI-assisted
@@ -39,10 +42,18 @@ merge authority; and [`CODE_OF_CONDUCT.md`](https://github.com/FormalChem/.githu
 
 An external contributor prepares a clean module and a clear pull request. You are responsible for:
 
-- **A clean Lean 4 module.** Follow the repository style and constraints: no `sorry`, `admit`,
-  `axiom`, `native_decide`, `unsafe`, `implemented_by`, `import all`, `@[csimp]`, or `@[extern]`;
-  no bare `import Mathlib`; no imports from `FormalChem/FormalChem` or other external projects.
-  Use targeted `import Mathlib.*` and existing `Chemlib.*` modules only.
+- **A clean Lean 4 module.** Follow the repository style and constraints: start each source with
+  `module` and use `public import` for declarations re-exported through `All.lean` barrels; no
+  `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `implemented_by`, `import all`,
+  `@[csimp]`, or `@[extern]`; no bare `import Mathlib`; no imports from
+  `FormalChem/FormalChem` or other external projects. Use targeted `import Mathlib.*` and
+  existing `Chemlib.*` modules only. The Lake linter runs with `warningAsError = true` and
+  `weak.linter.style.longFile = 800`; keep files at or under 800 lines (the current tree has
+  **0** files over 800 lines and **0** bare `import Mathlib.Tactic` lines).
+- **Proof automation.** `Chemlib/Meta/` provides `dim_eq`, `@[chemlib_simp]` rules,
+  `positivity` and `fun_prop` extensions, `chemlib_auto`, and `Chemlib.Meta.ChemTactics`
+  (`chemlib_pos`, `chemlib_units`, and `chemlib_simp_all`). Prefer these shared tools over
+  duplicated local tactic code.
 - **Explicit premises for premise-bearing modules.** If the module declares a physical premise
   structure (for example `*Assumptions`, `*Hypotheses`, `*Premise`, or `*Regularity`), provide a
   same-file public non-vacuity witness (a zero-argument declaration that constructs or inhabits
@@ -51,7 +62,7 @@ An external contributor prepares a clean module and a clear pull request. You ar
   hypotheses directly as explicit scalar or predicate assumptions, put those hypotheses in the
   theorem signatures or reuse [`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   instead of adding a boilerplate `ModelAssumptions` wrapper. The current library contains
-  **130** premise structures (**69** `ModelAssumptions` structures and **61** domain-named
+  **138** premise structures (**75** `ModelAssumptions` structures and **63** domain-named
   structures, all with non-empty witnesses, with **0** unconsumed boilerplate shells remaining).
 - **Lint coverage.** Run `python3 -B scripts/new_module.py --refresh-lint` to update
   [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean), the domain `All.lean` barrels,
@@ -152,8 +163,9 @@ Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 347 Chemlib modules with zero warnings
+lake build                       # compile all 378 Chemlib modules with zero warnings
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
+lake exe module-system           # verify ModuleData.isModule = true for all 378 compiled modules
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
 ```
 
@@ -172,6 +184,8 @@ Full release-level validation (after the dual-blind audit records are in place):
 python3 -B scripts/check_repo.py
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/export_ai_index.py --check
+python3 -B scripts/build_blueprint.py --check
+python3 -B scripts/architecture_metrics.py --check-v023
 python3 -B scripts/self_test_ci.py
 ```
 

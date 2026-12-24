@@ -25,6 +25,22 @@
 \proves{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
+\section{Langmuir-Hinshelwood bimolecular surface kinetics}
+\label{Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood}
+\lean{Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood}
+\leanok
+\uses{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
+\proves{Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff}
+\noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003), Ch. 4.\par
+
+\section{Site blocking by an inert poison}
+\label{Chemlib.SurfaceAndCatalysis.SiteBlocking}
+\lean{Chemlib.SurfaceAndCatalysis.SiteBlocking}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
+\proves{Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure}
+\noindent\textit{Primary literature:} Bartholomew, Applied Catalysis A 212 (2001), 17–60.\par
+
 \section{Surface coverage simplices}
 \label{Chemlib.SurfaceAndCatalysis.Simplex}
 \lean{Chemlib.SurfaceAndCatalysis.Simplex}
@@ -116,7 +132,7 @@
 \label{Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation}
 \lean{Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation}
 \leanok
-\uses{Chemlib.Dynamics.Flow,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.ReversibleInterface,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
 \proves{Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula}
 \noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 2\par
 
@@ -124,7 +140,7 @@
 \label{Chemlib.SurfaceAndCatalysis.SurfaceDiffusion}
 \lean{Chemlib.SurfaceAndCatalysis.SurfaceDiffusion}
 \leanok
-\uses{Chemlib.SurfaceAndCatalysis.ArrheniusLaw}
+\uses{Chemlib.ChemicalEngineering.DimensionalTransport,Chemlib.Foundations.LinearTransportInterface,Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.ArrheniusLaw}
 \proves{Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.einstein_limit}
 \noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3\par
 

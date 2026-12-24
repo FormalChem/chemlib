@@ -32,6 +32,35 @@
 \proves{Chemlib.Structure.PointGroupRepresentation.force_cartesian_equivariant}
 \noindent\textit{Primary literature:} Cotton, Chemical Applications of Group Theory.\par
 
+\section{Labelled trees and Prüfer words}
+\label{Chemlib.Structure.CayleyPrufer}
+\lean{Chemlib.Structure.CayleyPrufer}
+\leanok
+\proves{Chemlib.Structure.CayleyPrufer.cayley_formula}
+\noindent\textit{Primary literature:} Cayley, A theorem on trees, Quarterly Journal of Mathematics 23 (1889), 376–378.\par
+
+\section{Molecular configurations and stationary geometries}
+\label{Chemlib.Structure.ConfigurationManifold}
+\lean{Chemlib.Structure.ConfigurationManifold}
+\leanok
+\proves{Chemlib.Structure.ConfigurationManifold.PES.critical_iff}
+\noindent\textit{Primary literature:} Lee, Introduction to Smooth Manifolds. Mathlib.Geometry.Manifold.MFDeriv.\par
+
+\section{Matching and acyclic polynomials of molecular graphs}
+\label{Chemlib.Structure.MatchingPolynomial}
+\lean{Chemlib.Structure.MatchingPolynomial}
+\leanok
+\uses{Chemlib.Structure.SachsTheorem}
+\proves{Chemlib.Structure.MatchingPolynomial.matchingPoly_eq_charPoly_of_isAcyclic}
+\noindent\textit{Primary literature:} Gutman, The acyclic polynomial of a graph, Publ. Inst. Math. 22 (1977), 63–69.\par
+
+\section{Wiener index}
+\label{Chemlib.Structure.WienerIndex}
+\lean{Chemlib.Structure.WienerIndex}
+\leanok
+\proves{Chemlib.Structure.WienerIndex.star_le_tree_le_path}
+\noindent\textit{Primary literature:} Wiener, J. Am. Chem. Soc. 69 (1947), 17–20.\par
+
 \section{Molecular graph cycle rank, alkane formula and alternating-hydrocarbon parity}
 \label{Chemlib.Structure.MolecularGraph}
 \lean{Chemlib.Structure.MolecularGraph}
@@ -83,7 +112,7 @@
 \label{Chemlib.Structure.PointGroupOperations}
 \lean{Chemlib.Structure.PointGroupOperations}
 \leanok
-\uses{Chemlib.Structure.AutomorphismActions}
+\uses{Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Structure.AutomorphismActions}
 \proves{Chemlib.Structure.PointGroupOperations.properRotations_index}
 \noindent\textit{Primary literature:} F. A. Cotton, Chemical Applications of Group Theory, 3rd ed. (1990), Ch. 3\par
 
