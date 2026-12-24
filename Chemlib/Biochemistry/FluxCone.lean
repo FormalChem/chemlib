@@ -33,8 +33,10 @@ def fluxCone (S : Matrix ι R ℝ) : ConvexCone ℝ (R → ℝ) where
 
 variable {S : Matrix ι R ℝ} {v w e : R → ℝ}
 
+/-- Cone membership requires irreversible fluxes and steady-state balance. -/
 theorem mem_fluxCone : v ∈ fluxCone S ↔ (∀ r, 0 ≤ v r) ∧ S *ᵥ v = 0 := Iff.rfl
 
+/-- No nonzero flux and its negative both belong to the irreversible cone. -/
 theorem fluxCone_salient (S : Matrix ι R ℝ) : (fluxCone S).Salient := by
   intro v hv hn hneg
   apply hn
@@ -45,6 +47,7 @@ theorem fluxCone_salient (S : Matrix ι R ℝ) : (fluxCone S).Salient := by
 def fluxSupport (v : R → ℝ) : Finset R :=
   Finset.univ.filter fun r => v r ≠ 0
 
+/-- The support records precisely the channels carrying nonzero flux. -/
 @[simp] theorem mem_fluxSupport {r : R} : r ∈ fluxSupport v ↔ v r ≠ 0 := by
   simp [fluxSupport]
 
@@ -91,6 +94,7 @@ private theorem subtract_min_ratio (hv : v ∈ fluxCone S) (hw : w ∈ fluxCone 
       have hsurv := mem_fluxSupport.mp (heq ▸ hsub hj : j ∈ fluxSupport (v - a • w))
       exact hsurv (sub_eq_zero.mpr (div_mul_cancel₀ (v j) (pos hj).ne').symm)
 
+/-- Every nonzero submode of an elementary mode is a positive rescaling. -/
 theorem efm_unique_up_to_pos_scale (he : IsEFM S e) (hw : w ∈ fluxCone S) (hw0 : w ≠ 0)
     (hsub : fluxSupport w ⊆ fluxSupport e) : ∃ a : ℝ, 0 < a ∧ w = a • e := by
   obtain ⟨a, ha, hrem, hlt⟩ := subtract_min_ratio he.1 hw hw0 hsub
@@ -115,6 +119,7 @@ private theorem summand_on_ray (he : IsEFM S e) (hw : w ∈ fluxCone S)
     exact ((lt_of_le_of_ne ((mem_fluxCone.mp hw).1 r) (mem_fluxSupport.mp hr).symm).trans_le
       (hwe r)).ne'
 
+/-- Elementary modes are exactly the generators of extreme rays. -/
 theorem isEFM_iff_extremeRay : IsEFM S e ↔ GeneratesExtremeRay S e := by
   constructor
   · intro h
@@ -182,6 +187,7 @@ def netFlux (w : (I ⊕ R) ⊕ R → ℝ) : I ⊕ R → ℝ :=
 
 variable [Fintype I] {A : Matrix ι (I ⊕ R) ℝ} {z : (I ⊕ R) ⊕ R → ℝ}
 
+/-- Splitting reversible reactions preserves species change after taking net flux. -/
 theorem splitReversibleMatrix_mulVec (A : Matrix ι (I ⊕ R) ℝ) (z : (I ⊕ R) ⊕ R → ℝ) :
     splitReversibleMatrix A *ᵥ z = A *ᵥ netFlux z := by
   have hreverse : A *ᵥ Sum.elim 0 (z ∘ Sum.inr) = A.toCols₂ *ᵥ z ∘ Sum.inr := by
@@ -198,6 +204,7 @@ def IsTrivialReversiblePair (z : (I ⊕ R) ⊕ R → ℝ) : Prop :=
     ∀ s : R, s ≠ r → z (.inl (.inr s)) = 0 ∧ z (.inr s) = 0
 
 omit [Fintype R] [Fintype I] in
+/-- A cancelling pair projects to zero in the original reaction coordinates. -/
 theorem trivialReversiblePair_netFlux (h : IsTrivialReversiblePair z) : netFlux z = 0 := by
   obtain ⟨r, _, hr, hi, hs⟩ := h
   funext j
@@ -209,6 +216,7 @@ theorem trivialReversiblePair_netFlux (h : IsTrivialReversiblePair z) : netFlux 
     · exact sub_eq_zero.mpr (hsr ▸ hr)
     · rw [(hs s hsr).1, (hs s hsr).2, sub_zero]
 
+/-- A cancelling pair satisfies all split steady-state constraints. -/
 theorem trivialReversiblePair_mem_splitCone (A : Matrix ι (I ⊕ R) ℝ)
     (h : IsTrivialReversiblePair z) :
     z ∈ fluxCone (splitReversibleMatrix A) := by
@@ -228,6 +236,7 @@ theorem trivialReversiblePair_mem_splitCone (A : Matrix ι (I ⊕ R) ℝ)
 def IsOriginalEFM (A : Matrix ι (I ⊕ R) ℝ) (v : I ⊕ R → ℝ) : Prop :=
   v ≠ 0 ∧ ∃ z, IsEFM (splitReversibleMatrix A) z ∧ netFlux z = v
 
+/-- A cancelling pair cannot project to an elementary mode of the original system. -/
 theorem trivialReversiblePair_not_originalEFM (A : Matrix ι (I ⊕ R) ℝ)
     (h : IsTrivialReversiblePair z) : ¬ IsOriginalEFM A (netFlux z) :=
   fun he => he.1 (trivialReversiblePair_netFlux h)

@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.LinearTransportClass
 import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.NernstPlanck
@@ -402,6 +403,24 @@ def filmCurrentDensity (n : ℝ) (f : Quantity MolarCharge) (D : Quantity Diffus
       current n f.value D.value δ.value surface.value bulk.value := by
   rw [filmCurrentDensity, Quantity.cast_value, Quantity.mul_value, Quantity.smul_value,
     FickDiffusion.boundaryFlux_value, FickDiffusion.slabFlux_eval, current, massTransfer]
+  ring
+
+open Chemlib.Foundations
+
+/-- Equal bulk and surface concentrations give zero current. -/
+@[chemlib_simp] theorem current_self (n F D δ cb : ℝ) : current n F D δ cb cb = 0 := by
+  simp [current]
+
+/-- At complete surface depletion the current is diffusion limited. -/
+@[chemlib_simp] theorem current_depleted (n F D δ cb : ℝ) :
+    current n F D δ 0 cb = limitingCurrent n F D δ cb := by
+  simp [current, limitingCurrent]
+
+/-- A fractional surface depletion draws the same fraction of a calibrated limiting current. -/
+theorem current_of_depletion_fraction {M : Type*} [LinearTransportLaw M] (m : M)
+    {n F D δ cb : ℝ} (a : ℝ) (h : LinearTransportLaw.J m cb = limitingCurrent n F D δ cb) :
+    LinearTransportLaw.J m (a * cb) = current n F D δ ((1 - a) * cb) cb := by
+  rw [LinearTransportLaw.flux_smul, h, limitingCurrent, current]
   ring
 
 end

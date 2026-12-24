@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Kinetics.ReversibleClass
 import Chemlib.Kinetics.EquilibriumFromKinetics
 import Chemlib.Dynamics.DetailedBalance
 import Mathlib.LinearAlgebra.Matrix.Dual
@@ -465,6 +466,19 @@ theorem logConstant_in_units (u : UnitSystems.UnitScale) (r : R) :
       (UnitSystems.toUnits u (⟨(k r).kf⟩ : Quantity Frequency) /
         UnitSystems.toUnits u (⟨(k r).kr⟩ : Quantity Frequency)) :=
   congrArg Real.log (equilibriumConstant_in_units (k r) u)
+
+/-- A positive network state is balanced precisely when each channel has zero affinity. -/
+theorem balanced_iff_zero_affinities {x : S → ℝ} (hx : IsPos x) :
+    Balanced N k x ↔ ∀ r, ReversibleInterface.affinity (k r)
+      (monomial (N.complexVec (N.source r)) x, monomial (N.complexVec (N.target r)) x) = 0 := by
+  rw [Balanced, and_iff_right hx]
+  apply forall_congr'
+  intro r
+  rw [← ReversibleInterface.netFlux_eq_zero_iff (k r)
+    (monomial (N.complexVec (N.source r)) x, monomial (N.complexVec (N.target r)) x)
+    (And.intro (monomial_pos hx _) (monomial_pos hx _)),
+    ReversibleInterface.netFlux, sub_eq_zero]
+  rfl
 
 end
 end Chemlib.Kinetics.DetailedBalance

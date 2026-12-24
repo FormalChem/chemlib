@@ -13,6 +13,7 @@ import Chemlib.MaterialsAndSolidState.DulongPetitCore
 import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 import Chemlib.MaterialsAndSolidState.MadelungLattice
+import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
 import Chemlib.MaterialsAndSolidState.SommerfeldGas
 import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
 import Chemlib.MaterialsAndSolidState.WulffConstruction

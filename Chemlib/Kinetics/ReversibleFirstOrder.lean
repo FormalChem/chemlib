@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Kinetics.ReversibleClass
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Chemlib.Kinetics.FirstOrderRateLaws
@@ -301,6 +302,31 @@ theorem solution_change (h : IsSolution M A B) (t : ℝ) :
     (t : Quantity (base .time)) :
     (Quantity.exp (Quantity.cast (by dim_eq) (-(kf + kr) * t))).value =
       Real.exp (-(kf.value + kr.value) * t.value) := rfl
+
+/-- The positive concentration pair carries the affinity of the two first-order branches. -/
+instance concentrationPair : ReversibleInterface ModelAssumptions (ℝ × ℝ) where
+  domain _ := {x | 0 < x.1 ∧ 0 < x.2}
+  fwd m x := m.kf * x.1
+  rev m x := m.kr * x.2
+  affinity m x := Real.log (m.kf * x.1 / (m.kr * x.2))
+  fwd_pos m _ h := mul_pos m.forward_pos h.1
+  rev_pos m _ h := mul_pos m.reverse_pos h.2
+  ratio m _ h := (Real.exp_log (div_pos (mul_pos m.forward_pos h.1)
+    (mul_pos m.reverse_pos h.2))).symm
+
+/-- The rate of production of B has the sign of the dimensionless affinity. -/
+theorem production_pos_iff_affinity (h : IsSolution M A B) (t : ℝ)
+    (ha : 0 < A t) (hb : 0 < B t) :
+    0 < deriv B t ↔ 0 < ReversibleInterface.affinity M (A t, B t) := by
+  rw [(h t).2.deriv]
+  exact ReversibleInterface.netFlux_pos_iff M (A t, B t) ⟨ha, hb⟩
+
+/-- The equilibrium composition at positive total has zero affinity. -/
+@[chemlib_simp] theorem equilibrium_affinity (m : ModelAssumptions) {C : ℝ} (hc : 0 < C) :
+    ReversibleInterface.affinity m (equilibrium m C) = 0 := by
+  apply (ReversibleInterface.netFlux_eq_zero_iff m (equilibrium m C) (equilibrium_pos m hc)).mp
+  exact (equilibrium_iff (M := m) (C := C) (a := (equilibrium m C).1)
+    (b := (equilibrium m C).2) |>.mpr rfl).1.2
 
 end
 end Chemlib.Kinetics.ReversibleFirstOrder

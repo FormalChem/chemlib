@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.LinearTransportClass
 import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.ChemicalEngineering.Transport
 import Chemlib.Foundations.Premises
@@ -349,5 +350,27 @@ theorem steadyFlux_eq_boundaryFlux {D : Quantity Diffusivity} {L : Quantity (bas
     {x : ℝ} (hx : x ∈ Icc 0 L.value) :
     J x = (boundaryFlux D L left right).value := by
   rw [boundaryFlux_value, slabFlux_eval, steadyFlux_eq h hx]
+
+open Chemlib.Foundations
+
+/-- A zero concentration drop produces no diffusive flux. -/
+@[chemlib_simp] theorem slabFlux_zero_drop (D L : ℝ) : slabFlux D L 0 = 0 := by
+  rw [slabFlux_eval, mul_zero, zero_div]
+
+/-- A constant boundary concentration gives the same value throughout the slab. -/
+@[chemlib_simp] theorem affineConcentration_self (L a x : ℝ) :
+    affineConcentration L a a x = a := by simp [affineConcentration]
+
+/-- An external film and a steady slab in series sustain the sum of their drops. -/
+theorem film_slab_drop {M : Type*} [LinearTransportLaw M] (m : M)
+    {D L a b u : ℝ} {c J : ℝ → ℝ} (h : ModelAssumptions D L a b c J)
+    (hm : 0 < LinearTransportLaw.L m) (hf : LinearTransportLaw.J m (a - u) = -J 0) :
+    u - b = ((LinearTransportLaw.L m)⁻¹ + L / D) * J 0 := by
+  have hs := steadyFlux_eq h (left_mem_Icc.mpr h.thickness_pos.le)
+  rw [← neg_sub u a, LinearTransportLaw.flux_neg, neg_inj, LinearTransportLaw.linear] at hf
+  have drop : L / D * J 0 = a - b := by
+    rw [hs]
+    field_simp [h.diffusivity_pos.ne', h.thickness_pos.ne']
+  rw [add_mul, drop, ← hf, inv_mul_cancel_left₀ hm.ne', sub_add_sub_cancel]
 
 end Chemlib.ChemicalEngineering.FickDiffusion

@@ -72,6 +72,7 @@ theorem steadyState_iff {A : ℝ} (hA : 0 < A) (B : ℝ) (u : State) :
     ext i
     fin_cases i <;> simp [field, steadyState] <;> field_simp <;> ring
 
+/-- Both steady concentrations are positive for positive feed parameters. -/
 theorem steadyState_pos {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (i : Fin 2) :
     0 < steadyState A B i := by
   fin_cases i
@@ -81,6 +82,7 @@ theorem steadyState_pos {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (i : Fin 2) :
 /-- The Jacobian in concentration coordinates at the steady state. -/
 def jacobian (A B : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![B - 1, A ^ 2; -B, -A ^ 2]
 
+/-- The stated Jacobian differentiates the vector field at the steady state. -/
 theorem field_hasFDerivAt {A : ℝ} (hA : 0 < A) (B : ℝ) :
     HasFDerivAt (field A B) (jacobian A B).mulVecLin.toContinuousLinearMap
       (steadyState A B) := by
@@ -106,14 +108,17 @@ theorem field_hasFDerivAt {A : ℝ} (hA : 0 < A) (B : ℝ) :
       field_simp
       ring
 
+/-- The trace measures the signed distance in feed parameter from onset. -/
 theorem jacobian_trace (A B : ℝ) : (jacobian A B).trace = B - (1 + A ^ 2) := by
   simp [jacobian, Matrix.trace, Fin.sum_univ_two]
   ring
 
+/-- The determinant is the square of the first feed parameter. -/
 theorem jacobian_det (A B : ℝ) : (jacobian A B).det = A ^ 2 := by
   simp [jacobian, Matrix.det_fin_two]
   ring
 
+/-- The linearization has a quadratic characteristic polynomial. -/
 theorem jacobian_charpoly (A B : ℝ) :
     (jacobian A B).charpoly = X ^ 2 - C (B - (1 + A ^ 2)) * X + C (A ^ 2) := by
   rw [Matrix.charpoly_fin_two, jacobian_trace, jacobian_det]
@@ -183,6 +188,7 @@ theorem focus_spectrum {A B : ℝ} (h : discriminant A B < 0) :
     0 < Real.sqrt (-discriminant A B) := by
   simp [eigenPlus, eigenMinus, rootOffset, Real.sqrt_eq_zero_of_nonpos h.le, h]
 
+/-- The two onset eigenvalues are purely imaginary with opposite signs. -/
 theorem onset_spectrum {A : ℝ} (hA : 0 < A) :
     (jacobian A (1 + A ^ 2)).trace = 0 ∧ 0 < (jacobian A (1 + A ^ 2)).det ∧
     ∀ z : ℂ, Module.End.HasEigenvalue (complexify (jacobian A (1 + A ^ 2))).toLin' z ↔
@@ -191,6 +197,7 @@ theorem onset_spectrum {A : ℝ} (hA : 0 < A) :
     discriminant, halfTrace, Real.sqrt_eq_zero_of_nonpos (neg_nonpos.mpr (sq_nonneg A)),
     Real.sqrt_sq hA.le, sq_pos_of_pos hA]
 
+/-- Both real parts cross the imaginary axis with slope one half. -/
 theorem onset_transversality {A : ℝ} (hA : 0 < A) :
     HasDerivAt (fun B => (jacobian A B).trace) 1 (1 + A ^ 2) ∧
     HasDerivAt (fun B => (eigenPlus A B).re) (1 / 2) (1 + A ^ 2) ∧
@@ -351,6 +358,7 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
 
 end
 
+/-- Positive feed parameters satisfying the model assumptions exist. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, 1, zero_lt_one, zero_lt_one⟩⟩
 

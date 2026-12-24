@@ -103,6 +103,7 @@ theorem jacobian_det_ne_zero : (jacobian M).det ≠ 0 := by
 abbrev rateDifferential :=
   (action (enzymeDerivative M)).coprod (action (substrateDerivative M))
 
+/-- The joint enzyme and metabolite derivative is the rate differential. -/
 theorem rates_strictDeriv :
     HasStrictFDerivAt (fun p : (ι → ℝ) × (μ → ℝ) => rates M.φ p.1 p.2)
       (rateDifferential M) (M.e, M.s) := by
@@ -155,6 +156,7 @@ private theorem branch_iff :
     (production_strictDeriv M).eventually_apply_eq_iff_implicitFunctionOfProdDomain
       (partial_invertible M)
 
+/-- The local concentration branch passes through the reference state. -/
 theorem concentration_reference : concentration M M.e = M.s :=
   (branch_iff M).self_of_nhds.mp M.steady
 
@@ -184,6 +186,7 @@ private theorem flux_deriv :
   change _ *ᵥ x + _ *ᵥ (_ *ᵥ x) = (_ + _ * _) *ᵥ x
   rw [add_mulVec, mulVec_mulVec]
 
+/-- Flux sensitivity splits into direct enzyme and mediated metabolite responses. -/
 theorem flux_chain_rule : fluxSensitivity M =
     enzymeDerivative M + substrateDerivative M * concentrationSensitivity M := by
   unfold fluxSensitivity
@@ -262,6 +265,7 @@ theorem fluxControl_normalized_derivative (k i : ι) :
       flux M (M.e + t • Pi.single i (M.e i)) k / referenceFlux M k) (fluxControl M k i) 0 :=
   normalized_derivative (flux_deriv_matrix M) k i _
 
+/-- Concentration control is a derivative along a relative enzyme perturbation. -/
 theorem concentrationControl_normalized_derivative (r : μ) (i : ι) :
     HasDerivAt (fun t : ℝ =>
       concentration M (M.e + t • Pi.single i (M.e i)) r / M.s r) (concentrationControl M r i) 0 :=
@@ -316,11 +320,13 @@ private theorem normalized_sum (a v : ι → ℝ) (b : ℝ) :
   rw [dotProduct, Finset.sum_div]
   exact Finset.sum_congr rfl fun i _ => by ring
 
+/-- Flux control coefficients sum to unity for each observed reaction. -/
 theorem flux_control_summation (k : ι) : ∑ i, fluxControl M k i = 1 := by
   unfold fluxControl
   rw [normalized_sum, show (fluxSensitivity M k ⬝ᵥ M.e) = referenceFlux M k from
     congrFun (euler_identities M).2 k, div_self (M.flux_ne k)]
 
+/-- Uniform enzyme scaling gives zero total concentration control. -/
 theorem concentration_control_summation (r : μ) : ∑ i, concentrationControl M r i = 0 := by
   unfold concentrationControl
   rw [normalized_sum, show (concentrationSensitivity M r ⬝ᵥ M.e) = 0 from
@@ -359,6 +365,7 @@ private theorem connectivity_product (K : Matrix ν ι ℝ) (z : ℝ) (r : ν) (
   · simp [hz]
   · field_simp [hz, (M.enzyme_pos i).ne', (mul_ne_zero_iff.mp h).2]
 
+/-- Flux controls annihilate each metabolite elasticity column. -/
 theorem flux_control_connectivity (k : ι) (m : μ) :
     ∑ i, fluxControl M k i * elasticity M i m = 0 := by
   unfold fluxControl
@@ -369,6 +376,7 @@ theorem flux_control_connectivity (k : ι) (m : μ) :
     sub_self]
   simp
 
+/-- Concentration controls paired with elasticities give the negative identity. -/
 theorem concentration_control_connectivity (r m : μ) :
     ∑ i, concentrationControl M r i * elasticity M i m = -(if r = m then 1 else 0 : ℝ) := by
   unfold concentrationControl
@@ -505,6 +513,7 @@ def model : ModelAssumptions (Fin 2) (Fin 1) where
     simp [stoichiometry, Matrix.mulVec, dotProduct, Fin.sum_univ_two, reference_rates]
   stable := stable p
 
+/-- The two-enzyme reference point realizes the stated equilibrium and throughput. -/
 theorem steady_state : concentration (model p) (levels p) 0 = equilibrium p ∧
     ∀ k, flux (model p) (levels p) k = throughput p := by
   have hs := concentration_reference (model p)
@@ -540,6 +549,7 @@ theorem local_closed_forms :
   · exact hb
   · rfl
 
+/-- The two-enzyme elasticities encode reverse loss and linear drainage. -/
 theorem elasticities : elasticity (model p) 0 0 = -reverseLoss p / drainLoss p ∧
     elasticity (model p) 1 0 = 1 := by
   have hd := (mul_pos p.e₂_pos p.k₂_pos).ne'
@@ -592,6 +602,7 @@ end
 
 namespace Chemlib.Kinetics.SensitivityControl
 
+/-- The two-enzyme system realizes the steady-state assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Fin 2) (Fin 1)) :=
   ⟨TwoEnzyme.model ⟨1, 1, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
 

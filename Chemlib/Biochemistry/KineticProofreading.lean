@@ -88,6 +88,7 @@ theorem stationary_exit_currents {input k off x : ℝ} (hk : 0 < k) (ho : 0 < of
   constructor <;> field_simp [show k + off ≠ 0 by positivity]
   ring
 
+/-- Each successive trial multiplies the error odds by the same exit ratio. -/
 theorem cascade_odds {f k : ℝ} (hf : 0 < f) (hk : 0 < k) (n : ℕ) :
     odds f k n = f * ((k + f) / (k + 1)) ^ n := by
   simp only [odds, current_formula, one_mul, mul_div_assoc, ← div_pow, pass]
@@ -101,12 +102,14 @@ private lemma factor_bounds {f k : ℝ} (hf : f < 1) (hk : 0 < k) :
     nlinarith [mul_pos hk (sub_pos.mpr hf)]
   · exact (div_lt_one (by positivity)).2 (by linarith)
 
+/-- Finite positive throughput keeps the odds strictly above the ideal floor. -/
 theorem cascade_strict_floor {f k : ℝ} (hf : 0 < f) (h₁ : f < 1) (hk : 0 < k) (n : ℕ) :
     f ^ (n + 2) < odds f k (n + 1) := by
   rw [cascade_odds hf hk, pow_succ f (n + 1), mul_comm _ f]
   exact mul_lt_mul_of_pos_left
     (pow_lt_pow_left₀ (factor_bounds h₁ hk).1 hf.le (Nat.succ_ne_zero n)) hf
 
+/-- One trial improves discrimination while staying above the squared input odds. -/
 theorem single_trial_bounds {f k : ℝ} (hf : 0 < f) (h₁ : f < 1) (hk : 0 < k) :
     f ^ 2 < odds f k 1 ∧ odds f k 1 < f := by
   refine ⟨cascade_strict_floor hf h₁ hk 0, ?_⟩
@@ -133,9 +136,11 @@ theorem sharp_floor_limit {f : ℝ} (hf : 0 < f) (n : ℕ) :
       fun_prop (disch := simpa using hf.ne')
     simpa using h.continuousWithinAt (s := Set.Ioi 0) |>.tendsto
 
+/-- At unit trial rate the squared input odds underestimate the error odds. -/
 theorem finite_rate_counterexample : odds (1/2) 1 1 = 3/8 ∧ (1/2 : ℝ)^2 < 3/8 := by
   norm_num [odds, current, pass]
 
+/-- Normalizing the two currents converts error odds to an error fraction. -/
 theorem normalized_error_fraction {right wrong : ℝ} (hr : 0 < right) (hw : 0 ≤ wrong) :
     wrong / (right + wrong) = (wrong / right) / (1 + wrong / right) := by
   field_simp

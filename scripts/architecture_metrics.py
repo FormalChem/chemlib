@@ -235,7 +235,9 @@ def measure():
         if module != PREMISES:
             metrics["import_premises"] += PREMISES in imports[module]
             metrics["signature_premises_modules"] += has_premises
-            metrics["bare_constants_without_premises"] += bare and not has_premises
+            # Meta tactics also use R and F as generic real parameters.
+            if not module.startswith("Chemlib.Meta."):
+                metrics["bare_constants_without_premises"] += bare and not has_premises
         if QUANTITY.search(IMPORT.sub("", code)):
             metrics["total_quantity_modules"] += 1
             parts = module.split(".")

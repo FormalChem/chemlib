@@ -173,6 +173,9 @@ entries:
     - Chemlib.Foundations.Units.faradayConstantOfUnits_eq_avogadro_mul_elementaryCharge
     - Chemlib.Foundations.Units.molarEnergy_eq_avogadro_mul_molecularEnergy
     - Chemlib.Foundations.Units.gasConstant_dimension_sub_boltzmann
+    - Chemlib.Foundations.Units.Quantity.cast_value
+    - Chemlib.Foundations.Units.reciprocalAmount_add_entropy
+    - Chemlib.Foundations.Units.reciprocalAmount_add_charge
 - id: CORE-FOUND-02
   title: Dimensionally typed restatements of core physical laws
   domain: Foundations
@@ -247,6 +250,9 @@ entries:
     - Chemlib.Kinetics.ReactionNetwork.isSiphon_iff
     - Chemlib.Kinetics.ReactionNetwork.SblindSubspace_le_S0Subspace
     - Chemlib.Kinetics.ReactionNetwork.embeddedNetwork_hasNoIsolatedComplexes
+    - Chemlib.Kinetics.ReactionNetwork.rxnVec_of_loop
+    - Chemlib.Kinetics.ReactionNetwork.rxnVec_eq_zero_iff
+    - Chemlib.Kinetics.ReactionNetwork.extentChange_value
 - id: M1-MassAction
   title: Mass-action kinetics
   domain: Kinetics
@@ -270,6 +276,8 @@ entries:
     - Chemlib.Kinetics.ReactionNetwork.channelDetailedBalanced_iff_quotient
     - Chemlib.Kinetics.ReactionNetwork.channelNetFlux_pos_iff_affinity
     - Chemlib.Kinetics.ReactionNetwork.channelDissipation_nonneg
+    - Chemlib.Kinetics.ReactionNetwork.channelQuotient_pos
+    - Chemlib.Kinetics.ReactionNetwork.firstOrderFlux_value
 - id: M1-Simplex
   title: Surface coverage simplices
   domain: SurfaceAndCatalysis
@@ -286,6 +294,7 @@ entries:
     - Chemlib.SurfaceAndCatalysis.withVacancy_closed_iff
     - Chemlib.SurfaceAndCatalysis.withVacancy_open_iff
     - Chemlib.SurfaceAndCatalysis.reducedOpenSimplex_witness
+    - Chemlib.SurfaceAndCatalysis.vacancy_add_sum
 - id: M1-ButlerVolmer
   title: Butler–Volmer rates
   domain: Electrochemistry
@@ -325,6 +334,9 @@ entries:
     - Chemlib.Electrochemistry.bvCurrent_thermal_eq_zero_iff
     - Chemlib.Electrochemistry.bvEyringCurrent_zero
     - Chemlib.Electrochemistry.bv_ratio_of_barrier_gap
+    - Chemlib.Electrochemistry.bv_species_source
+    - Chemlib.Electrochemistry.bvCurrent_zero_iff_of_pos
+    - Chemlib.Electrochemistry.bvBias_value
 - id: M1-Flow
   title: Forward trajectories and convergence
   domain: Dynamics
@@ -360,6 +372,9 @@ entries:
     - Chemlib.Thermodynamics.free_energy_balance_equilibrium
     - Chemlib.Thermodynamics.networkDissipation_nonneg
     - Chemlib.Thermodynamics.networkDissipation_balance
+    - Chemlib.Thermodynamics.sum_stoichPotential
+    - Chemlib.Thermodynamics.ActivityKinetics.logRatio
+    - Chemlib.Thermodynamics.potentialDifferential_apply
 - id: M2-Stoichiometry
   title: Stoichiometric matrices, element/charge balance and open-system conservation
   domain: Foundations
@@ -444,6 +459,7 @@ entries:
     - Chemlib.Thermodynamics.GibbsDuhem.freeEnergy_hasFDerivAt
     - Chemlib.Thermodynamics.GibbsDuhem.pureResidual_si
     - Chemlib.Thermodynamics.GibbsDuhem.pureResidual_solve
+    - Chemlib.Thermodynamics.GibbsDuhem.extensiveOn_witness
 - id: M2-GibbsPhaseRule
   title: Reacting Gibbs phase rule and local coexistence manifold parametrization
   domain: Thermodynamics
@@ -507,6 +523,7 @@ entries:
     - Chemlib.AnalyticalChemistry.AcidBase.firstPrinciples_acidBase_witness
     - Chemlib.AnalyticalChemistry.AcidBase.modelAssumptions_nonempty
     - Chemlib.AnalyticalChemistry.AcidBase.hOfPH_pH_concentration
+    - Chemlib.AnalyticalChemistry.AcidBase.hendersonHasselbalch
 - id: M3-Chromatography
   title: van Deemter optimal mobile-phase velocity and Purnell chromatographic resolution
   domain: AnalyticalChemistry
@@ -649,6 +666,9 @@ entries:
     - Chemlib.ChemicalEngineering.Reactors.FirstOrderStep.nonempty
     - Chemlib.ChemicalEngineering.Reactors.FirstOrderStep.tauPFR_half
     - Chemlib.ChemicalEngineering.Reactors.FirstOrderStep.tauPFR_half_pos
+    - Chemlib.ChemicalEngineering.Reactors.parallel_cstr_outlet
+    - Chemlib.ChemicalEngineering.Reactors.reversible_cstr_spaceTime
+    - Chemlib.ChemicalEngineering.Reactors.tauCSTR_value
 - id: M3-Transport
   title: Internal effectiveness factors for porous catalysts
   domain: ChemicalEngineering
@@ -685,6 +705,10 @@ entries:
     - Chemlib.ChemicalEngineering.Transport.sphere_volume_average_eq_reduced
     - Chemlib.ChemicalEngineering.Transport.sphereReducedProfile_center
     - Chemlib.ChemicalEngineering.Transport.etaSlab_arrhenius_pos
+    - Chemlib.ChemicalEngineering.Transport.slabUptake_eq_integral
+    - Chemlib.ChemicalEngineering.Transport.slabUptake_zero
+    - Chemlib.ChemicalEngineering.Transport.slabConcentrationProfile_face
+    - Chemlib.ChemicalEngineering.Transport.film_slab_balance
 - id: M3-DecayChains
   title: Serial radioactive decay and the Bateman solutions
   domain: NuclearAndRadiochemistry
@@ -948,6 +972,8 @@ entries:
     - Chemlib.Kinetics.ArrheniusLaw.arrhenius_mono_temp
     - Chemlib.Kinetics.ArrheniusLaw.arrhenius_lt_preExp_of_thermalState
     - Chemlib.Kinetics.ArrheniusLaw.molarRate_eq_of_activatedRateLaw
+    - Chemlib.Kinetics.ArrheniusLaw.activatedQuantity_value
+    - Chemlib.Kinetics.ArrheniusLaw.varying_prefactor_sensitivity
 - id: M4-W1-SpinHalf
   title: Pauli spin-half algebra, coordinate-axis spectra, and Bloch sphere surjection
   domain: QuantumChemistry
@@ -973,6 +999,7 @@ entries:
     - Chemlib.QuantumChemistry.SpinHalf.bloch_sphere_surjective
     - Chemlib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference
     - Chemlib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal
+    - Chemlib.QuantumChemistry.SpinHalf.overlap_normSq_eq_bloch
 - id: M4-W1-Equipartition
   title: Classical equipartition theorem, ideal gas and harmonic oscillator heat capacities
   domain: StatisticalMechanics
@@ -1043,6 +1070,7 @@ entries:
     - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.singleSiteGrandEnergy_vacant
     - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.singleSiteGrandEnergy_occupied
     - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_linear_odds
+    - Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.modelAssumptions_bridge
 - id: M4-W1-NernstEquation
   title: Nernst equation, equilibrium constant relation and Gibbs temperature-pressure coefficients
   domain: Electrochemistry
@@ -1088,6 +1116,10 @@ entries:
     - Chemlib.Electrochemistry.NernstEquation.PhysicalLaws.gibbsDerivatives
     - Chemlib.Electrochemistry.NernstEquation.PhysicalLaws.enthalpy
     - Chemlib.Electrochemistry.NernstEquation.standardCell
+    - Chemlib.Electrochemistry.NernstEquation.modelAssumptions_bridge
+    - Chemlib.Electrochemistry.NernstEquation.quotientShift_value
+    - Chemlib.Electrochemistry.NernstEquation.nernst_activity_correction
+    - Chemlib.Electrochemistry.NernstEquation.twoElectronCellSI
 - id: M4-W1-StokesEinstein
   title: Einstein relation, Stokes-Einstein diffusivity and 3D mean-square displacement
   domain: PolymerAndSoftMatter
@@ -1122,6 +1154,7 @@ entries:
     - Chemlib.PolymerAndSoftMatter.StokesEinstein.firstPrinciples_stokesEinstein_witness
     - Chemlib.PolymerAndSoftMatter.StokesEinstein.modelAssumptions_nonempty
     - Chemlib.PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient_thermal
+    - Chemlib.PolymerAndSoftMatter.StokesEinstein.modelAssumptions_bridge
 - id: M4-W1-HeatExchangerLMTD
   title: Logarithmic mean temperature difference bounds, monotonicity and exchanger area identities
   domain: ChemicalEngineering
@@ -1157,6 +1190,14 @@ entries:
     - Chemlib.ChemicalEngineering.HeatExchangerLMTD.firstPrinciples_lmtd_witness
     - Chemlib.ChemicalEngineering.HeatExchangerLMTD.logMean_self
     - Chemlib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_pos_of_temperatures
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrentBalance_witness
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.cocurrentBalance_witness
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.heatTransferSurface_witness
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.heatDuty_strictMono
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_flux
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.reservoir_response
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.reservoir_dissipation_nonneg
+    - Chemlib.ChemicalEngineering.HeatExchangerLMTD.reservoir_entropy_gain
 - id: M4-W2-BurnsideOrbits
   title: Burnside lemma and orbit counting for molecular substitution patterns
   domain: Structure
@@ -1182,6 +1223,7 @@ entries:
     - Chemlib.Structure.BurnsideOrbits.twoSitePatterns_card
     - Chemlib.Structure.BurnsideOrbits.twoSitePatterns_cover
     - Chemlib.Structure.BurnsideOrbits.twoSitePatterns_antichain
+    - Chemlib.Structure.BurnsideOrbits.fixedPointCount_eq_card_of_forall
 - id: M4-W2-HammettEquation
   title: Hammett substituent constants and the linear free-energy relation
   domain: OrganicAndInorganic
@@ -1244,6 +1286,10 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio_thermal
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rotor_partitionZ
     - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.rotor_freeEnergy
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.energy_nonneg
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.linePosition_pos
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lt_peakQuantum_iff
+    - Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.peakQuantum_le_iff
 - id: M4-W2-RadiocarbonDating
   title: 'Radiocarbon dating: inversion and uncertainty'
   domain: NuclearAndRadiochemistry
@@ -1325,6 +1371,11 @@ entries:
     - Chemlib.Dynamics.LogisticGrowth.zero_equilibrium_unstable
     - Chemlib.Dynamics.LogisticGrowth.logisticODE_unique
     - Chemlib.Dynamics.LogisticGrowth.logisticODE_pos_of_init_pos
+    - Chemlib.Dynamics.LogisticGrowth.logistic_denominator_pos
+    - Chemlib.Dynamics.LogisticGrowth.logistic_eq_deviation_form
+    - Chemlib.Dynamics.LogisticGrowth.rhs_pos_of_between
+    - Chemlib.Dynamics.LogisticGrowth.rhs_neg_above
+    - Chemlib.Dynamics.LogisticGrowth.rhs_zero_iff
 - id: M4-W3-LeverRule
   title: Two-phase mass balance and the lever rule
   domain: Thermodynamics
@@ -1379,6 +1430,9 @@ entries:
     - Chemlib.Kinetics.CollisionTheory.stericFactor_of_arrhenius
     - Chemlib.Kinetics.CollisionTheory.reactionProbability_zero
     - Chemlib.Kinetics.CollisionTheory.rateCoefficient_pos
+    - Chemlib.Kinetics.CollisionTheory.reactiveVolumeRate_value
+    - Chemlib.Kinetics.CollisionTheory.reactionProbability_mem_iff
+    - Chemlib.Kinetics.CollisionTheory.reactiveVolumeRate_le_iff
 - id: M4-W3-TafelKinetics
   title: Tafel asymptotics of electrode kinetics
   domain: Electrochemistry
@@ -1407,6 +1461,8 @@ entries:
     - Chemlib.Electrochemistry.TafelKinetics.tafelBranch_nonempty
     - Chemlib.Electrochemistry.TafelKinetics.TafelBranch.log_molarRate
     - Chemlib.Electrochemistry.TafelKinetics.tafelLog_self
+    - Chemlib.Electrochemistry.TafelKinetics.errorVoltage_value
+    - Chemlib.Electrochemistry.TafelKinetics.tafelRelativeError_iff
 - id: M4-W3-DeterminantExpansion
   title: Laplace expansion and cofactor identities for determinants
   domain: QuantumChemistry
@@ -1555,6 +1611,7 @@ entries:
     - Chemlib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current_tendsto_atTop
     - Chemlib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_tendsto_atTop
     - Chemlib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_tendsto_atTop
+    - Chemlib.Electrochemistry.TafelIdentifiability.VHModel.vhParams_witness
   - module: Chemlib.Electrochemistry.TafelIdentifiability.ECModel
     declarations:
     - Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ecK1p_pos
@@ -1580,6 +1637,7 @@ entries:
     - Chemlib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecSteadyCurrent_of_consistent
     - Chemlib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Theta
     - Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Theta_deriv_peak_lt_quarter
+    - Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ecParams_witness
   - module: Chemlib.Electrochemistry.TafelIdentifiability.VTModel
     declarations:
     - Chemlib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_solves_balance
@@ -1669,6 +1727,7 @@ entries:
     - Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_le
     - Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_with_large_theta1
     - Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_example
+    - Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel.twoState_preEquilibrium_witness
   - module: Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger
     declarations:
     - Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_volmer_assumptions
@@ -1784,6 +1843,12 @@ entries:
     - Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_eval
     - Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_le_slabFlux_of_drop_le
     - Chemlib.ChemicalEngineering.FickDiffusion.steadyFlux_of_thermalState
+    - Chemlib.ChemicalEngineering.FickDiffusion.modelAssumptions_bridge
+    - Chemlib.ChemicalEngineering.FickDiffusion.boundaryFlux_value
+    - Chemlib.ChemicalEngineering.FickDiffusion.steadyFlux_eq_boundaryFlux
+    - Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_zero_drop
+    - Chemlib.ChemicalEngineering.FickDiffusion.affineConcentration_self
+    - Chemlib.ChemicalEngineering.FickDiffusion.film_slab_drop
 - id: M4-W5-HenryLaw
   title: Henry's law and phase distribution coefficients
   domain: ChemicalEngineering
@@ -1824,6 +1889,7 @@ entries:
     - Chemlib.ChemicalEngineering.HenryLaw.henrySite_nonempty
     - Chemlib.ChemicalEngineering.HenryLaw.HenrySite.odds_eq_activity
     - Chemlib.ChemicalEngineering.HenryLaw.HenrySite.half_at_H
+    - Chemlib.ChemicalEngineering.HenryLaw.modelAssumptions_bridge
 - id: M4-W5-PetriNet
   title: 'Petri net semantics for reaction networks: markings and firing'
   domain: Composition
@@ -2064,6 +2130,10 @@ entries:
     - Chemlib.QuantumChemistry.AngularMomentum.projection_spectrum
     - Chemlib.QuantumChemistry.AngularMomentum.casimir_scalar
     - Chemlib.QuantumChemistry.AngularMomentum.spinHalf_ladderBasis_witness
+    - Chemlib.QuantumChemistry.AngularMomentum.spinHalf_ladderBasis
+    - Chemlib.QuantumChemistry.AngularMomentum.polar_to_axial_eq_zero
+    - Chemlib.QuantumChemistry.AngularMomentum.casimir_on_embedded_ladder
+    - Chemlib.QuantumChemistry.AngularMomentum.projectionAction_step
 - id: M4-W5-SlaterDeterminant
   title: Slater determinants and antisymmetry of many-electron states
   domain: QuantumChemistry
@@ -2117,6 +2187,7 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.modelAssumptions_nonempty
     - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.interacting_modelAssumptions_witness
     - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionization_threshold_frequency
+    - Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.modelAssumptions_bridge
 - id: M4-W5-MicrocanonicalEnsemble
   title: Microcanonical ensemble, equal a priori probability and Boltzmann entropy
   domain: StatisticalMechanics
@@ -2340,6 +2411,7 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.modelAssumptions_nonempty
     - Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.opticalDepth_center
     - Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.opticalDepth_of_thermalGap
+    - Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.modelAssumptions_bridge
 - id: M4-W10-DiffusionControlled
   title: Diffusion-controlled reaction rates and the Smoluchowski encounter rate
   domain: Kinetics
@@ -2368,6 +2440,7 @@ entries:
     - Chemlib.Kinetics.DiffusionControlled.ActivatedEncounter.nonempty
     - Chemlib.Kinetics.DiffusionControlled.ActivatedEncounter.uptake_eq
     - Chemlib.Kinetics.DiffusionControlled.ActivatedEncounter.strictMonoOn
+    - Chemlib.Kinetics.DiffusionControlled.steadyExterior_witness
 - id: M4-W10-AvramiKinetics
   title: Johnson-Mehl-Avrami-Kolmogorov transformation kinetics
   domain: MaterialsAndSolidState
@@ -2395,6 +2468,10 @@ entries:
     - Chemlib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_slope
     - Chemlib.MaterialsAndSolidState.AvramiKinetics.modelAssumptions_nonempty
     - Chemlib.MaterialsAndSolidState.AvramiKinetics.spherical_growth_modelAssumptions_witness
+    - Chemlib.MaterialsAndSolidState.AvramiKinetics.modelAssumptions_bridge
+    - Chemlib.MaterialsAndSolidState.AvramiKinetics.ActivatedNucleation.nonempty
+    - Chemlib.MaterialsAndSolidState.AvramiKinetics.ActivatedNucleation.rateConstant_pos
+    - Chemlib.MaterialsAndSolidState.AvramiKinetics.ActivatedNucleation.fraction_eq_half
 - id: M4-W10-BornLandeLattice
   title: Born-Lande lattice energy and bulk modulus
   domain: MaterialsAndSolidState
@@ -2733,6 +2810,7 @@ entries:
     - Chemlib.Foundations.PerronFrobenius.primitive_powers_tendsto
     - Chemlib.Foundations.PerronFrobenius.primitive_spectral_gap
     - Chemlib.Foundations.PerronFrobenius.modelAssumptions_nonempty
+    - Chemlib.Foundations.PerronFrobenius.modelAssumptions_bridge
 - id: M4-W9-EinsteinHeatCapacity
   title: Einstein model of lattice heat capacity
   domain: MaterialsAndSolidState
@@ -2761,6 +2839,8 @@ entries:
     - Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.modelAssumptions_nonempty
     - Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.crystal_partition
     - Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq_canonical
+    - Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.modelAssumptions_bridge
+    - Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.solid_witness
 - id: M4-W9-FreelyJointedChain
   title: Freely jointed chain statistics
   domain: PolymerAndSoftMatter
@@ -2786,6 +2866,7 @@ entries:
     - Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_stationary
     - Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_unique_max
     - Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_lt_rms
+    - Chemlib.PolymerAndSoftMatter.FreelyJointedChain.modelAssumptions_bridge
 - id: M4-W9-EinsteinCoefficients
   title: Einstein coefficients, stimulated emission and the Planck law
   domain: SpectroscopyAndPhotochemistry
@@ -2816,6 +2897,8 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_of_boltzmann_and_harmonicMode
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent_mul_thermalEnergy
     - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent_pos
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.modelAssumptions_bridge
+    - Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckEquilibrium_witness
 - id: M4-W9-VibrationalNormalModes
   title: Normal modes of polyatomic molecules and the GF eigenvalue problem
   domain: SpectroscopyAndPhotochemistry
@@ -2858,6 +2941,9 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.hessian_mulVec_rigid_eq_zero_of_local
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalModeSpacing_pos
     - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modeSpacing_mul_two_pi
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modelAssumptions_bridge
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.gradient_cartesianRep_eq_zero
+    - Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modeSpacing_of_frequency
   notes: Harmonic vibrational normal modes and zero-frequency rigid modes from global or open-neighborhood local SE(3)-invariant
     equilibria.
 - id: M4-W9-ActivityCoefficients
@@ -2889,6 +2975,7 @@ entries:
     - Chemlib.Thermodynamics.ActivityCoefficients.fitsExcess_nonideal_witness
     - Chemlib.Thermodynamics.ActivityCoefficients.chemicalPotential_activity_at
     - Chemlib.Thermodynamics.ActivityCoefficients.activity_self
+    - Chemlib.Thermodynamics.ActivityCoefficients.modelAssumptions_bridge
 - id: M4-W11-SolventExtractionDistribution
   title: Solvent extraction, distribution ratios and multiple-stage extraction
   domain: AnalyticalChemistry
@@ -2918,6 +3005,7 @@ entries:
     - Chemlib.AnalyticalChemistry.SolventExtractionDistribution.extractionIsotherm_nonempty
     - Chemlib.AnalyticalChemistry.SolventExtractionDistribution.ExtractionIsotherm.coverage_eq
     - Chemlib.AnalyticalChemistry.SolventExtractionDistribution.ExtractionIsotherm.vacancy_eq
+    - Chemlib.AnalyticalChemistry.SolventExtractionDistribution.modelAssumptions_bridge
 - id: M4-W11-ProteinLigandBindingAdair
   title: Binding polynomials, Adair equation and the Hill coefficient
   domain: Biochemistry
@@ -2952,6 +3040,7 @@ entries:
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.adairIsotherm_nonempty
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.AdairIsotherm.coverage_eq
     - Chemlib.Biochemistry.ProteinLigandBindingAdair.AdairIsotherm.hill_at_half
+    - Chemlib.Biochemistry.ProteinLigandBindingAdair.modelAssumptions_bridge
 - id: M4-W12-ImplicitSolvationContinuum
   title: 'Continuum implicit solvation: Born and generalised Born models'
   domain: ComputationalChemistry
@@ -3163,6 +3252,7 @@ entries:
     - Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.zero_feed_counterexamples
     - Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.RedoxStep.nonempty
     - Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.RedoxStep.turnoverTime_eq
+    - Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.modelAssumptions_bridge
 - id: M4-W15-MetalDispersion
   title: Metal dispersion and crystallite size
   domain: SurfaceAndCatalysis
@@ -3230,6 +3320,7 @@ entries:
     - Chemlib.Biochemistry.WymanLinkage.medianActivity_equalAreas
     - Chemlib.Biochemistry.WymanLinkage.sectorPair_nonempty
     - Chemlib.Biochemistry.WymanLinkage.adjacentPair_odds
+    - Chemlib.Biochemistry.WymanLinkage.modelAssumptions_bridge
 - id: M4-W15-MotzkinTransposition
   title: Motzkin transposition theorem and strict polyhedral alternatives
   domain: Foundations
@@ -3347,6 +3438,10 @@ entries:
     - Chemlib.Kinetics.TransitionStateTheory.detailedBalance_iff
     - Chemlib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
     - Chemlib.Kinetics.TransitionStateTheory.eyringRate_zero_barrier
+    - Chemlib.Kinetics.TransitionStateTheory.modelAssumptions_bridge
+    - Chemlib.Kinetics.TransitionStateTheory.surfaceRate_pos_iff
+    - Chemlib.Kinetics.TransitionStateTheory.eyringRate_quantity
+    - Chemlib.Kinetics.TransitionStateTheory.eyring_cycle_logRatio
 - id: M4-W16-KineticIsotopeEffect
   title: Primary kinetic isotope effects from zero-point energy differences
   domain: OrganicAndInorganic
@@ -3520,6 +3615,7 @@ entries:
     - Chemlib.Dynamics.DetailedBalance.positive_spectral_gap
     - Chemlib.Dynamics.DetailedBalance.transition_tendsto
     - Chemlib.Dynamics.DetailedBalance.modelAssumptions_nonempty
+    - Chemlib.Dynamics.DetailedBalance.twoState_generator
 - id: M5-W19-IsingChain
   title: One-dimensional Ising model, transfer matrix and absence of a transition
   domain: StatisticalMechanics
@@ -3678,6 +3774,11 @@ entries:
     - Chemlib.Kinetics.ReversibleFirstOrder.modelAssumptions_nonempty
     - Chemlib.Kinetics.ReversibleFirstOrder.equilibrium_ratio_of_freeEnergy
     - Chemlib.Kinetics.ReversibleFirstOrder.equilibrium_ratio_one
+    - Chemlib.Kinetics.ReversibleFirstOrder.equilibrium_pos
+    - Chemlib.Kinetics.ReversibleFirstOrder.solution_change
+    - Chemlib.Kinetics.ReversibleFirstOrder.relaxationExponent_value
+    - Chemlib.Kinetics.ReversibleFirstOrder.production_pos_iff_affinity
+    - Chemlib.Kinetics.ReversibleFirstOrder.equilibrium_affinity
 - id: M5-W20-GibbsHelmholtz
   title: Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials
   domain: Thermodynamics
@@ -3704,6 +3805,8 @@ entries:
     - Chemlib.Thermodynamics.GibbsHelmholtz.quadratic_energy_example
     - Chemlib.Thermodynamics.GibbsHelmholtz.enthalpyTP_eq_energy_add_compressibility
     - Chemlib.Thermodynamics.GibbsHelmholtz.gibbs_inverse_temperature_eos
+    - Chemlib.Thermodynamics.GibbsHelmholtz.quadratic_helmholtzAt
+    - Chemlib.Thermodynamics.GibbsHelmholtz.quadratic_gibbsAt
 - id: M5-W20-TInvariants
   title: State equation and T-invariants of a Petri net
   domain: Composition
@@ -3934,6 +4037,8 @@ entries:
     - Chemlib.Thermodynamics.ChemicalEquilibrium.isomerization_equilibrium
     - Chemlib.Thermodynamics.ChemicalEquilibrium.isomerization_minimum
     - Chemlib.Thermodynamics.ChemicalEquilibrium.stationary_iff_mass_action_at
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.networkMoles_conserved
+    - Chemlib.Thermodynamics.ChemicalEquilibrium.moles_value
 - id: M5-W26-SachsTheorem
   title: Sachs theorem on the characteristic polynomial of a graph
   domain: Structure
@@ -3992,6 +4097,11 @@ entries:
     - Chemlib.Kinetics.EquilibriumFromKinetics.first_order_ratio_tendsto
     - Chemlib.Kinetics.EquilibriumFromKinetics.equilibriumConstant_reversed
     - Chemlib.Kinetics.EquilibriumFromKinetics.standardGibbs_neg_iff
+    - Chemlib.Kinetics.EquilibriumFromKinetics.equilibriumConstant_in_units
+    - Chemlib.Kinetics.EquilibriumFromKinetics.log_quotient_eq_iff_balance
+    - Chemlib.Kinetics.EquilibriumFromKinetics.cycle_logConstant_zero
+    - Chemlib.Kinetics.EquilibriumFromKinetics.affinity_zero_iff_quotient
+    - Chemlib.Kinetics.EquilibriumFromKinetics.reversed_reversed
 - id: M5-W27-FlashCalculation
   title: Rachford-Rice flash equation
   domain: ChemicalEngineering
@@ -4068,6 +4178,11 @@ entries:
     - Chemlib.Kinetics.RelaxationStability.pair_fixedTotal_trajectory
     - Chemlib.Kinetics.RelaxationStability.detailedBalance_dissipation
     - Chemlib.Kinetics.RelaxationStability.pair_spectrum_real_nonpositive
+    - Chemlib.Kinetics.RelaxationStability.pair_production_pos_iff
+    - Chemlib.Kinetics.RelaxationStability.pair_equilibrium_affinity
+    - Chemlib.Kinetics.RelaxationStability.pairRelaxationTime_value
+    - Chemlib.Kinetics.RelaxationStability.pairJacobian_change
+    - Chemlib.Kinetics.RelaxationStability.pair_stationary_of_zero_affinity
 - id: M5-W33-DetailedBalance
   title: Detailed balance, Wegscheider conditions and thermodynamic consistency
   domain: Kinetics
@@ -4104,6 +4219,10 @@ entries:
     - Chemlib.Kinetics.DetailedBalance.logCycle_iff_potential_matrix
     - Chemlib.Kinetics.DetailedBalance.channelDetailedBalance_logRatio_sum
     - Chemlib.Kinetics.DetailedBalance.channelDetailedBalance_cycle_product
+    - Chemlib.Kinetics.DetailedBalance.velocity_conserved
+    - Chemlib.Kinetics.DetailedBalance.Balanced.velocity_eq_zero
+    - Chemlib.Kinetics.DetailedBalance.logConstant_in_units
+    - Chemlib.Kinetics.DetailedBalance.balanced_iff_zero_affinities
 - id: M5-W34-VanTHoffEquation
   title: Van 't Hoff equation and the temperature response of equilibrium
   domain: Thermodynamics
@@ -4238,6 +4357,8 @@ entries:
     - Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_anti_barrier
     - Chemlib.Electrochemistry.InterfaceKinetics.inverseThermalVoltage_mono_n
     - Chemlib.Electrochemistry.InterfaceKinetics.nernstSlope_mul_inverseThermalVoltage_at
+    - Chemlib.Electrochemistry.InterfaceKinetics.biasWork_value
+    - Chemlib.Electrochemistry.InterfaceKinetics.marcus_forward_dominates_iff
 - id: M6-W1-Occupancy
   title: Multi-species site occupancy core on the coverage simplex
   domain: SurfaceAndCatalysis
@@ -4285,6 +4406,9 @@ entries:
     - Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_eq_zero_iff
     - Chemlib.Kinetics.StoichCore.reversibleMassAction_wegscheider_zpow
     - Chemlib.Kinetics.StoichCore.stoichCore_witness
+    - Chemlib.Kinetics.StoichCore.reversibleMassAction_conserved
+    - Chemlib.Kinetics.StoichCore.relative_flux_eq
+    - Chemlib.Kinetics.StoichCore.channelIncrement_value
 - id: M6-W3-HarmonicOscillatorEnsemble
   title: Canonical ensemble of a quantum harmonic oscillator
   domain: StatisticalMechanics
@@ -4737,6 +4861,8 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.ground_gap
     - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.linear_gap
     - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.thermal_branch_ratio
+    - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.strength_eq_zero_of_char_sum_zero
+    - Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.firstOrderEnergy_eq
 - id: CORE-META-05
   title: Domain-free dimensional and simplification tactics
   domain: Meta
@@ -4883,6 +5009,9 @@ entries:
     - Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid.assumptions
     - Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid.slope
     - Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid.bulkModulus_pos
+    - Chemlib.Thermodynamics.VanDerWaals.attractionEnergy_value
+    - Chemlib.Thermodynamics.VanDerWaals.pressure_with_thermal_term
+    - Chemlib.Thermodynamics.VanDerWaals.caloric_correction
 - id: M5-W19-BrownianLangevin
   title: Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity
   domain: StatisticalMechanics
@@ -4948,6 +5077,11 @@ entries:
     - Chemlib.Electrochemistry.NernstPlanck.ModelAssumptions.gas_pos
     - Chemlib.Electrochemistry.NernstPlanck.ModelAssumptions.temperature_pos
     - Chemlib.Electrochemistry.NernstPlanck.ModelAssumptions.faraday_pos
+    - Chemlib.Electrochemistry.NernstPlanck.inverseVoltage_value
+    - Chemlib.Electrochemistry.NernstPlanck.ghk_flux_tendsto_zero
+    - Chemlib.Electrochemistry.NernstPlanck.flux_no_field_no_flow
+    - Chemlib.Electrochemistry.NernstPlanck.weight_neutral
+    - Chemlib.Electrochemistry.NernstPlanck.migration_of_unit_field
 - id: M4-W5-ClausiusInequality
   title: Clausius inequality and entropy increase in isolated systems
   domain: Thermodynamics
@@ -4975,6 +5109,7 @@ entries:
     - Chemlib.Thermodynamics.ClausiusInequality.isolated_entropy_eq_iff_reversible
     - Chemlib.Thermodynamics.ClausiusInequality.modelAssumptions_nonempty
     - Chemlib.Thermodynamics.ClausiusInequality.reducedHeat_singleton
+    - Chemlib.Thermodynamics.ClausiusInequality.modelAssumptions_bridge
 - id: M5-W20-BendixsonDulac
   title: Bendixson-Dulac negative criterion for planar flows
   domain: Dynamics
@@ -5039,6 +5174,10 @@ entries:
     - Chemlib.Kinetics.LindemannFalloff.ActivatedCollision.nonempty
     - Chemlib.Kinetics.LindemannFalloff.ActivatedCollision.activation_eq
     - Chemlib.Kinetics.LindemannFalloff.ActivatedCollision.strictMonoOn
+    - Chemlib.Kinetics.LindemannFalloff.qssa_affinity_pos
+    - Chemlib.Kinetics.LindemannFalloff.stationary_product_witness
+    - Chemlib.Kinetics.LindemannFalloff.activation_value
+    - Chemlib.Kinetics.LindemannFalloff.lindemann_series_change
 - id: M3-Equivariance
   title: Rigid-motion symmetries, O(3)-equivariant forces, zero net force and zero net torque
   domain: ComputationalChemistry
@@ -5143,6 +5282,11 @@ entries:
     - Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_strictAntiOn
     - Chemlib.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot
     - Chemlib.Electrochemistry.LimitingCurrent.current_lt_limiting_of_positive_surface
+    - Chemlib.Electrochemistry.LimitingCurrent.affineDiffusionLayer
+    - Chemlib.Electrochemistry.LimitingCurrent.filmCurrentDensity_value
+    - Chemlib.Electrochemistry.LimitingCurrent.current_self
+    - Chemlib.Electrochemistry.LimitingCurrent.current_depleted
+    - Chemlib.Electrochemistry.LimitingCurrent.current_of_depletion_fraction
 - id: M5-W19-GouyChapman
   title: Gouy-Chapman diffuse layer and Grahame equation
   domain: Electrochemistry
@@ -5352,6 +5496,11 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_eq_hagenPoiseuille_meanVelocity
     - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.pressureDrivenFlux_pos
     - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.pressureDrivenSeepage_gt_discharge
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.requiredHead_value
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_requiredHead
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_self
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.headDrop_zero
+    - Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.column_dissipation
 - id: M5-W20-ContaminantTransport
   title: Retardation of contaminants in advective-dispersive transport
   domain: EnvironmentalAndGeochemistry
@@ -5384,6 +5533,9 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt
     - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front
     - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_half_at_arrival
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.storageFactor_value
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.aqueousFlux_head_increment
+    - Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.aqueousFlux_mono_head
 - id: M4-W4-AutomorphismActions
   title: Automorphism groups, orbit-stabilizer and molecular orbits
   domain: Structure
@@ -5452,6 +5604,9 @@ entries:
     - Chemlib.Structure.PointGroupOperations.inverse_mulVec_cancel
     - Chemlib.Structure.PointGroupOperations.cartesianAction_dot
     - Chemlib.Structure.PointGroupOperations.cartesianAction_sites
+    - Chemlib.Structure.PointGroupOperations.axialRep_of_proper
+    - Chemlib.Structure.PointGroupOperations.axialRep_inversion
+    - Chemlib.Structure.PointGroupOperations.squaredSeparation_invariant
 - id: CORE-SURF-01
   title: Adsorption isotherms and vacancy bounds
   domain: SurfaceAndCatalysis
@@ -5588,6 +5743,9 @@ entries:
     - Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_of_chemicalPotential_balance
     - Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.firstPrinciples_haldane_witness
     - Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.zero_flux_iff_equilibrium_ratio
+    - Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.enzymeNetwork_substrate_conserved
+    - Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.specificity_value
+    - Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.rate_pos_iff_affinity
 - id: M4-W7-ProteinChargeIsoelectricPoint
   title: Net protein charge, buffering and the isoelectric point
   domain: Biochemistry
@@ -5795,6 +5953,7 @@ entries:
     - Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.site_maximum_iff
     - Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.model_exists
     - Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.thermal_stabilization_lt_of_gap_lt
+    - Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.modelAssumptions_bridge
   notes: Closed-shell two-state frontier-orbital perturbation theory on a fixed orbital basis. The screened electrostatic
     term is q_i q_j/(epsilon R), not divided by the orbital-energy gap E_j - E_i. Establishes the exact two-state secular
     splitting, the fourth-order perturbative error bound v^4/g^3 per electron, and the threshold v^2 >= 2 g^2 at which the
@@ -5912,6 +6071,7 @@ entries:
     - Chemlib.OrganicAndInorganic.WadeMingosClusterRules.face_condensation
     - Chemlib.OrganicAndInorganic.WadeMingosClusterRules.capping_principle
     - Chemlib.OrganicAndInorganic.WadeMingosClusterRules.closo_pairs_per_cluster
+    - Chemlib.OrganicAndInorganic.WadeMingosClusterRules.modelAssumptions_bridge
   notes: Covers borane (B, H, charge) and transition-metal cluster electron-counting theorems and element-agnostic polyhedral
     vacancy rules (explicit carborane B/C/H composition counting is not separately formalized). The number of skeletal electron
     pairs is (total valence electrons - 2n)/2, where n counts the localized exo pairs, rather than half the total valence
@@ -5977,6 +6137,7 @@ entries:
     - Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.mixture_equalRates
     - Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.modelAssumptions_nonempty
     - Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.change_div_initial
+    - Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.modelAssumptions_bridge
 - id: M4-W6-DetectionLimitsFiguresOfMerit
   title: Detection limits and figures of merit for a linear calibration
   domain: AnalyticalChemistry
@@ -6121,6 +6282,7 @@ entries:
     - Chemlib.ComputationalChemistry.CoupledClusterExponential.projected_singles_below_spectrum
     - Chemlib.ComputationalChemistry.CoupledClusterExponential.similarity_nonhermitian
     - Chemlib.ComputationalChemistry.CoupledClusterExponential.model_exists
+    - Chemlib.ComputationalChemistry.CoupledClusterExponential.modelAssumptions_bridge
   notes: Occupation-number formulation with a single reference determinant. The cluster operator is nilpotent, T^(N+1) = 0,
     so the exponential ansatz terminates; the Baker-Campbell-Hausdorff series truncates at the 2N bound, and the fourth-nested-commutator
     truncation holds when the Hamiltonian admits a product decomposition into four elementary factors each of whose doubly-nested
@@ -6216,6 +6378,7 @@ entries:
     - Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.modelAssumptions_nonempty
     - Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.photonWavelength_pos
     - Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.wavelength_shift_quantity
+    - Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.modelAssumptions_bridge
 - id: M4-W18-DeuteronBoundState
   title: The deuteron as a square-well bound state
   domain: NuclearAndRadiochemistry
@@ -6244,6 +6407,7 @@ entries:
     - Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.modelAssumptions_nonempty
     - Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.bindingEnergy_pos_of_planckConstant
     - Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.bindingEnergy_zero
+    - Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.modelAssumptions_bridge
   notes: Central square-well model of the S-state neutron-proton system. The interior-exterior matching condition k*cot(k*R)
     = -kappa admits exactly one bound state precisely when pi/2 < k0*R <= 3*pi/2, with the 2.224 MeV binding energy as witness
     and no excited radial level. A pure S-state has zero electric quadrupole moment, so the measured nonzero quadrupole moment
@@ -6275,6 +6439,7 @@ entries:
     - Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.model_exists
     - Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.transmission_bounds_of_planckConstant
     - Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.radiusCorrection_zero
+    - Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.modelAssumptions_bridge
   notes: One-dimensional WKB tunnelling through a pure Coulomb barrier with a constant preformation factor. The Geiger-Nuttall
     law is exactly affine in the point-nucleus limit, and a fixed-parameter finite-radius counterexample proves non-affineness
     on an open energy interval below the barrier. For a given fixed-parameter instance, increasing the alpha energy from 1
@@ -6369,6 +6534,7 @@ entries:
     - Chemlib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min
     - Chemlib.MaterialsAndSolidState.WulffConstruction.orthorhombic_fixedVolume_min
     - Chemlib.MaterialsAndSolidState.WulffConstruction.model_exists
+    - Chemlib.MaterialsAndSolidState.WulffConstruction.modelAssumptions_bridge
   notes: Anisotropic surface energy at fixed volume and zero temperature. Establishes convexity and compactness of the three-dimensional
     Wulff shape, its support-function envelope, that a strict support gap excludes contact and for continuous gamma excludes
     flat facets at that orientation, the facet-distance ratio law, the isotropic ball limit, and unconditional fixed-volume
@@ -6504,6 +6670,7 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_formation_le
     - Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_monoprotic
     - Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.modelAssumptions_nonempty
+    - Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.modelAssumptions_bridge
 - id: CORE-FOUND-05
   title: Dimensionally typed fundamental chemistry laws
   domain: Foundations
@@ -7298,6 +7465,9 @@ entries:
     - Chemlib.Biochemistry.PathwayThermodynamicFeasibility.mdf_attained
     - Chemlib.Biochemistry.PathwayThermodynamicFeasibility.concentrationMargin_iff_le_mdf
     - Chemlib.Biochemistry.PathwayThermodynamicFeasibility.mdf_weighted_bound
+    - Chemlib.Biochemistry.PathwayThermodynamicFeasibility.pathway_cycle_gibbs
+    - Chemlib.Biochemistry.PathwayThermodynamicFeasibility.pathway_dissipation_iff
+    - Chemlib.Biochemistry.PathwayThermodynamicFeasibility.dissipationDensity_value
 - id: M4-W11-EffectivenessNTU
   title: Effectiveness-NTU relations for heat exchangers
   domain: ChemicalEngineering
@@ -7484,6 +7654,9 @@ entries:
     - Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumPotential_signs
     - Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumCharge_signs
     - Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibrium_potential_charge_signs
+    - Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.chargeDensity_value
+    - Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.chargeDensity_zero_iff
+    - Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.boltzmann_at_log_activity
 - id: M5-W29-RRKMRate
   title: RRKM microcanonical rate and its thermal average
   domain: Kinetics
@@ -7871,6 +8044,9 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_eq_iff
     - Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseDissocBound_attained_iff
     - Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morse_bound_sum_lt_dissoc
+    - Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.cartesian_projG_eq_zero
+    - Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.axial_projU_eq_zero
+    - Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.morseTransitionEnergy_value
 - id: M5-W21-TwoLevelRabi
   title: Two-level Rabi oscillation under the RWA
   domain: SpectroscopyAndPhotochemistry
@@ -8072,6 +8248,8 @@ entries:
     - Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_density
     - Chemlib.StatisticalMechanics.PlanckRadiation.flux_eq_quarter
     - Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux
+    - Chemlib.StatisticalMechanics.PlanckRadiation.wienFrequency_value
+    - Chemlib.StatisticalMechanics.PlanckRadiation.wienFrequency_max
 - id: M5-W23-TwoLevelSystem
   title: Two-level system, Schottky anomaly and negative temperature
   domain: StatisticalMechanics
@@ -8145,6 +8323,9 @@ entries:
     - Chemlib.Thermodynamics.DeDonderAffinity.reversible_isomerization
     - Chemlib.Thermodynamics.DeDonderAffinity.atp_driven_conversion
     - Chemlib.Thermodynamics.DeDonderAffinity.affinity_zero_iff_quotient_of_thermalState
+    - Chemlib.Thermodynamics.DeDonderAffinity.cycle_production_zero
+    - Chemlib.Thermodynamics.DeDonderAffinity.reversible_model
+    - Chemlib.Thermodynamics.DeDonderAffinity.chemicalPower_value
 - id: M5-W27-LeChatelierBraun
   title: Le Chatelier-Braun response of stable equilibria
   domain: Thermodynamics
@@ -8333,6 +8514,9 @@ entries:
     - Chemlib.Biochemistry.PHRateProfile.hasDerivAt_singleFraction
     - Chemlib.Biochemistry.PHRateProfile.singleFraction_strictMono
     - Chemlib.Biochemistry.PHRateProfile.singleFraction_inflection
+    - Chemlib.Biochemistry.PHRateProfile.activeRate_value
+    - Chemlib.Biochemistry.PHRateProfile.activeRate_lt_intrinsic
+    - Chemlib.Biochemistry.PHRateProfile.ideal_solution_stationary_iff
 - id: M4-W15-ZeroOrderUltrasensitivity
   title: Zero-order ultrasensitivity in covalent modification cycles
   domain: Biochemistry
@@ -8522,6 +8706,8 @@ entries:
     - Chemlib.Electrochemistry.RotatingDisk.cubicIntegral_bounds
     - Chemlib.Electrochemistry.RotatingDisk.levich_rounding_bounds
     - Chemlib.Electrochemistry.RotatingDisk.levich_factor_bounds
+    - Chemlib.Electrochemistry.RotatingDisk.diskCurrent_value
+    - Chemlib.Electrochemistry.RotatingDisk.diskCurrent_lt
 - id: M5-W23-ActivationVolume
   title: Activation volume and the pressure dependence of rate constants
   domain: Kinetics
@@ -8681,6 +8867,8 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_intensity_ratio
     - Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.condon_transition_strength
     - Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.vibronic_strength_sum
+    - Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.thermalGap_value
+    - Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.thermalGap_lower
 - id: M5-W31-ResonanceEnergyTransfer
   title: Foerster resonance energy transfer and the sixth-power distance law
   domain: SpectroscopyAndPhotochemistry
@@ -8732,6 +8920,8 @@ entries:
     - Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_distance_sensitivity_max
     - Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_log_deriv
     - Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_log_sensitivity_max
+    - Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.goldenFrequency_value
+    - Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.goldenFrequency_eq_zero_iff
 - id: M4-W14-ChemicalEquilibriumStatMech
   title: Statistical mechanics of chemical equilibrium from molecular partition functions
   domain: StatisticalMechanics
@@ -8763,6 +8953,8 @@ entries:
     - Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.isotope_mechanical_reduction
     - Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.diatomic_mass_factor
     - Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.ground_energy_cancels
+    - Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.numberDensity_value
+    - Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.numberDensity_pos
 - id: M5-W23-EnsembleEquivalence
   title: Equivalence of microcanonical and canonical ensembles
   domain: StatisticalMechanics
@@ -8884,6 +9076,8 @@ entries:
     - Chemlib.StatisticalMechanics.RigidRotor.rotEntropy_symmetry_shift
     - Chemlib.StatisticalMechanics.RigidRotor.rotEntropy_strictAnti_symmetry
     - Chemlib.StatisticalMechanics.RigidRotor.rotClassicalHeatCapacity_eq
+    - Chemlib.StatisticalMechanics.RigidRotor.rotorHeatCapacity_value
+    - Chemlib.StatisticalMechanics.RigidRotor.rotorHeatCapacity_pos
 - id: M5-W27-TransferMatrix
   title: Transfer matrix method and the Perron-Frobenius free energy density
   domain: StatisticalMechanics
@@ -8918,6 +9112,8 @@ entries:
     - Chemlib.StatisticalMechanics.TransferMatrix.ising_spin_coupling
     - Chemlib.StatisticalMechanics.TransferMatrix.ising_connected
     - Chemlib.StatisticalMechanics.TransferMatrix.ising_correlation_length
+    - Chemlib.StatisticalMechanics.TransferMatrix.bondWeight_value
+    - Chemlib.StatisticalMechanics.TransferMatrix.bond_free_energy
 - id: M5-W34-CoulsonFormula
   title: Coulson integral formula for total pi-electron energy
   domain: Structure
@@ -8997,6 +9193,10 @@ entries:
     - Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_mem_unitInterval
     - Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_iff
     - Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_strictAntiOn_pressure
+    - Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.Bath.half_coverage
+    - Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.affinity_zero_iff
+    - Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.rate_value
+    - Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.site_balance
 - id: M5-W23-SurfaceDiffusion
   title: Surface diffusion as a random walk
   domain: SurfaceAndCatalysis
@@ -9030,6 +9230,8 @@ entries:
     - Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.activated_tendsto_zero
     - Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.activated_tendsto_atTop
     - Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.arrheniusPlot_slope
+    - Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.hopDiffusivity_value
+    - Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.surfaceFlux_strictMono
 - id: M5-W25-CaratheodoryIntegrability
   title: 'Caratheodory integrability: 3D Frobenius necessary condition, special-form integrating factors,
     and composite-system obstruction/uniqueness'
@@ -9172,6 +9374,8 @@ entries:
     - Chemlib.Thermodynamics.Thermochemistry.idealGas_reactionEnthalpy_sub_internalEnergy
     - Chemlib.Thermodynamics.Thermochemistry.modelAssumptions_nonempty
     - Chemlib.Thermodynamics.Thermochemistry.modelAssumptions_bridge
+    - Chemlib.Thermodynamics.Thermochemistry.gasCorrection_value
+    - Chemlib.Thermodynamics.Thermochemistry.enthalpy_eq_internalEnergy_iff
 - id: CORE-THERMO-05
   title: 'Caratheodory integrability core: Pfaffian heat forms, local inaccessibility, and 3D Frobenius necessary condition'
   domain: Thermodynamics
@@ -9237,6 +9441,10 @@ entries:
     - Chemlib.Bridges.ThermodynamicCrossDomain.force_equivariant
     - Chemlib.Bridges.ThermodynamicCrossDomain.force_odd
     - Chemlib.Bridges.ThermodynamicCrossDomain.even_force_pairing_zero
+    - Chemlib.Bridges.ThermodynamicCrossDomain.metropolisEnergy_value
+    - Chemlib.Bridges.ThermodynamicCrossDomain.boltz_stationary_kelvin
+    - Chemlib.Bridges.ThermodynamicCrossDomain.physical_flash_lever
+    - Chemlib.Bridges.ThermodynamicCrossDomain.hess_cycle_drift
 - id: CORE-ECHEM-02
   title: Nernst potentials in coherent units
   domain: Electrochemistry
@@ -9252,7 +9460,7 @@ entries:
     - Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_value
     - Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_reading
 - id: CORE-FOUND-06
-  title: Scalar and coupled linear transport
+  title: Scalar transport channels and the Onsager response
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/LinearTransportInterface.lean
@@ -9261,15 +9469,6 @@ entries:
   verified_declarations:
   - module: Chemlib.Foundations.LinearTransportInterface
     declarations:
-    - Chemlib.Foundations.LinearTransportLaw.flux_zero
-    - Chemlib.Foundations.LinearTransportLaw.flux_neg
-    - Chemlib.Foundations.LinearTransportLaw.flux_add
-    - Chemlib.Foundations.LinearTransportLaw.flux_smul
-    - Chemlib.Foundations.LinearTransportLaw.dissipation_nonneg
-    - Chemlib.Foundations.LinearTransportLaw.flux_mono
-    - Chemlib.Foundations.LinearTransportLaw.strictMono_of_pos
-    - Chemlib.Foundations.LinearTransportLaw.series_resistance
-    - Chemlib.Foundations.LinearTransportLaw.parallel_conductance
     - Chemlib.Foundations.LinearTransportLaw.fick_flux
     - Chemlib.Foundations.LinearTransportLaw.darcy_flux
     - Chemlib.Foundations.LinearTransportLaw.pipe_flux
@@ -9277,9 +9476,6 @@ entries:
     - Chemlib.Foundations.LinearTransportLaw.film_limitingCurrent
     - Chemlib.Foundations.LinearTransportLaw.migration_conductivity
     - Chemlib.Foundations.LinearTransportLaw.migration_current
-    - Chemlib.Foundations.LinearFluxLaw.dissipation_nonneg_of_posSemidef
-    - Chemlib.Foundations.LinearFluxLaw.reciprocity_of_symm
-    - Chemlib.Foundations.LinearFluxLaw.dissipation_eq_symm_part
     - Chemlib.Foundations.LinearFluxLaw.onsager_response
     - Chemlib.Foundations.LinearFluxLaw.onsager_dissipation
     - Chemlib.Foundations.LinearFluxLaw.onsager_nonneg
@@ -9305,7 +9501,7 @@ entries:
     - Chemlib.Foundations.QuantityBridge.molarEnergy_sub_molarVolume
     - Chemlib.Foundations.QuantityBridge.pressure_mul_molarVolume_eq_molarEnergy
 - id: CORE-FOUND-08
-  title: Species balances from integer stoichiometry
+  title: Stoichiometric balances for networks and reactors
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/StoichiometricSystemInterface.lean
@@ -9314,14 +9510,6 @@ entries:
   verified_declarations:
   - module: Chemlib.Foundations.StoichiometricSystemInterface
     declarations:
-    - Chemlib.Foundations.StoichiometricSystem.change_add
-    - Chemlib.Foundations.StoichiometricSystem.change_smul
-    - Chemlib.Foundations.StoichiometricSystem.change_zero
-    - Chemlib.Foundations.StoichiometricSystem.change_mem_stoichSubspace
-    - Chemlib.Foundations.StoichiometricSystem.change_relabel
-    - Chemlib.Foundations.StoichiometricSystem.conserved
-    - Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory
-    - Chemlib.Foundations.StoichiometricSystem.cycle_enthalpy_zero
     - Chemlib.Foundations.StoichiometricSystem.change_massAction
     - Chemlib.Foundations.StoichiometricSystem.massAction_conservation
     - Chemlib.Foundations.StoichiometricSystem.change_petri
@@ -9344,7 +9532,7 @@ entries:
     - Chemlib.Kinetics.LindemannFalloff.solution_residual_bound
     - Chemlib.Kinetics.LindemannFalloff.productFlux_error
 - id: CORE-KIN-05
-  title: Reversible branches and dimensionless affinity
+  title: Reversible currents, partitioning and enzyme kinetics
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ReversibleInterface.lean
@@ -9353,15 +9541,6 @@ entries:
   verified_declarations:
   - module: Chemlib.Kinetics.ReversibleInterface
     declarations:
-    - Chemlib.Kinetics.ReversibleInterface.affinity_eq_log_ratio
-    - Chemlib.Kinetics.ReversibleInterface.netFlux_eq
-    - Chemlib.Kinetics.ReversibleInterface.netFlux_eq_zero_iff
-    - Chemlib.Kinetics.ReversibleInterface.netFlux_pos_iff
-    - Chemlib.Kinetics.ReversibleInterface.netFlux_neg_iff
-    - Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg
-    - Chemlib.Kinetics.ReversibleInterface.dissipation_eq_zero_iff
-    - Chemlib.Kinetics.ReversibleInterface.relativeNetFlux_eq
-    - Chemlib.Kinetics.ReversibleInterface.hasDerivAt_netFlux_at_eq
     - Chemlib.Kinetics.ReversibleInterface.bv_netFlux
     - Chemlib.Kinetics.ReversibleInterface.current_netFlux
     - Chemlib.Kinetics.ReversibleInterface.marcus_mirror
@@ -9535,6 +9714,8 @@ entries:
     - Chemlib.Thermodynamics.NonidealOpenThermodynamics.nonidealPotential_energy
     - Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance
     - Chemlib.Thermodynamics.NonidealOpenThermodynamics.electrochemical_balance
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.reducedElectricalPower_value
+    - Chemlib.Thermodynamics.NonidealOpenThermodynamics.electricalStorage_hasDerivAt
 - id: CORE-THERMO-08
   title: Gibbs energy and nonideal mixtures
   domain: Thermodynamics
@@ -9552,3 +9733,762 @@ entries:
     - Chemlib.Thermodynamics.NonidealSolution.chemicalPotential_eq_ideal_add_excess
     - Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric
     - Chemlib.Thermodynamics.NonidealSolution.margules_witness
+    - Chemlib.Thermodynamics.NonidealSolution.activityPotential_value
+    - Chemlib.Thermodynamics.NonidealSolution.fitted_activity_witness
+- id: CORE-BIOCHEM-02
+  title: Electron equivalents and growth yields
+  domain: Biochemistry
+  kind: core_library
+  path: Chemlib/Biochemistry/DegreeOfReductionBalance.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Biochemistry.DegreeOfReductionBalance
+    declarations:
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.oxidation_electrons_eq
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.oxidation_electrons_existsUnique
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.degree_formula
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.neutral_degree_per_carbon
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.balanced_reaction_conserves_degree
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.inorganic_electron_balance
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.growth_carbon_balance
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.available_electron_balance
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.product_rates_without_acceptor
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.respiratory_quotient
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.complete_oxidation_quotient
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.feasible_yields_iff
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.biomass_yield_le
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.biomass_yield_eq_iff
+    - Chemlib.Biochemistry.DegreeOfReductionBalance.maximum_product_yield
+- id: CORE-BIOCHEM-03
+  title: Enzyme temperature optima
+  domain: Biochemistry
+  kind: core_library
+  path: Chemlib/Biochemistry/EnzymeTemperatureOptimum.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Biochemistry.EnzymeTemperatureOptimum
+    declarations:
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.survival_initial_and_hasDerivAt
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_hasDerivAt
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_balance
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_bellShaped
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_no_peak
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff
+    - "Chemlib.Biochemistry.EnzymeTemperatureOptimum.\
+      irreversibleActivity_energy_comparison_counterexamples"
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_time
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_rate
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.linearActivity_hasDerivAt
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_balance
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.linearActivity_bellShaped
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.linearActivity_localMax_iff
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_rate
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_time
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.modelAssumptions_nonempty
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.unique_optimum_iff
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.arrhenius_peak
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.linear_peak
+    - Chemlib.Biochemistry.EnzymeTemperatureOptimum.unique_optimum_iff_of_gasConstant
+- id: CORE-BIOCHEM-04
+  title: Flux balance analysis and conserved metabolite pools
+  domain: Biochemistry
+  kind: core_library
+  path: Chemlib/Biochemistry/FBA.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Biochemistry.FBA
+    declarations:
+    - Chemlib.Biochemistry.FBA.fba_weak_duality
+    - Chemlib.Biochemistry.FBA.fba_complementary_slackness_iff
+    - Chemlib.Biochemistry.FBA.isCompact_fluxPolytope
+    - Chemlib.Biochemistry.FBA.exists_fba_primal_optimal
+    - Chemlib.Biochemistry.FBA.fba_strong_duality
+    - Chemlib.Biochemistry.FBA.conserved_pool_invariant
+    - Chemlib.Biochemistry.FBA.conserved_pool_species_upper_bound
+    - Chemlib.Biochemistry.FBA.conserved_pool_invariant_castReal
+    - Chemlib.Biochemistry.FBA.conserved_pool_species_upper_bound_castReal
+    - Chemlib.Biochemistry.FBA.element_conservation_along_trajectory
+- id: CORE-BIOCHEM-05
+  title: Steady-state flux cones and elementary flux modes
+  domain: Biochemistry
+  kind: core_library
+  path: Chemlib/Biochemistry/FluxCone.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Biochemistry.FluxCone
+    declarations:
+    - Chemlib.Biochemistry.FluxCone.mem_fluxCone
+    - Chemlib.Biochemistry.FluxCone.fluxCone_salient
+    - Chemlib.Biochemistry.FluxCone.mem_fluxSupport
+    - Chemlib.Biochemistry.FluxCone.efm_unique_up_to_pos_scale
+    - Chemlib.Biochemistry.FluxCone.isEFM_iff_extremeRay
+    - Chemlib.Biochemistry.FluxCone.fluxCone_eq_efm_conic_span
+    - Chemlib.Biochemistry.FluxCone.splitReversibleMatrix_mulVec
+    - Chemlib.Biochemistry.FluxCone.trivialReversiblePair_netFlux
+    - Chemlib.Biochemistry.FluxCone.trivialReversiblePair_mem_splitCone
+    - Chemlib.Biochemistry.FluxCone.trivialReversiblePair_not_originalEFM
+- id: CORE-BIOCHEM-06
+  title: Kinetic proofreading with competing first-order exits
+  domain: Biochemistry
+  kind: core_library
+  path: Chemlib/Biochemistry/KineticProofreading.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Biochemistry.KineticProofreading
+    declarations:
+    - Chemlib.Biochemistry.KineticProofreading.detailedBalance_odds
+    - Chemlib.Biochemistry.KineticProofreading.stationary_exit_currents
+    - Chemlib.Biochemistry.KineticProofreading.cascade_odds
+    - Chemlib.Biochemistry.KineticProofreading.cascade_strict_floor
+    - Chemlib.Biochemistry.KineticProofreading.single_trial_bounds
+    - Chemlib.Biochemistry.KineticProofreading.sharp_floor_limit
+    - Chemlib.Biochemistry.KineticProofreading.finite_rate_counterexample
+    - Chemlib.Biochemistry.KineticProofreading.normalized_error_fraction
+    - Chemlib.Biochemistry.KineticProofreading.speed_error_bound
+    - Chemlib.Biochemistry.KineticProofreading.work_per_correct_product
+    - Chemlib.Biochemistry.KineticProofreading.work_error_bound
+    - Chemlib.Biochemistry.KineticProofreading.cascade_fuel_lower_bound
+    - Chemlib.Biochemistry.KineticProofreading.linear_cost_counterexample
+    - Chemlib.Biochemistry.KineticProofreading.successful_path_work
+    - Chemlib.Biochemistry.KineticProofreading.modelAssumptions_nonempty
+    - Chemlib.Biochemistry.KineticProofreading.ModelAssumptions.strict_floor
+    - Chemlib.Biochemistry.KineticProofreading.ModelAssumptions.speed_bound
+    - Chemlib.Biochemistry.KineticProofreading.ModelAssumptions.work_bound
+- id: CORE-BIOCHEM-07
+  title: Metabolic control at a regular steady state
+  domain: Biochemistry
+  kind: core_library
+  path: Chemlib/Biochemistry/MetabolicControlAnalysis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Biochemistry.MetabolicControlAnalysis
+    declarations:
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.massAction_balance
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.flux_homogeneous
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.flux_derivative
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.differentiated_balance
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_euler
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.flux_euler
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.flux_summation
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_summation
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.concentration_connectivity
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.response_factorization
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_bridge
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable
+    - Chemlib.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
+- id: CORE-BRIDGE-03
+  title: Apparent activation energy from a surface turnover measurement
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/KineticsSurfaceBridge.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.KineticsSurfaceBridge
+    declarations:
+    - Chemlib.Bridges.KineticsSurfaceBridge.loading_value
+    - Chemlib.Bridges.KineticsSurfaceBridge.turnover_value
+    - Chemlib.Bridges.KineticsSurfaceBridge.turnover_bounds
+    - Chemlib.Bridges.KineticsSurfaceBridge.apparentEnergy_from_turnover
+    - Chemlib.Bridges.KineticsSurfaceBridge.negative_apparentEnergy_iff
+- id: CORE-DYN-01
+  title: The homogeneous Brusselator
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Brusselator.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Brusselator
+    declarations:
+    - Chemlib.Dynamics.Brusselator.steadyState_iff
+    - Chemlib.Dynamics.Brusselator.steadyState_pos
+    - Chemlib.Dynamics.Brusselator.field_hasFDerivAt
+    - Chemlib.Dynamics.Brusselator.jacobian_trace
+    - Chemlib.Dynamics.Brusselator.jacobian_det
+    - Chemlib.Dynamics.Brusselator.jacobian_charpoly
+    - Chemlib.Dynamics.Brusselator.discriminant_neg_iff
+    - Chemlib.Dynamics.Brusselator.hasEigenvalue_iff
+    - Chemlib.Dynamics.Brusselator.node_spectrum
+    - Chemlib.Dynamics.Brusselator.focus_spectrum
+    - Chemlib.Dynamics.Brusselator.onset_spectrum
+    - Chemlib.Dynamics.Brusselator.onset_transversality
+    - Chemlib.Dynamics.Brusselator.eigenvalue_re_pos
+    - Chemlib.Dynamics.Brusselator.linearized_asymptoticallyStable_iff
+    - Chemlib.Dynamics.Brusselator.linearized_unstable
+    - Chemlib.Dynamics.Brusselator.linearized_stable_at_onset
+    - Chemlib.Dynamics.Brusselator.linearized_exponential_decay
+    - Chemlib.Dynamics.Brusselator.quadratic_lyapunov
+    - Chemlib.Dynamics.Brusselator.modelAssumptions_bridge
+    - Chemlib.Dynamics.Brusselator.modelAssumptions_nonempty
+- id: CORE-DYN-02
+  title: The two-species Lotka–Volterra system
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/LotkaVolterra.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.LotkaVolterra
+    declarations:
+    - Chemlib.Dynamics.LotkaVolterra.equilibrium_mem
+    - Chemlib.Dynamics.LotkaVolterra.field_equilibrium
+    - Chemlib.Dynamics.LotkaVolterra.field_eq_zero_iff
+    - Chemlib.Dynamics.LotkaVolterra.lieDerivative_zero
+    - Chemlib.Dynamics.LotkaVolterra.energy_hasDerivAt
+    - Chemlib.Dynamics.LotkaVolterra.energy_conserved
+    - Chemlib.Dynamics.LotkaVolterra.energy_strictConvexOn
+    - Chemlib.Dynamics.LotkaVolterra.strict_minimum
+    - Chemlib.Dynamics.LotkaVolterra.sublevel_bounds
+    - Chemlib.Dynamics.LotkaVolterra.compact_sublevel
+    - Chemlib.Dynamics.LotkaVolterra.sublevel_invariant
+    - Chemlib.Dynamics.LotkaVolterra.compact_level
+    - Chemlib.Dynamics.LotkaVolterra.stable
+    - Chemlib.Dynamics.LotkaVolterra.no_convergence
+    - Chemlib.Dynamics.LotkaVolterra.time_averages
+    - Chemlib.Dynamics.LotkaVolterra.harvesting_shift
+    - Chemlib.Dynamics.LotkaVolterra.jacobian_eq
+    - Chemlib.Dynamics.LotkaVolterra.jacobian_invariants
+    - Chemlib.Dynamics.LotkaVolterra.jacobian_spectrum
+    - Chemlib.Dynamics.LotkaVolterra.level_is_periodic_orbit
+    - Chemlib.Dynamics.LotkaVolterra.trajectory_periodic
+- id: CORE-FOUND-09
+  title: Scalar and coupled linear transport
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/LinearTransportClass.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.LinearTransportClass
+    declarations:
+    - Chemlib.Foundations.LinearTransportLaw.flux_zero
+    - Chemlib.Foundations.LinearTransportLaw.flux_neg
+    - Chemlib.Foundations.LinearTransportLaw.flux_add
+    - Chemlib.Foundations.LinearTransportLaw.flux_smul
+    - Chemlib.Foundations.LinearTransportLaw.dissipation_nonneg
+    - Chemlib.Foundations.LinearTransportLaw.flux_mono
+    - Chemlib.Foundations.LinearTransportLaw.strictMono_of_pos
+    - Chemlib.Foundations.LinearTransportLaw.series_resistance
+    - Chemlib.Foundations.LinearTransportLaw.parallel_conductance
+    - Chemlib.Foundations.LinearFluxLaw.dissipation_nonneg_of_posSemidef
+    - Chemlib.Foundations.LinearFluxLaw.reciprocity_of_symm
+    - Chemlib.Foundations.LinearFluxLaw.dissipation_eq_symm_part
+- id: CORE-FOUND-10
+  title: Reaction balancing and steady-state fluxes
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/ReactionBalancing.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.ReactionBalancing
+    declarations:
+    - Chemlib.Foundations.ReactionBalancing.isBalancedReaction_iff_mulVec_eq_zero
+    - Chemlib.Foundations.ReactionBalancing.exists_nontrivial_balancing_iff
+    - Chemlib.Foundations.ReactionBalancing.exists_pos_balancing_iff
+    - Chemlib.Foundations.ReactionBalancing.not_exists_pos_balancing_of_weight
+    - Chemlib.Foundations.ReactionBalancing.not_exists_pos_balancing_of_row
+    - Chemlib.Foundations.ReactionBalancing.isSteadyStateFlux_iff_mulVec_eq_zero
+    - Chemlib.Foundations.ReactionBalancing.exists_nat_steadyStateFlux_of_real
+    - Chemlib.Foundations.ReactionBalancing.exists_nontrivial_steadyStateFlux_iff
+    - Chemlib.Foundations.ReactionBalancing.exists_pos_steadyStateFlux_iff
+    - Chemlib.Foundations.ReactionBalancing.mem_conservationSubspace_of_pos_steadyStateFlux
+- id: CORE-FOUND-11
+  title: Species balances from integer stoichiometry
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/StoichiometricSystemClass.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.StoichiometricSystemClass
+    declarations:
+    - Chemlib.Foundations.StoichiometricSystem.change_add
+    - Chemlib.Foundations.StoichiometricSystem.change_smul
+    - Chemlib.Foundations.StoichiometricSystem.change_zero
+    - Chemlib.Foundations.StoichiometricSystem.change_mem_stoichSubspace
+    - Chemlib.Foundations.StoichiometricSystem.change_relabel
+    - Chemlib.Foundations.StoichiometricSystem.conserved
+    - Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory
+    - Chemlib.Foundations.StoichiometricSystem.cycle_enthalpy_zero
+- id: CORE-KIN-06
+  title: Autocatalysis, bistability and ignition–extinction hysteresis
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/Autocatalysis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Kinetics.Autocatalysis
+    declarations:
+    - Chemlib.Kinetics.Autocatalysis.product_hasDerivAt
+    - Chemlib.Kinetics.Autocatalysis.product_bounds
+    - Chemlib.Kinetics.Autocatalysis.product_initial
+    - Chemlib.Kinetics.Autocatalysis.batch_balance
+    - Chemlib.Kinetics.Autocatalysis.product_limits
+    - Chemlib.Kinetics.Autocatalysis.product_strictMono
+    - Chemlib.Kinetics.Autocatalysis.product_inflection
+    - Chemlib.Kinetics.Autocatalysis.product_sigmoidal
+    - Chemlib.Kinetics.Autocatalysis.fold_order
+    - Chemlib.Kinetics.Autocatalysis.field_hasDerivAt
+    - Chemlib.Kinetics.Autocatalysis.stationary_slopes
+    - Chemlib.Kinetics.Autocatalysis.hysteresis_width
+    - Chemlib.Kinetics.Autocatalysis.fold_factorizations
+    - Chemlib.Kinetics.Autocatalysis.extinction_pos_iff
+    - Chemlib.Kinetics.Autocatalysis.extinction_eq_zero_iff
+    - Chemlib.Kinetics.Autocatalysis.extinction_neg_iff
+    - Chemlib.Kinetics.Autocatalysis.positive_steady_state
+    - Chemlib.Kinetics.Autocatalysis.branch_monotonicity
+    - Chemlib.Kinetics.Autocatalysis.branch_separation
+    - Chemlib.Kinetics.Autocatalysis.three_steady_states
+    - Chemlib.Kinetics.Autocatalysis.unique_steady_state
+    - Chemlib.Kinetics.Autocatalysis.steady_state_linearization
+    - Chemlib.Kinetics.Autocatalysis.stability_signs
+    - Chemlib.Kinetics.Autocatalysis.stability_of_equilibrium
+    - Chemlib.Kinetics.Autocatalysis.three_steady_states_stability
+    - Chemlib.Kinetics.Autocatalysis.basin_convergence
+    - Chemlib.Kinetics.Autocatalysis.sweep_equilibria
+    - Chemlib.Kinetics.Autocatalysis.sweep_separation
+    - Chemlib.Kinetics.Autocatalysis.branches_continuous
+    - Chemlib.Kinetics.Autocatalysis.ignition_jump
+    - Chemlib.Kinetics.Autocatalysis.extinction_jump
+    - Chemlib.Kinetics.Autocatalysis.positive_feed_hysteresis
+    - Chemlib.Kinetics.Autocatalysis.example_folds
+    - Chemlib.Kinetics.Autocatalysis.example_steady_states
+    - Chemlib.Kinetics.Autocatalysis.positiveFeed_folds
+    - Chemlib.Kinetics.Autocatalysis.positiveFeed_steady_states
+    - Chemlib.Kinetics.Autocatalysis.positiveFeed_stability
+    - Chemlib.Kinetics.Autocatalysis.positiveFeed_jumps
+- id: CORE-KIN-07
+  title: Parallel competing reactions and product branching selectivity
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/ParallelReactions.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Kinetics.ParallelReactions
+    declarations:
+    - Chemlib.Kinetics.ParallelReactions.totalRate_pos
+    - Chemlib.Kinetics.ParallelReactions.mass_conservation
+    - Chemlib.Kinetics.ParallelReactions.reactant_trajectory
+    - Chemlib.Kinetics.ParallelReactions.remainingFraction_eq_exp
+    - Chemlib.Kinetics.ParallelReactions.consumedFraction_eq_one_sub_exp
+    - Chemlib.Kinetics.ParallelReactions.reactant_tendsto_zero
+    - Chemlib.Kinetics.ParallelReactions.product_eq_share_consumed
+    - Chemlib.Kinetics.ParallelReactions.product_trajectory
+    - Chemlib.Kinetics.ParallelReactions.solution_existsUnique
+    - Chemlib.Kinetics.ParallelReactions.branching_ratio
+    - Chemlib.Kinetics.ParallelReactions.selectivity_eq_rate_fraction
+    - Chemlib.Kinetics.ParallelReactions.selectivity_pos
+    - Chemlib.Kinetics.ParallelReactions.selectivity_lt_one
+    - Chemlib.Kinetics.ParallelReactions.sum_selectivity_eq_one
+    - Chemlib.Kinetics.ParallelReactions.final_product_yield
+- id: CORE-KIN-08
+  title: Reaction–diffusion balances on a measure space
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/ReactionDiffusionMeasure.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Kinetics.ReactionDiffusionMeasure
+    declarations:
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.balance
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.mass_balance
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.mass_conserved
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.energy_balance
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.energy_dissipation
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.energy_antitone
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.entropy_nonneg
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.entropy_balance
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.entropy_antitone
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.relaxation_admissible
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.relaxation_witness
+    - Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.single_cell
+- id: CORE-KIN-09
+  title: Reversible branches and dimensionless affinity
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/ReversibleClass.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Kinetics.ReversibleClass
+    declarations:
+    - Chemlib.Kinetics.ReversibleInterface.affinity_eq_log_ratio
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_eq
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_eq_zero_iff
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_pos_iff
+    - Chemlib.Kinetics.ReversibleInterface.netFlux_neg_iff
+    - Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg
+    - Chemlib.Kinetics.ReversibleInterface.dissipation_eq_zero_iff
+    - Chemlib.Kinetics.ReversibleInterface.relativeNetFlux_eq
+    - Chemlib.Kinetics.ReversibleInterface.hasDerivAt_netFlux_at_eq
+- id: CORE-KIN-10
+  title: Metabolic control at a stable steady state
+  domain: Kinetics
+  kind: core_library
+  path: Chemlib/Kinetics/SensitivityControl.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Kinetics.SensitivityControl
+    declarations:
+    - Chemlib.Kinetics.SensitivityControl.jacobian_det_ne_zero
+    - Chemlib.Kinetics.SensitivityControl.rates_strictDeriv
+    - Chemlib.Kinetics.SensitivityControl.concentration_reference
+    - Chemlib.Kinetics.SensitivityControl.flux_chain_rule
+    - Chemlib.Kinetics.SensitivityControl.steady_flux_balance
+    - Chemlib.Kinetics.SensitivityControl.concentration_sensitivity_identity
+    - Chemlib.Kinetics.SensitivityControl.flux_sensitivity_identity
+    - Chemlib.Kinetics.SensitivityControl.fluxControl_normalized_derivative
+    - Chemlib.Kinetics.SensitivityControl.concentrationControl_normalized_derivative
+    - Chemlib.Kinetics.SensitivityControl.elasticity_normalized_derivative
+    - Chemlib.Kinetics.SensitivityControl.branch_scaling
+    - Chemlib.Kinetics.SensitivityControl.flux_control_summation
+    - Chemlib.Kinetics.SensitivityControl.concentration_control_summation
+    - Chemlib.Kinetics.SensitivityControl.unbranched_flux_summation
+    - Chemlib.Kinetics.SensitivityControl.flux_control_connectivity
+    - Chemlib.Kinetics.SensitivityControl.concentration_control_connectivity
+    - Chemlib.Kinetics.SensitivityControl.TwoEnzyme.equilibrium_iff
+    - Chemlib.Kinetics.SensitivityControl.TwoEnzyme.stable
+    - Chemlib.Kinetics.SensitivityControl.TwoEnzyme.steady_state
+    - Chemlib.Kinetics.SensitivityControl.TwoEnzyme.local_closed_forms
+    - Chemlib.Kinetics.SensitivityControl.TwoEnzyme.elasticities
+    - Chemlib.Kinetics.SensitivityControl.TwoEnzyme.control_identities
+    - Chemlib.Kinetics.SensitivityControl.TwoEnzyme.controls
+    - Chemlib.Kinetics.SensitivityControl.modelAssumptions_nonempty
+- id: CORE-MAT-04
+  title: Fick's laws and diffusivity in solids
+  domain: MaterialsAndSolidState
+  kind: core_library
+  path: Chemlib/MaterialsAndSolidState/SolidStateDiffusion.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.MaterialsAndSolidState.SolidStateDiffusion
+    declarations:
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law_1D
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.heat_equation_1D
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.divergence_diffusivity_gradient
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_bridge
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.heat_equation
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.gaussian_heat_equation
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.gaussian_mass
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.affine_slab_solution
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.steady_slab_unique
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_hasDerivAt
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_strictMonoOn
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.log_diffusivity_affine
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_classical_molar_energy
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux_strictMonoOn_temperature
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.slabFlux_strictMonoOn_temperature
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos_of_thermalState
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_nonempty
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux1D_uniform
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux1D_immobile
+    - Chemlib.MaterialsAndSolidState.SolidStateDiffusion.flux1D_downhill
+- id: CORE-META-10
+  title: Sign, unit and algebra tactics for chemistry
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/ChemTactics.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.ChemTactics
+    declarations:
+    - Chemlib.Foundations.UnitSystems.temperatureQuantity_value
+    - Chemlib.Foundations.UnitSystems.gasConstantQuantity_value
+    - Chemlib.Foundations.UnitSystems.boltzmannQuantity_value
+    - Chemlib.Foundations.UnitSystems.faradayQuantity_value
+    - Chemlib.Foundations.UnitSystems.planckQuantity_value
+    - Chemlib.Foundations.UnitSystems.molarThermalEnergyQuantity_value
+    - Chemlib.Foundations.UnitSystems.molecularThermalEnergyQuantity_value
+- id: CORE-QUANT-05
+  title: Löwdin symmetric orthogonalization of nonorthogonal orbitals
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/LowdinOrthogonalization.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.LowdinOrthogonalization
+    declarations:
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_posDef
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_posDef
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_sq
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_mul_inverseSqrt
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_mul_overlapSqrt
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_sq
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_unique
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_unique
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_isUnit
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_orthogonalizes
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.gram_mixOrbitals
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_orthonormal
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_span
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_of_gram_det_pos
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.unitary_factor_eq
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.orthogonalizes_iff_unique_unitary
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.unitary_between
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.distance_trace_matrix
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.distance_trace
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.trace_overlapSqrt_unitary_lt
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_strict
+    - Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal
+- id: CORE-QUANT-06
+  title: Strongly continuous quantum dynamics
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Operators/SpectralBridge.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Operators.SpectralBridge
+    declarations:
+    - Chemlib.QuantumChemistry.Operators.OneParamUnitaryGroup.norm_eq
+    - Chemlib.QuantumChemistry.Operators.OneParamUnitaryGroup.amplitude
+    - Chemlib.QuantumChemistry.Operators.GeneratorDomain.commute
+    - Chemlib.QuantumChemistry.Operators.GeneratorDomain.energy
+    - Chemlib.QuantumChemistry.Operators.GeneratorDomain.ehrenfest
+    - Chemlib.QuantumChemistry.Operators.GeneratorDomain.eigenstate
+    - Chemlib.QuantumChemistry.Operators.Diagonal.continuous_evolve
+    - Chemlib.QuantumChemistry.Operators.Diagonal.evolve_derivative
+    - Chemlib.QuantumChemistry.Operators.Diagonal.oscillator_dynamics
+    - Chemlib.QuantumChemistry.Operators.Diagonal.oscillator_level_evolution
+- id: CORE-QUANT-07
+  title: Symmetric operators with dense domain
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Operators/Unbounded.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Operators.Unbounded
+    declarations:
+    - Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.norm_op_le_graphNorm
+    - Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.expectation_real
+    - Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.eigenvalue_real
+    - Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.orthogonal
+    - Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.rayleigh_lower_bound
+    - Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.hellmann_feynman
+    - Chemlib.QuantumChemistry.Operators.Diagonal.dense_domain
+    - Chemlib.QuantumChemistry.Operators.Diagonal.observable_closed
+    - Chemlib.QuantumChemistry.Operators.Diagonal.oscillator_witness
+    - Chemlib.QuantumChemistry.Operators.Diagonal.oscillator_rayleigh
+    - Chemlib.QuantumChemistry.Operators.Diagonal.shifted_oscillator
+- id: CORE-STATMECH-05
+  title: Subadditive thermodynamic limits
+  domain: StatisticalMechanics
+  kind: core_library
+  path: Chemlib/StatisticalMechanics/ThermodynamicLimit.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.StatisticalMechanics.ThermodynamicLimit
+    declarations:
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.finite_lower
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.tendsto_density
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.density_lower
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.density_upper
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.density_le
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.density_monotone
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.density_convex
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.partition_le
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.subadditive
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.pressure
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.independent_pressure
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.pressure_monotone
+    - Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.pressure_convex
+- id: CORE-STRUCT-05
+  title: Labelled trees and Prüfer words
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/CayleyPrufer.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.CayleyPrufer
+    declarations:
+    - Chemlib.Structure.CayleyPrufer.encode_length
+    - Chemlib.Structure.CayleyPrufer.degree_eq_count_add_one
+    - Chemlib.Structure.CayleyPrufer.count_eq_degree_sub_one
+    - Chemlib.Structure.CayleyPrufer.leaf_iff_absent
+    - Chemlib.Structure.CayleyPrufer.decode_encode
+    - Chemlib.Structure.CayleyPrufer.encode_decode
+    - Chemlib.Structure.CayleyPrufer.encode_bijective
+    - Chemlib.Structure.CayleyPrufer.decode_bijective
+    - Chemlib.Structure.CayleyPrufer.cayley_formula
+    - Chemlib.Structure.CayleyPrufer.degree_decode
+    - Chemlib.Structure.CayleyPrufer.tree_degree_sum
+    - Chemlib.Structure.CayleyPrufer.word_multiplicity_count
+    - Chemlib.Structure.CayleyPrufer.prescribed_degree_count
+    - Chemlib.Structure.CayleyPrufer.prescribed_degree_factorial
+    - Chemlib.Structure.CayleyPrufer.degree_sequence_realizable
+- id: CORE-STRUCT-06
+  title: Molecular configurations and stationary geometries
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/ConfigurationManifold.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.ConfigurationManifold
+    declarations:
+    - Chemlib.Structure.ConfigurationManifold.PES.critical_pullback
+    - Chemlib.Structure.ConfigurationManifold.PES.critical_iff
+    - Chemlib.Structure.ConfigurationManifold.torsion_periodic
+    - Chemlib.Structure.ConfigurationManifold.torsion_derivative
+    - Chemlib.Structure.ConfigurationManifold.torsion_critical
+    - Chemlib.Structure.ConfigurationManifold.threefold_witness
+- id: CORE-STRUCT-07
+  title: Matching and acyclic polynomials of molecular graphs
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/MatchingPolynomial.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.MatchingPolynomial
+    declarations:
+    - Chemlib.Structure.MatchingPolynomial.matchingCount_eq_edge_sets
+    - Chemlib.Structure.MatchingPolynomial.matchingCount_zero
+    - Chemlib.Structure.MatchingPolynomial.matchingCount_one
+    - Chemlib.Structure.MatchingPolynomial.matchingCount_eq_zero_of_lt
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_eq_sum
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_eq_of_matchingCounts
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_coeff_even
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_coeff_odd
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_natDegree
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_monic
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_eval_neg
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_eq_charPoly_of_isAcyclic
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_delete_edge
+    - Chemlib.Structure.MatchingPolynomial.matchingCount_delete_edge
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_delete_vertex
+    - Chemlib.Structure.MatchingPolynomial.matchingPoly_disjoint_union
+    - Chemlib.Structure.MatchingPolynomial.butane_matchingPoly
+    - Chemlib.Structure.MatchingPolynomial.triangle_matchingPoly
+    - Chemlib.Structure.MatchingPolynomial.triangle_matchingPoly_ne_charPoly
+    - Chemlib.Structure.MatchingPolynomial.isobutane_matchingPoly
+- id: CORE-STRUCT-08
+  title: Wiener index
+  domain: Structure
+  kind: core_library
+  path: Chemlib/Structure/WienerIndex.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Structure.WienerIndex
+    declarations:
+    - Chemlib.Structure.WienerIndex.wienerIndex_unordered
+    - Chemlib.Structure.WienerIndex.twice_wienerIndex
+    - Chemlib.Structure.WienerIndex.component_dist
+    - Chemlib.Structure.WienerIndex.wienerIndex_components
+    - Chemlib.Structure.WienerIndex.cutSide_partition
+    - Chemlib.Structure.WienerIndex.wienerIndex_edge_cuts
+    - Chemlib.Structure.WienerIndex.cutSide_card_sum
+    - Chemlib.Structure.WienerIndex.tree_lower_bound
+    - Chemlib.Structure.WienerIndex.wienerIndex_star
+    - Chemlib.Structure.WienerIndex.tree_transmission_le
+    - Chemlib.Structure.WienerIndex.tree_upper_bound
+    - Chemlib.Structure.WienerIndex.path_dist
+    - Chemlib.Structure.WienerIndex.wienerIndex_path
+    - Chemlib.Structure.WienerIndex.tree_bounds
+    - Chemlib.Structure.WienerIndex.star_le_tree_le_path
+- id: CORE-SURF-04
+  title: Langmuir-Hinshelwood bimolecular surface kinetics
+  domain: SurfaceAndCatalysis
+  kind: core_library
+  path: Chemlib/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+    declarations:
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_siteBalance
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_steadyAdsorptionODE
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_pos
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_hasDerivAt
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictMonoOn
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictAntiOn
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_at_optimalPressure
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.coverage1_at_optimalPressure
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_at_optimalPressure
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_quarter
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_eq
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_low
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure
+    - Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high
+- id: CORE-SURF-05
+  title: Site blocking by an inert poison
+  domain: SurfaceAndCatalysis
+  kind: core_library
+  path: Chemlib/SurfaceAndCatalysis/SiteBlocking.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.SurfaceAndCatalysis.SiteBlocking
+    declarations:
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance_mem
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt
+    - Chemlib.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt_of_thermalState
+- id: CORE-THERMO-09
+  title: Equilibrium states and the Helmholtz chart
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/ThermodynamicManifold.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.ThermodynamicManifold
+    declarations:
+    - Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential
+    - Chemlib.Thermodynamics.ThermodynamicManifold.idealGas_law
+    - Chemlib.Thermodynamics.ThermodynamicManifold.legendre_idealGas
+- id: CORE-THERMO-10
+  title: Finite-volume comparisons with ideal-gas pressure
+  domain: Thermodynamics
+  kind: core_library
+  path: Chemlib/Thermodynamics/VanDerWaalsCounterexample.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Thermodynamics.VanDerWaalsCounterexample
+    declarations:
+    - Chemlib.Thermodynamics.VanDerWaalsCounterexample.pressure_zero_zero
+    - Chemlib.Thermodynamics.VanDerWaalsCounterexample.attraction_below_ideal
+    - Chemlib.Thermodynamics.VanDerWaalsCounterexample.excluded_volume_above_ideal
+    - Chemlib.Thermodynamics.VanDerWaalsCounterexample.compressibility_eq_one_iff
+    - Chemlib.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters
+    - Chemlib.Thermodynamics.VanDerWaalsCounterexample.compressibility_eq_one_iff_of_fluidState

@@ -195,8 +195,8 @@ def validate_lakefile(data):
     expected = {
         "weak.linter.mathlibStandardSet": True,
         "weak.linter.unusedVariables.analyzeTactics": True,
-        "weak.linter.style.longFile": 1500,
-        "weak.linter.style.longFileDefValue": 1500,
+        "weak.linter.style.longFile": 800,
+        "weak.linter.style.longFileDefValue": 800,
         "warningAsError": True,
     }
     opts = lib.get("leanOptions")

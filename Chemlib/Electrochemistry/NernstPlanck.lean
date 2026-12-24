@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.LinearTransportClass
 import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.ElectrochemicalPotential
@@ -391,6 +392,22 @@ theorem ghk_flux_tendsto_zero {L : ℝ} (hL : 0 < L) (D a b : ℝ) :
   refine ht.congr fun u => ?_
   simp only [Pi.div_apply, slope_def_field, zero_mul, Real.exp_zero, sub_zero, div_div_eq_mul_div]
   ring
+
+open Chemlib.Foundations
+
+/-- In a stagnant, field-free solution only diffusion remains. -/
+@[chemlib_simp] theorem flux_no_field_no_flow (D k c g : ℝ) :
+    flux D k c g 0 0 = -D * g := by simp [flux]
+
+/-- A species of zero valence makes no contribution to the conductivity weight. -/
+@[chemlib_simp] theorem weight_neutral (D c : ℝ) : weight 0 D c = 0 := by simp [weight]
+
+/-- Conductivity calibrated on a unit field predicts the current at any gradient. -/
+theorem migration_of_unit_field {A : Type*} [LinearTransportLaw A] (a : A)
+    (F R T z D c p : ℝ) (h : LinearTransportLaw.J a 1 = partialConductivity F R T z D c) :
+    LinearTransportLaw.J a (-p) = migrationCurrent F R T z D c p := by
+  rw [LinearTransportLaw.flux_neg, ← mul_one p, LinearTransportLaw.flux_smul, h,
+    migrationCurrent_eq, mul_one, neg_mul, mul_comm]
 
 end
 end Chemlib.Electrochemistry.NernstPlanck

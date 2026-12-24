@@ -51,12 +51,14 @@ theorem wienerIndex_unordered [LinearOrder V] (G : SimpleGraph V) :
     wienerIndex G = ∑ u, ∑ v, if u < v then G.dist u v else 0 := by
   rw [wienerIndex, ordered_sum]; omega
 
+/-- Summing distances over ordered pairs counts the Wiener index twice. -/
 theorem twice_wienerIndex (G : SimpleGraph V) :
     2 * wienerIndex G = ∑ u, ∑ v, G.dist u v := by
   let := (Fintype.equivFin V).linearOrder
   rw [wienerIndex_unordered, ordered_sum]
 
 omit [Fintype V] in
+/-- Passing to the induced connected component preserves distances. -/
 theorem component_dist (G : SimpleGraph V) (c : G.ConnectedComponent) (u v : c) :
     c.toSimpleGraph.dist u v = G.dist u.val v.val := by
   apply le_antisymm _ (c.toSimpleGraph_hom.dist_le (c.connected_toSimpleGraph u v))
@@ -67,6 +69,7 @@ theorem component_dist (G : SimpleGraph V) (c : G.ConnectedComponent) (u v : c) 
   rw [← hp, ← Walk.length_induce (s := c.supp) (w := p) hs]
   exact dist_le (p.induce c.supp hs)
 
+/-- The Wiener index adds over connected components. -/
 theorem wienerIndex_components (G : SimpleGraph V) :
     wienerIndex G = ∑ c : G.ConnectedComponent, wienerIndex c.toSimpleGraph := by
   suffices 2 * wienerIndex G = 2 * ∑ c : G.ConnectedComponent, wienerIndex c.toSimpleGraph by omega
@@ -104,6 +107,7 @@ private theorem reach_either (G : SimpleGraph V) (a b x : V) (hx : G.Reachable x
           (fun h' => h'.trans hd.symm.reachable)
   exact step hx.some (Or.inl Reachable.rfl)
 
+/-- Deleting a tree edge partitions the vertices into complementary sides. -/
 theorem cutSide_partition (G : SimpleGraph V) (h : G.IsTree) {a b : V} (hab : G.Adj a b) :
     cutSide G s(a,b) b = (cutSide G s(a,b) a)ᶜ := by
   have hd := isBridge_iff.mp (isAcyclic_iff_forall_isBridge.mp h.isAcyclic (G.mem_edgeSet.mpr hab))
@@ -159,6 +163,7 @@ private theorem cut_count (G : SimpleGraph V) (h : G.IsTree) {a b : V} (hab : G.
   rw [sum_ite]
   simp [← sdiff_eq_filter, ← compl_eq_univ_sdiff, ← hB, two_mul, add_mul, mul_comm]
 
+/-- Each tree edge contributes the product of the sizes of its two sides. -/
 theorem wienerIndex_edge_cuts (G : SimpleGraph V) (h : G.IsTree) :
     wienerIndex G = ∑ e ∈ G.edgeFinset,
       (cutSide G e e.out.1).card * (cutSide G e e.out.2).card := by
@@ -178,6 +183,7 @@ private theorem endpoint_adj (G : SimpleGraph V) {e : Sym2 V} (he : e ∈ G.edge
     G.Adj e.out.1 e.out.2 := G.mem_edgeSet.mp (by
   rw [Sym2.mk_fst_out_snd_out]; exact he)
 
+/-- The two sides of a tree edge account for the whole vertex set. -/
 theorem cutSide_card_sum (G : SimpleGraph V) (h : G.IsTree) {e : Sym2 V}
     (he : e ∈ G.edgeSet) :
     (cutSide G e e.out.1).card + (cutSide G e e.out.2).card = Fintype.card V := by
@@ -188,6 +194,7 @@ theorem cutSide_card_sum (G : SimpleGraph V) (h : G.IsTree) {e : Sym2 V}
 private theorem cutSide_pos (G : SimpleGraph V) (e : Sym2 V) (x : V) :
     0 < (cutSide G e x).card := card_pos.mpr ⟨x, by simp [cutSide]⟩
 
+/-- A tree of order `n` has Wiener index at least `(n - 1) ^ 2`. -/
 theorem tree_lower_bound (G : SimpleGraph V) (h : G.IsTree) :
     (Fintype.card V - 1)^2 ≤ wienerIndex G := by
   rw [wienerIndex_edge_cuts G h]
@@ -218,6 +225,7 @@ private theorem star_leaf_side (r x : V) (hx : x ≠ r) :
       · exact (he rfl).elim
   · rintro rfl; exact Reachable.rfl
 
+/-- The star attains the lower bound for trees. -/
 theorem wienerIndex_star (r : V) :
     wienerIndex (starGraph r) = (Fintype.card V - 1)^2 := by
   let G := starGraph r
@@ -290,6 +298,7 @@ private theorem transmission_bound (n : ℕ) (G : SimpleGraph V) (h : G.IsTree)
     change (∑ v : ↥({x}ᶜ : Set V), G.dist r v) ≤ _ at hle
     nlinarith
 
+/-- Total distance from a fixed tree vertex is bounded by the path endpoint sum. -/
 theorem tree_transmission_le (G : SimpleGraph V) (h : G.IsTree) (r : V) :
     ∑ v, G.dist r v ≤ Fintype.card V * (Fintype.card V - 1) / 2 := by
   have : Nonempty V := ⟨r⟩
@@ -326,6 +335,7 @@ private theorem upper_bound_scaled (n : ℕ) (G : SimpleGraph V) (h : G.IsTree)
     simp only [dist_self, zero_add] at hsplit
     nlinarith
 
+/-- The path expression gives an upper bound on every tree of the same order. -/
 theorem tree_upper_bound (G : SimpleGraph V) (h : G.IsTree) :
     wienerIndex G ≤ Fintype.card V * ((Fintype.card V)^2 - 1) / 6 := by
   have := h.connected.nonempty
@@ -371,6 +381,7 @@ private theorem path_dist_increasing {n : ℕ} (i j : Fin n) (hij : i.val ≤ j.
   rw [hj] at hu
   omega
 
+/-- Path distance is the natural distance between vertex labels. -/
 theorem path_dist {n : ℕ} (i j : Fin n) : (pathGraph n).dist i j = Nat.dist i.val j.val := by
   rcases le_total i.val j.val with h | h
   · rw [path_dist_increasing i j h, Nat.dist_eq_sub_of_le h]
@@ -403,6 +414,7 @@ private theorem path_scaled (n : ℕ) :
       rw [hid]; ring
     nlinarith
 
+/-- Summing path distances gives the cubic formula for the Wiener index. -/
 theorem wienerIndex_path (n : ℕ) :
     wienerIndex (pathGraph n) = n * (n^2 - 1) / 6 := by
   cases n with
@@ -414,11 +426,13 @@ theorem wienerIndex_path (n : ℕ) :
     have he' : (n + 1)*(n*(n + 2)) = n*(n + 1)*(n + 2) := by ring
     rw [he', ← hs]; omega
 
+/-- The two polynomial bounds hold simultaneously for every tree. -/
 theorem tree_bounds (G : SimpleGraph V) (h : G.IsTree) :
     (Fintype.card V - 1)^2 ≤ wienerIndex G ∧
     wienerIndex G ≤ Fintype.card V * ((Fintype.card V)^2 - 1) / 6 :=
   ⟨tree_lower_bound G h, tree_upper_bound G h⟩
 
+/-- Among trees of fixed order the star minimizes and the path maximizes the index. -/
 theorem star_le_tree_le_path (G : SimpleGraph V) (h : G.IsTree) (r : V) :
     wienerIndex (starGraph r) ≤ wienerIndex G ∧
     wienerIndex G ≤ wienerIndex (pathGraph (Fintype.card V)) := by

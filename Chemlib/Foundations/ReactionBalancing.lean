@@ -46,6 +46,7 @@ private theorem signed_rows_iff (k : R ⊕ P → ℕ) :
     fromCols_apply_inl, fromCols_apply_inr, Matrix.neg_apply, neg_mul, Finset.sum_neg_distrib,
     ← sub_eq_add_neg, sub_eq_zero]
 
+/-- A balanced reaction gives exactly a kernel vector of the signed element matrix. -/
 theorem isBalancedReaction_iff_mulVec_eq_zero (a : R → ℕ) (b : P → ℕ) :
     IsBalancedReaction ER EP a b ↔
       signedReactionMatrix ER EP *ᵥ (fun j => ((Sum.elim a b j : ℕ) : ℤ)) = 0 := by
@@ -79,6 +80,7 @@ theorem exists_pos_balancing_iff :
   simpa only [signed_rows_iff, Sum.forall, Sum.exists, signed_weight_inl,
     signed_weight_inr, neg_nonneg, neg_pos, and_assoc] using h
 
+/-- A separating weight rules out an all-positive reaction balance. -/
 theorem not_exists_pos_balancing_of_weight (w : ε → ℝ)
     (hR : ∀ r, 0 ≤ ((castReal ER)ᵀ *ᵥ w) r) (hP : ∀ p, ((castReal EP)ᵀ *ᵥ w) p ≤ 0)
     (hs : (∃ r, 0 < ((castReal ER)ᵀ *ᵥ w) r) ∨ (∃ p, ((castReal EP)ᵀ *ᵥ w) p < 0)) :
@@ -113,6 +115,7 @@ variable {ι κ : Type*} [Fintype κ] (S : StoichMatrix ι κ)
 def IsSteadyStateFlux (k : κ → ℕ) : Prop :=
   ∀ i, ∑ r, S i r * (k r : ℤ) = 0
 
+/-- Steady fluxes annihilate the species balance after conversion to real scalars. -/
 theorem isSteadyStateFlux_iff_mulVec_eq_zero (k : κ → ℕ) :
     IsSteadyStateFlux S k ↔ castReal S *ᵥ (fun r => (k r : ℝ)) = 0 := by
   rw [funext_iff]
@@ -123,16 +126,19 @@ variable [Fintype ι]
 
 -- Retain the same species enumeration as the other finite-network alternatives.
 set_option linter.unusedFintypeInType false in
+/-- A nonnegative real steady flux admits a natural steady flux of the same support. -/
 theorem exists_nat_steadyStateFlux_of_real (v : κ → ℝ)
     (hv : ∀ r, 0 ≤ v r) (hSv : castReal S *ᵥ v = 0) :
     ∃ k : κ → ℕ, (∀ r, 0 < k r ↔ 0 < v r) ∧ IsSteadyStateFlux S k :=
   Chemlib.Foundations.Farkas.exists_nat_kernel_pos_of_real S v hv hSv
 
+/-- A strictly positive separating functional excludes nonzero natural steady fluxes. -/
 theorem exists_nontrivial_steadyStateFlux_iff :
     (∃ k : κ → ℕ, (∃ r, 0 < k r) ∧ IsSteadyStateFlux S k) ↔
       ¬ ∃ y : ι → ℝ, ∀ r, 0 < ((castReal S)ᵀ *ᵥ y) r :=
   Chemlib.Foundations.Farkas.gordan_int S
 
+/-- Positive natural steady flux exists exactly when no weak separator is strict anywhere. -/
 theorem exists_pos_steadyStateFlux_iff :
     (∃ k : κ → ℕ, (∀ r, 0 < k r) ∧ IsSteadyStateFlux S k) ↔
       ¬ ∃ y : ι → ℝ, (∀ r, 0 ≤ ((castReal S)ᵀ *ᵥ y) r) ∧

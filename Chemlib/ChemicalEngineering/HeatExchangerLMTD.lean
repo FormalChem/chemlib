@@ -508,11 +508,13 @@ theorem firstPrinciples_lmtd_witness :
     rw [← duty]
     ring
 
+/-- An explicit temperature pair realizes the countercurrent heat balance. -/
 theorem countercurrentBalance_witness :
     ∃ Th Tc, CountercurrentBalance 1 1 2 2 Th Tc ∧ Th 0 = 100 ∧ Tc 0 = 60 := by
   obtain ⟨Th, Tc, hTh, hTc, h, _⟩ := firstPrinciples_lmtd_witness.2.1
   exact ⟨Th, Tc, h, hTh, hTc⟩
 
+/-- Symmetric temperature deviations give a cocurrent heat-balance solution. -/
 theorem cocurrentBalance_witness :
     CocurrentBalance 1 1 1 1 (fun a => 80 + 20 * Real.exp (-2 * a))
       (fun a => 80 - 20 * Real.exp (-2 * a)) :=

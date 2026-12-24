@@ -12,8 +12,8 @@ positively weighted sum of the real parts of unitary diagonal entries.
 The finite list of occupied orbitals is linearly independent in a real or complex
 inner product space. Its Gram matrix is therefore positive definite.
 
-P.-O. Löwdin, “On the non-orthogonality problem connected with the use of atomic wave
-functions in the theory of molecules and crystals”, J. Chem. Phys. 18 (1950), 365–375.
+P.-O. Löwdin, “On the non-orthogonality problem connected with the use of atomic
+wave functions in the theory of molecules and crystals”, J. Chem. Phys. 18 (1950), 365–375.
 -/
 
 namespace Chemlib.QuantumChemistry.LowdinOrthogonalization
@@ -37,14 +37,17 @@ def inverseSqrt : Matrix (Fin n) (Fin n) 𝕜 :=
   conjStarAlgAut 𝕜 _ h.1.eigenvectorUnitary
     (diagonal (RCLike.ofReal ∘ (fun x => (Real.sqrt x)⁻¹) ∘ h.1.eigenvalues))
 
+/-- The positive square root of the overlap is positive definite. -/
 theorem overlapSqrt_posDef : (overlapSqrt h).PosDef := by
   simpa [overlapSqrt, isUnit_coe.posDef_star_right_conjugate_iff]
     using fun i => Real.sqrt_pos.mpr (h.eigenvalues_pos i)
 
+/-- The inverse overlap square root is positive definite. -/
 theorem inverseSqrt_posDef : (inverseSqrt h).PosDef := by
   simpa [inverseSqrt, isUnit_coe.posDef_star_right_conjugate_iff]
     using fun i => Real.sqrt_pos.mpr (h.eigenvalues_pos i)
 
+/-- Squaring the positive root recovers the overlap matrix. -/
 theorem overlapSqrt_sq : overlapSqrt h ^ 2 = S := by
   calc
     _ = conjStarAlgAut 𝕜 _ h.1.eigenvectorUnitary
@@ -56,14 +59,17 @@ theorem overlapSqrt_sq : overlapSqrt h ^ 2 = S := by
       simp [← RCLike.ofReal_mul, Real.mul_self_sqrt (h.eigenvalues_pos i).le]
     _ = S := h.1.spectral_theorem.symm
 
+/-- The overlap square root cancels its inverse on the right. -/
 theorem overlapSqrt_mul_inverseSqrt : overlapSqrt h * inverseSqrt h = 1 := by
   unfold overlapSqrt inverseSqrt
   rw [← map_mul, diagonal_mul_diagonal]
   simp [(Real.sqrt_pos.mpr (h.eigenvalues_pos _)).ne']
 
+/-- The inverse root cancels the overlap square root on the right. -/
 theorem inverseSqrt_mul_overlapSqrt : inverseSqrt h * overlapSqrt h = 1 :=
   mul_eq_one_comm.mp (overlapSqrt_mul_inverseSqrt h)
 
+/-- Squaring the inverse root gives the inverse overlap matrix. -/
 theorem inverseSqrt_sq : inverseSqrt h ^ 2 = S⁻¹ := by
   calc
     _ = (overlapSqrt h * overlapSqrt h)⁻¹ := by
@@ -116,16 +122,20 @@ private theorem positive_sq_injective {A B : Matrix (Fin n) (Fin n) 𝕜}
       rw [← mul_assoc, U.property.2, one_mul]
     _ = 0 := by rw [ht0, mul_zero, zero_mul]
 
+/-- Positive definiteness uniquely specifies the overlap square root. -/
 theorem overlapSqrt_unique {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.PosDef) (hs : A ^ 2 = S) :
     A = overlapSqrt h :=
   positive_sq_injective hA (overlapSqrt_posDef h) (hs.trans (overlapSqrt_sq h).symm)
 
+/-- Positive definiteness uniquely specifies the square root of the inverse overlap. -/
 theorem inverseSqrt_unique {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.PosDef) (hs : A ^ 2 = S⁻¹) :
     A = inverseSqrt h :=
   positive_sq_injective hA (inverseSqrt_posDef h) (hs.trans (inverseSqrt_sq h).symm)
 
+/-- The inverse square root is an invertible mixing matrix. -/
 theorem inverseSqrt_isUnit : IsUnit (inverseSqrt h) := (inverseSqrt_posDef h).isUnit
 
+/-- The inverse root transforms the overlap into the identity by congruence. -/
 theorem inverseSqrt_orthogonalizes : (inverseSqrt h)ᴴ * S * inverseSqrt h = 1 := by
   rw [(inverseSqrt_posDef h).isHermitian.eq]
   calc
@@ -137,6 +147,7 @@ private theorem inner_mixed_right (φ : Fin n → E) (X : Matrix (Fin n) (Fin n)
     inner 𝕜 (φ i) (mixOrbitals φ X j) = (gram 𝕜 φ * X) i j := by
   simp [mixOrbitals, inner_sum, inner_smul_right, Matrix.mul_apply, mul_comm]
 
+/-- Orbital mixing acts on the Gram matrix by conjugate congruence. -/
 theorem gram_mixOrbitals (φ : Fin n → E) (X : Matrix (Fin n) (Fin n) 𝕜) :
     gram 𝕜 (mixOrbitals φ X) = Xᴴ * gram 𝕜 φ * X := by
   ext i j
@@ -146,6 +157,7 @@ theorem gram_mixOrbitals (φ : Fin n → E) (X : Matrix (Fin n) (Fin n) 𝕜) :
 
 variable {φ : Fin n → E}
 
+/-- Symmetric orthogonalization produces orthonormal orbitals. -/
 theorem lowdin_orthonormal (hφ : (gram 𝕜 φ).PosDef) :
     Orthonormal 𝕜 (mixOrbitals φ (inverseSqrt hφ)) := by
   rw [← gram_eq_one_iff_orthonormal, gram_mixOrbitals, inverseSqrt_orthogonalizes]
@@ -163,6 +175,7 @@ private theorem span_mix_le (φ : Fin n → E) (X : Matrix (Fin n) (Fin n) 𝕜)
   rintro _ ⟨j, rfl⟩
   exact Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
 
+/-- Symmetric orthogonalization preserves the orbital span. -/
 theorem lowdin_span (hφ : (gram 𝕜 φ).PosDef) :
     Submodule.span 𝕜 (Set.range (mixOrbitals φ (inverseSqrt hφ))) =
       Submodule.span 𝕜 (Set.range φ) := by
@@ -202,6 +215,7 @@ theorem unitary_factor_eq {X : Matrix (Fin n) (Fin n) 𝕜} {U : unitaryGroup (F
     (he : X = inverseSqrt h * U.val) : U.val = overlapSqrt h * X := by
   rw [he, ← mul_assoc, overlapSqrt_mul_inverseSqrt, one_mul]
 
+/-- Each orthogonalizing matrix has a unique residual unitary factor. -/
 theorem orthogonalizes_iff_unique_unitary (X : Matrix (Fin n) (Fin n) 𝕜) :
     Xᴴ * S * X = 1 ↔ ∃! U : unitaryGroup (Fin n) 𝕜, X = inverseSqrt h * U.val := by
   constructor
@@ -216,6 +230,7 @@ theorem orthogonalizes_iff_unique_unitary (X : Matrix (Fin n) (Fin n) 𝕜) :
     exact unitary_factor_orthogonalizes h U
 
 include h in
+/-- Any two orthogonalizers differ by a unitary change of basis. -/
 theorem unitary_between {X Y : Matrix (Fin n) (Fin n) 𝕜} (hx : Xᴴ * S * X = 1)
     (hy : Yᴴ * S * Y = 1) :
     ∃ U : unitaryGroup (Fin n) 𝕜, Y = X * U.val := by
@@ -263,6 +278,7 @@ theorem distance_trace_matrix (hφ : (gram 𝕜 φ).PosDef) (U : unitaryGroup (F
       congr 1
       abel
 
+/-- The residual unitary factor enters the displacement through a real trace. -/
 theorem distance_trace (hφ : (gram 𝕜 φ).PosDef) (U : unitaryGroup (Fin n) 𝕜) :
     orbitalDistanceSq φ (inverseSqrt hφ * U.val) =
       RCLike.re (gram 𝕜 φ).trace + n - 2 * RCLike.re (overlapSqrt hφ * U.val).trace := by
@@ -335,6 +351,7 @@ theorem trace_overlapSqrt_unitary_lt (U : unitaryGroup (Fin n) 𝕜) (hu : U ≠
   simpa [D, trace_diagonal] using diagonal_trace_lt d
     (fun i => Real.sqrt_pos.mpr (h.eigenvalues_pos i)) V hv
 
+/-- Every distinct orthogonalizer gives strictly larger squared displacement. -/
 theorem lowdin_distance_strict (hφ : (gram 𝕜 φ).PosDef) {X : Matrix (Fin n) (Fin n) 𝕜}
     (hx : Xᴴ * gram 𝕜 φ * X = 1) (hne : X ≠ inverseSqrt hφ) :
     orbitalDistanceSq φ (inverseSqrt hφ) < orbitalDistanceSq φ X := by
@@ -345,6 +362,7 @@ theorem lowdin_distance_strict (hφ : (gram 𝕜 φ).PosDef) {X : Matrix (Fin n)
   rw [hbase, distance_trace]
   linarith [trace_overlapSqrt_unitary_lt hφ U hu]
 
+/-- Symmetric orthogonalization minimizes total squared orbital displacement. -/
 theorem lowdin_distance_minimal (hφ : (gram 𝕜 φ).PosDef) {X : Matrix (Fin n) (Fin n) 𝕜}
     (hx : Xᴴ * gram 𝕜 φ * X = 1) :
     orbitalDistanceSq φ (inverseSqrt hφ) ≤ orbitalDistanceSq φ X := by

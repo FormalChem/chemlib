@@ -44,17 +44,20 @@ theorem accessibleSites_of_conservation {total accessible blocked theta : ℝ}
     accessible = (1 - theta) * total := by
   linarith only [hcount, hblocked]
 
+/-- Independent accessibility multiplies the clean rate by one factor per site. -/
 theorem ensembleRate_eq (clean theta : ℝ) (m : ℕ) :
     ensembleRate clean theta m = clean * (1 - theta) ^ m := by
   induction m with
   | zero => simp [ensembleRate]
   | succ n ih => rw [ensembleRate, ih, pow_succ, mul_assoc]
 
+/-- The fraction of activity retained is the accessible fraction raised to ensemble size. -/
 theorem poisoningFactor_eq {clean : ℝ} (hc : 0 < clean) (theta : ℝ)
     (_ht : theta ∈ Set.Icc 0 1) (m : ℕ) :
     ensembleRate clean theta m / clean = (1 - theta) ^ m := by
   rw [ensembleRate_eq, mul_div_cancel_left₀ _ hc.ne']
 
+/-- For nonempty ensembles increasing poison coverage strictly reduces the rate. -/
 theorem ensembleRate_strictAnti_coverage {clean : ℝ} {m : ℕ}
     (hc : 0 < clean) (hm : 0 < m) :
     StrictAntiOn (fun theta => ensembleRate clean theta m) (Set.Icc 0 1) := by
@@ -63,10 +66,12 @@ theorem ensembleRate_strictAnti_coverage {clean : ℝ} {m : ℕ}
   exact mul_lt_mul_of_pos_left
     (pow_lt_pow_left₀ (sub_lt_sub_left hxy 1) (sub_nonneg.mpr hy.2) hm.ne') hc
 
+/-- The coverage endpoints recover the clean and fully blocked rates. -/
 theorem ensembleRate_endpoints {clean : ℝ} {m : ℕ} (_hc : 0 < clean) (hm : 0 < m) :
     ensembleRate clean 0 m = clean ∧ ensembleRate clean 1 m = 0 := by
   simp [ensembleRate_eq, zero_pow hm.ne']
 
+/-- A nonempty ensemble retains positive activity precisely below full coverage. -/
 theorem ensembleRate_pos_iff {clean theta : ℝ} {m : ℕ} (hc : 0 < clean)
     (ht : theta ∈ Set.Icc 0 1) (hm : 0 < m) : 0 < ensembleRate clean theta m ↔ theta < 1 := by
   constructor
@@ -78,6 +83,7 @@ theorem ensembleRate_pos_iff {clean theta : ℝ} {m : ℕ} (hc : 0 < clean)
     rw [ensembleRate_eq]
     exact mul_pos hc (pow_pos (sub_pos.mpr h) _)
 
+/-- At partial coverage larger ensembles are strictly less available. -/
 theorem ensembleRate_strictAnti_size {clean theta : ℝ} (hc : 0 < clean)
     (ht : theta ∈ Set.Ioo 0 1) : StrictAnti (ensembleRate clean theta) := by
   intro m n hmn
@@ -122,6 +128,7 @@ theorem poisonCoverage_of_balance_mem {ka kd p theta : Fin 2 → ℝ} {vacant : 
     0 < 1 + ka 0 / kd 0 * p 0 + ka 1 / kd 1 * p 1 ∧ theta 0 ∈ Set.Ico 0 1 :=
   (balance_properties hka hkd hp hs hf).2
 
+/-- Increasing poison pressure raises its competitive coverage. -/
 theorem poisonCoverage_strictMono_poisonPressure {kp ka a : ℝ} (hkp : 0 < kp)
     (hka : 0 < ka) (ha : 0 ≤ a) :
     StrictMonoOn (fun p => coverage1 kp ka p a) (Set.Ici 0) := by
@@ -130,6 +137,7 @@ theorem poisonCoverage_strictMono_poisonPressure {kp ka a : ℝ} (hkp : 0 < kp)
   apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
   linarith only [mul_lt_mul_of_pos_left hxy (show 0 < kp * (1 + ka * a) by positivity)]
 
+/-- At positive poison pressure the reactant displaces the adsorbed poison. -/
 theorem poisonCoverage_strictAnti_reactantPressure {kp ka p : ℝ} (hkp : 0 < kp)
     (hka : 0 < ka) (hp : 0 < p) :
     StrictAntiOn (coverage1 kp ka p) (Set.Ici 0) := by
@@ -148,6 +156,7 @@ theorem equilibriumRate_strictAnti_poisonPressure {clean kp ka a : ℝ} {m : ℕ
     (Set.Ico_subset_Icc_self (coverage_mem hkp hka hy ha))
   exact poisonCoverage_strictMono_poisonPressure hkp hka ha hx hy hxy
 
+/-- Competitive displacement by reactant increases the residual ensemble activity. -/
 theorem equilibriumRate_strictMono_reactantPressure {clean kp ka p : ℝ} {m : ℕ}
     (hc : 0 < clean) (hm : 0 < m) (hkp : 0 < kp) (hka : 0 < ka) (hp : 0 < p) :
     StrictMonoOn (fun a => ensembleRate clean (coverage1 kp ka p a) m) (Set.Ici 0) := by
@@ -157,6 +166,7 @@ theorem equilibriumRate_strictMono_reactantPressure {clean kp ka p : ℝ} {m : �
     (Set.Ico_subset_Icc_self (coverage_mem hkp hka hp.le hx))
   exact poisonCoverage_strictAnti_reactantPressure hkp hka hp hx hy hxy
 
+/-- Competitive adsorption gives an explicit pressure dependence for residual activity. -/
 theorem equilibriumPoisoningFactor_eq {clean kp ka p a : ℝ} (hc : 0 < clean)
     (hkp : 0 < kp) (hka : 0 < ka) (hp : 0 ≤ p) (ha : 0 ≤ a) (m : ℕ) :
     ensembleRate clean (coverage1 kp ka p a) m / clean =
@@ -178,6 +188,7 @@ theorem promotedRate_eq {prefactor energy drop R T theta : ℝ} (m : ℕ)
   rw [sub_eq_add_neg, Real.exp_add]
   ring
 
+/-- Lowering the barrier increases the rate at fixed incomplete coverage. -/
 theorem promotedRate_gt {prefactor energy drop R T theta : ℝ} (m : ℕ)
     (hA : 0 < prefactor) (hd : 0 < drop) (hR : 0 < R) (hT : 0 < T) (ht : theta ∈ Set.Ico 0 1) :
     ensembleRate (arrhenius prefactor energy R T) theta m <

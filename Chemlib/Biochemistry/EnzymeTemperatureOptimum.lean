@@ -100,12 +100,14 @@ private theorem unique_of_bell {v : ℝ → ℝ} {u : ℝ} (h : BellShapedAt v u
 
 variable {Ac Ea Ad Ed R t k T : ℝ}
 
+/-- Survival starts at unity and obeys first-order decay. -/
 theorem survival_initial_and_hasDerivAt (d t : ℝ) :
     survival d 0 = 1 ∧ HasDerivAt (survival d) (-d * survival d t) t := by
   refine ⟨by simp [survival], ?_⟩
   change HasDerivAt (fun s => Real.exp (-s * d)) _ t
   simpa [survival, mul_comm] using (((hasDerivAt_id t).neg.mul_const d).exp)
 
+/-- The temperature derivative compares catalytic activation with accumulated damage. -/
 theorem irreversibleActivity_hasDerivAt (hAc : 0 < Ac) (hAd : 0 < Ad) (hR : 0 < R)
     (hT : 0 < T) :
     HasDerivAt (irreversibleActivity Ac Ea Ad Ed R t)
@@ -142,6 +144,7 @@ theorem irreversibleOptimum_balance (hEa : 0 < Ea) (hEd : 0 < Ed) (hR : 0 < R)
   have hAd := right_ne_zero_of_mul (left_ne_zero_of_mul hn)
   field_simp [ht, hAd]
 
+/-- Activity rises then falls when the accumulated loss can offset activation. -/
 theorem irreversibleActivity_bellShaped (hAc : 0 < Ac) (hEa : 0 < Ea) (hAd : 0 < Ad)
     (hEd : 0 < Ed) (hR : 0 < R) (hpeak : Ea < t * Ad * Ed) :
     BellShapedAt (irreversibleActivity Ac Ea Ad Ed R t) (irreversibleOptimum Ea Ad Ed R t) := by
@@ -184,6 +187,7 @@ theorem irreversibleActivity_no_peak (hAc : 0 < Ac) (hEa : 0 < Ea) (hAd : 0 < Ad
     (fun T hT => slope T (interior_subset hT)), ?_⟩
   exact fun T hT hm => (slope T hT).ne' hm.deriv_eq_zero
 
+/-- A unique finite optimum exists exactly above the exposure threshold. -/
 theorem irreversibleActivity_unique_optimum_iff (hAc : 0 < Ac) (hEa : 0 < Ea)
     (hAd : 0 < Ad) (hEd : 0 < Ed) (hR : 0 < R) (ht : 0 ≤ t) :
     (∃! T, IsStrictOptimum (irreversibleActivity Ac Ea Ad Ed R t) T) ↔ Ea < t * Ad * Ed := by
@@ -212,16 +216,19 @@ private theorem optimum_lt_of_exposure_lt {t' Ad' : ℝ} (hEa : 0 < Ea)
   exact Real.log_lt_log (div_pos (hEa.trans hp) hEa)
     (div_lt_div_of_pos_right (mul_lt_mul_of_pos_right h hEd) hEa)
 
+/-- Longer exposure lowers the optimum wherever it exists. -/
 theorem irreversibleOptimum_strictAnti_time (hEa : 0 < Ea) (hAd : 0 < Ad)
     (hEd : 0 < Ed) (hR : 0 < R) :
     StrictAntiOn (irreversibleOptimum Ea Ad Ed R) {s | Ea < s * Ad * Ed} :=
   fun _ hs _ _ h => optimum_lt_of_exposure_lt hEa hEd hR hs (mul_lt_mul_of_pos_right h hAd)
 
+/-- A larger loss prefactor lowers the optimum wherever it exists. -/
 theorem irreversibleOptimum_strictAnti_rate (hEa : 0 < Ea) (ht : 0 < t)
     (hEd : 0 < Ed) (hR : 0 < R) :
     StrictAntiOn (fun d => irreversibleOptimum Ea d Ed R t) {d | Ea < t * d * Ed} :=
   fun _ hd _ _ h => optimum_lt_of_exposure_lt hEa hEd hR hd (mul_lt_mul_of_pos_left h ht)
 
+/-- Linear thermal loss gives a quadratic temperature term in the derivative. -/
 theorem linearActivity_hasDerivAt (hAc : 0 < Ac) (hR : 0 < R) (hT : 0 < T) :
     HasDerivAt (linearActivity Ac Ea R k t)
       (linearActivity Ac Ea R k t T / (R * T ^ 2) * (Ea - R * (t * k) * T ^ 2)) T := by
@@ -232,6 +239,7 @@ theorem linearActivity_hasDerivAt (hAc : 0 < Ac) (hR : 0 < R) (hT : 0 < T) :
   field_simp
   ring
 
+/-- The positive optimum balances catalytic activation and linear thermal loss. -/
 theorem linearOptimum_balance (hEa : 0 < Ea) (hR : 0 < R) (hk : 0 < k) (ht : 0 < t) :
     0 < linearOptimum Ea R k t ∧ R * (t * k) * linearOptimum Ea R k t ^ 2 = Ea := by
   have hden := mul_pos hR (mul_pos ht hk)
@@ -242,6 +250,7 @@ theorem linearOptimum_balance (hEa : 0 < Ea) (hR : 0 < R) (hk : 0 < k) (ht : 0 <
 private theorem linear_pos (hAc : 0 < Ac) : 0 < linearActivity Ac Ea R k t T :=
   mul_pos (arrhenius_pos hAc) (Real.exp_pos _)
 
+/-- Linear loss yields a peak with strictly increasing and decreasing sides. -/
 theorem linearActivity_bellShaped (hAc : 0 < Ac) (hEa : 0 < Ea) (hR : 0 < R)
     (hk : 0 < k) (ht : 0 < t) :
     BellShapedAt (linearActivity Ac Ea R k t) (linearOptimum Ea R k t) := by
@@ -259,6 +268,7 @@ theorem linearActivity_bellShaped (hAc : 0 < Ac) (hEa : 0 < Ea) (hR : 0 < R)
     apply mul_neg_of_pos_of_neg (div_pos (linear_pos hAc) (by positivity)) (sub_neg.mpr ?_)
     exact hb.symm.trans_lt (mul_lt_mul_of_pos_left (sq_lt_sq' (by linarith) hlt) hden)
 
+/-- Every positive local maximum occurs at the explicit linear-loss optimum. -/
 theorem linearActivity_localMax_iff (hAc : 0 < Ac) (hEa : 0 < Ea) (hR : 0 < R)
     (hk : 0 < k) (ht : 0 < t) (hT : 0 < T) :
     IsLocalMax (linearActivity Ac Ea R k t) T ↔ T = linearOptimum Ea R k t := by
@@ -280,6 +290,7 @@ theorem linearActivity_localMax_iff (hAc : 0 < Ac) (hEa : 0 < Ea) (hR : 0 < R)
     · exact le_rfl
     · exact ((linearActivity_bellShaped hAc hEa hR hk ht).2.2.2 x hx h).le
 
+/-- Increasing the slope of thermal loss lowers the optimum temperature. -/
 theorem linearOptimum_strictAnti_rate (hEa : 0 < Ea) (hR : 0 < R) (ht : 0 < t) :
     StrictAntiOn (fun d => linearOptimum Ea R d t) (Ioi 0) := by
   intro d hd e _ hde
@@ -287,6 +298,7 @@ theorem linearOptimum_strictAnti_rate (hEa : 0 < Ea) (hR : 0 < R) (ht : 0 < t) :
   exact (Real.sqrt_lt_sqrt_iff_of_pos (div_pos hEa hden)).2
     (div_lt_div_of_pos_left hEa hden (mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left hde ht) hR))
 
+/-- Longer exposure lowers the linear-loss optimum temperature. -/
 theorem linearOptimum_strictAnti_time (hEa : 0 < Ea) (hR : 0 < R) (hk : 0 < k) :
     StrictAntiOn (linearOptimum Ea R k) (Ioi 0) := by
   intro s hs u _ hsu

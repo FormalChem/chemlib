@@ -51,6 +51,7 @@ private theorem gap_eq_sum (hp : PrimalFeasible S l u v) (hd : DualFeasible S c 
   rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun j _ => by ring
 
+/-- Any feasible dual assignment bounds the objective of every feasible flux. -/
 theorem fba_weak_duality (hp : PrimalFeasible S l u v) (hd : DualFeasible S c y α β) :
     primalObj c v ≤ dualObj l u α β := by
   rw [← sub_nonneg, gap_eq_sum hp hd]
@@ -58,6 +59,7 @@ theorem fba_weak_duality (hp : PrimalFeasible S l u v) (hd : DualFeasible S c y 
     (mul_nonneg (hd.2.1 j) (sub_nonneg.mpr (hp.2.2 j)))
     (mul_nonneg (hd.2.2 j) (sub_nonneg.mpr (hp.2.1 j)))
 
+/-- Equality of the objectives is equivalent to slackness at both sets of bounds. -/
 theorem fba_complementary_slackness_iff (hp : PrimalFeasible S l u v)
     (hd : DualFeasible S c y α β) :
     primalObj c v = dualObj l u α β ↔
@@ -70,6 +72,7 @@ theorem fba_complementary_slackness_iff (hp : PrimalFeasible S l u v)
   exact forall_congr' fun j => add_eq_zero_iff_of_nonneg (ha j) (hb j)
 
 omit [Fintype ι] in
+/-- The steady-state constraint cuts out a compact subset of the flux box. -/
 theorem isCompact_fluxPolytope (S : Matrix ι κ ℝ) (l u : κ → ℝ) :
     IsCompact (fluxPolytope S l u) := by
   change IsCompact ({v | S *ᵥ v = 0} ∩ Set.Icc l u)
@@ -77,6 +80,7 @@ theorem isCompact_fluxPolytope (S : Matrix ι κ ℝ) (l u : κ → ℝ) :
     continuous_const)
 
 omit [Fintype ι] in
+/-- Every nonempty bounded flux polytope admits an optimal flux. -/
 theorem exists_fba_primal_optimal (c : κ → ℝ) (h : (fluxPolytope S l u).Nonempty) :
     ∃ w, PrimalFeasible S l u w ∧ ∀ v, PrimalFeasible S l u v → primalObj c v ≤ primalObj c w := by
   obtain ⟨w, hw, hmax⟩ := (isCompact_fluxPolytope S l u).exists_isMaxOn (f := primalObj c) h
@@ -152,6 +156,7 @@ private theorem exists_dual_le {M : ℝ}
     change 0 + -0 + (u ⬝ᵥ upper + -(l ⬝ᵥ lower) + z (.inr (.inr ()))) = M at bot
     linarith [hz (.inr (.inr ()))]
 
+/-- Matching optimal primal and dual assignments satisfy complementary slackness. -/
 theorem fba_strong_duality (c : κ → ℝ) (h : (fluxPolytope S l u).Nonempty) :
     ∃ w y α β, PrimalFeasible S l u w ∧
       (∀ v, PrimalFeasible S l u v → primalObj c v ≤ primalObj c w) ∧
@@ -169,6 +174,7 @@ section Trajectory
 
 variable {I : Set ℝ} {t₀ : ℝ} {x : ℝ → ι → ℝ} {v : ℝ → κ → ℝ}
 
+/-- A left null vector gives a pool conserved throughout the trajectory interval. -/
 theorem conserved_pool_invariant (hI : Convex ℝ I) (ht₀ : t₀ ∈ I)
     (hode : ∀ t ∈ I, HasDerivWithinAt x (S *ᵥ v t) I t)
     (hy : y ∈ Stoichiometry.conservationSubspace S) :
@@ -182,6 +188,7 @@ theorem conserved_pool_invariant (hI : Convex ℝ I) (ht₀ : t₀ ∈ I)
   simpa [sub_eq_zero] using
     hI.norm_image_sub_le_of_norm_hasDerivWithin_le hd (C := 0) (by simp) ht₀ ht
 
+/-- A nonnegative conserved pool bounds each species with strictly positive weight. -/
 theorem conserved_pool_species_upper_bound (hI : Convex ℝ I) (ht₀ : t₀ ∈ I)
     (hode : ∀ t ∈ I, HasDerivWithinAt x (S *ᵥ v t) I t)
     (hx_nonneg : ∀ t ∈ I, ∀ j, 0 ≤ x t j) (hy : y ∈ Stoichiometry.conservationSubspace S)
@@ -194,12 +201,14 @@ theorem conserved_pool_species_upper_bound (hI : Convex ℝ I) (ht₀ : t₀ ∈
 
 variable {N : Stoichiometry.StoichMatrix ι κ}
 
+/-- Integer stoichiometry induces the same pool invariant after scalar conversion. -/
 theorem conserved_pool_invariant_castReal (hI : Convex ℝ I) (ht₀ : t₀ ∈ I)
     (hode : ∀ t ∈ I, HasDerivWithinAt x (Stoichiometry.castReal N *ᵥ v t) I t)
     (hy : y ∈ Stoichiometry.conservationSubspace (Stoichiometry.castReal N)) :
     ∀ t ∈ I, dotProduct y (x t) = dotProduct y (x t₀) :=
   conserved_pool_invariant hI ht₀ hode hy
 
+/-- A pool from integer stoichiometry bounds each positively weighted species. -/
 theorem conserved_pool_species_upper_bound_castReal (hI : Convex ℝ I) (ht₀ : t₀ ∈ I)
     (hode : ∀ t ∈ I, HasDerivWithinAt x (Stoichiometry.castReal N *ᵥ v t) I t)
     (hx_nonneg : ∀ t ∈ I, ∀ j, 0 ≤ x t j)
@@ -208,6 +217,7 @@ theorem conserved_pool_species_upper_bound_castReal (hI : Convex ℝ I) (ht₀ :
     ∀ t ∈ I, x t i ≤ dotProduct y (x t₀) / y i :=
   conserved_pool_species_upper_bound hI ht₀ hode hx_nonneg hy hy_nonneg hy_pos
 
+/-- Element balance preserves the entire vector of elemental totals. -/
 theorem element_conservation_along_trajectory {ε : Type*} {E : Stoichiometry.ElementMatrix ε ι}
     (hI : Convex ℝ I) (ht₀ : t₀ ∈ I)
     (hode : ∀ t ∈ I, HasDerivWithinAt x (Stoichiometry.castReal N *ᵥ v t) I t)

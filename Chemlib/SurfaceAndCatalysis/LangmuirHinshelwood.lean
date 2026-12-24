@@ -35,6 +35,7 @@ def apparentOrder (k KA KB pA pB : ℝ) : ℝ :=
 
 variable {k KA KB pA pB : ℝ}
 
+/-- The product of the coverages gives a squared adsorption denominator. -/
 theorem rate_eq :
     rate k KA KB pA pB = k * KA * KB * pA * pB / (1 + KA * pA + KB * pB)^2 := by
   unfold rate coverage1 coverage2
@@ -73,11 +74,13 @@ theorem rate_eq_of_steadyAdsorptionODE {ka kd p : Fin 2 → ℝ} {θ : Fin 2 →
   · intro i
     exact sub_eq_zero.mp ((h.ode i).deriv.symm.trans (h.stationary i))
 
+/-- Positive pressures and rate constants give a positive surface rate. -/
 theorem rate_pos (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hx : 0 < pA) (hy : 0 < pB) :
     0 < rate k KA KB pA pB := by
   rw [rate_eq]
   positivity
 
+/-- The pressure derivative contains the factor `1 + KB * pB - KA * pA`. -/
 theorem rate_hasDerivAt (ha : 0 < KA) (hb : 0 < KB) (hx : 0 ≤ pA) (hy : 0 < pB) :
     HasDerivAt (fun p => rate k KA KB p pB)
       (k * KA * KB * pB * (1 + KB * pB - KA * pA) / (1 + KA * pA + KB * pB)^3) pA := by
@@ -93,6 +96,7 @@ theorem rate_hasDerivAt (ha : 0 < KA) (hb : 0 < KB) (hx : 0 ≤ pA) (hy : 0 < pB
   field_simp [hd]
   ring
 
+/-- The rate increases strictly up to the optimum pressure. -/
 theorem rate_strictMonoOn (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     StrictMonoOn (fun p => rate k KA KB p pB) (Set.Icc 0 (optimalPressure KA KB pB)) := by
   apply strictMonoOn_of_deriv_pos (convex_Icc ..)
@@ -104,6 +108,7 @@ theorem rate_strictMonoOn (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB)
   rw [(rate_hasDerivAt ha hb hx0.le hy).deriv]
   exact div_pos (mul_pos (by positivity) (by linarith)) (by positivity)
 
+/-- Beyond the optimum, additional A decreases the rate through site competition. -/
 theorem rate_strictAntiOn (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     StrictAntiOn (fun p => rate k KA KB p pB) (Set.Ici (optimalPressure KA KB pB)) := by
   have hopt : 0 < optimalPressure KA KB pB := by unfold optimalPressure; positivity
@@ -125,6 +130,7 @@ theorem rate_lt_at_optimalPressure (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB)
   · exact rate_strictAntiOn hk ha hb hy
       (show optimalPressure KA KB pB ≤ optimalPressure KA KB pB from le_rfl) hr.le hr
 
+/-- The maximizing pressure balances A loading against vacancy and B loading. -/
 theorem rate_maximal_iff (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB)
     (hx : 0 ≤ pA) (hy : 0 < pB) :
     (∀ p ≥ 0, rate k KA KB p pB ≤ rate k KA KB pA pB) ↔ KA * pA = 1 + KB * pB := by
@@ -143,6 +149,7 @@ theorem rate_maximal_iff (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB)
     · exact le_rfl
     · exact (rate_lt_at_optimalPressure hk ha hb hp hy hn).le
 
+/-- A covers half the sites at the optimum pressure. -/
 theorem coverage1_at_optimalPressure (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     coverage1 KA KB (optimalPressure KA KB pB) pB = 1 / 2 := by
   unfold coverage1 optimalPressure
@@ -150,6 +157,7 @@ theorem coverage1_at_optimalPressure (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
   apply (div_eq_div_iff (by positivity) (by norm_num)).2
   ring
 
+/-- The maximum rate depends on the fixed loading of B. -/
 theorem rate_at_optimalPressure (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     rate k KA KB (optimalPressure KA KB pB) pB = k * KB * pB / (4 * (1 + KB * pB)) := by
   rw [rate, coverage1_at_optimalPressure ha hb hy]
@@ -159,6 +167,7 @@ theorem rate_at_optimalPressure (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     show 1 + KB * pB ≠ 0 by positivity]
   ring
 
+/-- Finite loading keeps the rate strictly below one quarter of the rate constant. -/
 theorem rate_lt_quarter (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB)
     (hx : 0 ≤ pA) (hy : 0 < pB) : rate k KA KB pA pB < k / 4 := by
   have hpeak : rate k KA KB pA pB ≤ rate k KA KB (optimalPressure KA KB pB) pB := by
@@ -170,12 +179,14 @@ theorem rate_lt_quarter (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB)
   apply (div_lt_div_iff₀ (by positivity) (by norm_num)).2
   linarith
 
+/-- The apparent order is the normalized imbalance between A and the remaining sites. -/
 theorem apparentOrder_eq (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB)
     (hx : 0 < pA) (hy : 0 < pB) :
     apparentOrder k KA KB pA pB = (1 + KB * pB - KA * pA) / (1 + KA * pA + KB * pB) := by
   rw [apparentOrder, (rate_hasDerivAt ha hb hx.le hy).deriv, rate_eq]
   field_simp [show 1 + KA * pA + KB * pB ≠ 0 by positivity, hk.ne', ha.ne', hb.ne', hx.ne', hy.ne']
 
+/-- The low-pressure limit is first order in A. -/
 theorem apparentOrder_tendsto_low (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     Tendsto (fun p => apparentOrder k KA KB p pB) (𝓝[>] 0) (𝓝 1) := by
   have hc : ContinuousAt (fun p : ℝ => (1 + KB * pB - KA * p) / (1 + KA * p + KB * pB)) 0 := by
@@ -194,12 +205,14 @@ theorem apparentOrder_tendsto_low (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy :
   filter_upwards [self_mem_nhdsWithin] with p hp
   exact (apparentOrder_eq hk ha hb hp hy).symm
 
+/-- At maximum rate the apparent order in A vanishes. -/
 theorem apparentOrder_at_optimalPressure (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     apparentOrder k KA KB (optimalPressure KA KB pB) pB = 0 := by
   have hx : 0 < optimalPressure KA KB pB := by unfold optimalPressure; positivity
   rw [apparentOrder_eq hk ha hb hx hy, optimalPressure,
     mul_div_cancel₀ _ ha.ne', sub_self, zero_div]
 
+/-- At high A pressure the apparent order tends to negative one. -/
 theorem apparentOrder_tendsto_high (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy : 0 < pB) :
     Tendsto (fun p => apparentOrder k KA KB p pB) atTop (𝓝 (-1)) := by
   have hd : Tendsto (fun p : ℝ => 1 + KA * p + KB * pB) atTop atTop :=

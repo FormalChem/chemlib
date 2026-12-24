@@ -2978,12 +2978,9 @@ entries:
     primary_theorem: Chemlib.Foundations.LinearFluxLaw.onsager_nonneg
     reference: Onsager, Reciprocal Relations in Irreversible Processes (1931); Bird et al., Transport
       Phenomena.
-    rationale: Positive definiteness of the Onsager system ensures passive response. For a scalar drop
-      x, the mathematical power x * J is nonnegative. For conjugate variables in power units at absolute
-      temperature T > 0, the entropy production is σ = (x * J) / T. Concentration and head drops may require
-      additional physical conversion factors. The coupled law pairs a test force with a flux in the dual
-      space. Nonnegative dissipation does not imply reciprocity. Antisymmetric responses, including Hall
-      terms in a magnetic field, make no contribution to the diagonal pairing.
+    rationale: Positive definiteness gives nonnegative dissipation for the Onsager system. The
+      scalar
+      instances use drops oriented along the corresponding model fluxes.
     caveats_en:
       - Five scalar adapters and one coupled Onsager adapter; scalar `x * J` is physical power only for conjugate units and requires positive absolute temperature for entropy production; passivity does not imply reciprocity.
   CORE-FOUND-07:
@@ -2999,12 +2996,11 @@ entries:
   CORE-FOUND-08:
     record_id: SA-CORE-FOUND-08-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory
+    primary_theorem: Chemlib.Foundations.StoichiometricSystem.massAction_conservation
     reference: Feinberg, Foundations of Chemical Reaction Network Theory.
-    rationale: A conserved weight gives a first integral along any solution of the balance. Columns describe
-      signed net changes. Real fluxes need not be realizable firing counts. A trajectory conserves a weighted
-      sum only when its entire velocity is accounted for. The cycle identity assumes a single enthalpy
-      value for each species across all reactions.
+    rationale: The kinetic stoichiometric matrix represents the mass-action field and transfers
+      left-kernel
+      conservation to its trajectories.
     caveats_en:
       - Real fluxes need not be realizable firing counts, trajectory conservation requires the full velocity to satisfy the balance, and the internal open-system projection excludes reservoirs and electrons.
   CORE-KIN-04:
@@ -3019,11 +3015,10 @@ entries:
   CORE-KIN-05:
     record_id: SA-CORE-KIN-05-v1
     derivation_depth: L2_reduced_derivation
-    primary_theorem: Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg
+    primary_theorem: Chemlib.Kinetics.ReversibleInterface.haldane_equilibrium
     reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
-    rationale: Flux and force have nonnegative product. Detailed balance constrains the ratio of positive
-      branches on the stated domain. It leaves room for inverted Marcus kinetics. Donnan branches compare
-      activities at equilibrium and carry no transport time scale.
+    rationale: The saturated enzyme branches share a positive denominator. Their balance fixes the
+      product-to-substrate ratio through the Haldane relation.
     caveats_en:
       - Donnan branches represent equilibrium activity/concentration comparison rather than kinetic fluxes; physical Butler–Volmer parameters require additional restrictions (such as `0 < α < 1`, `f > 0`) beyond positive exchange current.
   CORE-QUANT-01:
@@ -3140,3 +3135,266 @@ entries:
       hypotheses specify that compatibility.
     caveats_en:
       - Arbitrary activity-coefficient families need not integrate to an excess potential (`FitsExcess` and differentiability supply integrability); solution Gibbs–Duhem is fixed-T, fixed-p with a common standard state on the positive orthant.
+  CORE-BIOCHEM-02:
+    record_id: pending-CORE-BIOCHEM-02
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.DegreeOfReductionBalance.maximum_product_yield
+    reference: Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.
+    rationale: Electron and carbon balances bound the product yield with nonnegative oxygen uptake
+      and carbon dioxide release.
+    caveats_en: []
+  CORE-BIOCHEM-03:
+    record_id: pending-CORE-BIOCHEM-03
+    derivation_depth: L2_reduced_derivation
+    primary_theorem:
+      Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff
+    reference: Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed. (2012).
+    rationale: Arrhenius catalysis and irreversible loss give a finite optimum precisely when the
+      exposure permits the derivative to change sign.
+    caveats_en: []
+  CORE-BIOCHEM-04:
+    record_id: pending-CORE-BIOCHEM-04
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.FBA.fba_strong_duality
+    reference: Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.
+    rationale: A nonempty steady-state polytope with finite flux bounds admits matching primal and
+      dual objective values.
+    caveats_en: []
+  CORE-BIOCHEM-05:
+    record_id: pending-CORE-BIOCHEM-05
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.FluxCone.isEFM_iff_extremeRay
+    reference: Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems
+      (1994).
+    rationale: Support minimality in the nonnegative stoichiometric kernel characterizes its extreme
+      rays.
+    caveats_en: []
+  CORE-BIOCHEM-06:
+    record_id: pending-CORE-BIOCHEM-06
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.KineticProofreading.work_error_bound
+    reference: Hopfield, PNAS 71 (1974), 4135–4139.
+    rationale: Competing exits with fixed supply and a fuel cost per trial constrain the error
+      achievable
+      at a given expenditure.
+    caveats_en: []
+  CORE-BIOCHEM-07:
+    record_id: pending-CORE-BIOCHEM-07
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity
+    reference: Heinrich and Schuster, The Regulation of Cellular Systems (1996).
+    rationale: Differentiating normalized steady balances with multiplicative activities yields the
+      control summation and connectivity relations.
+    caveats_en: []
+  CORE-BRIDGE-03:
+    record_id: pending-CORE-BRIDGE-03
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Bridges.KineticsSurfaceBridge.apparentEnergy_from_turnover
+    reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).
+    rationale: At fixed positive pressure the measured turnover relative to the elementary frequency
+      determines the vacancy correction to the apparent barrier.
+    caveats_en: []
+  CORE-DYN-01:
+    record_id: pending-CORE-DYN-01
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Dynamics.Brusselator.linearized_asymptoticallyStable_iff
+    reference: Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.
+    rationale: The trace and determinant of the homogeneous linearization determine its stability
+      threshold at positive feed.
+    caveats_en: []
+  CORE-DYN-02:
+    record_id: pending-CORE-DYN-02
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Dynamics.LotkaVolterra.trajectory_periodic
+    reference: Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction
+      to Chaos.
+    rationale: The conserved logarithmic potential and angular motion give periodic nonstationary
+      trajectories in the positive quadrant.
+    caveats_en: []
+  CORE-FOUND-09:
+    record_id: pending-CORE-FOUND-09
+    derivation_depth: L1_constitutive
+    primary_theorem: Chemlib.Foundations.LinearFluxLaw.dissipation_eq_symm_part
+    reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
+    rationale: A scalar conductance is passive when nonnegative. Only the symmetric part of a
+      bilinear
+      response contributes to dissipation.
+    caveats_en: []
+  CORE-FOUND-10:
+    record_id: pending-CORE-FOUND-10
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.ReactionBalancing.exists_pos_balancing_iff
+    reference: Schrijver, Theory of Linear and Integer Programming.
+    rationale: Alternatives for signed element matrices characterize the existence of strictly
+      positive
+      integer balancing coefficients.
+    caveats_en: []
+  CORE-FOUND-11:
+    record_id: pending-CORE-FOUND-11
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory
+    reference: Feinberg, Foundations of Chemical Reaction Network Theory.
+    rationale: A left null vector supplies a conserved quantity along trajectories whose full
+      velocity
+      is given by the stoichiometric balance.
+    caveats_en: []
+  CORE-KIN-06:
+    record_id: pending-CORE-KIN-06
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.Autocatalysis.positive_feed_hysteresis
+    reference: Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5.
+    rationale: The folds of the cubic feed law delimit distinct attracting branches and determine
+      the jumps of quasistatic sweeps at positive extinction feed.
+    caveats_en: []
+  CORE-KIN-07:
+    record_id: pending-CORE-KIN-07
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.ParallelReactions.final_product_yield
+    reference: Laidler, Chemical Kinetics, 3rd ed. (1987), Chs. 1–2.
+    rationale: Integrating parallel first-order consumption of a common reactant identifies each
+      final yield with its share of the total rate.
+    caveats_en: []
+  CORE-KIN-08:
+    record_id: pending-CORE-KIN-08
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.entropy_antitone
+    reference: Evans, Partial Differential Equations, 2nd ed., Ch. 7.
+    rationale: For positive solutions the weak no-flux identity and the reaction sign condition
+      imply
+      decay of relative entropy under the stated integrability hypotheses.
+    caveats_en: []
+  CORE-KIN-09:
+    record_id: pending-CORE-KIN-09
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg
+    reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
+    rationale: The ratio of two positive branches is the exponential of affinity, so net flux and
+      affinity have matching signs.
+    caveats_en: []
+  CORE-KIN-10:
+    record_id: pending-CORE-KIN-10
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.SensitivityControl.flux_control_connectivity
+    reference: Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3.
+    rationale: The reduced Jacobian at a stable regular state determines the local response to
+      independent
+      enzyme multipliers.
+    caveats_en: []
+  CORE-MAT-04:
+    record_id: pending-CORE-MAT-04
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
+    reference: Callister and Rethwisch, Materials Science and Engineering, 9th ed. (2014), Ch. 5.
+    rationale: Local conservation and isotropic Fick flux imply the divergence form of diffusion
+      with spatially varying diffusivity.
+    caveats_en: []
+  CORE-META-10:
+    record_id: pending-CORE-META-10
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.UnitSystems.molarThermalEnergyQuantity_value
+    reference: Lean 4 Reference Manual and Mathlib4 positivity documentation.
+    rationale: Premise projections provide signs for chemistry tactics. Coordinate lemmas reduce
+      dimensioned expressions to scalar arithmetic.
+    caveats_en: []
+  CORE-QUANT-05:
+    record_id: pending-CORE-QUANT-05
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal
+    reference: Löwdin, J. Chem. Phys. 18 (1950), 365–375.
+    rationale: The positive inverse square root of the orbital overlap produces an orthonormal
+      family
+      minimizing total squared displacement.
+    caveats_en: []
+  CORE-QUANT-06:
+    record_id: pending-CORE-QUANT-06
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.QuantumChemistry.Operators.GeneratorDomain.ehrenfest
+    reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
+    rationale: A strong orbit derivative on an invariant dense domain gives the expectation
+      derivative
+      for a bounded observable.
+    caveats_en: []
+  CORE-QUANT-07:
+    record_id: pending-CORE-QUANT-07
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.hellmann_feynman
+    reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
+    rationale: Symmetry on a fixed dense domain gives real eigenvalues and the energy derivative
+      along a differentiable eigenbranch.
+    caveats_en: []
+  CORE-STATMECH-05:
+    record_id: pending-CORE-STATMECH-05
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.tendsto_density
+    reference: Ruelle, Statistical Mechanics, Rigorous Results. Mathlib.Analysis.Subadditive.
+    rationale: Subadditivity with a uniform linear lower bound yields a finite density limit. A
+      repulsive
+      dimer gas supplies an explicit example.
+    caveats_en: []
+  CORE-STRUCT-05:
+    record_id: pending-CORE-STRUCT-05
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.CayleyPrufer.cayley_formula
+    reference: Cayley, A theorem on trees, Quarterly Journal of Mathematics 23 (1889), 376–378.
+    rationale: An explicit Prüfer bijection counts labelled trees and relates word multiplicities
+      to prescribed vertex degrees.
+    caveats_en: []
+  CORE-STRUCT-06:
+    record_id: pending-CORE-STRUCT-06
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.ConfigurationManifold.PES.critical_iff
+    reference: Lee, Introduction to Smooth Manifolds. Mathlib.Geometry.Manifold.MFDeriv.
+    rationale: The manifold chain rule in both directions preserves criticality of a potential under
+      a smooth change of coordinates.
+    caveats_en: []
+  CORE-STRUCT-07:
+    record_id: pending-CORE-STRUCT-07
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.MatchingPolynomial.matchingPoly_eq_charPoly_of_isAcyclic
+    reference: Gutman, The acyclic polynomial of a graph, Publ. Inst. Math. 22 (1977), 63–69.
+    rationale: For a finite forest only matching terms remain in the adjacency characteristic
+      polynomial.
+    caveats_en: []
+  CORE-STRUCT-08:
+    record_id: pending-CORE-STRUCT-08
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Structure.WienerIndex.star_le_tree_le_path
+    reference: Wiener, J. Am. Chem. Soc. 69 (1947), 17–20.
+    rationale: Edge cuts count the distances in a tree, giving extremal bounds attained by the star
+      and the path.
+    caveats_en: []
+  CORE-SURF-04:
+    record_id: pending-CORE-SURF-04
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff
+    reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003),
+      Ch. 4.
+    rationale: Competitive adsorption and a bimolecular surface step determine a unique pressure
+      maximizing the rate with the other pressure fixed.
+    caveats_en: []
+  CORE-SURF-05:
+    record_id: pending-CORE-SURF-05
+    derivation_depth: L2_reduced_derivation
+    primary_theorem:
+      Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
+    reference: Bartholomew, Applied Catalysis A 212 (2001), 17–60.
+    rationale: Independent site accessibility and competitive poison adsorption imply a decreasing
+      ensemble rate as poison pressure increases.
+    caveats_en: []
+  CORE-THERMO-09:
+    record_id: pending-CORE-THERMO-09
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential
+    reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).
+    rationale: The first law on tangent vectors at fixed composition yields the Helmholtz
+      differential
+      by the product rule.
+    caveats_en: []
+  CORE-THERMO-10:
+    record_id: pending-CORE-THERMO-10
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters
+    reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
+    rationale: At one finite molar volume positive attraction and excluded volume can cancel, giving
+      unit compressibility.
+    caveats_en: []

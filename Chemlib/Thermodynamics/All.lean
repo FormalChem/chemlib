@@ -34,8 +34,10 @@ import Chemlib.Thermodynamics.OpenThermodynamics
 import Chemlib.Thermodynamics.PhaseCoexistence
 import Chemlib.Thermodynamics.StoichiometryBridge
 import Chemlib.Thermodynamics.Thermochemistry
+import Chemlib.Thermodynamics.ThermodynamicManifold
 import Chemlib.Thermodynamics.ThirdLawNernst
 import Chemlib.Thermodynamics.VanDerWaals
+import Chemlib.Thermodynamics.VanDerWaalsCounterexample
 import Chemlib.Thermodynamics.VanTHoffEquation
 
 /-!

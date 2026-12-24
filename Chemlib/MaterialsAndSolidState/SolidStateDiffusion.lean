@@ -1,3 +1,4 @@
+import Chemlib.Foundations.LinearTransportClass
 import Chemlib.Foundations.Premises
 import Chemlib.MaterialsAndSolidState.DulongPetit
 import Chemlib.ChemicalEngineering.FickDiffusion
@@ -167,6 +168,7 @@ private theorem gaussian_scale_derivative (M x : ℝ) {a : ℝ} (ha : 0 < a) :
   linear_combination (norm := ring_nf)
     M * a * (Real.sq_sqrt hp.le)
 
+/-- At positive time the Gaussian profile solves the heat equation. -/
 theorem gaussian_heat_equation (M : ℝ) {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : ℝ) :
     HasDerivAt (fun s => gaussian M D s x) (D * deriv (deriv (gaussian M D t)) x) t := by
   have ha : 0 < 4 * D * t := by positivity
@@ -243,18 +245,22 @@ theorem steady_slab_unique {D L a b : ℝ} {c : ℝ → ℝ} (hD : 0 < D) (hL : 
 /-- The diffusivity has the Arrhenius form with prefactor `D₀` and molar barrier `Q`. -/
 abbrev diffusivity := Chemlib.Kinetics.ArrheniusLaw.arrhenius
 
+/-- The temperature derivative of diffusivity factors through its Arrhenius value. -/
 theorem diffusivity_hasDerivAt {D₀ Q R T : ℝ} (h₀ : 0 < D₀) (hR : 0 < R) (hT : 0 < T) :
     HasDerivAt (diffusivity D₀ Q R) (diffusivity D₀ Q R T * (Q / (R * T ^ 2))) T :=
   Chemlib.Kinetics.ArrheniusLaw.arrhenius_hasDerivAt h₀ hR hT
 
+/-- Positive activation energy makes the diffusivity derivative positive. -/
 theorem diffusivity_deriv_pos {D₀ Q R T : ℝ} (h₀ : 0 < D₀) (hQ : 0 < Q)
     (hR : 0 < R) (hT : 0 < T) : 0 < deriv (diffusivity D₀ Q R) T :=
   Chemlib.Kinetics.ArrheniusLaw.arrhenius_deriv_pos h₀ hQ hR hT
 
+/-- Diffusivity increases strictly on the positive temperature axis. -/
 theorem diffusivity_strictMonoOn {D₀ Q R : ℝ} (h₀ : 0 < D₀) (hQ : 0 < Q) (hR : 0 < R) :
     StrictMonoOn (diffusivity D₀ Q R) (Ioi 0) :=
   Chemlib.Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos h₀ hQ hR
 
+/-- Log diffusivity is affine in reciprocal temperature. -/
 theorem log_diffusivity_affine {D₀ : ℝ} (h₀ : 0 < D₀) (Q R T : ℝ) :
     Real.log (diffusivity D₀ Q R T) = Real.log D₀ - (Q / R) * (1 / T) := by
   rw [Chemlib.Kinetics.ArrheniusLaw.log_arrhenius h₀]
@@ -295,11 +301,29 @@ theorem diffusivity_deriv_pos_of_thermalState (s : Chemlib.Foundations.Premises.
 
 end
 
+/-- Uniform diffusivity and concentration realize the one-dimensional assumptions. -/
 theorem modelAssumptions_nonempty : ModelAssumptions (n := 1) (fun _ => 1)
     (fun _ _ => 1) 0 0 := by
   refine ⟨differentiable_const _, differentiableAt_const _, ?_, ?_⟩
   · intro i
     simp [gradient]
   · simpa [Conserves, divergence, flux, gradient] using (hasDerivAt_const (0 : ℝ) (1 : ℝ))
+
+open Chemlib.Foundations
+
+/-- Uniform concentration gives zero flux even with spatially varying diffusivity. -/
+@[chemlib_simp] theorem flux1D_uniform (D : ℝ → ℝ) (c x : ℝ) :
+    flux1D D (fun _ => c) x = 0 := by simp [flux1D]
+
+/-- An immobile species has no diffusive flux. -/
+@[chemlib_simp] theorem flux1D_immobile (c : ℝ → ℝ) (x : ℝ) :
+    flux1D (fun _ => 0) c x = 0 := by simp [flux1D]
+
+/-- A passive local response opposes the concentration gradient. -/
+theorem flux1D_downhill {M : Type*} [LinearTransportLaw M] (m : M)
+    (D c : ℝ → ℝ) (x : ℝ) (h : LinearTransportLaw.L m = D x) :
+    deriv c x * flux1D D c x ≤ 0 := by
+  rw [flux1D, mul_neg, neg_nonpos, ← h, ← LinearTransportLaw.linear]
+  exact LinearTransportLaw.dissipation_nonneg m _
 
 end Chemlib.MaterialsAndSolidState.SolidStateDiffusion

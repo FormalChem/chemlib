@@ -40,12 +40,14 @@ def OxidationBalance (x : Composition) (b a w p e : ℝ) : Prop :=
   x 0 = b ∧ x 1 + 2 * w = 3 * a + p ∧ x 2 + w = 2 * b ∧
     x 3 = a ∧ x 4 = p - e
 
+/-- Oxidation balance fixes the signed number of electrons released. -/
 theorem oxidation_electrons_eq {x : Composition} {b a w p e : ℝ}
     (h : OxidationBalance x b a w p e) :
     e = 4 * x 0 + x 1 - 2 * x 2 - 3 * x 3 - x 4 := by
   obtain ⟨hc, hh, ho, hn, hq⟩ := h
   linear_combination -4 * hc - hh + 2 * ho + 3 * hn + hq
 
+/-- Each composition admits exactly one electron yield under complete oxidation. -/
 theorem oxidation_electrons_existsUnique (x : Composition) :
     ∃! e, ∃ b a w p, OxidationBalance x b a w p e := by
   let w := 2 * x 0 - x 2
@@ -59,6 +61,7 @@ theorem oxidation_electrons_existsUnique (x : Composition) :
 /-- Number of electrons released by the balanced oxidation half-reaction. -/
 def degree (x : Composition) : ℝ := (oxidation_electrons_existsUnique x).exists.choose
 
+/-- The reduction degree weights carbon, hydrogen, oxygen, nitrogen and charge. -/
 theorem degree_formula (x : Composition) :
     degree x = 4 * x 0 + x 1 - 2 * x 2 - 3 * x 3 - x 4 := by
   obtain ⟨_, _, _, _, h⟩ := (oxidation_electrons_existsUnique x).exists.choose_spec
@@ -79,6 +82,7 @@ def organicColumn (x : Organic) : Composition := formula 1 (x 0) (x 1) (x 2) 0
 /-- Electron equivalents per carbon atom for a neutral organic species. -/
 def gamma (x : Organic) : ℝ := degree (organicColumn x)
 
+/-- For a neutral organic species the reduction degree is expressed per carbon. -/
 theorem neutral_degree_per_carbon (x : Organic) :
     gamma x = 4 + x 0 - 2 * x 1 - 3 * x 2 := by
   rw [gamma, degree_formula]
@@ -99,6 +103,7 @@ theorem balanced_reaction_conserves_degree {I R : Type*} [Fintype I] [Fintype R]
 def inorganicNet (co2 water oxygen ammonia : ℝ) : Composition :=
   formula co2 (2 * water - 3 * ammonia) (2 * co2 + water - 2 * oxygen) (-ammonia) 0
 
+/-- Only oxygen contributes to the net inorganic electron balance. -/
 theorem inorganic_electron_balance (co2 water oxygen ammonia : ℝ) :
     degree (inorganicNet co2 water oxygen ammonia) = 4 * oxygen := by
   rw [degree_formula]
@@ -133,9 +138,11 @@ private theorem net_degree (s : Organic) (p : I → Organic) (u : ℝ) (v : I �
 
 variable {s : Organic} {p : I → Organic} {u co2 water oxygen ammonia : ℝ} {v : I → ℝ}
 
+/-- Carbon absent from organic products leaves as carbon dioxide. -/
 theorem growth_carbon_balance (h : GrowthBalance s p u v co2 water oxygen ammonia) :
     co2 = u - ∑ i, v i := (congrFun h 0).symm.trans (net_carbon ..)
 
+/-- The substrate electron supply is partitioned between products and oxygen. -/
 theorem available_electron_balance (h : GrowthBalance s p u v co2 water oxygen ammonia) :
     u * gamma s = (∑ i, v i * gamma (p i)) + 4 * oxygen := by
   have he := congrArg degree h
@@ -143,6 +150,7 @@ theorem available_electron_balance (h : GrowthBalance s p u v co2 water oxygen a
   rw [net_degree, inorganic_electron_balance] at he
   linarith
 
+/-- Without oxygen uptake all substrate electrons pass to the organic products. -/
 theorem product_rates_without_acceptor (h : GrowthBalance s p u v co2 water 0 ammonia) :
     ∑ i, v i * gamma (p i) = u * gamma s := by
   simpa using (available_electron_balance h).symm
@@ -154,6 +162,7 @@ theorem respiratory_quotient (h : GrowthBalance s p u v co2 water oxygen ammonia
   rw [growth_carbon_balance h, available_electron_balance h, add_sub_cancel_left]
   field_simp
 
+/-- Complete oxidation fixes the respiratory quotient from the substrate degree. -/
 theorem complete_oxidation_quotient (h : GrowthBalance s p u 0 co2 water oxygen ammonia)
     (ho : 0 < oxygen) : co2 / oxygen = 4 / gamma s := by
   have he : u * gamma s = 4 * oxygen := by simpa using available_electron_balance h
@@ -202,6 +211,7 @@ theorem feasible_yields_iff : Feasible s p v ↔ (∀ i, 0 ≤ v i) ∧
         exact (neg_neg _).symm
       · exact hq
 
+/-- Electron availability bounds the yield of any product of positive degree. -/
 theorem biomass_yield_le (h : Feasible s p v) (j : I)
     (hg : ∀ i, 0 ≤ gamma (p i)) (hx : 0 < gamma (p j)) :
     v j ≤ gamma s / gamma (p j) := by

@@ -232,6 +232,7 @@ theorem nernst_le_standard_of_quotient_ge_one {E0 R T n F Q : ℝ}
   exact sub_le_self _ (mul_nonneg (div_pos (mul_pos hR hT) (mul_pos hn hF)).le
     ((Real.log_nonneg_iff hQ).2 hQ1))
 
+/-- The Nernst correction has the logarithmic form and the equilibrium constant is positive. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     0 < nernstSlope M.R M.T M.n M.F ∧
       nernst M.E0 M.R M.T M.n M.F M.Q - M.E0 =

@@ -5,7 +5,7 @@ import Chemlib.Kinetics.FirstOrderRateLaws
 
 ## Physical scope
 
-In an isothermal batch of constant volume, each irreversible channel consumes one
+In an isothermal closed batch of constant volume, each irreversible channel consumes one
 unit of the common reactant and forms one unit of its own product. Integrating
 the channel balances relates each product concentration to the amount consumed.
 Time is real, with initially absent products at time zero. Product ratios and
@@ -62,12 +62,14 @@ private theorem channel_primitive
   apply (((hA t).const_sub A₀).const_mul (k i / totalRate k)).congr_deriv
   field_simp
 
+/-- A nonempty family of positive rates has positive total rate. -/
 theorem totalRate_pos [Nonempty ι] (hk : ∀ i, 0 < k i) : 0 < totalRate k :=
   Finset.sum_pos (fun i _ => hk i) Finset.univ_nonempty
 
 variable (h : IsSolution k A₀ A P)
 include h
 
+/-- Reactant and products together account for the initial concentration. -/
 theorem mass_conservation (t : ℝ) : A t + ∑ i, P i t = A₀ := by
   have hd (s : ℝ) : HasDerivAt (fun u => A u + ∑ i, P i u) 0 s := by
     apply ((h.reactant_balance s).add (HasDerivAt.fun_sum
@@ -76,14 +78,17 @@ theorem mass_conservation (t : ℝ) : A t + ∑ i, P i t = A₀ := by
   simpa [h.reactant_initial, h.product_initial] using
     is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) (fun s => (hd s).deriv) t 0
 
+/-- The common reactant decays exponentially at the total rate. -/
 theorem reactant_trajectory (t : ℝ) : A t = A₀ * Real.exp (-totalRate k * t) := by
   rw [first_order_trajectory h.reactant_balance t, h.reactant_initial]
 
+/-- Normalization removes the initial concentration from reactant decay. -/
 theorem remainingFraction_eq_exp (t : ℝ) :
     remainingFraction A₀ A t = Real.exp (-totalRate k * t) := by
   rw [remainingFraction, reactant_trajectory h]
   field_simp [h.initial_pos.ne']
 
+/-- The consumed fraction is the complement of exponential survival. -/
 theorem consumedFraction_eq_one_sub_exp (t : ℝ) :
     consumedFraction A₀ A t = 1 - Real.exp (-totalRate k * t) := by
   rw [consumedFraction, sub_div, div_self h.initial_pos.ne']
@@ -91,10 +96,12 @@ theorem consumedFraction_eq_one_sub_exp (t : ℝ) :
 
 variable [Nonempty ι]
 
+/-- The common reactant is exhausted in the long-time limit. -/
 theorem reactant_tendsto_zero : Tendsto A atTop (𝓝 0) :=
   Chemlib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero h.reactant_balance
     (totalRate_pos h.rate_pos) (h.reactant_initial ▸ h.initial_pos)
 
+/-- Each product receives its rate-weighted share of total consumption. -/
 theorem product_eq_share_consumed (i : ι) (t : ℝ) :
     P i t = (k i / totalRate k) * (A₀ - A t) := by
   have hd (s : ℝ) : HasDerivAt (fun u => P i u - (k i / totalRate k) * (A₀ - A u)) 0 s := by
@@ -104,13 +111,14 @@ theorem product_eq_share_consumed (i : ι) (t : ℝ) :
     (fun s => (hd s).deriv) t 0
   simpa [h.reactant_initial, h.product_initial, sub_eq_zero] using heq
 
+/-- The product trajectory approaches its limiting yield exponentially. -/
 theorem product_trajectory (i : ι) (t : ℝ) :
     P i t = (k i / totalRate k) * A₀ * (1 - Real.exp (-totalRate k * t)) := by
   rw [product_eq_share_consumed h, reactant_trajectory h]
   ring
 
 omit h in
-/-- Fixed rate constants and initial concentration determine the full batch trajectory. -/
+/-- Fixed rate constants and initial concentration determine the closed batch trajectory. -/
 theorem solution_existsUnique (k : ι → ℝ) (hk : ∀ i, 0 < k i) (A₀ : ℝ) (h₀ : 0 < A₀) :
     ∃! x : (ℝ → ℝ) × (ι → ℝ → ℝ), IsSolution k A₀ x.1 x.2 := by
   obtain ⟨a, ⟨ha, ha₀⟩, unique⟩ :=
@@ -135,16 +143,19 @@ theorem branching_ratio (i j : ι) {t : ℝ} (ht : 0 < t) :
   simp only [product_eq_share_consumed h]
   field_simp [(consumed_amount_pos h ht).ne', (totalRate_pos h.rate_pos).ne', (h.rate_pos j).ne']
 
+/-- At positive times selectivity equals the channel fraction of the total rate. -/
 theorem selectivity_eq_rate_fraction (i : ι) {t : ℝ} (ht : 0 < t) :
     selectivity P i t = k i / totalRate k := by
   have hsum : ∑ j, P j t = A₀ - A t := by linarith [mass_conservation h t]
   rw [selectivity, hsum, product_eq_share_consumed h,
     mul_div_cancel_right₀ _ (consumed_amount_pos h ht).ne']
 
+/-- Every active channel has positive selectivity at positive times. -/
 theorem selectivity_pos (i : ι) {t : ℝ} (ht : 0 < t) : 0 < selectivity P i t := by
   rw [selectivity_eq_rate_fraction h i ht]
   exact div_pos (h.rate_pos i) (totalRate_pos h.rate_pos)
 
+/-- A competing channel keeps each individual selectivity below unity. -/
 theorem selectivity_lt_one (hcard : 2 ≤ Fintype.card ι) (i : ι) {t : ℝ} (ht : 0 < t) :
     selectivity P i t < 1 := by
   have : Nontrivial ι := Fintype.one_lt_card_iff_nontrivial.mp hcard
@@ -153,10 +164,12 @@ theorem selectivity_lt_one (hcard : 2 ≤ Fintype.card ι) (i : ι) {t : ℝ} (h
   exact Finset.single_lt_sum hji (Finset.mem_univ i) (Finset.mem_univ j)
     (h.rate_pos j) (fun l _ _ => (h.rate_pos l).le)
 
+/-- The channel selectivities sum to unity at every positive time. -/
 theorem sum_selectivity_eq_one {t : ℝ} (ht : 0 < t) : ∑ i, selectivity P i t = 1 := by
   simp only [selectivity_eq_rate_fraction h _ ht, ← Finset.sum_div]
   exact div_self (totalRate_pos h.rate_pos).ne'
 
+/-- The initial reactant amount times the branching fraction gives the final yield. -/
 theorem final_product_yield (i : ι) : Tendsto (P i) atTop (𝓝 ((k i / totalRate k) * A₀)) := by
   have hlim := (tendsto_const_nhds (x := A₀)).sub (reactant_tendsto_zero h)
   simpa [sub_zero, ← product_eq_share_consumed h] using hlim.const_mul (k i / totalRate k)

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 import Chemlib.Meta.Attributes
 import Chemlib.Meta.Automation
+import Chemlib.Meta.ChemTactics
 import Chemlib.Meta.DimEq
 import Chemlib.Meta.FunProp
 import Chemlib.Meta.FunPropContinuity

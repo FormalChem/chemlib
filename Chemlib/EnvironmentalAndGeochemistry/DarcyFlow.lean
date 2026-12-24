@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Foundations.LinearTransportClass
 import Chemlib.ChemicalEngineering.HagenPoiseuille
 import Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
 
@@ -383,6 +384,22 @@ theorem columnDischarge_requiredHead {K : Quantity Velocity} (q : Quantity Veloc
     columnDischarge K.value (outlet + (requiredHead K q d).value) outlet d.value = q.value := by
   rw [columnDischarge, add_sub_cancel_left, requiredHead_value, headDrop]
   field_simp
+
+open Chemlib.Foundations
+
+/-- Equal heads produce no discharge. -/
+@[chemlib_simp] theorem columnDischarge_self (K h L : ℝ) : columnDischarge K h h L = 0 := by
+  simp [columnDischarge]
+
+/-- No throughflow requires no hydraulic head drop. -/
+@[chemlib_simp] theorem headDrop_zero (K d : ℝ) : headDrop K d 0 = 0 := by simp [headDrop]
+
+/-- A passive channel with the column conductance dissipates hydraulic head. -/
+theorem column_dissipation {M : Type*} [LinearTransportLaw M] (m : M)
+    {K L : ℝ} (h : LinearTransportLaw.L m = K / L) (a b : ℝ) :
+    0 ≤ (a - b) * columnDischarge K a b L := by
+  have hp := LinearTransportLaw.dissipation_nonneg m (a - b)
+  rwa [LinearTransportLaw.linear, h, div_mul_eq_mul_div, ← columnDischarge] at hp
 
 end
 

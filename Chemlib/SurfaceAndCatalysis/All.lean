@@ -13,11 +13,13 @@ import Chemlib.SurfaceAndCatalysis.EyringTST
 import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.SurfaceAndCatalysis.IsothermInterface
+import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 import Chemlib.SurfaceAndCatalysis.MetalDispersion
 import Chemlib.SurfaceAndCatalysis.Occupancy
 import Chemlib.SurfaceAndCatalysis.Simplex
+import Chemlib.SurfaceAndCatalysis.SiteBlocking
 import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
 import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 import Chemlib.SurfaceAndCatalysis.ThermalDesorption

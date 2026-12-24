@@ -265,6 +265,7 @@ private theorem count_fiber (k : ℕ) :
   ext M
   simp [mem_families, separated, and_assoc, and_comm]
 
+/-- The empty matching is the unique matching of size zero. -/
 @[simp] theorem matchingCount_zero : matchingCount G 0 = 1 := by
   rw [matchingCount_eq_edge_sets, powersetCard_zero, filter_true_of_mem]
   · simp
@@ -272,6 +273,7 @@ private theorem count_fiber (k : ℕ) :
     obtain rfl := mem_singleton.mp hm
     simp
 
+/-- Each edge contributes exactly one singleton matching. -/
 @[simp] theorem matchingCount_one : matchingCount G 1 = G.edgeFinset.card := by
   rw [matchingCount_eq_edge_sets, powersetCard_one, filter_true_of_mem]
   · simp
@@ -279,6 +281,7 @@ private theorem count_fiber (k : ℕ) :
     obtain ⟨e, _, rfl⟩ := mem_map.mp hM
     simp
 
+/-- A matching cannot cover more vertices than the graph contains. -/
 theorem matchingCount_eq_zero_of_lt {k : ℕ} (hk : Fintype.card V < 2 * k) :
     matchingCount G k = 0 := by
   rw [← count_fiber, card_eq_zero, eq_empty_iff_forall_notMem]
@@ -320,6 +323,7 @@ theorem matchingPoly_eq_of_matchingCounts [Fintype W] (H : SimpleGraph W) [Decid
   intro k hk
   rw [hc k (Nat.le_of_lt_succ (mem_range.mp hk))]
 
+/-- Even offsets from the leading term give signed matching counts. -/
 theorem matchingPoly_coeff_even (k : ℕ) (hk : 2 * k ≤ Fintype.card V) :
     (matchingPoly G).coeff (Fintype.card V - 2 * k) = (-1 : ℝ) ^ k * matchingCount G k := by
   rw [matchingPoly_eq_sum, finsetSum_coeff, sum_eq_single k]
@@ -331,6 +335,7 @@ theorem matchingPoly_coeff_even (k : ℕ) (hk : 2 * k ≤ Fintype.card V) :
   · intro h
     exact False.elim (h (mem_range.mpr (by omega)))
 
+/-- Odd offsets from the leading term have zero coefficient. -/
 theorem matchingPoly_coeff_odd {j : ℕ} (hj : j ≤ Fintype.card V) (ho : Odd j) :
     (matchingPoly G).coeff (Fintype.card V - j) = 0 := by
   obtain ⟨a, ha⟩ := ho
@@ -347,12 +352,14 @@ private theorem degree_bound : (matchingPoly G).natDegree ≤ Fintype.card V := 
   intro k _
   exact (natDegree_C_mul_X_pow_le ..).trans (Nat.sub_le ..)
 
+/-- The polynomial degree equals the vertex count. -/
 theorem matchingPoly_natDegree : (matchingPoly G).natDegree = Fintype.card V := by
   apply natDegree_eq_of_le_of_coeff_ne_zero (degree_bound G)
   have h := matchingPoly_coeff_even G 0 (by simp)
   rw [show (matchingPoly G).coeff (Fintype.card V) = 1 by simpa using h]
   exact one_ne_zero
 
+/-- The empty matching gives leading coefficient one. -/
 theorem matchingPoly_monic : (matchingPoly G).Monic := by
   apply monic_of_natDegree_le_of_coeff_eq_one _ (degree_bound G)
   simpa using matchingPoly_coeff_even G 0 (by simp)
@@ -709,12 +716,14 @@ theorem matchingPoly_disjoint_union [Fintype W] (H : SimpleGraph W) [DecidableRe
 theorem butane_matchingPoly : matchingPoly (pathGraph 4) = X ^ 4 - 3 * X ^ 2 + 1 := by
   rw [matchingPoly_eq_charPoly_of_isAcyclic _ (isAcyclic_pathGraph 4), butadiene_charPoly]
 
+/-- The triangle has three singleton matchings and no larger matching. -/
 theorem triangle_matchingPoly : matchingPoly (cycleGraph 3) = X ^ 3 - 3 * X := by
   rw [matchingPoly_eq_sum]
   have he : (cycleGraph 3).edgeFinset.card = 3 := by decide
   simp [Fintype.card_fin, sum_range_succ, he]
   ring
 
+/-- The triangle distinguishes the matching and adjacency characteristic polynomials. -/
 theorem triangle_matchingPoly_ne_charPoly :
     matchingPoly (cycleGraph 3) ≠ charPoly (cycleGraph 3) := by
   rw [triangle_matchingPoly, triangle_charPoly]
@@ -722,6 +731,7 @@ theorem triangle_matchingPoly_ne_charPoly :
   have := congrArg (eval (0 : ℝ)) h
   norm_num at this
 
+/-- The isobutane skeleton has three edges meeting at the central carbon. -/
 theorem isobutane_matchingPoly : matchingPoly (starGraph (0 : Fin 4)) = X ^ 4 - 3 * X ^ 2 := by
   rw [matchingPoly_eq_charPoly_of_isAcyclic _ (isAcyclic_starGraph _),
     charPoly, Matrix.charpoly, Matrix.det_succ_row_zero]

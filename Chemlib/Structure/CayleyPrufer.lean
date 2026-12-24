@@ -293,19 +293,23 @@ private theorem encode_spec {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) :
     Trace (n - 2) T.val (encodeList hn T) :=
   (exists_trace_word (n - 2) (by simp; omega) T.val T.property).choose_spec
 
+/-- Pruning a labelled tree produces a word of length two less than its order. -/
 theorem encode_length {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) :
     (encodeList hn T).length = n - 2 :=
   (trace_facts _ (by simp; omega) (encode_spec hn T)).2.1
 
+/-- A vertex degree exceeds its word multiplicity by one. -/
 theorem degree_eq_count_add_one {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) (v : Fin n) :
     T.val.degree v = (encodeList hn T).count v + 1 := by
   rw [(trace_facts _ (by simp; omega) (encode_spec hn T)).2.2 v, Nat.add_left_inj]
   apply count_agree
 
+/-- The multiplicity of a label records its degree minus one. -/
 theorem count_eq_degree_sub_one {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) (v : Fin n) :
     (encodeList hn T).count v = T.val.degree v - 1 := by
   rw [degree_eq_count_add_one hn T v, Nat.add_sub_cancel]
 
+/-- Leaves are exactly the labels missing from the word. -/
 theorem leaf_iff_absent {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) (v : Fin n) :
     T.val.degree v = 1 ↔ v ∉ encodeList hn T := by
   simp [degree_eq_count_add_one hn, List.count_eq_zero]
@@ -327,6 +331,7 @@ private theorem decode_spec {n : ℕ} (hn : 2 ≤ n) (w : Fin (n - 2) → Fin n)
     Trace (n - 2) (decode hn w).val (List.ofFn w) :=
   (exists_trace_tree (n - 2) (by simp; omega) (List.ofFn w) List.length_ofFn).choose_spec
 
+/-- Decoding reconstructs the original labelled tree. -/
 theorem decode_encode {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) :
     decode hn (encode hn T) = T := by
   apply Subtype.ext
@@ -334,6 +339,7 @@ theorem decode_encode {n : ℕ} (hn : 2 ≤ n) (T : LabelledTree n) :
   rw [ofFn_encode] at h
   exact trace_graph_unique _ h (encode_spec hn T)
 
+/-- Encoding a reconstructed tree recovers every letter of the word. -/
 theorem encode_decode {n : ℕ} (hn : 2 ≤ n) (w : Fin (n - 2) → Fin n) :
     encode hn (decode hn w) = w := by
   apply List.ofFn_injective
@@ -344,19 +350,24 @@ theorem encode_decode {n : ℕ} (hn : 2 ≤ n) (w : Fin (n - 2) → Fin n) :
 def pruferEquiv {n : ℕ} (hn : 2 ≤ n) : LabelledTree n ≃ (Fin (n - 2) → Fin n) :=
   ⟨encode hn, decode hn, decode_encode hn, encode_decode hn⟩
 
+/-- Prüfer encoding is a bijection on labelled trees of fixed order. -/
 theorem encode_bijective {n : ℕ} (hn : 2 ≤ n) : Function.Bijective (encode hn) :=
   (pruferEquiv hn).bijective
 
+/-- Each labelled tree is decoded from exactly one Prüfer word. -/
 theorem decode_bijective {n : ℕ} (hn : 2 ≤ n) : Function.Bijective (decode hn) :=
   (pruferEquiv hn).symm.bijective
 
+/-- There are `n ^ (n - 2)` labelled trees on `n` vertices. -/
 theorem cayley_formula {n : ℕ} (hn : 2 ≤ n) : Nat.card (LabelledTree n) = n ^ (n - 2) := by
   rw [Nat.card_congr (pruferEquiv hn), Nat.card_fun, Nat.card_fin, Nat.card_fin]
 
+/-- In a decoded tree the degree counts the corresponding letters plus one. -/
 theorem degree_decode {n : ℕ} (hn : 2 ≤ n) (w : Fin (n - 2) → Fin n) (v : Fin n) :
     (decode hn w).val.degree v = #{i | w i = v} + 1 := by
   rw [degree_eq_count_add_one hn, ← ofFn_encode, encode_decode, List.count_ofFn]
 
+/-- The sum of tree degrees counts each of the n minus one edges twice. -/
 theorem tree_degree_sum {n : ℕ} (T : LabelledTree n) :
     ∑ v, T.val.degree v = 2 * (n - 1) := by
   have hc := T.property.card_edgeFinset
@@ -408,12 +419,14 @@ theorem prescribed_degree_count {n : ℕ} (hn : 2 ≤ n) (d : Fin n → ℕ) (hp
       omega)
   exact (Nat.card_congr e.symm).trans (word_multiplicity_count _)
 
+/-- A multinomial coefficient counts trees with a prescribed degree sequence. -/
 theorem prescribed_degree_factorial {n : ℕ} (hn : 2 ≤ n) (d : Fin n → ℕ)
     (hp : ∀ v, 0 < d v) (hs : ∑ v, (d v - 1) = n - 2) :
     Nat.card {T : LabelledTree n // ∀ v, T.val.degree v = d v} =
       (n - 2).factorial / ∏ v, (d v - 1).factorial := by
   rw [prescribed_degree_count hn d hp, ite_eq_left hs, Nat.multinomial, hs]
 
+/-- Positive degrees are realizable precisely when their excesses sum to n minus two. -/
 theorem degree_sequence_realizable {n : ℕ} (hn : 2 ≤ n) (d : Fin n → ℕ) :
     (∃ T : LabelledTree n, ∀ v, T.val.degree v = d v) ↔
       (∀ v, 0 < d v) ∧ ∑ v, (d v - 1) = n - 2 := by

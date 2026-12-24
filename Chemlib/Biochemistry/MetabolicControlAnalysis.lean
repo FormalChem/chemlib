@@ -67,7 +67,7 @@ def concentrationMap (P : Pathway R S) := fderiv ℝ P.state 1
 def fluxMap (P : Pathway R S) := fderiv ℝ (flux P) 1
 
 /-- Entry of a scaled derivative, with output index first. -/
-def coefficient {I O : Type*} [Fintype I] [Fintype O] [DecidableEq I]
+def coefficient {I O : Type*} [_inputs : Fintype I] [_outputs : Fintype O] [DecidableEq I]
     (L : Coordinates I →L[ℝ] Coordinates O) (j : O) (i : I) : ℝ :=
   L (Pi.single i 1) j
 
@@ -97,7 +97,7 @@ theorem massAction_balance {C : Type*} [Fintype C] [DecidableEq C] [DecidableEq 
 
 variable {P : Pathway R S} (h : ModelAssumptions P)
 
-private def ray (I : Type*) [Fintype I] : ℝ →L[ℝ] Coordinates I :=
+private def ray (I : Type*) : ℝ →L[ℝ] Coordinates I :=
   ContinuousLinearMap.pi fun _ => ContinuousLinearMap.id ℝ ℝ
 
 

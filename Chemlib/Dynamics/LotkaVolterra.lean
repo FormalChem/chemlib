@@ -61,12 +61,15 @@ def energy (z : Plane) : ℝ :=
 /-- Positive states at or below the specified energy level. -/
 def sublevel (c : ℝ) : Set Plane := {z ∈ quadrant | energy p z ≤ c}
 
+/-- The coexistence equilibrium belongs to the positive quadrant. -/
 theorem equilibrium_mem : equilibrium p ∈ quadrant :=
   ⟨div_pos p.hγ p.hδ, div_pos p.hα p.hβ⟩
 
+/-- The population field vanishes at coexistence. -/
 theorem field_equilibrium : field p (equilibrium p) = 0 := by
   ext <;> dsimp [field, equilibrium] <;> field_simp [p.hβ.ne', p.hδ.ne'] <;> ring
 
+/-- Coexistence is the only stationary state inside the positive quadrant. -/
 theorem field_eq_zero_iff {z : Plane} (hz : z ∈ quadrant) :
     field p z = 0 ↔ z = equilibrium p := by
   refine ⟨fun h => ?_, fun h => h ▸ field_equilibrium p⟩
@@ -84,6 +87,7 @@ private theorem energy_diff {z : Plane} (hz : z ∈ quadrant) :
   unfold energy
   fun_prop (disch := assumption)
 
+/-- The field is tangent to energy levels throughout the positive quadrant. -/
 theorem lieDerivative_zero {z : Plane} (hz : z ∈ quadrant) :
     lieDerivative (field p) (energy p) z = 0 := by
   let X := hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := z)
@@ -98,16 +102,19 @@ theorem lieDerivative_zero {z : Plane} (hz : z ∈ quadrant) :
   field_simp
   ring
 
+/-- The energy derivative along a positive solution vanishes. -/
 theorem energy_hasDerivAt {u : ℝ → Plane} {t : ℝ} (hu : HasDerivAt u (field p (u t)) t)
     (hp : u t ∈ quadrant) : HasDerivAt (energy p ∘ u) 0 t := by
   simpa [lieDerivative_zero p hp] using hasDerivAt_along_trajectory (energy_diff p hp) hu
 
+/-- Energy stays constant on every interval of positive motion. -/
 theorem energy_conserved {u : ℝ → Plane} {J : Set ℝ} (hJ : Convex ℝ J)
     (hu : IsTrajectoryOn (field p) u J) (hq : MapsTo u J quadrant)
     {s t : ℝ} (hs : s ∈ J) (ht : t ∈ J) : energy p (u t) = energy p (u s) :=
   firstIntegral_constant hJ hu (fun _ h => energy_diff p (hq h))
     (fun _ h => lieDerivative_zero p (hq h)) hs ht
 
+/-- The energy is strictly convex in the positive population coordinates. -/
 theorem energy_strictConvexOn : StrictConvexOn ℝ quadrant (energy p) := by
   refine ⟨(convex_Ioi (0 : ℝ)).prod (convex_Ioi 0), ?_⟩
   intro x hx y hy hxy a b ha hb hab
@@ -142,6 +149,7 @@ private theorem energy_gap {z : Plane} (hz : z ∈ quadrant) :
   field_simp [p.hδ.ne', p.hβ.ne', p.hγ.ne', p.hα.ne']
   ring
 
+/-- The coexistence state strictly minimizes energy in the positive quadrant. -/
 theorem strict_minimum {z : Plane} (hz : z ∈ quadrant) (hn : z ≠ equilibrium p) :
     energy p (equilibrium p) < energy p z := by
   have he := equilibrium_mem p
@@ -186,6 +194,7 @@ theorem sublevel_bounds {c : ℝ} {z : Plane} (hz : z ∈ sublevel p c) :
     ⟨by simpa [mul_comm] using (div_le_iff₀ he.1).mp hX.2,
     by simpa [mul_comm] using (div_le_iff₀ he.2).mp hY.2⟩⟩
 
+/-- Energy sublevels are compact inside the positive quadrant. -/
 theorem compact_sublevel (c : ℝ) : IsCompact (sublevel p c) := by
   let e := equilibrium p
   let k := c - energy p e
@@ -229,6 +238,7 @@ theorem sublevel_invariant {u : ℝ → Plane} {J : Set ℝ} (hJ : Convex ℝ J)
   have h := (show IsClopen K from ⟨hclosed,hopen⟩).eq_univ ⟨⟨s,hs⟩,hi⟩
   exact fun t ht => (show (⟨t,ht⟩ : J) ∈ K from h.symm ▸ mem_univ _)
 
+/-- Each positive-quadrant energy level is compact. -/
 theorem compact_level (c : ℝ) : IsCompact {z ∈ quadrant | energy p z = c} := by
   have heq : {z ∈ quadrant | energy p z = c} = sublevel p c ∩ energy p ⁻¹' {c} :=
     Set.Subset.antisymm (fun _ hz => ⟨⟨hz.1, hz.2.le⟩, hz.2⟩) (fun _ hz => ⟨hz.1.1, hz.2⟩)
@@ -267,6 +277,7 @@ theorem stable {ε : ℝ} (hε : 0 < ε) : ∃ η > 0, ∀ {u : ℝ → Plane} {
     (show u 0 ∈ sublevel p (energy p (u 0)) from ⟨hq, le_rfl⟩) ht
   exact hsmall _ hstay.1 (hstay.2.trans_lt (hball hi))
 
+/-- A nonequilibrium positive orbit cannot converge to coexistence. -/
 theorem no_convergence {u : ℝ → Plane} (hu : IsTrajectoryOn (field p) u (Ici 0))
     (hp : u 0 ∈ quadrant) (hn : u 0 ≠ equilibrium p) :
     ¬ Tendsto u atTop (𝓝 (equilibrium p)) := by
@@ -326,6 +337,7 @@ def jacobian : Matrix (Fin 2) (Fin 2) ℝ :=
   let D := fderiv ℝ (field p) (equilibrium p)
   !![(D (1, 0)).1, (D (0, 1)).1; (D (1, 0)).2, (D (0, 1)).2]
 
+/-- The coexistence Jacobian has only off-diagonal interaction terms. -/
 theorem jacobian_eq : jacobian p =
     !![0, -(p.β * (equilibrium p).1); p.δ * (equilibrium p).2, 0] := by
   let X := hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := equilibrium p)
@@ -338,6 +350,7 @@ theorem jacobian_eq : jacobian p =
   fin_cases i <;> fin_cases j <;> simp [equilibrium, smul_eq_mul] <;>
     field_simp [p.hβ.ne', p.hδ.ne'] <;> ring
 
+/-- The coexistence Jacobian has zero trace and positive determinant. -/
 theorem jacobian_invariants : (jacobian p).trace = 0 ∧ (jacobian p).det = p.α * p.γ ∧
     0 < (jacobian p).det := by
   rw [jacobian_eq]

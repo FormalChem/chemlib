@@ -26,7 +26,6 @@ The relative spinor overlap gives the cosine of the angle through the Bloch map.
 namespace Chemlib.QuantumChemistry.AdditionTheorem
 
 noncomputable section
-
 open Polynomial Finset Complex
 open scoped ComplexConjugate
 

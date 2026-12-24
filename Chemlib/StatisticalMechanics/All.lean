@@ -28,6 +28,7 @@ import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 import Chemlib.StatisticalMechanics.PlanckRadiation
 import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 import Chemlib.StatisticalMechanics.RigidRotor
+import Chemlib.StatisticalMechanics.ThermodynamicLimit
 import Chemlib.StatisticalMechanics.TransferMatrix
 import Chemlib.StatisticalMechanics.TwoLevelSystem
 

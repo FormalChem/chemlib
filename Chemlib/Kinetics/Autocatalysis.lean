@@ -21,7 +21,7 @@ chapter 5 (1998).
 
 ## ModelAssumptions
 
-1. The batch rate constant and total concentration are positive. In scaled flow coordinates
+1. The closed batch rate constant and total concentration are positive. In scaled flow coordinates
    the gain and loss are positive and the squared gain exceeds three times the loss.
 2. The batch uses second-order kinetics. The flow model assumes perfect mixing and quasistatic
    variation of feed, excluding thermal feedback and finite sweep-rate effects.
@@ -30,7 +30,7 @@ chapter 5 (1998).
    the cube of the fold radius.
 4. The two folds coalesce when the squared gain equals three times the loss. At four times
    the loss, extinction reaches zero feed. Larger gains put extinction below zero feed.
-5. The batch solution and its inflection at half conversion depend only on the batch parameters.
+5. The closed batch solution and its inflection at half conversion are independent of the feed.
    The cubic fold factorizations remain valid when the extinction feed is nonpositive.
 -/
 
@@ -41,7 +41,7 @@ namespace Chemlib.Kinetics.Autocatalysis
 open Set Filter Topology
 open scoped Asymptotics
 
-/-- Batch rate and total concentration, and flow-reactor quadratic gain and
+/-- Closed batch rate and total concentration, and flow-reactor quadratic gain and
 first-order loss coefficients. The strict discriminant gives two simple folds. -/
 structure ModelAssumptions where
   /-- Second-order rate constant in the closed batch. -/
@@ -63,6 +63,7 @@ variable (M : ModelAssumptions)
 /-- Product concentration with half-conversion time τ. -/
 def product (τ t : ℝ) : ℝ := M.total * Real.sigmoid (M.rate * M.total * (t - τ))
 
+/-- The explicit product profile solves the autocatalytic growth equation. -/
 theorem product_hasDerivAt (τ t : ℝ) :
     HasDerivAt (product M τ) (M.rate * product M τ t * (M.total - product M τ t)) t := by
   apply (((Real.hasDerivAt_sigmoid _).comp t
@@ -70,6 +71,7 @@ theorem product_hasDerivAt (τ t : ℝ) :
   simp [product]
   ring
 
+/-- At finite times the product lies strictly between zero and the conserved total. -/
 theorem product_bounds (τ t : ℝ) : 0 < product M τ t ∧ product M τ t < M.total :=
   ⟨mul_pos M.total_pos (Real.sigmoid_pos _),
     mul_lt_of_lt_one_right M.total_pos (Real.sigmoid_lt_one _)⟩
@@ -95,6 +97,7 @@ theorem batch_balance (τ t : ℝ) :
   exact ⟨sub_add_cancel _ _, ((hasDerivAt_const t M.total).sub h).congr_deriv (by ring),
     h.congr_deriv (by ring)⟩
 
+/-- The product tends to zero in the past and to full conversion in the future. -/
 theorem product_limits (τ : ℝ) :
     Tendsto (product M τ) atBot (𝓝 0) ∧ Tendsto (product M τ) atTop (𝓝 M.total) := by
   unfold product
@@ -112,6 +115,7 @@ private theorem batch_speed_pos (τ t : ℝ) :
   obtain ⟨h, h'⟩ := product_bounds M τ t
   exact mul_pos (mul_pos M.rate_pos h) (sub_pos.mpr h')
 
+/-- Product concentration increases strictly with time. -/
 theorem product_strictMono (τ : ℝ) : StrictMono (product M τ) :=
   strictMono_of_deriv_pos fun t => (product_hasDerivAt M τ t).deriv ▸ batch_speed_pos M τ t
 
@@ -124,6 +128,7 @@ private theorem acceleration (τ t : ℝ) :
   exact (((h.const_mul M.rate).fun_mul ((hasDerivAt_const t M.total).sub h)).congr_deriv
     (by dsimp; ring)).deriv
 
+/-- Half conversion and vanishing second derivative occur at the same unique time. -/
 theorem product_inflection (τ t : ℝ) :
     (product M τ t = M.total / 2 ↔ t = τ) ∧
     (deriv (deriv (product M τ)) t = 0 ↔ t = τ) := by
@@ -135,6 +140,7 @@ theorem product_inflection (τ t : ℝ) :
   exact (show M.total - 2 * product M τ t = 0 ↔ product M τ t = M.total / 2 by
     constructor <;> intro <;> linarith).trans h
 
+/-- The profile is convex before half conversion and concave afterwards. -/
 theorem product_sigmoidal (τ : ℝ) :
     StrictConvexOn ℝ (Iic τ) (product M τ) ∧ StrictConcaveOn ℝ (Ici τ) (product M τ) := by
   have hc := continuous_iff_continuousAt.mpr (fun t => (product_hasDerivAt M τ t).continuousAt)
@@ -184,6 +190,7 @@ private theorem radius_sq : 9 * radius M ^ 2 = M.gain ^ 2 - 3 * M.loss := by
   unfold radius
   linarith [Real.sq_sqrt (sub_nonneg.mpr M.bistable.le)]
 
+/-- The two fold concentrations are positive and strictly ordered. -/
 theorem fold_order : 0 < lowerFold M ∧ lowerFold M < upperFold M := by
   have hp := radius_pos M
   have hg := M.gain_pos
@@ -203,14 +210,17 @@ private theorem feed_derivative (x : ℝ) : HasDerivAt (feed M)
   dsimp [lowerFold, upperFold]
   linear_combination (radius_sq M) / 3
 
+/-- The derivative of the reactor field factors through both folds. -/
 theorem field_hasDerivAt (μ x : ℝ) : HasDerivAt (field M μ)
     (-(3 * (x - lowerFold M) * (x - upperFold M))) x := by
   exact ((hasDerivAt_const x μ).sub (feed_derivative M x)).congr_deriv (by ring)
 
+/-- The two folds are precisely the stationary points of the field. -/
 theorem stationary_slopes (μ x : ℝ) :
     deriv (field M μ) x = 0 ↔ x = lowerFold M ∨ x = upperFold M := by
   simp [(field_hasDerivAt M μ x).deriv, mul_eq_zero, sub_eq_zero]
 
+/-- The hysteresis width is four times the cube of the fold radius. -/
 theorem hysteresis_width :
     ignition M - extinction M = 4 * radius M ^ 3 ∧ extinction M < ignition M := by
   have h : ignition M - extinction M = 4 * radius M ^ 3 := by
@@ -241,14 +251,17 @@ private theorem extinction_factor :
       4 * M.loss - M.gain ^ 2 := by linear_combination -(4 / 3 : ℝ) * radius_sq M
   rw [h, ← hr, mul_comm (M.gain / 3 - 2 * radius M), ← mul_assoc, div_mul_cancel₀ _ hd.ne']
 
+/-- Extinction occurs at positive feed when squared gain is below four times loss. -/
 theorem extinction_pos_iff : 0 < extinction M ↔ M.gain ^ 2 < 4 * M.loss := by
   obtain ⟨k, hk, h⟩ := extinction_factor M
   rw [h, mul_pos_iff_of_pos_left hk, sub_pos]
 
+/-- The zero-feed boundary occurs at squared gain equal to four times loss. -/
 theorem extinction_eq_zero_iff : extinction M = 0 ↔ M.gain ^ 2 = 4 * M.loss := by
   obtain ⟨k, hk, h⟩ := extinction_factor M
   rw [h, mul_eq_zero, or_iff_right hk.ne', sub_eq_zero, eq_comm]
 
+/-- Above the critical gain the formal extinction feed is negative. -/
 theorem extinction_neg_iff : extinction M < 0 ↔ 4 * M.loss < M.gain ^ 2 := by
   obtain ⟨k, hk, h⟩ := extinction_factor M
   rw [h, mul_neg_iff, or_iff_left (by simp [hk.not_gt]), and_iff_right hk, sub_neg]
@@ -336,6 +349,7 @@ private theorem high_spec {μ} (h : extinction M ≤ μ) :
     ⟨max μ (extinction M), le_max_right μ (extinction M)⟩)
   exact he.trans (max_eq_left h)
 
+/-- Each outer equilibrium branch increases strictly with feed. -/
 theorem branch_monotonicity :
     StrictMonoOn (low M) (Iic (ignition M)) ∧ StrictMonoOn (high M) (Ici (extinction M)) := by
   constructor
@@ -351,6 +365,7 @@ private theorem fold_endpoints :
   ⟨(feed_low M).injOn (low_spec M le_rfl).1 self_mem_Iic (low_spec M le_rfl).2,
     (feed_high M).injOn (high_spec M le_rfl).1 self_mem_Ici (high_spec M le_rfl).2⟩
 
+/-- The two folds separate the outer branches inside the hysteresis interval. -/
 theorem branch_separation {μ : ℝ} (he : extinction M < μ) (hi : μ < ignition M) :
     low M μ < lowerFold M ∧ lowerFold M < upperFold M ∧ upperFold M < high M μ := by
   rw [← (fold_endpoints M).1, ← (fold_endpoints M).2]
@@ -390,6 +405,7 @@ theorem three_steady_states {μ : ℝ} (he : extinction M < μ) (hi : μ < ignit
     · rintro (rfl | rfl | rfl)
       exacts [hl.2, hμ, hh.2]
 
+/-- Outside the closed fold interval the reactor has a unique steady concentration. -/
 theorem unique_steady_state {μ : ℝ} (outside : μ < extinction M ∨ ignition M < μ) :
     ∃! x, field M μ x = 0 := by
   have ho := (fold_order M).2.le
@@ -423,6 +439,7 @@ theorem steady_state_linearization {μ x : ℝ} (hx : field M μ x = 0) :
   simpa [hd.deriv, mul_comm] using
     Chemlib.Kinetics.RelaxationStability.steadyState_linearization hx hd.hasFDerivAt
 
+/-- The field slope is positive between folds and negative outside them. -/
 theorem stability_signs (μ x : ℝ) :
     ((deriv (field M μ) x < 0) ↔ x < lowerFold M ∨ upperFold M < x) ∧
     ((0 < deriv (field M μ) x) ↔ lowerFold M < x ∧ x < upperFold M) := by
@@ -570,6 +587,7 @@ def upward (μ : ℝ) : ℝ := if μ < ignition M then low M μ else high M μ
 /-- Quasistatic continuation as feed decreases, taking the surviving state at extinction. -/
 def downward (μ : ℝ) : ℝ := if extinction M < μ then high M μ else low M μ
 
+/-- Each quasistatic sweep selects an equilibrium at every feed. -/
 theorem sweep_equilibria (μ : ℝ) :
     field M μ (upward M μ) = 0 ∧ field M μ (downward M μ) = 0 := by
   have w := (hysteresis_width M).2.le
@@ -582,6 +600,7 @@ theorem sweep_equilibria (μ : ℝ) :
     · exact (high_spec M h.le).2
     · exact (low_spec M ((le_of_not_gt h).trans w)).2
 
+/-- Between extinction and ignition the two sweeps select distinct outer branches. -/
 theorem sweep_separation {μ : ℝ} (he : extinction M < μ) (hi : μ < ignition M) :
     upward M μ < lowerFold M ∧ lowerFold M < upperFold M ∧ upperFold M < downward M μ := by
   simpa [upward, downward, he, hi] using branch_separation M he hi
@@ -678,11 +697,13 @@ this endpoint from the right. -/
 def exampleModel : ModelAssumptions :=
   ⟨1, 1, 6, 9, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
+/-- The example has folds at one and three and an ignition feed of four. -/
 theorem example_folds :
     lowerFold exampleModel = 1 ∧ upperFold exampleModel = 3 ∧
     extinction exampleModel = 0 ∧ ignition exampleModel = 4 := by
   norm_num [lowerFold, upperFold, extinction, ignition, radius, feed, exampleModel]
 
+/-- At feed two the example admits three explicit equilibria. -/
 theorem example_steady_states (x : ℝ) :
     0 < 2 - Real.sqrt 3 ∧ 2 - Real.sqrt 3 < 2 ∧ 2 < 2 + Real.sqrt 3 ∧
     (field exampleModel 2 x = 0 ↔ x = 2 - Real.sqrt 3 ∨ x = 2 ∨ x = 2 + Real.sqrt 3) := by
@@ -700,6 +721,7 @@ theorem example_steady_states (x : ℝ) :
 def positiveFeedModel : ModelAssumptions :=
   ⟨1, 1, 9, 24, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
+/-- The positive-feed example has a hysteresis width of four. -/
 theorem positiveFeed_folds :
     lowerFold positiveFeedModel = 2 ∧ upperFold positiveFeedModel = 4 ∧
     extinction positiveFeedModel = 16 ∧ ignition positiveFeedModel = 20 ∧
@@ -722,6 +744,7 @@ theorem positiveFeed_steady_states (x : ℝ) :
   rw [shift, roots]
   grind
 
+/-- At feed eighteen the outer equilibria attract and the middle one is unstable. -/
 theorem positiveFeed_stability :
     LocallyAsymptoticallyStableWithin univ (scalarField (field positiveFeedModel 18))
       (fun _ => 3 - Real.sqrt 3) ∧

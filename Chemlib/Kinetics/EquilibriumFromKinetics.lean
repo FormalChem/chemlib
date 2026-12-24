@@ -3,6 +3,7 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
+import Chemlib.Kinetics.ReversibleClass
 import Chemlib.Foundations.Premises
 import Chemlib.Meta.SimpSets
 import Chemlib.Kinetics.ReversibleFirstOrder
@@ -257,6 +258,18 @@ theorem cycle_logConstant_zero {A : Type*} [StoichiometricSystem A S M] (a : A)
     (fun r => Real.log (equilibriumConstant (k r)))) v = 0 at h
   rw [smul_dotProduct, smul_eq_mul] at h
   exact (mul_eq_zero.mp h).resolve_left (neg_ne_zero.mpr (mul_pos s.R_pos s.T_pos).ne')
+
+/-- Evaluating the pair on activity monomials gives zero affinity exactly at K. -/
+theorem affinity_zero_iff_quotient (k : RatePair) (α β : S → ℕ) {c : S → ℝ} (hc : IsPos c) :
+    ReversibleInterface.affinity k (monomial α c, monomial β c) = 0 ↔
+      ChemicalPotential.reactionQuotientNatRatio c β α = equilibriumConstant k := by
+  rw [← ReversibleInterface.netFlux_eq_zero_iff k (monomial α c, monomial β c)
+    (And.intro (monomial_pos α hc) (monomial_pos β hc)),
+    ReversibleInterface.netFlux, sub_eq_zero]
+  exact detailed_balance_iff_quotient k α β hc
+
+/-- Reversing the two branches twice recovers the original rate pair. -/
+@[chemlib_simp] theorem reversed_reversed (k : RatePair) : reversed (reversed k) = k := rfl
 
 end
 end Chemlib.Kinetics.EquilibriumFromKinetics
