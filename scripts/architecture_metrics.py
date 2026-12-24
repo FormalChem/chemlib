@@ -48,7 +48,7 @@ COMMAND = re.compile(
 )
 BINDER = re.compile(r"[(\{]\s*([\w'\s]+?)\s*:\s*([^(){}]+)[)}]")
 CLASS_BINDER = re.compile(
-    r"\[\s*(?:(\w+'*)\s*:\s*)?(?:[\w']+\.)*("
+    r"(?<!\!)\[\s*(?:(\w+'*)\s*:\s*)?(?:[\w']+\.)*("
     + "|".join(FAMILY) + r")\b([^\]]*)\]"
 )
 REPRESENTATION = re.compile(r"\b(?:RepresentationTheory|PointGroupRepresentation|Representation)\b")
