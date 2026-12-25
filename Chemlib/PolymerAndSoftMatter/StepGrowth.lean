@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -670,5 +671,27 @@ end
 
 theorem modelAssumptions_nonempty : ModelAssumptions (1 / 2) (fun _ => 1 / 2) (fun _ => 0) :=
   ⟨⟨by norm_num, by norm_num⟩, fun _ => rfl, fun _ => rfl⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Ideal number-average molar mass neglecting end groups and condensate losses. -/
+noncomputable def numberAverageMass (p : ℝ)
+    (repeatMass : Quantity MolarMass) : Quantity MolarMass :=
+  Quantity.cast (by dim_eq) ((⟨carothersDPn p⟩ : Quantity Dimensionless) * repeatMass)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem numberAverageMass_value (p : ℝ)
+    (repeatMass : Quantity MolarMass) :
+    (numberAverageMass p repeatMass).value = (carothersDPn p) * repeatMass.value := by
+  simp only [numberAverageMass, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem numberAverageMass_toUnits (u : UnitScale) (p : ℝ)
+    (repeatMass : Quantity MolarMass) :
+    toUnits u (numberAverageMass p repeatMass) =
+      (carothersDPn p) * toUnits u repeatMass := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [numberAverageMass_value]
+  chemlib_units
 
 end Chemlib.PolymerAndSoftMatter.StepGrowth

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.AnalyticalChemistry.AcidBase
@@ -287,4 +288,32 @@ theorem ExtractionIsotherm.vacancy_eq (m : ExtractionIsotherm) {org : ℝ} (h : 
   exact (eq_sub_of_add_eq (fractions_sum_to_one ⟨m.K_pos, m.aq_pos, h⟩)).symm
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Organic to aqueous concentration ratio at equilibrium. -/
+noncomputable def distributionRatio
+    (organic : Quantity Concentration) (aqueous : Quantity Concentration) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (organic / aqueous)
+
+/-- SI reading of organic to aqueous concentration ratio at equilibrium. -/
+@[chemlib_simp] theorem distributionRatio_value
+    (organic : Quantity Concentration) (aqueous : Quantity Concentration) :
+    (distributionRatio organic aqueous).value =
+      organic.value / aqueous.value := by
+  unfold distributionRatio
+  chemlib_units
+
+/-- Coherent unit conversion for organic to aqueous concentration ratio at equilibrium. -/
+@[chemlib_simp] theorem distributionRatio_toUnits (u : UnitScale)
+    (organic : Quantity Concentration) (aqueous : Quantity Concentration) :
+    toUnits u (distributionRatio organic aqueous) =
+      toUnits u organic / toUnits u aqueous := by
+  simp only [distributionRatio, toUnits_cast, toUnits_div]
+
+/-- The partition coefficient is independent of the common concentration unit. -/
+theorem distributionRatio_invariant (u : UnitScale) (organic aqueous : Quantity Concentration) :
+    toUnits u organic / toUnits u aqueous = (distributionRatio organic aqueous).value := by
+  chemlib_simp_all
+
 end Chemlib.AnalyticalChemistry.SolventExtractionDistribution

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -573,5 +575,38 @@ theorem FloryHugginsOsmoticEOS.thermalSlope (m : FloryHugginsOsmoticEOS) {T V : 
     (ht : 0 < T) (hv : m.N * m.v < V) :
     isochoricSlope m T V = EquationOfState.pressure m T V / T :=
   isochoricSlope_eq_of_internalPressure_zero m ht hv (m.internal_zero ht hv)
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Mixing free energy per mole of lattice sites at thermal scale `RT`. -/
+noncomputable def molarMixingEnergy (n χ φ : ℝ)
+    (RT : Quantity MolarEnergy) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((⟨mixingFreeEnergy n χ φ⟩ : Quantity Dimensionless) * RT)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem molarMixingEnergy_value (n χ φ : ℝ)
+    (RT : Quantity MolarEnergy) :
+    (molarMixingEnergy n χ φ RT).value = (mixingFreeEnergy n χ φ) * RT.value := by
+  simp only [molarMixingEnergy, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem molarMixingEnergy_toUnits (u : UnitScale) (n χ φ : ℝ)
+    (RT : Quantity MolarEnergy) :
+    toUnits u (molarMixingEnergy n χ φ RT) =
+      (mixingFreeEnergy n χ φ) * toUnits u RT := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [molarMixingEnergy_value]
+  chemlib_units
+
+open Chemlib.Foundations Chemlib.Thermodynamics
+
+/-- Evaluate the lattice model at the absolute temperature of a mixture phase. -/
+theorem phase_mixing_energy {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) (n χ φ : ℝ) :
+    (molarMixingEnergy n χ φ (molarThermalEnergyQuantity (ChemicalMixture.thermalState p))).value =
+      mixingFreeEnergy n χ φ *
+        ((ChemicalMixture.thermalState p).R * (ThermodynamicPhase.temperature p).T) := by
+  rw [molarMixingEnergy_value, ThermodynamicPhase.temperature_eq]
+  rfl
 
 end Chemlib.PolymerAndSoftMatter.FloryHuggins

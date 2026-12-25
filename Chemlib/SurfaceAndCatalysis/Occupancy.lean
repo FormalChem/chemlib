@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Mathlib.Algebra.BigOperators.Field
@@ -159,4 +161,44 @@ theorem KineticSite.odds_eq (m : KineticSite) {x : ℝ} (hx : 0 ≤ x) :
   LangmuirSite.occupancyOdds_eq ⟨_, div_pos m.ka_pos m.kd_pos⟩ hx
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Equilibrium affinity from elementary adsorption and desorption. -/
+def equilibriumAffinity (ka : Quantity AdsorptionRateConst)
+    (kd : Quantity Frequency) :
+    Quantity InversePressure :=
+  Quantity.cast (by dim_eq) (ka / kd)
+
+/-- SI formula for equilibrium affinity from elementary adsorption and desorption. -/
+@[chemlib_simp] theorem equilibriumAffinity_value (ka : Quantity AdsorptionRateConst)
+    (kd : Quantity Frequency) :
+    (equilibriumAffinity ka kd).value =
+      ka.value / kd.value := by
+  unfold equilibriumAffinity
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_equilibriumAffinity (u : UnitScale)
+    (ka : Quantity AdsorptionRateConst)
+    (kd : Quantity Frequency) :
+    toUnits u (equilibriumAffinity ka kd) =
+      toUnits u ka / toUnits u kd := by
+  unfold equilibriumAffinity
+  chemlib_units
+
+/-- A kinetic site has positive equilibrium affinity for positive elementary rates. -/
+theorem equilibriumAffinity_pos (ka : Quantity AdsorptionRateConst) (kd : Quantity Frequency)
+    (ha : 0 < ka.value) (hd : 0 < kd.value) : 0 < (equilibriumAffinity ka kd).value := by
+  rw [equilibriumAffinity_value]
+  chemlib_pos
+
+/-- Surface occupancy odds remain nonnegative for a physical pressure. -/
+theorem siteOdds_nonneg {α : Type*} [IsothermClass.AdsorptionIsotherm α] (m : α)
+    (p : Quantity Pressure) (hp : 0 ≤ p.value) : 0 ≤ IsothermClass.occupancyOdds m p.value :=
+  IsothermClass.occupancyOdds_nonneg m hp
+
+end
+
 end Chemlib.SurfaceAndCatalysis.Occupancy

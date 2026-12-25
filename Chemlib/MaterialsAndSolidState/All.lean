@@ -15,9 +15,11 @@ public import Chemlib.MaterialsAndSolidState.DulongPetitCore
 public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
+public import Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis
 public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
 public import Chemlib.MaterialsAndSolidState.SommerfeldGas
 public import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
+public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
 public import Chemlib.MaterialsAndSolidState.WulffConstruction
 
 /-!

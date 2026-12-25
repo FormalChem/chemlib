@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Kinetics.StoichCore
 public import Chemlib.Kinetics.StoichiometryBridge
 public import Chemlib.Thermodynamics.StoichiometryBridge
@@ -134,5 +136,41 @@ theorem openNetwork_bridge_witness :
     revert e
     decide
   exact ⟨net, E, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hb, openSystem_full_element_conservation M hb⟩
+
+end Chemlib.Kinetics.OpenStoichiometryBridge
+
+namespace Chemlib.Kinetics.OpenStoichiometryBridge
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Reservoir exchange at a signed reaction extent. -/
+noncomputable def reservoirChange {Y R : Type*} (rows : Y → R → ℤ) (y : Y) (j : R)
+    (ξ : Quantity (base .amount)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨rows y j⟩ : Quantity Dimensionless) * ξ)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem reservoirChange_value {Y R : Type*} (rows : Y → R → ℤ) (y : Y) (j : R)
+    (ξ : Quantity (base .amount)) :
+    (reservoirChange rows y j ξ).value =
+      rows y j * ξ.value := by
+  unfold reservoirChange
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_reservoirChange (u : UnitScale)
+    {Y R : Type*} (rows : Y → R → ℤ) (y : Y) (j : R)
+    (ξ : Quantity (base .amount)) :
+    toUnits u (reservoirChange rows y j ξ) =
+      toUnits u (⟨rows y j⟩ : Quantity Dimensionless) * toUnits u ξ := by
+  unfold reservoirChange
+  rw [toUnits_cast, toUnits_mul]
+
+/-- The reservoir amount is independent of the electron column. -/
+theorem reservoirChange_open {S C R Y : Type*} [Fintype S] [Fintype C] [Fintype R] [Fintype Y]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R] (G : ReactionNetwork S C R)
+    (rows : Y → R → ℤ) (e : R → ℤ) (y : Y) (j : R) (ξ : Quantity (base .amount)) :
+    reservoirChange (toOpenStoichWithReservoir G rows e).nuY y j ξ =
+      reservoirChange rows y j ξ := rfl
 
 end Chemlib.Kinetics.OpenStoichiometryBridge

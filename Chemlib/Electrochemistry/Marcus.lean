@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Calculus.Deriv.Add
@@ -325,4 +328,43 @@ open Chemlib.Foundations.Premises
   (marcusRate_eq_A_iff ha hl (mul_pos k.kB_pos t.T_pos) _).mpr rfl
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Marcus barrier in the molar energy convention. -/
+def barrierQ (L G : Quantity MolarEnergy) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (((L + G) * (L + G)) / ((4 : ℝ) • L))
+
+/-- SI formula for marcus barrier in the molar energy convention. -/
+@[chemlib_simp] theorem barrierQ_value (L G : Quantity MolarEnergy) :
+    (barrierQ L G).value = marcusBarrier L.value G.value := by
+  unfold barrierQ marcusBarrier
+  rw [sq]
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_barrierQ (u : UnitScale)
+    (L G : Quantity MolarEnergy) :
+    toUnits u (barrierQ L G) =
+      marcusBarrier (toUnits u L) (toUnits u G) := by
+  unfold barrierQ marcusBarrier
+  rw [sq]
+  chemlib_units
+
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- A process with this barrier cannot exceed its prefactor at positive thermal energy. -/
+theorem rate_le_attempt {α : Type*} [ActivatedRateLaw α] (m : α)
+    (L G RT : Quantity MolarEnergy) (hL : 0 < L.value) (ht : 0 < RT.value)
+    (hb : ActivatedRateLaw.barrier m = (barrierQ L G).value) :
+    ActivatedRateLaw.rate m RT.value ≤ ActivatedRateLaw.prefactor m := by
+  refine rate_le_prefactor_of_barrier_nonneg m ?_ (by chemlib_pos)
+  rw [hb, barrierQ_value]
+  have h := marcusBarrier_nonneg hL G.value
+  chemlib_thermo
+
+end
+
 end Chemlib.Electrochemistry.Marcus

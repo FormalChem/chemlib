@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Module.LinearMap.End
@@ -305,6 +306,37 @@ open Chemlib.Foundations.Premises
     (spinOrbitEnergy A t upper - spinOrbitEnergy A t lower) / planck.h =
       A * (upper / 2 : ℝ) / planck.h := by
   rw [lande_interval A t hadj]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Energy trace of a degenerate LS term before fine splitting. -/
+def termTrace (t : Term)
+    (level : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(dimension t : ℝ)⟩ : Quantity Dimensionless) * level)
+
+@[chemlib_simp] theorem termTrace_value
+    (t : Term)
+    (level : Quantity Energy) :
+    (termTrace t level).value =
+      (dimension t : ℝ) * level.value := by
+  unfold termTrace
+  chemlib_units
+
+@[chemlib_simp] theorem termTrace_toUnits
+    (u : UnitScale) (t : Term)
+    (level : Quantity Energy) :
+    toUnits u (termTrace t level) =
+      (dimension t : ℝ) * toUnits u level := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [termTrace_value, Quantity.smul_value]
 
 end
 

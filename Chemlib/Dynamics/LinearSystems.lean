@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.Matrix.Normed
@@ -481,5 +483,34 @@ theorem asymptoticallyStable_iff_spectrum (A : Matrix n n ℝ) :
       exact ⟨hx.1.1, fun s hs => (hx.1.2 s hs.1).mono Icc_subset_Ici_self⟩
 
 end
+
+end Chemlib.Dynamics.LinearSystems
+
+namespace Chemlib.Dynamics.LinearSystems
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Frozen increment of a linear concentration system. -/
+noncomputable def linearStep {ι : Type*} [Fintype ι] (B : Matrix ι ι ℝ) (z : ι → ℝ) (i : ι)
+    (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨(B.mulVec z) i⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem linearStep_value
+    {ι : Type*} [Fintype ι] (B : Matrix ι ι ℝ) (z : ι → ℝ) (i : ι)
+    (dt : Quantity (base .time)) :
+    (linearStep B z i dt).value =
+      (B.mulVec z) i * dt.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_linearStep (u : UnitScale)
+    {ι : Type*} [Fintype ι] (B : Matrix ι ι ℝ) (z : ι → ℝ) (i : ι)
+    (dt : Quantity (base .time)) :
+    toUnits u (linearStep B z i dt) =
+      toUnits u (⟨(B.mulVec z) i⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold linearStep
+  chemlib_units
 
 end Chemlib.Dynamics.LinearSystems

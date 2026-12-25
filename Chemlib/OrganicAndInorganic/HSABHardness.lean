@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -339,5 +340,42 @@ open Chemlib.Foundations.Premises
   exact (stabilization_energy a b h).2.2
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Pearson hardness from ionization energy and electron affinity. -/
+noncomputable def pearsonEnergy
+    (ion aff : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((ion + (-1 : ℝ) • aff) / (⟨2⟩ : Quantity Dimensionless))
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem pearsonEnergy_value
+    (ion aff : Quantity Energy) :
+    (pearsonEnergy ion aff).value =
+      (ion.value - aff.value) / 2 := by
+  unfold pearsonEnergy
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem pearsonEnergy_toUnits (u : UnitScale)
+    (ion aff : Quantity Energy) :
+    toUnits u (pearsonEnergy ion aff) =
+      (toUnits u ion - toUnits u aff) / 2 := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [pearsonEnergy_value]
+  chemlib_units
+
+/-- The quadratic species model recovers its hardness in SI energy coordinates. -/
+theorem pearsonEnergy_species (s : Species) :
+    (pearsonEnergy ⟨ionization s⟩ ⟨affinity s⟩).value = s.eta := by
+  rw [pearsonEnergy_value, pearson_hardness]
+
+/-- The companion Mulliken electronegativity is the mean of both energies. -/
+theorem mulliken_energy (s : Species) (ion aff : Quantity Energy)
+    (hi : ion.value = ionization s) (ha : aff.value = affinity s) :
+    ((1 / 2 : ℝ) • (ion + aff)).value = chi s := by
+  rw [Quantity.smul_value, Quantity.add_value, hi, ha, mulliken_electronegativity]
+  ring
 
 end Chemlib.OrganicAndInorganic.HSABHardness

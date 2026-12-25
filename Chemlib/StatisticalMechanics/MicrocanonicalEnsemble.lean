@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Data.Finset.NatAntidiagonal
@@ -324,5 +326,27 @@ theorem CanonicalShell.partition_eq (s : CanonicalShell α) (b : ℝ) :
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
 
 end
+
+end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+
+namespace Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Shell entropy from the multiplicity. -/
+@[chemlib_thermo_simp] theorem shellEntropyQuantity
+    {A : Type*} {s : Finset A} (hs : s.Nonempty) (k : Quantity Entropy) :
+    (⟨shellEntropy k.value s⟩ : Quantity Entropy) =
+      Real.log s.card • k := by
+  rw [boltzmann_entropy hs]
+  chemlib_units
+
+/-- Unit conversion for `shellEntropyQuantity`. -/
+@[chemlib_simp] theorem toUnits_shellEntropyQuantity (u : UnitScale)
+    {A : Type*} {s : Finset A} (hs : s.Nonempty) (k : Quantity Entropy) :
+    toUnits u (⟨shellEntropy k.value s⟩ : Quantity Entropy) =
+      Real.log s.card * toUnits u k := by
+  rw [shellEntropyQuantity hs, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble

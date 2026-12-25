@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 public import Mathlib.Order.Interval.Set.Monotone
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -503,5 +505,27 @@ theorem entropyAtEnergy_monotonicity :
       M.k_pos) hn
 
 end
+
+end Chemlib.StatisticalMechanics.TwoLevelSystem
+
+namespace Chemlib.StatisticalMechanics.TwoLevelSystem
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Schottky heat capacity at fixed gap. -/
+@[chemlib_thermo_simp] theorem schottkyCapacityQuantity
+    (m : ModelAssumptions) (T : ℝ) :
+    (⟨heatCapacity m T⟩ : Quantity Entropy) =
+      ((m.N : ℝ) * schottky (gapTemperature m / T)) • (⟨m.k⟩ : Quantity Entropy) := by
+  unfold heatCapacity
+  chemlib_units
+
+/-- Unit conversion for `schottkyCapacityQuantity`. -/
+@[chemlib_simp] theorem toUnits_schottkyCapacityQuantity (u : UnitScale)
+    (m : ModelAssumptions) (T : ℝ) :
+    toUnits u (⟨heatCapacity m T⟩ : Quantity Entropy) =
+      ((m.N : ℝ) * schottky (gapTemperature m / T)) * toUnits u (⟨m.k⟩ : Quantity Entropy) := by
+  rw [schottkyCapacityQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.TwoLevelSystem

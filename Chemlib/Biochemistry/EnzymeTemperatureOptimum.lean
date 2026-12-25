@@ -1,4 +1,5 @@
 module
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ArrheniusLaw
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -366,5 +367,33 @@ theorem unique_optimum_iff_of_gasConstant (g : Chemlib.Foundations.Premises.GasC
   irreversibleActivity_unique_optimum_iff hAc hEa hAd hEd g.R_pos ht
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Integrated first-order inactivation hazard at fixed temperature. -/
+noncomputable def exposure
+    (rate : Quantity Frequency) (duration : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (duration * rate)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem exposure_value
+    (rate : Quantity Frequency) (duration : Quantity (base .time)) :
+    (exposure rate duration).value =
+      duration.value * rate.value := by
+  unfold exposure
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem exposure_toUnits (u : UnitScale)
+    (rate : Quantity Frequency) (duration : Quantity (base .time)) :
+    toUnits u (exposure rate duration) =
+      toUnits u duration * toUnits u rate := by
+  simp only [exposure, toUnits_cast, toUnits_mul]
+
+/-- The active fraction is the exponential of the negative integrated hazard. -/
+theorem survival_exposure (rate : Quantity Frequency) (duration : Quantity (base .time)) :
+    survival rate.value duration.value = Real.exp (-(exposure rate duration).value) := by
+  rw [exposure_value, survival, neg_mul]
 
 end Chemlib.Biochemistry.EnzymeTemperatureOptimum

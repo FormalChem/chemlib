@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Distributions.Geometric
@@ -425,4 +426,34 @@ theorem modelAssumptions_bridge (M : ModelAssumptions P n) :
   exact three_sigma_false_alarm
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Standardized deviation of a control sample. -/
+noncomputable def chartScore
+    (observed : Quantity Concentration)
+    (target : Quantity Concentration)
+    (sigma : Quantity Concentration) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((observed - target) / sigma)
+
+/-- SI reading of standardized deviation of a control sample. -/
+@[chemlib_simp] theorem chartScore_value
+    (observed : Quantity Concentration)
+    (target : Quantity Concentration)
+    (sigma : Quantity Concentration) :
+    (chartScore observed target sigma).value =
+      (observed.value - target.value) / sigma.value := by
+  unfold chartScore
+  chemlib_units
+
+/-- Coherent unit conversion for standardized deviation of a control sample. -/
+@[chemlib_simp] theorem chartScore_toUnits (u : UnitScale)
+    (observed : Quantity Concentration)
+    (target : Quantity Concentration)
+    (sigma : Quantity Concentration) :
+    toUnits u (chartScore observed target sigma) =
+      (toUnits u observed - toUnits u target) / toUnits u sigma := by
+  simp only [chartScore, toUnits_cast, toUnits_div,
+    Chemlib.Foundations.QuantityBridge.toUnits_sub]
+
 end Chemlib.AnalyticalChemistry.QualityControlCharts

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.Electrochemistry.Marcus
@@ -255,3 +257,31 @@ end ReversibleInterface
 end
 
 end Chemlib.Kinetics
+
+namespace Chemlib.Kinetics.ReversibleInterface
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Frozen net concentration change for a Haldane pair. -/
+noncomputable def haldaneStep (p : Haldane) (z : ℝ × ℝ)
+    (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨netFlux p z⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem haldaneStep_value (p : Haldane) (z : ℝ × ℝ)
+    (dt : Quantity (base .time)) :
+    (haldaneStep p z dt).value =
+      netFlux p z * dt.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_haldaneStep (u : UnitScale)
+    (p : Haldane) (z : ℝ × ℝ)
+    (dt : Quantity (base .time)) :
+    toUnits u (haldaneStep p z dt) =
+      toUnits u (⟨netFlux p z⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold haldaneStep
+  chemlib_units
+
+end Chemlib.Kinetics.ReversibleInterface

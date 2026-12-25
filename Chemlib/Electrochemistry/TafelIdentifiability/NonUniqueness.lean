@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
@@ -539,4 +541,39 @@ theorem localTafelSlope_not_unique_within_eps (target : ℝ)
     exact hd hv
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Dimensional steady current for the reversible Volmer–Heyrovsky pair. -/
+def reversibleDensity (p : VHParams) (c : ℝ) (η : Quantity ElectricPotential)
+    (J : Quantity (base .current - Area)) : Quantity (base .current - Area) :=
+  Quantity.cast (by dim_eq) ((⟨vhSteadyCurrent p c η.value⟩ : Quantity Dimensionless) * J)
+
+/-- Calibration is linear in the reference density. -/
+@[chemlib_simp] theorem reversibleDensity_value (p : VHParams) (c : ℝ)
+    (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    (reversibleDensity p c η J).value = vhSteadyCurrent p c η.value * J.value := by
+  unfold reversibleDensity
+  chemlib_simp_all
+
+/-- The reference and measured current densities scale together. -/
+@[chemlib_simp] theorem toUnits_reversibleDensity (u : UnitScale) (p : VHParams)
+    (c : ℝ) (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    toUnits u (reversibleDensity p c η J) = vhSteadyCurrent p c η.value * toUnits u J := by
+  unfold reversibleDensity
+  chemlib_units
+
+/-- No coherent choice of units separates the two reversible currents. -/
+theorem duality_in_units (f M c : ℝ) (hf : 0 < f) (hM : 1 < M) (hc : 0 < c)
+    (u : UnitScale) (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    toUnits u (reversibleDensity (vhDualityVolmer f M hf hM) c η J) =
+      toUnits u (reversibleDensity (vhDualityHeyrovskySat f M hf hM) c η J) := by
+  rw [toUnits_reversibleDensity, toUnits_reversibleDensity]
+  have h := vhDuality_current_eq f M hf hM c (by chemlib_pos) η.value
+  have he := congrArg (fun x => x * toUnits u J) h
+  chemlib_thermo
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness

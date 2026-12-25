@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.IdealSolutionMixing
@@ -418,4 +420,45 @@ theorem activity_self {f : ℝ} (hf : 0 < f) : activity f f = 1 :=
   div_self hf.ne'
 
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Activity from fugacity relative to a common standard pressure. -/
+noncomputable def fugacityRatio
+    (f : Quantity Pressure) (ref : Quantity Pressure) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (f / ref)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem fugacityRatio_value
+    (f : Quantity Pressure) (ref : Quantity Pressure) :
+    (fugacityRatio f ref).value = f.value / ref.value := by
+  unfold fugacityRatio
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_fugacityRatio (u : UnitScale)
+    (f : Quantity Pressure) (ref : Quantity Pressure) :
+    toUnits u (fugacityRatio f ref) = toUnits u f / toUnits u ref := by
+  unfold fugacityRatio
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem fugacityRatio_recover
+    (f : Quantity Pressure) (ref : Quantity Pressure)
+    (h : 0 < ref.value) :
+    (fugacityRatio f ref).value * ref.value = f.value := by
+  rw [fugacityRatio_value]
+  have hn : ref.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- The ratio splits into the activity coefficient and the mole fraction. -/
+theorem factorization (f ref : Quantity Pressure) {x : ℝ} (hx : 0 < x) :
+    (fugacityRatio f ref).value = activityCoefficient f.value ref.value x * x :=
+  activity_factorization hx
+end ThermoUnits
+
 end Chemlib.Thermodynamics.ActivityCoefficients

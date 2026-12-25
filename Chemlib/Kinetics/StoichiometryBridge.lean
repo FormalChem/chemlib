@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Kinetics.Network
 
@@ -95,3 +97,38 @@ theorem finrank_conservationSubspace_add_stoichRank :
 
 end StoichiometryBridge
 end Chemlib.Kinetics
+
+namespace Chemlib.Kinetics.StoichiometryBridge
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Species change from a single reaction extent. -/
+noncomputable def speciesChange {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R]
+    (M : ReactionNetwork S C R) (i : S) (j : R)
+    (ξ : Quantity (base .amount)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨netStoichMatrix M i j⟩ : Quantity Dimensionless) * ξ)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem speciesChange_value {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R]
+    (M : ReactionNetwork S C R) (i : S) (j : R)
+    (ξ : Quantity (base .amount)) :
+    (speciesChange M i j ξ).value =
+      netStoichMatrix M i j * ξ.value := by
+  unfold speciesChange
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_speciesChange (u : UnitScale)
+    {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R]
+    (M : ReactionNetwork S C R) (i : S) (j : R)
+    (ξ : Quantity (base .amount)) :
+    toUnits u (speciesChange M i j ξ) =
+      toUnits u (⟨netStoichMatrix M i j⟩ : Quantity Dimensionless) * toUnits u ξ := by
+  unfold speciesChange
+  rw [toUnits_cast, toUnits_mul]
+
+end Chemlib.Kinetics.StoichiometryBridge

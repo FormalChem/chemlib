@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.BurnsideOrbits
 public import Mathlib.Algebra.Algebra.Defs
 public import Mathlib.Algebra.Group.TypeTags.Finite
@@ -302,6 +303,37 @@ theorem benzene_disubstitution_orbits :
       (Multiplicative (Fin 6)) BenzenePair : ℚ) = 3 by
     rw [← h]
     norm_num)
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Mass of a monochromatic cycle under a site permutation. -/
+def cycleMass {Z : Type*} [Fintype Z] (p : Equiv.Perm Z) (q : Cycles p)
+    (mass : Quantity (base .mass)) :
+    Quantity (base .mass) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(cycleLength p q : ℝ)⟩ : Quantity Dimensionless) * mass)
+
+@[chemlib_simp] theorem cycleMass_value
+    {Z : Type*} [Fintype Z] (p : Equiv.Perm Z) (q : Cycles p)
+    (mass : Quantity (base .mass)) :
+    (cycleMass p q mass).value =
+      (cycleLength p q : ℝ) * mass.value := by
+  unfold cycleMass
+  chemlib_units
+
+@[chemlib_simp] theorem cycleMass_toUnits
+    (u : UnitScale) {Z : Type*} [Fintype Z] (p : Equiv.Perm Z) (q : Cycles p)
+    (mass : Quantity (base .mass)) :
+    toUnits u (cycleMass p q mass) =
+      (cycleLength p q : ℝ) * toUnits u mass := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [cycleMass_value, Quantity.smul_value]
 
 end
 

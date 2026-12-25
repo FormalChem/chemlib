@@ -8,6 +8,7 @@ module
 public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
 public import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 public import Chemlib.SurfaceAndCatalysis.CatalyticCycle
+public import Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
 public import Chemlib.SurfaceAndCatalysis.EleyRideal
@@ -25,6 +26,7 @@ public import Chemlib.SurfaceAndCatalysis.SiteBlocking
 public import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
 public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
 
 /-!
 # SurfaceAndCatalysis barrel module

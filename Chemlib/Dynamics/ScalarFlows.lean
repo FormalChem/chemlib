@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 public import Mathlib.Analysis.Calculus.DSlope
@@ -481,5 +483,33 @@ theorem asymptoticallyStable_iff_deriv_neg {D : Set ℝ} {f : ℝ → ℝ} {a d 
   have hseg := forwardSegment_iff.mpr ⟨rfl, hx⟩
   simpa only [coord_dist] using
     (hs (fun _ => x 0) hz (by rw [coord_dist]; exact h0.1) T hT _ hseg t ht).2
+
+end Chemlib.Dynamics.ScalarFlows
+
+namespace Chemlib.Dynamics.ScalarFlows
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Increment from the scalar vector field at fixed concentration. -/
+noncomputable def scalarStep (g : ℝ → ℝ) (x : ℝ)
+    (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨scalarField g (fun _ => x) ()⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem scalarStep_value (g : ℝ → ℝ) (x : ℝ)
+    (dt : Quantity (base .time)) :
+    (scalarStep g x dt).value =
+      scalarField g (fun _ => x) () * dt.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_scalarStep (u : UnitScale)
+    (g : ℝ → ℝ) (x : ℝ)
+    (dt : Quantity (base .time)) :
+    toUnits u (scalarStep g x dt) =
+      toUnits u (⟨scalarField g (fun _ => x) ()⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold scalarStep
+  chemlib_units
 
 end Chemlib.Dynamics.ScalarFlows

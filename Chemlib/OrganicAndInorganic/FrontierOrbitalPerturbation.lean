@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -248,5 +249,28 @@ open Chemlib.Foundations.Premises
     stabilization g₂ v / (state.R * state.T) < stabilization g₁ v / (state.R * state.T) :=
   div_lt_div_of_pos_right (stabilization_strictAnti_gap hg hlt hv)
     (mul_pos state.R_pos state.T_pos)
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Second-order stabilization for a donor–acceptor energy gap. -/
+noncomputable def orbitalLowering
+    (g coupling : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (coupling * coupling / g)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem orbitalLowering_value
+    (g coupling : Quantity Energy) :
+    (orbitalLowering g coupling).value =
+      stabilization g.value coupling.value := by
+  unfold orbitalLowering stabilization
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem orbitalLowering_toUnits (u : UnitScale)
+    (g coupling : Quantity Energy) :
+    toUnits u (orbitalLowering g coupling) =
+      toUnits u coupling * toUnits u coupling / toUnits u g := by
+  simp only [orbitalLowering, toUnits_cast, toUnits_mul, toUnits_div]
 
 end Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation

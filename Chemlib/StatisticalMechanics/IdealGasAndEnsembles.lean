@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -336,5 +338,36 @@ theorem CanonicalIdealGasEOS.work (m : CanonicalIdealGasEOS) :
   rw [pressure_mul_volume m m.temp.T_pos m.volume_pos, m.factor m.temp.T_pos m.volume_pos,
     one_mul]
   exact mul_assoc (m.particles : ℝ) m.k.kB m.temp.T
+
+end Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+
+namespace Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Translational heat capacity of an ideal gas. -/
+@[chemlib_thermo_simp] theorem gasCapacityQuantity
+    (g : IdealGasCanonical) :
+    (⟨CanonicalSystem.heatCapacityPerParticle g g.k.kB⟩ : Quantity Entropy) =
+      (3 * (g.particles : ℝ) / 2) • (boltzmannQuantity g.k) := by
+  rw [idealGas_heatCapacity]
+  unfold boltzmannQuantity
+  chemlib_units
+
+/-- Unit conversion for `gasCapacityQuantity`. -/
+@[chemlib_simp] theorem toUnits_gasCapacityQuantity (u : UnitScale)
+    (g : IdealGasCanonical) :
+    toUnits u (⟨CanonicalSystem.heatCapacityPerParticle g g.k.kB⟩ : Quantity Entropy) =
+      (3 * (g.particles : ℝ) / 2) * toUnits u (boltzmannQuantity g.k) := by
+  rw [gasCapacityQuantity, toUnits_smul]
+
+open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
+
+/-- Free energy relative to an ideal gas determines the normalized partition function. -/
+theorem relativeGasPartition {A : Type*} [CanonicalEnsemble A] (m : A) (g : IdealGasCanonical)
+    (ht : invTemp m = invTemp g) (hb : invTemp m ≠ 0) :
+    partitionZ m / g.partition = Real.exp (-invTemp m * (freeEnergy m - freeEnergy g)) := by
+  rw [← idealGas_partitionZ, partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub m g ht hb]
 
 end Chemlib.StatisticalMechanics.IdealGasAndEnsembles

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.Electrochemistry.GouyChapman
 public import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
 public import Chemlib.Foundations.Premises
@@ -420,4 +422,41 @@ theorem boltzmann_at_log_activity (θ : SolutionState) (f : FaradayConstant)
     Real.exp_log a.a_pos]
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Occupied fraction of the total surface site density. -/
+noncomputable def siteCoverage
+    (occupied : Quantity (base .amount - Area))
+    (sites : Quantity (base .amount - Area)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (occupied / sites)
+
+/-- SI reading of occupied fraction of the total surface site density. -/
+@[chemlib_simp] theorem siteCoverage_value
+    (occupied : Quantity (base .amount - Area))
+    (sites : Quantity (base .amount - Area)) :
+    (siteCoverage occupied sites).value =
+      occupied.value / sites.value := by
+  unfold siteCoverage
+  chemlib_units
+
+/-- Coherent unit conversion for occupied fraction of the total surface site density. -/
+@[chemlib_simp] theorem siteCoverage_toUnits (u : UnitScale)
+    (occupied : Quantity (base .amount - Area))
+    (sites : Quantity (base .amount - Area)) :
+    toUnits u (siteCoverage occupied sites) =
+      toUnits u occupied / toUnits u sites := by
+  simp only [siteCoverage, toUnits_cast, toUnits_div]
+
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- An adsorption isotherm bounds the measured fraction of occupied sites. -/
+theorem siteCoverage_bounds {M : Type*} [AdsorptionIsotherm M] (m : M)
+    (p : Quantity Pressure) (hp : 0 ≤ p.value)
+    (occupied sites : Quantity (base .amount - Area))
+    (h : occupied.value / sites.value = AdsorptionIsotherm.coverage m p.value) :
+    (siteCoverage occupied sites).value ∈ Set.Icc (0 : ℝ) 1 := by
+  rw [siteCoverage_value, h]
+  exact coverage_mem_Icc_of_pressureQuantity m p hp
+
 end Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation

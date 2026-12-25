@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -297,5 +299,37 @@ theorem modelAssumptions_nonempty : ModelAssumptions ⟨1, 1, 1, 1⟩ :=
 
 theorem solid_witness : ∃ s : Solid, ModelAssumptions s :=
   ⟨_, modelAssumptions_nonempty⟩
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Einstein characteristic temperature from the oscillator quantum. -/
+def einsteinTemperature (ε : Quantity Energy) (k : Quantity Entropy) :
+    Quantity (base .temperature) :=
+  Quantity.cast (by dim_eq)
+    (ε / k)
+
+@[chemlib_simp] theorem einsteinTemperature_value
+    (ε : Quantity Energy) (k : Quantity Entropy) :
+    (einsteinTemperature ε k).value =
+      ε.value / k.value := by
+  unfold einsteinTemperature
+  chemlib_units
+
+@[chemlib_simp] theorem einsteinTemperature_toUnits
+    (u : UnitScale) (ε : Quantity Energy) (k : Quantity Entropy) :
+    toUnits u (einsteinTemperature ε k) =
+      toUnits u ε / toUnits u k := by
+  simp only [einsteinTemperature, toUnits_cast, toUnits_div]
+
+open Chemlib.StatisticalMechanics
+
+/-- Mean energy of a canonical solid with energies tabulated in a common unit. -/
+def canonicalEnergy {A : Type*} [CanonicalSystem.CanonicalEnsemble A] (s : A)
+    (unit : Quantity Energy) : Quantity Energy :=
+  CanonicalSystem.CanonicalEnsemble.meanEnergy s • unit
+
+end
 
 end Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity

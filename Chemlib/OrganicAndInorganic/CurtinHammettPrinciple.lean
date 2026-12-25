@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -286,5 +287,47 @@ theorem ConformerExit.selectivity_strictMonoOn (a b : ConformerExit)
   selectivityRatio_strictMonoOn_of_barrier_lt a b h
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Conformer exit barrier in units of molar thermal energy. -/
+noncomputable def reducedBarrier
+    (barrier RT : Quantity MolarEnergy) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (barrier / RT)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem reducedBarrier_value
+    (barrier RT : Quantity MolarEnergy) :
+    (reducedBarrier barrier RT).value =
+      barrier.value / RT.value := by
+  unfold reducedBarrier
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem reducedBarrier_toUnits (u : UnitScale)
+    (barrier RT : Quantity MolarEnergy) :
+    toUnits u (reducedBarrier barrier RT) =
+      toUnits u barrier / toUnits u RT := by
+  simp only [reducedBarrier, toUnits_cast, toUnits_div]
+
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- The conformer exit rate depends on the typed reduced activation barrier. -/
+theorem exit_rate_reduced (m : ConformerExit) (RT : Quantity MolarEnergy)
+    (h : 0 < RT.value) :
+    ActivatedRateLaw.rate m RT.value =
+      m.A * Real.exp (-(reducedBarrier ⟨m.Gts - m.Gstate⟩ RT).value) := by
+  rw [ActivatedRateLaw.rate_eq m h, reducedBarrier_value, neg_div]
+  rfl
+
+open ActivatedRateLaw
+
+/-- With matching prefactors the activated selectivity is the transition-state ratio. -/
+theorem matched_selectivity {α β : Type*} [ActivatedRateLaw α] [ActivatedRateLaw β]
+    (a : α) (b : β) {rt : ℝ} (ht : 0 < rt) (hp : prefactor a = prefactor b) :
+    selectivityRatio a b rt = productRatioFromTS (barrier a) (barrier b) rt := by
+  rw [selectivityRatio_eq_exp a b ht, hp, div_self (prefactor_pos b).ne', one_mul,
+    productRatioFromTS, neg_div]
 
 end Chemlib.OrganicAndInorganic.CurtinHammettPrinciple

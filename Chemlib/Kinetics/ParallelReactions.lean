@@ -1,5 +1,9 @@
 module
 
+public import Chemlib.Kinetics.ActivatedRateInterface
+
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Kinetics.FirstOrderRateLaws
 
 /-!
@@ -179,4 +183,40 @@ theorem final_product_yield (i : ι) : Tendsto (P i) atTop (𝓝 ((k i / totalRa
   simpa [sub_zero, ← product_eq_share_consumed h] using hlim.const_mul (k i / totalRate k)
 
 end
+end Chemlib.Kinetics.ParallelReactions
+
+namespace Chemlib.Kinetics.ParallelReactions
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Combined rate of reactant consumption. -/
+noncomputable def totalLoss {ι : Type*} [Fintype ι] (ks : ι → ℝ)
+    (c : Quantity Concentration) :
+    Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) ((⟨totalRate ks⟩ : Quantity Frequency) * c)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem totalLoss_value {ι : Type*} [Fintype ι] (ks : ι → ℝ)
+    (c : Quantity Concentration) :
+    (totalLoss ks c).value =
+      totalRate ks * c.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_totalLoss (u : UnitScale)
+    {ι : Type*} [Fintype ι] (ks : ι → ℝ)
+    (c : Quantity Concentration) :
+    toUnits u (totalLoss ks c) =
+      toUnits u (⟨totalRate ks⟩ : Quantity Frequency) * toUnits u c := by
+  unfold totalLoss
+  chemlib_units
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- Activated channels consume a positive concentration at a positive total rate. -/
+theorem activatedLoss_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [Nonempty ι]
+    (m : ι → M) {rt : ℝ} (ht : 0 < rt) (c : Quantity Concentration) (hc : 0 < c.value) :
+    0 < (totalLoss (fun i => rate (m i) rt) c).value :=
+  mul_pos (totalRate_pos (fun i => rate_pos (m i) ht)) hc
+
 end Chemlib.Kinetics.ParallelReactions

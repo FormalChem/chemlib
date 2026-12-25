@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -585,5 +586,33 @@ theorem bindingEnergy_pos_of_planckConstant (p : Chemlib.Foundations.Premises.Pl
 @[chemlib_simp]
 theorem bindingEnergy_zero (μ ℏ : ℝ) : bindingEnergy μ ℏ 0 = 0 := by
   simp [bindingEnergy]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Binding energy from reduced mass, reduced action and exterior decay wavenumber. -/
+def boundEnergy (m : Quantity (base .mass))
+    (a : Quantity Action) (k : Quantity (-base .length)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (a * k * (a * k) / ((2 : ℝ) • m))
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem boundEnergy_value (m : Quantity (base .mass))
+    (a : Quantity Action) (k : Quantity (-base .length)) :
+    (boundEnergy m a k).value = bindingEnergy m.value a.value k.value := by
+  unfold boundEnergy bindingEnergy
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_boundEnergy (u : UnitScale)
+    (m : Quantity (base .mass))
+    (a : Quantity Action) (k : Quantity (-base .length)) :
+    toUnits u (boundEnergy m a k) =
+      bindingEnergy (toUnits u m) (toUnits u a) (toUnits u k) := by
+  rw [boundEnergy, toUnits_cast, toUnits_div, toUnits_mul, toUnits_mul,
+    toUnits_smul, bindingEnergy, pow_two]
+
+end
 
 end Chemlib.NuclearAndRadiochemistry.DeuteronBoundState

@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
@@ -438,5 +441,48 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) := by
     virtual_not_mem := by decide }⟩
   intro k hk
   exact (Finset.mem_singleton.mp hk) ▸ le_rfl
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Frozen-orbital removal energy for integrals in a common energy unit. -/
+def removalEnergy {n : ℕ} (h : Fin n → ℝ) (J K : Fin n → Fin n → ℝ)
+    (S : Finset (Fin n)) (k : Fin n)
+    (unit : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(koopmansIonizationEnergy h J K S k)⟩ : Quantity Dimensionless) * unit)
+
+@[chemlib_simp] theorem removalEnergy_value
+    {n : ℕ} (h : Fin n → ℝ) (J K : Fin n → Fin n → ℝ)
+    (S : Finset (Fin n)) (k : Fin n)
+    (unit : Quantity Energy) :
+    (removalEnergy h J K S k unit).value =
+      (koopmansIonizationEnergy h J K S k) * unit.value := by
+  unfold removalEnergy
+  chemlib_units
+
+@[chemlib_simp] theorem removalEnergy_toUnits
+    (u : UnitScale) {n : ℕ} (h : Fin n → ℝ) (J K : Fin n → Fin n → ℝ)
+    (S : Finset (Fin n)) (k : Fin n)
+    (unit : Quantity Energy) :
+    toUnits u (removalEnergy h J K S k unit) =
+      (koopmansIonizationEnergy h J K S k) * toUnits u unit := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [removalEnergy_value, Quantity.smul_value]
+
+open Chemlib.QuantumChemistry.Operators
+
+/-- Ground-energy difference for cation and neutral Hamiltonians in a common energy unit. -/
+def groundIonization {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (cation neutral : Q)
+    (unit : Quantity Energy) : Quantity Energy :=
+  (QuantumHamiltonianSystem.groundEnergy cation -
+    QuantumHamiltonianSystem.groundEnergy neutral) • unit
+
+end
 
 end Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization

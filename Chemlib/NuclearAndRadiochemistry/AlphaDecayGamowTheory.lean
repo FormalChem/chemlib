@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -389,5 +390,30 @@ theorem transmission_bounds_of_planckConstant (p : Chemlib.Foundations.Premises.
 @[chemlib_simp]
 theorem radiusCorrection_zero : radiusCorrection 0 = 0 := by
   simp [radiusCorrection]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Classical turning point for a Coulomb coefficient and alpha energy. -/
+def outerRadius (k : Quantity (Energy + base .length)) (e : Quantity Energy) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq) (k / e)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem outerRadius_value
+    (k : Quantity (Energy + base .length)) (e : Quantity Energy) :
+    (outerRadius k e).value = turningRadius k.value e.value := by
+  unfold outerRadius turningRadius
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_outerRadius (u : UnitScale)
+    (k : Quantity (Energy + base .length)) (e : Quantity Energy) :
+    toUnits u (outerRadius k e) =
+      toUnits u k / toUnits u e := by
+  rw [outerRadius, toUnits_cast, toUnits_div]
+
+end
 
 end Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory

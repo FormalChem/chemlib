@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
@@ -270,5 +271,27 @@ open Chemlib.Foundations.Premises
   div_lt_div_of_pos_right (anti_energy_shift_strict hs hp hg h) (mul_pos state.R_pos state.T_pos)
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Barrier lowering proportional to squared orbital overlap. -/
+noncomputable def overlapLowering (s p θ : ℝ)
+    (scale : Quantity MolarEnergy) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((⟨overlapStrength s p θ⟩ : Quantity Dimensionless) * scale)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem overlapLowering_value (s p θ : ℝ)
+    (scale : Quantity MolarEnergy) :
+    (overlapLowering s p θ scale).value = (overlapStrength s p θ) * scale.value := by
+  simp only [overlapLowering, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem overlapLowering_toUnits (u : UnitScale) (s p θ : ℝ)
+    (scale : Quantity MolarEnergy) :
+    toUnits u (overlapLowering s p θ scale) =
+      (overlapStrength s p θ) * toUnits u scale := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [overlapLowering_value]
+  chemlib_units
 
 end Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination

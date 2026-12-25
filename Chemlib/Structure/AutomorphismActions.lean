@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.MolecularGraph
 public import Chemlib.Structure.BurnsideOrbits
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -390,6 +391,37 @@ theorem edgeOrbit_card_dvd_group_and_le {V : Type*} [Fintype V] [DecidableEq V]
     Fintype.card (orbit (graphAut Gr) e) ∣ Fintype.card (graphAut Gr) ∧
       Fintype.card (orbit (graphAut Gr) e) ≤ Fintype.card Gr.edgeSet := by
   exact ⟨orbit_card_dvd_group e, Fintype.card_subtype_le _⟩
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Mass on a symmetry orbit with equal atomic mass at equivalent sites. -/
+def orbitMass {X : Type*} (g : SimpleGraph X) (x : X)
+    (mass : Quantity (base .mass)) :
+    Quantity (base .mass) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(Nat.card (MulAction.orbit (graphAut g) x) : ℝ)⟩ : Quantity Dimensionless) * mass)
+
+@[chemlib_simp] theorem orbitMass_value
+    {X : Type*} (g : SimpleGraph X) (x : X)
+    (mass : Quantity (base .mass)) :
+    (orbitMass g x mass).value =
+      (Nat.card (MulAction.orbit (graphAut g) x) : ℝ) * mass.value := by
+  unfold orbitMass
+  chemlib_units
+
+@[chemlib_simp] theorem orbitMass_toUnits
+    (u : UnitScale) {X : Type*} (g : SimpleGraph X) (x : X)
+    (mass : Quantity (base .mass)) :
+    toUnits u (orbitMass g x mass) =
+      (Nat.card (MulAction.orbit (graphAut g) x) : ℝ) * toUnits u mass := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [orbitMass_value, Quantity.smul_value]
 
 end
 

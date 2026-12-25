@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -706,4 +707,30 @@ theorem center_of_mass_diffusion_of_model (m : ModelAssumptions) (dt : ℝ) :
 attribute [chemlib_simp] eigenvalue_zero mode_zero
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Relaxation time of a Rouse mode with bead friction and spring stiffness. -/
+noncomputable def modeLifetime
+    (friction : Quantity (Force - Velocity)) (k : Quantity (Force - base .length))
+    (N p : ℕ) :
+    Quantity (base .time) :=
+  Quantity.cast (by dim_eq) (friction / (eigenvalue N p • k))
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem modeLifetime_value
+    (friction : Quantity (Force - Velocity)) (k : Quantity (Force - base .length))
+    (N p : ℕ) :
+    (modeLifetime friction k N p).value =
+      relaxationTime k.value friction.value N p := by
+  unfold modeLifetime relaxationTime
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem modeLifetime_toUnits (u : UnitScale)
+    (friction : Quantity (Force - Velocity)) (k : Quantity (Force - base .length))
+    (N p : ℕ) :
+    toUnits u (modeLifetime friction k N p) =
+      toUnits u friction / (eigenvalue N p * toUnits u k) := by
+  simp only [modeLifetime, toUnits_cast, toUnits_div, toUnits_smul]
+
 end Chemlib.PolymerAndSoftMatter.RouseDynamics

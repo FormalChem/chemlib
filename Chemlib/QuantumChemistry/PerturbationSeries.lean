@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -596,5 +598,37 @@ end
 
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) :=
   model_nonempty 1
+
+end Chemlib.QuantumChemistry.PerturbationSeries
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.PerturbationSeries
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
+
+variable {n : ℕ} (M : ModelAssumptions n) (i : Fin n)
+
+/-- Energy denominator measured from the unperturbed reference. -/
+def excitation : Quantity Energy := ⟨M.level i - M.base⟩
+
+/-- A positive spectral separation gives a positive energy denominator. -/
+@[chemlib_simp] theorem excitation_pos (h : M.base < M.level i) (u : UnitScale) :
+    0 < toUnits u (excitation M i : Quantity Energy) := by
+  apply toUnits_pos
+  change 0 < M.level i - M.base
+  chemlib_pos
+
+/-- Realizing the model levels as eigenvalues identifies its perturbation denominator. -/
+@[chemlib_simp] theorem excitation_gap (hx : x.val ≠ 0) (hy : y.val ≠ 0)
+    (ha : (op q).op x = (M.base : ℂ) • x.val)
+    (hb : (op q).op y = (M.level i : ℂ) • y.val) :
+    transitionEnergy q x y = (excitation M i : Quantity Energy) :=
+  transitionEnergy_of_eigen q x y hx hy ha hb
 
 end Chemlib.QuantumChemistry.PerturbationSeries

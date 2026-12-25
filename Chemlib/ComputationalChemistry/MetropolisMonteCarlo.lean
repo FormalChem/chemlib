@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Probability.Moments.Variance
@@ -425,6 +427,44 @@ theorem anticorrelated_two_state (T : ℝ) (hT : 0 < T) :
   · change (1 + 2 * (∑' n, c (n+1)) / c 0)⁻¹ = 3
     rw [hsum.tsum_eq, hc]
     norm_num
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+omit [Fintype S] [DecidableEq S]
+
+open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- Signed molar energy change relative to the thermal scale. -/
+def stepRatio (δ : Quantity MolarEnergy) (s : ThermalState) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (δ / molarThermalEnergyQuantity s)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem stepRatio_value (δ : Quantity MolarEnergy) (s : ThermalState) :
+    (stepRatio δ s).value = δ.value / (s.R * s.T) := by
+  unfold stepRatio
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_stepRatio (u : UnitScale)
+    (δ : Quantity MolarEnergy) (s : ThermalState) :
+    toUnits u (stepRatio δ s) =
+      toUnits u δ / toUnits u (molarThermalEnergyQuantity s) := by
+  rw [stepRatio, toUnits_cast, toUnits_div]
+
+/-- Canonical acceptance depends only on the dimensionless energy change. -/
+theorem acceptance_canonical {α : Type*} [CanonicalEnsemble α] (m : α)
+    (E : S → Quantity MolarEnergy) (s : ThermalState) (i j : S)
+    (hβ : CanonicalEnsemble.invTemp m = 1 / (s.R * s.T)) :
+    acceptance (fun i => (E i).value) (s.R * s.T) i j =
+      min 1 (Real.exp (-(E j - E i).value * CanonicalEnsemble.invTemp m)) := by
+  rw [acceptance_energy _ _ (mul_pos s.R_pos s.T_pos), hβ, mul_one_div]
+  rfl
+
+end
 
 end
 

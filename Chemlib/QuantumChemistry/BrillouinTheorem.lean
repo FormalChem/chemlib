@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Mathlib.Analysis.Matrix.Spectrum
@@ -336,5 +338,39 @@ end
 
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1) :=
   model_nonempty 1 1
+
+end Chemlib.QuantumChemistry.BrillouinTheorem
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.BrillouinTheorem
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
+
+variable {n m : ℕ} (M : ModelAssumptions n m) (a : Fin n) (r : Fin m)
+
+/-- Energy cost of the single substitution. -/
+def substitutionCost : Quantity Energy :=
+  ⟨M.H (single a r) (single a r) - M.H (reference n m) (reference n m)⟩
+
+/-- At stationarity the full rotation cost has no term linear in the angle. -/
+@[chemlib_simp] theorem rotationCost (t : ℝ)
+    (hx : rayleigh q x = energy M.H a r 0) (hy : rayleigh q y = energy M.H a r t) :
+    transitionEnergy q x y = Real.sin t ^ 2 • (substitutionCost M a r : Quantity Energy) := by
+  unfold transitionEnergy
+  rw [hx, hy, stationary_energy_change]
+  rfl
+
+/-- Reversing the angle leaves the stationary rotation cost unchanged. -/
+@[chemlib_simp] theorem rotationCost_neg (t : ℝ) :
+    Real.sin (-t) ^ 2 • (substitutionCost M a r : Quantity Energy) =
+      Real.sin t ^ 2 • substitutionCost M a r := by
+  rw [Real.sin_neg]
+  chemlib_units
 
 end Chemlib.QuantumChemistry.BrillouinTheorem

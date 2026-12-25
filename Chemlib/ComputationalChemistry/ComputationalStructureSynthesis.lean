@@ -1,0 +1,138 @@
+module
+
+public import Chemlib.ComputationalChemistry.ConfigurationInteraction
+public import Chemlib.ComputationalChemistry.ConformationalAveraging
+public import Chemlib.ComputationalChemistry.CoupledClusterExponential
+public import Chemlib.ComputationalChemistry.DistanceGeometryEmbedding
+public import Chemlib.ComputationalChemistry.GraphCanonicalization
+public import Chemlib.ComputationalChemistry.NudgedElasticBand
+public import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
+public import Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
+public import Chemlib.Structure.CayleyPrufer
+public import Chemlib.Structure.ConfigurationManifold
+public import Chemlib.Structure.CoulsonFormula
+public import Chemlib.Structure.MatchingPolynomialQuantity
+public import Chemlib.Structure.MolecularCore
+public import Chemlib.Structure.PolyaEnumeration
+public import Chemlib.Structure.WienerIndex
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Meta.ChemTacticsCore
+
+/-! # Molecular structure and computational energy estimates -/
+
+set_option linter.style.longFileDefValue 800
+
+@[expose] public section
+
+namespace Chemlib.ComputationalChemistry.ComputationalStructureSynthesis
+
+open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.QuantityBridge
+open Chemlib.QuantumChemistry.Operators Chemlib.Structure
+open ConfigurationInteraction ConformationalAveraging CoupledClusterExponential
+open DistanceGeometryEmbedding GraphCanonicalization NudgedElasticBand QMMMEnergyPartitioning
+open CayleyPrufer ConfigurationManifold CoulsonFormula MatchingPolynomial MolecularCore
+open PolyaEnumeration WienerIndex SimpleGraph AdjacencySpectrum
+
+/-- A fixed-node calculation bounds the physical ground energy when the matrix ground
+energy is realized by a nonzero trial vector in the physical domain. -/
+theorem fixed_node_bound {Q F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    [CompleteSpace F] [QuantumHamiltonianSystem Q F] (q : Q)
+    (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
+    {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {H : Matrix ι ι ℝ} (hh : H.IsHermitian) {N : Set ι} (hf : ∃ i, i ∉ N)
+    (h : QuantumHamiltonianSystem.rayleigh q v = VariationalQuantumMonteCarlo.groundEnergy hh) :
+    QuantumHamiltonianSystem.groundEnergy q ≤ VariationalQuantumMonteCarlo.fixedNodeEnergy H N :=
+  (QuantumHamiltonianSystem.rayleigh_lower_bound q v hv).trans
+    (h.trans_le (VariationalQuantumMonteCarlo.fixedNode_upper_bound hh hf))
+
+/-- A calibrated CISD Rayleigh value bounds the physical ground energy in SI coordinates. -/
+theorem cisd_bound {Q F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    [CompleteSpace F] [QuantumHamiltonianSystem Q F] (q : Q)
+    (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
+    (scale : Quantity Energy) (g : ℝ) (hg : 0 ≤ g)
+    (hc : (cisdMatrix g).IsHermitian)
+    (h : QuantumHamiltonianSystem.rayleigh q v = ground hc * scale.value) :
+    QuantumHamiltonianSystem.groundEnergy q ≤ -(Real.sqrt 2 * g) * scale.value := by
+  rw [cisd_ground g hg] at h
+  exact (QuantumHamiltonianSystem.rayleigh_lower_bound q v hv).trans_eq h
+
+/-- For two identical fragments calibrated to the same monomer, the additive cluster
+energy is strictly below the truncated CI dimer energy at positive coupling. -/
+theorem fragment_comparison {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (H A : Op ι) (ha : IsNilpotent A) (r : ι) (g : ℝ) (hg : 0 < g)
+    (hf : (fragment g).IsHermitian) (hc : (cisdMatrix g).IsHermitian)
+    (h : energy H A r = ground hf) :
+    energy (fragmentSum H H) (fragmentSum A A) (r, r) < ground hc := by
+  rw [fragment_energy_additive H H ha ha, h]
+  exact cisd_not_size_consistent g hg
+
+/-- Matched boundary terms give identical conformational averages for subtractive
+and additive hybrid energies, even with conformer-dependent quantum terms. -/
+theorem hybrid_shift {ι Q M B : Type*} [Fintype ι] [Fintype Q] [Fintype M] [Fintype B]
+    (low : Q ⊕ (M ⊕ B) → ℝ) (qm : ι → Q → ℝ) (cross : B → ℝ)
+    (h : ∀ b, low (.inr (.inr b)) = cross b) (O : ι → ℝ)
+    (hne : Nonempty ι) (kT offset : ℝ) (ht : 0 < kT) :
+    average O (fun i => subtractiveEnergy low (qm i) (fun j => low (.inl j)) + offset) kT =
+      average O (fun i => additiveEnergy (qm i) (fun j => low (.inr (.inl j))) cross) kT := by
+  simp only [schemes_equal_of_matched_terms low _ cross h]
+  exact average_shift _ _ _ _ hne ht
+
+/-- A full turn of a torsional band leaves the sampled barrier unchanged. -/
+theorem torsion_barrier {m : ℕ} (v : ℝ) (n : ℕ) (x : Fin (m + 1) → ℝ)
+    (c : Fin (m + 1)) (hc : ∀ i, (torsion v n).energy (x i) ≤ (torsion v n).energy (x c)) :
+    Finset.univ.sup' Finset.univ_nonempty (fun i =>
+      (torsion v n).energy (x i + 2 * Real.pi) - (torsion v n).energy (x 0 + 2 * Real.pi)) =
+      (torsion v n).energy (x c) - (torsion v n).energy (x 0) := by
+  simp only [torsion_periodic v n _]
+  exact sampled_activation_barrier _ x c hc
+
+/-- A colour-dependent coordinate assignment has the same anchored Gram matrix
+after a molecular automorphism, with rank bounded by the embedding dimension. -/
+theorem relabel_embedding {n : ℕ} (G : Molecule (Fin n)) (e : Iso G G)
+    (p : Fin n → Point) (o : Fin n) (k : ℕ)
+    (h : ∀ i j, (i, j) ∈ colours G k → p i = p j) :
+    anchoredGram (distances (p ∘ e.toEquiv)) o = anchoredGram (distances p) o ∧
+      (anchoredGram (distances (p ∘ e.toEquiv)) o).rank ≤ 3 := by
+  have he : p ∘ e.toEquiv = p := funext fun i => (h i _ (automorphism_same_colour G e k i)).symm
+  rw [he]
+  refine ⟨rfl, ?_⟩
+  rw [anchoredGram_distances]
+  exact gram_rank_le_three _
+
+attribute [local instance] Classical.propDecidable
+
+/-- Hydrogen cycles of a methane ligand permutation account for its full hydrogen count. -/
+theorem methane_cycles (p : Equiv.Perm (Fin 4)) :
+    ∑ q, cycleLength p q =
+      ChemicalGraph.composition (tetrahedralCarbon (fun _ => 1)).mol 1 := by
+  rw [sum_cycleLengths, Fintype.card_fin]
+  exact methane.2.1.symm
+
+/-- The squared total degree of a labelled tree is bounded by four times its Wiener index. -/
+theorem tree_distance_bound {n : ℕ} (T : LabelledTree n) :
+    (∑ v, T.val.degree v) ^ 2 ≤ 4 * wienerIndex T.val := by
+  have h := (tree_bounds T.val T.property).1
+  rw [Fintype.card_fin] at h
+  rw [tree_degree_sum, mul_pow]
+  exact Nat.mul_le_mul_left 4 h
+
+/-- The matching-root sum of the four-site chain gives its Coulson energy in any units. -/
+theorem path_binding (u : UnitScale) (β : Quantity Energy) :
+    toUnits u (resonanceEnergy (pathGraph 4) β) =
+      (2 * Real.sqrt 5 - ((matchingPoly (pathGraph 4)).roots.map abs).sum) * toUnits u β := by
+  unfold UnitSystems.toUnits
+  rw [resonanceEnergy_value, path_four_energy, mul_div_assoc]
+
+/-- A forest has zero resonance correction relative to any energy reference. -/
+theorem forest_ratio (u : UnitScale) (β ref : Quantity Energy) (n : ℕ) :
+    toUnits u (resonanceEnergy (pathGraph n) β) / toUnits u ref = 0 := by
+  rw [← sameDimRatio_in_units, sameDimRatio_value,
+    resonanceEnergy_forest _ (isAcyclic_pathGraph n)]
+  chemlib_units
+
+set_option linter.hashCommand false in
+#lint only docBlame
+
+end Chemlib.ComputationalChemistry.ComputationalStructureSynthesis

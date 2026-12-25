@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.ComputationalChemistry.ComputationalStructureSynthesis
 public import Chemlib.ComputationalChemistry.ConfigurationInteraction
 public import Chemlib.ComputationalChemistry.ConformationalAveraging
 public import Chemlib.ComputationalChemistry.CoupledClusterExponential

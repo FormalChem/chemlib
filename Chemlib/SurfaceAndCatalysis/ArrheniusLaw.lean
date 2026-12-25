@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Kinetics.ArrheniusLaw
@@ -215,4 +217,41 @@ theorem SurfaceStep.strictMonoOn (m : SurfaceStep) (h : 0 < m.Ea) :
   rate_strictMonoOn_of_barrier_pos m h
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Apparent activation energy at fixed surface coverage. -/
+def apparentBarrier (E H : Quantity MolarEnergy) (θ : ℝ) :
+    Quantity MolarEnergy :=
+  E + Quantity.cast (by dim_eq) ((⟨1 - θ⟩ : Quantity Dimensionless) * H)
+
+/-- SI formula for apparent activation energy at fixed surface coverage. -/
+@[chemlib_simp] theorem apparentBarrier_value (E H : Quantity MolarEnergy) (θ : ℝ) :
+    (apparentBarrier E H θ).value =
+      E.value + (1 - θ) * H.value := by
+  unfold apparentBarrier
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_apparentBarrier (u : UnitScale)
+    (E H : Quantity MolarEnergy) (θ : ℝ) :
+    toUnits u (apparentBarrier E H θ) =
+      toUnits u E + (1 - θ) * toUnits u H := by
+  unfold apparentBarrier
+  chemlib_units
+
+/-- Identification with the logarithmic derivative at the measured temperature. -/
+theorem apparentBarrier_eq (A B R : ℝ) (E H : Quantity MolarEnergy) (p : Quantity Pressure)
+    (T : Quantity (base .temperature)) (hA : 0 < A) (hB : 0 < B) (hR : 0 < R)
+    (hp : 0 < p.value) (hT : 0 < T.value) :
+    (apparentBarrier E H (LangmuirIsotherm.coverage
+      (adsorptionConstant B H.value R T.value) p.value)).value =
+      apparentEnergy (surfaceRate A E.value B H.value R p.value) R T.value := by
+  rw [apparentBarrier_value]
+  symm
+  apply apparentEnergy_eq <;> chemlib_pos
+
+end
+
 end Chemlib.SurfaceAndCatalysis.ArrheniusLaw

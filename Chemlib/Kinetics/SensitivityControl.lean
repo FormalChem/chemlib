@@ -1,4 +1,8 @@
 module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 public import Chemlib.Kinetics.RelaxationStability
 /-!
@@ -608,5 +612,42 @@ namespace Chemlib.Kinetics.SensitivityControl
 /-- The two-enzyme system realizes the steady-state assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Fin 2) (Fin 1)) :=
   ⟨TwoEnzyme.model ⟨1, 1, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
+
+end Chemlib.Kinetics.SensitivityControl
+
+namespace Chemlib.Kinetics.SensitivityControl
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Reference product formed under constant throughput. -/
+noncomputable def throughputStep (q : TwoEnzyme.Parameters)
+    (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨TwoEnzyme.throughput q⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem throughputStep_value (q : TwoEnzyme.Parameters)
+    (dt : Quantity (base .time)) :
+    (throughputStep q dt).value =
+      TwoEnzyme.throughput q * dt.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_throughputStep (u : UnitScale)
+    (q : TwoEnzyme.Parameters)
+    (dt : Quantity (base .time)) :
+    toUnits u (throughputStep q dt) =
+      toUnits u (⟨TwoEnzyme.throughput q⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold throughputStep
+  chemlib_units
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- Positive enzyme levels preserve positivity of activated specific rates. -/
+theorem activatedRates_pos {M ι μ : Type*} [ActivatedRateLaw M]
+    (m : (μ → ℝ) → ι → M) (s : μ → ℝ) {e : ι → ℝ} (he : ∀ i, 0 < e i)
+    {rt : ℝ} (ht : 0 < rt) (i : ι) :
+    0 < rates (fun x j => rate (m x j) rt) e s i :=
+  mul_pos (he i) (rate_pos (m s i) ht)
 
 end Chemlib.Kinetics.SensitivityControl

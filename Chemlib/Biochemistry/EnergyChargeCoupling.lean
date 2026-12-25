@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Order.IntermediateValue
@@ -281,5 +283,35 @@ theorem atp_coupled_forward_iff (muS muP muATP muADP muPi : ℝ) :
   constructor <;> intro h <;> linarith
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Fully charged equivalents in an adenylate pool of given concentration. -/
+noncomputable def chargedPool (p : Pool)
+    (poolSize : Quantity Concentration) : Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨p.charge⟩ : Quantity Dimensionless) * poolSize)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem chargedPool_value (p : Pool)
+    (poolSize : Quantity Concentration) :
+    (chargedPool p poolSize).value = (p.charge) * poolSize.value := by
+  simp only [chargedPool, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem chargedPool_toUnits (u : UnitScale) (p : Pool)
+    (poolSize : Quantity Concentration) :
+    toUnits u (chargedPool p poolSize) =
+      (p.charge) * toUnits u poolSize := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [chargedPool_value]
+  chemlib_units
+
+open Chemlib.Foundations
+
+/-- A mixture's typed chemical potentials give the coupling model's reaction energy. -/
+theorem mixture_reaction_energy {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (ν : S → ℝ) :
+    reactionGibbs ν (fun i => (ChemicalMixture.chemPotQuantity m i).value) =
+      ChemicalMixture.reactionGibbs m ν := rfl
 
 end Chemlib.Biochemistry.EnergyChargeCoupling

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Chemlib.Foundations.Premises
@@ -257,5 +259,44 @@ open Chemlib.Foundations.Premises
   rw [fixedTime_change, hc, mul_div_cancel_left₀ _ initial.c_pos.ne']
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Mean analyte depletion rate over a sampling interval. -/
+noncomputable def meanConsumptionRate
+    (initial : Quantity Concentration)
+    (final : Quantity Concentration)
+    (elapsed : Quantity (base .time)) :
+    Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) ((initial - final) / elapsed)
+
+/-- SI reading of mean analyte depletion rate over a sampling interval. -/
+@[chemlib_simp] theorem meanConsumptionRate_value
+    (initial : Quantity Concentration)
+    (final : Quantity Concentration)
+    (elapsed : Quantity (base .time)) :
+    (meanConsumptionRate initial final elapsed).value =
+      (initial.value - final.value) / elapsed.value := by
+  unfold meanConsumptionRate
+  chemlib_units
+
+/-- Coherent unit conversion for mean analyte depletion rate over a sampling interval. -/
+@[chemlib_simp] theorem meanConsumptionRate_toUnits (u : UnitScale)
+    (initial : Quantity Concentration)
+    (final : Quantity Concentration)
+    (elapsed : Quantity (base .time)) :
+    toUnits u (meanConsumptionRate initial final elapsed) =
+      (toUnits u initial - toUnits u final) / toUnits u elapsed := by
+  simp only [meanConsumptionRate, toUnits_cast, toUnits_div,
+    Chemlib.Foundations.QuantityBridge.toUnits_sub]
+
+open Chemlib.Kinetics ReversibleInterface
+
+/-- For a reversible assay with unit stoichiometry, net depletion signals positive affinity. -/
+theorem depletion_iff_affinity {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
+    (hx : x ∈ domain m) (a b : Quantity Concentration) (dt : Quantity (base .time))
+    (h : (meanConsumptionRate a b dt).value = netFlux m x) :
+    0 < (meanConsumptionRate a b dt).value ↔ 0 < affinity m x := by
+  rw [h, netFlux_pos_iff m x hx]
 
 end Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis

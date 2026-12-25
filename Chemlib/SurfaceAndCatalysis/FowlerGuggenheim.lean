@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
@@ -382,4 +384,38 @@ theorem IdealSurface.equilibrium_iff (m : IdealSurface) (k : BoltzmannConstant)
   norm_num
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar pair interaction contribution to the surface free energy. -/
+def lateralEnergy (W : Quantity MolarEnergy) (θ : ℝ) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (W * (⟨θ ^ 2 / 2⟩ : Quantity Dimensionless))
+
+/-- SI formula for molar pair interaction contribution to the surface free energy. -/
+@[chemlib_simp] theorem lateralEnergy_value (W : Quantity MolarEnergy) (θ : ℝ) :
+    (lateralEnergy W θ).value =
+      freeEnergy 0 W.value θ := by
+  unfold lateralEnergy
+  unfold freeEnergy
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_lateralEnergy (u : UnitScale)
+    (W : Quantity MolarEnergy) (θ : ℝ) :
+    toUnits u (lateralEnergy W θ) =
+      freeEnergy 0 (toUnits u W) θ := by
+  unfold lateralEnergy
+  unfold freeEnergy
+  chemlib_units
+
+/-- Repulsive interactions contribute nonnegative energy at all coverages. -/
+theorem lateralEnergy_nonneg (W : Quantity MolarEnergy) (θ : ℝ) (hW : 0 ≤ W.value) :
+    0 ≤ (lateralEnergy W θ).value := by
+  rw [lateralEnergy_value, freeEnergy, zero_mul, zero_add]
+  chemlib_pos
+
+end
+
 end Chemlib.SurfaceAndCatalysis.FowlerGuggenheim

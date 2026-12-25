@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -411,4 +412,38 @@ theorem modal_turning_radius_bound (o : Oscillator) (d : ℝ) (hd : 0 < huangRhy
       exact abs_le.mpr ⟨by linarith [hm.2], by linarith [hm.1]⟩
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Power in one vibronic band from the common electronic intensity. -/
+def bandPower {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (f i : H)
+    (total : Quantity Power) :
+    Quantity Power :=
+  Quantity.cast (by dim_eq)
+    ((⟨(factor f i)⟩ : Quantity Dimensionless) * total)
+
+@[chemlib_simp] theorem bandPower_value
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (f i : H)
+    (total : Quantity Power) :
+    (bandPower f i total).value =
+      (factor f i) * total.value := by
+  unfold bandPower
+  chemlib_units
+
+@[chemlib_simp] theorem bandPower_toUnits
+    (u : UnitScale) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (f i : H)
+    (total : Quantity Power) :
+    toUnits u (bandPower f i total) =
+      (factor f i) * toUnits u total := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [bandPower_value, Quantity.smul_value]
+
+end
+
 end Chemlib.SpectroscopyAndPhotochemistry.FranckCondon

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.ChemicalEngineering.HenryLaw
@@ -291,5 +292,37 @@ theorem coverage_eq_capacityShare [DecidableEq ι] (t : PositiveTemperature)
   have hr := remaining_pos hV hZ hcard i
   rw [div_mul_eq_mul_div, one_add_div hr.ne', add_comm (remainingCapacity V Z i),
     div_div_div_cancel_right₀ hr.ne']
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Equilibrium fugacity from inventory and total capacity. -/
+noncomputable def systemFugacity
+    (inventory : Quantity (base .amount))
+    (capacity : Quantity (base .amount - Pressure)) :
+    Quantity Pressure :=
+  Quantity.cast (by dim_eq) (inventory / capacity)
+
+/-- SI reading of equilibrium fugacity from inventory and total capacity. -/
+@[chemlib_simp] theorem systemFugacity_value
+    (inventory : Quantity (base .amount))
+    (capacity : Quantity (base .amount - Pressure)) :
+    (systemFugacity inventory capacity).value =
+      inventory.value / capacity.value := by
+  unfold systemFugacity
+  chemlib_units
+
+/-- Coherent unit conversion for equilibrium fugacity from inventory and total capacity. -/
+@[chemlib_simp] theorem systemFugacity_toUnits (u : UnitScale)
+    (inventory : Quantity (base .amount))
+    (capacity : Quantity (base .amount - Pressure)) :
+    toUnits u (systemFugacity inventory capacity) =
+      toUnits u inventory / toUnits u capacity := by
+  simp only [systemFugacity, toUnits_cast, toUnits_div]
+
+/-- Each compartment has the pressure obtained from the total inventory balance. -/
+theorem systemFugacity_eq {ι : Type*} [Fintype ι] {V Z : ι → ℝ} {M : ℝ}
+    (s : EquilibriumState V Z M) (i : ι) :
+    systemFugacity ⟨M⟩ ⟨totalCapacity V Z⟩ = (⟨s.f i⟩ : Quantity Pressure) :=
+  Quantity.ext (fugacity_of_balance s i).symm
 
 end Chemlib.EnvironmentalAndGeochemistry.FugacityModel

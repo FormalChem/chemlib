@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.PetriNet
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
@@ -226,5 +228,42 @@ theorem consistent_iff_positive_rational_kernel :
         simp_rw [hscale, mul_left_comm (incidence N p _ : ℚ) (d : ℚ)]
         rw [← Finset.mul_sum, hrow, mul_zero]
       exact_mod_cast h
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+omit [DecidableEq T]
+
+/-- Net amount change at a place for a signed transition count vector. -/
+def cycleChange (net : Net P T) (x : T → ℤ) (p : P)
+    (q : Quantity (base .amount)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨((incidence net).mulVec x p : ℝ)⟩ : Quantity Dimensionless) * q)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem cycleChange_value (net : Net P T) (x : T → ℤ) (p : P)
+    (q : Quantity (base .amount)) :
+    (cycleChange net x p q).value =
+      ((incidence net).mulVec x p : ℝ) * q.value := by
+  unfold cycleChange
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_cycleChange (u : UnitScale)
+    (net : Net P T) (x : T → ℤ) (p : P)
+    (q : Quantity (base .amount)) :
+    toUnits u (cycleChange net x p q) =
+      ((incidence net).mulVec x p : ℝ) * toUnits u q := by
+  rw [cycleChange, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+/-- A transition invariant returns the amount at each place to its initial value. -/
+theorem cycleChange_zero {x : T → ℤ} (hx : IsTInvariant N x) (p : P)
+    (q : Quantity (base .amount)) : (cycleChange N x p q).value = 0 := by
+  rw [cycleChange_value, show (incidence N).mulVec x = 0 from hx]
+  simp
+
+end
 
 end Chemlib.Composition.TInvariants

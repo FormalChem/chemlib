@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -275,5 +277,28 @@ theorem two_state_truncation_strict :
   linarith
 
 end
+
+end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
+
+namespace Chemlib.StatisticalMechanics.FreeEnergyPerturbation
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Linear interpolation of Hamiltonians preserves energy dimension. -/
+@[chemlib_thermo_simp] theorem couplingQuantity {A : Type*}
+    (H D : A → Quantity Energy) (t : ℝ) (x : A) :
+    (⟨coupling (fun i => (H i).value) (fun i => (D i).value) t x⟩ : Quantity Energy) =
+      H x + t • D x := by
+  unfold coupling
+  chemlib_units
+
+/-- Changing energy units commutes with interpolation at fixed coupling. -/
+@[chemlib_simp] theorem toUnits_coupling (u : UnitScale) {A : Type*}
+    (H D : A → Quantity Energy) (t : ℝ) (x : A) :
+    toUnits u (⟨coupling (fun i => (H i).value) (fun i => (D i).value) t x⟩ : Quantity Energy) =
+      coupling (fun i => toUnits u (H i)) (fun i => toUnits u (D i)) t x := by
+  rw [couplingQuantity, toUnits_add, toUnits_smul]
+  rfl
 
 end Chemlib.StatisticalMechanics.FreeEnergyPerturbation

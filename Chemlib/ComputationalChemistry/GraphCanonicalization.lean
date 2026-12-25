@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Logic.Encodable.Basic
@@ -602,5 +603,43 @@ theorem regular_graphs_indistinguishable :
   · rintro ⟨e⟩
     have ht := triangle_transport e (x := 0) (by unfold TriangleAt; decide)
     exact (by unfold TriangleAt; decide : ∀ x, ¬TriangleAt (fixture false) x) _ ht
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+omit [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+
+/-- Atomic mass obtained from relative masses indexed by canonical atom labels. -/
+@[expose] def atomMass (G : Molecule V) (mass : ℕ → ℝ) (v : V)
+    (scale : Quantity (base .mass)) :
+    Quantity (base .mass) :=
+  Quantity.cast (by dim_eq) ((⟨mass (G.atom v)⟩ : Quantity Dimensionless) * scale)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem atomMass_value (G : Molecule V) (mass : ℕ → ℝ) (v : V)
+    (scale : Quantity (base .mass)) :
+    (atomMass G mass v scale).value =
+      mass (G.atom v) * scale.value := by
+  unfold atomMass
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_atomMass (u : UnitScale)
+    (G : Molecule V) (mass : ℕ → ℝ) (v : V)
+    (scale : Quantity (base .mass)) :
+    toUnits u (atomMass G mass v scale) =
+      mass (G.atom v) * toUnits u scale := by
+  rw [atomMass, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+/-- Isomorphic molecules assign identical masses to corresponding atoms. -/
+theorem atomMass_iso {G : Molecule V} {H : Molecule W} (e : Iso G H)
+    (mass : ℕ → ℝ) (v : V) (scale : Quantity (base .mass)) :
+    atomMass G mass v scale = atomMass H mass (e.toEquiv v) scale := by
+  unfold atomMass
+  rw [e.atom_eq]
+
+end
 
 end Chemlib.ComputationalChemistry.GraphCanonicalization

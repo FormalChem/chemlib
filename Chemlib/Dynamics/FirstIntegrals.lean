@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -310,5 +312,40 @@ theorem lyapunov_no_nonconstant_periodic (hx : IsTrajectory F x) (hD : ∀ t, x 
     (fun u => (hx u).deriv.trans (lyapunov_periodic_stationary hx hD hV hstrict hP hp u)) s t)
 
 end
+
+end Chemlib.Dynamics.FirstIntegrals
+
+namespace Chemlib.Dynamics.FirstIntegrals
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Phase advance on an oscillator circle. -/
+noncomputable def oscillatorPhase (ω : Quantity Frequency)
+    (dt : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (ω * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem oscillatorPhase_value (ω : Quantity Frequency)
+    (dt : Quantity (base .time)) :
+    (oscillatorPhase ω dt).value =
+      ω.value * dt.value := by
+  unfold oscillatorPhase
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_oscillatorPhase (u : UnitScale)
+    (ω : Quantity Frequency)
+    (dt : Quantity (base .time)) :
+    toUnits u (oscillatorPhase ω dt) =
+      toUnits u ω * toUnits u dt := by
+  unfold oscillatorPhase
+  rw [toUnits_cast, toUnits_mul]
+
+/-- At the physical phase advance, the oscillator stays on its initial energy level. -/
+theorem phase_energy (ω : Quantity Frequency) (dt : Quantity (base .time)) (r a : ℝ) :
+    oscillatorEnergy (oscillatorCircle r a (oscillatorPhase ω dt).value) = r ^ 2 / 2 := by
+  simp only [oscillatorEnergy, oscillatorCircle, neg_sq, mul_pow, ← mul_add,
+    Real.cos_sq_add_sin_sq, mul_one]
 
 end Chemlib.Dynamics.FirstIntegrals

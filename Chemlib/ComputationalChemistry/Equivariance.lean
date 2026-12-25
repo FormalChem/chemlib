@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.LinearAlgebra.CrossProduct
@@ -274,5 +275,34 @@ theorem harmonicPairPotential_witness :
     change -(fderiv ℝ harmonicPairPotential ![0, e] (Pi.single 0 e)) = 0 at hz
     norm_num at he
     linarith
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+omit [Fintype N]
+
+/-- Work of a constant force component over a signed displacement. -/
+def componentWork (U : Config N → ℝ) (x : Config N) (i : N) (j : Fin 3)
+    (dx : Quantity (base .length)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨force U x i j⟩ : Quantity Force) * dx)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem componentWork_value (U : Config N → ℝ) (x : Config N) (i : N) (j : Fin 3)
+    (dx : Quantity (base .length)) :
+    (componentWork U x i j dx).value = force U x i j * dx.value := by
+  unfold componentWork
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_componentWork (u : UnitScale)
+    (U : Config N → ℝ) (x : Config N) (i : N) (j : Fin 3)
+    (dx : Quantity (base .length)) :
+    toUnits u (componentWork U x i j dx) =
+      toUnits u (⟨force U x i j⟩ : Quantity Force) * toUnits u dx := by
+  rw [componentWork, toUnits_cast, toUnits_mul]
+
+end
 
 end Chemlib.ComputationalChemistry.Equivariance

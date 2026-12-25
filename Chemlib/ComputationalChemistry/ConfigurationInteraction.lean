@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.Order.Interval.Finset.Fin
@@ -369,5 +371,46 @@ theorem cisd_not_size_consistent (g : ℝ) (hg : 0 < g) :
 theorem cisd_zero_coupling_additive :
     ground (cisd_hermitian 0) = ground (fragment_hermitian 0) + ground (fragment_hermitian 0) := by
   simp [cisd_ground, fragment_ground]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- CI Rayleigh energy for a matrix expressed in the reference energy unit. -/
+def ciEnergy (A : Matrix I I ℂ) (x : State I)
+    (scale : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨energy A x⟩ : Quantity Dimensionless) * scale)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem ciEnergy_value (A : Matrix I I ℂ) (x : State I)
+    (scale : Quantity Energy) :
+    (ciEnergy A x scale).value =
+      energy A x * scale.value := by
+  unfold ciEnergy
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_ciEnergy (u : UnitScale)
+    (A : Matrix I I ℂ) (x : State I)
+    (scale : Quantity Energy) :
+    toUnits u (ciEnergy A x scale) =
+      energy A x * toUnits u scale := by
+  rw [ciEnergy, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+open Chemlib.QuantumChemistry.Operators
+
+/-- Matching a trial energy to an operator Rayleigh quotient certifies its lower bound. -/
+theorem ciEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] [CompleteSpace F] [QuantumHamiltonianSystem Q F]
+    (q : Q) (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
+    (A : Matrix I I ℂ) (x : State I) (scale : Quantity Energy)
+    (h : (ciEnergy A x scale).value = QuantumHamiltonianSystem.rayleigh q v) :
+    QuantumHamiltonianSystem.groundEnergy q ≤ (ciEnergy A x scale).value := by
+  rw [h]
+  exact QuantumHamiltonianSystem.rayleigh_lower_bound q v hv
+
+end
 
 end Chemlib.ComputationalChemistry.ConfigurationInteraction

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.LinearSystems
 public import Mathlib.Dynamics.OmegaLimit
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -519,5 +521,34 @@ end
 /-- The one-dimensional identity matrix supplies a complete linear flow. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (1 : Matrix Unit Unit ℝ).mulVec) :=
   ⟨linearModel 1⟩
+
+end Chemlib.Dynamics.LaSalle
+
+namespace Chemlib.Dynamics.LaSalle
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Energy for a dimensionless quadratic Lyapunov function. -/
+noncomputable def quadraticEnergy {ι : Type*} [Fintype ι] (P : Matrix ι ι ℝ) (z : ι → ℝ)
+    (e : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨quadratic P z⟩ : Quantity Dimensionless) * e)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem quadraticEnergy_value {ι : Type*} [Fintype ι] (P : Matrix ι ι ℝ) (z : ι → ℝ)
+    (e : Quantity Energy) :
+    (quadraticEnergy P z e).value =
+      quadratic P z * e.value := by
+  unfold quadraticEnergy
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_quadraticEnergy (u : UnitScale)
+    {ι : Type*} [Fintype ι] (P : Matrix ι ι ℝ) (z : ι → ℝ)
+    (e : Quantity Energy) :
+    toUnits u (quadraticEnergy P z e) =
+      toUnits u (⟨quadratic P z⟩ : Quantity Dimensionless) * toUnits u e := by
+  unfold quadraticEnergy
+  rw [toUnits_cast, toUnits_mul]
 
 end Chemlib.Dynamics.LaSalle

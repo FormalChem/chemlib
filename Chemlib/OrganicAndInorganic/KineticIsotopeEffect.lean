@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
@@ -419,5 +420,35 @@ theorem GroundChannel.groundRate_pos (m : GroundChannel) (t : PositiveTemperatur
   rate_pos m t.T_pos
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Isotope zero-point energy gap from angular frequencies and reduced action. -/
+noncomputable def zeroPointGap
+    (hbar : Quantity Action) (light heavy : Quantity Frequency) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (hbar * ((1 / 2 : ℝ) • (light + (-1 : ℝ) • heavy)))
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem zeroPointGap_value
+    (hbar : Quantity Action) (light heavy : Quantity Frequency) :
+    (zeroPointGap hbar light heavy).value =
+      hbar.value * (light.value - heavy.value) / 2 := by
+  unfold zeroPointGap
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem zeroPointGap_toUnits (u : UnitScale)
+    (hbar : Quantity Action) (light heavy : Quantity Frequency) :
+    toUnits u (zeroPointGap hbar light heavy) =
+      toUnits u hbar * (1 / 2 * (toUnits u light + -1 * toUnits u heavy)) := by
+  simp only [zeroPointGap, toUnits_cast, toUnits_mul, toUnits_smul, toUnits_add]
+
+/-- In the oscillator model the gap is the reduced action times the frequency gap
+with the zero-point factor already included. -/
+theorem zeroPointGap_eq (hbar : Quantity Action) (k H D : ℝ) :
+    (zeroPointGap hbar ⟨frequency k H⟩ ⟨frequency k D⟩).value = hbar.value * gap k H D := by
+  rw [zeroPointGap_value, gap, zpe, zpe]
+  ring
 
 end Chemlib.OrganicAndInorganic.KineticIsotopeEffect

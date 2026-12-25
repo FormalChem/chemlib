@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -149,5 +150,35 @@ theorem slaterDeterminant_linear_dependent_orbitals {n : ℕ} {psi : Fin n → F
   rwa [← row_eq, Matrix.updateRow_eq_self, hcoeff, zero_smul] at hdet
 
 end
+
+end Chemlib.QuantumChemistry.DeterminantExpansion
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.DeterminantExpansion
+
+variable {n : ℕ}
+
+/-- Energy weighted by the squared real determinant amplitude. -/
+def determinantEnergy (ψ : Fin n → Fin n → ℝ) (e : Quantity Energy) : Quantity Energy :=
+  (slaterDeterminant ψ ^ 2 : ℝ) • e
+
+/-- Coordinate of the scaled energy. -/
+@[chemlib_simp] theorem determinantEnergy_value (ψ : Fin n → Fin n → ℝ) (e : Quantity Energy) :
+    (determinantEnergy ψ e).value = (slaterDeterminant ψ ^ 2) * e.value := rfl
+
+/-- Coherent conversion leaves the dimensionless coefficient unchanged. -/
+@[chemlib_simp] theorem determinantEnergy_units (u : UnitScale) (ψ : Fin n → Fin n → ℝ)
+    (e : Quantity Energy) :
+    toUnits u (determinantEnergy ψ e) = (slaterDeterminant ψ ^ 2) * toUnits u e := by
+  unfold determinantEnergy
+  chemlib_units
+
+/-- Duplicate orbitals eliminate this contribution. -/
+theorem determinantEnergy_duplicate {ψ : Fin n → Fin n → ℝ} {i j : Fin n}
+    (hij : i ≠ j) (h : ψ i = ψ j) (e : Quantity Energy) : determinantEnergy ψ e = 0 := by
+  simp [determinantEnergy, slaterDeterminant_duplicate_orbitals hij h]
 
 end Chemlib.QuantumChemistry.DeterminantExpansion

@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.CanonicalSystem
@@ -507,5 +510,50 @@ theorem rotor_freeEnergy (B : ℝ) (k : BoltzmannConstant) (t : PositiveTemperat
   rw [one_div_one_div]
 
 end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Rigid rotor line energy for rotational constant B and lower level J. -/
+def lineEnergy (J : ℕ)
+    (B : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(linePosition 1 J)⟩ : Quantity Dimensionless) * B)
+
+@[chemlib_simp] theorem lineEnergy_value
+    (J : ℕ)
+    (B : Quantity Energy) :
+    (lineEnergy J B).value =
+      (linePosition 1 J) * B.value := by
+  unfold lineEnergy
+  chemlib_units
+
+@[chemlib_simp] theorem lineEnergy_toUnits
+    (u : UnitScale) (J : ℕ)
+    (B : Quantity Energy) :
+    toUnits u (lineEnergy J B) =
+      (linePosition 1 J) * toUnits u B := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [lineEnergy_value, Quantity.smul_value]
+
+end
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+variable {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
+
+/-- A rotor line with positive rotational constant gives an upward Bohr transition. -/
+theorem rotorBohr_pos (h : PlanckConstant) (J : ℕ) (B : Quantity Energy)
+    (hB : 0 < B.value) (gap : transitionEnergy q x y = lineEnergy J B) :
+    0 < (bohrFrequency q x y h).value := by
+  unfold bohrFrequency
+  rw [gap, lineEnergy_value]
+  exact div_pos (mul_pos (linePosition_pos one_pos (Nat.cast_nonneg J)) hB) h.h_pos
 
 end Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum

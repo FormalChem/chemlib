@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.Operators.Unbounded
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -233,5 +235,44 @@ theorem oscillator_level_evolution (n : ℕ) :
   exact ⟨x, hx, (generator oscillator).eigenstate x (oscillator n) he⟩
 
 end Diagonal
+
+end Chemlib.QuantumChemistry.Operators
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
+
+open scoped InnerProductSpace
+
+variable {G : OneParamUnitaryGroup V} (D : GeneratorDomain G)
+
+/-- Orbit invariance of the dimensional energy form. -/
+@[chemlib_simp] theorem orbitEnergy (t : ℝ) (z : D.ham.domain) :
+    (⟨(⟪D.ham.op (D.orbit t z), (D.orbit t z).val⟫_ℂ).re⟩ : Quantity Energy) =
+      ⟨(⟪D.ham.op z, z.val⟫_ℂ).re⟩ := by
+  rw [D.energy]
+
+/-- The phase of a Hamiltonian eigenstate uses its energy in units of action. -/
+theorem systemPhase (h : D.ham = op q) (e : Quantity Energy)
+    (he : (op q).op x = (e.value : ℂ) • x.val) (t : ℝ) :
+    G.U t x.val = Complex.exp (-Complex.I * e.value * t) • x.val := by
+  revert x
+  rw [← h]
+  intro x he
+  exact D.eigenstate x e.value he t
+
+/-- Photon energies from consecutive orbits telescope in every coherent unit system. -/
+@[chemlib_simp] theorem cascade_units (u : UnitScale) (z : (op q).domain) :
+    toUnits u (transitionEnergy q x y : Quantity Energy) + toUnits u (transitionEnergy q y z) =
+      toUnits u (transitionEnergy q x z) := by
+  rw [← transitionEnergy_add q x y z]
+  chemlib_units
 
 end Chemlib.QuantumChemistry.Operators

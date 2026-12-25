@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.ClebschGordan
 
@@ -519,4 +520,39 @@ theorem lande_projection {n : ℕ} (T : SphericalTensor n 2 n) :
     apply triangle_selection_rule T (by decide) o (i,q)
 
 end
+end Chemlib.QuantumChemistry.WignerEckart
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.WignerEckart
+
+open ClebschGordan AngularMomentum
+
+variable {a b c : ℕ} (T : SphericalTensor a b c) (o : Level c) (i : ProductIndex a b)
+
+/-- Nonzero tensor components conserve physical angular momentum projection. -/
+theorem componentAction (p : PlanckConstant) (h : T.component i.2 o i.1 ≠ 0) :
+    (magneticAction p (weight c o) : Quantity Action) =
+      magneticAction p (weight a i.1) + magneticAction p (weight b i.2) := by
+  rw [← magneticAction_add]
+  exact congrArg (magneticAction p) (Classical.byContradiction fun hn =>
+    h (magnetic_selection_rule T o i hn))
+
+/-- Energy weighted by the squared dimensionless tensor amplitude. -/
+def componentEnergy (e : Quantity Energy) : Quantity Energy :=
+  (‖T.component i.2 o i.1‖ ^ 2 : ℝ) • e
+
+/-- Coordinate of the scaled energy. -/
+@[chemlib_simp] theorem componentEnergy_value (e : Quantity Energy) :
+    (componentEnergy T o i e).value = (‖T.component i.2 o i.1‖ ^ 2) * e.value := rfl
+
+/-- Coherent conversion leaves the dimensionless coefficient unchanged. -/
+@[chemlib_simp] theorem componentEnergy_units (u : UnitScale)
+    (e : Quantity Energy) :
+    toUnits u (componentEnergy T o i e) = (‖T.component i.2 o i.1‖ ^ 2) * toUnits u e := by
+  unfold componentEnergy
+  chemlib_units
+
 end Chemlib.QuantumChemistry.WignerEckart

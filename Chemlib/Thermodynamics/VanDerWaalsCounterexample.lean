@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Mathlib.Tactic.FieldSimp
@@ -69,5 +71,42 @@ theorem compressibility_eq_one_iff_of_fluidState (s : Chemlib.Foundations.Premis
     pressure a b s.R s.T s.V * s.V / (s.R * s.T) = 1 ↔
       a / s.V ^ 2 = s.R * s.T * b / (s.V * (s.V - b)) :=
   compressibility_eq_one_iff hb hV s.R_pos s.T_pos
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Pressure deficit from the magnitude of the molar attraction energy a/V. -/
+noncomputable def attractionDrop
+    (attraction : Quantity (Pressure + MolarVolume)) (volume : Quantity MolarVolume) :
+    Quantity Pressure :=
+  Quantity.cast (by dim_eq) (attraction / volume)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem attractionDrop_value
+    (attraction : Quantity (Pressure + MolarVolume)) (volume : Quantity MolarVolume) :
+    (attractionDrop attraction volume).value = attraction.value / volume.value := by
+  unfold attractionDrop
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_attractionDrop (u : UnitScale)
+    (attraction : Quantity (Pressure + MolarVolume)) (volume : Quantity MolarVolume) :
+    toUnits u (attractionDrop attraction volume) = toUnits u attraction / toUnits u volume := by
+  unfold attractionDrop
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem attractionDrop_recover
+    (attraction : Quantity (Pressure + MolarVolume)) (volume : Quantity MolarVolume)
+    (h : 0 < volume.value) :
+    (attractionDrop attraction volume).value * volume.value = attraction.value := by
+  rw [attractionDrop_value]
+  have hn : volume.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
 
 end Chemlib.Thermodynamics.VanDerWaalsCounterexample

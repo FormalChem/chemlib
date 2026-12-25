@@ -10,7 +10,11 @@ public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Kinetics.ActivationVolume
 public import Chemlib.Kinetics.ArrheniusLaw
 public import Chemlib.Kinetics.Autocatalysis
+public import Chemlib.Kinetics.AutocatalysisQuantity
+public import Chemlib.Kinetics.ChemicalMasterEquation
+public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
 public import Chemlib.Kinetics.CollisionTheory
+public import Chemlib.Kinetics.DeficiencyZeroTheorem
 public import Chemlib.Kinetics.DetailedBalance
 public import Chemlib.Kinetics.DiffusionControlled
 public import Chemlib.Kinetics.DimensionalKinetics
@@ -24,6 +28,9 @@ public import Chemlib.Kinetics.OpenStoichiometryBridge
 public import Chemlib.Kinetics.ParallelReactions
 public import Chemlib.Kinetics.RRKMRate
 public import Chemlib.Kinetics.ReactionDiffusionMeasure
+public import Chemlib.Kinetics.ReactionDynamicsSynthesis
+public import Chemlib.Kinetics.ReactionNetworkClass
+public import Chemlib.Kinetics.ReactionNetworkInstances
 public import Chemlib.Kinetics.RelaxationStability
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Kinetics.ReversibleFirstOrder

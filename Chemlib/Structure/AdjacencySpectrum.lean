@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Structure.MolecularGraph
@@ -376,4 +377,38 @@ theorem trace_sq_eq_twice_card_edges :
 end Moments
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Half-width bound for uniform hopping of magnitude β. -/
+def spectralWidthBound {X : Type*} [Fintype X]
+    (g : SimpleGraph X) [DecidableRel g.Adj]
+    (β : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(radius g)⟩ : Quantity Dimensionless) * β)
+
+@[chemlib_simp] theorem spectralWidthBound_value
+    {X : Type*} [Fintype X]
+    (g : SimpleGraph X) [DecidableRel g.Adj]
+    (β : Quantity Energy) :
+    (spectralWidthBound g β).value =
+      (radius g) * β.value := by
+  unfold spectralWidthBound
+  chemlib_units
+
+@[chemlib_simp] theorem spectralWidthBound_toUnits
+    (u : UnitScale) {X : Type*} [Fintype X]
+    (g : SimpleGraph X) [DecidableRel g.Adj]
+    (β : Quantity Energy) :
+    toUnits u (spectralWidthBound g β) =
+      (radius g) * toUnits u β := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [spectralWidthBound_value, Quantity.smul_value]
+
+end
+
 end Chemlib.Structure.AdjacencySpectrum

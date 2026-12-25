@@ -1,10 +1,19 @@
 % Generated from chemlib metadata; domain: ComputationalChemistry
 \chapter{ComputationalChemistry}
 
+\section{Molecular structure and computational energy estimates}
+\label{Chemlib.ComputationalChemistry.ComputationalStructureSynthesis}
+\lean{Chemlib.ComputationalChemistry.ComputationalStructureSynthesis}
+\leanok
+\uses{Chemlib.ComputationalChemistry.ConfigurationInteraction,Chemlib.ComputationalChemistry.ConformationalAveraging,Chemlib.ComputationalChemistry.CoupledClusterExponential,Chemlib.ComputationalChemistry.DistanceGeometryEmbedding,Chemlib.ComputationalChemistry.GraphCanonicalization,Chemlib.ComputationalChemistry.NudgedElasticBand,Chemlib.ComputationalChemistry.QMMMEnergyPartitioning,Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.Structure.CayleyPrufer,Chemlib.Structure.ConfigurationManifold,Chemlib.Structure.CoulsonFormula,Chemlib.Structure.MatchingPolynomialQuantity,Chemlib.Structure.MolecularCore,Chemlib.Structure.PolyaEnumeration,Chemlib.Structure.WienerIndex}
+\proves{Chemlib.ComputationalChemistry.ComputationalStructureSynthesis.fixed_node_bound}
+\noindent\textit{Primary literature:} Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83. Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.\par
+
 \section{Rigid-motion symmetries, O(3)-equivariant forces, zero net force and zero net torque}
 \label{Chemlib.ComputationalChemistry.Equivariance}
 \lean{Chemlib.ComputationalChemistry.Equivariance}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.ComputationalChemistry.Equivariance.sum_force_eq_zero}
 \noindent\textit{Primary literature:} H. Goldstein, Classical Mechanics, 3rd ed. (2002), Ch. 1; Noether symmetry of Euclidean interatomic potentials\par
 
@@ -12,6 +21,7 @@
 \label{Chemlib.ComputationalChemistry.DistanceGeometryEmbedding}
 \lean{Chemlib.ComputationalChemistry.DistanceGeometryEmbedding}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.ComputationalChemistry.DistanceGeometryEmbedding.realizable_iff_gram}
 \noindent\textit{Primary literature:} Crippen and Havel, Distance Geometry and Molecular Conformation\par
 
@@ -19,6 +29,7 @@
 \label{Chemlib.ComputationalChemistry.GraphCanonicalization}
 \lean{Chemlib.ComputationalChemistry.GraphCanonicalization}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.ComputationalChemistry.GraphCanonicalization.canonicalString_eq_iff}
 \noindent\textit{Primary literature:} McKay and Piperno, Practical graph isomorphism, II\par
 
@@ -26,7 +37,7 @@
 \label{Chemlib.ComputationalChemistry.ImplicitSolvationContinuum}
 \lean{Chemlib.ComputationalChemistry.ImplicitSolvationContinuum}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work}
 \noindent\textit{Primary literature:} Born, Z. Phys. 1 (1920), 45-48; Still, Tempczyk, Hawley and Hendrickson, J. Am. Chem. Soc. 112 (1990), 6127-6129.\par
 
@@ -34,6 +45,7 @@
 \label{Chemlib.ComputationalChemistry.MetropolisMonteCarlo}
 \lean{Chemlib.ComputationalChemistry.MetropolisMonteCarlo}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.CanonicalInterface}
 \proves{Chemlib.ComputationalChemistry.MetropolisMonteCarlo.boltzmann_stationary}
 \noindent\textit{Primary literature:} Metropolis et al., Equation of State Calculations by Fast Computing Machines\par
 
@@ -41,7 +53,7 @@
 \label{Chemlib.ComputationalChemistry.NudgedElasticBand}
 \lean{Chemlib.ComputationalChemistry.NudgedElasticBand}
 \leanok
-\uses{Chemlib.Foundations.Premises}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.ComputationalChemistry.NudgedElasticBand.climbing_image_first_order_saddle}
 \noindent\textit{Primary literature:} Henkelman, Uberuaga and Jonsson, J. Chem. Phys. 113 (2000), 9901-9904; Henkelman and Jonsson, J. Chem. Phys. 113 (2000), 9978-9985.\par
 
@@ -49,6 +61,7 @@
 \label{Chemlib.ComputationalChemistry.QMMMEnergyPartitioning}
 \lean{Chemlib.ComputationalChemistry.QMMMEnergyPartitioning}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.subtractive_replaces_quantum_region}
 \noindent\textit{Primary literature:} H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.\par
 
@@ -56,7 +69,7 @@
 \label{Chemlib.ComputationalChemistry.ConfigurationInteraction}
 \lean{Chemlib.ComputationalChemistry.ConfigurationInteraction}
 \leanok
-\uses{Chemlib.QuantumChemistry.VariationalPrinciple}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.VariationalPrinciple}
 \proves{Chemlib.ComputationalChemistry.ConfigurationInteraction.ci_variational_upper_bound}
 \noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.\par
 
@@ -64,7 +77,7 @@
 \label{Chemlib.ComputationalChemistry.CoupledClusterExponential}
 \lean{Chemlib.ComputationalChemistry.CoupledClusterExponential}
 \leanok
-\uses{Chemlib.QuantumChemistry.VariationalPrinciple}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.VariationalPrinciple}
 \proves{Chemlib.ComputationalChemistry.CoupledClusterExponential.bch_exact}
 \noindent\textit{Primary literature:} Shavitt and Bartlett, Many-Body Methods in Chemistry and Physics (2009), Ch. 5.\par
 
@@ -72,7 +85,7 @@
 \label{Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo}
 \lean{Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo}
 \leanok
-\uses{Chemlib.QuantumChemistry.VariationalPrinciple}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.VariationalPrinciple}
 \proves{Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate}
 \noindent\textit{Primary literature:} Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83.\par
 
@@ -80,6 +93,6 @@
 \label{Chemlib.ComputationalChemistry.ConformationalAveraging}
 \lean{Chemlib.ComputationalChemistry.ConformationalAveraging}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.FinsetEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.CanonicalInterface,Chemlib.StatisticalMechanics.FinsetEnsemble}
 \proves{Chemlib.ComputationalChemistry.ConformationalAveraging.freeEnergy_le_energy}
 \noindent\textit{Primary literature:} McQuarrie, Statistical Mechanics (2000), Ch. 2.\par

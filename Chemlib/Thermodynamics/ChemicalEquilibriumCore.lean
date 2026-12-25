@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.GibbsHelmholtz
@@ -268,5 +270,42 @@ theorem equilibriumConstant_zero (s : ThermalState) : equilibriumConstant 0 s.R 
   simp [equilibriumConstant]
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Reduced reaction Gibbs energy, equal to the logarithm of Q/K under the activity law. -/
+noncomputable def reducedGibbs
+    (dg : Quantity MolarEnergy) (rt : Quantity MolarEnergy) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (dg / rt)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem reducedGibbs_value
+    (dg : Quantity MolarEnergy) (rt : Quantity MolarEnergy) :
+    (reducedGibbs dg rt).value = dg.value / rt.value := by
+  unfold reducedGibbs
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_reducedGibbs (u : UnitScale)
+    (dg : Quantity MolarEnergy) (rt : Quantity MolarEnergy) :
+    toUnits u (reducedGibbs dg rt) = toUnits u dg / toUnits u rt := by
+  unfold reducedGibbs
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem reducedGibbs_recover
+    (dg : Quantity MolarEnergy) (rt : Quantity MolarEnergy)
+    (h : 0 < rt.value) :
+    (reducedGibbs dg rt).value * rt.value = dg.value := by
+  rw [reducedGibbs_value]
+  have hn : rt.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
 
 end Chemlib.Thermodynamics.ChemicalEquilibrium

@@ -17,11 +17,19 @@
 \proves{Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_reading}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods.\par
 
+\section{Reversible voltage, junction corrections and limiting currents}
+\label{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis}
+\lean{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis}
+\leanok
+\uses{Chemlib.Electrochemistry.BatteryThermodynamics,Chemlib.Electrochemistry.LiquidJunction,Chemlib.Electrochemistry.NernstQuantityBridge,Chemlib.Electrochemistry.RotatingDisk,Chemlib.Electrochemistry.TafelIdentifiability.Main,Chemlib.Electrochemistry.TafelKinetics,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.PhaseClass}
+\proves{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis.diskPower_lt}
+\noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9. Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
 \section{Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.Main}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.Main}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger,Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds,Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger,Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds,Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).\par
 
@@ -37,7 +45,7 @@
 \label{Chemlib.Electrochemistry.Marcus}
 \lean{Chemlib.Electrochemistry.Marcus}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Electrochemistry.Marcus.marcusBarrier_from_parabolas}
 \noindent\textit{Primary literature:} R. A. Marcus, Rev. Mod. Phys. 65 (1993), 599-610, Eqs. (5a,b), (9), (10).\par
 
@@ -53,7 +61,7 @@
 \label{Chemlib.Electrochemistry.BatteryThermodynamics}
 \lean{Chemlib.Electrochemistry.BatteryThermodynamics}
 \leanok
-\uses{Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
@@ -69,7 +77,7 @@
 \label{Chemlib.Electrochemistry.ElectrochemicalPotential}
 \lean{Chemlib.Electrochemistry.ElectrochemicalPotential}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential}
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.ChemicalPotential}
 \proves{Chemlib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
@@ -93,7 +101,7 @@
 \label{Chemlib.Electrochemistry.NernstPlanck}
 \lean{Chemlib.Electrochemistry.NernstPlanck}
 \leanok
-\uses{Chemlib.ChemicalEngineering.DimensionalTransport,Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises}
+\uses{Chemlib.ChemicalEngineering.DimensionalTransport,Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Electrochemistry.NernstPlanck.equilibrium_nernst}
 \noindent\textit{Primary literature:} J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed. (2004), Ch. 11; Bard and Faulkner (2001), Ch. 4\par
 
@@ -109,7 +117,7 @@
 \label{Chemlib.Electrochemistry.LiquidJunction}
 \lean{Chemlib.Electrochemistry.LiquidJunction}
 \leanok
-\uses{Chemlib.Electrochemistry.NernstPlanck,Chemlib.Foundations.Premises}
+\uses{Chemlib.Electrochemistry.NernstPlanck,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Electrochemistry.LiquidJunction.potential_difference}
 \noindent\textit{Primary literature:} Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2.\par
 
@@ -117,7 +125,7 @@
 \label{Chemlib.Electrochemistry.RotatingDisk}
 \lean{Chemlib.Electrochemistry.RotatingDisk}
 \leanok
-\uses{Chemlib.ChemicalEngineering.Transport,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Foundations.Premises,Chemlib.Foundations.Units}
+\uses{Chemlib.ChemicalEngineering.Transport,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.Units}
 \proves{Chemlib.Electrochemistry.RotatingDisk.levich_plot}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9\par
 
@@ -133,52 +141,52 @@
 \label{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 
 \section{ECModel}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.ECModel}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.ECModel}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 
 \section{EvidenceBounds}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 
 \section{Foundations}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
 \leanok
-\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.SurfaceAndCatalysis.Simplex}
+\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.Simplex}
 
 \section{FrumkinModel}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
 
 \section{MultistepModel}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
 
 \section{NonUniqueness}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel,Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 
 \section{VHModel}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.VHModel}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.VHModel}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 
 \section{VTModel}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
 \lean{Chemlib.Electrochemistry.TafelIdentifiability.VTModel}
 \leanok
-\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.Foundations,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}

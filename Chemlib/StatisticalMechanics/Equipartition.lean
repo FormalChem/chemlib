@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.MeasureTheory.Integral.Gamma
@@ -179,4 +181,30 @@ theorem modeEnergy_eq (k : BoltzmannConstant) (t : PositiveTemperature) {c : ℝ
   equipartition_per_degree k.kB_pos t.T_pos hc
 
 end
+end Chemlib.StatisticalMechanics.Equipartition
+
+namespace Chemlib.StatisticalMechanics.Equipartition
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Equipartition gives one thermal energy for two quadratic degrees of freedom. -/
+@[chemlib_thermo_simp] theorem oscillatorEnergyQuantity
+    (k : BoltzmannConstant) (t : PositiveTemperature)
+    {m c : ℝ} (hm : 0 < m) (hc : 0 < c) :
+    (⟨harmonicMeanEnergy k.kB t.T m c⟩ : Quantity Energy) =
+      molecularThermalEnergyQuantity k t := by
+  rw [harmonicMeanEnergy_eq k.kB_pos t.T_pos hm hc]
+  rfl
+
+/-- The energy reading factors into the Boltzmann constant and temperature readings. -/
+@[chemlib_simp] theorem toUnits_oscillatorEnergy (u : UnitScale)
+    (k : BoltzmannConstant) (t : PositiveTemperature)
+    {m c : ℝ} (hm : 0 < m) (hc : 0 < c) :
+    toUnits u (⟨harmonicMeanEnergy k.kB t.T m c⟩ : Quantity Energy) =
+      toUnits u (boltzmannQuantity k) * toUnits u (temperatureQuantity t) := by
+  rw [oscillatorEnergyQuantity k t hm hc]
+  unfold molecularThermalEnergyQuantity
+  chemlib_units
+
 end Chemlib.StatisticalMechanics.Equipartition

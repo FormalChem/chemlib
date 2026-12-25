@@ -13,7 +13,7 @@
 \label{Chemlib.Thermodynamics.ChemicalEquilibriumCore}
 \lean{Chemlib.Thermodynamics.ChemicalEquilibriumCore}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.GibbsHelmholtz}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.GibbsHelmholtz}
 \proves{Chemlib.Thermodynamics.ChemicalEquilibrium.reactionQuotient_pos}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6.\par
 
@@ -37,6 +37,7 @@
 \label{Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore}
 \lean{Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible}
 \noindent\textit{Primary literature:} Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386.\par
 
@@ -44,7 +45,7 @@
 \label{Chemlib.Thermodynamics.EquationOfStateQuantity}
 \lean{Chemlib.Thermodynamics.EquationOfStateQuantity}
 \leanok
-\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Thermodynamics.EquationOfStateInterface}
+\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.EquationOfStateInterface}
 \proves{Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading}
 \noindent\textit{Primary literature:} Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).\par
 
@@ -68,6 +69,7 @@
 \label{Chemlib.Thermodynamics.ThermodynamicManifold}
 \lean{Chemlib.Thermodynamics.ThermodynamicManifold}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
 
@@ -75,15 +77,39 @@
 \label{Chemlib.Thermodynamics.VanDerWaalsCounterexample}
 \lean{Chemlib.Thermodynamics.VanDerWaalsCounterexample}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Thermodynamics.VanDerWaals}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.VanDerWaals}
 \proves{Chemlib.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Stable phases and chemical coexistence}
+\label{Chemlib.Thermodynamics.PhaseClass}
+\lean{Chemlib.Thermodynamics.PhaseClass}
+\leanok
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Thermodynamics.ThermodynamicPhase.gibbs_eq_sum}
+\noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).\par
+
+\section{Stable homogeneous phases over chemical samples}
+\label{Chemlib.Thermodynamics.PhaseInstances}
+\lean{Chemlib.Thermodynamics.PhaseInstances}
+\leanok
+\uses{Chemlib.Foundations.ChemicalSystemInstances,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.EquationOfStateQuantity,Chemlib.Thermodynamics.GibbsHelmholtz,Chemlib.Thermodynamics.NonidealSolution,Chemlib.Thermodynamics.OpenThermodynamics,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.PhaseCoexistence,Chemlib.Thermodynamics.ThermodynamicManifold}
+\proves{Chemlib.Thermodynamics.ThermodynamicPhase.latent_heat}
+\noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).\par
+
+\section{Heat, mechanical work and chemical power}
+\label{Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis}
+\lean{Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis}
+\leanok
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.CaratheodoryIntegrability,Chemlib.Thermodynamics.DeDonderAffinity,Chemlib.Thermodynamics.FirstLawCycle,Chemlib.Thermodynamics.LeChatelierBraun,Chemlib.Thermodynamics.LiebYngvason,Chemlib.Thermodynamics.NonidealOpenThermodynamics,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.PhaseInstances,Chemlib.Thermodynamics.ThirdLawNernst,Chemlib.Thermodynamics.VanDerWaalsCounterexample}
+\proves{Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis.cycleWorkComparison}
+\noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2. Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics.\par
 
 \section{Open-system thermodynamics}
 \label{Chemlib.Thermodynamics.OpenThermodynamics}
 \lean{Chemlib.Thermodynamics.OpenThermodynamics}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.DimEq}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.entropyProduction_nonneg}
 \noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 3.\par
 
@@ -99,7 +125,7 @@
 \label{Chemlib.Thermodynamics.GibbsPhaseRule}
 \lean{Chemlib.Thermodynamics.GibbsPhaseRule}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Thermodynamics.GibbsDuhem}
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.GibbsDuhem}
 \proves{Chemlib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9.\par
 
@@ -107,7 +133,7 @@
 \label{Chemlib.Thermodynamics.LegendreStability}
 \lean{Chemlib.Thermodynamics.LegendreStability}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Thermodynamics.EquationOfStateClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.LegendreStability.helmholtzF_concave_in_T}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 5.\par
 
@@ -115,6 +141,7 @@
 \label{Chemlib.Thermodynamics.LiebYngvason}
 \lean{Chemlib.Thermodynamics.LiebYngvason}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique}
 \noindent\textit{Primary literature:} Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics\par
 
@@ -122,7 +149,7 @@
 \label{Chemlib.Thermodynamics.StoichiometryBridge}
 \lean{Chemlib.Thermodynamics.StoichiometryBridge}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Thermodynamics.OpenThermodynamics}
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.OpenThermodynamics}
 \proves{Chemlib.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation}
 \noindent\textit{Primary literature:} R. Rao and M. Esposito, Nonequilibrium Thermodynamics of Chemical Reaction Networks, Phys. Rev. X 8, 011036 (2018)\par
 
@@ -130,7 +157,7 @@
 \label{Chemlib.Thermodynamics.IdealSolutionMixing}
 \lean{Chemlib.Thermodynamics.IdealSolutionMixing}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.GibbsDuhem}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_RT_mul_sum_log}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (1999).\par
 
@@ -138,7 +165,7 @@
 \label{Chemlib.Thermodynamics.LeverRule}
 \lean{Chemlib.Thermodynamics.LeverRule}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.DimEq}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Thermodynamics.LeverRule.phaseFractions_unique}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
 
@@ -146,7 +173,7 @@
 \label{Chemlib.Thermodynamics.ClausiusInequality}
 \lean{Chemlib.Thermodynamics.ClausiusInequality}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Thermodynamics.ClausiusInequality.finite_cycle_clausius}
 \noindent\textit{Primary literature:} R. Clausius, Annalen der Physik 125 (1865), 353-400; Fermi, Thermodynamics (1936), Ch. 4\par
 
@@ -162,6 +189,7 @@
 \label{Chemlib.Thermodynamics.FirstLawCycle}
 \lean{Chemlib.Thermodynamics.FirstLawCycle}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Thermodynamics.FirstLawCycle.balance_path_independent}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2\par
 
@@ -169,7 +197,7 @@
 \label{Chemlib.Thermodynamics.Thermochemistry}
 \lean{Chemlib.Thermodynamics.Thermochemistry}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Stoichiometry,Chemlib.Foundations.Units}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Stoichiometry,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.Thermochemistry.kirchhoff_integral}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 2\par
 
@@ -177,7 +205,7 @@
 \label{Chemlib.Thermodynamics.ActivityCoefficients}
 \lean{Chemlib.Thermodynamics.ActivityCoefficients}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.IdealSolutionMixing}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.IdealSolutionMixing}
 \proves{Chemlib.Thermodynamics.ActivityCoefficients.gibbsDuhem}
 \noindent\textit{Primary literature:} Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (1999), Ch. 3.\par
 
@@ -193,7 +221,7 @@
 \label{Chemlib.Thermodynamics.HeatCapacityRelations}
 \lean{Chemlib.Thermodynamics.HeatCapacityRelations}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.MaxwellRelations}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.MaxwellRelations,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity}
 \noindent\textit{Primary literature:} H. B. Callen, Thermodynamics and an Introduction to Thermostatistics (2nd ed., 1985), Ch. 7\par
 
@@ -201,7 +229,7 @@
 \label{Chemlib.Thermodynamics.GibbsHelmholtz}
 \lean{Chemlib.Thermodynamics.GibbsHelmholtz}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.MaxwellRelations}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.MaxwellRelations,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.GibbsHelmholtz.gibbs_div_temperature}
 \noindent\textit{Primary literature:} Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981), Ch. 5.\par
 
@@ -209,7 +237,7 @@
 \label{Chemlib.Thermodynamics.EntropyProduction}
 \lean{Chemlib.Thermodynamics.EntropyProduction}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.DimEq,Chemlib.Thermodynamics.ClausiusInequality}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.ClausiusInequality}
 \proves{Chemlib.Thermodynamics.EntropyProduction.existsUnique_minimum}
 \noindent\textit{Primary literature:} I. Prigogine, Etude thermodynamique des phenomenes irreversibles (1947); S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 5\par
 
@@ -217,7 +245,7 @@
 \label{Chemlib.Thermodynamics.CaratheodoryIntegrability}
 \lean{Chemlib.Thermodynamics.CaratheodoryIntegrability}
 \leanok
-\uses{Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore,Chemlib.Thermodynamics.ClausiusInequality}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore,Chemlib.Thermodynamics.ClausiusInequality}
 \proves{Chemlib.Thermodynamics.CaratheodoryIntegrability.composite_entropy_affine_unique}
 \noindent\textit{Primary literature:} Carathéodory, Untersuchungen über die Grundlagen der Thermodynamik (1909)\par
 
@@ -233,7 +261,7 @@
 \label{Chemlib.Thermodynamics.LeChatelierBraun}
 \lean{Chemlib.Thermodynamics.LeChatelierBraun}
 \leanok
-\uses{Chemlib.Thermodynamics.HeatCapacityRelations}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.HeatCapacityRelations}
 \proves{Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8\par
 
@@ -241,7 +269,7 @@
 \label{Chemlib.Thermodynamics.ThirdLawNernst}
 \lean{Chemlib.Thermodynamics.ThirdLawNernst}
 \leanok
-\uses{Chemlib.Thermodynamics.HeatCapacityRelations}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.HeatCapacityRelations}
 \proves{Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11\par
 
@@ -249,7 +277,7 @@
 \label{Chemlib.Thermodynamics.ClapeyronEquation}
 \lean{Chemlib.Thermodynamics.ClapeyronEquation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.PhaseCoexistence}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.PhaseCoexistence}
 \proves{Chemlib.Thermodynamics.ClapeyronEquation.clapeyron}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9.\par
 
@@ -265,7 +293,7 @@
 \label{Chemlib.Thermodynamics.VanTHoffEquation}
 \lean{Chemlib.Thermodynamics.VanTHoffEquation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalEquilibrium}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.VanTHoffEquation.logK_derivatives}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 6.\par
 
@@ -273,7 +301,7 @@
 \label{Chemlib.Thermodynamics.ChemicalPotential}
 \lean{Chemlib.Thermodynamics.ChemicalPotential}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EquationOfStateInterface}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EquationOfStateInterface,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.ChemicalPotential.activity_ratio_of_phaseEquilibrium}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
 
@@ -281,6 +309,6 @@
 \label{Chemlib.Thermodynamics.PhaseCoexistence}
 \lean{Chemlib.Thermodynamics.PhaseCoexistence}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.GibbsPhaseRule}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.GibbsPhaseRule,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.PhaseCoexistence.coexistence_tangent}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).\par

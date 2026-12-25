@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
@@ -303,4 +305,35 @@ theorem force_zero (T : ℝ) : force M T 0 = 0 := by
   rw [force_linear, mul_zero]
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+open Chemlib.Foundations.DimensionalChemistry
+
+/-- Entropic spring stiffness for `n` links at thermal energy `kT`. -/
+noncomputable def springStiffness
+    (n : ℝ) (kT : Quantity Energy) (b : Quantity Length) :
+    Quantity (Force - Length) :=
+  Quantity.cast (by dim_eq) ((3 : ℝ) • kT / (n • (b * b)))
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem springStiffness_value
+    (n : ℝ) (kT : Quantity Energy) (b : Quantity Length) :
+    (springStiffness n kT b).value =
+      3 * kT.value / (n * (b.value * b.value)) := by
+  unfold springStiffness
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem springStiffness_toUnits (u : UnitScale)
+    (n : ℝ) (kT : Quantity Energy) (b : Quantity Length) :
+    toUnits u (springStiffness n kT b) =
+      3 * toUnits u kT / (n * (toUnits u b * toUnits u b)) := by
+  simp only [springStiffness, toUnits_cast, toUnits_mul, toUnits_div, toUnits_smul]
+
+/-- The entropic stiffness is the derivative of the model force at zero extension. -/
+theorem springStiffness_eq (m : ModelAssumptions) (T : Quantity (base .temperature)) :
+    (springStiffness m.segments ⟨m.kB * T.value⟩ ⟨m.length⟩).value = stiffness m T.value := by
+  rw [springStiffness_value, stiffness_eq]
+  simp only [mul_assoc, sq]
+
 end Chemlib.PolymerAndSoftMatter.GaussianChainSpring

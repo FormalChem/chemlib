@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
@@ -448,5 +450,27 @@ theorem summableEnsemble_nonempty : Nonempty (SummableEnsemble (Fin 2) 1) :=
 end SummableEnsemble
 
 end
+
+end Chemlib.StatisticalMechanics.EnsembleCore
+
+namespace Chemlib.StatisticalMechanics.EnsembleCore
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Absolute heat capacity of a summable ensemble. -/
+@[chemlib_thermo_simp] theorem particleCapacityQuantity
+    {A : Type*} {b : ℝ} (m : SummableEnsemble A b) (k : Quantity Entropy) :
+    (⟨m.heatCapacityPerParticle k.value⟩ : Quantity Entropy) =
+      m.heatCapacity • k := by
+  unfold SummableEnsemble.heatCapacityPerParticle
+  chemlib_units
+
+/-- Unit conversion for `particleCapacityQuantity`. -/
+@[chemlib_simp] theorem toUnits_particleCapacityQuantity (u : UnitScale)
+    {A : Type*} {b : ℝ} (m : SummableEnsemble A b) (k : Quantity Entropy) :
+    toUnits u (⟨m.heatCapacityPerParticle k.value⟩ : Quantity Entropy) =
+      m.heatCapacity * toUnits u k := by
+  rw [particleCapacityQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.EnsembleCore

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.HeatCapacityRelations
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
@@ -284,4 +286,40 @@ theorem compressibility_difference_nonneg (hF : ContDiffAt ℝ 2 F x) (c : Volum
   exact sub_nonneg.mpr ((mul_le_mul_iff_right₀ hV).mp (he ▸ h.2.1))
 
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Pressure perturbation paired with the induced compression, positive for contraction. -/
+noncomputable def responseWork
+    (force : Quantity Pressure) (compression : Quantity Volume) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (force * compression)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem responseWork_value
+    (force : Quantity Pressure) (compression : Quantity Volume) :
+    (responseWork force compression).value = force.value * compression.value := by
+  unfold responseWork
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_responseWork (u : UnitScale)
+    (force : Quantity Pressure) (compression : Quantity Volume) :
+    toUnits u (responseWork force compression) = toUnits u force * toUnits u compression := by
+  unfold responseWork
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem responseWork_recover
+    (force : Quantity Pressure) (compression : Quantity Volume)
+    (h : 0 < compression.value) :
+    (responseWork force compression).value / compression.value = force.value := by
+  rw [responseWork_value]
+  have hn : compression.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
+
 end Chemlib.Thermodynamics.LeChatelierBraun

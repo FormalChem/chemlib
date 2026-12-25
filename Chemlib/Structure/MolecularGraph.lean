@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -168,4 +169,38 @@ theorem C6_twoColorable : ∃ c : Fin 6 → ZMod 2, IsTwoColoring C6 c := by
   decide
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Hydrogen mass contribution for a saturated carbon skeleton of degree at most four. -/
+def hydrogenMass {X : Type*} [Fintype X] (g : SimpleGraph X)
+    [∀ x, Fintype (g.neighborSet x)]
+    (mass : Quantity (base .mass)) :
+    Quantity (base .mass) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(hydrogenCount g : ℝ)⟩ : Quantity Dimensionless) * mass)
+
+@[chemlib_simp] theorem hydrogenMass_value
+    {X : Type*} [Fintype X] (g : SimpleGraph X)
+    [∀ x, Fintype (g.neighborSet x)]
+    (mass : Quantity (base .mass)) :
+    (hydrogenMass g mass).value =
+      (hydrogenCount g : ℝ) * mass.value := by
+  unfold hydrogenMass
+  chemlib_units
+
+@[chemlib_simp] theorem hydrogenMass_toUnits
+    (u : UnitScale) {X : Type*} [Fintype X] (g : SimpleGraph X)
+    [∀ x, Fintype (g.neighborSet x)]
+    (mass : Quantity (base .mass)) :
+    toUnits u (hydrogenMass g mass) =
+      (hydrogenCount g : ℝ) * toUnits u mass := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [hydrogenMass_value, Quantity.smul_value]
+
+end
+
 end Chemlib.Structure.MolecularGraph

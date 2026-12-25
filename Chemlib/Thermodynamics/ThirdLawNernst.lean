@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.HeatCapacityRelations
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Topology.Order.LiminfLimsup
@@ -419,4 +421,47 @@ theorem debye_geometric_cooling (s : ℝ) {a b t : ℝ} (ha : 0 < a) (hab : a < 
   · simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr1).mul_const t
 
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Entropy integrand at a positive temperature on a fixed pressure path. -/
+noncomputable def entropySlope
+    (capacity : Quantity Entropy) (temp : Quantity (base .temperature)) :
+    Quantity (Entropy - base .temperature) :=
+  Quantity.cast (by dim_eq) (capacity / temp)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem entropySlope_value
+    (capacity : Quantity Entropy) (temp : Quantity (base .temperature)) :
+    (entropySlope capacity temp).value = capacity.value / temp.value := by
+  unfold entropySlope
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_entropySlope (u : UnitScale)
+    (capacity : Quantity Entropy) (temp : Quantity (base .temperature)) :
+    toUnits u (entropySlope capacity temp) = toUnits u capacity / toUnits u temp := by
+  unfold entropySlope
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem entropySlope_recover
+    (capacity : Quantity Entropy) (temp : Quantity (base .temperature))
+    (h : 0 < temp.value) :
+    (entropySlope capacity temp).value * temp.value = capacity.value := by
+  rw [entropySlope_value]
+  have hn : temp.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- The Debye entropy integrand vanishes quadratically as temperature decreases. -/
+theorem debye_slope (a : ℝ) (t : Quantity (base .temperature)) (h : 0 < t.value) :
+    (entropySlope ⟨debyeCapacity a t.value⟩ t).value = 3 * a * t.value ^ 2 := by
+  rw [entropySlope_value]
+  change 3 * a * t.value ^ 3 / t.value = _
+  field_simp
+end ThermoUnits
+
 end Chemlib.Thermodynamics.ThirdLawNernst

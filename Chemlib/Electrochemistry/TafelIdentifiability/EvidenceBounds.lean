@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
@@ -357,4 +359,41 @@ theorem equilibrium_peak_separates_langmuir_from_repulsive_frumkin
     one_div_lt_one_div_of_lt (by norm_num) (by linarith)⟩
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Slope relative to the unit-transfer reference used for single-step falsification. -/
+def slopeFraction (b ref : Quantity ElectricPotential) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (b / ref)
+
+/-- The diagnostic compares two voltages. -/
+@[chemlib_simp] theorem slopeFraction_value (b ref : Quantity ElectricPotential) :
+    (slopeFraction b ref).value = b.value / ref.value := by
+  unfold slopeFraction
+  chemlib_simp_all
+
+/-- Conversion cannot move a slope across the reference threshold. -/
+@[chemlib_simp] theorem slopeFraction_in_units (u : UnitScale)
+    (b ref : Quantity ElectricPotential) :
+    toUnits u (slopeFraction b ref) = toUnits u b / toUnits u ref := by
+  unfold slopeFraction
+  rw [toUnits_cast]
+  chemlib_units
+
+/-- A measured ratio at most one rules out a forward single step with interior symmetry. -/
+theorem exclude_forward_of_fraction (b : Quantity ElectricPotential)
+    (f : Quantity (-ElectricPotential)) (η : Quantity ElectricPotential) (j : ℝ → ℝ)
+    (hf : 0 < f.value) (ha : 0 < apparentAlpha f.value j η.value)
+    (hb : b.value = localTafelSlope f.value j η.value)
+    (hs : (slopeFraction b (decadeVoltageQ f)).value ≤ 1) :
+    ∀ k β : ℝ, 0 < k → 0 < β → β < 1 →
+      apparentAlpha f.value j η.value ≠ apparentAlpha f.value (bvForward k β f.value) η.value := by
+  apply falsify_singleStepBVForward_of_slope_le_decadeVoltage hf ha
+  have hd := decadeVoltageQ_pos f (by chemlib_pos)
+  rw [slopeFraction_value, div_le_iff₀ hd, hb, decadeVoltageQ_value] at hs
+  chemlib_thermo
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds

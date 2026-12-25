@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -231,5 +233,27 @@ theorem canonicalEntropy_eq :
 end ProductCanonical
 
 end
+
+end Chemlib.StatisticalMechanics.CanonicalSystem
+
+namespace Chemlib.StatisticalMechanics.CanonicalSystem
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Molar heat capacity from the reduced fluctuation response. -/
+@[chemlib_thermo_simp] theorem molarCapacityQuantity
+    {A : Type*} [CanonicalEnsemble A] (a : A) (r : Quantity MolarEntropy) :
+    (⟨heatCapacityMolar a r.value⟩ : Quantity MolarEntropy) =
+      CanonicalEnsemble.heatCapacity a • r := by
+  unfold heatCapacityMolar
+  chemlib_units
+
+/-- Unit conversion for `molarCapacityQuantity`. -/
+@[chemlib_simp] theorem toUnits_molarCapacityQuantity (u : UnitScale)
+    {A : Type*} [CanonicalEnsemble A] (a : A) (r : Quantity MolarEntropy) :
+    toUnits u (⟨heatCapacityMolar a r.value⟩ : Quantity MolarEntropy) =
+      CanonicalEnsemble.heatCapacity a * toUnits u r := by
+  rw [molarCapacityQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.CanonicalSystem

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
@@ -277,5 +278,31 @@ theorem folding_heatCapacity_le (gap : ℝ) (t : ThermalState) :
   exact mul_nonneg (sq_nonneg _) (sq_nonneg _)
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Linear denaturant correction to the molar folding free energy. -/
+noncomputable def denaturantEnergy
+    (g : Quantity MolarEnergy) (slope : Quantity (MolarEnergy - Concentration))
+    (c : Quantity Concentration) :
+    Quantity MolarEnergy :=
+  g + Quantity.cast (by dim_eq) (slope * c)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem denaturantEnergy_value
+    (g : Quantity MolarEnergy) (slope : Quantity (MolarEnergy - Concentration))
+    (c : Quantity Concentration) :
+    (denaturantEnergy g slope c).value =
+      foldingFreeEnergy g.value slope.value c.value := by
+  unfold denaturantEnergy foldingFreeEnergy
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem denaturantEnergy_toUnits (u : UnitScale)
+    (g : Quantity MolarEnergy) (slope : Quantity (MolarEnergy - Concentration))
+    (c : Quantity Concentration) :
+    toUnits u (denaturantEnergy g slope c) =
+      toUnits u g + toUnits u slope * toUnits u c := by
+  simp only [denaturantEnergy, toUnits_cast, toUnits_mul, toUnits_add]
 
 end Chemlib.Biochemistry.TwoStateProteinFolding

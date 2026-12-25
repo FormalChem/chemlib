@@ -24,3 +24,19 @@
 \uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.SurfaceAndCatalysis.ArrheniusLaw,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
 \proves{Chemlib.Bridges.KineticsSurfaceBridge.apparentEnergy_from_turnover}
 \noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).\par
+
+\section{Hamiltonian symmetry sectors and dipole selection}
+\label{Chemlib.Bridges.HamiltonianSymmetryBridge}
+\lean{Chemlib.Bridges.HamiltonianSymmetryBridge}
+\leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection,Chemlib.Structure.PointGroupRepresentation}
+\proves{Chemlib.Bridges.HamiltonianSymmetryBridge.forbiddenDipole}
+\noindent\textit{Primary literature:} Cotton, Chemical Applications of Group Theory.\par
+
+\section{Canonical ensembles and molar phases}
+\label{Chemlib.Bridges.PhaseCanonicalBridge}
+\lean{Chemlib.Bridges.PhaseCanonicalBridge}
+\leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.PhaseInstances}
+\proves{Chemlib.Bridges.PhaseCanonicalBridge.Corresponds.gibbs}
+\noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.\par

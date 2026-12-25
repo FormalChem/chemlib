@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
+
 public import Chemlib.Electrochemistry.LimitingCurrent
 public import Chemlib.ChemicalEngineering.Transport
 public import Mathlib.MeasureTheory.Integral.Gamma
@@ -450,4 +452,13 @@ theorem diskCurrent_lt (f : FaradayConstant) {a n : ℝ} (ha : 0 < a) (hn : 0 < 
   current_strictMono_rotation ha hd hv hn f.F_pos hc hu (hu.trans hw) hw
 
 end
+open Chemlib.Foundations LinearTransportLaw
+
+/-- A passive linear detector preserves the ordering of currents under faster rotation. -/
+theorem detector_mono {M : Type*} [LinearTransportLaw M] (m : M)
+    {a D nu n F bulk u w : ℝ} (ha : 0 < a) (hd : 0 < D) (hv : 0 < nu)
+    (hn : 0 < n) (hf : 0 < F) (hc : 0 < bulk) (hu : 0 < u) (hw : u < w) :
+    J m (currentDensity a n F D nu u bulk) ≤ J m (currentDensity a n F D nu w bulk) :=
+  flux_mono m (current_strictMono_rotation ha hd hv hn hf hc hu (hu.trans hw) hw).le
+
 end Chemlib.Electrochemistry.RotatingDisk

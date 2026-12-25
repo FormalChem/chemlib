@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.AnalyticalChemistry.AcidBase
@@ -288,5 +289,27 @@ theorem deprotonated_of_thermalGap (kB : Chemlib.Foundations.Premises.BoltzmannC
 @[chemlib_simp] theorem siteGrandPartition_equal (β ε : ℝ) :
     siteGrandPartition β ε ε = 2 := by
   norm_num [siteGrandPartition]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Net protein charge given the magnitude of one elementary charge. -/
+noncomputable def proteinCharge (acids bases : List ℝ) (p : ℝ)
+    (e : Quantity Charge) : Quantity Charge :=
+  Quantity.cast (by dim_eq) ((⟨netCharge acids bases p⟩ : Quantity Dimensionless) * e)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem proteinCharge_value (acids bases : List ℝ) (p : ℝ)
+    (e : Quantity Charge) :
+    (proteinCharge acids bases p e).value = (netCharge acids bases p) * e.value := by
+  simp only [proteinCharge, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem proteinCharge_toUnits (u : UnitScale) (acids bases : List ℝ) (p : ℝ)
+    (e : Quantity Charge) :
+    toUnits u (proteinCharge acids bases p e) =
+      (netCharge acids bases p) * toUnits u e := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [proteinCharge_value]
+  chemlib_units
 
 end Chemlib.Biochemistry.ProteinChargeIsoelectricPoint

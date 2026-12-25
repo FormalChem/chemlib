@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.ChemicalEquilibrium
@@ -338,5 +341,49 @@ theorem deriv_logK_at (s : ThermalState)
   (vanTHoff hp hr s.T_pos.ne' s.R_pos.ne').deriv
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Local van ’t Hoff slope for the thermal denominator R times T squared. -/
+noncomputable def logKSlope
+    (deltaH : Quantity MolarEnergy) (rtSq : Quantity (MolarEnergy + base .temperature)) :
+    Quantity (-base .temperature) :=
+  Quantity.cast (by dim_eq) (deltaH / rtSq)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem logKSlope_value
+    (deltaH : Quantity MolarEnergy) (rtSq : Quantity (MolarEnergy + base .temperature)) :
+    (logKSlope deltaH rtSq).value = deltaH.value / rtSq.value := by
+  unfold logKSlope
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_logKSlope (u : UnitScale)
+    (deltaH : Quantity MolarEnergy) (rtSq : Quantity (MolarEnergy + base .temperature)) :
+    toUnits u (logKSlope deltaH rtSq) = toUnits u deltaH / toUnits u rtSq := by
+  unfold logKSlope
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem logKSlope_recover
+    (deltaH : Quantity MolarEnergy) (rtSq : Quantity (MolarEnergy + base .temperature))
+    (h : 0 < rtSq.value) :
+    (logKSlope deltaH rtSq).value * rtSq.value = deltaH.value := by
+  rw [logKSlope_value]
+  have hn : rtSq.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- An endothermic reaction gives a positive slope at the mixture temperature. -/
+theorem endothermic_slope {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M)
+    (dh : Quantity MolarEnergy) (h : 0 < dh.value) :
+    let s := ChemicalMixture.thermalState m
+    0 < (logKSlope dh ⟨s.R * s.T ^ 2⟩).value :=
+  div_pos h (mul_pos (ChemicalMixture.thermalState m).R_pos
+    (pow_pos (ChemicalMixture.thermalState m).T_pos _))
+end ThermoUnits
 
 end Chemlib.Thermodynamics.VanTHoffEquation

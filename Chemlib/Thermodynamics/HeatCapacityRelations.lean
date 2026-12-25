@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.EquationOfStateClass
@@ -383,4 +386,45 @@ theorem mayer_identity_bulkModulus (m : α) (t : PositiveTemperature) {V : ℝ}
   ring
 
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Molar heat differential along an isobar. -/
+noncomputable def isobaricHeat
+    (cp : Quantity MolarEntropy) (dt : Quantity (base .temperature)) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (cp * dt)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem isobaricHeat_value
+    (cp : Quantity MolarEntropy) (dt : Quantity (base .temperature)) :
+    (isobaricHeat cp dt).value = cp.value * dt.value := by
+  unfold isobaricHeat
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_isobaricHeat (u : UnitScale)
+    (cp : Quantity MolarEntropy) (dt : Quantity (base .temperature)) :
+    toUnits u (isobaricHeat cp dt) = toUnits u cp * toUnits u dt := by
+  unfold isobaricHeat
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem isobaricHeat_recover
+    (cp : Quantity MolarEntropy) (dt : Quantity (base .temperature))
+    (h : 0 < dt.value) :
+    (isobaricHeat cp dt).value / dt.value = cp.value := by
+  rw [isobaricHeat_value]
+  have hn : dt.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- Heating a stable phase at constant pressure takes nonnegative heat. -/
+theorem heating_nonneg {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) (dt : Quantity (base .temperature))
+    (h : 0 ≤ dt.value) : 0 ≤ (isobaricHeat ⟨ThermodynamicPhase.heatCapacityP p⟩ dt).value :=
+  mul_nonneg (ThermodynamicPhase.cp_nonneg p) h
+end ThermoUnits
+
 end Chemlib.Thermodynamics.HeatCapacityRelations

@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Meta.SimpSets
@@ -516,4 +519,45 @@ theorem bubble_reciprocal_volume (t : ThermalState) {pStar W : Fin n → ℝ} {V
   exact hb.symm
 
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Extensive mixing entropy contribution from one partial molar entropy. -/
+noncomputable def entropyContribution
+    (n : Quantity (base .amount)) (partialS : Quantity MolarEntropy) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq) (n * partialS)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem entropyContribution_value
+    (n : Quantity (base .amount)) (partialS : Quantity MolarEntropy) :
+    (entropyContribution n partialS).value = n.value * partialS.value := by
+  unfold entropyContribution
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_entropyContribution (u : UnitScale)
+    (n : Quantity (base .amount)) (partialS : Quantity MolarEntropy) :
+    toUnits u (entropyContribution n partialS) = toUnits u n * toUnits u partialS := by
+  unfold entropyContribution
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem entropyContribution_recover
+    (n : Quantity (base .amount)) (partialS : Quantity MolarEntropy)
+    (h : 0 < partialS.value) :
+    (entropyContribution n partialS).value / partialS.value = n.value := by
+  rw [entropyContribution_value]
+  have hn : partialS.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- The ideal entropy contribution of a sample is nonnegative. -/
+theorem mixing_nonneg {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M) :
+    0 ≤ (entropyContribution ⟨ChemicalMixture.totalMoles m⟩
+      ⟨ChemicalMixture.mixingEntropy m⟩).value :=
+  mul_nonneg (ChemicalMixture.totalMoles_pos m).le (ChemicalMixture.mixingEntropy_nonneg m)
+end ThermoUnits
+
 end Chemlib.Thermodynamics.IdealSolutionMixing

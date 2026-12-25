@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -304,5 +305,41 @@ theorem detectionLimit_johnsonNoise (k : Chemlib.Foundations.Premises.BoltzmannC
       3 * Real.sqrt (4 * k.kB * t.T * R * B) / m :=
   detectionLimit_eq hf hm (Real.sqrt_pos.mpr
     (mul_pos (mul_pos (mul_pos (mul_pos (by norm_num) k.kB_pos) t.T_pos) hR) hB))
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Detection limit for a linear absorbance calibration. -/
+noncomputable def detectionConcentration
+    (k : ℝ)
+    (noise : Quantity Dimensionless)
+    (sensitivity : Quantity (-Concentration)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((k • noise) / sensitivity)
+
+/-- SI reading of detection limit for a linear absorbance calibration. -/
+@[chemlib_simp] theorem detectionConcentration_value
+    (k : ℝ)
+    (noise : Quantity Dimensionless)
+    (sensitivity : Quantity (-Concentration)) :
+    (detectionConcentration k noise sensitivity).value =
+      k * noise.value / sensitivity.value := by
+  unfold detectionConcentration
+  chemlib_units
+
+/-- Coherent unit conversion for detection limit for a linear absorbance calibration. -/
+@[chemlib_simp] theorem detectionConcentration_toUnits (u : UnitScale)
+    (k : ℝ)
+    (noise : Quantity Dimensionless)
+    (sensitivity : Quantity (-Concentration)) :
+    toUnits u (detectionConcentration k noise sensitivity) =
+      k * toUnits u noise / toUnits u sensitivity := by
+  simp only [detectionConcentration, toUnits_cast, toUnits_div, toUnits_smul]
+
+/-- The dimensional threshold agrees with the infimum definition for linear response. -/
+theorem detectionConcentration_eq (k b : ℝ) (noise : Quantity Dimensionless)
+    (m : Quantity (-Concentration)) (f : ℝ → ℝ) (hf : ∀ c, f c = b + m.value * c)
+    (hm : 0 < m.value) (hs : 0 < noise.value) :
+    (detectionConcentration k noise m).value = limitAt f noise.value k :=
+  (limitAt_eq hf hm hs k).symm
 
 end Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit

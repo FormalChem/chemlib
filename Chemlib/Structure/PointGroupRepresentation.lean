@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.PointGroupOperations
 public import Chemlib.ComputationalChemistry.Equivariance
 public import Mathlib.RepresentationTheory.Basic
@@ -101,5 +102,41 @@ theorem force_cartesian_equivariant {N : Type*} [Finite N] [DecidableEq N]
     force V (fun j => cartesianRepReal G g (r j)) i = cartesianRepReal G g (force V r i) := by
   let := Fintype.ofFinite N
   exact force_orthogonal_equivariant inv hV g.val.property i
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Physical distance from the origin after an orthogonal site transformation. -/
+def transformedRadius (Q : O3) (x : EuclideanSpace ℝ (Fin 3))
+    (unit : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(‖euclideanAction Q x‖)⟩ : Quantity Dimensionless) * unit)
+
+@[chemlib_simp] theorem transformedRadius_value
+    (Q : O3) (x : EuclideanSpace ℝ (Fin 3))
+    (unit : Quantity (base .length)) :
+    (transformedRadius Q x unit).value =
+      (‖euclideanAction Q x‖) * unit.value := by
+  unfold transformedRadius
+  chemlib_units
+
+@[chemlib_simp] theorem transformedRadius_toUnits
+    (u : UnitScale) (Q : O3) (x : EuclideanSpace ℝ (Fin 3))
+    (unit : Quantity (base .length)) :
+    toUnits u (transformedRadius Q x unit) =
+      (‖euclideanAction Q x‖) * toUnits u unit := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [transformedRadius_value, Quantity.smul_value]
+
+theorem transformedRadius_invariant (Q : O3) (x : EuclideanSpace ℝ (Fin 3))
+    (unit : Quantity (base .length)) :
+    (transformedRadius Q x unit).value = ‖x‖ * unit.value := by
+  rw [transformedRadius_value, euclideanAction_norm]
+
+end
 
 end Chemlib.Structure.PointGroupRepresentation

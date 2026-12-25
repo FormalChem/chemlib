@@ -11,6 +11,7 @@ extra_structures:
 - ChartAt
 - CocurrentBalance
 - CoexistenceAt
+- Corresponds
 - CountercurrentBalance
 - ECParams
 - EffectiveTwoStatePreEquilibrium
@@ -31,6 +32,7 @@ extra_structures:
 - IsIdealVLEFromChemicalPotential
 - IsInterfaceKinetics
 - IsLinearizedSphericalPB
+- IsRelativelyBounded
 - IsRigidRotorMultiplet
 - IsSiteEquilibrium
 - IsSlabReactionDiffusion
@@ -44,8 +46,10 @@ extra_structures:
 - Sector
 - SerialChain
 - Solid
+- SpatialGap
 - SteadyExterior
 - SummableEnsemble
+- Symmetry
 - ThreeStateCompetitivePreEquilibrium
 - ThreeStateMultistepQEParams
 - TwoStateMultistepQEParams

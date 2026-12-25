@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -116,5 +117,36 @@ theorem threefold_witness :
   · simp [torsion]
   · simp only [torsion, h, Real.cos_pi]
     norm_num
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Periodic torsion energy with physical barrier height. -/
+def torsionalEnergy (n : ℕ) (φ : ℝ)
+    (barrier : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨((torsion 1 n).energy φ)⟩ : Quantity Dimensionless) * barrier)
+
+@[chemlib_simp] theorem torsionalEnergy_value
+    (n : ℕ) (φ : ℝ)
+    (barrier : Quantity Energy) :
+    (torsionalEnergy n φ barrier).value =
+      ((torsion 1 n).energy φ) * barrier.value := by
+  unfold torsionalEnergy
+  chemlib_units
+
+@[chemlib_simp] theorem torsionalEnergy_toUnits
+    (u : UnitScale) (n : ℕ) (φ : ℝ)
+    (barrier : Quantity Energy) :
+    toUnits u (torsionalEnergy n φ barrier) =
+      ((torsion 1 n).energy φ) * toUnits u barrier := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [torsionalEnergy_value, Quantity.smul_value]
+
+end
 
 end Chemlib.Structure.ConfigurationManifold

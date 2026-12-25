@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
@@ -271,6 +272,34 @@ theorem fast_tumbling_limit (r₀ : ℝ) (hτ : 0 < τ) (hV : 0 < V) (hT : 0 < T
   have hd : 0 < η * V := mul_pos hη hV
   rw [show 1 + τ * m.kB * T / (η * V) = (η * V + τ * m.kB * T) / (η * V) by
     rw [add_div, div_self hd.ne'], div_div_eq_mul_div]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Rotational correlation time from viscosity, hydrodynamic volume and thermal energy. -/
+def rotorTime (η : Quantity (Pressure + base .time))
+    (V : Quantity Volume) (thermal : Quantity Energy) :
+    Quantity (base .time) :=
+  Quantity.cast (by dim_eq)
+    (η * V / thermal)
+
+@[chemlib_simp] theorem rotorTime_value
+    (η : Quantity (Pressure + base .time))
+    (V : Quantity Volume) (thermal : Quantity Energy) :
+    (rotorTime η V thermal).value =
+      η.value * V.value / thermal.value := by
+  unfold rotorTime
+  chemlib_units
+
+@[chemlib_simp] theorem rotorTime_toUnits
+    (u : UnitScale) (η : Quantity (Pressure + base .time))
+    (V : Quantity Volume) (thermal : Quantity Energy) :
+    toUnits u (rotorTime η V thermal) =
+      toUnits u η * toUnits u V / toUnits u thermal := by
+  simp only [rotorTime, toUnits_cast, toUnits_mul, toUnits_div]
 
 end
 

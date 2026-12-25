@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -299,4 +300,54 @@ theorem purnell_of_gaussian_width {t₀ t₁ t₂ σ w N k₁ : ℝ}
   ring
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Plate count from bed length and plate height. -/
+noncomputable def columnPlateCount
+    (bed : Quantity (base .length)) (height : Quantity (base .length)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (bed / height)
+
+/-- SI reading of plate count from bed length and plate height. -/
+@[chemlib_simp] theorem columnPlateCount_value
+    (bed : Quantity (base .length)) (height : Quantity (base .length)) :
+    (columnPlateCount bed height).value =
+      bed.value / height.value := by
+  unfold columnPlateCount
+  chemlib_units
+
+/-- Coherent unit conversion for plate count from bed length and plate height. -/
+@[chemlib_simp] theorem columnPlateCount_toUnits (u : UnitScale)
+    (bed : Quantity (base .length)) (height : Quantity (base .length)) :
+    toUnits u (columnPlateCount bed height) =
+      toUnits u bed / toUnits u height := by
+  simp only [columnPlateCount, toUnits_cast, toUnits_div]
+
+/-- The measured plate number is independent of the length unit. -/
+theorem plateNumber_in_units (u : UnitScale) (bed height : Quantity (base .length)) :
+    plateNumber (toUnits u bed) (toUnits u height) = (columnPlateCount bed height).value := by
+  unfold plateNumber
+  chemlib_simp_all
+
+/-- Retention time at a constant band velocity. -/
+noncomputable def bandRetentionTime
+    (bed : Quantity (base .length)) (speed : Quantity Velocity) :
+    Quantity (base .time) :=
+  Quantity.cast (by dim_eq) (bed / speed)
+
+/-- SI reading of retention time at a constant band velocity. -/
+@[chemlib_simp] theorem bandRetentionTime_value
+    (bed : Quantity (base .length)) (speed : Quantity Velocity) :
+    (bandRetentionTime bed speed).value =
+      bed.value / speed.value := by
+  unfold bandRetentionTime
+  chemlib_units
+
+/-- Coherent unit conversion for retention time at a constant band velocity. -/
+@[chemlib_simp] theorem bandRetentionTime_toUnits (u : UnitScale)
+    (bed : Quantity (base .length)) (speed : Quantity Velocity) :
+    toUnits u (bandRetentionTime bed speed) =
+      toUnits u bed / toUnits u speed := by
+  simp only [bandRetentionTime, toUnits_cast, toUnits_div]
+
 end Chemlib.AnalyticalChemistry.Chromatography

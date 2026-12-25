@@ -5,7 +5,7 @@
 \label{Chemlib.Kinetics.ActivatedRateClass}
 \lean{Chemlib.Kinetics.ActivatedRateClass}
 \leanok
-\uses{Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.ArrheniusLaw}
+\uses{Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.ActivatedRateClass.butlerVolmer_rate_ratio}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.Kinetics.LindemannTransientBounds}
 \lean{Chemlib.Kinetics.LindemannTransientBounds}
 \leanok
-\uses{Chemlib.Kinetics.LindemannFalloff}
+\uses{Chemlib.Kinetics.LindemannFalloff,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.LindemannFalloff.productFlux_error}
 \noindent\textit{Primary literature:} Laidler, Chemical Kinetics.\par
 
@@ -37,7 +37,7 @@
 \label{Chemlib.Kinetics.ReversibleInterface}
 \lean{Chemlib.Kinetics.ReversibleInterface}
 \leanok
-\uses{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.Marcus,Chemlib.Kinetics.ReversibleClass,Chemlib.SurfaceAndCatalysis.CatalyticCycle}
+\uses{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.Marcus,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.CatalyticCycle}
 \proves{Chemlib.Kinetics.ReversibleInterface.haldane_equilibrium}
 \noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.Kinetics.ParallelReactions}
 \lean{Chemlib.Kinetics.ParallelReactions}
 \leanok
-\uses{Chemlib.Kinetics.FirstOrderRateLaws}
+\uses{Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.FirstOrderRateLaws,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.ParallelReactions.final_product_yield}
 \noindent\textit{Primary literature:} Laidler, Chemical Kinetics, 3rd ed. (1987), Chs. 1–2.\par
 
@@ -61,6 +61,7 @@
 \label{Chemlib.Kinetics.ReactionDiffusionMeasure}
 \lean{Chemlib.Kinetics.ReactionDiffusionMeasure}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.entropy_antitone}
 \noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed., Ch. 7.\par
 
@@ -68,6 +69,7 @@
 \label{Chemlib.Kinetics.ReversibleClass}
 \lean{Chemlib.Kinetics.ReversibleClass}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg}
 \noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
 
@@ -75,9 +77,65 @@
 \label{Chemlib.Kinetics.SensitivityControl}
 \lean{Chemlib.Kinetics.SensitivityControl}
 \leanok
-\uses{Chemlib.Kinetics.RelaxationStability}
+\uses{Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.RelaxationStability,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.SensitivityControl.flux_control_connectivity}
 \noindent\textit{Primary literature:} Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3.\par
+
+\section{Concentration and growth in a closed autocatalytic reactor}
+\label{Chemlib.Kinetics.AutocatalysisQuantity}
+\lean{Chemlib.Kinetics.AutocatalysisQuantity}
+\leanok
+\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.Autocatalysis,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\proves{Chemlib.Kinetics.Autocatalysis.ratio_doubles}
+\noindent\textit{Primary literature:} Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5.\par
+
+\section{Pointwise chemical master equation and product Poisson stationarity}
+\label{Chemlib.Kinetics.ChemicalMasterEquation}
+\lean{Chemlib.Kinetics.ChemicalMasterEquation}
+\leanok
+\uses{Chemlib.Kinetics.DeficiencyZeroTheorem}
+\proves{Chemlib.Kinetics.ReactionNetwork.stationary_probability}
+\noindent\textit{Primary literature:} Anderson, Craciun and Kurtz, Product-form stationary distributions for deficiency zero chemical reaction networks (2010).\par
+
+\section{Large-volume limit of stationary product Poisson weights}
+\label{Chemlib.Kinetics.ChemicalMasterLargeDeviations}
+\lean{Chemlib.Kinetics.ChemicalMasterLargeDeviations}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ChemicalMasterEquation,Chemlib.Kinetics.DeficiencyZeroTheorem,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.ReactionNetwork.poisson_large_deviation}
+\noindent\textit{Primary literature:} Anderson, Craciun, Gopalkrishnan and Wiuf, Lyapunov functions, stationary distributions, and non-equilibrium potential for reaction networks (2015).\par
+
+\section{Deficiency zero and complex balance}
+\label{Chemlib.Kinetics.DeficiencyZeroTheorem}
+\lean{Chemlib.Kinetics.DeficiencyZeroTheorem}
+\leanok
+\uses{Chemlib.Dynamics.Flow,Chemlib.Kinetics.DetailedBalance,Chemlib.Meta.DimEq}
+\proves{Chemlib.Kinetics.ReactionNetwork.deficiency_zero_with_witness}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019).\par
+
+\section{Reaction fluxes, invariant constraints and diffusion scales}
+\label{Chemlib.Kinetics.ReactionDynamicsSynthesis}
+\lean{Chemlib.Kinetics.ReactionDynamicsSynthesis}
+\leanok
+\uses{Chemlib.Dynamics.BendixsonDulac,Chemlib.Dynamics.Brusselator,Chemlib.Dynamics.LaSalle,Chemlib.Dynamics.LogisticGrowth,Chemlib.Dynamics.LotkaVolterra,Chemlib.Dynamics.NagumoTangency,Chemlib.Dynamics.ReactionDiffusionPDE,Chemlib.Dynamics.TuringInstability,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ActivationVolume,Chemlib.Kinetics.AutocatalysisQuantity,Chemlib.Kinetics.ChemicalMasterLargeDeviations,Chemlib.Kinetics.DiffusionControlled,Chemlib.Kinetics.LindemannTransientBounds,Chemlib.Kinetics.OpenStoichiometryBridge,Chemlib.Kinetics.ParallelReactions,Chemlib.Kinetics.RRKMRate,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Kinetics.ReactionNetworkInstances,Chemlib.Kinetics.SensitivityControl,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\proves{Chemlib.Kinetics.ReactionDynamicsSynthesis.vertexRelaxation}
+\noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed., Ch. 7. Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.\par
+
+\section{Finite mass-action systems}
+\label{Chemlib.Kinetics.ReactionNetworkClass}
+\lean{Chemlib.Kinetics.ReactionNetworkClass}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.Stoichiometry,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.Network,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Kinetics.ReactionNetworkSystem.steady_of_complexBalanced}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.\par
+
+\section{Finite mass-action realizations}
+\label{Chemlib.Kinetics.ReactionNetworkInstances}
+\lean{Chemlib.Kinetics.ReactionNetworkInstances}
+\leanok
+\uses{Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.DeficiencyZeroTheorem,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Kinetics.ReversibleInterface,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\proves{Chemlib.Kinetics.ReactionNetworkSystem.unique_steady}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.\par
 
 \section{Mass-action kinetics}
 \label{Chemlib.Kinetics.MassAction}
@@ -99,7 +157,7 @@
 \label{Chemlib.Kinetics.StoichiometryBridge}
 \lean{Chemlib.Kinetics.StoichiometryBridge}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.Network}
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.Network,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank}
 \noindent\textit{Primary literature:} M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019)\par
 
@@ -115,7 +173,7 @@
 \label{Chemlib.Kinetics.DiffusionControlled}
 \lean{Chemlib.Kinetics.DiffusionControlled}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.CollisionTheory}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.CollisionTheory,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.DiffusionControlled.smoluchowski_rate}
 \noindent\textit{Primary literature:} M. von Smoluchowski, Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Loesungen, Z. Phys. Chem. 92 (1917), 129-168.\par
 
@@ -139,7 +197,7 @@
 \label{Chemlib.Kinetics.FirstOrderRateLaws}
 \lean{Chemlib.Kinetics.FirstOrderRateLaws}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law}
 \noindent\textit{Primary literature:} Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
@@ -163,7 +221,7 @@
 \label{Chemlib.Kinetics.ActivationVolume}
 \lean{Chemlib.Kinetics.ActivationVolume}
 \leanok
-\uses{Chemlib.Kinetics.TransitionStateTheory}
+\uses{Chemlib.Kinetics.TransitionStateTheory,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.ActivationVolume.rate_eq_of_constant_volume}
 \noindent\textit{Primary literature:} Evans and Polanyi, Some Applications of the Transition State Method (1935)\par
 
@@ -187,7 +245,7 @@
 \label{Chemlib.Kinetics.RRKMRate}
 \lean{Chemlib.Kinetics.RRKMRate}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.LindemannFalloff}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.LindemannFalloff,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Kinetics.RRKMRate.harmonic_rate_eq}
 \noindent\textit{Primary literature:} Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical Physics 20 (1952), 359-364\par
 
@@ -211,6 +269,6 @@
 \label{Chemlib.Kinetics.OpenStoichiometryBridge}
 \lean{Chemlib.Kinetics.OpenStoichiometryBridge}
 \leanok
-\uses{Chemlib.Composition.PetriNet,Chemlib.Composition.StoichiometricMonoid,Chemlib.Kinetics.StoichCore,Chemlib.Kinetics.StoichiometryBridge,Chemlib.Thermodynamics.StoichiometryBridge}
+\uses{Chemlib.Composition.PetriNet,Chemlib.Composition.StoichiometricMonoid,Chemlib.Kinetics.StoichCore,Chemlib.Kinetics.StoichiometryBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.StoichiometryBridge}
 \proves{Chemlib.Kinetics.OpenStoichiometryBridge.reversibleMassAction_vectorField_apply}
 \noindent\textit{Primary literature:} M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019); J. Baez and B. Pollard, Compositionality of Reaction Networks (2017)\par

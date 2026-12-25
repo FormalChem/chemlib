@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.MeasureTheory.MeasurableSpace.NCard
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.Probability.Distributions.Binomial
@@ -239,4 +241,30 @@ theorem heatKernel_diffusionEquation {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : 
   ring
 
 end
+end Chemlib.StatisticalMechanics.RandomWalkDiffusion
+
+namespace Chemlib.StatisticalMechanics.RandomWalkDiffusion
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- The walk diffusivity is half the squared step per waiting time. -/
+@[chemlib_thermo_simp] theorem diffusivityQuantity
+    (a : Quantity (base .length)) (t : Quantity (base .time)) :
+    (⟨diffusivity a.value t.value⟩ : Quantity (Area - base .time)) =
+      Quantity.cast (by dim_eq) ((1 / 2 : ℝ) • (a * a / t)) := by
+  rw [diffusivity_eq, pow_two, div_mul_eq_div_div]
+  simp only [Quantity.ext_iff, Quantity.cast_value, Quantity.smul_value,
+    Quantity.div_value, Quantity.mul_value, div_eq_mul_inv]
+  chemlib_thermo
+
+/-- A coherent change of length and time units preserves the walk law. -/
+@[chemlib_simp] theorem toUnits_diffusivity (u : UnitScale)
+    (a : Quantity (base .length)) (t : Quantity (base .time)) :
+    toUnits u (⟨diffusivity a.value t.value⟩ : Quantity (Area - base .time)) =
+      diffusivity (toUnits u a) (toUnits u t) := by
+  rw [diffusivityQuantity, toUnits_cast, toUnits_smul, toUnits_div, toUnits_mul,
+    diffusivity_eq, div_mul_eq_div_div]
+  ring
+
 end Chemlib.StatisticalMechanics.RandomWalkDiffusion

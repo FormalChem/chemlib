@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.PetriNet
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
@@ -165,5 +167,40 @@ theorem IsConservative.structurallyBounded (hN : IsConservative N) : IsStructura
   refine ⟨Finset.univ.sup bound, fun n hn p => ?_⟩
   have hp : (n p : ℚ) ≤ (bound p : ℚ) := (reachable_place_le hpos hy hn p).trans (Nat.le_ceil _)
   exact (Nat.cast_le.mp hp).trans (Finset.le_sup (Finset.mem_univ p))
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Linear observable of a marking with a common molar amount per token. -/
+def weightedAmount (w : P → ℚ) (a : Marking P)
+    (q : Quantity (base .amount)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨(weightedMass w a : ℝ)⟩ : Quantity Dimensionless) * q)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem weightedAmount_value (w : P → ℚ) (a : Marking P)
+    (q : Quantity (base .amount)) :
+    (weightedAmount w a q).value =
+      (weightedMass w a : ℝ) * q.value := by
+  unfold weightedAmount
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_weightedAmount (u : UnitScale)
+    (w : P → ℚ) (a : Marking P)
+    (q : Quantity (base .amount)) :
+    toUnits u (weightedAmount w a q) =
+      (weightedMass w a : ℝ) * toUnits u q := by
+  rw [weightedAmount, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+/-- Left kernel weights conserve the physical total throughout the reachable set. -/
+theorem weightedAmount_reachable (hy : IsLeftKernel N y) (h : Reachable N m n)
+    (q : Quantity (base .amount)) : weightedAmount y n q = weightedAmount y m q := by
+  unfold weightedAmount
+  rw [weightedMass_reachable hy h]
+
+end
 
 end Chemlib.Composition.PlaceInvariants

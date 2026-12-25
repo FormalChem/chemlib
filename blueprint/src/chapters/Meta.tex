@@ -65,16 +65,44 @@
 \noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun\_prop documentation.\par
 
 \section{Sign, unit and algebra tactics for chemistry}
+\label{Chemlib.Meta.ChemTacticsCore}
+\lean{Chemlib.Meta.ChemTacticsCore}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Foundations.UnitSystems.molarThermalEnergyQuantity_value}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual and Mathlib4 positivity documentation.\par
+
+\section{Reaction extents and conserved quantities}
+\label{Chemlib.Meta.StoichTactics}
+\lean{Chemlib.Meta.StoichTactics}
+\leanok
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DomainSimpSets}
+\proves{Chemlib.Foundations.Stoichiometry.balanced_extent}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2.\par
+
+\section{Thermodynamic algebra}
+\label{Chemlib.Meta.ThermoTactics}
+\lean{Chemlib.Meta.ThermoTactics}
+\leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DomainSimpSets}
+\proves{Chemlib.Meta.ThermoTactics.gibbs_helmholtz}
+\noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).\par
+
+\section{ChemTactics}
 \label{Chemlib.Meta.ChemTactics}
 \lean{Chemlib.Meta.ChemTactics}
 \leanok
-\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.Positivity}
-\proves{Chemlib.Foundations.UnitSystems.molarThermalEnergyQuantity_value}
-\noindent\textit{Primary literature:} Lean 4 Reference Manual and Mathlib4 positivity documentation.\par
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.Positivity,Chemlib.Meta.StoichTactics,Chemlib.Meta.ThermoTactics}
 
 \section{DimEq}
 \label{Chemlib.Meta.DimEq}
 \lean{Chemlib.Meta.DimEq}
+\leanok
+\uses{Chemlib.Meta.SimpSets}
+
+\section{DomainSimpSets}
+\label{Chemlib.Meta.DomainSimpSets}
+\lean{Chemlib.Meta.DomainSimpSets}
 \leanok
 \uses{Chemlib.Meta.SimpSets}
 

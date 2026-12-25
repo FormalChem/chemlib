@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.Ring
@@ -111,5 +113,34 @@ theorem hasDerivAt_netFlux_at_eq {M : Type*} [ReversibleInterface M ℝ] (m : M)
 end ReversibleInterface
 
 end
+
+end Chemlib.Kinetics
+
+namespace Chemlib.Kinetics
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar driving force at thermal energy RT. -/
+noncomputable def affinityWork {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
+    (e : Quantity MolarEnergy) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((⟨ReversibleInterface.affinity m x⟩ : Quantity Dimensionless) * e)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem affinityWork_value {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
+    (e : Quantity MolarEnergy) :
+    (affinityWork m x e).value =
+      ReversibleInterface.affinity m x * e.value := by
+  unfold affinityWork
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_affinityWork (u : UnitScale)
+    {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
+    (e : Quantity MolarEnergy) :
+    toUnits u (affinityWork m x e) =
+      toUnits u (⟨ReversibleInterface.affinity m x⟩ : Quantity Dimensionless) * toUnits u e := by
+  unfold affinityWork
+  rw [toUnits_cast, toUnits_mul]
 
 end Chemlib.Kinetics

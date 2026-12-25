@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.BigOperators.Option
 public import Mathlib.Tactic.Ring
@@ -125,4 +128,44 @@ def openSimplexEquiv : {θ : ι → ℝ // ReducedOpenSimplex θ} ≃
   right_inv θ := Subtype.ext (withVacancy_dropVacancy θ.property.2)
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Vacant amount on a surface of given total capacity. -/
+def vacantAmount {ι : Type*} [Fintype ι] (N : Quantity (base .amount)) (θ : ι → ℝ) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨vacancy θ⟩ : Quantity Dimensionless) * N)
+
+/-- The vacant share scales the site inventory. -/
+@[chemlib_simp] theorem vacantAmount_value {ι : Type*} [Fintype ι]
+    (N : Quantity (base .amount)) (θ : ι → ℝ) :
+    (vacantAmount N θ).value = vacancy θ * N.value := by
+  unfold vacantAmount
+  chemlib_simp_all
+
+/-- A change of amount units preserves the vacancy fraction. -/
+@[chemlib_simp] theorem toUnits_vacantAmount {ι : Type*} [Fintype ι]
+    (u : UnitScale) (N : Quantity (base .amount)) (θ : ι → ℝ) :
+    toUnits u (vacantAmount N θ) = vacancy θ * toUnits u N := by
+  unfold vacantAmount
+  chemlib_units
+
+/-- Interior coverages leave a positive inventory of free sites. -/
+theorem vacantAmount_pos {ι : Type*} [Fintype ι] (N : Quantity (base .amount))
+    (hN : 0 < N.value) (θ : ι → ℝ) (hθ : ReducedOpenSimplex θ) :
+    0 < (vacantAmount N θ).value := by
+  rw [vacantAmount_value]
+  have hv := hθ.2
+  chemlib_pos
+
+open Chemlib.Foundations
+
+/-- Mole fractions give a closed simplex when the mixture indexes all site states. -/
+theorem mixture_simplex {M ι : Type*} [Fintype ι] [ChemicalMixture M ι] (m : M) :
+    ClosedSimplex ι (ChemicalMixture.moleFraction m) :=
+  ⟨ChemicalMixture.moleFraction_nonneg m, ChemicalMixture.sum_moleFraction_eq_one m⟩
+
+end
+
 end Chemlib.SurfaceAndCatalysis

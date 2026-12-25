@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.ChemicalPotential
@@ -307,6 +310,47 @@ theorem isIdealElectrochemEquilibrium_witness :
     (f : Chemlib.Foundations.Premises.FaradayConstant) (a z phi : ℝ) :
     donnanConcentration a z f.F s.R s.T phi phi = a := by
   rw [donnanConcentration, donnanRatio_self, mul_one]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar potential including the electrical work of an ion. -/
+def electrochemQ (μ : Quantity MolarEnergy) (z : ℝ)
+    (F : Quantity MolarCharge) (V : Quantity ElectricPotential) :
+    Quantity MolarEnergy :=
+  μ + Quantity.cast (by dim_eq) ((z • F) * V)
+
+/-- SI formula for molar potential including the electrical work of an ion. -/
+@[chemlib_simp] theorem electrochemQ_value (μ : Quantity MolarEnergy) (z : ℝ)
+    (F : Quantity MolarCharge) (V : Quantity ElectricPotential) :
+    (electrochemQ μ z F V).value = electrochem μ.value z F.value V.value := by
+  unfold electrochemQ electrochem
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_electrochemQ (u : UnitScale)
+    (μ : Quantity MolarEnergy) (z : ℝ)
+    (F : Quantity MolarCharge) (V : Quantity ElectricPotential) :
+    toUnits u (electrochemQ μ z F V) =
+      electrochem (toUnits u μ) z (toUnits u F) (toUnits u V) := by
+  unfold electrochemQ electrochem
+  chemlib_units
+
+open Chemlib.Foundations
+
+/-- A common positive charge raises the composition-weighted potential at positive bias. -/
+theorem electrochemQ_gt {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M)
+    (F : Quantity MolarCharge) (V : Quantity ElectricPotential) (z : ℝ)
+    (hz : 0 < z) (hF : 0 < F.value) (hV : 0 < V.value) :
+    (∑ i, ChemicalMixture.moleFraction m i * ChemicalMixture.chemPot m i) <
+      (electrochemQ (ChemicalMixture.molarGibbsQuantity m) z F V).value := by
+  rw [← ChemicalMixture.molarGibbs_eq_sum, electrochemQ_value, electrochem]
+  unfold ChemicalMixture.molarGibbsQuantity
+  have h : 0 < z * F.value * V.value := by chemlib_pos
+  chemlib_thermo
 
 end
 

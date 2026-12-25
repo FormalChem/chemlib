@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -191,4 +193,34 @@ def ComplexBalancedGACAt (N : ReactionNetwork S C R) (k : Rates R)
 end
 
 end
+end Chemlib.Dynamics
+
+namespace Chemlib.Dynamics
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+variable {ι : Type*}
+
+/-- Frozen velocity increment of species i over a time step. -/
+noncomputable def speciesStep (vf : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) (i : ι)
+    (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨vf x i⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem speciesStep_value (vf : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) (i : ι)
+    (dt : Quantity (base .time)) :
+    (speciesStep vf x i dt).value =
+      vf x i * dt.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_speciesStep (u : UnitScale)
+    (vf : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) (i : ι)
+    (dt : Quantity (base .time)) :
+    toUnits u (speciesStep vf x i dt) =
+      toUnits u (⟨vf x i⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold speciesStep
+  chemlib_units
+
 end Chemlib.Dynamics

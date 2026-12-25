@@ -144,7 +144,9 @@ def coverage_outputs():
     active = audit.records(registry.read_text(encoding="utf-8"))
     infra = active["SA-INFRA-Premises"]
     shared = len(audit.declarations(infra))
-    rows = [active[e["id"]] for e in entries if e["id"] in active]
+    metadata = audit.load((ROOT / "catalog/semantic_metadata.yaml").read_bytes())["entries"]
+    rows = [active[e["id"]] for e in entries if e["id"] in active
+            and metadata[e["id"]]["record_id"] != "pending"]
     counts = Counter(row["verdict"] for row in rows)
     stale = sum(row.get("derived_status") == "stale" for row in rows)
     total = len(entries)
@@ -168,7 +170,7 @@ def coverage_outputs():
             breakdown = "、".join(f"**{counts[v]}** 条 `{v}`" for v in verdicts)
             lines = [
                 f"本台账记录 `FormalChem/chemlib` 全部 **{total} 条 proved 目录条目**（{registered:,} 条登记定理）及 "
-                f"**`Chemlib.Foundations.Premises`** 基础设施模块（{shared} 条共享声明）的独立双盲语义审计结果。",
+                f"**`Chemlib.Foundations.Premises`** 基础设施模块（{shared} 条共享声明）的独立双盲语义审计进度。",
                 "", "## 覆盖摘要", "",
                 f"- **已审目录条目**：**{reviewed} / {total}（{percent}）**——{breakdown}",
                 f"- **已审基础设施模块**：**1 / 1**（`{infra['module']}`，{shared} 条声明，`{infra['verdict']}`）",
@@ -177,7 +179,7 @@ def coverage_outputs():
         else:
             breakdown = ", ".join(f"**{counts[v]}** `{v}`" for v in verdicts)
             lines = [
-                f"This ledger records independent dual-blind semantic audits covering all **{total} proved catalog entries** "
+                f"This ledger records independent dual-blind semantic audit progress for **{total} proved catalog entries** "
                 f"({registered:,} registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module "
                 f"({shared} shared declarations) in `FormalChem/chemlib`.",
                 "", "## Coverage Summary", "",

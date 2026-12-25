@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.ActivatedRateClass
@@ -292,6 +294,45 @@ instance : ActivatedRateLaw EyringProcess where
 @[chemlib_simp] theorem EyringProcess.molarRate_eq (m : EyringProcess) :
     molarRate m m.toGasConstant m.toPositiveTemperature = gibbsRate m.kB m.h m.R m.T m.G :=
   rfl
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar Gibbs barrier inferred from the activated complex equilibrium. -/
+def activationGibbsQ (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) (K : Quantity Dimensionless) :
+    Quantity MolarEnergy :=
+  (-Real.log K.value) • Quantity.cast (by dim_eq) (R * T)
+
+/-- SI formula for molar Gibbs barrier inferred from the activated complex equilibrium. -/
+@[chemlib_simp] theorem activationGibbsQ_value (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) (K : Quantity Dimensionless) :
+    (activationGibbsQ R T K).value =
+      activationGibbs R.value T.value K.value := by
+  unfold activationGibbsQ
+  unfold activationGibbs
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_activationGibbsQ (u : UnitScale)
+    (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) (K : Quantity Dimensionless) :
+    toUnits u (activationGibbsQ R T K) =
+      activationGibbs (toUnits u R) (toUnits u T) (toUnits u K) := by
+  unfold activationGibbsQ
+  unfold activationGibbs
+  chemlib_units
+
+/-- A subunit equilibrium constant implies a positive Gibbs barrier. -/
+theorem activationGibbsQ_pos (R : Quantity MolarEntropy) (T : Quantity (base .temperature))
+    (K : Quantity Dimensionless) (hR : 0 < R.value) (hT : 0 < T.value)
+    (hk : 0 < K.value) (hl : K.value < 1) : 0 < (activationGibbsQ R T K).value := by
+  rw [activationGibbsQ_value, activationGibbs, neg_mul, ← mul_neg]
+  have hlog := neg_pos.mpr (Real.log_neg hk hl)
+  chemlib_pos
+
+end
 
 end Chemlib.SurfaceAndCatalysis.EyringTST
 

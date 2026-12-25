@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.LegendreStability
@@ -350,5 +351,31 @@ theorem ionicCoefficient_symmetric (M z e eps : ℝ) :
 theorem ionicCohesiveEnergy_symmetric (NA M z e eps n r : ℝ) :
     ionicCohesiveEnergy NA M z z e eps n r = cohesiveEnergy NA M z e eps n r :=
   (ionic_symmetric NA M z e eps n r).2
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Pair volume at separation r with geometric factor c. -/
+def cellVolume (c : ℝ) (r : Quantity (base .length)) :
+    Quantity Volume :=
+  Quantity.cast (by dim_eq)
+    (c • (r * r * r))
+
+@[chemlib_simp] theorem cellVolume_value
+    (c : ℝ) (r : Quantity (base .length)) :
+    (cellVolume c r).value =
+      pairVolume c r.value := by
+  unfold cellVolume
+  unfold pairVolume
+  chemlib_units
+
+@[chemlib_simp] theorem cellVolume_toUnits
+    (u : UnitScale) (c : ℝ) (r : Quantity (base .length)) :
+    toUnits u (cellVolume c r) =
+      c * (toUnits u r * toUnits u r * toUnits u r) := by
+  simp only [cellVolume, toUnits_cast, toUnits_smul, toUnits_mul]
+
+end
 
 end Chemlib.MaterialsAndSolidState.BornLandeLattice

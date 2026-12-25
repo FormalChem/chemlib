@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.EquationOfStateClass
@@ -415,5 +418,48 @@ theorem IdealVaporFluid.logSlope (m : IdealVaporFluid) (t : PositiveTemperature)
     HasDerivAt (fun u => Real.log (p u))
       (jump molarEnthalpy ph (t.T, p t.T) / (m.R * t.T ^ 2)) t.T :=
   clausiusClapeyron_of_boyle m t h hp hv he ((boyle_condition_iff m t.T_pos hv).mpr rfl) hl
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Clapeyron slope from the molar entropy and volume jumps. -/
+noncomputable def coexistenceSlope
+    (ds : Quantity MolarEntropy) (dv : Quantity MolarVolume) :
+    Quantity (Pressure - base .temperature) :=
+  Quantity.cast (by dim_eq) (ds / dv)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem coexistenceSlope_value
+    (ds : Quantity MolarEntropy) (dv : Quantity MolarVolume) :
+    (coexistenceSlope ds dv).value = ds.value / dv.value := by
+  unfold coexistenceSlope
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_coexistenceSlope (u : UnitScale)
+    (ds : Quantity MolarEntropy) (dv : Quantity MolarVolume) :
+    toUnits u (coexistenceSlope ds dv) = toUnits u ds / toUnits u dv := by
+  unfold coexistenceSlope
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem coexistenceSlope_recover
+    (ds : Quantity MolarEntropy) (dv : Quantity MolarVolume)
+    (h : 0 < dv.value) :
+    (coexistenceSlope ds dv).value * dv.value = ds.value := by
+  rw [coexistenceSlope_value]
+  have hn : dv.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- The thermal coordinate for the slope is independent of phase choice. -/
+theorem common_temperature {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] {p q : P} (h : ThermodynamicPhase.InPhaseCoexistence p q) :
+    temperatureQuantity (ThermodynamicPhase.temperature p) =
+      temperatureQuantity (ThermodynamicPhase.temperature q) :=
+  congrArg temperatureQuantity h.1
+end ThermoUnits
 
 end Chemlib.Thermodynamics.ClapeyronEquation

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Kinetics.TransitionStateTheory
 
 /-!
@@ -201,5 +203,34 @@ theorem logEquilibrium_hasDerivAt {K saddle a b : ℝ → ℝ} {vA vB : ℝ}
   simpa only [neg_div] using (((hb.fun_sub ha).div_const (I.R * I.T)).fun_neg)
 
 end
+
+end Chemlib.Kinetics.ActivationVolume
+
+namespace Chemlib.Kinetics.ActivationVolume
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Integrated first-order exposure at fixed pressure. -/
+noncomputable def pressureExposure (J : Isotherm) (G : ℝ → ℝ) (p : Quantity Pressure)
+    (dt : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨rate J G p.value⟩ : Quantity Frequency) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem pressureExposure_value (J : Isotherm) (G : ℝ → ℝ) (p : Quantity Pressure)
+    (dt : Quantity (base .time)) :
+    (pressureExposure J G p dt).value =
+      rate J G p.value * dt.value := by
+  unfold pressureExposure
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_pressureExposure (u : UnitScale)
+    (J : Isotherm) (G : ℝ → ℝ) (p : Quantity Pressure)
+    (dt : Quantity (base .time)) :
+    toUnits u (pressureExposure J G p dt) =
+      toUnits u (⟨rate J G p.value⟩ : Quantity Frequency) * toUnits u dt := by
+  unfold pressureExposure
+  rw [toUnits_cast, toUnits_mul]
 
 end Chemlib.Kinetics.ActivationVolume

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Stoichiometry
@@ -253,5 +255,36 @@ end
 /-- A pure second endmember retains its heavy isotope amount. -/
 @[chemlib_simp] theorem heavyMixed_zero (a b : ℝ) : heavyMixed 0 a b = b := by
   simp [heavyMixed]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Heavy to light isotope amount ratio. -/
+noncomputable def isotopeRatio
+    (heavy : Quantity (base .amount)) (light : Quantity (base .amount)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (heavy / light)
+
+/-- SI reading of heavy to light isotope amount ratio. -/
+@[chemlib_simp] theorem isotopeRatio_value
+    (heavy : Quantity (base .amount)) (light : Quantity (base .amount)) :
+    (isotopeRatio heavy light).value =
+      heavy.value / light.value := by
+  unfold isotopeRatio
+  chemlib_units
+
+/-- Coherent unit conversion for heavy to light isotope amount ratio. -/
+@[chemlib_simp] theorem isotopeRatio_toUnits (u : UnitScale)
+    (heavy : Quantity (base .amount)) (light : Quantity (base .amount)) :
+    toUnits u (isotopeRatio heavy light) =
+      toUnits u heavy / toUnits u light := by
+  simp only [isotopeRatio, toUnits_cast, toUnits_div]
+
+open Chemlib.Foundations
+
+/-- Isotope ratios computed from mixture inventories are nonnegative. -/
+theorem isotopeRatio_nonneg {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (heavy light : S) :
+    0 ≤ (isotopeRatio ⟨ChemicalMixture.moles m heavy⟩ ⟨ChemicalMixture.moles m light⟩).value :=
+  div_nonneg (ChemicalMixture.moles_nonneg m heavy) (ChemicalMixture.moles_nonneg m light)
 
 end Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing

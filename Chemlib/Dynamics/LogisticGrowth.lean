@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -418,5 +420,33 @@ theorem solution_unique {K r x0 : ℝ} (hK : 0 < K) (hx0 : 0 < x0)
   exact h2.symm
 
 end
+
+end Chemlib.Dynamics.LogisticGrowth
+
+namespace Chemlib.Dynamics.LogisticGrowth
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Frozen logistic production over a time step. -/
+noncomputable def growthStep (r K x : ℝ)
+    (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨rhs r K x⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem growthStep_value (r K x : ℝ)
+    (dt : Quantity (base .time)) :
+    (growthStep r K x dt).value =
+      rhs r K x * dt.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_growthStep (u : UnitScale)
+    (r K x : ℝ)
+    (dt : Quantity (base .time)) :
+    toUnits u (growthStep r K x dt) =
+      toUnits u (⟨rhs r K x⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold growthStep
+  chemlib_units
 
 end Chemlib.Dynamics.LogisticGrowth

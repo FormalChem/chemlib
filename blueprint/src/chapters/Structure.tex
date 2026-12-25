@@ -5,7 +5,7 @@
 \label{Chemlib.Structure.ChemicalGraph}
 \lean{Chemlib.Structure.ChemicalGraph}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.Network,Chemlib.Kinetics.StoichCore,Chemlib.Structure.DegreeSequences,Chemlib.Structure.MolecularGraph}
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.Network,Chemlib.Kinetics.StoichCore,Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.DegreeSequences,Chemlib.Structure.MolecularGraph}
 \proves{Chemlib.Structure.ChemicalGraph.bondOrder_handshaking}
 \noindent\textit{Primary literature:} Trinajstic, Chemical Graph Theory, 2nd ed. (1992); Feinberg, Foundations of Chemical Reaction Network Theory (2019).\par
 
@@ -13,6 +13,7 @@
 \label{Chemlib.Structure.TetrahedralChirality}
 \lean{Chemlib.Structure.TetrahedralChirality}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Structure.TetrahedralChirality.chiralSign_wellDefined}
 \noindent\textit{Primary literature:} Eliel and Wilen, Stereochemistry of Organic Compounds (1994); Fulton and Harris, Representation Theory: A First Course (1991).\par
 
@@ -20,7 +21,7 @@
 \label{Chemlib.Structure.SachsTheoremCore}
 \lean{Chemlib.Structure.SachsTheoremCore}
 \leanok
-\uses{Chemlib.Structure.AdjacencySpectrum}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.AdjacencySpectrum}
 \proves{Chemlib.Structure.SachsTheorem.charPoly_monic}
 \noindent\textit{Primary literature:} Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application (1980).\par
 
@@ -28,7 +29,7 @@
 \label{Chemlib.Structure.PointGroupRepresentation}
 \lean{Chemlib.Structure.PointGroupRepresentation}
 \leanok
-\uses{Chemlib.ComputationalChemistry.Equivariance,Chemlib.Structure.PointGroupOperations}
+\uses{Chemlib.ComputationalChemistry.Equivariance,Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.PointGroupOperations}
 \proves{Chemlib.Structure.PointGroupRepresentation.force_cartesian_equivariant}
 \noindent\textit{Primary literature:} Cotton, Chemical Applications of Group Theory.\par
 
@@ -36,6 +37,7 @@
 \label{Chemlib.Structure.CayleyPrufer}
 \lean{Chemlib.Structure.CayleyPrufer}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Structure.CayleyPrufer.cayley_formula}
 \noindent\textit{Primary literature:} Cayley, A theorem on trees, Quarterly Journal of Mathematics 23 (1889), 376–378.\par
 
@@ -43,6 +45,7 @@
 \label{Chemlib.Structure.ConfigurationManifold}
 \lean{Chemlib.Structure.ConfigurationManifold}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Structure.ConfigurationManifold.PES.critical_iff}
 \noindent\textit{Primary literature:} Lee, Introduction to Smooth Manifolds. Mathlib.Geometry.Manifold.MFDeriv.\par
 
@@ -58,14 +61,23 @@
 \label{Chemlib.Structure.WienerIndex}
 \lean{Chemlib.Structure.WienerIndex}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Structure.WienerIndex.star_le_tree_le_path}
 \noindent\textit{Primary literature:} Wiener, J. Am. Chem. Soc. 69 (1947), 17–20.\par
+
+\section{Topological resonance energy relative to the absolute root sum of the matching polynomial}
+\label{Chemlib.Structure.MatchingPolynomialQuantity}
+\lean{Chemlib.Structure.MatchingPolynomialQuantity}
+\leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.MatchingPolynomial}
+\proves{Chemlib.Structure.MatchingPolynomial.resonanceEnergy_forest}
+\noindent\textit{Primary literature:} Gutman, The acyclic polynomial of a graph, Publ. Inst. Math. 22 (1977), 63–69.\par
 
 \section{Molecular graph cycle rank, alkane formula and alternating-hydrocarbon parity}
 \label{Chemlib.Structure.MolecularGraph}
 \lean{Chemlib.Structure.MolecularGraph}
 \leanok
-\uses{Chemlib.Meta.SimpSets}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.Structure.MolecularGraph.hydrogenCount_eq}
 \noindent\textit{Primary literature:} Trinajstic, Chemical Graph Theory, 2nd ed. (1992).\par
 
@@ -73,6 +85,7 @@
 \label{Chemlib.Structure.BurnsideOrbits}
 \lean{Chemlib.Structure.BurnsideOrbits}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Structure.BurnsideOrbits.burnside_average}
 \noindent\textit{Primary literature:} Dummit and Foote, Abstract Algebra, 3rd ed. (2004).\par
 
@@ -80,7 +93,7 @@
 \label{Chemlib.Structure.AutomorphismActions}
 \lean{Chemlib.Structure.AutomorphismActions}
 \leanok
-\uses{Chemlib.Structure.BurnsideOrbits,Chemlib.Structure.MolecularGraph}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.BurnsideOrbits,Chemlib.Structure.MolecularGraph}
 \proves{Chemlib.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve}
 \noindent\textit{Primary literature:} Dummit and Foote, Abstract Algebra, 3rd ed. (2004); Diestel, Graph Theory, 5th ed. (2017)\par
 
@@ -88,7 +101,7 @@
 \label{Chemlib.Structure.DegreeSequences}
 \lean{Chemlib.Structure.DegreeSequences}
 \leanok
-\uses{Chemlib.Structure.MolecularGraph}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.MolecularGraph}
 \proves{Chemlib.Structure.DegreeSequences.erdos_gallai}
 \noindent\textit{Primary literature:} Tripathi, Venugopalan and West, Discrete Mathematics 310 (2010), 843-844; Bondy and Murty, Graph Theory with Applications (1976).\par
 
@@ -96,7 +109,7 @@
 \label{Chemlib.Structure.PolyaEnumeration}
 \lean{Chemlib.Structure.PolyaEnumeration}
 \leanok
-\uses{Chemlib.Structure.BurnsideOrbits}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.BurnsideOrbits}
 \proves{Chemlib.Structure.PolyaEnumeration.polya_enumeration}
 \noindent\textit{Primary literature:} G. Polya, Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254\par
 
@@ -104,7 +117,7 @@
 \label{Chemlib.Structure.AdjacencySpectrum}
 \lean{Chemlib.Structure.AdjacencySpectrum}
 \leanok
-\uses{Chemlib.Foundations.PerronFrobenius,Chemlib.Structure.MolecularGraph}
+\uses{Chemlib.Foundations.PerronFrobenius,Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.MolecularGraph}
 \proves{Chemlib.Structure.AdjacencySpectrum.radius_le_maxDegree}
 \noindent\textit{Primary literature:} D. Cvetkovic, M. Doob and H. Sachs, Spectra of Graphs: Theory and Application (1980), Ch. 3.\par
 
@@ -120,7 +133,7 @@
 \label{Chemlib.Structure.SachsTheorem}
 \lean{Chemlib.Structure.SachsTheorem}
 \leanok
-\uses{Chemlib.Structure.SachsTheoremCore}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.SachsTheoremCore}
 \proves{Chemlib.Structure.SachsTheorem.coeff_leading_eq_one}
 \noindent\textit{Primary literature:} Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application (1980).\par
 
@@ -128,7 +141,7 @@
 \label{Chemlib.Structure.CoulsonFormula}
 \lean{Chemlib.Structure.CoulsonFormula}
 \leanok
-\uses{Chemlib.Structure.SachsTheorem}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.SachsTheorem}
 \proves{Chemlib.Structure.CoulsonFormula.graph_coulson}
 \noindent\textit{Primary literature:} Coulson, On the calculation of the energy in unsaturated hydrocarbon molecules (1940)\par
 
@@ -136,6 +149,6 @@
 \label{Chemlib.Structure.MolecularCore}
 \lean{Chemlib.Structure.MolecularCore}
 \leanok
-\uses{Chemlib.Structure.ChemicalGraph,Chemlib.Structure.MolecularGraph,Chemlib.Structure.TetrahedralChirality}
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Structure.ChemicalGraph,Chemlib.Structure.MolecularGraph,Chemlib.Structure.TetrahedralChirality}
 \proves{Chemlib.Structure.MolecularCore.organicBalance}
 \noindent\textit{Primary literature:} N. Trinajstic, Chemical Graph Theory (CRC Press, 1992); E. L. Eliel and S. H. Wilen, Stereochemistry of Organic Compounds (Wiley, 1994)\par

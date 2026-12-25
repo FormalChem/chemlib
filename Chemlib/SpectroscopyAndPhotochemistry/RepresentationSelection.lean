@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
 public import Mathlib.RepresentationTheory.Subrepresentation
@@ -159,5 +160,41 @@ theorem allowed_but_zero :
     change ((0, -v.1) : ℝ × ℝ) = -(0, v.1)
     simp
   · norm_num [planeDot, LinearMap.BilinForm.linMulLin_apply]
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Transition power for a dimensionless reduced dipole amplitude. -/
+def dipolePower (amplitude : ℂ)
+    (reference : Quantity Power) :
+    Quantity Power :=
+  Quantity.cast (by dim_eq)
+    ((⟨(‖amplitude‖ ^ 2)⟩ : Quantity Dimensionless) * reference)
+
+@[chemlib_simp] theorem dipolePower_value
+    (amplitude : ℂ)
+    (reference : Quantity Power) :
+    (dipolePower amplitude reference).value =
+      (‖amplitude‖ ^ 2) * reference.value := by
+  unfold dipolePower
+  chemlib_units
+
+@[chemlib_simp] theorem dipolePower_toUnits
+    (u : UnitScale) (amplitude : ℂ)
+    (reference : Quantity Power) :
+    toUnits u (dipolePower amplitude reference) =
+      (‖amplitude‖ ^ 2) * toUnits u reference := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [dipolePower_value, Quantity.smul_value]
+
+@[chemlib_simp] theorem dipolePower_forbidden (reference : Quantity Power) :
+    dipolePower 0 reference = 0 := by
+  apply Quantity.value_injective
+  simp [dipolePower_value]
+
+end
 
 end Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection

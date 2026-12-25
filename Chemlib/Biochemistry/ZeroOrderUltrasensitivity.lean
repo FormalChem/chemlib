@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
@@ -597,4 +598,26 @@ theorem response_shape {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     exact div_neg_of_neg_of_pos (by linarith) (hden hr)
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Forward capacity required at modified fraction `w` for a fixed reverse capacity. -/
+noncomputable def forwardCapacity (a b w : ℝ)
+    (reverseRate : Quantity ReactionRate) : Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) ((⟨activity a b w⟩ : Quantity Dimensionless) * reverseRate)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem forwardCapacity_value (a b w : ℝ)
+    (reverseRate : Quantity ReactionRate) :
+    (forwardCapacity a b w reverseRate).value = (activity a b w) * reverseRate.value := by
+  simp only [forwardCapacity, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem forwardCapacity_toUnits (u : UnitScale) (a b w : ℝ)
+    (reverseRate : Quantity ReactionRate) :
+    toUnits u (forwardCapacity a b w reverseRate) =
+      (activity a b w) * toUnits u reverseRate := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [forwardCapacity_value]
+  chemlib_units
+
 end Chemlib.Biochemistry.ZeroOrderUltrasensitivity

@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Algebra.MvPolynomial.Coeff
 
@@ -452,6 +453,45 @@ theorem degree_sequence_realizable {n : ℕ} (hn : 2 ≤ n) (d : Fin n → ℕ) 
     change 0 < Nat.card {T : LabelledTree n // ∀ v, T.val.degree v = d v}
     rw [prescribed_degree_count hn d hp, ite_eq_left hs]
     exact Nat.multinomial_pos _ _
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+attribute [local instance] Classical.propDecidable
+
+/-- Total skeletal length from the degree sum of a labelled tree with equal bonds. -/
+def treeLength {n : ℕ} (T : LabelledTree n)
+    (bond : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq)
+    ((⟨((∑ v, T.val.degree v : ℕ) / (2 : ℝ))⟩ : Quantity Dimensionless) * bond)
+
+@[chemlib_simp] theorem treeLength_value
+    {n : ℕ} (T : LabelledTree n)
+    (bond : Quantity (base .length)) :
+    (treeLength T bond).value =
+      ((∑ v, T.val.degree v : ℕ) / (2 : ℝ)) * bond.value := by
+  unfold treeLength
+  chemlib_units
+
+@[chemlib_simp] theorem treeLength_toUnits
+    (u : UnitScale) {n : ℕ} (T : LabelledTree n)
+    (bond : Quantity (base .length)) :
+    toUnits u (treeLength T bond) =
+      ((∑ v, T.val.degree v : ℕ) / (2 : ℝ)) * toUnits u bond := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [treeLength_value, Quantity.smul_value]
+
+theorem treeLength_eq {n : ℕ} (T : LabelledTree n) (bond : Quantity (base .length)) :
+    (treeLength T bond).value = (n - 1 : ℕ) * bond.value := by
+  rw [treeLength_value, tree_degree_sum]
+  push_cast
+  ring
 
 end
 

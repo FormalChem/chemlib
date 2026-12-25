@@ -13,7 +13,7 @@
 \label{Chemlib.Biochemistry.DegreeOfReductionBalance}
 \lean{Chemlib.Biochemistry.DegreeOfReductionBalance}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry}
+\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Biochemistry.DegreeOfReductionBalance.maximum_product_yield}
 \noindent\textit{Primary literature:} Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
 \lean{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff}
 \noindent\textit{Primary literature:} Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed. (2012).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.Biochemistry.FBA}
 \lean{Chemlib.Biochemistry.FBA}
 \leanok
-\uses{Chemlib.Foundations.Farkas,Chemlib.Foundations.Stoichiometry}
+\uses{Chemlib.Foundations.Farkas,Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Biochemistry.FBA.fba_strong_duality}
 \noindent\textit{Primary literature:} Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.\par
 
@@ -37,7 +37,7 @@
 \label{Chemlib.Biochemistry.FluxCone}
 \lean{Chemlib.Biochemistry.FluxCone}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry}
+\uses{Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Foundations.Stoichiometry,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Biochemistry.FluxCone.isEFM_iff_extremeRay}
 \noindent\textit{Primary literature:} Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems (1994).\par
 
@@ -45,6 +45,7 @@
 \label{Chemlib.Biochemistry.KineticProofreading}
 \lean{Chemlib.Biochemistry.KineticProofreading}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Biochemistry.KineticProofreading.work_error_bound}
 \noindent\textit{Primary literature:} Hopfield, PNAS 71 (1974), 4135–4139.\par
 
@@ -52,9 +53,17 @@
 \label{Chemlib.Biochemistry.MetabolicControlAnalysis}
 \lean{Chemlib.Biochemistry.MetabolicControlAnalysis}
 \leanok
-\uses{Chemlib.Kinetics.MassAction}
+\uses{Chemlib.Kinetics.MassAction,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity}
 \noindent\textit{Primary literature:} Heinrich and Schuster, The Regulation of Cellular Systems (1996).\par
+
+\section{Metabolic flux, energetic constraints and enzyme regulation}
+\label{Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis}
+\lean{Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis}
+\leanok
+\uses{Chemlib.Biochemistry.AllostericMWCModel,Chemlib.Biochemistry.DegreeOfReductionBalance,Chemlib.Biochemistry.EnergyChargeCoupling,Chemlib.Biochemistry.EnzymeTemperatureOptimum,Chemlib.Biochemistry.FBA,Chemlib.Biochemistry.FluxCone,Chemlib.Biochemistry.KineticProofreading,Chemlib.Biochemistry.MetabolicControlAnalysis,Chemlib.Biochemistry.PHRateProfile,Chemlib.Biochemistry.PathwayThermodynamicFeasibility,Chemlib.Biochemistry.ProteinChargeIsoelectricPoint,Chemlib.Biochemistry.ProtonMotiveForce,Chemlib.Biochemistry.TwoStateProteinFolding,Chemlib.Biochemistry.WymanLinkage,Chemlib.Biochemistry.ZeroOrderUltrasensitivity,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore}
+\proves{Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis.cone_cycle_energy}
+\noindent\textit{Primary literature:} Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems (1994). FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.\par
 
 \section{Reversible enzyme kinetics, detailed balance and the Haldane relation}
 \label{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics}
@@ -68,6 +77,7 @@
 \label{Chemlib.Biochemistry.EnergyChargeCoupling}
 \lean{Chemlib.Biochemistry.EnergyChargeCoupling}
 \leanok
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Biochemistry.EnergyChargeCoupling.composition_existsUnique}
 \noindent\textit{Primary literature:} Nelson and Cox, Lehninger Principles of Biochemistry, 7th ed., Ch. 13\par
 
@@ -91,7 +101,7 @@
 \label{Chemlib.Biochemistry.ProteinLigandBindingAdair}
 \lean{Chemlib.Biochemistry.ProteinLigandBindingAdair}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
 \proves{Chemlib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_eq_variance}
 \noindent\textit{Primary literature:} J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 2.\par
 
@@ -107,7 +117,7 @@
 \label{Chemlib.Biochemistry.AllostericMWCModel}
 \lean{Chemlib.Biochemistry.AllostericMWCModel}
 \leanok
-\uses{Chemlib.Biochemistry.ProteinLigandBindingAdair,Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.Biochemistry.ProteinLigandBindingAdair,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.IsothermClass}
 \proves{Chemlib.Biochemistry.AllostericMWCModel.hillSlope_formula}
 \noindent\textit{Primary literature:} Monod, Wyman and Changeux, J. Mol. Biol. 12 (1965), 88-118.\par
 
@@ -115,7 +125,7 @@
 \label{Chemlib.Biochemistry.WymanLinkage}
 \lean{Chemlib.Biochemistry.WymanLinkage}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
 \proves{Chemlib.Biochemistry.WymanLinkage.mixedPartials_eq_covariance}
 \noindent\textit{Primary literature:} J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 1.\par
 
@@ -123,6 +133,7 @@
 \label{Chemlib.Biochemistry.ZeroOrderUltrasensitivity}
 \lean{Chemlib.Biochemistry.ZeroOrderUltrasensitivity}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Biochemistry.ZeroOrderUltrasensitivity.hillCoefficient_formula}
 \noindent\textit{Primary literature:} Goldbeter and Koshland, An amplified sensitivity arising from covalent modification in biological systems\par
 
@@ -138,7 +149,7 @@
 \label{Chemlib.Biochemistry.TwoStateProteinFolding}
 \lean{Chemlib.Biochemistry.TwoStateProteinFolding}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.CanonicalSystem}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalSystem}
 \proves{Chemlib.Biochemistry.TwoStateProteinFolding.foldedFraction_slope_at_midpoint}
 \noindent\textit{Primary literature:} Tanford, Adv. Protein Chem. 24 (1970), 1-95; Pace and Shaw, Proteins 4 (1988), 1-14.\par
 
@@ -146,6 +157,6 @@
 \label{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint}
 \lean{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_of_grandCanonical_isoelectricPoint}
 \noindent\textit{Primary literature:} Cantor and Schimmel, Biophysical Chemistry Part I (1980), Ch. 2.\par

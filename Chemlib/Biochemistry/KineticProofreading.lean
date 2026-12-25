@@ -1,4 +1,5 @@
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -250,4 +251,26 @@ theorem ModelAssumptions.work_bound (m : ModelAssumptions) :
   work_error_bound (factor_range m).1 (factor_range m).2 m.k_pos m.drive_pos
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Throughput surviving one checkpoint with rates in a common unit. -/
+noncomputable def acceptedFlux (k off : ℝ)
+    (input : Quantity ReactionRate) : Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) ((⟨pass k off⟩ : Quantity Dimensionless) * input)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem acceptedFlux_value (k off : ℝ)
+    (input : Quantity ReactionRate) :
+    (acceptedFlux k off input).value = (pass k off) * input.value := by
+  simp only [acceptedFlux, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem acceptedFlux_toUnits (u : UnitScale) (k off : ℝ)
+    (input : Quantity ReactionRate) :
+    toUnits u (acceptedFlux k off input) =
+      (pass k off) * toUnits u input := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [acceptedFlux_value]
+  chemlib_units
+
 end Chemlib.Biochemistry.KineticProofreading

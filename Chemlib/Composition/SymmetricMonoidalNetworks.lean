@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Mathlib.CategoryTheory.Monoidal.Comon_
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import Chemlib.Composition.SymmetricMonoidalNetworksCore
@@ -664,6 +666,41 @@ theorem unit_empty : unit (𝟙_ OpenNetCat) = 𝟙 _ := by
 theorem counit_empty : counit (𝟙_ OpenNetCat) = 𝟙 _ := by
   change backward (X := unitObj) (Y := unitObj) Empty.elim = backward id
   apply back_ext; intro x; exact x.elim
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Inventory at the shared boundary in a serial composite. -/
+def junctionAmount (N : Cospan A B) (M : Cospan B C)
+    (c : (serial N M).Place → Quantity Concentration) (b : B) (v : Quantity Volume) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) (c (left N.output M.input (N.output b)) * v)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem junctionAmount_value (N : Cospan A B) (M : Cospan B C)
+    (c : (serial N M).Place → Quantity Concentration) (b : B) (v : Quantity Volume) :
+    (junctionAmount N M c b v).value =
+      (c (left N.output M.input (N.output b))).value * v.value := by
+  unfold junctionAmount
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_junctionAmount (u : UnitScale)
+    (N : Cospan A B) (M : Cospan B C)
+    (c : (serial N M).Place → Quantity Concentration) (b : B) (v : Quantity Volume) :
+    toUnits u (junctionAmount N M c b v) =
+      toUnits u (c (left N.output M.input (N.output b))) * toUnits u v := by
+  rw [junctionAmount, toUnits_cast, toUnits_mul]
+
+/-- A serial junction can also be measured from the downstream input. -/
+theorem junctionAmount_input (N : Cospan A B) (M : Cospan B C)
+    (c : (serial N M).Place → Quantity Concentration) (b : B) (v : Quantity Volume) :
+    junctionAmount N M c b v = inputAmount M (c ∘ right N.output M.input) b v := by
+  unfold junctionAmount inputAmount
+  rw [seam, Function.comp_apply]
+
+end
 
 end
 end Chemlib.Composition.SymmetricMonoidalNetworks

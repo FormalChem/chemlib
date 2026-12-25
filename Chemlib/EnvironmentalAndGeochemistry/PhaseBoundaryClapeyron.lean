@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.PhaseCoexistence
@@ -174,5 +176,48 @@ theorem pressure_slope_of_temperature (t : Chemlib.Foundations.Premises.Positive
     deriv P t.T = jump molarEnthalpy ph (t.T, P t.T) /
       (t.T * jump molarVolume ph (t.T, P t.T)) :=
   clapeyron_enthalpy_slope h t.T_pos.ne' hv
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Coexistence pressure slope from molar enthalpy and volume jumps. -/
+noncomputable def clapeyronSlope
+    (dh : Quantity MolarEnergy)
+    (temp : Quantity (base .temperature))
+    (dv : Quantity MolarVolume) :
+    Quantity (Pressure - base .temperature) :=
+  Quantity.cast (by dim_eq) (dh / (temp * dv))
+
+/-- SI reading of coexistence pressure slope from molar enthalpy and volume jumps. -/
+@[chemlib_simp] theorem clapeyronSlope_value
+    (dh : Quantity MolarEnergy)
+    (temp : Quantity (base .temperature))
+    (dv : Quantity MolarVolume) :
+    (clapeyronSlope dh temp dv).value =
+      dh.value / (temp.value * dv.value) := by
+  unfold clapeyronSlope
+  chemlib_units
+
+/-- Coherent unit conversion for coexistence pressure slope from molar enthalpy and volume jumps. -/
+@[chemlib_simp] theorem clapeyronSlope_toUnits (u : UnitScale)
+    (dh : Quantity MolarEnergy)
+    (temp : Quantity (base .temperature))
+    (dv : Quantity MolarVolume) :
+    toUnits u (clapeyronSlope dh temp dv) =
+      toUnits u dh / (toUnits u temp * toUnits u dv) := by
+  simp only [clapeyronSlope, toUnits_cast, toUnits_mul, toUnits_div]
+
+/-- The measured slope agrees with the derivative along the coexistence curve. -/
+theorem clapeyronSlope_deriv {ph : Phases} {P : ℝ → ℝ} {T : ℝ}
+    (h : ModelAssumptions ph P T) :
+    (clapeyronSlope ⟨jump molarEnthalpy ph (T, P T)⟩ ⟨T⟩
+      ⟨jump molarVolume ph (T, P T)⟩).value = deriv P T :=
+  (clapeyron_enthalpy_slope h.toCoexistenceAt h.temperature_pos.ne' h.volume_jump_ne).symm
+
+/-- Recover the enthalpy jump when temperature and volume jump are nonzero. -/
+theorem clapeyronSlope_enthalpy (dh : Quantity MolarEnergy) (temp : Quantity (base .temperature))
+    (dv : Quantity MolarVolume) (ht : 0 < temp.value) (hv : dv.value ≠ 0) :
+    (clapeyronSlope dh temp dv).value * (temp.value * dv.value) = dh.value := by
+  rw [clapeyronSlope_value]
+  chemlib_thermo
 
 end Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron

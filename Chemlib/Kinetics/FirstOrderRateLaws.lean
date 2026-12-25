@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ArrheniusLaw
 
@@ -187,5 +189,38 @@ theorem fraction_remaining (initial : PositiveConcentration) (hc : IsSolution k 
     c t / initial.c = Real.exp (-k * t) := by
   rw [integrated_rate_law hc hk (hinit.symm ▸ initial.c_pos) t ht, hinit,
     mul_div_cancel_left₀ _ initial.c_pos.ne']
+
+end Chemlib.Kinetics.FirstOrderRateLaws
+
+namespace Chemlib.Kinetics.FirstOrderRateLaws
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Time to halve the initial concentration for positive k. -/
+noncomputable def halfLife (k : Quantity Frequency) :
+    Quantity (base .time) :=
+  Quantity.cast (by dim_eq) ((⟨Real.log 2⟩ : Quantity Dimensionless) / k)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem halfLife_value (k : Quantity Frequency) :
+    (halfLife k).value =
+      Real.log 2 / k.value := by
+  unfold halfLife
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_halfLife (u : UnitScale)
+    (k : Quantity Frequency) :
+    toUnits u (halfLife k) =
+      toUnits u (⟨Real.log 2⟩ : Quantity Dimensionless) / toUnits u k := by
+  unfold halfLife
+  rw [toUnits_cast, toUnits_div]
+
+/-- Starting at any nonnegative time, one half-life halves the concentration. -/
+theorem halfLife_solution (k : Quantity Frequency) (s : Quantity (base .time))
+    {c : ℝ → ℝ} (hc : IsSolution k.value c) (hk : 0 < k.value)
+    (h₀ : 0 < c 0) (hs : 0 ≤ s.value) :
+    c (s + halfLife k).value = c s.value / 2 :=
+  concentration_after_half_life hc hk h₀ s.value hs
 
 end Chemlib.Kinetics.FirstOrderRateLaws

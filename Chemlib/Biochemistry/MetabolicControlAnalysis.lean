@@ -1,4 +1,5 @@
 module
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Analysis.Calculus.FDeriv.Equiv
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -322,4 +323,38 @@ theorem quadratic_activity_counterexample :
     norm_num [Pi.single_apply]
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+section
+
+variable {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
+
+/-- Flux response to a unit relative activity perturbation at enzyme `i`. -/
+noncomputable def controlShare (P : Pathway R S) (r i : R)
+    (baseline : Quantity ReactionRate) : Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) ((⟨coefficient (fluxMap P) r i⟩ : Quantity Dimensionless) * baseline)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem controlShare_value (P : Pathway R S) (r i : R)
+    (baseline : Quantity ReactionRate) :
+    (controlShare P r i baseline).value = (coefficient (fluxMap P) r i) * baseline.value := by
+  simp only [controlShare, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem controlShare_toUnits (u : UnitScale) (P : Pathway R S) (r i : R)
+    (baseline : Quantity ReactionRate) :
+    toUnits u (controlShare P r i baseline) =
+      (coefficient (fluxMap P) r i) * toUnits u baseline := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [controlShare_value]
+  chemlib_units
+
+/-- Control shares sum to the baseline flux under uniform activity scaling. -/
+theorem controlShare_sum (P : Pathway R S) (h : ModelAssumptions P)
+    (r : R) (q : Quantity ReactionRate) :
+    ∑ i, (controlShare P r i q).value = q.value := by
+  simp only [controlShare_value, ← Finset.sum_mul, flux_summation h, one_mul]
+
+end
+
 end Chemlib.Biochemistry.MetabolicControlAnalysis

@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.Electrochemistry.NernstEquation
@@ -176,4 +179,54 @@ theorem plateau_counterexample (C T : ℝ) :
     Filter.Eventually.of_forall (fun _ => le_rfl), fun _ => deriv_const ..⟩
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Reversible voltage from reaction affinity and transferred molar charge. -/
+def cellVoltage (A : Quantity MolarEnergy) (q : Quantity MolarCharge) :
+    Quantity ElectricPotential :=
+  Quantity.cast (by dim_eq) (A / q)
+
+/-- SI formula for reversible voltage from reaction affinity and transferred molar charge. -/
+@[chemlib_simp] theorem cellVoltage_value (A : Quantity MolarEnergy) (q : Quantity MolarCharge) :
+    (cellVoltage A q).value = A.value / q.value := by
+  unfold cellVoltage
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_cellVoltage (u : UnitScale)
+    (A : Quantity MolarEnergy) (q : Quantity MolarCharge) :
+    toUnits u (cellVoltage A q) =
+      toUnits u A / toUnits u q := by
+  unfold cellVoltage
+  chemlib_units
+
+/-- Positive affinity and charge magnitude yield a positive cell voltage. -/
+theorem cellVoltage_pos (A : Quantity MolarEnergy) (q : Quantity MolarCharge)
+    (hA : 0 < A.value) (hq : 0 < q.value) : 0 < (cellVoltage A q).value := by
+  rw [cellVoltage_value]
+  exact div_pos (by chemlib_pos) (by chemlib_thermo)
+
+open Chemlib.Foundations Chemlib.Thermodynamics
+
+/-- Coexisting phases predict the same reversible voltage for the same reaction. -/
+theorem cellVoltage_coexistence {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] {p r : P} (h : ThermodynamicPhase.InPhaseCoexistence p r)
+    (ν : S → ℝ) (q : Quantity MolarCharge) :
+    cellVoltage ⟨ChemicalMixture.reactionAffinity p ν⟩ q =
+      cellVoltage ⟨ChemicalMixture.reactionAffinity r ν⟩ q := by
+  rw [h.affinity_eq ν]
+
+end
+
+open Chemlib.Foundations Chemlib.Foundations.Units
+
+/-- A downhill mixture reaction supplies positive voltage for positive charge transfer. -/
+theorem downhill_voltage_pos {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (ν : S → ℝ) (hg : ChemicalMixture.reactionGibbs m ν < 0)
+    (q : Quantity MolarCharge) (hq : 0 < q.value) :
+    0 < (cellVoltage ⟨ChemicalMixture.reactionAffinity m ν⟩ q).value :=
+  cellVoltage_pos _ q ((ChemicalMixture.reactionAffinity_pos_iff m ν).2 hg) hq
+
 end Chemlib.Electrochemistry.BatteryThermodynamics

@@ -13,8 +13,16 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection}
 \leanok
-\uses{Chemlib.SpectroscopyAndPhotochemistry.SelectionRules,Chemlib.Structure.PointGroupRepresentation}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.SpectroscopyAndPhotochemistry.SelectionRules,Chemlib.Structure.PointGroupRepresentation}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_transition_forbidden_of_char_sum_zero}
+\noindent\textit{Primary literature:} Cotton, Chemical Applications of Group Theory.\par
+
+\section{Symmetry-adapted molecular orbitals and transition amplitudes}
+\label{Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection}
+\lean{Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection}
+\leanok
+\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.DimEq,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection,Chemlib.SpectroscopyAndPhotochemistry.SelectionRules,Chemlib.Structure.PointGroupRepresentation}
+\proves{Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection.laporte}
 \noindent\textit{Primary literature:} Cotton, Chemical Applications of Group Theory.\par
 
 \section{Inversion selection rules and Morse vibrational levels}
@@ -29,7 +37,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.StarkEffect}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.StarkEffect}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.secondOrder_spectralSum}
 \noindent\textit{Primary literature:} Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011); Townes and Schawlow, Microwave Spectroscopy (1955).\par
 
@@ -37,7 +45,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.AngularMomentum,Chemlib.StatisticalMechanics.CanonicalSystem}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.AngularMomentum,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.StatisticalMechanics.CanonicalSystem}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced}
 \noindent\textit{Primary literature:} Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011); Hollas, Modern Spectroscopy, 4th ed. (2004).\par
 
@@ -45,7 +53,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.Operators.HamiltonianClass}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_eq_neg_orbitalEnergy}
 \noindent\textit{Primary literature:} Koopmans, Physica 1 (1934), 104-113; Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 3.\par
 
@@ -53,7 +61,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches}
 \noindent\textit{Primary literature:} A. Einstein, Zur Quantentheorie der Strahlung, Physikalische Zeitschrift 18 (1917), 121-128.\par
 
@@ -69,7 +77,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation}
 \noindent\textit{Primary literature:} J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 10.\par
 
@@ -77,7 +85,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.FranckCondon}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.FranckCondon}
 \leanok
-\uses{Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization}
 \noindent\textit{Primary literature:} Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. IV\par
 
@@ -85,7 +93,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.TermSymbols}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.TermSymbols}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.TermSymbols.card_allowedTwoJ}
 \noindent\textit{Primary literature:} P. Atkins and R. Friedman, Molecular Quantum Mechanics, 5th ed. (2011), Ch. 7.\par
 
@@ -93,7 +101,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi}
 \leanok
-\uses{Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients,Chemlib.StatisticalMechanics.CanonicalInterface}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq}
 \noindent\textit{Primary literature:} Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2\par
 

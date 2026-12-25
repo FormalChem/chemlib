@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
@@ -278,5 +281,49 @@ theorem full_inversion_iff_resonant_laser
     exact ⟨Real.pi / Ω, (resonance_pulses hΩ hres).1⟩
 
 end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Dressed-state splitting for effective angular Rabi frequency Ω. -/
+def dressedGap (ℏ : Quantity Action) (ω : Quantity Frequency) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    (ℏ * ω)
+
+@[chemlib_simp] theorem dressedGap_value
+    (ℏ : Quantity Action) (ω : Quantity Frequency) :
+    (dressedGap ℏ ω).value =
+      ℏ.value * ω.value := by
+  unfold dressedGap
+  chemlib_units
+
+@[chemlib_simp] theorem dressedGap_toUnits
+    (u : UnitScale) (ℏ : Quantity Action) (ω : Quantity Frequency) :
+    toUnits u (dressedGap ℏ ω) =
+      toUnits u ℏ * toUnits u ω := by
+  simp only [dressedGap, toUnits_cast, toUnits_mul]
+
+/-- The generalized Rabi frequency gives the dressed-state separation off resonance. -/
+theorem dressedGap_effective (ℏ : Quantity Action) (drive offset : Quantity Frequency) :
+    (dressedGap ℏ ⟨effectiveFrequency drive.value offset.value⟩).value =
+      ℏ.value * Real.sqrt (drive.value ^ 2 + offset.value ^ 2) :=
+  dressedGap_value _ _
+
+end
+
+open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
+open Chemlib.Foundations.Units
+
+/-- A dressed free-energy splitting fixes the relative canonical partition weights. -/
+theorem dressedPartitionRatio {A : Type*} [CanonicalEnsemble A] (u l : A)
+    (ht : invTemp u = invTemp l) (hb : invTemp u ≠ 0)
+    (h : Quantity Action) (drive offset : Quantity Frequency)
+    (gap : freeEnergy u - freeEnergy l =
+      (dressedGap h ⟨effectiveFrequency drive.value offset.value⟩).value) :
+    partitionZ u / partitionZ l =
+      Real.exp (-invTemp u * (h.value * Real.sqrt (drive.value ^ 2 + offset.value ^ 2))) := by
+  rw [partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub u l ht hb, gap, dressedGap_effective]
 
 end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.MolecularGraph
 public import Chemlib.Structure.DegreeSequences
 public import Chemlib.Foundations.Stoichiometry
@@ -296,5 +298,39 @@ theorem waterGraph_valence_exact :
 /-- Water witnesses the existence of a labeled molecular graph on three sites. -/
 theorem labeledMolecularGraph_nonempty :
     Nonempty (LabeledMolecularGraph OrganicElement (Fin 3)) := ⟨waterGraph⟩
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Contribution of a single element to the molecular mass. -/
+def elementMass {A X : Type*} [Fintype X] [DecidableEq A]
+    (g : LabeledMolecularGraph A X) (a : A)
+    (mass : Quantity (base .mass)) :
+    Quantity (base .mass) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(composition g a : ℝ)⟩ : Quantity Dimensionless) * mass)
+
+@[chemlib_simp] theorem elementMass_value
+    {A X : Type*} [Fintype X] [DecidableEq A]
+    (g : LabeledMolecularGraph A X) (a : A)
+    (mass : Quantity (base .mass)) :
+    (elementMass g a mass).value =
+      (composition g a : ℝ) * mass.value := by
+  unfold elementMass
+  chemlib_units
+
+@[chemlib_simp] theorem elementMass_toUnits
+    (u : UnitScale) {A X : Type*} [Fintype X] [DecidableEq A]
+    (g : LabeledMolecularGraph A X) (a : A)
+    (mass : Quantity (base .mass)) :
+    toUnits u (elementMass g a mass) =
+      (composition g a : ℝ) * toUnits u mass := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [elementMass_value, Quantity.smul_value]
+
+end
 
 end Chemlib.Structure.ChemicalGraph

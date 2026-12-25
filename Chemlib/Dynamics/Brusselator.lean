@@ -1,4 +1,8 @@
 module
+
+public import Chemlib.Foundations.ChemicalSystemClass
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -365,5 +369,43 @@ end
 /-- Positive feed parameters satisfying the model assumptions exist. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, 1, zero_lt_one, zero_lt_one⟩⟩
+
+end Chemlib.Dynamics.Brusselator
+
+namespace Chemlib.Dynamics.Brusselator
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Restore the concentration scale of a steady component. -/
+noncomputable def steadyConcentration (A B : ℝ) (i : Fin 2)
+    (c : Quantity Concentration) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨steadyState A B i⟩ : Quantity Dimensionless) * c)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem steadyConcentration_value (A B : ℝ) (i : Fin 2)
+    (c : Quantity Concentration) :
+    (steadyConcentration A B i c).value =
+      steadyState A B i * c.value := by
+  unfold steadyConcentration
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_steadyConcentration (u : UnitScale)
+    (A B : ℝ) (i : Fin 2)
+    (c : Quantity Concentration) :
+    toUnits u (steadyConcentration A B i c) =
+      toUnits u (⟨steadyState A B i⟩ : Quantity Dimensionless) * toUnits u c := by
+  unfold steadyConcentration
+  rw [toUnits_cast, toUnits_mul]
+
+open Chemlib.Foundations ChemicalMixture
+
+/-- A mixture component used as concentration scale gives nonnegative steady levels. -/
+theorem steadyConcentration_nonneg {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (j : S) {A B : ℝ} (ha : 0 < A) (hb : 0 < B) (i : Fin 2)
+    (c : Quantity Concentration) (hc : 0 ≤ c.value) :
+    0 ≤ (steadyConcentration A B i ⟨moleFraction m j * c.value⟩).value :=
+  mul_nonneg (steadyState_pos ha hb i).le (mul_nonneg (moleFraction_nonneg m j) hc)
 
 end Chemlib.Dynamics.Brusselator

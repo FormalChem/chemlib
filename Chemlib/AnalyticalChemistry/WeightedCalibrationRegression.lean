@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -507,5 +508,44 @@ theorem modelAssumptions_bridge (M : ModelAssumptions μ w x Y a b s) :
     fun _ _ _ hc => gaussMarkov M hc⟩
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Absorbance slope from weighted covariance and variance. -/
+noncomputable def calibrationSlope
+    (covariance : Quantity Concentration)
+    (variance : Quantity (2 • Concentration)) :
+    Quantity (-Concentration) :=
+  Quantity.cast (by dim_eq) (covariance / variance)
+
+/-- SI reading of absorbance slope from weighted covariance and variance. -/
+@[chemlib_simp] theorem calibrationSlope_value
+    (covariance : Quantity Concentration)
+    (variance : Quantity (2 • Concentration)) :
+    (calibrationSlope covariance variance).value =
+      covariance.value / variance.value := by
+  unfold calibrationSlope
+  chemlib_units
+
+/-- Coherent unit conversion for absorbance slope from weighted covariance and variance. -/
+@[chemlib_simp] theorem calibrationSlope_toUnits (u : UnitScale)
+    (covariance : Quantity Concentration)
+    (variance : Quantity (2 • Concentration)) :
+    toUnits u (calibrationSlope covariance variance) =
+      toUnits u covariance / toUnits u variance := by
+  simp only [calibrationSlope, toUnits_cast, toUnits_div]
+
+/-- Weight-scaled central sums reproduce the fitted slope in SI coordinates. -/
+theorem calibrationSlope_eq {n : ℕ} (w x y : Fin n → ℝ) :
+    (calibrationSlope ⟨mass w * cross w x y - first w x * dot w y⟩
+      ⟨determinant w x⟩).value = slope w x y := rfl
+
+/-- The predicted absorbance increment is invariant under concentration unit changes. -/
+theorem calibration_increment (u : UnitScale) (m : Quantity (-Concentration))
+    (dc : Quantity Concentration) :
+    toUnits u m * toUnits u dc = m.value * dc.value := by
+  let q : Quantity Dimensionless := Quantity.cast (by dim_eq) (m * dc)
+  have h := Chemlib.Foundations.QuantityBridge.toUnits_dimensionless u q
+  simpa only [q, toUnits_cast, toUnits_mul, Quantity.cast_value, Quantity.mul_value] using h
 
 end Chemlib.AnalyticalChemistry.WeightedCalibrationRegression

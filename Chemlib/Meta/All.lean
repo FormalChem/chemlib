@@ -8,14 +8,18 @@ module
 public import Chemlib.Meta.Attributes
 public import Chemlib.Meta.Automation
 public import Chemlib.Meta.ChemTactics
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.DimEq
+public import Chemlib.Meta.DomainSimpSets
 public import Chemlib.Meta.FunProp
 public import Chemlib.Meta.FunPropContinuity
 public import Chemlib.Meta.FunPropDifferentiability
 public import Chemlib.Meta.Positivity
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Meta.Status
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Meta.Tactics
+public import Chemlib.Meta.ThermoTactics
 
 /-!
 # Meta barrel module

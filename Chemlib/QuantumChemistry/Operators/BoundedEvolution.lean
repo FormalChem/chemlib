@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Mathlib.Analysis.CStarAlgebra.Exponential
@@ -250,5 +251,30 @@ theorem evolve_domain (t : ℝ) (x : (multiplier w).domain) :
   exact ⟨⟨_, hm⟩, rfl, lp.ext he⟩
 
 end Diagonal
+
+end Chemlib.QuantumChemistry.Operators
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.Operators
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  (A : selfAdjoint (V →L[ℂ] V)) (x : V)
+
+/-- Expected generator energy is conserved under its own evolution. -/
+@[chemlib_simp] theorem evolvedEnergy (t : ℝ) (e : Quantity Energy) :
+    quadraticEnergy A.val.toLinearMap ((evolve A t).val x) e =
+      quadraticEnergy A.val.toLinearMap x e := by
+  unfold quadraticEnergy
+  simp only [ContinuousLinearMap.coe_coe, expectation_evolve A (Commute.refl A.val)]
+
+/-- The conserved energy reading factors into scale and expectation. -/
+@[chemlib_simp] theorem evolvedEnergy_units (t : ℝ) (u : UnitScale) (e : Quantity Energy) :
+    toUnits u (quadraticEnergy A.val.toLinearMap ((evolve A t).val x) e) =
+      (inner ℂ x (A.val x)).re * toUnits u e := by
+  rw [evolvedEnergy, quadraticEnergy, ContinuousLinearMap.coe_coe]
+  chemlib_units
 
 end Chemlib.QuantumChemistry.Operators

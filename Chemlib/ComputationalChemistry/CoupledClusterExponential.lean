@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.Vec
@@ -420,6 +421,35 @@ theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
     T := -M.T
     excitation := fun i j hij => by simp [M.excitation i j hij] }
   simpa [state, N] using ref_row N M.ref
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Coupled cluster energy for a scaled Hamiltonian and dimensionless amplitudes. -/
+def clusterEnergy (H T : Op ι) (r : ι)
+    (scale : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨energy H T r⟩ : Quantity Dimensionless) * scale)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem clusterEnergy_value (H T : Op ι) (r : ι)
+    (scale : Quantity Energy) :
+    (clusterEnergy H T r scale).value =
+      energy H T r * scale.value := by
+  unfold clusterEnergy
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_clusterEnergy (u : UnitScale)
+    (H T : Op ι) (r : ι)
+    (scale : Quantity Energy) :
+    toUnits u (clusterEnergy H T r scale) =
+      energy H T r * toUnits u scale := by
+  rw [clusterEnergy, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+end
 
 end
 

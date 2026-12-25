@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.DimensionalChemistry
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -322,5 +325,38 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
     a_pos := zero_lt_one
     kappa := 1
     kappa_pos := zero_lt_one }⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+open Chemlib.Foundations.DimensionalChemistry
+
+/-- Einstein diffusivity from thermal energy and mechanical mobility. -/
+noncomputable def mobilityDiffusivity
+    (kT : Quantity Energy) (μ : Quantity MechanicalMobility) :
+    Quantity Diffusivity :=
+  Quantity.cast (by dim_eq) (kT * μ)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem mobilityDiffusivity_value
+    (kT : Quantity Energy) (μ : Quantity MechanicalMobility) :
+    (mobilityDiffusivity kT μ).value =
+      kT.value * μ.value := by
+  unfold mobilityDiffusivity
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem mobilityDiffusivity_toUnits (u : UnitScale)
+    (kT : Quantity Energy) (μ : Quantity MechanicalMobility) :
+    toUnits u (mobilityDiffusivity kT μ) =
+      toUnits u kT * toUnits u μ := by
+  simp only [mobilityDiffusivity, toUnits_cast, toUnits_mul]
+open Chemlib.Foundations
+
+/-- A linear mechanical response gives the diffusivity via its unit-force drift. -/
+theorem diffusivity_of_linearDrift {M : Type*} [LinearTransportLaw M] (m : M)
+    (kT : Quantity Energy) :
+    (mobilityDiffusivity kT ⟨LinearTransportLaw.L m⟩).value =
+      kT.value * LinearTransportLaw.J m 1 := by
+  rw [mobilityDiffusivity_value, LinearTransportLaw.linear, mul_one]
 
 end Chemlib.PolymerAndSoftMatter.StokesEinstein

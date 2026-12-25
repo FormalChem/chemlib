@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.Calculus.LHopital
@@ -235,4 +237,26 @@ theorem random_walk_diffusivity {τ : ℝ} (hτ : 0 < τ) :
     sq_sqrt (by have := diffusivity_pos p; positivity)]
   field_simp
 end
+end Chemlib.StatisticalMechanics.BrownianLangevin
+
+namespace Chemlib.StatisticalMechanics.BrownianLangevin
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Green–Kubo diffusivity is velocity variance divided by friction rate. -/
+@[chemlib_thermo_simp] theorem greenKuboQuantity (p : ModelAssumptions) :
+    (⟨diffusivity p⟩ : Quantity (Area - base .time)) =
+      Quantity.cast (by dim_eq) ((⟨variance p⟩ : Quantity (Velocity + Velocity)) /
+        (⟨p.γ⟩ : Quantity (-base .time))) := by
+  rw [green_kubo]
+  chemlib_units
+
+/-- The Green–Kubo relation holds for readings in any coherent system. -/
+@[chemlib_simp] theorem toUnits_greenKubo (u : UnitScale) (p : ModelAssumptions) :
+    toUnits u (⟨diffusivity p⟩ : Quantity (Area - base .time)) =
+      toUnits u (⟨variance p⟩ : Quantity (Velocity + Velocity)) /
+        toUnits u (⟨p.γ⟩ : Quantity (-base .time)) := by
+  rw [greenKuboQuantity, toUnits_cast, toUnits_div]
+
 end Chemlib.StatisticalMechanics.BrownianLangevin

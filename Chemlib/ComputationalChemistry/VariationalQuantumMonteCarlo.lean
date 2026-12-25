@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -459,5 +461,48 @@ theorem fixedNode_strict {H : Matrix ι ι ℝ} (hH : H.IsHermitian) {N : Set ι
   refine lt_of_le_of_ne (fixedNode_upper_bound hH hfree) fun h => ?_
   obtain ⟨ψ, hψ, he⟩ := (fixedNode_eq_iff hH hfree).1 h.symm
   exact hexcl ψ hψ he
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+omit [Nonempty ι]
+
+/-- Variational estimate for a Hamiltonian in the specified energy unit. -/
+def trialEnergy (H : Matrix ι ι ℝ) (ψ : State ι)
+    (scale : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨rayleigh H ψ⟩ : Quantity Dimensionless) * scale)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem trialEnergy_value (H : Matrix ι ι ℝ) (ψ : State ι)
+    (scale : Quantity Energy) :
+    (trialEnergy H ψ scale).value =
+      rayleigh H ψ * scale.value := by
+  unfold trialEnergy
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_trialEnergy (u : UnitScale)
+    (H : Matrix ι ι ℝ) (ψ : State ι)
+    (scale : Quantity Energy) :
+    toUnits u (trialEnergy H ψ scale) =
+      rayleigh H ψ * toUnits u scale := by
+  rw [trialEnergy, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+open Chemlib.QuantumChemistry.Operators
+
+/-- Matching a trial energy to an operator Rayleigh quotient certifies its lower bound. -/
+theorem trialEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] [CompleteSpace F] [QuantumHamiltonianSystem Q F]
+    (q : Q) (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
+    (H : Matrix ι ι ℝ) (ψ : State ι) (scale : Quantity Energy)
+    (h : (trialEnergy H ψ scale).value = QuantumHamiltonianSystem.rayleigh q v) :
+    QuantumHamiltonianSystem.groundEnergy q ≤ (trialEnergy H ψ scale).value := by
+  rw [h]
+  exact QuantumHamiltonianSystem.rayleigh_lower_bound q v hv
+
+end
 
 end Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo

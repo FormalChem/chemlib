@@ -21,6 +21,10 @@ DEPTH_LABELS = {
     "L2_reduced_derivation": "L2", "L3_first_principles": "L3",
 }
 CORE_CLASSES = {
+    "ChemicalMixture": "Chemlib.Foundations.ChemicalSystemClass",
+    "ThermodynamicPhase": "Chemlib.Thermodynamics.PhaseClass",
+    "ReactionNetworkSystem": "Chemlib.Kinetics.ReactionNetworkClass",
+    "QuantumHamiltonianSystem": "Chemlib.QuantumChemistry.Operators.HamiltonianClass",
     "EquationOfState": "Chemlib.Thermodynamics.EquationOfStateInterface",
     "CanonicalEnsemble": "Chemlib.StatisticalMechanics.CanonicalInterface",
     "ActivatedRateLaw": "Chemlib.Kinetics.ActivatedRateInterface",

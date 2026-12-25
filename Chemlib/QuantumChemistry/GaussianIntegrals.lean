@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -492,5 +493,36 @@ end
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, one_pos, 0, fun _ => 0⟩⟩
+
+end Chemlib.QuantumChemistry.GaussianIntegrals
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.GaussianIntegrals
+
+/-- Length dimension of a Gaussian center. -/
+abbrev Length := base .length
+
+/-- Physical center of the product with exponents measured on a common scale. -/
+def productCenter (a b : ℝ) (x y : Quantity Length) : Quantity Length :=
+  (a / (a + b)) • x + (b / (a + b)) • y
+
+/-- The weighted center can be computed in any coherent length unit. -/
+@[chemlib_simp] theorem productCenter_units (u : UnitScale) (a b : ℝ)
+    (x y : Quantity Length) :
+    toUnits u (productCenter a b x y) = center a b (toUnits u x) (toUnits u y) := by
+  simp only [productCenter, toUnits_add, toUnits_smul, center, div_eq_mul_inv]
+  ring
+
+/-- With equal positive exponents the product is centered at the midpoint. -/
+@[chemlib_simp] theorem productCenter_equal {a : ℝ} (ha : 0 < a) (x y : Quantity Length) :
+    productCenter a a x y = (1 / 2 : ℝ) • (x + y) := by
+  apply Quantity.ext
+  have h : a / (a + a) = 1 / 2 := by
+    apply (div_eq_iff (by chemlib_pos : a + a ≠ 0)).mpr
+    ring
+  simp only [productCenter, h, Quantity.add_value, Quantity.smul_value, mul_add]
 
 end Chemlib.QuantumChemistry.GaussianIntegrals

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
@@ -337,5 +339,30 @@ theorem planckEquilibrium_witness :
     unfold planckDensity
     field_simp
     ring
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Photon energy for a transition of ordinary frequency ν. -/
+def transitionQuantum (p : PlanckConstant) (ν : Quantity Frequency) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    (planckQuantity p * ν)
+
+@[chemlib_simp] theorem transitionQuantum_value
+    (p : PlanckConstant) (ν : Quantity Frequency) :
+    (transitionQuantum p ν).value =
+      p.h * ν.value := by
+  unfold transitionQuantum
+  chemlib_units
+
+@[chemlib_simp] theorem transitionQuantum_toUnits
+    (u : UnitScale) (p : PlanckConstant) (ν : Quantity Frequency) :
+    toUnits u (transitionQuantum p ν) =
+      toUnits u (planckQuantity p) * toUnits u ν := by
+  simp only [transitionQuantum, toUnits_cast, toUnits_mul]
+
+end
 
 end Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients

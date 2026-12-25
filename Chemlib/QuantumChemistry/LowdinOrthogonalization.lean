@@ -1,4 +1,5 @@
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.PosDef
@@ -378,5 +379,40 @@ theorem lowdin_distance_minimal (hφ : (gram 𝕜 φ).PosDef) {X : Matrix (Fin n
   · exact (lowdin_distance_strict hφ hx he).le
 
 end
+
+end Chemlib.QuantumChemistry.LowdinOrthogonalization
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.LowdinOrthogonalization
+
+open Matrix
+open scoped Matrix ComplexOrder
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {n : ℕ}
+  (φ : Fin n → V) (X : Matrix (Fin n) (Fin n) ℂ)
+
+/-- Quadratic distortion penalty for dimensionless normalized orbitals. -/
+def distortionEnergy (e : Quantity Energy) : Quantity Energy :=
+  (orbitalDistanceSq φ X : ℝ) • e
+
+/-- Coordinate of the scaled energy. -/
+@[chemlib_simp] theorem distortionEnergy_value (e : Quantity Energy) :
+    (distortionEnergy φ X e).value = (orbitalDistanceSq φ X) * e.value := rfl
+
+/-- Coherent conversion leaves the dimensionless coefficient unchanged. -/
+@[chemlib_simp] theorem distortionEnergy_units (u : UnitScale)
+    (e : Quantity Energy) :
+    toUnits u (distortionEnergy φ X e) = (orbitalDistanceSq φ X) * toUnits u e := by
+  unfold distortionEnergy
+  chemlib_units
+
+/-- A nonnegative penalty scale preserves Löwdin minimality. -/
+theorem distortionEnergy_minimal (h : (gram ℂ φ).PosDef) (hx : Xᴴ * gram ℂ φ * X = 1)
+    (e : Quantity Energy) (he : 0 ≤ e.value) :
+    distortionEnergy φ (inverseSqrt h) e ≤ distortionEnergy φ X e :=
+  mul_le_mul_of_nonneg_right (lowdin_distance_minimal h hx) he
 
 end Chemlib.QuantumChemistry.LowdinOrthogonalization

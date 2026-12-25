@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Subadditive
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
@@ -213,5 +215,27 @@ theorem pressure_convex (J : ℝ) (hJ : 0 ≤ J) :
   linarith
 
 end DimerGas
+
+end Chemlib.StatisticalMechanics.ThermodynamicLimit
+
+namespace Chemlib.StatisticalMechanics.ThermodynamicLimit
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Grand potential per site in the dimer limit. -/
+@[chemlib_thermo_simp] theorem dimerPotentialQuantity
+    (q : Quantity Energy) (J : ℝ) (hJ : 0 ≤ J) (μ : ℝ) :
+    (⟨-q.value * (DimerGas.gas J hJ μ).density⟩ : Quantity Energy) =
+      (-Real.log (DimerGas.partition J μ) / 2) • q := by
+  rw [DimerGas.pressure]
+  chemlib_units
+
+/-- Unit conversion for `dimerPotentialQuantity`. -/
+@[chemlib_simp] theorem toUnits_dimerPotentialQuantity (u : UnitScale)
+    (q : Quantity Energy) (J : ℝ) (hJ : 0 ≤ J) (μ : ℝ) :
+    toUnits u (⟨-q.value * (DimerGas.gas J hJ μ).density⟩ : Quantity Energy) =
+      (-Real.log (DimerGas.partition J μ) / 2) * toUnits u q := by
+  rw [dimerPotentialQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.ThermodynamicLimit

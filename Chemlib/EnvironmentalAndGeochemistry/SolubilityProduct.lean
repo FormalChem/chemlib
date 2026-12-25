@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -206,5 +207,34 @@ end
 
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1) :=
   ⟨⟨by decide, by decide, zero_lt_one⟩⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Saturated anion concentration for a 1:1 salt. -/
+noncomputable def saturatedAnion
+    (ksp : Quantity (2 • Concentration)) (cation : Quantity Concentration) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) (ksp / cation)
+
+/-- SI reading of saturated anion concentration for a 1:1 salt. -/
+@[chemlib_simp] theorem saturatedAnion_value
+    (ksp : Quantity (2 • Concentration)) (cation : Quantity Concentration) :
+    (saturatedAnion ksp cation).value =
+      ksp.value / cation.value := by
+  unfold saturatedAnion
+  chemlib_units
+
+/-- Coherent unit conversion for saturated anion concentration for a 1:1 salt. -/
+@[chemlib_simp] theorem saturatedAnion_toUnits (u : UnitScale)
+    (ksp : Quantity (2 • Concentration)) (cation : Quantity Concentration) :
+    toUnits u (saturatedAnion ksp cation) =
+      toUnits u ksp / toUnits u cation := by
+  simp only [saturatedAnion, toUnits_cast, toUnits_div]
+
+/-- The predicted concentrations attain the 1:1 solubility product. -/
+theorem saturatedAnion_eq (ksp : Quantity (2 • Concentration)) (c : Quantity Concentration)
+    (hc : 0 < c.value) :
+    ionProduct 1 1 c.value (saturatedAnion ksp c).value = ksp.value := by
+  rw [ionProduct_eq, pow_one, pow_one, saturatedAnion_value, mul_div_cancel₀ _ hc.ne']
 
 end Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct

@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Thermodynamics.GibbsPhaseRule
@@ -221,5 +224,46 @@ theorem CoexistingVaporEOS.volumeJump (m : CoexistingVaporEOS) (t : PositiveTemp
   rw [hp, m.factor t.T_pos hv] at hw
   rw [jump, mul_sub, hw]
   rfl
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Molar latent heat at a common coexistence temperature. -/
+noncomputable def latentHeat
+    (temp : Quantity (base .temperature)) (jumpS : Quantity MolarEntropy) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (temp * jumpS)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem latentHeat_value
+    (temp : Quantity (base .temperature)) (jumpS : Quantity MolarEntropy) :
+    (latentHeat temp jumpS).value = temp.value * jumpS.value := by
+  unfold latentHeat
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_latentHeat (u : UnitScale)
+    (temp : Quantity (base .temperature)) (jumpS : Quantity MolarEntropy) :
+    toUnits u (latentHeat temp jumpS) = toUnits u temp * toUnits u jumpS := by
+  unfold latentHeat
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem latentHeat_recover
+    (temp : Quantity (base .temperature)) (jumpS : Quantity MolarEntropy)
+    (h : 0 < jumpS.value) :
+    (latentHeat temp jumpS).value / jumpS.value = temp.value := by
+  rw [latentHeat_value]
+  have hn : jumpS.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- Coexisting phases exchange a species without a chemical potential difference. -/
+theorem transfer_eq {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] {p q : P} (h : ThermodynamicPhase.InPhaseCoexistence p q)
+    (i : S) : ChemicalMixture.chemPotQuantity p i = ChemicalMixture.chemPotQuantity q i :=
+  Quantity.ext (h.2.2 i)
+end ThermoUnits
 
 end Chemlib.Thermodynamics.PhaseCoexistence

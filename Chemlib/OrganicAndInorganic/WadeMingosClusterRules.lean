@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Data.Finset.Card
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -313,5 +314,27 @@ open Chemlib.Foundations.Premises
     (h : m.holes.card = 0) :
     sample.n * (skeletalPairs m : ℝ) / sample.n = ((vertexCount m + 1 : ℕ) : ℝ) := by
   rw [mul_div_cancel_left₀ _ sample.n_pos.ne', (closo_rule m h).1]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Magnitude of the charge of all skeletal electron pairs. -/
+noncomputable def skeletalCharge (m : ModelAssumptions)
+    (e : Quantity Charge) : Quantity Charge :=
+  Quantity.cast (by dim_eq) ((⟨2 * (skeletalPairs m : ℝ)⟩ : Quantity Dimensionless) * e)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem skeletalCharge_value (m : ModelAssumptions)
+    (e : Quantity Charge) :
+    (skeletalCharge m e).value = (2 * (skeletalPairs m : ℝ)) * e.value := by
+  simp only [skeletalCharge, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem skeletalCharge_toUnits (u : UnitScale) (m : ModelAssumptions)
+    (e : Quantity Charge) :
+    toUnits u (skeletalCharge m e) =
+      (2 * (skeletalPairs m : ℝ)) * toUnits u e := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [skeletalCharge_value]
+  chemlib_units
 
 end Chemlib.OrganicAndInorganic.WadeMingosClusterRules

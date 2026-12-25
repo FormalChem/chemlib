@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
+public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.Network
 public import Mathlib.Data.Matrix.Mul
 
@@ -252,5 +255,43 @@ theorem nontrivial_firing_witness :
   have step : Fire N ![1, 0] () ![0, 1] := ⟨0, (add_zero _).symm, (add_zero _).symm⟩
   have exec : Fires N ![1, 0] [()] ![0, 1] := .cons step (.nil _)
   exact ⟨N, rfl, rfl, exec, by simp [firingCount], fires_stateEquation exec⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Change at one place when the transition fires with a fixed amount per token. -/
+def firingAmount (net : Net P T) (p : P) (tr : T)
+    (q : Quantity (base .amount)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨(incidence net p tr : ℝ)⟩ : Quantity Dimensionless) * q)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem firingAmount_value (net : Net P T) (p : P) (tr : T)
+    (q : Quantity (base .amount)) :
+    (firingAmount net p tr q).value =
+      (incidence net p tr : ℝ) * q.value := by
+  unfold firingAmount
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_firingAmount (u : UnitScale)
+    (net : Net P T) (p : P) (tr : T)
+    (q : Quantity (base .amount)) :
+    toUnits u (firingAmount net p tr q) =
+      (incidence net p tr : ℝ) * toUnits u q := by
+  rw [firingAmount, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+open ReactionNetworkSystem
+
+/-- A system reaction contributes its complex incidence column times the extent. -/
+theorem firingAmount_network {M : Type*} [DecidableEq P] [ReactionNetworkSystem M P]
+    (model : M) (p : P) (r : Fin (reactionCount model)) (q : Quantity (base .amount)) :
+    (firingAmount (ofReactionNetwork (toNetwork model)) p r q).value =
+      (toNetwork model).complexMap ((toNetwork model).incidenceColumn r) p * q.value := by
+  rw [firingAmount_value, reaction_incidence_column]
+
+end
 
 end Chemlib.Composition.PetriNet

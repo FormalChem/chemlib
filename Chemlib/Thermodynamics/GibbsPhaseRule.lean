@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Mathlib.Analysis.Calculus.Implicit
@@ -229,4 +231,40 @@ theorem gibbs_phase_rule_gibbsDuhem_int (x : Phase → State ι)
 
 end IntegerStoichiometry
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Pressure term of the molar Gibbs–Duhem constraint for one phase. -/
+noncomputable def pressureTerm
+    (volume : Quantity MolarVolume) (dp : Quantity Pressure) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (volume * dp)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem pressureTerm_value
+    (volume : Quantity MolarVolume) (dp : Quantity Pressure) :
+    (pressureTerm volume dp).value = volume.value * dp.value := by
+  unfold pressureTerm
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_pressureTerm (u : UnitScale)
+    (volume : Quantity MolarVolume) (dp : Quantity Pressure) :
+    toUnits u (pressureTerm volume dp) = toUnits u volume * toUnits u dp := by
+  unfold pressureTerm
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem pressureTerm_recover
+    (volume : Quantity MolarVolume) (dp : Quantity Pressure)
+    (h : 0 < dp.value) :
+    (pressureTerm volume dp).value / dp.value = volume.value := by
+  rw [pressureTerm_value]
+  have hn : dp.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
+
 end Chemlib.Thermodynamics.GibbsPhaseRule

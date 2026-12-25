@@ -14,6 +14,7 @@ public import Chemlib.PolymerAndSoftMatter.OsmoticVirial
 public import Chemlib.PolymerAndSoftMatter.RadiusOfGyration
 public import Chemlib.PolymerAndSoftMatter.RouseDynamics
 public import Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
+public import Chemlib.PolymerAndSoftMatter.SoftMatterTransportSynthesis
 public import Chemlib.PolymerAndSoftMatter.StepGrowth
 public import Chemlib.PolymerAndSoftMatter.StokesEinstein
 public import Chemlib.PolymerAndSoftMatter.WettingCapillarity

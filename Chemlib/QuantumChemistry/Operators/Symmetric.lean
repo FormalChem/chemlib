@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
@@ -103,5 +104,37 @@ open Chemlib.SpectroscopyAndPhotochemistry in
 theorem rabi_symmetric (Ω Δ : ℝ) :
     (Matrix.toEuclideanLin (TwoLevelRabi.hamiltonian Ω Δ)).IsSymmetric :=
   matrix_symmetric (TwoLevelRabi.hamiltonian_isHermitian Ω Δ)
+
+end Chemlib.QuantumChemistry.Operators
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open scoped InnerProductSpace
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+
+/-- Energy form of a dimensionless operator in a specified energy scale. -/
+def quadraticEnergy (A : V →ₗ[ℂ] V) (x : V) (e : Quantity Energy) : Quantity Energy :=
+  ((⟪x, A x⟫_ℂ).re : ℝ) • e
+
+/-- Coordinate of the scaled energy. -/
+@[chemlib_simp] theorem quadraticEnergy_value (A : V →ₗ[ℂ] V) (x : V) (e : Quantity Energy) :
+    (quadraticEnergy A x e).value = ((⟪x, A x⟫_ℂ).re) * e.value := rfl
+
+/-- Coherent conversion leaves the dimensionless coefficient unchanged. -/
+@[chemlib_simp] theorem quadraticEnergy_units (u : UnitScale) (A : V →ₗ[ℂ] V) (x : V)
+    (e : Quantity Energy) :
+    toUnits u (quadraticEnergy A x e) = ((⟪x, A x⟫_ℂ).re) * toUnits u e := by
+  unfold quadraticEnergy
+  chemlib_units
+
+/-- Symmetry permits exchanging the two slots without changing the form. -/
+theorem quadraticEnergy_symmetric {A : V →ₗ[ℂ] V} (h : A.IsSymmetric)
+    (x : V) (e : Quantity Energy) : quadraticEnergy A x e = (⟪A x, x⟫_ℂ).re • e := by
+  rw [quadraticEnergy, h x x]
 
 end Chemlib.QuantumChemistry.Operators

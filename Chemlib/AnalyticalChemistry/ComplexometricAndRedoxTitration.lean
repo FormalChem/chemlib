@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -242,5 +243,35 @@ theorem redox_ratio_iff_thermalSeparation (state : Chemlib.Foundations.Premises.
     r ≤ m.oxA / m.redA ↔
       2 * (state.R * state.T / faraday.F) * Real.log r ≤ formalB - formalA :=
   redox_ratio_iff_separation m he (div_pos (mul_pos state.R_pos state.T_pos) faraday.F_pos) hr
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Titrant volume at 1:1 metal–EDTA equivalence. -/
+noncomputable def equivalenceVolume
+    (metal : Quantity (base .amount)) (titrant : Quantity Concentration) :
+    Quantity Volume :=
+  Quantity.cast (by dim_eq) (metal / titrant)
+
+/-- SI reading of titrant volume at 1:1 metal–EDTA equivalence. -/
+@[chemlib_simp] theorem equivalenceVolume_value
+    (metal : Quantity (base .amount)) (titrant : Quantity Concentration) :
+    (equivalenceVolume metal titrant).value =
+      metal.value / titrant.value := by
+  unfold equivalenceVolume
+  chemlib_units
+
+/-- Coherent unit conversion for titrant volume at 1:1 metal–EDTA equivalence. -/
+@[chemlib_simp] theorem equivalenceVolume_toUnits (u : UnitScale)
+    (metal : Quantity (base .amount)) (titrant : Quantity Concentration) :
+    toUnits u (equivalenceVolume metal titrant) =
+      toUnits u metal / toUnits u titrant := by
+  simp only [equivalenceVolume, toUnits_cast, toUnits_div]
+
+/-- Positive titrant strength and metal loading give a positive endpoint volume. -/
+theorem equivalenceVolume_pos (metal : Quantity (base .amount)) (titrant : Quantity Concentration)
+    (hm : 0 < metal.value) (ht : 0 < titrant.value) :
+    0 < (equivalenceVolume metal titrant).value := by
+  rw [equivalenceVolume_value]
+  chemlib_pos
 
 end Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import Mathlib.Tactic.FieldSimp
@@ -451,4 +452,34 @@ theorem dixon_reject_iff {k : ℕ} (side : SuspectEnd) (x : Sample (k + 3))
     q < dixonQ side x ↔ q * sampleRange x < extremeGap side x := lt_div_iff₀ hr
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Bias in units of the standard error of the mean. -/
+noncomputable def standardizedBias
+    (estimate : Quantity Concentration)
+    (reference : Quantity Concentration)
+    (stderr : Quantity Concentration) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((estimate - reference) / stderr)
+
+/-- SI reading of bias in units of the standard error of the mean. -/
+@[chemlib_simp] theorem standardizedBias_value
+    (estimate : Quantity Concentration)
+    (reference : Quantity Concentration)
+    (stderr : Quantity Concentration) :
+    (standardizedBias estimate reference stderr).value =
+      (estimate.value - reference.value) / stderr.value := by
+  unfold standardizedBias
+  chemlib_units
+
+/-- Coherent unit conversion for bias in units of the standard error of the mean. -/
+@[chemlib_simp] theorem standardizedBias_toUnits (u : UnitScale)
+    (estimate : Quantity Concentration)
+    (reference : Quantity Concentration)
+    (stderr : Quantity Concentration) :
+    toUnits u (standardizedBias estimate reference stderr) =
+      (toUnits u estimate - toUnits u reference) / toUnits u stderr := by
+  simp only [standardizedBias, toUnits_cast, toUnits_div,
+    Chemlib.Foundations.QuantityBridge.toUnits_sub]
+
 end Chemlib.AnalyticalChemistry.MethodValidationStatistics

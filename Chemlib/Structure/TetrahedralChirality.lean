@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
@@ -184,5 +185,30 @@ def regularTetrahedron : Fin 4 → Fin 3 → ℝ :=
 theorem regularTetrahedron_orient_ne_zero : orient regularTetrahedron ≠ 0 := by
   rw [orient_eq_diffDet]
   norm_num [diffDet, regularTetrahedron, Matrix.det_fin_three]
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Signed ligand tetrahedron volume with coordinates in a common length unit. -/
+def signedVolume (p : Fin 4 → Fin 3 → ℝ) (r : Quantity (base .length)) :
+    Quantity Volume :=
+  Quantity.cast (by dim_eq)
+    ((orient p / 6) • (r * r * r))
+
+@[chemlib_simp] theorem signedVolume_value
+    (p : Fin 4 → Fin 3 → ℝ) (r : Quantity (base .length)) :
+    (signedVolume p r).value =
+      orient p * r.value ^ 3 / 6 := by
+  unfold signedVolume
+  chemlib_units
+
+@[chemlib_simp] theorem signedVolume_toUnits
+    (u : UnitScale) (p : Fin 4 → Fin 3 → ℝ) (r : Quantity (base .length)) :
+    toUnits u (signedVolume p r) =
+      orient p / 6 * (toUnits u r * toUnits u r * toUnits u r) := by
+  simp only [signedVolume, toUnits_cast, toUnits_smul, toUnits_mul]
+
+end
 
 end Chemlib.Structure.TetrahedralChirality

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.Operators.Rayleigh
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -204,6 +205,40 @@ theorem shifted_oscillator (n : ℕ) (t : ℝ) :
     (multiplier oscillator x)
   rw [Complex.ofReal_one, one_smul] at hw
   exact hw
+
+end Diagonal
+
+end Chemlib.QuantumChemistry.Operators
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.Operators
+
+namespace Diagonal
+
+open scoped InnerProductSpace
+
+variable (x : (multiplier oscillator).domain)
+
+/-- Physical oscillator trial energy. -/
+def oscillatorTrial (e : Quantity Energy) : Quantity Energy :=
+  ((⟪x.val, multiplier oscillator x⟫_ℂ).re / ‖x.val‖ ^ 2) • e
+
+/-- Reading the trial energy preserves the Rayleigh coefficient. -/
+@[chemlib_simp] theorem oscillatorTrial_units (u : UnitScale) (e : Quantity Energy) :
+    toUnits u (oscillatorTrial x e) =
+      (⟪x.val, multiplier oscillator x⟫_ℂ).re / ‖x.val‖ ^ 2 * toUnits u e := by
+  unfold oscillatorTrial
+  chemlib_units
+
+/-- The zero point bound survives positive energy rescaling. -/
+@[chemlib_simp] theorem oscillatorTrial_bound (hx : x.val ≠ 0)
+    (e : Quantity Energy) (he : 0 ≤ e.value) : zeroPointEnergy e ≤ oscillatorTrial x e := by
+  unfold zeroPointEnergy oscillatorTrial
+  rw [oscillator_groundEnergyInf]
+  exact mul_le_mul_of_nonneg_right (oscillator_rayleigh x hx) he
 
 end Diagonal
 

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Dynamics.Flow
@@ -321,5 +323,36 @@ theorem ActivatedNucleation.fraction_eq_half (m : ActivatedNucleation) (gas : Ga
     fraction (rateConstant d (molarRate m gas t) c v) (d + 1) τ = 1 / 2 ↔
       τ = halfTime (rateConstant d (molarRate m gas t) c v) (d + 1) :=
   fraction_eq_half_iff (m.rateConstant_pos gas t d hc hv) (by positivity) hτ
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Expected nuclei per volume for stationary activated nucleation in reduced time. -/
+def nucleationDensity (m : ActivatedNucleation) (rt t : ℝ)
+    (reference : Quantity (-Volume)) :
+    Quantity (-Volume) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(ActivatedRateLaw.rate m rt * t)⟩ : Quantity Dimensionless) * reference)
+
+@[chemlib_simp] theorem nucleationDensity_value
+    (m : ActivatedNucleation) (rt t : ℝ)
+    (reference : Quantity (-Volume)) :
+    (nucleationDensity m rt t reference).value =
+      (ActivatedRateLaw.rate m rt * t) * reference.value := by
+  unfold nucleationDensity
+  chemlib_units
+
+@[chemlib_simp] theorem nucleationDensity_toUnits
+    (u : UnitScale) (m : ActivatedNucleation) (rt t : ℝ)
+    (reference : Quantity (-Volume)) :
+    toUnits u (nucleationDensity m rt t reference) =
+      (ActivatedRateLaw.rate m rt * t) * toUnits u reference := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [nucleationDensity_value, Quantity.smul_value]
+
+end
 
 end Chemlib.MaterialsAndSolidState.AvramiKinetics

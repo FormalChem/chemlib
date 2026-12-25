@@ -10,6 +10,7 @@ public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.Electrochemistry.DebyeHuckelActivity
 public import Chemlib.Electrochemistry.DimensionalElectrochemistry
 public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis
 public import Chemlib.Electrochemistry.GouyChapman
 public import Chemlib.Electrochemistry.InterfaceKinetics
 public import Chemlib.Electrochemistry.LimitingCurrent

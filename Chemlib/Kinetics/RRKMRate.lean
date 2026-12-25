@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.LindemannFalloff
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -422,4 +424,33 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
            ts_integrable := hInt, rho_integrable := hInt }⟩
 
 end
+end Chemlib.Kinetics.RRKMRate
+
+namespace Chemlib.Kinetics.RRKMRate
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Exposure at fixed molecular energy. -/
+noncomputable def microExposure (M : ModelAssumptions) (E : Quantity Energy)
+    (dt : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨rate M E.value⟩ : Quantity Frequency) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem microExposure_value (M : ModelAssumptions) (E : Quantity Energy)
+    (dt : Quantity (base .time)) :
+    (microExposure M E dt).value =
+      rate M E.value * dt.value := by
+  unfold microExposure
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_microExposure (u : UnitScale)
+    (M : ModelAssumptions) (E : Quantity Energy)
+    (dt : Quantity (base .time)) :
+    toUnits u (microExposure M E dt) =
+      toUnits u (⟨rate M E.value⟩ : Quantity Frequency) * toUnits u dt := by
+  unfold microExposure
+  rw [toUnits_cast, toUnits_mul]
+
 end Chemlib.Kinetics.RRKMRate

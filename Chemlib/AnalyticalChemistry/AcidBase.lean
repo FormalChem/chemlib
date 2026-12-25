@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -433,4 +435,39 @@ open Chemlib.Foundations.Premises
   hOfPH_pH hydrogen.c_pos
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Ideal hydrogen activity relative to a standard concentration. -/
+noncomputable def idealActivity
+    (hydrogen : Quantity Concentration) (standard : Quantity Concentration) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (hydrogen / standard)
+
+/-- SI reading of ideal hydrogen activity relative to a standard concentration. -/
+@[chemlib_simp] theorem idealActivity_value
+    (hydrogen : Quantity Concentration) (standard : Quantity Concentration) :
+    (idealActivity hydrogen standard).value =
+      hydrogen.value / standard.value := by
+  unfold idealActivity
+  chemlib_units
+
+/-- Coherent unit conversion for ideal hydrogen activity relative to a standard concentration. -/
+@[chemlib_simp] theorem idealActivity_toUnits (u : UnitScale)
+    (hydrogen : Quantity Concentration) (standard : Quantity Concentration) :
+    toUnits u (idealActivity hydrogen standard) =
+      toUnits u hydrogen / toUnits u standard := by
+  simp only [idealActivity, toUnits_cast, toUnits_div]
+
+/-- Changing concentration units leaves ideal pH unchanged. -/
+theorem pH_toUnits (u : UnitScale) (h ref : Quantity Concentration) :
+    pH (toUnits u h / toUnits u ref) = pH (idealActivity h ref).value := by
+  chemlib_simp_all
+
+/-- The ideal concentration model agrees with the mixture activity convention. -/
+theorem pH_of_mixture {M S : Type*} [Fintype S] [Chemlib.Foundations.ChemicalMixture M S]
+    (m : M) (i : S) (h ref : Quantity Concentration)
+    (ha : Chemlib.Foundations.ChemicalMixture.activity m i = h.value / ref.value) :
+    pH (Chemlib.Foundations.ChemicalMixture.activity m i) = pH (idealActivity h ref).value := by
+  rw [ha, idealActivity_value]
+
 end Chemlib.AnalyticalChemistry.AcidBase

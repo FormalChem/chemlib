@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -671,5 +673,42 @@ theorem frobeniusObstruction_eq_zero_of_inaccessible {ω : OneForm P3} {p : P3}
   exact hbad (reachable_in_class hq.2)
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Entropy differential when inverse temperature is an integrating factor. -/
+noncomputable def entropyTangent
+    (heat : Quantity Energy) (temp : Quantity (base .temperature)) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq) (heat / temp)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem entropyTangent_value
+    (heat : Quantity Energy) (temp : Quantity (base .temperature)) :
+    (entropyTangent heat temp).value = heat.value / temp.value := by
+  unfold entropyTangent
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_entropyTangent (u : UnitScale)
+    (heat : Quantity Energy) (temp : Quantity (base .temperature)) :
+    toUnits u (entropyTangent heat temp) = toUnits u heat / toUnits u temp := by
+  unfold entropyTangent
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem entropyTangent_recover
+    (heat : Quantity Energy) (temp : Quantity (base .temperature))
+    (h : 0 < temp.value) :
+    (entropyTangent heat temp).value * temp.value = heat.value := by
+  rw [entropyTangent_value]
+  have hn : temp.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
 
 end Chemlib.Thermodynamics.CaratheodoryIntegrability

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -263,5 +265,36 @@ theorem single_cell :
 end SingleCell
 
 end Flow
+
+end Chemlib.Kinetics.ReactionDiffusionMeasure
+
+namespace Chemlib.Kinetics.ReactionDiffusionMeasure
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Amount in a cell at its local uniform density. -/
+noncomputable def localAmount {X : Type*} [MeasureTheory.MeasureSpace X] (q : Flow X)
+    (t : ℝ) (x : X)
+    (v : Quantity Volume) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨q.c t x⟩ : Quantity Concentration) * v)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem localAmount_value {X : Type*} [MeasureTheory.MeasureSpace X] (q : Flow X)
+    (t : ℝ) (x : X)
+    (v : Quantity Volume) :
+    (localAmount q t x v).value =
+      q.c t x * v.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_localAmount (u : UnitScale)
+    {X : Type*} [MeasureTheory.MeasureSpace X] (q : Flow X)
+    (t : ℝ) (x : X)
+    (v : Quantity Volume) :
+    toUnits u (localAmount q t x v) =
+      toUnits u (⟨q.c t x⟩ : Quantity Concentration) * toUnits u v := by
+  unfold localAmount
+  chemlib_units
 
 end Chemlib.Kinetics.ReactionDiffusionMeasure

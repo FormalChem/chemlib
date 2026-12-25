@@ -1,5 +1,72 @@
 # Changelog
 
+## [0.28.0] - 2026-12-25
+
+### Added
+
+- **Unified core object typeclass backbone.** Four new zero-cycle classes —
+  `ChemicalMixture` (`Foundations/ChemicalSystemClass`), `ThermodynamicPhase`
+  (`Thermodynamics/PhaseClass`), `ReactionNetworkSystem`
+  (`Kinetics/ReactionNetworkClass`), and `QuantumHamiltonianSystem`
+  (`QuantumChemistry/Operators/HamiltonianClass`) — with standalone instance and
+  bridge modules, bringing the library to **11** core classes, **159** strict class
+  modules, and **385** generic theorems. Twelve cross-module synthesis modules
+  connect domains and reduce modules without non-barrel consumers to **25**, with
+  **1,229** direct cross-domain import edges.
+- **Dimensional `Quantity` coverage.** Domain modules with public `Quantity`
+  theorem signatures rise from 21.8% (71/325) to **96.7%** (351/363) across all
+  **20/20** chemistry domains (**362** `Quantity` modules in total), supported by
+  six companion `*Quantity.lean` satellites that keep every file within the
+  800-line limit.
+- **Zero-cycle four-layer chemistry tactic stack.** `Meta/DomainSimpSets`,
+  `Meta/ChemTacticsCore`, `Meta/StoichTactics`, and `Meta/ThermoTactics` provide
+  `chemlib_pos`, `chemlib_units`, `chemlib_simp_all`, `chemlib_stoich`, and
+  `chemlib_thermo`; they are adopted across **267** non-`Meta` modules, **296**
+  `dim_eq` modules, and **799** chemistry simp rules (`SimpSets.lean` and
+  `Positivity.lean` are unchanged).
+- **Deep theoretical-chemistry results** (all `sorry`-free, zero custom axioms):
+  - Quantum chemistry: `Operators/KatoRellich` (relative-bounded perturbation
+    stability), `LaguerrePoly`, and `HydrogenSpectrum` (exact nuclear charge `Z`,
+    Bohr–Balmer spectrum, virial theorem, `n²` degeneracy, and `Quantity`
+    Rydberg–Balmer transitions).
+  - Statistical mechanics: `LatticeThermodynamicLimit` (one-dimensional
+    finite-range Ruelle stability, Fekete limit, convex pressure and concave grand
+    potential) and `IsingPhaseTransition` (one-dimensional analyticity, Curie–Weiss
+    discontinuity, finite-box Peierls contour and series bounds).
+  - Kinetics and reaction networks: `DeficiencyZeroTheorem`,
+    `ChemicalMasterEquation` (Anderson–Craciun–Kurtz product-Poisson stationary
+    distribution), and `ChemicalMasterLargeDeviations` (Stirling large-deviation
+    rate equal to the Horn–Jackson Lyapunov function).
+  - Reaction–diffusion and spectroscopy: `Dynamics/ReactionDiffusionPDE`,
+    `Dynamics/TuringInstability`, and
+    `SpectroscopyAndPhotochemistry/MolecularOrbitalSelection` (SALC projection
+    orthogonality, Hamiltonian block diagonalization, Laporte parity selection).
+- `ChemlibTest/V28NewAPIs` regression coverage for the new public APIs.
+
+### Changed
+
+- Catalog totals: **421** Lean modules under `Chemlib/` (**399** non-barrel
+  modules, **22** domain `All.lean` barrels) plus the root `Chemlib.lean`, giving
+  **422** compiled modules; **386** proved entries (**7,900** registered
+  theorems; **5** retired entries), **7,912** audited declarations, and **142**
+  witnessed premise structures.
+- Semantic audit coverage: **274** `verified_faithful` (71.0%), **112**
+  `verified_with_caveats` (29.0%), **0** `needs_revision`, and **0** `stale`;
+  all **386** entries are fresh at commit
+  `958ffbd5c9c00b26c292a41d0bd400ac43404430`, with the 43 new and 239
+  additive-modified entries independently dual-blind reviewed and the 61 expanded
+  watch closures refreshed without changing any prior verdict or caveat.
+- Architecture metrics: **11** core classes across **159** strict class modules
+  with **385** generic theorems; **362** `Quantity` modules (**351** domain
+  modules across **20/20** domains); **296** `dim_eq` modules; **309**
+  `@[chemlib_simp]` modules (**736** rules) and **799** chemistry simp rules
+  overall; **267** non-`Meta` modules using chemistry tactics; **1,229**
+  cross-domain import edges; **25** modules without non-barrel consumers;
+  **0** files over 800 lines, **0** bare `import Mathlib.Tactic` lines, and **0**
+  domain bare-constant modules without `Premises`.
+- Zero-regression verification: all **6,736/6,736** `v0.27.1` registered
+  declarations are definitionally equal in the Lean 4.36 kernel.
+
 ## [0.27.1] - 2026-12-24
 
 ### Fixed

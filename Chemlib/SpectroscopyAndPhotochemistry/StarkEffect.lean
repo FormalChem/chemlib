@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
@@ -324,5 +327,50 @@ theorem groundRotor_witness :
     have hq := groundRotor_quadratic zero_lt_one j
     norm_num at hq ⊢
     exact hq⟩
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Quadratic Stark work for an induced dipole in a uniform field. -/
+def polarizationWork (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
+    (F : Quantity (ElectricPotential - base .length)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((-1 / 2 : ℝ) • (α * F * F))
+
+@[chemlib_simp] theorem polarizationWork_value
+    (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
+    (F : Quantity (ElectricPotential - base .length)) :
+    (polarizationWork α F).value =
+      inducedWork α.value F.value := by
+  unfold polarizationWork
+  rw [inducedWork_quadratic]
+  chemlib_units
+
+@[chemlib_simp] theorem polarizationWork_toUnits
+    (u : UnitScale) (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
+    (F : Quantity (ElectricPotential - base .length)) :
+    toUnits u (polarizationWork α F) =
+      (-1 / 2) * (toUnits u α * toUnits u F * toUnits u F) := by
+  simp only [polarizationWork, toUnits_cast, toUnits_smul, toUnits_mul]
+
+end
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+variable {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
+
+/-- Differential polarization lowers the Bohr frequency relative to the unperturbed line. -/
+theorem starkBohr_lt (h : PlanckConstant) (base : Quantity Energy) {upper lower field : ℝ}
+    (ha : lower < upper) (hf : field ≠ 0)
+    (shift : (transitionEnergy q x y).value =
+      base.value + (inducedWork upper field - inducedWork lower field)) :
+    (bohrFrequency q x y h).value < base.value / h.h := by
+  change (transitionEnergy q x y).value / h.h < _
+  rw [shift, add_div]
+  exact add_lt_of_neg_right _ (induced_frequency_shift_neg h ha hf)
 
 end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -480,6 +482,43 @@ theorem sampled_barrier_boltzmann_bounds (b : BoltzmannConstant) (t : PositiveTe
   exact ⟨Real.exp_pos _, Real.exp_le_one_iff.mpr
     (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sub_nonneg.mpr (hc 0)))
       (mul_pos b.kB_pos t.T_pos).le)⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+omit [InnerProductSpace ℝ E]
+
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- Path maximum above the initial energy for a specified amount. -/
+def molarBarrier (V : E → ℝ) {a b : E} (p : Path a b) (n : Quantity (base .amount)) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((⟨pathBarrier V p⟩ : Quantity Energy) / n)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem molarBarrier_value
+    (V : E → ℝ) {a b : E} (p : Path a b) (n : Quantity (base .amount)) :
+    (molarBarrier V p n).value = pathBarrier V p / n.value := by
+  unfold molarBarrier
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_molarBarrier (u : UnitScale)
+    (V : E → ℝ) {a b : E} (p : Path a b) (n : Quantity (base .amount)) :
+    toUnits u (molarBarrier V p n) =
+      toUnits u (⟨pathBarrier V p⟩ : Quantity Energy) / toUnits u n := by
+  rw [molarBarrier, toUnits_cast, toUnits_div]
+
+/-- Rate predicted when the activation barrier is the molar path maximum. -/
+theorem rate_of_path {α : Type*} [ActivatedRateLaw α] (m : α) (V : E → ℝ)
+    {a b : E} (p : Path a b) (n : Quantity (base .amount)) (s : ThermalState)
+    (h : ActivatedRateLaw.barrier m = (molarBarrier V p n).value) :
+    ActivatedRateLaw.rate m (s.R * s.T) = ActivatedRateLaw.prefactor m *
+      Real.exp (-(molarBarrier V p n).value / (s.R * s.T)) := by
+  rw [ActivatedRateLaw.rate_eq m (mul_pos s.R_pos s.T_pos), h]
+
+end
 
 end
 

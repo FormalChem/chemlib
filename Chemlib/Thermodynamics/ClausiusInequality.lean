@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -397,5 +399,46 @@ theorem modelAssumptions_bridge {a b : State} (p : HeatPath) (h : Attainable M a
   ⟨integral_path_clausius M p h, isolated_entropy_eq_iff_reversible M p h⟩
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Reduced heat for a single reservoir contact. -/
+noncomputable def contactEntropy
+    (heat : Quantity Energy) (bathT : Quantity (base .temperature)) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq) (heat / bathT)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem contactEntropy_value
+    (heat : Quantity Energy) (bathT : Quantity (base .temperature)) :
+    (contactEntropy heat bathT).value = heat.value / bathT.value := by
+  unfold contactEntropy
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_contactEntropy (u : UnitScale)
+    (heat : Quantity Energy) (bathT : Quantity (base .temperature)) :
+    toUnits u (contactEntropy heat bathT) = toUnits u heat / toUnits u bathT := by
+  unfold contactEntropy
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem contactEntropy_recover
+    (heat : Quantity Energy) (bathT : Quantity (base .temperature))
+    (h : 0 < bathT.value) :
+    (contactEntropy heat bathT).value * bathT.value = heat.value := by
+  rw [contactEntropy_value]
+  have hn : bathT.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- A single entry in the heat ledger gives exactly the contact entropy. -/
+theorem ledger_entry (q : Quantity Energy) (t : Premises.PositiveTemperature) :
+    reducedHeat [(⟨t.T, t.T_pos⟩, q.value)] = (contactEntropy q (temperatureQuantity t)).value :=
+  reducedHeat_singleton t q.value
+end ThermoUnits
 
 end Chemlib.Thermodynamics.ClausiusInequality

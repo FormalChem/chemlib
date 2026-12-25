@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 public import Chemlib.StatisticalMechanics.DebyeModel
 
@@ -261,6 +262,37 @@ theorem worked_example :
   · exact heatCapacity_lt_of_speed_lt A zero_lt_one (by norm_num : (0 : ℝ) < 2)
       (by norm_num) zero_lt_one
   · simpa [A, referenceSolid] using (heatCapacity_bounds A zero_lt_one).2
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Debye heat capacity relative to its classical high-temperature limit. -/
+def debyeCapacity (y : ℝ)
+    (limit : Quantity Entropy) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(reducedCapacity y)⟩ : Quantity Dimensionless) * limit)
+
+@[chemlib_simp] theorem debyeCapacity_value
+    (y : ℝ)
+    (limit : Quantity Entropy) :
+    (debyeCapacity y limit).value =
+      (reducedCapacity y) * limit.value := by
+  unfold debyeCapacity
+  chemlib_units
+
+@[chemlib_simp] theorem debyeCapacity_toUnits
+    (u : UnitScale) (y : ℝ)
+    (limit : Quantity Entropy) :
+    toUnits u (debyeCapacity y limit) =
+      (reducedCapacity y) * toUnits u limit := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [debyeCapacity_value, Quantity.smul_value]
 
 end
 

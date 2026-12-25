@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
@@ -481,6 +483,37 @@ theorem modelAssumptions_bridge {γ : Direction → ℝ} (M : ModelAssumptions �
     (∃ r > 0, closedBall 0 r ⊆ wulff γ) ∧ ∀ n, support (wulff γ) n ≤ γ n :=
   ⟨wulff_convex γ, wulff_isCompact M, ⟨_, M.positive, (wulff_ball_bounds M).1⟩,
     support_le_energy M⟩
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Facet support distance for a body expressed in reduced coordinates. -/
+def supportDistance (K : Set Space) (n : Direction)
+    (unit : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(support K n)⟩ : Quantity Dimensionless) * unit)
+
+@[chemlib_simp] theorem supportDistance_value
+    (K : Set Space) (n : Direction)
+    (unit : Quantity (base .length)) :
+    (supportDistance K n unit).value =
+      (support K n) * unit.value := by
+  unfold supportDistance
+  chemlib_units
+
+@[chemlib_simp] theorem supportDistance_toUnits
+    (u : UnitScale) (K : Set Space) (n : Direction)
+    (unit : Quantity (base .length)) :
+    toUnits u (supportDistance K n unit) =
+      (support K n) * toUnits u unit := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [supportDistance_value, Quantity.smul_value]
 
 end
 

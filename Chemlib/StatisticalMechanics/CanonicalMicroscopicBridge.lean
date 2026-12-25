@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 
 /-!
@@ -88,5 +90,27 @@ theorem heatCapacity_eq_finset :
   (energy_response m).deriv
 
 end
+
+end Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
+
+namespace Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Microscopic heat capacity from the energy derivative. -/
+@[chemlib_thermo_simp] theorem sampleCapacityQuantity
+    {A : Type*} (m : Sample A) (k : Quantity Entropy) :
+    (⟨CanonicalSystem.heatCapacityPerParticle m k.value⟩ : Quantity Entropy) =
+      deriv (energyAt m) m.temp • k := by
+  change (⟨k.value * deriv (energyAt m) m.temp⟩ : Quantity Entropy) = _
+  chemlib_units
+
+/-- Unit conversion for `sampleCapacityQuantity`. -/
+@[chemlib_simp] theorem toUnits_sampleCapacityQuantity (u : UnitScale)
+    {A : Type*} (m : Sample A) (k : Quantity Entropy) :
+    toUnits u (⟨CanonicalSystem.heatCapacityPerParticle m k.value⟩ : Quantity Entropy) =
+      deriv (energyAt m) m.temp * toUnits u k := by
+  rw [sampleCapacityQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge

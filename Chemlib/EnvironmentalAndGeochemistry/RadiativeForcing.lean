@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
@@ -207,5 +208,35 @@ theorem opticalDepth_of_thermalGap (k : Chemlib.Foundations.Premises.BoltzmannCo
   have hkt := mul_pos k.kB_pos t.T_pos
   apply opticalDepth_of_boltzmann_ratio E i j c (inv_pos.mpr hkt)
   rw [h, inv_mul_cancel_left₀ hkt.ne']
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Change in radiative power per illuminated area. -/
+noncomputable def forcingFlux
+    (change : Quantity Power) (area : Quantity Area) :
+    Quantity (Power - Area) :=
+  Quantity.cast (by dim_eq) (change / area)
+
+/-- SI reading of change in radiative power per illuminated area. -/
+@[chemlib_simp] theorem forcingFlux_value
+    (change : Quantity Power) (area : Quantity Area) :
+    (forcingFlux change area).value =
+      change.value / area.value := by
+  unfold forcingFlux
+  chemlib_units
+
+/-- Coherent unit conversion for change in radiative power per illuminated area. -/
+@[chemlib_simp] theorem forcingFlux_toUnits (u : UnitScale)
+    (change : Quantity Power) (area : Quantity Area) :
+    toUnits u (forcingFlux change area) =
+      toUnits u change / toUnits u area := by
+  simp only [forcingFlux, toUnits_cast, toUnits_div]
+
+/-- The logarithmic forcing law is independent of the concentration unit. -/
+theorem forcing_in_units (model : ModelAssumptions) (u : UnitScale)
+    (b c : Quantity Concentration) (hb : 0 < b.value) (hc : 0 < c.value) :
+    forcing model (toUnits u b) (toUnits u c) = forcing model b.value c.value := by
+  rw [forcing_log_ratio model (toUnits_pos u hb) (toUnits_pos u hc),
+    dimensionless_ratio_unit_invariant, forcing_log_ratio model hb hc]
 
 end Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing

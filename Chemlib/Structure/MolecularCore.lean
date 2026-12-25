@@ -5,6 +5,12 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.StoichiometricSystemClass
+
+public import Chemlib.Foundations.ChemicalSystemClass
+
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Structure.ChemicalGraph
 public import Chemlib.Structure.MolecularGraph
 public import Chemlib.Structure.TetrahedralChirality
@@ -174,4 +180,38 @@ theorem bromochlorofluoromethane :
   exact (by decide : (1 : ℤˣ) ≠ -1) hs
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Mass of one molecular species from mixture amounts in moles and molar mass. -/
+def speciesMass {A S : Type*} [Fintype S] [ChemicalMixture A S]
+    (a : A) (i : S) (M : Quantity MolarMass) :
+    Quantity (base .mass) :=
+  Quantity.cast (by dim_eq)
+    ((⟨ChemicalMixture.moles a i⟩ : Quantity (base .amount)) * M)
+
+@[chemlib_simp] theorem speciesMass_value
+    {A S : Type*} [Fintype S] [ChemicalMixture A S]
+    (a : A) (i : S) (M : Quantity MolarMass) :
+    (speciesMass a i M).value =
+      ChemicalMixture.moles a i * M.value := by
+  unfold speciesMass
+  chemlib_units
+
+@[chemlib_simp] theorem speciesMass_toUnits
+    (u : UnitScale) {A S : Type*} [Fintype S] [ChemicalMixture A S]
+    (a : A) (i : S) (M : Quantity MolarMass) :
+    toUnits u (speciesMass a i M) =
+      toUnits u (⟨ChemicalMixture.moles a i⟩ : Quantity (base .amount)) * toUnits u M := by
+  simp only [speciesMass, toUnits_cast, toUnits_mul]
+
+/-- Species mass change for extents supplied in moles. -/
+def speciesMassChange {A S R : Type*} [Fintype R] [StoichiometricSystem A S R]
+    (a : A) (v : R → ℝ) (i : S) (M : Quantity MolarMass) : Quantity (base .mass) :=
+  Quantity.cast (by dim_eq)
+    ((⟨StoichiometricSystem.change a v i⟩ : Quantity (base .amount)) * M)
+
+end
+
 end Chemlib.Structure.MolecularCore
