@@ -62,7 +62,7 @@ theorem augmentedBalance {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetw
   rw [OpenStoichiometryBridge.netStoichMatrix_eq_intStoich]
   exact hw
 
-/-- Activated enzyme channels give a positive aggregate relative to batch production. -/
+/-- Activated enzyme channels give a positive ratio to production in a batch reactor. -/
 theorem lossToProduction {M ι μ : Type*} [ActivatedRateLaw M] [Fintype ι] [Nonempty ι]
     (m : (μ → ℝ) → ι → M) (s : μ → ℝ) {e : ι → ℝ} (he : ∀ i, 0 < e i)
     {rt : ℝ} (ht : 0 < rt) (c : Quantity Concentration) (hc : 0 < c.value)

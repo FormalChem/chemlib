@@ -465,13 +465,13 @@ noncomputable def spectralFrequency
       toUnits u cycles / toUnits u duration := by
   simp only [spectralFrequency, toUnits_cast, toUnits_div]
 
-/-- Spectroscopic wavenumber in a medium of given wave speed. -/
+/-- Spectroscopic wavenumber in a medium of known propagation speed. -/
 noncomputable def wavenumber
     (freq : Quantity Frequency) (speed : Quantity Velocity) :
     Quantity (-base .length) :=
   Quantity.cast (by dim_eq) (freq / speed)
 
-/-- SI reading of spectroscopic wavenumber in a medium of given wave speed. -/
+/-- SI reading of spectroscopic wavenumber in a medium of known propagation speed. -/
 @[chemlib_simp] theorem wavenumber_value
     (freq : Quantity Frequency) (speed : Quantity Velocity) :
     (wavenumber freq speed).value =
@@ -479,7 +479,7 @@ noncomputable def wavenumber
   unfold wavenumber
   chemlib_units
 
-/-- Coherent unit conversion for spectroscopic wavenumber in a medium of given wave speed. -/
+/-- Coherent unit conversion for spectroscopic wavenumber in a medium of known propagation speed. -/
 @[chemlib_simp] theorem wavenumber_toUnits (u : UnitScale)
     (freq : Quantity Frequency) (speed : Quantity Velocity) :
     toUnits u (wavenumber freq speed) =

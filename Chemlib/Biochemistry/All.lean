@@ -15,6 +15,7 @@ public import Chemlib.Biochemistry.FluxCone
 public import Chemlib.Biochemistry.HaldaneRelationReversibleKinetics
 public import Chemlib.Biochemistry.KineticProofreading
 public import Chemlib.Biochemistry.MetabolicControlAnalysis
+public import Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis
 public import Chemlib.Biochemistry.NucleicAcidMelting
 public import Chemlib.Biochemistry.PHRateProfile
 public import Chemlib.Biochemistry.PathwayThermodynamicFeasibility

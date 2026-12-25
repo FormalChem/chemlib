@@ -80,6 +80,29 @@
 \proves{Chemlib.Foundations.StoichiometricSystem.conservation_on_trajectory}
 \noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory.\par
 
+\section{Finite chemical mixtures}
+\label{Chemlib.Foundations.ChemicalSystemClass}
+\lean{Chemlib.Foundations.ChemicalSystemClass}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.Stoichiometry,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Foundations.ChemicalMixture.molarGibbs_eq_sum}
+\noindent\textit{Primary literature:} IUPAC Green Book, Quantities, Units and Symbols in Physical Chemistry, 3rd ed.\par
+
+\section{Mixtures specified by an activity law}
+\label{Chemlib.Foundations.ChemicalSystemInstances}
+\lean{Chemlib.Foundations.ChemicalSystemInstances}
+\leanok
+\uses{Chemlib.Foundations.ChemicalSystemClass}
+\proves{Chemlib.Foundations.ChemicalMixture.toUnits_reaction}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, chemical potential and activities.\par
+
+\section{Symbolic parameters for thermodynamic models}
+\label{Chemlib.Foundations.Premises}
+\lean{Chemlib.Foundations.Premises}
+\leanok
+\proves{Chemlib.Foundations.Premises.FluidState.idealPressure_pos}
+\noindent\textit{Primary literature:} IUPAC Green Book, Quantities, Units and Symbols in Physical Chemistry, 3rd ed.\par
+
 \section{Finitely generated cone closure, matrix Farkas, Gordan and Stiemke alternatives}
 \label{Chemlib.Foundations.Farkas}
 \lean{Chemlib.Foundations.Farkas}
@@ -137,8 +160,3 @@
 \leanok
 \proves{Chemlib.Foundations.PerronFrobenius.exists_perron}
 \noindent\textit{Primary literature:} Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Ch. 8; Berman and Plemmons, Nonnegative Matrices in the Mathematical Sciences (1994).\par
-
-\section{Premises}
-\label{Chemlib.Foundations.Premises}
-\lean{Chemlib.Foundations.Premises}
-\leanok

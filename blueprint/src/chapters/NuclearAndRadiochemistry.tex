@@ -21,6 +21,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.IsotopeAndStability}
 \lean{Chemlib.NuclearAndRadiochemistry.IsotopeAndStability}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_strictConvex}
 \noindent\textit{Primary literature:} Krane, Introductory Nuclear Physics (1988); Melander and Saunders, Reaction Rates of Isotopic Molecules (1980).\par
 
@@ -36,7 +37,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \lean{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.transmission_closed}
 \noindent\textit{Primary literature:} Gamow, Z. Phys. 51 (1928), 204-212; Krane, Introductory Nuclear Physics (1988), Ch. 8.\par
 
@@ -44,7 +45,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.DeuteronBoundState}
 \lean{Chemlib.NuclearAndRadiochemistry.DeuteronBoundState}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.unique_bound_state}
 \noindent\textit{Primary literature:} Krane, Introductory Nuclear Physics (1988), Ch. 4.\par
 
@@ -60,6 +61,6 @@
 \label{Chemlib.NuclearAndRadiochemistry.RadiationAttenuation}
 \lean{Chemlib.NuclearAndRadiochemistry.RadiationAttenuation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.NuclearAndRadiochemistry.DecayChains}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.NuclearAndRadiochemistry.DecayChains}
 \proves{Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential}
 \noindent\textit{Primary literature:} Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.\par

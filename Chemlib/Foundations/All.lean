@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.ChemicalSystemClass
+public import Chemlib.Foundations.ChemicalSystemInstances
 public import Chemlib.Foundations.CourantFischer
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.Farkas

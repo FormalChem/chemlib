@@ -10,3 +10,4 @@ public import ChemlibTest.Typeclasses
 public import ChemlibTest.UnitsAndPremises
 public import ChemlibTest.V26NewAPIs
 public import ChemlibTest.V27NewAPIs
+public import ChemlibTest.V28NewAPIs

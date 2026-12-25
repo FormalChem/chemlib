@@ -14,6 +14,7 @@ public import Chemlib.OrganicAndInorganic.HammettEquation
 public import Chemlib.OrganicAndInorganic.KineticIsotopeEffect
 public import Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms
 public import Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
+public import Chemlib.OrganicAndInorganic.PhysicalOrganicSynthesis
 public import Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 
 /-!

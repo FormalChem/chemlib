@@ -6,5 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Bridges.DimensionalCrossDomain
+public import Chemlib.Bridges.HamiltonianSymmetryBridge
 public import Chemlib.Bridges.KineticsSurfaceBridge
+public import Chemlib.Bridges.PhaseCanonicalBridge
 public import Chemlib.Bridges.ThermodynamicCrossDomain

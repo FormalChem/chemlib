@@ -4,13 +4,22 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
+public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 public import Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
 /-!
 # Hamiltonian symmetry sectors and dipole selection
+
+## ModelAssumptions
+
+- **Premise structure** `Symmetry` requires unitarity, domain invariance and commutation.
+- **Physical idealizations** The group acts linearly on state vectors.
+- **Validity regime** The Hamiltonian acts only on admissible vectors.
+- **Failure modes** Without commutation an action can mix different energy eigenspaces.
+- **Regime-independent results** The energy to frequency conversion uses the Planck relation.
 -/
 
 @[expose] public section
@@ -40,6 +49,11 @@ structure Symmetry : Prop where
   /-- Equivariance on admissible states. -/
   commute : ∀ g (z : (op q).domain),
     (op q).op ⟨ρ g z.val, domain g z⟩ = ρ g ((op q).op z)
+
+/-- The identity action preserves every state of a bounded zero Hamiltonian. -/
+theorem trivial_symmetry :
+    ∃ h : SemiboundedObservable ℂ, Symmetry h (Representation.trivial ℂ Unit ℂ) := by
+  exact ⟨boundedSystem 0, fun _ _ _ => rfl, fun _ z => z.property, fun _ _ => rfl⟩
 
 variable (s : Symmetry q ρ)
 

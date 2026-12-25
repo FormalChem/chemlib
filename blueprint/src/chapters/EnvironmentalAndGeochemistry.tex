@@ -13,7 +13,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing}
 \lean{Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.BoltzmannGibbs}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.StatisticalMechanics.BoltzmannGibbs}
 \proves{Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio}
 \noindent\textit{Primary literature:} Myhre, Highwood, Shine and Stuber, Geophys. Res. Lett. 25 (1998), 2715-2718; Pierrehumbert, Principles of Planetary Climate (2010).\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron}
 \lean{Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.PhaseCoexistence}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.PhaseCoexistence}
 \proves{Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing}
 \lean{Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Stoichiometry,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Foundations.Stoichiometry,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.delta_mixture_exact}
 \noindent\textit{Primary literature:} Faure, Principles of Isotope Geology, 2nd ed. (1986), Ch. 5.\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct}
 \lean{Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation,Chemlib.Kinetics.MassAction}
+\uses{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility}
 \noindent\textit{Primary literature:} Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation}
 \lean{Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase}
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.fraction_eq_alpha}
 \noindent\textit{Primary literature:} Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.FugacityModel}
 \lean{Chemlib.EnvironmentalAndGeochemistry.FugacityModel}
 \leanok
-\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.IsothermClass}
 \proves{Chemlib.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity}
 \noindent\textit{Primary literature:} D. Mackay, *Multimedia Environmental Models: The Fugacity Approach*, 2nd ed. (2001), Ch. 3.\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation}
 \lean{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation}
 \leanok
-\uses{Chemlib.EnvironmentalAndGeochemistry.FugacityModel}
+\uses{Chemlib.EnvironmentalAndGeochemistry.FugacityModel,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state}
 \noindent\textit{Primary literature:} Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry, 2nd ed. (2003), Wiley, Ch. 16.\par
 
@@ -85,6 +85,6 @@
 \label{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation}
 \lean{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation}
 \leanok
-\uses{Chemlib.Electrochemistry.GouyChapman,Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation,Chemlib.Foundations.Premises,Chemlib.Foundations.Units}
+\uses{Chemlib.Electrochemistry.GouyChapman,Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.IsothermInterface}
 \proves{Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula}
 \noindent\textit{Primary literature:} Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide (1990), Wiley, Ch. 3.\par

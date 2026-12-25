@@ -14,6 +14,7 @@ public import Chemlib.Structure.ConfigurationManifold
 public import Chemlib.Structure.CoulsonFormula
 public import Chemlib.Structure.DegreeSequences
 public import Chemlib.Structure.MatchingPolynomial
+public import Chemlib.Structure.MatchingPolynomialQuantity
 public import Chemlib.Structure.MolecularCore
 public import Chemlib.Structure.MolecularGraph
 public import Chemlib.Structure.PointGroupOperations

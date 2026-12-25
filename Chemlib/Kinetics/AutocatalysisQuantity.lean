@@ -6,7 +6,7 @@ public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.StoichTactics
 
 /-!
-# Concentration and growth in a closed autocatalytic batch
+# Concentration and growth in a closed autocatalytic reactor
 
 The exact logistic solution has a constant doubling interval for the product/substrate
 ratio. The product concentration itself saturates and does not double indefinitely.
@@ -23,14 +23,14 @@ open Chemlib.Foundations.QuantityBridge
 
 variable (M : ModelAssumptions) (τ t : Quantity (base .time))
 
-/-- Product concentration along the batch solution, with SI model parameters. -/
+/-- Product concentration along the closed-reactor solution, with SI model parameters. -/
 def productConcentration : Quantity Concentration := ⟨product M τ.value t.value⟩
 
 /-- Substrate remaining in the closed batch. -/
 def substrate : Quantity Concentration :=
   (⟨M.total⟩ : Quantity Concentration) - productConcentration M τ t
 
-/-- The dimensional batch balance. -/
+/-- The dimensional material balance. -/
 @[chemlib_stoich_simp] theorem batch_total :
     substrate M τ t + productConcentration M τ t = (⟨M.total⟩ : Quantity Concentration) := by
   unfold substrate
@@ -50,12 +50,12 @@ def coefficient : Quantity (Frequency - Concentration) := ⟨M.rate⟩
 def production : Quantity ReactionRate :=
   Quantity.cast (by dim_eq) (coefficient M * productConcentration M τ t * substrate M τ t)
 
-/-- The rate agrees with the derivative of the batch solution. -/
+/-- The rate agrees with the derivative of the closed-reactor solution. -/
 theorem production_derivative :
     HasDerivAt (product M τ.value) (production M τ t).value t.value :=
   product_hasDerivAt M τ.value t.value
 
-/-- A finite batch time gives strictly positive formation. -/
+/-- A finite reaction time gives strictly positive formation. -/
 theorem production_pos : 0 < (production M τ t).value := by
   obtain ⟨hp, hs⟩ := product_bounds M τ.value t.value
   exact mul_pos (mul_pos M.rate_pos hp) (sub_pos.mpr hs)

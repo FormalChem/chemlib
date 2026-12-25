@@ -9,7 +9,7 @@ authors:
   - name: "FormalChem Contributors"
 repository-code: "https://github.com/FormalChem/chemlib"
 license: "Apache-2.0"
-version: "0.27.1"
+version: "0.28.0"
 date-released: '2026-12-24'
 keywords:
   - "chemistry"

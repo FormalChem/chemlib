@@ -33,9 +33,12 @@ public import Chemlib.Thermodynamics.MaxwellRelations
 public import Chemlib.Thermodynamics.NonidealOpenThermodynamics
 public import Chemlib.Thermodynamics.NonidealSolution
 public import Chemlib.Thermodynamics.OpenThermodynamics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.PhaseCoexistence
+public import Chemlib.Thermodynamics.PhaseInstances
 public import Chemlib.Thermodynamics.StoichiometryBridge
 public import Chemlib.Thermodynamics.Thermochemistry
+public import Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis
 public import Chemlib.Thermodynamics.ThermodynamicManifold
 public import Chemlib.Thermodynamics.ThirdLawNernst
 public import Chemlib.Thermodynamics.VanDerWaals

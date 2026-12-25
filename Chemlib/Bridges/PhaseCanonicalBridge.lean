@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
-public import Chemlib.Thermodynamics.PhaseClass
+public import Chemlib.Thermodynamics.PhaseInstances
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 
@@ -16,6 +16,14 @@ public import Chemlib.Meta.ThermoTactics
 A molecular spectrum uses β = 1/(k_B T). Matching a phase instead requires a molar
 spectrum with β = 1/(R T). The energy zero must agree in both descriptions.
 Mechanical data and composition come from the phase.
+
+## ModelAssumptions
+
+- **Premise structure** `Corresponds` matches temperature, energy, entropy and heat capacity.
+- **Physical idealizations** The ensemble represents the phase at one fixed volume.
+- **Validity regime** The molar spectrum shares the energy reference and the scale R T.
+- **Failure modes** A molecular inverse temperature changes the conversion to molar quantities.
+- **Regime-independent results** The molecular Legendre identity needs no matching phase.
 -/
 
 @[expose] public section
@@ -76,6 +84,27 @@ structure Corresponds (p : P) (a : A) : Prop where
   entropy : molarEntropy p = (ChemicalMixture.thermalState p).R * canonicalEntropy a
   /-- The response is for the same fixed-volume experiment. -/
   response : heatCapacityV p = heatCapacityMolar a (ChemicalMixture.thermalState p).R
+
+/-- A single zero-energy level matches a pure phase with unit pressure work. -/
+theorem singleton_correspondence :
+    ∃ p : StablePhase (ActivityMixtureState Unit) Unit,
+      ∃ a : BoltzmannCanonical Unit, Corresponds p a := by
+  let m : ActivityMixtureState Unit :=
+    ⟨⟨fun _ => 1, fun _ => zero_le_one, by simp, fun _ => 1,
+      ⟨⟨1, zero_lt_one⟩, ⟨1, zero_lt_one⟩⟩⟩, fun _ => 1, fun _ => zero_lt_one⟩
+  let p : StablePhase (ActivityMixtureState Unit) Unit :=
+    ⟨m, ⟨1, zero_lt_one⟩, ⟨1⟩, zero_lt_one, ⟨0⟩, ⟨0⟩, le_rfl, ⟨0⟩, ⟨0⟩, le_rfl, le_rfl⟩
+  refine ⟨p, ⟨inferInstance, 1, fun _ => 0⟩, ?_, ?_, ?_, ?_⟩
+  · change (1 : ℝ) = 1 / (1 * 1)
+    simp
+  · change (∑ _ : Unit, (1 : ℝ) * (1 + 1 * 1 * Real.log 1)) / (∑ _ : Unit, (1 : ℝ)) +
+      1 * 0 - 1 * 1 = BoltzmannGibbs.meanE 1 (fun _ : Unit => 0)
+    simp [BoltzmannGibbs.meanE]
+  · change (0 : ℝ) = 1 * (1 * (BoltzmannGibbs.meanE 1 (fun _ : Unit => 0) -
+      BoltzmannGibbs.freeEnergy 1 (fun _ : Unit => 0)))
+    simp [BoltzmannGibbs.meanE, BoltzmannGibbs.freeEnergy, BoltzmannGibbs.Z]
+  · change (0 : ℝ) = 1 * BoltzmannGibbs.heatCapacity 1 (fun _ : Unit => 0)
+    simp [BoltzmannGibbs.heatCapacity, BoltzmannGibbs.varE, BoltzmannGibbs.meanE]
 
 /-- A matching spectrum determines the internal energy by the partition sum and entropy. -/
 theorem internalEnergy {M X I : Type*} [CanonicalEnsemble M] [Fintype I]

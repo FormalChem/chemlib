@@ -399,14 +399,14 @@ noncomputable section
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Mass on a symmetry orbit with equal atomic mass at equivalent sites. -/
-def orbitMass {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
+def orbitMass {X : Type*} (g : SimpleGraph X) (x : X)
     (mass : Quantity (base .mass)) :
     Quantity (base .mass) :=
   Quantity.cast (by dim_eq)
     ((⟨(Nat.card (MulAction.orbit (graphAut g) x) : ℝ)⟩ : Quantity Dimensionless) * mass)
 
 @[chemlib_simp] theorem orbitMass_value
-    {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
+    {X : Type*} (g : SimpleGraph X) (x : X)
     (mass : Quantity (base .mass)) :
     (orbitMass g x mass).value =
       (Nat.card (MulAction.orbit (graphAut g) x) : ℝ) * mass.value := by
@@ -414,7 +414,7 @@ def orbitMass {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
   chemlib_units
 
 @[chemlib_simp] theorem orbitMass_toUnits
-    (u : UnitScale) {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
+    (u : UnitScale) {X : Type*} (g : SimpleGraph X) (x : X)
     (mass : Quantity (base .mass)) :
     toUnits u (orbitMass g x mass) =
       (Nat.card (MulAction.orbit (graphAut g) x) : ℝ) * toUnits u mass := by

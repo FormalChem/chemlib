@@ -5,7 +5,7 @@
 \label{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
 \lean{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.IdealGasAndEnsembles}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.IdealGasAndEnsembles}
 \proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes}
 \noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
 
@@ -13,7 +13,7 @@
 \label{Chemlib.MaterialsAndSolidState.DulongPetitCore}
 \lean{Chemlib.MaterialsAndSolidState.DulongPetitCore}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.StatisticalMechanics.Equipartition}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.Equipartition}
 \proves{Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).\par
 
@@ -29,15 +29,31 @@
 \label{Chemlib.MaterialsAndSolidState.SolidStateDiffusion}
 \lean{Chemlib.MaterialsAndSolidState.SolidStateDiffusion}
 \leanok
-\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.MaterialsAndSolidState.DulongPetit}
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.MaterialsAndSolidState.DulongPetit,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law}
 \noindent\textit{Primary literature:} Callister and Rethwisch, Materials Science and Engineering, 9th ed. (2014), Ch. 5.\par
+
+\section{Solid phases, environmental transport and radiation}
+\label{Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis}
+\lean{Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis}
+\leanok
+\uses{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation,Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron,Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing,Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct,Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation,Chemlib.Foundations.QuantityBridge,Chemlib.MaterialsAndSolidState.GruneisenExpansion,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SolidStateDiffusion,Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.Meta.ChemTacticsCore,Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory,Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics,Chemlib.NuclearAndRadiochemistry.DeuteronBoundState,Chemlib.NuclearAndRadiochemistry.RadiationAttenuation,Chemlib.Thermodynamics.PhaseClass}
+\proves{Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis.phase_latent_heat}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985). Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).\par
+
+\section{Fermi energy from the free-electron density in SI coordinates}
+\label{Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity}
+\lean{Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity}
+\leanok
+\uses{Chemlib.MaterialsAndSolidState.SommerfeldGas,Chemlib.Meta.ChemTacticsCore}
+\proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.electronicCapacity_linear}
+\noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
 
 \section{Johnson-Mehl-Avrami-Kolmogorov transformation kinetics}
 \label{Chemlib.MaterialsAndSolidState.AvramiKinetics}
 \lean{Chemlib.MaterialsAndSolidState.AvramiKinetics}
 \leanok
-\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass}
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine}
 \noindent\textit{Primary literature:} M. Avrami, Kinetics of Phase Change. I General Theory, J. Chem. Phys. 7 (1939), 1103-1112, doi:10.1063/1.1750380.\par
 
@@ -45,7 +61,7 @@
 \label{Chemlib.MaterialsAndSolidState.BornLandeLattice}
 \lean{Chemlib.MaterialsAndSolidState.BornLandeLattice}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
 \proves{Chemlib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy}
 \noindent\textit{Primary literature:} Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 3.\par
 
@@ -61,7 +77,7 @@
 \label{Chemlib.MaterialsAndSolidState.WulffConstruction}
 \lean{Chemlib.MaterialsAndSolidState.WulffConstruction}
 \leanok
-\uses{Chemlib.Thermodynamics.GibbsDuhem}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.GibbsDuhem}
 \proves{Chemlib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min}
 \noindent\textit{Primary literature:} Herring, Phys. Rev. 82 (1951), 87-93; Fonseca, Proc. R. Soc. Lond. A 447 (1994), 89-97.\par
 
@@ -69,7 +85,7 @@
 \label{Chemlib.MaterialsAndSolidState.DulongPetit}
 \lean{Chemlib.MaterialsAndSolidState.DulongPetit}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.DulongPetitCore}
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.DulongPetitCore,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).\par
 
@@ -77,7 +93,7 @@
 \label{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity}
 \lean{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
 \proves{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq}
 \noindent\textit{Primary literature:} A. Einstein, Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Warme, Ann. Phys. 327 (1907), 180-190.\par
 
@@ -85,7 +101,7 @@
 \label{Chemlib.MaterialsAndSolidState.ClassicalNucleation}
 \lean{Chemlib.MaterialsAndSolidState.ClassicalNucleation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.AvramiKinetics,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.AvramiKinetics,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
 \proves{Chemlib.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max}
 \noindent\textit{Primary literature:} K. F. Kelton and A. L. Greer, *Nucleation in Condensed Matter* (2010), Ch. 2.\par
 
@@ -93,7 +109,7 @@
 \label{Chemlib.MaterialsAndSolidState.MadelungLattice}
 \lean{Chemlib.MaterialsAndSolidState.MadelungLattice}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.BornLandeLattice,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.BornLandeLattice,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.MaterialsAndSolidState.MadelungLattice.bornLande_lattice_analysis}
 \noindent\textit{Primary literature:} Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 3; Borwein, Borwein and Taylor, 1985, doi:10.1063/1.526675.\par
 
@@ -101,7 +117,7 @@
 \label{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity}
 \lean{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity,Chemlib.StatisticalMechanics.DebyeModel}
+\uses{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.DebyeModel}
 \proves{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states}
 \noindent\textit{Primary literature:} Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.\par
 
@@ -109,6 +125,6 @@
 \label{Chemlib.MaterialsAndSolidState.GruneisenExpansion}
 \lean{Chemlib.MaterialsAndSolidState.GruneisenExpansion}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity,Chemlib.Thermodynamics.HeatCapacityRelations}
+\uses{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.HeatCapacityRelations,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula}
 \noindent\textit{Primary literature:} Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.\par

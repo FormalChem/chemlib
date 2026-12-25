@@ -21,6 +21,14 @@ The scalar weak Green rule is imposed separately for each component. Source term
 may depend nonlinearly on the entire vector. Spatial averages in the decay results
 use normalized volume. The reaction gap is imposed along the trajectory, allowing
 restriction to the stoichiometric class of the target equilibrium.
+
+## ModelAssumptions
+
+- **Premise structure** `SpatialGap` combines a positive gap with nonpositive reaction work.
+- **Physical idealizations** The spatial integration rule has no boundary flux term.
+- **Validity regime** The variance estimate uses normalized volume and a finite species family.
+- **Failure modes** Positive reaction work can amplify the nonconstant modes.
+- **Regime-independent results** The integrated balance needs no spectral gap.
 -/
 
 @[expose] public section
@@ -334,6 +342,39 @@ structure SpatialGap (l : ℝ) : Prop where
   poincare : ∀ j t, 2 * l * q.fluct j t ≤ q.dirichlet j t
   /-- The kinetics do not increase the combined spatial variance. -/
   dissipative : ∀ t, ∑ j, q.work j t ≤ 0
+
+section SingleCell
+
+/-- All volume is concentrated at the active cell. -/
+local instance : MeasureSpace Bool where
+  volume := Measure.dirac true
+
+/-- The active cell has unit volume. -/
+local instance : IsProbabilityMeasure (volume : Measure Bool) := by
+  change IsProbabilityMeasure (Measure.dirac true)
+  infer_instance
+
+/-- A stationary, uniform species on a single cell has no fluctuating mode. -/
+theorem single_cell_gap : ∃ f : MultiFlow Bool Unit, f.SpatialGap 1 := by
+  let f : MultiFlow Bool Unit :=
+    { c := fun _ _ _ => 1
+      R := fun _ _ => 0
+      D := fun _ => 1
+      nonneg := fun _ => zero_le_one
+      lap := fun _ _ _ => 0
+      grad := fun _ _ _ => 0
+      positive := fun _ => Filter.Eventually.of_forall fun _ _ => zero_lt_one
+      equation := fun _ => Filter.Eventually.of_forall fun _ t => by
+        simpa using (hasDerivAt_const t (1 : ℝ))
+      green := by intros; simp }
+  refine ⟨f, zero_lt_one, ?_, ?_⟩
+  · intro j t
+    simp only [fluct, energy, mass, dirichlet, f, integral_const, probReal_univ, one_smul]
+    simp
+  · intro t
+    simp [work, source, f]
+
+end SingleCell
 
 omit [IsProbabilityMeasure (volume : Measure Ω)] [Nonempty S] in
 private theorem variance_deriv (h : q.Regular) (t : ℝ) :

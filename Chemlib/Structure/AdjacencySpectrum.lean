@@ -382,7 +382,7 @@ noncomputable section
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Half-width bound for uniform hopping of magnitude β. -/
-def spectralWidthBound {X : Type*} [Fintype X] [DecidableEq X]
+def spectralWidthBound {X : Type*} [Fintype X]
     (g : SimpleGraph X) [DecidableRel g.Adj]
     (β : Quantity Energy) :
     Quantity Energy :=
@@ -390,7 +390,7 @@ def spectralWidthBound {X : Type*} [Fintype X] [DecidableEq X]
     ((⟨(radius g)⟩ : Quantity Dimensionless) * β)
 
 @[chemlib_simp] theorem spectralWidthBound_value
-    {X : Type*} [Fintype X] [DecidableEq X]
+    {X : Type*} [Fintype X]
     (g : SimpleGraph X) [DecidableRel g.Adj]
     (β : Quantity Energy) :
     (spectralWidthBound g β).value =
@@ -399,7 +399,7 @@ def spectralWidthBound {X : Type*} [Fintype X] [DecidableEq X]
   chemlib_units
 
 @[chemlib_simp] theorem spectralWidthBound_toUnits
-    (u : UnitScale) {X : Type*} [Fintype X] [DecidableEq X]
+    (u : UnitScale) {X : Type*} [Fintype X]
     (g : SimpleGraph X) [DecidableRel g.Adj]
     (β : Quantity Energy) :
     toUnits u (spectralWidthBound g β) =

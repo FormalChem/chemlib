@@ -31,8 +31,14 @@ def build_index():
         premises = sorted(name for file, names in by_file.items() if file.is_relative_to(path)
                           for name in names)
         meta = metadata[key]
-        require(key in reviews, f"missing active audit record: {key}")
-        review = reviews[key]
+        # A previous verdict does not cover an expanded declaration list.
+        if meta["record_id"] == "pending":
+            verdict, caveats = "pending", meta["caveats_en"]
+        else:
+            require(key in reviews, f"missing active audit record: {key}")
+            review = reviews[key]
+            verdict = review["verdict"]
+            caveats = check_repo.active_caveats(key, meta, review)
         items.append({
             "id": key,
             "title": entry["title"],
@@ -42,8 +48,8 @@ def build_index():
             "derivation_depth": meta["derivation_depth"],
             "reference": meta["reference"],
             "primary_theorem": meta["primary_theorem"],
-            "verdict": review["verdict"],
-            "caveats": check_repo.active_caveats(key, meta, review),
+            "verdict": verdict,
+            "caveats": caveats,
             "premise_structures": premises,
             "declarations": declarations,
         })

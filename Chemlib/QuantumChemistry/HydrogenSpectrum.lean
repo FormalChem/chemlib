@@ -60,10 +60,10 @@ theorem decay {n : ℕ} (hn : 0 < n) : 0 < A.d n :=
 def core (n l : ℕ) : ℝ[X] :=
   (Laguerre.L (n - l - 1) (2 * l + 1)).comp (C (2 * A.d n) * X)
 
-/-- Polynomial factor of the reduced wave. -/
+/-- Polynomial factor of the reduced wave function. -/
 def poly (n l : ℕ) : ℝ[X] := X ^ (l + 1) * A.core n l
 
-/-- Reduced radial wave, up to a normalization constant. -/
+/-- Reduced radial wave function, up to a normalization constant. -/
 def u (n l : ℕ) (r : ℝ) : ℝ := (A.poly n l).eval r * exp (-A.d n * r)
 
 /-- Explicit radial formula. -/
@@ -154,7 +154,7 @@ theorem bohr (n : ℕ) : A.E n = -A.Z ^ 2 * A.Ry / n ^ 2 := by
   unfold E d g Ry
   ring_nf
 
-/-- Each regular admissible radial wave satisfies the eigenvalue equation. -/
+/-- Each regular admissible radial wave function satisfies the eigenvalue equation. -/
 theorem eigenfunction {n l : ℕ} (hn : l + 1 ≤ n) {r : ℝ} (hr : 0 < r) :
     A.H l (A.u n l) r = A.E n * A.u n l r := by
   unfold H T V E
@@ -238,7 +238,7 @@ private theorem origin (k a : ℕ) : 0 < (Laguerre.L k a).eval 0 := by
     exact pos_of_mul_pos_right (h.symm ▸ mul_pos (by positivity) (ih (a + 1)) :
       0 < (k + 1 : ℝ) * (Laguerre.L (k + 1) a).eval 0) (by positivity)
 
-/-- Every admissible wave has nonzero norm. -/
+/-- Every admissible wave function has nonzero norm. -/
 theorem norm_pos {n : ℕ} (hn : 0 < n) (l : ℕ) :
     0 < ∫ r in Ioi 0, (A.u n l r) ^ 2 := by
   have h0 : 0 < (A.core n l).eval 0 := by

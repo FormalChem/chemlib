@@ -15,7 +15,9 @@ public import Chemlib.Dynamics.LinearSystems
 public import Chemlib.Dynamics.LogisticGrowth
 public import Chemlib.Dynamics.LotkaVolterra
 public import Chemlib.Dynamics.NagumoTangency
+public import Chemlib.Dynamics.ReactionDiffusionPDE
 public import Chemlib.Dynamics.ScalarFlows
+public import Chemlib.Dynamics.TuringInstability
 
 /-!
 # Dynamics barrel module

@@ -13,6 +13,14 @@ public import Mathlib.Tactic.Ring
 The conclusion is the two-surjective-shifts criterion for self-adjointness on the
 original domain. No identification of adjoint domains or concrete Coulomb relative
 bound is assumed to follow from symmetry alone.
+
+## ModelAssumptions
+
+- **Premise structure** `IsRelativelyBounded` bounds the perturbation on the original domain.
+- **Physical idealizations** Symmetric operators act on dense domains in a complex Hilbert space.
+- **Validity regime** The relative slope lies in [0, 1), and the intercept is nonnegative.
+- **Failure modes** At slope one the reverse graph estimate loses its positive denominator.
+- **Regime-independent results** The shift norm identity uses symmetry alone.
 -/
 @[expose] public section
 
@@ -38,6 +46,13 @@ structure IsRelativelyBounded (a b : ℝ) : Prop where
   intercept : 0 ≤ b
   /-- Pointwise relative bound. -/
   bound : ∀ x : A.domain, ‖B.op (Submodule.inclusion dom x)‖ ≤ a * ‖A.op x‖ + b * ‖(x : H)‖
+
+/-- The zero perturbation on the full complex line has relative bound zero. -/
+theorem zero_relative_bound :
+    ∃ T : DenselyDefinedSymmetricOp ℂ, T.IsRelativelyBounded T 0 0 := by
+  let T : DenselyDefinedSymmetricOp ℂ :=
+    ⟨⊤, by simp, 0, by intros; simp⟩
+  exact ⟨T, le_rfl, le_rfl, zero_lt_one, le_rfl, fun x => by simp [T]⟩
 
 /-- Symmetric sum on the smaller domain. -/
 abbrev perturb (d : A.domain ≤ B.domain) : DenselyDefinedSymmetricOp H where
