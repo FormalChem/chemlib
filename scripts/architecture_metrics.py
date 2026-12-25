@@ -8,6 +8,7 @@ theorem names visible through the import graph, without Lean elaboration.
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -23,6 +24,10 @@ CLASSES = {
     "StoichiometricSystem": "stoichiometric_modules",
     "LinearTransportLaw": "transport_modules",
     "ReversibleInterface": "reversible_modules",
+    "ChemicalMixture": "mixture_modules",
+    "ThermodynamicPhase": "phase_modules",
+    "ReactionNetworkSystem": "reaction_network_modules",
+    "QuantumHamiltonianSystem": "hamiltonian_modules",
 }
 # Scalar and coupled laws share both API modules and one coverage metric.
 FAMILY = {name: name for name in CLASSES}
@@ -57,6 +62,8 @@ MANIFOLD = re.compile(
 QUANTITY = re.compile(r"\bQuantity\b")
 TOOLS = re.compile(r"\b(?:dim_eq|positivity|chemlib_simp|UnitScale|toUnits)\b")
 SIMP = re.compile(r"@\[[^\]]*\bchemlib_simp\b")
+DOMAIN_SIMP = re.compile(r"\bchemlib_(?:(?:stoich|thermo)_)?simp\b")
+CHEM_TACTIC = re.compile(r"(?<![.\w'])chemlib_(?:pos|units|simp_all|stoich|thermo)(?![\w'])")
 WORDS = re.compile(r"[\w']+")
 
 
@@ -190,7 +197,16 @@ def measure():
     instances = {cls: [] for cls in FAMILY}
     generic = {cls: {} for cls in FAMILY}
     references, owners, domains = {}, {}, set()
+    strict_modules, theorem_domains = set(), set()
+    bodies = {}
+    metrics.update(foundations_modules=0, meta_modules=0, domain_quantity_theorem_modules=0,
+                   domain_chem_tactics_modules=0, domain_simp_rules_total=0)
     for module, code in sources.items():
+        domain = module.split(".")[1]
+        metrics["foundations_modules"] += domain == "Foundations"
+        metrics["meta_modules"] += domain == "Meta"
+        has_quantity_theorem = False
+        expressions = []
         metrics["bare_mathlib_tactic"] += IMPORT.findall(code).count("Mathlib.Tactic")
         # Count a module once, whether it imports the theory or uses its API directly.
         metrics["representation_modules"] += bool(REPRESENTATION.search(code))
@@ -205,6 +221,7 @@ def measure():
             if name and kind != "example":
                 owners.setdefault(name, set()).add(module)
             rules += bool(SIMP.search(cmd["attrs"]))
+            metrics["domain_simp_rules_total"] += len(DOMAIN_SIMP.findall(cmd["attrs"]))
             if kind == "class" and name in FAMILY:
                 definitions[name].add(module)
             if kind == "instance":
@@ -214,6 +231,8 @@ def measure():
                 if match and match[1] in FAMILY:
                     instances[match[1]].append(module)
             if public and kind in ("theorem", "lemma"):
+                theorem_sig = sig[len(text.split()[0]):]
+                has_quantity_theorem |= bool(QUANTITY.search(theorem_sig))
                 for binder in CLASS_BINDER.finditer(sig):
                     generic[binder[2]][module, cmd.start()] = name
             if public and kind in ("theorem", "lemma", "def", "structure"):
@@ -226,11 +245,19 @@ def measure():
                 expression = text
                 if kind not in ("example", "instance"):
                     expression = text[len(text.split()[0]):]
+                # Drop the declaration header, including binders and local names.
+                expressions.append(text[len(signature(text)):])
                 references[module].update(WORDS.findall(expression))
                 dim |= bool(re.search(r"\bdim_eq\b", expression))
                 if kind in ("theorem", "lemma", "def"):
                     quantity_tool |= bool(QUANTITY.search(expression + " " + sig)
                                           and TOOLS.search(expression))
+        bodies[module] = "\n".join(expressions)
+        if domain != "Meta":
+            metrics["domain_chem_tactics_modules"] += bool(CHEM_TACTIC.search(bodies[module]))
+        if domain not in ("Foundations", "Meta") and has_quantity_theorem:
+            metrics["domain_quantity_theorem_modules"] += 1
+            theorem_domains.add(domain)
         if module != PREMISES:
             metrics["import_premises"] += PREMISES in imports[module]
             metrics["signature_premises_modules"] += has_premises
@@ -248,6 +275,10 @@ def measure():
         metrics["chemlib_simp_modules"] += rules > 0
         metrics["dim_eq_modules"] += dim
 
+    metrics["domain_total_modules"] = (
+        len(sources) - metrics["foundations_modules"] - metrics["meta_modules"]
+    )
+    metrics["domain_quantity_theorem_domains"] = len(theorem_domains)
     metrics["domain_quantity_domains"] = len(domains)
     metrics["quantity_domains"] = sorted(domains)
     visible = {m: reachable(m, imports) for m in sources}
@@ -276,7 +307,11 @@ def measure():
         ns_alt = "|".join(map(re.escape, sorted(namespaces)))
         opened = re.compile(rf"(?m)^\s*open\s+[^\n]*\b(?:{ns_alt})\b")
         consumers = set(instances[cls])
+        strict_modules.update(definitions[cls])
+        strict_modules.update(instances[cls])
+        strict_modules.update(owner for owner, _ in generic[cls])
         for (owner, _), theorem in generic[cls].items():
+            bare_call = re.compile(rf"(?<![.\w']){re.escape(theorem)}(?![\w'])")
             qualified = re.compile(rf"\b(?:{ns_alt})\.{re.escape(theorem)}\b")
             for module, names in references.items():
                 if theorem not in names or owner not in visible[module]:
@@ -287,6 +322,10 @@ def measure():
                 code = sources[module]
                 if len(candidates) == 1 or qualified.search(code) or opened.search(code):
                     consumers.add(module)
+                    # Bare imports and unrelated projections such as h.rate_pos do not count.
+                    body = bodies[module]
+                    if qualified.search(body) or bare_call.search(body):
+                        strict_modules.add(module)
         modules = api_mods | consumers | {m for m in sources if imports[m] & api_mods}
         metrics["classes"][cls] = {
             "modules_importing_or_defining": len(modules),
@@ -298,16 +337,29 @@ def measure():
         metrics[key] = len(modules)
         all_modules.update(modules)
         all_theorems.update(generic[cls])
+    metrics["strict_typeclass_modules"] = len(strict_modules)
     metrics["total_typeclass_modules"] = len(all_modules)
     metrics["total_generic_theorems"] = len(all_theorems)
     return metrics
 
 
-def failures(metrics):
+def failures(metrics, v028=False):
     for key in ("files_over_800", "bare_mathlib_tactic"):
         if metrics[key]:
             yield f"{key} == 0 (actual {metrics[key]})"
-    for key, limit in MINIMUM.items():
+    limits = MINIMUM
+    if v028:
+        limits = {
+            "strict_typeclass_modules": 155, "total_generic_theorems": 300,
+            "cross_domain_import_edges": 900,
+            "domain_quantity_theorem_modules": math.ceil(0.80 * metrics["domain_total_modules"]),
+            "domain_quantity_domains": 20,
+            "domain_chem_tactics_modules": 130, "domain_simp_rules_total": 500,
+            "dim_eq_modules": 180,
+        }
+        if metrics["island_count"] > 85:
+            yield f"island_count <= 85 (actual {metrics['island_count']})"
+    for key, limit in limits.items():
         if metrics[key] < limit:
             yield f"{key} >= {limit} (actual {metrics[key]})"
 
@@ -317,6 +369,14 @@ def markdown(metrics):
     print("| Metric | Count |\n|---|---:|")
     labels = {
         "non_barrel_modules": "Non-barrel modules",
+        "strict_typeclass_modules": "Modules defining or using core class APIs",
+        "foundations_modules": "Foundations modules",
+        "meta_modules": "Meta modules",
+        "domain_total_modules": "Domain modules",
+        "domain_quantity_theorem_modules": "Domain modules with Quantity theorem signatures",
+        "domain_quantity_theorem_domains": "Domains with Quantity theorem signatures",
+        "domain_chem_tactics_modules": "Non-Meta modules using chemistry tactics",
+        "domain_simp_rules_total": "Chemistry simp registrations",
         "representation_modules": "Modules using representation theory",
         "manifold_modules": "Modules using manifolds",
         "cross_domain_import_edges": "Direct cross-domain imports",
@@ -363,14 +423,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="print machine-readable counts")
     parser.add_argument("--check-v023", action="store_true", help="enforce v0.2.3 thresholds")
+    parser.add_argument("--check-v028", action="store_true", help="enforce v0.28 thresholds")
     args = parser.parse_args()
     metrics = measure()
     if args.json:
         print(json.dumps(metrics, indent=2, sort_keys=True))
     else:
         markdown(metrics)
-    if args.check_v023:
-        failed = list(failures(metrics))
+    if args.check_v023 or args.check_v028:
+        failed = list(failures(metrics)) if args.check_v023 else []
+        if args.check_v028:
+            failed.extend(failures(metrics, v028=True))
         for failure in failed:
             print(f"Failed: {failure}", file=sys.stderr)
         return int(bool(failed))
