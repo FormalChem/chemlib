@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Mathlib.Analysis.Matrix.PosDef
 public import Chemlib.QuantumChemistry.PerturbationSeries
@@ -318,5 +320,47 @@ theorem strict_chain_witness :
     nlinarith [mid 0, he.trans small]
   · intro he
     nlinarith [mid 1, he.symm.trans small]
+
+end Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
+
+open Chemlib.Foundations.CourantFischer
+
+variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+  (P : TrialFrame ℂ n m) {A : Matrix n n ℂ} (hA : A.IsHermitian)
+  (k : Fin (Fintype.card m))
+
+/-- Ritz energy as an SI energy coordinate. -/
+def ritzQuantity : Quantity Energy := ⟨ritzEnergy P hA k⟩
+
+omit [DecidableEq n] in
+/-- A trial vector realizing the Ritz value bounds the system energy. -/
+@[chemlib_simp] theorem ritzSystemBound (hx : x.val ≠ 0) (hr : rayleigh q x = ritzEnergy P hA k) :
+    (⟨groundEnergy q⟩ : Quantity Energy) ≤ ritzQuantity P hA k :=
+  (rayleigh_lower_bound q x hx).trans_eq hr
+
+/-- The exact-to-Ritz inequality survives a change of energy units. -/
+@[chemlib_simp] theorem ritzBound_units (u : UnitScale)
+    (hk : k.val < Fintype.card n) :
+    toUnits u (⟨ascendingEigenvalue hA ⟨k, hk⟩⟩ : Quantity Energy) ≤
+      toUnits u (ritzQuantity P hA k) :=
+  toUnits_le_toUnits u (exact_le_ritz P hA k)
+
+omit [DecidableEq n] in
+/-- A positive Ritz value stays positive in any coherent energy unit. -/
+theorem ritzPositive (u : UnitScale) (h : 0 < ritzEnergy P hA k) :
+    0 < toUnits u (ritzQuantity P hA k : Quantity Energy) := by
+  change 0 < ritzEnergy P hA k / dimScale u Energy
+  chemlib_pos
 
 end Chemlib.QuantumChemistry.HylleraasUndheimMacDonald

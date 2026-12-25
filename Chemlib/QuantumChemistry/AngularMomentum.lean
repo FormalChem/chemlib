@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 public import Chemlib.Foundations.Units
 public import Chemlib.Meta.DimEq
@@ -428,5 +429,27 @@ noncomputable def projectionAction (m : ℝ) : Quantity Action :=
       planckConstant.value / (2 * Real.pi) := by
   simp only [projectionAction, Quantity.sub_value, Quantity.cast_value, Quantity.mul_value]
   ring
+
+end Chemlib.QuantumChemistry.AngularMomentum
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.AngularMomentum
+
+/-- Projection on a ladder with a symbolic quantum of action. -/
+def magneticAction (p : PlanckConstant) (m : ℝ) : Quantity Action := m • SpinHalf.hbar p
+
+/-- Adding magnetic quantum numbers adds the corresponding projections. -/
+@[chemlib_simp] theorem magneticAction_add (p : PlanckConstant) (m n : ℝ) :
+    magneticAction p (m + n) = (magneticAction p m + magneticAction p n : Quantity Action) := by
+  unfold magneticAction
+  chemlib_units
+
+/-- The projection quantum number remains dimensionless in every unit system. -/
+@[chemlib_simp] theorem magneticAction_units (p : PlanckConstant) (u : UnitScale) (m : ℝ) :
+    toUnits u (magneticAction p m : Quantity Action) = m * toUnits u (SpinHalf.hbar p) :=
+  toUnits_smul _ _ _
 
 end Chemlib.QuantumChemistry.AngularMomentum

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
@@ -129,6 +130,40 @@ theorem oscillator_groundEnergyInf : groundEnergyInf (multiplier oscillator) = 1
     intro n
     exact add_le_add_left (Nat.cast_le.mpr (Nat.zero_le n)) _
   simpa [oscillator] using groundEnergyInf_eq 0 h
+
+end Diagonal
+
+end Chemlib.QuantumChemistry.Operators
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.Operators
+
+namespace Diagonal
+
+/-- Oscillator ground energy for a given quantum spacing. -/
+def zeroPointEnergy (e : Quantity Energy) : Quantity Energy :=
+  (groundEnergyInf (multiplier oscillator) : ℝ) • e
+
+/-- Coordinate of the scaled energy. -/
+@[chemlib_simp] theorem zeroPointEnergy_value (e : Quantity Energy) :
+    (zeroPointEnergy e).value = (groundEnergyInf (multiplier oscillator)) * e.value := rfl
+
+/-- Coherent conversion leaves the dimensionless coefficient unchanged. -/
+@[chemlib_simp] theorem zeroPointEnergy_units (u : UnitScale)
+    (e : Quantity Energy) :
+    toUnits u (zeroPointEnergy e) = (groundEnergyInf (multiplier oscillator)) * toUnits u e := by
+  unfold zeroPointEnergy
+  chemlib_units
+
+/-- The variational infimum lies half a quantum above zero. -/
+theorem twice_zeroPointEnergy (e : Quantity Energy) :
+    zeroPointEnergy e + zeroPointEnergy e = e := by
+  unfold zeroPointEnergy
+  rw [oscillator_groundEnergyInf]
+  chemlib_units
 
 end Diagonal
 

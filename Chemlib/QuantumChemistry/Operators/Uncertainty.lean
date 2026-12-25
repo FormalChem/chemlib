@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 
@@ -126,5 +128,71 @@ theorem heisenberg :
   rwa [mul_pow, div_pow, sq_abs, ← div_pow]
 
 end Total
+
+end Chemlib.QuantumChemistry.Operators
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open QuantumHamiltonianSystem
+open scoped InnerProductSpace
+
+variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  [QuantumHamiltonianSystem Q V] (q : Q) (x : (op q).domain)
+
+/-- Standard deviation of energy on normalized domain states. -/
+def energySpread : Quantity Energy := ⟨stdDev x.val ((op q).op x)⟩
+
+/-- A normalized energy eigenstate has no energy spread. -/
+@[chemlib_simp] theorem eigenstateSpread (hx : ‖x.val‖ = 1) (e : Quantity Energy)
+    (he : (op q).op x = (e.value : ℂ) • x.val) : energySpread q x = 0 := by
+  apply Quantity.ext
+  change ‖centered x.val ((op q).op x)‖ = 0
+  rw [centered, he, inner_smul_right, inner_self_eq_one_of_norm_eq_one hx, mul_one,
+    Complex.ofReal_re, sub_self, norm_zero]
+
+/-- Momentum dimension in mechanical base units. -/
+abbrev Momentum := base .mass + base .length - base .time
+
+/-- The uncertainty product has the dimensions of action. -/
+theorem uncertaintyDimension :
+    base .length + Momentum = Chemlib.Foundations.Units.Action := by
+  unfold Momentum
+  dim_eq
+
+/-- Position and momentum widths obey the half-quantum bound when the expected
+commutator has magnitude ħ. The commutator hypothesis is local to the given state. -/
+theorem positionMomentum {A B : V →ₗ[ℂ] V} (ha : A.IsSymmetric) (hb : B.IsSymmetric)
+    (hx : ‖x.val‖ = 1) (p : PlanckConstant)
+    (hc : |(⟪x.val, A (B x.val) - B (A x.val)⟫_ℂ).im| = (SpinHalf.hbar p).value) :
+    (1 / 2 : ℝ) • SpinHalf.hbar p ≤ Quantity.cast uncertaintyDimension
+      ((⟨stdDev x.val (A x.val)⟩ : Quantity (base .length)) *
+       (⟨stdDev x.val (B x.val)⟩ : Quantity Momentum)) := by
+  have h := heisenberg ha hb hx
+  rw [hc, div_eq_inv_mul] at h
+  change 1 / 2 * (SpinHalf.hbar p).value ≤ _
+  rw [one_div]
+  exact h
+
+/-- Converting the two widths separately gives the same action reading. -/
+@[chemlib_simp] theorem uncertainty_units (u : UnitScale) (dx : Quantity (base .length))
+    (dp : Quantity Momentum) :
+    toUnits u (Quantity.cast uncertaintyDimension (dx * dp)) = toUnits u dx * toUnits u dp := by
+  rw [toUnits_cast]
+  chemlib_units
+
+/-- The Heisenberg bound holds for the readings of both widths in any coherent system. -/
+theorem positionMomentum_units (u : UnitScale) {A B : V →ₗ[ℂ] V}
+    (ha : A.IsSymmetric) (hb : B.IsSymmetric) (hx : ‖x.val‖ = 1) (p : PlanckConstant)
+    (hc : |(⟪x.val, A (B x.val) - B (A x.val)⟫_ℂ).im| = (SpinHalf.hbar p).value) :
+    toUnits u (SpinHalf.hbar p) / 2 ≤
+      toUnits u (⟨stdDev x.val (A x.val)⟩ : Quantity (base .length)) *
+      toUnits u (⟨stdDev x.val (B x.val)⟩ : Quantity Momentum) := by
+  have h := toUnits_le_toUnits u (positionMomentum q x ha hb hx p hc)
+  rw [toUnits_smul, uncertainty_units, one_div, inv_mul_eq_div] at h
+  exact h
 
 end Chemlib.QuantumChemistry.Operators

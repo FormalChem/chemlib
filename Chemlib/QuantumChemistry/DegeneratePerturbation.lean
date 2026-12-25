@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Chemlib.QuantumChemistry.PerturbationSeries
@@ -433,4 +435,31 @@ theorem two_orbital_splitting (base delta t : ℝ) :
         Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.one_apply] <;> ring
 
 end
+end Chemlib.QuantumChemistry.DegeneratePerturbation
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.DegeneratePerturbation
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
+
+/-- Separation of the two branches with opposite first-order slopes. -/
+@[chemlib_simp] theorem branchGap (b d : Quantity Energy) (t : ℝ) :
+    (b + t • d) - (b - t • d) = (2 * t) • d := by
+  chemlib_units
+
+/-- A common shift of the split pair drops out of its spectroscopic energy. -/
+@[chemlib_simp] theorem systemBranchGap (b d : Quantity Energy) (t : ℝ)
+    (hx : x.val ≠ 0) (hy : y.val ≠ 0)
+    (ha : (op q).op x = ((b - t • d).value : ℂ) • x.val)
+    (hb : (op q).op y = ((b + t • d).value : ℂ) • y.val) :
+    transitionEnergy q x y = (2 * t) • d := by
+  rw [transitionEnergy_of_eigen q x y hx hy ha hb]
+  exact branchGap b d t
+
 end Chemlib.QuantumChemistry.DegeneratePerturbation

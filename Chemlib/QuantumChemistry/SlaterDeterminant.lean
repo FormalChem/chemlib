@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.DeterminantExpansion
 public import Chemlib.QuantumChemistry.SpinHalf
@@ -215,5 +216,36 @@ theorem spin_shell_overfilled (v : Fin n → (Fin 2 → ℂ)) (h : 2 < n) : slat
   exact (Nat.not_lt_of_ge hle) h
 
 end
+
+end Chemlib.QuantumChemistry.SlaterDeterminant
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.SlaterDeterminant
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {n : ℕ}
+
+/-- Diagonal energy weighted by the configuration probability. -/
+def configurationEnergy (x v : Fin n → V) (e : Quantity Energy) : Quantity Energy :=
+  (‖amplitude ℂ x v‖ ^ 2 : ℝ) • e
+
+/-- Coordinate of the scaled energy. -/
+@[chemlib_simp] theorem configurationEnergy_value (x v : Fin n → V) (e : Quantity Energy) :
+    (configurationEnergy x v e).value = (‖amplitude ℂ x v‖ ^ 2) * e.value := rfl
+
+/-- Coherent conversion leaves the dimensionless coefficient unchanged. -/
+@[chemlib_simp] theorem configurationEnergy_units (u : UnitScale) (x v : Fin n → V)
+    (e : Quantity Energy) :
+    toUnits u (configurationEnergy x v e) = (‖amplitude ℂ x v‖ ^ 2) * toUnits u e := by
+  unfold configurationEnergy
+  chemlib_units
+
+/-- Electron exchange leaves the diagonal contribution unchanged. -/
+theorem configurationEnergy_swap (x v : Fin n → V) {i j : Fin n} (hij : i ≠ j)
+    (e : Quantity Energy) : configurationEnergy (x ∘ Equiv.swap i j) v e =
+      configurationEnergy x v e := by
+  simp only [configurationEnergy, electron_exchange (𝕜 := ℂ) x v hij, norm_neg]
 
 end Chemlib.QuantumChemistry.SlaterDeterminant

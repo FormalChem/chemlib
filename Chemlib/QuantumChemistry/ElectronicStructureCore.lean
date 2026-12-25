@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Chemlib.QuantumChemistry.BrillouinTheorem
@@ -164,4 +165,34 @@ theorem twoOrbital :
   exact ⟨A, M.stationary, he, hg, (stationary_iff_zero_block A).mp M.stationary, hgap 0 0⟩
 
 end
+end Chemlib.QuantumChemistry.ElectronicStructureCore
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.ElectronicStructureCore
+
+open BrillouinTheorem
+
+variable {n m : ℕ} (S : FiniteBasisSystem n m) (a : Fin n) (r : Fin m)
+
+/-- Dimensional reference energy of a finite basis model. -/
+def referenceQuantity : Quantity Energy := ⟨referenceEnergy S⟩
+
+/-- At zero rotation the trial energy is the reference energy. -/
+@[chemlib_simp] theorem rotationReference :
+    (⟨energy S.H a r 0⟩ : Quantity Energy) = referenceQuantity S :=
+  Quantity.ext (rotation_response S a r).1
+
+/-- Stationarity removes the occupied-virtual response in every system of units. -/
+@[chemlib_simp] theorem stationaryResponse (u : UnitScale) (h : Stationary S) :
+    toUnits u (⟨rotationCoupling S a r⟩ : Quantity Energy) = 0 := by
+  rw [(rotation_response S a r).2.2]
+  have hz := congrFun (congrFun ((stationary_iff_zero_block S).mp h) a) r
+  change fockMatrix S (.inl a) (.inr r) = 0 at hz
+  rw [hz]
+  change toUnits u (0 : Quantity Energy) = 0
+  chemlib_units
+
 end Chemlib.QuantumChemistry.ElectronicStructureCore

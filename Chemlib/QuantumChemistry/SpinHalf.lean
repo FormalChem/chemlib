@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
@@ -256,5 +257,43 @@ theorem bloch_orthogonal_iff_antipodal {psi phi : Fin 2 → ℂ} (hpsi : IsPureS
     exact Complex.normSq_eq_zero.mp (by linarith)
 
 end
+
+end Chemlib.QuantumChemistry.SpinHalf
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.SpinHalf
+
+/-- Reduced Planck constant in the supplied system of physical constants. -/
+def hbar (p : PlanckConstant) : Quantity Action :=
+  (1 / (2 * Real.pi) : ℝ) • planckQuantity p
+
+/-- The spin projection on the positive branch of the Pauli spectrum. -/
+def spinUp (p : PlanckConstant) : Quantity Action := (1 / 2 : ℝ) • hbar p
+
+/-- The splitting between the two spin projections is one quantum of action. -/
+@[chemlib_simp] theorem spinGap (p : PlanckConstant) :
+    spinUp p - -spinUp p = (hbar p : Quantity Action) := by
+  unfold spinUp
+  chemlib_units
+
+/-- The half quantum scales with the reading of Planck's constant. -/
+@[chemlib_simp] theorem spinUp_units (u : UnitScale) (p : PlanckConstant) :
+    toUnits u (spinUp p : Quantity Action) = toUnits u (planckQuantity p) / (4 * Real.pi) := by
+  unfold spinUp hbar
+  rw [toUnits_smul, toUnits_smul]
+  ring
+
+/-- Restoring ħ to the Pauli generator realizes the positive physical projection. -/
+theorem spinUp_eigenstate (p : PlanckConstant) (k : Fin 3) :
+    ∃ v : Fin 2 → ℂ, v ≠ 0 ∧
+      ((hbar p).value : ℂ) • ((spinOp k).mulVec v) =
+        ((spinUp p : Quantity Action).value : ℂ) • v := by
+  obtain ⟨v, hv, he⟩ := (spin_half_spectrum k).1
+  refine ⟨v, hv, ?_⟩
+  rw [he, smul_smul, spinUp, Quantity.smul_value, Complex.ofReal_mul, mul_comm]
+  norm_num
 
 end Chemlib.QuantumChemistry.SpinHalf

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.SpinHalf
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
@@ -340,4 +342,39 @@ theorem nonreal_simple_energy :
     rw [he, finrank_span_singleton up_ne_zero]
 
 end
+end Chemlib.QuantumChemistry.KramersDegeneracy
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+
+namespace Chemlib.QuantumChemistry.KramersDegeneracy
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
+
+variable (T : V →ₗ⋆[ℂ] V) (hd : ∀ z : (op q).domain, T z.val ∈ (op q).domain)
+  (hc : ∀ z : (op q).domain, (op q).op ⟨T z.val, hd z⟩ = T ((op q).op z))
+
+include hc in
+/-- A commuting anti-linear reversal preserves real energy eigenvalues. -/
+@[chemlib_simp] theorem partnerLevel (e : Quantity Energy)
+    (he : (op q).op x = (e.value : ℂ) • x.val) :
+    (op q).op ⟨T x.val, hd x⟩ = (e.value : ℂ) • T x.val := by
+  rw [hc, he, map_smulₛₗ, Complex.conj_ofReal]
+
+include hc in
+/-- Reversal squaring to minus identity gives a partner with zero energy gap. -/
+@[chemlib_simp] theorem partnerGap (hs : ∀ v, T (T v) = -v) (hx : x.val ≠ 0)
+    (e : Quantity Energy) (he : (op q).op x = (e.value : ℂ) • x.val) :
+    transitionEnergy q x ⟨T x.val, hd x⟩ = 0 := by
+  have hn : T x.val ≠ 0 := by
+    intro h
+    apply hx
+    simpa [h] using (hs x.val).symm
+  rw [transitionEnergy_of_eigen q x _ hx hn he (partnerLevel q x T hd hc e he)]
+  chemlib_units
+
 end Chemlib.QuantumChemistry.KramersDegeneracy
