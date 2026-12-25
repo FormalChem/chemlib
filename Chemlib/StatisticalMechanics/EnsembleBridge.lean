@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
@@ -251,5 +253,30 @@ theorem canonical_molar_response [Fintype ι] (t : ThermalState) (m : BoltzmannC
     CanonicalSystem.heatCapacityPerParticle_eq_div_sq m t.R_pos t.T_pos hb]
   rw [hb]
   exact meanE_hasDerivAt_molar m.energy t.R_pos t.T_pos
+
+end Chemlib.StatisticalMechanics.EnsembleBridge
+
+namespace Chemlib.StatisticalMechanics.EnsembleBridge
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Entropy of a shell in its canonical representation. -/
+@[chemlib_thermo_simp] theorem shellEntropyCanonical
+    {A : Type*} (s : MicrocanonicalEnsemble.CanonicalShell A) :
+    (⟨MicrocanonicalEnsemble.shellEntropy s.k.kB
+      (MicrocanonicalEnsemble.energyShell s.states s.energy s.level)⟩ : Quantity Entropy) =
+      CanonicalSystem.canonicalEntropy (shellCanonical s) • (boltzmannQuantity s.k) := by
+  rw [← shellCanonical_entropy]
+  unfold boltzmannQuantity
+  chemlib_units
+
+/-- Unit conversion for `shellEntropyCanonical`. -/
+@[chemlib_simp] theorem toUnits_shellEntropyCanonical (u : UnitScale)
+    {A : Type*} (s : MicrocanonicalEnsemble.CanonicalShell A) :
+    toUnits u (⟨MicrocanonicalEnsemble.shellEntropy s.k.kB
+      (MicrocanonicalEnsemble.energyShell s.states s.energy s.level)⟩ : Quantity Entropy) =
+      CanonicalSystem.canonicalEntropy (shellCanonical s) * toUnits u (boltzmannQuantity s.k) := by
+  rw [shellEntropyCanonical, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.EnsembleBridge

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -317,5 +319,29 @@ theorem entropy_eq_canonicalEntropy {α : Type*} [CanonicalEnsemble α] (m : α)
   rw [entropy_eq_beta_energy_sub_logZ β E hβ,
     canonicalEntropy_eq_log_partition_add_meanEnergy m (ht.trans_ne hβ.ne'),
     ht, hz, he, add_comm]
+
+end Chemlib.StatisticalMechanics.BoltzmannGibbs
+
+namespace Chemlib.StatisticalMechanics.BoltzmannGibbs
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Helmholtz energy at thermal energy q. -/
+@[chemlib_thermo_simp] theorem helmholtzQuantity
+    {A : Type*} [Fintype A] (H : A → ℝ)
+    (q : Quantity Energy) :
+    (⟨freeEnergy q.value⁻¹ H⟩ : Quantity Energy) =
+      (-Real.log (Z q.value⁻¹ H)) • q := by
+  simp only [freeEnergy, div_inv_eq_mul, one_mul]
+  chemlib_units
+
+/-- Unit conversion for `helmholtzQuantity`. -/
+@[chemlib_simp] theorem toUnits_helmholtzQuantity (u : UnitScale)
+    {A : Type*} [Fintype A] (H : A → ℝ)
+    (q : Quantity Energy) :
+    toUnits u (⟨freeEnergy q.value⁻¹ H⟩ : Quantity Energy) =
+      (-Real.log (Z q.value⁻¹ H)) * toUnits u q := by
+  rw [helmholtzQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.BoltzmannGibbs

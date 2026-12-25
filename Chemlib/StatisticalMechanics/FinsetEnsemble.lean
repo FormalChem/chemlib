@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.Convex.Deriv
@@ -378,5 +380,29 @@ theorem fintypeAverage_bounds {E O : ι → ℝ} {kT m M : ℝ} (hne : Nonempty 
     calc ∑ i, O i * boltzmannWeight E kT i ≤ ∑ i, M * boltzmannWeight E kT i :=
           Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hM i) (hw i)
       _ = M * fintypePartition E kT := by rw [← Finset.mul_sum, hsum]
+
+end Chemlib.StatisticalMechanics.FinsetEnsemble
+
+namespace Chemlib.StatisticalMechanics.FinsetEnsemble
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Helmholtz energy at thermal energy q. -/
+@[chemlib_thermo_simp] theorem helmholtzQuantity
+    {A : Type*} (s : Finset A) (H : A → ℝ)
+    (q : Quantity Energy) :
+    (⟨freeEnergy s q.value⁻¹ H⟩ : Quantity Energy) =
+      (-Real.log (partition s q.value⁻¹ H)) • q := by
+  simp only [freeEnergy, div_inv_eq_mul, one_mul]
+  chemlib_units
+
+/-- Unit conversion for `helmholtzQuantity`. -/
+@[chemlib_simp] theorem toUnits_helmholtzQuantity (u : UnitScale)
+    {A : Type*} (s : Finset A) (H : A → ℝ)
+    (q : Quantity Energy) :
+    toUnits u (⟨freeEnergy s q.value⁻¹ H⟩ : Quantity Energy) =
+      (-Real.log (partition s q.value⁻¹ H)) * toUnits u q := by
+  rw [helmholtzQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.FinsetEnsemble

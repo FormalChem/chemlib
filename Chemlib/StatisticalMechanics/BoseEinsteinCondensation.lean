@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.PlanckRadiation
 public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -656,4 +658,26 @@ theorem condensate_at_critical : Tendsto G.condensateFraction (𝓝[<] G.critica
 
 end Gas
 end
+end Chemlib.StatisticalMechanics.BoseEinsteinCondensation
+
+namespace Chemlib.StatisticalMechanics.BoseEinsteinCondensation
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Bose chemical potential from fugacity. -/
+@[chemlib_thermo_simp] theorem chemicalPotentialQuantity
+    (g : Gas) (T : ℝ) :
+    (⟨g.chemicalPotential T⟩ : Quantity Energy) =
+      Real.log (g.fugacity T) • (⟨g.k * T⟩ : Quantity Energy) := by
+  unfold Gas.chemicalPotential
+  chemlib_units
+
+/-- Unit conversion for `chemicalPotentialQuantity`. -/
+@[chemlib_simp] theorem toUnits_chemicalPotentialQuantity (u : UnitScale)
+    (g : Gas) (T : ℝ) :
+    toUnits u (⟨g.chemicalPotential T⟩ : Quantity Energy) =
+      Real.log (g.fugacity T) * toUnits u (⟨g.k * T⟩ : Quantity Energy) := by
+  rw [chemicalPotentialQuantity, toUnits_smul]
+
 end Chemlib.StatisticalMechanics.BoseEinsteinCondensation

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -622,4 +624,26 @@ theorem mfpt_integral_formula {A T : ℝ → ℝ} {D a b : ℝ} (hD : 0 < D) (hA
   mfpt_unique hD (fun _ => exp_pos _) (stationaryWeight_derivative hA D a) hT hT' heq ha hb hx
 
 end
+end Chemlib.StatisticalMechanics.FokkerPlanck
+
+namespace Chemlib.StatisticalMechanics.FokkerPlanck
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Transient variance as a fraction of the stationary variance. -/
+@[chemlib_thermo_simp] theorem ouVarianceQuantity
+    (r t : ℝ) (D : Quantity (Area - base .time)) :
+    (⟨ouVariance r D.value t⟩ : Quantity Area) =
+      (1 - Real.exp (-(2 * r) * t)) • (⟨D.value / r⟩ : Quantity Area) := by
+  unfold ouVariance
+  chemlib_units
+
+/-- Unit conversion for `ouVarianceQuantity`. -/
+@[chemlib_simp] theorem toUnits_ouVarianceQuantity (u : UnitScale)
+    (r t : ℝ) (D : Quantity (Area - base .time)) :
+    toUnits u (⟨ouVariance r D.value t⟩ : Quantity Area) =
+      (1 - Real.exp (-(2 * r) * t)) * toUnits u (⟨D.value / r⟩ : Quantity Area) := by
+  rw [ouVarianceQuantity, toUnits_smul]
+
 end Chemlib.StatisticalMechanics.FokkerPlanck

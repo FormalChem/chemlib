@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -283,5 +285,29 @@ theorem GrandCanonicalIdealGasEOS.mean_from_pressure (m : GrandCanonicalIdealGas
   rw [div_eq_iff (mul_pos m.kB_pos ht).ne', pressure_mul_volume m ht hv,
     m.factor ht hv, one_mul]
   exact mul_assoc m.meanN m.kB T
+
+end Chemlib.StatisticalMechanics.GrandCanonical
+
+namespace Chemlib.StatisticalMechanics.GrandCanonical
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Grand potential from the grand partition sum. -/
+@[chemlib_thermo_simp] theorem grandPotentialQuantity
+    {I A : Type*} [Fintype I] [Fintype A] (c : I → ℝ) (X : A → I → ℝ)
+    (η : A → ℝ) (q : Quantity Energy) :
+    (⟨-q.value * logPartition c X η⟩ : Quantity Energy) =
+      (-Real.log (partition c X η)) • q := by
+  unfold logPartition
+  chemlib_units
+
+/-- Unit conversion for `grandPotentialQuantity`. -/
+@[chemlib_simp] theorem toUnits_grandPotentialQuantity (u : UnitScale)
+    {I A : Type*} [Fintype I] [Fintype A] (c : I → ℝ) (X : A → I → ℝ)
+    (η : A → ℝ) (q : Quantity Energy) :
+    toUnits u (⟨-q.value * logPartition c X η⟩ : Quantity Energy) =
+      (-Real.log (partition c X η)) * toUnits u q := by
+  rw [grandPotentialQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.GrandCanonical

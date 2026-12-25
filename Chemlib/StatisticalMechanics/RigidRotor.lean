@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.Equipartition
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.Normed.Group.Tannery
@@ -557,4 +559,28 @@ theorem rotorHeatCapacity_pos (s : ThermalState) (θ : PositiveTemperature) :
   mul_pos s.R_pos (rotHeatCapacityOverR_pos θ.T_pos s.T_pos)
 
 end
+end Chemlib.StatisticalMechanics.RigidRotor
+
+namespace Chemlib.StatisticalMechanics.RigidRotor
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Equipartition gives one thermal energy for two quadratic degrees of freedom. -/
+@[chemlib_thermo_simp] theorem rotorEnergyQuantity
+    (k : BoltzmannConstant) (t : PositiveTemperature) :
+    (⟨rotationalEnergyPerMolecule k.kB t.T⟩ : Quantity Energy) =
+      molecularThermalEnergyQuantity k t := by
+  rw [rotationalEnergy_eq_equipartition k.kB_pos t.T_pos]
+  rfl
+
+/-- The energy reading factors into the Boltzmann constant and temperature readings. -/
+@[chemlib_simp] theorem toUnits_rotorEnergy (u : UnitScale)
+    (k : BoltzmannConstant) (t : PositiveTemperature) :
+    toUnits u (⟨rotationalEnergyPerMolecule k.kB t.T⟩ : Quantity Energy) =
+      toUnits u (boltzmannQuantity k) * toUnits u (temperatureQuantity t) := by
+  rw [rotorEnergyQuantity k t]
+  unfold molecularThermalEnergyQuantity
+  chemlib_units
+
 end Chemlib.StatisticalMechanics.RigidRotor

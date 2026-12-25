@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
 public import Chemlib.StatisticalMechanics.EnsembleCore
@@ -194,5 +196,29 @@ theorem HarmonicCanonical.groundProbability_eq (m : HarmonicCanonical) :
     div_div_eq_mul_div, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
 end
+
+end Chemlib.StatisticalMechanics.CanonicalSystem
+
+namespace Chemlib.StatisticalMechanics.CanonicalSystem
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Mean energy of the canonical oscillator. -/
+@[chemlib_thermo_simp] theorem harmonicMeanQuantity
+    (m : HarmonicCanonical) :
+    (⟨CanonicalEnsemble.meanEnergy m⟩ : Quantity Energy) =
+      (1 / 2 + HarmonicOscillatorEnsemble.meanOccupation (m.β * m.e))
+        • (⟨m.e⟩ : Quantity Energy) := by
+  rw [m.meanEnergy_eq]
+  chemlib_units
+
+/-- Unit conversion for `harmonicMeanQuantity`. -/
+@[chemlib_simp] theorem toUnits_harmonicMeanQuantity (u : UnitScale)
+    (m : HarmonicCanonical) :
+    toUnits u (⟨CanonicalEnsemble.meanEnergy m⟩ : Quantity Energy) =
+      (1 / 2 + HarmonicOscillatorEnsemble.meanOccupation (m.β * m.e))
+        * toUnits u (⟨m.e⟩ : Quantity Energy) := by
+  rw [harmonicMeanQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.CanonicalSystem

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.CanonicalSystem
@@ -387,4 +389,26 @@ theorem ising_partitionZ_trace (m : IsingCanonical) :
   partition_trace m.β m.J m.h m.n
 
 end
+end Chemlib.StatisticalMechanics.IsingChain
+
+namespace Chemlib.StatisticalMechanics.IsingChain
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Free energy per site from the leading eigenvalue. -/
+@[chemlib_thermo_simp] theorem chainFreeEnergyQuantity
+    (q : Quantity Energy) (J h : ℝ) :
+    (⟨freeEnergy q.value⁻¹ J h⟩ : Quantity Energy) =
+      (-Real.log (plus q.value⁻¹ J h)) • q := by
+  rw [freeEnergy, inv_inv]
+  chemlib_units
+
+/-- Unit conversion for `chainFreeEnergyQuantity`. -/
+@[chemlib_simp] theorem toUnits_chainFreeEnergyQuantity (u : UnitScale)
+    (q : Quantity Energy) (J h : ℝ) :
+    toUnits u (⟨freeEnergy q.value⁻¹ J h⟩ : Quantity Energy) =
+      (-Real.log (plus q.value⁻¹ J h)) * toUnits u q := by
+  rw [chainFreeEnergyQuantity, toUnits_smul]
+
 end Chemlib.StatisticalMechanics.IsingChain

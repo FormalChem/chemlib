@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -225,5 +227,27 @@ theorem singleModeHeatCapacity_tendsto_zero :
       ← neg_sub (exp (-x)) 1, neg_sq]
 
 end
+
+end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+
+namespace Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Mode energy including the zero-point contribution. -/
+@[chemlib_thermo_simp] theorem modeEnergyQuantity
+    (e : Quantity Energy) (he : 0 < e.value) {β : ℝ} (hβ : 0 < β) :
+    (⟨zpeMeanEnergy e.value β⟩ : Quantity Energy) =
+      (1 / 2 + meanOccupation (β * e.value)) • e := by
+  rw [zpeMeanEnergy_eq he hβ]
+  chemlib_units
+
+/-- Unit conversion for `modeEnergyQuantity`. -/
+@[chemlib_simp] theorem toUnits_modeEnergyQuantity (u : UnitScale)
+    (e : Quantity Energy) (he : 0 < e.value) {β : ℝ} (hβ : 0 < β) :
+    toUnits u (⟨zpeMeanEnergy e.value β⟩ : Quantity Energy) =
+      (1 / 2 + meanOccupation (β * e.value)) * toUnits u e := by
+  rw [modeEnergyQuantity e he hβ, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble

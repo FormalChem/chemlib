@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.EinsteinSolid
 public import Mathlib.Analysis.Calculus.DSlope
@@ -506,5 +508,27 @@ theorem heatCapacity_cubic_law :
     ring
 
 end
+
+end Chemlib.StatisticalMechanics.DebyeModel
+
+namespace Chemlib.StatisticalMechanics.DebyeModel
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- The characteristic temperature converts the cutoff or oscillator quantum to kelvin. -/
+@[chemlib_thermo_simp] theorem debyeTemperatureQuantity (m : ModelAssumptions) :
+    (⟨debyeTemperature m⟩ : Quantity (base .temperature)) =
+      Quantity.cast (by dim_eq)
+        ((⟨m.hbar * cutoff m⟩ : Quantity Energy) / boltzmannQuantity m.toBoltzmannConstant) := by
+  unfold debyeTemperature boltzmannQuantity
+  chemlib_units
+
+/-- The characteristic temperature is the ratio of energy and entropy readings. -/
+@[chemlib_simp] theorem toUnits_debyeTemperature (u : UnitScale) (m : ModelAssumptions) :
+    toUnits u (⟨debyeTemperature m⟩ : Quantity (base .temperature)) =
+      toUnits u (⟨m.hbar * cutoff m⟩ : Quantity Energy) /
+        toUnits u (boltzmannQuantity m.toBoltzmannConstant) := by
+  rw [debyeTemperatureQuantity, toUnits_cast, toUnits_div]
 
 end Chemlib.StatisticalMechanics.DebyeModel

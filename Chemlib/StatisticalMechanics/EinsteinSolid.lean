@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -256,5 +258,27 @@ theorem heatCapacity_tendsto_zero :
     mul_assoc]
 
 end
+
+end Chemlib.StatisticalMechanics.EinsteinSolid
+
+namespace Chemlib.StatisticalMechanics.EinsteinSolid
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- The characteristic temperature converts the cutoff or oscillator quantum to kelvin. -/
+@[chemlib_thermo_simp] theorem einsteinTemperatureQuantity (m : ModelAssumptions) :
+    (⟨theta m⟩ : Quantity (base .temperature)) =
+      Quantity.cast (by dim_eq)
+        ((⟨quantum m⟩ : Quantity Energy) / boltzmannQuantity m.toBoltzmannConstant) := by
+  unfold theta boltzmannQuantity
+  chemlib_units
+
+/-- The characteristic temperature is the ratio of energy and entropy readings. -/
+@[chemlib_simp] theorem toUnits_einsteinTemperature (u : UnitScale) (m : ModelAssumptions) :
+    toUnits u (⟨theta m⟩ : Quantity (base .temperature)) =
+      toUnits u (⟨quantum m⟩ : Quantity Energy) /
+        toUnits u (boltzmannQuantity m.toBoltzmannConstant) := by
+  rw [einsteinTemperatureQuantity, toUnits_cast, toUnits_div]
 
 end Chemlib.StatisticalMechanics.EinsteinSolid

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -645,5 +647,29 @@ theorem binary_heat_capacity {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
 end Binary
 
 end
+
+end Chemlib.StatisticalMechanics.EnsembleEquivalence
+
+namespace Chemlib.StatisticalMechanics.EnsembleEquivalence
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Helmholtz energy at thermal energy q. -/
+@[chemlib_thermo_simp] theorem helmholtzQuantity
+    {A : Type*} [Fintype A] (H : A → ℝ)
+    (q : Quantity Energy) :
+    (⟨freeEnergy H q.value⁻¹⟩ : Quantity Energy) =
+      (-Real.log (partition H q.value⁻¹)) • q := by
+  simp only [freeEnergy, div_inv_eq_mul]
+  chemlib_units
+
+/-- Unit conversion for `helmholtzQuantity`. -/
+@[chemlib_simp] theorem toUnits_helmholtzQuantity (u : UnitScale)
+    {A : Type*} [Fintype A] (H : A → ℝ)
+    (q : Quantity Energy) :
+    toUnits u (⟨freeEnergy H q.value⁻¹⟩ : Quantity Energy) =
+      (-Real.log (partition H q.value⁻¹)) * toUnits u q := by
+  rw [helmholtzQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.EnsembleEquivalence
