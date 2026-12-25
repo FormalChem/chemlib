@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Tactic.Convert
@@ -249,5 +250,37 @@ theorem ground_state_order_counterexample :
   norm_num [barrier]
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Combined first-order frequency of dissociation and ligand capture. -/
+noncomputable def observedFrequency
+    (d : Quantity Frequency) (a : Quantity (Frequency - Concentration))
+    (y : Quantity Concentration) :
+    Quantity Frequency :=
+  d + Quantity.cast (by dim_eq) (a * y)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem observedFrequency_value
+    (d : Quantity Frequency) (a : Quantity (Frequency - Concentration))
+    (y : Quantity Concentration) :
+    (observedFrequency d a y).value =
+      d.value + a.value * y.value := by
+  unfold observedFrequency
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem observedFrequency_toUnits (u : UnitScale)
+    (d : Quantity Frequency) (a : Quantity (Frequency - Concentration))
+    (y : Quantity Concentration) :
+    toUnits u (observedFrequency d a y) =
+      toUnits u d + toUnits u a * toUnits u y := by
+  simp only [observedFrequency, toUnits_cast, toUnits_mul, toUnits_add]
+
+/-- For positive complex concentration the channel sum gives the observed frequency. -/
+theorem observedFrequency_eq (d : Quantity Frequency) (a : Quantity (Frequency - Concentration))
+    (c y : Quantity Concentration) (hc : 0 < c.value) :
+    (observedFrequency d a y).value = observed d.value a.value c.value y.value := by
+  rw [observedFrequency_value, observed_affine hc]
 
 end Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms

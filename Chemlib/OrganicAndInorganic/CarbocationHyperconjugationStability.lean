@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Electrochemistry.Marcus
 public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.Tactic.FieldSimp
@@ -278,5 +279,28 @@ theorem rearrangement_crossing {ref gap beta induction k qR qP : ℝ}
   exact ⟨h, cross, (crossing_distance_order hk cross).1.mpr h⟩
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Signed second-order donor energy shift per mole. -/
+noncomputable def orbitalShift
+    (g coupling : Quantity MolarEnergy) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (coupling * ((-1 : ℝ) • coupling / g))
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem orbitalShift_value
+    (g coupling : Quantity MolarEnergy) :
+    (orbitalShift g coupling).value =
+      secondOrderShift g.value coupling.value := by
+  unfold orbitalShift secondOrderShift
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem orbitalShift_toUnits (u : UnitScale)
+    (g coupling : Quantity MolarEnergy) :
+    toUnits u (orbitalShift g coupling) =
+      toUnits u coupling * (-1 * toUnits u coupling / toUnits u g) := by
+  simp only [orbitalShift, toUnits_cast, toUnits_mul, toUnits_div, toUnits_smul]
 
 end Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.Premises
 public import Chemlib.PolymerAndSoftMatter.StokesEinstein
 public import Mathlib.Analysis.Calculus.SmoothSeries
@@ -384,5 +386,35 @@ theorem numberProfile_eq_half_iff (c₀ : Chemlib.Foundations.Premises.PositiveC
   (halfTime_characterization hK c₀.c_pos ht).2
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+open Chemlib.Foundations.DimensionalChemistry
+
+/-- Diffusion-limited volume swept per unit time by an absorbing sphere. -/
+noncomputable def collisionKernel
+    (D : Quantity Diffusivity) (r : Quantity Length) :
+    Quantity (Volume - base .time) :=
+  Quantity.cast (by dim_eq) ((4 * Real.pi : ℝ) • D * r)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem collisionKernel_value
+    (D : Quantity Diffusivity) (r : Quantity Length) :
+    (collisionKernel D r).value =
+      4 * Real.pi * D.value * r.value := by
+  unfold collisionKernel
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem collisionKernel_toUnits (u : UnitScale)
+    (D : Quantity Diffusivity) (r : Quantity Length) :
+    toUnits u (collisionKernel D r) =
+      4 * Real.pi * toUnits u D * toUnits u r := by
+  simp only [collisionKernel, toUnits_cast, toUnits_mul, toUnits_smul]
+
+/-- The absorbing boundary calculation gives this kernel for a positive radius. -/
+theorem collisionKernel_eq (D : Quantity Diffusivity) (r : Quantity Length) (hr : 0 < r.value) :
+    (collisionKernel D r).value = absorbingKernel D.value r.value := by
+  rw [collisionKernel_value, absorbingKernel_eq hr]
 
 end Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation

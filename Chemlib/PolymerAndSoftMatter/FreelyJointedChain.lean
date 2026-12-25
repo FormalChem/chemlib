@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
@@ -348,4 +349,31 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 attribute [chemlib_simp] bond_squaredLength endpoint_mean_square
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Root mean square end-to-end distance for independent links. -/
+noncomputable def rmsLength (n : ℕ)
+    (bondLength : Quantity (base .length)) : Quantity (base .length) :=
+  Quantity.cast (by dim_eq) ((⟨Real.sqrt n⟩ : Quantity Dimensionless) * bondLength)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem rmsLength_value (n : ℕ)
+    (bondLength : Quantity (base .length)) :
+    (rmsLength n bondLength).value = (Real.sqrt n) * bondLength.value := by
+  simp only [rmsLength, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem rmsLength_toUnits (u : UnitScale) (n : ℕ)
+    (bondLength : Quantity (base .length)) :
+    toUnits u (rmsLength n bondLength) =
+      (Real.sqrt n) * toUnits u bondLength := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [rmsLength_value]
+  chemlib_units
+
+/-- Agreement with the path average for a nonnegative link length. -/
+theorem rmsLength_eq (n : ℕ) (b : Quantity (base .length)) (hb : 0 ≤ b.value) :
+    (rmsLength n b).value = rms n b.value := by
+  rw [rmsLength_value, rms_eq n hb]
+
 end Chemlib.PolymerAndSoftMatter.FreelyJointedChain

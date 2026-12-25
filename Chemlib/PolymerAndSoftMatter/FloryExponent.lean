@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 public import Mathlib.Analysis.Convex.Deriv
@@ -303,5 +304,27 @@ theorem thermalEnergy_ofTemperature (k : BoltzmannConstant) (t : PositiveTempera
     (ModelAssumptions.ofTemperature k t hb hv).thermalEnergy = k.kB * t.T := rfl
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Three-dimensional Flory radius from the ideal coil size and swelling ratio. -/
+noncomputable def swollenRadius (model : ModelAssumptions) (n : ℝ)
+    (ideal : Quantity (base .length)) : Quantity (base .length) :=
+  Quantity.cast (by dim_eq) ((⟨swellingRatio model n⟩ : Quantity Dimensionless) * ideal)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem swollenRadius_value (model : ModelAssumptions) (n : ℝ)
+    (ideal : Quantity (base .length)) :
+    (swollenRadius model n ideal).value = (swellingRatio model n) * ideal.value := by
+  simp only [swollenRadius, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem swollenRadius_toUnits (u : UnitScale) (model : ModelAssumptions) (n : ℝ)
+    (ideal : Quantity (base .length)) :
+    toUnits u (swollenRadius model n ideal) =
+      (swellingRatio model n) * toUnits u ideal := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [swollenRadius_value]
+  chemlib_units
 
 end Chemlib.PolymerAndSoftMatter.FloryExponent

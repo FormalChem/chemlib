@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.StatisticalMechanics.GrandCanonical
@@ -528,5 +529,27 @@ theorem AdairIsotherm.hill_at_half (m : AdairIsotherm) {a : ℝ} (ha : 0 < a)
   halfSaturation_hillCoefficient m.valid ha h
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Occupied site concentration for Adair weights at ligand activity `x`. -/
+noncomputable def occupiedSites (n : ℕ) (β : ℕ → ℝ) (x : ℝ)
+    (sites : Quantity Concentration) : Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨fractionalOccupancy n β x⟩ : Quantity Dimensionless) * sites)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem occupiedSites_value (n : ℕ) (β : ℕ → ℝ) (x : ℝ)
+    (sites : Quantity Concentration) :
+    (occupiedSites n β x sites).value = (fractionalOccupancy n β x) * sites.value := by
+  simp only [occupiedSites, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem occupiedSites_toUnits (u : UnitScale) (n : ℕ) (β : ℕ → ℝ) (x : ℝ)
+    (sites : Quantity Concentration) :
+    toUnits u (occupiedSites n β x sites) =
+      (fractionalOccupancy n β x) * toUnits u sites := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [occupiedSites_value]
+  chemlib_units
 
 end Chemlib.Biochemistry.ProteinLigandBindingAdair

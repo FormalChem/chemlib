@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.StatisticalMechanics.GrandCanonical
@@ -460,6 +461,42 @@ theorem adjacentPair_odds (t : PositiveTemperature) {k : ℕ} (hk : Occupied M k
     (hl : Occupied M (k + 1)) (v : ℝ) {a : ℝ} (ha : 0 ≤ a) :
     occupancyOdds (adjacentPair M t hk hl v) a = association M k (k + 1) v * a :=
   LangmuirSite.occupancyOdds_eq ⟨_, div_pos (sector_pos M hl v) (sector_pos M hk v)⟩ ha
+
+end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+section
+
+variable {ι : Type*} [Fintype ι]
+
+/-- Molar linkage free energy for a transition between occupancy sectors. -/
+noncomputable def linkageEnergy (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+    (RT : Quantity MolarEnergy) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((⟨-Real.log (association m k l v)⟩ : Quantity Dimensionless) * RT)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem linkageEnergy_value (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+    (RT : Quantity MolarEnergy) :
+    (linkageEnergy m k l v RT).value = (-Real.log (association m k l v)) * RT.value := by
+  simp only [linkageEnergy, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem linkageEnergy_toUnits (u : UnitScale)
+    (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+    (RT : Quantity MolarEnergy) :
+    toUnits u (linkageEnergy m k l v RT) =
+      (-Real.log (association m k l v)) * toUnits u RT := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [linkageEnergy_value]
+  chemlib_units
+
+/-- Recover the original linkage potential at the supplied thermal energy. -/
+theorem linkageEnergy_eq (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+    (RT : Quantity MolarEnergy) :
+    (linkageEnergy m k l v RT).value = linkageFreeEnergy m k l RT.value v := by
+  rw [linkageEnergy_value, linkageFreeEnergy]
+  chemlib_thermo
 
 end
 

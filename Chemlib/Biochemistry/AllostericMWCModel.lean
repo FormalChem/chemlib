@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.Biochemistry.ProteinLigandBindingAdair
@@ -450,4 +451,26 @@ theorem MWCIsotherm.half_iff (m : MWCIsotherm) {a : ℝ} (ha : 0 ≤ a) :
   rw [IsHalfCoverage, m.coverage_eq, half_saturation_iff m.k m.c_nonneg m.L_nonneg ha]
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Concentration of occupied MWC sites at reduced ligand activity `a`. -/
+noncomputable def boundSites (n : ℕ) (c L a : ℝ)
+    (sites : Quantity Concentration) : Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨saturation n c L a⟩ : Quantity Dimensionless) * sites)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem boundSites_value (n : ℕ) (c L a : ℝ)
+    (sites : Quantity Concentration) :
+    (boundSites n c L a sites).value = (saturation n c L a) * sites.value := by
+  simp only [boundSites, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem boundSites_toUnits (u : UnitScale) (n : ℕ) (c L a : ℝ)
+    (sites : Quantity Concentration) :
+    toUnits u (boundSites n c L a sites) =
+      (saturation n c L a) * toUnits u sites := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [boundSites_value]
+  chemlib_units
+
 end Chemlib.Biochemistry.AllostericMWCModel

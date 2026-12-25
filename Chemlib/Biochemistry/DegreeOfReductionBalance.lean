@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.FinCases
@@ -258,5 +259,27 @@ theorem maximum_product_yield (j : I) (hs : 0 ≤ gamma s)
       (biomass_yield_le hv j hg hx)
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Electron equivalents carried by an amount of organic substrate. -/
+noncomputable def electronEquivalents (x : Organic)
+    (substrate : Quantity (base .amount)) : Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨gamma x⟩ : Quantity Dimensionless) * substrate)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem electronEquivalents_value (x : Organic)
+    (substrate : Quantity (base .amount)) :
+    (electronEquivalents x substrate).value = (gamma x) * substrate.value := by
+  simp only [electronEquivalents, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem electronEquivalents_toUnits (u : UnitScale) (x : Organic)
+    (substrate : Quantity (base .amount)) :
+    toUnits u (electronEquivalents x substrate) =
+      (gamma x) * toUnits u substrate := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [electronEquivalents_value]
+  chemlib_units
 
 end Chemlib.Biochemistry.DegreeOfReductionBalance

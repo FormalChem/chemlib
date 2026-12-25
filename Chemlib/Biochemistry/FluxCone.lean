@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Meta.StoichTactics
+public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.Geometry.Convex.Cone.Basic
 public import Mathlib.Order.Minimal
@@ -247,4 +249,41 @@ theorem trivialReversiblePair_not_originalEFM (A : Matrix ι (I ⊕ R) ℝ)
 
 end Reversible
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+section
+
+open Chemlib.Foundations
+variable {I R : Type*}
+
+/-- Net rate of a split reaction in a common flux basis. -/
+noncomputable def netRate (w : (I ⊕ R) ⊕ R → ℝ) (i : I ⊕ R)
+    (refRate : Quantity ReactionRate) : Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) ((⟨netFlux w i⟩ : Quantity Dimensionless) * refRate)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem netRate_value (w : (I ⊕ R) ⊕ R → ℝ) (i : I ⊕ R)
+    (refRate : Quantity ReactionRate) :
+    (netRate w i refRate).value = (netFlux w i) * refRate.value := by
+  simp only [netRate, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem netRate_toUnits (u : UnitScale) (w : (I ⊕ R) ⊕ R → ℝ) (i : I ⊕ R)
+    (refRate : Quantity ReactionRate) :
+    toUnits u (netRate w i refRate) =
+      (netFlux w i) * toUnits u refRate := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [netRate_value]
+  chemlib_units
+
+/-- A flux in the integer system's cone produces no net species change. -/
+theorem cone_change_zero {M : Type*} [Fintype R] [StoichiometricSystem M I R]
+    (m : M) (v : R → ℝ)
+    (hv : v ∈ fluxCone (Stoichiometry.castReal (StoichiometricSystem.ν m))) :
+    StoichiometricSystem.change m v = 0 := by
+  rw [StoichiometricSystem.balance]
+  exact (mem_fluxCone.mp hv).2
+
+end
+
 end Chemlib.Biochemistry.FluxCone

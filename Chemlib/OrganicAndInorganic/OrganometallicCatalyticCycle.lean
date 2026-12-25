@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.ZMod.Defs
@@ -333,4 +334,33 @@ omit [NeZero n] in
   exact mul_div_cancel_left₀ _ (mul_pos state.R_pos state.T_pos).ne'
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Cycle flux normalized by the total catalyst concentration. -/
+noncomputable def turnoverFrequency
+    (cycleFlux : Quantity ReactionRate) (catalyst : Quantity Concentration) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq) (cycleFlux / catalyst)
+
+/-- SI coordinate of the predicted quantity. -/
+@[chemlib_simp] theorem turnoverFrequency_value
+    (cycleFlux : Quantity ReactionRate) (catalyst : Quantity Concentration) :
+    (turnoverFrequency cycleFlux catalyst).value =
+      cycleFlux.value / catalyst.value := by
+  unfold turnoverFrequency
+  chemlib_units
+
+/-- The same relation holds in any coherent system of units. -/
+@[chemlib_simp] theorem turnoverFrequency_toUnits (u : UnitScale)
+    (cycleFlux : Quantity ReactionRate) (catalyst : Quantity Concentration) :
+    toUnits u (turnoverFrequency cycleFlux catalyst) =
+      toUnits u cycleFlux / toUnits u catalyst := by
+  simp only [turnoverFrequency, toUnits_cast, toUnits_div]
+
+/-- The concentration profile gives the same turnover at the reference edge. -/
+theorem turnoverFrequency_eq {n : ℕ} [NeZero n] (f b x : Profile n) :
+    (turnoverFrequency ⟨flux f b x 0⟩ ⟨total x⟩).value = turnover f b x := by
+  rw [turnoverFrequency_value]
+  rfl
+
 end Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle

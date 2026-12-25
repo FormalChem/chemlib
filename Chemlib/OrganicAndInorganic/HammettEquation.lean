@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Tactic.FieldSimp
@@ -234,5 +235,27 @@ theorem log10_eyringRatio (s : ThermalState) (b : BoltzmannConstant) (p : Planck
   rw [eyringRatio_eq_rateRatio s b p hG, hammett_relation]
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- First-order rate after substituent correction relative to the parent. -/
+noncomputable def substitutedRate (ρ σ : ℝ)
+    (parent : Quantity Frequency) : Quantity Frequency :=
+  Quantity.cast (by dim_eq) ((⟨rateRatio ρ σ⟩ : Quantity Dimensionless) * parent)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem substitutedRate_value (ρ σ : ℝ)
+    (parent : Quantity Frequency) :
+    (substitutedRate ρ σ parent).value = (rateRatio ρ σ) * parent.value := by
+  simp only [substitutedRate, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem substitutedRate_toUnits (u : UnitScale) (ρ σ : ℝ)
+    (parent : Quantity Frequency) :
+    toUnits u (substitutedRate ρ σ parent) =
+      (rateRatio ρ σ) * toUnits u parent := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [substitutedRate_value]
+  chemlib_units
 
 end Chemlib.OrganicAndInorganic.HammettEquation

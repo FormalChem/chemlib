@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -303,4 +304,32 @@ theorem discrete_radius_endpoint_ratio_tendsto {b : ℝ} (hb : 0 < b) :
 end Discrete
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Gaussian gyration radius after multiplying the segment count by `c ≥ 0`. -/
+noncomputable def rescaledRadius (c : ℝ)
+    (radius : Quantity (base .length)) : Quantity (base .length) :=
+  Quantity.cast (by dim_eq) ((⟨Real.sqrt c⟩ : Quantity Dimensionless) * radius)
+
+/-- Recover the scalar prediction in coherent SI coordinates. -/
+@[chemlib_simp] theorem rescaledRadius_value (c : ℝ)
+    (radius : Quantity (base .length)) :
+    (rescaledRadius c radius).value = (Real.sqrt c) * radius.value := by
+  simp only [rescaledRadius, Quantity.cast_value, Quantity.mul_value]
+
+/-- Changing the unit system preserves the model's dimensionless multiplier. -/
+@[chemlib_simp] theorem rescaledRadius_toUnits (u : UnitScale) (c : ℝ)
+    (radius : Quantity (base .length)) :
+    toUnits u (rescaledRadius c radius) =
+      (Real.sqrt c) * toUnits u radius := by
+  unfold Chemlib.Foundations.UnitSystems.toUnits
+  rw [rescaledRadius_value]
+  chemlib_units
+
+/-- A rescaled Gaussian radius agrees with the discrete segment-count law. -/
+theorem rescaledRadius_eq {n c : ℝ} (hn : 0 < n) (hc : 0 ≤ c)
+    (b : Quantity (base .length)) :
+    (rescaledRadius c ⟨gaussianRadius n b.value⟩).value = gaussianRadius (c * n) b.value := by
+  rw [rescaledRadius_value, gaussianRadius_scale hn hc]
+
 end Chemlib.PolymerAndSoftMatter.RadiusOfGyration
