@@ -5,6 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.PhaseClass
+
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
 public import Chemlib.Thermodynamics.HeatCapacityRelations
 
@@ -632,6 +636,42 @@ theorem quadratic_helmholtz_example :
       _ = 2 := by rw [hγ, ha]; norm_num [x]
 
 end QuadraticExample
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations Chemlib.Thermodynamics
+
+/-- Volumetric expansion coefficient at fixed bulk modulus. -/
+def volumeExpansion (γ : ℝ) (B : Quantity Pressure) (V : Quantity Volume)
+    (C : Quantity Entropy) :
+    Quantity (-base .temperature) :=
+  Quantity.cast (by dim_eq)
+    (γ • C / (B * V))
+
+@[chemlib_simp] theorem volumeExpansion_value
+    (γ : ℝ) (B : Quantity Pressure) (V : Quantity Volume)
+    (C : Quantity Entropy) :
+    (volumeExpansion γ B V C).value =
+      volumetric γ B.value V.value C.value := by
+  unfold volumeExpansion
+  unfold volumetric
+  chemlib_units
+
+@[chemlib_simp] theorem volumeExpansion_toUnits
+    (u : UnitScale) (γ : ℝ) (B : Quantity Pressure) (V : Quantity Volume)
+    (C : Quantity Entropy) :
+    toUnits u (volumeExpansion γ B V C) =
+      γ * toUnits u C / (toUnits u B * toUnits u V) := by
+  simp only [volumeExpansion, toUnits_cast, toUnits_smul, toUnits_div, toUnits_mul]
+
+/-- Molar phase data give the same coefficient when the modulus is expressed in pascals. -/
+def phaseExpansion {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S]
+    (p : P) (γ : ℝ) (B : Quantity Pressure) : Quantity (-base .temperature) :=
+  ⟨volumetric γ B.value (ThermodynamicPhase.molarVolume p)
+    (ThermodynamicPhase.heatCapacityV p)⟩
 
 end
 

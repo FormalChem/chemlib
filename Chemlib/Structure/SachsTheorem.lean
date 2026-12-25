@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.SachsTheoremCore
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -410,6 +411,40 @@ theorem coulson_integral_sachsPolynomial :
   rw [(hs.map Complex.ofRealHom).eval_derivative_div_eval_of_ne_zero hn, hroots]
   apply congrArg (fun w : ℂ => ((Fintype.card V : ℂ) - w).re)
   simp [Multiset.map_map, Finset.mul_sum, div_eq_mul_inv]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Half-filled π stabilization in units of the hopping magnitude. -/
+def huckelStabilization {X : Type*} [Fintype X] [DecidableEq X]
+    (g : SimpleGraph X) [DecidableRel g.Adj]
+    (β : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(piEnergy g)⟩ : Quantity Dimensionless) * β)
+
+@[chemlib_simp] theorem huckelStabilization_value
+    {X : Type*} [Fintype X] [DecidableEq X]
+    (g : SimpleGraph X) [DecidableRel g.Adj]
+    (β : Quantity Energy) :
+    (huckelStabilization g β).value =
+      (piEnergy g) * β.value := by
+  unfold huckelStabilization
+  chemlib_units
+
+@[chemlib_simp] theorem huckelStabilization_toUnits
+    (u : UnitScale) {X : Type*} [Fintype X] [DecidableEq X]
+    (g : SimpleGraph X) [DecidableRel g.Adj]
+    (β : Quantity Energy) :
+    toUnits u (huckelStabilization g β) =
+      (piEnergy g) * toUnits u β := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [huckelStabilization_value, Quantity.smul_value]
 
 end
 

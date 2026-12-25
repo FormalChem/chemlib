@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.MaterialsAndSolidState.DulongPetitCore
 public import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -684,6 +685,37 @@ theorem einsteinHeatCapacity_lt_classical (b : BoltzmannConstant) (t : PositiveT
     {m θ : ℝ} (hm : 0 < m) (hθ : 0 < θ) :
     einsteinHeatCapacity m b.kB θ t.T < m * b.kB :=
   mul_lt_mul_of_pos_left (modeHeatCapacity_lt_classical b.kB_pos hθ t.T_pos) hm
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Einstein heat capacity for n independent modes at reduced inverse temperature x. -/
+def crystalCapacity (n x : ℝ)
+    (k : Quantity Entropy) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(n * einsteinFactor x)⟩ : Quantity Dimensionless) * k)
+
+@[chemlib_simp] theorem crystalCapacity_value
+    (n x : ℝ)
+    (k : Quantity Entropy) :
+    (crystalCapacity n x k).value =
+      (n * einsteinFactor x) * k.value := by
+  unfold crystalCapacity
+  chemlib_units
+
+@[chemlib_simp] theorem crystalCapacity_toUnits
+    (u : UnitScale) (n x : ℝ)
+    (k : Quantity Entropy) :
+    toUnits u (crystalCapacity n x k) =
+      (n * einsteinFactor x) * toUnits u k := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [crystalCapacity_value, Quantity.smul_value]
 
 end
 

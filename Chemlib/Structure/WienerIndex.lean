@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Data.Nat.Dist
@@ -442,6 +443,37 @@ theorem star_le_tree_le_path (G : SimpleGraph V) (h : G.IsTree) (r : V) :
     wienerIndex G ≤ wienerIndex (pathGraph (Fintype.card V)) := by
   rw [wienerIndex_star, wienerIndex_path]
   exact tree_bounds G h
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Unordered pair distance sum for a connected graph with uniform bond length. -/
+def totalPathLength {X : Type*} [Fintype X] (g : SimpleGraph X)
+    (bond : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(wienerIndex g : ℝ)⟩ : Quantity Dimensionless) * bond)
+
+@[chemlib_simp] theorem totalPathLength_value
+    {X : Type*} [Fintype X] (g : SimpleGraph X)
+    (bond : Quantity (base .length)) :
+    (totalPathLength g bond).value =
+      (wienerIndex g : ℝ) * bond.value := by
+  unfold totalPathLength
+  chemlib_units
+
+@[chemlib_simp] theorem totalPathLength_toUnits
+    (u : UnitScale) {X : Type*} [Fintype X] (g : SimpleGraph X)
+    (bond : Quantity (base .length)) :
+    toUnits u (totalPathLength g bond) =
+      (wienerIndex g : ℝ) * toUnits u bond := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [totalPathLength_value, Quantity.smul_value]
 
 end
 

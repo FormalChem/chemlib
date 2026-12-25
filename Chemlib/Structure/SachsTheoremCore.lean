@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.AdjacencySpectrum
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -626,6 +627,40 @@ theorem forest_det_neg_eq_perfect_matchings (ha : G.IsAcyclic) {j : ℕ}
   simpa [hn] using forest_coeff_even G ha j hn.ge
 
 end Decomposition
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Total binding over all j-dimer placements with independent equal bonds. -/
+def matchingBinding {Z : Type*} [Fintype Z] [DecidableEq Z]
+    (g : SimpleGraph Z) [DecidableRel g.Adj] (j : ℕ)
+    (bond : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨((matchingCount g j : ℝ) * j)⟩ : Quantity Dimensionless) * bond)
+
+@[chemlib_simp] theorem matchingBinding_value
+    {Z : Type*} [Fintype Z] [DecidableEq Z]
+    (g : SimpleGraph Z) [DecidableRel g.Adj] (j : ℕ)
+    (bond : Quantity Energy) :
+    (matchingBinding g j bond).value =
+      ((matchingCount g j : ℝ) * j) * bond.value := by
+  unfold matchingBinding
+  chemlib_units
+
+@[chemlib_simp] theorem matchingBinding_toUnits
+    (u : UnitScale) {Z : Type*} [Fintype Z] [DecidableEq Z]
+    (g : SimpleGraph Z) [DecidableRel g.Adj] (j : ℕ)
+    (bond : Quantity Energy) :
+    toUnits u (matchingBinding g j bond) =
+      ((matchingCount g j : ℝ) * j) * toUnits u bond := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [matchingBinding_value, Quantity.smul_value]
 
 end
 

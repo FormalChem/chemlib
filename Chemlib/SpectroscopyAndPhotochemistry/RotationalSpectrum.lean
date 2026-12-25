@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.CanonicalSystem
@@ -505,6 +507,37 @@ theorem rotor_freeEnergy (B : ℝ) (k : BoltzmannConstant) (t : PositiveTemperat
   rw [CanonicalEnsemble.freeEnergy_eq, rotor_partitionZ]
   change -(1 / (1 / (k.kB * t.T))) * _ = _
   rw [one_div_one_div]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Rigid rotor line energy for rotational constant B and lower level J. -/
+def lineEnergy (J : ℕ)
+    (B : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(linePosition 1 J)⟩ : Quantity Dimensionless) * B)
+
+@[chemlib_simp] theorem lineEnergy_value
+    (J : ℕ)
+    (B : Quantity Energy) :
+    (lineEnergy J B).value =
+      (linePosition 1 J) * B.value := by
+  unfold lineEnergy
+  chemlib_units
+
+@[chemlib_simp] theorem lineEnergy_toUnits
+    (u : UnitScale) (J : ℕ)
+    (B : Quantity Energy) :
+    toUnits u (lineEnergy J B) =
+      (linePosition 1 J) * toUnits u B := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [lineEnergy_value, Quantity.smul_value]
 
 end
 

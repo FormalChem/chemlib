@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
@@ -324,5 +326,34 @@ theorem groundRotor_witness :
     have hq := groundRotor_quadratic zero_lt_one j
     norm_num at hq ⊢
     exact hq⟩
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Quadratic Stark work for an induced dipole in a uniform field. -/
+def polarizationWork (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
+    (F : Quantity (ElectricPotential - base .length)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((-1 / 2 : ℝ) • (α * F * F))
+
+@[chemlib_simp] theorem polarizationWork_value
+    (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
+    (F : Quantity (ElectricPotential - base .length)) :
+    (polarizationWork α F).value =
+      inducedWork α.value F.value := by
+  unfold polarizationWork
+  rw [inducedWork_quadratic]
+  chemlib_units
+
+@[chemlib_simp] theorem polarizationWork_toUnits
+    (u : UnitScale) (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
+    (F : Quantity (ElectricPotential - base .length)) :
+    toUnits u (polarizationWork α F) =
+      (-1 / 2) * (toUnits u α * toUnits u F * toUnits u F) := by
+  simp only [polarizationWork, toUnits_cast, toUnits_smul, toUnits_mul]
+
+end
 
 end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.LegendreStability
@@ -384,5 +385,31 @@ theorem steadyRate_strictMonoOn_of_temperature
 theorem formationEnergy_criticalRadius {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     formationEnergy γ g (criticalRadius γ g) = barrier γ g :=
   (barrier_at_critical hγ hg).1
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Critical radius from surface tension and bulk driving energy density. -/
+def criticalSize (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq)
+    ((2 : ℝ) • γ / g)
+
+@[chemlib_simp] theorem criticalSize_value
+    (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
+    (criticalSize γ g).value =
+      criticalRadius γ.value g.value := by
+  unfold criticalSize
+  unfold criticalRadius
+  chemlib_units
+
+@[chemlib_simp] theorem criticalSize_toUnits
+    (u : UnitScale) (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
+    toUnits u (criticalSize γ g) =
+      2 * toUnits u γ / toUnits u g := by
+  simp only [criticalSize, toUnits_cast, toUnits_smul, toUnits_div]
+
+end
 
 end Chemlib.MaterialsAndSolidState.ClassicalNucleation

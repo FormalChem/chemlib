@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -436,4 +437,35 @@ theorem firstShell_non_neutral : ∑ v ∈ firstShell, naclCharge v ≠ 0 := by
 attribute [chemlib_simp] madelung_dilate madelung_orient
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Binding magnitude for an attractive cluster in nearest-neighbour energy units. -/
+def clusterBinding {j : ℕ} (c : Cluster j)
+    (pair : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(madelung c)⟩ : Quantity Dimensionless) * pair)
+
+@[chemlib_simp] theorem clusterBinding_value
+    {j : ℕ} (c : Cluster j)
+    (pair : Quantity Energy) :
+    (clusterBinding c pair).value =
+      (madelung c) * pair.value := by
+  unfold clusterBinding
+  chemlib_units
+
+@[chemlib_simp] theorem clusterBinding_toUnits
+    (u : UnitScale) {j : ℕ} (c : Cluster j)
+    (pair : Quantity Energy) :
+    toUnits u (clusterBinding c pair) =
+      (madelung c) * toUnits u pair := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [clusterBinding_value, Quantity.smul_value]
+
+end
+
 end Chemlib.MaterialsAndSolidState.MadelungLattice

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.MolecularGraph
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Combinatorics.SimpleGraph.Operations
@@ -666,6 +667,37 @@ theorem hydrogenCount_of_realization (G : SimpleGraph V) {d : V → ℕ}
     MolecularGraph.hydrogenCount G = 4 * (Fintype.card V : ℤ) - ∑ i, (d i : ℤ) := by
   subst d
   simp [MolecularGraph.hydrogenCount, degreeSequence, sum_sub_distrib, mul_comm]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Sum of lengths incident to one site for equal-length bonds. -/
+def incidentLength {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
+    (bond : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(degreeSequence g x : ℝ)⟩ : Quantity Dimensionless) * bond)
+
+@[chemlib_simp] theorem incidentLength_value
+    {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
+    (bond : Quantity (base .length)) :
+    (incidentLength g x bond).value =
+      (degreeSequence g x : ℝ) * bond.value := by
+  unfold incidentLength
+  chemlib_units
+
+@[chemlib_simp] theorem incidentLength_toUnits
+    (u : UnitScale) {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
+    (bond : Quantity (base .length)) :
+    toUnits u (incidentLength g x bond) =
+      (degreeSequence g x : ℝ) * toUnits u bond := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [incidentLength_value, Quantity.smul_value]
 
 end
 

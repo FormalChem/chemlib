@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -260,5 +262,30 @@ theorem model_exists : ∃ M : ModelAssumptions, fermiEnergy M = 1 ∧
   have hf : fermiEnergy M = 1 := by rw [fermiEnergy, hn]; norm_num [kinetic, M]
   refine ⟨M, hf, ?_⟩
   exact ((fermiEnergy_from_density M zero_le_one).mpr hf.symm).trans hn
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Parabolic energy at wave number k for kinetic coefficient ℏ²/(2m). -/
+def freeElectronEnergy (a : Quantity (Energy + Area)) (k : Quantity (-base .length)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    (a * k * k)
+
+@[chemlib_simp] theorem freeElectronEnergy_value
+    (a : Quantity (Energy + Area)) (k : Quantity (-base .length)) :
+    (freeElectronEnergy a k).value =
+      a.value * k.value ^ 2 := by
+  unfold freeElectronEnergy
+  chemlib_units
+
+@[chemlib_simp] theorem freeElectronEnergy_toUnits
+    (u : UnitScale) (a : Quantity (Energy + Area)) (k : Quantity (-base .length)) :
+    toUnits u (freeElectronEnergy a k) =
+      toUnits u a * toUnits u k * toUnits u k := by
+  simp only [freeElectronEnergy, toUnits_cast, toUnits_mul]
+
+end
 
 end Chemlib.MaterialsAndSolidState.SommerfeldGas

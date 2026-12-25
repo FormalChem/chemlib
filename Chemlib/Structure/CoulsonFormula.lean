@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.SachsTheorem
 public import Mathlib.RingTheory.Polynomial.Vieta
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -573,5 +575,36 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (pathGraph 2)) :=
     fun _ => by simp, ?_⟩⟩
   rw [ethylene_roots]
   simpa using Multiset.pair_comm (-1 : ℝ) 1
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Occupied orbital contribution for eigenvalue λ and hopping magnitude β. -/
+def orbitalBinding (lam : ℝ)
+    (β : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((⟨(occupation lam * lam)⟩ : Quantity Dimensionless) * β)
+
+@[chemlib_simp] theorem orbitalBinding_value
+    (lam : ℝ)
+    (β : Quantity Energy) :
+    (orbitalBinding lam β).value =
+      (occupation lam * lam) * β.value := by
+  unfold orbitalBinding
+  chemlib_units
+
+@[chemlib_simp] theorem orbitalBinding_toUnits
+    (u : UnitScale) (lam : ℝ)
+    (β : Quantity Energy) :
+    toUnits u (orbitalBinding lam β) =
+      (occupation lam * lam) * toUnits u β := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [orbitalBinding_value, Quantity.smul_value]
+
+end
 
 end Chemlib.Structure.CoulsonFormula

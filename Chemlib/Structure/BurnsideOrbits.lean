@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -278,6 +279,37 @@ theorem twoSitePatterns_antichain {p q : Fin 2 → Bool} (hp : p ∈ twoSitePatt
     · exact absurd h (by decide)
     · exact absurd h (by decide)
   · rfl
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Total mass for one equal-mass representative per distinct substitution pattern. -/
+def sampleMass (H : Type*) [Group H] (Y : Type*) [MulAction H Y] [Fintype Y]
+    (mass : Quantity (base .mass)) :
+    Quantity (base .mass) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(orbitCount H Y : ℝ)⟩ : Quantity Dimensionless) * mass)
+
+@[chemlib_simp] theorem sampleMass_value
+    (H : Type*) [Group H] (Y : Type*) [MulAction H Y] [Fintype Y]
+    (mass : Quantity (base .mass)) :
+    (sampleMass H Y mass).value =
+      (orbitCount H Y : ℝ) * mass.value := by
+  unfold sampleMass
+  chemlib_units
+
+@[chemlib_simp] theorem sampleMass_toUnits
+    (u : UnitScale) (H : Type*) [Group H] (Y : Type*) [MulAction H Y] [Fintype Y]
+    (mass : Quantity (base .mass)) :
+    toUnits u (sampleMass H Y mass) =
+      (orbitCount H Y : ℝ) * toUnits u mass := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [sampleMass_value, Quantity.smul_value]
 
 end
 

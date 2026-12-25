@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.StatisticalMechanics.Equipartition
@@ -256,6 +257,32 @@ theorem classicalMolarEnergy_at (b : BoltzmannConstant) (s : ThermalState)
     (hR : s.R = avogadroConstant.value * b.kB) :
     classicalMolarEnergy b.kB s.T = 3 * s.R * s.T := by
   rw [classicalMolarEnergy_eq b.kB_pos s.T_pos, hR, mul_assoc 3 avogadroConstant.value]
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Classical three-dimensional oscillator energy by equipartition. -/
+def oscillatorEnergy (k : BoltzmannConstant) (T : Quantity (base .temperature)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq)
+    ((3 : ℝ) • (boltzmannQuantity k * T))
+
+@[chemlib_simp] theorem oscillatorEnergy_value
+    (k : BoltzmannConstant) (T : Quantity (base .temperature)) :
+    (oscillatorEnergy k T).value =
+      3 * k.kB * T.value := by
+  unfold oscillatorEnergy
+  chemlib_units
+
+@[chemlib_simp] theorem oscillatorEnergy_toUnits
+    (u : UnitScale) (k : BoltzmannConstant) (T : Quantity (base .temperature)) :
+    toUnits u (oscillatorEnergy k T) =
+      3 * (toUnits u (boltzmannQuantity k) * toUnits u T) := by
+  simp only [oscillatorEnergy, toUnits_cast, toUnits_smul, toUnits_mul]
 
 end
 

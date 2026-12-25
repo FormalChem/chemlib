@@ -1,4 +1,6 @@
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.MaterialsAndSolidState.DulongPetit
@@ -328,5 +330,36 @@ theorem flux1D_downhill {M : Type*} [LinearTransportLaw M] (m : M)
     deriv c x * flux1D D c x ≤ 0 := by
   rw [flux1D, mul_neg, neg_nonpos, ← h, ← LinearTransportLaw.linear]
   exact LinearTransportLaw.dissipation_nonneg m _
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Slab flux from a reduced concentration drop and a molar flux scale. -/
+def slabCurrent {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
+    (fluxUnit : Quantity (base .amount - Area - base .time)) :
+    Quantity (base .amount - Area - base .time) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(LinearTransportLaw.J a drop)⟩ : Quantity Dimensionless) * fluxUnit)
+
+@[chemlib_simp] theorem slabCurrent_value
+    {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
+    (fluxUnit : Quantity (base .amount - Area - base .time)) :
+    (slabCurrent a drop fluxUnit).value =
+      (LinearTransportLaw.J a drop) * fluxUnit.value := by
+  unfold slabCurrent
+  chemlib_units
+
+@[chemlib_simp] theorem slabCurrent_toUnits
+    (u : UnitScale) {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
+    (fluxUnit : Quantity (base .amount - Area - base .time)) :
+    toUnits u (slabCurrent a drop fluxUnit) =
+      (LinearTransportLaw.J a drop) * toUnits u fluxUnit := by
+  rw [← toUnits_smul]
+  apply congrArg (toUnits u)
+  apply Quantity.value_injective
+  rw [slabCurrent_value, Quantity.smul_value]
+
+end
 
 end Chemlib.MaterialsAndSolidState.SolidStateDiffusion
