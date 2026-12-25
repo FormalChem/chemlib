@@ -17,7 +17,7 @@
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.27.1"
+rev = "v0.28.0"
 ```
 
 先用 `lake exe cache get` 获取预编译的 `mathlib` oleans。预编译的 `chemlib` 产物可通过
@@ -55,28 +55,38 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 
 | 指标 | 数值 |
 |---|---:|
-| Lean 4 模块 | `Chemlib/` 下 **377** 个（**355** 个非聚合模块 + **22** 个领域 `All.lean` 聚合入口）加根模块 `Chemlib.lean`，共 **378** 个已编译模块 |
-| 目录条目 | **343** 条 proved（**6,736** 条登记定理；另有 **5** 条已退役条目） |
-| 已审声明 | **6,748** 条（6,736 条目录定理 + 12 条共享 `Foundations.Premises` 声明） |
-| 语义审计结论 | **262** 条 `verified_faithful`（76.4%）、**81** 条 `verified_with_caveats`（23.6%）、**0** 条 `stale` |
-| 带见证的前提结构体 | **138** 个 |
+| Lean 4 模块 | `Chemlib/` 下 **421** 个（**399** 个非聚合模块 + **22** 个领域 `All.lean` 聚合入口）加根模块 `Chemlib.lean`，共 **422** 个已编译模块 |
+| 目录条目 | **386** 条 proved（**7,900** 条登记定理；另有 **5** 条已退役条目） |
+| 已审声明 | **7,912** 条（7,900 条目录定理 + 12 条共享 `Foundations.Premises` 声明） |
+| 语义审计结论 | **274** 条 `verified_faithful`（71.0%）、**112** 条 `verified_with_caveats`（29.0%）、**0** 条 `stale` |
+| 带见证的前提结构体 | **142** 个 |
 | `sorry`、额外公理、超过 800 行的文件 | **0**、**0**、**0** |
 | 裸 `import Mathlib.Tactic` 行、无 `Premises` 的领域裸常量模块 | **0**、**0** |
 
-- **核心接口**：`EquationOfState`、`CanonicalEnsemble`、`ActivatedRateLaw`、`AdsorptionIsotherm`、
-  `StoichiometricSystem`、`LinearTransportLaw`（含 `LinearFluxLaw`）与 `ReversibleInterface`
-  各自固定一类模型的最小载体数据，一次性证明通用定理，并由具名载体实例继承全部通用结果。
-  七个接口分组覆盖 **89** 个模块，共提供 **155** 条通用定理，每个接口有 **9–15** 个领域消费模块。
+- **核心接口**：十一个以载体参数化的类型类统一化学模型族：`ChemicalMixture`、`ThermodynamicPhase`、
+  `ReactionNetworkSystem`、`QuantumHamiltonianSystem`、`EquationOfState`、`CanonicalEnsemble`、
+  `ActivatedRateLaw`、`AdsorptionIsotherm`、`StoichiometricSystem`、`LinearTransportLaw`
+  （含 `LinearFluxLaw`）与 `ReversibleInterface`。每个类固定一类模型的最小载体数据，一次性证明通用
+  定理，并由具名载体实例继承全部通用结果。十一个接口分组覆盖 **159** 个严格类模块，共提供
+  **385** 条通用定理，每个接口有 **7–121** 个领域消费模块。
 - **共享前提**：[`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   记录物理状态假设（正温度、压力、体积、物质的量、浓度与活度，以及流体态与溶液态），
-  出现在 **157** 个模块的公开签名中。
+  出现在 **180** 个模块的公开签名中。
 - **量纲化量**：`Chemlib.Foundations.Units` 定义以有理 SI 量纲为索引的 `Quantity d`、
-  精确基本常量与单位标度；`dim_eq` 在 **76** 个模块中使用，**115** 个模块声明 **266** 条
-  `chemlib_simp` 规则。**16** 个领域的 **81** 个领域模块使用 `Quantity`（合计 **90** 个模块）。
+  精确基本常量与单位标度；`dim_eq` 在 **296** 个模块中使用，**309** 个模块声明 **736** 条
+  `chemlib_simp` 规则（化学化简规则合计 **799** 条）。**20/20** 个领域的 **351** 个领域模块
+  在公开定理签名中使用 `Quantity`——占 **363** 个领域模块的 **96.7%**（`Quantity` 模块合计
+  **362** 个）。
 - **领域**：全部 **22** 个领域目录均提供 `All` 聚合入口；`import Chemlib` 重新导出全部 22 个
   汇总模块以及 `Chemlib.Foundations.DimensionalLaws`。证明自动化包括 `dim_eq`、`chemlib_simp`、
-  `positivity` 与 `fun_prop` 扩展、`chemlib_auto`，以及 `Chemlib.Meta.ChemTactics` 提供的
-  `chemlib_pos`、`chemlib_units` 与 `chemlib_simp_all` 策略。
+  `positivity` 与 `fun_prop` 扩展、`chemlib_auto`，以及零环四层化学策略栈
+  （`Chemlib.Meta.DomainSimpSets`、`ChemTacticsCore`、`StoichTactics`、`ThermoTactics`）提供的
+  `chemlib_pos`、`chemlib_units`、`chemlib_simp_all`、`chemlib_stoich` 与 `chemlib_thermo`，
+  已覆盖 **267** 个非 `Meta` 模块。
+- **理论化学结果**：库中证明了 Kato–Rellich 相对有界扰动稳定性、含精确核电荷 `Z` 的氢原子径向
+  能谱与 `Quantity` 量纲化的里德伯–巴尔末跃迁、一维有限程晶格热力学极限、居里–魏斯与有限盒
+  Peierls 界、亏格零定理、Anderson–Craciun–Kurtz 乘积泊松平稳分布及其 Horn–Jackson 大偏差率、
+  反应–扩散耗散与 Turing 判据，以及 SALC 投影正交性与 Laporte 宇称选律。
 
 ## 文档与验证
 
@@ -87,20 +97,20 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   （[中文](docs/zh-CN/ASSUMPTION_LEDGER.md)）——每个前提结构体及其非空见证。
 - [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
   （[中文](docs/zh-CN/SEMANTIC_AUDIT.md)）——独立双盲审计台账，含结论、注意事项与受监视文件。
-- [`Examples/`](Examples/)——14 个可编译的端到端教程；[`ChemlibTest/`](ChemlibTest/)——公共 API 回归检查；[在线 Blueprint 门户](https://formalchem.github.io/chemlib/blueprint/)；[`CHANGELOG.md`](CHANGELOG.md)——发布历史。
+- [`Examples/`](Examples/)——14 个可编译的端到端教程；[`ChemlibTest/`](ChemlibTest/)——公共 API 回归检查（含 `V28NewAPIs`）；[在线 Blueprint 门户](https://formalchem.github.io/chemlib/blueprint/)；[`CHANGELOG.md`](CHANGELOG.md)——发布历史。
 
 在本地验证检出：
 
 ```bash
 lake build                         # 以警告即错误模式编译全库
 lake lint                          # 经 Chemlib.LintAll 运行 batteries/runLinter
-lake exe module-system             # 校验全部 378 个已编译模块的 Lean 4.36 module 数据
+lake exe module-system             # 校验全部 422 个已编译模块的 Lean 4.36 module 数据
 python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公理与公共规范检查
 ```
 
 `check_repo.py` 依托本地 Git 历史独立运行。其他检查：
 `python3 -B scripts/docs_build.py --check`、`python3 -B scripts/export_ai_index.py --check`、
-`python3 -B scripts/build_blueprint.py --check`、`python3 -B scripts/architecture_metrics.py --check-v023`、
+`python3 -B scripts/build_blueprint.py --check`、`python3 -B scripts/architecture_metrics.py --check-v028`、
 `python3 -B scripts/self_test_ci.py` 与 `bash scripts/check_examples.sh`。
 
 ## 生态、贡献与引用
@@ -120,7 +130,7 @@ python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公�
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.27.1},
+  version = {0.28.0},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}

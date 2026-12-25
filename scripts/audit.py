@@ -448,7 +448,7 @@ def check_watch_set(module, paths, graph):
 
 AUDITOR_PREFIX = re.compile(
     r"(?:(?P<openai>g[p]t|openai|codex)|(?P<google>gem[i]ni|google)|"
-    r"clau[d]e|deepseek|kimi|qwen|llama|grok)(?=$|[._ -]|\d)")
+    r"clau[d]e|deepseek|kimi|qwen|llama|grok|minimax)(?=$|[._ -]|\d)")
 
 
 def auditor_family(key):
