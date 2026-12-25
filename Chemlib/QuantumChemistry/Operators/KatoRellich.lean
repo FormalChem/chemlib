@@ -45,7 +45,8 @@ structure IsRelativelyBounded (a b : ℝ) : Prop where
   /-- Nonnegative intercept. -/
   intercept : 0 ≤ b
   /-- Pointwise relative bound. -/
-  bound : ∀ x : A.domain, ‖B.op (Submodule.inclusion dom x)‖ ≤ a * ‖A.op x‖ + b * ‖(x : H)‖
+  bound : ∀ x : A.domain,
+    ‖B.op (Submodule.inclusion dom x)‖ ≤ a * ‖A.op x‖ + b * ‖(x : H)‖
 
 /-- The zero perturbation on the full complex line has relative bound zero. -/
 theorem zero_relative_bound :

@@ -186,7 +186,8 @@ theorem chemPot_roundtrip (u : UnitScale) (i : S) :
 
 /-- Composition averaging commutes with conversion to any coherent units. -/
 theorem toUnits_molarGibbs (u : UnitScale) :
-    toUnits u (molarGibbsQuantity m) = ∑ i, moleFraction m i * toUnits u (chemPotQuantity m i) := by
+    toUnits u (molarGibbsQuantity m) =
+      ∑ i, moleFraction m i * toUnits u (chemPotQuantity m i) := by
   unfold UnitSystems.toUnits molarGibbsQuantity chemPotQuantity
   simp only [molarGibbs_eq_sum, Finset.sum_div, mul_div_assoc]
 

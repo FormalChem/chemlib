@@ -115,9 +115,11 @@ theorem darkPartner (T : H →ₗ⋆[ℂ] H) (ht : KramersDegeneracy.ReversesInn
   rw [goldenFrequency_eq_zero_iff p hρ, KramersDegeneracy.partner_orthogonal T ht hs,
     norm_zero, zero_pow (by decide : 2 ≠ 0), zero_smul]
 
-/-- Signed transition power is the signed energy gap times the transition rate.
-For emission, `(transitionEnergy q x y).value > 0` and `rate.value ≥ 0` give nonnegative
-radiated power, strictly positive when the rate is positive. -/
+/-- Signed transition power from initial state `x` to final state `y` equals
+`h * bohrFrequency * rate`, with `transitionEnergy q x y = E_y - E_x`.
+For `rate.value ≥ 0`, an upward transition (`E_y > E_x`) absorbs power, positive when the
+rate is positive. For downward emission (`E_y < E_x`), the gap is negative, so negating
+the product gives nonnegative radiated power. -/
 theorem transitionPower [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
     (p : PlanckConstant) (rate : Quantity Frequency) :
     (Quantity.cast (e := Power) (by dim_eq) (transitionEnergy q x y * rate)).value =
