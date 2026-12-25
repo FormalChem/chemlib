@@ -5,12 +5,14 @@ Authors: FormalChem Contributors
 -/
 module
 
-import Chemlib.Meta.Automation
-import Chemlib.Meta.ChemTactics
+public import Chemlib.Meta.Automation
+public import Chemlib.Meta.ChemTactics
 
 /-!
 # Regression examples for chemistry proof automation
 -/
+
+@[expose] public section
 
 namespace ChemlibTest.Automation
 open Chemlib.Foundations.Units Chemlib.Kinetics.ArrheniusLaw
@@ -154,5 +156,135 @@ example (s : FluidState) (E : ℝ) :
 
 example (s : ThermalState) (a : PositiveActivity) :
     arrhenius a.a 0 s.R s.T / (s.R * s.T) * s.T = a.a / s.R := by chemlib_simp_all
+
+end ChemlibTest.Automation
+
+namespace ChemlibTest.Automation
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises Chemlib.Foundations.QuantityBridge
+
+/-- Calibration data outside the foundation premise hierarchy. -/
+structure Calibration where
+  /-- Signal gain. -/
+  gain : ℝ
+  /-- Background signal. -/
+  offset : ℝ
+  /-- A valid gain is positive. -/
+  gain_pos : 0 < gain
+  /-- The background can vanish. -/
+  offset_nonneg : 0 ≤ offset
+
+example (c : Calibration) (x : ℝ) : 0 < c.gain * Real.exp x := by chemlib_pos
+
+example (c : Calibration) : 0 ≤ c.offset / c.gain := by
+  fail_if_success have : 0 < c.offset := by chemlib_pos
+  chemlib_pos
+
+example (u : UnitScale) (d : Dimension) :
+    0 < dimScale u d / u.scale .temperature := by chemlib_pos
+
+example (u : UnitScale) (q : Quantity Energy) (hq : 0 < q) :
+    0 < toUnits u q := by chemlib_pos
+
+example (u : UnitScale) (r : Reading u Pressure) (hr : 0 < r.raw) :
+    0 < r.si := by chemlib_pos
+
+example (x : ℝ) : 0 < Real.exp x := by
+  fail_if_success have : 0 < x := by chemlib_pos
+  chemlib_pos
+
+example : MolarEnergy - MolarVolume = Pressure := by
+  fail_if_success have : MolarEnergy = Pressure := by chemlib_units
+  chemlib_units
+
+example (u v : UnitScale) (x y : Quantity Pressure) :
+    toUnits u x / toUnits u y = toUnits v x / toUnits v y := by chemlib_units
+
+example (u : UnitScale) (x y : Quantity Energy) :
+    toUnits u (sameDimRatio x y) = toUnits u x / toUnits u y := by chemlib_units
+
+example (u : UnitScale) (r : Reading u Energy) :
+    ofUnits u Energy (toUnits u r.si) = r.si := by chemlib_units
+
+example (u : UnitScale) (q : Quantity Pressure) :
+    toUnits u (q - q) = 0 := by
+  fail_if_success have : q.value / q.value = 1 := by chemlib_units
+  chemlib_units
+
+example (s : ThermalState) : 0 < (molarThermalEnergyQuantity s).value := by
+  chemlib_simp_all
+
+example (u : UnitScale) (r : Reading u Pressure) :
+    toUnits u r.si + toUnits u r.si = 2 * r.raw := by chemlib_simp_all
+
+example (x : ℝ) : 0 ≤ x ^ 2 := by
+  fail_if_success have : x / x = 1 := by chemlib_simp_all
+  chemlib_simp_all
+
+open Matrix Chemlib.Foundations.Stoichiometry
+
+section
+variable {ι κ ε : Type} [Fintype ι] [Fintype κ]
+variable (A : Matrix ι κ ℝ) (x y d : ι → ℝ) (v w : κ → ℝ)
+
+example (S : StoichMatrix ι κ) (i : ι) (j : κ) :
+    castReal S i j = (S i j : ℝ) := by chemlib_stoich
+
+example : A *ᵥ (v + w) = A *ᵥ v + A *ᵥ w := by chemlib_stoich
+
+example (a : ℝ) : A *ᵥ (a • v) = a • (A *ᵥ v) := by chemlib_stoich
+
+example : dotProduct y (x - d) = dotProduct y x - dotProduct y d := by chemlib_stoich
+
+example (hy : y ∈ conservationSubspace A) (hd : d ∈ stoichSubspace A) :
+    dotProduct y d = 0 := by chemlib_stoich
+
+example (hy : y ∈ conservationSubspace A) :
+    dotProduct y (x + A *ᵥ v) = dotProduct y x := by chemlib_stoich
+
+example (E : ElementMatrix ε ι) (S : StoichMatrix ι κ) (h : ElementBalanced E S) :
+    castReal E *ᵥ (x + castReal S *ᵥ v) = castReal E *ᵥ x := by chemlib_stoich
+
+example : dotProduct y (x + d) = dotProduct y x + dotProduct y d := by
+  fail_if_success have : dotProduct y d = 0 := by chemlib_stoich
+  chemlib_stoich
+
+end
+
+section
+variable (F G H U T S p V R K : ℝ)
+
+example (hf : F = U - T * S) (hh : H = U + p * V) (hg : G = H - T * S) :
+    G = F + p * V := by chemlib_thermo
+
+example : U + p * V - T * S = U - T * S + p * V := by chemlib_thermo
+
+example (h : H = G + T * S) : -S * T - G = -H := by chemlib_thermo
+
+example (g : ℝ → ℝ) (hg : HasDerivAt g (-S) T) (hh : H = g T + T * S) (ht : 0 < T) :
+    HasDerivAt (fun t => g t / t) (-H / T ^ 2) T := by chemlib_thermo
+
+example (hr : 0 < R) (ht : 0 < T) (hk : 0 < K) :
+    G = -R * T * Real.log K ↔ K = Real.exp (-G / (R * T)) := by chemlib_thermo
+
+example (hr : 0 < R) (ht : 0 < T) (hk : 0 < K) (h : G = -R * T * Real.log K) :
+    K = Real.exp (-G / (R * T)) := by chemlib_thermo
+
+example (hr : 0 < R) (ht : 0 < T) (hk : 0 < K) (h : K = Real.exp (-G / (R * T))) :
+    G = -R * T * Real.log K := by chemlib_thermo
+
+example (hr : 0 < R) (ht : 0 < T) (hU : 0 < U) :
+    -H / R * (1 / U - 1 / T) = H * (U - T) / (R * T * U) := by chemlib_thermo
+
+example (hp : 0 < p) : p * H / (R * T ^ 2) / p = H / (R * T ^ 2) := by chemlib_thermo
+
+example (dSdV dpdT : ℝ) (h : -dSdV = -dpdT) : dSdV = dpdT := by chemlib_thermo
+
+example : H - T * S + T * S = H := by
+  fail_if_success have : H / T * T = H := by chemlib_thermo
+  chemlib_thermo
+
+end
 
 end ChemlibTest.Automation
