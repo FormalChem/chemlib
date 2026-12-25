@@ -2316,7 +2316,7 @@
       "nfields": 5,
       "witness_display": "zero_relative_bound",
       "witness_fqn": "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.zero_relative_bound",
-      "witness_line": 51
+      "witness_line": 52
     },
     {
       "domain": "QuantumChemistry",
