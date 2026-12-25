@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Tactic.Linarith
 /-!
@@ -219,5 +221,43 @@ theorem modelAssumptions_bridge (ref : State) :
   intro U hU
   funext x
   simpa only [hU.1, add_zero] using internalEnergy_unique_up_to_constant P M ref U hU.2 x
+
+namespace ThermoUnits
+
+omit M
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Work done by the system during an isobaric volume change. -/
+noncomputable def expansionWork
+    (pressure : Quantity Pressure) (change : Quantity Volume) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (pressure * change)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem expansionWork_value
+    (pressure : Quantity Pressure) (change : Quantity Volume) :
+    (expansionWork pressure change).value = pressure.value * change.value := by
+  unfold expansionWork
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_expansionWork (u : UnitScale)
+    (pressure : Quantity Pressure) (change : Quantity Volume) :
+    toUnits u (expansionWork pressure change) = toUnits u pressure * toUnits u change := by
+  unfold expansionWork
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem expansionWork_recover
+    (pressure : Quantity Pressure) (change : Quantity Volume)
+    (h : 0 < change.value) :
+    (expansionWork pressure change).value / change.value = pressure.value := by
+  rw [expansionWork_value]
+  have hn : change.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
 
 end Chemlib.Thermodynamics.FirstLawCycle

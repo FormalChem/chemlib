@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Meta.DimEq
@@ -188,5 +190,47 @@ theorem liquidFraction_thermal (t : ThermalState) (hl : 0 < l.value) (hg : 0 < g
   rfl
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Amount of liquid from the molar liquid fraction on a tie line. -/
+noncomputable def liquidAmount
+    (fraction : Quantity Dimensionless) (total : Quantity (base .amount)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) (fraction * total)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem liquidAmount_value
+    (fraction : Quantity Dimensionless) (total : Quantity (base .amount)) :
+    (liquidAmount fraction total).value = fraction.value * total.value := by
+  unfold liquidAmount
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_liquidAmount (u : UnitScale)
+    (fraction : Quantity Dimensionless) (total : Quantity (base .amount)) :
+    toUnits u (liquidAmount fraction total) = toUnits u fraction * toUnits u total := by
+  unfold liquidAmount
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem liquidAmount_recover
+    (fraction : Quantity Dimensionless) (total : Quantity (base .amount))
+    (h : 0 < total.value) :
+    (liquidAmount fraction total).value / total.value = fraction.value := by
+  rw [liquidAmount_value]
+  have hn : total.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- The liquid and vapor shares exhaust the sample. -/
+theorem split_amount (n : Quantity (base .amount)) {x l v : ℝ} (h : v ≠ l) :
+    liquidAmount ⟨leverFractionL x l v⟩ n + liquidAmount ⟨leverFractionV x l v⟩ n = n := by
+  apply Quantity.ext
+  change leverFractionL x l v * n.value + leverFractionV x l v * n.value = n.value
+  rw [← add_mul, leverFractions_sum h, one_mul]
+end ThermoUnits
 
 end Chemlib.Thermodynamics.LeverRule

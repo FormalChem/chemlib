@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Meta.DimEq
@@ -341,5 +344,46 @@ theorem networkDissipation_balance (L : LocalDetailedBalance network rates)
   rfl
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Power delivered by a species current at fixed chemical potential. -/
+noncomputable def chemicalPower
+    (flux : Quantity (base .amount - base .time)) (potential : Quantity MolarEnergy) :
+    Quantity Power :=
+  Quantity.cast (by dim_eq) (flux * potential)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem chemicalPower_value
+    (flux : Quantity (base .amount - base .time)) (potential : Quantity MolarEnergy) :
+    (chemicalPower flux potential).value = flux.value * potential.value := by
+  unfold chemicalPower
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_chemicalPower (u : UnitScale)
+    (flux : Quantity (base .amount - base .time)) (potential : Quantity MolarEnergy) :
+    toUnits u (chemicalPower flux potential) = toUnits u flux * toUnits u potential := by
+  unfold chemicalPower
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem chemicalPower_recover
+    (flux : Quantity (base .amount - base .time)) (potential : Quantity MolarEnergy)
+    (h : 0 < potential.value) :
+    (chemicalPower flux potential).value / potential.value = flux.value := by
+  rw [chemicalPower_value]
+  have hn : potential.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- Integer stoichiometry gives the mixture reaction energy for each column. -/
+theorem column_energy {M S J : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (ν : S → J → ℤ) (j : J) :
+    stoichPotential ν (ChemicalMixture.chemPot m) j =
+      ChemicalMixture.reactionGibbs m (fun i => ν i j) := rfl
+end ThermoUnits
 
 end Chemlib.Thermodynamics

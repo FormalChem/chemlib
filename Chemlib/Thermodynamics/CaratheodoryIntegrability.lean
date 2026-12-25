@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
 public import Chemlib.Thermodynamics.ClausiusInequality
 
@@ -451,5 +453,46 @@ theorem clausius_entropy_closed_of_reversible {State : Type*} (M : ModelAssumpti
   (clausius_cycle_zero_iff_entropy_closed p S hS).1 (integral_reversible_cycle_eq_zero M p hr)
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Heat form along an isochoric tangent of the ideal gas. -/
+noncomputable def isochoricHeat
+    (cv : Quantity Entropy) (dt : Quantity (base .temperature)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (cv * dt)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem isochoricHeat_value
+    (cv : Quantity Entropy) (dt : Quantity (base .temperature)) :
+    (isochoricHeat cv dt).value = cv.value * dt.value := by
+  unfold isochoricHeat
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_isochoricHeat (u : UnitScale)
+    (cv : Quantity Entropy) (dt : Quantity (base .temperature)) :
+    toUnits u (isochoricHeat cv dt) = toUnits u cv * toUnits u dt := by
+  unfold isochoricHeat
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem isochoricHeat_recover
+    (cv : Quantity Entropy) (dt : Quantity (base .temperature))
+    (h : 0 < dt.value) :
+    (isochoricHeat cv dt).value / dt.value = cv.value := by
+  rw [isochoricHeat_value]
+  have hn : dt.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- Restrict the ideal gas one-form to a tangent with fixed volume. -/
+theorem heat_on_isochore (cv : Quantity Entropy) (dt : Quantity (base .temperature))
+    (nR : ℝ) (x : P2) :
+    idealGasHeat cv.value nR x (dt.value, 0) = (isochoricHeat cv dt).value := by
+  simp [idealGasHeat, isochoricHeat]
+end ThermoUnits
 
 end Chemlib.Thermodynamics.CaratheodoryIntegrability

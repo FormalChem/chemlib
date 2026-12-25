@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Thermodynamics.OpenThermodynamics
 
@@ -112,5 +114,41 @@ theorem openStoichiometry_conservation_witness :
     decide
   refine ⟨N, E_full, ?_, ?_, ?_, rfl, rfl, hb, openSystem_full_element_conservation N hb⟩
   all_goals simp [N, funext_iff]
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Reaction extent accumulated over a constant flux interval. -/
+noncomputable def extentChange
+    (rate : Quantity (base .amount - base .time)) (duration : Quantity (base .time)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) (rate * duration)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem extentChange_value
+    (rate : Quantity (base .amount - base .time)) (duration : Quantity (base .time)) :
+    (extentChange rate duration).value = rate.value * duration.value := by
+  unfold extentChange
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_extentChange (u : UnitScale)
+    (rate : Quantity (base .amount - base .time)) (duration : Quantity (base .time)) :
+    toUnits u (extentChange rate duration) = toUnits u rate * toUnits u duration := by
+  unfold extentChange
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem extentChange_recover
+    (rate : Quantity (base .amount - base .time)) (duration : Quantity (base .time))
+    (h : 0 < duration.value) :
+    (extentChange rate duration).value / duration.value = rate.value := by
+  rw [extentChange_value]
+  have hn : duration.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
 
 end Chemlib.Thermodynamics.StoichiometryBridge

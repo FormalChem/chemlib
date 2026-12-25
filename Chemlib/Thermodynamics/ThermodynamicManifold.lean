@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -169,5 +171,41 @@ theorem legendre_idealGas (x : Plane) :
   change (Real.exp (x.1 - Real.log (Real.exp x.2)), Real.exp x.2) = _
   rw [Real.log_exp]
   rfl
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Entropy term removed in the Helmholtz chart. -/
+noncomputable def thermalTerm
+    (temp : Quantity (base .temperature)) (entropy : Quantity Entropy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (temp * entropy)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem thermalTerm_value
+    (temp : Quantity (base .temperature)) (entropy : Quantity Entropy) :
+    (thermalTerm temp entropy).value = temp.value * entropy.value := by
+  unfold thermalTerm
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_thermalTerm (u : UnitScale)
+    (temp : Quantity (base .temperature)) (entropy : Quantity Entropy) :
+    toUnits u (thermalTerm temp entropy) = toUnits u temp * toUnits u entropy := by
+  unfold thermalTerm
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem thermalTerm_recover
+    (temp : Quantity (base .temperature)) (entropy : Quantity Entropy)
+    (h : 0 < entropy.value) :
+    (thermalTerm temp entropy).value / entropy.value = temp.value := by
+  rw [thermalTerm_value]
+  have hn : entropy.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
 
 end Chemlib.Thermodynamics.ThermodynamicManifold

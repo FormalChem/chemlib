@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Finsupp.Order
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
@@ -488,4 +490,40 @@ theorem canonicalEntropy_affine_unique_scaled (f : Γ → ℝ)
   ring
 
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Entropy of a scaled homogeneous sample for a fixed molar reference. -/
+noncomputable def sampleEntropy
+    (size : Quantity (base .amount)) (molar : Quantity MolarEntropy) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq) (size * molar)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem sampleEntropy_value
+    (size : Quantity (base .amount)) (molar : Quantity MolarEntropy) :
+    (sampleEntropy size molar).value = size.value * molar.value := by
+  unfold sampleEntropy
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_sampleEntropy (u : UnitScale)
+    (size : Quantity (base .amount)) (molar : Quantity MolarEntropy) :
+    toUnits u (sampleEntropy size molar) = toUnits u size * toUnits u molar := by
+  unfold sampleEntropy
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem sampleEntropy_recover
+    (size : Quantity (base .amount)) (molar : Quantity MolarEntropy)
+    (h : 0 < molar.value) :
+    (sampleEntropy size molar).value / molar.value = size.value := by
+  rw [sampleEntropy_value]
+  have hn : molar.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
+
 end Chemlib.Thermodynamics.LiebYngvason

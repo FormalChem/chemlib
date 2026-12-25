@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Mathlib.Analysis.Convex.Approximation
@@ -257,4 +260,46 @@ theorem eos_compressibility_of_curvature (m : α) (t : PositiveTemperature) {v :
   rfl
 
 end
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Negative isothermal pressure derivative of molar volume. -/
+noncomputable def volumeResponse
+    (kappa : Quantity InversePressure) (volume : Quantity MolarVolume) :
+    Quantity (MolarVolume - Pressure) :=
+  Quantity.cast (by dim_eq) (kappa * volume)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem volumeResponse_value
+    (kappa : Quantity InversePressure) (volume : Quantity MolarVolume) :
+    (volumeResponse kappa volume).value = kappa.value * volume.value := by
+  unfold volumeResponse
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_volumeResponse (u : UnitScale)
+    (kappa : Quantity InversePressure) (volume : Quantity MolarVolume) :
+    toUnits u (volumeResponse kappa volume) = toUnits u kappa * toUnits u volume := by
+  unfold volumeResponse
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem volumeResponse_recover
+    (kappa : Quantity InversePressure) (volume : Quantity MolarVolume)
+    (h : 0 < volume.value) :
+    (volumeResponse kappa volume).value / volume.value = kappa.value := by
+  rw [volumeResponse_value]
+  have hn : volume.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- A stable phase has nonnegative compression response. -/
+theorem response_nonneg {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) :
+    0 ≤ (volumeResponse ⟨ThermodynamicPhase.isothermalCompressibility p⟩
+      (ThermodynamicPhase.molarVolumeQuantity p)).value :=
+  ThermodynamicPhase.compressibility_volume_nonneg p
+end ThermoUnits
+
 end Chemlib.Thermodynamics.LegendreStability

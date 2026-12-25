@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -249,5 +252,50 @@ theorem IdealGasPotentialEOS.potential (t : ThermalState) (μ₀ a : ℝ) {V : �
   let m : IdealGasPotentialEOS := ⟨t.toGasConstant⟩
   have hw := (compressibilityFactor_eq_one_iff m t.T_pos hv).mp (m.factor t.T_pos hv)
   exact congrArg (fun x => μ₀ + x * Real.log a) hw.symm
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Chemical potential shift for a specified logarithmic activity. -/
+noncomputable def activityShift
+    (rt : Quantity MolarEnergy) (logA : Quantity Dimensionless) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (rt * logA)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem activityShift_value
+    (rt : Quantity MolarEnergy) (logA : Quantity Dimensionless) :
+    (activityShift rt logA).value = rt.value * logA.value := by
+  unfold activityShift
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_activityShift (u : UnitScale)
+    (rt : Quantity MolarEnergy) (logA : Quantity Dimensionless) :
+    toUnits u (activityShift rt logA) = toUnits u rt * toUnits u logA := by
+  unfold activityShift
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem activityShift_recover
+    (rt : Quantity MolarEnergy) (logA : Quantity Dimensionless)
+    (h : 0 < logA.value) :
+    (activityShift rt logA).value / logA.value = rt.value := by
+  rw [activityShift_value]
+  have hn : logA.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- An activity correction at the mixture temperature recovers the potential shift. -/
+theorem shift_eq {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M) (i : S) :
+    let s := ChemicalMixture.thermalState m
+    let a := ChemicalMixture.activity m i
+    let μ := ChemicalMixture.stdChemPot m i
+    (activityShift (molarThermalEnergyQuantity s) ⟨Real.log a⟩).value =
+      chemicalPotential μ s.R s.T a - μ := by
+  intros s a μ
+  exact (add_sub_cancel_left μ (s.R * s.T * Real.log a)).symm
+end ThermoUnits
 
 end Chemlib.Thermodynamics.ChemicalPotential

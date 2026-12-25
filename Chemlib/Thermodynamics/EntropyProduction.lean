@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Meta.DimEq
@@ -493,5 +495,42 @@ theorem dissipationPower_div_temperature (_hY : Y ≠ 0) :
   mul_div_cancel_left₀ _ t.T_pos.ne'
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Entropy production rate associated with isothermal dissipation. -/
+noncomputable def productionRate
+    (power : Quantity Power) (temp : Quantity (base .temperature)) :
+    Quantity (Entropy - base .time) :=
+  Quantity.cast (by dim_eq) (power / temp)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem productionRate_value
+    (power : Quantity Power) (temp : Quantity (base .temperature)) :
+    (productionRate power temp).value = power.value / temp.value := by
+  unfold productionRate
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_productionRate (u : UnitScale)
+    (power : Quantity Power) (temp : Quantity (base .temperature)) :
+    toUnits u (productionRate power temp) = toUnits u power / toUnits u temp := by
+  unfold productionRate
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem productionRate_recover
+    (power : Quantity Power) (temp : Quantity (base .temperature))
+    (h : 0 < temp.value) :
+    (productionRate power temp).value * temp.value = power.value := by
+  rw [productionRate_value]
+  have hn : temp.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+end ThermoUnits
 
 end Chemlib.Thermodynamics.EntropyProduction

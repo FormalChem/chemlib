@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -275,5 +278,45 @@ theorem enthalpy_eq_internalEnergy_iff [DecidableEq S] (θ : ThermalState)
   simp [θ.R_pos.ne', θ.T_pos.ne']
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Isobaric heat for constant reaction enthalpy with only pressure work. -/
+noncomputable def reactionHeat
+    (extent : Quantity (base .amount)) (deltaH : Quantity MolarEnergy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) (extent * deltaH)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem reactionHeat_value
+    (extent : Quantity (base .amount)) (deltaH : Quantity MolarEnergy) :
+    (reactionHeat extent deltaH).value = extent.value * deltaH.value := by
+  unfold reactionHeat
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_reactionHeat (u : UnitScale)
+    (extent : Quantity (base .amount)) (deltaH : Quantity MolarEnergy) :
+    toUnits u (reactionHeat extent deltaH) = toUnits u extent * toUnits u deltaH := by
+  unfold reactionHeat
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem reactionHeat_recover
+    (extent : Quantity (base .amount)) (deltaH : Quantity MolarEnergy)
+    (h : 0 < deltaH.value) :
+    (reactionHeat extent deltaH).value / deltaH.value = extent.value := by
+  rw [reactionHeat_value]
+  have hn : deltaH.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- Using partial Gibbs energies in the Hess sum gives the reaction Gibbs energy. -/
+theorem gibbs_sum {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M) (ν : S → ℝ) :
+    reactionEnthalpy ν (ChemicalMixture.chemPot m) = ChemicalMixture.reactionGibbs m ν :=
+  reactionEnthalpy_eq_dotProduct _ _
+end ThermoUnits
 
 end Chemlib.Thermodynamics.Thermochemistry

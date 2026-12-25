@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Thermodynamics.MaxwellRelations
@@ -261,5 +264,49 @@ theorem gibbs_inverse_temperature_eos (m : α) (t : PositiveTemperature)
   exact gibbs_inverse_temperature h t.T_pos.ne'
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Negative logarithmic temperature derivative of molar G/T at fixed pressure. -/
+noncomputable def reducedEnthalpy
+    (enthalpy : Quantity MolarEnergy) (temp : Quantity (base .temperature)) :
+    Quantity MolarEntropy :=
+  Quantity.cast (by dim_eq) (enthalpy / temp)
+
+/-- Evaluate the ratio in SI coordinates. -/
+@[chemlib_simp] theorem reducedEnthalpy_value
+    (enthalpy : Quantity MolarEnergy) (temp : Quantity (base .temperature)) :
+    (reducedEnthalpy enthalpy temp).value = enthalpy.value / temp.value := by
+  unfold reducedEnthalpy
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_reducedEnthalpy (u : UnitScale)
+    (enthalpy : Quantity MolarEnergy) (temp : Quantity (base .temperature)) :
+    toUnits u (reducedEnthalpy enthalpy temp) = toUnits u enthalpy / toUnits u temp := by
+  unfold reducedEnthalpy
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem reducedEnthalpy_recover
+    (enthalpy : Quantity MolarEnergy) (temp : Quantity (base .temperature))
+    (h : 0 < temp.value) :
+    (reducedEnthalpy enthalpy temp).value * temp.value = enthalpy.value := by
+  rw [reducedEnthalpy_value]
+  have hn : temp.value ≠ 0 := by chemlib_pos
+  rw [div_mul_eq_mul_div]
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- Gibbs energy and entropy reconstruct the enthalpy numerator. -/
+theorem phase_numerator {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) :
+    ThermodynamicPhase.molarGibbs p + (ThermodynamicPhase.temperature p).T *
+      ThermodynamicPhase.molarEntropy p = ThermodynamicPhase.molarEnthalpy p := by
+  rw [ThermodynamicPhase.gibbs_eq]
+  chemlib_thermo
+end ThermoUnits
 
 end Chemlib.Thermodynamics.GibbsHelmholtz

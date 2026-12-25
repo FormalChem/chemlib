@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 
@@ -116,5 +118,44 @@ theorem hasDerivAt_pressure_reading (u : UnitScale) {slope : ℝ}
 end MolarState
 
 end
+
+namespace ThermoUnits
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems
+
+/-- Pressure contribution to the molar enthalpy at an EOS state. -/
+noncomputable def molarWork
+    (pressure : Quantity Pressure) (volume : Quantity MolarVolume) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (pressure * volume)
+
+/-- Evaluate the product in SI coordinates. -/
+@[chemlib_simp] theorem molarWork_value
+    (pressure : Quantity Pressure) (volume : Quantity MolarVolume) :
+    (molarWork pressure volume).value = pressure.value * volume.value := by
+  unfold molarWork
+  chemlib_units
+
+/-- Both inputs may be read directly in the same coherent unit system. -/
+@[chemlib_thermo_simp] theorem toUnits_molarWork (u : UnitScale)
+    (pressure : Quantity Pressure) (volume : Quantity MolarVolume) :
+    toUnits u (molarWork pressure volume) = toUnits u pressure * toUnits u volume := by
+  unfold molarWork
+  chemlib_simp_all
+
+/-- Recover the first coordinate when the second is physically positive. -/
+theorem molarWork_recover
+    (pressure : Quantity Pressure) (volume : Quantity MolarVolume)
+    (h : 0 < volume.value) :
+    (molarWork pressure volume).value / volume.value = pressure.value := by
+  rw [molarWork_value]
+  have hn : volume.value ≠ 0 := by chemlib_pos
+  apply (div_eq_iff hn).2
+  chemlib_thermo
+
+/-- The pressure work is the numerator of the compressibility factor. -/
+theorem compressibility {M : Type*} [EquationOfState M] {m : M} (s : MolarState m) :
+    s.zQ.value = (molarWork s.pressureQ s.v).value / (s.gasConstantQ.value * s.t.value) := rfl
+end ThermoUnits
 
 end Chemlib.Thermodynamics.EquationOfStateQuantity
