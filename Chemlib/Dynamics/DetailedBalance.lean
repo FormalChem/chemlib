@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Dynamics.LinearSystems
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
@@ -538,5 +540,41 @@ theorem twoState_generator : IsGenerator (!![-2, 2; 1, -1] : Matrix (Fin 2) (Fin
     fin_cases i <;> norm_num [Fin.sum_univ_two]
   · intro i j h
     fin_cases i <;> fin_cases j <;> norm_num at *
+
+end Chemlib.Dynamics.DetailedBalance
+
+namespace Chemlib.Dynamics.DetailedBalance
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Expected directed jumps under fixed occupancy weights. -/
+noncomputable def edgeTraffic {β : Type*} (B : Matrix β β ℝ) (w : β → ℝ) (a b : β)
+    (dt : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨w a * B a b⟩ : Quantity Frequency) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem edgeTraffic_value {β : Type*} (B : Matrix β β ℝ) (w : β → ℝ) (a b : β)
+    (dt : Quantity (base .time)) :
+    (edgeTraffic B w a b dt).value =
+      w a * B a b * dt.value := by
+  unfold edgeTraffic
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_edgeTraffic (u : UnitScale)
+    {β : Type*} (B : Matrix β β ℝ) (w : β → ℝ) (a b : β)
+    (dt : Quantity (base .time)) :
+    toUnits u (edgeTraffic B w a b dt) =
+      toUnits u (⟨w a * B a b⟩ : Quantity Frequency) * toUnits u dt := by
+  unfold edgeTraffic
+  rw [toUnits_cast, toUnits_mul]
+
+/-- Reversing a balanced edge preserves the integrated traffic. -/
+theorem edgeTraffic_symm {β : Type*} {B : Matrix β β ℝ} {w : β → ℝ}
+    (h : IsDetailedBalanced B w) (a b : β) (dt : Quantity (base .time)) :
+    edgeTraffic B w a b dt = edgeTraffic B w b a dt := by
+  apply Quantity.ext
+  rw [edgeTraffic_value, edgeTraffic_value, h a b]
 
 end Chemlib.Dynamics.DetailedBalance

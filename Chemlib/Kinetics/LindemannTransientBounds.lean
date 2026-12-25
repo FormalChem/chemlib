@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Kinetics.LindemannFalloff
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -108,5 +110,33 @@ theorem productFlux_error (m : ℝ) (a excited : ℝ → ℝ) (t : ℝ) :
   ring
 
 end
+
+end Chemlib.Kinetics.LindemannFalloff
+
+namespace Chemlib.Kinetics.LindemannFalloff
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Product flux error from the transient residual. -/
+noncomputable def residualFlux (K : RateConstants) (m : ℝ) (a b : ℝ → ℝ) (t : ℝ)
+    (decay : Quantity Frequency) :
+    Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) ((⟨residual K m a b t⟩ : Quantity Concentration) * decay)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem residualFlux_value (K : RateConstants) (m : ℝ) (a b : ℝ → ℝ) (t : ℝ)
+    (decay : Quantity Frequency) :
+    (residualFlux K m a b t decay).value =
+      residual K m a b t * decay.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_residualFlux (u : UnitScale)
+    (K : RateConstants) (m : ℝ) (a b : ℝ → ℝ) (t : ℝ)
+    (decay : Quantity Frequency) :
+    toUnits u (residualFlux K m a b t decay) =
+      toUnits u (⟨residual K m a b t⟩ : Quantity Concentration) * toUnits u decay := by
+  unfold residualFlux
+  chemlib_units
 
 end Chemlib.Kinetics.LindemannFalloff

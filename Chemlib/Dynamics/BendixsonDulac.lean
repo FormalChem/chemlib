@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Dynamics.FirstIntegrals
 public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
@@ -360,4 +362,34 @@ theorem omegaSet_singleton_of_no_connections (hPB : PoincareBendixsonTrichotomy 
     exact (hnc c hc).elim
 
 end
+end Chemlib.Dynamics.BendixsonDulac
+
+namespace Chemlib.Dynamics.BendixsonDulac
+
+open Chemlib.Dynamics.FirstIntegrals
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Local area expansion exponent at constant divergence. -/
+noncomputable def areaExponent (G : Plane → Plane) (z : Plane)
+    (dt : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨divergence G z⟩ : Quantity Frequency) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem areaExponent_value (G : Plane → Plane) (z : Plane)
+    (dt : Quantity (base .time)) :
+    (areaExponent G z dt).value =
+      divergence G z * dt.value := by
+  unfold areaExponent
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_areaExponent (u : UnitScale)
+    (G : Plane → Plane) (z : Plane)
+    (dt : Quantity (base .time)) :
+    toUnits u (areaExponent G z dt) =
+      toUnits u (⟨divergence G z⟩ : Quantity Frequency) * toUnits u dt := by
+  unfold areaExponent
+  rw [toUnits_cast, toUnits_mul]
+
 end Chemlib.Dynamics.BendixsonDulac

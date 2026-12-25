@@ -1,0 +1,112 @@
+module
+
+public import Chemlib.Kinetics.Autocatalysis
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
+
+/-!
+# Concentration and growth in a closed autocatalytic batch
+
+The exact logistic solution has a constant doubling interval for the product/substrate
+ratio. The product concentration itself saturates and does not double indefinitely.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace Chemlib.Kinetics.Autocatalysis
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.QuantityBridge
+
+variable (M : ModelAssumptions) (τ t : Quantity (base .time))
+
+/-- Product concentration along the batch solution, with SI model parameters. -/
+def productConcentration : Quantity Concentration := ⟨product M τ.value t.value⟩
+
+/-- Substrate remaining in the closed batch. -/
+def substrate : Quantity Concentration :=
+  (⟨M.total⟩ : Quantity Concentration) - productConcentration M τ t
+
+/-- The dimensional batch balance. -/
+@[chemlib_stoich_simp] theorem batch_total :
+    substrate M τ t + productConcentration M τ t = (⟨M.total⟩ : Quantity Concentration) := by
+  unfold substrate
+  apply Quantity.ext
+  chemlib_stoich
+
+/-- Fraction converted, independent of concentration units. -/
+theorem conversion_in_units (u : UnitScale) :
+    toUnits u (productConcentration M τ t) / toUnits u (⟨M.total⟩ : Quantity Concentration) =
+      product M τ.value t.value / M.total :=
+  dimensionless_ratio_unit_invariant u _ _
+
+/-- Bimolecular rate coefficient in coherent SI units. -/
+def coefficient : Quantity (Frequency - Concentration) := ⟨M.rate⟩
+
+/-- Instantaneous product formation rate. -/
+def production : Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) (coefficient M * productConcentration M τ t * substrate M τ t)
+
+/-- The rate agrees with the derivative of the batch solution. -/
+theorem production_derivative :
+    HasDerivAt (product M τ.value) (production M τ t).value t.value :=
+  product_hasDerivAt M τ.value t.value
+
+/-- A finite batch time gives strictly positive formation. -/
+theorem production_pos : 0 < (production M τ t).value := by
+  obtain ⟨hp, hs⟩ := product_bounds M τ.value t.value
+  exact mul_pos (mul_pos M.rate_pos hp) (sub_pos.mpr hs)
+
+/-- The rate law commutes with coherent changes of units. -/
+@[chemlib_simp] theorem toUnits_production (u : UnitScale) :
+    toUnits u (production M τ t) = toUnits u (coefficient M) *
+      toUnits u (productConcentration M τ t) * toUnits u (substrate M τ t) := by
+  unfold production
+  chemlib_units
+
+/-- Growth frequency for the product/substrate ratio. -/
+def growthFrequency : Quantity Frequency :=
+  Quantity.cast (by dim_eq) (coefficient M * (⟨M.total⟩ : Quantity Concentration))
+
+/-- Doubling time of the ratio, or of the linearized early growth law. -/
+def doublingTime : Quantity (base .time) :=
+  Quantity.cast (by dim_eq) ((⟨Real.log 2⟩ : Quantity Dimensionless) / growthFrequency M)
+
+/-- The doubling time is strictly positive. -/
+theorem doublingTime_pos : 0 < (doublingTime M).value :=
+  div_pos (Real.log_pos (by norm_num)) (mul_pos M.rate_pos M.total_pos)
+
+/-- Coherent time units give the same dimensionless growth exponent. -/
+@[chemlib_simp] theorem toUnits_doublingTime (u : UnitScale) :
+    toUnits u (doublingTime M) = Real.log 2 / toUnits u (growthFrequency M) := by
+  rw [doublingTime, toUnits_cast, toUnits_div, toUnits_dimensionless]
+
+/-- The ratio grows exponentially even when the product is close to saturation. -/
+theorem concentration_ratio :
+    (sameDimRatio (productConcentration M τ t) (substrate M τ t)).value =
+      Real.exp (M.rate * M.total * (t.value - τ.value)) := by
+  change product M τ.value t.value / (M.total - product M τ.value t.value) = _
+  rw [div_eq_iff (sub_pos.mpr (product_bounds M τ.value t.value).2).ne']
+  unfold product
+  rw [Real.sigmoid_def, Real.exp_neg]
+  field_simp
+  ring
+
+/-- Advancing by one doubling interval doubles the exact concentration ratio. -/
+theorem ratio_doubles :
+    (sameDimRatio (productConcentration M τ (t + doublingTime M))
+      (substrate M τ (t + doublingTime M))).value =
+      2 * (sameDimRatio (productConcentration M τ t) (substrate M τ t)).value := by
+  rw [concentration_ratio, concentration_ratio]
+  have h : M.rate * M.total ≠ 0 := (mul_pos M.rate_pos M.total_pos).ne'
+  have he : M.rate * M.total * ((t + doublingTime M).value - τ.value) =
+      Real.log 2 + M.rate * M.total * (t.value - τ.value) := by
+    change M.rate * M.total * (t.value + Real.log 2 / (M.rate * M.total) - τ.value) = _
+    rw [mul_sub, mul_add, mul_div_cancel₀ _ h]
+    ring
+  rw [he, Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+
+end Chemlib.Kinetics.Autocatalysis

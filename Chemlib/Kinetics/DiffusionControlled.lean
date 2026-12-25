@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Mathlib.Probability.Moments.Variance
@@ -307,4 +309,38 @@ theorem ActivatedEncounter.strictMonoOn (m : ActivatedEncounter) (h : 0 < m.diff
   rate_strictMonoOn_of_barrier_pos m h
 
 end
+end Chemlib.Kinetics.DiffusionControlled
+
+namespace Chemlib.Kinetics.DiffusionControlled
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Uptake coefficient times the bulk concentration. -/
+noncomputable def captureFlux (k : Quantity (Volume - base .time))
+    (c : Quantity Concentration) :
+    Quantity (base .amount - base .time) :=
+  Quantity.cast (by dim_eq) (k * c)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem captureFlux_value (k : Quantity (Volume - base .time))
+    (c : Quantity Concentration) :
+    (captureFlux k c).value =
+      k.value * c.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_captureFlux (u : UnitScale)
+    (k : Quantity (Volume - base .time))
+    (c : Quantity Concentration) :
+    toUnits u (captureFlux k c) =
+      toUnits u k * toUnits u c := by
+  unfold captureFlux
+  chemlib_units
+
+/-- Restoring the bulk concentration recovers the physical inward flux. -/
+theorem captureFlux_uptake (R D : ℝ) (c : Quantity Concentration) (hc : 0 < c.value)
+    (slope : ℝ → ℝ) :
+    (captureFlux ⟨uptakeRate R D c.value slope⟩ c).value = inwardFlux R D slope :=
+  div_mul_cancel₀ _ hc.ne'
+
 end Chemlib.Kinetics.DiffusionControlled

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Kinetics.ArrheniusLaw
 public import Chemlib.Electrochemistry.InterfaceKinetics
@@ -169,5 +171,34 @@ theorem MarcusElectronTransfer.rate_eq_prefactor_iff (m : MarcusElectronTransfer
   Marcus.marcusRate_eq_A_iff m.A_pos m.lam_pos hrt m.dG0
 
 end
+
+end Chemlib.Kinetics.ActivatedRateClass
+
+namespace Chemlib.Kinetics.ActivatedRateClass
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- First-order exposure at fixed thermal energy. -/
+noncomputable def arrheniusExposure (m : ArrheniusProcess) (e : Quantity MolarEnergy)
+    (dt : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨ActivatedRateLaw.rate m e.value⟩ : Quantity Frequency) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem arrheniusExposure_value (m : ArrheniusProcess) (e : Quantity MolarEnergy)
+    (dt : Quantity (base .time)) :
+    (arrheniusExposure m e dt).value =
+      ActivatedRateLaw.rate m e.value * dt.value := by
+  unfold arrheniusExposure
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_arrheniusExposure (u : UnitScale)
+    (m : ArrheniusProcess) (e : Quantity MolarEnergy)
+    (dt : Quantity (base .time)) :
+    toUnits u (arrheniusExposure m e dt) =
+      toUnits u (⟨ActivatedRateLaw.rate m e.value⟩ : Quantity Frequency) * toUnits u dt := by
+  unfold arrheniusExposure
+  rw [toUnits_cast, toUnits_mul]
 
 end Chemlib.Kinetics.ActivatedRateClass

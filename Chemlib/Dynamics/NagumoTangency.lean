@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -311,5 +313,40 @@ theorem singular_constraint_counterexample :
     have hf := h 1 zero_lt_one id (by simp) (fun t _ ↦ hasDerivWithinAt_id t _)
     have := hf (right_mem_Icc.mpr zero_le_one)
     norm_num at this
+
+end Chemlib.Dynamics.NagumoTangency
+
+namespace Chemlib.Dynamics.NagumoTangency
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Frozen drift of an active concentration constraint. -/
+noncomputable def boundaryStep (g : ℝ → ℝ) (x v : ℝ)
+    (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨fderiv ℝ g x v⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem boundaryStep_value (g : ℝ → ℝ) (x v : ℝ)
+    (dt : Quantity (base .time)) :
+    (boundaryStep g x v dt).value =
+      fderiv ℝ g x v * dt.value := by
+  rfl
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_boundaryStep (u : UnitScale)
+    (g : ℝ → ℝ) (x v : ℝ)
+    (dt : Quantity (base .time)) :
+    toUnits u (boundaryStep g x v dt) =
+      toUnits u (⟨fderiv ℝ g x v⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold boundaryStep
+  chemlib_units
+
+/-- A tangent velocity cannot increase an active constraint to first order. -/
+theorem boundaryStep_nonpos {ι : Type*} {g : ι → ℝ → ℝ} {x v : ℝ} (i : ι)
+    (hi : g i x = 0) (hd : DifferentiableAt ℝ (g i) x)
+    (hv : v ∈ posTangentConeAt (region g) x) (dt : Quantity (base .time))
+    (ht : 0 ≤ dt.value) : (boundaryStep (g i) x v dt).value ≤ 0 :=
+  mul_nonpos_of_nonpos_of_nonneg (active_derivative_nonpos i hi hd hv) ht
 
 end Chemlib.Dynamics.NagumoTangency

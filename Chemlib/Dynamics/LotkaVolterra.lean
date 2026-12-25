@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
@@ -710,4 +712,33 @@ theorem trajectory_periodic {u : ℝ → Plane} (hu : IsTrajectory (field p) u)
     _ = _ := hr
 
 end
+end Chemlib.Dynamics.LotkaVolterra
+
+namespace Chemlib.Dynamics.LotkaVolterra
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Coexistence prey concentration relative to a reference. -/
+noncomputable def preyRatio (q : Rates)
+    (c : Quantity Concentration) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨(equilibrium q).1⟩ : Quantity Concentration) / c)
+
+/-- Scalar formula in coherent SI units. -/
+@[chemlib_simp] theorem preyRatio_value (q : Rates)
+    (c : Quantity Concentration) :
+    (preyRatio q c).value =
+      (equilibrium q).1 / c.value := by
+  unfold preyRatio
+  chemlib_units
+
+/-- The same law holds for readings in any coherent unit system. -/
+@[chemlib_simp] theorem toUnits_preyRatio (u : UnitScale)
+    (q : Rates)
+    (c : Quantity Concentration) :
+    toUnits u (preyRatio q c) =
+      toUnits u (⟨(equilibrium q).1⟩ : Quantity Concentration) / toUnits u c := by
+  unfold preyRatio
+  rw [toUnits_cast, toUnits_div]
+
 end Chemlib.Dynamics.LotkaVolterra
