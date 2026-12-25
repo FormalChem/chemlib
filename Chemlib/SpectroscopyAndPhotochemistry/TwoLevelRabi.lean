@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.Complex.RealDeriv
@@ -311,5 +312,18 @@ theorem dressedGap_effective (ℏ : Quantity Action) (drive offset : Quantity Fr
   dressedGap_value _ _
 
 end
+
+open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
+open Chemlib.Foundations.Units
+
+/-- A dressed free-energy splitting fixes the relative canonical partition weights. -/
+theorem dressedPartitionRatio {A : Type*} [CanonicalEnsemble A] (u l : A)
+    (ht : invTemp u = invTemp l) (hb : invTemp u ≠ 0)
+    (h : Quantity Action) (drive offset : Quantity Frequency)
+    (gap : freeEnergy u - freeEnergy l =
+      (dressedGap h ⟨effectiveFrequency drive.value offset.value⟩).value) :
+    partitionZ u / partitionZ l =
+      Real.exp (-invTemp u * (h.value * Real.sqrt (drive.value ^ 2 + offset.value ^ 2))) := by
+  rw [partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub u l ht hb, gap, dressedGap_effective]
 
 end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi

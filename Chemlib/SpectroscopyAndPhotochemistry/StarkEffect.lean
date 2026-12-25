@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -355,5 +356,21 @@ def polarizationWork (α : Quantity (Energy - 2 • (ElectricPotential - base .l
   simp only [polarizationWork, toUnits_cast, toUnits_smul, toUnits_mul]
 
 end
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+variable {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
+
+/-- Differential polarization lowers the Bohr frequency relative to the unperturbed line. -/
+theorem starkBohr_lt (h : PlanckConstant) (base : Quantity Energy) {upper lower field : ℝ}
+    (ha : lower < upper) (hf : field ≠ 0)
+    (shift : (transitionEnergy q x y).value =
+      base.value + (inducedWork upper field - inducedWork lower field)) :
+    (bohrFrequency q x y h).value < base.value / h.h := by
+  change (transitionEnergy q x y).value / h.h < _
+  rw [shift, add_div]
+  exact add_lt_of_neg_right _ (induced_frequency_shift_neg h ha hf)
 
 end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect

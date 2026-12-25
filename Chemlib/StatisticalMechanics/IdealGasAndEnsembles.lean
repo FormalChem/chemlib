@@ -362,4 +362,12 @@ open Chemlib.Foundations.Premises
       (3 * (g.particles : ℝ) / 2) * toUnits u (boltzmannQuantity g.k) := by
   rw [gasCapacityQuantity, toUnits_smul]
 
+open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
+
+/-- Free energy relative to an ideal gas determines the normalized partition function. -/
+theorem relativeGasPartition {A : Type*} [CanonicalEnsemble A] (m : A) (g : IdealGasCanonical)
+    (ht : invTemp m = invTemp g) (hb : invTemp m ≠ 0) :
+    partitionZ m / g.partition = Real.exp (-invTemp m * (freeEnergy m - freeEnergy g)) := by
+  rw [← idealGas_partitionZ, partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub m g ht hb]
+
 end Chemlib.StatisticalMechanics.IdealGasAndEnsembles

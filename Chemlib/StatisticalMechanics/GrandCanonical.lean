@@ -310,4 +310,14 @@ open Chemlib.Foundations.Premises
       (-Real.log (partition c X η)) * toUnits u q := by
   rw [grandPotentialQuantity, toUnits_smul]
 
+open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
+
+/-- Matching a grand partition function recovers the canonical entropy from its logarithm. -/
+theorem entropyFromGrand {B ι A : Type*} [CanonicalEnsemble B] [Fintype ι] [Fintype A]
+    (m : B) (c : ι → ℝ) (X : A → ι → ℝ) (η : A → ℝ)
+    (hb : invTemp m ≠ 0) (hz : partitionZ m = partition c X η) :
+    canonicalEntropy m = logPartition c X η + invTemp m * meanEnergy m := by
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy m hb, hz]
+  rfl
+
 end Chemlib.StatisticalMechanics.GrandCanonical
