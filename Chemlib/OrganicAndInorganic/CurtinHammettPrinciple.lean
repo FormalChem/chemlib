@@ -321,4 +321,13 @@ theorem exit_rate_reduced (m : ConformerExit) (RT : Quantity MolarEnergy)
   rw [ActivatedRateLaw.rate_eq m h, reducedBarrier_value, neg_div]
   rfl
 
+open ActivatedRateLaw
+
+/-- With matching prefactors the activated selectivity is the transition-state ratio. -/
+theorem matched_selectivity {α β : Type*} [ActivatedRateLaw α] [ActivatedRateLaw β]
+    (a : α) (b : β) {rt : ℝ} (ht : 0 < rt) (hp : prefactor a = prefactor b) :
+    selectivityRatio a b rt = productRatioFromTS (barrier a) (barrier b) rt := by
+  rw [selectivityRatio_eq_exp a b ht, hp, div_self (prefactor_pos b).ne', one_mul,
+    productRatioFromTS, neg_div]
+
 end Chemlib.OrganicAndInorganic.CurtinHammettPrinciple

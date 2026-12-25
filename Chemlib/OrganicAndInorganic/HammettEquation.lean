@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -257,5 +258,16 @@ noncomputable def substitutedRate (ρ σ : ℝ)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [substitutedRate_value]
   chemlib_units
+
+open Chemlib.Foundations.Premises Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- The Hammett slope constraint for activated channels fixes their free-energy difference. -/
+theorem activated_hammett_iff {α β : Type*} [ActivatedRateLaw α] [ActivatedRateLaw β]
+    (a : α) (b : β) (s : ThermalState) (ρ σ : ℝ) :
+    log10 (selectivityRatio a b (s.R * s.T)) = ρ * σ ↔
+      freeEnergyDifference s.R s.T (rate a (s.R * s.T)) (rate b (s.R * s.T)) =
+        deltaG s.R s.T ρ σ :=
+  hammett_iff_freeEnergy s.R_pos s.T_pos (rate_pos a (mul_pos s.R_pos s.T_pos))
+    (rate_pos b (mul_pos s.R_pos s.T_pos))
 
 end Chemlib.OrganicAndInorganic.HammettEquation

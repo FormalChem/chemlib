@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Foundations.Farkas
@@ -272,5 +273,19 @@ theorem objectiveFlux_add (c v w : R → ℝ) (q : Quantity ReactionRate) :
   chemlib_stoich
 
 end
+
+open Chemlib.Kinetics Chemlib.Kinetics.ReactionNetworkSystem
+
+
+/-- Complex balance supplies a feasible mass-action point whenever capacities allow it. -/
+theorem feasible_of_complexBalanced {N S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem N S] (n : N) {c : S → ℝ} (hc : IsComplexBalanced n c)
+    (u : Fin (reactionCount n) → ℝ) (hu : ∀ r, massActionFlux n c r ≤ u r) :
+    PrimalFeasible (Matrix.of fun i r => (toNetwork n).rxnVec r i) 0 u (massActionFlux n c) := by
+  refine ⟨?_, fun r => (massActionFlux_pos n hc.1 r).le, hu⟩
+  have h := steady_of_complexBalanced n hc
+  rw [netFlux_eq_sum] at h
+  funext i
+  simpa [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm] using congrFun h i
 
 end Chemlib.Biochemistry.FBA

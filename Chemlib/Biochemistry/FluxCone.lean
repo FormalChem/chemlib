@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
@@ -285,5 +286,19 @@ theorem cone_change_zero {M : Type*} [Fintype R] [StoichiometricSystem M I R]
   exact (mem_fluxCone.mp hv).2
 
 end
+
+open Chemlib.Kinetics Chemlib.Kinetics.ReactionNetworkSystem
+
+
+/-- At nonnegative concentrations the cone constraint reduces to stationarity. -/
+theorem massAction_mem_iff {N S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem N S] (n : N) {c : S → ℝ} (hc : ∀ i, 0 ≤ c i) :
+    massActionFlux n c ∈ fluxCone (Matrix.of fun i r => (toNetwork n).rxnVec r i) ↔
+      ReactionNetworkSystem.netFlux n c = 0 := by
+  rw [mem_fluxCone, and_iff_right (massActionFlux_nonneg n hc), netFlux_eq_sum]
+  apply iff_of_eq
+  congr 1
+  funext i
+  simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
 
 end Chemlib.Biochemistry.FluxCone

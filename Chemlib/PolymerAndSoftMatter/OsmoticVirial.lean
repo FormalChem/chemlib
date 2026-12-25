@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -300,5 +301,16 @@ theorem OsmoticVirialEOS.vanthoff (m : OsmoticVirialEOS) {T V : ℝ}
     (ht : 0 < T) (hv : 0 < V) (hb : m.B₂ = 0) :
     EquationOfState.pressure m T V = m.R * T / V :=
   pressure_eq_ideal_of_compressibility_eq_one m ht hv (by simp [m.factor ht hv, hb])
+
+open Chemlib.Foundations Chemlib.Thermodynamics
+
+/-- Solvent balance determines the pressure difference across a semipermeable membrane. -/
+theorem phase_pressure_gap {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p q : P) (m : ModelAssumptions) (c : ℝ) :
+    (ThermodynamicPhase.pressure p).P - (ThermodynamicPhase.pressure q).P =
+      osmoticPressure m c ↔
+    m.V1 * ((ThermodynamicPhase.pressure p).P - (ThermodynamicPhase.pressure q).P) +
+      m.R * m.T * solventPotential (chainSites m) m.χ (m.vBar * c) = 0 :=
+  osmoticPressure_eq_iff_equilibrium m c _
 
 end Chemlib.PolymerAndSoftMatter.OsmoticVirial
