@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
@@ -711,4 +713,41 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, 1, 2, 1, one_pos, one_pos, by norm_num, one_pos⟩⟩
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Nominal slope predicted by a benchmark regime at the supplied decade voltage. -/
+def benchmarkSlope (m : ModelAssumptions) (r : BenchmarkRegime) (v : Quantity ElectricPotential) :
+    Quantity ElectricPotential :=
+  Quantity.cast (by dim_eq) (v / (⟨(benchmarkObservables m r).nominalAlpha⟩ :
+    Quantity Dimensionless))
+
+/-- The nominal transfer coefficient divides the voltage per decade. -/
+@[chemlib_simp] theorem benchmarkSlope_value (m : ModelAssumptions) (r : BenchmarkRegime)
+    (v : Quantity ElectricPotential) :
+    (benchmarkSlope m r v).value = v.value / (benchmarkObservables m r).nominalAlpha := by
+  unfold benchmarkSlope
+  chemlib_simp_all
+
+/-- Benchmark slopes convert as voltages. -/
+@[chemlib_simp] theorem toUnits_benchmarkSlope (u : UnitScale) (m : ModelAssumptions)
+    (r : BenchmarkRegime) (v : Quantity ElectricPotential) :
+    toUnits u (benchmarkSlope m r v) = toUnits u v / (benchmarkObservables m r).nominalAlpha := by
+  unfold benchmarkSlope
+  chemlib_units
+
+/-- Volmer and saturated Heyrovsky predictions coincide at twice the decade voltage. -/
+theorem benchmark_dual_slopes (m : ModelAssumptions) (v : Quantity ElectricPotential)
+    (hv : 0 < v.value) :
+    (benchmarkSlope m .volmerRDSLow v).value = (benchmarkSlope m .heyrovskySat v).value ∧
+      v.value < (benchmarkSlope m .volmerRDSLow v).value := by
+  refine ⟨rfl, ?_⟩
+  rw [benchmarkSlope_value]
+  change v.value < v.value / (1 / 2)
+  rw [lt_div_iff₀ (by chemlib_pos : (0 : ℝ) < 1 / 2)]
+  chemlib_thermo
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability

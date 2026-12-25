@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.Foundations.Units
@@ -300,6 +302,40 @@ theorem dispersion_of_specificSurfaceArea {v a d ρ : ℝ} (hv : 0 < v) (ha : 0 
     dispersion v a d = layerThickness v a * ρ * specificSurfaceArea ρ d := by
   rw [dispersion_eq hv ha hd, specificSurfaceArea_eq ρ hd, layerThickness]
   field_simp
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Diameter at which all atoms are exposed. -/
+def criticalDiameterQ (v : Quantity Volume) (a : Quantity Area) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq) (((6 : ℝ) • v) / a)
+
+/-- SI formula for diameter at which all atoms are exposed. -/
+@[chemlib_simp] theorem criticalDiameterQ_value (v : Quantity Volume) (a : Quantity Area) :
+    (criticalDiameterQ v a).value =
+      criticalDiameter v.value a.value := by
+  unfold criticalDiameterQ
+  unfold criticalDiameter
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_criticalDiameterQ (u : UnitScale)
+    (v : Quantity Volume) (a : Quantity Area) :
+    toUnits u (criticalDiameterQ v a) =
+      criticalDiameter (toUnits u v) (toUnits u a) := by
+  unfold criticalDiameterQ
+  unfold criticalDiameter
+  chemlib_units
+
+/-- A particle with positive atomic volume and footprint has positive critical diameter. -/
+theorem criticalDiameterQ_pos (v : Quantity Volume) (a : Quantity Area)
+    (hv : 0 < v.value) (ha : 0 < a.value) : 0 < (criticalDiameterQ v a).value := by
+  rw [criticalDiameterQ_value, criticalDiameter]
+  chemlib_pos
 
 end
 

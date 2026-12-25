@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -188,4 +190,53 @@ theorem coverage1_eq_langmuir_of_zero_competitor {K1 K2 p1 : ℝ} :
   simp [coverage1, coverage]
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Amount of the first species adsorbed on competing sites. -/
+def firstLoading (N : Quantity (base .amount))
+    (K L : Quantity InversePressure) (p q : Quantity Pressure) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq)
+    ((⟨coverage1 K.value L.value p.value q.value⟩ : Quantity Dimensionless) * N)
+
+/-- SI formula for amount of the first species adsorbed on competing sites. -/
+@[chemlib_simp] theorem firstLoading_value (N : Quantity (base .amount))
+    (K L : Quantity InversePressure) (p q : Quantity Pressure) :
+    (firstLoading N K L p q).value =
+      coverage1 K.value L.value p.value q.value * N.value := by
+  unfold firstLoading
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_firstLoading (u : UnitScale)
+    (N : Quantity (base .amount))
+    (K L : Quantity InversePressure) (p q : Quantity Pressure) :
+    toUnits u (firstLoading N K L p q) =
+      coverage1 (toUnits u K) (toUnits u L) (toUnits u p) (toUnits u q) * toUnits u N := by
+  unfold firstLoading
+  simp only [coverage1, LangmuirIsotherm.siteActivity_in_units, LangmuirIsotherm.siteActivity_value]
+  chemlib_units
+
+/-- Nonzero gas supplies and capacity give a positive loading. -/
+theorem firstLoading_pos (N : Quantity (base .amount)) (K L : Quantity InversePressure)
+    (p q : Quantity Pressure) (hN : 0 < N.value) (hK : 0 < K.value) (hL : 0 < L.value)
+    (hp : 0 < p.value) (hq : 0 < q.value) : 0 < (firstLoading N K L p q).value := by
+  rw [firstLoading_value]
+  exact mul_pos (coverage1_pos hK hL hp hq) (by chemlib_pos)
+
+open IsothermClass
+
+/-- Without the competitor, a site with linear odds realizes the same loading. -/
+theorem firstLoading_single {α : Type*} [AdsorptionIsotherm α] (m : α)
+    (N : Quantity (base .amount)) (K L : Quantity InversePressure) (p : Quantity Pressure)
+    (hp : 0 ≤ p.value) (hs : AdsorptionIsotherm.coverage m p.value < 1)
+    (ho : occupancyOdds m p.value = K.value * p.value) :
+    (firstLoading N K L p 0).value = AdsorptionIsotherm.coverage m p.value * N.value := by
+  rw [firstLoading_value, Quantity.zero_value, coverage1_eq_langmuir_of_zero_competitor,
+    LangmuirIsotherm.coverage_eq_of_linear_odds m hp hs ho]
+
+end
+
 end Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir

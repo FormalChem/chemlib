@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 /-!
 # Volmer–Heyrovsky kinetics
@@ -370,4 +372,37 @@ theorem vhParams_witness : ∃ p : VHParams, p.ThermodynamicallyConsistent 1 := 
     norm_num [VHParams.ThermodynamicallyConsistent]
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Irreversible Volmer–Heyrovsky current density for a reference density J and reduced supply c. -/
+def vhDensity (p : VHParams) (c : ℝ) (η : Quantity ElectricPotential)
+    (J : Quantity (base .current - Area)) : Quantity (base .current - Area) :=
+  Quantity.cast (by dim_eq) ((⟨vhIrrev2Current p c η.value⟩ : Quantity Dimensionless) * J)
+
+/-- SI calibration of the irreversible Volmer–Heyrovsky response. -/
+@[chemlib_simp] theorem vhDensity_value (p : VHParams) (c : ℝ)
+    (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    (vhDensity p c η J).value = vhIrrev2Current p c η.value * J.value := by
+  unfold vhDensity
+  chemlib_simp_all
+
+/-- The normalized current is unchanged by conversion of the density scale. -/
+@[chemlib_simp] theorem toUnits_vhDensity (u : UnitScale) (p : VHParams)
+    (c : ℝ) (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    toUnits u (vhDensity p c η J) = vhIrrev2Current p c η.value * toUnits u J := by
+  unfold vhDensity
+  chemlib_units
+
+/-- Positive supply and calibration give positive current at every finite overpotential. -/
+theorem vhDensity_pos (p : VHParams) (c : ℝ) (hc : 0 < c)
+    (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) (hJ : 0 < J.value) :
+    0 < (vhDensity p c η J).value := by
+  rw [vhDensity_value]
+  have h := vhIrrev2Current_pos p hc η.value
+  exact mul_pos (by chemlib_thermo) (by chemlib_pos)
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability.VHModel

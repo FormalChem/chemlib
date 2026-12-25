@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
@@ -221,4 +223,43 @@ theorem ReactiveSite.rate_eq (m : ReactiveSite) {pA pB : ℝ} (_ha : 0 ≤ pA) (
   simp [rate]
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Turnover due to gas impacts on occupied sites. -/
+def collisionRate (k : Quantity AdsorptionRateConst)
+    (K : Quantity InversePressure) (p q : Quantity Pressure) :
+    Quantity Frequency :=
+  LangmuirIsotherm.coverage K.value p.value • Quantity.cast (by dim_eq) (k * q)
+
+/-- SI formula for turnover due to gas impacts on occupied sites. -/
+@[chemlib_simp] theorem collisionRate_value (k : Quantity AdsorptionRateConst)
+    (K : Quantity InversePressure) (p q : Quantity Pressure) :
+    (collisionRate k K p q).value =
+      rate k.value K.value p.value q.value := by
+  unfold collisionRate
+  unfold rate
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_collisionRate (u : UnitScale)
+    (k : Quantity AdsorptionRateConst)
+    (K : Quantity InversePressure) (p q : Quantity Pressure) :
+    toUnits u (collisionRate k K p q) =
+      rate (toUnits u k) (toUnits u K) (toUnits u p) (toUnits u q) := by
+  unfold collisionRate
+  unfold rate
+  rw [LangmuirIsotherm.coverage_in_units]
+  chemlib_units
+
+/-- A positive collision coefficient and positive pressures yield positive turnover. -/
+theorem collisionRate_pos (k : Quantity AdsorptionRateConst) (K : Quantity InversePressure)
+    (p q : Quantity Pressure) (hk : 0 < k.value) (hK : 0 < K.value)
+    (hp : 0 < p.value) (hq : 0 < q.value) : 0 < (collisionRate k K p q).value := by
+  rw [collisionRate_value, rate]
+  exact mul_pos (mul_pos hk (LangmuirIsotherm.coverage_pos hK hp)) (by chemlib_pos)
+
+end
+
 end Chemlib.SurfaceAndCatalysis.EleyRideal

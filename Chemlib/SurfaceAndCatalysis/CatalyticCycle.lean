@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Kinetics.MassAction
@@ -317,6 +319,41 @@ theorem CycleStep.tof_pos_iff (a b c d : CycleStep) (gas : GasConstant)
       molarRate b gas t * molarRate d gas t < molarRate a gas t * molarRate c gas t :=
   (turnover_direction (add_pos (add_pos (add_pos (molarRate_pos a gas t)
     (molarRate_pos b gas t)) (molarRate_pos c gas t)) (molarRate_pos d gas t))).1
+
+end
+
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Net two-step turnover with forward and reverse rates. -/
+def cycleFrequency (a b c d : Quantity Frequency) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq) ((a * c - b * d) / (a + b + c + d))
+
+/-- SI formula for net two-step turnover with forward and reverse rates. -/
+@[chemlib_simp] theorem cycleFrequency_value (a b c d : Quantity Frequency) :
+    (cycleFrequency a b c d).value =
+      tof a.value b.value c.value d.value := by
+  unfold cycleFrequency
+  unfold tof rateSum
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_cycleFrequency (u : UnitScale)
+    (a b c d : Quantity Frequency) :
+    toUnits u (cycleFrequency a b c d) =
+      tof (toUnits u a) (toUnits u b) (toUnits u c) (toUnits u d) := by
+  unfold cycleFrequency
+  unfold tof rateSum
+  chemlib_units
+
+/-- A forward bias gives positive turnover for positive elementary frequencies. -/
+theorem cycleFrequency_pos (a b c d : Quantity Frequency)
+    (ha : 0 < a.value) (hb : 0 < b.value) (hc : 0 < c.value) (hd : 0 < d.value)
+    (h : b.value * d.value < a.value * c.value) : 0 < (cycleFrequency a b c d).value := by
+  rw [cycleFrequency_value, tof, rateSum]
+  exact div_pos (sub_pos.mpr h) (by chemlib_pos)
 
 end
 

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.ChemicalEngineering.DimensionalTransport
 public import Chemlib.Foundations.Premises
@@ -410,4 +412,47 @@ theorem migration_of_unit_field {A : Type*} [LinearTransportLaw A] (a : A)
     migrationCurrent_eq, mul_one, neg_mul, mul_comm]
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+open Chemlib.ChemicalEngineering.DimensionalTransport Chemlib.Foundations
+
+/-- Field-free molar flux down a concentration gradient. -/
+def diffusiveFlux (D : Quantity Diffusivity)
+    (g : Quantity (Concentration - base .length)) : Quantity MolarFlux :=
+  Quantity.cast (by dim_eq) (((-1 : ℝ) • D) * g)
+
+/-- SI formula for field-free molar flux down a concentration gradient. -/
+@[chemlib_simp] theorem diffusiveFlux_value (D : Quantity Diffusivity)
+    (g : Quantity (Concentration - base .length)) :
+    (diffusiveFlux D g).value = flux D.value 0 0 g.value 0 0 := by
+  rw [diffusiveFlux, flux_no_field_no_flow]
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_diffusiveFlux (u : UnitScale)
+    (D : Quantity Diffusivity)
+    (g : Quantity (Concentration - base .length)) :
+    toUnits u (diffusiveFlux D g) =
+      -(toUnits u D) * toUnits u g := by
+  unfold diffusiveFlux
+  chemlib_units
+
+/-- Positive diffusivity drives transport opposite a positive gradient. -/
+theorem diffusiveFlux_neg (D : Quantity Diffusivity) (g : Quantity (Concentration - base .length))
+    (hd : 0 < D.value) (hg : 0 < g.value) : (diffusiveFlux D g).value < 0 := by
+  rw [diffusiveFlux_value, flux_no_field_no_flow, neg_mul]
+  exact neg_neg_of_pos (by chemlib_pos)
+
+/-- A linear law calibrated to the diffusivity reproduces this flux. -/
+theorem diffusiveFlux_linear {A : Type*} [LinearTransportLaw A] (m : A)
+    (D : Quantity Diffusivity) (g : Quantity (Concentration - base .length))
+    (h : LinearTransportLaw.L m = D.value) :
+    LinearTransportLaw.J m (-g.value) = (diffusiveFlux D g).value := by
+  rw [LinearTransportLaw.linear, h, diffusiveFlux_value, flux_no_field_no_flow]
+  chemlib_thermo
+
+end
+
 end Chemlib.Electrochemistry.NernstPlanck

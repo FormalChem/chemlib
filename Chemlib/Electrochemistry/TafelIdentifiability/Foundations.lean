@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.SurfaceAndCatalysis.Simplex
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -356,4 +358,47 @@ theorem apparentAlpha_kouteckyLevich_tendsto_zero (hj : Tendsto jk atTop atTop) 
 end MassTransport
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Voltage per decade for unit apparent transfer coefficient. -/
+def decadeVoltageQ (f : Quantity (-ElectricPotential)) :
+    Quantity ElectricPotential :=
+  Quantity.cast (by dim_eq) ((⟨Real.log 10⟩ : Quantity Dimensionless) / f)
+
+/-- SI formula for voltage per decade for unit apparent transfer coefficient. -/
+@[chemlib_simp] theorem decadeVoltageQ_value (f : Quantity (-ElectricPotential)) :
+    (decadeVoltageQ f).value =
+      decadeVoltage f.value := by
+  unfold decadeVoltageQ
+  unfold decadeVoltage
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_decadeVoltageQ (u : UnitScale)
+    (f : Quantity (-ElectricPotential)) :
+    toUnits u (decadeVoltageQ f) =
+      decadeVoltage (toUnits u f) := by
+  unfold decadeVoltageQ
+  unfold decadeVoltage
+  chemlib_units
+
+/-- A positive inverse thermal voltage gives a positive decade voltage. -/
+theorem decadeVoltageQ_pos (f : Quantity (-ElectricPotential)) (hf : 0 < f.value) :
+    0 < (decadeVoltageQ f).value := by
+  rw [decadeVoltageQ_value]
+  exact decadeVoltage_pos (by chemlib_pos)
+
+/-- Multiplying a measured slope by its nonzero transfer coefficient recovers the scale. -/
+theorem localSlope_calibration (f : Quantity (-ElectricPotential)) (j : ℝ → ℝ)
+    (η : Quantity ElectricPotential) (ha : apparentAlpha f.value j η.value ≠ 0) :
+    localTafelSlope f.value j η.value * apparentAlpha f.value j η.value =
+      (decadeVoltageQ f).value := by
+  rw [localTafelSlope_eq_decadeVoltage_div_alpha, decadeVoltageQ_value]
+  have h := div_mul_cancel₀ (decadeVoltage f.value) ha
+  chemlib_thermo
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability.Foundations

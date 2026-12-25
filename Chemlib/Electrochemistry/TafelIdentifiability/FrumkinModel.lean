@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 public import Mathlib.Topology.Order.IntermediateValue
@@ -660,4 +662,39 @@ def interactingFrumkinParams : FrumkinParams :=
   ⟨2, 1, 1 / 2, 1, by norm_num, by norm_num, by norm_num, zero_lt_one⟩
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Frumkin EC current density for unit chemical rate, density scale J and supply c. -/
+def interactingDensity (p : FrumkinParams) (c : ℝ) (η : Quantity ElectricPotential)
+    (J : Quantity (base .current - Area)) : Quantity (base .current - Area) :=
+  Quantity.cast (by dim_eq) ((⟨frumkinECCurrent p 1 c η.value⟩ : Quantity Dimensionless) * J)
+
+/-- SI calibration of the Frumkin EC response. -/
+@[chemlib_simp] theorem interactingDensity_value (p : FrumkinParams) (c : ℝ)
+    (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    (interactingDensity p c η J).value = frumkinECCurrent p 1 c η.value * J.value := by
+  unfold interactingDensity
+  chemlib_simp_all
+
+/-- The normalized current is unchanged by conversion of the density scale. -/
+@[chemlib_simp] theorem toUnits_interactingDensity (u : UnitScale) (p : FrumkinParams)
+    (c : ℝ) (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    toUnits u (interactingDensity p c η J) = frumkinECCurrent p 1 c η.value * toUnits u J := by
+  unfold interactingDensity
+  chemlib_units
+
+/-- Positive supply and calibration give positive current at every finite overpotential. -/
+theorem interactingDensity_pos (p : FrumkinParams) (c : ℝ) (_hc : 0 < c)
+    (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) (hJ : 0 < J.value) :
+    0 < (interactingDensity p c η J).value := by
+  rw [interactingDensity_value]
+  have h := show 0 < frumkinECCurrent p 1 c η.value by
+    unfold frumkinECCurrent frumkinActivity
+    exact mul_pos one_pos (mul_pos (frumkinTheta_spec p c η.value).1.1 (Real.exp_pos _))
+  exact mul_pos (by chemlib_thermo) (by chemlib_pos)
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel

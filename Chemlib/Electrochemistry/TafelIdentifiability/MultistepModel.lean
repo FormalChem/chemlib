@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 /-!
@@ -410,4 +412,37 @@ theorem twoState_preEquilibrium_witness :
   exact ⟨p, by constructor <;> norm_num [p]⟩
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Two-state multistep current density for a reference density J and reduced supply c. -/
+def twoStateDensity (p : TwoStateMultistepQEParams) (c : ℝ) (η : Quantity ElectricPotential)
+    (J : Quantity (base .current - Area)) : Quantity (base .current - Area) :=
+  Quantity.cast (by dim_eq) ((⟨twoStateMultistepCurrent p c η.value⟩ : Quantity Dimensionless) * J)
+
+/-- SI calibration of the two-state multistep response. -/
+@[chemlib_simp] theorem twoStateDensity_value (p : TwoStateMultistepQEParams) (c : ℝ)
+    (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    (twoStateDensity p c η J).value = twoStateMultistepCurrent p c η.value * J.value := by
+  unfold twoStateDensity
+  chemlib_simp_all
+
+/-- The normalized current is unchanged by conversion of the density scale. -/
+@[chemlib_simp] theorem toUnits_twoStateDensity (u : UnitScale) (p : TwoStateMultistepQEParams)
+    (c : ℝ) (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) :
+    toUnits u (twoStateDensity p c η J) = twoStateMultistepCurrent p c η.value * toUnits u J := by
+  unfold twoStateDensity
+  chemlib_units
+
+/-- Positive supply and calibration give positive current at every finite overpotential. -/
+theorem twoStateDensity_pos (p : TwoStateMultistepQEParams) (c : ℝ) (hc : 0 < c)
+    (η : Quantity ElectricPotential) (J : Quantity (base .current - Area)) (hJ : 0 < J.value) :
+    0 < (twoStateDensity p c η J).value := by
+  rw [twoStateDensity_value]
+  have h := twoStateMultistepCurrent_pos p (η := η.value) hc
+  exact mul_pos (by chemlib_thermo) (by chemlib_pos)
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel

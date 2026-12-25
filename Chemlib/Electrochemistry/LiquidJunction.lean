@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Electrochemistry.NernstPlanck
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -415,4 +418,46 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
     F_pos := one_pos }⟩
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Thermal voltage times the signed Henderson concentration factor. -/
+def junctionVoltage (RT : Quantity MolarEnergy) (F : Quantity MolarCharge)
+    (s : ℝ) : Quantity ElectricPotential := (-s) • Quantity.cast (by dim_eq) (RT / F)
+
+/-- SI formula for thermal voltage times the signed Henderson concentration factor. -/
+@[chemlib_simp] theorem junctionVoltage_value (RT : Quantity MolarEnergy) (F : Quantity MolarCharge)
+    (s : ℝ) : (junctionVoltage RT F s).value = -(RT.value / F.value) * s := by
+  unfold junctionVoltage
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_junctionVoltage (u : UnitScale)
+    (RT : Quantity MolarEnergy) (F : Quantity MolarCharge) (s : ℝ) :
+    toUnits u (junctionVoltage RT F s) = -(toUnits u RT / toUnits u F) * s := by
+  unfold junctionVoltage; chemlib_units
+
+open Chemlib.Foundations.ChemicalMixture Chemlib.Foundations
+
+/-- Using mole fractions instead of species amounts preserves transport numbers. -/
+theorem transport_moleFraction {A ι : Type*} [Fintype ι] [ChemicalMixture A ι]
+    (m : ModelAssumptions ι) (a : A) (i : ι) :
+    transportNumber m.z m.D (moleFraction a) i = transportNumber m.z m.D (moles a) i := by
+  have _hp : 0 < totalMoles a := totalMoles_pos a
+  unfold moleFraction
+  simp only [div_eq_mul_inv]
+  exact transport_scaled m (moles a) (s := (totalMoles a)⁻¹) (by chemlib_pos) i
+
+/-- Recover the original Henderson law from the endpoint concentrations. -/
+theorem junctionVoltage_henderson {ι : Type*} [Fintype ι] (m : ModelAssumptions ι)
+    (a b : ι → ℝ) (RT : Quantity MolarEnergy) (F : Quantity MolarCharge)
+    (ht : RT.value = m.R * m.T) (hf : F.value = m.F) :
+    (junctionVoltage RT F (diffusionSum m (fun i => b i - a i) *
+      logFactor (strength m a) (strength m b))).value = henderson m a b := by
+  rw [junctionVoltage_value, ht, hf, henderson]
+  chemlib_thermo
+
+end
+
 end Chemlib.Electrochemistry.LiquidJunction

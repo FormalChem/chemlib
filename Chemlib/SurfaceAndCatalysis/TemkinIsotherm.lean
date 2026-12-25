@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -300,4 +302,45 @@ theorem meanCoverage_le_of_linear_odds {α : Type*} [AdsorptionIsotherm α] (m :
   exact (meanCoverage_langmuir_bounds hK ha hp).2
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Minimum local affinity over the heterogeneous surface. -/
+def weakestAffinity (K : Quantity InversePressure) (a : ℝ) :
+    Quantity InversePressure :=
+  Quantity.cast (by dim_eq) (K * (⟨Real.exp (-a)⟩ : Quantity Dimensionless))
+
+/-- SI formula for minimum local affinity over the heterogeneous surface. -/
+@[chemlib_simp] theorem weakestAffinity_value (K : Quantity InversePressure) (a : ℝ) :
+    (weakestAffinity K a).value =
+      minAffinity K.value a := by
+  unfold weakestAffinity
+  unfold minAffinity
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_weakestAffinity (u : UnitScale)
+    (K : Quantity InversePressure) (a : ℝ) :
+    toUnits u (weakestAffinity K a) =
+      minAffinity (toUnits u K) a := by
+  unfold weakestAffinity
+  unfold minAffinity
+  chemlib_units
+
+/-- Even the weakest binding sites retain positive affinity. -/
+theorem weakestAffinity_pos (K : Quantity InversePressure) (a : ℝ) (hK : 0 < K.value) :
+    0 < (weakestAffinity K a).value := by
+  rw [weakestAffinity_value, minAffinity]
+  chemlib_pos
+
+/-- The logarithmic Temkin approximation depends only on the activity. -/
+theorem temkinCoverage_in_units (u : UnitScale) (K : Quantity InversePressure)
+    (p : Quantity Pressure) (a : ℝ) :
+    temkinCoverage (toUnits u K) a (toUnits u p) = temkinCoverage K.value a p.value := by
+  simp only [temkinCoverage, LangmuirIsotherm.siteActivity_in_units,
+    LangmuirIsotherm.siteActivity_value]
+
+end
+
 end Chemlib.SurfaceAndCatalysis.TemkinIsotherm

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
@@ -529,4 +531,44 @@ theorem kouteckyLevich_relative_drop_of_smallMassTransport {jk : ℝ → ℝ} {j
   simpa [SmallMassTransportFraction] using h
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Reduced bias controlling the reverse reaction in the assumption ledger. -/
+def reverseBias (n : ℝ) (f : Quantity (-ElectricPotential)) (η : Quantity ElectricPotential) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (((-n) • f) * η)
+
+/-- The exponent has the sign convention of the reverse branch. -/
+@[chemlib_simp] theorem reverseBias_value (n : ℝ) (f : Quantity (-ElectricPotential))
+    (η : Quantity ElectricPotential) : (reverseBias n f η).value = -n * f.value * η.value := by
+  unfold reverseBias
+  chemlib_simp_all
+
+/-- The exponent is unchanged when the voltage unit changes. -/
+@[chemlib_simp] theorem reverseBias_in_units (u : UnitScale) (n : ℝ)
+    (f : Quantity (-ElectricPotential)) (η : Quantity ElectricPotential) :
+    -n * toUnits u f * toUnits u η = (reverseBias n f η).value := by
+  rw [← Chemlib.Foundations.QuantityBridge.toUnits_dimensionless u]
+  unfold reverseBias
+  chemlib_units
+
+/-- Positive forward bias suppresses the reverse exponential below one. -/
+theorem reverseBias_suppression (n : ℝ) (f : Quantity (-ElectricPotential))
+    (η : Quantity ElectricPotential) (hn : 0 < n) (hf : 0 < f.value) (hη : 0 < η.value) :
+    Real.exp (reverseBias n f η).value < 1 := by
+  rw [Real.exp_lt_one_iff, reverseBias_value]
+  have h : 0 < n * f.value * η.value := by chemlib_pos
+  chemlib_thermo
+
+/-- The back-reaction budget is independent of coherent voltage units. -/
+theorem negligible_in_units (u : UnitScale) (n ε : ℝ) (f : Quantity (-ElectricPotential))
+    (η : Quantity ElectricPotential) :
+    NegligibleBackReaction n (toUnits u f) (toUnits u η) ε ↔
+      NegligibleBackReaction n f.value η.value ε := by
+  simp only [NegligibleBackReaction, reverseBias_in_units, reverseBias_value]
+
+end
+
 end Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger

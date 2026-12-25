@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Dynamics.Flow
@@ -397,4 +399,38 @@ theorem RedoxStep.turnoverTime_eq (a b : RedoxStep) (gas : GasConstant)
   exact (rate_resistance_and_bounds (molarRate_pos a gas t) (molarRate_pos b gas t)).1
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Steady turnover frequency for reduction and reoxidation. -/
+def turnoverQ (a b : Quantity Frequency) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq) ((a * b) / (a + b))
+
+/-- SI formula for steady turnover frequency for reduction and reoxidation. -/
+@[chemlib_simp] theorem turnoverQ_value (a b : Quantity Frequency) :
+    (turnoverQ a b).value =
+      rate a.value b.value := by
+  unfold turnoverQ
+  unfold rate
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_turnoverQ (u : UnitScale)
+    (a b : Quantity Frequency) :
+    toUnits u (turnoverQ a b) =
+      rate (toUnits u a) (toUnits u b) := by
+  unfold turnoverQ
+  unfold rate
+  chemlib_units
+
+/-- Both half-cycles must run to obtain a positive steady turnover. -/
+theorem turnoverQ_pos (a b : Quantity Frequency) (ha : 0 < a.value) (hb : 0 < b.value) :
+    0 < (turnoverQ a b).value := by
+  rw [turnoverQ_value, rate]
+  chemlib_pos
+
+end
+
 end Chemlib.SurfaceAndCatalysis.MarsVanKrevelen

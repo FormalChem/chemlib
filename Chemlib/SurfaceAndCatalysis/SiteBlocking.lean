@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 public import Chemlib.Kinetics.ArrheniusLaw
@@ -212,4 +214,48 @@ theorem promotedRate_gt_of_thermalState (s : Chemlib.Foundations.Premises.Therma
   promotedRate_gt m hA hd s.R_pos s.T_pos ht
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Turnover on an ensemble requiring n unblocked sites. -/
+def ensembleFrequency (k : Quantity Frequency) (θ : ℝ) (n : ℕ) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq) (k * (⟨(1 - θ) ^ n⟩ : Quantity Dimensionless))
+
+/-- SI formula for turnover on an ensemble requiring n unblocked sites. -/
+@[chemlib_simp] theorem ensembleFrequency_value (k : Quantity Frequency) (θ : ℝ) (n : ℕ) :
+    (ensembleFrequency k θ n).value =
+      ensembleRate k.value θ n := by
+  unfold ensembleFrequency
+  rw [ensembleRate_eq]
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_ensembleFrequency (u : UnitScale)
+    (k : Quantity Frequency) (θ : ℝ) (n : ℕ) :
+    toUnits u (ensembleFrequency k θ n) =
+      ensembleRate (toUnits u k) θ n := by
+  unfold ensembleFrequency
+  rw [ensembleRate_eq]
+  chemlib_units
+
+/-- Partial blocking leaves a positive rate for any finite ensemble. -/
+theorem ensembleFrequency_pos (k : Quantity Frequency) (θ : ℝ) (n : ℕ)
+    (hk : 0 < k.value) (hθ : θ < 1) : 0 < (ensembleFrequency k θ n).value := by
+  rw [ensembleFrequency_value, ensembleRate_eq]
+  exact mul_pos (by chemlib_pos) (pow_pos (sub_pos.mpr hθ) _)
+
+open IsothermClass
+
+/-- Independent site blocking cannot give negative turnover on a physical isotherm. -/
+theorem blockedTurnover_nonneg {α : Type*} [AdsorptionIsotherm α] (m : α)
+    (k : Quantity Frequency) (p : Quantity Pressure) (n : ℕ) (hk : 0 ≤ k.value)
+    (hp : 0 ≤ p.value) :
+    0 ≤ (ensembleFrequency k (AdsorptionIsotherm.coverage m p.value) n).value := by
+  rw [ensembleFrequency_value, ensembleRate_eq]
+  exact mul_nonneg hk (pow_nonneg (IsothermClass.vacancy_nonneg m hp) _)
+
+end
+
 end Chemlib.SurfaceAndCatalysis.SiteBlocking

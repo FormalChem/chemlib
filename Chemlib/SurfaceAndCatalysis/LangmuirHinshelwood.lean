@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
@@ -230,4 +232,56 @@ theorem apparentOrder_tendsto_high (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy 
   ring
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Pressure of A maximizing turnover at fixed B pressure. -/
+def optimalPressureQ (K L : Quantity InversePressure)
+    (p : Quantity Pressure) :
+    Quantity Pressure :=
+  Quantity.cast (by dim_eq) ((Quantity.one + LangmuirIsotherm.siteActivity L p) / K)
+
+/-- SI formula for pressure of A maximizing turnover at fixed B pressure. -/
+@[chemlib_simp] theorem optimalPressureQ_value (K L : Quantity InversePressure)
+    (p : Quantity Pressure) :
+    (optimalPressureQ K L p).value =
+      optimalPressure K.value L.value p.value := by
+  unfold optimalPressureQ
+  unfold optimalPressure Quantity.one
+  chemlib_simp_all
+
+/-- Coherent readings of the same observable. -/
+@[chemlib_simp] theorem toUnits_optimalPressureQ (u : UnitScale)
+    (K L : Quantity InversePressure)
+    (p : Quantity Pressure) :
+    toUnits u (optimalPressureQ K L p) =
+      optimalPressure (toUnits u K) (toUnits u L) (toUnits u p) := by
+  unfold optimalPressureQ
+  unfold optimalPressure Quantity.one
+  rw [LangmuirIsotherm.siteActivity_in_units]
+  chemlib_units
+
+/-- Positive affinities place the optimum at a positive pressure. -/
+theorem optimalPressureQ_pos (K L : Quantity InversePressure) (p : Quantity Pressure)
+    (hK : 0 < K.value) (hL : 0 < L.value) (hp : 0 ≤ p.value) :
+    0 < (optimalPressureQ K L p).value := by
+  rw [optimalPressureQ_value, optimalPressure]
+  chemlib_pos
+
+open IsothermClass
+open CompetitiveLangmuir (coverage1)
+
+/-- A calibrated competitive slice has equal occupancy and vacancy at optimal pressure. -/
+theorem vacancy_at_optimum {α : Type*} [AdsorptionIsotherm α] (m : α)
+    (K L : Quantity InversePressure) (p : Quantity Pressure) (ha : 0 < K.value)
+    (hb : 0 < L.value) (hp : 0 < p.value)
+    (h : ∀ x, AdsorptionIsotherm.coverage m x = coverage1 K.value L.value x p.value) :
+    IsothermClass.vacancy m (optimalPressureQ K L p).value = 1 / 2 := by
+  apply vacancy_eq_half_of_isHalfCoverage m (optimalPressureQ_pos K L p ha hb hp.le).le
+  unfold IsHalfCoverage
+  rw [h, optimalPressureQ_value, coverage1_at_optimalPressure ha hb hp]
+
+end
+
 end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood

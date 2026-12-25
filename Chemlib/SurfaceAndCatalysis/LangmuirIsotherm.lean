@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -472,4 +474,39 @@ theorem coverage_eq_of_linear_odds {α : Type*} [AdsorptionIsotherm α] (m : α)
   rw [coverage_eq_odds_div_one_add_odds m hp hs, ho, coverage]
 
 end
+noncomputable section
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Dimensionless activity of a gas at a Langmuir site. -/
+def siteActivity (K : Quantity InversePressure) (p : Quantity Pressure) :
+    Quantity Dimensionless := Quantity.cast (by dim_eq) (K * p)
+
+/-- The activity is the affinity-pressure product. -/
+@[chemlib_simp] theorem siteActivity_value (K : Quantity InversePressure)
+    (p : Quantity Pressure) : (siteActivity K p).value = K.value * p.value := by
+  unfold siteActivity
+  chemlib_simp_all
+
+/-- Affinity and pressure scales cancel in the site activity. -/
+@[chemlib_simp] theorem siteActivity_in_units (u : UnitScale) (K : Quantity InversePressure)
+    (p : Quantity Pressure) : toUnits u K * toUnits u p = (siteActivity K p).value := by
+  rw [← toUnits_mul, ← toUnits_cast u (show InversePressure + Pressure = Dimensionless by
+    dim_eq), Chemlib.Foundations.QuantityBridge.toUnits_dimensionless]
+  chemlib_units
+
+/-- Coverage is independent of the pressure unit. -/
+theorem coverage_in_units (u : UnitScale) (K : Quantity InversePressure)
+    (p : Quantity Pressure) : coverage (toUnits u K) (toUnits u p) = coverage K.value p.value := by
+  simp only [coverage, siteActivity_in_units, siteActivity_value]
+
+/-- Positive gas pressure and affinity give a positive occupied fraction. -/
+theorem coverage_in_units_pos (u : UnitScale) (K : Quantity InversePressure)
+    (p : Quantity Pressure) (hK : 0 < K.value) (hp : 0 < p.value) :
+    0 < coverage (toUnits u K) (toUnits u p) := by
+  rw [coverage_in_units]
+  apply coverage_pos <;> chemlib_pos
+
+end
+
 end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
