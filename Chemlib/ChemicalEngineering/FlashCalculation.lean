@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.ChemicalEngineering.BubbleDewPoint
@@ -403,4 +404,35 @@ theorem modelAssumptions_nonempty :
   fin_cases i <;> norm_num
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Vapour molar flow from the flash fraction and feed. -/
+noncomputable def vapourFlow
+    (fraction : Quantity Dimensionless)
+    (feed : Quantity (base .amount - base .time)) :
+    Quantity (base .amount - base .time) :=
+  Quantity.cast (by dim_eq) (fraction * feed)
+
+/-- SI reading of vapour molar flow from the flash fraction and feed. -/
+@[chemlib_simp] theorem vapourFlow_value
+    (fraction : Quantity Dimensionless)
+    (feed : Quantity (base .amount - base .time)) :
+    (vapourFlow fraction feed).value =
+      fraction.value * feed.value := by
+  unfold vapourFlow
+  chemlib_units
+
+/-- Coherent unit conversion for vapour molar flow from the flash fraction and feed. -/
+@[chemlib_simp] theorem vapourFlow_toUnits (u : UnitScale)
+    (fraction : Quantity Dimensionless)
+    (feed : Quantity (base .amount - base .time)) :
+    toUnits u (vapourFlow fraction feed) =
+      toUnits u fraction * toUnits u feed := by
+  simp only [vapourFlow, toUnits_cast, toUnits_mul]
+
+/-- The two outlet molar flows conserve feed at every flash fraction. -/
+theorem flash_balance (β : Quantity Dimensionless) (feed : Quantity (base .amount - base .time)) :
+    vapourFlow β feed + vapourFlow (Quantity.one - β) feed = feed := by
+  chemlib_units
+
 end Chemlib.ChemicalEngineering.FlashCalculation

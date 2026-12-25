@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Fourier.AddCircle
@@ -440,5 +441,55 @@ end
 /-- The zero-frequency bin is independent of record length and sampling interval. -/
 @[chemlib_simp] theorem binFrequency_zero (n : ℕ) (d : ℝ) : binFrequency n d 0 = 0 := by
   simp [binFrequency]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Frequency from cycle count and record duration. -/
+noncomputable def spectralFrequency
+    (cycles : Quantity Dimensionless) (duration : Quantity (base .time)) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq) (cycles / duration)
+
+/-- SI reading of frequency from cycle count and record duration. -/
+@[chemlib_simp] theorem spectralFrequency_value
+    (cycles : Quantity Dimensionless) (duration : Quantity (base .time)) :
+    (spectralFrequency cycles duration).value =
+      cycles.value / duration.value := by
+  unfold spectralFrequency
+  chemlib_units
+
+/-- Coherent unit conversion for frequency from cycle count and record duration. -/
+@[chemlib_simp] theorem spectralFrequency_toUnits (u : UnitScale)
+    (cycles : Quantity Dimensionless) (duration : Quantity (base .time)) :
+    toUnits u (spectralFrequency cycles duration) =
+      toUnits u cycles / toUnits u duration := by
+  simp only [spectralFrequency, toUnits_cast, toUnits_div]
+
+/-- Spectroscopic wavenumber in a medium of given wave speed. -/
+noncomputable def wavenumber
+    (freq : Quantity Frequency) (speed : Quantity Velocity) :
+    Quantity (-base .length) :=
+  Quantity.cast (by dim_eq) (freq / speed)
+
+/-- SI reading of spectroscopic wavenumber in a medium of given wave speed. -/
+@[chemlib_simp] theorem wavenumber_value
+    (freq : Quantity Frequency) (speed : Quantity Velocity) :
+    (wavenumber freq speed).value =
+      freq.value / speed.value := by
+  unfold wavenumber
+  chemlib_units
+
+/-- Coherent unit conversion for spectroscopic wavenumber in a medium of given wave speed. -/
+@[chemlib_simp] theorem wavenumber_toUnits (u : UnitScale)
+    (freq : Quantity Frequency) (speed : Quantity Velocity) :
+    toUnits u (wavenumber freq speed) =
+      toUnits u freq / toUnits u speed := by
+  simp only [wavenumber, toUnits_cast, toUnits_div]
+
+/-- The DFT bin counts k cycles over n sampling intervals. -/
+theorem spectralFrequency_bin (n k : ℕ) (dt : Quantity (base .time)) :
+    (spectralFrequency ⟨k⟩ ((n : ℝ) • dt)).value = binFrequency n dt.value k := by
+  rw [spectralFrequency_value, Quantity.smul_value]
+  rfl
 
 end Chemlib.AnalyticalChemistry.FourierTransformInstrumentation

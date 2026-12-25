@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportInterface
 public import Chemlib.Foundations.Units
 public import Chemlib.Meta.DimEq
@@ -608,5 +609,40 @@ theorem reservoir_entropy_gain (s : HeatTransferSurface) (a b : Premises.Positiv
   have := b.T_pos
   dsimp only
   field_simp
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Required area for a specified duty and log mean temperature gap. -/
+noncomputable def areaForDuty
+    (duty : Quantity Power)
+    (coeff : Quantity (Power - Area - base .temperature))
+    (gap : Quantity (base .temperature)) :
+    Quantity Area :=
+  Quantity.cast (by dim_eq) (duty / (coeff * gap))
+
+/-- SI reading of required area for a specified duty and log mean temperature gap. -/
+@[chemlib_simp] theorem areaForDuty_value
+    (duty : Quantity Power)
+    (coeff : Quantity (Power - Area - base .temperature))
+    (gap : Quantity (base .temperature)) :
+    (areaForDuty duty coeff gap).value =
+      duty.value / (coeff.value * gap.value) := by
+  unfold areaForDuty
+  chemlib_units
+
+/-- Coherent unit conversion for required area for a specified duty and log mean temperature gap. -/
+@[chemlib_simp] theorem areaForDuty_toUnits (u : UnitScale)
+    (duty : Quantity Power)
+    (coeff : Quantity (Power - Area - base .temperature))
+    (gap : Quantity (base .temperature)) :
+    toUnits u (areaForDuty duty coeff gap) =
+      toUnits u duty / (toUnits u coeff * toUnits u gap) := by
+  simp only [areaForDuty, toUnits_cast, toUnits_mul, toUnits_div]
+
+/-- The dimensional heat duty has the flux reading of the surface transport law. -/
+theorem heatDuty_eq_flux (s : HeatTransferSurface) (gap : Quantity (base .temperature)) :
+    (heatDuty s gap).value = Chemlib.Foundations.LinearTransportLaw.J s gap.value := by
+  rw [Chemlib.Foundations.LinearTransportLaw.linear]
+  rfl
 
 end Chemlib.ChemicalEngineering.HeatExchangerLMTD

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -278,4 +280,42 @@ theorem distribution_ratio_ideal_volume (t : ThermalState) {V : ℝ} (hv : 0 < V
   field_simp [m.pressure_pos.ne']
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Vapour mole fraction from partial and total pressures. -/
+noncomputable def vapourFraction
+    (partialP : Quantity Pressure) (totalP : Quantity Pressure) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (partialP / totalP)
+
+/-- SI reading of vapour mole fraction from partial and total pressures. -/
+@[chemlib_simp] theorem vapourFraction_value
+    (partialP : Quantity Pressure) (totalP : Quantity Pressure) :
+    (vapourFraction partialP totalP).value =
+      partialP.value / totalP.value := by
+  unfold vapourFraction
+  chemlib_units
+
+/-- Coherent unit conversion for vapour mole fraction from partial and total pressures. -/
+@[chemlib_simp] theorem vapourFraction_toUnits (u : UnitScale)
+    (partialP : Quantity Pressure) (totalP : Quantity Pressure) :
+    toUnits u (vapourFraction partialP totalP) =
+      toUnits u partialP / toUnits u totalP := by
+  simp only [vapourFraction, toUnits_cast, toUnits_div]
+
+open Chemlib.Foundations Chemlib.Thermodynamics
+
+/-- A phase pressure supplies the denominator of Dalton's law in any coherent units. -/
+theorem vapourFraction_phase {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    [ThermodynamicPhase M S] (phase : M) (p : Quantity Pressure) (u : UnitScale) :
+    toUnits u p / toUnits u (ThermodynamicPhase.pressureQuantity phase) =
+      (vapourFraction p (ThermodynamicPhase.pressureQuantity phase)).value := by
+  chemlib_simp_all
+
+/-- At fixed composition, the binary bubble pressure scales with the saturation pressures. -/
+theorem bubblePressure_in_units (u : UnitScale) (a b : Quantity Pressure) (x : ℝ) :
+    toUnits u (x • a + (1 - x) • b) = bubblePressure (toUnits u a) (toUnits u b) x := by
+  rw [toUnits_add, toUnits_smul, toUnits_smul]
+  rfl
+
 end Chemlib.ChemicalEngineering.BubbleDewPoint

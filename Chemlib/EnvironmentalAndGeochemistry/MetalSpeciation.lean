@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Chemlib.AnalyticalChemistry.AcidBase
 /-!
@@ -327,5 +328,34 @@ end
 
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 (fun _ => 1)) :=
   ⟨⟨by decide, rfl, fun _ _ _ => zero_lt_one⟩⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Metal concentration carried by one complex. -/
+noncomputable def speciesConcentration
+    (fraction : Quantity Dimensionless) (total : Quantity Concentration) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) (fraction * total)
+
+/-- SI reading of metal concentration carried by one complex. -/
+@[chemlib_simp] theorem speciesConcentration_value
+    (fraction : Quantity Dimensionless) (total : Quantity Concentration) :
+    (speciesConcentration fraction total).value =
+      fraction.value * total.value := by
+  unfold speciesConcentration
+  chemlib_units
+
+/-- Coherent unit conversion for metal concentration carried by one complex. -/
+@[chemlib_simp] theorem speciesConcentration_toUnits (u : UnitScale)
+    (fraction : Quantity Dimensionless) (total : Quantity Concentration) :
+    toUnits u (speciesConcentration fraction total) =
+      toUnits u fraction * toUnits u total := by
+  simp only [speciesConcentration, toUnits_cast, toUnits_mul]
+
+/-- Summing the equilibrium species readings recovers the analytical concentration. -/
+theorem speciesConcentration_sum {N : ℕ} {β : ℕ → ℝ} (h : ModelAssumptions N β)
+    {x : ℝ} (hx : 0 < x) (total : Quantity Concentration) :
+    (∑ i ∈ range (N + 1), (speciesConcentration ⟨alpha N β x i⟩ total).value) = total.value := by
+  simp only [speciesConcentration_value, ← Finset.sum_mul, sum_alpha h hx, one_mul]
 
 end Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation

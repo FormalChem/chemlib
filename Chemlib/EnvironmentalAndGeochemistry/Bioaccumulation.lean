@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
 
 /-!
@@ -236,5 +237,35 @@ theorem lipid_bmf_and_fugacity {pred prey zPred zPrey : ℝ} (hz : zPred = zPrey
   have hr := factor_from_fugacities (pred := pred) hZ hZ hc
   rw [div_self hZ.ne', one_mul] at hr
   exact ⟨hr.symm, by rw [hr, one_lt_div (div_pos hc hZ)]⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Bioconcentration factor on a common volume basis. -/
+noncomputable def bioconcentration
+    (tissue : Quantity Concentration) (water : Quantity Concentration) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (tissue / water)
+
+/-- SI reading of bioconcentration factor on a common volume basis. -/
+@[chemlib_simp] theorem bioconcentration_value
+    (tissue : Quantity Concentration) (water : Quantity Concentration) :
+    (bioconcentration tissue water).value =
+      tissue.value / water.value := by
+  unfold bioconcentration
+  chemlib_units
+
+/-- Coherent unit conversion for bioconcentration factor on a common volume basis. -/
+@[chemlib_simp] theorem bioconcentration_toUnits (u : UnitScale)
+    (tissue : Quantity Concentration) (water : Quantity Concentration) :
+    toUnits u (bioconcentration tissue water) =
+      toUnits u tissue / toUnits u water := by
+  simp only [bioconcentration, toUnits_cast, toUnits_div]
+
+/-- A common change of concentration units leaves the measured factor unchanged. -/
+theorem concentrationFactor_in_units (u : UnitScale) (tissue water : Quantity Concentration) :
+    concentrationFactor (toUnits u tissue) (toUnits u water) =
+      (bioconcentration tissue water).value := by
+  unfold concentrationFactor
+  chemlib_simp_all
 
 end Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation

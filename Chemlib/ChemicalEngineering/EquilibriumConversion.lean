@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.ThermoTactics
+public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.LegendreStability
 public import Chemlib.ChemicalEngineering.Reactors
@@ -284,5 +287,51 @@ theorem reactionGibbs_zero_iff_of_thermalState (s : Chemlib.Foundations.Premises
   reactionGibbs_zero_iff s.R_pos s.T_pos ha hb hX hB
 
 end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar Gibbs change relative to the thermal energy RT. -/
+noncomputable def reducedGibbs
+    (dg : Quantity MolarEnergy)
+    (gas : Quantity MolarEntropy)
+    (temp : Quantity (base .temperature)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (dg / (gas * temp))
+
+/-- SI reading of molar Gibbs change relative to the thermal energy RT. -/
+@[chemlib_simp] theorem reducedGibbs_value
+    (dg : Quantity MolarEnergy)
+    (gas : Quantity MolarEntropy)
+    (temp : Quantity (base .temperature)) :
+    (reducedGibbs dg gas temp).value =
+      dg.value / (gas.value * temp.value) := by
+  unfold reducedGibbs
+  chemlib_units
+
+/-- Coherent unit conversion for molar Gibbs change relative to the thermal energy RT. -/
+@[chemlib_simp] theorem reducedGibbs_toUnits (u : UnitScale)
+    (dg : Quantity MolarEnergy)
+    (gas : Quantity MolarEntropy)
+    (temp : Quantity (base .temperature)) :
+    toUnits u (reducedGibbs dg gas temp) =
+      toUnits u dg / (toUnits u gas * toUnits u temp) := by
+  simp only [reducedGibbs, toUnits_cast, toUnits_mul, toUnits_div]
+
+/-- The standard Gibbs change determines K through a dimensionless exponent. -/
+theorem equilibriumConstant_quantity (gas : Quantity MolarEntropy)
+    (temp : Quantity (base .temperature)) (g : ℝ → ℝ) :
+    equilibriumConstant gas.value g temp.value =
+      Real.exp (-(reducedGibbs ⟨g temp.value⟩ gas temp).value) := by
+  rw [equilibriumConstant, reducedGibbs_value]
+  congr 1
+  chemlib_thermo
+
+open Chemlib.Kinetics ReversibleInterface
+
+/-- A reversible stage at zero affinity has no net reaction rate. -/
+theorem equilibrium_rate {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
+    (hx : x ∈ domain m) (h : affinity m x = 0) :
+    (⟨netFlux m x⟩ : Quantity ReactionRate) = 0 :=
+  Quantity.ext ((netFlux_eq_zero_iff m x hx).mpr h)
 
 end Chemlib.ChemicalEngineering.EquilibriumConversion

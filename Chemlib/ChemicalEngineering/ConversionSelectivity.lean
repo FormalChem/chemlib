@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -317,4 +319,41 @@ theorem series_tank_optimal_residence {feed k₁ k₂ : ℝ}
       rfl
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Conversion calculated from molar flow rates. -/
+noncomputable def flowConversion
+    (spent : Quantity (base .amount - base .time))
+    (feed : Quantity (base .amount - base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (spent / feed)
+
+/-- SI reading of conversion calculated from molar flow rates. -/
+@[chemlib_simp] theorem flowConversion_value
+    (spent : Quantity (base .amount - base .time))
+    (feed : Quantity (base .amount - base .time)) :
+    (flowConversion spent feed).value =
+      spent.value / feed.value := by
+  unfold flowConversion
+  chemlib_units
+
+/-- Coherent unit conversion for conversion calculated from molar flow rates. -/
+@[chemlib_simp] theorem flowConversion_toUnits (u : UnitScale)
+    (spent : Quantity (base .amount - base .time))
+    (feed : Quantity (base .amount - base .time)) :
+    toUnits u (flowConversion spent feed) =
+      toUnits u spent / toUnits u feed := by
+  simp only [flowConversion, toUnits_cast, toUnits_div]
+
+/-- Unreacted and consumed molar flow together account for the feed. -/
+theorem feed_balance (feed spent : Quantity (base .amount - base .time)) :
+    (feed - spent).value + spent.value = feed.value := by
+  chemlib_stoich
+
+/-- Changing the molar flow unit preserves conversion. -/
+theorem conversion_in_units (u : UnitScale) (feed spent : Quantity (base .amount - base .time)) :
+    conversion (toUnits u feed) (toUnits u spent) = (flowConversion spent feed).value := by
+  unfold conversion
+  chemlib_simp_all
+
 end Chemlib.ChemicalEngineering.ConversionSelectivity

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -419,4 +420,37 @@ theorem HenrySite.half_at_H (m : HenrySite) : IsHalfCoverage m m.H := by
     (LangmuirSite.mk _ (inv_pos.mpr h)).halfCoverage_at_inv_K
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Partial pressure at a given dissolved activity. -/
+noncomputable def henryPressureQuantity
+    (constant : Quantity Pressure) (activity : Quantity Dimensionless) :
+    Quantity Pressure :=
+  Quantity.cast (by dim_eq) (constant * activity)
+
+/-- SI reading of partial pressure at a given dissolved activity. -/
+@[chemlib_simp] theorem henryPressureQuantity_value
+    (constant : Quantity Pressure) (activity : Quantity Dimensionless) :
+    (henryPressureQuantity constant activity).value =
+      constant.value * activity.value := by
+  unfold henryPressureQuantity
+  chemlib_units
+
+/-- Coherent unit conversion for partial pressure at a given dissolved activity. -/
+@[chemlib_simp] theorem henryPressureQuantity_toUnits (u : UnitScale)
+    (constant : Quantity Pressure) (activity : Quantity Dimensionless) :
+    toUnits u (henryPressureQuantity constant activity) =
+      toUnits u constant * toUnits u activity := by
+  simp only [henryPressureQuantity, toUnits_cast, toUnits_mul]
+
+/-- At ideal equilibrium the activity-normalized pressure recovers Henry's constant. -/
+theorem henryConstant_of_equilibrium {R T ref gas liq : ℝ} (p : Quantity Pressure)
+    (a : Quantity Dimensionless) (hR : 0 < R) (hT : 0 < T) (hr : 0 < ref)
+    (hp : 0 < p.value) (ha : 0 < a.value)
+    (he : Equilibrium R T ref gas liq p.value a.value) :
+    Quantity.cast (by dim_eq) (p / a) =
+      (⟨henryConstant R T ref gas liq⟩ : Quantity Pressure) := by
+  apply Quantity.ext
+  exact (div_eq_iff ha.ne').mpr (pressure_eq_henry_mul_activity hR hT hr hp ha he)
+
 end Chemlib.ChemicalEngineering.HenryLaw

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -288,4 +289,38 @@ theorem molarFlow_eq (s : ThermalState) {osm dp mu L R : ℝ} (_hosm : 0 < osm)
   rw [molarFlow, flowRate_eq_hagenPoiseuille]
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Volumetric flow under a pressure drop in a round tube. -/
+noncomputable def pipeFlow
+    (dp : Quantity Pressure)
+    (mu : Quantity (Pressure + base .time))
+    (len : Quantity (base .length))
+    (r : Quantity (base .length)) :
+    Quantity (Volume - base .time) :=
+  Quantity.cast (by dim_eq) ((Real.pi • (r * r * r * r * dp)) / ((8 : ℝ) • (mu * len)))
+
+/-- SI reading of volumetric flow under a pressure drop in a round tube. -/
+@[chemlib_simp] theorem pipeFlow_value
+    (dp : Quantity Pressure)
+    (mu : Quantity (Pressure + base .time))
+    (len : Quantity (base .length))
+    (r : Quantity (base .length)) :
+    (pipeFlow dp mu len r).value =
+      flowRate dp.value mu.value len.value r.value := by
+  unfold pipeFlow
+  rw [flowRate_eq_hagenPoiseuille]
+  chemlib_units
+
+/-- Coherent unit conversion for volumetric flow under a pressure drop in a round tube. -/
+@[chemlib_simp] theorem pipeFlow_toUnits (u : UnitScale)
+    (dp : Quantity Pressure)
+    (mu : Quantity (Pressure + base .time))
+    (len : Quantity (base .length))
+    (r : Quantity (base .length)) :
+    toUnits u (pipeFlow dp mu len r) =
+      Real.pi * toUnits u r ^ 4 * toUnits u dp / (8 * toUnits u mu * toUnits u len) := by
+  simp only [pipeFlow, toUnits_cast, toUnits_mul, toUnits_div, toUnits_smul]
+  ring
+
 end Chemlib.ChemicalEngineering.HagenPoiseuille

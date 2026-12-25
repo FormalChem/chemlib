@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -401,4 +402,41 @@ theorem peak_concentration_scaled (h : IsSolution c k l x) (hc : 0 < c) (hk : 0 
     · field_simp [hk.ne', sub_ne_zero.mpr hne]
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Net formation rate of the intermediate in A → B → C. -/
+noncomputable def intermediateRate
+    (k : Quantity Frequency)
+    (a : Quantity Concentration)
+    (l : Quantity Frequency)
+    (b : Quantity Concentration) :
+    Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) (k * a - l * b)
+
+/-- SI reading of net formation rate of the intermediate in A → B → C. -/
+@[chemlib_simp] theorem intermediateRate_value
+    (k : Quantity Frequency)
+    (a : Quantity Concentration)
+    (l : Quantity Frequency)
+    (b : Quantity Concentration) :
+    (intermediateRate k a l b).value =
+      k.value * a.value - l.value * b.value := by
+  unfold intermediateRate
+  chemlib_units
+
+/-- Coherent unit conversion for net formation rate of the intermediate in A → B → C. -/
+@[chemlib_simp] theorem intermediateRate_toUnits (u : UnitScale)
+    (k : Quantity Frequency)
+    (a : Quantity Concentration)
+    (l : Quantity Frequency)
+    (b : Quantity Concentration) :
+    toUnits u (intermediateRate k a l b) =
+      toUnits u k * toUnits u a - toUnits u l * toUnits u b := by
+  simp only [intermediateRate, toUnits_cast, toUnits_mul,
+    Chemlib.Foundations.QuantityBridge.toUnits_sub]
+
+/-- The second component of the kinetic balance is the rate of intermediate buildup. -/
+theorem intermediateRate_balance (k l : Quantity Frequency) (z : State) :
+    (intermediateRate k ⟨z 0⟩ l ⟨z 1⟩).value = balances k.value l.value z 1 := rfl
+
 end Chemlib.ChemicalEngineering.ConsecutiveReactions

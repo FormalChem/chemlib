@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -363,5 +364,49 @@ theorem dissolutionGibbs_eq_zero_iff (state : Chemlib.Foundations.Premises.Therm
     (mu0S := μS) state.R_pos state.T_pos hx hy).1
 
 attribute [chemlib_simp] solubilityOneOne_at_zero
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Concentration product for a binary 1:1 salt. -/
+noncomputable def ionicProductOneOne
+    (cation : Quantity Concentration) (anion : Quantity Concentration) :
+    Quantity (2 • Concentration) :=
+  Quantity.cast (by dim_eq) (cation * anion)
+
+/-- SI reading of concentration product for a binary 1:1 salt. -/
+@[chemlib_simp] theorem ionicProductOneOne_value
+    (cation : Quantity Concentration) (anion : Quantity Concentration) :
+    (ionicProductOneOne cation anion).value =
+      cation.value * anion.value := by
+  unfold ionicProductOneOne
+  chemlib_units
+
+/-- Coherent unit conversion for concentration product for a binary 1:1 salt. -/
+@[chemlib_simp] theorem ionicProductOneOne_toUnits (u : UnitScale)
+    (cation : Quantity Concentration) (anion : Quantity Concentration) :
+    toUnits u (ionicProductOneOne cation anion) =
+      toUnits u cation * toUnits u anion := by
+  simp only [ionicProductOneOne, toUnits_cast, toUnits_mul]
+
+/-- Contribution of a species of charge z to ionic strength. -/
+noncomputable def ionicStrengthTerm
+    (z : ℝ) (c : Quantity Concentration) :
+    Quantity Concentration :=
+  (z ^ 2 / 2 : ℝ) • c
+
+/-- SI reading of contribution of a species of charge z to ionic strength. -/
+@[chemlib_simp] theorem ionicStrengthTerm_value
+    (z : ℝ) (c : Quantity Concentration) :
+    (ionicStrengthTerm z c).value =
+      z ^ 2 / 2 * c.value := by
+  unfold ionicStrengthTerm
+  chemlib_units
+
+/-- Coherent unit conversion for contribution of a species of charge z to ionic strength. -/
+@[chemlib_simp] theorem ionicStrengthTerm_toUnits (u : UnitScale)
+    (z : ℝ) (c : Quantity Concentration) :
+    toUnits u (ionicStrengthTerm z c) =
+      z ^ 2 / 2 * toUnits u c := by
+  simp only [ionicStrengthTerm, toUnits_smul]
 
 end Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 public import Mathlib.Analysis.Calculus.DSlope
 
@@ -301,4 +302,40 @@ theorem counter_area_limit_iff {ι : Type*} {l : Filter ι} {A : ι → ℝ} {k 
   · exact fun h => (counter_tendsto_one hle).comp (h.const_mul_atTop hk)
 
 end
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Hot-side effectiveness for the minimum-capacity stream. -/
+noncomputable def thermalEffectiveness
+    (hotIn : Quantity (base .temperature))
+    (hotOut : Quantity (base .temperature))
+    (coldIn : Quantity (base .temperature)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((hotIn - hotOut) / (hotIn - coldIn))
+
+/-- SI reading of hot-side effectiveness for the minimum-capacity stream. -/
+@[chemlib_simp] theorem thermalEffectiveness_value
+    (hotIn : Quantity (base .temperature))
+    (hotOut : Quantity (base .temperature))
+    (coldIn : Quantity (base .temperature)) :
+    (thermalEffectiveness hotIn hotOut coldIn).value =
+      (hotIn.value - hotOut.value) / (hotIn.value - coldIn.value) := by
+  unfold thermalEffectiveness
+  chemlib_units
+
+/-- Coherent unit conversion for hot-side effectiveness for the minimum-capacity stream. -/
+@[chemlib_simp] theorem thermalEffectiveness_toUnits (u : UnitScale)
+    (hotIn : Quantity (base .temperature))
+    (hotOut : Quantity (base .temperature))
+    (coldIn : Quantity (base .temperature)) :
+    toUnits u (thermalEffectiveness hotIn hotOut coldIn) =
+      (toUnits u hotIn - toUnits u hotOut) / (toUnits u hotIn - toUnits u coldIn) := by
+  simp only [thermalEffectiveness, toUnits_cast, toUnits_div,
+    Chemlib.Foundations.QuantityBridge.toUnits_sub]
+
+/-- The temperature ratio gives the scalar exchanger effectiveness. -/
+theorem thermalEffectiveness_eq (a b c : Quantity (base .temperature)) :
+    (thermalEffectiveness a b c).value = effectiveness a.value b.value c.value := by
+  rw [thermalEffectiveness_value]
+  rfl
+
 end Chemlib.ChemicalEngineering.EffectivenessNTU
