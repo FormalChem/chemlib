@@ -783,12 +783,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 338,
+      "line": 339,
       "name": "SpatialGap",
       "nfields": 3,
       "witness_display": "single_cell_gap",
       "witness_fqn": "Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.single_cell_gap",
-      "witness_line": 358
+      "witness_line": 359
     },
     {
       "domain": "Electrochemistry",

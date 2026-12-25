@@ -151,7 +151,9 @@ theorem reactionGibbs_eq_standard_add_log (ν : S → ℝ)
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by rw [h]; ring
 
-/-- At fixed temperature and pressure, the Gibbs differential cancels amount variations. -/
+/-- The Gibbs–Duhem relation follows by the product rule. At fixed `(T, p)`, `hg`
+explicitly assumes the Gibbs differential `dG = ∑ᵢ μᵢ dnᵢ`. This theorem does not derive
+that identity from first-degree extensivity. -/
 theorem gibbs_duhem (x : ℝ → M) (t : ℝ) (dn dμ : S → ℝ)
     (hn : ∀ i, HasDerivAt (fun s => moles (x s) i) (dn i) t)
     (hμ : ∀ i, HasDerivAt (fun s => chemPot (x s) i) (dμ i) t)

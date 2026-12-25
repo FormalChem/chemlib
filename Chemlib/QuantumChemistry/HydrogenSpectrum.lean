@@ -149,7 +149,8 @@ def Ry : ℝ := A.c / A.a₀ ^ 2
 /-- Bound-state energy. -/
 def E (n : ℕ) : ℝ := -A.c * A.d n ^ 2
 
-/-- The Bohr energy levels. -/
+/-- The Bohr formula is total since Lean sets `x / 0 = 0` at `n = 0`.
+Physical bound states require `n ≥ 1`, ensured by `l + 1 ≤ n` in `eigenfunction`. -/
 theorem bohr (n : ℕ) : A.E n = -A.Z ^ 2 * A.Ry / n ^ 2 := by
   unfold E d g Ry
   ring_nf
@@ -162,7 +163,9 @@ theorem eigenfunction {n l : ℕ} (hn : l + 1 ≤ n) {r : ℝ} (hr : 0 < r) :
   ring
 
 /-- Energy in terms of reduced mass, elementary charge, permittivity and reduced
-Planck constant, using the corresponding Bohr radius and kinetic coefficient. -/
+Planck constant, using the corresponding Bohr radius and kinetic coefficient.
+The bound-state interpretation requires `n ≥ 1`. At `n = 0`, Lean's `x / 0 = 0` convention
+extends the algebraic formula to zero. -/
 theorem physical_energy (n : ℕ) {μ e ε ħ : ℝ} (hμ : 0 < μ) (he : 0 < e)
     (hε : 0 < ε) (hħ : 0 < ħ) (ha : A.a₀ = 4 * π * ε * ħ ^ 2 / (μ * e ^ 2))
     (hc : A.c = ħ ^ 2 / (2 * μ)) :
@@ -375,7 +378,9 @@ theorem frequency_pos (p : PlanckConstant) {n m : ℕ} (hn : 0 < n) (hm : n < m)
     0 < (A.frequency p n m).value :=
   div_pos (sub_pos.mpr (A.increasing hn hm)) p.h_pos
 
-/-- Rydberg–Balmer difference of the eigenvalues, with dimensions retained. -/
+/-- Rydberg–Balmer energy difference with dimensions retained. Emission requires
+`m > n ≥ 1` for upper level `m` and lower level `n`. Lean's `x / 0 = 0` convention makes
+the identity total even when either index is zero. -/
 theorem balmer (n m : ℕ) :
     A.photon n m = (A.Z ^ 2 * (1 / (n : ℝ) ^ 2 - 1 / (m : ℝ) ^ 2)) • A.rydberg := by
   apply Quantity.value_injective

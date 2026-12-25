@@ -26,7 +26,7 @@ abbrev Length := base .length
 /-- Exterior multipole attenuation relative to the reference sphere. -/
 def attenuation (l : ℕ) (r R : Quantity Length) : ℝ := (r.value / R.value) ^ (l + 1)
 
-/-- Exterior multipoles cannot grow outside a positive reference sphere. -/
+/-- For an interior radius `0 < r ≤ R`, the ratio satisfies `(r / R)^(l + 1) ≤ 1`. -/
 theorem attenuation_le_one (l : ℕ) (r R : Quantity Length) (hr : 0 < r.value)
     (h : r.value ≤ R.value) : attenuation l r R ≤ 1 := by
   have hR := hr.trans_le h
@@ -42,7 +42,8 @@ theorem attenuation_le_one (l : ℕ) (r R : Quantity Length) (hr : 0 < r.value)
     (toUnits u r / toUnits u R) ^ (l + 1) = attenuation l r R := by
   rw [dimensionless_ratio_unit_invariant, attenuation]
 
-/-- Harmonic expansion of an exterior multipole measured in any coherent unit system. -/
+/-- Harmonic expansion in any coherent unit system. The exterior multipole interpretation
+requires `0 < r_inner ≤ r_outer`, with `r = r_inner` and `R = r_outer`, so `r / R ≤ 1`. -/
 theorem exterior_expansion (s : UnitScale) (l : ℕ) (r R : Quantity Length) (u v : Direction) :
     ((toUnits s r / toUnits s R) ^ (l + 1) : ℝ) *
       (((4 * Real.pi / (2*l+1) : ℝ) : ℂ) *

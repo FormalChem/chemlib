@@ -13,6 +13,10 @@ public import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # Field selection and finite-box Peierls estimates
+
+`uniform_order` requires a supplied `Ensemble` satisfying the Peierls contour perimeter,
+count and cover hypotheses. `singleton_ensemble` supplies a witness for `L = 1`.
+Contour extraction for arbitrary boxes is not constructed here.
 -/
 
 @[expose] public section
@@ -521,7 +525,10 @@ theorem order_of_probability_bound (o : Site L) (β J : ℝ) (hx : Cold (β * J)
   · linarith [(series hx).2]
   linarith [hp.trans (counted_series hx c hc).2]
 
-/-- The lower bound depends only on βJ, uniformly in the side length and marked site. -/
+/-- The lower bound depends only on βJ, uniformly in the side length and marked site.
+`uniform_order` requires a supplied `Ensemble` satisfying the Peierls contour perimeter,
+count and cover hypotheses. `singleton_ensemble` supplies a witness for `L = 1`.
+Contour extraction for arbitrary boxes is not constructed here. -/
 theorem uniform_order {o : Site L} (C : Ensemble o) (β J : ℝ) (hc : Cold (β * J)) :
     0 < 1 - 2 * ∑' n, term (β * J) n ∧
     1 - 2 * ∑' n, term (β * J) n ≤ magnetization β J o := by

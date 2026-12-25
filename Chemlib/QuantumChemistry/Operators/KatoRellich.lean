@@ -10,9 +10,9 @@ public import Mathlib.Tactic.Ring
 /-!
 # Relative perturbations of symmetric operators
 
-The conclusion is the two-surjective-shifts criterion for self-adjointness on the
-original domain. No identification of adjoint domains or concrete Coulomb relative
-bound is assumed to follow from symmetry alone.
+For relative bound `a < 1`, `closed_perturb` preserves closedness and `kato_rellich`
+preserves surjectivity of both shifts at `±iμ` for `μ > b / (1 - a)`. These results
+neither identify adjoint domains nor establish self-adjointness here.
 
 ## ModelAssumptions
 
@@ -244,7 +244,8 @@ theorem perturb_surjective (h : A.IsRelativelyBounded B a b) {z : ℂ} (hr : z.r
   rw [he]
   abel
 
-/-- Kato–Rellich in the two-range formulation of self-adjointness. -/
+/-- Kato–Rellich shift criterion. For `μ > b / (1 - a)`, the perturbation preserves
+surjectivity at both `±iμ`. See `closed_perturb` for closedness under `a < 1`. -/
 theorem kato_rellich (h : A.IsRelativelyBounded B a b) {μ : ℝ}
     (hμ : b / (1 - a) < μ)
     (hp : Function.Surjective (A.shift (μ * Complex.I)))

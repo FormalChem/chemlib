@@ -163,7 +163,8 @@ private theorem logSlope {a u : ℝ} (ha : 0 < a) (hu : 0 < u) :
   convert ((hasDerivAt_id' u).div_const a).log (div_pos hu ha).ne' using 1
   field_simp
 
-/-- Exact entropy balance with both loss mechanisms and its dissipative sign. -/
+/-- Exact entropy balance with both loss mechanisms. The dissipative sign uses the
+explicit non-amplifying reaction hypothesis `hr : 0 ≤ q.reactionLoss a t`. -/
 theorem dissipation {a : S → ℝ} (ha : ∀ j, 0 < a j) (h : q.EntropyRegular a)
     (t : ℝ) (hr : 0 ≤ q.reactionLoss a t) :
     HasDerivAt (q.entropy a) (-q.diffusionLoss t - q.reactionLoss a t) t ∧
@@ -396,7 +397,8 @@ private theorem estimate {l : ℝ} (p : q.SpatialGap l) (t : ℝ) :
   linarith [mul_le_mul_of_nonneg_right hd hi,
     mul_le_mul_of_nonneg_left (p.poincare j t) hn]
 
-/-- Pure diffusion and non-amplifying kinetics damp variance at twice the spatial gap. -/
+/-- Variance decays at rate `2 * (l * q.slowest)`. `SpatialGap` assumes both the Poincaré
+inequality and non-amplifying reaction work on fluctuations along the trajectory. -/
 theorem fluctuation_decay (h : q.Regular) {l : ℝ} (p : q.SpatialGap l)
     {s t : ℝ} (hst : s ≤ t) :
     (∑ j, ∫ x, Flow.quadratic (q.c j t x - q.mass j t)) ≤
@@ -406,7 +408,9 @@ theorem fluctuation_decay (h : q.Regular) {l : ℝ} (p : q.SpatialGap l)
   exact exponential (q.variance_deriv h) (q.estimate p) hst
 
 /-- A reaction gap on the uniform mode and a spatial gap control the full L² error.
-The squared norm decays at twice the smaller gap. -/
+The squared norm decays at twice the smaller gap.
+`SpatialGap` combines the Poincaré inequality with non-amplifying reaction work on
+fluctuations. The uniform-mode reaction gap along the trajectory is a separate hypothesis `hr`. -/
 theorem global_decay (h : q.Regular) {l γ : ℝ} (p : q.SpatialGap l)
     (hd : 0 < l * q.slowest) (hg : 0 < γ) (a : S → ℝ)
     (hr : ∀ u, ∑ j, q.meanWork j a u ≤ -(2 * γ) * ∑ j, q.uniform j a u)
@@ -427,7 +431,9 @@ theorem global_decay (h : q.Regular) {l γ : ℝ} (p : q.SpatialGap l)
 /-- L² distance to the homogeneous state in the normalized spatial measure. -/
 def distance (a : S → ℝ) (t : ℝ) : ℝ := √(2 * q.deviation a t)
 
-/-- The norm decays at the smaller of the spatial and homogeneous rates. -/
+/-- The norm decays at the smaller of the spatial and homogeneous rates.
+`SpatialGap` combines the Poincaré inequality with non-amplifying reaction work on
+fluctuations. The uniform-mode reaction gap along the trajectory is a separate hypothesis `hr`. -/
 theorem convergence (h : q.Regular) {l γ : ℝ} (p : q.SpatialGap l)
     (hd : 0 < l * q.slowest) (hg : 0 < γ) (a : S → ℝ)
     (hr : ∀ u, ∑ j, q.meanWork j a u ≤ -(2 * γ) * ∑ j, q.uniform j a u)

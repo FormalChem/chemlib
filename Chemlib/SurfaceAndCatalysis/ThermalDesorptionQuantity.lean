@@ -80,7 +80,8 @@ theorem reducedBarrier_in_units (u : UnitScale) (E : Quantity MolarEnergy)
   rw [toUnits_smul, reducedBarrier_in_units]
   ring
 
-/-- Redhead estimate using the constant 3.64 in the logarithmic correction. -/
+/-- Redhead estimate with empirical logarithmic correction 3.64. At a peak the 2% bound
+in `redhead_relative_error` applies for `E / (R * T) ∈ [25, 40]`. -/
 def redheadEnergy (ν : Quantity Frequency) (β : Quantity HeatingRate)
     (R : Quantity MolarEntropy) (T : Quantity (base .temperature)) : Quantity MolarEnergy :=
   (Real.log (ν.value * T.value / β.value) - 3.64) • Quantity.cast (by dim_eq) (R * T)
@@ -95,7 +96,8 @@ theorem toUnits_redheadEnergy (u : UnitScale) (ν : Quantity Frequency) (β : Qu
     redheadEnergy, toUnits_smul, toUnits_cast, toUnits_mul, Quantity.cast_value,
     Quantity.mul_value, mul_comm]
 
-/-- The scalar two-percent accuracy bound applies to the dimensional estimate at a peak. -/
+/-- At a peak with `E / (R * T) ∈ [25, 40]`, the Redhead estimate using the empirical
+constant 3.64 has relative error at most 2%. -/
 theorem redhead_relative_error (ν : Quantity Frequency) (β : Quantity HeatingRate)
     (E : Quantity MolarEnergy) (R : Quantity MolarEntropy) (T : Quantity (base .temperature))
     (hE : 0 < E.value) (hR : 0 < R.value) (hT : 0 < T.value)
