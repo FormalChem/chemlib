@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Kinetics.ActivatedRateInterface
+
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 public import Chemlib.Kinetics.RelaxationStability
@@ -638,5 +640,14 @@ noncomputable def throughputStep (q : TwoEnzyme.Parameters)
       toUnits u (⟨TwoEnzyme.throughput q⟩ : Quantity ReactionRate) * toUnits u dt := by
   unfold throughputStep
   chemlib_units
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- Positive enzyme levels preserve positivity of activated specific rates. -/
+theorem activatedRates_pos {M ι μ : Type*} [ActivatedRateLaw M]
+    (m : (μ → ℝ) → ι → M) (s : μ → ℝ) {e : ι → ℝ} (he : ∀ i, 0 < e i)
+    {rt : ℝ} (ht : 0 < rt) (i : ι) :
+    0 < rates (fun x j => rate (m x j) rt) e s i :=
+  mul_pos (he i) (rate_pos (m s i) ht)
 
 end Chemlib.Kinetics.SensitivityControl

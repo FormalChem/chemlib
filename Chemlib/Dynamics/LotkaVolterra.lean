@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Foundations.ChemicalSystemClass
+
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
@@ -740,5 +742,15 @@ noncomputable def preyRatio (q : Rates)
       toUnits u (⟨(equilibrium q).1⟩ : Quantity Concentration) / toUnits u c := by
   unfold preyRatio
   rw [toUnits_cast, toUnits_div]
+
+open Chemlib.Foundations ChemicalMixture
+
+/-- Normalizing prey by a present component increases the ratio to total concentration. -/
+theorem preyRatio_le_component {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (j : S) (hj : 0 < moleFraction m j) (q : Rates)
+    (c : Quantity Concentration) (hc : 0 < c.value) :
+    (preyRatio q c).value ≤ (preyRatio q ⟨moleFraction m j * c.value⟩).value :=
+  div_le_div_of_nonneg_left (equilibrium_mem q).1.le (mul_pos hj hc)
+    (mul_le_of_le_one_left hc.le (moleFraction_le_one m j))
 
 end Chemlib.Dynamics.LotkaVolterra

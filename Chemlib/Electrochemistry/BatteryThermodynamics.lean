@@ -220,4 +220,13 @@ theorem cellVoltage_coexistence {P S : Type*} [Fintype S] [ChemicalMixture P S]
 
 end
 
+open Chemlib.Foundations Chemlib.Foundations.Units
+
+/-- A downhill mixture reaction supplies positive voltage for positive charge transfer. -/
+theorem downhill_voltage_pos {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (ν : S → ℝ) (hg : ChemicalMixture.reactionGibbs m ν < 0)
+    (q : Quantity MolarCharge) (hq : 0 < q.value) :
+    0 < (cellVoltage ⟨ChemicalMixture.reactionAffinity m ν⟩ q).value :=
+  cellVoltage_pos _ q ((ChemicalMixture.reactionAffinity_pos_iff m ν).2 hg) hq
+
 end Chemlib.Electrochemistry.BatteryThermodynamics

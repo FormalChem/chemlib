@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Kinetics.ActivatedRateInterface
+
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Kinetics.FirstOrderRateLaws
@@ -208,5 +210,13 @@ noncomputable def totalLoss {ι : Type*} [Fintype ι] (ks : ι → ℝ)
       toUnits u (⟨totalRate ks⟩ : Quantity Frequency) * toUnits u c := by
   unfold totalLoss
   chemlib_units
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- Activated channels consume a positive concentration at a positive total rate. -/
+theorem activatedLoss_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [Nonempty ι]
+    (m : ι → M) {rt : ℝ} (ht : 0 < rt) (c : Quantity Concentration) (hc : 0 < c.value) :
+    0 < (totalLoss (fun i => rate (m i) rt) c).value :=
+  mul_pos (totalRate_pos (fun i => rate_pos (m i) ht)) hc
 
 end Chemlib.Kinetics.ParallelReactions
