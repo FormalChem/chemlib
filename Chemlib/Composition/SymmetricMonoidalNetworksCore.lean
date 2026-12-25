@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.OpenNetworks
 
 /-!
@@ -135,6 +137,41 @@ private theorem cospan_nonempty (X : OpenNetCat) : Nonempty (Cospan X X) :=
 
 private theorem relabel_nonempty (N : Cospan A B) : Nonempty (Relabel N N id id) :=
   ⟨reflIso N⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Amount sampled at an input of a decorated cospan. -/
+def inputAmount (N : Cospan A B) (c : N.Place → Quantity Concentration)
+    (a : A) (v : Quantity Volume) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) (c (N.input a) * v)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem inputAmount_value (N : Cospan A B) (c : N.Place → Quantity Concentration)
+    (a : A) (v : Quantity Volume) :
+    (inputAmount N c a v).value =
+      (c (N.input a)).value * v.value := by
+  unfold inputAmount
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_inputAmount (u : UnitScale)
+    (N : Cospan A B) (c : N.Place → Quantity Concentration)
+    (a : A) (v : Quantity Volume) :
+    toUnits u (inputAmount N c a v) =
+      toUnits u (c (N.input a)) * toUnits u v := by
+  rw [inputAmount, toUnits_cast, toUnits_mul]
+
+/-- Pulling a concentration field back along a relabeling preserves input amounts. -/
+theorem inputAmount_relabel {N : Cospan A B} {M : Cospan C D} {i : A → C} {o : B → D}
+    (e : Relabel N M i o) (c : M.Place → Quantity Concentration) (a : A) (v : Quantity Volume) :
+    inputAmount N (c ∘ e.p) a v = inputAmount M c (i a) v := by
+  unfold inputAmount
+  rw [Function.comp_apply, e.inp]
+
+end
 
 end
 end Chemlib.Composition.SymmetricMonoidalNetworks

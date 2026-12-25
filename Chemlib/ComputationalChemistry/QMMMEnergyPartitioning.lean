@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.Tactic.NormNum
@@ -200,6 +201,35 @@ theorem link_atom_residual {L : Type*} [Fintype L] (low : Q ⊕ (M ⊕ B) → �
   simp only [subtractiveEnergy, additive_partition, Fintype.sum_sum_type,
     Sum.elim_inl, Sum.elim_inr, Finset.sum_sub_distrib]
   ring
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- QM, MM and boundary terms expressed in one common energy unit. -/
+def hybridEnergy (qm : Q → ℝ) (mm : M → ℝ) (cross : B → ℝ)
+    (scale : Quantity Energy) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨additiveEnergy qm mm cross⟩ : Quantity Dimensionless) * scale)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem hybridEnergy_value (qm : Q → ℝ) (mm : M → ℝ) (cross : B → ℝ)
+    (scale : Quantity Energy) :
+    (hybridEnergy qm mm cross scale).value =
+      additiveEnergy qm mm cross * scale.value := by
+  unfold hybridEnergy
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_hybridEnergy (u : UnitScale)
+    (qm : Q → ℝ) (mm : M → ℝ) (cross : B → ℝ)
+    (scale : Quantity Energy) :
+    toUnits u (hybridEnergy qm mm cross scale) =
+      additiveEnergy qm mm cross * toUnits u scale := by
+  rw [hybridEnergy, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+end
 
 end
 

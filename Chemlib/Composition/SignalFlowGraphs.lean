@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.SignalFlowGraphsCore
 
 /-!
@@ -305,6 +307,38 @@ theorem semanticsFunctor_eval (f : SFG K m n) :
   rfl
 
 end SFG
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Concentration change at one output of a constant flux signal. -/
+@[expose] def integratedSignal (y : Signal ℝ n) (j : Fin n) (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨y j⟩ : Quantity ReactionRate) * dt)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem integratedSignal_value
+    (y : Signal ℝ n) (j : Fin n) (dt : Quantity (base .time)) :
+    (integratedSignal y j dt).value = y j * dt.value := by
+  unfold integratedSignal
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_integratedSignal (u : UnitScale)
+    (y : Signal ℝ n) (j : Fin n) (dt : Quantity (base .time)) :
+    toUnits u (integratedSignal y j dt) =
+      toUnits u (⟨y j⟩ : Quantity ReactionRate) * toUnits u dt := by
+  rw [integratedSignal, toUnits_cast, toUnits_mul]
+
+/-- Diagram rewriting preserves attainable integrated outputs. -/
+theorem integratedSignal_rewrite {f g : SFG ℝ m n} (h : SFG.Rewrite f g)
+    (x : Signal ℝ m) (j : Fin n) (dt : Quantity (base .time)) (c : Quantity Concentration) :
+    (∃ y, (x, y) ∈ eval f ∧ integratedSignal y j dt = c) ↔
+      ∃ y, (x, y) ∈ eval g ∧ integratedSignal y j dt = c := by
+  rw [SFG.rewrite_sound h]
+
+end
 
 end
 

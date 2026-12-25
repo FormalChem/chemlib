@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Mathlib.CategoryTheory.Category.Cat
 public import Mathlib.CategoryTheory.Category.RelCat
 public import Mathlib.CategoryTheory.PathCategory.Basic
@@ -387,5 +389,36 @@ theorem eval_iff_shape_route (D : Diagram I O) (s : Assignment D) (x : Fin O.inp
     exact ⟨⟨i, u, v, hu, hv⟩, huv⟩
   · rintro ⟨r, hr⟩
     exact ⟨r.box, r.input, r.incoming, r.output, hr, r.outgoing⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Amount sampled at the internal input selected by a wiring route. -/
+def routedAmount {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs}
+    (r : Route D x y) (c : Fin (D r.box).box.inputs → Quantity Concentration)
+    (v : Quantity Volume) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) (c r.input * v)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem routedAmount_value {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs}
+    (r : Route D x y) (c : Fin (D r.box).box.inputs → Quantity Concentration)
+    (v : Quantity Volume) :
+    (routedAmount r c v).value =
+      (c r.input).value * v.value := by
+  unfold routedAmount
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_routedAmount (u : UnitScale)
+    {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs}
+    (r : Route D x y) (c : Fin (D r.box).box.inputs → Quantity Concentration)
+    (v : Quantity Volume) :
+    toUnits u (routedAmount r c v) =
+      toUnits u (c r.input) * toUnits u v := by
+  rw [routedAmount, toUnits_cast, toUnits_mul]
+
+end
 
 end Chemlib.Composition.WiringDiagrams

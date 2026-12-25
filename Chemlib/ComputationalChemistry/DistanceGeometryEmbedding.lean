@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Tactic.Linarith
@@ -287,6 +288,35 @@ theorem triangle_bounds_do_not_certify_three_dimensions :
     rw [sub_zero, sub_zero, orthonormal_iff_ite.mp b.orthonormal, Matrix.one_apply]
   rw [hid, Matrix.rank_one, Fintype.card_fin] at hsub
   omega
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Physical separation for coordinates measured in one length unit. -/
+def pairDistance (p : ι → Point) (i j : ι)
+    (scale : Quantity (base .length)) :
+    Quantity (base .length) :=
+  Quantity.cast (by dim_eq) ((⟨distances p i j⟩ : Quantity Dimensionless) * scale)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem pairDistance_value (p : ι → Point) (i j : ι)
+    (scale : Quantity (base .length)) :
+    (pairDistance p i j scale).value =
+      distances p i j * scale.value := by
+  unfold pairDistance
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_pairDistance (u : UnitScale)
+    (p : ι → Point) (i j : ι)
+    (scale : Quantity (base .length)) :
+    toUnits u (pairDistance p i j scale) =
+      distances p i j * toUnits u scale := by
+  rw [pairDistance, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+end
 
 end Chemlib.ComputationalChemistry.DistanceGeometryEmbedding
 

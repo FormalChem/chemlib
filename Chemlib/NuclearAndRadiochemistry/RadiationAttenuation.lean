@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.NuclearAndRadiochemistry.DecayChains
@@ -213,5 +214,36 @@ theorem interaction_probability_zero {mu : ℝ} (hmu : 0 < mu) :
     cdf (expMeasure mu) 0 = 0 := by
   rw [interaction_probability hmu le_rfl]
   simp
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Optical thickness along the path of the attenuated beam. -/
+def beamDepth (μ : Quantity (-base .length)) (x : Quantity (base .length)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (μ * x)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem beamDepth_value
+    (μ : Quantity (-base .length)) (x : Quantity (base .length)) :
+    (beamDepth μ x).value = μ.value * x.value := by
+  unfold beamDepth
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_beamDepth (u : UnitScale)
+    (μ : Quantity (-base .length)) (x : Quantity (base .length)) :
+    toUnits u (beamDepth μ x) =
+      toUnits u μ * toUnits u x := by
+  rw [beamDepth, toUnits_cast, toUnits_mul]
+
+/-- A normalized beam decays exponentially in the dimensionless optical thickness. -/
+ theorem transmission_of_depth (μ : Quantity (-base .length)) (x : Quantity (base .length))
+     {beam : ℝ → ℝ} (h0 : beam 0 = 1) (h : AttenuatesWithin μ.value beam) (hx : 0 ≤ x.value) :
+     beam x.value = Real.exp (-(beamDepth μ x).value) :=
+   normalized_intensity_eq_exp_of_within h0 h hx
+
+end
 
 end Chemlib.NuclearAndRadiochemistry.RadiationAttenuation

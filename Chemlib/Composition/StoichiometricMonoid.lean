@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
+public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.Algebra.MvPolynomial.CommRing
 
@@ -163,6 +166,45 @@ theorem elementBalanced_iff_column_balanced {eps iota kappa : Type*} [Fintype io
       Chemlib.Foundations.Stoichiometry.ElementBalanced E S := by
   simp only [reactionBalanced_iff]
   exact ⟨fun h e r => h r e, fun h r e => h e r⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+open Chemlib.Foundations
+
+variable {M S R : Type*} [Fintype S] [Fintype R] [StoichiometricSystem M S R]
+
+/-- Signed change of a species for one reaction extent. -/
+def columnAmount (model : M) (r : R) (i : S)
+    (q : Quantity (base .amount)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq)
+    ((⟨(columnReaction (StoichiometricSystem.ν model) r i : ℝ)⟩ : Quantity Dimensionless) * q)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem columnAmount_value (model : M) (r : R) (i : S)
+    (q : Quantity (base .amount)) :
+    (columnAmount model r i q).value =
+      (columnReaction (StoichiometricSystem.ν model) r i : ℝ) * q.value := rfl
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_columnAmount (u : UnitScale)
+    (model : M) (r : R) (i : S)
+    (q : Quantity (base .amount)) :
+    toUnits u (columnAmount model r i q) =
+      (columnReaction (StoichiometricSystem.ν model) r i : ℝ) * toUnits u q := by
+  rw [columnAmount, toUnits_cast, toUnits_mul]
+  simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
+
+/-- Consecutive extents of one reaction contribute additively. -/
+theorem columnAmount_add (model : M) (r : R) (i : S) (x y : Quantity (base .amount)) :
+    (columnAmount model r i (x + y)).value =
+      (columnAmount model r i x).value + (columnAmount model r i y).value := by
+  rw [columnAmount_value, columnAmount_value, columnAmount_value, Quantity.add_value]
+  chemlib_stoich
+
+end
 
 end
 

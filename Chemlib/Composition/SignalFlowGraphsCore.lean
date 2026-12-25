@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.WiringDiagrams
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -611,6 +614,43 @@ output for each input, given by its Schur complement. -/
 theorem eval_transfer (g : SFG K m n) (h : IsUnit (1 - (realize g).D).det) :
     eval g = ofMatrix ((realize g).A + (realize g).B * (1 - (realize g).D)⁻¹ * (realize g).C) :=
   (realize g).asFeedback.trans (feedback_ofMatrix _ _ _ _ h)
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+open Chemlib.Foundations
+
+/-- Concentration increment of a linear gain driven by a concentration signal. -/
+@[expose] def transportStep {M : Type*} [LinearTransportLaw M] (model : M)
+    (x : Quantity Concentration) (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq)
+    ((⟨LinearTransportLaw.J model x.value⟩ : Quantity ReactionRate) * dt)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem transportStep_value {M : Type*} [LinearTransportLaw M] (model : M)
+    (x : Quantity Concentration) (dt : Quantity (base .time)) :
+    (transportStep model x dt).value =
+      LinearTransportLaw.J model x.value * dt.value := by
+  unfold transportStep
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_transportStep (u : UnitScale)
+    {M : Type*} [LinearTransportLaw M] (model : M)
+    (x : Quantity Concentration) (dt : Quantity (base .time)) :
+    toUnits u (transportStep model x dt) =
+      toUnits u (⟨LinearTransportLaw.J model x.value⟩ : Quantity ReactionRate) * toUnits u dt := by
+  rw [transportStep, toUnits_cast, toUnits_mul]
+
+/-- The scalar gain in the transport step is the law's linear response coefficient. -/
+theorem transportStep_gain {M : Type*} [LinearTransportLaw M] (model : M)
+    (x : Quantity Concentration) (dt : Quantity (base .time)) :
+    (transportStep model x dt).value = LinearTransportLaw.L model * x.value * dt.value := by
+  rw [transportStep_value, LinearTransportLaw.linear]
+
+end
 
 end
 

@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -430,6 +432,42 @@ theorem debye_length_at_temperature (k : BoltzmannConstant) (t : PositiveTempera
     (0 < L ∧ (2 * (k.kB * t.T)⁻¹ * ionicStrength n z / perm) * L ^ 2 = 1) ↔
       L = √(perm / (2 * (k.kB * t.T)⁻¹ * ionicStrength n z)) :=
   debye_length_iff n z (inv_pos.mpr (mul_pos k.kB_pos t.T_pos)) hp hI
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
+
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S]
+
+/-- Gibbs work for transferring a sample between two solvent phases. -/
+def transferWork (p q : P) (n : Quantity (base .amount)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((gibbsQuantity q - gibbsQuantity p) * n)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem transferWork_value (p q : P) (n : Quantity (base .amount)) :
+    (transferWork p q n).value = (molarGibbs q - molarGibbs p) * n.value := by
+  unfold transferWork gibbsQuantity
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_transferWork (u : UnitScale)
+    (p q : P) (n : Quantity (base .amount)) :
+    toUnits u (transferWork p q n) =
+      toUnits u (gibbsQuantity q - gibbsQuantity p) * toUnits u n := by
+  rw [transferWork, toUnits_cast, toUnits_mul]
+
+/-- Born transfer work when the phase difference is the molar charging work. -/
+ theorem transferWork_born (p q : P) (n : Quantity (base .amount)) (z perm ε : ℝ)
+     (a : Quantity (base .length)) (ha : 0 < a.value)
+     (h : molarGibbs q - molarGibbs p = sphericalWork z perm ε a.value) :
+     (transferWork p q n).value =
+       -(z ^ 2) / (8 * π * perm * a.value) * (1 - ε⁻¹) * n.value := by
+   rw [transferWork_value, h, born_charging_work _ _ _ ha]
+
+end
 
 end
 

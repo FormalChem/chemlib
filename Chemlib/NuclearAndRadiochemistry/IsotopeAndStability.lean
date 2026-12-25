@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Convex.Function
@@ -376,6 +377,40 @@ theorem freq_order_of_mass_order (hmH : 0 < μH) (hm : μH < μD) (hk : 0 < k)
   exact (one_lt_div hD).mp (hr.symm ▸ hs)
 
 end Vibration
+
+end
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Reduced vibrational temperature entering the isotope effect. -/
+def vibrationalArgument (c : Quantity (base .temperature + base .time))
+    (w : Quantity Frequency) (t : Quantity (base .temperature)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (c * w / t)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem vibrationalArgument_value (c : Quantity (base .temperature + base .time))
+    (w : Quantity Frequency) (t : Quantity (base .temperature)) :
+    (vibrationalArgument c w t).value = c.value * w.value / t.value := by
+  unfold vibrationalArgument
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_vibrationalArgument (u : UnitScale)
+    (c : Quantity (base .temperature + base .time))
+    (w : Quantity Frequency) (t : Quantity (base .temperature)) :
+    toUnits u (vibrationalArgument c w t) =
+      toUnits u c * toUnits u w / toUnits u t := by
+  rw [vibrationalArgument, toUnits_cast, toUnits_div, toUnits_mul]
+
+/-- The isotope effect uses two dimensionless hyperbolic sine arguments. -/
+ theorem kieRatio_quantity (c : Quantity (base .temperature + base .time))
+     (h d : Quantity Frequency) (t : Quantity (base .temperature)) :
+     kieRatio c.value h.value d.value t.value =
+       Real.sinh (vibrationalArgument c h t).value /
+         Real.sinh (vibrationalArgument c d t).value := rfl
 
 end
 

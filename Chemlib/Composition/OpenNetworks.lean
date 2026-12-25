@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.StoichiometricMonoid
 public import Mathlib.Logic.Equiv.Sum
 
@@ -370,6 +372,42 @@ theorem interchange :
   · rintro (z | z) <;> rfl
 
 end Interchange
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Amount present at an outlet of an open network. -/
+def outletAmount (N : Network X Y) (c : N.Place → Quantity Concentration)
+    (y : Y) (v : Quantity Volume) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) (c (N.outlet y) * v)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem outletAmount_value (N : Network X Y) (c : N.Place → Quantity Concentration)
+    (y : Y) (v : Quantity Volume) :
+    (outletAmount N c y v).value =
+      (c (N.outlet y)).value * v.value := by
+  unfold outletAmount
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_outletAmount (u : UnitScale)
+    (N : Network X Y) (c : N.Place → Quantity Concentration)
+    (y : Y) (v : Quantity Volume) :
+    toUnits u (outletAmount N c y v) =
+      toUnits u (c (N.outlet y)) * toUnits u v := by
+  rw [outletAmount, toUnits_cast, toUnits_mul]
+
+/-- Both networks read the same concentration at a glued port. -/
+theorem outletAmount_compose (N : Network X Y) (M : Network Y Z)
+    (c : (compose N M).Place → Quantity Concentration) (y : Y) (v : Quantity Volume) :
+    (outletAmount N (c ∘ leftPlace N M) y v).value =
+      (c (rightPlace N M (M.inlet y))).value * v.value := by
+  rw [outletAmount_value, Function.comp_apply]
+  exact congrArg (fun p => (c p).value * v.value) (glue_boundary N.outlet M.inlet y)
+
+end
 
 end
 

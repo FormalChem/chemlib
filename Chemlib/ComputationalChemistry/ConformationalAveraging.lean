@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
@@ -244,6 +246,42 @@ theorem average_highEnergy_contribution {E O : ι → ℝ} {kT M Δ : ℝ} (hkT 
   calc |S.sum (fun i => O i * weight E kT i)| ≤
         (S.card : ℝ) * (M * (partition E kT * Real.exp (-Δ / kT))) := hnum
     _ = (S.card : ℝ) * M * Real.exp (-Δ / kT) * partition E kT := by ring
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- Conformer energy relative to the molar thermal energy. -/
+def reducedEnergy (e : Quantity MolarEnergy) (s : ThermalState) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (e / molarThermalEnergyQuantity s)
+
+/-- SI coordinate of the dimensional expression. -/
+@[chemlib_simp] theorem reducedEnergy_value (e : Quantity MolarEnergy) (s : ThermalState) :
+    (reducedEnergy e s).value = e.value / (s.R * s.T) := by
+  unfold reducedEnergy
+  chemlib_units
+
+/-- The same law in any coherent system of units. -/
+@[chemlib_simp] theorem toUnits_reducedEnergy (u : UnitScale)
+    (e : Quantity MolarEnergy) (s : ThermalState) :
+    toUnits u (reducedEnergy e s) =
+      toUnits u e / toUnits u (molarThermalEnergyQuantity s) := by
+  rw [reducedEnergy, toUnits_cast, toUnits_div]
+
+/-- An ensemble with the same partition sum gives the conformational free energy. -/
+theorem conformer_freeEnergy {α : Type*} [CanonicalEnsemble α] (m : α)
+    (E : ι → Quantity MolarEnergy) (s : ThermalState)
+    (hβ : CanonicalEnsemble.invTemp m = 1 / (s.R * s.T))
+    (hz : CanonicalEnsemble.partitionZ m = partition (fun i => (E i).value) (s.R * s.T)) :
+    CanonicalEnsemble.freeEnergy m = freeEnergy (fun i => (E i).value) (s.R * s.T) := by
+  rw [freeEnergy_eq_of_thermalState m s hβ, hz]
+  rfl
+
+end
 
 end
 
