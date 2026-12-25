@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Bridges.CrossDomainPhaseInstances
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
@@ -127,6 +128,27 @@ theorem layer_loss (m : Quantity (-base .length)) (x : Quantity (base .length))
   apply mul_lt_of_lt_one_right h0
   rw [Real.exp_lt_one_iff, neg_lt_zero]
   chemlib_pos
+
+section
+
+open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S]
+
+open Chemlib.Bridges
+
+/-- Ordering by volume agrees with ordering by pressure work at coexistence. -/
+theorem workOrder (p q : P) (h : InPhaseCoexistence p q) :
+    molarGibbs q - molarHelmholtz q < molarGibbs p - molarHelmholtz p ↔
+      molarVolume q < molarVolume p := by
+  rw [← sub_pos, coexistence_work_gap p q h, mul_pos_iff_of_pos_left (pressure p).P_pos,
+    sub_pos]
+
+/-- The bath pressure determines the sign of the residual work. -/
+theorem bathWork (p : P) (b : ℝ) :
+    0 < molarGibbs p - molarHelmholtz p - b * molarVolume p ↔ b < (pressure p).P := by
+  rw [← excess_work, mul_pos_iff_of_pos_right (volume_pos p), excess_pressure_pos]
+
+end
 
 set_option linter.hashCommand false in
 #lint only docBlame

@@ -19,6 +19,7 @@ extra_structures:
 - Equilibrium
 - EquilibriumReservoirs
 - ExtensiveOn
+- ForwardSpatialGap
 - FreeEnergyPotential
 - FrumkinParams
 - GibbsAt

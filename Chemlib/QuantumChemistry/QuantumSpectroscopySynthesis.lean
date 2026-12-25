@@ -1,5 +1,8 @@
 module
 
+public import Chemlib.QuantumChemistry.Operators.QuantumModelInstances
+public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
+public import Chemlib.Bridges.SpectroscopyHamiltonianInstances
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.AdditionTheoremQuantity
@@ -126,6 +129,32 @@ theorem transitionPower [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).dom
       p.h * (bohrFrequency q x y p).value * rate.value := by
   rw [bohr_relation q x y p]
   chemlib_units
+
+section
+
+open Chemlib.Bridges.SpectralLines
+variable [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
+
+/-- Shifting the energy origin preserves the ordering above a ground state. -/
+theorem shiftedMinimum (hx : x.val ≠ 0) (hy : y.val ≠ 0)
+    (h : rayleigh q x = groundEnergy q) (e : Quantity Energy) :
+    (shiftedEnergy q x e).value ≤ (shiftedEnergy q y e).value := by
+  rw [shiftedEnergy_eq q x hx, shiftedEnergy_eq q y hy]
+  exact sub_le_sub (ground_minimizes q x y hy h) (le_refl e.value)
+
+/-- The line back to a minimizing state has nonpositive signed frequency. -/
+theorem returnLine (p : PlanckConstant) (h : rayleigh q x = groundEnergy q) (hy : y.val ≠ 0) :
+    (bohrFrequency q y x p).value ≤ 0 := by
+  rw [reverse q x y p]
+  exact neg_nonpos.mpr (from_ground q x y p h hy)
+
+/-- A closed sequence of three transitions has zero net frequency. -/
+theorem closedLines (p : PlanckConstant) (z : (op q).domain) :
+    (bohrFrequency q x y p).value + (bohrFrequency q y z p).value +
+      (bohrFrequency q z x p).value = 0 := by
+  rw [combination q x y p z, reverse q x z p, add_neg_cancel]
+
+end
 
 set_option linter.hashCommand false in
 #lint only docBlame

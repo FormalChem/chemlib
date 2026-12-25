@@ -27,9 +27,9 @@
     "Megatheorems",
     "Meta"
   ],
-  "entries": 386,
+  "entries": 401,
   "github": "https://github.com/FormalChem/chemlib",
   "lean_version": "4.36.0",
-  "modules": 399,
+  "modules": 414,
   "title": "Chemlib Blueprint"
 }

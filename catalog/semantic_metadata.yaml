@@ -3602,3 +3602,108 @@ entries:
     caveats_en:
     - Synthesis combines reduced thermodynamic derivations under explicit Clausius/process/branch hypotheses; the van der Waals comparison is conditional on the supplied pressure values.
     - Conditional Caratheodory, smooth energy-chart, first-law cycle and reduced electrical-power models; no general second-law existence or differentiability result is supplied beyond the hypotheses.
+  CORE-BRIDGE-06:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Bridges.NetworkRates.branch_ratio
+    reference: Chemlib/Bridges/CrossDomainNetworkInstances.lean
+    rationale: ''
+    caveats_en: []
+  CORE-BRIDGE-07:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Bridges.CanonicalIdealGasPhase.molar_conversion
+    reference: Chemlib/Bridges/CrossDomainPhaseInstances.lean
+    rationale: ''
+    caveats_en: []
+  CORE-BRIDGE-08:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Bridges.potential_difference
+    reference: Chemlib/Bridges/DomainMixtureInstances.lean
+    rationale: ''
+    caveats_en: []
+  CORE-BRIDGE-09:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Bridges.SpectralLines.combination
+    reference: Chemlib/Bridges/SpectroscopyHamiltonianInstances.lean
+    rationale: ''
+    caveats_en: []
+  CORE-DYN-05:
+    record_id: pending
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Dynamics.NeumannPoincare.wirtinger
+    reference: Chemlib/Dynamics/NeumannPoincare.lean
+    rationale: ''
+    caveats_en: []
+  CORE-DYN-06:
+    record_id: pending
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Dynamics.NeumannPoincareRD.Data.tendsto_distance
+    reference: Chemlib/Dynamics/NeumannPoincareRD.lean
+    rationale: ''
+    caveats_en: []
+  CORE-KIN-19:
+    record_id: pending
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Kinetics.ReactionNetwork.deficiency_zero_theorem
+    reference: Chemlib/Kinetics/DeficiencyZeroExistence.lean
+    rationale: ''
+    caveats_en: []
+  CORE-KIN-18:
+    record_id: pending
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.Kinetics.ReactionNetwork.exists_complexBalanced
+    reference: Chemlib/Kinetics/DeficiencyZeroKernel.lean
+    rationale: ''
+    caveats_en: []
+  CORE-KIN-20:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Kinetics.PairedReversibleNetwork.steady
+    reference: Chemlib/Kinetics/KineticsNetworkInstances.lean
+    rationale: ''
+    caveats_en: []
+  CORE-QUANT-16:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.ground
+    reference: Chemlib/QuantumChemistry/Operators/QuantumModelInstances.lean
+    rationale: ''
+    caveats_en: []
+  CORE-QUANT-17:
+    record_id: pending
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich_selfAdjoint
+    reference: Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean
+    rationale: ''
+    caveats_en: []
+  CORE-STATMECH-11:
+    record_id: pending
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.IsingPhaseTransition.peierls_long_range_order
+    reference: Chemlib/StatisticalMechanics/IsingPeierlsContours.lean
+    rationale: ''
+    caveats_en: []
+  CORE-STATMECH-10:
+    record_id: pending
+    derivation_depth: L3_first_principles
+    primary_theorem: Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.dual_connected
+    reference: Chemlib/StatisticalMechanics/IsingPeierlsGrid.lean
+    rationale: ''
+    caveats_en: []
+  CORE-THERMO-14:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.VanDerWaalsStablePhase.kappa_pos
+    reference: Chemlib/Thermodynamics/EOSPhaseInstances.lean
+    rationale: ''
+    caveats_en: []
+  CORE-THERMO-15:
+    record_id: pending
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: Chemlib.Thermodynamics.IdealGasMixState.dalton
+    reference: Chemlib/Thermodynamics/SolutionMixtureInstances.lean
+    rationale: ''
+    caveats_en: []

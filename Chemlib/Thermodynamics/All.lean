@@ -15,6 +15,7 @@ public import Chemlib.Thermodynamics.ClapeyronEquation
 public import Chemlib.Thermodynamics.ClausiusInequality
 public import Chemlib.Thermodynamics.DeDonderAffinity
 public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Thermodynamics.EOSPhaseInstances
 public import Chemlib.Thermodynamics.EntropyProduction
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Thermodynamics.EquationOfStateInterface
@@ -36,6 +37,7 @@ public import Chemlib.Thermodynamics.OpenThermodynamics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.PhaseCoexistence
 public import Chemlib.Thermodynamics.PhaseInstances
+public import Chemlib.Thermodynamics.SolutionMixtureInstances
 public import Chemlib.Thermodynamics.StoichiometryBridge
 public import Chemlib.Thermodynamics.Thermochemistry
 public import Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis

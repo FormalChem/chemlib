@@ -1,5 +1,8 @@
 module
 
+public import Chemlib.Kinetics.DeficiencyZeroKernel
+public import Chemlib.Kinetics.DeficiencyZeroExistence
+public import Chemlib.Kinetics.KineticsNetworkInstances
 public import Chemlib.Kinetics.ActivationVolume
 public import Chemlib.Kinetics.AutocatalysisQuantity
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
@@ -132,5 +135,36 @@ theorem vertexRelaxation (m : TuringInstability.Model) (hs : 0 < m.slope)
     (D : Quantity DimensionalChemistry.Diffusivity) (hd : 0 < D.value) :
     0 < (relaxationTime (wavelength ⟨√m.vertex⟩) D).value :=
   relaxation_pos (vertex_wavelength m hs).1 (by chemlib_pos)
+
+section
+
+open Chemlib.Kinetics ReactionNetworkSystem
+variable {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
+
+/-- Weak reversibility supplies a positive null vector for the class rate matrix. -/
+theorem positiveTreeKernel (n : N) (h : (toNetwork n).IsWeaklyReversible) :
+    ∃ w, IsPos w ∧ (toNetwork n).laplacian (rateConst n) w = 0 :=
+  ⟨_, (toNetwork n).treeWeight_pos (rateConst_pos n) h,
+    (toNetwork n).laplacian_treeWeight (rateConst n)⟩
+
+/-- Every positive class contains a state with zero production in each coordinate. -/
+theorem stationaryCoordinates (n : N) (hd : (toNetwork n).deficiency = 0)
+    (hw : (toNetwork n).IsWeaklyReversible) (x : S → ℝ) (hx : IsPos x) :
+    ∃ y, (toNetwork n).PosCompatClass x y ∧
+      ∀ i, ∑ j, massActionFlux n y j * (toNetwork n).rxnVec j i = 0 := by
+  obtain ⟨y, ⟨hy, he, _⟩, _⟩ :=
+    (toNetwork n).deficiency_zero_theorem (rateConst_pos n) hd hw x hx
+  refine ⟨y, hy, fun i => ?_⟩
+  rw [← coordinate_flux]
+  have hs : netFlux n y = 0 := he.2
+  rw [hs]
+  rfl
+
+/-- Unit activities give a rate-weighted stoichiometric production vector. -/
+theorem unitProduction (n : N) (i : S) :
+    netFlux n (fun _ => 1) i = ∑ j, rateConst n j * (toNetwork n).rxnVec j i := by
+  simp only [coordinate_flux, unit_flux]
+
+end
 
 end Chemlib.Kinetics.ReactionDynamicsSynthesis

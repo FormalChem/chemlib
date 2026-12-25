@@ -14,12 +14,15 @@ public import Chemlib.Kinetics.AutocatalysisQuantity
 public import Chemlib.Kinetics.ChemicalMasterEquation
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
 public import Chemlib.Kinetics.CollisionTheory
+public import Chemlib.Kinetics.DeficiencyZeroExistence
+public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Chemlib.Kinetics.DeficiencyZeroTheorem
 public import Chemlib.Kinetics.DetailedBalance
 public import Chemlib.Kinetics.DiffusionControlled
 public import Chemlib.Kinetics.DimensionalKinetics
 public import Chemlib.Kinetics.EquilibriumFromKinetics
 public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Chemlib.Kinetics.KineticsNetworkInstances
 public import Chemlib.Kinetics.LindemannFalloff
 public import Chemlib.Kinetics.LindemannTransientBounds
 public import Chemlib.Kinetics.MassAction

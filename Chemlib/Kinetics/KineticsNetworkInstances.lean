@@ -131,7 +131,7 @@ theorem LindemannMechanismNetwork.flux (n : LindemannMechanismNetwork) (x : Fin 
 
 /-- Closed batch reaction A + B → 2B. -/
 structure AutocatalyticNetwork where
-  /-- Batch parameters. -/
+  /-- Autocatalytic reaction parameters. -/
   m : Autocatalysis.ModelAssumptions
 
 instance AutocatalyticNetwork.system :
@@ -148,7 +148,7 @@ instance AutocatalyticNetwork.system :
     fin_cases i
     · exact n.m.rate_pos
 
-/-- The batch flux conserves the sum of the two concentrations. -/
+/-- The closed-system flux conserves the sum of the two concentrations. -/
 theorem AutocatalyticNetwork.flux (n : AutocatalyticNetwork) (x : Fin 2 → ℝ) :
     netFlux n x = ![-n.m.rate * x 0 * x 1, n.m.rate * x 1 * x 0] := by
   rw [netFlux_eq_sum]

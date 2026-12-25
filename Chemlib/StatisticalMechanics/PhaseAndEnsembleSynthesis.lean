@@ -1,5 +1,8 @@
 module
 
+public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
+public import Chemlib.StatisticalMechanics.IsingPeierlsContours
+public import Chemlib.Bridges.CrossDomainPhaseInstances
 public import Chemlib.Bridges.PhaseCanonicalBridge
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.ChemTacticsCore
@@ -104,6 +107,33 @@ theorem grandNearCritical (g : BoseEinsteinCondensation.Gas)
       v.grand (show 0 < q.value⁻¹ by chemlib_pos) (g.chemicalPotential t) := by
   filter_upwards [g.chemicalPotential_at_critical.eventually self_mem_nhdsWithin] with t ht
   exact v.grand_antitone (inv_pos.mpr hq) (le_of_lt ht)
+
+section
+
+open IsingPhaseTransition Peierls
+
+/-- Every negative marked spin supplies a contour in its perimeter layer. -/
+theorem negativeLayer {L : ℕ} {s : SpinConfig L} {o : Site L} (h : s o = false) :
+    filled s o ∈ layer o ((cut (filled s o)).card - 4) :=
+  mem_layer.mpr ⟨(Nat.sub_add_cancel (four_le ⟨o, marked h⟩)).symm, s, h, rfl⟩
+
+/-- Magnetization remains positive at the less ordered of two sites. -/
+theorem positivePair {L : ℕ} (o v : Site L) (β J : ℝ) (h : Cold (β * J)) :
+    0 < min (magnetization β J o) (magnetization β J v) := by
+  have a := peierls_long_range_order o β J h
+  exact lt_min (a.1.trans_le a.2) (a.1.trans_le (peierls_long_range_order v β J h).2)
+
+open Chemlib.Bridges
+variable [ThermodynamicPhase P S]
+
+/-- Coexisting phases have the same excess work per unit volume. -/
+theorem coexistenceWorkDensity (p q : P) (h : InPhaseCoexistence p q) (b : ℝ) :
+    (molarGibbs p - molarHelmholtz p - b * molarVolume p) / molarVolume p =
+      (molarGibbs q - molarHelmholtz q - b * molarVolume q) / molarVolume q := by
+  rw [← excess_work, ← excess_work q, mul_div_cancel_right₀ _ (volume_pos p).ne',
+    mul_div_cancel_right₀ _ (volume_pos q).ne', coexistence_excess p q h]
+
+end
 
 set_option linter.hashCommand false in
 #lint only docBlame

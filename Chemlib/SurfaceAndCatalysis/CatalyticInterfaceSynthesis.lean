@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Bridges.CrossDomainNetworkInstances
 public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
 public import Chemlib.SurfaceAndCatalysis.EleyRideal
 public import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
@@ -88,5 +89,28 @@ theorem diffusion_ramp {d : ℕ} {a ν E R : ℝ} (hd : 0 < d) (ha : 0 < a)
   apply activated_strictMonoOn hd ha hν he hr ht (ramp_pos T β t ht hb hs.le)
   rw [ramp_value]
   exact lt_add_of_pos_right _ (by chemlib_pos)
+
+section
+
+open Chemlib.Kinetics ReactionNetworkSystem
+variable {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
+
+open Chemlib.Bridges.NetworkRates
+
+/-- Competing channels have composition-independent selectivity. -/
+theorem selectivity (n : N) (x y : S → ℝ) (hx : IsPos x) (hy : IsPos y)
+    (i j : Fin (reactionCount n)) (h : (toNetwork n).source i = (toNetwork n).source j) :
+    massActionFlux n x i / massActionFlux n x j =
+      massActionFlux n y i / massActionFlux n y j := by
+  rw [branch_ratio n x i j hx h, branch_ratio n y i j hy h]
+
+/-- Equal branch fluxes identify equal kinetic coefficients. -/
+theorem equalBranches (n : N) (x : S → ℝ) (hx : IsPos x)
+    (i j : Fin (reactionCount n)) (h : (toNetwork n).source i = (toNetwork n).source j) :
+    massActionFlux n x i = massActionFlux n x j ↔ rateConst n i = rateConst n j := by
+  rw [← balance_iff n x i j hx, branch_ratio n x i j hx h,
+    div_eq_one_iff_eq (rateConst_pos n j).ne']
+
+end
 
 end Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis

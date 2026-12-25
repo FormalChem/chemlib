@@ -778,6 +778,26 @@
         "poincare",
         "dissipative"
       ],
+      "file": "Chemlib/Dynamics/NeumannPoincareRD.lean",
+      "fqn": "Chemlib.Dynamics.NeumannPoincareRD.ForwardMultiFlow.ForwardSpatialGap",
+      "from_base": false,
+      "inherited": 0,
+      "kind": "prop",
+      "line": 265,
+      "name": "ForwardSpatialGap",
+      "nfields": 3,
+      "witness_display": "exists_spatialGap",
+      "witness_fqn": "Chemlib.Dynamics.NeumannPoincareRD.Data.exists_spatialGap",
+      "witness_line": 671
+    },
+    {
+      "domain": "Dynamics",
+      "extends": [],
+      "field_names": [
+        "positive",
+        "poincare",
+        "dissipative"
+      ],
       "file": "Chemlib/Dynamics/ReactionDiffusionPDE.lean",
       "fqn": "Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.SpatialGap",
       "from_base": false,

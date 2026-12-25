@@ -36,10 +36,14 @@ public import Chemlib.Biochemistry.TwoStateProteinFolding
 public import Chemlib.Biochemistry.WymanLinkage
 public import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
 public import Chemlib.Bridges.All
+public import Chemlib.Bridges.CrossDomainNetworkInstances
+public import Chemlib.Bridges.CrossDomainPhaseInstances
 public import Chemlib.Bridges.DimensionalCrossDomain
+public import Chemlib.Bridges.DomainMixtureInstances
 public import Chemlib.Bridges.HamiltonianSymmetryBridge
 public import Chemlib.Bridges.KineticsSurfaceBridge
 public import Chemlib.Bridges.PhaseCanonicalBridge
+public import Chemlib.Bridges.SpectroscopyHamiltonianInstances
 public import Chemlib.Bridges.ThermodynamicCrossDomain
 public import Chemlib.ChemicalEngineering.All
 public import Chemlib.ChemicalEngineering.BubbleDewPoint
@@ -90,6 +94,8 @@ public import Chemlib.Dynamics.LinearSystems
 public import Chemlib.Dynamics.LogisticGrowth
 public import Chemlib.Dynamics.LotkaVolterra
 public import Chemlib.Dynamics.NagumoTangency
+public import Chemlib.Dynamics.NeumannPoincare
+public import Chemlib.Dynamics.NeumannPoincareRD
 public import Chemlib.Dynamics.ReactionDiffusionPDE
 public import Chemlib.Dynamics.ScalarFlows
 public import Chemlib.Dynamics.TuringInstability
@@ -164,12 +170,15 @@ public import Chemlib.Kinetics.AutocatalysisQuantity
 public import Chemlib.Kinetics.ChemicalMasterEquation
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
 public import Chemlib.Kinetics.CollisionTheory
+public import Chemlib.Kinetics.DeficiencyZeroExistence
+public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Chemlib.Kinetics.DeficiencyZeroTheorem
 public import Chemlib.Kinetics.DetailedBalance
 public import Chemlib.Kinetics.DiffusionControlled
 public import Chemlib.Kinetics.DimensionalKinetics
 public import Chemlib.Kinetics.EquilibriumFromKinetics
 public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Chemlib.Kinetics.KineticsNetworkInstances
 public import Chemlib.Kinetics.LindemannFalloff
 public import Chemlib.Kinetics.LindemannTransientBounds
 public import Chemlib.Kinetics.MassAction
@@ -277,7 +286,9 @@ public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
+public import Chemlib.QuantumChemistry.Operators.QuantumModelInstances
 public import Chemlib.QuantumChemistry.Operators.Rayleigh
+public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
 public import Chemlib.QuantumChemistry.Operators.SpectralBridge
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Chemlib.QuantumChemistry.Operators.Unbounded
@@ -326,6 +337,8 @@ public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Chemlib.StatisticalMechanics.IsingChain
+public import Chemlib.StatisticalMechanics.IsingPeierlsContours
+public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
 public import Chemlib.StatisticalMechanics.IsingPhaseTransition
 public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
@@ -392,6 +405,7 @@ public import Chemlib.Thermodynamics.ClapeyronEquation
 public import Chemlib.Thermodynamics.ClausiusInequality
 public import Chemlib.Thermodynamics.DeDonderAffinity
 public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Thermodynamics.EOSPhaseInstances
 public import Chemlib.Thermodynamics.EntropyProduction
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Thermodynamics.EquationOfStateInterface
@@ -413,6 +427,7 @@ public import Chemlib.Thermodynamics.OpenThermodynamics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.PhaseCoexistence
 public import Chemlib.Thermodynamics.PhaseInstances
+public import Chemlib.Thermodynamics.SolutionMixtureInstances
 public import Chemlib.Thermodynamics.StoichiometryBridge
 public import Chemlib.Thermodynamics.Thermochemistry
 public import Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis

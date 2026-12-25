@@ -69,9 +69,25 @@
 \label{Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis}
 \lean{Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis}
 \leanok
-\uses{Chemlib.Bridges.PhaseCanonicalBridge,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.BoseEinsteinCondensation,Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge,Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech,Chemlib.StatisticalMechanics.EnsembleBridge,Chemlib.StatisticalMechanics.EnsembleEquivalence,Chemlib.StatisticalMechanics.FokkerPlanck,Chemlib.StatisticalMechanics.FreeEnergyPerturbation,Chemlib.StatisticalMechanics.IsingPhaseTransition,Chemlib.StatisticalMechanics.LatticeThermodynamicLimit,Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity,Chemlib.StatisticalMechanics.TransferMatrix,Chemlib.StatisticalMechanics.TwoLevelSystem,Chemlib.Thermodynamics.PhaseClass}
+\uses{Chemlib.Bridges.CrossDomainPhaseInstances,Chemlib.Bridges.PhaseCanonicalBridge,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.BoseEinsteinCondensation,Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge,Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech,Chemlib.StatisticalMechanics.EnsembleBridge,Chemlib.StatisticalMechanics.EnsembleEquivalence,Chemlib.StatisticalMechanics.FokkerPlanck,Chemlib.StatisticalMechanics.FreeEnergyPerturbation,Chemlib.StatisticalMechanics.IsingPeierlsContours,Chemlib.StatisticalMechanics.IsingPeierlsGrid,Chemlib.StatisticalMechanics.IsingPhaseTransition,Chemlib.StatisticalMechanics.LatticeThermodynamicLimit,Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity,Chemlib.StatisticalMechanics.TransferMatrix,Chemlib.StatisticalMechanics.TwoLevelSystem,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis.conditionedResponse}
 \noindent\textit{Primary literature:} McQuarrie, Statistical Mechanics. Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.\par
+
+\section{Filled clusters and square-grid duality}
+\label{Chemlib.StatisticalMechanics.IsingPeierlsGrid}
+\lean{Chemlib.StatisticalMechanics.IsingPeierlsGrid}
+\leanok
+\uses{Chemlib.StatisticalMechanics.IsingPhaseTransition}
+\proves{Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.dual_connected}
+\noindent\textit{Primary literature:} Chemlib/StatisticalMechanics/IsingPeierlsGrid.lean\par
+
+\section{Peierls contours and long-range order}
+\label{Chemlib.StatisticalMechanics.IsingPeierlsContours}
+\lean{Chemlib.StatisticalMechanics.IsingPeierlsContours}
+\leanok
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.IsingPeierlsGrid}
+\proves{Chemlib.StatisticalMechanics.IsingPhaseTransition.peierls_long_range_order}
+\noindent\textit{Primary literature:} Chemlib/StatisticalMechanics/IsingPeierlsContours.lean\par
 
 \section{Finite canonical ensemble, Gibbs inequality and fluctuation-dissipation identities}
 \label{Chemlib.StatisticalMechanics.BoltzmannGibbs}

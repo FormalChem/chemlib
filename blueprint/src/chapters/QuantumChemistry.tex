@@ -116,9 +116,25 @@
 \label{Chemlib.QuantumChemistry.QuantumSpectroscopySynthesis}
 \lean{Chemlib.QuantumChemistry.QuantumSpectroscopySynthesis}
 \leanok
-\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.AdditionTheoremQuantity,Chemlib.QuantumChemistry.ClebschGordanQuantity,Chemlib.QuantumChemistry.DegeneratePerturbation,Chemlib.QuantumChemistry.ElectronicStructureCore,Chemlib.QuantumChemistry.HylleraasUndheimMacDonald,Chemlib.QuantumChemistry.KramersDegeneracy,Chemlib.QuantumChemistry.LowdinOrthogonalization,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.Operators.KatoRellich,Chemlib.QuantumChemistry.Operators.Uncertainty,Chemlib.QuantumChemistry.WignerEckart,Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection,Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling,Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer,Chemlib.SpectroscopyAndPhotochemistry.TermSymbols}
+\uses{Chemlib.Bridges.SpectroscopyHamiltonianInstances,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.AdditionTheoremQuantity,Chemlib.QuantumChemistry.ClebschGordanQuantity,Chemlib.QuantumChemistry.DegeneratePerturbation,Chemlib.QuantumChemistry.ElectronicStructureCore,Chemlib.QuantumChemistry.HylleraasUndheimMacDonald,Chemlib.QuantumChemistry.KramersDegeneracy,Chemlib.QuantumChemistry.LowdinOrthogonalization,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.Operators.KatoRellich,Chemlib.QuantumChemistry.Operators.QuantumModelInstances,Chemlib.QuantumChemistry.Operators.SelfAdjoint,Chemlib.QuantumChemistry.Operators.Uncertainty,Chemlib.QuantumChemistry.WignerEckart,Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection,Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling,Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer,Chemlib.SpectroscopyAndPhotochemistry.TermSymbols}
 \proves{Chemlib.QuantumChemistry.QuantumSpectroscopySynthesis.transitionPower}
 \noindent\textit{Primary literature:} P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes and A. L. Schawlow, Microwave Spectroscopy (Dover, 1975). Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
+
+\section{Discrete spectra, orbital matrices and finite perturbations}
+\label{Chemlib.QuantumChemistry.Operators.QuantumModelInstances}
+\lean{Chemlib.QuantumChemistry.Operators.QuantumModelInstances}
+\leanok
+\uses{Chemlib.QuantumChemistry.DegeneratePerturbation,Chemlib.QuantumChemistry.ElectronicStructureCore,Chemlib.QuantumChemistry.HylleraasUndheimMacDonald,Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.SpinHalf}
+\proves{Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.ground}
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/QuantumModelInstances.lean\par
+
+\section{Self-adjointness under relatively bounded perturbations}
+\label{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
+\lean{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.Operators.KatoRellich}
+\proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich_selfAdjoint}
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean\par
 
 \section{Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem}
 \label{Chemlib.QuantumChemistry.VariationalPrinciple}

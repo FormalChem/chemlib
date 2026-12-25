@@ -15,7 +15,7 @@
 | `Bridges` | 2 | 7 | 0 | 2 |
 | `ChemicalEngineering` | 13 | 118 | 4 | 13 |
 | `ComputationalChemistry` | 1 | 9 | 0 | 1 |
-| `Dynamics` | 6 | 26 | 0 | 6 |
+| `Dynamics` | 7 | 29 | 0 | 7 |
 | `Electrochemistry` | 15 | 132 | 18 | 15 |
 | `EnvironmentalAndGeochemistry` | 4 | 14 | 0 | 4 |
 | `Foundations` | 15 | 24 | 16 | 15 |
@@ -30,7 +30,7 @@
 | `Structure` | 2 | 12 | 0 | 2 |
 | `SurfaceAndCatalysis` | 3 | 21 | 0 | 3 |
 | `Thermodynamics` | 20 | 89 | 0 | 20 |
-| 合计 | 142 | 849 | 74 | 142 |
+| 合计 | 143 | 852 | 74 | 143 |
 
 ## 域明细
 
@@ -95,6 +95,7 @@
 | [`Chemlib.Dynamics.DetailedBalance.IsGenerator`](../../Chemlib/Dynamics/DetailedBalance.lean#L121) | `row_sum`, `offDiag` | — | 0 | [`twoState_generator`](../../Chemlib/Dynamics/DetailedBalance.lean#L537) |
 | [`Chemlib.Dynamics.DetailedBalance.ModelAssumptions`](../../Chemlib/Dynamics/DetailedBalance.lean#L130) | `generator`, `irreducible`, `positive`, `normalized`, `balance` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/DetailedBalance.lean#L531) |
 | [`Chemlib.Dynamics.LaSalle.ModelAssumptions`](../../Chemlib/Dynamics/LaSalle.lean#L41) | `flow`, `solves` | — | 0 | [`modelAssumptions_nonempty`](../../Chemlib/Dynamics/LaSalle.lean#L522) |
+| [`Chemlib.Dynamics.NeumannPoincareRD.ForwardMultiFlow.ForwardSpatialGap`](../../Chemlib/Dynamics/NeumannPoincareRD.lean#L265) | `positive`, `poincare`, `dissipative` | — | 0 | [`exists_spatialGap`](../../Chemlib/Dynamics/NeumannPoincareRD.lean#L671) |
 | [`Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.SpatialGap`](../../Chemlib/Dynamics/ReactionDiffusionPDE.lean#L339) | `positive`, `poincare`, `dissipative` | — | 0 | [`single_cell_gap`](../../Chemlib/Dynamics/ReactionDiffusionPDE.lean#L359) |
 
 ### `Electrochemistry`

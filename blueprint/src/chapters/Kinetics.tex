@@ -117,7 +117,7 @@
 \label{Chemlib.Kinetics.ReactionDynamicsSynthesis}
 \lean{Chemlib.Kinetics.ReactionDynamicsSynthesis}
 \leanok
-\uses{Chemlib.Dynamics.BendixsonDulac,Chemlib.Dynamics.Brusselator,Chemlib.Dynamics.LaSalle,Chemlib.Dynamics.LogisticGrowth,Chemlib.Dynamics.LotkaVolterra,Chemlib.Dynamics.NagumoTangency,Chemlib.Dynamics.ReactionDiffusionPDE,Chemlib.Dynamics.TuringInstability,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ActivationVolume,Chemlib.Kinetics.AutocatalysisQuantity,Chemlib.Kinetics.ChemicalMasterLargeDeviations,Chemlib.Kinetics.DiffusionControlled,Chemlib.Kinetics.LindemannTransientBounds,Chemlib.Kinetics.OpenStoichiometryBridge,Chemlib.Kinetics.ParallelReactions,Chemlib.Kinetics.RRKMRate,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Kinetics.ReactionNetworkInstances,Chemlib.Kinetics.SensitivityControl,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Dynamics.BendixsonDulac,Chemlib.Dynamics.Brusselator,Chemlib.Dynamics.LaSalle,Chemlib.Dynamics.LogisticGrowth,Chemlib.Dynamics.LotkaVolterra,Chemlib.Dynamics.NagumoTangency,Chemlib.Dynamics.ReactionDiffusionPDE,Chemlib.Dynamics.TuringInstability,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ActivationVolume,Chemlib.Kinetics.AutocatalysisQuantity,Chemlib.Kinetics.ChemicalMasterLargeDeviations,Chemlib.Kinetics.DeficiencyZeroExistence,Chemlib.Kinetics.DeficiencyZeroKernel,Chemlib.Kinetics.DiffusionControlled,Chemlib.Kinetics.KineticsNetworkInstances,Chemlib.Kinetics.LindemannTransientBounds,Chemlib.Kinetics.OpenStoichiometryBridge,Chemlib.Kinetics.ParallelReactions,Chemlib.Kinetics.RRKMRate,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Kinetics.ReactionNetworkInstances,Chemlib.Kinetics.SensitivityControl,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Kinetics.ReactionDynamicsSynthesis.vertexRelaxation}
 \noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed., Ch. 7. Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.\par
 
@@ -136,6 +136,30 @@
 \uses{Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.DeficiencyZeroTheorem,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Kinetics.ReversibleInterface,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Kinetics.ReactionNetworkSystem.unique_steady}
 \noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.\par
+
+\section{Directed tree weights and complex balance}
+\label{Chemlib.Kinetics.DeficiencyZeroKernel}
+\lean{Chemlib.Kinetics.DeficiencyZeroKernel}
+\leanok
+\uses{Chemlib.Kinetics.DeficiencyZeroTheorem}
+\proves{Chemlib.Kinetics.ReactionNetwork.exists_complexBalanced}
+\noindent\textit{Primary literature:} Chemlib/Kinetics/DeficiencyZeroKernel.lean\par
+
+\section{Deficiency-zero existence in positive compatibility classes}
+\label{Chemlib.Kinetics.DeficiencyZeroExistence}
+\lean{Chemlib.Kinetics.DeficiencyZeroExistence}
+\leanok
+\uses{Chemlib.Kinetics.DeficiencyZeroKernel}
+\proves{Chemlib.Kinetics.ReactionNetwork.deficiency_zero_theorem}
+\noindent\textit{Primary literature:} Chemlib/Kinetics/DeficiencyZeroExistence.lean\par
+
+\section{Elementary and paired mass-action mechanisms}
+\label{Chemlib.Kinetics.KineticsNetworkInstances}
+\lean{Chemlib.Kinetics.KineticsNetworkInstances}
+\leanok
+\uses{Chemlib.Kinetics.Autocatalysis,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.LindemannFalloff,Chemlib.Kinetics.ParallelReactions,Chemlib.Kinetics.ReactionNetworkClass}
+\proves{Chemlib.Kinetics.PairedReversibleNetwork.steady}
+\noindent\textit{Primary literature:} Chemlib/Kinetics/KineticsNetworkInstances.lean\par
 
 \section{Mass-action kinetics}
 \label{Chemlib.Kinetics.MassAction}

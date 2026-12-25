@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Bridges.DomainMixtureInstances
+public import Chemlib.Thermodynamics.SolutionMixtureInstances
 public import Chemlib.Electrochemistry.LiquidJunction
 public import Chemlib.Electrochemistry.NernstQuantityBridge
 public import Chemlib.Electrochemistry.TafelIdentifiability.Main
@@ -72,5 +74,22 @@ theorem ambiguousSlope (m : TafelIdentifiability.ModelAssumptions) {f : ℝ} (hf
   refine ⟨benchmark_five_observable_separation m _ _ (by intro h; cases h), ?_, ?_⟩
   · exact congrArg (fun a => tafelSlope a f) (benchmark_minimal_separating_observable m).1
   · exact tafelSlope_pos (by norm_num [benchmarkObservables]) hf
+
+section
+
+open Chemlib.Foundations ChemicalMixture Chemlib.Bridges Chemlib.Thermodynamics
+variable {M S : Type*} [Fintype S] [ChemicalMixture M S]
+
+/-- Subtracting half reactions subtracts their Gibbs energies. -/
+theorem cellEnergy (m : M) (ν ξ : S → ℝ) :
+    reactionGibbs m (ν - ξ) = reactionGibbs m ν - reactionGibbs m ξ := by
+  rw [sub_eq_add_neg, coupled_energy, reverse_reaction_energy, sub_eq_add_neg]
+
+/-- Subtraction of half reactions divides the activity quotients. -/
+theorem cellQuotient (m : M) (ν ξ : S → ℝ) :
+    reactionQuotient m (ν - ξ) = reactionQuotient m ν / reactionQuotient m ξ := by
+  rw [eq_div_iff (reactionQuotient_pos m ξ).ne', ← coupled_quotient, sub_add_cancel]
+
+end
 
 end Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis

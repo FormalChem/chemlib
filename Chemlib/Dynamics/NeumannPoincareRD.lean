@@ -14,6 +14,14 @@ public import Chemlib.Dynamics.ReactionDiffusionPDE
 The clock u ↦ u² permits differentiation under the integral even at the initial
 time without positivity assumptions at negative times. The two-species solution
 has a decaying homogeneous component and a first Neumann mode.
+
+## ModelAssumptions
+
+- **Premise structure**: `ForwardSpatialGap` combines positivity, Poincaré and dissipation.
+- **Physical idealizations**: Reflecting boundaries and a common spatial gap for all species.
+- **Validity regime**: Nonnegative times on a domain of normalized volume.
+- **Failure modes**: Positive net fluctuation work can invalidate the variance decay estimate.
+- **Witness**: `Data.exists_spatialGap` verifies the bound for a two-species cosine profile.
 -/
 
 @[expose] public section
@@ -658,6 +666,13 @@ theorem tendsto_distance : Tendsto (p.flow.distance p.m) atTop (𝓝 0) := by
     (Eventually.of_forall fun t => Real.sqrt_nonneg _) ?_
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   simpa only [Function.comp_apply, id_eq, neg_mul, rate] using p.convergence t ht
+
+/-- Equal rates and a nonzero first mode realize the gap on every positive interval. -/
+theorem exists_spatialGap (l : ℝ) (hl : 0 < l) :
+    ∃ d : Data l, d.flow.ForwardSpatialGap ((π / l) ^ 2) := by
+  let d : Data l :=
+    ⟨1, 1, 1, fun _ => 3, 1, 1, hl, one_pos, one_pos, one_pos, rfl, one_ne_zero, by norm_num⟩
+  exact ⟨d, d.spatialGap⟩
 
 end Data
 

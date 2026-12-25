@@ -3,11 +3,11 @@
 > Bilingual overview: [中文版](zh-CN/SEMANTIC_AUDIT.md)
 
 <!-- generated:coverage:begin -->
-This ledger records independent dual-blind semantic audit progress for **386 proved catalog entries** (7,900 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
+This ledger records independent dual-blind semantic audit progress for **401 proved catalog entries** (8,123 registered theorems) and the **`Chemlib.Foundations.Premises`** infrastructure module (12 shared declarations) in `FormalChem/chemlib`.
 
 ## Coverage Summary
 
-- **Catalog entries audited**: **386 / 386 (100%)** — **274** `verified_faithful`, **112** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
+- **Catalog entries audited**: **386 / 401 (96%)** — **274** `verified_faithful`, **112** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`
 - **Infrastructure modules audited**: **1 / 1** (`Chemlib/Foundations/Premises.lean`, 12 declarations, `verified_faithful`)
 - **Total audited declarations**: **7,912** (7,900 catalog theorems + 12 shared foundation declarations)
 <!-- generated:coverage:end -->
