@@ -12612,7 +12612,8 @@
       "primary_theorem": "Chemlib.Foundations.UnitSystems.molarThermalEnergyQuantity_value",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Entry path Chemlib/Meta/ChemTacticsCore.lean is a newly added file (diff status A) split from main's Chemlib/Meta/ChemTactics.lean; the old path lost 133 lines via a refactor, but all 12 prior declarations are preserved in ChemTacticsCore.lean (7 Quantity theorems verbatim; tactic internals generalized/strengthened) and ChemTactics.lean now re-exports the core module, so no prior statement is lost or weakened."
+        "Entry path Chemlib/Meta/ChemTacticsCore.lean is a newly added file (diff status A) split from main's Chemlib/Meta/ChemTactics.lean; the old path lost 133 lines via a refactor, but all 12 prior declarations are preserved in ChemTacticsCore.lean (7 Quantity theorems verbatim; tactic internals generalized/strengthened) and ChemTactics.lean now re-exports the core module, so no prior statement is lost or weakened.",
+        "Relative to current main ChemTacticsCore.lean already exists; the branch change is the chemlib_units guard (isUnitEquality/containsReading) plus elab-based chemlib_simp_all retaining scalar solving."
       ],
       "premise_structures": [],
       "declarations": [
@@ -14231,8 +14232,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/CrossDomainNetworkInstances.lean",
       "primary_theorem": "Chemlib.Bridges.NetworkRates.branch_ratio",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Ideal mass-action networks with strictly positive rate constants; LH and Eley-Rideal flux identities require site balance and adsorption quasi-equilibrium (documented).",
+        "Brusselator feed and sink are external reservoirs; Lotka-Volterra keeps predation and recruitment rates independent.",
+        "The Brusselator feed and sink are external reservoirs, and the Lotka–Volterra network includes a separate recruitment channel in addition to growth, predation and mortality.",
+        "The LH/ER flux formulas require normalized site balances and their stated adsorption quasi-equilibrium; they are not unconditional transient kinetic reductions."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Bridges.ConsecutiveSeriesNetwork.flux",
@@ -14256,8 +14262,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/CrossDomainPhaseInstances.lean",
       "primary_theorem": "Chemlib.Bridges.CanonicalIdealGasPhase.molar_conversion",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Solution phases use one effective component on a per-mole-of-chains basis; the solvent bath contributes a constant pressure.",
+        "Sommerfeld cold-curve phase neglects thermal pressure and sets cp = cv (Delta c = 0) while retaining the leading electronic heat capacity.",
+        "The solution phases use one effective chain component and a fixed solvent bath; positive free-energy curvature or virial stability is an explicit branch hypothesis.",
+        "The Sommerfeld phase is a cold-curve approximation: thermal pressure is neglected, electronic heat capacity is retained only to leading linear-T order, and the Cp−Cv increment is set to zero at that order."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Bridges.CanonicalIdealGasPhase.pressure_eq",
@@ -14287,8 +14298,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/DomainMixtureInstances.lean",
       "primary_theorem": "Chemlib.Bridges.potential_difference",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Activities are mole-fraction, molality, fugacity-ratio, Henry/Raoult or lattice models under explicit positivity/dilute/interior hypotheses.",
+        "Binary species indices follow the documented oxidant/reductant, acid/base or solvent/solute conventions; concentrations and molalities are relative to unit standards.",
+        "Concentrations and molalities in activities are relative to unit standards; the redox, vapor–liquid, buffer and polymer identities inherit their model-specific equilibrium assumptions.",
+        "The Debye–Hückel instance assumes positive ionic strength and uses the limiting-law single-ion activity coefficient, so concentrated-electrolyte behavior is outside its scope."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Bridges.RedoxNernstMixture.quotient",
@@ -14314,8 +14330,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/SpectroscopyHamiltonianInstances.lean",
       "primary_theorem": "Chemlib.Bridges.SpectralLines.combination",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Rigid rotor has one coordinate per rotational quantum number without magnetic multiplicity; Rabi parameters are in units of reduced Planck action.",
+        "Irrep decoupling assumes invertible Nat.card G in C (Maschke) and irreducibility; Laporte exclusion is stated for a central involution and invariant bilinear form.",
+        "The rotor realization uses one coordinate per rotational quantum number and omits magnetic multiplicity.",
+        "General spectral-line formulas use Rayleigh quotients of domain states; identification with eigenvalue gaps requires the separately supplied eigenstate hypotheses."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Bridges.RigidRotorHamiltonian.minimum",
@@ -14340,8 +14361,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Dynamics/NeumannPoincare.lean",
       "primary_theorem": "Chemlib.Dynamics.NeumannPoincare.wirtinger",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The Wirtinger/Poincaré theorem applies to finite cosine expansions on a positive-length interval, not to an unrestricted Sobolev class."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Dynamics.NeumannPoincare.probability",
@@ -14368,8 +14391,13 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Dynamics/NeumannPoincareRD.lean",
       "primary_theorem": "Chemlib.Dynamics.NeumannPoincareRD.Data.tendsto_distance",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "General ForwardMultiFlow theorems are conditional on the structure's weak spatial integration (green) and evolution (equation) hypotheses on t >= 0.",
+        "The explicit flow is the linear two-species detailed-balanced A <=> B model on the normalized interval; convergence rate is min(D (pi/L)^2, kf + kb) for that model.",
+        "Generic decay theorems require forward regularity, probability normalization, a ForwardSpatialGap and the separate homogeneous reaction-gap hypothesis; only the explicit Data construction discharges these internally.",
+        "Green tests are differentiable on positive concentrations and carry the stated integrability hypotheses; trajectory and positivity claims are for t≥0."
+      ],
       "premise_structures": [
         "Chemlib.Dynamics.NeumannPoincareRD.ForwardMultiFlow.ForwardSpatialGap"
       ],
@@ -14407,7 +14435,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Kinetics/DeficiencyZeroExistence.lean",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.deficiency_zero_theorem",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14429,7 +14457,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Kinetics/DeficiencyZeroKernel.lean",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.exists_complexBalanced",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14450,8 +14478,11 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Kinetics/KineticsNetworkInstances.lean",
       "primary_theorem": "Chemlib.Kinetics.PairedReversibleNetwork.steady",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Ideal mass-action networks with positive rate constants; Lindemann bath is conserved and the intermediate is not assumed at steady state.",
+        "PairedReversibleNetwork steady-state equivalence requires a detailed-balanced reference state."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Kinetics.FirstOrderDecayNetwork.flux",
@@ -14478,8 +14509,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/QuantumChemistry/Operators/QuantumModelInstances.lean",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.ground",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Pauli-Zeeman field components are in units absorbing the magnetic moment (documented).",
+        "Fock, projected-trial and degenerate-perturbation instances require nonempty orbital spaces (Nonempty (Fin n) or Nonempty (Fin m)).",
+        "Some finite-dimensional instances require nonempty index types; in particular the Fock instance requires Nonempty (Fin n), so the n=0, m>0 case is not inferred automatically.",
+        "groundEnergy is a certified lower estimate without a general attainment assumption; exact ground-level formulas are proved only for the specific diagonal and two-level models."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.QuantumChemistry.Operators.hydrogenGround",
@@ -14508,7 +14544,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich_selfAdjoint",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14547,8 +14583,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/StatisticalMechanics/IsingPeierlsContours.lean",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingPhaseTransition.peierls_long_range_order",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Finite-volume plus-boundary Peierls bound under the sufficient threshold 3 exp(-2 beta J) < 1/4; no thermodynamic-limit or sharp critical-temperature claim."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.has_next",
@@ -14579,7 +14617,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/StatisticalMechanics/IsingPeierlsGrid.lean",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.dual_connected",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14616,8 +14654,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Thermodynamics/EOSPhaseInstances.lean",
       "primary_theorem": "Chemlib.Thermodynamics.VanDerWaalsStablePhase.kappa_pos",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Pure phases are one mole at unit activity; Gibbs reference and entropy are point data and the caloric increment is supplied independently for nonideal gases.",
+        "Nonideal instances require explicit mechanical stability branch hypotheses (outside the spinodal); cp = cv + Delta c with nonnegative measured increment.",
+        "These are point-response phase models: Gibbs reference, entropy and nonideal caloric increments are supplied independently, without deriving a differentiable caloric EOS.",
+        "Positive pressure and mechanical stability are explicit for the nonideal branches; general spinodal or phase-equilibrium existence is not asserted."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Thermodynamics.IdealGasPhaseState.pressure_eq",
@@ -14655,8 +14698,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Thermodynamics/SolutionMixtureInstances.lean",
       "primary_theorem": "Chemlib.Thermodynamics.IdealGasMixState.dalton",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Activity models are restricted to binary symmetric Margules, reservoir-reference exponential, fugacity ratio and ideal-gas partial-pressure laws; no general nonideal excess model is claimed.",
+        "The instances use positive amounts or concentrations and their respective ideal, Margules, reservoir detailed-balance or fugacity-quotient activity laws.",
+        "The open-reservoir construction is restricted to the kinetic domain recorded by its physical field; no global potential model is inferred outside that domain."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Thermodynamics.MargulesBinaryMixture.activity_eq",

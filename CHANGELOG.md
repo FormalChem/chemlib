@@ -1,5 +1,74 @@
 # Changelog
 
+## [0.29.0] - 2026-12-26
+
+### Added
+
+- **Mass concrete core-class instantiation.** The four zero-cycle classes now carry
+  **149** instances in total (up from 94): `ThermodynamicPhase` `1 → 13`,
+  `ChemicalMixture` `3 → 26` (**14** multi-species mixtures plus **12** single-component
+  phase helpers), `QuantumHamiltonianSystem` `2 → 12`, and `ReactionNetworkSystem`
+  `2 → 12`. This is **+55** declarations and **+43** non-unit domain models, bringing
+  the library to **169** strict class modules and **447** generic theorems with
+  **25** modules without non-barrel consumers (zero new islands) and **1,264** direct
+  cross-domain import edges, enforced by `scripts/architecture_metrics.py --check-v029`.
+- **Four unconditional deep theoretical-chemistry milestones** (all `sorry`-free,
+  standard axioms only):
+  - **2D Ising Peierls** (`IsingPeierlsGrid` + `IsingPeierlsContours`): arbitrary
+    finite-box contour extraction (`Option (Site L)` exterior fill, mod-2 east-ray
+    parity, minimal cut, keep-`A`-on-left trail encoding into `Fin ℓ × (Fin ℓ → Fin 3)`),
+    proving `peierls_long_range_order` and `peierls_long_range_order_units` for every
+    finite box `L` with zero `Ensemble` hypothesis.
+  - **Feinberg–Horn–Jackson deficiency-zero existence** (`DeficiencyZeroKernel` +
+    `DeficiencyZeroExistence`): directed spanning in-tree edge-swap involution for
+    `N.laplacian k ψ = 0` (handling self-loops and parallel labels), deficiency-zero
+    linear lift, and Birch compactness plus a logarithmic boundary barrier proving an
+    unconditional `∃!` positive complex-balanced equilibrium in every positive
+    stoichiometric compatibility class (`deficiency_zero_theorem`).
+  - **Unbounded self-adjoint operators and full Kato–Rellich** (`Operators/SelfAdjoint`):
+    Mathlib `LinearPMap.adjoint`-backed `IsSelfAdjointOp`, von Neumann
+    shift-surjectivity criterion, exact adjoint-domain identification
+    `adjointDomain (A + B) = domain A`, exact Kato–Rellich semiboundedness lower bound
+    `c - max (b/(1-a)) (a|c|+b)` via `CFC.sqrt` and Reid's inequality, and the
+    `PerturbedHamiltonian` `QuantumHamiltonianSystem` instance.
+  - **1D Neumann Poincaré and forward-time heterogeneous reaction–diffusion PDE**
+    (`NeumannPoincare` + `NeumannPoincareRD`): sharp 1D Neumann Wirtinger/Poincaré
+    inequality with equality criterion for finite cosine expansions, `ForwardMultiFlow`
+    on `t ≥ 0`, and an explicit spatially heterogeneous (`ε ≠ 0`) two-species reversible
+    `A ⇌ B` solution proving the Neumann `green` rule for arbitrary differentiable
+    tests, an unconditional `ForwardSpatialGap ((π/L)^2)`, and exponential convergence.
+- **`chemlib_units` goal guard and regression suite.** Ported the `isUnitEquality` /
+  `containsReading` goal guard into `Chemlib/Meta/ChemTacticsCore.lean`, rejecting
+  non-equalities and pure scalar equalities while preserving all **258/258** existing
+  domain `chemlib_units` calls unchanged and keeping `SimpSets.lean` / `Positivity.lean`
+  untouched; **98** regression assertions in `ChemlibTest/ChemTactics.lean` plus
+  `ChemlibTest/V29NewAPIs.lean`.
+
+### Changed
+
+- Catalog totals: **436** Lean 4 modules under `Chemlib/` (**414** non-barrel modules,
+  **22** domain `All.lean` barrels) plus the root `Chemlib.lean`, giving **437**
+  compiled modules; **401** proved entries (**8,123** registered theorems; **5**
+  retired entries), **8,135** audited declarations, and **143** witnessed premise
+  structures.
+- Semantic audit coverage: **278** `verified_faithful` (69.3%), **123**
+  `verified_with_caveats` (30.7%), **0** `needs_revision`, and **0** `stale`; all
+  **401** entries are fresh at commit
+  `37177d2948d268a13d1828de9b4d11bafa83c4d7`, with 15 new and 10 modified entries
+  dual-blind reviewed by `claude_opus_5_6` and `kimi_k3_1_pro`, 325 untouched entries
+  re-audited by `claude_sonnet_5_6` and `minimax_m4`, and 51 untouched entries carried
+  forward unchanged.
+- Architecture metrics: **11** core classes with **149** instances across **169**
+  strict class modules and **447** generic theorems; **366** `Quantity` modules
+  (**355** domain modules across **20/20** domains); **298** `dim_eq` modules; **309**
+  `@[chemlib_simp]` modules (**736** rules) and **799** chemistry simp rules overall;
+  **268** non-`Meta` modules using chemistry tactics; **1,264** cross-domain import
+  edges; **25** modules without non-barrel consumers; **0** files over 800 lines,
+  **0** bare `import Mathlib.Tactic` lines, and **0** domain bare-constant modules
+  without `Premises`.
+- Zero-regression verification: all **7,900/7,900** `v0.28.0` registered declarations
+  are identical in the Lean 4.36 kernel.
+
 ## [0.28.0] - 2026-12-25
 
 ### Added

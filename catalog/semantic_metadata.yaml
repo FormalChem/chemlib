@@ -17,7 +17,7 @@ entries:
       scalar-multiple subtraction and difference identities for dimension maps.'
     caveats_en: []
   CORE-META-03:
-    record_id: SA-CORE-META-03-v16
+    record_id: SA-CORE-META-03-v17
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Positivity.quantity_exp_pos_by_positivity
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.
@@ -34,7 +34,7 @@ entries:
       (R = N_A k_B and F = N_A e), and dimension-checked arithmetic for common chemical quantities.
     caveats_en: []
   CORE-FOUND-02:
-    record_id: SA-CORE-FOUND-02-v19
+    record_id: SA-CORE-FOUND-02-v20
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Foundations.DimensionalLaws.idealGas_iff
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); BIPM, The International System
@@ -63,7 +63,7 @@ entries:
       positive equilibria.
     caveats_en: []
   M1-Simplex:
-    record_id: SA-M1-Simplex-v6
+    record_id: SA-M1-Simplex-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.SurfaceAndCatalysis.withVacancy_closed_iff
     reference: Boyd and Vandenberghe, Convex Optimization (2004), Ch. 2.
@@ -71,7 +71,7 @@ entries:
       site fractions and exact positivity conditions for closed and open simplices.'
     caveats_en: []
   M1-ButlerVolmer:
-    record_id: SA-M1-ButlerVolmer-v12
+    record_id: SA-M1-ButlerVolmer-v13
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.bvEyringCurrent_eq
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.
@@ -83,7 +83,7 @@ entries:
     - Single-step outer-sphere charge transfer with a common equilibrium barrier and Eyring prefactor, fixed activities, and no mass-transport resistance, double-layer corrections, or multistep pathways; `bvCurrent_zero_iff_of_pos` fixes the zero-current overpotential uniquely for positive exchange current and thermal voltage, and `bv_species_source` yields the Faraday-law stoichiometric source.
     - The linear shift of the transition-state barrier with overpotential uses a constant transfer coefficient (0 < alpha < 1 for the physical anodic/cathodic ordering); large-overpotential logarithmic slopes use natural logarithms of current magnitude.
   M1-Flow:
-    record_id: SA-M1-Flow-v7
+    record_id: SA-M1-Flow-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.isGlobalForwardSolution_iff_ici
     reference: Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction
@@ -92,7 +92,7 @@ entries:
       continuation and dissipation estimates for confined bounded-speed trajectories.
     caveats_en: []
   M1-A3:
-    record_id: SA-M1-A3-v5
+    record_id: SA-M1-A3-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.entropyProduction_nonneg
     reference: Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 3.
@@ -118,7 +118,7 @@ entries:
       of finitely generated cones, rational kernel approximation and integral Gordan and Stiemke certificates.
     caveats_en: []
   M2-LegendreStability:
-    record_id: SA-M2-LegendreStability-v7
+    record_id: SA-M2-LegendreStability-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.LegendreStability.helmholtzF_concave_in_T
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 5.
@@ -127,7 +127,7 @@ entries:
       positivity.
     caveats_en: []
   M2-GibbsDuhem:
-    record_id: SA-M2-GibbsDuhem-v5
+    record_id: SA-M2-GibbsDuhem-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.GibbsDuhem.gibbsDuhem_differential
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 3.
@@ -135,7 +135,7 @@ entries:
       residual and differential relation, and an open-system free-energy adapter.
     caveats_en: []
   M2-GibbsPhaseRule:
-    record_id: SA-M2-GibbsPhaseRule-v5
+    record_id: SA-M2-GibbsPhaseRule-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9.
@@ -143,7 +143,7 @@ entries:
       function theorem yield the reacting Gibbs phase rule and a local coexistence manifold parametrization.
     caveats_en: []
   M3-AcidBase:
-    record_id: SA-M3-AcidBase-v8
+    record_id: SA-M3-AcidBase-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.AnalyticalChemistry.AcidBase.henderson_hasselbalch
     reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).
@@ -151,7 +151,7 @@ entries:
       exact and acid-pair Van Slyke buffer capacities, endpoint limits and pH uniqueness.'
     caveats_en: []
   M3-Chromatography:
-    record_id: SA-M3-Chromatography-v7
+    record_id: SA-M3-Chromatography-v8
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin
     reference: van Deemter, Zuiderweg and Klinkenberg, Chem. Eng. Sci. 5 (1956), 271-289; Skoog, West,
@@ -161,7 +161,7 @@ entries:
       and resolution bounds.
     caveats_en: []
   M3-FloryHuggins:
-    record_id: SA-M3-FloryHuggins-v10
+    record_id: SA-M3-FloryHuggins-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff
     reference: Flory, Principles of Polymer Chemistry (1953), Ch. XII-XIII.
@@ -171,7 +171,7 @@ entries:
     caveats_en:
     - '`FloryHugginsOsmoticEOS` assumes a fixed temperature-independent `χ`, yielding zero internal pressure under the purely entropic effective interaction.'
   M3-Marcus:
-    record_id: SA-M3-Marcus-v6
+    record_id: SA-M3-Marcus-v7
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Electrochemistry.Marcus.marcusBarrier_from_parabolas
     reference: R. A. Marcus, Rev. Mod. Phys. 65 (1993), 599-610, Eqs. (5a,b), (9), (10).
@@ -179,7 +179,7 @@ entries:
       transfer-coefficient bounds, normal and inverted rate regimes and the cross relation.
     caveats_en: []
   M3-Reactors:
-    record_id: SA-M3-Reactors-v8
+    record_id: SA-M3-Reactors-v9
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR
     reference: Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).
@@ -206,7 +206,7 @@ entries:
       populations, conserved totals, daughter activity maxima and transient and secular equilibrium limits.
     caveats_en: []
   M3-IsotopeAndStability:
-    record_id: SA-M3-IsotopeAndStability-v6
+    record_id: SA-M3-IsotopeAndStability-v7
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_strictConvex
     reference: Krane, Introductory Nuclear Physics (1988); Melander and Saunders, Reaction Rates of Isotopic
@@ -217,7 +217,7 @@ entries:
     caveats_en:
     - Smooth Bethe-Weizsacker isobaric parabola omits the pairing term (even-mass parity) and adjacent integer charges may tie; Rayleigh distillation assumes closed-reservoir instantaneous equilibrium; and the single-mode harmonic KIE transition state loses the reaction-coordinate mode while preserving force constant. ModelAssumptions with modelAssumptions_nonempty and betaStableZ_mem_Icc bound 0 <= Z* <= A under the explicit mass-gap premise, while standalone parametric mass-parabola theorems still accept arbitrary real mass inputs outside that structure.
   M3-MolecularGraph:
-    record_id: SA-M3-MolecularGraph-v6
+    record_id: SA-M3-MolecularGraph-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.MolecularGraph.hydrogenCount_eq
     reference: Trinajstic, Chemical Graph Theory, 2nd ed. (1992).
@@ -225,7 +225,7 @@ entries:
       tetravalent carbon, tree characterization and bipartite parity of alternating hydrocarbons.
     caveats_en: []
   M3-VariationalPrinciple:
-    record_id: SA-M3-VariationalPrinciple-v4
+    record_id: SA-M3-VariationalPrinciple-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.VariationalPrinciple.rayleigh_ge_groundEnergy
     reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2.
@@ -233,7 +233,7 @@ entries:
       at eigenvectors, excited-state bound, two-state secular equation and the Hellmann-Feynman derivative.'
     caveats_en: []
   M3-BoltzmannGibbs:
-    record_id: SA-M3-BoltzmannGibbs-v9
+    record_id: SA-M3-BoltzmannGibbs-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality
     reference: McQuarrie, Statistical Mechanics (1976), Ch. 3; Pathria and Beale, Statistical Mechanics,
@@ -245,7 +245,7 @@ entries:
     - heatCapacity is the constant-volume fluctuation quantity beta^2 * Var(E), and entropy_le_boltz proves maximum entropy only among distributions on the same finite type sharing the exact mean energy.
     - freeEnergy uses totalized division at beta = 0 and carries thermodynamic meaning only for beta > 0 (or beta != 0 as explicitly required by the theorems).
   M3-IdealGasAndEnsembles:
-    record_id: SA-M3-IdealGasAndEnsembles-v10
+    record_id: SA-M3-IdealGasAndEnsembles-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.IdealGasAndEnsembles.sackurTetrode_extensive
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Callen, Thermodynamics and an
@@ -255,7 +255,7 @@ entries:
     caveats_en:
     - '`CanonicalIdealGasEOS` uses the sample-scoped `particles * k_B` as carrier gas constant; molar normalization holds when `particles = N_A`.'
   M4-W1-IdealSolutionMixing:
-    record_id: SA-M4-W1-IdealSolutionMixing-v13
+    record_id: SA-M4-W1-IdealSolutionMixing-v14
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_RT_mul_sum_log
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Prausnitz, Lichtenthaler and
@@ -264,7 +264,7 @@ entries:
       zero mixing enthalpy and volume, Raoult's law from phase equilibrium and composition monotonicity.
     caveats_en: []
   M4-W1-ArrheniusLaw:
-    record_id: SA-M4-W1-ArrheniusLaw-v11
+    record_id: SA-M4-W1-ArrheniusLaw-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.ArrheniusLaw.activationEnergy_recovered
     reference: Laidler, Chemical Kinetics, 3rd ed. (1987); Atkins and de Paula, Physical Chemistry, 10th
@@ -276,7 +276,7 @@ entries:
     - Single elementary step with temperature-independent activation energy; `varying_prefactor_sensitivity` gives the logarithmic slope dA/A + Ea/(R T^2) for a differentiable temperature-dependent prefactor A(T), while global curved-Arrhenius fits, quantum tunneling, and multi-step mechanisms remain excluded.
     - The Kramers derivation models one-dimensional overdamped drift-diffusion with a harmonic reactant well and inverted-parabola barrier, excluding underdamped turnover and memory friction.
   M4-W1-SpinHalf:
-    record_id: SA-M4-W1-SpinHalf-v6
+    record_id: SA-M4-W1-SpinHalf-v7
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.SpinHalf.spin_half_spectrum
     reference: Sakurai, Modern Quantum Mechanics (1994), Ch. 3; Atkins and Friedman, Molecular Quantum
@@ -286,7 +286,7 @@ entries:
       orthogonality.
     caveats_en: []
   M4-W1-Equipartition:
-    record_id: SA-M4-W1-Equipartition-v8
+    record_id: SA-M4-W1-Equipartition-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.Equipartition.equipartition_per_degree
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3; McQuarrie, Statistical
@@ -295,7 +295,7 @@ entries:
       ideal-gas, harmonic-oscillator and classical-crystal heat capacities.
     caveats_en: []
   M4-W1-LangmuirIsotherm:
-    record_id: SA-M4-W1-LangmuirIsotherm-v11
+    record_id: SA-M4-W1-LangmuirIsotherm-v12
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance
     reference: Langmuir, J. Am. Chem. Soc. 38 (1916), 2221-2295; Atkins and de Paula, Physical Chemistry,
@@ -305,7 +305,7 @@ entries:
       matching.
     caveats_en: []
   M4-W1-NernstEquation:
-    record_id: SA-M4-W1-NernstEquation-v16
+    record_id: SA-M4-W1-NernstEquation-v17
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 2; Atkins and de Paula,
@@ -317,7 +317,7 @@ entries:
     - Isothermal reversible electrochemical cell at zero net current with ideal-solution chemical potentials referenced to unit activity, excluding kinetic overpotentials, liquid-junction potentials, and ohmic drop; `nernst_activity_correction` adds the signed stoichiometric shift from symbolic activity coefficients without prescribing their composition dependence.
     - '`standardCell` remains an illustrative two-electron witness with rounded SI constants (R = 8.314, F = 96485, E0 = 1.10 V), while `twoElectronCellSI` supplies an exact-SI unit-quotient witness built from the defining gas and Faraday constants.'
   M4-W1-StokesEinstein:
-    record_id: SA-M4-W1-StokesEinstein-v8
+    record_id: SA-M4-W1-StokesEinstein-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein
     reference: Einstein, Ann. Phys. 322 (1905), 549-560; Rubinstein and Colby, Polymer Physics (2003),
@@ -328,7 +328,7 @@ entries:
     caveats_en:
     - Single sphere in a Newtonian fluid under linear Stokes drag and harmonic confinement; diffusivity is inferred from the stationary-variance to relaxation-time ratio with positive trap stiffness.
   M4-W1-HeatExchangerLMTD:
-    record_id: SA-M4-W1-HeatExchangerLMTD-v7
+    record_id: SA-M4-W1-HeatExchangerLMTD-v8
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean
     reference: Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed.
@@ -339,7 +339,7 @@ entries:
     caveats_en:
     - Steady heat exchange with constant heat capacities and constant overall heat-transfer coefficient; phase change, variable thermophysical properties, and temperature-crossing profiles are excluded, with the logarithmic mean evaluated at positive terminal temperature differences.
   M4-W2-BurnsideOrbits:
-    record_id: SA-M4-W2-BurnsideOrbits-v6
+    record_id: SA-M4-W2-BurnsideOrbits-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.BurnsideOrbits.burnside_average
     reference: Dummit and Foote, Abstract Algebra, 3rd ed. (2004).
@@ -347,7 +347,7 @@ entries:
       averages, orbit-stabilizer sizes, product multiplicativity and two-site pattern counts.'
     caveats_en: []
   M4-W2-HammettEquation:
-    record_id: SA-M4-W2-HammettEquation-v10
+    record_id: SA-M4-W2-HammettEquation-v11
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.HammettEquation.hammett_relation
     reference: Hammett, Chem. Rev. 17 (1935), 125-136; Lowry and Richardson, Mechanism and Theory in Organic
@@ -356,7 +356,7 @@ entries:
       substituent-constant inversion and equivalence with the activation free-energy difference.'
     caveats_en: []
   M4-W2-RotationalSpectrum:
-    record_id: SA-M4-W2-RotationalSpectrum-v12
+    record_id: SA-M4-W2-RotationalSpectrum-v13
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced
     reference: Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011); Hollas, Modern Spectroscopy,
@@ -384,7 +384,7 @@ entries:
       convexity criterion and global minimality of local minimizers of convex potentials.
     caveats_en: []
   M4-W2-LogisticGrowth:
-    record_id: SA-M4-W2-LogisticGrowth-v8
+    record_id: SA-M4-W2-LogisticGrowth-v9
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Dynamics.LogisticGrowth.logisticODE_unique
     reference: Verhulst, Corresp. Math. Phys. 10 (1838), 113-121; Strogatz, Nonlinear Dynamics and Chaos,
@@ -395,7 +395,7 @@ entries:
     caveats_en:
     - Deterministic continuous-time logistic growth with constant positive rate and carrying capacity on the forward time half-line; delayed, stochastic, and spatially extended variants are excluded, and solutions with negative initial data can blow up at finite time.
   M4-W3-LeverRule:
-    record_id: SA-M4-W3-LeverRule-v6
+    record_id: SA-M4-W3-LeverRule-v7
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.LeverRule.phaseFractions_unique
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an
@@ -404,7 +404,7 @@ entries:
       their positivity on the tie line, uniqueness and reconstruction of the overall composition.
     caveats_en: []
   M4-W3-CollisionTheory:
-    record_id: SA-M4-W3-CollisionTheory-v11
+    record_id: SA-M4-W3-CollisionTheory-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.CollisionTheory.meanRelativeSpeed_eq_closedForm
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Laidler, Chemical Kinetics, 3rd
@@ -415,7 +415,7 @@ entries:
     - Dilute classical two-species Maxwell-Boltzmann hard-sphere gas with speed-independent cross section; orientational dynamics, long-range forces, and multi-body collisions are excluded.
     - The reaction-probability interpretation requires a nonnegative energy threshold (`reactionProbability_mem_iff`, `reactiveVolumeRate_le_iff`) and pairs the hard-sphere collision flux with a one-dimensional exponential energy tail.
   M4-W3-TafelKinetics:
-    record_id: SA-M4-W3-TafelKinetics-v17
+    record_id: SA-M4-W3-TafelKinetics-v18
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.
@@ -426,7 +426,7 @@ entries:
     - Single-step one-electron Butler-Volmer kinetics with constant transfer coefficient in (0, 1) and positive exchange current; the affine Tafel law is asymptotic at large anodic overpotential, and `tafelRelativeError_iff` determines the exact overpotential threshold for a prescribed relative error.
     - Mass-transport limitations, multistep rate-determining-step shifts, porous-electrode dispersion, and surface-coverage effects are excluded.
   M4-W3-DeterminantExpansion:
-    record_id: SA-M4-W3-DeterminantExpansion-v5
+    record_id: SA-M4-W3-DeterminantExpansion-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_antisymmetry
     reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2; Horn and Johnson, Matrix Analysis,
@@ -436,7 +436,7 @@ entries:
     caveats_en:
     - Unnormalized Slater determinants over an arbitrary commutative ring using an unconjugated bilinear row pairing; complex conjugation, 1/sqrt(n!) normalization, and Hermitian inner products are outside scope.
   M4-W3-StoichiometricMonoid:
-    record_id: SA-M4-W3-StoichiometricMonoid-v5
+    record_id: SA-M4-W3-StoichiometricMonoid-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced
     reference: Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2.
@@ -444,7 +444,7 @@ entries:
       algebra encode net reaction vectors, element counts and balanced reactions.
     caveats_en: []
   M4-W3-CompetitiveLangmuir:
-    record_id: SA-M4-W3-CompetitiveLangmuir-v12
+    record_id: SA-M4-W3-CompetitiveLangmuir-v13
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.normalizedSelectivity_eq_henryRatio
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Chorkendorff and Niemantsverdriet,
@@ -454,7 +454,7 @@ entries:
       ratio.
     caveats_en: []
   Electrochemistry-TafelIdentifiability:
-    record_id: SA-Electrochemistry-TafelIdentifiability-v16
+    record_id: SA-Electrochemistry-TafelIdentifiability-v17
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Chorkendorff and Niemantsverdriet,
@@ -466,7 +466,7 @@ entries:
     - Finite-point collision theorems (CollisionWithin, approx_*_collision, cardinal_tafel_non_identifiable, localTafelSlope_not_unique_within_eps) allow the two mechanism witnesses to be evaluated at different overpotentials; equality of current curves at a common (c, eta) is established only for the reversible Volmer-Heyrovsky duality pair.
     - A few registered theorem signatures carry unused hypotheses (such as _hη2/_hr in consistent_window_*, _hc in frumkinVT_nonneg_g_alpha_bounds, and _hε in tafel_120_from_volmer_assumptions); these do not create vacuous premises.
   M4-W5-FickDiffusion:
-    record_id: SA-M4-W5-FickDiffusion-v13
+    record_id: SA-M4-W5-FickDiffusion-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ChemicalEngineering.FickDiffusion.concentration_eq_affine
     reference: 'Cussler, Diffusion: Mass Transfer in Fluid Systems, 3rd ed. (2009), Ch. 2.'
@@ -474,7 +474,7 @@ entries:
       profile, resistance-in-series laws for layered films and Fick's law from a chemical-potential gradient.
     caveats_en: []
   M4-W5-HenryLaw:
-    record_id: SA-M4-W5-HenryLaw-v13
+    record_id: SA-M4-W5-HenryLaw-v14
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
     reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch. 2.
@@ -483,7 +483,7 @@ entries:
       the distribution ratio.
     caveats_en: []
   M4-W5-PetriNet:
-    record_id: SA-M4-W5-PetriNet-v7
+    record_id: SA-M4-W5-PetriNet-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.PetriNet.fires_stateEquation
     reference: 'Murata, Petri nets: Properties, analysis and applications, Proc. IEEE 77 (1989), 541-580.'
@@ -491,7 +491,7 @@ entries:
       along firing sequences, reachability within stoichiometric cosets, place invariants and cycle criteria.
     caveats_en: []
   M4-W5-WiringDiagrams:
-    record_id: SA-M4-W5-WiringDiagrams-v7
+    record_id: SA-M4-W5-WiringDiagrams-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.WiringDiagrams.substitute_assoc
     reference: Mac Lane, Categories for the Working Mathematician, 2nd ed. (1998).
@@ -500,7 +500,7 @@ entries:
       at most three.'
     caveats_en: []
   M4-W5-FirstIntegrals:
-    record_id: SA-M4-W5-FirstIntegrals-v6
+    record_id: SA-M4-W5-FirstIntegrals-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.FirstIntegrals.firstIntegral_constant
     reference: Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction
@@ -509,7 +509,7 @@ entries:
       level-set uniqueness, and Lyapunov exclusion of nonconstant periodic orbits.
     caveats_en: []
   M4-W5-LinearSystems:
-    record_id: SA-M4-W5-LinearSystems-v8
+    record_id: SA-M4-W5-LinearSystems-v9
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.LinearSystems.solution_eq_exponential
     reference: Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction
@@ -518,7 +518,7 @@ entries:
       trajectories and Lyapunov and asymptotic stability characterized by the complex spectrum.
     caveats_en: []
   M4-W5-ScalarFlows:
-    record_id: SA-M4-W5-ScalarFlows-v8
+    record_id: SA-M4-W5-ScalarFlows-v9
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg
     reference: Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction
@@ -527,7 +527,7 @@ entries:
       constancy and local hyperbolic equilibrium stability from the sign of the linearization slope.
     caveats_en: []
   M4-W5-ElectrochemicalPotential:
-    record_id: SA-M4-W5-ElectrochemicalPotential-v13
+    record_id: SA-M4-W5-ElectrochemicalPotential-v14
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical
@@ -537,7 +537,7 @@ entries:
       gauge invariance of measurable potential differences.'
     caveats_en: []
   M4-W5-FirstOrderRateLaws:
-    record_id: SA-M4-W5-FirstOrderRateLaws-v11
+    record_id: SA-M4-W5-FirstOrderRateLaws-v12
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law
     reference: Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2; Atkins and de Paula, Physical Chemistry,
@@ -547,7 +547,7 @@ entries:
       concentration law under explicit positive-rate and positive-initial-concentration hypotheses.
     caveats_en: []
   M4-W5-DulongPetit:
-    record_id: SA-M4-W5-DulongPetit-v14
+    record_id: SA-M4-W5-DulongPetit-v15
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid
@@ -557,7 +557,7 @@ entries:
       limits.
     caveats_en: []
   M4-W5-AngularMomentum:
-    record_id: SA-M4-W5-AngularMomentum-v8
+    record_id: SA-M4-W5-AngularMomentum-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.AngularMomentum.irreducible_ladder_basis
     reference: Sakurai, Modern Quantum Mechanics (1994), Ch. 3; Griffiths, Introduction to Quantum Mechanics,
@@ -567,7 +567,7 @@ entries:
     caveats_en:
     - Exact algebraic su(2) representation theory on finite-dimensional complex spaces, without inner-product or orthonormality assumptions; algebraic ladder and Casimir identities use natural units hbar = 1, while `projectionAction_step` restores dimensioned projection steps with planckConstant/(2*pi); `polar_to_axial_eq_zero` forces inversion-symmetric polar-to-axial intertwining maps to vanish when inversion is a central involution.
   M4-W5-SlaterDeterminant:
-    record_id: SA-M4-W5-SlaterDeterminant-v6
+    record_id: SA-M4-W5-SlaterDeterminant-v7
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.SlaterDeterminant.zero_iff_dependent
     reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2.
@@ -576,7 +576,7 @@ entries:
       sectors.'
     caveats_en: []
   M4-W5-KoopmansIonization:
-    record_id: SA-M4-W5-KoopmansIonization-v8
+    record_id: SA-M4-W5-KoopmansIonization-v9
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_eq_neg_orbitalEnergy
     reference: Koopmans, Physica 1 (1934), 104-113; Szabo and Ostlund, Modern Quantum Chemistry (1996),
@@ -586,7 +586,7 @@ entries:
       variational comparison.
     caveats_en: []
   M4-W5-MicrocanonicalEnsemble:
-    record_id: SA-M4-W5-MicrocanonicalEnsemble-v8
+    record_id: SA-M4-W5-MicrocanonicalEnsemble-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
@@ -595,7 +595,7 @@ entries:
       derivative.
     caveats_en: []
   M4-W5-DegreeSequences:
-    record_id: SA-M4-W5-DegreeSequences-v7
+    record_id: SA-M4-W5-DegreeSequences-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.DegreeSequences.erdos_gallai
     reference: Tripathi, Venugopalan and West, Discrete Mathematics 310 (2010), 843-844; Bondy and Murty,
@@ -604,7 +604,7 @@ entries:
       specialization to tetravalent degree-capped skeletons and hydrogen-count equivalence.
     caveats_en: []
   M4-W5-ArrheniusLaw:
-    record_id: SA-M4-W5-ArrheniusLaw-v13
+    record_id: SA-M4-W5-ArrheniusLaw-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Laidler,
@@ -633,7 +633,7 @@ entries:
       steps; reaction-availability and siphon closure operators inherit Galois-dual closure laws.
     caveats_en: []
   M4-W7-RadiationAttenuation:
-    record_id: SA-M4-W7-RadiationAttenuation-v9
+    record_id: SA-M4-W7-RadiationAttenuation-v10
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential
     reference: Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
@@ -643,7 +643,7 @@ entries:
     caveats_en:
     - Narrow-beam geometry in a homogeneous absorber with constant linear attenuation coefficient and no scattering buildup; physical attenuation holds at nonnegative depth with positive incident intensity and attenuation.
   M4-W6-RandomWalkDiffusion:
-    record_id: SA-M4-W6-RandomWalkDiffusion-v6
+    record_id: SA-M4-W6-RandomWalkDiffusion-v7
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.RandomWalkDiffusion.diffusionLimit
     reference: S. Chandrasekhar, Rev. Mod. Phys. 15 (1943), 1-89.
@@ -651,7 +651,7 @@ entries:
       Gaussian diffusion limit at fixed time and a heat kernel solving the one-dimensional diffusion equation.
     caveats_en: []
   M4-W10-RadiativeForcing:
-    record_id: SA-M4-W10-RadiativeForcing-v9
+    record_id: SA-M4-W10-RadiativeForcing-v10
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio
     reference: Myhre, Highwood, Shine and Stuber, Geophys. Res. Lett. 25 (1998), 2715-2718; Pierrehumbert,
@@ -664,7 +664,7 @@ entries:
     - The logarithmic forcing law holds only while the unit-optical-depth edge remains in the exponential wing and breaks down in optically thin or wing-departure regimes.
     - The 5.35 W/m^2 CO2 coefficient enters as an empirical calibration hypothesis (after Myhre et al. 1998) rather than being derived from atmospheric radiative transfer.
   M4-W10-DiffusionControlled:
-    record_id: SA-M4-W10-DiffusionControlled-v13
+    record_id: SA-M4-W10-DiffusionControlled-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.DiffusionControlled.smoluchowski_rate
     reference: M. von Smoluchowski, Versuch einer mathematischen Theorie der Koagulationskinetik kolloider
@@ -674,7 +674,7 @@ entries:
       reaction- and diffusion-controlled limits.
     caveats_en: []
   M4-W10-AvramiKinetics:
-    record_id: SA-M4-W10-AvramiKinetics-v9
+    record_id: SA-M4-W10-AvramiKinetics-v10
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine
     reference: M. Avrami, Kinetics of Phase Change. I General Theory, J. Chem. Phys. 7 (1939), 1103-1112,
@@ -684,7 +684,7 @@ entries:
       affine Avrami plot.
     caveats_en: []
   M4-W10-BornLandeLattice:
-    record_id: SA-M4-W10-BornLandeLattice-v10
+    record_id: SA-M4-W10-BornLandeLattice-v11
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy
     reference: Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 3.
@@ -693,7 +693,7 @@ entries:
     caveats_en:
     - Rigid ionic lattice of point charges with a fixed Madelung constant and single inverse-power repulsion (exponent > 1); covalency, dispersion, zero-point motion, polarization, and lattice-shape relaxation are excluded.
   M4-W8-CarbocationHyperconjugationStability:
-    record_id: SA-M4-W8-CarbocationHyperconjugationStability-v9
+    record_id: SA-M4-W8-CarbocationHyperconjugationStability-v10
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary
     reference: Lowry and Richardson, Mechanism and Theory in Organic Chemistry, 3rd ed. (1987), Ch. 4.
@@ -702,7 +702,7 @@ entries:
       affinities and Hammond crossing proximity.
     caveats_en: []
   M4-W10-OsmoticVirial:
-    record_id: SA-M4-W10-OsmoticVirial-v12
+    record_id: SA-M4-W10-OsmoticVirial-v13
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial
     reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.
@@ -712,7 +712,7 @@ entries:
     caveats_en:
     - '`OsmoticVirialEOS` applies the truncated second-virial law on all `V > 0` with an unconstrained sign of `B₂`; physically valid in the dilute regime only.'
   M4-W10-WettingCapillarity:
-    record_id: SA-M4-W10-WettingCapillarity-v11
+    record_id: SA-M4-W10-WettingCapillarity-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin
     reference: de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting Phenomena (2004), Ch. 2.
@@ -721,7 +721,7 @@ entries:
       Jurin height.
     caveats_en: []
   M4-W10-CatalyticCycle:
-    record_id: SA-M4-W10-CatalyticCycle-v10
+    record_id: SA-M4-W10-CatalyticCycle-v11
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_formula
     reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003),
@@ -731,7 +731,7 @@ entries:
       cycle sum.
     caveats_en: []
   M4-W10-EleyRideal:
-    record_id: SA-M4-W10-EleyRideal-v15
+    record_id: SA-M4-W10-EleyRideal-v16
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.EleyRideal.rate_of_siteEquilibrium
     reference: G. C. Bond, Catalysis by Metals (1962), Academic Press, Ch. 3.
@@ -740,7 +740,7 @@ entries:
       with the Langmuir-Hinshelwood rate.
     caveats_en: []
   M4-W9-OpenNetworks:
-    record_id: SA-M4-W9-OpenNetworks-v7
+    record_id: SA-M4-W9-OpenNetworks-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.OpenNetworks.compose_assoc
     reference: J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.
@@ -748,7 +748,7 @@ entries:
       is universal, and serial and parallel composition form a symmetric monoidal structure with interchange.
     caveats_en: []
   M4-W9-DebyeHuckelActivity:
-    record_id: SA-M4-W9-DebyeHuckelActivity-v11
+    record_id: SA-M4-W9-DebyeHuckelActivity-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.DebyeHuckelActivity.log_singleIonActivity
     reference: P. Debye and E. Huckel, Zur Theorie der Elektrolyte, Phys. Z. 24 (1923), 185-206.
@@ -757,7 +757,7 @@ entries:
       coefficients.
     caveats_en: []
   M4-W13-PhaseBoundaryClapeyron:
-    record_id: SA-M4-W13-PhaseBoundaryClapeyron-v9
+    record_id: SA-M4-W13-PhaseBoundaryClapeyron-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an
@@ -792,7 +792,7 @@ entries:
       adds a strict spectral gap, the Perron projector and convergence of powers.
     caveats_en: []
   M4-W9-EinsteinHeatCapacity:
-    record_id: SA-M4-W9-EinsteinHeatCapacity-v11
+    record_id: SA-M4-W9-EinsteinHeatCapacity-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq
     reference: A. Einstein, Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Warme,
@@ -802,7 +802,7 @@ entries:
       exponential low-temperature decay.'
     caveats_en: []
   M4-W9-FreelyJointedChain:
-    record_id: SA-M4-W9-FreelyJointedChain-v6
+    record_id: SA-M4-W9-FreelyJointedChain-v7
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.FreelyJointedChain.joint_gaussian_limit
     reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
@@ -810,7 +810,7 @@ entries:
       characteristic function, the joint Gaussian large-N limit and the radial distribution peak.
     caveats_en: []
   M4-W9-EinsteinCoefficients:
-    record_id: SA-M4-W9-EinsteinCoefficients-v12
+    record_id: SA-M4-W9-EinsteinCoefficients-v13
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches
     reference: A. Einstein, Zur Quantentheorie der Strahlung, Physikalische Zeitschrift 18 (1917), 121-128.
@@ -819,7 +819,7 @@ entries:
       emission.
     caveats_en: []
   M4-W9-VibrationalNormalModes:
-    record_id: SA-M4-W9-VibrationalNormalModes-v9
+    record_id: SA-M4-W9-VibrationalNormalModes-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled
     reference: Wilson, Decius and Cross, Molecular Vibrations (1955), Ch. 4.
@@ -828,7 +828,7 @@ entries:
       normal coordinates.
     caveats_en: []
   M4-W9-ActivityCoefficients:
-    record_id: SA-M4-W9-ActivityCoefficients-v13
+    record_id: SA-M4-W9-ActivityCoefficients-v14
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.ActivityCoefficients.gibbsDuhem
     reference: Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria,
@@ -837,7 +837,7 @@ entries:
       excess chemical potentials, Gibbs-Duhem, the binary area test and Margules infinite-dilution limits.
     caveats_en: []
   M4-W11-SolventExtractionDistribution:
-    record_id: SA-M4-W11-SolventExtractionDistribution-v9
+    record_id: SA-M4-W11-SolventExtractionDistribution-v10
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.SolventExtractionDistribution.single_extracted_fraction
     reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch.
@@ -847,7 +847,7 @@ entries:
       with Gaussian limit.
     caveats_en: []
   M4-W11-ProteinLigandBindingAdair:
-    record_id: SA-M4-W11-ProteinLigandBindingAdair-v13
+    record_id: SA-M4-W11-ProteinLigandBindingAdair-v14
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_eq_variance
     reference: J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 2.
@@ -856,7 +856,7 @@ entries:
       four-site cooperativity criteria.
     caveats_en: []
   M4-W12-ImplicitSolvationContinuum:
-    record_id: SA-M4-W12-ImplicitSolvationContinuum-v8
+    record_id: SA-M4-W12-ImplicitSolvationContinuum-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work
     reference: Born, Z. Phys. 1 (1920), 45-48; Still, Tempczyk, Hawley and Hendrickson, J. Am. Chem. Soc.
@@ -866,7 +866,7 @@ entries:
       linearized Poisson-Boltzmann screening length.
     caveats_en: []
   M4-W12-NudgedElasticBand:
-    record_id: SA-M4-W12-NudgedElasticBand-v8
+    record_id: SA-M4-W12-NudgedElasticBand-v9
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ComputationalChemistry.NudgedElasticBand.climbing_image_first_order_saddle
     reference: Henkelman, Uberuaga and Jonsson, J. Chem. Phys. 113 (2000), 9901-9904; Henkelman and Jonsson,
@@ -876,7 +876,7 @@ entries:
       in the geometric limit.
     caveats_en: []
   M4-W12-QMMMEnergyPartitioning:
-    record_id: SA-M4-W12-QMMMEnergyPartitioning-v8
+    record_id: SA-M4-W12-QMMMEnergyPartitioning-v9
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.subtractive_replaces_quantum_region
     reference: H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.
@@ -886,7 +886,7 @@ entries:
     caveats_en:
     - whole_system_counterexample and link_atom_residual are abstract algebraic witnesses over finite index types and energy tables rather than concrete molecular Hamiltonians; electrostatic_embedding_energy carries an explicit Born-density normalization guard as a physical-domain hypothesis.
   M4-W12-NagumoTangency:
-    record_id: SA-M4-W12-NagumoTangency-v6
+    record_id: SA-M4-W12-NagumoTangency-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.NagumoTangency.invariant_iff_boundary_tangent
     reference: Khalil, Nonlinear Systems, 3rd ed. (2002), Ch. 4; Nagumo, Proc. Phys.-Math. Soc. Japan
@@ -896,7 +896,7 @@ entries:
       inequalities.'
     caveats_en: []
   M4-W12-BatteryThermodynamics:
-    record_id: SA-M4-W12-BatteryThermodynamics-v17
+    record_id: SA-M4-W12-BatteryThermodynamics-v18
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical
@@ -906,7 +906,7 @@ entries:
       identities.
     caveats_en: []
   M4-W14-StarkEffect:
-    record_id: SA-M4-W14-StarkEffect-v12
+    record_id: SA-M4-W14-StarkEffect-v13
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.secondOrder_spectralSum
     reference: Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011); Townes and Schawlow,
@@ -917,7 +917,7 @@ entries:
     caveats_en:
     - Formal first- and second-order perturbation equations in an isolated rigid-rotor symmetry sector using closed-form direction-cosine matrix elements; perturbation series convergence, degenerate crossings, and numerical weak-field cutoffs are outside scope.
   M4-W15-TemkinIsotherm:
-    record_id: SA-M4-W15-TemkinIsotherm-v13
+    record_id: SA-M4-W15-TemkinIsotherm-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_eq_logRatio
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Somorjai and Li, Introduction
@@ -928,7 +928,7 @@ entries:
     caveats_en:
     - The logarithmic Temkin expression is an intermediate-pressure approximation to the uniform-heat-rank Langmuir integral (exact only when Kmax * Kmin * p^2 = 1) assuming independent local Langmuir sites without lateral interactions; the added 0 < a guard closes prior a = 0 totalization on temkin_logPressure_affine.
   M4-W15-MarsVanKrevelen:
-    record_id: SA-M4-W15-MarsVanKrevelen-v9
+    record_id: SA-M4-W15-MarsVanKrevelen-v10
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.steady_flux_law
     reference: Mars and van Krevelen, Chem. Eng. Sci. 3 (1954), 41-59; Chorkendorff and Niemantsverdriet,
@@ -938,7 +938,7 @@ entries:
       and limiting regimes.
     caveats_en: []
   M4-W15-MetalDispersion:
-    record_id: SA-M4-W15-MetalDispersion-v12
+    record_id: SA-M4-W15-MetalDispersion-v13
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Satterfield,
@@ -950,7 +950,7 @@ entries:
     - Continuum spherical dispersion applies at or above the critical diameter where exposed sites do not exceed total atoms; exposed atoms per catalyst mass include an explicit Avogadro factor.
     - Spherical-shell algebraic identities (`sphericalShellFraction`, `sphericalShell_eq_volume_iff`) hold over all real `d, δ` without restricting to the physical shell domain `0 < δ ≤ d/2`.
   M4-W15-WymanLinkage:
-    record_id: SA-M4-W15-WymanLinkage-v12
+    record_id: SA-M4-W15-WymanLinkage-v13
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.WymanLinkage.mixedPartials_eq_covariance
     reference: J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 1.
@@ -967,7 +967,7 @@ entries:
       and cycle-free characterizations.'
     caveats_en: []
   M4-W16-FowlerGuggenheim:
-    record_id: SA-M4-W16-FowlerGuggenheim-v13
+    record_id: SA-M4-W16-FowlerGuggenheim-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff
     reference: Fowler and Guggenheim, Statistical Thermodynamics (1939); Hill, An Introduction to Statistical
@@ -976,7 +976,7 @@ entries:
       isotherm, the S-loop condition a < -4, critical temperature and subcritical three-root regimes.
     caveats_en: []
   M4-W16-EyringTST:
-    record_id: SA-M4-W16-EyringTST-v13
+    record_id: SA-M4-W16-EyringTST-v14
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SurfaceAndCatalysis.EyringTST.eyring_gibbs
     reference: Eyring, J. Chem. Phys. 3 (1935), 107-115; Evans and Polanyi, Trans. Faraday Soc. 31 (1935),
@@ -987,7 +987,7 @@ entries:
     caveats_en:
     - The bare-barrier relation Ea = E0 + kB*T holds exactly only when the temperature derivative of the transverse partition-function ratio vanishes; the classical Eyring-Polanyi prefactor is recovered in the zero-frequency limit, whereas finite crossing frequencies give strictly larger flux.
   M4-W16-TransitionStateTheory:
-    record_id: SA-M4-W16-TransitionStateTheory-v11
+    record_id: SA-M4-W16-TransitionStateTheory-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring
     reference: Eyring, J. Chem. Phys. 3 (1935), 107-115; Laidler, Chemical Kinetics, 3rd ed. (1987).
@@ -998,7 +998,7 @@ entries:
     - One separable classical reaction coordinate with quasi-equilibrium between dividing-surface and reactant populations and a scalar transmission coefficient kappa in [0, 1]; quantum tunneling is excluded, and kappa and activation entropy are not separately identifiable from the Eyring intercept alone; `surfaceRate_pos_iff` makes positivity of the population-derived rate equivalent to positive transmission.
     - Affine Eyring-plot recovery and Ea = DeltaH + R*T assume temperature-independent transmission, activation enthalpy, and activation entropy; `eyring_cycle_logRatio` shows cycle log-rate ratios cancel when well energies come from species formation potentials.
   M4-W16-KineticIsotopeEffect:
-    record_id: SA-M4-W16-KineticIsotopeEffect-v8
+    record_id: SA-M4-W16-KineticIsotopeEffect-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.KineticIsotopeEffect.bigeleisenMayer_rateRatio
     reference: Melander and Saunders, Reaction Rates of Isotopic Molecules (1980), Ch. 2.
@@ -1008,7 +1008,7 @@ entries:
     caveats_en:
     - Harmonic transition-state theory in reduced units with shared electronic surfaces and force constants, excluding tunneling; a normal effect requires a softened retained mode, whereas stiffening produces an inverse effect.
   M5-W19-PerturbationSeries:
-    record_id: SA-M5-W19-PerturbationSeries-v9
+    record_id: SA-M5-W19-PerturbationSeries-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.second_order
     reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
@@ -1017,7 +1017,7 @@ entries:
       remainders.'
     caveats_en: []
   M5-W19-BrillouinTheorem:
-    record_id: SA-M5-W19-BrillouinTheorem-v8
+    record_id: SA-M5-W19-BrillouinTheorem-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.BrillouinTheorem.brillouin
     reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 3.
@@ -1027,7 +1027,7 @@ entries:
     caveats_en:
     - Real orthonormal spin orbitals with a symmetric bilinear many-electron Hamiltonian and the single-substitution Slater-Condon relation; second-order singles suppression requires nonzero occupied-virtual orbital energy gaps.
   M5-W19-BubbleDewPoint:
-    record_id: SA-M5-W19-BubbleDewPoint-v13
+    record_id: SA-M5-W19-BubbleDewPoint-v14
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_equation
     reference: Seader, Henley and Roper, Separation Process Principles, Ch. 4.
@@ -1035,7 +1035,7 @@ entries:
       relative volatility, monotone bubble pressure and temperature, and the bubble-dew temperature ordering.
     caveats_en: []
   M5-W19-DetailedBalance:
-    record_id: SA-M5-W19-DetailedBalance-v8
+    record_id: SA-M5-W19-DetailedBalance-v9
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.DetailedBalance.transition_tendsto
     reference: Anderson and Kurtz, Stochastic Analysis of Biochemical Systems (2015), Ch. 2.
@@ -1045,7 +1045,7 @@ entries:
     caveats_en:
     - Finite-state continuous-time Markov chains with pairwise detailed-balance rates; convergence and positive spectral-gap results require irreducibility and a positive normalized stationary distribution, excluding disconnected closed classes and infinite state spaces; `twoState_generator` supplies an explicit two-state generator witness.
   M5-W19-IsingChain:
-    record_id: SA-M5-W19-IsingChain-v10
+    record_id: SA-M5-W19-IsingChain-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.IsingChain.free_energy_limit
     reference: Ising, Z. Phys. 31 (1925), 253-258; Pathria and Beale, Statistical Mechanics, 3rd ed. (2011).
@@ -1054,7 +1054,7 @@ entries:
       spontaneous magnetization.
     caveats_en: []
   M5-W19-AdjacencySpectrum:
-    record_id: SA-M5-W19-AdjacencySpectrum-v6
+    record_id: SA-M5-W19-AdjacencySpectrum-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.AdjacencySpectrum.radius_le_maxDegree
     reference: 'D. Cvetkovic, M. Doob and H. Sachs, Spectra of Graphs: Theory and Application (1980),
@@ -1064,7 +1064,7 @@ entries:
     caveats_en:
     - Finite simple undirected graph with unit edge weights; connectivity and bipartiteness are explicit hypotheses where used, while multiple bond orders and heteroatom weights lie outside the model.
   M5-W19-SymmetricMonoidalNetworks:
-    record_id: SA-M5-W19-SymmetricMonoidalNetworks-v9
+    record_id: SA-M5-W19-SymmetricMonoidalNetworks-v10
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.SymmetricMonoidalNetworks.pentagon
     reference: J. C. Baez and B. S. Pollard, A compositional framework for reaction networks, Rev. Math.
@@ -1074,7 +1074,7 @@ entries:
       multiplication and comultiplication laws.
     caveats_en: []
   M5-W19-PlaceInvariants:
-    record_id: SA-M5-W19-PlaceInvariants-v7
+    record_id: SA-M5-W19-PlaceInvariants-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.PlaceInvariants.isLeftKernel_iff_conserved
     reference: 'T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE
@@ -1083,7 +1083,7 @@ entries:
       species pools; positive weights bound place counts and structural boundedness.
     caveats_en: []
   M5-W19-ReversibleFirstOrder:
-    record_id: SA-M5-W19-ReversibleFirstOrder-v11
+    record_id: SA-M5-W19-ReversibleFirstOrder-v12
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReversibleFirstOrder.deviation_decay
     reference: K. J. Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2.
@@ -1092,7 +1092,7 @@ entries:
     caveats_en:
     - Ideal two-species interconversion in a closed, isothermal, constant-volume system with concentration-based equilibrium ratio; nonnegativity holds for nonnegative initial concentrations and nonnegative time, equilibrium branches are strictly positive at positive total concentration, and `production_pos_iff_affinity` links net production to positive affinity.
   M5-W20-GibbsHelmholtz:
-    record_id: SA-M5-W20-GibbsHelmholtz-v7
+    record_id: SA-M5-W20-GibbsHelmholtz-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.GibbsHelmholtz.gibbs_div_temperature
     reference: Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981), Ch. 5.
@@ -1100,7 +1100,7 @@ entries:
       at constant pressure and volume, reaction Gibbs-Helmholtz and the integrated van 't Hoff relation.
     caveats_en: []
   M5-W20-TInvariants:
-    record_id: SA-M5-W20-TInvariants-v6
+    record_id: SA-M5-W20-TInvariants-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.TInvariants.stateEquation
     reference: 'T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE
@@ -1110,7 +1110,7 @@ entries:
       criteria.'
     caveats_en: []
   M5-W20-GaussianIntegrals:
-    record_id: SA-M5-W20-GaussianIntegrals-v8
+    record_id: SA-M5-W20-GaussianIntegrals-v9
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.GaussianIntegrals.gaussian_product_3D
     reference: Boys, Proc. R. Soc. A 200 (1950), 542-554; Szabo and Ostlund, Modern Quantum Chemistry
@@ -1119,7 +1119,7 @@ entries:
       overlap formulas and the Boys function with recurrence and bounds.'
     caveats_en: []
   M5-W21-TermSymbols:
-    record_id: SA-M5-W21-TermSymbols-v7
+    record_id: SA-M5-W21-TermSymbols-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.TermSymbols.card_allowedTwoJ
     reference: P. Atkins and R. Friedman, Molecular Quantum Mechanics, 5th ed. (2011), Ch. 7.
@@ -1128,7 +1128,7 @@ entries:
       spin-orbit operator eigenvalues give the Lande interval and barycenter.
     caveats_en: []
   M5-W21-FluorescenceAnisotropy:
-    record_id: SA-M5-W21-FluorescenceAnisotropy-v13
+    record_id: SA-M5-W21-FluorescenceAnisotropy-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
     reference: J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 10.
@@ -1137,7 +1137,7 @@ entries:
       anisotropies and viscosity, volume and temperature responses.
     caveats_en: []
   M5-W25-ThermalDesorption:
-    record_id: SA-M5-W25-ThermalDesorption-v13
+    record_id: SA-M5-W25-ThermalDesorption-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.ThermalDesorption.coverage_eq_redhead_form
     reference: P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.
@@ -1146,7 +1146,7 @@ entries:
       peak temperature, the Kissinger line, and the Redhead error bound.
     caveats_en: []
   M5-W26-ChemicalEquilibrium:
-    record_id: SA-M5-W26-ChemicalEquilibrium-v10
+    record_id: SA-M5-W26-ChemicalEquilibrium-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.ChemicalEquilibrium.equilibrium_exists_unique
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6.
@@ -1155,7 +1155,7 @@ entries:
       states of a network satisfy mass action.
     caveats_en: []
   M5-W26-SachsTheorem:
-    record_id: SA-M5-W26-SachsTheorem-v7
+    record_id: SA-M5-W26-SachsTheorem-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.SachsTheorem.coeff_leading_eq_one
     reference: 'Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of
@@ -1165,7 +1165,7 @@ entries:
       for graph energy.
     caveats_en: []
   M5-W27-EquilibriumFromKinetics:
-    record_id: SA-M5-W27-EquilibriumFromKinetics-v14
+    record_id: SA-M5-W27-EquilibriumFromKinetics-v15
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.EquilibriumFromKinetics.detailed_balance_iff_quotient
     reference: K. J. Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2.
@@ -1175,7 +1175,7 @@ entries:
     caveats_en:
     - Elementary mass-action steps at fixed temperature with positive forward and reverse rate constants and concentration-based ideal activities; `affinity_zero_iff_quotient`, `log_quotient_eq_iff_balance`, and `cycle_logConstant_zero` add the quotient, logarithmic-balance, and cycle identities under explicit standard-Gibbs formation potentials, while non-ideal activity corrections and unconstrained composite mechanisms are excluded.
   M5-W27-FlashCalculation:
-    record_id: SA-M5-W27-FlashCalculation-v13
+    record_id: SA-M5-W27-FlashCalculation-v14
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ChemicalEngineering.FlashCalculation.unique_interior_root_iff
     reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed. (2011), Ch. 4, section
@@ -1185,7 +1185,7 @@ entries:
       to feed transfer.
     caveats_en: []
   M5-W28-RelaxationStability:
-    record_id: SA-M5-W28-RelaxationStability-v12
+    record_id: SA-M5-W28-RelaxationStability-v13
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.RelaxationStability.linearized_stability_iff
     reference: Strogatz, Nonlinear Dynamics and Chaos, 2nd ed. (2015); Hirsch, Smale and Devaney, Differential
@@ -1196,7 +1196,7 @@ entries:
     caveats_en:
     - Spectral stability conclusions concern the linearized system about a steady state and do not establish global nonlinear stability; conservation laws produce zero modes so exponential relaxation acts on the stoichiometric compatibility tangent space; for the reversible two-species pair, `pairJacobian_change` identifies the linearized flux with the stoichiometric change and `pair_production_pos_iff` links positive production to positive affinity.
   M5-W33-DetailedBalance:
-    record_id: SA-M5-W33-DetailedBalance-v14
+    record_id: SA-M5-W33-DetailedBalance-v15
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle
     reference: R. Wegscheider, Uber simultane Gleichgewichte und die Beziehungen zwischen Thermodynamik
@@ -1208,7 +1208,7 @@ entries:
     - Detailed balance is imposed on positive concentrations for each labelled reversible channel separately, which for parallel channels is stronger than balance of aggregated net flux.
     - The steady-state equivalence assumes an existing balanced reference state, and uniqueness holds within a common positive stoichiometric compatibility class.
   M5-W34-VanTHoffEquation:
-    record_id: SA-M5-W34-VanTHoffEquation-v9
+    record_id: SA-M5-W34-VanTHoffEquation-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.VanTHoffEquation.logK_derivatives
     reference: Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 6.
@@ -1217,7 +1217,7 @@ entries:
       monotonicity.
     caveats_en: []
   M5-W34-ClapeyronEquation:
-    record_id: SA-M5-W34-ClapeyronEquation-v10
+    record_id: SA-M5-W34-ClapeyronEquation-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.ClapeyronEquation.clapeyron
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9.
@@ -1226,7 +1226,7 @@ entries:
       laws.
     caveats_en: []
   M6-W1-ChemicalPotential:
-    record_id: SA-M6-W1-ChemicalPotential-v10
+    record_id: SA-M6-W1-ChemicalPotential-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.ChemicalPotential.activity_ratio_of_phaseEquilibrium
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an
@@ -1235,7 +1235,7 @@ entries:
       ideal-gas and Raoult laws, and equivalences between integer and real reaction quotients.
     caveats_en: []
   M6-W1-InterfaceKinetics:
-    record_id: SA-M6-W1-InterfaceKinetics-v15
+    record_id: SA-M6-W1-InterfaceKinetics-v16
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Marcus, Rev. Mod. Phys. 65
@@ -1247,7 +1247,7 @@ entries:
     - Single charge-transfer step with a shared prefactor and equilibrium barrier, excluding mass-transport resistance, double-layer corrections, and multistep pathways.
     - Linear barrier partitioning assumes a constant transfer coefficient in (0, 1); the exact Marcus reduction covers symmetric alpha = 1/2 self-exchange, and `marcus_forward_dominates_iff` fixes the sign of the net Marcus current from detailed balance even in the inverted region, while global branch monotonicity is not required.
   M6-W1-Occupancy:
-    record_id: SA-M6-W1-Occupancy-v12
+    record_id: SA-M6-W1-Occupancy-v13
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.Occupancy.coverage_eq_competitive
     reference: Langmuir, J. Am. Chem. Soc. 38 (1916), 2221-2295; Atkins and de Paula, Physical Chemistry,
@@ -1257,7 +1257,7 @@ entries:
       equivalence.
     caveats_en: []
   M6-W2-StoichCore:
-    record_id: SA-M6-W2-StoichCore-v11
+    record_id: SA-M6-W2-StoichCore-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg
     reference: Feinberg, Foundations of Chemical Reaction Network Theory (2019); Wegscheider, Uber simultane
@@ -1269,7 +1269,7 @@ entries:
     - Closed isothermal reaction network with no reservoir or electron exchange and ideal mass-action kinetics on the positive orthant with dimensionless activities and thermal-energy chemical potential units.
     - Channel detailed balance and compatible potentials are explicit hypotheses, and parallel-channel aggregation can mask individual channel imbalances; `relative_flux_eq` centers the normalized net flux at equilibrium and `reversibleMassAction_conserved` preserves every internal conserved weight.
   M6-W3-HarmonicOscillatorEnsemble:
-    record_id: SA-M6-W3-HarmonicOscillatorEnsemble-v8
+    record_id: SA-M6-W3-HarmonicOscillatorEnsemble-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_eq_sinh
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); McQuarrie, Statistical Mechanics
@@ -1279,7 +1279,7 @@ entries:
       limits.
     caveats_en: []
   M6-W3-PhaseCoexistence:
-    record_id: SA-M6-W3-PhaseCoexistence-v6
+    record_id: SA-M6-W3-PhaseCoexistence-v7
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.PhaseCoexistence.coexistence_tangent
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh,
@@ -1289,7 +1289,7 @@ entries:
       count and ideal-vapour Clausius-Clapeyron derivatives.
     caveats_en: []
   M6-W3-GrandCanonical:
-    record_id: SA-M6-W3-GrandCanonical-v10
+    record_id: SA-M6-W3-GrandCanonical-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.GrandCanonical.maxwell_linkage
     reference: 'Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Hill, Statistical Mechanics:
@@ -1308,7 +1308,7 @@ entries:
       conversions.
     caveats_en: []
   CORE-STRUCT-01:
-    record_id: SA-CORE-STRUCT-01-v12
+    record_id: SA-CORE-STRUCT-01-v13
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.ChemicalGraph.bondOrder_handshaking
     reference: Trinajstic, Chemical Graph Theory, 2nd ed. (1992); Feinberg, Foundations of Chemical Reaction
@@ -1318,7 +1318,7 @@ entries:
       stoichiometric compatibility classes.'
     caveats_en: []
   CORE-STRUCT-02:
-    record_id: SA-CORE-STRUCT-02-v3
+    record_id: SA-CORE-STRUCT-02-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.TetrahedralChirality.chiralSign_wellDefined
     reference: 'Eliel and Wilen, Stereochemistry of Organic Compounds (1994); Fulton and Harris, Representation
@@ -1329,7 +1329,7 @@ entries:
     - achiral_of_duplicate_ligand_label proves existence of a label-preserving odd permutation flipping determinant orientation, characterizing combinatorial achirality on an ideal tetrahedral site rather than constructing an ambient spatial reflection for arbitrary distorted geometries.
     - chiralSign records signed oriented tetrahedral volume (positive, negative, or zero) and does not assign IUPAC CIP R/S priorities.
   CORE-STATMECH-01:
-    record_id: SA-CORE-STATMECH-01-v10
+    record_id: SA-CORE-STATMECH-01-v11
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.tsum_prob_eq_one
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3; McQuarrie, Statistical
@@ -1339,7 +1339,7 @@ entries:
       and the phase-equilibrium partition-ratio bridge.'
     caveats_en: []
   CORE-META-04:
-    record_id: SA-CORE-META-04-v16
+    record_id: SA-CORE-META-04-v17
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.Automation.activatedArrhenius_mono
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.
@@ -1347,7 +1347,7 @@ entries:
       constants, SI dimensional adsorption loading, Arrhenius monotonicity and zero-barrier limits.'
     caveats_en: []
   M5-W19-GaussianChainSpring:
-    record_id: SA-M5-W19-GaussianChainSpring-v7
+    record_id: SA-M5-W19-GaussianChainSpring-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_eq
     reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
@@ -1359,7 +1359,7 @@ entries:
     - Legacy entropy and freeEnergy take the logarithm of the dimensionful Cartesian endpoint density with implicit numeric reference volume V0 = 1; entropyWithRefVolume and freeEnergyWithRefVolume make V0 > 0 explicit and prove stretching work, force, and stiffness are independent of V0.
     - Internal energy is extension independent, so elasticity is purely entropic and excluded-volume interactions are omitted.
   M2-KineticsBridge:
-    record_id: SA-M2-KineticsBridge-v3
+    record_id: SA-M2-KineticsBridge-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank
     reference: M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019)
@@ -1367,7 +1367,7 @@ entries:
       reaction networks and integer stoichiometric matrices.
     caveats_en: []
   M2-ThermoBridge:
-    record_id: SA-M2-ThermoBridge-v4
+    record_id: SA-M2-ThermoBridge-v5
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation
     reference: R. Rao and M. Esposito, Nonequilibrium Thermodynamics of Chemical Reaction Networks, Phys.
@@ -1376,7 +1376,7 @@ entries:
       and closed-limit theorems.
     caveats_en: []
   M6-W4-OpenStoichiometryBridge:
-    record_id: SA-M6-W4-OpenStoichiometryBridge-v9
+    record_id: SA-M6-W4-OpenStoichiometryBridge-v10
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Kinetics.OpenStoichiometryBridge.reversibleMassAction_vectorField_apply
     reference: M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019); J. Baez
@@ -1385,7 +1385,7 @@ entries:
       firings, and stoichiometric monoid net reactions.
     caveats_en: []
   M6-W4-EnsembleBridge:
-    record_id: SA-M6-W4-EnsembleBridge-v8
+    record_id: SA-M6-W4-EnsembleBridge-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.EnsembleBridge.equilibriumConstant_eq_partition_ratio
     reference: D. A. McQuarrie, Statistical Mechanics (University Science Books, 2000)
@@ -1396,7 +1396,7 @@ entries:
     - The chemical-equilibrium bridge assumes the standard-state convention mu0_i = (S i).freeEnergy with dimensionless positive activities; standard-state partition functions and activity coefficients are not constructed.
     - Microcanonical shell results require a finite nonempty exact energy shell and positive entropy unit k; broadened or continuous densities of states are not covered.
   M6-W4-MolecularCore:
-    record_id: SA-M6-W4-MolecularCore-v10
+    record_id: SA-M6-W4-MolecularCore-v11
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.MolecularCore.organicBalance
     reference: N. Trinajstic, Chemical Graph Theory (CRC Press, 1992); E. L. Eliel and S. H. Wilen, Stereochemistry
@@ -1405,7 +1405,7 @@ entries:
       formal-charge conservation, and tetrahedral chirality sign invariance.
     caveats_en: []
   M6-W4-ElectronicStructureCore:
-    record_id: SA-M6-W4-ElectronicStructureCore-v7
+    record_id: SA-M6-W4-ElectronicStructureCore-v8
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block
     reference: A. Szabo and N. S. Ostlund, Modern Quantum Chemistry (Dover, 1996)
@@ -1415,7 +1415,7 @@ entries:
     - Finite real spin-orbital basis with an occupied/virtual partition; single-substitution Fock relations and Hermiticity are premise fields of FiniteBasisSystem, and canonical second-order corrections require a diagonal Fock matrix with nonzero occupied-virtual gaps.
     - Gaussian overlap theorems cover one-dimensional s-type primitives with a common positive exponent, and perturbative corrections treat a compressed single-occupied-orbital versus virtual-block sector.
   M6-W4-DipoleSelection:
-    record_id: SA-M6-W4-DipoleSelection-v10
+    record_id: SA-M6-W4-DipoleSelection-v11
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.allowed_iff
     reference: P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes
@@ -1434,7 +1434,7 @@ entries:
       applied chemistry modules.
     caveats_en: []
   M6-W5-FinsetEnsemble:
-    record_id: SA-M6-W5-FinsetEnsemble-v6
+    record_id: SA-M6-W5-FinsetEnsemble-v7
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.FinsetEnsemble.gibbs_bogoliubov
     reference: R. W. Zwanzig, J. Chem. Phys. 22 (1954), 1420–1426; Pathria & Beale, Statistical Mechanics
@@ -1447,7 +1447,7 @@ entries:
     - Finite classical state space with counting measure and one Boltzmann factor per state, excluding quantum statistics, continuum density of states, and thermodynamic-limit corrections.
     - 'Added physical-domain guards (_hβ : 0 < β on zwanzig and _hkT : 0 < kT on kT-form theorems) restrict theorem usage to positive thermal scales, while the underlying freeEnergy definition remains Lean-totalized at β = 0.'
   M5-W20-LaSalle:
-    record_id: SA-M5-W20-LaSalle-v6
+    record_id: SA-M5-W20-LaSalle-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.LaSalle.laSalle_invariance
     reference: J. P. LaSalle, Proc. Natl. Acad. Sci. USA 46 (1960), 363–365; H. K. Khalil, Nonlinear Systems
@@ -1457,7 +1457,7 @@ entries:
       definiteness upgrades this to asymptotic stability and exponential decay for linear Lyapunov pairs.
     caveats_en: []
   M5-W19-HeatCapacityRelations:
-    record_id: SA-M5-W19-HeatCapacityRelations-v9
+    record_id: SA-M5-W19-HeatCapacityRelations-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity
     reference: H. B. Callen, Thermodynamics and an Introduction to Thermostatistics (2nd ed., 1985), Ch.
@@ -1480,7 +1480,7 @@ entries:
     caveats_en:
     - 'Homogeneous single-component mean-field equation of state with constant a and b: excludes critical fluctuations (fixing Zc = 3/8) and Maxwell equal-area phase coexistence; configurational Helmholtz free energy, entropy, and internal energy include an additive differentiable temperature-only Helmholtz term g(T) (`caloric_correction`) whose pressure contribution vanishes (`pressure_with_thermal_term`).'
   M5-W19-BrownianLangevin:
-    record_id: SA-M5-W19-BrownianLangevin-v6
+    record_id: SA-M5-W19-BrownianLangevin-v7
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.BrownianLangevin.stokes_einstein
     reference: A. Einstein, Annalen der Physik 322 (1905), 549-560; P. Langevin, C. R. Acad. Sci. 146
@@ -1491,7 +1491,7 @@ entries:
     caveats_en:
     - Stationary one-dimensional Ornstein-Uhlenbeck velocity process with linear memoryless damping and exponential velocity covariance, excluding hydrodynamic memory kernels, external potentials, and non-equilibrium transients; stokes_einstein additionally assumes unconfined spherical Stokes drag.
   M5-W19-NernstPlanck:
-    record_id: SA-M5-W19-NernstPlanck-v8
+    record_id: SA-M5-W19-NernstPlanck-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.NernstPlanck.equilibrium_nernst
     reference: J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed. (2004), Ch. 11; Bard
@@ -1503,7 +1503,7 @@ entries:
     - Assumes an ideal dilute isothermal one-dimensional solution with constant mobility and Nernst-Einstein diffusivity, treating concentration as activity relative to an implicit standard state.
     - ghk_flux assumes steady stagnant constant-field transport; the vanishing-field limit is proved to recover the Fick slab flux (`ghk_flux_tendsto_zero`) and zero field and flow reduce the flux to pure diffusion (`flux_no_field_no_flow`); transport-number full-current and binary-salt reductions require uniform electroneutrality or zero-current conditions, and limiting_current uses the zero-field Fick slab with right-face depletion b = 0.
   M4-W5-ClausiusInequality:
-    record_id: SA-M4-W5-ClausiusInequality-v4
+    record_id: SA-M4-W5-ClausiusInequality-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.ClausiusInequality.finite_cycle_clausius
     reference: R. Clausius, Annalen der Physik 125 (1865), 353-400; Fermi, Thermodynamics (1936), Ch.
@@ -1515,7 +1515,7 @@ entries:
     - Formulated in an abstract heat-ledger framework over a single reversibly connected equilibrium component with Kelvin-Planck and ideal Carnot auxiliary premises; mechanical work and reservoir states are not separate state coordinates.
     - Continuous integral-path Clausius and isolated-system statements require the continuous heat history to be attainable as a weak limit of endpoint-preserving finite-contact sequences for every continuous temperature weight.
   M5-W20-BendixsonDulac:
-    record_id: SA-M5-W20-BendixsonDulac-v5
+    record_id: SA-M5-W20-BendixsonDulac-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit
     reference: I. Bendixson, Acta Mathematica 24 (1901), 1-88; H. Dulac, C. R. Acad. Sci. 204 (1937),
@@ -1527,7 +1527,7 @@ entries:
     - bendixson_no_periodicOrbit and dulac_no_periodicOrbit are conditional on an explicit PlanarRegionGreenModel M supplying simple connectedness, a Jordan interior, and Green's formula for every C^1 test field; the general Jordan-domain/Green input is assumed rather than proved in this module.
     - The omega-limit conclusions omegaSet_equilibrium_or_connections and omegaSet_singleton_of_no_connections take the full Poincare-Bendixson trichotomy as an explicit hypothesis, so they are conditional implications rather than unconditional proofs.
   M5-W19-LindemannFalloff:
-    record_id: SA-M5-W19-LindemannFalloff-v9
+    record_id: SA-M5-W19-LindemannFalloff-v10
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.LindemannFalloff.effectiveRate_eq
     reference: F. A. Lindemann, Trans. Faraday Soc. 17 (1922), 598-599; Laidler, Chemical Kinetics, 3rd
@@ -1538,7 +1538,7 @@ entries:
     caveats_en:
     - Constant-bath strong-collision single-intermediate Lindemann mechanism; QSSA product-rate identities hold on the stationary-intermediate nullcline rather than bounding transient error, and exact two-mode spectral ordering requires positive bath concentration; `qssa_affinity_pos` shows the stationary intermediate has strictly positive affinity under product flux, and `lindemann_series_change` splits the series balances into reversible exchange plus irreversible product formation.
   M3-Equivariance:
-    record_id: SA-M3-Equivariance-v4
+    record_id: SA-M3-Equivariance-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.Equivariance.sum_force_eq_zero
     reference: H. Goldstein, Classical Mechanics, 3rd ed. (2002), Ch. 1; Noether symmetry of Euclidean
@@ -1550,7 +1550,7 @@ entries:
     - Invariance assumptions are formulated as predicates (IsTranslationInvariant, IsSO3Invariant, IsO3Invariant) with per-theorem differentiability hypotheses at the evaluation configuration rather than a packaged premise structure.
     - Forces are negative Cartesian gradients of a differentiable finite-particle potential, excluding singular or non-differentiable potentials; net torque balance is stated about the coordinate origin and witnessed for a two-particle harmonic pair potential.
   M4-W3-HagenPoiseuille:
-    record_id: SA-M4-W3-HagenPoiseuille-v7
+    record_id: SA-M4-W3-HagenPoiseuille-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille
     reference: G. Hagen (1839); J. L. M. Poiseuille (1840); Bird, Stewart, and Lightfoot, Transport Phenomena,
@@ -1561,7 +1561,7 @@ entries:
     caveats_en:
     - Steady, fully developed, isothermal laminar flow of a Newtonian fluid with constant viscosity and no slip in a rigid circular tube; entrance effects, turbulence, compressibility, and non-Newtonian rheology are excluded.
   M4-W9-PolyaEnumeration:
-    record_id: SA-M4-W9-PolyaEnumeration-v5
+    record_id: SA-M4-W9-PolyaEnumeration-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.PolyaEnumeration.polya_enumeration
     reference: G. Polya, Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen,
@@ -1570,7 +1570,7 @@ entries:
       enumeration identity for weighted colourings of a finite action.
     caveats_en: []
   M5-W26-LimitingCurrent:
-    record_id: SA-M5-W26-LimitingCurrent-v9
+    record_id: SA-M5-W26-LimitingCurrent-v10
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_eq
     reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 1 & 4; Newman
@@ -1581,7 +1581,7 @@ entries:
     caveats_en:
     - Steady stagnant planar Nernst diffusion layer with constant diffusivity, supporting electrolyte (zero migration and convection), and no interfacial kinetics; `affineDiffusionLayer` realizes every prescribed surface concentration, `current_depleted` recovers the limiting current at zero surface concentration, and `current_self` gives zero current at uniform concentration.
   M5-W19-GouyChapman:
-    record_id: SA-M5-W19-GouyChapman-v7
+    record_id: SA-M5-W19-GouyChapman-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.GouyChapman.grahame
     reference: G. Gouy, J. Phys. Theor. Appl. 9 (1910), 457-468; D. L. Chapman, Phil. Mag. 25 (1913),
@@ -1591,7 +1591,7 @@ entries:
       differential capacitance and the decay rate of the potential.
     caveats_en: []
   M5-W22-EntropyProduction:
-    record_id: SA-M5-W22-EntropyProduction-v4
+    record_id: SA-M5-W22-EntropyProduction-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.EntropyProduction.existsUnique_minimum
     reference: I. Prigogine, Etude thermodynamique des phenomenes irreversibles (1947); S. R. de Groot
@@ -1603,7 +1603,7 @@ entries:
     - clausius_reversible_iff takes the entropy balance (entropy excess equals the integrated production) as an explicit hypothesis rather than deriving it from ClausiusInequality.ModelAssumptions.
     - The one-dimensional field functional assumes a constant positive transport coefficient and fixed Dirichlet endpoints, measuring profile uniqueness on [0, ell] with one-sided endpoint derivatives.
   M5-W20-SignalFlowGraphs:
-    record_id: SA-M5-W20-SignalFlowGraphs-v7
+    record_id: SA-M5-W20-SignalFlowGraphs-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.SignalFlowGraphs.arity_strict
     reference: J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories
@@ -1613,7 +1613,7 @@ entries:
       theorems for every finite diagram under an explicitly stated invertible-pivot condition.
     caveats_en: []
   M5-W26-MeanFieldMagnetization:
-    record_id: SA-M5-W26-MeanFieldMagnetization-v8
+    record_id: SA-M5-W26-MeanFieldMagnetization-v9
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram
     reference: R. K. Pathria and P. D. Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12
@@ -1624,7 +1624,7 @@ entries:
     - The mean-field closure replaces each site's neighbors by a uniform magnetization, omitting spatial fluctuations and correlations; the derived critical exponents are therefore not exact for the three-dimensional Ising model.
     - Results cover uniform zero-field ordered and disordered branches, a positive-field critical isotherm, and linear zero-field susceptibility; finite-size effects, domains, short-range order, and dynamics are outside the model.
   M5-W26-RouseDynamics:
-    record_id: SA-M5-W26-RouseDynamics-v7
+    record_id: SA-M5-W26-RouseDynamics-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit
     reference: P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280; M. Rubinstein and R. H. Colby, Polymer
@@ -1636,7 +1636,7 @@ entries:
     - The dynamics are free-draining and Gaussian for an unentangled ideal bead-spring chain with uniform friction and free ends; hydrodynamic interactions, excluded volume, chain stiffness, and topological entanglement are omitted.
     - The continuum mode integrals and their 1/2-power dynamic moduli describe the intermediate asymptotic window between the longest and microscopic relaxation rates, with a free mode-weight scale; finite discrete chains have terminal storage and loss exponents 2 and 1.
   M4-W5-DarcyFlow:
-    record_id: SA-M4-W5-DarcyFlow-v7
+    record_id: SA-M4-W5-DarcyFlow-v8
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow
     reference: H. Darcy, Les Fontaines Publiques de la Ville de Dijon (1856); J. Bear, Dynamics of Fluids
@@ -1647,7 +1647,7 @@ entries:
     caveats_en:
     - Steady, saturated, one-dimensional flow through a homogeneous isotropic porous medium with constant hydraulic conductivity; seepage velocity is the pore velocity q/theta, and the capillary-bundle relation assumes straight parallel circular pores. Unsaturated, transient, turbulent, and reactive flow are excluded.
   M5-W20-ContaminantTransport:
-    record_id: SA-M5-W20-ContaminantTransport-v11
+    record_id: SA-M5-W20-ContaminantTransport-v12
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE
     reference: C. W. Fetter, Contaminant Hydrogeology, 2nd ed. (1999), Ch. 5
@@ -1657,7 +1657,7 @@ entries:
     caveats_en:
     - Instantaneous linear equilibrium sorption in a saturated homogeneous 1D constant-coefficient medium with whole-line initial step jump, aqueous-only flux, and no decay or rate-limited sorption.
   M4-W4-AutomorphismActions:
-    record_id: SA-M4-W4-AutomorphismActions-v5
+    record_id: SA-M4-W4-AutomorphismActions-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve
     reference: Dummit and Foote, Abstract Algebra, 3rd ed. (2004); Diestel, Graph Theory, 5th ed. (2017)
@@ -1669,7 +1669,7 @@ entries:
     - Graph automorphisms act on the hydrogen-suppressed simple molecular graph and preserve vertex labels only; they do not require or construct three-dimensional spatial symmetries.
     - refinedLabel captures a single one-step neighbourhood refinement rather than iterated colour refinement, proving orbit invariance without its converse.
   M5-W19-PointGroupOperations:
-    record_id: SA-M5-W19-PointGroupOperations-v6
+    record_id: SA-M5-W19-PointGroupOperations-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.PointGroupOperations.properRotations_index
     reference: F. A. Cotton, Chemical Applications of Group Theory, 3rd ed. (1990), Ch. 3
@@ -1680,7 +1680,7 @@ entries:
       membership into `cartesianAction`.
     caveats_en: []
   CORE-SURF-01:
-    record_id: SA-CORE-SURF-01-v7
+    record_id: SA-CORE-SURF-01-v8
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.SurfaceAndCatalysis.IsothermClass.LangmuirSite.occupancyOdds_eq
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
@@ -1689,7 +1689,7 @@ entries:
       the inverse affinity.
     caveats_en: []
   CORE-KIN-01:
-    record_id: SA-CORE-KIN-01-v9
+    record_id: SA-CORE-KIN-01-v10
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Kinetics.ActivatedRateClass.butlerVolmer_rate_ratio
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
@@ -1708,7 +1708,7 @@ entries:
     - compressibilityFactor, isothermalSlope, isochoricSlope, and internalPressure are Lean-totalized at T = 0 or non-differentiable points, while the registered physical theorems guard T > 0, V > minVolume, and HasDerivAt; NobleAbelEOS.pressure_eq_vdw is an algebraic identity interpreted physically for b < V.
     - 'SecondVirialEOS is a truncated dilute-gas approximation admitting an arbitrary B : ℝ → ℝ without global stability or positive-pressure guarantees (V > 0 alone does not ensure p > 0); VanDerWaalsEOS.secondVirial divides by R * T and is interpreted physically for T > 0 with remainder identity requiring b < V.'
   CORE-STATMECH-02:
-    record_id: SA-CORE-STATMECH-02-v8
+    record_id: SA-CORE-STATMECH-02-v9
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical.partitionZ_eq
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.
@@ -1720,7 +1720,7 @@ entries:
     - CanonicalEnsemble permits invTemp = 0 where freeEnergy_eq is Lean-totalized to 0, while the physical free-energy and partition theorems explicitly guard 0 < invTemp or invTemp != 0.
     - HarmonicCanonical models a single equally spaced quantum harmonic oscillator with positive spacing e > 0 and positive inverse temperature beta > 0; HarmonicCanonical.ofTemperature assumes per-particle energy units consistent with BoltzmannConstant.
   CORE-META-06:
-    record_id: SA-CORE-META-06-v9
+    record_id: SA-CORE-META-06-v10
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.FunProp.continuous_at_arrhenius_current
     reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 tactic documentation.
@@ -1728,7 +1728,7 @@ entries:
       under the stated domain conditions.
     caveats_en: []
   M4-W1-HaldaneRelationReversibleKinetics:
-    record_id: SA-M4-W1-HaldaneRelationReversibleKinetics-v7
+    record_id: SA-M4-W1-HaldaneRelationReversibleKinetics-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation
     reference: Haldane, Enzymes (1930); Segel, Enzyme Kinetics (1975), Ch. 9.
@@ -1738,7 +1738,7 @@ entries:
       positivity premises on the physical parameters.
     caveats_en: []
   M4-W7-ProteinChargeIsoelectricPoint:
-    record_id: SA-M4-W7-ProteinChargeIsoelectricPoint-v5
+    record_id: SA-M4-W7-ProteinChargeIsoelectricPoint-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_of_grandCanonical_isoelectricPoint
     reference: Cantor and Schimmel, Biophysical Chemistry Part I (1980), Ch. 2.
@@ -1747,7 +1747,7 @@ entries:
       positive buffer capacity and a unique isoelectric point.
     caveats_en: []
   M4-W15-AllostericMWCModel:
-    record_id: SA-M4-W15-AllostericMWCModel-v7
+    record_id: SA-M4-W15-AllostericMWCModel-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.AllostericMWCModel.hillSlope_formula
     reference: Monod, Wyman and Changeux, J. Mol. Biol. 12 (1965), 88-118.
@@ -1765,7 +1765,7 @@ entries:
       half-hybridisation law and the salt and concentration shifts of the melting temperature.
     caveats_en: []
   M4-W11-ProtonMotiveForce:
-    record_id: SA-M4-W11-ProtonMotiveForce-v7
+    record_id: SA-M4-W11-ProtonMotiveForce-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.ProtonMotiveForce.mitchell_equation
     reference: Nicholls and Ferguson, Bioenergetics 4 (2013), Ch. 3.
@@ -1774,7 +1774,7 @@ entries:
       the ATP stoichiometry bound and the ionophore equilibria follow.
     caveats_en: []
   M4-W3-TwoStateProteinFolding:
-    record_id: SA-M4-W3-TwoStateProteinFolding-v7
+    record_id: SA-M4-W3-TwoStateProteinFolding-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.TwoStateProteinFolding.foldedFraction_slope_at_midpoint
     reference: Tanford, Adv. Protein Chem. 24 (1970), 1-95; Pace and Shaw, Proteins 4 (1988), 1-14.
@@ -1785,7 +1785,7 @@ entries:
       on RT and R.
     caveats_en: []
   M4-W16-HSABHardness:
-    record_id: SA-M4-W16-HSABHardness-v4
+    record_id: SA-M4-W16-HSABHardness-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.HSABHardness.quadratic_taylor_remainder
     reference: Parr and Pearson, J. Am. Chem. Soc. 105 (1983), 7512-7516.
@@ -1794,7 +1794,7 @@ entries:
       variational charge-transfer energy.
     caveats_en: []
   M4-W17-FrontierOrbitalPerturbation:
-    record_id: SA-M4-W17-FrontierOrbitalPerturbation-v4
+    record_id: SA-M4-W17-FrontierOrbitalPerturbation-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.klopmanSalem_decomposition
     reference: Fleming, *Frontier Orbitals and Organic Chemical Reactions*, chapter 2.
@@ -1803,7 +1803,7 @@ entries:
       criterion.
     caveats_en: []
   M4-W4-CurtinHammettPrinciple:
-    record_id: SA-M4-W4-CurtinHammettPrinciple-v7
+    record_id: SA-M4-W4-CurtinHammettPrinciple-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.CurtinHammettPrinciple.productRatio_eq_ts_only
     reference: Curtin, Rec. Chem. Prog. 12 (1951), 111-128; Seeman, Chem. Rev. 83 (1983), 83-134.
@@ -1813,7 +1813,7 @@ entries:
       non-vanishing denominator guards.
     caveats_en: []
   M4-W18-OrganometallicCatalyticCycle:
-    record_id: SA-M4-W18-OrganometallicCatalyticCycle-v5
+    record_id: SA-M4-W18-OrganometallicCatalyticCycle-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle.turnover_closed_form
     reference: Kozuch and Shaik, Acc. Chem. Res. 44 (2011), 101-110.
@@ -1821,7 +1821,7 @@ entries:
       the cycle-path identity and a closed-form turnover frequency constrained by detailed balance.
     caveats_en: []
   M4-W14-E2AntiPeriplanarElimination:
-    record_id: SA-M4-W14-E2AntiPeriplanarElimination-v4
+    record_id: SA-M4-W14-E2AntiPeriplanarElimination-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination.overlapStrength_maximal_iff
     reference: Eliel and Wilen, Stereochemistry of Organic Compounds (1994), Ch. 11.
@@ -1829,7 +1829,7 @@ entries:
       dihedral and evaluated on the chair geometry, which yields the stereoelectronic requirement.
     caveats_en: []
   M4-W16-WadeMingosClusterRules:
-    record_id: SA-M4-W16-WadeMingosClusterRules-v4
+    record_id: SA-M4-W16-WadeMingosClusterRules-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.WadeMingosClusterRules.closo_rule
     reference: Wade, Chem. Commun. (1971), doi:10.1039/C29710000792; Stone and Alderton, Inorg. Chem.
@@ -1839,7 +1839,7 @@ entries:
       counts.
     caveats_en: []
   M4-W1-SolubilityProductPrecipitation:
-    record_id: SA-M4-W1-SolubilityProductPrecipitation-v5
+    record_id: SA-M4-W1-SolubilityProductPrecipitation-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique
     reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch.
@@ -1850,7 +1850,7 @@ entries:
       from that equilibrium condition.
     caveats_en: []
   M4-W6-KineticMethodsOfAnalysis:
-    record_id: SA-M4-W6-KineticMethodsOfAnalysis-v4
+    record_id: SA-M4-W6-KineticMethodsOfAnalysis-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.concentration_eq_exp
     reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch.
@@ -1860,7 +1860,7 @@ entries:
       and the two-component resolution are derived.
     caveats_en: []
   M4-W6-DetectionLimitsFiguresOfMerit:
-    record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v5
+    record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors
     reference: Ingle and Crouch, Spectrochemical Analysis (1988), Chapter 5.
@@ -1870,7 +1870,7 @@ entries:
       calibration model with explicit positive noise-standard-deviation guards.
     caveats_en: []
   M4-W11-ComplexometricAndRedoxTitration:
-    record_id: SA-M4-W11-ComplexometricAndRedoxTitration-v4
+    record_id: SA-M4-W11-ComplexometricAndRedoxTitration-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration.conversion_target_iff
     reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch.
@@ -1880,7 +1880,7 @@ entries:
       and the redox equivalence relations.
     caveats_en: []
   M4-W16-FourierTransformInstrumentation:
-    record_id: SA-M4-W16-FourierTransformInstrumentation-v5
+    record_id: SA-M4-W16-FourierTransformInstrumentation-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.FourierTransformInstrumentation.fellgett_detector_snr
     reference: Griffiths and de Haseth, Fourier Transform Infrared Spectrometry, 2nd ed. (2007), Ch. 2-3.
@@ -1891,7 +1891,7 @@ entries:
     caveats_en:
     - Nyquist reconstruction applies to L2 spectral densities on a finite band, and an endpoint sine line spectrum escapes sampling (nyquist_endpoint_counterexample).
   M4-W2-ConformationalAveraging:
-    record_id: SA-M4-W2-ConformationalAveraging-v4
+    record_id: SA-M4-W2-ConformationalAveraging-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.ConformationalAveraging.freeEnergy_le_energy
     reference: McQuarrie, Statistical Mechanics (2000), Ch. 2.
@@ -1900,7 +1900,7 @@ entries:
       conformer energy, and common energy shifts cancel.
     caveats_en: []
   M4-W17-CoupledClusterExponential:
-    record_id: SA-M4-W17-CoupledClusterExponential-v3
+    record_id: SA-M4-W17-CoupledClusterExponential-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.CoupledClusterExponential.bch_exact
     reference: Shavitt and Bartlett, Many-Body Methods in Chemistry and Physics (2009), Ch. 5.
@@ -1910,7 +1910,7 @@ entries:
       commutator expansion.
     caveats_en: []
   M4-W17-ConfigurationInteraction:
-    record_id: SA-M4-W17-ConfigurationInteraction-v3
+    record_id: SA-M4-W17-ConfigurationInteraction-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ComputationalChemistry.ConfigurationInteraction.ci_variational_upper_bound
     reference: Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.
@@ -1919,7 +1919,7 @@ entries:
       interlacing, and size consistency is traced to a product basis with additive fragment terms.
     caveats_en: []
   M4-W17-VariationalQuantumMonteCarlo:
-    record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v3
+    record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
     reference: Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83.
@@ -1936,7 +1936,7 @@ entries:
       photon energy, the Compton shift and its angular monotonicity.
     caveats_en: []
   M4-W18-DeuteronBoundState:
-    record_id: SA-M4-W18-DeuteronBoundState-v4
+    record_id: SA-M4-W18-DeuteronBoundState-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.unique_bound_state
     reference: Krane, Introductory Nuclear Physics (1988), Ch. 4.
@@ -1944,7 +1944,7 @@ entries:
       equation gives the cotangent quantisation condition, the unique bound state and the rms radius.
     caveats_en: []
   M4-W18-AlphaDecayGamowTheory:
-    record_id: SA-M4-W18-AlphaDecayGamowTheory-v5
+    record_id: SA-M4-W18-AlphaDecayGamowTheory-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.transmission_closed
     reference: Gamow, Z. Phys. 51 (1928), 204-212; Krane, Introductory Nuclear Physics (1988), Ch. 8.
@@ -1953,7 +1953,7 @@ entries:
       the Geiger-Nuttall line.
     caveats_en: []
   M5-W24-MadelungLattice:
-    record_id: SA-M5-W24-MadelungLattice-v7
+    record_id: SA-M5-W24-MadelungLattice-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.MadelungLattice.bornLande_lattice_analysis
     reference: Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 3; Borwein, Borwein and Taylor,
@@ -1965,7 +1965,7 @@ entries:
     caveats_en:
     - Proves finite Evjen cubes, first-shell neutrality, absolute divergence of unweighted sums, and 1D chain limits rather than 3D infinite-lattice Madelung convergence.
   M4-W17-SommerfeldGas:
-    record_id: SA-M4-W17-SommerfeldGas-v7
+    record_id: SA-M4-W17-SommerfeldGas-v8
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion
     reference: Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.
@@ -1975,7 +1975,7 @@ entries:
     caveats_en:
     - '`FermiDegeneracyEOS` extends the zero-temperature degeneracy pressure `(2/3)E₀/V` independently of `T`, valid in the degenerate regime `k_B T ≪ E_F`; `gasConstant = N k_B` matches molar `R` at the one-mole reading `N = N_A`.'
   M4-W17-WulffConstruction:
-    record_id: SA-M4-W17-WulffConstruction-v4
+    record_id: SA-M4-W17-WulffConstruction-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min
     reference: Herring, Phys. Rev. 82 (1951), 87-93; Fonseca, Proc. R. Soc. Lond. A 447 (1994), 89-97.
@@ -1985,7 +1985,7 @@ entries:
     caveats_en:
     - fixedVolume_surfaceEnergy_min is conditional on explicit HasAreaVariation and BrunnMinkowski hypotheses; general 3D Brunn-Minkowski is not formalized beyond concrete witnesses.
   M5-W24-ClassicalNucleation:
-    record_id: SA-M5-W24-ClassicalNucleation-v7
+    record_id: SA-M5-W24-ClassicalNucleation-v8
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max
     reference: K. F. Kelton and A. L. Greer, *Nucleation in Condensed Matter* (2010), Ch. 2.
@@ -1994,7 +1994,7 @@ entries:
       parameters, giving the critical radius, barrier and rate laws.
     caveats_en: []
   M5-W20-FugacityModel:
-    record_id: SA-M5-W20-FugacityModel-v7
+    record_id: SA-M5-W20-FugacityModel-v8
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity
     reference: 'D. Mackay, *Multimedia Environmental Models: The Fugacity Approach*, 2nd ed. (2001), Ch.
@@ -2004,7 +2004,7 @@ entries:
       capacity ratios.
     caveats_en: []
   M4-W2-IsotopeMixing:
-    record_id: SA-M4-W2-IsotopeMixing-v5
+    record_id: SA-M4-W2-IsotopeMixing-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing.delta_mixture_exact
     reference: Faure, Principles of Isotope Geology, 2nd ed. (1986), Ch. 5.
@@ -2013,7 +2013,7 @@ entries:
       equalling the mass fraction only for equal denominator contents.
     caveats_en: []
   M4-W9-MetalSpeciation:
-    record_id: SA-M4-W9-MetalSpeciation-v5
+    record_id: SA-M4-W9-MetalSpeciation-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.fraction_eq_alpha
     reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
@@ -2030,7 +2030,7 @@ entries:
       invariance and physical positivity guards.
     caveats_en: []
   CORE-META-08:
-    record_id: SA-CORE-META-08-v6
+    record_id: SA-CORE-META-08-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature
     reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun_prop documentation.
@@ -2038,7 +2038,7 @@ entries:
       domain conditions.
     caveats_en: []
   CORE-META-09:
-    record_id: SA-CORE-META-09-v6
+    record_id: SA-CORE-META-09-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.FunProp.differentiable_arrhenius_fixed_temperature
     reference: Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun_prop documentation.
@@ -2046,7 +2046,7 @@ entries:
       under stated domain conditions.
     caveats_en: []
   CORE-STRUCT-03:
-    record_id: SA-CORE-STRUCT-03-v3
+    record_id: SA-CORE-STRUCT-03-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.SachsTheorem.charPoly_monic
     reference: 'Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of
@@ -2055,7 +2055,7 @@ entries:
       with exact FQN preservation.
     caveats_en: []
   CORE-MAT-01:
-    record_id: SA-CORE-MAT-01-v5
+    record_id: SA-CORE-MAT-01-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes
     reference: Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.
@@ -2063,7 +2063,7 @@ entries:
       M4-W17-SommerfeldGas with exact FQN preservation.
     caveats_en: []
   CORE-COMP-01:
-    record_id: SA-CORE-COMP-01-v3
+    record_id: SA-CORE-COMP-01-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.SignalFlowGraphs.mem_ofMatrix
     reference: J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories
@@ -2072,7 +2072,7 @@ entries:
       M5-W20-SignalFlowGraphs with exact FQN preservation.
     caveats_en: []
   CORE-MAT-02:
-    record_id: SA-CORE-MAT-02-v4
+    record_id: SA-CORE-MAT-02-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid
@@ -2081,7 +2081,7 @@ entries:
       M4-W5-DulongPetit with exact FQN preservation.
     caveats_en: []
   CORE-THERMO-02:
-    record_id: SA-CORE-THERMO-02-v5
+    record_id: SA-CORE-THERMO-02-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.ChemicalEquilibrium.reactionQuotient_pos
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6.
@@ -2089,7 +2089,7 @@ entries:
       M5-W26-ChemicalEquilibrium with exact FQN preservation.
     caveats_en: []
   CORE-COMP-02:
-    record_id: SA-CORE-COMP-02-v3
+    record_id: SA-CORE-COMP-02-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Composition.SymmetricMonoidalNetworks.ofNetwork_iso
     reference: J. C. Baez and B. S. Pollard, A compositional framework for reaction networks, Rev. Math.
@@ -2106,7 +2106,7 @@ entries:
       with exact FQN preservation.
     caveats_en: []
   CORE-STATMECH-03:
-    record_id: SA-CORE-STATMECH-03-v4
+    record_id: SA-CORE-STATMECH-03-v5
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacity_nonneg
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.
@@ -2226,7 +2226,7 @@ entries:
       laws with unit-scaling invariance and explicit positivity guards.
     caveats_en: []
   M4-W16-PathwayThermodynamicFeasibility:
-    record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v4
+    record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree
     reference: FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.
@@ -2235,7 +2235,7 @@ entries:
       of the oriented pathway with a zero-dissipation boundary.
     caveats_en: []
   M4-W11-EffectivenessNTU:
-    record_id: SA-M4-W11-EffectivenessNTU-v3
+    record_id: SA-M4-W11-EffectivenessNTU-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ChemicalEngineering.EffectivenessNTU.counter_of_balances
     reference: Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Ch. 11.
@@ -2244,7 +2244,7 @@ entries:
       effectiveness formulas as consequences of the stated orientation.
     caveats_en: []
   M4-W12-EquilibriumConversion:
-    record_id: SA-M4-W12-EquilibriumConversion-v4
+    record_id: SA-M4-W12-EquilibriumConversion-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq
     reference: FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.
@@ -2254,7 +2254,7 @@ entries:
       temperature decrease.
     caveats_en: []
   M5-W28-LiquidJunction:
-    record_id: SA-M5-W28-LiquidJunction-v4
+    record_id: SA-M5-W28-LiquidJunction-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.LiquidJunction.potential_difference
     reference: 'Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications,
@@ -2264,7 +2264,7 @@ entries:
       is the liquid-junction potential, with Henderson's linear interpolation recovered as a special case.
     caveats_en: []
   M5-W28-Bioaccumulation:
-    record_id: SA-M5-W28-Bioaccumulation-v4
+    record_id: SA-M5-W28-Bioaccumulation-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state
     reference: Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry,
@@ -2274,7 +2274,7 @@ entries:
       and depuration solutions, and the dietary biomagnification factor on a lipid basis.
     caveats_en: []
   M4-W7-SolubilityProduct:
-    record_id: SA-M4-W7-SolubilityProduct-v4
+    record_id: SA-M4-W7-SolubilityProduct-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility
     reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
@@ -2283,7 +2283,7 @@ entries:
       common-ion decrease, the saturation index and the precipitation Gibbs sign.
     caveats_en: []
   M5-W29-SurfaceComplexation:
-    record_id: SA-M5-W29-SurfaceComplexation-v3
+    record_id: SA-M5-W29-SurfaceComplexation-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula
     reference: 'Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide
@@ -2293,7 +2293,7 @@ entries:
       Grahame diffuse-layer equation fix a unique equilibrium potential.
     caveats_en: []
   M5-W29-RRKMRate:
-    record_id: SA-M5-W29-RRKMRate-v5
+    record_id: SA-M5-W29-RRKMRate-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.RRKMRate.harmonic_rate_eq
     reference: Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical
@@ -2304,7 +2304,7 @@ entries:
       rate.
     caveats_en: []
   M5-W33-DebyeHeatCapacity:
-    record_id: SA-M5-W33-DebyeHeatCapacity-v5
+    record_id: SA-M5-W33-DebyeHeatCapacity-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states
     reference: Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.
@@ -2312,7 +2312,7 @@ entries:
       corresponding states, the T-cubed law and the sound-speed monotonicity bounds.
     caveats_en: []
   M5-W37-GruneisenExpansion:
-    record_id: SA-M5-W37-GruneisenExpansion-v5
+    record_id: SA-M5-W37-GruneisenExpansion-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
     reference: Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.
@@ -2321,7 +2321,7 @@ entries:
       and the debt to the heat capacity.
     caveats_en: []
   M4-W14-LigandSubstitutionMechanisms:
-    record_id: SA-M4-W14-LigandSubstitutionMechanisms-v3
+    record_id: SA-M4-W14-LigandSubstitutionMechanisms-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.parent_loss_both_routes
     reference: FormalChem semantic audit, SA-M4-W14-LigandSubstitutionMechanisms-v2.
@@ -2330,7 +2330,7 @@ entries:
       loss.
     caveats_en: []
   M5-W29-FloryExponent:
-    record_id: SA-M5-W29-FloryExponent-v5
+    record_id: SA-M5-W29-FloryExponent-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three
     reference: de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch.
@@ -2340,7 +2340,7 @@ entries:
       ratio.
     caveats_en: []
   M5-W20-RadiusOfGyration:
-    record_id: SA-M5-W20-RadiusOfGyration-v3
+    record_id: SA-M5-W20-RadiusOfGyration-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq
     reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2.
@@ -2348,7 +2348,7 @@ entries:
       of gyration, its scaling and the discrete freely jointed average.
     caveats_en: []
   M4-W10-SmoluchowskiCoagulation:
-    record_id: SA-M4-W10-SmoluchowskiCoagulation-v4
+    record_id: SA-M4-W10-SmoluchowskiCoagulation-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique
     reference: M. von Smoluchowski, Z. Phys. Chem. 92 (1917), 129-168.
@@ -2357,7 +2357,7 @@ entries:
       and mean size.
     caveats_en: []
   M3-StepGrowth:
-    record_id: SA-M3-StepGrowth-v4
+    record_id: SA-M3-StepGrowth-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq
     reference: FormalChem semantic audit, SA-M3-StepGrowth-v1.
@@ -2365,7 +2365,7 @@ entries:
       branching threshold are derived from second-order step kinetics and the master equation.
     caveats_en: []
   M5-W28-DegeneratePerturbation:
-    record_id: SA-M5-W28-DegeneratePerturbation-v3
+    record_id: SA-M5-W28-DegeneratePerturbation-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector
     reference: 'Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic
@@ -2374,7 +2374,7 @@ entries:
       eigenspace, and the second-order coefficient is confined to the orthogonal complement.
     caveats_en: []
   M5-W28-HylleraasUndheimMacDonald:
-    record_id: SA-M5-W28-HylleraasUndheimMacDonald-v3
+    record_id: SA-M5-W28-HylleraasUndheimMacDonald-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing
     reference: MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical
@@ -2383,7 +2383,7 @@ entries:
       on enlargement and bound the exact eigenvalue from above.
     caveats_en: []
   M4-W16-KramersDegeneracy:
-    record_id: SA-M4-W16-KramersDegeneracy-v3
+    record_id: SA-M4-W16-KramersDegeneracy-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.KramersDegeneracy.kramers_degeneracy
     reference: FormalChem semantic audit, SA-M4-W16-KramersDegeneracy-v2.
@@ -2391,7 +2391,7 @@ entries:
       dimension of every eigenspace of a symmetric commuting Hamiltonian, giving Kramers degeneracy.
     caveats_en: []
   M5-W21-FranckCondon:
-    record_id: SA-M5-W21-FranckCondon-v3
+    record_id: SA-M5-W21-FranckCondon-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization
     reference: 'Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd
@@ -2401,7 +2401,7 @@ entries:
       strengths.
     caveats_en: []
   M3-SelectionRules:
-    record_id: SA-M3-SelectionRules-v3
+    record_id: SA-M3-SelectionRules-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion
     reference: FormalChem semantic audit, SA-M3-SelectionRules-v1.
@@ -2409,7 +2409,7 @@ entries:
       operators, which gives the mutual exclusion of infrared and Raman activity and the Morse level spacings.
     caveats_en: []
   M5-W21-TwoLevelRabi:
-    record_id: SA-M5-W21-TwoLevelRabi-v4
+    record_id: SA-M5-W21-TwoLevelRabi-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq
     reference: Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2
@@ -2417,7 +2417,7 @@ entries:
       total probability, the excited population and its resonant and detuned extrema.
     caveats_en: []
   M5-W31-BoseEinsteinCondensation:
-    record_id: SA-M5-W31-BoseEinsteinCondensation-v4
+    record_id: SA-M5-W31-BoseEinsteinCondensation-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7
@@ -2427,7 +2427,7 @@ entries:
       limit and equilibrium condensate fraction.
     caveats_en: []
   M5-W27-DebyeModel:
-    record_id: SA-M5-W27-DebyeModel-v5
+    record_id: SA-M5-W27-DebyeModel-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law
     reference: Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 5
@@ -2435,7 +2435,7 @@ entries:
       the heat capacity, with the T-cubed law and Dulong-Petit limit derived from the Bose integral.
     caveats_en: []
   M5-W20-EinsteinSolid:
-    record_id: SA-M5-W20-EinsteinSolid-v5
+    record_id: SA-M5-W20-EinsteinSolid-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3
@@ -2443,7 +2443,7 @@ entries:
       with its Dulong-Petit saturation and low-temperature exponential suppression.
     caveats_en: []
   M5-W23-FreeEnergyPerturbation:
-    record_id: SA-M5-W23-FreeEnergyPerturbation-v3
+    record_id: SA-M5-W23-FreeEnergyPerturbation-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration
     reference: Zwanzig, High-Temperature Equation of State by a Perturbation Method I, Journal of Chemical
@@ -2452,7 +2452,7 @@ entries:
       counterpart, with concavity and cumulant structure of the coupling free energy.
     caveats_en: []
   M5-W21-PlanckRadiation:
-    record_id: SA-M5-W21-PlanckRadiation-v4
+    record_id: SA-M5-W21-PlanckRadiation-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7
@@ -2460,7 +2460,7 @@ entries:
       integral yields the Stefan-Boltzmann law and the quarter-flux relation.
     caveats_en: []
   M5-W23-TwoLevelSystem:
-    record_id: SA-M5-W23-TwoLevelSystem-v4
+    record_id: SA-M5-W23-TwoLevelSystem-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3
@@ -2468,7 +2468,7 @@ entries:
       count with its Shannon entropy gives the negative-temperature branch above half excitation.
     caveats_en: []
   M5-W34-DeDonderAffinity:
-    record_id: SA-M5-W34-DeDonderAffinity-v5
+    record_id: SA-M5-W34-DeDonderAffinity-v6
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance
     reference: Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8
@@ -2476,7 +2476,7 @@ entries:
       and the entropy balance decomposes dissipation into affinity times extent rate.
     caveats_en: []
   M5-W27-LeChatelierBraun:
-    record_id: SA-M5-W27-LeChatelierBraun-v4
+    record_id: SA-M5-W27-LeChatelierBraun-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8
@@ -2484,7 +2484,7 @@ entries:
       under constrained secondary variables, bounding them in the Lowner order.
     caveats_en: []
   M5-W29-ThirdLawNernst:
-    record_id: SA-M5-W29-ThirdLawNernst-v4
+    record_id: SA-M5-W29-ThirdLawNernst-v5
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11
@@ -2493,7 +2493,7 @@ entries:
       temperature.
     caveats_en: []
   M4-W10-MethodValidationStatistics:
-    record_id: SA-M4-W10-MethodValidationStatistics-v3
+    record_id: SA-M4-W10-MethodValidationStatistics-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance
     reference: Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Chs.
@@ -2503,7 +2503,7 @@ entries:
       no chemical constitutive assumption in the statements.
     caveats_en: []
   M4-W7-QualityControlCharts:
-    record_id: SA-M4-W7-QualityControlCharts-v3
+    record_id: SA-M4-W7-QualityControlCharts-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits
     reference: Montgomery, Introduction to Statistical Quality Control
@@ -2512,7 +2512,7 @@ entries:
       probabilities and CUSUM drift identities.'
     caveats_en: []
   M4-W10-WeightedCalibrationRegression:
-    record_id: SA-M4-W10-WeightedCalibrationRegression-v3
+    record_id: SA-M4-W10-WeightedCalibrationRegression-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.gaussMarkov
     reference: Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Ch. 5
@@ -2521,7 +2521,7 @@ entries:
       standard errors, with linearity of the response as a statistical model rather than a chemical postulate.'
     caveats_en: []
   M4-W11-EnergyChargeCoupling:
-    record_id: SA-M4-W11-EnergyChargeCoupling-v3
+    record_id: SA-M4-W11-EnergyChargeCoupling-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.EnergyChargeCoupling.composition_existsUnique
     reference: Nelson and Cox, Lehninger Principles of Biochemistry, 7th ed., Ch. 13
@@ -2530,7 +2530,7 @@ entries:
       monotone charge–ratio maps and additivity of the pathway Gibbs change.
     caveats_en: []
   M4-W11-PHRateProfile:
-    record_id: SA-M4-W11-PHRateProfile-v3
+    record_id: SA-M4-W11-PHRateProfile-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.PHRateProfile.optimum_pH
     reference: Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5
@@ -2539,7 +2539,7 @@ entries:
       the half-height condition and the asymptotic log slopes are derived.
     caveats_en: []
   M4-W15-ZeroOrderUltrasensitivity:
-    record_id: SA-M4-W15-ZeroOrderUltrasensitivity-v3
+    record_id: SA-M4-W15-ZeroOrderUltrasensitivity-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.ZeroOrderUltrasensitivity.hillCoefficient_formula
     reference: Goldbeter and Koshland, An amplified sensitivity arising from covalent modification in
@@ -2549,7 +2549,7 @@ entries:
       coefficient with its limits.
     caveats_en: []
   M4-W12-ConsecutiveReactions:
-    record_id: SA-M4-W12-ConsecutiveReactions-v3
+    record_id: SA-M4-W12-ConsecutiveReactions-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal
     reference: Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8
@@ -2559,7 +2559,7 @@ entries:
       solution.
     caveats_en: []
   M4-W6-ConversionSelectivity:
-    record_id: SA-M4-W6-ConversionSelectivity-v3
+    record_id: SA-M4-W6-ConversionSelectivity-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity
     reference: Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8
@@ -2568,7 +2568,7 @@ entries:
       expressions are derived.
     caveats_en: []
   M4-W12-DistanceGeometryEmbedding:
-    record_id: SA-M4-W12-DistanceGeometryEmbedding-v3
+    record_id: SA-M4-W12-DistanceGeometryEmbedding-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.ComputationalChemistry.DistanceGeometryEmbedding.realizable_iff_gram
     reference: Crippen and Havel, Distance Geometry and Molecular Conformation
@@ -2577,7 +2577,7 @@ entries:
       while preserving compatibility.
     caveats_en: []
   M4-W12-GraphCanonicalization:
-    record_id: SA-M4-W12-GraphCanonicalization-v3
+    record_id: SA-M4-W12-GraphCanonicalization-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.ComputationalChemistry.GraphCanonicalization.canonicalString_eq_iff
     reference: McKay and Piperno, Practical graph isomorphism, II
@@ -2586,7 +2586,7 @@ entries:
       orbits.
     caveats_en: []
   M4-W12-MetropolisMonteCarlo:
-    record_id: SA-M4-W12-MetropolisMonteCarlo-v3
+    record_id: SA-M4-W12-MetropolisMonteCarlo-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.ComputationalChemistry.MetropolisMonteCarlo.boltzmann_stationary
     reference: Metropolis et al., Equation of State Calculations by Fast Computing Machines
@@ -2595,7 +2595,7 @@ entries:
       law with the corresponding empirical-mean variance.
     caveats_en: []
   M5-W33-RotatingDisk:
-    record_id: SA-M5-W33-RotatingDisk-v3
+    record_id: SA-M5-W33-RotatingDisk-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Electrochemistry.RotatingDisk.levich_plot
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9
@@ -2604,7 +2604,7 @@ entries:
       yielding the Levich current and its scaling in rotation rate, diffusivity and viscosity.
     caveats_en: []
   M5-W23-ActivationVolume:
-    record_id: SA-M5-W23-ActivationVolume-v3
+    record_id: SA-M5-W23-ActivationVolume-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.ActivationVolume.rate_eq_of_constant_volume
     reference: Evans and Polanyi, Some Applications of the Transition State Method (1935)
@@ -2613,7 +2613,7 @@ entries:
       volume, monotonicity for a signed volume and the compressibility correction.
     caveats_en: []
   M5-W23-AdditionTheorem:
-    record_id: SA-M5-W23-AdditionTheorem-v3
+    record_id: SA-M5-W23-AdditionTheorem-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.AdditionTheorem.addition_theorem
     reference: Edmonds, Angular Momentum in Quantum Mechanics
@@ -2621,7 +2621,7 @@ entries:
       two copies give the spherical-harmonic addition theorem and the Unsold sum.
     caveats_en: []
   M5-W22-ClebschGordan:
-    record_id: SA-M5-W22-ClebschGordan-v3
+    record_id: SA-M5-W22-ClebschGordan-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.ClebschGordan.tensor_product_decomposition
     reference: Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3
@@ -2630,7 +2630,7 @@ entries:
       multiplets.
     caveats_en: []
   M5-W32-WignerEckart:
-    record_id: SA-M5-W32-WignerEckart-v3
+    record_id: SA-M5-W32-WignerEckart-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.WignerEckart.wigner_eckart
     reference: Edmonds, Angular Momentum in Quantum Mechanics
@@ -2639,7 +2639,7 @@ entries:
       selection rules.
     caveats_en: []
   M5-W31-ExcitonCoupling:
-    record_id: SA-M5-W31-ExcitonCoupling-v3
+    record_id: SA-M5-W31-ExcitonCoupling-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting
     reference: Kasha, Energy Transfer Mechanisms and the Molecular Exciton Model for Molecular Aggregates
@@ -2649,7 +2649,7 @@ entries:
       zero.
     caveats_en: []
   M5-W31-ResonanceEnergyTransfer:
-    record_id: SA-M5-W31-ResonanceEnergyTransfer-v3
+    record_id: SA-M5-W31-ResonanceEnergyTransfer-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_scale
     reference: Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Ch. 13
@@ -2657,7 +2657,7 @@ entries:
       sixth-power distance law for Forster transfer, together with the transfer efficiency.
     caveats_en: []
   M4-W14-ChemicalEquilibriumStatMech:
-    record_id: SA-M4-W14-ChemicalEquilibriumStatMech-v3
+    record_id: SA-M4-W14-ChemicalEquilibriumStatMech-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product
     reference: McQuarrie, Statistical Mechanics
@@ -2665,7 +2665,7 @@ entries:
       of molecular partition functions, and zero affinity then yields the equilibrium density product.
     caveats_en: []
   M5-W23-EnsembleEquivalence:
-    record_id: SA-M5-W23-EnsembleEquivalence-v3
+    record_id: SA-M5-W23-EnsembleEquivalence-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence
     reference: Hill, Statistical Mechanics, Ch. 2
@@ -2674,7 +2674,7 @@ entries:
       the thermodynamic limit.
     caveats_en: []
   M5-W30-FokkerPlanck:
-    record_id: SA-M5-W30-FokkerPlanck-v3
+    record_id: SA-M5-W30-FokkerPlanck-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation
     reference: Risken, The Fokker–Planck Equation, 2nd ed., Ch. 4
@@ -2683,7 +2683,7 @@ entries:
       equations.
     caveats_en: []
   M4-W3-RigidRotor:
-    record_id: SA-M4-W3-RigidRotor-v3
+    record_id: SA-M4-W3-RigidRotor-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop
     reference: McQuarrie, Statistical Mechanics
@@ -2691,7 +2691,7 @@ entries:
       energy and heat capacity, whose classical, low- and high-temperature limits follow analytically.
     caveats_en: []
   M5-W27-TransferMatrix:
-    record_id: SA-M5-W27-TransferMatrix-v3
+    record_id: SA-M5-W27-TransferMatrix-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.TransferMatrix.perron_thermodynamic_limit
     reference: Baxter, Exactly Solved Models in Statistical Mechanics, Ch. 2
@@ -2700,7 +2700,7 @@ entries:
       and correlation length.
     caveats_en: []
   M5-W34-CoulsonFormula:
-    record_id: SA-M5-W34-CoulsonFormula-v3
+    record_id: SA-M5-W34-CoulsonFormula-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Structure.CoulsonFormula.graph_coulson
     reference: Coulson, On the calculation of the energy in unsaturated hydrocarbon molecules (1940)
@@ -2709,7 +2709,7 @@ entries:
       follow.
     caveats_en: []
   M4-W8-AdsorptionRelaxation:
-    record_id: SA-M4-W8-AdsorptionRelaxation-v3
+    record_id: SA-M4-W8-AdsorptionRelaxation-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 2
@@ -2717,7 +2717,7 @@ entries:
       the exponential approach to the Langmuir equilibrium and the relaxation time.
     caveats_en: []
   M5-W23-SurfaceDiffusion:
-    record_id: SA-M5-W23-SurfaceDiffusion-v3
+    record_id: SA-M5-W23-SurfaceDiffusion-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.einstein_limit
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3
@@ -2725,7 +2725,7 @@ entries:
       mean-square displacement, the diffusivity per dimension and the activated Arrhenius form.
     caveats_en: []
   M5-W25-CaratheodoryIntegrability:
-    record_id: SA-M5-W25-CaratheodoryIntegrability-v3
+    record_id: SA-M5-W25-CaratheodoryIntegrability-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.CaratheodoryIntegrability.composite_entropy_affine_unique
     reference: Carathéodory, Untersuchungen über die Grundlagen der Thermodynamik (1909)
@@ -2734,7 +2734,7 @@ entries:
       as counterexample.
     caveats_en: []
   M4-W6-FirstLawCycle:
-    record_id: SA-M4-W6-FirstLawCycle-v3
+    record_id: SA-M4-W6-FirstLawCycle-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.FirstLawCycle.balance_path_independent
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2
@@ -2742,7 +2742,7 @@ entries:
       which constructs an internal-energy potential and its adiabatic-work consequences.
     caveats_en: []
   M2-LiebYngvason:
-    record_id: SA-M2-LiebYngvason-v3
+    record_id: SA-M2-LiebYngvason-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique
     reference: Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics
@@ -2750,7 +2750,7 @@ entries:
       and the affine uniqueness theorem fixes it up to the reference constants.
     caveats_en: []
   M4-W8-Thermochemistry:
-    record_id: SA-M4-W8-Thermochemistry-v3
+    record_id: SA-M4-W8-Thermochemistry-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.Thermochemistry.kirchhoff_integral
     reference: Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 2
@@ -2758,14 +2758,14 @@ entries:
       law, and element-balanced stoichiometry gives Hess's law and the formation-enthalpy differences.
     caveats_en: []
   CORE-THERMO-05:
-    record_id: SA-CORE-THERMO-05-v3
+    record_id: SA-CORE-THERMO-05-v4
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible
     reference: Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386.
     rationale: Smooth Pfaffian heat forms, local inaccessibility, and 3D Frobenius obstruction foundations; split cleanly from M5-W25-CaratheodoryIntegrability with exact FQN preservation.
     caveats_en: []
   CORE-BRIDGE-01:
-    record_id: SA-CORE-BRIDGE-01-v3
+    record_id: SA-CORE-BRIDGE-01-v4
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Bridges.DimensionalCrossDomain.osmoticPressure_eq_idealGasPressure
     reference: Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).
@@ -2776,7 +2776,7 @@ entries:
     caveats_en:
     - Several theorems are definitional identifications across independently named APIs and extend through total division; physical readings require positive rates, temperatures, frequencies, and nonzero denominators.
   CORE-BRIDGE-02:
-    record_id: SA-CORE-BRIDGE-02-v3
+    record_id: SA-CORE-BRIDGE-02-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.ThermodynamicCrossDomain.boltz_stationary
     reference: Metropolis et al., Equation of State Calculations by Fast Computing Machines (1953); Atkins
@@ -2787,7 +2787,7 @@ entries:
       fractions can be inferred from a component only when its two endpoint compositions differ.
     caveats_en: []
   CORE-ECHEM-02:
-    record_id: SA-CORE-ECHEM-02-v3
+    record_id: SA-CORE-ECHEM-02-v4
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_reading
     reference: Bard and Faulkner, Electrochemical Methods.
@@ -2798,7 +2798,7 @@ entries:
     caveats_en:
     - '`ofRatio` accepts any two positive same-dimension quantities without proving the ratio equals a reaction quotient, and electron count is a positive real rather than a checked stoichiometric integer.'
   CORE-FOUND-06:
-    record_id: SA-CORE-FOUND-06-v3
+    record_id: SA-CORE-FOUND-06-v4
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Foundations.LinearFluxLaw.onsager_nonneg
     reference: Onsager, Reciprocal Relations in Irreversible Processes (1931); Bird et al., Transport
@@ -2819,7 +2819,7 @@ entries:
     caveats_en:
     - Ratios use total division (physical quotients require a nonzero denominator), and absolute-temperature readings require a scale anchored at absolute zero.
   CORE-FOUND-08:
-    record_id: SA-CORE-FOUND-08-v3
+    record_id: SA-CORE-FOUND-08-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.StoichiometricSystem.massAction_conservation
     reference: Feinberg, Foundations of Chemical Reaction Network Theory.
@@ -2829,7 +2829,7 @@ entries:
     caveats_en:
     - Real fluxes need not be realizable firing counts, trajectory conservation requires the full velocity to satisfy the balance, and the internal open-system projection excludes reservoirs and electrons.
   CORE-KIN-04:
-    record_id: SA-CORE-KIN-04-v3
+    record_id: SA-CORE-KIN-04-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.LindemannFalloff.productFlux_error
     reference: Laidler, Chemical Kinetics.
@@ -2838,7 +2838,7 @@ entries:
       initial mismatch from forcing by the moving reactant level.
     caveats_en: []
   CORE-KIN-05:
-    record_id: SA-CORE-KIN-05-v3
+    record_id: SA-CORE-KIN-05-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReversibleInterface.haldane_equilibrium
     reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
@@ -2847,7 +2847,7 @@ entries:
     caveats_en:
     - Donnan branches represent equilibrium activity/concentration comparison rather than kinetic fluxes; physical Butler–Volmer parameters require additional restrictions (such as `0 < α < 1`, `f > 0`) beyond positive exchange current.
   CORE-QUANT-01:
-    record_id: SA-CORE-QUANT-01-v3
+    record_id: SA-CORE-QUANT-01-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Operators.hasDerivAt_evolve
     reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
@@ -2859,7 +2859,7 @@ entries:
     caveats_en:
     - Uses `ℏ = 1`; operator-norm time derivative is for bounded self-adjoint generators only; the unbounded diagonal `ℓ²` model proves unitary group laws and domain invariance, not strong continuity, an unbounded generator derivative, or a general Stone theorem.
   CORE-QUANT-02:
-    record_id: SA-CORE-QUANT-02-v3
+    record_id: SA-CORE-QUANT-02-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Operators.eigenvector_of_rayleigh_min
     reference: Reed and Simon, Methods of Modern Mathematical Physics IV, Analysis of Operators.
@@ -2871,7 +2871,7 @@ entries:
     caveats_en:
     - '`groundEnergyInf` uses `sInf` (which defaults to zero on empty or unbounded-below sets); its variational interpretation requires a nonempty unit domain and a lower bound.'
   CORE-QUANT-03:
-    record_id: SA-CORE-QUANT-03-v3
+    record_id: SA-CORE-QUANT-03-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors
     reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
@@ -2880,7 +2880,7 @@ entries:
       not require a dense domain or imply self-adjointness.
     caveats_en: []
   CORE-QUANT-04:
-    record_id: SA-CORE-QUANT-04-v3
+    record_id: SA-CORE-QUANT-04-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Operators.robertson_schrodinger
     reference: Robertson, The Uncertainty Principle (1929); Schrödinger, Zum Heisenbergschen Unschärfeprinzip
@@ -2891,7 +2891,7 @@ entries:
       are chosen so that ℏ = 1.
     caveats_en: []
   CORE-SPEC-02:
-    record_id: SA-CORE-SPEC-02-v3
+    record_id: SA-CORE-SPEC-02-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_transition_forbidden_of_char_sum_zero
     reference: Cotton, Chemical Applications of Group Theory.
@@ -2902,7 +2902,7 @@ entries:
     caveats_en:
     - Zero character sum is a sufficient forbiddance test (allowed transitions may still vanish); Laporte matrix-element theorems use a real invariant bilinear pairing, and `allowed_but_zero` is a parity-only example rather than a self-adjoint dipole model.
   CORE-STATMECH-04:
-    record_id: SA-CORE-STATMECH-04-v3
+    record_id: SA-CORE-STATMECH-04-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.heatCapacity_eq_finset
     reference: McQuarrie, Statistical Mechanics.
@@ -2912,7 +2912,7 @@ entries:
     caveats_en:
     - Finite nonempty state space with temperature-independent energy spectrum and `k_B = 1`; heat capacity is the temperature derivative of mean energy with no thermodynamic-limit claim.
   CORE-STRUCT-04:
-    record_id: SA-CORE-STRUCT-04-v3
+    record_id: SA-CORE-STRUCT-04-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.PointGroupRepresentation.force_cartesian_equivariant
     reference: Cotton, Chemical Applications of Group Theory.
@@ -2923,7 +2923,7 @@ entries:
       when explicitly present.
     caveats_en: []
   CORE-THERMO-06:
-    record_id: SA-CORE-THERMO-06-v3
+    record_id: SA-CORE-THERMO-06-v4
     derivation_depth: L1_constitutive
     primary_theorem: Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading
     reference: Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).
@@ -2934,7 +2934,7 @@ entries:
     caveats_en:
     - Molar normalization carrier only (distinct from particle-scale ensembles); pressure derivatives are local and require positive temperature and volume above the model's excluded volume.
   CORE-THERMO-07:
-    record_id: SA-CORE-THERMO-07-v3
+    record_id: SA-CORE-THERMO-07-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance
     reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
@@ -2947,7 +2947,7 @@ entries:
     caveats_en:
     - Positive orthant, fixed T and p, explicit local detailed balance; the electrical term is the negative rate of the internal `∑ nᵢ zᵢ F φ` contribution at fixed `φ` (not a variable-potential field or circuit balance), with electron-reservoir work already in external affinity.
   CORE-THERMO-08:
-    record_id: SA-CORE-THERMO-08-v3
+    record_id: SA-CORE-THERMO-08-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics; Prausnitz et al., Molecular
@@ -2961,7 +2961,7 @@ entries:
     caveats_en:
     - Arbitrary activity-coefficient families need not integrate to an excess potential (`FitsExcess` and differentiability supply integrability); solution Gibbs–Duhem is fixed-T, fixed-p with a common standard state on the positive orthant.
   CORE-BIOCHEM-02:
-    record_id: SA-CORE-BIOCHEM-02-v2
+    record_id: SA-CORE-BIOCHEM-02-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.DegreeOfReductionBalance.maximum_product_yield
     reference: Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.
@@ -2969,7 +2969,7 @@ entries:
       and carbon dioxide release.
     caveats_en: []
   CORE-BIOCHEM-03:
-    record_id: SA-CORE-BIOCHEM-03-v2
+    record_id: SA-CORE-BIOCHEM-03-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem:
       Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff
@@ -2978,7 +2978,7 @@ entries:
       exposure permits the derivative to change sign.
     caveats_en: []
   CORE-BIOCHEM-04:
-    record_id: SA-CORE-BIOCHEM-04-v2
+    record_id: SA-CORE-BIOCHEM-04-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.FBA.fba_strong_duality
     reference: Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.
@@ -2986,7 +2986,7 @@ entries:
       dual objective values.
     caveats_en: []
   CORE-BIOCHEM-05:
-    record_id: SA-CORE-BIOCHEM-05-v2
+    record_id: SA-CORE-BIOCHEM-05-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.FluxCone.isEFM_iff_extremeRay
     reference: Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems
@@ -2995,7 +2995,7 @@ entries:
       rays.
     caveats_en: []
   CORE-BIOCHEM-06:
-    record_id: SA-CORE-BIOCHEM-06-v2
+    record_id: SA-CORE-BIOCHEM-06-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.KineticProofreading.work_error_bound
     reference: Hopfield, PNAS 71 (1974), 4135–4139.
@@ -3004,7 +3004,7 @@ entries:
       at a given expenditure.
     caveats_en: []
   CORE-BIOCHEM-07:
-    record_id: SA-CORE-BIOCHEM-07-v3
+    record_id: SA-CORE-BIOCHEM-07-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity
     reference: Heinrich and Schuster, The Regulation of Cellular Systems (1996).
@@ -3012,7 +3012,7 @@ entries:
       control summation and connectivity relations.
     caveats_en: []
   CORE-BRIDGE-03:
-    record_id: SA-CORE-BRIDGE-03-v2
+    record_id: SA-CORE-BRIDGE-03-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.KineticsSurfaceBridge.apparentEnergy_from_turnover
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).
@@ -3020,7 +3020,7 @@ entries:
       determines the vacancy correction to the apparent barrier.
     caveats_en: []
   CORE-DYN-01:
-    record_id: SA-CORE-DYN-01-v3
+    record_id: SA-CORE-DYN-01-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Dynamics.Brusselator.linearized_asymptoticallyStable_iff
     reference: Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.
@@ -3028,7 +3028,7 @@ entries:
       threshold at positive feed.
     caveats_en: []
   CORE-DYN-02:
-    record_id: SA-CORE-DYN-02-v2
+    record_id: SA-CORE-DYN-02-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Dynamics.LotkaVolterra.trajectory_periodic
     reference: Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction
@@ -3064,7 +3064,7 @@ entries:
       is given by the stoichiometric balance.
     caveats_en: []
   CORE-KIN-06:
-    record_id: SA-CORE-KIN-06-v3
+    record_id: SA-CORE-KIN-06-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.Autocatalysis.positive_feed_hysteresis
     reference: Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5.
@@ -3072,7 +3072,7 @@ entries:
       the jumps of quasistatic sweeps at positive extinction feed.
     caveats_en: []
   CORE-KIN-07:
-    record_id: SA-CORE-KIN-07-v2
+    record_id: SA-CORE-KIN-07-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ParallelReactions.final_product_yield
     reference: Laidler, Chemical Kinetics, 3rd ed. (1987), Chs. 1–2.
@@ -3080,7 +3080,7 @@ entries:
       final yield with its share of the total rate.
     caveats_en: []
   CORE-KIN-08:
-    record_id: SA-CORE-KIN-08-v2
+    record_id: SA-CORE-KIN-08-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReactionDiffusionMeasure.Flow.entropy_antitone
     reference: Evans, Partial Differential Equations, 2nd ed., Ch. 7.
@@ -3089,7 +3089,7 @@ entries:
       decay of relative entropy under the stated integrability hypotheses.
     caveats_en: []
   CORE-KIN-09:
-    record_id: SA-CORE-KIN-09-v2
+    record_id: SA-CORE-KIN-09-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReversibleInterface.dissipation_nonneg
     reference: de Groot and Mazur, Non-Equilibrium Thermodynamics.
@@ -3097,7 +3097,7 @@ entries:
       affinity have matching signs.
     caveats_en: []
   CORE-KIN-10:
-    record_id: SA-CORE-KIN-10-v3
+    record_id: SA-CORE-KIN-10-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.SensitivityControl.flux_control_connectivity
     reference: Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3.
@@ -3106,7 +3106,7 @@ entries:
       enzyme multipliers.
     caveats_en: []
   CORE-MAT-04:
-    record_id: SA-CORE-MAT-04-v3
+    record_id: SA-CORE-MAT-04-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
     reference: Callister and Rethwisch, Materials Science and Engineering, 9th ed. (2014), Ch. 5.
@@ -3114,7 +3114,7 @@ entries:
       with spatially varying diffusivity.
     caveats_en: []
   CORE-META-10:
-    record_id: SA-CORE-META-10-v2
+    record_id: SA-CORE-META-10-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.UnitSystems.molarThermalEnergyQuantity_value
     reference: Lean 4 Reference Manual and Mathlib4 positivity documentation.
@@ -3122,8 +3122,9 @@ entries:
       dimensioned expressions to scalar arithmetic.
     caveats_en:
     - Entry path Chemlib/Meta/ChemTacticsCore.lean is a newly added file (diff status A) split from main's Chemlib/Meta/ChemTactics.lean; the old path lost 133 lines via a refactor, but all 12 prior declarations are preserved in ChemTacticsCore.lean (7 Quantity theorems verbatim; tactic internals generalized/strengthened) and ChemTactics.lean now re-exports the core module, so no prior statement is lost or weakened.
+    - Relative to current main ChemTacticsCore.lean already exists; the branch change is the chemlib_units guard (isUnitEquality/containsReading) plus elab-based chemlib_simp_all retaining scalar solving.
   CORE-QUANT-05:
-    record_id: SA-CORE-QUANT-05-v2
+    record_id: SA-CORE-QUANT-05-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal
     reference: Löwdin, J. Chem. Phys. 18 (1950), 365–375.
@@ -3132,7 +3133,7 @@ entries:
       minimizing total squared displacement.
     caveats_en: []
   CORE-QUANT-06:
-    record_id: SA-CORE-QUANT-06-v2
+    record_id: SA-CORE-QUANT-06-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.Operators.GeneratorDomain.ehrenfest
     reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
@@ -3141,7 +3142,7 @@ entries:
       for a bounded observable.
     caveats_en: []
   CORE-QUANT-07:
-    record_id: SA-CORE-QUANT-07-v2
+    record_id: SA-CORE-QUANT-07-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.hellmann_feynman
     reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
@@ -3149,7 +3150,7 @@ entries:
       along a differentiable eigenbranch.
     caveats_en: []
   CORE-STATMECH-05:
-    record_id: SA-CORE-STATMECH-05-v2
+    record_id: SA-CORE-STATMECH-05-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.tendsto_density
     reference: Ruelle, Statistical Mechanics, Rigorous Results. Mathlib.Analysis.Subadditive.
@@ -3158,7 +3159,7 @@ entries:
       dimer gas supplies an explicit example.
     caveats_en: []
   CORE-STRUCT-05:
-    record_id: SA-CORE-STRUCT-05-v2
+    record_id: SA-CORE-STRUCT-05-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.CayleyPrufer.cayley_formula
     reference: Cayley, A theorem on trees, Quarterly Journal of Mathematics 23 (1889), 376–378.
@@ -3167,7 +3168,7 @@ entries:
     caveats_en:
     - Appended block adds `attribute [local instance] Classical.propDecidable`, scoped to the new noncomputable section only; no global instance, no simp-set change and no effect on pre-existing declarations.
   CORE-STRUCT-06:
-    record_id: SA-CORE-STRUCT-06-v2
+    record_id: SA-CORE-STRUCT-06-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.ConfigurationManifold.PES.critical_iff
     reference: Lee, Introduction to Smooth Manifolds. Mathlib.Geometry.Manifold.MFDeriv.
@@ -3175,7 +3176,7 @@ entries:
       a smooth change of coordinates.
     caveats_en: []
   CORE-STRUCT-07:
-    record_id: SA-CORE-STRUCT-07-v2
+    record_id: SA-CORE-STRUCT-07-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.MatchingPolynomial.matchingPoly_eq_charPoly_of_isAcyclic
     reference: Gutman, The acyclic polynomial of a graph, Publ. Inst. Math. 22 (1977), 63–69.
@@ -3183,7 +3184,7 @@ entries:
       polynomial.
     caveats_en: []
   CORE-STRUCT-08:
-    record_id: SA-CORE-STRUCT-08-v2
+    record_id: SA-CORE-STRUCT-08-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Structure.WienerIndex.star_le_tree_le_path
     reference: Wiener, J. Am. Chem. Soc. 69 (1947), 17–20.
@@ -3191,7 +3192,7 @@ entries:
       and the path.
     caveats_en: []
   CORE-SURF-04:
-    record_id: SA-CORE-SURF-04-v2
+    record_id: SA-CORE-SURF-04-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003),
@@ -3200,7 +3201,7 @@ entries:
       maximizing the rate with the other pressure fixed.
     caveats_en: []
   CORE-SURF-05:
-    record_id: SA-CORE-SURF-05-v2
+    record_id: SA-CORE-SURF-05-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem:
       Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
@@ -3209,7 +3210,7 @@ entries:
       ensemble rate as poison pressure increases.
     caveats_en: []
   CORE-THERMO-09:
-    record_id: SA-CORE-THERMO-09-v3
+    record_id: SA-CORE-THERMO-09-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).
@@ -3218,7 +3219,7 @@ entries:
       by the product rule.
     caveats_en: []
   CORE-THERMO-10:
-    record_id: SA-CORE-THERMO-10-v2
+    record_id: SA-CORE-THERMO-10-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014).
@@ -3226,7 +3227,7 @@ entries:
       unit compressibility.
     caveats_en: []
   CORE-ANALYT-02:
-    record_id: SA-CORE-ANALYT-02-v1
+    record_id: SA-CORE-ANALYT-02-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.AnalyticalChemistry.AnalyticalProcessSynthesis.recovered_le_feed
     reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 30. FormalChem
@@ -3236,7 +3237,7 @@ entries:
     - Reduced scalar analytical formulas (equilibrium conversion, extraction fraction, linear calibration, 3σ detection limit); matrix/interference and nonideal response are omitted.
     - Composes idealized equilibrium-conversion, extraction, calibration and transport models; each imported model's regime hypotheses remain in force.
   CORE-BIOCHEM-08:
-    record_id: SA-CORE-BIOCHEM-08-v1
+    record_id: SA-CORE-BIOCHEM-08-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis.cone_cycle_energy
     reference: Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems (1994). FormalChem
@@ -3246,7 +3247,7 @@ entries:
     - Reduced enzyme/thermodynamic models with explicit model assumptions (MWC saturation, proofreading odds, FBA/FluxCone hypotheses) inherited by the synthesis conclusions.
     - Results inherit finite-network, flux-cone, two-state/MWC, Hill and other specialized model assumptions; no general metabolic existence theorem is claimed.
   CORE-BRIDGE-04:
-    record_id: SA-CORE-BRIDGE-04-v1
+    record_id: SA-CORE-BRIDGE-04-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.HamiltonianSymmetryBridge.forbiddenDipole
     reference: Cotton, Chemical Applications of Group Theory.
@@ -3255,7 +3256,7 @@ entries:
     - Symmetry requires a supplied unitary action preserving the proper operator domain and intertwining the operator; dipole exclusion uses an explicit character-sum hypothesis.
     - Requires unitary domain-preserving symmetries and, for sector results, finite irreducible representations; dipole exclusion uses the stated character-sum condition.
   CORE-BRIDGE-05:
-    record_id: SA-CORE-BRIDGE-05-v1
+    record_id: SA-CORE-BRIDGE-05-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.PhaseCanonicalBridge.Corresponds.gibbs
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.
@@ -3264,7 +3265,7 @@ entries:
     - Corresponds imposes matching temperature, internal energy, entropy and heat capacity at fixed volume; the molar spectrum uses β=1/(RT) and a shared energy zero.
     - Corresponds imposes a common energy zero, molar beta = 1/(RT), entropy matching and fixed-volume response; it is not an automatic molecular-to-molar identification.
   CORE-COMPUT-01:
-    record_id: SA-CORE-COMPUT-01-v1
+    record_id: SA-CORE-COMPUT-01-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.ComputationalChemistry.ComputationalStructureSynthesis.fixed_node_bound
     reference: Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83. Szabo and Ostlund, Modern
@@ -3275,7 +3276,7 @@ entries:
     - Ground-energy bounds are conditional on calibrated trial-vector/ground-energy identities (fixed-node, CISD) and explicit assumptions for hybrid, torsion and embedding results.
     - Variational comparisons require calibrated Rayleigh/matrix ground-energy equalities and Hermitian or graph-model hypotheses; they are not uncorrelated ab initio error bounds.
   CORE-DYN-03:
-    record_id: SA-CORE-DYN-03-v1
+    record_id: SA-CORE-DYN-03-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.convergence
     reference: Evans, Partial Differential Equations, 2nd ed., Ch. 7.
@@ -3291,7 +3292,7 @@ entries:
     - Two-species linearized reaction–diffusion about a stable homogeneous state with q=k²; discrete Neumann eigenvalues are an external input and fastest-mode results concern continuous q.
     - Uses a two-species linearization with positive diagonal diffusion and a stable homogeneous Jacobian; discrete-domain instability additionally needs an allowed Neumann mode in the open band.
   CORE-ECHEM-03:
-    record_id: SA-CORE-ECHEM-03-v1
+    record_id: SA-CORE-ECHEM-03-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis.diskPower_lt
     reference: Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9. Bard and Faulkner, Electrochemical
@@ -3323,7 +3324,7 @@ entries:
     rationale: The pressure sign follows from positive temperature, volume and gas constant.
     caveats_en: []
   CORE-KIN-11:
-    record_id: SA-CORE-KIN-11-v1
+    record_id: SA-CORE-KIN-11-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.Autocatalysis.ratio_doubles
     reference: Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5.
@@ -3331,7 +3332,7 @@ entries:
     caveats_en:
     - Closed-system logistic autocatalysis with fixed total concentration and positive rate; doubling applies to the product/substrate ratio, not the product concentration itself.
   CORE-KIN-12:
-    record_id: SA-CORE-KIN-12-v1
+    record_id: SA-CORE-KIN-12-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReactionNetwork.stationary_probability
     reference: Anderson, Craciun and Kurtz, Product-form stationary distributions for deficiency zero chemical
@@ -3340,7 +3341,7 @@ entries:
     caveats_en:
     - Finite reaction network with stochastic mass-action propensities and a complex-balanced positive reference; stationarity is pointwise and does not assert explosion control or uniqueness of all CME solutions.
   CORE-KIN-13:
-    record_id: SA-CORE-KIN-13-v1
+    record_id: SA-CORE-KIN-13-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReactionNetwork.poisson_large_deviation
     reference: Anderson, Craciun, Gopalkrishnan and Wiuf, Lyapunov functions, stationary distributions, and non-equilibrium
@@ -3351,7 +3352,7 @@ entries:
     - The large-deviation limit is pointwise along floor-rounded densities as real volume→∞; it identifies the scalar rate function (equal to Horn–Jackson energy), not a full path-space LDP.
     - The local large-volume limit is restricted to strictly positive reference and observed concentrations; boundary rate-function behavior and a global sample-path LDP are outside scope.
   CORE-KIN-14:
-    record_id: SA-CORE-KIN-14-v1
+    record_id: SA-CORE-KIN-14-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReactionNetwork.deficiency_zero_with_witness
     reference: Feinberg, Foundations of Chemical Reaction Network Theory (2019).
@@ -3360,7 +3361,7 @@ entries:
     caveats_en:
     - Positive steady-state existence is supplied as a witness; the module proves balance, weak reversibility, dissipation and within-class uniqueness rather than the existence part of deficiency-zero theory.
   CORE-KIN-15:
-    record_id: SA-CORE-KIN-15-v1
+    record_id: SA-CORE-KIN-15-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReactionDynamicsSynthesis.vertexRelaxation
     reference: Evans, Partial Differential Equations, 2nd ed., Ch. 7. Prigogine and Lefever, J. Chem. Phys. 48
@@ -3378,7 +3379,7 @@ entries:
     caveats_en:
     - Finite networks with positive rates and positive states for relative entropy; no balanced-state existence or trajectory convergence follows from the class alone.
   CORE-KIN-17:
-    record_id: SA-CORE-KIN-17-v1
+    record_id: SA-CORE-KIN-17-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.ReactionNetworkSystem.unique_steady
     reference: Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.
@@ -3387,7 +3388,7 @@ entries:
     - Rated-network instances are exact; deficiency-zero uniqueness still consumes a positive steady witness, and channelStep holds channel flux fixed over a time step rather than integrating the nonlinear trajectory.
     - Uses positive fixed coherent-unit rates; unique_steady needs deficiency zero and a same-class steady witness, and channel steps use frozen flux.
   CORE-MAT-05:
-    record_id: SA-CORE-MAT-05-v1
+    record_id: SA-CORE-MAT-05-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis.phase_latent_heat
     reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction
@@ -3399,7 +3400,7 @@ entries:
     - Reduced solid-state, environmental and nuclear models (Grüneisen, Wulff, Clapeyron, radiative forcing, attenuation, Compton recoil) under their explicit model assumptions.
     - Specialized free-electron, Arrhenius, Clapeyron, surface, attenuation and scattering models retain their positive-parameter and interaction hypotheses.
   CORE-MAT-06:
-    record_id: SA-CORE-MAT-06-v1
+    record_id: SA-CORE-MAT-06-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.MaterialsAndSolidState.SommerfeldGas.electronicCapacity_linear
     reference: Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.
@@ -3408,14 +3409,14 @@ entries:
     caveats_en:
     - Three-dimensional free-electron Sommerfeld low-temperature asymptotics; electronicCapacity_linear is a limit as temperature tends to zero from above, not a global linear law.
   CORE-META-11:
-    record_id: SA-CORE-META-11-v1
+    record_id: SA-CORE-META-11-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.Stoichiometry.balanced_extent
     reference: Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2.
     rationale: A balanced reaction preserves every element total, including a signed charge row.
     caveats_en: []
   CORE-META-12:
-    record_id: SA-CORE-META-12-v1
+    record_id: SA-CORE-META-12-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.ThermoTactics.gibbs_helmholtz
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles
@@ -3423,7 +3424,7 @@ entries:
     rationale: Gibbs–Helmholtz at a nonzero temperature along a fixed-pressure path.
     caveats_en: []
   CORE-ORG-01:
-    record_id: SA-CORE-ORG-01-v1
+    record_id: SA-CORE-ORG-01-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.OrganicAndInorganic.PhysicalOrganicSynthesis.barrier_selectivity
     reference: Curtin, Rec. Chem. Prog. 12 (1951), 111-128; Seeman, Chem. Rev. 83 (1983), 83-134. Atkins and de
@@ -3433,7 +3434,7 @@ entries:
     - Physical-organic results are reduced algebraic/second-order orbital and kinetic models under their model assumptions (Curtin–Hammett, Hammett, KIE, Wade–Mingos).
     - Uses second-order perturbative orbital, Arrhenius/Eyring, Hammett, HSAB and idealized organometallic/cluster models; equal-prefactor and matched-profile conditions matter.
   CORE-POLYMER-02:
-    record_id: SA-CORE-POLYMER-02-v1
+    record_id: SA-CORE-POLYMER-02-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.PolymerAndSoftMatter.SoftMatterTransportSynthesis.osmotic_laplace
     reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII. de Gennes, Brochard-Wyart and Quere,
@@ -3443,14 +3444,14 @@ entries:
     - Osmotic–Laplace equality and pressure-ratio results require explicit solvent-balance and stationary-interface derivative hypotheses; the remaining results are reduced chain/transport models.
     - Assumes Gaussian/Flory chains, ideal osmotic response, a spherical Laplace interface and linear transport laws; the Rouse relation is a specialized model identity.
   CORE-QUANT-08:
-    record_id: SA-CORE-QUANT-08-v1
+    record_id: SA-CORE-QUANT-08-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.AdditionTheorem.exterior_expansion
     reference: Edmonds, Angular Momentum in Quantum Mechanics
     rationale: Harmonic expansion of an exterior multipole measured in any coherent unit system.
     caveats_en: []
   CORE-QUANT-09:
-    record_id: SA-CORE-QUANT-09-v1
+    record_id: SA-CORE-QUANT-09-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.ClebschGordan.action_conservation
     reference: Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3
@@ -3471,7 +3472,7 @@ entries:
     rationale: Orthogonality with the classical Laguerre weight.
     caveats_en: []
   CORE-QUANT-12:
-    record_id: SA-CORE-QUANT-12-v1
+    record_id: SA-CORE-QUANT-12-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystem.groundEnergy_le_eigen
     reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
@@ -3480,7 +3481,7 @@ entries:
     - lowerBound is a supplied class premise and groundEnergy need not be attained; variational, eigenvalue and transition statements are exact on the proper symmetric domain.
     - Only a lower quadratic-form bound is assumed; ground energy need not be attained, and symmetry alone does not supply essential self-adjointness or a complete spectral decomposition.
   CORE-QUANT-13:
-    record_id: SA-CORE-QUANT-13-v1
+    record_id: SA-CORE-QUANT-13-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.Operators.hydrogenFrequency
     reference: Griffiths and Schroeter, Introduction to Quantum Mechanics, 3rd ed., Ch. 4.
@@ -3489,14 +3490,14 @@ entries:
     - Diagonal/shell realizations model discrete spectra only; the hydrogen shell model has one coordinate per principal shell without l/spin multiplicities or continuum.
     - Oscillator and hydrogen shell models are diagonal realizations; hydrogen shellSystem keeps one coordinate per principal shell and omits angular multiplicities and continuum states.
   CORE-QUANT-14:
-    record_id: SA-CORE-QUANT-14-v1
+    record_id: SA-CORE-QUANT-14-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich
     reference: Kato, Perturbation Theory for Linear Operators, Ch. V.
     rationale: Kato–Rellich in the two-range formulation of self-adjointness.
     caveats_en: []
   CORE-QUANT-15:
-    record_id: SA-CORE-QUANT-15-v1
+    record_id: SA-CORE-QUANT-15-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.QuantumSpectroscopySynthesis.transitionPower
     reference: P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes and
@@ -3505,7 +3506,7 @@ entries:
     rationale: The radiated power is the photon energy times the transition rate.
     caveats_en: []
   CORE-SPEC-03:
-    record_id: SA-CORE-SPEC-03-v1
+    record_id: SA-CORE-SPEC-03-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection.laporte
     reference: Cotton, Chemical Applications of Group Theory.
@@ -3514,14 +3515,14 @@ entries:
     - SALC projector idempotence/orthogonality and block-diagonal/Laporte rules require finite-dimensional irreducible representations, invertible |G| and an invariant Hermitian inner product; spin–orbit spatial factorization is not modeled.
     - Finite-group irreducible character projectors require invertible group order; Hamiltonian blocking uses an invariant inner product, and the Laporte rule requires inversion symmetry and same-parity real orbitals.
   CORE-STATMECH-06:
-    record_id: SA-CORE-STATMECH-06-v1
+    record_id: SA-CORE-STATMECH-06-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.uniform_order
     reference: Friedli and Velenik, Statistical Mechanics of Lattice Systems, Chs. 2–3.
     rationale: The lower bound depends only on βJ, uniformly in the side length and marked site.
     caveats_en: []
   CORE-STATMECH-07:
-    record_id: SA-CORE-STATMECH-07-v1
+    record_id: SA-CORE-STATMECH-07-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.StatisticalMechanics.LatticeThermodynamicLimit.Potential.pressure_limit
     reference: 'Ruelle, Statistical Mechanics: Rigorous Results, Ch. 2.'
@@ -3530,7 +3531,7 @@ entries:
     - Thermodynamic limit is for a one-dimensional open lattice gas with finite-range bounded pair potential; only pressure convergence, monotonicity, convexity and unit-invariance are claimed, with no higher-dimensional or phase-transition result.
     - One-dimensional binary lattice gas with bounded finite-range pair interactions, open boundaries and positive inverse temperature; only grand-canonical pressure and grand-potential limits are treated.
   CORE-STATMECH-08:
-    record_id: SA-CORE-STATMECH-08-v1
+    record_id: SA-CORE-STATMECH-08-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.StatisticalMechanics.MeanFieldMagnetization.reducedCoupling_eq_temperatureRatio
     reference: R. K. Pathria and P. D. Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12
@@ -3538,7 +3539,7 @@ entries:
     caveats_en:
     - Mean-field Curie-Weiss control parameter; a positive Curie temperature requires positive exchange and nonzero coordination.
   CORE-STATMECH-09:
-    record_id: SA-CORE-STATMECH-09-v1
+    record_id: SA-CORE-STATMECH-09-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis.conditionedResponse
     reference: McQuarrie, Statistical Mechanics. Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch.
@@ -3548,7 +3549,7 @@ entries:
     - Phase–ensemble bridges require explicit Corresponds matching and model-specific fluctuation/shell hypotheses; grandNearCritical is an asymptotic statement for the imported lattice potential.
     - Results connect specialized canonical, two-level, mean-field, lattice and near-critical models only under explicit correspondence and monotonicity hypotheses; no general ensemble equivalence is inferred.
   CORE-STRUCT-09:
-    record_id: SA-CORE-STRUCT-09-v1
+    record_id: SA-CORE-STRUCT-09-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Structure.MatchingPolynomial.resonanceEnergy_forest
     reference: Gutman, The acyclic polynomial of a graph, Publ. Inst. Math. 22 (1977), 63–69.
@@ -3556,7 +3557,7 @@ entries:
       vanishes.
     caveats_en: []
   CORE-SURF-06:
-    record_id: SA-CORE-SURF-06-v1
+    record_id: SA-CORE-SURF-06-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis.diffusion_ramp
     reference: Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3. P. A. Redhead,
@@ -3566,7 +3567,7 @@ entries:
     - Catalysis results are conditional reduced isotherm/kinetic models (site blocking, Eley–Rideal, Langmuir–Hinshelwood, activated diffusion) under their imported positivity/model assumptions.
     - Ideal/competitive adsorption, ensemble site-blocking and Arrhenius surface-diffusion models with positive parameters; the results do not cover arbitrary nonideal catalyst kinetics.
   CORE-SURF-07:
-    record_id: SA-CORE-SURF-07-v1
+    record_id: SA-CORE-SURF-07-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.peakTemperature_unique
     reference: P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.
@@ -3583,7 +3584,7 @@ entries:
     - ThermodynamicPhase potentials, Legendre transforms and Cp≥Cv are assumed class fields; Gibbs–Helmholtz identities are algebraic consequences, not derived from first principles.
     - Molar homogeneous-phase data with positive pressure and volume and assumed local stability; coexistence is defined as equal temperature, pressure and every chemical potential on a shared carrier.
   CORE-THERMO-12:
-    record_id: SA-CORE-THERMO-12-v1
+    record_id: SA-CORE-THERMO-12-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.ThermodynamicPhase.latent_heat
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles
@@ -3593,7 +3594,7 @@ entries:
     - StablePhase constructs a ThermodynamicPhase by imposing Legendre relations; latent heat follows from coexistence at common temperature and equal molar Gibbs energy.
     - StablePhase reconstructs potentials from sample Gibbs energy, entropy and pressure work; EOS/chart agreement and latent-heat formulas require their explicit matching or coexistence hypotheses.
   CORE-THERMO-13:
-    record_id: SA-CORE-THERMO-13-v1
+    record_id: SA-CORE-THERMO-13-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis.cycleWorkComparison
     reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2. Lieb and Yngvason,
@@ -3603,107 +3604,177 @@ entries:
     - Synthesis combines reduced thermodynamic derivations under explicit Clausius/process/branch hypotheses; the van der Waals comparison is conditional on the supplied pressure values.
     - Conditional Caratheodory, smooth energy-chart, first-law cycle and reduced electrical-power models; no general second-law existence or differentiability result is supplied beyond the hypotheses.
   CORE-BRIDGE-06:
-    record_id: pending
+    record_id: SA-CORE-BRIDGE-06-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.NetworkRates.branch_ratio
     reference: Chemlib/Bridges/CrossDomainNetworkInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete `ReactionNetworkSystem` carriers for consecutive series, Brusselator (feed/sink
+      reservoirs), Lotka–Volterra (independent predation and recruitment channels), Langmuir–Hinshelwood
+      and Eley–Rideal networks; flux identities match the underlying domain fields under normalized site
+      balance and adsorption quasi-equilibrium.'
+    caveats_en:
+    - Ideal mass-action networks with strictly positive rate constants; LH and Eley-Rideal flux identities require site balance and adsorption quasi-equilibrium (documented).
+    - Brusselator feed and sink are external reservoirs; Lotka-Volterra keeps predation and recruitment rates independent.
+    - The Brusselator feed and sink are external reservoirs, and the Lotka–Volterra network includes a separate recruitment channel in addition to growth, predation and mortality.
+    - The LH/ER flux formulas require normalized site balances and their stated adsorption quasi-equilibrium; they are not unconditional transient kinetic reductions.
   CORE-BRIDGE-07:
-    record_id: pending
+    record_id: SA-CORE-BRIDGE-07-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.CanonicalIdealGasPhase.molar_conversion
     reference: Chemlib/Bridges/CrossDomainPhaseInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete `ThermodynamicPhase` carriers for canonical and grand-canonical ideal gases,
+      Flory–Huggins and osmotic-virial solutions at constant solvent-bath pressure, and a Sommerfeld
+      cold-curve Fermi phase; pressure and response identities match the EOS derivatives.'
+    caveats_en:
+    - Solution phases use one effective component on a per-mole-of-chains basis; the solvent bath contributes a constant pressure.
+    - Sommerfeld cold-curve phase neglects thermal pressure and sets cp = cv (Delta c = 0) while retaining the leading electronic heat capacity.
+    - The solution phases use one effective chain component and a fixed solvent bath; positive free-energy curvature or virial stability is an explicit branch hypothesis.
+    - 'The Sommerfeld phase is a cold-curve approximation: thermal pressure is neglected, electronic heat capacity is retained only to leading linear-T order, and the Cp−Cv increment is set to zero at that order.'
   CORE-BRIDGE-08:
-    record_id: pending
+    record_id: SA-CORE-BRIDGE-08-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.potential_difference
     reference: Chemlib/Bridges/DomainMixtureInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete `ChemicalMixture` carriers for Nernst redox, molal Debye–Hückel electrolyte,
+      Henry-law dilute solution, Raoult vapor–liquid equilibrium, acid–base buffer, Flory–Huggins polymer
+      lattice and dilute osmotic polymer; activities are relative to unit standards.'
+    caveats_en:
+    - Activities are mole-fraction, molality, fugacity-ratio, Henry/Raoult or lattice models under explicit positivity/dilute/interior hypotheses.
+    - Binary species indices follow the documented oxidant/reductant, acid/base or solvent/solute conventions; concentrations and molalities are relative to unit standards.
+    - Concentrations and molalities in activities are relative to unit standards; the redox, vapor–liquid, buffer and polymer identities inherit their model-specific equilibrium assumptions.
+    - The Debye–Hückel instance assumes positive ionic strength and uses the limiting-law single-ion activity coefficient, so concentrated-electrolyte behavior is outside its scope.
   CORE-BRIDGE-09:
-    record_id: pending
+    record_id: SA-CORE-BRIDGE-09-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Bridges.SpectralLines.combination
     reference: Chemlib/Bridges/SpectroscopyHamiltonianInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete `QuantumHamiltonianSystem` carriers for the rigid rotor, the rotating-frame
+      two-level Rabi system and finite symmetry-block Hamiltonians; ground energies, spectra, decoupling
+      of inequivalent irreps and Laporte selection are exact under the stated hypotheses.'
+    caveats_en:
+    - Rigid rotor has one coordinate per rotational quantum number without magnetic multiplicity; Rabi parameters are in units of reduced Planck action.
+    - Irrep decoupling assumes invertible Nat.card G in C (Maschke) and irreducibility; Laporte exclusion is stated for a central involution and invariant bilinear form.
+    - The rotor realization uses one coordinate per rotational quantum number and omits magnetic multiplicity.
+    - General spectral-line formulas use Rayleigh quotients of domain states; identification with eigenvalue gaps requires the separately supplied eigenstate hypotheses.
   CORE-DYN-05:
-    record_id: pending
+    record_id: SA-CORE-DYN-05-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Dynamics.NeumannPoincare.wirtinger
     reference: Chemlib/Dynamics/NeumannPoincare.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Sharp one-dimensional Neumann Wirtinger/Poincaré inequality for finite cosine expansions
+      on a closed interval, with the exact constant (π/L)² and the equality criterion that only the
+      constant and first cosine modes remain, together with cosine/sine orthogonality, gradient and
+      first-mode identities.'
+    caveats_en:
+    - The Wirtinger/Poincaré theorem applies to finite cosine expansions on a positive-length interval, not to an unrestricted Sobolev class.
   CORE-DYN-06:
-    record_id: pending
+    record_id: SA-CORE-DYN-06-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Dynamics.NeumannPoincareRD.Data.tendsto_distance
     reference: Chemlib/Dynamics/NeumannPoincareRD.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Forward-time Neumann reaction–diffusion flow on a normalized domain: balance, variance,
+      fluctuation-decay, global-decay and convergence theorems under an explicit weak spatial integration
+      rule; an explicit spatially heterogeneous two-species A ⇌ B solution satisfies the PDE pointwise,
+      the Neumann Green rule, an unconditional first-mode spatial gap and exponential convergence.'
+    caveats_en:
+    - General ForwardMultiFlow theorems are conditional on the structure's weak spatial integration (green) and evolution (equation) hypotheses on t >= 0.
+    - The explicit flow is the linear two-species detailed-balanced A <=> B model on the normalized interval; convergence rate is min(D (pi/L)^2, kf + kb) for that model.
+    - Generic decay theorems require forward regularity, probability normalization, a ForwardSpatialGap and the separate homogeneous reaction-gap hypothesis; only the explicit Data construction discharges these internally.
+    - Green tests are differentiable on positive concentrations and carry the stated integrability hypotheses; trajectory and positivity claims are for t≥0.
   CORE-KIN-19:
-    record_id: pending
+    record_id: SA-CORE-KIN-19-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.ReactionNetwork.deficiency_zero_theorem
     reference: Chemlib/Kinetics/DeficiencyZeroExistence.lean
-    rationale: ''
+    rationale: 'Birch''s theorem via a compact energy sublevel, a logarithmic boundary barrier and
+      stoichiometric orthogonality; `deficiency_zero_theorem` gives unconditional existence and
+      uniqueness of a positive complex-balanced equilibrium in every positive stoichiometric
+      compatibility class.'
     caveats_en: []
   CORE-KIN-18:
-    record_id: pending
+    record_id: SA-CORE-KIN-18-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.Kinetics.ReactionNetwork.exists_complexBalanced
     reference: Chemlib/Kinetics/DeficiencyZeroKernel.lean
-    rationale: ''
+    rationale: 'Directed spanning in-tree weights and the matrix-tree identity for the Laplacian kernel
+      via a label-preserving edge-swap bijection (handling self-loops and parallel reaction labels), the
+      deficiency-zero logarithmic lift, and existence of a complex-balanced state.'
     caveats_en: []
   CORE-KIN-20:
-    record_id: pending
+    record_id: SA-CORE-KIN-20-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Kinetics.PairedReversibleNetwork.steady
     reference: Chemlib/Kinetics/KineticsNetworkInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete `ReactionNetworkSystem` carriers for first-order decay, parallel branching,
+      Lindemann falloff, closed autocatalytic and paired reversible networks; flux identities match the
+      underlying kinetics modules under positive rate constants.'
+    caveats_en:
+    - Ideal mass-action networks with positive rate constants; Lindemann bath is conserved and the intermediate is not assumed at steady state.
+    - PairedReversibleNetwork steady-state equivalence requires a detailed-balanced reference state.
   CORE-QUANT-16:
-    record_id: pending
+    record_id: SA-CORE-QUANT-16-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.ground
     reference: Chemlib/QuantumChemistry/Operators/QuantumModelInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete `QuantumHamiltonianSystem` carriers for hydrogen shells, the harmonic
+      oscillator, Pauli–Zeeman two-level spin, the Fock operator, projected Ritz trial and degenerate
+      perturbation systems, with exact ground energies, spectra, eigenpairs and variational bounds.'
+    caveats_en:
+    - Pauli-Zeeman field components are in units absorbing the magnetic moment (documented).
+    - Fock, projected-trial and degenerate-perturbation instances require nonempty orbital spaces (Nonempty (Fin n) or Nonempty (Fin m)).
+    - Some finite-dimensional instances require nonempty index types; in particular the Fock instance requires Nonempty (Fin n), so the n=0, m>0 case is not inferred automatically.
+    - groundEnergy is a certified lower estimate without a general attainment assumption; exact ground-level formulas are proved only for the specific diagonal and two-level models.
   CORE-QUANT-17:
-    record_id: pending
+    record_id: SA-CORE-QUANT-17-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich_selfAdjoint
     reference: Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean
-    rationale: ''
+    rationale: 'Self-adjointness as equality of the Mathlib `LinearPMap.adjoint` domain with the original
+      domain, the von Neumann shift-surjectivity criterion, Kato–Rellich self-adjointness with exact
+      adjoint-domain identification, and the Kato–Rellich form lower bound via `CFC.sqrt` and Reid''s
+      inequality for the `PerturbedHamiltonian` instance.'
     caveats_en: []
   CORE-STATMECH-11:
-    record_id: pending
+    record_id: SA-CORE-STATMECH-11-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.IsingPhaseTransition.peierls_long_range_order
     reference: Chemlib/StatisticalMechanics/IsingPeierlsContours.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Rooted non-backtracking boundary walk on a finite square: cycle structure, injective
+      encoding into `Fin (n+4) × (Fin (n+4) → Fin 3)` with uniform layer count, and
+      `peierls_long_range_order` for every finite box `L` and site without any `Ensemble` hypothesis.'
+    caveats_en:
+    - Finite-volume plus-boundary Peierls bound under the sufficient threshold 3 exp(-2 beta J) < 1/4; no thermodynamic-limit or sharp critical-temperature claim.
   CORE-STATMECH-10:
-    record_id: pending
+    record_id: SA-CORE-STATMECH-10-v1
     derivation_depth: L3_first_principles
     primary_theorem: Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.dual_connected
     reference: Chemlib/StatisticalMechanics/IsingPeierlsGrid.lean
-    rationale: ''
+    rationale: 'Filled-minus-cluster geometry on a finite square grid with `Option (Site L)` exterior
+      vertices, mod-2 east-ray parity, cut injectivity, perimeter bounds, minimal cut,
+      Eulerian/dual-connectivity results and occupied-left orientation with corner balance.'
     caveats_en: []
   CORE-THERMO-14:
-    record_id: pending
+    record_id: SA-CORE-THERMO-14-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.VanDerWaalsStablePhase.kappa_pos
     reference: Chemlib/Thermodynamics/EOSPhaseInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete single-component `ChemicalMixture`/`ThermodynamicPhase` carriers for ideal gas,
+      Noble–Abel, van der Waals, second virial, Redlich–Kwong, Berthelot and Clapeyron ideal vapor;
+      pressure and isothermal compressibility match the EOS derivatives on the assumed stable branches.'
+    caveats_en:
+    - Pure phases are one mole at unit activity; Gibbs reference and entropy are point data and the caloric increment is supplied independently for nonideal gases.
+    - Nonideal instances require explicit mechanical stability branch hypotheses (outside the spinodal); cp = cv + Delta c with nonnegative measured increment.
+    - 'These are point-response phase models: Gibbs reference, entropy and nonideal caloric increments are supplied independently, without deriving a differentiable caloric EOS.'
+    - Positive pressure and mechanical stability are explicit for the nonideal branches; general spinodal or phase-equilibrium existence is not asserted.
   CORE-THERMO-15:
-    record_id: pending
+    record_id: SA-CORE-THERMO-15-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: Chemlib.Thermodynamics.IdealGasMixState.dalton
     reference: Chemlib/Thermodynamics/SolutionMixtureInstances.lean
-    rationale: ''
-    caveats_en: []
+    rationale: 'Concrete `ChemicalMixture` carriers for binary Margules solution, open reservoir mixture,
+      fugacity–activity mixture and ideal gas mixture; activity factorization, excess-energy
+      reconstruction, reservoir potential reconstruction and Dalton additivity.'
+    caveats_en:
+    - Activity models are restricted to binary symmetric Margules, reservoir-reference exponential, fugacity ratio and ideal-gas partial-pressure laws; no general nonideal excess model is claimed.
+    - The instances use positive amounts or concentrations and their respective ideal, Margules, reservoir detailed-balance or fugacity-quotient activity laws.
+    - The open-reservoir construction is restricted to the kinetic domain recorded by its physical field; no global potential model is inferred outside that domain.
