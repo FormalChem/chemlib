@@ -405,4 +405,14 @@ theorem vhDensity_pos (p : VHParams) (c : ℝ) (hc : 0 < c)
 
 end
 
+open Chemlib.Foundations
+
+/-- A positive transimpedance gives a positive output in the forward regime. -/
+theorem vhSteadyCurrent_voltage_pos {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) (p : VHParams) {c v : ℝ}
+    (h : p.ThermodynamicallyConsistent c) (hv : 0 < v) :
+    0 < LinearTransportLaw.J a (vhSteadyCurrent p c v) := by
+  rw [LinearTransportLaw.linear]
+  exact mul_pos ha (vhSteadyCurrent_pos_of_eta_pos p h hv)
+
 end Chemlib.Electrochemistry.TafelIdentifiability.VHModel

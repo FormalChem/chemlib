@@ -697,4 +697,13 @@ theorem interactingDensity_pos (p : FrumkinParams) (c : ℝ) (_hc : 0 < c)
 
 end
 
+open Chemlib.Foundations
+
+/-- A linear readout folds its gain into the EC chemical prefactor. -/
+theorem readout_frumkinEC {A : Type*} [LinearTransportLaw A] (a : A)
+    (p : FrumkinParams) (kc c v : ℝ) :
+    LinearTransportLaw.J a (frumkinECCurrent p kc c v) =
+      frumkinECCurrent p (LinearTransportLaw.L a * kc) c v := by
+  rw [LinearTransportLaw.linear, frumkinECCurrent, frumkinECCurrent, mul_assoc]
+
 end Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel

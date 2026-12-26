@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
@@ -442,5 +443,22 @@ theorem thermalVoltage_pos (hz : 0 < a.z) : 0 < thermalVoltage a :=
     (mul_pos hz a.toFaradayConstant.F_pos)
 
 end
+
+open Chemlib.Foundations
+
+/-- Small-signal charge response at the potential of zero charge. -/
+noncomputable instance : LinearTransportLaw Parameters where
+  L s := s.ε * kappa s
+  J s x := s.ε * kappa s * x
+  nonneg s := (mul_pos s.ε_pos (kappa_pos s)).le
+  linear _ _ := rfl
+
+
+/-- At every bias the differential capacitance dominates the linearized gain. -/
+theorem small_signal_bound (s : Parameters) (v : ℝ) :
+    LinearTransportLaw.L s ≤ differentialCapacitance s v := by
+  change s.ε * kappa s ≤ _
+  rw [← differentialCapacitance_zero]
+  exact differentialCapacitance_min s v
 
 end Chemlib.Electrochemistry.GouyChapman

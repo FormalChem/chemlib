@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.Flow
@@ -438,5 +439,14 @@ noncomputable def intermediateRate
 /-- The second component of the kinetic balance is the rate of intermediate buildup. -/
 theorem intermediateRate_balance (k l : Quantity Frequency) (z : State) :
     (intermediateRate k ⟨z 0⟩ l ⟨z 1⟩).value = balances k.value l.value z 1 := rfl
+
+open Chemlib.Foundations
+
+/-- A linear detector resolves formation and depletion contributions additively. -/
+theorem intermediate_readout {A : Type*} [LinearTransportLaw A] (a : A) (k l : ℝ) (z : State) :
+    LinearTransportLaw.J a (balances k l z 1) =
+      LinearTransportLaw.J a (k * z 0) - LinearTransportLaw.J a (l * z 1) := by
+  change LinearTransportLaw.J a (k * z 0 - l * z 1) = _
+  rw [sub_eq_add_neg, LinearTransportLaw.flux_add, LinearTransportLaw.flux_neg, sub_eq_add_neg]
 
 end Chemlib.ChemicalEngineering.ConsecutiveReactions

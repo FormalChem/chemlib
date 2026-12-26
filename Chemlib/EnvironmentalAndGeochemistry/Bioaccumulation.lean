@@ -4,6 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+public import Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct
+public import Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation
+public import Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
@@ -267,5 +271,42 @@ theorem concentrationFactor_in_units (u : UnitScale) (tissue water : Quantity Co
       (bioconcentration tissue water).value := by
   unfold concentrationFactor
   chemlib_simp_all
+
+open Chemlib.Foundations
+
+open ContaminantTransport DarcyFlow
+
+/-- Three site populations partition the steady burden of a common exposure. -/
+theorem steady_site_partition (s : SurfaceComplexation.Sites) {h : ℝ} (hh : 0 < h)
+    (ku ke c : ℝ) :
+    steadyState ku ke (SurfaceComplexation.alphaPlus s h * c) +
+      steadyState ku ke (SurfaceComplexation.alphaNeutral s h * c) +
+      steadyState ku ke (SurfaceComplexation.alphaMinus s h * c) = steadyState ku ke c := by
+  unfold steadyState
+  rw [← mul_add, ← mul_add, ← add_mul, ← add_mul, SurfaceComplexation.fractions_sum s hh, one_mul]
+
+/-- A linear uptake law commutes with mixing of two source concentrations. -/
+theorem uptake_mix {A : Type*} [LinearTransportLaw A] (a : A) (f x y : ℝ) :
+    LinearTransportLaw.J a (IsotopeMixing.mix f x y) =
+      IsotopeMixing.mix f (LinearTransportLaw.J a x) (LinearTransportLaw.J a y) := by
+  rw [IsotopeMixing.mix, IsotopeMixing.mix, LinearTransportLaw.flux_add,
+    LinearTransportLaw.flux_smul, LinearTransportLaw.flux_smul]
+
+/-- Retardation limits the steady burden for a source proportional to front speed. -/
+theorem retarded_burden_le {K l x y θ ρ kd ku ke c : ℝ}
+    (hk : 0 < K) (hl : 0 < l) (hxy : y < x) (ht : 0 < θ) (hr : 0 ≤ ρ)
+    (hd : 0 ≤ kd) (hu : 0 ≤ ku) (he : 0 < ke) (hc : 0 ≤ c) :
+    let v := seepageVelocity (columnDischarge K x y l) θ
+    steadyState ku ke (c * frontVelocity v (retardation θ ρ kd)) ≤ steadyState ku ke (c * v) := by
+  have hv := div_pos ((columnDischarge_pos_iff hk hl).mpr hxy) ht
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    (frontVelocity_bounds hv ht hr hd).2 hc) (div_nonneg hu he.le)
+
+/-- For a fixed counterion, a saturated 1:1 solution sets the steady exposure level. -/
+theorem saturated_burden {x y k : ℝ} (hx : 0 < x) (hy : 0 < y) (hk : 0 < k)
+    (hs : SolubilityProduct.saturationIndex (x * y) k = 0) (ku ke : ℝ) :
+    steadyState ku ke x = steadyState ku ke (k / y) := by
+  have h := (SolubilityProduct.saturationIndex_zero_iff (mul_pos hx hy) hk).mp hs
+  rw [← h, mul_div_cancel_right₀ _ hy.ne']
 
 end Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation

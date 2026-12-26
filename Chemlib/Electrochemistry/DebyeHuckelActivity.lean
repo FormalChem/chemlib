@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.UnitSystems
@@ -409,5 +410,14 @@ theorem monovalentStrength_pressure_pos (t : ThermalState) (hq : 0 < q.value) :
   exact mul_pos hq (molarThermalEnergyQuantity_pos t)
 
 end
+
+open Chemlib.Foundations
+
+/-- Ionic strength commutes with a common linear concentration response. -/
+theorem ionicStrength_response {A : Type*} [LinearTransportLaw A] (a : A)
+    {ι : Type*} [Fintype ι] (z c : ι → ℝ) :
+    ionicStrength z (fun i => LinearTransportLaw.J a (c i)) =
+      LinearTransportLaw.J a (ionicStrength z c) := by
+  simp only [LinearTransportLaw.linear, ionicStrength, mul_assoc, ← Finset.mul_sum, mul_div_assoc]
 
 end Chemlib.Electrochemistry.DebyeHuckelActivity

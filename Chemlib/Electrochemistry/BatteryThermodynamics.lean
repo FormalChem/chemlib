@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Electrochemistry.LiquidJunction
+public import Chemlib.Electrochemistry.DimensionalElectrochemistry
+public import Chemlib.Electrochemistry.TafelIdentifiability.Main
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -228,5 +231,25 @@ theorem downhill_voltage_pos {M S : Type*} [Fintype S] [ChemicalMixture M S]
     (q : Quantity MolarCharge) (hq : 0 < q.value) :
     0 < (cellVoltage ⟨ChemicalMixture.reactionAffinity m ν⟩ q).value :=
   cellVoltage_pos _ q ((ChemicalMixture.reactionAffinity_pos_iff m ν).2 hg) hq
+
+open TafelIdentifiability DimensionalElectrochemistry Chemlib.Foundations.Units
+
+/-- At the cell temperature, the two nominal slopes coincide and exceed RT ln(10)/F. -/
+theorem dual_thermal_reading (m : TafelIdentifiability.ModelAssumptions)
+    (t : Quantity (base .temperature)) (ht : 0 < t.value) :
+    let v := Real.log 10 • thermalVoltage t
+    (benchmarkSlope m .volmerRDSLow v).value = (benchmarkSlope m .heyrovskySat v).value ∧
+      v.value < (benchmarkSlope m .volmerRDSLow v).value :=
+  benchmark_dual_slopes m _ (mul_pos (Real.log_pos (by norm_num : (1 : ℝ) < 10))
+    (DimensionalElectrochemistry.thermalVoltage_pos t ht))
+
+/-- A spatially uniform electrolyte introduces no junction correction to the cell voltage. -/
+theorem uniform_cell_positive {ι : Type*} [Fintype ι] (m : LiquidJunction.ModelAssumptions ι)
+    (c : ι → ℝ) (a b : ℝ) (A : Quantity MolarEnergy) (q : Quantity MolarCharge)
+    (hA : 0 < A.value) (hq : 0 < q.value) :
+    0 < (BatteryThermodynamics.cellVoltage A q).value +
+      LiquidJunction.junction m (fun i _ => c i) a b := by
+  rw [LiquidJunction.junction_uniform, add_zero]
+  exact BatteryThermodynamics.cellVoltage_pos A q hA hq
 
 end Chemlib.Electrochemistry.BatteryThermodynamics

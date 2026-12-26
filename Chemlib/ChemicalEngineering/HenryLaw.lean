@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.Meta.SimpSets
@@ -452,5 +454,45 @@ theorem henryConstant_of_equilibrium {R T ref gas liq : ℝ} (p : Quantity Press
       (⟨henryConstant R T ref gas liq⟩ : Quantity Pressure) := by
   apply Quantity.ext
   exact (div_eq_iff ha.ne').mpr (pressure_eq_henry_mul_activity hR hT hr hp ha he)
+
+open Chemlib.Foundations
+
+/-- Dilute activity response at fixed temperature. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L s := henryConstant s.R s.T s.pRef s.gas s.liq
+  J s x := henryConstant s.R s.T s.pRef s.gas s.liq * x
+  nonneg s := (henryConstant_pos s.pRef_pos).le
+  linear _ _ := rfl
+
+
+/-- The equilibrium activity response gives the measured gas pressure. -/
+theorem pressure_response (s : ModelAssumptions) :
+    LinearTransportLaw.J s s.x = s.p := (modelAssumptions_bridge s).symm
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- One thermochemical kcal/mol in kJ/mol. -/
+theorem transfer_kcal :
+    toUnits kJPerMolScale kilocaloriePerMole =
+      4.184 := by
+  chemlib_convert
+
+/-- Strict bounds for one thermochemical kcal/mol in kJ/mol. -/
+theorem transfer_kcal_bounds :
+    toUnits kJPerMolScale kilocaloriePerMole ∈
+      Set.Ioo 4.18 4.19 := by
+  chemlib_interval
+
+/-- One kJ/mol in thermochemical kcal/mol. -/
+theorem transfer_kJ :
+    toUnits kcalPerMolScale kilojoulePerMole =
+      1 / 4.184 := by
+  chemlib_convert
+
+/-- Strict bounds for one kJ/mol in thermochemical kcal/mol. -/
+theorem transfer_kJ_bounds :
+    toUnits kcalPerMolScale kilojoulePerMole ∈
+      Set.Ioo 0.239 0.240 := by
+  chemlib_interval
 
 end Chemlib.ChemicalEngineering.HenryLaw

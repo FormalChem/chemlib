@@ -638,4 +638,16 @@ theorem pulsePower_value (Rohm : Quantity (ElectricPotential - base .current))
 
 end UnconstrainedObserver
 end
+open Chemlib.Foundations
+
+open TafelIdentifiability.Foundations Chemlib.Electrochemistry.TafelKinetics
+
+/-- For unrestricted kinetics, the voltage readout yields the original decade slope. -/
+theorem readout_decade_slope {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) {j : ℝ → ℝ} {d v : ℝ} (f : ℝ)
+    (hd : HasDerivAt j d v) (hp : 0 < j v) :
+    localTafelSlope f (fun x => LinearTransportLaw.J a (j x)) v =
+      tafelSlope (apparentAlpha f j v) f := by
+  rw [UnconstrainedObserver.localTafelSlope_eq_tafelSlope, apparentAlpha_readout a ha hd hp]
+
 end Chemlib.Electrochemistry.TafelIdentifiability

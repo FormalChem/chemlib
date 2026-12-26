@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.ChemicalSystemClass
@@ -459,5 +460,21 @@ theorem junctionVoltage_henderson {ι : Type*} [Fintype ι] (m : ModelAssumption
   chemlib_thermo
 
 end
+
+open Chemlib.Foundations
+
+/-- Species transport driven by a negative concentration gradient. -/
+noncomputable instance {ι : Type*} : LinearTransportLaw (ModelAssumptions ι × ι) where
+  L s := s.1.D s.2
+  J s x := s.1.D s.2 * x
+  nonneg s := (s.1.diff_pos s.2).le
+  linear _ _ := rfl
+
+
+/-- Charge-weighted species responses give the diffusion term of the junction. -/
+theorem diffusionSum_response {ι : Type*} [Fintype ι] (s : ModelAssumptions ι) (g : ι → ℝ) :
+    diffusionSum s g = ∑ i, s.z i * LinearTransportLaw.J (s, i) (g i) := by
+  unfold diffusionSum
+  exact Finset.sum_congr rfl fun i _ => mul_assoc _ _ _
 
 end Chemlib.Electrochemistry.LiquidJunction

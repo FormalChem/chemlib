@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateClass
@@ -317,5 +319,48 @@ theorem bubblePressure_in_units (u : UnitScale) (a b : Quantity Pressure) (x : �
     toUnits u (x • a + (1 - x) • b) = bubblePressure (toUnits u a) (toUnits u b) x := by
   rw [toUnits_add, toUnits_smul, toUnits_smul]
   rfl
+
+open Chemlib.Foundations
+
+/-- Raoult response of a selected component at fixed temperature. -/
+noncomputable instance {ι : Type*} [Fintype ι] :
+    LinearTransportLaw (ModelAssumptions ι × ι) where
+  L s := s.1.sat s.2
+  J s x := s.1.sat s.2 * x
+  nonneg s := (s.1.sat_pos s.2).le
+  linear _ _ := rfl
+
+
+/-- The liquid composition recovers the vapor partial pressure. -/
+theorem partialPressure_response {ι : Type*} [Fintype ι] (s : ModelAssumptions ι) (i : ι) :
+    LinearTransportLaw.J (s, i) (s.x i) = s.y i * s.P := by
+  change s.sat i * s.x i = _
+  rw [mul_comm, component_balance]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Standard atmosphere expressed in bar. -/
+theorem atmosphere_in_bar :
+    toUnits barScale standardAtmosphere =
+      1.01325 := by
+  chemlib_convert
+
+/-- Strict bounds for standard atmosphere expressed in bar. -/
+theorem atmosphere_in_bar_bounds :
+    toUnits barScale standardAtmosphere ∈
+      Set.Ioo 1.013 1.014 := by
+  chemlib_interval
+
+/-- Reference bar expressed in atmospheres. -/
+theorem bar_in_atmospheres :
+    toUnits atmScale barPressure =
+      1 / 1.01325 := by
+  chemlib_convert
+
+/-- Strict bounds for reference bar expressed in atmospheres. -/
+theorem bar_in_atmospheres_bounds :
+    toUnits atmScale barPressure ∈
+      Set.Ioo 0.9869 0.987 := by
+  chemlib_interval
 
 end Chemlib.ChemicalEngineering.BubbleDewPoint

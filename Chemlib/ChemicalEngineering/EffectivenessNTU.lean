@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
+public import Chemlib.ChemicalEngineering.FlashCalculation
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
@@ -337,5 +340,39 @@ theorem thermalEffectiveness_eq (a b c : Quantity (base .temperature)) :
     (thermalEffectiveness a b c).value = effectiveness a.value b.value c.value := by
   rw [thermalEffectiveness_value]
   rfl
+
+open Chemlib.Foundations
+
+/-- For a common positive log-mean drive, counterflow gives the larger scaled response. -/
+theorem counterflow_response {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) {x y n r : ℝ} (hx : 0 < x) (hy : 0 < y)
+    (hne : x ≠ y) (hn : 0 < n) (hr : 0 < r) (hle : r ≤ 1) :
+    parallel n r * LinearTransportLaw.J a (HeatExchangerLMTD.logMean x y) <
+      counter n r * LinearTransportLaw.J a (HeatExchangerLMTD.logMean x y) := by
+  rw [LinearTransportLaw.linear]
+  exact mul_lt_mul_of_pos_right (parallel_lt_counter hn hr hle)
+    (mul_pos ha (HeatExchangerLMTD.logMean_pos hx hy hne))
+
+/-- If available heat is scaled to the full vaporization duty, counterflow
+delivers more vapor than parallel flow at the same positive feed rate. -/
+theorem vaporization_comparison {n r : ℝ} (hn : 0 < n) (hr : 0 < r) (hle : r ≤ 1)
+    (feed : Quantity (base .amount - base .time)) (hf : 0 < feed.value) :
+    (FlashCalculation.vapourFlow ⟨parallel n r⟩ feed).value <
+      (FlashCalculation.vapourFlow ⟨counter n r⟩ feed).value := by
+  rw [FlashCalculation.vapourFlow_value, FlashCalculation.vapourFlow_value]
+  exact mul_lt_mul_of_pos_right (parallel_lt_counter hn hr hle) hf
+
+open Chemlib.Thermodynamics.PhaseCoexistence
+open Chemlib.EnvironmentalAndGeochemistry
+
+/-- For a positive coexistence slope, counterflow gives a larger linearized
+saturation-pressure rise at a common inlet temperature difference. -/
+theorem pressure_rise_comparison {ph : Phases} {P : ℝ → ℝ} {T n r d : ℝ}
+    (h : PhaseBoundaryClapeyron.ModelAssumptions ph P T)
+    (hj : 0 < jump molarEnthalpy ph (T, P T) * jump molarVolume ph (T, P T))
+    (hn : 0 < n) (hr : 0 < r) (hle : r ≤ 1) (hd : 0 < d) :
+    deriv P T * (parallel n r * d) < deriv P T * (counter n r * d) :=
+  mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right (parallel_lt_counter hn hr hle) hd)
+    ((PhaseBoundaryClapeyron.pressure_slope_pos_iff h).mpr hj)
 
 end Chemlib.ChemicalEngineering.EffectivenessNTU

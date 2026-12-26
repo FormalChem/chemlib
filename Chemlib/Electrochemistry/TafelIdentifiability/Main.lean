@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
@@ -749,5 +750,17 @@ theorem benchmark_dual_slopes (m : ModelAssumptions) (v : Quantity ElectricPoten
   chemlib_thermo
 
 end
+
+open Chemlib.Foundations
+
+/-- Simultaneous slope calibration and strict attenuation by mass transport. -/
+theorem calibrated_transport_bias {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) {j : ℝ → ℝ} {d l f v : ℝ}
+    (hd : HasDerivAt j d v) (hp : 0 < j v) (hl : 0 < l) (h : 0 < apparentAlpha f j v) :
+    localTafelSlope f (fun x => LinearTransportLaw.J a (j x)) v =
+      TafelKinetics.tafelSlope (apparentAlpha f j v) f ∧
+    apparentAlpha f (kouteckyLevichCurrent j l) v <
+      apparentAlpha f (fun x => LinearTransportLaw.J a (j x)) v :=
+  ⟨readout_decade_slope a ha f hd hp, AssumptionLedger.limited_below_readout a ha hd hp hl h⟩
 
 end Chemlib.Electrochemistry.TafelIdentifiability

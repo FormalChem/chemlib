@@ -445,4 +445,14 @@ theorem twoStateDensity_pos (p : TwoStateMultistepQEParams) (c : ℝ) (hc : 0 < 
 
 end
 
+open Chemlib.Foundations
+
+/-- A positive transimpedance gives a positive output in the forward regime. -/
+theorem twoStateMultistepCurrent_voltage_pos {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) (p : TwoStateMultistepQEParams) {c v : ℝ}
+    (hc : 0 < c) :
+    0 < LinearTransportLaw.J a (twoStateMultistepCurrent p c v) := by
+  rw [LinearTransportLaw.linear]
+  exact mul_pos ha (twoStateMultistepCurrent_pos p hc)
+
 end Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel

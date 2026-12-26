@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Electrochemistry.RotatingDisk
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -570,5 +571,24 @@ theorem negligible_in_units (u : UnitScale) (n ε : ℝ) (f : Quantity (-Electri
   simp only [NegligibleBackReaction, reverseBias_in_units, reverseBias_value]
 
 end
+
+open Chemlib.Foundations
+
+/-- The mass-transport bias persists when the kinetic reference is read through a gain. -/
+theorem limited_below_readout {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) {j : ℝ → ℝ} {d l f v : ℝ}
+    (hd : HasDerivAt j d v) (hp : 0 < j v) (hl : 0 < l) (h : 0 < apparentAlpha f j v) :
+    apparentAlpha f (kouteckyLevichCurrent j l) v <
+      apparentAlpha f (fun x => LinearTransportLaw.J a (j x)) v := by
+  rw [apparentAlpha_readout a ha hd hp]
+  exact (drop_noMassTransport_deflates_alpha hd hp hl h).1
+
+/-- In the rotating-disk experiment, the transport-limited current can be
+expressed directly in terms of the Levich slope and angular speed. -/
+theorem disk_attenuation {a D ν ω : ℝ} (ha : 0 < a) (hD : 0 < D) (hv : 0 < ν) (hw : 0 < ω)
+    (n F c : ℝ) (j : ℝ → ℝ) (v : ℝ) :
+    kouteckyLevichCurrent j (RotatingDisk.currentDensity a n F D ν ω c) v =
+      kouteckyLevichCurrent j (RotatingDisk.levichSlope a n F D ν c * Real.sqrt ω) v := by
+  rw [RotatingDisk.levich_plot ha hD hv hw]
 
 end Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger

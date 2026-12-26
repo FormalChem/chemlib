@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -238,5 +239,21 @@ theorem forcing_in_units (model : ModelAssumptions) (u : UnitScale)
     forcing model (toUnits u b) (toUnits u c) = forcing model b.value c.value := by
   rw [forcing_log_ratio model (toUnits_pos u hb) (toUnits_pos u hc),
     dimensionless_ratio_unit_invariant, forcing_log_ratio model hb hc]
+
+open Chemlib.Foundations
+
+/-- Band response to a logarithmic loading change. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L s := s.contrast / s.decay
+  J s x := s.contrast / s.decay * x
+  nonneg s := (div_pos s.contrast_pos s.decay_pos).le
+  linear _ _ := rfl
+
+
+/-- Forcing and the logarithmic loading change have matching signs. -/
+theorem forcing_passive (s : ModelAssumptions) {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
+    0 ≤ Real.log (c / b) * forcing s b c := by
+  rw [forcing_log_ratio s hb hc]
+  exact LinearTransportLaw.dissipation_nonneg s _
 
 end Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing

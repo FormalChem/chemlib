@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
 public import Chemlib.Kinetics.MassAction
@@ -236,5 +237,36 @@ theorem saturatedAnion_eq (ksp : Quantity (2 • Concentration)) (c : Quantity C
     (hc : 0 < c.value) :
     ionProduct 1 1 c.value (saturatedAnion ksp c).value = ksp.value := by
   rw [ionProduct_eq, pow_one, pow_one, saturatedAnion_value, mul_div_cancel₀ _ hc.ne']
+
+open Chemlib.Kinetics
+
+/-- A salt with positive stoichiometric coefficients and solubility product. -/
+structure Salt where
+  /-- Cation multiplicity. -/
+  m : ℕ
+  /-- Anion multiplicity. -/
+  n : ℕ
+  /-- Equilibrium ion product. -/
+  K : ℝ
+  model : ModelAssumptions m n K
+
+/-- Precipitation versus dissolution with unit forward kinetic prefactor. -/
+noncomputable instance : ReversibleInterface Salt (ℝ × ℝ) where
+  domain _ := {x | 0 < x.1 ∧ 0 < x.2}
+  fwd s x := ionProduct s.m s.n x.1 x.2
+  rev s _ := s.K
+  affinity s x := Real.log (ionProduct s.m s.n x.1 x.2 / s.K)
+  fwd_pos _ _ h := by
+    rw [ionProduct_eq]
+    exact mul_pos (pow_pos h.1 _) (pow_pos h.2 _)
+  rev_pos s _ _ := s.model.ksp_pos
+  ratio s _ h := by
+    rw [ionProduct_eq, Real.exp_log (div_pos (mul_pos (pow_pos h.1 _) (pow_pos h.2 _))
+      s.model.ksp_pos)]
+
+/-- Positive precipitation affinity is equivalent to supersaturation. -/
+theorem precipitation_affinity_pos (s : Salt) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    0 < ReversibleInterface.affinity s (a, b) ↔ s.K < ionProduct s.m s.n a b :=
+  (ReversibleInterface.netFlux_pos_iff s (a, b) (And.intro ha hb)).symm.trans sub_pos
 
 end Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct

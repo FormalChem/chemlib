@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.ChemicalEngineering.ConsecutiveReactions
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.StoichTactics
@@ -355,5 +357,18 @@ theorem conversion_in_units (u : UnitScale) (feed spent : Quantity (base .amount
     conversion (toUnits u feed) (toUnits u spent) = (flowConversion spent feed).value := by
   unfold conversion
   chemlib_simp_all
+
+open Chemlib.Foundations
+
+/-- With fixed feed the conversion readout preserves the order of consumption. -/
+theorem conversion_readout_mono {A : Type*} [LinearTransportLaw A] (a : A)
+    {feed x y : ℝ} (hf : 0 < feed) (h : x ≤ y) :
+    LinearTransportLaw.J a (conversion feed x) ≤ LinearTransportLaw.J a (conversion feed y) :=
+  LinearTransportLaw.flux_mono a (div_le_div_of_nonneg_right h hf.le)
+
+/-- At equal consecutive rates the best intermediate recovery on unit feed is 1/e. -/
+theorem equal_rate_recovery :
+    productYield 1 (ConsecutiveReactions.peakYield 1) = Real.exp (-1) := by
+  rw [productYield, div_one, ConsecutiveReactions.peakYield_equal]
 
 end Chemlib.ChemicalEngineering.ConversionSelectivity

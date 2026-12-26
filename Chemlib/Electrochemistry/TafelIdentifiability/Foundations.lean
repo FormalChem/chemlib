@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -400,5 +401,15 @@ theorem localSlope_calibration (f : Quantity (-ElectricPotential)) (j : ℝ → 
   chemlib_thermo
 
 end
+
+open Chemlib.Foundations
+
+/-- A positive linear current readout preserves the logarithmic transfer coefficient. -/
+theorem apparentAlpha_readout {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) {f η d : ℝ} {j : ℝ → ℝ}
+    (hd : HasDerivAt j d η) (hp : 0 < j η) :
+    apparentAlpha f (fun x => LinearTransportLaw.J a (j x)) η = apparentAlpha f j η := by
+  simp only [LinearTransportLaw.linear]
+  exact apparentAlpha_const_mul hd ha hp
 
 end Chemlib.Electrochemistry.TafelIdentifiability.Foundations

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -570,4 +572,46 @@ theorem twoElectronCellSI (E : Quantity ElectricPotential) (t : PositiveTemperat
     nernst_at_unit_quotient gasConstant_pos t.T_pos two_pos faradayConstant_pos⟩
 
 end
+open Chemlib.Foundations
+
+/-- Voltage drop per unit log quotient. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L s := nernstSlope s.R s.T s.n s.F
+  J s x := nernstSlope s.R s.T s.n s.F * x
+  nonneg s := (div_pos (mul_pos s.R_pos s.T_pos) (mul_pos s.n_pos s.F_pos)).le
+  linear _ _ := rfl
+
+
+/-- The potential shift opposes a positive log quotient. -/
+theorem quotient_passivity (s : ModelAssumptions) :
+    0 ≤ Real.log s.Q * (s.E0 - nernst s.E0 s.R s.T s.n s.F s.Q) := by
+  rw [nernst, sub_sub_cancel]
+  exact LinearTransportLaw.dissipation_nonneg s _
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar energy of a one-volt electron transfer in kJ/mol. -/
+theorem molar_electron_volt :
+    toUnits kJPerMolScale (avogadroConstant * electronVolt) =
+      96.4853321233100184 := by
+  chemlib_convert
+
+/-- Strict bounds for molar energy of a one-volt electron transfer in kJ/mol. -/
+theorem molar_electron_volt_bounds :
+    toUnits kJPerMolScale (avogadroConstant * electronVolt) ∈
+      Set.Ioo 96.485 96.486 := by
+  chemlib_interval
+
+/-- Energy per particle in eV for one kJ/mol. -/
+theorem particle_energy :
+    toUnits evScale (kilojoulePerMole / avogadroConstant) =
+      1 / 96.4853321233100184 := by
+  chemlib_convert
+
+/-- Strict bounds for energy per particle in eV for one kJ/mol. -/
+theorem particle_energy_bounds :
+    toUnits evScale (kilojoulePerMole / avogadroConstant) ∈
+      Set.Ioo 0.01036 0.01037 := by
+  chemlib_interval
+
 end Chemlib.Electrochemistry.NernstEquation

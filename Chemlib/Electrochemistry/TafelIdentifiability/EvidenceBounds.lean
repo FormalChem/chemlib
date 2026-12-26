@@ -396,4 +396,14 @@ theorem exclude_forward_of_fraction (b : Quantity ElectricPotential)
 
 end
 
+open Chemlib.Foundations
+
+/-- A positive linear readout preserves the irreversible EC exclusion threshold. -/
+theorem ec_readout_below_one {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) (p : ECParams) {c d v : ℝ} (hc : 0 < c)
+    (hd : HasDerivAt (ecIrrev2Current p c) d v) :
+    apparentAlpha p.f (fun x => LinearTransportLaw.J a (ecIrrev2Current p c x)) v < 1 := by
+  rw [apparentAlpha_readout a ha hd (ecIrrev2Current_pos p hc v)]
+  exact (ecIrrev2_alpha_strict_bounds p hc v).2
+
 end Chemlib.Electrochemistry.TafelIdentifiability.EvidenceBounds
