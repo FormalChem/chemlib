@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.MolecularSymmetryAction
 
 public import Chemlib.Structure.PointGroupRepresentation
@@ -278,3 +279,74 @@ theorem orbital_line {Q : Type*} {d : ℕ} [QuantumHamiltonianSystem Q (Wavefunc
   chemlib_units
 
 end Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open QuantumChemistry.Operators QuantumChemistry.Operators.QuantumHamiltonianSystem
+open SpectroscopyAndPhotochemistry
+open scoped InnerProductSpace
+
+/-- Finite unitary symmetry action commuting with a Hermitian Hamiltonian. -/
+structure SymmetryBlockHamiltonian (G : Type*) [Group G] [Fintype G] (n : ℕ) where
+  /-- Hamiltonian in an orthonormal orbital basis. -/
+  H : MatrixSystem n
+  /-- Orbital symmetry action. -/
+  ρ : Representation ℂ G (EuclideanSpace ℂ (Fin n))
+  /-- The action preserves transition inner products. -/
+  unitary : ∀ g x y, ⟪ρ g x, ρ g y⟫_ℂ = ⟪x, y⟫_ℂ
+  /-- Symmetries commute with the energy operator. -/
+  commute : ∀ g, H.matrix.toEuclideanLin * ρ g = ρ g * H.matrix.toEuclideanLin
+
+namespace SymmetryBlockHamiltonian
+
+open MolecularOrbitalSelection SelectionRules
+
+variable {G : Type*} [Group G] [Fintype G] {n : ℕ} [Nonempty (Fin n)]
+
+instance : QuantumHamiltonianSystem (SymmetryBlockHamiltonian G n)
+    (EuclideanSpace ℂ (Fin n)) := realizeSystem SymmetryBlockHamiltonian.H
+
+variable (q : SymmetryBlockHamiltonian G n)
+
+/-- The group acts within each energy eigenspace. -/
+theorem eigen (g : G) (x : (op q).domain) {a : ℂ} (h : (op q).op x = a • x.val) :
+    (op q).op ⟨q.ρ g x.val, Submodule.mem_top⟩ = a • q.ρ g x.val :=
+  eigen_of_commute q x (q.ρ g) (fun _ => Submodule.mem_top)
+    (fun z => LinearMap.congr_fun (q.commute g) z.val) h
+
+omit [Nonempty (Fin n)] in
+/-- Inequivalent irreducible symmetry blocks have zero Hamiltonian coupling. -/
+theorem decoupled {A B : Type*} [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
+    [AddCommGroup B] [Module ℂ B] [FiniteDimensional ℂ B]
+    (α : Representation ℂ G A) (β : Representation ℂ G B)
+    [Invertible (Nat.card G : ℂ)] [α.IsIrreducible] [β.IsIrreducible]
+    [IsEmpty (α.Equiv β)] {x y : EuclideanSpace ℂ (Fin n)}
+    (hx : x ∈ LinearMap.range (salc α q.ρ)) (hy : y ∈ LinearMap.range (salc β q.ρ)) :
+    ⟪x, q.H.matrix.toEuclideanLin y⟫_ℂ = 0 :=
+  hamiltonian_zero α β q.ρ q.unitary _ q.commute hx hy
+
+omit [Nonempty (Fin n)] in
+/-- Laporte exclusion for an odd dipole acting after the parity-preserving Hamiltonian. -/
+theorem laporte_zero (I : CentralInvolution G)
+    {B : EuclideanSpace ℂ (Fin n) →ₗ[ℂ] EuclideanSpace ℂ (Fin n) →ₗ[ℂ] ℂ}
+    (hb : IsInvariantBilin q.ρ B) {T : Module.End ℂ (EuclideanSpace ℂ (Fin n))}
+    (ht : IsOddOp I q.ρ T) {x y : EuclideanSpace ℂ (Fin n)}
+    (h : (IsEvenState I q.ρ x ∧ IsEvenState I q.ρ y) ∨
+      (IsOddState I q.ρ x ∧ IsOddState I q.ρ y)) :
+    B x (T (q.H.matrix.toEuclideanLin y)) = 0 := by
+  have he : IsEvenOp I q.ρ q.H.matrix.toEuclideanLin :=
+    fun z => LinearMap.congr_fun (q.commute I.inv).symm z
+  have flip := oddOp_flips_parity I q.ρ ht (q.H.matrix.toEuclideanLin y)
+  rcases h with h | h
+  · exact invariantBilin_even_odd_eq_zero I q.ρ hb h.1
+      (flip.1 (evenOp_maps_even I q.ρ he h.2))
+  · exact invariantBilin_odd_even_eq_zero I q.ρ hb h.1
+      (flip.2 (evenOp_maps_odd I q.ρ he h.2))
+
+end SymmetryBlockHamiltonian
+
+end Chemlib.Bridges
+
+end

@@ -1,4 +1,7 @@
 module
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Meta.StoichTactics
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Dynamics.Flow
 public import Chemlib.Kinetics.DetailedBalance
@@ -434,3 +437,60 @@ end
 
 set_option linter.hashCommand false in
 #lint only docBlame
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+namespace ReactionNetworkSystem
+
+variable {N S : Type*} [Fintype S] [DecidableEq S]
+
+/-- The integer stoichiometric matrix acts on the channel flux vector. -/
+theorem stoich_change [ReactionNetworkSystem N S] (n : N) (x : S → ℝ) :
+    StoichiometricSystem.change (StoichiometricSystem.KineticStoich.mk (toNetwork n))
+      (massActionFlux n x) = netFlux n x :=
+  StoichiometricSystem.change_massAction (toNetwork n) (rateConst n) x
+
+/-- A conserved weight annihilates production at every concentration. -/
+theorem conserved_weight [ReactionNetworkSystem N S] (n : N) (x w : S → ℝ)
+    (hw : w ∈ Stoichiometry.conservationSubspace
+      (Stoichiometry.castReal (StoichiometryBridge.netStoichMatrix (toNetwork n)))) :
+    dotProduct w (netFlux n x) = 0 := by
+  have hm := netFlux_mem n x
+  rw [← StoichiometryBridge.stoichSubspace_netStoichMatrix_eq] at hm
+  chemlib_stoich
+
+/-- Global forward solutions use the same vector field in both presentations. -/
+theorem solution_iff [ReactionNetworkSystem N S] (n : N) (x₀ : S → ℝ) (x : ℝ → S → ℝ) :
+    Dynamics.IsGlobalForwardSolution (netFlux n) x₀ x ↔
+      Dynamics.IsGlobalForwardSolution ((toNetwork n).massActionVF (rateConst n)) x₀ x :=
+  Iff.rfl
+
+/-- The deficiency criterion expressed using the family's complex count. -/
+theorem zero_iff_count [ReactionNetworkSystem N S] (n : N) :
+    (toNetwork n).deficiency = 0 ↔
+      Module.finrank ℝ (toNetwork n).stoichSubspace + (toNetwork n).numLinkageClasses =
+        complexCount n := by
+  rw [ReactionNetwork.deficiency_zero_iff_count, Fintype.card_fin]
+
+/-- A positive steady witness at deficiency zero forces weak reversibility. -/
+theorem weaklyReversible_of_steady [ReactionNetworkSystem N S] (n : N) {x : S → ℝ}
+    (hd : (toNetwork n).deficiency = 0) (hp : IsPos x) (hz : netFlux n x = 0) :
+    (toNetwork n).IsWeaklyReversible :=
+  ((toNetwork n).deficiency_zero_with_witness (positiveRates n) hd ⟨hp, hz⟩).1
+
+/-- Positive steady states are unique within a compatibility class at deficiency zero. -/
+theorem unique_steady [ReactionNetworkSystem N S] (n : N) {x y : S → ℝ}
+    (hd : (toNetwork n).deficiency = 0) (hp : IsPos x) (hx : netFlux n x = 0)
+    (hy : (toNetwork n).PosCompatClass x y) (hz : netFlux n y = 0) : y = x :=
+  ((toNetwork n).deficiency_zero_with_witness (positiveRates n) hd
+    ⟨hp, hx⟩).2.2 y hy ⟨hy.1, hz⟩
+
+end ReactionNetworkSystem
+
+end Chemlib.Kinetics
+
+end

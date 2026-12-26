@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check Chemlib sources, registered theorems and semantic audit anchors."""
 import argparse
+import gzip
 import os
 from pathlib import Path
 import re
@@ -396,7 +397,10 @@ def hygiene():
                 f"invalid public file: {path}")
         try:
             data = path.read_bytes()
-        except OSError as exc:
+            if path == Path("catalog/type_index.json.gz"):
+                # Apply the same redaction, UTF-8 and reference checks to the index.
+                data = gzip.decompress(data)
+        except (OSError, EOFError) as exc:
             raise ValueError(f"cannot read public file {path}: {exc}") from exc
         for rule, pattern in REDACTIONS.items():
             require(not re.search(pattern, data), f"{rule}: {path}")

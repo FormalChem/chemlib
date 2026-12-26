@@ -707,7 +707,7 @@ structure LinearBatch where
   cyclized : ℕ → ℝ
   law : ModelAssumptions p reacted cyclized
 
-/-- Mass amplification at fixed conversion in a balanced linear batch. -/
+/-- Mass amplification at fixed conversion in balanced linear polymerization. -/
 noncomputable instance : LinearTransportLaw LinearBatch where
   L m := carothersDPn m.p
   J m x := (carothersDPn m.p) * x

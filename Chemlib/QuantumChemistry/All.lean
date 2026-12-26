@@ -21,6 +21,7 @@ public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 public import Chemlib.QuantumChemistry.KramersDegeneracy
 public import Chemlib.QuantumChemistry.LaguerrePoly
 public import Chemlib.QuantumChemistry.LowdinOrthogonalization
+public import Chemlib.QuantumChemistry.MolecularPointGroupL2
 public import Chemlib.QuantumChemistry.MolecularSymmetryAction
 public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
 public import Chemlib.QuantumChemistry.Operators.CoulombHardy
@@ -29,6 +30,7 @@ public import Chemlib.QuantumChemistry.Operators.FreeLaplacianL2
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.Operators.HamiltonianFamily
 public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
 public import Chemlib.QuantumChemistry.Operators.QuantumModelInstances
 public import Chemlib.QuantumChemistry.Operators.Rayleigh

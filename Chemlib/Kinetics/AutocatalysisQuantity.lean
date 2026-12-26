@@ -1,4 +1,5 @@
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Kinetics.Autocatalysis
 public import Chemlib.Foundations.QuantityBridge
@@ -136,5 +137,51 @@ theorem batch_velocity (m : ModelAssumptions) (τ t : Quantity (base .time)) :
   rfl
 
 end Chemlib.Kinetics.Autocatalysis
+
+end
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open ReactionNetworkSystem
+
+/-- Closed batch reaction A + B → 2B. -/
+structure AutocatalyticNetwork where
+  /-- Autocatalytic reaction parameters. -/
+  m : Autocatalysis.ModelAssumptions
+
+instance AutocatalyticNetwork.system :
+    ReactionNetworkSystem AutocatalyticNetwork (Fin 2) where
+  complexCount _ := 2
+  reactionCount _ := 1
+  toNetwork _ :=
+    { complexVec := ![![1, 1],
+        ![0, 2]]
+      source := ![0]
+      target := ![1] }
+  rateConst n := ![n.m.rate]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.m.rate_pos
+
+/-- The closed-system flux conserves the sum of the two concentrations. -/
+theorem AutocatalyticNetwork.flux (n : AutocatalyticNetwork) (x : Fin 2 → ℝ) :
+    netFlux n x = ![-n.m.rate * x 0 * x 1, n.m.rate * x 1 * x 0] := by
+  rw [netFlux_eq_sum]
+  funext i
+  fin_cases i <;>
+    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+      Fin.prod_univ_succ, ReactionNetwork.rxnVec] <;> ring
+
+open Autocatalysis in
+/-- The logistic product trajectory has exactly the network production rate. -/
+theorem AutocatalyticNetwork.solution (n : AutocatalyticNetwork) (τ t : ℝ) :
+    HasDerivAt (product n.m τ)
+      (netFlux n ![n.m.total - product n.m τ t, product n.m τ t] 1) t := by
+  rw [n.flux]
+  exact product_hasDerivAt n.m τ t
+
+end Chemlib.Kinetics
 
 end

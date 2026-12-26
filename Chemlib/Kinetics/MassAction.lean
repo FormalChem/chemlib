@@ -246,3 +246,52 @@ theorem equilibrium_of_balance {M S : Type*} [Fintype S] [DecidableEq S]
   ⟨h.1, (netFlux_eq_massActionVF m x).symm.trans (steady_of_complexBalanced m h)⟩
 
 end Chemlib.Kinetics.ReactionNetworkSystem
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+/-- A network with fixed label counts and strictly positive rate coefficients. -/
+structure RatedNetwork (S : Type*) [Fintype S] [DecidableEq S] (c r : ℕ) where
+  /-- Complexes and reaction endpoints. -/
+  network : ReactionNetwork S (Fin c) (Fin r)
+  /-- Rate coefficient of each channel. -/
+  rates : Rates (Fin r)
+  /-- Every channel is active in the positive orthant. -/
+  positive : PosRates rates
+
+instance ratedSystem {S : Type*} [Fintype S] [DecidableEq S] {c r : ℕ} :
+    ReactionNetworkSystem (RatedNetwork S c r) S where
+  complexCount _ := c
+  reactionCount _ := r
+  toNetwork := RatedNetwork.network
+  rateConst := RatedNetwork.rates
+  rateConst_pos := RatedNetwork.positive
+
+namespace ReactionNetworkSystem
+
+variable {N S : Type*} [Fintype S] [DecidableEq S]
+
+/-- The positivity field provides the mass-action positivity predicate. -/
+theorem positiveRates [ReactionNetworkSystem N S] (n : N) :
+    PosRates (rateConst n) := rateConst_pos n
+
+/-- Channel flux is the rate coefficient times the upstream source monomial. -/
+theorem flux_monomial [ReactionNetworkSystem N S] (n : N) (x : S → ℝ)
+    (r : Fin (reactionCount n)) :
+    massActionFlux n x r =
+      rateConst n r * monomial ((toNetwork n).complexVec ((toNetwork n).source r)) x := rfl
+
+/-- Species velocity agrees with the Laplacian formulation. -/
+theorem netFlux_massAction [ReactionNetworkSystem N S] (n : N) (x : S → ℝ) :
+    netFlux n x = (toNetwork n).massActionVF (rateConst n) x := rfl
+
+/-- Incidence balance is equivalent to vanishing of the complex Laplacian. -/
+theorem balanced_iff [ReactionNetworkSystem N S] (n : N) (x : S → ℝ) :
+    IsComplexBalanced n x ↔ (toNetwork n).IsComplexBalanced (rateConst n) x := Iff.rfl
+
+end ReactionNetworkSystem
+
+end Chemlib.Kinetics
+
+end

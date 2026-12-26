@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -263,3 +264,68 @@ theorem collisionRate_pos (k : Quantity AdsorptionRateConst) (K : Quantity Inver
 end
 
 end Chemlib.SurfaceAndCatalysis.EleyRideal
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Kinetics Kinetics.ReactionNetworkSystem SurfaceAndCatalysis
+
+/-- A, B, vacancy, A*. Incoming B reacts directly with adsorbed A. -/
+structure EleyRidealNetwork where
+  /-- Adsorption coefficient of A. -/
+  a : ℝ
+  /-- Desorption coefficient of A. -/
+  d : ℝ
+  /-- Reaction coefficient. -/
+  k : ℝ
+  /-- Positive adsorption. -/
+  ha : 0 < a
+  /-- Positive desorption. -/
+  hd : 0 < d
+  /-- Positive reaction. -/
+  hk : 0 < k
+
+instance EleyRidealNetwork.system :
+    ReactionNetworkSystem EleyRidealNetwork (Fin 4) where
+  complexCount _ := 4
+  reactionCount _ := 3
+  toNetwork _ :=
+    { complexVec := ![![1, 0, 1, 0],
+        ![0, 0, 0, 1],
+        ![0, 1, 0, 1],
+        ![0, 0, 1, 0]]
+      source := ![0, 1, 2]
+      target := ![1, 0, 3] }
+  rateConst n := ![n.a, n.d, n.k]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.ha
+    · exact n.hd
+    · exact n.hk
+
+namespace EleyRidealNetwork
+
+variable (n : EleyRidealNetwork) (x : Fin 4 → ℝ)
+
+/-- Adsorption quasi-equilibrium excludes the gas-surface reaction channel. -/
+def adsorptionEquilibrium : Prop := massActionFlux n x 0 = massActionFlux n x 1
+
+/-- The gas-surface channel is first order in gas B at adsorption quasi-equilibrium. -/
+theorem flux (hs : x 3 + x 2 = 1) (h : n.adsorptionEquilibrium x) :
+    massActionFlux n x 2 = EleyRideal.rate n.k (n.a / n.d) (x 0) (x 1) := by
+  simp only [adsorptionEquilibrium, massActionFlux, rateConst, Fin.isValue,
+    Matrix.cons_val_zero, toNetwork, Matrix.cons_val', Matrix.cons_val_fin_one,
+    Fin.prod_univ_succ, pow_one, Matrix.cons_val_succ, Fin.succ_zero_eq_one, pow_zero,
+    Fin.succ_one_eq_two, Fin.reduceSucc, Finset.univ_unique, Fin.default_eq_zero,
+    Finset.prod_const_one, mul_one, one_mul, ← mul_assoc, Matrix.cons_val_one,
+    Matrix.cons_val, Finset.prod_singleton] at h ⊢
+  rw [LangmuirIsotherm.coverage_eq_of_site_balance n.hd.ne' hs h]
+  unfold EleyRideal.rate LangmuirIsotherm.langmuirK
+  ring
+
+end EleyRidealNetwork
+
+end Chemlib.Bridges
+
+end

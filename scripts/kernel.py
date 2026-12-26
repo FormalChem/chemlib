@@ -351,7 +351,7 @@ run_cmd do
 def export_type_index(out_path):
     """Index every library module, including modules not yet in a barrel.
 
-    The repository checks UTF-8 files only. Use a .gz target for distribution.
+    Distribute compressed UTF-8 JSON. The repository checks the decoded payload.
     """
     import gzip
 
@@ -389,8 +389,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--type-index", action="store_true", required=True,
-                        help="generate catalog/type_index.json after building Chemlib")
+                        help="generate catalog/type_index.json.gz after building Chemlib")
     parser.parse_args()
     start = time.monotonic()
-    export_type_index("catalog/type_index.json")
+    export_type_index("catalog/type_index.json.gz")
     print(f"Elapsed: {time.monotonic() - start:.3f}s")

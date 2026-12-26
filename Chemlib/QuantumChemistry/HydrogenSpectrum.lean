@@ -1,4 +1,5 @@
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.LaguerrePoly
@@ -434,3 +435,79 @@ set_option linter.hashCommand false in
 #lint only docBlame
 
 end Chemlib.QuantumChemistry.Hydrogen
+
+noncomputable section
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
+open scoped InnerProductSpace
+open QuantumHamiltonianSystem
+
+namespace Diagonal
+
+/-- One coordinate per principal shell, without multiplicities or continuum states. -/
+def shellLevels (A : Hydrogen.Atom) (k : ℕ) : ℝ := A.E (k + 1)
+
+/-- The first physical shell minimizes the discrete spectrum. -/
+theorem firstShell (A : Hydrogen.Atom) (k : ℕ) : shellLevels A 0 ≤ shellLevels A k := by
+  cases k with
+  | zero => exact le_rfl
+  | succ k => exact (A.increasing (n := 1) (m := k + 2) one_pos (by omega)).le
+
+/-- The hydrogenic bound-state energies realized on the shell index space. -/
+def shellSystem (A : Hydrogen.Atom) : SemiboundedObservable Space where
+  observable := observable (shellLevels A)
+  bound := A.E 1
+  bounded := lower_bound (firstShell A)
+
+/-- The ground energy of the shell model is the first hydrogen level. -/
+@[chemlib_simp] theorem shellGround (A : Hydrogen.Atom) :
+    (⟨groundEnergy (shellSystem A)⟩ : Quantity Energy) = A.level 1 :=
+  Quantity.ext (groundEnergyInf_eq 0 (firstShell A))
+
+/-- The diagonal generator realizes the discrete hydrogenic system. -/
+theorem shellGenerator (A : Hydrogen.Atom) :
+    (generator (shellLevels A)).ham = op (shellSystem A) := rfl
+
+end Diagonal
+
+instance : QuantumHamiltonianSystem Hydrogen.Atom Diagonal.Space :=
+  realizeSystem Diagonal.shellSystem
+
+/-- Shell zero in the diagonal basis corresponds to principal number one. -/
+theorem hydrogenGround (a : Hydrogen.Atom) : groundEnergy a = a.E 1 :=
+  Diagonal.groundEnergyInf_eq 0 (Diagonal.firstShell a)
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {Q : Type*} [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
+
+variable (A : Hydrogen.Atom) (n m : ℕ) (hx : x.val ≠ 0) (hy : y.val ≠ 0)
+  (hn : (op q).op x = (A.E n : ℂ) • x.val) (hm : (op q).op y = (A.E m : ℂ) • y.val)
+
+include hx hy hn hm in
+/-- A realization of two hydrogen levels gives the oriented photon energy. -/
+theorem hydrogenGap : transitionEnergy q x y = (A.photon n m : Quantity Energy) :=
+  transitionEnergy_of_eigen q x y hx hy hn hm
+
+include hx hy hn hm in
+/-- The same realization identifies the Balmer frequency without any unit convention. -/
+theorem hydrogenFrequency (p : PlanckConstant) :
+    bohrFrequency q x y p = (A.frequency p n m : Quantity Frequency) := by
+  rw [bohrFrequency, hydrogenGap q x y A n m hx hy hn hm]
+  rfl
+
+/-- Every pair of positive principal levels gives a witnessed line in the shell model. -/
+theorem shellTransition (atom : Hydrogen.Atom) (i j : ℕ) (p : PlanckConstant) :
+    ∃ v w : (op (Diagonal.shellSystem atom)).domain, ‖v.val‖ = 1 ∧ ‖w.val‖ = 1 ∧
+      bohrFrequency (Diagonal.shellSystem atom) v w p =
+        (atom.frequency p (i + 1) (j + 1) : Quantity Frequency) := by
+  obtain ⟨v, hv, ev⟩ := Diagonal.level (Diagonal.shellLevels atom) i
+  obtain ⟨w, hw, ew⟩ := Diagonal.level (Diagonal.shellLevels atom) j
+  exact ⟨v, w, hv, hw, hydrogenFrequency (Diagonal.shellSystem atom) v w atom (i + 1) (j + 1)
+    (norm_ne_zero_iff.mp (hv.trans_ne one_ne_zero))
+    (norm_ne_zero_iff.mp (hw.trans_ne one_ne_zero)) ev ew p⟩
+
+end Chemlib.QuantumChemistry.Operators
+
+end

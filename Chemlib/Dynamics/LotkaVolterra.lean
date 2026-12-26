@@ -1,4 +1,5 @@
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Foundations.ChemicalSystemClass
 
@@ -754,3 +755,43 @@ theorem preyRatio_le_component {M S : Type*} [Fintype S] [ChemicalMixture M S]
     (mul_le_of_le_one_left hc.le (moleFraction_le_one m j))
 
 end Chemlib.Dynamics.LotkaVolterra
+
+noncomputable section
+namespace Chemlib.Bridges
+open Kinetics Kinetics.ReactionNetworkSystem Dynamics
+
+/-- Separate predation and recruitment channels allow independent rates. -/
+structure LotkaVolterraNetwork where
+  /-- Growth, loss, mortality and recruitment. -/
+  p : LotkaVolterra.Rates
+
+instance LotkaVolterraNetwork.system :
+    ReactionNetworkSystem LotkaVolterraNetwork (Fin 2) where
+  complexCount _ := 6
+  reactionCount _ := 4
+  toNetwork _ :=
+    { complexVec := ![![1, 0], ![2, 0], ![1, 1], ![0, 1], ![1, 2], ![0, 0]]
+      source := ![0, 2, 2, 3]
+      target := ![1, 3, 4, 5] }
+  rateConst n := ![n.p.α, n.p.β, n.p.δ, n.p.γ]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.p.hα
+    · exact n.p.hβ
+    · exact n.p.hδ
+    · exact n.p.hγ
+
+/-- Coordinate conversion to the predator-prey plane. -/
+theorem LotkaVolterraNetwork.flux (n : LotkaVolterraNetwork) (x : Fin 2 → ℝ) :
+    netFlux n x = ![(LotkaVolterra.field n.p (x 0, x 1)).1,
+      (LotkaVolterra.field n.p (x 0, x 1)).2] := by
+  rw [netFlux_eq_sum]
+  funext i
+  fin_cases i <;>
+    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+      Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
+      LotkaVolterra.field] <;> ring
+
+end Chemlib.Bridges
+
+end

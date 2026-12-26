@@ -591,4 +591,11 @@ theorem disk_attenuation {a D ν ω : ℝ} (ha : 0 < a) (hD : 0 < D) (hv : 0 < �
       kouteckyLevichCurrent j (RotatingDisk.levichSlope a n F D ν c * Real.sqrt ω) v := by
   rw [RotatingDisk.levich_plot ha hD hv hw]
 
+/-- The rotating-disk attenuation law with the physical Faraday constant. -/
+theorem disk_attenuation_faraday {a D ν ω : ℝ} (ha : 0 < a) (hD : 0 < D) (hv : 0 < ν)
+    (hw : 0 < ω) (n : ℝ) (f : Premises.FaradayConstant) (c : ℝ) (j : ℝ → ℝ) (v : ℝ) :
+    kouteckyLevichCurrent j (RotatingDisk.currentDensity a n f.F D ν ω c) v =
+      kouteckyLevichCurrent j (RotatingDisk.levichSlope a n f.F D ν c * Real.sqrt ω) v :=
+  disk_attenuation ha hD hv hw n f.F c j v
+
 end Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger

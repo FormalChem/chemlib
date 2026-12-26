@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.HartreeFockExistence
 public import Chemlib.Meta.ChemTacticsCore
 
@@ -232,3 +233,74 @@ theorem reducedReference_lower {n m : ℕ} (S : FiniteBasisSystem n m)
   exact div_le_div_of_nonneg_right (rayleigh_lower_bound q x hx) (mul_pos k.kB_pos t.T_pos).le
 
 end Chemlib.QuantumChemistry.ElectronicStructureCore
+
+noncomputable section
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open QuantumHamiltonianSystem Matrix
+open scoped InnerProductSpace
+
+variable {n m : ℕ}
+
+/-- Occupied and virtual orbitals together form the full Fock space. -/
+structure FockOperatorSystem (n m : ℕ) where
+  /-- Electronic integrals and the real symmetric Fock contraction. -/
+  basis : ElectronicStructureCore.FiniteBasisSystem n m
+
+namespace FockOperatorSystem
+
+open ElectronicStructureCore
+
+variable (q : FockOperatorSystem n m)
+
+/-- Reindex both orbital sectors before extending scalars. -/
+def system : MatrixSystem (n + m) where
+  matrix i j := (fockMatrix q.basis (finSumFinEquiv.symm i) (finSumFinEquiv.symm j) : ℂ)
+  hermitian := by
+    apply IsHermitian.ext
+    intro i j
+    have h := q.basis.hermitian.apply (finSumFinEquiv.symm i) (finSumFinEquiv.symm j)
+    simpa [fockMatrix] using congrArg Complex.ofReal h
+
+/-- Hermitian occupied block in the original occupied coordinates. -/
+def occupied : MatrixSystem n :=
+  ⟨q.system.matrix.submatrix (Fin.castAdd m) (Fin.castAdd m),
+    q.system.hermitian.submatrix _⟩
+
+instance [Nonempty (Fin n)] :
+    QuantumHamiltonianSystem (FockOperatorSystem n m) (EuclideanSpace ℂ (Fin (n + m))) :=
+  letI : Nonempty (Fin (n + m)) :=
+    Nonempty.map (Fin.castAdd m) (inferInstance : Nonempty (Fin n))
+  realizeSystem system
+
+/-- Every real orbital eigenpair survives the complex embedding. -/
+theorem eigenpair (v : BrillouinTheorem.Orb n m → ℝ) (e : ℝ)
+    (h : fockMatrix q.basis *ᵥ v = e • v) :
+    q.system.matrix *ᵥ (fun i => (v (finSumFinEquiv.symm i) : ℂ)) =
+      (e : ℂ) • (fun i => (v (finSumFinEquiv.symm i) : ℂ)) := by
+  funext i
+  have he := congrArg Complex.ofReal (congrFun h (finSumFinEquiv.symm i))
+  simp only [mulVec, dotProduct, Complex.ofReal_sum, Complex.ofReal_mul, Pi.smul_apply,
+    smul_eq_mul] at he ⊢
+  rw [← he]
+  exact Fintype.sum_equiv finSumFinEquiv.symm _ _ (fun _ => rfl)
+
+/-- Every eigenvalue of the original real Fock matrix has a nonzero complex eigenvector. -/
+theorem orbital_eigenvalue (j : BrillouinTheorem.Orb n m) :
+    ∃ v : Fin (n + m) → ℂ, v ≠ 0 ∧
+      q.system.matrix *ᵥ v = (q.basis.hermitian.eigenvalues j : ℂ) • v := by
+  let u := q.basis.hermitian.eigenvectorBasis j
+  refine ⟨fun i => (u (finSumFinEquiv.symm i) : ℂ), ?_,
+    q.eigenpair u _ (q.basis.hermitian.mulVec_eigenvectorBasis j)⟩
+  intro h
+  apply q.basis.hermitian.eigenvectorBasis.orthonormal.ne_zero j
+  ext i
+  have hi := congrFun h (finSumFinEquiv i)
+  simpa [u] using hi
+
+end FockOperatorSystem
+
+end Chemlib.QuantumChemistry.Operators
+
+end

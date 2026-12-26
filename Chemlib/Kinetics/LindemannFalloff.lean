@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
@@ -483,3 +484,49 @@ theorem lindemann_series_change (m a e : ℝ) :
 
 end
 end Chemlib.Kinetics.LindemannFalloff
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open ReactionNetworkSystem
+
+/-- Activation, collisional relaxation and decay on A, M, A*, P. -/
+structure LindemannMechanismNetwork where
+  /-- Elementary coefficients. -/
+  k : LindemannFalloff.RateConstants
+
+instance LindemannMechanismNetwork.system :
+    ReactionNetworkSystem LindemannMechanismNetwork (Fin 4) where
+  complexCount _ := 4
+  reactionCount _ := 3
+  toNetwork _ :=
+    { complexVec := ![![1, 1, 0, 0],
+        ![0, 1, 1, 0],
+        ![0, 0, 1, 0],
+        ![0, 0, 0, 1]]
+      source := ![0, 1, 2]
+      target := ![1, 0, 3] }
+  rateConst n := ![n.k.k₁, n.k.kr, n.k.k₂]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.k.activation_pos
+    · exact n.k.deactivation_pos
+    · exact n.k.reaction_pos
+
+open LindemannFalloff in
+/-- The bath is unchanged even when the intermediate is away from steady state. -/
+theorem LindemannMechanismNetwork.flux (n : LindemannMechanismNetwork) (x : Fin 4 → ℝ) :
+    netFlux n x = ![reactantBalance n.k (x 1) (x 0) (x 2), 0,
+      excitedBalance n.k (x 1) (x 0) (x 2), productFlux n.k (x 2)] := by
+  rw [netFlux_eq_sum]
+  funext i
+  fin_cases i <;>
+    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+      Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
+      reactantBalance, excitedBalance,
+      activationFlux, deactivationFlux, productFlux, activation] <;> ring
+
+end Chemlib.Kinetics
+
+end

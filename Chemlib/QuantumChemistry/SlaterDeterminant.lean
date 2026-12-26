@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.MolecularPointGroupL2
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 
@@ -259,3 +260,19 @@ theorem configurationEnergy_bound {Q H : Type*} [NormedAddCommGroup H]
   mul_le_mul_of_nonneg_left (rayleigh_lower_bound q z hz) (sq_nonneg _)
 
 end Chemlib.QuantumChemistry.SlaterDeterminant
+
+noncomputable section
+
+namespace Chemlib.QuantumChemistry.SlaterDeterminant
+
+open Operators MolecularPointGroupL2
+
+/-- A rotated Slater determinant still obeys the fermionic exchange rule. -/
+theorem rotated_slater_fermionic {N : ℕ} (R : Ortho) (φ : Fin N → L2Space 3)
+    (h : ProductL2 φ) : diagAction N R (MolecularPointGroupL2.slater φ h) ∈
+      fermionicSubspace N :=
+  diag_fermionic R (slater_fermionic φ h)
+
+end Chemlib.QuantumChemistry.SlaterDeterminant
+
+end

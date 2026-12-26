@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -626,5 +627,45 @@ instance : CanonicalEnsemble QuantumRotor where
   rfl
 
 end Chemlib.StatisticalMechanics.RigidRotor
+
+end
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open QuantumChemistry.Operators QuantumChemistry.Operators.QuantumHamiltonianSystem
+open StatisticalMechanics.RigidRotor
+open scoped InnerProductSpace
+
+/-- One coordinate per rotational quantum number, without magnetic multiplicity. -/
+structure RigidRotorHamiltonian where
+  /-- Rotational energy constant. -/
+  B : ℝ
+  /-- Positive rotational spacing scale. -/
+  positive : 0 < B
+
+namespace RigidRotorHamiltonian
+
+variable (q : RigidRotorHamiltonian)
+
+/-- Rotational levels are ordered by angular momentum. -/
+theorem minimum (j : ℕ) : rotorLevel q.B 0 ≤ rotorLevel q.B j :=
+  (rotorLevel_strictMono q.positive).monotone (Nat.zero_le _)
+
+/-- Unbounded diagonal rotor on the maximal multiplier domain. -/
+def system : SemiboundedObservable Diagonal.Space :=
+  ⟨Diagonal.observable (rotorLevel q.B), rotorLevel q.B 0, Diagonal.lower_bound q.minimum⟩
+
+instance : QuantumHamiltonianSystem RigidRotorHamiltonian Diagonal.Space :=
+  realizeSystem system
+
+/-- The zero angular momentum state has zero rotational energy. -/
+theorem ground : groundEnergy q = 0 :=
+  (Diagonal.groundEnergyInf_eq 0 q.minimum).trans (rotorLevel_zero q.B)
+
+end RigidRotorHamiltonian
+
+end Chemlib.Bridges
 
 end

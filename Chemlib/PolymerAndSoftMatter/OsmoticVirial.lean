@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.SolutionMixtures
+public import Chemlib.Thermodynamics.FluidPhases
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Foundations.Units
@@ -314,3 +316,102 @@ theorem phase_pressure_gap {P S : Type*} [Fintype S] [ChemicalMixture P S]
   osmoticPressure_eq_iff_equilibrium m c _
 
 end Chemlib.PolymerAndSoftMatter.OsmoticVirial
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
+open EquationOfStateClass Chemlib.PolymerAndSoftMatter
+
+/-- Solution in mechanical contact with a solvent bath. -/
+structure OsmoticVirialSolutionPhase extends PurePhasePoint where
+  /-- Underlying equation of state. -/
+  eos : OsmoticVirial.OsmoticVirialEOS
+  gas_eq : thermal.R = eos.R
+  /-- Molar volume. -/
+  v : ℝ
+  v_pos : 0 < v
+  /-- Isochoric molar heat capacity. -/
+  cv : ℝ
+  cv_pos : 0 < cv
+  /-- Measured isobaric heat capacity increment. -/
+  Δc : ℝ
+  Δc_nonneg : 0 ≤ Δc
+  /-- Solvent bath pressure. -/
+  bath : PositivePressure
+  total_pos : 0 < bath.P + EquationOfState.pressure eos thermal.T v
+  stable : 0 < 1 + 2 * eos.B₂ / v
+
+/-- One mole at unit activity. -/
+instance : ChemicalMixture OsmoticVirialSolutionPhase Unit :=
+  PurePhasePoint.mixture OsmoticVirialSolutionPhase.toPurePhasePoint
+
+/-- Local mechanical and thermal responses. -/
+instance : ThermodynamicPhase OsmoticVirialSolutionPhase Unit :=
+  PurePhasePoint.phase OsmoticVirialSolutionPhase.toPurePhasePoint fun p =>
+    let P : PositivePressure := ⟨p.bath.P + EquationOfState.pressure p.eos p.thermal.T p.v,
+      p.total_pos⟩
+    ⟨P, p.v, p.v_pos, p.cv, p.cv_pos,
+      p.v / (p.eos.R * p.thermal.T * (1 + 2 * p.eos.B₂ / p.v)),
+      div_pos p.v_pos (mul_pos (mul_pos p.eos.R_pos p.thermal.T_pos) p.stable),
+      p.Δc,
+      p.Δc_nonneg⟩
+
+/-- Pressure agrees with the physical EOS. -/
+theorem OsmoticVirialSolutionPhase.pressure_eq (p : OsmoticVirialSolutionPhase) :
+    (pressure p).P = p.bath.P + EquationOfState.pressure p.eos p.thermal.T p.v := rfl
+
+/-- The excess over the bath pressure is the virial law in chain concentration. -/
+theorem OsmoticVirialSolutionPhase.virial (p : OsmoticVirialSolutionPhase) :
+    (pressure p).P - p.bath.P =
+      p.eos.R * p.thermal.T * (1 / p.v) * (1 + p.eos.B₂ * (1 / p.v)) := by
+  rw [pressure_eq, add_sub_cancel_left, ← mul_div_assoc, ← mul_div_assoc, mul_one, mul_one]
+  rfl
+
+end Chemlib.Bridges
+
+end
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
+open Chemlib.PolymerAndSoftMatter
+
+/-- Dilute polymer sample on a unit-volume basis. -/
+structure OsmoticDiluteMixture extends OsmoticVirial.ModelAssumptions where
+  /-- Pure solvent and dilute solute standard potentials. -/
+  standard : Fin 2 → ℝ
+  /-- Polymer mass concentration. -/
+  c : ℝ
+  c_pos : 0 < c
+  dilute : vBar * c < 1
+
+namespace OsmoticDiluteMixture
+
+open OsmoticVirial
+
+/-- Solvent mixing activity and ideal dilute chain activity. -/
+instance : ChemicalMixture OsmoticDiluteMixture (Fin 2) :=
+  ChemicalMixture.comap fun m =>
+    binarySample m.toThermalState m.standard ((1 - m.vBar * m.c) / m.V1) (m.c / m.Mn)
+      (Real.exp (solventPotential (chainSites m.toModelAssumptions) m.χ (m.vBar * m.c)))
+      (m.c / m.Mn) (div_pos (sub_pos.mpr m.dilute) m.V1_pos) (div_pos m.c_pos m.Mn_pos)
+      (Real.exp_pos _) (div_pos m.c_pos m.Mn_pos)
+
+/-- Solvent activity balances the osmotic pressure work. -/
+theorem balance (m : OsmoticDiluteMixture) :
+    m.V1 * osmoticPressure m.toModelAssumptions m.c +
+      m.R * m.T * Real.log (activity m 0) = 0 := by
+  change _ + m.R * m.T * Real.log (Real.exp
+    (solventPotential (chainSites m.toModelAssumptions) m.χ (m.vBar * m.c))) = 0
+  rw [Real.log_exp]
+  exact (osmoticPressure_eq_iff_equilibrium m.toModelAssumptions m.c _).mp rfl
+
+end OsmoticDiluteMixture
+
+end Chemlib.Bridges
+
+end

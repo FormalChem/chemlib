@@ -179,6 +179,10 @@ FOUNDATIONAL_BASES = {"Chemlib.Foundations." + stem for stem in (
 CORE_CLASS_EXEMPT_UTILITIES = frozenset()
 # Endpoints of the global flow, implicit Euler and phase equilibrium arguments.
 TERMINAL_APPLICATION_LEAVES = {
+    # Endpoints for exchanger design, discharge performance and exposure.
+    "Chemlib.ChemicalEngineering.EffectivenessNTU",
+    "Chemlib.Electrochemistry.BatteryThermodynamics",
+    "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation",
     "Chemlib.Dynamics.PicardPositiveFlow",
     "Chemlib.Dynamics.SobolevWeakPDE",
     "Chemlib.Thermodynamics.GibbsConvexHull",
@@ -453,6 +457,7 @@ def measure():
     real_consumers = {dst for src, dst in edges if not src.startswith("Chemlib.Bridges.")
                       and not src.endswith(("Synthesis", "Instances"))}
     uncovered = []
+    quantity_owners = set()
     metrics.update(
         non_terminal_islands=len(non_terminal), non_terminal_island_modules=non_terminal,
         pure_domain_modules=len(pure_domain),
@@ -534,6 +539,7 @@ def measure():
                 and module + "Quantity" not in sources):
             uncovered.append(module)
         if module in domain_sources and has_quantity_theorem:
+            quantity_owners.add(module)
             metrics["domain_quantity_theorem_modules"] += 1
             theorem_domains.add(domain)
         if module != PREMISES:
@@ -552,6 +558,13 @@ def measure():
         metrics["chemlib_simp_rules"] += rules
         metrics["chemlib_simp_modules"] += rules > 0
         metrics["dim_eq_modules"] += dim
+
+    # Compatibility modules can only forward the dimensional API. Require a
+    # direct public import of a domain module that proves a Quantity theorem.
+    forwarded = {m for m in ADAPTERS & set(uncovered) if reexport_only(sources[m])
+                 and quantity_owners.intersection(
+                     re.findall(r"(?m)^public import ([\w.']+)", sources[m]))}
+    uncovered = [m for m in uncovered if m not in forwarded]
 
     metrics["domain_total_modules"] = (
         len(sources) - metrics["foundations_modules"] - metrics["meta_modules"]

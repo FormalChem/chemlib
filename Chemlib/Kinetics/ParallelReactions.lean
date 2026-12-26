@@ -1,4 +1,5 @@
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Kinetics.ActivatedRateInterface
 
@@ -220,3 +221,52 @@ theorem activatedLoss_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [None
   mul_pos (totalRate_pos (fun i => rate_pos (m i) ht)) hc
 
 end Chemlib.Kinetics.ParallelReactions
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open ReactionNetworkSystem
+
+/-- Independent branches from A to B and C. -/
+structure ParallelBranchingNetwork where
+  /-- First rate. -/
+  k₁ : ℝ
+  /-- Second rate. -/
+  k₂ : ℝ
+  /-- Positive first coefficient. -/
+  first : 0 < k₁
+  /-- Positive second coefficient. -/
+  second : 0 < k₂
+
+instance ParallelBranchingNetwork.system :
+    ReactionNetworkSystem ParallelBranchingNetwork (Fin 3) where
+  complexCount _ := 3
+  reactionCount _ := 2
+  toNetwork _ :=
+    { complexVec := ![![1, 0, 0],
+        ![0, 1, 0],
+        ![0, 0, 1]]
+      source := ![0, 0]
+      target := ![1, 2] }
+  rateConst n := ![n.k₁, n.k₂]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.first
+    · exact n.second
+
+/-- Branching gives total first-order loss and two separate product rates. -/
+theorem ParallelBranchingNetwork.flux (n : ParallelBranchingNetwork) (x : Fin 3 → ℝ) :
+    netFlux n x =
+      ![-ParallelReactions.totalRate ![n.k₁, n.k₂] * x 0, n.k₁ * x 0, n.k₂ * x 0] := by
+  rw [netFlux_eq_sum]
+  funext i
+  fin_cases i <;>
+    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+      Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
+      ParallelReactions.totalRate]
+  ring
+
+end Chemlib.Kinetics
+
+end

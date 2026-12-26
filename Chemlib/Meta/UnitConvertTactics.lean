@@ -170,6 +170,10 @@ theorem electronVolt_reading : toUnits evScale electronVolt = 1 := by chemlib_co
 theorem wavenumber_energy (p : PlanckConstant) :
     dimScale (wavenumberScale p) Energy = p.h * 299792458 * 100 := by chemlib_convert
 
+/-- The atomic length unit is precisely the calibrated Bohr radius. -/
+theorem bohr_length (a : AtomicUnits) : dimScale (bohrScale a) (base .length) = a.bohr := by
+  simp [bohrScale, dimScale_base, singleBaseScale]
+
 /-- A multiple of the calibrated Hartree energy retains its coefficient. -/
 theorem hartree_reading (a : AtomicUnits) (x : ℝ) :
     toUnits (hartreeScale a) (ofUnits siScale Energy (a.hartree * x)) = x := by

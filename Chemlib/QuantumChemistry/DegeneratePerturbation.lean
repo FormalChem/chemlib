@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
@@ -463,3 +464,60 @@ variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Complet
   exact branchGap b d t
 
 end Chemlib.QuantumChemistry.DegeneratePerturbation
+
+noncomputable section
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open QuantumHamiltonianSystem Matrix
+open scoped InnerProductSpace
+
+variable {n m : ℕ}
+
+/-- A real coupling applied to a finite Hermitian perturbation. -/
+structure DegeneratePerturbedHamiltonian (n : ℕ) where
+  /-- Unperturbed Hamiltonian. -/
+  H₀ : MatrixSystem n
+  /-- Perturbing potential. -/
+  V : MatrixSystem n
+  /-- Coupling strength. -/
+  coupling : ℝ
+
+namespace DegeneratePerturbedHamiltonian
+
+variable (q : DegeneratePerturbedHamiltonian n)
+
+/-- Finite affine Hamiltonian. -/
+def system : MatrixSystem n :=
+  ⟨q.H₀.matrix + (q.coupling : ℂ) • q.V.matrix,
+    q.H₀.hermitian.add (q.V.hermitian.smul (by simp [IsSelfAdjoint]))⟩
+
+instance [Nonempty (Fin n)] :
+    QuantumHamiltonianSystem (DegeneratePerturbedHamiltonian n) (EuclideanSpace ℂ (Fin n)) :=
+  realizeSystem system
+
+/-- The secular operator on any degenerate eigenspace is symmetric. -/
+theorem secular (D : Submodule ℂ (EuclideanSpace ℂ (Fin n))) :
+    LinearMap.IsSymmetric (𝕜 := ℂ) (E := D)
+      (DegeneratePerturbation.compression D q.V.matrix.toEuclideanLin.toContinuousLinearMap) :=
+  DegeneratePerturbation.compression_symmetric D (matrix_symmetric q.V.hermitian)
+
+open DegeneratePerturbation Filter in
+/-- Along an eigenbranch the realized operator has the branch energy near zero coupling. -/
+theorem branch [Nonempty (Fin n)] (energy : ℝ → ℝ)
+    (state : ℝ → EuclideanSpace ℂ (Fin n))
+    (h : Eigenbranch q.H₀.matrix.toEuclideanLin.toContinuousLinearMap
+      q.V.matrix.toEuclideanLin.toContinuousLinearMap energy state) :
+    ∀ᶠ t in nhds (0 : ℝ),
+      (op { q with coupling := t }).op ⟨state t, Submodule.mem_top⟩ =
+        (energy t : ℂ) • state t := by
+  filter_upwards [h] with t ht
+  change (q.H₀.matrix + (t : ℂ) • q.V.matrix).toEuclideanLin (state t) = _
+  rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply]
+  exact ht
+
+end DegeneratePerturbedHamiltonian
+
+end Chemlib.QuantumChemistry.Operators
+
+end

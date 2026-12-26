@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.FluidPhases
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -371,3 +372,62 @@ theorem relativeGasPartition {A : Type*} [CanonicalEnsemble A] (m : A) (g : Idea
   rw [← idealGas_partitionZ, partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub m g ht hb]
 
 end Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
+open EquationOfStateClass Chemlib.StatisticalMechanics
+
+private theorem molar_conversion {N k V NA R : ℝ} (hN : 0 < N) (hA : 0 < NA)
+    (hV : 0 < V) (hR : R = NA * k) (T : ℝ) :
+    N * k * T / V = R * T / (V / (N / NA)) := by
+  rw [hR]
+  field_simp
+
+/-- Total volume and particle count in the canonical ensemble. -/
+structure CanonicalIdealGasPhase extends PurePhasePoint where
+  /-- Underlying equation of state. -/
+  eos : IdealGasAndEnsembles.CanonicalIdealGasEOS
+  /-- Avogadro constant. -/
+  NA : ℝ
+  NA_pos : 0 < NA
+  gas_eq : thermal.R = NA * eos.k.kB
+  /-- Total gas volume. -/
+  V : ℝ
+  V_pos : 0 < V
+  /-- Isochoric molar heat capacity. -/
+  cv : ℝ
+  cv_pos : 0 < cv
+
+/-- One mole at unit activity. -/
+instance : ChemicalMixture CanonicalIdealGasPhase Unit :=
+  PurePhasePoint.mixture CanonicalIdealGasPhase.toPurePhasePoint
+
+/-- Local mechanical and thermal responses. -/
+instance : ThermodynamicPhase CanonicalIdealGasPhase Unit :=
+  PurePhasePoint.phase CanonicalIdealGasPhase.toPurePhasePoint fun p =>
+    let P : PositivePressure := ⟨EquationOfState.pressure p.eos p.thermal.T p.V,
+      div_pos (mul_pos (EquationOfState.gasConstant_pos p.eos) p.thermal.T_pos) p.V_pos⟩
+    ⟨P, p.V / ((p.eos.particles : ℝ) / p.NA),
+      div_pos p.V_pos (div_pos (Nat.cast_pos.mpr p.eos.particles_pos) p.NA_pos), p.cv, p.cv_pos,
+      1 / P.P,
+      one_div_pos.mpr P.P_pos,
+      p.thermal.R,
+      p.thermal.R_pos.le⟩
+
+/-- Pressure agrees with the physical EOS. -/
+theorem CanonicalIdealGasPhase.pressure_eq (p : CanonicalIdealGasPhase) :
+    (pressure p).P = EquationOfState.pressure p.eos p.thermal.T p.V := rfl
+
+/-- Dividing the total volume by the particle count in moles gives the molar gas law. -/
+theorem CanonicalIdealGasPhase.molar_conversion (p : CanonicalIdealGasPhase) :
+    molarVolume p = p.V / ((p.eos.particles : ℝ) / p.NA) ∧
+      (pressure p).P = p.thermal.R * p.thermal.T / molarVolume p :=
+  ⟨rfl, Chemlib.Bridges.molar_conversion (Nat.cast_pos.mpr p.eos.particles_pos)
+    p.NA_pos p.V_pos p.gas_eq p.thermal.T⟩
+
+end Chemlib.Bridges
+
+end

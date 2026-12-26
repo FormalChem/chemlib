@@ -43,7 +43,7 @@ globs = ["Chemlib.LintAll"]
 [[lean_lib]]
 name = "ChemlibTest"
 roots = ["ChemlibTest.All"]
-globs = ["ChemlibTest.*"]
+globs = ["ChemlibTest.+"]
 
 [[lean_exe]]
 name = "chemlib-cache"

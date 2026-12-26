@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
@@ -260,5 +261,91 @@ theorem activated_halving {M : Type*} [ActivatedRateLaw M] (m : M) {rt : ℝ}
   concentration_after_half_life hc (ActivatedRateClass.rate_pos m ht) h₀ s hs
 
 end Chemlib.Kinetics.FirstOrderRateLaws
+
+end
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open ReactionNetworkSystem
+
+/-- Unimolecular conversion A → B. -/
+structure FirstOrderDecayNetwork where
+  /-- Decay rate. -/
+  k : ℝ
+  /-- Strict decay. -/
+  positive : 0 < k
+
+instance FirstOrderDecayNetwork.system :
+    ReactionNetworkSystem FirstOrderDecayNetwork (Fin 2) where
+  complexCount _ := 2
+  reactionCount _ := 1
+  toNetwork _ :=
+    { complexVec := ![![1, 0],
+        ![0, 1]]
+      source := ![0]
+      target := ![1] }
+  rateConst n := ![n.k]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.positive
+
+/-- Loss of A is gain of B. -/
+theorem FirstOrderDecayNetwork.flux (n : FirstOrderDecayNetwork) (x : Fin 2 → ℝ) :
+    netFlux n x = ![-n.k * x 0, n.k * x 0] := by
+  rw [netFlux_eq_sum]
+  funext i
+  fin_cases i <;>
+    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+      Fin.prod_univ_succ, ReactionNetwork.rxnVec]
+
+/-- The first coordinate obeys the integrated rate law's differential equation. -/
+theorem FirstOrderDecayNetwork.solution (n : FirstOrderDecayNetwork) (x : ℝ → Fin 2 → ℝ) :
+    FirstOrderRateLaws.IsSolution n.k (fun t => x t 0) ↔
+      ∀ t, HasDerivAt (fun s => x s 0) (netFlux n (x t) 0) t := by
+  simp [FirstOrderRateLaws.IsSolution, n.flux]
+
+end Chemlib.Kinetics
+
+end
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open ReactionNetworkSystem
+
+/-- Amount of product formed per volume in a frozen first-order step. -/
+def decayIncrement
+    (k : Quantity Frequency) (c : Quantity Concentration) (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((k * c) * dt)
+
+/-- SI value of the amount of product formed per volume in a frozen first-order step. -/
+@[chemlib_simp] theorem decayIncrement_value
+    (k : Quantity Frequency) (c : Quantity Concentration) (dt : Quantity (base .time)) :
+    (decayIncrement k c dt).value =
+      k.value * c.value * dt.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_decayIncrement (u : UnitScale)
+    (k : Quantity Frequency) (c : Quantity Concentration) (dt : Quantity (base .time)) :
+    toUnits u (decayIncrement k c dt) =
+      toUnits u k * toUnits u c * toUnits u dt := by
+  unfold decayIncrement
+  chemlib_units
+
+/-- The product coordinate of the network step realizes the dimensional first-order law. -/
+@[chemlib_simp] theorem FirstOrderDecayNetwork.product_step (n : FirstOrderDecayNetwork)
+    (x : Fin 2 → ℝ) (dt : Quantity (base .time)) :
+    concentrationStep n x 1 dt = decayIncrement ⟨n.k⟩ ⟨x 0⟩ dt := by
+  apply Quantity.ext
+  change netFlux n x 1 * dt.value = n.k * x 0 * dt.value
+  rw [n.flux]
+  rfl
+
+end Chemlib.Kinetics
 
 end

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 
@@ -308,3 +309,50 @@ theorem eigenstates_antipodal {Q : Type*}
   (bloch_orthogonal_iff_antipodal hx hy).mp (orthogonal q y x hb ha hne.symm)
 
 end Chemlib.QuantumChemistry.SpinHalf
+
+noncomputable section
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open QuantumHamiltonianSystem Matrix
+open scoped InnerProductSpace
+
+/-- Field components in units absorbing the magnetic moment. -/
+structure PauliZeemanHamiltonian where
+  /-- Transverse x field. -/
+  Bx : ℝ
+  /-- Transverse y field. -/
+  By : ℝ
+  /-- Longitudinal field. -/
+  Bz : ℝ
+
+namespace PauliZeemanHamiltonian
+
+open SpinHalf
+
+variable (q : PauliZeemanHamiltonian)
+
+/-- Cartesian Pauli contraction. -/
+def system : MatrixSystem 2 where
+  matrix := (q.Bx : ℂ) • sigma1 + (q.By : ℂ) • sigma2 + (q.Bz : ℂ) • sigma3
+  hermitian := by
+    apply IsHermitian.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [sigma1, sigma2, sigma3]
+
+instance : QuantumHamiltonianSystem PauliZeemanHamiltonian (EuclideanSpace ℂ (Fin 2)) :=
+  realizeSystem system
+
+/-- Exact lower Zeeman level for arbitrary orientation. -/
+theorem ground : groundEnergy q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) := by
+  apply (twoLevelSpectrum q.system _ (Real.sqrt_nonneg _) _ _).1
+  · simp [system, trace, Fin.sum_univ_two, sigma1, sigma2, sigma3]
+  · rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity)]
+    simp [system, det_fin_two, sigma1, sigma2, sigma3]
+    linear_combination (q.By : ℂ) ^ 2 * Complex.I_sq
+
+end PauliZeemanHamiltonian
+
+end Chemlib.QuantumChemistry.Operators
+
+end

@@ -13,12 +13,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 66,
+      "line": 67,
       "name": "ModelAssumptions",
       "nfields": 2,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.AnalyticalChemistry.AcidBase.modelAssumptions_nonempty",
-      "witness_line": 70
+      "witness_line": 71
     },
     {
       "domain": "AnalyticalChemistry",
@@ -58,12 +58,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 53,
+      "line": 58,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.modelAssumptions_nonempty",
-      "witness_line": 62
+      "witness_line": 67
     },
     {
       "domain": "AnalyticalChemistry",
@@ -82,12 +82,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 57,
+      "line": 58,
       "name": "ModelAssumptions",
       "nfields": 7,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.AnalyticalChemistry.QualityControlCharts.modelAssumptions_nonempty",
-      "witness_line": 73
+      "witness_line": 74
     },
     {
       "domain": "AnalyticalChemistry",
@@ -204,12 +204,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 80,
+      "line": 86,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_satisfiable",
       "witness_fqn": "Chemlib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable",
-      "witness_line": 273
+      "witness_line": 279
     },
     {
       "domain": "Biochemistry",
@@ -318,12 +318,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 87,
+      "line": 90,
       "name": "IsIdealVLEFromChemicalPotential",
       "nfields": 13,
       "witness_display": "isIdealVLEFromChemicalPotential_witness",
       "witness_fqn": "Chemlib.ChemicalEngineering.BubbleDewPoint.isIdealVLEFromChemicalPotential_witness",
-      "witness_line": 148
+      "witness_line": 151
     },
     {
       "domain": "ChemicalEngineering",
@@ -348,12 +348,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 46,
+      "line": 49,
       "name": "ModelAssumptions",
       "nfields": 13,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.ChemicalEngineering.BubbleDewPoint.modelAssumptions_nonempty",
-      "witness_line": 66
+      "witness_line": 69
     },
     {
       "domain": "ChemicalEngineering",
@@ -421,12 +421,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 43,
+      "line": 45,
       "name": "ModelAssumptions",
       "nfields": 3,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.ChemicalEngineering.FlashCalculation.modelAssumptions_nonempty",
-      "witness_line": 400
+      "witness_line": 402
     },
     {
       "domain": "ChemicalEngineering",
@@ -502,12 +502,12 @@
       "from_base": false,
       "inherited": 4,
       "kind": "data",
-      "line": 248,
+      "line": 251,
       "name": "ModelAssumptions",
       "nfields": 14,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty",
-      "witness_line": 349
+      "witness_line": 352
     },
     {
       "domain": "ChemicalEngineering",
@@ -527,12 +527,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 291,
+      "line": 294,
       "name": "NonIdealModelAssumptions",
       "nfields": 8,
       "witness_display": "nonIdeal_witness",
       "witness_fqn": "Chemlib.ChemicalEngineering.HenryLaw.nonIdeal_witness",
-      "witness_line": 353
+      "witness_line": 356
     },
     {
       "domain": "ChemicalEngineering",
@@ -655,12 +655,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 57,
+      "line": 58,
       "name": "ModelAssumptions",
       "nfields": 9,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.ComputationalChemistry.CoupledClusterExponential.model_exists",
-      "witness_line": 393
+      "witness_line": 394
     },
     {
       "domain": "Dynamics",
@@ -682,12 +682,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 132,
+      "line": 133,
       "name": "BoundedSpeedDescent",
       "nfields": 10,
       "witness_display": "exponentialDescent",
       "witness_fqn": "Chemlib.Dynamics.exponentialDescent",
-      "witness_line": 148
+      "witness_line": 149
     },
     {
       "domain": "Dynamics",
@@ -703,12 +703,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 44,
+      "line": 45,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Dynamics.Brusselator.modelAssumptions_nonempty",
-      "witness_line": 370
+      "witness_line": 371
     },
     {
       "domain": "Dynamics",
@@ -722,12 +722,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 122,
+      "line": 124,
       "name": "IsGenerator",
       "nfields": 2,
       "witness_display": "twoState_generator",
       "witness_fqn": "Chemlib.Dynamics.DetailedBalance.twoState_generator",
-      "witness_line": 538
+      "witness_line": 540
     },
     {
       "domain": "Dynamics",
@@ -744,12 +744,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 131,
+      "line": 133,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Dynamics.DetailedBalance.modelAssumptions_nonempty",
-      "witness_line": 532
+      "witness_line": 534
     },
     {
       "domain": "Dynamics",
@@ -763,12 +763,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 42,
+      "line": 44,
       "name": "ModelAssumptions",
       "nfields": 2,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Dynamics.LaSalle.modelAssumptions_nonempty",
-      "witness_line": 523
+      "witness_line": 525
     },
     {
       "domain": "Dynamics",
@@ -783,12 +783,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 265,
+      "line": 267,
       "name": "ForwardSpatialGap",
       "nfields": 3,
       "witness_display": "exists_spatialGap",
       "witness_fqn": "Chemlib.Dynamics.NeumannPoincareRD.Data.exists_spatialGap",
-      "witness_line": 671
+      "witness_line": 673
     },
     {
       "domain": "Dynamics",
@@ -803,12 +803,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 341,
+      "line": 342,
       "name": "SpatialGap",
       "nfields": 3,
       "witness_display": "single_cell_gap",
       "witness_fqn": "Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.single_cell_gap",
-      "witness_line": 361
+      "witness_line": 362
     },
     {
       "domain": "Electrochemistry",
@@ -829,12 +829,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 122,
+      "line": 124,
       "name": "IsLinearizedSphericalPB",
       "nfields": 9,
       "witness_display": "isLinearizedSphericalPB_witness",
       "witness_fqn": "Chemlib.Electrochemistry.DebyeHuckelActivity.isLinearizedSphericalPB_witness",
-      "witness_line": 213
+      "witness_line": 215
     },
     {
       "domain": "Electrochemistry",
@@ -903,12 +903,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 86,
+      "line": 87,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Electrochemistry.LiquidJunction.modelAssumptions_nonempty",
-      "witness_line": 407
+      "witness_line": 408
     },
     {
       "domain": "Electrochemistry",
@@ -928,12 +928,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 73,
+      "line": 75,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Electrochemistry.NernstEquation.modelAssumptions_nonempty",
-      "witness_line": 438
+      "witness_line": 440
     },
     {
       "domain": "Electrochemistry",
@@ -1032,12 +1032,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 52,
+      "line": 53,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Electrochemistry.TafelIdentifiability.modelAssumptions_nonempty",
-      "witness_line": 712
+      "witness_line": 713
     },
     {
       "domain": "Electrochemistry",
@@ -1219,12 +1219,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 45,
+      "line": 46,
       "name": "ModelAssumptions",
       "nfields": 3,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.modelAssumptions_nonempty",
-      "witness_line": 329
+      "witness_line": 330
     },
     {
       "domain": "EnvironmentalAndGeochemistry",
@@ -1240,12 +1240,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 47,
+      "line": 50,
       "name": "ModelAssumptions",
       "nfields": 2,
       "witness_display": "modelAssumptions_realizable",
       "witness_fqn": "Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_realizable",
-      "witness_line": 141
+      "witness_line": 144
     },
     {
       "domain": "EnvironmentalAndGeochemistry",
@@ -1263,12 +1263,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 78,
+      "line": 79,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.modelAssumptions_nonempty",
-      "witness_line": 192
+      "witness_line": 193
     },
     {
       "domain": "EnvironmentalAndGeochemistry",
@@ -1283,12 +1283,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 44,
+      "line": 45,
       "name": "ModelAssumptions",
       "nfields": 3,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.modelAssumptions_nonempty",
-      "witness_line": 208
+      "witness_line": 209
     },
     {
       "domain": "Foundations",
@@ -1302,12 +1302,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 566,
+      "line": 567,
       "name": "ModelAssumptions",
       "nfields": 2,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Foundations.PerronFrobenius.modelAssumptions_nonempty",
-      "witness_line": 588
+      "witness_line": 612
     },
     {
       "domain": "Foundations",
@@ -1594,12 +1594,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 50,
+      "line": 51,
       "name": "ModelAssumptions",
       "nfields": 9,
       "witness_display": "exampleModel",
       "witness_fqn": "Chemlib.Kinetics.Autocatalysis.exampleModel",
-      "witness_line": 701
+      "witness_line": 702
     },
     {
       "domain": "Kinetics",
@@ -1666,12 +1666,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 43,
+      "line": 44,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Kinetics.ReversibleFirstOrder.modelAssumptions_nonempty",
-      "witness_line": 258
+      "witness_line": 259
     },
     {
       "domain": "Kinetics",
@@ -1694,12 +1694,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 62,
+      "line": 65,
       "name": "ModelAssumptions",
       "nfields": 11,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Kinetics.SensitivityControl.modelAssumptions_nonempty",
-      "witness_line": 613
+      "witness_line": 616
     },
     {
       "domain": "Kinetics",
@@ -1729,12 +1729,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 79,
+      "line": 81,
       "name": "ModelAssumptions",
       "nfields": 15,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty",
-      "witness_line": 303
+      "witness_line": 305
     },
     {
       "domain": "MaterialsAndSolidState",
@@ -1841,12 +1841,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 57,
+      "line": 58,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.MaterialsAndSolidState.SommerfeldGas.model_exists",
-      "witness_line": 253
+      "witness_line": 254
     },
     {
       "domain": "MaterialsAndSolidState",
@@ -1863,12 +1863,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 61,
+      "line": 62,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.MaterialsAndSolidState.WulffConstruction.model_exists",
-      "witness_line": 460
+      "witness_line": 461
     },
     {
       "domain": "NuclearAndRadiochemistry",
@@ -1887,12 +1887,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 73,
+      "line": 74,
       "name": "ModelAssumptions",
       "nfields": 7,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.model_exists",
-      "witness_line": 366
+      "witness_line": 367
     },
     {
       "domain": "NuclearAndRadiochemistry",
@@ -1910,12 +1910,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 44,
+      "line": 45,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.modelAssumptions_nonempty",
-      "witness_line": 176
+      "witness_line": 177
     },
     {
       "domain": "NuclearAndRadiochemistry",
@@ -1954,12 +1954,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 514,
+      "line": 516,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.modelAssumptions_nonempty",
-      "witness_line": 574
+      "witness_line": 576
     },
     {
       "domain": "NuclearAndRadiochemistry",
@@ -1992,12 +1992,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 53,
+      "line": 57,
       "name": "ModelAssumptions",
       "nfields": 21,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.NuclearAndRadiochemistry.IsotopeAndStability.modelAssumptions_nonempty",
-      "witness_line": 98
+      "witness_line": 102
     },
     {
       "domain": "OrganicAndInorganic",
@@ -2054,12 +2054,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 61,
+      "line": 62,
       "name": "ModelAssumptions",
       "nfields": 15,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.OrganicAndInorganic.WadeMingosClusterRules.modelAssumptions_nonempty",
-      "witness_line": 116
+      "witness_line": 117
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2077,12 +2077,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 44,
+      "line": 46,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty",
-      "witness_line": 55
+      "witness_line": 57
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2098,12 +2098,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 328,
+      "line": 329,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "unitChain",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain",
-      "witness_line": 337
+      "witness_line": 338
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2145,12 +2145,12 @@
       "from_base": false,
       "inherited": 4,
       "kind": "data",
-      "line": 61,
+      "line": 63,
       "name": "ModelAssumptions",
       "nfields": 7,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_nonempty",
-      "witness_line": 233
+      "witness_line": 235
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2174,12 +2174,12 @@
       "from_base": false,
       "inherited": 4,
       "kind": "data",
-      "line": 672,
+      "line": 673,
       "name": "ModelAssumptions",
       "nfields": 9,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.RouseDynamics.modelAssumptions_nonempty",
-      "witness_line": 688
+      "witness_line": 689
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2194,12 +2194,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 120,
+      "line": 121,
       "name": "ModelAssumptions",
       "nfields": 3,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.StepGrowth.modelAssumptions_nonempty",
-      "witness_line": 672
+      "witness_line": 673
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -2221,12 +2221,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 56,
+      "line": 57,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.StokesEinstein.modelAssumptions_nonempty",
-      "witness_line": 316
+      "witness_line": 317
     },
     {
       "domain": "QuantumChemistry",
@@ -2309,12 +2309,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 459,
+      "line": 460,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.QuantumChemistry.GaussianIntegrals.modelAssumptions_nonempty",
-      "witness_line": 494
+      "witness_line": 495
     },
     {
       "domain": "QuantumChemistry",
@@ -2331,12 +2331,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 38,
+      "line": 39,
       "name": "IsRelativelyBounded",
       "nfields": 5,
       "witness_display": "zero_relative_bound",
       "witness_fqn": "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.zero_relative_bound",
-      "witness_line": 52
+      "witness_line": 53
     },
     {
       "domain": "QuantumChemistry",
@@ -2375,12 +2375,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 120,
+      "line": 121,
       "name": "Equilibrium",
       "nfields": 3,
       "witness_display": "planckEquilibrium_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckEquilibrium_witness",
-      "witness_line": 334
+      "witness_line": 335
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -2403,12 +2403,12 @@
       "from_base": false,
       "inherited": 4,
       "kind": "data",
-      "line": 71,
+      "line": 72,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.modelAssumptions_nonempty",
-      "witness_line": 85
+      "witness_line": 86
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -2519,12 +2519,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 502,
+      "line": 503,
       "name": "IsEuclideanInvariantEquilibrium",
       "nfields": 5,
       "witness_display": "isEuclideanInvariantEquilibrium_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.isEuclideanInvariantEquilibrium_witness",
-      "witness_line": 725
+      "witness_line": 714
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -2539,12 +2539,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 333,
+      "line": 334,
       "name": "IsolatedMoleculeAssumptions",
       "nfields": 1,
       "witness_display": "diatomic_modelAssumptions_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_modelAssumptions_witness",
-      "witness_line": 432
+      "witness_line": 433
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -2561,12 +2561,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 323,
+      "line": 324,
       "name": "ModelAssumptions",
       "nfields": 5,
       "witness_display": "diatomic_modelAssumptions_witness",
       "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_modelAssumptions_witness",
-      "witness_line": 432
+      "witness_line": 433
     },
     {
       "domain": "StatisticalMechanics",
@@ -2617,12 +2617,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 50,
+      "line": 51,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.DebyeModel.modelAssumptions_nonempty",
-      "witness_line": 64
+      "witness_line": 65
     },
     {
       "domain": "StatisticalMechanics",
@@ -2684,12 +2684,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 46,
+      "line": 47,
       "name": "IsGrandEnsemble",
       "nfields": 2,
       "witness_display": "isGrandEnsemble_witness",
       "witness_fqn": "Chemlib.StatisticalMechanics.GrandCanonical.isGrandEnsemble_witness",
-      "witness_line": 210
+      "witness_line": 211
     },
     {
       "domain": "StatisticalMechanics",
@@ -2731,7 +2731,7 @@
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.MeanFieldMagnetization.modelAssumptions_nonempty",
-      "witness_line": 794
+      "witness_line": 795
     },
     {
       "domain": "StatisticalMechanics",
@@ -2781,12 +2781,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 49,
+      "line": 51,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.TwoLevelSystem.modelAssumptions_nonempty",
-      "witness_line": 60
+      "witness_line": 62
     },
     {
       "domain": "Structure",
@@ -2827,12 +2827,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 186,
+      "line": 187,
       "name": "ModelAssumptions",
       "nfields": 6,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Structure.CoulsonFormula.modelAssumptions_nonempty",
-      "witness_line": 573
+      "witness_line": 574
     },
     {
       "domain": "SurfaceAndCatalysis",
@@ -2852,12 +2852,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 71,
+      "line": 72,
       "name": "ModelAssumptions",
       "nfields": 8,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.modelAssumptions_nonempty",
-      "witness_line": 428
+      "witness_line": 429
     },
     {
       "domain": "SurfaceAndCatalysis",
@@ -2920,12 +2920,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 152,
+      "line": 154,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.ActivityCoefficients.modelAssumptions_nonempty",
-      "witness_line": 305
+      "witness_line": 307
     },
     {
       "domain": "Thermodynamics",
@@ -2968,12 +2968,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 113,
+      "line": 116,
       "name": "IdealVapourAt",
       "nfields": 5,
       "witness_display": "idealVapourAt_witness",
       "witness_fqn": "Chemlib.Thermodynamics.ClapeyronEquation.idealVapourAt_witness",
-      "witness_line": 342
+      "witness_line": 345
     },
     {
       "domain": "Thermodynamics",
@@ -2992,12 +2992,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 107,
+      "line": 110,
       "name": "ModelAssumptions",
       "nfields": 7,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.ClausiusInequality.modelAssumptions_nonempty",
-      "witness_line": 311
+      "witness_line": 314
     },
     {
       "domain": "Thermodynamics",
@@ -3093,12 +3093,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 38,
+      "line": 40,
       "name": "ExtensiveOn",
       "nfields": 3,
       "witness_display": "extensiveOn_witness",
       "witness_fqn": "Chemlib.Thermodynamics.GibbsDuhem.extensiveOn_witness",
-      "witness_line": 179
+      "witness_line": 181
     },
     {
       "domain": "Thermodynamics",
@@ -3260,12 +3260,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 164,
+      "line": 166,
       "name": "ModelAssumptions",
       "nfields": 4,
       "witness_display": "modelAssumptions_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.Thermochemistry.modelAssumptions_nonempty",
-      "witness_line": 174
+      "witness_line": 176
     },
     {
       "domain": "Thermodynamics",

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
@@ -364,3 +365,32 @@ theorem bar_in_atmospheres_bounds :
   chemlib_interval
 
 end Chemlib.ChemicalEngineering.BubbleDewPoint
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
+open Chemlib.ChemicalEngineering
+
+variable {S : Type*} [Fintype S]
+
+/-- An ideal liquid whose composition matches a measured vapor equilibrium. -/
+structure RaoultVLEMixture (S : Type*) [Fintype S] extends IdealMixtureState S where
+  /-- Component saturation pressures and equilibrium compositions. -/
+  vle : BubbleDewPoint.ModelAssumptions S
+  composition : ∀ i, vle.x i = amount i / ∑ j, amount j
+
+/-- Ideal liquid activities. -/
+instance : ChemicalMixture (RaoultVLEMixture S) S :=
+  ChemicalMixture.comap RaoultVLEMixture.toIdealMixtureState
+
+/-- The same partial pressure satisfies Raoult and Dalton laws. -/
+theorem RaoultVLEMixture.raoult (m : RaoultVLEMixture S) (i : S) :
+    activity m i * m.vle.sat i = m.vle.y i * m.vle.P := by
+  rw [← m.vle.dalton, m.vle.raoult, m.composition]
+  rfl
+
+end Chemlib.Bridges
+
+end

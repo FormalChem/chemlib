@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
@@ -496,3 +497,35 @@ theorem transfer_kJ_bounds :
   chemlib_interval
 
 end Chemlib.ChemicalEngineering.HenryLaw
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
+open Chemlib.ChemicalEngineering
+
+/-- Ideal dilute liquid in equilibrium with a Henry-law gas. -/
+structure HenryDiluteSolutionMixture extends HenryLaw.ModelAssumptions where
+  dilute : x < 1
+  /-- Total liquid moles. -/
+  n : ℝ
+  n_pos : 0 < n
+  /-- Solvent standard potential. -/
+  solvent : ℝ
+
+/-- Both activities are mole fractions on their respective standard states. -/
+instance : ChemicalMixture HenryDiluteSolutionMixture (Fin 2) :=
+  ChemicalMixture.comap fun m =>
+    binarySample m.toThermalState ![m.solvent, m.liq] (m.n * (1 - m.x)) (m.n * m.x)
+      (1 - m.x) m.x (mul_pos m.n_pos (sub_pos.mpr m.dilute)) (mul_pos m.n_pos m.x_pos)
+      (sub_pos.mpr m.dilute) m.x_pos
+
+/-- Gas pressure equals the Henry constant times the liquid solute activity. -/
+theorem HenryDiluteSolutionMixture.henry (m : HenryDiluteSolutionMixture) :
+    m.p = HenryLaw.henryConstant m.R m.T m.pRef m.gas m.liq * activity m 1 :=
+  HenryLaw.modelAssumptions_bridge m.toModelAssumptions
+
+end Chemlib.Bridges
+
+end

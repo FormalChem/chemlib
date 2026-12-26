@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.Linarith
@@ -204,3 +205,160 @@ theorem toUnits_concentrationStep (u : UnitScale) (c : S → ℝ) (i : S)
 end ReactionNetworkSystem
 
 end Chemlib.Kinetics
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+variable {S : Type*} [Fintype S] [DecidableEq S]
+
+namespace ReactionNetworkSystem
+
+variable {N : Type*} [ReactionNetworkSystem N S] (a : N) (x : S → ℝ)
+
+/-- Species velocity as a scalar sum of signed channel contributions. -/
+theorem coordinate_flux (i : S) :
+    netFlux a x i = ∑ j, massActionFlux a x j * (toNetwork a).rxnVec j i := by
+  rw [netFlux_eq_sum, Finset.sum_apply]
+  rfl
+
+/-- A species never consumed in net stoichiometry has nonnegative production. -/
+theorem production_nonneg (i : S) (hx : ∀ j, 0 ≤ x j)
+    (h : ∀ j, 0 ≤ (toNetwork a).rxnVec j i) : 0 ≤ netFlux a x i := by
+  rw [coordinate_flux]
+  exact Finset.sum_nonneg fun j _ => mul_nonneg (massActionFlux_nonneg a hx j) (h j)
+
+/-- Species unchanged in every channel are constant reservoirs. -/
+theorem reservoir_flux (i : S) (h : ∀ j, (toNetwork a).rxnVec j i = 0) :
+    netFlux a x i = 0 := by
+  simp [coordinate_flux, h]
+
+/-- With unit activities the channel coefficients are directly observable. -/
+theorem unit_flux (j : Fin (reactionCount a)) :
+    massActionFlux a (fun _ => 1) j = rateConst a j := by
+  simp [massActionFlux]
+
+/-- A mechanism with all channels inactive is stationary. -/
+theorem steady_of_inactive (h : ∀ j, massActionFlux a x j = 0) : netFlux a x = 0 := by
+  simp [netFlux_eq_sum, h]
+
+end ReactionNetworkSystem
+
+end Chemlib.Kinetics
+
+end
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+namespace ReactionNetworkSystem
+
+variable {N S : Type*} [Fintype S] [DecidableEq S]
+
+/-- Extent per volume for a single channel frozen over one time step. -/
+def channelStep [ReactionNetworkSystem N S] (n : N) (x : S → ℝ)
+    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) : Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((⟨massActionFlux n x r⟩ : Quantity ReactionRate) * dt)
+
+/-- Scalar extent per volume in SI coordinates. -/
+@[chemlib_simp] theorem channelStep_value [ReactionNetworkSystem N S] (n : N) (x : S → ℝ)
+    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) :
+    (channelStep n x r dt).value = massActionFlux n x r * dt.value := rfl
+
+/-- Converting a channel step agrees with multiplying the converted rate and duration. -/
+@[chemlib_simp] theorem toUnits_channelStep [ReactionNetworkSystem N S] (n : N)
+    (u : UnitScale) (x : S → ℝ)
+    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) :
+    toUnits u (channelStep n x r dt) =
+      toUnits u (⟨massActionFlux n x r⟩ : Quantity ReactionRate) * toUnits u dt := by
+  unfold channelStep
+  chemlib_units
+
+/-- Positive states and durations give strictly positive extent per volume. -/
+theorem channelStep_pos [ReactionNetworkSystem N S] (n : N) {x : S → ℝ} (h : IsPos x)
+    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) (ht : 0 < dt.value) :
+    0 < (channelStep n x r dt).value := by
+  rw [channelStep_value]
+  have hf := massActionFlux_pos n h r
+  chemlib_pos
+
+end ReactionNetworkSystem
+
+end Chemlib.Kinetics
+
+end
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Kinetics Kinetics.ReactionNetworkSystem
+
+namespace NetworkRates
+
+variable {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
+  (n : N) (x : S → ℝ) (i j : Fin (reactionCount n))
+
+/-- Ratio of positive channel fluxes. -/
+theorem ratio_pos (hx : IsPos x) : 0 < massActionFlux n x i / massActionFlux n x j :=
+  div_pos (massActionFlux_pos n hx i) (massActionFlux_pos n hx j)
+
+/-- Equality of two rates can be checked with a dimensionless ratio. -/
+theorem balance_iff (hx : IsPos x) :
+    massActionFlux n x i / massActionFlux n x j = 1 ↔
+      massActionFlux n x i = massActionFlux n x j :=
+  div_eq_one_iff_eq (massActionFlux_pos n hx j).ne'
+
+/-- Branches from a common source have the same concentration factor. -/
+theorem branch_cross (h : (toNetwork n).source i = (toNetwork n).source j) :
+    massActionFlux n x i * rateConst n j = massActionFlux n x j * rateConst n i := by
+  unfold massActionFlux
+  rw [h]
+  ring
+
+/-- The branching ratio is independent of positive activities. -/
+theorem branch_ratio (hx : IsPos x) (h : (toNetwork n).source i = (toNetwork n).source j) :
+    massActionFlux n x i / massActionFlux n x j = rateConst n i / rateConst n j := by
+  apply (div_eq_div_iff (massActionFlux_pos n hx j).ne' (rateConst_pos n j).ne').mpr
+  rw [branch_cross n x i j h, mul_comm]
+
+/-- Balanced opposing channels cancel in the species velocity. -/
+theorem pair_cancel (h : massActionFlux n x i = massActionFlux n x j)
+    (hv : (toNetwork n).rxnVec i = -(toNetwork n).rxnVec j) :
+    massActionFlux n x i • (toNetwork n).rxnVec i +
+      massActionFlux n x j • (toNetwork n).rxnVec j = 0 := by
+  simp [h, hv]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Extent accumulated at a frozen channel flux in a well-mixed volume. -/
+def channelExtent (v : Quantity Volume) (dt : Quantity (base .time)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨massActionFlux n x i⟩ : Quantity ReactionRate) * v * dt)
+
+/-- Converting a frozen-rate extent uses the same volume and time scales. -/
+@[chemlib_simp] theorem channelExtent_units (u : UnitScale) (v : Quantity Volume)
+    (dt : Quantity (base .time)) :
+    toUnits u (channelExtent n x i v dt) =
+      toUnits u (⟨massActionFlux n x i⟩ : Quantity ReactionRate) * toUnits u v * toUnits u dt := by
+  unfold channelExtent
+  chemlib_units
+
+/-- Common-source branching fixes the extent ratio for any positive exposure. -/
+theorem extent_ratio (u : UnitScale) (v : Quantity Volume) (dt : Quantity (base .time))
+    (hv : 0 < v.value) (ht : 0 < dt.value) (hx : IsPos x)
+    (h : (toNetwork n).source i = (toNetwork n).source j) :
+    toUnits u (channelExtent n x i v dt) / toUnits u (channelExtent n x j v dt) =
+      rateConst n i / rateConst n j := by
+  rw [dimensionless_ratio_unit_invariant]
+  simp only [channelExtent, Quantity.cast_value, Quantity.mul_value,
+    mul_div_mul_right _ _ ht.ne', mul_div_mul_right _ _ hv.ne', branch_ratio n x i j hx h]
+
+end NetworkRates
+
+end Chemlib.Bridges
+
+end
