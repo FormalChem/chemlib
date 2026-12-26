@@ -15,13 +15,17 @@ public import Chemlib.QuantumChemistry.DegeneratePerturbation
 public import Chemlib.QuantumChemistry.DeterminantExpansion
 public import Chemlib.QuantumChemistry.ElectronicStructureCore
 public import Chemlib.QuantumChemistry.GaussianIntegrals
+public import Chemlib.QuantumChemistry.HartreeFockExistence
 public import Chemlib.QuantumChemistry.HydrogenSpectrum
 public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 public import Chemlib.QuantumChemistry.KramersDegeneracy
 public import Chemlib.QuantumChemistry.LaguerrePoly
 public import Chemlib.QuantumChemistry.LowdinOrthogonalization
+public import Chemlib.QuantumChemistry.MolecularSymmetryAction
 public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
+public import Chemlib.QuantumChemistry.Operators.CoulombHardy
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
+public import Chemlib.QuantumChemistry.Operators.HamiltonianFamily
 public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
 public import Chemlib.QuantumChemistry.Operators.QuantumModelInstances

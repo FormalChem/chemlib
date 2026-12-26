@@ -210,6 +210,7 @@ theorem isClosedOp_of_top_domain (A : DenselyDefinedSymmetricOp H) (hd : A.domai
 
 /-- Read `B.isRelativelyBounded_by A a b` as a bound on the perturbation `B` by
 the unperturbed operator `A` on the domain of `A`. -/
+@[nolint defsWithUnderscore]
 abbrev isRelativelyBounded_by (B A : DenselyDefinedSymmetricOp H) (a b : ℝ) : Prop :=
   A.IsRelativelyBounded B a b
 

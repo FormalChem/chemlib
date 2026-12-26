@@ -1,5 +1,8 @@
 module
 
+public import Chemlib.Dynamics.PositiveInvariance
+public import Chemlib.Kinetics.DirectedKernelBridge
+
 public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Chemlib.Kinetics.DeficiencyZeroExistence
 public import Chemlib.Kinetics.KineticsNetworkInstances
@@ -164,6 +167,84 @@ theorem stationaryCoordinates (n : N) (hd : (toNetwork n).deficiency = 0)
 theorem unitProduction (n : N) (i : S) :
     netFlux n (fun _ => 1) i = ∑ j, rateConst n j * (toNetwork n).rxnVec j i := by
   simp only [coordinate_flux, unit_flux]
+
+/-- Weak reversibility gives a strictly positive right kernel vector for the directed matrix. -/
+theorem directedKernel (n : N) (hw : (toNetwork n).IsWeaklyReversible) :
+    ∃ w, IsPos w ∧ ((toNetwork n).directedGraph (rateConst n)).directedLaplacian *ᵥ w = 0 := by
+  refine ⟨_, ?_, (toNetwork n).linkageWeights_kernel (rateConst n)⟩
+  rw [(toNetwork n).linkageWeights_eq]
+  exact (toNetwork n).treeWeight_pos (rateConst_pos n) hw
+
+/-- A positive stationary state at deficiency zero supplies directed kernel weights. -/
+theorem directedKernelOfSteady (n : N) (hd : (toNetwork n).deficiency = 0)
+    {x : S → ℝ} (hp : IsPos x) (hz : netFlux n x = 0) :
+    ∃ w, IsPos w ∧ ((toNetwork n).directedGraph (rateConst n)).directedLaplacian *ᵥ w = 0 :=
+  directedKernel n (weaklyReversible_of_steady n hd hp hz)
+
+/-- The complex monomials are a directed kernel vector exactly at complex balance. -/
+theorem balancedDirected (n : N) {x : S → ℝ} (hp : IsPos x) :
+    IsComplexBalanced n x ↔
+      ((toNetwork n).directedGraph (rateConst n)).directedLaplacian *ᵥ
+        (fun c => monomial ((toNetwork n).complexVec c) x) = 0 := by
+  rw [balanced_iff, ReactionNetwork.IsComplexBalanced, and_iff_right hp,
+    ReactionNetwork.directedGraph_mulVec]
+
+/-- At deficiency zero the directed monomial condition detects species stationarity. -/
+theorem steadyDirected (n : N) (hd : (toNetwork n).deficiency = 0) {x : S → ℝ} (hp : IsPos x) :
+    netFlux n x = 0 ↔
+      ((toNetwork n).directedGraph (rateConst n)).directedLaplacian *ᵥ
+        (fun c => monomial ((toNetwork n).complexVec c) x) = 0 := by
+  rw [← balancedDirected n hp]
+  exact ⟨complexBalanced_of_steady n hp hd, steady_of_complexBalanced n⟩
+
+/-- At a depleted species, freezing the current rate gives a nonnegative increment. -/
+theorem depletedStep (n : N) {z : S → ℝ} (hz : ∀ j, 0 ≤ z j) {i : S} (hi : z i = 0)
+    (dt : Quantity (base .time)) (ht : 0 ≤ dt.value) :
+    0 ≤ (concentrationStep n z i dt).value :=
+  mul_nonneg (PositiveInvariance.inward (toNetwork n)
+    (k := rateConst n) (fun r => (rateConst_pos n r).le) hz hi) ht
+
+variable (n : N) {x₀ : S → ℝ} {x : ℝ → S → ℝ}
+    (hx : IsGlobalForwardSolution (netFlux n) x₀ x)
+
+include hx in
+/-- Every forward trajectory from the closed orthant retains nonnegative channel rates. -/
+theorem forwardChannelNonneg (h₀ : ∀ i, 0 ≤ x₀ i) {t : ℝ} (ht : 0 ≤ t)
+    (r : Fin (reactionCount n)) : 0 ≤ massActionFlux n (x t) r := by
+  apply massActionFlux_nonneg n _ r
+  exact PositiveInvariance.nonneg (fun j => (rateConst_pos n j).le)
+    ((solution_iff n x₀ x).mp hx) (by rw [hx.1.1]; exact h₀) ht
+
+include hx in
+/-- A positive initial state stays strictly positive at every finite forward time. -/
+theorem forwardPositive (h₀ : IsPos x₀) {t : ℝ} (ht : 0 ≤ t) : IsPos (x t) := by
+  have hc : ContinuousOn x (Set.Icc 0 t) :=
+    fun s hs => (hx.1.2 s hs.1).continuousWithinAt.mono Set.Icc_subset_Ici_self
+  obtain ⟨B, hb⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
+  have hp : IsPos (x 0) := hx.1.1.symm ▸ h₀
+  have bound : ∀ s ∈ Set.Icc 0 t, ∀ i, |x s i| ≤ B := by
+    intro s hs i
+    rw [← Real.norm_eq_abs]
+    exact (norm_le_pi_norm (x s) i).trans (hb s hs)
+  obtain ⟨_, _, h⟩ := PositiveInvariance.exists_exponential_lower_bound
+    (fun j => (rateConst_pos n j).le) ((solution_iff n x₀ x).mp hx)
+    (fun i => (hp i).le) bound
+  intro i
+  exact (h i (hp i) t ⟨ht, le_rfl⟩).1.trans_le (h i (hp i) t ⟨ht, le_rfl⟩).2
+
+include hx in
+/-- No channel loses its positive instantaneous extent along a positive trajectory. -/
+theorem forwardChannelStep (h₀ : IsPos x₀) {t : ℝ} (ht : 0 ≤ t)
+    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) (hd : 0 < dt.value) :
+    0 < (channelStep n (x t) r dt).value :=
+  channelStep_pos n (forwardPositive n hx h₀ ht) r dt hd
+
+include hx in
+/-- At zero deficiency, a positive orbit can be stationary only at complex balance. -/
+theorem forwardStationary (h₀ : IsPos x₀) {t : ℝ} (ht : 0 ≤ t)
+    (hd : (toNetwork n).deficiency = 0) (hz : netFlux n (x t) = 0) :
+    IsComplexBalanced n (x t) :=
+  complexBalanced_of_steady n (forwardPositive n hx h₀ ht) hd hz
 
 end
 

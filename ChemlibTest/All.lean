@@ -13,3 +13,5 @@ public import ChemlibTest.V26NewAPIs
 public import ChemlibTest.V27NewAPIs
 public import ChemlibTest.V28NewAPIs
 public import ChemlibTest.V29NewAPIs
+public import ChemlibTest.V30NewAPIs
+public import ChemlibTest.V30Tactics

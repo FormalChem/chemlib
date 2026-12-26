@@ -209,7 +209,7 @@ theorem parallel_halfLife_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [
   firstOrderHalfLife_pos _ (ParallelReactions.totalRate_pos fun i =>
     ActivatedRateClass.rate_pos (m i) ht)
 
-/-- Doubling of the batch ratio and halving under the same linear frequency take
+/-- Doubling of the autocatalytic ratio and halving under the same linear frequency take
 the same time, including the unit conversion. -/
 @[chemlib_simp] theorem ratio_doubling_time (m : Autocatalysis.ModelAssumptions) :
     firstOrderHalfLife (Autocatalysis.growthFrequency m) = Autocatalysis.doublingTime m := by

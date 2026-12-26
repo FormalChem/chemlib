@@ -1,5 +1,8 @@
 module
 
+public import Chemlib.ComputationalChemistry.EquivarianceD
+public import Chemlib.QuantumChemistry.Operators.HamiltonianFamily
+
 public import Chemlib.ComputationalChemistry.ConfigurationInteraction
 public import Chemlib.ComputationalChemistry.ConformationalAveraging
 public import Chemlib.ComputationalChemistry.CoupledClusterExponential
@@ -131,6 +134,108 @@ theorem forest_ratio (u : UnitScale) (β ref : Quantity Energy) (n : ℕ) :
   rw [← sameDimRatio_in_units, sameDimRatio_value,
     resonanceEnergy_forest _ (isAcyclic_pathGraph n)]
   chemlib_units
+
+section
+
+open EquivarianceD
+
+/-- Averaging the net force over conformers preserves translational balance in every unit. -/
+theorem averageNetForce {d : ℕ} {N ι : Type*} [Fintype N] [DecidableEq N] [Fintype ι]
+    [Nonempty ι] (u : UnitScale) {V : ConfigD d N → ℝ} (r : ι → ConfigD d N)
+    (inv : IsTranslationInvariantD V) (hd : ∀ j, DifferentiableAt ℝ V (r j))
+    (k : Fin d) {kT : ℝ} (ht : 0 < kT) :
+    average (fun j => ∑ i, toUnits u (forceQuantity V (r j) i k)) (V ∘ r) kT = 0 := by
+  have hz (j : ι) := sum_toUnits_forceD_eq_zero u inv (hd j) k
+  simp only [hz]
+  exact average_const _ _ _ inferInstance ht
+
+/-- A different origin for each conformer changes neither weights nor force averages. -/
+theorem translatedAverageForce {d : ℕ} {N ι : Type*} [Finite N] [DecidableEq N] [Fintype ι]
+    (u : UnitScale) {V : ConfigD d N → ℝ} (r : ι → ConfigD d N)
+    (inv : IsTranslationInvariantD V) (hd : ∀ j, DifferentiableAt ℝ V (r j))
+    (a : ι → Fin d → ℝ) (i : N) (k : Fin d) (kT : ℝ) :
+    average (fun j => toUnits u (forceQuantity V (translateD (a j) (r j)) i k))
+      (fun j => V (translateD (a j) (r j))) kT =
+    average (fun j => toUnits u (forceQuantity V (r j) i k)) (V ∘ r) kT := by
+  have hf (j : ι) := toUnits_forceD_translate u inv (hd j) (a j) i k
+  have he (j : ι) := inv (a j) (r j)
+  simp only [hf, he, Function.comp_def]
+
+end
+
+section
+
+open QuantumHamiltonianSystemFamily
+
+variable {Q : Type*} {H : Q → Type*} [∀ q, NormedAddCommGroup (H q)]
+    [∀ q, InnerProductSpace ℂ (H q)] [∀ q, CompleteSpace (H q)]
+    [QuantumHamiltonianSystemFamily Q H]
+
+/-- Reversing a sector change negates the variational gap. -/
+theorem reverseGap (a b : Q) :
+    ionizationGap (H := H) b a = -ionizationGap (H := H) a b := by
+  rw [ionizationGap, ionizationGap, neg_sub]
+
+/-- An intermediate charge sector cancels in a two-step ionization energy. -/
+theorem successiveGap (a b c : Q) :
+    ionizationGap (H := H) a b + ionizationGap (H := H) b c =
+      ionizationGap (H := H) a c := by
+  unfold ionizationGap
+  rw [add_comm, sub_add_sub_cancel]
+
+/-- Positive ionization energy means strict ordering of the two variational infima. -/
+theorem positiveGap (a b : Q) :
+    0 < ionizationGap (H := H) a b ↔ sectorEnergy (H := H) a < sectorEnergy (H := H) b :=
+  sub_pos
+
+/-- A neutral trial below the ionic form bound certifies a positive gap. -/
+theorem boundIonization (a b : Q) (x : (op (H := H) a).domain) (y : (op (H := H) b).domain)
+    (hx : x.val ≠ 0) (hy : ‖y.val‖ = 1)
+    (h : rayleigh (H := H) a x < groundEnergy (H := H) b) :
+    0 < ionizationGap (H := H) a b := by
+  apply (positiveGap (H := H) a b).mpr
+  exact lt_of_le_of_lt (sectorEnergy_le_rayleigh (H := H) a x hx)
+    (lt_of_lt_of_le (show (⟨rayleigh (H := H) a x⟩ : Quantity Energy) <
+      ⟨groundEnergy (H := H) b⟩ from h) (groundEnergy_le_sectorEnergy (H := H) b y hy))
+
+variable {ι : Type*} [Fintype ι] [Nonempty ι] (q : Q)
+    (v : ι → (op (H := H) q).domain) (hv : ∀ i, (v i).val ≠ 0)
+
+include hv in
+/-- Any Boltzmann average of trial energies lies above the variational infimum. -/
+theorem averageTrialBound (E : ι → ℝ) {kT : ℝ} (ht : 0 < kT) :
+    (sectorEnergy (H := H) q).value ≤
+      average (fun i => rayleigh (H := H) q (v i)) E kT := by
+  let f := fun i => rayleigh (H := H) q (v i)
+  have hl : ∀ i, (sectorEnergy (H := H) q).value ≤ f i :=
+    fun i => sectorEnergy_le_rayleigh (H := H) q (v i) (hv i)
+  exact (average_bounds (E := E) (M := Finset.univ.sup' Finset.univ_nonempty f)
+    inferInstance hl
+    (fun i => Finset.le_sup' f (Finset.mem_univ i)) ht).1
+
+include hv in
+/-- The trial partition sum cannot exceed the degeneracy times the ground-state weight. -/
+theorem trialPartitionBound {kT : ℝ} (ht : 0 < kT) :
+    partition (fun i => rayleigh (H := H) q (v i)) kT ≤
+      Fintype.card ι * Real.exp (-(sectorEnergy (H := H) q).value / kT) := by
+  have h := partition_antitone (E := fun _ : ι => (sectorEnergy (H := H) q).value)
+    (E' := fun i => rayleigh (H := H) q (v i)) ht
+    (fun i => sectorEnergy_le_rayleigh (H := H) q (v i) (hv i))
+  exact h.trans (partition_le_card_mul ht (i₀ := Classical.arbitrary ι) (fun _ => le_rfl))
+
+include hv in
+/-- The entropy correction bounds how far a finite trial free energy can fall below the infimum. -/
+theorem trialFreeEnergyBound {kT : ℝ} (ht : 0 < kT) :
+    (sectorEnergy (H := H) q).value - kT * Real.log (Fintype.card ι) ≤
+      freeEnergy (fun i => rayleigh (H := H) q (v i)) kT := by
+  let f := fun i => rayleigh (H := H) q (v i)
+  obtain ⟨i, _, hi⟩ := Finset.exists_min_image Finset.univ f Finset.univ_nonempty
+  have h : (sectorEnergy (H := H) q).value ≤ f i :=
+    sectorEnergy_le_rayleigh (H := H) q (v i) (hv i)
+  exact (sub_le_sub h le_rfl).trans
+    (freeEnergy_ge_min (E := f) ht inferInstance (i₀ := i) fun j => hi j (Finset.mem_univ j))
+
+end
 
 set_option linter.hashCommand false in
 #lint only docBlame

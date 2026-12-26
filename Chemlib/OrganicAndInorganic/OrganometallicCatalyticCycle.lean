@@ -395,7 +395,7 @@ noncomputable instance {n : ℕ} [NeZero n] : ReversibleInterface (CycleEdge n) 
   netFlux_eq_zero_iff m x hx
 
 /-- Two ligand capture steps with a common attempt frequency have an Eyring ratio. -/
-theorem capture_step_ratio {n : ℕ} [NeZero n] (p : Fin n → LigandSubstitutionMechanisms.Profile)
+theorem capture_step_ratio {n : ℕ} (p : Fin n → LigandSubstitutionMechanisms.Profile)
     {ν : ℝ} (hν : 0 < ν) (rt : ℝ) (i j : Fin n) :
     let A := fun k => LigandSubstitutionMechanisms.barrier (p k)
     eyringRate ν rt A i / eyringRate ν rt A j = Real.exp ((A j - A i) / rt) :=

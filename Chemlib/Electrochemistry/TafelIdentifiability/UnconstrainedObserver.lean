@@ -591,21 +591,21 @@ theorem ReactantCycleParams.response_eq {m : ℕ} [NeZero m] (p : ReactantCycleP
 
 /-- Average resistive power for rectangular pulses. Each cycle also dissipates a specified
 switching energy in the resistance, for instance during capacitive charging. -/
-def pulsedOhmicLoss (R peak duty frequency switchingEnergy : ℝ) : ℝ :=
-  duty * R * peak ^ 2 + frequency * switchingEnergy
+def pulsedOhmicLoss (Rohm peak duty frequency switchingEnergy : ℝ) : ℝ :=
+  duty * Rohm * peak ^ 2 + frequency * switchingEnergy
 
 /-- Useful chemical power divided by total power in the two-loss model. -/
-def pulsedEnergyEfficiency (useful R peak duty frequency switchingEnergy : ℝ) : ℝ :=
-  useful / (useful + pulsedOhmicLoss R peak duty frequency switchingEnergy)
+def pulsedEnergyEfficiency (useful Rohm peak duty frequency switchingEnergy : ℝ) : ℝ :=
+  useful / (useful + pulsedOhmicLoss Rohm peak duty frequency switchingEnergy)
 
-theorem pulsedOhmicLoss_increment (R I d f E δ : ℝ) :
-    pulsedOhmicLoss R I d (f + δ) E = pulsedOhmicLoss R I d f E + δ * E := by
+theorem pulsedOhmicLoss_increment (Rohm I d f E δ : ℝ) :
+    pulsedOhmicLoss Rohm I d (f + δ) E = pulsedOhmicLoss Rohm I d f E + δ * E := by
   unfold pulsedOhmicLoss
   ring
 
-theorem pulsedEnergyEfficiency_strictAnti {P R I d E : ℝ}
-    (hp : 0 < P) (hr : 0 ≤ R) (hd : 0 ≤ d) (he : 0 < E) :
-    StrictAntiOn (fun f => pulsedEnergyEfficiency P R I d f E) (Set.Ici 0) := by
+theorem pulsedEnergyEfficiency_strictAnti {P Rohm I d E : ℝ}
+    (hp : 0 < P) (hr : 0 ≤ Rohm) (hd : 0 ≤ d) (he : 0 < E) :
+    StrictAntiOn (fun f => pulsedEnergyEfficiency P Rohm I d f E) (Set.Ici 0) := by
   intro f hf g _ h
   change 0 ≤ f at hf
   unfold pulsedEnergyEfficiency pulsedOhmicLoss
@@ -625,14 +625,14 @@ theorem overpotentialShift_value (f : Quantity (-ElectricPotential)) (α decades
     mul_div_assoc]
 
 /-- Cycle-averaged power dissipated by the pulses. -/
-def pulsePower (R : Quantity (ElectricPotential - base .current)) (I : Quantity (base .current))
+def pulsePower (Rohm : Quantity (ElectricPotential - base .current)) (I : Quantity (base .current))
     (d : ℝ) (f : Quantity Frequency) (E : Quantity Energy) : Quantity Power :=
-  d • Quantity.cast (by dim_eq) (R * I * I) + Quantity.cast (by dim_eq) (f * E)
+  d • Quantity.cast (by dim_eq) (Rohm * I * I) + Quantity.cast (by dim_eq) (f * E)
 
-theorem pulsePower_value (R : Quantity (ElectricPotential - base .current))
+theorem pulsePower_value (Rohm : Quantity (ElectricPotential - base .current))
     (I : Quantity (base .current)) (d : ℝ) (f : Quantity Frequency) (E : Quantity Energy) :
-    (pulsePower R I d f E).value = pulsedOhmicLoss R.value I.value d f.value E.value := by
-  change d * (R.value * I.value * I.value) + f.value * E.value = _
+    (pulsePower Rohm I d f E).value = pulsedOhmicLoss Rohm.value I.value d f.value E.value := by
+  change d * (Rohm.value * I.value * I.value) + f.value * E.value = _
   unfold pulsedOhmicLoss
   ring
 

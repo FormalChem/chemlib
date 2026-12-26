@@ -6,7 +6,9 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Dynamics.BendixsonDulac
+public import Chemlib.Dynamics.BoxNeumannPoincare
 public import Chemlib.Dynamics.Brusselator
+public import Chemlib.Dynamics.CaratheodoryFlow
 public import Chemlib.Dynamics.DetailedBalance
 public import Chemlib.Dynamics.FirstIntegrals
 public import Chemlib.Dynamics.Flow
@@ -17,6 +19,7 @@ public import Chemlib.Dynamics.LotkaVolterra
 public import Chemlib.Dynamics.NagumoTangency
 public import Chemlib.Dynamics.NeumannPoincare
 public import Chemlib.Dynamics.NeumannPoincareRD
+public import Chemlib.Dynamics.PositiveInvariance
 public import Chemlib.Dynamics.ReactionDiffusionPDE
 public import Chemlib.Dynamics.ScalarFlows
 public import Chemlib.Dynamics.TuringInstability

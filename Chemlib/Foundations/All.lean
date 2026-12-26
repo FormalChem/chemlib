@@ -9,6 +9,7 @@ public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.ChemicalSystemInstances
 public import Chemlib.Foundations.CourantFischer
 public import Chemlib.Foundations.DimensionalChemistry
+public import Chemlib.Foundations.DirectedMatrixTree
 public import Chemlib.Foundations.Farkas
 public import Chemlib.Foundations.JensenConvexity
 public import Chemlib.Foundations.LatticeClosureIteration

@@ -125,7 +125,7 @@ theorem continuous_density (M N : ℕ) :
 /-- Polynomial contraction followed by real projection is continuous. -/
 theorem continuous_hfEnergy (N : ℕ) :
     Continuous (hfEnergy h V (N := N)) := by
-  have hd := (continuous_density M N).matrix_elem
+  have := (continuous_density M N).matrix_elem
   unfold hfEnergy hfEnergyComplex
   dsimp only
   fun_prop

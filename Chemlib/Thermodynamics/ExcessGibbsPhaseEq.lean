@@ -58,11 +58,13 @@ theorem simplex_convex : Convex ℝ (simplex k) := by
     hx.2, hy.2, mul_one] using hab
 
 /-- Symmetric pair Margules energy for symmetric, zero-diagonal interactions. -/
+@[nolint defsWithUnderscore]
 def gE_margules (A : Fin k → Mix k) (x : Mix k) : ℝ :=
   (∑ i, ∑ j, A i j * x i * x j) / 2
 
 /-- Wilson energy. Centering the interaction matrix at one gives a smooth ideal
 extension off the simplex. The physical domain has positive local sums. -/
+@[nolint defsWithUnderscore]
 def gE_wilson (Λ : Fin k → Mix k) (x : Mix k) : ℝ :=
   -∑ i, x i * Real.log (1 + ∑ j, x j * (Λ i j - 1))
 
@@ -73,6 +75,7 @@ theorem wilson_on_simplex (Λ : Fin k → Mix k) {x : Mix k} (hx : x ∈ simplex
 
 /-- Non-random two-liquid model with directed interaction and nonrandomness matrices.
 Local denominators must be nonzero for physical interpretation. -/
+@[nolint defsWithUnderscore]
 def gE_nrtl (τ α : Fin k → Mix k) (x : Mix k) : ℝ :=
   ∑ i, x i * ((∑ j, x j * τ j i * Real.exp (-α j i * τ j i)) /
     ∑ j, x j * Real.exp (-α j i * τ j i))
@@ -82,12 +85,15 @@ def gamma (g : Mix k → ℝ) (x : Mix k) (i : Fin k) : ℝ :=
   Real.exp (g x + fderiv ℝ g x (Pi.single i 1 - x))
 
 /-- Margules activity coefficients. -/
+@[nolint defsWithUnderscore]
 def gamma_margules (A : Fin k → Mix k) := gamma (gE_margules A)
 
 /-- Wilson activity coefficients. -/
+@[nolint defsWithUnderscore]
 def gamma_wilson (Λ : Fin k → Mix k) := gamma (gE_wilson Λ)
 
 /-- NRTL activity coefficients. -/
+@[nolint defsWithUnderscore]
 def gamma_nrtl (τ α : Fin k → Mix k) := gamma (gE_nrtl τ α)
 
 private theorem ideal_gamma (g : Mix k → ℝ) (h : ∀ y, g y = 0) (x : Mix k) (i : Fin k) :

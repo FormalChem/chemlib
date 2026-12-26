@@ -149,6 +149,7 @@ private theorem scaledFlux_diff : DifferentiableAt ℝ (scaledFlux f b) 1 := by
 
 /-- Campbell control is d log |TOF| / dt at t = 0 when both rates of edge i are
 multiplied by exp t and all other edges are unchanged. -/
+@[nolint defsWithUnderscore]
 def X_RC (f b : Fin m → ℝ) (i : Fin m) : ℝ :=
   deriv (fun t => Real.log |scaledFlux f b (1 + (Real.exp t - 1) • Pi.single i 1)|) 0
 

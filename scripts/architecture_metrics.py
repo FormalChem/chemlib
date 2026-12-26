@@ -28,6 +28,7 @@ CLASSES = {
     "ThermodynamicPhase": "phase_modules",
     "ReactionNetworkSystem": "reaction_network_modules",
     "QuantumHamiltonianSystem": "hamiltonian_modules",
+    "QuantumHamiltonianSystemFamily": "hamiltonian_family_modules",
 }
 # Scalar and coupled laws share both API modules and one coverage metric.
 FAMILY = {name: name for name in CLASSES}
@@ -60,10 +61,14 @@ REPRESENTATION = re.compile(r"\b(?:RepresentationTheory|PointGroupRepresentation
 MANIFOLD = re.compile(
     r"\b(?:Manifold|IsManifold|ChartedSpace|ModelWithCorners|ContMDiff|MDifferentiable)\b")
 QUANTITY = re.compile(r"\bQuantity\b")
-TOOLS = re.compile(r"\b(?:dim_eq|positivity|chemlib_simp|UnitScale|toUnits)\b")
+TOOLS = re.compile(
+    r"\b(?:dim_eq|positivity|chemlib_simp|UnitScale|toUnits|"
+    r"chemlib_(?:units|convert|bound|maxwell|crn))\b")
 SIMP = re.compile(r"@\[[^\]]*\bchemlib_simp\b")
 DOMAIN_SIMP = re.compile(r"\bchemlib_(?:(?:stoich|thermo)_)?simp\b")
-CHEM_TACTIC = re.compile(r"(?<![.\w'])chemlib_(?:pos|units|simp_all|stoich|thermo)(?![\w'])")
+CHEM_TACTIC = re.compile(
+    r"(?<![.\w'])chemlib_(?:pos|units|simp_all|stoich|thermo|"
+    r"convert|bound|maxwell|crn)(?![\w'])")
 WORDS = re.compile(r"[\w']+")
 
 
@@ -187,7 +192,20 @@ def measure():
     cross_domain = {(src, dst) for src, dst in edges if src.split(".")[1] != dst.split(".")[1]}
     imported = {dst for _, dst in edges}
     islands = sorted(sources.keys() - imported)
+    non_terminal = [m for m in islands if not m.endswith("Synthesis")
+                    and not m.startswith("Chemlib.Bridges.")
+                    and m not in {"Chemlib.Meta.Automation", "Chemlib.Meta.Status"}]
+    domain_sources = {m for m in sources if m.split(".")[1] not in {"Foundations", "Meta"}}
+    pure_domain = {m for m in domain_sources if not m.startswith("Chemlib.Bridges.")
+                   and not m.endswith(("Instances", "Synthesis", "Bridge"))}
+    real_consumers = {dst for src, dst in edges if not src.startswith("Chemlib.Bridges.")
+                      and not src.endswith(("Synthesis", "Instances"))}
+    uncovered = []
     metrics.update(
+        non_terminal_islands=len(non_terminal), non_terminal_island_modules=non_terminal,
+        pure_domain_modules=len(pure_domain),
+        pure_domain_with_real_consumers=len(pure_domain & real_consumers),
+        pure_domain_real_consumer_ratio=len(pure_domain & real_consumers) / len(pure_domain),
         cross_domain_import_edges=len(cross_domain),
         cross_domain_modules=len({m for edge in cross_domain for m in edge}),
         modules_with_consumers=len(imported), island_count=len(islands),
@@ -260,7 +278,10 @@ def measure():
         bodies[module] = "\n".join(expressions)
         if domain != "Meta":
             metrics["domain_chem_tactics_modules"] += bool(CHEM_TACTIC.search(bodies[module]))
-        if domain not in ("Foundations", "Meta") and has_quantity_theorem:
+        if (module in domain_sources and not has_quantity_theorem
+                and module + "Quantity" not in sources):
+            uncovered.append(module)
+        if module in domain_sources and has_quantity_theorem:
             metrics["domain_quantity_theorem_modules"] += 1
             theorem_domains.add(domain)
         if module != PREMISES:
@@ -342,6 +363,15 @@ def measure():
         metrics[key] = len(modules)
         all_modules.update(modules)
         all_theorems.update(generic[cls])
+    # After folding LinearFluxLaw into LinearTransportLaw, count only family roots.
+    metrics.update(
+        domain_without_quantity_coverage=len(uncovered),
+        domain_without_quantity_modules=uncovered,
+        total_core_instances=sum(len(instances[cls]) for cls in CLASSES),
+        native_in_domain_instances=sum(m in pure_domain for cls in CLASSES for m in instances[cls]),
+        pure_domain_core_class_modules=len(pure_domain & strict_modules),
+        pure_domain_core_class_adoption=len(pure_domain & strict_modules) / len(pure_domain),
+    )
     metrics["strict_typeclass_modules"] = len(strict_modules)
     metrics["total_typeclass_modules"] = len(all_modules)
     metrics["total_generic_theorems"] = len(all_theorems)
@@ -391,12 +421,39 @@ def failures_v029(metrics):
         yield f"island_count <= 25 (actual {metrics['island_count']})"
 
 
+def failures_v030(metrics):
+    for key in ("files_over_800", "bare_mathlib_tactic", "bare_constants_without_premises",
+                "domain_without_quantity_coverage", "non_terminal_islands"):
+        if metrics[key] != 0:
+            yield f"{key} == 0 (actual {metrics[key]})"
+    if metrics["island_count"] > 18:
+        yield f"island_count <= 18 (actual {metrics['island_count']})"
+    for key, minimum in {
+        "native_in_domain_instances": 130, "total_core_instances": 220,
+        "pure_domain_core_class_adoption": 0.60, "pure_domain_real_consumer_ratio": 0.72,
+        "strict_typeclass_modules": 230, "total_generic_theorems": 550,
+        "domain_chem_tactics_modules": 300, "dim_eq_modules": 330,
+        "domain_simp_rules_total": 950,
+    }.items():
+        if metrics[key] < minimum:
+            yield f"{key} >= {minimum} (actual {metrics[key]})"
+
+
 def markdown(metrics):
     print("# Chemlib architecture\n")
     print("| Metric | Count |\n|---|---:|")
     labels = {
         "non_unit_mixture_instances": "ChemicalMixture instances with non-Unit species",
         "non_barrel_modules": "Non-barrel modules",
+        "domain_without_quantity_coverage": "Domain modules without Quantity coverage",
+        "non_terminal_islands": "Non-terminal modules without consumers",
+        "pure_domain_modules": "Pure domain modules",
+        "pure_domain_core_class_modules": "Pure domain modules using core classes",
+        "pure_domain_core_class_adoption": "Core class adoption in pure domain modules",
+        "pure_domain_with_real_consumers": "Pure domain modules with qualifying consumers",
+        "pure_domain_real_consumer_ratio": "Direct consumer coverage in pure domain modules",
+        "native_in_domain_instances": "Core instances in pure domain modules",
+        "total_core_instances": "Total core instances",
         "strict_typeclass_modules": "Modules defining or using core class APIs",
         "foundations_modules": "Foundations modules",
         "meta_modules": "Meta modules",
@@ -429,7 +486,9 @@ def markdown(metrics):
         "total_generic_theorems": "Distinct generic theorems",
     }
     for key, value in metrics.items():
-        if isinstance(value, int) and key not in CLASSES.values():
+        if isinstance(value, float):
+            print(f"| {labels[key]} | {value:.2%} |")
+        elif isinstance(value, int) and key not in CLASSES.values():
             print(f"| {labels[key]} | {value} |")
     print("\n| Class | Importing or defining | Instances | Instance modules | "
           "Generic theorems | Domain consumers |")
@@ -453,14 +512,17 @@ def main():
     parser.add_argument("--check-v023", action="store_true", help="enforce v0.2.3 thresholds")
     parser.add_argument("--check-v028", action="store_true", help="enforce v0.28 thresholds")
     parser.add_argument("--check-v029", action="store_true", help="enforce v0.29 thresholds")
+    parser.add_argument("--check-v030", action="store_true", help="enforce v0.30 thresholds")
     args = parser.parse_args()
     metrics = measure()
     if args.json:
         print(json.dumps(metrics, indent=2, sort_keys=True))
     else:
         markdown(metrics)
-    if args.check_v023 or args.check_v028 or args.check_v029:
+    if args.check_v023 or args.check_v028 or args.check_v029 or args.check_v030:
         failed = list(failures(metrics)) if args.check_v023 else []
+        if args.check_v030:
+            failed.extend(failures_v030(metrics))
         if args.check_v029:
             failed.extend(failures_v029(metrics))
         elif args.check_v028:

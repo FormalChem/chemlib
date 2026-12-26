@@ -95,6 +95,18 @@ macro_rules
           (repeat' apply And.intro) <;>
           first | (solve | norm_num) | chemlib_pos | nlinarith))
 
+/-- An electronvolt is the energy unit of the electronvolt scale. -/
+theorem electronVolt_reading : toUnits evScale electronVolt = 1 := by chemlib_convert
+
+/-- Energy calibration for a photon of wavenumber one inverse centimetre. -/
+theorem wavenumber_energy (p : PlanckConstant) :
+    dimScale (wavenumberScale p) Energy = p.h * 299792458 * 100 := by chemlib_convert
+
+/-- A multiple of the calibrated Hartree energy retains its coefficient. -/
+theorem hartree_reading (a : AtomicUnits) (x : ℝ) :
+    toUnits (hartreeScale a) (ofUnits siScale Energy (a.hartree * x)) = x := by
+  chemlib_convert
+
 end
 
 end Chemlib.Foundations.UnitSystems

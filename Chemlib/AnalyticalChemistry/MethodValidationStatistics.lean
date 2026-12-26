@@ -510,7 +510,8 @@ theorem column_resolution_ceiling (m : Chromatography.RetentionIsotherm)
   rw [Chromatography.RetentionIsotherm.resolution_eq]
   have ha := zero_lt_one.trans hα
   have hd := sub_pos.mpr hα
-  exact mul_le_of_le_one_right (by positivity)
+  exact mul_le_of_le_one_right
+    (mul_nonneg (by positivity) (div_pos hd ha).le)
     (Chemlib.SurfaceAndCatalysis.IsothermClass.AdsorptionIsotherm.coverage_le_one m hr)
 
 /-- Agreement with the reference produces zero standardized bias. -/
