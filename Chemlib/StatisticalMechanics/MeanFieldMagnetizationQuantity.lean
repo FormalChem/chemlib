@@ -95,3 +95,17 @@ theorem splitting_of_curie_ratio (J h : Quantity Energy) (hh : 0 < h.value)
 end Chemlib.StatisticalMechanics.MeanFieldMagnetization
 
 end
+
+namespace Chemlib.StatisticalMechanics.MeanFieldMagnetization
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.Premises
+
+/-- The canonical coupling inferred from the bath equals the Curie ratio. -/
+theorem canonical_curie_ratio {M : Type*} [CanonicalEnsemble M] (m : M)
+    (J : Quantity Energy) (z : ℕ) (k : BoltzmannConstant) (t : PositiveTemperature)
+    (h : CanonicalEnsemble.invTemp m = (k.kB * t.T)⁻¹) :
+    CanonicalEnsemble.invTemp m * (z * J.value) = (curiePoint J z k).value / t.T := by
+  rw [h, reducedCoupling_eq_temperatureRatio]
+
+end Chemlib.StatisticalMechanics.MeanFieldMagnetization

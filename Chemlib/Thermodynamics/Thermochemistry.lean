@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.StoichiometricSystemClass
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
@@ -318,5 +320,56 @@ theorem gibbs_sum {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M) (ν : 
     reactionEnthalpy ν (ChemicalMixture.chemPot m) = ChemicalMixture.reactionGibbs m ν :=
   reactionEnthalpy_eq_dotProduct _ _
 end ThermoUnits
+
+end Chemlib.Thermodynamics.Thermochemistry
+
+namespace Chemlib.Thermodynamics.Thermochemistry
+
+open Chemlib.Foundations Stoichiometry Matrix
+
+/-- A reaction network equipped with species calorimetry over a temperature interval. -/
+structure Calorimetry (S R : Type*) where
+  /-- Signed reaction columns. -/
+  ν : Matrix S R ℤ
+  /-- Species enthalpies. -/
+  H : ℝ → S → ℝ
+  /-- Isobaric molar heat capacities. -/
+  Cp : ℝ → S → ℝ
+  /-- Lower temperature. -/
+  a : ℝ
+  /-- Upper temperature. -/
+  b : ℝ
+  model : ModelAssumptions H Cp a b
+
+/-- Extents act on the species ledger by the measured stoichiometry. -/
+noncomputable instance {S R : Type*} [Fintype R] :
+    StoichiometricSystem (Calorimetry S R) S R where
+  ν m := m.ν
+  change m := (castReal m.ν).mulVec
+  balance _ _ := rfl
+
+/-- Kirchhoff's law for simultaneous reactions along a prescribed extent vector. -/
+theorem Calorimetry.derivative {S R : Type*} [Fintype S] [Fintype R]
+    (m : Calorimetry S R) (v : R → ℝ) {t : ℝ} (ht : t ∈ Set.Ioo m.a m.b) :
+    HasDerivAt (fun u => reactionEnthalpy (StoichiometricSystem.change m v) (m.H u))
+      ((castReal m.ν).mulVec v ⬝ᵥ m.Cp t) t :=
+  kirchhoff_hasDerivAt _ (m.model.molarDerivative t ht)
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {U H F G t s p v : ℝ}
+
+/-- Constant-pressure reaction heat from Helmholtz energy and the two work terms. -/
+theorem reaction_heat_from_helmholtz (h : Legendre U H F G t s p v) :
+    H = F + t * s + p * v := by chemlib_maxwell
+
+/-- Removing expansion work from calorimetric heat gives the internal-energy change. -/
+theorem reaction_internal_from_gibbs (h : Legendre U H F G t s p v) :
+    G - U = p * v - t * s := by chemlib_maxwell
+
+/-- Calorimetry determines the temperature derivative of reduced reaction Gibbs energy. -/
+theorem reduced_reaction_derivative {g : ℝ → ℝ} (hg : HasDerivAt g (-s) t)
+    (hh : H = g t + t * s) (ht : t ≠ 0) :
+    HasDerivAt (fun u => g u / u) (-H / t ^ 2) t := by chemlib_maxwell
 
 end Chemlib.Thermodynamics.Thermochemistry

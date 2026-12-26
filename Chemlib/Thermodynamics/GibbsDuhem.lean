@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.ChemicalSystemClass
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Meta.DimEq
@@ -225,5 +227,38 @@ theorem pureResidual_solve (_hs : 0 < s.value) (_hv : 0 < v.value) (hn : 0 < n.v
   exact eq_neg_of_add_eq_zero_left (by rw [add_comm]; exact he)
 
 end
+
+end Chemlib.Thermodynamics.GibbsDuhem
+
+namespace Chemlib.Thermodynamics.GibbsDuhem
+
+open Chemlib.Foundations ChemicalMixture
+
+/-- At fixed temperature and pressure the mixture derivative annihilates the residual. -/
+theorem mixture_residual {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (x : ℝ → M) (t s v : ℝ) (dn dμ : S → ℝ)
+    (hn : ∀ i, HasDerivAt (fun u => moles (x u) i) (dn i) t)
+    (hμ : ∀ i, HasDerivAt (fun u => chemPot (x u) i) (dμ i) t)
+    (hg : HasDerivAt (fun u => totalGibbs (x u)) (∑ i, dn i * chemPot (x t) i) t) :
+    intensiveResidual (s, v, moles (x t)) (0, 0, dμ) = 0 := by
+  rw [intensiveResidual_apply]
+  simp only [mul_zero, sub_zero, zero_add]
+  exact ChemicalMixture.gibbs_duhem x t dn dμ hn hμ hg
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {G S V μ : Potential} {t p n : ℝ}
+
+/-- For extensive entropy, the temperature coefficient of the pure residual vanishes. -/
+theorem thermal_residual (c : Gibbs G S V μ) (h : MixedPartials (xAmount G) t n p)
+    (hs : S t p n = n * dN S t p n) : S t p n + n * dX μ t p n = 0 := by
+  rw [hs]
+  chemlib_maxwell
+
+/-- For extensive volume, the pressure coefficient vanishes as well. -/
+theorem mechanical_residual (c : Gibbs G S V μ) (h : MixedPartials (yAmount G) p n t)
+    (hv : V t p n = n * dN V t p n) : n * dY μ t p n - V t p n = 0 := by
+  rw [hv]
+  chemlib_maxwell
 
 end Chemlib.Thermodynamics.GibbsDuhem

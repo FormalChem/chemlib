@@ -5,6 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.ClapeyronEquation
+public import Chemlib.Thermodynamics.LeChatelierBraun
+public import Chemlib.Meta.MaxwellTactics
+public import Chemlib.Thermodynamics.LeverRule
+public import Chemlib.Thermodynamics.GibbsConvexHull
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
@@ -301,5 +306,55 @@ theorem response_nonneg {P S : Type*} [Fintype S] [ChemicalMixture P S]
       (ThermodynamicPhase.molarVolumeQuantity p)).value :=
   ThermodynamicPhase.compressibility_volume_nonneg p
 end ThermoUnits
+
+end Chemlib.Thermodynamics.LegendreStability
+
+namespace Chemlib.Thermodynamics.LegendreStability
+
+open Chemlib.Foundations
+
+/-- The lever-rule composition supplies a feasible upper bound on equilibrium energy. -/
+theorem lever_energy_bound {L V : Type*} {k : ℕ} [ChemicalMixture L (Fin k)]
+    [ChemicalMixture V (Fin k)] (l : L) (v : V) {f : ℝ} (hf : f ∈ Set.Icc (0 : ℝ) 1)
+    {g : (Fin k → ℝ) → ℝ} (hg : ContinuousOn g (GibbsConvexHull.Simplex k)) :
+    let x := LeverRule.overallVector f (ChemicalMixture.moleFraction l)
+      (ChemicalMixture.moleFraction v)
+    GibbsConvexHull.lowerConvexEnvelope g x ≤ g x :=
+  GibbsConvexHull.lowerConvexEnvelope_le hg (LeverRule.overall_mixture_simplex l v hf)
+
+/-- Relaxing the second coordinate preserves positive curvature and compressibility. -/
+theorem relaxed_compressibility {a b d v : ℝ} (hv : 0 < v)
+    (h : (LeChatelierBraun.responseMatrix a b d).PosDef) :
+    0 < 1 / (v * (a - b ^ 2 / d)) :=
+  div_pos one_pos (mul_pos hv (LeChatelierBraun.two_coordinate_bounds h).1)
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {F S P μ : Potential} {t v n : ℝ}
+
+/-- Jacobian of the thermal and mechanical responses in Helmholtz coordinates. -/
+theorem helmholtz_response_det (c : Helmholtz F S P μ) (h : MixedPartials F t v n) :
+    jacobian (dX S t v n) (dY S t v n) (dX P t v n) (dY P t v n) =
+      dX S t v n * dY P t v n - dX P t v n ^ 2 := by chemlib_maxwell
+
+/-- The composition–volume Hessian minor has a symmetric cross term. -/
+theorem volume_amount_minor (c : Helmholtz F S P μ) (h : MixedPartials (yAmount F) v n t) :
+    jacobian (dY (-P) t v n) (dN (-P) t v n) (dY μ t v n) (dN μ t v n) =
+      -(dY P t v n * dN μ t v n) - dY μ t v n ^ 2 := by chemlib_maxwell
+
+/-- Thermal curvature and chemical susceptibility enter the fixed-volume minor. -/
+theorem temperature_amount_minor (c : Helmholtz F S P μ)
+    (h : MixedPartials (xAmount F) t n v) :
+    jacobian (dX (-S) t v n) (dN (-S) t v n) (dX μ t v n) (dN μ t v n) =
+      -(dX S t v n * dN μ t v n) - dX μ t v n ^ 2 := by chemlib_maxwell
+
+open PhaseCoexistence
+
+/-- With a positive volume jump the coexistence pressure rises exactly for latent heat gain. -/
+theorem slope_pos_iff_latent_heat_pos {ph : Phases} {p : ℝ → ℝ} {t : ℝ}
+    (h : CoexistenceAt ph p t) (ht : 0 < t) (hv : 0 < jump molarVolume ph (t, p t)) :
+    0 < deriv p t ↔ 0 < jump molarEnthalpy ph (t, p t) := by
+  rw [(ClapeyronEquation.clapeyron h ht hv.ne').2.2]
+  exact div_pos_iff_of_pos_right (mul_pos ht hv)
 
 end Chemlib.Thermodynamics.LegendreStability
