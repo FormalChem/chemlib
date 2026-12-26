@@ -4,6 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
+public import Chemlib.Biochemistry.MetabolicControlAnalysis
+public import Chemlib.AnalyticalChemistry.FourierTransformInstrumentation
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
@@ -298,5 +303,74 @@ theorem depletion_iff_affinity {M X : Type*} [ReversibleInterface M X] (m : M) (
     (h : (meanConsumptionRate a b dt).value = netFlux m x) :
     0 < (meanConsumptionRate a b dt).value ↔ 0 < affinity m x := by
   rw [h, netFlux_pos_iff m x hx]
+
+open Chemlib.Foundations
+
+/-- First-order consumption maps concentration to disappearance rate. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L m := m.k
+  J m x := (m.k) * x
+  nonneg m := m.k_pos.le
+  linear _ _ := rfl
+
+/-- The initial tangent gives the response at the initial concentration. -/
+theorem initialRate_response (m : ModelAssumptions) :
+    deriv (change m) 0 = LinearTransportLaw.J m (m.c 0) := by
+  rw [initialRate_eq, LinearTransportLaw.linear]
+  rfl
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- A thermochemical kcal/mol expressed in kJ/mol. -/
+theorem activation_kj :
+    toUnits kJPerMolScale kilocaloriePerMole = 4.184 := by
+  chemlib_convert
+
+/-- A kJ/mol expressed in thermochemical kcal/mol. -/
+theorem activation_kcal :
+    toUnits kcalPerMolScale kilojoulePerMole = 1 / 4.184 := by
+  chemlib_convert
+
+/-- Molar thermal energy at 298.15 K in kJ/mol. -/
+theorem assay_room :
+    gasConstant.value * 298.15 / kilojoulePerMole.value ∈ Set.Ioo 2.478 2.479 := by
+  chemlib_interval
+
+/-- Molar thermal energy at 310 K in kcal/mol. -/
+theorem assay_body :
+    gasConstant.value * 310 / kilocaloriePerMole.value ∈ Set.Ioo 0.616 0.617 := by
+  chemlib_interval
+
+/-- A rate equal to bin k gives a dimensionless exposure of k over the full record. -/
+theorem conversion_over_record (m : ModelAssumptions) (n k : ℕ) (dt : ℝ)
+    (hd : (n : ℝ) * dt ≠ 0) (h : m.k = FourierTransformInstrumentation.binFrequency n dt k) :
+    change m (n * dt) = m.c 0 * (1 - Real.exp (-(k : ℝ))) := by
+  rw [fixedTime_change, conversion, h, FourierTransformInstrumentation.binFrequency,
+    div_mul_cancel₀ _ hd]
+
+open Chemlib.Biochemistry Chemlib.PolymerAndSoftMatter
+
+/-- For constant-kernel aggregation, the mean loss rate up to the population
+half-time is one quarter of the kernel times the squared initial concentration. -/
+theorem aggregation_rate {K c : ℝ} (hK : 0 < K) (hc : 0 < c) :
+    (meanConsumptionRate ⟨c⟩
+      ⟨SmoluchowskiCoagulation.numberProfile K c (SmoluchowskiCoagulation.halfTime K c)⟩
+      ⟨SmoluchowskiCoagulation.halfTime K c⟩).value = K * c ^ 2 / 4 := by
+  have ht : 0 ≤ SmoluchowskiCoagulation.halfTime K c :=
+    (div_pos two_pos (mul_pos hK hc)).le
+  rw [meanConsumptionRate_value,
+    (SmoluchowskiCoagulation.halfTime_characterization hK hc ht).2.mpr rfl]
+  change (c - c / 2) / (2 / (K * c)) = _
+  rw [div_div_eq_mul_div]
+  ring
+
+/-- Flux control shares reconstruct the mean analyte depletion rate measured
+over the same time window. -/
+theorem control_depletion {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
+    (P : MetabolicControlAnalysis.Pathway R S) (h : MetabolicControlAnalysis.ModelAssumptions P)
+    (r : R) (a b : Quantity Concentration) (t : Quantity (base .time)) :
+    ∑ i, (MetabolicControlAnalysis.controlShare P r i (meanConsumptionRate a b t)).value =
+      (a.value - b.value) / t.value := by
+  rw [MetabolicControlAnalysis.controlShare_sum P h, meanConsumptionRate_value]
 
 end Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis

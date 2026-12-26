@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.PolymerAndSoftMatter.RouseDynamics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
@@ -326,5 +328,42 @@ noncomputable def swollenRadius (model : ModelAssumptions) (n : ℝ)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [swollenRadius_value]
   chemlib_units
+
+open Chemlib.Foundations
+
+/-- A Hookean channel calibrated to the Gaussian spring stores the elastic term. -/
+theorem spring_work (M : ModelAssumptions) {A : Type*} [LinearTransportLaw A] (a : A) (n r : ℝ)
+    (h : LinearTransportLaw.L a = 3 * M.thermalEnergy / (n * M.b ^ 2)) :
+    LinearTransportLaw.J a r * r / 2 = elasticEnergy M n r := by
+  rw [LinearTransportLaw.linear, h, elasticEnergy, elasticCoeff]
+  ring
+
+/-- The ideal Flory size is the root mean square end-to-end length. -/
+theorem ideal_size (m : FloryExponent.ModelAssumptions) (n : ℕ) :
+    FloryExponent.idealRadius m n = FreelyJointedChain.rms n m.b := by
+  rw [FloryExponent.idealRadius, FreelyJointedChain.rms_eq n m.b_pos.le, mul_comm]
+
+/-- With N bonds of the Rouse statistical length, the continuum gyration
+variance times the spring stiffness is N times half the thermal energy. -/
+theorem rouse_variance (m : RouseDynamics.ModelAssumptions) {n : ℝ} (hn : 0 < n) :
+    RadiusOfGyration.gaussianRadiusSq n m.length * LinearTransportLaw.J m 1 =
+      n * m.kB * m.T / 2 := by
+  rw [LinearTransportLaw.linear, mul_one]
+  change _ * m.springConstant = _
+  rw [RadiusOfGyration.gaussianRadiusSq_eq hn, m.gaussian_spring]
+  have hl := m.length_pos
+  field_simp
+  ring
+
+/-- Multiplying the Gaussian size identity by modal relaxation time
+relates the gyration variance directly to bead friction. -/
+theorem rouse_size_time (m : RouseDynamics.ModelAssumptions) {n : ℝ} (hn : 0 < n)
+    {p : ℕ} (hp : 0 < p) (hb : p < m.beads) :
+    RadiusOfGyration.gaussianRadiusSq n m.length * m.friction =
+      n * m.kB * m.T / 2 * RouseDynamics.eigenvalue m.beads p *
+        RouseDynamics.relaxationTime m.springConstant m.friction m.beads p := by
+  rw [← rouse_variance m hn]
+  conv_lhs => rw [← RouseDynamics.modal_force_time m hp hb]
+  simp only [LinearTransportLaw.linear, mul_one, mul_assoc]
 
 end Chemlib.PolymerAndSoftMatter.FloryExponent

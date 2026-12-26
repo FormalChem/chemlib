@@ -5,6 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Biochemistry.AllostericMWCModel
+public import Chemlib.Biochemistry.NucleicAcidMelting
+public import Chemlib.Biochemistry.DimensionalBiochemistry
+public import Chemlib.Biochemistry.EnzymeTemperatureOptimum
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -619,5 +624,49 @@ noncomputable def forwardCapacity (a b w : ℝ)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [forwardCapacity_value]
   chemlib_units
+
+open Chemlib.Foundations
+
+/-- A linear reporter preserves the forward-to-reverse capacity multiplier. -/
+theorem capacity_response {M : Type*} [LinearTransportLaw M] (m : M) (a b w : ℝ)
+    (q : Quantity ReactionRate) :
+    LinearTransportLaw.J m (forwardCapacity a b w q).value =
+      activity a b w * LinearTransportLaw.J m q.value := by
+  rw [forwardCapacity_value, LinearTransportLaw.flux_smul]
+
+/-- First-order inactivation for one turnover period reduces the active fraction
+by the exponential of the negative inactivation-to-turnover rate ratio. -/
+theorem survival_one_turnover (d k : Quantity Frequency) (hk : 0 < k.value) :
+    EnzymeTemperatureOptimum.survival d.value (DimensionalBiochemistry.turnoverTime k).value =
+      Real.exp (-(d.value / k.value)) := by
+  rw [EnzymeTemperatureOptimum.survival_exposure, EnzymeTemperatureOptimum.exposure_value,
+    DimensionalBiochemistry.turnoverTime_si k hk, one_div, inv_mul_eq_div]
+
+/-- A duplex-limited forward enzyme scales the linear reporter by the duplex fraction. -/
+theorem duplex_reporter {M : Type*} [LinearTransportLaw M] (m : M) (a b w q : ℝ)
+    (rate : Quantity ReactionRate) :
+    LinearTransportLaw.J m (forwardCapacity a b w
+      (NucleicAcidMelting.duplexFraction q • rate)).value =
+      NucleicAcidMelting.duplexFraction q *
+        LinearTransportLaw.J m (forwardCapacity a b w rate).value := by
+  rw [capacity_response, capacity_response, Quantity.smul_value, LinearTransportLaw.flux_smul,
+    mul_left_comm]
+
+/-- When each occupied site contributes the same catalytic rate, the effective
+capacity is scaled by the MWC saturation. -/
+theorem occupied_capacity (n : ℕ) (c L x k : ℝ) (s : Quantity Concentration) :
+    k * (AllostericMWCModel.boundSites n c L x s).value =
+      AllostericMWCModel.saturation n c L x * (k * s.value) := by
+  rw [AllostericMWCModel.boundSites_value, mul_left_comm]
+
+/-- Partial duplex formation lowers any strictly positive forward response. -/
+theorem duplex_attenuation {M : Type*} [LinearTransportLaw M] (m : M) (a b w : ℝ)
+    {q : ℝ} (hq : 0 < q) (rate : Quantity ReactionRate)
+    (h : 0 < LinearTransportLaw.J m (forwardCapacity a b w rate).value) :
+    LinearTransportLaw.J m (forwardCapacity a b w
+      (NucleicAcidMelting.duplexFraction q • rate)).value <
+      LinearTransportLaw.J m (forwardCapacity a b w rate).value := by
+  rw [duplex_reporter]
+  exact mul_lt_of_lt_one_left h (NucleicAcidMelting.duplexFraction_sigmoid hq).2.2
 
 end Chemlib.Biochemistry.ZeroOrderUltrasensitivity

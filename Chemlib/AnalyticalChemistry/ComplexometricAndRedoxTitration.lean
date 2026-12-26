@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.AnalyticalChemistry.DimensionalAnalytical
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -273,5 +275,29 @@ theorem equivalenceVolume_pos (metal : Quantity (base .amount)) (titrant : Quant
     0 < (equivalenceVolume metal titrant).value := by
   rw [equivalenceVolume_value]
   chemlib_pos
+
+open Chemlib.Foundations
+
+/-- Complex formation as a function of free metal at fixed active ligand. -/
+noncomputable instance : LinearTransportLaw EDTAEquilibrium where
+  L m := m.absoluteK * m.active
+  J m x := (m.absoluteK * m.active) * x
+  nonneg m := (mul_pos m.absoluteK_pos m.active_pos).le
+  linear _ _ := rfl
+
+/-- At equilibrium the response reproduces the measured complex concentration. -/
+theorem complex_response (m : EDTAEquilibrium) :
+    LinearTransportLaw.J m m.metal = m.bound := by
+  rw [LinearTransportLaw.linear, m.mass_action, mul_right_comm]
+  rfl
+
+/-- Voltage separation criterion calibrated at the indicator temperature. -/
+theorem indicator_separation {a b r : ℝ} (t : Quantity (base .temperature))
+    (ht : 0 < t.value)
+    (m : RedoxMixture a b (DimensionalAnalytical.indicatorThermalVoltage t).value)
+    (he : AtEquivalence m) (hr : 0 < r) :
+    r ≤ m.oxA / m.redA ↔
+      2 * (DimensionalAnalytical.indicatorThermalVoltage t).value * Real.log r ≤ b - a :=
+  redox_ratio_iff_separation m he (DimensionalAnalytical.indicatorThermalVoltage_pos t ht) hr
 
 end Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration

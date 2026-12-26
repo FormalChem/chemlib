@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Chemlib.Foundations.Premises
@@ -732,5 +733,21 @@ noncomputable def modeLifetime
     toUnits u (modeLifetime friction k N p) =
       toUnits u friction / (eigenvalue N p * toUnits u k) := by
   simp only [modeLifetime, toUnits_cast, toUnits_div, toUnits_smul]
+
+open Chemlib.Foundations
+
+/-- Elastic force magnitude per unit extension of a Rouse spring. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L m := m.springConstant
+  J m x := (m.springConstant) * x
+  nonneg m := m.springConstant_pos.le
+  linear _ _ := rfl
+
+/-- The modal stiffness sets the inverse relaxation time through bead friction. -/
+theorem modal_force_time (m : ModelAssumptions) {p : ℕ} (hp : 0 < p) (hn : p < m.beads) :
+    LinearTransportLaw.J m (eigenvalue m.beads p) *
+      relaxationTime m.springConstant m.friction m.beads p = m.friction := by
+  rw [LinearTransportLaw.linear, relaxationTime]
+  exact mul_div_cancel₀ _ (mul_pos m.springConstant_pos (eigenvalue_pos hp hn)).ne'
 
 end Chemlib.PolymerAndSoftMatter.RouseDynamics

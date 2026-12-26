@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -614,5 +616,54 @@ def boundEnergy (m : Quantity (base .mass))
     toUnits_smul, bindingEnergy, pow_two]
 
 end
+
+open Chemlib.Foundations
+
+/-- Square well in the single bound level regime. -/
+structure Well where
+  /-- Well radius. -/
+  radius : ℝ
+  /-- Wave number at zero binding. -/
+  kZero : ℝ
+  /-- Reduced mass. -/
+  mass : ℝ
+  /-- Reduced Planck constant. -/
+  hbar : ℝ
+  law : ModelAssumptions radius kZero mass hbar
+
+/-- Binding energy varies linearly with the squared inverse decay length. -/
+noncomputable instance : LinearTransportLaw Well where
+  L m := m.hbar ^ 2 / (2 * m.mass)
+  J m x := (m.hbar ^ 2 / (2 * m.mass)) * x
+  nonneg m := div_nonneg (sq_nonneg _) (mul_pos two_pos m.law.mass_pos).le
+  linear _ _ := rfl
+
+/-- The radial tail energy is the response at squared wave number. -/
+theorem tail_response (m : Well) (q : ℝ) :
+    LinearTransportLaw.J m (q ^ 2) = bindingEnergy m.mass m.hbar q := by
+  rw [LinearTransportLaw.linear, bindingEnergy, mul_pow, ← div_mul_eq_mul_div]
+  rfl
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- One MeV in joules for nuclear binding energies. -/
+theorem megaelectronvolt_joules :
+    10 ^ 6 * electronVolt.value = 1.602176634 / 10 ^ 13 := by
+  chemlib_convert
+
+/-- A femtometre on the angstrom scale. -/
+theorem fermi_angstrom :
+    toUnits angstromScale (ofUnits siScale (base .length) (1 / 10 ^ 15)) = 1 / 10 ^ 5 := by
+  chemlib_convert
+
+/-- Joule bracket for a reference binding energy of 2.225 MeV. -/
+theorem binding_scale_joules :
+    2225000 * electronVolt.value * 10 ^ 13 ∈ Set.Ioo 3.564 3.566 := by
+  chemlib_interval
+
+/-- Planck action in units of ten to the minus 34 joule seconds. -/
+theorem action_scale :
+    planckConstant.value * 10 ^ 34 ∈ Set.Ioo 6.626 6.627 := by
+  chemlib_interval
 
 end Chemlib.NuclearAndRadiochemistry.DeuteronBoundState

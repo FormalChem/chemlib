@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -375,5 +376,21 @@ noncomputable def rmsLength (n : ℕ)
 theorem rmsLength_eq (n : ℕ) (b : Quantity (base .length)) (hb : 0 ≤ b.value) :
     (rmsLength n b).value = rms n b.value := by
   rw [rmsLength_value, rms_eq n hb]
+
+open Chemlib.Foundations
+
+/-- Mean-square displacement accumulated per freely jointed segment. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L m := m.length ^ 2
+  J m x := (m.length ^ 2) * x
+  nonneg m := sq_nonneg m.length
+  linear _ _ := rfl
+
+/-- The segment response sums to the ensemble endpoint second moment. -/
+theorem chain_response (m : ModelAssumptions) :
+    LinearTransportLaw.J m m.segments =
+      mean m.segments (fun p => squaredLength (endpoint m.length p)) := by
+  rw [LinearTransportLaw.linear, endpoint_mean_square, mul_comm]
+  rfl
 
 end Chemlib.PolymerAndSoftMatter.FreelyJointedChain

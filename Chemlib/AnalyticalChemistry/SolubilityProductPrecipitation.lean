@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.AnalyticalChemistry.QualityControlCharts
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -408,5 +410,21 @@ noncomputable def ionicStrengthTerm
     toUnits u (ionicStrengthTerm z c) =
       z ^ 2 / 2 * toUnits u c := by
   simp only [ionicStrengthTerm, toUnits_smul]
+
+open Chemlib.Foundations
+
+/-- A concentration-linear detector scales by the ionic strength weight. -/
+theorem ionic_response {M : Type*} [LinearTransportLaw M] (m : M)
+    (z : ℝ) (c : Quantity Concentration) :
+    LinearTransportLaw.J m (ionicStrengthTerm z c).value =
+      z ^ 2 / 2 * LinearTransportLaw.J m c.value := by
+  rw [ionicStrengthTerm_value, LinearTransportLaw.flux_smul]
+
+/-- A fixed ionic concentration bias gives a constant shift on a cumulative chart. -/
+theorem ionic_drift (z blank : ℝ) (c : Quantity Concentration) (n : ℕ) :
+    QualityControlCharts.cusum blank (fun _ => blank + (ionicStrengthTerm z c).value) n =
+      n * (z ^ 2 / 2 * c.value) := by
+  rw [ionicStrengthTerm_value, QualityControlCharts.cusum_sustained_shift
+    (d := z ^ 2 / 2 * c.value) (fun _ _ => rfl)]
 
 end Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
