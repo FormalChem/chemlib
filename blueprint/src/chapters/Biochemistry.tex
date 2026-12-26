@@ -5,7 +5,7 @@
 \label{Chemlib.Biochemistry.DimensionalBiochemistry}
 \lean{Chemlib.Biochemistry.DimensionalBiochemistry}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
 \proves{Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
 \lean{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Biochemistry.KineticProofreading,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff}
 \noindent\textit{Primary literature:} Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed. (2012).\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.Biochemistry.KineticProofreading}
 \lean{Chemlib.Biochemistry.KineticProofreading}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Biochemistry.KineticProofreading.work_error_bound}
 \noindent\textit{Primary literature:} Hopfield, PNAS 71 (1974), 4135–4139.\par
 
@@ -85,7 +85,7 @@
 \label{Chemlib.Biochemistry.NucleicAcidMelting}
 \lean{Chemlib.Biochemistry.NucleicAcidMelting}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq}
+\uses{Chemlib.Biochemistry.TwoStateProteinFolding,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq}
 \proves{Chemlib.Biochemistry.NucleicAcidMelting.halfHybridised_iff_reciprocal_temperature}
 \noindent\textit{Primary literature:} J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95 (1998), 1460-1465.\par
 
@@ -93,7 +93,7 @@
 \label{Chemlib.Biochemistry.PHRateProfile}
 \lean{Chemlib.Biochemistry.PHRateProfile}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.Foundations.Units}
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Biochemistry.PHRateProfile.optimum_pH}
 \noindent\textit{Primary literature:} Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5\par
 
@@ -109,7 +109,7 @@
 \label{Chemlib.Biochemistry.ProtonMotiveForce}
 \lean{Chemlib.Biochemistry.ProtonMotiveForce}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq}
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Biochemistry.EnergyChargeCoupling,Chemlib.Biochemistry.ProteinChargeIsoelectricPoint,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq}
 \proves{Chemlib.Biochemistry.ProtonMotiveForce.mitchell_equation}
 \noindent\textit{Primary literature:} Nicholls and Ferguson, Bioenergetics 4 (2013), Ch. 3.\par
 
@@ -157,6 +157,6 @@
 \label{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint}
 \lean{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Biochemistry.PHRateProfile,Chemlib.Foundations.Premises,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_of_grandCanonical_isoelectricPoint}
 \noindent\textit{Primary literature:} Cantor and Schimmel, Biophysical Chemistry Part I (1980), Ch. 2.\par

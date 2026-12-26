@@ -5,7 +5,7 @@
 \label{Chemlib.AnalyticalChemistry.DimensionalAnalytical}
 \lean{Chemlib.AnalyticalChemistry.DimensionalAnalytical}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.AnalyticalChemistry.MethodValidationStatistics}
 \lean{Chemlib.AnalyticalChemistry.MethodValidationStatistics}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.Chromatography,Chemlib.AnalyticalChemistry.SolventExtractionDistribution,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance}
 \noindent\textit{Primary literature:} Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Chs. 3–4\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression}
 \lean{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.MethodValidationStatistics,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.gaussMarkov}
 \noindent\textit{Primary literature:} Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Ch. 5\par
 
@@ -85,7 +85,7 @@
 \label{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit}
 \lean{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis,Chemlib.AnalyticalChemistry.WeightedCalibrationRegression,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors}
 \noindent\textit{Primary literature:} Ingle and Crouch, Spectrochemical Analysis (1988), Chapter 5.\par
 
@@ -101,6 +101,6 @@
 \label{Chemlib.AnalyticalChemistry.QualityControlCharts}
 \lean{Chemlib.AnalyticalChemistry.QualityControlCharts}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits}
 \noindent\textit{Primary literature:} Montgomery, Introduction to Statistical Quality Control\par

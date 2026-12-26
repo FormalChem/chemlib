@@ -5,7 +5,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.DimensionalNuclear}
 \lean{Chemlib.NuclearAndRadiochemistry.DimensionalNuclear}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
 \proves{Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
@@ -13,7 +13,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.DecayChains}
 \lean{Chemlib.NuclearAndRadiochemistry.DecayChains}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
 \proves{Chemlib.NuclearAndRadiochemistry.DecayChains.bateman_initial_population}
 \noindent\textit{Primary literature:} Bateman, Proc. Cambridge Philos. Soc. 15 (1910), 423-427; Krane, Introductory Nuclear Physics (1988).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics}
 \lean{Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.NuclearAndRadiochemistry.RadiationAttenuation}
 \proves{Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattered_energy}
 \noindent\textit{Primary literature:} Jackson, Classical Electrodynamics, 3rd ed. (1999), Ch. 14.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
 \lean{Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \proves{Chemlib.NuclearAndRadiochemistry.RadiocarbonDating.age_eq_meanLife_mul_log}
 \noindent\textit{Primary literature:} Libby, Radiocarbon Dating, 2nd ed. (1955).\par
 

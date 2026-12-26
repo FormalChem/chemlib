@@ -1,5 +1,83 @@
 # Changelog
 
+## [0.30.0] - 2026-12-26
+
+### Added
+
+- **24 new proved modules (372 registered theorems)** extending the continuous and
+  analytical backbones (all `sorry`-free, standard axioms only):
+  - **Dynamics.** `BoxNeumannPoincare` proves the sharp Neumann gap on a rectangular
+    box; `CaratheodoryFlow` constructs Carathéodory integral trajectories of
+    time-dependent reaction systems with stoichiometric conservation; `PositiveInvariance`
+    proves nonnegative and positive mass-action trajectories through inward/tangent
+    conditions and exponential lower bounds.
+  - **Quantum and computational chemistry.** `HartreeFockExistence` proves a finite-basis
+    Hartree–Fock minimizer on the compact Stiefel manifold; `MolecularSymmetryAction`
+    gives orthogonal symmetry actions on molecular wavefunctions and multiplet
+    degeneracy; `CoulombHardy` proves the radial Hardy inequality and relative Coulomb
+    bounds; `HamiltonianFamily` introduces the **12th core class**
+    `QuantumHamiltonianSystemFamily` for sector-dependent Hilbert spaces (2 instances,
+    17 generic theorems); `CoupledClusterField` proves nilpotent BCH similarity and
+    cluster energies over a characteristic-zero field; `EquivarianceD` gives forces,
+    gradients, and coordinate-plane torques in arbitrary dimension.
+  - **Kinetics, networks, and foundations.** `DirectedMatrixTree` proves directed
+    Kirchhoff tree weights, the Laplacian kernel, and the unique irreducible stationary
+    law; `DirectedKernelBridge` computes Kirchhoff weights by linkage class;
+    `MassActionJacobian` gives Fréchet derivatives and elasticities of mass-action
+    fields on the positive orthant; `PetriCRNComposition` relates place/T invariants
+    and steady flux under composition; `RealReactionNetwork` defines `ReactionNetworkR`
+    with real and negative-exponent complexes; `SiphonClosure` constructs greatest
+    siphons and concentration persistence.
+  - **Thermodynamics and statistical mechanics.** `ExcessGibbsPhaseEq` covers
+    NRTL/Wilson/Margules excess Gibbs models, tangent-plane distance, and envelope phase
+    bounds; `IsingCenteredBox` proves centered square Ising volumes and finite-box DLR
+    states; `IsingGibbsCoexistence` proves two DLR states on the square lattice;
+    `MultiDimLatticeLimit` proves the cubical-tiling thermodynamic limit and pressure
+    convexity.
+  - **Electrochemistry and catalysis.** `UnconstrainedObserver` covers local kinetic
+    responses with unrestricted transfer coefficients for EC, VH, and VT mechanisms
+    and the multivariable Tafel observer; `UnicyclicCatalyticCycle` proves
+    Christiansen turnover for the m-step unicyclic catalytic cycle.
+- **Three tactic modules** adding `chemlib_convert` and `chemlib_bound`
+  (`Chemlib.Meta.UnitConvertTactics`), `chemlib_maxwell`
+  (`Chemlib.Meta.MaxwellTactics`, with the `chemlib_maxwell_simp` attribute), and
+  `chemlib_crn` (`Chemlib.Meta.CRNTactics`), plus the
+  `ChemlibTest/V30NewAPIs.lean` and `ChemlibTest/V30Tactics.lean` regression suites.
+- **Theorem search CLI.** `scripts/search_theorems.py` searches the indexed catalog by
+  name, signature, domain, typeclass binder, or premise structure without building
+  Lean, with `--regex`, `--json`, and `--limit` options.
+- **API lifecycle documentation.** `docs/API_EVOLUTION.md` and
+  `docs/zh-CN/API_EVOLUTION.md` codify the `@[deprecated]` API lifecycle, the
+  zero-regression compatibility contract, and the promotion rules.
+
+### Changed
+
+- Catalog totals: **460** Lean 4 files under `Chemlib/` (**438** non-barrel modules,
+  **22** domain `All.lean` barrels) plus the root `Chemlib.lean`, giving **461**
+  compiled modules; **425** proved entries (**8,825** registered theorems; **5**
+  retired entries), **8,837** audited declarations, and **143** witnessed premise
+  structures.
+- Semantic audit coverage: **275** `verified_faithful` (64.7%), **150**
+  `verified_with_caveats` (35.3%), **0** `needs_revision`, and **0** `stale`; all
+  **425** entries are fresh at commit
+  `3b6a8c73d5c16b8ffac2cf47862ea26b808b390c`, with 24 new entries dual-blind
+  reviewed by `claude_opus_5_6` and `minimax_m4`, 125 modified entries and 174
+  dependency-only entries reviewed by `claude_sonnet_5_6` and `minimax_m4`, and 102
+  unchanged entries carried forward.
+- Architecture metrics: **12** core classes with **222** instances (**145** in
+  pure-domain modules) across **275** strict class modules and **553** generic
+  theorems; **404** `Quantity` modules (**391** domain modules across **20/20**
+  domains, **100%** domain coverage); **349** `dim_eq` modules; **359**
+  `@[chemlib_simp]` modules (**940** rules) and **1,003** chemistry simp rules overall;
+  **331** non-`Meta` modules using chemistry tactics; **1,356** cross-domain import
+  edges; **17** modules without non-barrel consumers and **0** non-terminal islands;
+  **0** files over 800 lines, **0** bare `import Mathlib.Tactic` lines, and **0**
+  domain bare-constant modules without `Premises`; **66.3%** pure-domain core-class
+  adoption and **77.3%** direct consumer coverage, enforced by
+  `scripts/architecture_metrics.py --check-v030`.
+- Zero-regression verification: all **8,123/8,123** `v0.29.0` registered declarations
+  are identical in the Lean 4.36 kernel.
+
 ## [0.29.0] - 2026-12-26
 
 ### Added

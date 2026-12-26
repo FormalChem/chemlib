@@ -51,7 +51,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.",
       "primary_theorem": "Chemlib.Meta.Positivity.quantity_exp_pos_by_positivity",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -180,7 +180,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); BIPM, The International System of Units (SI), 9th ed. (2019).",
       "primary_theorem": "Chemlib.Foundations.DimensionalLaws.idealGas_iff",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -241,7 +241,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2.",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.sum_incidenceColumn",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Permits parallel reactions, projected self-loops, isolated complexes, and distinct labels carrying identical complex vectors; `rxnVec_eq_zero_iff` characterizes zero reaction vectors only under `HasDistinctComplexes` (self-loops collapse by `rxnVec_of_loop`); `S0Subspace` is defined as `stoichSubspace ∩ {x : x|_σ = 0}`; `HasNoIsolatedComplexes` is a bookkeeping incidence predicate rather than graph connectivity or weak reversibility; literature conventions requiring nonempty siphons must add `σ.Nonempty`."
       ],
@@ -272,7 +272,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.massActionVF_eq_sum",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -328,7 +328,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.",
       "primary_theorem": "Chemlib.Electrochemistry.bvEyringCurrent_eq",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Single-step outer-sphere charge transfer with a common equilibrium barrier and Eyring prefactor, fixed activities, and no mass-transport resistance, double-layer corrections, or multistep pathways; `bvCurrent_zero_iff_of_pos` fixes the zero-current overpotential uniquely for positive exchange current and thermal voltage, and `bv_species_source` yields the Faraday-law stoichiometric source.",
         "The linear shift of the transition-state barrier with overpotential uses a constant transfer coefficient (0 < alpha < 1 for the physical anodic/cathodic ordering); large-overpotential logarithmic slopes use natural logarithms of current magnitude."
@@ -378,7 +378,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013).",
       "primary_theorem": "Chemlib.Dynamics.isGlobalForwardSolution_iff_ici",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Dynamics.BoundedSpeedDescent"
@@ -493,7 +493,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 5.",
       "primary_theorem": "Chemlib.Thermodynamics.LegendreStability.helmholtzF_concave_in_T",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -586,7 +586,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).",
       "primary_theorem": "Chemlib.AnalyticalChemistry.AcidBase.henderson_hasselbalch",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.AnalyticalChemistry.AcidBase.ModelAssumptions"
@@ -634,7 +634,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "van Deemter, Zuiderweg and Klinkenberg, Chem. Eng. Sci. 5 (1956), 271-289; Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).",
       "primary_theorem": "Chemlib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.AnalyticalChemistry.Chromatography.ModelAssumptions"
@@ -774,7 +774,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).",
       "primary_theorem": "Chemlib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.ChemicalEngineering.Reactors.IsSteadyCSTRBalance",
@@ -817,7 +817,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).",
       "primary_theorem": "Chemlib.ChemicalEngineering.Transport.etaSphere_eq_frac",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.ChemicalEngineering.Transport.IsSlabReactionDiffusion",
@@ -865,7 +865,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Bateman, Proc. Cambridge Philos. Soc. 15 (1910), 423-427; Krane, Introductory Nuclear Physics (1988).",
       "primary_theorem": "Chemlib.NuclearAndRadiochemistry.DecayChains.bateman_initial_population",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.NuclearAndRadiochemistry.DecayChains.SerialChain"
@@ -986,7 +986,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2.",
       "primary_theorem": "Chemlib.QuantumChemistry.VariationalPrinciple.rayleigh_ge_groundEnergy",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -1058,7 +1058,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).",
       "primary_theorem": "Chemlib.StatisticalMechanics.IdealGasAndEnsembles.sackurTetrode_extensive",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "`CanonicalIdealGasEOS` uses the sample-scoped `particles * k_B` as carrier gas constant; molar normalization holds when `particles = N_A`."
       ],
@@ -1100,8 +1100,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (1999).",
       "primary_theorem": "Chemlib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_RT_mul_sum_log",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "isOpen_posOrthant was promoted private -> public without a docstring; its only external consumer is a #check in ChemlibTest/V30NewAPIs.lean."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Thermodynamics.IdealSolutionMixing.ThermoUnits.entropyContribution_value",
@@ -1156,7 +1158,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Laidler, Chemical Kinetics, 3rd ed. (1987); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Kinetics.ArrheniusLaw.activationEnergy_recovered",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Single elementary step with temperature-independent activation energy; `varying_prefactor_sensitivity` gives the logarithmic slope dA/A + Ea/(R T^2) for a differentiable temperature-dependent prefactor A(T), while global curved-Arrhenius fits, quantum tunneling, and multi-step mechanisms remain excluded.",
         "The Kramers derivation models one-dimensional overdamped drift-diffusion with a harmonic reactant well and inverted-parabola barrier, excluding underdamped turnover and memory friction."
@@ -1240,7 +1242,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3; McQuarrie, Statistical Mechanics (1976).",
       "primary_theorem": "Chemlib.StatisticalMechanics.Equipartition.equipartition_per_degree",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -1276,7 +1278,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Langmuir, J. Am. Chem. Soc. 38 (1916), 2221-2295; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.ModelAssumptions"
@@ -1332,7 +1334,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 2; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Isothermal reversible electrochemical cell at zero net current with ideal-solution chemical potentials referenced to unit activity, excluding kinetic overpotentials, liquid-junction potentials, and ohmic drop; `nernst_activity_correction` adds the signed stoichiometric shift from symbolic activity coefficients without prescribing their composition dependence.",
         "`standardCell` remains an illustrative two-electron witness with rounded SI constants (R = 8.314, F = 96485, E0 = 1.10 V), while `twoElectronCellSI` supplies an exact-SI unit-quotient witness built from the defining gas and Faraday constants."
@@ -1391,7 +1393,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Einstein, Ann. Phys. 322 (1905), 549-560; Rubinstein and Colby, Polymer Physics (2003), Ch. 2.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Single sphere in a Newtonian fluid under linear Stokes drag and harmonic confinement; diffusivity is inferred from the stationary-variance to relaxation-time ratio with positive trap stiffness."
       ],
@@ -1438,7 +1440,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Ch. 11.",
       "primary_theorem": "Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Steady heat exchange with constant heat capacities and constant overall heat-transfer coefficient; phase change, variable thermophysical properties, and temperature-crossing profiles are excluded, with the logarithmic mean evaluated at positive terminal temperature differences."
       ],
@@ -1527,7 +1529,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Hammett, Chem. Rev. 17 (1935), 125-136; Lowry and Richardson, Mechanism and Theory in Organic Chemistry, 3rd ed. (1987).",
       "primary_theorem": "Chemlib.OrganicAndInorganic.HammettEquation.hammett_relation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -1565,7 +1567,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011); Hollas, Modern Spectroscopy, 4th ed. (2004).",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Single-constant rigid linear rotor Hamiltonian H = B L^2 in hbar = 1 units, excluding centrifugal distortion, rovibrational coupling, asymmetric tops, and internal rotation; the Delta J = +/- 1 selection rule is supplied externally and lineIntensity is a degeneracy-weighted Boltzmann population proxy."
       ],
@@ -1616,7 +1618,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Libby, Radiocarbon Dating, 2nd ed. (1955).",
       "primary_theorem": "Chemlib.NuclearAndRadiochemistry.RadiocarbonDating.age_eq_meanLife_mul_log",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Single closed reservoir decaying exponentially; reservoir variation, contamination, and multi-reservoir exchange are excluded, and the calibration curve is a stylized piecewise construction exhibiting plateau non-injectivity rather than an empirical dataset."
       ],
@@ -1683,7 +1685,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Verhulst, Corresp. Math. Phys. 10 (1838), 113-121; Strogatz, Nonlinear Dynamics and Chaos, 2nd ed. (2015), Ch. 2.",
       "primary_theorem": "Chemlib.Dynamics.LogisticGrowth.logisticODE_unique",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Deterministic continuous-time logistic growth with constant positive rate and carrying capacity on the forward time half-line; delayed, stochastic, and spatially extended variants are excluded, and solutions with negative initial data can blow up at finite time."
       ],
@@ -1727,7 +1729,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).",
       "primary_theorem": "Chemlib.Thermodynamics.LeverRule.phaseFractions_unique",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -1765,7 +1767,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Laidler, Chemical Kinetics, 3rd ed. (1987).",
       "primary_theorem": "Chemlib.Kinetics.CollisionTheory.meanRelativeSpeed_eq_closedForm",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Dilute classical two-species Maxwell-Boltzmann hard-sphere gas with speed-independent cross section; orientational dynamics, long-range forces, and multi-body collisions are excluded.",
         "The reaction-probability interpretation requires a nonnegative energy threshold (`reactionProbability_mem_iff`, `reactiveVolumeRate_le_iff`) and pairs the hard-sphere collision flux with a one-dimensional exponential energy tail."
@@ -1805,10 +1807,11 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.",
       "primary_theorem": "Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Single-step one-electron Butler-Volmer kinetics with constant transfer coefficient in (0, 1) and positive exchange current; the affine Tafel law is asymptotic at large anodic overpotential, and `tafelRelativeError_iff` determines the exact overpotential threshold for a prescribed relative error.",
-        "Mass-transport limitations, multistep rate-determining-step shifts, porous-electrode dispersion, and surface-coverage effects are excluded."
+        "Mass-transport limitations, multistep rate-determining-step shifts, porous-electrode dispersion, and surface-coverage effects are excluded.",
+        "The three added theorems (tafelSlope_of_f_alpha, tafelSlope_eq_decade_div, tafelSlope_comm) are algebraic rearrangements of the single existing definition `tafelSlope alpha f := Real.log 10 / (alpha * f)`; tafelSlope_comm is a mul_comm-level identity and has no in-tree consumer. tafelSlope_of_f_alpha and tafelSlope_eq_decade_div are consumed by UnconstrainedObserver.lean."
       ],
       "premise_structures": [],
       "declarations": [
@@ -1914,7 +1917,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.normalizedSelectivity_eq_henryRatio",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -1948,10 +1951,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).",
       "primary_theorem": "Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite-point collision theorems (CollisionWithin, approx_*_collision, cardinal_tafel_non_identifiable, localTafelSlope_not_unique_within_eps) allow the two mechanism witnesses to be evaluated at different overpotentials; equality of current curves at a common (c, eta) is established only for the reversible Volmer-Heyrovsky duality pair.",
-        "A few registered theorem signatures carry unused hypotheses (such as _hη2/_hr in consistent_window_*, _hc in frumkinVT_nonneg_g_alpha_bounds, and _hε in tafel_120_from_volmer_assumptions); these do not create vacuous premises."
+        "A few registered theorem signatures carry unused hypotheses (such as _hη2/_hr in consistent_window_*, _hc in frumkinVT_nonneg_g_alpha_bounds, and _hε in tafel_120_from_volmer_assumptions); these do not create vacuous premises.",
+        "New module Chemlib/Electrochemistry/TafelIdentifiability/UnconstrainedObserver.lean (641 lines, 88 declarations) re-declares roughly 40 theorem names already defined in ECModel.lean, VHModel.lean and VTModel.lean, inside the UnconstrainedObserver sub-namespace; a downstream `open` of both the model namespace and UnconstrainedObserver shadows the original theorems.",
+        "The new UnconstrainedECParams / UnconstrainedVHParams / UnconstrainedVTParams deliberately drop every transfer-coefficient restriction (no 0 < beta < 1 field), so the ReversibleInterface instances added in ElectrochemicalSystemsSynthesis.lean and the branchVoltage / branchVoltage_pos / branchVoltage_zero / branchDissipation theorems hold for arbitrary real beta; the module docstring records this, but the resulting statements are wider than the rest of the TafelIdentifiability suite.",
+        "31 of the 42 public theorems in the new module carry no docstring. This matches the existing convention in ECModel.lean (24/27), VHModel.lean (26/29) and VTModel.lean (19/22), so it is not a regression."
       ],
       "premise_structures": [
         "Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ECParams",
@@ -2251,7 +2257,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Cussler, Diffusion: Mass Transfer in Fluid Systems, 3rd ed. (2009), Ch. 2.",
       "primary_theorem": "Chemlib.ChemicalEngineering.FickDiffusion.concentration_eq_affine",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.ChemicalEngineering.FickDiffusion.IsDiluteMobilityTransport",
@@ -2299,7 +2305,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch. 2.",
       "primary_theorem": "Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.ChemicalEngineering.HenryLaw.ModelAssumptions",
@@ -2351,7 +2357,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Murata, Petri nets: Properties, analysis and applications, Proc. IEEE 77 (1989), 541-580.",
       "primary_theorem": "Chemlib.Composition.PetriNet.fires_stateEquation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -2452,7 +2458,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013); Perko, Differential Equations and Dynamical Systems, 3rd ed. (2001).",
       "primary_theorem": "Chemlib.Dynamics.LinearSystems.solution_eq_exponential",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -2484,7 +2490,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.",
       "primary_theorem": "Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -2518,7 +2524,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Electrochemistry.ElectrochemicalPotential.IsIdealElectrochemEquilibrium"
@@ -2562,7 +2568,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -2599,7 +2605,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -2631,7 +2637,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Sakurai, Modern Quantum Mechanics (1994), Ch. 3; Griffiths, Introduction to Quantum Mechanics, 2nd ed. (2005).",
       "primary_theorem": "Chemlib.QuantumChemistry.AngularMomentum.irreducible_ladder_basis",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Exact algebraic su(2) representation theory on finite-dimensional complex spaces, without inner-product or orthonormality assumptions; algebraic ladder and Casimir identities use natural units hbar = 1, while `projectionAction_step` restores dimensioned projection steps with planckConstant/(2*pi); `polar_to_axial_eq_zero` forces inversion-symmetric polar-to-axial intertwining maps to vanish when inversion is a central involution."
       ],
@@ -2706,7 +2712,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Koopmans, Physica 1 (1934), 104-113; Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 3.",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_eq_neg_orbitalEnergy",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization.ModelAssumptions"
@@ -2745,7 +2751,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.",
       "primary_theorem": "Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.ModelAssumptions"
@@ -2819,7 +2825,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Laidler, Chemical Kinetics, 3rd ed. (1987).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -2898,7 +2904,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Birkhoff, Lattice Theory, 3rd ed. (1967); Davey and Priestley, Introduction to Lattices and Order, 2nd ed. (2002).",
       "primary_theorem": "Chemlib.Foundations.LatticeClosureIteration.iterate_bot_eq_lfp",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -2928,7 +2934,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.",
       "primary_theorem": "Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Narrow-beam geometry in a homogeneous absorber with constant linear attenuation coefficient and no scattering buildup; physical attenuation holds at nonnegative depth with positive incident intensity and attenuation."
       ],
@@ -3041,7 +3047,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "M. von Smoluchowski, Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Loesungen, Z. Phys. Chem. 92 (1917), 129-168.",
       "primary_theorem": "Chemlib.Kinetics.DiffusionControlled.smoluchowski_rate",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Kinetics.DiffusionControlled.SteadyExterior"
@@ -3080,7 +3086,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "M. Avrami, Kinetics of Phase Change. I General Theory, J. Chem. Phys. 7 (1939), 1103-1112, doi:10.1063/1.1750380.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.MaterialsAndSolidState.AvramiKinetics.ModelAssumptions"
@@ -3120,7 +3126,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 3.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Rigid ionic lattice of point charges with a fixed Madelung constant and single inverse-power repulsion (exponent > 1); covalency, dispersion, zero-point motion, polarization, and lattice-shape relaxation are excluded."
       ],
@@ -3163,7 +3169,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Lowry and Richardson, Mechanism and Theory in Organic Chemistry, 3rd ed. (1987), Ch. 4.",
       "primary_theorem": "Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -3245,7 +3251,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting Phenomena (2004), Ch. 2.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -3283,7 +3289,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_formula",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -3318,7 +3324,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "G. C. Bond, Catalysis by Metals (1962), Academic Press, Ch. 3.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.EleyRideal.rate_of_siteEquilibrium",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -3429,7 +3435,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.ModelAssumptions"
@@ -3552,7 +3558,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "A. Einstein, Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Warme, Ann. Phys. 327 (1907), 180-190.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.ModelAssumptions",
@@ -3628,7 +3634,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "A. Einstein, Zur Quantentheorie der Strahlung, Physikalische Zeitschrift 18 (1917), 121-128.",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium",
@@ -3727,8 +3733,10 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (1999), Ch. 3.",
       "primary_theorem": "Chemlib.Thermodynamics.ActivityCoefficients.gibbsDuhem",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Three lemmas (expandPartial, fittedLog, weightedExcess) were promoted private -> public without docstrings; their only external consumer is a #check in ChemlibTest/V30NewAPIs.lean."
+      ],
       "premise_structures": [
         "Chemlib.Thermodynamics.ActivityCoefficients.ModelAssumptions"
       ],
@@ -3771,7 +3779,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 30.",
       "primary_theorem": "Chemlib.AnalyticalChemistry.SolventExtractionDistribution.single_extracted_fraction",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.AnalyticalChemistry.SolventExtractionDistribution.ModelAssumptions"
@@ -3811,7 +3819,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 2.",
       "primary_theorem": "Chemlib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_eq_variance",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Biochemistry.ProteinLigandBindingAdair.ModelAssumptions"
@@ -3923,7 +3931,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.",
       "primary_theorem": "Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.subtractive_replaces_quantum_region",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "whole_system_counterexample and link_atom_residual are abstract algebraic witnesses over finite index types and energy tables rather than concrete molecular Hamiltonians; electrostatic_embedding_energy carries an explicit Born-density normalization guard as a physical-domain hypothesis."
       ],
@@ -3992,7 +4000,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -4027,7 +4035,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011); Townes and Schawlow, Microwave Spectroscopy (1955).",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.secondOrder_spectralSum",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Formal first- and second-order perturbation equations in an isolated rigid-rotor symmetry sector using closed-form direction-cosine matrix elements; perturbation series convergence, degenerate crossings, and numerical weak-field cutoffs are outside scope."
       ],
@@ -4072,7 +4080,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Somorjai and Li, Introduction to Surface Chemistry and Catalysis, 2nd ed. (2010).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_eq_logRatio",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The logarithmic Temkin expression is an intermediate-pressure approximation to the uniform-heat-rank Langmuir integral (exact only when Kmax * Kmin * p^2 = 1) assuming independent local Langmuir sites without lateral interactions; the added 0 < a guard closes prior a = 0 totalization on temkin_logPressure_affine."
       ],
@@ -4108,7 +4116,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Mars and van Krevelen, Chem. Eng. Sci. 3 (1954), 41-59; Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.steady_flux_law",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.ModelAssumptions"
@@ -4146,7 +4154,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Satterfield, Heterogeneous Catalysis in Industrial Practice, 2nd ed. (1991).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Continuum spherical dispersion applies at or above the critical diameter where exposed sites do not exceed total atoms; exposed atoms per catalyst mass include an explicit Avogadro factor.",
         "Spherical-shell algebraic identities (`sphericalShellFraction`, `sphericalShell_eq_volume_iff`) hold over all real `d, δ` without restricting to the physical shell domain `0 < δ ≤ d/2`."
@@ -4193,7 +4201,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 1.",
       "primary_theorem": "Chemlib.Biochemistry.WymanLinkage.mixedPartials_eq_covariance",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Biochemistry.WymanLinkage.ModelAssumptions"
@@ -4261,7 +4269,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Fowler and Guggenheim, Statistical Thermodynamics (1939); Hill, An Introduction to Statistical Thermodynamics (1960).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -4296,7 +4304,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Eyring, J. Chem. Phys. 3 (1935), 107-115; Evans and Polanyi, Trans. Faraday Soc. 31 (1935), 875-894.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.EyringTST.eyring_gibbs",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The bare-barrier relation Ea = E0 + kB*T holds exactly only when the temperature derivative of the transverse partition-function ratio vanishes; the classical Eyring-Polanyi prefactor is recovered in the zero-frequency limit, whereas finite crossing frequencies give strictly larger flux."
       ],
@@ -4336,7 +4344,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Eyring, J. Chem. Phys. 3 (1935), 107-115; Laidler, Chemical Kinetics, 3rd ed. (1987).",
       "primary_theorem": "Chemlib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "One separable classical reaction coordinate with quasi-equilibrium between dividing-surface and reactant populations and a scalar transmission coefficient kappa in [0, 1]; quantum tunneling is excluded, and kappa and activation entropy are not separately identifiable from the Eyring intercept alone; `surfaceRate_pos_iff` makes positivity of the population-derived rate equivalent to positive transmission.",
         "Affine Eyring-plot recovery and Ea = DeltaH + R*T assume temperature-independent transmission, activation enthalpy, and activation entropy; `eyring_cycle_logRatio` shows cycle log-rate ratios cancel when well energies come from species formation potentials."
@@ -4376,7 +4384,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Melander and Saunders, Reaction Rates of Isotopic Molecules (1980), Ch. 2.",
       "primary_theorem": "Chemlib.OrganicAndInorganic.KineticIsotopeEffect.bigeleisenMayer_rateRatio",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Harmonic transition-state theory in reduced units with shared electronic surfaces and force constants, excluding tunneling; a normal effect requires a softened retained mode, whereas stiffening produces an inverse effect."
       ],
@@ -4413,7 +4421,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.",
       "primary_theorem": "Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.second_order",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions"
@@ -4460,7 +4468,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 3.",
       "primary_theorem": "Chemlib.QuantumChemistry.BrillouinTheorem.brillouin",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Real orthonormal spin orbitals with a symmetric bilinear many-electron Hamiltonian and the single-substitution Slater-Condon relation; second-order singles suppression requires nonzero occupied-virtual orbital energy gaps."
       ],
@@ -4502,7 +4510,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Seader, Henley and Roper, Separation Process Principles, Ch. 4.",
       "primary_theorem": "Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_equation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.ChemicalEngineering.BubbleDewPoint.IsIdealVLEFromChemicalPotential",
@@ -4546,9 +4554,10 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Anderson and Kurtz, Stochastic Analysis of Biochemical Systems (2015), Ch. 2.",
       "primary_theorem": "Chemlib.Dynamics.DetailedBalance.transition_tendsto",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
-        "Finite-state continuous-time Markov chains with pairwise detailed-balance rates; convergence and positive spectral-gap results require irreducibility and a positive normalized stationary distribution, excluding disconnected closed classes and infinite state spaces; `twoState_generator` supplies an explicit two-state generator witness."
+        "Finite-state continuous-time Markov chains with pairwise detailed-balance rates; convergence and positive spectral-gap results require irreducibility and a positive normalized stationary distribution, excluding disconnected closed classes and infinite state spaces; `twoState_generator` supplies an explicit two-state generator witness.",
+        "The added irreducible bridge (Walk.Positive.reaches, stationary_unique_of_irreducible) is not exercised by ChemlibTest; uniqueness is delegated to Chemlib.Foundations.DirectedMatrixTree.stationary_unique_of_irreducible, and the theorem is stated for nonreversible chains under Irreducible Q alone."
       ],
       "premise_structures": [
         "Chemlib.Dynamics.DetailedBalance.IsGenerator",
@@ -4591,7 +4600,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Ising, Z. Phys. 31 (1925), 253-258; Pathria and Beale, Statistical Mechanics, 3rd ed. (2011).",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingChain.free_energy_limit",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.StatisticalMechanics.IsingChain.ModelAssumptions"
@@ -4631,9 +4640,10 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "D. Cvetkovic, M. Doob and H. Sachs, Spectra of Graphs: Theory and Application (1980), Ch. 3.",
       "primary_theorem": "Chemlib.Structure.AdjacencySpectrum.radius_le_maxDegree",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
-        "Finite simple undirected graph with unit edge weights; connectivity and bipartiteness are explicit hypotheses where used, while multiple bond orders and heteroatom weights lie outside the model."
+        "Finite simple undirected graph with unit edge weights; connectivity and bipartiteness are explicit hypotheses where used, while multiple bond orders and heteroatom weights lie outside the model.",
+        "The four added eigenvalue-index bridge theorems (eigenvalues_fin_bridge, eigenvalues_fin_bridge_symm, eigenvalues_fin_perm, eigenvalues_fin_of_iso) have no consumer outside AdjacencySpectrum.lean and are not exercised by ChemlibTest; eigenvalues_fin_bridge is used only by eigenvalues_fin_perm."
       ],
       "premise_structures": [],
       "declarations": [
@@ -4718,7 +4728,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.",
       "primary_theorem": "Chemlib.Composition.PlaceInvariants.isLeftKernel_iff_conserved",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -4748,7 +4758,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "K. J. Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2.",
       "primary_theorem": "Chemlib.Kinetics.ReversibleFirstOrder.deviation_decay",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Ideal two-species interconversion in a closed, isothermal, constant-volume system with concentration-based equilibrium ratio; nonnegativity holds for nonnegative initial concentrations and nonnegative time, equilibrium branches are strictly positive at positive total concentration, and `production_pos_iff_affinity` links net production to positive affinity."
       ],
@@ -4787,7 +4797,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981), Ch. 5.",
       "primary_theorem": "Chemlib.Thermodynamics.GibbsHelmholtz.gibbs_div_temperature",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Thermodynamics.GibbsHelmholtz.GibbsAt",
@@ -4825,7 +4835,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.",
       "primary_theorem": "Chemlib.Composition.TInvariants.stateEquation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -4903,7 +4913,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "P. Atkins and R. Friedman, Molecular Quantum Mechanics, 5th ed. (2011), Ch. 7.",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.TermSymbols.card_allowedTwoJ",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -4945,7 +4955,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "J. R. Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 10.",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -4990,7 +5000,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.ThermalDesorption.coverage_eq_redhead_form",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -5046,7 +5056,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6.",
       "primary_theorem": "Chemlib.Thermodynamics.ChemicalEquilibrium.equilibrium_exists_unique",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -5087,7 +5097,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application (1980).",
       "primary_theorem": "Chemlib.Structure.SachsTheorem.coeff_leading_eq_one",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -5122,7 +5132,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "K. J. Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2.",
       "primary_theorem": "Chemlib.Kinetics.EquilibriumFromKinetics.detailed_balance_iff_quotient",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Elementary mass-action steps at fixed temperature with positive forward and reverse rate constants and concentration-based ideal activities; `affinity_zero_iff_quotient`, `log_quotient_eq_iff_balance`, and `cycle_logConstant_zero` add the quotient, logarithmic-balance, and cycle identities under explicit standard-Gibbs formation potentials, while non-ideal activity corrections and unconstrained composite mechanisms are excluded."
       ],
@@ -5157,7 +5167,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Seader, Henley and Roper, Separation Process Principles, 3rd ed. (2011), Ch. 4, section 4.4.",
       "primary_theorem": "Chemlib.ChemicalEngineering.FlashCalculation.unique_interior_root_iff",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.ChemicalEngineering.FlashCalculation.ModelAssumptions"
@@ -5202,7 +5212,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Strogatz, Nonlinear Dynamics and Chaos, 2nd ed. (2015); Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013).",
       "primary_theorem": "Chemlib.Kinetics.RelaxationStability.linearized_stability_iff",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Spectral stability conclusions concern the linearized system about a steady state and do not establish global nonlinear stability; conservation laws produce zero modes so exponential relaxation acts on the stoichiometric compatibility tangent space; for the reversible two-species pair, `pairJacobian_change` identifies the linearized flux with the stoichiometric change and `pair_production_pos_iff` links positive production to positive affinity."
       ],
@@ -5247,7 +5257,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "R. Wegscheider, Uber simultane Gleichgewichte und die Beziehungen zwischen Thermodynamik und Reaktionskinetik (1901).",
       "primary_theorem": "Chemlib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Detailed balance is imposed on positive concentrations for each labelled reversible channel separately, which for parallel channels is stronger than balance of aggregated net flux.",
         "The steady-state equivalence assumes an existing balanced reference state, and uniqueness holds within a common positive stoichiometric compatibility class."
@@ -5291,7 +5301,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed., Ch. 6.",
       "primary_theorem": "Chemlib.Thermodynamics.VanTHoffEquation.logK_derivatives",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Thermodynamics.VanTHoffEquation.ModelAssumptions"
@@ -5326,7 +5336,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9.",
       "primary_theorem": "Chemlib.Thermodynamics.ClapeyronEquation.clapeyron",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Thermodynamics.ClapeyronEquation.IdealVapourAt"
@@ -5370,7 +5380,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).",
       "primary_theorem": "Chemlib.Thermodynamics.ChemicalPotential.activity_ratio_of_phaseEquilibrium",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -5412,7 +5422,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Marcus, Rev. Mod. Phys. 65 (1993), 599-610.",
       "primary_theorem": "Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Single charge-transfer step with a shared prefactor and equilibrium barrier, excluding mass-transport resistance, double-layer corrections, and multistep pathways.",
         "Linear barrier partitioning assumes a constant transfer coefficient in (0, 1); the exact Marcus reduction covers symmetric alpha = 1/2 self-exchange, and `marcus_forward_dominates_iff` fixes the sign of the net Marcus current from detailed balance even in the inverted region, while global branch monotonicity is not required."
@@ -5460,7 +5470,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Langmuir, J. Am. Chem. Soc. 38 (1916), 2221-2295; Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.Occupancy.coverage_eq_competitive",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.SurfaceAndCatalysis.Occupancy.IsSiteEquilibrium"
@@ -5494,7 +5504,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory (2019); Wegscheider, Uber simultane Gleichgewichte (1901).",
       "primary_theorem": "Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Closed isothermal reaction network with no reservoir or electron exchange and ideal mass-action kinetics on the positive orthant with dimensionless activities and thermal-energy chemical potential units.",
         "Channel detailed balance and compatible potentials are explicit hypotheses, and parallel-channel aggregation can mask individual channel imbalances; `relative_flux_eq` centers the normalized net flux at equilibrium and `reversibleMassAction_conserved` preserves every internal conserved weight."
@@ -5525,7 +5535,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); McQuarrie, Statistical Mechanics (1976).",
       "primary_theorem": "Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_eq_sinh",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -5561,7 +5571,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).",
       "primary_theorem": "Chemlib.Thermodynamics.PhaseCoexistence.coexistence_tangent",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Thermodynamics.PhaseCoexistence.CoexistenceAt"
@@ -5598,7 +5608,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Hill, Statistical Mechanics: Principles and Selected Applications (1956).",
       "primary_theorem": "Chemlib.StatisticalMechanics.GrandCanonical.maxwell_linkage",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "`GrandCanonicalIdealGasEOS` uses the sample-scoped `meanN * k_B` as carrier gas constant; molar normalization holds under the one-mole reading."
       ],
@@ -5713,7 +5723,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Trinajstic, Chemical Graph Theory, 2nd ed. (1992); Feinberg, Foundations of Chemical Reaction Network Theory (2019).",
       "primary_theorem": "Chemlib.Structure.ChemicalGraph.bondOrder_handshaking",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Structure.ChemicalGraph.LabeledMolecularGraph"
@@ -5778,7 +5788,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3; McQuarrie, Statistical Mechanics (1976).",
       "primary_theorem": "Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.tsum_prob_eq_one",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble"
@@ -5831,8 +5841,10 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.",
       "primary_theorem": "Chemlib.Meta.Automation.activatedArrhenius_mono",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The added `public import Chemlib.Meta.ChemTactics` in Chemlib/Meta/Automation.lean is used by no declaration in that file and is redundant: Automation.lean already reaches Chemlib.Meta.ChemTactics transitively, and no module's only path to the tactic suite runs through this edge."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Meta.Automation.scaledHenryConstant_pos",
@@ -5854,7 +5866,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_eq",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Ideal isotropic continuum Gaussian chain with the endpoint density applied for all segment counts and extensions; quantitative validity requires segments >> 1 and |r|/(segments * length) << 1, with no finite-extensibility cutoff.",
         "Legacy entropy and freeEnergy take the logarithm of the dimensionful Cartesian endpoint density with implicit numeric reference volume V0 = 1; entropyWithRefVolume and freeEnergyWithRefVolume make V0 > 0 explicit and prove stretching work, force, and stiffness are independent of V0.",
@@ -5907,7 +5919,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019)",
       "primary_theorem": "Chemlib.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -5956,7 +5968,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "M. Feinberg, Foundations of Chemical Reaction Network Theory (Springer, 2019); J. Baez and B. Pollard, Compositionality of Reaction Networks (2017)",
       "primary_theorem": "Chemlib.Kinetics.OpenStoichiometryBridge.reversibleMassAction_vectorField_apply",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -5986,7 +5998,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "D. A. McQuarrie, Statistical Mechanics (University Science Books, 2000)",
       "primary_theorem": "Chemlib.StatisticalMechanics.EnsembleBridge.equilibriumConstant_eq_partition_ratio",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite discrete spectra with temperature-independent energy levels; canonical, shell, and ideal-gas identities are finite-sum algebraic relations without a thermodynamic limit, and the gas model restricts particle counts to 0..n.",
         "The chemical-equilibrium bridge assumes the standard-state convention mu0_i = (S i).freeEnergy with dimensionless positive activities; standard-state partition functions and activity coefficients are not constructed.",
@@ -6025,7 +6037,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "N. Trinajstic, Chemical Graph Theory (CRC Press, 1992); E. L. Eliel and S. H. Wilen, Stereochemistry of Organic Compounds (Wiley, 1994)",
       "primary_theorem": "Chemlib.Structure.MolecularCore.organicBalance",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -6051,7 +6063,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "A. Szabo and N. S. Ostlund, Modern Quantum Chemistry (Dover, 1996)",
       "primary_theorem": "Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite real spin-orbital basis with an occupied/virtual partition; single-substitution Fock relations and Hermiticity are premise fields of FiniteBasisSystem, and canonical second-order corrections require a diagonal Fock matrix with nonzero occupied-virtual gaps.",
         "Gaussian overlap theorems cover one-dimensional s-type primitives with a common positive exponent, and perturbative corrections treat a compressed single-occupied-orbital versus virtual-block sector."
@@ -6080,7 +6092,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes and A. L. Schawlow, Microwave Spectroscopy (Dover, 1975)",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.allowed_iff",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The dipole operator is a reduced symmetric nearest-neighbour ladder with one representative state per J multiplet rather than the full M-resolved direction-cosine matrix; line strength weights the second index by its Boltzmann population proxy.",
         "Stark convergence results apply within the finite isolated Sector model with separated gaps and convergence radius delta/(8B)."
@@ -6132,7 +6144,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "R. W. Zwanzig, J. Chem. Phys. 22 (1954), 1420–1426; Pathria & Beale, Statistical Mechanics (3rd ed., 2011), Ch. 3",
       "primary_theorem": "Chemlib.StatisticalMechanics.FinsetEnsemble.gibbs_bogoliubov",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite classical state space with counting measure and one Boltzmann factor per state, excluding quantum statistics, continuum density of states, and thermodynamic-limit corrections.",
         "Added physical-domain guards (_hβ : 0 < β on zwanzig and _hkT : 0 < kT on kT-form theorems) restrict theorem usage to positive thermal scales, while the underlying freeEnergy definition remains Lean-totalized at β = 0."
@@ -6182,8 +6194,10 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "J. P. LaSalle, Proc. Natl. Acad. Sci. USA 46 (1960), 363–365; H. K. Khalil, Nonlinear Systems (3rd ed., 2002), Ch. 4",
       "primary_theorem": "Chemlib.Dynamics.LaSalle.laSalle_invariance",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The added lasalle_forward_open_domain and hornJacksonEnergy_eq_system have no in-tree consumer and are not #checked in ChemlibTest. hornJacksonEnergy_eq_system is proved by `ring` on each summand, so it is unconditional: it holds for Lean's totalized Real.log at every real argument, including zero and negative concentrations, exactly as its docstring states."
+      ],
       "premise_structures": [
         "Chemlib.Dynamics.LaSalle.ModelAssumptions"
       ],
@@ -6222,7 +6236,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "H. B. Callen, Thermodynamics and an Introduction to Thermostatistics (2nd ed., 1985), Ch. 7",
       "primary_theorem": "Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Local single-phase volume-branch hypothesis (VolumeBranch/ChartAt) requires a C² invertible pressure-volume branch and excludes spinodal, critical, and phase-coexistence regimes.",
         "Stability and heat-capacity-ratio inequalities take positive compressibility, positive heat capacity, and nonzero expansion as explicit local hypotheses; added _hV and _hF guards restrict theorem usage to the positive-volume C² regime."
@@ -6314,7 +6328,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "A. Einstein, Annalen der Physik 322 (1905), 549-560; P. Langevin, C. R. Acad. Sci. 146 (1908), 530-533",
       "primary_theorem": "Chemlib.StatisticalMechanics.BrownianLangevin.stokes_einstein",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Stationary one-dimensional Ornstein-Uhlenbeck velocity process with linear memoryless damping and exponential velocity covariance, excluding hydrodynamic memory kernels, external potentials, and non-equilibrium transients; stokes_einstein additionally assumes unconfined spherical Stokes drag."
       ],
@@ -6354,7 +6368,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "J. Newman and K. E. Thomas-Alyea, Electrochemical Systems, 3rd ed. (2004), Ch. 11; Bard and Faulkner (2001), Ch. 4",
       "primary_theorem": "Chemlib.Electrochemistry.NernstPlanck.equilibrium_nernst",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Assumes an ideal dilute isothermal one-dimensional solution with constant mobility and Nernst-Einstein diffusivity, treating concentration as activity relative to an implicit standard state.",
         "ghk_flux assumes steady stagnant constant-field transport; the vanishing-field limit is proved to recover the Fick slab flux (`ghk_flux_tendsto_zero`) and zero field and flow reduce the flux to pure diffusion (`flux_no_field_no_flow`); transport-number full-current and binary-salt reductions require uniform electroneutrality or zero-current conditions, and limiting_current uses the zero-field Fick slab with right-face depletion b = 0."
@@ -6488,7 +6502,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "F. A. Lindemann, Trans. Faraday Soc. 17 (1922), 598-599; Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 5",
       "primary_theorem": "Chemlib.Kinetics.LindemannFalloff.effectiveRate_eq",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Constant-bath strong-collision single-intermediate Lindemann mechanism; QSSA product-rate identities hold on the stationary-intermediate nullcline rather than bounding transient error, and exact two-mode spectral ordering requires positive bath concentration; `qssa_affinity_pos` shows the stationary intermediate has strictly positive affinity under product flux, and `lindemann_series_change` splits the series balances into reversible exchange plus irreversible product formation."
       ],
@@ -6631,7 +6645,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 1 & 4; Newman and Thomas-Alyea (2004), Ch. 11",
       "primary_theorem": "Chemlib.Electrochemistry.LimitingCurrent.limitingCurrent_eq",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Steady stagnant planar Nernst diffusion layer with constant diffusivity, supporting electrolyte (zero migration and convection), and no interfacial kinetics; `affineDiffusionLayer` realizes every prescribed surface concentration, `current_depleted` recovers the limiting current at zero surface concentration, and `current_self` gives zero current at uniform concentration."
       ],
@@ -6797,7 +6811,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "R. K. Pathria and P. D. Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12",
       "primary_theorem": "Chemlib.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The mean-field closure replaces each site's neighbors by a uniform magnetization, omitting spatial fluctuations and correlations; the derived critical exponents are therefore not exact for the three-dimensional Ising model.",
         "Results cover uniform zero-field ordered and disordered branches, a positive-field critical isotherm, and linear zero-field susceptibility; finite-size effects, domains, short-range order, and dynamics are outside the model."
@@ -6850,7 +6864,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280; M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 8",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The dynamics are free-draining and Gaussian for an unentangled ideal bead-spring chain with uniform friction and free ends; hydrodynamic interactions, excluded volume, chain stiffness, and topological entanglement are omitted.",
         "The continuum mode integrals and their 1/2-power dynamic moduli describe the intermediate asymptotic window between the longest and microscopic relaxation rates, with a free mode-weight scale; finite discrete chains have terminal storage and loss exponents 2 and 1."
@@ -6906,7 +6920,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "H. Darcy, Les Fontaines Publiques de la Ville de Dijon (1856); J. Bear, Dynamics of Fluids in Porous Media (1972)",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Steady, saturated, one-dimensional flow through a homogeneous isotropic porous medium with constant hydraulic conductivity; seepage velocity is the pore velocity q/theta, and the capillary-bundle relation assumes straight parallel circular pores. Unsaturated, transient, turbulent, and reactive flow are excluded."
       ],
@@ -6947,7 +6961,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "C. W. Fetter, Contaminant Hydrogeology, 2nd ed. (1999), Ch. 5",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Instantaneous linear equilibrium sorption in a saturated homogeneous 1D constant-coefficient medium with whole-line initial step jump, aqueous-only flux, and no decay or rate-limited sorption."
       ],
@@ -7075,7 +7089,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.IsothermClass.LangmuirSite.occupancyOdds_eq",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7107,7 +7121,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Kinetics.ActivatedRateClass.butlerVolmer_rate_ratio",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7135,7 +7149,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Thermodynamics.EquationOfStateClass.vdw_critical_compressibility",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The generic EquationOfState carrier admits arbitrary single-phase pressure laws without imposing global thermodynamic stability or a caloric equation of state; internalPressure_eq_zero_of_linear_in_temp checks pointwise temperature linearity at (T, V).",
         "compressibilityFactor, isothermalSlope, isochoricSlope, and internalPressure are Lean-totalized at T = 0 or non-differentiable points, while the registered physical theorems guard T > 0, V > minVolume, and HasDerivAt; NobleAbelEOS.pressure_eq_vdw is an algebraic identity interpreted physically for b < V.",
@@ -7177,7 +7191,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.",
       "primary_theorem": "Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical.partitionZ_eq",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Fixed-volume generic canonical carrier: the fluctuation-dissipation relation heatCapacity = invTemp^2 * energyVariance and freeEnergy_eq are carrier axioms rather than derived from a microscopic Hamiltonian, and energy-unit normalization for per-particle vs molar heat capacities is supplied by the caller.",
         "CanonicalEnsemble permits invTemp = 0 where freeEnergy_eq is Lean-totalized to 0, while the physical free-energy and partition theorems explicitly guard 0 < invTemp or invTemp != 0.",
@@ -7203,7 +7217,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 tactic documentation.",
       "primary_theorem": "Chemlib.Meta.FunProp.continuous_at_arrhenius_current",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7221,7 +7235,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Haldane, Enzymes (1930); Segel, Enzyme Kinetics (1975), Ch. 9.",
       "primary_theorem": "Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7262,7 +7276,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Cantor and Schimmel, Biophysical Chemistry Part I (1980), Ch. 2.",
       "primary_theorem": "Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_of_grandCanonical_isoelectricPoint",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7302,7 +7316,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Monod, Wyman and Changeux, J. Mol. Biol. 12 (1965), 88-118.",
       "primary_theorem": "Chemlib.Biochemistry.AllostericMWCModel.hillSlope_formula",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7338,7 +7352,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95 (1998), 1460-1465.",
       "primary_theorem": "Chemlib.Biochemistry.NucleicAcidMelting.halfHybridised_iff_reciprocal_temperature",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7373,7 +7387,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Nicholls and Ferguson, Bioenergetics 4 (2013), Ch. 3.",
       "primary_theorem": "Chemlib.Biochemistry.ProtonMotiveForce.mitchell_equation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7408,7 +7422,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Tanford, Adv. Protein Chem. 24 (1970), 1-95; Pace and Shaw, Proteins 4 (1988), 1-14.",
       "primary_theorem": "Chemlib.Biochemistry.TwoStateProteinFolding.foldedFraction_slope_at_midpoint",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7484,7 +7498,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Fleming, *Frontier Orbitals and Organic Chemical Reactions*, chapter 2.",
       "primary_theorem": "Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.klopmanSalem_decomposition",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.ModelAssumptions"
@@ -7524,7 +7538,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Curtin, Rec. Chem. Prog. 12 (1951), 111-128; Seeman, Chem. Rev. 83 (1983), 83-134.",
       "primary_theorem": "Chemlib.OrganicAndInorganic.CurtinHammettPrinciple.productRatio_eq_ts_only",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7561,7 +7575,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Kozuch and Shaik, Acc. Chem. Res. 44 (2011), 101-110.",
       "primary_theorem": "Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle.turnover_closed_form",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7597,7 +7611,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Eliel and Wilen, Stereochemistry of Organic Compounds (1994), Ch. 11.",
       "primary_theorem": "Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination.overlapStrength_maximal_iff",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7669,7 +7683,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 9.",
       "primary_theorem": "Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7711,7 +7725,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 33.",
       "primary_theorem": "Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.concentration_eq_exp",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.ModelAssumptions"
@@ -7749,7 +7763,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Ingle and Crouch, Spectrochemical Analysis (1988), Chapter 5.",
       "primary_theorem": "Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7866,7 +7880,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "McQuarrie, Statistical Mechanics (2000), Ch. 2.",
       "primary_theorem": "Chemlib.ComputationalChemistry.ConformationalAveraging.freeEnergy_le_energy",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7903,7 +7917,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Shavitt and Bartlett, Many-Body Methods in Chemistry and Physics (2009), Ch. 5.",
       "primary_theorem": "Chemlib.ComputationalChemistry.CoupledClusterExponential.bch_exact",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.ComputationalChemistry.CoupledClusterExponential.ModelAssumptions"
@@ -7939,7 +7953,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.",
       "primary_theorem": "Chemlib.ComputationalChemistry.ConfigurationInteraction.ci_variational_upper_bound",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -7973,7 +7987,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83.",
       "primary_theorem": "Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -8008,7 +8022,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Jackson, Classical Electrodynamics, 3rd ed. (1999), Ch. 14.",
       "primary_theorem": "Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattered_energy",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.ModelAssumptions"
@@ -8121,7 +8135,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 3; Borwein, Borwein and Taylor, 1985, doi:10.1063/1.526675.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.MadelungLattice.bornLande_lattice_analysis",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Proves finite Evjen cubes, first-shell neutrality, absolute divergence of unweighted sums, and 1D chain limits rather than 3D infinite-lattice Madelung convergence."
       ],
@@ -8163,7 +8177,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "`FermiDegeneracyEOS` extends the zero-temperature degeneracy pressure `(2/3)E₀/V` independently of `T`, valid in the degenerate regime `k_B T ≪ E_F`; `gasConstant = N k_B` matches molar `R` at the one-mole reading `N = N_A`."
       ],
@@ -8228,7 +8242,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "K. F. Kelton and A. L. Greer, *Nucleation in Condensed Matter* (2010), Ch. 2.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -8275,7 +8289,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "D. Mackay, *Multimedia Environmental Models: The Fugacity Approach*, 2nd ed. (2001), Ch. 3.",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -8349,7 +8363,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.fraction_eq_alpha",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation.ModelAssumptions"
@@ -8431,7 +8445,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun_prop documentation.",
       "primary_theorem": "Chemlib.Meta.FunProp.continuous_arrhenius_fixed_temperature",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -8524,7 +8538,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Lean 4 Reference Manual (Lean Prover Community) and Mathlib4 fun_prop documentation.",
       "primary_theorem": "Chemlib.Meta.FunProp.differentiable_arrhenius_fixed_temperature",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -8591,8 +8605,10 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Sachs, Publ. Math. Debrecen 11 (1964), 119-134; Cvetkovic, Doob and Sachs, Spectra of Graphs: Theory and Application (1980).",
       "primary_theorem": "Chemlib.Structure.SachsTheorem.charPoly_monic",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "MatePerm and matesEquivMatchings were promoted private -> public, and matesEquivMatchings additionally gained @[no_expose], which withholds its body from importers; both are consumed only by #check in ChemlibTest/V30NewAPIs.lean."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Structure.SachsTheorem.matchingBinding_value",
@@ -8631,7 +8647,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.MaterialsAndSolidState.SommerfeldGas.ModelAssumptions"
@@ -8711,7 +8727,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -8734,7 +8750,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6.",
       "primary_theorem": "Chemlib.Thermodynamics.ChemicalEquilibrium.reactionQuotient_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -8970,7 +8986,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.Kinetics.DimensionalKinetics.firstOrderHalfLife_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9036,7 +9052,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy.photonEnergy_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9068,7 +9084,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.ChemicalEngineering.DimensionalTransport.fickFlux_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9101,7 +9117,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9134,7 +9150,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9167,7 +9183,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9201,7 +9217,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9238,7 +9254,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9272,7 +9288,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.darcyFlux_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9305,7 +9321,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_pos",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9338,7 +9354,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.",
       "primary_theorem": "Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9370,7 +9386,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Ch. 11.",
       "primary_theorem": "Chemlib.ChemicalEngineering.EffectivenessNTU.counter_of_balances",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9403,7 +9419,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.",
       "primary_theorem": "Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9438,7 +9454,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2.",
       "primary_theorem": "Chemlib.Electrochemistry.LiquidJunction.potential_difference",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Electrochemistry.LiquidJunction.ModelAssumptions"
@@ -9490,7 +9506,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry, 2nd ed. (2003), Wiley, Ch. 16.",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9527,7 +9543,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.ModelAssumptions"
@@ -9564,7 +9580,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide (1990), Wiley, Ch. 3.",
       "primary_theorem": "Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9613,7 +9629,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical Physics 20 (1952), 359-364",
       "primary_theorem": "Chemlib.Kinetics.RRKMRate.harmonic_rate_eq",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Kinetics.RRKMRate.ModelAssumptions"
@@ -9656,7 +9672,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9692,7 +9708,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9737,7 +9753,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "FormalChem semantic audit, SA-M4-W14-LigandSubstitutionMechanisms-v2.",
       "primary_theorem": "Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.parent_loss_both_routes",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9774,7 +9790,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch. I.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.PolymerAndSoftMatter.FloryExponent.ModelAssumptions"
@@ -9842,7 +9858,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "M. von Smoluchowski, Z. Phys. Chem. 92 (1917), 129-168.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9926,7 +9942,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6.",
       "primary_theorem": "Chemlib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9957,7 +9973,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical Review 43 (1933), 830-833.",
       "primary_theorem": "Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -9988,7 +10004,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "FormalChem semantic audit, SA-M4-W16-KramersDegeneracy-v2.",
       "primary_theorem": "Chemlib.QuantumChemistry.KramersDegeneracy.kramers_degeneracy",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10019,7 +10035,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. IV",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10062,7 +10078,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "FormalChem semantic audit, SA-M3-SelectionRules-v1.",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10113,7 +10129,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10156,7 +10172,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7",
       "primary_theorem": "Chemlib.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10212,7 +10228,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 5",
       "primary_theorem": "Chemlib.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.StatisticalMechanics.DebyeModel.ModelAssumptions"
@@ -10250,7 +10266,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3",
       "primary_theorem": "Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.StatisticalMechanics.EinsteinSolid.ModelAssumptions"
@@ -10285,7 +10301,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Zwanzig, High-Temperature Equation of State by a Perturbation Method I, Journal of Chemical Physics 22 (1954), 1420-1426",
       "primary_theorem": "Chemlib.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10323,7 +10339,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7",
       "primary_theorem": "Chemlib.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10369,7 +10385,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3",
       "primary_theorem": "Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.StatisticalMechanics.TwoLevelSystem.ModelAssumptions"
@@ -10426,7 +10442,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8",
       "primary_theorem": "Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Thermodynamics.DeDonderAffinity.ModelAssumptions"
@@ -10466,7 +10482,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8",
       "primary_theorem": "Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10505,7 +10521,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11",
       "primary_theorem": "Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10545,7 +10561,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Chs. 3–4",
       "primary_theorem": "Chemlib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10581,7 +10597,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Montgomery, Introduction to Statistical Quality Control",
       "primary_theorem": "Chemlib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.AnalyticalChemistry.QualityControlCharts.ModelAssumptions"
@@ -10620,7 +10636,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Ch. 5",
       "primary_theorem": "Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.gaussMarkov",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.ModelAssumptions"
@@ -10693,7 +10709,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5",
       "primary_theorem": "Chemlib.Biochemistry.PHRateProfile.optimum_pH",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10759,7 +10775,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8",
       "primary_theorem": "Chemlib.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10924,7 +10940,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9",
       "primary_theorem": "Chemlib.Electrochemistry.RotatingDisk.levich_plot",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10965,7 +10981,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Evans and Polanyi, Some Applications of the Transition State Method (1935)",
       "primary_theorem": "Chemlib.Kinetics.ActivationVolume.rate_eq_of_constant_volume",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -10996,7 +11012,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Edmonds, Angular Momentum in Quantum Mechanics",
       "primary_theorem": "Chemlib.QuantumChemistry.AdditionTheorem.addition_theorem",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11031,7 +11047,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3",
       "primary_theorem": "Chemlib.QuantumChemistry.ClebschGordan.tensor_product_decomposition",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11074,7 +11090,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Edmonds, Angular Momentum in Quantum Mechanics",
       "primary_theorem": "Chemlib.QuantumChemistry.WignerEckart.wigner_eckart",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11107,7 +11123,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Kasha, Energy Transfer Mechanisms and the Molecular Exciton Model for Molecular Aggregates (1963)",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11149,7 +11165,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Ch. 13",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_scale",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11208,7 +11224,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "McQuarrie, Statistical Mechanics",
       "primary_theorem": "Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11243,7 +11259,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Hill, Statistical Mechanics, Ch. 2",
       "primary_theorem": "Chemlib.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11294,7 +11310,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Risken, The Fokker–Planck Equation, 2nd ed., Ch. 4",
       "primary_theorem": "Chemlib.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11343,7 +11359,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "McQuarrie, Statistical Mechanics",
       "primary_theorem": "Chemlib.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11378,7 +11394,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Baxter, Exactly Solved Models in Statistical Mechanics, Ch. 2",
       "primary_theorem": "Chemlib.StatisticalMechanics.TransferMatrix.perron_thermodynamic_limit",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11416,7 +11432,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Coulson, On the calculation of the energy in unsaturated hydrocarbon molecules (1940)",
       "primary_theorem": "Chemlib.Structure.CoulsonFormula.graph_coulson",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Structure.CoulsonFormula.ModelAssumptions"
@@ -11471,7 +11487,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 2",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11505,7 +11521,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.SurfaceDiffusion.einstein_limit",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11541,7 +11557,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Carathéodory, Untersuchungen über die Grundlagen der Thermodynamik (1909)",
       "primary_theorem": "Chemlib.Thermodynamics.CaratheodoryIntegrability.composite_entropy_affine_unique",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11598,7 +11614,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2",
       "primary_theorem": "Chemlib.Thermodynamics.FirstLawCycle.balance_path_independent",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Thermodynamics.FirstLawCycle.ModelAssumptions"
@@ -11637,7 +11653,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics",
       "primary_theorem": "Chemlib.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11745,7 +11761,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).",
       "primary_theorem": "Chemlib.Bridges.DimensionalCrossDomain.osmoticPressure_eq_idealGasPressure",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Several theorems are definitional identifications across independently named APIs and extend through total division; physical readings require positive rates, temperatures, frequencies, and nonzero denominators."
       ],
@@ -11772,7 +11788,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Metropolis et al., Equation of State Calculations by Fast Computing Machines (1953); Atkins et al., Physical Chemistry.",
       "primary_theorem": "Chemlib.Bridges.ThermodynamicCrossDomain.boltz_stationary",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11804,7 +11820,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Bard and Faulkner, Electrochemical Methods.",
       "primary_theorem": "Chemlib.Electrochemistry.NernstQuantityBridge.NernstState.nernstPotentialQ_reading",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "`ofRatio` accepts any two positive same-dimension quantities without proving the ratio equals a reaction quotient, and electron count is a positive real rather than a checked stoichiometric integer."
       ],
@@ -11825,7 +11841,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Onsager, Reciprocal Relations in Irreversible Processes (1931); Bird et al., Transport Phenomena.",
       "primary_theorem": "Chemlib.Foundations.LinearFluxLaw.onsager_nonneg",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Five scalar adapters and one coupled Onsager adapter; scalar `x * J` is physical power only for conjugate units and requires positive absolute temperature for entropy production; passivity does not imply reciprocity."
       ],
@@ -11880,7 +11896,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory.",
       "primary_theorem": "Chemlib.Foundations.StoichiometricSystem.massAction_conservation",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Real fluxes need not be realizable firing counts, trajectory conservation requires the full velocity to satisfy the balance, and the internal open-system projection excludes reservoirs and electrons."
       ],
@@ -11904,7 +11920,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Laidler, Chemical Kinetics.",
       "primary_theorem": "Chemlib.Kinetics.LindemannFalloff.productFlux_error",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -11926,7 +11942,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "de Groot and Mazur, Non-Equilibrium Thermodynamics.",
       "primary_theorem": "Chemlib.Kinetics.ReversibleInterface.haldane_equilibrium",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Donnan branches represent equilibrium activity/concentration comparison rather than kinetic fluxes; physical Butler–Volmer parameters require additional restrictions (such as `0 < α < 1`, `f > 0`) beyond positive exchange current."
       ],
@@ -11953,7 +11969,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.hasDerivAt_evolve",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Uses `ℏ = 1`; operator-norm time derivative is for bounded self-adjoint generators only; the unbounded diagonal `ℓ²` model proves unitary group laws and domain invariance, not strong continuity, an unbounded generator derivative, or a general Stone theorem."
       ],
@@ -11989,7 +12005,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Reed and Simon, Methods of Modern Mathematical Physics IV, Analysis of Operators.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.eigenvector_of_rayleigh_min",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "`groundEnergyInf` uses `sInf` (which defaults to zero on empty or unbounded-below sets); its variational interpretation requires a nonempty unit domain and a lower bound."
       ],
@@ -12017,7 +12033,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12046,7 +12062,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Robertson, The Uncertainty Principle (1929); Schrödinger, Zum Heisenbergschen Unschärfeprinzip (1930).",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.robertson_schrodinger",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12072,7 +12088,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Cotton, Chemical Applications of Group Theory.",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection.dipole_transition_forbidden_of_char_sum_zero",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Zero character sum is a sufficient forbiddance test (allowed transitions may still vanish); Laporte matrix-element theorems use a real invariant bilinear pairing, and `allowed_but_zero` is a parity-only example rather than a self-adjoint dipole model."
       ],
@@ -12104,7 +12120,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "McQuarrie, Statistical Mechanics.",
       "primary_theorem": "Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.heatCapacity_eq_finset",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite nonempty state space with temperature-independent energy spectrum and `k_B = 1`; heat capacity is the temperature derivative of mean energy with no thermodynamic-limit claim."
       ],
@@ -12180,7 +12196,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "de Groot and Mazur, Non-Equilibrium Thermodynamics.",
       "primary_theorem": "Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Positive orthant, fixed T and p, explicit local detailed balance; the electrical term is the negative rate of the internal `∑ nᵢ zᵢ F φ` contribution at fixed `φ` (not a variable-potential field or circuit balance), with electron-reservoir work already in external affinity."
       ],
@@ -12208,7 +12224,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics; Prausnitz et al., Molecular Thermodynamics of Fluid-Phase Equilibria.",
       "primary_theorem": "Chemlib.Thermodynamics.NonidealSolution.gibbsDuhem_isothermal_isobaric",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Arbitrary activity-coefficient families need not integrate to an excess potential (`FitsExcess` and differentiability supply integrability); solution Gibbs–Duhem is fixed-T, fixed-p with a common standard state on the positive orthant."
       ],
@@ -12266,7 +12282,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed. (2012).",
       "primary_theorem": "Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions"
@@ -12308,7 +12324,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.",
       "primary_theorem": "Chemlib.Biochemistry.FBA.fba_strong_duality",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12337,7 +12353,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems (1994).",
       "primary_theorem": "Chemlib.Biochemistry.FluxCone.isEFM_iff_extremeRay",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12366,7 +12382,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Hopfield, PNAS 71 (1974), 4135–4139.",
       "primary_theorem": "Chemlib.Biochemistry.KineticProofreading.work_error_bound",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Biochemistry.KineticProofreading.ModelAssumptions"
@@ -12405,7 +12421,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Heinrich and Schuster, The Regulation of Cellular Systems (1996).",
       "primary_theorem": "Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Biochemistry.MetabolicControlAnalysis.ModelAssumptions"
@@ -12441,7 +12457,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).",
       "primary_theorem": "Chemlib.Bridges.KineticsSurfaceBridge.apparentEnergy_from_turnover",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12461,7 +12477,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.",
       "primary_theorem": "Chemlib.Dynamics.Brusselator.linearized_asymptoticallyStable_iff",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Dynamics.Brusselator.ModelAssumptions"
@@ -12615,7 +12631,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5.",
       "primary_theorem": "Chemlib.Kinetics.Autocatalysis.positive_feed_hysteresis",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Kinetics.Autocatalysis.ModelAssumptions"
@@ -12670,7 +12686,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Laidler, Chemical Kinetics, 3rd ed. (1987), Chs. 1–2.",
       "primary_theorem": "Chemlib.Kinetics.ParallelReactions.final_product_yield",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12758,7 +12774,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3.",
       "primary_theorem": "Chemlib.Kinetics.SensitivityControl.flux_control_connectivity",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Kinetics.SensitivityControl.ModelAssumptions"
@@ -12802,7 +12818,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Callister and Rethwisch, Materials Science and Engineering, 9th ed. (2014), Ch. 5.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.MaterialsAndSolidState.SolidStateDiffusion.ModelAssumptions"
@@ -12868,7 +12884,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Löwdin, J. Chem. Phys. 18 (1950), 365–375.",
       "primary_theorem": "Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12910,7 +12926,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.GeneratorDomain.ehrenfest",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12938,7 +12954,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.hellmann_feynman",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -12966,7 +12982,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Ruelle, Statistical Mechanics, Rigorous Results. Mathlib.Analysis.Subadditive.",
       "primary_theorem": "Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.tendsto_density",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -13058,7 +13074,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Gutman, The acyclic polynomial of a graph, Publ. Inst. Math. 22 (1977), 63–69.",
       "primary_theorem": "Chemlib.Structure.MatchingPolynomial.matchingPoly_eq_charPoly_of_isAcyclic",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -13125,7 +13141,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003), Ch. 4.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -13161,7 +13177,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Bartholomew, Applied Catalysis A 212 (2001), 17–60.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -13197,7 +13213,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).",
       "primary_theorem": "Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium"
@@ -13222,7 +13238,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -13250,7 +13266,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 30. FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.",
       "primary_theorem": "Chemlib.AnalyticalChemistry.AnalyticalProcessSynthesis.recovered_le_feed",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Reduced scalar analytical formulas (equilibrium conversion, extraction fraction, linear calibration, 3σ detection limit); matrix/interference and nonideal response are omitted.",
         "Composes idealized equilibrium-conversion, extraction, calibration and transport models; each imported model's regime hypotheses remain in force."
@@ -13277,7 +13293,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems (1994). FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.",
       "primary_theorem": "Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis.cone_cycle_energy",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Reduced enzyme/thermodynamic models with explicit model assumptions (MWC saturation, proofreading odds, FBA/FluxCone hypotheses) inherited by the synthesis conclusions.",
         "Results inherit finite-network, flux-cone, two-state/MWC, Hill and other specialized model assumptions; no general metabolic existence theorem is claimed."
@@ -13306,7 +13322,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Cotton, Chemical Applications of Group Theory.",
       "primary_theorem": "Chemlib.Bridges.HamiltonianSymmetryBridge.forbiddenDipole",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Symmetry requires a supplied unitary action preserving the proper operator domain and intertwining the operator; dipole exclusion uses an explicit character-sum hypothesis.",
         "Requires unitary domain-preserving symmetries and, for sector results, finite irreducible representations; dipole exclusion uses the stated character-sum condition."
@@ -13338,7 +13354,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.",
       "primary_theorem": "Chemlib.Bridges.PhaseCanonicalBridge.Corresponds.gibbs",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Corresponds imposes matching temperature, internal energy, entropy and heat capacity at fixed volume; the molar spectrum uses β=1/(RT) and a shared energy zero.",
         "Corresponds imposes a common energy zero, molar beta = 1/(RT), entropy matching and fixed-volume response; it is not an automatic molecular-to-molar identification."
@@ -13375,7 +13391,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83. Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.",
       "primary_theorem": "Chemlib.ComputationalChemistry.ComputationalStructureSynthesis.fixed_node_bound",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Ground-energy bounds are conditional on calibrated trial-vector/ground-energy identities (fixed-node, CISD) and explicit assumptions for hybrid, torsion and embedding results.",
         "Variational comparisons require calibrated Rayleigh/matrix ground-energy equalities and Hermitian or graph-model hypotheses; they are not uncorrelated ab initio error bounds."
@@ -13412,7 +13428,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Evans, Partial Differential Equations, 2nd ed., Ch. 7.",
       "primary_theorem": "Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.convergence",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.SpatialGap"
@@ -13447,7 +13463,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Turing, The Chemical Basis of Morphogenesis (1952).",
       "primary_theorem": "Chemlib.Dynamics.TuringInstability.Model.continuous_iff",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Two-species linearized reaction–diffusion about a stable homogeneous state with q=k²; discrete Neumann eigenvalues are an external input and fastest-mode results concern continuous q.",
         "Uses a two-species linearization with positive diagonal diffusion and a stable homogeneous Jacobian; discrete-domain instability additionally needs an allowed Neumann mode in the open band."
@@ -13483,7 +13499,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9. Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis.diskPower_lt",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Reduced Nernst/Levich/Tafel and liquid-junction models under their model assumptions; positive cell voltage assumes a downhill reaction Gibbs energy.",
         "Combines reversible-cell, Henderson-junction, Levich and idealized Tafel regimes under positive transport and kinetic parameters."
@@ -13609,7 +13625,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5.",
       "primary_theorem": "Chemlib.Kinetics.Autocatalysis.ratio_doubles",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Closed-system logistic autocatalysis with fixed total concentration and positive rate; doubling applies to the product/substrate ratio, not the product concentration itself."
       ],
@@ -13636,7 +13652,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Anderson, Craciun and Kurtz, Product-form stationary distributions for deficiency zero chemical reaction networks (2010).",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.stationary_probability",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite reaction network with stochastic mass-action propensities and a complex-balanced positive reference; stationarity is pointwise and does not assert explosion control or uniqueness of all CME solutions."
       ],
@@ -13664,7 +13680,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Anderson, Craciun, Gopalkrishnan and Wiuf, Lyapunov functions, stationary distributions, and non-equilibrium potential for reaction networks (2015).",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.poisson_large_deviation",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The large-deviation limit is pointwise along floor-rounded densities as real volume→∞; it identifies the scalar rate function (equal to Horn–Jackson energy), not a full path-space LDP.",
         "The local large-volume limit is restricted to strictly positive reference and observed concentrations; boundary rate-function behavior and a global sample-path LDP are outside scope."
@@ -13691,7 +13707,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory (2019).",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.deficiency_zero_with_witness",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Positive steady-state existence is supplied as a witness; the module proves balance, weak reversibility, dissipation and within-class uniqueness rather than the existence part of deficiency-zero theory."
       ],
@@ -13733,7 +13749,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Evans, Partial Differential Equations, 2nd ed., Ch. 7. Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.",
       "primary_theorem": "Chemlib.Kinetics.ReactionDynamicsSynthesis.vertexRelaxation",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Synthesis combines reduced kinetic/dynamical models under their stated hypotheses (complex balance, zero Poisson cost, Lyapunov/SpatialGap or tangent-cone conditions).",
         "Inherits finite mass-action, activated-rate, smooth vector-field and diffusion-model hypotheses; channel steps freeze instantaneous flux rather than integrate nonlinear dynamics."
@@ -13770,7 +13786,7 @@
       "derivation_depth": "L1_constitutive",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetworkSystem.steady_of_complexBalanced",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite networks with positive rates and positive states for relative entropy; no balanced-state existence or trajectory convergence follows from the class alone."
       ],
@@ -13805,7 +13821,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 2-3.",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetworkSystem.unique_steady",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Rated-network instances are exact; deficiency-zero uniqueness still consumes a positive steady witness, and channelStep holds channel flux fixed over a time step rather than integrating the nonlinear trajectory.",
         "Uses positive fixed coherent-unit rates; unique_steady needs deficiency zero and a same-class steady witness, and channel steps use frozen flux."
@@ -13839,7 +13855,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985). Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis.phase_latent_heat",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Reduced solid-state, environmental and nuclear models (Grüneisen, Wulff, Clapeyron, radiative forcing, attenuation, Compton recoil) under their explicit model assumptions.",
         "Specialized free-electron, Arrhenius, Clapeyron, surface, attenuation and scattering models retain their positive-parameter and interaction hypotheses."
@@ -13866,7 +13882,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.",
       "primary_theorem": "Chemlib.MaterialsAndSolidState.SommerfeldGas.electronicCapacity_linear",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Three-dimensional free-electron Sommerfeld low-temperature asymptotics; electronicCapacity_linear is a limit as temperature tends to zero from above, not a global linear law."
       ],
@@ -13929,7 +13945,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Curtin, Rec. Chem. Prog. 12 (1951), 111-128; Seeman, Chem. Rev. 83 (1983), 83-134. Atkins and de Paula, Physical Chemistry, 10th ed. (2014).",
       "primary_theorem": "Chemlib.OrganicAndInorganic.PhysicalOrganicSynthesis.barrier_selectivity",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Physical-organic results are reduced algebraic/second-order orbital and kinetic models under their model assumptions (Curtin–Hammett, Hammett, KIE, Wade–Mingos).",
         "Uses second-order perturbative orbital, Arrhenius/Eyring, Hammett, HSAB and idealized organometallic/cluster models; equal-prefactor and matched-profile conditions matter."
@@ -13958,7 +13974,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII. de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting Phenomena (2004), Ch. 2.",
       "primary_theorem": "Chemlib.PolymerAndSoftMatter.SoftMatterTransportSynthesis.osmotic_laplace",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Osmotic–Laplace equality and pressure-ratio results require explicit solvent-balance and stationary-interface derivative hypotheses; the remaining results are reduced chain/transport models.",
         "Assumes Gaussian/Flory chains, ideal osmotic response, a spherical Laplace interface and linear transport laws; the Rouse relation is a specialized model identity."
@@ -13982,7 +13998,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Edmonds, Angular Momentum in Quantum Mechanics",
       "primary_theorem": "Chemlib.QuantumChemistry.AdditionTheorem.exterior_expansion",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14003,7 +14019,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3",
       "primary_theorem": "Chemlib.QuantumChemistry.ClebschGordan.action_conservation",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14024,7 +14040,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Griffiths and Schroeter, Introduction to Quantum Mechanics, 3rd ed., Ch. 4.",
       "primary_theorem": "Chemlib.QuantumChemistry.Hydrogen.Atom.eigenfunction",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14061,7 +14077,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "NIST Digital Library of Mathematical Functions, Ch. 18, Orthogonal Polynomials.",
       "primary_theorem": "Chemlib.QuantumChemistry.Laguerre.orthogonal",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14094,7 +14110,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystem.groundEnergy_le_eigen",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "lowerBound is a supplied class premise and groundEnergy need not be attained; variational, eigenvalue and transition statements are exact on the proper symmetric domain.",
         "Only a lower quadratic-form bound is assumed; ground energy need not be attained, and symmetry alone does not supply essential self-adjointness or a complete spectral decomposition."
@@ -14127,7 +14143,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Griffiths and Schroeter, Introduction to Quantum Mechanics, 3rd ed., Ch. 4.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.hydrogenFrequency",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Diagonal/shell realizations model discrete spectra only; the hydrogen shell model has one coordinate per principal shell without l/spin multiplicities or continuum.",
         "Oscillator and hydrogen shell models are diagonal realizations; hydrogen shellSystem keeps one coordinate per principal shell and omits angular multiplicities and continuum states."
@@ -14164,7 +14180,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "Kato, Perturbation Theory for Linear Operators, Ch. V.",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [
         "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.IsRelativelyBounded"
@@ -14197,7 +14213,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes and A. L. Schawlow, Microwave Spectroscopy (Dover, 1975). Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.",
       "primary_theorem": "Chemlib.QuantumChemistry.QuantumSpectroscopySynthesis.transitionPower",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14221,7 +14237,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Cotton, Chemical Applications of Group Theory.",
       "primary_theorem": "Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection.laporte",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "SALC projector idempotence/orthogonality and block-diagonal/Laporte rules require finite-dimensional irreducible representations, invertible |G| and an invariant Hermitian inner product; spin–orbit spatial factorization is not modeled.",
         "Finite-group irreducible character projectors require invertible group order; Hamiltonian blocking uses an invariant inner product, and the Laporte rule requires inversion symmetry and same-parity real orbitals."
@@ -14254,7 +14270,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Friedli and Velenik, Statistical Mechanics of Lattice Systems, Chs. 2–3.",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.uniform_order",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14289,7 +14305,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Ruelle, Statistical Mechanics: Rigorous Results, Ch. 2.",
       "primary_theorem": "Chemlib.StatisticalMechanics.LatticeThermodynamicLimit.Potential.pressure_limit",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Thermodynamic limit is for a one-dimensional open lattice gas with finite-range bounded pair potential; only pressure convergence, monotonicity, convexity and unit-invariance are claimed, with no higher-dimensional or phase-transition result.",
         "One-dimensional binary lattice gas with bounded finite-range pair interactions, open boundaries and positive inverse temperature; only grand-canonical pressure and grand-potential limits are treated."
@@ -14323,7 +14339,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "R. K. Pathria and P. D. Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12",
       "primary_theorem": "Chemlib.StatisticalMechanics.MeanFieldMagnetization.reducedCoupling_eq_temperatureRatio",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Mean-field Curie-Weiss control parameter; a positive Curie temperature requires positive exchange and nonzero coordination."
       ],
@@ -14347,7 +14363,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "McQuarrie, Statistical Mechanics. Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.",
       "primary_theorem": "Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis.conditionedResponse",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Phase–ensemble bridges require explicit Corresponds matching and model-specific fluctuation/shell hypotheses; grandNearCritical is an asymptotic statement for the imported lattice potential.",
         "Results connect specialized canonical, two-level, mean-field, lattice and near-critical models only under explicit correspondence and monotonicity hypotheses; no general ensemble equivalence is inferred."
@@ -14373,7 +14389,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Gutman, The acyclic polynomial of a graph, Publ. Inst. Math. 22 (1977), 63–69.",
       "primary_theorem": "Chemlib.Structure.MatchingPolynomial.resonanceEnergy_forest",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14391,7 +14407,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3. P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis.diffusion_ramp",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Catalysis results are conditional reduced isotherm/kinetic models (site blocking, Eley–Rideal, Langmuir–Hinshelwood, activated diffusion) under their imported positivity/model assumptions.",
         "Ideal/competitive adsorption, ensemble site-blocking and Arrhenius surface-diffusion models with positive parameters; the results do not cover arbitrary nonideal catalyst kinetics."
@@ -14415,7 +14431,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.peakTemperature_unique",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14473,7 +14489,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).",
       "primary_theorem": "Chemlib.Thermodynamics.ThermodynamicPhase.latent_heat",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "StablePhase constructs a ThermodynamicPhase by imposing Legendre relations; latent heat follows from coexistence at common temperature and equal molar Gibbs energy.",
         "StablePhase reconstructs potentials from sample Gibbs energy, entropy and pressure work; EOS/chart agreement and latent-heat formulas require their explicit matching or coexistence hypotheses."
@@ -14505,7 +14521,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2. Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics.",
       "primary_theorem": "Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis.cycleWorkComparison",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Synthesis combines reduced thermodynamic derivations under explicit Clausius/process/branch hypotheses; the van der Waals comparison is conditional on the supplied pressure values.",
         "Conditional Caratheodory, smooth energy-chart, first-law cycle and reduced electrical-power models; no general second-law existence or differentiability result is supplied beyond the hypotheses."
@@ -14529,7 +14545,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/CrossDomainNetworkInstances.lean",
       "primary_theorem": "Chemlib.Bridges.NetworkRates.branch_ratio",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Ideal mass-action networks with strictly positive rate constants; LH and Eley-Rideal flux identities require site balance and adsorption quasi-equilibrium (documented).",
         "Brusselator feed and sink are external reservoirs; Lotka-Volterra keeps predation and recruitment rates independent.",
@@ -14561,7 +14577,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/CrossDomainPhaseInstances.lean",
       "primary_theorem": "Chemlib.Bridges.CanonicalIdealGasPhase.molar_conversion",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Solution phases use one effective component on a per-mole-of-chains basis; the solvent bath contributes a constant pressure.",
         "Sommerfeld cold-curve phase neglects thermal pressure and sets cp = cv (Delta c = 0) while retaining the leading electronic heat capacity.",
@@ -14599,7 +14615,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/DomainMixtureInstances.lean",
       "primary_theorem": "Chemlib.Bridges.potential_difference",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Activities are mole-fraction, molality, fugacity-ratio, Henry/Raoult or lattice models under explicit positivity/dilute/interior hypotheses.",
         "Binary species indices follow the documented oxidant/reductant, acid/base or solvent/solute conventions; concentrations and molalities are relative to unit standards.",
@@ -14633,7 +14649,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Bridges/SpectroscopyHamiltonianInstances.lean",
       "primary_theorem": "Chemlib.Bridges.SpectralLines.combination",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Rigid rotor has one coordinate per rotational quantum number without magnetic multiplicity; Rabi parameters are in units of reduced Planck action.",
         "Irrep decoupling assumes invertible Nat.card G in C (Maschke) and irreducibility; Laporte exclusion is stated for a central involution and invariant bilinear form.",
@@ -14666,7 +14682,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Dynamics/NeumannPoincare.lean",
       "primary_theorem": "Chemlib.Dynamics.NeumannPoincare.wirtinger",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "The Wirtinger/Poincaré theorem applies to finite cosine expansions on a positive-length interval, not to an unrestricted Sobolev class."
       ],
@@ -14700,7 +14716,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Dynamics/NeumannPoincareRD.lean",
       "primary_theorem": "Chemlib.Dynamics.NeumannPoincareRD.Data.tendsto_distance",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "General ForwardMultiFlow theorems are conditional on the structure's weak spatial integration (green) and evolution (equation) hypotheses on t >= 0.",
         "The explicit flow is the linear two-species detailed-balanced A <=> B model on the normalized interval; convergence rate is min(D (pi/L)^2, kf + kb) for that model.",
@@ -14744,7 +14760,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Kinetics/DeficiencyZeroExistence.lean",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.deficiency_zero_theorem",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14771,7 +14787,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/Kinetics/DeficiencyZeroKernel.lean",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.exists_complexBalanced",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14794,7 +14810,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Kinetics/KineticsNetworkInstances.lean",
       "primary_theorem": "Chemlib.Kinetics.PairedReversibleNetwork.steady",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Ideal mass-action networks with positive rate constants; Lindemann bath is conserved and the intermediate is not assumed at steady state.",
         "PairedReversibleNetwork steady-state equivalence requires a detailed-balanced reference state."
@@ -14828,7 +14844,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/QuantumChemistry/Operators/QuantumModelInstances.lean",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.ground",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Pauli-Zeeman field components are in units absorbing the magnetic moment (documented).",
         "Fock, projected-trial and degenerate-perturbation instances require nonempty orbital spaces (Nonempty (Fin n) or Nonempty (Fin m)).",
@@ -14865,7 +14881,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich_selfAdjoint",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14906,7 +14922,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/StatisticalMechanics/IsingPeierlsContours.lean",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingPhaseTransition.peierls_long_range_order",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Finite-volume plus-boundary Peierls bound under the sufficient threshold 3 exp(-2 beta J) < 1/4; no thermodynamic-limit or sharp critical-temperature claim."
       ],
@@ -14940,7 +14956,7 @@
       "derivation_depth": "L3_first_principles",
       "reference": "Chemlib/StatisticalMechanics/IsingPeierlsGrid.lean",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls.dual_connected",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -14980,7 +14996,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Thermodynamics/EOSPhaseInstances.lean",
       "primary_theorem": "Chemlib.Thermodynamics.VanDerWaalsStablePhase.kappa_pos",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Pure phases are one mole at unit activity; Gibbs reference and entropy are point data and the caloric increment is supplied independently for nonideal gases.",
         "Nonideal instances require explicit mechanical stability branch hypotheses (outside the spinodal); cp = cv + Delta c with nonnegative measured increment.",
@@ -15026,7 +15042,7 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "Chemlib/Thermodynamics/SolutionMixtureInstances.lean",
       "primary_theorem": "Chemlib.Thermodynamics.IdealGasMixState.dalton",
-      "verdict": "pending",
+      "verdict": "verified_with_caveats",
       "caveats": [
         "Activity models are restricted to binary symmetric Margules, reservoir-reference exponential, fugacity ratio and ideal-gas partial-pressure laws; no general nonideal excess model is claimed.",
         "The instances use positive amounts or concentrations and their respective ideal, Margules, reservoir detailed-balance or fugacity-quotient activity laws.",
@@ -15058,8 +15074,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.ComputationalChemistry.CoupledClusterField.bch_exact",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The BCH truncation at 2*n+1 terms follows from nilpotence T^(n+1)=0 alone (docstring says so); it is not the tighter grade-based fourth-order two-body bound.",
+        "witnessed_cluster_bound is conditional on the explicit hypothesis that the scaled cluster energy equals rayleigh q x; the CC state and the identity of its projected energy with a Rayleigh quotient are not constructed.",
+        "clusterCycles is a constant-energy phase E*t/h in cycles; no time-dependent cluster dynamics or Franck-Condon factor is proved."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.ComputationalChemistry.CoupledClusterField.bch_tail_zero",
@@ -15085,8 +15105,11 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.ComputationalChemistry.EquivarianceD.sum_torqueD_eq_zero_of_SOd",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The `*D` dimensional wrappers assert dimension typing over an undimensioned potential `U : Equivariance.Config N -> R` (bare reals), so `translateD`/`applyOrthD`/`invariance`/`gradD`/`forceD` are dimension-polymorphic re-exports rather than physically dimensioned statements; a reader could over-read them as carrying unit content.",
+        "5 of the 19 exported declarations are content-free API bridges: `translateD_three` (Chemlib/ComputationalChemistry/EquivarianceD.lean:227), `applyOrthD_three` (:232), `invariance_three` (:237), `gradD_three` (:244) and `forceD_three` (:247) are `rfl`/`Iff.rfl`, so the effective theorem count of this module is 14, not 19."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.ComputationalChemistry.EquivarianceD.fderiv_eq_sum_dotProduct",
@@ -15119,8 +15142,14 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Dynamics.BoxNeumannPoincare.wirtinger",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "wirtinger and sharp are proved for finite tensor-product cosine expansions (finite mode sets), not for arbitrary H^1 functions on the box; the module docstring states this restriction.",
+        "spatialGap/fluctuation_decay/tendsto_variance are conditional on ForwardRegular, CosineProfiles (finite cosine profiles with matching gradient norms) and nonpositive total reaction work sum_i work_i <= 0; they do not prove that a general reaction-diffusion solution satisfies these hypotheses.",
+        "decayRate_value and toUnits_decayRate require D >= 0 (monotonicity of multiplication); sharp equality is attained by an axial mode on a longest side with strictly positive variance.",
+        "`wirtinger` (:275) and `sharp` (:282) are proved only for finite tensor-product cosine expansions, gated by the `CosineProfiles` hypothesis (:315); they are not a Poincare/Wirtinger inequality for arbitrary H^1 functions on the box, and `CosineProfiles` is a very strong hypothesis that should not be read as a generic spectral-gap assumption.",
+        "The general `neumann` theorem (:184) is proved but never consumed by `spatialGap` (:323), which goes through the cosine-profile route instead; the module therefore reads as if it establishes a general Neumann gap when it only establishes a sharp gap on a restricted function class."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Dynamics.BoxNeumannPoincare.probability",
@@ -15156,8 +15185,12 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Dynamics.IsCaratheodoryForwardSolution.massAction_conservation",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The file carries no `## Physical scope` and no `## ModelAssumptions` section, so the intended modelling assumptions of the Caratheodory ODE solver are undocumented at module level.",
+        "`IsCaratheodoryForwardSolution` (:40) adds `continuous : ContinuousOn x (Ici 0)` (:45) on top of the integral equation, making the structure strictly stronger than the usual absolutely-continuous Caratheodory solution; `of_classical` (:57) discharges it for classical solutions, so the class is non-empty, but the a.e.-derivative recovery is proved for a narrower class than the name suggests.",
+        "`RateBox.positive` is used only to drop an absolute value in the rate bound; it is not doing substantive work."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Dynamics.IsCaratheodoryForwardSolution.of_classical",
@@ -15180,8 +15213,14 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Dynamics.PositiveInvariance.exists_exponential_lower_bound",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The inward-face and nonnegativity results apply to ReactionNetwork with natural stoichiometry (complexVec : C -> S -> Nat) and nonnegative rates; real-exponent ReactionNetworkR is explicitly outside scope (docstring gives the -1/x finite-time boundary example).",
+        "Nonnegativity and the exponential lower bound require a global classical forward solution (IsGlobalForwardSolution), nonnegative initial data, and a bounded slab (|x t i| <= B) for the Lipschitz/exponential estimates; no weak-solution extension is proved.",
+        "integral_and_tangent gives the tangent-cone membership at t=0 only under 0 < T.",
+        "`drained_face` (Chemlib/Dynamics/PositiveInvariance.lean:212) is the one-line identity `v - J m 0 = v`, yet its docstring claims 'A passive removal law cannot drive a depleted coordinate out of the orthant', which overclaims: the theorem is a definitional unfolding, not a positivity/invariance result.",
+        "The nonnegativity/positivity invariance results are proved in an N-valued (natural-number) state space only; the module does disclose the `ReactionNetworkR` real-valued counterexample, but the headline invariance scope must be read as N-only."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Dynamics.PositiveInvariance.inward",
@@ -15206,8 +15245,15 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver.vtSteadySlope",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Transfer coefficients beta1, beta2 are unrestricted reals (no 0<beta<1); steady-state coverages, currents and slopes remain algebraic identities but the kinetic model is not constrained to physical transfer coefficients.",
+        "localTafelSlope/apparentAlpha/quotient_slope use Lean's totalized division: at zero current or zero logarithmic derivative the slope is 0 rather than an infinite decade voltage (stated in the module docstring).",
+        "All slope formulas are local at a fixed overpotential eta (steady state only); no large-bias monotonicity, transient or concentration dependence beyond the EC/VH/VT steady formulas is claimed. VT slope uses implicit differentiation of the positive quadratic root and requires c>0.",
+        "`ecSteadySlope` (:137), `vhSteadySlope` (:266) and `vtSteadySlope` (:465) are stated with no nonzero-current hypothesis, so at zero current they hold only because Lean's division is totalized; this is disclosed in the module docstring but not per theorem, so the per-theorem statements read as unconditional.",
+        "`forward_numerator_pos` (:222) is a `private theorem` with no in-module consumer - dead code that should either be used or removed.",
+        "No `## Physical scope` heading, so the physical applicability window of the unconstrained-observer slope formulas is undocumented."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver.localTafelSlope_eq_tafelSlope",
@@ -15263,8 +15309,14 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Foundations.DirectedMatrixTree.DirectedGraph.directedLaplacian_treeWeightVec",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The matrix-tree identity directedLaplacian * treeWeightVec = 0 is algebraic for arbitrary real edge weights (including zero, negative, loops and parallel labels); positivity treeWeightVec_pos and uniqueness of the normalized stationary distribution require strong connectivity in the positive-rate graph and nonnegative off-diagonal rates.",
+        "stationary_unique_of_irreducible is for finite V with row-sum-zero generator, positive off-diagonal rates and strong connectivity; stationary_proportional assumes a positive stationary law p and strong connectivity of positive edges.",
+        "transitionRate_balance is the unnormalized tree-weight balance, not the normalized stationary distribution.",
+        "The `transitionRate_balance` docstring (:480) says the identity balances 'jump rates', but the proved statement is an identity on stationary-law-weighted fluxes (probability times rate), which is a different object; the docstring should say weighted fluxes.",
+        "The file reopens the pre-existing namespace `Chemlib.Foundations.MatrixTree.Graph` (:508) from a different module, so the module boundary and the namespace boundary disagree; this is a maintenance hazard for downstream `open`/`simp` behaviour."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.DirectedMatrixTree.DirectedGraph.mem_tree",
@@ -15293,7 +15345,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.linkageWeights_kernel",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -15316,8 +15368,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.massActionVF_jacobian_entry",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Fréchet derivatives and logarithmic elasticities are stated on the strictly positive orthant (IsPos x); real powers with negative/fractional orders are not differentiated on the boundary.",
+        "logFlux_elasticity requires a strictly positive flux (hv : 0 < flux) and rate_sensitivity requires positive c, ref; division is totalized outside those regimes.",
+        "rate_sensitivity differentiates the activity-coordinate flux (c/ref) and divides by ref, so it is the sensitivity per unit concentration at a common reference concentration."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Kinetics.ReactionNetworkR.hasFDerivAt_massActionFluxR",
@@ -15343,8 +15399,12 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Kinetics.PetriCRNComposition.serial_balanced",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Balanced/Conserved and RealizesBalance allow signed transition fluxes (signal relations are linear); nonnegativity of composite fluxes is a separate conditional theorem (nonnegative_seq) requiring nonnegative witnesses.",
+        "RealizesBalance is a conditional property of a signal-flow diagram (for every (x,y) in eval f there exists a balancing flux); the file proves closure under serial composition and rewriting, not that a particular primitive diagram satisfies it.",
+        "steadyFluxCone is nonnegative steady flux without a rate law; system_steadyFlux requires complex balance, and firingAmount/steadyFlux_change are unit bookkeeping identities."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Kinetics.ReactionNetwork.cast_incidence",
@@ -15380,8 +15440,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.massActionVFR_eq_massActionVF",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "ReactionNetworkR monomials use Real.rpow; outside the positive orthant fractional/negative orders are totalized and have no physical meaning. channelRate uses activities c/ref relative to a common reference concentration so powers are dimensionless.",
+        "massActionVFR_ofNatNetwork carries an unused IsPos hypothesis (_hx); the identity massActionVFR_eq_massActionVF holds everywhere by definitional equality of rpow_natCast.",
+        "signedStoichiometry changes use the real difference of integer complexes; deficiency/weak reversibility are graph-theoretic and carry no rate-law positivity."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Kinetics.monomialR_pos",
@@ -15411,8 +15475,12 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Kinetics.ReactionNetwork.greatestSiphon_isGreatest",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The results concern nonnegative stationary states of mass-action systems with strictly positive rate constants; no dynamical convergence, persistence time or uniform lower bound is proved (module docstring states this).",
+        "concentration_persistence requires c >= 0 and c > 0 outside W; flux_pos_outside_siphon requires the channel's source multiplicity to vanish on the greatest siphon.",
+        "greatestSiphon uses Nat.card S iterations of the support contraction on finite species sets."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Kinetics.ReactionNetwork.coe_siphonPrune_iterate",
@@ -15436,7 +15504,7 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Meta.CRNTactics.deficiency_of_rank",
-      "verdict": "pending",
+      "verdict": "verified_faithful",
       "caveats": [],
       "premise_structures": [],
       "declarations": [
@@ -15454,8 +15522,12 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Meta.MaxwellTactics.MixedPartials.symmetry",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "MixedPartials encodes existence and equality of the two mixed partial derivatives as a hypothesis rather than deriving it from C^2 (Schwarz) regularity; MixedPartials.symmetry is then immediate from the witness.",
+        "dX/dY and Potential are bare totalized derivative functions without differentiability hypotheses; dX_neg/dY_neg hold by deriv totalization.",
+        "chemlib_maxwell only rewrites when a MixedPartials witness is present in context (checked by fail_if_success examples in V30Tactics); jacobian is a 2x2 algebraic determinant of scalar partials, not a general Jacobian matrix."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Meta.MaxwellTactics.MixedPartials.symmetry",
@@ -15476,8 +15548,13 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Foundations.UnitSystems.wavenumber_energy",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "evScale/barScale/atmScale/angstromScale/kJPerMolScale/kcalPerMolScale use exact SI 2019 constants (e = 1602176634/10^28 C, c = 299792458 m/s, bar = 100000 Pa, atm = 101325 Pa, thermochemical kcal = 4184 J/mol); wavenumberScale uses exact c times the symbolic p.h.",
+        "AtomicUnits (bohr, hartree) are symbolic positive calibrations in metres and joules, not the CODATA numerical values (bohr/hartree are not exact SI 2019 constants); docstrings state this.",
+        "The module has no ## Physical scope / ## ModelAssumptions section, and chemlib_convert/chemlib_bound rely on simp/norm_num/field_simp/nlinarith/positivity; they are proof-producing tactics with no kernel-skipping.",
+        "`AtomicUnits` (Chemlib/Meta/UnitConvertTactics.lean:52) is a symbolic structure with arbitrary positive `bohr` and `hartree`, so only eV, bar, atm, Angstrom, kJ/mol, kcal/mol and c = 299792458 m/s are pinned to SI 2019 values; the SI 2019 numerical values of the Bohr radius a0 and the Hartree energy E_h are not pinned, and `bohrScale` (:61) / `hartreeScale` (:64) inherit that freedom. `chemlib_convert` therefore cannot be used to certify an a.u. <-> SI conversion against the 2019 SI constants."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.UnitSystems.electronVolt_reading",
@@ -15494,8 +15571,15 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.QuantumChemistry.HartreeFockExistence.exists_hfEnergy_minimizer",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "hfEnergy is the real part of the complex HF polynomial; it equals the full complex expression only under Hermiticity hypotheses (h^H = h and V p q r s = conj(V q p s r)), proved in hfEnergyComplex_im. exists_hfEnergy_minimizer minimizes .re for arbitrary complex h, V.",
+        "The result is for a fixed finite orthonormal basis (Stiefel frame C with C^H C = 1); no basis-set limit or SCF convergence is asserted.",
+        "trialOffset_nonneg is conditional on the explicit Rayleigh witness equality; hfEnergyQuantity scales by an arbitrary positive energy quantity e and exists_hfEnergy_minimizer_units preserves minimizers for all UnitScale.",
+        "`exists_hfEnergy_minimizer` (:151) minimizes `(hfEnergyComplex).re` with no Hermiticity hypothesis on the one-body operator and no symmetry hypothesis on the two-body tensor; the bridge `hfEnergyComplex_im` (:95) that supplies exactly those hypotheses is proved in the same file but is not used by the existence theorem, so the existence statement is strictly more general than the real-valued-energy interpretation its docstring suggests.",
+        "The two-body term uses the transposed density-matrix convention (`D_qp`), which is correct for the stated energy but differs from the more common `D_pq` convention and is not flagged in the docstring.",
+        "`hfEnergyQuantity` (:157) scales the dimensionless energy by an arbitrary `e : Quantity Energy`, so the units statement is generic rather than tied to Hartree."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.QuantumChemistry.HartreeFockExistence.stiefel_nonempty",
@@ -15525,8 +15609,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.QuantumChemistry.MolecularSymmetryAction.multiplet_degeneracy",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Domain preservation hd and commutation hc of the orthogonal pullback with the operator are explicit hypotheses, not derived from rotational invariance of a concrete Hamiltonian.",
+        "energyEigenspace A E is the domain-lifted kernel of the shifted symmetric operator; no self-adjointness or spectral theorem is assumed. multiplet_degeneracy requires a finite-dimensional eigenspace and linear independence of psi and P psi; sharp_sector requires a normalized eigenstate.",
+        "No concrete molecular point-group representation matrices are constructed; orthoPullback is the L^2 pullback by an arbitrary orthogonal matrix."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.QuantumChemistry.MolecularSymmetryAction.abs_det_ortho",
@@ -15560,8 +15648,14 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.coulomb_selfAdjoint_lower_bound",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The operator self-adjointness and lower-bound results are conditional on hA : A.IsSelfAdjointOp, the relative bound h, and (for relative_of_radial) on radial representatives with matching operator norms; maximal self-adjointness of the free -Delta on H^2(R^3) is not proved and must be supplied as hA (module docstring states this).",
+        "Hardy's inequality and the interpolation/coulomb_relative_bound require RadialWavefunction hypotheses: MemLp u, deriv u, u/r and (for the relative bound) ContDiffOn 2 with MemLp u'', plus boundary vanishing u^2/r -> 0 at 0 and infinity.",
+        "coulombLowerEnergy is the Kato-Rellich threshold c - max(b/(1-a), a*|c|+b) as a definition; the theorem assumes a < 1 and b >= 0 through IsRelativelyBounded.",
+        "All Coulomb-specific content lives in the hypotheses rather than in the conclusion: `relative_of_radial` takes a radial representative `rep` and the free-operator hypothesis `hA`, and `coulomb_selfAdjoint_lower_bound` (:292) is a direct wrapper of the pre-existing `kato_rellich_selfAdjoint` / `kato_rellich_lower_bound` with `coulombLowerEnergy a b c := <c - max (b/(1-a)) (a*|c| + b)>` (:288) matching the existing lower-bound exactly. The module therefore transfers the abstract Kato-Rellich result rather than proving a new Coulomb theorem.",
+        "The radial Hardy inequality uses the 1D constant 4, not the 3D constant; the `## Physical scope` section at :16 discloses the `hA` hypothesis but the dimensional reduction should be read carefully before quoting the constant in 3D."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.QuantumChemistry.Operators.RadialWavefunction.hardy_norm",
@@ -15589,8 +15683,14 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "pending",
       "primary_theorem": "Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystemFamily.toUnits_ionization_gap_of_trials",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "QuantumHamiltonianSystemFamily is an axiomatic class with an arbitrary form lower bound groundEnergy q (not required to be attained); sectorEnergy is the infimum groundEnergyInf of Rayleigh quotients over normalized domain states and may be strictly above groundEnergy.",
+        "ionizationGap = sectorEnergy ion - sectorEnergy neutral is signed (exothermic removal negative); the two-sided trial bounds require normalized trial states and the sector form lower bounds, and do not assert attainment.",
+        "thresholdFrequency is a signed frequency (ionizationGap/h); MatrixSystemFamily requires a nonempty finite basis in each sector and its minimum uses finite-dimensional attainment.",
+        "`sectorEnergy` (:78) is `groundEnergyInf (op q).toPMap`, an `sInf` over unit vectors of the sector domain; if a sector has no unit vector the set is empty and `sInf` returns 0 by convention, so the definition silently degenerates. Every in-module use supplies a witness, but the definition itself is unguarded.",
+        "`ionizationGap` (:103) is defined as `sectorEnergy ion - sectorEnergy neutral` and does not encode the electron counts of the two sectors, so nothing in the type prevents an 'ionization gap' between sectors with the same electron number; the two-sided enclosure theorems are correct for the definition as written."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystemFamily.lowerBound_iff_inner_right",
@@ -15620,8 +15720,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingCenteredBox.finite_dlr",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "All low-temperature separation results require Peierls.Cold (beta*J), i.e. 3*exp(-2*beta*J) < 1/4, a sufficient condition (explicit threshold log 12/2) and not the sharp Onsager beta_c; the docstring says Cold is a sufficient low-temperature regime.",
+        "separation gives a finite-box uniform bound at the origin via the Peierls contour theorem; gap beta J is the Peierls lower bound 1 - 2*sum term, not the exact magnetization.",
+        "finite_dlr requires the region Lambda to lie strictly inside the box (Interior Lambda L); Patch.normalizer_eq requires 0 < beta, while the Patch canonical instance itself is defined for all real beta."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.StatisticalMechanics.IsingCenteredBox.spinFlip_involutive",
@@ -15646,8 +15750,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.StatisticalMechanics.IsingGibbsCoexistence.coexistence",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "coexistence/coexistence_units/cluster_gap/field_splitting require Peierls.Cold (beta*J) (sufficient low temperature), not beta > beta_c.",
+        "States are cluster points of finite-volume expectations in the product topology on CylinderObs -> R (MapClusterPt, no subsequence extraction); IsGibbs is an algebraic definition (normalized, positive, linear, DLR) on cylinder observables with no topological continuity axiom (positivity and linearity imply the sup-norm bound on each cylinder).",
+        "coexistence gives two distinct DLR states with opposite sign of the origin spin; field_splitting requires a positive field value h."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.StatisticalMechanics.IsingGibbsCoexistence.maximum",
@@ -15674,8 +15782,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.StatisticalMechanics.MultiDimLatticeLimit.Model.pressure_limit",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The thermodynamic limit is proved for translation-invariant finite-range lattice interactions on Z^d with bounded site energy (|Phi| <= B) and nonnegative single-site occupation occ; continuous-space or long-range models (e.g. Lennard-Jones crystallization) are outside scope (docstring states this).",
+        "The cutting bound cutCost = 4*beta*B*d*R gives the explicit error cutCost/m + 2*C*d*m/L for pressure; partition_product and pressure_error require beta > 0 (and m, L > 0 for pressure_error).",
+        "grandDensity uses mu in units of molecular thermal energy kT and one cell volume V per lattice site; pressure_convex/monotonicity are in mu and require beta > 0."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.StatisticalMechanics.MultiDimLatticeLimit.Model.Z_pos",
@@ -15706,8 +15818,13 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle.christiansen_steady_state",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Rates are pseudo-first-order at fixed activities on a single reversible ring; the steady-state Christiansen formula assumes constant edge fluxes f_i x_i - b_i x_{i+1} = r and total loading L, and unicyclicNetFlux is signed (negative when prod b > prod f).",
+        "X_RC/X_RC_eq/campbell_sum require nonzero unicyclicNetFlux (stall excluded); X_RC_log_perturbation is stated without positivity or nonzero-flux hypotheses, so at stall it only holds as a totalized Lean identity (Real.log 0 = 0).",
+        "christiansen_steady_state carries an unused hypothesis 2 <= m; bepRateDimensionless assumes the barrier intercept and slope*reaction energy already divided by RT, and turnoverAmount is the bookkeeping identity n*r*dt.",
+        "`christiansen_steady_state` (Chemlib/SurfaceAndCatalysis/UnicyclicCatalyticCycle.lean:80) carries an unused hypothesis `_hm : 2 <= m`; it is true for every m >= 1 and does no work, so the theorem reads as if it needs a ring-size lower bound that it does not use."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle.pathRatio_cycle",
@@ -15736,8 +15853,12 @@
       "derivation_depth": "L2_reduced_derivation",
       "reference": "pending",
       "primary_theorem": "Chemlib.Thermodynamics.ExcessGibbsPhaseEq.envelope_eq_iff_tpd",
-      "verdict": "pending",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "tpd g x z uses the ambient Frechet derivative of g at x; at boundary compositions the tangent-plane test can fail even at a global minimum (explicit counterexample boundary_minimum_negative_tpd), and envelope_eq_iff_tpd/envelope_eq_iff_support require relative interior hpos (and DifferentiableAt for the tpd equivalence).",
+        "gE_margules/gE_wilson/gE_nrtl are algebraic excess models reduced by RT; NRTL denominators must be nonzero and Wilson local sums positive for physical logarithms (gibbsDuhem hypotheses); gamma uses totalized fderiv and Real.log/exp.",
+        "multiphase gives at most k phases (affine dimension of the simplex plus lifted energy), binary_common_tangent is binary only (k=2), and envelope is the supremum of affine minorants on the closed simplex requiring ContinuousOn g."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Thermodynamics.ExcessGibbsPhaseEq.simplex_compact",

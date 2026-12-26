@@ -5,7 +5,7 @@
 \label{Chemlib.Thermodynamics.EquationOfStateClass}
 \lean{Chemlib.Thermodynamics.EquationOfStateClass}
 \leanok
-\uses{Chemlib.Thermodynamics.EquationOfStateInterface,Chemlib.Thermodynamics.VanDerWaals}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.EquationOfStateInterface,Chemlib.Thermodynamics.VanDerWaals}
 \proves{Chemlib.Thermodynamics.EquationOfStateClass.vdw_critical_compressibility}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.Thermodynamics.NonidealOpenThermodynamics}
 \lean{Chemlib.Thermodynamics.NonidealOpenThermodynamics}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Thermodynamics.NonidealSolution,Chemlib.Thermodynamics.OpenThermodynamics}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Thermodynamics.DeDonderAffinity,Chemlib.Thermodynamics.NonidealSolution,Chemlib.Thermodynamics.OpenThermodynamics}
 \proves{Chemlib.Thermodynamics.NonidealOpenThermodynamics.freeEnergy_balance}
 \noindent\textit{Primary literature:} de Groot and Mazur, Non-Equilibrium Thermodynamics.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.Thermodynamics.ThermodynamicManifold}
 \lean{Chemlib.Thermodynamics.ThermodynamicManifold}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.VanDerWaalsCounterexample}
 \proves{Chemlib.Thermodynamics.ThermodynamicManifold.Equilibrium.helmholtz_differential}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.Thermodynamics.VanDerWaalsCounterexample}
 \lean{Chemlib.Thermodynamics.VanDerWaalsCounterexample}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.VanDerWaals}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.EquationOfStateQuantity,Chemlib.Thermodynamics.VanDerWaals}
 \proves{Chemlib.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
@@ -121,6 +121,14 @@
 \proves{Chemlib.Thermodynamics.IdealGasMixState.dalton}
 \noindent\textit{Primary literature:} Chemlib/Thermodynamics/SolutionMixtureInstances.lean\par
 
+\section{Excess Gibbs models and phase separation}
+\label{Chemlib.Thermodynamics.ExcessGibbsPhaseEq}
+\lean{Chemlib.Thermodynamics.ExcessGibbsPhaseEq}
+\leanok
+\uses{Chemlib.Thermodynamics.NonidealOpenThermodynamics,Chemlib.Thermodynamics.PhaseCoexistence}
+\proves{Chemlib.Thermodynamics.ExcessGibbsPhaseEq.envelope_eq_iff_tpd}
+\noindent\textit{Primary literature:} pending\par
+
 \section{Open-system thermodynamics}
 \label{Chemlib.Thermodynamics.OpenThermodynamics}
 \lean{Chemlib.Thermodynamics.OpenThermodynamics}
@@ -157,7 +165,7 @@
 \label{Chemlib.Thermodynamics.LiebYngvason}
 \lean{Chemlib.Thermodynamics.LiebYngvason}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.CaratheodoryIntegrability,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique}
 \noindent\textit{Primary literature:} Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics\par
 
@@ -181,7 +189,7 @@
 \label{Chemlib.Thermodynamics.LeverRule}
 \lean{Chemlib.Thermodynamics.LeverRule}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.ExcessGibbsPhaseEq}
 \proves{Chemlib.Thermodynamics.LeverRule.phaseFractions_unique}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985).\par
 
@@ -205,7 +213,7 @@
 \label{Chemlib.Thermodynamics.FirstLawCycle}
 \lean{Chemlib.Thermodynamics.FirstLawCycle}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.Thermodynamics.FirstLawCycle.balance_path_independent}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2\par
 
@@ -261,7 +269,7 @@
 \label{Chemlib.Thermodynamics.CaratheodoryIntegrability}
 \lean{Chemlib.Thermodynamics.CaratheodoryIntegrability}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore,Chemlib.Thermodynamics.ClausiusInequality}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore,Chemlib.Thermodynamics.ClausiusInequality,Chemlib.Thermodynamics.ThermodynamicManifold}
 \proves{Chemlib.Thermodynamics.CaratheodoryIntegrability.composite_entropy_affine_unique}
 \noindent\textit{Primary literature:} Carathéodory, Untersuchungen über die Grundlagen der Thermodynamik (1909)\par
 
@@ -277,7 +285,7 @@
 \label{Chemlib.Thermodynamics.LeChatelierBraun}
 \lean{Chemlib.Thermodynamics.LeChatelierBraun}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.HeatCapacityRelations}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.HeatCapacityRelations,Chemlib.Thermodynamics.ThirdLawNernst}
 \proves{Chemlib.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8\par
 
@@ -285,7 +293,7 @@
 \label{Chemlib.Thermodynamics.ThirdLawNernst}
 \lean{Chemlib.Thermodynamics.ThirdLawNernst}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.HeatCapacityRelations}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.HeatCapacityRelations,Chemlib.Thermodynamics.LiebYngvason}
 \proves{Chemlib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11\par
 
@@ -301,7 +309,7 @@
 \label{Chemlib.Thermodynamics.DeDonderAffinity}
 \lean{Chemlib.Thermodynamics.DeDonderAffinity}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.ReversibleInterface,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EntropyProduction}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.ReversibleInterface,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.EntropyProduction,Chemlib.Thermodynamics.FirstLawCycle}
 \proves{Chemlib.Thermodynamics.DeDonderAffinity.network_entropy_balance}
 \noindent\textit{Primary literature:} Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8\par
 

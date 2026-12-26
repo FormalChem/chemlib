@@ -28,7 +28,7 @@
 \label{Chemlib.Meta.Automation}
 \lean{Chemlib.Meta.Automation}
 \leanok
-\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.DimensionalLaws,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.Attributes,Chemlib.Meta.FunProp,Chemlib.Meta.Positivity,Chemlib.Meta.Tactics,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
+\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.DimensionalLaws,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.Attributes,Chemlib.Meta.ChemTactics,Chemlib.Meta.FunProp,Chemlib.Meta.Positivity,Chemlib.Meta.Tactics,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
 \proves{Chemlib.Meta.Automation.activatedArrhenius_mono}
 \noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.\par
 
@@ -88,11 +88,35 @@
 \proves{Chemlib.Meta.ThermoTactics.gibbs_helmholtz}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).\par
 
+\section{Certificates for finite chemical reaction networks}
+\label{Chemlib.Meta.CRNTactics}
+\lean{Chemlib.Meta.CRNTactics}
+\leanok
+\uses{Chemlib.Foundations.ReactionBalancing,Chemlib.Kinetics.Network,Chemlib.Meta.StoichTactics}
+\proves{Chemlib.Meta.CRNTactics.deficiency_of_rank}
+\noindent\textit{Primary literature:} pending\par
+
+\section{Maxwell relations at fixed composition}
+\label{Chemlib.Meta.MaxwellTactics}
+\lean{Chemlib.Meta.MaxwellTactics}
+\leanok
+\uses{Chemlib.Meta.DomainSimpSets,Chemlib.Meta.ThermoTactics}
+\proves{Chemlib.Meta.MaxwellTactics.MixedPartials.symmetry}
+\noindent\textit{Primary literature:} pending\par
+
+\section{Exact chemical readings in coherent unit systems}
+\label{Chemlib.Meta.UnitConvertTactics}
+\lean{Chemlib.Meta.UnitConvertTactics}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore}
+\proves{Chemlib.Foundations.UnitSystems.wavenumber_energy}
+\noindent\textit{Primary literature:} pending\par
+
 \section{ChemTactics}
 \label{Chemlib.Meta.ChemTactics}
 \lean{Chemlib.Meta.ChemTactics}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.Positivity,Chemlib.Meta.StoichTactics,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Meta.CRNTactics,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.MaxwellTactics,Chemlib.Meta.Positivity,Chemlib.Meta.StoichTactics,Chemlib.Meta.ThermoTactics,Chemlib.Meta.UnitConvertTactics}
 
 \section{DimEq}
 \label{Chemlib.Meta.DimEq}

@@ -5,7 +5,7 @@
 \label{Chemlib.SurfaceAndCatalysis.IsothermClass}
 \lean{Chemlib.SurfaceAndCatalysis.IsothermClass}
 \leanok
-\uses{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir,Chemlib.SurfaceAndCatalysis.IsothermInterface,Chemlib.SurfaceAndCatalysis.TemkinIsotherm}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir,Chemlib.SurfaceAndCatalysis.IsothermInterface,Chemlib.SurfaceAndCatalysis.TemkinIsotherm}
 \proves{Chemlib.SurfaceAndCatalysis.IsothermClass.LangmuirSite.occupancyOdds_eq}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis}
 \lean{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation,Chemlib.SurfaceAndCatalysis.MarsVanKrevelen,Chemlib.SurfaceAndCatalysis.MetalDispersion,Chemlib.SurfaceAndCatalysis.SurfaceDiffusion,Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle}
 \proves{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood}
 \lean{Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir,Chemlib.SurfaceAndCatalysis.EleyRideal}
 \proves{Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff}
 \noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003), Ch. 4.\par
 
@@ -56,6 +56,14 @@
 \uses{Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.ThermalDesorption}
 \proves{Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.peakTemperature_unique}
 \noindent\textit{Primary literature:} P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.\par
+
+\section{Christiansen turnover for a reversible ring}
+\label{Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle}
+\lean{Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle}
+\leanok
+\uses{Chemlib.SurfaceAndCatalysis.CatalyticCycle}
+\proves{Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle.christiansen_steady_state}
+\noindent\textit{Primary literature:} pending\par
 
 \section{Surface coverage simplices}
 \label{Chemlib.SurfaceAndCatalysis.Simplex}
@@ -101,7 +109,7 @@
 \label{Chemlib.SurfaceAndCatalysis.MetalDispersion}
 \lean{Chemlib.SurfaceAndCatalysis.MetalDispersion}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.SiteBlocking}
 \proves{Chemlib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq}
 \noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003); Satterfield, Heterogeneous Catalysis in Industrial Practice, 2nd ed. (1991).\par
 

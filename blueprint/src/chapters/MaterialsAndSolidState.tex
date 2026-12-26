@@ -21,7 +21,7 @@
 \label{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
 \lean{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
 \proves{Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
@@ -101,7 +101,7 @@
 \label{Chemlib.MaterialsAndSolidState.ClassicalNucleation}
 \lean{Chemlib.MaterialsAndSolidState.ClassicalNucleation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.AvramiKinetics,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.MaterialsAndSolidState.AvramiKinetics,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
 \proves{Chemlib.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max}
 \noindent\textit{Primary literature:} K. F. Kelton and A. L. Greer, *Nucleation in Condensed Matter* (2010), Ch. 2.\par
 
