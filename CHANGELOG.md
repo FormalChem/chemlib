@@ -60,15 +60,17 @@
 - Semantic audit coverage: **275** `verified_faithful` (64.7%), **150**
   `verified_with_caveats` (35.3%), **0** `needs_revision`, and **0** `stale`; all
   **425** entries are fresh at commit
-  `3b6a8c73d5c16b8ffac2cf47862ea26b808b390c`, with 24 new entries dual-blind
-  reviewed by `claude_opus_5_6` and `minimax_m4`, 125 modified entries and 174
-  dependency-only entries reviewed by `claude_sonnet_5_6` and `minimax_m4`, and 102
-  unchanged entries carried forward.
+  `3b6a8c73d5c16b8ffac2cf47862ea26b808b390c`, with 24 new entries, 125 modified
+  entries and 174 dependency-only entries independently dual-blind reviewed by
+  cross-family auditor pairs, and 102 unchanged entries carried forward.
 - Architecture metrics: **12** core classes with **222** instances (**145** in
   pure-domain modules) across **275** strict class modules and **553** generic
   theorems; **404** `Quantity` modules (**391** domain modules across **20/20**
   domains, **100%** domain coverage); **349** `dim_eq` modules; **359**
-  `@[chemlib_simp]` modules (**940** rules) and **1,003** chemistry simp rules overall;
+  `@[chemlib_simp]` modules (**940** rules) and **1,003** chemistry simp rules overall
+  (`chemlib_simp`, `chemlib_stoich_simp`, and `chemlib_thermo_simp` rules tracked by
+  `domain_simp_rules_total`, plus **10** `chemlib_maxwell_simp` rules registered in
+  `Chemlib/Meta/ChemTactics.lean`, for **1,013** across all four sets);
   **331** non-`Meta` modules using chemistry tactics; **1,356** cross-domain import
   edges; **17** modules without non-barrel consumers and **0** non-terminal islands;
   **0** files over 800 lines, **0** bare `import Mathlib.Tactic` lines, and **0**

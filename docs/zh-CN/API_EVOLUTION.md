@@ -108,7 +108,9 @@ CI 通过并同步目录。
 新的策略或化简属性（例如 `v0.30.0` 中的 `chemlib_convert`、`chemlib_bound`、
 `chemlib_maxwell`、`chemlib_crn` 与 `chemlib_maxwell_simp`）只有在满足以下条件时才能晋升：
 
-- 以稳定的语法名注册，并在库内至少有一条公开定理由该策略证明；
+- 以稳定的语法名注册，并在 `ChemlibTest/` 中具备独立的正面与负面守卫（`fail_if_success`）
+  测试，适用时另含库内证明（`v0.30.0` 中的 `chemlib_bound`、`chemlib_maxwell` 与
+  `chemlib_crn` 由 `ChemlibTest/V30Tactics.lean` 覆盖，而非库内定理）；
 - 列在 [`API_MAP.md`](API_MAP.md) 及其中文镜像的策略章节中；
 - 由 `ChemlibTest/` 中专门的回归套件覆盖（`v0.30.0` 对应
   `ChemlibTest/V30Tactics.lean`）；

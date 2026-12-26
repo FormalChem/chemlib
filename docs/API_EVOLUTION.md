@@ -134,8 +134,10 @@ A new tactic or simp attribute (such as `chemlib_convert`, `chemlib_bound`,
 `chemlib_maxwell`, `chemlib_crn`, and `chemlib_maxwell_simp` in `v0.30.0`) is promoted
 only when it:
 
-- is registered with a stable syntax name and has at least one public theorem proved by
-  it in the library itself;
+- is registered with a stable syntax name and has standalone positive and negative-guard
+  (`fail_if_success`) tests in `ChemlibTest/`, together with library proofs where
+  applicable (in `v0.30.0`, `chemlib_bound`, `chemlib_maxwell`, and `chemlib_crn` are
+  exercised in `ChemlibTest/V30Tactics.lean` rather than by in-library theorems);
 - is listed in the tactics section of [`API_MAP.md`](API_MAP.md) and its Chinese mirror;
 - is exercised by a dedicated regression suite in `ChemlibTest/` (for `v0.30.0`,
   `ChemlibTest/V30Tactics.lean`);

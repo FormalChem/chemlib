@@ -88,7 +88,9 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   流体态与溶液态），出现在 **201** 个模块的公开签名中。
 - **量纲化量**：`Chemlib.Foundations.Units` 定义以有理 SI 量纲为索引的 `Quantity d`、
   精确基本常量与单位标度；`dim_eq` 在 **349** 个模块中使用，**359** 个模块声明 **940** 条
-  `chemlib_simp` 规则（化学化简规则合计 **1,003** 条）。**20/20** 个领域的 **391** 个领域模块
+  `chemlib_simp` 规则（`domain_simp_rules_total` 统计的 `chemlib_simp`、`chemlib_stoich_simp`
+  与 `chemlib_thermo_simp` 规则合计 **1,003** 条，另加 `Chemlib/Meta/ChemTactics.lean` 中注册的
+  **10** 条 `chemlib_maxwell_simp` 规则，四类合计 **1,013** 条）。**20/20** 个领域的 **391** 个领域模块
   在公开定理签名中使用 `Quantity`——占 **398** 个领域模块的 **98.2%**（`Quantity` 模块合计
   **404** 个），领域 `Quantity` 覆盖率达到 **100%**。
 - **领域**：全部 **22** 个领域目录均提供 `All` 聚合入口；`import Chemlib` 重新导出全部 22 个

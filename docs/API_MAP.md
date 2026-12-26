@@ -608,8 +608,11 @@ Twenty-one domain directories (twenty chemistry domains plus `Bridges`) and the
 | Thermodynamics | `Chemlib.Thermodynamics.All` | 42 | van der Waals, van der Waals counterexample, Maxwell relations, chemical potential, Clausius inequality, Gibbs phase rule, Gibbs–Duhem, van 't Hoff, phase coexistence, thermodynamic manifold, equation-of-state interface, chemical-equilibrium core, thermodynamic phase class, EOS phase instances, solution mixture instances, excess Gibbs phase equilibrium, dimensional thermodynamics laws |
 | Proof automation (`Meta`) | `Chemlib.Meta.All` | 18 | simp sets, domain simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `chemlib_pos`/`chemlib_units`/`chemlib_simp_all`/`chemlib_stoich`/`chemlib_thermo`/`chemlib_convert`/`chemlib_bound`/`chemlib_maxwell`/`chemlib_crn` chemistry tactics, `positivity` and split `fun_prop` extensions, formalization-status metadata |
 
-The Electrochemistry count includes the eleven-module `TafelIdentifiability` package
-(imported through `Chemlib.Electrochemistry.TafelIdentifiability.Main`). The
+The Electrochemistry count includes the eleven-module `TafelIdentifiability` package:
+ten modules transitively imported by `Chemlib.Electrochemistry.TafelIdentifiability.Main`
+plus `UnconstrainedObserver`, imported through
+`Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis` and
+`Chemlib.Electrochemistry.All`. The
 Foundations count includes `DimensionalLaws`, which the `Foundations.All` barrel
 omits, and `DimensionalChemistry`, which the barrel imports. Domain counts include
 the pure `*Interface` and `*Class` modules, split `*Core` modules, and domain
@@ -649,7 +652,7 @@ IDs, and can filter by domain, typeclass binder, or premise structure:
 ```bash
 python3 -B scripts/search_theorems.py --query compressibilityFactor --class EquationOfState
 python3 -B scripts/search_theorems.py --domain Kinetics --premise PositiveConcentration --limit 10
-python3 -B scripts/search_theorems.py --query "chemlib_(convert|bound)" --regex --json
+python3 -B scripts/search_theorems.py --query "bvCurrent_(eq_forward|ratio)" --regex --json
 ```
 
 Options: `--query` (plain text, or a regular expression with `--regex`), `--domain`,

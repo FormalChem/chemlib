@@ -94,7 +94,10 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 - **Dimensioned quantities.** `Chemlib.Foundations.Units` defines `Quantity d` indexed by
   rational SI dimensions, exact defining constants, and unit scales; `dim_eq` discharges
   dimension identities in **349** modules, and **359** modules declare **940** `chemlib_simp`
-  rules (**1,003** chemistry simp rules overall). **391** domain modules across **20/20**
+  rules (**1,003** chemistry simp rules tracked by `domain_simp_rules_total`, covering
+  `chemlib_simp`, `chemlib_stoich_simp`, and `chemlib_thermo_simp`, plus **10**
+  `chemlib_maxwell_simp` rules registered in `Chemlib/Meta/ChemTactics.lean`, for
+  **1,013** across all four sets). **391** domain modules across **20/20**
   domains use `Quantity` in public theorem signatures — **98.2%** of the **398** domain
   modules (**404** `Quantity` modules in total), with **100%** domain `Quantity` coverage.
 - **Domains.** All **22** domain directories expose an `All` barrel; `import Chemlib`
