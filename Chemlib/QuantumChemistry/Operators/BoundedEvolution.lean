@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Meta.ChemTacticsCore
 
-public import Chemlib.QuantumChemistry.Operators.Symmetric
+public import Chemlib.QuantumChemistry.Operators.SymmetricCore
 public import Mathlib.Analysis.CStarAlgebra.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.InnerProductSpace.l2Space

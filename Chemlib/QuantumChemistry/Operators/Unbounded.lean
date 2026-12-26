@@ -6,7 +6,9 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Meta.ChemTacticsCore
 
+public import Chemlib.QuantumChemistry.Operators.SymmetricCore
 public import Chemlib.QuantumChemistry.Operators.Rayleigh
+public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!

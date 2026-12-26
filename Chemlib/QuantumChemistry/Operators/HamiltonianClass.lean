@@ -12,6 +12,7 @@ public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.QuantumChemistry.Operators.SymmetricCore
 public import Chemlib.QuantumChemistry.Operators.Unbounded
 public import Chemlib.Meta.DimEq
 public import Chemlib.Meta.SimpSets
