@@ -7,6 +7,7 @@ module
 
 public import Chemlib.Meta.Attributes
 public import Chemlib.Meta.Tactics
+public import Chemlib.Meta.ChemTactics
 public import Chemlib.Meta.Positivity
 public import Chemlib.Meta.FunProp
 public import Chemlib.Foundations.Units
