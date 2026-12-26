@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.AcidBase
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Chemlib.Foundations.Premises
@@ -375,5 +377,46 @@ theorem ideal_solution_stationary_iff (a b : PositiveActivity) (s : SolutionStat
   rw [stationary_iff a.a_pos b.a_pos hV (div_pos s.c_pos ref.c_pos), div_eq_iff ref.c_pos.ne']
 
 end
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Catalytic channel at fixed hydrogen activity, linear in available enzyme. -/
+structure IonizedEnzyme where
+  /-- First dissociation activity. -/
+  a : PositiveActivity
+  /-- Second dissociation activity. -/
+  b : PositiveActivity
+  /-- Hydrogen activity. -/
+  h : PositiveActivity
+  /-- Intrinsic turnover frequency. -/
+  k : Quantity Frequency
+  hk : 0 < k.value
+
+/-- Substrate saturation is assumed when varying the total enzyme concentration. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw IonizedEnzyme where
+  L m := rate m.a.a m.b.a m.k.value m.h.a
+  J m x := rate m.a.a m.b.a (m.k.value * x) m.h.a
+  nonneg m := by
+    have ha := m.a.a_pos
+    have hb := m.b.a_pos
+    have hh := m.h.a_pos
+    have hk := m.hk
+    unfold rate denominator
+    positivity
+  linear m x := by unfold rate; rw [div_mul_eq_mul_div]
+
+/-- Active frequency times enzyme concentration is a volumetric rate. -/
+@[chemlib_simp] theorem IonizedEnzyme.production (m : IonizedEnzyme) (c : Quantity Concentration) :
+    (Quantity.cast (by dim_eq) (activeRate m.a m.b m.h m.k * c) : Quantity ReactionRate).value =
+      J m c.value := by
+  rw [linear]
+  change _ = (activeRate m.a m.b m.h m.k).value * c.value
+  chemlib_units
+
+/-- Even the optimized pH cannot exceed the fully active turnover frequency. -/
+theorem IonizedEnzyme.ceiling (m : IonizedEnzyme) : L m < m.k.value :=
+  (Quantity.lt_iff _ _).mp (activeRate_lt_intrinsic m.a m.b m.h m.k
+    ((Quantity.pos_iff _).mpr m.hk))
 
 end Chemlib.Biochemistry.PHRateProfile

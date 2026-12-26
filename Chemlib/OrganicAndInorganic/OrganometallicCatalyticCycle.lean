@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Algebra.BigOperators.Fin
@@ -362,5 +364,45 @@ theorem turnoverFrequency_eq {n : ℕ} [NeZero n] (f b x : Profile n) :
     (turnoverFrequency ⟨flux f b x 0⟩ ⟨total x⟩).value = turnover f b x := by
   rw [turnoverFrequency_value]
   rfl
+
+open Chemlib.Kinetics ReversibleInterface
+
+/-- A selected reversible step of a cyclic catalyst at fixed reagent activities. -/
+structure CycleEdge (n : ℕ) where
+  /-- Forward rate constants. -/
+  f : Profile n
+  /-- Reverse rate constants. -/
+  b : Profile n
+  /-- Position in the catalytic cycle. -/
+  i : Fin n
+  hf : PosRates f
+  hb : PosRates b
+
+/-- The interface state is the catalyst population vector. -/
+noncomputable instance {n : ℕ} [NeZero n] : ReversibleInterface (CycleEdge n) (Profile n) where
+  domain _ := {x | IsPos x}
+  fwd m x := m.f m.i * x m.i
+  rev m x := m.b m.i * x (m.i + 1)
+  affinity m x := Real.log (m.f m.i * x m.i / (m.b m.i * x (m.i + 1)))
+  fwd_pos m _ h := mul_pos (m.hf _) (h _)
+  rev_pos m _ h := mul_pos (m.hb _) (h _)
+  ratio m _ h := (Real.exp_log (div_pos (mul_pos (m.hf _) (h _))
+    (mul_pos (m.hb _) (h _)))).symm
+
+/-- At positive concentrations an edge stalls exactly at zero local affinity. -/
+@[chemlib_simp] theorem CycleEdge.stall {n : ℕ} [NeZero n] (m : CycleEdge n) (x : Profile n)
+    (hx : IsPos x) : flux m.f m.b x m.i = 0 ↔ affinity m x = 0 :=
+  netFlux_eq_zero_iff m x hx
+
+/-- Two ligand capture steps with a common attempt frequency have an Eyring ratio. -/
+theorem capture_step_ratio {n : ℕ} [NeZero n] (p : Fin n → LigandSubstitutionMechanisms.Profile)
+    {ν : ℝ} (hν : 0 < ν) (rt : ℝ) (i j : Fin n) :
+    let A := fun k => LigandSubstitutionMechanisms.barrier (p k)
+    eyringRate ν rt A i / eyringRate ν rt A j = Real.exp ((A j - A i) / rt) :=
+  LigandSubstitutionMechanisms.trans_capture_ratio hν (p j) (p i)
+
+/-- Common flux makes every edge velocity zero. -/
+@[chemlib_simp] theorem uniform_velocity {n : ℕ} [NeZero n] (f b x : Profile n)
+    (h : Steady f b x) (i : Fin n) : velocity f b x i = 0 := h i
 
 end Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle

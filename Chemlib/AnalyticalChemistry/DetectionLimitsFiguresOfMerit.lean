@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.AnalyticalChemistry.WeightedCalibrationRegression
+public import Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -341,5 +344,36 @@ theorem detectionConcentration_eq (k b : ℝ) (noise : Quantity Dimensionless)
     (hm : 0 < m.value) (hs : 0 < noise.value) :
     (detectionConcentration k noise m).value = limitAt f noise.value k :=
   (limitAt_eq hf hm hs k).symm
+
+open Chemlib.Foundations LinearTransportLaw
+
+/-- Detector noise referred to concentration for a linear transport channel. -/
+@[chemlib_simp] theorem transport_limit {M : Type*} [LinearTransportLaw M] (m : M)
+    {σ : ℝ} (hm : 0 < L m) (hs : 0 < σ) (b : ℝ) :
+    limitAt (fun c => b + J m c) σ 3 = 3 * σ / L m :=
+  detectionLimit_eq (fun c => congrArg (b + ·) (linear m c)) hm hs
+
+open WeightedCalibrationRegression in
+/-- The calibrated threshold depends only on noise and fitted slope, even with a blank. -/
+@[chemlib_simp] theorem fitted_limit {n : ℕ} (m : WeightedCalibrationRegression.Calibration n)
+    (σ : Quantity Dimensionless) (hs : 0 < σ.value) (b : ℝ) :
+    (detectionConcentration 3 σ
+      (calibrationSlope ⟨mass m.w * cross m.w m.x m.y - first m.w m.x * dot m.w m.y⟩
+        ⟨determinant m.w m.x⟩)).value =
+      limitAt (fun c => b + J m c) σ.value 3 := by
+  rw [transport_limit m m.increasing hs, detectionConcentration_value,
+    WeightedCalibrationRegression.calibrationSlope_eq]
+  rfl
+
+/-- At a fixed readout time the conversion fraction divides the full-conversion limit. -/
+theorem kinetic_limit {M : Type*} [LinearTransportLaw M] (m : M) {k t σ : ℝ}
+    (hk : 0 < k) (ht : 0 < t) (hm : 0 < L m) (hs : 0 < σ) (b : ℝ) :
+    limitAt (fun c => b + J m (KineticMethodsOfAnalysis.conversion k t * c)) σ 3 =
+      limitAt (fun c => b + J m c) σ 3 / KineticMethodsOfAnalysis.conversion k t := by
+  have hc := (KineticMethodsOfAnalysis.fixedTime_slope_bounds hk ht).1
+  rw [transport_limit m hm hs, div_div]
+  apply detectionLimit_eq (b := b) _ (mul_pos hm hc) hs
+  intro c
+  rw [linear, mul_assoc]
 
 end Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit

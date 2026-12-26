@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -203,5 +206,45 @@ theorem wavelength_shift_quantity (rest : Quantity Energy) (sc : ℝ → Quantit
   wavelength_shift m (p.h * c.value) t
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- A fixed scattering angle and photon energy determine power per photon rate. -/
+structure ScatteredBeam where
+  /-- Incident energy. -/
+  E : ℝ
+  /-- Electron rest energy. -/
+  R : ℝ
+  /-- Outgoing photon energy as a function of angle. -/
+  s : ℝ → ℝ
+  /-- Recoil electron energy. -/
+  u : ℝ → ℝ
+  /-- Recoil momentum components multiplied by the speed of light. -/
+  px : ℝ → ℝ
+  /-- Transverse momentum component in energy units. -/
+  py : ℝ → ℝ
+  /-- Scattering angle. -/
+  θ : ℝ
+  law : ModelAssumptions E R s u px py
+
+/-- The drive counts scattered photons per second in the selected direction. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw ScatteredBeam where
+  L m := m.s m.θ
+  J m x := x * m.s m.θ
+  nonneg m := (scattered_energy_pos m.law m.θ).le
+  linear _ _ := mul_comm _ _
+
+/-- A homogeneous absorber attenuates scattered power by the same factor as photon rate. -/
+theorem ScatteredBeam.power_after_absorber (m : ScatteredBeam) {μ x : ℝ} {beam : ℝ → ℝ}
+    (h : RadiationAttenuation.Attenuates μ beam) (hx : 0 ≤ x) :
+    J m (beam x) = Real.exp (-(μ * x)) * J m (beam 0) := by
+  rw [RadiationAttenuation.intensity_eq_exponential h hx, mul_comm (beam 0), flux_smul]
+
+/-- The transmitted energy rate is a power. -/
+@[chemlib_simp] theorem ScatteredBeam.power (m : ScatteredBeam) (r : Quantity Frequency) :
+    (Quantity.cast (by dim_eq) (r * (⟨m.s m.θ⟩ : Quantity Energy)) : Quantity Power).value =
+      J m r.value := by
+  change _ = r.value * m.s m.θ
+  chemlib_units
 
 end Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics

@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -251,5 +254,45 @@ theorem sampleAge_pos (hk : 0 < k.value) (hs : 0 < sample.value) (hlt : sample.v
   age_pos hs hk hlt
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Retention of a parent isotope during a fixed storage interval. -/
+structure Storage where
+  /-- Decay rate. -/
+  k : Quantity Frequency
+  /-- Time since isolation. -/
+  dt : Quantity (base .time)
+  hk : 0 < k.value
+  ht : 0 ≤ dt.value
+
+/-- Linear transmission of the initial activity through storage. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw Storage where
+  L m := Real.exp (-(m.k.value * m.dt.value))
+  J m x := activity x m.k.value m.dt.value
+  nonneg _ := (Real.exp_pos _).le
+  linear _ _ := mul_comm _ _
+
+/-- A calibrated age recovers the storage interval from any positive initial activity. -/
+@[chemlib_simp] theorem Storage.recover (m : Storage) {a : ℝ} (ha : 0 < a) :
+    age m.k.value a (J m a) = m.dt.value := age_activity ha m.hk
+
+/-- Measured activity times the counting interval has the units of a count.
+The rate is held constant during the measurement. -/
+theorem Storage.expectedCounts (m : Storage) (a : Quantity Frequency)
+    (t : Quantity (base .time)) :
+    (Quantity.cast (by dim_eq) ((⟨J m a.value⟩ : Quantity Frequency) * t) :
+      Quantity Dimensionless).value = activity a.value m.k.value m.dt.value * t.value := by
+  change _ = J m a.value * t.value
+  chemlib_units
+
+/-- The same activity clock, applied to an alpha emitter at its Gamow half-life. -/
+theorem alpha_half_activity {ν k μ ℏ radius E : ℝ}
+    (h : AlphaDecayGamowTheory.ModelAssumptions ν k μ ℏ radius E) (a : ℝ) :
+    activity a (AlphaDecayGamowTheory.decayConstant ν k μ ℏ radius E)
+      (AlphaDecayGamowTheory.halfLife ν k μ ℏ radius E) = a / 2 := by
+  rw [activity, AlphaDecayGamowTheory.survival_at_halfLife k μ ℏ radius E h.attempt_pos
+    h.coupling_pos h.mass_pos h.hbar_pos h.energy_pos h.radius_pos.le h.below_barrier.le]
+  ring
 
 end Chemlib.NuclearAndRadiochemistry.RadiocarbonDating

@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.Biochemistry.TwoStateProteinFolding
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -400,5 +403,48 @@ theorem meltingPoint_pos (hC : 0 < C.value) (ha : 0 < a.value) (hH : H.value < 0
   exact div_pos_of_neg_of_neg hH hd
 
 end
+
+open Chemlib.Kinetics ReversibleInterface
+
+/-- Duplex association with the dissociation frequency scaled to one. -/
+structure Hybridization where
+  /-- Dimensionless association drive including the concentration factor. -/
+  q : ℝ
+  hq : 0 < q
+
+/-- The free-strand fraction enters quadratically in the forward rate. -/
+noncomputable instance : ReversibleInterface Hybridization ℝ where
+  domain _ := Set.Ioo 0 1
+  fwd m f := m.q * (1 - f) ^ 2
+  rev _ f := f
+  affinity m f := Real.log (m.q * (1 - f) ^ 2 / f)
+  fwd_pos m _ h := mul_pos m.hq (pow_pos (sub_pos.mpr h.2) _)
+  rev_pos _ _ h := h.1
+  ratio m _ h := (Real.exp_log (div_pos (mul_pos m.hq
+    (pow_pos (sub_pos.mpr h.2) _)) h.1)).symm
+
+/-- The physical quadratic root is the unique interior state of zero affinity. -/
+@[chemlib_simp] theorem Hybridization.stall (m : Hybridization) {f : ℝ} (h : f ∈ Set.Ioo 0 1) :
+    affinity m f = 0 ↔ f = duplexFraction m.q := by
+  rw [← netFlux_eq_zero_iff m f h, netFlux, sub_eq_zero, eq_comm]
+  exact mass_action_iff_duplexFraction m.hq h.2.le
+
+/-- At equilibrium the two-state odds depend on the free strand concentration. -/
+theorem Hybridization.free_strand_odds (m : Hybridization) :
+    let f := duplexFraction m.q
+    f = TwoStateProteinFolding.foldedFractionFromConstant (m.q * (1 - f)) := by
+  intro f
+  have hf : f < 1 := (duplexFraction_sigmoid m.hq).2.2
+  have hb : f = m.q * (1 - f) ^ 2 := (mass_action_iff_duplexFraction m.hq hf.le).mpr rfl
+  apply TwoStateProteinFolding.foldedFractionFromConstant_eq_population
+    (show f + (1 - f) = 1 by ring) (sub_pos.mpr hf).ne'
+  rw [div_eq_iff (sub_pos.mpr hf).ne', mul_assoc, ← sq]
+  exact hb
+
+/-- Fractional hybridization converts total strand concentration to bound strand amount. -/
+@[chemlib_simp] theorem Hybridization.bound_strands (m : Hybridization) (c : Quantity Concentration)
+    (v : Quantity Volume) :
+    (Quantity.cast (by dim_eq) ((duplexFraction m.q • c) * v) : Quantity (base .amount)).value =
+      duplexFraction m.q * (c.value * v.value) := by chemlib_units
 
 end Chemlib.Biochemistry.NucleicAcidMelting

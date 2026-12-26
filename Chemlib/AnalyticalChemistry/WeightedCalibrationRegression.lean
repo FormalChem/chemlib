@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.AnalyticalChemistry.MethodValidationStatistics
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -547,5 +549,37 @@ theorem calibration_increment (u : UnitScale) (m : Quantity (-Concentration))
   let q : Quantity Dimensionless := Quantity.cast (by dim_eq) (m * dc)
   have h := Chemlib.Foundations.QuantityBridge.toUnits_dimensionless u q
   simpa only [q, toUnits_cast, toUnits_mul, Quantity.cast_value, Quantity.mul_value] using h
+
+open Chemlib.Foundations LinearTransportLaw
+
+/-- A linear detector calibrated by a regular weighted design with positive fitted slope. -/
+structure Calibration (n : ℕ) where
+  /-- Positive measurement precisions. -/
+  w : Fin n → ℝ
+  /-- Concentrations of calibration standards. -/
+  x : Fin n → ℝ
+  /-- Observed detector signals. -/
+  y : Fin n → ℝ
+  design : Regular w x
+  increasing : 0 < slope w x y
+
+/-- Detector response after subtraction of the fitted blank. -/
+noncomputable instance {n : ℕ} : LinearTransportLaw (Calibration n) where
+  L m := slope m.w m.x m.y
+  J m c := intercept m.w m.x m.y + slope m.w m.x m.y * c - intercept m.w m.x m.y
+  nonneg m := m.increasing.le
+  linear _ _ := add_sub_cancel_left _ _
+
+/-- The weighted normal equations imply zero total weighted residual for the detector. -/
+@[chemlib_simp] theorem Calibration.weighted_residual {n : ℕ} (m : Calibration n) :
+    dot m.w (fun i => m.y i - intercept m.w m.x m.y - J m (m.x i)) = 0 := by
+  simp only [linear]
+  exact (normalEquations m.design m.y).1
+
+/-- The fitted slope can be read back by spiking any standard. -/
+@[chemlib_simp] theorem Calibration.recovery {n : ℕ} (m : Calibration n)
+    (b c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    100 * ((b + J m (c + δ)) - (b + J m c)) / δ = 100 * slope m.w m.x m.y :=
+  MethodValidationStatistics.spike_recovery m b c hδ
 
 end Chemlib.AnalyticalChemistry.WeightedCalibrationRegression

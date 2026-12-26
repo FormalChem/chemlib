@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
+public import Chemlib.OrganicAndInorganic.HSABHardness
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.FieldSimp
@@ -272,5 +275,51 @@ noncomputable def orbitalLowering
     toUnits u (orbitalLowering g coupling) =
       toUnits u coupling * toUnits u coupling / toUnits u g := by
   simp only [orbitalLowering, toUnits_cast, toUnits_mul, toUnits_div]
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- Model in which orbital stabilization is subtracted from an uncoupled barrier. -/
+structure OrbitalChannel where
+  /-- Attempt frequency. -/
+  attempt : ℝ
+  /-- Uncoupled barrier. -/
+  initial : ℝ
+  /-- Positive orbital gap. -/
+  g : ℝ
+  /-- Donor–acceptor coupling. -/
+  v : ℝ
+  positive : 0 < attempt
+  hg : 0 < g
+
+/-- Second-order stabilization enhances the uncoupled activated rate. -/
+noncomputable instance : ActivatedRateLaw OrbitalChannel where
+  prefactor := OrbitalChannel.attempt
+  prefactor_pos := OrbitalChannel.positive
+  barrier m := m.initial - stabilization m.g m.v
+  rate m rt := m.attempt * Real.exp (-(m.initial - stabilization m.g m.v) / rt)
+  rate_eq _ _ _ := rfl
+
+/-- A single hyperconjugative donor shifts the barrier by the signed perturbation. -/
+@[chemlib_simp] theorem OrbitalChannel.shift (m : OrbitalChannel) :
+    barrier m - m.initial = CarbocationHyperconjugationStability.secondOrderShift m.g m.v := by
+  change m.initial - stabilization m.g m.v - m.initial = _
+  rw [CarbocationHyperconjugationStability.secondOrderShift_formula, stabilization]
+  ring
+
+/-- With a gap of four times the hardness sum, the quadratic transfer energy
+equals the negative of the orbital gain at coupling equal to the electronegativity gap. -/
+theorem hardness_correspondence (a b : HSABHardness.Species) (h : 0 < a.eta + b.eta) :
+    HSABHardness.stabilization a b =
+      -stabilization (4 * (a.eta + b.eta)) (HSABHardness.chi a - HSABHardness.chi b) := by
+  rw [(HSABHardness.stabilization_energy a b h).1, stabilization, neg_div]
+
+/-- Turning off the coupling removes the second-order correction. -/
+@[chemlib_simp] theorem stabilization_zero (g : ℝ) : stabilization g 0 = 0 := by
+  simp [stabilization]
+
+/-- If the stabilization exactly offsets the initial barrier the attempt rate is recovered. -/
+@[chemlib_simp] theorem OrbitalChannel.compensated (m : OrbitalChannel) {rt : ℝ} (ht : 0 < rt)
+    (h : m.initial = stabilization m.g m.v) : rate m rt = m.attempt :=
+  rate_eq_prefactor_of_barrier_zero m (sub_eq_zero.mpr h) ht
 
 end Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation

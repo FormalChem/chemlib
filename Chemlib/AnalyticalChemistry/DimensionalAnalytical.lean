@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -190,5 +192,44 @@ theorem indicatorThermalVoltage_si (hT : 0 < T.value) :
 end
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Coulometric cell in its ohmic regime. -/
+structure OhmicCell where
+  /-- Conductance at fixed composition. -/
+  G : Quantity (base .current - ElectricPotential)
+  /-- Nonnegative conductance. -/
+  hG : 0 ≤ G.value
+
+/-- Scalar response in SI coordinates, with fixed material parameters. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw OhmicCell where
+  L m := m.G.value
+  J m x := (m.G * (⟨x⟩ : Quantity ElectricPotential)).value
+  nonneg m := m.hG
+  linear _ _ := rfl
+
+/-- Zero voltage transfers no net charge over a finite interval. -/
+@[chemlib_simp] theorem OhmicCell.zero (m : OhmicCell) (t : Quantity (base .time)) :
+    coulometricCharge ⟨J m 0⟩ t = 0 := by
+  rw [flux_zero]
+  unfold coulometricCharge
+  chemlib_units
+
+/-- Reversing voltage over a fixed interval reverses the transferred charge. -/
+@[chemlib_simp] theorem OhmicCell.reverse (m : OhmicCell) (v : ℝ) (t : Quantity (base .time)) :
+    coulometricCharge ⟨J m (-v)⟩ t = -coulometricCharge ⟨J m v⟩ t := by
+  rw [flux_neg]
+  unfold coulometricCharge
+  chemlib_units
+
+/-- Integrated charge under a constant applied voltage. -/
+theorem OhmicCell.charge (m : OhmicCell) (v : Quantity ElectricPotential)
+    (t : Quantity (base .time)) :
+    (coulometricCharge (Quantity.cast (by dim_eq) (m.G * v)) t).value =
+      J m v.value * t.value := by
+  change _ = (m.G * v).value * t.value
+  unfold coulometricCharge
+  chemlib_units
 
 end Chemlib.AnalyticalChemistry.DimensionalAnalytical

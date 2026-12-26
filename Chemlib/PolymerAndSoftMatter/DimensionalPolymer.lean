@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -184,5 +186,43 @@ theorem viscousStress_si (hη : 0 < η.value) (hrate : 0 < rate.value) :
 end
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Newtonian melt in the low shear regime. -/
+structure NewtonianMelt where
+  /-- Dynamic viscosity. -/
+  η : Quantity (Pressure + base .time)
+  /-- Passivity. -/
+  hη : 0 ≤ η.value
+
+/-- Scalar response in SI coordinates, with fixed material parameters. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw NewtonianMelt where
+  L m := m.η.value
+  J m x := (viscousStress m.η ⟨x⟩).value
+  nonneg m := m.hη
+  linear _ _ := rfl
+
+/-- A stationary melt has zero viscous shear stress. -/
+@[chemlib_simp] theorem NewtonianMelt.rest (m : NewtonianMelt) :
+    viscousStress m.η 0 = 0 := Quantity.ext (flux_zero m)
+
+/-- Reversing the shear rate changes the sign of the stress. -/
+@[chemlib_simp] theorem NewtonianMelt.reverse (m : NewtonianMelt) (x : Quantity Frequency) :
+    viscousStress m.η (-x) = -viscousStress m.η x := Quantity.ext (flux_neg m x.value)
+
+/-- Shear work dissipated per unit time in a uniform sample. -/
+theorem NewtonianMelt.power_nonneg (m : NewtonianMelt) (rate : Quantity Frequency)
+    (v : Quantity Volume) (hv : 0 ≤ v.value) :
+    0 ≤ (Quantity.cast (by dim_eq) (rate * viscousStress m.η rate * v) : Quantity Power).value := by
+  have h : 0 ≤ rate.value * (viscousStress m.η rate).value := dissipation_nonneg m rate.value
+  rw [Quantity.cast_value, Quantity.mul_value, Quantity.mul_value]
+  exact mul_nonneg h hv
+
+/-- Combining shear rates adds the stresses. -/
+theorem NewtonianMelt.superpose (m : NewtonianMelt) (x y : Quantity Frequency) :
+    viscousStress m.η (x + y) = viscousStress m.η x + viscousStress m.η y := by
+  unfold viscousStress
+  chemlib_units
 
 end Chemlib.PolymerAndSoftMatter.DimensionalPolymer

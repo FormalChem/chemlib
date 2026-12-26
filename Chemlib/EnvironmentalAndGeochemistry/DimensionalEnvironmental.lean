@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -190,5 +192,43 @@ theorem barometricScaleHeight_si (hT : 0 < T.value) (hM : 0 < M.value) (hg : 0 <
 end
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Saturated homogeneous column with a signed hydraulic head drop. -/
+structure AquiferColumn where
+  /-- Hydraulic conductivity. -/
+  K : Quantity Velocity
+  /-- Column length. -/
+  length : Quantity (base .length)
+  /-- Nonnegative conductivity. -/
+  hK : 0 ≤ K.value
+  /-- Positive length. -/
+  hl : 0 < length.value
+
+/-- Scalar response in SI coordinates, with fixed material parameters. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw AquiferColumn where
+  L m := m.K.value / m.length.value
+  J m x := (darcyFlux m.K ⟨x⟩ m.length).value
+  nonneg m := div_nonneg m.hK m.hl.le
+  linear m x := by
+    change m.K.value * x / m.length.value = _
+    rw [div_mul_eq_mul_div]
+
+/-- A level water table gives zero Darcy discharge. -/
+@[chemlib_simp] theorem AquiferColumn.level (m : AquiferColumn) :
+    darcyFlux m.K 0 m.length = 0 := Quantity.ext (flux_zero m)
+
+/-- Interchanging inlet and outlet heads reverses the discharge. -/
+@[chemlib_simp] theorem AquiferColumn.reverse (m : AquiferColumn) (h : Quantity (base .length)) :
+    darcyFlux m.K (-h) m.length = -darcyFlux m.K h m.length := Quantity.ext (flux_neg m h.value)
+
+/-- Integrated discharge through a cross section in a steady interval. -/
+theorem AquiferColumn.discharge (m : AquiferColumn) (h : Quantity (base .length))
+    (a : Quantity Area) (dt : Quantity (base .time)) :
+    (Quantity.cast (by dim_eq) (darcyFlux m.K h m.length * a * dt) : Quantity Volume).value =
+      J m h.value * (a.value * dt.value) := by
+  change _ = (darcyFlux m.K h m.length).value * (a.value * dt.value)
+  chemlib_units
 
 end Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental

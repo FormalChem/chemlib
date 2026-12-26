@@ -1,4 +1,6 @@
 module
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Biochemistry.KineticProofreading
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ArrheniusLaw
@@ -395,5 +397,31 @@ noncomputable def exposure
 theorem survival_exposure (rate : Quantity Frequency) (duration : Quantity (base .time)) :
     survival rate.value duration.value = Real.exp (-(exposure rate duration).value) := by
   rw [exposure_value, survival, neg_mul]
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- The catalytic branch before thermal inactivation, with thermal energy as input. -/
+noncomputable instance : ActivatedRateLaw ModelAssumptions where
+  prefactor m := m.Ac
+  barrier m := m.Ea
+  prefactor_pos m := m.Ac_pos
+  rate m rt := arrhenius m.Ac m.Ea 1 rt
+  rate_eq m rt _ := by rw [arrhenius, one_mul, neg_div]
+
+/-- Activation is strictly increasing before survival loss is applied. -/
+theorem catalytic_increases (m : ModelAssumptions) :
+    StrictMonoOn (rate m) (Set.Ioi 0) := rate_strictMonoOn_of_barrier_pos m m.Ea_pos
+
+/-- At fixed temperature, the surviving catalytic supply is filtered by every
+proofreading step with the same commitment probability. -/
+@[chemlib_simp] theorem filtered_activity (m : ModelAssumptions)
+    (trial : KineticProofreading.Trial) (T : ℝ) (n : ℕ) :
+    KineticProofreading.current (irreversibleActivity m.Ac m.Ea m.Ad m.Ed m.R m.t T)
+      trial.k trial.off n =
+      rate m (m.R * T) * survival (arrhenius m.Ad m.Ed m.R T) m.t *
+        Chemlib.Foundations.LinearTransportLaw.L trial ^ n := by
+  rw [KineticProofreading.Trial.cascade, irreversibleActivity]
+  change _ = arrhenius m.Ac m.Ea 1 (m.R * T) * _ * _
+  simp only [arrhenius, one_mul]
 
 end Chemlib.Biochemistry.EnzymeTemperatureOptimum
