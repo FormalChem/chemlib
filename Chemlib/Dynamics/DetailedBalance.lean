@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.DirectedMatrixTree
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Dynamics.LinearSystems
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
@@ -576,5 +577,30 @@ theorem edgeTraffic_symm {β : Type*} {B : Matrix β β ℝ} {w : β → ℝ}
     edgeTraffic B w a b dt = edgeTraffic B w b a dt := by
   apply Quantity.ext
   rw [edgeTraffic_value, edgeTraffic_value, h a b]
+
+end Chemlib.Dynamics.DetailedBalance
+
+namespace Chemlib.Dynamics.DetailedBalance
+
+open Chemlib.Foundations
+
+/-- Positive walks give reachability in the positive-rate support of the generator. -/
+theorem Walk.Positive.reaches {α : Type*} {Q : Matrix α α ℝ} {i j : α}
+    {p : Walk α i j} (hp : p.Positive Q) :
+    Relation.ReflTransGen (fun a b => 0 < Q a b) i j := by
+  induction p with
+  | nil => exact .refl
+  | snoc p k ih =>
+    rw [Walk.Positive] at hp
+    exact (ih hp.1).tail hp.2
+
+/-- Irreducibility alone suffices for uniqueness, including for nonreversible chains. -/
+theorem stationary_unique_of_irreducible {α : Type*} [Fintype α] [Nonempty α]
+    {Q : Matrix α α ℝ} (q : IsGenerator Q) (hi : Irreducible Q) :
+    ∃! π, StationaryDistribution Q π := by
+  apply DirectedMatrixTree.stationary_unique_of_irreducible q.row_sum (fun _ _ h => q.offDiag h)
+  intro i j
+  obtain ⟨p, hp⟩ := hi i j
+  exact hp.reaches
 
 end Chemlib.Dynamics.DetailedBalance
