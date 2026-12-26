@@ -609,8 +609,8 @@ Twenty-one domain directories (twenty chemistry domains plus `Bridges`) and the
 | Proof automation (`Meta`) | `Chemlib.Meta.All` | 18 | simp sets, domain simp sets, `dim_eq`/`chemlib_dim`/`chemlib_auto` tactics, `chemlib_pos`/`chemlib_units`/`chemlib_simp_all`/`chemlib_stoich`/`chemlib_thermo`/`chemlib_convert`/`chemlib_bound`/`chemlib_maxwell`/`chemlib_crn` chemistry tactics, `positivity` and split `fun_prop` extensions, formalization-status metadata |
 
 The Electrochemistry count includes the eleven-module `TafelIdentifiability` package:
-ten modules transitively imported by `Chemlib.Electrochemistry.TafelIdentifiability.Main`
-plus `UnconstrainedObserver`, imported through
+`Chemlib.Electrochemistry.TafelIdentifiability.Main` together with its nine imported
+modules, plus `UnconstrainedObserver`, imported through
 `Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis` and
 `Chemlib.Electrochemistry.All`. The
 Foundations count includes `DimensionalLaws`, which the `Foundations.All` barrel

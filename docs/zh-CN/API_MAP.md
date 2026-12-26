@@ -562,10 +562,10 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 热力学 | `Chemlib.Thermodynamics.All` | 42 | van der Waals、van der Waals 反例、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、热力学流形、状态方程接口、化学平衡核心模块、热力学相类型类、EOS 相实例、溶液混合物实例、过量 Gibbs 相平衡、量纲化热力学定律 |
 | 证明自动化（`Meta`） | `Chemlib.Meta.All` | 18 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`chemlib_pos`/`chemlib_units`/`chemlib_simp_all`/`chemlib_stoich`/`chemlib_thermo`/`chemlib_convert`/`chemlib_bound`/`chemlib_maxwell`/`chemlib_crn` 化学策略、`positivity` 与拆分后的 `fun_prop` 扩展、形式化状态元数据 |
 
-电化学的模块数包含十一个模块的 `TafelIdentifiability` 模块组：其中十个模块由
-`Chemlib.Electrochemistry.TafelIdentifiability.Main` 传递导入，另一个
-`UnconstrainedObserver` 经由 `Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis`
-与 `Chemlib.Electrochemistry.All` 导入。数学基础的模块数包含
+电化学的模块数包含十一个模块的 `TafelIdentifiability` 模块组：包括
+`Chemlib.Electrochemistry.TafelIdentifiability.Main` 及其导入的九个模块，另加
+`UnconstrainedObserver`（经由 `Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis`
+与 `Chemlib.Electrochemistry.All` 导入）。数学基础的模块数包含
 `DimensionalLaws`（`Foundations.All` 汇总模块不导入它）以及 `Foundations.All` 已导入的
 `DimensionalChemistry`。领域模块数包含纯 `*Interface` 与 `*Class` 模块、拆分的 `*Core`
 模块与领域 `Quantity` 量纲化模块；全库共 461 个 Lean 4 模块（438 个非聚合模块、22 个领域
