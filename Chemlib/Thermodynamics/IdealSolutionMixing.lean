@@ -249,7 +249,7 @@ def gibbsPure {n : ℕ} (mu0 N : Fin n → ℝ) : ℝ := ∑ i, N i * mu0 i
 /-- Amount vectors with all components strictly positive. -/
 def posOrthant (n : ℕ) : Set (Fin n → ℝ) := {N | ∀ i, 0 < N i}
 
-private theorem isOpen_posOrthant (n : ℕ) : IsOpen (posOrthant n) := by
+theorem isOpen_posOrthant (n : ℕ) : IsOpen (posOrthant n) := by
   have h : posOrthant n = ⋂ i : Fin n, {N : Fin n → ℝ | 0 < N i} := by
     ext N
     simp [posOrthant]
@@ -299,7 +299,7 @@ theorem idealGibbs_unique_of_extensive {G₁ G₂ : (Fin n → ℝ) → ℝ}
 
 /-- Differentiate the amount-log-amount expression locally on the open orthant.
 The two contributions from the linear part of the derivative of x log x cancel. -/
-private theorem idealGibbs_hasFDerivAt (hn : 0 < n) (hN : N ∈ posOrthant n) :
+theorem idealGibbs_hasFDerivAt (hn : 0 < n) (hN : N ∈ posOrthant n) :
     HasFDerivAt (fun x => gibbsPure mu0 x + gibbsMixing R T x)
       (potentialDifferential (idealChemicalPotential R T mu0 N)) N := by
   let proj (i : Fin n) : (Fin n → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i

@@ -412,3 +412,45 @@ def spectralWidthBound {X : Type*} [Fintype X]
 end
 
 end Chemlib.Structure.AdjacencySpectrum
+
+namespace Chemlib.Structure.AdjacencySpectrum
+
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+/-- Recover the descending spectral order from the vertex-indexed eigenvalues. -/
+theorem eigenvalues_fin_bridge (i : Fin (Fintype.card V)) :
+    (adjacency_hermitian G).eigenvalues (Fintype.equivOfCardEq (Fintype.card_fin _) i) =
+      (adjacency_hermitian G).eigenvalues₀ i := by
+  simp [Matrix.IsHermitian.eigenvalues]
+
+/-- The inverse conversion sends a vertex label to its spectral index. -/
+theorem eigenvalues_fin_bridge_symm (v : V) :
+    (adjacency_hermitian G).eigenvalues₀
+      ((Fintype.equivOfCardEq (Fintype.card_fin _)).symm v) =
+        (adjacency_hermitian G).eigenvalues v := rfl
+
+/-- Every enumeration of the vertices gives the sorted spectrum up to a permutation. -/
+theorem eigenvalues_fin_perm {n : ℕ} (e : Fin n ≃ V) :
+    ∃ σ : Equiv.Perm (Fin n), ∀ i,
+      (adjacency_hermitian G).eigenvalues (e (σ i)) =
+        (adjacency_hermitian G).eigenvalues₀
+          (Fin.cast ((Fintype.card_fin n).symm.trans (Fintype.card_congr e)) i) := by
+  let h := (Fintype.card_fin n).symm.trans (Fintype.card_congr e)
+  let f : Fin (Fintype.card V) ≃ V := Fintype.equivOfCardEq (Fintype.card_fin _)
+  refine ⟨((finCongr h).trans f).trans e.symm, fun i => ?_⟩
+  rw [Equiv.trans_apply, Equiv.apply_symm_apply]
+  exact eigenvalues_fin_bridge G (Fin.cast h i)
+
+/-- Relabeling the vertices preserves every ordered eigenvalue, including multiplicities. -/
+theorem eigenvalues_fin_of_iso {W : Type*} [Fintype W] [DecidableEq W]
+    {H : SimpleGraph W} [DecidableRel H.Adj] (e : G ≃g H) (i : Fin (Fintype.card V)) :
+    (adjacency_hermitian G).eigenvalues₀ i =
+      (adjacency_hermitian H).eigenvalues₀ (Fin.cast (Fintype.card_congr e.toEquiv) i) := by
+  have hc : (G.adjMatrix ℝ).charpoly = (H.adjMatrix ℝ).charpoly := by
+    rw [← e.reindex_adjMatrix ℝ, Matrix.charpoly_reindex]
+  have he := (adjacency_hermitian G).sort_roots_charpoly_eq_eigenvalues₀.symm
+  rw [hc, (adjacency_hermitian H).sort_roots_charpoly_eq_eigenvalues₀] at he
+  have hi : i.val < Fintype.card W := (Fintype.card_congr e.toEquiv) ▸ i.isLt
+  simpa [hi] using! congrArg (fun l => l[i.val]?) he
+
+end Chemlib.Structure.AdjacencySpectrum

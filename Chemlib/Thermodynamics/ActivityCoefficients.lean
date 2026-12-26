@@ -157,7 +157,7 @@ structure ModelAssumptions {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k
 
 variable {k : ℕ} {G : Amounts k → ℝ} {D : Set (Amounts k)} {rt : ℝ}
 
-private lemma expandPartial (n v : Amounts k) :
+lemma expandPartial (n v : Amounts k) :
     fderiv ℝ G n v = ∑ i, v i * partialExcess G n i := by
   have hv : v = ∑ i, v i • Pi.single i (1 : ℝ) := by
     ext j
@@ -196,14 +196,14 @@ def FitsExcess (G : Amounts k → ℝ) (rt : ℝ) (gamma : Amounts k → Fin k �
     gamma n i = activityCoefficient f fRef (moleFraction n i) ∧
     partialExcess G n i = mu f - (mu fRef + rt * Real.log (moleFraction n i))
 
-private lemma fittedLog {n : Amounts k} {gamma : Amounts k → Fin k → ℝ}
+lemma fittedLog {n : Amounts k} {gamma : Amounts k → Fin k → ℝ}
     (hrt : 0 < rt) (hfit : FitsExcess G rt gamma n) (i : Fin k) :
     Real.log (gamma n i) = partialExcess G n i / rt := by
   obtain ⟨mu, f, fRef, hf, hr, hx, hd, hc, hp⟩ := hfit i
   rw [hc]
   exact logCoefficient_partial hrt hd hf hr hx hp
 
-private lemma weightedExcess (M : ModelAssumptions G D rt) {n : Amounts k}
+lemma weightedExcess (M : ModelAssumptions G D rt) {n : Amounts k}
     {gamma : Amounts k → Fin k → ℝ} (hfit : FitsExcess G rt gamma n) (v : Amounts k) :
     fderiv ℝ G n v = rt * ∑ i, v i * Real.log (gamma n i) := by
   rw [expandPartial, Finset.mul_sum]
