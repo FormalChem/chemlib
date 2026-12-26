@@ -24,6 +24,8 @@ public import Chemlib.QuantumChemistry.LowdinOrthogonalization
 public import Chemlib.QuantumChemistry.MolecularSymmetryAction
 public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
 public import Chemlib.QuantumChemistry.Operators.CoulombHardy
+public import Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2
+public import Chemlib.QuantumChemistry.Operators.FreeLaplacianL2
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.Operators.HamiltonianFamily
 public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
@@ -33,6 +35,7 @@ public import Chemlib.QuantumChemistry.Operators.Rayleigh
 public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
 public import Chemlib.QuantumChemistry.Operators.SpectralBridge
 public import Chemlib.QuantumChemistry.Operators.Symmetric
+public import Chemlib.QuantumChemistry.Operators.SymmetricCore
 public import Chemlib.QuantumChemistry.Operators.Unbounded
 public import Chemlib.QuantumChemistry.Operators.Uncertainty
 public import Chemlib.QuantumChemistry.PerturbationSeries
