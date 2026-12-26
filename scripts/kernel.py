@@ -131,14 +131,11 @@ partial def witnessHeads (t : Expr) (reals : Array Expr := #[]) : MetaM (List Na
 
 
 INTERFACE = WITNESS + r"""
-set_option pp.all true
-set_option pp.maxSteps 10000000
 set_option maxHeartbeats 0
 run_cmd do
   let env ← getEnv
   let owned := fun n => (env.getModuleIdxFor? n).map fun i => env.header.moduleNames[i.toNat]!
   let localName := fun n => ((owned n).any fun m => (`Chemlib).isPrefixOf m)
-  let render (e : Expr) : MetaM String := do return (← Meta.ppExpr e).pretty 1000000
   let inspect (n : Name) (c : ConstantInfo) : MetaM String := do
     let mod := (owned n).get!
     let publicDecl := !isPrivateName n
@@ -150,15 +147,6 @@ run_cmd do
       | .ctorInfo _ => "ctor"
       | .recInfo _ => "recursor"
       | _ => "other"
-    let ty ← render c.type
-    let mut body := ""
-    let mut deps := []
-    if c.isTheorem then
-      deps := c.getUsedConstantsAsSet.toList.filter localName
-    else if let some v := c.value? (allowOpaque := true) then
-      body ← render v
-    else if let .inductInfo v := c then
-      body := (toJson (v.ctors.map toString)).compress
     let mut fields := #[]
     let mut parents := #[]
     let mut prop := false
@@ -167,7 +155,6 @@ run_cmd do
         if (getFieldInfo? env n f).get!.subobject?.isNone then fields := fields.push f.toString
       parents := (getStructureParentInfo env n).map (·.structName.toString)
       prop ← Meta.isPropFormerType c.type
-      body := (toJson [body, (toJson fields).compress, (toJson parents).compress]).compress
     let mut heads := []
     let mut line := 0
     if publicDecl && !n.isInternal then
@@ -179,7 +166,7 @@ run_cmd do
                else if !c.isTheorem && (← Meta.isInstance n) then pure ("instance:" ++ kind)
                else pure kind
     return (Json.arr #[toJson mod.toString, toJson n.toString, toJson kind,
-      toJson ty, toJson body, toJson (deps.map toString), toJson line, toJson fields,
+      toJson "", toJson "", toJson ([] : List String), toJson line, toJson fields,
       toJson parents, toJson prop, toJson (heads.map toString)]).compress
   let output ← IO.FS.Handle.mk (← IO.getEnv "INTERFACE_OUTPUT").get! .write
   let mut tasks : Array (Task (MetaM String)) := #[]
