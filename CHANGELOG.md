@@ -4,11 +4,11 @@
 
 ### Added
 
-- **Mass concrete core-class instantiation.** The four zero-cycle classes now carry
-  **149** instances in total (up from 94): `ThermodynamicPhase` `1 → 13`,
-  `ChemicalMixture` `3 → 26` (**14** multi-species mixtures plus **12** single-component
-  phase helpers), `QuantumHamiltonianSystem` `2 → 12`, and `ReactionNetworkSystem`
-  `2 → 12`. This is **+55** declarations and **+43** non-unit domain models, bringing
+- **Mass concrete core-class instantiation.** The four zero-cycle core classes now
+  carry **63** instances (`ThermodynamicPhase` `1 → 13`, `ChemicalMixture` `3 → 26`
+  — **14** multi-species mixtures plus **12** single-component phase helpers,
+  `QuantumHamiltonianSystem` `2 → 12`, and `ReactionNetworkSystem` `2 → 12`), bringing
+  all **11** core classes to **149** instances in total (up from 94). This is **+55** declarations and **+43** non-unit domain models, bringing
   the library to **169** strict class modules and **447** generic theorems with
   **25** modules without non-barrel consumers (zero new islands) and **1,264** direct
   cross-domain import edges, enforced by `scripts/architecture_metrics.py --check-v029`.
