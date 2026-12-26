@@ -412,3 +412,45 @@ set_option linter.hashCommand false in
 #lint only docBlame
 
 end Chemlib.StatisticalMechanics.IsingCenteredBox
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.IsingCenteredBox
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- A finite patch with the exterior spin configuration fixed. -/
+structure Patch (Λ : Finset Point) where
+  /-- Exterior configuration. -/
+  σ : Plane
+  /-- Interaction strength. -/
+  J : ℝ
+  /-- Inverse thermal energy. -/
+  β : ℝ
+
+/-- The conditional Gibbs law is canonical on the interior spin mask. -/
+instance {Λ : Finset Point} : CanonicalEnsemble (Patch Λ) :=
+  FinsetEnsemble.ofSpectrum (fun _ => Finset.univ) (fun _ => Finset.univ_nonempty)
+    Patch.β (fun m (a : Mask Λ) => ∑ e ∈ edges Λ, pair m.J (update a m.σ) e)
+
+/-- Recover the pinned partition function from the conditional Helmholtz potential. -/
+@[chemlib_simp] theorem Patch.normalizer_eq {Λ : Finset Point} (m : Patch Λ) (h : 0 < m.β) :
+    Real.log (normalizer m.β m.J Λ m.σ) = -m.β * CanonicalEnsemble.freeEnergy m :=
+  log_partitionZ_eq m h.ne'
+
+/-- Local free energy divided by thermal energy is minus the log normalizer. -/
+def Patch.reducedFreeEnergy {Λ : Finset Point} (m : Patch Λ) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨m.β⟩ : Quantity (-Energy)) *
+    (⟨CanonicalEnsemble.freeEnergy m⟩ : Quantity Energy))
+
+/-- The pinned normalizer determines the reduced free energy at positive inverse temperature. -/
+@[chemlib_simp] theorem Patch.reduced_value {Λ : Finset Point} (m : Patch Λ) (h : 0 < m.β) :
+    m.reducedFreeEnergy.value = -Real.log (normalizer m.β m.J Λ m.σ) := by
+  rw [m.normalizer_eq h]
+  unfold reducedFreeEnergy
+  chemlib_units
+
+end Chemlib.StatisticalMechanics.IsingCenteredBox
+
+end

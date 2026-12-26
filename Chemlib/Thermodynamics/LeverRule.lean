@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.ExcessGibbsPhaseEq
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -234,3 +235,29 @@ theorem split_amount (n : Quantity (base .amount)) {x l v : ℝ} (h : v ≠ l) :
 end ThermoUnits
 
 end Chemlib.Thermodynamics.LeverRule
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.LeverRule
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ChemicalMixture ExcessGibbsPhaseEq
+
+/-- Two physical phase compositions give a physical overall composition by the lever rule. -/
+theorem overall_mixture_simplex {L V : Type*} {k : ℕ} [ChemicalMixture L (Fin k)]
+    [ChemicalMixture V (Fin k)] (l : L) (v : V) {f : ℝ} (hf : f ∈ Set.Icc (0 : ℝ) 1) :
+    overallVector f (moleFraction l) (moleFraction v) ∈ simplex k := by
+  exact simplex_convex (mixture_simplex l) (mixture_simplex v) hf.1 (sub_nonneg.mpr hf.2)
+    (by ring)
+
+/-- The material balance reconstructs a normalized composition for unlike phases. -/
+@[chemlib_simp] theorem overall_mixture_sum {L V : Type*} {k : ℕ} [ChemicalMixture L (Fin k)]
+    [ChemicalMixture V (Fin k)] (l : L) (v : V) (f : ℝ) :
+    ∑ i, overallVector f (moleFraction l) (moleFraction v) i = 1 := by
+  simp only [overallVector, Finset.sum_add_distrib, ← Finset.mul_sum, sum_moleFraction_eq_one,
+    mul_one]
+  ring
+
+end Chemlib.Thermodynamics.LeverRule
+
+end

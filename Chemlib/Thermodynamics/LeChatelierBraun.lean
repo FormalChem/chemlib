@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.ThirdLawNernst
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.HeatCapacityRelations
@@ -323,3 +324,27 @@ theorem responseWork_recover
 end ThermoUnits
 
 end Chemlib.Thermodynamics.LeChatelierBraun
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.LeChatelierBraun
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ThermodynamicPhase Filter
+open scoped Topology
+
+/-- Stability squeezes the isochoric capacity to zero whenever the isobaric limit exists
+and the entropy integral converges. -/
+theorem phase_cv_limit {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S]
+    (x : ℝ → P) {E : ℝ → ℝ} {s c : ℝ}
+    (hs : ThirdLawNernst.EntropyIntegral E (fun t => heatCapacityP (x t)) s)
+    (hc : Tendsto (fun t => heatCapacityP (x t)) (𝓝[>] 0) (𝓝 c)) :
+    Tendsto (fun t => heatCapacityV (x t)) (𝓝[>] 0) (𝓝 0) := by
+  have h := ThirdLawNernst.phase_cp_limit x hs hc
+  subst c
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hc
+    (fun t => cv_nonneg (x t)) (fun t => (sub_nonneg.mp (cp_sub_cv_nonneg (x t))))
+
+end Chemlib.Thermodynamics.LeChatelierBraun
+
+end

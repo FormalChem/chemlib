@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.ChemTacticsCore
@@ -74,3 +75,23 @@ theorem reducedCoupling_eq_temperatureRatio (J : Quantity Energy) (z : ℕ)
   ring
 
 end Chemlib.StatisticalMechanics.MeanFieldMagnetization
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.MeanFieldMagnetization
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open IsingGibbsCoexistence
+
+/-- Express the sufficient Peierls condition using the mean-field scale per neighbor. -/
+theorem splitting_of_curie_ratio (J h : Quantity Energy) (hh : 0 < h.value)
+    (k : BoltzmannConstant) (t : PositiveTemperature)
+    (hc : IsingPhaseTransition.Peierls.Cold ((curiePoint J 1 k).value / t.T)) :
+    ∃ μ ν, IsGibbs (k.kB * t.T)⁻¹ J.value μ ∧ IsGibbs (k.kB * t.T)⁻¹ J.value ν ∧
+      (fieldEnergy h μ).value < (fieldEnergy h ν).value := by
+  rw [← reducedCoupling_eq_temperatureRatio, Nat.cast_one, one_mul] at hc
+  exact field_splitting hc h hh
+
+end Chemlib.StatisticalMechanics.MeanFieldMagnetization
+
+end

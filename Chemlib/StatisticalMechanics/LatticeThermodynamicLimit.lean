@@ -332,3 +332,48 @@ theorem grand_in_units (v : Potential) (s : ThermalState) (μ : Quantity MolarEn
   exact h
 
 end Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- Open chain of fixed length exchanging particles with a reservoir. -/
+structure OpenChain (n : ℕ) where
+  /-- Pair potential. -/
+  v : Potential
+  /-- Bath inverse temperature. -/
+  β : ℝ
+  /-- Reservoir chemical potential. -/
+  μ : ℝ
+
+/-- Sample the effective Hamiltonian E − μN at fixed μ. -/
+instance {n : ℕ} : CanonicalEnsemble (OpenChain n) :=
+  FinsetEnsemble.ofSpectrum (fun _ => Finset.univ) (fun _ => Finset.univ_nonempty)
+    OpenChain.β (fun m (s : Config n) => m.v.energy s - m.μ * number s)
+
+/-- The finite effective Hamiltonian gives precisely the open chain grand sum. -/
+@[chemlib_simp] theorem OpenChain.partitionZ {n : ℕ} (m : OpenChain n) :
+    CanonicalEnsemble.partitionZ m = m.v.Z m.β m.μ n := by
+  change (∑ s : Config n, Real.exp (-m.β * (m.v.energy s - m.μ * number s))) = _
+  apply Finset.sum_congr rfl
+  intro s _
+  rw [Potential.exponent, neg_mul, ← mul_neg, neg_sub]
+
+/-- Log partition per site converges to the pressure of the open chain. -/
+theorem canonical_pressure (v : Potential) {β : ℝ} (hβ : 0 < β) (μ : ℝ) :
+    Filter.Tendsto (fun n => Real.log (CanonicalEnsemble.partitionZ
+      (OpenChain.mk (n := n) v β μ)) / n) Filter.atTop (nhds (v.pressure hβ μ)) := by
+  simp only [OpenChain.partitionZ]
+  exact v.pressure_limit hβ μ
+
+/-- Every filling has positive normalized weight for finite bath parameters. -/
+theorem OpenChain.weight_pos {n : ℕ} (m : OpenChain n) (s : Config n) :
+    0 < Real.exp (m.v.exponent m.β m.μ s) / CanonicalEnsemble.partitionZ m := by
+  have := CanonicalEnsemble.partitionZ_pos m
+  chemlib_pos
+
+end Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
+
+end

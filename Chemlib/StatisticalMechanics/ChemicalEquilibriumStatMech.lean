@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.FokkerPlanck
 public import Chemlib.StatisticalMechanics.RigidRotor
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Tactic.NormNum.RealSqrt
@@ -274,3 +275,49 @@ theorem numberDensity_pos (v : PositiveVolume) (k : BoltzmannConstant) (t : Posi
 end
 
 end Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Equilibrium translational weights from the stationary Langevin variance. -/
+theorem translation_of_langevin (p : BrownianLangevin.ModelAssumptions) (V h : ℝ) :
+    translation V h (p.k * p.T)⁻¹ p.m =
+      V * (Real.sqrt (2 * Real.pi * p.m ^ 2 * (p.Γ / p.γ)) / h) ^ 3 := by
+  have hp := p.m_pos
+  have hb : 0 < (p.k * p.T)⁻¹ := by
+    have := p.k_pos
+    have := p.T_pos
+    chemlib_pos
+  rw [translation_gaussian V h hb hp, FokkerPlanck.langevin_stationary_variance,
+    BrownianLangevin.variance, div_inv_eq_mul]
+  congr 4
+  field_simp
+
+/-- For a canonical internal spectrum the molecular free energy shifts the density exponent. -/
+theorem density_of_canonical {A : Type*} [CanonicalEnsemble A] (a : A)
+    (V E μ : ℝ) (hb : 0 < CanonicalEnsemble.invTemp a) :
+    density V (CanonicalEnsemble.invTemp a) (CanonicalEnsemble.partitionZ a) E μ =
+      Real.exp (CanonicalEnsemble.invTemp a * (μ - E - CanonicalEnsemble.freeEnergy a)) / V := by
+  rw [density, meanOccupation_eq, ← freeEnergy_physical a hb, ← Real.exp_add]
+  congr 2
+  ring
+
+/-- Molecular energy displacement relative to the reservoir. -/
+def reducedOffset (E μ : Quantity Energy) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((μ - E) / molecularThermalEnergyQuantity k t)
+
+/-- Change of coherent units preserves the exponent of the molecular density. -/
+@[chemlib_simp] theorem reducedOffset_reading (u : UnitScale) (E μ : Quantity Energy)
+    (k : BoltzmannConstant) (t : PositiveTemperature) :
+    toUnits u (reducedOffset E μ k t) = (μ.value - E.value) / (k.kB * t.T) := by
+  rw [reducedOffset, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
+  rfl
+
+end Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
+
+end

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.TransferMatrix
 public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 
 /-!
@@ -594,3 +595,44 @@ set_option linter.hashCommand false in
 #lint only docBlame
 
 end Chemlib.StatisticalMechanics.MultiDimLatticeLimit
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.MultiDimLatticeLimit
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open LatticeThermodynamicLimit
+
+/-- Periodic nearest-neighbor ring with n + 1 sites and q + 1 spin values. -/
+structure RingBath (n q : ℕ) where
+  /-- Nearest-neighbor interaction. -/
+  E : Fin (q + 1) → Fin (q + 1) → ℝ
+  /-- Inverse thermal energy. -/
+  β : ℝ
+
+/-- Canonical finite-volume law with the final bond wrapping around the ring. -/
+instance {n q : ℕ} : CanonicalEnsemble (RingBath n q) :=
+  FinsetEnsemble.ofSpectrum (fun _ => Finset.univ) (fun _ => Finset.univ_nonempty)
+    RingBath.β (fun m (σ : Fin (n + 1) → Fin (q + 1)) => ∑ i, m.E (σ i) (σ (i + 1)))
+
+/-- The canonical ring partition sum is a transfer-matrix trace. -/
+@[chemlib_simp] theorem RingBath.partitionZ {n q : ℕ} (m : RingBath n q) :
+    CanonicalEnsemble.partitionZ m = ((TransferMatrix.boltzmannTransfer m.β m.E) ^ (n + 1)).trace :=
+  TransferMatrix.boltzmann_partition_trace m.β m.E n
+
+/-- Every periodic configuration has positive probability under trace normalization. -/
+theorem RingBath.weight_pos {n q : ℕ} (m : RingBath n q) (σ : Fin (n + 1) → Fin (q + 1)) :
+    0 < Real.exp (-m.β * ∑ i, m.E (σ i) (σ (i + 1))) /
+      ((TransferMatrix.boltzmannTransfer m.β m.E) ^ (n + 1)).trace := by
+  rw [← m.partitionZ]
+  have := CanonicalEnsemble.partitionZ_pos m
+  chemlib_pos
+
+/-- The open chain and its one-dimensional cube realization agree at finite volume. -/
+@[chemlib_simp] theorem chain_canonical {n : ℕ} (m : OpenChain n) :
+    (chain m.v).Z n m.β m.μ = CanonicalEnsemble.partitionZ m := by
+  rw [chain_Z, m.partitionZ]
+
+end Chemlib.StatisticalMechanics.MultiDimLatticeLimit
+
+end

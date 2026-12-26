@@ -529,3 +529,51 @@ open Chemlib.Foundations.Premises
   rw [schottkyCapacityQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.TwoLevelSystem
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.TwoLevelSystem
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- A system of independent spins at specified inverse temperature. -/
+structure SpinBath extends ModelAssumptions where
+  /-- Inverse thermal energy, allowing population inversion. -/
+  β : ℝ
+
+/-- Independent spins have additive Bernoulli energy variance. -/
+instance : CanonicalEnsemble SpinBath where
+  invTemp s := s.β
+  partitionZ s := partition s.N s.gap s.β
+  meanEnergy s := meanEnergy s.N s.gap s.β
+  energyVariance s := s.N * s.gap ^ 2 * Real.exp (s.β * s.gap) / (1 + Real.exp (s.β * s.gap)) ^ 2
+  freeEnergy s := -(1 / s.β) * Real.log (partition s.N s.gap s.β)
+  heatCapacity s := s.N * schottky (s.β * s.gap)
+  partitionZ_pos s := by rw [partition_eq]; chemlib_pos
+  energyVariance_nonneg s := by chemlib_pos
+  heatCapacity_eq s := by unfold schottky; ring
+  freeEnergy_eq _ := rfl
+
+/-- The canonical entropy separates into a degeneracy term and the excitation energy. -/
+@[chemlib_simp] theorem SpinBath.entropy (s : SpinBath) (h : s.β ≠ 0) :
+    CanonicalSystem.canonicalEntropy s = s.N * Real.log (1 + Real.exp (-(s.β * s.gap))) +
+      s.β * meanEnergy s.N s.gap s.β := by
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy s h]
+  change Real.log (partition s.N s.gap s.β) + s.β * meanEnergy s.N s.gap s.β = _
+  rw [partition_eq, Real.log_pow]
+
+/-- The characteristic temperature is the level gap divided by Boltzmann's constant. -/
+def gapScale (m : ModelAssumptions) : Quantity (base .temperature) :=
+  Quantity.cast (by dim_eq) ((⟨m.gap⟩ : Quantity Energy) / (⟨m.k⟩ : Quantity Entropy))
+
+/-- The Schottky curve depends only on the ratio of two temperatures. -/
+@[chemlib_simp] theorem heatCapacity_reading (m : ModelAssumptions) (u : UnitScale)
+    (t : Quantity (base .temperature)) :
+    m.N * m.k * schottky (toUnits u (gapScale m) / toUnits u t) = heatCapacity m t.value := by
+  rw [dimensionless_ratio_unit_invariant]
+  rfl
+
+end Chemlib.StatisticalMechanics.TwoLevelSystem
+
+end

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -208,3 +209,65 @@ open Chemlib.Foundations.Premises
   chemlib_units
 
 end Chemlib.StatisticalMechanics.Equipartition
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.Equipartition
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- A single quadratic coordinate with potential c x² in a thermal bath. -/
+structure QuadraticMode where
+  /-- Stiffness in the chosen coordinate. -/
+  c : ℝ
+  /-- Thermal energy. -/
+  ε : Quantity Energy
+  c_pos : 0 < c
+  ε_pos : 0 < ε.value
+
+/-- The Gaussian partition integral yields one half unit of heat capacity. -/
+instance : CanonicalEnsemble QuadraticMode where
+  invTemp m := m.ε.value⁻¹
+  partitionZ m := gaussZ (m.c / m.ε.value)
+  meanEnergy m := m.c * gaussMoment2 (m.c / m.ε.value)
+  energyVariance m := m.ε.value ^ 2 / 2
+  freeEnergy m := -m.ε.value * Real.log (gaussZ (m.c / m.ε.value))
+  heatCapacity _ := 1 / 2
+  partitionZ_pos m := gaussZ_pos (div_pos m.c_pos m.ε_pos)
+  energyVariance_nonneg _ := by chemlib_pos
+  heatCapacity_eq m := by field_simp [m.ε_pos.ne']
+  freeEnergy_eq _ := by rw [one_div, inv_inv]
+
+/-- The mean energy of a quadratic coordinate is half the thermal energy. -/
+@[chemlib_simp] theorem QuadraticMode.mean (m : QuadraticMode) :
+    CanonicalEnsemble.meanEnergy m = m.ε.value / 2 := by
+  change m.c * gaussMoment2 (m.c / m.ε.value) = _
+  rw [gaussMoment2_eq (div_pos m.c_pos m.ε_pos)]
+  field_simp [m.c_pos.ne', m.ε_pos.ne']
+
+/-- Mean energy per bath temperature has the dimensions of heat capacity. -/
+def QuadraticMode.capacity (m : QuadraticMode) (t : Quantity (base .temperature)) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq) ((⟨CanonicalEnsemble.meanEnergy m⟩ : Quantity Energy) / t)
+
+/-- In equilibrium the mean energy per temperature is half of the Boltzmann constant. -/
+@[chemlib_simp] theorem QuadraticMode.capacity_value (m : QuadraticMode) (k : BoltzmannConstant)
+    (t : PositiveTemperature) (h : m.ε.value = k.kB * t.T) :
+    (m.capacity (temperatureQuantity t)).value = k.kB / 2 := by
+  change CanonicalEnsemble.meanEnergy m / t.T = _
+  rw [m.mean, h]
+  field_simp [t.T_pos.ne']
+
+
+/-- Eliminate the stiffness from the energy contribution to the Gaussian entropy. -/
+@[chemlib_simp] theorem QuadraticMode.entropy (m : QuadraticMode) :
+    canonicalEntropy m = Real.log (gaussZ (m.c / m.ε.value)) + 1 / 2 := by
+  have hb : CanonicalEnsemble.invTemp m ≠ 0 := inv_ne_zero m.ε_pos.ne'
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy m hb, m.mean]
+  change Real.log (gaussZ (m.c / m.ε.value)) + m.ε.value⁻¹ * (m.ε.value / 2) = _
+  rw [← mul_div_assoc, inv_mul_cancel₀ m.ε_pos.ne']
+
+end Chemlib.StatisticalMechanics.Equipartition
+
+end

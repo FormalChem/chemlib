@@ -584,3 +584,47 @@ open Chemlib.Foundations.Premises
   chemlib_units
 
 end Chemlib.StatisticalMechanics.RigidRotor
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.RigidRotor
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Quantum rotor in temperature units, with energies divided by Boltzmann's constant. -/
+structure QuantumRotor where
+  /-- Characteristic rotational temperature. -/
+  θ : PositiveTemperature
+  /-- Bath temperature. -/
+  bath : PositiveTemperature
+
+/-- Exact rotational spectrum with magnetic degeneracies included. -/
+instance : CanonicalEnsemble QuantumRotor where
+  invTemp m := m.bath.T⁻¹
+  partitionZ m := rotPartitionQuantum m.θ.T m.bath.T
+  meanEnergy m := rotEnergyQuantum m.θ.T m.bath.T
+  energyVariance m := rotEnergyVariance m.θ.T m.bath.T
+  freeEnergy m := -m.bath.T * Real.log (rotPartitionQuantum m.θ.T m.bath.T)
+  heatCapacity m := rotHeatCapacityOverR m.θ.T m.bath.T
+  partitionZ_pos m := rotPartitionQuantum_pos m.θ.T_pos m.bath.T_pos
+  energyVariance_nonneg m := by
+    have h := rotHeatCapacityOverR_pos m.θ.T_pos m.bath.T_pos
+    unfold rotHeatCapacityOverR at h
+    have ht := m.bath.T_pos
+    have hp : 0 < m.bath.T ^ 2 := by chemlib_pos
+    exact (by simpa only [zero_mul] using (lt_div_iff₀ hp).mp h :
+      0 < rotEnergyVariance m.θ.T m.bath.T).le
+  heatCapacity_eq m := by rw [rotHeatCapacityOverR, inv_pow, inv_mul_eq_div]
+  freeEnergy_eq _ := by rw [one_div, inv_inv]
+
+/-- Reading the exact molar heat capacity directly from the canonical rotor. -/
+@[chemlib_simp] theorem rotorCapacity_eq (s : ThermalState) (θ : PositiveTemperature) :
+    (rotorHeatCapacity s θ).value =
+      heatCapacityMolar (QuantumRotor.mk θ s.toPositiveTemperature) s.R := by
+  change s.R * (rotEnergyVariance θ.T s.T / s.T ^ 2) = s.R * rotHeatCapacityOverR θ.T s.T
+  rfl
+
+end Chemlib.StatisticalMechanics.RigidRotor
+
+end

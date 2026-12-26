@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.VanDerWaalsCounterexample
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Geometry.Manifold.Diffeomorph
@@ -209,3 +210,28 @@ theorem thermalTerm_recover
 end ThermoUnits
 
 end Chemlib.Thermodynamics.ThermodynamicManifold
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.ThermodynamicManifold
+
+open EquationOfStateClass
+
+/-- The normalized ideal chart agrees with the zero-interaction limit. -/
+@[chemlib_simp] theorem chart_pressure (x : Plane) :
+    VanDerWaals.pressure 0 0 1 (idealGas.T x) (idealGas.V x) = idealGas.P x := by
+  rw [VanDerWaalsCounterexample.pressure_zero_zero, one_mul]
+  rfl
+
+/-- Any fluid obeying the normalized chart law has unit compressibility there. -/
+theorem chart_compressibility {A : Type*} [EquationOfState A] (a : A) (x : Plane)
+    (hr : EquationOfState.gasConstant a = 1)
+    (hp : EquationOfState.pressure a (idealGas.T x) (idealGas.V x) = idealGas.P x)
+    (hv : EquationOfState.minVolume a < idealGas.V x) :
+    compressibilityFactor a (idealGas.T x) (idealGas.V x) = 1 := by
+  apply (compressibilityFactor_eq_one_iff a (show 0 < idealGas.T x from Real.exp_pos _) hv).mpr
+  rw [hp, hr, one_mul, idealGas_law]
+
+end Chemlib.Thermodynamics.ThermodynamicManifold
+
+end

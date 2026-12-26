@@ -638,3 +638,33 @@ omit [Fintype ι] in
 end
 
 end Chemlib.Thermodynamics.ChemicalEquilibrium
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.ChemicalEquilibrium
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+variable {ι : Type*} [Fintype ι]
+
+/-- Reaction energy in thermal units at a specified composition. -/
+def reducedReactionGibbs (s : ThermalState) (ν μ₀ a : ι → ℝ) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨reactionGibbs ν μ₀ a s.R s.T⟩ : Quantity MolarEnergy) /
+    molarThermalEnergyQuantity s)
+
+/-- The reduced driving energy is log(Q/K) in every coherent system of units. -/
+@[chemlib_simp] theorem reducedReactionGibbs_reading (s : ThermalState) (ν μ₀ a : ι → ℝ)
+    (ha : ∀ i, 0 < a i) (u : UnitScale) :
+    toUnits u (reducedReactionGibbs s ν μ₀ a) =
+      Real.log (reactionQuotient a ν /
+        equilibriumConstant (standardReactionGibbs ν μ₀) s.R s.T) := by
+  have h : s.R * s.T ≠ 0 := by chemlib_pos
+  rw [reducedReactionGibbs, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant,
+    molarThermalEnergyQuantity_value, Real.log_div (reactionQuotient_pos a ν ha).ne'
+      (equilibriumConstant_pos _ _ _).ne']
+  change reactionGibbs ν μ₀ a s.R s.T / (s.R * s.T) = _
+  rw [reactionGibbs_eq_RT_mul_log_ratio ν μ₀ a s.R s.T ha h, mul_div_cancel_left₀ _ h]
+
+end Chemlib.Thermodynamics.ChemicalEquilibrium
+
+end

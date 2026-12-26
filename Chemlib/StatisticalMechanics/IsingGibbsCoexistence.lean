@@ -179,3 +179,44 @@ set_option linter.hashCommand false in
 #lint only docBlame
 
 end Chemlib.StatisticalMechanics.IsingGibbsCoexistence
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.IsingGibbsCoexistence
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open IsingCenteredBox
+
+/-- Free energy of a canonical system with the same pinned local partition sum. -/
+theorem patch_free_energy {A : Type*} [CanonicalEnsemble A] (a : A)
+    {Λ : Finset Point} (p : Patch Λ) (hb : 0 < p.β)
+    (hβ : CanonicalEnsemble.invTemp a = p.β)
+    (hz : CanonicalEnsemble.partitionZ a = normalizer p.β p.J Λ p.σ) :
+    CanonicalEnsemble.freeEnergy a = CanonicalEnsemble.freeEnergy p := by
+  have h := log_partitionZ_eq a (hβ.trans_ne hb.ne')
+  rw [hz, hβ, p.normalizer_eq hb] at h
+  exact mul_left_cancel₀ (neg_ne_zero.mpr hb.ne') h.symm
+
+/-- Energy coupling a local field to the magnetization at the origin. -/
+def fieldEnergy (h : Quantity Energy) (μ : State) : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((-h) * orderParameter μ)
+
+/-- The field contribution is linear in the order parameter. -/
+@[chemlib_simp] theorem fieldEnergy_value (h : Quantity Energy) (μ : State) :
+    (fieldEnergy h μ).value = -h.value * μ (spinAt 0) := by
+  unfold fieldEnergy orderParameter
+  chemlib_units
+
+/-- The energy splitting persists for the two limiting Gibbs states. -/
+theorem field_splitting {β J : ℝ} (hc : IsingPhaseTransition.Peierls.Cold (β * J))
+    (h : Quantity Energy) (hh : 0 < h.value) :
+    ∃ μ ν, IsGibbs β J μ ∧ IsGibbs β J ν ∧ (fieldEnergy h μ).value < (fieldEnergy h ν).value := by
+  obtain ⟨μ, ν, _, _, hp, hm, p, m, _⟩ := coexistence hc
+  refine ⟨μ, ν, hp, hm, ?_⟩
+  rw [fieldEnergy_value, fieldEnergy_value]
+  exact mul_lt_mul_of_neg_left (m.trans p) (neg_lt_zero.mpr hh)
+
+end Chemlib.StatisticalMechanics.IsingGibbsCoexistence
+
+end

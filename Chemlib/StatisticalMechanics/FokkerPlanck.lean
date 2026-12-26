@@ -647,3 +647,40 @@ open Chemlib.Foundations.Premises
   rw [ouVarianceQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.FokkerPlanck
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.FokkerPlanck
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- The stationary Ornstein–Uhlenbeck variance determines the kinetic energy. -/
+@[chemlib_simp] theorem stationary_kinetic_energy (p : BrownianLangevin.ModelAssumptions) :
+    p.m * (p.Γ / p.γ) / 2 = CanonicalEnsemble.meanEnergy p := by
+  rw [langevin_stationary_variance]
+  rfl
+
+/-- Free energy of any canonical realization of the stationary Gaussian normalizer. -/
+theorem stationary_free_energy {A : Type*} [CanonicalEnsemble A] (a : A)
+    {b : ℝ} (hb : 0 < b) (hβ : 0 < CanonicalEnsemble.invTemp a)
+    (hz : CanonicalEnsemble.partitionZ a = Equipartition.gaussZ b) :
+    -CanonicalEnsemble.invTemp a * CanonicalEnsemble.freeEnergy a =
+      Real.log (Real.sqrt (Real.pi / b)) := by
+  rw [← log_partitionZ_eq a hβ.ne', hz, Equipartition.gaussZ_eq hb]
+
+/-- Entropy transfer associated with isothermal dissipation of a fixed energy. -/
+def bathEntropy (p : BrownianLangevin.ModelAssumptions) (q : Quantity Energy) :
+    Quantity Entropy :=
+  Quantity.cast (by dim_eq) (q / temperatureQuantity p.toPositiveTemperature)
+
+/-- Dissipating the equilibrium kinetic energy releases half a Boltzmann unit. -/
+@[chemlib_simp] theorem bathEntropy_kinetic (p : BrownianLangevin.ModelAssumptions) :
+    (bathEntropy p ⟨CanonicalEnsemble.meanEnergy p⟩).value = p.k / 2 := by
+  rw [BrownianLangevin.kinetic_mean, Equipartition.QuadraticMode.mean]
+  change p.k * p.T / 2 / p.T = _
+  field_simp [p.T_pos.ne']
+
+end Chemlib.StatisticalMechanics.FokkerPlanck
+
+end

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.NonidealOpenThermodynamics
 public import Chemlib.Thermodynamics.PhaseCoexistence
 public import Mathlib.Analysis.Convex.Caratheodory
 public import Mathlib.Analysis.Convex.Jensen
@@ -649,3 +650,54 @@ theorem binary_common_tangent {g : Mix 2 → ℝ} {x : Mix 2}
 
 end
 end Chemlib.Thermodynamics.ExcessGibbsPhaseEq
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.ExcessGibbsPhaseEq
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ChemicalMixture
+
+variable {M : Type*} {k : ℕ} [ChemicalMixture M (Fin k)]
+
+/-- Any mixture composition is admissible for the tangent-plane test. -/
+theorem mixture_simplex (m : M) : moleFraction m ∈ simplex k :=
+  ⟨moleFraction_nonneg m, sum_moleFraction_eq_one m⟩
+
+/-- An excess energy evaluated at a mixture composition is the average log coefficient. -/
+@[chemlib_simp] theorem mixture_excess (m : M) (g : Mix k → ℝ) :
+    (∑ i, moleFraction m i * Real.log (gamma g (moleFraction m) i)) = g (moleFraction m) :=
+  excess_euler g (mixture_simplex m)
+
+/-- A tangent-plane stable mixture touches the convex envelope. -/
+theorem mixture_envelope (m : M) {g : Mix k → ℝ} (hg : ContinuousOn g (simplex k))
+    (h : ∀ z ∈ simplex k, 0 ≤ tpd g (moleFraction m) z) :
+    envelope g (moleFraction m) = g (moleFraction m) :=
+  envelope_of_tpd hg (mixture_simplex m) h
+
+/-- With a fitted amount potential, the ideal Margules limit leaves only the mole fraction
+in the activity correction to the open-system chemical potential. -/
+@[chemlib_simp] theorem ideal_margules_potential (s : ThermalState) (μ₀ : Mix k)
+    {G : Mix k → ℝ} {x : Mix k}
+    (h : ActivityCoefficients.FitsExcess G (s.R * s.T) (gamma_margules 0) x) (i : Fin k) :
+    NonidealOpenThermodynamics.reducedPotential s.R s.T μ₀ G x i =
+      ChemicalPotential.chemicalPotential (μ₀ i) s.R s.T (IdealSolutionMixing.moleFraction x i) /
+        (s.R * s.T) := by
+  rw [NonidealOpenThermodynamics.reducedPotential_eq_activity h, gamma_margules_ideal, one_mul]
+
+/-- Extensive excess energy for the actual sample size. -/
+def sampleExcess (m : M) (g : Mix k → ℝ) : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨totalMoles m⟩ : Quantity (base .amount)) *
+    excessEnergy (molarThermalEnergyQuantity (thermalState m)) g (moleFraction m))
+
+/-- Excess energy per sample factors into amount and the molar contribution. -/
+@[chemlib_simp] theorem sampleExcess_value (m : M) (g : Mix k → ℝ) :
+    (sampleExcess m g).value =
+      totalMoles m * (g (moleFraction m) * ((thermalState m).R * (thermalState m).T)) := by
+  unfold sampleExcess excessEnergy molarThermalEnergyQuantity gasConstantQuantity
+    temperatureQuantity
+  chemlib_units
+
+end Chemlib.Thermodynamics.ExcessGibbsPhaseEq
+
+end

@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
+public import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
+public import Chemlib.StatisticalMechanics.MultiDimLatticeLimit
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.EquationOfStateInterface
@@ -321,3 +324,42 @@ theorem entropyFromGrand {B ι A : Type*} [CanonicalEnsemble B] [Fintype ι] [Fi
   rfl
 
 end Chemlib.StatisticalMechanics.GrandCanonical
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.GrandCanonical
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open LatticeThermodynamicLimit MultiDimLatticeLimit
+
+/-- At fixed fugacity the Bose ground mode is more populated than a classical level. -/
+theorem bose_exceeds_classical {z : ℝ} (hz : z ∈ Set.Ioo 0 1) :
+    ChemicalEquilibriumStatMech.meanOccupation z <
+      PlanckRadiation.occupation 1 1 (-Real.log z) := by
+  rw [ChemicalEquilibriumStatMech.meanOccupation_eq,
+    BoseEinsteinCondensation.Gas.ground_occupation hz]
+  rw [lt_div_iff₀ (sub_pos.mpr hz.2)]
+  have h := hz.1
+  have hs : 0 < z ^ 2 := by chemlib_pos
+  nlinarith
+
+/-- Identifying the one-dimensional cube with the chain preserves grand potential per site. -/
+@[chemlib_simp] theorem chain_grand (v : Potential) {β : ℝ} (hβ : 0 < β) (μ : ℝ) :
+    (chain v).ω β μ = v.grand hβ μ := by
+  rw [Model.ω, chain_pressure v hβ, Potential.grand]
+
+/-- Grand activity at a molecular chemical potential. -/
+def fugacityArgument (μ : Quantity Energy) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (μ / molecularThermalEnergyQuantity k t)
+
+/-- Coherent readings preserve the fugacity, including near Bose saturation. -/
+@[chemlib_simp] theorem fugacity_reading (u : UnitScale) (μ : Quantity Energy)
+    (k : BoltzmannConstant) (t : PositiveTemperature) :
+    Real.exp (toUnits u (fugacityArgument μ k t)) = Real.exp (μ.value / (k.kB * t.T)) := by
+  rw [fugacityArgument, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
+  rfl
+
+end Chemlib.StatisticalMechanics.GrandCanonical
+
+end

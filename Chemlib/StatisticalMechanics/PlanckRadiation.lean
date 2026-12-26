@@ -408,3 +408,51 @@ theorem wienFrequency_max (p : PlanckConstant) (k : BoltzmannConstant) (t : Posi
 end
 
 end Chemlib.StatisticalMechanics.PlanckRadiation
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.PlanckRadiation
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- A single electromagnetic mode without zero-point energy. -/
+structure PhotonMode where
+  /-- Planck constant. -/
+  h : ℝ
+  /-- Frequency. -/
+  ν : ℝ
+  /-- Inverse thermal energy. -/
+  β : ℝ
+  h_pos : 0 < h
+  ν_pos : 0 < ν
+  β_pos : 0 < β
+
+/-- Photon number fluctuations in one polarization. -/
+instance : CanonicalEnsemble PhotonMode where
+  invTemp m := m.β
+  partitionZ m := partition m.β m.h m.ν
+  meanEnergy m := m.h * m.ν * occupation m.β m.h m.ν
+  energyVariance m := (m.h * m.ν) ^ 2 * occupation m.β m.h m.ν * (1 + occupation m.β m.h m.ν)
+  freeEnergy m := -(1 / m.β) * Real.log (partition m.β m.h m.ν)
+  heatCapacity m := (m.β * m.h * m.ν) ^ 2 * occupation m.β m.h m.ν *
+    (1 + occupation m.β m.h m.ν)
+  partitionZ_pos m := by
+    rw [partition_eq m.β_pos m.h_pos m.ν_pos]
+    exact inv_pos.mpr (sub_pos.mpr (Real.exp_lt_one_iff.mpr
+      (neg_lt_zero.mpr (mul_pos (mul_pos m.β_pos m.h_pos) m.ν_pos))))
+  energyVariance_nonneg m := by
+    have h := occupation_pos m.β_pos m.h_pos m.ν_pos
+    chemlib_pos
+  heatCapacity_eq _ := by ring
+  freeEnergy_eq _ := rfl
+
+/-- Mean photon energy in terms of the dimensionless Planck argument. -/
+@[chemlib_simp] theorem PhotonMode.mean (m : PhotonMode) :
+    CanonicalEnsemble.meanEnergy m = m.h * m.ν / (Real.exp (m.β * m.h * m.ν) - 1) := by
+  change m.h * m.ν * occupation m.β m.h m.ν = _
+  rw [occupation_eq m.β_pos m.h_pos m.ν_pos, mul_one_div]
+
+end Chemlib.StatisticalMechanics.PlanckRadiation
+
+end

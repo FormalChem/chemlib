@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Chemlib.StatisticalMechanics.IsingPhaseTransition
 public import Mathlib.Data.ZMod.Basic
 
@@ -612,3 +613,55 @@ set_option linter.hashCommand false in
 #lint only docBlame
 
 end Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Finite square with fixed plus boundary. -/
+structure PlusBox (L : ℕ) where
+  /-- Coupling per nearest-neighbor bond. -/
+  J : Quantity Energy
+  /-- Inverse thermal energy. -/
+  β : ℝ
+
+/-- Canonical law on all spin assignments of a finite plus box. -/
+instance {L : ℕ} : CanonicalEnsemble (PlusBox L) :=
+  FinsetEnsemble.ofSpectrum (fun _ => Finset.univ) (fun _ => Finset.univ_nonempty)
+    PlusBox.β (fun m => energy (L := L) m.J.value)
+
+/-- Thermal cost of a contour flip relative to the bath energy. -/
+def flipCost {L : ℕ} (J b : Quantity Energy) (A : Finset (Site L)) (s : SpinConfig L) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨energy J.value s - energy J.value (flip A s)⟩ : Quantity Energy) / b)
+
+/-- Each cut bond releases twice the coupling when the contour is removed. -/
+@[chemlib_simp] theorem flipCost_value {L : ℕ} (J b : Quantity Energy) {A : Finset (Site L)}
+    {s : SpinConfig L} (hs : Occurs A s) :
+    (flipCost J b A s).value = 2 * J.value * (cut A).card / b.value := by
+  unfold flipCost
+  rw [energy_drop _ hs]
+  chemlib_units
+
+/-- The reduced cost is independent of the laboratory energy unit. -/
+@[chemlib_simp] theorem flipCost_reading {L : ℕ} (u : UnitScale) (J b : Quantity Energy)
+    {A : Finset (Site L)} {s : SpinConfig L} (hs : Occurs A s) :
+    toUnits u (flipCost J b A s) = 2 * (toUnits u J / toUnits u b) * (cut A).card := by
+  rw [flipCost, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant,
+    dimensionless_ratio_unit_invariant]
+  change (energy J.value s - energy J.value (flip A s)) / b.value = _
+  rw [energy_drop _ hs]
+  ring
+
+
+/-- The canonical normalization agrees with the weights used in the contour argument. -/
+@[chemlib_simp] theorem PlusBox.mass {L : ℕ} (m : PlusBox L) :
+    (∑ s : SpinConfig L, weight m.β m.J.value s / CanonicalEnsemble.partitionZ m) = 1 :=
+  FinsetEnsemble.weight_sum Finset.univ_nonempty m.β (energy (L := L) m.J.value)
+
+end Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls
+
+end

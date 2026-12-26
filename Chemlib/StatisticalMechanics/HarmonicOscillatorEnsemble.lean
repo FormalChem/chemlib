@@ -251,3 +251,55 @@ open Chemlib.Foundations.Premises
   rw [modeEnergyQuantity e he hβ, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- An oscillator with the ground level chosen as the energy reference. -/
+structure ExcitationMode where
+  /-- Level spacing. -/
+  gap : ℝ
+  /-- Inverse thermal energy. -/
+  β : ℝ
+  gap_pos : 0 < gap
+  β_pos : 0 < β
+
+/-- The geometric distribution of excitation counts gives the energy fluctuations. -/
+instance : CanonicalEnsemble ExcitationMode where
+  invTemp m := m.β
+  partitionZ m := excitationPartition (m.β * m.gap)
+  meanEnergy m := m.gap * meanOccupation (m.β * m.gap)
+  energyVariance m :=
+    m.gap ^ 2 * Real.exp (m.β * m.gap) / (Real.exp (m.β * m.gap) - 1) ^ 2
+  freeEnergy m := -(1 / m.β) * Real.log (excitationPartition (m.β * m.gap))
+  heatCapacity m := singleModeHeatCapacity (m.β * m.gap)
+  partitionZ_pos m := excitationPartition_pos (mul_pos m.β_pos m.gap_pos)
+  energyVariance_nonneg _ := by chemlib_pos
+  heatCapacity_eq _ := by unfold singleModeHeatCapacity; ring
+  freeEnergy_eq _ := rfl
+
+/-- Excitation energy has the Bose occupation factor. -/
+@[chemlib_simp] theorem ExcitationMode.mean (m : ExcitationMode) :
+    CanonicalEnsemble.meanEnergy m = m.gap / (Real.exp (m.β * m.gap) - 1) := by
+  change m.gap * meanOccupation (m.β * m.gap) = _
+  rw [meanOccupation_eq (mul_pos m.β_pos m.gap_pos), mul_one_div]
+
+/-- Level spacing relative to the energy of the bath. -/
+def modeArgument (e : Quantity Energy) (k : BoltzmannConstant) (t : PositiveTemperature) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (e / molecularThermalEnergyQuantity k t)
+
+/-- A coherent change of energy unit preserves the argument of the oscillator sum. -/
+@[chemlib_simp] theorem modeArgument_reading (u : UnitScale) (e : Quantity Energy)
+    (k : BoltzmannConstant) (t : PositiveTemperature) :
+    toUnits u (modeArgument e k t) = e.value / (k.kB * t.T) := by
+  rw [modeArgument, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
+  rfl
+
+end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+
+end
