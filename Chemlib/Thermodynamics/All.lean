@@ -22,6 +22,7 @@ public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.EquationOfStateQuantity
 public import Chemlib.Thermodynamics.ExcessGibbsPhaseEq
 public import Chemlib.Thermodynamics.FirstLawCycle
+public import Chemlib.Thermodynamics.GibbsConvexHull
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Chemlib.Thermodynamics.GibbsHelmholtz
 public import Chemlib.Thermodynamics.GibbsPhaseRule

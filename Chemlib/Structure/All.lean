@@ -22,6 +22,7 @@ public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.Structure.PolyaEnumeration
 public import Chemlib.Structure.SachsTheorem
 public import Chemlib.Structure.SachsTheoremCore
+public import Chemlib.Structure.StructureClass
 public import Chemlib.Structure.TetrahedralChirality
 public import Chemlib.Structure.WienerIndex
 
