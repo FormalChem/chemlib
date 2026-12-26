@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.SensitivityControl
+public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.Kinetics.AutocatalysisQuantity
 public import Chemlib.Kinetics.ActivationVolume
@@ -255,3 +258,43 @@ the same time, including the unit conversion. -/
 end Chemlib.Kinetics.DimensionalKinetics
 
 end
+
+namespace Chemlib.Kinetics.DimensionalKinetics
+
+/-- Two parallel forward channels with a common return channel. -/
+def parallelMatrix : Matrix (Fin 2) (Fin 3) ℚ :=
+  !![-1, -1, 1;
+     1, 1, -1]
+
+/-- A strictly positive conserved weighting of the parallel coordinates. -/
+theorem parallel_conserved_weights :
+    ∃ w : Fin 2 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 3,
+      ∑ i, w i * parallelMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every parallel channel. -/
+theorem parallel_steady_flux :
+    ∃ v : Fin 3 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 2,
+      ∑ j, parallelMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.Kinetics.DimensionalKinetics
+
+namespace Chemlib.Kinetics.DimensionalKinetics
+
+open Chemlib.Foundations.Units Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+
+/-- Positive site turnover defines a positive equivalent first-order half-life. -/
+theorem turnover_halfLife_pos (r : Quantity (base .amount - base .time))
+    (n : Quantity (base .amount)) (hr : 0 < r.value) (hn : 0 < n.value) :
+    0 < (firstOrderHalfLife (turnoverFrequency r n)).value :=
+  firstOrderHalfLife_pos _ (turnoverFrequency_pos r n hr hn)
+
+/-- Apportioning a measured rate by its flux control coefficients recovers
+the original reading, including when individual controls are negative. -/
+theorem control_total {ι μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype μ] [DecidableEq μ]
+    (m : SensitivityControl.ModelAssumptions ι μ) (k : ι) (q : Quantity ReactionRate) :
+    ∑ i, SensitivityControl.fluxControl m k i * q.value = q.value := by
+  rw [← Finset.sum_mul, SensitivityControl.flux_control_summation, one_mul]
+
+end Chemlib.Kinetics.DimensionalKinetics

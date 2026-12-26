@@ -1,4 +1,5 @@
 module
+public import Chemlib.Dynamics.PicardPositiveFlow
 
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
 public import Chemlib.Kinetics.MassActionJacobian
@@ -315,3 +316,29 @@ end
 
 set_option linter.hashCommand false in
 #lint only docBlame
+
+namespace Chemlib.Kinetics.DeficiencyZeroExistence
+
+open Chemlib.Dynamics ReactionNetworkSystem
+
+/-- A positive conserved pool gives a global absolutely continuous trajectory
+with the same pool value at all nonnegative times. -/
+theorem conservative_solution {M S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem M S] (m : M) {x₀ w : S → ℝ}
+    (h₀ : ∀ i, 0 ≤ x₀ i) (hw : ∀ i, 0 < w i)
+    (hc : ∀ r, ∑ i, w i * (toNetwork m).rxnVec r i = 0) :
+    ∃ x, IsCaratheodoryForwardSolution (fun _ => netFlux m) x₀ x ∧
+      ∀ t ≥ 0, (∀ i, 0 ≤ x t i) ∧ ∑ i, w i * x t i = ∑ i, w i * x₀ i := by
+  obtain ⟨x, hx, hm⟩ := PicardPositiveFlow.system_global m h₀ hw hc
+  exact ⟨x, IsGlobalForwardSolution.massAction_caratheodory hx, hm⟩
+
+/-- The deficiency-zero equilibrium remains stationary with real exponents. -/
+theorem real_stationary {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)
+    {k : Rates R} (hk : PosRates k) (hd : N.deficiency = 0) (hw : N.IsWeaklyReversible)
+    {x₀ : S → ℝ} (hx : IsPos x₀) :
+    ∃ x, N.PosCompatClass x₀ x ∧ N.toRealNetwork.massActionVFR k x = 0 := by
+  obtain ⟨x, ⟨hc, he, _⟩, _⟩ := ReactionNetwork.deficiency_zero_theorem N hk hd hw x₀ hx
+  exact ⟨x, hc, by rw [ReactionNetwork.massActionVFR_eq_massActionVF, he.2]⟩
+
+end Chemlib.Kinetics.DeficiencyZeroExistence

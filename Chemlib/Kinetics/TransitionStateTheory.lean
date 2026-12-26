@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.CRNTactics
+public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.CollisionTheory
@@ -378,4 +380,54 @@ theorem eyring_cycle_logRatio {M S J : Type*} [Fintype S] [Fintype J]
   · rw [smul_dotProduct, hz, smul_zero]
 
 end
+end Chemlib.Kinetics.TransitionStateTheory
+
+namespace Chemlib.Kinetics.TransitionStateTheory
+
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- Canonical crossing data with nonzero transmission. -/
+abbrev Transmitting := {m : ModelAssumptions // 0 < m.trans}
+
+/-- Freeze the attempt frequency and Gibbs barrier at the reference temperature.
+Positive transmission excludes a vanishing prefactor. -/
+noncomputable instance crossingLaw :
+    ActivatedRateLaw Transmitting where
+  prefactor p := p.val.trans * p.val.kB / p.val.planck * p.val.T
+  barrier p := activationGibbs p.val.R p.val.T p.val.qSurface p.val.qReactant
+  prefactor_pos p :=
+    mul_pos (div_pos (mul_pos p.property p.val.kB_pos) p.val.planck_pos) p.val.T_pos
+  rate p rt := p.val.trans * p.val.kB / p.val.planck * p.val.T *
+    Real.exp (-(activationGibbs p.val.R p.val.T p.val.qSurface p.val.qReactant / rt))
+  rate_eq _ _ _ := by rw [neg_div]
+
+/-- The activated crossing law gives positive canonical flux at positive transmission. -/
+theorem surfaceRate_pos_of_trans (m : ModelAssumptions) (ht : 0 < m.trans) :
+    0 < surfaceRate m.trans m.kB m.T m.mass m.planck m.surface m.reactant := by
+  rw [surfaceRate_eq_eyring]
+  let p : Transmitting := ⟨m, ht⟩
+  exact show 0 < crossingLaw.rate p (m.R * m.T) from rate_pos p (mul_pos m.R_pos m.T_pos)
+
+end Chemlib.Kinetics.TransitionStateTheory
+
+namespace Chemlib.Kinetics.TransitionStateTheory
+
+/-- Reactant, activated complex and product with recrossing. -/
+def crossingMatrix : Matrix (Fin 3) (Fin 4) ℚ :=
+  !![-1, 1, 0, 0;
+     1, -1, -1, 1;
+     0, 0, 1, -1]
+
+/-- A strictly positive conserved weighting of the crossing coordinates. -/
+theorem crossing_conserved_weights :
+    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 4,
+      ∑ i, w i * crossingMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every crossing channel. -/
+theorem crossing_steady_flux :
+    ∃ v : Fin 4 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
+      ∑ j, crossingMatrix i j * v j = 0 := by
+  chemlib_crn
+
 end Chemlib.Kinetics.TransitionStateTheory

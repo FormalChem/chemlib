@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.DimensionalChemistry
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Logic.Function.Iterate
@@ -112,3 +113,17 @@ theorem energy_eq_of_periodic (hx : x ∈ invariantSet m) (ht : 0 < t)
 end DynamicalFlowSystem
 
 end Chemlib.Dynamics
+
+namespace Chemlib.Dynamics.DynamicalFlowSystem
+
+open Chemlib.Foundations.Units
+
+/-- A physical sampling interval gives an energy bound at every sample. -/
+theorem sampled_energy_le {M X : Type*} [DynamicalFlowSystem M X] (m : M)
+    {x : X} (hx : x ∈ invariantSet m) (dt : Quantity (base .time))
+    (ht : 0 ≤ dt.value) (n : ℕ) :
+    energy m ((flow m dt.value)^[n] x) ≤ energy m x := by
+  rw [flow_iterate m hx ht]
+  exact energy_le_initial m hx (mul_nonneg (Nat.cast_nonneg n) ht)
+
+end Chemlib.Dynamics.DynamicalFlowSystem

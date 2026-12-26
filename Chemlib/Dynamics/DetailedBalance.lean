@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReversibleClass
+public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.DirectedMatrixTree
@@ -602,5 +604,40 @@ theorem stationary_unique_of_irreducible {α : Type*} [Fintype α] [Nonempty α]
   intro i j
   obtain ⟨p, hp⟩ := hi i j
   exact hp.reaches
+
+end Chemlib.Dynamics.DetailedBalance
+
+namespace Chemlib.Dynamics.DetailedBalance
+
+/-- Three reversible edges on a triangle, oriented cyclically. -/
+def triangleMatrix : Matrix (Fin 3) (Fin 6) ℚ :=
+  !![-1, 1, 0, 0, 1, -1;
+     1, -1, -1, 1, 0, 0;
+     0, 0, 1, -1, -1, 1]
+
+/-- A strictly positive conserved weighting of the triangle coordinates. -/
+theorem triangle_conserved_weights :
+    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 6,
+      ∑ i, w i * triangleMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every triangle channel. -/
+theorem triangle_steady_flux :
+    ∃ v : Fin 6 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
+      ∑ j, triangleMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.Dynamics.DetailedBalance
+
+namespace Chemlib.Dynamics.DetailedBalance
+
+open Chemlib.Kinetics ReversibleInterface
+
+/-- A reversible edge in detailed balance contributes no entropy production. -/
+theorem edge_dissipation_zero {M X : Type*} [ReversibleInterface M X]
+    (m : M) (x : X) (hx : x ∈ domain m) (h : fwd m x = rev m x) :
+    netFlux m x * affinity m x = 0 :=
+  (dissipation_eq_zero_iff m x hx).mpr
+    ((netFlux_eq_zero_iff m x hx).mp (sub_eq_zero.mpr h))
 
 end Chemlib.Dynamics.DetailedBalance

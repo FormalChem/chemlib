@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.StoichiometricSystemClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.StoichTactics
@@ -202,5 +203,25 @@ theorem weightedAmount_reachable (hy : IsLeftKernel N y) (h : Reachable N m n)
   rw [weightedMass_reachable hy h]
 
 end
+
+end Chemlib.Composition.PlaceInvariants
+
+namespace Chemlib.Composition.PlaceInvariants
+
+open Chemlib.Foundations PetriNet
+
+/-- Real firing extents act through the signed Petri incidence matrix. -/
+noncomputable instance firingSystem {P T : Type*} [Fintype P] [Fintype T] :
+    StoichiometricSystem (Net P T) P T where
+  ν := incidence
+  change N := (Stoichiometry.castReal (incidence N)).mulVec
+  balance _ _ := rfl
+
+/-- A real place invariant survives a continuous firing step. -/
+theorem pool_step {P T : Type*} [Fintype P] [Fintype T] (N : Net P T)
+    {w : P → ℝ} (hw : w ∈ Stoichiometry.conservationSubspace
+      (Stoichiometry.castReal (incidence N))) (x : P → ℝ) (v : T → ℝ) :
+    dotProduct w (x + StoichiometricSystem.change N v) = dotProduct w x := by
+  rw [dotProduct_add, StoichiometricSystem.conserved N hw, add_zero]
 
 end Chemlib.Composition.PlaceInvariants

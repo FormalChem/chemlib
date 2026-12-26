@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.SobolevWeakPDE
+public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.Dynamics.NeumannPoincare
 public import Chemlib.Dynamics.ReactionDiffusionPDE
@@ -688,5 +690,58 @@ theorem relaxationRate_value (L : Quantity Length) (D : Quantity Diffusivity) :
     (relaxationRate L D).value = D.value * (π / L.value) ^ 2 := by
   rw [sq]
   rfl
+
+end Chemlib.Dynamics.NeumannPoincareRD
+
+namespace Chemlib.Dynamics.NeumannPoincareRD
+
+/-- Three reflecting cells with rightward channels followed by leftward channels. -/
+def reflectingMatrix : Matrix (Fin 3) (Fin 4) ℚ :=
+  !![-1, 0, 1, 0;
+     1, -1, -1, 1;
+     0, 1, 0, -1]
+
+/-- A strictly positive conserved weighting of the reflecting coordinates. -/
+theorem reflecting_conserved_weights :
+    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 4,
+      ∑ i, w i * reflectingMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every reflecting channel. -/
+theorem reflecting_steady_flux :
+    ∃ v : Fin 4 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
+      ∑ j, reflectingMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.Dynamics.NeumannPoincareRD
+
+namespace Chemlib.Dynamics.NeumannPoincareRD
+
+open Chemlib.Foundations Chemlib.Foundations.Units SobolevWeakPDE MeasureTheory
+open Chemlib.Foundations.DimensionalChemistry
+
+/-- Each species determines a scalar diffusion channel with its own diffusivity. -/
+noncomputable instance speciesDiffusion {Ω S : Type*} [MeasureSpace Ω] :
+    LinearTransportLaw (ForwardMultiFlow Ω S × S) where
+  L p := p.1.D p.2
+  J p x := p.1.D p.2 * x
+  nonneg p := p.1.nonneg p.2
+  linear _ _ := rfl
+
+/-- A species diffusivity also gives a passive weak response for any nonnegative sink. -/
+theorem species_weak_power {Ω S : Type*} [MeasureSpace Ω] (q : ForwardMultiFlow Ω S)
+    (i : S) {d : ℕ} (u : SobolevH1 d) {k : ℝ} (hk : 0 ≤ k) :
+    0 ≤ rdBilin (LinearTransportLaw.L (q, i)) k u u :=
+  weak_power_nonneg (⟨q.D i, k⟩ : WeakCoefficients d) (q.nonneg i) hk u
+
+/-- The first positive Neumann rate times the diffusion time equals π squared. -/
+theorem rate_mul_time (L : Quantity Length) (D : Quantity Diffusivity)
+    (hl : 0 < L.value) (hd : 0 < D.value) :
+    (relaxationRate L D).value * (ReactionDiffusionPDE.relaxationTime L D).value =
+      Real.pi ^ 2 := by
+  rw [relaxationRate_value]
+  unfold ReactionDiffusionPDE.relaxationTime
+  change _ * (L.value * L.value / D.value) = _
+  field_simp
 
 end Chemlib.Dynamics.NeumannPoincareRD

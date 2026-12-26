@@ -175,3 +175,17 @@ end
 
 end
 end Chemlib.Composition.SymmetricMonoidalNetworks
+
+namespace Chemlib.Composition.SymmetricMonoidalNetworks
+
+open Chemlib.Foundations StoichiometricSystem
+
+/-- A change of transition coordinates preserves the response at each input port. -/
+theorem input_change_relabel {X Y : Type} (N : Cospan X Y) {M R T : Type*}
+    [Fintype R] [Fintype T] [StoichiometricSystem M N.Place R]
+    (m : M) (e : T ≃ R) (v : R → ℝ) (x : X) :
+    (Stoichiometry.castReal ((ν m).submatrix id e)).mulVec (v ∘ e) (N.input x) =
+      change m v (N.input x) :=
+  congrFun (change_relabel m e v) _
+
+end Chemlib.Composition.SymmetricMonoidalNetworks

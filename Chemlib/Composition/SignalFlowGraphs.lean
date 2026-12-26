@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.StoichiometricSystemClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.StoichTactics
@@ -341,5 +342,17 @@ theorem integratedSignal_rewrite {f g : SFG ℝ m n} (h : SFG.Rewrite f g)
 end
 
 end
+
+end Chemlib.Composition.SignalFlowGraphs
+
+namespace Chemlib.Composition.SignalFlowGraphs
+
+open Chemlib.Foundations StoichiometricSystem
+
+/-- The graph of a stoichiometric matrix realizes the corresponding change signal. -/
+theorem balance_signal {M : Type*} {n r : ℕ} [StoichiometricSystem M (Fin n) (Fin r)]
+    (m : M) (v : Signal ℝ r) :
+    (v, change m v) ∈ ofMatrix (Stoichiometry.castReal (ν m)) := by
+  exact (mem_ofMatrix _ _ _).mpr (balance m v)
 
 end Chemlib.Composition.SignalFlowGraphs

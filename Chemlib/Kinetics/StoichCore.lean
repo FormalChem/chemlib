@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.DimensionalKinetics
+public import Chemlib.Kinetics.DeficiencyZeroExistence
 
 public import Chemlib.Kinetics.MassAction
 public import Chemlib.Thermodynamics.OpenThermodynamics
@@ -243,4 +245,29 @@ open Units
       (f.value - b.value) * dt.value := rfl
 
 end
+end Chemlib.Kinetics.StoichCore
+
+namespace Chemlib.Kinetics.StoichCore
+
+open Chemlib.Foundations.Units
+
+/-- A positive conserved pool stays constant up to the half-life of any
+positive reference frequency along a global mass-action trajectory. -/
+theorem pool_at_halfLife {M S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem M S] (m : M) {x₀ w : S → ℝ}
+    (h₀ : ∀ i, 0 ≤ x₀ i) (hw : ∀ i, 0 < w i)
+    (hc : ∀ r, ∑ i, w i * (ReactionNetworkSystem.toNetwork m).rxnVec r i = 0)
+    (k : Quantity Frequency) (hk : 0 < k.value) :
+    ∃ x, Dynamics.IsCaratheodoryForwardSolution (fun _ => ReactionNetworkSystem.netFlux m) x₀ x ∧
+      ∑ i, w i * x (DimensionalKinetics.firstOrderHalfLife k).value i = ∑ i, w i * x₀ i := by
+  obtain ⟨x, hx, hp⟩ := DeficiencyZeroExistence.conservative_solution m h₀ hw hc
+  exact ⟨x, hx, (hp _ (DimensionalKinetics.firstOrderHalfLife_pos k hk).le).2⟩
+
+/-- Local detailed balance certifies nonnegative electrical dissipation
+in dimensionless affinity coordinates. -/
+theorem bv_passive (m : ReversibleInterface.ButlerVolmer) (η : ℝ) :
+    0 ≤ Chemlib.Electrochemistry.bvCurrent m.i₀ m.α m.f η * (m.f * η) := by
+  rw [← ReversibleInterface.bv_netFlux m η]
+  exact ReversibleInterface.dissipation_nonneg m η (Set.mem_univ η)
+
 end Chemlib.Kinetics.StoichCore

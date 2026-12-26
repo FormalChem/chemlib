@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
+public import Chemlib.Meta.CRNTactics
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -208,3 +210,39 @@ theorem channelQuotient_pos (c : S → Quantity Concentration) (c₀ : Quantity 
 end ReactionNetwork
 end
 end Chemlib.Kinetics
+
+namespace Chemlib.Kinetics.MassAction
+
+/-- Reversible dimerization, 2A ⇌ A₂. -/
+def dimerMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
+  !![-2, 2;
+     1, -1]
+
+/-- A strictly positive conserved weighting of the dimer coordinates. -/
+theorem dimer_conserved_weights :
+    ∃ w : Fin 2 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 2,
+      ∑ i, w i * dimerMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every dimer channel. -/
+theorem dimer_steady_flux :
+    ∃ v : Fin 2 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 2,
+      ∑ j, dimerMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.Kinetics.MassAction
+
+namespace Chemlib.Kinetics.ReactionNetworkSystem
+
+/-- The class balance is the concrete mass-action velocity, including at the boundary. -/
+theorem netFlux_eq_massActionVF {M S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem M S] (m : M) (x : S → ℝ) :
+    netFlux m x = (toNetwork m).massActionVF (rateConst m) x := rfl
+
+/-- A balanced model supplies a positive equilibrium of the concrete network. -/
+theorem equilibrium_of_balance {M S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem M S] (m : M) {x : S → ℝ} (h : IsComplexBalanced m x) :
+    (toNetwork m).IsPosEquilibrium (rateConst m) x :=
+  ⟨h.1, (netFlux_eq_massActionVF m x).symm.trans (steady_of_complexBalanced m h)⟩
+
+end Chemlib.Kinetics.ReactionNetworkSystem

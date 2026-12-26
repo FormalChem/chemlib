@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.LaSalle
 
 public import Chemlib.Dynamics.PositiveInvariance
 public import Chemlib.Kinetics.ReactionNetworkClass
@@ -387,3 +388,16 @@ end Semiflow
 end Chemlib.Dynamics.PicardPositiveFlow
 
 end
+
+namespace Chemlib.Dynamics.PicardPositiveFlow
+
+open DynamicalFlowSystem
+
+/-- Energy trapping on a sampled positive orbit, with no backward continuation needed. -/
+theorem sampled_sublevel {M X : Type*} [DynamicalFlowSystem M X] (m : M)
+    {x : X} (hx : x ∈ invariantSet m) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
+    (flow m t)^[n] x ∈ invariantSet m ∩ {y | energy m y ≤ energy m x} := by
+  rw [flow_iterate m hx ht]
+  exact LaSalle.orbit_sublevel m hx (mul_nonneg (Nat.cast_nonneg n) ht)
+
+end Chemlib.Dynamics.PicardPositiveFlow

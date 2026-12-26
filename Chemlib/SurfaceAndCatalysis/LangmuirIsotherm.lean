@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.CRNTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
@@ -508,5 +509,47 @@ theorem coverage_in_units_pos (u : UnitScale) (K : Quantity InversePressure)
   apply coverage_pos <;> chemlib_pos
 
 end
+
+end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+
+namespace Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- Langmuir response extended by zero outside the positive pressure range. -/
+noncomputable instance siteLaw : AdsorptionIsotherm ModelAssumptions :=
+  AdsorptionIsotherm.ofPositivePressure (fun m => coverage (langmuirK m.ka m.kd))
+    (fun m _ hp => (coverage_pos (div_pos m.ka_pos m.kd_pos) hp).le)
+    (fun m _ hp => (coverage_lt_one (div_pos m.ka_pos m.kd_pos) hp).le)
+    (fun m => (coverage_strictMonoOn (div_pos m.ka_pos m.kd_pos)).monotoneOn)
+
+/-- At the reference pressure the remaining site fraction lies in the unit interval. -/
+theorem reference_vacancy (m : ModelAssumptions) :
+    1 - coverage (langmuirK m.ka m.kd) m.p ∈ Set.Icc (0 : ℝ) 1 := by
+  have h : 1 - siteLaw.coverage m m.p ∈ Set.Icc (0 : ℝ) 1 :=
+    vacancy_mem_Icc m m.p_pos.le
+  change 1 - extendZeroPressure (coverage (langmuirK m.ka m.kd)) m.p ∈ _ at h
+  rwa [extendZeroPressure_of_pos _ m.p_pos] at h
+
+end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+
+namespace Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+
+/-- Adsorption and desorption in vacant and occupied site coordinates. -/
+def siteMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
+  !![-1, 1;
+     1, -1]
+
+/-- A strictly positive conserved weighting of the site coordinates. -/
+theorem site_conserved_weights :
+    ∃ w : Fin 2 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 2,
+      ∑ i, w i * siteMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every site channel. -/
+theorem site_steady_flux :
+    ∃ v : Fin 2 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 2,
+      ∑ j, siteMatrix i j * v j = 0 := by
+  chemlib_crn
 
 end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm

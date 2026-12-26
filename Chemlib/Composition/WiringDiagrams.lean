@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.StoichTactics
@@ -420,5 +421,18 @@ def routedAmount {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs}
   rw [routedAmount, toUnits_cast, toUnits_mul]
 
 end
+
+end Chemlib.Composition.WiringDiagrams
+
+namespace Chemlib.Composition.WiringDiagrams
+
+open Chemlib.Foundations LinearTransportLaw
+
+/-- Two superposed input drops give the sum of their responses at the routed port. -/
+theorem routed_flux_add {I : Type} {M : Type*} [LinearTransportLaw M] {O : Interface}
+    {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs} (r : Route D x y)
+    (m : M) (u v : Fin (D r.box).box.inputs → ℝ) :
+    J m ((u + v) r.input) = J m (u r.input) + J m (v r.input) :=
+  flux_add m _ _
 
 end Chemlib.Composition.WiringDiagrams

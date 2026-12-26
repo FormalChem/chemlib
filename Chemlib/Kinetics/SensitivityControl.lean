@@ -1,4 +1,7 @@
 module
+public import Chemlib.Dynamics.TuringInstability
+public import Chemlib.Meta.CRNTactics
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Kinetics.ActivatedRateInterface
 
@@ -649,5 +652,62 @@ theorem activatedRates_pos {M ι μ : Type*} [ActivatedRateLaw M]
     {rt : ℝ} (ht : 0 < rt) (i : ι) :
     0 < rates (fun x j => rate (m x j) rt) e s i :=
   mul_pos (he i) (rate_pos (m s i) ht)
+
+end Chemlib.Kinetics.SensitivityControl
+
+namespace Chemlib.Kinetics.SensitivityControl
+
+open Chemlib.Foundations
+
+variable {ι μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype μ] [DecidableEq μ]
+
+/-- With enzyme levels fixed, each reaction scales its signed specific rate by abundance. -/
+noncomputable instance enzymeChannel :
+    LinearTransportLaw (ModelAssumptions ι μ × ι) where
+  L p := p.1.e p.2
+  J p x := p.1.e p.2 * x
+  nonneg p := (p.1.enzyme_pos p.2).le
+  linear _ _ := rfl
+
+/-- The reference flux has the sign of the specific rate. -/
+theorem reference_passive (m : ModelAssumptions ι μ) (i : ι) :
+    0 ≤ m.φ m.s i * referenceFlux m i :=
+  show 0 ≤ m.φ m.s i * enzymeChannel.J (m, i) (m.φ m.s i) from
+    LinearTransportLaw.dissipation_nonneg (m, i) _
+
+end Chemlib.Kinetics.SensitivityControl
+
+namespace Chemlib.Kinetics.SensitivityControl
+
+/-- Reversible enzyme binding, E + S ⇌ ES. -/
+def enzymeMatrix : Matrix (Fin 3) (Fin 2) ℚ :=
+  !![-1, 1;
+     -1, 1;
+     1, -1]
+
+/-- A strictly positive conserved weighting of the enzyme coordinates. -/
+theorem enzyme_conserved_weights :
+    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 2,
+      ∑ i, w i * enzymeMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every enzyme channel. -/
+theorem enzyme_steady_flux :
+    ∃ v : Fin 2 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
+      ∑ j, enzymeMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.Kinetics.SensitivityControl
+
+namespace Chemlib.Kinetics.SensitivityControl
+
+open Chemlib.Dynamics
+
+/-- Stability of the homogeneous mode supplies the planar stability hypothesis
+used for local concentration sensitivities. -/
+theorem homogeneous_stability (m : TuringInstability.Model) (h : m.Stable) :
+    LocallyAsymptoticallyStableWithin Set.univ (m.matrix 0).mulVec 0 :=
+  (RelaxationStability.planar_attraction_iff _).mpr
+    ((TuringInstability.Model.homogeneous m).mp h)
 
 end Chemlib.Kinetics.SensitivityControl
