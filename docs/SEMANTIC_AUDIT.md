@@ -177338,7 +177338,10 @@ caveats:
 - Fock, projected-trial and degenerate-perturbation instances require nonempty orbital spaces (Nonempty (Fin n) or Nonempty (Fin m)).
 - Some finite-dimensional instances require nonempty index types; in particular the Fock instance requires Nonempty (Fin n), so the n=0, m>0 case is not inferred automatically.
 - groundEnergy is a certified lower estimate without a general attainment assumption; exact ground-level formulas are proved only for the specific diagonal and two-level models.
-- All 8 prior caveats preserved (some finite-dimensional instances require nonempty index types; groundEnergy is a certified lower estimate without general attainment; Pauli-Zeeman units absorb magnetic moment; rotor/Rabi conventions; Maschke/Laporte hypotheses; Rayleigh-based spectral-line formulas).
+- Rigid rotor has one coordinate per rotational quantum number without magnetic multiplicity; Rabi parameters are in units of reduced Planck action.
+- Irrep decoupling assumes invertible Nat.card G in C (Maschke) and irreducibility; Laporte exclusion is stated for a central involution and invariant bilinear form.
+- The rotor realization uses one coordinate per rotational quantum number and omits magnetic multiplicity.
+- General spectral-line formulas use Rayleigh quotients of domain states; identification with eigenvalue gaps requires the separately supplied eigenstate hypotheses.
 - Three caveats added relative to main, none dropped; migrated adapter HamiltonianInstances/QuantumModelInstances are pure re-exports and all public FQNs remain in the environment (the only two 'missing' names were private lemmas).
 provenance:
   generating_model_family: openai
@@ -182279,7 +182282,10 @@ caveats:
 - Activity models are restricted to binary symmetric Margules, reservoir-reference exponential, fugacity ratio and ideal-gas partial-pressure laws; no general nonideal excess model is claimed.
 - The instances use positive amounts or concentrations and their respective ideal, Margules, reservoir detailed-balance or fugacity-quotient activity laws.
 - The open-reservoir construction is restricted to the kinetic domain recorded by its physical field; no global potential model is inferred outside that domain.
-- 'All 3 prior caveats preserved verbatim and 4 more inherited/added: restricted binary symmetric Margules, reservoir exponential, fugacity ratio and ideal-gas partial-pressure activity laws; positivity/kinetic-domain restrictions; model-specific equilibrium conventions.'
+- Activities are mole-fraction, molality, fugacity-ratio, Henry/Raoult or lattice models under explicit positivity/dilute/interior hypotheses.
+- Binary species indices follow the documented oxidant/reductant, acid/base or solvent/solute conventions; concentrations and molalities are relative to unit standards.
+- Concentrations and molalities in activities are relative to unit standards; the redox, vapor–liquid, buffer and polymer identities inherit their model-specific equilibrium assumptions.
+- The Debye–Hückel instance assumes positive ionic strength and uses the limiting-law single-ion activity coefficient, so concentrated-electrolyte behavior is outside its scope.
 - Content relocated from SolutionMixtureInstances to SolutionMixtures; the adapter is a pure re-export and every old public FQN remains present.
 provenance:
   generating_model_family: openai
