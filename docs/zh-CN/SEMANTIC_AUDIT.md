@@ -96,3 +96,7 @@ Track A 的 25 个条目（15 个新增模块与 10 个既有条目）均对照�
 本版本从 `formalization.yaml` 移除的 10 个适配器目录条目（`CORE-STATMECH-04`、`CORE-ECHEM-03`、`CORE-KIN-17`、`CORE-QUANT-13`、`CORE-THERMO-12`、`CORE-BRIDGE-06`、`CORE-BRIDGE-07`、`CORE-BRIDGE-08`、`CORE-BRIDGE-09`、`CORE-KIN-20`）的声明已并入既有目录条目；其历史记录仍保存在 `3b6a8c73d5c16b8ffac2cf47862ea26b808b390c` 及更早提交的 Git 历史中，不再作为活动台账条目。
 
 全部 **424** 条目录条目在 `ea902b2f543e3d5af183ccfe04a2a6ebbd940c44` 处均为最新：**270** 条 `verified_faithful`、**154** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`。其中 9 条新增条目为 0/9，6 条修改的既有核心条目为 0/6，177 条修改的既有条目为 118/59，155 条仅依赖闭包变化的条目为 99/56，8 条声明清单刷新条目为 1/7，69 条原样保留条目为 52/17。台账覆盖 **9,310** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **9,322** 条已审声明）。
+
+## v0.31.0 审计后锚点刷新（2026-12-27）
+
+受 `Chemlib/ComputationalChemistry/MetropolisMonteCarlo.lean` 或 `Chemlib/QuantumChemistry/MolecularPointGroupL2.lean` 影响的 22 条目录条目在定义重命名与未用势垒假设移除后重新锚定至 `69e355f633bfc618c0ba19f1d2d022823024d0c0`（2026-12-27）；原双盲结论与 caveats 逐字保留，仅将 `V_mol` 标识更新为 `molecularPotential`。其余 402 条仍锚定于 `ea902b2f543e3d5af183ccfe04a2a6ebbd940c44`。

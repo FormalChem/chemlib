@@ -16060,7 +16060,7 @@
       "primary_theorem": "Chemlib.QuantumChemistry.MolecularPointGroupL2.sector_degeneracy",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "molDom is an explicit common domain H2 intersect the maximal multiplication domain of V_mol; no general N-electron self-adjointness or spectral theorem is claimed (docstring states this).",
+        "molDom is an explicit common domain H2 intersect the maximal multiplication domain of molecularPotential; no general N-electron self-adjointness or spectral theorem is claimed (docstring states this).",
         "Slater determinants require the explicit ProductL2 integrability hypothesis for each determinant term.",
         "Stabilizer may be continuous for collinear geometries; PointGroup imposes finiteness only on the chosen subgroup."
       ],
