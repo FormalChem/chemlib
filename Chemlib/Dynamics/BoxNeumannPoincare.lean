@@ -409,3 +409,43 @@ theorem toUnits_decayRate (u : UnitScale) (lengths : Fin d → Quantity Length)
   simp [Dimensionless]
 
 end Chemlib.Dynamics.BoxNeumannPoincare
+
+noncomputable section
+
+namespace Chemlib.Dynamics.BoxNeumannPoincare
+
+open Chemlib.Foundations
+
+/-- A homogeneous diffusing species on a rectangular box. -/
+structure BoxDiffusion (d : ℕ) where
+  /-- Edge lengths. -/
+  lengths : Fin d → ℝ
+  /-- Common diffusivity along all axes. -/
+  D : ℝ
+  positive : ∀ j, 0 < lengths j
+  nonneg : 0 ≤ D
+
+variable {d : ℕ} [NeZero d]
+
+/-- Loss of amplitude in the slowest nonconstant mode. -/
+instance slowMode : LinearTransportLaw (BoxDiffusion d) where
+  L m := m.D * gap m.lengths
+  J m x := m.D * (gap m.lengths * x)
+  nonneg m := mul_nonneg m.nonneg (gap_pos m.positive).le
+  linear _ _ := (mul_assoc _ _ _).symm
+
+/-- The slow mode gives a lower bound on damping of each nonconstant mode. -/
+theorem slowMode_le (m : BoxDiffusion d) {n : Mode d} (hn : n ≠ 0) :
+    LinearTransportLaw.L m ≤ m.D * eigenvalue m.lengths n :=
+  mul_le_mul_of_nonneg_left (gap_le_eigenvalue _ hn) m.nonneg
+
+/-- Strict decay for positive diffusivity. -/
+theorem slowMode_pos (m : BoxDiffusion d) (h : 0 < m.D) :
+    0 < LinearTransportLaw.L m := by
+  change 0 < m.D * gap m.lengths
+  have hg := gap_pos m.positive
+  chemlib_pos
+
+end Chemlib.Dynamics.BoxNeumannPoincare
+
+end

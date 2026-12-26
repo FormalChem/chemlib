@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Dynamics.LogisticGrowth
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Dynamics.Flow
@@ -513,3 +514,29 @@ noncomputable def scalarStep (g : ℝ → ℝ) (x : ℝ)
   chemlib_units
 
 end Chemlib.Dynamics.ScalarFlows
+
+noncomputable section
+
+namespace Chemlib.Dynamics.ScalarFlows
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations
+
+/-- A constant passive sink vanishes at the origin for any step length. -/
+@[chemlib_simp] theorem sink_step_zero {M : Type*} [LinearTransportLaw M] (m : M)
+    (dt : Quantity (base .time)) :
+    scalarStep (fun x => -LinearTransportLaw.J m x) 0 dt = 0 := by
+  apply Quantity.ext
+  simp [scalarStep_value, scalarField, LinearTransportLaw.flux_zero]
+
+/-- For logistic growth a nonzero step detects precisely the two equilibrium levels. -/
+@[chemlib_simp] theorem logistic_step_zero {r K x : ℝ} (hr : r ≠ 0) (hK : K ≠ 0)
+    (dt : Quantity (base .time)) (ht : dt.value ≠ 0) :
+    scalarStep (LogisticGrowth.rhs r K) x dt = 0 ↔ x = 0 ∨ x = K := by
+  rw [Quantity.ext_iff, scalarStep_value, Quantity.zero_value, mul_eq_zero,
+    or_iff_left ht]
+  exact LogisticGrowth.rhs_zero_iff hr hK
+
+end Chemlib.Dynamics.ScalarFlows
+
+end

@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Dynamics.CaratheodoryFlow
+public import Chemlib.Dynamics.NagumoTangency
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -197,3 +200,56 @@ theorem concentration_bound (u : UnitScale) {i : S} (hi : 0 < x 0 i)
     (dimScale_pos u _).le
 
 end Chemlib.Dynamics.PositiveInvariance
+
+noncomputable section
+
+namespace Chemlib.Dynamics.PositiveInvariance
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Kinetics Chemlib.Foundations Set MeasureTheory
+
+/-- A passive removal law cannot drive a depleted coordinate out of the orthant. -/
+@[chemlib_simp] theorem drained_face {M : Type*} [LinearTransportLaw M] (m : M) (v : ℝ) :
+    v - LinearTransportLaw.J m 0 = v := by
+  rw [LinearTransportLaw.flux_zero, sub_zero]
+
+/-- Combining the integral trajectory and the face condition gives an integral lower
+bound on each species and a tangent initial velocity. -/
+theorem integral_and_tangent {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R]
+    {N : ReactionNetwork S C R} {k : Rates R} {x₀ : S → ℝ} {x : ℝ → S → ℝ}
+    (hk : ∀ r, 0 ≤ k r) (hx : IsGlobalForwardSolution (N.massActionVF k) x₀ x)
+    (h₀ : ∀ i, 0 ≤ x 0 i) {T : ℝ} (ht : 0 < T) (i : S) :
+    -x 0 i ≤ (∫ t in (0 : ℝ)..T, N.massActionVF k (x t) i) ∧
+    N.massActionVF k (x 0) i ∈ posTangentConeAt (Ici (0 : ℝ)) (x 0 i) := by
+  constructor
+  · rw [← hx.massAction_caratheodory.equation i 0 T le_rfl ht.le]
+    linarith only [nonneg hk hx h₀ ht.le i]
+  · apply NagumoTangency.solution_velocity_mem_tangent (u := fun t => x t i) ht
+    · exact (hasDerivWithinAt_pi.mp (hx.1.2 0 le_rfl) i).mono Icc_subset_Ici_self
+    · exact fun _ h => nonneg hk hx h₀ h.1 i
+
+/-- Integrated first-order loss for a constant comparison frequency. -/
+def lossExponent
+    (k : Quantity Frequency) (t : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (k * t)
+
+/-- SI value of the integrated first-order loss for a constant comparison frequency. -/
+@[chemlib_simp] theorem lossExponent_value
+    (k : Quantity Frequency) (t : Quantity (base .time)) :
+    (lossExponent k t).value =
+      k.value * t.value := by
+  unfold lossExponent
+  chemlib_units
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_lossExponent (u : UnitScale)
+    (k : Quantity Frequency) (t : Quantity (base .time)) :
+    toUnits u (lossExponent k t) =
+      toUnits u k * toUnits u t := by
+  rw [lossExponent, toUnits_cast, toUnits_mul]
+
+end Chemlib.Dynamics.PositiveInvariance
+
+end

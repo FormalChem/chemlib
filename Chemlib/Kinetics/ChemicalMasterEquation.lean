@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.DeficiencyZeroTheorem
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Factorial.Basic
@@ -188,6 +189,56 @@ theorem stationary_probability {V : ℝ} (hV : 0 < V) (hb : N.IsComplexBalanced 
   intro t n
   rw [N.poisson_stationary hV hb n]
   exact hasDerivAt_const t _
+
+end Chemlib.Kinetics.ReactionNetwork
+
+end
+
+noncomputable section
+
+namespace Chemlib.Kinetics.ReactionNetwork
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Kinetics.ReactionNetworkSystem
+
+variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (m : M)
+
+/-- A positive steady state at deficiency zero yields stationary count weights. -/
+theorem stationary_of_system_steady {b : S → ℝ} (hb : IsPos b)
+    (hd : (toNetwork m).deficiency = 0) (hs : netFlux m b = 0)
+    {V : ℝ} (hV : 0 < V) (n : S → ℕ) :
+    (toNetwork m).master (rateConst m) V (poissonWeight V b) n = 0 :=
+  (toNetwork m).poisson_stationary hV (complexBalanced_of_steady m hb hd hs) n
+
+/-- Expected count for a constant firing propensity. -/
+def firingExposure
+    (a : Quantity Frequency) (dt : Quantity (base .time)) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (a * dt)
+
+/-- SI value of the expected count for a constant firing propensity. -/
+@[chemlib_simp] theorem firingExposure_value
+    (a : Quantity Frequency) (dt : Quantity (base .time)) :
+    (firingExposure a dt).value =
+      a.value * dt.value := by
+  unfold firingExposure
+  chemlib_units
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_firingExposure (u : UnitScale)
+    (a : Quantity Frequency) (dt : Quantity (base .time)) :
+    toUnits u (firingExposure a dt) =
+      toUnits u a * toUnits u dt := by
+  rw [firingExposure, toUnits_cast, toUnits_mul]
+
+/-- An unavailable reactant rules out firing over any frozen-state interval. -/
+@[chemlib_simp] theorem exposure_blocked (V : ℝ) (r : Fin (reactionCount m)) (n : S → ℕ)
+    (h : ¬ (toNetwork m).complexVec ((toNetwork m).source r) ≤ n)
+    (dt : Quantity (base .time)) :
+    firingExposure ⟨(toNetwork m).propensity (rateConst m) V r n⟩ dt = 0 := by
+  apply Quantity.ext
+  rw [firingExposure_value, (toNetwork m).propensity_blocked _ _ _ _ h]
+  exact zero_mul _
 
 end Chemlib.Kinetics.ReactionNetwork
 

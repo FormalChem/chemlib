@@ -1,5 +1,9 @@
 module
 
+public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
+public import Chemlib.Kinetics.MassActionJacobian
+public import Chemlib.Kinetics.PetriCRNComposition
+public import Chemlib.Kinetics.SiphonClosure
 public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
@@ -236,6 +240,74 @@ theorem deficiency_zero_quantity (hk : PosRates k) (hd : N.deficiency = 0)
   obtain ⟨x, hx, hu⟩ := N.deficiency_zero_theorem hk hd hwr _ hc₀
   refine ⟨fun i => ⟨x i⟩, hx, fun c hc => ?_⟩
   exact funext fun i => Quantity.ext (congrFun (hu (fun j => (c j).value) hc) i)
+
+end Chemlib.Kinetics.ReactionNetwork
+
+end
+
+noncomputable section
+
+namespace Chemlib.Kinetics.ReactionNetwork
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Kinetics.ReactionNetworkSystem
+
+variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (m : M)
+
+/-- Each positive compatibility class has a stationary Poisson law whose channel
+fluxes belong to the nonnegative steady cone, with strictly positive deviation cost
+at every other positive concentration. -/
+theorem equilibrium_with_cost (hd : (toNetwork m).deficiency = 0)
+    (hw : (toNetwork m).IsWeaklyReversible) {x : S → ℝ} (hx : IsPos x) :
+    ∃ b, (toNetwork m).PosCompatClass x b ∧
+      massActionFlux m b ∈ (toNetwork m).steadyFluxCone ∧
+      (∀ V > 0, ∀ n, (toNetwork m).master (rateConst m) V (poissonWeight V b) n = 0) ∧
+      ∀ y, IsPos y → y ≠ b → 0 < poissonRate b y := by
+  obtain ⟨b, ⟨hc, he, hb⟩, _⟩ :=
+    (toNetwork m).deficiency_zero_theorem (rateConst_pos m) hd hw x hx
+  have h := complexBalanced_of_steady m he.1 hd he.2
+  exact ⟨b, hc, system_steadyFlux m h,
+    fun _ hv => (stationary_energy_bridge (toNetwork m) hb hx).1 _ hv,
+    fun _ hy hne => poissonRate_pos_of_balance m h hy hne⟩
+
+/-- Excluding all siphons in the possibly depleted set recovers positive balance
+and makes every logarithmic channel sensitivity well defined. -/
+theorem equilibrium_elasticity (hd : (toNetwork m).deficiency = 0)
+    (W : Finset S) (hw : (toNetwork m).greatestSiphon W = ∅)
+    (c : S → Quantity Concentration) (hc : ∀ i, 0 ≤ c i) (hout : ∀ i ∉ W, 0 < c i)
+    (hs : netFlux m (fun i => (c i).value) = 0) :
+    let x := fun i => (c i).value
+    ReactionNetworkSystem.IsComplexBalanced m x ∧
+      ∀ r j, HasDerivAt (fun t : ℝ => Real.log (massActionFlux m
+        (x + (Real.exp t - 1) • (x j • Pi.single j 1)) r))
+        ((toNetwork m).complexVec ((toNetwork m).source r) j : ℝ) 0 := by
+  have hx : IsPos (fun i => (c i).value) := fun i =>
+    (toNetwork m).concentration_persistence W c hc hout (rateConst_pos m) hs i (by simp [hw])
+  exact ⟨complexBalanced_of_steady m hx hd hs, system_elasticity m hx⟩
+
+/-- Molar thermal energy times the Poisson cost per volume gives a free energy density. -/
+def excessEnergyDensity (rt : Quantity MolarEnergy) (b x : S → ℝ) : Quantity Pressure :=
+  Quantity.cast (by dim_eq) (rt * (⟨poissonRate b x⟩ : Quantity Concentration))
+
+omit [DecidableEq S] in
+/-- Free energy density in SI units for concentration coordinates in SI. -/
+@[chemlib_simp] theorem excessEnergyDensity_value (rt : Quantity MolarEnergy) (b x : S → ℝ) :
+    (excessEnergyDensity rt b x).value = rt.value * poissonRate b x := rfl
+
+omit [DecidableEq S] in
+/-- The pressure reading converts the thermal scale and concentration cost together. -/
+@[chemlib_simp] theorem toUnits_excessEnergyDensity (u : UnitScale)
+    (rt : Quantity MolarEnergy) (b x : S → ℝ) :
+    toUnits u (excessEnergyDensity rt b x) =
+      toUnits u rt * toUnits u (⟨poissonRate b x⟩ : Quantity Concentration) := by
+  unfold excessEnergyDensity
+  chemlib_units
+
+/-- The balanced state uniquely minimizes free energy density at positive temperature. -/
+theorem excessEnergyDensity_pos {rt : Quantity MolarEnergy} (ht : 0 < rt.value)
+    {b x : S → ℝ} (hb : ReactionNetworkSystem.IsComplexBalanced m b)
+    (hx : IsPos x) (hne : x ≠ b) : 0 < (excessEnergyDensity rt b x).value :=
+  mul_pos ht (poissonRate_pos_of_balance m hb hx hne)
 
 end Chemlib.Kinetics.ReactionNetwork
 

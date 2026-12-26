@@ -5,6 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.SurfaceAndCatalysis.MetalDispersion
+public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
+public import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
+public import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
+public import Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -179,3 +184,64 @@ end
 end
 
 end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+
+noncomputable section
+
+namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open IsothermClass AdsorptionIsotherm
+
+/-- Number of moles adsorbed at the specified pressure on a surface of known capacity. -/
+def adsorbedAmount {M : Type*} [AdsorptionIsotherm M] (m : M)
+    (p : Quantity Pressure) (n : Quantity (base .amount)) : Quantity (base .amount) :=
+  coverage m p.value • n
+
+/-- Fractional coverage bounds uptake by the site inventory. -/
+theorem adsorbedAmount_bounds {M : Type*} [AdsorptionIsotherm M] (m : M)
+    (p : Quantity Pressure) (n : Quantity (base .amount)) (hp : 0 ≤ p.value) (hn : 0 ≤ n.value) :
+    (adsorbedAmount m p n).value ∈ Set.Icc 0 n.value := by
+  obtain ⟨h₀, h₁⟩ := coverage_mem_Icc_of_pressureQuantity m p hp
+  exact ⟨mul_nonneg h₀ hn, mul_le_of_le_one_left hn h₁⟩
+
+/-- Coherent amount units preserve the fractional loading. -/
+@[chemlib_simp] theorem adsorbedAmount_units {M : Type*} [AdsorptionIsotherm M] (m : M)
+    (u : UnitScale) (p : Quantity Pressure) (n : Quantity (base .amount)) :
+    toUnits u (adsorbedAmount m p n) = coverage m p.value * toUnits u n :=
+  toUnits_smul u _ _
+
+/-- The equilibrium adsorption fraction bounds uptake for a kinetic bath too. -/
+theorem equilibrium_uptake_le {ka kd : ℝ} (ha : 0 ≤ ka) (hd : 0 < kd)
+    (p : Quantity Pressure) (n : Quantity (base .amount)) (hp : 0 ≤ p.value) (hn : 0 ≤ n.value) :
+    (AdsorptionRelaxation.equilibrium ka kd p.value • n).value ≤ n.value :=
+  mul_le_of_le_one_left hn (AdsorptionRelaxation.equilibrium_mem_unitInterval ha hd hp).2
+
+/-- Geometric dispersion stays physical exactly above the critical diameter. -/
+theorem dispersion_limit (v : Quantity Volume) (a : Quantity Area) (d : Quantity (base .length))
+    (hv : 0 < v.value) (ha : 0 < a.value) (hd : 0 < d.value) :
+    MetalDispersion.dispersion v.value a.value d.value ≤ 1 ↔
+      (MetalDispersion.criticalDiameterQ v a).value ≤ d.value := by
+  rw [MetalDispersion.criticalDiameterQ_value, MetalDispersion.dispersion_le_one_iff hv ha hd]
+
+/-- The two-dimensional lattice walk contributes a factor of four. -/
+@[chemlib_simp] theorem planar_hopping (a : Quantity (base .length)) (r : Quantity Frequency) :
+    (SurfaceDiffusion.hopDiffusivity 2 a r).value = a.value ^ 2 * r.value / 4 := by
+  rw [SurfaceDiffusion.hopDiffusivity_value, SurfaceDiffusion.diffusivity_two]
+
+/-- Converting steady production back to turnover recovers the signed frequency. -/
+@[chemlib_simp] theorem recover_turnover (n : Quantity (base .amount)) (r : Quantity Frequency)
+    (dt : Quantity (base .time)) (hn : 0 < n.value) (ht : 0 < dt.value) :
+    (UnicyclicCatalyticCycle.turnoverAmount n r dt / dt / n).value = r.value := by
+  rw [Quantity.div_value, Quantity.div_value, UnicyclicCatalyticCycle.turnoverAmount_value,
+    mul_div_cancel_right₀ _ ht.ne', mul_comm, mul_div_cancel_right₀ _ hn.ne']
+
+/-- The reciprocal of a two-stage redox frequency adds the elementary residence times. -/
+@[chemlib_simp] theorem redox_residence (a b : Quantity Frequency)
+    (ha : 0 < a.value) (hb : 0 < b.value) :
+    (MarsVanKrevelen.turnoverQ a b).value⁻¹ = a.value⁻¹ + b.value⁻¹ := by
+  rw [MarsVanKrevelen.turnoverQ_value]
+  exact (MarsVanKrevelen.rate_resistance_and_bounds ha hb).1
+
+end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+
+end

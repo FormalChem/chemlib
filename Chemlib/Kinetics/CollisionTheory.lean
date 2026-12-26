@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.ArrheniusLaw
@@ -297,3 +298,39 @@ theorem reactiveVolumeRate_le_iff (k : BoltzmannConstant) (t : PositiveTemperatu
 
 end
 end Chemlib.Kinetics.CollisionTheory
+
+noncomputable section
+
+namespace Chemlib.Kinetics.CollisionTheory
+
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- Minimum collisional energy for reaction, including barrierless encounters. -/
+structure Threshold where
+  /-- Energy of the threshold. -/
+  E : ℝ
+  nonneg : 0 ≤ E
+
+/-- The collision tail integral is an activated fraction with unit prefactor. -/
+instance thresholdProbability : ActivatedRateLaw Threshold where
+  prefactor _ := 1
+  barrier m := m.E
+  prefactor_pos _ := one_pos
+  rate m rt := reactionProbability 1 rt m.E
+  rate_eq m rt h := by
+    rw [reactionProbability_eq one_pos h m.nonneg, one_mul, one_mul, neg_div]
+
+/-- The reactive fraction cannot exceed the full collision population. -/
+theorem probability_le_one (m : Threshold) {rt : ℝ} (h : 0 < rt) :
+    reactionProbability 1 rt m.E ≤ 1 :=
+  rate_le_prefactor_of_barrier_nonneg m m.nonneg h
+
+/-- Every finite threshold admits a positive tail at positive thermal energy. -/
+theorem threshold_pos (m : Threshold) {rt : ℝ} (h : 0 < rt) :
+    0 < reactionProbability 1 rt m.E := by
+  rw [reactionProbability_eq one_pos h m.nonneg]
+  chemlib_pos
+
+end Chemlib.Kinetics.CollisionTheory
+
+end

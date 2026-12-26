@@ -187,3 +187,26 @@ theorem IsCaratheodoryForwardSolution.massAction_conservation {k : TimeVaryingRa
   simp only [dotProduct_smul, hc, smul_zero, Finset.sum_const_zero]
 
 end Chemlib.Dynamics
+
+noncomputable section
+
+namespace Chemlib.Dynamics
+
+open Chemlib.Foundations MeasureTheory Set
+
+/-- Stoichiometric conservation for measurable flux trajectories without a classical
+derivative at every time. -/
+theorem IsCaratheodoryForwardSolution.stoich_conservation
+    {M S R : Type*} [Fintype S] [Fintype R] [StoichiometricSystem M S R]
+    (m : M) (v : ℝ → (S → ℝ) → R → ℝ) {x₀ : S → ℝ} {x : ℝ → S → ℝ}
+    (h : IsCaratheodoryForwardSolution (fun t z => StoichiometricSystem.change m (v t z)) x₀ x)
+    {w : S → ℝ} (hw : w ∈ Stoichiometry.conservationSubspace
+      (Stoichiometry.castReal (StoichiometricSystem.ν m))) {t : ℝ} (ht : 0 ≤ t) :
+    dotProduct w (x t) = dotProduct w x₀ := by
+  rw [← h.initial]
+  exact h.conservation w (Filter.Eventually.of_forall fun _ =>
+    StoichiometricSystem.conserved m hw _) ht
+
+end Chemlib.Dynamics
+
+end

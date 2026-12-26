@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.SurfaceAndCatalysis.EleyRideal
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
@@ -285,3 +286,21 @@ theorem vacancy_at_optimum {α : Type*} [AdsorptionIsotherm α] (m : α)
 end
 
 end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+
+noncomputable section
+
+namespace Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+
+/-- At the Langmuir–Hinshelwood optimum the Eley–Rideal pressure order
+remains positive when the two mechanisms share the adsorption constant. -/
+theorem order_separation {k e A B p : ℝ} (hk : 0 < k) (he : 0 < e)
+    (ha : 0 < A) (hb : 0 < B) (hp : 0 < p) :
+    apparentOrder k A B (optimalPressure A B p) p <
+      EleyRideal.apparentOrder (fun x => EleyRideal.rate e A x p) (optimalPressure A B p) := by
+  have hx : 0 < optimalPressure A B p := by unfold optimalPressure; positivity
+  rw [apparentOrder_at_optimalPressure hk ha hb hp, EleyRideal.apparentOrder_pA_eq he ha hx hp]
+  positivity
+
+end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+
+end

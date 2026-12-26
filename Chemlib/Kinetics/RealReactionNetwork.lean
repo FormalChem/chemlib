@@ -187,5 +187,51 @@ end Chemlib.Kinetics
 
 end
 
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations
+
+variable {S C R : Type*} [Fintype R]
+
+/-- Signed complexes act by the integer difference of target and source. -/
+instance signedStoichiometry : StoichiometricSystem (ReactionNetworkZ S C R) S R where
+  ν N i r := N.complexVecZ (N.target r) i - N.complexVecZ (N.source r) i
+  change N v := ∑ r, v r • N.toRealNetwork.rxnVec r
+  balance N v := by
+    funext i
+    rw [Finset.sum_apply]
+    apply Finset.sum_congr rfl
+    intro r _
+    change v r * N.toRealNetwork.rxnVec r i =
+      ((N.complexVecZ (N.target r) i - N.complexVecZ (N.source r) i : ℤ) : ℝ) * v r
+    simp [ReactionNetworkZ.toRealNetwork, ReactionNetworkR.rxnVec, mul_comm]
+
+/-- Channel rate density from the amount converted per unit time. -/
+def volumetricRate
+    (flow : Quantity (base .amount - base .time)) (V : Quantity Volume) :
+    Quantity ReactionRate :=
+  Quantity.cast (by dim_eq) (flow / V)
+
+/-- SI value of the channel rate density from the amount converted per unit time. -/
+@[chemlib_simp] theorem volumetricRate_value
+    (flow : Quantity (base .amount - base .time)) (V : Quantity Volume) :
+    (volumetricRate flow V).value =
+      flow.value / V.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_volumetricRate (u : UnitScale)
+    (flow : Quantity (base .amount - base .time)) (V : Quantity Volume) :
+    toUnits u (volumetricRate flow V) =
+      toUnits u flow / toUnits u V := by
+  unfold volumetricRate
+  chemlib_units
+
+end Chemlib.Kinetics
+
+end
+
 set_option linter.hashCommand false in
 #lint only docBlame

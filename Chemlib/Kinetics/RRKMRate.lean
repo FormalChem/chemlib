@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Kinetics.LindemannTransientBounds
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.LindemannFalloff
@@ -454,3 +455,44 @@ noncomputable def microExposure (M : ModelAssumptions) (E : Quantity Energy)
   rw [toUnits_cast, toUnits_mul]
 
 end Chemlib.Kinetics.RRKMRate
+
+noncomputable section
+
+namespace Chemlib.Kinetics.RRKMRate
+
+open Chemlib.Foundations
+
+/-- Fixed energy channel in a collider bath. -/
+structure CollisionBath where
+  /-- Microcanonical decay frequency. -/
+  k : ℝ
+  /-- Collision coefficient. -/
+  ω : ℝ
+  /-- Collider density. -/
+  density : ℝ
+  reactive : 0 < k
+  collisions : 0 < ω
+  nonneg : 0 ≤ density
+
+/-- At fixed collider density the falloff flux is linear in reactant density. -/
+instance bathLoss : LinearTransportLaw CollisionBath where
+  L b := collisionRate b.k b.ω b.density
+  J b x := collisionRate b.k b.ω b.density * x
+  nonneg b := div_nonneg (mul_nonneg (mul_pos b.reactive b.collisions).le b.nonneg)
+    (add_nonneg (mul_nonneg b.collisions.le b.nonneg) b.reactive.le)
+  linear _ _ := rfl
+
+/-- The transient error of the collision approximation is set by the excited residual. -/
+theorem collision_error (b : CollisionBath) (a e : ℝ → ℝ) (t : ℝ) :
+    let k : LindemannFalloff.RateConstants :=
+      ⟨b.ω, b.ω, b.k, b.collisions, b.collisions, b.reactive⟩
+    |b.k * e t - collisionRate b.k b.ω b.density * a t| =
+      b.k * |LindemannFalloff.residual k b.density a e t| := by
+  dsimp only
+  rw [collisionRate_eq_lindemann b.reactive b.collisions]
+  exact LindemannFalloff.productFlux_error
+    ⟨b.ω, b.ω, b.k, b.collisions, b.collisions, b.reactive⟩ b.density a e t
+
+end Chemlib.Kinetics.RRKMRate
+
+end

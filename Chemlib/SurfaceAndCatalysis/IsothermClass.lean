@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
@@ -216,3 +218,53 @@ theorem LangmuirSite.occupancyOdds_eq (m : LangmuirSite) {p : ℝ} (hp : 0 ≤ p
 end
 
 end Chemlib.SurfaceAndCatalysis.IsothermClass
+
+noncomputable section
+
+namespace Chemlib.SurfaceAndCatalysis.IsothermClass
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations AdsorptionIsotherm
+
+/-- The Langmuir odds respond linearly to pressure, with slope equal to affinity. -/
+instance siteOddsResponse : LinearTransportLaw LangmuirSite where
+  L m := m.K
+  J m p := m.K * p
+  nonneg m := m.K_pos.le
+  linear _ _ := rfl
+
+/-- A pressure increment adds its own contribution to the occupied-to-vacant ratio. -/
+theorem LangmuirSite.odds_add (m : LangmuirSite) {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :
+    occupancyOdds m (p + q) = occupancyOdds m p + occupancyOdds m q := by
+  rw [m.occupancyOdds_eq (add_nonneg hp hq), m.occupancyOdds_eq hp, m.occupancyOdds_eq hq]
+  exact LinearTransportLaw.flux_add m p q
+
+/-- Pressure relative to the half-saturation pressure. -/
+def reducedPressure (p half : Quantity Pressure) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (p / half)
+
+/-- SI value of the pressure relative to the half-saturation pressure. -/
+@[chemlib_simp] theorem reducedPressure_value (p half : Quantity Pressure) :
+    (reducedPressure p half).value =
+      p.value / half.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_reducedPressure (u : UnitScale) (p half : Quantity Pressure) :
+    toUnits u (reducedPressure p half) =
+      toUnits u p / toUnits u half := by
+  rw [reducedPressure, toUnits_cast, toUnits_div]
+
+/-- Pressure normalized at half saturation gives the Langmuir odds in every unit system. -/
+theorem LangmuirSite.odds_units (m : LangmuirSite) (u : UnitScale) (p : Quantity Pressure)
+    (hp : 0 ≤ p.value) :
+    toUnits u p / toUnits u (⟨1 / m.K⟩ : Quantity Pressure) = occupancyOdds m p.value := by
+  rw [dimensionless_ratio_unit_invariant, m.occupancyOdds_eq hp]
+  change p.value / (1 / m.K) = _
+  have hk := m.K_pos
+  have hn : m.K ≠ 0 := by chemlib_pos
+  field_simp
+
+end Chemlib.SurfaceAndCatalysis.IsothermClass
+
+end

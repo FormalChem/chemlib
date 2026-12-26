@@ -5,6 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Kinetics.AutocatalysisQuantity
+public import Chemlib.Kinetics.ActivationVolume
+public import Chemlib.Kinetics.RRKMRate
+public import Chemlib.Kinetics.ParallelReactions
+public import Chemlib.Kinetics.DiffusionControlled
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -188,3 +193,65 @@ end
 end
 
 end Chemlib.Kinetics.DimensionalKinetics
+
+noncomputable section
+
+namespace Chemlib.Kinetics.DimensionalKinetics
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open ActivatedRateClass
+
+/-- Parallel activated pathways have a finite, positive first-order half-life. -/
+theorem parallel_halfLife_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [Nonempty ι]
+    (m : ι → M) {rt : ℝ} (ht : 0 < rt) :
+    0 < (firstOrderHalfLife
+      ⟨ParallelReactions.totalRate (fun i => ActivatedRateLaw.rate (m i) rt)⟩).value :=
+  firstOrderHalfLife_pos _ (ParallelReactions.totalRate_pos fun i =>
+    ActivatedRateClass.rate_pos (m i) ht)
+
+/-- Doubling of the batch ratio and halving under the same linear frequency take
+the same time, including the unit conversion. -/
+@[chemlib_simp] theorem ratio_doubling_time (m : Autocatalysis.ModelAssumptions) :
+    firstOrderHalfLife (Autocatalysis.growthFrequency m) = Autocatalysis.doublingTime m := by
+  apply Quantity.ext
+  exact firstOrderHalfLife_si (Autocatalysis.growthFrequency m)
+    (mul_pos m.rate_pos m.total_pos)
+
+/-- The integrated exposure of a pressure sample at its half-life is log two. -/
+@[chemlib_simp] theorem pressure_half_exposure (m : ActivationVolume.PressureSample) :
+    (ActivationVolume.pressureExposure m.bath m.G ⟨m.p⟩
+      (firstOrderHalfLife ⟨ActivationVolume.rate m.bath m.G m.p⟩)).value = Real.log 2 := by
+  have h : 0 < ActivationVolume.rate m.bath m.G m.p := by
+    rw [← ActivationVolume.sampled_rate m]
+    exact ActivatedRateClass.rate_pos m (mul_pos m.bath.R_pos m.bath.T_pos)
+  rw [ActivationVolume.pressureExposure_value]
+  change ActivationVolume.rate m.bath m.G m.p * (Real.log 2 * 1 /
+    ActivationVolume.rate m.bath m.G m.p) = _
+  rw [mul_one, mul_div_cancel₀ _ h.ne']
+
+/-- No RRKM exposure can accumulate below threshold. -/
+@[chemlib_simp] theorem subthreshold_exposure (m : RRKMRate.ModelAssumptions)
+    (E : Quantity Energy) (h : E.value < m.barrier) (dt : Quantity (base .time)) :
+    RRKMRate.microExposure m E dt = 0 := by
+  apply Quantity.ext
+  rw [RRKMRate.microExposure_value, RRKMRate.rate, RRKMRate.microRate_below h, zero_mul]
+  rfl
+
+/-- The transition-state sum still vanishes exactly at threshold. -/
+@[chemlib_simp] theorem threshold_exposure (m : RRKMRate.ModelAssumptions)
+    (dt : Quantity (base .time)) : RRKMRate.microExposure m ⟨m.barrier⟩ dt = 0 := by
+  apply Quantity.ext
+  rw [RRKMRate.microExposure_value]
+  change RRKMRate.microRate m.ts m.rho m.h m.barrier m.barrier * dt.value = 0
+  rw [RRKMRate.microRate_at_threshold, zero_mul]
+
+/-- In a uniformly mixed volume, a capture flux gives the volumetric removal rate. -/
+@[chemlib_simp] theorem capture_density (r D : ℝ) (c : Quantity Concentration)
+    (hc : 0 < c.value) (g : ℝ → ℝ) (V : Quantity Volume) :
+    (DiffusionControlled.captureFlux ⟨DiffusionControlled.uptakeRate r D c.value g⟩ c / V).value =
+      DiffusionControlled.inwardFlux r D g / V.value := by
+  rw [Quantity.div_value, DiffusionControlled.captureFlux_uptake r D c hc g]
+
+end Chemlib.Kinetics.DimensionalKinetics
+
+end

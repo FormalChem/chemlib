@@ -291,5 +291,44 @@ end Chemlib.Kinetics
 
 end
 
+noncomputable section
+
+namespace Chemlib.Kinetics.ReactionNetwork
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Kinetics.ReactionNetworkSystem
+
+variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (m : M)
+
+/-- A balanced mass-action system gives a nonnegative steady Petri flux. -/
+theorem system_steadyFlux {x : S → ℝ} (h : ReactionNetworkSystem.IsComplexBalanced m x) :
+    massActionFlux m x ∈ (toNetwork m).steadyFluxCone := by
+  refine ⟨fun r => (massActionFlux_pos m h.1 r).le, ?_⟩
+  exact (netFlux_eq_sum m x).symm.trans (steady_of_complexBalanced m h)
+
+/-- Reaction extent recovered from a volumetric rate over a fixed interval. -/
+def firingAmount
+    (v : Quantity ReactionRate) (V : Quantity Volume) (dt : Quantity (base .time)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((v * V) * dt)
+
+/-- SI value of the reaction extent recovered from a volumetric rate over a fixed interval. -/
+@[chemlib_simp] theorem firingAmount_value
+    (v : Quantity ReactionRate) (V : Quantity Volume) (dt : Quantity (base .time)) :
+    (firingAmount v V dt).value =
+      v.value * V.value * dt.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_firingAmount (u : UnitScale)
+    (v : Quantity ReactionRate) (V : Quantity Volume) (dt : Quantity (base .time)) :
+    toUnits u (firingAmount v V dt) =
+      toUnits u v * toUnits u V * toUnits u dt := by
+  unfold firingAmount
+  chemlib_units
+
+end Chemlib.Kinetics.ReactionNetwork
+
+end
+
 set_option linter.hashCommand false in
 #lint only docBlame

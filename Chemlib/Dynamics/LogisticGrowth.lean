@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.ODE.ExistUnique
@@ -450,3 +451,34 @@ noncomputable def growthStep (r K x : ℝ)
   chemlib_units
 
 end Chemlib.Dynamics.LogisticGrowth
+
+noncomputable section
+
+namespace Chemlib.Dynamics.LogisticGrowth
+
+open Chemlib.Foundations
+
+/-- A fixed population with growth proportional to unused capacity. -/
+structure Population where
+  /-- Intrinsic growth rate. -/
+  r : ℝ
+  /-- Current population. -/
+  x : ℝ
+  growth : 0 ≤ r
+  nonneg : 0 ≤ x
+
+/-- At fixed population the normalized capacity deficit drives the growth flux. -/
+instance capacityResponse : LinearTransportLaw Population where
+  L m := m.r * m.x
+  J m s := m.r * m.x * s
+  nonneg m := mul_nonneg m.growth m.nonneg
+  linear _ _ := rfl
+
+/-- Logistic growth points in the direction of the capacity deficit. -/
+theorem deficit_growth_nonneg (m : Population) (K : ℝ) :
+    0 ≤ (1 - m.x / K) * rhs m.r K m.x :=
+  LinearTransportLaw.dissipation_nonneg m _
+
+end Chemlib.Dynamics.LogisticGrowth
+
+end

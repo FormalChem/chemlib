@@ -142,5 +142,23 @@ end Chemlib.Kinetics.ReactionNetwork
 
 end
 
+noncomputable section
+
+namespace Chemlib.Kinetics.ReactionNetwork
+
+open Chemlib.Kinetics.ReactionNetworkSystem
+
+variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (m : M)
+
+/-- Deviations from a complex-balanced reference have strictly positive volume cost. -/
+theorem poissonRate_pos_of_balance {b x : S → ℝ}
+    (hb : ReactionNetworkSystem.IsComplexBalanced m b) (hx : IsPos x) (hne : x ≠ b) :
+    0 < poissonRate b x :=
+  energy_pos_of_complexBalanced m hb hx hne
+
+end Chemlib.Kinetics.ReactionNetwork
+
+end
+
 set_option linter.hashCommand false in
 #lint only docBlame

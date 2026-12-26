@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReactionDiffusionMeasure
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -474,3 +476,40 @@ theorem relaxation_units (u : UnitScale) (L : Quantity Length) (D : Quantity Dif
   rw [relaxationTime, toUnits_cast, toUnits_div, toUnits_mul, sq]
 
 end Chemlib.Dynamics.ReactionDiffusionPDE
+
+noncomputable section
+
+namespace Chemlib.Dynamics.ReactionDiffusionPDE
+
+open Chemlib.Foundations MeasureTheory
+
+/-- One diffusing species selected from a reaction-diffusion solution. -/
+structure SpeciesChannel (Ω S : Type*) [MeasureSpace Ω] where
+  /-- Spatial model. -/
+  flow : MultiFlow Ω S
+  /-- Species label. -/
+  species : S
+
+variable {Ω S : Type*} [MeasureSpace Ω]
+
+/-- Flux in the direction of decreasing concentration. -/
+instance fickResponse : LinearTransportLaw (SpeciesChannel Ω S) where
+  L m := m.flow.D m.species
+  J m g := m.flow.D m.species * g
+  nonneg m := m.flow.nonneg _
+  linear _ _ := rfl
+
+/-- The integrand for species diffusion loss is nonnegative. -/
+theorem diffusion_density_nonneg (m : SpeciesChannel Ω S) (t : ℝ) (x : Ω) :
+    0 ≤ m.flow.D m.species * ‖m.flow.grad m.species t x‖ ^ 2 := by
+  have h := m.flow.nonneg m.species
+  chemlib_pos
+
+/-- Reversing the signed gradient reverses the flux. -/
+@[chemlib_simp] theorem reverse_gradient (m : SpeciesChannel Ω S) (g : ℝ) :
+    LinearTransportLaw.J m (-g) = -(m.flow.D m.species * g) :=
+  LinearTransportLaw.flux_neg m g
+
+end Chemlib.Dynamics.ReactionDiffusionPDE
+
+end

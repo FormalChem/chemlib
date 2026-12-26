@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.Electrochemistry.NernstEquation
@@ -283,3 +284,48 @@ theorem marcus_forward_dominates_iff (θ : ThermalState) (f : FaradayConstant)
 
 end
 end Chemlib.Electrochemistry.InterfaceKinetics
+
+noncomputable section
+
+namespace Chemlib.Electrochemistry.InterfaceKinetics
+
+open Chemlib.Kinetics
+
+/-- Interface branches with a common exchange current and thermal voltage scale. -/
+structure Electrode where
+  /-- Exchange current. -/
+  exchange : ℝ
+  /-- Inverse thermal voltage including charge number. -/
+  scale : ℝ
+  /-- Forward current. -/
+  forward : ℝ → ℝ
+  /-- Reverse current. -/
+  reverse : ℝ → ℝ
+  laws : IsInterfaceKinetics exchange scale forward reverse
+
+/-- Detailed balance gives the affinity without taking a logarithm numerically. -/
+instance electrodeBalance : ReversibleInterface Electrode ℝ where
+  domain _ := Set.univ
+  fwd m := m.forward
+  rev m := m.reverse
+  affinity m η := m.scale * η
+  fwd_pos m η _ := m.laws.jFwd_pos η
+  rev_pos m η _ := m.laws.jRev_pos η
+  ratio m η _ := m.laws.detailed_balance_ratio η
+
+/-- The electrical power density is nonnegative in this current convention. -/
+theorem Electrode.power_nonneg (m : Electrode) (η : ℝ) :
+    0 ≤ netCurrent m.forward m.reverse η * η := by
+  have h : 0 ≤ netCurrent m.forward m.reverse η * (m.scale * η) :=
+    ReversibleInterface.dissipation_nonneg m η (Set.mem_univ _)
+  rw [mul_left_comm] at h
+  exact nonneg_of_mul_nonneg_right h m.laws.f_pos
+
+/-- Exchange equilibrium has zero net current. -/
+@[chemlib_simp] theorem Electrode.net_zero (m : Electrode) :
+    netCurrent m.forward m.reverse 0 = 0 := by
+  rw [netCurrent, m.laws.jFwd_zero, m.laws.jRev_zero, sub_self]
+
+end Chemlib.Electrochemistry.InterfaceKinetics
+
+end

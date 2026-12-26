@@ -110,3 +110,31 @@ theorem ratio_doubles :
   rw [he, Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
 
 end Chemlib.Kinetics.Autocatalysis
+
+noncomputable section
+
+namespace Chemlib.Kinetics.Autocatalysis
+
+open Chemlib.Foundations
+
+open Chemlib.Foundations.Units
+
+/-- A + B → 2B consumes one substrate molecule per new autocatalyst molecule. -/
+instance batchStoichiometry : StoichiometricSystem ModelAssumptions (Fin 2) Unit where
+  ν _ := Matrix.of fun i _ => ![-1, 1] i
+  change _ v := ![-v (), v ()]
+  balance _ v := by
+    funext i
+    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Stoichiometry.castReal]
+
+/-- The product derivative fixes the full substrate and product velocity vector. -/
+theorem batch_velocity (m : ModelAssumptions) (τ t : Quantity (base .time)) :
+    ![deriv (fun s => m.total - product m τ.value s) t.value, deriv (product m τ.value) t.value] =
+      StoichiometricSystem.change m (fun _ : Unit => (production m τ t).value) := by
+  have h := production_derivative m τ t
+  rw [(h.const_sub m.total).deriv, h.deriv]
+  rfl
+
+end Chemlib.Kinetics.Autocatalysis
+
+end

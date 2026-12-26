@@ -213,3 +213,60 @@ theorem turnoverFrequency_steady (hm : 2 ≤ m) (kf kr : Fin m → Quantity Freq
 
 end
 end Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
+
+noncomputable section
+
+namespace Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- One Brønsted–Evans–Polanyi step with fixed reaction energy. -/
+structure BarrierStep where
+  /-- Attempt frequency. -/
+  A : ℝ
+  /-- Zero-driving barrier. -/
+  E : ℝ
+  /-- Barrier response to reaction free energy. -/
+  α : ℝ
+  /-- Free energy of reaction. -/
+  G : ℝ
+  positive : 0 < A
+
+/-- The barrier varies affinely with reaction free energy. -/
+instance bepLaw : ActivatedRateLaw BarrierStep where
+  prefactor m := m.A
+  barrier m := m.E + m.α * m.G
+  prefactor_pos m := m.positive
+  rate m rt := bepRateDimensionless m.A (rt⁻¹ * m.E) m.α (rt⁻¹ * m.G)
+  rate_eq m rt _ := by
+    rw [bepRate_scaled, div_eq_mul_inv]
+    ring_nf
+
+/-- Effective barrier in energy coordinates. -/
+@[chemlib_simp] theorem bep_barrier (m : BarrierStep) :
+    ActivatedRateLaw.barrier m = m.E + m.α * m.G := rfl
+
+/-- Amount produced by a fixed site inventory over a steady interval. -/
+def turnoverAmount
+    (n : Quantity (base .amount)) (r : Quantity Frequency) (dt : Quantity (base .time)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((n * r) * dt)
+
+/-- SI value of the amount produced by a fixed site inventory over a steady interval. -/
+@[chemlib_simp] theorem turnoverAmount_value
+    (n : Quantity (base .amount)) (r : Quantity Frequency) (dt : Quantity (base .time)) :
+    (turnoverAmount n r dt).value =
+      n.value * r.value * dt.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_turnoverAmount (u : UnitScale)
+    (n : Quantity (base .amount)) (r : Quantity Frequency) (dt : Quantity (base .time)) :
+    toUnits u (turnoverAmount n r dt) =
+      toUnits u n * toUnits u r * toUnits u dt := by
+  unfold turnoverAmount
+  chemlib_units
+
+end Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
+
+end

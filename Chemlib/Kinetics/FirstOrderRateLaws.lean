@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Foundations.Premises
@@ -224,3 +225,40 @@ theorem halfLife_solution (k : Quantity Frequency) (s : Quantity (base .time))
   concentration_after_half_life hc hk h₀ s.value hs
 
 end Chemlib.Kinetics.FirstOrderRateLaws
+
+noncomputable section
+
+namespace Chemlib.Kinetics.FirstOrderRateLaws
+
+open Chemlib.Foundations Chemlib.Kinetics.ActivatedRateClass
+
+/-- A first-order sink with a fixed nonnegative decay frequency. -/
+structure Sink where
+  /-- Decay frequency. -/
+  k : ℝ
+  nonneg : 0 ≤ k
+
+/-- Positive loss flux, with the opposite sign to the concentration derivative. -/
+instance sinkFlux : LinearTransportLaw Sink where
+  L m := m.k
+  J m c := m.k * c
+  nonneg m := m.nonneg
+  linear _ _ := rfl
+
+/-- The concentration times its derivative is nonpositive at any concentration. -/
+theorem sink_dissipates (m : Sink) (c : ℝ) :
+    c * (-m.k * c) ≤ 0 := by
+  have h : 0 ≤ c * (m.k * c) := LinearTransportLaw.dissipation_nonneg m (c)
+  rw [neg_mul, mul_neg]
+  exact neg_nonpos.mpr h
+
+/-- The class half-life gives the exact halving interval for an activated decay. -/
+theorem activated_halving {M : Type*} [ActivatedRateLaw M] (m : M) {rt : ℝ}
+    (ht : 0 < rt) {c : ℝ → ℝ} (hc : IsSolution (ActivatedRateLaw.rate m rt) c)
+    (h₀ : 0 < c 0) (s : ℝ) (hs : 0 ≤ s) :
+    c (s + ActivatedRateClass.halfLife m rt) = c s / 2 :=
+  concentration_after_half_life hc (ActivatedRateClass.rate_pos m ht) h₀ s hs
+
+end Chemlib.Kinetics.FirstOrderRateLaws
+
+end
