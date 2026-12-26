@@ -1,5 +1,78 @@
 # Changelog
 
+## [0.31.0] - 2026-12-27
+
+### Added
+
+- **Nine new proved modules (161 registered theorems)** extending the continuous
+  analysis and structural backbones (all `sorry`-free, standard axioms only):
+  - **Dynamics.** `FlowClass` introduces the **13th core class** `DynamicalFlowSystem`
+    for forward semiflows with a nonincreasing energy; `PicardPositiveFlow` proves
+    local and global positive-invariant Picard–Lindelöf mass-action flows and
+    forward-semiflow LaSalle invariance; `SobolevWeakPDE` proves weighted real
+    `H¹(ℝ^d)` Lax–Milgram weak reaction–diffusion estimates and implicit Euler
+    dissipation.
+  - **Quantum chemistry.** `Operators/FreeLaplacianL2` proves self-adjointness of the
+    free Laplacian on `H²(ℝ^d)`; `Operators/CoulombSelfAdjointL2` proves Kato's (1951)
+    unconditional self-adjointness of the three-dimensional Coulomb Hamiltonian
+    `−Δ − Z/|x|` on `H²(ℝ³)`; `MolecularPointGroupL2` proves 3D molecular point-group
+    and fermionic `L²(ℝ^{3N})` invariance; `Operators/SymmetricCore` separates the
+    symmetric observable core from `Symmetric`.
+  - **Structure and thermodynamics.** `StructureClass` introduces the **14th core
+    class** `MolecularStructureSystem` for finite molecular sites with
+    model-dependent symmetry actions; `Thermodynamics/GibbsConvexHull` proves
+    Carathéodory `≤ n` phase Gibbs lower convex hulls with a reduced-space
+    Hahn–Banach common-tangent hyperplane.
+- **Genuine `TacticM`/`MetaM` chemistry decision procedures** in
+  `Chemlib/Meta/CRNTactics.lean` (`chemlib_crn`, 22 theorems across 11 modules),
+  `Chemlib/Meta/MaxwellTactics.lean` (`chemlib_maxwell`, 22 / 10), and
+  `Chemlib/Meta/UnitConvertTactics.lean` (`chemlib_convert`, 23 / 11; and
+  `chemlib_interval`, 21 / 10), with regression suites
+  `ChemlibTest/V31TacticsCRN.lean`, `ChemlibTest/V31TacticsMaxwell.lean`, and
+  `ChemlibTest/V31TacticsUnits.lean`.
+- **Declaration type index and Loogle-style search.** `catalog/type_index.json.gz`
+  indexes **23,795** public declarations, and `scripts/search_theorems.py --type`
+  filters by constants anywhere or `hypotheses |- conclusion head` patterns without
+  building Lean.
+- **Relocated core model modules.** `Operators/HamiltonianModels`,
+  `Thermodynamics/FluidPhases`, and `Thermodynamics/SolutionMixtures` host the
+  concrete Hamiltonian, single-component phase, and solution-mixture carriers; the
+  former instance modules remain compatibility re-exports.
+
+### Changed
+
+- Catalog totals: **472** Lean 4 files under `Chemlib/` (**450** non-barrel modules,
+  **22** domain `All.lean` barrels) plus the root `Chemlib.lean`, giving **473**
+  compiled modules; **424** proved entries (**9,310** registered theorems; **5**
+  retired entries), **9,322** audited declarations, and **143** witnessed premise
+  structures. Ten adapter catalog entries were removed from `formalization.yaml`
+  after their declarations were absorbed into existing entries.
+- Semantic audit coverage: **270** `verified_faithful` (63.7%), **154**
+  `verified_with_caveats` (36.3%), **0** `needs_revision`, and **0** `stale`; all
+  **424** entries are fresh at commit
+  `ea902b2f543e3d5af183ccfe04a2a6ebbd940c44`, with 9 new entries, 6 modified core
+  entries, 177 modified entries, 155 dependency-only entries and 8 declaration-list
+  refresh entries independently dual-blind reviewed by cross-family auditor pairs,
+  and 69 unchanged entries carried forward. Prior caveats are preserved verbatim.
+- Architecture metrics: **14** core classes with **263** instances (**249** in
+  pure-domain modules, **13** foundational base instances, **0** external adapter
+  instances, **0** vacuous instances) across **397** strict class modules and **687**
+  generic theorems; **100.00%** pure-domain core-class adoption (**374/374**) and
+  **99.20%** direct consumer coverage (**371/374**; **0** non-terminal unconsumed,
+  **6** audited terminal leaves); **0** unconnected `ModelAssumptions`; **343**
+  `dim_eq` modules; **353** `chemlib_simp` modules (**940** rules) and **1,003**
+  chemistry simp rules overall plus **10** `chemlib_maxwell_simp` rules (**1,013**
+  across all four sets); **334** non-`Meta` modules using chemistry tactics; **403**
+  `Quantity` modules (**390** domain modules across **20/20** domains, **95.1%** of
+  the **410** domain modules); **202** modules with `Premises` in public signatures;
+  **1,507** cross-domain import edges; **17** modules without non-barrel consumers
+  and **0** non-terminal islands; **0** files over 800 lines and **0** bare
+  `import Mathlib.Tactic` lines; enforced by `scripts/architecture_metrics.py
+  --check-v031`.
+- Zero-regression verification: all **8,825/8,825** `v0.30.0` registered
+  declarations remain present in the **9,310**-declaration catalog under the
+  `standard_only` axiom profile.
+
 ## [0.30.0] - 2026-12-26
 
 ### Added

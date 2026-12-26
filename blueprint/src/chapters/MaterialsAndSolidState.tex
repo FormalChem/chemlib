@@ -5,7 +5,7 @@
 \label{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
 \lean{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.IdealGasAndEnsembles}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.EquationOfStateInterface}
 \proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes}
 \noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
 
@@ -13,7 +13,7 @@
 \label{Chemlib.MaterialsAndSolidState.DulongPetitCore}
 \lean{Chemlib.MaterialsAndSolidState.DulongPetitCore}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.Equipartition}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.CanonicalInterface,Chemlib.StatisticalMechanics.Equipartition}
 \proves{Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
 \lean{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.MaterialsAndSolidState.ClassicalNucleation,Chemlib.MaterialsAndSolidState.GruneisenExpansion,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SolidStateDiffusion,Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
 \proves{Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.MaterialsAndSolidState.BornLandeLattice}
 \lean{Chemlib.MaterialsAndSolidState.BornLandeLattice}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.LegendreStability,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy}
 \noindent\textit{Primary literature:} Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 3.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.MaterialsAndSolidState.SommerfeldGas}
 \lean{Chemlib.MaterialsAndSolidState.SommerfeldGas}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.SommerfeldGasCore,Chemlib.Thermodynamics.EquationOfStateInterface}
+\uses{Chemlib.MaterialsAndSolidState.SommerfeldGasCore,Chemlib.Thermodynamics.EquationOfStateInterface,Chemlib.Thermodynamics.FluidPhases}
 \proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion}
 \noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.MaterialsAndSolidState.WulffConstruction}
 \lean{Chemlib.MaterialsAndSolidState.WulffConstruction}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.GibbsDuhem}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min}
 \noindent\textit{Primary literature:} Herring, Phys. Rev. 82 (1951), 87-93; Fonseca, Proc. R. Soc. Lond. A 447 (1994), 89-97.\par
 
@@ -117,7 +117,7 @@
 \label{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity}
 \lean{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.DebyeModel}
+\uses{Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.DebyeModel,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states}
 \noindent\textit{Primary literature:} Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839.\par
 

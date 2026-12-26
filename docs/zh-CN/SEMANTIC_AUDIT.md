@@ -3,13 +3,13 @@
 > 英文台账：[`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)
 
 <!-- generated:coverage:begin -->
-本台账记录 `FormalChem/chemlib` 全部 **425 条 proved 目录条目**（8,825 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
+本台账记录 `FormalChem/chemlib` 全部 **424 条 proved 目录条目**（9,310 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
 
 ## 覆盖摘要
 
-- **已审目录条目**：**425 / 425（100%）**——**275** 条 `verified_faithful`、**150** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**424 / 424（100%）**——**270** 条 `verified_faithful`、**154** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**8,837**（8,825 条目录定理 + 12 条共享基础前提声明）
+- **已审声明总数**：**9,322**（9,310 条目录定理 + 12 条共享基础前提声明）
 <!-- generated:coverage:end -->
 
 ## 历史归档
@@ -75,3 +75,24 @@ Track A 的 25 个条目（15 个新增模块与 10 个既有条目）均对照�
 合并规则从保守：仅当两位独立审计员均给出 `verified_faithful`，且对 `main` 上已存在的条目其原 `main` 结论不是 `verified_with_caveats` 时，才记为 `verified_faithful`；其余条目均记为 `verified_with_caveats`，caveats 取两位审计员科学/范围 caveats 的去重并集，并逐字保留 `main` 原有 caveats。没有条目出现审计员结论分歧且 caveats 并集为空的情况。
 
 全部 **425** 条目录条目在 `3b6a8c73d5c16b8ffac2cf47862ea26b808b390c` 处均为最新：**275** 条 `verified_faithful`、**150** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`。其中 24 条新增条目为 2/22，125 条修改的既有条目为 79/46，174 条仅依赖闭包变化的条目为 115/59，102 条原样保留条目为 79/23。台账覆盖 **8,825** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **8,837** 条已审声明）。
+
+## v0.31.0 双盲语义审计（2026-12-27）
+
+代码锚点：`ea902b2f543e3d5af183ccfe04a2a6ebbd940c44`（2026-12-27）。
+
+| 范围 | 条目数 | 独立审计员 |
+|---|---:|---|
+| v0.31.0 新增模块 | 9 | `claude_opus_5_6` 与 `minimax_m4` |
+| 修改的既有核心条目 | 6 | `claude_opus_5_6` 与 `minimax_m4` |
+| 修改的既有条目 | 177 | `claude_sonnet_5_6` 与 `minimax_m4` |
+| 仅依赖闭包变化的既有条目 | 155 | `claude_sonnet_5_6` 与 `minimax_m4` |
+| 声明清单刷新条目 | 8 | `claude_sonnet_5_6` 与 `minimax_m4` |
+| 原样保留的既有审计条目 | 69 | 沿用原双盲结论 |
+
+9 个新增条目与 6 个修改的既有核心条目由 `claude_opus_5_6` 与 `minimax_m4` 对照完整源码、公理剖面与量纲语义独立复核；177 个修改的既有条目由 `claude_sonnet_5_6` 与 `minimax_m4` 对照源码差异、声明扩展、既有声明保留、公理剖面与量纲语义复核；155 个仅依赖闭包变化的条目与 8 个声明清单刷新条目的模块文件与上次审计版本逐字节一致，前者仅传递导入闭包发生变化，后者仅在 `formalization.yaml` 中追加了登记声明，两位审计员重新核验了新鲜度、声明一致性与公理剖面。全部条目均给出 `verified_faithful` 或 `verified_with_caveats`，无 `needs_revision` 结论。每对审计员均来自两个不同的模型族，且与作者模型族（`openai`）不相交。
+
+合并规则从保守：仅当两位独立审计员均给出 `verified_faithful`、没有任何审计员记录范围 caveat，且对 `main` 上已存在的条目其原 `main` 结论不是 `verified_with_caveats` 时，才记为 `verified_faithful`；其余条目均记为 `verified_with_caveats`，caveats 取两位审计员科学/范围 caveats 的去重并集，并逐字保留 `main` 原有 caveats，未删除任何原有 caveat。5 个原记为 `verified_faithful` 的条目因审计员记录了新的范围 caveat 而改记为 `verified_with_caveats`（`M1-MassAction`、`M4-W12-BatteryThermodynamics`、`CORE-QUANT-03`、`CORE-QUANT-10`、`CORE-META-13`）。
+
+本版本从 `formalization.yaml` 移除的 10 个适配器目录条目（`CORE-STATMECH-04`、`CORE-ECHEM-03`、`CORE-KIN-17`、`CORE-QUANT-13`、`CORE-THERMO-12`、`CORE-BRIDGE-06`、`CORE-BRIDGE-07`、`CORE-BRIDGE-08`、`CORE-BRIDGE-09`、`CORE-KIN-20`）的声明已并入既有目录条目；其历史记录仍保存在 `3b6a8c73d5c16b8ffac2cf47862ea26b808b390c` 及更早提交的 Git 历史中，不再作为活动台账条目。
+
+全部 **424** 条目录条目在 `ea902b2f543e3d5af183ccfe04a2a6ebbd940c44` 处均为最新：**270** 条 `verified_faithful`、**154** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`。其中 9 条新增条目为 0/9，6 条修改的既有核心条目为 0/6，177 条修改的既有条目为 118/59，155 条仅依赖闭包变化的条目为 99/56，8 条声明清单刷新条目为 1/7，69 条原样保留条目为 52/17。台账覆盖 **9,310** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **9,322** 条已审声明）。

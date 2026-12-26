@@ -21,7 +21,7 @@
 \label{Chemlib.AnalyticalChemistry.AcidBase}
 \lean{Chemlib.AnalyticalChemistry.AcidBase}
 \leanok
-\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.SolutionMixtures}
 \proves{Chemlib.AnalyticalChemistry.AcidBase.henderson_hasselbalch}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).\par
 
@@ -37,7 +37,7 @@
 \label{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation}
 \lean{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.QualityControlCharts,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 9.\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
 \lean{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.DimensionalAnalytical,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration.conversion_target_iff}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 17-20.\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation}
 \lean{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation.fellgett_detector_snr}
 \noindent\textit{Primary literature:} Griffiths and de Haseth, Fourier Transform Infrared Spectrometry, 2nd ed. (2007), Ch. 2-3.\par
 
@@ -93,7 +93,7 @@
 \label{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis}
 \lean{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
+\uses{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation,Chemlib.Biochemistry.MetabolicControlAnalysis,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.UnitConvertTactics,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating,Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation}
 \proves{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.concentration_eq_exp}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 33.\par
 
@@ -101,6 +101,6 @@
 \label{Chemlib.AnalyticalChemistry.QualityControlCharts}
 \lean{Chemlib.AnalyticalChemistry.QualityControlCharts}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration,Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits}
 \noindent\textit{Primary literature:} Montgomery, Introduction to Statistical Quality Control\par

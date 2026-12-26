@@ -66,9 +66,9 @@ Each release must demonstrate that no previously registered declaration regresse
 
 - **Kernel identity of prior declarations.** Every declaration registered in the previous
   release remains present in the pinned Lean 4.36 kernel with an identical name, type,
-  and `standard_only` axiom profile. For `v0.30.0`, all **8,123/8,123** `v0.29.0`
-  registered declarations remain kernel-identical; the catalog grew additively to
-  **8,825** registered theorems across **425** proved entries.
+  and `standard_only` axiom profile. For `v0.31.0`, all **8,825/8,825** `v0.30.0`
+  registered declarations remain present under the `standard_only` axiom profile; the
+  catalog grew additively to **9,310** registered theorems across **424** proved entries.
 - **Declaration and audit coverage.** `python3 -B scripts/check_repo.py` enforces that
   every catalog entry has a fresh audit record, that the audited declaration set equals
   the registered declaration set exactly, that the watched-file closure is complete, and
@@ -84,7 +84,7 @@ Each release must demonstrate that no previously registered declaration regresse
   lines, zero domain bare-constant modules without `Premises` signatures, zero domain
   modules without `Quantity` coverage, zero non-terminal islands, and minimum core-class,
   generic-theorem, tactic, and cross-domain adoption counts
-  (`--check-v030` for `v0.30.0`).
+  (`--check-v031` for `v0.31.0`).
 - **Metadata-only changes are PATCH.** Re-evaluating a semantic audit, updating
   `L0`–`L3` derivation depth, or editing caveats without changing any Lean declaration
   signature is a PATCH-level change; additive modules, declarations, attributes, tactics,
@@ -115,14 +115,15 @@ Promotion also requires:
 
 ### 4.2 Core classes
 
-A new carrier-parameterized typeclass (such as `QuantumHamiltonianSystemFamily` in
-`v0.30.0`, the twelfth core class) is promoted only when it:
+A new carrier-parameterized typeclass (such as `DynamicalFlowSystem` and
+`MolecularStructureSystem` in `v0.31.0`, the thirteenth and fourteenth core classes) is
+promoted only when it:
 
 - declares the class and its generic theorems in a dedicated `*Class` or interface module
   and provides at least one named carrier instance;
 - adds the class to `scripts/architecture_metrics.py` (`CLASSES`), together with its
   instance count and generic-theorem count, and raises the versioned threshold check
-  (`--check-v030` and successors);
+  (`--check-v031` and successors);
 - documents the class, its carrier data, and its instances in
   [`API_MAP.md`](API_MAP.md) and [`zh-CN/API_MAP.md`](zh-CN/API_MAP.md);
 - adds a regression check in `ChemlibTest/` that exercises the class through at least one
@@ -130,17 +131,19 @@ A new carrier-parameterized typeclass (such as `QuantumHamiltonianSystemFamily` 
 
 ### 4.3 Tactics and attributes
 
-A new tactic or simp attribute (such as `chemlib_convert`, `chemlib_bound`,
-`chemlib_maxwell`, `chemlib_crn`, and `chemlib_maxwell_simp` in `v0.30.0`) is promoted
-only when it:
+A new tactic or simp attribute (such as the `elab`/`TacticM` decision procedures
+`chemlib_crn`, `chemlib_maxwell`, `chemlib_convert`, and `chemlib_interval` in
+`v0.31.0`) is promoted only when it:
 
 - is registered with a stable syntax name and has standalone positive and negative-guard
   (`fail_if_success`) tests in `ChemlibTest/`, together with library proofs where
-  applicable (in `v0.30.0`, `chemlib_bound`, `chemlib_maxwell`, and `chemlib_crn` are
-  exercised in `ChemlibTest/V30Tactics.lean` rather than by in-library theorems);
+  applicable (in `v0.31.0`, all four tactics are deployed in real `Chemlib/` theorems,
+  with standalone tests in `ChemlibTest/V31TacticsCRN.lean`,
+  `ChemlibTest/V31TacticsMaxwell.lean`, and `ChemlibTest/V31TacticsUnits.lean`);
 - is listed in the tactics section of [`API_MAP.md`](API_MAP.md) and its Chinese mirror;
-- is exercised by a dedicated regression suite in `ChemlibTest/` (for `v0.30.0`,
-  `ChemlibTest/V30Tactics.lean`);
+- is exercised by a dedicated regression suite in `ChemlibTest/` (for `v0.31.0`,
+  `ChemlibTest/V31TacticsCRN.lean`, `ChemlibTest/V31TacticsMaxwell.lean`, and
+  `ChemlibTest/V31TacticsUnits.lean`);
 - is reflected in the architecture metric counts for chemistry tactic modules and
   chemistry simp rules.
 
@@ -165,7 +168,7 @@ python3 -B scripts/check_repo.py
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/build_blueprint.py --check
 python3 -B scripts/export_ai_index.py --check
-python3 -B scripts/architecture_metrics.py --check-v030
+python3 -B scripts/architecture_metrics.py --check-v031
 python3 -B scripts/self_test_ci.py
 bash scripts/check_examples.sh
 ```
