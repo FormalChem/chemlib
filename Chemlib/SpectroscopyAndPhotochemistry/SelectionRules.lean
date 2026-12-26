@@ -450,3 +450,59 @@ def morseTransitionEnergy (speed : Quantity Velocity) (ωe : Quantity Wavenumber
   rfl
 
 end Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble DimensionalSpectroscopy
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+/-- Finite bound vibrational ladder with the chosen dissociation cutoff. -/
+structure MorseLadder (n : ℕ) where
+  /-- Harmonic spacing in energy units. -/
+  ω : ℝ
+  /-- Anharmonicity coefficient. -/
+  xe : ℝ
+  /-- Positive harmonic spacing. -/
+  spacing_pos : 0 < ω
+  /-- Dissociative Morse regime. -/
+  anharmonic : 0 < xe
+  /-- Highest included level lies below the turning point. -/
+  bound : IsBoundLevel xe n
+  /-- Inverse thermal energy in the level energy units. -/
+  β : ℝ
+  /-- Positive inverse temperature. -/
+  beta_pos : 0 < β
+
+variable {n : ℕ}
+
+/-- Discrete spectrum used in the canonical sum. -/
+def MorseLadder.levels (m : (MorseLadder n)) : Fin (n + 1) → ℝ :=
+  fun i => morseEnergy m.ω m.xe i.val
+
+instance : CanonicalEnsemble (MorseLadder n) :=
+  spectrumEnsemble (fun m : (MorseLadder n) =>
+    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin (n + 1))))
+
+/-- Partition function resolved into individual microstates. -/
+@[chemlib_simp] theorem MorseLadder.partition (m : (MorseLadder n)) :
+    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
+
+/-- Canonical entropy relative to the thermal mean of the level energies. -/
+@[chemlib_simp] theorem MorseLadder.entropy (m : (MorseLadder n)) :
+    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
+  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
+
+/-- Increasing every energy scale multiplies all level energies by the same factor. -/
+@[chemlib_simp] theorem MorseLadder.rescale (m : MorseLadder n) (i : Fin (n + 1))
+    (a : ℝ) (e : Quantity Energy) :
+    morseEnergy (a * m.ω) m.xe i.val • e = a • (m.levels i • e) := by
+  unfold levels morseEnergy
+  chemlib_units
+
+end
+
+end Chemlib.SpectroscopyAndPhotochemistry.SelectionRules

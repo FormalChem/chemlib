@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.MolecularSymmetryAction
 
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
@@ -245,5 +246,35 @@ theorem transition_units (u : UnitScale) (p : PlanckConstant) (c : Quantity Velo
     toUnits u (transition p (spectralFrequency c w)) =
       toUnits u (planckQuantity p) * (toUnits u c * toUnits u w) := by
   rw [frequency_units, spectralFrequency, toUnits_cast, toUnits_mul]
+
+end Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+open Chemlib.QuantumChemistry.MolecularSymmetryAction
+
+/-- The photon assigned to a transition recovers its signed energy gap. -/
+@[chemlib_simp] theorem bohr_transition
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x y : (op q).domain) (p : PlanckConstant) :
+    transition p (bohrFrequency q x y p) = transitionEnergy q x y :=
+  (bohr_relation q x y p).symm
+
+/-- A pair of sharp orbital levels gives the same photon as their Rayleigh difference. -/
+theorem orbital_line {Q : Type*} {d : ℕ} [QuantumHamiltonianSystem Q (Wavefunction d)]
+    (q : Q) (x y : (op q).domain) (p : PlanckConstant) (a b : Quantity Energy)
+    (hx : x.val ≠ 0) (hy : y.val ≠ 0)
+    (ha : (op q).op x = (a.value : ℂ) • x.val)
+    (hb : (op q).op y = (b.value : ℂ) • y.val) :
+    transition p (bohrFrequency q x y p) =
+      levelEnergy (op q) y - levelEnergy (op q) x := by
+  rw [bohr_transition, transitionEnergy_of_eigen q x y hx hy ha hb,
+    levelEnergy_of_eigen (op q) hx ha, levelEnergy_of_eigen (op q) hy hb]
+  chemlib_units
 
 end Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection

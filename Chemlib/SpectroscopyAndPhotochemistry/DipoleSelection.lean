@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.QuantumChemistry.WignerEckart
+public import Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
 
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 public import Chemlib.Foundations.Units
@@ -255,4 +258,73 @@ theorem firstOrderEnergy_eq {μ : Quantity (Charge + base .length)}
   (firstOrder_diagonal j).symm
 
 end
+end Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+
+open Chemlib.Foundations
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Weak probe response of a rotational line, with energies in one reference unit. -/
+structure RotorLine (n : ℕ) where
+  /-- Rotational constant. -/
+  B : ℝ
+  /-- Thermal energy. -/
+  kT : ℝ
+  /-- Reduced dipole matrix elements. -/
+  d : Fin n → ℝ
+  /-- Final state. -/
+  i : Fin n
+  /-- Initial state. -/
+  j : Fin n
+  /-- Positive thermal energy. -/
+  warm : 0 < kT
+  /-- Positive rotational constant. -/
+  rotor : 0 < B
+
+variable {n : ℕ}
+
+instance : LinearTransportLaw (RotorLine n) where
+  L m := strength m.B m.kT m.d m.i m.j
+  J m x := strength m.B m.kT m.d m.i m.j * x
+  nonneg m := by
+    exact mul_nonneg (mul_nonneg
+      (RotationalSpectrum.lineIntensity_pos _ _ _ (Nat.cast_nonneg _)).le (sq_nonneg _))
+      (abs_nonneg _)
+  linear _ _ := rfl
+
+/-- The response to a unit input gives the channel coefficient. -/
+@[chemlib_simp] theorem RotorLine.unit_response (m : (RotorLine n)) :
+    LinearTransportLaw.J m 1 = strength m.B m.kT m.d m.i m.j := by
+  rw [LinearTransportLaw.linear, mul_one]
+  rfl
+
+/-- Coherent power readings preserve the channel response. -/
+@[chemlib_simp] theorem RotorLine.power_units (m : (RotorLine n))
+    (s : UnitScale) (p : Quantity Power) :
+    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
+  rw [LinearTransportLaw.linear]
+  chemlib_units
+
+open Chemlib.QuantumChemistry.WignerEckart Chemlib.Foundations.Premises
+
+/-- The tensor transition strength weights the photon energy in any unit system. -/
+theorem tensor_line_units {a b c : ℕ} (m : TensorChannel a b c) (p : PlanckConstant)
+    (ν : Quantity Frequency) (s : UnitScale) :
+    toUnits s (componentEnergy m.tensor m.out m.input
+      (MolecularOrbitalSelection.transition p ν)) =
+      LinearTransportLaw.J m (toUnits s (planckQuantity p) * toUnits s ν) := by
+  rw [componentEnergy_units, MolecularOrbitalSelection.frequency_units]
+  rfl
+
+/-- A forbidden pair transmits no line strength at any incident intensity. -/
+theorem RotorLine.dark (m : RotorLine n) (x : ℝ) (a : m.i.val ≠ m.j.val + 1)
+    (b : m.j.val ≠ m.i.val + 1) : LinearTransportLaw.J m x = 0 := by
+  change strength m.B m.kT m.d m.i m.j * x = 0
+  rw [(forbidden _ _ _ _ _ a b).2, zero_mul]
+
+end
+
 end Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection

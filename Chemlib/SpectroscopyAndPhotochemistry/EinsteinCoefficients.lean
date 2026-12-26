@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+public import Chemlib.QuantumChemistry.HydrogenSpectrum
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
@@ -362,6 +364,57 @@ def transitionQuantum (p : PlanckConstant) (ν : Quantity Frequency) :
     toUnits u (transitionQuantum p ν) =
       toUnits u (planckQuantity p) * toUnits u ν := by
   simp only [transitionQuantum, toUnits_cast, toUnits_mul]
+
+end
+
+end Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble DimensionalSpectroscopy
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+/-- Two levels with independently specified magnetic multiplicities. -/
+structure TransitionPair (a b : ℕ) where
+  /-- Planck constant. -/
+  p : PlanckConstant
+  /-- Ordinary transition frequency. -/
+  ν : Quantity Frequency
+  /-- The upper level costs positive energy. -/
+  upward : 0 < ν.value
+  /-- Inverse thermal energy in the level energy units. -/
+  β : ℝ
+  /-- Positive inverse temperature. -/
+  beta_pos : 0 < β
+
+variable {a b : ℕ}
+
+/-- Discrete spectrum used in the canonical sum. -/
+def TransitionPair.levels (m : (TransitionPair a b)) : Fin (a + 1) ⊕ Fin (b + 1) → ℝ :=
+  twoLevelEnergy 0 (transitionQuantum m.p m.ν).value
+
+instance : CanonicalEnsemble (TransitionPair a b) :=
+  spectrumEnsemble (fun m : (TransitionPair a b) =>
+    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin (a + 1) ⊕ Fin (b + 1))))
+
+/-- Partition function resolved into individual microstates. -/
+@[chemlib_simp] theorem TransitionPair.partition (m : (TransitionPair a b)) :
+    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
+
+/-- Canonical entropy relative to the thermal mean of the level energies. -/
+@[chemlib_simp] theorem TransitionPair.entropy (m : (TransitionPair a b)) :
+    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
+  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
+
+/-- The quantum assigned to a hydrogen line is the measured shell energy difference. -/
+@[chemlib_simp] theorem hydrogen_quantum (s : UnitScale) (p : PlanckConstant)
+    (A : Chemlib.QuantumChemistry.Hydrogen.Atom) (i j : ℕ) :
+    toUnits s (transitionQuantum p (A.frequency p i j)) = toUnits s (A.photon i j) := by
+  rw [transitionQuantum_toUnits, (A.balmer_in_units s p i j).2]
 
 end
 

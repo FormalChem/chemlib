@@ -454,3 +454,23 @@ end
 end
 
 end Chemlib.ComputationalChemistry.CoupledClusterExponential
+
+namespace Chemlib.ComputationalChemistry.CoupledClusterExponential
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- The projected singles example admits no nonzero Rayleigh witness for a Hamiltonian
+whose certified ground estimate is an eigenvalue of the original matrix. -/
+theorem singles_below_every_trial
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x : (op q).domain) (hx : x.val ≠ 0) (h : singlesHamiltonian.IsHermitian)
+    (i : Fin 4) (hg : groundEnergy q = h.eigenvalues i) :
+    energy singlesHamiltonian singlesCluster 0 < rayleigh q x := by
+  obtain ⟨_, _, _, hh, hlt⟩ := projected_singles_below_spectrum
+  exact (hlt i).trans_le (hg ▸ rayleigh_lower_bound q x hx : h.eigenvalues i ≤ rayleigh q x)
+
+end Chemlib.ComputationalChemistry.CoupledClusterExponential

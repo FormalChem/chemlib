@@ -309,3 +309,31 @@ theorem coulomb_lower_bound_units (hA : A.IsSelfAdjointOp) (hc : A.LowerBound c)
 end DenselyDefinedSymmetricOp
 
 end Chemlib.QuantumChemistry.Operators
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+open DenselyDefinedSymmetricOp
+
+/-- A self-adjoint free Hamiltonian supplies its own form estimate for Coulomb comparison. -/
+theorem coulomb_trial_bound
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (B : DenselyDefinedSymmetricOp H) {a b : ℝ} (ha : (op q).IsSelfAdjointOp)
+    (hb : (op q).IsRelativelyBounded B a b) (s : UnitScale)
+    (x : ((op q).perturb B hb.dom).domain) (hx : ‖x.val‖ = 1) :
+    toUnits s (coulombLowerEnergy a b (groundEnergy q)) ≤
+      toUnits s (⟨(inner ℂ x.val (((op q).perturb B hb.dom).op x)).re⟩ : Quantity Energy) := by
+  simpa only [hx, one_pow, mul_one] using
+    coulomb_lower_bound_units ha (form_lower_bound q) hb s x
+
+/-- The potential of a positive charge product is positive away from the origin. -/
+theorem coulombEnergy_pos (z : Quantity (Energy + base .length)) (r : Quantity (base .length))
+    (hz : 0 < z.value) (hr : 0 < r.value) : 0 < (coulombEnergy z r).value := by
+  change 0 < z.value / r.value
+  chemlib_pos
+
+end Chemlib.QuantumChemistry.Operators

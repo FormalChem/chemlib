@@ -216,3 +216,50 @@ abbrev isRelativelyBounded_by (B A : DenselyDefinedSymmetricOp H) (a b : ℝ) : 
 end DenselyDefinedSymmetricOp
 
 end Chemlib.QuantumChemistry.Operators
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises QuantumHamiltonianSystem
+
+/-- Spectroscopic threshold of the ionization gap, signed for exothermic removal. -/
+noncomputable def thresholdFrequency
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (ion : Q) (p : PlanckConstant) : Quantity Frequency :=
+  Quantity.cast (by dim_eq)
+    (QuantumHamiltonianSystemFamily.ionizationGap (H := fun _ => H) q ion / planckQuantity p)
+
+/-- For sectors attaining their bounds the threshold is their energy difference divided by h. -/
+theorem threshold_of_attainment
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (ion : Q) (p : PlanckConstant) (x : (op q).domain) (y : (op ion).domain)
+    (hx : ‖x.val‖ = 1) (hy : ‖y.val‖ = 1)
+    (ex : rayleigh q x = groundEnergy q) (ey : rayleigh ion y = groundEnergy ion) :
+    (thresholdFrequency q ion p).value = (groundEnergy ion - groundEnergy q) / p.h := by
+  have bottom (r : Q) (v : (op r).domain) (hv : ‖v.val‖ = 1)
+      (he : rayleigh r v = groundEnergy r) :
+      QuantumHamiltonianSystemFamily.sectorEnergy (H := fun _ => H) r =
+        (⟨groundEnergy r⟩ : Quantity Energy) := by
+    apply le_antisymm _ (QuantumHamiltonianSystemFamily.groundEnergy_le_sectorEnergy
+      (H := fun _ => H) r v hv)
+    change groundEnergyInf (op r).toPMap ≤ groundEnergy r
+    rw [← he]
+    exact infimum_le_trial r v (norm_ne_zero_iff.mp (hv.trans_ne one_ne_zero))
+  unfold thresholdFrequency QuantumHamiltonianSystemFamily.ionizationGap
+  rw [bottom q x hx ex, bottom ion y hy ey]
+  rfl
+
+/-- The threshold is an ordinary frequency in any coherent unit system. -/
+@[chemlib_simp] theorem threshold_units
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (ion : Q) (p : PlanckConstant) (u : UnitScale) :
+    toUnits u (thresholdFrequency q ion p) =
+      toUnits u (QuantumHamiltonianSystemFamily.ionizationGap (H := fun _ => H) q ion) /
+        toUnits u (planckQuantity p) := by
+  unfold thresholdFrequency
+  chemlib_units
+
+end Chemlib.QuantumChemistry.Operators

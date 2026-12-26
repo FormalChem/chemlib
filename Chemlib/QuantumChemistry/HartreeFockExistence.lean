@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.LowdinOrthogonalization
 
 public import Chemlib.Foundations.UnitSystems
 public import Mathlib.Analysis.Matrix.Normed
@@ -174,5 +175,43 @@ theorem exists_hfEnergy_minimizer_units (hNM : N ≤ M) (e : Quantity Energy) (h
   refine ⟨D, hD, fun u E hE => ?_⟩
   simp only [hfEnergyQuantity_units]
   exact mul_le_mul_of_nonneg_right (hm hE) (toUnits_pos u he).le
+
+end Chemlib.QuantumChemistry.HartreeFockExistence
+
+namespace Chemlib.QuantumChemistry.HartreeFockExistence
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+open scoped Matrix ComplexOrder
+
+variable {M N : ℕ} (h : Matrix (Fin M) (Fin M) ℂ) (V : Fin M → Fin M → Fin M → Fin M → ℂ)
+    (C : Matrix (Fin M) (Fin N) ℂ)
+
+/-- Orthogonalizers for the same positive overlap yield the same occupied density energy. -/
+theorem orthogonalizer_independent {S X Y : Matrix (Fin N) (Fin N) ℂ} (hs : S.PosDef)
+    (hx : Xᴴ * S * X = 1) (hy : Yᴴ * S * Y = 1) :
+    hfEnergy h V (C * Y) = hfEnergy h V (C * X) := by
+  obtain ⟨U, rfl⟩ := LowdinOrthogonalization.unitary_between hs hx hy
+  rw [← Matrix.mul_assoc]
+  exact hfEnergy_mul_unitary h V (C * X) U.property
+
+/-- Signed frequency error relative to a certified Hamiltonian bound. -/
+noncomputable def trialOffset (scale ref : Quantity Energy) (p : PlanckConstant) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq) ((hfEnergyQuantity h V C scale - ref) / planckQuantity p)
+
+/-- A determinant with a Rayleigh witness cannot have a negative variational offset. -/
+theorem trialOffset_nonneg
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x : (op q).domain) (hx : x.val ≠ 0) (e : Quantity Energy) (p : PlanckConstant)
+    (hc : (hfEnergyQuantity h V C e).value = rayleigh q x) :
+    0 ≤ (trialOffset h V C e ⟨groundEnergy q⟩ p).value := by
+  change 0 ≤ ((hfEnergyQuantity h V C e).value - groundEnergy q) / p.h
+  rw [hc]
+  have hd := sub_nonneg.mpr (rayleigh_lower_bound q x hx)
+  chemlib_pos
 
 end Chemlib.QuantumChemistry.HartreeFockExistence

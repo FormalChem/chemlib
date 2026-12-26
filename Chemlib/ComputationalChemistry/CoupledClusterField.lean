@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.ComputationalChemistry.CoupledClusterExponential
 public import Mathlib.RingTheory.Nilpotent.Exp
@@ -170,5 +171,42 @@ theorem toUnits_clusterEnergy_bch (u : UnitScale) {T : Op ℝ ι} (H : Op ℝ ι
       (∑ k ∈ Finset.range (2 * n + 1), (k.factorial : ℝ)⁻¹ * nested T H k r r) *
         toUnits u scale := by
   rw [clusterEnergy_bch H ht, toUnits_smul]
+
+end Chemlib.ComputationalChemistry.CoupledClusterField
+
+namespace Chemlib.ComputationalChemistry.CoupledClusterField
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- A projected cluster energy gives a variational bound only with a Rayleigh witness. -/
+theorem witnessed_cluster_bound
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x : (op q).domain) (hx : x.val ≠ 0) (A T : Op ℝ ι) (r : ι) (e : Quantity Energy)
+    (h : (CoupledClusterExponential.clusterEnergy A T r e).value = rayleigh q x) :
+    groundEnergy q ≤ CoupledClusterExponential.energy A T r * e.value := by
+  rw [← CoupledClusterExponential.clusterEnergy_value, h]
+  exact rayleigh_lower_bound q x hx
+
+/-- Dimensionless phase in cycles from a constant cluster energy. -/
+noncomputable def clusterCycles (A T : Op ℝ ι) (r : ι) (e : Quantity Energy)
+    (t : Quantity (base .time)) (p : PlanckConstant) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq)
+    (CoupledClusterExponential.clusterEnergy A T r e * t / planckQuantity p)
+
+/-- The time and action scales cancel in the phase reading. -/
+@[chemlib_simp] theorem clusterCycles_units (s : UnitScale) (A T : Op ℝ ι) (r : ι)
+    (e : Quantity Energy) (t : Quantity (base .time)) (p : PlanckConstant) :
+    toUnits s (clusterCycles A T r e t p) =
+      toUnits s (CoupledClusterExponential.clusterEnergy A T r e) * toUnits s t /
+        toUnits s (planckQuantity p) := by
+  unfold clusterCycles
+  rw [toUnits_cast, toUnits_div]
+  chemlib_units
 
 end Chemlib.ComputationalChemistry.CoupledClusterField

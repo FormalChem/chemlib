@@ -331,3 +331,22 @@ theorem toUnits_forceD_orthogonal_equivariant (u : UnitScale) (inv : IsOdInvaria
     mulVec, dotProduct, Finset.sum_div, mul_div_assoc]
 
 end Chemlib.ComputationalChemistry.EquivarianceD
+
+namespace Chemlib.ComputationalChemistry.EquivarianceD
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+variable {d : ℕ} {N : Type*} [DecidableEq N]
+    (U : ConfigD d N → ℝ) (x : ConfigD d N) (i : N) (k : Fin d)
+
+/-- Infinitesimal work of one force component along a displacement. -/
+noncomputable def componentWork (dx : Quantity (base .length)) : Quantity Energy :=
+  Quantity.cast (by dim_eq) (forceQuantity U x i k * dx)
+
+/-- Force times displacement is work in any coherent unit system. -/
+@[chemlib_simp] theorem componentWork_units (s : UnitScale) (dx : Quantity (base .length)) :
+    toUnits s (componentWork U x i k dx) = toUnits s (forceQuantity U x i k) * toUnits s dx := by
+  unfold componentWork
+  chemlib_units
+
+end Chemlib.ComputationalChemistry.EquivarianceD

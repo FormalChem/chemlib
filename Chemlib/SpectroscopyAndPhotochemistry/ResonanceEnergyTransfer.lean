@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.QuantumChemistry.AdditionTheoremQuantity
+public import Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
 
 public import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -485,6 +488,62 @@ theorem goldenFrequency_eq_zero_iff (p : PlanckConstant) {ρ : Quantity (-Energy
   rw [← Quantity.value_injective.eq_iff, goldenFrequency_value, Quantity.zero_value,
     ← Quantity.value_injective.eq_iff (a := V)]
   simp [goldenRate, hg.ne']
+
+end
+
+end Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
+
+open Chemlib.Foundations
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Weak-excitation energy transmission between donor and acceptor. -/
+structure TransferPair where
+  /-- Förster radius. -/
+  radius : ℝ
+  /-- Donor–acceptor separation. -/
+  distance : ℝ
+  /-- Positive reference radius. -/
+  radius_pos : 0 < radius
+  /-- Separated chromophores. -/
+  distance_pos : 0 < distance
+
+instance : LinearTransportLaw TransferPair where
+  L m := efficiency m.radius m.distance
+  J m x := efficiency m.radius m.distance * x
+  nonneg m := by unfold efficiency; positivity
+  linear _ _ := rfl
+
+/-- The response to a unit input gives the channel coefficient. -/
+@[chemlib_simp] theorem TransferPair.unit_response (m : TransferPair) :
+    LinearTransportLaw.J m 1 = efficiency m.radius m.distance := by
+  rw [LinearTransportLaw.linear, mul_one]
+  rfl
+
+/-- Coherent power readings preserve the channel response. -/
+@[chemlib_simp] theorem TransferPair.power_units (m : TransferPair)
+    (s : UnitScale) (p : Quantity Power) :
+    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
+  rw [LinearTransportLaw.linear]
+  chemlib_units
+
+open Chemlib.QuantumChemistry.AdditionTheorem
+
+/-- The Förster rate contains the square of the inverse-cube radial factor. -/
+@[chemlib_simp] theorem transfer_attenuation (s : UnitScale) (τ : ℝ)
+    (r d : Quantity (base .length)) :
+    transferRate τ (toUnits s r) (toUnits s d) = (1 / τ) * attenuation 2 r d ^ 2 := by
+  rw [transferRate, ← attenuation_units s]
+  ring
+
+/-- The square of a resonant dimer splitting determines the golden-rule rate. -/
+theorem golden_from_splitting (g e j : ℝ) :
+    goldenRate g j = g * (ExcitonCoupling.gap e e j / 2) ^ 2 := by
+  rw [goldenRate, ExcitonCoupling.resonant_gap]
+  ring
 
 end
 

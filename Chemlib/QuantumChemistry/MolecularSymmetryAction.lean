@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.Uncertainty
 
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
 public import Mathlib.LinearAlgebra.UnitaryGroup
@@ -207,5 +208,38 @@ theorem toUnits_degenerate_level (s : UnitScale) {x : A.domain} {E : Quantity En
     (hx : x.val ≠ 0) (he : A.op x = (E.value : ℂ) • x.val) :
     toUnits s (levelEnergy A ⟨orthoPullback g x.val, hd x⟩) = toUnits s (levelEnergy A x) :=
   congrArg (toUnits s) (sub_eq_zero.mp (degenerate_level g A hd hc hx he).2)
+
+end Chemlib.QuantumChemistry.MolecularSymmetryAction
+
+namespace Chemlib.QuantumChemistry.MolecularSymmetryAction
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- A symmetry sector with a sharp level has zero spread and lies above the form bound. -/
+theorem sharp_sector {Q : Type*} {d : ℕ} [QuantumHamiltonianSystem Q (Wavefunction d)]
+    (q : Q) (x : (op q).domain) (hx : ‖x.val‖ = 1) (E : Quantity Energy)
+    (he : (op q).op x = (E.value : ℂ) • x.val) :
+    energySpread q x = 0 ∧ groundEnergy q ≤ E.value :=
+  ⟨eigenstateSpread q x hx E he,
+    groundEnergy_le_eigen q x (norm_ne_zero_iff.mp (hx.trans_ne one_ne_zero)) he⟩
+
+/-- Integrated energy uncertainty over a free evolution interval. -/
+noncomputable def spreadAction {Q : Type*} {d : ℕ}
+    [QuantumHamiltonianSystem Q (Wavefunction d)] (q : Q) (x : (op q).domain)
+    (t : Quantity (base .time)) : Quantity Action :=
+  Quantity.cast (by dim_eq) (energySpread q x * t)
+
+/-- Eigenstates accumulate no uncertainty in the dynamical phase. -/
+@[chemlib_simp] theorem sharp_action {Q : Type*} {d : ℕ}
+    [QuantumHamiltonianSystem Q (Wavefunction d)] (q : Q) (x : (op q).domain)
+    (hx : ‖x.val‖ = 1) (E : Quantity Energy)
+    (he : (op q).op x = (E.value : ℂ) • x.val) (t : Quantity (base .time)) :
+    spreadAction q x t = 0 := by
+  unfold spreadAction
+  rw [(sharp_sector q x hx E he).1]
+  chemlib_units
 
 end Chemlib.QuantumChemistry.MolecularSymmetryAction

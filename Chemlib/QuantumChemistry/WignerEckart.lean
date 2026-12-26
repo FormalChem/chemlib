@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.QuantumChemistry.ClebschGordanQuantity
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.ClebschGordan
@@ -554,5 +556,55 @@ def componentEnergy (e : Quantity Energy) : Quantity Energy :=
     toUnits u (componentEnergy T o i e) = (‖T.component i.2 o i.1‖ ^ 2) * toUnits u e := by
   unfold componentEnergy
   chemlib_units
+
+end Chemlib.QuantumChemistry.WignerEckart
+
+namespace Chemlib.QuantumChemistry.WignerEckart
+
+open Chemlib.Foundations
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Polarization-resolved transition between angular momentum levels. -/
+structure TensorChannel (a b c : ℕ) where
+  /-- Transition tensor in a fixed normalization. -/
+  tensor : SphericalTensor a b c
+  /-- Final magnetic sublevel. -/
+  out : ClebschGordan.Level c
+  /-- Initial level and polarization. -/
+  input : ClebschGordan.ProductIndex a b
+
+variable {a b c : ℕ}
+
+instance : LinearTransportLaw (TensorChannel a b c) where
+  L m := ‖m.tensor.component m.input.2 m.out m.input.1‖ ^ 2
+  J m x := ‖m.tensor.component m.input.2 m.out m.input.1‖ ^ 2 * x
+  nonneg _ := sq_nonneg _
+  linear _ _ := rfl
+
+/-- The response to a unit input gives the channel coefficient. -/
+@[chemlib_simp] theorem TensorChannel.unit_response (m : (TensorChannel a b c)) :
+    LinearTransportLaw.J m 1 = ‖m.tensor.component m.input.2 m.out m.input.1‖ ^ 2 := by
+  rw [LinearTransportLaw.linear, mul_one]
+  rfl
+
+/-- Coherent power readings preserve the channel response. -/
+@[chemlib_simp] theorem TensorChannel.power_units (m : (TensorChannel a b c))
+    (s : UnitScale) (p : Quantity Power) :
+    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
+  rw [LinearTransportLaw.linear]
+  chemlib_units
+
+open AngularMomentum ClebschGordan Chemlib.Foundations.Premises
+
+/-- An allowed tensor component and coupled state share their total projection. -/
+theorem TensorChannel.projection (m : TensorChannel a b c) (p : PlanckConstant)
+    (j : CoupledIndex a b) (hj : cgMatrix a b m.input j ≠ 0)
+    (hm : m.tensor.component m.input.2 m.out m.input.1 ≠ 0) :
+    magneticAction p (weight c m.out) = coupledAction p j := by
+  rw [componentAction m.tensor m.out m.input p hm, action_conservation p m.input j hj]
+
+end
 
 end Chemlib.QuantumChemistry.WignerEckart

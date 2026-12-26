@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+public import Chemlib.QuantumChemistry.KramersDegeneracy
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
@@ -337,6 +339,69 @@ def termTrace (t : Term)
   apply congrArg (toUnits u)
   apply Quantity.value_injective
   rw [termTrace_value, Quantity.smul_value]
+
+end
+
+end Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble DimensionalSpectroscopy
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+/-- Two neighboring fine-structure components, one magnetic state per component. -/
+structure FineStructurePair where
+  /-- Orbital and doubled spin labels. -/
+  term : Term
+  /-- Spin–orbit coupling. -/
+  A : ℝ
+  /-- Lower doubled angular momentum. -/
+  lower : ℕ
+  /-- The lower component belongs to the term. -/
+  allowed : lower ∈ allowedTwoJ term
+  /-- The adjacent component belongs to the term. -/
+  next : lower + 2 ∈ allowedTwoJ term
+  /-- Inverse thermal energy in the level energy units. -/
+  β : ℝ
+  /-- Positive inverse temperature. -/
+  beta_pos : 0 < β
+
+/-- Discrete spectrum used in the canonical sum. -/
+def FineStructurePair.levels (m : FineStructurePair) : Fin 2 → ℝ :=
+  fun i => spinOrbitEnergy m.A m.term (m.lower + 2 * i.val)
+
+instance : CanonicalEnsemble FineStructurePair :=
+  spectrumEnsemble (fun m : FineStructurePair =>
+    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin 2)))
+
+/-- Partition function resolved into individual microstates. -/
+@[chemlib_simp] theorem FineStructurePair.partition (m : FineStructurePair) :
+    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
+
+/-- Canonical entropy relative to the thermal mean of the level energies. -/
+@[chemlib_simp] theorem FineStructurePair.entropy (m : FineStructurePair) :
+    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
+  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
+
+open Chemlib.QuantumChemistry.KramersDegeneracy
+
+attribute [local instance] SpinSpace.normed SpinSpace.hilbert SpinSpace.finite
+
+/-- Half-integral terms have orthogonal time-reversed partners in the spin tensor model. -/
+theorem Term.half_integral_partner (t : Term) (ht : Odd t.twoS)
+    (x : (electronSpace t.twoS).carrier) :
+    inner ℂ x ((electronSpace t.twoS).theta x) = 0 :=
+  partner_orthogonal _ (electron_tensor_antiunitary t.twoS).2 (odd_electron_square ht) x
+
+/-- Measured splitting of the retained components obeys the Landé interval rule. -/
+@[chemlib_simp] theorem FineStructurePair.interval (m : FineStructurePair) :
+    m.levels 1 - m.levels 0 = m.A * (((m.lower + 2 : ℕ) : ℝ) / 2) := by
+  simpa only [levels, Fin.val_one, Fin.val_zero, mul_one, mul_zero, add_zero] using
+    (lande_interval m.A m.term (lower := m.lower) (upper := m.lower + 2) rfl)
 
 end
 

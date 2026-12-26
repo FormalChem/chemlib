@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.ComputationalChemistry.ConfigurationInteraction
+public import Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
+public import Chemlib.ComputationalChemistry.CoupledClusterField
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Complex.Basic
@@ -232,5 +235,40 @@ def hybridEnergy (qm : Q → ℝ) (mm : M → ℝ) (cross : B → ℝ)
 end
 
 end
+
+end Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
+
+namespace Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+/-- A common classical environment cancels when comparing CI and Monte Carlo estimates. -/
+theorem trial_difference (s : UnitScale) (A : Matrix I I ℂ) (x : ConfigurationInteraction.State I)
+    (B : Matrix I I ℝ) (y : VariationalQuantumMonteCarlo.State I)
+    (scale env : Quantity Energy) :
+    toUnits s (ConfigurationInteraction.ciEnergy A x scale + env) -
+      toUnits s (VariationalQuantumMonteCarlo.trialEnergy B y scale + env) =
+    (ConfigurationInteraction.energy A x - VariationalQuantumMonteCarlo.rayleigh B y) *
+      toUnits s scale := by
+  rw [toUnits_add, toUnits_add, ConfigurationInteraction.toUnits_ciEnergy,
+    VariationalQuantumMonteCarlo.toUnits_trialEnergy, sub_mul]
+  ring
+
+/-- A Rayleigh-certified cluster term keeps the electronic lower bound after embedding. -/
+theorem embedded_cluster_bound
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x : (op q).domain) (hx : x.val ≠ 0) (A T : CoupledClusterField.Op ℝ I)
+    (r : I) (scale env : Quantity Energy)
+    (h : (CoupledClusterExponential.clusterEnergy A T r scale).value = rayleigh q x) :
+    groundEnergy q + env.value ≤
+      (CoupledClusterExponential.clusterEnergy A T r scale + env).value := by
+  rw [Quantity.add_value, CoupledClusterExponential.clusterEnergy_value]
+  exact add_le_add_left (CoupledClusterField.witnessed_cluster_bound q x hx A T r scale h) _
 
 end Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
