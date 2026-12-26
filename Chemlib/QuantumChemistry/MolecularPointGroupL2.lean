@@ -78,13 +78,13 @@ structure PointGroup (g : NuclearGeometry M) extends Subgroup Ortho where
   compatible : toSubgroup ≤ stabilizer g
 
 /-- One-electron attraction with totalized division at collisions. -/
-def V_nuc (g : NuclearGeometry M) (r : E3) : ℝ :=
+def nuclearPotential (g : NuclearGeometry M) (r : E3) : ℝ :=
   -∑ a, g.charge a / ‖r - g.pos a‖
 
 /-- Nuclear attraction is constant on spatial orbits. -/
 theorem V_nuc_invariant (h : IsNuclearSymmetry g R π) (r : E3) :
-    V_nuc g (R r) = V_nuc g r := by
-  unfold V_nuc
+    nuclearPotential g (R r) = nuclearPotential g r := by
+  unfold nuclearPotential
   rw [← Equiv.sum_comp π (fun a => g.charge a / ‖R r - g.pos a‖)]
   simp only [h.2, ← h.1, ← map_sub, R.norm_map]
 
@@ -101,7 +101,7 @@ def blocks (N : ℕ) : E3N N ≃ₗᵢ[ℝ] Blocks N :=
     simp [Module.finrank_pi_fintype, E3, E, mul_comm]))).repr.symm
 
 /-- Complex many-electron Hilbert space. -/
-abbrev L2_3N (N : ℕ) := L2Space (3 * N)
+abbrev L2Space3N (N : ℕ) := L2Space (3 * N)
 
 /-- Orthogonal change of coordinates acting on wave functions by inverse substitution. -/
 def pullback (U : E d ≃ₗᵢ[ℝ] E d) : L2Space d ≃ₗᵢ[ℂ] L2Space d :=
@@ -160,7 +160,7 @@ theorem diagonal_symm_apply (R : Ortho) (x : E3N N) (i : Fin N) :
   rw [LinearIsometryEquiv.eq_symm_apply, ← diagonal_apply, LinearIsometryEquiv.apply_symm_apply]
 
 /-- Composition law for simultaneous spatial transformations. -/
-theorem diagAction_mul (R S : Ortho) (u : L2_3N N) :
+theorem diagAction_mul (R S : Ortho) (u : L2Space3N N) :
     diagAction N (R * S) u = diagAction N R (diagAction N S u) := by
   unfold diagAction
   rw [← pullback_mul]
@@ -173,7 +173,7 @@ theorem diagAction_mul (R S : Ortho) (u : L2_3N N) :
   rfl
 
 /-- Composition law for electron exchanges. -/
-theorem permAction_mul (σ ρ : Equiv.Perm (Fin N)) (u : L2_3N N) :
+theorem permAction_mul (σ ρ : Equiv.Perm (Fin N)) (u : L2Space3N N) :
     permAction N (σ * ρ) u = permAction N σ (permAction N ρ u) := by
   unfold permAction
   rw [← pullback_mul]
@@ -186,7 +186,7 @@ theorem permAction_mul (σ ρ : Equiv.Perm (Fin N)) (u : L2_3N N) :
   rfl
 
 /-- Rotations and reflections commute with electron exchange. -/
-theorem actions_commute (R : Ortho) (σ : Equiv.Perm (Fin N)) (u : L2_3N N) :
+theorem actions_commute (R : Ortho) (σ : Equiv.Perm (Fin N)) (u : L2Space3N N) :
     diagAction N R (permAction N σ u) = permAction N σ (diagAction N R u) := by
   unfold diagAction permAction
   rw [← pullback_mul, ← pullback_mul]
@@ -198,15 +198,15 @@ theorem actions_commute (R : Ortho) (σ : Equiv.Perm (Fin N)) (u : L2_3N N) :
   rw [diagonal_apply, permute_apply, permute_apply, diagonal_apply]
 
 /-- The sign representation component for electron exchange. -/
-def fermionicSubspace (N : ℕ) : Submodule ℂ (L2_3N N) where
+def fermionicSubspace (N : ℕ) : Submodule ℂ (L2Space3N N) where
   carrier := {u | ∀ σ, permAction N σ u = ((Equiv.Perm.sign σ : ℤ) : ℂ) • u}
   zero_mem' := fun σ => by simp
   add_mem' := fun {u v} hu hv σ => by rw [map_add, hu σ, hv σ, smul_add]
   smul_mem' := fun c u hu σ => by rw [map_smul, hu σ, smul_comm]
 
 /-- Antisymmetry is a closed condition, hence the induced space is Hilbert. -/
-theorem fermionic_closed (N : ℕ) : IsClosed (fermionicSubspace N : Set (L2_3N N)) := by
-  change IsClosed {u : L2_3N N | ∀ σ, permAction N σ u = ((Equiv.Perm.sign σ : ℤ) : ℂ) • u}
+theorem fermionic_closed (N : ℕ) : IsClosed (fermionicSubspace N : Set (L2Space3N N)) := by
+  change IsClosed {u : L2Space3N N | ∀ σ, permAction N σ u = ((Equiv.Perm.sign σ : ℤ) : ℂ) • u}
   rw [Set.ofPred_forall]
   exact isClosed_iInter fun σ => isClosed_eq (permAction N σ).continuous
     (continuous_id.const_smul ((Equiv.Perm.sign σ : ℤ) : ℂ))
@@ -216,7 +216,7 @@ instance (N : ℕ) : CompleteSpace (fermionicSubspace N) :=
   (fermionic_closed N).completeSpace_coe
 
 /-- Diagonal transformations preserve antisymmetry. -/
-theorem diag_fermionic (R : Ortho) {u : L2_3N N} (hu : u ∈ fermionicSubspace N) :
+theorem diag_fermionic (R : Ortho) {u : L2Space3N N} (hu : u ∈ fermionicSubspace N) :
     diagAction N R u ∈ fermionicSubspace N := by
   intro σ
   rw [← actions_commute, hu σ, map_smul]
@@ -236,7 +236,7 @@ theorem det_memLp (φ : Fin N → L2Space 3) (h : ProductL2 φ) :
   exact memLp_finsetSum _ fun σ _ => (h σ).const_mul _
 
 /-- Unnormalized Slater determinant. -/
-def slater (φ : Fin N → L2Space 3) (h : ProductL2 φ) : L2_3N N :=
+def slater (φ : Fin N → L2Space 3) (h : ProductL2 φ) : L2Space3N N :=
   (det_memLp φ h).toLp _
 
 /-- Pullback by an exchange permutes the rows of a Slater determinant. -/
@@ -326,18 +326,19 @@ theorem twice_repulsion (x : E3N N) :
   · simp [f, h, h.not_gt, norm_sub_rev (blocks N x j) (blocks N x i)]
 
 /-- Molecular Coulomb potential in atomic units. -/
-def V_mol (g : NuclearGeometry M) (N : ℕ) (x : E3N N) : ℝ :=
-  (∑ i, V_nuc g (blocks N x i)) + repulsion x
+def molecularPotential (g : NuclearGeometry M) (N : ℕ) (x : E3N N) : ℝ :=
+  (∑ i, nuclearPotential g (blocks N x i)) + repulsion x
 
 /-- A common orthogonal transformation preserves all pair distances. -/
 theorem V_mol_diagonal (h : IsNuclearSymmetry g R π) (x : E3N N) :
-    V_mol g N (diagonal N R x) = V_mol g N x := by
-  simp only [V_mol, repulsion, diagonal_apply, V_nuc_invariant h, ← map_sub, R.norm_map]
+    molecularPotential g N (diagonal N R x) = molecularPotential g N x := by
+  simp only [molecularPotential, repulsion, diagonal_apply, V_nuc_invariant h,
+    ← map_sub, R.norm_map]
 
 /-- Electron labels do not affect molecular energy. -/
 theorem V_mol_permute (g : NuclearGeometry M) (σ : Equiv.Perm (Fin N)) (x : E3N N) :
-    V_mol g N (permute N σ x) = V_mol g N x := by
-  unfold V_mol
+    molecularPotential g N (permute N σ x) = molecularPotential g N x := by
+  unfold molecularPotential
   congr 1
   · exact Fintype.sum_equiv σ.symm _ _ fun i => by rw [permute_apply]
   apply mul_left_cancel₀ (two_ne_zero : (2 : ℝ) ≠ 0)
@@ -346,28 +347,28 @@ theorem V_mol_permute (g : NuclearGeometry M) (σ : Equiv.Perm (Fin N)) (x : E3N
   rw [permute_apply, permute_apply]
 
 /-- Multiplication before passage to L² equivalence classes. -/
-def weighted (g : NuclearGeometry M) (u : L2_3N N) (x : E3N N) : ℂ :=
-  V_mol g N x * u x
+def weighted (g : NuclearGeometry M) (u : L2Space3N N) (x : E3N N) : ℂ :=
+  molecularPotential g N x * u x
 
 /-- Pointwise multiplication respects addition almost everywhere. -/
-theorem weighted_add (g : NuclearGeometry M) (u v : L2_3N N) :
+theorem weighted_add (g : NuclearGeometry M) (u v : L2Space3N N) :
     weighted g (u + v) =ᵐ[volume] weighted g u + weighted g v := by
   filter_upwards [Lp.coeFn_add u v] with x hx
   simp only [weighted, hx, Pi.add_apply, mul_add]
 
 /-- Pointwise multiplication respects complex scaling almost everywhere. -/
-theorem weighted_smul (g : NuclearGeometry M) (c : ℂ) (u : L2_3N N) :
+theorem weighted_smul (g : NuclearGeometry M) (c : ℂ) (u : L2Space3N N) :
     weighted g (c • u) =ᵐ[volume] c • weighted g u := by
   filter_upwards [Lp.coeFn_smul c u] with x hx
   simp only [weighted, hx, Pi.smul_apply, smul_eq_mul, mul_left_comm]
 
 /-- Common operator domain. The extra condition is square integrability of VΨ
 over the full set of electron coordinates, including all spectator variables. -/
-def molDom (g : NuclearGeometry M) (N : ℕ) : Submodule ℂ (L2_3N N) where
+def molDom (g : NuclearGeometry M) (N : ℕ) : Submodule ℂ (L2Space3N N) where
   carrier := {u | u ∈ freeLaplacianDom (3 * N) ∧ MemLp (weighted g u) 2 volume}
   zero_mem' := by
     refine ⟨Submodule.zero_mem _, ?_⟩
-    have h := weighted_smul g 0 (0 : L2_3N N)
+    have h := weighted_smul g 0 (0 : L2Space3N N)
     simp only [zero_smul] at h
     exact MemLp.zero.ae_eq h.symm
   add_mem' := fun {u v} hu hv => ⟨Submodule.add_mem _ hu.1 hv.1,
@@ -380,7 +381,7 @@ theorem molDom_le (g : NuclearGeometry M) (N : ℕ) : molDom g N ≤ freeLaplaci
   fun _ h => h.1
 
 /-- Potential energy on the common domain. -/
-def potential (g : NuclearGeometry M) (N : ℕ) : molDom g N →ₗ[ℂ] L2_3N N where
+def potential (g : NuclearGeometry M) (N : ℕ) : molDom g N →ₗ[ℂ] L2Space3N N where
   toFun u := u.property.2.toLp _
   map_add' u v := by
     apply Lp.ext
@@ -396,12 +397,13 @@ def potential (g : NuclearGeometry M) (N : ℕ) : molDom g N →ₗ[ℂ] L2_3N N
     rw [Pi.smul_apply, Pi.smul_apply, hx]
 
 /-- Molecular Hamiltonian with kinetic coefficient one. -/
-def H_mol (g : NuclearGeometry M) (N : ℕ) : molDom g N →ₗ[ℂ] L2_3N N :=
+def molecularHamiltonian (g : NuclearGeometry M) (N : ℕ) : molDom g N →ₗ[ℂ] L2Space3N N :=
   (freeLaplacianAction _).comp (Submodule.inclusion (molDom_le g N)) + potential g N
 
 variable {U : E3N N ≃ₗᵢ[ℝ] E3N N}
 
-private theorem potential_pull (h : ∀ x, V_mol g N (U x) = V_mol g N x) (u : L2_3N N) :
+private theorem potential_pull
+    (h : ∀ x, molecularPotential g N (U x) = molecularPotential g N x) (u : L2Space3N N) :
     weighted g (pullback U u) =ᵐ[volume] weighted g u ∘ U.symm := by
   filter_upwards [pullback_ae U u] with x hx
   have he := h (U.symm x)
@@ -409,15 +411,17 @@ private theorem potential_pull (h : ∀ x, V_mol g N (U x) = V_mol g N x) (u : L
   simp only [weighted, hx, Function.comp_apply, he]
 
 /-- Any orthogonal symmetry of the potential preserves the common domain. -/
-theorem pull_molDom (h : ∀ x, V_mol g N (U x) = V_mol g N x) {u : L2_3N N}
+theorem pull_molDom
+    (h : ∀ x, molecularPotential g N (U x) = molecularPotential g N x) {u : L2Space3N N}
     (hu : u ∈ molDom g N) : pullback U u ∈ molDom g N :=
   ⟨pullback_freeDom U hu.1, (hu.2.comp_measurePreserving U.symm.measurePreserving).ae_eq
     (potential_pull h u).symm⟩
 
 /-- Intertwining on the common domain, with both domain witnesses explicit. -/
-theorem pull_H_mol (h : ∀ x, V_mol g N (U x) = V_mol g N x) (u : molDom g N) :
-    pullback U (H_mol g N u) =
-      H_mol g N ⟨pullback U u.val, pull_molDom h u.property⟩ := by
+theorem pull_H_mol
+    (h : ∀ x, molecularPotential g N (U x) = molecularPotential g N x) (u : molDom g N) :
+    pullback U (molecularHamiltonian g N u) =
+      molecularHamiltonian g N ⟨pullback U u.val, pull_molDom h u.property⟩ := by
   let v : molDom g N := ⟨pullback U u.val, pull_molDom h u.property⟩
   change pullback U ((freeLaplacianL2 _).op ⟨u.val, u.property.1⟩ + potential g N u) =
     (freeLaplacianL2 _).op ⟨v.val, v.property.1⟩ + potential g N v
@@ -429,38 +433,38 @@ theorem pull_H_mol (h : ∀ x, V_mol g N (U x) = V_mol g N x) (u : molDom g N) :
       (v.property.2.coeFn_toLp.trans (potential_pull h u.val)).symm
 
 /-- Point-group invariance of the domain. -/
-theorem diag_molDom (h : IsNuclearSymmetry g R π) {u : L2_3N N} (hu : u ∈ molDom g N) :
+theorem diag_molDom (h : IsNuclearSymmetry g R π) {u : L2Space3N N} (hu : u ∈ molDom g N) :
     diagAction N R u ∈ molDom g N :=
   pull_molDom (V_mol_diagonal h) hu
 
 /-- Point-group invariance of the Hamiltonian. -/
 theorem diag_H_mol (h : IsNuclearSymmetry g R π) (u : molDom g N) :
-    diagAction N R (H_mol g N u) =
-      H_mol g N ⟨diagAction N R u.val, diag_molDom h u.property⟩ :=
+    diagAction N R (molecularHamiltonian g N u) =
+      molecularHamiltonian g N ⟨diagAction N R u.val, diag_molDom h u.property⟩ :=
   pull_H_mol (V_mol_diagonal h) u
 
 /-- Exchange symmetry of the Hamiltonian. -/
 theorem perm_H_mol (σ : Equiv.Perm (Fin N)) (u : molDom g N) :
-    permAction N σ (H_mol g N u) =
-      H_mol g N ⟨permAction N σ u.val, pull_molDom (V_mol_permute g σ) u.property⟩ :=
+    permAction N σ (molecularHamiltonian g N u) =
+      molecularHamiltonian g N ⟨permAction N σ u.val, pull_molDom (V_mol_permute g σ) u.property⟩ :=
   pull_H_mol (V_mol_permute g σ) u
 
 /-- The Hamiltonian sends admissible antisymmetric states to antisymmetric states. -/
 theorem H_mol_fermionic (u : molDom g N) (hu : u.val ∈ fermionicSubspace N) :
-    H_mol g N u ∈ fermionicSubspace N := by
+    molecularHamiltonian g N u ∈ fermionicSubspace N := by
   intro σ
   rw [perm_H_mol, ← map_smul]
-  exact congrArg (H_mol g N) (Subtype.ext (hu σ))
+  exact congrArg (molecularHamiltonian g N) (Subtype.ext (hu σ))
 
 /-- Physical energy sector restricted to fermionic states. -/
-def sector (g : NuclearGeometry M) (N : ℕ) (e : Quantity Energy) : Submodule ℂ (L2_3N N) :=
-  fermionicSubspace N ⊓ (LinearMap.ker (H_mol g N - (e.value : ℂ) •
+def sector (g : NuclearGeometry M) (N : ℕ) (e : Quantity Energy) : Submodule ℂ (L2Space3N N) :=
+  fermionicSubspace N ⊓ (LinearMap.ker (molecularHamiltonian g N - (e.value : ℂ) •
     (molDom g N).subtype)).map (molDom g N).subtype
 
 /-- Membership unpacks antisymmetry, admissibility and the eigenvalue equation. -/
-theorem mem_sector {e : Quantity Energy} {u : L2_3N N} :
+theorem mem_sector {e : Quantity Energy} {u : L2Space3N N} :
     u ∈ sector g N e ↔ u ∈ fermionicSubspace N ∧
-      ∃ v : molDom g N, v.val = u ∧ H_mol g N v = (e.value : ℂ) • v.val := by
+      ∃ v : molDom g N, v.val = u ∧ molecularHamiltonian g N v = (e.value : ℂ) • v.val := by
   rw [sector, Submodule.mem_inf, Submodule.mem_map]
   apply and_congr_right
   intro _
@@ -471,7 +475,7 @@ theorem mem_sector {e : Quantity Energy} {u : L2_3N N} :
 
 /-- Every finite point group acts within each fermionic energy sector. -/
 theorem sector_invariant (G : PointGroup g) (hR : R ∈ G.toSubgroup)
-    {e : Quantity Energy} {u : L2_3N N} (hu : u ∈ sector g N e) :
+    {e : Quantity Energy} {u : L2Space3N N} (hu : u ∈ sector g N e) :
     diagAction N R u ∈ sector g N e := by
   obtain ⟨π, h⟩ := G.compatible hR
   obtain ⟨hf, v, rfl, hv⟩ := mem_sector.mp hu
@@ -481,7 +485,7 @@ theorem sector_invariant (G : PointGroup g) (hR : R ∈ G.toSubgroup)
 
 /-- Two independent orbit vectors force multiplicity at least two, even for infinite rank. -/
 theorem sector_degeneracy (G : PointGroup g) (hR : R ∈ G.toSubgroup)
-    {e : Quantity Energy} {u : L2_3N N} (hu : u ∈ sector g N e)
+    {e : Quantity Energy} {u : L2Space3N N} (hu : u ∈ sector g N e)
     (hi : LinearIndependent ℂ ![u, diagAction N R u]) :
     2 ≤ Module.rank ℂ (sector g N e) := by
   have hs : Submodule.span ℂ (Set.range ![u, diagAction N R u]) ≤ sector g N e :=
@@ -500,19 +504,19 @@ theorem structure_symmetry {A B : Type*} [MolecularStructureSystem A (Fin M) B]
     (hp : ∀ i, R (g.pos i) = g.pos (MolecularStructureSystem.perm a b i))
     (hc : ∀ i, g.charge (MolecularStructureSystem.perm a b i) = g.charge i)
     (u : molDom g N) :
-    diagAction N R (H_mol g N u) =
-      H_mol g N ⟨diagAction N R u.val, diag_molDom ⟨hp, hc⟩ u.property⟩ :=
+    diagAction N R (molecularHamiltonian g N u) =
+      molecularHamiltonian g N ⟨diagAction N R u.val, diag_molDom ⟨hp, hc⟩ u.property⟩ :=
   diag_H_mol ⟨hp, hc⟩ u
 
 open QuantumHamiltonianSystem
 
 /-- For any native Hamiltonian agreeing on the common domain, the physical Rayleigh energy
 of a nonzero symmetry partner equals the original level. No lower bound is postulated here. -/
-theorem partner_energy {Q : Type*} [QuantumHamiltonianSystem Q (L2_3N N)] (q : Q)
+theorem partner_energy {Q : Type*} [QuantumHamiltonianSystem Q (L2Space3N N)] (q : Q)
     (hd : molDom g N ≤ (op q).domain)
-    (ha : ∀ v : molDom g N, (op q).op ⟨v.val, hd v.property⟩ = H_mol g N v)
+    (ha : ∀ v : molDom g N, (op q).op ⟨v.val, hd v.property⟩ = molecularHamiltonian g N v)
     (h : IsNuclearSymmetry g R π) (u : molDom g N) (hu : u.val ≠ 0)
-    (e : Quantity Energy) (he : H_mol g N u = (e.value : ℂ) • u.val) :
+    (e : Quantity Energy) (he : molecularHamiltonian g N u = (e.value : ℂ) • u.val) :
     MolecularSymmetryAction.levelEnergy (op q)
       ⟨diagAction N R u.val, hd (diag_molDom h u.property)⟩ = e := by
   apply MolecularSymmetryAction.levelEnergy_of_eigen

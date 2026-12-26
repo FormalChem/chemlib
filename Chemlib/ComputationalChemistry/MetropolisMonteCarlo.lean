@@ -466,7 +466,7 @@ theorem acceptance_canonical {α : Type*} [CanonicalEnsemble α] (m : α)
   rfl
 
 /-- A proposal from the first image to a highest image samples the band barrier. -/
-theorem acceptance_at_barrier {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+theorem acceptance_at_barrier {X : Type*}
     {n : ℕ} (V : X → ℝ) (x : Fin (n + 1) → X) (c : Fin (n + 1))
     (hc : ∀ i, V (x i) ≤ V (x c)) {T : ℝ} (ht : 0 < T) :
     acceptance (V ∘ x) T 0 c =
