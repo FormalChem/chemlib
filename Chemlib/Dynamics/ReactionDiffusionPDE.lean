@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
@@ -513,3 +514,26 @@ theorem diffusion_density_nonneg (m : SpeciesChannel Ω S) (t : ℝ) (x : Ω) :
 end Chemlib.Dynamics.ReactionDiffusionPDE
 
 end
+
+namespace Chemlib.Dynamics.ReactionDiffusionPDE
+
+/-- Two species interconverting in each of two communicating cells. -/
+def exchangeMatrix : Matrix (Fin 4) (Fin 4) ℚ :=
+  !![-1, 0, 1, 0;
+     1, 0, 0, -1;
+     0, 1, -1, 0;
+     0, -1, 0, 1]
+
+/-- A strictly positive conserved weighting of the exchange coordinates. -/
+theorem exchange_conserved_weights :
+    ∃ w : Fin 4 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 4,
+      ∑ i, w i * exchangeMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every exchange channel. -/
+theorem exchange_steady_flux :
+    ∃ v : Fin 4 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 4,
+      ∑ j, exchangeMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.Dynamics.ReactionDiffusionPDE

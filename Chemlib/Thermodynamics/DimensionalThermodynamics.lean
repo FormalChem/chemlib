@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.PhaseClass
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -185,5 +187,38 @@ theorem vanTHoffRatio_si (hΔH : 0 < ΔH.value) (hT : 0 < T.value) :
 end
 
 end
+
+end Chemlib.Thermodynamics.DimensionalThermodynamics
+
+namespace Chemlib.Thermodynamics.DimensionalThermodynamics
+
+open Chemlib.Foundations Units ThermodynamicPhase
+
+/-- Scaling molar observables by amount commutes with forming Gibbs energy. -/
+theorem phase_gibbs {M S : Type*} [Fintype S] [ChemicalMixture M S] [ThermodynamicPhase M S]
+    (m : M) (n : Quantity (base .amount)) :
+    (gibbsEnergy ⟨n.value * molarEnthalpy m⟩ ⟨(temperature m).T⟩
+      ⟨n.value * molarEntropy m⟩).value = n.value * molarGibbs m := by
+  rw [gibbs_eq]
+  change n.value * molarEnthalpy m - (temperature m).T * (n.value * molarEntropy m) = _
+  ring
+
+open Chemlib.Meta.MaxwellTactics
+
+variable (U : Quantity Energy) (T : Quantity (base .temperature)) (S : Quantity Entropy)
+    (p : Quantity Pressure) (V : Quantity Volume)
+
+/-- Evaluating Gibbs energy from U and PV commutes with the entropy transform. -/
+theorem gibbs_from_work :
+    (gibbsEnergy ⟨U.value + p.value * V.value⟩ T S).value =
+      U.value - T.value * S.value + p.value * V.value := by
+  change U.value + p.value * V.value - T.value * S.value = _
+  chemlib_maxwell
+
+/-- Reversing the entropy transform recovers the dimensioned enthalpy reading. -/
+theorem recover_enthalpy :
+    (gibbsEnergy U T S).value + T.value * S.value = U.value := by
+  change U.value - T.value * S.value + T.value * S.value = _
+  chemlib_maxwell
 
 end Chemlib.Thermodynamics.DimensionalThermodynamics

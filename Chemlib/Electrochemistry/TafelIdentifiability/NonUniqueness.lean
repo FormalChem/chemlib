@@ -576,4 +576,13 @@ theorem duality_in_units (f M c : ℝ) (hf : 0 < f) (hM : 1 < M) (hc : 0 < c)
 
 end
 
+open Chemlib.Foundations
+
+/-- Even a calibrated linear transducer cannot distinguish the dual currents. -/
+theorem dual_readout_eq {A : Type*} [LinearTransportLaw A] (a : A)
+    (f M : ℝ) (hf : 0 < f) (hM : 1 < M) (c : ℝ) (hc : 0 < c) (v : ℝ) :
+    LinearTransportLaw.J a (vhSteadyCurrent (vhDualityVolmer f M hf hM) c v) =
+      LinearTransportLaw.J a (vhSteadyCurrent (vhDualityHeyrovskySat f M hf hM) c v) := by
+  rw [vhDuality_current_eq f M hf hM c hc]
+
 end Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness

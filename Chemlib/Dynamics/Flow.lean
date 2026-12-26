@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.FlowClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
@@ -222,5 +223,19 @@ noncomputable def speciesStep (vf : (ι → ℝ) → ι → ℝ) (x : ι → ℝ
       toUnits u (⟨vf x i⟩ : Quantity ReactionRate) * toUnits u dt := by
   unfold speciesStep
   chemlib_units
+
+end Chemlib.Dynamics
+
+namespace Chemlib.Dynamics
+
+open DynamicalFlowSystem
+
+/-- The derivative law on a forward semiflow supplies a half-line solution. -/
+theorem orbit_solution {M S : Type*} [DynamicalFlowSystem M (S → ℝ)]
+    (m : M) (f : (S → ℝ) → S → ℝ) {x : S → ℝ} (hx : x ∈ invariantSet m)
+    (hd : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt (fun s => flow m s x)
+      (f (flow m t x)) (Set.Ici 0) t) :
+    IsForwardSolutionIci f x (fun s => flow m s x) :=
+  ⟨flow_zero m x hx, hd⟩
 
 end Chemlib.Dynamics

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.LinearTransportClass
@@ -358,5 +359,45 @@ theorem diffusivity_of_linearDrift {M : Type*} [LinearTransportLaw M] (m : M)
     (mobilityDiffusivity kT ⟨LinearTransportLaw.L m⟩).value =
       kT.value * LinearTransportLaw.J m 1 := by
   rw [mobilityDiffusivity_value, LinearTransportLaw.linear, mul_one]
+
+open Chemlib.Foundations
+
+/-- Force-to-velocity response of a spherical tracer. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L m := mobility m.eta m.a
+  J m x := (mobility m.eta m.a) * x
+  nonneg m := (mobility_pos m.eta_pos m.a_pos).le
+  linear _ _ := rfl
+
+/-- Applying the drag force required at speed v recovers that speed. -/
+theorem drift_of_drag (m : ModelAssumptions) (v : ℝ) :
+    LinearTransportLaw.J m (stokesDrag m.eta m.a v) = v := by
+  rw [LinearTransportLaw.linear, stokesDrag, ← mul_assoc]
+  have h := stokesDrag_pos m.eta_pos m.a_pos one_pos
+  rw [stokesDrag, mul_one] at h
+  change 1 / dragCoefficient m.eta m.a * _ * v = v
+  rw [div_mul_cancel₀ _ h.ne', one_mul]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- A nanometre tracer radius in angstroms. -/
+theorem nanometre_angstrom :
+    toUnits angstromScale (ofUnits siScale (base .length) (1 / 10 ^ 9)) = 10 := by
+  chemlib_convert
+
+/-- Ten thousand angstroms give a micrometre in SI. -/
+theorem micron_metres :
+    toUnits siScale (ofUnits angstromScale (base .length) 10000) = 1 / 10 ^ 6 := by
+  chemlib_convert
+
+/-- Thermal energy at 298.15 K in piconewton nanometres. -/
+theorem thermal_room :
+    boltzmannConstant.value * 298.15 * 10 ^ 21 ∈ Set.Ioo 4.116 4.117 := by
+  chemlib_interval
+
+/-- Thermal energy at 310 K in piconewton nanometres. -/
+theorem thermal_body :
+    boltzmannConstant.value * 310 * 10 ^ 21 ∈ Set.Ioo 4.280 4.281 := by
+  chemlib_interval
 
 end Chemlib.PolymerAndSoftMatter.StokesEinstein

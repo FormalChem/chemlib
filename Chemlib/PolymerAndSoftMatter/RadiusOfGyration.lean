@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.PolymerAndSoftMatter.StepGrowth
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -331,5 +333,30 @@ theorem rescaledRadius_eq {n c : ℝ} (hn : 0 < n) (hc : 0 ≤ c)
     (b : Quantity (base .length)) :
     (rescaledRadius c ⟨gaussianRadius n b.value⟩).value = gaussianRadius (c * n) b.value := by
   rw [rescaledRadius_value, gaussianRadius_scale hn hc]
+
+open Chemlib.Foundations
+
+/-- The continuum gyration variance equals one sixth of the freely jointed
+endpoint response at the same segment count. -/
+theorem gyration_response (m : FreelyJointedChain.ModelAssumptions) :
+    gaussianRadiusSq m.segments m.length = LinearTransportLaw.J m m.segments / 6 := by
+  rw [FreelyJointedChain.chain_response, FreelyJointedChain.endpoint_mean_square,
+    gaussianRadiusSq_eq (Nat.cast_pos.mpr m.segments_pos)]
+
+/-- For a step-growth sample the continuum variance at mean chain length
+is the monomer variance multiplied by the Carothers factor. -/
+theorem batch_variance (m : StepGrowth.LinearBatch) (b : ℝ) :
+    gaussianRadiusSq (StepGrowth.sfDPn m.p) b =
+      StepGrowth.carothersDPn m.p * (b ^ 2 / 6) := by
+  have hp : 0 < StepGrowth.carothersDPn m.p :=
+    div_pos one_pos (sub_pos.mpr m.law.conversion.2)
+  rw [StepGrowth.sfDPn_eq_carothers m.law.conversion, gaussianRadiusSq_eq hp, mul_div_assoc]
+
+/-- A linear size readout retains the square-root scaling with chain length. -/
+theorem size_readout {M : Type*} [LinearTransportLaw M] (m : M) {n c : ℝ}
+    (hn : 0 < n) (hc : 0 ≤ c) (b : ℝ) :
+    LinearTransportLaw.J m (gaussianRadius (c * n) b) =
+      Real.sqrt c * LinearTransportLaw.J m (gaussianRadius n b) := by
+  rw [gaussianRadius_scale hn hc, LinearTransportLaw.flux_smul]
 
 end Chemlib.PolymerAndSoftMatter.RadiusOfGyration

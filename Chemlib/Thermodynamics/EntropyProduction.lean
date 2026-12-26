@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -532,5 +533,20 @@ theorem productionRate_recover
   chemlib_thermo
 
 end ThermoUnits
+
+end Chemlib.Thermodynamics.EntropyProduction
+
+namespace Chemlib.Thermodynamics.EntropyProduction
+
+open Chemlib.Foundations
+
+/-- The Onsager matrix acts as the response of a coupled linear flux law. -/
+noncomputable instance {n : ℕ} : LinearFluxLaw (System n) (Force n) where
+  response := form
+
+/-- Only the symmetric part of the response contributes to entropy production. -/
+theorem sigma_symmetric_part {n : ℕ} (s : System n) (x : Force n) :
+    sigma s x = LinearFluxLaw.symmPart s x x :=
+  (sigma_form s x).trans (LinearFluxLaw.dissipation_eq_symm_part s x)
 
 end Chemlib.Thermodynamics.EntropyProduction

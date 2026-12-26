@@ -37,7 +37,7 @@
 \label{Chemlib.Composition.WiringDiagrams}
 \lean{Chemlib.Composition.WiringDiagrams}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Composition.WiringDiagrams.substitute_assoc}
 \noindent\textit{Primary literature:} Mac Lane, Categories for the Working Mathematician, 2nd ed. (1998).\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.Composition.OpenNetworks}
 \lean{Chemlib.Composition.OpenNetworks}
 \leanok
-\uses{Chemlib.Composition.StoichiometricMonoid,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Composition.StoichiometricMonoid,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Composition.OpenNetworks.compose_assoc}
 \noindent\textit{Primary literature:} J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.Composition.PlaceInvariants}
 \lean{Chemlib.Composition.PlaceInvariants}
 \leanok
-\uses{Chemlib.Composition.PetriNet,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Composition.PetriNet,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Composition.PlaceInvariants.isLeftKernel_iff_conserved}
 \noindent\textit{Primary literature:} T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.Composition.SignalFlowGraphs}
 \lean{Chemlib.Composition.SignalFlowGraphs}
 \leanok
-\uses{Chemlib.Composition.SignalFlowGraphsCore,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Composition.SignalFlowGraphsCore,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Composition.SignalFlowGraphs.arity_strict}
 \noindent\textit{Primary literature:} J. C. Baez and J. Erbele, "Categories in control," Theory and Applications of Categories 30 (2015), 836-881\par
 
@@ -77,6 +77,6 @@
 \label{Chemlib.Composition.TInvariants}
 \lean{Chemlib.Composition.TInvariants}
 \leanok
-\uses{Chemlib.Composition.PetriNet,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Composition.PetriNet,Chemlib.Composition.PlaceInvariants,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Composition.TInvariants.stateEquation}
 \noindent\textit{Primary literature:} T. Murata, Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580.\par

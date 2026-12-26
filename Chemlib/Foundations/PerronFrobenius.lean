@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Analysis.SpecificLimits.Normed
@@ -580,6 +581,29 @@ theorem modelAssumptions_bridge {A : Matrix ι ι ℝ} (h : ModelAssumptions A) 
       irreducible_rootMultiplicity hp.nonneg (primitive_irreducible hp) hv he,
     fun _ => primitive_spectral_gap hp hr hv hu he hl, projector_rank hv hu,
     projector_idempotent (pairing_pos hu hv).ne', primitive_powers_tendsto hp hr hv hu he hl⟩
+
+/-- A scalar channel of a primitive transfer matrix, from column to row. -/
+structure TransferChannel (ι : Type*) [Fintype ι] [DecidableEq ι] where
+  /-- Transfer coefficients. -/
+  matrix : Matrix ι ι ℝ
+  valid : ModelAssumptions matrix
+  /-- Output site. -/
+  row : ι
+  /-- Input site. -/
+  col : ι
+
+noncomputable instance : LinearTransportLaw (TransferChannel ι) where
+  L c := c.matrix c.row c.col
+  J c x := c.matrix c.row c.col * x
+  nonneg c := c.valid.nonnegative _ _
+  linear _ _ := rfl
+
+/-- On a positive Perron mode, incoming channel responses reproduce the scaled mode. -/
+theorem exists_channel_mode {A : Matrix ι ι ℝ} (h : ModelAssumptions A) :
+    ∃ (r : ℝ) (v : ι → ℝ), 0 < r ∧ (∀ i, 0 < v i) ∧
+      ∀ i, ∑ j, LinearTransportLaw.J (⟨A, h, i, j⟩ : TransferChannel ι) (v j) = r * v i := by
+  obtain ⟨r, v, _, hr, hv, _, he, _⟩ := modelAssumptions_bridge h
+  exact ⟨r, v, hr, hv, fun i => congrFun he i⟩
 
 end Chemlib.Foundations.PerronFrobenius
 

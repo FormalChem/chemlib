@@ -15,3 +15,6 @@ public import ChemlibTest.V28NewAPIs
 public import ChemlibTest.V29NewAPIs
 public import ChemlibTest.V30NewAPIs
 public import ChemlibTest.V30Tactics
+public import ChemlibTest.V31TacticsCRN
+public import ChemlibTest.V31TacticsMaxwell
+public import ChemlibTest.V31TacticsUnits

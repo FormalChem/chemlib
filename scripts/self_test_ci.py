@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import yaml
 
+import architecture_metrics as architecture
 import audit
 import check_repo as repo
 import docs_build
@@ -31,6 +32,50 @@ def rejects(message, fn, *args, **kwargs):
 
 def block(row):
     return "```yaml\n" + yaml.safe_dump(row, sort_keys=False, allow_unicode=True) + "```\n"
+
+
+def architecture_checks():
+    src, dst = "Chemlib.Y", "Chemlib.X"
+    adapter = "Chemlib.Thermodynamics.EOSPhaseInstances"
+    wrapper = 'macro_rules\n  | `(tactic| chemlib_crn) => `(tactic| simp) -- elab MetaM'
+    assert not architecture.genuine_tactic(wrapper, "chemlib_crn")
+    sources = dict.fromkeys(architecture.ADAPTERS, "module\npublic import Chemlib.X")
+    sources.update({
+        dst: "theorem witness : True := trivial",
+        src: """import Chemlib.X
+structure ModelAssumptions where
+  x : Nat
+instance : LinearTransportLaw Unit := default
+example : True := witness
+theorem ignored : True := by
+  fail_if_success
+    chemlib_crn
+  trivial -- witness
+""",
+        adapter: "instance : ThermodynamicPhase Gas Unit := default",
+    })
+    sources = {m: architecture.code_only(code) for m, code in sources.items()}
+    decls = {m: list(architecture.declarations(code)) for m, code in sources.items()}
+    visible = {m: set(architecture.IMPORT.findall(code)) for m, code in sources.items()}
+    pure = {src, dst}
+    metrics = {"pure_domain_modules": len(pure)}
+    architecture.measure_v031(metrics, sources, decls, pure, visible,
+                              {"chemlib_crn": False}, set())
+    assert metrics["external_adapter_instances"] == 1
+    assert metrics["violating_adapters"] == [adapter]
+    assert metrics["vacuous_core_instances"] == 1
+    assert metrics["pure_domain_core_class_adoption"] == 0
+    assert metrics["unconnected_model_modules"] == [src]
+    assert metrics["chemlib_crn_theorems"] == 0
+    assert dst in metrics["unconsumed_modules"]
+    failed = list(architecture.failures_v031(metrics))
+    for key in ("external_adapter_instances", "migrated_adapter_reexport_violations",
+                "vacuous_core_instances", "non_terminal_unconsumed_pure_domain",
+                "unconnected_model_assumptions", "chemlib_crn requires"):
+        assert any(message.startswith(key) for message in failed), key
+    sources[src] += "\ntheorem actual : True := witness"
+    decls[src] = list(architecture.declarations(sources[src]))
+    assert architecture.body_consumers(sources, decls, pure, visible) == {dst}
 
 
 def source_checks():
@@ -962,6 +1007,7 @@ end Chemlib.Probe
 
 if __name__ == "__main__":
     os.chdir(repo.ROOT)
+    architecture_checks()
     source_checks()
     lakefile_checks()
     barrel_checks()

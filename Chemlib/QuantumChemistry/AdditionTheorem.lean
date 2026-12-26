@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.QuantumChemistry.AngularMomentum
 public import Mathlib.Analysis.Quaternion
 public import Mathlib.Analysis.Normed.Field.UnitBall
@@ -13,7 +14,6 @@ public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.Algebra.MvPolynomial.PDeriv
-
 /-!
 # Spherical harmonic addition theorem
 
@@ -28,20 +28,14 @@ namespace Chemlib.QuantumChemistry.AdditionTheorem
 noncomputable section
 open Polynomial Finset Complex
 open scoped ComplexConjugate
-
 /-- Unit directions in Cartesian coordinates. -/
 abbrev Direction := {u : Fin 3 → ℝ // u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 = 1}
-
 private def spinor (u : Direction) := (SpinHalf.bloch_sphere_surjective u.property).choose
-
 private theorem pure_spinor (u : Direction) : SpinHalf.IsPureState (spinor u) :=
   (SpinHalf.bloch_sphere_surjective u.property).choose_spec.1
-
 private theorem bloch_spinor (u : Direction) : SpinHalf.blochVector (spinor u) = u.val :=
   (SpinHalf.bloch_sphere_surjective u.property).choose_spec.2
-
 private def lin (a b : ℂ) : ℂ[X] := C a + C b * X
-
 private theorem lin_coeff (a b : ℂ) (n k : ℕ) :
     ((lin a b) ^ n).coeff k = (n.choose k : ℂ) * a ^ (n-k) * b ^ k := by
   classical
@@ -69,7 +63,6 @@ private theorem entry_conj (l j : ℕ) (a b c d : ℂ) :
     conj (entry l j a b c d) = entry l j (conj a) (conj b) (conj c) (conj d) := by
   simp only [entry, row, lin, ← coeff_map, Polynomial.map_mul, Polynomial.map_pow,
     Polynomial.map_add, map_C, map_X]
-
 private theorem contract (l : ℕ) (a b c d : ℂ) (U V : ℂ[X]) :
     ∑ j ∈ range (2*l+1), C ((2*l).choose j : ℂ) * C (entry l j a b c d) *
         U^j * V^(2*l-j) =
@@ -93,7 +86,6 @@ private theorem contract (l : ℕ) (a b c d : ℂ) (U V : ℂ[X]) :
       simp only [row, mul_pow, C_mul, C_pow, C_eq_natCast]; ring]
   simp only [mul_assoc, coeff_C_mul, entry, u, v]
   ring
-
 /-- Legendre polynomial in the binomial (Bernstein) form of Rodrigues' formula. -/
 def legendre (l : ℕ) : ℝ[X] :=
   ∑ k ∈ range (l+1), C ((l.choose k : ℝ)^2) *
@@ -793,6 +785,14 @@ theorem harmonic_from_solid (l : ℕ) (j : Fin (2 * l + 1)) (u : Direction) :
   simp only [componentScale, band, harmonic, amplitude, Complex.ofReal_div, Complex.ofReal_natCast,
     p]
   field_simp [hn]
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- A linear detector reads the same closed-shell density in every direction. -/
+theorem shell_signal {M : Type*} [Chemlib.Foundations.LinearTransportLaw M] (m : M)
+    (l : ℕ) (R : ℝ → ℂ) (r : ℝ) (u : Direction) :
+    J m (density l R r u) = (2*l+1)/(2*Real.pi) * J m (‖R r‖^2) := by
+  rw [closed_subshell, flux_smul]
 
 end
 end Chemlib.QuantumChemistry.AdditionTheorem

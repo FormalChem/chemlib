@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.SolutionMixtures
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.UnitSystems
@@ -410,4 +412,65 @@ theorem monovalentStrength_pressure_pos (t : ThermalState) (hq : 0 < q.value) :
 
 end
 
+open Chemlib.Foundations
+
+/-- Ionic strength commutes with a common linear concentration response. -/
+theorem ionicStrength_response {A : Type*} [LinearTransportLaw A] (a : A)
+    {ι : Type*} [Fintype ι] (z c : ι → ℝ) :
+    ionicStrength z (fun i => LinearTransportLaw.J a (c i)) =
+      LinearTransportLaw.J a (ionicStrength z c) := by
+  simp only [LinearTransportLaw.linear, ionicStrength, mul_assoc, ← Finset.mul_sum, mul_div_assoc]
+
 end Chemlib.Electrochemistry.DebyeHuckelActivity
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
+open Chemlib.Electrochemistry
+
+variable {S : Type*} [Fintype S]
+
+/-- Molal electrolyte on a one-kilogram solvent basis. -/
+structure DebyeHuckelElectrolyteMixture (S : Type*) [Fintype S] extends IdealMixtureState S where
+  /-- Ionic valences. -/
+  z : S → ℝ
+  /-- Dielectric permittivity. -/
+  ε : ℝ
+  /-- Thermal energy per particle. -/
+  kT : ℝ
+  /-- Elementary charge magnitude. -/
+  e : ℝ
+  permittivity_pos : 0 < ε
+  energy_pos : 0 < kT
+  charge_pos : 0 < e
+  strength_pos : 0 < DebyeHuckelActivity.ionicStrength z amount
+  coefficient_pos : 0 < DebyeHuckelActivity.limitingCoefficient ε kT e
+
+namespace DebyeHuckelElectrolyteMixture
+
+open DebyeHuckelActivity
+
+/-- Molality times the limiting-law activity coefficient. -/
+instance : ChemicalMixture (DebyeHuckelElectrolyteMixture S) S :=
+  ChemicalMixture.comap fun m =>
+    (⟨m.toMixtureSample, fun i => m.amount i *
+      Real.exp (-limitingCoefficient m.ε m.kT m.e * m.z i ^ 2 *
+        Real.sqrt (ionicStrength m.z m.amount)),
+      fun i => mul_pos (m.pos i) (Real.exp_pos _)⟩ : ActivityMixtureState S)
+
+/-- The exponential correction equals the screened charging model. -/
+theorem single_ion (m : DebyeHuckelElectrolyteMixture S) (i : S) :
+    activity m i = m.amount i * singleIonActivity m.ε m.kT
+      (screeningScale m.ε m.kT m.e * Real.sqrt (ionicStrength m.z m.amount)) (m.e * m.z i) := by
+  rw [← Real.exp_log (show 0 < singleIonActivity m.ε m.kT
+    (screeningScale m.ε m.kT m.e * Real.sqrt (ionicStrength m.z m.amount)) (m.e * m.z i)
+    from Real.exp_pos _), log_singleIonActivity _ _ _ _ _ m.strength_pos.le]
+  rfl
+
+end DebyeHuckelElectrolyteMixture
+
+end Chemlib.Bridges
+
+end

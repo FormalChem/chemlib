@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.SolutionMixtures
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateClass
@@ -318,4 +321,76 @@ theorem bubblePressure_in_units (u : UnitScale) (a b : Quantity Pressure) (x : �
   rw [toUnits_add, toUnits_smul, toUnits_smul]
   rfl
 
+open Chemlib.Foundations
+
+/-- Raoult response of a selected component at fixed temperature. -/
+noncomputable instance {ι : Type*} [Fintype ι] :
+    LinearTransportLaw (ModelAssumptions ι × ι) where
+  L s := s.1.sat s.2
+  J s x := s.1.sat s.2 * x
+  nonneg s := (s.1.sat_pos s.2).le
+  linear _ _ := rfl
+
+
+/-- The liquid composition recovers the vapor partial pressure. -/
+theorem partialPressure_response {ι : Type*} [Fintype ι] (s : ModelAssumptions ι) (i : ι) :
+    LinearTransportLaw.J (s, i) (s.x i) = s.y i * s.P := by
+  change s.sat i * s.x i = _
+  rw [mul_comm, component_balance]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Standard atmosphere expressed in bar. -/
+theorem atmosphere_in_bar :
+    toUnits barScale standardAtmosphere =
+      1.01325 := by
+  chemlib_convert
+
+/-- Strict bounds for standard atmosphere expressed in bar. -/
+theorem atmosphere_in_bar_bounds :
+    toUnits barScale standardAtmosphere ∈
+      Set.Ioo 1.013 1.014 := by
+  chemlib_interval
+
+/-- Reference bar expressed in atmospheres. -/
+theorem bar_in_atmospheres :
+    toUnits atmScale barPressure =
+      1 / 1.01325 := by
+  chemlib_convert
+
+/-- Strict bounds for reference bar expressed in atmospheres. -/
+theorem bar_in_atmospheres_bounds :
+    toUnits atmScale barPressure ∈
+      Set.Ioo 0.9869 0.987 := by
+  chemlib_interval
+
 end Chemlib.ChemicalEngineering.BubbleDewPoint
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
+open Chemlib.ChemicalEngineering
+
+variable {S : Type*} [Fintype S]
+
+/-- An ideal liquid whose composition matches a measured vapor equilibrium. -/
+structure RaoultVLEMixture (S : Type*) [Fintype S] extends IdealMixtureState S where
+  /-- Component saturation pressures and equilibrium compositions. -/
+  vle : BubbleDewPoint.ModelAssumptions S
+  composition : ∀ i, vle.x i = amount i / ∑ j, amount j
+
+/-- Ideal liquid activities. -/
+instance : ChemicalMixture (RaoultVLEMixture S) S :=
+  ChemicalMixture.comap RaoultVLEMixture.toIdealMixtureState
+
+/-- The same partial pressure satisfies Raoult and Dalton laws. -/
+theorem RaoultVLEMixture.raoult (m : RaoultVLEMixture S) (i : S) :
+    activity m i * m.vle.sat i = m.vle.y i * m.vle.P := by
+  rw [← m.vle.dalton, m.vle.raoult, m.composition]
+  rfl
+
+end Chemlib.Bridges
+
+end

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.ChemicalEngineering.EquilibriumConversion
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
@@ -434,5 +436,21 @@ noncomputable def vapourFlow
 theorem flash_balance (β : Quantity Dimensionless) (feed : Quantity (base .amount - base .time)) :
     vapourFlow β feed + vapourFlow (Quantity.one - β) feed = feed := by
   chemlib_units
+
+open Chemlib.Foundations
+
+/-- A linear readout commutes with partitioning between liquid and vapor. -/
+theorem vapor_readout {A : Type*} [LinearTransportLaw A] (a : A)
+    {ι : Type*} (z K : ι → ℝ) (b : ℝ) (i : ι) :
+    LinearTransportLaw.J a (vapor z K b i) =
+      K i * LinearTransportLaw.J a (liquid z K b i) := by
+  rw [vapor, liquid, mul_div_assoc, LinearTransportLaw.flux_smul]
+
+/-- Higher equilibrium conversion increases vapor fraction when product is the light key. -/
+theorem reactive_flash_mono {l h : ℝ} (hl : 1 < l) (hh : h < 1) :
+    StrictMonoOn (fun k => binaryVaporFraction l h (EquilibriumConversion.equilibriumConversion k))
+      (Set.Ioi 0) :=
+  fun _ hx _ hy hxy => binaryVaporFraction_strictMono hl hh
+    (EquilibriumConversion.equilibriumConversion_strictMonoOn hx hy hxy)
 
 end Chemlib.ChemicalEngineering.FlashCalculation

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Add
@@ -377,5 +378,18 @@ theorem mulliken_energy (s : Species) (ion aff : Quantity Energy)
     ((1 / 2 : ℝ) • (ion + aff)).value = chi s := by
   rw [Quantity.smul_value, Quantity.add_value, hi, ha, mulliken_electronegativity]
   ring
+
+end Chemlib.OrganicAndInorganic.HSABHardness
+
+namespace Chemlib.OrganicAndInorganic.HSABHardness
+
+open Chemlib.Foundations ChemicalMixture
+
+/-- The mole-fraction average of Mulliken electronegativities is minus molar Gibbs
+energy when the reference potentials are the mixture chemical potentials. -/
+theorem mixture_chi {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (s : S → Species) (h : ∀ i, (s i).mu = chemPot m i) :
+    ∑ i, moleFraction m i * chi (s i) = -molarGibbs m := by
+  simp only [chi, h, mul_neg, Finset.sum_neg_distrib, molarGibbs_eq_sum]
 
 end Chemlib.OrganicAndInorganic.HSABHardness

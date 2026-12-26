@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
+public import Chemlib.OrganicAndInorganic.KineticIsotopeEffect
+public import Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms
 public import Chemlib.Meta.ChemTacticsCore
@@ -404,5 +407,41 @@ theorem capture_step_ratio {n : ℕ} (p : Fin n → LigandSubstitutionMechanisms
 /-- Common flux makes every edge velocity zero. -/
 @[chemlib_simp] theorem uniform_velocity {n : ℕ} [NeZero n] (f b x : Profile n)
     (h : Steady f b x) (i : Fin n) : velocity f b x i = 0 := h i
+
+end Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
+
+namespace Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
+
+open E2AntiPeriplanarElimination KineticIsotopeEffect WadeMingosClusterRules
+
+/-- For a common prefactor the anti geometry accelerates an elimination step
+whose barrier includes the donor–acceptor perturbation. -/
+theorem anti_step_faster {n : ℕ} (i : Fin n) {s p gap θ ν rt : ℝ}
+    (hs : 0 < s) (hp : 0 < p) (hg : 0 < gap) (h : ¬ IsAnti θ)
+    (hν : 0 < ν) (hr : 0 < rt) (A B : Profile n) (base : ℝ)
+    (ha : A i = base + -(overlapStrength s p Real.pi) / gap)
+    (hb : B i = base + -(overlapStrength s p θ) / gap) :
+    eyringRate ν rt B i < eyringRate ν rt A i := by
+  apply mul_lt_mul_of_pos_left _ hν
+  apply Real.exp_lt_exp.mpr
+  apply div_lt_div_of_pos_right _ hr
+  rw [ha, hb]
+  exact neg_lt_neg (add_lt_add_right (anti_energy_shift_strict hs hp hg h) _)
+
+/-- The isotope factor for a forward step agrees with the ground-state
+rate ratio when the electronic prefactor is common. -/
+theorem step_isotope_ratio {n : ℕ} (i : Fin n) (A : Profile n)
+    {ν : ℝ} (hν : 0 < ν) (r : ℝ) (s : Option ℝ) (H D T : ℝ) :
+    groundRate ν (A i) r s H T / groundRate ν (A i) r s D T = zpeKIE r s H D T :=
+  (bigeleisenMayer_rateRatio hν (A i) r s H D T).2
+
+/-- With one identical cycle per vertex of a closo catalyst, the aggregate
+turnover scales with the number of skeletal pairs minus one. -/
+theorem closo_turnover {n : ℕ} [NeZero n] (f b x : Profile n)
+    (m : ModelAssumptions) (h : m.holes.card = 0) :
+    ∑ _ : Fin (vertexCount m), turnover f b x =
+      ((skeletalPairs m : ℝ) - 1) * turnover f b x := by
+  rw [(closo_rule m h).1]
+  simp
 
 end Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle

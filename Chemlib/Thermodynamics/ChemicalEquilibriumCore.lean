@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.ChemicalSystemClass
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -307,5 +309,33 @@ theorem reducedGibbs_recover
   chemlib_thermo
 
 end ThermoUnits
+
+end Chemlib.Thermodynamics.ChemicalEquilibrium
+
+namespace Chemlib.Thermodynamics.ChemicalEquilibrium
+
+open Chemlib.Foundations
+
+/-- A positive-activity mixture satisfies mass action exactly at zero reaction Gibbs energy. -/
+theorem mixture_mass_action {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M)
+    (ν : S → ℝ) :
+    let b := ChemicalMixture.thermalState m
+    reactionGibbs ν (ChemicalMixture.stdChemPot m) (ChemicalMixture.activity m) b.R b.T = 0 ↔
+      ChemicalMixture.reactionQuotient m ν =
+        equilibriumConstant (ChemicalMixture.standardReactionGibbs m ν) b.R b.T :=
+  reactionGibbs_eq_zero_iff _ _ _ _ _ (ChemicalMixture.activity_pos m)
+    (ChemicalMixture.thermalState m).R_pos (ChemicalMixture.thermalState m).T_pos
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {G S V μ : Potential} {t p n : ℝ}
+
+/-- Pressure sensitivity of the affinity for a single extent coordinate. -/
+theorem affinity_pressure (c : Gibbs G S V μ) (h : MixedPartials (yAmount G) p n t) :
+    dY (-μ) t p n = -dN V t p n := by chemlib_maxwell
+
+/-- Thermal sensitivity of affinity equals the reaction entropy. -/
+theorem affinity_temperature (c : Gibbs G S V μ) (h : MixedPartials (xAmount G) t n p) :
+    dX (-μ) t p n = dN S t p n := by chemlib_maxwell
 
 end Chemlib.Thermodynamics.ChemicalEquilibrium

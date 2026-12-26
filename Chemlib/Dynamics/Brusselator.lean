@@ -1,4 +1,5 @@
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Foundations.ChemicalSystemClass
 
@@ -409,3 +410,54 @@ theorem steadyConcentration_nonneg {M S : Type*} [Fintype S] [ChemicalMixture M 
   mul_nonneg (steadyState_pos ha hb i).le (mul_nonneg (moleFraction_nonneg m j) hc)
 
 end Chemlib.Dynamics.Brusselator
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Kinetics Kinetics.ReactionNetworkSystem Dynamics
+
+/-- The feed and sink are external reservoirs. -/
+structure BrusselatorNetwork where
+  /-- Fixed feed parameters. -/
+  m : Brusselator.ModelAssumptions
+
+instance BrusselatorNetwork.system :
+    ReactionNetworkSystem BrusselatorNetwork (Fin 2) where
+  complexCount _ := 5
+  reactionCount _ := 4
+  toNetwork _ :=
+    { complexVec := ![![0, 0],
+        ![1, 0],
+        ![0, 1],
+        ![2, 1],
+        ![3, 0]]
+      source := ![0, 1, 3, 1]
+      target := ![1, 2, 4, 0] }
+  rateConst n := ![n.m.A, n.m.B, 1, 1]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.m.A_pos
+    · exact n.m.B_pos
+    · exact one_pos
+    · exact one_pos
+
+/-- The four channels recover the complete nonlinear Brusselator field. -/
+theorem BrusselatorNetwork.flux (n : BrusselatorNetwork) (x : Fin 2 → ℝ) :
+    netFlux n x = Brusselator.field n.m.A n.m.B x := by
+  rw [netFlux_eq_sum]
+  funext i
+  fin_cases i <;>
+    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+      Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
+      Brusselator.field] <;> ring
+
+/-- The network has exactly one stationary concentration vector. -/
+theorem BrusselatorNetwork.unique_steady (n : BrusselatorNetwork) :
+    ∃! x, ReactionNetworkSystem.netFlux n x = 0 := by
+  simp only [n.flux]
+  exact (Brusselator.modelAssumptions_bridge n.m).1
+
+end Chemlib.Bridges
+
+end

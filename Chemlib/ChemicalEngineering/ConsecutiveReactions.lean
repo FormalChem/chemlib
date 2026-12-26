@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.Flow
@@ -439,4 +441,62 @@ noncomputable def intermediateRate
 theorem intermediateRate_balance (k l : Quantity Frequency) (z : State) :
     (intermediateRate k ⟨z 0⟩ l ⟨z 1⟩).value = balances k.value l.value z 1 := rfl
 
+open Chemlib.Foundations
+
+/-- A linear detector resolves formation and depletion contributions additively. -/
+theorem intermediate_readout {A : Type*} [LinearTransportLaw A] (a : A) (k l : ℝ) (z : State) :
+    LinearTransportLaw.J a (balances k l z 1) =
+      LinearTransportLaw.J a (k * z 0) - LinearTransportLaw.J a (l * z 1) := by
+  change LinearTransportLaw.J a (k * z 0 - l * z 1) = _
+  rw [sub_eq_add_neg, LinearTransportLaw.flux_add, LinearTransportLaw.flux_neg, sub_eq_add_neg]
+
 end Chemlib.ChemicalEngineering.ConsecutiveReactions
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Kinetics Kinetics.ReactionNetworkSystem
+
+/-- Series conversion A → B → C. -/
+structure ConsecutiveSeriesNetwork where
+  /-- First rate. -/
+  k₁ : ℝ
+  /-- Second rate. -/
+  k₂ : ℝ
+  /-- Positive first coefficient. -/
+  first : 0 < k₁
+  /-- Positive second coefficient. -/
+  second : 0 < k₂
+
+instance ConsecutiveSeriesNetwork.system :
+    ReactionNetworkSystem ConsecutiveSeriesNetwork (Fin 3) where
+  complexCount _ := 3
+  reactionCount _ := 2
+  toNetwork _ :=
+    { complexVec := ![![1, 0, 0],
+        ![0, 1, 0],
+        ![0, 0, 1]]
+      source := ![0, 1]
+      target := ![1, 2] }
+  rateConst n := ![n.k₁, n.k₂]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.first
+    · exact n.second
+
+open ChemicalEngineering.ConsecutiveReactions in
+/-- Series production agrees with the three batch balances. -/
+theorem ConsecutiveSeriesNetwork.flux (n : ConsecutiveSeriesNetwork) (x : Fin 3 → ℝ) :
+    netFlux n x = balances n.k₁ n.k₂ x := by
+  rw [netFlux_eq_sum]
+  funext i
+  fin_cases i <;>
+    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+      Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
+      balances]
+  ring
+
+end Chemlib.Bridges
+
+end

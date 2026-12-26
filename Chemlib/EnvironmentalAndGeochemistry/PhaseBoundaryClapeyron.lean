@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -219,5 +222,47 @@ theorem clapeyronSlope_enthalpy (dh : Quantity MolarEnergy) (temp : Quantity (ba
     (clapeyronSlope dh temp dv).value * (temp.value * dv.value) = dh.value := by
   rw [clapeyronSlope_value]
   chemlib_thermo
+
+open Chemlib.Foundations
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar thermal energy at 298.15 K in kJ/mol. -/
+theorem thermal_energy_ambient :
+    gasConstant.value * 298.15 / kilojoulePerMole.value =
+      2.478957029602388506 := by
+  chemlib_convert
+
+/-- Strict bounds for molar thermal energy at 298.15 K in kJ/mol. -/
+theorem thermal_energy_ambient_bounds :
+    gasConstant.value * 298.15 / kilojoulePerMole.value ∈
+      Set.Ioo 2.478 2.479 := by
+  chemlib_interval
+
+/-- Molar thermal energy at 273.15 K in kJ/mol. -/
+theorem thermal_energy_ice :
+    gasConstant.value * 273.15 / kilojoulePerMole.value =
+      2.271095464148557506 := by
+  chemlib_convert
+
+/-- Strict bounds for molar thermal energy at 273.15 K in kJ/mol. -/
+theorem thermal_energy_ice_bounds :
+    gasConstant.value * 273.15 / kilojoulePerMole.value ∈
+      Set.Ioo 2.271 2.272 := by
+  chemlib_interval
+
+open Chemlib.Thermodynamics.PhaseCoexistence
+
+/-- Positive climate sensitivity and coexistence slope give a positive first-order
+pressure shift under a doubling of the absorbing gas. -/
+theorem doubling_pressure_shift {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) (s : RadiativeForcing.ModelAssumptions)
+    {b : ℝ} (hb : 0 < b) {ph : Phases} {P : ℝ → ℝ} {T : ℝ}
+    (h : ModelAssumptions ph P T)
+    (hj : 0 < jump molarEnthalpy ph (T, P T) * jump molarVolume ph (T, P T)) :
+    0 < deriv P T * LinearTransportLaw.J a (RadiativeForcing.forcing s b (2 * b)) := by
+  rw [LinearTransportLaw.linear, RadiativeForcing.doubling_forcing s hb]
+  exact mul_pos ((pressure_slope_pos_iff h).mpr hj) (mul_pos ha
+    (mul_pos (div_pos s.contrast_pos s.decay_pos) (Real.log_pos (by norm_num))))
 
 end Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron

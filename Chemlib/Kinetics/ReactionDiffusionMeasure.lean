@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.Meta.ChemTacticsCore
 
@@ -296,5 +298,46 @@ noncomputable def localAmount {X : Type*} [MeasureTheory.MeasureSpace X] (q : Fl
       toUnits u (⟨q.c t x⟩ : Quantity Concentration) * toUnits u v := by
   unfold localAmount
   chemlib_units
+
+end Chemlib.Kinetics.ReactionDiffusionMeasure
+
+namespace Chemlib.Kinetics.ReactionDiffusionMeasure
+
+/-- A directed exchange cycle through three compartments. -/
+def compartmentMatrix : Matrix (Fin 3) (Fin 3) ℚ :=
+  !![-1, 0, 1;
+     1, -1, 0;
+     0, 1, -1]
+
+/-- A strictly positive conserved weighting of the compartment coordinates. -/
+theorem compartment_conserved_weights :
+    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 3,
+      ∑ i, w i * compartmentMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every compartment channel. -/
+theorem compartment_steady_flux :
+    ∃ v : Fin 3 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
+      ∑ j, compartmentMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.Kinetics.ReactionDiffusionMeasure
+
+namespace Chemlib.Kinetics.ReactionDiffusionMeasure
+
+open Chemlib.Foundations MeasureTheory
+
+/-- The scalar spatial transport channel of a measured flow. -/
+noncomputable instance diffusionLaw {Ω : Type*} [MeasureSpace Ω] :
+    LinearTransportLaw (Flow Ω) where
+  L q := q.D
+  J q x := q.D * x
+  nonneg q := q.nonneg
+  linear _ _ := rfl
+
+/-- The diffusion term in the energy balance has dissipative sign. -/
+theorem gradient_power {Ω : Type*} [MeasureSpace Ω] (q : Flow Ω) (t : ℝ) (x : Ω) :
+    0 ≤ q.grad t x * (q.D * q.grad t x) :=
+  LinearTransportLaw.dissipation_nonneg q _
 
 end Chemlib.Kinetics.ReactionDiffusionMeasure

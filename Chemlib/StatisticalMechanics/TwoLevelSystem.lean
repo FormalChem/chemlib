@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -577,3 +579,41 @@ def gapScale (m : ModelAssumptions) : Quantity (base .temperature) :=
 end Chemlib.StatisticalMechanics.TwoLevelSystem
 
 end
+
+namespace Chemlib.StatisticalMechanics.TwoLevelSystem
+
+open Chemlib.Foundations Premises
+
+/-- A spin bath relaxing towards a reservoir with a fixed time constant. -/
+structure ThermalContact extends ModelAssumptions where
+  /-- Equilibrium temperature at which the response is linearized. -/
+  bath : PositiveTemperature
+  /-- Energy relaxation time. -/
+  τ : ℝ
+  τ_pos : 0 < τ
+
+/-- In the relaxation-time approximation thermal conductance is heat capacity over time. -/
+noncomputable instance : LinearTransportLaw ThermalContact where
+  L c := heatCapacity c.toModelAssumptions c.bath.T / c.τ
+  J c ΔT := heatCapacity c.toModelAssumptions c.bath.T / c.τ * ΔT
+  nonneg c := div_nonneg (heatCapacity_pos _ c.bath.T_pos).le c.τ_pos.le
+  linear _ _ := rfl
+
+/-- Increasing the temperature drop strictly increases the heat current. -/
+theorem ThermalContact.current_strictMono (c : ThermalContact) :
+    StrictMono (LinearTransportLaw.J c) :=
+  LinearTransportLaw.strictMono_of_pos c
+    (div_pos (heatCapacity_pos _ c.bath.T_pos) c.τ_pos)
+
+open Chemlib.Foundations.Premises Chemlib.StatisticalMechanics.MeanFieldMagnetization
+
+/-- Identifying the gap with one exchange quantum gives the one-neighbor Curie scale. -/
+theorem heatCapacity_curie (m : ModelAssumptions) (t : PositiveTemperature) :
+    let k : BoltzmannConstant := ⟨m.k, m.k_pos⟩
+    heatCapacity m t.T = m.N * m.k * schottky ((curiePoint ⟨m.gap⟩ 1 k).value / t.T) := by
+  intro k
+  rw [← reducedCoupling_eq_temperatureRatio, Nat.cast_one, one_mul, inv_mul_eq_div]
+  change m.N * m.k * schottky (m.gap / m.k / t.T) = _ * schottky (m.gap / (m.k * t.T))
+  rw [div_div]
+
+end Chemlib.StatisticalMechanics.TwoLevelSystem

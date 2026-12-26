@@ -17,6 +17,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PREMISES = "Chemlib.Foundations.Premises"
 CLASSES = {
+    "DynamicalFlowSystem": "flow_modules",
+    "MolecularStructureSystem": "structure_modules",
     "EquationOfState": "eos_modules",
     "CanonicalEnsemble": "canonical_modules",
     "ActivatedRateLaw": "activated_modules",
@@ -50,7 +52,7 @@ COMMAND = re.compile(
     r"(?P<mods>(?:(?:noncomputable|private|protected|public|meta|local|scoped|unsafe|partial)\s+)*)"
     r"(?P<kind>section|namespace|end|variables?|instance|class|structure|"
     r"theorem|lemma|def|abbrev|example|opaque|axiom|inductive|open|export|"
-    r"attribute|macro_rules|syntax|elab|macro|initialize|set_option|module|import|#\w+)\b"
+    r"include|omit|alias|notation|attribute|macro_rules|syntax|elab|macro|initialize|set_option|module|import|#\w+)\b"
 )
 BINDER = re.compile(r"[(\{]\s*([\w'\s]+?)\s*:\s*([^(){}]+)[)}]")
 CLASS_BINDER = re.compile(
@@ -122,7 +124,7 @@ def declarations(code):
         elif kind in ("variable", "variables"):
             scopes[-1].append(text)
         elif kind in ("class", "structure", "instance", "theorem", "lemma", "def",
-                      "abbrev", "example", "opaque", "axiom"):
+                      "abbrev", "example", "opaque", "axiom", "inductive"):
             sig = signature(text)
             used = set(WORDS.findall(sig))
             active = []
@@ -154,7 +156,257 @@ def reachable(module, imports):
     return seen
 
 
+
+ADAPTERS = {
+    "Chemlib.Thermodynamics.EOSPhaseInstances",
+    "Chemlib.Thermodynamics.PhaseInstances",
+    "Chemlib.Thermodynamics.SolutionMixtureInstances",
+    "Chemlib.Bridges.CrossDomainPhaseInstances",
+    "Chemlib.Bridges.DomainMixtureInstances",
+    "Chemlib.Bridges.CrossDomainNetworkInstances",
+    "Chemlib.Bridges.SpectroscopyHamiltonianInstances",
+    "Chemlib.Kinetics.KineticsNetworkInstances",
+    "Chemlib.Kinetics.ReactionNetworkInstances",
+    "Chemlib.QuantumChemistry.Operators.QuantumModelInstances",
+    "Chemlib.QuantumChemistry.Operators.HamiltonianInstances",
+    "Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis",
+    "Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge",
+}
+FOUNDATIONAL_BASES = {"Chemlib.Foundations." + stem for stem in (
+    "LinearTransportInterface", "StoichiometricSystemInterface", "ChemicalSystemInstances")}
+# No existing first-argument Unit carriers need grandfathering. Species and
+# reaction indices after the carrier may legitimately be singleton types.
+CORE_CLASS_EXEMPT_UTILITIES = frozenset()
+# Endpoints of the global flow, implicit Euler and phase equilibrium arguments.
+TERMINAL_APPLICATION_LEAVES = {
+    # Endpoints for exchanger design, discharge performance and exposure.
+    "Chemlib.ChemicalEngineering.EffectivenessNTU",
+    "Chemlib.Electrochemistry.BatteryThermodynamics",
+    "Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation",
+    "Chemlib.Dynamics.PicardPositiveFlow",
+    "Chemlib.Dynamics.SobolevWeakPDE",
+    "Chemlib.Thermodynamics.GibbsConvexHull",
+}
+TACTICS = {
+    "chemlib_crn": ("CRNTactics", 20, 10),
+    "chemlib_maxwell": ("MaxwellTactics", 20, 10),
+    "chemlib_convert": ("UnitConvertTactics", 15, 8),
+    "chemlib_interval": ("UnitConvertTactics", 15, 8),
+}
+IDENT = re.compile(r"[\w']+(?:\.[\w']+)*")
+
+
+def core_instance(text):
+    """Return class and model heads, never a class from the binder list."""
+    result = signature(signature(text), result_type=True).lstrip(" (")
+    cls = IDENT.match(result)
+    if not cls or cls[0].split(".")[-1] not in FAMILY:
+        return None
+    model = IDENT.match(result[cls.end():].lstrip(" \t\n("))
+    return cls[0].split(".")[-1], model[0].split(".")[-1] if model else ""
+
+
+def nonvacuous(carrier):
+    return carrier not in {"", "Unit", "PUnit", "Empty"}
+
+
+def reexport_only(code):
+    # A positive allowlist also rejects unknown commands, including notation
+    # and syntax extensions which the declaration scanner doesn't enumerate.
+    code = re.sub(r":=\s*\n\s*", ":= ", code)
+    for line in code.splitlines():
+        line = line.strip()
+        if not line or line == "module":
+            continue
+        if re.fullmatch(r"(?:(?:public )?import|namespace|end)\s+[\w.']+|end", line):
+            continue
+        if re.fullmatch(r"(?:@\[expose\]\s+)?(?:public |noncomputable )*section", line):
+            continue
+        if re.fullmatch(r"(?:public |noncomputable )*abbrev\s+[\w.']+[^;]*?:=\s*"
+                        r"@?[\w.']+(?:\s+[\w']+)*", line):
+            continue
+        return False
+    return True
+
+
+def genuine_tactic(source, tactic):
+    # Retain just the requested syntax literal when stripping comments/strings.
+    code = code_only(source.replace(f'"{tactic}"', " tacticLiteral "))
+    return bool(re.search(r"(?m)^\s*elab\s+(?:\([^)]*\)\s*)?tacticLiteral\s*:\s*tactic\b", code)
+                and re.search(r"\b(?:MetaM|TacticM)\b", code))
+
+
+def proof_body(text):
+    """Skip failure assertions, including indented blocks and parenthesized scripts."""
+    body = text[len(signature(text)):]
+    if "fail_if_success" not in body:
+        return body
+    keep, indent, depth = [], None, 0
+    for line in body.splitlines():
+        if not line.strip():
+            continue
+        col = len(line) - len(line.lstrip())
+        if depth > 0 or (indent is not None and col > indent):
+            depth += line.count("(") - line.count(")")
+            continue
+        before, marker, after = line.partition("fail_if_success")
+        indent = col if marker else None
+        depth = after.count("(") - after.count(")")
+        keep.append(before)
+    return "\n".join(keep)
+
+
+def public_names(code, decls):
+    """Qualify public names so repeated short names do not create spurious edges."""
+    scopes = []
+    texts = {cmd.start(): text for cmd, text, _ in decls}
+    for cmd in COMMAND.finditer(code):
+        kind = cmd["kind"]
+        if kind == "namespace":
+            scopes.append(code[cmd.end():].split(None, 1)[0])
+        elif kind == "section":
+            scopes.append("")
+        elif kind == "end" and scopes:
+            scopes.pop()
+        elif cmd.start() in texts and kind != "example" and "private" not in cmd["mods"]:
+            match = IDENT.match(texts[cmd.start()])
+            if match:
+                name = match[0]
+                full = ".".join([s for s in scopes if s] + [name])
+                yield kind, name.removeprefix("_root_.") if name.startswith("_root_.") else full
+
+
+def references_in(text, owners, visible):
+    for word in set(IDENT.findall(text)):
+        candidates = [(name, owner) for name, owner in owners.get(word.split(".")[-1], ())
+                      if owner in visible and (name == word or name.endswith("." + word))]
+        if len(candidates) == 1:
+            yield candidates[0]
+
+
+def body_consumers(sources, decls, pure, visible):
+    owners = {}
+    for module in pure:
+        for _, name in public_names(sources[module], decls[module]):
+            owners.setdefault(name.split(".")[-1], []).append((name, module))
+    consumed = set()
+    for src in pure:
+        scope = visible[src] | {src}
+        for cmd, text, _ in decls[src]:
+            if cmd["kind"] not in {"theorem", "lemma", "def", "instance"}:
+                continue
+            body = proof_body(text)
+            if cmd["kind"] == "instance":
+                value = body.removeprefix(":=").strip()
+                if IDENT.fullmatch(value) or re.fullmatch(r"by\s+(?:exact\s+)?[\w.']+", value):
+                    continue
+            bound = {n for names, _ in BINDER.findall(signature(text)) for n in names.split()}
+            for name, dst in references_in(body, owners, scope):
+                if src != dst and name.split(".")[-1] not in bound:
+                    consumed.add(dst)
+    return consumed
+
+
+def unconnected_models(sources, decls, visible, native):
+    structures, users, models, connected = {}, {}, set(), set()
+    for module, code in sources.items():
+        for kind, name in public_names(code, decls[module]):
+            if kind == "structure" and not module.startswith(("Chemlib.Foundations.", "Chemlib.Meta.")):
+                structures.setdefault(name.split(".")[-1], []).append((name, module))
+    for module, rows in decls.items():
+        scope = visible[module] | {module}
+        for cmd, text, sig in rows:
+            kind = cmd["kind"]
+            if kind == "structure" and text.split()[0].split(".")[-1] == "ModelAssumptions":
+                models.add(module)
+            if kind == "example":
+                continue
+            # Do not count the structure declaration itself as a use.
+            expr = text if kind == "instance" else text[len(text.split()[0]):]
+            for name, _ in references_in(expr + " " + sig[len(signature(text)):], structures, scope):
+                users.setdefault(name, set()).add(module)
+            if kind in {"theorem", "lemma"}:
+                words = set(WORDS.findall(expr + " " + sig))
+                for cls, carrier, inst in native.get(module, ()):
+                    if inst in words or (carrier in words and cls in words):
+                        connected.add(module)
+    for modules in users.values():
+        if len(modules) >= 2:
+            connected.update(modules)
+    return sorted(models - connected)
+
+
+def measure_v031(metrics, sources, decls, pure, visible, genuine, strict):
+    native, vacuous, external, bases = {}, [], [], []
+    tactic_uses = {name: set() for name in TACTICS}
+    for module, rows in decls.items():
+        carriers = {text.split()[0] for cmd, text, _ in rows
+                    if cmd["kind"] in {"structure", "inductive"}}
+        for cmd, text, _ in rows:
+            if cmd["kind"] == "instance" and (pair := core_instance(text)):
+                cls, carrier = pair
+                if module in ADAPTERS:
+                    external.append(module)
+                if not nonvacuous(carrier):
+                    vacuous.append(f"{module}: {cls} {carrier}")
+                    continue
+                if module in FOUNDATIONAL_BASES and carrier in carriers:
+                    bases.append(module)
+                name = IDENT.match(text)
+                native.setdefault(module, []).append((cls, carrier, name[0].split(".")[-1] if name else ""))
+            if cmd["kind"] in {"theorem", "lemma"} and "chemlib_" in text:
+                body = proof_body(text)
+                if re.search(r"\b(?:sorry|admit)\b", body):
+                    continue
+                for tactic in TACTICS:
+                    if re.search(rf"(?<![\w'.]){tactic}(?![\w'])", body):
+                        tactic_uses[tactic].add((module, cmd.start()))
+    bad = sorted(m for m in ADAPTERS if m not in sources or not reexport_only(sources[m]))
+    disconnected = unconnected_models(sources, decls, visible, native)
+    consumed = body_consumers(sources, decls, pure, visible)
+    unused = sorted(pure - consumed - TERMINAL_APPLICATION_LEAVES)
+    adopted = pure & (strict | native.keys())
+    metrics.update(
+        external_adapter_instances=len(external), foundational_base_instances=len(bases),
+        migrated_adapter_reexport_violations=len(bad), violating_adapters=bad,
+        vacuous_core_instances=len(vacuous), vacuous_core_instance_names=sorted(vacuous),
+        unconnected_model_assumptions=len(disconnected), unconnected_model_modules=disconnected,
+        pure_domain_core_class_modules=len(adopted),
+        pure_domain_core_class_adoption=len(adopted) / len(pure),
+        core_class_exempt_utilities=len(CORE_CLASS_EXEMPT_UTILITIES),
+        missing_core_class_modules=sorted(pure - adopted - CORE_CLASS_EXEMPT_UTILITIES),
+        terminal_application_leaves=len(TERMINAL_APPLICATION_LEAVES),
+        pure_domain_with_body_consumers=len(consumed),
+        non_terminal_unconsumed_pure_domain=len(unused), unconsumed_modules=unused,
+        genuine_tactics=genuine,
+    )
+    for tactic, uses in tactic_uses.items():
+        metrics[tactic + "_theorems"] = len(uses)
+        metrics[tactic + "_modules"] = len({module for module, _ in uses})
+
+
+def failures_v031(metrics):
+    for key in ("external_adapter_instances", "migrated_adapter_reexport_violations",
+                "unconnected_model_assumptions", "non_terminal_unconsumed_pure_domain",
+                "vacuous_core_instances"):
+        if metrics[key] != 0:
+            yield f"{key} == 0 (actual {metrics[key]})"
+    for key, cap in (("core_class_exempt_utilities", 28), ("terminal_application_leaves", 25)):
+        if metrics[key] > cap:
+            yield f"{key} <= {cap} (actual {metrics[key]})"
+    limits = {"pure_domain_modules": 362, "pure_domain_core_class_adoption": 0.92}
+    for tactic, (_, proofs, modules) in TACTICS.items():
+        if not metrics["genuine_tactics"].get(tactic):
+            yield f"{tactic} requires elab and TacticM or MetaM"
+        limits[tactic + "_theorems"] = proofs
+        limits[tactic + "_modules"] = modules
+    for key, minimum in limits.items():
+        if metrics[key] < minimum:
+            yield f"{key} >= {minimum} (actual {metrics[key]})"
+
+
 def measure():
+    decls, genuine = {}, {}
     sources, imports, long_files = {}, {}, []
     for path in sorted((ROOT / "Chemlib").rglob("*.lean")):
         relative = path.relative_to(ROOT)
@@ -165,6 +417,10 @@ def measure():
         if path.name == "All.lean":
             continue
         sources[name] = code
+        decls[name] = list(declarations(code))
+        for tactic, (stem, _, _) in TACTICS.items():
+            if name == "Chemlib.Meta." + stem:
+                genuine[tactic] = genuine_tactic(raw, tactic)
         lines = len(raw.splitlines())
         if lines > 800:
             long_files.append({"path": relative.as_posix(), "lines": lines})
@@ -201,6 +457,7 @@ def measure():
     real_consumers = {dst for src, dst in edges if not src.startswith("Chemlib.Bridges.")
                       and not src.endswith(("Synthesis", "Instances"))}
     uncovered = []
+    quantity_owners = set()
     metrics.update(
         non_terminal_islands=len(non_terminal), non_terminal_island_modules=non_terminal,
         pure_domain_modules=len(pure_domain),
@@ -233,7 +490,7 @@ def measure():
         has_premises = bare = quantity_tool = dim = False
         rules = 0
         references[module] = set()
-        for cmd, text, sig in declarations(code):
+        for cmd, text, sig in decls[module]:
             kind = cmd["kind"]
             public = "private" not in cmd["mods"]
             name = text.split()[0].split(".")[-1] if text else ""
@@ -282,6 +539,7 @@ def measure():
                 and module + "Quantity" not in sources):
             uncovered.append(module)
         if module in domain_sources and has_quantity_theorem:
+            quantity_owners.add(module)
             metrics["domain_quantity_theorem_modules"] += 1
             theorem_domains.add(domain)
         if module != PREMISES:
@@ -300,6 +558,13 @@ def measure():
         metrics["chemlib_simp_rules"] += rules
         metrics["chemlib_simp_modules"] += rules > 0
         metrics["dim_eq_modules"] += dim
+
+    # Compatibility modules can only forward the dimensional API. Require a
+    # direct public import of a domain module that proves a Quantity theorem.
+    forwarded = {m for m in ADAPTERS & set(uncovered) if reexport_only(sources[m])
+                 and quantity_owners.intersection(
+                     re.findall(r"(?m)^public import ([\w.']+)", sources[m]))}
+    uncovered = [m for m in uncovered if m not in forwarded]
 
     metrics["domain_total_modules"] = (
         len(sources) - metrics["foundations_modules"] - metrics["meta_modules"]
@@ -334,7 +599,6 @@ def measure():
         opened = re.compile(rf"(?m)^\s*open\s+[^\n]*\b(?:{ns_alt})\b")
         consumers = set(instances[cls])
         strict_modules.update(definitions[cls])
-        strict_modules.update(instances[cls])
         strict_modules.update(owner for owner, _ in generic[cls])
         for (owner, _), theorem in generic[cls].items():
             bare_call = re.compile(rf"(?<![.\w']){re.escape(theorem)}(?![\w'])")
@@ -369,9 +633,9 @@ def measure():
         domain_without_quantity_modules=uncovered,
         total_core_instances=sum(len(instances[cls]) for cls in CLASSES),
         native_in_domain_instances=sum(m in pure_domain for cls in CLASSES for m in instances[cls]),
-        pure_domain_core_class_modules=len(pure_domain & strict_modules),
-        pure_domain_core_class_adoption=len(pure_domain & strict_modules) / len(pure_domain),
     )
+    measure_v031(metrics, sources, decls, pure_domain, visible, genuine, strict_modules)
+    strict_modules.update(m for cls in CLASSES for m in instances[cls])
     metrics["strict_typeclass_modules"] = len(strict_modules)
     metrics["total_typeclass_modules"] = len(all_modules)
     metrics["total_generic_theorems"] = len(all_theorems)
@@ -486,10 +750,13 @@ def markdown(metrics):
         "total_generic_theorems": "Distinct generic theorems",
     }
     for key, value in metrics.items():
+        label = labels.get(key, key.replace("_", " "))
         if isinstance(value, float):
-            print(f"| {labels[key]} | {value:.2%} |")
+            print(f"| {label} | {value:.2%} |")
         elif isinstance(value, int) and key not in CLASSES.values():
-            print(f"| {labels[key]} | {value} |")
+            print(f"| {label} | {value} |")
+    for tactic, genuine in metrics["genuine_tactics"].items():
+        print(f"| `{tactic}` uses a tactic elaborator | {genuine} |")
     print("\n| Class | Importing or defining | Instances | Instance modules | "
           "Generic theorems | Domain consumers |")
     print("|---|---:|---:|---:|---:|---:|")
@@ -513,14 +780,17 @@ def main():
     parser.add_argument("--check-v028", action="store_true", help="enforce v0.28 thresholds")
     parser.add_argument("--check-v029", action="store_true", help="enforce v0.29 thresholds")
     parser.add_argument("--check-v030", action="store_true", help="enforce v0.30 thresholds")
+    parser.add_argument("--check-v031", action="store_true", help="enforce v0.31 thresholds")
     args = parser.parse_args()
     metrics = measure()
     if args.json:
         print(json.dumps(metrics, indent=2, sort_keys=True))
     else:
         markdown(metrics)
-    if args.check_v023 or args.check_v028 or args.check_v029 or args.check_v030:
+    if args.check_v023 or args.check_v028 or args.check_v029 or args.check_v030 or args.check_v031:
         failed = list(failures(metrics)) if args.check_v023 else []
+        if args.check_v031:
+            failed.extend(failures_v031(metrics))
         if args.check_v030:
             failed.extend(failures_v030(metrics))
         if args.check_v029:

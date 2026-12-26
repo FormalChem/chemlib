@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
@@ -194,5 +195,21 @@ theorem positionMomentum_units (u : UnitScale) {A B : V →ₗ[ℂ] V}
   have h := toUnits_le_toUnits u (positionMomentum q x ha hb hx p hc)
   rw [toUnits_smul, uncertainty_units, one_div, inv_mul_eq_div] at h
   exact h
+
+/-- For a Pauli pair, the commutator controls the product of spin spreads. -/
+theorem pauli_uncertainty (i j : Fin 3) (ψ : EuclideanSpace ℂ (Fin 2)) (hψ : ‖ψ‖ = 1) :
+    let A := Matrix.toEuclideanLin (SpinHalf.pauli i)
+    let B := Matrix.toEuclideanLin (SpinHalf.pauli j)
+    |(⟪ψ, A (B ψ) - B (A ψ)⟫_ℂ).im| / 2 ≤ stdDev ψ (A ψ) * stdDev ψ (B ψ) :=
+  heisenberg (pauli_symmetric i) (pauli_symmetric j) hψ
+
+/-- A normalized Coulomb eigenstate has sharp energy above the explicit lower bound. -/
+theorem coulomb_sharp_bound {Z : ℝ} (m : CoulombModel Z) (u : freeLaplacianDom 3)
+    (hu : ‖u.val‖ = 1) (e : Quantity Energy)
+    (he : (coulombHamiltonianL2 Z).op u = (e.value : ℂ) • u.val) :
+    energySpread m u = 0 ∧ coulombEnergyBound Z ≤ e.value := by
+  have hn : u.val ≠ 0 := norm_ne_zero_iff.mp (by rw [hu]; exact one_ne_zero)
+  exact ⟨eigenstateSpread m u hu e he,
+    (CoulombModel.rayleigh_bound m u hn).trans_eq (rayleigh_of_eigen m u hn he)⟩
 
 end Chemlib.QuantumChemistry.Operators

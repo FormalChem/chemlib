@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Chemlib.Foundations.Premises
@@ -415,5 +416,13 @@ def outerRadius (k : Quantity (Energy + base .length)) (e : Quantity Energy) :
   rw [outerRadius, toUnits_cast, toUnits_div]
 
 end
+
+open Chemlib.Foundations
+
+/-- A count-rate detector preserves the Gamow transmission factor. -/
+theorem detected_decay {M : Type*} [LinearTransportLaw M] (m : M) (ν k μ ℏ R E : ℝ) :
+    LinearTransportLaw.J m (decayConstant ν k μ ℏ R E) =
+      transmission k μ ℏ R E * LinearTransportLaw.J m ν := by
+  rw [decayConstant, mul_comm ν, LinearTransportLaw.flux_smul]
 
 end Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory

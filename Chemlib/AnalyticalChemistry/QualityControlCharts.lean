@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
 public import Chemlib.Meta.ChemTacticsCore
@@ -483,5 +484,30 @@ theorem cusum_at_detection_limit {M : Type*} [LinearTransportLaw M] (m : M)
     chartScore x x σ = 0 := by
   apply Quantity.ext
   rw [chartScore_value, sub_self, zero_div, Quantity.zero_value]
+
+open Chemlib.Foundations
+
+/-- Standardize a reading offset using the in-control standard deviation. -/
+noncomputable instance {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ}
+    : LinearTransportLaw (ModelAssumptions P n) where
+  L m := (Real.sqrt (m.v : ℝ))⁻¹
+  J m x := ((Real.sqrt (m.v : ℝ))⁻¹) * x
+  nonneg m := inv_nonneg.mpr (Real.sqrt_nonneg (m.v : ℝ))
+  linear _ _ := rfl
+
+/-- Applying the chart gain to the deviation recovers the reported score. -/
+theorem standardized_response {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ}
+    (m : ModelAssumptions P n) (x : Quantity Concentration) :
+    LinearTransportLaw.J m (x.value - m.target) =
+      (chartScore x ⟨m.target⟩ ⟨Real.sqrt m.v⟩).value := by
+  rw [LinearTransportLaw.linear, chartScore_value, div_eq_mul_inv, mul_comm]
+  rfl
+
+/-- A constant equilibrium complex concentration produces a predictable CUSUM drift. -/
+theorem complex_drift (m : ComplexometricAndRedoxTitration.EDTAEquilibrium)
+    (blank : ℝ) (n : ℕ) :
+    cusum blank (fun _ => blank + m.bound) n = n * m.bound := by
+  rw [← ComplexometricAndRedoxTitration.complex_response m,
+    cusum_linear_response, LinearTransportLaw.linear, mul_assoc]
 
 end Chemlib.AnalyticalChemistry.QualityControlCharts

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
@@ -246,5 +247,34 @@ theorem ScatteredBeam.power_after_absorber (m : ScatteredBeam) {μ x : ℝ} {bea
       J m r.value := by
   change _ = r.value * m.s m.θ
   chemlib_units
+
+/-- The measured power per unit photon rate obeys the Compton energy formula. -/
+theorem ScatteredBeam.unit_power (m : ScatteredBeam) :
+    Chemlib.Foundations.LinearTransportLaw.J m 1 =
+      m.E / (1 + m.E / m.R * (1 - Real.cos m.θ)) := by
+  rw [Chemlib.Foundations.LinearTransportLaw.linear, mul_one]
+  exact scattered_energy m.law m.θ
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- One keV in joules for scattered photons. -/
+theorem kev_joules :
+    1000 * electronVolt.value = 1.602176634 / 10 ^ 16 := by
+  chemlib_convert
+
+/-- A picometre wavelength shift in angstroms. -/
+theorem picometre_angstrom :
+    toUnits angstromScale (ofUnits siScale (base .length) (1 / 10 ^ 12)) = 0.01 := by
+  chemlib_convert
+
+/-- Planck constant in femtosecond electronvolts. -/
+theorem photon_action :
+    planckConstant.value * 10 ^ 15 / electronVolt.value ∈ Set.Ioo 4.135 4.136 := by
+  chemlib_interval
+
+/-- Energy of a 511 keV photon in units of ten to the minus 14 joules. -/
+theorem reference_photon :
+    511000 * electronVolt.value * 10 ^ 14 ∈ Set.Ioo 8.187 8.188 := by
+  chemlib_interval
 
 end Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics

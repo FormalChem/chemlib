@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 public import Chemlib.StatisticalMechanics.DebyeModel
@@ -295,5 +296,23 @@ def debyeCapacity (y : ℝ)
   rw [debyeCapacity_value, Quantity.smul_value]
 
 end
+
+end Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
+
+namespace Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
+
+open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
+
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
+
+open Chemlib.StatisticalMechanics
+
+/-- A phase with Debye isochoric heat capacity has positive isobaric heat capacity. -/
+theorem phase_cp_pos (m : DebyeModel.ModelAssumptions)
+    (h : heatCapacityV p = DebyeModel.heatCapacity m (temperature p).T) :
+    0 < heatCapacityP p := by
+  apply lt_of_lt_of_le _ (cp_ge_cv p)
+  rw [h]
+  exact (heatCapacity_bounds m (temperature p).T_pos).1
 
 end Chemlib.MaterialsAndSolidState.DebyeHeatCapacity

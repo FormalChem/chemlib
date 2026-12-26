@@ -1,5 +1,8 @@
 module
 
+public import Chemlib.Biochemistry.FluxCone
+public import Chemlib.Biochemistry.FBA
+public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.Tactic.FieldSimp
@@ -281,5 +284,29 @@ noncomputable def electronEquivalents (x : Organic)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [electronEquivalents_value]
   chemlib_units
+
+open Chemlib.Foundations
+
+/-- Electron equivalents of two simultaneous changes add in elemental coordinates. -/
+theorem reduction_change_add {M R : Type*} [Fintype R] [StoichiometricSystem M (Fin 5) R]
+    (m : M) (v w : R → ℝ) :
+    degree (StoichiometricSystem.change m (v + w)) =
+      degree (StoichiometricSystem.change m v) + degree (StoichiometricSystem.change m w) := by
+  rw [StoichiometricSystem.change_add]
+  exact map_add degreeLinear _ _
+
+/-- With zero lower bounds, feasible fluxes are upper-bounded cone members.
+On the five elemental and charge rows they leave no net electron imbalance. -/
+theorem feasible_reduction {R : Type*} [Fintype R] (A : Matrix (Fin 5) R ℝ) (u v : R → ℝ) :
+    FBA.PrimalFeasible A 0 u v ↔
+      v ∈ FluxCone.fluxCone A ∧ (∀ i, v i ≤ u i) ∧ degree (A.mulVec v) = 0 := by
+  unfold FBA.PrimalFeasible FluxCone.fluxCone
+  constructor
+  · rintro ⟨hv, hl, hu⟩
+    refine ⟨⟨hl, hv⟩, hu, ?_⟩
+    rw [hv]
+    exact map_zero degreeLinear
+  · rintro ⟨⟨hl, hv⟩, hu, _⟩
+    exact ⟨hv, hl, hu⟩
 
 end Chemlib.Biochemistry.DegreeOfReductionBalance

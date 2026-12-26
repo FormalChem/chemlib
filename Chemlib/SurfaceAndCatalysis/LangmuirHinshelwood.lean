@@ -1,4 +1,5 @@
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.SurfaceAndCatalysis.EleyRideal
 public import Chemlib.Meta.ChemTacticsCore
@@ -302,5 +303,93 @@ theorem order_separation {k e A B p : ℝ} (hk : 0 < k) (he : 0 < e)
   positivity
 
 end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+
+end
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Kinetics Kinetics.ReactionNetworkSystem SurfaceAndCatalysis
+
+/-- A, B, vacancy, A*, B*. Products leave two vacant sites. -/
+structure LangmuirHinshelwoodNetwork where
+  /-- Adsorption coefficient of A. -/
+  a : ℝ
+  /-- Desorption coefficient of A. -/
+  d : ℝ
+  /-- Reaction coefficient. -/
+  k : ℝ
+  /-- Positive adsorption. -/
+  ha : 0 < a
+  /-- Positive desorption. -/
+  hd : 0 < d
+  /-- Positive reaction. -/
+  hk : 0 < k
+  /-- Adsorption coefficient of B. -/
+  b : ℝ
+  /-- Desorption coefficient of B. -/
+  e : ℝ
+  /-- Positive B adsorption. -/
+  hb : 0 < b
+  /-- Positive B desorption. -/
+  he : 0 < e
+
+instance LangmuirHinshelwoodNetwork.system :
+    ReactionNetworkSystem LangmuirHinshelwoodNetwork (Fin 5) where
+  complexCount _ := 6
+  reactionCount _ := 5
+  toNetwork _ :=
+    { complexVec := ![![1, 0, 1, 0, 0],
+        ![0, 0, 0, 1, 0],
+        ![0, 1, 1, 0, 0],
+        ![0, 0, 0, 0, 1],
+        ![0, 0, 0, 1, 1],
+        ![0, 0, 2, 0, 0]]
+      source := ![0, 1, 2, 3, 4]
+      target := ![1, 0, 3, 2, 5] }
+  rateConst n := ![n.a, n.d, n.b, n.e, n.k]
+  rateConst_pos n i := by
+    fin_cases i
+    · exact n.ha
+    · exact n.hd
+    · exact n.hb
+    · exact n.he
+    · exact n.hk
+
+namespace LangmuirHinshelwoodNetwork
+
+variable (n : LangmuirHinshelwoodNetwork) (x : Fin 5 → ℝ)
+
+/-- Adsorption quasi-equilibrium balances only the two reversible adsorption pairs. -/
+def adsorptionEquilibrium : Prop :=
+  massActionFlux n x 0 = massActionFlux n x 1 ∧ massActionFlux n x 2 = massActionFlux n x 3
+
+/-- With normalized sites and gas activities as pressures, channel four gives the rate. -/
+theorem flux (hs : x 3 + x 4 + x 2 = 1) (h : n.adsorptionEquilibrium x) :
+    massActionFlux n x 4 =
+      LangmuirHinshelwood.rate n.k (n.a / n.d) (n.b / n.e) (x 0) (x 1) := by
+  rw [LangmuirHinshelwood.rate_eq]
+  simp only [adsorptionEquilibrium, massActionFlux, rateConst, Fin.isValue,
+    Matrix.cons_val_zero, toNetwork, Matrix.cons_val', Matrix.cons_val_fin_one,
+    Fin.prod_univ_succ, pow_one, Matrix.cons_val_succ, Fin.succ_zero_eq_one, pow_zero,
+    Fin.succ_one_eq_two, Fin.reduceSucc, Finset.univ_unique, Fin.default_eq_zero,
+    Finset.prod_const_one, mul_one, one_mul, ← mul_assoc, Matrix.cons_val_one,
+    Matrix.cons_val, Finset.prod_singleton] at h ⊢
+  apply LangmuirHinshelwood.rate_eq_of_siteBalance (ka := ![n.a, n.b]) (kd := ![n.d, n.e])
+    (theta := ![x 3, x 4]) (vacancy := x 2) (p := ![x 0, x 1])
+  · intro i
+    fin_cases i
+    · exact n.hd.ne'
+    · exact n.he.ne'
+  · simpa [Fin.sum_univ_two] using hs
+  · intro i
+    fin_cases i
+    · exact h.1
+    · exact h.2
+
+end LangmuirHinshelwoodNetwork
+
+end Chemlib.Bridges
 
 end

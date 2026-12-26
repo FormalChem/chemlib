@@ -21,7 +21,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection}
 \leanok
-\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.DimEq,Chemlib.QuantumChemistry.MolecularSymmetryAction,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection,Chemlib.SpectroscopyAndPhotochemistry.SelectionRules,Chemlib.Structure.PointGroupRepresentation}
+\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.DimEq,Chemlib.QuantumChemistry.MolecularSymmetryAction,Chemlib.QuantumChemistry.Operators.HamiltonianModels,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection,Chemlib.SpectroscopyAndPhotochemistry.SelectionRules,Chemlib.Structure.PointGroupRepresentation}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection.laporte}
 \noindent\textit{Primary literature:} Cotton, Chemical Applications of Group Theory.\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.HydrogenSpectrum,Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.HydrogenSpectrum,Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy,Chemlib.SpectroscopyAndPhotochemistry.TermSymbols,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches}
 \noindent\textit{Primary literature:} A. Einstein, Zur Quantentheorie der Strahlung, Physikalische Zeitschrift 18 (1917), 121-128.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.Structure.PointGroupRepresentation}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.Structure.PointGroupRepresentation}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled}
 \noindent\textit{Primary literature:} Wilson, Decius and Cross, Molecular Vibrations (1955), Ch. 4.\par
 
@@ -101,7 +101,7 @@
 \label{Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi}
 \lean{Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy,Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients,Chemlib.StatisticalMechanics.CanonicalInterface}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianModels,Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy,Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients,Chemlib.StatisticalMechanics.CanonicalInterface}
 \proves{Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq}
 \noindent\textit{Primary literature:} Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2\par
 

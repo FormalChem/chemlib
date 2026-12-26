@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Composition.PlaceInvariants
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.StoichTactics
@@ -265,5 +266,17 @@ theorem cycleChange_zero {x : T → ℤ} (hx : IsTInvariant N x) (p : P)
   simp
 
 end
+
+end Chemlib.Composition.TInvariants
+
+namespace Chemlib.Composition.TInvariants
+
+open Chemlib.Foundations PetriNet StoichiometricSystem
+
+/-- Adding a real transition cycle leaves every place response unchanged. -/
+theorem change_add_cycle {P T : Type*} [Fintype P] [Fintype T] (N : Net P T)
+    (v w : T → ℝ) (hw : (Stoichiometry.castReal (incidence N)).mulVec w = 0) :
+    change N (v + w) = change N v := by
+  rw [change_add, show change N w = 0 from hw, add_zero]
 
 end Chemlib.Composition.TInvariants

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Chemlib.AnalyticalChemistry.AcidBase
@@ -357,5 +358,34 @@ theorem speciesConcentration_sum {N : ℕ} {β : ℕ → ℝ} (h : ModelAssumpti
     {x : ℝ} (hx : 0 < x) (total : Quantity Concentration) :
     (∑ i ∈ range (N + 1), (speciesConcentration ⟨alpha N β x i⟩ total).value) = total.value := by
   simp only [speciesConcentration_value, ← Finset.sum_mul, sum_alpha h hx, one_mul]
+
+open Chemlib.Foundations
+
+/-- One admissible complex in a buffered ligand bath. -/
+structure SpeciesChannel where
+  /-- Maximum coordination. -/
+  N : ℕ
+  /-- Formation constants. -/
+  β : ℕ → ℝ
+  model : ModelAssumptions N β
+  /-- Free ligand activity. -/
+  x : ℝ
+  positive : 0 < x
+  /-- Number of bound ligands. -/
+  i : ℕ
+  valid : i ≤ N
+
+/-- Linear partition at fixed ligand activity. -/
+noncomputable instance : LinearTransportLaw SpeciesChannel where
+  L s := alpha s.N s.β s.x s.i
+  J s x := alpha s.N s.β s.x s.i * x
+  nonneg s := (alpha_mem_Ioo s.model s.positive s.valid).1.le
+  linear _ _ := rfl
+
+
+/-- At fixed ligand activity the response cannot exceed the supplied total. -/
+theorem species_response_le (s : SpeciesChannel) {t : ℝ} (ht : 0 ≤ t) :
+    LinearTransportLaw.J s t ≤ t :=
+  mul_le_of_le_one_left ht (alpha_mem_Ioo s.model s.positive s.valid).2.le
 
 end Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation

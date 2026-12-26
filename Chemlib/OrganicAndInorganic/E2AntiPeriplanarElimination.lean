@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.ConfigurationManifold
 public import Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
@@ -319,5 +320,17 @@ theorem anti_selectivity {A B : Type*} [ActivatedRateLaw A] [ActivatedRateLaw B]
 /-- The anti conformation adds the two amplitudes coherently. -/
 @[chemlib_simp] theorem anti_strength (s p : ℝ) : overlapStrength s p Real.pi = (s + p) ^ 2 := by
   simp [overlapStrength, orbitalOverlap_rotation]
+
+end Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
+
+namespace Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
+
+open Chemlib.Structure.ConfigurationManifold
+
+/-- The anti geometry is a stationary conformation of the threefold torsional potential. -/
+theorem anti_stationary (barrier : ℝ) :
+    (torsion barrier 3).Critical Real.pi := by
+  apply torsion_critical
+  exact Real.sin_nat_mul_pi 3
 
 end Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination

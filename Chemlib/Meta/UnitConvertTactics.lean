@@ -67,23 +67,91 @@ def hartreeScale (a : AtomicUnits) : UnitScale := singleBaseScale .mass a.hartre
 def wavenumberScale (p : PlanckConstant) : UnitScale :=
   singleBaseScale .mass (p.h * 299792458 * 100) (by chemlib_pos)
 
-/-- Expand the coherent factors of chemical readings without expanding real powers. -/
-syntax (name := chemlibConvert) "chemlib_convert" : tactic
+open Lean Meta Elab Tactic
 
-macro_rules
-  | `(tactic| chemlib_convert) =>
-    `(tactic| first
-      | solve
-        | (simp only [Quantity.ext_iff, Chemlib.Foundations.UnitSystems.toUnits,
-            ofUnits, dimScale_si, siScale,
-            evScale, barScale, atmScale, angstromScale, kJPerMolScale, kcalPerMolScale,
-            bohrScale, hartreeScale, wavenumberScale, electronVolt, elementaryCharge,
-            barPressure, standardAtmosphere, kilojoulePerMole, kilocaloriePerMole,
-            Energy, Pressure, MolarEnergy, two_smul, dimScale_sub, dimScale_add,
-            dimScale_base, singleBaseScale, chemlib_simp] <;>
-            norm_num <;> first
-            | chemlib_pos | ring1 | (field_simp (disch := chemlib_pos) <;> ring1))
-      | chemlib_units)
+-- SI definitions and derived readings. Experimental calibrations are never assigned numbers.
+private meta def readings : Array Name := #[
+  ``elementaryCharge, ``avogadroConstant, ``planckConstant, ``boltzmannConstant,
+  ``gasConstant, ``faradayConstant, ``gasConstantOfUnits, ``faradayConstantOfUnits,
+  ``planckConstantOfUnits, ``boltzmannConstantOfUnits, ``electronVolt, ``barPressure,
+  ``standardAtmosphere, ``kilojoulePerMole, ``kilocaloriePerMole, ``thermochemicalCalorie,
+  ``evScale, ``barScale, ``atmScale, ``angstromScale, ``kJPerMolScale, ``kcalPerMolScale,
+  ``bohrScale, ``hartreeScale, ``wavenumberScale, ``singleBaseScale, ``thermochemScale,
+  ``Chemlib.Foundations.UnitSystems.toUnits, ``ofUnits, ``siScale]
+
+private meta def hasReading (e : Expr) : Bool :=
+  (e.find? fun t =>
+    t.isAppOfArity ``Quantity.value 2 || t.isAppOfArity ``dimScale 2 ||
+    t.isAppOfArity ``UnitScale.scale 2 || t.isAppOfArity ``Quantity 1 ||
+    (t.constName?.any readings.contains)).isSome
+
+-- Follow only listed dependencies, e.g. evScale → electronVolt → elementaryCharge.
+-- Keep dimScale opaque so that coherent products reduce before any real powers appear.
+private meta def normalizeReading (goal : MVarId) : MetaM (Option MVarId) := goal.withContext do
+  let mut pending := (← instantiateMVars (← goal.getType)).getUsedConstants
+  let mut seen : NameSet := {}
+  let mut rules : SimpTheorems := {}
+  for _ in [:readings.size] do
+    let some n := pending.find? (fun n => readings.contains n && !seen.contains n) | break
+    seen := seen.insert n
+    rules ← rules.addDeclToUnfold n
+    if let some body := (← getConstInfo n).value? then
+      pending := pending ++ body.getUsedConstants
+  for n in #[``Quantity.ext_iff, ``Quantity.le_iff, ``Quantity.lt_iff, ``Quantity.cast_value,
+      ``Quantity.smul_value, ``Quantity.nsmul_value, ``Quantity.zsmul_value, ``Quantity.mul_value,
+      ``Quantity.div_value, ``Quantity.add_value, ``Quantity.sub_value, ``Quantity.zero_value,
+      ``Quantity.neg_value, ``Quantity.inv_value, ``Quantity.pow_value, ``Quantity.zpow_value,
+      ``two_smul, ``dimScale_zero, ``dimScale_si, ``dimScale_base, ``dimScale_add, ``dimScale_sub,
+      ``dimScale_neg, ``dimScale_mul_scale, ``dimScale_inv_scale] do
+    rules ← rules.addConst n
+  let ctx ← Simp.mkContext (config := { failIfUnchanged := false })
+    (simpTheorems := #[rules]) (congrTheorems := ← getSimpCongrTheorems)
+  let (result, _) ← simpGoal goal ctx
+  return result.map Prod.snd
+
+private meta def solveReading (arith : TSyntax `tactic) : TacticM Unit := do
+  let some goal ← normalizeReading (← getMainGoal) | replaceMainGoal []; return
+  replaceMainGoal [goal]
+  -- Expand dimensions after dependent Quantity projections have been eliminated.
+  let factors ← `(tactic| try simp only [chemlib_dim, two_smul, dimScale_zero, dimScale_base,
+    dimScale_si, dimScale_add, dimScale_sub, dimScale_neg])
+  evalTactic (← `(tactic| $factors:tactic <;> $arith:tactic))
+
+/-- Prove coherent unit conversions and exact SI identities. Molarizing a particle energy
+requires an explicit Avogadro factor. Atomic calibrations remain symbolic. -/
+elab (name := chemlibConvert) "chemlib_convert" : tactic => withMainContext do
+  let target := (← getMainTarget).consumeMData
+  let some (α, _, _) := target.eq? | throwError "chemlib_convert expects a unit equality"
+  if ← withReducible (isDefEq α (mkConst ``Dimension)) then
+    evalTactic (← `(tactic| solve | dim_eq))
+    return
+  if α.isConstOf ``BaseDimension then
+    evalTactic (← `(tactic| chemlib_units))
+    return
+  unless (α.isAppOf ``Quantity || α.isConstOf ``Real || α.isConstOf ``UnitScale) &&
+      (hasReading target || α.isConstOf ``UnitScale) do
+    throwError "chemlib_convert expects quantities, scales or exact SI readings"
+  let arith ← `(tactic| solve
+    | norm_num <;> first | chemlib_pos | ring1 | (field_simp (disch := chemlib_pos) <;> ring1))
+  unless ← tryTactic (withoutRecover (solveReading arith)) do
+    evalTactic (← `(tactic| chemlib_units))
+
+private meta partial def solveInterval : TacticM Unit := withMainContext do
+  let target := (← getMainTarget).consumeMData
+  let isInterval := target.isAppOfArity ``Membership.mem 5 && Id.run do
+    let set := target.appFn!.appArg!.consumeMData
+    return set.isAppOf ``Set.Icc || set.isAppOf ``Set.Ioo
+  if target.isAppOf ``And || isInterval then
+    let goals ← (← getMainGoal).apply (← mkConstWithFreshMVarLevels ``And.intro)
+    replaceMainGoal goals
+    for _ in goals do solveInterval
+    return
+  unless (target.isAppOf ``LT.lt || target.isAppOf ``LE.le) && hasReading target do
+    throwError "chemlib_interval expects a chemistry reading in each bound"
+  solveReading (← `(tactic| solve | norm_num <;> first | chemlib_pos | linarith | nlinarith))
+
+/-- Certify strict or weak bounds, conjunctions and open or closed chemistry intervals. -/
+elab (name := chemlibInterval) "chemlib_interval" : tactic => solveInterval
 
 /-- Close numerical bounds, including pairs of interval endpoints and symbolic sign goals. -/
 syntax (name := chemlibBound) "chemlib_bound" : tactic
@@ -101,6 +169,10 @@ theorem electronVolt_reading : toUnits evScale electronVolt = 1 := by chemlib_co
 /-- Energy calibration for a photon of wavenumber one inverse centimetre. -/
 theorem wavenumber_energy (p : PlanckConstant) :
     dimScale (wavenumberScale p) Energy = p.h * 299792458 * 100 := by chemlib_convert
+
+/-- The atomic length unit is precisely the calibrated Bohr radius. -/
+theorem bohr_length (a : AtomicUnits) : dimScale (bohrScale a) (base .length) = a.bohr := by
+  simp [bohrScale, dimScale_base, singleBaseScale]
 
 /-- A multiple of the calibrated Hartree energy retains its coefficient. -/
 theorem hartree_reading (a : AtomicUnits) (x : ℝ) :

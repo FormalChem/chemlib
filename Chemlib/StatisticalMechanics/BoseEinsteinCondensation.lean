@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.PlanckRadiation
@@ -679,5 +680,18 @@ open Chemlib.Foundations.Premises
     toUnits u (⟨g.chemicalPotential T⟩ : Quantity Energy) =
       Real.log (g.fugacity T) * toUnits u (⟨g.k * T⟩ : Quantity Energy) := by
   rw [chemicalPotentialQuantity, toUnits_smul]
+
+end Chemlib.StatisticalMechanics.BoseEinsteinCondensation
+
+namespace Chemlib.StatisticalMechanics.BoseEinsteinCondensation
+
+open Chemlib.Foundations
+
+/-- Condensing one component at positive temperature leaves some of the mixture uncondensed. -/
+theorem Gas.condensed_share_lt_one (g : Gas) {M S : Type*} [Fintype S] [ChemicalMixture M S]
+    (m : M) (i : S) {T : ℝ} (hT : 0 < T) :
+    ChemicalMixture.moleFraction m i * g.condensateFraction T < 1 := by
+  obtain ⟨hn, ht⟩ := g.condensate_mem_unitInterval hT
+  exact (mul_le_of_le_one_left hn (ChemicalMixture.moleFraction_le_one m i)).trans_lt ht
 
 end Chemlib.StatisticalMechanics.BoseEinsteinCondensation

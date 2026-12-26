@@ -5,7 +5,7 @@
 \label{Chemlib.QuantumChemistry.Operators.BoundedEvolution}
 \lean{Chemlib.QuantumChemistry.Operators.BoundedEvolution}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.Symmetric}
+\uses{Chemlib.Dynamics.FlowClass,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.SymmetricCore}
 \proves{Chemlib.QuantumChemistry.Operators.hasDerivAt_evolve}
 \noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
 
@@ -13,7 +13,7 @@
 \label{Chemlib.QuantumChemistry.Operators.Rayleigh}
 \lean{Chemlib.QuantumChemistry.Operators.Rayleigh}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.BoundedEvolution,Chemlib.QuantumChemistry.Operators.Symmetric}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.BoundedEvolution,Chemlib.QuantumChemistry.Operators.SymmetricCore}
 \proves{Chemlib.QuantumChemistry.Operators.eigenvector_of_rayleigh_min}
 \noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics IV, Analysis of Operators.\par
 
@@ -21,15 +21,15 @@
 \label{Chemlib.QuantumChemistry.Operators.Symmetric}
 \lean{Chemlib.QuantumChemistry.Operators.Symmetric}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.SpinHalf,Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi}
-\proves{Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors}
-\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
+\uses{Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.SymmetricCore,Chemlib.QuantumChemistry.SpinHalf,Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi}
+\proves{Chemlib.QuantumChemistry.Operators.pauli_symmetric}
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/Symmetric.lean\par
 
 \section{Uncertainty relations on the common domain}
 \label{Chemlib.QuantumChemistry.Operators.Uncertainty}
 \lean{Chemlib.QuantumChemistry.Operators.Uncertainty}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.Symmetric}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.Symmetric}
 \proves{Chemlib.QuantumChemistry.Operators.robertson_schrodinger}
 \noindent\textit{Primary literature:} Robertson, The Uncertainty Principle (1929); Schrödinger, Zum Heisenbergschen Unschärfeprinzip (1930).\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.QuantumChemistry.Operators.Unbounded}
 \lean{Chemlib.QuantumChemistry.Operators.Unbounded}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.Rayleigh}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.Rayleigh,Chemlib.QuantumChemistry.Operators.SymmetricCore}
 \proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.hellmann_feynman}
 \noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.QuantumChemistry.HydrogenSpectrum}
 \lean{Chemlib.QuantumChemistry.HydrogenSpectrum}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.LaguerrePoly}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.LaguerrePoly,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.HamiltonianModels}
 \proves{Chemlib.QuantumChemistry.Hydrogen.Atom.eigenfunction}
 \noindent\textit{Primary literature:} Griffiths and Schroeter, Introduction to Quantum Mechanics, 3rd ed., Ch. 4.\par
 
@@ -85,7 +85,7 @@
 \label{Chemlib.QuantumChemistry.LaguerrePoly}
 \lean{Chemlib.QuantumChemistry.LaguerrePoly}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.QuantumChemistry.Laguerre.orthogonal}
 \noindent\textit{Primary literature:} NIST Digital Library of Mathematical Functions, Ch. 18, Orthogonal Polynomials.\par
 
@@ -93,23 +93,15 @@
 \label{Chemlib.QuantumChemistry.Operators.HamiltonianClass}
 \lean{Chemlib.QuantumChemistry.Operators.HamiltonianClass}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.Operators.Unbounded}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets,Chemlib.QuantumChemistry.Operators.SymmetricCore,Chemlib.QuantumChemistry.Operators.Unbounded}
 \proves{Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystem.groundEnergy_le_eigen}
 \noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
-
-\section{Concrete lower-bounded Hamiltonians and transition energies}
-\label{Chemlib.QuantumChemistry.Operators.HamiltonianInstances}
-\lean{Chemlib.QuantumChemistry.Operators.HamiltonianInstances}
-\leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.HydrogenSpectrum,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.SpectralBridge,Chemlib.QuantumChemistry.VariationalPrinciple}
-\proves{Chemlib.QuantumChemistry.Operators.hydrogenFrequency}
-\noindent\textit{Primary literature:} Griffiths and Schroeter, Introduction to Quantum Mechanics, 3rd ed., Ch. 4.\par
 
 \section{Relative perturbations of symmetric operators}
 \label{Chemlib.QuantumChemistry.Operators.KatoRellich}
 \lean{Chemlib.QuantumChemistry.Operators.KatoRellich}
 \leanok
-\uses{Chemlib.QuantumChemistry.Operators.Unbounded}
+\uses{Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.Unbounded}
 \proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich}
 \noindent\textit{Primary literature:} Kato, Perturbation Theory for Linear Operators, Ch. V.\par
 
@@ -121,13 +113,13 @@
 \proves{Chemlib.QuantumChemistry.QuantumSpectroscopySynthesis.transitionPower}
 \noindent\textit{Primary literature:} P. F. Bernath, Spectra of Atoms and Molecules (Oxford University Press, 2020); C. H. Townes and A. L. Schawlow, Microwave Spectroscopy (Dover, 1975). Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.\par
 
-\section{Discrete spectra, orbital matrices and finite perturbations}
-\label{Chemlib.QuantumChemistry.Operators.QuantumModelInstances}
-\lean{Chemlib.QuantumChemistry.Operators.QuantumModelInstances}
+\section{Concrete lower-bounded Hamiltonians and transition energies}
+\label{Chemlib.QuantumChemistry.Operators.HamiltonianModels}
+\lean{Chemlib.QuantumChemistry.Operators.HamiltonianModels}
 \leanok
-\uses{Chemlib.QuantumChemistry.DegeneratePerturbation,Chemlib.QuantumChemistry.ElectronicStructureCore,Chemlib.QuantumChemistry.HylleraasUndheimMacDonald,Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.SpinHalf}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.SpectralBridge,Chemlib.QuantumChemistry.VariationalPrinciple}
 \proves{Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.ground}
-\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/QuantumModelInstances.lean\par
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/HamiltonianModels.lean\par
 
 \section{Self-adjointness under relatively bounded perturbations}
 \label{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
@@ -181,7 +173,7 @@
 \label{Chemlib.QuantumChemistry.SpinHalf}
 \lean{Chemlib.QuantumChemistry.SpinHalf}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.HamiltonianModels}
 \proves{Chemlib.QuantumChemistry.SpinHalf.spin_half_spectrum}
 \noindent\textit{Primary literature:} Sakurai, Modern Quantum Mechanics (1994), Ch. 3; Atkins and Friedman, Molecular Quantum Mechanics, 5th ed. (2011).\par
 
@@ -197,7 +189,7 @@
 \label{Chemlib.QuantumChemistry.DeterminantExpansion}
 \lean{Chemlib.QuantumChemistry.DeterminantExpansion}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass}
 \proves{Chemlib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_antisymmetry}
 \noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2; Horn and Johnson, Matrix Analysis, 2nd ed. (2013).\par
 
@@ -213,7 +205,7 @@
 \label{Chemlib.QuantumChemistry.SlaterDeterminant}
 \lean{Chemlib.QuantumChemistry.SlaterDeterminant}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.DeterminantExpansion,Chemlib.QuantumChemistry.SpinHalf}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.DeterminantExpansion,Chemlib.QuantumChemistry.MolecularPointGroupL2,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.SpinHalf}
 \proves{Chemlib.QuantumChemistry.SlaterDeterminant.zero_iff_dependent}
 \noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 2.\par
 
@@ -237,7 +229,7 @@
 \label{Chemlib.QuantumChemistry.GaussianIntegrals}
 \lean{Chemlib.QuantumChemistry.GaussianIntegrals}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.SlaterDeterminant}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.SlaterDeterminant}
 \proves{Chemlib.QuantumChemistry.GaussianIntegrals.gaussian_product_3D}
 \noindent\textit{Primary literature:} Boys, Proc. R. Soc. A 200 (1950), 542-554; Szabo and Ostlund, Modern Quantum Chemistry (1996), Ch. 3.\par
 
@@ -245,7 +237,7 @@
 \label{Chemlib.QuantumChemistry.ClebschGordan}
 \lean{Chemlib.QuantumChemistry.ClebschGordan}
 \leanok
-\uses{Chemlib.QuantumChemistry.AngularMomentum}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.QuantumChemistry.AngularMomentum}
 \proves{Chemlib.QuantumChemistry.ClebschGordan.tensor_product_decomposition}
 \noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3\par
 
@@ -253,7 +245,7 @@
 \label{Chemlib.QuantumChemistry.AdditionTheorem}
 \lean{Chemlib.QuantumChemistry.AdditionTheorem}
 \leanok
-\uses{Chemlib.QuantumChemistry.AngularMomentum}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.QuantumChemistry.AngularMomentum}
 \proves{Chemlib.QuantumChemistry.AdditionTheorem.addition_theorem}
 \noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics\par
 
@@ -261,7 +253,7 @@
 \label{Chemlib.QuantumChemistry.DegeneratePerturbation}
 \lean{Chemlib.QuantumChemistry.DegeneratePerturbation}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.PerturbationSeries}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.HamiltonianModels,Chemlib.QuantumChemistry.PerturbationSeries}
 \proves{Chemlib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector}
 \noindent\textit{Primary literature:} Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6.\par
 
@@ -269,7 +261,7 @@
 \label{Chemlib.QuantumChemistry.HylleraasUndheimMacDonald}
 \lean{Chemlib.QuantumChemistry.HylleraasUndheimMacDonald}
 \leanok
-\uses{Chemlib.Foundations.CourantFischer,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.PerturbationSeries}
+\uses{Chemlib.Foundations.CourantFischer,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.HamiltonianModels,Chemlib.QuantumChemistry.PerturbationSeries}
 \proves{Chemlib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing}
 \noindent\textit{Primary literature:} MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical Review 43 (1933), 830-833.\par
 
@@ -285,6 +277,50 @@
 \label{Chemlib.QuantumChemistry.ElectronicStructureCore}
 \lean{Chemlib.QuantumChemistry.ElectronicStructureCore}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.BrillouinTheorem,Chemlib.QuantumChemistry.GaussianIntegrals,Chemlib.QuantumChemistry.HartreeFockExistence,Chemlib.QuantumChemistry.PerturbationSeries,Chemlib.QuantumChemistry.SlaterDeterminant}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.BrillouinTheorem,Chemlib.QuantumChemistry.GaussianIntegrals,Chemlib.QuantumChemistry.HartreeFockExistence,Chemlib.QuantumChemistry.Operators.HamiltonianModels,Chemlib.QuantumChemistry.PerturbationSeries,Chemlib.QuantumChemistry.SlaterDeterminant}
 \proves{Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block}
 \noindent\textit{Primary literature:} A. Szabo and N. S. Ostlund, Modern Quantum Chemistry (Dover, 1996)\par
+
+\section{The three-dimensional Coulomb Hamiltonian}
+\label{Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2}
+\lean{Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.FreeLaplacianL2}
+\proves{Chemlib.QuantumChemistry.Operators.coulombHamiltonianL2_selfAdjoint}
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/CoulombSelfAdjointL2.lean\par
+
+\section{The free Laplacian on Euclidean space}
+\label{Chemlib.QuantumChemistry.Operators.FreeLaplacianL2}
+\lean{Chemlib.QuantumChemistry.Operators.FreeLaplacianL2}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
+\proves{Chemlib.QuantumChemistry.Operators.freeLaplacianL2_selfAdjoint}
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/FreeLaplacianL2.lean\par
+
+\section{Molecular symmetries on the fermionic Hilbert space}
+\label{Chemlib.QuantumChemistry.MolecularPointGroupL2}
+\lean{Chemlib.QuantumChemistry.MolecularPointGroupL2}
+\leanok
+\uses{Chemlib.QuantumChemistry.MolecularSymmetryAction,Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2,Chemlib.Structure.StructureClass}
+\proves{Chemlib.QuantumChemistry.MolecularPointGroupL2.sector_degeneracy}
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/MolecularPointGroupL2.lean\par
+
+\section{Symmetric quantum observables}
+\label{Chemlib.QuantumChemistry.Operators.SymmetricCore}
+\lean{Chemlib.QuantumChemistry.Operators.SymmetricCore}
+\leanok
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore}
+\proves{Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors}
+\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/SymmetricCore.lean\par
+
+\section{HamiltonianInstances}
+\label{Chemlib.QuantumChemistry.Operators.HamiltonianInstances}
+\lean{Chemlib.QuantumChemistry.Operators.HamiltonianInstances}
+\leanok
+\uses{Chemlib.QuantumChemistry.HydrogenSpectrum}
+
+\section{QuantumModelInstances}
+\label{Chemlib.QuantumChemistry.Operators.QuantumModelInstances}
+\lean{Chemlib.QuantumChemistry.Operators.QuantumModelInstances}
+\leanok
+\uses{Chemlib.QuantumChemistry.DegeneratePerturbation,Chemlib.QuantumChemistry.ElectronicStructureCore,Chemlib.QuantumChemistry.HylleraasUndheimMacDonald,Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.SpinHalf}

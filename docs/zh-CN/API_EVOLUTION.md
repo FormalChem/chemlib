@@ -52,8 +52,9 @@ linter，并通过内核公理检查。弃用绝不削弱 `standard_only` 公理
 每个发布版本都必须证明此前登记的全部声明没有回归：
 
 - **既有声明的内核一致性。** 上一版本登记的全部声明在固定的 Lean 4.36 内核中仍以相同名称、
-  类型与 `standard_only` 公理剖面存在。`v0.30.0` 中 **8,123/8,123** 条 `v0.29.0` 登记声明
-  保持内核一致；目录以增量方式扩展到 **425** 条 proved 条目、**8,825** 条登记定理。
+  类型与 `standard_only` 公理剖面存在。`v0.31.0` 中 **8,825/8,825** 条 `v0.30.0` 登记声明
+  在 `standard_only` 公理剖面下保持存在；目录以增量方式扩展到 **424** 条 proved 条目、
+  **9,310** 条登记定理。
 - **声明与审计覆盖。** `python3 -B scripts/check_repo.py` 强制校验：每个目录条目都有最新
   审计记录；已审声明集与登记声明集完全一致；受监视文件闭包完整；全部登记声明只使用标准
   公理。
@@ -65,7 +66,7 @@ linter，并通过内核公理检查。弃用绝不削弱 `standard_only` 公理
 - **架构阈值。** `scripts/architecture_metrics.py` 强制校验累积的结构不变量：超过 800 行的
   文件为 0、裸 `import Mathlib.Tactic` 行为 0、无 `Premises` 签名的领域裸常量模块为 0、
   无 `Quantity` 覆盖的领域模块为 0、非终端孤岛为 0，以及核心类型类、通用定理、策略与
-  跨领域采用数的最低要求（`v0.30.0` 使用 `--check-v030`）。
+  跨领域采用数的最低要求（`v0.31.0` 使用 `--check-v031`）。
 - **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、
   更新 `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或
   导入路径在 `v1.0.0` 之前属于 MINOR 级变更。
@@ -93,27 +94,29 @@ CI 通过并同步目录。
 
 ### 4.2 核心类型类
 
-新的以载体参数化的类型类（例如 `v0.30.0` 中作为第十二个核心类型类的
-`QuantumHamiltonianSystemFamily`）只有在满足以下条件时才能晋升：
+新的以载体参数化的类型类（例如 `v0.31.0` 中作为第十三、十四个核心类型类的
+`DynamicalFlowSystem` 与 `MolecularStructureSystem`）只有在满足以下条件时才能晋升：
 
 - 在独立的 `*Class` 或接口模块中声明类型类及其通用定理，并提供至少一个具名载体实例；
 - 在 `scripts/architecture_metrics.py` 的 `CLASSES` 中登记该类及其实例数与通用定理数，
-  并提升版本化阈值检查（`--check-v030` 及其后续版本）；
+  并提升版本化阈值检查（`--check-v031` 及其后续版本）；
 - 在 [`API_MAP.md`](API_MAP.md) 与 [`zh-CN/API_MAP.md`](zh-CN/API_MAP.md) 中记录该类型类、
   其载体数据与实例；
 - 在 `ChemlibTest/` 中增加回归检查，通过至少一个实例与一条通用定理使用该类型类。
 
 ### 4.3 策略与属性
 
-新的策略或化简属性（例如 `v0.30.0` 中的 `chemlib_convert`、`chemlib_bound`、
-`chemlib_maxwell`、`chemlib_crn` 与 `chemlib_maxwell_simp`）只有在满足以下条件时才能晋升：
+新的策略或化简属性（例如 `v0.31.0` 中作为 `elab`/`TacticM` 判定过程的 `chemlib_crn`、
+`chemlib_maxwell`、`chemlib_convert` 与 `chemlib_interval`）只有在满足以下条件时才能晋升：
 
 - 以稳定的语法名注册，并在 `ChemlibTest/` 中具备独立的正面与负面守卫（`fail_if_success`）
-  测试，适用时另含库内证明（`v0.30.0` 中的 `chemlib_bound`、`chemlib_maxwell` 与
-  `chemlib_crn` 由 `ChemlibTest/V30Tactics.lean` 覆盖，而非库内定理）；
+  测试，适用时另含库内证明（`v0.31.0` 中四种策略均部署在真实 `Chemlib/` 定理中，并在
+  `ChemlibTest/V31TacticsCRN.lean`、`ChemlibTest/V31TacticsMaxwell.lean` 与
+  `ChemlibTest/V31TacticsUnits.lean` 中具备独立测试）；
 - 列在 [`API_MAP.md`](API_MAP.md) 及其中文镜像的策略章节中；
-- 由 `ChemlibTest/` 中专门的回归套件覆盖（`v0.30.0` 对应
-  `ChemlibTest/V30Tactics.lean`）；
+- 由 `ChemlibTest/` 中专门的回归套件覆盖（`v0.31.0` 对应
+  `ChemlibTest/V31TacticsCRN.lean`、`ChemlibTest/V31TacticsMaxwell.lean` 与
+  `ChemlibTest/V31TacticsUnits.lean`）；
 - 计入架构指标的化学策略模块数与化学化简规则数。
 
 ### 4.4 目录条目退役
@@ -135,7 +138,7 @@ python3 -B scripts/check_repo.py
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/build_blueprint.py --check
 python3 -B scripts/export_ai_index.py --check
-python3 -B scripts/architecture_metrics.py --check-v030
+python3 -B scripts/architecture_metrics.py --check-v031
 python3 -B scripts/self_test_ci.py
 bash scripts/check_examples.sh
 ```

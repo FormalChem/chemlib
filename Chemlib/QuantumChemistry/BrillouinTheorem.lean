@@ -326,7 +326,7 @@ theorem twoOrbital_fock_witness :
   · intro i a
     norm_num [W, hf]
 
-theorem model_nonempty (n m : ℕ) : Nonempty (ModelAssumptions n m) := by
+theorem model_nonempty (n m : ℕ) : Nonempty (BrillouinTheorem.ModelAssumptions n m) := by
   refine ⟨⟨0, by simp, 0, fun _ _ _ _ => 0, by simp [coupling, fock],
     ?_, ?_⟩⟩
   · ext

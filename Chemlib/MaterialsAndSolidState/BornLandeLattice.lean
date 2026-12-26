@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -377,5 +378,19 @@ def cellVolume (c : ℝ) (r : Quantity (base .length)) :
   simp only [cellVolume, toUnits_cast, toUnits_smul, toUnits_mul]
 
 end
+
+end Chemlib.MaterialsAndSolidState.BornLandeLattice
+
+namespace Chemlib.MaterialsAndSolidState.BornLandeLattice
+
+open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
+
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
+
+/-- Pressure work for a phase whose molar volume follows cubic lattice dilation. -/
+theorem lattice_pressure_work {c r : ℝ} (hv : molarVolume p = pairVolume c r) :
+    molarGibbs p - molarHelmholtz p = (ThermodynamicPhase.pressure p).P * c * r ^ 3 := by
+  rw [gibbs_eq_helmholtz_add_pv, hv, pairVolume]
+  ring
 
 end Chemlib.MaterialsAndSolidState.BornLandeLattice

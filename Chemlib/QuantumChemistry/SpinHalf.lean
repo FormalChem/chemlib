@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Basic.Complex.Basic
@@ -296,4 +298,61 @@ theorem spinUp_eigenstate (p : PlanckConstant) (k : Fin 3) :
   rw [he, smul_smul, spinUp, Quantity.smul_value, Complex.ofReal_mul, mul_comm]
   norm_num
 
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+/-- Different energies of a two-component Hamiltonian give antipodal pure states. -/
+theorem eigenstates_antipodal {Q : Type*}
+    [QuantumHamiltonianSystem Q (EuclideanSpace ℂ (Fin 2))] (q : Q)
+    (x y : (op q).domain) (hx : IsPureState x.val) (hy : IsPureState y.val)
+    {a b : ℂ} (ha : (op q).op x = a • x.val) (hb : (op q).op y = b • y.val)
+    (hne : a ≠ b) : blochVector y.val = -blochVector x.val :=
+  (bloch_orthogonal_iff_antipodal hx hy).mp (orthogonal q y x hb ha hne.symm)
+
 end Chemlib.QuantumChemistry.SpinHalf
+
+noncomputable section
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open QuantumHamiltonianSystem Matrix
+open scoped InnerProductSpace
+
+/-- Field components in units absorbing the magnetic moment. -/
+structure PauliZeemanHamiltonian where
+  /-- Transverse x field. -/
+  Bx : ℝ
+  /-- Transverse y field. -/
+  By : ℝ
+  /-- Longitudinal field. -/
+  Bz : ℝ
+
+namespace PauliZeemanHamiltonian
+
+open SpinHalf
+
+variable (q : PauliZeemanHamiltonian)
+
+/-- Cartesian Pauli contraction. -/
+def system : MatrixSystem 2 where
+  matrix := (q.Bx : ℂ) • sigma1 + (q.By : ℂ) • sigma2 + (q.Bz : ℂ) • sigma3
+  hermitian := by
+    apply IsHermitian.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [sigma1, sigma2, sigma3]
+
+instance : QuantumHamiltonianSystem PauliZeemanHamiltonian (EuclideanSpace ℂ (Fin 2)) :=
+  realizeSystem system
+
+/-- Exact lower Zeeman level for arbitrary orientation. -/
+theorem ground : groundEnergy q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) := by
+  apply (twoLevelSpectrum q.system _ (Real.sqrt_nonneg _) _ _).1
+  · simp [system, trace, Fin.sum_univ_two, sigma1, sigma2, sigma3]
+  · rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity)]
+    simp [system, det_fin_two, sigma1, sigma2, sigma3]
+    linear_combination (q.By : ℂ) ^ 2 * Complex.I_sq
+
+end PauliZeemanHamiltonian
+
+end Chemlib.QuantumChemistry.Operators
+
+end

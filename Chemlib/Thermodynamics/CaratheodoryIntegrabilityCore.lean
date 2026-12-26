@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.ODE.ExistUnique
@@ -710,5 +711,17 @@ theorem entropyTangent_recover
   chemlib_thermo
 
 end ThermoUnits
+
+end Chemlib.Thermodynamics.CaratheodoryIntegrability
+
+namespace Chemlib.Thermodynamics.CaratheodoryIntegrability
+
+open Chemlib.Foundations Units ThermodynamicPhase
+
+/-- Integrating a heat increment against the inverse phase temperature recovers heat. -/
+theorem phase_entropy_tangent {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) (q : Quantity Energy) :
+    (ThermoUnits.entropyTangent q ⟨(temperature p).T⟩).value * (temperature p).T = q.value :=
+  ThermoUnits.entropyTangent_recover q _ (temperature p).T_pos
 
 end Chemlib.Thermodynamics.CaratheodoryIntegrability

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
@@ -364,3 +365,61 @@ theorem ritzPositive (u : UnitScale) (h : 0 < ritzEnergy P hA k) :
   chemlib_pos
 
 end Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+
+noncomputable section
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open QuantumHamiltonianSystem Matrix
+open scoped InnerProductSpace
+
+variable {n m : ℕ}
+
+/-- A Hermitian ambient matrix and orthonormal trial columns. -/
+structure ProjectedTrialHamiltonian (n m : ℕ) where
+  /-- Ambient Hamiltonian. -/
+  A : MatrixSystem n
+  /-- Trial subspace coordinates. -/
+  P : HylleraasUndheimMacDonald.TrialFrame ℂ (Fin n) (Fin m)
+
+namespace ProjectedTrialHamiltonian
+
+open HylleraasUndheimMacDonald Chemlib.Foundations.CourantFischer
+
+variable (q : ProjectedTrialHamiltonian n m)
+
+/-- Hermiticity is preserved by compression. -/
+def system : MatrixSystem m :=
+  ⟨projectedHamiltonian q.P q.A.matrix,
+    isHermitian_conjTranspose_mul_mul q.P.columns q.A.hermitian⟩
+
+instance [Nonempty (Fin m)] :
+    QuantumHamiltonianSystem (ProjectedTrialHamiltonian n m) (EuclideanSpace ℂ (Fin m)) :=
+  realizeSystem system
+
+private theorem bottom [Nonempty (Fin n)] (a : MatrixSystem n) :
+    groundEnergy a = ascendingEigenvalue a.hermitian ⟨0, Fintype.card_pos⟩ := by
+  let e : Fin (Fintype.card (Fin n)) ≃ Fin n := Fintype.equivOfCardEq (Fintype.card_fin _)
+  let j : Fin (Fintype.card (Fin n)) := ⟨0, Fintype.card_pos⟩
+  change Finset.univ.inf' Finset.univ_nonempty (fun i => a.hermitian.eigenvalues₀ (e.symm i)) =
+    a.hermitian.eigenvalues₀ j.rev
+  apply le_antisymm
+  · exact (Finset.inf'_le _ (Finset.mem_univ (e j.rev))).trans_eq (by simp)
+  · apply Finset.le_inf'
+    intro i _
+    apply a.hermitian.eigenvalues₀_antitone
+    simp only [Fin.le_def, Fin.val_rev, j]
+    omega
+
+/-- Restricting the trial space cannot lower the variational minimum. -/
+theorem ground [Nonempty (Fin n)] [Nonempty (Fin m)] :
+    groundEnergy q.A ≤ groundEnergy q := by
+  change groundEnergy q.A ≤ groundEnergy q.system
+  rw [bottom, bottom]
+  exact exact_le_ritz q.P q.A.hermitian ⟨0, Fintype.card_pos⟩
+
+end ProjectedTrialHamiltonian
+
+end Chemlib.QuantumChemistry.Operators
+
+end

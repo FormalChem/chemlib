@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Structure.CoulsonFormula
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.MatchingPolynomial
 
@@ -54,5 +55,38 @@ theorem resonanceEnergy_forest {Z : Type*} [Fintype Z] [DecidableEq Z]
   rw [sub_self, zero_mul]
 
 end
+
+end Chemlib.Structure.MatchingPolynomial
+
+namespace Chemlib.Structure.MatchingPolynomial
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
+
+open Chemlib.Foundations.Units
+
+/-- Forests have zero resonance energy in any coherent system of units. -/
+theorem forest_resonance_value (h : ModelAssumptions (graph m)) (β : Quantity Energy) :
+    (resonanceEnergy (graph m) β).value = 0 := by
+  rw [resonanceEnergy_forest _ h]
+  rfl
+
+end Chemlib.Structure.MatchingPolynomial
+
+namespace Chemlib.Structure.MatchingPolynomial
+
+open Chemlib.Foundations.Units SachsTheorem
+
+/-- A symmetric Hückel spectrum reduces the orbital term to its positive half. -/
+theorem resonance_half_filling {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (a : CoulsonFormula.ModelAssumptions G)
+    (β : Quantity Energy) :
+    (resonanceEnergy G β).value =
+      (2 * ∑ j ∈ Finset.univ.filter (fun i => 0 < eigenvalue G i), eigenvalue G j
+        - ((matchingPoly G).roots.map abs).sum) * β.value := by
+  rw [resonanceEnergy_value, CoulsonFormula.half_filling_of_symmetric G a.symmetricSpectrum]
 
 end Chemlib.Structure.MatchingPolynomial

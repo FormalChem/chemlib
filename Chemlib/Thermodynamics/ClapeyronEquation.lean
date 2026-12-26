@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.Thermochemistry
+public import Chemlib.Thermodynamics.VanTHoffEquation
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
@@ -461,5 +464,48 @@ theorem common_temperature {P S : Type*} [Fintype S] [ChemicalMixture P S]
       temperatureQuantity (ThermodynamicPhase.temperature q) :=
   congrArg temperatureQuantity h.1
 end ThermoUnits
+
+end Chemlib.Thermodynamics.ClapeyronEquation
+
+namespace Chemlib.Thermodynamics.ClapeyronEquation
+
+open Chemlib.Foundations Premises PhaseCoexistence
+
+/-- The ideal vapour log-pressure slope is the van 't Hoff slope for vaporization. -/
+theorem vaporization_slope {ph : Phases} {p : ℝ → ℝ} (s : ThermalState)
+    (h : IdealVapourAt ph p s.R s.T) :
+    deriv (fun t => Real.log (p t)) s.T =
+      (VanTHoffEquation.ThermoUnits.logKSlope
+        ⟨jump molarEnthalpy ph (s.T, p s.T)⟩ ⟨s.R * s.T ^ 2⟩).value :=
+  (deriv_log_pressure_at s h).trans (VanTHoffEquation.ThermoUnits.logKSlope_value _ _).symm
+
+/-- Reversing the vaporization reaction reverses the ideal log-pressure slope. -/
+theorem condensation_slope {ph : Phases} {p : ℝ → ℝ} (s : ThermalState)
+    (h : IdealVapourAt ph p s.R s.T) {S : Type*} [Fintype S] (ν H : S → ℝ)
+    (fit : Thermochemistry.reactionEnthalpy ν H = jump molarEnthalpy ph (s.T, p s.T)) :
+    Thermochemistry.reactionEnthalpy (-ν) H / (s.R * s.T ^ 2) =
+      -deriv (fun t => Real.log (p t)) s.T := by
+  rw [Thermochemistry.reactionEnthalpy_reverse, fit, neg_div, deriv_log_pressure_at s h]
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {G₁ G₂ S₁ S₂ V₁ V₂ μ₁ μ₂ : Chemlib.Meta.MaxwellTactics.Potential} {t p n : ℝ}
+
+/-- The pressure response of the entropy jump is minus the thermal volume response jump. -/
+theorem entropy_jump_response (a : Gibbs G₁ S₁ V₁ μ₁) (b : Gibbs G₂ S₂ V₂ μ₂)
+    (ha : MixedPartials G₁ t p n) (hb : MixedPartials G₂ t p n) :
+    dY S₂ t p n - dY S₁ t p n = dX V₁ t p n - dX V₂ t p n := by chemlib_maxwell
+
+/-- Tangency of the two chemical potentials forces the partial molar Clapeyron relation. -/
+theorem partial_molar_clapeyron (a : Gibbs G₁ S₁ V₁ μ₁) (b : Gibbs G₂ S₂ V₂ μ₂)
+    (ha : MixedPartials (xAmount G₁) t n p) (hb : MixedPartials (xAmount G₂) t n p)
+    (ka : MixedPartials (yAmount G₁) p n t) (kb : MixedPartials (yAmount G₂) p n t)
+    (r : ℝ) (eq : dX μ₂ t p n + r * dY μ₂ t p n = dX μ₁ t p n + r * dY μ₁ t p n) :
+    r * (dN V₂ t p n - dN V₁ t p n) = dN S₂ t p n - dN S₁ t p n := by
+  have h : dX μ₂ t p n + r * dY μ₂ t p n - (dX μ₁ t p n + r * dY μ₁ t p n) =
+      r * (dN V₂ t p n - dN V₁ t p n) - (dN S₂ t p n - dN S₁ t p n) := by
+    chemlib_maxwell
+  rw [eq, sub_self] at h
+  exact sub_eq_zero.mp h.symm
 
 end Chemlib.Thermodynamics.ClapeyronEquation

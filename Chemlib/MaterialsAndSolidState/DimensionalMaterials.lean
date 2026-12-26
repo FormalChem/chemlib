@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.MaterialsAndSolidState.ClassicalNucleation
+public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
+public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.WulffConstruction
 public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
@@ -234,5 +237,35 @@ theorem log_rate_at_fermi_scale {M : Type*} [ActivatedRateLaw M] (m : M)
       toUnits s ℏ * toUnits s ℏ * (toUnits s k * toUnits s k) /
         (2 * toUnits s m) / toUnits s boltzmannConstant := by
   rw [SommerfeldGas.fermiTemperature_toUnits, fermiEnergy_toUnits ℏ k m s ha hk hm]
+
+end Chemlib.MaterialsAndSolidState.DimensionalMaterials
+
+namespace Chemlib.MaterialsAndSolidState.DimensionalMaterials
+
+open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Thermodynamics
+
+/-- At the dimensional critical radius the nucleation work attains the classical barrier. -/
+theorem critical_work (γ : Quantity (Energy - Area)) (g : Quantity (Energy - Volume))
+    (hγ : 0 < γ.value) (hg : 0 < g.value) :
+    ClassicalNucleation.formationEnergy γ.value g.value (criticalRadius γ g).value =
+      ClassicalNucleation.barrier γ.value g.value := by
+  rw [criticalRadius_si γ g hγ hg]
+  exact ClassicalNucleation.formationEnergy_criticalRadius hγ hg
+
+/-- A positive flux scale preserves the sign of the dissipation in a slab. -/
+theorem slab_dissipation {A : Type*} [LinearTransportLaw A] (a : A) (d : ℝ)
+    (u : Quantity (base .amount - Area - base .time)) (hu : 0 < u.value) :
+    0 ≤ d * (SolidStateDiffusion.slabCurrent a d u).value := by
+  rw [SolidStateDiffusion.slabCurrent_value, ← mul_assoc]
+  exact mul_nonneg (LinearTransportLaw.dissipation_nonneg a d) hu.le
+
+/-- Linearized dilation of a nonnegative length under heating cannot shorten it
+when the phase has nonnegative Grüneisen parameter. -/
+theorem heating_length {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) {γ : ℝ} (hγ : 0 ≤ γ) (B : Quantity Pressure)
+    (hb : 0 < B.value) {l dt : ℝ} (hl : 0 ≤ l) (ht : 0 ≤ dt) :
+    l ≤ l + l * (GruneisenExpansion.phaseExpansion p γ B).value * dt / 3 := by
+  have ha := GruneisenExpansion.phaseExpansion_nonneg p hγ B hb
+  exact le_add_of_nonneg_right (by positivity)
 
 end Chemlib.MaterialsAndSolidState.DimensionalMaterials

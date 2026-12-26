@@ -4,6 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics
+public import Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -413,5 +417,52 @@ def vibrationalArgument (c : Quantity (base .temperature + base .time))
          Real.sinh (vibrationalArgument c d t).value := rfl
 
 end
+
+open Chemlib.Foundations
+
+/-- The harmonic restoring force magnitude per unit stretch is the bond stiffness. -/
+noncomputable instance : LinearTransportLaw ModelAssumptions where
+  L m := m.k
+  J m x := (m.k) * x
+  nonneg m := m.thermal.2.2.le
+  linear _ _ := rfl
+
+/-- Both isotope modes give the same restoring response at a common extension. -/
+theorem isotope_response (m : ModelAssumptions) (x : ℝ) :
+    LinearTransportLaw.J m x = m.μH * m.ωH ^ 2 * x ∧
+    LinearTransportLaw.J m x = m.μD * m.ωD ^ 2 * x := by
+  rw [LinearTransportLaw.linear]
+  exact ⟨congrArg (· * x) m.modes.1, congrArg (· * x) m.modes.2⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Molar energy of a one-electronvolt vibrational quantum in kJ/mol. -/
+theorem mode_energy_molar :
+    toUnits kJPerMolScale (avogadroConstant * electronVolt) = 96.4853321233100184 := by
+  chemlib_convert
+
+/-- A molar energy of one kJ/mol per oscillator in eV. -/
+theorem mode_energy_particle :
+    toUnits evScale (kilojoulePerMole / avogadroConstant) = 1 / 96.4853321233100184 := by
+  chemlib_convert
+
+/-- Thermal energy in eV at 298.15 K. -/
+theorem thermal_energy_ev :
+    boltzmannConstant.value * 298.15 / electronVolt.value ∈ Set.Ioo 0.02569 0.02570 := by
+  chemlib_interval
+
+/-- Characteristic temperature in kelvin of a 1 THz mode. -/
+theorem vibrational_temperature :
+    planckConstant.value * 10 ^ 12 / boltzmannConstant.value ∈ Set.Ioo 47.99 48.00 := by
+  chemlib_interval
+
+/-- Compare a scattered photon's energy with the binding energy of a deuteron.
+The comparison concerns energy alone and omits recoil of the nuclear centre of mass. -/
+theorem scattered_above_binding (m : ComptonScatteringKinematics.ScatteredBeam)
+    (w : DeuteronBoundState.Well) (q : ℝ) :
+    LinearTransportLaw.J w (q ^ 2) ≤ LinearTransportLaw.J m 1 ↔
+      DeuteronBoundState.bindingEnergy w.mass w.hbar q ≤
+        m.E / (1 + m.E / m.R * (1 - Real.cos m.θ)) := by
+  rw [DeuteronBoundState.tail_response, ComptonScatteringKinematics.ScatteredBeam.unit_power]
 
 end Chemlib.NuclearAndRadiochemistry.IsotopeAndStability

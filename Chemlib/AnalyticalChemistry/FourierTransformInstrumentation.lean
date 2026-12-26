@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -491,5 +492,14 @@ theorem spectralFrequency_bin (n k : ℕ) (dt : Quantity (base .time)) :
     (spectralFrequency ⟨k⟩ ((n : ℝ) • dt)).value = binFrequency n dt.value k := by
   rw [spectralFrequency_value, Quantity.smul_value]
   rfl
+
+open Chemlib.Foundations
+
+/-- A linear frequency-to-voltage converter maps bin index to multiples of bin spacing. -/
+theorem bin_response {M : Type*} [LinearTransportLaw M] (m : M) (n k : ℕ) (d : ℝ) :
+    LinearTransportLaw.J m (binFrequency n d k) =
+      k * LinearTransportLaw.J m (binFrequency n d 1) := by
+  simp only [binFrequency, Nat.cast_one, LinearTransportLaw.linear]
+  ring
 
 end Chemlib.AnalyticalChemistry.FourierTransformInstrumentation

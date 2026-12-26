@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -125,5 +126,41 @@ theorem ramp_pos (T₀ : Quantity (base .temperature)) (β : Quantity HeatingRat
   chemlib_pos
 
 end
+
+end Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+
+namespace Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+
+/-- Desorption and readsorption of a dissociatively bound diatomic molecule. -/
+def desorptionMatrix : Matrix (Fin 3) (Fin 2) ℚ :=
+  !![-2, 2;
+     2, -2;
+     1, -1]
+
+/-- A strictly positive conserved weighting of the desorption coordinates. -/
+theorem desorption_conserved_weights :
+    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 2,
+      ∑ i, w i * desorptionMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every desorption channel. -/
+theorem desorption_steady_flux :
+    ∃ v : Fin 2 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
+      ∑ j, desorptionMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+
+namespace Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+
+open Chemlib.Foundations.Units Chemlib.Kinetics.ActivatedRateClass
+
+/-- Strictly positive loading gives a positive desorption frequency. -/
+theorem polanyiWigner_pos (ν : Quantity Frequency) (E : Quantity MolarEnergy)
+    (R : Quantity MolarEntropy) (T : Quantity (base .temperature)) (θ : ℝ)
+    (hν : 0 < ν.value) (hR : 0 < R.value) (hT : 0 < T.value) (hθ : 0 < θ) :
+    0 < (polanyiWigner ν E R T θ).value := by
+  rw [polanyiWigner_rate ν E R T θ hν]
+  exact mul_pos (rate_pos _ (mul_pos hR hT)) hθ
 
 end Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity

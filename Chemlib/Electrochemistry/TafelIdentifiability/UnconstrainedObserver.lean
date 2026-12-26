@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.VTModel
@@ -638,4 +639,49 @@ theorem pulsePower_value (Rohm : Quantity (ElectricPotential - base .current))
 
 end UnconstrainedObserver
 end
+open Chemlib.Foundations
+
+open TafelIdentifiability.Foundations Chemlib.Electrochemistry.TafelKinetics
+
+/-- For unrestricted kinetics, the voltage readout yields the original decade slope. -/
+theorem readout_decade_slope {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) {j : ℝ → ℝ} {d v : ℝ} (f : ℝ)
+    (hd : HasDerivAt j d v) (hp : 0 < j v) :
+    localTafelSlope f (fun x => LinearTransportLaw.J a (j x)) v =
+      tafelSlope (apparentAlpha f j v) f := by
+  rw [UnconstrainedObserver.localTafelSlope_eq_tafelSlope, apparentAlpha_readout a ha hd hp]
+
 end Chemlib.Electrochemistry.TafelIdentifiability
+
+noncomputable section
+
+namespace Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis
+
+open TafelIdentifiability UnconstrainedObserver TafelKinetics Chemlib.Kinetics
+
+/-- The intrinsic branch ratio excludes concentrations and surface occupancies. -/
+@[instance_reducible] def transferBranches {M : Type*} (kp km β f : M → ℝ)
+    (hp : ∀ p, 0 < kp p) (hm : ∀ p, 0 < km p) : ReversibleInterface M ℝ where
+  domain _ := Set.univ
+  fwd p := bvForward (kp p) (β p) (f p)
+  rev p := bvReverse (km p) (β p) (f p)
+  affinity p η := Real.log (kp p / km p) + f p * η
+  fwd_pos p η _ := bvForward_pos (hp p) _ _ η
+  rev_pos p η _ := bvReverse_pos (hm p) _ _ η
+  ratio p η _ := by rw [bv_ratio, Real.exp_add, Real.exp_log (div_pos (hp p) (hm p))]
+
+/-- Electron transfer preceding chemical removal. -/
+instance : ReversibleInterface UnconstrainedECParams ℝ :=
+  transferBranches (·.k1p0) (·.k1m0) (·.β1) (·.f) (·.k1p0_pos) (·.k1m0_pos)
+
+/-- The Heyrovsky step with its own transfer coefficient. -/
+instance : ReversibleInterface UnconstrainedVHParams ℝ :=
+  transferBranches (·.k2p0) (·.k2m0) (·.β2) (·.f) (·.k2p0_pos) (·.k2m0_pos)
+
+/-- The Volmer step preceding recombination. -/
+instance : ReversibleInterface UnconstrainedVTParams ℝ :=
+  transferBranches (·.k1p0) (·.k1m0) (·.β1) (·.f) (·.k1p0_pos) (·.k1m0_pos)
+
+end Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis
+
+end

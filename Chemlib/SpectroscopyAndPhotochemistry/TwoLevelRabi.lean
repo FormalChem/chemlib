@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 
 public import Chemlib.StatisticalMechanics.CanonicalInterface
@@ -379,4 +380,64 @@ instance : CanonicalEnsemble DressedPair :=
 
 end
 
+/-- Angular and ordinary frequency conventions give the same dressed splitting. -/
+theorem dressedGap_quantum (p : PlanckConstant) (ν : Quantity Frequency) :
+    dressedGap ⟨p.h / (2 * Real.pi)⟩ ((2 * Real.pi : ℝ) • ν) =
+      EinsteinCoefficients.transitionQuantum p ν := by
+  apply Quantity.ext
+  rw [dressedGap_value, EinsteinCoefficients.transitionQuantum_value]
+  change p.h / (2 * Real.pi) * (2 * Real.pi * ν.value) = _
+  rw [← mul_assoc, div_mul_cancel₀ _ (mul_pos two_pos Real.pi_pos).ne']
+
 end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open QuantumChemistry.Operators QuantumChemistry.Operators.QuantumHamiltonianSystem
+open SpectroscopyAndPhotochemistry
+open scoped InnerProductSpace
+
+/-- Rotating-frame two-level parameters in units of reduced Planck action. -/
+structure TwoLevelRabiHamiltonian where
+  /-- Signed laser detuning. -/
+  Δ : ℝ
+  /-- Rabi coupling. -/
+  Ω : ℝ
+
+namespace TwoLevelRabiHamiltonian
+
+open TwoLevelRabi
+
+variable (q : TwoLevelRabiHamiltonian)
+
+/-- The Hermitian generator of the driven two-level equations. -/
+def system : MatrixSystem 2 :=
+  ⟨hamiltonian q.Ω q.Δ, hamiltonian_isHermitian q.Ω q.Δ⟩
+
+instance : QuantumHamiltonianSystem TwoLevelRabiHamiltonian (EuclideanSpace ℂ (Fin 2)) :=
+  realizeSystem system
+
+/-- Both dressed levels, also valid at zero detuning and zero drive. -/
+theorem spectrum :
+    groundEnergy q = -(effectiveFrequency q.Ω q.Δ / 2) ∧
+      ∃ i, q.system.hermitian.eigenvalues i = effectiveFrequency q.Ω q.Δ / 2 := by
+  apply twoLevelSpectrum q.system _ (by unfold effectiveFrequency; positivity)
+  · simp [system, hamiltonian, Matrix.trace, Fin.sum_univ_two]
+    ring
+  · rw [← Complex.ofReal_pow, div_pow, effectiveFrequency, Real.sq_sqrt (by positivity)]
+    simp [system, hamiltonian, Matrix.det_fin_two]
+    ring
+
+/-- Dressed energy separation equals the generalized angular frequency. -/
+theorem gap : ∃ i, q.system.hermitian.eigenvalues i - groundEnergy q =
+    effectiveFrequency q.Ω q.Δ := by
+  obtain ⟨h, i, hi⟩ := q.spectrum
+  exact ⟨i, by rw [h, hi]; ring⟩
+
+end TwoLevelRabiHamiltonian
+
+end Chemlib.Bridges
+
+end

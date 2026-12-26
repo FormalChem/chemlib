@@ -22,6 +22,8 @@ public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.EquationOfStateQuantity
 public import Chemlib.Thermodynamics.ExcessGibbsPhaseEq
 public import Chemlib.Thermodynamics.FirstLawCycle
+public import Chemlib.Thermodynamics.FluidPhases
+public import Chemlib.Thermodynamics.GibbsConvexHull
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Chemlib.Thermodynamics.GibbsHelmholtz
 public import Chemlib.Thermodynamics.GibbsPhaseRule
@@ -39,6 +41,7 @@ public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.PhaseCoexistence
 public import Chemlib.Thermodynamics.PhaseInstances
 public import Chemlib.Thermodynamics.SolutionMixtureInstances
+public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Thermodynamics.StoichiometryBridge
 public import Chemlib.Thermodynamics.Thermochemistry
 public import Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis

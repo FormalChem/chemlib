@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.QuantumChemistry.AngularMomentum
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.Matrix.Hermitian
@@ -13,7 +13,6 @@ public import Mathlib.LinearAlgebra.TensorProduct.Matrix
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Tactic.NormNum.RealSqrt
-
 /-!
 # Clebsch–Gordan series and addition of angular momenta
 
@@ -25,16 +24,11 @@ The Hilbert space of the tensor product is written in product-basis coordinates.
 
 Reference: A. R. Edmonds, *Angular Momentum in Quantum Mechanics* (1957), Chapter 3.
 -/
-
 @[expose] public section
-
 namespace Chemlib.QuantumChemistry.ClebschGordan
-
 noncomputable section
-
 open Complex Module Matrix Chemlib.QuantumChemistry.AngularMomentum
 open scoped TensorProduct Kronecker ComplexConjugate InnerProductSpace
-
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- Magnetic levels of spin `n / 2`, ordered by decreasing projection. -/
@@ -68,7 +62,6 @@ private def unpack {a b : ℕ} (q : CoupledIndex a b) : ProductIndex a b :=
   have hr := q.1.isLt
   have hs : q.2.val < a + b - 2 * q.1.val + 1 := q.2.isLt
   (⟨q.1.val + q.2.val - j, by dsimp [j]; omega⟩, ⟨j, by dsimp [j]; omega⟩)
-
 private def labelEquiv (a b : ℕ) : ProductIndex a b ≃ CoupledIndex a b where
   toFun := pack
   invFun := unpack
@@ -81,7 +74,6 @@ private def labelEquiv (a b : ℕ) : ProductIndex a b ≃ CoupledIndex a b where
     apply Sigma.ext
     · apply Fin.ext; dsimp [pack, unpack]; omega
     · apply (Fin.heq_ext_iff _).mpr <;> dsimp [pack, unpack, spin] <;> omega
-
 theorem dimension_identity (a b : ℕ) :
     ∑ k : Channel a b, ((a - b + (b - a)) + 2 * k.val + 1) = (a + 1) * (b + 1) := by
   simp_rw [← admissible_spin]
@@ -89,7 +81,6 @@ theorem dimension_identity (a b : ℕ) :
     Equiv.sum_comp Fin.revPerm (fun r => spin a b r + 1)]
   simpa [CoupledIndex, ProductIndex, Level, Channel]
     using (Fintype.card_congr (labelEquiv a b)).symm
-
 /-- The magnetic projection in units of ℏ. -/
 def weight (n : ℕ) (i : Level n) : ℝ := (n : ℝ) / 2 - i.val
 
@@ -791,6 +782,15 @@ theorem two_spin_half_coefficients (p : ProductIndex 1 1) (q : CoupledIndex 1 1)
   rcases q with ⟨r,k⟩
   fin_cases r <;> fin_cases k <;>
     norm_num [ket, descendant, top, halfTop, rung, half_lower, normalize_halfVec, norm_halfVec]
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Magnetic selection forbids a linear signal driven by the transition strength. -/
+theorem forbidden_signal {M : Type*} [Chemlib.Foundations.LinearTransportLaw M] (m : M)
+    (p : ProductIndex a b) (q : CoupledIndex a b)
+    (h : weight a p.1 + weight b p.2 ≠ weight _ q.2) :
+    J m (‖cgMatrix a b p q‖ ^ 2) = 0 := by
+  rw [magnetic_selection p q h, norm_zero, zero_pow (by decide : 2 ≠ 0), flux_zero]
 
 end Coupling
 

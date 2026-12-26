@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.FluidPhases
 
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
@@ -727,3 +728,67 @@ theorem FermiDegeneracyEOS.internal (m : FermiDegeneracyEOS) {T V : ℝ}
     (by rw [mul_zero, zero_sub]; rfl)
 
 end Chemlib.MaterialsAndSolidState.SommerfeldGas
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
+open EquationOfStateClass Chemlib.MaterialsAndSolidState.SommerfeldGas
+
+/-- Leading Sommerfeld coefficient at the reference electron density. -/
+def electronicGamma (m : FermiDegeneracyEOS) : ℝ :=
+  Real.pi ^ 2 / 3 * m.kB ^ 2 * dos m.toModelAssumptions (fermiEnergy m.toModelAssumptions)
+
+/-- The Fermi surface contributes positive heat capacity. -/
+theorem electronicGamma_pos (m : FermiDegeneracyEOS) : 0 < electronicGamma m := by
+  have hv := m.volume_pos
+  have hm := m.mass_pos
+  have hh := m.hbar_pos
+  have hd := m.density_pos
+  have hk := m.kB_pos
+  unfold electronicGamma dos prefactor fermiEnergy kinetic
+  positivity
+
+/-- Cold pressure and leading positive-temperature electronic heat capacity. -/
+structure SommerfeldColdFermiPhase extends PurePhasePoint where
+  /-- Underlying equation of state. -/
+  eos : FermiDegeneracyEOS
+  gas_eq : thermal.R = eos.volume * eos.density * eos.kB
+  /-- Molar volume. -/
+  v : ℝ
+  v_pos : 0 < v
+  reference_volume : v = eos.volume
+
+/-- One mole at unit activity. -/
+instance : ChemicalMixture SommerfeldColdFermiPhase Unit :=
+  PurePhasePoint.mixture SommerfeldColdFermiPhase.toPurePhasePoint
+
+/-- Local mechanical and thermal responses. -/
+instance : ThermodynamicPhase SommerfeldColdFermiPhase Unit :=
+  PurePhasePoint.phase SommerfeldColdFermiPhase.toPurePhasePoint fun p =>
+    let P : PositivePressure := ⟨EquationOfState.pressure p.eos p.thermal.T p.v,
+      p.eos.pressure_pos p.thermal.T p.v_pos⟩
+    ⟨P, p.v, p.v_pos, electronicGamma p.eos * p.thermal.T,
+      mul_pos (electronicGamma_pos p.eos) p.thermal.T_pos,
+      3 / (5 * P.P),
+      div_pos (by norm_num) (mul_pos (by norm_num) P.P_pos),
+      0,
+      le_rfl⟩
+
+/-- Pressure agrees with the physical EOS. -/
+theorem SommerfeldColdFermiPhase.pressure_eq (p : SommerfeldColdFermiPhase) :
+    (pressure p).P = EquationOfState.pressure p.eos p.thermal.T p.v := rfl
+
+/-- The cold pressure does not depend on the thermal argument. -/
+theorem SommerfeldColdFermiPhase.cold (p : SommerfeldColdFermiPhase) :
+    (pressure p).P = 2 / 3 * groundEnergyAtVolume p.eos.toModelAssumptions p.v / p.v := rfl
+
+/-- Linear heat capacity in the low-temperature approximation. -/
+theorem SommerfeldColdFermiPhase.linear (p : SommerfeldColdFermiPhase) :
+    heatCapacityV p = electronicGamma p.eos * p.thermal.T ∧ 0 < heatCapacityV p :=
+  ⟨rfl, mul_pos (electronicGamma_pos p.eos) p.thermal.T_pos⟩
+
+end Chemlib.Bridges
+
+end

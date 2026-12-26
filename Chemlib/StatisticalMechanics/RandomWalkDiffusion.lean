@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.MeasureTheory.MeasurableSpace.NCard
@@ -266,5 +267,17 @@ open Chemlib.Foundations.Premises
   rw [diffusivityQuantity, toUnits_cast, toUnits_smul, toUnits_div, toUnits_mul,
     diffusivity_eq, div_mul_eq_div_div]
   ring
+
+end Chemlib.StatisticalMechanics.RandomWalkDiffusion
+
+namespace Chemlib.StatisticalMechanics.RandomWalkDiffusion
+
+open Chemlib.Foundations
+
+/-- A Fick law calibrated by the walk gives the measured displacement at unit gradient. -/
+theorem displacement_of_flux {M : Type*} [LinearTransportLaw M] (m : M)
+    (a : ℝ) {τ : ℝ} (hτ : 0 < τ) (n : ℕ) (h : LinearTransportLaw.L m = diffusivity a τ) :
+    ∫ w, displacement a n w ^ 2 ∂pathMeasure = 2 * LinearTransportLaw.J m 1 * (n * τ) := by
+  rw [meanSquareDisplacement_time a hτ, LinearTransportLaw.linear, mul_one, h]
 
 end Chemlib.StatisticalMechanics.RandomWalkDiffusion

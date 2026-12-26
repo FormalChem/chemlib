@@ -1,4 +1,10 @@
 module
+public import Chemlib.Biochemistry.DegreeOfReductionBalance
+public import Chemlib.Biochemistry.ProtonMotiveForce
+public import Chemlib.Biochemistry.WymanLinkage
+public import Chemlib.Biochemistry.PathwayThermodynamicFeasibility
+public import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Analysis.Calculus.FDeriv.Equiv
@@ -356,5 +362,58 @@ theorem controlShare_sum (P : Pathway R S) (h : ModelAssumptions P)
   simp only [controlShare_value, ← Finset.sum_mul, flux_summation h, one_mul]
 
 end
+
+open Chemlib.Foundations
+
+/-- Flux summation is preserved under a common linear readout of each control share. -/
+theorem readout_sum {R S M : Type*} [Fintype R] [Fintype S] [DecidableEq R]
+    [LinearTransportLaw M] (m : M) (P : Pathway R S) (h : ModelAssumptions P)
+    (r : R) (q : Quantity ReactionRate) :
+    ∑ i, LinearTransportLaw.J m (controlShare P r i q).value = LinearTransportLaw.J m q.value := by
+  simp only [LinearTransportLaw.linear, ← Finset.mul_sum, controlShare_sum P h]
+
+/-- Control shares of the switch's forward capacity sum to the activity-weighted
+reverse rate. -/
+theorem switch_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
+    (P : Pathway R S) (h : ModelAssumptions P) (r : R) (q : Quantity ReactionRate) (a b w : ℝ) :
+    ∑ i, (controlShare P r i (ZeroOrderUltrasensitivity.forwardCapacity a b w q)).value =
+      ZeroOrderUltrasensitivity.activity a b w * q.value := by
+  rw [controlShare_sum P h, ZeroOrderUltrasensitivity.forwardCapacity_value]
+
+/-- At fixed free energy, summing the power density of the control shares
+reproduces the dissipation density of the whole flux. -/
+theorem dissipation_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
+    (P : Pathway R S) (h : ModelAssumptions P) (r : R)
+    (q : Quantity ReactionRate) (g : Quantity MolarEnergy) :
+    ∑ i, (controlShare P r i q).value * -g.value =
+      (Quantity.cast (e := Power - Volume) (by dim_eq) (q * -g)).value := by
+  rw [← Finset.sum_mul, controlShare_sum P h,
+    PathwayThermodynamicFeasibility.dissipationDensity_value]
+
+/-- Power density for a flux coupled to a change in binding sector. -/
+theorem linkage_power {ι : Type*} [Fintype ι] (m : WymanLinkage.ModelAssumptions ι)
+    (k l : ℕ) (v : ℝ) (RT : Quantity MolarEnergy) (q : Quantity ReactionRate) :
+    (Quantity.cast (e := Power - Volume) (by dim_eq)
+      (q * -(WymanLinkage.linkageEnergy m k l v RT))).value =
+        q.value * (Real.log (WymanLinkage.association m k l v) * RT.value) := by
+  rw [PathwayThermodynamicFeasibility.dissipationDensity_value, WymanLinkage.linkageEnergy_value,
+    neg_mul, neg_neg]
+
+/-- At zero proton motive force the ATP cost alone sets the power requirement. -/
+theorem uncoupled_power (q : Quantity ReactionRate) (cost n : ℝ)
+    (state : Premises.ThermalState) (f : Premises.FaradayConstant) (v i o : ℝ)
+    (h : ProtonMotiveForce.protonMotiveForce state.R state.T f.F v i o = 0) :
+    q.value * ProtonMotiveForce.synthesisEnergy cost n
+      (ProtonMotiveForce.transferEnergy state.R state.T f.F 1 v i o) = q.value * cost := by
+  rw [ProtonMotiveForce.synthesisEnergy_at_zero_pmf f.F_pos h]
+
+/-- Multiplication by the substrate reduction degree converts the sum of flux
+control shares into the corresponding electron-equivalent rate. -/
+theorem electron_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
+    (P : Pathway R S) (h : ModelAssumptions P) (r : R)
+    (q : Quantity ReactionRate) (x : DegreeOfReductionBalance.Composition) :
+    ∑ i, DegreeOfReductionBalance.degree x * (controlShare P r i q).value =
+      (4 * x 0 + x 1 - 2 * x 2 - 3 * x 3 - x 4) * q.value := by
+  rw [← Finset.mul_sum, controlShare_sum P h, DegreeOfReductionBalance.degree_formula]
 
 end Chemlib.Biochemistry.MetabolicControlAnalysis

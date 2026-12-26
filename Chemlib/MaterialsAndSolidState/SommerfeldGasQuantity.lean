@@ -60,3 +60,23 @@ theorem electronicCapacity_linear (m : ModelAssumptions) :
 end
 
 end Chemlib.MaterialsAndSolidState.SommerfeldGas
+
+namespace Chemlib.MaterialsAndSolidState.SommerfeldGas
+
+open Chemlib.Thermodynamics.EquationOfStateClass Chemlib.Foundations.Units
+
+/-- Pressure times volume in the cold gas, expressed using the dimensional Fermi level. -/
+theorem cold_pressure_volume (m : ModelAssumptions) :
+    EquationOfState.pressure m 0 m.volume * m.volume =
+      2 / 5 * (m.volume * m.density) * (fermiLevel m).value := by
+  rw [cold_pressure]
+  change _ = 2 / 5 * (m.volume * m.density) * fermiEnergy m
+  ring
+
+/-- At positive reference temperature the degeneracy pressure has positive Z. -/
+theorem degeneracy_factor_pos (m : FermiDegeneracyEOS) {T : ℝ} (ht : 0 < T) :
+    0 < compressibilityFactor m T m.volume :=
+  compressibilityFactor_pos_of_pressure_pos m ht m.volume_pos
+    (m.pressure_pos T m.volume_pos)
+
+end Chemlib.MaterialsAndSolidState.SommerfeldGas

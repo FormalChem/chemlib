@@ -789,7 +789,8 @@ theorem canonical_spin_response (k : BoltzmannConstant) (t : PositiveTemperature
   rw [variance, hs, expectation_const s.nonempty, show expectation s.states s.β s.energy
     (fun up => if up then 1 else -1) = tanh (s.β * H) from hm, mul_one, mul_comm]
   rfl
-
+theorem spin_capacity (k t H) : 0 ≤ CanonicalEnsemble.heatCapacity (meanFieldSpinCanonical k t H) :=
+  heatCapacity_nonneg _
 end
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1) :=
   ⟨admissible_temperatures one_pos⟩

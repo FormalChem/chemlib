@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Chemlib.Thermodynamics.ActivityCoefficients
 public import Chemlib.Thermodynamics.IdealSolutionMixing
@@ -181,5 +182,35 @@ theorem fitted_activity_witness (θ : ThermalState) (μ₀ : Amounts k)
   exact ⟨⟨_, he.symm ▸ div_pos hf hr⟩, rfl, chemicalPotential_eq_ideal_add_excess μ₀ hfit i⟩
 
 end
+
+end Chemlib.Thermodynamics.NonidealSolution
+
+namespace Chemlib.Thermodynamics.NonidealSolution
+
+open Chemlib.Foundations ActivityCoefficients IdealSolutionMixing ChemicalPotential
+
+/-- A mixture with fitted activities admits a fugacity representation for every species. -/
+theorem mixture_fugacity {M : Type*} {k : ℕ} [ChemicalMixture M (Fin k)] (m : M)
+    {G : Amounts k → ℝ} {γ : Amounts k → Fin k → ℝ} {R T : ℝ}
+    (fit : FitsExcess G (R * T) γ (ChemicalMixture.moles m))
+    (ha : ∀ i, ChemicalMixture.activity m i =
+      γ (ChemicalMixture.moles m) i * moleFraction (ChemicalMixture.moles m) i) (i : Fin k) :
+    ∃ f r : ℝ, 0 < f ∧ 0 < r ∧ ChemicalMixture.activity m i = f / r := by
+  rw [ha]
+  exact activity_eq_fugacityRatio fit i
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {G G₀ S S₀ V V₀ μ μ₀ : Potential} {t p n : ℝ}
+
+/-- Subtracting the ideal reference leaves the partial excess volume. -/
+theorem excess_volume (c : Gibbs G S V μ) (c₀ : Gibbs G₀ S₀ V₀ μ₀)
+    (h : MixedPartials (yAmount G) p n t) (h₀ : MixedPartials (yAmount G₀) p n t) :
+    dY μ t p n - dY μ₀ t p n = dN V t p n - dN V₀ t p n := by chemlib_maxwell
+
+/-- The corresponding temperature difference has the opposite entropy sign. -/
+theorem excess_entropy (c : Gibbs G S V μ) (c₀ : Gibbs G₀ S₀ V₀ μ₀)
+    (h : MixedPartials (xAmount G) t n p) (h₀ : MixedPartials (xAmount G₀) t n p) :
+    dX μ t p n - dX μ₀ t p n = dN S₀ t p n - dN S t p n := by chemlib_maxwell
 
 end Chemlib.Thermodynamics.NonidealSolution

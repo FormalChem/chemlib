@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
@@ -322,5 +323,15 @@ noncomputable def pipeFlow
       Real.pi * toUnits u r ^ 4 * toUnits u dp / (8 * toUnits u mu * toUnits u len) := by
   simp only [pipeFlow, toUnits_cast, toUnits_mul, toUnits_div, toUnits_smul]
   ring
+
+open Chemlib.Foundations
+
+/-- A passive flow meter preserves the ordering of capillary flows. -/
+theorem flow_readout_mono {A : Type*} [LinearTransportLaw A] (a : A)
+    {μ l p q : ℝ} (r : ℝ) (hμ : 0 < μ) (hl : 0 < l) (h : p ≤ q) :
+    LinearTransportLaw.J a (flowRate p μ l r) ≤ LinearTransportLaw.J a (flowRate q μ l r) := by
+  rw [flowRate_eq_hagenPoiseuille, flowRate_eq_hagenPoiseuille]
+  exact LinearTransportLaw.flux_mono a (div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left h (by positivity)) (by positivity))
 
 end Chemlib.ChemicalEngineering.HagenPoiseuille

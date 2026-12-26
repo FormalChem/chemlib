@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -693,5 +694,30 @@ noncomputable def numberAverageMass (p : ℝ)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [numberAverageMass_value]
   chemlib_units
+
+open Chemlib.Foundations
+
+/-- A step-growth batch with conversion independent of chain length. -/
+structure LinearBatch where
+  /-- Fraction of reacted groups. -/
+  p : ℝ
+  /-- Reaction probability by chain length. -/
+  reacted : ℕ → ℝ
+  /-- Cyclization probability by chain length. -/
+  cyclized : ℕ → ℝ
+  law : ModelAssumptions p reacted cyclized
+
+/-- Mass amplification at fixed conversion in balanced linear polymerization. -/
+noncomputable instance : LinearTransportLaw LinearBatch where
+  L m := carothersDPn m.p
+  J m x := (carothersDPn m.p) * x
+  nonneg m := div_nonneg zero_le_one (sub_nonneg.mpr m.law.conversion.2.le)
+  linear _ _ := rfl
+
+/-- The distribution mean gives the gain from repeat mass to chain mass. -/
+theorem mass_gain (m : LinearBatch) (x : Quantity MolarMass) :
+    LinearTransportLaw.J m x.value = sfDPn m.p * x.value := by
+  rw [LinearTransportLaw.linear, sfDPn_eq_carothers m.law.conversion]
+  rfl
 
 end Chemlib.PolymerAndSoftMatter.StepGrowth

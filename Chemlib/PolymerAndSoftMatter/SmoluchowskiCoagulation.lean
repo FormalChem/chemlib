@@ -5,6 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.PolymerAndSoftMatter.FloryExponent
+public import Chemlib.PolymerAndSoftMatter.OsmoticVirial
+public import Chemlib.PolymerAndSoftMatter.WettingCapillarity
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.Premises
@@ -416,5 +420,43 @@ noncomputable def collisionKernel
 theorem collisionKernel_eq (D : Quantity Diffusivity) (r : Quantity Length) (hr : 0 < r.value) :
     (collisionKernel D r).value = absorbingKernel D.value r.value := by
   rw [collisionKernel_value, absorbingKernel_eq hr]
+
+open Chemlib.Foundations
+
+/-- A linear particle counter reports half the signal at the population half-time. -/
+theorem counter_half {M : Type*} [LinearTransportLaw M] (m : M)
+    {K c : ℝ} (hK : 0 < K) (hc : 0 < c) :
+    LinearTransportLaw.J m (numberProfile K c (halfTime K c)) =
+      LinearTransportLaw.J m c / 2 := by
+  have ht : 0 ≤ halfTime K c := (div_pos two_pos (mul_pos hK hc)).le
+  rw [(halfTime_characterization hK hc ht).2.mpr rfl, LinearTransportLaw.linear,
+    LinearTransportLaw.linear, mul_div_assoc]
+
+/-- For a stationary spherical interface the product of Laplace pressure and
+diffusion-limited capture rate is independent of droplet radius. -/
+theorem pressure_kernel {r γ dp : ℝ} (D : ℝ) (hr : 0 < r)
+    (hs : deriv (WettingCapillarity.normalEnergy γ dp (1 / r) (1 / r)) 0 = 0) :
+    dp * absorbingKernel D r = 8 * Real.pi * γ * D := by
+  rw [WettingCapillarity.youngLaplace_sphere hr hs, absorbingKernel_eq hr]
+  field_simp
+  ring
+
+/-- Ideal osmotic pressure halves when the concentration entering the
+linear van 't Hoff law follows a constant-kernel number profile. -/
+theorem pressure_half (m : OsmoticVirial.ModelAssumptions)
+    {K c : ℝ} (hK : 0 < K) (hc : 0 < c) :
+    OsmoticVirial.idealPressure m (numberProfile K c (halfTime K c)) =
+      OsmoticVirial.idealPressure m c / 2 := by
+  have ht : 0 ≤ halfTime K c := (div_pos two_pos (mul_pos hK hc)).le
+  rw [(halfTime_characterization hK hc ht).2.mpr rfl, OsmoticVirial.idealPressure,
+    OsmoticVirial.idealPressure]
+  ring
+
+/-- An ideal coil used as capture radius gives square-root growth of the kernel. -/
+theorem ideal_coil_capture (m : FloryExponent.ModelAssumptions) {n : ℝ} (hn : 0 < n) (D : ℝ) :
+    absorbingKernel D (FloryExponent.idealRadius m n) =
+      absorbingKernel D m.b * Real.sqrt n := by
+  rw [FloryExponent.idealRadius, absorbingKernel_eq (mul_pos m.b_pos (Real.sqrt_pos.mpr hn)),
+    absorbingKernel_eq m.b_pos, ← mul_assoc]
 
 end Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation

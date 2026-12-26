@@ -704,3 +704,18 @@ end
 
 end
 end Chemlib.Composition.SymmetricMonoidalNetworks
+
+namespace Chemlib.Composition.SymmetricMonoidalNetworks
+
+open Chemlib.Foundations StoichiometricSystem
+
+/-- Rescaling extents preserves matching of the two sides at a glued port. -/
+theorem junction_change_smul {X Y Z : Type} (N : Cospan X Y) (P : Cospan Y Z)
+    {A B R T : Type*} [Fintype R] [Fintype T]
+    [StoichiometricSystem A N.Place R] [StoichiometricSystem B P.Place T]
+    (a : A) (b : B) (v : R → ℝ) (w : T → ℝ) (y : Y)
+    (h : change a v (N.output y) = change b w (P.input y)) (k : ℝ) :
+    change a (k • v) (N.output y) = change b (k • w) (P.input y) := by
+  rw [change_smul, change_smul, Pi.smul_apply, Pi.smul_apply, h]
+
+end Chemlib.Composition.SymmetricMonoidalNetworks

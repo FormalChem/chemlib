@@ -359,4 +359,14 @@ theorem ecDensity_pos (p : ECParams) (c : ℝ) (hc : 0 < c)
 
 end
 
+open Chemlib.Foundations
+
+/-- A positive transimpedance gives a positive output in the forward regime. -/
+theorem ecSteadyCurrent_voltage_pos {A : Type*} [LinearTransportLaw A] (a : A)
+    (ha : 0 < LinearTransportLaw.L a) (p : ECParams) {c v : ℝ}
+    (h : p.ThermodynamicallyConsistent c) (hv : 0 < v) :
+    0 < LinearTransportLaw.J a (ecSteadyCurrent p c v) := by
+  rw [LinearTransportLaw.linear]
+  exact mul_pos ha (ecSteadyCurrent_pos_of_eta_pos p h hv)
+
 end Chemlib.Electrochemistry.TafelIdentifiability.ECModel

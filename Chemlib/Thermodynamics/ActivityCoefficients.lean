@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.ChemicalSystemClass
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -460,5 +462,60 @@ theorem factorization (f ref : Quantity Pressure) {x : ℝ} (hx : 0 < x) :
     (fugacityRatio f ref).value = activityCoefficient f.value ref.value x * x :=
   activity_factorization hx
 end ThermoUnits
+
+end Chemlib.Thermodynamics.ActivityCoefficients
+
+namespace Chemlib.Thermodynamics.ActivityCoefficients
+
+open Chemlib.Foundations Premises
+
+/-- Excess subsystem with the ideal reference subtracted from each chemical potential. -/
+structure ExcessState (k : ℕ) where
+  /-- Extensive excess Gibbs energy. -/
+  G : Amounts k → ℝ
+  /-- Domain of the fit. -/
+  domain : Set (Amounts k)
+  /-- Thermal conditions of the fit. -/
+  bath : ThermalState
+  /-- Composition in moles. -/
+  n : Amounts k
+  model : ModelAssumptions G domain (bath.R * bath.T)
+  mem : n ∈ domain
+  nonneg : ∀ i, 0 ≤ n i
+  total_pos : 0 < ∑ i, n i
+
+/-- Relative to ideal mixing the effective activities are the activity coefficients. -/
+noncomputable instance {k : ℕ} : ChemicalMixture (ExcessState k) (Fin k) where
+  moles m := m.n
+  moles_nonneg m := m.nonneg
+  totalMoles_pos m := m.total_pos
+  chemPot m := partialExcess m.G m.n
+  stdChemPot _ _ := 0
+  activity m i := Real.exp (partialExcess m.G m.n i / (m.bath.R * m.bath.T))
+  activity_pos _ _ := Real.exp_pos _
+  thermalState m := m.bath
+
+/-- Euler reconstruction gives the measured extensive excess Gibbs energy. -/
+theorem ExcessState.totalGibbs {k : ℕ} (m : ExcessState k) :
+    ChemicalMixture.totalGibbs m = m.G m.n :=
+  (excessGibbs_euler m.model m.mem).symm
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {G S V μ : Potential} {t p n : ℝ}
+
+/-- The temperature response at stationary γ equals minus the partial excess entropy. -/
+theorem excess_entropy_response (c : Gibbs G S V μ) (h : MixedPartials (xAmount G) t n p)
+    (γ R : ℝ) (fit : dX μ t p n = R * Real.log γ) :
+    R * Real.log γ = -dN S t p n := by
+  rw [← fit]
+  chemlib_maxwell
+
+/-- At fixed temperature the pressure response of log γ measures excess volume. -/
+theorem excess_volume_response (c : Gibbs G S V μ) (h : MixedPartials (yAmount G) p n t)
+    (slope R : ℝ) (fit : dY μ t p n = R * t * slope) :
+    R * t * slope = dN V t p n := by
+  rw [← fit]
+  chemlib_maxwell
 
 end Chemlib.Thermodynamics.ActivityCoefficients

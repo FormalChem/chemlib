@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.StoichiometricSystemClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.StoichTactics
@@ -410,5 +411,25 @@ theorem outletAmount_compose (N : Network X Y) (M : Network Y Z)
 end
 
 end
+
+end Chemlib.Composition.OpenNetworks
+
+namespace Chemlib.Composition.OpenNetworks
+
+open Chemlib.Foundations StoichiometricMonoid
+
+/-- Net boundary change in an open realization of a stoichiometric system. -/
+theorem outlet_change_add {X Y : Type} {M R : Type*} (N : Network X Y) [Fintype R]
+    [StoichiometricSystem M N.Place R] (m : M) (y : Y) (u v : R → ℝ) :
+    StoichiometricSystem.change m (u + v) (N.outlet y) =
+      StoichiometricSystem.change m u (N.outlet y) +
+      StoichiometricSystem.change m v (N.outlet y) :=
+  congrFun (StoichiometricSystem.change_add m u v) _
+
+/-- Combining input multisets commutes with passage to signed stoichiometry. -/
+theorem combined_input {X Y : Type} (N : Network X Y) (r s : N.Transition) :
+    netOfComplex (N.stoich .input r + N.stoich .input s) =
+      netOfComplex (N.stoich .input r) + netOfComplex (N.stoich .input s) :=
+  netOfComplex_add _ _
 
 end Chemlib.Composition.OpenNetworks

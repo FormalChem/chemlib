@@ -13,7 +13,7 @@
 \label{Chemlib.Biochemistry.DegreeOfReductionBalance}
 \lean{Chemlib.Biochemistry.DegreeOfReductionBalance}
 \leanok
-\uses{Chemlib.Foundations.Stoichiometry,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Biochemistry.FBA,Chemlib.Biochemistry.FluxCone,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Foundations.Stoichiometry,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Biochemistry.DegreeOfReductionBalance.maximum_product_yield}
 \noindent\textit{Primary literature:} Palsson, Systems Biology, Constraint-Based Reconstruction and Analysis.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.Biochemistry.MetabolicControlAnalysis}
 \lean{Chemlib.Biochemistry.MetabolicControlAnalysis}
 \leanok
-\uses{Chemlib.Kinetics.MassAction,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.Biochemistry.DegreeOfReductionBalance,Chemlib.Biochemistry.PathwayThermodynamicFeasibility,Chemlib.Biochemistry.ProtonMotiveForce,Chemlib.Biochemistry.WymanLinkage,Chemlib.Biochemistry.ZeroOrderUltrasensitivity,Chemlib.Foundations.LinearTransportClass,Chemlib.Kinetics.MassAction,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.Biochemistry.MetabolicControlAnalysis.flux_connectivity}
 \noindent\textit{Primary literature:} Heinrich and Schuster, The Regulation of Cellular Systems (1996).\par
 
@@ -133,7 +133,7 @@
 \label{Chemlib.Biochemistry.ZeroOrderUltrasensitivity}
 \lean{Chemlib.Biochemistry.ZeroOrderUltrasensitivity}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Biochemistry.AllostericMWCModel,Chemlib.Biochemistry.DimensionalBiochemistry,Chemlib.Biochemistry.EnzymeTemperatureOptimum,Chemlib.Biochemistry.NucleicAcidMelting,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Biochemistry.ZeroOrderUltrasensitivity.hillCoefficient_formula}
 \noindent\textit{Primary literature:} Goldbeter and Koshland, An amplified sensitivity arising from covalent modification in biological systems\par
 

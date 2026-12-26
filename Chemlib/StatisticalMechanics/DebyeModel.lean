@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -530,5 +531,32 @@ open Chemlib.Foundations.Premises
       toUnits u (⟨m.hbar * cutoff m⟩ : Quantity Energy) /
         toUnits u (boltzmannQuantity m.toBoltzmannConstant) := by
   rw [debyeTemperatureQuantity, toUnits_cast, toUnits_div]
+
+end Chemlib.StatisticalMechanics.DebyeModel
+
+namespace Chemlib.StatisticalMechanics.DebyeModel
+
+open Chemlib.Foundations Premises
+
+/-- A Debye crystal relaxing towards a reservoir with a fixed time constant. -/
+structure ThermalContact extends ModelAssumptions where
+  /-- Equilibrium temperature at which the response is linearized. -/
+  bath : PositiveTemperature
+  /-- Energy relaxation time. -/
+  τ : ℝ
+  τ_pos : 0 < τ
+
+/-- In the relaxation-time approximation thermal conductance is heat capacity over time. -/
+noncomputable instance : LinearTransportLaw ThermalContact where
+  L c := heatCapacity c.toModelAssumptions c.bath.T / c.τ
+  J c ΔT := heatCapacity c.toModelAssumptions c.bath.T / c.τ * ΔT
+  nonneg c := div_nonneg (heatCapacity_bounds _ c.bath.T_pos).1.le c.τ_pos.le
+  linear _ _ := rfl
+
+/-- Increasing the temperature drop strictly increases the heat current. -/
+theorem ThermalContact.current_strictMono (c : ThermalContact) :
+    StrictMono (LinearTransportLaw.J c) :=
+  LinearTransportLaw.strictMono_of_pos c
+    (div_pos (heatCapacity_bounds _ c.bath.T_pos).1 c.τ_pos)
 
 end Chemlib.StatisticalMechanics.DebyeModel

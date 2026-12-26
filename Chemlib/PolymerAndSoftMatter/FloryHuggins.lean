@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.SolutionMixtures
+public import Chemlib.Thermodynamics.FluidPhases
 
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
@@ -610,3 +612,113 @@ theorem phase_mixing_energy {P S : Type*} [Fintype S] [ChemicalMixture P S]
   rfl
 
 end Chemlib.PolymerAndSoftMatter.FloryHuggins
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
+open EquationOfStateClass Chemlib.PolymerAndSoftMatter
+
+/-- Solution in mechanical contact with a solvent bath. -/
+structure FloryHugginsSolutionPhase extends PurePhasePoint where
+  /-- Underlying equation of state. -/
+  eos : FloryHuggins.FloryHugginsOsmoticEOS
+  gas_eq : thermal.R = eos.R
+  /-- Molar volume. -/
+  v : ℝ
+  v_pos : 0 < v
+  /-- Isochoric molar heat capacity. -/
+  cv : ℝ
+  cv_pos : 0 < cv
+  /-- Measured isobaric heat capacity increment. -/
+  Δc : ℝ
+  Δc_nonneg : 0 ≤ Δc
+  /-- Solvent bath pressure. -/
+  bath : PositivePressure
+  total_pos : 0 < bath.P + EquationOfState.pressure eos thermal.T v
+  below_packing : eos.N * eos.v / v < 1
+  stable : 0 < FloryHuggins.mixingFreeEnergyDeriv2 eos.N eos.χ (eos.N * eos.v / v)
+
+/-- One mole at unit activity. -/
+instance : ChemicalMixture FloryHugginsSolutionPhase Unit :=
+  PurePhasePoint.mixture FloryHugginsSolutionPhase.toPurePhasePoint
+
+/-- Local mechanical and thermal responses. -/
+instance : ThermodynamicPhase FloryHugginsSolutionPhase Unit :=
+  PurePhasePoint.phase FloryHugginsSolutionPhase.toPurePhasePoint fun p =>
+    let P : PositivePressure := ⟨p.bath.P + EquationOfState.pressure p.eos p.thermal.T p.v,
+      p.total_pos⟩
+    ⟨P, p.v, p.v_pos, p.cv, p.cv_pos,
+      p.eos.v / (p.eos.R * p.thermal.T * (p.eos.N * p.eos.v / p.v) ^ 2 *
+        FloryHuggins.mixingFreeEnergyDeriv2 p.eos.N p.eos.χ (p.eos.N * p.eos.v / p.v)),
+      div_pos p.eos.v_pos (mul_pos (mul_pos (mul_pos p.eos.R_pos p.thermal.T_pos)
+        (pow_pos (div_pos (mul_pos p.eos.N_pos p.eos.v_pos) p.v_pos) _)) p.stable),
+      p.Δc,
+      p.Δc_nonneg⟩
+
+/-- Pressure agrees with the physical EOS. -/
+theorem FloryHugginsSolutionPhase.pressure_eq (p : FloryHugginsSolutionPhase) :
+    (pressure p).P = p.bath.P + EquationOfState.pressure p.eos p.thermal.T p.v := rfl
+
+/-- The polymer volume fraction lies in the open composition interval. -/
+theorem FloryHugginsSolutionPhase.fraction (p : FloryHugginsSolutionPhase) :
+    p.eos.N * p.eos.v / p.v ∈ Set.Ioo (0 : ℝ) 1 :=
+  ⟨div_pos (mul_pos p.eos.N_pos p.eos.v_pos) p.v_pos, p.below_packing⟩
+
+end Chemlib.Bridges
+
+end
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
+open Chemlib.PolymerAndSoftMatter
+
+/-- A lattice sample normalized to one mole of sites. -/
+structure FloryHugginsPolymerMixture where
+  /-- Temperature and gas constant. -/
+  thermal : ThermalState
+  /-- Pure component references. -/
+  standard : Fin 2 → ℝ
+  /-- Sites per chain. -/
+  N : ℝ
+  chain : 1 ≤ N
+  /-- Interaction parameter. -/
+  χ : ℝ
+  /-- Fraction of sites occupied by polymer. -/
+  φ : ℝ
+  interior : φ ∈ Set.Ioo (0 : ℝ) 1
+
+namespace FloryHugginsPolymerMixture
+
+open FloryHuggins
+
+/-- Partial molar mixing energies from the two lattice directions. -/
+instance : ChemicalMixture FloryHugginsPolymerMixture (Fin 2) :=
+  ChemicalMixture.comap fun m =>
+    let g := mixingFreeEnergy m.N m.χ m.φ
+    let d := mixingFreeEnergyDeriv1 m.N m.χ m.φ
+    binarySample m.thermal m.standard (1 - m.φ) (m.φ / m.N)
+      (Real.exp (g - m.φ * d)) (Real.exp (m.N * (g + (1 - m.φ) * d)))
+      (sub_pos.mpr m.interior.2) (div_pos m.interior.1 (one_pos.trans_le m.chain))
+      (Real.exp_pos _) (Real.exp_pos _)
+
+/-- The activity sum per lattice site reconstructs the Flory–Huggins free energy. -/
+theorem mixing (m : FloryHugginsPolymerMixture) :
+    moles m 0 * Real.log (activity m 0) + moles m 1 * Real.log (activity m 1) =
+      mixingFreeEnergy m.N m.χ m.φ := by
+  let g := mixingFreeEnergy m.N m.χ m.φ
+  let d := mixingFreeEnergyDeriv1 m.N m.χ m.φ
+  change (1 - m.φ) * Real.log (Real.exp (g - m.φ * d)) +
+    m.φ / m.N * Real.log (Real.exp (m.N * (g + (1 - m.φ) * d))) = g
+  rw [Real.log_exp, Real.log_exp, ← mul_assoc, div_mul_cancel₀ _ (one_pos.trans_le m.chain).ne']
+  ring
+
+end FloryHugginsPolymerMixture
+
+end Chemlib.Bridges
+
+end

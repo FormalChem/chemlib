@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -471,3 +472,46 @@ theorem pH_of_mixture {M S : Type*} [Fintype S] [Chemlib.Foundations.ChemicalMix
   rw [ha, idealActivity_value]
 
 end Chemlib.AnalyticalChemistry.AcidBase
+
+noncomputable section
+
+namespace Chemlib.Bridges
+
+open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
+open Chemlib.AnalyticalChemistry
+
+/-- Conjugate acid and base in a common volume at mass-action equilibrium. -/
+structure AcidBaseBufferMixture where
+  /-- Common thermal data. -/
+  thermal : ThermalState
+  /-- Reference potentials. -/
+  standard : Fin 2 → ℝ
+  /-- Analytical concentrations. -/
+  c : Fin 2 → ℝ
+  pos : ∀ i, 0 < c i
+  /-- Sample volume. -/
+  V : ℝ
+  V_pos : 0 < V
+  /-- Acid dissociation constant. -/
+  Ka : ℝ
+  Ka_pos : 0 < Ka
+  /-- Hydrogen ion concentration. -/
+  h : ℝ
+  h_pos : 0 < h
+  equilibrium : h * c 1 = Ka * c 0
+
+/-- Ideal concentration activities. -/
+instance : ChemicalMixture AcidBaseBufferMixture (Fin 2) :=
+  ChemicalMixture.comap fun m =>
+    (⟨solutionSample m.thermal m.standard (fun i => m.c i * m.V)
+      (fun i => mul_pos (m.pos i) m.V_pos), m.c, m.pos⟩ : ActivityMixtureState (Fin 2))
+
+/-- Henderson–Hasselbalch in terms of class activities. -/
+theorem AcidBaseBufferMixture.buffer (m : AcidBaseBufferMixture) :
+    AcidBase.pH m.h = AcidBase.pKa m.Ka + Real.logb 10 (activity m 1 / activity m 0) :=
+  AcidBase.hendersonHasselbalch_of_species_equilibrium m.Ka_pos m.h_pos
+    (m.pos 0) (m.pos 1) m.equilibrium
+
+end Chemlib.Bridges
+
+end

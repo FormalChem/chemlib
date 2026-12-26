@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.FlowClass
 
 public import Chemlib.Meta.ChemTacticsCore
 
@@ -347,5 +348,17 @@ theorem phase_energy (ω : Quantity Frequency) (dt : Quantity (base .time)) (r a
     oscillatorEnergy (oscillatorCircle r a (oscillatorPhase ω dt).value) = r ^ 2 / 2 := by
   simp only [oscillatorEnergy, oscillatorCircle, neg_sq, mul_pow, ← mul_add,
     Real.cos_sq_add_sin_sq, mul_one]
+
+end Chemlib.Dynamics.FirstIntegrals
+
+namespace Chemlib.Dynamics.FirstIntegrals
+
+open DynamicalFlowSystem
+
+/-- Return of a planar orbit preserves its initial energy throughout each period. -/
+theorem periodic_level {M : Type*} [DynamicalFlowSystem M Plane] (m : M)
+    {x : Plane} (hx : x ∈ invariantSet m) {T : ℝ} (hT : 0 < T) (h : flow m T x = x) :
+    Set.MapsTo (fun t => flow m t x) (Set.Ici 0) {y | energy m y = energy m x} :=
+  fun _ ht => energy_eq_of_periodic m hx hT h ht
 
 end Chemlib.Dynamics.FirstIntegrals

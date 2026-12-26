@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -330,3 +331,40 @@ theorem production_pos_iff_affinity (h : IsSolution M A B) (t : ℝ)
 
 end
 end Chemlib.Kinetics.ReversibleFirstOrder
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+/-- Two opposite unimolecular channels with species ordered A, B. -/
+def exchangeNetwork : ReactionNetwork (Fin 2) (Fin 2) (Fin 2) where
+  complexVec := ![![1, 0], ![0, 1]]
+  source := id
+  target := ![1, 0]
+
+instance exchangeSystem :
+    ReactionNetworkSystem ReversibleFirstOrder.ModelAssumptions (Fin 2) where
+  complexCount _ := 2
+  reactionCount _ := 2
+  toNetwork _ := exchangeNetwork
+  rateConst m := ![m.kf, m.kr]
+  rateConst_pos m i := by
+    fin_cases i
+    · exact m.forward_pos
+    · exact m.reverse_pos
+
+namespace ReactionNetworkSystem
+
+/-- The two directed channels reproduce signed production in the reversible interface. -/
+theorem exchange_flux (m : ReversibleFirstOrder.ModelAssumptions) (x : Fin 2 → ℝ) :
+    netFlux m x 1 = ReversibleInterface.netFlux m (x 0, x 1) := by
+  change exchangeNetwork.massActionVF ![m.kf, m.kr] x 1 = m.kf * x 0 - m.kr * x 1
+  rw [ReactionNetwork.massActionVF_apply]
+  simp [Fin.sum_univ_two, Fin.prod_univ_two, monomial, ReactionNetwork.rxnVec, exchangeNetwork]
+  ring
+
+end ReactionNetworkSystem
+
+end Chemlib.Kinetics
+
+end

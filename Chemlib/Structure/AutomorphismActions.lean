@@ -426,3 +426,15 @@ def orbitMass {X : Type*} (g : SimpleGraph X) (x : X)
 end
 
 end Chemlib.Structure.AutomorphismActions
+
+namespace Chemlib.Structure.AutomorphismActions
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+/-- The structure action factors through the full graph automorphism group. -/
+theorem perm_mem_graphAut (g : Γ) : perm m g ∈ graphAut (graph m) :=
+  fun u v => adjacency_perm m g u v
+
+end Chemlib.Structure.AutomorphismActions

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -184,5 +186,46 @@ theorem doubleLayerCharge_si (hC : 0 < C.value) (hφ : 0 < φ.value) :
 end
 
 end
+
+open Chemlib.Foundations
+
+/-- A fixed passive resistance converts a current into the dimensioned ohmic drop. -/
+theorem ohmic_response {A : Type*} [LinearTransportLaw A] (a : A)
+    (i : Quantity (base .current)) :
+    (ohmicDrop i ⟨LinearTransportLaw.L a⟩).value = LinearTransportLaw.J a i.value := by
+  rw [LinearTransportLaw.linear]
+  exact mul_comm _ _
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Charge per mole of electrons in C/mol. -/
+theorem faraday_charge :
+    faradayConstant.value =
+      96485.3321233100184 := by
+  chemlib_convert
+
+/-- Strict bounds for charge per mole of electrons in C/mol. -/
+theorem faraday_charge_bounds :
+    faradayConstant.value ∈
+      Set.Ioo 96485.33 96485.34 := by
+  chemlib_interval
+
+/-- Elementary charge in coulombs. -/
+theorem electron_charge :
+    elementaryCharge.value =
+      1602176634 / 10 ^ 28 := by
+  chemlib_convert
+
+/-- Strict bounds for elementary charge in coulombs. -/
+theorem electron_charge_bounds :
+    elementaryCharge.value ∈
+      Set.Ioo 1.6021e-19 1.6022e-19 := by
+  chemlib_interval
+
+/-- Thermal voltage of a unit charge at 298.15 K in volts. -/
+theorem ambient_voltage_bounds :
+    (thermalVoltage ⟨298.15⟩).value ∈ Set.Ioo 0.02569 0.02570 := by
+  change gasConstant.value * 298.15 / faradayConstant.value ∈ Set.Ioo 0.02569 0.02570
+  chemlib_interval
 
 end Chemlib.Electrochemistry.DimensionalElectrochemistry

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.LotkaVolterra
+public import Chemlib.Dynamics.BendixsonDulac
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.LinearSystems
@@ -652,5 +654,35 @@ theorem hornJacksonEnergy_eq_system (xStar z : ι → ℝ) :
       Chemlib.Kinetics.ReactionNetworkSystem.hornJacksonEnergy xStar z := by
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
+
+end Chemlib.Dynamics.LaSalle
+
+namespace Chemlib.Dynamics.LaSalle
+
+open DynamicalFlowSystem
+
+/-- Every forward orbit stays in the closed energy sublevel of its starting point. -/
+theorem orbit_sublevel {M X : Type*} [DynamicalFlowSystem M X] (m : M)
+    {x : X} (hx : x ∈ invariantSet m) :
+    Set.MapsTo (fun t => flow m t x) (Set.Ici 0)
+      (invariantSet m ∩ {y | energy m y ≤ energy m x}) :=
+  fun _ ht => invariant_inter_sublevel m (energy m x) ht
+    ⟨hx, show energy m x ≤ energy m x from le_rfl⟩
+
+end Chemlib.Dynamics.LaSalle
+
+namespace Chemlib.Dynamics.LaSalle
+
+open FirstIntegrals
+
+/-- A Lotka–Volterra orbit in the positive quadrant has both constant energy
+and zero normal boundary flux over any observation interval. -/
+theorem predator_prey_invariants (p : LotkaVolterra.Rates) {u : ℝ → Plane}
+    (hu : IsTrajectory (LotkaVolterra.field p) u) (hq : ∀ t, u t ∈ LotkaVolterra.quadrant)
+    (T : ℝ) : LotkaVolterra.energy p (u T) = LotkaVolterra.energy p (u 0) ∧
+      BendixsonDulac.boundaryFlux (LotkaVolterra.field p) u T = 0 :=
+  ⟨LotkaVolterra.energy_conserved p (convex_univ : Convex ℝ (Set.univ : Set ℝ))
+    (fun t _ => (hu t).hasDerivWithinAt) (fun t _ => hq t) (Set.mem_univ _) (Set.mem_univ _),
+    BendixsonDulac.boundaryFlux_zero hu T⟩
 
 end Chemlib.Dynamics.LaSalle

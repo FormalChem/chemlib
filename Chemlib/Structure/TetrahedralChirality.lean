@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.StructureClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
@@ -210,5 +211,18 @@ def signedVolume (p : Fin 4 → Fin 3 → ℝ) (r : Quantity (base .length)) :
   simp only [signedVolume, toUnits_cast, toUnits_smul, toUnits_mul]
 
 end
+
+end Chemlib.Structure.TetrahedralChirality
+
+namespace Chemlib.Structure.TetrahedralChirality
+
+open MolecularStructureSystem
+
+/-- An odd site symmetry reverses the oriented tetrahedral determinant. -/
+theorem odd_symmetry {M Γ : Type*} [MolecularStructureSystem M (Fin 4) Γ]
+    (m : M) (g : Γ) (h : Equiv.Perm.sign (perm m g) = -1) (p : Fin 4 → Fin 3 → ℝ) :
+    orient (p ∘ perm m g) = -orient p := by
+  rw [orient_perm, h]
+  simp
 
 end Chemlib.Structure.TetrahedralChirality

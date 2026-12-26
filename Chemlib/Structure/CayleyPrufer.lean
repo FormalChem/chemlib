@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Structure.StructureClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Algebra.MvPolynomial.Coeff
@@ -494,5 +495,19 @@ theorem treeLength_eq {n : ℕ} (T : LabelledTree n) (bond : Quantity (base .len
   ring
 
 end
+
+end Chemlib.Structure.CayleyPrufer
+
+namespace Chemlib.Structure.CayleyPrufer
+
+open MolecularStructureSystem
+
+/-- The Prüfer multiplicity determines coordination in a labelled molecular tree. -/
+theorem coordination_count {M Γ : Type*} {n : ℕ} [MolecularStructureSystem M (Fin n) Γ]
+    (m : M) (hn : 2 ≤ n) (ht : (graph m).IsTree) (v : Fin n) :
+    degree m v = (encodeList hn ⟨graph m, ht⟩).count v + 1 := by
+  classical
+  unfold degree
+  exact ((graph m).ncard_neighborSet v).trans (degree_eq_count_add_one hn ⟨graph m, ht⟩ v)
 
 end Chemlib.Structure.CayleyPrufer

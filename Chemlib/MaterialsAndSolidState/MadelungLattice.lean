@@ -469,3 +469,18 @@ def clusterBinding {j : ℕ} (c : Cluster j)
 end
 
 end Chemlib.MaterialsAndSolidState.MadelungLattice
+
+namespace Chemlib.MaterialsAndSolidState.MadelungLattice
+
+open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
+
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
+
+/-- Molar enthalpy when the ionic lattice potential supplies the molar internal energy. -/
+theorem lattice_enthalpy {M z e eps B n r : ℝ} (he : 0 < eps) (hr : 0 < r)
+    (hu : molarInternalEnergy p = latticeEnergy M z e eps B n r) :
+    molarEnthalpy p = -(M * z ^ 2 * e ^ 2) / (4 * Real.pi * eps * r) +
+      B / r ^ n + (pressure p).P * molarVolume p := by
+  rw [enthalpy_eq, hu, latticeEnergy_eq _ _ _ _ _ _ _ he hr]
+
+end Chemlib.MaterialsAndSolidState.MadelungLattice

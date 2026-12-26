@@ -676,3 +676,18 @@ def phaseExpansion {P S : Type*} [Fintype S] [ChemicalMixture P S] [Thermodynami
 end
 
 end Chemlib.MaterialsAndSolidState.GruneisenExpansion
+
+namespace Chemlib.MaterialsAndSolidState.GruneisenExpansion
+
+open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
+
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
+
+open Chemlib.Foundations.Units
+
+/-- Nonnegative Grüneisen parameter and stable phase imply nonnegative expansion. -/
+theorem phaseExpansion_nonneg {γ : ℝ} (hγ : 0 ≤ γ) (B : Quantity Pressure)
+    (hb : 0 < B.value) : 0 ≤ (phaseExpansion p γ B).value :=
+  div_nonneg (mul_nonneg hγ (cv_nonneg p)) (mul_pos hb (volume_pos p)).le
+
+end Chemlib.MaterialsAndSolidState.GruneisenExpansion

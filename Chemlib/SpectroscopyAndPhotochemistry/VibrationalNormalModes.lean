@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.Foundations.Units
 public import Chemlib.Meta.DimEq
@@ -522,7 +523,6 @@ structure IsLocalEuclideanInvariantEquilibrium {N : ℕ} (U : Set (Cartesian N))
     V (translateConfig t x) = V x
   rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
     Rᵀ * R = 1 → R.det = 1 → ∀ x ∈ U, rotateConfig R x ∈ U → V (rotateConfig R x) = V x
-
 theorem elementaryRotations_mem_SO3 (s : ℝ) :
     (rotX s)ᵀ * rotX s = 1 ∧ (rotX s).det = 1 ∧
     (rotY s)ᵀ * rotY s = 1 ∧ (rotY s).det = 1 ∧
@@ -536,7 +536,6 @@ theorem elementaryRotations_mem_SO3 (s : ℝ) :
     simp [rotX, rotY, rotZ, det_fin_three, Matrix.mul_apply, Fin.sum_univ_three]
   all_goals ring_nf
   all_goals linarith [Real.sin_sq_add_cos_sq s]
-
 section Symmetry
 variable {V : Cartesian N → ℝ} {g : Cartesian N → Cartesian N}
   {r : Fin N → Vec3} {F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ}
@@ -547,7 +546,6 @@ theorem IsEuclideanInvariantEquilibrium.toLocal (h : IsEuclideanInvariantEquilib
     (hU : IsOpen U) (hx : toCartesian r ∈ U) : IsLocalEuclideanInvariantEquilibrium U V g r F :=
   ⟨hU, hx, fun x _ => h.hasGrad x, h.equilibrium, h.hasHessian,
     fun t x _ _ => h.trans_invariant t x, fun R ho hd x _ _ => h.rot_invariant R ho hd x⟩
-
 private theorem local_gradient_translate (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
     (t : Vec3) (x : Cartesian N) (hx : x ∈ U) (htx : translateConfig t x ∈ U) :
     g (translateConfig t x) = g x := by
@@ -561,7 +559,6 @@ private theorem local_gradient_translate (h : IsLocalEuclideanInvariantEquilibri
   have he := DFunLike.congr_fun (hd.unique (h.hasGrad x hx)) (Pi.single i 1)
   change g (translateConfig t x) ⬝ᵥ Pi.single i 1 = g x ⬝ᵥ Pi.single i 1 at he
   simpa only [dotProduct_single_one] using he
-
 private theorem local_gradient_rotate (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
     {R : Matrix (Fin 3) (Fin 3) ℝ} (hO : Rᵀ * R = 1) (hD : R.det = 1)
     (hx : rotateConfig R (toCartesian r) ∈ U) :
@@ -588,17 +585,14 @@ private theorem local_gradient_rotate (h : IsLocalEuclideanInvariantEquilibrium 
     g (toCartesian r) ⬝ᵥ rotateConfig Rᵀ (Pi.single i 1) at he
   rw [hi, h.equilibrium, zero_dotProduct, dotProduct_single_one] at he
   exact he
-
 theorem gradient_translate_invariant (h : IsEuclideanInvariantEquilibrium V g r F)
     (t : Vec3) (x : Cartesian N) : g (translateConfig t x) = g x :=
   local_gradient_translate (h.toLocal isOpen_univ (Set.mem_univ _)) t x
     (Set.mem_univ _) (Set.mem_univ _)
-
 theorem gradient_rotate_eq_zero_at_equilibrium (h : IsEuclideanInvariantEquilibrium V g r F)
     {R : Matrix (Fin 3) (Fin 3) ℝ} (hO : Rᵀ * R = 1) (hD : R.det = 1) :
     g (rotateConfig R (toCartesian r)) = 0 :=
   local_gradient_rotate (h.toLocal isOpen_univ (Set.mem_univ _)) hO hD (Set.mem_univ _)
-
 open Chemlib.Structure.PointGroupOperations Chemlib.Structure.PointGroupRepresentation in
 /-- Acting on each nucleus by a proper point-group operation preserves equilibrium. -/
 theorem gradient_cartesianRep_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
@@ -616,7 +610,6 @@ private theorem stationary_path (h : IsLocalEuclideanInvariantEquilibrium U V g 
     filter_upwards [hd.continuousAt (h.isOpen.mem_nhds (hp.symm ▸ h.mem : p 0 ∈ U))]
       with s hs using (hz s hs).symm
   exact (hc.congr_of_eventuallyEq heq).unique (hasDerivAt_const _ _)
-
 private theorem rotation_path (h : IsLocalEuclideanInvariantEquilibrium U V g r F)
     (R : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (w : Vec3)
     (hR : ∀ s, (R s)ᵀ * R s = 1 ∧ (R s).det = 1) (h0 : R 0 = 1)
@@ -695,7 +688,6 @@ theorem hessian_mulVec_rigid_eq_zero_of_local
     ext j <;> fin_cases j <;> simp
   rw [hw]
   simp only [map_add, map_smul, mulVec_add, mulVec_smul, ht, hX, hY, hZ, smul_zero, add_zero]
-
 theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
     {u : Cartesian N} (hu : u ∈ rigidSubspace r) : F *ᵥ u = 0 :=
   hessian_mulVec_rigid_eq_zero_of_local (h.toLocal isOpen_univ (Set.mem_univ _)) hu
@@ -708,18 +700,15 @@ def isolatedMoleculeOfLocalEuclideanInvariant (M : ModelAssumptions N)
 def isolatedMoleculeOfEuclideanInvariant (M : ModelAssumptions N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) : IsolatedMoleculeAssumptions N :=
   ⟨M, fun _ hu => hessian_mulVec_rigid_eq_zero h hu⟩
-
 theorem force_orthogonal_rigid_of_euclideanInvariant (M : ModelAssumptions N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) (v : Cartesian N)
     {u : Cartesian N} (hu : u ∈ rigidSubspace M.position) : u ⬝ᵥ (M.force *ᵥ v) = 0 :=
   (isolatedMoleculeOfEuclideanInvariant M h).force_orthogonal_rigid v hu
-
 theorem mode_mem_vibrationalSubspace_of_euclideanInvariant (M : ModelAssumptions N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) {v : Cartesian N} {l : ℝ}
     (hl : l ≠ 0) (he : M.force *ᵥ v = l • (nuclearMass M.mass *ᵥ v)) :
     v ∈ vibrationalSubspace M.mass M.position :=
   (isolatedMoleculeOfEuclideanInvariant M h).mode_mem_vibrationalSubspace hl he
-
 end Symmetry
 /-- A quartic bond potential with a nonzero rank-one Hessian at unit separation. -/
 theorem isEuclideanInvariantEquilibrium_witness :
@@ -770,7 +759,6 @@ theorem isEuclideanInvariantEquilibrium_witness :
     have he := congrArg (fun A : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℝ =>
       A (0, 0) (0, 0)) hz
     norm_num [F, vecMulVec, b] at he
-
 open Chemlib.Foundations.Premises
 /-- Energy spacing for a mode with squared angular frequency λ. -/
 def modeSpacing (p : PlanckConstant) (l : ℝ) : ℝ := p.h * Real.sqrt l / (2 * Real.pi)
@@ -795,4 +783,16 @@ theorem modeSpacing_mul_two_pi (p : PlanckConstant) {l : ℝ} (_hl : 0 < l) :
 end
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) :=
   ⟨⟨fun _ => 0, fun _ => 1, fun _ => one_pos, 1, Matrix.PosSemidef.one⟩⟩
+open Chemlib.Foundations
+/-- Restoring force magnitude per displacement with all other coordinates clamped. -/
+noncomputable instance clampedResponse {N : ℕ} :
+    LinearTransportLaw (ModelAssumptions N × (Fin N × Fin 3)) where
+  L m := m.1.force m.2 m.2
+  J m x := m.1.force m.2 m.2 * x
+  nonneg m := m.1.force_psd.diag_nonneg
+  linear _ _ := rfl
+/-- Work against a clamped restoring force is nonnegative. -/
+theorem clamped_work {N : ℕ} (M : ModelAssumptions N) (i : Fin N × Fin 3) (x : ℝ) :
+    0 ≤ x * LinearTransportLaw.J (M, i) x :=
+  LinearTransportLaw.dissipation_nonneg (M, i) x
 end Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes

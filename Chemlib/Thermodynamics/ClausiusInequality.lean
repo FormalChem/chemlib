@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Thermodynamics.PhaseClass
+public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
@@ -440,5 +443,41 @@ theorem ledger_entry (q : Quantity Energy) (t : Premises.PositiveTemperature) :
     reducedHeat [(⟨t.T, t.T_pos⟩, q.value)] = (contactEntropy q (temperatureQuantity t)).value :=
   reducedHeat_singleton t q.value
 end ThermoUnits
+
+end Chemlib.Thermodynamics.ClausiusInequality
+
+namespace Chemlib.Thermodynamics.ClausiusInequality
+
+open Chemlib.Foundations Units ThermodynamicPhase
+
+/-- Reversible heat equal to the enthalpy–Gibbs gap transfers the molar entropy. -/
+theorem phase_reduced_heat {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) :
+    reducedHeat [(⟨(temperature p).T, (temperature p).T_pos⟩,
+      molarEnthalpy p - molarGibbs p)] = molarEntropy p := by
+  rw [reducedHeat_singleton, gibbs_eq, sub_sub_cancel]
+  exact mul_div_cancel_left₀ _ (temperature p).T_pos.ne'
+
+/-- The amount-scaled enthalpy gap equals reversible heat at the phase temperature. -/
+theorem extensive_heat {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) (n : Quantity (base .amount)) :
+    n.value * (molarEnthalpy p - molarGibbs p) =
+      (temperature p).T * (n.value * molarEntropy p) := by
+  rw [mul_sub, ← DimensionalThermodynamics.phase_gibbs p n]
+  exact sub_sub_cancel _ _
+
+open Chemlib.Meta.MaxwellTactics
+
+variable {U H F G t s p v : ℝ}
+
+/-- In a reversible isotherm the entropy term equals heat inferred from internal energy. -/
+theorem reversible_heat (l : Legendre U H F G t s p v) : U - F = t * s := by
+  exact sub_eq_iff_eq_add.mpr (by rw [add_comm]; chemlib_maxwell)
+
+/-- At a common temperature the two heat evaluations cancel on a return leg. -/
+theorem return_heat (l : Legendre U H F G t s p v) : U - F + (G - H) = 0 := by
+  have hh : H = G + t * s := by chemlib_maxwell
+  rw [reversible_heat l, hh]
+  ring
 
 end Chemlib.Thermodynamics.ClausiusInequality

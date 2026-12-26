@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.FlowClass
 
 public import Chemlib.Meta.ChemTacticsCore
 
@@ -348,5 +349,21 @@ theorem boundaryStep_nonpos {ι : Type*} {g : ι → ℝ → ℝ} {x v : ℝ} (i
     (hv : v ∈ posTangentConeAt (region g) x) (dt : Quantity (base .time))
     (ht : 0 ≤ dt.value) : (boundaryStep (g i) x v dt).value ≤ 0 :=
   mul_nonpos_of_nonpos_of_nonneg (active_derivative_nonpos i hi hd hv) ht
+
+end Chemlib.Dynamics.NagumoTangency
+
+namespace Chemlib.Dynamics.NagumoTangency
+
+open DynamicalFlowSystem Set
+
+/-- The initial velocity of an admissible orbit lies in the positive tangent cone. -/
+theorem orbit_tangent {M E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [DynamicalFlowSystem M E] (m : M) {x v : E} (hx : x ∈ invariantSet m)
+    {T : ℝ} (hT : 0 < T)
+    (hd : HasDerivWithinAt (fun t => flow m t x) v (Icc 0 T) 0) :
+    v ∈ posTangentConeAt (invariantSet m) x := by
+  simpa only [flow_zero m x hx] using solution_velocity_mem_tangent hT hd
+    (show MapsTo (fun t => flow m t x) (Icc 0 T) (invariantSet m) from
+      fun t ht => forward_invariant m t ht.1 x hx)
 
 end Chemlib.Dynamics.NagumoTangency

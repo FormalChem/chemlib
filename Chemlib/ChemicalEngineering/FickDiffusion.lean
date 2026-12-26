@@ -373,4 +373,36 @@ theorem film_slab_drop {M : Type*} [LinearTransportLaw M] (m : M)
     field_simp [h.diffusivity_pos.ne', h.thickness_pos.ne']
   rw [add_mul, drop, ← hf, inv_mul_cancel_left₀ hm.ne', sub_add_sub_cancel]
 
+open Chemlib.Foundations
+
+/-- A homogeneous film with positive diffusivity and thickness. -/
+structure Slab where
+  /-- Diffusivity. -/
+  D : ℝ
+  /-- Thickness. -/
+  L : ℝ
+  hD : 0 < D
+  hL : 0 < L
+
+/-- Film conductance per area. -/
+noncomputable instance : LinearTransportLaw Slab where
+  L s := s.D / s.L
+  J s x := s.D / s.L * x
+  nonneg s := (div_pos s.hD s.hL).le
+  linear _ _ := rfl
+
+
+/-- The steady flux throughout the film is the response to its boundary drop. -/
+theorem steady_response {D L a b : ℝ} {c J : ℝ → ℝ} (h : ModelAssumptions D L a b c J)
+    {x : ℝ} (hx : x ∈ Set.Icc 0 L) :
+    J x = LinearTransportLaw.J (Slab.mk D L h.diffusivity_pos h.thickness_pos) (a - b) := by
+  rw [steadyFlux_eq h hx]
+  change _ = D / L * (a - b)
+  rw [div_mul_eq_mul_div]
+
+/-- Internal reaction-diffusion resistance strictly reduces a positive ideal uptake. -/
+theorem slab_uptake_reduced {φ q : ℝ} (hφ : 0 < φ) (hq : 0 < q) :
+    0 < Transport.etaSlab φ * q ∧ Transport.etaSlab φ * q < q :=
+  ⟨mul_pos (Transport.etaSlab_pos hφ) hq, mul_lt_of_lt_one_left hq (Transport.etaSlab_lt_one hφ)⟩
+
 end Chemlib.ChemicalEngineering.FickDiffusion

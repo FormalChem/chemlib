@@ -4,6 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+public import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+public import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
+public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.SurfaceAndCatalysis.MetalDispersion
 public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
@@ -245,3 +250,60 @@ theorem dispersion_limit (v : Quantity Volume) (a : Quantity Area) (d : Quantity
 end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
 
 end
+
+namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+
+/-- Four successive surface intermediates in a turnover cycle. -/
+def turnoverMatrix : Matrix (Fin 4) (Fin 4) ℚ :=
+  !![-1, 0, 0, 1;
+     1, -1, 0, 0;
+     0, 1, -1, 0;
+     0, 0, 1, -1]
+
+/-- A strictly positive conserved weighting of the turnover coordinates. -/
+theorem turnover_conserved_weights :
+    ∃ w : Fin 4 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 4,
+      ∑ i, w i * turnoverMatrix i j = 0 := by
+  chemlib_crn
+
+/-- A steady flux that uses every turnover channel. -/
+theorem turnover_steady_flux :
+    ∃ v : Fin 4 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 4,
+      ∑ j, turnoverMatrix i j * v j = 0 := by
+  chemlib_crn
+
+end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+
+namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+
+open Chemlib.Foundations.Units
+
+/-- A subunit partition ratio and repulsive lateral interactions give a positive
+sum of the activation and interaction energies. -/
+theorem corrected_barrier_pos (R : Quantity MolarEntropy) (T : Quantity (base .temperature))
+    (K : Quantity Dimensionless) (W : Quantity MolarEnergy) (θ : ℝ)
+    (hR : 0 < R.value) (hT : 0 < T.value) (hk : 0 < K.value) (hl : K.value < 1)
+    (hw : 0 ≤ W.value) :
+    0 < (EyringTST.activationGibbsQ R T K).value + (FowlerGuggenheim.lateralEnergy W θ).value :=
+  add_pos_of_pos_of_nonneg (EyringTST.activationGibbsQ_pos R T K hR hT hk hl)
+    (FowlerGuggenheim.lateralEnergy_nonneg W θ hw)
+
+/-- At positive pressures the bimolecular surface rate lies strictly between
+zero and a quarter of its turnover scale. -/
+theorem turnover_window (k : Quantity Frequency) {a b x y : ℝ} (hk : 0 < k.value)
+    (ha : 0 < a) (hb : 0 < b) (hx : 0 < x) (hy : 0 < y) :
+    LangmuirHinshelwood.rate k.value a b x y ∈ Set.Ioo 0 (k.value / 4) :=
+  ⟨LangmuirHinshelwood.rate_pos hk ha hb hx hy,
+    LangmuirHinshelwood.rate_lt_quarter hk ha hb hx.le hy⟩
+
+open ThermalDesorptionQuantity
+
+/-- A positive temperature ramp preserves positive desorption at fixed loading. -/
+theorem ramp_desorption_pos (ν : Quantity Frequency) (E : Quantity MolarEnergy)
+    (R : Quantity MolarEntropy) (T : Quantity (base .temperature)) (β : Quantity HeatingRate)
+    (t : Quantity (base .time)) (θ : ℝ) (hν : 0 < ν.value) (hR : 0 < R.value)
+    (hT : 0 < T.value) (hβ : 0 < β.value) (ht : 0 ≤ t.value) (hθ : 0 < θ) :
+    0 < (polanyiWigner ν E R (ramp T β t) θ).value :=
+  polanyiWigner_pos ν E R _ θ hν hR (ramp_pos T β t hT hβ ht) hθ
+
+end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
