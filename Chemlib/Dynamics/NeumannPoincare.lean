@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Tactic.FieldSimp
@@ -254,3 +256,62 @@ theorem first_mode (h : 0 < L) (b a : ℝ) :
     one_pow, one_mul]
 
 end Chemlib.Dynamics.NeumannPoincare
+
+noncomputable section
+
+namespace Chemlib.Dynamics.NeumannPoincare
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations Real
+
+/-- A reflecting interval with a nonnegative diffusion coefficient. -/
+structure IntervalDiffusion where
+  /-- Squared length per unit time. -/
+  D : ℝ
+  /-- Distance between reflecting endpoints. -/
+  length : ℝ
+  nonneg : 0 ≤ D
+  positive : 0 < length
+
+/-- The first cosine mode loses amplitude at the sharp Neumann rate. -/
+instance firstModeLoss : LinearTransportLaw IntervalDiffusion where
+  L m := m.D * (π / m.length) ^ 2
+  J m a := m.D * ((π / m.length) ^ 2 * a)
+  nonneg m := mul_nonneg m.nonneg (sq_nonneg _)
+  linear _ _ := (mul_assoc _ _ _).symm
+
+/-- Modal dissipation is nonnegative for either sign of the amplitude. -/
+theorem firstMode_dissipation (m : IntervalDiffusion) (a : ℝ) :
+    0 ≤ a * (m.D * ((π / m.length) ^ 2 * a)) :=
+  LinearTransportLaw.dissipation_nonneg m a
+
+/-- Diffusion time over a reduced length (interval length divided by π). -/
+def mixingTime (l : Quantity (base .length))
+    (D : Quantity (Area - base .time)) :
+    Quantity (base .time) :=
+  Quantity.cast (by dim_eq) ((l * l) / D)
+
+/-- SI value of the diffusion time over a reduced length (interval length divided by π). -/
+@[chemlib_simp] theorem mixingTime_value (l : Quantity (base .length))
+    (D : Quantity (Area - base .time)) :
+    (mixingTime l D).value =
+      l.value * l.value / D.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_mixingTime (u : UnitScale) (l : Quantity (base .length))
+    (D : Quantity (Area - base .time)) :
+    toUnits u (mixingTime l D) =
+      toUnits u l * toUnits u l / toUnits u D := by
+  unfold mixingTime
+  chemlib_units
+
+/-- At positive diffusivity the first mode loses one e-fold per mixing time. -/
+theorem mixingTime_firstMode (m : IntervalDiffusion) (h : 0 < m.D) :
+    (mixingTime ⟨m.length / π⟩ ⟨m.D⟩).value * LinearTransportLaw.L m = 1 := by
+  change (m.length / π * (m.length / π) / m.D) * (m.D * (π / m.length) ^ 2) = 1
+  have hl := m.positive
+  field_simp
+
+end Chemlib.Dynamics.NeumannPoincare
+
+end

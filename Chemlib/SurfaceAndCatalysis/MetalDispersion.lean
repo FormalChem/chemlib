@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.SurfaceAndCatalysis.SiteBlocking
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -340,3 +341,24 @@ theorem criticalDiameterQ_pos (v : Quantity Volume) (a : Quantity Area)
 end
 
 end Chemlib.SurfaceAndCatalysis.MetalDispersion
+
+noncomputable section
+
+namespace Chemlib.SurfaceAndCatalysis.MetalDispersion
+
+/-- The geometric poisoning penalty factors out of the rate per catalyst mass. -/
+@[chemlib_simp] theorem blocked_massRate (tof : ℝ → ℝ) (θ : ℝ) (n : ℕ)
+    (v a d loading molarMass : ℝ) :
+    massRate (fun x => SiteBlocking.ensembleRate (tof x) θ n) v a d loading molarMass =
+      massRate tof v a d loading molarMass * (1 - θ) ^ n := by
+  rw [massRate, SiteBlocking.ensembleRate_eq, massRate, mul_right_comm]
+
+/-- Complete blocking eliminates the rate on every nonempty ensemble. -/
+@[chemlib_simp] theorem fully_blocked (tof : ℝ → ℝ) {n : ℕ} (hn : 0 < n)
+    (v a d loading molarMass : ℝ) :
+    massRate (fun x => SiteBlocking.ensembleRate (tof x) 1 n) v a d loading molarMass = 0 := by
+  rw [blocked_massRate, sub_self, zero_pow hn.ne', mul_zero]
+
+end Chemlib.SurfaceAndCatalysis.MetalDispersion
+
+end

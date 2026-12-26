@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.EOSPhaseInstances
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Chemlib.StatisticalMechanics.GrandCanonical
@@ -286,5 +287,29 @@ theorem coexistence_work_gap [ThermodynamicPhase P S] (p q : P) (h : InPhaseCoex
       (pressure p).P * (molarVolume p - molarVolume q) := by
   rw [gibbs_eq_helmholtz_add_pv, gibbs_eq_helmholtz_add_pv q, h.2.1,
     add_sub_cancel_left, add_sub_cancel_left, mul_sub]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Bath-relative pressure work per mole. -/
+def excessWorkQuantity [ThermodynamicPhase P S] (p : P) (bath : Quantity Pressure) :
+    Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((pressureQuantity p - bath) * molarVolumeQuantity p)
+
+/-- The bath correction to Gibbs minus Helmholtz energy in coherent units. -/
+@[chemlib_simp] theorem excessWork_units [ThermodynamicPhase P S] (u : UnitScale) (p : P)
+    (bath : Quantity Pressure) :
+    toUnits u (excessWorkQuantity p bath) =
+      (toUnits u (pressureQuantity p) - toUnits u bath) * toUnits u (molarVolumeQuantity p) := by
+  rw [excessWorkQuantity, toUnits_cast, toUnits_mul]
+  chemlib_units
+
+/-- The excess work as a fraction of the thermal scale is independent of units. -/
+theorem reduced_excessWork [ThermodynamicPhase P S] (u : UnitScale) (p : P)
+    (bath : Quantity Pressure) (s : ThermalState) :
+    toUnits u (excessWorkQuantity p bath) / toUnits u (molarThermalEnergyQuantity s) =
+      (molarGibbs p - molarHelmholtz p - bath.value * molarVolume p) / (s.R * s.T) := by
+  rw [dimensionless_ratio_unit_invariant, ← excess_work]
+  unfold excessWorkQuantity pressureQuantity molarVolumeQuantity
+  chemlib_units
 
 end Chemlib.Bridges

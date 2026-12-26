@@ -234,3 +234,40 @@ noncomputable def pressureExposure (J : Isotherm) (G : ℝ → ℝ) (p : Quantit
   rw [toUnits_cast, toUnits_mul]
 
 end Chemlib.Kinetics.ActivationVolume
+
+noncomputable section
+
+namespace Chemlib.Kinetics.ActivationVolume
+
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- Local activation parameters frozen at one pressure on an isotherm. -/
+structure PressureSample where
+  /-- Fixed temperature and prefactor data. -/
+  bath : Isotherm
+  /-- Molar Gibbs barrier as a function of pressure. -/
+  G : ℝ → ℝ
+  /-- Sampling pressure. -/
+  p : ℝ
+
+/-- Vary the exponential thermal scale while holding the sampled prefactor fixed. -/
+instance sampledBarrier : ActivatedRateLaw PressureSample where
+  prefactor m := m.bath.trans * m.bath.kB / m.bath.planck * m.bath.T
+  barrier m := m.G m.p
+  prefactor_pos m := mul_pos m.bath.prefactor_pos m.bath.T_pos
+  rate m rt := m.bath.trans * m.bath.kB / m.bath.planck * m.bath.T *
+    Real.exp (-(m.G m.p / rt))
+  rate_eq _ _ _ := by rw [neg_div]
+
+/-- At the physical thermal scale the sampled law recovers the pressure-dependent rate. -/
+@[chemlib_simp] theorem sampled_rate (m : PressureSample) :
+    ActivatedRateLaw.rate m (m.bath.R * m.bath.T) = rate m.bath m.G m.p := rfl
+
+/-- A nonnegative pressure-dependent barrier bounds the rate by the Eyring prefactor. -/
+theorem rate_upper (m : PressureSample) (h : 0 ≤ m.G m.p) :
+    rate m.bath m.G m.p ≤ ActivatedRateLaw.prefactor m :=
+  rate_le_prefactor_of_barrier_nonneg m h (mul_pos m.bath.R_pos m.bath.T_pos)
+
+end Chemlib.Kinetics.ActivationVolume
+
+end

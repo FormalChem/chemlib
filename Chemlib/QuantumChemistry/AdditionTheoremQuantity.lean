@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.CoulombHardy
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.AdditionTheorem
 /-!
@@ -50,5 +51,40 @@ theorem exterior_expansion (s : UnitScale) (l : ℕ) (r R : Quantity Length) (u 
         (∑ j : Fin (2*l+1), harmonic l j u * conj (harmonic l j v))) =
       (attenuation l r R : ℂ) * ((legendre l).eval (SpinHalf.dot u.val v.val) : ℝ) := by
   rw [attenuation_units, addition_theorem]
+
+end Chemlib.QuantumChemistry.AdditionTheorem
+
+namespace Chemlib.QuantumChemistry.AdditionTheorem
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- Exterior multipole energy for a specified source coupling and radial degree. -/
+noncomputable def multipoleEnergy (l : ℕ) (z : Quantity (Energy + base .length))
+    (r d : Quantity Length) : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨attenuation l r d⟩ : Quantity Dimensionless) * coulombEnergy z r)
+
+/-- Relative to the source sphere the monopole recovers the Coulomb potential. -/
+@[chemlib_simp] theorem monopole (z : Quantity (Energy + base .length))
+    (r d : Quantity Length) (hr : 0 < r.value) :
+    multipoleEnergy 0 z r d = coulombEnergy z d := by
+  apply Quantity.ext
+  change (r.value / d.value) ^ (0 + 1) * (z.value / r.value) = z.value / d.value
+  rw [pow_one, div_mul_div_comm, mul_comm r.value, mul_div_mul_right _ _ hr.ne']
+
+/-- Attenuation of a positive transition gap cannot exceed the original excitation. -/
+theorem attenuated_gap
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x y : (op q).domain) (h : rayleigh q x ≤ rayleigh q y)
+    (l : ℕ) (r d : Quantity Length) (hr : 0 < r.value) (hd : r.value ≤ d.value)
+    (p : PlanckConstant) :
+    attenuation l r d * (transitionEnergy q x y).value ≤ p.h * (bohrFrequency q x y p).value := by
+  have he : (transitionEnergy q x y).value = p.h * (bohrFrequency q x y p).value :=
+    congrArg Quantity.value (bohr_relation q x y p)
+  rw [← he]
+  exact mul_le_of_le_one_left (sub_nonneg.mpr h) (attenuation_le_one l r d hr hd)
 
 end Chemlib.QuantumChemistry.AdditionTheorem

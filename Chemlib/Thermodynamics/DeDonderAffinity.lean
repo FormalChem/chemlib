@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.FirstLawCycle
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.ChemicalEquilibrium
 public import Chemlib.Thermodynamics.EntropyProduction
@@ -286,3 +287,45 @@ open Units
 end
 
 end Chemlib.Thermodynamics.DeDonderAffinity
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.DeDonderAffinity
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open FirstLawCycle
+
+/-- The endpoint first law supplies the balance needed to infer entropy production
+from measured process heat, expansion work and an integrated reaction extent. -/
+theorem extent_entropy_balance {P ι : Type*} [Fintype ι] (D : ProcessData P)
+    (M : FirstLawCycle.ModelAssumptions D) (ref : P) {a b : P} (p : D.Path a b)
+    (ν μ : ι → ℝ) (T : PositiveTemperature) {pressure ΔV ΔS ξ : ℝ}
+    (hw : D.workBy p = pressure * ΔV)
+    (hg : T.T * ΔS = internalEnergy D M ref b - internalEnergy D M ref a +
+      pressure * ΔV - ∑ i, ν i * ξ * μ i) :
+    ΔS - D.heat p / T.T = affinity ν μ * ξ / T.T := by
+  apply single_entropy_balance ν μ T.T_pos hg
+  rw [internalEnergy_difference D M ref p, balance, hw]
+
+/-- Entropy produced by an isothermal reaction of extent ξ at fixed affinity. -/
+def extentEntropy (A : Quantity MolarEnergy) (ξ : Quantity (base .amount))
+    (t : PositiveTemperature) : Quantity Entropy :=
+  Quantity.cast (by dim_eq) ((A * ξ) / temperatureQuantity t)
+
+/-- A forward reaction with positive affinity produces entropy. -/
+theorem extentEntropy_pos (A : Quantity MolarEnergy) (ξ : Quantity (base .amount))
+    (t : PositiveTemperature) (ha : 0 < A.value) (hx : 0 < ξ.value) :
+    0 < (extentEntropy A ξ t).value := by
+  change 0 < A.value * ξ.value / t.T
+  chemlib_pos
+
+/-- Read the extent balance in any coherent unit system. -/
+@[chemlib_simp] theorem extentEntropy_reading (A : Quantity MolarEnergy)
+    (ξ : Quantity (base .amount)) (t : PositiveTemperature) (u : UnitScale) :
+    toUnits u (extentEntropy A ξ t) =
+      toUnits u A * toUnits u ξ / toUnits u (temperatureQuantity t) := by
+  rw [extentEntropy, toUnits_cast, toUnits_div, toUnits_mul]
+
+end Chemlib.Thermodynamics.DeDonderAffinity
+
+end

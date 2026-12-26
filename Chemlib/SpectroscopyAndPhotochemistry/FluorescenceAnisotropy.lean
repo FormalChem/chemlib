@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
@@ -300,6 +301,54 @@ def rotorTime (η : Quantity (Pressure + base .time))
     toUnits u (rotorTime η V thermal) =
       toUnits u η * toUnits u V / toUnits u thermal := by
   simp only [rotorTime, toUnits_cast, toUnits_mul, toUnits_div]
+
+end
+
+end Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
+
+open Chemlib.Foundations
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Exponential transmission at a fixed delay after excitation. -/
+structure EmissionGate where
+  /-- Excited-state lifetime. -/
+  τ : ℝ
+  /-- Observation delay. -/
+  delay : ℝ
+  /-- Positive decay time. -/
+  lifetime_pos : 0 < τ
+  /-- Causal observation. -/
+  delay_nonneg : 0 ≤ delay
+
+instance : LinearTransportLaw EmissionGate where
+  L m := Real.exp (-m.delay / m.τ)
+  J m x := decay x m.τ m.delay
+  nonneg _ := (Real.exp_pos _).le
+  linear _ x := mul_comm x _
+
+/-- The response to a unit input gives the channel coefficient. -/
+@[chemlib_simp] theorem EmissionGate.unit_response (m : EmissionGate) :
+    LinearTransportLaw.J m 1 = Real.exp (-m.delay / m.τ) := by
+  rw [LinearTransportLaw.linear, mul_one]
+  rfl
+
+/-- Coherent power readings preserve the channel response. -/
+@[chemlib_simp] theorem EmissionGate.power_units (m : EmissionGate)
+    (s : UnitScale) (p : Quantity Power) :
+    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
+  rw [LinearTransportLaw.linear]
+  chemlib_units
+
+/-- A causal gate cannot amplify positive input. -/
+theorem EmissionGate.attenuates (m : EmissionGate) {x : ℝ} (hx : 0 ≤ x) :
+    LinearTransportLaw.J m x ≤ x := by
+  rw [LinearTransportLaw.linear]
+  exact mul_le_of_le_one_left hx (Real.exp_le_one_iff.mpr
+    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr m.delay_nonneg) m.lifetime_pos.le))
 
 end
 

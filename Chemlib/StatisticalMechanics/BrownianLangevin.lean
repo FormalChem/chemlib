@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.StatisticalMechanics.Equipartition
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
@@ -260,3 +261,38 @@ open Chemlib.Foundations.Premises
   rw [greenKuboQuantity, toUnits_cast, toUnits_div]
 
 end Chemlib.StatisticalMechanics.BrownianLangevin
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.BrownianLangevin
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- The stationary velocity is a quadratic mode with coefficient m/2. -/
+def kineticMode (p : ModelAssumptions) : Equipartition.QuadraticMode :=
+  ⟨p.m / 2, ⟨p.k * p.T⟩, half_pos p.m_pos, mul_pos p.k_pos p.T_pos⟩
+
+/-- Equilibrium kinetic observables inherited from the Maxwell velocity distribution. -/
+instance : CanonicalEnsemble ModelAssumptions where
+  invTemp p := CanonicalEnsemble.invTemp (kineticMode p)
+  partitionZ p := CanonicalEnsemble.partitionZ (kineticMode p)
+  meanEnergy p := p.m * variance p / 2
+  energyVariance p := CanonicalEnsemble.energyVariance (kineticMode p)
+  freeEnergy p := CanonicalEnsemble.freeEnergy (kineticMode p)
+  heatCapacity p := CanonicalEnsemble.heatCapacity (kineticMode p)
+  partitionZ_pos p := CanonicalEnsemble.partitionZ_pos (kineticMode p)
+  energyVariance_nonneg p := CanonicalEnsemble.energyVariance_nonneg (kineticMode p)
+  heatCapacity_eq p := CanonicalEnsemble.heatCapacity_eq (kineticMode p)
+  freeEnergy_eq p := CanonicalEnsemble.freeEnergy_eq (kineticMode p)
+
+/-- The measured velocity variance gives exactly the Gaussian mean kinetic energy. -/
+@[chemlib_simp] theorem kinetic_mean (p : ModelAssumptions) :
+    CanonicalEnsemble.meanEnergy p = CanonicalEnsemble.meanEnergy (kineticMode p) := by
+  rw [Equipartition.QuadraticMode.mean]
+  change p.m * (p.k * p.T / p.m) / 2 = p.k * p.T / 2
+  rw [mul_div_cancel₀ _ p.m_pos.ne']
+
+end Chemlib.StatisticalMechanics.BrownianLangevin
+
+end

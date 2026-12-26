@@ -7,6 +7,7 @@ module
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.LinearSystems
+public import Chemlib.Kinetics.ReactionNetworkClass
 public import Mathlib.Dynamics.OmegaLimit
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -550,5 +551,106 @@ noncomputable def quadraticEnergy {ι : Type*} [Fintype ι] (P : Matrix ι ι �
       toUnits u (⟨quadratic P z⟩ : Quantity Dimensionless) * toUnits u e := by
   unfold quadraticEnergy
   rw [toUnits_cast, toUnits_mul]
+
+end Chemlib.Dynamics.LaSalle
+
+namespace Chemlib.Dynamics.LaSalle
+
+open Set Filter Topology
+
+variable {ι : Type*} [Fintype ι] {x : ℝ → ι → ℝ} {V D : (ι → ℝ) → ℝ}
+
+/-- Bounded speed gives uniform continuity of dissipation along the forward orbit.
+A short forward difference quotient of the converging energy then controls its derivative. -/
+theorem tendsto_dissipation (h : BoundedSpeedDescent x V D) :
+    Tendsto (D ∘ x) atTop (𝓝 0) := by
+  have ha : AntitoneOn (V ∘ x) (Ici 0) :=
+    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+      (fun t ht => (h.descent t ht).continuousWithinAt)
+      (fun t ht => (h.descent t (interior_subset ht)).mono interior_subset)
+      (fun t ht => neg_nonpos.mpr (h.nonneg _ (h.confined t (interior_subset ht))))
+  let g (t : ℝ) := V (x (max t 0))
+  have hg : Antitone g := fun s t hst =>
+    ha (mem_Ici.mpr (le_max_right s 0)) (mem_Ici.mpr (le_max_right t 0)) (max_le_max_right 0 hst)
+  have hb : BddBelow (range g) :=
+    ⟨h.lowerBound, by rintro _ ⟨t, rfl⟩; exact h.boundedBelow _ (le_max_right t 0)⟩
+  have hv : Tendsto (V ∘ x) atTop (𝓝 (⨅ t, g t)) :=
+    (tendsto_atTop_ciInf hg hb).congr' (show g =ᶠ[atTop] _ from
+      (eventually_ge_atTop (0 : ℝ)).mono fun t ht => by simp [g, max_eq_left ht])
+  have hu := (h.compact.uniformContinuousOn_of_continuous h.continuousDissipation).comp
+    h.speed.uniformContinuousOn (show MapsTo x (Ici 0) h.compactSet from h.confined)
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+  obtain ⟨δ, hδ, hc⟩ := Metric.uniformContinuousOn_iff.mp hu _ (half_pos hε)
+  let a := δ / 2
+  have hp : 0 < a := half_pos hδ
+  have hq := ((hv.comp (tendsto_atTop_add_const_right atTop a tendsto_id)).sub hv).div_const a
+  rw [sub_self, zero_div] at hq
+  filter_upwards [eventually_ge_atTop (0 : ℝ), Metric.tendsto_nhds.mp hq _ (half_pos hε)]
+    with t ht hsmall
+  obtain ⟨s, hs, he⟩ := exists_hasDerivAt_eq_slope (V ∘ x) (fun r => -D (x r))
+    (lt_add_of_pos_right t hp)
+    (fun u hu => (h.descent u (ht.trans hu.1)).continuousWithinAt.mono
+      (fun _ hz => ht.trans hz.1))
+    (fun u hu => (h.descent u (ht.trans hu.1.le)).hasDerivAt (Ici_mem_nhds (ht.trans_lt hu.1)))
+  have hdist : dist t s < δ := by
+    rw [Real.dist_eq, abs_of_neg (sub_neg.mpr hs.1)]
+    unfold a at hs
+    linarith [hs.2]
+  have hnear := hc t ht s (ht.trans hs.1.le) hdist
+  rw [add_sub_cancel_left] at he
+  have hfar : dist ((D ∘ x) s) 0 < ε / 2 := by
+    change dist (((V ∘ x) (t + a) - (V ∘ x) t) / a) 0 < ε / 2 at hsmall
+    rw [← he, Real.dist_eq, sub_zero, abs_neg] at hsmall
+    simpa [Real.dist_eq] using hsmall
+  exact (dist_triangle _ ((D ∘ x) s) _).trans_lt ((add_lt_add hnear hfar).trans_eq
+    (add_halves ε))
+
+/-- One-sided LaSalle principle. The forward maps need only be continuous on the open
+domain and propagate the given orbit. Its cluster set stays inside the domain, is
+forward invariant and attracts the orbit. No extension of the energy or its derivative
+to the boundary is required. -/
+theorem lasalle_forward_open_domain (h : BoundedSpeedDescent x V D) {U : Set (ι → ℝ)}
+    (hU : IsOpen U) (hK : h.compactSet ⊆ U) (φ : ℝ → (ι → ℝ) → ι → ℝ)
+    (hc : ∀ t ≥ 0, ContinuousOn (φ t) U)
+    (hshift : ∀ s ≥ 0, ∀ t ≥ 0, φ t (x s) = x (s + t)) :
+    let W := {y | MapClusterPt y atTop x}
+    W.Nonempty ∧ W ⊆ {y ∈ U | D y = 0} ∧ (∀ t ≥ 0, MapsTo (φ t) W W) ∧
+      Tendsto (fun t => Metric.infDist (x t) W) atTop (𝓝 0) := by
+  let W := {y | MapClusterPt y atTop x}
+  have hm : ∀ᶠ s in atTop, x s ∈ h.compactSet :=
+    (eventually_ge_atTop (0 : ℝ)).mono h.confined
+  have hmem {y : ι → ℝ} (hy : y ∈ W) : y ∈ h.compactSet := by
+    obtain ⟨u, hu, hu'⟩ := MapClusterPt.exists_seq_tendsto hy
+    exact h.compact.isClosed.mem_of_tendsto hu (hu'.eventually hm)
+  obtain ⟨y, _, hy⟩ := h.compact.exists_mapClusterPt (le_principal_iff.mpr hm)
+  refine ⟨⟨y, hy⟩, fun z hz => ⟨hK (hmem hz), ?_⟩, fun t ht z hz => ?_, ?_⟩
+  · obtain ⟨u, hu, hu'⟩ := MapClusterPt.exists_seq_tendsto hz
+    have hd := (h.continuousDissipation z (hmem hz)).tendsto.comp
+      (tendsto_nhdsWithin_iff.mpr ⟨hu, hu'.eventually hm⟩)
+    exact tendsto_nhds_unique hd ((tendsto_dissipation h).comp hu')
+  · obtain ⟨u, hu, hu'⟩ := MapClusterPt.exists_seq_tendsto hz
+    have hp := ((hc t ht).continuousAt (hU.mem_nhds (hK (hmem hz)))).tendsto.comp hu
+    have hlim : Tendsto (x ∘ fun n => u n + t) atTop (𝓝 (φ t z)) := by
+      apply hp.congr'
+      filter_upwards [hu'.eventually (eventually_ge_atTop 0)] with n hn
+      exact hshift _ hn t ht
+    exact MapClusterPt.of_comp (tendsto_atTop_add_const_right _ _ hu') hlim.mapClusterPt
+  · have hw : Tendsto x atTop (𝓝ˢ W) :=
+      h.compact.tendsto_nhdsSet_of_mapClusterPt hm fun _ _ hcl => hcl
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    refine hw.eventually (p := fun z => dist (Metric.infDist z W) 0 < ε) ?_
+    apply (isOpen_lt ((Metric.continuous_infDist_pt W).dist continuous_const)
+      continuous_const).mem_nhdsSet.mpr
+    intro z hz
+    change dist (Metric.infDist z W) (0 : ℝ) < ε
+    rwa [Metric.infDist_zero_of_mem hz, dist_self]
+
+/-- Both Horn–Jackson formulas agree even at the totalized logarithm's boundary. -/
+theorem hornJacksonEnergy_eq_system (xStar z : ι → ℝ) :
+    hornJacksonEnergy xStar z =
+      Chemlib.Kinetics.ReactionNetworkSystem.hornJacksonEnergy xStar z := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
 
 end Chemlib.Dynamics.LaSalle

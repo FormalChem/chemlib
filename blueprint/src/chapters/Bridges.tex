@@ -45,7 +45,7 @@
 \label{Chemlib.Bridges.CrossDomainNetworkInstances}
 \lean{Chemlib.Bridges.CrossDomainNetworkInstances}
 \leanok
-\uses{Chemlib.ChemicalEngineering.ConsecutiveReactions,Chemlib.Dynamics.Brusselator,Chemlib.Dynamics.LotkaVolterra,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.SurfaceAndCatalysis.EleyRideal,Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood}
+\uses{Chemlib.ChemicalEngineering.ConsecutiveReactions,Chemlib.Dynamics.Brusselator,Chemlib.Dynamics.LotkaVolterra,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.EleyRideal,Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood}
 \proves{Chemlib.Bridges.NetworkRates.branch_ratio}
 \noindent\textit{Primary literature:} Chemlib/Bridges/CrossDomainNetworkInstances.lean\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.Bridges.CrossDomainPhaseInstances}
 \lean{Chemlib.Bridges.CrossDomainPhaseInstances}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.SommerfeldGas,Chemlib.PolymerAndSoftMatter.FloryHuggins,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.EOSPhaseInstances}
+\uses{Chemlib.MaterialsAndSolidState.SommerfeldGas,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.FloryHuggins,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.EOSPhaseInstances}
 \proves{Chemlib.Bridges.CanonicalIdealGasPhase.molar_conversion}
 \noindent\textit{Primary literature:} Chemlib/Bridges/CrossDomainPhaseInstances.lean\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.Bridges.DomainMixtureInstances}
 \lean{Chemlib.Bridges.DomainMixtureInstances}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.ChemicalEngineering.BubbleDewPoint,Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.DebyeHuckelActivity,Chemlib.Electrochemistry.NernstQuantityBridge,Chemlib.PolymerAndSoftMatter.FloryHuggins,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.Thermodynamics.SolutionMixtureInstances}
+\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.ChemicalEngineering.BubbleDewPoint,Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.DebyeHuckelActivity,Chemlib.Electrochemistry.NernstQuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.FloryHuggins,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.Thermodynamics.SolutionMixtureInstances}
 \proves{Chemlib.Bridges.potential_difference}
 \noindent\textit{Primary literature:} Chemlib/Bridges/DomainMixtureInstances.lean\par
 
@@ -69,6 +69,6 @@
 \label{Chemlib.Bridges.SpectroscopyHamiltonianInstances}
 \lean{Chemlib.Bridges.SpectroscopyHamiltonianInstances}
 \leanok
-\uses{Chemlib.QuantumChemistry.Operators.QuantumModelInstances,Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection,Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi,Chemlib.StatisticalMechanics.RigidRotor}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.QuantumModelInstances,Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection,Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi,Chemlib.StatisticalMechanics.RigidRotor}
 \proves{Chemlib.Bridges.SpectralLines.combination}
 \noindent\textit{Primary literature:} Chemlib/Bridges/SpectroscopyHamiltonianInstances.lean\par

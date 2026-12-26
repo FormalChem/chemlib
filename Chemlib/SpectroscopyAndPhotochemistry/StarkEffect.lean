@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
@@ -372,5 +373,51 @@ theorem starkBohr_lt (h : PlanckConstant) (base : Quantity Energy) {upper lower 
   change (transitionEnergy q x y).value / h.h < _
   rw [shift, add_div]
   exact add_lt_of_neg_right _ (induced_frequency_shift_neg h ha hf)
+
+end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble DimensionalSpectroscopy
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+/-- Unperturbed reference state and neighboring levels of a Stark block. -/
+structure FieldFreeSector (n : ℕ) where
+  /-- Reference-relative sector data. -/
+  sector : Sector n
+  /-- Inverse thermal energy in the level energy units. -/
+  β : ℝ
+  /-- Positive inverse temperature. -/
+  beta_pos : 0 < β
+
+variable {n : ℕ}
+
+/-- Discrete spectrum used in the canonical sum. -/
+def FieldFreeSector.levels (m : (FieldFreeSector n)) : Option (Fin n) → ℝ :=
+  fun i => i.elim 0 m.sector.gap
+
+instance : CanonicalEnsemble (FieldFreeSector n) :=
+  spectrumEnsemble (fun m : (FieldFreeSector n) =>
+    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Option (Fin n))))
+
+/-- Partition function resolved into individual microstates. -/
+@[chemlib_simp] theorem FieldFreeSector.partition (m : (FieldFreeSector n)) :
+    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
+
+/-- Canonical entropy relative to the thermal mean of the level energies. -/
+@[chemlib_simp] theorem FieldFreeSector.entropy (m : (FieldFreeSector n)) :
+    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
+  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
+
+/-- The reference state contributes unit weight independently of bath temperature. -/
+@[chemlib_simp] theorem FieldFreeSector.reference_weight (m : FieldFreeSector n) :
+    Real.exp (-(m.β * m.levels none)) = 1 := by
+  simp [levels]
+
+end
 
 end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect

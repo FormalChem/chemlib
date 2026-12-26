@@ -191,3 +191,38 @@ theorem reverse_reaction_energy [ChemicalMixture M S] (m : M) (ν : S → ℝ) :
   simp only [reactionGibbs, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
 
 end Chemlib.Thermodynamics
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.IdealGasMixState
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ChemicalMixture
+
+variable {S : Type*} [Fintype S]
+
+/-- Molar work inferred from the sum of the partial pressures. -/
+def daltonWork (m : IdealGasMixState S) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((⟨∑ i, m.partialP i⟩ : Quantity Pressure) *
+    (⟨m.V / totalMoles m⟩ : Quantity MolarVolume))
+
+/-- Each mole supplies RT of pressure work, independently of composition. -/
+@[chemlib_simp] theorem daltonWork_eq (m : IdealGasMixState S) :
+    m.daltonWork = (⟨m.thermal.R * m.thermal.T⟩ : Quantity MolarEnergy) := by
+  have hv := m.V_pos.ne'
+  have hn : totalMoles m ≠ 0 := (totalMoles_pos m).ne'
+  unfold daltonWork
+  rw [dalton]
+  change (⟨totalMoles m * m.thermal.R * m.thermal.T / m.V * (m.V / totalMoles m)⟩ :
+    Quantity MolarEnergy) = ⟨m.thermal.R * m.thermal.T⟩
+  chemlib_units
+
+/-- Dalton work in units of the thermal energy is one. -/
+@[chemlib_simp] theorem reduced_daltonWork (u : UnitScale) (m : IdealGasMixState S) :
+    toUnits u m.daltonWork / toUnits u (molarThermalEnergyQuantity m.thermal) = 1 := by
+  rw [dimensionless_ratio_unit_invariant, daltonWork_eq]
+  exact div_self (mul_pos m.thermal.R_pos m.thermal.T_pos).ne'
+
+end Chemlib.Thermodynamics.IdealGasMixState
+
+end

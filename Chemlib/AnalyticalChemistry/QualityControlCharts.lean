@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
@@ -455,5 +457,31 @@ noncomputable def chartScore
       (toUnits u observed - toUnits u target) / toUnits u sigma := by
   simp only [chartScore, toUnits_cast, toUnits_div,
     Chemlib.Foundations.QuantityBridge.toUnits_sub]
+
+open Chemlib.Foundations LinearTransportLaw
+
+/-- Constant changes in the drive accumulate linearly on a detector control chart. -/
+@[chemlib_simp] theorem cusum_linear_response {M : Type*} [LinearTransportLaw M] (m : M)
+    (blank δ : ℝ) (n : ℕ) :
+    cusum blank (fun _ => blank + J m δ) n = n * L m * δ := by
+  rw [cusum_sustained_shift (d := J m δ) (fun _ _ => rfl), linear, mul_assoc]
+
+/-- At the three-sigma detection threshold the cumulative signal grows by three
+noise standard deviations per observation. -/
+theorem cusum_at_detection_limit {M : Type*} [LinearTransportLaw M] (m : M)
+    {σ : ℝ} (hm : 0 < L m) (hs : 0 < σ) (blank : ℝ) (n : ℕ) :
+    let c := DetectionLimitsFiguresOfMerit.limitAt (fun x => blank + J m x) σ 3
+    cusum blank (fun _ => blank + J m c) n = n * (3 * σ) := by
+  intro c
+  rw [cusum_linear_response]
+  unfold c
+  rw [DetectionLimitsFiguresOfMerit.transport_limit m hm hs, mul_assoc,
+    mul_div_cancel₀ _ hm.ne']
+
+/-- A sample at its control target has zero standardized deviation. -/
+@[chemlib_simp] theorem chartScore_target (x σ : Quantity Concentration) :
+    chartScore x x σ = 0 := by
+  apply Quantity.ext
+  rw [chartScore_value, sub_self, zero_div, Quantity.zero_value]
 
 end Chemlib.AnalyticalChemistry.QualityControlCharts

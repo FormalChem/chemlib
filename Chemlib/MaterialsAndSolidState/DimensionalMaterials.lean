@@ -4,6 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.MaterialsAndSolidState.MadelungLattice
+public import Chemlib.MaterialsAndSolidState.WulffConstruction
+public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
+public import Chemlib.Kinetics.ActivatedRateInterface
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -184,5 +188,51 @@ theorem thermalWavelengthSq_si (hm : 0 < m.value) (hT : 0 < T.value) :
 end
 
 end
+
+end Chemlib.MaterialsAndSolidState.DimensionalMaterials
+
+namespace Chemlib.MaterialsAndSolidState.DimensionalMaterials
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- The cluster sum multiplies the electrostatic pair scale in the chosen units. -/
+@[chemlib_simp] theorem lattice_binding_units (s : UnitScale) {j : ℕ}
+    (c : MadelungLattice.Cluster j) (q : Quantity Charge)
+    (ε : Quantity (Charge + Charge - Energy - base .length)) (r : Quantity (base .length))
+    (hq : 0 < q.value) (hε : 0 < ε.value) (hr : 0 < r.value) :
+    toUnits s (MadelungLattice.clusterBinding c (latticeEnergy q ε r)) =
+      MadelungLattice.madelung c *
+        (toUnits s q * toUnits s q / (toUnits s ε * toUnits s r)) := by
+  rw [MadelungLattice.clusterBinding_toUnits, latticeEnergy_toUnits q ε r s hq hε hr]
+
+/-- A critical length scale sets an upper bound on each scaled Wulff support. -/
+theorem critical_support (s : UnitScale) {f : WulffConstruction.Direction → ℝ}
+    (hf : WulffConstruction.ModelAssumptions f) (n : WulffConstruction.Direction)
+    (γ : Quantity (Energy - Area)) (g : Quantity (Energy - Volume))
+    (hγ : 0 < γ.value) (hg : 0 < g.value) :
+    toUnits s (WulffConstruction.supportDistance (WulffConstruction.wulff f) n
+      (criticalRadius γ g)) ≤ f n * (2 * toUnits s γ / toUnits s g) := by
+  rw [WulffConstruction.supportDistance_toUnits, ← criticalRadius_toUnits γ g s hγ hg]
+  exact mul_le_mul_of_nonneg_right (WulffConstruction.support_le_energy hf n)
+    (toUnits_pos s (criticalRadius_pos γ g hγ hg)).le
+
+/-- Supply the Fermi scale as thermal energy to a fixed activated material process. -/
+theorem log_rate_at_fermi_scale {M : Type*} [ActivatedRateLaw M] (m : M)
+    (ℏ : Quantity Action) (k : Quantity (-base .length)) (mass : Quantity (base .mass))
+    (ha : 0 < ℏ.value) (hk : 0 < k.value) (hm : 0 < mass.value) :
+    Real.log (ActivatedRateLaw.rate m (fermiEnergy ℏ k mass).value) =
+      Real.log (ActivatedRateLaw.prefactor m) -
+        ActivatedRateLaw.barrier m / (fermiEnergy ℏ k mass).value :=
+  log_rate_eq m (fermiEnergy_pos ℏ k mass ha hk hm)
+
+/-- Fermi temperature in terms of wavevector, particle mass and Boltzmann constant. -/
+@[chemlib_simp] theorem fermi_temperature_units (s : UnitScale)
+    (ℏ : Quantity Action) (k : Quantity (-base .length)) (m : Quantity (base .mass))
+    (ha : 0 < ℏ.value) (hk : 0 < k.value) (hm : 0 < m.value) :
+    toUnits s (SommerfeldGas.fermiTemperature (fermiEnergy ℏ k m) boltzmannConstant) =
+      toUnits s ℏ * toUnits s ℏ * (toUnits s k * toUnits s k) /
+        (2 * toUnits s m) / toUnits s boltzmannConstant := by
+  rw [SommerfeldGas.fermiTemperature_toUnits, fermiEnergy_toUnits ℏ k m s ha hk hm]
 
 end Chemlib.MaterialsAndSolidState.DimensionalMaterials

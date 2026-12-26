@@ -27,6 +27,7 @@ public import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
 public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
 public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+public import Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
 
 /-!
 # SurfaceAndCatalysis barrel module

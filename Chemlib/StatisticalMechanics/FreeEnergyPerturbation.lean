@@ -302,3 +302,49 @@ open Chemlib.Foundations.Premises
   rfl
 
 end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.FreeEnergyPerturbation
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Thermodynamic integration at one point of a linear coupling path. -/
+structure CoupledSystem (ι : Type*) where
+  /-- Accessible configurations. -/
+  states : Finset ι
+  occupied : states.Nonempty
+  /-- Inverse thermal energy. -/
+  β : ℝ
+  /-- Reference Hamiltonian. -/
+  H : ι → ℝ
+  /-- Perturbing potential. -/
+  D : ι → ℝ
+  /-- Coupling parameter. -/
+  t : ℝ
+
+/-- Canonical averages along the interpolated Hamiltonian. -/
+instance {ι : Type*} : CanonicalEnsemble (CoupledSystem ι) :=
+  FinsetEnsemble.ofSpectrum CoupledSystem.states CoupledSystem.occupied CoupledSystem.β
+    (fun m => coupling m.H m.D m.t)
+
+/-- The derivative of the canonical free energy is the measured perturbation. -/
+theorem CoupledSystem.response {ι : Type*} (m : CoupledSystem ι) (hb : 0 < m.β) :
+    HasDerivAt (fun t => CanonicalEnsemble.freeEnergy { m with t := t })
+      (expectation m.states m.β (coupling m.H m.D m.t) m.D) m.t :=
+  coupling_freeEnergy_hasDerivAt m.occupied hb m.H m.D m.t
+
+/-- Reversible isothermal entropy transfer for a free energy gain at fixed mean energy. -/
+def entropyLoss (ΔF : Quantity Energy) (t : PositiveTemperature) : Quantity Entropy :=
+  Quantity.cast (by dim_eq) (ΔF / temperatureQuantity t)
+
+/-- The entropy change is recovered from any coherent readings of ΔF and T. -/
+@[chemlib_simp] theorem entropyLoss_reading (u : UnitScale) (ΔF : Quantity Energy)
+    (t : PositiveTemperature) :
+    toUnits u (entropyLoss ΔF t) = toUnits u ΔF / toUnits u (temperatureQuantity t) := by
+  rw [entropyLoss, toUnits_cast, toUnits_div]
+
+end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
+
+end

@@ -5,6 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Biochemistry.ProteinChargeIsoelectricPoint
+public import Chemlib.Biochemistry.EnergyChargeCoupling
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -189,5 +193,48 @@ theorem protonMotiveForce_quantity (v : Quantity ElectricPotential)
   rfl
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Passive membrane leak driven by the signed proton-motive voltage. -/
+structure ProtonLeak where
+  /-- Conductance. -/
+  g : Quantity (base .current - ElectricPotential)
+  passive : 0 ≤ g.value
+
+/-- Current is taken positive along the applied driving voltage. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw ProtonLeak where
+  L m := m.g.value
+  J m v := m.g.value * v
+  nonneg m := m.passive
+  linear _ _ := rfl
+
+/-- Dissipation in a passive leak has the dimension of power. -/
+theorem ProtonLeak.power (m : ProtonLeak) (v : Quantity ElectricPotential) :
+    0 ≤ (Quantity.cast (by dim_eq) (v * (m.g * v)) : Quantity Power).value := by
+  have h : (Quantity.cast (by dim_eq) (v * (m.g * v)) : Quantity Power).value =
+      v.value * (m.g.value * v.value) := by chemlib_units
+  rw [h]
+  exact dissipation_nonneg m v.value
+
+/-- The inside pH at a two-site protein's isoelectric point fixes the chemical voltage. -/
+theorem isoelectric_voltage {a b p : ℝ}
+    (hz : ProteinChargeIsoelectricPoint.netCharge [a] [b] p = 0)
+    (s : ThermalState) (f : FaradayConstant) (v q : ℝ) :
+    protonMotiveForce s.R s.T f.F v (AcidBase.hOfPH p) (AcidBase.hOfPH q) =
+      v - Real.log 10 * s.R * s.T / f.F * ((a + b) / 2 - q) := by
+  rw [mitchell_equation f.F_pos (AcidBase.hOfPH_pos _) (AcidBase.hOfPH_pos _),
+    AcidBase.pH_hOfPH, AcidBase.pH_hOfPH,
+    (ProteinChargeIsoelectricPoint.twoSite_isoelectricPoint_iff a b p).mp hz]
+
+/-- ATP hydrolysis can pay for transport against a positive proton transfer energy
+exactly when its available free energy exceeds the transfer cost. -/
+theorem hydrolysis_driven (s : ThermalState) (f : FaradayConstant)
+    (v inside outside atp adp pi : ℝ) :
+    let g := transferEnergy s.R s.T f.F 1 v inside outside
+    EnergyChargeCoupling.ForwardFeasible ((g + adp + pi) - (0 + atp)) ↔
+      g < -(adp + pi - atp) := by
+  intro g
+  simpa only [sub_zero] using (EnergyChargeCoupling.atp_coupled_forward_iff 0 g atp adp pi).2
 
 end Chemlib.Biochemistry.ProtonMotiveForce

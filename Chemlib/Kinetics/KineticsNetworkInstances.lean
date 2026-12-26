@@ -236,3 +236,43 @@ theorem steady_of_inactive (h : ∀ j, massActionFlux a x j = 0) : netFlux a x =
 end ReactionNetworkSystem
 
 end Chemlib.Kinetics
+
+noncomputable section
+
+namespace Chemlib.Kinetics
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open ReactionNetworkSystem
+
+/-- Amount of product formed per volume in a frozen first-order step. -/
+def decayIncrement
+    (k : Quantity Frequency) (c : Quantity Concentration) (dt : Quantity (base .time)) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) ((k * c) * dt)
+
+/-- SI value of the amount of product formed per volume in a frozen first-order step. -/
+@[chemlib_simp] theorem decayIncrement_value
+    (k : Quantity Frequency) (c : Quantity Concentration) (dt : Quantity (base .time)) :
+    (decayIncrement k c dt).value =
+      k.value * c.value * dt.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_decayIncrement (u : UnitScale)
+    (k : Quantity Frequency) (c : Quantity Concentration) (dt : Quantity (base .time)) :
+    toUnits u (decayIncrement k c dt) =
+      toUnits u k * toUnits u c * toUnits u dt := by
+  unfold decayIncrement
+  chemlib_units
+
+/-- The product coordinate of the network step realizes the dimensional first-order law. -/
+@[chemlib_simp] theorem FirstOrderDecayNetwork.product_step (n : FirstOrderDecayNetwork)
+    (x : Fin 2 → ℝ) (dt : Quantity (base .time)) :
+    concentrationStep n x 1 dt = decayIncrement ⟨n.k⟩ ⟨x 0⟩ dt := by
+  apply Quantity.ext
+  change netFlux n x 1 * dt.value = n.k * x 0 * dt.value
+  rw [n.flux]
+  rfl
+
+end Chemlib.Kinetics
+
+end

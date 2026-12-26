@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
@@ -673,3 +674,58 @@ open Chemlib.Foundations.Premises
   rw [helmholtzQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.EnsembleEquivalence
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.EnsembleEquivalence
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Independent copies of a finite spectrum in contact with one bath. -/
+structure Replicas (ι : Type*) where
+  /-- Single-copy energy. -/
+  E : ι → ℝ
+  /-- Copy count. -/
+  n : ℕ
+  /-- Inverse temperature. -/
+  β : ℝ
+
+variable {ι : Type*} [Fintype ι] [Nonempty ι]
+
+/-- Independent partition factors multiply and energy cumulants add. -/
+instance : CanonicalEnsemble (Replicas ι) where
+  invTemp m := m.β
+  partitionZ m := partition (totalEnergy m.E m.n) m.β
+  meanEnergy m := meanEnergy (totalEnergy m.E m.n) m.β
+  energyVariance m := variance (totalEnergy m.E m.n) m.β
+  freeEnergy m := -(1 / m.β) * Real.log (partition (totalEnergy m.E m.n) m.β)
+  heatCapacity m := m.n * (m.β ^ 2 * variance m.E m.β)
+  partitionZ_pos _ := FinsetEnsemble.partition_pos Finset.univ_nonempty _ _
+  energyVariance_nonneg m := by
+    unfold variance
+    exact div_nonneg (Finset.sum_nonneg fun _ _ => by positivity)
+      (FinsetEnsemble.partition_pos Finset.univ_nonempty _ _).le
+  heatCapacity_eq m := by rw [variance_product]; ring
+  freeEnergy_eq _ := rfl
+
+/-- Shifting each spectrum by c changes the total free energy by n c. -/
+@[chemlib_simp] theorem Replicas.shift (m : Replicas ι) (c : ℝ) (hb : 0 < m.β) :
+    CanonicalEnsemble.freeEnergy { m with E := fun i => m.E i + c } -
+      CanonicalEnsemble.freeEnergy m = m.n * c := by
+  have h : totalEnergy (fun i => m.E i + c) m.n =
+      fun x => totalEnergy m.E m.n x + m.n * c := by
+    funext x
+    simp [totalEnergy, Finset.sum_add_distrib]
+  change FinsetEnsemble.freeEnergy Finset.univ m.β (totalEnergy (fun i => m.E i + c) m.n) -
+    FinsetEnsemble.freeEnergy Finset.univ m.β (totalEnergy m.E m.n) = _
+  rw [h]
+  exact FreeEnergyPerturbation.constant_shift Finset.univ_nonempty hb _ _
+
+/-- Canonical heat capacity grows linearly with the number of copies. -/
+@[chemlib_simp] theorem Replicas.capacity (m : Replicas ι) :
+    CanonicalEnsemble.heatCapacity m = m.n * (m.β ^ 2 * variance m.E m.β) := rfl
+
+end Chemlib.StatisticalMechanics.EnsembleEquivalence
+
+end

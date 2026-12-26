@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Dynamics.BoxNeumannPoincare
+public import Chemlib.Dynamics.Brusselator
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.DimEq
@@ -349,3 +351,45 @@ theorem vertex_wavelength (m : Model) (hs : 0 < m.slope) :
   exact ⟨by positivity, by rw [div_pow, Real.sq_sqrt hv.le, div_mul_cancel₀ _ hv.ne']⟩
 
 end Chemlib.Dynamics.TuringInstability
+
+noncomputable section
+
+namespace Chemlib.Dynamics.TuringInstability
+
+open Chemlib.Foundations BoxNeumannPoincare
+
+/-- The activator diffusion term is a passive response to the squared wavenumber. -/
+instance activatorDamping : LinearTransportLaw Model where
+  L m := m.Du
+  J m q := q * m.Du
+  nonneg m := m.hu.le
+  linear _ _ := mul_comm _ _
+
+/-- The first diagonal entry decreases strictly with squared wavenumber. -/
+theorem Model.activator_strictAnti (m : Model) :
+    StrictAnti (fun q => (m.matrix q) 0 0) := by
+  intro x y h
+  exact sub_lt_sub_left (LinearTransportLaw.strictMono_of_pos m m.hu h) _
+
+/-- A box too small for the unstable band has no growing nonconstant mode. -/
+theorem Model.box_exclusion (m : Model) (h : m.Stable) {d : ℕ} [NeZero d]
+    {L : Fin d → ℝ} (hp : ∀ j, 0 < L j) (hu : m.upper ≤ gap L)
+    {n : Mode d} (hn : n ≠ 0) :
+    ¬ ∃ r : ℝ, 0 < r ∧ r ^ 2 - (m.matrix (eigenvalue L n)).trace * r +
+      (m.matrix (eigenvalue L n)).det = 0 := by
+  have hq := gap_le_eigenvalue L hn
+  have he := (gap_pos hp).trans_le hq
+  intro hr
+  obtain ⟨q, hq', _, ht⟩ := (m.neumann h {eigenvalue L n}
+    (by simpa using he)).mp ⟨_, rfl, hr⟩
+  exact (hu.trans hq).not_gt (Set.mem_singleton_iff.mp hq' ▸ ht)
+
+/-- Below the feed threshold the homogeneous Brusselator meets both Hurwitz conditions. -/
+theorem brusselator_hurwitz {A B : ℝ} (hA : 0 < A) (hB : B < 1 + A ^ 2) :
+    (Brusselator.jacobian A B).trace < 0 ∧ 0 < (Brusselator.jacobian A B).det := by
+  rw [Brusselator.jacobian_trace, Brusselator.jacobian_det]
+  exact ⟨sub_neg.mpr hB, by chemlib_pos⟩
+
+end Chemlib.Dynamics.TuringInstability
+
+end

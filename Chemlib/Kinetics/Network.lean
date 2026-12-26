@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.StoichiometricSystemClass
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -287,3 +289,53 @@ theorem rxnVec_eq_zero_iff (hd : N.HasDistinctComplexes) (r : R) :
 end ReactionNetwork
 end
 end Chemlib.Kinetics
+
+noncomputable section
+
+namespace Chemlib.Kinetics.ReactionNetwork
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations
+
+variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+  [DecidableEq S] [DecidableEq C] [DecidableEq R]
+
+/-- The network itself acts on real extents by its signed reaction columns. -/
+instance networkStoichiometry : StoichiometricSystem (ReactionNetwork S C R) S R where
+  ν N i r := (N.complexVec (N.target r) i : ℤ) - N.complexVec (N.source r) i
+  change N v := ∑ r, v r • N.rxnVec r
+  balance N v := by
+    funext i
+    rw [Finset.sum_apply]
+    apply Finset.sum_congr rfl
+    intro r _
+    change v r * N.rxnVec r i =
+      (((N.complexVec (N.target r) i : ℤ) - N.complexVec (N.source r) i : ℤ) : ℝ) * v r
+    simp [rxnVec, mul_comm]
+
+/-- Reading the signed column of the integer matrix in real coordinates. -/
+@[chemlib_simp] theorem stoichColumn (N : ReactionNetwork S C R) (i : S) (r : R) :
+    (StoichiometricSystem.ν N i r : ℝ) = N.rxnVec r i := by
+  simp [StoichiometricSystem.ν, rxnVec]
+
+/-- Extent per unit reactor volume. -/
+def extentDensity (ξ : Quantity (base .amount)) (V : Quantity Volume) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) (ξ / V)
+
+/-- SI value of the extent per unit reactor volume. -/
+@[chemlib_simp] theorem extentDensity_value (ξ : Quantity (base .amount)) (V : Quantity Volume) :
+    (extentDensity ξ V).value =
+      ξ.value / V.value := rfl
+
+/-- The formula commutes with coherent unit conversion. -/
+@[chemlib_simp] theorem toUnits_extentDensity (u : UnitScale)
+    (ξ : Quantity (base .amount)) (V : Quantity Volume) :
+    toUnits u (extentDensity ξ V) =
+      toUnits u ξ / toUnits u V := by
+  unfold extentDensity
+  chemlib_units
+
+end Chemlib.Kinetics.ReactionNetwork
+
+end

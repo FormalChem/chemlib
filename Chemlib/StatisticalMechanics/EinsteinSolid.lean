@@ -282,3 +282,44 @@ open Chemlib.Foundations.Premises
   rw [einsteinTemperatureQuantity, toUnits_cast, toUnits_div]
 
 end Chemlib.StatisticalMechanics.EinsteinSolid
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.EinsteinSolid
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Einstein crystal with the zero-point energy subtracted. -/
+structure CrystalBath extends ModelAssumptions where
+  /-- Inverse thermal energy. -/
+  β : ℝ
+  β_pos : 0 < β
+
+/-- The heat capacity of the crystal sums the fluctuations of its 3N modes. -/
+instance : CanonicalEnsemble CrystalBath where
+  invTemp m := m.β
+  partitionZ m := partition m.toModelAssumptions 0 m.β
+  meanEnergy m := meanEnergy m.toModelAssumptions 0 m.β
+  energyVariance m := 3 * m.N * (m.hbar * m.omega) ^ 2 * Real.exp (m.β * (m.hbar * m.omega)) /
+    (Real.exp (m.β * (m.hbar * m.omega)) - 1) ^ 2
+  freeEnergy m := -(1 / m.β) * Real.log (partition m.toModelAssumptions 0 m.β)
+  heatCapacity m := 3 * m.N *
+    HarmonicOscillatorEnsemble.singleModeHeatCapacity (m.β * (m.hbar * m.omega))
+  partitionZ_pos m := by
+    rw [partition_shifted _ m.β_pos]
+    exact pow_pos (inv_pos.mpr (sub_pos.mpr (Real.exp_lt_one_iff.mpr
+      (neg_lt_zero.mpr (mul_pos m.β_pos (mul_pos m.hbar_pos m.omega_pos)))))) _
+  energyVariance_nonneg _ := by chemlib_pos
+  heatCapacity_eq _ := by unfold HarmonicOscillatorEnsemble.singleModeHeatCapacity; ring
+  freeEnergy_eq _ := rfl
+
+/-- Multiplicity appears as an exponent in the partition function. -/
+@[chemlib_simp] theorem CrystalBath.partitionZ (m : CrystalBath) :
+    CanonicalEnsemble.partitionZ m =
+      ((1 - Real.exp (-(m.β * quantum m.toModelAssumptions)))⁻¹) ^ (3 * m.N) :=
+  partition_shifted _ m.β_pos
+
+end Chemlib.StatisticalMechanics.EinsteinSolid
+
+end

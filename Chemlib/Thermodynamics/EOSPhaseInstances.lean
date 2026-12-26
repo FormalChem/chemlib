@@ -428,3 +428,37 @@ theorem one_le_capacity_ratio [ThermodynamicPhase P S] (p : P) (h : 0 < heatCapa
 end ThermodynamicPhase
 
 end Chemlib.Thermodynamics
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.ThermodynamicPhase
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S]
+
+/-- Recover the molar entropy from the heat term H − G. -/
+def entropyFromHeat (p : P) : Quantity MolarEntropy :=
+  Quantity.cast (by dim_eq)
+    ((⟨molarEnthalpy p - molarGibbs p⟩ : Quantity MolarEnergy) /
+      temperatureQuantity (temperature p))
+
+/-- Calorimetric and phase entropies agree. -/
+@[chemlib_simp] theorem entropyFromHeat_value (p : P) :
+    (entropyFromHeat p).value = molarEntropy p := by
+  rw [entropy_of_gibbs p]
+  unfold entropyFromHeat temperatureQuantity
+  chemlib_units
+
+/-- The calorimetric entropy formula holds for coherent readings. -/
+@[chemlib_simp] theorem toUnits_phase_entropy (u : UnitScale) (p : P) :
+    toUnits u (⟨molarEntropy p⟩ : Quantity MolarEntropy) =
+      toUnits u (⟨molarEnthalpy p - molarGibbs p⟩ : Quantity MolarEnergy) /
+        toUnits u (temperatureQuantity (temperature p)) := by
+  have h : (⟨molarEntropy p⟩ : Quantity MolarEntropy) = entropyFromHeat p :=
+    Quantity.ext (entropyFromHeat_value p).symm
+  rw [h, entropyFromHeat, toUnits_cast, toUnits_div]
+
+end Chemlib.Thermodynamics.ThermodynamicPhase
+
+end

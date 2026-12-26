@@ -1,4 +1,5 @@
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Tactic.FieldSimp
@@ -272,5 +273,31 @@ noncomputable def acceptedFlux (k off : ℝ)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [acceptedFlux_value]
   chemlib_units
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- A single commitment step competing with ligand rejection. -/
+structure Trial where
+  /-- Forward rate. -/
+  k : ℝ
+  /-- Dissociation rate. -/
+  off : ℝ
+  hk : 0 < k
+  ho : 0 < off
+
+/-- Steady accepted current responds linearly to the incoming supply. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw Trial where
+  L m := pass m.k m.off
+  J m x := current x m.k m.off 1
+  nonneg m := div_nonneg m.hk.le (add_pos m.hk m.ho).le
+  linear _ _ := mul_comm _ _
+
+/-- A one-step current agrees with the elementary forward flux. -/
+theorem Trial.forward (m : Trial) {input x : ℝ} (h : input = m.k * x + m.off * x) :
+    J m input = m.k * x := (stationary_exit_currents m.hk m.ho h).1.symm
+
+/-- A cascade of identical trials transmits the corresponding power of the gain. -/
+@[chemlib_simp] theorem Trial.cascade (m : Trial) (input : ℝ) (n : ℕ) :
+    current input m.k m.off n = input * L m ^ n := current_formula _ _ _ _
 
 end Chemlib.Biochemistry.KineticProofreading

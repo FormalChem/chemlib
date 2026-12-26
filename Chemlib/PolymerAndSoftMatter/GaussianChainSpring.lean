@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.PolymerAndSoftMatter.RadiusOfGyration
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Meta.SimpSets
@@ -335,5 +337,37 @@ theorem springStiffness_eq (m : ModelAssumptions) (T : Quantity (base .temperatu
     (springStiffness m.segments ⟨m.kB * T.value⟩ ⟨m.length⟩).value = stiffness m T.value := by
   rw [springStiffness_value, stiffness_eq]
   simp only [mul_assoc, sq]
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Isothermal Gaussian chain with extension as the signed mechanical drive. -/
+structure IsothermalChain extends toChain : ModelAssumptions,
+    Chemlib.Foundations.Premises.PositiveTemperature
+
+/-- The entropic spring has a positive force coefficient. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw IsothermalChain where
+  L m := stiffness m.toChain m.T
+  J m := force m.toChain m.T
+  nonneg m := by
+    rw [stiffness_eq]
+    have hk := m.kB_pos
+    have ht := m.T_pos
+    change 0 ≤ 3 * m.kB * m.T / (m.segments * m.length ^ 2)
+    positivity
+  linear m := force_linear m.toChain m.T
+
+/-- Forces from opposite displacements cancel. -/
+@[chemlib_simp] theorem IsothermalChain.cancel (m : IsothermalChain) (x : ℝ) :
+    J m x + J m (-x) = 0 := by rw [flux_neg, add_neg_cancel]
+
+/-- The product of stiffness and squared gyration radius eliminates chain length. -/
+@[chemlib_simp] theorem IsothermalChain.stiffness_radius (m : IsothermalChain) :
+    L m * RadiusOfGyration.gaussianRadiusSq m.segments m.length = m.kB * m.T / 2 := by
+  have hn : 0 < (m.segments : ℝ) := by exact_mod_cast m.segments_pos
+  have hb := m.length_pos
+  change stiffness m.toChain m.T * _ = _
+  rw [stiffness_eq, RadiusOfGyration.gaussianRadiusSq_eq hn]
+  field_simp
+  ring
 
 end Chemlib.PolymerAndSoftMatter.GaussianChainSpring

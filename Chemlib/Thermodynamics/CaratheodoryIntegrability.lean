@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.ThermodynamicManifold
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
@@ -496,3 +497,35 @@ theorem heat_on_isochore (cv : Quantity Entropy) (dt : Quantity (base .temperatu
 end ThermoUnits
 
 end Chemlib.Thermodynamics.CaratheodoryIntegrability
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.CaratheodoryIntegrability
+
+open ThermodynamicManifold EquationOfStateClass
+
+/-- In the normalized manifold chart the integrated heat form recovers the entropy coordinate. -/
+@[chemlib_simp] theorem chart_entropy (x : Plane) :
+    idealGasEntropy 1 1 (idealGas.T x, idealGas.V x) = idealGas.S x := by
+  simp only [idealGasEntropy, idealGas, Real.log_exp, one_mul, sub_add_cancel]
+
+/-- Changing from entropy-volume to temperature-volume coordinates preserves the entropy
+reconstructed by integrating the heat form. -/
+@[chemlib_simp] theorem entropy_after_legendre (x : Plane) :
+    idealGasEntropy 1 1 (legendre ⟨(idealGas.S x, idealGas.V x), Real.exp_pos _⟩).val =
+      idealGas.S x := by
+  rw [legendre_idealGas, chart_entropy]
+
+/-- Unit compressibility identifies pressure as the coefficient of dV in the heat form. -/
+theorem heat_form_at_unit_factor {A : Type*} [EquationOfState A] (a : A) (Cv : ℝ) (x : P2)
+    (ht : 0 < x.1) (hv : EquationOfState.minVolume a < x.2)
+    (hz : compressibilityFactor a x.1 x.2 = 1) :
+    Cv • dX2 + EquationOfState.pressure a x.1 x.2 • dY2 =
+      x.1 • fderiv ℝ (idealGasEntropy Cv (EquationOfState.gasConstant a)) x := by
+  rw [pressure_eq_ideal_of_compressibility_eq_one a ht hv hz]
+  exact idealGasHeat_eq_temperature_smul_fderiv _ _ x ht
+    ((EquationOfState.minVolume_nonneg a).trans_lt hv)
+
+end Chemlib.Thermodynamics.CaratheodoryIntegrability
+
+end

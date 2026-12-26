@@ -37,7 +37,7 @@
 \label{Chemlib.QuantumChemistry.LowdinOrthogonalization}
 \lean{Chemlib.QuantumChemistry.LowdinOrthogonalization}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.SlaterDeterminant}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.SlaterDeterminant}
 \proves{Chemlib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal}
 \noindent\textit{Primary literature:} Löwdin, J. Chem. Phys. 18 (1950), 365–375.\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.QuantumChemistry.AdditionTheoremQuantity}
 \lean{Chemlib.QuantumChemistry.AdditionTheoremQuantity}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.AdditionTheorem}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.AdditionTheorem,Chemlib.QuantumChemistry.Operators.CoulombHardy}
 \proves{Chemlib.QuantumChemistry.AdditionTheorem.exterior_expansion}
 \noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.QuantumChemistry.ClebschGordanQuantity}
 \lean{Chemlib.QuantumChemistry.ClebschGordanQuantity}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.ClebschGordan}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.ClebschGordan,Chemlib.QuantumChemistry.Operators.HamiltonianClass}
 \proves{Chemlib.QuantumChemistry.ClebschGordan.action_conservation}
 \noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics, Ch. 3\par
 
@@ -85,6 +85,7 @@
 \label{Chemlib.QuantumChemistry.LaguerrePoly}
 \lean{Chemlib.QuantumChemistry.LaguerrePoly}
 \leanok
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.QuantumChemistry.Laguerre.orthogonal}
 \noindent\textit{Primary literature:} NIST Digital Library of Mathematical Functions, Ch. 18, Orthogonal Polynomials.\par
 
@@ -135,6 +136,38 @@
 \uses{Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.Operators.KatoRellich}
 \proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich_selfAdjoint}
 \noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean\par
+
+\section{Finite-basis Hartree–Fock ground states}
+\label{Chemlib.QuantumChemistry.HartreeFockExistence}
+\lean{Chemlib.QuantumChemistry.HartreeFockExistence}
+\leanok
+\uses{Chemlib.Foundations.UnitSystems,Chemlib.QuantumChemistry.LowdinOrthogonalization}
+\proves{Chemlib.QuantumChemistry.HartreeFockExistence.exists_hfEnergy_minimizer}
+\noindent\textit{Primary literature:} pending\par
+
+\section{Orthogonal symmetries of molecular wavefunctions}
+\label{Chemlib.QuantumChemistry.MolecularSymmetryAction}
+\lean{Chemlib.QuantumChemistry.MolecularSymmetryAction}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.KatoRellich,Chemlib.QuantumChemistry.Operators.Uncertainty}
+\proves{Chemlib.QuantumChemistry.MolecularSymmetryAction.multiplet_degeneracy}
+\noindent\textit{Primary literature:} pending\par
+
+\section{Radial Hardy inequality and Coulomb perturbations}
+\label{Chemlib.QuantumChemistry.Operators.CoulombHardy}
+\lean{Chemlib.QuantumChemistry.Operators.CoulombHardy}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
+\proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.coulomb_selfAdjoint_lower_bound}
+\noindent\textit{Primary literature:} pending\par
+
+\section{Hamiltonians on different state spaces}
+\label{Chemlib.QuantumChemistry.Operators.HamiltonianFamily}
+\lean{Chemlib.QuantumChemistry.Operators.HamiltonianFamily}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.QuantumChemistry.Operators.KatoRellich}
+\proves{Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystemFamily.toUnits_ionization_gap_of_trials}
+\noindent\textit{Primary literature:} pending\par
 
 \section{Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem}
 \label{Chemlib.QuantumChemistry.VariationalPrinciple}
@@ -244,7 +277,7 @@
 \label{Chemlib.QuantumChemistry.WignerEckart}
 \lean{Chemlib.QuantumChemistry.WignerEckart}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.ClebschGordan}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.ClebschGordan,Chemlib.QuantumChemistry.ClebschGordanQuantity}
 \proves{Chemlib.QuantumChemistry.WignerEckart.wigner_eckart}
 \noindent\textit{Primary literature:} Edmonds, Angular Momentum in Quantum Mechanics\par
 
@@ -252,6 +285,6 @@
 \label{Chemlib.QuantumChemistry.ElectronicStructureCore}
 \lean{Chemlib.QuantumChemistry.ElectronicStructureCore}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.BrillouinTheorem,Chemlib.QuantumChemistry.GaussianIntegrals,Chemlib.QuantumChemistry.PerturbationSeries,Chemlib.QuantumChemistry.SlaterDeterminant}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.BrillouinTheorem,Chemlib.QuantumChemistry.GaussianIntegrals,Chemlib.QuantumChemistry.HartreeFockExistence,Chemlib.QuantumChemistry.PerturbationSeries,Chemlib.QuantumChemistry.SlaterDeterminant}
 \proves{Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block}
 \noindent\textit{Primary literature:} A. Szabo and N. S. Ostlund, Modern Quantum Chemistry (Dover, 1996)\par

@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.PolymerAndSoftMatter.DimensionalPolymer
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -292,5 +295,40 @@ theorem sphere_pressure_ratio_gt_one (inside ambient : PositivePressure) {lv R :
   exact div_pos (mul_pos zero_lt_two hlv) hR
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Linear contact-line motion in response to uncompensated tension. -/
+structure ContactLine where
+  /-- Mobility of the contact line. -/
+  mobility : Quantity (Velocity - (Energy - Area))
+  passive : 0 ≤ mobility.value
+
+/-- The sign of the spreading force fixes the direction of contact-line motion. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw ContactLine where
+  L m := m.mobility.value
+  J m x := m.mobility.value * x
+  nonneg m := m.passive
+  linear _ _ := rfl
+
+/-- Advancing at the linear spreading speed cannot increase the film energy. -/
+theorem ContactLine.energy_rate (m : ContactLine) (sv sl lv : ℝ) :
+    filmEnergyChange sv sl lv (J m (spreadingCoefficient sv sl lv)) ≤ 0 := by
+  rw [filmEnergyChange_eq, neg_mul]
+  exact neg_nonpos.mpr (dissipation_nonneg m _)
+
+/-- Mobility converts spreading force per length to speed. -/
+@[chemlib_simp] theorem ContactLine.speed (m : ContactLine) (s : Quantity (Energy - Area)) :
+    (Quantity.cast (by dim_eq) (m.mobility * s) : Quantity Velocity).value = J m s.value := by
+  change _ = m.mobility.value * s.value
+  chemlib_units
+
+/-- Stationarity of a spherical interface determines the dimensional capillary pressure. -/
+theorem sphere_pressure (γ : Quantity (Energy - Area)) (r : Quantity (base .length))
+    (hγ : 0 < γ.value) (hr : 0 < r.value) (dp : Quantity Pressure)
+    (h : deriv (normalEnergy γ.value dp.value (1 / r.value) (1 / r.value)) 0 = 0) :
+    dp = DimensionalPolymer.capillaryPressure γ r :=
+  Quantity.ext ((youngLaplace_sphere hr h).trans
+    (DimensionalPolymer.capillaryPressure_si γ r hγ hr).symm)
 
 end Chemlib.PolymerAndSoftMatter.WettingCapillarity

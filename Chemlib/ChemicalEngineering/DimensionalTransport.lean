@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -197,5 +199,43 @@ theorem sherwoodNumber_si (ha : 0 < a.value) (hL : 0 < L.value) (hD : 0 < D.valu
 end
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Uniform diffusion film with a signed concentration drop. -/
+structure DiffusionFilm where
+  /-- Diffusivity. -/
+  D : Quantity Diffusivity
+  /-- Thickness. -/
+  width : Quantity (base .length)
+  /-- Passive diffusion. -/
+  hD : 0 ≤ D.value
+  /-- Positive path length. -/
+  hw : 0 < width.value
+
+/-- Scalar response in SI coordinates, with fixed material parameters. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw DiffusionFilm where
+  L m := m.D.value / m.width.value
+  J m x := (fickFlux m.D ⟨x⟩ m.width).value
+  nonneg m := div_nonneg m.hD m.hw.le
+  linear m x := by
+    change m.D.value * x / m.width.value = _
+    rw [div_mul_eq_mul_div]
+
+/-- With equal reservoir concentrations the diffusive flux vanishes. -/
+@[chemlib_simp] theorem DiffusionFilm.zero (m : DiffusionFilm) :
+    fickFlux m.D 0 m.width = 0 := Quantity.ext (flux_zero m)
+
+/-- Exchanging the reservoirs reverses the molar flux. -/
+@[chemlib_simp] theorem DiffusionFilm.reverse (m : DiffusionFilm) (c : Quantity Concentration) :
+    fickFlux m.D (-c) m.width = -fickFlux m.D c m.width := Quantity.ext (flux_neg m c.value)
+
+/-- The film law integrates over area to yield molar throughput. -/
+theorem DiffusionFilm.throughput (m : DiffusionFilm) (c : Quantity Concentration)
+    (a : Quantity Area) :
+    (Quantity.cast (by dim_eq) (fickFlux m.D c m.width * a) :
+      Quantity (base .amount - base .time)).value = J m c.value * a.value := by
+  change _ = (fickFlux m.D c m.width).value * a.value
+  chemlib_units
 
 end Chemlib.ChemicalEngineering.DimensionalTransport

@@ -13,7 +13,7 @@
 \label{Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination}
 \lean{Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation}
 \proves{Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination.overlapStrength_maximal_iff}
 \noindent\textit{Primary literature:} Eliel and Wilen, Stereochemistry of Organic Compounds (1994), Ch. 11.\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms}
 \lean{Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.OrganicAndInorganic.CurtinHammettPrinciple,Chemlib.OrganicAndInorganic.HammettEquation}
 \proves{Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.parent_loss_both_routes}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W14-LigandSubstitutionMechanisms-v2.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation}
 \lean{Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability,Chemlib.OrganicAndInorganic.HSABHardness}
 \proves{Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.klopmanSalem_decomposition}
 \noindent\textit{Primary literature:} Fleming, *Frontier Orbitals and Organic Chemical Reactions*, chapter 2.\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle}
 \lean{Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms}
 \proves{Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle.turnover_closed_form}
 \noindent\textit{Primary literature:} Kozuch and Shaik, Acc. Chem. Res. 44 (2011), 101-110.\par
 

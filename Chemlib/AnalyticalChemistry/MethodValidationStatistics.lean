@@ -5,6 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.AnalyticalChemistry.SolventExtractionDistribution
+public import Chemlib.AnalyticalChemistry.Chromatography
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
@@ -481,5 +484,40 @@ noncomputable def standardizedBias
       (toUnits u estimate - toUnits u reference) / toUnits u stderr := by
   simp only [standardizedBias, toUnits_cast, toUnits_div,
     Chemlib.Foundations.QuantityBridge.toUnits_sub]
+
+open Chemlib.Foundations LinearTransportLaw
+
+/-- A linear transport detector measures spike recovery independently of the blank. -/
+@[chemlib_simp] theorem spike_recovery {M : Type*} [LinearTransportLaw M] (m : M)
+    (blank c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    100 * ((blank + J m (c + δ)) - (blank + J m c)) / δ = 100 * L m := by
+  rw [linear, linear, spikeRecovery_affine _ _ _ _ hδ]
+
+/-- When only the organic layer is assayed, single-pass extraction scales spike recovery
+by the fraction of analyte transferred. -/
+theorem extraction_recovery {M : Type*} [LinearTransportLaw M] (m : M)
+    {K aq org load ca co : ℝ} (h : SolventExtractionDistribution.ModelAssumptions K aq org)
+    (hl : 0 < load) (he : SolventExtractionDistribution.AtEquilibrium K aq org load ca co) :
+    J m (org * co) / load = L m * SolventExtractionDistribution.extractedFraction K aq org := by
+  rw [linear, mul_div_assoc, SolventExtractionDistribution.single_extracted_fraction h hl he]
+
+/-- The stationary-phase occupancy sets an upper bound on the resolution attainable
+at fixed plate count and selectivity. -/
+theorem column_resolution_ceiling (m : Chromatography.RetentionIsotherm)
+    (N : ℝ) {α r : ℝ} (hα : 1 < α) (hr : 0 ≤ r) :
+    Chromatography.purnellResolution N α (m.partition * r) ≤
+      Real.sqrt N / 4 * ((α - 1) / α) := by
+  rw [Chromatography.RetentionIsotherm.resolution_eq]
+  have ha := zero_lt_one.trans hα
+  have hd := sub_pos.mpr hα
+  exact mul_le_of_le_one_right
+    (mul_nonneg (by positivity) (div_pos hd ha).le)
+    (Chemlib.SurfaceAndCatalysis.IsothermClass.AdsorptionIsotherm.coverage_le_one m hr)
+
+/-- Agreement with the reference produces zero standardized bias. -/
+@[chemlib_simp] theorem standardizedBias_self (x σ : Quantity Concentration) :
+    standardizedBias x x σ = 0 := by
+  apply Quantity.ext
+  rw [standardizedBias_value, sub_self, zero_div, Quantity.zero_value]
 
 end Chemlib.AnalyticalChemistry.MethodValidationStatistics

@@ -315,3 +315,28 @@ theorem gap_orthogonal {a b : ℝ} (ha : (op q).op x = (a : ℂ) • x.val)
 end QuantumHamiltonianSystem
 
 end Chemlib.QuantumChemistry.Operators
+
+namespace Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open QuantumHamiltonianSystem
+
+/-- Physical ladder spacing, with angular frequency in inverse seconds. -/
+noncomputable def spacing (q : HarmonicOscillatorHamiltonian) : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨q.ℏ⟩ : Quantity Action) * (⟨q.ω⟩ : Quantity Frequency))
+
+/-- Adjacent levels are separated by one quantum. -/
+@[chemlib_simp] theorem adjacent_spacing (q : HarmonicOscillatorHamiltonian) (j : ℕ) :
+    (⟨q.energy (j + 1) - q.energy j⟩ : Quantity Energy) = q.spacing := by
+  unfold spacing energy
+  rw [Nat.cast_add, Nat.cast_one]
+  chemlib_units
+
+/-- The vacuum energy remains half the measured spacing in every unit system. -/
+@[chemlib_simp] theorem vacuum_units (u : UnitScale) (q : HarmonicOscillatorHamiltonian) :
+    toUnits u (⟨groundEnergy q⟩ : Quantity Energy) = toUnits u q.spacing / 2 := by
+  rw [ground]
+  change q.ℏ * q.ω / 2 / dimScale u Energy = q.ℏ * q.ω / dimScale u Energy / 2
+  ring
+
+end Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian

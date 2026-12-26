@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Kinetics.ActivatedRateInterface
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
@@ -411,5 +412,46 @@ def criticalSize (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
   simp only [criticalSize, toUnits_cast, toUnits_smul, toUnits_div]
 
 end
+
+end Chemlib.MaterialsAndSolidState.ClassicalNucleation
+
+namespace Chemlib.MaterialsAndSolidState.ClassicalNucleation
+
+open Chemlib.Kinetics.ActivatedRateClass
+
+/-- A nucleation experiment at fixed surface tension and bulk driving force. -/
+structure NucleationSite where
+  /-- Attempt frequency per unit volume. -/
+  attempts : ℝ
+  /-- Interfacial free energy per unit area. -/
+  γ : ℝ
+  /-- Bulk free energy gain per unit volume. -/
+  g : ℝ
+  /-- Positive kinetic scale. -/
+  attempts_pos : 0 < attempts
+  /-- Positive interfacial cost. -/
+  surface_pos : 0 < γ
+  /-- Favorable bulk transformation. -/
+  bulk_pos : 0 < g
+
+noncomputable instance : ActivatedRateLaw NucleationSite where
+  prefactor m := m.attempts
+  barrier m := barrier m.γ m.g
+  prefactor_pos m := m.attempts_pos
+  rate m θ := steadyRate m.attempts m.γ θ m.g
+  rate_eq _ _ _ := rfl
+
+/-- The site barrier has the classical capillarity form. -/
+@[chemlib_simp] theorem NucleationSite.activation (m : NucleationSite) :
+    ActivatedRateLaw.barrier m = barrier m.γ m.g := rfl
+
+/-- With the bulk driving force held fixed the rate increases with thermal energy. -/
+theorem NucleationSite.increasing (m : NucleationSite) :
+    StrictMonoOn (fun θ => steadyRate m.attempts m.γ θ m.g) (Set.Ioi 0) := by
+  apply rate_strictMonoOn_of_barrier_pos m
+  rw [m.activation, barrier]
+  have hs := m.surface_pos
+  have := m.bulk_pos
+  positivity
 
 end Chemlib.MaterialsAndSolidState.ClassicalNucleation

@@ -24,7 +24,9 @@ public import Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+public import Chemlib.StatisticalMechanics.IsingCenteredBox
 public import Chemlib.StatisticalMechanics.IsingChain
+public import Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 public import Chemlib.StatisticalMechanics.IsingPeierlsContours
 public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
 public import Chemlib.StatisticalMechanics.IsingPhaseTransition
@@ -32,6 +34,7 @@ public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Chemlib.StatisticalMechanics.MultiDimLatticeLimit
 public import Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis
 public import Chemlib.StatisticalMechanics.PlanckRadiation
 public import Chemlib.StatisticalMechanics.RandomWalkDiffusion

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -350,3 +351,49 @@ open Chemlib.Foundations.Premises
   rw [shellEntropyQuantity hs, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- A conditioned shell has one energy with multiplicity equal to the shell size. -/
+instance {ι : Type*} : CanonicalEnsemble (CanonicalShell ι) where
+  invTemp s := (s.k.kB * s.bath.T)⁻¹
+  partitionZ s := ∑ i ∈ energyShell s.states s.energy s.level,
+    Real.exp (-(s.k.kB * s.bath.T)⁻¹ * s.energy i)
+  meanEnergy s := s.level
+  energyVariance _ := 0
+  freeEnergy s := -(1 / (s.k.kB * s.bath.T)⁻¹) * Real.log
+    (∑ i ∈ energyShell s.states s.energy s.level, Real.exp (-(s.k.kB * s.bath.T)⁻¹ * s.energy i))
+  heatCapacity _ := 0
+  partitionZ_pos s := Finset.sum_pos (fun _ _ => Real.exp_pos _) s.occupied
+  energyVariance_nonneg _ := le_rfl
+  heatCapacity_eq _ := (mul_zero _).symm
+  freeEnergy_eq _ := rfl
+
+/-- The canonical entropy of a conditioned shell counts only its degeneracy. -/
+@[chemlib_simp] theorem CanonicalShell.entropy {ι : Type*} (s : CanonicalShell ι) :
+    canonicalEntropy s = Real.log (energyShell s.states s.energy s.level).card := by
+  have hb : CanonicalEnsemble.invTemp s ≠ 0 :=
+    (inv_pos.mpr (mul_pos s.k.kB_pos s.bath.T_pos)).ne'
+  rw [canonicalEntropy_eq_log_partition_add_meanEnergy s hb]
+  change Real.log (∑ i ∈ energyShell s.states s.energy s.level,
+    Real.exp (-CanonicalEnsemble.invTemp s * s.energy i)) +
+      CanonicalEnsemble.invTemp s * s.level = _
+  rw [s.partition_eq, Real.log_mul (Nat.cast_ne_zero.mpr s.occupied.card_pos.ne')
+    (Real.exp_pos _).ne', Real.log_exp, neg_mul, neg_add_cancel_right]
+
+/-- Convert the shell entropy to physical units with the bath's Boltzmann constant. -/
+@[chemlib_simp] theorem CanonicalShell.entropy_reading {ι : Type*} (s : CanonicalShell ι)
+    (u : UnitScale) :
+    toUnits u (⟨shellEntropy s.k.kB (energyShell s.states s.energy s.level)⟩ : Quantity Entropy) =
+      canonicalEntropy s * toUnits u (boltzmannQuantity s.k) := by
+  rw [s.entropy]
+  exact toUnits_shellEntropyQuantity u s.occupied (boltzmannQuantity s.k)
+
+end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+
+end

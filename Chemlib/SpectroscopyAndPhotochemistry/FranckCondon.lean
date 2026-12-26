@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.InnerProductSpace.l2Space
@@ -443,6 +444,53 @@ def bandPower {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   apply congrArg (toUnits u)
   apply Quantity.value_injective
   rw [bandPower_value, Quantity.smul_value]
+
+end
+
+end Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
+
+open Chemlib.Foundations
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+noncomputable section
+
+/-- Franck–Condon transmission for a pair of normalized number-space states. -/
+structure VibrationalBand where
+  /-- Initial vibrational state. -/
+  initial : NumberSpace
+  /-- Final vibrational state. -/
+  final : NumberSpace
+  /-- Unit initial population. -/
+  initial_unit : ‖initial‖ = 1
+  /-- Unit final population. -/
+  final_unit : ‖final‖ = 1
+
+instance : LinearTransportLaw VibrationalBand where
+  L m := factor m.final m.initial
+  J m x := factor m.final m.initial * x
+  nonneg _ := sq_nonneg _
+  linear _ _ := rfl
+
+/-- The response to a unit input gives the channel coefficient. -/
+@[chemlib_simp] theorem VibrationalBand.unit_response (m : VibrationalBand) :
+    LinearTransportLaw.J m 1 = factor m.final m.initial := by
+  rw [LinearTransportLaw.linear, mul_one]
+  rfl
+
+/-- Coherent power readings preserve the channel response. -/
+@[chemlib_simp] theorem VibrationalBand.power_units (m : VibrationalBand)
+    (s : UnitScale) (p : Quantity Power) :
+    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
+  rw [LinearTransportLaw.linear]
+  chemlib_units
+
+/-- No spectral line carries more than the full reference strength. -/
+theorem VibrationalBand.bounded (m : VibrationalBand) : LinearTransportLaw.L m ≤ 1 := by
+  have h := norm_inner_le_norm (𝕜 := ℂ) m.final m.initial
+  rw [m.initial_unit, m.final_unit, one_mul] at h
+  exact pow_le_one₀ (norm_nonneg _) h
 
 end
 

@@ -1,5 +1,8 @@
 module
 
+public import Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver
+public import Chemlib.Kinetics.ReversibleClass
+
 public import Chemlib.Bridges.DomainMixtureInstances
 public import Chemlib.Thermodynamics.SolutionMixtureInstances
 public import Chemlib.Electrochemistry.LiquidJunction
@@ -89,6 +92,105 @@ theorem cellEnergy (m : M) (ν ξ : S → ℝ) :
 theorem cellQuotient (m : M) (ν ξ : S → ℝ) :
     reactionQuotient m (ν - ξ) = reactionQuotient m ν / reactionQuotient m ξ := by
   rw [eq_div_iff (reactionQuotient_pos m ξ).ne', ← coupled_quotient, sub_add_cancel]
+
+/-- Equal transferred charges turn a difference of half reactions into a voltage difference. -/
+theorem voltageDifference (m : M) (ν ξ : S → ℝ) (q : Quantity MolarCharge) :
+    cellVoltage ⟨reactionAffinity m (ν - ξ)⟩ q =
+      cellVoltage ⟨reactionAffinity m ν⟩ q - cellVoltage ⟨reactionAffinity m ξ⟩ q := by
+  apply Quantity.ext
+  change -reactionGibbs m (ν - ξ) / q.value =
+    -reactionGibbs m ν / q.value - -reactionGibbs m ξ / q.value
+  rw [cellEnergy, ← sub_div]
+  ring
+
+/-- The concentration correction to a half-cell difference separates into two log terms. -/
+theorem cellActivityCorrection (m : M) (ν ξ : S → ℝ)
+    (h : ∀ i, chemPot m i = stdChemPot m i +
+      (thermalState m).R * (thermalState m).T * Real.log (activity m i)) :
+    reactionGibbs m (ν - ξ) - standardReactionGibbs m (ν - ξ) =
+      (thermalState m).R * (thermalState m).T *
+        (Real.log (reactionQuotient m ν) - Real.log (reactionQuotient m ξ)) := by
+  rw [reactionGibbs_eq_standard_add_log m _ h, cellQuotient,
+    Real.log_div (reactionQuotient_pos m ν).ne' (reactionQuotient_pos m ξ).ne', add_sub_cancel_left]
+
+/-- A downhill cell delivers positive power at positive current. -/
+theorem dischargePower (m : M) (ν : S → ℝ) (hg : reactionGibbs m ν < 0)
+    (q : Quantity MolarCharge) (hq : 0 < q.value) {I : ℝ} (hi : 0 < I) :
+    0 < (cellVoltage ⟨reactionAffinity m ν⟩ q).value * I :=
+  mul_pos (downhill_voltage_pos m ν hg q hq) hi
+
+open UnconstrainedObserver
+
+/-- At fixed useful discharge power, switching losses lower pulse efficiency. -/
+theorem dischargeEfficiency (m : M) (ν : S → ℝ) (hg : reactionGibbs m ν < 0)
+    (q : Quantity MolarCharge) (hq : 0 < q.value) {I Rohm d E : ℝ}
+    (hi : 0 < I) (hr : 0 ≤ Rohm) (hd : 0 ≤ d) (he : 0 < E) :
+    StrictAntiOn (fun f => pulsedEnergyEfficiency
+      ((cellVoltage ⟨reactionAffinity m ν⟩ q).value * I) Rohm I d f E) (Set.Ici 0) :=
+  pulsedEnergyEfficiency_strictAnti (dischargePower m ν hg q hq hi) hr hd he
+
+end
+
+section
+
+open Chemlib.Kinetics ReversibleInterface UnconstrainedObserver
+noncomputable section
+
+/-- The intrinsic branch ratio excludes concentrations and surface occupancies. -/
+@[instance_reducible] def transferBranches {M : Type*} (kp km β f : M → ℝ)
+    (hp : ∀ p, 0 < kp p) (hm : ∀ p, 0 < km p) : ReversibleInterface M ℝ where
+  domain _ := Set.univ
+  fwd p := bvForward (kp p) (β p) (f p)
+  rev p := bvReverse (km p) (β p) (f p)
+  affinity p η := Real.log (kp p / km p) + f p * η
+  fwd_pos p η _ := bvForward_pos (hp p) _ _ η
+  rev_pos p η _ := bvReverse_pos (hm p) _ _ η
+  ratio p η _ := by rw [bv_ratio, Real.exp_add, Real.exp_log (div_pos (hp p) (hm p))]
+
+/-- Electron transfer preceding chemical removal. -/
+instance : ReversibleInterface UnconstrainedECParams ℝ :=
+  transferBranches (·.k1p0) (·.k1m0) (·.β1) (·.f) (·.k1p0_pos) (·.k1m0_pos)
+
+/-- The Heyrovsky step with its own transfer coefficient. -/
+instance : ReversibleInterface UnconstrainedVHParams ℝ :=
+  transferBranches (·.k2p0) (·.k2m0) (·.β2) (·.f) (·.k2p0_pos) (·.k2m0_pos)
+
+/-- The Volmer step preceding recombination. -/
+instance : ReversibleInterface UnconstrainedVTParams ℝ :=
+  transferBranches (·.k1p0) (·.k1m0) (·.β1) (·.f) (·.k1p0_pos) (·.k1m0_pos)
+
+variable {A X : Type*} [ReversibleInterface A X] (a : A) (x : X) (hx : x ∈ domain a)
+    (e : Quantity MolarEnergy) (q : Quantity MolarCharge)
+
+include hx in
+/-- Voltage inferred from the ratio of intrinsic branch rates. -/
+theorem branchVoltage :
+    (cellVoltage (affinityWork a x e) q).value =
+      Real.log (fwd a x / rev a x) * e.value / q.value := by
+  rw [cellVoltage_value, affinityWork_value, affinity_eq_log_ratio a x hx]
+
+include hx in
+/-- At positive thermal energy and charge, the voltage has the sign of the branch imbalance. -/
+theorem branchVoltage_pos (he : 0 < e.value) (hq : 0 < q.value) :
+    0 < (cellVoltage (affinityWork a x e) q).value ↔ 0 < netFlux a x := by
+  rw [cellVoltage_value, affinityWork_value, div_pos_iff_of_pos_right hq,
+    mul_pos_iff_of_pos_right he, netFlux_pos_iff a x hx]
+
+include hx in
+/-- A zero intrinsic voltage characterizes detailed balance. -/
+theorem branchVoltage_zero (he : e.value ≠ 0) (hq : q.value ≠ 0) :
+    (cellVoltage (affinityWork a x e) q).value = 0 ↔ netFlux a x = 0 := by
+  rw [cellVoltage_value, affinityWork_value, div_eq_zero_iff, or_iff_left hq,
+    mul_eq_zero, or_iff_left he, netFlux_eq_zero_iff a x hx]
+
+include hx in
+/-- Electrical work associated with the branch imbalance is nonnegative. -/
+theorem branchDissipation (he : 0 ≤ e.value) (hq : 0 ≤ q.value) :
+    0 ≤ netFlux a x * (cellVoltage (affinityWork a x e) q).value := by
+  rw [cellVoltage_value, affinityWork_value, ← mul_div_assoc, ← mul_assoc]
+  exact div_nonneg (mul_nonneg (dissipation_nonneg a x hx) he) hq
+
+end
 
 end
 

@@ -273,6 +273,27 @@ theorem range_inverse (A : DenselyDefinedSymmetricOp H) {z : ℂ} (hz : z.im ≠
   change (e.symm (e x) : H) = _
   rw [e.symm_apply_apply]
 
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Dimensionless majorant for the perturbation of the imaginary resolvent. -/
+def resolventRatio (a : ℝ) (b μ : Quantity Energy) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((a • μ + b) / μ)
+
+/-- In any energy unit the same ratio controls the Neumann expansion. -/
+@[chemlib_simp] theorem resolventRatio_units (s : UnitScale) (b μ : Quantity Energy) :
+    (a * toUnits s μ + toUnits s b) / toUnits s μ = (resolventRatio a b μ).value := by
+  unfold resolventRatio
+  rw [← toUnits_smul, ← toUnits_add, dimensionless_ratio_unit_invariant]
+  chemlib_simp_all
+
+/-- The strict shift threshold is exactly the condition on the dimensionless majorant. -/
+@[chemlib_simp] theorem resolventRatio_lt_one (b μ : Quantity Energy) (ha : a < 1)
+    (hμ : 0 < μ.value) :
+    (resolventRatio a b μ).value < 1 ↔ b.value / (1 - a) < μ.value := by
+  change (a * μ.value + b.value) / μ.value < 1 ↔ _
+  rw [div_lt_iff₀ hμ, div_lt_iff₀ (sub_pos.mpr ha)]
+  constructor <;> intro h <;> linarith
+
 set_option linter.hashCommand false in
 #lint only docBlame
 

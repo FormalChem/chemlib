@@ -1,4 +1,5 @@
 module
+public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.MeasureTheory.Integral.Gamma
 public import Mathlib.Analysis.SpecialFunctions.PolynomialExp
@@ -243,6 +244,28 @@ theorem weighted_square (a k : ℕ) :
   convert integrable a k k using 1
   ext x
   rw [weight, sq, mul_assoc _ ((L k a).eval x)]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Radial argument in units of the decay length, with the hydrogenic factor two. -/
+def radialArgument (r ρ : Quantity (base .length)) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((2 : ℝ) • r / ρ)
+
+/-- Coherent length readings give the same radial polynomial. -/
+@[chemlib_simp] theorem radial_eval_units (u : UnitScale) (r ρ : Quantity (base .length))
+    (k a : ℕ) :
+    (L k a).eval (2 * toUnits u r / toUnits u ρ) = (L k a).eval (radialArgument r ρ).value := by
+  unfold radialArgument
+  rw [← toUnits_smul, dimensionless_ratio_unit_invariant]
+  chemlib_simp_all
+
+/-- The first excited radial factor vanishes at half the decay length times a + 1. -/
+@[chemlib_simp] theorem first_node (a : ℕ) (ρ : Quantity (base .length)) (hρ : 0 < ρ.value) :
+    (L 1 a).eval (radialArgument ((((a : ℝ) + 1) / 2) • ρ) ρ).value = 0 := by
+  have hn : ρ.value ≠ 0 := hρ.ne'
+  rw [one, sub_eq_zero]
+  change (a : ℝ) + 1 = 2 * (((a : ℝ) + 1) / 2 * ρ.value) / ρ.value
+  field_simp [hn]
 
 set_option linter.hashCommand false in
 #lint only docBlame

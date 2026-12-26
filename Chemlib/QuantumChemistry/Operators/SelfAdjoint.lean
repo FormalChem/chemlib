@@ -558,6 +558,34 @@ theorem shiftedEnergy_sub (hx : x.val ≠ 0) (hy : y.val ≠ 0) (e : Quantity En
 
 end QuantumHamiltonianSystem
 
+namespace QuantumHamiltonianSystem
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- A uniform shift leaves the ordinary frequency of a spectral line unchanged. -/
+@[chemlib_simp] theorem shifted_frequency
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x y : (op q).domain) (hx : x.val ≠ 0) (hy : y.val ≠ 0)
+    (e : Quantity Energy) (p : PlanckConstant) :
+    Quantity.cast (by dim_eq : Energy - Chemlib.Foundations.Units.Action = Frequency)
+      ((shiftedEnergy q y e - shiftedEnergy q x e) / planckQuantity p) =
+        bohrFrequency q x y p := by
+  rw [shiftedEnergy_sub q x y hx hy]
+  rfl
+
+/-- Reference shifts preserve the coherent Planck relation. -/
+theorem shifted_gap_units {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
+    (hx : x.val ≠ 0) (hy : y.val ≠ 0) (e : Quantity Energy) (p : PlanckConstant)
+    (s : UnitScale) : toUnits s (shiftedEnergy q y e - shiftedEnergy q x e) =
+      toUnits s (planckQuantity p) * toUnits s (bohrFrequency q x y p) := by
+  rw [shiftedEnergy_sub q x y hx hy, bohr_relation q x y p]
+  chemlib_units
+
+end QuantumHamiltonianSystem
+
 set_option linter.hashCommand false in
 #lint only docBlame
 

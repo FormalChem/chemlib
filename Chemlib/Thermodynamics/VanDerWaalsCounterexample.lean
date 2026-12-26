@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -110,3 +112,47 @@ theorem attractionDrop_recover
 end ThermoUnits
 
 end Chemlib.Thermodynamics.VanDerWaalsCounterexample
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.VanDerWaalsCounterexample
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open EquationOfStateClass EquationOfStateQuantity
+
+/-- Unit compressibility in a van der Waals fluid means exact cancellation of pressure terms. -/
+theorem compensation_iff {m : VanDerWaalsEOS} (s : MolarState m) :
+    s.zQ.value = 1 ↔
+      m.a / s.v.value ^ 2 = m.R * s.t.value * m.b / (s.v.value * (s.v.value - m.b)) := by
+  rw [MolarState.zQ_value]
+  exact compressibility_eq_one_iff m.assumptions.excludedVolume_pos.le s.hv
+    m.assumptions.gasConstant_pos s.ht
+
+/-- A pressure measurement can agree with the ideal law even on the compensated isotherm. -/
+theorem compensated_reading {m : VanDerWaalsEOS} (s : MolarState m) (u : UnitScale)
+    (h : m.a / s.v.value ^ 2 = m.R * s.t.value * m.b / (s.v.value * (s.v.value - m.b))) :
+    toUnits u s.pressureQ = toUnits u s.gasConstantQ * toUnits u s.t / toUnits u s.v :=
+  s.ideal_reading u ((compensation_iff s).mpr h)
+
+/-- Any equation of state matching the compensated pressure has unit compressibility. -/
+theorem matching_compressibility {A : Type*} [EquationOfState A] (a : A)
+    {m : VanDerWaalsEOS} (s : MolarState m) (hv : EquationOfState.minVolume a < s.v.value)
+    (hr : EquationOfState.gasConstant a = m.R)
+    (hp : EquationOfState.pressure a s.t.value s.v.value = s.pressureQ.value)
+    (h : s.zQ.value = 1) : compressibilityFactor a s.t.value s.v.value = 1 := by
+  apply (compressibilityFactor_eq_one_iff a s.ht hv).mpr
+  rw [hp, hr]
+  exact (compressibilityFactor_eq_one_iff m s.ht s.hv).mp h
+
+
+/-- Despite ideal pressure readings, the attraction still produces internal pressure. -/
+theorem compensated_internal_pressure {m : VanDerWaalsEOS} (s : MolarState m)
+    (h : s.zQ.value = 1) :
+    internalPressure m s.t.value s.v.value =
+      m.R * s.t.value * m.b / (s.v.value * (s.v.value - m.b)) := by
+  rw [vdw_internalPressure_eq m s.ht s.hv]
+  exact (compensation_iff s).mp h
+
+end Chemlib.Thermodynamics.VanDerWaalsCounterexample
+
+end

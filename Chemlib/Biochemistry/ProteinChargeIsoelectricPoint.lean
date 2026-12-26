@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Biochemistry.PHRateProfile
+public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -311,5 +313,39 @@ noncomputable def proteinCharge (acids bases : List ℝ) (p : ℝ)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [proteinCharge_value]
   chemlib_units
+
+open Chemlib.Kinetics ReversibleInterface
+
+/-- Dissociating site, with proton activity calibrated by its pKa. -/
+structure AcidSite where
+  /-- Site pKa. -/
+  pKa : ℝ
+
+/-- Competing dissociation and association fluxes at equal populations,
+normalized by the common kinetic scale. -/
+noncomputable instance : ReversibleInterface AcidSite ℝ where
+  domain _ := Set.univ
+  fwd m _ := hOfPH m.pKa
+  rev _ p := hOfPH p
+  affinity m p := Real.log (hOfPH m.pKa / hOfPH p)
+  fwd_pos m _ _ := hOfPH_pos m.pKa
+  rev_pos _ p _ := hOfPH_pos p
+  ratio m p _ := (Real.exp_log (div_pos (hOfPH_pos m.pKa) (hOfPH_pos p))).symm
+
+/-- The equal-population flux vanishes at the site's pKa. -/
+@[chemlib_simp] theorem AcidSite.stall (m : AcidSite) :
+    netFlux m m.pKa = 0 := sub_self _
+
+/-- The equilibrium fraction of ionized sites follows the single-group activity curve. -/
+theorem AcidSite.fraction_increases (m : AcidSite) : StrictMono (deprotonated m.pKa) :=
+  PHRateProfile.singleFraction_strictMono (hOfPH_pos m.pKa)
+
+/-- Positive affinity is exactly the regime in which the deprotonated form predominates. -/
+theorem AcidSite.positive_iff (m : AcidSite) (p : ℝ) :
+    0 < affinity m p ↔ 1 / 2 < deprotonated m.pKa p := by
+  rw [← netFlux_pos_iff m p (Set.mem_univ _)]
+  change 0 < hOfPH m.pKa - hOfPH p ↔ 1 / 2 < hOfPH m.pKa / (hOfPH p + hOfPH m.pKa)
+  rw [lt_div_iff₀ (add_pos (hOfPH_pos p) (hOfPH_pos _))]
+  constructor <;> intro h <;> linarith
 
 end Chemlib.Biochemistry.ProteinChargeIsoelectricPoint

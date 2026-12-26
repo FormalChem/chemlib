@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Dynamics.Brusselator
 public import Chemlib.Dynamics.LotkaVolterra
@@ -297,6 +298,31 @@ theorem pair_cancel (h : massActionFlux n x i = massActionFlux n x j)
     massActionFlux n x i • (toNetwork n).rxnVec i +
       massActionFlux n x j • (toNetwork n).rxnVec j = 0 := by
   simp [h, hv]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Extent accumulated at a frozen channel flux in a well-mixed volume. -/
+def channelExtent (v : Quantity Volume) (dt : Quantity (base .time)) :
+    Quantity (base .amount) :=
+  Quantity.cast (by dim_eq) ((⟨massActionFlux n x i⟩ : Quantity ReactionRate) * v * dt)
+
+/-- Converting a frozen-rate extent uses the same volume and time scales. -/
+@[chemlib_simp] theorem channelExtent_units (u : UnitScale) (v : Quantity Volume)
+    (dt : Quantity (base .time)) :
+    toUnits u (channelExtent n x i v dt) =
+      toUnits u (⟨massActionFlux n x i⟩ : Quantity ReactionRate) * toUnits u v * toUnits u dt := by
+  unfold channelExtent
+  chemlib_units
+
+/-- Common-source branching fixes the extent ratio for any positive exposure. -/
+theorem extent_ratio (u : UnitScale) (v : Quantity Volume) (dt : Quantity (base .time))
+    (hv : 0 < v.value) (ht : 0 < dt.value) (hx : IsPos x)
+    (h : (toNetwork n).source i = (toNetwork n).source j) :
+    toUnits u (channelExtent n x i v dt) / toUnits u (channelExtent n x j v dt) =
+      rateConst n i / rateConst n j := by
+  rw [dimensionless_ratio_unit_invariant]
+  simp only [channelExtent, Quantity.cast_value, Quantity.mul_value,
+    mul_div_mul_right _ _ ht.ne', mul_div_mul_right _ _ hv.ne', branch_ratio n x i j hx h]
 
 end NetworkRates
 

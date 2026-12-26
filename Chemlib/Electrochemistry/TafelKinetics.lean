@@ -283,3 +283,22 @@ theorem tafelRelativeError_iff (θ : ThermalState) (f : FaradayConstant) {n i₀
 
 end
 end Chemlib.Electrochemistry.TafelKinetics
+
+namespace Chemlib.Electrochemistry.TafelKinetics
+
+/-- Put the inverse thermal voltage first in the denominator, as in local slope data. -/
+theorem tafelSlope_of_f_alpha (f alpha : ℝ) :
+    tafelSlope alpha f = Real.log 10 / (f * alpha) := by
+  rw [tafelSlope, mul_comm]
+
+/-- Divide the unit-transfer decade voltage by the apparent coefficient. -/
+theorem tafelSlope_eq_decade_div (f alpha : ℝ) :
+    tafelSlope alpha f = Real.log 10 / f / alpha := by
+  rw [tafelSlope_of_f_alpha, div_div]
+
+/-- The order convention is immaterial after multiplying the two scalar inputs. -/
+theorem tafelSlope_comm (f alpha : ℝ) :
+    tafelSlope alpha f = tafelSlope f alpha :=
+  tafelSlope_of_f_alpha f alpha
+
+end Chemlib.Electrochemistry.TafelKinetics

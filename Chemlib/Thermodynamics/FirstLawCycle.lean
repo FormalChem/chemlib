@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -261,3 +262,33 @@ theorem expansionWork_recover
 end ThermoUnits
 
 end Chemlib.Thermodynamics.FirstLawCycle
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.FirstLawCycle
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ThermodynamicPhase
+
+/-- Recover internal energy from the Helmholtz potential and the thermal contribution. -/
+@[chemlib_simp] theorem phase_internal {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) :
+    molarGibbs p - (pressure p).P * molarVolume p + (temperature p).T * molarEntropy p =
+      molarInternalEnergy p := by
+  rw [gibbs_eq_helmholtz_add_pv, add_sub_cancel_right, helmholtz_eq, sub_add_cancel]
+
+/-- For an adiabatic process between calibrated phase states, work is a Gibbs difference
+corrected for pressure work and thermal energy. -/
+theorem adiabatic_phase_work {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (D : ProcessData P) (M : ModelAssumptions D)
+    (ref : P) {a b : P} (p : D.Path a b) (hq : D.heat p = 0)
+    (h : ∀ x, internalEnergy D M ref x = molarInternalEnergy x - molarInternalEnergy ref) :
+    D.workBy p =
+      (molarGibbs a - (pressure a).P * molarVolume a + (temperature a).T * molarEntropy a) -
+      (molarGibbs b - (pressure b).P * molarVolume b + (temperature b).T * molarEntropy b) := by
+  rw [phase_internal, phase_internal, adiabatic_work_eq_energy_decrease D M ref p hq, h, h]
+  ring
+
+end Chemlib.Thermodynamics.FirstLawCycle
+
+end

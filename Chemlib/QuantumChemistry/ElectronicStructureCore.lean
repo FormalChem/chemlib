@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.HartreeFockExistence
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.SlaterDeterminant
@@ -194,5 +195,40 @@ def referenceQuantity : Quantity Energy := ⟨referenceEnergy S⟩
   rw [hz]
   change toUnits u (0 : Quantity Energy) = 0
   chemlib_units
+
+end Chemlib.QuantumChemistry.ElectronicStructureCore
+
+namespace Chemlib.QuantumChemistry.ElectronicStructureCore
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+open HartreeFockExistence
+
+/-- Thermal weight exponent for a reference determinant. -/
+noncomputable def reducedReference {n m : ℕ} (S : FiniteBasisSystem n m)
+    (k : BoltzmannConstant) (t : PositiveTemperature) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (referenceQuantity S / molecularThermalEnergyQuantity k t)
+
+/-- A reference matching a feasible orbital frame bounds the optimized energy from above. -/
+theorem optimized_le_reference {n m : ℕ} (S : FiniteBasisSystem n m)
+    (h : Matrix (Fin m) (Fin m) ℂ) (V : Fin m → Fin m → Fin m → Fin m → ℂ)
+    (C : Matrix (Fin m) (Fin n) ℂ) (hc : C ∈ Stiefel m n) (hn : n ≤ m)
+    (he : hfEnergy h V C = referenceEnergy S) :
+    ∃ D ∈ Stiefel m n, hfEnergy h V D ≤ (referenceQuantity S).value := by
+  obtain ⟨D, hd, hmin⟩ := exists_hfEnergy_minimizer h V hn
+  exact ⟨D, hd, (hmin hc).trans_eq he⟩
+
+/-- The reference determinant bounds the thermal exponent from below by the ground estimate. -/
+theorem reducedReference_lower {n m : ℕ} (S : FiniteBasisSystem n m)
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x : (op q).domain) (hx : x.val ≠ 0) (k : BoltzmannConstant) (t : PositiveTemperature)
+    (hs : referenceEnergy S = rayleigh q x) :
+    groundEnergy q / (k.kB * t.T) ≤ (reducedReference S k t).value := by
+  change _ ≤ referenceEnergy S / (k.kB * t.T)
+  rw [hs]
+  exact div_le_div_of_nonneg_right (rayleigh_lower_bound q x hx) (mul_pos k.kB_pos t.T_pos).le
 
 end Chemlib.QuantumChemistry.ElectronicStructureCore

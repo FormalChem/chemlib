@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
@@ -555,5 +556,53 @@ theorem rotorBohr_pos (h : PlanckConstant) (J : ℕ) (B : Quantity Energy)
   unfold bohrFrequency
   rw [gap, lineEnergy_value]
   exact div_pos (mul_pos (linePosition_pos one_pos (Nat.cast_nonneg J)) hB) h.h_pos
+
+end Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble DimensionalSpectroscopy
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+/-- Truncated rigid-rotor ladder in a single M = 0 manifold. -/
+structure RotorBand (n : ℕ) where
+  /-- Rotational constant in energy units. -/
+  B : ℝ
+  /-- Positive rotational constant. -/
+  rotational_pos : 0 < B
+  /-- Inverse thermal energy in the level energy units. -/
+  β : ℝ
+  /-- Positive inverse temperature. -/
+  beta_pos : 0 < β
+
+variable {n : ℕ}
+
+/-- Discrete spectrum used in the canonical sum. -/
+def RotorBand.levels (m : (RotorBand n)) : Fin (n + 1) → ℝ :=
+  fun i => energy m.B i.val
+
+instance : CanonicalEnsemble (RotorBand n) :=
+  spectrumEnsemble (fun m : (RotorBand n) =>
+    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin (n + 1))))
+
+/-- Partition function resolved into individual microstates. -/
+@[chemlib_simp] theorem RotorBand.partition (m : (RotorBand n)) :
+    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
+
+/-- Canonical entropy relative to the thermal mean of the level energies. -/
+@[chemlib_simp] theorem RotorBand.entropy (m : (RotorBand n)) :
+    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
+  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
+
+/-- The lowest rotor level has unit Boltzmann weight. -/
+@[chemlib_simp] theorem RotorBand.ground_weight (m : RotorBand n) :
+    Real.exp (-(m.β * m.levels 0)) = 1 := by
+  simp [levels, energy]
+
+end
 
 end Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum

@@ -427,5 +427,30 @@ end Chemlib.Kinetics.ReactionNetwork
 
 end
 
+noncomputable section
+
+namespace Chemlib.Kinetics.ReactionNetwork
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- A complex activity relative to a reference of the same dimension. -/
+def relativeActivity (c ref : Quantity Concentration) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (c / ref)
+
+/-- The logarithmic potential in the kernel lift is independent of concentration units. -/
+@[chemlib_simp] theorem log_relativeActivity (u : UnitScale) (c ref : Quantity Concentration) :
+    Real.log (toUnits u (relativeActivity c ref)) = Real.log (c.value / ref.value) := by
+  rw [relativeActivity, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
+
+/-- Reference scaling recovers the positive concentrations used in the logarithmic lift. -/
+@[chemlib_simp] theorem relativeActivity_scale (a : ℝ) (ref : Quantity Concentration)
+    (hr : 0 < ref.value) : (relativeActivity (a • ref) ref).value = a := by
+  unfold relativeActivity
+  chemlib_units
+
+end Chemlib.Kinetics.ReactionNetwork
+
+end
+
 set_option linter.hashCommand false in
 #lint only docBlame

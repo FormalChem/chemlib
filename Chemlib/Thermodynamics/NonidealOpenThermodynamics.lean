@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.DeDonderAffinity
 public import Chemlib.Thermodynamics.NonidealSolution
 public import Chemlib.Thermodynamics.OpenThermodynamics
 public import Chemlib.Foundations.Premises
@@ -198,3 +199,50 @@ theorem electricalStorage_hasDerivAt (θ : ThermalState) (f : FaradayConstant) (
 end
 
 end Chemlib.Thermodynamics.NonidealOpenThermodynamics
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.NonidealOpenThermodynamics
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ChemicalMixture DeDonderAffinity
+
+/-- When measured activities fit the chemical potentials, the open-system equilibrium
+criterion agrees with the De Donder criterion for a finite mixture. -/
+theorem mixture_equilibrium {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M) (ν : S → ℝ)
+    (hμ : chemPot m = activityPotential (stdChemPot m) (activity m)
+      (thermalState m).R (thermalState m).T) :
+    reactionGibbs m ν = 0 ↔ reactionQuotient m ν =
+      ChemicalEquilibrium.equilibriumConstant (standardReactionGibbs m ν)
+        (thermalState m).R (thermalState m).T := by
+  rw [← reactionAffinity_eq_zero_iff]
+  change affinity ν (chemPot m) = 0 ↔ _
+  rw [hμ]
+  exact affinity_zero_iff_quotient_of_thermalState _ _ _ _ (activity_pos m)
+
+/-- Reservoir exchange energy in units of RT. -/
+def reducedExchangeEnergy {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M) (ν : S → ℝ) :
+    Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) ((⟨reactionGibbs m ν⟩ : Quantity MolarEnergy) /
+    molarThermalEnergyQuantity (thermalState m))
+
+/-- The sign of the reduced Gibbs energy detects a positive driving affinity. -/
+theorem exchange_downhill {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M) (ν : S → ℝ) :
+    (reducedExchangeEnergy m ν).value < 0 ↔ 0 < reactionAffinity m ν := by
+  have hr := (thermalState m).R_pos
+  have ht := (thermalState m).T_pos
+  have hp : 0 < (thermalState m).R * (thermalState m).T := by chemlib_pos
+  change reactionGibbs m ν / ((thermalState m).R * (thermalState m).T) < 0 ↔ _
+  rw [div_lt_iff₀ hp, zero_mul, reactionAffinity_pos_iff]
+
+/-- Reading a reservoir exchange in different energy units leaves its reduced value unchanged. -/
+@[chemlib_simp] theorem reducedExchangeEnergy_reading {M S : Type*} [Fintype S]
+    [ChemicalMixture M S] (m : M) (ν : S → ℝ) (u : UnitScale) :
+    toUnits u (reducedExchangeEnergy m ν) =
+      reactionGibbs m ν / ((thermalState m).R * (thermalState m).T) := by
+  rw [reducedExchangeEnergy, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
+  rfl
+
+end Chemlib.Thermodynamics.NonidealOpenThermodynamics
+
+end

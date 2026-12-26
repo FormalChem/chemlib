@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.QuantumModelInstances
 public import Chemlib.StatisticalMechanics.RigidRotor
 public import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
@@ -173,6 +174,28 @@ theorem combination (z : (op q).domain) :
 theorem from_ground (hx : rayleigh q x = groundEnergy q) (hy : y.val ≠ 0) :
     0 ≤ (bohrFrequency q x y p).value :=
   div_nonneg (upward_ground q x y hy hx) p.h_pos.le
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Signed energy obtained from the sum of two successive line frequencies. -/
+def ritzEnergy (z : (op q).domain) : Quantity Energy :=
+  Quantity.cast (by dim_eq) (planckQuantity p *
+    (bohrFrequency q x y p + bohrFrequency q y z p))
+
+/-- The intermediate level cancels from the combined photon energy. -/
+@[chemlib_simp] theorem ritzEnergy_eq (z : (op q).domain) :
+    ritzEnergy q x y p z = transitionEnergy q x z := by
+  have h : bohrFrequency q x y p + bohrFrequency q y z p = bohrFrequency q x z p :=
+    Quantity.ext (combination q x y p z)
+  rw [ritzEnergy, h, bohr_relation q x z p]
+
+/-- The Ritz sum recovers the direct energy gap in every coherent unit system. -/
+theorem combination_units (u : UnitScale) (z : (op q).domain) :
+    toUnits u (planckQuantity p) *
+      (toUnits u (bohrFrequency q x y p) + toUnits u (bohrFrequency q y z p)) =
+        toUnits u (transitionEnergy q x z : Quantity Energy) := by
+  rw [← ritzEnergy_eq q x y p z, ritzEnergy]
+  chemlib_units
 
 end SpectralLines
 

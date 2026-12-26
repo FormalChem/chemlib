@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.ChemTacticsCore
@@ -325,5 +326,57 @@ theorem dressedPartitionRatio {A : Type*} [CanonicalEnsemble A] (u l : A)
     partitionZ u / partitionZ l =
       Real.exp (-invTemp u * (h.value * Real.sqrt (drive.value ^ 2 + offset.value ^ 2))) := by
   rw [partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub u l ht hb, gap, dressedGap_effective]
+
+end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble DimensionalSpectroscopy
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+/-- Quasithermal dressed levels of the rotating-frame Hamiltonian. -/
+structure DressedPair where
+  /-- Reduced Planck constant. -/
+  ℏ : Quantity Action
+  /-- Rabi angular frequency. -/
+  Ω : ℝ
+  /-- Angular detuning. -/
+  Δ : ℝ
+  /-- Positive action scale. -/
+  action_pos : 0 < ℏ.value
+  /-- Inverse thermal energy in the level energy units. -/
+  β : ℝ
+  /-- Positive inverse temperature. -/
+  beta_pos : 0 < β
+
+/-- Discrete spectrum used in the canonical sum. -/
+def DressedPair.levels (m : DressedPair) : Fin 2 → ℝ :=
+  fun i => (if i = 0 then -1 else 1) *
+    (dressedGap m.ℏ ⟨effectiveFrequency m.Ω m.Δ⟩).value / 2
+
+instance : CanonicalEnsemble DressedPair :=
+  spectrumEnsemble (fun m : DressedPair =>
+    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin 2)))
+
+/-- Partition function resolved into individual microstates. -/
+@[chemlib_simp] theorem DressedPair.partition (m : DressedPair) :
+    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
+
+/-- Canonical entropy relative to the thermal mean of the level energies. -/
+@[chemlib_simp] theorem DressedPair.entropy (m : DressedPair) :
+    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
+  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
+
+/-- The dressed energy difference gives the full generalized Rabi frequency. -/
+@[chemlib_simp] theorem DressedPair.splitting (m : DressedPair) :
+    m.levels 1 - m.levels 0 = m.ℏ.value * effectiveFrequency m.Ω m.Δ := by
+  simp only [levels, one_ne_zero, ↓reduceIte, dressedGap_value]
+  ring
+
+end
 
 end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi

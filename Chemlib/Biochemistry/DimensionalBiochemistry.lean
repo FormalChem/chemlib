@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -193,5 +195,42 @@ theorem turnoverTime_si (hk : 0 < k.value) :
 end
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Low-substrate limit of a single enzyme, with flux per enzyme molecule. -/
+structure DiluteEnzyme where
+  /-- Catalytic frequency. -/
+  k : Quantity Frequency
+  /-- Michaelis concentration. -/
+  K : Quantity Concentration
+  /-- Nonnegative turnover. -/
+  hk : 0 ≤ k.value
+  /-- Positive Michaelis scale. -/
+  hK : 0 < K.value
+
+/-- Scalar response in SI coordinates, with fixed material parameters. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw DiluteEnzyme where
+  L m := (catalyticEfficiency m.k m.K).value
+  J m x := m.k.value * x / m.K.value
+  nonneg m := div_nonneg m.hk m.hK.le
+  linear m x := by
+    change _ = m.k.value / m.K.value * x
+    rw [div_mul_eq_mul_div]
+
+/-- The substrate-free limit has zero turnover. -/
+@[chemlib_simp] theorem DiluteEnzyme.zero (m : DiluteEnzyme) : J m 0 = 0 := flux_zero m
+
+/-- The low-substrate response coefficient is the measured catalytic efficiency. -/
+@[chemlib_simp] theorem DiluteEnzyme.efficiency (m : DiluteEnzyme) :
+    L m = (catalyticEfficiency m.k m.K).value := rfl
+
+/-- Multiplying the per-enzyme response by enzyme concentration yields a reaction rate. -/
+theorem DiluteEnzyme.rate (m : DiluteEnzyme) (s e : Quantity Concentration) :
+    (Quantity.cast (by dim_eq) (catalyticEfficiency m.k m.K * s * e) :
+      Quantity ReactionRate).value = J m s.value * e.value := by
+  rw [linear]
+  change _ = (catalyticEfficiency m.k m.K).value * s.value * e.value
+  chemlib_units
 
 end Chemlib.Biochemistry.DimensionalBiochemistry

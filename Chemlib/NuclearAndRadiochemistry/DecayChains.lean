@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.StoichiometricSystemClass
+public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -552,5 +555,40 @@ theorem peakTime_pos (h₁ : 0 < k₁.value) (h₂ : 0 < k₂.value) (hne : k₁
   daughterPeakTime_pos h₁ h₂ hne
 
 end
+
+open Chemlib.Foundations
+
+/-- One parent-to-daughter decay, tracking both populations in the closed pair. -/
+structure DecayPair where
+  /-- Parent decay constant. -/
+  k : Quantity Frequency
+  hk : 0 < k.value
+
+/-- One daughter is produced per parent lost. -/
+noncomputable instance : StoichiometricSystem DecayPair Bool Unit where
+  ν _ := Matrix.of fun daughter _ => if daughter then 1 else -1
+  change _ v daughter := if daughter then v () else -v ()
+  balance _ v := by
+    funext i
+    cases i <;> simp [Matrix.mulVec, dotProduct, Stoichiometry.castReal]
+
+/-- The stoichiometric increment preserves the total number of nuclei. -/
+@[chemlib_simp] theorem DecayPair.balance (m : DecayPair) (v : Unit → ℝ) :
+    StoichiometricSystem.change m v false + StoichiometricSystem.change m v true = 0 :=
+  neg_add_cancel _
+
+/-- A Bateman parent population gives the correct age independently of daughter kinetics. -/
+@[chemlib_simp] theorem DecayPair.age (m : DecayPair) {n₀ : ℝ} (hn : 0 < n₀) (t : ℝ) :
+    RadiocarbonDating.age m.k.value n₀ (batemanN1 m.k.value n₀ t) = t := by
+  rw [batemanN1, neg_mul]
+  exact RadiocarbonDating.age_activity hn m.hk
+
+/-- Reconstruct exposure from the surviving fraction. -/
+theorem DecayPair.exposure (m : DecayPair) {n₀ : ℝ} (hn : 0 < n₀)
+    (t : Quantity (base .time)) :
+    (Quantity.cast (by dim_eq) (m.k * t) : Quantity Dimensionless).value =
+      m.k.value * RadiocarbonDating.age m.k.value n₀ (batemanN1 m.k.value n₀ t.value) := by
+  rw [m.age hn]
+  chemlib_units
 
 end Chemlib.NuclearAndRadiochemistry.DecayChains

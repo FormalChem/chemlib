@@ -406,3 +406,67 @@ open Chemlib.Foundations.Premises
   rw [helmholtzQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.FinsetEnsemble
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.FinsetEnsemble
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Canonical observables for models with a finite, state-dependent spectrum. -/
+@[instance_reducible] def ofSpectrum {M ι : Type*} (states : M → Finset ι)
+    (hne : ∀ m, (states m).Nonempty)
+    (β : M → ℝ) (H : M → ι → ℝ) : CanonicalEnsemble M where
+  invTemp := β
+  partitionZ m := partition (states m) (β m) (H m)
+  meanEnergy m := expectation (states m) (β m) (H m) (H m)
+  energyVariance m := variance (states m) (β m) (H m) (H m)
+  freeEnergy m := freeEnergy (states m) (β m) (H m)
+  heatCapacity m := β m ^ 2 * variance (states m) (β m) (H m) (H m)
+  partitionZ_pos m := partition_pos (hne m) _ _
+  energyVariance_nonneg m := variance_nonneg (hne m) _ _ _
+  heatCapacity_eq _ := rfl
+  freeEnergy_eq _ := rfl
+
+/-- A finite spectrum selected by an energy window. -/
+structure EnergyWindow (ι : Type*) where
+  /-- States before energy selection. -/
+  states : Finset ι
+  /-- Energy of a state. -/
+  H : ι → ℝ
+  /-- Accepted energy set. -/
+  band : Set ℝ
+  /-- Inverse temperature. -/
+  β : ℝ
+  occupied : ∃ i ∈ states, H i ∈ band
+
+open scoped Classical in
+/-- Restrict the canonical sum to accepted energies and renormalize. -/
+instance {ι : Type*} : CanonicalEnsemble (EnergyWindow ι) :=
+  ofSpectrum (fun m => m.states.filter fun i => m.H i ∈ m.band)
+    (fun m => by
+      obtain ⟨i, hi, h⟩ := m.occupied
+      exact ⟨i, Finset.mem_filter.mpr ⟨hi, h⟩⟩) EnergyWindow.β EnergyWindow.H
+
+/-- Free energy of a window as a logarithm of its restricted partition sum. -/
+@[chemlib_simp] theorem EnergyWindow.thermal_freeEnergy {ι : Type*} (m : EnergyWindow ι)
+    (s : ThermalState) (h : m.β = 1 / (s.R * s.T)) :
+    CanonicalEnsemble.freeEnergy m = -(s.R * s.T) * Real.log (CanonicalEnsemble.partitionZ m) :=
+  freeEnergy_eq_of_thermalState m s h
+
+
+/-- A molar energy gap in thermal units controls the relative weight of two levels. -/
+def reducedGap (gap : Quantity MolarEnergy) (s : ThermalState) : Quantity Dimensionless :=
+  Quantity.cast (by dim_eq) (gap / molarThermalEnergyQuantity s)
+
+/-- Relative Boltzmann suppression does not depend on the energy unit. -/
+@[chemlib_simp] theorem reducedGap_reading (u : UnitScale) (gap : Quantity MolarEnergy)
+    (s : ThermalState) :
+    toUnits u (reducedGap gap s) = gap.value / (s.R * s.T) := by
+  rw [reducedGap, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
+  rfl
+
+end Chemlib.StatisticalMechanics.FinsetEnsemble
+
+end

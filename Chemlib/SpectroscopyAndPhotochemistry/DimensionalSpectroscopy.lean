@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.StatisticalMechanics.CanonicalSystem
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -186,6 +187,64 @@ theorem thermalPhotonRatio_si (hT : 0 < T.value) (hν : 0 < ν.value) :
   simpa only [toUnits_si] using thermalPhotonRatio_toUnits T ν siScale hT hν
 
 end
+
+end
+
+end Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble
+
+noncomputable section
+
+/-- Transport all observables along a map to a canonical model at the same temperature. -/
+@[instance_reducible]
+def spectrumEnsemble {M A : Type*} [CanonicalEnsemble A] (f : M → A) :
+    CanonicalEnsemble M where
+  invTemp m := invTemp (f m)
+  partitionZ m := partitionZ (f m)
+  meanEnergy m := meanEnergy (f m)
+  energyVariance m := energyVariance (f m)
+  freeEnergy m := freeEnergy (f m)
+  heatCapacity m := heatCapacity (f m)
+  partitionZ_pos m := partitionZ_pos (f m)
+  energyVariance_nonneg m := energyVariance_nonneg (f m)
+  freeEnergy_eq m := freeEnergy_eq (f m)
+  heatCapacity_eq m := heatCapacity_eq (f m)
+
+/-- A cavity mode in thermal equilibrium, including its vacuum energy. -/
+structure CavityMode where
+  /-- Ordinary frequency. -/
+  ν : Quantity Frequency
+  /-- Inverse thermal energy. -/
+  β : ℝ
+  /-- The photon energy must be positive. -/
+  frequency_pos : 0 < ν.value
+  /-- The thermal sum converges at positive inverse temperature. -/
+  beta_pos : 0 < β
+
+/-- One photon costs twice the zero-point energy. -/
+def CavityMode.oscillator (m : CavityMode) : HarmonicCanonical :=
+  ⟨2 * (zeroPointEnergy m.ν).value, m.β,
+    mul_pos (by chemlib_pos) (zeroPointEnergy_pos m.ν m.frequency_pos), m.beta_pos⟩
+
+instance : CanonicalEnsemble CavityMode := spectrumEnsemble CavityMode.oscillator
+
+/-- The thermal spectrum has the ordinary Planck spacing. -/
+@[chemlib_simp] theorem CavityMode.spacing (m : CavityMode) :
+    m.oscillator.e = planckConstant.value * m.ν.value := by
+  change 2 * (1 / 2 * (planckConstant.value * m.ν.value)) = _
+  ring
+
+/-- Partition function in terms of the observed frequency. -/
+@[chemlib_simp] theorem CavityMode.partition (m : CavityMode) :
+    partitionZ m = Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.zpePartition
+      (m.β * (planckConstant.value * m.ν.value)) := by
+  rw [← m.spacing]
+  rfl
 
 end
 

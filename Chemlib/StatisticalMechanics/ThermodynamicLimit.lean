@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.TwoLevelSystem
+public import Chemlib.StatisticalMechanics.EnsembleEquivalence
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Subadditive
@@ -239,3 +241,70 @@ open Chemlib.Foundations.Premises
   rw [dimerPotentialQuantity, toUnits_smul]
 
 end Chemlib.StatisticalMechanics.ThermodynamicLimit
+
+noncomputable section
+
+namespace Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- A dimer with pair cost J and chemical potential μ in energy units. -/
+structure Dimer where
+  /-- Pair energy. -/
+  J : ℝ
+  /-- Reservoir chemical potential. -/
+  μ : ℝ
+  /-- Inverse temperature. -/
+  β : ℝ
+
+/-- Effective energies E − μN for the four dimer configurations. -/
+def Dimer.energy (m : Dimer) : Bool × Bool → ℝ
+  | (false, false) => 0
+  | (true, true) => m.J - 2 * m.μ
+  | _ => -m.μ
+
+/-- Canonical realization of the grand sum using the effective energy. -/
+instance : CanonicalEnsemble Dimer :=
+  FinsetEnsemble.ofSpectrum (fun _ => Finset.univ) (fun _ => Finset.univ_nonempty)
+    Dimer.β Dimer.energy
+
+/-- The four-state sum reduces to the partition polynomial in reduced variables. -/
+@[chemlib_simp] theorem Dimer.partitionZ (m : Dimer) :
+    CanonicalEnsemble.partitionZ m = partition (m.β * m.J) (m.β * m.μ) := by
+  change (∑ x : Bool × Bool, Real.exp (-m.β * m.energy x)) = _
+  rw [Fintype.sum_prod_type]
+  simp only [Fintype.sum_bool, Dimer.energy, mul_zero, Real.exp_zero, neg_mul_neg, partition,
+    show -m.β * (m.J - 2 * m.μ) = 2 * (m.β * m.μ) - m.β * m.J by ring]
+  ring
+
+/-- Independent sites have the same pressure as a single two-level partition sum. -/
+@[chemlib_simp] theorem pressure_of_gap (β Δ : ℝ) :
+    (gas 0 le_rfl (-(β * Δ))).density = Real.log (TwoLevelSystem.singlePartition Δ β) := by
+  rw [independent_pressure, TwoLevelSystem.singlePartition_eq]
+
+/-- Subtracting the occupation term from binary entropy gives the reduced pressure. -/
+theorem pressure_from_entropy (β : ℝ) :
+    (gas 0 le_rfl (-β)).density =
+      Real.binEntropy (EnsembleEquivalence.meanEnergy EnsembleEquivalence.binaryEnergy β) -
+        β * EnsembleEquivalence.meanEnergy EnsembleEquivalence.binaryEnergy β := by
+  rw [independent_pressure, EnsembleEquivalence.binary_canonical_entropy, add_sub_cancel_right]
+  simp [EnsembleEquivalence.partition, FinsetEnsemble.partition,
+    EnsembleEquivalence.binaryEnergy, add_comm]
+
+/-- Grand energy density per site in physical units. -/
+def sitePotential (J μ : ℝ) (h : 0 ≤ J) (s : ThermalState) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) ((⟨-(gas J h μ).density⟩ : Quantity Dimensionless) *
+    molarThermalEnergyQuantity s)
+
+/-- Recover reduced pressure by scaling the grand potential with RT. -/
+@[chemlib_simp] theorem sitePotential_ratio (J μ : ℝ) (h : 0 ≤ J) (s : ThermalState)
+    (u : UnitScale) :
+    toUnits u (sitePotential J μ h s) / toUnits u (molarThermalEnergyQuantity s) =
+      -(gas J h μ).density := by
+  rw [dimensionless_ratio_unit_invariant]
+  exact mul_div_cancel_right₀ _ (mul_pos s.R_pos s.T_pos).ne'
+
+end Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas
+
+end

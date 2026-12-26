@@ -21,9 +21,17 @@
 \label{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis}
 \lean{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis}
 \leanok
-\uses{Chemlib.Bridges.DomainMixtureInstances,Chemlib.Electrochemistry.BatteryThermodynamics,Chemlib.Electrochemistry.LiquidJunction,Chemlib.Electrochemistry.NernstQuantityBridge,Chemlib.Electrochemistry.RotatingDisk,Chemlib.Electrochemistry.TafelIdentifiability.Main,Chemlib.Electrochemistry.TafelKinetics,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.SolutionMixtureInstances}
+\uses{Chemlib.Bridges.DomainMixtureInstances,Chemlib.Electrochemistry.BatteryThermodynamics,Chemlib.Electrochemistry.LiquidJunction,Chemlib.Electrochemistry.NernstQuantityBridge,Chemlib.Electrochemistry.RotatingDisk,Chemlib.Electrochemistry.TafelIdentifiability.Main,Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver,Chemlib.Electrochemistry.TafelKinetics,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.SolutionMixtureInstances}
 \proves{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis.diskPower_lt}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed., Ch. 9. Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
+
+\section{Local kinetic responses with unrestricted transfer coefficients}
+\label{Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver}
+\lean{Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver}
+\leanok
+\uses{Chemlib.Electrochemistry.TafelIdentifiability.ECModel,Chemlib.Electrochemistry.TafelIdentifiability.VHModel,Chemlib.Electrochemistry.TafelIdentifiability.VTModel,Chemlib.Electrochemistry.TafelKinetics}
+\proves{Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver.vtSteadySlope}
+\noindent\textit{Primary literature:} pending\par
 
 \section{Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.Main}
@@ -133,7 +141,7 @@
 \label{Chemlib.Electrochemistry.InterfaceKinetics}
 \lean{Chemlib.Electrochemistry.InterfaceKinetics}
 \leanok
-\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.Marcus,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.Marcus,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.SimpSets}
 \proves{Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Marcus, Rev. Mod. Phys. 65 (1993), 599-610.\par
 

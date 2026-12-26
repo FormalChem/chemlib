@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -369,3 +370,36 @@ theorem BerthelotEOS.compressibility_tendsto_one (m : BerthelotEOS) {T : ℝ}
 end
 
 end Chemlib.Thermodynamics.EquationOfStateClass
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.EquationOfStateClass
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+
+/-- Molar pressure work of a second-virial gas, including the density correction. -/
+def SecondVirialEOS.work (m : SecondVirialEOS) (t : Quantity (base .temperature))
+    (v : Quantity MolarVolume) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq)
+    ((⟨EquationOfState.pressure m t.value v.value⟩ : Quantity Pressure) * v)
+
+/-- The measured work relative to RT determines the second virial coefficient. -/
+@[chemlib_simp] theorem SecondVirialEOS.reduced_work (u : UnitScale) (m : SecondVirialEOS)
+    (t : PositiveTemperature) (v : Quantity MolarVolume) (hv : 0 < v.value) :
+    toUnits u (m.work (temperatureQuantity t) v) /
+        toUnits u (molarThermalEnergyQuantity ⟨t, m.toGasConstant⟩) =
+      1 + toUnits u (⟨m.B t.T⟩ : Quantity MolarVolume) / toUnits u v := by
+  rw [dimensionless_ratio_unit_invariant, dimensionless_ratio_unit_invariant,
+    molarThermalEnergyQuantity_value]
+  exact m.compressibility_eq t.T_pos hv
+
+/-- The virial correction is evaluated at the SI temperature before rescaling. -/
+@[chemlib_simp] theorem SecondVirialEOS.work_value (m : SecondVirialEOS)
+    (t : Quantity (base .temperature)) (v : Quantity MolarVolume) :
+    (m.work t v).value = EquationOfState.pressure m t.value v.value * v.value := by
+  unfold work
+  chemlib_units
+
+end Chemlib.Thermodynamics.EquationOfStateClass
+
+end

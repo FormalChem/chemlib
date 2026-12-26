@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.CaratheodoryIntegrability
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -527,3 +529,31 @@ theorem sampleEntropy_recover
 end ThermoUnits
 
 end Chemlib.Thermodynamics.LiebYngvason
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.LiebYngvason
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ScaledProduct ThermodynamicPhase
+
+/-- Along a normalized ideal gas chart, accessibility is ordered by the entropy coordinate. -/
+theorem chart_accessibility {A : AdiabaticSystem ThermodynamicManifold.Plane} (r : References A)
+    (h : ∀ z, canonicalEntropy r z = CaratheodoryIntegrability.idealGasEntropy 1 1
+      (ThermodynamicManifold.idealGas.T z, ThermodynamicManifold.idealGas.V z))
+    (x y : ThermodynamicManifold.Plane) :
+    A.prec (state x) (state y) ↔ x.1 ≤ y.1 := by
+  rw [canonicalEntropy_iff_prec r, h, h, CaratheodoryIntegrability.chart_entropy,
+    CaratheodoryIntegrability.chart_entropy]
+  rfl
+
+/-- Entropy inferred from the Legendre potentials of a phase. -/
+@[chemlib_simp] theorem entropy_from_potentials {P S : Type*} [Fintype S] [ChemicalMixture P S]
+    [ThermodynamicPhase P S] (p : P) :
+    (molarEnthalpy p - molarGibbs p) / (temperature p).T = molarEntropy p := by
+  have h := gibbs_sub_enthalpy_eq_neg_ts p
+  rw [← neg_sub, h, neg_neg, mul_div_cancel_left₀ _ (temperature p).T_pos.ne']
+
+end Chemlib.Thermodynamics.LiebYngvason
+
+end

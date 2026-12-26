@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+public import Chemlib.QuantumChemistry.DegeneratePerturbation
 
 public import Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -344,4 +346,60 @@ theorem thermalGap_lower (k : BoltzmannConstant) (t : PositiveTemperature)
   div_le_div_of_nonneg_right (heterodimer_splitting _ _ _).2 (mul_pos k.kB_pos t.T_pos).le
 
 end
+end Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+open CanonicalEnsemble DimensionalSpectroscopy
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+noncomputable section
+
+/-- Single-excitation manifold measured from its lower eigenvalue. -/
+structure DimerDoublet where
+  /-- Donor site energy. -/
+  donor : ℝ
+  /-- Acceptor site energy. -/
+  acceptor : ℝ
+  /-- Resonant mixing energy. -/
+  coupling : ℝ
+  /-- Inverse thermal energy in the level energy units. -/
+  β : ℝ
+  /-- Positive inverse temperature. -/
+  beta_pos : 0 < β
+
+/-- Discrete spectrum used in the canonical sum. -/
+def DimerDoublet.levels (m : DimerDoublet) : Fin 2 → ℝ :=
+  fun i => if i = 0 then 0 else gap m.donor m.acceptor m.coupling
+
+instance : CanonicalEnsemble DimerDoublet :=
+  spectrumEnsemble (fun m : DimerDoublet =>
+    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin 2)))
+
+/-- Partition function resolved into individual microstates. -/
+@[chemlib_simp] theorem DimerDoublet.partition (m : DimerDoublet) :
+    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
+
+/-- Canonical entropy relative to the thermal mean of the level energies. -/
+@[chemlib_simp] theorem DimerDoublet.entropy (m : DimerDoublet) :
+    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
+  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
+
+/-- For equivalent sites the two signed branches differ by twice the coupling. -/
+@[chemlib_simp] theorem resonant_branches (e j : Quantity Energy) :
+    (e + j) - (e - j) = (2 : ℝ) • j := by
+  simpa only [one_smul, mul_one] using
+    Chemlib.QuantumChemistry.DegeneratePerturbation.branchGap e j 1
+
+/-- The splitting of equal sites measures the absolute resonance coupling. -/
+@[chemlib_simp] theorem resonant_gap (e j : ℝ) : gap e e j = 2 * |j| := by
+  unfold gap
+  rw [sub_self, zero_pow (by decide : 2 ≠ 0), zero_add,
+    show 4 * j ^ 2 = (2 * j) ^ 2 by ring, Real.sqrt_sq_eq_abs, abs_mul, abs_of_pos (by norm_num :
+      (0 : ℝ) < 2)]
+
+end
+
 end Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling

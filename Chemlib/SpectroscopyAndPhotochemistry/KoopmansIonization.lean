@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianFamily
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
@@ -484,5 +485,27 @@ def groundIonization {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ
     QuantumHamiltonianSystem.groundEnergy neutral) • unit
 
 end
+
+end Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+
+namespace Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+
+open Chemlib.QuantumChemistry.Operators
+open QuantumHamiltonianSystem
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.Premises
+
+/-- A pair of minimizing eigenstates identifies the removal threshold with the ground gap. -/
+theorem attained_removal_frequency
+    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (ion : Q) (p : PlanckConstant) (x : (op q).domain) (y : (op ion).domain)
+    (hx : ‖x.val‖ = 1) (hy : ‖y.val‖ = 1)
+    (ex : (op q).op x = (groundEnergy q : ℂ) • x.val)
+    (ey : (op ion).op y = (groundEnergy ion : ℂ) • y.val) :
+    (thresholdFrequency q ion p).value = (groundEnergy ion - groundEnergy q) / p.h :=
+  threshold_of_attainment q ion p x y hx hy
+    (rayleigh_of_eigen q x (norm_ne_zero_iff.mp (hx.trans_ne one_ne_zero)) ex)
+    (rayleigh_of_eigen ion y (norm_ne_zero_iff.mp (hy.trans_ne one_ne_zero)) ey)
 
 end Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization

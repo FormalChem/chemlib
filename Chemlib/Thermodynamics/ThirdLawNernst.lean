@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.LiebYngvason
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.HeatCapacityRelations
@@ -465,3 +466,32 @@ theorem debye_slope (a : ℝ) (t : Quantity (base .temperature)) (h : 0 < t.valu
 end ThermoUnits
 
 end Chemlib.Thermodynamics.ThirdLawNernst
+
+noncomputable section
+
+namespace Chemlib.Thermodynamics.ThirdLawNernst
+
+open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open ThermodynamicPhase Filter LiebYngvason LiebYngvason.ScaledProduct
+open scoped Topology
+
+/-- Along a calibrated entropy curve with positive capacity, accessibility agrees with
+temperature order, including the ground state. -/
+theorem accessibility_iff_temperature {P : Type*} {A : AdiabaticSystem P} (r : References A)
+    (x : ℝ → P) {C : ℝ → ℝ} {s : ℝ} (hs : EntropyIntegral (fun t => canonicalEntropy r (x t)) C s)
+    (hc : ∀ t > 0, 0 < C t) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    A.prec (state (x a)) (state (x b)) ↔ a ≤ b := by
+  rw [canonicalEntropy_iff_prec r]
+  exact (entropy_strictMono hs hc).le_iff_le ha hb
+
+/-- A finite low-temperature limit of the isobaric phase capacity must vanish if the
+entropy integral converges. -/
+theorem phase_cp_limit {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S]
+    (x : ℝ → P) {E : ℝ → ℝ} {s c : ℝ}
+    (hs : EntropyIntegral E (fun t => heatCapacityP (x t)) s)
+    (hc : Tendsto (fun t => heatCapacityP (x t)) (𝓝[>] 0) (𝓝 c)) : c = 0 :=
+  capacity_limit_eq_zero hs (fun t _ => cp_nonneg (x t)) hc
+
+end Chemlib.Thermodynamics.ThirdLawNernst
+
+end

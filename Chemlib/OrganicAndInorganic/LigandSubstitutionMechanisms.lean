@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.OrganicAndInorganic.CurtinHammettPrinciple
+public import Chemlib.OrganicAndInorganic.HammettEquation
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -282,5 +284,47 @@ theorem observedFrequency_eq (d : Quantity Frequency) (a : Quantity (Frequency -
     (c y : Quantity Concentration) (hc : 0 < c.value) :
     (observedFrequency d a y).value = observed d.value a.value c.value y.value := by
   rw [observedFrequency_value, observed_affine hc]
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
+
+/-- Ligand capture at a fixed positive encounter frequency. -/
+structure CaptureChannel extends Profile where
+  /-- Encounter frequency. -/
+  attempt : ℝ
+  positive : 0 < attempt
+
+/-- The transition-state gap is the activation barrier for capture. -/
+noncomputable instance : ActivatedRateLaw CaptureChannel where
+  prefactor := CaptureChannel.attempt
+  barrier m := barrier m.toProfile
+  prefactor_pos := CaptureChannel.positive
+  rate m rt := capture m.attempt rt m.toProfile
+  rate_eq _ _ _ := rfl
+
+/-- Population weighting removes reactant energy differences under rapid exchange. -/
+theorem capture_fast_exchange {A rt Z : ℝ} (ha : 0 < A) (ht : 0 < rt) (hz : 0 < Z)
+    (p q : Profile) :
+    capture A rt p / capture A rt q /
+      (CurtinHammettPrinciple.population q.reactant rt Z /
+        CurtinHammettPrinciple.population p.reactant rt Z) =
+      CurtinHammettPrinciple.productRatioFromTS p.activated q.activated rt := by
+  simp only [capture, barrier, neg_div]
+  exact CurtinHammettPrinciple.detailedBalance_fastExchangeRatio ha ht hz
+
+/-- With a common prefactor, a Hammett shift fixes the ligand capture ratio. -/
+theorem capture_substituent (s : ThermalState) (b : BoltzmannConstant) (p : PlanckConstant)
+    (m n : Profile) {ρ σ : ℝ}
+    (h : barrier n = barrier m - ρ * σ * s.R * s.T * Real.log 10) :
+    capture (b.kB * s.T / p.h) (s.R * s.T) n / capture (b.kB * s.T / p.h) (s.R * s.T) m =
+      HammettEquation.rateRatio ρ σ :=
+  HammettEquation.eyringRatio_eq_rateRatio s b p h
+
+/-- When the incoming ligand is absent only dissociation contributes. -/
+@[chemlib_simp] theorem observed_without_ligand {c : ℝ} (hc : 0 < c) (d a : ℝ) :
+    observed d a c 0 = d := by rw [observed_affine hc, mul_zero, add_zero]
+
+/-- A barrierless capture channel operates at the encounter frequency. -/
+@[chemlib_simp] theorem capture_flat (A rt g : ℝ) :
+    capture A rt ⟨g, g⟩ = A := by simp [capture, barrier]
 
 end Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms

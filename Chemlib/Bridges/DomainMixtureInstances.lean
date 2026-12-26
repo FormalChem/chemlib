@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.SolutionMixtureInstances
 public import Chemlib.Electrochemistry.NernstQuantityBridge
 public import Chemlib.Electrochemistry.DebyeHuckelActivity
@@ -275,5 +276,28 @@ theorem coupled_quotient [ChemicalMixture M S] (m : M) (ν ξ : S → ℝ) :
     reactionQuotient m (ν + ξ) = reactionQuotient m ν * reactionQuotient m ξ := by
   simp only [reactionQuotient, Pi.add_apply, Real.rpow_add (activity_pos m _),
     Finset.prod_mul_distrib]
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Gibbs change for a coupled reaction at fixed potentials, for a given extent. -/
+def coupledWork [ChemicalMixture M S] (m : M) (ν ξ : S → ℝ) (dn : Quantity (base .amount)) :
+    Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨reactionGibbs m (ν + ξ)⟩ : Quantity MolarEnergy) * dn)
+
+/-- Converting coupled work preserves the sum of the two contributions. -/
+@[chemlib_simp] theorem coupledWork_units [ChemicalMixture M S] (m : M) (ν ξ : S → ℝ)
+    (dn : Quantity (base .amount)) (u : UnitScale) :
+    toUnits u (coupledWork m ν ξ dn) =
+      (toUnits u (⟨reactionGibbs m ν⟩ : Quantity MolarEnergy) +
+        toUnits u (⟨reactionGibbs m ξ⟩ : Quantity MolarEnergy)) * toUnits u dn := by
+  rw [coupledWork, coupled_energy, toUnits_cast, toUnits_mul]
+  exact congrArg (· * toUnits u dn) (add_div _ _ _)
+
+/-- Opposite stoichiometries cancel even for nonzero extent. -/
+@[chemlib_simp] theorem coupledWork_reverse [ChemicalMixture M S] (m : M) (ν : S → ℝ)
+    (dn : Quantity (base .amount)) : coupledWork m ν (-ν) dn = 0 := by
+  unfold coupledWork
+  simp only [add_neg_cancel, reactionGibbs, Pi.zero_apply, zero_mul, Finset.sum_const_zero]
+  chemlib_units
 
 end Chemlib.Bridges

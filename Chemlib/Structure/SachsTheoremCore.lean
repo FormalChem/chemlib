@@ -441,7 +441,8 @@ theorem cycleCount_zero_iff_square (p : Perm V) : cycleCount (components p) = 0 
     have ht := h _ ⟨c, hc, rfl⟩
     simp [directions_card_of_cycle (mem_cycleFactorsFinset_iff.mp hc).1, ht] at hcard
 
-private abbrev MatePerm := {p : ↥(orientedFigures G) // p.val ^ 2 = 1}
+/-- Edge-supported involutions pairing each vertex with its unique mate. -/
+abbrev MatePerm := {p : ↥(orientedFigures G) // p.val ^ 2 = 1}
 
 private def mateSubgraph (p : MatePerm G) : G.Subgraph where
   verts := Set.univ
@@ -455,7 +456,8 @@ private def mateSubgraph (p : MatePerm G) : G.Subgraph where
 private theorem mateSubgraph_perfect (p : MatePerm G) : (mateSubgraph G p).IsPerfectMatching :=
   Subgraph.isPerfectMatching_iff.mpr fun x => ⟨p.val.val x, rfl, fun _ h => Eq.symm h⟩
 
-private def matesEquivMatchings : MatePerm G ≃ {M : G.Subgraph // M.IsPerfectMatching} := by
+/-- Partner involutions correspond bijectively to perfect matching subgraphs. -/
+@[no_expose] def matesEquivMatchings : MatePerm G ≃ {M : G.Subgraph // M.IsPerfectMatching} := by
   apply Equiv.ofBijective (fun p => ⟨mateSubgraph G p, mateSubgraph_perfect G p⟩)
   constructor
   · intro p q h

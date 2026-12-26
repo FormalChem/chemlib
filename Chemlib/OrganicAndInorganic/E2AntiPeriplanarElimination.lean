@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import Mathlib.Tactic.Linarith
@@ -293,5 +294,30 @@ noncomputable def overlapLowering (s p θ : ℝ)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [overlapLowering_value]
   chemlib_units
+
+open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
+
+/-- Exact splitting bounds the error of the squared-overlap approximation. -/
+theorem overlap_error (s p θ : ℝ) {g : ℝ} (hg : 0 < g) :
+    let v := orbitalOverlap (donor 0) (acceptor s p θ)
+    overlapStrength s p θ / g - FrontierOrbitalPerturbation.lowering g v =
+      FrontierOrbitalPerturbation.lowering g v ^ 2 / g :=
+  FrontierOrbitalPerturbation.perturbation_error hg _
+
+/-- For two activated elimination paths, a strictly more favorable overlap shift
+in the anti geometry increases the competing path's relative rate on heating. -/
+theorem anti_selectivity {A B : Type*} [ActivatedRateLaw A] [ActivatedRateLaw B]
+    (anti : A) (other : B) {s p g θ baseEnergy : ℝ}
+    (hs : 0 < s) (hp : 0 < p) (hg : 0 < g) (h : ¬ IsAnti θ)
+    (ha : barrier anti = baseEnergy + -(overlapStrength s p Real.pi) / g)
+    (hb : barrier other = baseEnergy + -(overlapStrength s p θ) / g) :
+    StrictMonoOn (selectivityRatio other anti) (Set.Ioi 0) := by
+  apply selectivityRatio_strictMonoOn_of_barrier_lt
+  rw [ha, hb]
+  exact add_lt_add_right (anti_energy_shift_strict hs hp hg h) _
+
+/-- The anti conformation adds the two amplitudes coherently. -/
+@[chemlib_simp] theorem anti_strength (s p : ℝ) : overlapStrength s p Real.pi = (s + p) ^ 2 := by
+  simp [overlapStrength, orbitalOverlap_rotation]
 
 end Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination

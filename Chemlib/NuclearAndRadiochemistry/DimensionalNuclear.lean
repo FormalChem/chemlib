@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
@@ -183,5 +185,40 @@ theorem opticalDepth_si (hμ : 0 < μ.value) (hx : 0 < x.value) :
 end
 
 end
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- First-order source with activity proportional to the surviving population. -/
+structure RadioactiveSource where
+  /-- Decay constant. -/
+  k : Quantity Frequency
+  /-- Positive decay constant. -/
+  hk : 0 < k.value
+
+/-- Scalar response in SI coordinates, with fixed material parameters. -/
+noncomputable instance : Chemlib.Foundations.LinearTransportLaw RadioactiveSource where
+  L m := m.k.value
+  J m x := (activity m.k ⟨x⟩).value
+  nonneg m := m.hk.le
+  linear _ _ := rfl
+
+/-- A depleted sample has no remaining activity. -/
+@[chemlib_simp] theorem RadioactiveSource.empty (m : RadioactiveSource) :
+    activity m.k 0 = 0 := Quantity.ext (flux_zero m)
+
+/-- Combining two samples of the same nuclide adds their activities. -/
+@[chemlib_simp] theorem RadioactiveSource.combine (m : RadioactiveSource)
+    (x y : Quantity Dimensionless) :
+    activity m.k (x + y) = activity m.k x + activity m.k y :=
+  Quantity.ext (flux_add m x.value y.value)
+
+/-- Integrating the initial activity over one mean lifetime recovers the population
+when the rate is held fixed at its initial value. -/
+theorem RadioactiveSource.population (m : RadioactiveSource) (n : Quantity Dimensionless) :
+    (Quantity.cast (by dim_eq) (activity m.k n * meanLifetime m.k) : Quantity Dimensionless) =
+      n := by
+  have hk := m.hk
+  unfold activity meanLifetime
+  chemlib_units
 
 end Chemlib.NuclearAndRadiochemistry.DimensionalNuclear

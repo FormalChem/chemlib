@@ -5,9 +5,25 @@
 \label{Chemlib.ComputationalChemistry.ComputationalStructureSynthesis}
 \lean{Chemlib.ComputationalChemistry.ComputationalStructureSynthesis}
 \leanok
-\uses{Chemlib.ComputationalChemistry.ConfigurationInteraction,Chemlib.ComputationalChemistry.ConformationalAveraging,Chemlib.ComputationalChemistry.CoupledClusterExponential,Chemlib.ComputationalChemistry.DistanceGeometryEmbedding,Chemlib.ComputationalChemistry.GraphCanonicalization,Chemlib.ComputationalChemistry.NudgedElasticBand,Chemlib.ComputationalChemistry.QMMMEnergyPartitioning,Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.Structure.CayleyPrufer,Chemlib.Structure.ConfigurationManifold,Chemlib.Structure.CoulsonFormula,Chemlib.Structure.MatchingPolynomialQuantity,Chemlib.Structure.MolecularCore,Chemlib.Structure.PolyaEnumeration,Chemlib.Structure.WienerIndex}
+\uses{Chemlib.ComputationalChemistry.ConfigurationInteraction,Chemlib.ComputationalChemistry.ConformationalAveraging,Chemlib.ComputationalChemistry.CoupledClusterExponential,Chemlib.ComputationalChemistry.DistanceGeometryEmbedding,Chemlib.ComputationalChemistry.EquivarianceD,Chemlib.ComputationalChemistry.GraphCanonicalization,Chemlib.ComputationalChemistry.NudgedElasticBand,Chemlib.ComputationalChemistry.QMMMEnergyPartitioning,Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.HamiltonianFamily,Chemlib.Structure.CayleyPrufer,Chemlib.Structure.ConfigurationManifold,Chemlib.Structure.CoulsonFormula,Chemlib.Structure.MatchingPolynomialQuantity,Chemlib.Structure.MolecularCore,Chemlib.Structure.PolyaEnumeration,Chemlib.Structure.WienerIndex}
 \proves{Chemlib.ComputationalChemistry.ComputationalStructureSynthesis.fixed_node_bound}
 \noindent\textit{Primary literature:} Foulkes, Mitas, Needs and Rajagopal, Rev. Mod. Phys. 73 (2001), 33-83. Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.\par
+
+\section{Coupled-cluster similarity over a field of characteristic zero}
+\label{Chemlib.ComputationalChemistry.CoupledClusterField}
+\lean{Chemlib.ComputationalChemistry.CoupledClusterField}
+\leanok
+\uses{Chemlib.ComputationalChemistry.CoupledClusterExponential,Chemlib.QuantumChemistry.Operators.HamiltonianClass}
+\proves{Chemlib.ComputationalChemistry.CoupledClusterField.bch_exact}
+\noindent\textit{Primary literature:} pending\par
+
+\section{Forces and coordinate-plane torques in arbitrary dimension}
+\label{Chemlib.ComputationalChemistry.EquivarianceD}
+\lean{Chemlib.ComputationalChemistry.EquivarianceD}
+\leanok
+\uses{Chemlib.ComputationalChemistry.Equivariance}
+\proves{Chemlib.ComputationalChemistry.EquivarianceD.sum_torqueD_eq_zero_of_SOd}
+\noindent\textit{Primary literature:} pending\par
 
 \section{Rigid-motion symmetries, O(3)-equivariant forces, zero net force and zero net torque}
 \label{Chemlib.ComputationalChemistry.Equivariance}
@@ -61,7 +77,7 @@
 \label{Chemlib.ComputationalChemistry.QMMMEnergyPartitioning}
 \lean{Chemlib.ComputationalChemistry.QMMMEnergyPartitioning}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.ComputationalChemistry.ConfigurationInteraction,Chemlib.ComputationalChemistry.CoupledClusterField,Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.ComputationalChemistry.QMMMEnergyPartitioning.subtractive_replaces_quantum_region}
 \noindent\textit{Primary literature:} H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.\par
 
@@ -69,7 +85,7 @@
 \label{Chemlib.ComputationalChemistry.ConfigurationInteraction}
 \lean{Chemlib.ComputationalChemistry.ConfigurationInteraction}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.VariationalPrinciple}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.ElectronicStructureCore,Chemlib.QuantumChemistry.HylleraasUndheimMacDonald,Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.VariationalPrinciple}
 \proves{Chemlib.ComputationalChemistry.ConfigurationInteraction.ci_variational_upper_bound}
 \noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1982), Ch. 4.\par
 

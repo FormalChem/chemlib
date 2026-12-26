@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+public import Chemlib.QuantumChemistry.ElectronicStructureCore
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
@@ -412,5 +414,31 @@ theorem ciEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
   exact QuantumHamiltonianSystem.rayleigh_lower_bound q v hv
 
 end
+
+end Chemlib.ComputationalChemistry.ConfigurationInteraction
+
+namespace Chemlib.ComputationalChemistry.ConfigurationInteraction
+
+open Chemlib.QuantumChemistry
+open HylleraasUndheimMacDonald ElectronicStructureCore
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+variable {I J : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+
+/-- Every projected Ritz energy lies above the full configuration interaction minimum. -/
+theorem ground_le_projected [Fintype J] [DecidableEq J] (P : TrialFrame ℂ I J)
+    {A : Matrix I I ℂ} (ha : A.IsHermitian) (k : Fin (Fintype.card J)) :
+    ground ha ≤ ritzEnergy P ha k := by
+  refine le_trans ?_ (exact_le_ritz P ha k)
+  exact (ground_isLeast_spectrum ha).2 (ordered_mem ha _)
+
+/-- A reference determinant realized in the CI basis bounds its correlation energy. -/
+theorem correlation_nonpos {n m : ℕ} (S : FiniteBasisSystem n m)
+    {A : Matrix I I ℂ} (ha : A.IsHermitian) (x : State I) (hx : x ≠ 0)
+    (a : Fin n) (r : Fin m) (h : energy A x = BrillouinTheorem.energy S.H a r 0) :
+    ground ha - (referenceQuantity S).value ≤ 0 := by
+  apply sub_nonpos.mpr
+  exact (ci_variational_upper_bound ha hx).trans_eq
+    (h.trans (congrArg Quantity.value (rotationReference S a r)))
 
 end Chemlib.ComputationalChemistry.ConfigurationInteraction
