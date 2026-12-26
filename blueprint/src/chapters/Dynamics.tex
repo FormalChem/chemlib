@@ -33,6 +33,21 @@
 \proves{Chemlib.Dynamics.TuringInstability.Model.continuous_iff}
 \noindent\textit{Primary literature:} Turing, The Chemical Basis of Morphogenesis (1952).\par
 
+\section{Sharp Neumann inequality for finite cosine expansions}
+\label{Chemlib.Dynamics.NeumannPoincare}
+\lean{Chemlib.Dynamics.NeumannPoincare}
+\leanok
+\proves{Chemlib.Dynamics.NeumannPoincare.wirtinger}
+\noindent\textit{Primary literature:} Chemlib/Dynamics/NeumannPoincare.lean\par
+
+\section{Forward Neumann reaction and diffusion}
+\label{Chemlib.Dynamics.NeumannPoincareRD}
+\lean{Chemlib.Dynamics.NeumannPoincareRD}
+\leanok
+\uses{Chemlib.Dynamics.NeumannPoincare,Chemlib.Dynamics.ReactionDiffusionPDE}
+\proves{Chemlib.Dynamics.NeumannPoincareRD.Data.tendsto_distance}
+\noindent\textit{Primary literature:} Chemlib/Dynamics/NeumannPoincareRD.lean\par
+
 \section{Forward trajectories and convergence}
 \label{Chemlib.Dynamics.Flow}
 \lean{Chemlib.Dynamics.Flow}

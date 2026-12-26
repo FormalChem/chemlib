@@ -3,13 +3,13 @@
 > 英文台账：[`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)
 
 <!-- generated:coverage:begin -->
-本台账记录 `FormalChem/chemlib` 全部 **386 条 proved 目录条目**（7,900 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
+本台账记录 `FormalChem/chemlib` 全部 **401 条 proved 目录条目**（8,123 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
 
 ## 覆盖摘要
 
-- **已审目录条目**：**386 / 386（100%）**——**274** 条 `verified_faithful`、**112** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**401 / 401（100%）**——**278** 条 `verified_faithful`、**123** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**7,912**（7,900 条目录定理 + 12 条共享基础前提声明）
+- **已审声明总数**：**8,135**（8,123 条目录定理 + 12 条共享基础前提声明）
 <!-- generated:coverage:end -->
 
 ## 历史归档
@@ -41,3 +41,20 @@
 R1 共提出 1 项 `needs_revision`（`CORE-QUANT-15` 中 `transitionPower` 文档未写明带符号能量差与跃迁方向假设）与 7 项 P2 文档范围澄清、2 处行宽换行；修订仅涉及文档字符串与换行，不改变任何定理陈述或证明。两位审计员在 R2/R3 复核八个修订模块后均给出 `verified_faithful`。
 
 全部 **386** 条目录条目在 `958ffbd5c9c00b26c292a41d0bd400ac43404430` 处均为最新：**274** 条 `verified_faithful`、**112** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`。其中 43 条新增条目为 14/29，239 条增量修改条目为 187/52，61 条受监视闭包刷新条目为 36/25（模块文件与登记声明与上次审计版本逐字节一致，仅因上游增量导入扩大了受监视闭包，沿用原双盲结论与 caveats），43 条原样保留条目为 37/6。台账覆盖 **7,900** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **7,912** 条已审声明）。
+
+## v0.29.0 双盲语义审计（2026-12-26）
+
+代码锚点：`37177d2948d268a13d1828de9b4d11bafa83c4d7`（2026-12-26）。
+
+| 范围 | 条目数 | 独立审计员 |
+|---|---:|---|
+| v0.29.0 新增模块 | 15 | `claude_opus_5_6` 与 `kimi_k3_1_pro` |
+| 修改的既有 synthesis 条目与 `CORE-META-10` | 10 | `claude_opus_5_6` 与 `kimi_k3_1_pro` |
+| `ChemTacticsCore` 目标守卫变更后复审的未改动模块 | 325 | `claude_sonnet_5_6` 与 `minimax_m4` |
+| 原样保留的既有审计条目 | 51 | 沿用原双盲结论 |
+
+Track A 的 25 个条目（15 个新增模块与 10 个既有条目）均对照完整源码差异、公理剖面与量纲语义独立复核；`claude_opus_5_6` 与 `kimi_k3_1_pro` 对全部 25 个条目均给出 `acceptable`，无 P0/P1 问题，亦无 `needs_revision` 结论。Track B 的 325 个条目的模块文件与登记声明与上次审计版本逐字节一致，唯一变更的受监视文件为 `Chemlib/Meta/ChemTacticsCore.lean`：其 `chemlib_units` 目标守卫被收紧，而全部 258 处既有 `chemlib_units` 调用保持不变；`claude_sonnet_5_6` 与 `minimax_m4` 对全部 325 个条目均给出 `acceptable`，无 P0/P1 问题，亦无 `needs_revision` 结论。每对审计员均来自两个不同的模型族，且与作者模型族（`google`、`openai`）不相交。
+
+合并规则从保守：仅当两位独立审计员均给出 `verified_faithful`，且对 `main` 上已存在的条目其原 `main` 结论不是 `verified_with_caveats` 时，才记为 `verified_faithful`；其余条目均记为 `verified_with_caveats`，caveats 取两位审计员科学/范围 caveats 的去重并集并保留 `main` 原有 caveats。Track A 中有 3 个条目出现审计员分歧（`CORE-DYN-05`、`CORE-KIN-20`、`CORE-STATMECH-11`），均记为 `verified_with_caveats`。
+
+全部 **401** 条目录条目在 `37177d2948d268a13d1828de9b4d11bafa83c4d7` 处均为最新：**278** 条 `verified_faithful`、**123** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`。其中 15 条新增条目为 4/11，10 条修改的既有条目为 1/9，325 条未改动复审条目为 232/93，51 条原样保留条目为 41/10。台账覆盖 **8,123** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **8,135** 条已审声明）。

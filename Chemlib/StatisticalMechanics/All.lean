@@ -25,6 +25,8 @@ public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Chemlib.StatisticalMechanics.IsingChain
+public import Chemlib.StatisticalMechanics.IsingPeierlsContours
+public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
 public import Chemlib.StatisticalMechanics.IsingPhaseTransition
 public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetization

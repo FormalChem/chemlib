@@ -1,5 +1,5 @@
 name = "chemlib"
-version = "0.28.0"
+version = "0.29.0"
 description = "Strictly audited, machine-checked core library of chemistry in Lean 4."
 keywords = ["chemistry", "thermodynamics", "kinetics", "quantum-chemistry",
   "electrochemistry", "mathlib", "formal-verification"]

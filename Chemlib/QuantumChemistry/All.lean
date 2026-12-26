@@ -24,7 +24,9 @@ public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
+public import Chemlib.QuantumChemistry.Operators.QuantumModelInstances
 public import Chemlib.QuantumChemistry.Operators.Rayleigh
+public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
 public import Chemlib.QuantumChemistry.Operators.SpectralBridge
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Chemlib.QuantumChemistry.Operators.Unbounded

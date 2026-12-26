@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Bridges.DomainMixtureInstances
 public import Chemlib.AnalyticalChemistry.Chromatography
 public import Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 public import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
@@ -106,6 +107,25 @@ theorem threshold_pos (s : Quantity Dimensionless) (hs : 0 < s.value)
     (a b : ℝ) (hb : 0 < b) : 0 < limitAt (fun c => a + b * c) s.value 3 := by
   rw [detectionLimit_eq (b := a) (fun _ => rfl) hb hs]
   chemlib_pos
+
+section
+
+open Chemlib.Foundations ChemicalMixture Chemlib.Bridges Chemlib.Thermodynamics
+variable {M S : Type*} [Fintype S] [ChemicalMixture M S]
+
+/-- Logarithmic activity contrasts add across a reference species. -/
+theorem referenceContrast (m : M) (i j k : S) :
+    Real.log (activity m i / activity m j) + Real.log (activity m j / activity m k) =
+      Real.log (activity m i / activity m k) := by
+  simp only [log_activity_ratio]
+  ring
+
+/-- The sign of a logarithmic contrast detects enrichment. -/
+theorem logEnrichment (m : M) (i j : S) :
+    0 < Real.log (activity m i / activity m j) ↔ activity m j < activity m i := by
+  rw [log_activity_ratio, sub_pos, Real.log_lt_log_iff (activity_pos m j) (activity_pos m i)]
+
+end
 
 set_option linter.hashCommand false in
 #lint only docBlame

@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Thermodynamics.EOSPhaseInstances
+public import Chemlib.Thermodynamics.SolutionMixtureInstances
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.ChemTacticsCore
@@ -92,6 +94,29 @@ theorem electricalAffinityPower {k : ℕ} (θ : ThermalState) (f : FaradayConsta
   rw [reducedElectricalPower_value, electricalPower,
     div_mul_cancel₀ _ (mul_pos θ.R_pos θ.T_pos).ne']
   simp only [DeDonderAffinity.chemicalPower_value]
+
+section
+
+variable {P : Type*} [ChemicalMixture P S] [ThermodynamicPhase P S]
+
+/-- A pressure threshold can be tested using free energies alone. -/
+theorem pressureThreshold (p : P) (b : ℝ) :
+    b < (pressure p).P ↔ b * molarVolume p < molarGibbs p - molarHelmholtz p := by
+  rw [pressure_of_free_energies, lt_div_iff₀ (volume_pos p)]
+
+/-- Entropy is positive exactly when the Gibbs energy lies below enthalpy. -/
+theorem entropyCriterion (p : P) :
+    0 < molarEntropy p ↔ molarGibbs p < molarEnthalpy p := by
+  rw [entropy_of_gibbs, lt_div_iff₀ (temperature p).T_pos, zero_mul, sub_pos]
+
+open ChemicalMixture
+
+/-- A downhill forward reaction is uphill in reverse. -/
+theorem reverseUphill (p : M) (ν : S → ℝ) :
+    0 < reactionGibbs p (-ν) ↔ reactionGibbs p ν < 0 := by
+  rw [reverse_reaction_energy, neg_pos]
+
+end
 
 set_option linter.hashCommand false in
 #lint only docBlame

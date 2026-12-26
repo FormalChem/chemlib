@@ -101,9 +101,25 @@
 \label{Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis}
 \lean{Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis}
 \leanok
-\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.CaratheodoryIntegrability,Chemlib.Thermodynamics.DeDonderAffinity,Chemlib.Thermodynamics.FirstLawCycle,Chemlib.Thermodynamics.LeChatelierBraun,Chemlib.Thermodynamics.LiebYngvason,Chemlib.Thermodynamics.NonidealOpenThermodynamics,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.PhaseInstances,Chemlib.Thermodynamics.ThirdLawNernst,Chemlib.Thermodynamics.VanDerWaalsCounterexample}
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.CaratheodoryIntegrability,Chemlib.Thermodynamics.DeDonderAffinity,Chemlib.Thermodynamics.EOSPhaseInstances,Chemlib.Thermodynamics.FirstLawCycle,Chemlib.Thermodynamics.LeChatelierBraun,Chemlib.Thermodynamics.LiebYngvason,Chemlib.Thermodynamics.NonidealOpenThermodynamics,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.PhaseInstances,Chemlib.Thermodynamics.SolutionMixtureInstances,Chemlib.Thermodynamics.ThirdLawNernst,Chemlib.Thermodynamics.VanDerWaalsCounterexample}
 \proves{Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis.cycleWorkComparison}
 \noindent\textit{Primary literature:} Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed., Chs. 1–2. Lieb and Yngvason, The physics and mathematics of the second law of thermodynamics.\par
+
+\section{Single-component phases on stable equation-of-state branches}
+\label{Chemlib.Thermodynamics.EOSPhaseInstances}
+\lean{Chemlib.Thermodynamics.EOSPhaseInstances}
+\leanok
+\uses{Chemlib.Thermodynamics.ClapeyronEquation,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.PhaseClass}
+\proves{Chemlib.Thermodynamics.VanDerWaalsStablePhase.kappa_pos}
+\noindent\textit{Primary literature:} Chemlib/Thermodynamics/EOSPhaseInstances.lean\par
+
+\section{Mixtures in solution, reservoirs and gases}
+\label{Chemlib.Thermodynamics.SolutionMixtureInstances}
+\lean{Chemlib.Thermodynamics.SolutionMixtureInstances}
+\leanok
+\uses{Chemlib.Foundations.ChemicalSystemInstances,Chemlib.Thermodynamics.ActivityCoefficients,Chemlib.Thermodynamics.OpenThermodynamics}
+\proves{Chemlib.Thermodynamics.IdealGasMixState.dalton}
+\noindent\textit{Primary literature:} Chemlib/Thermodynamics/SolutionMixtureInstances.lean\par
 
 \section{Open-system thermodynamics}
 \label{Chemlib.Thermodynamics.OpenThermodynamics}

@@ -171,6 +171,7 @@ def measure():
         raise ValueError("no Premises structures found")
     premises = re.compile(r"\b(?:" + "|".join(map(re.escape, structures)) + r")\b")
     metrics = {
+        "non_unit_mixture_instances": 0,
         "non_barrel_modules": len(sources), "files_over_800": len(long_files),
         "over_800": long_files, "bare_mathlib_tactic": 0,
         "premises_structures": structures, "import_premises": 0,
@@ -230,6 +231,10 @@ def measure():
                 match = re.match(r"(?:[\w']+\.)*(\w+)\b", result)
                 if match and match[1] in FAMILY:
                     instances[match[1]].append(module)
+                    # A pure phase uses Unit as its sole species.
+                    if match[1] == "ChemicalMixture" and not re.search(
+                            r"\bUnit\s*(?::=|where\b|$)", result):
+                        metrics["non_unit_mixture_instances"] += 1
             if public and kind in ("theorem", "lemma"):
                 theorem_sig = sig[len(text.split()[0]):]
                 has_quantity_theorem |= bool(QUANTITY.search(theorem_sig))
@@ -364,10 +369,33 @@ def failures(metrics, v028=False):
             yield f"{key} >= {limit} (actual {metrics[key]})"
 
 
+def failures_v029(metrics):
+    yield from failures(metrics, v028=True)
+    counts = {name: values["instance_count"] for name, values in metrics["classes"].items()}
+    for name, minimum in {
+        "ThermodynamicPhase": 12, "ChemicalMixture": 12,
+        "QuantumHamiltonianSystem": 10, "ReactionNetworkSystem": 10,
+    }.items():
+        if counts[name] < minimum:
+            yield f"{name} instances >= {minimum} (actual {counts[name]})"
+    mixtures = metrics["non_unit_mixture_instances"]
+    if mixtures < 12:
+        yield f"non-Unit ChemicalMixture instances >= 12 (actual {mixtures})"
+    total = sum(counts.values())
+    if total < 130:
+        yield f"core instances >= 130 (actual {total})"
+    for key, minimum in (("strict_typeclass_modules", 168), ("total_generic_theorems", 430)):
+        if metrics[key] < minimum:
+            yield f"{key} >= {minimum} (actual {metrics[key]})"
+    if metrics["island_count"] > 25:
+        yield f"island_count <= 25 (actual {metrics['island_count']})"
+
+
 def markdown(metrics):
     print("# Chemlib architecture\n")
     print("| Metric | Count |\n|---|---:|")
     labels = {
+        "non_unit_mixture_instances": "ChemicalMixture instances with non-Unit species",
         "non_barrel_modules": "Non-barrel modules",
         "strict_typeclass_modules": "Modules defining or using core class APIs",
         "foundations_modules": "Foundations modules",
@@ -424,15 +452,18 @@ def main():
     parser.add_argument("--json", action="store_true", help="print machine-readable counts")
     parser.add_argument("--check-v023", action="store_true", help="enforce v0.2.3 thresholds")
     parser.add_argument("--check-v028", action="store_true", help="enforce v0.28 thresholds")
+    parser.add_argument("--check-v029", action="store_true", help="enforce v0.29 thresholds")
     args = parser.parse_args()
     metrics = measure()
     if args.json:
         print(json.dumps(metrics, indent=2, sort_keys=True))
     else:
         markdown(metrics)
-    if args.check_v023 or args.check_v028:
+    if args.check_v023 or args.check_v028 or args.check_v029:
         failed = list(failures(metrics)) if args.check_v023 else []
-        if args.check_v028:
+        if args.check_v029:
+            failed.extend(failures_v029(metrics))
+        elif args.check_v028:
             failed.extend(failures(metrics, v028=True))
         for failure in failed:
             print(f"Failed: {failure}", file=sys.stderr)

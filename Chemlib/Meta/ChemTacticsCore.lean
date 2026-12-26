@@ -140,27 +140,51 @@ elab (name := chemlibPos) "chemlib_pos" : tactic => do
     unless ← tryTactic (withoutRecover (evalTactic retry)) do
       throwTacticEx `chemlib_pos (← getMainGoal) err.toMessageData
 
-/-- Prove a dimension identity or an equality of quantities or readings. First preserve
-coherent conversion rules, then expand residual readings and clear provably nonzero factors. -/
-syntax (name := chemlibUnits) "chemlib_units" : tactic
+/-- Real-valued readings and scale factors can occur on either side, under arithmetic. -/
+private meta def containsReading (e : Expr) : Bool :=
+  -- Match only fully applied coordinate, conversion, base scale and dimension scale constants.
+  (e.find? fun t =>
+    t.isAppOfArity ``Quantity.value 2 ||
+    t.isAppOfArity ``Chemlib.Foundations.UnitSystems.toUnits 3 ||
+    t.isAppOfArity ``UnitScale.scale 2 || t.isAppOfArity ``dimScale 2).isSome
 
-macro_rules
-  | `(tactic| chemlib_units) =>
-    `(tactic| first
-      | solve | dim_eq
-      | ((try simp (disch := chemlib_pos) only [chemlib_simp, Quantity.ext_iff]) <;>
-          (try simp only [Chemlib.Foundations.UnitSystems.toUnits, ofUnits, chemlib_simp]) <;>
-          first | ring1 | (field_simp (disch := first | assumption | chemlib_pos) <;> ring1))
-      | fail "chemlib_units: check dimensions, scalar equality and nonzero denominators")
+/-- Check the original equality before simplification can erase its unit information. -/
+private meta def isUnitEquality (target : Expr) : MetaM Bool := do
+  let some (α, lhs, rhs) := target.consumeMData.eq? | return false
+  let α ← whnfR α
+  if α.isAppOf ``Quantity || α.isConstOf ``BaseDimension then return true
+  if α.isConstOf ``Real then return containsReading lhs || containsReading rhs
+  return ← withReducible (isDefEq α (mkConst ``Dimension))
+
+/-- Shared solver: after chemistry simplification the residual equality may be purely scalar. -/
+private meta def unitSolver : TacticM (TSyntax `tactic) :=
+  `(tactic| first
+    | solve | dim_eq
+    | ((try simp (disch := chemlib_pos) only [chemlib_simp, Quantity.ext_iff]) <;>
+        (try simp only [Chemlib.Foundations.UnitSystems.toUnits, ofUnits, chemlib_simp]) <;>
+        first | ring1 | (field_simp (disch := first | assumption | chemlib_pos) <;> ring1))
+    | fail "check dimensions, scalar equality and nonzero denominators")
+
+/-- Prove a dimension identity or an equality of quantities or readings. First preserve
+coherent conversion rules, then expand residual readings and clear provably nonzero factors.
+Reject non-equalities (including `≠`) and scalar equalities without a reading or scale factor. -/
+elab (name := chemlibUnits) "chemlib_units" : tactic => withMainContext do
+  let goal ← getMainGoal
+  unless ← isUnitEquality (← getMainTarget) do
+    throwTacticEx `chemlib_units goal
+      m!"expected an equality of dimensions, quantities, readings or scales"
+  unless ← tryTactic (withoutRecover (evalTactic (← unitSolver))) do
+    throwTacticEx `chemlib_units goal m!"check dimensions, scalar equality and nonzero denominators"
 
 /-- Simplify the target using ordinary and chemistry simp rules, proving their sign
 conditions with `chemlib_pos`, then close remaining signs or algebraic identities. -/
-syntax (name := chemlibSimpAll) "chemlib_simp_all" : tactic
-
-macro_rules
-  | `(tactic| chemlib_simp_all) =>
-    `(tactic| (
-      (try simp (disch := chemlib_pos) [chemlib_simp]) <;>
-        first | chemlib_pos | chemlib_units | ring1))
+elab (name := chemlibSimpAll) "chemlib_simp_all" : tactic => do
+  let solver ← unitSolver
+  let simpAll ← `(tactic| (
+    (try simp (disch := chemlib_pos) [chemlib_simp]) <;>
+      first | chemlib_pos | $solver:tactic))
+  unless ← tryTactic (withoutRecover (evalTactic simpAll)) do
+    throwTacticEx `chemlib_simp_all (← getMainGoal)
+      m!"check sign hypotheses, dimensions, scalar equality and nonzero denominators"
 
 end Chemlib.Meta.ChemTactics

@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Dynamics.NeumannPoincare
+public import Chemlib.Dynamics.NeumannPoincareRD
 public import Chemlib.PolymerAndSoftMatter.FloryExponent
 public import Chemlib.PolymerAndSoftMatter.OsmoticVirial
 public import Chemlib.PolymerAndSoftMatter.RadiusOfGyration
@@ -78,5 +80,40 @@ theorem rouse_response {M : Type*} [LinearTransportLaw M] (a : M) {N : ℕ}
     J a ((∑ i : Fin N, ∑ j : Fin N, if i = j then 2 * kBT * dt / friction else 0) /
       (N : ℝ) ^ 2) = dt * J a (2 * (kBT / (N * friction))) := by
   rw [RouseDynamics.center_of_mass_diffusion hN, mul_comm _ dt, flux_smul]
+
+section
+
+open Chemlib.Dynamics.NeumannPoincare Chemlib.Dynamics.NeumannPoincareRD
+open MeasureTheory Filter
+open scoped Topology
+
+/-- The first spatial mode leaves the time-dependent baseline unchanged on averaging. -/
+theorem profileMean {L : ℝ} (p : Data L) (i : Fin 2) (t : ℝ) :
+    (∫ x, p.profile i t x ∂law L) = p.base i t :=
+  (first_mode p.length (p.base i t) (p.amp i t)).1
+
+attribute [local instance] Data.segmentSpace
+
+/-- A linear response to the deviation from equilibrium tends to zero. -/
+theorem responseLimit {l : ℝ} (p : Data l) {M : Type*} [LinearTransportLaw M] (m : M) :
+    Tendsto (fun t => J m (p.flow.distance p.m t)) atTop (𝓝 0) := by
+  simp only [linear]
+  simpa only [mul_zero] using p.tendsto_distance.const_mul (L m)
+
+/-- A passive response inherits the exponential upper bound on the driving drop. -/
+theorem responseDecay {l : ℝ} (p : Data l) {M : Type*} [LinearTransportLaw M] (m : M)
+    (t : ℝ) (ht : 0 ≤ t) :
+    J m (p.flow.distance p.m t) ≤ J m (p.flow.distance p.m 0) *
+      Real.exp (-min (p.D * (Real.pi / l) ^ 2) (p.kf + p.kb) * t) := by
+  have h := flux_mono m (p.convergence t ht)
+  simpa only [linear, mul_assoc] using h
+
+/-- Heterogeneity persists at every finite time even as the distance tends to zero. -/
+theorem persistentContrast {L : ℝ} (p : Data L) :
+    (∀ t, p.flow.c 0 t ⟨0, le_rfl, p.length.le⟩ ≠ p.flow.c 0 t ⟨L, p.length.le, le_rfl⟩) ∧
+      Tendsto (p.flow.distance p.m) atTop (𝓝 0) :=
+  ⟨p.heterogeneous, p.tendsto_distance⟩
+
+end
 
 end Chemlib.PolymerAndSoftMatter.SoftMatterTransportSynthesis

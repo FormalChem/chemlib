@@ -6,8 +6,10 @@ Authors: FormalChem Contributors
 module
 
 public import ChemlibTest.Automation
+public import ChemlibTest.ChemTactics
 public import ChemlibTest.Typeclasses
 public import ChemlibTest.UnitsAndPremises
 public import ChemlibTest.V26NewAPIs
 public import ChemlibTest.V27NewAPIs
 public import ChemlibTest.V28NewAPIs
+public import ChemlibTest.V29NewAPIs
