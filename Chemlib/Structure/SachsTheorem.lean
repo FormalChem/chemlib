@@ -449,3 +449,19 @@ def huckelStabilization {X : Type*} [Fintype X] [DecidableEq X]
 end
 
 end Chemlib.Structure.SachsTheorem
+
+namespace Chemlib.Structure.SachsTheorem
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
+
+/-- The second subleading Sachs coefficient counts bonds with negative sign. -/
+theorem structure_bond_coeff (hn : 2 ≤ Fintype.card V) :
+    (sachsPolynomial (graph m)).coeff (Fintype.card V - 2) =
+      -((graph m).edgeFinset.card : ℝ) := by
+  rw [structure_sachs, coeff_sub_two_eq_neg_card_edges _ hn]
+
+end Chemlib.Structure.SachsTheorem

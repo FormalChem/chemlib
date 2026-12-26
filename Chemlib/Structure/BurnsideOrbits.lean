@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.StructureClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Data.Fintype.Card
@@ -312,5 +313,23 @@ def sampleMass (H : Type*) [Group H] (Y : Type*) [MulAction H Y] [Fintype Y]
   rw [sampleMass_value, Quantity.smul_value]
 
 end
+
+end Chemlib.Structure.BurnsideOrbits
+
+namespace Chemlib.Structure.BurnsideOrbits
+
+open MolecularStructureSystem
+
+/-- Counting the fixed sites of a molecular symmetry never exceeds the site count. -/
+theorem fixedSites_le {M V Γ : Type*} [sys : MolecularStructureSystem M V Γ]
+    (m : M) (g : Γ) :
+    letI := sys.groupSym
+    letI := sys.fintypeSite
+    letI := action m
+    fixedPointCount Γ V g ≤ Fintype.card V := by
+  let := sys.groupSym
+  let := sys.fintypeSite
+  let := action m
+  exact fixedPointCount_le_card g
 
 end Chemlib.Structure.BurnsideOrbits

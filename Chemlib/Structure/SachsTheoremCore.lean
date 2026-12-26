@@ -667,3 +667,18 @@ def matchingBinding {Z : Type*} [Fintype Z] [DecidableEq Z]
 end
 
 end Chemlib.Structure.SachsTheorem
+
+namespace Chemlib.Structure.SachsTheorem
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
+
+/-- The Sachs expansion of a molecular graph recovers its characteristic polynomial. -/
+theorem structure_sachs :
+    sachsPolynomial (graph m) = charPoly (graph m) :=
+  sachsPolynomial_eq_charPoly (graph m)
+
+end Chemlib.Structure.SachsTheorem

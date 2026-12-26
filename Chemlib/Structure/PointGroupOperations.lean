@@ -5,6 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.MolecularCore
+public import Chemlib.Structure.PolyaEnumeration
 public import Mathlib.RepresentationTheory.Basic
 public import Chemlib.Foundations.Units
 public import Chemlib.Meta.DimEq
@@ -423,5 +425,36 @@ theorem squaredSeparation_invariant (G : Subgroup O3) (Q : G)
   have h : cartesianAction G Q x - cartesianAction G Q y = cartesianAction G Q (x - y) :=
     (mulVec_sub Q.val.val x y).symm
   rw [squaredSeparation, h, cartesianAction_dot, squaredSeparation]
+
+end Chemlib.Structure.PointGroupOperations
+
+namespace Chemlib.Structure.PointGroupOperations
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+open Chemlib.Foundations.Units
+
+/-- A geometric realization of a site action preserves pair separations. -/
+theorem site_separation (g : Γ) (G : Subgroup O3) (Q : G) (x : V → Vec3)
+    (hx : ∀ v, x (perm m g v) = cartesianAction G Q (x v))
+    (u v : V) (unit : Quantity (base .length)) :
+    squaredSeparation unit (x (perm m g u)) (x (perm m g v)) =
+      squaredSeparation unit (x u) (x v) := by
+  rw [hx, hx, squaredSeparation_invariant]
+
+/-- An odd symmetry preserving all four ligand labels witnesses achirality. -/
+theorem achiral_of_site_symmetry {A H L : Type*} [MolecularStructureSystem A (Fin 4) H]
+    (a : A) (g : H) (label : Fin 4 → L) (hs : Equiv.Perm.sign (perm a g) = -1)
+    (hl : ∀ i, label (perm a g i) = label i) : MolecularCore.AchiralLabels label := by
+  unfold MolecularCore.AchiralLabels
+  exact ⟨perm a g, hs, hl, TetrahedralChirality.odd_symmetry a g hs⟩
+
+open scoped Classical in
+/-- Cycle decomposition yields the dimension of the full Cartesian coordinate space. -/
+theorem cartesian_cycle_count [Fintype V] (g : Γ) :
+    ∑ q, 3 * PolyaEnumeration.cycleLength (perm m g) q = 3 * Fintype.card V := by
+  rw [← Finset.mul_sum, PolyaEnumeration.site_cycle_sum]
 
 end Chemlib.Structure.PointGroupOperations

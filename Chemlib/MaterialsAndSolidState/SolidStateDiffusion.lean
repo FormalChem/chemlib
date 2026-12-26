@@ -363,3 +363,47 @@ def slabCurrent {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
 end
 
 end Chemlib.MaterialsAndSolidState.SolidStateDiffusion
+
+namespace Chemlib.MaterialsAndSolidState.SolidStateDiffusion
+
+open Chemlib.Foundations
+
+/-- A local isotropic medium at a point where the conservation assumptions hold. -/
+structure LocalMedium (n : ℕ) where
+  /-- Spatial diffusivity. -/
+  D : Space n → ℝ
+  /-- Concentration history. -/
+  c : Concentration (Space n)
+  /-- Observation time. -/
+  t : ℝ
+  /-- Observation point. -/
+  x : Space n
+  /-- Local conservation and regularity. -/
+  laws : ModelAssumptions D c t x
+  /-- Diffusion is passive. -/
+  passive : 0 ≤ D x
+
+/-- Response to the negative concentration gradient at the observation point. -/
+noncomputable instance localTransport {n : ℕ} : LinearTransportLaw (LocalMedium n) where
+  L m := m.D m.x
+  J m d := m.D m.x * d
+  nonneg m := m.passive
+  linear _ _ := rfl
+
+/-- Each Cartesian component is the linear response to the downhill gradient. -/
+theorem flux_response {n : ℕ} (m : LocalMedium n) (i : Fin n) :
+    flux m.D (m.c m.t) m.x i =
+      LinearTransportLaw.J m (-gradient (m.c m.t) m.x i) := by
+  rw [LinearTransportLaw.linear, mul_neg]
+  rfl
+
+/-- The local balance separates the diffusivity-gradient correction from the
+linear response to the concentration Laplacian. -/
+theorem local_balance {n : ℕ} (m : LocalMedium n) :
+    deriv (fun s => m.c s m.x) m.t =
+      (∑ i, gradient m.D m.x i * gradient (m.c m.t) m.x i) +
+        LinearTransportLaw.J m (laplacian (m.c m.t) m.x) := by
+  rw [LinearTransportLaw.linear]
+  exact modelAssumptions_bridge m.laws
+
+end Chemlib.MaterialsAndSolidState.SolidStateDiffusion

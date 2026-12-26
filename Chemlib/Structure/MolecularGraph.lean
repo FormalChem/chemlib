@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.StructureClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
@@ -202,5 +203,18 @@ def hydrogenMass {X : Type*} [Fintype X] (g : SimpleGraph X)
   rw [hydrogenMass_value, Quantity.smul_value]
 
 end
+
+end Chemlib.Structure.MolecularGraph
+
+namespace Chemlib.Structure.MolecularGraph
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+/-- Orbit-equivalent carbon sites have equal residual valence. -/
+theorem residualValence_orbit {u v : V} (h : v ∈ orbit m u) :
+    4 - (degree m v : ℤ) = 4 - (degree m u : ℤ) := by
+  rw [degree_eq_of_mem_orbit m h]
 
 end Chemlib.Structure.MolecularGraph

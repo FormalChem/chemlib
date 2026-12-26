@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.StructureClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
@@ -148,5 +149,19 @@ def torsionalEnergy (n : ℕ) (φ : ℝ)
   rw [torsionalEnergy_value, Quantity.smul_value]
 
 end
+
+end Chemlib.Structure.ConfigurationManifold
+
+namespace Chemlib.Structure.ConfigurationManifold
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+/-- A torsion barrier parameterized by coordination is constant on a site orbit. -/
+theorem torsion_orbit {u v : V} (h : v ∈ orbit m u) (barrier angle : ℝ) :
+    (torsion barrier (degree m v)).energy angle =
+      (torsion barrier (degree m u)).energy angle := by
+  rw [degree_eq_of_mem_orbit m h]
 
 end Chemlib.Structure.ConfigurationManifold

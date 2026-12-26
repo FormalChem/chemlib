@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
@@ -287,5 +288,27 @@ def freeElectronEnergy (a : Quantity (Energy + Area)) (k : Quantity (-base .leng
   simp only [freeElectronEnergy, toUnits_cast, toUnits_mul]
 
 end
+
+end Chemlib.MaterialsAndSolidState.SommerfeldGas
+
+namespace Chemlib.MaterialsAndSolidState.SommerfeldGas
+
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- Cold pressure from the derivative of the fixed-particle ground energy. -/
+noncomputable instance coldGas : EquationOfState ModelAssumptions where
+  minVolume _ := 0
+  minVolume_nonneg _ := le_rfl
+  gasConstant m := m.volume * m.density * m.kB
+  gasConstant_pos m := mul_pos (mul_pos m.volume_pos m.density_pos) m.kB_pos
+  pressure m _ v := -deriv (groundEnergyAtVolume m) v
+
+/-- The cold pressure is two fifths of the Fermi energy times number density. -/
+theorem cold_pressure (m : ModelAssumptions) :
+    EquationOfState.pressure m 0 m.volume = 2 / 5 * m.density * fermiEnergy m := by
+  change -deriv (groundEnergyAtVolume m) m.volume = _
+  rw [degeneracyPressure, (div_eq_iff (mul_pos m.volume_pos m.density_pos).ne').mp
+    (meanEnergy_zero m)]
+  field_simp [m.volume_pos.ne']
 
 end Chemlib.MaterialsAndSolidState.SommerfeldGas

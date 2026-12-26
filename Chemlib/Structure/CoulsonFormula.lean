@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.AutomorphismActions
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.SachsTheorem
 public import Mathlib.RingTheory.Polynomial.Vieta
@@ -606,5 +607,32 @@ def orbitalBinding (lam : ℝ)
   rw [orbitalBinding_value, Quantity.smul_value]
 
 end
+
+end Chemlib.Structure.CoulsonFormula
+
+namespace Chemlib.Structure.CoulsonFormula
+
+open AutomorphismActions MolecularStructureSystem
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+
+/-- The Hückel system carries the full symmetry action of its bond graph. -/
+noncomputable instance orbitalStructure :
+    MolecularStructureSystem (ModelAssumptions G) V (graphAut G) where
+  fintypeSite := inferInstance
+  decEqSite := inferInstance
+  groupSym := inferInstance
+  action _ := inferInstance
+  adjacency _ := G.Adj
+  decAdj _ := inferInstance
+  adj_symm _ := fun _ _ h => h.symm
+  adj_irrefl _ := G.loopless.irrefl
+  adj_equivariant _ g := g.property
+
+/-- Equivalent sites have equal incident energy at the model's hopping scale. -/
+theorem hopping_orbit (a : ModelAssumptions G) {u v : V}
+    (h : v ∈ MolecularStructureSystem.orbit a u) :
+    incidentEnergy a v ⟨a.hopping⟩ = incidentEnergy a u ⟨a.hopping⟩ :=
+  incidentEnergy_orbit a h _
 
 end Chemlib.Structure.CoulsonFormula

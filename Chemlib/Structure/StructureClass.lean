@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Foundations.DimensionalChemistry
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.GroupTheory.GroupAction.Quotient
 
@@ -165,6 +166,18 @@ theorem even_odd_degree_count :
   let : DecidableRel (graph m).Adj := decAdj m
   simp_rw [degree_eq_graph_degree m]
   exact (graph m).even_card_odd_degree_vertices
+
+open Chemlib.Foundations.Units
+
+/-- Energy assigned to the bonds incident on a site at uniform energy per bond. -/
+def incidentEnergy (u : Site) (bond : Quantity Energy) : Quantity Energy :=
+  (degree m u : ℝ) • bond
+
+/-- Symmetry-equivalent sites have equal incident bond energies. -/
+theorem incidentEnergy_orbit {u v : Site} (hv : v ∈ orbit m u) (bond : Quantity Energy) :
+    incidentEnergy m v bond = incidentEnergy m u bond := by
+  unfold incidentEnergy
+  rw [degree_eq_of_mem_orbit m hv]
 
 end MolecularStructureSystem
 

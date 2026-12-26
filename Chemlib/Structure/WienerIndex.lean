@@ -1,5 +1,7 @@
 module
 
+public import Chemlib.Structure.StructureClass
+public import Chemlib.Structure.CayleyPrufer
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Star
@@ -476,5 +478,22 @@ def totalPathLength {X : Type*} [Fintype X] (g : SimpleGraph X)
   rw [totalPathLength_value, Quantity.smul_value]
 
 end
+
+end Chemlib.Structure.WienerIndex
+
+namespace Chemlib.Structure.WienerIndex
+
+open MolecularStructureSystem
+
+/-- The total graph distance dominates the edge count read from the Prüfer word. -/
+theorem treeLength_lower {M Γ : Type*} {n : ℕ} [MolecularStructureSystem M (Fin n) Γ]
+    (m : M) (hn : 2 ≤ n) (ht : (graph m).IsTree) :
+    (CayleyPrufer.encodeList hn ⟨graph m, ht⟩).length + 1 ≤
+      wienerIndex (graph m) := by
+  rw [CayleyPrufer.encode_length]
+  have h := (tree_bounds (graph m) ht).1
+  rw [Fintype.card_fin] at h
+  exact le_trans (by nlinarith [show n - 2 + 1 = n - 1 by omega,
+    show 1 ≤ n - 1 by omega]) h
 
 end Chemlib.Structure.WienerIndex

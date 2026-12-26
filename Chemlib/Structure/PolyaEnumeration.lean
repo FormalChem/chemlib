@@ -338,3 +338,17 @@ def cycleMass {Z : Type*} [Fintype Z] (p : Equiv.Perm Z) (q : Cycles p)
 end
 
 end Chemlib.Structure.PolyaEnumeration
+
+namespace Chemlib.Structure.PolyaEnumeration
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+open scoped Classical in
+/-- Cycle sizes of a site symmetry account for every molecular site. -/
+theorem site_cycle_sum [Fintype V] (g : Γ) :
+    ∑ q, cycleLength (perm m g) q = Fintype.card V :=
+  sum_cycleLengths (perm m g)
+
+end Chemlib.Structure.PolyaEnumeration

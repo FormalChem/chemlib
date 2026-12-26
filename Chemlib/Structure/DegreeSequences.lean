@@ -702,3 +702,17 @@ def incidentLength {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
 end
 
 end Chemlib.Structure.DegreeSequences
+
+namespace Chemlib.Structure.DegreeSequences
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+/-- The abstract coordination profile is realized by the underlying bond graph. -/
+theorem coordination_graphical [Fintype V] : Graphical (degree m) := by
+  classical
+  refine ⟨graph m, funext fun v => ?_⟩
+  exact ((graph m).ncard_neighborSet v).symm
+
+end Chemlib.Structure.DegreeSequences

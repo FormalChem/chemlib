@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -516,5 +517,18 @@ def supportDistance (K : Set Space) (n : Direction)
   rw [supportDistance_value, Quantity.smul_value]
 
 end
+
+end Chemlib.MaterialsAndSolidState.WulffConstruction
+
+namespace Chemlib.MaterialsAndSolidState.WulffConstruction
+
+open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
+
+variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
+
+/-- For an isotropic tension, dividing by phase pressure gives a spherical Wulff body. -/
+theorem pressure_scaled_ball {γ : ℝ} (h : 0 ≤ γ) :
+    wulff (fun _ => γ / (pressure p).P) = Metric.closedBall 0 (γ / (pressure p).P) :=
+  isotropic_wulff (div_nonneg h (pressure p).P_pos.le)
 
 end Chemlib.MaterialsAndSolidState.WulffConstruction

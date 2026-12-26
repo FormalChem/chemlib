@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
@@ -285,5 +286,19 @@ def oscillatorEnergy (k : BoltzmannConstant) (T : Quantity (base .temperature)) 
   simp only [oscillatorEnergy, toUnits_cast, toUnits_smul, toUnits_mul]
 
 end
+
+end Chemlib.MaterialsAndSolidState.DulongPetit
+
+namespace Chemlib.MaterialsAndSolidState.DulongPetit
+
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- Energy fluctuations for a canonical oscillator matching the Einstein mode capacity. -/
+theorem mode_variance {A : Type*} [CanonicalEnsemble A] (a : A) {k θ T : ℝ}
+    (hk : 0 < k) (ht : 0 < T) (hβ : CanonicalEnsemble.invTemp a = 1 / (k * T))
+    (hc : heatCapacityPerParticle a k = modeHeatCapacity k θ T) :
+    CanonicalEnsemble.energyVariance a = modeHeatCapacity k θ T * (k * T ^ 2) := by
+  rw [heatCapacityPerParticle_eq_div_sq a hk ht hβ] at hc
+  exact (div_eq_iff (mul_pos hk (pow_pos ht 2)).ne').mp hc
 
 end Chemlib.MaterialsAndSolidState.DulongPetit

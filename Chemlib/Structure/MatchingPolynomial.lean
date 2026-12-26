@@ -746,3 +746,18 @@ theorem isobutane_matchingPoly : matchingPoly (starGraph (0 : Fin 4)) = X ^ 4 - 
 
 end
 end Chemlib.Structure.MatchingPolynomial
+
+namespace Chemlib.Structure.MatchingPolynomial
+
+open MolecularStructureSystem
+
+variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+
+variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
+
+/-- For an acyclic molecule the matching and Sachs expansions agree. -/
+theorem matching_eq_sachs (h : ModelAssumptions (graph m)) :
+    matchingPoly (graph m) = SachsTheorem.sachsPolynomial (graph m) :=
+  (matchingPoly_eq_charPoly_of_isAcyclic _ h).trans (SachsTheorem.structure_sachs m).symm
+
+end Chemlib.Structure.MatchingPolynomial
