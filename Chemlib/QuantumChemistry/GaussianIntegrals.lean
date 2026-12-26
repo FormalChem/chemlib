@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -524,5 +525,21 @@ def productCenter (a b : ℝ) (x y : Quantity Length) : Quantity Length :=
     apply (div_eq_iff (by chemlib_pos : a + a ≠ 0)).mpr
     ring
   simp only [productCenter, h, Quantity.add_value, Quantity.smul_value, mul_add]
+
+open Chemlib.Foundations
+
+/-- Local intensity response of an unnormalized Cartesian primitive. -/
+noncomputable instance primitiveResponse : LinearTransportLaw (ModelAssumptions × Cartesian) where
+  L m := g3D m.1.exponent m.1.position m.1.angular m.2 ^ 2
+  J m x := g3D m.1.exponent m.1.position m.1.angular m.2 ^ 2 * x
+  nonneg _ := sq_nonneg _
+  linear _ _ := rfl
+
+/-- A node of the primitive gives no local signal at any incident intensity. -/
+theorem response_at_node (M : ModelAssumptions) (r : Cartesian)
+    (h : g3D M.exponent M.position M.angular r = 0) (x : ℝ) :
+    LinearTransportLaw.J (M, r) x = 0 := by
+  change g3D M.exponent M.position M.angular r ^ 2 * x = 0
+  rw [h, zero_pow (by decide : 2 ≠ 0), zero_mul]
 
 end Chemlib.QuantumChemistry.GaussianIntegrals

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.ComputationalChemistry.NudgedElasticBand
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.StatisticalMechanics.CanonicalInterface
@@ -463,6 +464,16 @@ theorem acceptance_canonical {α : Type*} [CanonicalEnsemble α] (m : α)
       min 1 (Real.exp (-(E j - E i).value * CanonicalEnsemble.invTemp m)) := by
   rw [acceptance_energy _ _ (mul_pos s.R_pos s.T_pos), hβ, mul_one_div]
   rfl
+
+/-- A proposal from the first image to a highest image samples the band barrier. -/
+theorem acceptance_at_barrier {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+    {n : ℕ} (V : X → ℝ) (x : Fin (n + 1) → X) (c : Fin (n + 1))
+    (hc : ∀ i, V (x i) ≤ V (x c)) {T : ℝ} (ht : 0 < T) :
+    acceptance (V ∘ x) T 0 c =
+      Real.exp (-(univ.sup' univ_nonempty (fun i => V (x i) - V (x 0))) / T) := by
+  rw [NudgedElasticBand.sampled_activation_barrier V x c hc, acceptance_energy _ _ ht]
+  exact min_eq_right (Real.exp_le_one_iff.mpr
+    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sub_nonneg.mpr (hc 0))) ht.le))
 
 end
 

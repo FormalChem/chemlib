@@ -379,4 +379,13 @@ instance : CanonicalEnsemble DressedPair :=
 
 end
 
+/-- Angular and ordinary frequency conventions give the same dressed splitting. -/
+theorem dressedGap_quantum (p : PlanckConstant) (ν : Quantity Frequency) :
+    dressedGap ⟨p.h / (2 * Real.pi)⟩ ((2 * Real.pi : ℝ) • ν) =
+      EinsteinCoefficients.transitionQuantum p ν := by
+  apply Quantity.ext
+  rw [dressedGap_value, EinsteinCoefficients.transitionQuantum_value]
+  change p.h / (2 * Real.pi) * (2 * Real.pi * ν.value) = _
+  rw [← mul_assoc, div_mul_cancel₀ _ (mul_pos two_pos Real.pi_pos).ne']
+
 end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi

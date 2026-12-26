@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ActivatedRateInterface
@@ -517,6 +518,19 @@ theorem rate_of_path {α : Type*} [ActivatedRateLaw α] (m : α) (V : E → ℝ)
     ActivatedRateLaw.rate m (s.R * s.T) = ActivatedRateLaw.prefactor m *
       Real.exp (-(molarBarrier V p n).value / (s.R * s.T)) := by
   rw [ActivatedRateLaw.rate_eq m (mul_pos s.R_pos s.T_pos), h]
+
+open QMMMEnergyPartitioning
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
+/-- Without cross terms, the energy rise along a band splits into the two regional rises. -/
+theorem uncoupled_rise {Q M B : Type*} [Fintype Q] [Fintype M] [Fintype B]
+    (qm : E → Q → ℝ) (mm : E → M → ℝ) (cross : E → B → ℝ)
+    (h : ∀ x i, cross x i = 0) (x y : E) :
+    additiveEnergy (qm y) (mm y) (cross y) - additiveEnergy (qm x) (mm x) (cross x) =
+      (∑ i, (qm y i - qm x i)) + ∑ j, (mm y j - mm x j) := by
+  rw [additive_energy_of_noninteracting _ _ _ (h y),
+    additive_energy_of_noninteracting _ _ _ (h x), sum_sub_distrib, sum_sub_distrib]
+  ring
 
 end
 

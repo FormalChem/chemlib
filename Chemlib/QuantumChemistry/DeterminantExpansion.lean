@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -180,5 +181,14 @@ def determinantEnergy (ψ : Fin n → Fin n → ℝ) (e : Quantity Energy) : Qua
 theorem determinantEnergy_duplicate {ψ : Fin n → Fin n → ℝ} {i j : Fin n}
     (hij : i ≠ j) (h : ψ i = ψ j) (e : Quantity Energy) : determinantEnergy ψ e = 0 := by
   simp [determinantEnergy, slaterDeterminant_duplicate_orbitals hij h]
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+/-- Probability weighting preserves the variational energy bound. -/
+theorem determinantEnergy_bound {Q H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [QuantumHamiltonianSystem Q H]
+    (q : Q) (z : (op q).domain) (hz : z.val ≠ 0) (ψ : Fin n → Fin n → ℝ) :
+    determinantEnergy ψ ⟨groundEnergy q⟩ ≤ determinantEnergy ψ ⟨rayleigh q z⟩ :=
+  mul_le_mul_of_nonneg_left (rayleigh_lower_bound q z hz) (sq_nonneg _)
 
 end Chemlib.QuantumChemistry.DeterminantExpansion

@@ -387,4 +387,12 @@ theorem FreeParticleModel.rayleigh_nonneg (q : FreeParticleModel d) (x : freeLap
     (hx : x.val ≠ 0) : 0 ≤ QuantumHamiltonianSystem.rayleigh q x :=
   QuantumHamiltonianSystem.rayleigh_lower_bound q x hx
 
+open Chemlib.Foundations.Units
+
+/-- The trial bound survives conversion from normalized to physical energy. -/
+theorem FreeParticleModel.scaled_bound (q : FreeParticleModel d)
+    (x : freeLaplacianDom d) (hx : x.val ≠ 0) (e : Quantity Energy) (he : 0 ≤ e.value) :
+    (0 : ℝ) • e ≤ QuantumHamiltonianSystem.rayleigh q x • e :=
+  mul_le_mul_of_nonneg_right (q.rayleigh_nonneg x hx) he
+
 end Chemlib.QuantumChemistry.Operators

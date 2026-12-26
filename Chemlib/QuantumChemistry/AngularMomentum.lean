@@ -452,4 +452,15 @@ def magneticAction (p : PlanckConstant) (m : ℝ) : Quantity Action := m • Spi
     toUnits u (magneticAction p m : Quantity Action) = m * toUnits u (SpinHalf.hbar p) :=
   toUnits_smul _ _ _
 
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+/-- A conserved raising operator keeps each nonzero raised state at the same energy. -/
+theorem raised_energy {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q) (X Y : H →ₗ[ℂ] H)
+    (hd : ∀ z : (op q).domain, raising X Y z.val ∈ (op q).domain)
+    (hc : ∀ z : (op q).domain, (op q).op ⟨_, hd z⟩ = raising X Y ((op q).op z))
+    (x : (op q).domain) {a : ℝ} (ha : (op q).op x = (a : ℂ) • x.val)
+    (hn : raising X Y x.val ≠ 0) : rayleigh q ⟨_, hd x⟩ = a :=
+  rayleigh_of_eigen q _ hn (eigen_of_commute q x (raising X Y) hd hc ha)
+
 end Chemlib.QuantumChemistry.AngularMomentum

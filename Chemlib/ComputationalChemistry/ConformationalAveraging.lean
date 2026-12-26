@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
+public import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+public import Chemlib.ComputationalChemistry.MetropolisMonteCarlo
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.StatisticalMechanics.CanonicalInterface
@@ -280,6 +283,30 @@ theorem conformer_freeEnergy {α : Type*} [CanonicalEnsemble α] (m : α)
     CanonicalEnsemble.freeEnergy m = freeEnergy (fun i => (E i).value) (s.R * s.T) := by
   rw [freeEnergy_eq_of_thermalState m s hβ, hz]
   rfl
+
+open Chemlib.SpectroscopyAndPhotochemistry Chemlib.Foundations
+
+omit [Fintype ι] in
+/-- A symmetric proposal is accepted according to the ratio of conformer weights. -/
+theorem conformer_acceptance (E : ι → ℝ) {kT : ℝ} (ht : 0 < kT) (i j : ι) :
+    MetropolisMonteCarlo.acceptance E kT i j = min 1 (weight E kT j / weight E kT i) := by
+  rw [MetropolisMonteCarlo.acceptance_energy _ _ ht, weight_ratio j i ht]
+
+/-- A line forbidden in every conformation remains dark after thermal averaging. -/
+theorem dark_average {n : ℕ} (line : ι → DipoleSelection.RotorLine n)
+    (a : ∀ k, (line k).i.val ≠ (line k).j.val + 1)
+    (b : ∀ k, (line k).j.val ≠ (line k).i.val + 1)
+    (E : ι → ℝ) (x : ℝ) {kT : ℝ} (hne : Nonempty ι) (ht : 0 < kT) :
+    average (fun k => LinearTransportLaw.J (line k) x) E kT = 0 := by
+  simp_rw [fun k => DipoleSelection.RotorLine.dark (line k) x (a k) (b k)]
+  exact average_const E kT 0 hne ht
+
+/-- Ensemble transfer efficiency stays in the probability interval. -/
+theorem transfer_average (E R : ι → ℝ) {R₀ kT : ℝ} (h₀ : 0 < R₀) (hr : ∀ i, 0 < R i)
+    (hne : Nonempty ι) (ht : 0 < kT) :
+    average (fun i => ResonanceEnergyTransfer.efficiency R₀ (R i)) E kT ∈ Set.Icc 0 1 :=
+  average_bounds hne (fun i => (ResonanceEnergyTransfer.efficiency_bounds h₀ (hr i)).1.le)
+    (fun i => (ResonanceEnergyTransfer.efficiency_bounds h₀ (hr i)).2.le) ht
 
 end
 

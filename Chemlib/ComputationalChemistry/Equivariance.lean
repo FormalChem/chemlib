@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.FlowClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -302,6 +303,21 @@ def componentWork (U : Config N → ℝ) (x : Config N) (i : N) (j : Fin 3)
     toUnits u (componentWork U x i j dx) =
       toUnits u (⟨force U x i j⟩ : Quantity Force) * toUnits u dx := by
   rw [componentWork, toUnits_cast, toUnits_mul]
+
+open Chemlib.Dynamics DynamicalFlowSystem
+
+variable [Finite N]
+
+/-- Along a flow of rigid translations the force at each site stays fixed. -/
+theorem force_along_translation {M : Type*} [DynamicalFlowSystem M (Config N)]
+    (m : M) (U : Config N → ℝ) (inv : IsTranslationInvariant U)
+    (x : Config N) (hx : x ∈ invariantSet m) (hu : DifferentiableAt ℝ U x)
+    (a : ℝ → Fin 3 → ℝ) (move : ∀ t, 0 ≤ t → flow m t x = translate (a t) x)
+    {t : ℝ} (ht : 0 ≤ t) (n : ℕ) (i : N) :
+    force U ((flow m t)^[n] x) i = force U x i := by
+  rw [flow_iterate m hx ht, move _ (mul_nonneg (Nat.cast_nonneg _) ht)]
+  let := Fintype.ofFinite N
+  exact force_translate inv hu _ _
 
 end
 

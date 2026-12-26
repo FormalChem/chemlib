@@ -1,4 +1,5 @@
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.Operators.Unbounded
 public import Mathlib.Analysis.Normed.Ring.Units
@@ -293,6 +294,23 @@ def resolventRatio (a : ℝ) (b μ : Quantity Energy) : Quantity Dimensionless :
   change (a * μ.value + b.value) / μ.value < 1 ↔ _
   rw [div_lt_iff₀ hμ, div_lt_iff₀ (sub_pos.mpr ha)]
   constructor <;> intro h <;> linarith
+
+open QuantumHamiltonianSystem
+
+/-- Perturbing a normalized trial state can lower its energy by at most the relative bound. -/
+theorem perturbed_trial_bound {Q : Type*} [QuantumHamiltonianSystem Q H] (q : Q)
+    (h : (QuantumHamiltonianSystem.op q).IsRelativelyBounded B a b)
+    (x : (QuantumHamiltonianSystem.op q).domain) (hx : ‖x.val‖ = 1) :
+    groundEnergy q - (a * ‖(QuantumHamiltonianSystem.op q).op x‖ + b) ≤
+      (⟪x.val, ((QuantumHamiltonianSystem.op q).perturb B h.dom).op x⟫_ℂ).re := by
+  have hg := QuantumHamiltonianSystem.rayleigh_lower_bound q x
+    (norm_ne_zero_iff.mp (by rw [hx]; exact one_ne_zero))
+  rw [rayleigh_of_unit q x hx] at hg
+  have hb := (Complex.abs_re_le_norm ⟪x.val, B.op (Submodule.inclusion h.dom x)⟫_ℂ).trans
+    ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (h.bound x) (norm_nonneg _)))
+  rw [hx, one_mul, mul_one] at hb
+  simp only [perturb, LinearMap.add_apply, LinearMap.comp_apply, inner_add_right, Complex.add_re]
+  linarith [(abs_le.mp hb).1]
 
 set_option linter.hashCommand false in
 #lint only docBlame

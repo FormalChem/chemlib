@@ -1,4 +1,5 @@
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.MeasureTheory.Integral.Gamma
@@ -266,6 +267,14 @@ def radialArgument (r ρ : Quantity (base .length)) : Quantity Dimensionless :=
   rw [one, sub_eq_zero]
   change (a : ℝ) + 1 = 2 * (((a : ℝ) + 1) / 2 * ρ.value) / ρ.value
   field_simp [hn]
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- The integrated radial weight fixes the gain relative to a unit input. -/
+theorem integrated_signal {M : Type*} [Chemlib.Foundations.LinearTransportLaw M] (m : M)
+    (a k : ℕ) : J m (∫ x in Ioi 0, weight a k k x) =
+      ((a + k).factorial : ℝ) / k.factorial * J m 1 := by
+  rw [norm_sq, linear, linear, mul_one, mul_comm]
 
 set_option linter.hashCommand false in
 #lint only docBlame

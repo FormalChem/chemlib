@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.DeterminantExpansion
@@ -247,5 +248,14 @@ theorem configurationEnergy_swap (x v : Fin n → V) {i j : Fin n} (hij : i ≠ 
     (e : Quantity Energy) : configurationEnergy (x ∘ Equiv.swap i j) v e =
       configurationEnergy x v e := by
   simp only [configurationEnergy, electron_exchange (𝕜 := ℂ) x v hij, norm_neg]
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+/-- Probability weighting preserves the variational energy bound. -/
+theorem configurationEnergy_bound {Q H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [QuantumHamiltonianSystem Q H]
+    (q : Q) (z : (op q).domain) (hz : z.val ≠ 0) (x v : Fin n → V) :
+    configurationEnergy x v ⟨groundEnergy q⟩ ≤ configurationEnergy x v ⟨rayleigh q z⟩ :=
+  mul_le_mul_of_nonneg_left (rayleigh_lower_bound q z hz) (sq_nonneg _)
 
 end Chemlib.QuantumChemistry.SlaterDeterminant

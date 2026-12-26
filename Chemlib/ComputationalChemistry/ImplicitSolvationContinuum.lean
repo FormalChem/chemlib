@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.ComputationalChemistry.ConformationalAveraging
+public import Chemlib.ComputationalChemistry.DistanceGeometryEmbedding
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.PhaseClass
@@ -466,6 +468,20 @@ def transferWork (p q : P) (n : Quantity (base .amount)) :
      (transferWork p q n).value =
        -(z ^ 2) / (8 * π * perm * a.value) * (1 - ε⁻¹) * n.value := by
    rw [transferWork_value, h, born_charging_work _ _ _ ha]
+
+open DistanceGeometryEmbedding ConformationalAveraging
+
+/-- A common solvent charging correction shifts the conformer free energy by
+the same pair sum when the geometry, radii and charges are held fixed. -/
+theorem fixed_geometry_shift {I : Type*} [Fintype I] (E : I → ℝ)
+    (perm dielectric : ℝ) (p : ι → Point) (a q : ι → ℝ)
+    {kT : ℝ} (ht : 0 < kT) (hne : Nonempty I) :
+    freeEnergy (fun k => E k + chargingWork (gbKernel perm dielectric a (distances p)) q) kT =
+      freeEnergy E kT + (-(1 - dielectric⁻¹) / (8 * π * perm) *
+        ∑ i, ∑ j, q i * q j / effectiveDistance (a i) (a j) (dist (p i) (p j))) := by
+  rw [ConformationalAveraging.freeEnergy_shift E _ _ ht hne]
+  exact congrArg (freeEnergy E kT + ·)
+    (gb_charging_work_pair_sum perm dielectric a q (DistanceGeometryEmbedding.distances p))
 
 end
 

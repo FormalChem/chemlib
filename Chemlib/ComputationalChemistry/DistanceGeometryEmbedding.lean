@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.ComputationalChemistry.EquivarianceD
+public import Chemlib.ComputationalChemistry.GraphCanonicalization
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
@@ -317,6 +319,27 @@ def pairDistance (p : ι → Point) (i j : ι)
   simp only [Chemlib.Foundations.UnitSystems.toUnits, Dimensionless, dimScale_zero, div_one]
 
 end
+
+open Chemlib.Structure MolecularStructureSystem GraphCanonicalization
+
+/-- A geometric symmetry preserving atom labels induces a graph automorphism
+when bonds are precisely the distinct pairs within the cutoff. -/
+theorem cutoff_automorphism {n : ℕ} {M S : Type*} [MolecularStructureSystem M (Fin n) S]
+    (m : M) (g : S) (G : Molecule (Fin n)) (p : Fin n → Point) (r : ℝ)
+    (ha : ∀ i, G.atom i = G.atom (perm m g i))
+    (hb : ∀ i j, G.bond i j = 1 ↔ i ≠ j ∧ distances p i j ≤ r)
+    (hs : ∀ i j, G.bond i j ≤ 1)
+    (hc : ∀ i j, adjacency m i j ↔ i ≠ j ∧ distances p i j ≤ r) :
+    ∃ e : Iso G G, e.toEquiv = perm m g :=
+  skeleton_symmetry m g G ha (fun i j => (hb i j).trans (hc i j).symm) hs
+
+/-- Translating Cartesian coordinates preserves the entire distance matrix. -/
+theorem distances_translate (p : ι → Point) (a : Fin 3 → ℝ) :
+    distances (fun i => (WithLp.toLp 2 (EquivarianceD.translateD a
+      (fun j => (p j).ofLp) i) : Point)) = distances p := by
+  rw [EquivarianceD.translateD_three]
+  ext i j
+  exact dist_add_right (p i) (p j) (WithLp.toLp 2 a)
 
 end Chemlib.ComputationalChemistry.DistanceGeometryEmbedding
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
@@ -124,5 +125,14 @@ def quadraticEnergy (A : V →ₗ[ℂ] V) (x : V) (e : Quantity Energy) : Quanti
 theorem quadraticEnergy_symmetric {A : V →ₗ[ℂ] V} (h : A.IsSymmetric)
     (x : V) (e : Quantity Energy) : quadraticEnergy A x e = (⟪A x, x⟫_ℂ).re • e := by
   rw [quadraticEnergy, h x x]
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- A linear readout of a symmetric energy form factors through the energy scale. -/
+theorem quadratic_readout {M : Type*} [Chemlib.Foundations.LinearTransportLaw M] (m : M)
+    {A : V →ₗ[ℂ] V} (h : A.IsSymmetric) (x : V) (e : Quantity Energy) :
+    J m (quadraticEnergy A x e).value = (⟪A x, x⟫_ℂ).re * J m e.value := by
+  rw [quadraticEnergy_symmetric h]
+  exact flux_smul m _ _
 
 end Chemlib.QuantumChemistry.Operators

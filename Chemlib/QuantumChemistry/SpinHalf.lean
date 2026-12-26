@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Basic.Complex.Basic
@@ -295,5 +296,15 @@ theorem spinUp_eigenstate (p : PlanckConstant) (k : Fin 3) :
   refine ⟨v, hv, ?_⟩
   rw [he, smul_smul, spinUp, Quantity.smul_value, Complex.ofReal_mul, mul_comm]
   norm_num
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+/-- Different energies of a two-component Hamiltonian give antipodal pure states. -/
+theorem eigenstates_antipodal {Q : Type*}
+    [QuantumHamiltonianSystem Q (EuclideanSpace ℂ (Fin 2))] (q : Q)
+    (x y : (op q).domain) (hx : IsPureState x.val) (hy : IsPureState y.val)
+    {a b : ℂ} (ha : (op q).op x = a • x.val) (hb : (op q).op y = b • y.val)
+    (hne : a ≠ b) : blochVector y.val = -blochVector x.val :=
+  (bloch_orthogonal_iff_antipodal hx hy).mp (orthogonal q y x hb ha hne.symm)
 
 end Chemlib.QuantumChemistry.SpinHalf

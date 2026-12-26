@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.FlowClass
 
 public import Chemlib.ComputationalChemistry.Equivariance
 import Mathlib.Analysis.Matrix.Normed
@@ -329,6 +330,18 @@ theorem toUnits_forceD_orthogonal_equivariant (u : UnitScale) (inv : IsOdInvaria
   simp only [Chemlib.Foundations.UnitSystems.toUnits, forceQuantity,
     forceD_orthogonal_equivariant inv hV hQ,
     mulVec, dotProduct, Finset.sum_div, mul_div_assoc]
+
+open Chemlib.Dynamics DynamicalFlowSystem
+
+/-- Along a flow of rigid translations the force at each site stays fixed. -/
+theorem force_along_translation {M : Type*} [DynamicalFlowSystem M (ConfigD d N)]
+    (m : M) (U : ConfigD d N → ℝ) (inv : IsTranslationInvariantD U)
+    (x : ConfigD d N) (hx : x ∈ invariantSet m) (hu : DifferentiableAt ℝ U x)
+    (a : ℝ → Fin d → ℝ) (move : ∀ t, 0 ≤ t → flow m t x = translateD (a t) x)
+    {t : ℝ} (ht : 0 ≤ t) (n : ℕ) (i : N) :
+    forceD U ((flow m t)^[n] x) i = forceD U x i := by
+  rw [flow_iterate m hx ht, move _ (mul_nonneg (Nat.cast_nonneg _) ht)]
+  exact forceD_translate inv hu _ _
 
 end Chemlib.ComputationalChemistry.EquivarianceD
 

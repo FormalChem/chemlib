@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 public import Chemlib.QuantumChemistry.HydrogenSpectrum
 
@@ -417,5 +418,12 @@ instance : CanonicalEnsemble (TransitionPair a b) :=
   rw [transitionQuantum_toUnits, (A.balmer_in_units s p i j).2]
 
 end
+
+/-- The Landé interval determines the ordinary frequency of an adjacent line. -/
+theorem fineStructure_quantum (p : PlanckConstant) (m : TermSymbols.FineStructurePair) :
+    (transitionQuantum p ⟨(m.levels 1 - m.levels 0) / p.h⟩).value =
+      m.A * (((m.lower + 2 : ℕ) : ℝ) / 2) := by
+  rw [transitionQuantum_value, ← TermSymbols.FineStructurePair.interval m]
+  exact mul_div_cancel₀ _ p.h_pos.ne'
 
 end Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+public import Chemlib.Dynamics.FlowClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.Operators.SymmetricCore
@@ -85,6 +86,24 @@ theorem hasDerivAt_evolve (t : ℝ) :
     rw [neg_smul, smul_neg, neg_smul, smul_neg, smul_comm Complex.I s]
   simp_rw [he]
   exact hasDerivAt_exp_smul_const' (-Complex.I • A.val) t
+
+open Chemlib.Dynamics
+
+/-- Schrödinger evolution conserves the quadratic energy on the whole Hilbert space. -/
+instance boundedFlow : DynamicalFlowSystem (selfAdjoint (H →L[ℂ] H)) H where
+  flow B t x := (evolve B t).val x
+  invariantSet _ := Set.univ
+  energy B x := (⟪x, B.val x⟫_ℂ).re
+  flow_zero B x _ := by rw [evolve_zero]; rfl
+  flow_add B s t _ _ x _ := by rw [evolve_add]; rfl
+  forward_invariant _ _ _ _ _ := Set.mem_univ _
+  energy_nonincreasing B s t _ _ x _ := by
+    rw [expectation_evolve B (Commute.refl _), expectation_evolve B (Commute.refl _)]
+
+/-- A fixed time step iterated on a wavefunction equals one long propagation. -/
+theorem evolve_iterate (ψ : H) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
+    (⇑(evolve A t).val)^[n] ψ = (evolve A (n * t)).val ψ :=
+  DynamicalFlowSystem.flow_iterate A (x := ψ) (Set.mem_univ _) ht n
 
 end Bounded
 

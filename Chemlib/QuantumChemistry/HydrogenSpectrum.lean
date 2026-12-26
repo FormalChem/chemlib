@@ -1,4 +1,5 @@
 module
+public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.LaguerrePoly
 public import Chemlib.Foundations.Units
@@ -406,6 +407,16 @@ theorem balmer_in_units (s : UnitScale) (p : PlanckConstant) (n m : ℕ) :
   constructor
   · rw [balmer, toUnits_smul]
   · rw [A.planck p, toUnits_cast, toUnits_mul]
+
+open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
+
+/-- Eigenstates realizing the shell energies reproduce the hydrogen photon energy. -/
+theorem spectral_photon {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
+    (x y : (op q).domain) (hx : x.val ≠ 0) (hy : y.val ≠ 0) (n m : ℕ)
+    (ha : (op q).op x = (A.E n : ℂ) • x.val) (hb : (op q).op y = (A.E m : ℂ) • y.val) :
+    transitionEnergy q x y = A.photon n m :=
+  transitionEnergy_of_eigen q x y hx hy ha hb
 
 end Atom
 

@@ -410,4 +410,12 @@ theorem CoulombModel.rayleigh_bound {Z : ℝ} (q : CoulombModel Z) (u : freeLapl
     coulombEnergyBound Z ≤ QuantumHamiltonianSystem.rayleigh q u :=
   QuantumHamiltonianSystem.rayleigh_lower_bound q u hu
 
+open Chemlib.Foundations.Units
+
+/-- The trial bound survives conversion from normalized to physical energy. -/
+theorem CoulombModel.scaled_bound {Z : ℝ} (q : CoulombModel Z)
+    (x : freeLaplacianDom 3) (hx : x.val ≠ 0) (e : Quantity Energy) (he : 0 ≤ e.value) :
+    (coulombEnergyBound Z : ℝ) • e ≤ QuantumHamiltonianSystem.rayleigh q x • e :=
+  mul_le_mul_of_nonneg_right (q.rayleigh_bound x hx) he
+
 end Chemlib.QuantumChemistry.Operators
