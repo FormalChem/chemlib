@@ -34,7 +34,7 @@ included by integration of the locally integrable singularity.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` requires positive attempt rate, coupling, reduced
+- **Premise structure**: Positive attempt rate, coupling, reduced
   mass, reduced Planck constant, radius and energy, with R < k/E.
 - **Physical idealizations**: The barrier is purely Coulombic outside the nucleus.
 - **Validity regime**: The forbidden interval has positive length.
@@ -69,16 +69,6 @@ def halfLife (ν k μ ℏ R E : ℝ) := log 2 / decayConstant ν k μ ℏ R E
 
 /-- Coefficient before the dimensionless barrier integral and inverse square-root energy. -/
 def actionScale (k μ ℏ : ℝ) := 2 * √(2 * μ) * k / ℏ
-
-/-- Physical parameters for a nonempty forbidden region. -/
-structure ModelAssumptions (ν k μ ℏ R E : ℝ) : Prop where
-  attempt_pos : 0 < ν
-  coupling_pos : 0 < k
-  mass_pos : 0 < μ
-  hbar_pos : 0 < ℏ
-  radius_pos : 0 < R
-  energy_pos : 0 < E
-  below_barrier : R < turningRadius k E
 
 private theorem correction_continuous : Continuous radiusCorrection :=
   (continuous_arcsin.comp continuous_sqrt).add
@@ -133,6 +123,7 @@ private theorem integral_closed {R c : ℝ} (hc : 0 < c) (hR : 0 ≤ R) (hRc : R
   unfold radiusCorrection
   ring
 
+/-- The Coulomb potential at the outer turning radius equals the emission energy. -/
 theorem turningRadius_potential {k E : ℝ} (hk : 0 < k) (hE : 0 < E) :
     k / turningRadius k E = E := by
   unfold turningRadius
@@ -163,6 +154,7 @@ theorem gamowExponent_closed {k E R : ℝ} (μ ℏ : ℝ) (hk : 0 < k)
   rw [Real.sq_sqrt hE.le]
   ring
 
+/-- Evaluating the barrier integral gives the finite-radius transmission formula. -/
 theorem transmission_closed {k E R : ℝ} (μ ℏ : ℝ) (hk : 0 < k)
     (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E)
     (hR : 0 ≤ R) (hRc : R ≤ turningRadius k E) :
@@ -187,6 +179,7 @@ private theorem correction_strictMono : StrictMonoOn radiusCorrection (Icc 0 1) 
   rw [(correction_deriv hx.1 hx.2).deriv]
   exact Real.sqrt_pos.2 (sub_pos.2 ((one_lt_div hx.1).2 hx.2))
 
+/-- A nonempty forbidden region gives transmission strictly between zero and one. -/
 theorem transmission_between_zero_and_one {k μ ℏ R E : ℝ} (hk : 0 < k) (hm : 0 < μ)
     (hh : 0 < ℏ) (hE : 0 < E) (hR : 0 ≤ R) (hRc : R < turningRadius k E) :
     0 < transmission k μ ℏ R E ∧ transmission k μ ℏ R E < 1 := by
@@ -201,6 +194,7 @@ theorem transmission_between_zero_and_one {k μ ℏ R E : ℝ} (hk : 0 < k) (hm 
     positivity
   · exact sub_pos.2 hshape
 
+/-- Half the initial population survives one half-life. -/
 theorem survival_at_halfLife {ν : ℝ} (k μ ℏ R E : ℝ) (hν : 0 < ν)
     (_hk : 0 < k) (_hm : 0 < μ) (_hh : 0 < ℏ) (_hE : 0 < E)
     (_hR : 0 ≤ R) (_hRc : R ≤ turningRadius k E) :
@@ -219,12 +213,14 @@ private theorem log_halfLife_action {ν : ℝ} (k μ ℏ R E : ℝ) (hν : 0 < �
     Real.log_mul hν.ne' (exp_pos _).ne', Real.log_exp, Real.log_div hl.ne' hν.ne']
   ring
 
+/-- The finite-radius logarithmic half-life includes the barrier correction. -/
 theorem geigerNuttall_finiteRadius {ν k R E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k)
     (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E) (hR : 0 ≤ R) (hRc : R ≤ turningRadius k E) :
     log (halfLife ν k μ ℏ R E) = log (log 2 / ν) +
       actionScale k μ ℏ / √E * (π / 2 - radiusCorrection (R / turningRadius k E)) := by
   rw [log_halfLife_action _ _ _ _ _ hν, gamowExponent_closed μ ℏ hk hm hh hE hR hRc]
 
+/-- The point-radius logarithmic half-life is affine in inverse square-root energy. -/
 theorem geigerNuttall_point {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k)
     (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E) :
     log (halfLife ν k μ ℏ 0 E) = log (log 2 / ν) + (π / 2 * actionScale k μ ℏ) * (1 / √E) := by
@@ -232,6 +228,7 @@ theorem geigerNuttall_point {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0
   simp [radiusCorrection]
   ring
 
+/-- The finite-radius law approaches the point-radius law as the radius vanishes. -/
 theorem geigerNuttall_radius_limit {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) (hk : 0 < k)
     (hm : 0 < μ) (hh : 0 < ℏ) (hE : 0 < E) :
     Tendsto (fun R => log (halfLife ν k μ ℏ R E)) (𝓝[>] 0)
@@ -251,21 +248,24 @@ theorem geigerNuttall_radius_limit {ν k E : ℝ} (μ ℏ : ℝ) (hν : 0 < ν) 
   rw [← hz]
   exact hlim.tendsto.congr' heq.symm
 
-theorem finiteRadius_shortens_halfLife {ν k μ ℏ R E : ℝ} (h : ModelAssumptions ν k μ ℏ R E) :
+/-- A positive nuclear radius shortens the half-life relative to the point model. -/
+theorem finiteRadius_shortens_halfLife {ν k μ ℏ R E : ℝ}
+    (hν : 0 < ν) (hk : 0 < k) (hm : 0 < μ) (hh : 0 < ℏ)
+    (hR : 0 < R) (hE : 0 < E) (hc : R < turningRadius k E) :
     halfLife ν k μ ℏ R E < halfLife ν k μ ℏ 0 E := by
   have hp (r : ℝ) : 0 < halfLife ν k μ ℏ r E :=
-    div_pos (Real.log_pos (by norm_num)) (mul_pos h.attempt_pos (exp_pos _))
+    div_pos (Real.log_pos (by norm_num)) (mul_pos hν (exp_pos _))
   apply (Real.log_lt_log_iff (hp R) (hp 0)).mp
-  rw [geigerNuttall_finiteRadius μ ℏ h.attempt_pos h.coupling_pos h.mass_pos h.hbar_pos
-      h.energy_pos h.radius_pos.le h.below_barrier.le,
-    geigerNuttall_finiteRadius μ ℏ h.attempt_pos h.coupling_pos h.mass_pos h.hbar_pos
-      h.energy_pos le_rfl (div_pos h.coupling_pos h.energy_pos).le]
-  have hx := div_pos h.radius_pos (div_pos h.coupling_pos h.energy_pos)
+  rw [geigerNuttall_finiteRadius μ ℏ hν hk hm hh
+      hE hR.le hc.le,
+    geigerNuttall_finiteRadius μ ℏ hν hk hm hh
+      hE le_rfl (div_pos hk hE).le]
+  have hx := div_pos hR (div_pos hk hE)
   have hscale : 0 < actionScale k μ ℏ / √E := by
     unfold actionScale
     exact div_pos (div_pos (mul_pos (mul_pos (by norm_num) (Real.sqrt_pos.2
-      (mul_pos (by norm_num) h.mass_pos))) h.coupling_pos) h.hbar_pos)
-        (Real.sqrt_pos.2 h.energy_pos)
+      (mul_pos (by norm_num) hm))) hk) hh)
+        (Real.sqrt_pos.2 hE)
   apply add_lt_add_right
   apply mul_lt_mul_of_pos_left _ hscale
   simp only [zero_div, radiusCorrection, Real.sqrt_zero, Real.arcsin_zero, zero_mul,
@@ -365,20 +365,24 @@ theorem three_MeV_twenty_decades {ν : ℝ} (hν : 0 < ν) :
 
 /-- Both emission energies lie below the barrier for one common set of parameters. -/
 theorem model_exists : ∃ ν k μ ℏ R : ℝ,
-    ModelAssumptions ν k μ ℏ R 1 ∧ ModelAssumptions ν k μ ℏ R 4 ∧
+    0 < ν ∧ 0 < k ∧ 0 < μ ∧ 0 < ℏ ∧ 0 < R ∧
+    R < turningRadius k 1 ∧ R < turningRadius k 4 ∧
       (10 : ℝ) ^ 20 ≤ halfLife ν k μ ℏ R 1 / halfLife ν k μ ℏ R 4 := by
-  refine ⟨1, 256, 3698, 197, 10, ?_, ?_, three_MeV_twenty_decades (by norm_num)⟩ <;>
-    constructor <;> norm_num [turningRadius]
+  refine ⟨1, 256, 3698, 197, 10, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    three_MeV_twenty_decades (by norm_num)⟩ <;> norm_num [turningRadius]
 
-theorem modelAssumptions_bridge {ν k μ ℏ R E : ℝ} (h : ModelAssumptions ν k μ ℏ R E) :
+/-- Sub-barrier decay is slower than the attempt rate and obeys the corrected half-life law. -/
+theorem modelAssumptions_bridge {ν k μ ℏ R E : ℝ}
+    (hν : 0 < ν) (hk : 0 < k) (hm : 0 < μ) (hh : 0 < ℏ)
+    (hR : 0 < R) (hE : 0 < E) (hc : R < turningRadius k E) :
     0 < decayConstant ν k μ ℏ R E ∧ decayConstant ν k μ ℏ R E < ν ∧
       log (halfLife ν k μ ℏ R E) = log (log 2 / ν) +
         actionScale k μ ℏ / √E * (π / 2 - radiusCorrection (R / turningRadius k E)) := by
-  obtain ⟨hp, hlt⟩ := transmission_between_zero_and_one h.coupling_pos h.mass_pos h.hbar_pos
-    h.energy_pos h.radius_pos.le h.below_barrier
-  exact ⟨mul_pos h.attempt_pos hp, mul_lt_of_lt_one_right h.attempt_pos hlt,
-    geigerNuttall_finiteRadius _ _ h.attempt_pos h.coupling_pos h.mass_pos h.hbar_pos
-      h.energy_pos h.radius_pos.le h.below_barrier.le⟩
+  obtain ⟨hp, hlt⟩ := transmission_between_zero_and_one hk hm hh
+    hE hR.le hc
+  exact ⟨mul_pos hν hp, mul_lt_of_lt_one_right hν hlt,
+    geigerNuttall_finiteRadius _ _ hν hk hm hh
+      hE hR.le hc.le⟩
 
 /-- With reduced Planck constant h/(2π), sub-barrier transmission lies in (0, 1). -/
 theorem transmission_bounds_of_planckConstant (p : Chemlib.Foundations.Premises.PlanckConstant)
@@ -393,8 +397,6 @@ theorem radiusCorrection_zero : radiusCorrection 0 = 0 := by
   simp [radiusCorrection]
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
 
 /-- Classical turning point for a Coulomb coefficient and alpha energy. -/
 def outerRadius (k : Quantity (Energy + base .length)) (e : Quantity Energy) :
@@ -414,8 +416,6 @@ def outerRadius (k : Quantity (Energy + base .length)) (e : Quantity Energy) :
     toUnits u (outerRadius k e) =
       toUnits u k / toUnits u e := by
   rw [outerRadius, toUnits_cast, toUnits_div]
-
-end
 
 open Chemlib.Foundations
 

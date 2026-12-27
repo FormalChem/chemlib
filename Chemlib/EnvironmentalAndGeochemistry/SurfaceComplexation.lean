@@ -70,11 +70,13 @@ private theorem denom_pos {h : ℝ} (hh : 0 < h) : 0 < denominator s h := by
   unfold denominator
   positivity [s.ka1_pos, s.ka2_pos]
 
+/-- The three protonation fractions exhaust the sites. -/
 theorem fractions_sum {h : ℝ} (hh : 0 < h) :
     alphaPlus s h + alphaNeutral s h + alphaMinus s h = 1 := by
   rw [alphaPlus, alphaNeutral, alphaMinus, ← add_div, ← add_div]
   exact div_self (denom_pos s hh).ne'
 
+/-- The site fractions obey both dissociation equilibria. -/
 theorem fractions_satisfy_mass_action (h : ℝ) :
     s.ka1 * alphaPlus s h = h * alphaNeutral s h ∧
     s.ka2 * alphaNeutral s h = h * alphaMinus s h := by
@@ -106,6 +108,7 @@ theorem speciation_of_mass_action {h plus neutral minus : ℝ} (hh : 0 < h)
 /-- Charge per unit area, from the difference in charged site populations. -/
 def chargeOfH (h : ℝ) : ℝ := p.F * s.total * (alphaPlus s h - alphaMinus s h)
 
+/-- Charged site populations determine the net surface charge. -/
 theorem charge_from_populations {h plus neutral minus : ℝ} (hh : 0 < h)
     (balance : s.total = plus + neutral + minus)
     (first : s.ka1 * plus = h * neutral) (second : s.ka2 * neutral = h * minus) :
@@ -114,6 +117,7 @@ theorem charge_from_populations {h plus neutral minus : ℝ} (hh : 0 < h)
   rw [hp, hm, chargeOfH]
   ring
 
+/-- Zero charge is equivalent to equality of the two charged populations. -/
 theorem charge_eq_zero_iff_populations_eq {h plus neutral minus : ℝ} (hh : 0 < h)
     (balance : s.total = plus + neutral + minus)
     (first : s.ka1 * plus = h * neutral) (second : s.ka2 * neutral = h * minus) :
@@ -121,6 +125,7 @@ theorem charge_eq_zero_iff_populations_eq {h plus neutral minus : ℝ} (hh : 0 <
   rw [charge_from_populations s p hh balance first second]
   simp [p.F_pos.ne', sub_eq_zero]
 
+/-- The charge is a rational function of proton activity. -/
 theorem charge_formula (h : ℝ) :
     chargeOfH s p h = p.F * s.total * ((h ^ 2 - s.ka1 * s.ka2) /
       (h ^ 2 + s.ka1 * h + s.ka1 * s.ka2)) := by
@@ -132,8 +137,7 @@ private def beta : ℕ → ℝ
   | 1 => 1 / s.ka2
   | _ + 2 => 1 / (s.ka1 * s.ka2)
 
-private theorem binding_model : MetalSpeciation.ModelAssumptions 2 (beta s) := by
-  refine ⟨by decide, rfl, ?_⟩
+private theorem beta_pos : ∀ i, 0 < i → i ≤ 2 → 0 < beta s i := by
   intro i hi hle
   interval_cases i <;> norm_num [beta] <;> positivity [s.ka1_pos, s.ka2_pos]
 
@@ -162,9 +166,10 @@ theorem charge_strictMonoOn_h : StrictMonoOn (chargeOfH s p) (Ioi 0) := by
   intro a ha b hb hab
   rw [charge_eq_mean s p ha, charge_eq_mean s p hb]
   exact mul_lt_mul_of_pos_left
-    (sub_lt_sub_right (MetalSpeciation.strictMonoOn_mean (binding_model s) ha hb hab) 1)
+    (sub_lt_sub_right (MetalSpeciation.strictMonoOn_mean (by decide) rfl (beta_pos s) ha hb hab) 1)
     (mul_pos p.F_pos s.total_pos)
 
+/-- The charge magnitude is strictly below the fully charged site limit. -/
 theorem charge_bounds {h : ℝ} (hh : 0 < h) :
     chargeOfH s p h ∈ Ioo (-(p.F * s.total)) (p.F * s.total) := by
   have hd := denom_pos s hh
@@ -183,6 +188,7 @@ theorem charge_bounds {h : ℝ} (hh : 0 < h) :
   exact ⟨by simpa [denominator] using mul_lt_mul_of_pos_left bounds.1 hs,
     by simpa [denominator] using mul_lt_mul_of_pos_left bounds.2 hs⟩
 
+/-- At zero charge proton activity equals the geometric mean of the two acid constants. -/
 theorem charge_zero_iff_h {h : ℝ} (hh : 0 < h) :
     chargeOfH s p h = 0 ↔ h = √(s.ka1 * s.ka2) := by
   rw [charge_formula]
@@ -228,12 +234,14 @@ theorem surface_fractions_of_mass_action (ph psi : ℝ) {plus neutral minus : �
   rw [hp, hn, hm]
   simp [mul_comm s.total, s.total_pos.ne']
 
+/-- The charge law uses the local proton activity at the given potential and bulk pH. -/
 theorem siteCharge_formula (ph psi : ℝ) :
     let h := surfaceH p ph psi
     siteCharge s p ph psi = p.F * s.total * ((h ^ 2 - s.ka1 * s.ka2) /
       (h ^ 2 + s.ka1 * h + s.ka1 * s.ka2)) :=
   charge_formula s p _
 
+/-- Raising bulk pH at fixed potential lowers the surface charge. -/
 theorem siteCharge_strictAnti_ph (psi : ℝ) : StrictAnti (fun ph => siteCharge s p ph psi) := by
   intro a b hab
   apply charge_strictMonoOn_h s p (surfaceH_pos p b psi) (surfaceH_pos p a psi)
@@ -241,6 +249,7 @@ theorem siteCharge_strictAnti_ph (psi : ℝ) : StrictAnti (fun ph => siteCharge 
     (Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 10) (neg_lt_neg hab))
     (Real.exp_pos _)
 
+/-- Raising potential at fixed bulk pH lowers the surface charge. -/
 theorem siteCharge_strictAnti_potential (ph : ℝ) : StrictAnti (siteCharge s p ph) := by
   intro a b hab
   apply charge_strictMonoOn_h s p (surfaceH_pos p ph b) (surfaceH_pos p ph a)
@@ -252,6 +261,7 @@ theorem siteCharge_strictAnti_potential (ph : ℝ) : StrictAnti (siteCharge s p 
 def fixedPotentialPzc (psi : ℝ) : ℝ :=
   AcidBase.pH (√(s.ka1 * s.ka2) / boltzmann p psi)
 
+/-- The potential-adjusted point of zero charge gives neutral sites. -/
 theorem fixedPotentialPzc_zero : fixedPotentialPzc s p 0 = pzc s := by
   simpa [fixedPotentialPzc, boltzmann] using ph_sqrt s
 
@@ -268,12 +278,14 @@ private theorem signs_at_root {f : ℝ → ℝ} {r : ℝ} (hf : StrictAnti f) (h
   rw [← hr]
   exact ⟨hf.lt_iff_gt, hf.injective.eq_iff, hf.lt_iff_gt⟩
 
+/-- The adjusted point of zero charge separates the two charge signs. -/
 theorem fixedPotential_signs (ph psi : ℝ) :
     (0 < siteCharge s p ph psi ↔ ph < fixedPotentialPzc s p psi) ∧
     (siteCharge s p ph psi = 0 ↔ ph = fixedPotentialPzc s p psi) ∧
     (siteCharge s p ph psi < 0 ↔ fixedPotentialPzc s p psi < ph) :=
   signs_at_root (siteCharge_strictAnti_ph s p psi) (siteCharge_at_pzc s p psi) ph
 
+/-- At zero potential the intrinsic point of zero charge separates the two charge signs. -/
 theorem zeroPotential_signs (ph : ℝ) :
     (0 < siteCharge s p ph 0 ↔ ph < pzc s) ∧
     (siteCharge s p ph 0 = 0 ↔ ph = pzc s) ∧
@@ -287,6 +299,7 @@ theorem grahame_strictMono : StrictMono (GouyChapman.surfaceCharge p) := by
   rw [(GouyChapman.surfaceCharge_hasDerivAt p psi).deriv]
   exact mul_pos (mul_pos p.ε_pos (GouyChapman.kappa_pos p)) (Real.cosh_pos _)
 
+/-- The Grahame relation spans all real surface charge densities. -/
 theorem grahame_surjective : Function.Surjective (GouyChapman.surfaceCharge p) := by
   intro q
   let A := √(8 * p.R * p.T * p.ε * p.c)
@@ -338,10 +351,12 @@ theorem existsUnique_potential (ph : ℝ) :
 /-- Surface charge density at the self-consistent diffuse-layer potential. -/
 def equilibriumCharge (ph : ℝ) : ℝ := siteCharge s p ph (equilibriumPotential s p ph)
 
+/-- At equilibrium the site charge agrees with the diffuse-layer relation. -/
 theorem equilibrium_grahame (ph : ℝ) :
     equilibriumCharge s p ph = GouyChapman.surfaceCharge p (equilibriumPotential s p ph) :=
   (existsUnique_potential s p ph).exists.choose_spec
 
+/-- Equilibrium potential decreases strictly with bulk pH. -/
 theorem equilibriumPotential_strictAnti : StrictAnti (equilibriumPotential s p) := by
   intro a b hab
   by_contra! h
@@ -351,28 +366,33 @@ theorem equilibriumPotential_strictAnti : StrictAnti (equilibriumPotential s p) 
   rw [equilibrium_grahame, equilibrium_grahame] at hsite
   exact hsite.not_ge ((grahame_strictMono p).monotone h)
 
+/-- Equilibrium charge decreases strictly with bulk pH. -/
 theorem equilibriumCharge_strictAnti : StrictAnti (equilibriumCharge s p) := by
   intro a b hab
   rw [equilibrium_grahame, equilibrium_grahame]
   exact grahame_strictMono p (equilibriumPotential_strictAnti s p hab)
 
+/-- Equilibrium charge increases strictly with positive bulk proton activity. -/
 theorem equilibriumCharge_strictMonoOn_bulkH :
     StrictMonoOn (fun h => equilibriumCharge s p (AcidBase.pH h)) (Ioi 0) := by
   intro a ha b hb hab
   exact equilibriumCharge_strictAnti s p
     (neg_lt_neg (Real.strictMonoOn_logb (by norm_num : (1 : ℝ) < 10) ha hb hab))
 
+/-- At the intrinsic point of zero charge the equilibrium potential vanishes. -/
 theorem equilibriumPotential_at_pzc : equilibriumPotential s p (pzc s) = 0 := by
   apply (existsUnique_potential s p (pzc s)).unique (equilibrium_grahame s p _)
   rw [GouyChapman.surfaceCharge_zero, ← fixedPotentialPzc_zero s p]
   exact siteCharge_at_pzc s p 0
 
+/-- The intrinsic point of zero charge determines the equilibrium potential sign. -/
 theorem equilibriumPotential_signs (ph : ℝ) :
     (0 < equilibriumPotential s p ph ↔ ph < pzc s) ∧
     (equilibriumPotential s p ph = 0 ↔ ph = pzc s) ∧
     (equilibriumPotential s p ph < 0 ↔ pzc s < ph) :=
   signs_at_root (equilibriumPotential_strictAnti s p) (equilibriumPotential_at_pzc s p) ph
 
+/-- The intrinsic point of zero charge determines the equilibrium charge sign. -/
 theorem equilibriumCharge_signs (ph : ℝ) :
     (0 < equilibriumCharge s p ph ↔ ph < pzc s) ∧
     (equilibriumCharge s p ph = 0 ↔ ph = pzc s) ∧
@@ -380,6 +400,7 @@ theorem equilibriumCharge_signs (ph : ℝ) :
   apply signs_at_root (equilibriumCharge_strictAnti s p)
   rw [equilibrium_grahame, equilibriumPotential_at_pzc, GouyChapman.surfaceCharge_zero]
 
+/-- The equilibrium potential and charge have the same sign. -/
 theorem equilibrium_potential_charge_signs (ph : ℝ) :
     (0 < equilibriumPotential s p ph ↔ 0 < equilibriumCharge s p ph) ∧
     (equilibriumPotential s p ph = 0 ↔ equilibriumCharge s p ph = 0) ∧

@@ -69,6 +69,7 @@ def edgeFlux (f b x : Rates (Sites n)) (i : Sites n) : ℝ :=
 def inventory (x extent : Rates (Sites n)) (i : Sites n) : ℝ :=
   x i + extent ((finRotate _).symm i) - extent i
 
+/-- Cyclic transfer between sites conserves total catalyst loading. -/
 theorem loading_conserved (x extent : Rates (Sites n)) :
     ∑ i, inventory x extent i = ∑ i, x i := by
   simp only [inventory, Finset.sum_sub_distrib, Finset.sum_add_distrib]
@@ -101,6 +102,7 @@ def tof (a b c d : ℝ) := (a * c - b * d) / rateSum a b c d
 def Steady (a b c d L x y : ℝ) : Prop :=
   x + y = L ∧ a * x - b * y = c * y - d * x
 
+/-- The steady-state balance determines the two coverages. -/
 theorem steady_coverages_iff {a b c d L x y : ℝ} (h : rateSum a b c d ≠ 0) :
     Steady a b c d L x y ↔
       x = L * (b + c) / rateSum a b c d ∧ y = L * (a + d) / rateSum a b c d := by
@@ -116,6 +118,7 @@ theorem steady_coverages_iff {a b c d L x y : ℝ} (h : rateSum a b c d ≠ 0) :
     have hl := sub_eq_zero.mp ((mul_eq_zero.mp hs).resolve_right h)
     exact ⟨hl, by rw [← hl] at hx; linarith only [hx]⟩
 
+/-- Substituting steady coverages gives the net turnover formula. -/
 theorem steady_rate_formula {a b c d L x y : ℝ} (h : rateSum a b c d ≠ 0)
     (hs : Steady a b c d L x y) :
     a * x - b * y = L * tof a b c d ∧ c * y - d * x = L * tof a b c d := by
@@ -123,6 +126,7 @@ theorem steady_rate_formula {a b c d L x y : ℝ} (h : rateSum a b c d ≠ 0)
   rw [hx, hy, tof]
   constructor <;> field_simp <;> ring
 
+/-- The steady-state balances determine a unique turnover rate. -/
 theorem existsUnique_steady_rate {a b c d L : ℝ} (h : rateSum a b c d ≠ 0) :
     ∃! r, ∃ x y, Steady a b c d L x y ∧ a * x - b * y = r := by
   have hs := (steady_coverages_iff (L := L) h).mpr ⟨rfl, rfl⟩
@@ -130,11 +134,13 @@ theorem existsUnique_steady_rate {a b c d L : ℝ} (h : rateSum a b c d ≠ 0) :
   rintro r ⟨x, y, hxy, rfl⟩
   exact (steady_rate_formula h hxy).1
 
+/-- The forward and reverse rate products determine the direction of turnover. -/
 theorem turnover_direction {a b c d : ℝ} (h : 0 < rateSum a b c d) :
     (0 < tof a b c d ↔ b * d < a * c) ∧ (tof a b c d < 0 ↔ a * c < b * d) ∧
     (0 < |tof a b c d| ↔ a * c ≠ b * d) := by
   simp [tof, h.ne', lt_div_iff₀ h, div_lt_iff₀ h, abs_pos, sub_ne_zero]
 
+/-- Turnover vanishes exactly at detailed balance. -/
 theorem zero_iff_detailed_balance {a b c d L x y : ℝ} (h : rateSum a b c d ≠ 0)
     (hL : 0 < L) (hs : Steady a b c d L x y) :
     (tof a b c d = 0 ↔ a * c = b * d) ∧
@@ -276,6 +282,7 @@ theorem cycle_campbell_sum {f b : Rates (Sites n)} {F : Rates (Sites n) → ℝ}
 def twoStepResponse (a b c d : ℝ) (s : Fin 2 → ℝ) : ℝ :=
   tof (s 0 * a) (s 0 * b) (s 1 * c) (s 1 * d)
 
+/-- Scaling all elementary rates together scales turnover by the same factor. -/
 theorem twoStep_scaling (a b c d t : ℝ) :
     twoStepResponse a b c d (fun _ => t) = t * tof a b c d := by
   unfold twoStepResponse tof rateSum
@@ -285,6 +292,7 @@ theorem twoStep_scaling (a b c d t : ℝ) :
     show t * a * (t * c) - t * b * (t * d) = t * (t * (a * c - b * d)) by ring,
     mul_div_mul_left _ _ ht, mul_div_assoc]
 
+/-- The two steps' degrees of rate control sum to one. -/
 theorem twoStep_campbell_sum {a b c d : ℝ} (h : rateSum a b c d ≠ 0)
     (hn : a * c ≠ b * d) : ∑ i, rateControl (twoStepResponse a b c d) i = 1 := by
   have hbase : twoStepResponse a b c d 1 = tof a b c d := by simp [twoStepResponse]
@@ -298,31 +306,13 @@ theorem twoStep_campbell_sum {a b c d : ℝ} (h : rateSum a b c d ≠ 0)
 
 open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
 
-/-- One directed elementary step of a catalytic cycle at fixed activities. -/
-structure CycleStep extends ArrheniusProcess where
-
-/-- A normalized example of this process. -/
-theorem CycleStep.nonempty : Nonempty CycleStep :=
-  arrhenius_process_nonempty.map CycleStep.mk
-
-instance : ActivatedRateLaw CycleStep where
-  prefactor m := m.A
-  barrier m := m.Ea
-  prefactor_pos m := m.A_pos
-  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
-  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
-
 /-- The products of activated forward and reverse rates determine the turnover sign. -/
-theorem CycleStep.tof_pos_iff (a b c d : CycleStep) (gas : GasConstant)
+theorem tof_pos_iff (a b c d : ArrheniusProcess) (gas : GasConstant)
     (t : PositiveTemperature) :
     0 < tof (molarRate a gas t) (molarRate b gas t) (molarRate c gas t) (molarRate d gas t) ↔
       molarRate b gas t * molarRate d gas t < molarRate a gas t * molarRate c gas t :=
   (turnover_direction (add_pos (add_pos (add_pos (molarRate_pos a gas t)
     (molarRate_pos b gas t)) (molarRate_pos c gas t)) (molarRate_pos d gas t))).1
-
-end
-
-noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

@@ -20,7 +20,7 @@ public import Chemlib.Foundations.UnitSystems
 public import Chemlib.StatisticalMechanics.EnsembleCore
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Chemlib.Electrochemistry.InterfaceKinetics
-public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Bridges.DimensionalLaws
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Chemlib.Electrochemistry.LimitingCurrent
 public import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport

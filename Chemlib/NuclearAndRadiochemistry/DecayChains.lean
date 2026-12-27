@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
@@ -77,6 +76,7 @@ structure SerialChain (n : ℕ) where
   ode : ∀ t, (∀ k, HasDerivAt (N k) (chainRate lam N k t) t) ∧
     HasDerivAt S (lam (Fin.last n) * N (Fin.last n) t) t
 
+/-- A closed serial chain conserves the sum of all populations. -/
 theorem serialChain_total_conserved {n : ℕ} (c : SerialChain n) (t : ℝ) :
     (∑ k, c.N k t) + c.S t = (∑ k, c.N k 0) + c.S 0 := by
   have hd (s : ℝ) : HasDerivAt (fun u => (∑ k, c.N k u) + c.S u) 0 s := by
@@ -240,10 +240,12 @@ theorem hasDerivAt_bateman (hl : Function.Injective lam) (P t : ℝ) (k : Fin (n
     rw [← hsum]
     ring
 
+/-- The parent population satisfies its first-order loss equation. -/
 theorem hasDerivAt_batemanN1 {l1 : ℝ} (_hl1 : 0 < l1) (N10 t : ℝ) :
     HasDerivAt (batemanN1 l1 N10) (-l1 * batemanN1 l1 N10 t) t := by
   convert (decayExp_deriv l1 t).const_mul N10 using 1 <;> unfold batemanN1 <;> ring
 
+/-- The daughter population gains parent decays and loses its own decays. -/
 theorem hasDerivAt_batemanN2 {l1 l2 : ℝ} (_hl1 : 0 < l1) (_hl2 : 0 < l2)
     (hne : l1 ≠ l2) (N10 N20 t : ℝ) :
     HasDerivAt (batemanN2 l1 l2 N10 N20)
@@ -255,6 +257,7 @@ theorem hasDerivAt_batemanN2 {l1 l2 : ℝ} (_hl1 : 0 < l1) (_hl2 : 0 < l2)
     field_simp [sub_ne_zero.mpr hne.symm]
     ring
 
+/-- The three Bateman populations sum to their initial inventory. -/
 theorem bateman_total_conserved {l1 l2 : ℝ} (hne : l1 ≠ l2) (N10 N20 N30 t : ℝ) :
     batemanN1 l1 N10 t + batemanN2 l1 l2 N10 N20 t + batemanN3 l1 l2 N10 N20 N30 t =
       N10 + N20 + N30 := by
@@ -262,6 +265,7 @@ theorem bateman_total_conserved {l1 l2 : ℝ} (hne : l1 ≠ l2) (N10 N20 N30 t :
   field_simp [sub_ne_zero.mpr hne.symm]
   ring
 
+/-- The stable final population accumulates daughter decays. -/
 theorem hasDerivAt_batemanN3 {l1 l2 : ℝ} (hl1 : 0 < l1) (hl2 : 0 < l2) (hne : l1 ≠ l2)
     (N10 N20 N30 t : ℝ) :
     HasDerivAt (batemanN3 l1 l2 N10 N20 N30) (l2 * batemanN2 l1 l2 N10 N20 t) t := by
@@ -274,6 +278,7 @@ theorem hasDerivAt_batemanN3 {l1 l2 : ℝ} (hl1 : 0 < l1) (hl2 : 0 < l2) (hne : 
     (hasDerivAt_batemanN2 hl1 hl2 hne N10 N20 t)).const_sub (N10 + N20 + N30) using 1
   ring
 
+/-- The equal-rate daughter formula satisfies the production and loss equation. -/
 theorem hasDerivAt_resonantN2 {l : ℝ} (_hl : 0 < l) (N10 N20 t : ℝ) :
     HasDerivAt (resonantN2 l N10 N20)
       (l * batemanN1 l N10 t - l * resonantN2 l N10 N20 t) t := by
@@ -284,11 +289,13 @@ theorem hasDerivAt_resonantN2 {l : ℝ} (_hl : 0 < l) (N10 N20 t : ℝ) :
     simp only [id_eq]
     ring
 
+/-- The equal-rate terminal population starts at its prescribed value. -/
 theorem batemanN3Res_zero (l N10 N20 N30 : ℝ) :
     batemanN3Res l N10 N20 N30 0 = N30 := by
   simp [batemanN3Res, batemanN1, resonantN2]
   ring
 
+/-- The equal-rate terminal population accumulates daughter decays. -/
 theorem hasDerivAt_batemanN3Res {l : ℝ} (hl : 0 < l) (N10 N20 N30 t : ℝ) :
     HasDerivAt (batemanN3Res l N10 N20 N30) (l * resonantN2 l N10 N20 t) t := by
   convert ((hasDerivAt_batemanN1 hl N10 t).const_sub (N10 + N20 + N30)).sub
@@ -296,17 +303,20 @@ theorem hasDerivAt_batemanN3Res {l : ℝ} (hl : 0 < l) (N10 N20 N30 t : ℝ) :
   · rfl
   · ring
 
+/-- The equal-rate chain conserves its initial inventory. -/
 theorem resonant_total_conserved (l N10 N20 N30 t : ℝ) :
     batemanN1 l N10 t + resonantN2 l N10 N20 t + batemanN3Res l N10 N20 N30 t =
       N10 + N20 + N30 := by
   unfold batemanN3Res
   ring
 
+/-- The Bateman populations attain their prescribed initial values. -/
 theorem bateman_initial {l1 l2 : ℝ} (hne : l1 ≠ l2) (N10 N20 N30 : ℝ) :
     batemanN1 l1 N10 0 = N10 ∧ batemanN2 l1 l2 N10 N20 0 = N20 ∧
       batemanN3 l1 l2 N10 N20 N30 0 = N30 := by
   simp [batemanN1, batemanN2, batemanN3, sub_ne_zero.mpr hne.symm]
 
+/-- The equal-rate daughter starts at its prescribed population. -/
 theorem resonantN2_zero (l N10 N20 : ℝ) : resonantN2 l N10 N20 0 = N20 := by
   simp [resonantN2]
 
@@ -318,6 +328,7 @@ private theorem terminal_nonneg {f g : ℝ → ℝ} (hd : ∀ s, HasDerivAt f (g
     (fun s hs => (hd s).deriv ▸ hg s (interior_subset hs))
   exact hzero.trans (hm self_mem_Ici ht ht)
 
+/-- The Bateman populations remain nonnegative at nonnegative times. -/
 theorem bateman_nonneg {l1 l2 N10 N20 N30 : ℝ} (hl1 : 0 < l1) (hl2 : 0 < l2)
     (hne : l1 ≠ l2) (h1 : 0 ≤ N10) (h2 : 0 ≤ N20) (h3 : 0 ≤ N30) (t : ℝ) (ht : 0 ≤ t) :
     0 ≤ batemanN1 l1 N10 t ∧ 0 ≤ batemanN2 l1 l2 N10 N20 t ∧
@@ -336,6 +347,7 @@ theorem bateman_nonneg {l1 l2 N10 N20 N30 : ℝ} (hl1 : 0 < l1) (hl2 : 0 < l2)
     (fun s hs => mul_nonneg hl2.le (daughter s hs)) _ ht
   rwa [(bateman_initial hne N10 N20 N30).2.2]
 
+/-- The equal-rate populations remain nonnegative at nonnegative times. -/
 theorem resonant_nonneg {l N10 N20 N30 : ℝ} (hl : 0 < l) (h1 : 0 ≤ N10)
     (h2 : 0 ≤ N20) (h3 : 0 ≤ N30) (t : ℝ) (ht : 0 ≤ t) :
     0 ≤ batemanN1 l N10 t ∧ 0 ≤ resonantN2 l N10 N20 t ∧ 0 ≤ batemanN3Res l N10 N20 N30 t := by
@@ -390,6 +402,7 @@ private theorem peak_deriv_sign {a b P : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a
     have h := exp_diff_div_pos (sub_ne_zero.mpr hne.symm) ht
     rwa [← neg_pos, ← neg_div, neg_sub]
 
+/-- The daughter peak time is characterized by the balance of production and decay. -/
 theorem daughterPeak_time_iff {a b P B : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b)
     (hP : 0 < P) (hB : B = 0) (t : ℝ) :
     deriv (batemanN2 a b P B) t = 0 ↔ t = daughterPeakTime a b := by
@@ -403,6 +416,7 @@ theorem daughterPeak_time_iff {a b P B : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a
   · rintro rfl
     simp [peak_deriv ha hb hne]
 
+/-- The daughter population rises up to its peak. -/
 theorem daughterPeak_mono {a b P B : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b)
     (hP : 0 < P) (hB : B = 0) :
     StrictMonoOn (batemanN2 a b P B) (Iic (daughterPeakTime a b)) := by
@@ -411,6 +425,7 @@ theorem daughterPeak_mono {a b P B : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠
     (fun t _ => (hasDerivAt_batemanN2 ha hb hne P 0 t).continuousAt.continuousWithinAt)
   simpa only [interior_Iic, mem_Iio] using fun t ht => (peak_deriv_sign ha hb hne hP t).1 ht
 
+/-- The daughter population falls after its peak. -/
 theorem daughterPeak_antitone {a b P B : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b)
     (hP : 0 < P) (hB : B = 0) :
     StrictAntiOn (batemanN2 a b P B) (Ici (daughterPeakTime a b)) := by
@@ -469,6 +484,7 @@ private theorem activity_ratio_eq (a b P t : ℝ) :
     b * batemanN2 a b P 0 t / (a * batemanN1 a P t) =
       (b / a) * (batemanN2 a b P 0 t / batemanN1 a P t) := by ring
 
+/-- For faster daughter decay the daughter-to-parent population ratio approaches a limit. -/
 theorem tendsto_transient_equilibrium {a b P : ℝ} (_ha : 0 < a) (hab : a < b) (hP : 0 < P) :
     Tendsto (fun t => batemanN2 a b P 0 t / batemanN1 a P t) atTop (𝓝 (a / (b - a))) := by
   have he : Tendsto (fun t : ℝ => Real.exp ((a - b) * t)) atTop (𝓝 0) :=
@@ -476,6 +492,7 @@ theorem tendsto_transient_equilibrium {a b P : ℝ} (_ha : 0 < a) (hab : a < b) 
   simp_rw [population_ratio_eq hP]
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub he |>.const_mul (a / (b - a))
 
+/-- For faster daughter decay the activity ratio approaches its transient equilibrium value. -/
 theorem tendsto_activity_ratio {a b P : ℝ} (ha : 0 < a) (hab : a < b) (hP : 0 < P) :
     Tendsto (fun t => b * batemanN2 a b P 0 t / (a * batemanN1 a P t)) atTop
       (𝓝 (b / (b - a))) := by
@@ -496,6 +513,7 @@ theorem activityRatio_tendsto_one :
   have h : ContinuousAt (fun r : ℝ => 1 / (1 - r)) 0 := by fun_prop (disch := norm_num)
   simpa using h.continuousWithinAt.tendsto (s := Ioi 0)
 
+/-- For faster parent decay both daughter-to-parent ratios diverge. -/
 theorem activityRatio_diverges_of_gt {a b P : ℝ} (hb : 0 < b) (hba : b < a) (hP : 0 < P) :
     Tendsto (fun t => batemanN2 a b P 0 t / batemanN1 a P t) atTop atTop ∧
       Tendsto (fun t => b * batemanN2 a b P 0 t / (a * batemanN1 a P t)) atTop atTop := by
@@ -556,26 +574,11 @@ theorem peakTime_pos (h₁ : 0 < k₁.value) (h₂ : 0 < k₂.value) (hne : k₁
 
 end
 
-open Chemlib.Foundations
-
 /-- One parent-to-daughter decay, tracking both populations in the closed pair. -/
 structure DecayPair where
   /-- Parent decay constant. -/
   k : Quantity Frequency
   hk : 0 < k.value
-
-/-- One daughter is produced per parent lost. -/
-noncomputable instance : StoichiometricSystem DecayPair Bool Unit where
-  ν _ := Matrix.of fun daughter _ => if daughter then 1 else -1
-  change _ v daughter := if daughter then v () else -v ()
-  balance _ v := by
-    funext i
-    cases i <;> simp [Matrix.mulVec, dotProduct, Stoichiometry.castReal]
-
-/-- The stoichiometric increment preserves the total number of nuclei. -/
-@[chemlib_simp] theorem DecayPair.balance (m : DecayPair) (v : Unit → ℝ) :
-    StoichiometricSystem.change m v false + StoichiometricSystem.change m v true = 0 :=
-  neg_add_cancel _
 
 /-- A Bateman parent population gives the correct age independently of daughter kinetics. -/
 @[chemlib_simp] theorem DecayPair.age (m : DecayPair) {n₀ : ℝ} (hn : 0 < n₀) (t : ℝ) :

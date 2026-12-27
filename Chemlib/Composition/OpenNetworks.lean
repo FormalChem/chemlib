@@ -4,10 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.StoichiometricSystemClass
 
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.StoichiometricMonoid
 public import Mathlib.Logic.Equiv.Sum
 
@@ -42,9 +40,16 @@ Reference: J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.
 
 @[expose] public section
 
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
+
 namespace Chemlib.Composition.OpenNetworks
 
-open Chemlib.Composition.StoichiometricMonoid (Complex)
+open Chemlib.Composition.StoichiometricMonoid (Complex netOfComplex netOfComplex_add)
 
 noncomputable section
 
@@ -102,6 +107,7 @@ def Glue.left (p : P) : Glue f g := Quot.mk _ (Sum.inl p)
 /-- Class of a place from the second network in the glued space. -/
 def Glue.right (q : Q) : Glue f g := Quot.mk _ (Sum.inr q)
 
+/-- The two images of a shared boundary port agree in the glued place set. -/
 theorem glue_boundary (b : B) : Glue.left f g (f b) = Glue.right f g (g b) :=
   Quot.sound (Seam.port b)
 
@@ -110,6 +116,7 @@ def Glue.desc {R : Sort v} (l : P → R) (r : Q → R) (h : ∀ b, l (f b) = r (
     Glue f g → R :=
   Quot.lift (Sum.elim l r) (by rintro _ _ ⟨b⟩; exact h b)
 
+/-- Maps agreeing on the boundary descend uniquely through the gluing. -/
 theorem glue_universal {R : Sort v} (l : P → R) (r : Q → R)
     (h : ∀ b, l (f b) = r (g b)) :
     ∃! k : Glue f g → R, (∀ p, k (Glue.left f g p) = l p) ∧
@@ -122,6 +129,7 @@ theorem glue_universal {R : Sort v} (l : P → R) (r : Q → R)
     | inl p => exact hl p
     | inr q => exact hr q
 
+/-- Gluing along embeddings preserves distinct places on the left. -/
 theorem glue_left_injective : Function.Injective (Glue.left f g) := by
   intro p p' heq
   let k := Glue.desc f g (fun a => p = a) (fun a => ∃ b, p = f b ∧ g b = a)
@@ -130,6 +138,7 @@ theorem glue_left_injective : Function.Injective (Glue.left f g) := by
       exact (g.injective eq) ▸ h⟩)
   exact (congrArg k heq).mp rfl
 
+/-- Gluing along embeddings preserves distinct places on the right. -/
 theorem glue_right_injective : Function.Injective (Glue.right f g) := by
   intro q q' heq
   let k := Glue.desc f g (fun a => ∃ b, q = g b ∧ f b = a) (fun a => q = a)
@@ -184,6 +193,7 @@ theorem compose_stoich (N : Network X Y) (M : Network Y Z) (s : Side) :
   exact ⟨fun t p => Finsupp.mapDomain_apply_of_injective (glue_left_injective _ _) (N.stoich s t) p,
     fun t p => Finsupp.mapDomain_apply_of_injective (glue_right_injective _ _) (M.stoich s t) p⟩
 
+/-- Parallel composition transports stoichiometry into the disjoint union of places. -/
 theorem tensor_stoich (N : Network X Y) (M : Network X' Y') (s : Side) :
     (∀ t p, (tensor N M).stoich s (Sum.inl t) (Sum.inl p) = N.stoich s t p) ∧
     (∀ t p, (tensor N M).stoich s (Sum.inr t) (Sum.inr p) = M.stoich s t p) := by
@@ -223,6 +233,7 @@ theorem compose_assoc (N : Network X Y) (M : Network Y Z) (K : Network Z W) :
         Equiv.sumAssoc_apply_inr, compose, Sum.elim_inl, Sum.elim_inr,
         ← Finsupp.mapDomain_comp] <;> rfl
 
+/-- An identity network on the inlet side leaves the network unchanged up to isomorphism. -/
 theorem compose_left_unit [Finite X] (N : Network X Y) :
     ∃ i : Iso (Equiv.refl X) (Equiv.refl Y) (compose (identity X) N) N,
       (∀ p, i.place (rightPlace (identity X) N p) = p) ∧ i.transition = Equiv.emptySum _ _ := by
@@ -241,6 +252,7 @@ theorem compose_left_unit [Finite X] (N : Network X Y) :
     rw [← Finsupp.mapDomain_comp]
     exact Finsupp.mapDomain_id
 
+/-- An identity network on the outlet side leaves the network unchanged up to isomorphism. -/
 theorem compose_right_unit [Finite Y] (N : Network X Y) :
     ∃ i : Iso (Equiv.refl X) (Equiv.refl Y) (compose N (identity Y)) N,
       (∀ p, i.place (leftPlace N (identity Y) p) = p) ∧ i.transition = Equiv.sumEmpty _ _ := by
@@ -259,6 +271,7 @@ theorem compose_right_unit [Finite Y] (N : Network X Y) :
     exact Finsupp.mapDomain_id
   · exact t.elim
 
+/-- Reassociating three parallel networks preserves their port and reaction data. -/
 theorem tensor_assoc {A B : Type u} (N : Network X Y) (M : Network X' Y') (K : Network A B) :
     ∃ i : Iso (Equiv.sumAssoc _ _ _) (Equiv.sumAssoc _ _ _) (tensor (tensor N M) K)
         (tensor N (tensor M K)),
@@ -274,6 +287,7 @@ theorem tensor_assoc {A B : Type u} (N : Network X Y) (M : Network X' Y') (K : N
 /-- The empty network serves as the parallel unit. -/
 abbrev emptyNetwork : Network PEmpty.{u+1} PEmpty := identity _
 
+/-- The empty network is a left unit for parallel composition. -/
 theorem tensor_left_unit (N : Network X Y) :
     ∃ i : Iso (Equiv.emptySum PEmpty.{u+1} X) (Equiv.emptySum PEmpty.{u+1} Y)
         (tensor emptyNetwork.{u} N) N,
@@ -291,6 +305,7 @@ theorem tensor_left_unit (N : Network X Y) :
     · exact y.elim
     · rfl
 
+/-- The empty network is a right unit for parallel composition. -/
 theorem tensor_right_unit (N : Network X Y) :
     ∃ i : Iso (Equiv.sumEmpty X PEmpty.{u+1}) (Equiv.sumEmpty Y PEmpty.{u+1})
         (tensor N emptyNetwork.{u}) N,
@@ -320,6 +335,7 @@ def braiding (N : Network X Y) (M : Network X' Y') :
   map_inlet := by rintro (x | x) <;> rfl
   map_outlet := by rintro (y | y) <;> rfl
 
+/-- Swapping parallel networks exchanges their boundary summands. -/
 theorem tensor_braiding (N : Network X Y) (M : Network X' Y') :
     ∃! i : Iso (Equiv.sumComm _ _) (Equiv.sumComm _ _) (tensor N M) (tensor M N),
       i.place = Equiv.sumComm _ _ ∧ i.transition = Equiv.sumComm _ _ := by
@@ -327,6 +343,7 @@ theorem tensor_braiding (N : Network X Y) (M : Network X' Y') :
   rintro ⟨p, t, hs, hi, ho⟩ ⟨rfl, rfl⟩
   rfl
 
+/-- Swapping the two summands twice restores their original order. -/
 theorem braiding_involutive (N : Network X Y) (M : Network X' Y') :
     (∀ p, (braiding M N).place ((braiding N M).place p) = p) ∧
     (∀ t, (braiding M N).transition ((braiding N M).transition t) = t) := by
@@ -360,6 +377,7 @@ def interchangePlaces :
     · cases p <;> rfl
     · cases q <;> rfl
 
+/-- Serial composition distributes over matching parallel branches up to isomorphism. -/
 theorem interchange :
     ∃ i : Iso (Equiv.refl _) (Equiv.refl _) (tensor (compose N K) (compose M L))
         (compose (tensor N M) (tensor K L)),
@@ -411,20 +429,6 @@ theorem outletAmount_compose (N : Network X Y) (M : Network Y Z)
 end
 
 end
-
-end Chemlib.Composition.OpenNetworks
-
-namespace Chemlib.Composition.OpenNetworks
-
-open Chemlib.Foundations StoichiometricMonoid
-
-/-- Net boundary change in an open realization of a stoichiometric system. -/
-theorem outlet_change_add {X Y : Type} {M R : Type*} (N : Network X Y) [Fintype R]
-    [StoichiometricSystem M N.Place R] (m : M) (y : Y) (u v : R → ℝ) :
-    StoichiometricSystem.change m (u + v) (N.outlet y) =
-      StoichiometricSystem.change m u (N.outlet y) +
-      StoichiometricSystem.change m v (N.outlet y) :=
-  congrFun (StoichiometricSystem.change_add m u v) _
 
 /-- Combining input multisets commutes with passage to signed stoichiometry. -/
 theorem combined_input {X Y : Type} (N : Network X Y) (r s : N.Transition) :

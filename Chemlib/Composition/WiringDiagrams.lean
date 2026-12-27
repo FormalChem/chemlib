@@ -4,10 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 public import Mathlib.CategoryTheory.Category.Cat
 public import Mathlib.CategoryTheory.Category.RelCat
 public import Mathlib.CategoryTheory.PathCategory.Basic
@@ -47,6 +45,13 @@ index types.
 -/
 
 @[expose] public section
+
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
 
 namespace Chemlib.Composition.WiringDiagrams
 
@@ -113,8 +118,10 @@ def substitute (D : Diagram I O) (i : I) (E : Diagram J (D i).box) :
 /-- The bijection reads a new label as its old label. -/
 def relabel (D : Diagram I O) (e : J ≃ I) : Diagram J O := fun j => D (e j)
 
+/-- Relabeling by the identity preserves the diagram. -/
 theorem relabel_id (D : Diagram I O) : relabel D (Equiv.refl I) = D := rfl
 
+/-- Consecutive relabelings compose. -/
 theorem relabel_comp (D : Diagram I O) (e : J ≃ I) (f : K ≃ J) :
     relabel (relabel D e) f = relabel D (f.trans e) := rfl
 
@@ -134,6 +141,7 @@ def nestedSlots (i : I) (j : J) :
   right_inv
     | .inl _ | .inr (.inl _) | .inr (.inr _) => rfl
 
+/-- Nested substitutions agree after reassociating the branch indices. -/
 theorem substitute_assoc (D : Diagram I O) (i : I) (E : Diagram J (D i).box)
     (j : J) (F : Diagram K (E j).box) :
     substitute (substitute D i E) (.inr j) F =
@@ -154,6 +162,7 @@ def leftUnitSlots : Slots Unit () J ≃ J where
     | .inl a => False.elim (a.property (Subsingleton.elim ..))
   right_inv _ := rfl
 
+/-- Substitution into the identity diagram returns the inserted diagram up to relabeling. -/
 theorem substitute_unit_left (D : Diagram I O) :
     substitute (identity O) () D = relabel D leftUnitSlots := by
   funext x
@@ -170,6 +179,7 @@ noncomputable def rightUnitSlots (i : I) : Slots I i Unit ≃ I where
     | .inr () => by simp
   right_inv a := by by_cases h : a = i <;> simp [h]
 
+/-- Inserting identities preserves the outer diagram up to relabeling. -/
 theorem substitute_unit_right (D : Diagram I O) (i : I) :
     substitute D i (identity (D i).box) = relabel D (rightUnitSlots i) := by
   funext x
@@ -196,6 +206,7 @@ private def swapLabel {i b : I} (h : b ≠ i) :
   right_inv
     | .inl ⟨.inl _, _⟩ | .inl ⟨.inr _, _⟩ | .inr _ => rfl
 
+/-- Independent branch substitutions commute after reindexing. -/
 theorem substitute_interchange (D : Diagram I O) {i b : I} (h : b ≠ i)
     (E : Diagram J (D i).box) (F : Diagram K (D b).box) :
     substitute (substitute D i E) (.inl ⟨b, h⟩) F =
@@ -212,6 +223,7 @@ def permutedSlots (e : K ≃ I) (f : L ≃ J) (k : K) : Slots K k L ≃ Slots I 
       left_inv := fun a => Subtype.ext (e.symm_apply_apply a.val)
       right_inv := fun a => Subtype.ext (e.apply_symm_apply a.val) } f
 
+/-- Relabeling the branches commutes with substitution. -/
 theorem substitute_relabel (D : Diagram I O) (e : K ≃ I) (k : K)
     (E : Diagram J (D (e k)).box) (f : L ≃ J) :
     substitute (relabel D e) k (relabel E f) =
@@ -232,17 +244,20 @@ def paste (D : Diagram I O) (i : I) (E : Diagram J (D i).box)
   | .inl a => s a.val
   | .inr j => t j
 
+/-- The identity diagram evaluates to its assigned relation. -/
 theorem eval_identity (s : System O) : eval (identity O) (fun _ => s) = s := by
   apply RelCat.Hom.ext
   ext p
   simp [eval, identity]
 
+/-- Consistent relabeling preserves the external relation. -/
 theorem eval_relabel (D : Diagram I O) (e : J ≃ I) (s : Assignment D) :
     eval (relabel D e) (fun j => s (e j)) = eval D s := by
   apply RelCat.Hom.ext
   ext p
   exact (e.surjective.exists (p := fun i => p ∈ ((D i).incoming ≫ s i ≫ (D i).outgoing).rel)).symm
 
+/-- Evaluation of a substitution factors through evaluation of the inner diagrams. -/
 theorem eval_substitute (D : Diagram I O) (i : I) (E : Diagram J (D i).box)
     (s : Assignment D) (t : Assignment E) :
     eval (substitute D i E) (paste D i E s t) =
@@ -343,15 +358,18 @@ def shapeInterpretation (D : Diagram I O) (s : Assignment D) : Vertex D ⥤q sys
 def shapeFunctor (D : Diagram I O) (s : Assignment D) : shapeCategory D ⥤ systemCategory :=
   Paths.lift (V := Vertex D) (shapeInterpretation D s)
 
+/-- The empty path acts by the identity relation. -/
 theorem shapeFunctor_map_id (D : Diagram I O) (s : Assignment D) (a : shapeCategory D) :
     (shapeFunctor D s).map (𝟙 a) = 𝟙 ((shapeFunctor D s).obj a) :=
   (shapeFunctor D s).map_id a
 
+/-- Concatenating paths composes their relations. -/
 theorem shapeFunctor_map_comp (D : Diagram I O) (s : Assignment D) {a b c : shapeCategory D}
     (f : a ⟶ b) (g : b ⟶ c) :
     (shapeFunctor D s).map (f ≫ g) = (shapeFunctor D s).map f ≫ (shapeFunctor D s).map g :=
   (shapeFunctor D s).map_comp f g
 
+/-- A single edge evaluates to its assigned system. -/
 theorem shapeFunctor_map_edge (D : Diagram I O) (s : Assignment D) {a b : Vertex D}
     (w : Edge D a b) : (shapeFunctor D s).map (edgePath w) = edgeSystem s w :=
   Paths.lift_toPath (shapeInterpretation D s) w
@@ -373,6 +391,7 @@ def Route.path {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs}
   edgePath (.incoming r.box x r.input r.incoming) ≫ edgePath (.process r.box) ≫
     edgePath (.outgoing r.box r.output y r.outgoing)
 
+/-- A route transmits exactly when its selected box connects the chosen internal ports. -/
 theorem shapeFunctor_route (D : Diagram I O) (s : Assignment D) {x : Fin O.inputs}
     {y : Fin O.outputs} (r : Route D x y) :
     (x, y) ∈ ((shapeFunctor D s).map r.path).rel ↔ (r.input, r.output) ∈ (s r.box).rel := by
@@ -381,6 +400,7 @@ theorem shapeFunctor_route (D : Diagram I O) (s : Assignment D) {x : Fin O.input
     (v = r.output ∧ y = y)) ↔ _
   simp
 
+/-- A pair belongs to the external relation exactly when some route transmits it. -/
 theorem eval_iff_shape_route (D : Diagram I O) (s : Assignment D) (x : Fin O.inputs)
     (y : Fin O.outputs) :
     (x, y) ∈ (eval D s).rel ↔ ∃ r : Route D x y, (x, y) ∈ ((shapeFunctor D s).map r.path).rel := by
@@ -421,18 +441,5 @@ def routedAmount {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs}
   rw [routedAmount, toUnits_cast, toUnits_mul]
 
 end
-
-end Chemlib.Composition.WiringDiagrams
-
-namespace Chemlib.Composition.WiringDiagrams
-
-open Chemlib.Foundations LinearTransportLaw
-
-/-- Two superposed input drops give the sum of their responses at the routed port. -/
-theorem routed_flux_add {I : Type} {M : Type*} [LinearTransportLaw M] {O : Interface}
-    {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs} (r : Route D x y)
-    (m : M) (u v : Fin (D r.box).box.inputs → ℝ) :
-    J m ((u + v) r.input) = J m (u r.input) + J m (v r.input) :=
-  flux_add m _ _
 
 end Chemlib.Composition.WiringDiagrams

@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -124,6 +123,7 @@ theorem forcing_add (a b c : ℝ) :
   simp only [forcing_eq_contrast_mul_shift]
   ring
 
+/-- For fixed baseline the forcing increases strictly with concentration. -/
 theorem forcing_strictMono {b : ℝ} (hb : 0 < b) :
     StrictMonoOn (forcing M b) (Set.Ioi 0) := by
   intro x hx y hy hxy
@@ -131,6 +131,7 @@ theorem forcing_strictMono {b : ℝ} (hb : 0 < b) :
   exact mul_lt_mul_of_pos_left (Real.log_lt_log (div_pos hx hb)
     (div_lt_div_of_pos_right hxy hb)) (div_pos M.contrast_pos M.decay_pos)
 
+/-- The marginal forcing varies inversely with concentration. -/
 theorem forcing_hasDerivAt {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
     HasDerivAt (forcing M b) ((M.contrast / M.decay) / c) c := by
   have h := ((Real.hasDerivAt_log hc.ne').sub_const (Real.log b)).const_mul
@@ -164,10 +165,12 @@ theorem forcing_mul_concentration {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     forcing M b (r * b) = (M.contrast / M.decay) * Real.log r := by
   rw [forcing_log_ratio M hb (mul_pos hr hb), mul_div_cancel_right₀ _ hb.ne']
 
+/-- Doubling concentration gives a forcing proportional to the logarithm of two. -/
 theorem doubling_forcing {b : ℝ} (hb : 0 < b) :
     forcing M b (2 * b) = (M.contrast / M.decay) * Real.log 2 :=
   forcing_mul_concentration M hb (by norm_num)
 
+/-- Two positive baselines give the same doubling forcing. -/
 theorem doubling_baseline_independent {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     forcing M a (2 * a) = forcing M b (2 * b) := by
   rw [doubling_forcing M ha, doubling_forcing M hb]
@@ -190,6 +193,7 @@ theorem modelAssumptions_bridge {b : ℝ} (hb : 0 < b) :
 
 end
 
+/-- A logarithmic response realizes unit contrast and decay. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   refine ⟨⟨1, zero_lt_one, 1, zero_lt_one, Real.log, ?_⟩⟩
   intro c hc
@@ -239,21 +243,5 @@ theorem forcing_in_units (model : ModelAssumptions) (u : UnitScale)
     forcing model (toUnits u b) (toUnits u c) = forcing model b.value c.value := by
   rw [forcing_log_ratio model (toUnits_pos u hb) (toUnits_pos u hc),
     dimensionless_ratio_unit_invariant, forcing_log_ratio model hb hc]
-
-open Chemlib.Foundations
-
-/-- Band response to a logarithmic loading change. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
-  L s := s.contrast / s.decay
-  J s x := s.contrast / s.decay * x
-  nonneg s := (div_pos s.contrast_pos s.decay_pos).le
-  linear _ _ := rfl
-
-
-/-- Forcing and the logarithmic loading change have matching signs. -/
-theorem forcing_passive (s : ModelAssumptions) {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
-    0 ≤ Real.log (c / b) * forcing s b c := by
-  rw [forcing_log_ratio s hb hc]
-  exact LinearTransportLaw.dissipation_nonneg s _
 
 end Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
