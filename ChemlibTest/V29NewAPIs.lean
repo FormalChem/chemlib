@@ -23,7 +23,9 @@ example {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
     [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)
     {k : Rates R} (hk : PosRates k) (hd : N.deficiency = 0) (hw : N.IsWeaklyReversible)
     (x : S → ℝ) (hx : IsPos x) : ∃ y, N.PosCompatClass x y ∧ N.IsComplexBalanced k y := by
-  obtain ⟨y, ⟨hy, _, hb⟩, _⟩ := N.deficiency_zero_theorem hk hd hw x hx
+  let m : RatedNetwork S C R := ⟨N, k, hk⟩
+  obtain ⟨y, ⟨hy, _, hb⟩, _⟩ := (ReactionNetworkSystem.toNetwork m).deficiency_zero_theorem
+    (ReactionNetworkSystem.rateConst_pos m) hd hw x hx
   exact ⟨y, hy, hb⟩
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

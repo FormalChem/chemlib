@@ -15,7 +15,7 @@ open Chemlib Chemlib.Foundations Units Premises Matrix
 
 #check ChemicalMixture
 #check Thermodynamics.ThermodynamicPhase
-#check Kinetics.ReactionNetworkSystem
+#check Kinetics.ReactionNetworkSystem.toNetwork
 #check QuantumChemistry.Operators.QuantumHamiltonianSystem
 
 example (s : ThermalState) : 0 < s.R * s.T := by chemlib_pos

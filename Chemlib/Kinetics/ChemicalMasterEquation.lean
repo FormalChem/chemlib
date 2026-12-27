@@ -232,7 +232,7 @@ def firingExposure
   rw [firingExposure, toUnits_cast, toUnits_mul]
 
 /-- An unavailable reactant rules out firing over any frozen-state interval. -/
-@[chemlib_simp] theorem exposure_blocked (V : ℝ) (r : Fin (reactionCount m)) (n : S → ℕ)
+@[chemlib_simp] theorem exposure_blocked (V : ℝ) (r : ReactionLabel m) (n : S → ℕ)
     (h : ¬ (toNetwork m).complexVec ((toNetwork m).source r) ≤ n)
     (dt : Quantity (base .time)) :
     firingExposure ⟨(toNetwork m).propensity (rateConst m) V r n⟩ dt = 0 := by

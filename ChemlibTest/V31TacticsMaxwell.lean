@@ -19,40 +19,40 @@ section Charts
 
 variable {f T P S V μ : Potential} {x y n : ℝ}
 
-theorem internal (c : Internal f T P μ) (h : MixedPartials f x y n) :
+theorem internal (c : Internal f T P μ) (h : SliceC2 f x y n) :
     dY T x y n = -dX P x y n := by chemlib_maxwell
 
-theorem enthalpy (c : Enthalpy f T V μ) (h : MixedPartials f x y n) :
+theorem enthalpy (c : Enthalpy f T V μ) (h : SliceC2 f x y n) :
     dY T x y n = dX V x y n := by chemlib_maxwell
 
-theorem helmholtz (c : Helmholtz f S P μ) (h : MixedPartials f x y n) :
+theorem helmholtz (c : Helmholtz f S P μ) (h : SliceC2 f x y n) :
     dY S x y n = dX P x y n := by chemlib_maxwell
 
-theorem gibbs (c : Gibbs f S V μ) (h : MixedPartials f x y n) :
+theorem gibbs (c : Gibbs f S V μ) (h : SliceC2 f x y n) :
     dY S x y n = -dX V x y n := by chemlib_maxwell
 
-theorem molarVolume (c : Gibbs f S V μ) (h : MixedPartials (yAmount f) y n x) :
+theorem molarVolume (c : Gibbs f S V μ) (h : SliceC2 (yAmount f) y n x) :
     dY μ x y n = dN V x y n := by chemlib_maxwell
 
-theorem molarEntropy (c : Gibbs f S V μ) (h : MixedPartials (xAmount f) x n y) :
+theorem molarEntropy (c : Gibbs f S V μ) (h : SliceC2 (xAmount f) x n y) :
     dX μ x y n = -dN S x y n := by chemlib_maxwell
 
-theorem pressureAmount (c : Internal f T P μ) (h : MixedPartials (yAmount f) y n x) :
+theorem pressureAmount (c : Internal f T P μ) (h : SliceC2 (yAmount f) y n x) :
     dY μ x y n + dN P x y n = 0 := by chemlib_maxwell
 
-theorem composite (c : Gibbs f S V μ) (h : MixedPartials f x y n)
-    (k : MixedPartials (xAmount f) x n y) :
+theorem composite (c : Gibbs f S V μ) (h : SliceC2 f x y n)
+    (k : SliceC2 (xAmount f) x n y) :
     dX μ x y n * dY S x y n = dN S x y n * dX V x y n := by chemlib_maxwell
 
 example : dY (dX f) x y n = dX (dY f) x y n ∨ True := by
   fail_if_success (left; chemlib_maxwell)
   exact Or.inr trivial
 
-example (_h : MixedPartials f x y n) : dY (dX f) x y n = -dX (dY f) x y n ∨ True := by
+example (_h : SliceC2 f x y n) : dY (dX f) x y n = -dX (dY f) x y n ∨ True := by
   fail_if_success (left; chemlib_maxwell)
   exact Or.inr trivial
 
-example (_h : MixedPartials f x y n) : dX (dN f) x y n = dN (dX f) x y n ∨ True := by
+example (_h : SliceC2 f x y n) : dX (dN f) x y n = dN (dX f) x y n ∨ True := by
   fail_if_success (left; chemlib_maxwell)
   exact Or.inr trivial
 
@@ -85,7 +85,7 @@ example (a b : ℝ) : a + b = b + a := by
   exact add_comm _ _
 
 theorem chartAndWork {f S V μ : Potential} {n : ℝ} (c : Gibbs f S V μ)
-    (h : MixedPartials f t p n) (l : Legendre U H F G t s p v) :
+    (h : SliceC2 f t p n) (l : Legendre U H F G t s p v) :
     dY S t p n = -dX V t p n ∧ G * dY S t p n = -(F + p * v) * dX V t p n := by
   constructor
   chemlib_maxwell

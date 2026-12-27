@@ -47,6 +47,10 @@ charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964), 119–134.
 
 @[expose] public section
 
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
+
 namespace Chemlib.Structure.SachsTheorem
 
 open Finset Matrix SimpleGraph
@@ -665,20 +669,5 @@ def matchingBinding {Z : Type*} [Fintype Z] [DecidableEq Z]
   rw [matchingBinding_value, Quantity.smul_value]
 
 end
-
-end Chemlib.Structure.SachsTheorem
-
-namespace Chemlib.Structure.SachsTheorem
-
-open MolecularStructureSystem
-
-variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
-
-variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
-
-/-- The Sachs expansion of a molecular graph recovers its characteristic polynomial. -/
-theorem structure_sachs :
-    sachsPolynomial (graph m) = charPoly (graph m) :=
-  sachsPolynomial_eq_charPoly (graph m)
 
 end Chemlib.Structure.SachsTheorem

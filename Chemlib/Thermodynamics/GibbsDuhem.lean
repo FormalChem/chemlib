@@ -250,13 +250,13 @@ open Chemlib.Meta.MaxwellTactics
 variable {G S V μ : Potential} {t p n : ℝ}
 
 /-- For extensive entropy, the temperature coefficient of the pure residual vanishes. -/
-theorem thermal_residual (c : Gibbs G S V μ) (h : MixedPartials (xAmount G) t n p)
+theorem thermal_residual (c : Gibbs G S V μ) (h : SliceC2 (xAmount G) t n p)
     (hs : S t p n = n * dN S t p n) : S t p n + n * dX μ t p n = 0 := by
   rw [hs]
   chemlib_maxwell
 
 /-- For extensive volume, the pressure coefficient vanishes as well. -/
-theorem mechanical_residual (c : Gibbs G S V μ) (h : MixedPartials (yAmount G) p n t)
+theorem mechanical_residual (c : Gibbs G S V μ) (h : SliceC2 (yAmount G) p n t)
     (hv : V t p n = n * dN V t p n) : n * dY μ t p n - V t p n = 0 := by
   rw [hv]
   chemlib_maxwell

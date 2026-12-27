@@ -7,6 +7,7 @@ module
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.BurnsideOrbits
+public import Chemlib.Structure.StructureClass
 public import Mathlib.Algebra.Algebra.Defs
 public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
@@ -341,14 +342,14 @@ end Chemlib.Structure.PolyaEnumeration
 
 namespace Chemlib.Structure.PolyaEnumeration
 
-open MolecularStructureSystem
+open MolecularStructure
 
-variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+variable {M V Γ : Type*} (sys : MolecularStructure M V Γ) (m : M)
 
 open scoped Classical in
 /-- Cycle sizes of a site symmetry account for every molecular site. -/
 theorem site_cycle_sum [Fintype V] (g : Γ) :
-    ∑ q, cycleLength (perm m g) q = Fintype.card V :=
-  sum_cycleLengths (perm m g)
+    ∑ q, cycleLength (perm sys m g) q = Fintype.card V :=
+  sum_cycleLengths (perm sys m g)
 
 end Chemlib.Structure.PolyaEnumeration

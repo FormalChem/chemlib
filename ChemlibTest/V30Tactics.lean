@@ -103,36 +103,36 @@ example (a b c d : ℝ) :
 
 example : jacobian S V S V = 0 := by simp only [chemlib_maxwell_simp]
 
-example (G : Potential) (h : MixedPartials G T p n) :
+example (G : Potential) (h : SliceC2 G T p n) :
     dY (-dX G) T p n = -dX (dY G) T p n := by chemlib_maxwell
 
-example (F : Potential) (h : MixedPartials F T V n) :
+example (F : Potential) (h : SliceC2 F T V n) :
     dY (-dX F) T V n = dX (-dY F) T V n := by chemlib_maxwell
 
-example (H : Potential) (h : MixedPartials H S p n) :
+example (H : Potential) (h : SliceC2 H S p n) :
     dY (dX H) S p n = dX (dY H) S p n := by chemlib_maxwell
 
-example (E : Potential) (h : MixedPartials E S V n) :
+example (E : Potential) (h : SliceC2 E S V n) :
     dY (dX E) S V n = -dX (-dY E) S V n := by chemlib_maxwell
 
-example (G entropy volume : Potential) (h : MixedPartials G T p n)
+example (G entropy volume : Potential) (h : SliceC2 G T p n)
     (hs : entropy = -dX G) (hv : volume = dY G) :
     dY entropy T p n = -dX volume T p n := by chemlib_maxwell
 
-example (G : Potential) (h : MixedPartials G T p n) (m : ℝ) :
+example (G : Potential) (h : SliceC2 G T p n) (m : ℝ) :
     dY (dX G) T p m = dX (dY G) T p m ∨ dY (dX G) T p n = dX (dY G) T p n := by
   fail_if_success (left; chemlib_maxwell)
   right
   chemlib_maxwell
 
 example (G : Potential) : dY (dX G) T p n = dX (dY G) T p n ∨
-    (MixedPartials G T p n → dY (dX G) T p n = dX (dY G) T p n) := by
+    (SliceC2 G T p n → dY (dX G) T p n = dX (dY G) T p n) := by
   fail_if_success (left; chemlib_maxwell)
   right
   intro h
   chemlib_maxwell
 
-example (G : Potential) (h : MixedPartials G T p n) :
+example (G : Potential) (h : SliceC2 G T p n) :
     dY (-dX G) T p n = dX (dY G) T p n ∨ dY (dX G) T p n = dX (dY G) T p n := by
   fail_if_success (left; chemlib_maxwell)
   right

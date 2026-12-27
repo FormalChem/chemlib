@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Thermodynamics.MaxwellRelations
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.DomainSimpSets
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -31,17 +32,36 @@ def dX (f : Potential) (x y n : ℝ) : ℝ := deriv (fun t => f t y n) x
 /-- Derivative in the second coordinate at fixed first coordinate and amount. -/
 def dY (f : Potential) (x y n : ℝ) : ℝ := deriv (fun t => f x t n) y
 
-/-- Both mixed partials exist and agree. The chart and composition are common to both. -/
-structure MixedPartials (f : Potential) (x y n : ℝ) : Prop where
-  first : DifferentiableAt ℝ (fun t => f t y n) x
-  second : DifferentiableAt ℝ (fun t => f x t n) y
-  mixed : ∃ m, HasDerivAt (fun t => dX f x t n) m y ∧ HasDerivAt (fun t => dY f t y n) m x
+open Chemlib.Thermodynamics.MaxwellRelations
+open Filter Topology
 
-/-- The common mixed derivative identifies the two orders of differentiation. -/
-theorem MixedPartials.symmetry {f : Potential} {x y n : ℝ} (h : MixedPartials f x y n) :
+/-- Twice continuous differentiability on the slice with fixed third coordinate. -/
+abbrev SliceC2 (f : Potential) (x y n : ℝ) :=
+  ContDiffAt ℝ 2 (fun z : ℝ × ℝ => f z.1 z.2 n) (x, y)
+
+/-- Schwarz symmetry of the two coordinate derivatives on a smooth slice. -/
+theorem SliceC2.symmetry {f : Potential} {x y n : ℝ} (h : SliceC2 f x y n) :
     dY (dX f) x y n = dX (dY f) x y n := by
-  obtain ⟨_, hxy, hyx⟩ := h.mixed
-  exact hxy.deriv.trans hyx.deriv.symm
+  let F : Field := fun z => f z.1 z.2 n
+  have hf : ContDiffAt ℝ 2 F (x, y) := h
+  have hd := (hf.fderiv_right (m := 1) (by decide)).differentiableAt_one
+  have hx : DifferentiableAt ℝ (firstPartial F) (x, y) :=
+    hd.clm_apply (differentiableAt_const _)
+  have hy : DifferentiableAt ℝ (secondPartial F) (x, y) :=
+    hd.clm_apply (differentiableAt_const _)
+  have h₁ : (fun t => dX f x t n) =ᶠ[𝓝 y] (fun t => firstPartial F (x, t)) := by
+    have ht : Tendsto (fun t => (x, t)) (𝓝 y) (𝓝 (x, y)) :=
+      tendsto_const_nhds.prodMk_nhds tendsto_id
+    filter_upwards [ht.eventually (hf.eventually (by simp))] with t h'
+    exact (firstPartial_eq_deriv _ _ (h'.differentiableAt (by decide))).symm
+  have h₂ : (fun t => dY f t y n) =ᶠ[𝓝 x] (fun t => secondPartial F (t, y)) := by
+    have ht : Tendsto (fun t => (t, y)) (𝓝 x) (𝓝 (x, y)) :=
+      tendsto_id.prodMk_nhds tendsto_const_nhds
+    filter_upwards [ht.eventually (hf.eventually (by simp))] with t h'
+    exact (secondPartial_eq_deriv _ _ (h'.differentiableAt (by decide))).symm
+  have e := mixedPartials_commute hf
+  rw [secondPartial_eq_deriv _ _ hx, firstPartial_eq_deriv _ _ hy] at e
+  exact h₁.deriv_eq.trans (e.trans h₂.deriv_eq.symm)
 
 /-- Differentiate a negative conjugate in the first coordinate. -/
 theorem dX_neg (f : Potential) (x y n : ℝ) : dX (-f) x y n = -dX f x y n :=
@@ -90,11 +110,11 @@ theorem dN_neg (f : Potential) (x y n : ℝ) : dN (-f) x y n = -dN f x y n :=
   deriv.fun_neg
 
 /-- Chemical cross derivative with the first natural coordinate. -/
-theorem chemicalX {f : Potential} {x y n : ℝ} (h : MixedPartials (xAmount f) x n y) :
+theorem chemicalX {f : Potential} {x y n : ℝ} (h : SliceC2 (xAmount f) x n y) :
     dX (dN f) x y n = dN (dX f) x y n := h.symmetry.symm
 
 /-- Chemical cross derivative with the second natural coordinate. -/
-theorem chemicalY {f : Potential} {x y n : ℝ} (h : MixedPartials (yAmount f) y n x) :
+theorem chemicalY {f : Potential} {x y n : ℝ} (h : SliceC2 (yAmount f) y n x) :
     dY (dN f) x y n = dN (dY f) x y n := h.symmetry.symm
 
 /-- Conjugate fields in a chart. The signs belong to the energy differential. -/
@@ -118,29 +138,29 @@ abbrev Helmholtz (F S P μ : Potential) := Chart F (-S) (-P) μ
 abbrev Gibbs (G S V μ : Potential) := Chart G (-S) V μ
 
 /-- At fixed amount, (∂T/∂V)ₛ = −(∂P/∂S)ᵥ. -/
-theorem internal_maxwell (c : Internal f T P μ) (h : MixedPartials f x y n) :
+theorem internal_maxwell (c : Internal f T P μ) (h : SliceC2 f x y n) :
     dY T x y n = -dX P x y n := by rw [c.first, h.symmetry, ← c.second, dX_neg]
 
 /-- At fixed amount, (∂T/∂P)ₛ = (∂V/∂S)ₚ. -/
-theorem enthalpy_maxwell (c : Enthalpy f T V μ) (h : MixedPartials f x y n) :
+theorem enthalpy_maxwell (c : Enthalpy f T V μ) (h : SliceC2 f x y n) :
     dY T x y n = dX V x y n := by rw [c.first, c.second, h.symmetry]
 
 /-- At fixed amount, (∂S/∂V)ₜ = (∂P/∂T)ᵥ. -/
-theorem helmholtz_maxwell (c : Helmholtz f S P μ) (h : MixedPartials f x y n) :
+theorem helmholtz_maxwell (c : Helmholtz f S P μ) (h : SliceC2 f x y n) :
     dY S x y n = dX P x y n := by
   simpa only [← c.first, ← c.second, dY_neg, dX_neg, neg_inj] using h.symmetry
 
 /-- At fixed amount, (∂S/∂P)ₜ = −(∂V/∂T)ₚ. -/
-theorem gibbs_maxwell (c : Gibbs f S V μ) (h : MixedPartials f x y n) :
+theorem gibbs_maxwell (c : Gibbs f S V μ) (h : SliceC2 f x y n) :
     dY S x y n = -dX V x y n := by
   rw [neg_eq_iff_eq_neg.mp c.first, c.second, dY_neg, h.symmetry]
 
 /-- Gibbs chemical potential has pressure derivative equal to partial molar volume. -/
-theorem gibbs_volume (c : Gibbs f S V μ) (h : MixedPartials (yAmount f) y n x) :
+theorem gibbs_volume (c : Gibbs f S V μ) (h : SliceC2 (yAmount f) y n x) :
     dY μ x y n = dN V x y n := by rw [c.chemical, c.second, chemicalY h]
 
 /-- Gibbs chemical potential has temperature derivative equal to minus partial molar entropy. -/
-theorem gibbs_entropy (c : Gibbs f S V μ) (h : MixedPartials (xAmount f) x n y) :
+theorem gibbs_entropy (c : Gibbs f S V μ) (h : SliceC2 (xAmount f) x n y) :
     dX μ x y n = -dN S x y n := by rw [c.chemical, chemicalX h, ← c.first, dN_neg]
 
 /-- Pointwise Legendre square evaluated at a common thermodynamic state. -/
@@ -236,8 +256,8 @@ private meta def collect (target : Expr) : MetaM Evidence := do
     if decl.isImplementationDetail then continue
     let ty := decl.type.consumeMData
     let h := decl.toExpr
-    if ty.isAppOf ``MixedPartials then
-      ev ← ev.insert (← mkAppM ``MixedPartials.symmetry #[h])
+    if ty.isAppOf ``SliceC2 then
+      ev ← ev.insert (← mkAppM ``SliceC2.symmetry #[h])
       let pot := ty.getAppArgs[0]!
       if pot.isAppOf ``xAmount then ev ← ev.insert (← mkAppM ``chemicalX #[h])
       if pot.isAppOf ``yAmount then ev ← ev.insert (← mkAppM ``chemicalY #[h])

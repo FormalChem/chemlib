@@ -9,7 +9,8 @@ public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.FirstOrderRateLaws
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.StoichiometricSystemClass
+public import Chemlib.Kinetics.MassAction
 public import Chemlib.Foundations.QuantityBridge
 /-!
 # Reversible first-order reaction and approach to equilibrium
@@ -344,8 +345,8 @@ def exchangeNetwork : ReactionNetwork (Fin 2) (Fin 2) (Fin 2) where
 
 instance exchangeSystem :
     ReactionNetworkSystem ReversibleFirstOrder.ModelAssumptions (Fin 2) where
-  complexCount _ := 2
-  reactionCount _ := 2
+  ComplexLabel _ := Fin 2
+  ReactionLabel _ := Fin 2
   toNetwork _ := exchangeNetwork
   rateConst m := ![m.kf, m.kr]
   rateConst_pos m i := by

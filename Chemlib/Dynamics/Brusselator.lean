@@ -400,15 +400,6 @@ noncomputable def steadyConcentration (A B : ℝ) (i : Fin 2)
   unfold steadyConcentration
   rw [toUnits_cast, toUnits_mul]
 
-open Chemlib.Foundations ChemicalMixture
-
-/-- A mixture component used as concentration scale gives nonnegative steady levels. -/
-theorem steadyConcentration_nonneg {M S : Type*} [Fintype S] [ChemicalMixture M S]
-    (m : M) (j : S) {A B : ℝ} (ha : 0 < A) (hb : 0 < B) (i : Fin 2)
-    (c : Quantity Concentration) (hc : 0 ≤ c.value) :
-    0 ≤ (steadyConcentration A B i ⟨moleFraction m j * c.value⟩).value :=
-  mul_nonneg (steadyState_pos ha hb i).le (mul_nonneg (moleFraction_nonneg m j) hc)
-
 end Chemlib.Dynamics.Brusselator
 
 noncomputable section
@@ -424,8 +415,8 @@ structure BrusselatorNetwork where
 
 instance BrusselatorNetwork.system :
     ReactionNetworkSystem BrusselatorNetwork (Fin 2) where
-  complexCount _ := 5
-  reactionCount _ := 4
+  ComplexLabel _ := Fin 5
+  ReactionLabel _ := Fin 4
   toNetwork _ :=
     { complexVec := ![![0, 0],
         ![1, 0],
@@ -448,7 +439,7 @@ theorem BrusselatorNetwork.flux (n : BrusselatorNetwork) (x : Fin 2 → ℝ) :
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
       Brusselator.field] <;> ring
 

@@ -37,18 +37,27 @@ namespace Chemlib.Kinetics
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
+universe uC uR
+
 /-- A family of labelled networks with positive mass-action constants. -/
 class ReactionNetworkSystem (N : Type*) (S : outParam Type*) [Fintype S] [DecidableEq S] where
-  /-- Number of labelled complexes. -/
-  complexCount : N → ℕ
-  /-- Number of labelled reaction channels. -/
-  reactionCount : N → ℕ
+  /-- Complex labels for each network. -/
+  ComplexLabel : N → Type uC
+  /-- Directed channel labels for each network. -/
+  ReactionLabel : N → Type uR
+  [finiteC : ∀ n, Fintype (ComplexLabel n)]
+  [finiteR : ∀ n, Fintype (ReactionLabel n)]
+  [decC : ∀ n, DecidableEq (ComplexLabel n)]
+  [decR : ∀ n, DecidableEq (ReactionLabel n)]
   /-- Stoichiometry and directed incidence data. -/
-  toNetwork : (n : N) → ReactionNetwork S (Fin (complexCount n)) (Fin (reactionCount n))
+  toNetwork : (n : N) → ReactionNetwork S (ComplexLabel n) (ReactionLabel n)
   /-- Rate constant in the chosen concentration and time units. -/
-  rateConst : (n : N) → Fin (reactionCount n) → ℝ
+  rateConst : (n : N) → ReactionLabel n → ℝ
   /-- Every labelled channel is active at positive concentrations. -/
   rateConst_pos : ∀ n r, 0 < rateConst n r
+
+attribute [instance_reducible, instance] ReactionNetworkSystem.finiteC ReactionNetworkSystem.finiteR
+  ReactionNetworkSystem.decC ReactionNetworkSystem.decR
 
 namespace ReactionNetworkSystem
 
@@ -63,33 +72,33 @@ theorem deficiency_eq_zero_iff : (toNetwork n).deficiency = 0 ↔
   Submodule.finrank_eq_zero
 
 /-- Every reaction stays within one undirected linkage class. -/
-theorem linkageClass_eq (r : Fin (reactionCount n)) :
+theorem linkageClass_eq (r : ReactionLabel n) :
     (toNetwork n).linkageClassOf ((toNetwork n).source r) =
       (toNetwork n).linkageClassOf ((toNetwork n).target r) :=
   Quotient.sound (Relation.EqvGen.rel _ _ ⟨r, rfl, rfl⟩)
 
 /-- The number of linkage classes cannot exceed the number of complex labels. -/
-theorem numLinkageClasses_le : (toNetwork n).numLinkageClasses ≤ complexCount n := by
+theorem numLinkageClasses_le : (toNetwork n).numLinkageClasses ≤ Fintype.card (ComplexLabel n) := by
   simpa [ReactionNetwork.numLinkageClasses] using
     Nat.card_le_card_of_surjective (toNetwork n).linkageClassOf Quotient.mk_surjective
 
 /-- Weak reversibility places both endpoints in the same strong linkage class. -/
-theorem strongClass_eq (h : (toNetwork n).IsWeaklyReversible) (r : Fin (reactionCount n)) :
+theorem strongClass_eq (h : (toNetwork n).IsWeaklyReversible) (r : ReactionLabel n) :
     (toNetwork n).strongClassOf ((toNetwork n).source r) =
       (toNetwork n).strongClassOf ((toNetwork n).target r) :=
   Quotient.sound ⟨Relation.ReflTransGen.single ⟨r, rfl, rfl⟩, h r⟩
 
 /-- Mass-action rate of a single channel. -/
-def massActionFlux (c : S → ℝ) (r : Fin (reactionCount n)) :=
+def massActionFlux (c : S → ℝ) (r : ReactionLabel n) :=
   rateConst n r * ∏ i, c i ^ (toNetwork n).complexVec ((toNetwork n).source r) i
 
 /-- At positive concentrations all channel fluxes are positive. -/
-theorem massActionFlux_pos {c : S → ℝ} (hc : IsPos c) (r : Fin (reactionCount n)) :
+theorem massActionFlux_pos {c : S → ℝ} (hc : IsPos c) (r : ReactionLabel n) :
     0 < massActionFlux n c r :=
   mul_pos (rateConst_pos n r) (Finset.prod_pos fun i _ => pow_pos (hc i) _)
 
 /-- The rate law preserves nonnegativity of channel fluxes on the boundary. -/
-theorem massActionFlux_nonneg {c : S → ℝ} (hc : ∀ i, 0 ≤ c i) (r : Fin (reactionCount n)) :
+theorem massActionFlux_nonneg {c : S → ℝ} (hc : ∀ i, 0 ≤ c i) (r : ReactionLabel n) :
     0 ≤ massActionFlux n c r :=
   mul_nonneg (rateConst_pos n r).le (Finset.prod_nonneg fun i _ => pow_nonneg (hc i) _)
 
@@ -234,7 +243,7 @@ theorem reservoir_flux (i : S) (h : ∀ j, (toNetwork a).rxnVec j i = 0) :
   simp [coordinate_flux, h]
 
 /-- With unit activities the channel coefficients are directly observable. -/
-theorem unit_flux (j : Fin (reactionCount a)) :
+theorem unit_flux (j : ReactionLabel a) :
     massActionFlux a (fun _ => 1) j = rateConst a j := by
   simp [massActionFlux]
 
@@ -260,18 +269,18 @@ variable {N S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Extent per volume for a single channel frozen over one time step. -/
 def channelStep [ReactionNetworkSystem N S] (n : N) (x : S → ℝ)
-    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) : Quantity Concentration :=
+    (r : ReactionLabel n) (dt : Quantity (base .time)) : Quantity Concentration :=
   Quantity.cast (by dim_eq) ((⟨massActionFlux n x r⟩ : Quantity ReactionRate) * dt)
 
 /-- Scalar extent per volume in SI coordinates. -/
 @[chemlib_simp] theorem channelStep_value [ReactionNetworkSystem N S] (n : N) (x : S → ℝ)
-    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) :
+    (r : ReactionLabel n) (dt : Quantity (base .time)) :
     (channelStep n x r dt).value = massActionFlux n x r * dt.value := rfl
 
 /-- Converting a channel step agrees with multiplying the converted rate and duration. -/
 @[chemlib_simp] theorem toUnits_channelStep [ReactionNetworkSystem N S] (n : N)
     (u : UnitScale) (x : S → ℝ)
-    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) :
+    (r : ReactionLabel n) (dt : Quantity (base .time)) :
     toUnits u (channelStep n x r dt) =
       toUnits u (⟨massActionFlux n x r⟩ : Quantity ReactionRate) * toUnits u dt := by
   unfold channelStep
@@ -279,7 +288,7 @@ def channelStep [ReactionNetworkSystem N S] (n : N) (x : S → ℝ)
 
 /-- Positive states and durations give strictly positive extent per volume. -/
 theorem channelStep_pos [ReactionNetworkSystem N S] (n : N) {x : S → ℝ} (h : IsPos x)
-    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) (ht : 0 < dt.value) :
+    (r : ReactionLabel n) (dt : Quantity (base .time)) (ht : 0 < dt.value) :
     0 < (channelStep n x r dt).value := by
   rw [channelStep_value]
   have hf := massActionFlux_pos n h r
@@ -300,7 +309,7 @@ open Kinetics Kinetics.ReactionNetworkSystem
 namespace NetworkRates
 
 variable {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
-  (n : N) (x : S → ℝ) (i j : Fin (reactionCount n))
+  (n : N) (x : S → ℝ) (i j : ReactionLabel n)
 
 /-- Ratio of positive channel fluxes. -/
 theorem ratio_pos (hx : IsPos x) : 0 < massActionFlux n x i / massActionFlux n x j :=

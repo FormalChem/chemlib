@@ -309,33 +309,27 @@ end Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 
 namespace Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 
-open Chemlib.Structure MolecularStructureSystem
+open Chemlib.Structure MolecularStructure
 
 open Chemlib.Foundations.Units
 
-/-- Equivalent sites have equal stabilization when each neighbor supplies one donor. -/
-theorem donor_orbit {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
-    {u v : V} (h : v ∈ orbit m u) (gap beta : ℝ) :
-    donorStabilization gap beta (degree m v) = donorStabilization gap beta (degree m u) := by
-  rw [degree_eq_of_mem_orbit m h]
-
 /-- The matching-reference correction leaves the local site energy unchanged on trees. -/
-theorem tree_site_energy {M V Γ : Type*} [MolecularStructureSystem M V Γ]
-    (m : M) [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
-    (h : (graph m).IsTree) (β : Quantity Energy) (ref gap induction : ℝ) (v : V) (k : Fin 4) :
-    siteEnergy ref gap β.value induction (degree m v) k +
-      (MatchingPolynomial.resonanceEnergy (graph m) β).value =
-        siteEnergy ref gap β.value induction (degree m v) k := by
-  rw [MatchingPolynomial.forest_resonance_value m h.isAcyclic, add_zero]
+theorem tree_site_energy {M V Γ : Type*} (sys : MolecularStructure M V Γ)
+    (m : M) [Fintype V] [DecidableEq V] [DecidableRel (graph sys m).Adj]
+    (h : (graph sys m).IsTree) (β : Quantity Energy) (ref gap induction : ℝ) (v : V) (k : Fin 4) :
+    siteEnergy ref gap β.value induction (degree sys m v) k +
+      (MatchingPolynomial.resonanceEnergy (graph sys m) β).value =
+        siteEnergy ref gap β.value induction (degree sys m v) k := by
+  rw [MatchingPolynomial.forest_resonance_value sys m h.isAcyclic, add_zero]
 
 /-- For a tree with at least two sites the total path length is positive, so a
 distance-normalized stabilization retains strict donor ordering. -/
-theorem tree_donor_order {M Γ : Type*} {n : ℕ} [MolecularStructureSystem M (Fin n) Γ]
-    (m : M) (hn : 2 ≤ n) (ht : (graph m).IsTree) {gap beta : ℝ}
+theorem tree_donor_order {M Γ : Type*} {n : ℕ} (sys : MolecularStructure M (Fin n) Γ)
+    (m : M) (hn : 2 ≤ n) (ht : (graph sys m).IsTree) {gap beta : ℝ}
     (hg : 0 < gap) (hb : beta ≠ 0) :
-    StrictMono fun k => donorStabilization gap beta k / WienerIndex.wienerIndex (graph m) := by
-  have hw : 0 < WienerIndex.wienerIndex (graph m) :=
-    lt_of_lt_of_le (Nat.succ_pos _) (WienerIndex.treeLength_lower m hn ht)
+    StrictMono fun k => donorStabilization gap beta k / WienerIndex.wienerIndex (graph sys m) := by
+  have hw : 0 < WienerIndex.wienerIndex (graph sys m) :=
+    lt_of_lt_of_le (Nat.succ_pos _) (WienerIndex.treeLength_lower sys m hn ht)
   exact fun _ _ h => div_lt_div_of_pos_right (donorStabilization_strictMono hg hb h)
     (by exact_mod_cast hw)
 

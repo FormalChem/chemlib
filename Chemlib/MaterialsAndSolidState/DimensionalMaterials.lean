@@ -4,13 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
+
+public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.MaterialsAndSolidState.ClassicalNucleation
 public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.WulffConstruction
 public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
-public import Chemlib.Kinetics.ActivatedRateInterface
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -197,7 +198,6 @@ end Chemlib.MaterialsAndSolidState.DimensionalMaterials
 namespace Chemlib.MaterialsAndSolidState.DimensionalMaterials
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Kinetics.ActivatedRateClass
 
 /-- The cluster sum multiplies the electrostatic pair scale in the chosen units. -/
 @[chemlib_simp] theorem lattice_binding_units (s : UnitScale) {j : ℕ}
@@ -219,15 +219,6 @@ theorem critical_support (s : UnitScale) {f : WulffConstruction.Direction → �
   rw [WulffConstruction.supportDistance_toUnits, ← criticalRadius_toUnits γ g s hγ hg]
   exact mul_le_mul_of_nonneg_right (WulffConstruction.support_le_energy hf n)
     (toUnits_pos s (criticalRadius_pos γ g hγ hg)).le
-
-/-- Supply the Fermi scale as thermal energy to a fixed activated material process. -/
-theorem log_rate_at_fermi_scale {M : Type*} [ActivatedRateLaw M] (m : M)
-    (ℏ : Quantity Action) (k : Quantity (-base .length)) (mass : Quantity (base .mass))
-    (ha : 0 < ℏ.value) (hk : 0 < k.value) (hm : 0 < mass.value) :
-    Real.log (ActivatedRateLaw.rate m (fermiEnergy ℏ k mass).value) =
-      Real.log (ActivatedRateLaw.prefactor m) -
-        ActivatedRateLaw.barrier m / (fermiEnergy ℏ k mass).value :=
-  log_rate_eq m (fermiEnergy_pos ℏ k mass ha hk hm)
 
 /-- Fermi temperature in terms of wavevector, particle mass and Boltzmann constant. -/
 @[chemlib_simp] theorem fermi_temperature_units (s : UnitScale)
@@ -269,3 +260,18 @@ theorem heating_length {P S : Type*} [Fintype S] [ChemicalMixture P S]
   exact le_add_of_nonneg_right (by positivity)
 
 end Chemlib.MaterialsAndSolidState.DimensionalMaterials
+
+namespace Chemlib.Structure.PointGroupRepresentation
+
+open PointGroupOperations
+open Chemlib.Foundations.Units Chemlib.MaterialsAndSolidState.DimensionalMaterials
+
+/-- An orthogonal operation preserves the critical radius of an isotropic nucleus. -/
+theorem critical_radius_invariant (Q : O3) (x : EuclideanSpace ℝ (Fin 3))
+    (unit : Quantity (base .length)) (γ : Quantity (Energy - Area))
+    (g : Quantity (Energy - Volume)) (hγ : 0 < γ.value) (hg : 0 < g.value)
+    (hx : ‖x‖ * unit.value = (criticalRadius γ g).value) :
+    (transformedRadius Q x unit).value = 2 * γ.value / g.value := by
+  rw [transformedRadius_invariant, hx, criticalRadius_si γ g hγ hg]
+
+end Chemlib.Structure.PointGroupRepresentation

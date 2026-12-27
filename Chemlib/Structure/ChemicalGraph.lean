@@ -10,7 +10,6 @@ public import Chemlib.Structure.MolecularGraph
 public import Chemlib.Structure.DegreeSequences
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Kinetics.Network
-public import Chemlib.Kinetics.StoichCore
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Combinatorics.SimpleGraph.Star

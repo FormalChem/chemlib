@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Foundations.Premises
@@ -233,26 +232,6 @@ namespace Chemlib.Kinetics.FirstOrderRateLaws
 
 open Chemlib.Foundations Chemlib.Kinetics.ActivatedRateClass
 
-/-- A first-order sink with a fixed nonnegative decay frequency. -/
-structure Sink where
-  /-- Decay frequency. -/
-  k : ℝ
-  nonneg : 0 ≤ k
-
-/-- Positive loss flux, with the opposite sign to the concentration derivative. -/
-instance sinkFlux : LinearTransportLaw Sink where
-  L m := m.k
-  J m c := m.k * c
-  nonneg m := m.nonneg
-  linear _ _ := rfl
-
-/-- The concentration times its derivative is nonpositive at any concentration. -/
-theorem sink_dissipates (m : Sink) (c : ℝ) :
-    c * (-m.k * c) ≤ 0 := by
-  have h : 0 ≤ c * (m.k * c) := LinearTransportLaw.dissipation_nonneg m (c)
-  rw [neg_mul, mul_neg]
-  exact neg_nonpos.mpr h
-
 /-- The class half-life gives the exact halving interval for an activated decay. -/
 theorem activated_halving {M : Type*} [ActivatedRateLaw M] (m : M) {rt : ℝ}
     (ht : 0 < rt) {c : ℝ → ℝ} (hc : IsSolution (ActivatedRateLaw.rate m rt) c)
@@ -279,8 +258,8 @@ structure FirstOrderDecayNetwork where
 
 instance FirstOrderDecayNetwork.system :
     ReactionNetworkSystem FirstOrderDecayNetwork (Fin 2) where
-  complexCount _ := 2
-  reactionCount _ := 1
+  ComplexLabel _ := Fin 2
+  ReactionLabel _ := Fin 1
   toNetwork _ :=
     { complexVec := ![![1, 0],
         ![0, 1]]
@@ -297,7 +276,7 @@ theorem FirstOrderDecayNetwork.flux (n : FirstOrderDecayNetwork) (x : Fin 2 → 
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.prod_univ_succ, ReactionNetwork.rxnVec]
 
 /-- The first coordinate obeys the integrated rate law's differential equation. -/

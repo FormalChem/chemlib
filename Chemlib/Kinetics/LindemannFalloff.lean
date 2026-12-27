@@ -498,8 +498,8 @@ structure LindemannMechanismNetwork where
 
 instance LindemannMechanismNetwork.system :
     ReactionNetworkSystem LindemannMechanismNetwork (Fin 4) where
-  complexCount _ := 4
-  reactionCount _ := 3
+  ComplexLabel _ := Fin 4
+  ReactionLabel _ := Fin 3
   toNetwork _ :=
     { complexVec := ![![1, 1, 0, 0],
         ![0, 1, 1, 0],
@@ -522,7 +522,7 @@ theorem LindemannMechanismNetwork.flux (n : LindemannMechanismNetwork) (x : Fin 
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
       reactantBalance, excitedBalance,
       activationFlux, deactivationFlux, productFlux, activation] <;> ring

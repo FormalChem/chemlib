@@ -293,7 +293,8 @@ open Chemlib.Kinetics Chemlib.Kinetics.ReactionNetworkSystem
 /-- At nonnegative concentrations the cone constraint reduces to stationarity. -/
 theorem massAction_mem_iff {N S : Type*} [Fintype S] [DecidableEq S]
     [ReactionNetworkSystem N S] (n : N) {c : S → ℝ} (hc : ∀ i, 0 ≤ c i) :
-    massActionFlux n c ∈ fluxCone (Matrix.of fun i r => (toNetwork n).rxnVec r i) ↔
+    massActionFlux n c ∈ fluxCone
+      (Matrix.of fun i (r : ReactionLabel n) => (toNetwork n).rxnVec r i) ↔
       ReactionNetworkSystem.netFlux n c = 0 := by
   rw [mem_fluxCone, and_iff_right (massActionFlux_nonneg n hc), netFlux_eq_sum]
   apply iff_of_eq
