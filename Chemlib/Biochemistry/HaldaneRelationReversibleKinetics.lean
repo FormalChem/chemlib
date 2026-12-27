@@ -19,7 +19,7 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Foundations.QuantityBridge
 
 /-!

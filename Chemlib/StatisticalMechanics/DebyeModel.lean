@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
@@ -57,11 +56,16 @@ structure ModelAssumptions extends BoltzmannConstant where
   soundSpeed : ℝ
   /-- Reduced Planck constant. -/
   hbar : ℝ
+  /-- The lattice has at least one site. -/
   sites_pos : 0 < N
+  /-- The system has positive volume. -/
   volume_pos : 0 < V
+  /-- The sound speed is positive. -/
   speed_pos : 0 < soundSpeed
+  /-- The reduced Planck constant is positive. -/
   hbar_pos : 0 < hbar
 
+/-- Positive reference parameters realize the Debye model. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ kB := 1, kB_pos := one_pos, N := 1, sites_pos := one_pos, V := 1, volume_pos := one_pos
      soundSpeed := 1, speed_pos := one_pos, hbar := 1, hbar_pos := one_pos }⟩
@@ -88,12 +92,12 @@ private theorem cutoff_pos : 0 < cutoff M := by
 private theorem theta_pos : 0 < debyeTemperature M :=
   div_pos (mul_pos M.hbar_pos (cutoff_pos M)) M.kB_pos
 
-private theorem cutoff_cube :
-    cutoff M ^ 3 = M.soundSpeed ^ 3 * (6 * π ^ 2 * M.N / M.V) := by
+private theorem cutoff_cube : cutoff M ^ 3 = M.soundSpeed ^ 3 * (6 * π ^ 2 * M.N / M.V) := by
   have := M.volume_pos
   simpa only [cutoff, mul_pow, one_div, Nat.cast_ofNat] using congrArg (M.soundSpeed ^ 3 * ·)
     (Real.rpow_inv_natCast_pow (x := 6 * π ^ 2 * M.N / M.V) (by positivity) (by decide : 3 ≠ 0))
 
+/-- Count the vibrational modes up to a given angular frequency. -/
 theorem modeCount (b : ℝ) :
     (∫ ω in 0..b, density M ω) = M.V * b ^ 3 / (2 * π ^ 2 * M.soundSpeed ^ 3) := by
   simp only [density, intervalIntegral.integral_const_mul, integral_pow]
@@ -101,8 +105,7 @@ theorem modeCount (b : ℝ) :
   ring
 
 /-- Counting three modes per atom uniquely determines the frequency cutoff. -/
-theorem modeCount_eq_iff (b : ℝ) :
-    (∫ ω in 0..b, density M ω) = 3 * M.N ↔ b = cutoff M := by
+theorem modeCount_eq_iff (b : ℝ) : (∫ ω in 0..b, density M ω) = 3 * M.N ↔ b = cutoff M := by
   have hden : 2 * π ^ 2 * M.soundSpeed ^ 3 ≠ 0 := by have := M.speed_pos; positivity
   rw [modeCount, div_eq_iff hden]
   have h := cutoff_cube M
@@ -115,8 +118,8 @@ theorem modeCount_eq_iff (b : ℝ) :
   · rintro rfl
     linarith only [h]
 
-theorem density_normalized (ω : ℝ) :
-    density M ω = 9 * M.N * ω ^ 2 / cutoff M ^ 3 := by
+/-- Express the density of states using the cutoff and the number of lattice sites. -/
+theorem density_normalized (ω : ℝ) : density M ω = 9 * M.N * ω ^ 2 / cutoff M ^ 3 := by
   rw [density, cutoff_cube]
   have := atom_pos M
   field_simp [M.speed_pos.ne', M.volume_pos.ne', Real.pi_ne_zero, this.ne']
@@ -139,6 +142,7 @@ the response takes its continuous limiting value. -/
 @[no_expose] def oscillatorCapacity (ω T : ℝ) :=
   if hω : 0 < ω then EinsteinSolid.heatCapacity (einsteinAt M hω) T / (3 * M.N) else M.kB
 
+/-- Express the oscillator heat capacity in terms of its dimensionless frequency. -/
 theorem oscillatorCapacity_eq {ω T : ℝ} (hω : 0 < ω) (hT : 0 < T) :
     oscillatorCapacity M ω T = modeHeatCapacity M.kB (M.hbar * ω / M.kB) T := by
   rw [oscillatorCapacity, dite_eq_left hω, einstein_mode _ hT]
@@ -146,8 +150,7 @@ theorem oscillatorCapacity_eq {ω T : ℝ} (hω : 0 < ω) (hT : 0 < T) :
   exact mul_div_cancel_left₀ _ (by positivity : 3 * (M.N : ℝ) ≠ 0)
 
 /-- The heat capacity before changing the frequency variable. -/
-def heatCapacity (T : ℝ) :=
-  ∫ ω in 0..cutoff M, density M ω * oscillatorCapacity M ω T
+def heatCapacity (T : ℝ) := ∫ ω in 0..cutoff M, density M ω * oscillatorCapacity M ω T
 
 private def modeFactor (x : ℝ) := exp x / dslope exp 0 x ^ 2
 
@@ -183,15 +186,17 @@ private theorem kernel_eq (x : ℝ) : kernel x = x ^ 2 * modeFactor x := by
   · rw [factor_eq hx, einsteinFactor, kernel]
     ring
 
+/-- The Debye kernel is continuous at every frequency. -/
 theorem kernel_continuous : Continuous kernel := by
   simp_rw [funext kernel_eq]
   exact (continuous_id.pow 2).mul factor_cont
 
+/-- The Debye kernel is integrable over every finite interval. -/
 theorem kernel_intervalIntegrable (a b : ℝ) : IntervalIntegrable kernel volume a b :=
   kernel_continuous.intervalIntegrable _ _
 
-theorem kernel_quadratic :
-    Tendsto (fun x => kernel x / x ^ 2) (𝓝[≠] 0) (𝓝 1) := by
+/-- The Debye kernel is asymptotic to the squared frequency at zero. -/
+theorem kernel_quadratic : Tendsto (fun x => kernel x / x ^ 2) (𝓝[≠] 0) (𝓝 1) := by
   rw [← factor_zero]
   refine ((factor_cont.tendsto 0).mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with x hx
@@ -217,8 +222,7 @@ private theorem weight_pos {ω : ℝ} (hω : 0 < ω) : 0 < weight M ω := by
 
 private theorem weight_cont : Continuous (weight M) := by unfold weight density; fun_prop
 
-private theorem weight_integral :
-    (∫ ω in 0..cutoff M, weight M ω) = 3 * M.N * M.kB := by
+private theorem weight_integral : (∫ ω in 0..cutoff M, weight M ω) = 3 * M.N * M.kB := by
   unfold weight
   rw [intervalIntegral.integral_mul_const, (modeCount_eq_iff M _).mpr rfl]
 
@@ -236,6 +240,7 @@ private theorem capacity_eq_weight {T : ℝ} (hT : 0 < T) :
       show M.hbar * ω / M.kB / T = scale M T * ω by unfold scale; ring]
     ring
 
+/-- Write heat capacity as a scaled integral of the dimensionless kernel. -/
 theorem heatCapacity_integral {T : ℝ} (hT : 0 < T) :
     heatCapacity M T = 9 * M.N * M.kB * (T / debyeTemperature M) ^ 3 *
       ∫ x in 0..debyeTemperature M / T, kernel x := by
@@ -296,6 +301,7 @@ private theorem compare_integrals {f g : ℝ → ℝ} (hf : Continuous f) (hg : 
     hf.continuousOn hg.continuousOn (fun ω hω => (h ω hω.1).le)
     ⟨cutoff M, ⟨(cutoff_pos M).le, le_rfl⟩, h _ (cutoff_pos M)⟩
 
+/-- Heat capacity lies between zero and the classical limit. -/
 theorem heatCapacity_bounds {T : ℝ} (hT : 0 < T) :
     0 < heatCapacity M T ∧ heatCapacity M T < 3 * M.N * M.kB := by
   rw [capacity_eq_weight M hT, ← weight_integral M]
@@ -311,6 +317,7 @@ theorem heatCapacity_bounds {T : ℝ} (hT : 0 < T) :
     exact mul_lt_of_lt_one_right (weight_pos M hω)
       (Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one hx)
 
+/-- Increasing positive temperature raises the heat capacity strictly. -/
 theorem heatCapacity_strictMono : StrictMonoOn (heatCapacity M) (Ioi 0) := by
   intro T hT U hU hTU
   rw [capacity_eq_weight M hT, capacity_eq_weight M hU]
@@ -347,6 +354,7 @@ theorem kernel_normalized_tendsto :
   field_simp
   simp only [mul_comm y]
 
+/-- The high-temperature heat capacity approaches the Dulong–Petit limit. -/
 theorem heatCapacity_tendsto_dulongPetit :
     Tendsto (heatCapacity M) atTop (𝓝 (3 * M.N * M.kB)) := by
   have hs : Tendsto (fun T : ℝ => debyeTemperature M / T) atTop (𝓝[≠] 0) := by
@@ -376,8 +384,7 @@ private theorem bose_cont : Continuous bose := by
 
 /-- Evaluation of the Bose integral by geometric expansion, the Gamma integral
 at four, and the real zeta series at four. -/
-theorem bose_integral :
-    (∫ x : ℝ in Ioi 0, x ^ 3 / (exp x - 1)) = π ^ 4 / 15 := by
+theorem bose_integral : (∫ x : ℝ in Ioi 0, x ^ 3 / (exp x - 1)) = π ^ 4 / 15 := by
   let term (n : ℕ) (x : ℝ) := x ^ 3 * exp (-(((n : ℝ) + 1) * x))
   have hterm (n : ℕ) : (∫ x in Ioi 0, term n x) = 6 * (1 / (n + 1 : ℝ) ^ 4) := by
     have hg : Gamma 4 = 6 := by convert Gamma_nat_eq_factorial 3 using 1 <;> norm_num
@@ -443,8 +450,7 @@ private theorem truncated_integral {y : ℝ} (hy : 0 ≤ y) :
     (kernel_intervalIntegrable _ _), intervalIntegral.integral_const_mul, zero_mul, sub_zero] at hi
   linarith only [hi]
 
-private theorem boundary_tendsto :
-    Tendsto (fun y => y * bose y) atTop (𝓝 0) := by
+private theorem boundary_tendsto : Tendsto (fun y => y * bose y) atTop (𝓝 0) := by
   have hd := (tendsto_const_nhds (x := (1 : ℝ))).sub tendsto_exp_neg_atTop_nhds_zero
   have h := (tendsto_pow_mul_exp_neg_atTop_nhds_zero 4).div hd (by norm_num)
   simp only [sub_zero, div_one] at h
@@ -466,6 +472,7 @@ private theorem truncated_tendsto :
   rw [bose_integral, sub_zero, ← mul_div_assoc] at h
   exact h.congr' ((eventually_ge_atTop (0 : ℝ)).mono fun _ hy => (truncated_integral hy).symm)
 
+/-- The Debye kernel is integrable over positive frequencies. -/
 theorem kernel_integrable : IntegrableOn kernel (Ioi 0) := by
   apply integrableOn_Ioi_of_intervalIntegral_norm_tendsto (4 * π ^ 4 / 15) 0
     (fun y => (kernel_intervalIntegrable 0 y).1) tendsto_id
@@ -475,10 +482,12 @@ theorem kernel_integrable : IntegrableOn kernel (Ioi 0) := by
     positivity
   simpa only [hnorm, id_eq] using truncated_tendsto
 
+/-- The complete Debye integral equals four fifteenths of π to the fourth power. -/
 theorem debye_integral : (∫ x in Ioi 0, kernel x) = 4 * π ^ 4 / 15 :=
   tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi 0 kernel_integrable tendsto_id)
     truncated_tendsto
 
+/-- Dividing by the cubic temperature scale recovers the complete Debye integral. -/
 theorem heatCapacity_lowTemperature_ratio :
     Tendsto (fun T => heatCapacity M T / (9 * M.N * M.kB * (T / debyeTemperature M) ^ 3))
       (𝓝[>] 0) (𝓝 (∫ x in Ioi 0, kernel x)) := by
@@ -510,12 +519,7 @@ theorem heatCapacity_cubic_law :
 
 end
 
-end Chemlib.StatisticalMechanics.DebyeModel
-
-namespace Chemlib.StatisticalMechanics.DebyeModel
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 /-- The characteristic temperature converts the cutoff or oscillator quantum to kelvin. -/
 @[chemlib_thermo_simp] theorem debyeTemperatureQuantity (m : ModelAssumptions) :
@@ -531,32 +535,5 @@ open Chemlib.Foundations.Premises
       toUnits u (⟨m.hbar * cutoff m⟩ : Quantity Energy) /
         toUnits u (boltzmannQuantity m.toBoltzmannConstant) := by
   rw [debyeTemperatureQuantity, toUnits_cast, toUnits_div]
-
-end Chemlib.StatisticalMechanics.DebyeModel
-
-namespace Chemlib.StatisticalMechanics.DebyeModel
-
-open Chemlib.Foundations Premises
-
-/-- A Debye crystal relaxing towards a reservoir with a fixed time constant. -/
-structure ThermalContact extends ModelAssumptions where
-  /-- Equilibrium temperature at which the response is linearized. -/
-  bath : PositiveTemperature
-  /-- Energy relaxation time. -/
-  τ : ℝ
-  τ_pos : 0 < τ
-
-/-- In the relaxation-time approximation thermal conductance is heat capacity over time. -/
-noncomputable instance : LinearTransportLaw ThermalContact where
-  L c := heatCapacity c.toModelAssumptions c.bath.T / c.τ
-  J c ΔT := heatCapacity c.toModelAssumptions c.bath.T / c.τ * ΔT
-  nonneg c := div_nonneg (heatCapacity_bounds _ c.bath.T_pos).1.le c.τ_pos.le
-  linear _ _ := rfl
-
-/-- Increasing the temperature drop strictly increases the heat current. -/
-theorem ThermalContact.current_strictMono (c : ThermalContact) :
-    StrictMono (LinearTransportLaw.J c) :=
-  LinearTransportLaw.strictMono_of_pos c
-    (div_pos (heatCapacity_bounds _ c.bath.T_pos).1 c.τ_pos)
 
 end Chemlib.StatisticalMechanics.DebyeModel

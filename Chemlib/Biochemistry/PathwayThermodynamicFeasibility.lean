@@ -9,7 +9,7 @@ public import Chemlib.Foundations.MotzkinTransposition
 public import Chemlib.Kinetics.DetailedBalance
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Foundations.QuantityBridge
 
@@ -46,8 +46,7 @@ noncomputable section
 variable {I J : Type*} [Fintype I] [Fintype J]
 
 /-- Gibbs change of an ideal reaction at dimensionless activities c. -/
-def gibbs (a : I → ℝ) (g0 rt : ℝ) (c : I → ℝ) : ℝ :=
-  g0 + rt * (a ⬝ᵥ (Real.log ∘ c))
+def gibbs (a : I → ℝ) (g0 rt : ℝ) (c : I → ℝ) : ℝ := g0 + rt * (a ⬝ᵥ (Real.log ∘ c))
 
 private theorem log_monomial (y : I → ℕ) {c : I → ℝ} (hc : IsPos c) :
     Real.log (monomial y c) = ∑ i, (y i : ℝ) * Real.log (c i) := by
@@ -93,8 +92,7 @@ theorem potential_iff_cycleLaw (A : J → I → ℝ) (g : J → ℝ) :
     DetailedBalance.logCycle_iff_potential_matrix A g
 
 /-- A cycle respects every active direction and balances every species. -/
-def CycleFree (A : J → I → ℝ) : Prop :=
-  ∀ w : J → ℝ, (∀ j, 0 ≤ w j) → columnMap A w = 0 → w = 0
+def CycleFree (A : J → I → ℝ) : Prop := ∀ w : J → ℝ, (∀ j, 0 ≤ w j) → columnMap A w = 0 → w = 0
 
 private theorem downhill_iff_cycleFree (A : J → I → ℝ) :
     (∃ mu : I → ℝ, ∀ j, mu ⬝ᵥ A j < 0) ↔ CycleFree A := by
@@ -124,8 +122,7 @@ private theorem downhill_concentrations_iff_cycleFree (A : J → I → ℝ) (mu0
 
 /-- On the support of a signed flux, rescale the columns by the signed flux.
 Positive rescaling of an oriented column preserves the existence of a cycle. -/
-def activeColumns (A : J → I → ℝ) (v : J → ℝ) (j : {j // v j ≠ 0}) : I → ℝ :=
-  v j • A j
+def activeColumns (A : J → I → ℝ) (v : J → ℝ) (j : {j // v j ≠ 0}) : I → ℝ := v j • A j
 
 /-- For any signed flux, in particular an internally balanced steady flux,
 its active directions can simultaneously descend iff no internal cycle is
@@ -182,6 +179,7 @@ theorem reversible_dissipation {fwd rev : J → ℝ} (hf : IsPos fwd) (hr : IsPo
   have he : fwd j = rev j := sub_eq_zero.mp hj
   simp [g, he, (hr j).ne']
 
+/-- A stalled flux has zero dissipation even with nonzero driving force. -/
 theorem stalled_counterexample :
     ∃ v g : Unit → ℝ, v = 0 ∧ (∀ j, 0 ≤ v j * (-g j)) ∧ dissipation v g = 0 ∧ g ≠ 0 := by
   exact ⟨0, 1, rfl, by simp, by simp [dissipation], one_ne_zero⟩
@@ -230,6 +228,7 @@ def bottleneck (A : J → I → ℝ) (g0 : J → ℝ) (rt : ℝ) (x : I → ℝ)
 def mdf (A : J → I → ℝ) (g0 : J → ℝ) (rt : ℝ) (l u : I → ℝ) : ℝ :=
   sSup (bottleneck A g0 rt '' Set.Icc l u)
 
+/-- The bottleneck attains its maximum on a nonempty closed concentration box. -/
 theorem mdf_attained (A : J → I → ℝ) (g0 : J → ℝ) (rt : ℝ)
     {l u : I → ℝ} (hlu : l ≤ u) :
     IsGreatest (bottleneck A g0 rt '' Set.Icc l u) (mdf A g0 rt l u) := by

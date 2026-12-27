@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -22,12 +21,8 @@ The canonical and isolated descriptions use the same two spin energies.
 
 ## ModelAssumptions
 
-There are a positive number of distinguishable, independent spins, each with
-one ground state of energy zero and one excited state of energy Δ > 0.
-The Boltzmann constant is positive. The heat-capacity peak concerns positive
-bath temperatures. For the isolated system we count the finite energy shell
-exactly and take the energy derivative of the continuous Shannon entropy
-profile in the thermodynamic description.
+Each distinguishable spin has energies zero and Δ. The isolated system uses exact shell
+counts and the energy derivative of the continuous Shannon entropy profile.
 
 - **Premise structure**: The spin count, level gap and Boltzmann constant are positive.
 - **Physical idealizations**: Independent spins share two nondegenerate levels.
@@ -48,21 +43,24 @@ open scoped Topology
 open Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
 /-- Spin count, energy gap and Boltzmann constant for independent spins. -/
-structure ModelAssumptions where
+structure TwoLevelModel where
   /-- Number of two-level spins. -/
   N : ℕ
   /-- Energy difference between the excited and ground states. -/
   gap : ℝ
   /-- Boltzmann constant. -/
   k : ℝ
+  /-- The system contains at least one spin. -/
   N_pos : 0 < N
+  /-- The excited level lies above the ground level. -/
   gap_pos : 0 < gap
+  /-- The Boltzmann constant is positive. -/
   k_pos : 0 < k
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
+/-- One spin with a unit gap and unit Boltzmann constant is admissible. -/
+theorem twoLevelModel_nonempty : Nonempty TwoLevelModel := ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
 
-variable (M : ModelAssumptions)
+variable (M : TwoLevelModel)
 
 /-- Energy of one spin, with true denoting excitation. -/
 def levelEnergy (Δ : ℝ) (b : Bool) : ℝ := if b then Δ else 0
@@ -71,12 +69,13 @@ def levelEnergy (Δ : ℝ) (b : Bool) : ℝ := if b then Δ else 0
 def singlePartition (Δ β : ℝ) : ℝ := ∑ b : Bool, exp (-(β * levelEnergy Δ b))
 
 /-- Canonical sum over all configurations with additive energy. -/
-def partition (N : ℕ) (Δ β : ℝ) : ℝ :=
-  ∑ s : Fin N → Bool, exp (-(β * ∑ i, levelEnergy Δ (s i)))
+def partition (N : ℕ) (Δ β : ℝ) : ℝ := ∑ s : Fin N → Bool, exp (-(β * ∑ i, levelEnergy Δ (s i)))
 
+/-- The two single-spin Boltzmann weights sum to the partition function. -/
 theorem singlePartition_eq (Δ β : ℝ) : singlePartition Δ β = 1 + exp (-(β * Δ)) := by
   simp [singlePartition, levelEnergy, add_comm]
 
+/-- Independent spins give a power of the single-spin partition function. -/
 theorem partition_eq (N : ℕ) (Δ β : ℝ) : partition N Δ β = (1 + exp (-(β * Δ))) ^ N := by
   rw [← singlePartition_eq, singlePartition, Fintype.sum_pow]
   apply Finset.sum_congr rfl
@@ -84,14 +83,15 @@ theorem partition_eq (N : ℕ) (Δ β : ℝ) : partition N Δ β = (1 + exp (-(�
   rw [← Real.exp_sum, Finset.mul_sum, Finset.sum_neg_distrib]
 
 /-- Canonical probability of the specified spin state. -/
-def probability (Δ β : ℝ) (b : Bool) : ℝ :=
-  exp (-(β * levelEnergy Δ b)) / singlePartition Δ β
+def probability (Δ β : ℝ) (b : Bool) : ℝ := exp (-(β * levelEnergy Δ b)) / singlePartition Δ β
 
+/-- Normalize the ground and excited weights to obtain both level probabilities. -/
 theorem level_probabilities (Δ β : ℝ) :
     probability Δ β false = 1 / (1 + exp (-(β * Δ))) ∧
     probability Δ β true = exp (-(β * Δ)) / (1 + exp (-(β * Δ))) := by
   simp [probability, levelEnergy, singlePartition_eq]
 
+/-- The Boltzmann factor gives the excited-to-ground population ratio. -/
 theorem population_ratio (Δ β : ℝ) :
     probability Δ β true / probability Δ β false = exp (-(β * Δ)) := by
   rw [(level_probabilities Δ β).1, (level_probabilities Δ β).2]
@@ -100,11 +100,13 @@ theorem population_ratio (Δ β : ℝ) :
 /-- Mean energy of the independent spins. -/
 def meanEnergy (N : ℕ) (Δ β : ℝ) : ℝ := N * Δ / (exp (β * Δ) + 1)
 
+/-- The expected excitation count times the gap gives the mean energy. -/
 theorem meanEnergy_eq_population (N : ℕ) (Δ β : ℝ) :
     meanEnergy N Δ β = N * Δ * probability Δ β true := by
   rw [meanEnergy, (level_probabilities Δ β).2, Real.exp_neg]
   field_simp
 
+/-- The inverse-temperature derivative of log partition is minus the mean energy. -/
 theorem logPartition_hasDerivAt (N : ℕ) (Δ β : ℝ) :
     HasDerivAt (fun b => log (partition N Δ b)) (-meanEnergy N Δ β) β := by
   simp_rw [partition_eq, Real.log_pow]
@@ -116,9 +118,9 @@ theorem logPartition_hasDerivAt (N : ℕ) (Δ β : ℝ) :
   field_simp
 
 /-- Entropy from the canonical thermodynamic identity. -/
-def canonicalEntropy (N : ℕ) (k Δ β : ℝ) : ℝ :=
-  k * (log (partition N Δ β) + β * meanEnergy N Δ β)
+def canonicalEntropy (N : ℕ) (k Δ β : ℝ) : ℝ := k * (log (partition N Δ β) + β * meanEnergy N Δ β)
 
+/-- The canonical entropy agrees with the Gibbs entropy of the spin probabilities. -/
 theorem canonicalEntropy_eq_gibbs (N : ℕ) (k Δ β : ℝ) :
     canonicalEntropy N k Δ β = -(N : ℝ) * k *
       (probability Δ β false * log (probability Δ β false) +
@@ -141,6 +143,7 @@ private theorem scale_pos : 0 < gapTemperature M := div_pos M.gap_pos M.k_pos
 /-- Total heat capacity at fixed level spacing. -/
 def heatCapacity (T : ℝ) : ℝ := M.N * M.k * schottky (gapTemperature M / T)
 
+/-- The temperature derivative of mean energy gives the heat capacity. -/
 theorem meanEnergy_temperature_hasDerivAt {T : ℝ} (hT : 0 < T) :
     HasDerivAt (fun t => meanEnergy M.N M.gap (1 / (M.k * t))) (heatCapacity M T) T := by
   have he (t : ℝ) : 1 / (M.k * t) * M.gap = gapTemperature M / t := by
@@ -165,11 +168,13 @@ private theorem exp_half_sq (x : ℝ) : exp x = exp (x / 2) ^ 2 := by
   congr 1
   ring
 
+/-- Express the Schottky factor through the hyperbolic cosine. -/
 theorem schottky_cosh (x : ℝ) : schottky x = (x / (2 * cosh (x / 2))) ^ 2 := by
   rw [schottky, exp_half_sq x, Real.cosh_eq, Real.exp_neg]
   field_simp
   ring
 
+/-- The two-level heat capacity is positive at positive temperature. -/
 theorem heatCapacity_pos {T : ℝ} (hT : 0 < T) : 0 < heatCapacity M T := by
   have := M.N_pos
   have := M.k_pos
@@ -183,16 +188,15 @@ private theorem schottky_negative_exp (x : ℝ) :
   field_simp
   ring
 
-private theorem cold_argument :
-    Tendsto (fun T => gapTemperature M / T) (𝓝[>] 0) atTop := by
+private theorem cold_argument : Tendsto (fun T => gapTemperature M / T) (𝓝[>] 0) atTop := by
   simpa only [div_eq_mul_inv] using
     tendsto_inv_nhdsGT_zero.const_mul_atTop (scale_pos M)
 
-private theorem hot_argument :
-    Tendsto (fun T => gapTemperature M / T) atTop (𝓝 0) := by
+private theorem hot_argument : Tendsto (fun T => gapTemperature M / T) atTop (𝓝 0) := by
   simpa only [div_eq_mul_inv, mul_zero] using
     (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul (gapTemperature M)
 
+/-- The heat capacity vanishes on cooling to zero. -/
 theorem heatCapacity_cold_limit : Tendsto (heatCapacity M) (𝓝[>] 0) (𝓝 0) := by
   have he := Real.tendsto_exp_neg_atTop_nhds_zero
   have h := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).div
@@ -217,6 +221,7 @@ theorem heatCapacity_cold_asymptotic :
   simp only [Pi.div_apply, heatCapacity, schottky_negative_exp]
   field_simp [(scale_pos M).ne', ht.ne']
 
+/-- The heat capacity vanishes at infinite temperature. -/
 theorem heatCapacity_hot_limit : Tendsto (heatCapacity M) atTop (𝓝 0) := by
   have hc : ContinuousAt schottky 0 := by unfold schottky; fun_prop (disch := positivity)
   unfold heatCapacity
@@ -240,6 +245,7 @@ theorem heatCapacity_hot_asymptotic :
 /-- The factor controlling the sign of the dimensionless heat-capacity derivative. -/
 def peakEquation (x : ℝ) : ℝ := (2 - x) * exp x + (2 + x)
 
+/-- Factor the Schottky derivative using the peak equation. -/
 theorem schottky_hasDerivAt (x : ℝ) :
     HasDerivAt schottky (x * exp x / (1 + exp x) ^ 3 * peakEquation x) x := by
   have h := (((hasDerivAt_id x).pow 2).mul (Real.hasDerivAt_exp x)).div
@@ -249,17 +255,20 @@ theorem schottky_hasDerivAt (x : ℝ) :
   field_simp
   ring
 
+/-- Positive stationary points solve the peak equation. -/
 theorem schottky_stationary_iff {x : ℝ} (hx : 0 < x) :
     deriv schottky x = 0 ↔ peakEquation x = 0 := by
   rw [(schottky_hasDerivAt x).deriv, mul_eq_zero]
   simp [ne_of_gt (show 0 < x * exp x / (1 + exp x) ^ 3 by positivity)]
 
+/-- Write the peak condition in hyperbolic cotangent form. -/
 theorem peakEquation_iff_coth {x : ℝ} (hx : 0 < x) :
     peakEquation x = 0 ↔ x / 2 = cosh (x / 2) / sinh (x / 2) := by
   have hs : 0 < sinh (x / 2) := Real.sinh_pos_iff.mpr (by positivity)
   rw [eq_div_iff hs.ne', Real.sinh_eq, Real.cosh_eq, Real.exp_neg, peakEquation, exp_half_sq x]
   constructor <;> intro h <;> field_simp at * <;> linarith
 
+/-- Above two the peak equation has an equivalent exponential form. -/
 theorem peakEquation_iff_exp {x : ℝ} (hx : 2 < x) :
     peakEquation x = 0 ↔ exp x = (x + 2) / (x - 2) := by
   rw [eq_div_iff (sub_pos.mpr hx).ne', peakEquation]
@@ -298,6 +307,7 @@ private theorem peak_bracket : 0 < peakEquation (23 / 10) ∧ peakEquation (5 / 
   unfold peakEquation
   constructor <;> linarith
 
+/-- The unique positive root of the peak equation lies between 2.3 and 2.5. -/
 theorem schottky_unique_root :
     ∃ x ∈ Ioo (23 / 10 : ℝ) (5 / 2), peakEquation x = 0 ∧
       ∀ y, 0 < y → peakEquation y = 0 → y = x := by
@@ -384,22 +394,25 @@ theorem configuration_energy (N : ℕ) (Δ : ℝ) (s : Fin N → Bool) :
   classical
   simp [levelEnergy, ← Finset.sum_filter, nsmul_eq_mul]
 
-theorem multiplicity (N n : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) :
-    (spinShell N n Δ).card = N.choose n := by
+/-- Choosing the excited spins counts the states of an energy shell. -/
+theorem multiplicity (N n : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) : (spinShell N n Δ).card = N.choose n := by
   have heq : spinShell N n Δ = Finset.univ.powersetCard n := by
     ext s
     simp [spinShell, mem_energyShell, hΔ.ne']
   rw [heq]
   simp
 
+/-- The shell entropy is the Boltzmann constant times the log multiplicity. -/
 theorem shellEntropy_eq (N n : ℕ) (k : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) (hn : n ≤ N) :
     shellEntropy k (spinShell N n Δ) = k * log (N.choose n) := by
   have hp := Nat.choose_pos hn
   rw [boltzmann_entropy (Finset.card_pos.mp (by rwa [multiplicity N n hΔ])), multiplicity N n hΔ]
 
+/-- Exchanging ground and excited spins preserves multiplicity. -/
 theorem multiplicity_symmetric {N n : ℕ} (hn : n ≤ N) : N.choose n = N.choose (N - n) :=
   (Nat.choose_symm hn).symm
 
+/-- Multiplicity increases strictly up to half filling. -/
 theorem multiplicity_increasing (N : ℕ) : StrictMonoOn N.choose (Iic (N / 2)) := by
   apply strictMonoOn_Iic_of_lt_succ
   intro n hn
@@ -409,12 +422,12 @@ theorem multiplicity_increasing (N : ℕ) : StrictMonoOn N.choose (Iic (N / 2)) 
   rw [← Nat.choose_succ_right_eq] at h
   exact Nat.lt_of_mul_lt_mul_right h
 
+/-- The central shell has maximum multiplicity. -/
 theorem multiplicity_central_max (N n : ℕ) : N.choose n ≤ N.choose (N / 2) :=
   Nat.choose_le_middle n N
 
 /-- The upper branch starts at ceil(N/2). For odd N the two central counts coincide. -/
-theorem multiplicity_decreasing (N : ℕ) :
-    StrictAntiOn N.choose (Icc (N - N / 2) N) := by
+theorem multiplicity_decreasing (N : ℕ) : StrictAntiOn N.choose (Icc (N - N / 2) N) := by
   intro a ha b hb hab
   obtain ⟨hal, hau⟩ := ha
   obtain ⟨hbl, hbu⟩ := hb
@@ -429,11 +442,13 @@ theorem multiplicity_decreasing (N : ℕ) :
 /-- Entropy per spin at excitation fraction u. -/
 def entropyPerSpin (k u : ℝ) : ℝ := k * Real.binEntropy u
 
+/-- The continuous entropy per spin is the scaled binary entropy. -/
 theorem entropyPerSpin_eq (k u : ℝ) :
     entropyPerSpin k u = -k * (u * log u + (1 - u) * log (1 - u)) := by
   rw [entropyPerSpin, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog_def]
   ring
 
+/-- The entropy slope is proportional to the log ratio of vacant to occupied sites. -/
 theorem entropyPerSpin_hasDerivAt (k : ℝ) {u : ℝ} (hu : u ∈ Ioo 0 1) :
     HasDerivAt (entropyPerSpin k) (k * log ((1 - u) / u)) u := by
   rw [Real.log_div (sub_pos.mpr hu.2).ne' hu.1.ne']
@@ -445,6 +460,7 @@ def entropyAtEnergy (E : ℝ) : ℝ := M.N * entropyPerSpin M.k (E / (M.N * M.ga
 /-- Energy derivative of entropy at excitation fraction u. -/
 def inverseTemperature (u : ℝ) : ℝ := M.k / M.gap * log ((1 - u) / u)
 
+/-- Differentiating entropy with respect to energy gives inverse temperature. -/
 theorem entropyAtEnergy_hasDerivAt {E : ℝ} (hu : E / (M.N * M.gap) ∈ Ioo 0 1) :
     HasDerivAt (entropyAtEnergy M) (inverseTemperature M (E / (M.N * M.gap))) E := by
   have hd := ((entropyPerSpin_hasDerivAt M.k hu).comp E
@@ -454,17 +470,20 @@ theorem entropyAtEnergy_hasDerivAt {E : ℝ} (hu : E / (M.N * M.gap) ∈ Ioo 0 1
   have hn : (M.N : ℝ) ≠ 0 := by exact_mod_cast M.N_pos.ne'
   field_simp [hn, M.gap_pos.ne']
 
+/-- The entropy slope per spin divided by the gap gives inverse temperature. -/
 theorem inverseTemperature_eq_entropy_deriv {u : ℝ} (hu : u ∈ Ioo 0 1) :
     inverseTemperature M u = (1 / M.gap) * deriv (entropyPerSpin M.k) u := by
   rw [(entropyPerSpin_hasDerivAt M.k hu).deriv, inverseTemperature]
   ring
 
+/-- Below half filling the absolute temperature is positive. -/
 theorem temperature_below_half {u : ℝ} (hu : u ∈ Ioo 0 (1 / 2)) :
     0 < inverseTemperature M u ∧ 0 < (inverseTemperature M u)⁻¹ := by
   have hr : 1 < (1 - u) / u := (one_lt_div hu.1).mpr (by linarith [hu.2])
   have h := mul_pos (div_pos M.k_pos M.gap_pos) (Real.log_pos hr)
   exact ⟨h, inv_pos.mpr h⟩
 
+/-- Entropy is uniquely maximized at equal populations. -/
 theorem entropy_maximum :
     inverseTemperature M (1 / 2) = 0 ∧ entropyPerSpin M.k (1 / 2) = M.k * log 2 ∧
     ∀ u : ℝ, u ≠ 1 / 2 → entropyPerSpin M.k u < entropyPerSpin M.k (1 / 2) := by
@@ -475,6 +494,7 @@ theorem entropy_maximum :
   exact mul_lt_mul_of_pos_left (Real.binEntropy_lt_log_two.mpr (by simpa only [one_div] using h))
     M.k_pos
 
+/-- Inverted populations give negative absolute temperature. -/
 theorem temperature_under_inversion {u : ℝ} (hu : u ∈ Ioo (1 / 2) 1) :
     inverseTemperature M u < 0 ∧ (inverseTemperature M u)⁻¹ < 0 := by
   have hp : 0 < u := lt_trans (by norm_num : (0 : ℝ) < 1 / 2) hu.1
@@ -483,6 +503,7 @@ theorem temperature_under_inversion {u : ℝ} (hu : u ∈ Ioo (1 / 2) 1) :
     (Real.log_neg (div_pos (sub_pos.mpr hu.2) hp) hr)
   exact ⟨h, inv_lt_zero.mpr h⟩
 
+/-- Entropy rises up to half the maximum energy and falls thereafter. -/
 theorem entropyAtEnergy_monotonicity :
     StrictMonoOn (entropyAtEnergy M) (Icc 0 (M.N * M.gap / 2)) ∧
     StrictAntiOn (entropyAtEnergy M) (Icc (M.N * M.gap / 2) (M.N * M.gap)) := by
@@ -508,16 +529,11 @@ theorem entropyAtEnergy_monotonicity :
 
 end
 
-end Chemlib.StatisticalMechanics.TwoLevelSystem
-
-namespace Chemlib.StatisticalMechanics.TwoLevelSystem
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 /-- Schottky heat capacity at fixed gap. -/
 @[chemlib_thermo_simp] theorem schottkyCapacityQuantity
-    (m : ModelAssumptions) (T : ℝ) :
+    (m : TwoLevelModel) (T : ℝ) :
     (⟨heatCapacity m T⟩ : Quantity Entropy) =
       ((m.N : ℝ) * schottky (gapTemperature m / T)) • (⟨m.k⟩ : Quantity Entropy) := by
   unfold heatCapacity
@@ -525,22 +541,18 @@ open Chemlib.Foundations.Premises
 
 /-- Unit conversion for `schottkyCapacityQuantity`. -/
 @[chemlib_simp] theorem toUnits_schottkyCapacityQuantity (u : UnitScale)
-    (m : ModelAssumptions) (T : ℝ) :
+    (m : TwoLevelModel) (T : ℝ) :
     toUnits u (⟨heatCapacity m T⟩ : Quantity Entropy) =
       ((m.N : ℝ) * schottky (gapTemperature m / T)) * toUnits u (⟨m.k⟩ : Quantity Entropy) := by
   rw [schottkyCapacityQuantity, toUnits_smul]
 
-end Chemlib.StatisticalMechanics.TwoLevelSystem
-
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.TwoLevelSystem
-
 open Chemlib.StatisticalMechanics.CanonicalSystem
-open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open Chemlib.Foundations
 
 /-- A system of independent spins at specified inverse temperature. -/
-structure SpinBath extends ModelAssumptions where
+structure SpinBath extends TwoLevelModel where
   /-- Inverse thermal energy, allowing population inversion. -/
   β : ℝ
 
@@ -566,49 +578,22 @@ instance : CanonicalEnsemble SpinBath where
   rw [partition_eq, Real.log_pow]
 
 /-- The characteristic temperature is the level gap divided by Boltzmann's constant. -/
-def gapScale (m : ModelAssumptions) : Quantity (base .temperature) :=
+def gapScale (m : TwoLevelModel) : Quantity (base .temperature) :=
   Quantity.cast (by dim_eq) ((⟨m.gap⟩ : Quantity Energy) / (⟨m.k⟩ : Quantity Entropy))
 
 /-- The Schottky curve depends only on the ratio of two temperatures. -/
-@[chemlib_simp] theorem heatCapacity_reading (m : ModelAssumptions) (u : UnitScale)
+@[chemlib_simp] theorem heatCapacity_reading (m : TwoLevelModel) (u : UnitScale)
     (t : Quantity (base .temperature)) :
     m.N * m.k * schottky (toUnits u (gapScale m) / toUnits u t) = heatCapacity m t.value := by
   rw [dimensionless_ratio_unit_invariant]
   rfl
 
-end Chemlib.StatisticalMechanics.TwoLevelSystem
-
 end
 
-namespace Chemlib.StatisticalMechanics.TwoLevelSystem
-
-open Chemlib.Foundations Premises
-
-/-- A spin bath relaxing towards a reservoir with a fixed time constant. -/
-structure ThermalContact extends ModelAssumptions where
-  /-- Equilibrium temperature at which the response is linearized. -/
-  bath : PositiveTemperature
-  /-- Energy relaxation time. -/
-  τ : ℝ
-  τ_pos : 0 < τ
-
-/-- In the relaxation-time approximation thermal conductance is heat capacity over time. -/
-noncomputable instance : LinearTransportLaw ThermalContact where
-  L c := heatCapacity c.toModelAssumptions c.bath.T / c.τ
-  J c ΔT := heatCapacity c.toModelAssumptions c.bath.T / c.τ * ΔT
-  nonneg c := div_nonneg (heatCapacity_pos _ c.bath.T_pos).le c.τ_pos.le
-  linear _ _ := rfl
-
-/-- Increasing the temperature drop strictly increases the heat current. -/
-theorem ThermalContact.current_strictMono (c : ThermalContact) :
-    StrictMono (LinearTransportLaw.J c) :=
-  LinearTransportLaw.strictMono_of_pos c
-    (div_pos (heatCapacity_pos _ c.bath.T_pos) c.τ_pos)
-
-open Chemlib.Foundations.Premises Chemlib.StatisticalMechanics.MeanFieldMagnetization
+open Chemlib.StatisticalMechanics.MeanFieldMagnetization
 
 /-- Identifying the gap with one exchange quantum gives the one-neighbor Curie scale. -/
-theorem heatCapacity_curie (m : ModelAssumptions) (t : PositiveTemperature) :
+theorem heatCapacity_curie (m : TwoLevelModel) (t : PositiveTemperature) :
     let k : BoltzmannConstant := ⟨m.k, m.k_pos⟩
     heatCapacity m t.T = m.N * m.k * schottky ((curiePoint ⟨m.gap⟩ 1 k).value / t.T) := by
   intro k

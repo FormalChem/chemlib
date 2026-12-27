@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.PlanckRadiation
@@ -58,8 +57,7 @@ private lemma coeff_sum : Summable coeff := by
   simpa using (summable_nat_add_iff 1).mpr
     (Real.summable_one_div_nat_rpow.mpr (by norm_num : 1 < s))
 
-private lemma majorant {z : ℝ} (hz : z ∈ Icc 0 1) (j k : ℕ) :
-    ‖z ^ k * coeff j‖ ≤ coeff j := by
+private lemma majorant {z : ℝ} (hz : z ∈ Icc 0 1) (j k : ℕ) : ‖z ^ k * coeff j‖ ≤ coeff j := by
   rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg hz.1 _) (coeff_pos _).le)]
   exact mul_le_of_le_one_left (coeff_pos _).le (pow_le_one₀ hz.1 hz.2)
 
@@ -70,10 +68,12 @@ private lemma term_sum {z : ℝ} (hz : z ∈ Icc 0 1) (p : ℕ → ℕ) :
 /-- Fugacity series for the polylogarithm of order three halves. -/
 @[no_expose] def bose (z : ℝ) : ℝ := ∑' j : ℕ, z ^ (j+1) * coeff j
 
+/-- The fugacity series sums to the Bose function on the physical interval. -/
 theorem bose_hasSum {z : ℝ} (hz : z ∈ Icc 0 1) :
     HasSum (fun j : ℕ => z ^ (j+1) / ((j : ℝ)+1) ^ (3/2 : ℝ)) (bose z) := by
   simpa [bose, coeff, div_eq_mul_inv] using (term_sum hz (·+1)).hasSum
 
+/-- The Bose function is continuous up to unit fugacity. -/
 theorem bose_continuous : ContinuousOn bose (Icc 0 1) := by
   apply continuousOn_tsum (fun j => (continuous_id.pow (j+1)).continuousOn.mul continuousOn_const)
     coeff_sum
@@ -89,14 +89,17 @@ private lemma bose_diff {a b : ℝ} (ha : a ∈ Icc 0 1) (hb : b ∈ Icc 0 1) (h
   simp [coeff] at ht ⊢
   linarith
 
+/-- The Bose function increases strictly with fugacity. -/
 theorem bose_strictMono : StrictMonoOn bose (Icc 0 1) :=
   fun _ ha _ hb h => by linarith [bose_diff ha hb h.le]
 
+/-- The Bose function vanishes at zero fugacity. -/
 theorem bose_zero : bose 0 = 0 := by simp [bose]
 
 /-- Saturation value, given by the convergent real Dirichlet series. -/
 def zetaThreeHalves : ℝ := bose 1
 
+/-- The saturation value equals the Riemann zeta function at three halves. -/
 theorem saturation_zeta : (zetaThreeHalves : ℂ) = riemannZeta (3/2) := by
   rw [zetaThreeHalves, (bose_hasSum (right_mem_Icc.mpr zero_le_one)).tsum_eq.symm,
     Complex.ofReal_tsum, zeta_eq_tsum_one_div_nat_add_one_cpow (by norm_num)]
@@ -104,14 +107,14 @@ theorem saturation_zeta : (zetaThreeHalves : ℂ) = riemannZeta (3/2) := by
   intro j
   simp [Complex.ofReal_div, Complex.ofReal_cpow (by positivity : 0 ≤ (j : ℝ) + 1)]
 
+/-- Unit fugacity bounds the Bose function throughout the physical interval. -/
 theorem bose_le_saturation {z : ℝ} (hz : z ∈ Icc 0 1) : bose z ≤ zetaThreeHalves :=
   bose_strictMono.monotoneOn hz ⟨zero_le_one, le_rfl⟩ hz.2
 
 /-- The dimensionless three-dimensional excited-state integrand. -/
 def kernel (z x : ℝ) : ℝ := √x / (z⁻¹ * exp x - 1)
 
-private def mode (z : ℝ) (j : ℕ) (x : ℝ) :=
-  z ^ (j+1) * (√x * exp (-(((j : ℝ)+1) * x)))
+private def mode (z : ℝ) (j : ℕ) (x : ℝ) := z ^ (j+1) * (√x * exp (-(((j : ℝ)+1) * x)))
 
 private lemma mode_series {z x : ℝ} (hz : z ∈ Ioc 0 1) (hx : 0 < x) :
     ∑' j, mode z j x = kernel z x := by
@@ -155,11 +158,13 @@ private lemma integrated_series {z : ℝ} (hz : z ∈ Ioc 0 1) :
     _ = _ := by rw [← integral_tsum_of_summable_integral_norm hm hs]; simp_rw [mode_integral,
                   tsum_mul_left, bose]
 
+/-- The Bose kernel is integrable for positive fugacity up to saturation. -/
 theorem kernel_integrable {z : ℝ} (hz : z ∈ Ioc 0 1) : IntegrableOn (kernel z) (Ioi 0) := by
   have h := bose_strictMono (left_mem_Icc.mpr zero_le_one) ⟨hz.1.le, hz.2⟩ hz.1
   rw [bose_zero] at h
   exact .of_integral_ne_zero (by rw [integrated_series hz]; positivity [pi_pos])
 
+/-- The normalized kernel integral equals the Bose function. -/
 theorem bose_integral {z : ℝ} (hz : z ∈ Ioc 0 1) :
     (2 / √π) * (∫ x in Ioi 0, kernel z x) = bose z := by
   rw [integrated_series hz]
@@ -231,9 +236,13 @@ structure Gas where
   k : ℝ
   /-- Number of bosons per unit volume. -/
   density : ℝ
+  /-- The reduced Planck constant is positive. -/
   hbar_pos : 0 < hbar
+  /-- The particle mass is positive. -/
   mass_pos : 0 < mass
+  /-- The Boltzmann constant is positive. -/
   k_pos : 0 < k
+  /-- The gas has positive number density. -/
   density_pos : 0 < density
 
 namespace Gas
@@ -249,6 +258,7 @@ private lemma scale_pos : 0 < G.scale := by
 /-- Thermal de Broglie wavelength. The Planck constant is `2 π ℏ`. -/
 def wavelength (T : ℝ) := √(G.scale / T)
 
+/-- Express the thermal wavelength using mass and absolute temperature. -/
 theorem wavelength_formula {T : ℝ} (hT : 0 < T) :
     G.wavelength T = (2 * π * G.hbar) / √(2 * π * G.mass * G.k * T) := by
   have _hd : 0 < 2 * π * G.mass * G.k * T := by positivity [G.mass_pos, G.k_pos, pi_pos]
@@ -257,8 +267,7 @@ theorem wavelength_formula {T : ℝ} (hT : 0 < T) :
     field_simp
   rw [wavelength, he, sqrt_div (sq_nonneg _), sqrt_sq (by positivity [G.hbar_pos, pi_pos])]
 
-private lemma cube {T : ℝ} (hT : 0 < T) :
-    G.wavelength T ^ 3 = (G.scale / T) ^ s := by
+private lemma cube {T : ℝ} (hT : 0 < T) : G.wavelength T ^ 3 = (G.scale / T) ^ s := by
   rw [wavelength, sqrt_eq_rpow, ← rpow_mul_natCast (div_pos G.scale_pos hT).le]
   norm_num [s]
 
@@ -267,17 +276,19 @@ private lemma volume_pos {T : ℝ} (hT : 0 < T) : 0 < G.wavelength T ^ 3 := by
   exact rpow_pos_of_pos (div_pos G.scale_pos hT) _
 
 /-- Number density of particles in the continuum of excited states. -/
-def excited (T z : ℝ) :=
-  ((2 / √π) * ∫ x in Ioi 0, kernel z x) / G.wavelength T ^ 3
+def excited (T z : ℝ) := ((2 / √π) * ∫ x in Ioi 0, kernel z x) / G.wavelength T ^ 3
 
+/-- Excited density is the Bose sum per thermal wavelength cubed. -/
 theorem excited_series {z : ℝ} (T : ℝ) (hT : 0 < T) (hz : z ∈ Ioc 0 1) :
     G.excited T z = bose z / G.wavelength T ^ 3 := by
   rw [excited, div_left_inj₀ (G.volume_pos hT).ne', bose_integral hz]
 
+/-- At saturation the Bose sum reduces to the zeta value. -/
 theorem saturated_density (T : ℝ) (hT : 0 < T) :
     G.excited T 1 = zetaThreeHalves / G.wavelength T ^ 3 :=
   G.excited_series T hT ⟨zero_lt_one, le_rfl⟩
 
+/-- Saturated excited density grows as temperature to the three-halves power. -/
 theorem saturated_density_scaling {T : ℝ} (hT : 0 < T) :
     G.excited T 1 = (zetaThreeHalves / G.scale ^ (3/2 : ℝ)) * T ^ (3/2 : ℝ) := by
   rw [G.saturated_density T hT, G.cube hT, div_rpow G.scale_pos.le hT.le]
@@ -289,17 +300,18 @@ def critical := G.scale * (G.density / zetaThreeHalves) ^ (2/3 : ℝ)
 
 private lemma zeta_pos : 0 < zetaThreeHalves := lt_trans (by norm_num) zeta_bounds.1
 
+/-- The critical temperature is positive. -/
 theorem critical_pos : 0 < G.critical :=
   mul_pos G.scale_pos (rpow_pos_of_pos (div_pos G.density_pos zeta_pos) _)
 
+/-- Express the critical temperature in terms of density and particle mass. -/
 theorem critical_formula :
     G.k * G.critical = (2 * π * G.hbar ^ 2 / G.mass) *
       (G.density / zetaThreeHalves) ^ (2/3 : ℝ) := by
   unfold critical scale
   field_simp [G.k_pos.ne']
 
-private lemma critical_power :
-    G.critical ^ s = G.scale ^ s * (G.density / zetaThreeHalves) := by
+private lemma critical_power : G.critical ^ s = G.scale ^ s * (G.density / zetaThreeHalves) := by
   rw [critical, mul_rpow G.scale_pos.le (by positivity [G.density_pos, zeta_pos]),
     ← rpow_mul (div_pos G.density_pos zeta_pos).le, show (2/3 : ℝ) * s = 1 by norm_num, rpow_one]
 
@@ -308,6 +320,7 @@ private lemma relative_density {T : ℝ} (hT : 0 < T) :
   rw [G.saturated_density_scaling hT, div_rpow hT.le G.critical_pos.le, G.critical_power]
   field_simp [G.density_pos.ne', zeta_pos.ne', (rpow_pos_of_pos G.scale_pos s).ne']
 
+/-- The thermal phase-space density reaches saturation exactly at criticality. -/
 theorem critical_characterization {T : ℝ} (hT : 0 < T) :
     G.density * G.wavelength T ^ 3 = zetaThreeHalves ↔ T = G.critical := by
   have hw := G.volume_pos hT
@@ -327,6 +340,7 @@ theorem critical_characterization {T : ℝ} (hT : 0 < T) :
       div_eq_iff hw.ne'] at hr
     exact hr.symm
 
+/-- The saturation equation determines a unique positive temperature. -/
 theorem critical_existsUnique :
     ∃! T : ℝ, 0 < T ∧ G.density * G.wavelength T ^ 3 = zetaThreeHalves :=
   ⟨G.critical, ⟨G.critical_pos, (G.critical_characterization G.critical_pos).2 rfl⟩,
@@ -341,6 +355,7 @@ private lemma normal_load {T : ℝ} (hT : G.critical < T) :
     lt_div_iff₀ (G.volume_pos ht)] at hr
   exact ⟨mul_pos G.density_pos (G.volume_pos ht), hr⟩
 
+/-- Above criticality one fugacity in the open unit interval accounts for all particles. -/
 theorem normal_existsUnique {T : ℝ} (hT : G.critical < T) :
     ∃! z : ℝ, z ∈ Ioo 0 1 ∧ G.excited T z = G.density := by
   have ht := G.critical_pos.trans hT
@@ -369,6 +384,7 @@ private lemma fugacity_spec {T : ℝ} (hT : G.critical < T) :
 /-- Inverse of the fugacity relation with zero ground-state energy. -/
 def chemicalPotential (T : ℝ) := G.k * T * log (G.fugacity T)
 
+/-- The normal phase has negative chemical potential and the prescribed fugacity. -/
 theorem normal_chemicalPotential {T : ℝ} (hT : G.critical < T) :
     G.chemicalPotential T < 0 ∧ exp (G.chemicalPotential T / (G.k*T)) = G.fugacity T := by
   have hz := (G.fugacity_spec hT).1
@@ -384,6 +400,7 @@ private lemma load_at_critical :
   unfold wavelength
   fun_prop (disch := exact G.critical_pos.ne')
 
+/-- Fugacity approaches one as the normal phase cools to criticality. -/
 theorem fugacity_at_critical : Tendsto G.fugacity (𝓝[>] G.critical) (𝓝 1) := by
   have lower := (tendsto_const_nhds (x := (1 : ℝ) - zetaThreeHalves)).add G.load_at_critical
   rw [sub_add_cancel] at lower
@@ -396,6 +413,7 @@ theorem fugacity_at_critical : Tendsto G.fugacity (𝓝[>] G.critical) (𝓝 1) 
     linarith
   · filter_upwards [self_mem_nhdsWithin] with T hT using (G.fugacity_spec hT).1.2.le
 
+/-- The chemical potential approaches zero from below at criticality. -/
 theorem chemicalPotential_at_critical :
     Tendsto G.chemicalPotential (𝓝[>] G.critical) (𝓝[<] 0) := by
   apply tendsto_nhdsWithin_iff.mpr
@@ -409,12 +427,13 @@ theorem chemicalPotential_at_critical :
         (s := Ioi G.critical)))).mul hl)
   · filter_upwards [self_mem_nhdsWithin] with T hT using (G.normal_chemicalPotential hT).1
 
-theorem load_high :
-    Tendsto (fun T => G.density * G.wavelength T ^ 3) atTop (𝓝 0) := by
+/-- The thermal phase-space density vanishes at high temperature. -/
+theorem load_high : Tendsto (fun T => G.density * G.wavelength T ^ 3) atTop (𝓝 0) := by
   have h : Tendsto (fun T : ℝ => G.scale / T) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop tendsto_id
   simpa [wavelength] using (tendsto_const_nhds (x := G.density)).mul (h.sqrt.pow 3)
 
+/-- The high-temperature fugacity tends to zero. -/
 theorem fugacity_high : Tendsto G.fugacity atTop (𝓝 0) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds G.load_high
   · filter_upwards [eventually_gt_atTop G.critical] with T hT using (G.fugacity_spec hT).1.1.le
@@ -422,6 +441,7 @@ theorem fugacity_high : Tendsto G.fugacity atTop (𝓝 0) := by
     obtain ⟨hz, he⟩ := G.fugacity_spec hT
     simpa [bose_zero, he] using bose_diff (left_mem_Icc.mpr zero_le_one) ⟨hz.1.le, hz.2.le⟩ hz.1.le
 
+/-- In the classical limit fugacity is asymptotic to thermal phase-space density. -/
 theorem boltzmann_limit :
     Tendsto (fun T => G.fugacity T / (G.density * G.wavelength T ^ 3)) atTop (𝓝 1) := by
   let H (z : ℝ) := ∑' j : ℕ, z ^ j * coeff j
@@ -451,6 +471,7 @@ theorem boltzmann_limit :
   dsimp only [Function.comp_apply, Pi.inv_apply]
   field_simp [hpos.1.ne']
 
+/-- Below criticality the excited states cannot hold the total density. -/
 theorem condensed_capacity {T z : ℝ} (ht : 0 < T) (hT : T < G.critical) (hz : z ∈ Ioc 0 1) :
     G.excited T z ≤ G.excited T 1 ∧ G.excited T 1 < G.density := by
   constructor
@@ -490,24 +511,27 @@ private lemma relative_deficit {T : ℝ} (hT : 0 < T) :
     (G.density - G.excited T 1) / G.density = 1 - (T / G.critical) ^ s := by
   rw [sub_div, div_self G.density_pos.ne', G.relative_density hT]
 
+/-- The missing saturated fraction gives the three-halves condensate law. -/
 theorem condensate_fraction {T : ℝ} (hT : 0 < T) (hTc : T ≤ G.critical) :
     G.condensateFraction T = 1 - (T / G.critical) ^ (3 / 2 : ℝ) := by
   rw [condensateFraction, G.relative_deficit hT]
   exact max_eq_right (sub_nonneg.mpr (rpow_le_one (div_pos hT G.critical_pos).le
     ((div_le_one G.critical_pos).mpr hTc) (by norm_num)))
 
+/-- The condensate vanishes at and above the critical temperature. -/
 theorem condensate_vanishes_above_critical {T : ℝ} (hT : G.critical ≤ T) :
     G.condensateFraction T = 0 := by
   rw [condensateFraction, G.relative_deficit (G.critical_pos.trans_le hT)]
   exact max_eq_left (sub_nonpos.mpr (one_le_rpow ((one_le_div G.critical_pos).mpr hT)
     (by norm_num)))
 
-theorem condensate_mem_unitInterval {T : ℝ} (hT : 0 < T) :
-    G.condensateFraction T ∈ Ico 0 1 := by
+/-- At positive temperature the condensate fraction lies in the half-open unit interval. -/
+theorem condensate_mem_unitInterval {T : ℝ} (hT : 0 < T) : G.condensateFraction T ∈ Ico 0 1 := by
   rw [condensateFraction, G.relative_deficit hT]
   exact ⟨le_max_left .., max_lt zero_lt_one
     (sub_lt_self _ (rpow_pos_of_pos (div_pos hT G.critical_pos) _))⟩
 
+/-- The equilibrium particle balance recovers the condensate fraction. -/
 theorem equilibrium_condensate_fraction {T μ n0 : ℝ} (ht : 0 < T) (hT : T < G.critical)
     (hμ : μ ≤ 0) (zV : ℝ → ℝ) (hzV : Tendsto zV atTop (𝓝 (exp (μ / (G.k * T)))))
     (hn0 : Tendsto (fun V => (zV V / (1 - zV V)) / V) atTop (𝓝 n0))
@@ -516,6 +540,7 @@ theorem equilibrium_condensate_fraction {T μ n0 : ℝ} (ht : 0 < T) (hT : T < G
   rw [G.condensed_pinning ht hT hμ zV hzV hn0 hcount, zero_div, exp_zero] at hcount
   rw [← G.relative_deficit ht, ← hcount, add_sub_cancel_right]
 
+/-- Below criticality the condensate fraction is positive. -/
 theorem condensate_positive {T : ℝ} (ht : 0 < T) (hT : T < G.critical) :
     0 < G.condensateFraction T :=
   lt_max_of_lt_right (div_pos
@@ -523,8 +548,7 @@ theorem condensate_positive {T : ℝ} (ht : 0 < T) (hT : T < G.critical) :
 
 /-- Number density at `V > 0`, `T > 0` and `0 < z < 1`, with an explicit
 ground state and the continuum approximation for excited states. -/
-def finiteVolumeDensity (V T z : ℝ) : ℝ :=
-  (z / (1 - z)) / V + G.excited T z
+def finiteVolumeDensity (V T z : ℝ) : ℝ := (z / (1 - z)) / V + G.excited T z
 
 private lemma finiteVolumeDensity_strictMono {V T : ℝ} (hV : 0 < V) (hT : 0 < T) :
     StrictMonoOn (G.finiteVolumeDensity V T) (Ioo 0 1) := by
@@ -630,6 +654,7 @@ theorem condensed_state_exists {T : ℝ} (ht : 0 < T) (hT : T < G.critical) :
     sub_pos.mpr (G.condensed_capacity ht hT ⟨zero_lt_one, le_rfl⟩).2, sub_add_cancel ..,
     fun V hV => (hz V hV).1, hpin, hground⟩
 
+/-- Heating below criticality strictly decreases the condensate fraction. -/
 theorem condensate_decreasing : StrictAntiOn G.condensateFraction (Ioo 0 G.critical) := by
   intro a ha b hb hab
   rw [G.condensate_fraction ha.1 ha.2.le, G.condensate_fraction hb.1 hb.2.le]
@@ -641,6 +666,7 @@ private lemma fraction_limit (a : ℝ) :
   apply Continuous.tendsto
   fun_prop (disch := norm_num [s])
 
+/-- The condensate fraction approaches one at zero temperature. -/
 theorem condensate_at_zero : Tendsto G.condensateFraction (𝓝[>] 0) (𝓝 1) := by
   have h := (G.fraction_limit 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
   simp [zero_rpow (by norm_num : s ≠ 0)] at h
@@ -649,6 +675,7 @@ theorem condensate_at_zero : Tendsto G.condensateFraction (𝓝[>] 0) (𝓝 1) :
     (gt_mem_nhds G.critical_pos)] with T ht hT
   exact (G.condensate_fraction ht (le_of_lt hT)).symm
 
+/-- The condensate fraction tends to zero on warming to criticality. -/
 theorem condensate_at_critical : Tendsto G.condensateFraction (𝓝[<] G.critical) (𝓝 0) := by
   have h := (G.fraction_limit G.critical).mono_left (nhdsWithin_le_nhds (s := Iio G.critical))
   rw [div_self G.critical_pos.ne', one_rpow, sub_self] at h
@@ -659,12 +686,7 @@ theorem condensate_at_critical : Tendsto G.condensateFraction (𝓝[<] G.critica
 
 end Gas
 end
-end Chemlib.StatisticalMechanics.BoseEinsteinCondensation
-
-namespace Chemlib.StatisticalMechanics.BoseEinsteinCondensation
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 /-- Bose chemical potential from fugacity. -/
 @[chemlib_thermo_simp] theorem chemicalPotentialQuantity
@@ -680,18 +702,5 @@ open Chemlib.Foundations.Premises
     toUnits u (⟨g.chemicalPotential T⟩ : Quantity Energy) =
       Real.log (g.fugacity T) * toUnits u (⟨g.k * T⟩ : Quantity Energy) := by
   rw [chemicalPotentialQuantity, toUnits_smul]
-
-end Chemlib.StatisticalMechanics.BoseEinsteinCondensation
-
-namespace Chemlib.StatisticalMechanics.BoseEinsteinCondensation
-
-open Chemlib.Foundations
-
-/-- Condensing one component at positive temperature leaves some of the mixture uncondensed. -/
-theorem Gas.condensed_share_lt_one (g : Gas) {M S : Type*} [Fintype S] [ChemicalMixture M S]
-    (m : M) (i : S) {T : ℝ} (hT : 0 < T) :
-    ChemicalMixture.moleFraction m i * g.condensateFraction T < 1 := by
-  obtain ⟨hn, ht⟩ := g.condensate_mem_unitInterval hT
-  exact (mul_le_of_le_one_left hn (ChemicalMixture.moleFraction_le_one m i)).trans_lt ht
 
 end Chemlib.StatisticalMechanics.BoseEinsteinCondensation

@@ -45,7 +45,9 @@ noncomputable section
 
 /-- Nonnegative coefficients with nonempty positive support. -/
 structure IsGrandEnsemble {ι : Type*} (coeff : ι → ℝ) : Prop where
+  /-- Statistical weights are nonnegative. -/
   nonneg : ∀ s, 0 ≤ coeff s
+  /-- At least one state has positive weight. -/
   supported : ∃ s, 0 < coeff s
 
 variable {ι A : Type*} [Fintype ι] [Fintype A] {coeff : ι → ℝ}
@@ -59,8 +61,7 @@ def moment (coeff : ι → ℝ) (obs : A → ι → ℝ) (f : ι → ℝ) (η : 
   ∑ s, weight coeff obs η s * f s
 
 /-- Grand partition function. -/
-def partition (coeff : ι → ℝ) (obs : A → ι → ℝ) (η : A → ℝ) : ℝ :=
-  moment coeff obs (fun _ => 1) η
+def partition (coeff : ι → ℝ) (obs : A → ι → ℝ) (η : A → ℝ) : ℝ := moment coeff obs (fun _ => 1) η
 
 /-- Natural logarithm of the grand partition function. -/
 def logPartition (coeff : ι → ℝ) (obs : A → ι → ℝ) (η : A → ℝ) : ℝ :=
@@ -79,10 +80,12 @@ def variance (coeff : ι → ℝ) (obs : A → ι → ℝ) (f : ι → ℝ) (η 
   covariance coeff obs f f η
 
 omit [Fintype ι] in
+/-- Nonnegative coefficients give nonnegative statistical weights. -/
 theorem weight_nonneg (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η : A → ℝ) (s : ι) :
     0 ≤ weight coeff obs η s :=
   mul_nonneg (h.nonneg s) (Real.exp_pos _).le
 
+/-- A positive statistical weight makes the partition sum positive. -/
 theorem partition_pos (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η : A → ℝ) :
     0 < partition coeff obs η := by
   obtain ⟨s, hs⟩ := h.supported
@@ -90,6 +93,7 @@ theorem partition_pos (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η :
   exact Finset.sum_pos' (fun i _ => weight_nonneg h obs η i)
     ⟨s, Finset.mem_univ _, mul_pos hs (Real.exp_pos _)⟩
 
+/-- Differentiate an unnormalized moment along a field curve. -/
 theorem moment_hasDerivAt_curve (coeff : ι → ℝ) (obs : A → ι → ℝ) (f : ι → ℝ)
     {η : ℝ → A → ℝ} {η' : A → ℝ} {t : ℝ} (hη : ∀ a, HasDerivAt (fun z => η z a) (η' a) t) :
     HasDerivAt (fun z => moment coeff obs f (η z))
@@ -100,6 +104,7 @@ theorem moment_hasDerivAt_curve (coeff : ι → ℝ) (obs : A → ι → ℝ) (f
     HasDerivAt.fun_sum fun a _ => (hη a).mul_const _
   convert (hd.exp.const_mul (coeff s)).mul_const (f s) using 1 <;> first | rfl | unfold weight; ring
 
+/-- A field derivative inserts the conjugate observable into the moment. -/
 theorem moment_hasDerivAt_coord [DecidableEq A] (coeff : ι → ℝ) (obs : A → ι → ℝ)
     (f : ι → ℝ) (η : A → ℝ) (a : A) :
     HasDerivAt (fun z => moment coeff obs f (Function.update η a z))
@@ -120,6 +125,7 @@ private theorem partition_deriv [DecidableEq A] (coeff : ι → ℝ) (obs : A �
       (moment coeff obs (obs a) η) (η a) := by
   simpa [partition] using moment_hasDerivAt_coord coeff obs (fun _ => 1) η a
 
+/-- A log partition derivative gives the mean conjugate observable. -/
 theorem logPartition_hasDerivAt_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
     (obs : A → ι → ℝ) (η : A → ℝ) (a : A) :
     HasDerivAt (fun z => logPartition coeff obs (Function.update η a z))
@@ -127,6 +133,7 @@ theorem logPartition_hasDerivAt_coord [DecidableEq A] (h : IsGrandEnsemble coeff
   simpa [logPartition, mean] using (partition_deriv coeff obs η a).log
     (by simpa using (partition_pos h obs η).ne')
 
+/-- Covariance is the mean product minus the product of the means. -/
 theorem covariance_eq_mean_mul_sub (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ)
     (f g : ι → ℝ) (η : A → ℝ) :
     covariance coeff obs f g η = mean coeff obs (fun s => f s * g s) η -
@@ -147,15 +154,17 @@ theorem covariance_eq_mean_mul_sub (h : IsGrandEnsemble coeff) (obs : A → ι �
   field_simp [(partition_pos h obs η).ne']
   ring
 
+/-- Interchanging observables preserves covariance. -/
 theorem covariance_symm (coeff : ι → ℝ) (obs : A → ι → ℝ) (f g : ι → ℝ) (η : A → ℝ) :
-    covariance coeff obs f g η = covariance coeff obs g f η := by
-  simp only [covariance, mul_comm]
+    covariance coeff obs f g η = covariance coeff obs g f η := by simp only [covariance, mul_comm]
 
+/-- A grand canonical variance is nonnegative. -/
 theorem variance_nonneg (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (f : ι → ℝ) (η : A → ℝ) :
     0 ≤ variance coeff obs f η :=
   div_nonneg (Finset.sum_nonneg fun s _ =>
     mul_nonneg (weight_nonneg h obs η s) (mul_self_nonneg _)) (partition_pos h obs η).le
 
+/-- A mean responds to a field through the corresponding covariance. -/
 theorem mean_hasDerivAt_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
     (obs : A → ι → ℝ) (f : ι → ℝ) (η : A → ℝ) (a : A) :
     HasDerivAt (fun z => mean coeff obs f (Function.update η a z))
@@ -169,6 +178,7 @@ theorem mean_hasDerivAt_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
   unfold mean
   field_simp [hp]
 
+/-- The two cross responses agree by covariance symmetry. -/
 theorem maxwell_linkage [DecidableEq A] (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ)
     (η : A → ℝ) (a b : A) :
     deriv (fun z => mean coeff obs (obs a) (Function.update η b z)) (η b) =
@@ -176,6 +186,7 @@ theorem maxwell_linkage [DecidableEq A] (h : IsGrandEnsemble coeff) (obs : A →
   rw [(mean_hasDerivAt_coord h obs _ η b).deriv, (mean_hasDerivAt_coord h obs _ η a).deriv,
     covariance_symm]
 
+/-- The mean conjugate observable is monotone in its field. -/
 theorem mean_monotone_coord [DecidableEq A] (h : IsGrandEnsemble coeff)
     (obs : A → ι → ℝ) (η : A → ℝ) (a : A) :
     Monotone (fun z => mean coeff obs (obs a) (Function.update η a z)) := by
@@ -208,6 +219,7 @@ theorem boltzmann_specialization [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ 
   refine ⟨hz, hm E, ?_⟩
   simp only [variance, covariance, hm, BoltzmannGibbs.varE, BoltzmannGibbs.meanE, sq]
 
+/-- Two equally weighted states realize an ensemble with nonzero fluctuations. -/
 theorem isGrandEnsemble_witness :
     IsGrandEnsemble (fun _ : Fin 2 => (1 : ℝ)) ∧
     0 < variance (fun _ : Fin 2 => (1 : ℝ)) (fun (_ : Bool) i => (i : ℝ))
@@ -220,8 +232,7 @@ theorem isGrandEnsemble_witness :
 open Chemlib.Foundations.Premises
 
 /-- The average of the unit observable is one for a supported ensemble. -/
-@[chemlib_simp]
-theorem mean_one (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η : A → ℝ) :
+@[chemlib_simp] theorem mean_one (h : IsGrandEnsemble coeff) (obs : A → ι → ℝ) (η : A → ℝ) :
     mean coeff obs (fun _ => 1) η = 1 :=
   div_self (partition_pos h obs η).ne'
 
@@ -257,19 +268,20 @@ theorem canonical_entropy (m : BoltzmannCanonical ι) (hb : 0 < m.β) :
 
 end
 
-
 open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
 
 /-- Classical grand gas parametrized by a fixed positive mean particle count per mole. -/
 structure GrandCanonicalIdealGasEOS extends BoltzmannConstant where
   /-- Mean particle number held fixed by adjusting the chemical potential. -/
   meanN : ℝ
+  /-- The mean particle count is positive. -/
   meanN_pos : 0 < meanN
 
 /-- Unit scales give an admissible carrier. -/
 theorem GrandCanonicalIdealGasEOS.nonempty : Nonempty GrandCanonicalIdealGasEOS :=
   ⟨⟨⟨1, one_pos⟩, 1, one_pos⟩⟩
 
+/-- The grand canonical ideal gas supplies a pressure law with zero excluded volume. -/
 noncomputable instance : EquationOfState GrandCanonicalIdealGasEOS where
   minVolume _ := 0
   minVolume_nonneg _ := le_rfl
@@ -290,12 +302,7 @@ theorem GrandCanonicalIdealGasEOS.mean_from_pressure (m : GrandCanonicalIdealGas
     m.factor ht hv, one_mul]
   exact mul_assoc m.meanN m.kB T
 
-end Chemlib.StatisticalMechanics.GrandCanonical
-
-namespace Chemlib.StatisticalMechanics.GrandCanonical
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
 
 /-- Grand potential from the grand partition sum. -/
 @[chemlib_thermo_simp] theorem grandPotentialQuantity
@@ -311,26 +318,11 @@ open Chemlib.Foundations.Premises
     {I A : Type*} [Fintype I] [Fintype A] (c : I → ℝ) (X : A → I → ℝ)
     (η : A → ℝ) (q : Quantity Energy) :
     toUnits u (⟨-q.value * logPartition c X η⟩ : Quantity Energy) =
-      (-Real.log (partition c X η)) * toUnits u q := by
-  rw [grandPotentialQuantity, toUnits_smul]
-
-open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
-
-/-- Matching a grand partition function recovers the canonical entropy from its logarithm. -/
-theorem entropyFromGrand {B ι A : Type*} [CanonicalEnsemble B] [Fintype ι] [Fintype A]
-    (m : B) (c : ι → ℝ) (X : A → ι → ℝ) (η : A → ℝ)
-    (hb : invTemp m ≠ 0) (hz : partitionZ m = partition c X η) :
-    canonicalEntropy m = logPartition c X η + invTemp m * meanEnergy m := by
-  rw [canonicalEntropy_eq_log_partition_add_meanEnergy m hb, hz]
-  rfl
-
-end Chemlib.StatisticalMechanics.GrandCanonical
+      (-Real.log (partition c X η)) * toUnits u q := by rw [grandPotentialQuantity, toUnits_smul]
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.GrandCanonical
-
-open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open Chemlib.Foundations
 open LatticeThermodynamicLimit MultiDimLatticeLimit
 
 /-- At fixed fugacity the Bose ground mode is more populated than a classical level. -/
@@ -346,8 +338,7 @@ theorem bose_exceeds_classical {z : ℝ} (hz : z ∈ Set.Ioo 0 1) :
 
 /-- Identifying the one-dimensional cube with the chain preserves grand potential per site. -/
 @[chemlib_simp] theorem chain_grand (v : Potential) {β : ℝ} (hβ : 0 < β) (μ : ℝ) :
-    (chain v).ω β μ = v.grand hβ μ := by
-  rw [Model.ω, chain_pressure v hβ, Potential.grand]
+    (chain v).ω β μ = v.grand hβ μ := by rw [Model.ω, chain_pressure v hβ, Potential.grand]
 
 /-- Grand activity at a molecular chemical potential. -/
 def fugacityArgument (μ : Quantity Energy) (k : BoltzmannConstant) (t : PositiveTemperature) :
@@ -361,9 +352,9 @@ def fugacityArgument (μ : Quantity Energy) (k : BoltzmannConstant) (t : Positiv
   rw [fugacityArgument, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
   rfl
 
-end Chemlib.StatisticalMechanics.GrandCanonical
-
 end
+
+end Chemlib.StatisticalMechanics.GrandCanonical
 
 noncomputable section
 
@@ -384,13 +375,17 @@ structure GrandCanonicalIdealGasPhase extends PurePhasePoint where
   eos : GrandCanonical.GrandCanonicalIdealGasEOS
   /-- Avogadro constant. -/
   NA : ℝ
+  /-- The Avogadro constant is positive. -/
   NA_pos : 0 < NA
+  /-- The molar gas constant equals the Avogadro constant times the Boltzmann constant. -/
   gas_eq : thermal.R = NA * eos.kB
   /-- Total gas volume. -/
   V : ℝ
+  /-- The sample volume is positive. -/
   V_pos : 0 < V
   /-- Isochoric molar heat capacity. -/
   cv : ℝ
+  /-- The isochoric molar heat capacity is positive. -/
   cv_pos : 0 < cv
 
 /-- One mole at unit activity. -/

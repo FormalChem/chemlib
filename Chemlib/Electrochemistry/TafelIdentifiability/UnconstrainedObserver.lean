@@ -65,10 +65,15 @@ structure UnconstrainedECParams where
   β1 : ℝ
   /-- Factor converting overpotential to a dimensionless bias. -/
   f : ℝ
+  /-- The first forward reference rate is positive. -/
   k1p0_pos : 0 < k1p0
+  /-- The first reverse reference rate is positive. -/
   k1m0_pos : 0 < k1m0
+  /-- The chemical forward rate is positive. -/
   kc_pos : 0 < kc
+  /-- The chemical reverse rate is positive. -/
   kcm_pos : 0 < kcm
+  /-- The inverse voltage scale is positive. -/
   f_pos : 0 < f
 
 variable (p : UnconstrainedECParams)
@@ -79,11 +84,11 @@ def ecK1p := bvForward p.k1p0 p.β1 p.f
 /-- Reverse electrochemical coefficient at the applied bias. -/
 def ecK1m := bvReverse p.k1m0 p.β1 p.f
 
-theorem ecK1p_pos (η : ℝ) : 0 < ecK1p p η :=
-  bvForward_pos p.k1p0_pos _ _ _
+/-- The EC forward electron-transfer rate is positive. -/
+theorem ecK1p_pos (η : ℝ) : 0 < ecK1p p η := bvForward_pos p.k1p0_pos _ _ _
 
-theorem ecK1m_pos (η : ℝ) : 0 < ecK1m p η :=
-  bvReverse_pos p.k1m0_pos _ _ _
+/-- The EC reverse electron-transfer rate is positive. -/
+theorem ecK1m_pos (η : ℝ) : 0 < ecK1m p η := bvReverse_pos p.k1m0_pos _ _ _
 
 /-- Net rate of electrochemical adsorption. -/
 def ecRate1 (c η θ : ℝ) := c * ecK1p p η * (1 - θ) - ecK1m p η * θ
@@ -99,24 +104,28 @@ private theorem steadyDen_pos {c : ℝ} (hc : 0 < c) (η : ℝ) :
     0 < c * ecK1p p η + ecK1m p η + p.kc + p.kcm :=
   add_pos (add_pos (add_pos (mul_pos hc (ecK1p_pos p η)) (ecK1m_pos p η)) p.kc_pos) p.kcm_pos
 
+/-- The steady EC coverage lies strictly between zero and one. -/
 theorem ecSteadyTheta_mem_Ioo {c : ℝ} (hc : 0 < c) (η : ℝ) :
     ecSteadyTheta p c η ∈ Set.Ioo 0 1 := by
   have hd := steadyDen_pos p hc η
   exact ⟨div_pos (add_pos (mul_pos hc (ecK1p_pos p η)) p.kcm_pos) hd,
     (div_lt_one hd).2 (by linarith [ecK1m_pos p η, p.kc_pos])⟩
 
+/-- The steady EC coverage and vacancy form an interior composition. -/
 theorem ecSteadyTheta_openSimplex {c : ℝ} (hc : 0 < c) (η : ℝ) :
     OpenSimplex (Option (Fin 1)) (withVacancy (fun _ : Fin 1 => ecSteadyTheta p c η)) := by
   obtain ⟨hpos, hlt⟩ := ecSteadyTheta_mem_Ioo p hc η
   apply (withVacancy_open_iff _).2
   exact ⟨fun _ => hpos, by simpa [vacancy] using sub_pos.mpr hlt⟩
 
+/-- The steady EC coverage balances formation and loss. -/
 theorem ecSteadyTheta_rate_balance {c : ℝ} (hc : 0 < c) (η : ℝ) :
     ecRate1 p c η (ecSteadyTheta p c η) = ecRate2 p (ecSteadyTheta p c η) := by
   unfold ecRate1 ecRate2 ecSteadyTheta
   field_simp [(steadyDen_pos p hc η).ne']
   ring
 
+/-- The EC balance determines a unique coverage. -/
 theorem ecSteadyTheta_unique {c η θ : ℝ} (hc : 0 < c)
     (h : ecRate1 p c η θ = ecRate2 p θ) : θ = ecSteadyTheta p c η := by
   apply (eq_div_iff (steadyDen_pos p hc η).ne').2
@@ -126,6 +135,7 @@ theorem ecSteadyTheta_unique {c η θ : ℝ} (hc : 0 < c)
 /-- Net electrochemical current at steady coverage. -/
 def ecSteadyCurrent (c η : ℝ) := ecRate1 p c η (ecSteadyTheta p c η)
 
+/-- Eliminate steady coverage from the EC current. -/
 theorem ecSteadyCurrent_eq_closed_form {c : ℝ} (hc : 0 < c) (η : ℝ) :
     ecSteadyCurrent p c η = (c * ecK1p p η * p.kc - ecK1m p η * p.kcm) /
       (c * ecK1p p η + ecK1m p η + p.kc + p.kcm) := by
@@ -170,10 +180,15 @@ structure UnconstrainedVHParams where
   β2 : ℝ
   /-- Inverse voltage scale. -/
   f : ℝ
+  /-- The first forward reference rate is positive. -/
   k1p0_pos : 0 < k1p0
+  /-- The first reverse reference rate is positive. -/
   k1m0_pos : 0 < k1m0
+  /-- The forward Heyrovsky reference rate is positive. -/
   k2p0_pos : 0 < k2p0
+  /-- The reverse Heyrovsky reference rate is positive. -/
   k2m0_pos : 0 < k2m0
+  /-- The inverse voltage scale is positive. -/
   f_pos : 0 < f
 
 variable (p : UnconstrainedVHParams)
@@ -190,17 +205,25 @@ def vhK2p := bvForward p.k2p0 p.β2 p.f
 /-- Reverse Heyrovsky coefficient at bias. -/
 def vhK2m := bvReverse p.k2m0 p.β2 p.f
 
+/-- The forward Volmer rate in the VH mechanism is positive. -/
 theorem vhK1p_pos (η : ℝ) : 0 < vhK1p p η := bvForward_pos p.k1p0_pos _ _ _
+/-- The reverse Volmer rate in the VH mechanism is positive. -/
 theorem vhK1m_pos (η : ℝ) : 0 < vhK1m p η := bvReverse_pos p.k1m0_pos _ _ _
+/-- The forward Heyrovsky rate is positive. -/
 theorem vhK2p_pos (η : ℝ) : 0 < vhK2p p η := bvForward_pos p.k2p0_pos _ _ _
+/-- The reverse Heyrovsky rate is positive. -/
 theorem vhK2m_pos (η : ℝ) : 0 < vhK2m p η := bvReverse_pos p.k2m0_pos _ _ _
 
+/-- Differentiate the forward Volmer rate with respect to overpotential. -/
 theorem hasDerivAt_vhK1p (η : ℝ) :
     HasDerivAt (vhK1p p) (p.β1 * p.f * vhK1p p η) η := rate_deriv _ _ _
+/-- Differentiate the reverse Volmer rate with respect to overpotential. -/
 theorem hasDerivAt_vhK1m (η : ℝ) :
     HasDerivAt (vhK1m p) (-(1 - p.β1) * p.f * vhK1m p η) η := rate_deriv _ _ _
+/-- Differentiate the forward Heyrovsky rate with respect to overpotential. -/
 theorem hasDerivAt_vhK2p (η : ℝ) :
     HasDerivAt (vhK2p p) (p.β2 * p.f * vhK2p p η) η := rate_deriv _ _ _
+/-- Differentiate the reverse Heyrovsky rate with respect to overpotential. -/
 theorem hasDerivAt_vhK2m (η : ℝ) :
     HasDerivAt (vhK2m p) (-(1 - p.β2) * p.f * vhK2m p η) η := rate_deriv _ _ _
 
@@ -227,6 +250,7 @@ private theorem forward_numerator_pos {c : ℝ} (hc : 0 < c) (η : ℝ) :
 /-- Steady coverage for the two reversible steps. -/
 def vhSteadyTheta (c η : ℝ) := (c * vhK1p p η + vhK2m p η) / Drev p c η
 
+/-- The steady VH coverage lies strictly between zero and one. -/
 theorem vhSteadyTheta_mem_Ioo {c : ℝ} (hc : 0 < c) (η : ℝ) :
     vhSteadyTheta p c η ∈ Set.Ioo 0 1 := by
   have hD := drev_pos p hc η
@@ -235,6 +259,7 @@ theorem vhSteadyTheta_mem_Ioo {c : ℝ} (hc : 0 < c) (η : ℝ) :
   dsimp
   linarith only [vhK1m_pos p η, mul_pos hc (vhK2p_pos p η)]
 
+/-- The steady VH coverage and vacancy form an interior composition. -/
 theorem vhSteadyTheta_openSimplex {c : ℝ} (hc : 0 < c) (η : ℝ) :
     OpenSimplex (Option (Fin 1)) (withVacancy (fun _ : Fin 1 => vhSteadyTheta p c η)) := by
   obtain ⟨hl, hu⟩ := vhSteadyTheta_mem_Ioo p hc η
@@ -245,10 +270,12 @@ private theorem balance_iff (c η θ : ℝ) :
   unfold vhRate1 vhRate2
   constructor <;> intro h <;> linarith only [h]
 
+/-- Steady VH coverage balances the two electrochemical steps. -/
 theorem vhSteadyTheta_rate_balance {c : ℝ} (hc : 0 < c) (η : ℝ) :
     vhRate1 p c η (vhSteadyTheta p c η) = vhRate2 p c η (vhSteadyTheta p c η) :=
   (balance_iff p ..).2 ((eq_div_iff (drev_pos p hc η).ne').1 rfl)
 
+/-- The VH balance determines a unique coverage. -/
 theorem vhSteadyTheta_unique {c : ℝ} (hc : 0 < c) (η θ : ℝ)
     (h : vhRate1 p c η θ = vhRate2 p c η θ) : θ = vhSteadyTheta p c η :=
   (eq_div_iff (drev_pos p hc η).ne').2 ((balance_iff p ..).1 h)
@@ -256,6 +283,7 @@ theorem vhSteadyTheta_unique {c : ℝ} (hc : 0 < c) (η θ : ℝ)
 /-- Twice the steady net Volmer rate. -/
 def vhSteadyCurrent (c η : ℝ) := 2 * vhRate1 p c η (vhSteadyTheta p c η)
 
+/-- Eliminate steady coverage from the VH current. -/
 theorem vhSteadyCurrent_eq_closed_form {c : ℝ} (hc : 0 < c) (η : ℝ) :
     vhSteadyCurrent p c η =
       2 * (c ^ 2 * vhK1p p η * vhK2p p η - vhK1m p η * vhK2m p η) / Drev p c η := by
@@ -302,9 +330,13 @@ structure UnconstrainedVTParams where
   β1 : ℝ
   /-- Inverse voltage scale. -/
   f : ℝ
+  /-- The first forward reference rate is positive. -/
   k1p0_pos : 0 < k1p0
+  /-- The first reverse reference rate is positive. -/
   k1m0_pos : 0 < k1m0
+  /-- Recombination has a positive rate coefficient. -/
   kT_pos : 0 < kT
+  /-- The inverse voltage scale is positive. -/
   f_pos : 0 < f
 
 /-- Forward Volmer rate coefficient. -/
@@ -351,10 +383,12 @@ private theorem quadratic_root {a b k : ℝ} (ha : 0 < a) (hb : 0 < b) (hk : 0 <
 
 include hc
 
+/-- The steady VT coverage satisfies the recombination balance. -/
 theorem vtSteadyTheta_solves_balance :
     vtBalanceResidual p c η (vtSteadyTheta p c η) = 0 :=
   (quadratic_root (mul_pos hc (forward_pos p η)) (reverse_pos p η) p.kT_pos).2
 
+/-- The steady VT coverage lies strictly between zero and one. -/
 theorem vtSteadyTheta_mem_Ioo : vtSteadyTheta p c η ∈ Set.Ioo 0 1 := by
   have ha := mul_pos hc (forward_pos p η)
   have hb := reverse_pos p η
@@ -367,12 +401,14 @@ theorem vtSteadyTheta_mem_Ioo : vtSteadyTheta p c η ∈ Set.Ioo 0 1 := by
     mul_pos hb ht, mul_nonneg (by linarith [p.kT_pos] :
         0 ≤ 2 * p.kT) (sq_nonneg (vtSteadyTheta p c η))]
 
+/-- The steady VT coverage and vacancy form an interior composition. -/
 theorem vtSteadyTheta_openSimplex :
     OpenSimplex (Option (Fin 1)) (withVacancy (fun _ : Fin 1 => vtSteadyTheta p c η)) := by
   obtain ⟨hl, hu⟩ := vtSteadyTheta_mem_Ioo p hc η
   apply (withVacancy_open_iff _).2
   exact ⟨fun _ => hl, by simpa [vacancy] using sub_pos.mpr hu⟩
 
+/-- The physical VT balance has a unique coverage. -/
 theorem vtSteadyTheta_unique {θ : ℝ} (hθ : 0 ≤ θ) (hbal : vtBalanceResidual p c η θ = 0) :
     θ = vtSteadyTheta p c η := by
   have he := vtSteadyTheta_solves_balance p hc η
@@ -386,6 +422,7 @@ theorem vtSteadyTheta_unique {θ : ℝ} (hθ : 0 ≤ θ) (hbal : vtBalanceResidu
     linear_combination he - hbal
   exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right (by positivity))
 
+/-- The steady VT current is positive. -/
 theorem vtSteadyCurrent_pos : 0 < vtSteadyCurrent p c η :=
   mul_pos (mul_pos (by norm_num) p.kT_pos) (pow_pos (vtSteadyTheta_mem_Ioo p hc η).1 _)
 
@@ -398,14 +435,14 @@ private theorem hasDerivAt_forward :
   unfold vtK1p bvForward
   ring
 
-private theorem hasDerivAt_reverse :
-    HasDerivAt (vtK1m p) (-(1 - p.β1) * p.f * vtK1m p η) η := by
+private theorem hasDerivAt_reverse : HasDerivAt (vtK1m p) (-(1 - p.β1) * p.f * vtK1m p η) η := by
   apply ((hasDerivAt_const_mul (x := η) (-(1 - p.β1) * p.f)).exp.const_mul p.k1m0).congr_deriv
   unfold vtK1m bvReverse
   ring
 
 include hc
 
+/-- Differentiate the physical VT coverage branch. -/
 theorem hasDerivAt_vtSteadyTheta :
     let θ := vtSteadyTheta p c η
     HasDerivAt (vtSteadyTheta p c)
@@ -442,6 +479,7 @@ theorem hasDerivAt_vtSteadyTheta :
   dsimp only [t, a, b] at *
   linear_combination -he
 
+/-- Express the apparent VT transfer coefficient in terms of steady coverage. -/
 theorem apparentAlpha_vtSteadyCurrent :
     let θ := vtSteadyTheta p c η
     apparentAlpha p.f (vtSteadyCurrent p c) η =
@@ -479,6 +517,7 @@ def ECModel.ECParams.toUnconstrained (p : ECModel.ECParams) : UnconstrainedECPar
   ⟨p.k1p0, p.k1m0, p.kc, p.kcm, p.β1,
     p.f, p.k1p0_pos, p.k1m0_pos, p.kc_pos, p.kcm_pos, p.f_pos⟩
 
+/-- Forget the additional constraints on EC parameters. -/
 instance : Coe ECModel.ECParams UnconstrainedECParams := ⟨ECModel.ECParams.toUnconstrained⟩
 
 /-- The original EC current is preserved pointwise. -/
@@ -491,6 +530,7 @@ def VHModel.VHParams.toUnconstrained (p : VHModel.VHParams) : UnconstrainedVHPar
   ⟨p.k1p0, p.k1m0, p.k2p0, p.k2m0, p.β1,
     p.β2, p.f, p.k1p0_pos, p.k1m0_pos, p.k2p0_pos, p.k2m0_pos, p.f_pos⟩
 
+/-- Forget the additional constraints on VH parameters. -/
 instance : Coe VHModel.VHParams UnconstrainedVHParams := ⟨VHModel.VHParams.toUnconstrained⟩
 
 /-- The original VH current is preserved pointwise. -/
@@ -503,6 +543,7 @@ def VTModel.VTParams.toUnconstrained (p : VTModel.VTParams) : UnconstrainedVTPar
   ⟨p.k1p0, p.k1m0, p.kT, p.β1, p.f,
     p.k1p0_pos, p.k1m0_pos, p.kT_pos, p.f_pos⟩
 
+/-- Forget the additional constraints on VT parameters. -/
 instance : Coe VTModel.VTParams UnconstrainedVTParams := ⟨VTModel.VTParams.toUnconstrained⟩
 
 /-- The original VT current is preserved pointwise. -/
@@ -524,11 +565,11 @@ structure ResponseBox (n : ℕ) where
   lower : Fin n → ℝ
   /-- Upper control bounds. -/
   upper : Fin n → ℝ
+  /-- Each lower response bound is at most its upper bound. -/
   ordered : lower ≤ upper
 
 /-- Directional curvature, including cross terms between distinct controls. -/
-def hessianQuad (K : LogFluxKernel n) (x v : Fin n → ℝ) : ℝ :=
-  fderiv ℝ (fderiv ℝ K) x v v
+def hessianQuad (K : LogFluxKernel n) (x v : Fin n → ℝ) : ℝ := fderiv ℝ (fderiv ℝ K) x v v
 
 /-- Voltage or concentration response along a specified experimental path. -/
 theorem logFlux_response {K : LogFluxKernel n} {x : Fin n → ℝ}
@@ -562,6 +603,7 @@ theorem ResponseBox.sweep (B : ResponseBox n) {x y : Fin n → ℝ}
 structure ReactantCycleParams (m n : ℕ) where
   /-- Step rates at the reference operating point. -/
   prefactor : Fin m → ℝ
+  /-- All cycle prefactors are positive. -/
   positive : ∀ i, 0 < prefactor i
   /-- Stepwise log-rate derivatives with respect to the controls. -/
   response : Fin m → (Fin n → ℝ) →L[ℝ] ℝ
@@ -599,11 +641,13 @@ def pulsedOhmicLoss (Rohm peak duty frequency switchingEnergy : ℝ) : ℝ :=
 def pulsedEnergyEfficiency (useful Rohm peak duty frequency switchingEnergy : ℝ) : ℝ :=
   useful / (useful + pulsedOhmicLoss Rohm peak duty frequency switchingEnergy)
 
+/-- The additional pulse loss equals the frequency increment times the pulse energy. -/
 theorem pulsedOhmicLoss_increment (Rohm I d f E δ : ℝ) :
     pulsedOhmicLoss Rohm I d (f + δ) E = pulsedOhmicLoss Rohm I d f E + δ * E := by
   unfold pulsedOhmicLoss
   ring
 
+/-- Increasing pulse frequency strictly lowers energy efficiency under positive losses. -/
 theorem pulsedEnergyEfficiency_strictAnti {P Rohm I d E : ℝ}
     (hp : 0 < P) (hr : 0 ≤ Rohm) (hd : 0 ≤ d) (he : 0 < E) :
     StrictAntiOn (fun f => pulsedEnergyEfficiency P Rohm I d f E) (Set.Ici 0) := by
@@ -619,6 +663,7 @@ open Chemlib.Foundations.Units
 def overpotentialShift (f : Quantity (-ElectricPotential)) (α decades : ℝ) :
     Quantity ElectricPotential := (decades / α) • decadeVoltageQ f
 
+/-- Evaluate the voltage shift in coherent units. -/
 theorem overpotentialShift_value (f : Quantity (-ElectricPotential)) (α decades : ℝ) :
     (overpotentialShift f α decades).value = decades * tafelSlope α f.value := by
   change decades / α * (decadeVoltageQ f).value = _
@@ -630,6 +675,7 @@ def pulsePower (Rohm : Quantity (ElectricPotential - base .current)) (I : Quanti
     (d : ℝ) (f : Quantity Frequency) (E : Quantity Energy) : Quantity Power :=
   d • Quantity.cast (by dim_eq) (Rohm * I * I) + Quantity.cast (by dim_eq) (f * E)
 
+/-- Evaluate the pulse power in coherent units. -/
 theorem pulsePower_value (Rohm : Quantity (ElectricPotential - base .current))
     (I : Quantity (base .current)) (d : ℝ) (f : Quantity Frequency) (E : Quantity Energy) :
     (pulsePower Rohm I d f E).value = pulsedOhmicLoss Rohm.value I.value d f.value E.value := by
@@ -669,18 +715,6 @@ open TafelIdentifiability UnconstrainedObserver TafelKinetics Chemlib.Kinetics
   fwd_pos p η _ := bvForward_pos (hp p) _ _ η
   rev_pos p η _ := bvReverse_pos (hm p) _ _ η
   ratio p η _ := by rw [bv_ratio, Real.exp_add, Real.exp_log (div_pos (hp p) (hm p))]
-
-/-- Electron transfer preceding chemical removal. -/
-instance : ReversibleInterface UnconstrainedECParams ℝ :=
-  transferBranches (·.k1p0) (·.k1m0) (·.β1) (·.f) (·.k1p0_pos) (·.k1m0_pos)
-
-/-- The Heyrovsky step with its own transfer coefficient. -/
-instance : ReversibleInterface UnconstrainedVHParams ℝ :=
-  transferBranches (·.k2p0) (·.k2m0) (·.β2) (·.f) (·.k2p0_pos) (·.k2m0_pos)
-
-/-- The Volmer step preceding recombination. -/
-instance : ReversibleInterface UnconstrainedVTParams ℝ :=
-  transferBranches (·.k1p0) (·.k1m0) (·.β1) (·.f) (·.k1p0_pos) (·.k1m0_pos)
 
 end Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis
 

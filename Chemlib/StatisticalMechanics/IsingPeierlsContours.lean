@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
 public import Chemlib.Meta.ChemTacticsCore
 
@@ -257,8 +256,7 @@ end Peierls
 open Chemlib.Foundations.Premises Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- The filled minus clusters supply the ensemble for every finite square. -/
-theorem arbitrary_box_ensemble {L : ℕ} (o : Peierls.Site L) :
-    Nonempty (Peierls.Ensemble o) := by
+theorem arbitrary_box_ensemble {L : ℕ} (o : Peierls.Site L) : Nonempty (Peierls.Ensemble o) := by
   open Peierls in
     refine ⟨⟨Finset.range (Fintype.card (Bond L) + 1), layer o,
       fun _ _ A ha => encloses ⟨A, ha⟩, fun _ _ _ ha => (mem_layer.mp ha).1,
@@ -293,18 +291,5 @@ theorem peierls_long_range_order_units {L : ℕ} (o : Peierls.Site L)
 
 set_option linter.hashCommand false in
 #lint only docBlame
-
-end Chemlib.StatisticalMechanics.IsingPhaseTransition
-
-namespace Chemlib.StatisticalMechanics.IsingPhaseTransition
-
-open Chemlib.StatisticalMechanics.CanonicalSystem
-
-/-- An ensemble below the Peierls temperature has positive plus-boundary magnetization. -/
-theorem magnetization_of_cold_ensemble {M : Type*} [CanonicalEnsemble M] (m : M)
-    {L : ℕ} (o : Peierls.Site L) (J : ℝ) (h : Peierls.Cold (CanonicalEnsemble.invTemp m * J)) :
-    0 < Peierls.magnetization (CanonicalEnsemble.invTemp m) J o := by
-  obtain ⟨hp, hb⟩ := peierls_long_range_order o _ _ h
-  exact hp.trans_le hb
 
 end Chemlib.StatisticalMechanics.IsingPhaseTransition
