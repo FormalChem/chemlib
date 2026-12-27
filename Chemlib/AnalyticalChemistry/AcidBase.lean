@@ -16,7 +16,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Monoprotic acid titration
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Activities, `Ka`, `Ca` and `Kw` use a fixed standard
   concentration (typically 1 mol/L). The aqueous model takes positive `Ka`, `Ca` and `Kw`.

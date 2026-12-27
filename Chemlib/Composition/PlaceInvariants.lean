@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.StoichiometricSystemClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.PetriNet
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -27,7 +27,7 @@ concentration trajectory is assumed.
 Reference: T. Murata, *Petri nets: properties, analysis and applications*,
 Proceedings of the IEEE 77 (1989), 541–580.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A linear combination of token counts represents a conserved pool.
 - **Validity regime**: Rational weights in the left kernel give conservation. Positive weights
@@ -204,9 +204,7 @@ theorem weightedAmount_reachable (hy : IsLeftKernel N y) (h : Reachable N m n)
 
 end
 
-end Chemlib.Composition.PlaceInvariants
 
-namespace Chemlib.Composition.PlaceInvariants
 
 open Chemlib.Foundations PetriNet
 

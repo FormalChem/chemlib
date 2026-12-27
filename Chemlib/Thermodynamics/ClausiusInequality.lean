@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Thermodynamics.Units
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -32,9 +32,9 @@ means that a return process restores the system and cancels every bath exchange.
 Continuous histories on a normalized time interval are quasi-static limits of
 finite operations with the same endpoints, tested against every continuous weight.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions (State : Type*)` (no parent; 7 local fields: positive
+- **Premise structure**: `ClausiusCycleModel (State : Type*)` (no parent; 7 local fields: positive
   reference bath temperature `reference : Temperature` with `Temperature = {t : ℝ // 0 < t}` in `K`,
   base state `origin : State`, process admissibility `possible : State → State → Ledger → Prop` with
   heat in `J` and `Ledger = C(Temperature, ℝ) → ℝ`, path composition `compose`, single-bath
@@ -49,22 +49,24 @@ finite operations with the same endpoints, tested against every continuous weigh
   `LimitReversible`); negative absolute temperatures and disconnected state components are excluded.
 - **Validity regime**: Equation-of-state-independent and free of dimensionless cutoffs: applies to
   any state type `State` and positive bath temperatures `0 < t.val` (`K`) satisfying the seven
-  axioms of `ModelAssumptions`, covering both finite-contact sums (`reducedHeat`, `J·K⁻¹`) and
+  axioms of `ClausiusCycleModel`, covering both finite-contact sums (`reducedHeat`, `J·K⁻¹`) and
   continuous attainable paths on `[0, 1]` (`HeatPath`, `Attainable`).
 - **Failure modes**: Violating `kelvinPlanck` breaks `finite_cycle_clausius`,
   `finite_reversible_cycle_eq_zero`, `finite_path_clausius`, `finite_reversible_iff_entropy_eq`,
   `finite_isolated_entropy_nondecreasing`, `integral_path_clausius`, `integral_cycle_clausius`, and
-  `modelAssumptions_bridge`; violating `carnot` or `compose` breaks `carnot_reference_heat` and
+  `clausiusCycleModel_bridge`; violating `carnot` or `compose` breaks `carnot_reference_heat` and
   `reference_compensation`, preventing reduction of multi-bath exchanges to the reference bath;
   violating `access` removes the `entropy` construction and `entropy_difference_reference`; dropping
   `Attainable M a b p.exchange` removes the reachability hypothesis of `integral_path_clausius`,
   `isolated_entropy_nondecreasing`, `isolated_entropy_eq_iff_reversible`, and
-  `modelAssumptions_bridge`, while dropping adiabaticity (`∀ t ∈ Set.Icc 0 1, p.heatRate t = 0`)
+  `clausiusCycleModel_bridge`, while dropping adiabaticity (`∀ t ∈ Set.Icc 0 1, p.heatRate t = 0`)
   removes the hypothesis of `isolated_entropy_nondecreasing` and
-  `isolated_entropy_eq_iff_reversible` (and makes the second conjunct of `modelAssumptions_bridge`,
+  `isolated_entropy_eq_iff_reversible` (and makes the second conjunct of
+  `clausiusCycleModel_bridge`,
   which places adiabaticity as an implication hypothesis, vacuous).
-- **Regime-independent results**: Although every theorem after `ModelAssumptions` accepts
-  `M : ModelAssumptions State` as a bundled parameter, `carnot_reference_heat` uses only `M.carnot`,
+- **Regime-independent results**: Although every theorem after `ClausiusCycleModel`
+  accepts `M : ClausiusCycleModel State` as a bundled parameter, `carnot_reference_heat` uses only
+  `M.carnot`,
   `reference_compensation` uses only `M.carnot` and `M.compose`, `entropy_difference_reference` uses
   only `M.access` and `M.compose`, `isothermal_path_of_single_exchange` uses only the
   isothermal-path hypothesis `ht` and the supplied single-bath `M.possible` hypothesis,
@@ -107,7 +109,7 @@ theorem reducedHeat_singleton (t : PositiveTemperature) (q : ℝ) :
 
 /-- The Carnot field specifies the signed heat ratio of a reversible auxiliary.
 The last field supplies reference-bath access in both directions. -/
-structure ModelAssumptions (State : Type*) where
+structure ClausiusCycleModel (State : Type*) where
   /-- Positive temperature of the reference thermal reservoir. -/
   reference : Temperature
   /-- Reference equilibrium state where entropy is anchored to zero. -/
@@ -122,7 +124,7 @@ structure ModelAssumptions (State : Type*) where
   access (x : State) : ∃ q : ℝ,
     possible origin x (bath reference q) ∧ possible x origin (bath reference (-q))
 
-variable {State : Type*} (M : ModelAssumptions State)
+variable {State : Type*} (M : ClausiusCycleModel State)
 
 /-- A possible process with a possible return that cancels its heat exchanges. -/
 def Reversible (a b : State) (e : Ledger) : Prop :=
@@ -311,7 +313,7 @@ private def inverseTemperature : Weight :=
   ⟨fun t => 1 / t.val, continuous_const.div continuous_subtype_val (fun t => t.property.ne')⟩
 
 /-- With entropy as state coordinate, admissible ledgers satisfy the reduced-heat bound. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℝ) := by
+theorem clausiusCycleModel_nonempty : Nonempty (ClausiusCycleModel ℝ) := by
   refine ⟨{
     reference := ⟨1, one_pos⟩
     origin := 0
@@ -395,7 +397,7 @@ theorem isolated_entropy_eq_iff_reversible {a b : State} (p : HeatPath)
     exact le_antisymm (by simpa [hz] using attainable_bound M hr.2)
       (isolated_entropy_nondecreasing M p h hi)
 
-theorem modelAssumptions_bridge {a b : State} (p : HeatPath) (h : Attainable M a b p.exchange) :
+theorem clausiusCycleModel_bridge {a b : State} (p : HeatPath) (h : Attainable M a b p.exchange) :
     (∫ t in (0 : ℝ)..1, p.heatRate t / (p.temperature t).val) ≤ entropy M b - entropy M a ∧
     ((∀ t ∈ Set.Icc (0 : ℝ) 1, p.heatRate t = 0) →
       (entropy M b = entropy M a ↔ LimitReversible M a b p.exchange)) :=
@@ -444,11 +446,8 @@ theorem ledger_entry (q : Quantity Energy) (t : Premises.PositiveTemperature) :
   reducedHeat_singleton t q.value
 end ThermoUnits
 
-end Chemlib.Thermodynamics.ClausiusInequality
 
-namespace Chemlib.Thermodynamics.ClausiusInequality
-
-open Chemlib.Foundations Units ThermodynamicPhase
+open Chemlib.Foundations Chemlib.Foundations.Units ThermodynamicPhase
 
 /-- Reversible heat equal to the enthalpy–Gibbs gap transfers the molar entropy. -/
 theorem phase_reduced_heat {P S : Type*} [Fintype S] [ChemicalMixture P S]
@@ -463,7 +462,7 @@ theorem extensive_heat {P S : Type*} [Fintype S] [ChemicalMixture P S]
     [ThermodynamicPhase P S] (p : P) (n : Quantity (base .amount)) :
     n.value * (molarEnthalpy p - molarGibbs p) =
       (temperature p).T * (n.value * molarEntropy p) := by
-  rw [mul_sub, ← DimensionalThermodynamics.phase_gibbs p n]
+  rw [mul_sub, ← Chemlib.Thermodynamics.Units.phase_gibbs p n]
   exact sub_sub_cancel _ _
 
 open Chemlib.Meta.MaxwellTactics

@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Real.Sqrt
 /-!
 # Fractional coverage along an adsorption isotherm
 
-## ModelAssumptions
+## Physical Scope
 
 - **Conditions**: Temperature and surface parameters stay fixed as pressure varies.
 - **Pressure**: The target species has nonnegative pressure and vanishes at zero pressure.

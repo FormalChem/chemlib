@@ -26,7 +26,7 @@ import Chemlib.QuantumChemistry.Operators.CoulombHardy
 import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 import Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 import Chemlib.StatisticalMechanics.MultiDimLatticeLimit
-import Chemlib.Structure.SachsTheoremCore
+import Chemlib.Structure.SachsTheorem.Basic
 import Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
 import Chemlib.Thermodynamics.ActivityCoefficients
 import Chemlib.Thermodynamics.ExcessGibbsPhaseEq

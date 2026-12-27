@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Biochemistry.ProteinChargeIsoelectricPoint
 public import Chemlib.Biochemistry.EnergyChargeCoupling
@@ -19,7 +19,7 @@ public import Chemlib.Electrochemistry.NernstEquation
 /-!
 # Chemiosmotic coupling
 
-## Physical scope
+## Physical Scope
 
 Reference: Nicholls and Ferguson, Bioenergetics 4 (2013), Ch. 3.
 Voltage and pH differences are inside minus outside. Activities are positive

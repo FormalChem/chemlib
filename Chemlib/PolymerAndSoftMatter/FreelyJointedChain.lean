@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 /-!
@@ -15,7 +15,7 @@ This cubic model has an isotropic second moment; its full rotational symmetry em
 in the Gaussian limit. The radial mode refers to that limiting Gaussian approximation.
 Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Segment count `segments : ℕ` (dimensionless,
   `segments_pos : 0 < segments`) and bond length `length : ℝ` (`m`, `length_pos : 0 < length`);
@@ -37,7 +37,7 @@ Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
   `endpoint_mean_zero`, `component_second_moment`, `endpoint_mean_square` and
   `endpoint_characteristic` hold for any `N` and `b`. Correlated bonds need a separate argument for
   factorization and vanishing cross moments.
-- **Prerequisite structure**: `ModelAssumptions` (4 local fields; no parent).
+- **Prerequisite structure**: `FreelyJointedChainModel` (4 local fields; no parent).
 -/
 @[expose] public section
 namespace Chemlib.PolymerAndSoftMatter.FreelyJointedChain
@@ -327,7 +327,7 @@ theorem radialMode_lt_rms {N : ℕ} {b : ℝ} (hN : 0 < N) (hb : 0 < b) :
   exact mul_lt_mul_of_pos_right (Real.sqrt_lt_sqrt (by positivity) (by linarith)) hb
 
 /-- Positive number of segments and positive bond length. -/
-structure ModelAssumptions where
+structure FreelyJointedChainModel where
   /-- Number of chain segments. -/
   segments : ℕ
   segments_pos : 0 < segments
@@ -336,10 +336,10 @@ structure ModelAssumptions where
   length_pos : 0 < length
 
 /-- Single segment of unit length. -/
-def unitChain : ModelAssumptions := ⟨1, by decide, 1, zero_lt_one⟩
+def unitChain : FreelyJointedChainModel := ⟨1, by decide, 1, zero_lt_one⟩
 
 /-- The model gives the root mean square length and the unique radial density maximum. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem freelyJointedChainModel_bridge (M : FreelyJointedChainModel) :
     mean M.segments (fun p => squaredLength (endpoint M.length p)) = M.segments * M.length ^ 2 ∧
     rms M.segments M.length = √M.segments * M.length ∧
     radialMode M.segments M.length < rms M.segments M.length ∧

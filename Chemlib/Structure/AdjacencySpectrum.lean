@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Structure.MolecularGraph
@@ -25,9 +25,9 @@ give a molecular two-coloring.
 Reference: D. Cvetković, M. Doob and H. Sachs, *Spectra of Graphs: Theory and
 Application* (1980), Ch. 3.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; a finite simple graph `G` with
+- **Premise structure**: No `physical_scope` structure; a finite simple graph `G` with
   decidable adjacency, a complexification for the spectral statements, and a connectivity
   hypothesis where Perron–Frobenius irreducibility is used.
 - **Physical idealizations**: Vertices are atoms and every edge contributes one unit to the real
@@ -45,6 +45,7 @@ Application* (1980), Ch. 3.
 @[expose] public section
 
 namespace Chemlib.Structure.AdjacencySpectrum
+section
 
 open Finset Matrix SimpleGraph
 open Chemlib.Foundations.PerronFrobenius
@@ -411,9 +412,9 @@ def spectralWidthBound {X : Type*} [Fintype X]
 
 end
 
-end Chemlib.Structure.AdjacencySpectrum
+end
 
-namespace Chemlib.Structure.AdjacencySpectrum
+section
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
@@ -453,9 +454,9 @@ theorem eigenvalues_fin_of_iso {W : Type*} [Fintype W] [DecidableEq W]
   have hi : i.val < Fintype.card W := (Fintype.card_congr e.toEquiv) ▸ i.isLt
   simpa [hi] using! congrArg (fun l => l[i.val]?) he
 
-end Chemlib.Structure.AdjacencySpectrum
+end
 
-namespace Chemlib.Structure.AdjacencySpectrum
+section
 
 open MolecularStructure
 
@@ -474,4 +475,5 @@ theorem trace_sq_coordination :
   push_cast
   rfl
 
+end
 end Chemlib.Structure.AdjacencySpectrum

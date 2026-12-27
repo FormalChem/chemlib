@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.SpinHalf
@@ -14,7 +14,7 @@ public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 /-!
 # Kramers degeneracy
 
-## Physical scope
+## Physical Scope
 
 An antiunitary operator with square minus the identity pairs orthogonal states.
 On an invariant complex subspace its semilinear matrix satisfies
@@ -32,6 +32,7 @@ has spin one half; the vacuum is the complex scalar line.
 @[expose] public section
 
 namespace Chemlib.QuantumChemistry.KramersDegeneracy
+section
 
 noncomputable section
 
@@ -342,13 +343,13 @@ theorem nonreal_simple_energy :
     rw [he, finrank_span_singleton up_ne_zero]
 
 end
-end Chemlib.QuantumChemistry.KramersDegeneracy
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.KramersDegeneracy
+section
 
 open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
 
@@ -376,5 +377,8 @@ include hc in
     simpa [h] using (hs x.val).symm
   rw [transitionEnergy_of_eigen q x _ hx hn he (partnerLevel q x T hd hc e he)]
   chemlib_units
+
+end
+end
 
 end Chemlib.QuantumChemistry.KramersDegeneracy

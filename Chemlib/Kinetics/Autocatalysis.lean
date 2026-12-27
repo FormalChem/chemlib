@@ -18,7 +18,7 @@ and the decreasing sweep never reaches it at nonnegative feed.
 Reference: Epstein and Pojman, *An Introduction to Nonlinear Chemical Dynamics*,
 chapter 5 (1998).
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: The closed batch rate constant and total concentration are positive. In
   scaled flow coordinates the gain and loss are positive and the squared gain exceeds three
@@ -46,7 +46,7 @@ open scoped Asymptotics
 
 /-- Closed batch rate and total concentration, and flow-reactor quadratic gain and
 first-order loss coefficients. The strict discriminant gives two simple folds. -/
-structure ModelAssumptions where
+structure AutocatalysisModel where
   /-- Second-order rate constant in the closed batch. -/
   rate : ℝ
   /-- Conserved sum of substrate and product concentrations. -/
@@ -61,7 +61,7 @@ structure ModelAssumptions where
   loss_pos : 0 < loss
   bistable : 3 * loss < gain ^ 2
 
-variable (M : ModelAssumptions)
+variable (M : AutocatalysisModel)
 
 /-- Product concentration with half-conversion time τ. -/
 def product (τ t : ℝ) : ℝ := M.total * Real.sigmoid (M.rate * M.total * (t - τ))
@@ -697,7 +697,7 @@ theorem positive_feed_hysteresis (he : 0 < extinction M) :
 /-- Boundary example with quadratic gain six and linear loss nine. Decreasing
 nonnegative feed reaches extinction at zero. Strictly positive feeds approach
 this endpoint from the right. -/
-def exampleModel : ModelAssumptions :=
+def exampleModel : AutocatalysisModel :=
   ⟨1, 1, 6, 9, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
 /-- The example has folds at one and three and an ignition feed of four. -/
@@ -721,7 +721,7 @@ theorem example_steady_states (x : ℝ) :
   simp only [fact, mul_eq_zero, neg_eq_zero, sub_eq_zero, or_assoc]
 
 /-- Integer parameters for which ignition and extinction both occur at positive feed. -/
-def positiveFeedModel : ModelAssumptions :=
+def positiveFeedModel : AutocatalysisModel :=
   ⟨1, 1, 9, 24, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
 /-- The positive-feed example has a hysteresis width of four. -/

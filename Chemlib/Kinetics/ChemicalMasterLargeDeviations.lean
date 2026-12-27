@@ -13,9 +13,9 @@ set_option linter.style.longFileDefValue 800
 
 @[expose] public section
 
-noncomputable section
-
 namespace Chemlib.Kinetics.ReactionNetwork
+
+noncomputable section
 
 open Chemlib.Dynamics Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Filter Topology Real Stirling
@@ -134,13 +134,11 @@ theorem particleNumber_units (u : UnitScale) (V : Quantity Volume) (c : Quantity
   change (particleNumber V c).value / dimScale u 0 = _
   rw [dimScale_zero, div_one]
 
-end Chemlib.Kinetics.ReactionNetwork
 
 end
 
 noncomputable section
 
-namespace Chemlib.Kinetics.ReactionNetwork
 
 open Chemlib.Kinetics.ReactionNetworkSystem
 
@@ -153,9 +151,9 @@ theorem poissonRate_pos_of_balance {b x : S → ℝ}
     0 < poissonRate b x :=
   energy_pos_of_complexBalanced m hb hx hne
 
-end Chemlib.Kinetics.ReactionNetwork
-
 end
+
+end Chemlib.Kinetics.ReactionNetwork
 
 set_option linter.hashCommand false in
 #lint only docBlame

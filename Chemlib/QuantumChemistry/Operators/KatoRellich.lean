@@ -10,7 +10,7 @@ For relative bound `a < 1`, `closed_perturb` preserves closedness and `kato_rell
 preserves surjectivity of both shifts at `±iμ` for `μ > b / (1 - a)`. These results
 neither identify adjoint domains nor establish self-adjointness here.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure** `IsRelativelyBounded` bounds the perturbation on the original domain.
 - **Physical idealizations** Symmetric operators act on dense domains in a complex Hilbert space.

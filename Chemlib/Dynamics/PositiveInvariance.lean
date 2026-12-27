@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Nonnegative and positive mass-action trajectories
 
-## Physical scope
+## Physical Scope
 
 For natural stoichiometries a channel consuming species i has a factor of its
 concentration. Nonnegative coefficients include inactive channels. A real-exponent
@@ -198,11 +198,9 @@ theorem concentration_bound (u : UnitScale) {i : S} (hi : 0 < x 0 i)
   exact div_le_div_of_nonneg_right (exponential_lower_bound hk hx h₀ hb hl hi ht).2
     (dimScale_pos u _).le
 
-end Chemlib.Dynamics.PositiveInvariance
 
 noncomputable section
 
-namespace Chemlib.Dynamics.PositiveInvariance
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Kinetics Chemlib.Foundations Set MeasureTheory
@@ -244,6 +242,6 @@ def lossExponent
       toUnits u k * toUnits u t := by
   rw [lossExponent, toUnits_cast, toUnits_mul]
 
-end Chemlib.Dynamics.PositiveInvariance
-
 end
+
+end Chemlib.Dynamics.PositiveInvariance

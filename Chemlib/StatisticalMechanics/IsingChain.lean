@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -20,9 +20,9 @@ The site number is `n+1` in `partition β J h n`. The distinguished first spin
 closes the path. Each bond contributes the field energy of its left endpoint
 exactly once. Temperatures are in units with Boltzmann's constant equal to one.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `β`, `J`, `h`, `positive`; no
+- **Premise structure**: `IsingChainModel` (4 local fields — `β`, `J`, `h`, `positive`; no
   parent).
 - **Physical idealizations**: A periodic chain has binary spins, nearest-neighbor coupling and a
   uniform field.
@@ -41,7 +41,7 @@ open Filter Matrix
 open scoped Topology
 
 /-- Positive inverse temperature, nearest-neighbor coupling and external field. -/
-structure ModelAssumptions where
+structure IsingChainModel where
   /-- Inverse temperature in units with Boltzmann constant one. -/
   β : ℝ
   /-- Nearest-neighbor interaction energy scale. -/
@@ -50,7 +50,7 @@ structure ModelAssumptions where
   h : ℝ
   positive : 0 < β
 
-theorem model_nonempty : Nonempty ModelAssumptions := ⟨⟨1, 0, 0, one_pos⟩⟩
+theorem model_nonempty : Nonempty IsingChainModel := ⟨⟨1, 0, 0, one_pos⟩⟩
 
 /-- Spin value associated with each binary label. -/
 def spin (i : Fin 2) : ℝ := if i = 0 then 1 else -1
@@ -193,7 +193,7 @@ theorem characteristic_roots (β J h x : ℝ) :
 /-- Free energy per site from the larger transfer eigenvalue. -/
 def freeEnergy (β J h : ℝ) := -β⁻¹ * Real.log (plus β J h)
 
-theorem free_energy_limit (m : ModelAssumptions) :
+theorem free_energy_limit (m : IsingChainModel) :
     Tendsto (fun n : ℕ => -m.β⁻¹ * (Real.log (partition m.β m.J m.h n) / (n+1))) atTop
       (𝓝 (freeEnergy m.β m.J m.h)) := by
   let p := plus m.β m.J m.h
@@ -337,7 +337,7 @@ open Chemlib.Foundations.Premises
 open CanonicalSystem CanonicalSystem.CanonicalEnsemble
 
 /-- Periodic chain of length `n + 1` at positive inverse temperature. -/
-structure IsingCanonical extends ModelAssumptions where
+structure IsingCanonical extends IsingChainModel where
   /-- Number of sites after the initial spin. -/
   n : ℕ
 
@@ -389,9 +389,7 @@ theorem ising_partitionZ_trace (m : IsingCanonical) :
   partition_trace m.β m.J m.h m.n
 
 end
-end Chemlib.StatisticalMechanics.IsingChain
 
-namespace Chemlib.StatisticalMechanics.IsingChain
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

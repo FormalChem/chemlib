@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Thermodynamics.ThirdLawNernst
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.HeatCapacityRelations
 public import Mathlib.Analysis.Matrix.Order
@@ -15,7 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 /-!
 # Le Chatelier and Le Chatelier–Braun in local linear response
 
-## Physical scope
+## Physical Scope
 
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), §§8-4–8-5. In energy variables the force increment is `dP = M dX`,
@@ -323,11 +323,6 @@ theorem responseWork_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.LeChatelierBraun
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.LeChatelierBraun
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ThermodynamicPhase Filter
@@ -346,5 +341,8 @@ theorem phase_cv_limit {P S : Type*} [Fintype S] [ChemicalMixture P S] [Thermody
     (fun t => cv_nonneg (x t)) (fun t => (sub_nonneg.mp (cp_sub_cv_nonneg (x t))))
 
 end Chemlib.Thermodynamics.LeChatelierBraun
+
+noncomputable section
+
 
 end

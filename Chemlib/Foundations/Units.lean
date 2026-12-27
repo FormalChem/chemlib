@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Base dimensions and units
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Quantity d` pairs a real magnitude with a dimension index consisting
   of seven rational SI base exponents. A thermal state pairs a positive kelvin temperature

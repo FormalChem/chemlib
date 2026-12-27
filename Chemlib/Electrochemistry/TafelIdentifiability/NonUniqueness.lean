@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
@@ -21,7 +21,7 @@ and positive concentration, with distinct coverages. The finite benchmark result
 specify one observation point per witness. Agreement in slope there need not persist
 when both mechanisms are evaluated at a common point.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `MechanismWitness` (7 local fields — `kind`, `current`, `η`,
   `current_pos`, `α`, `alpha_eq`, `realizes`; no parent).

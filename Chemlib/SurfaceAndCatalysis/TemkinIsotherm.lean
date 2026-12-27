@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
@@ -27,7 +27,7 @@ are inside the admissible interval but give different coverages. The admissible
 interval specifies where the logarithmic approximation takes values between zero
 and one. As a function of log pressure it is affine and hence weakly concave.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Site strengths are uniformly ranked and each site obeys a local
   Langmuir isotherm.

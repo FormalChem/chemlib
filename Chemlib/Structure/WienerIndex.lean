@@ -2,7 +2,7 @@ module
 
 public import Chemlib.Structure.StructureClass
 public import Chemlib.Structure.CayleyPrufer
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Data.Nat.Dist
@@ -14,7 +14,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Wiener index
 
-## Physical scope
+## Physical Scope
 
 Distances count bonds in a finite simple molecular graph. On a disconnected
 graph, only pairs in the same component contribute. The extremal statements
@@ -27,6 +27,7 @@ Journal of the American Chemical Society 69 (1947), 17-20.
 @[expose] public section
 
 namespace Chemlib.Structure.WienerIndex
+section
 
 noncomputable section
 
@@ -479,9 +480,9 @@ def totalPathLength {X : Type*} [Fintype X] (g : SimpleGraph X)
 
 end
 
-end Chemlib.Structure.WienerIndex
+end
 
-namespace Chemlib.Structure.WienerIndex
+section
 
 open MolecularStructure
 
@@ -496,4 +497,5 @@ theorem treeLength_lower {M Γ : Type*} {n : ℕ} (sys : MolecularStructure M (F
   exact le_trans (by nlinarith [show n - 2 + 1 = n - 1 by omega,
     show 1 ≤ n - 1 by omega]) h
 
+end
 end Chemlib.Structure.WienerIndex

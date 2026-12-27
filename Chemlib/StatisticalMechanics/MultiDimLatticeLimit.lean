@@ -10,7 +10,7 @@ public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 /-!
 # Thermodynamic limit by cubical tiling
 
-## Physical scope
+## Physical Scope
 
 The interaction reads a finite window of the integer lattice, with missing
 sites marked by `none`. It may include many-body terms. Off-lattice continuous
@@ -383,11 +383,10 @@ theorem pressure_error (hβ : 0 < β) (μ : ℝ) (hm : 0 < m) (hL : 0 < L) :
   rw [abs_of_pos (by positivity : 0 < (L : ℝ) ^ d), hpow]
   exact le_of_eq (by field_simp; ring)
 
-end Model
 
 /-- Cubical quasi-additivity criterion. First choose a common tile size,
 then let the side lengths grow independently so that both shells become negligible. -/
-theorem cube_limit (p : ℕ → ℝ) (A D : ℝ)
+theorem _root_.Chemlib.StatisticalMechanics.MultiDimLatticeLimit.cube_limit (p : ℕ → ℝ) (A D : ℝ)
     (h : ∀ m L : ℕ, 0 < m → 0 < L → |p L - p m| ≤ A / m + D * m / L) :
     Tendsto p atTop (𝓝 (limUnder atTop p)) := by
   have hc : CauchySeq p := by
@@ -406,7 +405,6 @@ theorem cube_limit (p : ℕ → ℝ) (A D : ℝ)
   rw [hx.limUnder_eq]
   exact hx
 
-namespace Model
 
 variable (v : Model d Spin) {β : ℝ}
 

@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
--/
 module
 
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
@@ -13,8 +8,8 @@ public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 public import Chemlib.StatisticalMechanics.DebyeModel
 public import Chemlib.StatisticalMechanics.EinsteinSolid
+public import Chemlib.StatisticalMechanics.Ensemble
 public import Chemlib.StatisticalMechanics.EnsembleBridge
-public import Chemlib.StatisticalMechanics.EnsembleCore
 public import Chemlib.StatisticalMechanics.EnsembleEquivalence
 public import Chemlib.StatisticalMechanics.Equipartition
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
@@ -31,7 +26,7 @@ public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
 public import Chemlib.StatisticalMechanics.IsingPhaseTransition
 public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
-public import Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 public import Chemlib.StatisticalMechanics.MultiDimLatticeLimit
 public import Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis
@@ -41,9 +36,3 @@ public import Chemlib.StatisticalMechanics.RigidRotor
 public import Chemlib.StatisticalMechanics.ThermodynamicLimit
 public import Chemlib.StatisticalMechanics.TransferMatrix
 public import Chemlib.StatisticalMechanics.TwoLevelSystem
-
-/-!
-# StatisticalMechanics barrel module
-
-Statistical mechanics domain modules.
--/

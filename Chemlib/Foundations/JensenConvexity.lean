@@ -30,7 +30,7 @@ The statements cover finite probability vectors and normed real vector spaces of
 or infinite dimension; measure-theoretic versions and non-convex potentials are outside the
 model.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A convex scalar potential is evaluated on a mixture of finitely many
   states.

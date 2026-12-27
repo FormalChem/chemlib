@@ -1,8 +1,8 @@
 module
 
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.EquationOfStateClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.VanDerWaals
@@ -14,7 +14,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Finite-volume comparisons with ideal-gas pressure
 
-## Physical scope
+## Physical Scope
 
 At positive temperature and molar volume above the excluded volume, attraction
 lowers the pressure and excluded volume raises it. Setting one coefficient to
@@ -111,14 +111,9 @@ theorem attractionDrop_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.VanDerWaalsCounterexample
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.VanDerWaalsCounterexample
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
-open EquationOfStateClass EquationOfStateQuantity
+open EquationOfStateClass EquationOfStateClass
 
 /-- Unit compressibility in a van der Waals fluid means exact cancellation of pressure terms. -/
 theorem compensation_iff {m : VanDerWaalsEOS} (s : MolarState m) :
@@ -154,5 +149,8 @@ theorem compensated_internal_pressure {m : VanDerWaalsEOS} (s : MolarState m)
   exact (compensation_iff s).mp h
 
 end Chemlib.Thermodynamics.VanDerWaalsCounterexample
+
+noncomputable section
+
 
 end

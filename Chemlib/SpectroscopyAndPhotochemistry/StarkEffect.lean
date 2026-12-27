@@ -19,7 +19,7 @@ the prescribed field. The equations below match the first two powers in the
 eigenvalue equation, in intermediate normalization. No convergence of the
 perturbation series, in particular at a crossing, is asserted.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Sector` (4 local fields — `gap`, `diagonal`, `coupling`, `block`; no
   parent) and `EnergyJet` (6 local fields — `u`, `v`, `firstCentre`, `firstSide`, `secondCentre`,
@@ -35,6 +35,7 @@ perturbation series, in particular at a crossing, is asserted.
 -/
 @[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
+section
 
 noncomputable section
 
@@ -392,9 +393,9 @@ theorem starkBohr_lt (h : PlanckConstant) (base : Quantity Energy) {upper lower 
   rw [shift, add_div]
   exact add_lt_of_neg_right _ (induced_frequency_shift_neg h ha hf)
 
-end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -423,4 +424,5 @@ def FieldFreeSector.levels (m : (FieldFreeSector n)) : Option (Fin n) → ℝ :=
 
 end
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect

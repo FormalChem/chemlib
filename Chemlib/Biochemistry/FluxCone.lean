@@ -10,7 +10,7 @@ public import Mathlib.Order.Minimal
 /-!
 # Steady-state flux cones and elementary flux modes
 
-## Physical scope
+## Physical Scope
 
 Irreversible reactions carry nonnegative fluxes satisfying stoichiometric balance.
 No upper capacities or kinetic laws are imposed. Reversible reactions can be split

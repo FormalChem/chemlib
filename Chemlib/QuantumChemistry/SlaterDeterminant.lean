@@ -24,7 +24,7 @@ dependence; repetition is an exact criterion for selections from an orthonormal 
 Two-electron amplitudes split into the two exchange sectors. At general particle
 number the fermionic sector is the corresponding exterior power.
 
-## Physical scope
+## Physical Scope
 
 A single exterior product represents a fermionic state in a finite orthonormal basis.
 Orthonormal occupied orbitals give a normalized state.
@@ -33,6 +33,7 @@ Orthonormal occupied orbitals give a normalized state.
 @[expose] public section
 
 namespace Chemlib.QuantumChemistry.SlaterDeterminant
+section
 
 noncomputable section
 
@@ -217,13 +218,13 @@ theorem spin_shell_overfilled (v : Fin n → (Fin 2 → ℂ)) (h : 2 < n) : slat
 
 end
 
-end Chemlib.QuantumChemistry.SlaterDeterminant
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.SlaterDeterminant
+section
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {n : ℕ}
 
@@ -248,11 +249,11 @@ theorem configurationEnergy_swap (x v : Fin n → V) {i j : Fin n} (hij : i ≠ 
       configurationEnergy x v e := by
   simp only [configurationEnergy, electron_exchange (𝕜 := ℂ) x v hij, norm_neg]
 
-end Chemlib.QuantumChemistry.SlaterDeterminant
+end
 
 noncomputable section
 
-namespace Chemlib.QuantumChemistry.SlaterDeterminant
+section
 
 open Operators MolecularPointGroupL2
 
@@ -261,6 +262,11 @@ theorem rotated_slater_fermionic {N : ℕ} (R : Ortho) (φ : Fin N → L2Space 3
     (h : ProductL2 φ) : diagAction N R (MolecularPointGroupL2.slater φ h) ∈
       fermionicSubspace N :=
   diag_fermionic R (slater_fermionic φ h)
+
+end
+end
+
+end
 
 end Chemlib.QuantumChemistry.SlaterDeterminant
 

@@ -10,7 +10,7 @@ public import Chemlib.Foundations.UnitSystems
 /-!
 # Coherent readings and dimensionless ratios
 
-## Physical scope
+## Physical Scope
 
 A reading uses positive multiplicative base scales. Absolute temperatures must already
 use a scale with absolute zero as its origin. Ratios use Lean's total division, so callers

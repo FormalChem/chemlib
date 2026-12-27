@@ -15,9 +15,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Finite-dimensional variational principle
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; a nonempty finite index `n`, a Hermitian
+- **Premise structure**: No `physical_scope` structure; a nonempty finite index `n`, a Hermitian
   Hamiltonian `H : Matrix (Fin n) (Fin n) ℂ`, and nonzero trial states `ψ` supply the hypotheses.
 - **Physical idealizations**: States live in a finite-dimensional complex Euclidean space,
   observables are Hermitian matrices, the energy is the Rayleigh quotient, and a two-state trial
@@ -43,6 +43,7 @@ noncomputable section
 open scoped BigOperators
 
 namespace Chemlib.QuantumChemistry.VariationalPrinciple
+section
 
 variable {n : ℕ}
 
@@ -316,13 +317,13 @@ theorem hellmann_feynman (H0 V : Matrix (Fin n) (Fin n) ℂ) (hH0 : H0.IsHermiti
   rw [hcancel] at h
   exact Complex.reCLM.hasFDerivAt.comp_hasDerivAt lam h
 
-end Chemlib.QuantumChemistry.VariationalPrinciple
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.VariationalPrinciple
+section
 
 open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
 
@@ -345,4 +346,9 @@ def trialExcess : Quantity Energy :=
   unfold trialExcess transitionEnergy
   chemlib_units
 
+end
+end
+
 end Chemlib.QuantumChemistry.VariationalPrinciple
+
+end

@@ -8,7 +8,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
 public import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
 public import Chemlib.ComputationalChemistry.MetropolisMonteCarlo
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -23,7 +23,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Conformational ensembles and Boltzmann averaging
 
-## Physical scope
+## Physical Scope
 
 For positive thermal energy, a nonempty finite ensemble of fixed conformers assigns each a
 Boltzmann weight, the exponential of minus its energy in units of the thermal energy, and

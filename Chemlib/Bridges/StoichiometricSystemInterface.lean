@@ -16,7 +16,7 @@ public import Chemlib.Thermodynamics.StoichiometryBridge
 /-!
 # Stoichiometric balances for networks and reactors
 
-## Physical scope
+## Physical Scope
 
 Each model specifies its own reaction columns. Open systems can restrict the balance
 to internal species, and reactor outlets include the initial feed.

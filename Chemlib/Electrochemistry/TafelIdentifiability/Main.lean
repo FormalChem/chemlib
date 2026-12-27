@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
@@ -24,9 +24,9 @@ mechanisms at every common concentration and overpotential. By contrast, `benchm
 assigns a protocol to each of eight regimes. Separation of those eight observable vectors
 is specific to the assigned protocols.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (8 local fields — `f`, `c`, `M`, `g`, `f_pos`,
+- **Premise structure**: `TafelIdentifiabilityModel` (8 local fields — `f`, `c`, `M`, `g`, `f_pos`,
   `c_pos`, `M_gt_one`, `g_pos`; no parent). `RealObservables` (5 local fields — `nominalAlpha`,
   `nominalOrder`, `highEtaAlphaLimit`, `nominalCoverage`, `eqDerivPeak`; no parent).
   `BenchmarkScan` (5 local fields — `current`, `coverage`, `concentration`, `nominal`,
@@ -50,7 +50,7 @@ open scoped Topology
 noncomputable section
 
 /-- Shared positive bias scale, concentration and interaction with contrast greater than one. -/
-structure ModelAssumptions where
+structure TafelIdentifiabilityModel where
   /-- Inverse voltage scale. -/
   f : ℝ
   /-- Reactant concentration. -/
@@ -379,7 +379,7 @@ theorem tafel_evidence_summary {f : ℝ} (hf : 0 < f) :
   · exact fun _ η _ hα hc => ⟨fun v => falsify_vhIrrev2_of_alpha_ge_two hα v hc η,
       fun t => falsify_vtSteady_of_alpha_ge_two hα t hc η⟩
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem tafelIdentifiabilityModel_bridge (M : TafelIdentifiabilityModel) :
     let pair := vhDualityPair M.f M.M M.f_pos M.M_gt_one
     0 < decadeVoltage M.f ∧ pair.1.ThermodynamicallyConsistent 1 ∧
     pair.2.ThermodynamicallyConsistent 1 ∧
@@ -433,7 +433,7 @@ structure RealObservables where
   eqDerivPeak : ℝ
 
 /-- Observable vector assigned to a benchmark regime. -/
-def benchmarkObservables (M : ModelAssumptions) : BenchmarkRegime → RealObservables
+def benchmarkObservables (M : TafelIdentifiabilityModel) : BenchmarkRegime → RealObservables
   | .volmerRDSLow => ⟨1/2, 1, 1/2, 1/(M.M + 1), 1/4⟩
   | .heyrovskySat => ⟨1/2, 1, 1/2, M.M/(M.M + 1), 1/4⟩
   | .vhQELow      => ⟨3/2, 2, 1/2, 0, 1/4⟩
@@ -457,28 +457,28 @@ structure BenchmarkScan where
   /-- Frumkin parameters for the equilibrium response. -/
   equilibrium : FrumkinParams
 
-private def benchmarkIdeal (M : ModelAssumptions) (K : ℝ) (hK : 0 < K) : FrumkinParams :=
+private def benchmarkIdeal (M : TafelIdentifiabilityModel) (K : ℝ) (hK : 0 < K) : FrumkinParams :=
   ⟨K, 0, 1/2, M.f, hK, by norm_num, by constructor <;> norm_num, M.f_pos⟩
 
-private def benchmarkRepulsive (M : ModelAssumptions) : FrumkinParams :=
+private def benchmarkRepulsive (M : TafelIdentifiabilityModel) : FrumkinParams :=
   ⟨1, M.g, 1/2, M.f, one_pos, by linarith [M.g_pos], by constructor <;> norm_num, M.f_pos⟩
 
-private def benchmarkVH (M : ModelAssumptions) : VHParams :=
+private def benchmarkVH (M : TafelIdentifiabilityModel) : VHParams :=
   ⟨1, 1, 1, 1, 1/2, 1/2, M.f, one_pos, one_pos, one_pos, one_pos,
     by norm_num, by norm_num, by norm_num, by norm_num, M.f_pos⟩
 
-private def dualityScan (M : ModelAssumptions) (v : VHParams) : BenchmarkScan :=
+private def dualityScan (M : TafelIdentifiabilityModel) (v : VHParams) : BenchmarkScan :=
   ⟨vhSteadyCurrent v, vhSteadyTheta v, 1, atTop,
     benchmarkIdeal M (v.k1p0 / v.k1m0) (div_pos v.k1p0_pos v.k1m0_pos)⟩
 
-private def temkinScan (M : ModelAssumptions) (j : ℝ → ℝ → ℝ) : BenchmarkScan :=
+private def temkinScan (M : TafelIdentifiabilityModel) (j : ℝ → ℝ → ℝ) : BenchmarkScan :=
   let p := benchmarkRepulsive M
   ⟨j, frumkinTheta p, M.c, pure ((p.g / 2 - Real.log (M.c * p.K0)) / p.f), p⟩
 
 /-- The dual pair uses concentration one and the positive overpotential limit. The other
 six scans use `M.c`. The three low-coverage scans take the negative overpotential limit
 and the Temkin scans sample the finite half-coverage point. -/
-@[no_expose] def benchmarkScan (M : ModelAssumptions) : BenchmarkRegime → BenchmarkScan
+@[no_expose] def benchmarkScan (M : TafelIdentifiabilityModel) : BenchmarkRegime → BenchmarkScan
   | .volmerRDSLow => dualityScan M (vhDualityVolmer M.f M.M M.f_pos M.M_gt_one)
   | .heyrovskySat => dualityScan M (vhDualityHeyrovskySat M.f M.M M.f_pos M.M_gt_one)
   | .vhQELow => ⟨vhIrrev2Current (benchmarkVH M), vhIrrev2Theta (benchmarkVH M),
@@ -494,7 +494,7 @@ and the Temkin scans sample the finite half-coverage point. -/
 
 /-- At negative driving potential the reverse rate dominates both forward rates.
 Multiplying each rate fraction by exp(fη/2) gives a regular expression at zero. -/
-private theorem low_vh_scan (M : ModelAssumptions) :
+private theorem low_vh_scan (M : TafelIdentifiabilityModel) :
     let v := benchmarkVH M
     Tendsto (apparentAlpha M.f (vhIrrev2Current v M.c)) atBot (𝓝 (3/2)) ∧
     Tendsto (reactionOrder (vhIrrev2Current v) M.c) atBot (𝓝 2) ∧
@@ -545,7 +545,7 @@ private theorem low_vh_scan (M : ModelAssumptions) :
     unfold d
     field_simp
 
-private theorem low_ec_scan (M : ModelAssumptions) :
+private theorem low_ec_scan (M : TafelIdentifiabilityModel) :
     let e := ecCollisionParams M.f_pos 1 one_pos
     Tendsto (apparentAlpha M.f (ecIrrev2Current e M.c)) atBot (𝓝 1) ∧
     Tendsto (reactionOrder (ecIrrev2Current e) M.c) atBot (𝓝 1) ∧
@@ -590,7 +590,7 @@ private theorem low_ec_scan (M : ModelAssumptions) :
     intro η
     exact (reactionOrder_ecIrrev2Current e hc η).symm
 
-private theorem low_vt_scan (M : ModelAssumptions) :
+private theorem low_vt_scan (M : TafelIdentifiabilityModel) :
     let j := fun c η => vtQECurrent 1 1 c M.f η
     Tendsto (apparentAlpha M.f (j M.c)) atBot (𝓝 2) ∧
     Tendsto (reactionOrder j M.c) atBot (𝓝 2) ∧ Tendsto (vtQETheta 1 M.c M.f) atBot (𝓝 0) := by
@@ -609,7 +609,7 @@ private theorem low_vt_scan (M : ModelAssumptions) :
 /-- All five entries are observations of the specified scans. At a finite nominal
 potential the pure filter evaluates the kinetic observables at that point. The
 last coordinate is the attained equilibrium derivative maximum over potential. -/
-theorem benchmarkObservables_grounded (M : ModelAssumptions) (r : BenchmarkRegime) :
+theorem benchmarkObservables_grounded (M : TafelIdentifiabilityModel) (r : BenchmarkRegime) :
     let s := benchmarkScan M r
     let o := benchmarkObservables M r
     Tendsto (apparentAlpha M.f (s.current s.concentration)) s.nominal (𝓝 o.nominalAlpha) ∧
@@ -668,7 +668,7 @@ theorem benchmarkObservables_grounded (M : ModelAssumptions) (r : BenchmarkRegim
 
 /-- The two indistinguishable polarization curves have coverage limits on
 opposite sides of half coverage for every contrast ratio greater than one. -/
-private theorem benchmark_coverage_split (M : ModelAssumptions) :
+private theorem benchmark_coverage_split (M : TafelIdentifiabilityModel) :
     1 / (M.M + 1) < 1/2 ∧ 1/2 < M.M / (M.M + 1) := by
   have hd : 0 < M.M + 1 := by linarith [M.M_gt_one]
   exact ⟨(div_lt_iff₀ hd).2 (by linarith [M.M_gt_one]),
@@ -677,7 +677,7 @@ private theorem benchmark_coverage_split (M : ModelAssumptions) :
 /-- The five observations distinguish the eight labels under `benchmarkScan`. This
 injectivity claim is restricted to those protocols, which can differ in concentration
 and nominal overpotential. -/
-theorem benchmark_five_observable_separation (M : ModelAssumptions) :
+theorem benchmark_five_observable_separation (M : TafelIdentifiabilityModel) :
     ∀ r₁ r₂ : BenchmarkRegime, r₁ ≠ r₂ → benchmarkObservables M r₁ ≠ benchmarkObservables M r₂ := by
   have hcov := (benchmark_coverage_split M).1.trans (benchmark_coverage_split M).2
   intro r₁ r₂ h
@@ -687,7 +687,7 @@ theorem benchmark_five_observable_separation (M : ModelAssumptions) :
 
 /-- Coordinate-level collisions and separating measurements in the two
 degenerate slope classes, and the high-potential partition of all eight scans. -/
-theorem benchmark_minimal_separating_observable (M : ModelAssumptions) :
+theorem benchmark_minimal_separating_observable (M : TafelIdentifiabilityModel) :
     let o := benchmarkObservables M
     let a := fun r => (o r).nominalAlpha
     let an := fun r => (a r, (o r).nominalOrder)
@@ -710,7 +710,7 @@ theorem benchmark_minimal_separating_observable (M : ModelAssumptions) :
   · norm_num [benchmarkObservables]
   all_goals simp [benchmarkObservables]
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem tafelIdentifiabilityModel_nonempty : Nonempty TafelIdentifiabilityModel :=
   ⟨⟨1, 1, 2, 1, one_pos, one_pos, by norm_num, one_pos⟩⟩
 
 end
@@ -719,27 +719,28 @@ noncomputable section
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Nominal slope predicted by a benchmark regime at the supplied decade voltage. -/
-def benchmarkSlope (m : ModelAssumptions) (r : BenchmarkRegime) (v : Quantity ElectricPotential) :
+def benchmarkSlope (m : TafelIdentifiabilityModel) (r : BenchmarkRegime)
+    (v : Quantity ElectricPotential) :
     Quantity ElectricPotential :=
   Quantity.cast (by dim_eq) (v / (⟨(benchmarkObservables m r).nominalAlpha⟩ :
     Quantity Dimensionless))
 
 /-- The nominal transfer coefficient divides the voltage per decade. -/
-@[chemlib_simp] theorem benchmarkSlope_value (m : ModelAssumptions) (r : BenchmarkRegime)
+@[chemlib_simp] theorem benchmarkSlope_value (m : TafelIdentifiabilityModel) (r : BenchmarkRegime)
     (v : Quantity ElectricPotential) :
     (benchmarkSlope m r v).value = v.value / (benchmarkObservables m r).nominalAlpha := by
   unfold benchmarkSlope
   chemlib_simp_all
 
 /-- Benchmark slopes convert as voltages. -/
-@[chemlib_simp] theorem toUnits_benchmarkSlope (u : UnitScale) (m : ModelAssumptions)
+@[chemlib_simp] theorem toUnits_benchmarkSlope (u : UnitScale) (m : TafelIdentifiabilityModel)
     (r : BenchmarkRegime) (v : Quantity ElectricPotential) :
     toUnits u (benchmarkSlope m r v) = toUnits u v / (benchmarkObservables m r).nominalAlpha := by
   unfold benchmarkSlope
   chemlib_units
 
 /-- Volmer and saturated Heyrovsky predictions coincide at twice the decade voltage. -/
-theorem benchmark_dual_slopes (m : ModelAssumptions) (v : Quantity ElectricPotential)
+theorem benchmark_dual_slopes (m : TafelIdentifiabilityModel) (v : Quantity ElectricPotential)
     (hv : 0 < v.value) :
     (benchmarkSlope m .volmerRDSLow v).value = (benchmarkSlope m .heyrovskySat v).value ∧
       v.value < (benchmarkSlope m .volmerRDSLow v).value := by

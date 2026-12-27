@@ -12,7 +12,7 @@ public import Chemlib.QuantumChemistry.Operators.Symmetric
 /-!
 # Uncertainty relations on the common domain
 
-## Physical scope
+## Physical Scope
 
 For a unit state, the variance is the squared norm of a fluctuation vector. This needs
 one application of each observable. Only the commutator and anticommutator formulas
@@ -24,6 +24,7 @@ require the two mixed products to be defined. Units are chosen so that ℏ = 1.
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace
 
@@ -129,13 +130,13 @@ theorem heisenberg :
 
 end Total
 
-end Chemlib.QuantumChemistry.Operators
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
 open QuantumHamiltonianSystem
 open scoped InnerProductSpace
@@ -216,5 +217,8 @@ theorem coulomb_sharp_bound (Z : ℝ) (u : freeLaplacianDom 3)
   change ‖centered u.val ((coulombHamiltonianL2 Z).op u)‖ = 0
   rw [centered, he, inner_smul_right, inner_self_eq_one_of_norm_eq_one hu, mul_one,
     Complex.ofReal_re, sub_self, norm_zero]
+
+end
+end
 
 end Chemlib.QuantumChemistry.Operators

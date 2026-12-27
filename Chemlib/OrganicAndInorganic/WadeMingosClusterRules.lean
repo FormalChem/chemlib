@@ -4,13 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Data.Finset.Card
 public import Chemlib.Foundations.Premises
 /-!
 # Wade-Mingos skeletal electron counts
 
-## Physical scope
+## Physical Scope
 
 The parent has the Euler and face-edge incidence counts of a triangulated sphere.
 In an ideal closed-shell surface-orbital model exactly the coherent radial singlet
@@ -35,9 +35,9 @@ additional pair. Capping here is regular face fusion with an electron-precise
 tetrahedron. Arbitrary caps or changes in frontier-level ordering are outside
 this model.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` encodes a triangulated spherical
+- **Premise structure**: `WadeMingosClusterModel` encodes a triangulated spherical
   parent (`4 ≤ sites.card`, Euler and `3*faces = 2*edges` relations), removed
   `holes ⊂ sites`, unique negative radial `singlet`, and paired tangential modes.
 - **Physical idealizations**: Ideal closed-shell Stone–Wade–Mingos surface-
@@ -57,7 +57,7 @@ Mingos, Chem. Commun. (1983), doi:10.1039/C39830000706.
 namespace Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 
 /-- Energies are signed level labels relative to the closed-shell gap. -/
-structure ModelAssumptions where
+structure WadeMingosClusterModel where
   /-- Vertex labels of the parent cluster. -/
   sites : Finset ℕ
   /-- Parent vertices removed to form the cluster. -/
@@ -83,19 +83,19 @@ structure ModelAssumptions where
     (0 < tangent false i ∧ tangent true i < 0)
 
 /-- Each occupied spatial mode holds one electron pair. -/
-def skeletalPairs (m : ModelAssumptions) : ℕ :=
+def skeletalPairs (m : WadeMingosClusterModel) : ℕ :=
   (m.sites.filter (fun i => m.radial i < 0)).card +
   (m.sites.filter (fun i => m.tangent false i < 0)).card +
   (m.sites.filter (fun i => m.tangent true i < 0)).card
 
 /-- Number of parent vertices remaining after removal. -/
-def vertexCount (m : ModelAssumptions) : ℕ := (m.sites \ m.holes).card
+def vertexCount (m : WadeMingosClusterModel) : ℕ := (m.sites \ m.holes).card
 
 /-- Electron count with six local pairs per remaining vertex plus the skeletal pairs. -/
-def metalValence (m : ModelAssumptions) : ℕ :=
+def metalValence (m : WadeMingosClusterModel) : ℕ :=
   2 * (6 * vertexCount m + skeletalPairs m)
 
-private def octahedron : ModelAssumptions where
+private def octahedron : WadeMingosClusterModel where
   sites := Finset.range 6
   holes := ∅
   parentSize := by decide
@@ -112,10 +112,10 @@ private def octahedron : ModelAssumptions where
   radialGround := by intro i _; by_cases h : i = 0 <;> simp [h]
   paired := by intro i _; exact Or.inl (by decide)
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨octahedron⟩
+theorem wadeMingosClusterModel_nonempty : Nonempty WadeMingosClusterModel := ⟨octahedron⟩
 
 /-- Count occupied orbitals, retained sites, edges and faces from the model inputs. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
+theorem wadeMingosClusterModel_bridge (m : WadeMingosClusterModel) :
     4 ≤ m.sites.card ∧ 0 < vertexCount m ∧ vertexCount m + m.holes.card = m.sites.card ∧
     m.edges + 6 = 3 * m.sites.card ∧ m.faces + 4 = 2 * m.sites.card ∧
     skeletalPairs m = m.sites.card + 1 := by
@@ -141,40 +141,40 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
   rw [hr, ht, Finset.card_singleton]
   omega
 
-private theorem parent_shell (m : ModelAssumptions) :
+private theorem parent_shell (m : WadeMingosClusterModel) :
     skeletalPairs m = vertexCount m + m.holes.card + 1 := by
-  obtain ⟨_, _, hv, _, _, hp⟩ := modelAssumptions_bridge m
+  obtain ⟨_, _, hv, _, _, hp⟩ := wadeMingosClusterModel_bridge m
   omega
 
 /-- Zero missing sites. Both counts use the number of occupied vertices. -/
-theorem closo_rule (m : ModelAssumptions) (h : m.holes.card = 0) :
+theorem closo_rule (m : WadeMingosClusterModel) (h : m.holes.card = 0) :
     skeletalPairs m = vertexCount m + 1 ∧ metalValence m = 14 * vertexCount m + 2 := by
   unfold metalValence
   have := parent_shell m
   omega
 
 /-- One missing site of the parent deltahedron. -/
-theorem nido_rule (m : ModelAssumptions) (h : m.holes.card = 1) :
+theorem nido_rule (m : WadeMingosClusterModel) (h : m.holes.card = 1) :
     skeletalPairs m = vertexCount m + 2 ∧ metalValence m = 14 * vertexCount m + 4 := by
   unfold metalValence
   have := parent_shell m
   omega
 
 /-- Two missing sites of the parent deltahedron. -/
-theorem arachno_rule (m : ModelAssumptions) (h : m.holes.card = 2) :
+theorem arachno_rule (m : WadeMingosClusterModel) (h : m.holes.card = 2) :
     skeletalPairs m = vertexCount m + 3 ∧ metalValence m = 14 * vertexCount m + 6 := by
   unfold metalValence
   have := parent_shell m
   omega
 
 /-- Three missing sites of the parent deltahedron. -/
-theorem hypho_rule (m : ModelAssumptions) (h : m.holes.card = 3) :
+theorem hypho_rule (m : WadeMingosClusterModel) (h : m.holes.card = 3) :
     skeletalPairs m = vertexCount m + 4 := by
   have := parent_shell m
   omega
 
 /-- Either the skeletal excess or the metal valence excess recovers the vacancy count. -/
-theorem vacancy_class_iff (m : ModelAssumptions) (k : ℕ) :
+theorem vacancy_class_iff (m : WadeMingosClusterModel) (k : ℕ) :
     (m.holes.card = k ↔ skeletalPairs m = vertexCount m + k + 1) ∧
     (m.holes.card = k ↔ metalValence m = 14 * vertexCount m + 2 * (k + 1)) := by
   unfold metalValence
@@ -182,7 +182,7 @@ theorem vacancy_class_iff (m : ModelAssumptions) (k : ℕ) :
   omega
 
 /-- Different fragments with the same nuclearity and pair count have the same class. -/
-theorem isoelectronic_class (a b : ModelAssumptions)
+theorem isoelectronic_class (a b : WadeMingosClusterModel)
     (hv : vertexCount a = vertexCount b) (hp : skeletalPairs a = skeletalPairs b) :
     a.holes.card = b.holes.card := by
   have := parent_shell a
@@ -195,7 +195,7 @@ def boraneValence (borons hydrogens excessElectrons : ℕ) : ℕ :=
 
 /-- Removing one terminal B-H pair per vertex gives the spectrum count for
 both the closo dianion and the neutral nido hydride. -/
-theorem borane_formulae (m : ModelAssumptions) (n : ℕ) (hn : vertexCount m = n) :
+theorem borane_formulae (m : WadeMingosClusterModel) (n : ℕ) (hn : vertexCount m = n) :
     (m.holes.card = 0 → boraneValence n n 2 = 2 * n + 2 * skeletalPairs m) ∧
     (m.holes.card = 1 → boraneValence n (n + 4) 0 = 2 * n + 2 * skeletalPairs m) := by
   unfold boraneValence
@@ -210,7 +210,7 @@ theorem skeletal_half_valence_iff (total localPairs skeleton : ℕ)
 
 /-- An octahedral hexaborate dianion refutes the unqualified half-total statement. -/
 theorem hexaborate_counterexample :
-    ∃ m : ModelAssumptions, vertexCount m = 6 ∧ m.holes.card = 0 ∧
+    ∃ m : WadeMingosClusterModel, vertexCount m = 6 ∧ m.holes.card = 0 ∧
       boraneValence 6 6 2 = 26 ∧ skeletalPairs m = 7 ∧
       boraneValence 6 6 2 / 2 ≠ skeletalPairs m := by
   exact ⟨octahedron, by decide, by decide, rfl, by decide, by decide⟩
@@ -309,7 +309,8 @@ theorem capping_principle (core tet : Fragment) (i : Interface core tet)
 open Chemlib.Foundations.Premises
 
 /-- Per mole of closo clusters the skeletal pair amount exceeds the vertex amount by one. -/
-@[chemlib_simp] theorem closo_pairs_per_cluster (sample : PositiveAmount) (m : ModelAssumptions)
+@[chemlib_simp] theorem closo_pairs_per_cluster (sample : PositiveAmount)
+    (m : WadeMingosClusterModel)
     (h : m.holes.card = 0) :
     sample.n * (skeletalPairs m : ℝ) / sample.n = ((vertexCount m + 1 : ℕ) : ℝ) := by
   rw [mul_div_cancel_left₀ _ sample.n_pos.ne', (closo_rule m h).1]
@@ -317,18 +318,18 @@ open Chemlib.Foundations.Premises
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Magnitude of the charge of all skeletal electron pairs. -/
-noncomputable def skeletalCharge (m : ModelAssumptions)
+noncomputable def skeletalCharge (m : WadeMingosClusterModel)
     (e : Quantity Charge) : Quantity Charge :=
   Quantity.cast (by dim_eq) ((⟨2 * (skeletalPairs m : ℝ)⟩ : Quantity Dimensionless) * e)
 
 /-- Recover the scalar prediction in coherent SI coordinates. -/
-@[chemlib_simp] theorem skeletalCharge_value (m : ModelAssumptions)
+@[chemlib_simp] theorem skeletalCharge_value (m : WadeMingosClusterModel)
     (e : Quantity Charge) :
     (skeletalCharge m e).value = (2 * (skeletalPairs m : ℝ)) * e.value := by
   simp only [skeletalCharge, Quantity.cast_value, Quantity.mul_value]
 
 /-- Changing the unit system preserves the model's dimensionless multiplier. -/
-@[chemlib_simp] theorem skeletalCharge_toUnits (u : UnitScale) (m : ModelAssumptions)
+@[chemlib_simp] theorem skeletalCharge_toUnits (u : UnitScale) (m : WadeMingosClusterModel)
     (e : Quantity Charge) :
     toUnits u (skeletalCharge m e) =
       (2 * (skeletalPairs m : ℝ)) * toUnits u e := by

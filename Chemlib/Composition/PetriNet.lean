@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.Network
 public import Mathlib.Data.Matrix.Mul
@@ -20,7 +20,7 @@ The transition consuming one token and producing two satisfies the equation
 from zero to one with count one, but cannot start from zero. The cycle
 criterion concerns the counts of an executed sequence.
 
-## Physical scope
+## Physical Scope
 
 - **Premise structure**: `Net` (2 local fields — `input`, `output`; no parent).
 - **Physical idealizations**: A firing consumes and produces exact token multisets.

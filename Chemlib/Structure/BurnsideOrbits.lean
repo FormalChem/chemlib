@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -26,7 +26,7 @@ multiplicatively, so pattern counts of a product of skeletons multiply.
 The statements concern finite group actions on finite sets only; weighted enumeration,
 infinite groups and continuous symmetry are outside the model.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Site colorings are identified along the action of the chosen
   symmetry group.

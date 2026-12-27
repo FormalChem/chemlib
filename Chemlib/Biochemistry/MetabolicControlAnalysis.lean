@@ -30,10 +30,10 @@ activity law. For inflow a² and outflow b x, the steady flux is a² and its two
 activity derivatives sum to two at a = b = x = 1. The reduced Jacobian is −1 there.
 Only local branch regularity is used; stability and global uniqueness are unnecessary.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Pathway` supplies a linear balance map, kinetics and a state response.
-  `ModelAssumptions` normalizes state and kinetics at unity, requires both derivatives there,
+  `SteadyPathwayProfile` normalizes state and kinetics at unity, requires both derivatives there,
   local steady balance and injectivity of the balance map composed with the elasticity map.
 - **Physical idealizations**: Activities scale individual rates multiplicatively along a
   differentiable steady branch.
@@ -83,7 +83,7 @@ def coefficient {I O : Type*} [_inputs : Fintype I] [_outputs : Fintype O] [Deci
   L (Pi.single i 1) j
 
 /-- A differentiable local steady branch with nonsingular reduced concentration Jacobian. -/
-structure ModelAssumptions (P : Pathway R S) : Prop where
+structure SteadyPathwayProfile (P : Pathway R S) : Prop where
   state_one : P.state 1 = 1
   kinetics_one : P.kinetics 1 = 1
   state_diff : DifferentiableAt ℝ P.state 1
@@ -106,7 +106,7 @@ theorem massAction_balance {C : Type*} [Fintype C] [DecidableEq C] [DecidableEq 
   intro r _
   simp [monomial, mul_pow, Finset.prod_mul_distrib, smul_smul, mul_assoc, mul_left_comm, mul_comm]
 
-variable {P : Pathway R S} (h : ModelAssumptions P)
+variable {P : Pathway R S} (h : SteadyPathwayProfile P)
 
 private def ray (I : Type*) : ℝ →L[ℝ] Coordinates I :=
   ContinuousLinearMap.pi fun _ => ContinuousLinearMap.id ℝ ℝ
@@ -258,7 +258,7 @@ theorem response_factorization (g : ℝ × Coordinates S → Coordinates R)
     simp [expand, hrate, hstate, flux_derivative h, hs₁, hg₁]
 
 /-- All four MCA identities under the common model assumptions. -/
-theorem modelAssumptions_bridge :
+theorem steadyPathwayProfile_bridge :
     (∀ r, ∑ i, coefficient (fluxMap P) r i = 1) ∧
     (∀ j, ∑ i, coefficient (concentrationMap P) j i = 0) ∧
     (∀ r k, ∑ i, coefficient (fluxMap P) r i * coefficient (elasticityMap P) i k = 0) ∧
@@ -276,7 +276,7 @@ private def flowExample : Pathway Bool Unit where
   state a _ := a false / a true
 
 /-- An open two-reaction pathway with one internal metabolite satisfies every hypothesis. -/
-theorem modelAssumptions_satisfiable : ∃ P : Pathway Bool Unit, ModelAssumptions P := by
+theorem steadyPathwayProfile_satisfiable : ∃ P : Pathway Bool Unit, SteadyPathwayProfile P := by
   let D : Coordinates Unit →L[ℝ] Coordinates Bool := ContinuousLinearMap.pi fun i =>
     if i then ContinuousLinearMap.proj () else 0
   have hd : HasFDerivAt flowExample.kinetics D 1 := by
@@ -356,7 +356,7 @@ noncomputable def controlShare (P : Pathway R S) (r i : R)
   chemlib_units
 
 /-- Control shares sum to the baseline flux under uniform activity scaling. -/
-theorem controlShare_sum (P : Pathway R S) (h : ModelAssumptions P)
+theorem controlShare_sum (P : Pathway R S) (h : SteadyPathwayProfile P)
     (r : R) (q : Quantity ReactionRate) :
     ∑ i, (controlShare P r i q).value = q.value := by
   simp only [controlShare_value, ← Finset.sum_mul, flux_summation h, one_mul]
@@ -367,7 +367,7 @@ open Chemlib.Foundations
 
 /-- Flux summation is preserved under a common linear readout of each control share. -/
 theorem readout_sum {R S M : Type*} [Fintype R] [Fintype S] [DecidableEq R]
-    [LinearTransportLaw M] (m : M) (P : Pathway R S) (h : ModelAssumptions P)
+    [LinearTransportLaw M] (m : M) (P : Pathway R S) (h : SteadyPathwayProfile P)
     (r : R) (q : Quantity ReactionRate) :
     ∑ i, LinearTransportLaw.J m (controlShare P r i q).value = LinearTransportLaw.J m q.value := by
   simp only [LinearTransportLaw.linear, ← Finset.mul_sum, controlShare_sum P h]
@@ -375,7 +375,7 @@ theorem readout_sum {R S M : Type*} [Fintype R] [Fintype S] [DecidableEq R]
 /-- Control shares of the switch's forward capacity sum to the activity-weighted
 reverse rate. -/
 theorem switch_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
-    (P : Pathway R S) (h : ModelAssumptions P) (r : R) (q : Quantity ReactionRate) (a b w : ℝ) :
+    (P : Pathway R S) (h : SteadyPathwayProfile P) (r : R) (q : Quantity ReactionRate) (a b w : ℝ) :
     ∑ i, (controlShare P r i (ZeroOrderUltrasensitivity.forwardCapacity a b w q)).value =
       ZeroOrderUltrasensitivity.activity a b w * q.value := by
   rw [controlShare_sum P h, ZeroOrderUltrasensitivity.forwardCapacity_value]
@@ -383,7 +383,7 @@ theorem switch_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
 /-- At fixed free energy, summing the power density of the control shares
 reproduces the dissipation density of the whole flux. -/
 theorem dissipation_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
-    (P : Pathway R S) (h : ModelAssumptions P) (r : R)
+    (P : Pathway R S) (h : SteadyPathwayProfile P) (r : R)
     (q : Quantity ReactionRate) (g : Quantity MolarEnergy) :
     ∑ i, (controlShare P r i q).value * -g.value =
       (Quantity.cast (e := Power - Volume) (by dim_eq) (q * -g)).value := by
@@ -391,7 +391,7 @@ theorem dissipation_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
     PathwayThermodynamicFeasibility.dissipationDensity_value]
 
 /-- Power density for a flux coupled to a change in binding sector. -/
-theorem linkage_power {ι : Type*} [Fintype ι] (m : WymanLinkage.ModelAssumptions ι)
+theorem linkage_power {ι : Type*} [Fintype ι] (m : WymanLinkage.WymanLinkageSystem ι)
     (k l : ℕ) (v : ℝ) (RT : Quantity MolarEnergy) (q : Quantity ReactionRate) :
     (Quantity.cast (e := Power - Volume) (by dim_eq)
       (q * -(WymanLinkage.linkageEnergy m k l v RT))).value =
@@ -410,7 +410,7 @@ theorem uncoupled_power (q : Quantity ReactionRate) (cost n : ℝ)
 /-- Multiplication by the substrate reduction degree converts the sum of flux
 control shares into the corresponding electron-equivalent rate. -/
 theorem electron_sum {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
-    (P : Pathway R S) (h : ModelAssumptions P) (r : R)
+    (P : Pathway R S) (h : SteadyPathwayProfile P) (r : R)
     (q : Quantity ReactionRate) (x : DegreeOfReductionBalance.Composition) :
     ∑ i, DegreeOfReductionBalance.degree x * (controlShare P r i q).value =
       (4 * x 0 + x 1 - 2 * x 2 - 3 * x 3 - x 4) * q.value := by

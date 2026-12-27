@@ -24,9 +24,9 @@ on either reduced coordinates or Cartesian coordinates with possible zero freque
 
 Reference: Wilson, Decius and Cross, *Molecular Vibrations* (1955), Ch. 4.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` supplies sites, positive masses and a positive
+- **Premise structure**: `VibrationalModeSystem` supplies sites, positive masses and a positive
   semidefinite force matrix. `IsolatedMoleculeAssumptions` adds `rigid_zero`.
   `IsEuclideanInvariantEquilibrium` assumes a gradient vanishing at equilibrium, its Hessian
   there and translation and proper rotation symmetry. `IsLocalEuclideanInvariantEquilibrium`
@@ -320,7 +320,7 @@ theorem harmonic_hamiltonian_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     (normalBasis_generalized hm hF.isHermitian k)
   rw [Real.sq_sqrt hk]
 /-- Nuclear geometry, inertial parameters, and the Cartesian Hessian at a minimum. -/
-structure ModelAssumptions (N : ℕ) where
+structure VibrationalModeSystem (N : ℕ) where
   /-- Equilibrium position of each nucleus. -/
   position : Fin N → Vec3
   /-- Mass of each nucleus. -/
@@ -330,7 +330,7 @@ structure ModelAssumptions (N : ℕ) where
   force : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ
   /-- Nonnegative harmonic energy. -/ force_psd : force.PosSemidef
 /-- Rigid translations and rotations are zero modes of the Cartesian Hessian. -/
-structure IsolatedMoleculeAssumptions (N : ℕ) extends ModelAssumptions N where
+structure IsolatedMoleculeAssumptions (N : ℕ) extends VibrationalModeSystem N where
   /-- Rigid motions are zero modes. -/ rigid_zero : ∀ u ∈ rigidSubspace position, force *ᵥ u = 0
 namespace IsolatedMoleculeAssumptions
 variable (M : IsolatedMoleculeAssumptions N)
@@ -370,7 +370,7 @@ end IsolatedMoleculeAssumptions
 /-- Restrict the harmonic form to actual vibrational displacements. Its basis
 has exactly the size computed by the two vibrational dimension theorems.
 The eigen-equation is tested against every allowed displacement. -/
-theorem modelAssumptions_bridge (model : ModelAssumptions N) :
+theorem vibrationalModeSystem_bridge (model : VibrationalModeSystem N) :
     let V := vibrationalSubspace model.mass model.position
     let M := nuclearMass model.mass
     ∃ b : Basis (Fin (finrank ℝ V)) ℝ V, ∃ freq : Fin (finrank ℝ V) → ℝ,
@@ -429,7 +429,7 @@ theorem modelAssumptions_bridge (model : ModelAssumptions N) :
       (√(l k)) ^ 2 * ((C u : Cartesian N) ⬝ᵥ (M *ᵥ (C (b k) : Cartesian N)))
     rw [hforce, hmass, Real.sq_sqrt (hnn k), heig, dotProduct_smul, smul_eq_mul]
 /-- The unit-mass diatomic molecule has one stretch of angular frequency √2. -/
-theorem diatomic_modelAssumptions_witness :
+theorem diatomic_vibrational_witness :
     let e : Vec3 := ![1, 0, 0]
     let b : Cartesian 2 := fun ia => ![e, -e] ia.1 ia.2
     ∃ M : IsolatedMoleculeAssumptions 2,
@@ -699,21 +699,21 @@ theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r 
     {u : Cartesian N} (hu : u ∈ rigidSubspace r) : F *ᵥ u = 0 :=
   hessian_mulVec_rigid_eq_zero_of_local (h.toLocal isOpen_univ (Set.mem_univ _)) hu
 /-- Local symmetry suffices for the isolated-molecule normal mode decomposition. -/
-def isolatedMoleculeOfLocalEuclideanInvariant (M : ModelAssumptions N)
+def isolatedMoleculeOfLocalEuclideanInvariant (M : VibrationalModeSystem N)
     (h : IsLocalEuclideanInvariantEquilibrium U V g M.position M.force) :
     IsolatedMoleculeAssumptions N :=
   ⟨M, fun _ hu => hessian_mulVec_rigid_eq_zero_of_local h hu⟩
 /-- Promote a Euclidean-invariant equilibrium model to isolated-molecule assumptions. -/
-def isolatedMoleculeOfEuclideanInvariant (M : ModelAssumptions N)
+def isolatedMoleculeOfEuclideanInvariant (M : VibrationalModeSystem N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) : IsolatedMoleculeAssumptions N :=
   ⟨M, fun _ hu => hessian_mulVec_rigid_eq_zero h hu⟩
 /-- Euclidean invariance makes force responses orthogonal to rigid velocities. -/
-theorem force_orthogonal_rigid_of_euclideanInvariant (M : ModelAssumptions N)
+theorem force_orthogonal_rigid_of_euclideanInvariant (M : VibrationalModeSystem N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) (v : Cartesian N)
     {u : Cartesian N} (hu : u ∈ rigidSubspace M.position) : u ⬝ᵥ (M.force *ᵥ v) = 0 :=
   (isolatedMoleculeOfEuclideanInvariant M h).force_orthogonal_rigid v hu
 /-- A nonzero squared frequency excludes rigid motion from the corresponding mode. -/
-theorem mode_mem_vibrationalSubspace_of_euclideanInvariant (M : ModelAssumptions N)
+theorem mode_mem_vibrationalSubspace_of_euclideanInvariant (M : VibrationalModeSystem N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) {v : Cartesian N} {l : ℝ}
     (hl : l ≠ 0) (he : M.force *ᵥ v = l • (nuclearMass M.mass *ᵥ v)) :
     v ∈ vibrationalSubspace M.mass M.position :=
@@ -790,6 +790,6 @@ theorem normalModeSpacing_pos (p : PlanckConstant) {m : ι → ℝ} (_hm : ∀ i
 
 end
 /-- One unit mass with identity force matrix satisfies the harmonic assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) :=
+theorem vibrationalModeSystem_nonempty : Nonempty (VibrationalModeSystem 1) :=
   ⟨⟨fun _ => 0, fun _ => 1, fun _ => one_pos, 1, Matrix.PosSemidef.one⟩⟩
 end Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes

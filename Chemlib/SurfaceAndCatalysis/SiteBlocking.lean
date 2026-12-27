@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
@@ -9,7 +9,7 @@ public import Chemlib.Kinetics.ArrheniusLaw
 /-!
 # Site blocking by an inert poison
 
-## Physical scope
+## Physical Scope
 
 The independent-site geometric ensemble law assumes `0 < clean` and `theta ∈ [0, 1]`.
 Site conservation determines how many sites remain accessible. An ensemble reaction

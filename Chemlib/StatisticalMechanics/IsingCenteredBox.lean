@@ -411,11 +411,9 @@ theorem minus_dlr (β J : ℝ) (h : Interior Λ L) (f : CylinderObs) :
 set_option linter.hashCommand false in
 #lint only docBlame
 
-end Chemlib.StatisticalMechanics.IsingCenteredBox
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.IsingCenteredBox
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
@@ -451,6 +449,6 @@ def Patch.reducedFreeEnergy {Λ : Finset Point} (m : Patch Λ) : Quantity Dimens
   unfold reducedFreeEnergy
   chemlib_units
 
-end Chemlib.StatisticalMechanics.IsingCenteredBox
-
 end
+
+end Chemlib.StatisticalMechanics.IsingCenteredBox

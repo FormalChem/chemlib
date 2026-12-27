@@ -7,10 +7,10 @@ module
 
 public import Chemlib.Biochemistry.AllostericMWCModel
 public import Chemlib.Biochemistry.NucleicAcidMelting
-public import Chemlib.Biochemistry.DimensionalBiochemistry
+public import Chemlib.Biochemistry.Units
 public import Chemlib.Biochemistry.EnzymeTemperatureOptimum
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
@@ -26,7 +26,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Goldbeter–Koshland single-site modification cycle
 
-## Physical scope
+## Physical Scope
 
 The unmodified and modified substrate fractions are `1-w` and `w`. With rates
 in units of the phosphatase capacity, `r` is the kinase/phosphatase capacity
@@ -43,7 +43,7 @@ activities its value is `b/(a+b)` and its slope is `a*b*(1+a+b)/(a+b)^3`.
 For `(a,b)=(t³,t)` the slope tends to zero as t decreases to zero. In the
 first-order regime the ratio `a/b → k` sets the hyperbola `r/(r+k)`.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Substrate**: The two modification states account for the total substrate.
 - **Kinetics**: Both enzymes follow Michaelis–Menten kinetics.
@@ -637,10 +637,10 @@ theorem capacity_response {M : Type*} [LinearTransportLaw M] (m : M) (a b w : �
 /-- First-order inactivation for one turnover period reduces the active fraction
 by the exponential of the negative inactivation-to-turnover rate ratio. -/
 theorem survival_one_turnover (d k : Quantity Frequency) (hk : 0 < k.value) :
-    EnzymeTemperatureOptimum.survival d.value (DimensionalBiochemistry.turnoverTime k).value =
+    EnzymeTemperatureOptimum.survival d.value (Chemlib.Biochemistry.Units.turnoverTime k).value =
       Real.exp (-(d.value / k.value)) := by
   rw [EnzymeTemperatureOptimum.survival_exposure, EnzymeTemperatureOptimum.exposure_value,
-    DimensionalBiochemistry.turnoverTime_si k hk, one_div, inv_mul_eq_div]
+    Chemlib.Biochemistry.Units.turnoverTime_si k hk, one_div, inv_mul_eq_div]
 
 /-- A duplex-limited forward enzyme scales the linear reporter by the duplex fraction. -/
 theorem duplex_reporter {M : Type*} [LinearTransportLaw M] (m : M) (a b w q : ℝ)

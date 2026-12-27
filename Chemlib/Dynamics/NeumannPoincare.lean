@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -255,11 +255,9 @@ theorem first_mode (h : 0 < L) (b a : ℝ) :
   rw [he, ← mul_assoc, ← mul_pow, div_mul_div_cancel₀ h.ne', div_self pi_ne_zero,
     one_pow, one_mul]
 
-end Chemlib.Dynamics.NeumannPoincare
 
 noncomputable section
 
-namespace Chemlib.Dynamics.NeumannPoincare
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations Real
@@ -312,6 +310,6 @@ theorem mixingTime_firstMode (m : IntervalDiffusion) (h : 0 < m.D) :
   have hl := m.positive
   field_simp
 
-end Chemlib.Dynamics.NeumannPoincare
-
 end
+
+end Chemlib.Dynamics.NeumannPoincare

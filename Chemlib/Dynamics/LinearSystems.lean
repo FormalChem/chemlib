@@ -24,7 +24,7 @@ On each complex generalized eigenspace, the exponential series reduces to a
 polynomial times a scalar exponential. Negative real part gives decay; on the
 imaginary axis a Jordan chain of length two already gives an unbounded orbit.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Finite-dimensional autonomous linear system
   `dx/dt = A *ᵥ x` with a constant real coefficient matrix `A`, on all real time.
@@ -483,9 +483,7 @@ theorem asymptoticallyStable_iff_spectrum (A : Matrix n n ℝ) :
 
 end
 
-end Chemlib.Dynamics.LinearSystems
 
-namespace Chemlib.Dynamics.LinearSystems
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

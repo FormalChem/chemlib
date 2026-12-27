@@ -2,18 +2,18 @@
 \chapter{PolymerAndSoftMatter}
 
 \section{Dimensionally typed entropic spring, osmotic, capillary, Rouse-time, and viscous-stress laws}
-\label{Chemlib.PolymerAndSoftMatter.DimensionalPolymer}
-\lean{Chemlib.PolymerAndSoftMatter.DimensionalPolymer}
+\label{Chemlib.PolymerAndSoftMatter.Units}
+\lean{Chemlib.PolymerAndSoftMatter.Units}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
-\proves{Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_pos}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.Basic,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.PolymerAndSoftMatter.Units.springConstant_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
 \section{Chain growth, diffusion and membrane transport}
 \label{Chemlib.PolymerAndSoftMatter.SoftMatterTransportSynthesis}
 \lean{Chemlib.PolymerAndSoftMatter.SoftMatterTransportSynthesis}
 \leanok
-\uses{Chemlib.Dynamics.NeumannPoincare,Chemlib.Dynamics.NeumannPoincareRD,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.FloryExponent,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.PolymerAndSoftMatter.RadiusOfGyration,Chemlib.PolymerAndSoftMatter.RouseDynamics,Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation,Chemlib.PolymerAndSoftMatter.StepGrowth,Chemlib.PolymerAndSoftMatter.WettingCapillarity,Chemlib.Thermodynamics.PhaseClass}
+\uses{Chemlib.Dynamics.NeumannPoincare,Chemlib.Dynamics.NeumannPoincareRD,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.Basic,Chemlib.PolymerAndSoftMatter.FloryExponent,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.PolymerAndSoftMatter.RadiusOfGyration,Chemlib.PolymerAndSoftMatter.RouseDynamics,Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation,Chemlib.PolymerAndSoftMatter.StepGrowth,Chemlib.PolymerAndSoftMatter.WettingCapillarity,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.PolymerAndSoftMatter.SoftMatterTransportSynthesis.osmotic_laplace}
 \noindent\textit{Primary literature:} P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII. de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting Phenomena (2004), Ch. 2.\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.PolymerAndSoftMatter.StepGrowth}
 \lean{Chemlib.PolymerAndSoftMatter.StepGrowth}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Meta.Basic}
 \proves{Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M3-StepGrowth-v1.\par
 
@@ -37,7 +37,7 @@
 \label{Chemlib.PolymerAndSoftMatter.StokesEinstein}
 \lean{Chemlib.PolymerAndSoftMatter.StokesEinstein}
 \leanok
-\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.UnitConvertTactics,Chemlib.StatisticalMechanics.Equipartition,Chemlib.StatisticalMechanics.RandomWalkDiffusion}
+\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.UnitConvertTactics,Chemlib.StatisticalMechanics.Equipartition,Chemlib.StatisticalMechanics.RandomWalkDiffusion}
 \proves{Chemlib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein}
 \noindent\textit{Primary literature:} Einstein, Ann. Phys. 322 (1905), 549-560; Rubinstein and Colby, Polymer Physics (2003), Ch. 2.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation}
 \lean{Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation}
 \leanok
-\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.FloryExponent,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.PolymerAndSoftMatter.StokesEinstein,Chemlib.PolymerAndSoftMatter.WettingCapillarity}
+\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.PolymerAndSoftMatter.FloryExponent,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.PolymerAndSoftMatter.StokesEinstein,Chemlib.PolymerAndSoftMatter.WettingCapillarity}
 \proves{Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique}
 \noindent\textit{Primary literature:} M. von Smoluchowski, Z. Phys. Chem. 92 (1917), 129-168.\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.PolymerAndSoftMatter.WettingCapillarity}
 \lean{Chemlib.PolymerAndSoftMatter.WettingCapillarity}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.PolymerAndSoftMatter.DimensionalPolymer,Chemlib.Thermodynamics.LegendreStability}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.Basic,Chemlib.Meta.DimEq,Chemlib.PolymerAndSoftMatter.Units,Chemlib.Thermodynamics.LegendreStability}
 \proves{Chemlib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin}
 \noindent\textit{Primary literature:} de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting Phenomena (2004), Ch. 2.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.PolymerAndSoftMatter.FreelyJointedChain}
 \lean{Chemlib.PolymerAndSoftMatter.FreelyJointedChain}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Meta.Basic}
 \proves{Chemlib.PolymerAndSoftMatter.FreelyJointedChain.joint_gaussian_limit}
 \noindent\textit{Primary literature:} M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
 \lean{Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
 \leanok
-\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.PolymerAndSoftMatter.FreelyJointedChain,Chemlib.PolymerAndSoftMatter.RadiusOfGyration,Chemlib.StatisticalMechanics.BoltzmannGibbs}
+\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.PolymerAndSoftMatter.FreelyJointedChain,Chemlib.PolymerAndSoftMatter.RadiusOfGyration,Chemlib.StatisticalMechanics.BoltzmannGibbs}
 \proves{Chemlib.PolymerAndSoftMatter.GaussianChainSpring.force_eq}
 \noindent\textit{Primary literature:} M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.\par
 

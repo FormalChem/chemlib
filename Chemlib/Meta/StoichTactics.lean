@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Meta.DomainSimpSets
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Tactic.Linarith
 
 /-!

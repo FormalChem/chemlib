@@ -19,7 +19,7 @@ A pure saturated state calibrates this ratio for an ideal solution. For reaction
 integer stoichiometry and separate product and reactant counts give the same
 quotient as the real exponents in `ChemicalEquilibrium`.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Each theorem states its hypotheses explicitly. The molar gas
   constant `R` (J mol⁻¹ K⁻¹) and absolute temperature `T` (K) give the energy scale

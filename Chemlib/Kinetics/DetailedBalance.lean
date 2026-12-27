@@ -15,9 +15,9 @@ public import Chemlib.Bridges.StoichiometricSystemInterface
 /-!
 # Detailed balance for reversible mass-action networks
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; a finite reaction network `N`, a rate
+- **Premise structure**: no separate premise structure; a finite reaction network `N`, a rate
   pair `k : R → RatePair` with positive forward and reverse coefficients, and the predicates
   `Balanced` and `IsPos` carry the hypotheses.
 - **Physical idealizations**: Each labelled reversible step is one elementary channel with its own

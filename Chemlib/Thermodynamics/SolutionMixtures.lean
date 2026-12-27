@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
-public import Chemlib.Foundations.ChemicalSystemInstances
+public import Chemlib.Foundations.ChemicalSystemModels
 public import Chemlib.Thermodynamics.ActivityCoefficients
 public import Chemlib.Thermodynamics.OpenThermodynamics
 

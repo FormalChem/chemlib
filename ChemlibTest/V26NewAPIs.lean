@@ -16,7 +16,7 @@ example {d : Dimension} (u : UnitScale) (x y : Quantity d) :
     sameDimRatio x y = ⟨toUnits u x / toUnits u y⟩ := by
   quantity_bridge (sameDimRatio_in_units u x y)
 
-open Thermodynamics.EquationOfStateClass Thermodynamics.EquationOfStateQuantity
+open Thermodynamics.EquationOfStateClass Thermodynamics.EquationOfStateClass
 
 example {M : Type*} [EquationOfState M] {m : M} (s : MolarState m)
     (h : s.zQ.value = 1) : s.pressureQ = s.ideal :=
@@ -69,7 +69,7 @@ example : groundEnergyInf (Diagonal.multiplier Diagonal.oscillator) = 1 / 2 :=
 
 example (k : Quantity Frequency) :
     DimensionalKinetics.firstOrderHalfLife k =
-      NuclearAndRadiochemistry.DimensionalNuclear.halfLife k :=
+      Chemlib.NuclearAndRadiochemistry.Units.halfLife k :=
   Bridges.DimensionalCrossDomain.halfLife_eq k
 
 -- These declarations must also be available to clients of the root facade.

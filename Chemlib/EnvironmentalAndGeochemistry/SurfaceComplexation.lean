@@ -14,7 +14,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Amphoteric surface sites and diffuse-layer charge
 
-## Physical scope
+## Physical Scope
 
 A homogeneous population of sites can bind zero, one, or two protons, with
 charges −1, 0, and +1 respectively. The intrinsic acid dissociation constants

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Thermodynamics.VanDerWaalsCounterexample
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
@@ -13,14 +13,14 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Equilibrium states and the Helmholtz chart
 
-## Physical scope
+## Physical Scope
 
 At fixed particle number the first law annihilates tangent vectors to the equilibrium
 manifold. The Legendre transform exchanges entropy and temperature in this differential.
 The gas example uses dimensionless units with heat capacity and gas constant both one,
 entropy reference fixed by S = log T + log V, and strictly positive T and V.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Equilibrium` is a smooth field on a manifold `M` with smooth `U`, `S`,
   `V`, `T`, `P` whose pulled-back contact form `dU - T dS + P dV` vanishes everywhere.
@@ -209,11 +209,6 @@ theorem thermalTerm_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.ThermodynamicManifold
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.ThermodynamicManifold
 
 open EquationOfStateClass
 
@@ -233,5 +228,8 @@ theorem chart_compressibility {A : Type*} [EquationOfState A] (a : A) (x : Plane
   rw [hp, hr, one_mul, idealGas_law]
 
 end Chemlib.Thermodynamics.ThermodynamicManifold
+
+noncomputable section
+
 
 end

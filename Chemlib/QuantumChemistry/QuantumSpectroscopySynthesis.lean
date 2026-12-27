@@ -2,10 +2,10 @@ module
 
 public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.QuantumChemistry.AdditionTheoremQuantity
-public import Chemlib.QuantumChemistry.ClebschGordanQuantity
+public import Chemlib.QuantumChemistry.AdditionTheorem.Units
+public import Chemlib.QuantumChemistry.ClebschGordan.Units
 public import Chemlib.QuantumChemistry.DegeneratePerturbation
-public import Chemlib.QuantumChemistry.ElectronicStructureCore
+public import Chemlib.QuantumChemistry.ElectronicStructure
 public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 public import Chemlib.QuantumChemistry.KramersDegeneracy
 public import Chemlib.QuantumChemistry.LowdinOrthogonalization
@@ -74,13 +74,13 @@ theorem darkRotor {N : ℕ} (p : PlanckConstant) (ρ : Quantity (-Energy)) (hρ 
 
 /-- The reference energy of a stationary two-orbital system centers a Davydov doublet. -/
 theorem stationaryDoublet (δ t : ℝ) :
-    ∃ s : ElectronicStructureCore.FiniteBasisSystem 1 1,
-      ElectronicStructureCore.Stationary s ∧
+    ∃ s : ElectronicStructure.FiniteBasisSystem 1 1,
+      ElectronicStructure.Stationary s ∧
       ∃ a b : ℝ, (a + b) / 2 = -1 ∧ |a - b| = 2 * |t * δ| ∧
         ∀ z : ℂ, (DegeneratePerturbation.twoOrbitalHamiltonian
-          (ElectronicStructureCore.referenceEnergy s) δ t - z • 1).det =
+          (ElectronicStructure.referenceEnergy s) δ t - z • 1).det =
             (a - z) * (b - z) := by
-  obtain ⟨s, hs, he, _⟩ := ElectronicStructureCore.twoOrbital
+  obtain ⟨s, hs, he, _⟩ := ElectronicStructure.twoOrbital
   refine ⟨s, hs, -1 + t * δ, -1 - t * δ, by ring,
     ExcitonCoupling.davydov_splitting _ _, fun z => ?_⟩
   rw [he]

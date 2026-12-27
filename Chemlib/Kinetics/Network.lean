@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Reaction networks and stoichiometric subspaces
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ReactionNetwork` (3 local fields — `complexVec`, `source`, `target`; no
   parent).
@@ -338,7 +338,7 @@ end Chemlib.Kinetics.ReactionNetwork
 
 end
 
-namespace Chemlib.Kinetics.StoichCore
+namespace Chemlib.Kinetics.Stoich
 
 variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
   [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)
@@ -351,4 +351,4 @@ def intStoich (i : S) (r : R) : ℤ :=
 theorem rxnVec_eq_intStoich (i : S) (r : R) : (intStoich N i r : ℝ) = N.rxnVec r i := by
   simp [intStoich, ReactionNetwork.rxnVec]
 
-end Chemlib.Kinetics.StoichCore
+end Chemlib.Kinetics.Stoich

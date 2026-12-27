@@ -13,7 +13,7 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 /-!
 # Species balances from integer stoichiometry
 
-## Physical scope
+## Physical Scope
 
 Columns describe signed net changes. Real fluxes need not be realizable firing counts.
 A trajectory conserves a weighted sum only when its entire velocity is accounted for.

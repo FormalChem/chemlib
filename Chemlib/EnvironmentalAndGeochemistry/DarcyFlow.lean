@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.ChemicalEngineering.HagenPoiseuille
-public import Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
+public import Chemlib.EnvironmentalAndGeochemistry.Units
 
 /-!
 # Darcy's law and one-dimensional groundwater flow
@@ -41,7 +41,7 @@ exceeds the harmonic mean, and it equals it when the conductivities agree. Turbu
 unsaturated media, reactive transport and transient heads lie outside the model; `K` is a lumped
 medium property.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Saturated, isothermal, laminar flow of a constant-density,
   constant-viscosity fluid through a homogeneous isotropic porous medium obeying Darcy's
@@ -353,17 +353,19 @@ def pressureHeadLoss (inlet outlet : PositivePressure) (γ : Quantity (Force - V
 /-- At the bath temperature, a pressure drop drives positive discharge. -/
 theorem pressureDrivenFlux_pos (hK : 0 < (K bath).value) (hp : outlet.P < inlet.P)
     (hγ : 0 < γ.value) (hL : 0 < L.value) :
-    0 < (DimensionalEnvironmental.darcyFlux (K bath)
+    0 < (Chemlib.EnvironmentalAndGeochemistry.Units.darcyFlux (K bath)
       (pressureHeadLoss inlet outlet γ) L).value :=
-  DimensionalEnvironmental.darcyFlux_pos _ _ _ hK (div_pos (sub_pos.mpr hp) hγ) hL
+  Chemlib.EnvironmentalAndGeochemistry.Units.darcyFlux_pos _ _ _ hK
+    (div_pos (sub_pos.mpr hp) hγ) hL
 
 /-- Pore speed exceeds the discharge computed from the two pressure heads. -/
 theorem pressureDrivenSeepage_gt_discharge (θ : Quantity Dimensionless)
     (hK : 0 < (K bath).value) (hp : outlet.P < inlet.P) (hγ : 0 < γ.value)
     (hL : 0 < L.value) (hθ : 0 < θ.value) (hpor : θ.value < 1) :
     columnDischarge (K bath).value (inlet.P / γ.value) (outlet.P / γ.value) L.value <
-      (DimensionalEnvironmental.seepageVelocity (DimensionalEnvironmental.darcyFlux
-        (K bath) (pressureHeadLoss inlet outlet γ) L) θ).value := by
+      (Chemlib.EnvironmentalAndGeochemistry.Units.seepageVelocity
+        (Chemlib.EnvironmentalAndGeochemistry.Units.darcyFlux
+          (K bath) (pressureHeadLoss inlet outlet γ) L) θ).value := by
   rw [columnDischarge, ← sub_div]
   exact seepageVelocity_gt_discharge
     (pressureDrivenFlux_pos bath K inlet outlet γ L hK hp hγ hL) hθ hpor

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -17,7 +17,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Dimensional laws for polymer systems
 
-## Physical scope
+## Physical Scope
 
 Gaussian chains have N statistical segments of length b. The free-draining Rouse scale omits
 numerical mode factors and uses segment friction. Osmosis is dilute and ideal. The pressure jump
@@ -26,7 +26,7 @@ is for a spherical interface and the shear stress is Newtonian.
 
 @[expose] public section
 
-namespace Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+namespace Chemlib.PolymerAndSoftMatter.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -225,4 +225,4 @@ theorem NewtonianMelt.superpose (m : NewtonianMelt) (x y : Quantity Frequency) :
   unfold viscousStress
   chemlib_units
 
-end Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+end Chemlib.PolymerAndSoftMatter.Units

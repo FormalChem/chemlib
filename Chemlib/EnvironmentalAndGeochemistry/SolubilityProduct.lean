@@ -11,7 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 /-!
 # Equilibrium of a sparingly soluble salt
 
-## Physical scope
+## Physical Scope
 
 One mole of pure solid releases m moles of A and n moles of B. Activities
 are free concentrations in standard concentration units in an ideal dilute
@@ -23,7 +23,7 @@ thermodynamic direction, independently of nucleation kinetics.
 
 Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive stoichiometric counts and a positive solubility product.
 - **Physical idealizations**: Free ion concentrations represent activities in standard units.
@@ -205,7 +205,7 @@ theorem saturationIndex_zero_iff {Q : ℝ} (hQ : 0 < Q) (hK : 0 < Ksp) :
 
 /-- At the solubility selected by the material balance, the solid and ions
 also have equal chemical potentials per formula unit. -/
-theorem modelAssumptions_bridge (c : ℝ≥0) :
+theorem solubilityProduct_bridge (c : ℝ≥0) :
     precipitationGibbs m n (-Real.log Ksp) (m * solubility hm hn hK c)
       (n * solubility hm hn hK c + c) = 0 := by
   obtain ⟨hs, hsat⟩ := solubility_spec hm hn hK c

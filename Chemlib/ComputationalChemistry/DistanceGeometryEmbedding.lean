@@ -13,12 +13,12 @@ public import Mathlib.Analysis.Matrix.PosDef
 /-!
 # Exact distance geometry and triangle bound propagation
 
-## Physical scope
+## Physical Scope
 
 The Gram matrix uses a labelled atom as origin. Bounds refer to distances,
 not squared distances. A list of pivots can include repeated visits.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Labels**: Points are indexed by atom labels.
 - **Geometry**: Realizations use three Euclidean coordinates.

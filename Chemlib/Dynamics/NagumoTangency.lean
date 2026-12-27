@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Dynamics.FlowClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -18,7 +18,7 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 Time is restricted to the interval of existence. The positive tangent cone
 uses nonnegative dilations of displacements from the base point.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A locally Lipschitz field evolves on a closed convex constraint set.
 - **Validity regime**: Forward invariance concerns only the solution’s interval of existence. No
@@ -322,9 +322,7 @@ theorem singular_constraint_counterexample :
     have := hf (right_mem_Icc.mpr zero_le_one)
     norm_num at this
 
-end Chemlib.Dynamics.NagumoTangency
 
-namespace Chemlib.Dynamics.NagumoTangency
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -15,7 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Reaction–diffusion balances on a measure space
 
-## Physical scope
+## Physical Scope
 
 The spatial input is a weak no-flux Green identity for the supplied Laplacian and
 gradient magnitude. The evolution equation holds pointwise in time almost everywhere

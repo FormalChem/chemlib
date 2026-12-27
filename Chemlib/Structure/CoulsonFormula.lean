@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Structure.AutomorphismActions
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.SachsTheorem
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Combinatorics.SimpleGraph.Star
 /-! # Coulson's real logarithmic formula
 
-## Physical scope
+## Physical Scope
 
 The finite simple graph represents a carbon skeleton with one orbital per vertex.
 Energies are measured relative to the common on-site energy in units of the absolute
@@ -28,7 +28,7 @@ and path examples compare graph energies of carbon skeletons in this model.
 Reference: C. A. Coulson, *On the calculation of the energy in unsaturated
 hydrocarbon molecules*, Proc. Cambridge Philos. Soc. 36 (1940), 201–203.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Sites**: Each vertex contributes one orbital with the same site energy.
 - **Hopping**: Adjacent sites share one negative resonance integral.
@@ -158,6 +158,7 @@ end
 end Chemlib.Structure.SachsTheorem
 
 namespace Chemlib.Structure.CoulsonFormula
+section
 
 open MeasureTheory Set Real Matrix Finset SimpleGraph
 open Chemlib.Structure.AdjacencySpectrum Chemlib.Structure.SachsTheorem
@@ -267,7 +268,7 @@ theorem graph_coulson : piEnergy G = (1 / (2 * π)) *
   matrix_coulson (adjacency_hermitian G)
 
 /-- Measured in hopping units, the half-filled binding energy is the real Coulson integral. -/
-theorem occupied_energy_coulson (model : ModelAssumptions G) :
+theorem occupied_energy_coulson (model : CoulsonModel G) :
     (∑ j, (occupation (eigenvalue G j) : ℝ) * (model.siteEnergy - model.level j)) /
       |model.hopping| = (1 / (2 * π)) *
         ∫ y : ℝ, log (1 + y ^ 2 • (G.adjMatrix ℝ) ^ 2).det / y ^ 2 := by
@@ -659,9 +660,9 @@ def orbitalBinding (lam : ℝ)
 
 end
 
-end Chemlib.Structure.CoulsonFormula
+end
 
-namespace Chemlib.Structure.CoulsonFormula
+section
 
 open AutomorphismActions MolecularStructure
 
@@ -669,7 +670,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableR
 
 /-- The Hückel system carries the full symmetry action of its bond graph. -/
 noncomputable def orbitalStructure :
-    MolecularStructure (ModelAssumptions G) V (graphAut G) where
+    MolecularStructure (CoulsonModel G) V (graphAut G) where
   fintypeSite := inferInstance
   decEqSite := inferInstance
   groupSym := inferInstance
@@ -681,10 +682,11 @@ noncomputable def orbitalStructure :
   adj_equivariant _ g := g.property
 
 /-- Equivalent sites have equal incident energy at the model's hopping scale. -/
-theorem hopping_orbit (a : ModelAssumptions G) {u v : V}
+theorem hopping_orbit (a : CoulsonModel G) {u v : V}
     (h : v ∈ orbitalStructure.orbit a u) :
     orbitalStructure.incidentEnergy a v ⟨a.hopping⟩ =
       orbitalStructure.incidentEnergy a u ⟨a.hopping⟩ :=
   orbitalStructure.incidentEnergy_orbit a h _
 
+end
 end Chemlib.Structure.CoulsonFormula

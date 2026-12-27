@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -28,7 +28,7 @@ The overlap matrix uses the bilinear pairing of coefficient rows. Complex conjug
 wave-function normalisation, infinite bases, Pfaffians and numerical evaluation lie outside
 this algebraic model.
 
-## Physical scope
+## Physical Scope
 
 The determinant describes an unnormalized antisymmetric product in a finite orbital basis.
 The overlap matrix uses a bilinear pairing without complex conjugation.
@@ -37,6 +37,7 @@ The overlap matrix uses a bilinear pairing without complex conjugation.
 @[expose] public section
 
 namespace Chemlib.QuantumChemistry.DeterminantExpansion
+section
 
 noncomputable section
 open Matrix
@@ -152,13 +153,13 @@ theorem slaterDeterminant_linear_dependent_orbitals {n : ℕ} {psi : Fin n → F
 
 end
 
-end Chemlib.QuantumChemistry.DeterminantExpansion
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.DeterminantExpansion
+section
 
 variable {n : ℕ}
 
@@ -181,5 +182,9 @@ def determinantEnergy (ψ : Fin n → Fin n → ℝ) (e : Quantity Energy) : Qua
 theorem determinantEnergy_duplicate {ψ : Fin n → Fin n → ℝ} {i j : Fin n}
     (hij : i ≠ j) (h : ψ i = ψ j) (e : Quantity Energy) : determinantEnergy ψ e = 0 := by
   simp [determinantEnergy, slaterDeterminant_duplicate_orbitals hij h]
+
+end
+
+end
 
 end Chemlib.QuantumChemistry.DeterminantExpansion

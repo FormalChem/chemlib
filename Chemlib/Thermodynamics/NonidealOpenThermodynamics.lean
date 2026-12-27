@@ -4,13 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.ChemicalSystemInstances
+public import Chemlib.Foundations.ChemicalSystemModels
 public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.PhaseCoexistence
 public import Chemlib.Thermodynamics.ThermodynamicManifold
 public import Chemlib.Thermodynamics.GibbsHelmholtz
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 
 public import Chemlib.Thermodynamics.DeDonderAffinity
@@ -22,7 +22,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Free energy of an open nonideal solution
 
-## Physical scope
+## Physical Scope
 
 Amounts remain in the positive orthant at fixed temperature and pressure. The reservoir
 potentials and log rate ratios use dimensionless units. Local detailed balance is an explicit
@@ -63,7 +63,7 @@ theorem reducedPotential_eq_activity {γ : Amounts k → Fin k → ℝ} {x : Amo
   rw [NonidealSolution.chemicalPotential_eq_ideal_add_excess μ₀ hfit]
   rfl
 
-variable (hk : 0 < k) (M : ActivityCoefficients.ModelAssumptions G (posOrthant k) (R * T))
+variable (hk : 0 < k) (M : ActivityCoefficients.ExcessGibbsDomain G (posOrthant k) (R * T))
 
 include hk in
 private theorem idealEnergy_spec (R T : ℝ) (μ₀ : Amounts k) :
@@ -206,11 +206,7 @@ theorem electricalStorage_hasDerivAt (θ : ThermalState) (f : FaradayConstant) (
 
 end
 
-end Chemlib.Thermodynamics.NonidealOpenThermodynamics
-
 noncomputable section
-
-namespace Chemlib.Thermodynamics.NonidealOpenThermodynamics
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ChemicalMixture DeDonderAffinity
@@ -251,7 +247,12 @@ theorem exchange_downhill {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M
   rw [reducedExchangeEnergy, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
   rfl
 
+end
+
 end Chemlib.Thermodynamics.NonidealOpenThermodynamics
+
+noncomputable section
+
 
 end
 
@@ -397,7 +398,7 @@ theorem enthalpy_work [ThermodynamicPhase M S]
     (p : M) :
     (⟨molarEnthalpy p⟩ : Quantity MolarEnergy) =
       (⟨molarInternalEnergy p⟩ : Quantity MolarEnergy) +
-        EquationOfStateQuantity.ThermoUnits.molarWork (pressureQuantity p)
+        EquationOfStateClass.ThermoUnits.molarWork (pressureQuantity p)
           (molarVolumeQuantity p) :=
   Quantity.ext (enthalpy_eq p)
 

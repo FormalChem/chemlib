@@ -1,12 +1,7 @@
-/-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
--/
 module
 
 public import Chemlib.Foundations.ChemicalSystemClass
-public import Chemlib.Foundations.ChemicalSystemInstances
+public import Chemlib.Foundations.ChemicalSystemModels
 public import Chemlib.Foundations.CourantFischer
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.DirectedMatrixTree
@@ -23,9 +18,3 @@ public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Units
-
-/-!
-# Foundations barrel module
-
-Foundational definitions and interfaces.
--/

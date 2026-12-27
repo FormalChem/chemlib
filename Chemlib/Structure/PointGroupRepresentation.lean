@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.PointGroupOperations
 public import Chemlib.ComputationalChemistry.Equivariance
 public import Mathlib.RepresentationTheory.Basic
@@ -15,7 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Cartesian representations of molecular point groups
 
-## Physical scope
+## Physical Scope
 
 The real action describes polar vectors, including forces. Its complexification acts
 on complex amplitudes. Both actions exist for arbitrary subgroups of O(3). Finite

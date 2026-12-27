@@ -33,7 +33,7 @@ the barrier (`ΔG‡_X < ΔG‡_H`) and a negative product raises it. The model 
 in one solvent: meta/para additivity holds only to first order, and steric and through-space
 effects are excluded.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive constants.
   `kh` is the strictly positive reference rate or equilibrium constant (carrying the units of

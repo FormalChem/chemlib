@@ -16,7 +16,7 @@ public import Chemlib.Electrochemistry.LiquidJunction
 public import Chemlib.Electrochemistry.DimensionalElectrochemistry
 public import Chemlib.Electrochemistry.TafelIdentifiability.Main
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.SimpSets
@@ -34,7 +34,7 @@ cell. A virtual reversible reaction at open circuit gives molar quantities;
 actual heat flow also depends on the reaction rate. For insertion the host
 energy is measured relative to the reference electrode chemical potential.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Absolute temperature `T` (K) and the Faraday constant `F`
   (C·mol⁻¹) are positive. The model uses molar enthalpy, entropy and reversible cell potential
@@ -243,7 +243,7 @@ theorem downhill_voltage_pos {M S : Type*} [Fintype S] [ChemicalMixture M S]
 open TafelIdentifiability DimensionalElectrochemistry Chemlib.Foundations.Units
 
 /-- At the cell temperature, the two nominal slopes coincide and exceed RT ln(10)/F. -/
-theorem dual_thermal_reading (m : TafelIdentifiability.ModelAssumptions)
+theorem dual_thermal_reading (m : TafelIdentifiability.TafelIdentifiabilityModel)
     (t : Quantity (base .temperature)) (ht : 0 < t.value) :
     let v := Real.log 10 • thermalVoltage t
     (benchmarkSlope m .volmerRDSLow v).value = (benchmarkSlope m .heyrovskySat v).value ∧
@@ -252,7 +252,7 @@ theorem dual_thermal_reading (m : TafelIdentifiability.ModelAssumptions)
     (DimensionalElectrochemistry.thermalVoltage_pos t ht))
 
 /-- A spatially uniform electrolyte introduces no junction correction to the cell voltage. -/
-theorem uniform_cell_positive {ι : Type*} [Fintype ι] (m : LiquidJunction.ModelAssumptions ι)
+theorem uniform_cell_positive {ι : Type*} [Fintype ι] (m : LiquidJunction.LiquidJunctionSystem ι)
     (c : ι → ℝ) (a b : ℝ) (A : Quantity MolarEnergy) (q : Quantity MolarCharge)
     (hA : 0 < A.value) (hq : 0 < q.value) :
     0 < (BatteryThermodynamics.cellVoltage A q).value +
@@ -305,7 +305,8 @@ open Chemlib.Foundations Chemlib.Thermodynamics BatteryThermodynamics
 open LiquidJunction NernstQuantityBridge RotatingDisk TafelKinetics
 
 /-- Interchanging the junction endpoints cancels its contribution to the mean reading. -/
-theorem junctionMean {ι : Type*} [Fintype ι] [Nonempty ι] (m : LiquidJunction.ModelAssumptions ι)
+theorem junctionMean {ι : Type*} [Fintype ι] [Nonempty ι]
+    (m : LiquidJunction.LiquidJunctionSystem ι)
     (s : NernstState) {a b : ι → ℝ} (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     ((s.nernstPotentialQ.value + henderson m a b) +
       (s.nernstPotentialQ.value + henderson m b a)) / 2 =
@@ -346,7 +347,7 @@ theorem relativeVoltage_pos {M S : Type*} [Fintype S] [ChemicalMixture M S]
 open TafelIdentifiability
 
 /-- Two distinguishable regimes predict the same positive voltage shift per decade. -/
-theorem ambiguousSlope (m : TafelIdentifiability.ModelAssumptions) {f : ℝ} (hf : 0 < f) :
+theorem ambiguousSlope (m : TafelIdentifiability.TafelIdentifiabilityModel) {f : ℝ} (hf : 0 < f) :
     let o := benchmarkObservables m
     o .volmerRDSLow ≠ o .heyrovskySat ∧
     tafelSlope (o .volmerRDSLow).nominalAlpha f = tafelSlope (o .heyrovskySat).nominalAlpha f ∧

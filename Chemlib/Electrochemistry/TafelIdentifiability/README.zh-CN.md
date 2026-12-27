@@ -333,7 +333,7 @@ scripts/verify_axioms.sh --profile standard_only \
   Chemlib.Electrochemistry.TafelIdentifiability.forty_mV_degeneracy_resolution \
   Chemlib.Electrochemistry.TafelIdentifiability.one_twenty_mV_degeneracy_resolution \
   Chemlib.Electrochemistry.TafelIdentifiability.tafel_evidence_summary \
-  Chemlib.Electrochemistry.TafelIdentifiability.modelAssumptions_bridge \
+  Chemlib.Electrochemistry.TafelIdentifiability.tafelIdentifiabilityModel_bridge \
   Chemlib.Electrochemistry.TafelIdentifiability.benchmarkObservables_grounded \
   Chemlib.Electrochemistry.TafelIdentifiability.benchmark_five_observable_separation \
   Chemlib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable

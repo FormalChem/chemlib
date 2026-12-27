@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -16,7 +16,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Absolute hardness and charge transfer
 
-## Physical scope
+## Physical Scope
 
 The Parr-Pearson quadratic is local in the electron-number increment at fixed
 nuclei. Unit steps define the ionization energy and electron affinity in this

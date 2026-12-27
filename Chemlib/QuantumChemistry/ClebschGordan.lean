@@ -16,7 +16,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Clebsch–Gordan series and addition of angular momenta
 
-## Physical scope
+## Physical Scope
 
 We double each spin label to keep the index arithmetic integral. Within a multiplet,
 index zero labels the highest weight and each successive index lowers the projection by one.

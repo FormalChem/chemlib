@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
@@ -16,9 +16,9 @@ public import Chemlib.Electrochemistry.TafelIdentifiability.MultistepModel
 /-!
 # Bounds on observable Tafel slopes and reaction orders
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; each statement quantifies over model
+- **Premise structure**: No `physical scope` structure; each statement quantifies over model
   parameters (`VHParams`, `ECParams`, `VTParams`, `FrumkinParams` and multistep data) together
   with a declared tolerance or back-reaction budget.
 - **Physical idealizations**: A measured slope falsifies a model class only through an upper bound

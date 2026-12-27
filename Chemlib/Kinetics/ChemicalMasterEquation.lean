@@ -11,9 +11,9 @@ set_option linter.style.longFileDefValue 800
 
 @[expose] public section
 
-noncomputable section
-
 namespace Chemlib.Kinetics.ReactionNetwork
+
+noncomputable section
 
 variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
   [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)
@@ -190,13 +190,11 @@ theorem stationary_probability {V : ℝ} (hV : 0 < V) (hb : N.IsComplexBalanced 
   rw [N.poisson_stationary hV hb n]
   exact hasDerivAt_const t _
 
-end Chemlib.Kinetics.ReactionNetwork
 
 end
 
 noncomputable section
 
-namespace Chemlib.Kinetics.ReactionNetwork
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Kinetics.ReactionNetworkSystem
@@ -240,9 +238,9 @@ def firingExposure
   rw [firingExposure_value, (toNetwork m).propensity_blocked _ _ _ _ h]
   exact zero_mul _
 
-end Chemlib.Kinetics.ReactionNetwork
-
 end
+
+end Chemlib.Kinetics.ReactionNetwork
 
 set_option linter.hashCommand false in
 #lint only docBlame

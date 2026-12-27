@@ -26,7 +26,7 @@ of the rocksalt bulk modulus is 18 * s^4 in Gaussian units and
 cohesiveEnergy gives the molar potential energy relative to separated ions.
 Its value is negative for the bound lattice at equilibrium.
 
-## Physical scope
+## Physical Scope
 
 At fixed lattice geometry, point charges interact through a Madelung attraction and a single
 inverse-power repulsion. The equilibrium results assume a repulsive exponent greater than one.

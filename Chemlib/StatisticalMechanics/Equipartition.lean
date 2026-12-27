@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.StatisticalMechanics.CanonicalInterface
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -29,7 +29,7 @@ contributes half the thermal energy scale to the canonical mean. Summing these
 contributions gives the heat capacities of a monatomic ideal gas, a harmonic
 oscillator, and a classical harmonic crystal. Quantum freeze-out is outside this model.
 
-## Physical scope
+## Physical Scope
 
 Each independent classical degree of freedom has a positive quadratic energy coefficient.
 The canonical average integrates over the real line at positive absolute temperature.
@@ -182,9 +182,7 @@ theorem modeEnergy_eq (k : BoltzmannConstant) (t : PositiveTemperature) {c : ℝ
   equipartition_per_degree k.kB_pos t.T_pos hc
 
 end
-end Chemlib.StatisticalMechanics.Equipartition
 
-namespace Chemlib.StatisticalMechanics.Equipartition
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -208,11 +206,9 @@ open Chemlib.Foundations.Premises
   unfold molecularThermalEnergyQuantity
   chemlib_units
 
-end Chemlib.StatisticalMechanics.Equipartition
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.Equipartition
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
@@ -268,6 +264,6 @@ def QuadraticMode.capacity (m : QuadraticMode) (t : Quantity (base .temperature)
   change Real.log (gaussZ (m.c / m.ε.value)) + m.ε.value⁻¹ * (m.ε.value / 2) = _
   rw [← mul_div_assoc, inv_mul_cancel₀ m.ε_pos.ne']
 
-end Chemlib.StatisticalMechanics.Equipartition
-
 end
+
+end Chemlib.StatisticalMechanics.Equipartition

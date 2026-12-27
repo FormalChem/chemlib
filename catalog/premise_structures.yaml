@@ -6,27 +6,44 @@ suffixes:
 - Regularity
 extra_structures:
 - ActivityKinetics
+- AutocatalysisModel
 - BoundedSpeedDescent
+- BrownianLangevinSystem
+- BrusselatorParameters
+- BubbleDewSystem
 - Cartesian
 - ChartAt
+- ClausiusCycleModel
 - CocurrentBalance
 - CoexistenceAt
 - ControlChartModel
 - Corresponds
+- CoulsonModel
 - CountercurrentBalance
+- CoupledClusterModel
+- CyclicProcessLaw
+- DebyeCrystal
 - ECParams
 - EffectiveTwoStatePreEquilibrium
+- EinsteinCoefficientSystem
+- EinsteinSolidModel
 - EnergyJet
 - EnzymeThermalModel
 - Equilibrium
 - EquilibriumReservoirs
+- ExcessGibbsDomain
 - ExtensiveOn
+- FloryExponentModel
 - FlowModel
 - ForwardSpatialGap
 - FreeEnergyPotential
+- FreelyJointedChainModel
 - FrontierOrbitalModel
 - FrumkinParams
+- GaussianChainModel
+- GaussianOrbital
 - GibbsAt
+- HartreeFockSystem
 - HelmholtzAt
 - HenryEquilibriumModel
 - IdealVapourAt
@@ -45,19 +62,42 @@ extra_structures:
 - IsSphereReactionDiffusion
 - IsSteadyCSTRBalance
 - IsSteadyPFRProfile
+- IsingChainModel
+- IsotopeStabilityModel
 - KineticAssayModel
+- KoopmansSystem
 - LabeledMolecularGraph
 - LadderBasis
+- LangmuirParameters
+- LiquidJunctionSystem
 - LocalDetailedBalance
+- MicrocanonicalEnsembleModel
+- NernstEquationData
+- NernstPlanckSystem
+- NonIdealHenryState
+- OsmoticVirialModel
+- PerturbationModel
 - PositiveKinetics
 - ProofreadingModel
+- RRKMRateModel
+- RadiativeForcingModel
 - RedoxCatalysisModel
+- ReversibleFirstOrderModel
+- ReversibleMarkovChain
+- RouseDynamicsModel
 - Sector
+- SensitivityControlModel
 - SerialChain
+- SolventExtractionDomain
+- SommerfeldGasData
 - SpatialGap
 - SteadyExterior
+- SteadyPathwayProfile
+- SteadySlabProfile
+- StokesEinsteinModel
 - SummableEnsemble
 - Symmetry
+- TafelIdentifiabilityModel
 - ThreeStateCompetitivePreEquilibrium
 - ThreeStateMultistepQEParams
 - TransitionStateModel
@@ -66,15 +106,20 @@ extra_structures:
 - UnitScale
 - VHParams
 - VTParams
+- VanDerWaalsParameters
+- VibrationalModeSystem
+- WadeMingosClusterModel
+- WulffSurfaceEnergy
+- WymanLinkageSystem
 preferred_witnesses:
+  Chemlib.QuantumChemistry.BrillouinTheorem.HartreeFockSystem: nontrivial_hf_witness
   Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble: isGrandEnsemble_witness
+  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.VibrationalModeSystem: diatomic_vibrational_witness
+  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions: diatomic_vibrational_witness
   Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium: isEuclideanInvariantEquilibrium_witness
-  Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions: nontrivial_hf_modelAssumptions_witness
-  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.ModelAssumptions: diatomic_modelAssumptions_witness
-  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions: diatomic_modelAssumptions_witness
   Chemlib.ChemicalEngineering.HeatExchangerLMTD.CountercurrentBalance: countercurrentBalance_witness
   Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance: cocurrentBalance_witness
   Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.Sector: groundRotor_witness
   Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.EnergyJet: groundRotor_witness
   Chemlib.Foundations.UnitSystems.UnitScale: unitScale_nonempty
-  Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble: summableEnsemble_nonempty
+  Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble: summableEnsemble_nonempty

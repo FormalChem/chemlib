@@ -1,5 +1,65 @@
 # Changelog
 
+## [0.33.0] - 2026-12-27
+
+### Zero-Baggage Semantic Cleanup
+
+This release removes the `ModelAssumptions`/`NonIdealModelAssumptions` naming layer,
+flat compatibility modules, and repeated namespace reopens across `Chemlib/`, enforcing
+the resulting invariants as hard CI gates while preserving every public theorem and
+audited declaration.
+
+- **Zero `ModelAssumptions` / `NonIdealModelAssumptions`:**
+  - Eliminated every `ModelAssumptions` and `NonIdealModelAssumptions` declaration from
+    the Lean kernel type index, source tree, and active catalog: **46 + 1** premise
+    structures renamed to domain-semantic names; **3** pure-`Prop` wrappers or
+    abbreviations (including `MatchingPolynomial.ModelAssumptions`) inlined or removed
+    with zero weakening of any statement.
+  - Standardized the `## Physical Scope` docstring heading across all **121** premise
+    structures (including the shared `Chemlib.Foundations.Premises` module).
+- **Module consolidation and relocation:**
+  - Flat `*Core.lean` modules: **12 → 0** (split cores consolidated under
+    `<Module>/Basic.lean`).
+  - Flat `*Quantity.lean` modules: **8 → 0**; `CORE-THERMO-06`
+    (`Chemlib/Thermodynamics/EquationOfStateQuantity.lean`) merged into `CORE-THERMO-03`
+    with **10/10** declarations mapped to `Chemlib.Thermodynamics.EquationOfStateClass`.
+  - Flat `*Instances.lean` modules: **1 → 0** (`ChemicalSystemInstances` renamed to
+    `ChemicalSystemModels`).
+  - **8** pure-unit-formula `Dimensional<Domain>.lean` modules relocated to
+    `<Domain>/Units.lean`; the **6** whitelisted genuine dimensional-analysis modules
+    (`Foundations.DimensionalChemistry`, `Bridges.DimensionalLaws`,
+    `ChemicalEngineering.DimensionalTransport`,
+    `Electrochemistry.DimensionalElectrochemistry`, `Kinetics.DimensionalKinetics`,
+    `SpectroscopyAndPhotochemistry.DimensionalSpectroscopy`) are retained.
+  - Same-file repeated top-level `namespace` reopens: **139 → 0**.
+  - Entry IDs renamed to match modules: `M6-W2-StoichCore` → `M6-W2-Stoich`,
+    `M6-W4-ElectronicStructureCore` → `M6-W4-ElectronicStructure`, and
+    `M6-W4-MolecularCore` → `M6-W4-Molecular`; each retired entry ID receives a
+    `retired_entry` audit record with a complete `declaration_map`.
+- **Net deletion across `Chemlib/`:** **455 → 454** Lean files (**Δ −1** vs `v0.32.0`,
+  **Δ −18** vs `v0.31.0`), **140,495 → 140,193** non-empty lines (**Δ −302** vs
+  `v0.32.0`, **Δ −1,843** vs `v0.31.0`).
+- **Hard zero-baggage gates and CI:**
+  - All **10** hard zero-baggage gates **G1–G10** are enforced in
+    `scripts/architecture_metrics.py --check-v033`: kernel type-index token scan (G1),
+    source and active-catalog token scan (G2), forbidden `*Core` (G4), `*Quantity` (G5),
+    and `*Instances` (G6) modules, dimensional-module whitelist (G7), same-file
+    namespace reopens (G8), pinned `v0.32.0` file and non-empty LOC baseline delta (G9),
+    and preserved `v0.32.0` architecture invariants with line-length and 800-line module
+    limits (G10).
+  - `scripts/self_test_ci.py` exercises the gates with deterministic negative
+    fault-injection fixtures.
+- **Audit and catalog state:** **419** active proved entries (**9,114** registered
+  theorems, **121** witnessed premise structures, **22,825** indexed type declarations),
+  re-audited dual-blind at `f219ef3f6edf4d14861e6d558389d3a153829fdd` by
+  `claude_sonnet_5_5` and `minimax_m4`: **212** `verified_faithful` / **207**
+  `verified_with_caveats` / **0** `needs_revision` / **0** `stale`, covering **9,126**
+  audited declarations (**9,114** catalog theorems plus **12** shared
+  `Chemlib.Foundations.Premises` declarations). **4** newly retired entries (**13**
+  total) complete **47/47** declaration mappings with zero removed declarations; stale
+  API references and source locators are synchronized between `docs/SEMANTIC_AUDIT.md`
+  and `catalog/semantic_metadata.yaml`.
+
 ## [0.32.0] - 2026-12-27
 
 ### Breaking Changes & Architectural Cleanup (Goal 1)

@@ -25,7 +25,7 @@ Using the latter with `artanh` gives only half the prescribed wall potential.
 Reference: D. C. Grahame, The electrical double layer and the theory of
 electrocapillarity, Chem. Rev. 41 (1947), 441–501.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Planar diffuse double layer of a symmetric binary electrolyte
   with valences `±z`, bulk molar concentration `c` and absolute permittivity `ε`; point

@@ -13,7 +13,7 @@ Models can extend these records without assuming numerical values or physical la
 The concrete, dimensioned constants have type `Quantity` in `Chemlib.Foundations.Units`.
 This module introduces no physical axioms, typeclasses, or `@[simp]` lemmas.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `PositiveTemperature` (2 local fields — `T`, `T_pos`; no parent).
   `GasConstant` (2 local fields — `R`, `R_pos`; no parent). `BoltzmannConstant` (2 local fields —

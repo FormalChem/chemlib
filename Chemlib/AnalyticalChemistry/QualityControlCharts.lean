@@ -15,7 +15,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Statistical control charts for analytical measurements
 
-## Physical scope
+## Physical Scope
 
 Replicate measurements within a subgroup are independent Gaussians with a known target
 and variance. Chart points used in a runs rule are also independent. A run refers to a
@@ -26,7 +26,7 @@ The three-sigma false-alarm probability is rounded to four decimal places. The n
 enclosure below uses rational bounds on the integral of the standard Gaussian density.
 The CUSUM is the signed sum about the target. A signal alone cannot identify its cause.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Size**: The subgroup is nonempty.
 - **Target**: Replicates share the in-control mean.

@@ -14,7 +14,7 @@ public import Chemlib.Kinetics.ReversibleInterface
 /-!
 # Ideal-solution pathway thermodynamics
 
-## Physical scope
+## Physical Scope
 
 Stoichiometric columns give products minus reactants, and the driving force is
 minus the Gibbs energy change. For the strict feasibility theorem, index only

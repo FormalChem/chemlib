@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.Operators.Unbounded
@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Strongly continuous quantum dynamics
 
-## Physical scope
+## Physical Scope
 
 In units with ℏ = 1 the Hamiltonian generates velocities through multiplication by -i.
 An invariant dense domain is specified explicitly. This does not assert Stone's existence
@@ -29,6 +29,7 @@ is obtained by integrating the continuous velocity in ℓ².
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace
 open Filter
@@ -238,13 +239,13 @@ theorem oscillator_level_evolution (n : ℕ) :
 
 end Diagonal
 
-end Chemlib.QuantumChemistry.Operators
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
 open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
 
@@ -277,4 +278,9 @@ theorem systemPhase (h : D.ham = op q) (e : Quantity Energy)
   rw [← transitionEnergy_add q x y z]
   chemlib_units
 
+end
+end
+
 end Chemlib.QuantumChemistry.Operators
+
+end

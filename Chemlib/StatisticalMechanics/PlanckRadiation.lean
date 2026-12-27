@@ -17,7 +17,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Photon gas, Planck spectrum and the Stefan-Boltzmann law
 
-## Physical scope
+## Physical Scope
 
 A cavity mode of frequency `ν` has excitation energies `n h ν`, with the ground
 state energy subtracted and photon chemical potential zero. The two transverse
@@ -407,11 +407,9 @@ theorem wienFrequency_max (p : PlanckConstant) (k : BoltzmannConstant) (t : Posi
 
 end
 
-end Chemlib.StatisticalMechanics.PlanckRadiation
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.PlanckRadiation
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
@@ -453,6 +451,6 @@ instance : CanonicalEnsemble PhotonMode where
   change m.h * m.ν * occupation m.β m.h m.ν = _
   rw [occupation_eq m.β_pos m.h_pos m.ν_pos, mul_one_div]
 
-end Chemlib.StatisticalMechanics.PlanckRadiation
-
 end
+
+end Chemlib.StatisticalMechanics.PlanckRadiation

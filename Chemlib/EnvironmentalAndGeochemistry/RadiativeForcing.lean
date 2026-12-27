@@ -27,9 +27,9 @@ the exponential wing, with breakdown possible at high concentrations.
 Myhre et al., Geophys. Res. Lett. 25 (1998), 2715-2718,
 doi:10.1029/98GL01908, supply the empirical CO2 coefficient in W/m^2.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (6 local fields — `decay`, `decay_pos`, `contrast`,
+- **Premise structure**: `RadiativeForcingModel` (6 local fields — `decay`, `decay_pos`, `contrast`,
   `contrast_pos`, `edge`, `unitDepth`; no parent).
 - **Physical idealizations**: A sharp unit-depth edge separates an opaque core from exponentially
   decaying wings.
@@ -73,7 +73,7 @@ theorem existsUnique_unitDepth {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
 
 /-- Fixed spectral decay rate, flux contrast per unit spectral width and
 the optical-depth condition that locates the moving edge. -/
-structure ModelAssumptions where
+structure RadiativeForcingModel where
   /-- Decay coefficient of the band wing. -/
   decay : ℝ
   decay_pos : 0 < decay
@@ -84,7 +84,7 @@ structure ModelAssumptions where
   edge : ℝ → ℝ
   unitDepth : ∀ c, 0 < c → opticalDepth decay c (edge c) = 1
 
-variable (M : ModelAssumptions)
+variable (M : RadiativeForcingModel)
 
 /-- The change in net flux is the outgoing flux lost over the swept strip. -/
 def forcing (b c : ℝ) : ℝ := ∫ _ in M.edge b..M.edge c, M.contrast
@@ -182,7 +182,7 @@ theorem co2_doubling_bounds {b : ℝ} (hb : 0 < b)
 
 /-- The optical edge and positive flux contrast imply the forcing law,
 diminishing marginal forcing, and the doubling law for this atmosphere. -/
-theorem modelAssumptions_bridge {b : ℝ} (hb : 0 < b) :
+theorem radiativeForcingModel_bridge {b : ℝ} (hb : 0 < b) :
     (∀ c, 0 < c → forcing M b c = (M.contrast / M.decay) * Real.log (c / b)) ∧
     StrictAntiOn (deriv (forcing M b)) (Set.Ioi 0) ∧
     forcing M b (2 * b) = (M.contrast / M.decay) * Real.log 2 :=
@@ -192,7 +192,7 @@ theorem modelAssumptions_bridge {b : ℝ} (hb : 0 < b) :
 end
 
 /-- A logarithmic response realizes unit contrast and decay. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem radiativeForcingModel_nonempty : Nonempty RadiativeForcingModel := by
   refine ⟨⟨1, zero_lt_one, 1, zero_lt_one, Real.log, ?_⟩⟩
   intro c hc
   simp [opticalDepth, Real.exp_neg, Real.exp_log hc, hc.ne']
@@ -236,7 +236,7 @@ noncomputable def forcingFlux
   simp only [forcingFlux, toUnits_cast, toUnits_div]
 
 /-- The logarithmic forcing law is independent of the concentration unit. -/
-theorem forcing_in_units (model : ModelAssumptions) (u : UnitScale)
+theorem forcing_in_units (model : RadiativeForcingModel) (u : UnitScale)
     (b c : Quantity Concentration) (hb : 0 < b.value) (hc : 0 < c.value) :
     forcing model (toUnits u b) (toUnits u c) = forcing model b.value c.value := by
   rw [forcing_log_ratio model (toUnits_pos u hb) (toUnits_pos u hc),

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Chemlib.QuantumChemistry.SlaterDeterminant
@@ -22,9 +22,9 @@ energy on a normalized orbital rotation.
 
 Reference: Szabo and Ostlund, *Modern Quantum Chemistry* (1996), Ch. 3.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (7 local fields — `H`, `symmetric`, `h`, `g`, `rule`,
+- **Premise structure**: `HartreeFockSystem` (7 local fields — `H`, `symmetric`, `h`, `g`, `rule`,
   `hermitian`, `stationary`; no parent).
 - **Physical idealizations**: Real orthonormal spin orbitals generate antisymmetric states with a
   symmetric bilinear Hamiltonian and the single-substitution rule. Only the reference–single
@@ -40,6 +40,7 @@ Reference: Szabo and Ostlund, *Modern Quantum Chemistry* (1996), Ch. 3.
 -/
 @[expose] public section
 namespace Chemlib.QuantumChemistry.BrillouinTheorem
+section
 noncomputable section
 
 open SlaterDeterminant exteriorPower
@@ -124,7 +125,7 @@ def fock (h : Matrix (Orb n m) (Orb n m) ℝ)
 
 /-- The integrals use the antisymmetrized convention for g. The single-substitution
 rule and real Fock symmetry specify the relation to the many-electron Hamiltonian. -/
-structure ModelAssumptions (n m : ℕ) where
+structure HartreeFockSystem (n m : ℕ) where
   /-- Many-electron Hamiltonian form. -/
   H : Hamiltonian n m
   symmetric : ∀ x y, H x y = H y x
@@ -136,7 +137,7 @@ structure ModelAssumptions (n m : ℕ) where
   hermitian : Matrix.IsHermitian (fock h g)
   stationary : ∀ a r, HasDerivAt (energy H a r) 0 0
 
-variable (M : ModelAssumptions n m)
+variable (M : HartreeFockSystem n m)
 
 theorem brillouin (a : Fin n) (r : Fin m) : M.H (reference n m) (single a r) = 0 :=
   (stationary_iff_coupling_zero M.H M.symmetric a r).mp (M.stationary a r)
@@ -221,8 +222,8 @@ private def occupiedMinor (p q : Orb 2 2) : ℝ :=
 
 /-- One-electron levels −1 and 1 with unit repulsion on the occupied pair.
 The reference energy is −1, the singles have energy zero and the virtual pair has energy 2. -/
-theorem nontrivial_hf_modelAssumptions_witness :
-    ∃ M : ModelAssumptions 2 2, M.h ≠ 0 ∧
+theorem nontrivial_hf_witness :
+    ∃ M : HartreeFockSystem 2 2, M.h ≠ 0 ∧
       M.g (.inl 0) (.inl 1) (.inl 0) (.inl 1) = 1 ∧
       (∀ p q u v, M.g p q u v = -M.g q p u v ∧ M.g p q u v = -M.g p q v u ∧
         M.g p q u v = M.g u v p q) ∧
@@ -259,7 +260,7 @@ theorem nontrivial_hf_modelAssumptions_witness :
     · fin_cases i <;> fin_cases j <;>
         norm_num [fock, h, g, ε, Matrix.diagonal, Fin.sum_univ_two, occupiedMinor]
     all_goals simp [fock, h, g, ε, Matrix.diagonal, occupiedMinor]
-  let W : ModelAssumptions 2 2 := {
+  let W : HartreeFockSystem 2 2 := {
     H := H
     symmetric := sym
     h := h
@@ -288,7 +289,7 @@ theorem nontrivial_hf_modelAssumptions_witness :
 /-- One occupied and one virtual spin orbital. The one-electron Hamiltonian has levels
 −1 and 1. The antisymmetrized interaction shifts only the virtual Fock level, to 2. -/
 theorem twoOrbital_fock_witness :
-    ∃ M : ModelAssumptions 1 1, M.H ≠ 0 ∧ M.h ≠ 0 ∧
+    ∃ M : HartreeFockSystem 1 1, M.H ≠ 0 ∧ M.h ≠ 0 ∧
       M.g (.inl 0) (.inr 0) (.inl 0) (.inr 0) = 1 ∧
       M.H (reference 1 1) (reference 1 1) = -1 ∧
       fock M.h M.g = Matrix.diagonal (Sum.elim (fun _ => -1) (fun _ => 2)) ∧
@@ -313,7 +314,7 @@ theorem twoOrbital_fock_witness :
   have hf : fock h g = Matrix.diagonal (Sum.elim (fun _ => -1) (fun _ => 2)) := by
     ext (i | i) (a | a) <;> fin_cases i <;> fin_cases a <;>
       simp only [fock, Fin.sum_univ_one] <;> norm_num [h, g, Matrix.diagonal]
-  let W : ModelAssumptions 1 1 := ⟨H, sym, h, g, fun i a => by rw [hs, hf]; simp,
+  let W : HartreeFockSystem 1 1 := ⟨H, sym, h, g, fun i a => by rw [hs, hf]; simp,
     by rw [hf]; exact Matrix.isHermitian_diagonal _,
     fun i a => (stationary_iff_coupling_zero H sym i a).mpr (hs i a)⟩
   refine ⟨W, ?_, ?_, by simp [W, g], href, hf, ?_⟩
@@ -326,7 +327,7 @@ theorem twoOrbital_fock_witness :
   · intro i a
     norm_num [W, hf]
 
-theorem model_nonempty (n m : ℕ) : Nonempty (BrillouinTheorem.ModelAssumptions n m) := by
+theorem model_nonempty (n m : ℕ) : Nonempty (BrillouinTheorem.HartreeFockSystem n m) := by
   refine ⟨⟨0, by simp, 0, fun _ _ _ _ => 0, by simp [coupling, fock],
     ?_, ?_⟩⟩
   · ext
@@ -336,23 +337,23 @@ theorem model_nonempty (n m : ℕ) : Nonempty (BrillouinTheorem.ModelAssumptions
 
 end
 
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1) :=
+theorem hartreeFockSystem_nonempty : Nonempty (HartreeFockSystem 1 1) :=
   model_nonempty 1 1
 
-end Chemlib.QuantumChemistry.BrillouinTheorem
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.BrillouinTheorem
+section
 
 open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
 
 variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
   [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
 
-variable {n m : ℕ} (M : ModelAssumptions n m) (a : Fin n) (r : Fin m)
+variable {n m : ℕ} (M : HartreeFockSystem n m) (a : Fin n) (r : Fin m)
 
 /-- Energy cost of the single substitution. -/
 def substitutionCost : Quantity Energy :=
@@ -372,5 +373,8 @@ def substitutionCost : Quantity Energy :=
       Real.sin t ^ 2 • substitutionCost M a r := by
   rw [Real.sin_neg]
   chemlib_units
+
+end
+end
 
 end Chemlib.QuantumChemistry.BrillouinTheorem

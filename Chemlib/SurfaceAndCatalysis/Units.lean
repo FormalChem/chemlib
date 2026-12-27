@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units
 public import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 public import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 public import Chemlib.SurfaceAndCatalysis.EyringTST
@@ -20,7 +20,7 @@ public import Chemlib.Foundations.UnitSystems
 /-!
 # Dimensional laws for surface catalysis
 
-## Physical scope
+## Physical Scope
 
 Turnover uses a molar rate and the amount of active sites. Langmuir exposure assumes a single gas.
 BET capacity is the amount covering the accessible area at a fixed molar footprint. The ideal gas
@@ -30,7 +30,7 @@ factor is still needed for flux.
 
 @[expose] public section
 
-namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+namespace Chemlib.SurfaceAndCatalysis.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -253,7 +253,7 @@ theorem turnover_window (k : Quantity Frequency) {a b x y : ℝ} (hk : 0 < k.val
   ⟨LangmuirHinshelwood.rate_pos hk ha hb hx hy,
     LangmuirHinshelwood.rate_lt_quarter hk ha hb hx.le hy⟩
 
-open ThermalDesorptionQuantity
+open ThermalDesorption
 
 /-- A positive temperature ramp preserves positive desorption at fixed loading. -/
 theorem ramp_desorption_pos (ν : Quantity Frequency) (E : Quantity MolarEnergy)
@@ -263,4 +263,4 @@ theorem ramp_desorption_pos (ν : Quantity Frequency) (E : Quantity MolarEnergy)
     0 < (polanyiWigner ν E R (ramp T β t) θ).value :=
   polanyiWigner_pos ν E R _ θ hν hR (ramp_pos T β t hT hβ ht) hθ
 
-end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+end Chemlib.SurfaceAndCatalysis.Units

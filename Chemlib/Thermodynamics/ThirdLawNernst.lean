@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Thermodynamics.LiebYngvason
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.HeatCapacityRelations
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -15,7 +15,7 @@ public import Mathlib.Topology.Order.LiminfLimsup
 /-!
 # Nernst's heat theorem and reversible cooling
 
-## Physical scope
+## Physical Scope
 
 In equilibrium the entropy increment on a fixed-parameter branch is the integral
 of heat capacity divided by absolute temperature. Its integration constant is the
@@ -465,11 +465,6 @@ theorem debye_slope (a : ℝ) (t : Quantity (base .temperature)) (h : 0 < t.valu
   field_simp
 end ThermoUnits
 
-end Chemlib.Thermodynamics.ThirdLawNernst
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.ThirdLawNernst
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ThermodynamicPhase Filter LiebYngvason LiebYngvason.ScaledProduct
@@ -493,5 +488,8 @@ theorem phase_cp_limit {P S : Type*} [Fintype S] [ChemicalMixture P S] [Thermody
   capacity_limit_eq_zero hs (fun t _ => cp_nonneg (x t)) hc
 
 end Chemlib.Thermodynamics.ThirdLawNernst
+
+noncomputable section
+
 
 end

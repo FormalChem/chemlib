@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.Lagrange
 /-!
 # Serial radioactive decay and the Bateman solutions
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `SerialChain` (5 local fields — `lam`, `lam_pos`, `N`, `S`, `ode`; no
   parent).

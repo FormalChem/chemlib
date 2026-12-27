@@ -18,7 +18,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Rotating disk electrode and the Levich equation
 
-## Physical scope
+## Physical Scope
 
 The disk rotates steadily in laminar flow. In the concentration boundary layer the
 axial velocity follows the quadratic near-wall von Karman law. The single dilute
@@ -27,7 +27,7 @@ bulk concentration. Uniform accessibility neglects edge effects. The parameter
 `a` is supplied by the hydrodynamic model. Its nominal value is used only in the
 numerical corollaries. Radius is the length convention for all dimensionless groups.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Theorems state positivity of transport parameters where needed.
 - **Physical idealizations**: The disk absorbs solute uniformly in steady laminar flow.

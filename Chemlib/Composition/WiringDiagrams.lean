@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.CategoryTheory.Category.Cat
 public import Mathlib.CategoryTheory.Category.RelCat
 public import Mathlib.CategoryTheory.PathCategory.Basic
@@ -32,7 +32,7 @@ parallel branches. Port banks are finite throughout. The model assumes
 finite families of boxes, while the diagram operations allow arbitrary
 index types.
 
-## Physical scope
+## Physical Scope
 
 - **Premise structure**: `Interface` (2 local fields — `inputs`, `outputs`; no parent). `Branch`
   (3 local fields — `box`, `incoming`, `outgoing`; no parent). `Route` (5 local fields — `box`,

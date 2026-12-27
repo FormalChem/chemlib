@@ -5,14 +5,14 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Tactic.Linarith
 /-!
 # The first law for closed-system processes
 
-## Physical scope
+## Physical Scope
 
 Heat absorbed and work done by the system are integrated transfers along processes
 between equilibrium states. On a mutually accessible region, two processes can be
@@ -24,9 +24,9 @@ work form wherever the path transfers have the specified endpoint derivatives.
 Reference: H. B. Callen, Thermodynamics and an Introduction to Thermostatistics,
 2nd ed. (1985), Chapters 1-2.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions (P : ProcessData State) : Prop` (no parent; 4 local
+- **Premise structure**: `CyclicProcessLaw (P : ProcessData State) : Prop` (no parent; 4 local
   fields: mutual reachability `accessible : ∀ a b, Nonempty (P.Path a b)`, concatenation
   additivity of absorbed heat `heat_append` [`J`] and work done by the system `workBy_append`
   [`J`], and cyclic balance `cycle_balance : ∀ {a} (p : P.Path a a), P.heat p = P.workBy p`,
@@ -40,16 +40,16 @@ Reference: H. B. Callen, Thermodynamics and an Introduction to Thermostatistics,
   non-additive memory effects.
 - **Validity regime**: Completely constitutive-law-independent with no temperature, entropy,
   quasistaticity, or dimensionless cutoff; applies to any mutually accessible state space `State`
-  obeying the four axioms of `ModelAssumptions`, while `internalEnergy_hasFDerivAt` additionally
+  obeying the four axioms of `CyclicProcessLaw`, while `internalEnergy_hasFDerivAt` additionally
   applies at any coordinate point `x : Fin n → ℝ` where a path family `paths : ∀ y, D.Path x y`
   has Fréchet-differentiable heat and work transfers.
 - **Failure modes**: Violating `cycle_balance` breaks `cycle_heat_add_workOn`, `balance_return`,
   `balance_path_independent`, `internalEnergy_self`, `internalEnergy_difference`,
-  `adiabatic_cycle_work_zero`, and `modelAssumptions_bridge`; violating `heat_append` or
+  `adiabatic_cycle_work_zero`, and `cyclicProcessLaw_bridge`; violating `heat_append` or
   `workBy_append` breaks `balance_append`, `balance_return`, `balance_path_independent`, and
   `internalEnergy_difference`; violating `accessible` prevents defining `internalEnergy` globally
   and breaks `balance_path_independent`, `heat_difference_eq_work_difference`, and
-  `modelAssumptions_bridge`; and dropping `P.heat p = 0` or `hQ`/`hW` removes the hypotheses of
+  `cyclicProcessLaw_bridge`; and dropping `P.heat p = 0` or `hQ`/`hW` removes the hypotheses of
   the adiabatic-work theorems (`adiabatic_work_eq_energy_decrease`, `adiabatic_work_unique`,
   `adiabatic_cycle_work_zero`, `adiabatic_work_from_other_path`) and `internalEnergy_hasFDerivAt`,
   respectively.
@@ -58,10 +58,10 @@ Reference: H. B. Callen, Thermodynamics and an Introduction to Thermostatistics,
   `internalEnergy_change_reference`, `balance_zero_iff_energy_eq`,
   `internalEnergy_unique_up_to_constant`, `heat_difference_eq_work_difference`,
   `adiabatic_work_eq_energy_decrease`, `adiabatic_work_unique`, `adiabatic_work_from_other_path`,
-  or `modelAssumptions_bridge` requires finite-dimensional coordinates or differentiability
+  or `cyclicProcessLaw_bridge` requires finite-dimensional coordinates or differentiability
   (`internalEnergy_hasFDerivAt` introduces finite-dimensional coordinates `Fin n → ℝ` and Fréchet
   differentiability of heat and work, still without a reversibility hypothesis); moreover, while
-  bundled under `M : ModelAssumptions P`, `balance_append` uses only `heat_append` and
+  bundled under `M : CyclicProcessLaw P`, `balance_append` uses only `heat_append` and
   `workBy_append`, `cycle_heat_add_workOn` and `adiabatic_cycle_work_zero` use only
   `cycle_balance`, and `balance_return` does not use `accessible`.
 -/
@@ -82,7 +82,7 @@ structure ProcessData (State : Type*) where
 variable {State : Type*} (P : ProcessData State)
 
 /-- Connectedness, additivity of measured transfers, and the cyclic first law. -/
-structure ModelAssumptions : Prop where
+structure CyclicProcessLaw : Prop where
   /-- Any two states can be joined by a process. -/
   accessible : ∀ a b, Nonempty (P.Path a b)
   /-- Heat adds along successive processes. -/
@@ -101,7 +101,7 @@ noncomputable def energyChangeProcess : ProcessData ℝ where
   heat {a b} p := (b - a) + p
   workBy p := p
 
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions energyChangeProcess) := by
+theorem cyclicProcessLaw_nonempty : Nonempty (CyclicProcessLaw energyChangeProcess) := by
   refine ⟨⟨fun _ _ => ⟨(0 : ℝ)⟩, ?_, fun _ _ => rfl, ?_⟩⟩
   · intro a b c p q
     change ℝ at p q
@@ -120,7 +120,7 @@ noncomputable def balance (p : P.Path a b) : ℝ := P.heat p - P.workBy p
 /-- Signed work supplied by the surroundings. -/
 noncomputable def workOn (p : P.Path a b) : ℝ := -P.workBy p
 
-variable (M : ModelAssumptions P)
+variable (M : CyclicProcessLaw P)
 include M
 
 theorem balance_append (p : P.Path a b) (q : P.Path b c) :
@@ -202,7 +202,7 @@ omit M in
 /-- Endpoint derivatives of heat and work on a family of paths give the exact
 energy differential in equilibrium coordinates. -/
 theorem internalEnergy_hasFDerivAt {n : ℕ} (D : ProcessData (Fin n → ℝ))
-    (H : ModelAssumptions D) (ref x : Fin n → ℝ) (paths : ∀ y, D.Path x y)
+    (H : CyclicProcessLaw D) (ref x : Fin n → ℝ) (paths : ∀ y, D.Path x y)
     (dQ dW : (Fin n → ℝ) →L[ℝ] ℝ)
     (hQ : HasFDerivAt (fun y => D.heat (paths y)) dQ x)
     (hW : HasFDerivAt (fun y => D.workBy (paths y)) dW x) :
@@ -215,7 +215,7 @@ theorem internalEnergy_hasFDerivAt {n : ℕ} (D : ProcessData (Fin n → ℝ))
   exact (hQ.sub hW).add_const _
 
 /-- A reference value fixes a unique state function fitting every measured transfer. -/
-theorem modelAssumptions_bridge (ref : State) :
+theorem cyclicProcessLaw_bridge (ref : State) :
     ∃! U : State → ℝ, U ref = 0 ∧ ∀ {x y} (p : P.Path x y), U y - U x = balance P p := by
   refine ⟨internalEnergy P M ref, ⟨internalEnergy_self P M ref, fun p =>
     internalEnergy_difference P M ref p⟩, ?_⟩
@@ -261,15 +261,11 @@ theorem expansionWork_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.FirstLawCycle
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.FirstLawCycle
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ThermodynamicPhase
 
+omit P M in
 /-- Recover internal energy from the Helmholtz potential and the thermal contribution. -/
 @[chemlib_simp] theorem phase_internal {P S : Type*} [Fintype S] [ChemicalMixture P S]
     [ThermodynamicPhase P S] (p : P) :
@@ -277,10 +273,11 @@ open ThermodynamicPhase
       molarInternalEnergy p := by
   rw [gibbs_eq_helmholtz_add_pv, add_sub_cancel_right, helmholtz_eq, sub_add_cancel]
 
+omit P M in
 /-- For an adiabatic process between calibrated phase states, work is a Gibbs difference
 corrected for pressure work and thermal energy. -/
 theorem adiabatic_phase_work {P S : Type*} [Fintype S] [ChemicalMixture P S]
-    [ThermodynamicPhase P S] (D : ProcessData P) (M : ModelAssumptions D)
+    [ThermodynamicPhase P S] (D : ProcessData P) (M : CyclicProcessLaw D)
     (ref : P) {a b : P} (p : D.Path a b) (hq : D.heat p = 0)
     (h : ∀ x, internalEnergy D M ref x = molarInternalEnergy x - molarInternalEnergy ref) :
     D.workBy p =
@@ -290,5 +287,8 @@ theorem adiabatic_phase_work {P S : Type*} [Fintype S] [ChemicalMixture P S]
   ring
 
 end Chemlib.Thermodynamics.FirstLawCycle
+
+noncomputable section
+
 
 end

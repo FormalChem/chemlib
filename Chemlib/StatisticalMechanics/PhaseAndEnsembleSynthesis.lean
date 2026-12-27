@@ -14,7 +14,7 @@ public import Chemlib.StatisticalMechanics.FokkerPlanck
 public import Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 public import Chemlib.StatisticalMechanics.IsingPhaseTransition
 public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
-public import Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units
 public import Chemlib.StatisticalMechanics.TransferMatrix
 public import Chemlib.StatisticalMechanics.TwoLevelSystem
 public import Chemlib.Thermodynamics.PhaseClass

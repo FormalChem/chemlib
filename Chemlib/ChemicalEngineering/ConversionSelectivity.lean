@@ -7,7 +7,7 @@ module
 public import Chemlib.ChemicalEngineering.ConsecutiveReactions
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -23,7 +23,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Conversion, yield and fractional selectivity
 
-## Physical scope
+## Physical Scope
 
 Steady single-pass balances use reactant-equivalent molar flows. The three
 pools are unreacted feed, desired product and all other products. Only the
@@ -38,7 +38,7 @@ or catalyst deactivation.
 Reference: H. S. Fogler, Elements of Chemical Reaction Engineering, 5th ed.,
 Ch. 8, Multiple Reactions (2016).
 
-## ModelAssumptions
+## Physical Scope
 
 - **Feed**: Only reactant enters, with flows measured in feed equivalents.
 - **Operation**: The reactor runs at steady state without recycle.

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.StatisticalMechanics.CanonicalInterface
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -34,7 +34,7 @@ are measured above the ground state.
 
 Reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`), discrete shell
   energies `energy` and caloric function `caloric` (`J`), interpolated microstate count
@@ -48,21 +48,23 @@ Reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
   differentiable interpolation `count` of discrete shell cardinalities (`interpolates`,
   `count_deriv`, `growth`) and a differentiable local caloric inverse (`caloric_regular`,
   `caloric_inverse`), excluding non-equilibrium ensembles and negative-temperature (`slope < 0`)
-  regimes inside `ModelAssumptions`.
+  regimes inside `MicrocanonicalEnsembleModel`.
 - **Validity window**: No independent dimensionless thermodynamic-limit parameter (such as particle
-  number `N`) is formalized in `ModelAssumptions`; differentiability and positive temperature
+  number `N`) is formalized in `MicrocanonicalEnsembleModel`.
+  Differentiability and positive temperature
   hold at any level satisfying `occupied`, `growth`, `caloric_regular`, and `caloric_inverse` (as
   witnessed by the two-oscillator model `oscillator_temperature` for all `E ≥ 0`).
 - **Failure modes**: If `occupied` fails (`shells level = ∅`), `shell_probability_normalized` fails
   (the uniform shell probability is not normalized, though `boltzmann_entropy` still reduces
   vacuously to `0 = 0` under Lean's `Real.log 0 = 0` convention); if `growth : 0 < slope` or
-  `caloric_inverse` fails, `temperature_pos_of_count_growth` and `modelAssumptions_bridge` break.
+  `caloric_inverse` fails, `temperature_pos_of_count_growth` and
+  `microcanonicalEnsembleModel_bridge` break.
   Independently of `count` and `caloric`, all discrete shell theorems (`equal_a_priori`,
   `shell_probability_normalized`, `boltzmann_entropy`, `independent_probability_mul`,
   `independent_entropy_add`) still hold for any nonempty finite shells, and
   `temperature_eq_inv_entropy_deriv` holds whenever `U` and `S` are differentiable at `S E` and `E`
   respectively with `U ∘ S =ᶠ[𝓝 E] id`, regardless of the sign of `slope`.
-- **Prerequisite structure**: `ModelAssumptions` (15 local fields; `no parent`).
+- **Prerequisite structure**: `MicrocanonicalEnsembleModel` (15 local fields; `no parent`).
 -/
 @[expose] public section
 namespace Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -220,7 +222,7 @@ theorem oscillator_temperature {k E : ℝ} (hk : 0 < k) (hE : 0 ≤ E) :
   · exact inv_pos.mpr (mul_pos hk (div_pos one_pos hpos))
 
 /-- A family of discrete shells, its count interpolation, and a local caloric coordinate. -/
-structure ModelAssumptions where
+structure MicrocanonicalEnsembleModel where
   /-- Type of microscopic states. -/
   State : Type
   /-- Finite sets of states at each indexed level. -/
@@ -246,7 +248,7 @@ structure ModelAssumptions where
   caloric_inverse : caloric ∘ entropyProfile k count =ᶠ[𝓝 (energy level)] id
 
 /-- The two-oscillator shell at unit excitation has a smooth inverse caloric coordinate. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem microcanonicalEnsembleModel_nonempty : Nonempty MicrocanonicalEnsembleModel := by
   refine ⟨{
     State := ℕ × ℕ
     shells := oscillatorShell
@@ -269,7 +271,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
 
 /-- The chosen count interpolation matches the discrete entropy at the sampled energy
 and its positive slope gives positive caloric temperature. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem microcanonicalEnsembleModel_bridge (M : MicrocanonicalEnsembleModel) :
     shellEntropy M.k (M.shells M.level) = entropyProfile M.k M.count (M.energy M.level) ∧
     0 < temperature M.caloric (shellEntropy M.k (M.shells M.level)) := by
   have heq : shellEntropy M.k (M.shells M.level) = entropyProfile M.k M.count
@@ -283,7 +285,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 
 /-- For the specified interpolation the logarithmic slope is the physical inverse
 temperature at the occupied level, including the Boltzmann factor. -/
-theorem inverseTemperature_eq_inv_kT (M : ModelAssumptions) :
+theorem inverseTemperature_eq_inv_kT (M : MicrocanonicalEnsembleModel) :
     HasDerivAt (fun E => Real.log (M.count E))
       (M.k * temperature M.caloric (shellEntropy M.k (M.shells M.level)))⁻¹
       (M.energy M.level) := by
@@ -291,7 +293,7 @@ theorem inverseTemperature_eq_inv_kT (M : ModelAssumptions) :
     rw [M.interpolates]
     exact_mod_cast M.occupied.card_pos
   have hd := entropyProfile_hasDerivAt M.k M.count_deriv hp
-  rw [(modelAssumptions_bridge M).1,
+  rw [(microcanonicalEnsembleModel_bridge M).1,
     temperature_eq_inv_entropy_deriv M.caloric_regular hd.differentiableAt M.caloric_inverse,
     hd.deriv, mul_inv_rev, inv_inv, mul_right_comm, mul_inv_cancel₀ M.k_pos.ne', one_mul]
   exact M.count_deriv.log hp.ne'
@@ -328,9 +330,7 @@ theorem CanonicalShell.partition_eq (s : CanonicalShell α) (b : ℝ) :
 
 end
 
-end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
-namespace Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -350,11 +350,9 @@ open Chemlib.Foundations.Premises
       Real.log s.card * toUnits u k := by
   rw [shellEntropyQuantity hs, toUnits_smul]
 
-end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
@@ -394,6 +392,6 @@ instance {ι : Type*} : CanonicalEnsemble (CanonicalShell ι) where
   rw [s.entropy]
   exact toUnits_shellEntropyQuantity u s.occupied (boltzmannQuantity s.k)
 
-end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-
 end
+
+end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble

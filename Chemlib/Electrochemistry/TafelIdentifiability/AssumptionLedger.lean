@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Electrochemistry.RotatingDisk
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel
@@ -16,9 +16,9 @@ public import Chemlib.Electrochemistry.TafelIdentifiability.FrumkinModel
 /-!
 # Assumptions for Tafel identifiability
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; twelve named predicates —
+- **Premise structure**: No `physical scope` structure; twelve named predicates —
   `SymmetricBarrier`, `IdealLangmuir`, `LowCoverageBound`, `HighCoverageBound`, `TemkinWindow`,
   `VHLowCoverageWeight`, `VHFastPreExchangeWeight`, `VHVolmerDominance`, `VHHexSatDominance`,
   `ECQuasiEquilibriumLowCov`, `NegligibleBackReaction` and `SmallMassTransportFraction` — are

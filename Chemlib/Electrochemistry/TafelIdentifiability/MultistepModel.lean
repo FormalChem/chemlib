@@ -4,14 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 /-!
 # Multistep current models
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `TwoStateMultistepQEParams` (17 local fields — `Kpre0`, `kr`, `β`, `f`,
   `np`, `mp`, `mr`, `nr`, `q`, `Kpre0_pos`, `kr_pos`, `β_pos`, `β_lt_one`, `f_pos`, `nr_le_one`,

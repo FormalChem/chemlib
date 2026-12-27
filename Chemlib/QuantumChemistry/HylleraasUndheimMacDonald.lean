@@ -14,7 +14,7 @@ public import Chemlib.Foundations.CourantFischer
 /-!
 # Hylleraas–Undheim–MacDonald interlacing
 
-## Physical scope
+## Physical Scope
 
 In a finite real or complex basis, the Hamiltonian is Hermitian. An orthonormal
 trial frame has columns spanning the trial space. In that frame the Ritz matrix
@@ -35,6 +35,7 @@ MacDonald (1933), Phys. Rev. 43, 830–833.
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+section
 
 open Matrix Module WithLp
 open Chemlib.Foundations.CourantFischer
@@ -148,7 +149,7 @@ theorem ritz_eq_exact_of_top (h : trialSpace P = ⊤) (k : Fin (Fintype.card m))
 
 /-- The bounds apply to the perturbation-series Hamiltonian at real coupling. -/
 theorem perturbation_ritz_bound {s : ℕ}
-    (M : Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions s)
+    (M : Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel s)
     (t : ℝ) (P : TrialFrame ℂ (Option (Fin s)) m) (k : Fin (Fintype.card m)) :
     let H := M.unperturbedMatrix + (t : ℂ) • M.perturbation
     ∃ hH : H.IsHermitian,
@@ -321,13 +322,13 @@ theorem strict_chain_witness :
   · intro he
     nlinarith [mid 1, he.symm.trans small]
 
-end Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
+section
 
 open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
 
@@ -362,6 +363,9 @@ theorem ritzPositive (u : UnitScale) (h : 0 < ritzEnergy P hA k) :
     0 < toUnits u (ritzQuantity P hA k : Quantity Energy) := by
   change 0 < ritzEnergy P hA k / dimScale u Energy
   chemlib_pos
+
+end
+end
 
 end Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 

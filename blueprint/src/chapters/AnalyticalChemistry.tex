@@ -2,11 +2,11 @@
 \chapter{AnalyticalChemistry}
 
 \section{Dimensionally typed absorbance, retention-time, plate-height, coulometric, and indicator-voltage laws}
-\label{Chemlib.AnalyticalChemistry.DimensionalAnalytical}
-\lean{Chemlib.AnalyticalChemistry.DimensionalAnalytical}
+\label{Chemlib.AnalyticalChemistry.Units}
+\lean{Chemlib.AnalyticalChemistry.Units}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
-\proves{Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_pos}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.Basic,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.AnalyticalChemistry.Units.molarAbsorbance_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
 \section{Process measurements and analytical response}
@@ -37,7 +37,7 @@
 \label{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation}
 \lean{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.QualityControlCharts,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.QualityControlCharts,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 9.\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.AnalyticalChemistry.MethodValidationStatistics}
 \lean{Chemlib.AnalyticalChemistry.MethodValidationStatistics}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.Chromatography,Chemlib.AnalyticalChemistry.SolventExtractionDistribution,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.Chromatography,Chemlib.AnalyticalChemistry.SolventExtractionDistribution,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.Basic}
 \proves{Chemlib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance}
 \noindent\textit{Primary literature:} Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Chs. 3–4\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
 \lean{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.DimensionalAnalytical,Chemlib.Foundations.Premises}
+\uses{Chemlib.AnalyticalChemistry.Units,Chemlib.Foundations.Premises}
 \proves{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration.conversion_target_iff}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 17-20.\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation}
 \lean{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation.fellgett_detector_snr}
 \noindent\textit{Primary literature:} Griffiths and de Haseth, Fourier Transform Infrared Spectrometry, 2nd ed. (2007), Ch. 2-3.\par
 
@@ -85,7 +85,7 @@
 \label{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit}
 \lean{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis,Chemlib.AnalyticalChemistry.WeightedCalibrationRegression,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis,Chemlib.AnalyticalChemistry.WeightedCalibrationRegression,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets}
 \proves{Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors}
 \noindent\textit{Primary literature:} Ingle and Crouch, Spectrochemical Analysis (1988), Chapter 5.\par
 

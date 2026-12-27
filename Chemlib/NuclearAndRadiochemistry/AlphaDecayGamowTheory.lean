@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
@@ -18,7 +18,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Alpha decay through a Coulomb barrier
 
-## Physical scope
+## Physical Scope
 
 Outside the nuclear radius the potential is `k / r`, with Coulomb coupling `k`
 (the electrostatic constant times the fragment charges). We use the leading
@@ -27,7 +27,7 @@ preformation probability. The reduced mass is `μ`. In units with `c = 1`, MeV
 and fm are consistent when `ℏ` is expressed in MeV fm. The point-radius case is
 included by integration of the locally integrable singularity.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive attempt rate, coupling, reduced
   mass, reduced Planck constant, radius and energy, with R < k/E.
@@ -367,7 +367,7 @@ theorem model_exists : ∃ ν k μ ℏ R : ℝ,
     three_MeV_twenty_decades (by norm_num)⟩ <;> norm_num [turningRadius]
 
 /-- Sub-barrier decay is slower than the attempt rate and obeys the corrected half-life law. -/
-theorem modelAssumptions_bridge {ν k μ ℏ R E : ℝ}
+theorem gamowTunneling_bridge {ν k μ ℏ R E : ℝ}
     (hν : 0 < ν) (hk : 0 < k) (hm : 0 < μ) (hh : 0 < ℏ)
     (hR : 0 < R) (hE : 0 < E) (hc : R < turningRadius k E) :
     0 < decayConstant ν k μ ℏ R E ∧ decayConstant ν k μ ℏ R E < ν ∧

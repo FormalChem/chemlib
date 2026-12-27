@@ -7,7 +7,7 @@ module
 
 public import Chemlib.StatisticalMechanics.TwoLevelSystem
 public import Chemlib.StatisticalMechanics.EnsembleEquivalence
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Subadditive
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -15,7 +15,7 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 /-!
 # Subadditive thermodynamic limits
 
-## Physical scope
+## Physical Scope
 
 A linear stability bound rules out collapse of a subadditive extensive quantity.
 Monotonicity and convexity pass to its density when they hold in finite volume.
@@ -218,9 +218,7 @@ theorem pressure_convex (J : ℝ) (hJ : 0 ≤ J) :
 
 end DimerGas
 
-end Chemlib.StatisticalMechanics.ThermodynamicLimit
 
-namespace Chemlib.StatisticalMechanics.ThermodynamicLimit
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

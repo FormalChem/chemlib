@@ -31,7 +31,7 @@ expansion `Π / (R T) = c / Mn + A₂ c² + …`, `secondVirial` is
 
 Reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive inherited constants.
   `Mn` (kg·mol⁻¹), solvent molar volume `V1` (m³·mol⁻¹), and partial specific volume `vBar`
@@ -46,7 +46,7 @@ Reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.
 - **Failure modes:** At φ ≥ 1 the solvent fraction is nonpositive. Lean's total `Real.log`
   still gives algebraic identities for pressure balance and expansion, including the factored
   identity for c > 0. Physical predictions require 0 ≤ vBar · c < 1.
-- **Premise structure:** `ModelAssumptions` has seven local fields (`Mn`, `V1`, `vBar`, `χ`,
+- **Premise structure:** `OsmoticVirialModel` has seven local fields (`Mn`, `V1`, `vBar`, `χ`,
   `Mn_pos`, `V1_pos`, `vBar_pos`), plus four inherited fields from `ThermalState`.
 -/
 @[expose] public section
@@ -60,7 +60,7 @@ open scoped Topology
 noncomputable section
 
 /-- Positive molar mass and volume scales with a Flory–Huggins interaction parameter. -/
-structure ModelAssumptions extends ThermalState where
+structure OsmoticVirialModel extends ThermalState where
   /-- Number-average polymer molar mass. -/
   Mn : ℝ
   /-- Solvent molar volume. -/
@@ -74,27 +74,27 @@ structure ModelAssumptions extends ThermalState where
   vBar_pos : 0 < vBar
 
 /-- Molar polymer volume divided by molar solvent volume. -/
-def chainSites (m : ModelAssumptions) : ℝ := m.vBar * m.Mn / m.V1
+def chainSites (m : OsmoticVirialModel) : ℝ := m.vBar * m.Mn / m.V1
 
 /-- Solvent chemical potential of mixing in units of R*T. -/
 def solventPotential (N χ φ : ℝ) : ℝ :=
   Real.log (1 - φ) + (1 - 1 / N) * φ + χ * φ ^ 2
 
 /-- Pressure obtained by balancing solvent mixing and pressure work. -/
-def osmoticPressure (m : ModelAssumptions) (c : ℝ) : ℝ :=
+def osmoticPressure (m : OsmoticVirialModel) (c : ℝ) : ℝ :=
   -(m.R * m.T / m.V1) * solventPotential (chainSites m) m.χ (m.vBar * c)
 
 /-- Coefficient A₂ of c² in Π/(R T) for polymer mass concentration c. -/
-def secondVirial (m : ModelAssumptions) : ℝ :=
+def secondVirial (m : OsmoticVirialModel) : ℝ :=
   m.vBar ^ 2 / m.V1 * (1 / 2 - m.χ)
 
 /-- Pressure of independent chains at mass concentration c (van 't Hoff law). -/
-def idealPressure (m : ModelAssumptions) (c : ℝ) : ℝ := m.R * m.T * c / m.Mn
+def idealPressure (m : OsmoticVirialModel) (c : ℝ) : ℝ := m.R * m.T * c / m.Mn
 
 /-- Tail of -log(1 - phi) after retaining the linear and quadratic terms. -/
 def logTail (φ : ℝ) : ℝ := -Real.log (1 - φ) - φ - φ ^ 2 / 2
 
-variable (m : ModelAssumptions)
+variable (m : OsmoticVirialModel)
 
 theorem solventPotential_eq_freeEnergy_sub {N χ φ : ℝ} (hN : 0 < N) (hφ : φ ∈ Ioo 0 1) :
     solventPotential N χ φ = FloryHuggins.mixingFreeEnergy N χ φ -
@@ -220,7 +220,7 @@ theorem osmoticPressure_div_ideal_tendsto_one :
   have h := (reducedPressure_tendsto_inv_molarMass m).mul_const m.Mn
   simpa [idealPressure, div_eq_mul_inv, m.Mn_pos.ne', mul_comm, mul_left_comm, mul_assoc] using h
 
-theorem modelAssumptions_bridge :
+theorem osmoticVirialModel_bridge :
     (∀ c, 0 ≤ c → m.vBar * c < 1 →
       |osmoticPressure m c - idealPressure m c - m.R * m.T * secondVirial m * c ^ 2| ≤
         (m.R * m.T / m.V1) * (m.vBar * c) ^ 3 / (1 - m.vBar * c)) ∧
@@ -232,7 +232,7 @@ theorem modelAssumptions_bridge :
 
 end
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem osmoticVirialModel_nonempty : Nonempty OsmoticVirialModel :=
   ⟨{
     R := 1
     T := 1
@@ -253,10 +253,10 @@ open Chemlib.Foundations.Premises
 
 noncomputable section
 
-variable (m : ModelAssumptions) (c : Quantity Density)
+variable (m : OsmoticVirialModel) (c : Quantity Density)
 
 /-- Ideal polymer pressure from mass concentration and number-average molar mass. -/
-def idealPressureQuantity (m : ModelAssumptions) (c : Quantity Density) : Quantity Pressure :=
+def idealPressureQuantity (m : OsmoticVirialModel) (c : Quantity Density) : Quantity Pressure :=
   Quantity.cast (by dim_eq)
     (molarThermalEnergyQuantity m.toThermalState * c / (⟨m.Mn⟩ : Quantity MolarMass))
 
@@ -308,7 +308,7 @@ open Chemlib.Foundations Chemlib.Thermodynamics
 
 /-- Solvent balance determines the pressure difference across a semipermeable membrane. -/
 theorem phase_pressure_gap {P S : Type*} [Fintype S] [ChemicalMixture P S]
-    [ThermodynamicPhase P S] (p q : P) (m : ModelAssumptions) (c : ℝ) :
+    [ThermodynamicPhase P S] (p q : P) (m : OsmoticVirialModel) (c : ℝ) :
     (ThermodynamicPhase.pressure p).P - (ThermodynamicPhase.pressure q).P =
       osmoticPressure m c ↔
     m.V1 * ((ThermodynamicPhase.pressure p).P - (ThermodynamicPhase.pressure q).P) +
@@ -320,6 +320,8 @@ end Chemlib.PolymerAndSoftMatter.OsmoticVirial
 noncomputable section
 
 namespace Chemlib.Bridges
+
+section OsmoticVirialSolutionBridge
 
 open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
 open EquationOfStateClass Chemlib.PolymerAndSoftMatter
@@ -369,19 +371,15 @@ theorem OsmoticVirialSolutionPhase.virial (p : OsmoticVirialSolutionPhase) :
   rw [pressure_eq, add_sub_cancel_left, ← mul_div_assoc, ← mul_div_assoc, mul_one, mul_one]
   rfl
 
-end Chemlib.Bridges
+end OsmoticVirialSolutionBridge
 
-end
-
-noncomputable section
-
-namespace Chemlib.Bridges
+section OsmoticDiluteBridge
 
 open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
 open Chemlib.PolymerAndSoftMatter
 
 /-- Dilute polymer sample on a unit-volume basis. -/
-structure OsmoticDiluteMixture extends OsmoticVirial.ModelAssumptions where
+structure OsmoticDiluteMixture extends OsmoticVirial.OsmoticVirialModel where
   /-- Pure solvent and dilute solute standard potentials. -/
   standard : Fin 2 → ℝ
   /-- Polymer mass concentration. -/
@@ -397,20 +395,22 @@ open OsmoticVirial
 instance : ChemicalMixture OsmoticDiluteMixture (Fin 2) :=
   ChemicalMixture.comap fun m =>
     binarySample m.toThermalState m.standard ((1 - m.vBar * m.c) / m.V1) (m.c / m.Mn)
-      (Real.exp (solventPotential (chainSites m.toModelAssumptions) m.χ (m.vBar * m.c)))
+      (Real.exp (solventPotential (chainSites m.toOsmoticVirialModel) m.χ (m.vBar * m.c)))
       (m.c / m.Mn) (div_pos (sub_pos.mpr m.dilute) m.V1_pos) (div_pos m.c_pos m.Mn_pos)
       (Real.exp_pos _) (div_pos m.c_pos m.Mn_pos)
 
 /-- Solvent activity balances the osmotic pressure work. -/
 theorem balance (m : OsmoticDiluteMixture) :
-    m.V1 * osmoticPressure m.toModelAssumptions m.c +
+    m.V1 * osmoticPressure m.toOsmoticVirialModel m.c +
       m.R * m.T * Real.log (activity m 0) = 0 := by
   change _ + m.R * m.T * Real.log (Real.exp
-    (solventPotential (chainSites m.toModelAssumptions) m.χ (m.vBar * m.c))) = 0
+    (solventPotential (chainSites m.toOsmoticVirialModel) m.χ (m.vBar * m.c))) = 0
   rw [Real.log_exp]
-  exact (osmoticPressure_eq_iff_equilibrium m.toModelAssumptions m.c _).mp rfl
+  exact (osmoticPressure_eq_iff_equilibrium m.toOsmoticVirialModel m.c _).mp rfl
 
 end OsmoticDiluteMixture
+
+end OsmoticDiluteBridge
 
 end Chemlib.Bridges
 

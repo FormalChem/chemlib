@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Molecular configurations and stationary geometries
 
-## Physical scope
+## Physical Scope
 
 A smooth potential on a configuration manifold has a coordinate-independent critical set.
 This first-order test applies to both equilibrium and transition-state candidates. It does

@@ -24,14 +24,14 @@ time-averaged assay signal are different observables.
 For background see A. Cornish-Bowden, Fundamentals of Enzyme Kinetics
 (4th ed., 2012), "Temperature Effects on Enzyme Activity".
 
-## Physical scope
+## Physical Scope
 
 The Arrhenius model assumes positive absolute temperature, gas constant,
 prefactors and activation energies, with nonnegative exposure time.
 The linear loss model requires a positive loss slope and exposure time
 for a finite optimum.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `EnzymeThermalModel` fixes both Arrhenius prefactors and energies, the gas
   constant, exposure time and linear loss slope.

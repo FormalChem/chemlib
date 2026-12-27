@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Flory size from the excluded-volume free energy
 
-## Physical scope
+## Physical Scope
 
 The elastic coefficient is the Gaussian stretching coefficient 3/2. The interaction
 coefficient is one (its normalization is absorbed into the excluded volume).
@@ -23,7 +23,7 @@ count, so that the same size law can be evaluated on integer chain lengths.
 
 Reference: P.-G. de Gennes, *Scaling Concepts in Polymer Physics* (1979), Ch. I.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Thermal energy, segment length and excluded volume are positive.
 - **Physical idealizations**: Gaussian stretching competes with a mean-field pair repulsion.
@@ -42,7 +42,7 @@ open Real Set Filter
 noncomputable section
 
 /-- Positive thermal energy, segment length and excluded volume. -/
-structure ModelAssumptions where
+structure FloryExponentModel where
   /-- Thermal energy `k_B T`. -/
   thermalEnergy : ℝ
   /-- Statistical segment length. -/
@@ -54,10 +54,10 @@ structure ModelAssumptions where
   v_pos : 0 < v
 
 /-- Positive parameter values realize the Flory model. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem floryExponentModel_nonempty : Nonempty FloryExponentModel :=
   ⟨⟨1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
-variable (M : ModelAssumptions)
+variable (M : FloryExponentModel)
 
 private abbrev elasticCoeff (N : ℝ) := 3 * M.thermalEnergy / (2 * N * M.b ^ 2)
 private abbrev interactionCoeff (N : ℝ) := M.thermalEnergy * M.v * N ^ 2
@@ -72,7 +72,7 @@ private abbrev interactionCoeff (N : ℝ) := M.thermalEnergy * M.v * N ^ 2
 def freeEnergy (d N R : ℝ) := elasticEnergy M N R + interactionEnergy M d N R
 
 /-- For an integer chain the elastic term is exactly the reversible stretching work. -/
-theorem elasticEnergy_eq_stretching_work (G : GaussianChainSpring.ModelAssumptions)
+theorem elasticEnergy_eq_stretching_work (G : GaussianChainSpring.GaussianChainModel)
     {T : ℝ} (hT : M.thermalEnergy = G.kB * T) (hb : M.b = G.length) (R : ℝ) :
     elasticEnergy M G.segments R =
       GaussianChainSpring.freeEnergy G T R - GaussianChainSpring.freeEnergy G T 0 := by
@@ -182,7 +182,7 @@ theorem freeEnergy_strict_minimum {d N R : ℝ} (hd : 0 < d) (hN : 0 < N)
 
 /-- The same radius minimizes the original Gaussian Helmholtz energy plus repulsion.
 The reference free energy drops out of the comparison. -/
-theorem gaussian_freeEnergy_strict_minimum (G : GaussianChainSpring.ModelAssumptions)
+theorem gaussian_freeEnergy_strict_minimum (G : GaussianChainSpring.GaussianChainModel)
     {T R : ℝ} (hT : M.thermalEnergy = G.kB * T) (hb : M.b = G.length)
     (hR : 0 < R) (hne : R ≠ floryRadius M 3 G.segments) :
     GaussianChainSpring.freeEnergy G T (floryRadius M 3 G.segments) +
@@ -308,33 +308,33 @@ theorem crossover_regimes {N : ℝ} (hN : 0 < N) :
 open Chemlib.Foundations.Premises
 
 /-- Build a Flory model with thermal energy supplied by the molecular thermal scale. -/
-def ModelAssumptions.ofTemperature (k : BoltzmannConstant) (t : PositiveTemperature)
-    {b v : ℝ} (hb : 0 < b) (hv : 0 < v) : ModelAssumptions :=
+def FloryExponentModel.ofTemperature (k : BoltzmannConstant) (t : PositiveTemperature)
+    {b v : ℝ} (hb : 0 < b) (hv : 0 < v) : FloryExponentModel :=
   ⟨k.kB * t.T, b, v, mul_pos k.kB_pos t.T_pos, hb, hv⟩
 
 /-- The thermal energy in this model is exactly the Boltzmann constant times temperature. -/
 @[simp]
 theorem thermalEnergy_ofTemperature (k : BoltzmannConstant) (t : PositiveTemperature)
     {b v : ℝ} (hb : 0 < b) (hv : 0 < v) :
-    (ModelAssumptions.ofTemperature k t hb hv).thermalEnergy = k.kB * t.T := rfl
+    (FloryExponentModel.ofTemperature k t hb hv).thermalEnergy = k.kB * t.T := rfl
 
 end
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Three-dimensional Flory radius from the ideal coil size and swelling ratio. -/
-noncomputable def swollenRadius (model : ModelAssumptions) (n : ℝ)
+noncomputable def swollenRadius (model : FloryExponentModel) (n : ℝ)
     (ideal : Quantity (base .length)) : Quantity (base .length) :=
   Quantity.cast (by dim_eq) ((⟨swellingRatio model n⟩ : Quantity Dimensionless) * ideal)
 
 /-- Recover the scalar prediction in coherent SI coordinates. -/
-@[chemlib_simp] theorem swollenRadius_value (model : ModelAssumptions) (n : ℝ)
+@[chemlib_simp] theorem swollenRadius_value (model : FloryExponentModel) (n : ℝ)
     (ideal : Quantity (base .length)) :
     (swollenRadius model n ideal).value = (swellingRatio model n) * ideal.value := by
   simp only [swollenRadius, Quantity.cast_value, Quantity.mul_value]
 
 /-- Changing the unit system preserves the model's dimensionless multiplier. -/
-@[chemlib_simp] theorem swollenRadius_toUnits (u : UnitScale) (model : ModelAssumptions) (n : ℝ)
+@[chemlib_simp] theorem swollenRadius_toUnits (u : UnitScale) (model : FloryExponentModel) (n : ℝ)
     (ideal : Quantity (base .length)) :
     toUnits u (swollenRadius model n ideal) =
       (swellingRatio model n) * toUnits u ideal := by
@@ -345,20 +345,20 @@ noncomputable def swollenRadius (model : ModelAssumptions) (n : ℝ)
 open Chemlib.Foundations
 
 /-- A Hookean channel calibrated to the Gaussian spring stores the elastic term. -/
-theorem spring_work (M : ModelAssumptions) {A : Type*} [LinearTransportLaw A] (a : A) (n r : ℝ)
+theorem spring_work (M : FloryExponentModel) {A : Type*} [LinearTransportLaw A] (a : A) (n r : ℝ)
     (h : LinearTransportLaw.L a = 3 * M.thermalEnergy / (n * M.b ^ 2)) :
     LinearTransportLaw.J a r * r / 2 = elasticEnergy M n r := by
   rw [LinearTransportLaw.linear, h, elasticEnergy, elasticCoeff]
   ring
 
 /-- The ideal Flory size is the root mean square end-to-end length. -/
-theorem ideal_size (m : FloryExponent.ModelAssumptions) (n : ℕ) :
+theorem ideal_size (m : FloryExponent.FloryExponentModel) (n : ℕ) :
     FloryExponent.idealRadius m n = FreelyJointedChain.rms n m.b := by
   rw [FloryExponent.idealRadius, FreelyJointedChain.rms_eq n m.b_pos.le, mul_comm]
 
 /-- With N bonds of the Rouse statistical length, the continuum gyration
 variance times the spring stiffness is N times half the thermal energy. -/
-theorem rouse_variance (m : RouseDynamics.ModelAssumptions) {n : ℝ} (hn : 0 < n) :
+theorem rouse_variance (m : RouseDynamics.RouseDynamicsModel) {n : ℝ} (hn : 0 < n) :
     RadiusOfGyration.gaussianRadiusSq n m.length * m.springConstant =
       n * m.kB * m.T / 2 := by
   rw [RadiusOfGyration.gaussianRadiusSq_eq hn, m.gaussian_spring]
@@ -368,7 +368,7 @@ theorem rouse_variance (m : RouseDynamics.ModelAssumptions) {n : ℝ} (hn : 0 < 
 
 /-- Multiplying the Gaussian size identity by modal relaxation time
 relates the gyration variance directly to bead friction. -/
-theorem rouse_size_time (m : RouseDynamics.ModelAssumptions) {n : ℝ} (hn : 0 < n)
+theorem rouse_size_time (m : RouseDynamics.RouseDynamicsModel) {n : ℝ} (hn : 0 < n)
     {p : ℕ} (hp : 0 < p) (hb : p < m.beads) :
     RadiusOfGyration.gaussianRadiusSq n m.length * m.friction =
       n * m.kB * m.T / 2 * RouseDynamics.eigenvalue m.beads p *

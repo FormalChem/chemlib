@@ -18,7 +18,7 @@ first-order step consumes reactant at rate k times its concentration. Time is
 extended to the real line, with the initial measurement at zero. Multiplying
 the differential balance by an integrating factor gives the integrated law.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Closed, constant-volume, isothermal batch with a single
   irreversible first-order step obeying `dc/dt = -k * c(t)` on real time with initial
@@ -35,7 +35,8 @@ the differential balance by an integrating factor gives the integrated law.
 
 @[expose] public section
 
-namespace Chemlib.Kinetics.FirstOrderRateLaws
+namespace Chemlib.Kinetics
+namespace FirstOrderRateLaws
 
 open Filter Topology
 
@@ -190,9 +191,7 @@ theorem fraction_remaining (initial : PositiveConcentration) (hc : IsSolution k 
   rw [integrated_rate_law hc hk (hinit.symm ▸ initial.c_pos) t ht, hinit,
     mul_div_cancel_left₀ _ initial.c_pos.ne']
 
-end Chemlib.Kinetics.FirstOrderRateLaws
 
-namespace Chemlib.Kinetics.FirstOrderRateLaws
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -223,11 +222,9 @@ theorem halfLife_solution (k : Quantity Frequency) (s : Quantity (base .time))
     c (s + halfLife k).value = c s.value / 2 :=
   concentration_after_half_life hc hk h₀ s.value hs
 
-end Chemlib.Kinetics.FirstOrderRateLaws
 
 noncomputable section
 
-namespace Chemlib.Kinetics.FirstOrderRateLaws
 
 open Chemlib.Foundations Chemlib.Kinetics.ActivatedRateClass
 
@@ -238,13 +235,12 @@ theorem activated_halving {M : Type*} [ActivatedRateLaw M] (m : M) {rt : ℝ}
     c (s + ActivatedRateClass.halfLife m rt) = c s / 2 :=
   concentration_after_half_life hc (ActivatedRateClass.rate_pos m ht) h₀ s hs
 
-end Chemlib.Kinetics.FirstOrderRateLaws
-
 end
+
+end FirstOrderRateLaws
 
 noncomputable section
 
-namespace Chemlib.Kinetics
 
 open ReactionNetworkSystem
 
@@ -284,13 +280,11 @@ theorem FirstOrderDecayNetwork.solution (n : FirstOrderDecayNetwork) (x : ℝ �
       ∀ t, HasDerivAt (fun s => x s 0) (netFlux n (x t) 0) t := by
   simp [FirstOrderRateLaws.IsSolution, n.flux]
 
-end Chemlib.Kinetics
 
 end
 
 noncomputable section
 
-namespace Chemlib.Kinetics
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open ReactionNetworkSystem
@@ -324,6 +318,6 @@ def decayIncrement
   rw [n.flux]
   rfl
 
-end Chemlib.Kinetics
 
 end
+end Chemlib.Kinetics

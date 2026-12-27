@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
--/
 module
 
 public import Chemlib.Dynamics.BendixsonDulac
@@ -26,9 +21,3 @@ public import Chemlib.Dynamics.ReactionDiffusionPDE
 public import Chemlib.Dynamics.ScalarFlows
 public import Chemlib.Dynamics.SobolevWeakPDE
 public import Chemlib.Dynamics.TuringInstability
-
-/-!
-# Dynamics barrel module
-
-Dynamics domain modules.
--/

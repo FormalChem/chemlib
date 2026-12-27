@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Two-state protein folding and the linear free-energy model
 
-## Physical scope
+## Physical Scope
 
 When only the folded and unfolded states are populated, the folded fraction is obtained from the
 normalisation of the two populations together with their Boltzmann ratio, so it equals the folding

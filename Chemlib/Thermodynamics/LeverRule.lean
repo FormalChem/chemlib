@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Thermodynamics.ExcessGibbsPhaseEq
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
@@ -31,7 +31,7 @@ the component balances rather than an extra hypothesis. Phase compositions are t
 phase boundary; interfacial effects, finite phase volumes and non-equilibrium splitting are not
 modelled.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Two homogeneous phases in equilibrium at fixed temperature and
   pressure obey a closed material balance with no interfacial excess or chemical reaction.
@@ -234,11 +234,6 @@ theorem split_amount (n : Quantity (base .amount)) {x l v : ℝ} (h : v ≠ l) :
   rw [← add_mul, leverFractions_sum h, one_mul]
 end ThermoUnits
 
-end Chemlib.Thermodynamics.LeverRule
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.LeverRule
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ChemicalMixture ExcessGibbsPhaseEq
@@ -259,5 +254,8 @@ theorem overall_mixture_simplex {L V : Type*} {k : ℕ} [ChemicalMixture L (Fin 
   ring
 
 end Chemlib.Thermodynamics.LeverRule
+
+noncomputable section
+
 
 end

@@ -20,7 +20,7 @@ public import Chemlib.Meta.SimpSets
 /-!
 # Finite chemical mixtures
 
-## Physical scope
+## Physical Scope
 
 The total amount is positive. Absent species contribute zero to ideal mixing entropy.
 The activity law and the fixed-temperature, fixed-pressure differential are explicit

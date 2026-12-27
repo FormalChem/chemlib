@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Nilpotent.Exp
 /-!
 # Coupled-cluster similarity over a field of characteristic zero
 
-## Physical scope
+## Physical Scope
 
 A nilpotent cluster operator on a finite determinant basis gives an exact polynomial
 exponential. Commuting left and right multiplication give the BCH expansion up to
@@ -172,9 +172,7 @@ theorem toUnits_clusterEnergy_bch (u : UnitScale) {T : Op ℝ ι} (H : Op ℝ ι
         toUnits u scale := by
   rw [clusterEnergy_bch H ht, toUnits_smul]
 
-end Chemlib.ComputationalChemistry.CoupledClusterField
 
-namespace Chemlib.ComputationalChemistry.CoupledClusterField
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem

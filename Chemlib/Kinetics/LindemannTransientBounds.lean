@@ -13,7 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Transient accuracy of the Lindemann stationary approximation
 
-## Physical scope
+## Physical Scope
 
 Fixed positive bath-gas concentration and single-intermediate kinetics are essential.
 The estimate separates the initial mismatch from forcing by the moving reactant level.

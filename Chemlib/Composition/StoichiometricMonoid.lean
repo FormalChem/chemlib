@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
@@ -26,7 +26,7 @@ reactions, and balance of every matrix column is equivalent to element balance o
 Topology, measure theory, and uniqueness of element decompositions are outside the scope
 of these algebraic statements.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Integer vectors record net changes without rates or ordering.
 - **Validity regime**: Element sums use finite species sets and integer multiplicities with no

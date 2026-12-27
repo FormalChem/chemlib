@@ -24,7 +24,7 @@ The derivative in a complex vector space is taken along real lines.
 
 Reference: Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Chapter 4.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A Hermitian matrix represents a finite-dimensional observable.
 - **Validity regime**: Use nonzero trial vectors for the Rayleigh quotient. Spectral indices are

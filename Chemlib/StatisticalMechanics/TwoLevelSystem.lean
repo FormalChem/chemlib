@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 public import Mathlib.Order.Interval.Set.Monotone
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
@@ -13,11 +13,11 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Two-level system, Schottky anomaly and negative temperature
 
-## Physical scope
+## Physical Scope
 
 The canonical and isolated descriptions use the same two spin energies.
 
-## ModelAssumptions
+## Physical Scope
 
 Each distinguishable spin has energies zero and Δ. The isolated system uses exact shell
 counts and the energy derivative of the continuous Shannon entropy profile.

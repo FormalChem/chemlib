@@ -12,7 +12,7 @@ public import Chemlib.StatisticalMechanics.BrownianLangevin
 
 /-! # One-dimensional Fokker–Planck diffusion
 
-## Physical scope
+## Physical Scope
 
 The second jump moment includes the factor of two: the diffusion coefficient in the
 backward generator is one half of the infinitesimal variance. The forward/backward
@@ -423,7 +423,7 @@ theorem ou_stationary_unique {p : ℝ → ℝ} {rate D mu : ℝ} (hr : 0 < rate)
       (ou_gaussian_moments hr hD mu).1 x).symm
 
 /-- Express the stationary Langevin variance through the noise and damping coefficients. -/
-theorem langevin_stationary_variance (p : BrownianLangevin.ModelAssumptions) :
+theorem langevin_stationary_variance (p : BrownianLangevin.BrownianLangevinSystem) :
     p.Γ / p.γ = BrownianLangevin.variance p := by
   rw [BrownianLangevin.fluctuation_dissipation, BrownianLangevin.variance]
   field_simp [p.γ_pos.ne']
@@ -659,18 +659,18 @@ open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations
 
 /-- The stationary Ornstein–Uhlenbeck variance determines the kinetic energy. -/
-@[chemlib_simp] theorem stationary_kinetic_energy (p : BrownianLangevin.ModelAssumptions) :
+@[chemlib_simp] theorem stationary_kinetic_energy (p : BrownianLangevin.BrownianLangevinSystem) :
     p.m * (p.Γ / p.γ) / 2 = CanonicalEnsemble.meanEnergy p := by
   rw [langevin_stationary_variance]
   rfl
 
 /-- Entropy transfer associated with isothermal dissipation of a fixed energy. -/
-def bathEntropy (p : BrownianLangevin.ModelAssumptions) (q : Quantity Energy) :
+def bathEntropy (p : BrownianLangevin.BrownianLangevinSystem) (q : Quantity Energy) :
     Quantity Entropy :=
   Quantity.cast (by dim_eq) (q / temperatureQuantity p.toPositiveTemperature)
 
 /-- Dissipating the equilibrium kinetic energy releases half a Boltzmann unit. -/
-@[chemlib_simp] theorem bathEntropy_kinetic (p : BrownianLangevin.ModelAssumptions) :
+@[chemlib_simp] theorem bathEntropy_kinetic (p : BrownianLangevin.BrownianLangevinSystem) :
     (bathEntropy p ⟨CanonicalEnsemble.meanEnergy p⟩).value = p.k / 2 := by
   rw [BrownianLangevin.kinetic_mean, Equipartition.QuadraticMode.mean]
   change p.k * p.T / 2 / p.T = _

@@ -14,7 +14,7 @@ public import Mathlib.Topology.Instances.Matrix
 /-!
 # Finite-basis Hartree–Fock ground states
 
-## Physical scope
+## Physical Scope
 
 The columns are occupied spin orbitals in an orthonormal basis of size `M`.
 For density `D = C Cᴴ`, the interaction uses the direct contraction `Dqp Dsr`
@@ -29,6 +29,7 @@ and does not assert convergence of a self-consistent field iteration.
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.HartreeFockExistence
+section
 
 open Matrix Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open scoped Matrix.Norms.Frobenius
@@ -174,9 +175,9 @@ theorem exists_hfEnergy_minimizer_units (hNM : N ≤ M) (e : Quantity Energy) (h
   simp only [hfEnergyQuantity_units]
   exact mul_le_mul_of_nonneg_right (hm hE) (toUnits_pos u he).le
 
-end Chemlib.QuantumChemistry.HartreeFockExistence
+end
 
-namespace Chemlib.QuantumChemistry.HartreeFockExistence
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -198,4 +199,5 @@ noncomputable def trialOffset (scale ref : Quantity Energy) (p : PlanckConstant)
     Quantity Frequency :=
   Quantity.cast (by dim_eq) ((hfEnergyQuantity h V C scale - ref) / planckQuantity p)
 
+end
 end Chemlib.QuantumChemistry.HartreeFockExistence

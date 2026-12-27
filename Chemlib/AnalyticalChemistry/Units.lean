@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -17,7 +17,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Dimensional laws for analytical measurements
 
-## Physical scope
+## Physical Scope
 
 Decadic absorbance assumes monochromatic light and a homogeneous dilute sample.
 Retention time uses the mean migration speed of the analyte band. Plate height uses an
@@ -28,7 +28,7 @@ All inputs are positive magnitudes.
 
 @[expose] public section
 
-namespace Chemlib.AnalyticalChemistry.DimensionalAnalytical
+namespace Chemlib.AnalyticalChemistry.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -232,4 +232,4 @@ theorem OhmicCell.charge (m : OhmicCell) (v : Quantity ElectricPotential)
   unfold coulometricCharge
   chemlib_units
 
-end Chemlib.AnalyticalChemistry.DimensionalAnalytical
+end Chemlib.AnalyticalChemistry.Units

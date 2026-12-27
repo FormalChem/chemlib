@@ -16,7 +16,7 @@ public import Chemlib.Bridges.StoichiometricSystemInterface
 /-!
 # Lindemann–Hinshelwood falloff of unimolecular reactions
 
-## ModelAssumptions
+## Physical Scope
 
 All three elementary rate constants are strictly positive and the fixed bath
 concentration is nonnegative. In the strong-collision model a bath collision

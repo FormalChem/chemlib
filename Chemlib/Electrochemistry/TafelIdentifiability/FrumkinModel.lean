@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
@@ -20,7 +20,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Frumkin adsorption and current response
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `FrumkinParams` (8 local fields — `K0`, `g`, `γ`, `f`, `K0_pos`, `g_gt`,
   `γ_mem`, `f_pos`; no parent).

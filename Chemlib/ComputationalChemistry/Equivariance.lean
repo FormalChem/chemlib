@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Dynamics.FlowClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.LinearAlgebra.CrossProduct
@@ -16,7 +16,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # Forces from rigid-motion invariant potentials
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Classical particles in three Cartesian dimensions with a
   potential `V` invariant under common translations and, optionally, `O(3)` or `SO(3)`

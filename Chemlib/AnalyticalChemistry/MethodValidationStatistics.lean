@@ -8,7 +8,7 @@ module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.SolventExtractionDistribution
 public import Chemlib.AnalyticalChemistry.Chromatography
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import Mathlib.Tactic.FieldSimp
@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Statistical comparison of analytical methods
 
-## Physical scope
+## Physical Scope
 
 Miller and Miller, Statistics and Chemometrics for Analytical Chemistry,
 6th edition (2010), chapters 3-4. The certified concentration is exact.
@@ -32,7 +32,7 @@ residual coordinates. Critical values are supplied by the test tables.
 Dixon's gap/range rule concerns one suspect endpoint of an ordered sample;
 its tabulation presumes an otherwise normal sample.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Reference**: The certified concentration is exact.
 - **Sampling**: Normal measurements are independent.
@@ -496,7 +496,7 @@ open Chemlib.Foundations LinearTransportLaw
 /-- When only the organic layer is assayed, single-pass extraction scales spike recovery
 by the fraction of analyte transferred. -/
 theorem extraction_recovery {M : Type*} [LinearTransportLaw M] (m : M)
-    {K aq org load ca co : ℝ} (h : SolventExtractionDistribution.ModelAssumptions K aq org)
+    {K aq org load ca co : ℝ} (h : SolventExtractionDistribution.SolventExtractionDomain K aq org)
     (hl : 0 < load) (he : SolventExtractionDistribution.AtEquilibrium K aq org load ca co) :
     J m (org * co) / load = L m * SolventExtractionDistribution.extractedFraction K aq org := by
   rw [linear, mul_div_assoc, SolventExtractionDistribution.single_extracted_fraction h hl he]

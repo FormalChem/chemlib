@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -16,12 +16,12 @@ public import Mathlib.Tactic.Ring
 /-!
 # Canonical observables and independent products
 
-## ModelAssumptions
+## Physical Scope
 
 The partition function is positive and energy variance is nonnegative. The carrier
 supplies the fluctuation and Helmholtz identities. Products share inverse temperature.
 
-## Physical scope
+## Physical Scope
 
 Heat capacity and entropy are dimensionless. Physical free energy requires positive
 inverse temperature. Totalized division at zero has no thermodynamic interpretation.
@@ -234,9 +234,7 @@ end ProductCanonical
 
 end
 
-end Chemlib.StatisticalMechanics.CanonicalSystem
 
-namespace Chemlib.StatisticalMechanics.CanonicalSystem
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

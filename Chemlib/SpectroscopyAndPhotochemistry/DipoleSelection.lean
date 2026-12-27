@@ -18,7 +18,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Reduced rotor matrix elements and the analytic Stark branch
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Rigid rotor with one reduced state per `J` multiplet, a
   reduced dipole operator coupling adjacent `J` multiplets (`ΔJ = ±1`), the diagonal
@@ -39,6 +39,7 @@ public import Chemlib.Foundations.Premises
 @[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+section
 
 open RotationalSpectrum StarkEffect QuantumChemistry
 open scoped Topology
@@ -142,7 +143,7 @@ theorem nondegenerate (hd : 0 < δ) (hg : Separated s δ) (i : Fin N) : s.gap i 
 /-- Field is the analytic parameter. The perturbation includes the permanent
 dipole but excludes the scalar induced work, which is quadratic in field. -/
 def starkSeries (s : Sector N) (μ : ℝ) (hg : ∀ i, s.gap i ≠ 0)
-    (hs : ∀ i j, s.block i j = s.block j i) : PerturbationSeries.ModelAssumptions N where
+    (hs : ∀ i j, s.block i j = s.block j i) : PerturbationSeries.PerturbationModel N where
   base := 0
   level := s.gap
   simple := hg
@@ -264,9 +265,9 @@ theorem firstOrderEnergy_eq {μ : Quantity (Charge + base .length)}
   (firstOrder_diagonal j).symm
 
 end
-end Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
+section
 
 open Chemlib.Foundations
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
@@ -321,4 +322,5 @@ theorem RotorLine.dark (m : RotorLine n) (x : ℝ) (a : m.i.val ≠ m.j.val + 1)
 
 end
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection

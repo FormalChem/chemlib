@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
@@ -23,7 +23,7 @@ All energies refer to the same internal-energy representation in entropy and vol
 
 Reference: Denbigh, *The Principles of Chemical Equilibrium*, 4th ed. (1981), Ch. 5.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `GibbsAt` (4 local fields — `energy`, `state`, `temp_eq`, `pressure_eq`;
   no parent). `HelmholtzAt` (3 local fields — `energy`, `entropy`, `temp_eq`; no parent).
@@ -63,13 +63,14 @@ structure HelmholtzAt (U s : Field) (z : State) : Prop where
 
 /-- All four Legendre identities, evaluated in the natural charts at one physical state. -/
 theorem legendre_identities {U s v : Field} {q : State → State} {x : State}
-    (m : ModelAssumptions U s v q x) :
+    (_hU : ContDiffAt ℝ 2 U x) (ctv : ChartAt (tv U) (fromTV s) x)
+    (csp : ChartAt (sp U) (fromSP v) x) (ctp : ChartAt (tp U) q x) :
     helmholtz U s (tv U x) = U x - temperature U x * x.1 ∧
     enthalpy U v (sp U x) = U x + pressure U x * x.2 ∧
     gibbs U q (tp U x) = helmholtz U s (tv U x) + pressure U x * x.2 ∧
     gibbs U q (tp U x) = enthalpy U v (sp U x) - temperature U x * x.1 := by
-  have hs := m.temperatureVolume.through
-  have hv := m.entropyPressure.through
+  have hs := ctv.through
+  have hv := csp.through
   have hA : helmholtz U s (tv U x) = U x - temperature U x * x.1 := by
     unfold helmholtz
     rw [hs, show s (tv U x) = x.1 from congrArg Prod.fst hs]
@@ -79,15 +80,16 @@ theorem legendre_identities {U s v : Field} {q : State → State} {x : State}
     rw [hv, show v (sp U x) = x.2 from congrArg Prod.snd hv]
     rfl
   have hG : gibbs U q (tp U x) = helmholtz U s (tv U x) + pressure U x * x.2 := by
-    rw [gibbs, m.temperaturePressure.through, hA]; rfl
+    rw [gibbs, ctp.through, hA]; rfl
   exact ⟨hA, hH, hG, by rw [hG, hA, hH]; ring⟩
 
 /-- The enthalpy in the quotient derivative equals the Maxwell enthalpy in (S,P)
 at the corresponding state. -/
 theorem enthalpyTP_eq_enthalpy {U s v : Field} {q : State → State} {x : State}
-    (m : ModelAssumptions U s v q x) :
+    (hU : ContDiffAt ℝ 2 U x) (ctv : ChartAt (tv U) (fromTV s) x)
+    (csp : ChartAt (sp U) (fromSP v) x) (ctp : ChartAt (tp U) q x) :
     enthalpyTP U q (tp U x) = enthalpy U v (sp U x) := by
-  rw [enthalpyTP, m.temperaturePressure.through, (legendre_identities m).2.1]
+  rw [enthalpyTP, ctp.through, (legendre_identities hU ctv csp ctp).2.1]
   rfl
 
 private theorem temperature_slice {f : Field} {a b : ℝ} {z : State}

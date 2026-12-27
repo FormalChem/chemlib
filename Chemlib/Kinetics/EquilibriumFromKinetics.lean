@@ -15,9 +15,9 @@ public import Chemlib.Foundations.QuantityBridge
 /-!
 # Equilibrium constants from reversible elementary kinetics
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; `RatePair` abbreviates the upstream
+- **Premise structure**: no separate premise structure; `RatePair` abbreviates the upstream
   first-order assumptions, so each step supplies one positive forward and one positive reverse
   coefficient.
 - **Physical idealizations**: Elementary steps obey mass action at fixed temperature, and
@@ -44,7 +44,7 @@ open Filter Topology Thermodynamics
 open scoped BigOperators
 
 /-- The upstream first-order model supplies precisely the two positive coefficients. -/
-abbrev RatePair := ReversibleFirstOrder.ModelAssumptions
+abbrev RatePair := ReversibleFirstOrder.ReversibleFirstOrderModel
 
 /-- Forward rate coefficient divided by the reverse rate coefficient. -/
 def equilibriumConstant (k : RatePair) : ℝ := k.kf / k.kr

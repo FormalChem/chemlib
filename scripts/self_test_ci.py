@@ -159,6 +159,28 @@ end B""")
             rejects("cannot read public file", repo.hygiene)
 
 
+def v033_gate_checks():
+    # Each fixture is isolated and must be rejected by the v0.33 hard gate.
+    rejects("G2 ModelAssumptions", architecture.check_v033_gates,
+            {"Chemlib.Test.Model": "module\nstructure ModelAssumptions where\n  x : Nat\n"})
+    for path in ("ChemlibTest/Fault.lean", "Examples/Fault.lean", "Chemlib/Docs/README.md"):
+        rejects("G2 ModelAssumptions", architecture.check_v033_gates,
+                {path: "A ModelAssumptions token\n"})
+    for problem in ("staleAdjudications", "unclassified"):
+        rejects("G10 preserved architecture checks", architecture.check_v033_gates,
+                {}, {"problems": {problem: ["fixture"]}})
+    rejects("G4 forbidden *Core", architecture.check_v033_gates,
+            {"Chemlib.Test.BadCore": "module\ndef x := 1\n"})
+    rejects("G5 forbidden *Quantity", architecture.check_v033_gates,
+            {"Chemlib.Test.BadQuantity": "module\ndef x := 1\n"})
+    rejects("G6 forbidden *Instances", architecture.check_v033_gates,
+            {"Chemlib.Test.BadInstances": "module\ndef x := 1\n"})
+    rejects("G7 non-whitelisted", architecture.check_v033_gates,
+            {"Chemlib.Test.DimensionalBad": "module\ndef x := 1\n"})
+    rejects("G8 namespace reopen", architecture.check_v033_gates,
+            {"Chemlib.Test.Reopen": "module\nnamespace X\nend X\nnamespace X\nend X\n"})
+
+
 def source_checks():
     files = [Path("Chemlib/A.lean"), Path("Chemlib/B.lean")]
     text = "module\n\npublic import Chemlib.A\npublic import Chemlib.B\n"
@@ -988,8 +1010,8 @@ def migration_checks():
 
 
 def witness_checks():
-    section = "/-\n## ModelAssumptions\n" + "- **Point**\n" * 5 + "-/\n"
-    row = dict(file="Example.lean", fqn="Example.ModelAssumptions", witness_fqn="Example.good",
+    section = "/-\n## Physical Scope\n" + "- **Point**\n" * 5 + "-/\n"
+    row = dict(file="Example.lean", fqn="Example.PhysicalScope", witness_fqn="Example.good",
                witness_display="good", witness_line=8)
     with patch.object(Path, "read_text", return_value=section):
         assert docs_build.witness(row) == ("good", 8)
@@ -1085,6 +1107,7 @@ end Chemlib.Probe
 if __name__ == "__main__":
     os.chdir(repo.ROOT)
     architecture_checks()
+    v033_gate_checks()
     source_checks()
     lakefile_checks()
     barrel_checks()

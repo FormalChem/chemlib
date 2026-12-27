@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.Premises
@@ -40,7 +40,7 @@ and treats ideal or non-ideal chemical potentials as given. Space charge in the 
 region and the structure of the double layer are excluded; the gauge statement concerns
 measurable differences only.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: The gas constant `R` (J mol⁻¹ K⁻¹), temperature `T` (K),
   Faraday constant `F` (C mol⁻¹) and dimensionless activities `a1, a2` are positive. The

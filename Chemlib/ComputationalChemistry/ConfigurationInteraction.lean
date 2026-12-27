@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
-public import Chemlib.QuantumChemistry.ElectronicStructureCore
+public import Chemlib.QuantumChemistry.ElectronicStructure
 
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
@@ -14,7 +14,7 @@ public import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Configuration interaction in a fixed finite orbital basis
 
-## Physical scope
+## Physical Scope
 
 Coordinates are orthonormal determinants (or spin-adapted configurations in a fixed
 symmetry sector). The Hamiltonian matrix is Hermitian. Selecting configurations is
@@ -413,12 +413,10 @@ theorem ciEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
 
 end
 
-end Chemlib.ComputationalChemistry.ConfigurationInteraction
 
-namespace Chemlib.ComputationalChemistry.ConfigurationInteraction
 
 open Chemlib.QuantumChemistry
-open HylleraasUndheimMacDonald ElectronicStructureCore
+open HylleraasUndheimMacDonald ElectronicStructure
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 variable {I J : Type*} [Fintype I] [DecidableEq I] [Nonempty I]

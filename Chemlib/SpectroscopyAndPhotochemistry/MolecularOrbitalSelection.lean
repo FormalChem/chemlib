@@ -20,6 +20,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 noncomputable section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
+section
 
 open Representation
 open scoped InnerProductSpace
@@ -246,9 +247,9 @@ theorem transition_units (u : UnitScale) (p : PlanckConstant) (c : Quantity Velo
       toUnits u (planckQuantity p) * (toUnits u c * toUnits u w) := by
   rw [frequency_units, spectralFrequency, toUnits_cast, toUnits_mul]
 
-end Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
+section
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -268,6 +269,7 @@ theorem orbital_line {Q : Type*} {d : ℕ} [QuantumHamiltonianSystem Q (Wavefunc
     levelEnergy_of_eigen (op q) hx ha, levelEnergy_of_eigen (op q) hy hb]
   chemlib_units
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
 
 noncomputable section

@@ -18,11 +18,11 @@
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014).\par
 
 \section{Dimensionally typed turnover frequency, Langmuir exposure, surface energy, BET, and impingement laws}
-\label{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis}
-\lean{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis}
+\label{Chemlib.SurfaceAndCatalysis.Units}
+\lean{Chemlib.SurfaceAndCatalysis.Units}
 \leanok
-\uses{Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation,Chemlib.SurfaceAndCatalysis.EyringTST,Chemlib.SurfaceAndCatalysis.FowlerGuggenheim,Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood,Chemlib.SurfaceAndCatalysis.MarsVanKrevelen,Chemlib.SurfaceAndCatalysis.MetalDispersion,Chemlib.SurfaceAndCatalysis.SurfaceDiffusion,Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity,Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle}
-\proves{Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos}
+\uses{Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation,Chemlib.SurfaceAndCatalysis.EyringTST,Chemlib.SurfaceAndCatalysis.FowlerGuggenheim,Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood,Chemlib.SurfaceAndCatalysis.MarsVanKrevelen,Chemlib.SurfaceAndCatalysis.MetalDispersion,Chemlib.SurfaceAndCatalysis.SurfaceDiffusion,Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units,Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle}
+\proves{Chemlib.SurfaceAndCatalysis.Units.turnoverFrequency_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
 \section{Langmuir-Hinshelwood bimolecular surface kinetics}
@@ -37,7 +37,7 @@
 \label{Chemlib.SurfaceAndCatalysis.SiteBlocking}
 \lean{Chemlib.SurfaceAndCatalysis.SiteBlocking}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
 \proves{Chemlib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure}
 \noindent\textit{Primary literature:} Bartholomew, Applied Catalysis A 212 (2001), 17–60.\par
 
@@ -45,16 +45,16 @@
 \label{Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis}
 \lean{Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis}
 \leanok
-\uses{Chemlib.Bridges.KineticsSurfaceBridge,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation,Chemlib.SurfaceAndCatalysis.EleyRideal,Chemlib.SurfaceAndCatalysis.FowlerGuggenheim,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood,Chemlib.SurfaceAndCatalysis.MarsVanKrevelen,Chemlib.SurfaceAndCatalysis.MetalDispersion,Chemlib.SurfaceAndCatalysis.SiteBlocking,Chemlib.SurfaceAndCatalysis.SurfaceDiffusion,Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity}
+\uses{Chemlib.Bridges.KineticsSurfaceBridge,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation,Chemlib.SurfaceAndCatalysis.EleyRideal,Chemlib.SurfaceAndCatalysis.FowlerGuggenheim,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood,Chemlib.SurfaceAndCatalysis.MarsVanKrevelen,Chemlib.SurfaceAndCatalysis.MetalDispersion,Chemlib.SurfaceAndCatalysis.SiteBlocking,Chemlib.SurfaceAndCatalysis.SurfaceDiffusion,Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units}
 \proves{Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis.diffusion_ramp}
 \noindent\textit{Primary literature:} Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics, Ch. 3. P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.\par
 
 \section{Temperature ramps and desorption peaks in coherent units}
-\label{Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity}
-\lean{Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity}
+\label{Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units}
+\lean{Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units}
 \leanok
 \uses{Chemlib.Kinetics.ActivatedRateClass,Chemlib.SurfaceAndCatalysis.ThermalDesorption}
-\proves{Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.peakTemperature_unique}
+\proves{Chemlib.SurfaceAndCatalysis.ThermalDesorption.peakTemperature_unique}
 \noindent\textit{Primary literature:} P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.\par
 
 \section{Christiansen turnover for a reversible ring}
@@ -69,7 +69,7 @@
 \label{Chemlib.SurfaceAndCatalysis.Simplex}
 \lean{Chemlib.SurfaceAndCatalysis.Simplex}
 \leanok
-\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.SurfaceAndCatalysis.withVacancy_closed_iff}
 \noindent\textit{Primary literature:} Boyd and Vandenberghe, Convex Optimization (2004), Ch. 2.\par
 
@@ -117,7 +117,7 @@
 \label{Chemlib.SurfaceAndCatalysis.TemkinIsotherm}
 \lean{Chemlib.SurfaceAndCatalysis.TemkinIsotherm}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.IsothermInterface,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.IsothermInterface,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
 \proves{Chemlib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_eq_logRatio}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Somorjai and Li, Introduction to Surface Chemistry and Catalysis, 2nd ed. (2010).\par
 
@@ -125,7 +125,7 @@
 \label{Chemlib.SurfaceAndCatalysis.EyringTST}
 \lean{Chemlib.SurfaceAndCatalysis.EyringTST}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.TransitionStateTheory,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.QuantumChemistry.VariationalPrinciple,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.TransitionStateTheory,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.QuantumChemistry.VariationalPrinciple,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
 \proves{Chemlib.SurfaceAndCatalysis.EyringTST.eyring_gibbs}
 \noindent\textit{Primary literature:} Eyring, J. Chem. Phys. 3 (1935), 107-115; Evans and Polanyi, Trans. Faraday Soc. 31 (1935), 875-894.\par
 
@@ -133,7 +133,7 @@
 \label{Chemlib.SurfaceAndCatalysis.FowlerGuggenheim}
 \lean{Chemlib.SurfaceAndCatalysis.FowlerGuggenheim}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
 \proves{Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff}
 \noindent\textit{Primary literature:} Fowler and Guggenheim, Statistical Thermodynamics (1939); Hill, An Introduction to Statistical Thermodynamics (1960).\par
 
@@ -141,7 +141,7 @@
 \label{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
 \lean{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm}
 \proves{Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.normalizedSelectivity_eq_henryRatio}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Chorkendorff and Niemantsverdriet, Concepts of Modern Catalysis and Kinetics (2003).\par
 

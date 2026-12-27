@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
@@ -27,7 +27,7 @@ Both differentiations of the pressure equation below use the same branch.
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Chapter 3.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Fixed-composition Helmholtz potential `F(T, V)` in
   temperature–volume coordinates with a local volume branch `v(T, p)`; entropy

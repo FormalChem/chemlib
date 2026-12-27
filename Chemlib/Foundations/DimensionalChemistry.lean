@@ -17,7 +17,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Dimensional chemistry laws
 
-## Physical scope
+## Physical Scope
 
 All readings use coherent units. The SI formulas use ordinary frequency and momentum
 magnitude. Absorbance assumes a homogeneous dilute sample and a decadic extinction

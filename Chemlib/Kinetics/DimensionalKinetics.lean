@@ -5,9 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Kinetics.SensitivityControl
-public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+public import Chemlib.SurfaceAndCatalysis.Units
 
-public import Chemlib.Kinetics.AutocatalysisQuantity
+public import Chemlib.Kinetics.Autocatalysis.Units
 public import Chemlib.Kinetics.ActivationVolume
 public import Chemlib.Kinetics.RRKMRate
 public import Chemlib.Kinetics.ParallelReactions
@@ -19,7 +19,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Dimensional kinetics
 
-## Physical scope
+## Physical Scope
 
 Positive rate constants describe irreversible first-order decay and a quadratic rate law. The
 Eyring frequency excludes the transmission factor. The squared speed is a single Cartesian thermal
@@ -201,7 +201,7 @@ theorem parallel_halfLife_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [
 
 /-- Doubling of the autocatalytic ratio and halving under the same linear frequency take
 the same time, including the unit conversion. -/
-@[chemlib_simp] theorem ratio_doubling_time (m : Autocatalysis.ModelAssumptions) :
+@[chemlib_simp] theorem ratio_doubling_time (m : Autocatalysis.AutocatalysisModel) :
     firstOrderHalfLife (Autocatalysis.growthFrequency m) = Autocatalysis.doublingTime m := by
   apply Quantity.ext
   exact firstOrderHalfLife_si (Autocatalysis.growthFrequency m)
@@ -220,7 +220,7 @@ the same time, including the unit conversion. -/
   rw [mul_one, mul_div_cancel₀ _ h.ne']
 
 /-- No RRKM exposure can accumulate below threshold. -/
-@[chemlib_simp] theorem subthreshold_exposure (m : RRKMRate.ModelAssumptions)
+@[chemlib_simp] theorem subthreshold_exposure (m : RRKMRate.RRKMRateModel)
     (E : Quantity Energy) (h : E.value < m.barrier) (dt : Quantity (base .time)) :
     RRKMRate.microExposure m E dt = 0 := by
   apply Quantity.ext
@@ -228,7 +228,7 @@ the same time, including the unit conversion. -/
   rfl
 
 /-- The transition-state sum still vanishes exactly at threshold. -/
-@[chemlib_simp] theorem threshold_exposure (m : RRKMRate.ModelAssumptions)
+@[chemlib_simp] theorem threshold_exposure (m : RRKMRate.RRKMRateModel)
     (dt : Quantity (base .time)) : RRKMRate.microExposure m ⟨m.barrier⟩ dt = 0 := by
   apply Quantity.ext
   rw [RRKMRate.microExposure_value]
@@ -242,7 +242,7 @@ the same time, including the unit conversion. -/
       DiffusionControlled.inwardFlux r D g / V.value := by
   rw [Quantity.div_value, DiffusionControlled.captureFlux_uptake r D c hc g]
 
-open Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+open Chemlib.SurfaceAndCatalysis.Units
 
 /-- Positive site turnover defines a positive equivalent first-order half-life. -/
 theorem turnover_halfLife_pos (r : Quantity (base .amount - base .time))
@@ -253,7 +253,7 @@ theorem turnover_halfLife_pos (r : Quantity (base .amount - base .time))
 /-- Apportioning a measured rate by its flux control coefficients recovers
 the original reading, including when individual controls are negative. -/
 theorem control_total {ι μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype μ] [DecidableEq μ]
-    (m : SensitivityControl.ModelAssumptions ι μ) (k : ι) (q : Quantity ReactionRate) :
+    (m : SensitivityControl.SensitivityControlModel ι μ) (k : ι) (q : Quantity ReactionRate) :
     ∑ i, SensitivityControl.fluxControl m k i * q.value = q.value := by
   rw [← Finset.sum_mul, SensitivityControl.flux_control_summation, one_mul]
 

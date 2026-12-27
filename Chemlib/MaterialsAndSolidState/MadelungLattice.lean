@@ -13,7 +13,7 @@ public import Chemlib.MaterialsAndSolidState.BornLandeLattice
 /-!
 # Madelung sums of point charges
 
-## Physical scope
+## Physical Scope
 
 Distances are measured from a reference ion. Its charge is the unit of relative
 charge, and its nearest-neighbour distance is the unit of length. The Coulomb

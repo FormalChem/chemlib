@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.BurnsideOrbits
 public import Chemlib.Structure.StructureClass
 public import Mathlib.Algebra.Algebra.Defs
@@ -23,7 +23,7 @@ any commutative rational algebra, so the weights may themselves be polynomials.
 
 Reference: G. Polya, Acta Mathematica 68 (1937), 145-254.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Each site receives one colour. The group action identifies
   symmetry-equivalent colourings.
@@ -37,6 +37,7 @@ Reference: G. Polya, Acta Mathematica 68 (1937), 145-254.
 @[expose] public section
 
 namespace Chemlib.Structure.PolyaEnumeration
+section
 
 open MulAction Equiv
 open scoped BigOperators
@@ -338,9 +339,9 @@ def cycleMass {Z : Type*} [Fintype Z] (p : Equiv.Perm Z) (q : Cycles p)
 
 end
 
-end Chemlib.Structure.PolyaEnumeration
+end
 
-namespace Chemlib.Structure.PolyaEnumeration
+section
 
 open MolecularStructure
 
@@ -352,4 +353,5 @@ theorem site_cycle_sum [Fintype V] (g : Γ) :
     ∑ q, cycleLength (perm sys m g) q = Fintype.card V :=
   sum_cycleLengths (perm sys m g)
 
+end
 end Chemlib.Structure.PolyaEnumeration

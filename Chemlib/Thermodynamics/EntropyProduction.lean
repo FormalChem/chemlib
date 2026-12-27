@@ -25,7 +25,7 @@ public import Chemlib.Thermodynamics.ClausiusInequality
 de Groot and Mazur, *Non-Equilibrium Thermodynamics* (1962), Chapters 3–5.
 For coupled channels positivity constrains the sum of flux–force products.
 
-## ModelAssumptions
+## Physical Scope
 
 The local equilibrium model uses linear fluxes with a constant, symmetric,
 positive-definite conductance matrix. Prescribed forces stay fixed during
@@ -86,7 +86,7 @@ theorem flux_zero_iff (X : Force n) : flux S X = 0 ↔ X = 0 := by
 
 /-- If the local balance accounts for the entropy excess of a finite contact
 path, reversibility is equivalent to vanishing forces throughout that path. -/
-theorem clausius_reversible_iff {State : Type*} (M : ClausiusInequality.ModelAssumptions State)
+theorem clausius_reversible_iff {State : Type*} (M : ClausiusInequality.ClausiusCycleModel State)
     {a b : State} {c : List ClausiusInequality.Contact}
     (h : M.possible a b (ClausiusInequality.ledger c)) (X : ℝ → Force n) (hc : Continuous X)
     (balance : ClausiusInequality.entropy M b - ClausiusInequality.entropy M a -

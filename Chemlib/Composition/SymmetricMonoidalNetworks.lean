@@ -5,10 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.CategoryTheory.Monoidal.Comon_
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-public import Chemlib.Composition.SymmetricMonoidalNetworksCore
+public import Chemlib.Composition.SymmetricMonoidalNetworks.Basic
 
 /-!
 # Symmetric monoidal category of open reaction networks

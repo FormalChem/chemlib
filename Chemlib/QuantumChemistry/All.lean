@@ -1,19 +1,14 @@
-/-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
--/
 module
 
 public import Chemlib.QuantumChemistry.AdditionTheorem
-public import Chemlib.QuantumChemistry.AdditionTheoremQuantity
+public import Chemlib.QuantumChemistry.AdditionTheorem.Units
 public import Chemlib.QuantumChemistry.AngularMomentum
 public import Chemlib.QuantumChemistry.BrillouinTheorem
 public import Chemlib.QuantumChemistry.ClebschGordan
-public import Chemlib.QuantumChemistry.ClebschGordanQuantity
+public import Chemlib.QuantumChemistry.ClebschGordan.Units
 public import Chemlib.QuantumChemistry.DegeneratePerturbation
 public import Chemlib.QuantumChemistry.DeterminantExpansion
-public import Chemlib.QuantumChemistry.ElectronicStructureCore
+public import Chemlib.QuantumChemistry.ElectronicStructure
 public import Chemlib.QuantumChemistry.GaussianIntegrals
 public import Chemlib.QuantumChemistry.HartreeFockExistence
 public import Chemlib.QuantumChemistry.HydrogenSpectrum
@@ -42,9 +37,3 @@ public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Chemlib.QuantumChemistry.SpinHalf
 public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Chemlib.QuantumChemistry.WignerEckart
-
-/-!
-# QuantumChemistry barrel module
-
-Quantum chemistry domain modules.
--/

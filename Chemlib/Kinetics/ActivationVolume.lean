@@ -5,14 +5,14 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Chemlib.Kinetics.TransitionStateTheory
 
 /-!
 # Activation volume and pressure dependence of rate constants
 
-## Physical scope
+## Physical Scope
 
 At fixed absolute temperature the activation volume is the pressure derivative of
 the molar activation Gibbs energy. The temperature, gas constant and Eyring
@@ -25,7 +25,7 @@ interval on which the postulated volume law holds. In the compressibility model
 Reference: Evans and Polanyi, *Some Applications of the Transition State Method*,
 Transactions of the Faraday Society 31 (1935), 875–894.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Isotherm` fixes the Eyring constants and temperature.
 - **Physical idealizations**: Transmission does not vary with pressure.
@@ -204,9 +204,7 @@ theorem logEquilibrium_hasDerivAt {K saddle a b : ℝ → ℝ} {vA vB : ℝ}
 
 end
 
-end Chemlib.Kinetics.ActivationVolume
 
-namespace Chemlib.Kinetics.ActivationVolume
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -233,11 +231,9 @@ noncomputable def pressureExposure (J : Isotherm) (G : ℝ → ℝ) (p : Quantit
   unfold pressureExposure
   rw [toUnits_cast, toUnits_mul]
 
-end Chemlib.Kinetics.ActivationVolume
 
 noncomputable section
 
-namespace Chemlib.Kinetics.ActivationVolume
 
 open Chemlib.Kinetics.ActivatedRateClass
 
@@ -268,6 +264,6 @@ theorem rate_upper (m : PressureSample) (h : 0 ≤ m.G m.p) :
     rate m.bath m.G m.p ≤ ActivatedRateLaw.prefactor m :=
   rate_le_prefactor_of_barrier_nonneg m h (mul_pos m.bath.R_pos m.bath.T_pos)
 
-end Chemlib.Kinetics.ActivationVolume
-
 end
+
+end Chemlib.Kinetics.ActivationVolume

@@ -5,8 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Structure.SachsTheoremCore
+public import Chemlib.Meta.Basic
+public import Chemlib.Structure.SachsTheorem.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 /-! # The Sachs coefficient theorem and half filling in molecular graphs
@@ -36,10 +36,10 @@ charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964), 119–134; C. A. Co
 *On the calculation of the energy in unsaturated hydrocarbon molecules*, Proc. Cambridge Philos.
 Soc. 36 (1940), 201–203.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A finite simple graph has decidable adjacency and vertex equality.
-  `CoulsonFormula.ModelAssumptions` supplies a uniform site energy, negative hopping,
+  `CoulsonFormula.CoulsonModel` supplies a uniform site energy, negative hopping,
   the affine orbital levels and a spectrum symmetric about zero.
 - **Physical idealizations**: Each site contributes one orbital. Bonding levels hold two
   electrons and zero modes hold one at half filling.
@@ -394,7 +394,7 @@ theorem half_filling_of_symmetric
 
 /-- Uniform Hückel site energy and negative hopping determine every orbital level.
 Spectral symmetry provides the neutral half-filled occupation. -/
-structure ModelAssumptions where
+structure CoulsonModel where
   /-- Common energy of an isolated site. -/
   siteEnergy : ℝ
   /-- Resonance integral between adjacent sites. -/
@@ -420,7 +420,7 @@ theorem ethylene_roots : (charPoly (pathGraph 2)).roots = ({1, -1} : Multiset �
   norm_num [charmatrix_apply, adjMatrix_apply, pathGraph_adj]
   ring
 
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (pathGraph 2)) := by
+theorem coulsonModel_nonempty : Nonempty (CoulsonModel (pathGraph 2)) := by
   refine ⟨⟨0, -1, by norm_num, fun j => -eigenvalue (pathGraph 2) j,
     fun _ => by simp, ?_⟩⟩
   rw [ethylene_roots]

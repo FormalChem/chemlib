@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Dynamics.FlowClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -24,7 +24,7 @@ oscillator, uniqueness and polar coordinates identify the entire energy level wi
 one orbit. For Lyapunov functions, a strict decrease away from stationary points
 rules out nonconstant periodic motions.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: An autonomous planar field transports a scalar observable with zero
   directional derivative.
@@ -317,9 +317,7 @@ theorem lyapunov_no_nonconstant_periodic (hx : IsTrajectory F x) (hD : ∀ t, x 
 
 end
 
-end Chemlib.Dynamics.FirstIntegrals
 
-namespace Chemlib.Dynamics.FirstIntegrals
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

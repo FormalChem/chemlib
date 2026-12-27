@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Mathlib.Analysis.Calculus.Taylor
@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Free energy perturbation and thermodynamic integration
 
-## Physical scope
+## Physical Scope
 
 Finite sums use counting measure on the same nonempty sets of microstates as
 `MicrocanonicalEnsemble`. Inverse temperature is β = 1/(k T). The identities
@@ -278,9 +278,7 @@ theorem two_state_truncation_strict :
 
 end
 
-end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
-namespace Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -301,11 +299,9 @@ open Chemlib.Foundations.Premises
   rw [couplingQuantity, toUnits_add, toUnits_smul]
   rfl
 
-end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
@@ -345,6 +341,6 @@ def entropyLoss (ΔF : Quantity Energy) (t : PositiveTemperature) : Quantity Ent
     toUnits u (entropyLoss ΔF t) = toUnits u ΔF / toUnits u (temperatureQuantity t) := by
   rw [entropyLoss, toUnits_cast, toUnits_div]
 
-end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
-
 end
+
+end Chemlib.StatisticalMechanics.FreeEnergyPerturbation

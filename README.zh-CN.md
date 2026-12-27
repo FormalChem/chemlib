@@ -1,9 +1,9 @@
 # chemlib
 
-[![Release](https://img.shields.io/badge/release-v0.32.0-blue)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.33.0-blue)](CHANGELOG.md)
 [![Lean](https://img.shields.io/badge/Lean-4.36.0-purple)](lean-toolchain)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
-[![Audit](https://img.shields.io/badge/audit-420%2F420%20fresh-brightgreen)](docs/SEMANTIC_AUDIT.md)
+[![Audit](https://img.shields.io/badge/audit-419%2F419%20fresh-brightgreen)](docs/SEMANTIC_AUDIT.md)
 
 **经严格审计、机器可核验的 Lean 4 化学核心库。**
 
@@ -22,7 +22,7 @@
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.32.0"
+rev = "v0.33.0"
 ```
 
 先用 `lake exe cache get` 获取预编译的 `mathlib` oleans。预编译的 `chemlib` 产物可通过
@@ -68,12 +68,12 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 
 | 指标 | 数值 |
 |---|---:|
-| Lean 4 文件 | `Chemlib/` 下 **455** 个（**433** 个非聚合模块 + **22** 个领域 `All.lean` 聚合入口）加根模块 `Chemlib.lean`，共 **456** 个已编译模块 |
-| 目录条目 | **420** 条 proved（**9,116** 条登记定理；`v0.32.0` 退役 **4** 条，累计 **9** 条） |
-| 已审声明 | **9,128** 条（9,116 条目录定理 + 12 条共享 `Foundations.Premises` 声明） |
-| 语义审计结论 | **212** 条 `verified_faithful`（50.5%）、**208** 条 `verified_with_caveats`（49.5%）、**0** 条 `stale` |
-| 内核定理 / 见证 | **11,011** 条内核定理加 **109** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，`<= 2` 行占比 **28.91%**） |
-| 带见证的前提结构体 | **123** 个 |
+| Lean 4 文件 | `Chemlib/` 下 **454** 个（**432** 个非聚合模块 + **22** 个领域 `All.lean` 聚合入口）加根模块 `Chemlib.lean`，共 **455** 个已编译模块 |
+| 目录条目 | **419** 条 proved（**9,114** 条登记定理；`v0.33.0` 退役 **4** 条，累计 **13** 条） |
+| 已审声明 | **9,126** 条（9,114 条目录定理 + 12 条共享 `Foundations.Premises` 声明） |
+| 语义审计结论 | **212** 条 `verified_faithful`（50.6%）、**207** 条 `verified_with_caveats`（49.4%）、**0** 条 `stale` |
+| 内核定理 / 见证 | **11,010** 条内核定理加 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，`<= 2` 行占比 **28.90%**） |
+| 带见证的前提结构体 | **121** 个 |
 | `sorry`、额外公理、超过 800 行的文件 | **0**、**0**、**0** |
 | 裸 `import Mathlib.Tactic` 行、无 `Premises` 的领域裸常量模块 | **0**、**0** |
 
@@ -87,7 +87,7 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   `LinearFluxLaw` 接口现为普通结构体（`DynamicalFlow`、`MolecularStructure`、`LinearFluxLaw`）。
 - **共享前提**：[`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   通过 **13** 个前提结构体记录物理状态假设（正温度、压力、体积、物质的量、浓度与活度，以及
-  流体态与溶液态）；全库共声明 **123** 个带见证的前提结构体。
+  流体态与溶液态）；全库共声明 **121** 个带见证的前提结构体。
 - **量纲化量**：`Chemlib.Foundations.Units` 定义以有理 SI 量纲为索引的 `Quantity d`、
   精确基本常量与单位标度；`Chemlib.Meta` 提供 `dim_eq`、`chemlib_simp`、`positivity` 与
   `fun_prop` 扩展。
@@ -106,11 +106,18 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   `Structure`）均不依赖 `MeasureTheory` 与 `Fourier`（`CoulsonFormula` 与 `Structure.All` 为
   显式 barrel/积分例外）。`scripts/architecture_metrics.py --check-v032` 基于 Lean 内核依赖图
   强制 **11** 个准入核心类型类、空字段载体为 0、转发桩为 0、反向导入为 0、叠加层为 0 与分层
-  泄漏为 0；`scripts/self_test_ci.py` 运行 **12** 个确定性负向 fixture。全部 **420** 条目录条目
-  均具备最新独立双盲审计（**212** 条 `verified_faithful`、**208** 条 `verified_with_caveats`、
-  **0** 条 `stale`），`v0.32.0` 退役 **4** 条条目并完成 **61/61** 条声明映射。`v0.32.0` 是
-  pre-1.0 锁步破坏性发布：移除历史兼容壳、转发桩、EOS 垫片与末尾附加定理，并以 Lean 等价证明
-  同步迁移下游 `FormalChem`。这交付了一个干净、去包袱的基础层，尚未宣称全面对标 Mathlib。
+  泄漏为 0；`scripts/architecture_metrics.py --check-v033` 另行强制全部 **10** 项零包袱硬性闸门
+  G1–G10（内核类型索引、源码与目录中零 `ModelAssumptions`；零 `*Core`、`*Quantity` 与
+  `*Instances` 模块；量纲模块白名单；同文件命名空间重开为零；固定 `v0.32.0` 文件与非空行数基线
+  净删；以及保留的 `v0.32.0` 架构不变式），`scripts/self_test_ci.py` 运行确定性负向 fixture，
+  包括 G1–G10 故障注入。全部 **419** 条目录条目均具备最新独立双盲审计（**212** 条
+  `verified_faithful`、**207** 条 `verified_with_caveats`、**0** 条 `stale`），`v0.33.0` 退役
+  **4** 条条目并完成 **47/47** 条声明映射，并将全部 **121** 个前提结构体的文档标题统一为
+  `## Physical Scope`。`v0.33.0` 是 pre-1.0 零包袱发布：消除 `ModelAssumptions` 与
+  `NonIdealModelAssumptions`（46 + 1 个重命名为领域语义名称；3 个纯 `Prop` 包装或缩写内联/移除
+  且不削弱任何结论），合并扁平 `*Core`/`*Quantity`/`*Instances` 模块与重复命名空间重开，并将
+  八个 `Dimensional<Domain>` 模块迁移至 `<Domain>/Units.lean`。这交付了一个干净、去包袱的基础层，
+  尚未宣称全面对标 Mathlib。
 - **理论化学结果**：库中证明了无界自伴哈密顿量及其完整的 Kato–Rellich 相对有界扰动界、
   按扇区索引的 `QuantumHamiltonianSystem` 电离隙、径向 Coulomb Hardy 与相对界、
   有限基 Hartree–Fock 存在性、分子波函数的正交对称作用、含精确核电荷 `Z` 的氢原子径向能谱、
@@ -143,7 +150,7 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 ```bash
 lake build                         # 以警告即错误模式编译全库
 lake lint                          # 经 Chemlib.LintAll 运行 batteries/runLinter
-lake exe module-system             # 校验全部 456 个已编译模块的 Lean 4.36 module 数据
+lake exe module-system             # 校验全部 455 个已编译模块的 Lean 4.36 module 数据
 python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公理与公共规范检查
 ```
 
@@ -171,7 +178,7 @@ python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公�
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.32.0},
+  version = {0.33.0},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}

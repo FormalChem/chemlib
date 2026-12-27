@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.MolecularGraph
 public import Chemlib.Structure.BurnsideOrbits
 public import Mathlib.Combinatorics.SimpleGraph.Maps
@@ -22,7 +22,7 @@ the group order, and a stabilizer chain computes that order from successive indi
 Burnside counting links transitivity to the number of vertex orbits. For the six-membered
 ring, the group has order twelve and the base edge has an orbit of size six.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Orbit sizes and group orders are dimensionless counts.
 - **Model choices**: A simple graph represents the hydrogen-suppressed molecular skeleton.

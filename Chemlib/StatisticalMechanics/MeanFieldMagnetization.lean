@@ -19,7 +19,7 @@ Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 12.  The dimensionless argum
 single-spin partition function is β (K m + h), with K = J q and β = 1 / (k T).
 The log-cosh and spin-entropy free energies yield the same stationarity equation.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Each spin has a positive integer number `q` of neighbours.
   The exchange energy `J`, Boltzmann constant `k` (energy per kelvin) and temperature `T`
@@ -34,7 +34,7 @@ The log-cosh and spin-entropy free energies yield the same stationarity equation
 - **Failure modes**: At `T = 0` the inverse temperature is undefined physically. At
   `T = Tc` and `m = 0` the susceptibility denominator vanishes. The approximation omits
   spatial fluctuations and does not establish exact critical exponents in low dimensions.
-- **Prerequisite structure**: `ModelAssumptions J q k T` has four fields, `exchange_pos`,
+- **Prerequisite structure**: `physical premises J q k T` has four fields, `exchange_pos`,
   `coordination_pos`, `boltzmann_pos` and `temperature_pos`, with no parent structure.
 
 For x > 0 the secant tanh(x) / x decreases strictly from one, giving uniqueness
@@ -700,18 +700,10 @@ theorem critical_isotherm_limit {k c : ℝ} (hk : 0 < k) (hc : 0 < c) :
 
 /-! ## Lattice parameters and the phase boundary -/
 
-/-- Ferromagnetic Ising lattice at strictly positive absolute temperature. -/
-structure ModelAssumptions (J : ℝ) (q : ℕ) (k T : ℝ) : Prop where
-  exchange_pos : 0 < J
-  coordination_pos : 0 < q
-  boltzmann_pos : 0 < k
-  temperature_pos : 0 < T
-private theorem admissible_temperatures {T : ℝ} (hT : 0 < T) : ModelAssumptions 1 1 1 T :=
-  ⟨one_pos, Nat.zero_lt_one, one_pos, hT⟩
-
 /-- Phases for positive exchange J, positive coordination q, and positive
 Boltzmann constant k. The temperature scale is fixed by the exchange energy J q. -/
-theorem lattice_phase_diagram {J k T : ℝ} {q : ℕ} (model : ModelAssumptions J q k T) :
+theorem lattice_phase_diagram {J k T : ℝ} {q : ℕ}
+    (hJ : 0 < J) (hq : 0 < q) (hk : 0 < k) (hT : 0 < T) :
     let c := curieTemperature J q k
     let t := T / c
     let β := (k * T)⁻¹
@@ -724,7 +716,6 @@ theorem lattice_phase_diagram {J k T : ℝ} {q : ℕ} (model : ModelAssumptions 
       (∀ m, m ≠ -spontaneous t → m ≠ spontaneous t →
         mfFreeEnergy β K 0 (spontaneous t) < mfFreeEnergy β K 0 m) ∧
       (∀ᶠ m in 𝓝[≠] (0:ℝ), mfFreeEnergy β K 0 m < mfFreeEnergy β K 0 0)) := by
-  obtain ⟨hJ, hq, hk, hT⟩ := model
   dsimp only
   have hK : 0 < J * q := mul_pos hJ (by exact_mod_cast hq)
   have hc : 0 < curieTemperature J q k := div_pos hK hk
@@ -792,7 +783,5 @@ theorem canonical_spin_response (k : BoltzmannConstant) (t : PositiveTemperature
 theorem spin_capacity (k t H) : 0 ≤ CanonicalEnsemble.heatCapacity (meanFieldSpinCanonical k t H) :=
   heatCapacity_nonneg _
 end
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1) :=
-  ⟨admissible_temperatures one_pos⟩
 
 end Chemlib.StatisticalMechanics.MeanFieldMagnetization

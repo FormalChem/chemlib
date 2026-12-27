@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Structure.ConfigurationManifold
 public import Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
@@ -17,7 +17,7 @@ public import Chemlib.Meta.SimpSets
 /-!
 # Anti-periplanar E2 elimination
 
-## Physical scope
+## Physical Scope
 
 Use a common viewing direction along the reacting carbon-carbon bond. In a
 three-component orbital basis, the first component is invariant under bond
@@ -321,9 +321,7 @@ theorem anti_selectivity {A B : Type*} [ActivatedRateLaw A] [ActivatedRateLaw B]
 @[chemlib_simp] theorem anti_strength (s p : ℝ) : overlapStrength s p Real.pi = (s + p) ^ 2 := by
   simp [overlapStrength, orbitalOverlap_rotation]
 
-end Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
 
-namespace Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
 
 open Chemlib.Structure.ConfigurationManifold
 

@@ -12,7 +12,7 @@ The positive square root and its inverse are constructed in the eigenbasis of th
 overlap. In that basis the trace maximized by symmetric orthogonalization is a
 positively weighted sum of the real parts of unitary diagonal entries.
 
-## Physical scope
+## Physical Scope
 
 The finite list of occupied orbitals is linearly independent in a real or complex
 inner product space. Its Gram matrix is therefore positive definite.
@@ -24,6 +24,7 @@ wave functions in the theory of molecules and crystals”, J. Chem. Phys. 18 (19
 @[expose] public section
 
 namespace Chemlib.QuantumChemistry.LowdinOrthogonalization
+section
 
 noncomputable section
 open Matrix Unitary Chemlib.QuantumChemistry.SlaterDeterminant
@@ -379,13 +380,13 @@ theorem lowdin_distance_minimal (hφ : (gram 𝕜 φ).PosDef) {X : Matrix (Fin n
 
 end
 
-end Chemlib.QuantumChemistry.LowdinOrthogonalization
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.LowdinOrthogonalization
+section
 
 open Matrix
 open scoped Matrix ComplexOrder
@@ -414,9 +415,9 @@ theorem distortionEnergy_minimal (h : (gram ℂ φ).PosDef) (hx : Xᴴ * gram �
     distortionEnergy φ (inverseSqrt h) e ≤ distortionEnergy φ X e :=
   mul_le_mul_of_nonneg_right (lowdin_distance_minimal h hx) he
 
-end Chemlib.QuantumChemistry.LowdinOrthogonalization
+end
 
-namespace Chemlib.QuantumChemistry.LowdinOrthogonalization
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -432,5 +433,8 @@ noncomputable def relativeCost (e gap : Quantity Energy) : Quantity Dimensionles
 @[chemlib_simp] theorem relativeCost_units (e gap : Quantity Energy) (s : UnitScale) :
     toUnits s (distortionEnergy φ X e) / toUnits s gap = (relativeCost φ X e gap).value :=
   dimensionless_ratio_unit_invariant s _ _
+
+end
+end
 
 end Chemlib.QuantumChemistry.LowdinOrthogonalization

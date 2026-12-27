@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
@@ -19,7 +19,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 /-!
 # Thermodynamics of open systems
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `OpenStoichiometry` (3 local fields — `nuX`, `nuY`, `nuElectron`; no
   parent). `PositiveKinetics` (5 local fields — `domain`, `forward`, `reverse`, `forward_pos`,

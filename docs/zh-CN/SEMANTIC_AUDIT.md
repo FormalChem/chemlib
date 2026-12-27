@@ -3,13 +3,13 @@
 > 英文台账：[`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)
 
 <!-- generated:coverage:begin -->
-本台账记录 `FormalChem/chemlib` 全部 **420 条 proved 目录条目**（9,116 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
+本台账记录 `FormalChem/chemlib` 全部 **419 条 proved 目录条目**（9,114 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
 
 ## 覆盖摘要
 
-- **已审目录条目**：**420 / 420（100%）**——**212** 条 `verified_faithful`、**208** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**419 / 419（100%）**——**212** 条 `verified_faithful`、**207** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**9,128**（9,116 条目录定理 + 12 条共享基础前提声明）
+- **已审声明总数**：**9,126**（9,114 条目录定理 + 12 条共享基础前提声明）
 <!-- generated:coverage:end -->
 
 ## 历史归档
@@ -120,3 +120,21 @@ Track A 的 25 个条目（15 个新增模块与 10 个既有条目）均对照�
 - 审计发现的所有 `needs_revision` 均为元数据/caveats 问题，已在本次发布中修正；全部活动条目的最终结论为 `verified_faithful` 或 `verified_with_caveats`，无 `needs_revision`。
 
 全部 **420** 条目录条目在 `c8a7d925fc63fca7fa175884c36a8e847162bf21` 处均为最新：**212** 条 `verified_faithful`、**208** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`；其中 414 条刷新条目为 **206/208**，7 条原样保留条目为 **7/0**。台账覆盖 **9,116** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **9,128** 条已审声明），并保留 **9** 条退役记录（本版本新增 4 条）。
+
+## v0.33.0 双盲语义审计（2026-12-27）
+
+代码锚点：`f219ef3f6edf4d14861e6d558389d3a153829fdd`（2026-12-27）。
+
+| 范围 | 条目数 | 独立审计员 |
+|---|---:|---|
+| Track A：活动目录条目、`SA-INFRA-Premises` 与 `CORE-THERMO-06` 退役 | 88 条活动条目 + `SA-INFRA-Premises` + `CORE-THERMO-06` | `claude_sonnet_5_5` 与 `minimax_m4` |
+| Track B+C：活动目录条目 | 331 | `claude_sonnet_5_5` 与 `minimax_m4` |
+| 条目 ID 退役（`M6-W2-StoichCore`、`M6-W4-ElectronicStructureCore`、`M6-W4-MolecularCore`） | 3 条退役条目 | `claude_sonnet_5_5` 与 `minimax_m4` |
+
+全部 **419** 条活动目录条目与 **`Chemlib.Foundations.Premises`** 基础设施模块均在 `f219ef3f6edf4d14861e6d558389d3a153829fdd` 处完成 v0.33.0 零包袱重构的双盲复审，复核完整源码差异、Lean 内核公理探针、声明清单、受监视闭包与语义 caveats；两位独立审计员来自两个不同模型族，且与作者模型族（`openai`）不相交。Track A 中 `minimax_m4` 的 10 项 `needs_revision` 仅涉及非 Lean 的目录或台账缺陷，均已在此前提交 `6a502c416415925e613bb3c78f22de375cf897a2` 或本次发布中修正，其 Lean 侧均明确核验为忠实。
+
+已同步修正过期 API 引用与偏移的行号定位，并保持 `catalog/semantic_metadata.yaml` 中全部 419 条活动条目的 `caveats_en == caveats` 不变式：`M3-IsotopeAndStability`（含 rationale）、`M4-W5-HenryLaw`、`M4-W7-SolubilityProduct`、`M4-W8-Thermochemistry`、`M4-W9-MetalSpeciation`、`M4-W9-PerronFrobenius`、`M4-W10-AvramiKinetics`、`M4-W13-ComptonScatteringKinematics`、`M4-W13-PhaseBoundaryClapeyron`、`M4-W17-FrontierOrbitalPerturbation`、`M4-W17-SommerfeldGas`、`M4-W18-AlphaDecayGamowTheory`、`M4-W18-DeuteronBoundState`、`M5-W19-BrillouinTheorem`、`M5-W20-EinsteinSolid`、`CORE-DYN-08`、`CORE-ECHEM-04`、`CORE-META-15`、`CORE-QUANT-18`、`CORE-QUANT-20`、`CORE-SURF-08` 与 `M5-W22-EntropyProduction`。
+
+4 条退役记录完成 **47/47** 条声明映射（`removed_declarations` 均为空）：`CORE-THERMO-06` → `CORE-THERMO-03`（10 条）；`M6-W2-StoichCore` → `M6-W2-Stoich`（13 条）；`M6-W4-ElectronicStructureCore` → `M6-W4-ElectronicStructure`（13 条）；`M6-W4-MolecularCore` → `M6-W4-Molecular`（11 条）。
+
+全部 **419** 条目录条目在 `f219ef3f6edf4d14861e6d558389d3a153829fdd` 处均为最新：**212** 条 `verified_faithful`、**207** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`。台账覆盖 **9,114** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **9,126** 条已审声明），累计保留 **13** 条退役记录（本版本新增 4 条）。

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -15,7 +15,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Site fractions on the coverage simplex
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ClosedSimplex` and `OpenSimplex` describe normalized vectors.
   `ReducedClosedSimplex` and `ReducedOpenSimplex` omit the vacancy `1 - ∑ i, θ i`.

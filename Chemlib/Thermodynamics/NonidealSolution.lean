@@ -16,7 +16,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Gibbs energy and nonideal mixtures
 
-## Physical scope
+## Physical Scope
 
 The general Gibbs differential allows temperature and pressure to vary. Extensivity scales
 only the amounts. The solution model below is isothermal and isobaric on the interior of
@@ -123,7 +123,7 @@ theorem chemicalPotential_eq_ideal_add_excess (μ₀ : Amounts k)
 
 /-- At fixed T and p the ideal and fitted excess contributions together obey Gibbs–Duhem. -/
 theorem gibbsDuhem_isothermal_isobaric (hk : 0 < k) (μ₀ : Amounts k)
-    (M : ActivityCoefficients.ModelAssumptions G (posOrthant k) (R * T))
+    (M : ActivityCoefficients.ExcessGibbsDomain G (posOrthant k) (R * T))
     (hfit : ∀ n ∈ posOrthant k, FitsExcess G (R * T) γ n)
     {n : ℝ → Amounts k} {t : ℝ} {v dlog : Amounts k}
     (ht : n t ∈ posOrthant k) (hn : HasDerivAt n v t)
@@ -151,11 +151,11 @@ theorem margules_witness (μ₀ : Amounts 2) :
   obtain ⟨γ, hγ⟩ := fitsExcess_nonideal_witness
   refine ⟨γ, fun n hn => ?_⟩
   obtain ⟨hfit, i, hi⟩ := hγ n hn
-  obtain ⟨M⟩ := modelAssumptions_nonempty
+  obtain ⟨M⟩ := excessGibbsDomain_nonempty
   have heq := chemicalPotential_eq_ideal_add_excess (R := 1) (T := 1) μ₀
     (by rw [one_mul]; exact hfit : FitsExcess _ (1 * 1) γ n)
   refine ⟨heq, i, ?_⟩
-  rw [heq, (modelAssumptions_bridge M hn hfit).2.2 i, one_mul]
+  rw [heq, (excessGibbsDomain_bridge M hn hfit).2.2 i, one_mul]
   exact lt_add_of_pos_right _ (Real.log_pos hi)
 
 open Chemlib.Foundations.Premises Chemlib.Foundations.Units
@@ -183,9 +183,6 @@ theorem fitted_activity_witness (θ : ThermalState) (μ₀ : Amounts k)
 
 end
 
-end Chemlib.Thermodynamics.NonidealSolution
-
-namespace Chemlib.Thermodynamics.NonidealSolution
 
 open Chemlib.Meta.MaxwellTactics
 

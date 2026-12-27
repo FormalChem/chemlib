@@ -5,8 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.AnalyticalChemistry.DimensionalAnalytical
-public import Chemlib.Biochemistry.DimensionalBiochemistry
+public import Chemlib.AnalyticalChemistry.Units
+public import Chemlib.Biochemistry.Units
 public import Chemlib.ChemicalEngineering.DimensionalTransport
 public import Chemlib.ChemicalEngineering.FickDiffusion
 public import Chemlib.ChemicalEngineering.HenryLaw
@@ -20,29 +20,29 @@ public import Chemlib.Kinetics.ArrheniusLaw
 public import Chemlib.Kinetics.DimensionalKinetics
 public import Chemlib.Kinetics.FirstOrderRateLaws
 public import Chemlib.MaterialsAndSolidState.ClassicalNucleation
-public import Chemlib.MaterialsAndSolidState.DimensionalMaterials
-public import Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
-public import Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+public import Chemlib.MaterialsAndSolidState.Units
+public import Chemlib.NuclearAndRadiochemistry.Units
+public import Chemlib.PolymerAndSoftMatter.Units
 public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
-public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+public import Chemlib.SurfaceAndCatalysis.Units
 public import Chemlib.SurfaceAndCatalysis.EyringTST
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 public import Chemlib.Thermodynamics.ClapeyronEquation
-public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Thermodynamics.Units
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Chemlib.Thermodynamics.VanTHoffEquation
 
 /-!
 # Dimensional forms of scalar chemical laws
 
-## Physical scope
+## Physical Scope
 
 Coherent SI quantities express ideal gas and van der Waals equations of state, Henry's
 law, first-order decay, Arrhenius and Eyring rates, Langmuir adsorption, Nernst potential,
 Butler–Volmer currents, slab diffusion and the local van 't Hoff slope. Electrode currents
 are densities. Positive slab flux points from left to right.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Dimension indices enforce compatible units. Individual laws
   specify sign, domain and equilibrium conditions on their scalar inputs.
@@ -394,7 +394,7 @@ theorem vdwCritical_pos (ha : 0 < a) (hb : 0 < b) :
 theorem vdwCriticalCompressibility_eq_three_eighths (ha : 0 < a) (hb : 0 < b) :
     (vdwCriticalPressureQ a b).value * (vdwCriticalVolumeQ b).value /
       (gasConstant.value * (vdwCriticalTempQ a b).value) = 3 / 8 := by
-  have m : VanDerWaals.ModelAssumptions a.value b.value gasConstant.value :=
+  have m : VanDerWaals.VanDerWaalsParameters a.value b.value gasConstant.value :=
     ⟨ha, hb, gasConstant_pos⟩
   have hc : VanDerWaals.IsCritical a.value b.value gasConstant.value
       (vdwCriticalTempQ a b).value (vdwCriticalVolumeQ b).value :=
@@ -577,23 +577,25 @@ open Chemlib.SurfaceAndCatalysis Chemlib.SpectroscopyAndPhotochemistry
 
 /-- Decay and first-order reaction kinetics give the same time to half population. -/
 theorem halfLife_eq (k : Quantity Frequency) :
-    DimensionalKinetics.firstOrderHalfLife k = DimensionalNuclear.halfLife k := rfl
+    DimensionalKinetics.firstOrderHalfLife k =
+      Chemlib.NuclearAndRadiochemistry.Units.halfLife k := rfl
 
 /-- The indicator electrode uses the electrochemical voltage scale RT/F. -/
 theorem thermalVoltage_eq (T : Quantity (base .temperature)) :
-    DimensionalAnalytical.indicatorThermalVoltage T =
+    Chemlib.AnalyticalChemistry.Units.indicatorThermalVoltage T =
       DimensionalElectrochemistry.thermalVoltage T := rfl
 
 /-- The two dilute osmotic laws use the same solute amount concentration. -/
 theorem osmoticPressure_eq (c : Quantity Concentration) (T : Quantity (base .temperature)) :
-    DimensionalBiochemistry.osmoticPressure c T = DimensionalPolymer.osmoticPressure c T :=
+    Chemlib.Biochemistry.Units.osmoticPressure c T =
+      Chemlib.PolymerAndSoftMatter.Units.osmoticPressure c T :=
   rfl
 
 /-- At concentration n/V, the van 't Hoff pressure equals the ideal gas pressure. -/
 theorem osmoticPressure_eq_idealGasPressure (n : Quantity (base .amount))
     (T : Quantity (base .temperature)) (V : Quantity Volume) :
-    DimensionalBiochemistry.osmoticPressure (n / V) T =
-      DimensionalThermodynamics.idealGasPressure n T V := by
+    Chemlib.Biochemistry.Units.osmoticPressure (n / V) T =
+      Chemlib.Thermodynamics.Units.idealGasPressure n T V := by
   refine (osmoticPressure_eq (n / V) T).trans ?_
   apply Quantity.ext
   change n.value / V.value * gasConstant.value * T.value =
@@ -608,16 +610,16 @@ theorem fickFlux_eq_slabFlux (D : Quantity DimensionalTransport.Diffusivity)
 
 /-- The bulk driving force g is the positive magnitude of the free energy density gain. -/
 theorem criticalRadius_eq (γ : Quantity (Energy - Area)) (g : Quantity (Energy - Volume)) :
-    (DimensionalMaterials.criticalRadius γ g).value =
+    (Chemlib.MaterialsAndSolidState.Units.criticalRadius γ g).value =
       ClassicalNucleation.criticalRadius γ.value g.value := rfl
 
 /-- Among nonnegative radii the dimensional radius uniquely maximizes the formation energy. -/
 theorem criticalRadius_maximizes (γ : Quantity (Energy - Area)) (g : Quantity (Energy - Volume))
     (r : Quantity (base .length)) (hγ : 0 < γ.value) (hg : 0 < g.value) (hr : 0 ≤ r.value)
-    (hne : r ≠ DimensionalMaterials.criticalRadius γ g) :
+    (hne : r ≠ Chemlib.MaterialsAndSolidState.Units.criticalRadius γ g) :
     ClassicalNucleation.formationEnergy γ.value g.value r.value <
       ClassicalNucleation.formationEnergy γ.value g.value
-        (DimensionalMaterials.criticalRadius γ g).value := by
+        (Chemlib.MaterialsAndSolidState.Units.criticalRadius γ g).value := by
   rw [criticalRadius_eq]
   exact ClassicalNucleation.critical_strict_global_max hγ hg hr
     fun h => hne (Quantity.ext h)
@@ -625,13 +627,13 @@ theorem criticalRadius_maximizes (γ : Quantity (Energy - Area)) (g : Quantity (
 /-- Langmuir coverage depends on pressure and affinity only through the exposure Kp. -/
 theorem coverage_eq_of_exposure (K : Quantity InversePressure) (p : Quantity Pressure) :
     LangmuirIsotherm.coverage K.value p.value =
-      (DimensionalCatalysis.langmuirExposure K p).value /
-        (1 + (DimensionalCatalysis.langmuirExposure K p).value) := rfl
+      (Chemlib.SurfaceAndCatalysis.Units.langmuirExposure K p).value /
+        (1 + (Chemlib.SurfaceAndCatalysis.Units.langmuirExposure K p).value) := rfl
 
 /-- Occupancy odds recover the exposure at positive pressure and affinity. -/
 theorem exposure_eq_odds (K : Quantity InversePressure) (p : Quantity Pressure)
     (hK : 0 < K.value) (hp : 0 < p.value) :
-    (DimensionalCatalysis.langmuirExposure K p).value =
+    (Chemlib.SurfaceAndCatalysis.Units.langmuirExposure K p).value =
       LangmuirIsotherm.coverage K.value p.value /
         (1 - LangmuirIsotherm.coverage K.value p.value) :=
   (LangmuirIsotherm.coverage_over_vacancy hK hp).symm

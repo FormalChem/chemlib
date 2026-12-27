@@ -26,7 +26,7 @@ variable (s : ThermalState) (f : FaradayConstant)
 /-- One-electron equilibrium potential for a given reaction quotient. -/
 def equilibrium (E₀ : Quantity ElectricPotential) (Q : ℝ) (hQ : 0 < Q) :
     Quantity ElectricPotential :=
-  let cell : NernstEquation.ModelAssumptions := ⟨s, f, E₀.value, 1, one_pos, Q, hQ⟩
+  let cell : NernstEquation.NernstEquationData := ⟨s, f, E₀.value, 1, one_pos, Q, hQ⟩
   ⟨nernst cell.E0 cell.R cell.T cell.n cell.F cell.Q⟩
 
 def scale : Quantity (-ElectricPotential) := ⟨f.F / (s.R * s.T)⟩

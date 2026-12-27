@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Electrochemistry.ButlerVolmer
@@ -18,7 +18,7 @@ public import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 /-!
 # Reversible branches and dimensionless affinity
 
-## Physical scope
+## Physical Scope
 
 Detailed balance constrains the ratio of positive branches on the stated domain.
 It leaves room for inverted Marcus kinetics. Donnan branches compare activities

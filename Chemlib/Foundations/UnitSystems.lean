@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Coherent unit systems
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Each base unit has a strictly positive magnitude in SI. A thermal state
   supplies the absolute temperature and molar gas constant.

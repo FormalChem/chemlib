@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Structure.StructureClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Ring
 
 /-! # Tetrahedral chirality
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure** The four ordered ligand sites have fixed real Cartesian coordinates.
 - **Physical idealizations** A linear transformation of determinant minus one reverses volume.
@@ -40,6 +40,7 @@ noncomputable section
 open scoped BigOperators Matrix
 
 namespace Chemlib.Structure.TetrahedralChirality
+section
 
 /-- Homogeneous coordinates with one ligand per row and a leading column of ones. -/
 def orientMat (p : Fin 4 → Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -212,9 +213,9 @@ def signedVolume (p : Fin 4 → Fin 3 → ℝ) (r : Quantity (base .length)) :
 
 end
 
-end Chemlib.Structure.TetrahedralChirality
+end
 
-namespace Chemlib.Structure.TetrahedralChirality
+section
 
 open MolecularStructure
 
@@ -225,4 +226,5 @@ theorem odd_symmetry {M Γ : Type*} (sys : MolecularStructure M (Fin 4) Γ)
   rw [orient_perm, h]
   simp
 
+end
 end Chemlib.Structure.TetrahedralChirality

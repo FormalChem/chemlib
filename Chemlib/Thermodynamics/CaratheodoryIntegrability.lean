@@ -6,15 +6,15 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Thermodynamics.ThermodynamicManifold
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
+public import Chemlib.Thermodynamics.CaratheodoryIntegrability.Basic
 public import Chemlib.Thermodynamics.ClausiusInequality
 
 /-!
 # Carathéodory integrability: entropy and absolute temperature
 
-## Physical scope
+## Physical Scope
 
 This file formalises the Carathéodory route to the second law. A thermodynamic
 system is a smooth manifold of states (here `ℝ²` or `ℝ³`) carrying the Pfaffian
@@ -447,7 +447,7 @@ theorem clausius_reversible_cycle_zero (p : HeatPath) (S : ℝ → ℝ)
 open Chemlib.Thermodynamics.ClausiusInequality in
 /-- For an operationally reversible cycle, a primitive of reduced heat returns
 to its initial value. The upstream Clausius equality supplies the integral. -/
-theorem clausius_entropy_closed_of_reversible {State : Type*} (M : ModelAssumptions State)
+theorem clausius_entropy_closed_of_reversible {State : Type*} (M : ClausiusCycleModel State)
     {a : State} (p : HeatPath) (hr : LimitReversible M a a p.exchange) (S : ℝ → ℝ)
     (hS : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt S (p.heatRate t / (p.temperature t).val) t) :
     S 1 = S 0 :=
@@ -496,11 +496,6 @@ theorem heat_on_isochore (cv : Quantity Entropy) (dt : Quantity (base .temperatu
   simp [idealGasHeat, isochoricHeat]
 end ThermoUnits
 
-end Chemlib.Thermodynamics.CaratheodoryIntegrability
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.CaratheodoryIntegrability
 
 open ThermodynamicManifold EquationOfStateClass
 
@@ -527,5 +522,8 @@ theorem heat_form_at_unit_factor {A : Type*} [EquationOfState A] (a : A) (Cv : �
     ((EquationOfState.minVolume_nonneg a).trans_lt hv)
 
 end Chemlib.Thermodynamics.CaratheodoryIntegrability
+
+noncomputable section
+
 
 end

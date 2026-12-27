@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -15,18 +15,19 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 The six carriers implement the common pressure law and specialize its observables.
 
-## Physical scope
+## Physical Scope
 
 The models describe homogeneous fluids with model-specific volume and dilution bounds.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `class EquationOfState (α : Type*)` requires a nonnegative excluded molar
   volume `minVolume : α → ℝ` in `m³·mol⁻¹`, a strictly positive molar gas constant `gasConstant :
   α → ℝ` in `J·mol⁻¹·K⁻¹`, and a pressure `pressure : α → ℝ → ℝ → ℝ` in `Pa` evaluated at
   temperature `T` in `K` and molar volume `V` in `m³·mol⁻¹`; the concrete carriers `IdealGasEOS`,
   `VanDerWaalsEOS`, `NobleAbelEOS`, and `SecondVirialEOS` add positive `R`,
-  `VanDerWaals.ModelAssumptions a b R`, positive excluded volume `b`, and a temperature-dependent
+  `VanDerWaals.VanDerWaalsParameters a b R`, positive excluded volume `b`, and a
+  temperature-dependent
   second virial coefficient `B` respectively. Redlich–Kwong and Berthelot extend Noble–Abel
   with positive attraction parameters in Pa·m⁶·mol⁻² times K^(1/2) and K respectively.
 - **Physical idealizations**: A single homogeneous pure-fluid phase is described by one pressure
@@ -101,7 +102,7 @@ structure VanDerWaalsEOS where
   /-- Molar gas constant `R` in `J·mol⁻¹·K⁻¹`. -/
   R : ℝ
   /-- Positivity assumptions on the three parameters. -/
-  assumptions : VanDerWaals.ModelAssumptions a b R
+  assumptions : VanDerWaals.VanDerWaalsParameters a b R
 
 /-- The van der Waals carrier realizes an equation of state with excluded volume `b`. -/
 instance : EquationOfState VanDerWaalsEOS where
@@ -284,11 +285,7 @@ theorem BerthelotEOS.compressibility_tendsto_one (m : BerthelotEOS) {T : ℝ}
 
 end
 
-end Chemlib.Thermodynamics.EquationOfStateClass
-
 noncomputable section
-
-namespace Chemlib.Thermodynamics.EquationOfStateClass
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 
@@ -315,6 +312,11 @@ def SecondVirialEOS.work (m : SecondVirialEOS) (t : Quantity (base .temperature)
   unfold work
   chemlib_units
 
+end
+
 end Chemlib.Thermodynamics.EquationOfStateClass
+
+noncomputable section
+
 
 end

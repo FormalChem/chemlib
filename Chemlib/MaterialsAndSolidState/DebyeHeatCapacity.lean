@@ -11,11 +11,11 @@ public import Chemlib.StatisticalMechanics.DebyeModel
 /-!
 # Corresponding states and acoustic scaling for Debye solids
 
-## Physical scope
+## Physical Scope
 
 Reduced temperature allows comparison of the heat capacities of different Debye solids.
 
-## ModelAssumptions
+## Physical Scope
 
 We use the isotropic Debye continuum with three linear acoustic branches, a common
 positive sound speed, a sharp cutoff counting three modes per atom, and positive
@@ -38,14 +38,14 @@ noncomputable section
 open Real Set Filter Topology MeasureTheory
 open Chemlib.StatisticalMechanics
 
-open DebyeModel (ModelAssumptions)
+open DebyeModel (DebyeCrystal)
 
-private theorem atom_pos (M : ModelAssumptions) : 0 < (M.N : ℝ) := Nat.cast_pos.mpr M.sites_pos
+private theorem atom_pos (M : DebyeCrystal) : 0 < (M.N : ℝ) := Nat.cast_pos.mpr M.sites_pos
 
-private theorem classical_pos (M : ModelAssumptions) : 0 < 3 * (M.N : ℝ) * M.kB :=
+private theorem classical_pos (M : DebyeCrystal) : 0 < 3 * (M.N : ℝ) * M.kB :=
   mul_pos (mul_pos (by norm_num) (atom_pos M)) M.kB_pos
 
-private theorem temperature_pos (M : ModelAssumptions) : 0 < DebyeModel.debyeTemperature M := by
+private theorem temperature_pos (M : DebyeCrystal) : 0 < DebyeModel.debyeTemperature M := by
   unfold DebyeModel.debyeTemperature DebyeModel.cutoff
   exact div_pos (mul_pos M.hbar_pos (mul_pos M.speed_pos
     (Real.rpow_pos_of_pos (div_pos (mul_pos (by positivity) (atom_pos M)) M.volume_pos) _)))
@@ -55,7 +55,7 @@ private theorem temperature_pos (M : ModelAssumptions) : 0 < DebyeModel.debyeTem
 def reducedCapacity (y : ℝ) : ℝ :=
   3 * y ^ 3 * ∫ x in 0..1 / y, DebyeModel.kernel x
 
-theorem corresponding_states (M : ModelAssumptions) {T : ℝ} (hT : 0 < T) :
+theorem corresponding_states (M : DebyeCrystal) {T : ℝ} (hT : 0 < T) :
     DebyeModel.heatCapacity M T / (3 * M.N * M.kB) =
       reducedCapacity (T / DebyeModel.debyeTemperature M) := by
   rw [DebyeModel.heatCapacity_integral M hT, reducedCapacity, one_div_div,
@@ -63,7 +63,7 @@ theorem corresponding_states (M : ModelAssumptions) {T : ℝ} (hT : 0 < T) :
   ring
 
 /-- With unit frequency cutoff at unit speed, the Debye temperature equals the sound speed. -/
-def referenceSolid (v : ℝ) (hv : 0 < v) : ModelAssumptions where
+def referenceSolid (v : ℝ) (hv : 0 < v) : DebyeCrystal where
   N := 1
   V := 6 * π ^ 2
   soundSpeed := v
@@ -98,7 +98,7 @@ theorem reducedCapacity_bounds {y : ℝ} (hy : 0 < y) :
   exact ⟨div_pos hp (by norm_num), (div_lt_one (by norm_num)).mpr (by
     simpa [referenceSolid] using hu)⟩
 
-theorem heatCapacity_bounds (M : ModelAssumptions) {T : ℝ} (hT : 0 < T) :
+theorem heatCapacity_bounds (M : DebyeCrystal) {T : ℝ} (hT : 0 < T) :
     0 < DebyeModel.heatCapacity M T ∧ DebyeModel.heatCapacity M T < 3 * M.N * M.kB :=
   DebyeModel.heatCapacity_bounds M hT
 
@@ -110,7 +110,7 @@ theorem reducedCapacity_strictAnti_theta {T : ℝ} (hT : 0 < T) :
 
 /-- At fixed classical capacity the material with larger Debye temperature
 has strictly smaller heat capacity at every positive temperature. -/
-theorem heatCapacity_lt_of_theta_lt (A B : ModelAssumptions) {T : ℝ} (hT : 0 < T)
+theorem heatCapacity_lt_of_theta_lt (A B : DebyeCrystal) {T : ℝ} (hT : 0 < T)
     (hc : 3 * (A.N : ℝ) * A.kB = 3 * (B.N : ℝ) * B.kB)
     (ht : DebyeModel.debyeTemperature A < DebyeModel.debyeTemperature B) :
     DebyeModel.heatCapacity B T < DebyeModel.heatCapacity A T := by
@@ -147,8 +147,8 @@ theorem reducedCapacity_tendsto_one : Tendsto reducedCapacity atTop (𝓝 1) := 
 
 /-- Exponential freeze-out divided by the acoustic cubic law tends to zero,
 allowing unrelated positive characteristic temperatures in the two solids. -/
-theorem einstein_to_debye_tendsto_zero (M : ModelAssumptions)
-    (s : EinsteinSolid.ModelAssumptions) :
+theorem einstein_to_debye_tendsto_zero (M : DebyeCrystal)
+    (s : EinsteinSolid.EinsteinSolidModel) :
     Tendsto (fun T => EinsteinSolid.heatCapacity s T / DebyeModel.heatCapacity M T)
       (𝓝[>] 0) (𝓝 0) := by
   have he := EinsteinSolid.theta_pos s
@@ -170,7 +170,7 @@ theorem einstein_to_debye_tendsto_zero (M : ModelAssumptions)
   field_simp [ht, hn, s.kB_pos.ne', he.ne', (temperature_pos M).ne']
 
 /-- Three polarizations times the integral of the radial k-space mode density. -/
-theorem waveNumber_count_iff (M : ModelAssumptions) (omega : ℝ) :
+theorem waveNumber_count_iff (M : DebyeCrystal) (omega : ℝ) :
     3 * (M.V / (2 * π ^ 2)) * (∫ k in 0..omega / M.soundSpeed, k ^ 2) = 3 * M.N ↔
       omega = M.soundSpeed * (6 * π ^ 2 * M.N / M.V) ^ (1 / 3 : ℝ) := by
   rw [← DebyeModel.cutoff, ← DebyeModel.modeCount_eq_iff, DebyeModel.modeCount]
@@ -178,19 +178,19 @@ theorem waveNumber_count_iff (M : ModelAssumptions) (omega : ℝ) :
   norm_num
   ring_nf
 
-theorem debyeTemperature_formula (M : ModelAssumptions) :
+theorem debyeTemperature_formula (M : DebyeCrystal) :
     DebyeModel.debyeTemperature M = M.hbar * M.soundSpeed / M.kB *
       (6 * π ^ 2 * M.N / M.V) ^ (1 / 3 : ℝ) := by
   unfold DebyeModel.debyeTemperature DebyeModel.cutoff
   ring
 
 /-- Cube root of the volume per atom. -/
-def atomicSpacing (M : ModelAssumptions) : ℝ := (M.V / M.N) ^ (1 / 3 : ℝ)
+def atomicSpacing (M : DebyeCrystal) : ℝ := (M.V / M.N) ^ (1 / 3 : ℝ)
 
-private theorem spacing_pos (M : ModelAssumptions) : 0 < atomicSpacing M :=
+private theorem spacing_pos (M : DebyeCrystal) : 0 < atomicSpacing M :=
   Real.rpow_pos_of_pos (div_pos M.volume_pos (atom_pos M)) _
 
-theorem debyeTemperature_spacing (M : ModelAssumptions) :
+theorem debyeTemperature_spacing (M : DebyeCrystal) :
     DebyeModel.debyeTemperature M = M.hbar * M.soundSpeed / (M.kB * atomicSpacing M) *
       (6 * π ^ 2) ^ (1 / 3 : ℝ) := by
   rw [debyeTemperature_formula, atomicSpacing,
@@ -198,7 +198,7 @@ theorem debyeTemperature_spacing (M : ModelAssumptions) :
     Real.div_rpow (by positivity) (div_pos M.volume_pos (atom_pos M)).le]
   ring
 
-theorem debyeTemperature_inverse_spacing (A B : ModelAssumptions)
+theorem debyeTemperature_inverse_spacing (A B : DebyeCrystal)
     (h : A.hbar * A.soundSpeed / A.kB = B.hbar * B.soundSpeed / B.kB) :
     DebyeModel.debyeTemperature B =
       (atomicSpacing A / atomicSpacing B) * DebyeModel.debyeTemperature A := by
@@ -206,30 +206,30 @@ theorem debyeTemperature_inverse_spacing (A B : ModelAssumptions)
   field_simp [(spacing_pos A).ne']
 
 /-- Vary only the acoustic speed of a given solid. -/
-def withSoundSpeed (M : ModelAssumptions) (v : ℝ) (hv : 0 < v) : ModelAssumptions :=
+def withSoundSpeed (M : DebyeCrystal) (v : ℝ) (hv : 0 < v) : DebyeCrystal :=
   { M with soundSpeed := v, speed_pos := hv }
 
-theorem debyeTemperature_speed_scaling (M : ModelAssumptions) {v : ℝ} (hv : 0 < v) :
+theorem debyeTemperature_speed_scaling (M : DebyeCrystal) {v : ℝ} (hv : 0 < v) :
     DebyeModel.debyeTemperature (withSoundSpeed M v hv) =
       v / M.soundSpeed * DebyeModel.debyeTemperature M := by
   simp only [debyeTemperature_formula, withSoundSpeed]
   field_simp [M.speed_pos.ne']
 
-theorem debyeTemperature_lt_of_speed_lt (M : ModelAssumptions) {v w : ℝ}
+theorem debyeTemperature_lt_of_speed_lt (M : DebyeCrystal) {v w : ℝ}
     (hv : 0 < v) (hw : 0 < w) (hvw : v < w) :
     DebyeModel.debyeTemperature (withSoundSpeed M v hv) <
       DebyeModel.debyeTemperature (withSoundSpeed M w hw) := by
   simp only [debyeTemperature_speed_scaling]
   exact mul_lt_mul_of_pos_right (div_lt_div_of_pos_right hvw M.speed_pos) (temperature_pos M)
 
-theorem heatCapacity_lt_of_speed_lt (M : ModelAssumptions) {v w T : ℝ}
+theorem heatCapacity_lt_of_speed_lt (M : DebyeCrystal) {v w T : ℝ}
     (hv : 0 < v) (hw : 0 < w) (hvw : v < w) (hT : 0 < T) :
     DebyeModel.heatCapacity (withSoundSpeed M w hw) T <
       DebyeModel.heatCapacity (withSoundSpeed M v hv) T :=
   heatCapacity_lt_of_theta_lt _ _ hT rfl (debyeTemperature_lt_of_speed_lt M hv hw hvw)
 
 /-- A closed interval of admissible speeds gives reversed heat-capacity bounds. -/
-theorem soundSpeed_bounds (M : ModelAssumptions) {lo hi T : ℝ} (hlo : 0 < lo) (hT : 0 < T)
+theorem soundSpeed_bounds (M : DebyeCrystal) {lo hi T : ℝ} (hlo : 0 < lo) (hT : 0 < T)
     (hl : lo ≤ M.soundSpeed) (hu : M.soundSpeed ≤ hi) :
     DebyeModel.heatCapacity (withSoundSpeed M hi (M.speed_pos.trans_le hu)) T ≤
       DebyeModel.heatCapacity M T ∧ DebyeModel.heatCapacity M T ≤

@@ -21,9 +21,9 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 /-!
 # Legendre transforms and thermodynamic stability
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; each transform takes an energy
+- **Premise structure**: No bundled physical-scope structure; each transform takes an energy
   function, a primal domain `dom : Set ℝ`, and a nonemptiness or boundedness hypothesis at its
   point of use.
 - **Physical idealizations**: Thermodynamic potentials are partial Legendre transforms — entropy
@@ -302,9 +302,6 @@ theorem response_nonneg {P S : Type*} [Fintype S] [ChemicalMixture P S]
   ThermodynamicPhase.compressibility_volume_nonneg p
 end ThermoUnits
 
-end Chemlib.Thermodynamics.LegendreStability
-
-namespace Chemlib.Thermodynamics.LegendreStability
 
 open Chemlib.Foundations
 

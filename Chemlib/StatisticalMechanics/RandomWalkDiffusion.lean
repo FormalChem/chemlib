@@ -21,7 +21,7 @@ At fixed observation time, diffusive rescaling yields a Gaussian law by the
 central limit theorem. Its density solves the one-dimensional heat equation.
 Reference: S. Chandrasekhar, Rev. Mod. Phys. 15 (1943), 1-89.
 
-## Physical scope
+## Physical Scope
 
 An unbiased walker takes independent steps of fixed positive length at fixed positive intervals.
 The Gaussian limit uses diffusive rescaling at a fixed observation time.

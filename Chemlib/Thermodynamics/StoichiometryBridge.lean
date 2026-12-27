@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Thermodynamics.OpenThermodynamics
@@ -29,7 +29,7 @@ columns inherit element balance
 that the non-degenerate case with all three blocks nonzero is inhabited and satisfies the
 same balance (`openStoichiometry_conservation_witness`).
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A finite system has internal and reservoir blocks and an
   electron row indexed by the same reactions.

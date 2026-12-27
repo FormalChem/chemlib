@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -30,7 +30,7 @@ field is Lipschitz on the compact union of the two solution images. This gives u
 from nonnegative initial data and hence positivity from positive initial data.
 Delay, stochastic and spatially extended variants are excluded.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Closed population whose per-capita growth rate decreases
   linearly with population, `rhs r K x = r * x * (1 - x / K)`, with positive rate `r` and
@@ -426,9 +426,7 @@ theorem solution_unique {K r x0 : ℝ} (hK : 0 < K) (hx0 : 0 < x0)
 
 end
 
-end Chemlib.Dynamics.LogisticGrowth
 
-namespace Chemlib.Dynamics.LogisticGrowth
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

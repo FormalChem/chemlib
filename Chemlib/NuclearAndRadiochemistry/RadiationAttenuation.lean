@@ -5,9 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
+public import Chemlib.NuclearAndRadiochemistry.Units
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.NuclearAndRadiochemistry.DecayChains
@@ -23,7 +23,7 @@ For mixtures the component interaction areas add and the density is shared.
 
 Reference: Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
 
-## Physical scope
+## Physical Scope
 
 A homogeneous absorber removes photons from a narrow beam without scattering them back into it.
 The attenuation law applies at nonnegative depths with positive incident intensity and attenuation.
@@ -255,9 +255,10 @@ theorem detector_transmission {M : Type*} [LinearTransportLaw M] (m : M)
     (μ : Quantity (-base .length)) (x : Quantity (base .length))
     (hμ : 0 < μ.value) (hx : 0 < x.value) {beam : ℝ → ℝ} (h : Attenuates μ.value beam) :
     LinearTransportLaw.J m (beam x.value) =
-      Real.exp (-(DimensionalNuclear.opticalDepth μ x).value) *
+      Real.exp (-(Chemlib.NuclearAndRadiochemistry.Units.opticalDepth μ x).value) *
         LinearTransportLaw.J m (beam 0) := by
-  rw [DimensionalNuclear.opticalDepth_si μ x hμ hx, intensity_eq_exponential h hx.le,
-    mul_comm (beam 0), LinearTransportLaw.flux_smul]
+  rw [Chemlib.NuclearAndRadiochemistry.Units.opticalDepth_si μ x hμ hx,
+    intensity_eq_exponential h hx.le, mul_comm (beam 0),
+    LinearTransportLaw.flux_smul]
 
 end Chemlib.NuclearAndRadiochemistry.RadiationAttenuation

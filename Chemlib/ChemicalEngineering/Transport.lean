@@ -17,7 +17,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Internal effectiveness factors for porous catalysts
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsSlabReactionDiffusion` describes `D c″ = k c` from the symmetry
   plane to the surface at half-thickness `L`. `IsSphereReactionDiffusion` uses `u(r) = r c(r)`

@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Fourier.AddCircle
@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Fourier-transform instrumentation
 
-## Physical scope
+## Physical Scope
 
 An ideal phase-resolved interferogram is the unnormalized DFT of the line amplitudes.
 A scan uses N equal dwells in either instrument. A scanning spectrometer observes each

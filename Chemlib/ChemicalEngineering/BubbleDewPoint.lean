@@ -17,10 +17,10 @@ obey Dalton's law. Temperature comparisons concern existing roots at the same
 total pressure, with the same overall composition for the bubble/dew comparison.
 Reference: Seader, Henley and Roper, Separation Process Principles, Ch. 4.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsIdealVLEFromChemicalPotential` (13 fields) gives a
-  `ModelAssumptions` record (5 data fields and 8 laws) with the same pressures and fractions.
+  `BubbleDewSystem` record (5 data fields and 8 laws) with the same pressures and fractions.
 - **Physical idealizations**: Each ideal liquid activity coefficient is one, so the liquid
   activity is `x i`. Ideal gas partial pressures sum to `P`, with vapor fraction
   `partialP i / P`. Calibration at pure saturation neglects the Poynting pressure correction
@@ -43,7 +43,7 @@ open Chemlib.Foundations.Premises (GasConstant ThermalState)
 noncomputable section
 
 /-- Normalized liquid and vapor compositions satisfying Raoult’s and Dalton’s laws. -/
-structure ModelAssumptions (ι : Type*) [Fintype ι] where
+structure BubbleDewSystem (ι : Type*) [Fintype ι] where
   /-- Total pressure. -/
   P : ℝ
   /-- Liquid mole fractions. -/
@@ -72,13 +72,13 @@ structure ModelAssumptions (ι : Type*) [Fintype ι] where
   dalton : ∀ i, partialP i = y i * P
 
 /-- A binary mixture realizes the bubble and dew assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
+theorem bubbleDewSystem_nonempty : Nonempty (BubbleDewSystem Bool) := by
   refine ⟨⟨3, fun _ => 1/2, fun i => if i then 2/3 else 1/3,
     fun i => if i then 4 else 2, fun i => if i then 2 else 1,
     by norm_num, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;>
     first | (intro i; cases i <;> norm_num) | norm_num [Fintype.sum_bool]
 
-variable {ι : Type*} [Fintype ι] (m : ModelAssumptions ι)
+variable {ι : Type*} [Fintype ι] (m : BubbleDewSystem ι)
 
 /-- Raoult and Dalton pressures agree for each component. -/
 theorem component_balance (i : ι) : m.x i * m.sat i = m.y i * m.P :=
@@ -142,9 +142,9 @@ def IsIdealVLEFromChemicalPotential.toThermalState
   ⟨⟨T, h.T_pos⟩, h.toGasConstant⟩
 
 /-- Construct a normalized model preserving every supplied pressure and composition. -/
-theorem modelAssumptions_of_chemicalPotential
+theorem bubbleDewSystem_of_chemicalPotential
     (h : IsIdealVLEFromChemicalPotential R T P ref gas liq sat partialP x y) :
-    ∃ m : ModelAssumptions ι,
+    ∃ m : BubbleDewSystem ι,
       m.P = P ∧ m.x = x ∧ m.y = y ∧ m.sat = sat ∧ m.partialP = partialP := by
   refine ⟨⟨P, x, y, sat, partialP, h.pressure_pos, h.sat_pos, h.liquid_nonneg, ?_,
     h.liquid_sum, ?_, ?_, ?_⟩, rfl, rfl, rfl, rfl, rfl⟩
@@ -165,7 +165,7 @@ theorem modelAssumptions_of_chemicalPotential
 theorem bubble_dew_of_chemicalPotential
     (h : IsIdealVLEFromChemicalPotential R T P ref gas liq sat partialP x y) :
     (∑ i, x i * sat i = P) ∧ (∑ i, y i * P / sat i = 1) := by
-  obtain ⟨m, rfl, rfl, rfl, rfl, rfl⟩ := modelAssumptions_of_chemicalPotential h
+  obtain ⟨m, rfl, rfl, rfl, rfl, rfl⟩ := bubbleDewSystem_of_chemicalPotential h
   exact ⟨bubble_equation m, dew_equation m⟩
 
 end PhaseEquilibrium
@@ -196,7 +196,7 @@ theorem relative_volatility (i j : ι) (hi : 0 < m.x i) (hj : 0 < m.x j) :
 def bubblePressure (a b x : ℝ) : ℝ := x*a + (1-x)*b
 
 /-- A binary mixture obeys the affine bubble-pressure formula. -/
-theorem binary_bubble_pressure (n : ModelAssumptions Bool) :
+theorem binary_bubble_pressure (n : BubbleDewSystem Bool) :
     n.P = bubblePressure (n.sat true) (n.sat false) (n.x true) := by
   have h := n.liquid_sum
   rw [Fintype.sum_bool] at h
@@ -211,7 +211,7 @@ theorem bubble_pressure_strictMono {a b : ℝ} (h : b < a) :
   nlinarith [mul_pos (sub_pos.mpr hx) (sub_pos.mpr h)]
 
 /-- The vapor is enriched in the more volatile component of a binary mixture. -/
-theorem light_enrichment (n : ModelAssumptions Bool) (h : n.sat false < n.sat true)
+theorem light_enrichment (n : BubbleDewSystem Bool) (h : n.sat false < n.sat true)
     (hx : 0 < n.x true) (hz : n.x true < 1) : n.x true < n.y true := by
   have hp := bubble_pressure_strictMono h hz
   simp only [bubblePressure, one_mul, sub_self, zero_mul, add_zero] at hp
@@ -394,7 +394,7 @@ variable {S : Type*} [Fintype S]
 /-- An ideal liquid whose composition matches a measured vapor equilibrium. -/
 structure RaoultVLEMixture (S : Type*) [Fintype S] extends IdealMixtureState S where
   /-- Component saturation pressures and equilibrium compositions. -/
-  vle : BubbleDewPoint.ModelAssumptions S
+  vle : BubbleDewPoint.BubbleDewSystem S
   /-- The liquid composition agrees with the normalized species amounts. -/
   composition : ∀ i, vle.x i = amount i / ∑ j, amount j
 

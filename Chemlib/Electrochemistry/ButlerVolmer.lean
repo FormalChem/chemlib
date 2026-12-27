@@ -25,7 +25,7 @@ The physical range is `0 < alpha < 1`, although the factorization holds for all 
 coefficients. The logarithmic slopes use natural logarithms of current magnitudes.
 The limits describe charge-transfer control with fixed activities and no transport losses.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Single charge-transfer step at an electrode with a common
   equilibrium barrier and Eyring prefactor, linear transition-state response to

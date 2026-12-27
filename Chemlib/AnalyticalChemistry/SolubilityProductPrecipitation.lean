@@ -7,7 +7,7 @@ module
 
 public import Chemlib.AnalyticalChemistry.QualityControlCharts
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -21,7 +21,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Solubility products and selective precipitation
 
-## Physical scope
+## Physical Scope
 
 In the ideal dilute model, concentrations represent activities and the dissolved ions
 form no complexes. At saturation the ion product equals the solubility product.

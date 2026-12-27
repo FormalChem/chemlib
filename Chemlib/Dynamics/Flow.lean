@@ -15,7 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Forward solutions, continuation and stability of flows
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `BoundedSpeedDescent` (10 local fields — `compactSet`, `compact`,
   `confined`, `speedBound`, `speed`, `continuousDissipation`, `nonneg`, `lowerBound`,
@@ -200,9 +200,7 @@ def ComplexBalancedGACAt (N : ReactionNetwork S C R) (k : Rates R)
 end
 
 end
-end Chemlib.Dynamics
 
-namespace Chemlib.Dynamics
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

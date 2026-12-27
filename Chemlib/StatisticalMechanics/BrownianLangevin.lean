@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.StatisticalMechanics.Equipartition
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -20,7 +20,7 @@ two-time velocity covariance `variance * exp (-γ * |t|)` is supplied as an
 explicit model input. Integrating this covariance over the full observation
 square gives the displacement variance, including the inertial transient.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`); Boltzmann constant `k`
   (`J·K⁻¹`, `k_pos : 0 < k`), particle mass `m` (`kg`, `m_pos : 0 < m`), velocity damping rate `γ`
@@ -41,7 +41,8 @@ square gives the displacement variance, including the inertial transient.
   `stokes_einstein`, `green_kubo`, `einstein_relation`, `diffusivity_pos`, `msd_exact`,
   `ballistic_limit`, `diffusive_limit`, and `random_walk_diffusivity` still hold, and
   `covariance_even` / `covariance_zero` require neither positivity nor `moment_ode`.
-- **Prerequisite structure**: `ModelAssumptions` (10 local fields; `extends PositiveTemperature`).
+- **Prerequisite structure**: `BrownianLangevinSystem` has 10 local fields and
+  extends `PositiveTemperature`.
  -/
 @[expose] public section
 namespace Chemlib.StatisticalMechanics.BrownianLangevin
@@ -52,7 +53,7 @@ open scoped Topology
 noncomputable section
 
 /-- Stationary Langevin parameters and equilibrium second-moment assumptions. -/
-structure ModelAssumptions extends PositiveTemperature where
+structure BrownianLangevinSystem extends PositiveTemperature where
   /-- Boltzmann constant. -/
   k : ℝ
   /-- Particle mass. -/
@@ -69,14 +70,14 @@ structure ModelAssumptions extends PositiveTemperature where
   moment_ode : ∀ t, HasDerivAt moment (-2 * γ * moment t + 2 * Γ) t
   equilibrium : ∀ t, moment t = k * T / m
 
-theorem model_nonempty : Nonempty ModelAssumptions :=
+theorem model_nonempty : Nonempty BrownianLangevinSystem :=
   ⟨{ k := 1, T := 1, m := 1, γ := 1, Γ := 1
      k_pos := one_pos, T_pos := one_pos, m_pos := one_pos, γ_pos := one_pos
      moment := fun _ => 1
      moment_ode := fun t => by simpa using hasDerivAt_const t (1 : ℝ)
      equilibrium := by simp }⟩
 
-variable (p : ModelAssumptions)
+variable (p : BrownianLangevinSystem)
 
 /-- Equilibrium velocity variance from equipartition. -/
 def variance := p.k * p.T / p.m
@@ -238,15 +239,13 @@ theorem random_walk_diffusivity {τ : ℝ} (hτ : 0 < τ) :
     sq_sqrt (by have := diffusivity_pos p; positivity)]
   field_simp
 end
-end Chemlib.StatisticalMechanics.BrownianLangevin
 
-namespace Chemlib.StatisticalMechanics.BrownianLangevin
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
 /-- Green–Kubo diffusivity is velocity variance divided by friction rate. -/
-@[chemlib_thermo_simp] theorem greenKuboQuantity (p : ModelAssumptions) :
+@[chemlib_thermo_simp] theorem greenKuboQuantity (p : BrownianLangevinSystem) :
     (⟨diffusivity p⟩ : Quantity (Area - base .time)) =
       Quantity.cast (by dim_eq) ((⟨variance p⟩ : Quantity (Velocity + Velocity)) /
         (⟨p.γ⟩ : Quantity (-base .time))) := by
@@ -254,27 +253,25 @@ open Chemlib.Foundations.Premises
   chemlib_units
 
 /-- The Green–Kubo relation holds for readings in any coherent system. -/
-@[chemlib_simp] theorem toUnits_greenKubo (u : UnitScale) (p : ModelAssumptions) :
+@[chemlib_simp] theorem toUnits_greenKubo (u : UnitScale) (p : BrownianLangevinSystem) :
     toUnits u (⟨diffusivity p⟩ : Quantity (Area - base .time)) =
       toUnits u (⟨variance p⟩ : Quantity (Velocity + Velocity)) /
         toUnits u (⟨p.γ⟩ : Quantity (-base .time)) := by
   rw [greenKuboQuantity, toUnits_cast, toUnits_div]
 
-end Chemlib.StatisticalMechanics.BrownianLangevin
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.BrownianLangevin
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 
 /-- The stationary velocity is a quadratic mode with coefficient m/2. -/
-def kineticMode (p : ModelAssumptions) : Equipartition.QuadraticMode :=
+def kineticMode (p : BrownianLangevinSystem) : Equipartition.QuadraticMode :=
   ⟨p.m / 2, ⟨p.k * p.T⟩, half_pos p.m_pos, mul_pos p.k_pos p.T_pos⟩
 
 /-- Equilibrium kinetic observables inherited from the Maxwell velocity distribution. -/
-instance : CanonicalEnsemble ModelAssumptions where
+instance : CanonicalEnsemble BrownianLangevinSystem where
   invTemp p := CanonicalEnsemble.invTemp (kineticMode p)
   partitionZ p := CanonicalEnsemble.partitionZ (kineticMode p)
   meanEnergy p := p.m * variance p / 2
@@ -287,12 +284,12 @@ instance : CanonicalEnsemble ModelAssumptions where
   freeEnergy_eq p := CanonicalEnsemble.freeEnergy_eq (kineticMode p)
 
 /-- The measured velocity variance gives exactly the Gaussian mean kinetic energy. -/
-@[chemlib_simp] theorem kinetic_mean (p : ModelAssumptions) :
+@[chemlib_simp] theorem kinetic_mean (p : BrownianLangevinSystem) :
     CanonicalEnsemble.meanEnergy p = CanonicalEnsemble.meanEnergy (kineticMode p) := by
   rw [Equipartition.QuadraticMode.mean]
   change p.m * (p.k * p.T / p.m) / 2 = p.k * p.T / 2
   rw [mul_div_cancel₀ _ p.m_pos.ne']
 
-end Chemlib.StatisticalMechanics.BrownianLangevin
-
 end
+
+end Chemlib.StatisticalMechanics.BrownianLangevin

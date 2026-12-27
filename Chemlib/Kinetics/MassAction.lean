@@ -13,9 +13,9 @@ public import Chemlib.Foundations.QuantityBridge
 /-!
 # Mass-action rates and balance conditions
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; each statement carries a finite
+- **Premise structure**: no separate premise structure; each statement carries a finite
   reaction network `N : ReactionNetwork S C R` and real rate coefficients `k : R → ℝ`, with
   positivity supplied separately by `PosRates`, `IsPos` or the hypotheses of the statement.
 - **Physical idealizations**: Mass action assigns each reaction its rate coefficient times the
@@ -206,26 +206,10 @@ theorem channelQuotient_pos (c : S → Quantity Concentration) (c₀ : Quantity 
 
 end ReactionNetwork
 end
-end Chemlib.Kinetics
 
-namespace Chemlib.Kinetics.ReactionNetworkSystem
-
-/-- The class balance is the concrete mass-action velocity, including at the boundary. -/
-theorem netFlux_eq_massActionVF {M S : Type*} [Fintype S] [DecidableEq S]
-    [ReactionNetworkSystem M S] (m : M) (x : S → ℝ) :
-    netFlux m x = (toNetwork m).massActionVF (rateConst m) x := rfl
-
-/-- A balanced model supplies a positive equilibrium of the concrete network. -/
-theorem equilibrium_of_balance {M S : Type*} [Fintype S] [DecidableEq S]
-    [ReactionNetworkSystem M S] (m : M) {x : S → ℝ} (h : IsComplexBalanced m x) :
-    (toNetwork m).IsPosEquilibrium (rateConst m) x :=
-  ⟨h.1, (netFlux_eq_massActionVF m x).symm.trans (steady_of_complexBalanced m h)⟩
-
-end Chemlib.Kinetics.ReactionNetworkSystem
 
 noncomputable section
 
-namespace Chemlib.Kinetics
 
 /-- A network with finite label types and strictly positive rate coefficients. -/
 structure RatedNetwork (S C R : Type*) [Fintype S] [Fintype C] [Fintype R]
@@ -247,6 +231,18 @@ instance ratedSystem {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
   rateConst_pos := RatedNetwork.positive
 
 namespace ReactionNetworkSystem
+
+/-- The class balance is the concrete mass-action velocity, including at the boundary. -/
+theorem netFlux_eq_massActionVF {M S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem M S] (m : M) (x : S → ℝ) :
+    netFlux m x = (toNetwork m).massActionVF (rateConst m) x := rfl
+
+/-- A balanced model supplies a positive equilibrium of the concrete network. -/
+theorem equilibrium_of_balance {M S : Type*} [Fintype S] [DecidableEq S]
+    [ReactionNetworkSystem M S] (m : M) {x : S → ℝ} (h : IsComplexBalanced m x) :
+    (toNetwork m).IsPosEquilibrium (rateConst m) x :=
+  ⟨h.1, (netFlux_eq_massActionVF m x).symm.trans (steady_of_complexBalanced m h)⟩
+
 
 variable {N S : Type*} [Fintype S] [DecidableEq S]
 
@@ -270,6 +266,6 @@ theorem balanced_iff [ReactionNetworkSystem N S] (n : N) (x : S → ℝ) :
 
 end ReactionNetworkSystem
 
-end Chemlib.Kinetics
-
 end
+
+end Chemlib.Kinetics

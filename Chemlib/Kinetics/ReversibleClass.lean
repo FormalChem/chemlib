@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -15,7 +15,7 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 /-!
 # Reversible branches and dimensionless affinity
 
-## Physical scope
+## Physical Scope
 
 Positive forward and reverse branches satisfy local detailed balance on a common domain.
 The linear response formula requires differentiability at an interior equilibrium.
@@ -114,9 +114,7 @@ end ReversibleInterface
 
 end
 
-end Chemlib.Kinetics
 
-namespace Chemlib.Kinetics
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

@@ -25,7 +25,7 @@ public import Chemlib.Foundations.Units
 /-!
 # The Nernst equation and reversible cell thermodynamics
 
-## Physical scope
+## Physical Scope
 
 For an ideal solution with a unit activity reference, the reaction quotient determines
 the correction to the standard cell potential. At zero current, the equilibrium condition
@@ -37,7 +37,7 @@ For positive `R`, `T`, `n`, `F` and `Q`, `physicalLaws` and `modelLaws` package 
 identities, equilibrium condition, derivatives and monotonicity in `PhysicalLaws`.
 `standardCell` illustrates a two-electron cell at 298.15 K with rounded SI constants.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: molar gas
   constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), temperature `T` (`K`, `T_pos : 0 < T`), and
@@ -60,7 +60,7 @@ identities, equilibrium condition, derivatives and monotonicity in `PhysicalLaws
   prevents recovery of the cell voltage from electrical work. The concentration-cell identity
   also applies to signed ionic valences with nonzero charge. Gibbs derivative identities use
   a nonzero charge denominator. Nonzero current can shift the potential away from equilibrium.
-- **Prerequisite structure**: `ModelAssumptions` (5 local fields;
+- **Prerequisite structure**: `NernstEquationData` (5 local fields;
   `extends ThermalState, FaradayConstant`).
 -/
 @[expose] public section
@@ -72,7 +72,7 @@ open Chemlib.Thermodynamics
 noncomputable section
 
 /-- Standard potential and positive parameters of a reversible cell. -/
-structure ModelAssumptions extends ThermalState, FaradayConstant where
+structure NernstEquationData extends ThermalState, FaradayConstant where
   /-- Standard electrode potential. -/
   E0 : ℝ
   /-- Number of electrons transferred. -/
@@ -235,7 +235,7 @@ theorem nernst_le_standard_of_quotient_ge_one {E0 R T n F Q : ℝ}
     ((Real.log_nonneg_iff hQ).2 hQ1))
 
 /-- The Nernst correction has the logarithmic form and the equilibrium constant is positive. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem nernstEquationData_bridge (M : NernstEquationData) :
     0 < nernstSlope M.R M.T M.n M.F ∧
       nernst M.E0 M.R M.T M.n M.F M.Q - M.E0 =
         -(M.R * M.T / (M.n * M.F)) * Real.log M.Q ∧
@@ -437,7 +437,7 @@ theorem firstPrinciples_nernst_witness :
     exact ⟨N, K, L, fun _ => rfl, rfl, Set.mem_univ _, rfl, rfl, rfl, rfl,
       (Thermodynamics.entropyProduction_eq_zero_iff K (Set.mem_univ _)).2 (fun _ => rfl)⟩
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem nernstEquationData_nonempty : Nonempty NernstEquationData := by
   exact ⟨{
     E0 := 1
     R := 1
@@ -500,7 +500,7 @@ theorem physicalLaws (E : ℝ) {R T n F Q : ℝ}
   · rw [(nernst_hasDerivAt_log hR hT hn hF hQ).deriv]
     exact div_neg_of_neg_of_pos (neg_neg_of_pos (div_pos ht hd)) hQ
 
-theorem modelLaws (M : ModelAssumptions) : PhysicalLaws M.E0 M.R M.T M.n M.F M.Q :=
+theorem modelLaws (M : NernstEquationData) : PhysicalLaws M.E0 M.R M.T M.n M.F M.Q :=
   physicalLaws M.E0 M.R_pos M.T_pos M.n_pos M.F_pos M.Q_pos
 
 /-- The Gibbs derivative laws need only the charge denominator. -/
@@ -575,7 +575,7 @@ end
 open Chemlib.Foundations
 
 /-- Voltage drop per unit log quotient. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
+noncomputable instance : LinearTransportLaw NernstEquationData where
   L s := nernstSlope s.R s.T s.n s.F
   J s x := nernstSlope s.R s.T s.n s.F * x
   nonneg s := (div_pos (mul_pos s.R_pos s.T_pos) (mul_pos s.n_pos s.F_pos)).le
@@ -583,7 +583,7 @@ noncomputable instance : LinearTransportLaw ModelAssumptions where
 
 
 /-- The potential shift opposes a positive log quotient. -/
-theorem quotient_passivity (s : ModelAssumptions) :
+theorem quotient_passivity (s : NernstEquationData) :
     0 ≤ Real.log s.Q * (s.E0 - nernst s.E0 s.R s.T s.n s.F s.Q) := by
   rw [nernst, sub_sub_cancel]
   exact LinearTransportLaw.dissipation_nonneg s _

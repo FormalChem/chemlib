@@ -14,7 +14,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Bose–Einstein condensation in the three-dimensional ideal gas
 
-## Physical scope
+## Physical Scope
 
 We take the thermodynamic limit of a homogeneous, noninteracting gas with one
 internal state. Energies are measured from the ground state. With quadratic

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -18,7 +18,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Dimensional laws for biochemical systems
 
-## Physical scope
+## Physical Scope
 
 The membrane voltage and pH differences use the same orientation. Folding uses signed molar
 changes. Only the positive branches of these differences have positivity conclusions. Catalytic
@@ -28,7 +28,7 @@ assumes an ideal dilute solute.
 
 @[expose] public section
 
-namespace Chemlib.Biochemistry.DimensionalBiochemistry
+namespace Chemlib.Biochemistry.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -233,4 +233,4 @@ theorem DiluteEnzyme.rate (m : DiluteEnzyme) (s e : Quantity Concentration) :
   change _ = (catalyticEfficiency m.k m.K).value * s.value * e.value
   chemlib_units
 
-end Chemlib.Biochemistry.DimensionalBiochemistry
+end Chemlib.Biochemistry.Units

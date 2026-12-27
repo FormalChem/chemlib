@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 public import Mathlib.Algebra.BigOperators.Field
@@ -17,9 +17,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Canonical ensembles on finite state spaces
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premises** — There is no `ModelAssumptions` structure. Energies and observables are real
+- **Premises** — There is no `physical premises` structure. Energies and observables are real
   functions on a finite set or a finite type with counting measure.
 - **Physical idealizations** — Each state contributes one Boltzmann factor. Averages are exact
   sums over the specified states.
@@ -381,9 +381,7 @@ theorem fintypeAverage_bounds {E O : ι → ℝ} {kT m M : ℝ} (hne : Nonempty 
           Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hM i) (hw i)
       _ = M * fintypePartition E kT := by rw [← Finset.mul_sum, hsum]
 
-end Chemlib.StatisticalMechanics.FinsetEnsemble
 
-namespace Chemlib.StatisticalMechanics.FinsetEnsemble
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -405,11 +403,9 @@ open Chemlib.Foundations.Premises
       (-Real.log (partition s q.value⁻¹ H)) * toUnits u q := by
   rw [helmholtzQuantity, toUnits_smul]
 
-end Chemlib.StatisticalMechanics.FinsetEnsemble
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.FinsetEnsemble
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
@@ -466,6 +462,8 @@ def reducedGap (gap : Quantity MolarEnergy) (s : ThermalState) : Quantity Dimens
     toUnits u (reducedGap gap s) = gap.value / (s.R * s.T) := by
   rw [reducedGap, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
   rfl
+
+end
 
 end Chemlib.StatisticalMechanics.FinsetEnsemble
 

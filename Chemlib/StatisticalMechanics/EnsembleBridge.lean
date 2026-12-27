@@ -5,12 +5,12 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
-public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.Ensemble
 public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -20,7 +20,7 @@ public import Chemlib.Thermodynamics.ChemicalEquilibrium
 /-!
 # Canonical fluctuations, shell weights and chemical equilibrium
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Finite spectra support the temperature derivatives. Each chemical
   species may have its own summable spectrum at the common molar inverse temperature.
@@ -39,7 +39,7 @@ public import Chemlib.Thermodynamics.ChemicalEquilibrium
 
 namespace Chemlib.StatisticalMechanics.EnsembleBridge
 
-open EnsembleCore EnsembleCore.SummableEnsemble
+open Ensemble Ensemble.SummableEnsemble
 open Chemlib.Thermodynamics ChemicalEquilibrium
 
 section Canonical
@@ -254,9 +254,7 @@ theorem canonical_molar_response [Fintype ι] (t : ThermalState) (m : BoltzmannC
   rw [hb]
   exact meanE_hasDerivAt_molar m.energy t.R_pos t.T_pos
 
-end Chemlib.StatisticalMechanics.EnsembleBridge
 
-namespace Chemlib.StatisticalMechanics.EnsembleBridge
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

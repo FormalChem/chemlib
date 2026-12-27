@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # RRKM microcanonical rate and its thermal average
 
-## Physical scope
+## Physical Scope
 
 We use a tight dividing surface with unit transmission, a positive barrier and
 positive Planck constant. The transition-state density is continuous, the reactant
@@ -26,7 +26,7 @@ activation and deactivation coefficients at each energy.
 
 R. A. Marcus, J. Chem. Phys. 20 (1952), 359–364.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive temperature, constants and barrier accompany two densities
   with finite Boltzmann integrals.
@@ -246,7 +246,7 @@ theorem boltzmann_stateSum {ts : ℝ → ℝ} {beta : ℝ} (hb : 0 < beta)
     integral_congr_ae ((ae_restrict_mem measurableSet_Ioi).mono hr), integral_div]
 
 /-- Positive model parameters and convergent partition integrals at the chosen temperature. -/
-structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant, PlanckConstant where
+structure RRKMRateModel extends PositiveTemperature, BoltzmannConstant, PlanckConstant where
   /-- Transition-state density at a given excess energy. -/
   ts : ℝ → ℝ
   /-- Reactant density of states at a given energy. -/
@@ -262,15 +262,15 @@ structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant, Planc
   rho_integrable : IntegrableOn (weight rho (kB * T)⁻¹) (Ioi 0)
 
 /-- Positivity inherited from `PositiveTemperature.T_pos`. -/
-theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+theorem RRKMRateModel.temperature_pos (self : RRKMRateModel) : 0 < self.T := self.T_pos
 
 /-- Positivity inherited from `BoltzmannConstant.kB_pos`. -/
-theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
+theorem RRKMRateModel.boltzmann_pos (self : RRKMRateModel) : 0 < self.kB := self.kB_pos
 
 /-- Positivity inherited from `PlanckConstant.h_pos`. -/
-theorem ModelAssumptions.planck_pos (self : ModelAssumptions) : 0 < self.h := self.h_pos
+theorem RRKMRateModel.planck_pos (self : RRKMRateModel) : 0 < self.h := self.h_pos
 
-variable (p : ModelAssumptions)
+variable (p : RRKMRateModel)
 
 /-- Inverse thermal energy at the specified temperature. -/
 def beta := (p.kB * p.T)⁻¹
@@ -425,7 +425,7 @@ theorem unimolecular_high_pressure_limit {omega : ℝ} (hw : 0 < omega) :
       (collisionRate_limit (rate_pos p hE) hw).mul_const _
 
 /-- Unit parameters with constant state density realize the model. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem rrkmRateModel_nonempty : Nonempty RRKMRateModel := by
   have hInt : IntegrableOn (weight (fun _ => 1) ((1 : ℝ) * 1)⁻¹) (Ioi 0) := by
     change IntegrableOn (fun E : ℝ => 1 * exp (-((1 * 1 : ℝ)⁻¹) * E)) (Ioi 0)
     simpa using integrableOn_exp_neg_Ioi 0
@@ -441,13 +441,13 @@ end
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Exposure at fixed molecular energy. -/
-noncomputable def microExposure (M : ModelAssumptions) (E : Quantity Energy)
+noncomputable def microExposure (M : RRKMRateModel) (E : Quantity Energy)
     (dt : Quantity (base .time)) :
     Quantity Dimensionless :=
   Quantity.cast (by dim_eq) ((⟨rate M E.value⟩ : Quantity Frequency) * dt)
 
 /-- Scalar formula in coherent SI units. -/
-@[chemlib_simp] theorem microExposure_value (M : ModelAssumptions) (E : Quantity Energy)
+@[chemlib_simp] theorem microExposure_value (M : RRKMRateModel) (E : Quantity Energy)
     (dt : Quantity (base .time)) :
     (microExposure M E dt).value =
       rate M E.value * dt.value := by
@@ -456,18 +456,16 @@ noncomputable def microExposure (M : ModelAssumptions) (E : Quantity Energy)
 
 /-- The same law holds for readings in any coherent unit system. -/
 @[chemlib_simp] theorem toUnits_microExposure (u : UnitScale)
-    (M : ModelAssumptions) (E : Quantity Energy)
+    (M : RRKMRateModel) (E : Quantity Energy)
     (dt : Quantity (base .time)) :
     toUnits u (microExposure M E dt) =
       toUnits u (⟨rate M E.value⟩ : Quantity Frequency) * toUnits u dt := by
   unfold microExposure
   rw [toUnits_cast, toUnits_mul]
 
-end Chemlib.Kinetics.RRKMRate
 
 noncomputable section
 
-namespace Chemlib.Kinetics.RRKMRate
 
 /-- Fixed energy channel in a collider bath. -/
 structure CollisionBath where
@@ -492,6 +490,6 @@ theorem collision_error (b : CollisionBath) (a e : ℝ → ℝ) (t : ℝ) :
   exact LindemannFalloff.productFlux_error
     ⟨b.ω, b.ω, b.k, b.collisions, b.collisions, b.reactive⟩ b.density a e t
 
-end Chemlib.Kinetics.RRKMRate
-
 end
+
+end Chemlib.Kinetics.RRKMRate

@@ -13,7 +13,7 @@ public import Chemlib.MaterialsAndSolidState.AvramiKinetics
 /-!
 # Homogeneous nucleation of a spherical nucleus
 
-## Physical scope
+## Physical Scope
 
 The bulk driving force is the positive free-energy gain per unit volume.
 The surface tension and kinetic prefactor are constant. In the Turnbull
@@ -374,8 +374,8 @@ theorem avrami_acceleration {d : ℕ} {prefactor γ θ a b c v : ℝ} {X Y : ℝ
   let n : ℝ := d + 1
   have hn : 0 < n := by dsimp [n]; positivity
   have hrate (g : ℝ) : 0 < steadyRate prefactor γ θ g := mul_pos hp (exp_pos _)
-  obtain ⟨hka, hx, _⟩ := modelAssumptions_bridge (hrate a) hc hv hX0 hX
-  obtain ⟨hkb, hy, _⟩ := modelAssumptions_bridge (hrate b) hc hv hY0 hY
+  obtain ⟨hka, hx, _⟩ := avramiKinetics_bridge (hrate a) hc hv hX0 hX
+  obtain ⟨hkb, hy, _⟩ := avramiKinetics_bridge (hrate b) hc hv hY0 hY
   have hk : ka < kb := div_lt_div_of_pos_right (mul_lt_mul_of_pos_right
     (mul_lt_mul_of_pos_right (steadyRate_strictMonoOn hp hγ hθ ha (ha.trans hab) hab)
       hc) (pow_pos hv d)) hn

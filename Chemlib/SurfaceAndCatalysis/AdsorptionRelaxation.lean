@@ -14,7 +14,7 @@ public import Chemlib.Kinetics.ReversibleInterface
 /-!
 # Adsorption and desorption at constant pressure
 
-## Physical scope
+## Physical Scope
 
 On a well-mixed surface the vacant and occupied fractions are 1 - theta and
 theta. Adsorption and desorption are first order with coverage-independent

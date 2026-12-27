@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Kinetics.ArrheniusLaw
@@ -14,7 +14,7 @@ public import Chemlib.Electrochemistry.InterfaceKinetics
 /-!
 # Activated rates at fixed prefactor and barrier
 
-## ModelAssumptions
+## Physical Scope
 
 - **Thermal scale**: Thermal energy is positive and uses the same units as the barrier.
 - **Prefactor**: Each process has a positive prefactor independent of thermal energy.
@@ -172,9 +172,7 @@ theorem MarcusElectronTransfer.rate_eq_prefactor_iff (m : MarcusElectronTransfer
 
 end
 
-end Chemlib.Kinetics.ActivatedRateClass
 
-namespace Chemlib.Kinetics.ActivatedRateClass
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

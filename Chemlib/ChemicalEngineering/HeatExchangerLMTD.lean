@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.Premises
@@ -22,7 +22,7 @@ driving force. Its geometric and arithmetic bounds determine the continuous exte
 at equal terminals. The required area decreases with coefficient and mean driving force.
 The coupled stream balances give the duty and area equations for both flow directions.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `CountercurrentBalance` (7 local fields — `U_pos`, `Ch_pos`, `Cc_pos`,
   `A_pos`, `hot_ode`, `cold_ode`, `driving_pos`; no parent). `CocurrentBalance` (7 local fields —

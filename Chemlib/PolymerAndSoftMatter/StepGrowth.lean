@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -19,13 +19,13 @@ public import Mathlib.Topology.Algebra.Order.Field
 /-!
 # Ideal step-growth polymerization
 
-## Physical scope
+## Physical Scope
 
 The conversion is `p`, and `r` is the initial ratio of limiting to excess functional
 groups. The Schulz–Flory distributions use index `k` for a chain of length `k + 1`.
 The branching model describes tree-like clusters below the gel point.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Conversion lies in [0, 1), with constant reactivity and zero
   cyclization at every length.

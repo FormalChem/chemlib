@@ -7,7 +7,7 @@ public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Chemlib.Kinetics.DeficiencyZeroExistence
 public import Chemlib.Kinetics.LindemannFalloff
 public import Chemlib.Kinetics.ActivationVolume
-public import Chemlib.Kinetics.AutocatalysisQuantity
+public import Chemlib.Kinetics.Autocatalysis.Units
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
 public import Chemlib.Kinetics.DiffusionControlled
 public import Chemlib.Kinetics.LindemannTransientBounds
@@ -59,9 +59,9 @@ theorem balancedTurnover {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetw
 theorem augmentedBalance {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
     (n : N) (x w : S → ℝ) (v : ReactionLabel n → ℝ)
     (hw : w ∈ Stoichiometry.conservationSubspace
-      (Stoichiometry.castReal (Matrix.of (StoichCore.intStoich (toNetwork n))))) :
+      (Stoichiometry.castReal (Matrix.of (Stoich.intStoich (toNetwork n))))) :
     dotProduct w (netFlux n x +
-      Stoichiometry.castReal (Matrix.of (StoichCore.intStoich (toNetwork n))) *ᵥ v) = 0 := by
+      Stoichiometry.castReal (Matrix.of (Stoich.intStoich (toNetwork n))) *ᵥ v) = 0 := by
   rw [dotProduct_add, Stoichiometry.conserved_extent hw v, add_zero]
   apply conserved_weight
   rw [OpenStoichiometryBridge.netStoichMatrix_eq_intStoich]
@@ -71,7 +71,7 @@ theorem augmentedBalance {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetw
 theorem lossToProduction {M ι μ : Type*} [ActivatedRateLaw M] [Fintype ι] [Nonempty ι]
     (m : (μ → ℝ) → ι → M) (s : μ → ℝ) {e : ι → ℝ} (he : ∀ i, 0 < e i)
     {rt : ℝ} (ht : 0 < rt) (c : Quantity Concentration) (hc : 0 < c.value)
-    (u : UnitScale) (b : Autocatalysis.ModelAssumptions) (τ t : Quantity (base .time)) :
+    (u : UnitScale) (b : Autocatalysis.AutocatalysisModel) (τ t : Quantity (base .time)) :
     0 < toUnits u (sameDimRatio (totalLoss (rates (fun x j => rate (m x j) rt) e s) c)
       (Autocatalysis.production b τ t)) := by
   rw [toUnits_dimensionless, sameDimRatio_value, totalLoss_value]

@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -38,7 +38,7 @@ isothermal flow of a Newtonian fluid with constant viscosity and positive pressu
 tube length and radius; entrance effects, turbulence, compressibility and non-Newtonian rheology lie
 outside it.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Steady, fully developed laminar flow of an incompressible
   Newtonian fluid with constant viscosity in a circular tube, with no slip at the wall.

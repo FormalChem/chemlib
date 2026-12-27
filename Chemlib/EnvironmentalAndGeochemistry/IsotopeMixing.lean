@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Two-endmember isotope mass balance
 
-## Physical scope
+## Physical Scope
 
 Two well-mixed endmembers A and B supply, per unit mass, `L_A, L_B > 0` atoms of the
 denominator isotope and `H_A, H_B` atoms of the numerator isotope. Isotope amounts are

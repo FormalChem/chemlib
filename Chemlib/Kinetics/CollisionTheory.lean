@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.ArrheniusLaw
@@ -28,7 +28,7 @@ tail above a nonnegative threshold. The steric factor compares observed and coll
 prefactors. It is at most one when the reactive cross section is bounded by the geometric cross
 section. The model excludes explicit orientational dynamics, long-range forces and resonances.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Two distinct hard-sphere species in a dilute classical gas
   with a Maxwell–Boltzmann relative-speed distribution, a speed-independent cross section,
@@ -297,11 +297,9 @@ theorem reactiveVolumeRate_le_iff (k : BoltzmannConstant) (t : PositiveTemperatu
     Set.mem_Ioc, exponentialTailIntegral k.kB_pos t.T_pos, and_iff_right (Real.exp_pos _)]
 
 end
-end Chemlib.Kinetics.CollisionTheory
 
 noncomputable section
 
-namespace Chemlib.Kinetics.CollisionTheory
 
 open Chemlib.Kinetics.ActivatedRateClass
 
@@ -331,6 +329,6 @@ theorem threshold_pos (m : Threshold) {rt : ℝ} (h : 0 < rt) :
   rw [reactionProbability_eq one_pos h m.nonneg]
   chemlib_pos
 
-end Chemlib.Kinetics.CollisionTheory
-
 end
+
+end Chemlib.Kinetics.CollisionTheory

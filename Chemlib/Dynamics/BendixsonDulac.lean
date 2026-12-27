@@ -25,7 +25,7 @@ The final limit-set implications take the finite-equilibrium Poincaré–Bendixs
 classification as a hypothesis (Teschl, *Ordinary Differential Equations and
 Dynamical Systems*, chapter 7).
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Autonomous planar flow `z' = F z` on a domain `U ⊆ ℝ²`, with
   the mass-action chemical example on the positive concentration quadrant; periodic orbits
@@ -361,9 +361,7 @@ theorem omegaSet_singleton_of_no_connections (hPB : PoincareBendixsonTrichotomy 
     exact (hnc c hc).elim
 
 end
-end Chemlib.Dynamics.BendixsonDulac
 
-namespace Chemlib.Dynamics.BendixsonDulac
 
 open Chemlib.Dynamics.FirstIntegrals
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems

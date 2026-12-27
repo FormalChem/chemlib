@@ -12,7 +12,7 @@ public import Chemlib.PolymerAndSoftMatter.WettingCapillarity
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 /-!
 # Chain growth, diffusion and membrane transport
@@ -29,7 +29,7 @@ open OsmoticVirial WettingCapillarity
 
 /-- At solvent balance a spherical membrane supports the Laplace osmotic pressure. -/
 theorem osmotic_laplace {P S : Type*} [Fintype S] [ChemicalMixture P S]
-    [ThermodynamicPhase P S] (p q : P) (m : OsmoticVirial.ModelAssumptions)
+    [ThermodynamicPhase P S] (p q : P) (m : OsmoticVirial.OsmoticVirialModel)
     (c : Quantity Density) (r : Quantity (base .length)) (γ : ℝ) (hr : 0 < r.value)
     (hb : m.V1 * ((pressure p).P - (pressure q).P) +
       m.R * m.T * solventPotential (chainSites m) m.χ (m.vBar * c.value) = 0)
@@ -50,7 +50,7 @@ theorem pressure_ratio {P S : Type*} [Fintype S] [ChemicalMixture P S]
 
 /-- The ideal osmotic driving force orders fluxes for a permeable membrane. -/
 theorem ideal_flux_lt {M : Type*} [LinearTransportLaw M] (a : M) (ha : 0 < L a)
-    (m : OsmoticVirial.ModelAssumptions) (x y : Quantity Density)
+    (m : OsmoticVirial.OsmoticVirialModel) (x y : Quantity Density)
     (hx : 0 < x.value) (h : x.value < y.value) :
     J a (idealPressureQuantity m x).value < J a (idealPressureQuantity m y).value := by
   rw [idealPressureQuantity_si m x hx, idealPressureQuantity_si m y (hx.trans h)]
@@ -69,7 +69,7 @@ theorem conversion_radius {p q b : ℝ} (hp : p ∈ Set.Ico (0 : ℝ) 1)
 open SmoluchowskiCoagulation
 
 /-- Equal-sphere capture loses its size dependence even for a swollen Flory radius. -/
-theorem swollen_capture (m : FloryExponent.ModelAssumptions) {N η trap : ℝ}
+theorem swollen_capture (m : FloryExponent.FloryExponentModel) {N η trap : ℝ}
     (hN : 0 < N) (hη : 0 < η) (ht : 0 < trap) (k T : ℝ) :
     equalSphereKernel k T η (FloryExponent.floryRadius m 3 N) trap = 8 * k * T / (3 * η) :=
   equalSphereKernel_eq hη (FloryExponent.floryRadius_pos m (by chemlib_pos) hN) ht

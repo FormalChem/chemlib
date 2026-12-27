@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Biochemistry.TwoStateProteinFolding
 public import Chemlib.Foundations.Premises
@@ -33,7 +33,7 @@ The fraction f counts strands in duplexes, so duplex concentration is C*f/2.
 
 Reference: J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95 (1998), 1460-1465.
 
-## Physical scope
+## Physical Scope
 
 - The gas constant `R` is positive. Standard association enthalpy `H` is negative (J·mol⁻¹).
   Standard association entropy `S` and `R` use J·mol⁻¹·K⁻¹. The positive total strand

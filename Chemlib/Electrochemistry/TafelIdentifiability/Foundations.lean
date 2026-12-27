@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.SurfaceAndCatalysis.Simplex
@@ -21,9 +21,9 @@ public import Mathlib.Tactic.Ring
 /-!
 # Current, apparent transfer coefficients and reaction orders
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; the observables are functions of a
+- **Premise structure**: No `physical scope` structure; the observables are functions of a
   current profile `j`, a scale factor `f`, an overpotential `η` and a concentration `c`, with
   differentiability passed in as `HasDerivAt` hypotheses.
 - **Physical idealizations**: The apparent transfer coefficient is the logarithmic derivative

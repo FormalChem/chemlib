@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Biochemistry.PHRateProfile
 public import Chemlib.Kinetics.ReversibleClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.AnalyticalChemistry.AcidBase
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 /-!
 # Net protein charge, buffering and the isoelectric point
 
-## Physical scope
+## Physical Scope
 
 Each list entry is the model pKa of one independent monoprotic site in ideal
 solution. Repeated entries represent distinct sites. Relative to the fully

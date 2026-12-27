@@ -18,7 +18,7 @@ Height counts strict inequalities, so a singleton lattice has height zero.
 Qualitative reachability enables a reaction when every reactant is available.
 Siphon contraction checks each reaction producing a retained species.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Qualitative reaction-network support on the species power set;
   availability is Boolean, recording which species are present without reaction rates,

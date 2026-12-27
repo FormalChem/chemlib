@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
--/
 module
 
 public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
@@ -10,7 +5,6 @@ public import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 public import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 public import Chemlib.SurfaceAndCatalysis.CatalyticInterfaceSynthesis
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
-public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
 public import Chemlib.SurfaceAndCatalysis.EleyRideal
 public import Chemlib.SurfaceAndCatalysis.EyringTST
 public import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
@@ -26,11 +20,6 @@ public import Chemlib.SurfaceAndCatalysis.SiteBlocking
 public import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
 public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
-public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units
 public import Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
-
-/-!
-# SurfaceAndCatalysis barrel module
-
-SurfaceAndCatalysis domain modules.
--/
+public import Chemlib.SurfaceAndCatalysis.Units

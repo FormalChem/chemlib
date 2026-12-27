@@ -12,7 +12,7 @@ public import Chemlib.Kinetics.ReversibleInterface
 /-!
 # De Donder affinity and entropy production of chemical reactions
 
-## Physical scope
+## Physical Scope
 
 Reference: D. Kondepudi and I. Prigogine,
 *Modern Thermodynamics*, 2nd ed. (2014), Ch. 8.
@@ -29,7 +29,7 @@ equality conditions for entropy production follow from these assumptions.
 Coarse reaction coordinates may instead be constrained to move together, as in
 the ATP-driven example. There the second law constrains their combined power.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Both rates, the gas constant and temperature are positive.
 - **Physical idealizations**: Local detailed balance sets affinity to RT times the log rate
@@ -275,7 +275,7 @@ theorem reversible_model {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
   ⟨s.R_pos, s.T_pos, ReversibleInterface.fwd_pos m x hx, ReversibleInterface.rev_pos m x hx,
     by rw [ReversibleInterface.affinity_eq_log_ratio m x hx]⟩
 
-open Units
+open Chemlib.Foundations.Units
 
 /-- An affinity times an extent rate gives chemical power. -/
 @[chemlib_simp] theorem chemicalPower_value (A : Quantity MolarEnergy)
@@ -288,7 +288,7 @@ open FirstLawCycle
 /-- The endpoint first law supplies the balance needed to infer entropy production
 from measured process heat, expansion work and an integrated reaction extent. -/
 theorem extent_entropy_balance {P ι : Type*} [Fintype ι] (D : ProcessData P)
-    (M : FirstLawCycle.ModelAssumptions D) (ref : P) {a b : P} (p : D.Path a b)
+    (M : FirstLawCycle.CyclicProcessLaw D) (ref : P) {a b : P} (p : D.Path a b)
     (ν μ : ι → ℝ) (T : PositiveTemperature) {pressure ΔV ΔS ξ : ℝ}
     (hw : D.workBy p = pressure * ΔV)
     (hg : T.T * ΔS = internalEnergy D M ref b - internalEnergy D M ref a +

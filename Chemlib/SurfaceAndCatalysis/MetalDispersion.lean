@@ -28,7 +28,7 @@ by Avogadro's constant. Division gives a different result whenever exposed loadi
 is nonzero. The continuum laws apply physically only when the exposed count does
 not exceed the total count.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Identical spherical crystallites have continuous volume and surface
   atom counts.

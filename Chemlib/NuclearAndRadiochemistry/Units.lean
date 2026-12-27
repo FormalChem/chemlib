@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -18,7 +18,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Dimensional laws for nuclear systems
 
-## Physical scope
+## Physical Scope
 
 A constant decay rate describes independent nuclei with positive population. Rest energy uses the
 vacuum speed of light c. Optical depth assumes a homogeneous absorber and a narrow beam with no
@@ -27,7 +27,7 @@ buildup.
 
 @[expose] public section
 
-namespace Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
+namespace Chemlib.NuclearAndRadiochemistry.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -221,4 +221,4 @@ theorem RadioactiveSource.population (m : RadioactiveSource) (n : Quantity Dimen
   unfold activity meanLifetime
   chemlib_units
 
-end Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
+end Chemlib.NuclearAndRadiochemistry.Units

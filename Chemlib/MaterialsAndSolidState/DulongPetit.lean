@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.Premises
-public import Chemlib.MaterialsAndSolidState.DulongPetitCore
+public import Chemlib.MaterialsAndSolidState.DulongPetit.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -79,7 +79,7 @@ temperature and the Debye acoustic spectrum. It excludes anharmonicity,
 electronic contributions and the detailed quantum freezing of individual modes,
 which enters only through the limiting behaviour proved above.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity:** `T` (K) and `kB` (J·K⁻¹) are positive.
   `atoms` (dimensionless count) and characteristic Einstein temperature `theta` (K) are strictly

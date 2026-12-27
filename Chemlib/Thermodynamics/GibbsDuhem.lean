@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Gibbs–Duhem relation
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ExtensiveOn` (3 local fields — `isOpen`, `smul_mem`, `map_smul`; no
   parent).
@@ -227,9 +227,6 @@ theorem pureResidual_solve (_hs : 0 < s.value) (_hv : 0 < v.value) (hn : 0 < n.v
 
 end
 
-end Chemlib.Thermodynamics.GibbsDuhem
-
-namespace Chemlib.Thermodynamics.GibbsDuhem
 
 open Chemlib.Foundations ChemicalMixture
 

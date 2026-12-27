@@ -17,8 +17,8 @@ public import Chemlib.Electrochemistry.NernstEquation
 @[expose] public section
 
 namespace Examples.MolecularModels
-open Chemlib.Structure.MolecularCore Chemlib.Structure.TetrahedralChirality
-open Chemlib.QuantumChemistry.ElectronicStructureCore
+open Chemlib.Structure.Molecular Chemlib.Structure.TetrahedralChirality
+open Chemlib.QuantumChemistry.ElectronicStructure
 open Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
 open Chemlib.Electrochemistry.NernstEquation
 

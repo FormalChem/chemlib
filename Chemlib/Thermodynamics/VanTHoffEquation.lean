@@ -11,7 +11,7 @@ public import Chemlib.Thermodynamics.ChemicalEquilibrium
 
 Reference: Atkins and de Paula, *Physical Chemistry*, 10th ed., Ch. 6.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A positive gas constant and positive temperatures on a convex
   interval accompany the Gibbs equations for the products and reactants.

@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
--/
 module
 
 public import Chemlib.Kinetics.ActivatedRateClass
@@ -10,7 +5,7 @@ public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Kinetics.ActivationVolume
 public import Chemlib.Kinetics.ArrheniusLaw
 public import Chemlib.Kinetics.Autocatalysis
-public import Chemlib.Kinetics.AutocatalysisQuantity
+public import Chemlib.Kinetics.Autocatalysis.Units
 public import Chemlib.Kinetics.ChemicalMasterEquation
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
 public import Chemlib.Kinetics.CollisionTheory
@@ -42,12 +37,6 @@ public import Chemlib.Kinetics.ReversibleFirstOrder
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Kinetics.SensitivityControl
 public import Chemlib.Kinetics.SiphonClosure
-public import Chemlib.Kinetics.StoichCore
+public import Chemlib.Kinetics.Stoich
 public import Chemlib.Kinetics.StoichiometryBridge
 public import Chemlib.Kinetics.TransitionStateTheory
-
-/-!
-# Kinetics barrel module
-
-Kinetics domain modules.
--/

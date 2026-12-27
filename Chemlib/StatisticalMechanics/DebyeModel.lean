@@ -13,11 +13,11 @@ public import Mathlib.NumberTheory.ZetaValues
 /-!
 # Debye heat capacity of an isotropic solid
 
-## Physical scope
+## Physical Scope
 
 The Debye model describes lattice heat capacity from the acoustic mode spectrum.
 
-## ModelAssumptions
+## Physical Scope
 
 A positive integral number of atoms occupies a positive volume. Three independent
 linear acoustic branches have the same positive sound speed and a common sharp cutoff.
@@ -45,7 +45,7 @@ open Real Set Filter Topology MeasureTheory
 open Chemlib.MaterialsAndSolidState.DulongPetit (modeHeatCapacity einsteinFactor)
 
 /-- Positive material parameters for the isotropic acoustic continuum. -/
-structure ModelAssumptions extends BoltzmannConstant where
+structure DebyeCrystal extends BoltzmannConstant where
   /-- Number of lattice sites. -/
   N : ℕ
   /-- Crystal volume. -/
@@ -64,11 +64,11 @@ structure ModelAssumptions extends BoltzmannConstant where
   hbar_pos : 0 < hbar
 
 /-- Positive reference parameters realize the Debye model. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem debyeCrystal_nonempty : Nonempty DebyeCrystal :=
   ⟨{ kB := 1, kB_pos := one_pos, N := 1, sites_pos := one_pos, V := 1, volume_pos := one_pos
      soundSpeed := 1, speed_pos := one_pos, hbar := 1, hbar_pos := one_pos }⟩
 
-variable (M : ModelAssumptions)
+variable (M : DebyeCrystal)
 
 /-- Density per unit angular frequency on the acoustic band. -/
 def density (ω : ℝ) := 3 * M.V / (2 * π ^ 2 * M.soundSpeed ^ 3) * ω ^ 2
@@ -124,13 +124,13 @@ theorem density_normalized (ω : ℝ) : density M ω = 9 * M.N * ω ^ 2 / cutoff
   ring
 
 /-- The mode response is the single-mode contribution to the canonical Einstein solid. -/
-theorem einstein_mode (E : EinsteinSolid.ModelAssumptions) {T : ℝ} (hT : 0 < T) :
+theorem einstein_mode (E : EinsteinSolid.EinsteinSolidModel) {T : ℝ} (hT : 0 < T) :
     EinsteinSolid.heatCapacity E T =
       3 * E.N * modeHeatCapacity E.kB (EinsteinSolid.theta E) T := by
   rw [EinsteinSolid.heatCapacity_eq E hT, modeHeatCapacity]
   ring
 
-private def einsteinAt {ω : ℝ} (hω : 0 < ω) : EinsteinSolid.ModelAssumptions :=
+private def einsteinAt {ω : ℝ} (hω : 0 < ω) : EinsteinSolid.EinsteinSolidModel :=
   { N := M.N, hbar := M.hbar, omega := ω, kB := M.kB
     sites_pos := M.sites_pos, hbar_pos := M.hbar_pos, omega_pos := hω, kB_pos := M.kB_pos }
 
@@ -520,7 +520,7 @@ end
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 /-- The characteristic temperature converts the cutoff or oscillator quantum to kelvin. -/
-@[chemlib_thermo_simp] theorem debyeTemperatureQuantity (m : ModelAssumptions) :
+@[chemlib_thermo_simp] theorem debyeTemperatureQuantity (m : DebyeCrystal) :
     (⟨debyeTemperature m⟩ : Quantity (base .temperature)) =
       Quantity.cast (by dim_eq)
         ((⟨m.hbar * cutoff m⟩ : Quantity Energy) / boltzmannQuantity m.toBoltzmannConstant) := by
@@ -528,7 +528,7 @@ open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundatio
   chemlib_units
 
 /-- The characteristic temperature is the ratio of energy and entropy readings. -/
-@[chemlib_simp] theorem toUnits_debyeTemperature (u : UnitScale) (m : ModelAssumptions) :
+@[chemlib_simp] theorem toUnits_debyeTemperature (u : UnitScale) (m : DebyeCrystal) :
     toUnits u (⟨debyeTemperature m⟩ : Quantity (base .temperature)) =
       toUnits u (⟨m.hbar * cutoff m⟩ : Quantity Energy) /
         toUnits u (boltzmannQuantity m.toBoltzmannConstant) := by

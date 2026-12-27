@@ -6,9 +6,9 @@ public import Chemlib.Kinetics.DeficiencyZeroTheorem
 
 @[expose] public section
 
-noncomputable section
-
 namespace Chemlib.Kinetics.ReactionNetwork
+
+noncomputable section
 
 open Finset LinearMap
 
@@ -423,13 +423,11 @@ theorem exists_complexBalanced (hk : PosRates k) (hd : N.deficiency = 0)
   rw [← eq]
   exact N.scale_kernel (N.laplacian_treeWeight k) he
 
-end Chemlib.Kinetics.ReactionNetwork
 
 end
 
 noncomputable section
 
-namespace Chemlib.Kinetics.ReactionNetwork
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -448,9 +446,9 @@ def relativeActivity (c ref : Quantity Concentration) : Quantity Dimensionless :
   unfold relativeActivity
   chemlib_units
 
-end Chemlib.Kinetics.ReactionNetwork
-
 end
+
+end Chemlib.Kinetics.ReactionNetwork
 
 set_option linter.hashCommand false in
 #lint only docBlame

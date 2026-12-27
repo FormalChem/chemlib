@@ -23,7 +23,7 @@ For films in series, interface concentrations are shared by adjacent films.
 Each film carries the same flux, and its coefficient relates that flux to its
 own concentration drop. Summing the drops eliminates the internal interfaces.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Diffusivity `D` (`m²·s⁻¹`, `diffusivity_pos : 0 < D`), slab
   thickness `L` (`m`, `thickness_pos : 0 < L`), face concentrations `a, b` and profile `c`
@@ -46,12 +46,12 @@ own concentration drop. Summing the drops eliminates the internal interfaces.
   `mu0`. Only the open slab requires positive concentration in the mobility model.
 - **Failure modes**: Violating `steady` (transient accumulation or interior reaction) or allowing
   concentration-dependent `D` invalidates the affine profile `concentration_eq_affine`, the slab
-  flux formula `steadyFlux_eq`, and `modelAssumptions_bridge`. Nevertheless, `steadyFlux_constant`
+  flux formula `steadyFlux_eq`, and `steadySlabProfile_bridge`. Nevertheless, `steadyFlux_constant`
   still holds from `flux_continuous` and `steady` without `fick`, and the algebraic scaling laws
   `slabFlux_scale_diffusivity`, `slabFlux_scale_drop` and series-resistance identity
   `series_reciprocal` remain valid independently of the slab boundary-value problem.
 - **Prerequisite structure**: `IsDiluteMobilityTransport` (11 local fields) implies
-  `ModelAssumptions` (8 local fields). Neither structure has a parent.
+  `SteadySlabProfile` (8 local fields). Neither structure has a parent.
 -/
 @[expose] public section
 namespace Chemlib.ChemicalEngineering.FickDiffusion
@@ -65,7 +65,7 @@ open Chemlib.Foundations.Premises (GasConstant ThermalState)
 noncomputable section
 
 /-- Boundary data, Fick's local law and steady flux conservation on a slab. -/
-structure ModelAssumptions (D L a b : ℝ) (c J : ℝ → ℝ) : Prop where
+structure SteadySlabProfile (D L a b : ℝ) (c J : ℝ → ℝ) : Prop where
   diffusivity_pos : 0 < D
   thickness_pos : 0 < L
   left_value : c 0 = a
@@ -115,9 +115,9 @@ theorem fick_of_chemicalPotential_gradient {x g : ℝ} (hc : 0 < c x) (hg : HasD
   field_simp [hc.ne']
 
 /-- The Einstein diffusivity transfers the mobility model to the slab problem. -/
-theorem modelAssumptions_of_diluteMobilityTransport {L a b : ℝ}
+theorem steadySlabProfile_of_diluteMobilityTransport {L a b : ℝ}
     (h : IsDiluteMobilityTransport u R T L a b mu0 c J) :
-    ModelAssumptions (u * R * T) L a b c J where
+    SteadySlabProfile (u * R * T) L a b c J where
   diffusivity_pos := mul_pos (mul_pos h.mobility_pos h.R_pos) h.T_pos
   thickness_pos := h.thickness_pos
   left_value := h.left_value
@@ -183,12 +183,12 @@ private theorem increment_of_slope {f : ℝ → ℝ} {L x m : ℝ}
 variable {D L a b : ℝ} {c J : ℝ → ℝ}
 
 /-- Steady conservation makes the flux uniform, including at both faces. -/
-theorem steadyFlux_constant (h : ModelAssumptions D L a b c J) {x : ℝ}
+theorem steadyFlux_constant (h : SteadySlabProfile D L a b c J) {x : ℝ}
     (hx : x ∈ Icc 0 L) : J x = J 0 := by
   simpa only [zero_mul, sub_eq_zero] using increment_of_slope h.flux_continuous h.steady hx
 
 /-- The mean concentration slope fixes the uniform slab flux. -/
-theorem steadyFlux_eq (h : ModelAssumptions D L a b c J) {x : ℝ} (hx : x ∈ Icc 0 L) :
+theorem steadyFlux_eq (h : SteadySlabProfile D L a b c J) {x : ℝ} (hx : x ∈ Icc 0 L) :
     J x = D * (a - b) / L := by
   obtain ⟨t, ht, hs⟩ := exists_hasDerivAt_eq_slope c (deriv c) h.thickness_pos
     h.concentration_continuous (fun u hu => by
@@ -200,7 +200,7 @@ theorem steadyFlux_eq (h : ModelAssumptions D L a b c J) {x : ℝ} (hx : x ∈ I
   ring
 
 /-- Uniform flux and positive diffusivity fix the entire concentration profile. -/
-theorem concentration_eq_affine (h : ModelAssumptions D L a b c J) {x : ℝ}
+theorem concentration_eq_affine (h : SteadySlabProfile D L a b c J) {x : ℝ}
     (hx : x ∈ Icc 0 L) : c x = affineConcentration L a b x := by
   have hd (t : ℝ) (ht : t ∈ Ioo 0 L) : HasDerivAt c ((b - a) / L) t := by
     obtain ⟨g, hg, hf⟩ := h.fick t ht
@@ -214,13 +214,13 @@ theorem concentration_eq_affine (h : ModelAssumptions D L a b c J) {x : ℝ}
   linarith only [hi]
 
 /-- Both observables of every solution agree with their boundary-determined values. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions D L a b c J) :
+theorem steadySlabProfile_bridge (h : SteadySlabProfile D L a b c J) :
     ∀ x ∈ Icc 0 L, c x = affineConcentration L a b x ∧ J x = D * (a - b) / L :=
   fun _ hx => ⟨concentration_eq_affine h hx, steadyFlux_eq h hx⟩
 
 /-- The affine profile and its constant flux realize the boundary value problem. -/
 theorem affineSolution (hD : 0 < D) (hL : 0 < L) :
-    ModelAssumptions D L a b (affineConcentration L a b) (fun _ => slabFlux D L (a - b)) where
+    SteadySlabProfile D L a b (affineConcentration L a b) (fun _ => slabFlux D L (a - b)) where
   diffusivity_pos := hD
   thickness_pos := hL
   left_value := by simp [affineConcentration]
@@ -258,7 +258,7 @@ theorem slabFlux_strictMono_drop {D L : ℝ} (hD : 0 < D) (hL : 0 < L) :
   simpa only [slabFlux_eval] using div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hxy hD) hL
 
 /-- A single slab obeys the film law with mass-transfer coefficient D / L. -/
-theorem filmLaw_of_slab (h : ModelAssumptions D L a b c J) {x : ℝ} (hx : x ∈ Icc 0 L) :
+theorem filmLaw_of_slab (h : SteadySlabProfile D L a b c J) {x : ℝ} (hx : x ∈ Icc 0 L) :
     J x = (D / L) * (a - b) := by rw [steadyFlux_eq h hx]; ring
 
 /-- Film i joins nodes i and i+1. Sharing nodes enforces concentration continuity. -/
@@ -318,7 +318,7 @@ theorem slowerFilm_larger_drop (hf : FilmsInSeries n k s q) (hk : ∀ i < n, 0 <
 
 end
 
-theorem modelAssumptions_nonempty : ∃ c J, Nonempty (ModelAssumptions 1 1 1 0 c J) :=
+theorem steadySlabProfile_nonempty : ∃ c J, Nonempty (SteadySlabProfile 1 1 1 0 c J) :=
   ⟨_, _, ⟨affineSolution one_pos one_pos⟩⟩
 
 /-- The mobility law fixes the steady flux through the molar thermal energy. -/
@@ -326,7 +326,7 @@ theorem steadyFlux_of_thermalState (state : ThermalState) {u mu0 x L a b : ℝ}
     {c J : ℝ → ℝ}
     (h : IsDiluteMobilityTransport u state.R state.T L a b mu0 c J) (hx : x ∈ Icc 0 L) :
     J x = u * state.R * state.T * (a - b) / L :=
-  steadyFlux_eq (modelAssumptions_of_diluteMobilityTransport h) hx
+  steadyFlux_eq (steadySlabProfile_of_diluteMobilityTransport h) hx
 
 open Chemlib.Foundations.Units DimensionalTransport
 
@@ -346,7 +346,7 @@ noncomputable def boundaryFlux (D : Quantity Diffusivity) (L : Quantity (base .l
 /-- The same dimensional reading applies throughout any steady slab. -/
 theorem steadyFlux_eq_boundaryFlux {D : Quantity Diffusivity} {L : Quantity (base .length)}
     {left right : Quantity Concentration} {c J : ℝ → ℝ}
-    (h : ModelAssumptions D.value L.value left.value right.value c J)
+    (h : SteadySlabProfile D.value L.value left.value right.value c J)
     {x : ℝ} (hx : x ∈ Icc 0 L.value) :
     J x = (boundaryFlux D L left right).value := by
   rw [boundaryFlux_value, slabFlux_eval, steadyFlux_eq h hx]
@@ -363,7 +363,7 @@ open Chemlib.Foundations
 
 /-- An external film and a steady slab in series sustain the sum of their drops. -/
 theorem film_slab_drop {M : Type*} [LinearTransportLaw M] (m : M)
-    {D L a b u : ℝ} {c J : ℝ → ℝ} (h : ModelAssumptions D L a b c J)
+    {D L a b u : ℝ} {c J : ℝ → ℝ} (h : SteadySlabProfile D L a b c J)
     (hm : 0 < LinearTransportLaw.L m) (hf : LinearTransportLaw.J m (a - u) = -J 0) :
     u - b = ((LinearTransportLaw.L m)⁻¹ + L / D) * J 0 := by
   have hs := steadyFlux_eq h (left_mem_Icc.mpr h.thickness_pos.le)
@@ -393,7 +393,7 @@ noncomputable instance : LinearTransportLaw Slab where
 
 
 /-- The steady flux throughout the film is the response to its boundary drop. -/
-theorem steady_response {D L a b : ℝ} {c J : ℝ → ℝ} (h : ModelAssumptions D L a b c J)
+theorem steady_response {D L a b : ℝ} {c J : ℝ → ℝ} (h : SteadySlabProfile D L a b c J)
     {x : ℝ} (hx : x ∈ Set.Icc 0 L) :
     J x = LinearTransportLaw.J (Slab.mk D L h.diffusivity_pos h.thickness_pos) (a - b) := by
   rw [steadyFlux_eq h hx]

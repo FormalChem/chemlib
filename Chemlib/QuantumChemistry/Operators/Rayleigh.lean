@@ -12,7 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 /-!
 # Variational bounds for the bottom of the energy spectrum
 
-## Physical scope
+## Physical Scope
 
 Trial states give upper bounds even when no minimizing state exists. For bounded
 self-adjoint Hamiltonians, a minimizing unit vector is an eigenvector. For partial
@@ -25,6 +25,7 @@ attains its infimum at the zeroth coordinate.
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace
 
@@ -106,6 +107,7 @@ theorem groundEnergyInf_le_expectation {A : H →ₗ.[ℂ] H} (hA : A.IsFormalAd
     groundEnergyInf_le hb x hx⟩
 
 namespace Diagonal
+section
 
 /-- A lower bound on each energy level bounds every normalized expectation. -/
 theorem lower_bound {w : ℕ → ℝ} {b : ℝ} (hw : ∀ n, b ≤ w n)
@@ -140,17 +142,15 @@ theorem oscillator_groundEnergyInf : groundEnergyInf (multiplier oscillator) = 1
     exact add_le_add_left (Nat.cast_le.mpr (Nat.zero_le n)) _
   simpa [oscillator] using groundEnergyInf_eq 0 h
 
-end Diagonal
-
-end Chemlib.QuantumChemistry.Operators
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
-namespace Diagonal
+section
 
 /-- Oscillator ground energy for a given quantum spacing. -/
 def zeroPointEnergy (e : Quantity Energy) : Quantity Energy :=
@@ -174,6 +174,9 @@ theorem twice_zeroPointEnergy (e : Quantity Energy) :
   rw [oscillator_groundEnergyInf]
   chemlib_units
 
+end
+end
+end
 end Diagonal
-
+end
 end Chemlib.QuantumChemistry.Operators

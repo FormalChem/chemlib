@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 The coordinates of each molar Gibbs potential are temperature and pressure.
 Jumps are measured from the first phase to the second.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Phases` holds the two potentials `first` and `second`.
   `CoexistenceAt` has four fields (`first_diff`, `second_diff`, `pressure_diff`,

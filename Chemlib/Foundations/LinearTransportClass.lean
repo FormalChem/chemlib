@@ -13,7 +13,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Scalar and coupled linear transport
 
-## Physical scope
+## Physical Scope
 
 For a scalar drop x, the mathematical power x * J is nonnegative. For conjugate variables
 in power units at absolute temperature T > 0, the entropy production is σ = (x * J) / T.

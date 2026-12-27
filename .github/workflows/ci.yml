@@ -43,7 +43,7 @@ jobs:
             'import Mathlib.Analysis.Calculus.Conformal.NormedSpace' \
             'import Mathlib.Topology.Compactification.StoneCech' '#check_assertions!' |
             lake env lean -j1 -DwarningAsError=true --stdin
-      - run: python3 -B scripts/architecture_metrics.py --check-v032
+      - run: python3 -B scripts/architecture_metrics.py --check-v033
       - run: lake exe module-system
       - name: Profile changed Lean modules
         if: github.event_name == 'pull_request'

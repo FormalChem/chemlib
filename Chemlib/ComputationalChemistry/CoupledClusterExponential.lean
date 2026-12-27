@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Nilpotent.Basic
 /-!
 # Coupled-cluster theory with a single reference
 
-## Physical scope
+## Physical Scope
 
 Real matrices act on orthonormal determinants indexed by a finite type. The reference
 has excitation grade zero and the grade is bounded by the electron count. Excitations
@@ -25,9 +25,9 @@ excitations. A separate four-factor Leibniz argument gives the fourth-order boun
 two-body monomials under the elementary commutator condition.
 The projected singles example retains the disconnected double in the exponential state.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` requires a Hermitian Hamiltonian, a reference of
+- **Premise structure**: `CoupledClusterModel` requires a Hermitian Hamiltonian, a reference of
   grade zero and a grade-raising cluster matrix.
 - **Physical idealizations**: The determinant basis is orthonormal and finite.
 - **Validity regime**: The electron count bounds the grade of each determinant.
@@ -51,7 +51,7 @@ def Raises {ι : Type*} (grade : ι → ℕ) (d : ℕ) (A : Op ι) : Prop :=
   ∀ i j, grade i < grade j + d → A i j = 0
 
 /-- Coupled-cluster data with a bounded excitation grade and a grade-raising cluster operator. -/
-structure ModelAssumptions (ι : Type*) where
+structure CoupledClusterModel (ι : Type*) where
   /-- Hamiltonian matrix. -/
   H : Op ι
   /-- Cluster operator. -/
@@ -111,7 +111,7 @@ theorem exponential_terminates {T : Op ι} {k : ℕ} (hT : T ^ k = 0) :
 private theorem neg_pow_zero {T : Op ι} {k : ℕ} (h : T ^ k = 0) : (-T) ^ k = 0 := by
   rw [neg_pow, h, mul_zero]
 
-private theorem ref_row (M : ModelAssumptions ι) (j : ι) :
+private theorem ref_row (M : CoupledClusterModel ι) (j : ι) :
     exp (-M.T) M.ref j = (1 : Op ι) M.ref j := by
   have hn : Raises M.grade 1 (-M.T) := fun i l hl => by simp [M.excitation i l hl]
   rw [exponential_terminates (neg_pow_zero (cluster_nilpotent M.bounded M.excitation)),
@@ -124,7 +124,7 @@ private theorem ref_row (M : ModelAssumptions ι) (j : ι) :
 
 /-- Evaluating the similarity transform gives the unnormalized reference projection
 of the physical Hamiltonian on the exponential ket. -/
-theorem reference_energy (M : ModelAssumptions ι) :
+theorem reference_energy (M : CoupledClusterModel ι) :
     energy M.H M.T M.ref = (M.H *ᵥ state M.T M.ref) M.ref := by
   rw [energy, similarity, mul_assoc, Matrix.mul_apply]
   simp_rw [ref_row]
@@ -132,7 +132,7 @@ theorem reference_energy (M : ModelAssumptions ι) :
 
 /-- With pure doubles and a two-body reference row the energy is affine in every
 matrix amplitude, even when the ket contains disconnected quadruples or higher ranks. -/
-theorem doubles_energy_polynomial (M : ModelAssumptions ι) (hd : Raises M.grade 2 M.T)
+theorem doubles_energy_polynomial (M : CoupledClusterModel ι) (hd : Raises M.grade 2 M.T)
     (hH : ∀ i, 2 < M.grade i → M.H M.ref i = 0) :
     energy M.H M.T M.ref = M.H M.ref M.ref + ∑ i, M.H M.ref i * M.T i M.ref := by
   have hn := cluster_nilpotent M.bounded M.excitation
@@ -313,7 +313,7 @@ private def coupling : Fin 4 → ℝ := ![1,1,1,-4]
 private theorem singles_psd : singlesHamiltonian.PosSemidef :=
   posSemidef_vecMulVec_self_star coupling
 
-private def singlesModel : ModelAssumptions (Fin 4) where
+private def singlesModel : CoupledClusterModel (Fin 4) where
   H := singlesHamiltonian
   T := singlesCluster
   ref := 0
@@ -387,7 +387,7 @@ private theorem fourth_of_cube_zero {T : Op ι} (H : Op ι) (ht : T ^ 3 = 0) :
 /-- The grade and electron-count assumptions are realized by a cluster with a
 nonzero disconnected double, nonzero correlation energy, and a nonzero fourth
 commutator. Thus the nilpotence bound 2n = 4 is attained. -/
-theorem model_exists : ∃ M : ModelAssumptions (Fin 4),
+theorem model_exists : ∃ M : CoupledClusterModel (Fin 4),
     M.electrons = 2 ∧ M.T ^ 2 ≠ 0 ∧ state M.T M.ref 3 = 1 ∧
       energy M.H M.T M.ref < M.H M.ref M.ref ∧ nested M.T M.H 4 ≠ 0 := by
   refine ⟨singlesModel, rfl, ?_, ?_, ?_, ?_⟩
@@ -407,14 +407,14 @@ theorem model_exists : ∃ M : ModelAssumptions (Fin 4),
     norm_num [sq, Matrix.mul_apply, Fin.sum_univ_succ, singlesCluster, singlesHamiltonian,
       vecMulVec_apply, coupling, Matrix.of_apply, Matrix.ofNat_apply, vecHead, vecTail] at he
 
-theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
+theorem coupledClusterModel_bridge (M : CoupledClusterModel ι) :
     M.T ^ (M.electrons + 1) = 0 ∧ state M.T M.ref M.ref = 1 ∧
     energy M.H M.T M.ref = (M.H *ᵥ state M.T M.ref) M.ref ∧
     similarity M.H M.T = (∑ k ∈ Finset.range (2*M.electrons+1),
       (k.factorial : ℝ)⁻¹ • nested M.T M.H k) ∧ M.H.transpose = M.H := by
   have hn := cluster_nilpotent M.bounded M.excitation
   refine ⟨hn, ?_, reference_energy M, bch_exact M.H hn, M.hermitian.isSymm⟩
-  let N : ModelAssumptions ι := { M with
+  let N : CoupledClusterModel ι := { M with
     T := -M.T
     excitation := fun i j hij => by simp [M.excitation i j hij] }
   simpa [state, N] using ref_row N M.ref
@@ -450,9 +450,7 @@ end
 
 end
 
-end Chemlib.ComputationalChemistry.CoupledClusterExponential
 
-namespace Chemlib.ComputationalChemistry.CoupledClusterExponential
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem

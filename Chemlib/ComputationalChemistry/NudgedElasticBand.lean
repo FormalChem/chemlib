@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -33,7 +33,7 @@ neighbors. Their signed changes in the longitudinal spring coordinate are +s
 and -s. This is the NEB spacing force, not the Cartesian derivative of a bent
 polygon's total spring energy. Tangents are supplied by the path discretization.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Springs act along the path tangent and the physical force is
   projected transversely.

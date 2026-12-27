@@ -178,11 +178,9 @@ theorem coexistence_units (J : Quantity Energy) (k : BoltzmannConstant)
 set_option linter.hashCommand false in
 #lint only docBlame
 
-end Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
@@ -216,6 +214,8 @@ theorem field_splitting {β J : ℝ} (hc : IsingPhaseTransition.Peierls.Cold (β
   refine ⟨μ, ν, hp, hm, ?_⟩
   rw [fieldEnergy_value, fieldEnergy_value]
   exact mul_lt_mul_of_neg_left (m.trans p) (neg_lt_zero.mpr hh)
+
+end
 
 end Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 

@@ -2,11 +2,11 @@
 \chapter{NuclearAndRadiochemistry}
 
 \section{Dimensionally typed radioactive activity, lifetime, half-life, rest-energy, and attenuation laws}
-\label{Chemlib.NuclearAndRadiochemistry.DimensionalNuclear}
-\lean{Chemlib.NuclearAndRadiochemistry.DimensionalNuclear}
+\label{Chemlib.NuclearAndRadiochemistry.Units}
+\lean{Chemlib.NuclearAndRadiochemistry.Units}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
-\proves{Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_pos}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.Basic,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\proves{Chemlib.NuclearAndRadiochemistry.Units.activity_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
 \section{Serial radioactive decay and the Bateman solutions}
@@ -37,7 +37,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \lean{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic}
 \proves{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.transmission_closed}
 \noindent\textit{Primary literature:} Gamow, Z. Phys. 51 (1928), 204-212; Krane, Introductory Nuclear Physics (1988), Ch. 8.\par
 
@@ -61,6 +61,6 @@
 \label{Chemlib.NuclearAndRadiochemistry.RadiationAttenuation}
 \lean{Chemlib.NuclearAndRadiochemistry.RadiationAttenuation}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.NuclearAndRadiochemistry.DecayChains,Chemlib.NuclearAndRadiochemistry.DimensionalNuclear}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.NuclearAndRadiochemistry.DecayChains,Chemlib.NuclearAndRadiochemistry.Units}
 \proves{Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential}
 \noindent\textit{Primary literature:} Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.\par

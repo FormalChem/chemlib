@@ -18,7 +18,7 @@ site fraction. Differentiating the Langmuir isotherm gives a vacancy factor in
 its logarithmic sensitivity. The adsorption constant follows the integrated
 van 't Hoff law with signed adsorption enthalpy and constant prefactor.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive.
   `A` (s⁻¹), `Ea` (J·mol⁻¹), `B` (Pa⁻¹), and `p` (Pa) are strictly positive, while adsorption

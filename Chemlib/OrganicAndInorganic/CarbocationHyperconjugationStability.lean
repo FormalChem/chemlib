@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Structure.MatchingPolynomialQuantity
+public import Chemlib.Structure.MatchingPolynomial.Units
 public import Chemlib.Structure.WienerIndex
 public import Chemlib.Electrochemistry.Marcus
 public import Chemlib.QuantumChemistry.VariationalPrinciple
@@ -16,7 +16,7 @@ public import Chemlib.QuantumChemistry.VariationalPrinciple
 Reference: Lowry and Richardson, Mechanism and Theory in Organic Chemistry,
 3rd ed. (1987), Ch. 4.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Equivalent donors couple to one acceptor and inductive contributions
   add.
@@ -302,9 +302,7 @@ noncomputable def orbitalShift
       toUnits u coupling * (-1 * toUnits u coupling / toUnits u g) := by
   simp only [orbitalShift, toUnits_cast, toUnits_mul, toUnits_div, toUnits_smul]
 
-end Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 
-namespace Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 
 open Chemlib.Structure MolecularStructure
 

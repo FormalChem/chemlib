@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.ComputationalChemistry.NudgedElasticBand
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
@@ -20,7 +20,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Metropolis sampling in a finite configuration space
 
-## Physical scope
+## Physical Scope
 
 The thermal energy `T` is measured in the same units as the energy function.
 The definitions are total on the reals, but the Metropolis results assume
@@ -36,7 +36,7 @@ observable. The integrated autocorrelation time convention here counts both sign
 of each positive lag. The variance-equivalent sample count can exceed the actual
 count for anticorrelated observations.
 
-## ModelAssumptions
+## Physical Scope
 
 - **States**: The configuration space is finite.
 - **Temperature**: Thermal energy is positive.

@@ -15,7 +15,7 @@ This module re-exports the continuity rules from `Chemlib.Meta.FunPropContinuity
 differentiability rules from `Chemlib.Meta.FunPropDifferentiability`. The examples below
 combine these rules for parameter functions on a common domain.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Each varying input has the requested regularity.
 - **Physical idealizations**: The laws use real scalars and fixed microstate energies.
@@ -32,7 +32,7 @@ namespace Chemlib.Meta.FunProp
 open Chemlib.ChemicalEngineering.HenryLaw Chemlib.Kinetics.ArrheniusLaw
 open Chemlib.Electrochemistry Chemlib.Electrochemistry.InterfaceKinetics
 open Chemlib.Electrochemistry.LimitingCurrent Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.StatisticalMechanics.EnsembleCore
+open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.StatisticalMechanics.Ensemble
 open Chemlib.Thermodynamics.ChemicalPotential Chemlib.Thermodynamics.VanDerWaals
 
 section Examples

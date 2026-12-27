@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Radius of gyration of an ideal chain
 
-## Physical scope
+## Physical Scope
 
 The finite-configuration pair identity applies in any real inner-product space.
 The Gaussian contour model integrates its mean-square separation kernel. The
@@ -340,7 +340,7 @@ theorem rescaledRadius_eq {n c : ℝ} (hn : 0 < n) (hc : 0 ≤ c)
 open Chemlib.Foundations
 
 /-- The continuum gyration variance is one sixth of the mean squared endpoint distance. -/
-theorem gyration_response (m : FreelyJointedChain.ModelAssumptions) :
+theorem gyration_response (m : FreelyJointedChain.FreelyJointedChainModel) :
     gaussianRadiusSq m.segments m.length =
       FreelyJointedChain.mean m.segments (fun p =>
         FreelyJointedChain.squaredLength (FreelyJointedChain.endpoint m.length p)) / 6 := by

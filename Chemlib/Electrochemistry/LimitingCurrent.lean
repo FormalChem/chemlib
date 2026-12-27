@@ -35,7 +35,7 @@ nonpositive, strictly decreasing in `i`, and diverges to `-∞` as `i → i_lim�
 Reference: A. J. Bard and L. R. Faulkner, *Electrochemical Methods*, 2nd ed.
 (Wiley, 2001), Ch. 1.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Single electroactive species crossing a stagnant Nernst
   diffusion layer of thickness `δ` between the electrode surface (`x = 0`, concentration
@@ -103,7 +103,7 @@ variable {n F D δ cs cb k R T : ℝ} {c J : ℝ → ℝ}
 /-- The supporting-electrolyte layer is a steady Fick slab, inheriting the upstream
 boundary-value problem. -/
 theorem toFick (h : DiffusionLayer D δ cs cb k c J) :
-    FickDiffusion.ModelAssumptions D δ cs cb c J where
+    FickDiffusion.SteadySlabProfile D δ cs cb c J where
   diffusivity_pos := h.diffusivity_pos
   thickness_pos := h.thickness_pos
   left_value := h.surface_value

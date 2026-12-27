@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Composition.PlaceInvariants
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Composition.PetriNet
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
@@ -21,9 +21,9 @@ of the consistency criterion.
 Reference: T. Murata, *Petri nets: properties, analysis and applications*,
 Proceedings of the IEEE 77 (1989), 541–580.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; a Petri net `N : Net P T` over finite
+- **Premise structure**: no separate premise structure; a Petri net `N : Net P T` over finite
   place and transition types supplies the incidence matrix, and firing sequences supply the
   reachability data.
 - **Physical idealizations**: A marking changes by firing a transition at its input places, so the

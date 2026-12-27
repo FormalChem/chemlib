@@ -9,7 +9,7 @@ public import Chemlib.AnalyticalChemistry.AcidBase
 /-!
 # Metal-ligand speciation and conditional formation constants
 
-## Physical scope
+## Physical Scope
 
 A single metal binds up to N copies of one monodentate ligand in an ideal
 aqueous solution. Index zero denotes the free metal. The beta coefficients
@@ -18,7 +18,7 @@ concentrations include the uncomplexed pool in all its side-reaction forms.
 
 Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive coordination
   capacity `0 < N`, unit free-metal normalization `β 0 = 1`, and strictly
@@ -336,7 +336,7 @@ theorem conditional_monoprotic {K Ka H m l protonated c m' l' aM : ℝ}
 include hN h₀ hβ in
 /-- Under the model assumptions every measured fraction is occupied, lies
 strictly below one, and agrees with its normalized equilibrium prediction. -/
-theorem modelAssumptions_bridge {c : ℕ → ℝ} {total x : ℝ}
+theorem metalSpeciation_bridge {c : ℕ → ℝ} {total x : ℝ}
     (hc : 0 < c 0) (hx : 0 < x) (balance : total = c 0 + ∑ k ∈ range N, c (k + 1))
     (formation : ∀ i, 0 < i → i ≤ N → c i = β i * c 0 * x ^ i) :
     ∀ i ≤ N, c i / total = alpha N β x i ∧ c i / total ∈ Set.Ioo 0 1 := by

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
@@ -13,7 +13,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
 /-!
 # Hamiltonian symmetry sectors and dipole selection
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure** `Symmetry` requires unitarity, domain invariance and commutation.
 - **Physical idealizations** The group acts linearly on state vectors.

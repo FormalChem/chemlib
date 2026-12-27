@@ -16,7 +16,7 @@ public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 @[expose] public section
 
 namespace Examples.Canonical
-open Chemlib.StatisticalMechanics EnsembleCore.SummableEnsemble
+open Chemlib.StatisticalMechanics Ensemble.SummableEnsemble
 open Chemlib.Foundations.Units
 open Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 
@@ -38,7 +38,7 @@ example (β : ℝ) :
   heatCapacityMolar_eq_mul_perParticle _ gasConstantOfUnits_eq_avogadro_mul_boltzmann
 
 /-- A hundred unit segments with kB set to one. -/
-def chain : ModelAssumptions where
+def chain : GaussianChainModel where
   segments := 100
   segments_pos := by decide
   length := 1

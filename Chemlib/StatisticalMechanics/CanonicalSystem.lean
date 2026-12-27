@@ -5,11 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
-public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.Ensemble
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -21,15 +21,15 @@ public import Mathlib.Tactic.Ring
 
 These instances realize the canonical observables and fluctuation identities.
 
-## Physical scope
+## Physical Scope
 
 The concrete instances include the summable discrete ensembles of
-`EnsembleCore.SummableEnsemble`, the finite Boltzmann-Gibbs ensembles wrapped
+`Ensemble.SummableEnsemble`, the finite Boltzmann-Gibbs ensembles wrapped
 by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
 `FinsetCanonical`. The harmonic mode requires positive spacing and inverse
 temperature for convergence of its infinite partition sum.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `class CanonicalEnsemble (α : Type*)` requires six real observables on
   carriers `m : α` (`invTemp`, `partitionZ`, `meanEnergy`, `energyVariance`, `freeEnergy`,
@@ -76,7 +76,7 @@ open CanonicalEnsemble
 
 /-- Every summable discrete ensemble is a canonical ensemble at its inverse temperature. -/
 instance {ι : Type*} {β : ℝ} :
-    CanonicalEnsemble (EnsembleCore.SummableEnsemble ι β) where
+    CanonicalEnsemble (Ensemble.SummableEnsemble ι β) where
   invTemp _ := β
   partitionZ E := E.partitionZ
   meanEnergy E := E.meanEnergy
@@ -197,9 +197,7 @@ theorem HarmonicCanonical.groundProbability_eq (m : HarmonicCanonical) :
 
 end
 
-end Chemlib.StatisticalMechanics.CanonicalSystem
 
-namespace Chemlib.StatisticalMechanics.CanonicalSystem
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -226,7 +224,7 @@ end Chemlib.StatisticalMechanics.CanonicalSystem
 /-!
 # Finite canonical response from microscopic energies
 
-## Physical scope
+## Physical Scope
 
 The energy levels and accessible states are fixed. Temperature is in energy units
 with the Boltzmann constant set to one. The heat capacity is a temperature derivative.
@@ -303,9 +301,7 @@ theorem heatCapacity_eq_finset :
 
 end
 
-end Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
 
-namespace Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

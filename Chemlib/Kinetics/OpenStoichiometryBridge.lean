@@ -5,9 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
-public import Chemlib.Kinetics.StoichCore
+public import Chemlib.Kinetics.Stoich
 public import Chemlib.Kinetics.StoichiometryBridge
 public import Chemlib.Thermodynamics.StoichiometryBridge
 public import Chemlib.Composition.StoichiometricMonoid
@@ -16,7 +16,7 @@ public import Chemlib.Composition.PetriNet
 /-!
 # Reaction networks with reservoir and electron exchange
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Each reaction has a pair of finite complexes, a signed
   reservoir column and an integer electron coefficient.
@@ -38,7 +38,7 @@ namespace Chemlib.Kinetics.OpenStoichiometryBridge
 open Chemlib.Foundations Chemlib.Composition Matrix
 open Chemlib.Thermodynamics (OpenStoichiometry PositiveKinetics)
 open Chemlib.Thermodynamics.StoichiometryBridge
-open StoichCore StoichiometryBridge
+open Stoich StoichiometryBridge
 
 variable {S C R Y ε : Type*} [Fintype S] [Fintype C] [Fintype R] [Fintype Y]
   [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)
@@ -75,7 +75,7 @@ theorem reversibleMassAction_vectorField_apply (kf kr : Rates R)
       (reversibleMassActionKinetics N kf kr hkf hkr) x i =
       ∑ r, (kf r * monomial (N.complexVec (N.source r)) x -
         kr r * monomial (N.complexVec (N.target r)) x) * N.rxnVec r i :=
-  StoichCore.reversibleMassAction_vectorField_apply N kf kr hkf hkr x i
+  Stoich.reversibleMassAction_vectorField_apply N kf kr hkf hkr x i
 
 variable {E : Matrix ε (S ⊕ (Y ⊕ Unit)) ℤ}
 
@@ -137,9 +137,7 @@ theorem openNetwork_bridge_witness :
     decide
   exact ⟨net, E, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hb, openSystem_full_element_conservation M hb⟩
 
-end Chemlib.Kinetics.OpenStoichiometryBridge
 
-namespace Chemlib.Kinetics.OpenStoichiometryBridge
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

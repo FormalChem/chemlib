@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
@@ -16,7 +16,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Symmetric quantum observables
 
-## Physical scope
+## Physical Scope
 
 Symmetry on the operator domain suffices for reality of expectations and orthogonality
 of different energy levels. It does not require a dense domain or imply self-adjointness.
@@ -27,6 +27,7 @@ of different energy levels. It does not require a dense domain or imply self-adj
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace
 
@@ -94,13 +95,13 @@ theorem matrix_symmetric {ι : Type*} [Fintype ι] [DecidableEq ι] {M : Matrix 
     (Matrix.toEuclideanLin M : EuclideanSpace ℂ ι →ₗ[ℂ] EuclideanSpace ℂ ι).IsSymmetric :=
   Matrix.isSymmetric_toEuclideanLin_iff.mpr hM
 
-end Chemlib.QuantumChemistry.Operators
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace
 
@@ -134,5 +135,9 @@ theorem quadratic_readout {M : Type*} [Chemlib.Foundations.LinearTransportLaw M]
     J m (quadraticEnergy A x e).value = (⟪A x, x⟫_ℂ).re * J m e.value := by
   rw [quadraticEnergy_symmetric h]
   exact flux_smul m _ _
+
+end
+
+end
 
 end Chemlib.QuantumChemistry.Operators

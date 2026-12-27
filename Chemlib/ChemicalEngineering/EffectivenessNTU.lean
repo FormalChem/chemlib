@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.DSlope
 /-!
 # Effectiveness of a single-pass heat exchanger
 
-## Physical scope
+## Physical Scope
 
 Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Ch. 11.
 Use constant U and capacity rates, with no external heat loss. Orient the

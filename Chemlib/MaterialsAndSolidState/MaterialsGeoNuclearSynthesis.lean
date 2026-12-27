@@ -4,7 +4,7 @@ public import Chemlib.Thermodynamics.FluidPhases
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
-public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
+public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Units
 public import Chemlib.MaterialsAndSolidState.WulffConstruction
 public import Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation
 public import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
@@ -37,7 +37,7 @@ open scoped Pointwise
 
 /-- The electronic contribution to volume expansion relative to a reference heat capacity
 can be computed directly from coherent calorimeter readings. -/
-theorem electronic_expansion (m : SommerfeldGas.ModelAssumptions) (t γ B V : ℝ)
+theorem electronic_expansion (m : SommerfeldGas.SommerfeldGasData) (t γ B V : ℝ)
     (ref : Quantity Entropy) (u : UnitScale) :
     volumetric γ B V (SommerfeldGas.heatCapacity m t) / ref.value =
       γ / (B * V) * (toUnits u (electronicCapacity m t) / toUnits u ref) := by
@@ -45,7 +45,7 @@ theorem electronic_expansion (m : SommerfeldGas.ModelAssumptions) (t γ B V : �
 
 /-- The facet distance ratio cancels the inverse dilation of the Coulomb energy. -/
 theorem facet_energy {n : ℕ} (c : Cluster n) {a : ℝ} (ha : 0 < a) (z e ε : ℝ)
-    (hε : 0 < ε) {γ : Direction → ℝ} (m : WulffConstruction.ModelAssumptions γ)
+    (hε : 0 < ε) {γ : Direction → ℝ} (m : WulffConstruction.WulffSurfaceEnergy γ)
     (hc : Continuous γ) {d : Direction} (hd : HasFacet (wulff γ) d) :
     coulombEnergy (dilate c a ha) z e ε * (support (a • wulff γ) d / γ d) =
       coulombEnergy c z e ε := by
@@ -77,7 +77,7 @@ theorem phase_latent_heat {P S : Type*} [Fintype S] [ChemicalMixture P S]
 
 /-- When two concentration readings obey uptake balance, the logarithmic forcing
 for that concentration change depends only on the rate ratio. -/
-theorem balanced_forcing (m : RadiativeForcing.ModelAssumptions) (b c : Quantity Concentration)
+theorem balanced_forcing (m : RadiativeForcing.RadiativeForcingModel) (b c : Quantity Concentration)
     (hb : 0 < b.value) (hc : 0 < c.value) {ku ke : ℝ} (he : 0 < ke)
     (h : ku * b.value - ke * c.value = 0) :
     forcing m b.value c.value = (m.contrast / m.decay) * Real.log (ku / ke) := by

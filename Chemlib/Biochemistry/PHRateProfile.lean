@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.AcidBase
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -15,7 +15,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Active-site ionisation and pH-rate profiles
 
-## Physical scope
+## Physical Scope
 
 The two ionisable groups are described by fixed successive dissociation
 constants for EH2 <-> EH <-> E. Proton transfer is in rapid equilibrium
@@ -26,7 +26,7 @@ Substrate ionisation, conformational changes and diffusion are excluded.
 
 Reference: Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Species**: Two successive ionisations connect EH2, EH and E.
 - **Equilibrium**: Proton transfer is fast compared with catalysis.

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
@@ -33,7 +33,7 @@ give strictly positive entropy of mixing. Raoult's law makes the total vapour pr
 weighted mean of the pure-component pressures. Excess quantities and non-ideal interactions
 lie outside the model.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions**: Temperature `T` (K), gas constant `R` (J·mol⁻¹·K⁻¹), pure-component vapor
   pressures `pStar` (Pa) and amounts `N` (mol) determine dimensionless `moleFraction`,
