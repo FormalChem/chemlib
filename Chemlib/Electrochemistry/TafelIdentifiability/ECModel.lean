@@ -10,7 +10,7 @@ public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 /-!
 # Electrochemical and chemical steps in the EC model
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ECParams` (13 local fields — `k1p0`, `k1m0`, `kc`, `kcm`, `β1`, `f`,
   `k1p0_pos`, `k1m0_pos`, `kc_pos`, `kcm_pos`, `β1_pos`, `β1_lt_one`, `f_pos`; no parent).

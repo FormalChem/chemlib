@@ -103,7 +103,7 @@ variable {n F D δ cs cb k R T : ℝ} {c J : ℝ → ℝ}
 /-- The supporting-electrolyte layer is a steady Fick slab, inheriting the upstream
 boundary-value problem. -/
 theorem toFick (h : DiffusionLayer D δ cs cb k c J) :
-    FickDiffusion.ModelAssumptions D δ cs cb c J where
+    FickDiffusion.SteadySlabProfile D δ cs cb c J where
   diffusivity_pos := h.diffusivity_pos
   thickness_pos := h.thickness_pos
   left_value := h.surface_value

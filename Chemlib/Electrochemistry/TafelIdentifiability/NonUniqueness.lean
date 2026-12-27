@@ -21,7 +21,7 @@ and positive concentration, with distinct coverages. The finite benchmark result
 specify one observation point per witness. Agreement in slope there need not persist
 when both mechanisms are evaluated at a common point.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `MechanismWitness` (7 local fields — `kind`, `current`, `η`,
   `current_pos`, `α`, `alpha_eq`, `realizes`; no parent).

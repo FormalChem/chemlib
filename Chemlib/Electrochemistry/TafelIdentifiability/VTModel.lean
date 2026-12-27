@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Volmer–Tafel kinetics
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `VTParams` (11 local fields — `k1p0`, `k1m0`, `kT`, `β1`, `f`,
   `k1p0_pos`, `k1m0_pos`, `kT_pos`, `β1_pos`, `β1_lt_one`, `f_pos`; no parent).

@@ -40,7 +40,7 @@ and treats ideal or non-ideal chemical potentials as given. Space charge in the 
 region and the structure of the double layer are excluded; the gauge statement concerns
 measurable differences only.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: The gas constant `R` (J mol⁻¹ K⁻¹), temperature `T` (K),
   Faraday constant `F` (C mol⁻¹) and dimensionless activities `a1, a2` are positive. The

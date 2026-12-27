@@ -18,7 +18,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Electrode interface kinetics from activation barriers
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsInterfaceKinetics` requires positive branch currents, a common
   exchange current `i0 > 0`, detailed balance with `f > 0` and strict monotonicity in opposite
@@ -282,12 +282,6 @@ theorem marcus_forward_dominates_iff (θ : ThermalState) (f : FaradayConstant)
   rw [← one_lt_div hr, biasWork_value, marcus_electrochemical_ratio hl n f.F hA,
     Real.one_lt_exp_iff, mul_pos_iff_of_pos_left hv, Quantity.pos_iff]
 
-end
-end Chemlib.Electrochemistry.InterfaceKinetics
-
-noncomputable section
-
-namespace Chemlib.Electrochemistry.InterfaceKinetics
 
 open Chemlib.Kinetics
 

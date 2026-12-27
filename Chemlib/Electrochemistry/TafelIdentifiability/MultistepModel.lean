@@ -11,7 +11,7 @@ public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 /-!
 # Multistep current models
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `TwoStateMultistepQEParams` (17 local fields — `Kpre0`, `kr`, `β`, `f`,
   `np`, `mp`, `mr`, `nr`, `q`, `Kpre0_pos`, `kr_pos`, `β_pos`, `β_lt_one`, `f_pos`, `nr_le_one`,

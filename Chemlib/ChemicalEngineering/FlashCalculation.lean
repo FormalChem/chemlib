@@ -20,7 +20,7 @@ unbounded ends when all nonunit ratios lie on the same side of one.
 Reference: Seader, Henley and Roper, *Separation Process Principles*, 3rd ed.
 (2011), Ch. 4, §4.4.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Root criteria assume positive feed fractions summing to one and
   positive distribution ratios.
@@ -203,7 +203,7 @@ theorem rachfordRice_one (hz : ∑ i, z i = 1) (hK : ∀ i, 0 < K i) :
 
 /-- At an ideal-mixture bubble or dew point, the upstream pressure equations
 give exactly the corresponding endpoint root with ratio saturation/total pressure. -/
-theorem bubble_dew_endpoint_roots (m : BubbleDewPoint.ModelAssumptions ι) :
+theorem bubble_dew_endpoint_roots (m : BubbleDewPoint.BubbleDewSystem ι) :
     rachfordRice m.x (fun i => m.sat i / m.P) 0 = 0 ∧
     rachfordRice m.y (fun i => m.sat i / m.P) 1 = 0 := by
   constructor

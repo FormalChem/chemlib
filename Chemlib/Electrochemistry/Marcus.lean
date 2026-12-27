@@ -30,9 +30,9 @@ an arithmetic mean for the reorganization energy and a geometric mean for the pr
 
 Reference: R. A. Marcus, Rev. Mod. Phys. 65 (1993), 599–610, Eqs. (5a,b), (9), (10).
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; the parameters are the shared force
+- **Premise structure**: No `physical scope` structure; the parameters are the shared force
   constant `k > 0`, distinct minima `qR ≠ qP`, reorganization energy `lam > 0`, thermal energy
   `kBT > 0` and prefactor `A > 0`.
 - **Physical idealizations**: Reactant and product diabatic surfaces are parabolas of equal

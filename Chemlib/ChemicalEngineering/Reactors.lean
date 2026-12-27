@@ -15,7 +15,7 @@ public import Chemlib.Kinetics.ReversibleInterface
 /-!
 # Ideal reactor space times and Semenov steady states
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsSteadyCSTRBalance` equates net inflow to consumption at the outlet
   concentration. `IsSteadyPFRProfile` specifies the axial balance `v C′ = -r(C)`, inlet and

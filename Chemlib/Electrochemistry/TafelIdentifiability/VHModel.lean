@@ -10,7 +10,7 @@ public import Chemlib.Electrochemistry.TafelIdentifiability.Foundations
 /-!
 # Volmer–Heyrovsky kinetics
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `VHParams` (16 local fields — `k1p0`, `k1m0`, `k2p0`, `k2m0`, `β1`, `β2`,
   `f`, `k1p0_pos`, `k1m0_pos`, `k2p0_pos`, `k2m0_pos`, `β1_pos`, `β1_lt_one`, `β2_pos`,

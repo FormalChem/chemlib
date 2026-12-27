@@ -20,12 +20,12 @@ the convective current vanishes for every composition. Henderson's approximation
 is linear interpolation of the concentrations. The individual transport numbers
 can vary along this path even when its total conductivity is constant.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`:
-  temperature `T` (`K`, `T_pos : 0 < T`, alias `ModelAssumptions.temperature_pos`), molar gas
-  constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`, alias `ModelAssumptions.gas_pos`), and Faraday
-  constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`, alias `ModelAssumptions.faraday_pos`). Local fields
+  temperature `T` (`K`, `T_pos : 0 < T`, alias `LiquidJunctionSystem.temperature_pos`), molar gas
+  constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`, alias `LiquidJunctionSystem.gas_pos`), and Faraday
+  constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`, alias `LiquidJunctionSystem.faraday_pos`). Local fields
   over finite species index `ι`: signed ionic charge numbers `z : ι → ℝ` (dimensionless,
   `charged : ∀ i, z i ≠ 0`) and constant ionic diffusivities `D : ι → ℝ` (`m²·s⁻¹`, `diff_pos :
   ∀ i, 0 < D i`).
@@ -58,14 +58,14 @@ can vary along this path even when its total conductivity is constant.
   `deriv phi`; and nonlinear mixing profiles or spatially varying transport numbers break
   `junction_mix_eq_henderson` and `junction_constant_transport` respectively (equal total
   endpoint conductivities do not force constant individual transport numbers). Outside
-  `ModelAssumptions`, `binary_electroneutral` holds unconditionally, `logFactor_limit` requires
+  `LiquidJunctionSystem`, `binary_electroneutral` holds unconditionally, `logFactor_limit` requires
   only `0 < a`, and `integral_affine_reciprocal` requires only `0 < a`, `0 < b`; given `M :
-  ModelAssumptions ι` without zero-current PDE or positive-concentration hypotheses,
+  LiquidJunctionSystem ι` without zero-current PDE or positive-concentration hypotheses,
   `junction_uniform`, `junction_reverse_orientation`, `mix_electroneutral`, `henderson_unequal`,
   `henderson_equal`, `henderson_limit` (for `0 < s`), and `henderson_identical` hold
   algebraically, `transport_scaled` holds for any `0 < s`, and `junction_reverse_path` requires
   only differentiability of `c`.
-- **Prerequisite structure**: `ModelAssumptions` (4 local fields, parameterized by `ι : Type*`;
+- **Prerequisite structure**: `LiquidJunctionSystem` (4 local fields, parameterized by `ι : Type*`;
   `extends ThermalState, FaradayConstant`).
 -/
 @[expose] public section
@@ -81,7 +81,7 @@ noncomputable section
 variable {ι : Type*} [Fintype ι]
 
 /-- Charged species with positive diffusivities at fixed temperature. -/
-structure ModelAssumptions (ι : Type*) extends ThermalState, FaradayConstant where
+structure LiquidJunctionSystem (ι : Type*) extends ThermalState, FaradayConstant where
   /-- Signed ionic charge number of each species. -/
   z : ι → ℝ
   /-- Diffusivity of each ion in the solution. -/
@@ -92,17 +92,19 @@ structure ModelAssumptions (ι : Type*) extends ThermalState, FaradayConstant wh
   diff_pos : ∀ i, 0 < D i
 
 /-- Positivity inherited from `ThermalState.R_pos`. -/
-theorem ModelAssumptions.gas_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.R := self.R_pos
+theorem LiquidJunctionSystem.gas_pos {ι : Type*} (self : LiquidJunctionSystem ι) :
+    0 < self.R := self.R_pos
 
 /-- Positivity inherited from `ThermalState.T_pos`. -/
-theorem ModelAssumptions.temperature_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.T :=
+theorem LiquidJunctionSystem.temperature_pos {ι : Type*} (self : LiquidJunctionSystem ι) :
+    0 < self.T :=
   self.T_pos
 
 /-- Positivity inherited from `FaradayConstant.F_pos`. -/
-theorem ModelAssumptions.faraday_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.F :=
+theorem LiquidJunctionSystem.faraday_pos {ι : Type*} (self : LiquidJunctionSystem ι) : 0 < self.F :=
   self.F_pos
 
-variable (M : ModelAssumptions ι)
+variable (M : LiquidJunctionSystem ι)
 
 /-- Conductivity with the common dimensional factor F²/(RT) removed. -/
 def strength (c : ι → ℝ) : ℝ := ∑ i, weight (M.z i) (M.D i) (c i)
@@ -387,7 +389,7 @@ def binaryAmounts (z : Bool → ℝ) (i : Bool) : ℝ := if i then -z false else
 theorem binary_electroneutral (z : Bool → ℝ) (s : ℝ) :
     ∑ i, z i * (binaryAmounts z i * s) = 0 := by simp [binaryAmounts]; ring
 
-variable (B : ModelAssumptions Bool)
+variable (B : LiquidJunctionSystem Bool)
 
 /-- Evaluate the junction voltage of a binary electrolyte. -/
 theorem binary_junction (hp : 0 < B.z true) (hm : B.z false < 0)
@@ -426,7 +428,7 @@ theorem binary_equal_diffusivities (hp : B.z true = 1) (hm : B.z false = -1)
   simp
 
 /-- A concrete ionic transport model satisfies the junction assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
+theorem liquidJunctionSystem_nonempty : Nonempty (LiquidJunctionSystem Bool) := by
   exact ⟨{
     z := fun i => if i then 1 else -1
     D := fun i => if i then 2 else 1
@@ -464,7 +466,7 @@ open Chemlib.Foundations.ChemicalMixture Chemlib.Foundations
 
 /-- Using mole fractions instead of species amounts preserves transport numbers. -/
 theorem transport_moleFraction {A ι : Type*} [Fintype ι] [ChemicalMixture A ι]
-    (m : ModelAssumptions ι) (a : A) (i : ι) :
+    (m : LiquidJunctionSystem ι) (a : A) (i : ι) :
     transportNumber m.z m.D (moleFraction a) i = transportNumber m.z m.D (moles a) i := by
   have _hp : 0 < totalMoles a := totalMoles_pos a
   unfold moleFraction
@@ -472,7 +474,7 @@ theorem transport_moleFraction {A ι : Type*} [Fintype ι] [ChemicalMixture A ι
   exact transport_scaled m (moles a) (s := (totalMoles a)⁻¹) (by chemlib_pos) i
 
 /-- Recover the original Henderson law from the endpoint concentrations. -/
-theorem junctionVoltage_henderson {ι : Type*} [Fintype ι] (m : ModelAssumptions ι)
+theorem junctionVoltage_henderson {ι : Type*} [Fintype ι] (m : LiquidJunctionSystem ι)
     (a b : ι → ℝ) (RT : Quantity MolarEnergy) (F : Quantity MolarCharge)
     (ht : RT.value = m.R * m.T) (hf : F.value = m.F) :
     (junctionVoltage RT F (diffusionSum m (fun i => b i - a i) *
