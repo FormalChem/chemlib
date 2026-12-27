@@ -47,6 +47,9 @@ charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964), 119–134.
 
 @[expose] public section
 
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
 assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
 assert_not_imported Mathlib.Analysis.Fourier.FourierTransform

@@ -12,7 +12,7 @@ public import Chemlib.Thermodynamics.ChemicalPotential
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Foundations.QuantityBridge
 

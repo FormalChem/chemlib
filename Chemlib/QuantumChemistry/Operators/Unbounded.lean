@@ -139,19 +139,19 @@ theorem hellmann_feynman (D : Submodule ℂ H) (hd : Dense (D : Set H))
     inner_zero_left, add_zero, mul_one, add_comm] at h
   exact (add_right_cancel h).symm
 
-open Chemlib.Dynamics DynamicalFlowSystem
+open Chemlib.Dynamics
 
 /-- A domain-preserving trial flow with the quadratic form as energy keeps
 the variational infimum below every normalized iterate. -/
-theorem iterate_trial_bound {M : Type*} [DynamicalFlowSystem M A.domain] (m : M)
+theorem iterate_trial_bound (m : DynamicalFlow A.domain)
     {b : ℝ} (hb : ∀ y : A.domain, ‖y.val‖ = 1 → b ≤ (⟪y.val, A.op y⟫_ℂ).re)
-    (unit : ∀ y ∈ invariantSet m, ‖y.val‖ = 1)
-    (form : ∀ y : A.domain, energy m y = (⟪y.val, A.op y⟫_ℂ).re)
-    (x : A.domain) (hx : x ∈ invariantSet m) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
-    groundEnergyInf A.toPMap ≤ energy m ((flow m t)^[n] x) := by
-  rw [flow_iterate m hx ht, form]
+    (unit : ∀ y ∈ m.invariantSet, ‖y.val‖ = 1)
+    (form : ∀ y : A.domain, m.energy y = (⟪y.val, A.op y⟫_ℂ).re)
+    (x : A.domain) (hx : x ∈ m.invariantSet) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
+    groundEnergyInf A.toPMap ≤ m.energy ((m.flow t)^[n] x) := by
+  rw [m.flow_iterate hx ht, form]
   exact groundEnergyInf_le (A := A.toPMap) hb _
-    (unit _ (forward_invariant m _ (mul_nonneg (Nat.cast_nonneg n) ht) x hx))
+    (unit _ (m.forward_invariant _ (mul_nonneg (Nat.cast_nonneg n) ht) x hx))
 
 end DenselyDefinedSymmetricOp
 

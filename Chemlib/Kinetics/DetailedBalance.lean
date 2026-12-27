@@ -10,7 +10,7 @@ public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Kinetics.EquilibriumFromKinetics
 public import Chemlib.Dynamics.DetailedBalance
 public import Mathlib.LinearAlgebra.Matrix.Dual
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Foundations.QuantityBridge
 
 /-!

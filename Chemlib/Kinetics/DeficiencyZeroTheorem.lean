@@ -1,5 +1,5 @@
 module
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Kinetics.ReactionNetworkClass
 
