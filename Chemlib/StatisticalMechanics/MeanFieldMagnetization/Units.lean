@@ -74,11 +74,9 @@ theorem reducedCoupling_eq_temperatureRatio (J : Quantity Energy) (z : ℕ)
   rw [mul_inv, div_eq_mul_inv, div_eq_mul_inv]
   ring
 
-end Chemlib.StatisticalMechanics.MeanFieldMagnetization
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.MeanFieldMagnetization
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open IsingGibbsCoexistence
@@ -92,11 +90,9 @@ theorem splitting_of_curie_ratio (J h : Quantity Energy) (hh : 0 < h.value)
   rw [← reducedCoupling_eq_temperatureRatio, Nat.cast_one, one_mul] at hc
   exact field_splitting hc h hh
 
-end Chemlib.StatisticalMechanics.MeanFieldMagnetization
 
 end
 
-namespace Chemlib.StatisticalMechanics.MeanFieldMagnetization
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations.Units Chemlib.Foundations.Premises

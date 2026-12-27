@@ -29,7 +29,7 @@ by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
 `FinsetCanonical`. The harmonic mode requires positive spacing and inverse
 temperature for convergence of its infinite partition sum.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `class CanonicalEnsemble (α : Type*)` requires six real observables on
   carriers `m : α` (`invTemp`, `partitionZ`, `meanEnergy`, `energyVariance`, `freeEnergy`,
@@ -197,9 +197,7 @@ theorem HarmonicCanonical.groundProbability_eq (m : HarmonicCanonical) :
 
 end
 
-end Chemlib.StatisticalMechanics.CanonicalSystem
 
-namespace Chemlib.StatisticalMechanics.CanonicalSystem
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -303,9 +301,7 @@ theorem heatCapacity_eq_finset :
 
 end
 
-end Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
 
-namespace Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

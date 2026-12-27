@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Finite grand canonical ensembles
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsGrandEnsemble coeff` requires nonnegative coefficients and at least
   one state of positive weight.

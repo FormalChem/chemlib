@@ -16,9 +16,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Isotopes, stability, and fractionation
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` collects one admissible parameter set for each
+- **Premise structure**: `IsotopeStabilityModel` collects one admissible parameter set for each
   of the three independent models. Each individual law uses only the premises it needs.
 - **Physical idealizations**: Bethe–Weizsäcker spherical liquid drop at fixed mass number, retaining
   the atomic hydrogen and neutron mass contributions and the smooth Coulomb and asymmetry terms
@@ -50,7 +50,7 @@ open Set Filter
 open scoped Topology
 
 /-- Joint physical parameters for the isobaric, reservoir and vibrational laws. -/
-structure ModelAssumptions where
+structure IsotopeStabilityModel where
   /-- Mass number in the continuous approximation. -/
   A : ℝ
   /-- Coulomb coefficient. -/
@@ -95,7 +95,7 @@ structure ModelAssumptions where
   modes : k = μH * ωH ^ 2 ∧ k = μD * ωD ^ 2
 
 /-- An illustrative choice in scaled units with a common force constant of four. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem isotopeStabilityModel_nonempty : Nonempty IsotopeStabilityModel := by
   refine ⟨⟨56, 0.7, 23, 939, 940, 0.01, 1.01, 0.5, 1, 300, 4, 1, 4, 2, 1,
     ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;> norm_num [Set.mem_Icc, Set.mem_Ioc]
 
@@ -115,7 +115,7 @@ private theorem curvature_pos (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) :
   add_pos (div_pos (mul_pos (by norm_num) ha) hA) (mul_pos hC (Real.rpow_pos_of_pos hA _))
 
 /-- The physical mass gap keeps the stationary charge between zero and the mass number. -/
-theorem betaStableZ_mem_Icc (p : ModelAssumptions) :
+theorem betaStableZ_mem_Icc (p : IsotopeStabilityModel) :
     betaStableZ p.A p.aC p.aA p.mH p.mn ∈ Icc 0 p.A := by
   obtain ⟨hA, hC, ha⟩ := p.drop
   obtain ⟨hlo, hhi⟩ := p.masses.2

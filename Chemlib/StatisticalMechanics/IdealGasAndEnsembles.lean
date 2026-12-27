@@ -19,7 +19,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Ideal gas entropy, adiabats and finite grand canonical ensembles
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `HeatEngineCycle` collects the two reservoir balances. The engine takes
   heat `QH` from the hot reservoir, rejects `QC` to the cold reservoir and delivers work `W`.

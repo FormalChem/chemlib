@@ -218,9 +218,7 @@ theorem pressure_convex (J : ℝ) (hJ : 0 ≤ J) :
 
 end DimerGas
 
-end Chemlib.StatisticalMechanics.ThermodynamicLimit
 
-namespace Chemlib.StatisticalMechanics.ThermodynamicLimit
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

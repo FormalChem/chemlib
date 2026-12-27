@@ -17,7 +17,7 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Canonical ensemble of a quantum harmonic oscillator
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: No premise structure. Theorems take real parameters with explicit
   hypotheses `x > 0` or `e > 0` and `β > 0`, where `x = β * e`.
@@ -228,9 +228,7 @@ theorem singleModeHeatCapacity_tendsto_zero :
 
 end
 
-end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
-namespace Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -250,11 +248,9 @@ open Chemlib.Foundations.Premises
       (1 / 2 + meanOccupation (β * e.value)) * toUnits u e := by
   rw [modeEnergyQuantity e he hβ, toUnits_smul]
 
-end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises

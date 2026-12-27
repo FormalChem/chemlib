@@ -407,11 +407,9 @@ theorem wienFrequency_max (p : PlanckConstant) (k : BoltzmannConstant) (t : Posi
 
 end
 
-end Chemlib.StatisticalMechanics.PlanckRadiation
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.PlanckRadiation
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises

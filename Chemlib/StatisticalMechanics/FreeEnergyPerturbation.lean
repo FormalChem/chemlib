@@ -278,9 +278,7 @@ theorem two_state_truncation_strict :
 
 end
 
-end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
-namespace Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -301,11 +299,9 @@ open Chemlib.Foundations.Premises
   rw [couplingQuantity, toUnits_add, toUnits_smul]
   rfl
 
-end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.FreeEnergyPerturbation
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises

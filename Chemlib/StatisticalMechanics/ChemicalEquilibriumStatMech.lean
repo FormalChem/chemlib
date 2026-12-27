@@ -22,7 +22,7 @@ The single-molecule partition function is referenced to its ground energy.
 For independent indistinguishable molecules the occupation weights carry
 the Gibbs factorial. Chemical equilibrium is zero reaction affinity.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Gas**: Molecules are independent and indistinguishable within each species.
 - **Energy**: Each molecular partition sum uses its ground state as the energy origin.
@@ -274,17 +274,15 @@ theorem numberDensity_pos (v : PositiveVolume) (k : BoltzmannConstant) (t : Posi
 
 end
 
-end Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 
 /-- Equilibrium translational weights from the stationary Langevin variance. -/
-theorem translation_of_langevin (p : BrownianLangevin.ModelAssumptions) (V h : ℝ) :
+theorem translation_of_langevin (p : BrownianLangevin.BrownianLangevinSystem) (V h : ℝ) :
     translation V h (p.k * p.T)⁻¹ p.m =
       V * (Real.sqrt (2 * Real.pi * p.m ^ 2 * (p.Γ / p.γ)) / h) ^ 3 := by
   have hp := p.m_pos

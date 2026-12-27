@@ -16,7 +16,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Canonical observables and independent products
 
-## ModelAssumptions
+## Physical Scope
 
 The partition function is positive and energy variance is nonnegative. The carrier
 supplies the fluctuation and Helmholtz identities. Products share inverse temperature.
@@ -234,9 +234,7 @@ end ProductCanonical
 
 end
 
-end Chemlib.StatisticalMechanics.CanonicalSystem
 
-namespace Chemlib.StatisticalMechanics.CanonicalSystem
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

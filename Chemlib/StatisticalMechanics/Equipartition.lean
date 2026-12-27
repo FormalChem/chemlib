@@ -182,9 +182,7 @@ theorem modeEnergy_eq (k : BoltzmannConstant) (t : PositiveTemperature) {c : ℝ
   equipartition_per_degree k.kB_pos t.T_pos hc
 
 end
-end Chemlib.StatisticalMechanics.Equipartition
 
-namespace Chemlib.StatisticalMechanics.Equipartition
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -208,11 +206,9 @@ open Chemlib.Foundations.Premises
   unfold molecularThermalEnergyQuantity
   chemlib_units
 
-end Chemlib.StatisticalMechanics.Equipartition
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.Equipartition
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises

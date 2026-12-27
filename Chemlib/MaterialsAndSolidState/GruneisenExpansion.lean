@@ -19,7 +19,7 @@ public import Chemlib.Thermodynamics.HeatCapacityRelations
 
 The Grüneisen relation connects thermal expansion to vibrational heat capacity.
 
-## ModelAssumptions
+## Physical Scope
 
 The vibrational Helmholtz energy is `θ(V) g(T / θ(V))`, with one positive
 frequency scale for all modes. A temperature-independent static pressure can be
@@ -261,7 +261,7 @@ def reducedEnergy (y : ℝ) : ℝ := ∫ x in 0..y, reducedCapacity x
 def reducedEntropy (y : ℝ) : ℝ := ∫ x in 1..y, reducedCapacity x / x
 
 /-- Profile in the scaling form of the vibrational Helmholtz energy. -/
-def debyeProfile (M : DebyeModel.ModelAssumptions) (y : ℝ) : ℝ :=
+def debyeProfile (M : DebyeModel.DebyeCrystal) (y : ℝ) : ℝ :=
   (3 * M.N * M.kB) * (reducedEnergy y - y * reducedEntropy y)
 
 private theorem capacity_continuousAt {y : ℝ} (hy : 0 < y) : ContinuousAt reducedCapacity y := by
@@ -294,7 +294,7 @@ private theorem reducedEntropy_derivative {y : ℝ} (hy : 0 < y) :
     ⟨Ioi 0, Ioi_mem_nhds hy, hc.aestronglyMeasurable measurableSet_Ioi⟩
     (hc.continuousAt (Ioi_mem_nhds hy))
 
-private theorem profile_derivative (M : DebyeModel.ModelAssumptions) {y : ℝ} (hy : 0 < y) :
+private theorem profile_derivative (M : DebyeModel.DebyeCrystal) {y : ℝ} (hy : 0 < y) :
     HasDerivAt (debyeProfile M) (-(3 * M.N * M.kB) * reducedEntropy y) y := by
   apply ((reducedEnergy_derivative hy).sub
     ((hasDerivAt_id y).mul (reducedEntropy_derivative hy))).const_mul (3 * (M.N : ℝ) * M.kB)
@@ -303,7 +303,7 @@ private theorem profile_derivative (M : DebyeModel.ModelAssumptions) {y : ℝ} (
   field_simp [hy.ne']
   ring
 
-theorem debye_internalEnergy (M : DebyeModel.ModelAssumptions) {θ : ℝ → ℝ} {T V : ℝ}
+theorem debye_internalEnergy (M : DebyeModel.DebyeCrystal) {θ : ℝ → ℝ} {T V : ℝ}
     (hT : 0 < T) (hθ : 0 < θ V) :
     internalEnergy (debyeProfile M) θ T V =
       (3 * M.N * M.kB) * θ V * reducedEnergy (T / θ V) := by
@@ -314,7 +314,7 @@ theorem debye_internalEnergy (M : DebyeModel.ModelAssumptions) {θ : ℝ → ℝ
 
 /-- At the reference volume the caloric derivative of the potential recovers
 the integrated Debye heat capacity, with no assumption about this derivative. -/
-theorem debye_heatCapacity (M : DebyeModel.ModelAssumptions) {θ : ℝ → ℝ} {T : ℝ}
+theorem debye_heatCapacity (M : DebyeModel.DebyeCrystal) {θ : ℝ → ℝ} {T : ℝ}
     (hT : 0 < T) (hθ : 0 < θ M.V) (hmatch : θ M.V = DebyeModel.debyeTemperature M) :
     HasDerivAt (fun t => internalEnergy (debyeProfile M) θ t M.V)
       (DebyeModel.heatCapacity M T) T := by
@@ -329,7 +329,7 @@ theorem debye_heatCapacity (M : DebyeModel.ModelAssumptions) {θ : ℝ → ℝ} 
     field_simp [ne_of_gt hn, ne_of_gt hk, ne_of_gt ht]
   · filter_upwards [Ioi_mem_nhds hT] with t ht using debye_internalEnergy M ht hθ
 
-theorem debye_pressure_derivative (M : DebyeModel.ModelAssumptions) {θ : ℝ → ℝ} {T : ℝ}
+theorem debye_pressure_derivative (M : DebyeModel.DebyeCrystal) {θ : ℝ → ℝ} {T : ℝ}
     (hT : 0 < T) (hθ : 0 < θ M.V) (hd : DifferentiableAt ℝ θ M.V)
     (hmatch : θ M.V = DebyeModel.debyeTemperature M) :
     HasDerivAt (fun t => thermalPressure (debyeProfile M) θ t M.V)
@@ -339,7 +339,7 @@ theorem debye_pressure_derivative (M : DebyeModel.ModelAssumptions) {θ : ℝ �
     (debye_heatCapacity M hT hθ hmatch)
 
 /-- The fractional rates of the isobaric volume and length at a Debye state. -/
-theorem debye_isotropic_expansion (M : DebyeModel.ModelAssumptions)
+theorem debye_isotropic_expansion (M : DebyeModel.DebyeCrystal)
     {P : ℝ × ℝ → ℝ} {L θ : ℝ → ℝ} {T p cold : ℝ}
     (hT : 0 < T) (hL : 0 < L T) (hvol : L T ^ 3 = M.V) (hL' : DifferentiableAt ℝ L T)
     (hP : DifferentiableAt ℝ P (T, M.V)) (hB : 0 < bulkModulus P T M.V)
@@ -361,7 +361,7 @@ theorem debye_isotropic_expansion (M : DebyeModel.ModelAssumptions)
   exact ⟨hv, hl⟩
 
 /-- Both low-temperature coefficients, normalized by absolute temperature cubed. -/
-theorem debye_cubic_law (M : DebyeModel.ModelAssumptions) (γ B : ℝ) :
+theorem debye_cubic_law (M : DebyeModel.DebyeCrystal) (γ B : ℝ) :
     let A := (12 * π ^ 4 / 5 * M.N * M.kB) / DebyeModel.debyeTemperature M ^ 3
     Tendsto (fun T => volumetric γ B M.V (DebyeModel.heatCapacity M T) / T ^ 3)
       (𝓝[>] 0) (𝓝 (volumetric γ B M.V A)) ∧
@@ -394,7 +394,7 @@ theorem debye_cubic_law (M : DebyeModel.ModelAssumptions) (γ B : ℝ) :
       ring
     · rw [(expansion_proportional ..).2]
 
-theorem debye_dulongPetit (M : DebyeModel.ModelAssumptions) (γ B : ℝ) :
+theorem debye_dulongPetit (M : DebyeModel.DebyeCrystal) (γ B : ℝ) :
     Tendsto (fun T => volumetric γ B M.V (DebyeModel.heatCapacity M T)) atTop
       (𝓝 (3 * M.N * M.kB * γ / (B * M.V))) ∧
     Tendsto (fun T => linear γ B M.V (DebyeModel.heatCapacity M T)) atTop
@@ -675,9 +675,7 @@ def phaseExpansion {P S : Type*} [Fintype S] [ChemicalMixture P S] [Thermodynami
 
 end
 
-end Chemlib.MaterialsAndSolidState.GruneisenExpansion
 
-namespace Chemlib.MaterialsAndSolidState.GruneisenExpansion
 
 open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
 

@@ -12,7 +12,7 @@ public import Chemlib.Thermodynamics.PhaseCoexistence
 /-!
 # Pressure along a phase boundary
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: The slope criterion assumes `CoexistenceAt ph P T`, positive
   temperature and a nonzero jump in molar volume.
@@ -132,7 +132,7 @@ theorem clausiusClapeyron_two_temperatures_witness :
 
 /-- Local slope witness with two positive molar volumes and coexistence pressure `P(T) = T`.
 Its enthalpy jump varies with temperature. -/
-theorem modelAssumptions_realizable :
+theorem phaseBoundary_realizable :
     ∃ (ph : Phases) (P : ℝ → ℝ), ∀ T : ℝ, 0 < T →
       CoexistenceAt ph P T ∧ jump molarVolume ph (T, P T) = 1 ∧
         jump molarEnthalpy ph (T, P T) = T := by
@@ -235,7 +235,7 @@ theorem thermal_energy_ice_bounds :
 /-- Positive climate sensitivity and coexistence slope give a positive first-order
 pressure shift under a doubling of the absorbing gas. -/
 theorem doubling_pressure_shift {A : Type*} [LinearTransportLaw A] (a : A)
-    (ha : 0 < LinearTransportLaw.L a) (s : RadiativeForcing.ModelAssumptions)
+    (ha : 0 < LinearTransportLaw.L a) (s : RadiativeForcing.RadiativeForcingModel)
     {b : ℝ} (hb : 0 < b) {ph : Phases} {P : ℝ → ℝ} {T : ℝ}
     (h : CoexistenceAt ph P T) (hT : 0 < T)
     (hv : jump molarVolume ph (T, P T) ≠ 0)
