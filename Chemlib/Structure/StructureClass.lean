@@ -18,12 +18,16 @@ of the same group on the sites. The action need not be faithful or transitive.
 
 @[expose] public section
 
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
+
 noncomputable section
 
 namespace Chemlib.Structure
 
 /-- A family of simple molecular graphs equipped with bond-preserving symmetries. -/
-class MolecularStructureSystem (M : Type*) (Site Symmetry : outParam Type*) where
+structure MolecularStructure (M : Type*) (Site Symmetry : Type*) where
   /-- Enumeration of sites. -/
   fintypeSite : Fintype Site
   /-- Equality test on sites. -/
@@ -44,79 +48,79 @@ class MolecularStructureSystem (M : Type*) (Site Symmetry : outParam Type*) wher
   adj_equivariant : ∀ m (g : Symmetry) u v, letI := action m
     adjacency m (g • u) (g • v) ↔ adjacency m u v
 
-namespace MolecularStructureSystem
+namespace MolecularStructure
 
-variable {M Site Symmetry : Type*} [sys : MolecularStructureSystem M Site Symmetry] (m : M)
+variable {M Site Symmetry : Type*} (sys : MolecularStructure M Site Symmetry) (m : M)
 
 /-- The underlying simple graph on molecular sites. -/
 def graph : SimpleGraph Site where
-  Adj := adjacency m
-  symm := ⟨fun _ _ h ↦ adj_symm m h⟩
-  loopless := ⟨adj_irrefl m⟩
+  Adj := adjacency sys m
+  symm := ⟨fun _ _ h ↦ adj_symm sys m h⟩
+  loopless := ⟨adj_irrefl sys m⟩
 
 /-- Number of bonded neighbors of a site. -/
-def degree (u : Site) : ℕ := ((graph m).neighborSet u).ncard
+def degree (u : Site) : ℕ := ((graph sys m).neighborSet u).ncard
 
 /-- The site permutation induced by a symmetry in the chosen model. -/
 def perm (g : Symmetry) : Equiv.Perm Site :=
   letI := sys.groupSym
-  letI := action m
+  letI := action sys m
   MulAction.toPerm g
 
 /-- A symmetry preserves adjacency in both directions. -/
 theorem adjacency_perm (g : Symmetry) (u v : Site) :
-    adjacency m (perm m g u) (perm m g v) ↔ adjacency m u v :=
-  adj_equivariant m g u v
+    adjacency sys m (perm sys m g u) (perm sys m g v) ↔ adjacency sys m u v :=
+  adj_equivariant sys m g u v
 
 /-- Applying the inverse symmetry to both endpoints also preserves bonds. -/
 theorem adjacency_inv (g : Symmetry) (u v : Site) :
     letI := sys.groupSym
-    adjacency m (perm m g⁻¹ u) (perm m g⁻¹ v) ↔ adjacency m u v :=
+    adjacency sys m (perm sys m g⁻¹ u) (perm sys m g⁻¹ v) ↔ adjacency sys m u v :=
   letI := sys.groupSym
-  adjacency_perm m g⁻¹ u v
+  adjacency_perm sys m g⁻¹ u v
 
 /-- A symmetry transports the full neighbor set onto that of the transformed site. -/
 theorem neighborSet_image (g : Symmetry) (u : Site) :
-    perm m g '' (graph m).neighborSet u = (graph m).neighborSet (perm m g u) := by
+    perm sys m g '' (graph sys m).neighborSet u = (graph sys m).neighborSet (perm sys m g u) := by
   ext v
-  obtain ⟨w, rfl⟩ := (perm m g).surjective v
-  rw [(perm m g).injective.mem_set_image]
-  exact (adjacency_perm m g u w).symm
+  obtain ⟨w, rfl⟩ := (perm sys m g).surjective v
+  rw [(perm sys m g).injective.mem_set_image]
+  exact (adjacency_perm sys m g u w).symm
 
 /-- Symmetry-related sites have equal coordination numbers. -/
 theorem degree_invariant (g : Symmetry) (u : Site) :
-    degree m (perm m g u) = degree m u := by
+    degree sys m (perm sys m g u) = degree sys m u := by
   unfold degree
-  rw [← neighborSet_image, Set.ncard_image_of_injective _ (perm m g).injective]
+  rw [← neighborSet_image, Set.ncard_image_of_injective _ (perm sys m g).injective]
 
 /-- Sites reachable from a given site by a symmetry. -/
 def orbit (u : Site) : Set Site :=
   letI := sys.groupSym
-  letI := action m
+  letI := action sys m
   MulAction.orbit Symmetry u
 
 /-- A site observable preserved by each symmetry is constant on every orbit. -/
 theorem constant_on_orbit {α : Type*} (f : Site → α)
-    (hf : ∀ g u, f (perm m g u) = f u) {u v : Site} (hv : v ∈ orbit m u) :
+    (hf : ∀ g u, f (perm sys m g u) = f u) {u v : Site} (hv : v ∈ orbit sys m u) :
     f v = f u := by
   obtain ⟨g, rfl⟩ := hv
   exact hf g u
 
 /-- Every member of a site orbit has the same degree. -/
-theorem degree_eq_of_mem_orbit {u v : Site} (hv : v ∈ orbit m u) :
-    degree m v = degree m u :=
-  constant_on_orbit m (degree m) (degree_invariant m) hv
+theorem degree_eq_of_mem_orbit {u v : Site} (hv : v ∈ orbit sys m u) :
+    degree sys m v = degree sys m u :=
+  constant_on_orbit sys m (degree sys m) (degree_invariant sys m) hv
 
 /-- Symmetries fixing a specified site. -/
-def stabilizer (u : Site) : Set Symmetry := {g | perm m g u = u}
+def stabilizer (u : Site) : Set Symmetry := {g | perm sys m g u = u}
 
 /-- Orbit size times stabilizer size gives the full finite group order. -/
 theorem orbit_stabilizer [Fintype Symmetry] (u : Site) :
-    (orbit m u).ncard * (stabilizer m u).ncard = Fintype.card Symmetry := by
+    (orbit sys m u).ncard * (stabilizer sys m u).ncard = Fintype.card Symmetry := by
   classical
   let := sys.groupSym
   let := sys.fintypeSite
-  let := action m
+  let := action sys m
   change (MulAction.orbit Symmetry u).ncard *
     (MulAction.stabilizer Symmetry u : Set Symmetry).ncard = _
   rw [← Set.fintypeCard_eq_ncard, ← Set.fintypeCard_eq_ncard]
@@ -124,61 +128,61 @@ theorem orbit_stabilizer [Fintype Symmetry] (u : Site) :
 
 /-- Each orbit size divides the order of a finite symmetry group. -/
 theorem orbit_card_dvd [Fintype Symmetry] (u : Site) :
-    (orbit m u).ncard ∣ Fintype.card Symmetry :=
-  ⟨(stabilizer m u).ncard, (orbit_stabilizer m u).symm⟩
+    (orbit sys m u).ncard ∣ Fintype.card Symmetry :=
+  ⟨(stabilizer sys m u).ncard, (orbit_stabilizer sys m u).symm⟩
 
 /-- The neighbor count agrees with the finite graph degree. -/
 theorem degree_eq_graph_degree (u : Site) :
     letI := sys.fintypeSite
-    letI : DecidableRel (graph m).Adj := decAdj m
-    degree m u = (graph m).degree u := by
+    letI : DecidableRel (graph sys m).Adj := decAdj sys m
+    degree sys m u = (graph sys m).degree u := by
   let := sys.fintypeSite
-  let : DecidableRel (graph m).Adj := decAdj m
-  exact (graph m).ncard_neighborSet u
+  let : DecidableRel (graph sys m).Adj := decAdj sys m
+  exact (graph sys m).ncard_neighborSet u
 
 /-- Counting directed bonds by their starting site gives the sum of degrees. -/
 theorem directed_bond_count :
     letI := sys.fintypeSite
-    letI : DecidableRel (graph m).Adj := decAdj m
-    Fintype.card (graph m).Dart = ∑ u, degree m u := by
+    letI : DecidableRel (graph sys m).Adj := decAdj sys m
+    Fintype.card (graph sys m).Dart = ∑ u, degree sys m u := by
   let := sys.fintypeSite
-  let : DecidableRel (graph m).Adj := decAdj m
-  simp_rw [degree_eq_graph_degree m]
-  exact (graph m).dart_card_eq_sum_degrees
+  let : DecidableRel (graph sys m).Adj := decAdj sys m
+  simp_rw [degree_eq_graph_degree sys m]
+  exact (graph sys m).dart_card_eq_sum_degrees
 
 /-- Each undirected bond contributes twice to the total degree. -/
 theorem sum_degrees :
     letI := sys.fintypeSite
     letI := sys.decEqSite
-    letI : DecidableRel (graph m).Adj := decAdj m
-    ∑ u, degree m u = 2 * (graph m).edgeFinset.card := by
+    letI : DecidableRel (graph sys m).Adj := decAdj sys m
+    ∑ u, degree sys m u = 2 * (graph sys m).edgeFinset.card := by
   let := sys.fintypeSite
   let := sys.decEqSite
-  let : DecidableRel (graph m).Adj := decAdj m
-  simp_rw [degree_eq_graph_degree m]
-  exact (graph m).sum_degrees_eq_twice_card_edges
+  let : DecidableRel (graph sys m).Adj := decAdj sys m
+  simp_rw [degree_eq_graph_degree sys m]
+  exact (graph sys m).sum_degrees_eq_twice_card_edges
 
 /-- An even number of sites have odd coordination number. -/
 theorem even_odd_degree_count :
     letI := sys.fintypeSite
-    Even (Finset.univ.filter fun u ↦ Odd (degree m u)).card := by
+    Even (Finset.univ.filter fun u ↦ Odd (degree sys m u)).card := by
   let := sys.fintypeSite
-  let : DecidableRel (graph m).Adj := decAdj m
-  simp_rw [degree_eq_graph_degree m]
-  exact (graph m).even_card_odd_degree_vertices
+  let : DecidableRel (graph sys m).Adj := decAdj sys m
+  simp_rw [degree_eq_graph_degree sys m]
+  exact (graph sys m).even_card_odd_degree_vertices
 
 open Chemlib.Foundations.Units
 
 /-- Energy assigned to the bonds incident on a site at uniform energy per bond. -/
 def incidentEnergy (u : Site) (bond : Quantity Energy) : Quantity Energy :=
-  (degree m u : ℝ) • bond
+  (degree sys m u : ℝ) • bond
 
 /-- Symmetry-equivalent sites have equal incident bond energies. -/
-theorem incidentEnergy_orbit {u v : Site} (hv : v ∈ orbit m u) (bond : Quantity Energy) :
-    incidentEnergy m v bond = incidentEnergy m u bond := by
+theorem incidentEnergy_orbit {u v : Site} (hv : v ∈ orbit sys m u) (bond : Quantity Energy) :
+    incidentEnergy sys m v bond = incidentEnergy sys m u bond := by
   unfold incidentEnergy
-  rw [degree_eq_of_mem_orbit m hv]
+  rw [degree_eq_of_mem_orbit sys m hv]
 
-end MolecularStructureSystem
+end MolecularStructure
 
 end Chemlib.Structure

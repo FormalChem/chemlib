@@ -471,8 +471,8 @@ structure ConsecutiveSeriesNetwork where
 
 instance ConsecutiveSeriesNetwork.system :
     ReactionNetworkSystem ConsecutiveSeriesNetwork (Fin 3) where
-  complexCount _ := 3
-  reactionCount _ := 2
+  ComplexLabel _ := Fin 3
+  ReactionLabel _ := Fin 2
   toNetwork _ :=
     { complexVec := ![![1, 0, 0],
         ![0, 1, 0],
@@ -492,7 +492,7 @@ theorem ConsecutiveSeriesNetwork.flux (n : ConsecutiveSeriesNetwork) (x : Fin 3 
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
       balances]
   ring

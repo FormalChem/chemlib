@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Structure.DegreeSequences
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Chemlib.Foundations.PerronFrobenius
@@ -458,26 +457,21 @@ end Chemlib.Structure.AdjacencySpectrum
 
 namespace Chemlib.Structure.AdjacencySpectrum
 
-open MolecularStructureSystem
+open MolecularStructure
 
-variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+variable {M V Γ : Type*} (sys : MolecularStructure M V Γ) (m : M)
 
-variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
+variable [Fintype V] [DecidableEq V] [DecidableRel (graph sys m).Adj]
 
 /-- The second spectral moment counts directed bonds in the coordination profile. -/
 theorem trace_sq_coordination :
-    (((graph m).adjMatrix ℝ) ^ 2).trace = ↑(∑ v, degree m v) := by
+    (((graph sys m).adjMatrix ℝ) ^ 2).trace = ↑(∑ v, degree sys m v) := by
   rw [trace_sq_eq_twice_card_edges]
-  have h : ∑ v, degree m v = 2 * (graph m).edgeFinset.card := by
+  have h : ∑ v, degree sys m v = 2 * (graph sys m).edgeFinset.card := by
     simp_rw [degree, SimpleGraph.ncard_neighborSet]
-    exact (graph m).sum_degrees_eq_twice_card_edges
+    exact (graph sys m).sum_degrees_eq_twice_card_edges
   rw [h]
   push_cast
   rfl
-
-/-- No coordination number reaches the dimension of the adjacency matrix. -/
-theorem coordination_lt_order {A X H : Type*} [Fintype X]
-    [MolecularStructureSystem A X H] (a : A) (x : X) : degree a x < Fintype.card X :=
-  DegreeSequences.graphical_degree_lt_card (DegreeSequences.coordination_graphical a) x
 
 end Chemlib.Structure.AdjacencySpectrum

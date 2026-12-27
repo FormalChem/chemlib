@@ -279,7 +279,7 @@ theorem equilibrium_elasticity (hd : (toNetwork m).deficiency = 0)
     (hs : netFlux m (fun i => (c i).value) = 0) :
     let x := fun i => (c i).value
     ReactionNetworkSystem.IsComplexBalanced m x ∧
-      ∀ r j, HasDerivAt (fun t : ℝ => Real.log (massActionFlux m
+      ∀ (r : ReactionLabel m) j, HasDerivAt (fun t : ℝ => Real.log (massActionFlux m
         (x + (Real.exp t - 1) • (x j • Pi.single j 1)) r))
         ((toNetwork m).complexVec ((toNetwork m).source r) j : ℝ) 0 := by
   have hx : IsPos (fun i => (c i).value) := fun i =>
@@ -326,7 +326,7 @@ with the same pool value at all nonnegative times. -/
 theorem conservative_solution {M S : Type*} [Fintype S] [DecidableEq S]
     [ReactionNetworkSystem M S] (m : M) {x₀ w : S → ℝ}
     (h₀ : ∀ i, 0 ≤ x₀ i) (hw : ∀ i, 0 < w i)
-    (hc : ∀ r, ∑ i, w i * (toNetwork m).rxnVec r i = 0) :
+    (hc : ∀ r : ReactionLabel m, ∑ i, w i * (toNetwork m).rxnVec r i = 0) :
     ∃ x, IsCaratheodoryForwardSolution (fun _ => netFlux m) x₀ x ∧
       ∀ t ≥ 0, (∀ i, 0 ≤ x t i) ∧ ∑ i, w i * x t i = ∑ i, w i * x₀ i := by
   obtain ⟨x, hx, hm⟩ := PicardPositiveFlow.system_global m h₀ hw hc

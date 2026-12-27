@@ -643,19 +643,19 @@ theorem atomMass_iso {G : Molecule V} {H : Molecule W} (e : Iso G H)
 
 end
 
-open Chemlib.Structure MolecularStructureSystem
+open Chemlib.Structure MolecularStructure
 
 /-- A molecular symmetry preserving element labels acts on the binary bond skeleton. -/
-theorem skeleton_symmetry {M S : Type*} [MolecularStructureSystem M (Fin n) S]
+theorem skeleton_symmetry {M S : Type*} (sys : MolecularStructure M (Fin n) S)
     (m : M) (g : S) (G : Molecule (Fin n))
-    (ha : ∀ i, G.atom i = G.atom (perm m g i))
-    (hb : ∀ i j, G.bond i j = 1 ↔ adjacency m i j)
+    (ha : ∀ i, G.atom i = G.atom (perm sys m g i))
+    (hb : ∀ i j, G.bond i j = 1 ↔ adjacency sys m i j)
     (hs : ∀ i j, G.bond i j ≤ 1) :
-    ∃ e : Iso G G, e.toEquiv = perm m g := by
-  refine ⟨⟨perm m g, ha, fun i j => ?_⟩, rfl⟩
-  have h := (hb _ _).trans ((adjacency_perm m g i j).trans (hb i j).symm)
+    ∃ e : Iso G G, e.toEquiv = perm sys m g := by
+  refine ⟨⟨perm sys m g, ha, fun i j => ?_⟩, rfl⟩
+  have h := (hb _ _).trans ((adjacency_perm sys m g i j).trans (hb i j).symm)
   have h₁ := hs i j
-  have h₂ := hs (perm m g i) (perm m g j)
+  have h₂ := hs (perm sys m g i) (perm sys m g j)
   omega
 
 end Chemlib.ComputationalChemistry.GraphCanonicalization

@@ -36,6 +36,10 @@ public import Mathlib.Data.ZMod.Basic
 
 @[expose] public section
 
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
+
 namespace Chemlib.Structure.MolecularGraph
 
 noncomputable section
@@ -203,18 +207,5 @@ def hydrogenMass {X : Type*} [Fintype X] (g : SimpleGraph X)
   rw [hydrogenMass_value, Quantity.smul_value]
 
 end
-
-end Chemlib.Structure.MolecularGraph
-
-namespace Chemlib.Structure.MolecularGraph
-
-open MolecularStructureSystem
-
-variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
-
-/-- Orbit-equivalent carbon sites have equal residual valence. -/
-theorem residualValence_orbit {u v : V} (h : v ∈ orbit m u) :
-    4 - (degree m v : ℤ) = 4 - (degree m u : ℤ) := by
-  rw [degree_eq_of_mem_orbit m h]
 
 end Chemlib.Structure.MolecularGraph

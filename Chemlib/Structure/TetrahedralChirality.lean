@@ -216,12 +216,12 @@ end Chemlib.Structure.TetrahedralChirality
 
 namespace Chemlib.Structure.TetrahedralChirality
 
-open MolecularStructureSystem
+open MolecularStructure
 
 /-- An odd site symmetry reverses the oriented tetrahedral determinant. -/
-theorem odd_symmetry {M Γ : Type*} [MolecularStructureSystem M (Fin 4) Γ]
-    (m : M) (g : Γ) (h : Equiv.Perm.sign (perm m g) = -1) (p : Fin 4 → Fin 3 → ℝ) :
-    orient (p ∘ perm m g) = -orient p := by
+theorem odd_symmetry {M Γ : Type*} (sys : MolecularStructure M (Fin 4) Γ)
+    (m : M) (g : Γ) (h : Equiv.Perm.sign (perm sys m g) = -1) (p : Fin 4 → Fin 3 → ℝ) :
+    orient (p ∘ perm sys m g) = -orient p := by
   rw [orient_perm, h]
   simp
 

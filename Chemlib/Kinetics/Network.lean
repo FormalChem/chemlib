@@ -339,3 +339,18 @@ def extentDensity (ξ : Quantity (base .amount)) (V : Quantity Volume) :
 end Chemlib.Kinetics.ReactionNetwork
 
 end
+
+namespace Chemlib.Kinetics.StoichCore
+
+variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+  [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)
+
+/-- Net species count per reaction, with products counted positively. -/
+def intStoich (i : S) (r : R) : ℤ :=
+  (N.complexVec (N.target r) i : ℤ) - (N.complexVec (N.source r) i : ℤ)
+
+/-- The integer stoichiometry casts to the real reaction vector. -/
+theorem rxnVec_eq_intStoich (i : S) (r : R) : (intStoich N i r : ℝ) = N.rxnVec r i := by
+  simp [intStoich, ReactionNetwork.rxnVec]
+
+end Chemlib.Kinetics.StoichCore

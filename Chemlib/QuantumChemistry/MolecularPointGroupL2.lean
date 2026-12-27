@@ -499,10 +499,10 @@ theorem sector_degeneracy (G : PointGroup g) (hR : R ∈ G.toSubgroup)
   simpa using h
 
 /-- A native site action that transports positions and charges gives spatial invariance. -/
-theorem structure_symmetry {A B : Type*} [MolecularStructureSystem A (Fin M) B]
+theorem structure_symmetry {A B : Type*} (sys : MolecularStructure A (Fin M) B)
     (a : A) (b : B)
-    (hp : ∀ i, R (g.pos i) = g.pos (MolecularStructureSystem.perm a b i))
-    (hc : ∀ i, g.charge (MolecularStructureSystem.perm a b i) = g.charge i)
+    (hp : ∀ i, R (g.pos i) = g.pos (sys.perm a b i))
+    (hc : ∀ i, g.charge (sys.perm a b i) = g.charge i)
     (u : molDom g N) :
     diagAction N R (molecularHamiltonian g N u) =
       molecularHamiltonian g N ⟨diagAction N R u.val, diag_molDom ⟨hp, hc⟩ u.property⟩ :=

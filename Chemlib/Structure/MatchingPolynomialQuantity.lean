@@ -1,6 +1,8 @@
 module
 
-public import Chemlib.Structure.CoulsonFormula
+public import Chemlib.Structure.SachsTheorem
+public import Chemlib.Structure.AdjacencySpectrum
+public import Chemlib.Structure.StructureClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.MatchingPolynomial
 
@@ -60,17 +62,17 @@ end Chemlib.Structure.MatchingPolynomial
 
 namespace Chemlib.Structure.MatchingPolynomial
 
-open MolecularStructureSystem
+open MolecularStructure
 
-variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+variable {M V Γ : Type*} (sys : MolecularStructure M V Γ) (m : M)
 
-variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
+variable [Fintype V] [DecidableEq V] [DecidableRel (graph sys m).Adj]
 
 open Chemlib.Foundations.Units
 
 /-- Forests have zero resonance energy in any coherent system of units. -/
-theorem forest_resonance_value (h : ModelAssumptions (graph m)) (β : Quantity Energy) :
-    (resonanceEnergy (graph m) β).value = 0 := by
+theorem forest_resonance_value (h : ModelAssumptions (graph sys m)) (β : Quantity Energy) :
+    (resonanceEnergy (graph sys m) β).value = 0 := by
   rw [resonanceEnergy_forest _ h]
   rfl
 

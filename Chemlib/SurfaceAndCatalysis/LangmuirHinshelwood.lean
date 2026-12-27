@@ -337,8 +337,8 @@ structure LangmuirHinshelwoodNetwork where
 
 instance LangmuirHinshelwoodNetwork.system :
     ReactionNetworkSystem LangmuirHinshelwoodNetwork (Fin 5) where
-  complexCount _ := 6
-  reactionCount _ := 5
+  ComplexLabel _ := Fin 6
+  ReactionLabel _ := Fin 5
   toNetwork _ :=
     { complexVec := ![![1, 0, 1, 0, 0],
         ![0, 0, 0, 1, 0],
@@ -363,11 +363,12 @@ variable (n : LangmuirHinshelwoodNetwork) (x : Fin 5 → ℝ)
 
 /-- Adsorption quasi-equilibrium balances only the two reversible adsorption pairs. -/
 def adsorptionEquilibrium : Prop :=
-  massActionFlux n x 0 = massActionFlux n x 1 ∧ massActionFlux n x 2 = massActionFlux n x 3
+  massActionFlux n x (0 : Fin 5) = massActionFlux n x (1 : Fin 5) ∧
+    massActionFlux n x (2 : Fin 5) = massActionFlux n x (3 : Fin 5)
 
 /-- With normalized sites and gas activities as pressures, channel four gives the rate. -/
 theorem flux (hs : x 3 + x 4 + x 2 = 1) (h : n.adsorptionEquilibrium x) :
-    massActionFlux n x 4 =
+    massActionFlux n x (4 : Fin 5) =
       LangmuirHinshelwood.rate n.k (n.a / n.d) (n.b / n.e) (x 0) (x 1) := by
   rw [LangmuirHinshelwood.rate_eq]
   simp only [adsorptionEquilibrium, massActionFlux, rateConst, Fin.isValue,

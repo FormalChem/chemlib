@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
@@ -273,28 +272,18 @@ end Chemlib.Thermodynamics.GibbsPhaseRule
 
 namespace Chemlib.Thermodynamics.GibbsPhaseRule
 
-open Chemlib.Foundations Stoichiometry GibbsDuhem
-
-/-- The rank correction for a network depends only on its integer reaction columns. -/
-theorem network_phase_count {M S R P : Type*} [Fintype S] [Fintype R] [Fintype P]
-    [StoichiometricSystem M S R] (m : M) (D : State S →L[ℝ] (P → ℝ))
-    (h : Function.Surjective (jointDeriv D (castReal (StoichiometricSystem.ν m)))) :
-    let A := castReal (StoichiometricSystem.ν m)
-    degreesOfFreedom D A + Fintype.card P + A.rank = Fintype.card S + 2 :=
-  gibbs_phase_rule_add_int D _ h
-
 open Chemlib.Meta.MaxwellTactics
 
 variable {G S V μ : Potential} {t p n : ℝ}
 
 /-- Jacobian of the entropy-volume coordinates in a Gibbs chart. -/
-theorem entropy_volume_minor (c : Gibbs G S V μ) (h : MixedPartials G t p n) :
+theorem entropy_volume_minor (c : Gibbs G S V μ) (h : SliceC2 G t p n) :
     jacobian (dX S t p n) (dY S t p n) (dX V t p n) (dY V t p n) =
       dX S t p n * dY V t p n + dX V t p n ^ 2 := by chemlib_maxwell
 
 /-- The chemical row of a phase constraint pairs with the coexistence tangent. -/
-theorem chemical_tangent (c : Gibbs G S V μ) (hx : MixedPartials (xAmount G) t n p)
-    (hy : MixedPartials (yAmount G) p n t) (dt dp : ℝ) :
+theorem chemical_tangent (c : Gibbs G S V μ) (hx : SliceC2 (xAmount G) t n p)
+    (hy : SliceC2 (yAmount G) p n t) (dt dp : ℝ) :
     dX μ t p n * dt + dY μ t p n * dp =
       dN V t p n * dp - dN S t p n * dt := by chemlib_maxwell
 

@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Bridges.CrossDomainNetworkInstances
+public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
 public import Chemlib.SurfaceAndCatalysis.EleyRideal
 public import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
@@ -99,14 +99,14 @@ open Chemlib.Bridges.NetworkRates
 
 /-- Competing channels have composition-independent selectivity. -/
 theorem selectivity (n : N) (x y : S → ℝ) (hx : IsPos x) (hy : IsPos y)
-    (i j : Fin (reactionCount n)) (h : (toNetwork n).source i = (toNetwork n).source j) :
+    (i j : ReactionLabel n) (h : (toNetwork n).source i = (toNetwork n).source j) :
     massActionFlux n x i / massActionFlux n x j =
       massActionFlux n y i / massActionFlux n y j := by
   rw [branch_ratio n x i j hx h, branch_ratio n y i j hy h]
 
 /-- Equal branch fluxes identify equal kinetic coefficients. -/
 theorem equalBranches (n : N) (x : S → ℝ) (hx : IsPos x)
-    (i j : Fin (reactionCount n)) (h : (toNetwork n).source i = (toNetwork n).source j) :
+    (i j : ReactionLabel n) (h : (toNetwork n).source i = (toNetwork n).source j) :
     massActionFlux n x i = massActionFlux n x j ↔ rateConst n i = rateConst n j := by
   rw [← balance_iff n x i j hx, branch_ratio n x i j hx h,
     div_eq_one_iff_eq (rateConst_pos n j).ne']
