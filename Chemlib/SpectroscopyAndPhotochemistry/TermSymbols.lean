@@ -31,7 +31,7 @@ filling the maximum-spin p³ term has only one allowed level.
 Reference: P. Atkins and R. Friedman, *Molecular Quantum Mechanics*, 5th ed.
 (2011), Ch. 7.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Term` (2 local fields — `L`, `twoS`; no parent).
 - **Physical idealizations**: Orbital and spin angular momenta couple in the LS limit.
@@ -46,6 +46,7 @@ Reference: P. Atkins and R. Friedman, *Molecular Quantum Mechanics*, 5th ed.
 @[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+section
 
 open Finset
 
@@ -288,7 +289,7 @@ theorem spinOrbit_barycenter (A : ℝ) (t : Term) :
 
 /-- For a cation multiplet centered at a frozen-orbital ionization energy,
 the statistical mean of the resolved thresholds recovers the Koopmans value. -/
-theorem ionizationThreshold_centroid {m : ℕ} (M : KoopmansIonization.ModelAssumptions m)
+theorem ionizationThreshold_centroid {m : ℕ} (M : KoopmansIonization.KoopmansSystem m)
     (A : ℝ) (t : Term) :
     (∑ j ∈ allowedTwoJ t, (j + 1 : ℝ) *
       (KoopmansIonization.ionizationEnergy M.h M.J M.K M.S M.homo + spinOrbitEnergy A t j)) /
@@ -300,7 +301,7 @@ theorem ionizationThreshold_centroid {m : ℕ} (M : KoopmansIonization.ModelAssu
     positivity
   simp_rw [mul_add]
   rw [sum_add_distrib, spinOrbit_barycenter, add_zero, ← sum_mul, weights,
-    (KoopmansIonization.modelAssumptions_bridge M).1]
+    (KoopmansIonization.koopmansSystem_bridge M).1]
   field_simp
 
 open Chemlib.Foundations.Premises
@@ -347,9 +348,9 @@ def termTrace (t : Term)
 
 end
 
-end Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -395,4 +396,5 @@ theorem Term.half_integral_partner (t : Term) (ht : Odd t.twoS)
 
 end
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.TermSymbols

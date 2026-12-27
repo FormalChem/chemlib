@@ -31,9 +31,9 @@ The constant term on an even-order graph separates the contribution of perfect m
 Reference: H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem
 charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964), 119–134.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; a finite simple graph `G` with decidable
+- **Premise structure**: No `physical_scope` structure; a finite simple graph `G` with decidable
   adjacency and equality, together with the coefficient index `k ≤ Fintype.card V`.
 - **Physical idealizations**: The adjacency polynomial `det(XI − A)` is the secular determinant of
   the π skeleton; elementary figures are disjoint unions of edges and cycles, and the constant

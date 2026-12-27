@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.Prod
 /-!
 # Inversion selection rules and Morse vibrational levels
 
-## Physical scope
+## Physical Scope
 
 A group with a central involution acts linearly on a vector space. The scalar
 field has characteristic different from two. The matrix element uses a
@@ -36,6 +36,7 @@ The Birge–Sponer sum measures energy relative to the ground state.
 noncomputable section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+section
 
 /-- The distinguished central element representing inversion. -/
 structure CentralInvolution (G : Type*) [Group G] where
@@ -471,9 +472,9 @@ def morseTransitionEnergy (speed : Quantity Velocity) (ωe : Quantity Wavenumber
   rw [morseTransitionEnergy, morseSpacing_eq]
   rfl
 
-end Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -512,4 +513,5 @@ def MorseLadder.levels (m : (MorseLadder n)) : Fin (n + 1) → ℝ :=
 
 end
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.SelectionRules

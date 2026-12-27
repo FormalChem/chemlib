@@ -17,7 +17,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Kasha exciton coupling in a molecular dimer
 
-## Physical scope
+## Physical Scope
 
 The one-excitation site basis gives a real symmetric two-level Hamiltonian.
 Its eigenvector coefficients act on the two monomer transition dipoles in
@@ -32,6 +32,7 @@ for Molecular Aggregates*, Radiation Research 20 (1963), 55–70.
 @[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
+section
 
 open Matrix Real InnerProductGeometry MeasureTheory Chemlib.SpectroscopyAndPhotochemistry
 open scoped Matrix InnerProductSpace ComplexConjugate
@@ -360,9 +361,9 @@ theorem thermalGap_lower (k : BoltzmannConstant) (t : PositiveTemperature)
   div_le_div_of_nonneg_right (heterodimer_splitting _ _ _).2 (mul_pos k.kB_pos t.T_pos).le
 
 end
-end Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -401,4 +402,5 @@ def DimerDoublet.levels (m : DimerDoublet) : Fin 2 → ℝ :=
 
 end
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling

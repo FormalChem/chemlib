@@ -21,7 +21,7 @@ lists", Discrete Mathematics 310 (2010), 843-844. At each index we maximize
 the degree among graphs respecting every cap and realizing all earlier degrees.
 The edge changes below rule out a deficit at that maximum.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Labeled simple graphs encode skeletal connectivity with a
   tetravalent cap.
@@ -35,6 +35,7 @@ The edge changes below rule out a deficit at that maximum.
 @[expose] public section
 
 namespace Chemlib.Structure.DegreeSequences
+section
 
 open Finset
 
@@ -701,9 +702,9 @@ def incidentLength {X : Type*} [Fintype X] (g : SimpleGraph X) (x : X)
 
 end
 
-end Chemlib.Structure.DegreeSequences
+end
 
-namespace Chemlib.Structure.DegreeSequences
+section
 
 open MolecularStructure
 
@@ -715,4 +716,5 @@ theorem coordination_graphical [Fintype V] : Graphical (degree sys m) := by
   refine ⟨graph sys m, funext fun v => ?_⟩
   exact ((graph sys m).ncard_neighborSet v).symm
 
+end
 end Chemlib.Structure.DegreeSequences

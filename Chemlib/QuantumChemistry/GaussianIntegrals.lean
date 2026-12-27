@@ -15,9 +15,9 @@ public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 /-!
 # Gaussian product theorem and Boys integral evaluation
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `exponent`, `exponent_pos`,
+- **Premise structure**: `GaussianOrbital` (4 local fields — `exponent`, `exponent_pos`,
   `position`, `angular`; no parent).
 - **Physical idealizations**: Cartesian polynomial factors multiply unnormalized Gaussian
   primitives.
@@ -474,7 +474,7 @@ theorem g3D_memLp {a : ℝ} (ha : 0 < a) (A : Cartesian) (l : Fin 3 → ℕ) :
   simpa only [g3D, prod_pow] using (Integrable.fintype_prod (μ := fun _ => volume) h)
 
 /-- Data of one unnormalized positive-exponent Cartesian primitive. -/
-structure ModelAssumptions where
+structure GaussianOrbital where
   /-- Positive Gaussian exponent. -/
   exponent : ℝ
   /-- The Gaussian decays away from the center. -/
@@ -485,10 +485,10 @@ structure ModelAssumptions where
   angular : Fin 3 → ℕ
 
 /-- The square-integrable representative used by the Slater amplitude. -/
-def orbital (G : ModelAssumptions) : Lp ℝ 2 (volume : Measure Cartesian) :=
+def orbital (G : GaussianOrbital) : Lp ℝ 2 (volume : Measure Cartesian) :=
   (g3D_memLp G.exponent_pos G.position G.angular).toLp _
 
-private theorem orbital_inner (G H : ModelAssumptions) :
+private theorem orbital_inner (G H : GaussianOrbital) :
     inner ℝ (orbital G) (orbital H) =
       overlap3D G.exponent H.exponent G.position H.position G.angular H.angular := by
   rw [L2.inner_def, overlap3D]
@@ -500,7 +500,7 @@ private theorem orbital_inner (G H : ModelAssumptions) :
 
 /-- The Slater amplitude is the determinant of the evaluated primitive overlaps.
 Permuting the one-particle probes contributes the electron-permutation sign. -/
-theorem slater_amplitude_closed {n : ℕ} (G H : Fin n → ModelAssumptions) (σ : Equiv.Perm (Fin n)) :
+theorem slater_amplitude_closed {n : ℕ} (G H : Fin n → GaussianOrbital) (σ : Equiv.Perm (Fin n)) :
     SlaterDeterminant.amplitude ℝ ((orbital ∘ G) ∘ σ) (orbital ∘ H) =
       σ.sign • (Matrix.of fun i j => ∏ d, closedOverlap1D (G i).exponent (H j).exponent
         ((G i).position d) ((H j).position d) ((G i).angular d) ((H j).angular d)).det := by
@@ -511,7 +511,7 @@ theorem slater_amplitude_closed {n : ℕ} (G H : Fin n → ModelAssumptions) (σ
 end
 
 /-- A unit-exponent s primitive at the origin is admissible. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨⟨1, one_pos, 0, fun _ => 0⟩⟩
+theorem gaussianOrbital_nonempty : Nonempty GaussianOrbital := ⟨⟨1, one_pos, 0, fun _ => 0⟩⟩
 
 noncomputable section
 

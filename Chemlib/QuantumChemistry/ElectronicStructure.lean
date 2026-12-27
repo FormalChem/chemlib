@@ -17,7 +17,7 @@ public import Chemlib.QuantumChemistry.PerturbationSeries
 
 A real spin-orbital basis with an occupied/virtual partition.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Finite real spin-orbital basis with `n` occupied and `m`
   virtual orbitals; one- and two-electron integrals define a symmetric bilinear
@@ -38,6 +38,7 @@ A real spin-orbital basis with an occupied/virtual partition.
 @[expose] public section
 
 namespace Chemlib.QuantumChemistry.ElectronicStructure
+section
 
 open BrillouinTheorem SlaterDeterminant GaussianIntegrals
 open scoped Topology
@@ -71,8 +72,8 @@ def rotationCoupling := coupling S.H
 /-- First-order stationarity of the reference energy under occupied–virtual orbital rotations. -/
 def Stationary : Prop := ∀ a r, HasDerivAt (energy S.H a r) 0 0
 
-/-- Construct `BrillouinTheorem.ModelAssumptions` from a stationary finite-basis system. -/
-def toBrillouin (h : Stationary S) : BrillouinTheorem.ModelAssumptions n m :=
+/-- Construct `BrillouinTheorem.HartreeFockSystem` from a stationary finite-basis system. -/
+def toBrillouin (h : Stationary S) : BrillouinTheorem.HartreeFockSystem n m :=
   ⟨S.H, S.symmetric, S.hCore, S.eri, S.rule, S.hermitian, h⟩
 
 theorem stationary_iff_zero_block :
@@ -130,7 +131,7 @@ The residual interaction is given in the same coordinates. -/
 def orbitalSeries (a : Fin n) (ε : Orb n m → ℝ)
     (gap : ∀ r, ε (.inl a) < ε (.inr r)) (d : ℝ) (v : Fin m → ℂ)
     (W : Matrix (Fin m) (Fin m) ℂ) (hw : W.IsHermitian) :
-    PerturbationSeries.ModelAssumptions m :=
+    PerturbationSeries.PerturbationModel m :=
   ⟨ε (.inl a), fun r => ε (.inr r), fun r => (gap r).ne', d, v, W, hw⟩
 
 theorem canonical_corrections (a : Fin n) (ε : Orb n m → ℝ)
@@ -152,7 +153,7 @@ theorem canonical_corrections (a : Fin n) (ε : Orb n m → ℝ)
   intro i j
   rw [hc]
   cases i <;> cases j <;>
-    simp [P, idx, orbitalSeries, PerturbationSeries.ModelAssumptions.unperturbedMatrix,
+    simp [P, idx, orbitalSeries, PerturbationSeries.PerturbationModel.unperturbedMatrix,
       Matrix.diagonal_apply, apply_ite]
   split <;> grind
 
@@ -166,13 +167,13 @@ theorem twoOrbital :
   exact ⟨A, M.stationary, he, hg, (stationary_iff_zero_block A).mp M.stationary, hgap 0 0⟩
 
 end
-end Chemlib.QuantumChemistry.ElectronicStructure
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.ElectronicStructure
+section
 
 open BrillouinTheorem
 
@@ -196,9 +197,9 @@ def referenceQuantity : Quantity Energy := ⟨referenceEnergy S⟩
   change toUnits u (0 : Quantity Energy) = 0
   chemlib_units
 
-end Chemlib.QuantumChemistry.ElectronicStructure
+end
 
-namespace Chemlib.QuantumChemistry.ElectronicStructure
+section
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -231,6 +232,7 @@ theorem reducedReference_lower {n m : ℕ} (S : FiniteBasisSystem n m)
   rw [hs]
   exact div_le_div_of_nonneg_right (rayleigh_lower_bound q x hx) (mul_pos k.kB_pos t.T_pos).le
 
+end
 end Chemlib.QuantumChemistry.ElectronicStructure
 
 noncomputable section

@@ -14,7 +14,7 @@ public import Chemlib.QuantumChemistry.Operators.Unbounded
 /-!
 # Lower-bounded quantum Hamiltonians
 
-## Physical scope
+## Physical Scope
 
 Symmetry on a dense domain suffices for the variational bound. The bound need not
 be attained. Frequencies are signed, with positive values for upward transitions.
@@ -42,6 +42,7 @@ class QuantumHamiltonianSystem (Q : Type*) (H : outParam Type*) [NormedAddCommGr
     energyLowerBound q * ‖x.val‖ ^ 2 ≤ (⟪(op q).op x, x.val⟫_ℂ).re
 
 namespace QuantumHamiltonianSystem
+section
 
 variable {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
@@ -150,7 +151,7 @@ theorem lowerBound_iff_inner_right (b : ℝ) :
     b * ‖x.val‖ ^ 2 ≤ (⟪x.val, (op q).op x⟫_ℂ).re := by
   rw [(op q).symmetric x x]
 
-end QuantumHamiltonianSystem
+end
 
 open QuantumHamiltonianSystem
 
@@ -158,17 +159,17 @@ variable {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
   [QuantumHamiltonianSystem Q H] (q : Q) (x : (op q).domain)
 
 /-- The form bound specialized to a normalized state. -/
-theorem unitBound (hx : ‖x.val‖ = 1) :
+theorem _root_.Chemlib.QuantumChemistry.Operators.unitBound (hx : ‖x.val‖ = 1) :
     energyLowerBound q ≤ (⟪x.val, (op q).op x⟫_ℂ).re := by
   simpa only [hx, one_pow, mul_one] using
     (lowerBound_iff_inner_right q x _).mp (lowerBound q x)
 
 /-- A nonzero trial state gives an upper bound on the infimum of the normalized form. -/
-theorem infimum_le_trial (hx : x.val ≠ 0) :
+theorem _root_.Chemlib.QuantumChemistry.Operators.infimum_le_trial (hx : x.val ≠ 0) :
     groundEnergyInf (op q).toPMap ≤ rayleigh q x :=
   (op q).rayleigh_lower_bound (unitBound q) x hx
 
-namespace QuantumHamiltonianSystem
+section
 
 /-- The variational ground energy, meaningful when the sector admits a unit state. -/
 def sectorEnergy : Quantity Energy := ⟨groundEnergyInf (op q).toPMap⟩
@@ -240,6 +241,7 @@ theorem toUnits_ionization_gap_of_trials (s : UnitScale)
 
 end Sectors
 
+end
 end QuantumHamiltonianSystem
 
 /-- Spectroscopic threshold of the ionization gap, signed for exothermic removal. -/

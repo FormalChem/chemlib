@@ -34,7 +34,7 @@ global lattice criterion is `lineIntensity_nat_max_of_local_peak`, which upgrade
 discrete local maximum over `ℕ`, endpoints and ties included, to the maximum over all `J`.
 The model excludes centrifugal distortion, asymmetric tops and internal rotation.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsRigidRotorMultiplet` supplies `B_pos`, `relations`, `ladder`, and
   `hamiltonian_eq`.
@@ -52,6 +52,7 @@ The model excludes centrifugal distortion, asymmetric tops and internal rotation
 -/
 @[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+section
 
 noncomputable section
 
@@ -562,9 +563,9 @@ theorem rotorBohr_pos (h : PlanckConstant) (J : ℕ) (B : Quantity Energy)
   rw [gap, lineEnergy_value]
   exact div_pos (mul_pos (linePosition_pos one_pos (Nat.cast_nonneg J)) hB) h.h_pos
 
-end Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -595,4 +596,5 @@ def RotorBand.levels (m : (RotorBand n)) : Fin (n + 1) → ℝ :=
 
 end
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum

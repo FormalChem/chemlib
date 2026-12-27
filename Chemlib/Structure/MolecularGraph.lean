@@ -15,9 +15,9 @@ public import Mathlib.Data.ZMod.Basic
 
 /-! # Molecular graphs
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; a finite simple graph `G` with decidable
+- **Premise structure**: No `physical_scope` structure; a finite simple graph `G` with decidable
   adjacency and a finite edge set supplies the skeleton, an integer bond-order excess supplies the
   π content, and the parity statements use a labelling `V → ZMod 2`.
 - **Physical idealizations**: One edge stands for one bonded pair of the σ skeleton, the hydrogen

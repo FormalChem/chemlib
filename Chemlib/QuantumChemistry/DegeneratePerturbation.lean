@@ -14,7 +14,7 @@ public import Chemlib.QuantumChemistry.PerturbationSeries
 /-!
 # Degenerate Rayleigh–Schrödinger perturbation theory
 
-## Physical scope
+## Physical Scope
 
 For a real coupling parameter on a finite-dimensional complex inner-product
 space: given a symmetric unperturbed operator `H` and a supplied eigenbranch
@@ -33,6 +33,7 @@ Reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
 @[expose] public section
 
 namespace Chemlib.QuantumChemistry.DegeneratePerturbation
+section
 
 open Filter Module.End
 open scoped Topology InnerProductSpace BigOperators ComplexConjugate
@@ -355,7 +356,7 @@ nondegenerate model. -/
 def splitModel {n : ℕ} {D : Submodule ℂ X} (x : D) (b : OrthonormalBasis (Fin n) ℂ Dᗮ)
     (base : ℝ) (level : Fin n → ℝ) (gap : ∀ i, level i ≠ base)
     (V : X →L[ℂ] X) (hV : V.toLinearMap.IsSymmetric) :
-    Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n where
+    Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel n where
   base := base
   level := level
   simple := gap
@@ -436,13 +437,13 @@ theorem two_orbital_splitting (base delta t : ℝ) :
         Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.one_apply] <;> ring
 
 end
-end Chemlib.QuantumChemistry.DegeneratePerturbation
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.DegeneratePerturbation
+section
 
 open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
 
@@ -463,6 +464,7 @@ variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Complet
   rw [transitionEnergy_of_eigen q x y hx hy ha hb]
   exact branchGap b d t
 
+end
 end Chemlib.QuantumChemistry.DegeneratePerturbation
 
 noncomputable section

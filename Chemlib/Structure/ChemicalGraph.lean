@@ -19,7 +19,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 /-! # Element labels and bond orders in molecular graphs
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure** Each vertex represents one atom with an element and formal charge.
   Positive integer bond orders are supported exactly on the edges of a simple graph.

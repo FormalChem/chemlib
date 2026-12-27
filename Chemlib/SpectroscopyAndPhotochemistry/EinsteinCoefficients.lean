@@ -20,7 +20,7 @@ Line broadening and coherence are outside the model.
 Reference: A. Einstein, Zur Quantentheorie der Strahlung, Physikalische
 Zeitschrift 18 (1917), 121-128.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Inherited `h` (`J·s`, `h_pos : 0 < h`) and `kB` (`J·K⁻¹`,
   `kB_pos : 0 < kB`); transition frequency `nu` (`s⁻¹`, `nu_pos : 0 < nu`), speed of light `c`
@@ -47,11 +47,12 @@ Zeitschrift 18 (1917), 121-128.
   positive temperatures or at all positive temperatures. The single-temperature criterion
   `noStim_match_iff` allows any real `C`. If all three coefficients vanish, rate balance is
   automatic and places no restriction on the density.
-- **Prerequisite structure**: `ModelAssumptions` (8 local fields;
+- **Prerequisite structure**: `EinsteinCoefficientSystem` (8 local fields;
   `extends PlanckConstant, BoltzmannConstant`).
 -/
 @[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+section
 
 open Chemlib.StatisticalMechanics
 open Chemlib.Foundations.Premises
@@ -60,7 +61,7 @@ open Chemlib.StatisticalMechanics.BoltzmannGibbs (boltz boltz_pos boltz_ratio)
 noncomputable section
 
 /-- Physical constants, transition frequency, and statistical weights of the two levels. -/
-structure ModelAssumptions extends PlanckConstant, BoltzmannConstant where
+structure EinsteinCoefficientSystem extends PlanckConstant, BoltzmannConstant where
   /-- Transition frequency. -/
   nu : ℝ
   /-- Speed of light. -/
@@ -79,12 +80,12 @@ structure ModelAssumptions extends PlanckConstant, BoltzmannConstant where
   g2_pos : 0 < g2
 
 /-- An explicit choice of constants realizes the two-level radiation model. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem einsteinCoefficientSystem_nonempty : Nonempty EinsteinCoefficientSystem :=
   ⟨{ h := 1, nu := 1, kB := 1, c := 1, g1 := 1, g2 := 1
      h_pos := one_pos, nu_pos := one_pos, kB_pos := one_pos
      c_pos := one_pos, g1_pos := one_pos, g2_pos := one_pos }⟩
 
-variable (m : ModelAssumptions)
+variable (m : EinsteinCoefficientSystem)
 
 /-- Dimensionless photon energy at temperature T. -/
 def thermalExponent (T : ℝ) : ℝ := m.h * m.nu / (m.kB * T)
@@ -320,7 +321,7 @@ theorem noStim_cannot_match_all_temperatures {C : ℝ} (hC : 0 < C) :
 
 /-- For populations in thermal equilibrium, agreement with Planck at every positive
 temperature is equivalent to the weighted Einstein relations. -/
-theorem modelAssumptions_bridge (lower upper density : ℝ → ℝ) (hB : 0 < B12)
+theorem einsteinCoefficientSystem_bridge (lower upper density : ℝ → ℝ) (hB : 0 < B12)
     (eqm : ∀ T : ℝ, 0 < T → Equilibrium m T (lower T) (upper T) A21 B12 B21 (density T)) :
     (∀ T : ℝ, 0 < T → density T = planckDensity m T) ↔
       m.g1 * B12 = m.g2 * B21 ∧ A21 / B21 = planckPrefactor m := by
@@ -338,9 +339,9 @@ end
 
 /-- Explicit populations and coefficients realize equilibrium at unit temperature. -/
 theorem planckEquilibrium_witness :
-    ∃ m : ModelAssumptions, Equilibrium m 1 (m.g1 * Real.exp (thermalExponent m 1)) m.g2
+    ∃ m : EinsteinCoefficientSystem, Equilibrium m 1 (m.g1 * Real.exp (thermalExponent m 1)) m.g2
       (planckPrefactor m * m.g1) m.g2 m.g1 (planckDensity m 1) := by
-  obtain ⟨m⟩ := modelAssumptions_nonempty
+  obtain ⟨m⟩ := einsteinCoefficientSystem_nonempty
   refine ⟨m, mul_pos m.g1_pos (Real.exp_pos _), ?_, ?_⟩
   · rw [Real.exp_neg, div_mul_eq_div_div, div_eq_mul_inv (m.g2 / m.g1)]
   · have hd := (sub_pos.mpr (thermalExponential_gt_one m zero_lt_one)).ne'
@@ -375,9 +376,9 @@ def transitionQuantum (p : PlanckConstant) (ν : Quantity Frequency) :
 
 end
 
-end Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -418,4 +419,5 @@ theorem fineStructure_quantum (p : PlanckConstant) (m : TermSymbols.FineStructur
   rw [transitionQuantum_value, ← TermSymbols.FineStructurePair.interval m]
   exact mul_div_cancel₀ _ p.h_pos.ne'
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients

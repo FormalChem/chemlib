@@ -25,7 +25,7 @@ wavefunction is then the column (1,w). The two block rows of the eigenvalue
 equation give a fixed point problem with an analytic local solution.
 Reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Unperturbed reference energy `base`, complementary eigenvalues
   `level i`, and Hermitian perturbation blocks `diagonal`, `coupling i`, and `block i j` all carry
@@ -51,12 +51,12 @@ Reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
 - **Failure modes**: Degeneracy precludes division by the affected gap. The simple-level
   argument then gives no guarantee of the branch or its coefficients. An excited reference
   need not have a nonpositive quadratic shift.
-  For any `M : ModelAssumptions n`, the algebraic identities `unperturbed`,
+  For any `M : PerturbationModel n`, the algebraic identities `unperturbed`,
   `perturbation_hermitian`, `unperturbed_hermitian`, and `matrix_eigenpair_iff` hold for all
   complex `t` without small-`t` restrictions (their proofs do not invoke `M.simple`, though
-  `ModelAssumptions` bundles `simple` as a field), and `first_order` and `second_order` still hold
+  `PerturbationModel` bundles `simple` as a field), and `first_order` and `second_order` still hold
   for non-ground simple levels without `hg`.
-- **Prerequisite structure**: `ModelAssumptions` (7 local fields; no parent).
+- **Prerequisite structure**: `PerturbationModel` (7 local fields; no parent).
 -/
 @[expose] public section
 namespace Chemlib.QuantumChemistry.PerturbationSeries
@@ -67,7 +67,7 @@ open scoped Topology BigOperators
 
 /-- Spectral coordinates of the unperturbed Hamiltonian and the four blocks
 of the Hermitian perturbation. The row coupling is the adjoint of the column. -/
-structure ModelAssumptions (n : ℕ) where
+structure PerturbationModel (n : ℕ) where
   /-- Unperturbed reference energy. -/
   base : ℝ
   /-- Unperturbed energies outside the reference state. -/
@@ -83,13 +83,13 @@ structure ModelAssumptions (n : ℕ) where
   /-- The complementary block is Hermitian. -/
   hermitian : block.IsHermitian
 
-variable {n : ℕ} (M : ModelAssumptions n)
+variable {n : ℕ} (M : PerturbationModel n)
 
 /-- A diagonal reference model exists for any number of complementary levels. -/
-theorem model_nonempty (n : ℕ) : Nonempty (ModelAssumptions n) :=
+theorem model_nonempty (n : ℕ) : Nonempty (PerturbationModel n) :=
   ⟨⟨0, fun _ => 1, fun _ => one_ne_zero, 0, 0, 0, Matrix.isHermitian_zero⟩⟩
 
-namespace ModelAssumptions
+namespace PerturbationModel
 
 /-- Reference row of the perturbation applied to (1,w). -/
 def row (w : Fin n → ℂ) : ℂ := M.diagonal + ∑ i, star (M.coupling i) * w i
@@ -435,7 +435,7 @@ variable {e : ℂ → ℂ} {w : ℂ → Fin n → ℂ}
   (h : ∀ᶠ t in 𝓝 0, M.Eigenpair t (e t) (w t))
 
 /-- The empty complementary spectrum gives a single affine level for every parameter. -/
-theorem empty_complement_eigenpair (A : ModelAssumptions 0) (t : ℂ) :
+theorem empty_complement_eigenpair (A : PerturbationModel 0) (t : ℂ) :
     A.Eigenpair t (A.base + t * A.diagonal) 0 := by simp [Eigenpair, row]
 
 include h h0 in
@@ -564,16 +564,16 @@ theorem ground_second_order (hg : ∀ i, M.base < M.level i) :
   exact_mod_cast (show (-(∑ i, normSq (M.coupling i) / (M.level i - M.base)) : ℝ) ≤ 0
     from M.ground_quadratic_nonpositive hg)
 
-end ModelAssumptions
+end PerturbationModel
 
 /-- For levels 0 and 1 with unit off-diagonal coupling, the normalized analytic
 ground-state branch has quadratic energy coefficient −1. -/
 theorem nontrivial_secondOrder_witness :
-    ∃ (M : ModelAssumptions 1) (e : ℂ → ℂ) (w : ℂ → Fin 1 → ℂ),
+    ∃ (M : PerturbationModel 1) (e : ℂ → ℂ) (w : ℂ → Fin 1 → ℂ),
       M.base = 0 ∧ M.level 0 = 1 ∧ M.coupling 0 = 1 ∧ M.diagonal = 0 ∧ M.block = 0 ∧
       AnalyticAt ℂ e 0 ∧ AnalyticAt ℂ w 0 ∧ e 0 = 0 ∧ w 0 = 0 ∧
       (∀ᶠ t in 𝓝 0, M.Eigenpair t (e t) (w t)) ∧ iteratedDeriv 2 e 0 / 2 = -1 := by
-  let M : ModelAssumptions 1 :=
+  let M : PerturbationModel 1 :=
     ⟨0, fun _ => 1, fun _ => one_ne_zero, 0, fun _ => 1, 0, Matrix.isHermitian_zero⟩
   obtain ⟨e, w, he, hw, he₀, hw₀, h⟩ := M.analytic_eigenpair
   refine ⟨M, e, w, rfl, rfl, rfl, rfl, rfl, he, hw, he₀, hw₀, h, ?_⟩
@@ -605,13 +605,13 @@ theorem projection_complement {V : Type*} [AddCommGroup V] [Module ℂ V]
 end
 
 /-- One complementary level suffices to realize the model. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) := model_nonempty 1
+theorem perturbationModel_nonempty : Nonempty (PerturbationModel 1) := model_nonempty 1
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
-variable {n : ℕ} (M : ModelAssumptions n) (i : Fin n)
+variable {n : ℕ} (M : PerturbationModel n) (i : Fin n)
 
 /-- Energy denominator measured from the unperturbed reference. -/
 def excitation : Quantity Energy := ⟨M.level i - M.base⟩

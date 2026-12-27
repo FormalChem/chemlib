@@ -18,6 +18,7 @@ noncomputable section
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace
 open QuantumHamiltonianSystem
@@ -187,11 +188,11 @@ theorem upwardFrequency (p : PlanckConstant) (u : UnitScale) (h : rayleigh q x <
   change 0 < (bohrFrequency q x y p).value / dimScale u Frequency
   chemlib_pos
 
-end Chemlib.QuantumChemistry.Operators
+end
 
 noncomputable section
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
 open QuantumHamiltonianSystem Matrix
 open scoped InnerProductSpace
@@ -299,6 +300,7 @@ theorem gap_orthogonal {a b : ℝ} (ha : (op q).op x = (a : ℂ) • x.val)
 
 end QuantumHamiltonianSystem
 
+end
 end Chemlib.QuantumChemistry.Operators
 
 end
