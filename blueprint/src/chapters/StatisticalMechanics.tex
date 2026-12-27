@@ -2,18 +2,18 @@
 \chapter{StatisticalMechanics}
 
 \section{Unified discrete and countable canonical ensembles}
-\label{Chemlib.StatisticalMechanics.EnsembleCore}
-\lean{Chemlib.StatisticalMechanics.EnsembleCore}
+\label{Chemlib.StatisticalMechanics.Ensemble}
+\lean{Chemlib.StatisticalMechanics.Ensemble}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalInterface,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.Thermodynamics.ChemicalPotential}
-\proves{Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.tsum_prob_eq_one}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalInterface,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.Thermodynamics.ChemicalPotential}
+\proves{Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.tsum_prob_eq_one}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3; McQuarrie, Statistical Mechanics (1976).\par
 
 \section{Canonical ensemble identities and heat capacity units}
 \label{Chemlib.StatisticalMechanics.CanonicalSystem}
 \lean{Chemlib.StatisticalMechanics.CanonicalSystem}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalInterface,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.StatisticalMechanics.FinsetEnsemble,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalInterface,Chemlib.StatisticalMechanics.Ensemble,Chemlib.StatisticalMechanics.FinsetEnsemble,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
 \proves{Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical.partitionZ_eq}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.StatisticalMechanics.CanonicalInterface}
 \lean{Chemlib.StatisticalMechanics.CanonicalInterface}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics}
 \proves{Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacity_nonneg}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.StatisticalMechanics.ThermodynamicLimit}
 \lean{Chemlib.StatisticalMechanics.ThermodynamicLimit}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.EnsembleEquivalence,Chemlib.StatisticalMechanics.TwoLevelSystem}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.EnsembleEquivalence,Chemlib.StatisticalMechanics.TwoLevelSystem}
 \proves{Chemlib.StatisticalMechanics.ThermodynamicLimit.StableSequence.tendsto_density}
 \noindent\textit{Primary literature:} Ruelle, Statistical Mechanics, Rigorous Results. Mathlib.Analysis.Subadditive.\par
 
@@ -50,10 +50,10 @@
 \noindent\textit{Primary literature:} Ruelle, Statistical Mechanics: Rigorous Results, Ch. 2.\par
 
 \section{Dimensional Curie point and reduced mean-field coupling}
-\label{Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity}
-\lean{Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity}
+\label{Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units}
+\lean{Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units}
 \leanok
-\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.IsingGibbsCoexistence,Chemlib.StatisticalMechanics.MeanFieldMagnetization,Chemlib.Thermodynamics.PhaseClass}
+\uses{Chemlib.Foundations.QuantityBridge,Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.IsingGibbsCoexistence,Chemlib.StatisticalMechanics.MeanFieldMagnetization,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.StatisticalMechanics.MeanFieldMagnetization.reducedCoupling_eq_temperatureRatio}
 \noindent\textit{Primary literature:} R. K. Pathria and P. D. Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis}
 \lean{Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis}
 \leanok
-\uses{Chemlib.Bridges.PhaseCanonicalBridge,Chemlib.Foundations.QuantityBridge,Chemlib.StatisticalMechanics.BoseEinsteinCondensation,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech,Chemlib.StatisticalMechanics.EnsembleBridge,Chemlib.StatisticalMechanics.EnsembleEquivalence,Chemlib.StatisticalMechanics.FokkerPlanck,Chemlib.StatisticalMechanics.FreeEnergyPerturbation,Chemlib.StatisticalMechanics.IsingPeierlsContours,Chemlib.StatisticalMechanics.IsingPeierlsGrid,Chemlib.StatisticalMechanics.IsingPhaseTransition,Chemlib.StatisticalMechanics.LatticeThermodynamicLimit,Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity,Chemlib.StatisticalMechanics.TransferMatrix,Chemlib.StatisticalMechanics.TwoLevelSystem,Chemlib.Thermodynamics.FluidPhases,Chemlib.Thermodynamics.PhaseClass}
+\uses{Chemlib.Bridges.PhaseCanonicalBridge,Chemlib.Foundations.QuantityBridge,Chemlib.StatisticalMechanics.BoseEinsteinCondensation,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech,Chemlib.StatisticalMechanics.EnsembleBridge,Chemlib.StatisticalMechanics.EnsembleEquivalence,Chemlib.StatisticalMechanics.FokkerPlanck,Chemlib.StatisticalMechanics.FreeEnergyPerturbation,Chemlib.StatisticalMechanics.IsingPeierlsContours,Chemlib.StatisticalMechanics.IsingPeierlsGrid,Chemlib.StatisticalMechanics.IsingPhaseTransition,Chemlib.StatisticalMechanics.LatticeThermodynamicLimit,Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units,Chemlib.StatisticalMechanics.TransferMatrix,Chemlib.StatisticalMechanics.TwoLevelSystem,Chemlib.Thermodynamics.FluidPhases,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.StatisticalMechanics.PhaseAndEnsembleSynthesis.conditionedResponse}
 \noindent\textit{Primary literature:} McQuarrie, Statistical Mechanics. Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.\par
 
@@ -109,7 +109,7 @@
 \label{Chemlib.StatisticalMechanics.BoltzmannGibbs}
 \lean{Chemlib.StatisticalMechanics.BoltzmannGibbs}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalInterface}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalInterface}
 \proves{Chemlib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality}
 \noindent\textit{Primary literature:} McQuarrie, Statistical Mechanics (1976), Ch. 3; Pathria and Beale, Statistical Mechanics, 3rd ed. (2011).\par
 
@@ -125,7 +125,7 @@
 \label{Chemlib.StatisticalMechanics.Equipartition}
 \lean{Chemlib.StatisticalMechanics.Equipartition}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalInterface}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalInterface}
 \proves{Chemlib.StatisticalMechanics.Equipartition.equipartition_per_degree}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3; McQuarrie, Statistical Mechanics (1976).\par
 
@@ -149,7 +149,7 @@
 \label{Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
 \lean{Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalInterface}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalInterface}
 \proves{Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.\par
 
@@ -165,7 +165,7 @@
 \label{Chemlib.StatisticalMechanics.BrownianLangevin}
 \lean{Chemlib.StatisticalMechanics.BrownianLangevin}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.Equipartition,Chemlib.StatisticalMechanics.RandomWalkDiffusion}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.Equipartition,Chemlib.StatisticalMechanics.RandomWalkDiffusion}
 \proves{Chemlib.StatisticalMechanics.BrownianLangevin.stokes_einstein}
 \noindent\textit{Primary literature:} A. Einstein, Annalen der Physik 322 (1905), 549-560; P. Langevin, C. R. Acad. Sci. 146 (1908), 530-533\par
 
@@ -173,7 +173,7 @@
 \label{Chemlib.StatisticalMechanics.IsingChain}
 \lean{Chemlib.StatisticalMechanics.IsingChain}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
 \proves{Chemlib.StatisticalMechanics.IsingChain.free_energy_limit}
 \noindent\textit{Primary literature:} Ising, Z. Phys. 31 (1925), 253-258; Pathria and Beale, Statistical Mechanics, 3rd ed. (2011).\par
 
@@ -181,7 +181,7 @@
 \label{Chemlib.StatisticalMechanics.EinsteinSolid}
 \lean{Chemlib.StatisticalMechanics.EinsteinSolid}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.DulongPetit,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.DulongPetit,Chemlib.Meta.Basic,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
 \proves{Chemlib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3\par
 
@@ -197,7 +197,7 @@
 \label{Chemlib.StatisticalMechanics.EnsembleEquivalence}
 \lean{Chemlib.StatisticalMechanics.EnsembleEquivalence}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.FinsetEnsemble,Chemlib.StatisticalMechanics.FreeEnergyPerturbation}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.FinsetEnsemble,Chemlib.StatisticalMechanics.FreeEnergyPerturbation}
 \proves{Chemlib.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence}
 \noindent\textit{Primary literature:} Hill, Statistical Mechanics, Ch. 2\par
 
@@ -205,7 +205,7 @@
 \label{Chemlib.StatisticalMechanics.FreeEnergyPerturbation}
 \lean{Chemlib.StatisticalMechanics.FreeEnergyPerturbation}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.FinsetEnsemble}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.FinsetEnsemble}
 \proves{Chemlib.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration}
 \noindent\textit{Primary literature:} Zwanzig, High-Temperature Equation of State by a Perturbation Method I, Journal of Chemical Physics 22 (1954), 1420-1426\par
 
@@ -213,7 +213,7 @@
 \label{Chemlib.StatisticalMechanics.TwoLevelSystem}
 \lean{Chemlib.StatisticalMechanics.TwoLevelSystem}
 \leanok
-\uses{Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
+\uses{Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
 \proves{Chemlib.StatisticalMechanics.TwoLevelSystem.schottky_anomaly}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3\par
 
@@ -269,7 +269,7 @@
 \label{Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
 \lean{Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.SimpSets,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs}
 \proves{Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.singleModeHeatCapacity_eq_sinh}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); McQuarrie, Statistical Mechanics (1976).\par
 
@@ -277,7 +277,7 @@
 \label{Chemlib.StatisticalMechanics.EnsembleBridge}
 \lean{Chemlib.StatisticalMechanics.EnsembleBridge}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.ChemicalPotential}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.Ensemble,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble,Chemlib.Thermodynamics.ChemicalEquilibrium,Chemlib.Thermodynamics.ChemicalPotential}
 \proves{Chemlib.StatisticalMechanics.EnsembleBridge.equilibriumConstant_eq_partition_ratio}
 \noindent\textit{Primary literature:} D. A. McQuarrie, Statistical Mechanics (University Science Books, 2000)\par
 
@@ -285,6 +285,6 @@
 \label{Chemlib.StatisticalMechanics.FinsetEnsemble}
 \lean{Chemlib.StatisticalMechanics.FinsetEnsemble}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
+\uses{Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.MicrocanonicalEnsemble}
 \proves{Chemlib.StatisticalMechanics.FinsetEnsemble.gibbs_bogoliubov}
 \noindent\textit{Primary literature:} R. W. Zwanzig, J. Chem. Phys. 22 (1954), 1420–1426; Pathria \& Beale, Statistical Mechanics (3rd ed., 2011), Ch. 3\par

@@ -5,7 +5,7 @@
 \label{Chemlib.ChemicalEngineering.DimensionalTransport}
 \lean{Chemlib.ChemicalEngineering.DimensionalTransport}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.Basic,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
 \proves{Chemlib.ChemicalEngineering.DimensionalTransport.fickFlux_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
 \lean{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.Basic}
 \proves{Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean}
 \noindent\textit{Primary literature:} Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Ch. 11.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.ChemicalEngineering.EquilibriumConversion}
 \lean{Chemlib.ChemicalEngineering.EquilibriumConversion}
 \leanok
-\uses{Chemlib.ChemicalEngineering.Reactors,Chemlib.Foundations.Premises,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.LegendreStability}
+\uses{Chemlib.ChemicalEngineering.Reactors,Chemlib.Foundations.Premises,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.Basic,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.LegendreStability}
 \proves{Chemlib.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.ChemicalEngineering.HagenPoiseuille}
 \lean{Chemlib.ChemicalEngineering.HagenPoiseuille}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.Meta.SimpSets}
 \proves{Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille}
 \noindent\textit{Primary literature:} G. Hagen (1839); J. L. M. Poiseuille (1840); Bird, Stewart, and Lightfoot, Transport Phenomena, 2nd ed. (2002), Ch. 2\par
 
@@ -85,7 +85,7 @@
 \label{Chemlib.ChemicalEngineering.ConversionSelectivity}
 \lean{Chemlib.ChemicalEngineering.ConversionSelectivity}
 \leanok
-\uses{Chemlib.ChemicalEngineering.ConsecutiveReactions,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Stoichiometry,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.StoichTactics}
+\uses{Chemlib.ChemicalEngineering.ConsecutiveReactions,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Stoichiometry,Chemlib.Meta.Basic,Chemlib.Meta.StoichTactics}
 \proves{Chemlib.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity}
 \noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8\par
 

@@ -2204,9 +2204,9 @@
       "line": 323,
       "name": "VibrationalModeSystem",
       "nfields": 5,
-      "witness_display": "vibrationalModeSystem_nonempty",
-      "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrationalModeSystem_nonempty",
-      "witness_line": 793
+      "witness_display": "diatomic_vibrational_witness",
+      "witness_fqn": "Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.diatomic_vibrational_witness",
+      "witness_line": 432
     },
     {
       "domain": "StatisticalMechanics",

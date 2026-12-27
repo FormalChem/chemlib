@@ -163,6 +163,12 @@ def v033_gate_checks():
     # Each fixture is isolated and must be rejected by the v0.33 hard gate.
     rejects("G2 ModelAssumptions", architecture.check_v033_gates,
             {"Chemlib.Test.Model": "module\nstructure ModelAssumptions where\n  x : Nat\n"})
+    for path in ("ChemlibTest/Fault.lean", "Examples/Fault.lean", "Chemlib/Docs/README.md"):
+        rejects("G2 ModelAssumptions", architecture.check_v033_gates,
+                {path: "A ModelAssumptions token\n"})
+    for problem in ("staleAdjudications", "unclassified"):
+        rejects("G10 preserved architecture checks", architecture.check_v033_gates,
+                {}, {"problems": {problem: ["fixture"]}})
     rejects("G4 forbidden *Core", architecture.check_v033_gates,
             {"Chemlib.Test.BadCore": "module\ndef x := 1\n"})
     rejects("G5 forbidden *Quantity", architecture.check_v033_gates,

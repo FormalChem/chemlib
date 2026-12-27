@@ -52,17 +52,24 @@ def load_data():
     for ident in sorted(fentries):
         f, a = fentries[ident], aentries.get(ident, {})
         s = sentries.get(ident, {})
-        module = a.get("import_module") or (f.get("verified_declarations") or [{}])[0].get("module")
+        verified = f.get("verified_declarations") or [{}]
+        # The formalization ledger is the authoritative source of current module
+        # and declaration names. The AI index can lag namespace consolidations.
+        module = verified[0].get("module") or a.get("import_module")
         if not module:
             continue
         rel = f.get("path", "Chemlib/" + module.removeprefix("Chemlib.").replace(".", "/") + ".lean")
+        verdict = a.get("verdict")
+        if verdict is None and f.get("status") == "proved":
+            verdict = "verified_faithful"
         rows.append({
             "id": ident, "title": f.get("title", ident), "domain": f.get("domain", "Foundations"),
             "path": rel, "module": module, "status": f.get("status", "proved"),
             "depth": s["derivation_depth"],
-            "verdict": a.get("verdict", "unknown"), "theorem": s["primary_theorem"],
+            "verdict": verdict or "unknown", "theorem": s["primary_theorem"],
             "reference": s["reference"], "premises": a.get("premise_structures", []),
-            "declarations": a.get("declarations", []), "caveats": a.get("caveats", []),
+            "declarations": [d for entry in verified for d in entry.get("declarations", [])],
+            "caveats": a.get("caveats", []),
         })
     sources = {}
     for path in sorted((ROOT / "Chemlib").rglob("*.lean")):

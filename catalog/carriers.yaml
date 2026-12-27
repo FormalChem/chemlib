@@ -148,8 +148,8 @@ Chemlib.Foundations.LinearTransportLaw:
     carrier: Chemlib.Dynamics.NeumannPoincare.IntervalDiffusion
     role: data
     reason: Model inputs include D, length
-  Chemlib.Electrochemistry.NernstEquation.instLinearTransportLawModelAssumptions:
-    carrier: Chemlib.Electrochemistry.NernstEquation.ModelAssumptions
+  Chemlib.Electrochemistry.NernstEquation.instLinearTransportLawNernstEquationData:
+    carrier: Chemlib.Electrochemistry.NernstEquation.NernstEquationData
     role: data
     reason: Model inputs include toThermalState, toFaradayConstant, E0, n, Q
   Chemlib.EnvironmentalAndGeochemistry.Units.instLinearTransportLawAquiferColumn:
@@ -204,8 +204,8 @@ Chemlib.Foundations.LinearTransportLaw:
     carrier: Chemlib.PolymerAndSoftMatter.GaussianChainSpring.IsothermalChain
     role: data
     reason: Chain and bath jointly determine stiffness
-  Chemlib.PolymerAndSoftMatter.StokesEinstein.instLinearTransportLawModelAssumptions:
-    carrier: Chemlib.PolymerAndSoftMatter.StokesEinstein.ModelAssumptions
+  Chemlib.PolymerAndSoftMatter.StokesEinstein.instLinearTransportLawStokesEinsteinModel:
+    carrier: Chemlib.PolymerAndSoftMatter.StokesEinstein.StokesEinsteinModel
     role: data
     reason: Model inputs include toPositiveTemperature, k, eta, a, kappa
   Chemlib.PolymerAndSoftMatter.WettingCapillarity.instLinearTransportLawContactLine:
@@ -242,7 +242,7 @@ Chemlib.Foundations.StoichiometricSystem:
     role: wrapper
     reason: Forwards an existing network or selects a fixed matrix
   Chemlib.Kinetics.Autocatalysis.batchStoichiometry:
-    carrier: Chemlib.Kinetics.Autocatalysis.ModelAssumptions
+    carrier: Chemlib.Kinetics.Autocatalysis.AutocatalysisModel
     role: data
     reason: Model inputs include rate, total, gain, loss
   Chemlib.Kinetics.ReactionNetwork.networkStoichiometry:
@@ -250,7 +250,7 @@ Chemlib.Foundations.StoichiometricSystem:
     role: data
     reason: Model inputs include complexVec, source, target
   Chemlib.Kinetics.ReversibleFirstOrder.pairStoichiometry:
-    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ReversibleFirstOrderModel
     role: data
     reason: Model inputs include kf, kr
   Chemlib.Kinetics.signedStoichiometry:
@@ -388,7 +388,7 @@ Chemlib.Kinetics.ReactionNetworkSystem:
     role: data
     reason: Model inputs include k₁, k₂
   Chemlib.Kinetics.exchangeSystem:
-    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ReversibleFirstOrderModel
     role: data
     reason: Model inputs include kf, kr
   Chemlib.Kinetics.instReactionNetworkSystemPairedReversibleNetwork:
@@ -421,11 +421,11 @@ Chemlib.Kinetics.ReversibleInterface:
     role: data
     reason: Model inputs include k₁, kr, k₂
   Chemlib.Kinetics.RelaxationStability.pairInterface:
-    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ReversibleFirstOrderModel
     role: data
     reason: Model inputs include kf, kr
   Chemlib.Kinetics.ReversibleFirstOrder.concentrationPair:
-    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ReversibleFirstOrderModel
     role: data
     reason: Model inputs include kf, kr
   Chemlib.Kinetics.ReversibleInterface.ButlerVolmer.interface:
@@ -514,8 +514,8 @@ Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystem:
     role: data
     reason: Model inputs include observable, bound
 Chemlib.StatisticalMechanics.CanonicalSystem.CanonicalEnsemble:
-  Chemlib.StatisticalMechanics.BrownianLangevin.instCanonicalEnsembleModelAssumptions:
-    carrier: Chemlib.StatisticalMechanics.BrownianLangevin.ModelAssumptions
+  Chemlib.StatisticalMechanics.BrownianLangevin.instCanonicalEnsembleBrownianLangevinSystem:
+    carrier: Chemlib.StatisticalMechanics.BrownianLangevin.BrownianLangevinSystem
     role: data
     reason: Model inputs include toPositiveTemperature, k, m, γ, Γ
   Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.Sample.ensemble:
@@ -653,7 +653,7 @@ Chemlib.SurfaceAndCatalysis.IsothermClass.AdsorptionIsotherm:
     reason: Model inputs include K, a
 Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState:
   Chemlib.MaterialsAndSolidState.SommerfeldGas.coldGas:
-    carrier: Chemlib.MaterialsAndSolidState.SommerfeldGas.ModelAssumptions
+    carrier: Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData
     role: data
     reason: Model inputs include toBoltzmannConstant, volume, mass, hbar, density
   Chemlib.PolymerAndSoftMatter.FloryHuggins.instEquationOfStateFloryHugginsOsmoticEOS:

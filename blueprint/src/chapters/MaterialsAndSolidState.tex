@@ -2,27 +2,27 @@
 \chapter{MaterialsAndSolidState}
 
 \section{Zero-temperature Fermi gas foundations and Fermi-Dirac tail moment}
-\label{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
-\lean{Chemlib.MaterialsAndSolidState.SommerfeldGasCore}
+\label{Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic}
+\lean{Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.EquationOfStateInterface}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.Basic,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.EquationOfStateInterface}
 \proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes}
 \noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
 
 \section{Classical equipartition and single-mode quantum oscillator foundations}
-\label{Chemlib.MaterialsAndSolidState.DulongPetitCore}
-\lean{Chemlib.MaterialsAndSolidState.DulongPetitCore}
+\label{Chemlib.MaterialsAndSolidState.DulongPetit.Basic}
+\lean{Chemlib.MaterialsAndSolidState.DulongPetit.Basic}
 \leanok
 \uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.StatisticalMechanics.Equipartition}
 \proves{Chemlib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).\par
 
 \section{Dimensionally typed Dulong-Petit, lattice, nucleation, Fermi, and thermal-wavelength laws}
-\label{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
-\lean{Chemlib.MaterialsAndSolidState.DimensionalMaterials}
+\label{Chemlib.MaterialsAndSolidState.Units}
+\lean{Chemlib.MaterialsAndSolidState.Units}
 \leanok
-\uses{Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.MaterialsAndSolidState.ClassicalNucleation,Chemlib.MaterialsAndSolidState.GruneisenExpansion,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SolidStateDiffusion,Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.Structure.PointGroupRepresentation}
-\proves{Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos}
+\uses{Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.MaterialsAndSolidState.ClassicalNucleation,Chemlib.MaterialsAndSolidState.GruneisenExpansion,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SolidStateDiffusion,Chemlib.MaterialsAndSolidState.SommerfeldGas.Units,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.Structure.PointGroupRepresentation}
+\proves{Chemlib.MaterialsAndSolidState.Units.dulongPetit_pos}
 \noindent\textit{Primary literature:} SI Brochure (9th ed., BIPM) and Atkins \& de Paula, Physical Chemistry (11th ed.).\par
 
 \section{Fick's laws and diffusivity in solids}
@@ -37,13 +37,13 @@
 \label{Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis}
 \lean{Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis}
 \leanok
-\uses{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation,Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron,Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing,Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct,Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation,Chemlib.Foundations.QuantityBridge,Chemlib.MaterialsAndSolidState.GruneisenExpansion,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SolidStateDiffusion,Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory,Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics,Chemlib.NuclearAndRadiochemistry.DeuteronBoundState,Chemlib.NuclearAndRadiochemistry.RadiationAttenuation,Chemlib.Thermodynamics.FluidPhases,Chemlib.Thermodynamics.PhaseClass}
+\uses{Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation,Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron,Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing,Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct,Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation,Chemlib.Foundations.QuantityBridge,Chemlib.MaterialsAndSolidState.GruneisenExpansion,Chemlib.MaterialsAndSolidState.MadelungLattice,Chemlib.MaterialsAndSolidState.SolidStateDiffusion,Chemlib.MaterialsAndSolidState.SommerfeldGas.Units,Chemlib.MaterialsAndSolidState.WulffConstruction,Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory,Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics,Chemlib.NuclearAndRadiochemistry.DeuteronBoundState,Chemlib.NuclearAndRadiochemistry.RadiationAttenuation,Chemlib.Thermodynamics.FluidPhases,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis.phase_latent_heat}
 \noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985). Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985); Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981).\par
 
 \section{Fermi energy from the free-electron density in SI coordinates}
-\label{Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity}
-\lean{Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity}
+\label{Chemlib.MaterialsAndSolidState.SommerfeldGas.Units}
+\lean{Chemlib.MaterialsAndSolidState.SommerfeldGas.Units}
 \leanok
 \uses{Chemlib.MaterialsAndSolidState.SommerfeldGas}
 \proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.electronicCapacity_linear}
@@ -69,7 +69,7 @@
 \label{Chemlib.MaterialsAndSolidState.SommerfeldGas}
 \lean{Chemlib.MaterialsAndSolidState.SommerfeldGas}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.SommerfeldGasCore,Chemlib.Thermodynamics.EquationOfStateInterface,Chemlib.Thermodynamics.FluidPhases}
+\uses{Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic,Chemlib.Thermodynamics.EquationOfStateInterface,Chemlib.Thermodynamics.FluidPhases}
 \proves{Chemlib.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion}
 \noindent\textit{Primary literature:} Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 2.\par
 
@@ -85,7 +85,7 @@
 \label{Chemlib.MaterialsAndSolidState.DulongPetit}
 \lean{Chemlib.MaterialsAndSolidState.DulongPetit}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.DulongPetitCore}
+\uses{Chemlib.Foundations.Premises,Chemlib.MaterialsAndSolidState.DulongPetit.Basic}
 \proves{Chemlib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011); Kittel, Introduction to Solid State Physics, 8th ed. (2005).\par
 
@@ -117,6 +117,6 @@
 \label{Chemlib.MaterialsAndSolidState.GruneisenExpansion}
 \lean{Chemlib.MaterialsAndSolidState.GruneisenExpansion}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.HeatCapacityRelations,Chemlib.Thermodynamics.PhaseClass}
+\uses{Chemlib.MaterialsAndSolidState.DebyeHeatCapacity,Chemlib.Meta.Basic,Chemlib.Thermodynamics.HeatCapacityRelations,Chemlib.Thermodynamics.PhaseClass}
 \proves{Chemlib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula}
 \noindent\textit{Primary literature:} Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306.\par

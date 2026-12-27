@@ -112,7 +112,10 @@ extra_structures:
 - WulffSurfaceEnergy
 - WymanLinkageSystem
 preferred_witnesses:
+  Chemlib.QuantumChemistry.BrillouinTheorem.HartreeFockSystem: nontrivial_hf_witness
   Chemlib.StatisticalMechanics.GrandCanonical.IsGrandEnsemble: isGrandEnsemble_witness
+  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.VibrationalModeSystem: diatomic_vibrational_witness
+  Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions: diatomic_vibrational_witness
   Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium: isEuclideanInvariantEquilibrium_witness
   Chemlib.ChemicalEngineering.HeatExchangerLMTD.CountercurrentBalance: countercurrentBalance_witness
   Chemlib.ChemicalEngineering.HeatExchangerLMTD.CocurrentBalance: cocurrentBalance_witness

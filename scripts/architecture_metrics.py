@@ -410,6 +410,13 @@ def check_v033_gates(sources, result=None, root=ROOT):
     # G2 covers the source and active catalog boundary. ``sources`` is injectable
     # so self-test fixtures can exercise the negative paths without touching files.
     scan = list(sources.items())
+    boundary_paths = [root / "Chemlib.lean"]
+    boundary_paths.extend((root / "ChemlibTest").rglob("*.lean"))
+    boundary_paths.extend((root / "Examples").rglob("*.lean"))
+    boundary_paths.extend((root / "Chemlib").rglob("README*.md"))
+    for path in boundary_paths:
+        if path.is_file():
+            scan.append((path.relative_to(root).as_posix(), path.read_text()))
     for rel in ["catalog/premise_structures.yaml"]:
         path = root / rel
         if path.exists():
@@ -477,11 +484,12 @@ def check_v033_gates(sources, result=None, root=ROOT):
         except subprocess.CalledProcessError as exc:
             failures.append(f"G9 baseline unavailable: {exc}")
 
-    # G10 preserves the frozen v0.32 architecture invariants. Historical
-    # adjudication drift is reported for the next audit pass and does not alter these gates.
+    # G10 preserves the frozen v0.32 architecture invariants, including complete
+    # adjudication coverage and classification.
     if result is not None:
         problems = result.get("problems", {})
         preserved = ("missingClasses", "emptyCarriers", "inadmissible",
+                     "unclassified", "staleAdjudications",
                      "missingProofs", "forwardingStubs", "reverseImports",
                      "MeasureTheory", "Analysis.Fourier", "newOverlays")
         bad = {k: problems.get(k, []) for k in preserved if problems.get(k)}
