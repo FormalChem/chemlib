@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # Adsorption and desorption at constant pressure
@@ -51,21 +51,25 @@ def equilibrium (ka kd p : ℝ) : ℝ := ka * p / rate ka kd p
 
 variable {ka kd p : ℝ} {theta : ℝ → ℝ}
 
+/-- At nonnegative pressure the relaxation rate is at least the desorption rate. -/
 theorem desorption_le_rate (ha : 0 ≤ ka) (hp : 0 ≤ p) : kd ≤ rate ka kd p :=
   le_add_of_nonneg_left (mul_nonneg ha hp)
 
+/-- The relaxation rate increases strictly with pressure for positive adsorption coefficient. -/
 theorem rate_strictMono_pressure (ha : 0 < ka) : StrictMono (rate ka kd) :=
   fun _ _ h => add_lt_add_left (mul_lt_mul_of_pos_left h ha) kd
 
 private theorem rate_pos (ha : 0 ≤ ka) (hd : 0 < kd) (hp : 0 ≤ p) :
     0 < rate ka kd p := hd.trans_le (desorption_le_rate ha hp)
 
+/-- The equilibrium coverage is characterized by zero net flux. -/
 theorem equilibrium_iff_zero_flux (hr : rate ka kd p ≠ 0) (x : ℝ) :
     netFlux ka kd p x = 0 ↔ x = equilibrium ka kd p := by
   rw [equilibrium, eq_div_iff hr]
   unfold netFlux rate
   constructor <;> intro h <;> linarith only [h]
 
+/-- The equilibrium of the kinetic balance agrees with the Langmuir isotherm. -/
 theorem equilibrium_eq_langmuir (hr : rate ka kd p ≠ 0) (hd : kd ≠ 0) :
     equilibrium ka kd p = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage
         (Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.langmuirK ka kd) p := by
@@ -74,11 +78,13 @@ theorem equilibrium_eq_langmuir (hr : rate ka kd p ≠ 0) (hd : kd ≠ 0) :
       (thetaV := 1 - equilibrium ka kd p) (by ring)
     (sub_eq_zero.mp h)
 
+/-- Physical rate constants and pressure give a coverage in the unit interval. -/
 theorem equilibrium_mem_unitInterval (ha : 0 ≤ ka) (hd : 0 < kd) (hp : 0 ≤ p) :
     equilibrium ka kd p ∈ Icc 0 1 := by
   have hr := rate_pos ha hd hp
   exact ⟨div_nonneg (mul_nonneg ha hp) hr.le, (div_le_one hr).2 (le_add_of_nonneg_right hd.le)⟩
 
+/-- The net flux is proportional to the displacement from equilibrium. -/
 theorem netFlux_eq_centered (hr : rate ka kd p ≠ 0) (x : ℝ) :
     netFlux ka kd p x = -rate ka kd p * (x - equilibrium ka kd p) := by
   have h := (equilibrium_iff_zero_flux hr _).2 rfl
@@ -112,6 +118,7 @@ theorem solution_formula (hr : rate ka kd p ≠ 0) (h : SolvesBalance ka kd p th
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, ← (eq_div_iff (Real.exp_pos _).ne').2 hc]
   ring
 
+/-- The initial coverage determines a unique solution of the adsorption balance. -/
 theorem existsUnique_solution (hr : rate ka kd p ≠ 0) (x : ℝ) :
     ∃! theta : ℝ → ℝ, theta 0 = x ∧ SolvesBalance ka kd p theta := by
   let r := rate ka kd p
@@ -140,6 +147,7 @@ private theorem exp_factor_antitone (hr : 0 < rate ka kd p) :
     Antitone (fun t : ℝ => Real.exp (-rate ka kd p * t)) :=
   fun _ _ h => Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left h (neg_nonpos.mpr hr.le))
 
+/-- A trajectory starting below equilibrium is nondecreasing. -/
 theorem solution_monotone_from_below (hr : 0 < rate ka kd p) (h : SolvesBalance ka kd p theta)
     (hx : theta 0 ≤ equilibrium ka kd p) : Monotone theta := by
   intro s t hst
@@ -147,6 +155,7 @@ theorem solution_monotone_from_below (hr : 0 < rate ka kd p) (h : SolvesBalance 
   exact add_le_add_right (mul_le_mul_of_nonpos_left (exp_factor_antitone hr hst)
       (sub_nonpos.mpr hx)) _
 
+/-- A trajectory starting above equilibrium is nonincreasing. -/
 theorem solution_antitone_from_above (hr : 0 < rate ka kd p) (h : SolvesBalance ka kd p theta)
     (hx : equilibrium ka kd p ≤ theta 0) : Antitone theta := by
   intro s t hst
@@ -154,6 +163,7 @@ theorem solution_antitone_from_above (hr : 0 < rate ka kd p) (h : SolvesBalance 
   exact add_le_add_right (mul_le_mul_of_nonneg_left (exp_factor_antitone hr hst)
       (sub_nonneg.mpr hx)) _
 
+/-- Positive relaxation rate drives every solution to equilibrium. -/
 theorem solution_tendsto_equilibrium (hr : 0 < rate ka kd p) (h : SolvesBalance ka kd p theta) :
     Tendsto theta atTop (𝓝 (equilibrium ka kd p)) := by
   have he := Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hr))
@@ -161,6 +171,7 @@ theorem solution_tendsto_equilibrium (hr : 0 < rate ka kd p) (h : SolvesBalance 
   simp only [mul_zero, add_zero] at hl
   exact hl.congr fun t => (solution_formula hr.ne' h t).symm
 
+/-- A physical initial coverage stays in the unit interval for nonnegative time. -/
 theorem solution_mem_unitInterval (ha : 0 ≤ ka) (hd : 0 < kd) (hp : 0 ≤ p)
     (h : SolvesBalance ka kd p theta) (hx : theta 0 ∈ Icc 0 1) {t : ℝ} (ht : 0 ≤ t) :
     theta t ∈ Icc 0 1 := by
@@ -186,6 +197,7 @@ theorem relaxationTime_iff (hr : 0 < rate ka kd p) (h : SolvesBalance ka kd p th
     mul_right_inj' (sub_ne_zero.mpr hx), Real.exp_injective.eq_iff, eq_div_iff hr.ne']
   constructor <;> intro ht <;> linarith only [ht]
 
+/-- The relaxation time decreases strictly with pressure. -/
 theorem relaxationTime_strictAntiOn_pressure (ha : 0 < ka) (hd : 0 < kd) :
     StrictAntiOn (fun p => 1 / rate ka kd p) (Ici 0) := by
   intro p hp q _ hpq

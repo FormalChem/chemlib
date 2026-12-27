@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 public import Chemlib.ChemicalEngineering.FickDiffusion

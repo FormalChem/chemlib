@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 public import Mathlib.CategoryTheory.Monoidal.Comon_
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import Chemlib.Composition.SymmetricMonoidalNetworksCore
@@ -60,6 +59,7 @@ private abbrev desc {f : B → A} {g : B → C} (l : A → D) (r : C → D)
     (agree : ∀ b, l (f b) = r (g b)) : PO f g → D :=
   Quot.lift (Sum.elim l r) (by rintro _ _ ⟨b⟩; exact agree b)
 
+/-- A pushout of two finite place sets is finite. -/
 instance {f : B → A} {g : B → C} [Finite A] [Finite C] : Finite (PO f g) :=
   Finite.of_surjective (Quot.mk _) Quot.mk_surjective
 
@@ -208,6 +208,7 @@ private theorem postcomp [Finite B] (N : Cospan A B) (o : D → B) :
     rw [← Finsupp.mapDomain_comp]; exact Finsupp.mapDomain_id
   · exact a.elim
 
+/-- Open networks compose by gluing shared boundary ports. -/
 instance : Category OpenNetCat where
   Hom X Y := Arrow X Y
   id X := arrow (bare (id : X → X) id)
@@ -292,6 +293,7 @@ private theorem ten_backward {X Y U V : OpenNetCat} (f : Y → X) (g : V → U) 
     ten (backward f) (backward g) = (backward (Sum.map f g) : sumObj X U ⟶ sumObj Y V) := by
   simpa only [backward, Sum.map_id_id] using ten_bare id f id g
 
+/-- Disjoint union supplies the tensor of open networks. -/
 instance monoidalStruct : MonoidalCategoryStruct OpenNetCat where
   tensorObj X Y := ⟨X ⊕ Y⟩
   tensorUnit := ⟨Empty⟩
@@ -381,6 +383,7 @@ private theorem right_hom (X : OpenNetCat) :
 private theorem fwd_ext {X Y : OpenNetCat} {f g : X → Y} (h : ∀ x, f x = g x) :
     forward f = forward g := congrArg forward (funext h)
 
+/-- Parallel composition and the empty boundary satisfy the monoidal laws. -/
 instance monoidal : MonoidalCategory OpenNetCat where
   tensorHom_def := by
     intro X Y U V f g
@@ -404,6 +407,7 @@ instance monoidal : MonoidalCategory OpenNetCat where
 /-- Exchange the two summands of a tensor product. -/
 abbrev swap (X Y : OpenNetCat) : X ⊗ Y ≅ Y ⊗ X := equivIso (Equiv.sumComm _ _)
 
+/-- Swapping disjoint summands gives the symmetric braiding. -/
 instance symmetric : SymmetricCategory OpenNetCat where
   braiding := swap
   braiding_naturality_right X _ _ f := by exact swap_natural (𝟙 X) f
@@ -442,27 +446,32 @@ private theorem whisker_back_r {X Y : OpenNetCat} (f : Y → X) (Z : OpenNetCat)
 private theorem braid_hom (X Y : OpenNetCat) :
     (β_ X Y).hom = forward (Equiv.sumComm X Y) := rfl
 
+/-- Joining three copies of a boundary is independent of the order of the joins. -/
 theorem multiplication_assoc (X : OpenNetCat) :
     multiplication X ▷ X ≫ multiplication X =
       (α_ X X X).hom ≫ X ◁ multiplication X ≫ multiplication X := by
   simp only [multiplication, assoc_hom, whisker_fwd_l, whisker_fwd_r, forward_comp]
   apply fwd_ext; rintro ((x | x) | x) <;> rfl
 
+/-- Joining with the unit on the left removes the empty input. -/
 theorem multiplication_left_unit (X : OpenNetCat) :
     unit X ▷ X ≫ multiplication X = (λ_ X).hom := by
   simp only [unit, multiplication, left_hom, whisker_fwd_r, forward_comp]
   apply fwd_ext; rintro (x | x) <;> first | rfl | exact x.elim
 
+/-- Joining with the unit on the right removes the empty input. -/
 theorem multiplication_right_unit (X : OpenNetCat) :
     X ◁ unit X ≫ multiplication X = (ρ_ X).hom := by
   simp only [unit, multiplication, right_hom, whisker_fwd_l, forward_comp]
   apply fwd_ext; rintro (x | x) <;> first | rfl | exact x.elim
 
+/-- Joining two copies is invariant under their exchange. -/
 theorem multiplication_comm (X : OpenNetCat) :
     (β_ X X).hom ≫ multiplication X = multiplication X := by
   rw [braid_hom, multiplication, forward_comp]
   apply fwd_ext; rintro (x | x) <;> rfl
 
+/-- Joining and creating ports define a monoid on each boundary. -/
 instance (X : OpenNetCat) : MonObj X where
   mul := multiplication X
   one := unit X
@@ -470,12 +479,14 @@ instance (X : OpenNetCat) : MonObj X where
   one_mul := multiplication_left_unit X
   mul_one := multiplication_right_unit X
 
+/-- The boundary monoid is commutative. -/
 instance (X : OpenNetCat) : IsCommMonObj X where
   mul_comm := multiplication_comm X
 
 private theorem back_ext {X Y : OpenNetCat} {f g : Y → X} (h : ∀ x, f x = g x) :
     backward f = backward g := congrArg backward (funext h)
 
+/-- Splitting into three copies is independent of the order of the splits. -/
 theorem comultiplication_assoc (X : OpenNetCat) :
     comultiplication X ≫ X ◁ comultiplication X =
       comultiplication X ≫ comultiplication X ▷ X ≫ (α_ X X X).hom := by
@@ -483,23 +494,27 @@ theorem comultiplication_assoc (X : OpenNetCat) :
   simp only [comultiplication, whisker_back_l, whisker_back_r, backward_comp]
   apply back_ext; rintro (x | (x | x)) <;> rfl
 
+/-- Discarding the left copy after splitting recovers the input. -/
 theorem comultiplication_left_counit (X : OpenNetCat) :
     comultiplication X ≫ counit X ▷ X = (λ_ X).inv := by
   change _ = forward (X := X) (Y := unitObj ⊗ X) (Equiv.emptySum Empty X).symm
   rw [equiv_backward, comultiplication, counit, whisker_back_r, backward_comp]
   apply back_ext; rintro (x | x) <;> first | rfl | exact x.elim
 
+/-- Discarding the right copy after splitting recovers the input. -/
 theorem comultiplication_right_counit (X : OpenNetCat) :
     comultiplication X ≫ X ◁ counit X = (ρ_ X).inv := by
   change _ = forward (X := X) (Y := X ⊗ unitObj) (Equiv.sumEmpty X Empty).symm
   rw [equiv_backward, comultiplication, counit, whisker_back_l, backward_comp]
   apply back_ext; rintro (x | x) <;> first | rfl | exact x.elim
 
+/-- Splitting is invariant under exchange of the two outputs. -/
 theorem comultiplication_comm (X : OpenNetCat) :
     comultiplication X ≫ (β_ X X).hom = comultiplication X := by
   rw [braid_hom, equiv_backward, comultiplication, backward_comp]
   apply back_ext; rintro (x | x) <;> rfl
 
+/-- Splitting and discarding ports define a comonoid on each boundary. -/
 instance (X : OpenNetCat) : ComonObj X where
   comul := comultiplication X
   counit := counit X
@@ -507,6 +522,7 @@ instance (X : OpenNetCat) : ComonObj X where
   counit_comul := comultiplication_left_counit X
   comul_counit := comultiplication_right_counit X
 
+/-- The boundary comonoid is cocommutative. -/
 instance (X : OpenNetCat) : IsCommComonObj X where
   comul_comm := comultiplication_comm X
 
@@ -535,6 +551,7 @@ theorem special (X : OpenNetCat) : comultiplication X ≫ multiplication X = �
   · intro x; exact seam (fold X) (fold X) (.inl x)
   · intro x; rfl
 
+/-- The left Frobenius identity relates a split followed by a join to a shared junction. -/
 theorem frobenius_left (X : OpenNetCat) :
     comultiplication X ▷ X ≫ (α_ X X X).hom ≫ X ◁ multiplication X =
       multiplication X ≫ comultiplication X := by
@@ -552,6 +569,7 @@ theorem frobenius_left (X : OpenNetCat) :
     · exact seam f g (.inr (.inl x))
   · intro x; rfl
 
+/-- The right Frobenius identity relates a split followed by a join to a shared junction. -/
 theorem frobenius_right (X : OpenNetCat) :
     X ◁ comultiplication X ≫ (α_ X X X).inv ≫ multiplication X ▷ X =
       multiplication X ≫ comultiplication X := by
@@ -577,11 +595,13 @@ theorem ofNetwork_comp {X Y Z : OpenNetCat} (N : Network X Y) (M : Network Y Z) 
     networkHom X Y N ≫ networkHom Y Z M =
       networkHom X Z (OpenNetworks.compose N M) := embedded_comp N M
 
+/-- Embedding the identity network gives the identity arrow. -/
 theorem ofNetwork_identity (X : OpenNetCat) :
     arrow (ofNetwork (OpenNetworks.identity X)) = 𝟙 X := by
   exact sound ⟨.refl _, Equiv.equivOfIsEmpty PEmpty Empty, fun _ t => t.elim,
     fun _ => rfl, fun _ => rfl⟩
 
+/-- Embedding preserves parallel composition. -/
 theorem ofNetwork_tensor {X Y U V : OpenNetCat} (N : Network X Y) (M : Network U V) :
     networkHom X Y N ⊗ₘ networkHom U V M =
       networkHom (X ⊗ U) (Y ⊗ V) (OpenNetworks.tensor N M) := by
@@ -590,25 +610,30 @@ theorem ofNetwork_tensor {X Y U V : OpenNetCat} (N : Network X Y) (M : Network U
   · rintro (x | x) <;> rfl
   · rintro (x | x) <;> rfl
 
+/-- Four parallel factors obey the associator pentagon. -/
 theorem pentagon (W X Y Z : OpenNetCat) :
     (α_ W X Y).hom ▷ Z ≫ (α_ W (X ⊗ Y) Z).hom ≫ W ◁ (α_ X Y Z).hom =
       (α_ (W ⊗ X) Y Z).hom ≫ (α_ W X (Y ⊗ Z)).hom :=
   MonoidalCategory.pentagon W X Y Z
 
+/-- The unitors and associator obey the triangle identity. -/
 theorem triangle (X Y : OpenNetCat) :
     (α_ X (𝟙_ OpenNetCat) Y).hom ≫ X ◁ (λ_ Y).hom = (ρ_ X).hom ▷ Y :=
   MonoidalCategory.triangle X Y
 
+/-- Exchanging a boundary with a pair obeys the forward hexagon. -/
 theorem hexagon_forward (X Y Z : OpenNetCat) :
     (α_ X Y Z).hom ≫ (β_ X (Y ⊗ Z)).hom ≫ (α_ Y Z X).hom =
       (β_ X Y).hom ▷ Z ≫ (α_ Y X Z).hom ≫ Y ◁ (β_ X Z).hom :=
   BraidedCategory.hexagon_forward X Y Z
 
+/-- The inverse exchange obeys the reverse hexagon. -/
 theorem hexagon_reverse (X Y Z : OpenNetCat) :
     (α_ X Y Z).inv ≫ (β_ (X ⊗ Y) Z).hom ≫ (α_ Z X Y).inv =
       X ◁ (β_ Y Z).hom ≫ (α_ X Z Y).inv ≫ (β_ X Z).hom ▷ Y :=
   BraidedCategory.hexagon_reverse X Y Z
 
+/-- Two successive exchanges act as the identity. -/
 theorem symmetry (X Y : OpenNetCat) : (β_ X Y).hom ≫ (β_ Y X).hom = 𝟙 (X ⊗ Y) :=
   SymmetricCategory.symmetry X Y
 
@@ -642,27 +667,32 @@ theorem multiplication_tensor (X Y : OpenNetCat) :
   rw [shuffle, multiplication, multiplication, multiplication, tensor_forward, forward_comp]
   apply fwd_ext; rintro ((x | x) | (x | x)) <;> rfl
 
+/-- Splitting a disjoint union agrees with splitting its parts and shuffling the copies. -/
 theorem comultiplication_tensor (X Y : OpenNetCat) :
     comultiplication (X ⊗ Y) = (comultiplication X ⊗ₘ comultiplication Y) ≫ tensorδ X Y X Y := by
   rw [unshuffle, comultiplication, comultiplication,
       comultiplication, tensor_backward, backward_comp]
   apply back_ext; rintro ((x | x) | (x | x)) <;> rfl
 
+/-- Creating a disjoint union of ports factors through the two creation maps. -/
 theorem unit_tensor (X Y : OpenNetCat) :
     unit (X ⊗ Y) = (λ_ (𝟙_ OpenNetCat)).inv ≫ (unit X ⊗ₘ unit Y) := by
   have h : (λ_ (𝟙_ OpenNetCat)).inv = forward (Equiv.emptySum Empty Empty).symm := rfl
   rw [h, unit, unit, unit, tensor_forward, forward_comp]
   apply fwd_ext; intro x; exact x.elim
 
+/-- Discarding a disjoint union factors through the two discard maps. -/
 theorem counit_tensor (X Y : OpenNetCat) :
     counit (X ⊗ Y) = (counit X ⊗ₘ counit Y) ≫ (λ_ (𝟙_ OpenNetCat)).hom := by
   rw [left_hom, equiv_backward, counit, counit, counit, tensor_backward, backward_comp]
   apply back_ext; intro x; exact x.elim
 
+/-- Creating the empty boundary gives its identity. -/
 theorem unit_empty : unit (𝟙_ OpenNetCat) = 𝟙 _ := by
   change forward (X := unitObj) (Y := unitObj) Empty.elim = forward id
   apply fwd_ext; intro x; exact x.elim
 
+/-- Discarding the empty boundary gives its identity. -/
 theorem counit_empty : counit (𝟙_ OpenNetCat) = 𝟙 _ := by
   change backward (X := unitObj) (Y := unitObj) Empty.elim = backward id
   apply back_ext; intro x; exact x.elim
@@ -703,19 +733,4 @@ theorem junctionAmount_input (N : Cospan A B) (M : Cospan B C)
 end
 
 end
-end Chemlib.Composition.SymmetricMonoidalNetworks
-
-namespace Chemlib.Composition.SymmetricMonoidalNetworks
-
-open Chemlib.Foundations StoichiometricSystem
-
-/-- Rescaling extents preserves matching of the two sides at a glued port. -/
-theorem junction_change_smul {X Y Z : Type} (N : Cospan X Y) (P : Cospan Y Z)
-    {A B R T : Type*} [Fintype R] [Fintype T]
-    [StoichiometricSystem A N.Place R] [StoichiometricSystem B P.Place T]
-    (a : A) (b : B) (v : R → ℝ) (w : T → ℝ) (y : Y)
-    (h : change a v (N.output y) = change b w (P.input y)) (k : ℝ) :
-    change a (k • v) (N.output y) = change b (k • w) (P.input y) := by
-  rw [change_smul, change_smul, Pi.smul_apply, Pi.smul_apply, h]
-
 end Chemlib.Composition.SymmetricMonoidalNetworks

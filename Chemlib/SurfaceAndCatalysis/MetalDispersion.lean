@@ -8,8 +8,6 @@ module
 public import Chemlib.SurfaceAndCatalysis.SiteBlocking
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Foundations.Premises
-public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.Foundations.Units
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Topology.Algebra.Order.Field
@@ -86,11 +84,13 @@ def uptake (σ v a d loading molarMass : ℝ) : ℝ :=
 def massRate (tof : ℝ → ℝ) (v a d loading molarMass : ℝ) : ℝ :=
   tof d * exposedPerMass v a d loading molarMass
 
+/-- A sphere has surface-to-volume ratio six divided by its diameter. -/
 theorem sphereArea_div_volume {d : ℝ} (hd : 0 < d) :
     sphereArea d / sphereVolume d = 6 / d := by
   unfold sphereArea sphereVolume
   field_simp [Real.pi_ne_zero, hd.ne']
 
+/-- Spherical dispersion scales as the atomic volume divided by footprint and diameter. -/
 theorem dispersion_eq {v a d : ℝ} (hv : 0 < v) (ha : 0 < a) (hd : 0 < d) :
     dispersion v a d = 6 * v / (a * d) := by
   unfold dispersion surfaceAtoms totalAtoms sphereArea sphereVolume
@@ -104,12 +104,14 @@ private theorem dispersion_eq_critical_div {v a d : ℝ}
 private theorem critical_pos {v a : ℝ} (hv : 0 < v) (ha : 0 < a) :
     0 < criticalDiameter v a := div_pos (mul_pos (by norm_num) hv) ha
 
+/-- The exposed fraction decreases strictly with particle diameter. -/
 theorem dispersion_strictAntiOn {v a : ℝ} (hv : 0 < v) (ha : 0 < a) :
     StrictAntiOn (dispersion v a) (Ioi 0) := by
   intro x hx y hy hxy
   rw [dispersion_eq_critical_div hv ha hx, dispersion_eq_critical_div hv ha hy]
   exact div_lt_div_of_pos_left (critical_pos hv ha) hx hxy
 
+/-- The geometric dispersion is at most one at or above the threshold diameter. -/
 theorem dispersion_le_one_iff {v a d : ℝ} (hv : 0 < v) (ha : 0 < a) (hd : 0 < d) :
     dispersion v a d ≤ 1 ↔ criticalDiameter v a ≤ d := by
   rw [dispersion_eq_critical_div hv ha hd, div_le_one hd]
@@ -129,6 +131,7 @@ theorem dispersion_tendsto_one_iff {v a b : ℝ} (hv : 0 < v) (ha : 0 < a) (hb :
   · rintro rfl
     simpa [div_self (critical_pos hv ha).ne'] using hlim
 
+/-- The exposed fraction tends to zero for large particles. -/
 theorem dispersion_tendsto_zero {v a : ℝ} (hv : 0 < v) (ha : 0 < a) :
     Tendsto (dispersion v a) atTop (𝓝 0) := by
   have h : Tendsto (fun d : ℝ => criticalDiameter v a / d) atTop (𝓝 0) :=
@@ -145,6 +148,7 @@ theorem singleAtomVolume_counterexample :
   · rw [dispersion_eq (by positivity) (by positivity) (by norm_num)]
     field_simp [Real.pi_ne_zero]
 
+/-- Specific surface area is six divided by density times particle diameter. -/
 theorem specificSurfaceArea_eq (ρ : ℝ) {d : ℝ} (hd : 0 < d) :
     specificSurfaceArea ρ d = 6 / (ρ * d) := by
   unfold specificSurfaceArea
@@ -226,37 +230,6 @@ theorem structureSensitive_powerLaw {v a d : ℝ} (hv : 0 < v) (ha : 0 < a) (hd 
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
-open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
-
-/-- A chemisorption probe with fixed affinity and stoichiometry per exposed atom. -/
-structure ProbeIsotherm extends PositiveTemperature, LangmuirSite where
-  /-- Adsorbed probe per exposed atom at saturation. -/
-  σ : ℝ
-  stoich_pos : 0 < σ
-
-/-- Unit stoichiometry describes one probe per exposed atom. -/
-theorem probeIsotherm_nonempty : Nonempty ProbeIsotherm :=
-  ⟨⟨⟨1, one_pos⟩, ⟨1, one_pos⟩, 1, one_pos⟩⟩
-
-instance : AdsorptionIsotherm ProbeIsotherm :=
-  AdsorptionIsotherm.comap ProbeIsotherm.toLangmuirSite
-
-/-- Partial coverage scales saturation uptake by the fraction of occupied exposed sites. -/
-theorem ProbeIsotherm.uptake_eq (m : ProbeIsotherm) (p v a d loading molarMass : ℝ) :
-    uptake (m.σ * AdsorptionIsotherm.coverage m p) v a d loading molarMass =
-      AdsorptionIsotherm.coverage m p * uptake m.σ v a d loading molarMass := by
-  unfold uptake
-  ring
-
-/-- At reciprocal affinity the probe uptake is half the saturation value. -/
-theorem ProbeIsotherm.half_uptake (m : ProbeIsotherm) (v a d loading molarMass : ℝ) :
-    uptake (m.σ * AdsorptionIsotherm.coverage m (1 / m.K)) v a d loading molarMass =
-      uptake m.σ v a d loading molarMass / 2 := by
-  have h : AdsorptionIsotherm.coverage m (1 / m.K) = 1 / 2 :=
-    m.toLangmuirSite.halfCoverage_at_inv_K
-  rw [m.uptake_eq, h]
-  ring
-
 /-- Six square faces enclose a cube of edge length d. -/
 theorem cubeArea_div_volume {d : ℝ} (hd : 0 < d) :
     6 * d ^ 2 / d ^ 3 = 6 / d := by
@@ -304,10 +277,6 @@ theorem dispersion_of_specificSurfaceArea {v a d ρ : ℝ} (hv : 0 < v) (ha : 0 
   rw [dispersion_eq hv ha hd, specificSurfaceArea_eq ρ hd, layerThickness]
   field_simp
 
-end
-
-noncomputable section
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Diameter at which all atoms are exposed. -/
@@ -338,14 +307,6 @@ theorem criticalDiameterQ_pos (v : Quantity Volume) (a : Quantity Area)
   rw [criticalDiameterQ_value, criticalDiameter]
   chemlib_pos
 
-end
-
-end Chemlib.SurfaceAndCatalysis.MetalDispersion
-
-noncomputable section
-
-namespace Chemlib.SurfaceAndCatalysis.MetalDispersion
-
 /-- The geometric poisoning penalty factors out of the rate per catalyst mass. -/
 @[chemlib_simp] theorem blocked_massRate (tof : ℝ → ℝ) (θ : ℝ) (n : ℕ)
     (v a d loading molarMass : ℝ) :
@@ -359,6 +320,6 @@ namespace Chemlib.SurfaceAndCatalysis.MetalDispersion
     massRate (fun x => SiteBlocking.ensembleRate (tof x) 1 n) v a d loading molarMass = 0 := by
   rw [blocked_massRate, sub_self, zero_pow hn.ne', mul_zero]
 
-end Chemlib.SurfaceAndCatalysis.MetalDispersion
-
 end
+
+end Chemlib.SurfaceAndCatalysis.MetalDispersion

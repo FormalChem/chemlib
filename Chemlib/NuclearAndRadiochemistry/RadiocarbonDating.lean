@@ -65,13 +65,16 @@ noncomputable def calibration (t₁ t₂ x : ℝ) : ℝ :=
 /-- First-order absolute age uncertainty for an activity uncertainty `dA`. -/
 noncomputable def ageUncertainty (lam A dA : ℝ) : ℝ := dA / (lam * A)
 
+/-- A positive initial activity stays positive. -/
 theorem activity_pos {A0 lam t : ℝ} (hA0 : 0 < A0) : 0 < activity A0 lam t := by
   unfold activity
   positivity
 
+/-- At time zero the activity equals its initial value. -/
 theorem activity_zero (A0 lam : ℝ) : activity A0 lam 0 = A0 := by
   simp [activity]
 
+/-- Activity decreases strictly with time for a positive decay constant. -/
 theorem activity_strictAntiOn {A0 lam : ℝ} (hA0 : 0 < A0) (hlam : 0 < lam) :
     StrictAntiOn (fun t => activity A0 lam t) (Set.Ici 0) := by
   intro s _ t _ hst
@@ -80,6 +83,7 @@ theorem activity_strictAntiOn {A0 lam : ℝ} (hA0 : 0 < A0) (hlam : 0 < lam) :
   refine Real.exp_lt_exp.mpr ?_
   nlinarith
 
+/-- Inverting an activity measurement recovers the elapsed time. -/
 theorem age_activity {lam A0 t : ℝ} (hA0 : 0 < A0) (hlam : 0 < lam) :
     age lam A0 (activity A0 lam t) = t := by
   have hexp : Real.exp (lam * t) * Real.exp (-(lam * t)) = 1 := by
@@ -96,11 +100,13 @@ theorem age_activity {lam A0 t : ℝ} (hA0 : 0 < A0) (hlam : 0 < lam) :
   rw [hratio, Real.log_exp]
   field_simp
 
+/-- Age equals mean lifetime times the logarithm of the activity ratio. -/
 theorem age_eq_meanLife_mul_log {lam A0 A : ℝ} (hlam : lam ≠ 0) :
     age lam A0 A = meanLife lam * Real.log (A0 / A) := by
   unfold age meanLife
   field_simp
 
+/-- Half the initial activity corresponds to one half-life. -/
 theorem age_half_life {lam A0 : ℝ} (hA0 : 0 < A0) :
     age lam A0 (A0 / 2) = Real.log 2 / lam := by
   have h : A0 / (A0 / 2) = 2 := by
@@ -108,11 +114,13 @@ theorem age_half_life {lam A0 : ℝ} (hA0 : 0 < A0) :
   unfold age
   rw [h]
 
+/-- An unchanged positive activity gives age zero. -/
 theorem age_zero {lam A0 : ℝ} (hA0 : 0 < A0) : age lam A0 A0 = 0 := by
   unfold age
   rw [div_self hA0.ne', Real.log_one]
   simp
 
+/-- A positive activity below its initial value gives a positive age. -/
 theorem age_pos {lam A0 A : ℝ} (hA : 0 < A) (hlam : 0 < lam) (hlt : A < A0) :
     0 < age lam A0 A := by
   unfold age
@@ -121,6 +129,7 @@ theorem age_pos {lam A0 A : ℝ} (hA : 0 < A) (hlam : 0 < lam) (hlt : A < A0) :
     simpa using hlt
   exact div_pos (Real.log_pos h) hlam
 
+/-- For fixed initial activity the inferred age decreases with the measured activity. -/
 theorem age_strictAntiOn {lam A0 : ℝ} (hA0 : 0 < A0) (hlam : 0 < lam) :
     StrictAntiOn (fun A => age lam A0 A) (Set.Ioi 0) := by
   intro A hA B hB hAB
@@ -288,11 +297,12 @@ theorem Storage.expectedCounts (m : Storage) (a : Quantity Frequency)
 
 /-- The same activity clock, applied to an alpha emitter at its Gamow half-life. -/
 theorem alpha_half_activity {ν k μ ℏ radius E : ℝ}
-    (h : AlphaDecayGamowTheory.ModelAssumptions ν k μ ℏ radius E) (a : ℝ) :
+    (hν : 0 < ν) (hk : 0 < k) (hm : 0 < μ) (hh : 0 < ℏ)
+    (hR : 0 < radius) (hE : 0 < E) (hc : radius < AlphaDecayGamowTheory.turningRadius k E) (a : ℝ) :
     activity a (AlphaDecayGamowTheory.decayConstant ν k μ ℏ radius E)
       (AlphaDecayGamowTheory.halfLife ν k μ ℏ radius E) = a / 2 := by
-  rw [activity, AlphaDecayGamowTheory.survival_at_halfLife k μ ℏ radius E h.attempt_pos
-    h.coupling_pos h.mass_pos h.hbar_pos h.energy_pos h.radius_pos.le h.below_barrier.le]
+  rw [activity, AlphaDecayGamowTheory.survival_at_halfLife k μ ℏ radius E hν
+    hk hm hh hE hR.le hc.le]
   ring
 
 end Chemlib.NuclearAndRadiochemistry.RadiocarbonDating

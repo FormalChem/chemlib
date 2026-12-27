@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.CRNTactics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
@@ -96,6 +95,7 @@ noncomputable def adsorbedAmount (nMax K p : ℝ) : ℝ := nMax * coverage K p
 noncomputable def competitiveCoverage {n : ℕ} (K p : Fin n → ℝ) (i : Fin n) : ℝ :=
   K i * p i / (1 + ∑ j, K j * p j)
 
+/-- Adsorption and desorption balance determine the occupied fraction. -/
 theorem coverage_eq_of_site_balance {ka kd theta thetaV p : ℝ} (hkd : kd ≠ 0)
     (hsite : theta + thetaV = 1) (hbal : ka * p * thetaV = kd * theta) :
     theta = coverage (langmuirK ka kd) p := by
@@ -109,14 +109,17 @@ theorem coverage_eq_of_site_balance {ka kd theta thetaV p : ℝ} (hkd : kd ≠ 0
   rw [← hr]
   linear_combination (ka / kd * p) * hv
 
+/-- Positive affinity and pressure give positive coverage. -/
 theorem coverage_pos {K p : ℝ} (hK : 0 < K) (hp : 0 < p) : 0 < coverage K p := by
   unfold coverage
   positivity
 
+/-- Finite positive pressure leaves a positive vacant fraction. -/
 theorem coverage_lt_one {K p : ℝ} (hK : 0 < K) (hp : 0 < p) : coverage K p < 1 := by
   unfold coverage
   exact (div_lt_one (by positivity)).2 (by linarith)
 
+/-- Half saturation occurs at a unique pressure. -/
 theorem coverage_half_saturation_unique {K p : ℝ} (hK : 0 < K) :
     coverage K p = 1 / 2 ↔ p = 1 / K := by
   unfold coverage
@@ -129,12 +132,14 @@ theorem coverage_half_saturation_unique {K p : ℝ} (hK : 0 < K) :
   · rintro rfl
     simp [div_eq_mul_inv, hK.ne', one_add_one_eq_two]
 
+/-- Coverage increases strictly with pressure at positive affinity. -/
 theorem coverage_strictMonoOn {K : ℝ} (hK : 0 < K) : StrictMonoOn (coverage K) (Set.Ioi 0) := by
   intro x (hx : 0 < x) y (hy : 0 < y) hxy
   unfold coverage
   apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
   nlinarith [mul_lt_mul_of_pos_left hxy hK]
 
+/-- Coverage approaches zero as pressure vanishes. -/
 theorem coverage_tendsto_zero {K : ℝ} (hK : 0 < K) :
     Tendsto (coverage K) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   have hlin : Tendsto (fun p : ℝ => K * p) (𝓝[>] 0) (𝓝 0) := by
@@ -145,6 +150,7 @@ theorem coverage_tendsto_zero {K : ℝ} (hK : 0 < K) :
   · filter_upwards [self_mem_nhdsWithin] with p (hp : 0 < p)
     exact div_le_self (mul_nonneg hK.le hp.le) (by nlinarith [mul_pos hK hp])
 
+/-- Coverage approaches one at high pressure. -/
 theorem coverage_tendsto_one {K : ℝ} (hK : 0 < K) : Tendsto (coverage K) atTop (nhds 1) := by
   have hd : Tendsto (fun p : ℝ => 1 + K * p) atTop atTop :=
     tendsto_atTop_add_const_left _ _ ((tendsto_const_mul_atTop_of_pos hK).2 tendsto_id)
@@ -156,6 +162,7 @@ theorem coverage_tendsto_one {K : ℝ} (hK : 0 < K) : Tendsto (coverage K) atTop
   field_simp [show 1 + K * p ≠ 0 by positivity]
   ring
 
+/-- The Langmuir response is strictly concave in pressure. -/
 theorem coverage_strictConcaveOn {K : ℝ} (hK : 0 < K) :
     StrictConcaveOn ℝ (Set.Ioi 0) (coverage K) := by
   have slope {a b : ℝ} (ha : 0 < a) (hab : a < b) :
@@ -173,12 +180,14 @@ theorem coverage_strictConcaveOn {K : ℝ} (hK : 0 < K) :
   exact mul_lt_mul_of_pos_left (by nlinarith [mul_lt_mul_of_pos_left (hxy.trans hyz) hK])
     (by positivity)
 
+/-- Reciprocal coverage is affine in reciprocal pressure. -/
 theorem inv_coverage_eq {K p : ℝ} (hK : 0 < K) (hp : 0 < p) :
     1 / coverage K p = 1 + 1 / (K * p) := by
   unfold coverage
   field_simp
   ring
 
+/-- The occupied-to-vacant ratio equals affinity times pressure. -/
 theorem coverage_over_vacancy {K p : ℝ} (hK : 0 < K) (hp : 0 < p) :
     coverage K p / (1 - coverage K p) = K * p := by
   apply (div_eq_iff (sub_pos.mpr (coverage_lt_one hK hp)).ne').2
@@ -186,12 +195,14 @@ theorem coverage_over_vacancy {K p : ℝ} (hK : 0 < K) (hp : 0 < p) :
   field_simp
   ring
 
+/-- The reciprocal uptake plot separates capacity from affinity. -/
 theorem adsorbedAmount_lineweaverBurk {nMax K p : ℝ} (hn : 0 < nMax) (hK : 0 < K) (hp : 0 < p) :
     1 / adsorbedAmount nMax K p = 1 / nMax + (1 / (nMax * K)) * (1 / p) := by
   unfold adsorbedAmount coverage
   field_simp
   ring
 
+/-- The reciprocal plot identifies the saturation capacity. -/
 theorem lineweaverBurk_identifies_capacity {nMax₁ K₁ nMax₂ K₂ : ℝ} (h₁ : 0 < nMax₁) (hK₁ : 0 < K₁)
     (h₂ : 0 < nMax₂) (hK₂ : 0 < K₂)
     (h : ∀ p : ℝ, 0 < p → adsorbedAmount nMax₁ K₁ p = adsorbedAmount nMax₂ K₂ p) :
@@ -204,6 +215,7 @@ theorem lineweaverBurk_identifies_capacity {nMax₁ K₁ nMax₂ K₂ : ℝ} (h�
     linarith [affine 1 (by norm_num), affine 2 (by norm_num)]
   simpa using intercept
 
+/-- Competing site balances determine the two occupied fractions. -/
 theorem competitive_coverage_eq_of_site_balance {n : ℕ} (ka kd p : Fin n → ℝ) (theta : Fin n → ℝ)
     (thetaV : ℝ) (hkd : ∀ i, kd i ≠ 0) (hsite : (∑ i, theta i) + thetaV = 1)
     (hbal : ∀ i, ka i * p i * thetaV = kd i * theta i) :
@@ -219,6 +231,7 @@ theorem competitive_coverage_eq_of_site_balance {n : ℕ} (ka kd p : Fin n → �
   rw [← hr i]
   linear_combination (ka i / kd i * p i) * hv
 
+/-- Competition at finite positive pressures leaves some sites vacant. -/
 theorem competitiveCoverage_sum_lt_one {n : ℕ} {K p : Fin n → ℝ} (hK : ∀ i, 0 < K i)
     (hp : ∀ i, 0 < p i) : ∑ i, competitiveCoverage K p i < 1 := by
   unfold competitiveCoverage
@@ -226,6 +239,7 @@ theorem competitiveCoverage_sum_lt_one {n : ℕ} {K p : Fin n → ℝ} (hK : ∀
   have hs : 0 ≤ ∑ i, K i * p i := Finset.sum_nonneg fun i _ => (mul_pos (hK i) (hp i)).le
   exact (div_lt_one (by positivity)).2 (by linarith)
 
+/-- The high-pressure reciprocal uptake limit gives the vertical intercept. -/
 theorem tendsto_inv_adsorbedAmount_eq_intercept {nMax K : ℝ} (hn : 0 < nMax) (hK : 0 < K) :
     Tendsto (fun p : ℝ => 1 / adsorbedAmount nMax K p) atTop (nhds (1 / nMax)) := by
   have hq : Tendsto (adsorbedAmount nMax K) atTop (𝓝 nMax) := by
@@ -233,6 +247,7 @@ theorem tendsto_inv_adsorbedAmount_eq_intercept {nMax K : ℝ} (hn : 0 < nMax) (
     simpa only [mul_one] using (coverage_tendsto_one hK).const_mul nMax
   exact tendsto_const_nhds.div hq hn.ne'
 
+/-- Positive kinetic data yield physical coverage and the reciprocal uptake law. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     0 < coverage (langmuirK M.ka M.kd) M.p ∧
       coverage (langmuirK M.ka M.kd) M.p < 1 ∧
@@ -248,6 +263,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 def adsorptionField (ka kd p theta : ℝ) : ℝ :=
   ka * p * (1 - theta) - kd * theta
 
+/-- The adsorption field vanishes exactly at Langmuir coverage. -/
 theorem adsorptionField_eq_zero_iff {ka kd p theta : ℝ}
     (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p) :
     adsorptionField ka kd p theta = 0 ↔ theta = coverage (langmuirK ka kd) p := by
@@ -292,6 +308,7 @@ theorem adsorptionODE_solution_formula {ka kd p : ℝ} {theta : ℝ → ℝ}
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, ← (eq_div_iff (Real.exp_pos _).ne').2 hc]
   ring
 
+/-- An initial coverage specifies a unique adsorption trajectory. -/
 theorem adsorptionODE_existsUnique {ka kd p theta0 : ℝ}
     (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p) :
     ∃! theta : ℝ → ℝ, theta 0 = theta0 ∧
@@ -310,6 +327,7 @@ theorem adsorptionODE_existsUnique {ka kd p theta0 : ℝ}
     funext t
     simpa only [hy] using adsorptionODE_solution_formula hka hkd hp hode t
 
+/-- Every adsorption trajectory approaches the equilibrium coverage. -/
 theorem adsorptionODE_tendsto_coverage {ka kd p : ℝ} {theta : ℝ → ℝ}
     (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p)
     (hode : ∀ t, HasDerivAt theta (adsorptionField ka kd p (theta t)) t) :
@@ -321,6 +339,7 @@ theorem adsorptionODE_tendsto_coverage {ka kd p : ℝ} {theta : ℝ → ℝ}
   simp only [mul_zero, add_zero] at hl
   exact hl.congr fun t => (adsorptionODE_solution_formula hka hkd hp hode t).symm
 
+/-- The Langmuir equilibrium is locally asymptotically stable. -/
 theorem adsorptionODE_asymptoticallyStable {ka kd p : ℝ}
     (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p) :
     Dynamics.LocallyAsymptoticallyStableWithin Set.univ
@@ -377,6 +396,7 @@ private theorem singleSite_Z (β eps μ : ℝ) :
   change Real.exp (-(β * (eps - μ))) + Real.exp (-(β * 0)) = _
   simp
 
+/-- A single site's Boltzmann occupation gives Langmuir coverage. -/
 theorem singleSite_boltzmann_eq_coverage {β μ μ0 eps p0 p : ℝ}
     (hβ : 0 < β) (hp0 : 0 < p0) (hp : 0 < p)
     (hμ : μ = μ0 + (1 / β) * Real.log (p / p0)) :
@@ -403,6 +423,7 @@ theorem grandPotential_hasDerivAt_coverage {β μ μ0 eps p0 p : ℝ}
   change 1 / β * (Real.exp _ * β / _) = Real.exp (-(β * (eps - μ))) / _
   field_simp
 
+/-- A competitive site has the corresponding Boltzmann occupation probabilities. -/
 theorem competitiveCoverage_eq_boltzmann_site {n : ℕ} {β p0 : ℝ} {eps μ μ0 p : Fin n → ℝ}
     (hβ : 0 < β) (hp0 : 0 < p0) (hp : ∀ i, 0 < p i)
     (hμ : ∀ i, μ i = μ0 i + (1 / β) * Real.log (p i / p0)) (i : Fin n) :
@@ -426,6 +447,7 @@ theorem firstPrinciples_langmuir_witness :
   unfold adsorptionField coverage langmuirK
   norm_num [Real.exp_log]
 
+/-- Unit kinetic parameters realize a positive Langmuir model. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, one_pos, 1, one_pos, 1, one_pos, 1, one_pos⟩⟩
 
@@ -509,47 +531,5 @@ theorem coverage_in_units_pos (u : UnitScale) (K : Quantity InversePressure)
   apply coverage_pos <;> chemlib_pos
 
 end
-
-end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-
-namespace Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-
-open Chemlib.SurfaceAndCatalysis.IsothermClass
-
-/-- Langmuir response extended by zero outside the positive pressure range. -/
-noncomputable instance siteLaw : AdsorptionIsotherm ModelAssumptions :=
-  AdsorptionIsotherm.ofPositivePressure (fun m => coverage (langmuirK m.ka m.kd))
-    (fun m _ hp => (coverage_pos (div_pos m.ka_pos m.kd_pos) hp).le)
-    (fun m _ hp => (coverage_lt_one (div_pos m.ka_pos m.kd_pos) hp).le)
-    (fun m => (coverage_strictMonoOn (div_pos m.ka_pos m.kd_pos)).monotoneOn)
-
-/-- At the reference pressure the remaining site fraction lies in the unit interval. -/
-theorem reference_vacancy (m : ModelAssumptions) :
-    1 - coverage (langmuirK m.ka m.kd) m.p ∈ Set.Icc (0 : ℝ) 1 := by
-  have h : 1 - siteLaw.coverage m m.p ∈ Set.Icc (0 : ℝ) 1 :=
-    vacancy_mem_Icc m m.p_pos.le
-  change 1 - extendZeroPressure (coverage (langmuirK m.ka m.kd)) m.p ∈ _ at h
-  rwa [extendZeroPressure_of_pos _ m.p_pos] at h
-
-end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-
-namespace Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-
-/-- Adsorption and desorption in vacant and occupied site coordinates. -/
-def siteMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
-  !![-1, 1;
-     1, -1]
-
-/-- A strictly positive conserved weighting of the site coordinates. -/
-theorem site_conserved_weights :
-    ∃ w : Fin 2 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 2,
-      ∑ i, w i * siteMatrix i j = 0 := by
-  chemlib_crn
-
-/-- A steady flux that uses every site channel. -/
-theorem site_steady_flux :
-    ∃ v : Fin 2 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 2,
-      ∑ j, siteMatrix i j * v j = 0 := by
-  chemlib_crn
 
 end Chemlib.SurfaceAndCatalysis.LangmuirIsotherm

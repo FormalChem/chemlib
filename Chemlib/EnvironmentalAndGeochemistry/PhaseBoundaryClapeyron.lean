@@ -17,9 +17,8 @@ public import Chemlib.Thermodynamics.PhaseCoexistence
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` adds `temperature_pos` and `volume_jump_ne`
-  to `PhaseCoexistence.CoexistenceAt`, inheriting `first_diff`, `second_diff`,
-  `pressure_diff` and `equilibrium`. These are local slope hypotheses.
+- **Premise structure**: The slope criterion assumes `CoexistenceAt ph P T`, positive
+  temperature and a nonzero jump in molar volume.
   `clausiusClapeyron_two_temperatures` takes its interval hypotheses explicitly.
   In that regime the volume jump is positive by the ideal gas law and zero liquid volume.
 - **Physical idealizations**: Two pure phases coexist along a differentiable pressure
@@ -44,39 +43,34 @@ open Set
 
 noncomputable section
 
-/-- Local assumptions for the slope and monotonicity criteria. The integrated law uses
-coexistence throughout a convex interval at positive temperatures and pressures, a positive
-gas constant, ideal vapour, zero liquid volume and constant latent heat. -/
-structure ModelAssumptions (ph : Phases) (P : ℝ → ℝ) (T : ℝ) : Prop
-    extends CoexistenceAt ph P T where
-  /-- Positive absolute temperature at the coexistence point. -/
-  temperature_pos : 0 < T
-  /-- The two molar volumes differ, so the Clapeyron slope is defined. -/
-  volume_jump_ne : jump molarVolume ph (T, P T) ≠ 0
-
 variable {ph : Phases} {P : ℝ → ℝ} {T R : ℝ}
 
-theorem pressure_slope_pos_iff (h : ModelAssumptions ph P T) :
+/-- The pressure slope is positive exactly when the two jumps have the same strict sign. -/
+theorem pressure_slope_pos_iff (h : CoexistenceAt ph P T) (hT : 0 < T)
+    (hv : jump molarVolume ph (T, P T) ≠ 0) :
     0 < deriv P T ↔ 0 < jump molarEnthalpy ph (T, P T) * jump molarVolume ph (T, P T) := by
-  rw [clapeyron_enthalpy_slope h.toCoexistenceAt h.temperature_pos.ne' h.volume_jump_ne,
-    div_pos_iff, mul_pos_iff_of_pos_left h.temperature_pos,
+  rw [clapeyron_enthalpy_slope h hT.ne' hv,
+    div_pos_iff, mul_pos_iff_of_pos_left hT,
     mul_neg_iff, mul_pos_iff]
-  simp [h.temperature_pos, not_lt_of_gt h.temperature_pos]
+  simp [hT, not_lt_of_gt hT]
 
 /-- Endpoint continuity suffices; sign and coexistence are only needed in the interior. -/
 theorem coexistence_pressure_strictMonoOn {I : Set ℝ} (hI : Convex ℝ I) (hc : ContinuousOn P I)
-    (h : ∀ t ∈ interior I, ModelAssumptions ph P t)
+    (h : ∀ t ∈ interior I, CoexistenceAt ph P t) (hT : ∀ t ∈ interior I, 0 < t)
+    (hv : ∀ t ∈ interior I, jump molarVolume ph (t, P t) ≠ 0)
     (hs : ∀ t ∈ interior I, 0 < jump molarEnthalpy ph (t, P t) * jump molarVolume ph (t, P t)) :
     StrictMonoOn P I :=
-  strictMonoOn_of_deriv_pos hI hc fun t ht => (pressure_slope_pos_iff (h t ht)).2 (hs t ht)
+  strictMonoOn_of_deriv_pos hI hc fun t ht =>
+    (pressure_slope_pos_iff (h t ht) (hT t ht) (hv t ht)).2 (hs t ht)
 
 /-- Exact logarithmic slope retaining the finite liquid molar volume. -/
-theorem idealVapour_log_slope_finiteLiquid (h : ModelAssumptions ph P T) (hp : 0 < P T)
+theorem idealVapour_log_slope_finiteLiquid (h : CoexistenceAt ph P T) (hT : 0 < T)
+    (hv : jump molarVolume ph (T, P T) ≠ 0) (hp : 0 < P T)
     (hgas : P T * molarVolume ph.second (T, P T) = R * T) :
     HasDerivAt (fun t => Real.log (P t))
       (jump molarEnthalpy ph (T, P T) / (T * (R * T - P T * molarVolume ph.first (T, P T)))) T := by
   apply (h.pressure_diff.hasDerivAt.log hp.ne').congr_deriv
-  rw [clapeyron_enthalpy_slope h.toCoexistenceAt h.temperature_pos.ne' h.volume_jump_ne,
+  rw [clapeyron_enthalpy_slope h hT.ne' hv,
     ← idealVapour_volume_jump hgas, div_div]
   ring
 
@@ -143,13 +137,13 @@ theorem clausiusClapeyron_two_temperatures_witness :
 Its enthalpy jump varies with temperature. -/
 theorem modelAssumptions_realizable :
     ∃ (ph : Phases) (P : ℝ → ℝ), ∀ T : ℝ, 0 < T →
-      ModelAssumptions ph P T ∧ jump molarVolume ph (T, P T) = 1 ∧
+      CoexistenceAt ph P T ∧ jump molarVolume ph (T, P T) = 1 ∧
         jump molarEnthalpy ph (T, P T) = T := by
   let A := ContinuousLinearMap.snd ℝ ℝ ℝ
   let B := A + A - ContinuousLinearMap.fst ℝ ℝ ℝ
   let pair : Phases := ⟨A, B⟩
   refine ⟨pair, id, ?_⟩
-  intro t ht
+  intro t _
   have hc : CoexistenceAt pair id t := by
     refine ⟨A.differentiableAt, B.differentiableAt, differentiableAt_id, ?_⟩
     exact Filter.Eventually.of_forall fun x => by simp [pair, B, A]
@@ -157,20 +151,11 @@ theorem modelAssumptions_realizable :
     change fderiv ℝ (⇑B) (t, t) (0, 1) - fderiv ℝ (⇑A) (t, t) (0, 1) = 1
     rw [A.fderiv, B.fderiv]
     simp [A, B]
-  refine ⟨⟨hc, ht, hv ▸ one_ne_zero⟩, hv, ?_⟩
+  refine ⟨hc, hv, ?_⟩
   rw [coexistence_enthalpy_jump hc.equilibrium.eq_of_nhds, ← coexistence_tangent hc, hv]
   simp
 
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions
-    ⟨Prod.snd, fun z => z.2 + z.2 - z.1⟩ id 1) := by
-  let A := ContinuousLinearMap.snd ℝ ℝ ℝ
-  let B := A + A - ContinuousLinearMap.fst ℝ ℝ ℝ
-  refine ⟨⟨coexistenceAt_witness, zero_lt_one, ?_⟩⟩
-  change fderiv ℝ (⇑B) (1, 1) (0, 1) - fderiv ℝ (⇑A) (1, 1) (0, 1) ≠ 0
-  rw [A.fderiv, B.fderiv]
-  norm_num [A, B]
 
 /-- At positive absolute temperature the coexistence slope is the latent heat over TΔV. -/
 theorem pressure_slope_of_temperature (t : Chemlib.Foundations.Premises.PositiveTemperature)
@@ -211,10 +196,11 @@ noncomputable def clapeyronSlope
 
 /-- The measured slope agrees with the derivative along the coexistence curve. -/
 theorem clapeyronSlope_deriv {ph : Phases} {P : ℝ → ℝ} {T : ℝ}
-    (h : ModelAssumptions ph P T) :
+    (h : CoexistenceAt ph P T) (hT : 0 < T)
+    (hv : jump molarVolume ph (T, P T) ≠ 0) :
     (clapeyronSlope ⟨jump molarEnthalpy ph (T, P T)⟩ ⟨T⟩
       ⟨jump molarVolume ph (T, P T)⟩).value = deriv P T :=
-  (clapeyron_enthalpy_slope h.toCoexistenceAt h.temperature_pos.ne' h.volume_jump_ne).symm
+  (clapeyron_enthalpy_slope h hT.ne' hv).symm
 
 /-- Recover the enthalpy jump when temperature and volume jump are nonzero. -/
 theorem clapeyronSlope_enthalpy (dh : Quantity MolarEnergy) (temp : Quantity (base .temperature))
@@ -224,8 +210,6 @@ theorem clapeyronSlope_enthalpy (dh : Quantity MolarEnergy) (temp : Quantity (ba
   chemlib_thermo
 
 open Chemlib.Foundations
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Molar thermal energy at 298.15 K in kJ/mol. -/
 theorem thermal_energy_ambient :
@@ -251,18 +235,17 @@ theorem thermal_energy_ice_bounds :
       Set.Ioo 2.271 2.272 := by
   chemlib_interval
 
-open Chemlib.Thermodynamics.PhaseCoexistence
-
 /-- Positive climate sensitivity and coexistence slope give a positive first-order
 pressure shift under a doubling of the absorbing gas. -/
 theorem doubling_pressure_shift {A : Type*} [LinearTransportLaw A] (a : A)
     (ha : 0 < LinearTransportLaw.L a) (s : RadiativeForcing.ModelAssumptions)
     {b : ℝ} (hb : 0 < b) {ph : Phases} {P : ℝ → ℝ} {T : ℝ}
-    (h : ModelAssumptions ph P T)
+    (h : CoexistenceAt ph P T) (hT : 0 < T)
+    (hv : jump molarVolume ph (T, P T) ≠ 0)
     (hj : 0 < jump molarEnthalpy ph (T, P T) * jump molarVolume ph (T, P T)) :
     0 < deriv P T * LinearTransportLaw.J a (RadiativeForcing.forcing s b (2 * b)) := by
   rw [LinearTransportLaw.linear, RadiativeForcing.doubling_forcing s hb]
-  exact mul_pos ((pressure_slope_pos_iff h).mpr hj) (mul_pos ha
+  exact mul_pos ((pressure_slope_pos_iff h hT hv).mpr hj) (mul_pos ha
     (mul_pos (div_pos s.contrast_pos s.decay_pos) (Real.log_pos (by norm_num))))
 
 end Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron

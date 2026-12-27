@@ -7,7 +7,6 @@ module
 public import Chemlib.Composition.PlaceInvariants
 
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.PetriNet
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
@@ -50,6 +49,7 @@ variable {P T : Type*} [Fintype P] [Fintype T]
 def integerKernel (N : Net P T) : Submodule ℤ (T → ℤ) :=
   LinearMap.ker (incidence N).mulVecLin
 
+/-- Integer kernel membership is exactly the T-invariant condition. -/
 theorem mem_integerKernel_iff (N : Net P T) (x : T → ℤ) :
     x ∈ integerKernel N ↔ IsTInvariant N x := Iff.rfl
 
@@ -95,12 +95,14 @@ theorem stateEquation (h : Fires N m σ n) :
         simp [parikhInt, parikh_cons, Pi.single_apply, apply_ite]
       rw [hcount, Matrix.mulVec_add, Matrix.mulVec_single_one, ih tail, fire_state step, add_assoc]
 
+/-- Every reachable marking satisfies the state equation for some transition counts. -/
 theorem reachable_stateEquation (h : Reachable N m n) :
     ∃ σ, Fires N m σ n ∧
       signedMarking n = signedMarking m + (incidence N).mulVec (parikhInt σ) := by
   obtain ⟨σ, hσ⟩ := h
   exact ⟨σ, hσ, stateEquation hσ⟩
 
+/-- The counts of a closed execution form a T-invariant. -/
 theorem cycle_isTInvariant (h : Fires N m σ m) : IsTInvariant N (parikhInt σ) :=
   (fires_cycle_iff_tInvariant h).mp rfl
 
@@ -108,6 +110,7 @@ theorem cycle_isTInvariant (h : Fires N m σ m) : IsTInvariant N (parikhInt σ) 
 noncomputable def firingWord (x : T → ℕ) : List T :=
   (Finset.univ : Finset T).toList.flatMap fun t => List.replicate (x t) t
 
+/-- The canonical firing word realizes the prescribed multiplicities. -/
 theorem parikh_firingWord (x : T → ℕ) : parikh (firingWord x) = x := by
   funext t
   simp [parikh, firingWord, List.count_flatMap, Finset.sum_map_toList,
@@ -141,6 +144,7 @@ theorem fires_firingWord_of_invariant (x : T → ℕ)
 def CyclicallyRealizable (N : Net P T) (x : T → ℕ) : Prop :=
   ∃ (m : Marking P) (σ : List T), parikh σ = x ∧ Fires N m σ m
 
+/-- Nonnegative counts occur in a cycle exactly when they satisfy the kernel equation. -/
 theorem cyclicallyRealizable_iff (x : T → ℕ) :
     CyclicallyRealizable N x ↔ IsTInvariant N (fun t => (x t : ℤ)) := by
   constructor
@@ -174,6 +178,7 @@ def Consistent (N : Net P T) : Prop :=
   ∃ (m : Marking P) (σ : List T), Fires N m σ m ∧ ∀ t, t ∈ σ
 
 omit [DecidableEq T] in
+/-- A net is consistent exactly when its integer kernel contains a strictly positive vector. -/
 theorem consistent_iff_positive_integer_kernel :
     Consistent N ↔ ∃ x : T → ℤ, (∀ t, 0 < x t) ∧ IsTInvariant N x := by
   classical
@@ -266,17 +271,5 @@ theorem cycleChange_zero {x : T → ℤ} (hx : IsTInvariant N x) (p : P)
   simp
 
 end
-
-end Chemlib.Composition.TInvariants
-
-namespace Chemlib.Composition.TInvariants
-
-open Chemlib.Foundations PetriNet StoichiometricSystem
-
-/-- Adding a real transition cycle leaves every place response unchanged. -/
-theorem change_add_cycle {P T : Type*} [Fintype P] [Fintype T] (N : Net P T)
-    (v w : T → ℝ) (hw : (Stoichiometry.castReal (incidence N)).mulVec w = 0) :
-    change N (v + w) = change N v := by
-  rw [change_add, show change N w = 0 from hw, add_zero]
 
 end Chemlib.Composition.TInvariants

@@ -6,8 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Foundations.Premises
-public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Data.Fintype.BigOperators
 public import Chemlib.SurfaceAndCatalysis.Simplex
@@ -60,14 +58,17 @@ structure IsSiteEquilibrium (ka kd p θ : ι → ℝ) : Prop where
 
 variable {K ka kd p θ : ι → ℝ}
 
+/-- The common denominator of the competitive fractions is positive. -/
 theorem competitiveDenom_pos (hK : ∀ i, 0 < K i) (hp : ∀ i, 0 < p i) :
     0 < competitiveDenom K p :=
   add_pos_of_pos_of_nonneg one_pos (Finset.sum_nonneg fun i _ => (mul_pos (hK i) (hp i)).le)
 
+/-- Positive activity and affinity give a positive competitive fraction. -/
 theorem competitiveCoverage_pos (hK : ∀ i, 0 < K i) (hp : ∀ i, 0 < p i) (i : ι) :
     0 < competitiveCoverage K p i :=
   div_pos (mul_pos (hK i) (hp i)) (competitiveDenom_pos hK hp)
 
+/-- The vacant fraction is the reciprocal of the competitive denominator. -/
 theorem vacancy_competitiveCoverage (hK : ∀ i, 0 < K i) (hp : ∀ i, 0 < p i) :
     vacancy (competitiveCoverage K p) = (competitiveDenom K p)⁻¹ := by
   unfold vacancy competitiveCoverage
@@ -107,61 +108,33 @@ theorem competitiveCoverage_isSiteEquilibrium (hka : ∀ i, 0 < ka i) (hkd : ∀
   · intro i
     rw [balance_iff hkd, vacancy_competitiveCoverage hK hp, competitiveCoverage, div_eq_mul_inv]
 
+/-- One competing species recovers the single-site Langmuir law. -/
 theorem competitiveCoverage_unit_eq_langmuir (ka kd p : Unit → ℝ) :
     competitiveCoverage (siteEquilibriumK ka kd) p () =
       LangmuirIsotherm.coverage (LangmuirIsotherm.langmuirK (ka ()) (kd ())) (p ()) := by
   rw [competitiveCoverage, competitiveDenom, Fintype.sum_unique]
   rfl
 
+/-- The true index gives the first two-species coverage. -/
 theorem competitiveCoverage_bool_true_eq (K p : Bool → ℝ) :
     competitiveCoverage K p true =
       CompetitiveLangmuir.coverage1 (K true) (K false) (p true) (p false) := by
   rw [competitiveCoverage, competitiveDenom, Fintype.sum_bool, ← add_assoc]
   rfl
 
+/-- The false index gives the second two-species coverage. -/
 theorem competitiveCoverage_bool_false_eq (K p : Bool → ℝ) :
     competitiveCoverage K p false =
       CompetitiveLangmuir.coverage2 (K true) (K false) (p true) (p false) := by
   rw [competitiveCoverage, competitiveDenom, Fintype.sum_bool, ← add_assoc]
   rfl
 
+/-- A single species with unit rates and pressure admits an equilibrium. -/
 theorem isSiteEquilibrium_witness :
     ∃ ka kd p θ : Unit → ℝ, IsSiteEquilibrium ka kd p θ :=
   ⟨fun _ => 1, fun _ => 1, fun _ => 1, _,
     competitiveCoverage_isSiteEquilibrium (fun _ => one_pos) (fun _ => one_pos)
       (fun _ => one_pos)⟩
-
-open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
-
-/-- Adsorption and desorption rates of one site family at fixed temperature. -/
-structure KineticSite extends PositiveTemperature where
-  /-- Adsorption rate coefficient. -/
-  ka : ℝ
-  /-- Desorption rate coefficient. -/
-  kd : ℝ
-  ka_pos : 0 < ka
-  kd_pos : 0 < kd
-
-/-- Equal unit rates give unit equilibrium affinity. -/
-theorem kineticSite_nonempty : Nonempty KineticSite :=
-  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
-
-instance : AdsorptionIsotherm KineticSite :=
-  AdsorptionIsotherm.comap fun m => LangmuirSite.mk (m.ka / m.kd) (div_pos m.ka_pos m.kd_pos)
-
-/-- With a single adsorbate the competitive site balance gives this response curve. -/
-theorem KineticSite.coverage_eq (m : KineticSite) (x : ℝ) :
-    AdsorptionIsotherm.coverage m x =
-      competitiveCoverage (siteEquilibriumK (fun _ => m.ka) (fun _ => m.kd)) (fun _ => x) () :=
-  (competitiveCoverage_unit_eq_langmuir (fun _ => m.ka) (fun _ => m.kd) (fun _ => x)).symm
-
-/-- The ratio of forward and reverse rate scales sets the odds. -/
-theorem KineticSite.odds_eq (m : KineticSite) {x : ℝ} (hx : 0 ≤ x) :
-    occupancyOdds m x = m.ka / m.kd * x :=
-  LangmuirSite.occupancyOdds_eq ⟨_, div_pos m.ka_pos m.kd_pos⟩ hx
-
-end
-noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

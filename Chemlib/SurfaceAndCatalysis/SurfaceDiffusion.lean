@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.Premises
-public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.ChemicalEngineering.DimensionalTransport
 public import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -86,6 +86,7 @@ private theorem coordinate_square_from {d : ℕ} (hd : 0 < d) (a : ℝ) (k : Fin
     field_simp
     ring
 
+/-- The mean square displacement in one coordinate grows linearly with the step count. -/
 theorem walk_coordinate_msd {d : ℕ} (hd : 0 < d) (a : ℝ) (k : Fin d) (n : ℕ) :
     walkExpectation a (fun x => (x k) ^ 2) n 0 = n * a ^ 2 / d := by
   simpa using coordinate_square_from hd a k n 0
@@ -133,6 +134,7 @@ theorem poissonExpectation_eq_measure_sum {d : ℕ} (a : ℝ) (rate t : ℝ≥0)
       (ProbabilityTheory.poissonMeasure (rate * t)).real {n} * walkExpectation a f n 0 := by
   simp only [poissonExpectation, ProbabilityTheory.poissonMeasure_real_singleton, NNReal.coe_mul]
 
+/-- Poisson averaging gives a mean square displacement proportional to elapsed time. -/
 theorem poisson_msd {d : ℕ} (hd : 0 < d) (a rate t : ℝ) :
     poissonExpectation a rate t (fun x : Position d => ‖x‖ ^ 2) = rate * a ^ 2 * t := by
   unfold poissonExpectation
@@ -158,6 +160,7 @@ theorem poisson_variance_one (a rate t : ℝ) :
 /-- Einstein coefficient for a total jump rate `rate` in `d` dimensions. -/
 def diffusivity (d : ℕ) (a rate : ℝ) : ℝ := a ^ 2 * rate / (2 * d)
 
+/-- The Einstein limit recovers diffusivity from the averaged displacement. -/
 theorem einstein_limit {d : ℕ} (hd : 0 < d) (a rate : ℝ) :
     Tendsto (fun t => poissonExpectation a rate t (fun x : Position d => ‖x‖ ^ 2) /
       (2 * d * t)) atTop (𝓝 (diffusivity d a rate)) := by
@@ -166,12 +169,15 @@ theorem einstein_limit {d : ℕ} (hd : 0 < d) (a rate : ℝ) :
   rw [poisson_msd hd, diffusivity]
   field_simp
 
+/-- In one dimension the squared step length times the jump rate is twice diffusivity. -/
 theorem diffusivity_one (a rate : ℝ) : diffusivity 1 a rate = a ^ 2 * rate / 2 := by
   norm_num [diffusivity]
 
+/-- In two dimensions the squared step length times the jump rate is four times diffusivity. -/
 theorem diffusivity_two (a rate : ℝ) : diffusivity 2 a rate = a ^ 2 * rate / 4 := by
   norm_num [diffusivity]
 
+/-- In three dimensions the squared step length times the jump rate is six times diffusivity. -/
 theorem diffusivity_three (a rate : ℝ) : diffusivity 3 a rate = a ^ 2 * rate / 6 := by
   norm_num [diffusivity]
 
@@ -179,6 +185,7 @@ theorem diffusivity_three (a rate : ℝ) : diffusivity 3 a rate = a ^ 2 * rate /
 def activatedDiffusivity (d : ℕ) (a ν E R T : ℝ) : ℝ :=
   diffusivity d a (arrhenius ν E R T)
 
+/-- An activated jump rate gives Arrhenius diffusivity. -/
 theorem activated_eq_arrhenius (d : ℕ) (a ν E R : ℝ) :
     activatedDiffusivity d a ν E R = arrhenius (diffusivity d a ν) E R := by
   funext T
@@ -194,37 +201,44 @@ section Temperature
 
 variable {d : ℕ} {a ν E R T : ℝ}
 
+/-- Positive jump parameters give positive activated diffusivity. -/
 theorem activated_pos (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) :
     0 < activatedDiffusivity d a ν E R T := by
   rw [activated_eq_arrhenius]
   exact Chemlib.Kinetics.ArrheniusLaw.arrhenius_pos (prefactor_pos hd ha hν)
 
+/-- The thermal derivative of diffusivity follows the Arrhenius law. -/
 theorem activated_hasDerivAt (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (hR : 0 < R) (hT : 0 < T) :
     HasDerivAt (activatedDiffusivity d a ν E R)
       (activatedDiffusivity d a ν E R T * (E / (R * T ^ 2))) T := by
   rw [activated_eq_arrhenius]
   exact Chemlib.Kinetics.ArrheniusLaw.arrhenius_hasDerivAt (prefactor_pos hd ha hν) hR hT
 
+/-- A positive barrier gives a positive temperature derivative. -/
 theorem activated_deriv_pos (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (hE : 0 < E)
     (hR : 0 < R) (hT : 0 < T) : 0 < deriv (activatedDiffusivity d a ν E R) T := by
   rw [activated_eq_arrhenius]
   exact Chemlib.Kinetics.ArrheniusLaw.arrhenius_deriv_pos (prefactor_pos hd ha hν) hE hR hT
 
+/-- Activated diffusivity increases strictly with positive temperature. -/
 theorem activated_strictMonoOn (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (hE : 0 < E)
     (hR : 0 < R) : StrictMonoOn (activatedDiffusivity d a ν E R) (Set.Ioi 0) := by
   rw [activated_eq_arrhenius]
   exact Chemlib.Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos (prefactor_pos hd ha hν) hE hR
 
+/-- Diffusivity tends to zero as temperature approaches absolute zero. -/
 theorem activated_tendsto_zero (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (hE : 0 < E)
     (hR : 0 < R) : Tendsto (activatedDiffusivity d a ν E R) (𝓝[>] 0) (𝓝 0) := by
   rw [activated_eq_arrhenius]
   exact Chemlib.Kinetics.ArrheniusLaw.arrhenius_tendsto_zero (prefactor_pos hd ha hν) hE hR
 
+/-- At high temperature diffusivity approaches the unattenuated jump value. -/
 theorem activated_tendsto_atTop (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (hE : 0 < E)
     (hR : 0 < R) : Tendsto (activatedDiffusivity d a ν E R) atTop (𝓝 (diffusivity d a ν)) := by
   rw [activated_eq_arrhenius]
   exact Chemlib.Kinetics.ArrheniusLaw.arrhenius_tendsto_atTop (prefactor_pos hd ha hν) hE hR
 
+/-- The slope of log diffusivity against inverse temperature is `-E / R`. -/
 theorem arrheniusPlot_slope (hd : 0 < d) (ha : 0 < a) (hν : 0 < ν) (x : ℝ) :
     HasDerivAt (fun u => Real.log (activatedDiffusivity d a ν E R (1 / u))) (-(E / R)) x := by
   simp_rw [activated_eq_arrhenius,
