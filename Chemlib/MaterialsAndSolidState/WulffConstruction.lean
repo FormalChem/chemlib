@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -79,11 +78,13 @@ def support (K : Set Space) (n : Direction) : ℝ :=
 def contact (γ : Direction → ℝ) (n : Direction) : Set Space :=
   {x ∈ wulff γ | ⟪x, (n : Space)⟫ = γ n}
 
+/-- The Wulff body is the intersection of supporting half-spaces. -/
 theorem wulff_eq_iInter (γ : Direction → ℝ) :
     wulff γ = ⋂ n : Direction, {x : Space | ⟪x, (n : Space)⟫ ≤ γ n} := by
   ext x
   simp [wulff]
 
+/-- The Wulff body is convex. -/
 theorem wulff_convex (γ : Direction → ℝ) : Convex ℝ (wulff γ) := by
   intro x hx y hy a b ha hb hab n
   simp only [inner_add_left, real_inner_smul_left]
@@ -112,6 +113,7 @@ private theorem outer_ball {f : Direction → ℝ} {R : ℝ} (hR : 0 ≤ R) (hf 
     field_simp
   exact heq ▸ (hx n).trans (hf n)
 
+/-- Uniform tension bounds sandwich the Wulff body between balls. -/
 theorem wulff_ball_bounds {γ : Direction → ℝ} (M : ModelAssumptions γ) :
     closedBall 0 M.innerRadius ⊆ wulff γ ∧ wulff γ ⊆ closedBall 0 M.outerRadius :=
   ⟨inner_ball M.lower, outer_ball
@@ -123,6 +125,7 @@ private theorem compact_of_bound {f : Direction → ℝ} {R : ℝ} (hR : 0 ≤ R
   rw [wulff_eq_iInter]
   exact isClosed_iInter fun n => isClosed_le (by fun_prop) continuous_const
 
+/-- A bounded closed Wulff body is compact. -/
 theorem wulff_isCompact {γ : Direction → ℝ} (M : ModelAssumptions γ) : IsCompact (wulff γ) :=
   compact_of_bound (M.positive.le.trans ((M.lower (Classical.arbitrary Direction)).trans
     (M.upper _))) M.upper
@@ -135,6 +138,7 @@ private theorem inner_le_support {γ : Direction → ℝ} {x : Space} (hx : x �
     (n : Direction) : ⟪x, (n : Space)⟫ ≤ support (wulff γ) n :=
   le_csSup ⟨γ n, by rintro _ ⟨y, hy, rfl⟩; exact hy n⟩ ⟨x, hx, rfl⟩
 
+/-- The support value cannot exceed the prescribed surface energy. -/
 theorem support_le_energy {γ : Direction → ℝ} (M : ModelAssumptions γ) (n : Direction) :
     support (wulff γ) n ≤ γ n :=
   csSup_le (Set.Nonempty.image _ ⟨0, origin_mem M⟩) (by
@@ -158,6 +162,7 @@ theorem wulff_support_envelope {γ : Direction → ℝ} (M : ModelAssumptions γ
     rintro _ ⟨x, hx, rfl⟩
     exact inner_le_support (hsub hx) n
 
+/-- Contact occurs exactly when support equals the prescribed energy. -/
 theorem contact_iff_support_eq {γ : Direction → ℝ} (M : ModelAssumptions γ) (n : Direction) :
     (contact γ n).Nonempty ↔ support (wulff γ) n = γ n := by
   constructor
@@ -246,6 +251,7 @@ theorem inactive_orientation_absent {γ : Direction → ℝ} (M : ModelAssumptio
   have hn := mt (contact_iff_support_eq M n).mp h.ne
   exact ⟨Set.not_nonempty_iff_eq_empty.mp hn, fun hγ hf => hn (facet_contact M hγ hf)⟩
 
+/-- Scaling surface tension scales the Wulff body. -/
 theorem wulff_scale (γ : Direction → ℝ) {a : ℝ} (ha : 0 < a) :
     wulff (fun n => a * γ n) = a • wulff γ := by
   apply Subset.antisymm
@@ -271,6 +277,7 @@ theorem facet_distance_ratio {γ : Direction → ℝ} (M : ModelAssumptions γ) 
   rw [← wulff_scale γ ha, (contact_iff_support_eq Ma n).mp hc]
   exact mul_div_cancel_right₀ a (M.positive.trans_le (M.lower n)).ne'
 
+/-- Isotropic tension gives a closed ball. -/
 theorem isotropic_wulff {r : ℝ} (hr : 0 ≤ r) :
     wulff (fun _ => r) = closedBall 0 r :=
   Subset.antisymm (outer_ball hr fun _ => le_rfl) (inner_ball fun _ => le_rfl)
@@ -498,6 +505,7 @@ def supportDistance (K : Set Space) (n : Direction)
   Quantity.cast (by dim_eq)
     ((⟨(support K n)⟩ : Quantity Dimensionless) * unit)
 
+/-- Evaluate the supporting distance in SI units. -/
 @[chemlib_simp] theorem supportDistance_value
     (K : Set Space) (n : Direction)
     (unit : Quantity (base .length)) :
@@ -506,6 +514,7 @@ def supportDistance (K : Set Space) (n : Direction)
   unfold supportDistance
   chemlib_units
 
+/-- The supporting distance transforms as a length. -/
 @[chemlib_simp] theorem supportDistance_toUnits
     (u : UnitScale) (K : Set Space) (n : Direction)
     (unit : Quantity (base .length)) :
@@ -517,18 +526,5 @@ def supportDistance (K : Set Space) (n : Direction)
   rw [supportDistance_value, Quantity.smul_value]
 
 end
-
-end Chemlib.MaterialsAndSolidState.WulffConstruction
-
-namespace Chemlib.MaterialsAndSolidState.WulffConstruction
-
-open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
-
-variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
-
-/-- For an isotropic tension, dividing by phase pressure gives a spherical Wulff body. -/
-theorem pressure_scaled_ball {γ : ℝ} (h : 0 ≤ γ) :
-    wulff (fun _ => γ / (pressure p).P) = Metric.closedBall 0 (γ / (pressure p).P) :=
-  isotropic_wulff (div_nonneg h (pressure p).P_pos.le)
 
 end Chemlib.MaterialsAndSolidState.WulffConstruction

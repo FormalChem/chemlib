@@ -4,19 +4,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.CRNTactics
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.CollisionTheory
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 /-!
 # Canonical transition state theory
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (15 local fields — `mass`, `planck`, `trans`,
+- **Premise structure**: `TransitionStateModel` (15 local fields — `mass`, `planck`, `trans`,
   `surface`, `reactant`, `qSurface`, `qReactant`, `mass_pos`, `planck_pos`, `trans_nonneg`,
   `trans_le_one`, `reactant_pos`, `qSurface_pos`, `qReactant_pos`, `quasiEquilibrium`; extends
   `ThermalState`, `BoltzmannConstant` with 6 inherited fields — `T`, `T_pos`, `R`, `R_pos`, `kB`,
@@ -78,7 +77,7 @@ def plot (trans kB planck R : ℝ) (G : ℝ → ℝ) (x : ℝ) : ℝ :=
   Real.log (eyringRate trans kB planck R x⁻¹ (G x⁻¹) / x⁻¹)
 
 /-- Reduced surface weights and populations in the same standard state. -/
-structure ModelAssumptions extends ThermalState, BoltzmannConstant where
+structure TransitionStateModel extends ThermalState, BoltzmannConstant where
   /-- Effective mass of the reaction coordinate. -/
   mass : ℝ
   /-- Planck constant setting the phase-space cell. -/
@@ -119,7 +118,7 @@ theorem normalFlux_eq {kB T mass : ℝ} (hk : 0 < kB) (hT : 0 < T) (hm : 0 < mas
   field_simp
 
 /-- Applying quasi-equilibrium after evaluating the one-way flux removes populations. -/
-theorem surfaceRate_eq_partition (M : ModelAssumptions) :
+theorem surfaceRate_eq_partition (M : TransitionStateModel) :
     surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant =
       M.trans * (M.kB * M.T / M.planck * (M.qSurface / M.qReactant)) := by
   rw [surfaceRate, normalFlux_eq M.kB_pos M.T_pos M.mass_pos]
@@ -128,7 +127,7 @@ theorem surfaceRate_eq_partition (M : ModelAssumptions) :
 
 /-- With positive partition sums the uncorrected partition rate is exact precisely at
 unit transmission, and strictly overestimates the rate at any smaller transmission. -/
-theorem partitionRate_unit_condition (M : ModelAssumptions) :
+theorem partitionRate_unit_condition (M : TransitionStateModel) :
     let ideal := M.kB * M.T / M.planck * (M.qSurface / M.qReactant)
     let rate := surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant
     (rate = ideal ↔ M.trans = 1) ∧ (rate < ideal ↔ M.trans < 1) := by
@@ -140,7 +139,7 @@ theorem partitionRate_unit_condition (M : ModelAssumptions) :
     by simpa only [one_mul] using (mul_lt_mul_iff_left₀ (b := M.trans) (c := 1) hp)⟩
 
 /-- Eyring's Gibbs expression follows from the flux and the partition free energy. -/
-theorem surfaceRate_eq_eyring (M : ModelAssumptions) :
+theorem surfaceRate_eq_eyring (M : TransitionStateModel) :
     surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant =
       eyringRate M.trans M.kB M.planck M.R M.T
         (activationGibbs M.R M.T M.qSurface M.qReactant) := by
@@ -302,11 +301,11 @@ theorem detailedBalance_iff {trans kB planck R T saddle gA gB a b : ℝ}
 
 /-- Equal unit populations realize quasi-equilibrium. At half transmission the
 uncorrected partition formula gives one while the actual rate is one half. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions ∧
-    ∃ M : ModelAssumptions,
+theorem transitionStateModel_nonempty : Nonempty TransitionStateModel ∧
+    ∃ M : TransitionStateModel,
       surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant = 1 / 2 ∧
       M.kB * M.T / M.planck * (M.qSurface / M.qReactant) = 1 := by
-  let M : ModelAssumptions := {
+  let M : TransitionStateModel := {
     T := 1, T_pos := one_pos, R := 1, R_pos := one_pos, kB := 1, kB_pos := one_pos
     mass := 1, mass_pos := one_pos, planck := 1, planck_pos := one_pos
     trans := 1 / 2, trans_nonneg := by norm_num, trans_le_one := by norm_num
@@ -320,7 +319,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions ∧
 
 /-- The population-derived rate has the Gibbs form and lies between zero and the
 unit-transmission partition rate. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem transitionStateModel_bridge (M : TransitionStateModel) :
     let rate := surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant
     rate = eyringRate M.trans M.kB M.planck M.R M.T
       (activationGibbs M.R M.T M.qSurface M.qReactant) ∧
@@ -338,7 +337,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   simp [eyringRate]
 
 /-- Positive transmission is exactly what makes the population-derived rate positive. -/
-theorem surfaceRate_pos_iff (M : ModelAssumptions) :
+theorem surfaceRate_pos_iff (M : TransitionStateModel) :
     0 < surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant ↔
       0 < M.trans := by
   rw [surfaceRate_eq_partition, mul_pos_iff_of_pos_right
@@ -380,14 +379,10 @@ theorem eyring_cycle_logRatio {M S J : Type*} [Fintype S] [Fintype J]
   · rw [smul_dotProduct, hz, smul_zero]
 
 end
-end Chemlib.Kinetics.TransitionStateTheory
-
-namespace Chemlib.Kinetics.TransitionStateTheory
-
 open Chemlib.Kinetics.ActivatedRateClass
 
 /-- Canonical crossing data with nonzero transmission. -/
-abbrev Transmitting := {m : ModelAssumptions // 0 < m.trans}
+abbrev Transmitting := {m : TransitionStateModel // 0 < m.trans}
 
 /-- Freeze the attempt frequency and Gibbs barrier at the reference temperature.
 Positive transmission excludes a vanishing prefactor. -/
@@ -402,32 +397,10 @@ noncomputable instance crossingLaw :
   rate_eq _ _ _ := by rw [neg_div]
 
 /-- The activated crossing law gives positive canonical flux at positive transmission. -/
-theorem surfaceRate_pos_of_trans (m : ModelAssumptions) (ht : 0 < m.trans) :
+theorem surfaceRate_pos_of_trans (m : TransitionStateModel) (ht : 0 < m.trans) :
     0 < surfaceRate m.trans m.kB m.T m.mass m.planck m.surface m.reactant := by
   rw [surfaceRate_eq_eyring]
   let p : Transmitting := ⟨m, ht⟩
   exact show 0 < crossingLaw.rate p (m.R * m.T) from rate_pos p (mul_pos m.R_pos m.T_pos)
-
-end Chemlib.Kinetics.TransitionStateTheory
-
-namespace Chemlib.Kinetics.TransitionStateTheory
-
-/-- Reactant, activated complex and product with recrossing. -/
-def crossingMatrix : Matrix (Fin 3) (Fin 4) ℚ :=
-  !![-1, 1, 0, 0;
-     1, -1, -1, 1;
-     0, 0, 1, -1]
-
-/-- A strictly positive conserved weighting of the crossing coordinates. -/
-theorem crossing_conserved_weights :
-    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 4,
-      ∑ i, w i * crossingMatrix i j = 0 := by
-  chemlib_crn
-
-/-- A steady flux that uses every crossing channel. -/
-theorem crossing_steady_flux :
-    ∃ v : Fin 4 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
-      ∑ j, crossingMatrix i j * v j = 0 := by
-  chemlib_crn
 
 end Chemlib.Kinetics.TransitionStateTheory

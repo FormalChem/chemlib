@@ -39,6 +39,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 @[expose] public section
 
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
+
 namespace Chemlib.Foundations.Units
 
 noncomputable section
@@ -121,45 +128,62 @@ def cast (h : d = e) (q : Quantity d) : Quantity e :=
   have _ := h
   ⟨q.value⟩
 
+/-- Dimension transport leaves the numerical magnitude unchanged. -/
 @[simp, chemlib_simp] theorem cast_value (h : d = e) (q : Quantity d) :
     (cast h q).value = q.value := rfl
 
+/-- At fixed dimension the magnitude determines the quantity. -/
 theorem value_injective : Function.Injective (Quantity.value (d := d)) :=
   fun _ _ h => Quantity.ext h
 
+/-- The zero quantity has zero magnitude. -/
 instance : Zero (Quantity d) := ⟨⟨0⟩⟩
+/-- Negation keeps the dimension fixed. -/
 instance : Neg (Quantity d) := ⟨fun x => ⟨-x.value⟩⟩
+/-- Natural multiples represent repeated addition. -/
 instance : SMul ℕ (Quantity d) := ⟨fun n x => ⟨n • x.value⟩⟩
+/-- Integer multiples allow signed repetitions. -/
 instance : SMul ℤ (Quantity d) := ⟨fun n x => ⟨n • x.value⟩⟩
+/-- Real scaling preserves dimensions. -/
 instance : SMul ℝ (Quantity d) := ⟨fun r x => ⟨r * x.value⟩⟩
+/-- Addition combines magnitudes of like dimensions. -/
 instance : Add (Quantity d) := ⟨fun x y => ⟨x.value + y.value⟩⟩
+/-- Subtraction compares quantities of like dimensions. -/
 instance : Sub (Quantity d) := ⟨fun x y => ⟨x.value - y.value⟩⟩
+/-- Multiplication adds dimension exponents. -/
 instance : HMul (Quantity d) (Quantity e) (Quantity (d + e)) :=
   ⟨fun x y => ⟨x.value * y.value⟩⟩
+/-- Division subtracts dimension exponents. -/
 instance : HDiv (Quantity d) (Quantity e) (Quantity (d - e)) :=
   ⟨fun x y => ⟨x.value / y.value⟩⟩
 
+/-- Quantities of one dimension form an additive commutative group. -/
 instance : AddCommGroup (Quantity d) :=
   Function.Injective.addCommGroup Quantity.value Quantity.value_injective rfl
     (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
 
+/-- Real scalar multiplication gives a module at each dimension. -/
 instance : Module ℝ (Quantity d) :=
   Function.Injective.module ℝ
     { toFun := Quantity.value, map_zero' := rfl, map_add' := fun _ _ => rfl }
     Quantity.value_injective (fun _ _ => rfl)
 
+/-- The order on magnitudes orders quantities of the same dimension. -/
 instance : LinearOrder (Quantity d) := LinearOrder.lift' Quantity.value Quantity.value_injective
 
+/-- Adding a common quantity preserves order. -/
 instance : IsOrderedAddMonoid (Quantity d) where
   add_le_add_left := fun a b h c => by
     have h' : a.value ≤ b.value := h
     exact add_le_add_left h' c.value
 
+/-- Nonnegative scaling preserves weak inequalities. -/
 instance : PosSMulMono ℝ (Quantity d) where
   smul_le_smul_of_nonneg_left := fun a ha b₁ b₂ h => by
     have h' : b₁.value ≤ b₂.value := h
     exact mul_le_mul_of_nonneg_left h' ha
 
+/-- Positive scaling preserves strict inequalities. -/
 instance : PosSMulStrictMono ℝ (Quantity d) where
   smul_lt_smul_of_pos_left := fun a ha b₁ b₂ h => by
     have h' : b₁.value < b₂.value := h
@@ -183,44 +207,68 @@ def valueOrderIso (d : Dimension) : Quantity d ≃o ℝ where
   toEquiv := (valueAddEquiv d).toEquiv
   map_rel_iff' := Iff.rfl
 
+/-- The additive equivalence returns the numerical value. -/
 @[simp] theorem valueAddEquiv_apply (x : Quantity d) : valueAddEquiv d x = x.value := rfl
+/-- The linear equivalence returns the numerical value. -/
 @[simp] theorem valueLinearEquiv_apply (x : Quantity d) : valueLinearEquiv d x = x.value := rfl
+/-- The order isomorphism returns the numerical value. -/
 @[simp] theorem valueOrderIso_apply (x : Quantity d) : valueOrderIso d x = x.value := rfl
 
+/-- Weak comparison reduces to comparison of values. -/
 @[chemlib_simp] theorem le_iff (x y : Quantity d) : x ≤ y ↔ x.value ≤ y.value := Iff.rfl
+/-- Strict comparison reduces to comparison of values. -/
 @[chemlib_simp] theorem lt_iff (x y : Quantity d) : x < y ↔ x.value < y.value := Iff.rfl
+/-- A quantity is positive exactly when its value is positive. -/
 @[chemlib_simp] theorem pos_iff (x : Quantity d) : 0 < x ↔ 0 < x.value := Iff.rfl
+/-- A quantity is nonnegative exactly when its value is nonnegative. -/
 @[chemlib_simp] theorem nonneg_iff (x : Quantity d) : 0 ≤ x ↔ 0 ≤ x.value := Iff.rfl
 
+/-- The value of zero is zero. -/
 @[simp, chemlib_simp] theorem zero_value : (0 : Quantity d).value = 0 := rfl
+/-- Negation negates the value. -/
 @[simp, chemlib_simp] theorem neg_value (x : Quantity d) : (-x).value = -x.value := rfl
+/-- Real scalar multiplication scales the value. -/
 @[simp, chemlib_simp] theorem smul_value (r : ℝ) (x : Quantity d) :
     (r • x).value = r * x.value := rfl
+/-- Natural scalar multiplication scales the value. -/
 @[simp, chemlib_simp] theorem nsmul_value (n : ℕ) (x : Quantity d) :
     (n • x).value = n • x.value := rfl
+/-- Integer scalar multiplication scales the value. -/
 @[simp, chemlib_simp] theorem zsmul_value (n : ℤ) (x : Quantity d) :
     (n • x).value = n • x.value := rfl
+/-- The value of a sum is the sum of the values. -/
 @[simp, chemlib_simp] theorem add_value (x y : Quantity d) :
     (x + y).value = x.value + y.value := rfl
+/-- The value of a difference is the difference of the values. -/
 @[simp, chemlib_simp] theorem sub_value (x y : Quantity d) :
     (x - y).value = x.value - y.value := rfl
+/-- The value of a product is the product of the values. -/
 @[simp, chemlib_simp] theorem mul_value (x : Quantity d) (y : Quantity e) :
     (x * y).value = x.value * y.value := rfl
+/-- The value of a quotient is the quotient of the values. -/
 @[simp, chemlib_simp] theorem div_value (x : Quantity d) (y : Quantity e) :
     (x / y).value = x.value / y.value := rfl
 
+/-- Subtracting the quantity just added restores the original quantity. -/
 theorem add_sub_cancel (x y : Quantity d) : x + y - y = x :=
   add_sub_cancel_right x y
 
+/-- Transport along reflexivity fixes the quantity. -/
 @[simp] theorem cast_rfl (x : Quantity d) : cast rfl x = x := rfl
+/-- Successive dimension transports compose. -/
 @[simp] theorem cast_cast {f : Dimension} (h : d = e) (k : e = f) (x : Quantity d) :
     cast k (cast h x) = cast (h.trans k) x := rfl
+/-- Dimension transport preserves zero. -/
 @[simp] theorem cast_zero (h : d = e) : cast h 0 = 0 := rfl
+/-- Dimension transport preserves addition. -/
 @[simp] theorem cast_add (h : d = e) (x y : Quantity d) :
     cast h (x + y) = cast h x + cast h y := rfl
+/-- Dimension transport preserves subtraction. -/
 @[simp] theorem cast_sub (h : d = e) (x y : Quantity d) :
     cast h (x - y) = cast h x - cast h y := rfl
+/-- Dimension transport preserves negation. -/
 @[simp] theorem cast_neg (h : d = e) (x : Quantity d) : cast h (-x) = -cast h x := rfl
+/-- Dimension transport commutes with real scaling. -/
 @[simp] theorem cast_smul (h : d = e) (r : ℝ) (x : Quantity d) :
     cast h (r • x) = r • cast h x := rfl
 
@@ -239,66 +287,95 @@ def exp (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.exp x.v
 /-- Natural logarithm of a dimensionless quantity. -/
 def log (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.log x.value⟩
 
+/-- Dimensionless unity has value one. -/
 @[simp, chemlib_simp] theorem one_value : one.value = 1 := rfl
+/-- Inverting a quantity inverts its value. -/
 @[simp, chemlib_simp] theorem inv_value (x : Quantity d) : x.inv.value = x.value⁻¹ := rfl
+/-- A natural power raises the value to the same power. -/
 @[simp, chemlib_simp] theorem pow_value (x : Quantity d) (n : ℕ) :
     (x.pow n).value = x.value ^ n := rfl
+/-- An integer power raises the value to the same power. -/
 @[simp, chemlib_simp] theorem zpow_value (x : Quantity d) (n : ℤ) :
     (x.zpow n).value = x.value ^ n := rfl
+/-- The absolute value acts on the magnitude. -/
 @[simp, chemlib_simp] theorem abs_value (x : Quantity d) : x.abs.value = |x.value| := rfl
+/-- Dimensionless exponentiation applies the real exponential. -/
 @[simp, chemlib_simp] theorem exp_value (x : Quantity Dimensionless) :
     x.exp.value = Real.exp x.value := rfl
+/-- The dimensionless logarithm applies the real logarithm. -/
 @[simp, chemlib_simp] theorem log_value (x : Quantity Dimensionless) :
     x.log.value = Real.log x.value := rfl
 
+/-- A dimensionless exponential is positive. -/
 theorem exp_pos (x : Quantity Dimensionless) : 0 < Quantity.exp x := Real.exp_pos x.value
 
+/-- The absolute value of a quantity is nonnegative. -/
 theorem abs_nonneg (x : Quantity d) : 0 ≤ Quantity.abs x := _root_.abs_nonneg x.value
 
+/-- Positive values give a positive product. -/
 theorem mul_pos_value {x : Quantity d} {y : Quantity e} (hx : 0 < x.value) (hy : 0 < y.value) :
     0 < (x * y).value := mul_pos hx hy
 
+/-- Positive values give a positive quotient. -/
 theorem div_pos_value {x : Quantity d} {y : Quantity e} (hx : 0 < x.value) (hy : 0 < y.value) :
     0 < (x / y).value := div_pos hx hy
 
+/-- The reciprocal of a positive value is positive. -/
 theorem inv_pos_value {x : Quantity d} (hx : 0 < x.value) : 0 < x.inv.value := inv_pos.mpr hx
 
 end Quantity
 
+/-- Concentration times volume has the dimension of amount. -/
 theorem concentration_add_volume : Concentration + Volume = base .amount := by dim_eq
 
+/-- Reaction rate times duration has the dimension of concentration. -/
 theorem reactionRate_add_time : ReactionRate + base .time = Concentration := by dim_eq
 
+/-- Potential times charge has the dimension of energy. -/
 theorem electricPotential_add_charge : ElectricPotential + (base .current + base .time) =
     MolarEnergy + base .amount := by dim_eq
 
+/-- Pressure times volume has the dimension of energy. -/
 theorem pressure_add_volume : Pressure + Volume = Energy := by dim_eq
 
+/-- Amount times molar volume has the dimension of volume. -/
 theorem amount_add_molarVolume : base .amount + MolarVolume = Volume := by dim_eq
 
+/-- Amount times molar entropy times temperature has the dimension of energy. -/
 theorem amount_add_molarEntropy_add_temperature :
     base .amount + MolarEntropy + base .temperature = Energy := by dim_eq
 
+/-- The reciprocal of frequency has the dimension of time. -/
 theorem dimensionless_sub_frequency : Dimensionless - Frequency = base .time := by dim_eq
 
+/-- Entropy times temperature has the dimension of energy. -/
 theorem entropy_add_temperature : Entropy + base .temperature = Energy := by dim_eq
 
+/-- Molar entropy times temperature has the dimension of molar energy. -/
 theorem molarEntropy_add_temperature : MolarEntropy + base .temperature = MolarEnergy := by dim_eq
 
+/-- The ratio of molar energies is dimensionless. -/
 theorem molarEnergy_sub_molarEnergy : MolarEnergy - MolarEnergy = Dimensionless := by dim_eq
 
+/-- Molar energy per molar charge has the dimension of electric potential. -/
 theorem molarEnergy_sub_molarCharge : MolarEnergy - MolarCharge = ElectricPotential := by dim_eq
 
+/-- Energy per amount has the dimension of molar energy. -/
 theorem reciprocalAmount_add_energy : ReciprocalAmount + Energy = MolarEnergy := by dim_eq
 
+/-- Entropy per amount has the dimension of molar entropy. -/
 theorem reciprocalAmount_add_entropy : ReciprocalAmount + Entropy = MolarEntropy := by dim_eq
 
+/-- Charge per amount has the dimension of molar charge. -/
 theorem reciprocalAmount_add_charge : ReciprocalAmount + Charge = MolarCharge := by dim_eq
 
+/-- Force per area has the dimension of pressure. -/
 theorem force_sub_area : Force - Area = Pressure := by dim_eq
 
+/-- Energy per time has the dimension of power. -/
 theorem energy_sub_time : Energy - base .time = Power := by dim_eq
 
+/-- Molar mass times concentration has the dimension of density. -/
 theorem molarMass_add_concentration : MolarMass + Concentration = Density := by dim_eq
 
 /-- Exact SI Avogadro constant in reciprocal moles. -/
@@ -316,31 +393,39 @@ def gasConstant : Quantity MolarEntropy :=
 def faradayConstant : Quantity MolarCharge :=
   Quantity.cast reciprocalAmount_add_charge (avogadroConstant * elementaryCharge)
 
+/-- The SI Avogadro constant is positive. -/
 theorem avogadroConstant_pos : 0 < avogadroConstant.value := by
   unfold avogadroConstant
   exact mul_pos (by norm_num) (pow_pos (by norm_num) _)
 
+/-- The SI Boltzmann constant is positive. -/
 theorem boltzmannConstant_pos : 0 < boltzmannConstant.value := by
   unfold boltzmannConstant
   exact div_pos (by norm_num) (pow_pos (by norm_num) _)
 
+/-- The elementary charge is positive. -/
 theorem elementaryCharge_pos : 0 < elementaryCharge.value := by
   unfold elementaryCharge
   exact div_pos (by norm_num) (pow_pos (by norm_num) _)
 
+/-- The Planck constant is positive. -/
 theorem planckConstant_pos : 0 < planckConstant.value := by
   unfold planckConstant
   exact div_pos (by norm_num) (pow_pos (by norm_num) _)
 
+/-- The molar gas constant is the Avogadro constant times the Boltzmann constant. -/
 theorem gasConstant_value_eq :
     gasConstant.value = avogadroConstant.value * boltzmannConstant.value := rfl
 
+/-- The Faraday constant is the Avogadro constant times the elementary charge. -/
 theorem faradayConstant_value_eq :
     faradayConstant.value = avogadroConstant.value * elementaryCharge.value := rfl
 
+/-- The molar gas constant is positive. -/
 theorem gasConstant_pos : 0 < gasConstant.value :=
   mul_pos avogadroConstant_pos boltzmannConstant_pos
 
+/-- The Faraday constant is positive. -/
 theorem faradayConstant_pos : 0 < faradayConstant.value :=
   mul_pos avogadroConstant_pos elementaryCharge_pos
 
@@ -376,13 +461,20 @@ def thermalStateOfQuantity (T : Quantity (base .temperature)) (hT : 0 < T.value)
     ThermalState :=
   thermalStateOf T.value hT
 
+/-- The symbolic gas constant uses its SI value. -/
 theorem gasConstantOfUnits_R : gasConstantOfUnits.R = gasConstant.value := rfl
+/-- The symbolic Boltzmann constant uses its SI value. -/
 theorem boltzmannConstantOfUnits_kB : boltzmannConstantOfUnits.kB = boltzmannConstant.value := rfl
+/-- The symbolic Faraday constant uses its SI value. -/
 theorem faradayConstantOfUnits_F : faradayConstantOfUnits.F = faradayConstant.value := rfl
+/-- The symbolic Planck constant uses its SI value. -/
 theorem planckConstantOfUnits_h : planckConstantOfUnits.h = planckConstant.value := rfl
+/-- Constructing a thermal state preserves the input temperature. -/
 theorem thermalStateOf_T (T : ℝ) (hT : 0 < T) : (thermalStateOf T hT).T = T := rfl
+/-- The thermal state uses the SI gas constant. -/
 theorem thermalStateOf_R (T : ℝ) (hT : 0 < T) :
     (thermalStateOf T hT).R = gasConstant.value := rfl
+/-- A thermal state reads the kelvin value from its temperature quantity. -/
 theorem thermalStateOfQuantity_value (T : Quantity (base .temperature)) (hT : 0 < T.value) :
     (thermalStateOfQuantity T hT).T = T.value := rfl
 

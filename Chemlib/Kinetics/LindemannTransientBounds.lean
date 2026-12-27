@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Kinetics.LindemannFalloff
@@ -112,10 +111,6 @@ theorem productFlux_error (m : ℝ) (a excited : ℝ → ℝ) (t : ℝ) :
 
 end
 
-end Chemlib.Kinetics.LindemannFalloff
-
-namespace Chemlib.Kinetics.LindemannFalloff
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Product flux error from the transient residual. -/
@@ -141,25 +136,3 @@ noncomputable def residualFlux (K : RateConstants) (m : ℝ) (a b : ℝ → ℝ)
   chemlib_units
 
 end Chemlib.Kinetics.LindemannFalloff
-
-noncomputable section
-
-namespace Chemlib.Kinetics.LindemannFalloff
-
-open Chemlib.Foundations
-
-/-- Product formation is a linear drain on the excited pool. -/
-instance productDrain : LinearTransportLaw RateConstants where
-  L k := k.k₂
-  J k := productFlux k
-  nonneg k := k.reaction_pos.le
-  linear _ _ := rfl
-
-/-- Superposing excitation errors superposes their signed product fluxes. -/
-@[chemlib_simp] theorem productFlux_add (k : RateConstants) (a b : ℝ) :
-    productFlux k (a + b) = productFlux k a + productFlux k b :=
-  LinearTransportLaw.flux_add k a b
-
-end Chemlib.Kinetics.LindemannFalloff
-
-end

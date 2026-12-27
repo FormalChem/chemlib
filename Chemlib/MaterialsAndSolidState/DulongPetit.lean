@@ -699,6 +699,7 @@ def crystalCapacity (n x : ℝ)
   Quantity.cast (by dim_eq)
     ((⟨(n * einsteinFactor x)⟩ : Quantity Dimensionless) * k)
 
+/-- Evaluate the crystal heat capacity in SI units. -/
 @[chemlib_simp] theorem crystalCapacity_value
     (n x : ℝ)
     (k : Quantity Entropy) :
@@ -707,6 +708,7 @@ def crystalCapacity (n x : ℝ)
   unfold crystalCapacity
   chemlib_units
 
+/-- The crystal heat capacity transforms coherently under a change of units. -/
 @[chemlib_simp] theorem crystalCapacity_toUnits
     (u : UnitScale) (n x : ℝ)
     (k : Quantity Entropy) :
@@ -718,23 +720,5 @@ def crystalCapacity (n x : ℝ)
   rw [crystalCapacity_value, Quantity.smul_value]
 
 end
-
-end Chemlib.MaterialsAndSolidState.DulongPetit
-
-namespace Chemlib.MaterialsAndSolidState.DulongPetit
-
-open Chemlib.StatisticalMechanics.CanonicalSystem
-
-open Chemlib.Foundations.Units
-
-/-- A canonical Einstein solid with three modes per atom lies below the classical limit. -/
-theorem canonical_below_classical {A : Type*} [CanonicalEnsemble A] (a : A) {θ T : ℝ}
-    (hθ : 0 < θ) (ht : 0 < T)
-    (h : heatCapacityMolar a gasConstant.value =
-      molarEinsteinHeatCapacity boltzmannConstant.value θ T) :
-    CanonicalEnsemble.heatCapacity a < 3 := by
-  apply lt_of_mul_lt_mul_left _ gasConstant_pos.le
-  rw [mul_comm _ (3 : ℝ)]
-  exact h.trans_lt (molarEinstein_lt_dulongPetit hθ ht)
 
 end Chemlib.MaterialsAndSolidState.DulongPetit

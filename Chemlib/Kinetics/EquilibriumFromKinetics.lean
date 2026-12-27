@@ -12,7 +12,7 @@ public import Chemlib.Kinetics.ReversibleFirstOrder
 public import Chemlib.Kinetics.MassAction
 public import Chemlib.Thermodynamics.ChemicalPotential
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # Equilibrium constants from reversible elementary kinetics
@@ -118,6 +118,7 @@ theorem gibbs_sign_trichotomy (k : RatePair) {R T : ℝ} (hR : 0 < R) (hT : 0 < 
 /-- Reorient a step by swapping both rate coefficients. -/
 def reversed (k : RatePair) : RatePair := ⟨k.kr, k.kf, k.reverse_pos, k.forward_pos⟩
 
+/-- Reversal inverts the equilibrium constant and negates standard Gibbs energy. -/
 theorem reversal (k : RatePair) (R T : ℝ) :
     equilibriumConstant (reversed k) = (equilibriumConstant k)⁻¹ ∧
     standardGibbs R T (equilibriumConstant (reversed k)) = -standardGibbs R T

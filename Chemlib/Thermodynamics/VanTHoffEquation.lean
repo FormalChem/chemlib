@@ -17,8 +17,8 @@ Reference: Atkins and de Paula, *Physical Chemistry*, 10th ed., Ch. 6.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `gas_pos`, `interval`, `temp_pos`,
-  `products`, `reactants`; no parent).
+- **Premise structure**: A positive gas constant and positive temperatures on a convex
+  interval accompany the Gibbs equations for the products and reactants.
 - **Physical idealizations**: Reactant and product Gibbs charts describe equilibrium at fixed
   pressure.
 - **Validity regime**: Positive absolute temperatures on a convex interval and positive gas
@@ -46,18 +46,11 @@ open ChemicalEquilibrium GibbsHelmholtz MaxwellRelations Set
 
 noncomputable section
 
-/-- Fixed-pressure standard-state paths on an interval of positive temperatures. -/
-structure ModelAssumptions (Up Ur : Field) (qp qr : State → State) (R P : ℝ)
-    (D : Set ℝ) : Prop where
-  gas_pos : 0 < R
-  interval : Convex ℝ D
-  temp_pos : ∀ t ∈ D, 0 < t
-  products : ∀ t ∈ D, GibbsAt Up qp (t, P)
-  reactants : ∀ t ∈ D, GibbsAt Ur qr (t, P)
-
 variable {Up Ur : Field} {qp qr : State → State} {R P : ℝ} {D : Set ℝ}
-variable (m : ModelAssumptions Up Ur qp qr R P D)
-include m
+variable (hR : 0 < R) (hTpos : ∀ t ∈ D, 0 < t)
+    (hpG : ∀ t ∈ D, GibbsAt Up qp (t, P)) (hrG : ∀ t ∈ D, GibbsAt Ur qr (t, P))
+    (hD : Convex ℝ D)
+include hR hTpos hpG hrG
 
 local notation "K" => vanTHoffConstant Up Ur qp qr R P
 local notation "H" => fun t : ℝ => enthalpyTP Up qp (t, P) - enthalpyTP Ur qr (t, P)
@@ -67,46 +60,48 @@ local notation "G" => fun t : ℝ => gibbs Up qp (t, P) - gibbs Ur qr (t, P)
 theorem logK_derivatives {T : ℝ} (hT : T ∈ D) :
     HasDerivAt (fun t => Real.log (K t)) (H T / (R * T ^ 2)) T ∧
     HasDerivAt (fun b => Real.log (K b⁻¹)) (-(H T) / R) T⁻¹ := by
-  have h := vanTHoff (m.products T hT) (m.reactants T hT) (m.temp_pos T hT).ne' m.gas_pos.ne'
+  have h := vanTHoff (hpG T hT) (hrG T hT) (hTpos T hT).ne' hR.ne'
   refine ⟨h, ?_⟩
   have hd : HasDerivAt (fun t => Real.log (K t)) (H T / (R * T ^ 2)) (T⁻¹)⁻¹ := by
     simpa only [inv_inv] using h
-  convert hd.comp T⁻¹ (hasDerivAt_inv (inv_ne_zero (m.temp_pos T hT).ne')) using 1
+  convert hd.comp T⁻¹ (hasDerivAt_inv (inv_ne_zero (hTpos T hT).ne')) using 1
   · rfl
   · simp [inv_pow]
-    field_simp [(m.temp_pos T hT).ne']
+    field_simp [(hTpos T hT).ne']
     ring
 
 /-- For constant reaction enthalpy the inverse-temperature slope is constant. -/
 theorem logK_derivatives_const {h T : ℝ} (hc : ∀ t ∈ D, H t = h) (hT : T ∈ D) :
     HasDerivAt (fun t => Real.log (K t)) (h / (R * T ^ 2)) T ∧
     HasDerivAt (fun b => Real.log (K b⁻¹)) (-h / R) T⁻¹ := by
-  simpa only [← hc T hT] using logK_derivatives m hT
+  simpa only [← hc T hT] using logK_derivatives hR hTpos hpG hrG hT
 
 private theorem deriv_K {t : ℝ} (ht : t ∈ D) :
     HasDerivAt K (K t * (H t / (R * t ^ 2))) t := by
   have hk (u : ℝ) : 0 < K u := equilibriumConstant_pos _ _ _
-  simpa only [Real.exp_log (hk _), Function.comp_def] using (logK_derivatives m ht).1.exp
+  simpa only [Real.exp_log (hk _), Function.comp_def] using
+    (logK_derivatives hR hTpos hpG hrG ht).1.exp
 
+include hD
 /-- On an endothermic interval the equilibrium constant strictly increases. -/
 theorem endothermic_strictMono (h : ∀ t ∈ D, 0 < H t) : StrictMonoOn K D := by
-  apply strictMonoOn_of_deriv_pos m.interval (fun t ht =>
-      (deriv_K m ht).continuousAt.continuousWithinAt)
+  apply strictMonoOn_of_deriv_pos hD (fun t ht =>
+      (deriv_K hR hTpos hpG hrG ht).continuousAt.continuousWithinAt)
   intro t ht
   have ht' := interior_subset ht
-  rw [(deriv_K m ht').deriv]
+  rw [(deriv_K hR hTpos hpG hrG ht').deriv]
   exact mul_pos (equilibriumConstant_pos _ _ _) (div_pos (h t ht')
-    (mul_pos m.gas_pos (sq_pos_of_pos (m.temp_pos t ht'))))
+    (mul_pos hR (sq_pos_of_pos (hTpos t ht'))))
 
 /-- On an exothermic interval the equilibrium constant strictly decreases. -/
 theorem exothermic_strictAnti (h : ∀ t ∈ D, H t < 0) : StrictAntiOn K D := by
-  apply strictAntiOn_of_deriv_neg m.interval (fun t ht =>
-      (deriv_K m ht).continuousAt.continuousWithinAt)
+  apply strictAntiOn_of_deriv_neg hD (fun t ht =>
+      (deriv_K hR hTpos hpG hrG ht).continuousAt.continuousWithinAt)
   intro t ht
   have ht' := interior_subset ht
-  rw [(deriv_K m ht').deriv]
+  rw [(deriv_K hR hTpos hpG hrG ht').deriv]
   exact mul_neg_of_pos_of_neg (equilibriumConstant_pos _ _ _) (div_neg_of_neg_of_pos (h t ht')
-    (mul_pos m.gas_pos (sq_pos_of_pos (m.temp_pos t ht'))))
+    (mul_pos hR (sq_pos_of_pos (hTpos t ht'))))
 
 /-- Kirchhoff integration with constant reaction heat capacity C and reference temperature a. -/
 theorem kirchhoff_integrated {a b C : ℝ} (ha : a ∈ D) (hb : b ∈ D)
@@ -116,14 +111,14 @@ theorem kirchhoff_integrated {a b C : ℝ} (ha : a ∈ D) (hb : b ∈ D)
   let A := H a - C * a
   let slope := fun t : ℝ => (A + C * t) / (R * t ^ 2)
   let F := fun t : ℝ => -(A / R) * t⁻¹ + (C / R) * Real.log t
-  have sub := m.interval.ordConnected.uIcc_subset ha hb
-  have pos (t) (ht : t ∈ uIcc a b) := m.temp_pos t (sub ht)
+  have sub := hD.ordConnected.uIcc_subset ha hb
+  have pos (t) (ht : t ∈ uIcc a b) := hTpos t (sub ht)
   have cont : ContinuousOn slope (uIcc a b) :=
     (continuousOn_const.add (continuousOn_const.mul continuousOn_id)).div
       (continuousOn_const.mul (continuousOn_id.pow 2)) (fun t ht =>
-        mul_ne_zero m.gas_pos.ne' (pow_ne_zero 2 (pos t ht).ne'))
+        mul_ne_zero hR.ne' (pow_ne_zero 2 (pos t ht).ne'))
   have dlog (t) (ht : t ∈ uIcc a b) : HasDerivAt (fun u => Real.log (K u)) (slope t) t := by
-    convert (logK_derivatives m (sub ht)).1 using 1
+    convert (logK_derivatives hR hTpos hpG hrG (sub ht)).1 using 1
     change (H a - C * a + C * t) / (R * t ^ 2) = H t / (R * t ^ 2)
     rw [hc t ht]
     ring
@@ -132,12 +127,12 @@ theorem kirchhoff_integrated {a b C : ℝ} (ha : a ∈ D) (hb : b ∈ D)
     convert ((hasDerivAt_inv hn).const_mul (-(A / R))).add
       ((Real.hasDerivAt_log hn).const_mul (C / R)) using 1
     dsimp [slope]
-    field_simp [hn, m.gas_pos.ne']
+    field_simp [hn, hR.ne']
   have hlog := intervalIntegral.integral_eq_sub_of_hasDerivAt dlog cont.intervalIntegrable
   have hF := intervalIntegral.integral_eq_sub_of_hasDerivAt dF cont.intervalIntegrable
   have hk (t : ℝ) : 0 < K t := equilibriumConstant_pos _ _ _
   rw [Real.log_div (hk b).ne' (hk a).ne',
-    ← hlog, hF, Real.log_div (m.temp_pos b hb).ne' (m.temp_pos a ha).ne']
+    ← hlog, hF, Real.log_div (hTpos b hb).ne' (hTpos a ha).ne']
   dsimp [F, A]
   ring
 
@@ -145,15 +140,15 @@ theorem kirchhoff_integrated {a b C : ℝ} (ha : a ∈ D) (hb : b ∈ D)
 theorem constant_enthalpy_integrated {a b h : ℝ} (ha : a ∈ D) (hb : b ∈ D)
     (hh : ∀ t ∈ uIcc a b, H t = h) :
     Real.log (K b / K a) = -h / R * (1 / b - 1 / a) := by
-  have he := kirchhoff_integrated m (C := 0) ha hb (fun t ht => by
+  have he := kirchhoff_integrated hR hTpos hpG hrG hD (C := 0) ha hb (fun t ht => by
     rw [hh t ht, hh a left_mem_uIcc]; ring)
   simpa only [hh a left_mem_uIcc, zero_mul, sub_zero, zero_div, add_zero] using he
 
 /-- A thermoneutral reaction has the same equilibrium constant throughout the interval. -/
 theorem thermoneutral_constant (hh : ∀ t ∈ D, H t = 0) {a b : ℝ} (ha : a ∈ D) (hb : b ∈ D) :
     K b = K a := by
-  have eqn := constant_enthalpy_integrated m ha hb
-    (fun t ht => hh t (m.interval.ordConnected.uIcc_subset ha hb ht))
+  have eqn := constant_enthalpy_integrated hR hTpos hpG hrG hD ha hb
+    (fun t ht => hh t (hD.ordConnected.uIcc_subset ha hb ht))
   have hk (t : ℝ) : 0 < K t := equilibriumConstant_pos _ _ _
   rw [Real.log_div (hk b).ne' (hk a).ne'] at eqn
   simp only [neg_zero, zero_div, zero_mul, sub_eq_zero] at eqn
@@ -163,7 +158,7 @@ theorem thermoneutral_constant (hh : ∀ t ∈ D, H t = 0) {a b : ℝ} (ha : a �
 theorem constant_enthalpy_plot {a b h : ℝ} (ha : a ∈ D) (hb : b ∈ D)
     (hh : ∀ t ∈ uIcc a b, H t = h) :
     Real.log (K b) = -h / R * (1 / b) + ((qp (a, P)).1 - (qr (a, P)).1) / R := by
-  have eqn := constant_enthalpy_integrated m ha hb hh
+  have eqn := constant_enthalpy_integrated hR hTpos hpG hrG hD ha hb hh
   have hk (t : ℝ) : 0 < K t := equilibriumConstant_pos _ _ _
   rw [Real.log_div (hk b).ne' (hk a).ne'] at eqn
   have ref : G a = h - a * ((qp (a, P)).1 - (qr (a, P)).1) := by
@@ -174,12 +169,12 @@ theorem constant_enthalpy_plot {a b h : ℝ} (ha : a ∈ D) (hb : b ∈ D)
   change Real.log (K a) = -(G a) / (R * a) at base
   rw [ref] at base
   rw [show Real.log (K b) = -h / R * (1 / b - 1 / a) + Real.log (K a) by linarith, base]
-  field_simp [m.gas_pos.ne', (m.temp_pos a ha).ne', (m.temp_pos b hb).ne']
+  field_simp [hR.ne', (hTpos a ha).ne', (hTpos b hb).ne']
   ring
 
 variable {ι : Type*} [Fintype ι]
 
-omit m in
+omit hR hTpos hpG hrG hD in
 /-- For a fixed ideal inventory the mass-action quotient strictly increases with extent.
 The Gibbs energy with unit RT and zero standard potentials has derivative ln Q. -/
 theorem extent_quotient_strictMono (n0 ν : ι → ℝ) {lo hi : ℝ}
@@ -220,11 +215,11 @@ theorem thermal_equilibrium_extent (n0 ν : ι → ℝ) (mu : ℝ → ι → ℝ
       ((∀ t ∈ D, 0 < H t) → StrictMono star) ∧
       ((∀ t ∈ D, H t < 0) → StrictAnti star) := by
   choose star feas stat unique using fun t : D =>
-    equilibrium_exists_unique n0 ν (mu t) m.gas_pos (m.temp_pos t t.property) hp hn href
+    equilibrium_exists_unique n0 ν (mu t) hR (hTpos t t.property) hp hn href
   have mass (t : D) : reactionQuotient (moleFraction n0 ν (star t)) ν = K t := by
     have hN : 0 < totalMoles n0 ν (star t) := Finset.sum_pos' (fun i _ => (feas t i).le)
       ⟨hp.choose, Finset.mem_univ _, feas t _⟩
-    have eqn := (extent_mass_action n0 ν (mu t) m.gas_pos (m.temp_pos t t.property)
+    have eqn := (extent_mass_action n0 ν (mu t) hR (hTpos t t.property)
       (feas t) hN).2.1.mp (stat t)
     rwa [hG t t.property] at eqn
   obtain ⟨lo, hi, _, interval, _, _⟩ := feasible_extent_interval n0 ν href hp hn
@@ -233,10 +228,12 @@ theorem thermal_equilibrium_extent (n0 ν : ι → ℝ) (mu : ℝ → ι → ℝ
     rw [← mass t, ← mass u]
     exact qmono.lt_iff_lt ((interval _).mpr (feas t)) ((interval _).mpr (feas u))
   exact ⟨star, fun t => ⟨feas t, stat t, mass t, fun x hx => (unique t x hx).2⟩,
-    fun h t u htu => (ord t u).mp (endothermic_strictMono m h t.property u.property htu),
-    fun h t u htu => (ord u t).mp (exothermic_strictAnti m h t.property u.property htu)⟩
+    fun h t u htu => (ord t u).mp
+      (endothermic_strictMono hR hTpos hpG hrG hD h t.property u.property htu),
+    fun h t u htu => (ord u t).mp
+      (exothermic_strictAnti hR hTpos hpG hrG hD h t.property u.property htu)⟩
 
-omit m
+omit hR hTpos hpG hrG hD
 
 /-! ### Worked isomerizations at unit gas constant and reference pressure -/
 
@@ -270,17 +267,15 @@ private theorem isomerization_response (h : ℝ) :
       (isomerizationExtent h t) = 0) ∧
     (0 < h → StrictMonoOn (isomerizationExtent h) (Ioi 0)) ∧
     (h < 0 → StrictAntiOn (isomerizationExtent h) (Ioi 0)) := by
-  have model : ModelAssumptions (exampleEnergy h) (exampleEnergy 0) exampleChart exampleChart
-      1 1 (Ioi 0) :=
-    ⟨one_pos, convex_Ioi _, fun _ ht => ht, fun t _ => exampleGibbsAt h t,
-      fun t _ => exampleGibbsAt 0 t⟩
   have g (t : ℝ) : gibbs (exampleEnergy h) exampleChart (t, 1) -
       gibbs (exampleEnergy 0) exampleChart (t, 1) = h := by
     dsimp [gibbs, exampleEnergy]; ring
   have ent (t : ℝ) : enthalpyTP (exampleEnergy h) exampleChart (t, 1) -
       enthalpyTP (exampleEnergy 0) exampleChart (t, 1) = h := by
     dsimp [enthalpyTP, exampleEnergy]; ring
-  obtain ⟨star, eqm, endo, exo⟩ := thermal_equilibrium_extent model ison0 isoStoich
+  obtain ⟨star, eqm, endo, exo⟩ := thermal_equilibrium_extent (D := Ioi 0)
+    one_pos (fun _ ht => ht) (fun t _ => exampleGibbsAt h t)
+    (fun t _ => exampleGibbsAt 0 t) (convex_Ioi _) ison0 isoStoich
     (fun _ => ![0, h]) (ref := 1/2) ⟨1, by norm_num [isoStoich]⟩ ⟨0, by norm_num [isoStoich]⟩
     (by intro i; fin_cases i <;> norm_num [moles, ison0, isoStoich])
     (fun t _ => by simpa [standardReactionGibbs, Fin.sum_univ_two, isoStoich] using (g t).symm)
@@ -321,14 +316,6 @@ theorem exothermic_isomerization :
     (∀ t : Ioi (0 : ℝ), deriv (gibbsExtent ison0 isoStoich ![0, -1] 1 t)
       (isomerizationExtent (-1) t) = 0) ∧ StrictAntiOn (isomerizationExtent (-1)) (Ioi 0) :=
   ⟨(isomerization_response (-1)).1, (isomerization_response (-1)).2.2 (by norm_num)⟩
-
-/-- Unconditional realizability witness for `ModelAssumptions` on the positive temperature ray. -/
-theorem modelAssumptions_nonempty :
-    ∃ (Up Ur : Field) (qp qr : State → State) (R P : ℝ) (D : Set ℝ),
-      Nonempty (ModelAssumptions Up Ur qp qr R P D) :=
-  ⟨exampleEnergy 0, exampleEnergy 0, exampleChart, exampleChart, 1, 1, Ioi 0,
-    ⟨⟨one_pos, convex_Ioi _, fun _ ht => ht, fun t _ => exampleGibbsAt 0 t,
-      fun t _ => exampleGibbsAt 0 t⟩⟩⟩
 
 open Chemlib.Foundations.Premises
 

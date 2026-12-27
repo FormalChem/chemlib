@@ -8,7 +8,6 @@ public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateClass
-public import Chemlib.Thermodynamics.ClapeyronEquation
 
 /-!
 # Single-component phases on stable EOS branches
@@ -362,7 +361,7 @@ theorem BerthelotStablePhase.kappa_pos (p : BerthelotStablePhase) :
 /-- Ideal vapor in the Clapeyron model. -/
 structure IdealVaporPhaseState extends PurePhasePoint where
   /-- Underlying equation of state. -/
-  eos : ClapeyronEquation.IdealVaporFluid
+  eos : IdealGasEOS
   gas_eq : thermal.R = eos.R
   /-- Molar volume. -/
   v : ℝ

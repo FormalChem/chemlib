@@ -82,11 +82,13 @@ def IdealGas (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity (base .
   Quantity.cast pressure_add_volume (P * V) =
     Quantity.cast amount_add_molarEntropy_add_temperature (n * gasConstant * T)
 
+/-- The dimensioned ideal gas law is equivalent to the SI scalar equation. -/
 theorem idealGas_iff (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity (base .amount))
     (T : Quantity (base .temperature)) :
     IdealGas P V n T ↔ P.value * V.value = n.value * gasConstant.value * T.value :=
   ⟨fun h => congrArg Quantity.value h, Quantity.ext⟩
 
+/-- Scaling volume and amount together preserves the ideal gas law. -/
 theorem idealGas_scale_amount {P : Quantity Pressure} {V : Quantity Volume}
     {n : Quantity (base .amount)} {T : Quantity (base .temperature)}
     (c : ℝ) (h : IdealGas P V n T) : IdealGas P (c • V) (c • n) T := by
@@ -123,11 +125,13 @@ def henryPressure (H : Quantity Pressure) (x : Quantity Dimensionless) : Quantit
 theorem henryPressure_value (H : Quantity Pressure) (x : Quantity Dimensionless) :
     (henryPressure H x).value = H.value * x.value := rfl
 
+/-- At positive Henry constant the pressure increases with mole fraction. -/
 theorem henryPressure_strictMono_of_pos_H {H : Quantity Pressure} (hH : 0 < H) :
     StrictMono (henryPressure H) := by
   intro x y h
   exact mul_lt_mul_of_pos_left ((Quantity.lt_iff x y).mp h) ((Quantity.pos_iff H).mp hH)
 
+/-- At positive mole fraction the pressure increases with the Henry constant. -/
 theorem henryPressure_strictMono_of_pos_x {x : Quantity Dimensionless} (hx : 0 < x) :
     StrictMono (fun H => henryPressure H x) := by
   intro H K h
@@ -137,6 +141,7 @@ theorem henryPressure_strictMono_of_pos_x {x : Quantity Dimensionless} (hx : 0 <
 def halfLife (k : Quantity Frequency) : Quantity (base .time) :=
   Quantity.cast dimensionless_sub_frequency ((⟨Real.log 2⟩ : Quantity Dimensionless) / k)
 
+/-- The half-life is exactly the duration that halves a positive first-order concentration. -/
 theorem halfLife_iff {c : ℝ → ℝ} (k : Quantity Frequency)
     (hc : FirstOrderRateLaws.IsSolution k.value c) (hk : 0 < k.value) (hc₀ : 0 < c 0)
     (s d : Quantity (base .time)) (hs : 0 ≤ s.value) (hd : 0 ≤ d.value) :
@@ -152,6 +157,7 @@ def molarThermalEnergy (T : Quantity (base .temperature)) : Quantity MolarEnergy
 def thermalEnergy (T : Quantity (base .temperature)) : Quantity Energy :=
   Quantity.cast entropy_add_temperature (boltzmannConstant * T)
 
+/-- The Avogadro constant converts particle thermal energy to molar thermal energy. -/
 theorem molarThermalEnergy_eq_avogadro_mul_thermalEnergy (T : Quantity (base .temperature)) :
     molarThermalEnergy T =
       Quantity.cast reciprocalAmount_add_energy (avogadroConstant * thermalEnergy T) :=
@@ -167,6 +173,7 @@ def particleActivationRatio (E : Quantity Energy) (T : Quantity (base .temperatu
     Quantity Dimensionless :=
   Quantity.cast (sub_self Energy) (E / thermalEnergy T)
 
+/-- The activation ratio is invariant under conversion from molar to particle energies. -/
 theorem molarActivationRatio_eq_particle (E : Quantity Energy) (T : Quantity (base .temperature))
     (_hT : 0 < T.value) :
     molarActivationRatio (Quantity.cast reciprocalAmount_add_energy (avogadroConstant * E)) T =
@@ -269,12 +276,14 @@ theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (arrheniusRate A Ea T).value =
       ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value := rfl
 
+/-- The dimensioned Arrhenius rate has the scalar exponential form. -/
 theorem arrheniusRate_eq_mul_exp (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (T : Quantity (base .temperature))
     (_hA : 0 < A.value) (_hT : 0 < T.value) :
     arrheniusRate A Ea T =
       Quantity.cast (add_zero Frequency) (A * Quantity.exp (-molarActivationRatio Ea T)) := rfl
 
+/-- Positive prefactor gives positive Arrhenius rate. -/
 theorem arrheniusRate_pos {A : Quantity Frequency} (hA : 0 < A) (Ea : Quantity MolarEnergy)
     (T : Quantity (base .temperature)) (_hT : 0 < T) : 0 < arrheniusRate A Ea T :=
   Quantity.mul_pos_value (x := A) (y := Quantity.exp (-molarActivationRatio Ea T))
@@ -284,6 +293,7 @@ theorem arrheniusRate_pos {A : Quantity Frequency} (hA : 0 < A) (Ea : Quantity M
 def thermalPotential (T : Quantity (base .temperature)) : Quantity ElectricPotential :=
   Quantity.cast molarEnergy_sub_molarCharge (molarThermalEnergy T / faradayConstant)
 
+/-- Dividing the thermal potential by the charge number gives the Nernst slope. -/
 theorem thermalPotential_div_eq_nernstSlope (T : Quantity (base .temperature))
     (n : Quantity Dimensionless)
     (_hT : 0 < T.value) (_hn : 0 < n.value) :
@@ -318,6 +328,7 @@ theorem nernstPotential_value (E₀ : Quantity ElectricPotential) (T : Quantity 
   rw [nernst_eq E₀ T n Q hT hn hQ, nernstPotential, Quantity.sub_value, Quantity.smul_value]
   ring
 
+/-- A unit reaction quotient leaves the standard potential unchanged. -/
 theorem nernstPotential_at_one (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
     (n : Quantity Dimensionless)
     (_hT : 0 < T.value) (_hn : 0 < n.value) : nernstPotential E₀ T n Quantity.one = E₀ := by
@@ -542,12 +553,13 @@ theorem vantHoffSlopeQ_value (ΔH : Quantity MolarEnergy)
 open ChemicalEquilibrium GibbsHelmholtz MaxwellRelations in
 /-- The local enthalpy difference determines the derivative in reciprocal temperature. -/
 theorem vantHoffSlopeQ_hasDerivAt {Up Ur : Field} {qp qr : State → State}
-    {P : ℝ} {D : Set ℝ} (m : VanTHoffEquation.ModelAssumptions Up Ur qp qr gasConstant.value P D)
+    {P : ℝ} {D : Set ℝ} (hpos : ∀ t ∈ D, 0 < t)
+    (hp : ∀ t ∈ D, GibbsAt Up qp (t, P)) (hr : ∀ t ∈ D, GibbsAt Ur qr (t, P))
     {T : Quantity (base .temperature)} (hT : T.value ∈ D) :
     HasDerivAt (fun b => Real.log (vanTHoffConstant Up Ur qp qr gasConstant.value P b⁻¹))
       (vantHoffSlopeQ ⟨enthalpyTP Up qp (T.value, P) - enthalpyTP Ur qr (T.value, P)⟩).value
       T.value⁻¹ :=
-  (VanTHoffEquation.logK_derivatives m hT).2
+  (VanTHoffEquation.logK_derivatives gasConstant_pos hpos hp hr hT).2
 
 end
 end Chemlib.Foundations.DimensionalLaws
