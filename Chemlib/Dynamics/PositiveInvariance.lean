@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Dynamics.CaratheodoryFlow
 public import Chemlib.Dynamics.NagumoTangency
 public import Chemlib.Dynamics.Flow
@@ -207,11 +206,6 @@ namespace Chemlib.Dynamics.PositiveInvariance
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Kinetics Chemlib.Foundations Set MeasureTheory
-
-/-- A passive removal law cannot drive a depleted coordinate out of the orthant. -/
-@[chemlib_simp] theorem drained_face {M : Type*} [LinearTransportLaw M] (m : M) (v : ℝ) :
-    v - LinearTransportLaw.J m 0 = v := by
-  rw [LinearTransportLaw.flux_zero, sub_zero]
 
 /-- Combining the integral trajectory and the face condition gives an integral lower
 bound on each species and a tangent initial velocity. -/

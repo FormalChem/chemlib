@@ -520,15 +520,6 @@ noncomputable section
 namespace Chemlib.Dynamics.ScalarFlows
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations
-
-/-- A constant passive sink vanishes at the origin for any step length. -/
-@[chemlib_simp] theorem sink_step_zero {M : Type*} [LinearTransportLaw M] (m : M)
-    (dt : Quantity (base .time)) :
-    scalarStep (fun x => -LinearTransportLaw.J m x) 0 dt = 0 := by
-  apply Quantity.ext
-  simp [scalarStep_value, scalarField, LinearTransportLaw.flux_zero]
-
 /-- For logistic growth a nonzero step detects precisely the two equilibrium levels. -/
 @[chemlib_simp] theorem logistic_step_zero {r K x : ℝ} (hr : r ≠ 0) (hK : K ≠ 0)
     (dt : Quantity (base .time)) (ht : dt.value ≠ 0) :

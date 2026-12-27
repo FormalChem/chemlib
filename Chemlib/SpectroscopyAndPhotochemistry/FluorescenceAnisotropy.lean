@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.SimpSets
@@ -49,10 +48,12 @@ open scoped Topology
 def anisotropy (parallel perpendicular : ℝ) : ℝ :=
   (parallel - perpendicular) / (parallel + 2 * perpendicular)
 
+/-- Zero anisotropy means equal parallel and perpendicular intensities. -/
 theorem anisotropy_eq_zero_iff {p s : ℝ} (h : p + 2 * s ≠ 0) :
     anisotropy p s = 0 ↔ p = s := by
   simp [anisotropy, div_eq_zero_iff, h, sub_eq_zero]
 
+/-- Nonnegative intensities bound anisotropy between minus one half and one. -/
 theorem anisotropy_bounds {p s : ℝ} (hp : 0 ≤ p) (hs : 0 ≤ s) (h : p ≠ 0 ∨ s ≠ 0) :
     -(1 / 2) ≤ anisotropy p s ∧ anisotropy p s ≤ 1 := by
   have hd : 0 < p + 2 * s := by rcases h with h | h <;> grind
@@ -96,6 +97,7 @@ theorem perpendicular_polar_integral :
     norm_num
   all_goals apply Continuous.intervalIntegrable; fun_prop
 
+/-- Orientational averaging for collinear dipoles gives anisotropy two fifths. -/
 theorem collinear_anisotropy :
     anisotropy (∫ θ in 0..π, cos θ ^ 4 * sin θ)
       (∫ θ in 0..π, (1 / 2) * (cos θ ^ 2 * sin θ ^ 3)) = 2 / 5 := by
@@ -115,6 +117,7 @@ def perpendicularEmission (β : ℝ) : ℝ :=
 /-- Fundamental anisotropy before rotational relaxation. -/
 def limitingAnisotropy (β : ℝ) : ℝ := anisotropy (parallelEmission β) (perpendicularEmission β)
 
+/-- Parallel emission splits into contributions weighted by squared cosine and sine. -/
 theorem parallelEmission_eq (β : ℝ) :
     parallelEmission β = cos β ^ 2 * (2 / 5) + sin β ^ 2 * (2 / 15) := by
   unfold parallelEmission
@@ -133,12 +136,15 @@ theorem soleillet_perrin (β : ℝ) : limitingAnisotropy β = (3 * cos β ^ 2 - 
   norm_num
   ring_nf
 
+/-- Collinear dipoles give limiting anisotropy two fifths. -/
 theorem limitingAnisotropy_zero_angle : limitingAnisotropy 0 = 2 / 5 := by
   norm_num [soleillet_perrin]
 
+/-- Perpendicular dipoles give limiting anisotropy minus one fifth. -/
 theorem limitingAnisotropy_right_angle : limitingAnisotropy (π / 2) = -(1 / 5) := by
   norm_num [soleillet_perrin]
 
+/-- The magic angle gives zero limiting anisotropy. -/
 theorem limitingAnisotropy_magic_angle {β : ℝ} (h : cos β ^ 2 = 1 / 3) :
     limitingAnisotropy β = 0 := by norm_num [soleillet_perrin, h]
 
@@ -153,11 +159,13 @@ private theorem exp_rate_integral {a : ℝ} (ha : 0 < a) :
     (∫ t in Ioi 0, exp (-a * t)) = 1 / a := by
   simpa using integral_exp_mul_Ioi (neg_lt_zero.mpr ha) 0
 
+/-- Integrated fluorescence equals initial intensity times lifetime. -/
 theorem intensity_integral (I₀ : ℝ) {τ : ℝ} (hτ : 0 < τ) :
     (∫ t in Ioi 0, decay I₀ τ t) = I₀ * τ := by
   have he (t : ℝ) : -t / τ = -τ⁻¹ * t := by ring
   simp only [decay, he, integral_const_mul, exp_rate_integral (inv_pos.mpr hτ), one_div, inv_inv]
 
+/-- The intensity-weighted integral depends on the sum of the two decay rates. -/
 theorem weighted_integral (I₀ r₀ : ℝ) {τ θ : ℝ} (hτ : 0 < τ) (hθ : 0 < θ) :
     (∫ t in Ioi 0, decay I₀ τ t * decay r₀ θ t) = I₀ * r₀ / (τ⁻¹ + θ⁻¹) := by
   have he (t : ℝ) : decay I₀ τ t * decay r₀ θ t =
@@ -169,11 +177,13 @@ theorem weighted_integral (I₀ r₀ : ℝ) {τ θ : ℝ} (hτ : 0 < τ) (hθ : 
   rw [integral_const_mul, exp_rate_integral (by positivity)]
   ring
 
+/-- Averaging exponential decays gives the Perrin equation. -/
 theorem perrin_equation {I₀ τ θ : ℝ} (r₀ : ℝ) (hI : 0 < I₀) (hτ : 0 < τ) (hθ : 0 < θ) :
     steadyState (decay I₀ τ) (decay r₀ θ) = r₀ / (1 + τ / θ) := by
   rw [steadyState, intensity_integral _ hτ, weighted_integral _ _ hτ hθ]
   field_simp
 
+/-- Reciprocal steady anisotropy is affine in the lifetime-to-rotation-time ratio. -/
 theorem linear_perrin_plot {I₀ r₀ τ θ : ℝ} (hI : 0 < I₀) (hr : r₀ ≠ 0)
     (hτ : 0 < τ) (hθ : 0 < θ) :
     1 / steadyState (decay I₀ τ) (decay r₀ θ) = (1 / r₀) * (1 + τ / θ) := by
@@ -192,6 +202,7 @@ def rotorAnisotropy (m : EinsteinCoefficients.ModelAssumptions) (r₀ τ η V T 
 variable (m : EinsteinCoefficients.ModelAssumptions)
 variable {r₀ τ η V T : ℝ}
 
+/-- For a rotor the Perrin denominator depends on thermal energy and viscous drag. -/
 theorem rotor_perrin (r₀ : ℝ) (hτ : 0 < τ) (hη : 0 < η) (hV : 0 < V) (hT : 0 < T) :
     rotorAnisotropy m r₀ τ η V T = r₀ / (1 + τ * m.kB * T / (η * V)) := by
   have hθ : 0 < correlationTime m η V T := div_pos (mul_pos hη hV) (mul_pos m.kB_pos hT)
@@ -209,6 +220,7 @@ theorem rotor_perrin_at_temperature (t : PositiveTemperature) (r₀ : ℝ)
 @[chemlib_simp]
 theorem decay_zero (a τ : ℝ) : decay a τ 0 = a := by simp [decay]
 
+/-- Increasing viscosity raises positive rotor anisotropy. -/
 theorem viscosity_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hV : 0 < V) (hT : 0 < T) :
     StrictMonoOn (fun η => rotorAnisotropy m r₀ τ η V T) (Ioi 0) := by
   intro a ha b hb hab
@@ -219,6 +231,7 @@ theorem viscosity_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hV : 0 < V) (hT :
   exact add_lt_add_right (div_lt_div_of_pos_left hn
       (mul_pos ha hV) (mul_lt_mul_of_pos_right hab hV)) 1
 
+/-- Increasing rotor volume raises positive anisotropy. -/
 theorem volume_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hη : 0 < η) (hT : 0 < T) :
     StrictMonoOn (fun V => rotorAnisotropy m r₀ τ η V T) (Ioi 0) := by
   intro a ha b hb hab
@@ -229,6 +242,7 @@ theorem volume_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hη : 0 < η) (hT : 
   exact add_lt_add_right (div_lt_div_of_pos_left hn
       (mul_pos hη ha) (mul_lt_mul_of_pos_left hab hη)) 1
 
+/-- Raising the temperature lowers positive rotor anisotropy. -/
 theorem temperature_strictAntiOn (hr : 0 < r₀) (hτ : 0 < τ) (hη : 0 < η) (hV : 0 < V) :
     StrictAntiOn (fun T => rotorAnisotropy m r₀ τ η V T) (Ioi 0) := by
   intro a ha b hb hab
@@ -238,6 +252,7 @@ theorem temperature_strictAntiOn (hr : 0 < r₀) (hτ : 0 < τ) (hη : 0 < η) (
   apply div_lt_div_of_pos_left hr (add_pos one_pos (div_pos (mul_pos hk ha) (mul_pos hη hV)))
   exact add_lt_add_right (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hab hk) (mul_pos hη hV)) 1
 
+/-- Longer lifetimes reduce positive steady anisotropy. -/
 theorem lifetime_strictAntiOn (hr : 0 < r₀) (hη : 0 < η) (hV : 0 < V) (hT : 0 < T) :
     StrictAntiOn (fun τ => rotorAnisotropy m r₀ τ η V T) (Ioi 0) := by
   intro a ha b hb hab
@@ -248,6 +263,7 @@ theorem lifetime_strictAntiOn (hr : 0 < r₀) (hη : 0 < η) (hV : 0 < V) (hT : 
   exact add_lt_add_right (div_lt_div_of_pos_right
     (mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right hab m.kB_pos) hT) hd) 1
 
+/-- At infinite viscosity the anisotropy approaches its initial value. -/
 theorem rigid_limit (r₀ : ℝ) (hτ : 0 < τ) (hV : 0 < V) (hT : 0 < T) :
     Tendsto (fun η => rotorAnisotropy m r₀ τ η V T) atTop (𝓝 r₀) := by
   have hz := (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul (τ * m.kB * T / V)
@@ -260,6 +276,7 @@ theorem rigid_limit (r₀ : ℝ) (hτ : 0 < τ) (hV : 0 < V) (hT : 0 < T) :
   simp only [Pi.div_apply]
   ring
 
+/-- Anisotropy tends to zero as viscosity tends to zero from above. -/
 theorem fast_tumbling_limit (r₀ : ℝ) (hτ : 0 < τ) (hV : 0 < V) (hT : 0 < T) :
     Tendsto (fun η => rotorAnisotropy m r₀ τ η V T) (𝓝[>] 0) (𝓝 0) := by
   have hn := mul_pos (mul_pos hτ m.kB_pos) hT
@@ -287,6 +304,7 @@ def rotorTime (η : Quantity (Pressure + base .time))
   Quantity.cast (by dim_eq)
     (η * V / thermal)
 
+/-- The rotor time reading is viscosity times volume divided by thermal energy. -/
 @[chemlib_simp] theorem rotorTime_value
     (η : Quantity (Pressure + base .time))
     (V : Quantity Volume) (thermal : Quantity Energy) :
@@ -295,60 +313,13 @@ def rotorTime (η : Quantity (Pressure + base .time))
   unfold rotorTime
   chemlib_units
 
+/-- The rotor time formula is coherent under unit changes. -/
 @[chemlib_simp] theorem rotorTime_toUnits
     (u : UnitScale) (η : Quantity (Pressure + base .time))
     (V : Quantity Volume) (thermal : Quantity Energy) :
     toUnits u (rotorTime η V thermal) =
       toUnits u η * toUnits u V / toUnits u thermal := by
   simp only [rotorTime, toUnits_cast, toUnits_mul, toUnits_div]
-
-end
-
-end Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
-
-namespace Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
-
-open Chemlib.Foundations
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
-
-/-- Exponential transmission at a fixed delay after excitation. -/
-structure EmissionGate where
-  /-- Excited-state lifetime. -/
-  τ : ℝ
-  /-- Observation delay. -/
-  delay : ℝ
-  /-- Positive decay time. -/
-  lifetime_pos : 0 < τ
-  /-- Causal observation. -/
-  delay_nonneg : 0 ≤ delay
-
-instance : LinearTransportLaw EmissionGate where
-  L m := Real.exp (-m.delay / m.τ)
-  J m x := decay x m.τ m.delay
-  nonneg _ := (Real.exp_pos _).le
-  linear _ x := mul_comm x _
-
-/-- The response to a unit input gives the channel coefficient. -/
-@[chemlib_simp] theorem EmissionGate.unit_response (m : EmissionGate) :
-    LinearTransportLaw.J m 1 = Real.exp (-m.delay / m.τ) := by
-  rw [LinearTransportLaw.linear, mul_one]
-  rfl
-
-/-- Coherent power readings preserve the channel response. -/
-@[chemlib_simp] theorem EmissionGate.power_units (m : EmissionGate)
-    (s : UnitScale) (p : Quantity Power) :
-    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
-  rw [LinearTransportLaw.linear]
-  chemlib_units
-
-/-- A causal gate cannot amplify positive input. -/
-theorem EmissionGate.attenuates (m : EmissionGate) {x : ℝ} (hx : 0 ≤ x) :
-    LinearTransportLaw.J m x ≤ x := by
-  rw [LinearTransportLaw.linear]
-  exact mul_le_of_le_one_left hx (Real.exp_le_one_iff.mpr
-    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr m.delay_nonneg) m.lifetime_pos.le))
 
 end
 

@@ -84,9 +84,11 @@ noncomputable def lineIntensity (B kT J : ℝ) : ℝ :=
 /-- Continuous stationary point of the intensity envelope. -/
 noncomputable def peakQuantum (B kT : ℝ) : ℝ := (Real.sqrt (2 * kT / B) - 1) / 2
 
+/-- The rigid rotor ground state has zero rotational energy. -/
 theorem energy_zero (B : ℝ) : energy B 0 = 0 := by
   simp [energy]
 
+/-- A nonnegative rotational constant gives nonnegative energies for physical levels. -/
 theorem energy_nonneg {B J : ℝ} (hB : 0 ≤ B) (hJ : 0 ≤ J) : 0 ≤ energy B J := by
   unfold energy
   positivity
@@ -101,6 +103,7 @@ private theorem energy_hasDerivAt (B J : ℝ) :
     exact h
   exact h1.const_mul B
 
+/-- For positive rotational constant the energy increases with angular momentum. -/
 theorem energy_strictMonoOn {B : ℝ} (hB : 0 < B) : StrictMonoOn (energy B) (Set.Ici 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ici 0)
   · intro J _
@@ -111,6 +114,7 @@ theorem energy_strictMonoOn {B : ℝ} (hB : 0 < B) : StrictMonoOn (energy B) (Se
     have : 0 < 2 * J + 1 := by linarith
     exact mul_pos hB this
 
+/-- The adjacent transition energy is twice the rotational constant times the upper index. -/
 theorem linePosition_eq (B J : ℝ) : linePosition B J = 2 * B * (J + 1) := by
   unfold linePosition energy
   ring
@@ -122,9 +126,13 @@ open Chemlib.QuantumChemistry
 /-- One integer angular momentum multiplet of a rigid linear rotor. -/
 structure IsRigidRotorMultiplet {V : Type*} [AddCommGroup V] [Module ℂ V]
     (B : ℝ) (J : ℕ) (X Y Z H : Module.End ℂ V) : Prop where
+  /-- The rotational constant is positive. -/
   B_pos : 0 < B
+  /-- The Cartesian generators obey angular momentum commutation relations. -/
   relations : AngularMomentum.Cartesian X Y Z
+  /-- The multiplet admits a ladder basis of the specified spin. -/
   ladder : Nonempty (AngularMomentum.LadderBasis X Y Z (2 * J))
+  /-- The rotational Hamiltonian is proportional to the Casimir operator. -/
   hamiltonian_eq : H = (B : ℂ) • AngularMomentum.casimir X Y Z
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V] {B : ℝ} {J : ℕ}
@@ -215,26 +223,31 @@ private theorem lineSpacing_eq (B : ℝ) : linePosition B 1 - linePosition B 0 =
   unfold linePosition lineSpacing energy
   ring
 
+/-- Successive rigid rotor lines have constant spacing. -/
 theorem lines_equally_spaced (B J : ℝ) :
     linePosition B (J + 1) - linePosition B J = lineSpacing B := by
   unfold linePosition lineSpacing energy
   ring
 
+/-- A positive rotational constant gives positive line spacing. -/
 theorem lineSpacing_pos {B : ℝ} (hB : 0 < B) : 0 < lineSpacing B := by
   unfold lineSpacing
   linarith
 
+/-- Every physical upward transition has positive energy. -/
 theorem linePosition_pos {B J : ℝ} (hB : 0 < B) (hJ : 0 ≤ J) : 0 < linePosition B J := by
   rw [linePosition_eq]
   have : 0 < J + 1 := by linarith
   positivity
 
+/-- Boltzmann-weighted intensity is positive for nonnegative rotational index. -/
 theorem lineIntensity_pos (B kT J : ℝ) (hJ : 0 ≤ J) :
     0 < lineIntensity B kT J := by
   unfold lineIntensity
   have : 0 < 2 * J + 1 := by linarith
   positivity
 
+/-- The intensity derivative balances increasing degeneracy against Boltzmann suppression. -/
 theorem lineIntensity_hasDerivAt (B kT J : ℝ) (hkT : 0 < kT) :
     HasDerivAt (lineIntensity B kT)
       (Real.exp (-(energy B J) / kT) * (2 - B * (2 * J + 1) ^ 2 / kT)) J := by
@@ -523,6 +536,7 @@ def lineEnergy (J : ℕ)
   Quantity.cast (by dim_eq)
     ((⟨(linePosition 1 J)⟩ : Quantity Dimensionless) * B)
 
+/-- The line energy reading scales the rotational constant by the unit line position. -/
 @[chemlib_simp] theorem lineEnergy_value
     (J : ℕ)
     (B : Quantity Energy) :
@@ -531,6 +545,7 @@ def lineEnergy (J : ℕ)
   unfold lineEnergy
   chemlib_units
 
+/-- The rotational line energy formula holds in all coherent units. -/
 @[chemlib_simp] theorem lineEnergy_toUnits
     (u : UnitScale) (J : ℕ)
     (B : Quantity Energy) :
@@ -561,8 +576,6 @@ end Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 
-open Chemlib.StatisticalMechanics.CanonicalSystem
-open CanonicalEnsemble DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -584,19 +597,6 @@ variable {n : ℕ}
 /-- Discrete spectrum used in the canonical sum. -/
 def RotorBand.levels (m : (RotorBand n)) : Fin (n + 1) → ℝ :=
   fun i => energy m.B i.val
-
-instance : CanonicalEnsemble (RotorBand n) :=
-  spectrumEnsemble (fun m : (RotorBand n) =>
-    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin (n + 1))))
-
-/-- Partition function resolved into individual microstates. -/
-@[chemlib_simp] theorem RotorBand.partition (m : (RotorBand n)) :
-    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
-
-/-- Canonical entropy relative to the thermal mean of the level energies. -/
-@[chemlib_simp] theorem RotorBand.entropy (m : (RotorBand n)) :
-    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
-  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
 
 /-- The lowest rotor level has unit Boltzmann weight. -/
 @[chemlib_simp] theorem RotorBand.ground_weight (m : RotorBand n) :

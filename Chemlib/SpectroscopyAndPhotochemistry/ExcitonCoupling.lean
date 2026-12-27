@@ -62,12 +62,14 @@ theorem homodimer_eigenstates (E J : ℝ) :
   constructor <;> funext i <;> fin_cases i <;>
     simp [hamiltonian, plusState, minusState, mulVec, dotProduct, Fin.sum_univ_two] <;> ring
 
+/-- The symmetric and antisymmetric exciton states are orthonormal. -/
 theorem exciton_orthonormal :
     plusState ⬝ᵥ plusState = 1 ∧ minusState ⬝ᵥ minusState = 1 ∧
     plusState ⬝ᵥ minusState = 0 := by
   simp [dotProduct, Fin.sum_univ_two, plusState, minusState]
   nlinarith [c_sq]
 
+/-- The Davydov splitting equals twice the absolute coupling. -/
 theorem davydov_splitting (E J : ℝ) : |(E + J) - (E - J)| = 2 * |J| := by
   rw [show E + J - (E - J) = 2 * J by ring, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
 
@@ -77,6 +79,7 @@ def gap (E₁ E₂ J : ℝ) : ℝ := √((E₁ - E₂) ^ 2 + 4 * J ^ 2)
 private theorem gap_sq (E₁ E₂ J : ℝ) :
     gap E₁ E₂ J ^ 2 = (E₁ - E₂) ^ 2 + 4 * J ^ 2 := Real.sq_sqrt (by positivity)
 
+/-- The heterodimer eigenvalues lie half a gap above and below the mean site energy. -/
 theorem heterodimer_spectrum (E₁ E₂ J x : ℝ) :
     x ∈ spectrum ℝ (hamiltonian E₁ E₂ J) ↔
       x = (E₁ + E₂ + gap E₁ E₂ J) / 2 ∨ x = (E₁ + E₂ - gap E₁ E₂ J) / 2 := by
@@ -87,6 +90,7 @@ theorem heterodimer_spectrum (E₁ E₂ J x : ℝ) :
     nlinarith [gap_sq E₁ E₂ J]
   simp [hamiltonian, Matrix.scalar_apply, hf, mul_eq_zero, sub_eq_zero]
 
+/-- The heterodimer splitting is at least twice the absolute coupling. -/
 theorem heterodimer_splitting (E₁ E₂ J : ℝ) :
     (E₁ + E₂ + gap E₁ E₂ J) / 2 - (E₁ + E₂ - gap E₁ E₂ J) / 2 = gap E₁ E₂ J ∧
       2 * |J| ≤ gap E₁ E₂ J := by
@@ -98,6 +102,7 @@ theorem heterodimer_splitting (E₁ E₂ J : ℝ) :
 /-- Electronic transition amplitude for arbitrary site coefficients. -/
 def transition (a b : Dipole) (v : Fin 2 → ℝ) : Dipole := v 0 • a + v 1 • b
 
+/-- The exciton dipoles are normalized sums and differences of the site dipoles. -/
 theorem transition_dipoles (a b : Dipole) :
     transition a b plusState = (√2)⁻¹ • (a + b) ∧
     transition a b minusState = (√2)⁻¹ • (a - b) := by
@@ -107,6 +112,7 @@ private theorem normalized_strength (v : Dipole) :
     ‖(√2 : ℝ)⁻¹ • v‖ ^ 2 = (1 / 2 : ℝ) * ‖v‖ ^ 2 := by
   rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, ← c, c_sq]
 
+/-- For equal site strengths the dipole angle determines both exciton strengths. -/
 theorem dipole_strengths (a b : Dipole) (h : ‖b‖ = ‖a‖) :
     ‖transition a b plusState‖ ^ 2 = ‖a‖ ^ 2 * (1 + cos (angle a b)) ∧
     ‖transition a b minusState‖ ^ 2 = ‖a‖ ^ 2 * (1 - cos (angle a b)) := by
@@ -121,6 +127,7 @@ theorem dipole_strength_sum (a b : Dipole) (h : ‖b‖ = ‖a‖) :
   rw [(dipole_strengths a b h).1, (dipole_strengths a b h).2]
   ring
 
+/-- Identical dipoles double the symmetric strength and cancel the antisymmetric dipole. -/
 theorem parallel_selection (a : Dipole) :
     ‖transition a a plusState‖ ^ 2 = 2 * ‖a‖ ^ 2 ∧ transition a a minusState = 0 := by
   obtain ⟨hp, hm⟩ := transition_dipoles a a
@@ -140,6 +147,7 @@ private theorem scale_pos {ε R : ℝ} {a : Dipole} (he : 0 < ε) (hr : 0 < R) (
   have := norm_pos_iff.mpr ha
   positivity
 
+/-- For identical dipoles the angular factor depends on the squared slip-angle cosine. -/
 theorem slip_coupling (ε R : ℝ) (a axis : Dipole) (hu : ‖axis‖ = 1) :
     pointCoupling ε R a a axis =
       couplingScale ε R a * (1 - 3 * cos (angle a axis) ^ 2) := by
@@ -156,6 +164,7 @@ private theorem magic_cos : cos magicAngle = 1 / √3 := by
   · rw [div_le_iff₀ (by positivity)]
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_nonneg 3]
 
+/-- The squared cosine of the magic angle is one third. -/
 theorem magic_angle_cos_sq : cos magicAngle ^ 2 = 1 / 3 := by
   rw [magic_cos, div_pow, Real.sq_sqrt (by norm_num)]
   norm_num
@@ -188,6 +197,7 @@ theorem magic_angle_degrees :
   rw [lt_div_iff₀ pi_pos, div_lt_iff₀ pi_pos]
   constructor <;> linarith [pi_gt_d4, pi_lt_d4]
 
+/-- Parallel site dipoles decouple exactly at squared angular cosine one third. -/
 theorem zero_coupling_iff {ε R : ℝ} (he : 0 < ε) (hr : 0 < R) {a axis : Dipole}
     (ha : a ≠ 0) (hu : ‖axis‖ = 1) :
     pointCoupling ε R a a axis = 0 ↔ cos (angle a axis) ^ 2 = 1 / 3 := by
@@ -220,6 +230,7 @@ theorem slip_selection {ε R : ℝ} (he : 0 < ε) (hr : 0 < R) {a axis : Dipole}
   exact ⟨by constructor <;> intro h <;> linarith,
     by constructor <;> intro h <;> linarith, by constructor <;> intro h <;> linarith⟩
 
+/-- A face-to-face pair places the bright state above the site energy. -/
 theorem h_aggregate {ε R : ℝ} (he : 0 < ε) (hr : 0 < R) (E : ℝ) {a axis : Dipole}
     (ha : a ≠ 0) (hu : ‖axis‖ = 1) (hface : angle a axis = π / 2) :
     let J := pointCoupling ε R a a axis
@@ -229,6 +240,7 @@ theorem h_aggregate {ε R : ℝ} (he : 0 < ε) (hr : 0 < R) (E : ℝ) {a axis : 
   rw [slip_coupling ε R a axis hu, hface, cos_pi_div_two]
   simpa using And.intro (scale_pos he hr ha) (parallel_selection a)
 
+/-- A head-to-tail pair places the bright state below the site energy. -/
 theorem j_aggregate {ε R : ℝ} (he : 0 < ε) (hr : 0 < R) (E : ℝ) {a axis : Dipole}
     (ha : a ≠ 0) (hu : ‖axis‖ = 1) (hhead : angle a axis = 0) :
     let J := pointCoupling ε R a a axis
@@ -240,6 +252,7 @@ theorem j_aggregate {ε R : ℝ} (he : 0 < ε) (hr : 0 < R) (E : ℝ) {a axis : 
   have hk := scale_pos he hr ha
   exact ⟨by ring, by linarith, by ring, by linarith, by linarith, parallel_selection a⟩
 
+/-- Both excitons are bright exactly when equal-length dipoles are noncollinear. -/
 theorem oblique_selection {a b : Dipole} (ha : a ≠ 0) (h : ‖b‖ = ‖a‖) :
     (0 < ‖transition a b plusState‖ ^ 2 ∧ 0 < ‖transition a b minusState‖ ^ 2) ↔
       0 < angle a b ∧ angle a b < π := by
@@ -253,6 +266,7 @@ theorem oblique_selection {a b : Dipole} (ha : a ≠ 0) (h : ‖b‖ = ‖a‖) 
   rw [hp, hm, mul_pos_iff_of_pos_left hk, mul_pos_iff_of_pos_left hk, ← hl, ← hu]
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
+/-- Both excitons are bright exactly when the dipole angle has nonzero sine. -/
 theorem oblique_selection_sine {a b : Dipole} (ha : a ≠ 0) (h : ‖b‖ = ‖a‖) :
     (0 < ‖transition a b plusState‖ ^ 2 ∧ 0 < ‖transition a b minusState‖ ^ 2) ↔
       sin (angle a b) ≠ 0 := by
@@ -263,6 +277,7 @@ theorem oblique_selection_sine {a b : Dipole} (ha : a ≠ 0) (h : ‖b‖ = ‖a
     exact ⟨lt_of_le_of_ne (angle_nonneg _ _) (fun e => hs (by rw [← e, sin_zero])),
       lt_of_le_of_ne (angle_le_pi _ _) (fun e => hs (by rw [e, sin_pi]))⟩
 
+/-- The oblique intensity ratio equals the squared cotangent of the half angle. -/
 theorem oblique_intensity_ratio {a b : Dipole} (ha : a ≠ 0) (h : ‖b‖ = ‖a‖)
     (hl : 0 < angle a b) (hu : angle a b < π) :
     ‖transition a b plusState‖ ^ 2 / ‖transition a b minusState‖ ^ 2 =
@@ -350,8 +365,6 @@ end Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
 
-open Chemlib.StatisticalMechanics.CanonicalSystem
-open CanonicalEnsemble DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -373,19 +386,6 @@ structure DimerDoublet where
 /-- Discrete spectrum used in the canonical sum. -/
 def DimerDoublet.levels (m : DimerDoublet) : Fin 2 → ℝ :=
   fun i => if i = 0 then 0 else gap m.donor m.acceptor m.coupling
-
-instance : CanonicalEnsemble DimerDoublet :=
-  spectrumEnsemble (fun m : DimerDoublet =>
-    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin 2)))
-
-/-- Partition function resolved into individual microstates. -/
-@[chemlib_simp] theorem DimerDoublet.partition (m : DimerDoublet) :
-    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
-
-/-- Canonical entropy relative to the thermal mean of the level energies. -/
-@[chemlib_simp] theorem DimerDoublet.entropy (m : DimerDoublet) :
-    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
-  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
 
 /-- For equivalent sites the two signed branches differ by twice the coupling. -/
 @[chemlib_simp] theorem resonant_branches (e j : Quantity Energy) :

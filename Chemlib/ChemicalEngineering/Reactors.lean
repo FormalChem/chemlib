@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Foundations.QuantityBridge
 /-!
@@ -69,6 +69,7 @@ def semenovCrit : ℝ := (Real.exp 1)⁻¹
 /-- Dimensionless heat production minus linear heat loss. -/
 def semenovResidual (ψ θ : ℝ) : ℝ := ψ * Real.exp θ - θ
 
+/-- A positive increasing rate requires less space time in plug flow than in a stirred tank. -/
 theorem tauPFR_lt_tauCSTR {r : ℝ → ℝ} {a b : ℝ} (_ha : 0 ≤ a) (hab : a < b)
     (hp : ∀ c ∈ Icc a b, 0 < r c) (hm : StrictMonoOn r (Icc a b))
     (hc : ContinuousOn r (Icc a b)) : tauPFR r a b < tauCSTR r a b := by
@@ -81,6 +82,7 @@ theorem tauPFR_lt_tauCSTR {r : ℝ → ℝ} {a b : ℝ} (_ha : 0 ≤ a) (hab : a
     (fun _ hx => (strict hx).le) ⟨b, right_mem_Icc.mpr hab.le, strict ⟨hab, le_rfl⟩⟩
   simpa [tauPFR, tauCSTR, div_eq_mul_inv] using h
 
+/-- Plug-flow space time increases strictly with conversion. -/
 theorem tauPFR_conversion_strictMonoOn {r : ℝ → ℝ}
     (hp : ∀ c ∈ Ioc 0 1, 0 < r c) (hc : ContinuousOn r (Ioc 0 1)) :
     StrictMonoOn (fun X => tauPFR r (1 - X) 1) (Ioo 0 1) := by
@@ -100,6 +102,7 @@ theorem tauPFR_conversion_strictMonoOn {r : ℝ → ℝ}
     ((hi.mono ht).intervalIntegrable_of_Icc hright)]
   exact lt_add_of_pos_left _ hpos
 
+/-- Stirred-tank space time increases strictly with conversion for increasing rates. -/
 theorem tauCSTR_conversion_strictMonoOn {r : ℝ → ℝ}
     (hp : ∀ c ∈ Ioc 0 1, 0 < r c) (hm : StrictMonoOn r (Ioc 0 1)) :
     StrictMonoOn (fun X => tauCSTR r (1 - X) 1) (Ioo 0 1) := by
@@ -124,6 +127,7 @@ theorem conversion_PFR_gt_CSTR {r : ℝ → ℝ} {τ XPFR XCSTR : ℝ} (_hτ : 0
   exact tauPFR_lt_tauCSTR hl.le (sub_lt_self 1 hy.1) (fun c h => hp c (hs h))
     (hm.mono hs) (hc.mono hs)
 
+/-- The logarithmic first-order formula evaluates the plug-flow integral. -/
 theorem tauPFRFirstOrder_eq {k X : ℝ} (_hk : 0 < k) (hX : X ∈ Ioo 0 1) :
     tauPFRFirstOrder k X = tauPFR (fun c => k * c) (1 - X) 1 := by
   have h : (0 : ℝ) ∉ [[1 - X, 1]] := by
@@ -176,6 +180,7 @@ private theorem cascade_secant {k X : ℝ} {N : ℕ} (hk : 0 < k) (hX : X ∈ Io
   rw [show Real.log (1 - X) * -(1 / (N : ℝ)) = -Real.log (1 - X) / N by ring]
   field_simp [ne_of_lt hb]
 
+/-- Every finite first-order tank cascade requires more space time than plug flow. -/
 theorem tauPFRFirstOrder_lt_tauNCSTRFirstOrder {k X : ℝ} {N : ℕ}
     (hk : 0 < k) (hX : X ∈ Ioo 0 1) (hN : 1 ≤ N) :
     tauPFRFirstOrder k X < tauNCSTRFirstOrder k N X := by
@@ -190,6 +195,7 @@ theorem tauPFRFirstOrder_lt_tauNCSTRFirstOrder {k X : ℝ} {N : ℕ}
     tauPFRFirstOrder k X = b / k * 1 := by unfold tauPFRFirstOrder b; ring
     _ < _ := mul_lt_mul_of_pos_left h (div_pos hb hk)
 
+/-- Adding stages strictly decreases the space time of an equal-tank cascade. -/
 theorem tauNCSTRFirstOrder_strictAnti {k X : ℝ} (hk : 0 < k) (hX : X ∈ Ioo 0 1) :
     StrictAntiOn (fun N : ℕ => tauNCSTRFirstOrder k N X) (Ici 1) := by
   intro m hm n hn hmn
@@ -204,6 +210,7 @@ theorem tauNCSTRFirstOrder_strictAnti {k X : ℝ} (hk : 0 < k) (hX : X ∈ Ioo 0
     (mem_univ (b / n)) (mem_univ (b / m)) (div_pos hb (stages_pos hn)).ne'
     (div_pos hb (stages_pos hm)).ne' hnm
 
+/-- The cascade space time converges to the plug-flow value as the stage count grows. -/
 theorem tendsto_tauNCSTRFirstOrder_atTop {k X : ℝ} (hk : 0 < k) (hX : X ∈ Ioo 0 1) :
     Tendsto (fun N : ℕ => tauNCSTRFirstOrder k N X) atTop (𝓝 (tauPFRFirstOrder k X)) := by
   let b := -Real.log (1 - X)
@@ -255,18 +262,21 @@ private theorem residual_factor (ψ θ : ℝ) :
     semenovResidual ψ θ = (ψ - equilibriumCurve θ) * Real.exp θ := by
   simp [semenovResidual, equilibriumCurve, Real.exp_neg, sub_mul]
 
+/-- The Semenov critical value bounds the heat-balance function from above. -/
 theorem semenov_mul_exp_le (θ : ℝ) : θ * Real.exp (-θ) ≤ semenovCrit := by
   rw [← curve_one]
   rcases le_total θ 1 with h | h
   · exact curve_increasing.monotoneOn h self_mem_Iic h
   · exact curve_decreasing.antitoneOn self_mem_Ici h h
 
+/-- Only unit dimensionless temperature attains the Semenov critical value. -/
 theorem semenov_eq_iff (θ : ℝ) : θ * Real.exp (-θ) = semenovCrit ↔ θ = 1 := by
   rw [← curve_one]
   rcases le_total θ 1 with h | h
   · exact curve_increasing.eq_iff_eq h self_mem_Iic
   · exact (curve_decreasing.eq_iff_eq h self_mem_Ici).trans eq_comm
 
+/-- Above the critical parameter heat production exceeds removal at every temperature. -/
 theorem semenov_no_steady_of_gt {ψ : ℝ} (hψ : semenovCrit < ψ) (θ : ℝ) :
     θ < ψ * Real.exp θ := by
   apply sub_pos.mp
@@ -332,21 +342,34 @@ theorem semenov_two_steady_of_lt {ψ : ℝ} (hψ : 0 < ψ) (hc : ψ < semenovCri
 
 /-- Steady material balance for a well-mixed tank with volumetric flow `Q` and volume `V`. -/
 structure IsSteadyCSTRBalance (Q V Cin Cout : ℝ) (r : ℝ → ℝ) : Prop where
+  /-- The volumetric flow is positive. -/
   Q_pos : 0 < Q
+  /-- The tank has positive volume. -/
   V_pos : 0 < V
+  /-- Reactant is consumed at the outlet concentration. -/
   rate_pos : 0 < r Cout
+  /-- Net inflow balances consumption at steady state. -/
   balance : Q * Cin - Q * Cout - V * r Cout = 0
 
 /-- Steady axial material balance for plug flow at velocity `v` over length `L`. -/
 structure IsSteadyPFRProfile (v L Cin Cout : ℝ) (r C : ℝ → ℝ) : Prop where
+  /-- The flow has positive axial speed. -/
   v_pos : 0 < v
+  /-- The reactor has positive length. -/
   L_pos : 0 < L
+  /-- Consumption reduces the outlet concentration. -/
   inlet_gt_outlet : Cout < Cin
+  /-- The inlet concentration fixes the initial value. -/
   inlet_value : C 0 = Cin
+  /-- The outlet concentration fixes the terminal value. -/
   outlet_value : C L = Cout
+  /-- The rate is continuous between the outlet and inlet concentrations. -/
   rate_continuous : ContinuousOn r (Icc Cout Cin)
+  /-- Consumption stays positive along the concentration interval. -/
   rate_pos : ∀ c ∈ Icc Cout Cin, 0 < r c
+  /-- The concentration profile stays within the endpoint range. -/
   profile_in_range : ∀ z ∈ Icc 0 L, C z ∈ Icc Cout Cin
+  /-- Axial convection balances local consumption. -/
   ode : ∀ z ∈ Icc 0 L, HasDerivAt C (-(r (C z)) / v) z
 
 /-- Solving the steady tank balance for volume per unit flow gives the CSTR space time. -/
@@ -402,22 +425,8 @@ theorem isSteadyPFRProfile_witness : ∃ v L Cin Cout r C, IsSteadyPFRProfile v 
 
 open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
 
-/-- First-order consumption in an isothermal plug-flow reactor. -/
-structure FirstOrderStep extends ArrheniusProcess where
-
-/-- A normalized example of this process. -/
-theorem FirstOrderStep.nonempty : Nonempty FirstOrderStep :=
-  arrhenius_process_nonempty.map FirstOrderStep.mk
-
-instance : ActivatedRateLaw FirstOrderStep where
-  prefactor m := m.A
-  barrier m := m.Ea
-  prefactor_pos m := m.A_pos
-  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
-  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
-
 /-- Half conversion in plug flow requires exactly one half-life. -/
-theorem FirstOrderStep.tauPFR_half (m : FirstOrderStep) (gas : GasConstant)
+theorem tauPFR_half (m : ArrheniusProcess) (gas : GasConstant)
     (t : PositiveTemperature) :
     tauPFRFirstOrder (molarRate m gas t) (1 / 2) = halfLife m (gas.R * t.T) := by
   rw [tauPFRFirstOrder, show (1 : ℝ) - 1 / 2 = 2⁻¹ by norm_num, Real.log_inv, halfLife,
@@ -425,9 +434,9 @@ theorem FirstOrderStep.tauPFR_half (m : FirstOrderStep) (gas : GasConstant)
   ring
 
 /-- The residence time needed for half conversion is positive. -/
-theorem FirstOrderStep.tauPFR_half_pos (m : FirstOrderStep) (gas : GasConstant)
+theorem tauPFR_half_pos (m : ArrheniusProcess) (gas : GasConstant)
     (t : PositiveTemperature) : 0 < tauPFRFirstOrder (molarRate m gas t) (1 / 2) := by
-  rw [m.tauPFR_half]
+  rw [tauPFR_half]
   exact halfLife_pos m (mul_pos gas.R_pos t.T_pos)
 
 open Chemlib.Foundations StoichiometricSystem Chemlib.Kinetics

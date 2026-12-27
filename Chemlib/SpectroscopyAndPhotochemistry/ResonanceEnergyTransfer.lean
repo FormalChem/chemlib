@@ -4,8 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.QuantumChemistry.AdditionTheoremQuantity
 public import Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
 
 public import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
@@ -49,6 +47,7 @@ abbrev Vector3 := EuclideanSpace ℝ (Fin 3)
 /-- Signed orientation factor for donor, acceptor and separation directions. -/
 def kappa (d a r : Vector3) : ℝ := ⟪d, a⟫ - 3 * ⟪d, r⟫ * ⟪a, r⟫
 
+/-- The squared orientation factor of unit vectors lies between zero and four. -/
 theorem kappa_sq_bounds {d a r : Vector3} (hd : ‖d‖ = 1) (ha : ‖a‖ = 1) (hr : ‖r‖ = 1) :
     0 ≤ kappa d a r ^ 2 ∧ kappa d a r ^ 2 ≤ 4 := by
   let v := d - (3 * ⟪d, r⟫) • r
@@ -78,6 +77,7 @@ private theorem direction_inner (θ φ β ψ : ℝ) :
   simp [direction, EuclideanSpace.inner_toLp_toLp, dotProduct, Fin.sum_univ_three, Real.cos_sub]
   ring
 
+/-- Spherical angles parametrize unit directions. -/
 theorem direction_unit (θ φ : ℝ) : ‖direction θ φ‖ = 1 := by
   have h := direction_inner θ φ θ φ
   rw [real_inner_self_eq_norm_sq] at h
@@ -91,10 +91,12 @@ theorem kappa_spherical (θ β φ : ℝ) :
   simp [kappa, direction_inner]
   ring
 
+/-- Three mutually perpendicular directions give zero orientation factor. -/
 theorem kappa_sq_orthogonal :
     kappa (direction (π / 2) 0) (direction (π / 2) (π / 2)) (direction 0 0) ^ 2 = 0 := by
   simp [kappa_spherical]
 
+/-- Collinear dipoles along the separation axis attain the upper bound of four. -/
 theorem kappa_sq_collinear :
     kappa (direction 0 0) (direction 0 0) (direction 0 0) ^ 2 = 4 := by
   norm_num [kappa_spherical]
@@ -148,6 +150,7 @@ def coupling (c κ μD μA n R : ℝ) := c * κ * μD * μA / (n ^ 2 * R ^ 3)
 /-- Weak-coupling golden-rule rate for a real interaction matrix element. -/
 def goldenRate (g V : ℝ) := g * |V| ^ 2
 
+/-- Dipole coupling gives an inverse sixth power in the golden-rule rate. -/
 theorem goldenRate_coupling (g c κ μD μA n R : ℝ) :
     goldenRate g (coupling c κ μD μA n R) =
       (g * (c * κ * μD * μA) ^ 2 / n ^ 4) / R ^ 6 := by
@@ -157,17 +160,20 @@ theorem goldenRate_coupling (g c κ μD μA n R : ℝ) :
 /-- Förster transfer rate at separation `R`. -/
 def transferRate (τ R₀ R : ℝ) := (1 / τ) * (R₀ / R) ^ 6
 
+/-- Calibrating the radius reconciles the golden-rule and Förster rates. -/
 theorem goldenRate_eq_transferRate {τ R₀ g c κ μD μA n : ℝ} (hτ : 0 < τ)
     (hcal : R₀ ^ 6 = τ * (g * (c * κ * μD * μA) ^ 2 / n ^ 4)) (R : ℝ) :
     goldenRate g (coupling c κ μD μA n R) = transferRate τ R₀ R := by
   rw [goldenRate_coupling, transferRate, div_pow, hcal]
   field_simp [hτ.ne']
 
+/-- Scaling distance divides the rate by the sixth power of the scale factor. -/
 theorem transferRate_scale (τ R₀ R s : ℝ) :
     transferRate τ R₀ (s * R) = transferRate τ R₀ R / s ^ 6 := by
   simp [transferRate, mul_pow, div_eq_mul_inv]
   ring
 
+/-- The transfer rate decreases strictly with positive separation. -/
 theorem transferRate_strictAntiOn {τ R₀ : ℝ} (hτ : 0 < τ) (h₀ : 0 < R₀) :
     StrictAntiOn (transferRate τ R₀) (Ioi 0) := by
   intro x hx y hy hxy
@@ -178,6 +184,7 @@ theorem transferRate_strictAntiOn {τ R₀ : ℝ} (hτ : 0 < τ) (h₀ : 0 < R�
 initial excitation, with intrinsic lifetime τ and radiative rate kr. -/
 def donorYield (kr τ : ℝ) := ∫ t in Ioi 0, decay kr τ t
 
+/-- The donor yield equals the radiative rate times the lifetime. -/
 theorem donorYield_eq (kr : ℝ) {τ : ℝ} (hτ : 0 < τ) : donorYield kr τ = kr * τ :=
   intensity_integral kr hτ
 
@@ -199,6 +206,7 @@ structure Spectrum where
 /-- Spectral overlap weighted by the fourth power of wavelength. -/
 def overlap (s : Spectrum) : ℝ := ∫ x in Ioi 0, s.emission x * s.absorption x * x ^ 4
 
+/-- The weighted spectral overlap is nonnegative. -/
 theorem overlap_nonneg (s : Spectrum) : 0 ≤ overlap s :=
   setIntegral_nonneg measurableSet_Ioi fun x hx =>
     mul_nonneg (mul_nonneg (s.emission_nonneg x hx) (s.absorption_nonneg x hx)) (by positivity)
@@ -222,6 +230,7 @@ theorem overlap_pos_iff (s : Spectrum) :
     · simp [Set.mem_Ioi, hx]
   rw [he]
 
+/-- Disjoint emission and absorption supports give zero overlap. -/
 theorem overlap_zero_of_disjoint (s : Spectrum)
     (h : Disjoint (Function.support s.emission) (Function.support s.absorption))
       : overlap s = 0 := by
@@ -237,27 +246,32 @@ theorem overlap_zero_of_disjoint (s : Spectrum)
 /-- Spectroscopic sixth power of the Förster radius; k is the squared orientation factor. -/
 def radiusSixth (C k Φ J n : ℝ) := C * k * Φ * J / n ^ 4
 
+/-- Positive spectral and orientational factors give a positive sixth power of the radius. -/
 theorem radiusSixth_pos {C k Φ J n : ℝ} (hC : 0 < C) (hk : 0 < k) (hΦ : 0 < Φ)
     (hJ : 0 < J) (hn : 0 < n) : 0 < radiusSixth C k Φ J n := by unfold radiusSixth; positivity
 
+/-- The sixth power of the radius increases with the squared orientation factor. -/
 theorem radiusSixth_orientation_strictMono {C Φ J n : ℝ} (hC : 0 < C) (hΦ : 0 < Φ)
     (hJ : 0 < J) (hn : 0 < n) : StrictMono (fun k => radiusSixth C k Φ J n) := by
   intro x y h
   dsimp [radiusSixth]
   gcongr
 
+/-- The sixth power of the radius increases with the donor yield. -/
 theorem radiusSixth_yield_strictMono {C k J n : ℝ} (hC : 0 < C) (hk : 0 < k)
     (hJ : 0 < J) (hn : 0 < n) : StrictMono (fun Φ => radiusSixth C k Φ J n) := by
   intro x y h
   dsimp [radiusSixth]
   gcongr
 
+/-- The sixth power of the radius increases with spectral overlap. -/
 theorem radiusSixth_overlap_strictMono {C k Φ n : ℝ} (hC : 0 < C) (hk : 0 < k)
     (hΦ : 0 < Φ) (hn : 0 < n) : StrictMono (fun J => radiusSixth C k Φ J n) := by
   intro x y h
   dsimp [radiusSixth]
   gcongr
 
+/-- The sixth power of the radius decreases with positive refractive index. -/
 theorem radiusSixth_index_strictAntiOn {C k Φ J : ℝ} (hC : 0 < C) (hk : 0 < k)
     (hΦ : 0 < Φ) (hJ : 0 < J) : StrictAntiOn (radiusSixth C k Φ J) (Ioi 0) := by
   intro x hx y _ hxy
@@ -268,6 +282,7 @@ theorem radiusSixth_index_strictAntiOn {C k Φ J : ℝ} (hC : 0 < C) (hk : 0 < k
 def foersterRadius (C : ℝ) (d a r : Vector3) (kr τ : ℝ) (s : Spectrum) (n : ℝ) :=
   (radiusSixth C (kappa d a r ^ 2) (donorYield kr τ) (overlap s) n) ^ (1 / 6 : ℝ)
 
+/-- Taking the sixth power recovers the spectral formula for the Förster radius. -/
 theorem foersterRadius_sixth {C kr τ : ℝ} (hC : 0 ≤ C) (hkr : 0 ≤ kr) (hτ : 0 < τ)
     (d a r : Vector3) (s : Spectrum) (n : ℝ) :
     foersterRadius C d a r kr τ s n ^ 6 =
@@ -283,6 +298,7 @@ in the wavelength representation. -/
 def spectralRate (s : Spectrum) (g V : ℝ) :=
   ∫ x in Ioi 0, goldenRate (g * (s.emission x * s.absorption x * x ^ 4)) V
 
+/-- Spectral overlap multiplies the golden-rule prefactor. -/
 theorem spectralRate_factor (s : Spectrum) (g V : ℝ) :
     spectralRate s g V = goldenRate (g * overlap s) V := by
   have he (x : ℝ) : goldenRate (g * (s.emission x * s.absorption x * x ^ 4)) V =
@@ -312,12 +328,14 @@ def efficiency (R₀ R : ℝ) := R₀ ^ 6 / (R₀ ^ 6 + R ^ 6)
 /-- Total decay rate is the sum of the intrinsic donor rate and transfer rate. -/
 def quenchedLifetime (τ k : ℝ) := 1 / (1 / τ + k)
 
+/-- Integrating the transfer flux gives the fraction of decays due to transfer. -/
 theorem integrated_transfer_probability {τ k : ℝ} (hτ : 0 < τ) (hk : 0 ≤ k) :
     (∫ t in Ioi 0, decay k (quenchedLifetime τ k) t) = k / (1 / τ + k) := by
   have h : 0 < 1 / τ + k := add_pos_of_pos_of_nonneg (by positivity) hk
   rw [quenchedLifetime, intensity_integral _ (one_div_pos.mpr h)]
   ring
 
+/-- The transfer share of the total decay rate equals the efficiency. -/
 theorem efficiency_from_rates {τ R₀ R : ℝ} (hτ : 0 < τ) (hR : 0 < R) :
     transferRate τ R₀ R / (1 / τ + transferRate τ R₀ R) = efficiency R₀ R := by
   unfold transferRate efficiency
@@ -325,6 +343,7 @@ theorem efficiency_from_rates {τ R₀ R : ℝ} (hτ : 0 < τ) (hR : 0 < R) :
   field_simp [hτ.ne', hR.ne']
   ring
 
+/-- Efficiency equals the fractional shortening of the donor lifetime. -/
 theorem efficiency_from_lifetime {τ R₀ R : ℝ} (hτ : 0 < τ) (hR : 0 < R) :
     efficiency R₀ R = 1 - quenchedLifetime τ (transferRate τ R₀ R) / τ := by
   rw [← efficiency_from_rates hτ hR, quenchedLifetime]
@@ -333,22 +352,26 @@ theorem efficiency_from_lifetime {τ R₀ R : ℝ} (hτ : 0 < τ) (hR : 0 < R) :
   field_simp [hd.ne', hτ.ne']
   ring
 
+/-- For positive distances and radii the efficiency lies strictly between zero and one. -/
 theorem efficiency_bounds {R₀ R : ℝ} (h₀ : 0 < R₀) (hR : 0 < R) :
     0 < efficiency R₀ R ∧ efficiency R₀ R < 1 := by
   unfold efficiency
   exact ⟨by positivity, (div_lt_one (by positivity)).mpr (lt_add_of_pos_right _ (pow_pos hR _))⟩
 
+/-- At the Förster radius exactly half the excitations transfer. -/
 theorem efficiency_half {R₀ : ℝ} (h₀ : 0 < R₀) : efficiency R₀ R₀ = 1 / 2 := by
   unfold efficiency
   field_simp [h₀.ne']
   ring
 
+/-- Transfer efficiency decreases strictly with positive separation. -/
 theorem efficiency_strictAntiOn {R₀ : ℝ} (h₀ : 0 < R₀) :
     StrictAntiOn (efficiency R₀) (Ioi 0) := by
   intro x hx y _ hxy
   apply div_lt_div_of_pos_left (pow_pos h₀ _) (add_pos (pow_pos h₀ _) (pow_pos hx _))
   exact add_lt_add_right (pow_lt_pow_left₀ hxy hx.le (by decide)) _
 
+/-- Transfer efficiency approaches one as separation decreases to zero. -/
 theorem efficiency_zero_limit {R₀ : ℝ} (h₀ : 0 < R₀) :
     Tendsto (efficiency R₀) (𝓝[>] 0) (𝓝 1) := by
   have hc : ContinuousAt (efficiency R₀) 0 := by
@@ -356,6 +379,7 @@ theorem efficiency_zero_limit {R₀ : ℝ} (h₀ : 0 < R₀) :
     fun_prop (disch := positivity)
   simpa [efficiency, h₀.ne'] using (hc.continuousWithinAt (s := Ioi 0)).tendsto
 
+/-- Transfer efficiency approaches zero at large separation. -/
 theorem efficiency_infinity_limit (R₀ : ℝ) :
     Tendsto (efficiency R₀) atTop (𝓝 0) := by
   apply tendsto_const_nhds.div_atTop
@@ -363,6 +387,7 @@ theorem efficiency_infinity_limit (R₀ : ℝ) :
 
 private theorem denom_pos {R₀ : ℝ} (h₀ : 0 < R₀) (x : ℝ) : 0 < R₀ ^ 6 + x ^ 6 := by positivity
 
+/-- Differentiating the efficiency gives its sensitivity to distance. -/
 theorem efficiency_hasDerivAt {R₀ : ℝ} (h₀ : 0 < R₀) (x : ℝ) :
     HasDerivAt (efficiency R₀) (-6 * R₀ ^ 6 * x ^ 5 / (R₀ ^ 6 + x ^ 6) ^ 2) x := by
   have h := (hasDerivAt_const x (R₀ ^ 6)).div
@@ -372,6 +397,7 @@ theorem efficiency_hasDerivAt {R₀ : ℝ} (h₀ : 0 < R₀) (x : ℝ) :
   · dsimp
     ring
 
+/-- The second derivative gives the curvature of the efficiency profile. -/
 theorem efficiency_second_deriv {R₀ : ℝ} (h₀ : 0 < R₀) (x : ℝ) :
     deriv (deriv (efficiency R₀)) x =
       6 * R₀ ^ 6 * x ^ 4 * (7 * x ^ 6 - 5 * R₀ ^ 6) / (R₀ ^ 6 + x ^ 6) ^ 3 := by
@@ -453,6 +479,7 @@ theorem efficiency_log_deriv {R₀ R : ℝ} (h₀ : 0 < R₀) (hR : 0 < R) :
   rw [abs_of_nonneg (by positivity)]
   ring
 
+/-- Log-distance sensitivity attains its maximum of three halves at the Förster radius. -/
 theorem efficiency_log_sensitivity_max {R₀ R : ℝ} (h₀ : 0 < R₀) (hR : 0 < R) :
     |deriv (fun u => efficiency R₀ (exp u)) (log R)| ≤ 3 / 2 ∧
     (|deriv (fun u => efficiency R₀ (exp u)) (log R)| = 3 / 2 ↔ R = R₀) := by
@@ -488,56 +515,6 @@ theorem goldenFrequency_eq_zero_iff (p : PlanckConstant) {ρ : Quantity (-Energy
   rw [← Quantity.value_injective.eq_iff, goldenFrequency_value, Quantity.zero_value,
     ← Quantity.value_injective.eq_iff (a := V)]
   simp [goldenRate, hg.ne']
-
-end
-
-end Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
-
-namespace Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
-
-open Chemlib.Foundations
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
-
-/-- Weak-excitation energy transmission between donor and acceptor. -/
-structure TransferPair where
-  /-- Förster radius. -/
-  radius : ℝ
-  /-- Donor–acceptor separation. -/
-  distance : ℝ
-  /-- Positive reference radius. -/
-  radius_pos : 0 < radius
-  /-- Separated chromophores. -/
-  distance_pos : 0 < distance
-
-instance : LinearTransportLaw TransferPair where
-  L m := efficiency m.radius m.distance
-  J m x := efficiency m.radius m.distance * x
-  nonneg m := by unfold efficiency; positivity
-  linear _ _ := rfl
-
-/-- The response to a unit input gives the channel coefficient. -/
-@[chemlib_simp] theorem TransferPair.unit_response (m : TransferPair) :
-    LinearTransportLaw.J m 1 = efficiency m.radius m.distance := by
-  rw [LinearTransportLaw.linear, mul_one]
-  rfl
-
-/-- Coherent power readings preserve the channel response. -/
-@[chemlib_simp] theorem TransferPair.power_units (m : TransferPair)
-    (s : UnitScale) (p : Quantity Power) :
-    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
-  rw [LinearTransportLaw.linear]
-  chemlib_units
-
-open Chemlib.QuantumChemistry.AdditionTheorem
-
-/-- The Förster rate contains the square of the inverse-cube radial factor. -/
-@[chemlib_simp] theorem transfer_attenuation (s : UnitScale) (τ : ℝ)
-    (r d : Quantity (base .length)) :
-    transferRate τ (toUnits s r) (toUnits s d) = (1 / τ) * attenuation 2 r d ^ 2 := by
-  rw [transferRate, ← attenuation_units s]
-  ring
 
 /-- The square of a resonant dimer splitting determines the golden-rule rate. -/
 theorem golden_from_splitting (g e j : ℝ) :

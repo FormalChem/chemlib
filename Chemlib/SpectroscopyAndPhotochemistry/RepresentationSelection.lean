@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.PointGroupRepresentation
@@ -173,6 +172,7 @@ def dipolePower (amplitude : ℂ)
   Quantity.cast (by dim_eq)
     ((⟨(‖amplitude‖ ^ 2)⟩ : Quantity Dimensionless) * reference)
 
+/-- The squared transition amplitude scales the reference power. -/
 @[chemlib_simp] theorem dipolePower_value
     (amplitude : ℂ)
     (reference : Quantity Power) :
@@ -181,6 +181,7 @@ def dipolePower (amplitude : ℂ)
   unfold dipolePower
   chemlib_units
 
+/-- The dipole power relation holds in every coherent unit system. -/
 @[chemlib_simp] theorem dipolePower_toUnits
     (u : UnitScale) (amplitude : ℂ)
     (reference : Quantity Power) :
@@ -191,52 +192,11 @@ def dipolePower (amplitude : ℂ)
   apply Quantity.value_injective
   rw [dipolePower_value, Quantity.smul_value]
 
+/-- A vanishing amplitude gives zero dipole power. -/
 @[chemlib_simp] theorem dipolePower_forbidden (reference : Quantity Power) :
     dipolePower 0 reference = 0 := by
   apply Quantity.value_injective
   simp [dipolePower_value]
-
-end
-
-end Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
-
-namespace Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
-
-open Chemlib.Foundations
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
-
-/-- A single polarized channel with dimensionless transition amplitude. -/
-structure DipoleChannel where
-  /-- Complex amplitude relative to a reference transition. -/
-  amplitude : ℂ
-
-instance : LinearTransportLaw DipoleChannel where
-  L m := ‖m.amplitude‖ ^ 2
-  J m x := ‖m.amplitude‖ ^ 2 * x
-  nonneg _ := sq_nonneg _
-  linear _ _ := rfl
-
-/-- The response to a unit input gives the channel coefficient. -/
-@[chemlib_simp] theorem DipoleChannel.unit_response (m : DipoleChannel) :
-    LinearTransportLaw.J m 1 = ‖m.amplitude‖ ^ 2 := by
-  rw [LinearTransportLaw.linear, mul_one]
-  rfl
-
-/-- Coherent power readings preserve the channel response. -/
-@[chemlib_simp] theorem DipoleChannel.power_units (m : DipoleChannel)
-    (s : UnitScale) (p : Quantity Power) :
-    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
-  rw [LinearTransportLaw.linear]
-  chemlib_units
-
-/-- The amplitude law agrees with the measured dipole power. -/
-@[chemlib_simp] theorem DipoleChannel.observed (m : DipoleChannel) (s : UnitScale)
-    (p : Quantity Power) :
-    toUnits s (dipolePower m.amplitude p) = LinearTransportLaw.J m (toUnits s p) := by
-  rw [dipolePower_toUnits]
-  rfl
 
 end
 

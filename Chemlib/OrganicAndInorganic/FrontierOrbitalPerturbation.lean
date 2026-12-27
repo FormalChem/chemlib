@@ -31,7 +31,7 @@ a common series; other contributions to activation barriers are outside the mode
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` packages donor `homo`, acceptor
+- **Premise structure**: `FrontierOrbitalModel` packages donor `homo`, acceptor
   `lumo` with `homo < lumo`, coupling `coupling`, nonnegative overlap `penalty`,
   charges, positive `dielectric`, and positive `distance`.
 - **Physical idealizations**: Two-level real orthonormal frontier-orbital mixing
@@ -51,7 +51,7 @@ noncomputable section
 namespace Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation
 
 /-- Orbital energies, interactions and geometric constraints for the perturbation model. -/
-structure ModelAssumptions where
+structure FrontierOrbitalModel where
   /-- Energy of the highest occupied donor orbital. -/
   homo : ℝ
   /-- Energy of the lowest unoccupied acceptor orbital. -/
@@ -70,12 +70,16 @@ structure ModelAssumptions where
   dielectric : ℝ
   /-- Separation between the donor and acceptor. -/
   distance : ℝ
+  /-- The acceptor orbital lies above the donor orbital. -/
   energy_order : homo < lumo
+  /-- Overlap cannot lower the closed-shell energy. -/
   penalty_nonneg : 0 ≤ penalty
+  /-- Screening has a positive dielectric factor. -/
   dielectric_pos : 0 < dielectric
+  /-- The two charge centers are distinct. -/
   distance_pos : 0 < distance
 
-variable (M : ModelAssumptions)
+variable (M : FrontierOrbitalModel)
 
 /-- Acceptor LUMO energy minus donor HOMO energy. -/
 def gap := M.lumo - M.homo
@@ -91,9 +95,11 @@ def stabilization (g v : ℝ) := v ^ 2 / g
 def trialEnergy (t : ℝ) :=
   repulsion M + electrostatic M + 2 * (gap M * t ^ 2 + 2 * M.coupling * t)
 
+/-- Closed-shell overlap contributes a nonnegative penalty. -/
 theorem closedShell_nonneg : 0 ≤ repulsion M :=
   mul_nonneg M.penalty_nonneg (sq_nonneg _)
 
+/-- The screened interaction is attractive exactly for opposite charges. -/
 theorem electrostatic_attractive_iff :
     electrostatic M < 0 ↔ M.donorCharge * M.acceptorCharge < 0 := by
   unfold electrostatic
@@ -109,6 +115,7 @@ theorem klopmanSalem_decomposition (t : ℝ) :
   field_simp [(gap_pos M).ne']
   ring
 
+/-- Mixing by minus the coupling divided by the gap minimizes the trial energy. -/
 theorem mixing_minimum (t : ℝ) :
     trialEnergy M (-(M.coupling / gap M)) =
       repulsion M + electrostatic M - 2 * stabilization (gap M) M.coupling ∧
@@ -117,6 +124,7 @@ theorem mixing_minimum (t : ℝ) :
   simp only [neg_add_cancel, zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero]
   exact ⟨True.intro, le_add_of_nonneg_right (mul_nonneg (by linarith [gap_pos M]) (sq_nonneg _))⟩
 
+/-- At fixed nonzero coupling a larger gap reduces perturbative stabilization. -/
 theorem stabilization_strictAnti_gap {g₁ g₂ v : ℝ} (hg : 0 < g₁) (hlt : g₁ < g₂)
     (hv : v ≠ 0) : stabilization g₂ v < stabilization g₁ v := by
   exact div_lt_div_of_pos_left (sq_pos_of_ne_zero hv) hg hlt
@@ -136,6 +144,7 @@ def lowering (g v : ℝ) := (splitting g v - g) / 2
 private theorem splitting_sq (g v : ℝ) :
     splitting g v ^ 2 = g ^ 2 + 4 * v ^ 2 := Real.sq_sqrt (by positivity)
 
+/-- The secular equation has exactly the two shifted orbital energies as roots. -/
 theorem secular_roots (E g v x : ℝ) :
     (E - x) * (E + g - x) - v ^ 2 = 0 ↔
       x = E - lowering g v ∨ x = E + g + lowering g v := by
@@ -145,11 +154,13 @@ theorem secular_roots (E g v x : ℝ) :
     nlinarith only [splitting_sq g v]
   rw [hf, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
+/-- The exact splitting combines the bare gap and twice the coupling in quadrature. -/
 theorem exact_splitting (E g v : ℝ) :
     (E + g + lowering g v) - (E - lowering g v) = splitting g v := by
   unfold lowering
   ring
 
+/-- At degeneracy the splitting is twice the absolute coupling. -/
 theorem degenerate_splitting (v : ℝ) :
     splitting 0 v = 2 * |v| ∧
     Filter.Tendsto (fun g => splitting g v) (nhds 0) (nhds (2 * |v|)) := by
@@ -170,6 +181,7 @@ private theorem lowering_nonneg (g v : ℝ) : 0 ≤ lowering g v := by
   unfold lowering
   nlinarith [splitting_sq g v, sq_nonneg v]
 
+/-- The excess of second-order stabilization is the squared exact lowering over the gap. -/
 theorem perturbation_error {g : ℝ} (hg : 0 < g) (v : ℝ) :
     stabilization g v - lowering g v = lowering g v ^ 2 / g := by
   unfold stabilization
@@ -218,23 +230,31 @@ theorem breakdown_boundary {g v : ℝ} (hg : 0 < g) (hv : v ≠ 0) :
 /-- Common contact integral, local coefficients and a site-specific energy gap. -/
 def siteScore (a b g : ℝ) := a ^ 2 * b ^ 2 / g
 
+/-- A common contact integral factors out of the site stabilization. -/
 theorem site_factorization (k a b g : ℝ) :
     stabilization g (k * a * b) = k ^ 2 * siteScore a b g := by
   unfold stabilization siteScore
   ring
 
+/-- A nonzero common contact integral preserves the maximizing sites. -/
 theorem site_maximum_iff {ι : Type*} (a b g : ι → ℝ) (k : ℝ) (hk : k ≠ 0) (i : ι)
     (_hg : ∀ j, 0 < g j) :
     (∀ j, stabilization (g j) (k * a j * b j) ≤ stabilization (g i) (k * a i * b i)) ↔
       ∀ j, siteScore (a j) (b j) (g j) ≤ siteScore (a i) (b i) (g i) := by
   simp only [site_factorization, mul_le_mul_iff_right₀ (sq_pos_of_ne_zero hk)]
 
-theorem model_exists : ∃ M : ModelAssumptions, 0 < repulsion M ∧ electrostatic M < 0 ∧
+/-- An attractive pair can have repulsion and weak but nonzero orbital mixing. -/
+theorem model_exists : ∃ M : FrontierOrbitalModel, 0 < repulsion M ∧ electrostatic M < 0 ∧
     0 < stabilization (gap M) M.coupling ∧ |M.coupling| < gap M := by
   refine ⟨⟨0, 4, 1, 1, 1/2, 1, -1, 2, 2, by norm_num, by norm_num,
     by norm_num, by norm_num⟩, ?_⟩
   norm_num [repulsion, electrostatic, stabilization, gap]
 
+/-- The donor–acceptor example gives an inhabited frontier-orbital model. -/
+theorem frontierOrbitalModel_nonempty : Nonempty FrontierOrbitalModel :=
+  ⟨model_exists.choose⟩
+
+/-- The model bounds the mixing energy and characterizes electrostatic attraction. -/
 theorem modelAssumptions_bridge :
     0 < gap M ∧ 0 ≤ repulsion M ∧
     trialEnergy M (-(M.coupling / gap M)) =
@@ -288,7 +308,9 @@ structure OrbitalChannel where
   g : ℝ
   /-- Donor–acceptor coupling. -/
   v : ℝ
+  /-- The attempt frequency is positive. -/
   positive : 0 < attempt
+  /-- The orbital gap is positive. -/
   hg : 0 < g
 
 /-- Second-order stabilization enhances the uncoupled activated rate. -/
