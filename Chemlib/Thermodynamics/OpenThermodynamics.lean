@@ -19,7 +19,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 /-!
 # Thermodynamics of open systems
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `OpenStoichiometry` (3 local fields — `nuX`, `nuY`, `nuElectron`; no
   parent). `PositiveKinetics` (5 local fields — `domain`, `forward`, `reverse`, `forward_pos`,

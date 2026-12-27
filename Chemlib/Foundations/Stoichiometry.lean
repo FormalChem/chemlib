@@ -12,9 +12,9 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Stoichiometric matrices and conservation laws
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; the data are a stoichiometric matrix
+- **Premise structure**: No bundled physical-scope structure; the data are a stoichiometric matrix
   `S : Matrix ι κ K`, an element matrix `E : Matrix ε ι ℤ` whose rows record element counts or
   signed charge, and the balance predicate `ElementBalanced E S`.
 - **Physical idealizations**: Reaction extents act linearly on species amounts, so the column span

@@ -26,7 +26,7 @@ For primitive matrices, subtract a positive multiple of the Perron projection
 from a positive power. The remainder contracts the weighted maximum norm on
 the kernel of the left eigenvector. This yields convergence of all powers.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Entries are dimensionless or share a positive rate scale.
 - **Model choices**: The matrix is finite, nonempty and entrywise nonnegative.
@@ -550,7 +550,7 @@ theorem primitive_spectral_gap {A : Matrix ι ι ℝ} (h : A.IsPrimitive)
     ← div_eq_inv_mul, div_lt_one hr] using H
 
 /-- The model hypotheses give simple dominant growth and its asymptotic projection. -/
-theorem modelAssumptions_bridge {A : Matrix ι ι ℝ} (nonnegative : ∀ i j, 0 ≤ A i j)
+theorem perronFrobenius_bridge {A : Matrix ι ι ℝ} (nonnegative : ∀ i j, 0 ≤ A i j)
     (positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j) :
     ∃ (r : ℝ) (v u : ι → ℝ), 0 < r ∧ (∀ i, 0 < v i) ∧ (∀ i, 0 < u i) ∧
       A *ᵥ v = r • v ∧ Aᵀ *ᵥ u = r • u ∧ A.charpoly.rootMultiplicity r = 1 ∧
@@ -588,7 +588,7 @@ theorem exists_channel_mode {A : Matrix ι ι ℝ} (nonnegative : ∀ i j, 0 ≤
     ∃ (r : ℝ) (v : ι → ℝ), 0 < r ∧ (∀ i, 0 < v i) ∧
       ∀ i, ∑ j, LinearTransportLaw.J
         (⟨A, ⟨nonnegative, positive_power⟩, i, j⟩ : TransferChannel ι) (v j) = r * v i := by
-  obtain ⟨r, v, _, hr, hv, _, he, _⟩ := modelAssumptions_bridge nonnegative positive_power
+  obtain ⟨r, v, _, hr, hv, _, he, _⟩ := perronFrobenius_bridge nonnegative positive_power
   exact ⟨r, v, hr, hv, fun i => congrFun he i⟩
 
 end Chemlib.Foundations.PerronFrobenius

@@ -27,7 +27,7 @@ Single-phase branches may have distinct enthalpies at a transition temperature.
 
 Reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 2.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: For `a ≤ b`, each molar enthalpy is continuous on `[a, b]`,
   with derivative `Cp` on the interior and integrable `Cp` over the interval. Temperatures
@@ -183,7 +183,7 @@ theorem kirchhoff_constant_heat_capacity
 
 
 /-- Formation data at the two endpoints are linked by measured single-phase heat capacities. -/
-theorem modelAssumptions_bridge (A : Matrix E S ℝ)
+theorem thermochemistry_bridge (A : Matrix E S ℝ)
     (refA refB : E → ℝ) (products reactants : S → ℝ) (hbal : A *ᵥ products = A *ᵥ reactants) :
     let change := fun ref h => stateEnthalpy products (formationEnthalpy A ref h) -
       stateEnthalpy reactants (formationEnthalpy A ref h)

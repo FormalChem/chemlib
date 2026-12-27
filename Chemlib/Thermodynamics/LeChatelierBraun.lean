@@ -323,11 +323,6 @@ theorem responseWork_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.LeChatelierBraun
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.LeChatelierBraun
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ThermodynamicPhase Filter
@@ -346,5 +341,8 @@ theorem phase_cv_limit {P S : Type*} [Fintype S] [ChemicalMixture P S] [Thermody
     (fun t => cv_nonneg (x t)) (fun t => (sub_nonneg.mp (cp_sub_cv_nonneg (x t))))
 
 end Chemlib.Thermodynamics.LeChatelierBraun
+
+noncomputable section
+
 
 end

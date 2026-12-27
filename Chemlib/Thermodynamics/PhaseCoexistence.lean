@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 The coordinates of each molar Gibbs potential are temperature and pressure.
 Jumps are measured from the first phase to the second.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Phases` holds the two potentials `first` and `second`.
   `CoexistenceAt` has four fields (`first_diff`, `second_diff`, `pressure_diff`,

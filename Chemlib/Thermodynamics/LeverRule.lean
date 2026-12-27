@@ -234,11 +234,6 @@ theorem split_amount (n : Quantity (base .amount)) {x l v : ℝ} (h : v ≠ l) :
   rw [← add_mul, leverFractions_sum h, one_mul]
 end ThermoUnits
 
-end Chemlib.Thermodynamics.LeverRule
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.LeverRule
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ChemicalMixture ExcessGibbsPhaseEq
@@ -259,5 +254,8 @@ theorem overall_mixture_simplex {L V : Type*} {k : ℕ} [ChemicalMixture L (Fin 
   ring
 
 end Chemlib.Thermodynamics.LeverRule
+
+noncomputable section
+
 
 end

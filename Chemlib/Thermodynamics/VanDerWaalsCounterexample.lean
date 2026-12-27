@@ -111,11 +111,6 @@ theorem attractionDrop_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.VanDerWaalsCounterexample
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.VanDerWaalsCounterexample
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open EquationOfStateClass EquationOfStateClass
@@ -154,5 +149,8 @@ theorem compensated_internal_pressure {m : VanDerWaalsEOS} (s : MolarState m)
   exact (compensation_iff s).mp h
 
 end Chemlib.Thermodynamics.VanDerWaalsCounterexample
+
+noncomputable section
+
 
 end

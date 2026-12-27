@@ -21,7 +21,7 @@ network, the Gibbs–Duhem relation identifies stationarity with mass action in 
 reaction direction. The van 't Hoff equation describes the temperature dependence
 of the equilibrium constant.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: The scalar laws use explicit hypotheses or a `ThermalState`.
 - **Physical idealizations**: Chemical potentials obey `μ_i = μ°_i + R T ln a_i`.
@@ -304,9 +304,6 @@ theorem reducedGibbs_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.ChemicalEquilibrium
-
-namespace Chemlib.Thermodynamics.ChemicalEquilibrium
 
 open Chemlib.Meta.MaxwellTactics
 

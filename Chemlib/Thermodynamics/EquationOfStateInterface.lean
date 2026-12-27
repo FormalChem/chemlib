@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Pure-fluid equation of state
 
-## ModelAssumptions
+## Physical Scope
 
 The carrier supplies a positive molar gas constant, a nonnegative excluded volume and
 a pressure law. The interface assumes neither differentiability nor mechanical stability.

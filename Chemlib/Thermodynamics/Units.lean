@@ -188,9 +188,6 @@ end
 
 end
 
-end Chemlib.Thermodynamics.Units
-
-namespace Chemlib.Thermodynamics.Units
 
 open Chemlib.Foundations Chemlib.Foundations.Units ThermodynamicPhase
 

@@ -25,7 +25,7 @@ public import Chemlib.StatisticalMechanics.Ensemble
 /-!
 # Automation for dimensional and scalar chemical laws
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Sign and order hypotheses are supplied at each use.
 - **Physical idealizations**: The pressure and rate expressions use ideal dilute solutions

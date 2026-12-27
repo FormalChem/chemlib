@@ -29,7 +29,7 @@ columns inherit element balance
 that the non-degenerate case with all three blocks nonzero is inhabited and satisfies the
 same balance (`openStoichiometry_conservation_witness`).
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A finite system has internal and reservoir blocks and an
   electron row indexed by the same reactions.

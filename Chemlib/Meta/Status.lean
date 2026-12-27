@@ -10,7 +10,7 @@ public import Mathlib.Init
 /-!
 # Formalization metadata and verification status
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `FormalizationMeta` (6 local fields — `id`, `domain`, `kind`, `status`,
   `axioms`, `reference`; no parent).
