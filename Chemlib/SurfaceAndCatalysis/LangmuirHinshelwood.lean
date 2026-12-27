@@ -8,7 +8,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Langmuir-Hinshelwood bimolecular surface kinetics
 
-## Physical scope
+## Physical Scope
 
 Quasi-equilibrated A and B compete for a single type of site. The rate of the
 single rate-determining surface step is proportional to the product of their
@@ -24,6 +24,8 @@ Catalysis and Kinetics (2003), Wiley-VCH, Chapter 4.
 namespace Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 
 noncomputable section
+
+section LangmuirHinshelwoodCore
 
 open Filter Topology
 open Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir (coverage1 coverage2)
@@ -282,13 +284,13 @@ theorem vacancy_at_optimum {α : Type*} [AdsorptionIsotherm α] (m : α)
   unfold IsHalfCoverage
   rw [h, optimalPressureQ_value, coverage1_at_optimalPressure ha hb hp]
 
-end
+end LangmuirHinshelwoodCore
 
-end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+end
 
 noncomputable section
 
-namespace Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+section LangmuirHinshelwoodQuantity
 
 /-- At the Langmuir–Hinshelwood optimum the Eley–Rideal pressure order
 remains positive when the two mechanisms share the adsorption constant. -/
@@ -299,6 +301,8 @@ theorem order_separation {k e A B p : ℝ} (hk : 0 < k) (he : 0 < e)
   have hx : 0 < optimalPressure A B p := by unfold optimalPressure; positivity
   rw [apparentOrder_at_optimalPressure hk ha hb hp, EleyRideal.apparentOrder_pA_eq he ha hx hp]
   positivity
+
+end LangmuirHinshelwoodQuantity
 
 end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 

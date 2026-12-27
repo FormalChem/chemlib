@@ -21,6 +21,8 @@ gives residence times. No division by the net driving force is needed at equilib
 namespace Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
 
 noncomputable section
+
+section UnicyclicCore
 open CatalyticCycle Finset
 open scoped Fin.NatCast
 
@@ -212,12 +214,13 @@ theorem turnoverFrequency_steady (hm : 2 ≤ m) (kf kr : Fin m → Quantity Freq
   simpa only [one_mul, turnoverFrequency] using christiansen_steady_state hm hF hB hx (r := r.value)
     (fun i => by rw [← hs i, mul_comm, mul_comm (kr i).value]; rfl)
 
+end UnicyclicCore
+
 end
-end Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
 
 noncomputable section
 
-namespace Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
+section UnicyclicQuantity
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Kinetics.ActivatedRateClass
@@ -267,6 +270,8 @@ def turnoverAmount
       toUnits u n * toUnits u r * toUnits u dt := by
   unfold turnoverAmount
   chemlib_units
+
+end UnicyclicQuantity
 
 end Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
 

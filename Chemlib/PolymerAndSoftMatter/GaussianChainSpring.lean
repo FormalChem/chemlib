@@ -25,10 +25,10 @@ tension, with positive sign for stretching.
 
 Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (`extends
-  Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions, BoltzmannConstant`; 6
+- **Premise structure**: `GaussianChainModel` (`extends
+  Chemlib.PolymerAndSoftMatter.FreelyJointedChain.FreelyJointedChainModel, BoltzmannConstant`; 6
   inherited fields — segment count `segments : ℕ` [dimensionless, `segments_pos : 0 < segments`],
   bond length `length : ℝ` [`m`, `length_pos : 0 < length`], and Boltzmann constant `kB : ℝ`
   [`J·K⁻¹`, `kB_pos : 0 < kB`] — plus 1 local field `internalEnergy : ℝ` [`J`]).
@@ -41,7 +41,7 @@ Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
 - **Validity regime**: Physically valid in the large-`N` Gaussian regime (`segments ≫ 1`) at small
   dimensionless relative extension `|r| / (segments * length) ≪ 1` and positive temperature `T >
   0` (`K`, with end-to-end distance `r` in `m`, `force` in `N`, and `stiffness` in `N·m⁻¹`); no
-  finite-`N` or extension cutoff is encoded in `ModelAssumptions`, so `density` stays strictly
+  finite-`N` or extension cutoff is encoded in `GaussianChainModel`, so `density` stays strictly
   positive for all `r : ℝ` (`density_pos`).
 - **Failure modes**: Violating `segments_pos` (`segments = 0`) or taking `length = 0` sends
   `Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialRate` to `0` by division-by-zero
@@ -53,7 +53,7 @@ Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
   (`kB ≤ 0`) breaks `stretching_work_pos`, `stiffness_decreases`, `force_temperature_deriv_pos`,
   and `force_temperature_strictMono`, and extension-dependent internal energy falls outside
   `freeEnergy`.
-- **Regime-independent results**: Given `M : ModelAssumptions`, `density_pos`,
+- **Regime-independent results**: Given `M : GaussianChainModel`, `density_pos`,
   `spherical_density`, `density_normalized`, `gaussian_mean_square`, `gaussian_matches_chain`,
   `multiplicity_eq`, and `entropy_eq` hold for all real `r` without small-extension or temperature
   bounds; `stretching_work`, `freeEnergy_hasDerivAt`, `force_eq`, `stiffness_eq`, `force_linear`,
@@ -71,15 +71,16 @@ open MeasureTheory Real Set
 noncomputable section
 
 /-- Chain geometry, Boltzmann constant and extension-independent internal energy. -/
-structure ModelAssumptions extends Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions,
+structure GaussianChainModel extends
+    Chemlib.PolymerAndSoftMatter.FreelyJointedChain.FreelyJointedChainModel,
     Chemlib.Foundations.Premises.BoltzmannConstant where
   /-- Internal energy shared by all chain conformations. -/
   internalEnergy : ℝ
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem gaussianChainModel_nonempty : Nonempty GaussianChainModel :=
   ⟨{ unitChain with kB := 1, kB_pos := zero_lt_one, internalEnergy := 0 }⟩
 
-variable (M : ModelAssumptions)
+variable (M : GaussianChainModel)
 
 private abbrev rate := radialRate M.segments M.length
 
@@ -226,7 +227,7 @@ theorem force_linear (T r : ℝ) : force M T r = stiffness M T * r := by
   rw [force_eq, stiffness_eq]
   ring
 
-theorem stiffness_decreases {L : ModelAssumptions} (hk : L.kB = M.kB) (hb : L.length = M.length)
+theorem stiffness_decreases {L : GaussianChainModel} (hk : L.kB = M.kB) (hb : L.length = M.length)
     (hN : M.segments < L.segments) {T : ℝ} (hT : 0 < T) : stiffness L T < stiffness M T := by
   rw [stiffness_eq, stiffness_eq, hk, hb]
   have := M.kB_pos
@@ -333,7 +334,7 @@ noncomputable def springStiffness
   simp only [springStiffness, toUnits_cast, toUnits_mul, toUnits_div, toUnits_smul]
 
 /-- The entropic stiffness is the derivative of the model force at zero extension. -/
-theorem springStiffness_eq (m : ModelAssumptions) (T : Quantity (base .temperature)) :
+theorem springStiffness_eq (m : GaussianChainModel) (T : Quantity (base .temperature)) :
     (springStiffness m.segments ⟨m.kB * T.value⟩ ⟨m.length⟩).value = stiffness m T.value := by
   rw [springStiffness_value, stiffness_eq]
   simp only [mul_assoc, sq]
@@ -341,7 +342,7 @@ theorem springStiffness_eq (m : ModelAssumptions) (T : Quantity (base .temperatu
 open Chemlib.Foundations.LinearTransportLaw
 
 /-- Isothermal Gaussian chain with extension as the signed mechanical drive. -/
-structure IsothermalChain extends toChain : ModelAssumptions,
+structure IsothermalChain extends toChain : GaussianChainModel,
     Chemlib.Foundations.Premises.PositiveTemperature
 
 /-- The entropic spring has a positive force coefficient. -/

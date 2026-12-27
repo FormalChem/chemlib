@@ -37,9 +37,9 @@ the pure-polymer weight removes the effective coordination and chain-label facto
 Stirling’s formula gives the limiting entropy per site. Independently, counting
 unordered nearest-neighbor contacts under random mixing gives the enthalpy per site.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; the model is parameterized by chain
+- **Premise structure**: No separate premise structure; the model is parameterized by chain
   length `N`, interaction parameter `χ` and polymer fraction `φ`, with `0 < N` and `φ ∈ (0,1)`
   wherever a composition derivative is taken.
 - **Physical idealizations**: An incompressible binary lattice assigns one site per solvent
@@ -617,6 +617,8 @@ noncomputable section
 
 namespace Chemlib.Bridges
 
+section FloryHugginsSolutionBridge
+
 open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
 open EquationOfStateClass Chemlib.PolymerAndSoftMatter
 
@@ -666,13 +668,13 @@ theorem FloryHugginsSolutionPhase.fraction (p : FloryHugginsSolutionPhase) :
     p.eos.N * p.eos.v / p.v ∈ Set.Ioo (0 : ℝ) 1 :=
   ⟨div_pos (mul_pos p.eos.N_pos p.eos.v_pos) p.v_pos, p.below_packing⟩
 
-end Chemlib.Bridges
+end FloryHugginsSolutionBridge
 
 end
 
 noncomputable section
 
-namespace Chemlib.Bridges
+section FloryHugginsPolymerBridge
 
 open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
 open Chemlib.PolymerAndSoftMatter
@@ -718,6 +720,8 @@ theorem mixing (m : FloryHugginsPolymerMixture) :
   ring
 
 end FloryHugginsPolymerMixture
+
+end FloryHugginsPolymerBridge
 
 end Chemlib.Bridges
 
