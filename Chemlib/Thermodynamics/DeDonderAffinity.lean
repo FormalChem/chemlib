@@ -275,7 +275,7 @@ theorem reversible_model {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
   ⟨s.R_pos, s.T_pos, ReversibleInterface.fwd_pos m x hx, ReversibleInterface.rev_pos m x hx,
     by rw [ReversibleInterface.affinity_eq_log_ratio m x hx]⟩
 
-open Units
+open Chemlib.Foundations.Units
 
 /-- An affinity times an extent rate gives chemical power. -/
 @[chemlib_simp] theorem chemicalPower_value (A : Quantity MolarEnergy)

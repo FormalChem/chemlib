@@ -11,7 +11,7 @@ public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.WulffConstruction
-public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
+public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Units
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -30,7 +30,7 @@ reduced Planck constant ℏ. Thermal wavelengths use the ordinary Planck constan
 
 @[expose] public section
 
-namespace Chemlib.MaterialsAndSolidState.DimensionalMaterials
+namespace Chemlib.MaterialsAndSolidState.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -189,9 +189,9 @@ end
 
 end
 
-end Chemlib.MaterialsAndSolidState.DimensionalMaterials
+end Chemlib.MaterialsAndSolidState.Units
 
-namespace Chemlib.MaterialsAndSolidState.DimensionalMaterials
+namespace Chemlib.MaterialsAndSolidState.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -225,9 +225,9 @@ theorem critical_support (s : UnitScale) {f : WulffConstruction.Direction → �
         (2 * toUnits s m) / toUnits s boltzmannConstant := by
   rw [SommerfeldGas.fermiTemperature_toUnits, fermiEnergy_toUnits ℏ k m s ha hk hm]
 
-end Chemlib.MaterialsAndSolidState.DimensionalMaterials
+end Chemlib.MaterialsAndSolidState.Units
 
-namespace Chemlib.MaterialsAndSolidState.DimensionalMaterials
+namespace Chemlib.MaterialsAndSolidState.Units
 
 open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Thermodynamics
 
@@ -255,12 +255,12 @@ theorem heating_length {P S : Type*} [Fintype S] [ChemicalMixture P S]
   have ha := GruneisenExpansion.phaseExpansion_nonneg p hγ B hb
   exact le_add_of_nonneg_right (by positivity)
 
-end Chemlib.MaterialsAndSolidState.DimensionalMaterials
+end Chemlib.MaterialsAndSolidState.Units
 
 namespace Chemlib.Structure.PointGroupRepresentation
 
 open PointGroupOperations
-open Chemlib.Foundations.Units Chemlib.MaterialsAndSolidState.DimensionalMaterials
+open Chemlib.Foundations.Units Chemlib.MaterialsAndSolidState.Units
 
 /-- An orthogonal operation preserves the critical radius of an isotropic nucleus. -/
 theorem critical_radius_invariant (Q : O3) (x : EuclideanSpace ℝ (Fin 3))

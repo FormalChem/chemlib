@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.InnerProductSpace.Spectrum

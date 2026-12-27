@@ -266,7 +266,7 @@ entries:
     - Chemlib.Kinetics.ReactionNetwork.stoichColumn
     - Chemlib.Kinetics.ReactionNetwork.extentDensity_value
     - Chemlib.Kinetics.ReactionNetwork.toUnits_extentDensity
-    - Chemlib.Kinetics.StoichCore.rxnVec_eq_intStoich
+    - Chemlib.Kinetics.Stoich.rxnVec_eq_intStoich
 - id: M1-MassAction
   title: Mass-action kinetics
   domain: Kinetics
@@ -4811,32 +4811,32 @@ entries:
     - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_bool_true_eq
     - Chemlib.SurfaceAndCatalysis.Occupancy.competitiveCoverage_bool_false_eq
     - Chemlib.SurfaceAndCatalysis.Occupancy.isSiteEquilibrium_witness
-- id: M6-W2-StoichCore
+- id: M6-W2-Stoich
   title: Stoichiometric reaction-network core, channel-to-complex balance, and reversible mass-action thermodynamics
   domain: Kinetics
   kind: core_library
-  path: Chemlib/Kinetics/StoichCore.lean
+  path: Chemlib/Kinetics/Stoich.lean
   status: proved
   axioms: standard_only
   notes: Derives complex balance from channel detailed balance in MassAction, expresses reversible flux ratios via
     ChemicalPotential reaction quotients, and applies OpenThermodynamics to entropy production and Wegscheider cycle
     identities.
   verified_declarations:
-  - module: Chemlib.Kinetics.StoichCore
+  - module: Chemlib.Kinetics.Stoich
     declarations:
-    - Chemlib.Kinetics.StoichCore.isDetailedBalanced_of_channelDetailedBalanced
-    - Chemlib.Kinetics.StoichCore.isComplexBalanced_of_detailedBalanced
-    - Chemlib.Kinetics.StoichCore.isPosEquilibrium_of_channelDetailedBalanced
-    - Chemlib.Kinetics.StoichCore.reversibleMassAction_vectorField_apply
-    - Chemlib.Kinetics.StoichCore.reversibleMassAction_flux_ratio
-    - Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg
-    - Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_eq_zero_iff
-    - Chemlib.Kinetics.StoichCore.reversibleMassAction_wegscheider_zpow
-    - Chemlib.Kinetics.StoichCore.stoichCore_witness
-    - Chemlib.Kinetics.StoichCore.reversibleMassAction_conserved
-    - Chemlib.Kinetics.StoichCore.relative_flux_eq
-    - Chemlib.Kinetics.StoichCore.channelIncrement_value
-    - Chemlib.Kinetics.StoichCore.bv_passive
+    - Chemlib.Kinetics.Stoich.isDetailedBalanced_of_channelDetailedBalanced
+    - Chemlib.Kinetics.Stoich.isComplexBalanced_of_detailedBalanced
+    - Chemlib.Kinetics.Stoich.isPosEquilibrium_of_channelDetailedBalanced
+    - Chemlib.Kinetics.Stoich.reversibleMassAction_vectorField_apply
+    - Chemlib.Kinetics.Stoich.reversibleMassAction_flux_ratio
+    - Chemlib.Kinetics.Stoich.reversibleMassAction_entropyProduction_nonneg
+    - Chemlib.Kinetics.Stoich.reversibleMassAction_entropyProduction_eq_zero_iff
+    - Chemlib.Kinetics.Stoich.reversibleMassAction_wegscheider_zpow
+    - Chemlib.Kinetics.Stoich.stoichCore_witness
+    - Chemlib.Kinetics.Stoich.reversibleMassAction_conserved
+    - Chemlib.Kinetics.Stoich.relative_flux_eq
+    - Chemlib.Kinetics.Stoich.channelIncrement_value
+    - Chemlib.Kinetics.Stoich.bv_passive
 - id: M6-W3-HarmonicOscillatorEnsemble
   title: Canonical ensemble of a quantum harmonic oscillator
   domain: StatisticalMechanics
@@ -5065,51 +5065,51 @@ entries:
   title: Unified discrete and countable canonical ensembles
   domain: StatisticalMechanics
   kind: core_library
-  path: Chemlib/StatisticalMechanics/EnsembleCore.lean
+  path: Chemlib/StatisticalMechanics/Ensemble.lean
   status: proved
   axioms: standard_only
   notes: Provides a unified summable canonical ensemble abstraction covering both finite Boltzmann-Gibbs systems and countable
     harmonic oscillators, proving energy-shift invariance, independent subsystem factorization, and partition-ratio bridges
     to ChemicalPotential.
   verified_declarations:
-  - module: Chemlib.StatisticalMechanics.EnsembleCore
+  - module: Chemlib.StatisticalMechanics.Ensemble
     declarations:
-    - Chemlib.StatisticalMechanics.EnsembleCore.particleCapacityQuantity
-    - Chemlib.StatisticalMechanics.EnsembleCore.toUnits_particleCapacityQuantity
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ_pos
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob_pos
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.tsum_prob_eq_one
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.energyVariance_nonneg
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacity_nonneg
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob_ratio_eq_exp
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.energyVariance_eq_secondMoment_sub_sq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ_shift
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob_shift
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.freeEnergy_shift
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.energyVariance_shift
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacity_shift
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ_prod
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.freeEnergy_prod
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.meanEnergy_prod
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_partitionZ_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_prob_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_meanEnergy_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_varE_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_freeEnergy_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofFintype_heatCapacity_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofHarmonicOscillator_partitionZ_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.ofHarmonicOscillator_meanEnergy_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionConstant_of_freeEnergy_diff
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.phaseEquilibrium_activity_ratio_eq_partitionZ_ratio
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.summableEnsemble_nonempty
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.freeEnergy_physical
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacityPerParticle_nonneg
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacityMolar_nonneg
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacityMolar_eq_mul_perParticle
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacityPerParticle_eq_div_sq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacityMolar_eq_div_sq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.canonicalEntropy_eq
-    - Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.heatCapacityMolar_thermalState
+    - Chemlib.StatisticalMechanics.Ensemble.particleCapacityQuantity
+    - Chemlib.StatisticalMechanics.Ensemble.toUnits_particleCapacityQuantity
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.partitionZ_pos
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.prob_pos
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.tsum_prob_eq_one
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.energyVariance_nonneg
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacity_nonneg
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.prob_ratio_eq_exp
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.energyVariance_eq_secondMoment_sub_sq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.partitionZ_shift
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.prob_shift
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.freeEnergy_shift
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.energyVariance_shift
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacity_shift
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.partitionZ_prod
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.freeEnergy_prod
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.meanEnergy_prod
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofFintype_partitionZ_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofFintype_prob_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofFintype_meanEnergy_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofFintype_varE_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofFintype_freeEnergy_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofFintype_heatCapacity_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofHarmonicOscillator_partitionZ_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.ofHarmonicOscillator_meanEnergy_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.partitionConstant_of_freeEnergy_diff
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.phaseEquilibrium_activity_ratio_eq_partitionZ_ratio
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.summableEnsemble_nonempty
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.freeEnergy_physical
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacityPerParticle_nonneg
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacityMolar_nonneg
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacityMolar_eq_mul_perParticle
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacityPerParticle_eq_div_sq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacityMolar_eq_div_sq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.canonicalEntropy_eq
+    - Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.heatCapacityMolar_thermalState
 - id: CORE-META-04
   title: Opt-in domain automation entrypoint and chemlib_auto tactic
   domain: Meta
@@ -5268,50 +5268,50 @@ entries:
     - Chemlib.StatisticalMechanics.EnsembleBridge.shellCanonical_heatCapacity
     - Chemlib.StatisticalMechanics.EnsembleBridge.shellCanonical_entropy
     - Chemlib.StatisticalMechanics.EnsembleBridge.canonical_molar_response
-- id: M6-W4-MolecularCore
+- id: M6-W4-Molecular
   title: Unified molecular graph, unsaturation, and tetrahedral chirality core
   domain: Structure
   kind: core_library
-  path: Chemlib/Structure/MolecularCore.lean
+  path: Chemlib/Structure/Molecular.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Structure.MolecularCore
+  - module: Chemlib.Structure.Molecular
     declarations:
-    - Chemlib.Structure.MolecularCore.speciesMass_value
-    - Chemlib.Structure.MolecularCore.speciesMass_toUnits
-    - Chemlib.Structure.MolecularCore.unsaturation
-    - Chemlib.Structure.MolecularCore.organicBalance
-    - Chemlib.Structure.MolecularCore.carbonHydrogens
-    - Chemlib.Structure.MolecularCore.chargeConservation
-    - Chemlib.Structure.MolecularCore.duplicateLigands
-    - Chemlib.Structure.MolecularCore.oddRelabel
-    - Chemlib.Structure.MolecularCore.evenRelabel
-    - Chemlib.Structure.MolecularCore.methane
-    - Chemlib.Structure.MolecularCore.bromochlorofluoromethane
-- id: M6-W4-ElectronicStructureCore
+    - Chemlib.Structure.Molecular.speciesMass_value
+    - Chemlib.Structure.Molecular.speciesMass_toUnits
+    - Chemlib.Structure.Molecular.unsaturation
+    - Chemlib.Structure.Molecular.organicBalance
+    - Chemlib.Structure.Molecular.carbonHydrogens
+    - Chemlib.Structure.Molecular.chargeConservation
+    - Chemlib.Structure.Molecular.duplicateLigands
+    - Chemlib.Structure.Molecular.oddRelabel
+    - Chemlib.Structure.Molecular.evenRelabel
+    - Chemlib.Structure.Molecular.methane
+    - Chemlib.Structure.Molecular.bromochlorofluoromethane
+- id: M6-W4-ElectronicStructure
   title: Finite-basis electronic-structure core bridging Slater, Brillouin, Gaussian, and perturbation modules
   domain: QuantumChemistry
   kind: core_library
-  path: Chemlib/QuantumChemistry/ElectronicStructureCore.lean
+  path: Chemlib/QuantumChemistry/ElectronicStructure.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.QuantumChemistry.ElectronicStructureCore
+  - module: Chemlib.QuantumChemistry.ElectronicStructure
     declarations:
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.rotationReference
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.stationaryResponse
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.rotation_response
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.reference_coordinates
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.occupied_rotation
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.gaussian_entries
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.canonical_corrections
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.twoOrbital
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.optimized_le_reference
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.reducedReference_lower
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem.eigenpair
-    - Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem.orbital_eigenvalue
+    - Chemlib.QuantumChemistry.ElectronicStructure.rotationReference
+    - Chemlib.QuantumChemistry.ElectronicStructure.stationaryResponse
+    - Chemlib.QuantumChemistry.ElectronicStructure.stationary_iff_zero_block
+    - Chemlib.QuantumChemistry.ElectronicStructure.rotation_response
+    - Chemlib.QuantumChemistry.ElectronicStructure.reference_coordinates
+    - Chemlib.QuantumChemistry.ElectronicStructure.occupied_rotation
+    - Chemlib.QuantumChemistry.ElectronicStructure.gaussian_entries
+    - Chemlib.QuantumChemistry.ElectronicStructure.canonical_corrections
+    - Chemlib.QuantumChemistry.ElectronicStructure.twoOrbital
+    - Chemlib.QuantumChemistry.ElectronicStructure.optimized_le_reference
+    - Chemlib.QuantumChemistry.ElectronicStructure.reducedReference_lower
+    - Chemlib.QuantumChemistry.ElectronicStructure.FiniteBasisSystem.eigenpair
+    - Chemlib.QuantumChemistry.ElectronicStructure.FiniteBasisSystem.orbital_eigenvalue
 - id: M6-W4-DipoleSelection
   title: Rotational dipole selection rules and Stark perturbation convergence bridge
   domain: SpectroscopyAndPhotochemistry
@@ -7539,11 +7539,11 @@ entries:
   title: Sachs coefficient identities and perfect-matching core
   domain: Structure
   kind: core_library
-  path: Chemlib/Structure/SachsTheoremCore.lean
+  path: Chemlib/Structure/SachsTheorem/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Structure.SachsTheoremCore
+  - module: Chemlib.Structure.SachsTheorem.Basic
     declarations:
     - Chemlib.Structure.SachsTheorem.matchingBinding_value
     - Chemlib.Structure.SachsTheorem.matchingBinding_toUnits
@@ -7574,11 +7574,11 @@ entries:
   title: Zero-temperature Fermi gas foundations and Fermi-Dirac tail moment
   domain: MaterialsAndSolidState
   kind: core_library
-  path: Chemlib/MaterialsAndSolidState/SommerfeldGasCore.lean
+  path: Chemlib/MaterialsAndSolidState/SommerfeldGas/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.MaterialsAndSolidState.SommerfeldGasCore
+  - module: Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic
     declarations:
     - Chemlib.MaterialsAndSolidState.SommerfeldGas.freeElectronEnergy_value
     - Chemlib.MaterialsAndSolidState.SommerfeldGas.freeElectronEnergy_toUnits
@@ -7596,11 +7596,11 @@ entries:
   title: Linear signal-flow relations, feedback axioms, and realization core
   domain: Composition
   kind: core_library
-  path: Chemlib/Composition/SignalFlowGraphsCore.lean
+  path: Chemlib/Composition/SignalFlowGraphs/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Composition.SignalFlowGraphsCore
+  - module: Chemlib.Composition.SignalFlowGraphs.Basic
     declarations:
     - Chemlib.Composition.SignalFlowGraphs.transportStep_value
     - Chemlib.Composition.SignalFlowGraphs.toUnits_transportStep
@@ -7643,11 +7643,11 @@ entries:
   title: Classical equipartition and single-mode quantum oscillator foundations
   domain: MaterialsAndSolidState
   kind: core_library
-  path: Chemlib/MaterialsAndSolidState/DulongPetitCore.lean
+  path: Chemlib/MaterialsAndSolidState/DulongPetit/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.MaterialsAndSolidState.DulongPetitCore
+  - module: Chemlib.MaterialsAndSolidState.DulongPetit.Basic
     declarations:
     - Chemlib.MaterialsAndSolidState.DulongPetit.oscillatorEnergy_value
     - Chemlib.MaterialsAndSolidState.DulongPetit.oscillatorEnergy_toUnits
@@ -7661,11 +7661,11 @@ entries:
   title: Reaction quotient, mass action, and equilibrium constant foundations
   domain: Thermodynamics
   kind: core_library
-  path: Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+  path: Chemlib/Thermodynamics/ChemicalEquilibrium/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Thermodynamics.ChemicalEquilibriumCore
+  - module: Chemlib.Thermodynamics.ChemicalEquilibrium.Basic
     declarations:
     - Chemlib.Thermodynamics.ChemicalEquilibrium.ThermoUnits.reducedGibbs_value
     - Chemlib.Thermodynamics.ChemicalEquilibrium.ThermoUnits.toUnits_reducedGibbs
@@ -7692,11 +7692,11 @@ entries:
   title: Decorated cospan reaction networks and boundary-preserving isomorphism core
   domain: Composition
   kind: core_library
-  path: Chemlib/Composition/SymmetricMonoidalNetworksCore.lean
+  path: Chemlib/Composition/SymmetricMonoidalNetworks/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Composition.SymmetricMonoidalNetworksCore
+  - module: Chemlib.Composition.SymmetricMonoidalNetworks.Basic
     declarations:
     - Chemlib.Composition.SymmetricMonoidalNetworks.inputAmount_value
     - Chemlib.Composition.SymmetricMonoidalNetworks.toUnits_inputAmount
@@ -7735,6 +7735,16 @@ entries:
     - Chemlib.Thermodynamics.EquationOfStateClass.pressure_eq_ideal_of_fluidState_unit_compressibility
     - Chemlib.Thermodynamics.EquationOfStateClass.internalPressure_eq_zero_of_fluidState_linear
     - Chemlib.Thermodynamics.EquationOfStateClass.pressure_eq_ideal_of_quantities
+    - Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.molarWork_value
+    - Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.toUnits_molarWork
+    - Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.molarWork_recover
+    - Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.compressibility
+    - Chemlib.Thermodynamics.EquationOfStateClass.MolarState.nonempty
+    - Chemlib.Thermodynamics.EquationOfStateClass.MolarState.zQ_value
+    - Chemlib.Thermodynamics.EquationOfStateClass.MolarState.pressure_eq_ideal
+    - Chemlib.Thermodynamics.EquationOfStateClass.MolarState.ideal_reading
+    - Chemlib.Thermodynamics.EquationOfStateClass.MolarState.pressure_reading_from_units
+    - Chemlib.Thermodynamics.EquationOfStateClass.MolarState.hasDerivAt_pressure_reading
 - id: CORE-STATMECH-03
   title: Pure CanonicalEnsemble typeclass interface and generic fluctuation laws
   domain: StatisticalMechanics
@@ -7839,30 +7849,30 @@ entries:
   title: Dimensionally typed thermodynamic state, work, Gibbs, and van t Hoff laws
   domain: Thermodynamics
   kind: core_library
-  path: Chemlib/Thermodynamics/DimensionalThermodynamics.lean
+  path: Chemlib/Thermodynamics/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Thermodynamics.DimensionalThermodynamics
+  - module: Chemlib.Thermodynamics.Units
     declarations:
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.idealGasPressure_pos
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.idealGasPressure_toUnits
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.idealGasPressure_si
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.isothermalWorkScale_pos
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.isothermalWorkScale_toUnits
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.isothermalWorkScale_si
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.gibbsEnergy_pos
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.gibbsEnergy_toUnits
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.gibbsEnergy_si
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.heatCapacityDifference_pos
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.heatCapacityDifference_toUnits
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.heatCapacityDifference_si
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.vanTHoffRatio_pos
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.vanTHoffRatio_toUnits
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.vanTHoffRatio_si
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.phase_gibbs
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.gibbs_from_work
-    - Chemlib.Thermodynamics.DimensionalThermodynamics.recover_enthalpy
+    - Chemlib.Thermodynamics.Units.idealGasPressure_pos
+    - Chemlib.Thermodynamics.Units.idealGasPressure_toUnits
+    - Chemlib.Thermodynamics.Units.idealGasPressure_si
+    - Chemlib.Thermodynamics.Units.isothermalWorkScale_pos
+    - Chemlib.Thermodynamics.Units.isothermalWorkScale_toUnits
+    - Chemlib.Thermodynamics.Units.isothermalWorkScale_si
+    - Chemlib.Thermodynamics.Units.gibbsEnergy_pos
+    - Chemlib.Thermodynamics.Units.gibbsEnergy_toUnits
+    - Chemlib.Thermodynamics.Units.gibbsEnergy_si
+    - Chemlib.Thermodynamics.Units.heatCapacityDifference_pos
+    - Chemlib.Thermodynamics.Units.heatCapacityDifference_toUnits
+    - Chemlib.Thermodynamics.Units.heatCapacityDifference_si
+    - Chemlib.Thermodynamics.Units.vanTHoffRatio_pos
+    - Chemlib.Thermodynamics.Units.vanTHoffRatio_toUnits
+    - Chemlib.Thermodynamics.Units.vanTHoffRatio_si
+    - Chemlib.Thermodynamics.Units.phase_gibbs
+    - Chemlib.Thermodynamics.Units.gibbs_from_work
+    - Chemlib.Thermodynamics.Units.recover_enthalpy
 - id: CORE-KIN-03
   title: Dimensionally typed reaction-order, Eyring, collision, and Arrhenius laws
   domain: Kinetics
@@ -7984,210 +7994,210 @@ entries:
   title: Dimensionally typed proton-motive force, catalysis, osmosis, folding, and turnover laws
   domain: Biochemistry
   kind: core_library
-  path: Chemlib/Biochemistry/DimensionalBiochemistry.lean
+  path: Chemlib/Biochemistry/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Biochemistry.DimensionalBiochemistry
+  - module: Chemlib.Biochemistry.Units
     declarations:
-    - Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_pos
-    - Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_toUnits
-    - Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_si
-    - Chemlib.Biochemistry.DimensionalBiochemistry.catalyticEfficiency_pos
-    - Chemlib.Biochemistry.DimensionalBiochemistry.catalyticEfficiency_toUnits
-    - Chemlib.Biochemistry.DimensionalBiochemistry.catalyticEfficiency_si
-    - Chemlib.Biochemistry.DimensionalBiochemistry.osmoticPressure_pos
-    - Chemlib.Biochemistry.DimensionalBiochemistry.osmoticPressure_toUnits
-    - Chemlib.Biochemistry.DimensionalBiochemistry.osmoticPressure_si
-    - Chemlib.Biochemistry.DimensionalBiochemistry.foldingEnergy_pos
-    - Chemlib.Biochemistry.DimensionalBiochemistry.foldingEnergy_toUnits
-    - Chemlib.Biochemistry.DimensionalBiochemistry.foldingEnergy_si
-    - Chemlib.Biochemistry.DimensionalBiochemistry.turnoverTime_pos
-    - Chemlib.Biochemistry.DimensionalBiochemistry.turnoverTime_toUnits
-    - Chemlib.Biochemistry.DimensionalBiochemistry.turnoverTime_si
-    - Chemlib.Biochemistry.DimensionalBiochemistry.DiluteEnzyme.zero
-    - Chemlib.Biochemistry.DimensionalBiochemistry.DiluteEnzyme.efficiency
-    - Chemlib.Biochemistry.DimensionalBiochemistry.DiluteEnzyme.rate
+    - Chemlib.Biochemistry.Units.protonMotiveForce_pos
+    - Chemlib.Biochemistry.Units.protonMotiveForce_toUnits
+    - Chemlib.Biochemistry.Units.protonMotiveForce_si
+    - Chemlib.Biochemistry.Units.catalyticEfficiency_pos
+    - Chemlib.Biochemistry.Units.catalyticEfficiency_toUnits
+    - Chemlib.Biochemistry.Units.catalyticEfficiency_si
+    - Chemlib.Biochemistry.Units.osmoticPressure_pos
+    - Chemlib.Biochemistry.Units.osmoticPressure_toUnits
+    - Chemlib.Biochemistry.Units.osmoticPressure_si
+    - Chemlib.Biochemistry.Units.foldingEnergy_pos
+    - Chemlib.Biochemistry.Units.foldingEnergy_toUnits
+    - Chemlib.Biochemistry.Units.foldingEnergy_si
+    - Chemlib.Biochemistry.Units.turnoverTime_pos
+    - Chemlib.Biochemistry.Units.turnoverTime_toUnits
+    - Chemlib.Biochemistry.Units.turnoverTime_si
+    - Chemlib.Biochemistry.Units.DiluteEnzyme.zero
+    - Chemlib.Biochemistry.Units.DiluteEnzyme.efficiency
+    - Chemlib.Biochemistry.Units.DiluteEnzyme.rate
 - id: CORE-NUCLEAR-01
   title: Dimensionally typed radioactive activity, lifetime, half-life, rest-energy, and attenuation laws
   domain: NuclearAndRadiochemistry
   kind: core_library
-  path: Chemlib/NuclearAndRadiochemistry/DimensionalNuclear.lean
+  path: Chemlib/NuclearAndRadiochemistry/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
+  - module: Chemlib.NuclearAndRadiochemistry.Units
     declarations:
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_pos
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_toUnits
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_si
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.meanLifetime_pos
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.meanLifetime_toUnits
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.meanLifetime_si
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.halfLife_pos
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.halfLife_toUnits
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.halfLife_si
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.restEnergy_pos
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.restEnergy_toUnits
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.restEnergy_si
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.opticalDepth_pos
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.opticalDepth_toUnits
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.opticalDepth_si
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.RadioactiveSource.empty
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.RadioactiveSource.combine
-    - Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.RadioactiveSource.population
+    - Chemlib.NuclearAndRadiochemistry.Units.activity_pos
+    - Chemlib.NuclearAndRadiochemistry.Units.activity_toUnits
+    - Chemlib.NuclearAndRadiochemistry.Units.activity_si
+    - Chemlib.NuclearAndRadiochemistry.Units.meanLifetime_pos
+    - Chemlib.NuclearAndRadiochemistry.Units.meanLifetime_toUnits
+    - Chemlib.NuclearAndRadiochemistry.Units.meanLifetime_si
+    - Chemlib.NuclearAndRadiochemistry.Units.halfLife_pos
+    - Chemlib.NuclearAndRadiochemistry.Units.halfLife_toUnits
+    - Chemlib.NuclearAndRadiochemistry.Units.halfLife_si
+    - Chemlib.NuclearAndRadiochemistry.Units.restEnergy_pos
+    - Chemlib.NuclearAndRadiochemistry.Units.restEnergy_toUnits
+    - Chemlib.NuclearAndRadiochemistry.Units.restEnergy_si
+    - Chemlib.NuclearAndRadiochemistry.Units.opticalDepth_pos
+    - Chemlib.NuclearAndRadiochemistry.Units.opticalDepth_toUnits
+    - Chemlib.NuclearAndRadiochemistry.Units.opticalDepth_si
+    - Chemlib.NuclearAndRadiochemistry.Units.RadioactiveSource.empty
+    - Chemlib.NuclearAndRadiochemistry.Units.RadioactiveSource.combine
+    - Chemlib.NuclearAndRadiochemistry.Units.RadioactiveSource.population
 - id: CORE-POLYMER-01
   title: Dimensionally typed entropic spring, osmotic, capillary, Rouse-time, and viscous-stress laws
   domain: PolymerAndSoftMatter
   kind: core_library
-  path: Chemlib/PolymerAndSoftMatter/DimensionalPolymer.lean
+  path: Chemlib/PolymerAndSoftMatter/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+  - module: Chemlib.PolymerAndSoftMatter.Units
     declarations:
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_pos
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_toUnits
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_si
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.osmoticPressure_pos
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.osmoticPressure_toUnits
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.osmoticPressure_si
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.capillaryPressure_pos
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.capillaryPressure_toUnits
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.capillaryPressure_si
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.rouseTime_pos
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.rouseTime_toUnits
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.rouseTime_si
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.viscousStress_pos
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.viscousStress_toUnits
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.viscousStress_si
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.NewtonianMelt.rest
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.NewtonianMelt.reverse
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.NewtonianMelt.power_nonneg
-    - Chemlib.PolymerAndSoftMatter.DimensionalPolymer.NewtonianMelt.superpose
+    - Chemlib.PolymerAndSoftMatter.Units.springConstant_pos
+    - Chemlib.PolymerAndSoftMatter.Units.springConstant_toUnits
+    - Chemlib.PolymerAndSoftMatter.Units.springConstant_si
+    - Chemlib.PolymerAndSoftMatter.Units.osmoticPressure_pos
+    - Chemlib.PolymerAndSoftMatter.Units.osmoticPressure_toUnits
+    - Chemlib.PolymerAndSoftMatter.Units.osmoticPressure_si
+    - Chemlib.PolymerAndSoftMatter.Units.capillaryPressure_pos
+    - Chemlib.PolymerAndSoftMatter.Units.capillaryPressure_toUnits
+    - Chemlib.PolymerAndSoftMatter.Units.capillaryPressure_si
+    - Chemlib.PolymerAndSoftMatter.Units.rouseTime_pos
+    - Chemlib.PolymerAndSoftMatter.Units.rouseTime_toUnits
+    - Chemlib.PolymerAndSoftMatter.Units.rouseTime_si
+    - Chemlib.PolymerAndSoftMatter.Units.viscousStress_pos
+    - Chemlib.PolymerAndSoftMatter.Units.viscousStress_toUnits
+    - Chemlib.PolymerAndSoftMatter.Units.viscousStress_si
+    - Chemlib.PolymerAndSoftMatter.Units.NewtonianMelt.rest
+    - Chemlib.PolymerAndSoftMatter.Units.NewtonianMelt.reverse
+    - Chemlib.PolymerAndSoftMatter.Units.NewtonianMelt.power_nonneg
+    - Chemlib.PolymerAndSoftMatter.Units.NewtonianMelt.superpose
 - id: CORE-SURF-03
   title: Dimensionally typed turnover frequency, Langmuir exposure, surface energy, BET, and impingement laws
   domain: SurfaceAndCatalysis
   kind: core_library
-  path: Chemlib/SurfaceAndCatalysis/DimensionalCatalysis.lean
+  path: Chemlib/SurfaceAndCatalysis/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+  - module: Chemlib.SurfaceAndCatalysis.Units
     declarations:
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_toUnits
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_si
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.langmuirExposure_pos
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.langmuirExposure_toUnits
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.langmuirExposure_si
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.surfaceEnergy_pos
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.surfaceEnergy_toUnits
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.surfaceEnergy_si
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.betCapacity_pos
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.betCapacity_toUnits
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.betCapacity_si
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.impingementDensity_pos
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.impingementDensity_toUnits
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.impingementDensity_si
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.adsorbedAmount_bounds
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.adsorbedAmount_units
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.equilibrium_uptake_le
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.dispersion_limit
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.planar_hopping
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.recover_turnover
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.redox_residence
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.corrected_barrier_pos
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnover_window
-    - Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.ramp_desorption_pos
+    - Chemlib.SurfaceAndCatalysis.Units.turnoverFrequency_pos
+    - Chemlib.SurfaceAndCatalysis.Units.turnoverFrequency_toUnits
+    - Chemlib.SurfaceAndCatalysis.Units.turnoverFrequency_si
+    - Chemlib.SurfaceAndCatalysis.Units.langmuirExposure_pos
+    - Chemlib.SurfaceAndCatalysis.Units.langmuirExposure_toUnits
+    - Chemlib.SurfaceAndCatalysis.Units.langmuirExposure_si
+    - Chemlib.SurfaceAndCatalysis.Units.surfaceEnergy_pos
+    - Chemlib.SurfaceAndCatalysis.Units.surfaceEnergy_toUnits
+    - Chemlib.SurfaceAndCatalysis.Units.surfaceEnergy_si
+    - Chemlib.SurfaceAndCatalysis.Units.betCapacity_pos
+    - Chemlib.SurfaceAndCatalysis.Units.betCapacity_toUnits
+    - Chemlib.SurfaceAndCatalysis.Units.betCapacity_si
+    - Chemlib.SurfaceAndCatalysis.Units.impingementDensity_pos
+    - Chemlib.SurfaceAndCatalysis.Units.impingementDensity_toUnits
+    - Chemlib.SurfaceAndCatalysis.Units.impingementDensity_si
+    - Chemlib.SurfaceAndCatalysis.Units.adsorbedAmount_bounds
+    - Chemlib.SurfaceAndCatalysis.Units.adsorbedAmount_units
+    - Chemlib.SurfaceAndCatalysis.Units.equilibrium_uptake_le
+    - Chemlib.SurfaceAndCatalysis.Units.dispersion_limit
+    - Chemlib.SurfaceAndCatalysis.Units.planar_hopping
+    - Chemlib.SurfaceAndCatalysis.Units.recover_turnover
+    - Chemlib.SurfaceAndCatalysis.Units.redox_residence
+    - Chemlib.SurfaceAndCatalysis.Units.corrected_barrier_pos
+    - Chemlib.SurfaceAndCatalysis.Units.turnover_window
+    - Chemlib.SurfaceAndCatalysis.Units.ramp_desorption_pos
 - id: CORE-MAT-03
   title: Dimensionally typed Dulong-Petit, lattice, nucleation, Fermi, and thermal-wavelength laws
   domain: MaterialsAndSolidState
   kind: core_library
-  path: Chemlib/MaterialsAndSolidState/DimensionalMaterials.lean
+  path: Chemlib/MaterialsAndSolidState/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.MaterialsAndSolidState.DimensionalMaterials
+  - module: Chemlib.MaterialsAndSolidState.Units
     declarations:
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_toUnits
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_si
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.latticeEnergy_pos
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.latticeEnergy_toUnits
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.latticeEnergy_si
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.criticalRadius_pos
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.criticalRadius_toUnits
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.criticalRadius_si
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.fermiEnergy_pos
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.fermiEnergy_toUnits
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.fermiEnergy_si
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.thermalWavelengthSq_pos
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.thermalWavelengthSq_toUnits
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.thermalWavelengthSq_si
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.lattice_binding_units
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.critical_support
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.fermi_temperature_units
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.critical_work
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.slab_dissipation
-    - Chemlib.MaterialsAndSolidState.DimensionalMaterials.heating_length
+    - Chemlib.MaterialsAndSolidState.Units.dulongPetit_pos
+    - Chemlib.MaterialsAndSolidState.Units.dulongPetit_toUnits
+    - Chemlib.MaterialsAndSolidState.Units.dulongPetit_si
+    - Chemlib.MaterialsAndSolidState.Units.latticeEnergy_pos
+    - Chemlib.MaterialsAndSolidState.Units.latticeEnergy_toUnits
+    - Chemlib.MaterialsAndSolidState.Units.latticeEnergy_si
+    - Chemlib.MaterialsAndSolidState.Units.criticalRadius_pos
+    - Chemlib.MaterialsAndSolidState.Units.criticalRadius_toUnits
+    - Chemlib.MaterialsAndSolidState.Units.criticalRadius_si
+    - Chemlib.MaterialsAndSolidState.Units.fermiEnergy_pos
+    - Chemlib.MaterialsAndSolidState.Units.fermiEnergy_toUnits
+    - Chemlib.MaterialsAndSolidState.Units.fermiEnergy_si
+    - Chemlib.MaterialsAndSolidState.Units.thermalWavelengthSq_pos
+    - Chemlib.MaterialsAndSolidState.Units.thermalWavelengthSq_toUnits
+    - Chemlib.MaterialsAndSolidState.Units.thermalWavelengthSq_si
+    - Chemlib.MaterialsAndSolidState.Units.lattice_binding_units
+    - Chemlib.MaterialsAndSolidState.Units.critical_support
+    - Chemlib.MaterialsAndSolidState.Units.fermi_temperature_units
+    - Chemlib.MaterialsAndSolidState.Units.critical_work
+    - Chemlib.MaterialsAndSolidState.Units.slab_dissipation
+    - Chemlib.MaterialsAndSolidState.Units.heating_length
     - Chemlib.Structure.PointGroupRepresentation.critical_radius_invariant
 - id: CORE-ENV-01
   title: Dimensionally typed Darcy, seepage, retardation, optical-depth, and barometric-scale laws
   domain: EnvironmentalAndGeochemistry
   kind: core_library
-  path: Chemlib/EnvironmentalAndGeochemistry/DimensionalEnvironmental.lean
+  path: Chemlib/EnvironmentalAndGeochemistry/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
+  - module: Chemlib.EnvironmentalAndGeochemistry.Units
     declarations:
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.darcyFlux_pos
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.darcyFlux_toUnits
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.darcyFlux_si
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.seepageVelocity_pos
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.seepageVelocity_toUnits
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.seepageVelocity_si
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.retardedArrivalTime_pos
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.retardedArrivalTime_toUnits
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.retardedArrivalTime_si
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.opticalDepth_pos
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.opticalDepth_toUnits
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.opticalDepth_si
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.barometricScaleHeight_pos
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.barometricScaleHeight_toUnits
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.barometricScaleHeight_si
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.AquiferColumn.level
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.AquiferColumn.reverse
-    - Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.AquiferColumn.discharge
+    - Chemlib.EnvironmentalAndGeochemistry.Units.darcyFlux_pos
+    - Chemlib.EnvironmentalAndGeochemistry.Units.darcyFlux_toUnits
+    - Chemlib.EnvironmentalAndGeochemistry.Units.darcyFlux_si
+    - Chemlib.EnvironmentalAndGeochemistry.Units.seepageVelocity_pos
+    - Chemlib.EnvironmentalAndGeochemistry.Units.seepageVelocity_toUnits
+    - Chemlib.EnvironmentalAndGeochemistry.Units.seepageVelocity_si
+    - Chemlib.EnvironmentalAndGeochemistry.Units.retardedArrivalTime_pos
+    - Chemlib.EnvironmentalAndGeochemistry.Units.retardedArrivalTime_toUnits
+    - Chemlib.EnvironmentalAndGeochemistry.Units.retardedArrivalTime_si
+    - Chemlib.EnvironmentalAndGeochemistry.Units.opticalDepth_pos
+    - Chemlib.EnvironmentalAndGeochemistry.Units.opticalDepth_toUnits
+    - Chemlib.EnvironmentalAndGeochemistry.Units.opticalDepth_si
+    - Chemlib.EnvironmentalAndGeochemistry.Units.barometricScaleHeight_pos
+    - Chemlib.EnvironmentalAndGeochemistry.Units.barometricScaleHeight_toUnits
+    - Chemlib.EnvironmentalAndGeochemistry.Units.barometricScaleHeight_si
+    - Chemlib.EnvironmentalAndGeochemistry.Units.AquiferColumn.level
+    - Chemlib.EnvironmentalAndGeochemistry.Units.AquiferColumn.reverse
+    - Chemlib.EnvironmentalAndGeochemistry.Units.AquiferColumn.discharge
 - id: CORE-ANALYT-01
   title: Dimensionally typed absorbance, retention-time, plate-height, coulometric, and indicator-voltage laws
   domain: AnalyticalChemistry
   kind: core_library
-  path: Chemlib/AnalyticalChemistry/DimensionalAnalytical.lean
+  path: Chemlib/AnalyticalChemistry/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.AnalyticalChemistry.DimensionalAnalytical
+  - module: Chemlib.AnalyticalChemistry.Units
     declarations:
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_pos
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_toUnits
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_si
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.retentionTime_pos
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.retentionTime_toUnits
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.retentionTime_si
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.plateHeight_pos
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.plateHeight_toUnits
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.plateHeight_si
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.coulometricCharge_pos
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.coulometricCharge_toUnits
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.coulometricCharge_si
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.indicatorThermalVoltage_pos
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.indicatorThermalVoltage_toUnits
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.indicatorThermalVoltage_si
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.OhmicCell.zero
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.OhmicCell.reverse
-    - Chemlib.AnalyticalChemistry.DimensionalAnalytical.OhmicCell.charge
+    - Chemlib.AnalyticalChemistry.Units.molarAbsorbance_pos
+    - Chemlib.AnalyticalChemistry.Units.molarAbsorbance_toUnits
+    - Chemlib.AnalyticalChemistry.Units.molarAbsorbance_si
+    - Chemlib.AnalyticalChemistry.Units.retentionTime_pos
+    - Chemlib.AnalyticalChemistry.Units.retentionTime_toUnits
+    - Chemlib.AnalyticalChemistry.Units.retentionTime_si
+    - Chemlib.AnalyticalChemistry.Units.plateHeight_pos
+    - Chemlib.AnalyticalChemistry.Units.plateHeight_toUnits
+    - Chemlib.AnalyticalChemistry.Units.plateHeight_si
+    - Chemlib.AnalyticalChemistry.Units.coulometricCharge_pos
+    - Chemlib.AnalyticalChemistry.Units.coulometricCharge_toUnits
+    - Chemlib.AnalyticalChemistry.Units.coulometricCharge_si
+    - Chemlib.AnalyticalChemistry.Units.indicatorThermalVoltage_pos
+    - Chemlib.AnalyticalChemistry.Units.indicatorThermalVoltage_toUnits
+    - Chemlib.AnalyticalChemistry.Units.indicatorThermalVoltage_si
+    - Chemlib.AnalyticalChemistry.Units.OhmicCell.zero
+    - Chemlib.AnalyticalChemistry.Units.OhmicCell.reverse
+    - Chemlib.AnalyticalChemistry.Units.OhmicCell.charge
 - id: M4-W16-PathwayThermodynamicFeasibility
   title: Thermodynamic feasibility of steady-state pathway fluxes
   domain: Biochemistry
@@ -10367,11 +10377,11 @@ entries:
     condition'
   domain: Thermodynamics
   kind: core_library
-  path: Chemlib/Thermodynamics/CaratheodoryIntegrabilityCore.lean
+  path: Chemlib/Thermodynamics/CaratheodoryIntegrability/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
+  - module: Chemlib.Thermodynamics.CaratheodoryIntegrability.Basic
     declarations:
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.ThermoUnits.entropyTangent_value
     - Chemlib.Thermodynamics.CaratheodoryIntegrability.ThermoUnits.toUnits_entropyTangent
@@ -10664,26 +10674,6 @@ entries:
     - Chemlib.Structure.PointGroupRepresentation.euclideanAction_inner
     - Chemlib.Structure.PointGroupRepresentation.euclideanAction_norm
     - Chemlib.Structure.PointGroupRepresentation.force_cartesian_equivariant
-- id: CORE-THERMO-06
-  title: Molar equations of state in coherent units
-  domain: Thermodynamics
-  kind: core_library
-  path: Chemlib/Thermodynamics/EquationOfStateQuantity.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: Chemlib.Thermodynamics.EquationOfStateQuantity
-    declarations:
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.molarWork_value
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.toUnits_molarWork
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.molarWork_recover
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.compressibility
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.nonempty
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.zQ_value
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.pressure_eq_ideal
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.ideal_reading
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.pressure_reading_from_units
-    - Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading
 - id: CORE-THERMO-07
   title: Free energy of an open nonideal solution
   domain: Thermodynamics
@@ -11261,11 +11251,11 @@ entries:
   title: Sign, unit and algebra tactics for chemistry
   domain: Meta
   kind: core_library
-  path: Chemlib/Meta/ChemTacticsCore.lean
+  path: Chemlib/Meta/Basic.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Meta.ChemTacticsCore
+  - module: Chemlib.Meta.Basic
     declarations:
     - Chemlib.Foundations.UnitSystems.temperatureQuantity_value
     - Chemlib.Foundations.UnitSystems.gasConstantQuantity_value
@@ -11800,11 +11790,11 @@ entries:
   title: Mixtures specified by an activity law
   domain: Foundations
   kind: core_library
-  path: Chemlib/Foundations/ChemicalSystemInstances.lean
+  path: Chemlib/Foundations/ChemicalSystemModels.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Foundations.ChemicalSystemInstances
+  - module: Chemlib.Foundations.ChemicalSystemModels
     declarations:
     - Chemlib.Foundations.IdealMixtureState.activity_eq
     - Chemlib.Foundations.ActivityMixtureState.reaction_eq
@@ -11837,11 +11827,11 @@ entries:
   title: Concentration and growth in a closed autocatalytic reactor
   domain: Kinetics
   kind: core_library
-  path: Chemlib/Kinetics/AutocatalysisQuantity.lean
+  path: Chemlib/Kinetics/Autocatalysis/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Kinetics.AutocatalysisQuantity
+  - module: Chemlib.Kinetics.Autocatalysis.Units
     declarations:
     - Chemlib.Kinetics.Autocatalysis.batch_total
     - Chemlib.Kinetics.Autocatalysis.conversion_in_units
@@ -12036,11 +12026,11 @@ entries:
   title: Fermi energy from the free-electron density in SI coordinates
   domain: MaterialsAndSolidState
   kind: core_library
-  path: Chemlib/MaterialsAndSolidState/SommerfeldGasQuantity.lean
+  path: Chemlib/MaterialsAndSolidState/SommerfeldGas/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
+  - module: Chemlib.MaterialsAndSolidState.SommerfeldGas.Units
     declarations:
     - Chemlib.MaterialsAndSolidState.SommerfeldGas.fermiTemperature_value
     - Chemlib.MaterialsAndSolidState.SommerfeldGas.fermiTemperature_toUnits
@@ -12125,11 +12115,11 @@ entries:
   title: Radial attenuation of exterior multipoles
   domain: QuantumChemistry
   kind: core_library
-  path: Chemlib/QuantumChemistry/AdditionTheoremQuantity.lean
+  path: Chemlib/QuantumChemistry/AdditionTheorem/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.QuantumChemistry.AdditionTheoremQuantity
+  - module: Chemlib.QuantumChemistry.AdditionTheorem.Units
     declarations:
     - Chemlib.QuantumChemistry.AdditionTheorem.attenuation_le_one
     - Chemlib.QuantumChemistry.AdditionTheorem.attenuation_succ
@@ -12142,11 +12132,11 @@ entries:
   title: Angular momentum conservation in coupled states
   domain: QuantumChemistry
   kind: core_library
-  path: Chemlib/QuantumChemistry/ClebschGordanQuantity.lean
+  path: Chemlib/QuantumChemistry/ClebschGordan/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.QuantumChemistry.ClebschGordanQuantity
+  - module: Chemlib.QuantumChemistry.ClebschGordan.Units
     declarations:
     - Chemlib.QuantumChemistry.ClebschGordan.action_conservation
     - Chemlib.QuantumChemistry.ClebschGordan.forbidden_units
@@ -12395,11 +12385,11 @@ entries:
   title: Dimensional Curie point and reduced mean-field coupling
   domain: StatisticalMechanics
   kind: core_library
-  path: Chemlib/StatisticalMechanics/MeanFieldMagnetizationQuantity.lean
+  path: Chemlib/StatisticalMechanics/MeanFieldMagnetization/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
+  - module: Chemlib.StatisticalMechanics.MeanFieldMagnetization.Units
     declarations:
     - Chemlib.StatisticalMechanics.MeanFieldMagnetization.curiePoint_pos
     - Chemlib.StatisticalMechanics.MeanFieldMagnetization.criticalThermalEnergy
@@ -12434,11 +12424,11 @@ entries:
   title: Topological resonance energy relative to the absolute root sum of the matching polynomial
   domain: Structure
   kind: core_library
-  path: Chemlib/Structure/MatchingPolynomialQuantity.lean
+  path: Chemlib/Structure/MatchingPolynomial/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.Structure.MatchingPolynomialQuantity
+  - module: Chemlib.Structure.MatchingPolynomial.Units
     declarations:
     - Chemlib.Structure.MatchingPolynomial.resonanceEnergy_value
     - Chemlib.Structure.MatchingPolynomial.resonanceEnergy_toUnits
@@ -12467,22 +12457,22 @@ entries:
   title: Temperature ramps and desorption peaks in coherent units
   domain: SurfaceAndCatalysis
   kind: core_library
-  path: Chemlib/SurfaceAndCatalysis/ThermalDesorptionQuantity.lean
+  path: Chemlib/SurfaceAndCatalysis/ThermalDesorption/Units.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-  - module: Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+  - module: Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units
     declarations:
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.ramp_value
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.toUnits_ramp
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.polanyiWigner_rate
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.reducedBarrier_in_units
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.toUnits_polanyiWigner
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.toUnits_redheadEnergy
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.redhead_relative_error
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.peakTemperature_unique
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.ramp_pos
-    - Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.polanyiWigner_pos
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.ramp_value
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.toUnits_ramp
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.polanyiWigner_rate
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.reducedBarrier_in_units
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.toUnits_polanyiWigner
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.toUnits_redheadEnergy
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.redhead_relative_error
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.peakTemperature_unique
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.ramp_pos
+    - Chemlib.SurfaceAndCatalysis.ThermalDesorption.polanyiWigner_pos
 - id: CORE-THERMO-11
   title: Stable phases and chemical coexistence
   domain: Thermodynamics
@@ -13648,3 +13638,39 @@ entries:
     - Chemlib.Bridges.coupled_quotient
     - Chemlib.Bridges.coupledWork_units
     - Chemlib.Bridges.coupledWork_reverse
+retired_entries:
+- id: CORE-THERMO-06
+  retired_into: CORE-THERMO-03
+  path: Chemlib/Thermodynamics/EquationOfStateQuantity.lean
+  declaration_map:
+    Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.molarWork_value:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.molarWork_value
+    Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.toUnits_molarWork:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.toUnits_molarWork
+    Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.molarWork_recover:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.molarWork_recover
+    Chemlib.Thermodynamics.EquationOfStateQuantity.ThermoUnits.compressibility:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.ThermoUnits.compressibility
+    Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.nonempty:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.MolarState.nonempty
+    Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.zQ_value:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.MolarState.zQ_value
+    Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.pressure_eq_ideal:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.MolarState.pressure_eq_ideal
+    Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.ideal_reading:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.MolarState.ideal_reading
+    Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.pressure_reading_from_units:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.MolarState.pressure_reading_from_units
+    Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading:
+      target_entry: CORE-THERMO-03
+      target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.MolarState.hasDerivAt_pressure_reading
+  removed_declarations: []

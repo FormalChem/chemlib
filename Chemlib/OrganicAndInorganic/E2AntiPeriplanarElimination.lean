@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Structure.ConfigurationManifold
 public import Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring

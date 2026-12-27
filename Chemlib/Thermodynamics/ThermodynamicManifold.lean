@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Thermodynamics.VanDerWaalsCounterexample
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace

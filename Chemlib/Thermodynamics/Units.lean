@@ -27,7 +27,7 @@ All input readings are positive.
 
 @[expose] public section
 
-namespace Chemlib.Thermodynamics.DimensionalThermodynamics
+namespace Chemlib.Thermodynamics.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -188,11 +188,11 @@ end
 
 end
 
-end Chemlib.Thermodynamics.DimensionalThermodynamics
+end Chemlib.Thermodynamics.Units
 
-namespace Chemlib.Thermodynamics.DimensionalThermodynamics
+namespace Chemlib.Thermodynamics.Units
 
-open Chemlib.Foundations Units ThermodynamicPhase
+open Chemlib.Foundations Chemlib.Foundations.Units ThermodynamicPhase
 
 /-- Scaling molar observables by amount commutes with forming Gibbs energy. -/
 theorem phase_gibbs {M S : Type*} [Fintype S] [ChemicalMixture M S] [ThermodynamicPhase M S]
@@ -221,4 +221,4 @@ theorem recover_enthalpy :
   change U.value - T.value * S.value + T.value * S.value = _
   chemlib_maxwell
 
-end Chemlib.Thermodynamics.DimensionalThermodynamics
+end Chemlib.Thermodynamics.Units

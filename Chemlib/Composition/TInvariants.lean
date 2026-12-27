@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Composition.PlaceInvariants
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Composition.PetriNet
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 

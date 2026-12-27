@@ -2,7 +2,7 @@ module
 
 public import Chemlib.Structure.StructureClass
 public import Chemlib.Structure.CayleyPrufer
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Data.Nat.Dist

@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Dynamics.FlowClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.LinearAlgebra.CrossProduct

@@ -4,7 +4,7 @@ public import Chemlib.Thermodynamics.FluidPhases
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
-public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
+public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Units
 public import Chemlib.MaterialsAndSolidState.WulffConstruction
 public import Chemlib.EnvironmentalAndGeochemistry.Bioaccumulation
 public import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron

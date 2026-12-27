@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Biochemistry.ProteinChargeIsoelectricPoint
 public import Chemlib.Biochemistry.EnergyChargeCoupling

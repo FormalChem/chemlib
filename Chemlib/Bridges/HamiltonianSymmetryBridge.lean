@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection

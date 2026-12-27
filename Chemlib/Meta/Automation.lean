@@ -20,7 +20,7 @@ public import Chemlib.ChemicalEngineering.HenryLaw
 public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.Electrochemistry.NernstEquation
 public import Chemlib.Electrochemistry.InterfaceKinetics
-public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.Ensemble
 
 /-!
 # Automation for dimensional and scalar chemical laws
@@ -41,7 +41,7 @@ public import Chemlib.StatisticalMechanics.EnsembleCore
 namespace Chemlib.Meta.Automation
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.DimensionalLaws Chemlib.StatisticalMechanics.EnsembleCore
+open Chemlib.Foundations.DimensionalLaws Chemlib.StatisticalMechanics.Ensemble
 open Chemlib.ChemicalEngineering.HenryLaw Chemlib.Kinetics.ArrheniusLaw
 open Chemlib.Electrochemistry.InterfaceKinetics
 

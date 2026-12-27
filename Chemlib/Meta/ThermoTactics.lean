@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Meta.DomainSimpSets
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Tactic.Linarith
 

@@ -5,9 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+public import Chemlib.PolymerAndSoftMatter.Units
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -327,8 +327,8 @@ theorem ContactLine.energy_rate (m : ContactLine) (sv sl lv : ℝ) :
 theorem sphere_pressure (γ : Quantity (Energy - Area)) (r : Quantity (base .length))
     (hγ : 0 < γ.value) (hr : 0 < r.value) (dp : Quantity Pressure)
     (h : deriv (normalEnergy γ.value dp.value (1 / r.value) (1 / r.value)) 0 = 0) :
-    dp = DimensionalPolymer.capillaryPressure γ r :=
+    dp = Chemlib.PolymerAndSoftMatter.Units.capillaryPressure γ r :=
   Quantity.ext ((youngLaplace_sphere hr h).trans
-    (DimensionalPolymer.capillaryPressure_si γ r hγ hr).symm)
+    (Chemlib.PolymerAndSoftMatter.Units.capillaryPressure_si γ r hγ hr).symm)
 
 end Chemlib.PolymerAndSoftMatter.WettingCapillarity

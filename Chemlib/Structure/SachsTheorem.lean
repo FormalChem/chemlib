@@ -5,8 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Structure.SachsTheoremCore
+public import Chemlib.Meta.Basic
+public import Chemlib.Structure.SachsTheorem.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 /-! # The Sachs coefficient theorem and half filling in molecular graphs

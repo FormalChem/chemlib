@@ -7,7 +7,7 @@ public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Chemlib.Kinetics.DeficiencyZeroExistence
 public import Chemlib.Kinetics.LindemannFalloff
 public import Chemlib.Kinetics.ActivationVolume
-public import Chemlib.Kinetics.AutocatalysisQuantity
+public import Chemlib.Kinetics.Autocatalysis.Units
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
 public import Chemlib.Kinetics.DiffusionControlled
 public import Chemlib.Kinetics.LindemannTransientBounds
@@ -59,9 +59,9 @@ theorem balancedTurnover {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetw
 theorem augmentedBalance {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
     (n : N) (x w : S → ℝ) (v : ReactionLabel n → ℝ)
     (hw : w ∈ Stoichiometry.conservationSubspace
-      (Stoichiometry.castReal (Matrix.of (StoichCore.intStoich (toNetwork n))))) :
+      (Stoichiometry.castReal (Matrix.of (Stoich.intStoich (toNetwork n))))) :
     dotProduct w (netFlux n x +
-      Stoichiometry.castReal (Matrix.of (StoichCore.intStoich (toNetwork n))) *ᵥ v) = 0 := by
+      Stoichiometry.castReal (Matrix.of (Stoich.intStoich (toNetwork n))) *ᵥ v) = 0 := by
   rw [dotProduct_add, Stoichiometry.conserved_extent hw v, add_zero]
   apply conserved_weight
   rw [OpenStoichiometryBridge.netStoichMatrix_eq_intStoich]

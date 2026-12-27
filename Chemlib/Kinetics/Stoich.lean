@@ -38,7 +38,7 @@ public import Chemlib.Kinetics.ReversibleInterface
 
 @[expose] public section
 
-namespace Chemlib.Kinetics.StoichCore
+namespace Chemlib.Kinetics.Stoich
 
 open Thermodynamics
 noncomputable section
@@ -242,4 +242,4 @@ theorem bv_passive (m : ReversibleInterface.ButlerVolmer) (η : ℝ) :
   rw [← ReversibleInterface.bv_netFlux m η]
   exact ReversibleInterface.dissipation_nonneg m η (Set.mem_univ η)
 
-end Chemlib.Kinetics.StoichCore
+end Chemlib.Kinetics.Stoich

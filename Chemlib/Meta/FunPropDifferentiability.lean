@@ -11,7 +11,7 @@ public import Chemlib.Electrochemistry.InterfaceKinetics
 public import Chemlib.Electrochemistry.LimitingCurrent
 public import Chemlib.Kinetics.ArrheniusLaw
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
-public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.Ensemble
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 public import Chemlib.Thermodynamics.ChemicalPotential
 public import Chemlib.Thermodynamics.VanDerWaals
@@ -34,7 +34,7 @@ namespace Chemlib.Meta.FunProp
 open Chemlib.ChemicalEngineering.HenryLaw Chemlib.Kinetics.ArrheniusLaw
 open Chemlib.Electrochemistry Chemlib.Electrochemistry.InterfaceKinetics
 open Chemlib.Electrochemistry.LimitingCurrent Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.StatisticalMechanics.EnsembleCore
+open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.StatisticalMechanics.Ensemble
 open Chemlib.Thermodynamics.ChemicalPotential Chemlib.Thermodynamics.VanDerWaals
 
 private theorem partition_ne_zero {ι : Type*} [Fintype ι] (E : ι → ℝ) (i : ι) (β : ℝ) :

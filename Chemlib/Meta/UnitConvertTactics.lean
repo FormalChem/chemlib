@@ -8,7 +8,7 @@ module
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Linarith
 

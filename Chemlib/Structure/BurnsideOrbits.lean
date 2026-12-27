@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Algebra.BigOperators.Ring.Finset

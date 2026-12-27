@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Structure.MolecularGraph

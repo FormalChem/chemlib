@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.StatisticalMechanics.CanonicalInterface
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets

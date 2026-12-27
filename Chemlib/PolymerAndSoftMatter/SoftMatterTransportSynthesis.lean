@@ -12,7 +12,7 @@ public import Chemlib.PolymerAndSoftMatter.WettingCapillarity
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 /-!
 # Chain growth, diffusion and membrane transport

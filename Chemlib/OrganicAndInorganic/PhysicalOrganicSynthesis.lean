@@ -12,7 +12,7 @@ public import Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
 public import Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 /-!
 # Orbital stabilization and selectivity of activated channels

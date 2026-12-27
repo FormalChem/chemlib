@@ -32,7 +32,7 @@ namespace Chemlib.Meta.FunProp
 open Chemlib.ChemicalEngineering.HenryLaw Chemlib.Kinetics.ArrheniusLaw
 open Chemlib.Electrochemistry Chemlib.Electrochemistry.InterfaceKinetics
 open Chemlib.Electrochemistry.LimitingCurrent Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.StatisticalMechanics.EnsembleCore
+open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.StatisticalMechanics.Ensemble
 open Chemlib.Thermodynamics.ChemicalPotential Chemlib.Thermodynamics.VanDerWaals
 
 section Examples

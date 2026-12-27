@@ -8,7 +8,7 @@ module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.WeightedCalibrationRegression
 public import Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Probability.Distributions.Gaussian.Real

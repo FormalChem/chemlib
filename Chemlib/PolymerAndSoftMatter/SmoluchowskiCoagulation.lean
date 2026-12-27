@@ -9,7 +9,7 @@ public import Chemlib.PolymerAndSoftMatter.FloryExponent
 public import Chemlib.PolymerAndSoftMatter.OsmoticVirial
 public import Chemlib.PolymerAndSoftMatter.WettingCapillarity
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.Premises
 public import Chemlib.PolymerAndSoftMatter.StokesEinstein

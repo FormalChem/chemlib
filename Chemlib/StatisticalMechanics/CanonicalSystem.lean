@@ -5,11 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
-public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.Ensemble
 public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -24,7 +24,7 @@ These instances realize the canonical observables and fluctuation identities.
 ## Physical scope
 
 The concrete instances include the summable discrete ensembles of
-`EnsembleCore.SummableEnsemble`, the finite Boltzmann-Gibbs ensembles wrapped
+`Ensemble.SummableEnsemble`, the finite Boltzmann-Gibbs ensembles wrapped
 by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
 `FinsetCanonical`. The harmonic mode requires positive spacing and inverse
 temperature for convergence of its infinite partition sum.
@@ -76,7 +76,7 @@ open CanonicalEnsemble
 
 /-- Every summable discrete ensemble is a canonical ensemble at its inverse temperature. -/
 instance {ι : Type*} {β : ℝ} :
-    CanonicalEnsemble (EnsembleCore.SummableEnsemble ι β) where
+    CanonicalEnsemble (Ensemble.SummableEnsemble ι β) where
   invTemp _ := β
   partitionZ E := E.partitionZ
   meanEnergy E := E.meanEnergy

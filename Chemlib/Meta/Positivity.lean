@@ -17,7 +17,7 @@ public import Chemlib.ChemicalEngineering.HenryLaw
 public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.Electrochemistry.NernstEquation
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.Ensemble
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 public import Chemlib.Electrochemistry.InterfaceKinetics
 public import Chemlib.Bridges.DimensionalLaws
@@ -57,7 +57,7 @@ open Chemlib.Kinetics.ArrheniusLaw Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 open Chemlib.StatisticalMechanics.BoltzmannGibbs Chemlib.ChemicalEngineering.HenryLaw
 open Chemlib.Electrochemistry Chemlib.Electrochemistry.NernstEquation
 
-open Chemlib.Foundations.UnitSystems Chemlib.StatisticalMechanics.EnsembleCore
+open Chemlib.Foundations.UnitSystems Chemlib.StatisticalMechanics.Ensemble
 open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 open Chemlib.Electrochemistry.InterfaceKinetics
 
@@ -299,7 +299,7 @@ meta def evalDimScale : PositivityExt where
       | _, _, _ => pure .none
 
 /-- Determine the sign of `partitionZ`. -/
-@[positivity Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.partitionZ _]
+@[positivity Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.partitionZ _]
 meta def evalPartitionZ : PositivityExt where
   eval {u α} _ pα? e :=
     match pα? with
@@ -313,7 +313,7 @@ meta def evalPartitionZ : PositivityExt where
       | _, _, _ => pure .none
 
 /-- Determine the sign of `prob`. -/
-@[positivity Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.prob _ _]
+@[positivity Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.prob _ _]
 meta def evalProb : PositivityExt where
   eval {u α} _ pα? e :=
     match pα? with

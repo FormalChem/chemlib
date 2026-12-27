@@ -37,7 +37,7 @@ A real spin-orbital basis with an occupied/virtual partition.
 
 @[expose] public section
 
-namespace Chemlib.QuantumChemistry.ElectronicStructureCore
+namespace Chemlib.QuantumChemistry.ElectronicStructure
 
 open BrillouinTheorem SlaterDeterminant GaussianIntegrals
 open scoped Topology
@@ -166,13 +166,13 @@ theorem twoOrbital :
   exact ⟨A, M.stationary, he, hg, (stationary_iff_zero_block A).mp M.stationary, hgap 0 0⟩
 
 end
-end Chemlib.QuantumChemistry.ElectronicStructureCore
+end Chemlib.QuantumChemistry.ElectronicStructure
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.ElectronicStructureCore
+namespace Chemlib.QuantumChemistry.ElectronicStructure
 
 open BrillouinTheorem
 
@@ -196,9 +196,9 @@ def referenceQuantity : Quantity Energy := ⟨referenceEnergy S⟩
   change toUnits u (0 : Quantity Energy) = 0
   chemlib_units
 
-end Chemlib.QuantumChemistry.ElectronicStructureCore
+end Chemlib.QuantumChemistry.ElectronicStructure
 
-namespace Chemlib.QuantumChemistry.ElectronicStructureCore
+namespace Chemlib.QuantumChemistry.ElectronicStructure
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -231,11 +231,11 @@ theorem reducedReference_lower {n m : ℕ} (S : FiniteBasisSystem n m)
   rw [hs]
   exact div_le_div_of_nonneg_right (rayleigh_lower_bound q x hx) (mul_pos k.kB_pos t.T_pos).le
 
-end Chemlib.QuantumChemistry.ElectronicStructureCore
+end Chemlib.QuantumChemistry.ElectronicStructure
 
 noncomputable section
 
-namespace Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem
+namespace Chemlib.QuantumChemistry.ElectronicStructure.FiniteBasisSystem
 
 open Matrix Operators
 
@@ -280,6 +280,6 @@ theorem orbital_eigenvalue (j : BrillouinTheorem.Orb n m) :
   have hi := congrFun h (finSumFinEquiv i)
   simpa [u] using hi
 
-end Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem
+end Chemlib.QuantumChemistry.ElectronicStructure.FiniteBasisSystem
 
 end

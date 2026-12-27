@@ -7,7 +7,7 @@ module
 public import Chemlib.ComputationalChemistry.ConformationalAveraging
 public import Chemlib.ComputationalChemistry.DistanceGeometryEmbedding
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises

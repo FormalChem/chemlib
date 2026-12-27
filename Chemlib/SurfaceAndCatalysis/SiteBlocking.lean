@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir

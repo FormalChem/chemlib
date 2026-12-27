@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.MolecularGraph
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Combinatorics.SimpleGraph.Operations

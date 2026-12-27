@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -26,7 +26,7 @@ is for a spherical interface and the shear stress is Newtonian.
 
 @[expose] public section
 
-namespace Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+namespace Chemlib.PolymerAndSoftMatter.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -225,4 +225,4 @@ theorem NewtonianMelt.superpose (m : NewtonianMelt) (x y : Quantity Frequency) :
   unfold viscousStress
   chemlib_units
 
-end Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+end Chemlib.PolymerAndSoftMatter.Units

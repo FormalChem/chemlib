@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
--/
 module
 
 public import Chemlib.Electrochemistry.BatteryThermodynamics
@@ -21,9 +16,3 @@ public import Chemlib.Electrochemistry.NernstQuantityBridge
 public import Chemlib.Electrochemistry.RotatingDisk
 public import Chemlib.Electrochemistry.TafelIdentifiability.Main
 public import Chemlib.Electrochemistry.TafelKinetics
-
-/-!
-# Electrochemistry barrel module
-
-Electrochemistry domain modules.
--/

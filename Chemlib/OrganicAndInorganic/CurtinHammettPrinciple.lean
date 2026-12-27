@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv

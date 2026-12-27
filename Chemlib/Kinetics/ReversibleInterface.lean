@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Electrochemistry.ButlerVolmer

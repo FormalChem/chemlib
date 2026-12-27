@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Electrochemistry.RotatingDisk
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Electrochemistry.TafelIdentifiability.VHModel
 public import Chemlib.Electrochemistry.TafelIdentifiability.ECModel

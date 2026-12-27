@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.ClebschGordan
 /-!
 # Angular momentum conservation in coupled states

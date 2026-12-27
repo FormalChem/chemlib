@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.Premises
-public import Chemlib.MaterialsAndSolidState.DulongPetitCore
+public import Chemlib.MaterialsAndSolidState.DulongPetit.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

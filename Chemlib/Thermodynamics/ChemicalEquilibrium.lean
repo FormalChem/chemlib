@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.Premises
-public import Chemlib.Thermodynamics.ChemicalEquilibriumCore
+public import Chemlib.Thermodynamics.ChemicalEquilibrium.Basic
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Calculus.Darboux
 public import Chemlib.Bridges.StoichiometricSystemInterface
@@ -628,7 +628,7 @@ theorem networkMoles_conserved {M : Type*} {m : ℕ} [StoichiometricSystem M ι 
   change dotProduct w (n₀ + (castReal (StoichiometricSystem.ν model)).mulVec ξ) = _
   rw [dotProduct_add, h, add_zero]
 
-open Units
+open Chemlib.Foundations.Units
 
 omit [Fintype ι] in
 /-- Extent adds an amount to the initial inventory, with dimensionless signed counts. -/

@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.Operators.CoulombHardy
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.AdditionTheorem
 /-!
 # Radial attenuation of exterior multipoles

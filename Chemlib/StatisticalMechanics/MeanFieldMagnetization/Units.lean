@@ -8,7 +8,7 @@ module
 public import Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 

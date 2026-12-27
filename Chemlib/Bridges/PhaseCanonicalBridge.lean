@@ -7,7 +7,7 @@ module
 
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Chemlib.Thermodynamics.NonidealOpenThermodynamics
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 
 /-!

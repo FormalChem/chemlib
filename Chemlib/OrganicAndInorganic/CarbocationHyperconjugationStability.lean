@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Structure.MatchingPolynomialQuantity
+public import Chemlib.Structure.MatchingPolynomial.Units
 public import Chemlib.Structure.WienerIndex
 public import Chemlib.Electrochemistry.Marcus
 public import Chemlib.QuantumChemistry.VariationalPrinciple

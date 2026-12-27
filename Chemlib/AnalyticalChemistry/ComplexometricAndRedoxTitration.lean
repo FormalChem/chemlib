@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.AnalyticalChemistry.DimensionalAnalytical
+public import Chemlib.AnalyticalChemistry.Units
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -296,10 +296,13 @@ theorem equivalenceVolume_pos (metal : Quantity (base .amount)) (titrant : Quant
 /-- Voltage separation criterion calibrated at the indicator temperature. -/
 theorem indicator_separation {a b r : ℝ} (t : Quantity (base .temperature))
     (ht : 0 < t.value)
-    (m : RedoxMixture a b (DimensionalAnalytical.indicatorThermalVoltage t).value)
+    (m : RedoxMixture a b
+      (Chemlib.AnalyticalChemistry.Units.indicatorThermalVoltage t).value)
     (he : AtEquivalence m) (hr : 0 < r) :
     r ≤ m.oxA / m.redA ↔
-      2 * (DimensionalAnalytical.indicatorThermalVoltage t).value * Real.log r ≤ b - a :=
-  redox_ratio_iff_separation m he (DimensionalAnalytical.indicatorThermalVoltage_pos t ht) hr
+      2 * (Chemlib.AnalyticalChemistry.Units.indicatorThermalVoltage t).value * Real.log r ≤
+        b - a :=
+  redox_ratio_iff_separation m he
+    (Chemlib.AnalyticalChemistry.Units.indicatorThermalVoltage_pos t ht) hr
 
 end Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Chemlib.QuantumChemistry.SlaterDeterminant

@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Thermodynamics.PhaseClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
 public import Chemlib.Thermodynamics.HeatCapacityRelations

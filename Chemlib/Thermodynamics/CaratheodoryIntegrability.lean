@@ -6,9 +6,9 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Thermodynamics.ThermodynamicManifold
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Thermodynamics.CaratheodoryIntegrabilityCore
+public import Chemlib.Thermodynamics.CaratheodoryIntegrability.Basic
 public import Chemlib.Thermodynamics.ClausiusInequality
 
 /-!

@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Thermodynamics.EquationOfStateInterface
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

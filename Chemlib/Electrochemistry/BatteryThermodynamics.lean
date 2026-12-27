@@ -16,7 +16,7 @@ public import Chemlib.Electrochemistry.LiquidJunction
 public import Chemlib.Electrochemistry.DimensionalElectrochemistry
 public import Chemlib.Electrochemistry.TafelIdentifiability.Main
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.SimpSets

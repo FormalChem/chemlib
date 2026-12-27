@@ -9,7 +9,7 @@ public import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 public import Chemlib.SurfaceAndCatalysis.MetalDispersion
 public import Chemlib.SurfaceAndCatalysis.SiteBlocking
 public import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
-public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption.Units
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.Bridges.KineticsSurfaceBridge
 public import Chemlib.Foundations.QuantityBridge
@@ -24,7 +24,7 @@ open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
 open Chemlib.Foundations.UnitSystems
 open Chemlib.Bridges.KineticsSurfaceBridge Chemlib.Foundations.Premises
 open IsothermClass SiteBlocking MarsVanKrevelen MetalDispersion
-open ThermalDesorptionQuantity SurfaceDiffusion
+open ThermalDesorption SurfaceDiffusion
 
 /-- Competitive optimal loading matches the reference point of an ideal lattice gas. -/
 theorem optimum_matches_ideal (m : FowlerGuggenheim.IdealSurface)

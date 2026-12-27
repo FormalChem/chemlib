@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Tactic.Linarith

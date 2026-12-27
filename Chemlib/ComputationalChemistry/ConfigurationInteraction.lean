@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
-public import Chemlib.QuantumChemistry.ElectronicStructureCore
+public import Chemlib.QuantumChemistry.ElectronicStructure
 
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
@@ -418,7 +418,7 @@ end Chemlib.ComputationalChemistry.ConfigurationInteraction
 namespace Chemlib.ComputationalChemistry.ConfigurationInteraction
 
 open Chemlib.QuantumChemistry
-open HylleraasUndheimMacDonald ElectronicStructureCore
+open HylleraasUndheimMacDonald ElectronicStructure
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 variable {I J : Type*} [Fintype I] [DecidableEq I] [Nonempty I]

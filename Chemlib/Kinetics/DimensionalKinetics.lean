@@ -5,9 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Kinetics.SensitivityControl
-public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+public import Chemlib.SurfaceAndCatalysis.Units
 
-public import Chemlib.Kinetics.AutocatalysisQuantity
+public import Chemlib.Kinetics.Autocatalysis.Units
 public import Chemlib.Kinetics.ActivationVolume
 public import Chemlib.Kinetics.RRKMRate
 public import Chemlib.Kinetics.ParallelReactions
@@ -242,7 +242,7 @@ the same time, including the unit conversion. -/
       DiffusionControlled.inwardFlux r D g / V.value := by
   rw [Quantity.div_value, DiffusionControlled.captureFlux_uptake r D c hc g]
 
-open Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+open Chemlib.SurfaceAndCatalysis.Units
 
 /-- Positive site turnover defines a positive equivalent first-order half-life. -/
 theorem turnover_halfLife_pos (r : Quantity (base .amount - base .time))

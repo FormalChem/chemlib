@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Biochemistry.PHRateProfile
 public import Chemlib.Kinetics.ReversibleClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.AnalyticalChemistry.AcidBase

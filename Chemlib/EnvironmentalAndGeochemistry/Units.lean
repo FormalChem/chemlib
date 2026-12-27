@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -28,7 +28,7 @@ and constant gravity. All inputs are positive magnitudes.
 
 @[expose] public section
 
-namespace Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
+namespace Chemlib.EnvironmentalAndGeochemistry.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -231,4 +231,4 @@ theorem AquiferColumn.discharge (m : AquiferColumn) (h : Quantity (base .length)
   change _ = (darcyFlux m.K h m.length).value * (a.value * dt.value)
   chemlib_units
 
-end Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental
+end Chemlib.EnvironmentalAndGeochemistry.Units

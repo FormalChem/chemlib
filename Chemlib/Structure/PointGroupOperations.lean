@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Structure.MolecularCore
+public import Chemlib.Structure.Molecular
 public import Mathlib.RepresentationTheory.Basic
 public import Chemlib.Foundations.Units
 public import Chemlib.Meta.DimEq
@@ -453,8 +453,8 @@ theorem site_separation (g : Γ) (G : Subgroup O3) (Q : G) (x : V → Vec3)
 /-- An odd symmetry preserving all four ligand labels witnesses achirality. -/
 theorem achiral_of_site_symmetry {A H L : Type*} (sys : MolecularStructure A (Fin 4) H)
     (a : A) (g : H) (label : Fin 4 → L) (hs : Equiv.Perm.sign (perm sys a g) = -1)
-    (hl : ∀ i, label (perm sys a g i) = label i) : MolecularCore.AchiralLabels label := by
-  unfold MolecularCore.AchiralLabels
+    (hl : ∀ i, label (perm sys a g i) = label i) : Molecular.AchiralLabels label := by
+  unfold Molecular.AchiralLabels
   exact ⟨perm sys a g, hs, hl, TetrahedralChirality.odd_symmetry sys a g hs⟩
 
 end Chemlib.Structure.PointGroupOperations

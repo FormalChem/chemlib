@@ -12,8 +12,8 @@ public import Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
 public import Chemlib.Structure.CayleyPrufer
 public import Chemlib.Structure.ConfigurationManifold
 public import Chemlib.Structure.CoulsonFormula
-public import Chemlib.Structure.MatchingPolynomialQuantity
-public import Chemlib.Structure.MolecularCore
+public import Chemlib.Structure.MatchingPolynomial.Units
+public import Chemlib.Structure.Molecular
 public import Chemlib.Structure.PolyaEnumeration
 public import Chemlib.Structure.WienerIndex
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
@@ -32,7 +32,7 @@ open Chemlib.Foundations.QuantityBridge
 open Chemlib.QuantumChemistry.Operators Chemlib.Structure
 open ConfigurationInteraction ConformationalAveraging CoupledClusterExponential
 open DistanceGeometryEmbedding GraphCanonicalization NudgedElasticBand QMMMEnergyPartitioning
-open CayleyPrufer ConfigurationManifold CoulsonFormula MatchingPolynomial MolecularCore
+open CayleyPrufer ConfigurationManifold CoulsonFormula MatchingPolynomial Molecular
 open PolyaEnumeration WienerIndex SimpleGraph AdjacencySpectrum
 
 /-- A fixed-node calculation exceeds or equals the certified bound when the matrix ground

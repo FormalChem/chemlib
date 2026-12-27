@@ -4,13 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.ChemicalSystemInstances
+public import Chemlib.Foundations.ChemicalSystemModels
 public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.PhaseCoexistence
 public import Chemlib.Thermodynamics.ThermodynamicManifold
 public import Chemlib.Thermodynamics.GibbsHelmholtz
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 
 public import Chemlib.Thermodynamics.DeDonderAffinity
@@ -397,7 +397,7 @@ theorem enthalpy_work [ThermodynamicPhase M S]
     (p : M) :
     (⟨molarEnthalpy p⟩ : Quantity MolarEnergy) =
       (⟨molarInternalEnergy p⟩ : Quantity MolarEnergy) +
-        EquationOfStateQuantity.ThermoUnits.molarWork (pressureQuantity p)
+        EquationOfStateClass.ThermoUnits.molarWork (pressureQuantity p)
           (molarVolumeQuantity p) :=
   Quantity.ext (enthalpy_eq p)
 

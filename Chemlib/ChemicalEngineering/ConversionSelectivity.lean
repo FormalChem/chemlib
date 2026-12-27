@@ -7,7 +7,7 @@ module
 public import Chemlib.ChemicalEngineering.ConsecutiveReactions
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.StoichTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

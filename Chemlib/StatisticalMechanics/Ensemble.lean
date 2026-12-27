@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Foundations.Premises
@@ -40,7 +40,7 @@ Summability supplies canonical observables at fixed β. Physical free energy use
 - **Regime-independent results**: A common energy shift preserves probabilities and variance.
 -/
 @[expose] public section
-namespace Chemlib.StatisticalMechanics.EnsembleCore
+namespace Chemlib.StatisticalMechanics.Ensemble
 
 noncomputable section
 
@@ -451,9 +451,9 @@ end SummableEnsemble
 
 end
 
-end Chemlib.StatisticalMechanics.EnsembleCore
+end Chemlib.StatisticalMechanics.Ensemble
 
-namespace Chemlib.StatisticalMechanics.EnsembleCore
+namespace Chemlib.StatisticalMechanics.Ensemble
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -473,4 +473,4 @@ open Chemlib.Foundations.Premises
       m.heatCapacity * toUnits u k := by
   rw [particleCapacityQuantity, toUnits_smul]
 
-end Chemlib.StatisticalMechanics.EnsembleCore
+end Chemlib.StatisticalMechanics.Ensemble

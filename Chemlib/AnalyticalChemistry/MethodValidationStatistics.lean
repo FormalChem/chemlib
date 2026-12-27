@@ -8,7 +8,7 @@ module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.SolventExtractionDistribution
 public import Chemlib.AnalyticalChemistry.Chromatography
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import Mathlib.Tactic.FieldSimp

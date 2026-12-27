@@ -1297,10 +1297,10 @@ entries:
       site population yields the vacancy, the competitive occupancy formula, its positivity and site-equilibrium
       equivalence.
     caveats_en: []
-  M6-W2-StoichCore:
-    record_id: SA-M6-W2-StoichCore-v15
+  M6-W2-Stoich:
+    record_id: SA-M6-W2-Stoich-v15
     derivation_depth: L3_first_principles
-    primary_theorem: Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg
+    primary_theorem: Chemlib.Kinetics.Stoich.reversibleMassAction_entropyProduction_nonneg
     reference: Feinberg, Foundations of Chemical Reaction Network Theory (2019); Wegscheider, Uber simultane
       Gleichgewichte (1901).
     rationale: 'Reversible mass-action network core: channel detailed balance implies pair detailed balance,
@@ -1373,7 +1373,7 @@ entries:
   CORE-STATMECH-01:
     record_id: SA-CORE-STATMECH-01-v14
     derivation_depth: L3_first_principles
-    primary_theorem: Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble.tsum_prob_eq_one
+    primary_theorem: Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.tsum_prob_eq_one
     reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3; McQuarrie, Statistical
       Mechanics (1976).
     rationale: 'Unified finite and countable canonical ensembles: partition positivity, normalized Gibbs
@@ -1438,19 +1438,19 @@ entries:
     - Finite discrete spectra with temperature-independent energy levels; canonical, shell, and ideal-gas identities are finite-sum algebraic relations without a thermodynamic limit, and the gas model restricts particle counts to 0..n.
     - The chemical-equilibrium bridge assumes the standard-state convention mu0_i = (S i).freeEnergy with dimensionless positive activities; standard-state partition functions and activity coefficients are not constructed.
     - Microcanonical shell results require a finite nonempty exact energy shell and positive entropy unit k; broadened or continuous densities of states are not covered.
-  M6-W4-MolecularCore:
-    record_id: SA-M6-W4-MolecularCore-v14
+  M6-W4-Molecular:
+    record_id: SA-M6-W4-Molecular-v14
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Structure.MolecularCore.organicBalance
+    primary_theorem: Chemlib.Structure.Molecular.organicBalance
     reference: N. Trinajstic, Chemical Graph Theory (CRC Press, 1992); E. L. Eliel and S. H. Wilen, Stereochemistry
       of Organic Compounds (Wiley, 1994)
     rationale: Unifies labeled molecular graphs, graph unsaturation/degree-of-unsaturation identities,
       formal-charge conservation, and tetrahedral chirality sign invariance.
     caveats_en: []
-  M6-W4-ElectronicStructureCore:
-    record_id: SA-M6-W4-ElectronicStructureCore-v12
+  M6-W4-ElectronicStructure:
+    record_id: SA-M6-W4-ElectronicStructure-v12
     derivation_depth: L2_reduced_derivation
-    primary_theorem: Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block
+    primary_theorem: Chemlib.QuantumChemistry.ElectronicStructure.stationary_iff_zero_block
     reference: A. Szabo and N. S. Ostlund, Modern Quantum Chemistry (Dover, 1996)
     rationale: Connects finite-basis single-determinant stationarity, Slater determinant orbital rotations,
       Gaussian s-type overlaps, and canonical Rayleigh-Schrodinger second-order corrections.
@@ -2116,7 +2116,7 @@ entries:
       with exact FQN preservation.
     caveats_en:
     - 'MatePerm and matesEquivMatchings were promoted private -> public, and matesEquivMatchings additionally gained @[no_expose], which withholds its body from importers; both are consumed only by #check in ChemlibTest/V30NewAPIs.lean.'
-    - 'structure_sachs (trivial instantiation of sachsPolynomial_eq_charPoly, still present at Chemlib/Structure/SachsTheoremCore.lean:429) deleted. Cross-track consequence: Chemlib.Structure.SachsTheorem.structure_bond_coeff, a catalog-verified theorem of the out-of-track entry M5-W26-SachsTheorem, was deleted with it and is gone from both source and catalog.'
+    - 'structure_sachs (trivial instantiation of sachsPolynomial_eq_charPoly, still present at Chemlib/Structure/SachsTheorem/Basic.lean:429) deleted. Cross-track consequence: Chemlib.Structure.SachsTheorem.structure_bond_coeff, a catalog-verified theorem of the out-of-track entry M5-W26-SachsTheorem, was deleted with it and is gone from both source and catalog.'
   CORE-MAT-01:
     record_id: SA-CORE-MAT-01-v9
     derivation_depth: L3_first_principles
@@ -2196,7 +2196,7 @@ entries:
   CORE-THERMO-04:
     record_id: SA-CORE-THERMO-04-v4
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.Thermodynamics.DimensionalThermodynamics.idealGasPressure_pos
+    primary_theorem: Chemlib.Thermodynamics.Units.idealGasPressure_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed thermodynamic state, work, Gibbs, and van t Hoff laws with unit-scaling
       invariance and explicit positivity guards.
@@ -2237,7 +2237,7 @@ entries:
   CORE-BIOCHEM-01:
     record_id: SA-CORE-BIOCHEM-01-v4
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.Biochemistry.DimensionalBiochemistry.protonMotiveForce_pos
+    primary_theorem: Chemlib.Biochemistry.Units.protonMotiveForce_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed proton-motive force, catalysis, osmosis, folding, and turnover laws
       with unit-scaling invariance and explicit positivity guards.
@@ -2245,7 +2245,7 @@ entries:
   CORE-NUCLEAR-01:
     record_id: SA-CORE-NUCLEAR-01-v4
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.activity_pos
+    primary_theorem: Chemlib.NuclearAndRadiochemistry.Units.activity_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed radioactive activity, lifetime, half-life, rest-energy, and attenuation
       laws with unit-scaling invariance and explicit positivity guards.
@@ -2253,7 +2253,7 @@ entries:
   CORE-POLYMER-01:
     record_id: SA-CORE-POLYMER-01-v4
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.PolymerAndSoftMatter.DimensionalPolymer.springConstant_pos
+    primary_theorem: Chemlib.PolymerAndSoftMatter.Units.springConstant_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed entropic spring, osmotic, capillary, Rouse-time, and viscous-stress
       laws with unit-scaling invariance and explicit positivity guards.
@@ -2261,7 +2261,7 @@ entries:
   CORE-SURF-03:
     record_id: SA-CORE-SURF-03-v5
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.SurfaceAndCatalysis.DimensionalCatalysis.turnoverFrequency_pos
+    primary_theorem: Chemlib.SurfaceAndCatalysis.Units.turnoverFrequency_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed turnover frequency, Langmuir exposure, surface energy, BET, and impingement
       laws with unit-scaling invariance and explicit positivity guards.
@@ -2269,7 +2269,7 @@ entries:
   CORE-MAT-03:
     record_id: SA-CORE-MAT-03-v5
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.MaterialsAndSolidState.DimensionalMaterials.dulongPetit_pos
+    primary_theorem: Chemlib.MaterialsAndSolidState.Units.dulongPetit_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed Dulong-Petit, lattice, nucleation, Fermi, and thermal-wavelength laws
       with unit-scaling invariance and explicit positivity guards.
@@ -2277,7 +2277,7 @@ entries:
   CORE-ENV-01:
     record_id: SA-CORE-ENV-01-v4
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.darcyFlux_pos
+    primary_theorem: Chemlib.EnvironmentalAndGeochemistry.Units.darcyFlux_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed Darcy, seepage, retardation, optical-depth, and barometric-scale laws
       with unit-scaling invariance and explicit positivity guards.
@@ -2285,7 +2285,7 @@ entries:
   CORE-ANALYT-01:
     record_id: SA-CORE-ANALYT-01-v4
     derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.AnalyticalChemistry.DimensionalAnalytical.molarAbsorbance_pos
+    primary_theorem: Chemlib.AnalyticalChemistry.Units.molarAbsorbance_pos
     reference: SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).
     rationale: Dimensionally typed absorbance, retention-time, plate-height, coulometric, and indicator-voltage
       laws with unit-scaling invariance and explicit positivity guards.
@@ -2987,17 +2987,6 @@ entries:
       G]`. Linear molecules can have continuous stabilizers. Inversion belongs to the chosen group only
       when explicitly present.
     caveats_en: []
-  CORE-THERMO-06:
-    record_id: SA-CORE-THERMO-06-v5
-    derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState.hasDerivAt_pressure_reading
-    reference: Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).
-    rationale: The isothermal pressure derivative scales by the volume scale over the pressure scale.
-      Use this carrier for molar models only. The numerical interface alone cannot distinguish molar volume
-      and the molar gas constant from total volume and a particle count times Boltzmann's constant. Particle-scale
-      ensembles require separate normalization.
-    caveats_en:
-    - Molar normalization carrier only (distinct from particle-scale ensembles); pressure derivatives are local and require positive temperature and volume above the model's excluded volume.
   CORE-THERMO-07:
     record_id: SA-CORE-THERMO-07-v7
     derivation_depth: L2_reduced_derivation
@@ -3192,8 +3181,8 @@ entries:
     rationale: Premise projections provide signs for chemistry tactics. Coordinate lemmas reduce
       dimensioned expressions to scalar arithmetic.
     caveats_en:
-    - Entry path Chemlib/Meta/ChemTacticsCore.lean is a newly added file (diff status A) split from main's Chemlib/Meta/ChemTactics.lean; the old path lost 133 lines via a refactor, but all 12 prior declarations are preserved in ChemTacticsCore.lean (7 Quantity theorems verbatim; tactic internals generalized/strengthened) and ChemTactics.lean now re-exports the core module, so no prior statement is lost or weakened.
-    - Relative to current main ChemTacticsCore.lean already exists; the branch change is the chemlib_units guard (isUnitEquality/containsReading) plus elab-based chemlib_simp_all retaining scalar solving.
+    - Entry path Chemlib/Meta/Basic.lean is a newly added file (diff status A) split from main's Chemlib/Meta/ChemTactics.lean; the old path lost 133 lines via a refactor, but all 12 prior declarations are preserved in Basic.lean (7 Quantity theorems verbatim; tactic internals generalized/strengthened) and ChemTactics.lean now re-exports the core module, so no prior statement is lost or weakened.
+    - Relative to current main Basic.lean already exists; the branch change is the chemlib_units guard (isUnitEquality/containsReading) plus elab-based chemlib_simp_all retaining scalar solving.
   CORE-QUANT-05:
     record_id: SA-CORE-QUANT-05-v7
     derivation_depth: L0_mathematical_foundation
@@ -3632,7 +3621,7 @@ entries:
   CORE-SURF-07:
     record_id: SA-CORE-SURF-07-v5
     derivation_depth: L2_reduced_derivation
-    primary_theorem: Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity.peakTemperature_unique
+    primary_theorem: Chemlib.SurfaceAndCatalysis.ThermalDesorption.peakTemperature_unique
     reference: P. A. Redhead, Thermal desorption of gases, Vacuum 12 (1962), 203-211.
     rationale: Positive physical inputs determine a unique positive peak temperature.
     caveats_en: []

@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Thermodynamics.Units
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -448,7 +448,7 @@ end Chemlib.Thermodynamics.ClausiusInequality
 
 namespace Chemlib.Thermodynamics.ClausiusInequality
 
-open Chemlib.Foundations Units ThermodynamicPhase
+open Chemlib.Foundations Chemlib.Foundations.Units ThermodynamicPhase
 
 /-- Reversible heat equal to the enthalpy–Gibbs gap transfers the molar entropy. -/
 theorem phase_reduced_heat {P S : Type*} [Fintype S] [ChemicalMixture P S]
@@ -463,7 +463,7 @@ theorem extensive_heat {P S : Type*} [Fintype S] [ChemicalMixture P S]
     [ThermodynamicPhase P S] (p : P) (n : Quantity (base .amount)) :
     n.value * (molarEnthalpy p - molarGibbs p) =
       (temperature p).T * (n.value * molarEntropy p) := by
-  rw [mul_sub, ← DimensionalThermodynamics.phase_gibbs p n]
+  rw [mul_sub, ← Chemlib.Thermodynamics.Units.phase_gibbs p n]
   exact sub_sub_cancel _ _
 
 open Chemlib.Meta.MaxwellTactics

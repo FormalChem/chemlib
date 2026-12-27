@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Foundations.Premises
 public import Mathlib.Analysis.SpecialFunctions.Exp

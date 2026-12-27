@@ -9,7 +9,7 @@ public import Chemlib.Foundations.StoichiometricSystemClass
 
 public import Chemlib.Foundations.ChemicalSystemClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 
 public import Chemlib.Structure.ChemicalGraph
 public import Chemlib.Structure.MolecularGraph
@@ -38,7 +38,7 @@ public import Chemlib.Structure.TetrahedralChirality
 
 @[expose] public section
 
-namespace Chemlib.Structure.MolecularCore
+namespace Chemlib.Structure.Molecular
 
 open ChemicalGraph MolecularGraph TetrahedralChirality Foundations Kinetics
 
@@ -106,7 +106,7 @@ end Skeleton
 theorem chargeConservation {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
     [DecidableEq S] [DecidableEq C] [DecidableEq R] {W : S → Type*} [∀ s, Fintype (W s)]
     (A : ∀ s, MolecularRecord E (W s)) (N : ReactionNetwork S C R) {x c : S → ℝ}
-    (h : ∀ r, ∑ s, totalFormalCharge (A s).mol * StoichCore.intStoich N s r = 0)
+    (h : ∀ r, ∑ s, totalFormalCharge (A s).mol * Stoich.intStoich N s r = 0)
     (hx : x - c ∈ N.stoichSubspace) :
     dotProduct (fun s => (totalFormalCharge (A s).mol : ℝ)) x =
       dotProduct (fun s => (totalFormalCharge (A s).mol : ℝ)) c :=
@@ -214,4 +214,4 @@ def speciesMassChange {A S R : Type*} [Fintype R] [StoichiometricSystem A S R]
 
 end
 
-end Chemlib.Structure.MolecularCore
+end Chemlib.Structure.Molecular

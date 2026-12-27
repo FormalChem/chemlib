@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Mathlib.Analysis.Calculus.Deriv.Basic

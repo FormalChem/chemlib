@@ -5,8 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Composition.SignalFlowGraphsCore
+public import Chemlib.Meta.Basic
+public import Chemlib.Composition.SignalFlowGraphs.Basic
 
 /-!
 # Signal flow graphs and the categories-in-control framework

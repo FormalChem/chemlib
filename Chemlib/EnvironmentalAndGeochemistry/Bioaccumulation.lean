@@ -9,7 +9,7 @@ public import Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct
 public import Chemlib.EnvironmentalAndGeochemistry.SurfaceComplexation
 public import Chemlib.EnvironmentalAndGeochemistry.IsotopeMixing
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
 
 /-!

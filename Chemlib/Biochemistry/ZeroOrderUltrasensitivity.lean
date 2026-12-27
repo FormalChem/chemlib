@@ -7,10 +7,10 @@ module
 
 public import Chemlib.Biochemistry.AllostericMWCModel
 public import Chemlib.Biochemistry.NucleicAcidMelting
-public import Chemlib.Biochemistry.DimensionalBiochemistry
+public import Chemlib.Biochemistry.Units
 public import Chemlib.Biochemistry.EnzymeTemperatureOptimum
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
@@ -637,10 +637,10 @@ theorem capacity_response {M : Type*} [LinearTransportLaw M] (m : M) (a b w : â„
 /-- First-order inactivation for one turnover period reduces the active fraction
 by the exponential of the negative inactivation-to-turnover rate ratio. -/
 theorem survival_one_turnover (d k : Quantity Frequency) (hk : 0 < k.value) :
-    EnzymeTemperatureOptimum.survival d.value (DimensionalBiochemistry.turnoverTime k).value =
+    EnzymeTemperatureOptimum.survival d.value (Chemlib.Biochemistry.Units.turnoverTime k).value =
       Real.exp (-(d.value / k.value)) := by
   rw [EnzymeTemperatureOptimum.survival_exposure, EnzymeTemperatureOptimum.exposure_value,
-    DimensionalBiochemistry.turnoverTime_si k hk, one_div, inv_mul_eq_div]
+    Chemlib.Biochemistry.Units.turnoverTime_si k hk, one_div, inv_mul_eq_div]
 
 /-- A duplex-limited forward enzyme scales the linear reporter by the duplex fraction. -/
 theorem duplex_reporter {M : Type*} [LinearTransportLaw M] (m : M) (a b w q : â„)

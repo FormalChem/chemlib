@@ -1,8 +1,8 @@
 module
 
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.EquationOfStateClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.VanDerWaals
@@ -118,7 +118,7 @@ noncomputable section
 namespace Chemlib.Thermodynamics.VanDerWaalsCounterexample
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
-open EquationOfStateClass EquationOfStateQuantity
+open EquationOfStateClass EquationOfStateClass
 
 /-- Unit compressibility in a van der Waals fluid means exact cancellation of pressure terms. -/
 theorem compensation_iff {m : VanDerWaalsEOS} (s : MolarState m) :

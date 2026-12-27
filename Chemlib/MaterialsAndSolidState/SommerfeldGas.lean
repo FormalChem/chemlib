@@ -7,7 +7,7 @@ module
 public import Chemlib.Thermodynamics.FluidPhases
 
 public import Chemlib.Thermodynamics.EquationOfStateInterface
-public import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
+public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic
 
 /-!
 # Low-temperature expansion of the three-dimensional Sommerfeld gas

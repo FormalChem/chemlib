@@ -1,6 +1,6 @@
 module
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 /-!
 # Kinetic proofreading with competing first-order exits
 

@@ -7,7 +7,7 @@ module
 
 public import Chemlib.StatisticalMechanics.TwoLevelSystem
 public import Chemlib.StatisticalMechanics.EnsembleEquivalence
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.Subadditive
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic

@@ -5,12 +5,12 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
-public import Chemlib.StatisticalMechanics.EnsembleCore
+public import Chemlib.StatisticalMechanics.Ensemble
 public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
@@ -39,7 +39,7 @@ public import Chemlib.Thermodynamics.ChemicalEquilibrium
 
 namespace Chemlib.StatisticalMechanics.EnsembleBridge
 
-open EnsembleCore EnsembleCore.SummableEnsemble
+open Ensemble Ensemble.SummableEnsemble
 open Chemlib.Thermodynamics ChemicalEquilibrium
 
 section Canonical

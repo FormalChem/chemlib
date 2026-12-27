@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Thermodynamics.CaratheodoryIntegrability
 public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Finsupp.Order

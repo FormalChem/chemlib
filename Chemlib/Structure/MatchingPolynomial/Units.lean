@@ -3,7 +3,7 @@ module
 public import Chemlib.Structure.SachsTheorem
 public import Chemlib.Structure.AdjacencySpectrum
 public import Chemlib.Structure.StructureClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.MatchingPolynomial
 
 /-!

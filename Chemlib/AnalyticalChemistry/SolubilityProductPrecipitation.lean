@@ -7,7 +7,7 @@ module
 
 public import Chemlib.AnalyticalChemistry.QualityControlCharts
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic

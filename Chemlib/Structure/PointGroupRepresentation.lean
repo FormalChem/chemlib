@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.PointGroupOperations
 public import Chemlib.ComputationalChemistry.Equivariance
 public import Mathlib.RepresentationTheory.Basic

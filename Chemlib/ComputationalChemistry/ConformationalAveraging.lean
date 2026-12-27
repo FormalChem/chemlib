@@ -8,7 +8,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
 public import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
 public import Chemlib.ComputationalChemistry.MetropolisMonteCarlo
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises

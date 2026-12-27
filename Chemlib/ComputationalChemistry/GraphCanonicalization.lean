@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Structure.StructureClass
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Logic.Encodable.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic

@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Thermodynamics.DimensionalThermodynamics
+public import Chemlib.Thermodynamics.Units
 public import Chemlib.Kinetics.DimensionalKinetics
 public import Chemlib.Electrochemistry.DimensionalElectrochemistry
 public import Chemlib.Kinetics.ActivatedRateClass
@@ -168,7 +168,7 @@ Only occupied sites in the vibrational ground state contribute to either channel
 
 namespace ParallelChannels
 
-open Chemlib.Thermodynamics.DimensionalThermodynamics Chemlib.Kinetics.DimensionalKinetics
+open Chemlib.Thermodynamics.Units Chemlib.Kinetics.DimensionalKinetics
 open Chemlib.Electrochemistry.DimensionalElectrochemistry
 open ActivatedRateLaw
 

@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.ComputationalChemistry.NudgedElasticBand
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.StatisticalMechanics.CanonicalInterface
 public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 public import Mathlib.LinearAlgebra.Matrix.Stochastic

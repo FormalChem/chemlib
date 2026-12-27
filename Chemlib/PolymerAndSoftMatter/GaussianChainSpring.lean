@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.PolymerAndSoftMatter.RadiusOfGyration
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises

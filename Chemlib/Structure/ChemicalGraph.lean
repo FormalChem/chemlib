@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.MolecularGraph
 public import Chemlib.Structure.DegreeSequences
 public import Chemlib.Foundations.Stoichiometry
@@ -231,19 +231,19 @@ variable [Fintype S] [Fintype C] [Fintype R] [DecidableEq S] [DecidableEq C] [De
 /-- The reaction vectors span the real range of the integer stoichiometric matrix. -/
 theorem stoichSubspace_eq_castReal_intStoich :
     N.stoichSubspace = Stoichiometry.stoichSubspace
-      (Stoichiometry.castReal (StoichCore.intStoich N)) := by
+      (Stoichiometry.castReal (Stoich.intStoich N)) := by
   rw [Stoichiometry.stoichSubspace_eq_span_cols, ReactionNetwork.stoichSubspace]
-  have heq : (Stoichiometry.castReal (StoichCore.intStoich N)).col = N.rxnVec :=
-    funext fun r => funext fun s => StoichCore.rxnVec_eq_intStoich N s r
+  have heq : (Stoichiometry.castReal (Stoich.intStoich N)).col = N.rxnVec :=
+    funext fun r => funext fun s => Stoich.rxnVec_eq_intStoich N s r
   rw [heq]
 
 /-- Element balance compares the product and reactant counts for each reaction. -/
 theorem elementBalanced_of_species_iff [DecidableEq E] :
-    Stoichiometry.ElementBalanced (elementMatrixOfSpecies mol) (StoichCore.intStoich N) ↔
+    Stoichiometry.ElementBalanced (elementMatrixOfSpecies mol) (Stoich.intStoich N) ↔
       ∀ e r, ∑ s, (composition (mol s) e : ℤ) * (N.complexVec (N.target r) s : ℤ) =
         ∑ s, (composition (mol s) e : ℤ) * (N.complexVec (N.source r) s : ℤ) := by
   simp only [Stoichiometry.ElementBalanced, elementMatrixOfSpecies, Matrix.of_apply,
-    StoichCore.intStoich, mul_sub, sum_sub_distrib, sub_eq_zero]
+    Stoich.intStoich, mul_sub, sum_sub_distrib, sub_eq_zero]
 
 /-- Balanced reactions preserve element totals on a stoichiometric compatibility class. -/
 theorem element_conservation_on_stoichCore [DecidableEq E] {x c : S → ℝ}
@@ -258,7 +258,7 @@ theorem element_conservation_on_stoichCore [DecidableEq E] {x c : S → ℝ}
 
 /-- Charge balance in every reaction preserves total charge throughout the class. -/
 theorem charge_conservation_on_compatClass {x c : S → ℝ}
-    (h : ∀ r, ∑ s, chargeVectorOfSpecies mol s * StoichCore.intStoich N s r = 0)
+    (h : ∀ r, ∑ s, chargeVectorOfSpecies mol s * Stoich.intStoich N s r = 0)
     (hx : x - c ∈ N.stoichSubspace) :
     dotProduct (fun s => (chargeVectorOfSpecies mol s : ℝ)) x =
       dotProduct (fun s => (chargeVectorOfSpecies mol s : ℝ)) c := by
@@ -266,7 +266,7 @@ theorem charge_conservation_on_compatClass {x c : S → ℝ}
   apply Stoichiometry.conservation_on_compatClass hx
   rw [Stoichiometry.mem_conservationSubspace_iff]
   intro r
-  change ∑ s, (chargeVectorOfSpecies mol s : ℝ) * (StoichCore.intStoich N s r : ℝ) = 0
+  change ∑ s, (chargeVectorOfSpecies mol s : ℝ) * (Stoich.intStoich N s r : ℝ) = 0
   exact_mod_cast h r
 
 end

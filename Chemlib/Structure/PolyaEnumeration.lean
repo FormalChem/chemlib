@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Structure.BurnsideOrbits
 public import Chemlib.Structure.StructureClass
 public import Mathlib.Algebra.Algebra.Defs

@@ -20,7 +20,7 @@ public import Chemlib.Thermodynamics.VanDerWaalsCounterexample
 
 namespace Chemlib.Thermodynamics.ThermodynamicFoundationsSynthesis
 
-open Chemlib.Foundations Premises Units UnitSystems QuantityBridge
+open Chemlib.Foundations Premises Chemlib.Foundations.Units UnitSystems QuantityBridge
 
 open ThermodynamicPhase
 open NonidealOpenThermodynamics ActivityCoefficients

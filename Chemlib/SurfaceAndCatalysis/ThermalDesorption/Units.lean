@@ -12,7 +12,7 @@ public import Chemlib.Kinetics.ActivatedRateClass
 
 @[expose] public section
 
-namespace Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+namespace Chemlib.SurfaceAndCatalysis.ThermalDesorption
 
 open Chemlib.SurfaceAndCatalysis.ThermalDesorption
 
@@ -133,4 +133,4 @@ theorem polanyiWigner_pos (ν : Quantity Frequency) (E : Quantity MolarEnergy)
   rw [polanyiWigner_rate ν E R T θ hν]
   exact mul_pos (rate_pos _ (mul_pos hR hT)) hθ
 
-end Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
+end Chemlib.SurfaceAndCatalysis.ThermalDesorption

@@ -16,7 +16,7 @@ public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 @[expose] public section
 
 namespace Examples.Canonical
-open Chemlib.StatisticalMechanics EnsembleCore.SummableEnsemble
+open Chemlib.StatisticalMechanics Ensemble.SummableEnsemble
 open Chemlib.Foundations.Units
 open Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 

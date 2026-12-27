@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
+public import Chemlib.Meta.Basic
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.Network
 public import Mathlib.Data.Matrix.Mul
