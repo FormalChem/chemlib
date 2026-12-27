@@ -13672,3 +13672,129 @@ retired_entries:
       target_entry: CORE-THERMO-03
       target_fqn: Chemlib.Thermodynamics.EquationOfStateClass.MolarState.hasDerivAt_pressure_reading
   removed_declarations: []
+- id: M6-W2-StoichCore
+  retired_into: M6-W2-Stoich
+  path: Chemlib/Kinetics/StoichCore.lean
+  declaration_map:
+    Chemlib.Kinetics.StoichCore.bv_passive:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.bv_passive
+    Chemlib.Kinetics.StoichCore.channelIncrement_value:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.channelIncrement_value
+    Chemlib.Kinetics.StoichCore.isComplexBalanced_of_detailedBalanced:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.isComplexBalanced_of_detailedBalanced
+    Chemlib.Kinetics.StoichCore.isDetailedBalanced_of_channelDetailedBalanced:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.isDetailedBalanced_of_channelDetailedBalanced
+    Chemlib.Kinetics.StoichCore.isPosEquilibrium_of_channelDetailedBalanced:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.isPosEquilibrium_of_channelDetailedBalanced
+    Chemlib.Kinetics.StoichCore.relative_flux_eq:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.relative_flux_eq
+    Chemlib.Kinetics.StoichCore.reversibleMassAction_conserved:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.reversibleMassAction_conserved
+    Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_eq_zero_iff:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.reversibleMassAction_entropyProduction_eq_zero_iff
+    Chemlib.Kinetics.StoichCore.reversibleMassAction_entropyProduction_nonneg:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.reversibleMassAction_entropyProduction_nonneg
+    Chemlib.Kinetics.StoichCore.reversibleMassAction_flux_ratio:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.reversibleMassAction_flux_ratio
+    Chemlib.Kinetics.StoichCore.reversibleMassAction_vectorField_apply:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.reversibleMassAction_vectorField_apply
+    Chemlib.Kinetics.StoichCore.reversibleMassAction_wegscheider_zpow:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.reversibleMassAction_wegscheider_zpow
+    Chemlib.Kinetics.StoichCore.stoichCore_witness:
+      target_entry: M6-W2-Stoich
+      target_fqn: Chemlib.Kinetics.Stoich.stoichCore_witness
+  removed_declarations: []
+- id: M6-W4-ElectronicStructureCore
+  retired_into: M6-W4-ElectronicStructure
+  path: Chemlib/QuantumChemistry/ElectronicStructureCore.lean
+  declaration_map:
+    Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem.eigenpair:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.FiniteBasisSystem.eigenpair
+    Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem.orbital_eigenvalue:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.FiniteBasisSystem.orbital_eigenvalue
+    Chemlib.QuantumChemistry.ElectronicStructureCore.canonical_corrections:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.canonical_corrections
+    Chemlib.QuantumChemistry.ElectronicStructureCore.gaussian_entries:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.gaussian_entries
+    Chemlib.QuantumChemistry.ElectronicStructureCore.occupied_rotation:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.occupied_rotation
+    Chemlib.QuantumChemistry.ElectronicStructureCore.optimized_le_reference:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.optimized_le_reference
+    Chemlib.QuantumChemistry.ElectronicStructureCore.reducedReference_lower:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.reducedReference_lower
+    Chemlib.QuantumChemistry.ElectronicStructureCore.reference_coordinates:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.reference_coordinates
+    Chemlib.QuantumChemistry.ElectronicStructureCore.rotationReference:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.rotationReference
+    Chemlib.QuantumChemistry.ElectronicStructureCore.rotation_response:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.rotation_response
+    Chemlib.QuantumChemistry.ElectronicStructureCore.stationaryResponse:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.stationaryResponse
+    Chemlib.QuantumChemistry.ElectronicStructureCore.stationary_iff_zero_block:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.stationary_iff_zero_block
+    Chemlib.QuantumChemistry.ElectronicStructureCore.twoOrbital:
+      target_entry: M6-W4-ElectronicStructure
+      target_fqn: Chemlib.QuantumChemistry.ElectronicStructure.twoOrbital
+  removed_declarations: []
+- id: M6-W4-MolecularCore
+  retired_into: M6-W4-Molecular
+  path: Chemlib/Structure/MolecularCore.lean
+  declaration_map:
+    Chemlib.Structure.MolecularCore.bromochlorofluoromethane:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.bromochlorofluoromethane
+    Chemlib.Structure.MolecularCore.carbonHydrogens:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.carbonHydrogens
+    Chemlib.Structure.MolecularCore.chargeConservation:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.chargeConservation
+    Chemlib.Structure.MolecularCore.duplicateLigands:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.duplicateLigands
+    Chemlib.Structure.MolecularCore.evenRelabel:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.evenRelabel
+    Chemlib.Structure.MolecularCore.methane:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.methane
+    Chemlib.Structure.MolecularCore.oddRelabel:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.oddRelabel
+    Chemlib.Structure.MolecularCore.organicBalance:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.organicBalance
+    Chemlib.Structure.MolecularCore.speciesMass_toUnits:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.speciesMass_toUnits
+    Chemlib.Structure.MolecularCore.speciesMass_value:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.speciesMass_value
+    Chemlib.Structure.MolecularCore.unsaturation:
+      target_entry: M6-W4-Molecular
+      target_fqn: Chemlib.Structure.Molecular.unsaturation
+  removed_declarations: []

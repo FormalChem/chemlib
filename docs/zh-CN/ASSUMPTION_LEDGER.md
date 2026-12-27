@@ -204,7 +204,7 @@
 | [`Chemlib.SpectroscopyAndPhotochemistry.StarkEffect.Sector`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L48) | `gap`, `diagonal`, `coupling`, `block` | — | 0 | [`groundRotor_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean#L338) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsEuclideanInvariantEquilibrium`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L502) | `hasGrad`, `equilibrium`, `hasHessian`, `trans_invariant`, `rot_invariant` | — | 0 | [`isEuclideanInvariantEquilibrium_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L723) |
 | [`Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.IsolatedMoleculeAssumptions`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L333) | `rigid_zero` | `VibrationalModeSystem N` | 0 | [`diatomic_vibrational_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L432) |
-| [`Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.VibrationalModeSystem`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L323) | `position`, `mass`, `mass_pos`, `force`, `force_psd` | — | 0 | [`vibrationalModeSystem_nonempty`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L793) |
+| [`Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.VibrationalModeSystem`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L323) | `position`, `mass`, `mass_pos`, `force`, `force_psd` | — | 0 | [`diatomic_vibrational_witness`](../../Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean#L432) |
 
 ### `StatisticalMechanics`
 

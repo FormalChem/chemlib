@@ -96,7 +96,7 @@ import Chemlib.Foundations.Units
 | `StoichiometricSystem` | `Chemlib.Foundations.StoichiometricSystemClass`（载体位于 `Chemlib.Bridges.StoichiometricSystemInterface`） | `ν : M → Matrix S R ℤ` 每条反应的带符号物种变化、`change : M → (R → ℝ) → S → ℝ`，以及 `balance : change m v = (castReal (ν m)).mulVec v` | `KineticStoich`、`PetriStoich`、`OpenNetworkStoich`、`InternalOpenStoich`、`ReactorStoich` |
 | `LinearTransportLaw` | `Chemlib.Foundations.LinearTransportClass`（载体位于 `Chemlib.Bridges.LinearTransportInterface`） | 电导 `L : M → ℝ` 与通量 `J : M → ℝ → ℝ`，满足 `0 ≤ L m` 与 `J m x = L m * x`；配套的 `LinearFluxLaw`（普通结构体）以 `response : M → E →L[ℝ] E →L[ℝ] ℝ` 配对检验力与驱动力 | `FickSlab`、`DarcyColumn`、`ViscousPipe`、`DiffusionFilm`、`ElectrolyteMigration`、`OnsagerLinearFlux` |
 | `ReversibleInterface` | `Chemlib.Kinetics.ReversibleClass`（载体位于 `Chemlib.Kinetics.ReversibleInterface`） | `domain`、正分支 `fwd` 与 `rev`、无量纲 `affinity`，满足 `fwd / rev = exp affinity` | `ButlerVolmer`、`CurrentPair`、`MarcusPair`、`Donnan`、`Haldane`、`CycleEdge` |
-| `ChemicalMixture` | `Chemlib.Foundations.ChemicalSystemClass`（载体位于 `ChemicalSystemInstances`、`FluidPhases`、`SolutionMixtures` 及其他领域模块） | `moles`、`chemPot`、`stdChemPot`、`activity` 与 `thermalState`，满足物质的量非负、总物质的量正与活度正 | `ActivityMixtureState`、`IdealMixtureState`、`StablePhase`、`MargulesBinaryMixture`、`OpenReservoirMixture`、`FugacityActivityMixture`、`IdealGasMixState`、`RedoxNernstMixture`、`DebyeHuckelElectrolyteMixture`、`HenryDiluteSolutionMixture`、`RaoultVLEMixture`、`AcidBaseBufferMixture`、`FloryHugginsPolymerMixture`、`OsmoticDiluteMixture`、`IdealGasPhaseState`、`NobleAbelPhaseState`、`VanDerWaalsStablePhase`、`SecondVirialStablePhase`、`RedlichKwongStablePhase`、`BerthelotStablePhase`、`IdealVaporPhaseState`、`CanonicalIdealGasPhase`、`GrandCanonicalIdealGasPhase`、`FloryHugginsSolutionPhase`、`OsmoticVirialSolutionPhase`、`SommerfeldColdFermiPhase` |
+| `ChemicalMixture` | `Chemlib.Foundations.ChemicalSystemClass`（载体位于 `ChemicalSystemModels`、`FluidPhases`、`SolutionMixtures` 及其他领域模块） | `moles`、`chemPot`、`stdChemPot`、`activity` 与 `thermalState`，满足物质的量非负、总物质的量正与活度正 | `ActivityMixtureState`、`IdealMixtureState`、`StablePhase`、`MargulesBinaryMixture`、`OpenReservoirMixture`、`FugacityActivityMixture`、`IdealGasMixState`、`RedoxNernstMixture`、`DebyeHuckelElectrolyteMixture`、`HenryDiluteSolutionMixture`、`RaoultVLEMixture`、`AcidBaseBufferMixture`、`FloryHugginsPolymerMixture`、`OsmoticDiluteMixture`、`IdealGasPhaseState`、`NobleAbelPhaseState`、`VanDerWaalsStablePhase`、`SecondVirialStablePhase`、`RedlichKwongStablePhase`、`BerthelotStablePhase`、`IdealVaporPhaseState`、`CanonicalIdealGasPhase`、`GrandCanonicalIdealGasPhase`、`FloryHugginsSolutionPhase`、`OsmoticVirialSolutionPhase`、`SommerfeldColdFermiPhase` |
 | `ThermodynamicPhase` | `Chemlib.Thermodynamics.PhaseClass`（载体位于 `FluidPhases` 及其他领域模块） | 摩尔量 `temperature`、`pressure`、`molarVolume`、`molarInternalEnergy`、`molarEntropy`、`molarHelmholtz`、`molarEnthalpy`、`molarGibbs`、`isothermalCompressibility`、`heatCapacityP`、`heatCapacityV`，满足 Legendre 恒等式与 `Cp ≥ Cv` | `StablePhase`、`IdealGasPhaseState`、`NobleAbelPhaseState`、`VanDerWaalsStablePhase`、`SecondVirialStablePhase`、`RedlichKwongStablePhase`、`BerthelotStablePhase`、`IdealVaporPhaseState`、`CanonicalIdealGasPhase`、`GrandCanonicalIdealGasPhase`、`FloryHugginsSolutionPhase`、`OsmoticVirialSolutionPhase`、`SommerfeldColdFermiPhase` |
 | `ReactionNetworkSystem` | `Chemlib.Kinetics.ReactionNetworkClass`（载体位于 `ReactionNetworkClass` 的消费模块） | 带 `Fintype`/`DecidableEq` 实例的有限复合物与反应标签类型、具体 `ReactionNetwork` 与正 `rateConst` | `ratedSystem`、`exchangeSystem`、`FirstOrderDecayNetwork`、`ParallelBranchingNetwork`、`LindemannMechanismNetwork`、`AutocatalyticNetwork`、`PairedReversibleNetwork`、`ConsecutiveSeriesNetwork`、`BrusselatorNetwork`、`LotkaVolterraNetwork`、`LangmuirHinshelwoodNetwork`、`EleyRidealNetwork` |
 | `QuantumHamiltonianSystem` | `Chemlib.QuantumChemistry.Operators.HamiltonianClass`（载体位于 `HamiltonianModels`、`SelfAdjoint` 及其他领域模块） | `op : Q → DenselyDefinedSymmetricOp H`、`energyLowerBound` 与二次型 `lowerBound` | `SemiboundedObservable`、`MatrixSystem`、`Hydrogen.Atom`、`HarmonicOscillatorHamiltonian`、`PauliZeemanHamiltonian`、`FockOperatorSystem`、`ProjectedTrialHamiltonian`、`DegeneratePerturbedHamiltonian`、`PerturbedHamiltonian`、`RigidRotorHamiltonian`、`TwoLevelRabiHamiltonian`、`SymmetryBlockHamiltonian` |
@@ -218,8 +218,8 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 
 ### 架构模块（`v0.23.0`）
 
-`v0.23.0` 架构补全新增 22 个模块：四个纯类型类接口、六个拆分的 `*Core` 模块，以及十二个领域
-`Quantity` 量纲化模块。纯接口与具体载体解耦，已在 65 个模块中采用并覆盖 140 条通用定理。
+`v0.23.0` 架构补全新增 22 个模块：四个纯类型类接口、六个拆分的核心模块（现位于 `<Module>/Basic`），以及十二个领域
+量纲化模块（其中八个在 `v0.33.0` 中迁移至 `<Domain>/Units`）。纯接口与具体载体解耦，已在 65 个模块中采用并覆盖 140 条通用定理。
 
 | 纯接口 | 范围 |
 | --- | --- |
@@ -230,31 +230,31 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 
 | 拆分核心模块 | 范围 |
 | --- | --- |
-| `Chemlib.Structure.SachsTheoremCore` | Sachs 系数定理与分子图中的匹配 |
-| `Chemlib.MaterialsAndSolidState.SommerfeldGasCore` | 三维 Sommerfeld 费米气体 |
-| `Chemlib.Composition.SignalFlowGraphsCore` | 信号流图的线性关系与实现 |
-| `Chemlib.MaterialsAndSolidState.DulongPetitCore` | 经典能量均分与量子谐振模式 |
-| `Chemlib.Thermodynamics.ChemicalEquilibriumCore` | 质量作用定律与 van 't Hoff 方程 |
-| `Chemlib.Composition.SymmetricMonoidalNetworksCore` | 开放反应网络的对称幺半范畴 |
+| `Chemlib.Structure.SachsTheorem.Basic` | Sachs 系数定理与分子图中的匹配 |
+| `Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic` | 三维 Sommerfeld 费米气体 |
+| `Chemlib.Composition.SignalFlowGraphs.Basic` | 信号流图的线性关系与实现 |
+| `Chemlib.MaterialsAndSolidState.DulongPetit.Basic` | 经典能量均分与量子谐振模式 |
+| `Chemlib.Thermodynamics.ChemicalEquilibrium.Basic` | 质量作用定律与 van 't Hoff 方程 |
+| `Chemlib.Composition.SymmetricMonoidalNetworks.Basic` | 开放反应网络的对称幺半范畴 |
 
 | 领域量纲化模块 | 范围 |
 | --- | --- |
-| `Chemlib.Thermodynamics.DimensionalThermodynamics` | 理想气体压强、等温功、Gibbs 能、Mayer 关系、van 't Hoff 比 |
+| `Chemlib.Thermodynamics.Units` | 理想气体压强、等温功、Gibbs 能、Mayer 关系、van 't Hoff 比 |
 | `Chemlib.Kinetics.DimensionalKinetics` | 一级半衰期、二级速率、Eyring 前因子、热运动速率、Arrhenius 比 |
 | `Chemlib.Electrochemistry.DimensionalElectrochemistry` | 热电压、Nernst 斜率、欧姆压降、电功率、双电层电荷 |
 | `Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy` | 光子能量、光谱频率、转动能、零点能、热光子比 |
 | `Chemlib.ChemicalEngineering.DimensionalTransport` | Fick 通量、Péclet 数、Poiseuille 标度、停留时间、Sherwood 数 |
-| `Chemlib.Biochemistry.DimensionalBiochemistry` | 质子动力势、催化效率、渗透压、折叠能、周转时间 |
-| `Chemlib.NuclearAndRadiochemistry.DimensionalNuclear` | 放射性活度、平均寿命、半衰期、静止能量、光学厚度 |
-| `Chemlib.PolymerAndSoftMatter.DimensionalPolymer` | 弹簧常数、渗透压、毛细压强、Rouse 时间、黏性应力 |
-| `Chemlib.SurfaceAndCatalysis.DimensionalCatalysis` | 周转频率、Langmuir 暴露量、表面能、BET 容量、碰撞通量 |
-| `Chemlib.MaterialsAndSolidState.DimensionalMaterials` | Dulong–Petit、晶格能、临界半径、Fermi 能、热波长 |
-| `Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental` | Darcy 通量、渗流速度、阻滞到达时间、光学厚度、气压标高 |
-| `Chemlib.AnalyticalChemistry.DimensionalAnalytical` | 摩尔吸光度、保留时间、塔板高度、库仑电荷、指示剂热电压 |
+| `Chemlib.Biochemistry.Units` | 质子动力势、催化效率、渗透压、折叠能、周转时间 |
+| `Chemlib.NuclearAndRadiochemistry.Units` | 放射性活度、平均寿命、半衰期、静止能量、光学厚度 |
+| `Chemlib.PolymerAndSoftMatter.Units` | 弹簧常数、渗透压、毛细压强、Rouse 时间、黏性应力 |
+| `Chemlib.SurfaceAndCatalysis.Units` | 周转频率、Langmuir 暴露量、表面能、BET 容量、碰撞通量 |
+| `Chemlib.MaterialsAndSolidState.Units` | Dulong–Petit、晶格能、临界半径、Fermi 能、热波长 |
+| `Chemlib.EnvironmentalAndGeochemistry.Units` | Darcy 通量、渗流速度、阻滞到达时间、光学厚度、气压标高 |
+| `Chemlib.AnalyticalChemistry.Units` | 摩尔吸光度、保留时间、塔板高度、库仑电荷、指示剂热电压 |
 
-每个领域量纲化模块为其五条 `Quantity` 类型化定律提供 `_pos`、`_toUnits` 与 `_si` 引理，
-并配合 `UnitScale` 换算与显式正性守卫。`CORE-FOUND-02`（`Chemlib.Bridges.DimensionalLaws`）
-在 `v0.32.0` 中为 `verified_with_caveats`。
+每个领域 `Units` 或量纲化模块为其五条 `Quantity` 类型化定律提供 `_pos`、`_toUnits` 与 `_si`
+引理，并配合 `UnitScale` 换算与显式正性守卫。`CORE-FOUND-02`（`Chemlib.Bridges.DimensionalLaws`）
+在 `v0.33.0` 中为 `verified_with_caveats`。
 
 ### 数学基础模块（`v0.27.0`）
 
@@ -276,7 +276,7 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 | 模块 | 范围 |
 | --- | --- |
 | `Chemlib.Foundations.ChemicalSystemClass` | `ChemicalMixture` 类型类：物质的量、化学势与标准化学势、正活度与共享 `ThermalState`；Gibbs–Duhem 关系由显式微分恒等式推出 |
-| `Chemlib.Foundations.ChemicalSystemInstances` | `ActivityMixtureState` 与 `IdealMixtureState` 载体及混合物、活度定律 |
+| `Chemlib.Foundations.ChemicalSystemModels` | `ActivityMixtureState` 与 `IdealMixtureState` 载体及混合物、活度定律 |
 | `Chemlib.Thermodynamics.PhaseClass` | 扩展 `ChemicalMixture` 的 `ThermodynamicPhase` 类型类：摩尔体积、能量、熵、Helmholtz/焓/Gibbs 势、压缩率与 `Cp ≥ Cv` |
 | `Chemlib.Thermodynamics.FluidPhases` | `StablePhase` 载体、潜热与共存定律 |
 | `Chemlib.Kinetics.ReactionNetworkClass` | `ReactionNetworkSystem` 类型类：有限复合物与反应标签类型、具体 `ReactionNetwork` 与正速率常数 |
@@ -306,16 +306,16 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 `SoftMatterTransportSynthesis`、`QuantumSpectroscopySynthesis`、
 `PhaseAndEnsembleSynthesis`、`CatalyticInterfaceSynthesis` 与
 `ThermodynamicFoundationsSynthesis`（原 `ElectrochemicalSystemsSynthesis` 转发模块已在
-`v0.32.0` 中移除）。六个伴生 `*Quantity.lean` 卫星模块
-（`ClebschGordanQuantity`、`AdditionTheoremQuantity`、`MeanFieldMagnetizationQuantity`、
-`AutocatalysisQuantity`、`ThermalDesorptionQuantity`、`MatchingPolynomialQuantity`）
-使对应模块保持在 800 行限制以内；`Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity`
-为 Sommerfeld 气体补充量纲化定律。
+`v0.32.0` 中移除）。六个伴生 `Units.lean` 卫星模块
+（`ClebschGordan/Units`、`AdditionTheorem/Units`、`MeanFieldMagnetization/Units`、
+`Autocatalysis/Units`、`ThermalDesorption/Units`、`MatchingPolynomial/Units`；原为
+`*Quantity.lean` 卫星模块）使对应模块保持在 800 行限制以内；
+`Chemlib.MaterialsAndSolidState.SommerfeldGas.Units` 为 Sommerfeld 气体补充量纲化定律。
 
 ### 核心对象实例与理论化学模块（`v0.29.0`）
 
 四个零环类型类的具体实例直接位于各领域模块（`FluidPhases`、`SolutionMixtures`、
-`ChemicalSystemInstances`、`HamiltonianModels`、`Network` 以及各领域载体模块）；`v0.29.0`
+`ChemicalSystemModels`、`HamiltonianModels`、`Network` 以及各领域载体模块）；`v0.29.0`
 的转发式 `*Instances` 兼容模块已在 `v0.32.0` 中移除，公共 FQN 保持不变：
 
 | 模块 | 范围 |
@@ -325,7 +325,7 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 | `Chemlib.Thermodynamics.ActivityCoefficients`、`Chemlib.Thermodynamics.NonidealOpenThermodynamics` | `ChemicalMixture` 载体：Nernst 氧化还原、质量摩尔浓度 Debye–Hückel 电解质、Henry 稀溶液、Raoult 汽液平衡、酸碱缓冲、Flory–Huggins 高分子晶格与稀渗透高分子 |
 | `Chemlib.StatisticalMechanics.IdealGasAndEnsembles`、`Chemlib.StatisticalMechanics.GrandCanonical` | `ChemicalMixture` / `ThermodynamicPhase` 载体：正则与巨正则理想气体、Flory–Huggins 与渗透维里溶液相，以及 Sommerfeld 冷曲线费米相 |
 | `Chemlib.Dynamics.Brusselator`、`Chemlib.Dynamics.LotkaVolterra`、`Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood`、`Chemlib.SurfaceAndCatalysis.EleyRideal`、`Chemlib.ChemicalEngineering.ConsecutiveReactions` | `ReactionNetworkSystem` 载体：连续串联反应、Brusselator（进料/出料储库）、Lotka–Volterra、Langmuir–Hinshelwood 与 Eley–Rideal 网络 |
-| `Chemlib.Kinetics.FirstOrderRateLaws`、`Chemlib.Kinetics.ParallelReactions`、`Chemlib.Kinetics.LindemannFalloff`、`Chemlib.Kinetics.DetailedBalance`、`Chemlib.Kinetics.AutocatalysisQuantity` | `ReactionNetworkSystem` 载体：一级衰变、平行分支、Lindemann 降阶、封闭自催化与成对可逆网络 |
+| `Chemlib.Kinetics.FirstOrderRateLaws`、`Chemlib.Kinetics.ParallelReactions`、`Chemlib.Kinetics.LindemannFalloff`、`Chemlib.Kinetics.DetailedBalance`、`Chemlib.Kinetics.Autocatalysis.Units` | `ReactionNetworkSystem` 载体：一级衰变、平行分支、Lindemann 降阶、封闭自催化与成对可逆网络 |
 | `Chemlib.QuantumChemistry.Operators.HamiltonianModels`、`Chemlib.QuantumChemistry.Operators.SelfAdjoint`、`Chemlib.QuantumChemistry.HydrogenSpectrum`、`Chemlib.QuantumChemistry.SpinHalf` | `QuantumHamiltonianSystem` 载体：氢原子壳层、谐振子、Pauli–Zeeman 二能级自旋、Fock 算子、投影 Ritz 试验与简并微扰系统 |
 | `Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi`、`Chemlib.StatisticalMechanics.RigidRotor`、`Chemlib.Bridges.HamiltonianSymmetryBridge` | `QuantumHamiltonianSystem` 载体：刚性转子、旋转坐标系二能级 Rabi 与有限对称块哈密顿量及其谱线 |
 
@@ -599,7 +599,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 统计力学 | `Chemlib.StatisticalMechanics.All` | 36 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin、正则系综接口、热力学极限、晶格热力学极限、Ising 相变、二维 Peierls 网格与轮廓、中心化方格 Ising、方格 DLR 共存、立方剖分极限 |
 | 分子结构 | `Chemlib.Structure.All` | 20 | 化学图与分子图、Pólya 计数、Burnside 轨道、Cayley–Prüfer、Wiener 指数、匹配多项式、Sachs 定理与 Sachs 定理核心模块、邻接谱、点群作用、构型流形、四面体手性、分子结构类型类 |
 | 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 23 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Langmuir–Hinshelwood、位点阻塞、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、单环催化循环、等温线接口、量纲化催化定律 |
-| 热力学 | `Chemlib.Thermodynamics.All` | 42 | van der Waals、van der Waals 反例、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、热力学流形、状态方程接口、化学平衡核心模块、热力学相类型类、流体相、溶液混合物、过量 Gibbs 相平衡、Gibbs 下凸包、量纲化热力学定律 |
+| 热力学 | `Chemlib.Thermodynamics.All` | 41 | van der Waals、van der Waals 反例、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、热力学流形、状态方程接口、化学平衡核心模块、热力学相类型类、流体相、溶液混合物、过量 Gibbs 相平衡、Gibbs 下凸包、量纲化热力学定律 |
 | 证明自动化（`Meta`） | `Chemlib.Meta.All` | 18 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`chemlib_pos`/`chemlib_units`/`chemlib_simp_all`/`chemlib_stoich`/`chemlib_thermo`/`chemlib_convert`/`chemlib_interval`/`chemlib_bound`/`chemlib_maxwell`/`chemlib_crn` 化学策略、`positivity` 与拆分后的 `fun_prop` 扩展、形式化状态元数据 |
 
 电化学的模块数包含十一个模块的 `TafelIdentifiability` 模块组：包括
@@ -607,8 +607,8 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 `UnconstrainedObserver`（经由 `Chemlib.Electrochemistry.All` 导入）。`DimensionalLaws` 现位于
 `Bridges`（`Chemlib.Bridges.DimensionalLaws`），`DimensionalChemistry` 仍位于 `Foundations`
 并由 `Foundations.All` 导入。领域模块数包含纯 `*Interface` 与 `*Class` 模块、拆分的 `*Core`
-模块与领域 `Quantity` 量纲化模块；全库 `Chemlib/` 下共 **455** 个 Lean 4 文件（**433** 个非
-聚合模块、22 个领域 `All.lean` 聚合入口）加 `Chemlib.lean`，共 **456** 个已编译模块，且没有
+模块与领域 `Units`/量纲化模块；全库 `Chemlib/` 下共 **454** 个 Lean 4 文件（**432** 个非
+聚合模块、22 个领域 `All.lean` 聚合入口）加 `Chemlib.lean`，共 **455** 个已编译模块，且没有
 任何文件超过 800 行。
 
 ## 6. 已编译教程
@@ -635,7 +635,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 ## 7. 定理检索命令行工具
 
 `scripts/search_theorems.py` 无需构建 Lean 即可检索已索引目录（`catalog/ai_index.json`）
-与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**22,848** 条公共声明）。
+与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**22,825** 条公共声明）。
 它匹配定理名、签名、条目标题与条目 ID，并可按领域、类型类绑定、前提结构体或
 Loogle 风格 `--type` 模式（任意位置常量，或 `假设 |- 结论头`）过滤：
 
