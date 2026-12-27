@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
-public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
+public import Chemlib.QuantumChemistry.HydrogenSpectrum
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
@@ -500,7 +500,7 @@ structure PerturbedHamiltonian (H : Type*) [NormedAddCommGroup H] [InnerProductS
 
 instance : QuantumHamiltonianSystem (PerturbedHamiltonian H) H where
   op q := q.A.perturb q.B q.relative.dom
-  groundEnergy q := q.c - max (q.b / (1 - q.a)) (q.a * |q.c| + q.b)
+  energyLowerBound q := q.c - max (q.b / (1 - q.a)) (q.a * |q.c| + q.b)
   lowerBound q x := by
     rw [(q.A.perturb q.B q.relative.dom).symmetric x x]
     exact kato_rellich_lower_bound q.selfAdjoint q.lower q.relative x
@@ -516,20 +516,21 @@ open Chemlib.Foundations.Units
 variable {Q : Type*} [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
 
 /-- The system certificate in the quadratic form convention. -/
-theorem form_lower_bound : (op q).LowerBound (groundEnergy q) := by
+theorem form_lower_bound : (op q).LowerBound (energyLowerBound q) := by
   intro u
   rw [← (op q).symmetric u u]
   exact lowerBound q u
 
 /-- Below the certified energy, a self-adjoint system has an everywhere defined inverse. -/
-theorem bijective_below_ground (h : (op q).IsSelfAdjointOp) {t : ℝ} (ht : t < groundEnergy q) :
+theorem bijective_below_energyLowerBound (h : (op q).IsSelfAdjointOp) {t : ℝ}
+    (ht : t < energyLowerBound q) :
     Function.Bijective ((op q).shift t) := by
   simpa only [sub_sub_cancel] using
     real_shift_bijective h (form_lower_bound q) (sub_pos.mpr ht)
 
 /-- Changing the reference energy translates the form bound by the same amount. -/
 theorem shifted_lower_bound (t : ℝ) :
-    ((op q).realShift t).LowerBound (groundEnergy q - t) := by
+    ((op q).realShift t).LowerBound (energyLowerBound q - t) := by
   intro (u : (op q).domain)
   change _ ≤ (⟪u.val, (op q).shift t u⟫_ℂ).re
   rw [shift_form, ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.sub_re,

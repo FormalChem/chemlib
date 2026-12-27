@@ -38,7 +38,7 @@ structure SemiboundedObservable (H : Type*) [NormedAddCommGroup H]
 /-- Use the variational infimum even when no minimum is attained. -/
 instance : QuantumHamiltonianSystem (SemiboundedObservable H) H where
   op q := q.observable
-  groundEnergy q := groundEnergyInf q.observable.toPMap
+  energyLowerBound q := groundEnergyInf q.observable.toPMap
   lowerBound q x := by
     rw [q.observable.symmetric x x]
     by_cases hx : x.val = 0
@@ -84,7 +84,7 @@ def observable : DenselyDefinedSymmetricOp (EuclideanSpace ℂ (Fin n)) where
 /-- The least eigenvalue supplies the exact quadratic form bound. -/
 instance : QuantumHamiltonianSystem (MatrixSystem n) (EuclideanSpace ℂ (Fin n)) where
   op := observable
-  groundEnergy A := VariationalPrinciple.groundEnergy A.matrix A.hermitian
+  energyLowerBound A := VariationalPrinciple.groundEnergy A.matrix A.hermitian
   lowerBound A x := by
     rw [A.observable.symmetric x x]
     by_cases hx : x.val = 0
@@ -97,9 +97,26 @@ theorem trial (x : (op M).domain) :
     rayleigh M x = VariationalPrinciple.rayleigh M.matrix x.val := rfl
 
 /-- In finite dimension the class bound is attained by a unit vector. -/
-theorem minimum : ∃ x : (op M).domain, ‖x.val‖ = 1 ∧ rayleigh M x = groundEnergy M := by
+theorem minimum : ∃ x : (op M).domain, ‖x.val‖ = 1 ∧ rayleigh M x = energyLowerBound M := by
   obtain ⟨v, hv, he⟩ := VariationalPrinciple.groundEnergy_attained M.matrix M.hermitian
   exact ⟨⟨v, Submodule.mem_top⟩, hv, he⟩
+
+section Sectors
+
+variable {I : Type*} {dim : I → ℕ} [∀ i, Nonempty (Fin (dim i))]
+  (system : ∀ i, MatrixSystem (dim i)) (i : I)
+
+/-- The sector energy of a finite Hermitian matrix equals its least eigenvalue. -/
+theorem sectorEnergy_eq :
+    sectorEnergy (system i) =
+      (⟨VariationalPrinciple.groundEnergy (system i).matrix (system i).hermitian⟩ :
+        Quantity Energy) := by
+  obtain ⟨x, hx, he⟩ := (system i).minimum
+  refine le_antisymm ?_ (energyLowerBound_le_sectorEnergy (system i) x hx)
+  exact (sectorEnergy_le_rayleigh (system i) x
+    (norm_ne_zero_iff.mp (hx.trans_ne one_ne_zero))).trans_eq (Quantity.ext he)
+
+end Sectors
 
 end MatrixSystem
 
@@ -112,7 +129,7 @@ def oscillatorSystem : SemiboundedObservable Space where
   bounded := lower_bound (w := oscillator) fun n => le_add_of_nonneg_left (Nat.cast_nonneg n)
 
 /-- The abstract variational infimum recovers the half quantum. -/
-@[chemlib_simp] theorem oscillatorGround : groundEnergy oscillatorSystem = 1 / 2 :=
+@[chemlib_simp] theorem oscillatorGround : energyLowerBound oscillatorSystem = 1 / 2 :=
   oscillator_groundEnergyInf
 
 /-- The strongly continuous diagonal group has the system operator as generator. -/
@@ -138,15 +155,6 @@ theorem oscillatorGap (n : ℕ) :
 end Diagonal
 
 variable {Q : Type*} [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
-
-/-- The system form bound on normalized domain vectors. -/
-theorem unitBound (hx : ‖x.val‖ = 1) : groundEnergy q ≤ (⟪x.val, (op q).op x⟫_ℂ).re := by
-  simpa only [hx, one_pow, mul_one, (op q).symmetric x x] using lowerBound q x
-
-/-- The spectral infimum improves the supplied lower estimate on trial vectors. -/
-theorem infimum_le_trial (hx : x.val ≠ 0) :
-    groundEnergyInf (op q).toPMap ≤ rayleigh q x :=
-  (op q).rayleigh_lower_bound (unitBound q) x hx
 
 /-- A bounded realization preserves the quotient along every admissible orbit. -/
 theorem boundedOrbit (A : selfAdjoint (H →L[ℂ] H))
@@ -195,7 +203,7 @@ def realizeSystem {P Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ 
     [CompleteSpace H] [QuantumHamiltonianSystem Q H] (f : P → Q) :
     QuantumHamiltonianSystem P H where
   op p := op (f p)
-  groundEnergy p := groundEnergy (f p)
+  energyLowerBound p := energyLowerBound (f p)
   lowerBound p := lowerBound (f p)
 
 /-- Oscillator in physical energy coordinates. -/
@@ -229,7 +237,7 @@ instance : QuantumHamiltonianSystem HarmonicOscillatorHamiltonian Diagonal.Space
   realizeSystem system
 
 /-- The oscillator vacuum has half a quantum of energy. -/
-theorem ground : groundEnergy q = q.ℏ * q.ω / 2 := by
+theorem ground : energyLowerBound q = q.ℏ * q.ω / 2 := by
   change groundEnergyInf (Diagonal.multiplier q.energy) = _
   rw [Diagonal.groundEnergyInf_eq 0 q.minimum]
   simp [energy, div_eq_mul_inv]
@@ -239,7 +247,7 @@ end HarmonicOscillatorHamiltonian
 /-- Trace and determinant fix both levels, including the degenerate zero field. -/
 theorem twoLevelSpectrum (a : MatrixSystem 2) (r : ℝ) (hr : 0 ≤ r)
     (ht : a.matrix.trace = 0) (hd : a.matrix.det = -((r : ℂ) ^ 2)) :
-    groundEnergy a = -r ∧ ∃ i, a.hermitian.eigenvalues i = r := by
+    energyLowerBound a = -r ∧ ∃ i, a.hermitian.eigenvalues i = r := by
   rw [a.hermitian.trace_eq_sum_eigenvalues, Fin.sum_univ_two] at ht
   change (a.hermitian.eigenvalues 0 : ℂ) + ↑(a.hermitian.eigenvalues 1) = 0 at ht
   rw [← Complex.ofReal_add,
@@ -269,15 +277,15 @@ variable {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
   [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
 
 /-- Excitation energy above the supplied bound is nonnegative. -/
-theorem excitation_nonneg (hx : x.val ≠ 0) : 0 ≤ rayleigh q x - groundEnergy q :=
+theorem excitation_nonneg (hx : x.val ≠ 0) : 0 ≤ rayleigh q x - energyLowerBound q :=
   sub_nonneg.mpr (rayleigh_lower_bound q x hx)
 
-/-- Any attained ground estimate minimizes the Rayleigh quotient. -/
-theorem ground_minimizes (hy : y.val ≠ 0) (h : rayleigh q x = groundEnergy q) :
+/-- An attained lower bound minimizes the Rayleigh quotient. -/
+theorem ground_minimizes (hy : y.val ≠ 0) (h : rayleigh q x = energyLowerBound q) :
     rayleigh q x ≤ rayleigh q y := h.trans_le (rayleigh_lower_bound q y hy)
 
 /-- Excitation from a minimizing state cannot have negative energy. -/
-theorem upward_ground (hy : y.val ≠ 0) (h : rayleigh q x = groundEnergy q) :
+theorem upward_ground (hy : y.val ≠ 0) (h : rayleigh q x = energyLowerBound q) :
     0 ≤ (transitionEnergy q x y).value := sub_nonneg.mpr (ground_minimizes q x y hy h)
 
 /-- The infimum bounds all witnessed eigenvalues. -/
@@ -314,7 +322,7 @@ noncomputable def spacing (q : HarmonicOscillatorHamiltonian) : Quantity Energy 
 
 /-- The vacuum energy remains half the measured spacing in every unit system. -/
 @[chemlib_simp] theorem vacuum_units (u : UnitScale) (q : HarmonicOscillatorHamiltonian) :
-    toUnits u (⟨groundEnergy q⟩ : Quantity Energy) = toUnits u q.spacing / 2 := by
+    toUnits u (⟨energyLowerBound q⟩ : Quantity Energy) = toUnits u q.spacing / 2 := by
   rw [ground]
   change q.ℏ * q.ω / 2 / dimScale u Energy = q.ℏ * q.ω / dimScale u Energy / 2
   ring
@@ -353,7 +361,7 @@ theorem combination (z : (op q).domain) :
   rw [← add_div, add_comm, sub_add_sub_cancel]
 
 /-- An initial state at the lower bound gives a nonnegative frequency. -/
-theorem from_ground (hx : rayleigh q x = groundEnergy q) (hy : y.val ≠ 0) :
+theorem from_ground (hx : rayleigh q x = energyLowerBound q) (hy : y.val ≠ 0) :
     0 ≤ (bohrFrequency q x y p).value :=
   div_nonneg (upward_ground q x y hy hx) p.h_pos.le
 

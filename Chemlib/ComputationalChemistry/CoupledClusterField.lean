@@ -189,7 +189,7 @@ theorem witnessed_cluster_bound
     [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
     (x : (op q).domain) (hx : x.val ≠ 0) (A T : Op ℝ ι) (r : ι) (e : Quantity Energy)
     (h : (CoupledClusterExponential.clusterEnergy A T r e).value = rayleigh q x) :
-    groundEnergy q ≤ CoupledClusterExponential.energy A T r * e.value := by
+    energyLowerBound q ≤ CoupledClusterExponential.energy A T r * e.value := by
   rw [← CoupledClusterExponential.clusterEnergy_value, h]
   exact rayleigh_lower_bound q x hx
 

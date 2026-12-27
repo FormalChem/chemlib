@@ -1,8 +1,6 @@
 module
 
-public import Chemlib.QuantumChemistry.Operators.QuantumModelInstances
 public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
-public import Chemlib.Bridges.SpectroscopyHamiltonianInstances
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.AdditionTheoremQuantity
@@ -13,9 +11,9 @@ public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 public import Chemlib.QuantumChemistry.KramersDegeneracy
 public import Chemlib.QuantumChemistry.LowdinOrthogonalization
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.QuantumChemistry.Operators.HamiltonianInstances
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
 public import Chemlib.QuantumChemistry.Operators.Uncertainty
+public import Chemlib.QuantumChemistry.SpinHalf
 public import Chemlib.QuantumChemistry.WignerEckart
 public import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
 public import Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling
@@ -90,7 +88,7 @@ theorem stationaryDoublet (δ t : ℝ) :
   rw [he]
   exact (DegeneratePerturbation.two_orbital_determinant (-1) δ t z).2
 
-/-- Independent trial columns admit a Löwdin transformation to an orthonormal Ritz frame. -/
+/-- The Löwdin transform takes independent trial columns to an orthonormal Ritz frame. -/
 theorem lowdinFrame {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℂ)
     (hb : Function.Injective B.mulVec) :
     ∃ P : HylleraasUndheimMacDonald.TrialFrame ℂ (Fin n) (Fin m),
@@ -137,13 +135,13 @@ variable [QuantumHamiltonianSystem Q H] (q : Q) (x y : (op q).domain)
 
 /-- Shifting the energy origin preserves the ordering above a ground state. -/
 theorem shiftedMinimum (hx : x.val ≠ 0) (hy : y.val ≠ 0)
-    (h : rayleigh q x = groundEnergy q) (e : Quantity Energy) :
+    (h : rayleigh q x = energyLowerBound q) (e : Quantity Energy) :
     (shiftedEnergy q x e).value ≤ (shiftedEnergy q y e).value := by
   rw [shiftedEnergy_eq q x hx, shiftedEnergy_eq q y hy]
   exact sub_le_sub (ground_minimizes q x y hy h) (le_refl e.value)
 
 /-- The line back to a minimizing state has nonpositive signed frequency. -/
-theorem returnLine (p : PlanckConstant) (h : rayleigh q x = groundEnergy q) (hy : y.val ≠ 0) :
+theorem returnLine (p : PlanckConstant) (h : rayleigh q x = energyLowerBound q) (hy : y.val ≠ 0) :
     (bohrFrequency q y x p).value ≤ 0 := by
   rw [reverse q x y p]
   exact neg_nonpos.mpr (from_ground q x y p h hy)

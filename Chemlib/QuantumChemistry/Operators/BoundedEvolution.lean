@@ -7,7 +7,7 @@ module
 public import Chemlib.Dynamics.FlowClass
 public import Chemlib.Meta.ChemTacticsCore
 
-public import Chemlib.QuantumChemistry.Operators.SymmetricCore
+public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Mathlib.Analysis.CStarAlgebra.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.InnerProductSpace.l2Space

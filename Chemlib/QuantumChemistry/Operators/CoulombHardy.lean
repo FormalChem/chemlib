@@ -325,7 +325,7 @@ theorem coulomb_trial_bound
     (B : DenselyDefinedSymmetricOp H) {a b : ℝ} (ha : (op q).IsSelfAdjointOp)
     (hb : (op q).IsRelativelyBounded B a b) (s : UnitScale)
     (x : ((op q).perturb B hb.dom).domain) (hx : ‖x.val‖ = 1) :
-    toUnits s (coulombLowerEnergy a b (groundEnergy q)) ≤
+    toUnits s (coulombLowerEnergy a b (energyLowerBound q)) ≤
       toUnits s (⟨(inner ℂ x.val (((op q).perturb B hb.dom).op x)).re⟩ : Quantity Energy) := by
   simpa only [hx, one_pow, mul_one] using
     coulomb_lower_bound_units ha (form_lower_bound q) hb s x

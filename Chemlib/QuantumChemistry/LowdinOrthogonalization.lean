@@ -1,5 +1,4 @@
 module
-public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -420,8 +419,6 @@ end Chemlib.QuantumChemistry.LowdinOrthogonalization
 
 namespace Chemlib.QuantumChemistry.LowdinOrthogonalization
 
-open Chemlib.QuantumChemistry.Operators
-open QuantumHamiltonianSystem
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -436,15 +433,5 @@ noncomputable def relativeCost (e gap : Quantity Energy) : Quantity Dimensionles
 @[chemlib_simp] theorem relativeCost_units (e gap : Quantity Energy) (s : UnitScale) :
     toUnits s (distortionEnergy φ X e) / toUnits s gap = (relativeCost φ X e gap).value :=
   dimensionless_ratio_unit_invariant s _ _
-
-/-- A nonnegative distortion penalty preserves the variational lower bound. -/
-theorem penalized_trial
-    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
-    (x : (op q).domain) (hx : x.val ≠ 0) (e : Quantity Energy) (he : 0 ≤ e.value) :
-    groundEnergy q ≤ rayleigh q x + (distortionEnergy φ X e).value := by
-  apply (rayleigh_lower_bound q x hx).trans
-  rw [distortionEnergy_value]
-  exact le_add_of_nonneg_right (mul_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) he)
 
 end Chemlib.QuantumChemistry.LowdinOrthogonalization

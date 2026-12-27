@@ -393,29 +393,22 @@ theorem coulombHamiltonianL2_boundedBelow (Z : ℝ) :
       E₀ * ‖u.val‖ ^ 2 ≤ (⟪u.val, (coulombHamiltonianL2 Z).op u⟫_ℂ).re :=
   ⟨coulombEnergyBound Z, coulombHamiltonianL2_lowerBound Z⟩
 
-/-- Single-centre model indexed by its charge, in units with kinetic coefficient one. -/
-structure CoulombModel (Z : ℝ) where
+namespace coulombHamiltonianL2
 
-/-- The Coulomb model carries the explicit Kato–Rellich energy estimate. -/
-instance (Z : ℝ) : QuantumHamiltonianSystem (CoulombModel Z) (L2Space 3) where
-  op _ := coulombHamiltonianL2 Z
-  groundEnergy _ := coulombEnergyBound Z
-  lowerBound _ u := by
-    rw [(coulombHamiltonianL2 Z).symmetric]
-    exact coulombHamiltonianL2_lowerBound Z u
-
-/-- Every nonzero Coulomb trial state satisfies the generic variational bound. -/
-theorem CoulombModel.rayleigh_bound {Z : ℝ} (q : CoulombModel Z) (u : freeLaplacianDom 3)
-    (hu : u.val ≠ 0) :
-    coulombEnergyBound Z ≤ QuantumHamiltonianSystem.rayleigh q u :=
-  QuantumHamiltonianSystem.rayleigh_lower_bound q u hu
+/-- Every nonzero Coulomb trial state satisfies the Kato–Rellich energy estimate. -/
+theorem rayleigh_bound (Z : ℝ) (u : freeLaplacianDom 3) (hu : u.val ≠ 0) :
+    coulombEnergyBound Z ≤ (⟪u.val, (coulombHamiltonianL2 Z).op u⟫_ℂ).re / ‖u.val‖ ^ 2 :=
+  (le_div_iff₀ (pow_pos (norm_pos_iff.mpr hu) 2)).mpr (coulombHamiltonianL2_lowerBound Z u)
 
 open Chemlib.Foundations.Units
 
 /-- The trial bound survives conversion from normalized to physical energy. -/
-theorem CoulombModel.scaled_bound {Z : ℝ} (q : CoulombModel Z)
-    (x : freeLaplacianDom 3) (hx : x.val ≠ 0) (e : Quantity Energy) (he : 0 ≤ e.value) :
-    (coulombEnergyBound Z : ℝ) • e ≤ QuantumHamiltonianSystem.rayleigh q x • e :=
-  mul_le_mul_of_nonneg_right (q.rayleigh_bound x hx) he
+theorem scaled_bound (Z : ℝ) (u : freeLaplacianDom 3) (hu : u.val ≠ 0)
+    (e : Quantity Energy) (he : 0 ≤ e.value) :
+    coulombEnergyBound Z • e ≤
+      ((⟪u.val, (coulombHamiltonianL2 Z).op u⟫_ℂ).re / ‖u.val‖ ^ 2) • e :=
+  mul_le_mul_of_nonneg_right (rayleigh_bound Z u hu) he
+
+end coulombHamiltonianL2
 
 end Chemlib.QuantumChemistry.Operators

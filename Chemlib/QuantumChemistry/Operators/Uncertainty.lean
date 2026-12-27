@@ -7,7 +7,7 @@ module
 public import Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-
+public import Chemlib.QuantumChemistry.SpinHalf
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 
 /-!
@@ -204,12 +204,18 @@ theorem pauli_uncertainty (i j : Fin 3) (ψ : EuclideanSpace ℂ (Fin 2)) (hψ :
   heisenberg (pauli_symmetric i) (pauli_symmetric j) hψ
 
 /-- A normalized Coulomb eigenstate has sharp energy above the explicit lower bound. -/
-theorem coulomb_sharp_bound {Z : ℝ} (m : CoulombModel Z) (u : freeLaplacianDom 3)
+theorem coulomb_sharp_bound (Z : ℝ) (u : freeLaplacianDom 3)
     (hu : ‖u.val‖ = 1) (e : Quantity Energy)
     (he : (coulombHamiltonianL2 Z).op u = (e.value : ℂ) • u.val) :
-    energySpread m u = 0 ∧ coulombEnergyBound Z ≤ e.value := by
-  have hn : u.val ≠ 0 := norm_ne_zero_iff.mp (by rw [hu]; exact one_ne_zero)
-  exact ⟨eigenstateSpread m u hu e he,
-    (CoulombModel.rayleigh_bound m u hn).trans_eq (rayleigh_of_eigen m u hn he)⟩
+    (⟨stdDev u.val ((coulombHamiltonianL2 Z).op u)⟩ : Quantity Energy) = 0 ∧
+      coulombEnergyBound Z ≤ e.value := by
+  have h := coulombHamiltonianL2.rayleigh_bound Z u
+    (norm_ne_zero_iff.mp (hu.trans_ne one_ne_zero))
+  rw [he, inner_smul_right, inner_self_eq_one_of_norm_eq_one hu, mul_one,
+    Complex.ofReal_re, hu, one_pow, div_one] at h
+  refine ⟨Quantity.ext ?_, h⟩
+  change ‖centered u.val ((coulombHamiltonianL2 Z).op u)‖ = 0
+  rw [centered, he, inner_smul_right, inner_self_eq_one_of_norm_eq_one hu, mul_one,
+    Complex.ofReal_re, sub_self, norm_zero]
 
 end Chemlib.QuantumChemistry.Operators
