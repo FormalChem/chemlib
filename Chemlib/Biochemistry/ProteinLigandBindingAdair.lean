@@ -30,8 +30,8 @@ the converse fails, even at half saturation, as the four-site example shows.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `sites_pos`, `unbound`,
-  `nonnegative`, `fully_bound_pos`; no parent).
+- **Coefficients**: For positive site count, the unbound weight is one, all weights are
+  nonnegative and the fully bound weight is positive.
 - **Physical idealizations**: A single ligand binds at up to `n` sites with fixed Adair
   coefficients.
 - **Validity regime**: Use positive activity for the log slope and a positive site count for
@@ -50,8 +50,7 @@ open Finset Set
 open Chemlib.StatisticalMechanics
 
 /-- Unnormalized sum of an observable of the number of bound ligands. -/
-def weightedSum (n : ℕ) (β f : ℕ → ℝ) (x : ℝ) : ℝ :=
-  ∑ i ∈ range (n + 1), f i * (β i * x ^ i)
+def weightedSum (n : ℕ) (β f : ℕ → ℝ) (x : ℝ) : ℝ := ∑ i ∈ range (n + 1), f i * (β i * x ^ i)
 
 /-- Total statistical weight of all occupancy classes. -/
 def bindingPolynomial (n : ℕ) (β : ℕ → ℝ) : ℝ → ℝ := weightedSum n β (fun _ => 1)
@@ -82,11 +81,13 @@ private theorem weightedSum_eq_grandMoment (n : ℕ) (β f : ℕ → ℝ) {x : �
   simp [GrandCanonical.weight, mul_comm (Real.log x), Real.exp_nat_mul, Real.exp_log hx,
     mul_comm (f i)]
 
+/-- The binding polynomial is the grand partition sum at log activity. -/
 theorem bindingPolynomial_eq_grandPartition (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : 0 < x) :
     bindingPolynomial n β x = GrandCanonical.partition (fun i : Fin (n + 1) => β i)
       (fun (_ : Unit) i => (i : ℝ)) (fun _ => Real.log x) :=
   weightedSum_eq_grandMoment n β (fun _ => 1) hx
 
+/-- Mean occupancy is the corresponding grand canonical mean. -/
 theorem meanOccupancy_eq_grandMean (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : 0 < x) :
     meanOccupancy n β x = GrandCanonical.mean (fun i : Fin (n + 1) => β i)
       (fun (_ : Unit) i => (i : ℝ)) (fun i => (i : ℝ)) (fun _ => Real.log x) := by
@@ -94,6 +95,7 @@ theorem meanOccupancy_eq_grandMean (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : 
     bindingPolynomial_eq_grandPartition n β hx]
   rfl
 
+/-- Occupancy fluctuations agree with the grand canonical variance. -/
 theorem occupancyVariance_eq_grandVariance (n : ℕ) (β : ℕ → ℝ) {x : ℝ} (hx : 0 < x) :
     occupancyVariance n β x = GrandCanonical.variance (fun i : Fin (n + 1) => β i)
       (fun (_ : Unit) i => (i : ℝ)) (fun i => (i : ℝ)) (fun _ => Real.log x) := by
@@ -112,28 +114,22 @@ def independentCoefficients (n : ℕ) (K : ℝ) (i : ℕ) : ℝ := n.choose i * 
 def intrinsicConstant (n : ℕ) (β : ℕ → ℝ) (i : ℕ) : ℝ :=
   ((i : ℝ) + 1) * β (i + 1) / (((n : ℝ) - i) * β i)
 
-/-- Positive site count, unit unbound weight and nonnegative coefficients with positive full
-  occupancy weight. -/
-structure ModelAssumptions (n : ℕ) (β : ℕ → ℝ) : Prop where
-  sites_pos : 0 < n
-  unbound : β 0 = 1
-  nonnegative : ∀ i ≤ n, 0 ≤ β i
-  fully_bound_pos : 0 < β n
-
 variable {n : ℕ} {β : ℕ → ℝ} {x : ℝ}
 
+/-- Expand the binding polynomial by ligand count. -/
 theorem bindingPolynomial_expansion (n : ℕ) (β : ℕ → ℝ) (x : ℝ) :
     bindingPolynomial n β x = ∑ i ∈ range (n + 1), β i * x^i := by
   simp [bindingPolynomial, weightedSum]
 
-private lemma weight_nonneg (h : ModelAssumptions n β) (hx : 0 < x)
+private lemma weight_nonneg
+    (hβ : ∀ i ≤ n, 0 ≤ β i) (hx : 0 < x)
     {i : ℕ} (hi : i ∈ range (n + 1)) : 0 ≤ β i * x^i :=
-  mul_nonneg (h.nonnegative i (by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hi))
-    (pow_nonneg hx.le _)
+  mul_nonneg (hβ i (mem_range_succ_iff.mp hi)) (pow_nonneg hx.le _)
 
-private lemma poly_pos (h : ModelAssumptions n β) (hx : 0 < x) : 0 < bindingPolynomial n β x := by
+private lemma poly_pos
+    (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hx : 0 < x) : 0 < bindingPolynomial n β x := by
   rw [bindingPolynomial_expansion]
-  exact sum_pos' (fun _ hi => weight_nonneg h hx hi) ⟨0, by simp, by simp [h.unbound]⟩
+  exact sum_pos' (fun _ hi => weight_nonneg hβ hx hi) ⟨0, by simp, by simp [h₀]⟩
 
 private lemma weightedSum_scale (c : ℝ) (n : ℕ) (β f : ℕ → ℝ) (x : ℝ) :
     weightedSum n (fun i => c * β i) f x = c * weightedSum n β f x := by
@@ -176,43 +172,45 @@ private lemma weightedSum_deriv (n : ℕ) (β f : ℕ → ℝ) (hx : 0 < x) :
   | zero => simp
   | succ j => simp [pow_succ]; field_simp
 
-private lemma poly_deriv (n : ℕ) (β : ℕ → ℝ) (hx : 0 < x) :
-    HasDerivAt (bindingPolynomial n β) (firstMomentSum n β x / x) x := by
-  simpa [bindingPolynomial, firstMomentSum] using weightedSum_deriv n β (fun _ => 1) hx
-
 private lemma first_deriv (n : ℕ) (β : ℕ → ℝ) (hx : 0 < x) :
     HasDerivAt (firstMomentSum n β) (secondMomentSum n β x / x) x := by
   simpa [firstMomentSum, secondMomentSum, sq] using weightedSum_deriv n β (fun i => (i : ℝ)) hx
 
-theorem fractionalOccupancy_eq_logDerivative (h : ModelAssumptions n β) (hx : 0 < x) :
+/-- The log derivative of the binding polynomial gives occupancy per site. -/
+theorem fractionalOccupancy_eq_logDerivative
+    (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hx : 0 < x) :
     fractionalOccupancy n β x = x * deriv (fun t => Real.log (bindingPolynomial n β t)) x / n := by
-  rw [((poly_deriv n β hx).log (poly_pos h hx).ne').deriv]
+  rw [((bindingPolynomial_hasDerivAt_firstMoment n β hx.ne').log (poly_pos h₀ hβ hx).ne').deriv]
   unfold fractionalOccupancy meanOccupancy
   field_simp
 
-private lemma mean_bounds (h : ModelAssumptions n β) (hx : 0 < x) :
+private lemma mean_bounds
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) (hx : 0 < x) :
     0 < meanOccupancy n β x ∧ meanOccupancy n β x < n := by
-  have hp := poly_pos h hx
+  have hp := poly_pos h₀ hβ hx
   have hm : 0 < firstMomentSum n β x := by
-    apply sum_pos' (fun i hi => mul_nonneg (Nat.cast_nonneg i) (weight_nonneg h hx hi))
-    exact ⟨n, by simp, mul_pos (Nat.cast_pos.mpr h.sites_pos)
-      (mul_pos h.fully_bound_pos (pow_pos hx _))⟩
+    apply sum_pos' (fun i hi => mul_nonneg (Nat.cast_nonneg i) (weight_nonneg hβ hx hi))
+    exact ⟨n, by simp, mul_pos (Nat.cast_pos.mpr hsites)
+      (mul_pos hfull (pow_pos hx _))⟩
   refine ⟨div_pos hm hp, (div_lt_iff₀ hp).mpr ?_⟩
   rw [bindingPolynomial_expansion, mul_sum]
   unfold firstMomentSum weightedSum
   apply sum_lt_sum
   · intro i hi
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (mem_range_succ_iff.mp hi))
-      (weight_nonneg h hx hi)
-  · exact ⟨0, by simp, by simpa [h.unbound] using (Nat.cast_pos.mpr h.sites_pos : 0 < (n : ℝ))⟩
+      (weight_nonneg hβ hx hi)
+  · exact ⟨0, by simp, by simpa [h₀] using (Nat.cast_pos.mpr hsites : 0 < (n : ℝ))⟩
 
-theorem fractionalOccupancy_mem_Ioo (h : ModelAssumptions n β) (hx : 0 < x) :
+/-- Positive endpoint weights keep fractional occupancy strictly between zero and one. -/
+theorem fractionalOccupancy_mem_Ioo
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) (hx : 0 < x) :
     fractionalOccupancy n β x ∈ Set.Ioo 0 1 := by
-  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr h.sites_pos
-  obtain ⟨hl, hu⟩ := mean_bounds h hx
+  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr hsites
+  obtain ⟨hl, hu⟩ := mean_bounds hsites h₀ hβ hfull hx
   exact ⟨div_pos hl hn, (div_lt_one hn).mpr hu⟩
 
-private lemma variance_eq_moments (h : ModelAssumptions n β) (hx : 0 < x) :
+private lemma variance_eq_moments
+    (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hx : 0 < x) :
     occupancyVariance n β x = secondMomentSum n β x / bindingPolynomial n β x -
       (meanOccupancy n β x)^2 := by
   let m := meanOccupancy n β x
@@ -226,36 +224,44 @@ private lemma variance_eq_moments (h : ModelAssumptions n β) (hx : 0 < x) :
   change weightedSum n β _ x / _ = _
   rw [he]
   dsimp only [m, meanOccupancy]
-  field_simp [(poly_pos h hx).ne']
+  field_simp [(poly_pos h₀ hβ hx).ne']
   ring
 
-private lemma saturation_deriv (h : ModelAssumptions n β) (hx : 0 < x) :
+private lemma saturation_deriv
+    (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hx : 0 < x) :
     HasDerivAt (fractionalOccupancy n β) (occupancyVariance n β x / (n * x)) x := by
-  have hd := ((first_deriv n β hx).div (poly_deriv n β hx) (poly_pos h hx).ne').div_const (n : ℝ)
+  have hd := ((first_deriv n β hx).div (bindingPolynomial_hasDerivAt_firstMoment n β hx.ne')
+    (poly_pos h₀ hβ hx).ne').div_const (n : ℝ)
   convert hd using 1
   · rfl
-  rw [variance_eq_moments h hx, meanOccupancy]
+  rw [variance_eq_moments h₀ hβ hx, meanOccupancy]
   field_simp
 
-theorem fractionalOccupancy_deriv_eq_variance (h : ModelAssumptions n β) (hx : 0 < x) :
+/-- The occupancy slope equals the variance divided by site count and activity. -/
+theorem fractionalOccupancy_deriv_eq_variance
+    (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hx : 0 < x) :
     deriv (fractionalOccupancy n β) x = occupancyVariance n β x / (n * x) :=
-  (saturation_deriv h hx).deriv
+  (saturation_deriv h₀ hβ hx).deriv
 
-theorem fractionalOccupancy_deriv_pos (h : ModelAssumptions n β) (hx : 0 < x) :
+/-- Both endpoint states contribute to a strictly positive occupancy slope. -/
+theorem fractionalOccupancy_deriv_pos
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) (hx : 0 < x) :
     0 < deriv (fractionalOccupancy n β) x := by
-  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr h.sites_pos
-  rw [fractionalOccupancy_deriv_eq_variance h hx]
+  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr hsites
+  rw [fractionalOccupancy_deriv_eq_variance h₀ hβ hx]
   apply div_pos _ (mul_pos hn hx)
-  apply div_pos _ (poly_pos h hx)
-  apply sum_pos' (fun i hi => mul_nonneg (sq_nonneg _) (weight_nonneg h hx hi))
+  apply div_pos _ (poly_pos h₀ hβ hx)
+  apply sum_pos' (fun i hi => mul_nonneg (sq_nonneg _) (weight_nonneg hβ hx hi))
   refine ⟨0, by simp, ?_⟩
-  simpa [h.unbound] using sq_pos_of_pos (mean_bounds h hx).1
+  simpa [h₀] using sq_pos_of_pos (mean_bounds hsites h₀ hβ hfull hx).1
 
-theorem fractionalOccupancy_strictMonoOn (h : ModelAssumptions n β) :
+/-- Fractional occupancy increases strictly with positive ligand activity. -/
+theorem fractionalOccupancy_strictMonoOn
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) :
     StrictMonoOn (fractionalOccupancy n β) (Ioi 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioi _)
-    (fun _ hx => (saturation_deriv h hx).continuousAt.continuousWithinAt)
-  exact fun _ hx => fractionalOccupancy_deriv_pos h (interior_subset hx)
+    (fun _ hx => (saturation_deriv h₀ hβ hx).continuousAt.continuousWithinAt)
+  exact fun _ hx => fractionalOccupancy_deriv_pos hsites h₀ hβ hfull (interior_subset hx)
 
 private lemma hill_chain {Y : ℝ → ℝ} {s : ℝ} (hd : HasDerivAt Y s x) (hy : Y x ∈ Set.Ioo 0 1) :
     x * deriv (fun t => Real.log (Y t / (1 - Y t))) x = x * s / (Y x * (1 - Y x)) := by
@@ -266,19 +272,25 @@ private lemma hill_chain {Y : ℝ → ℝ} {s : ℝ} (hd : HasDerivAt Y s x) (hy
   field_simp [hc.ne', hy.1.ne']
   ring
 
-theorem hillCoefficient_eq_variance (h : ModelAssumptions n β) (hx : 0 < x) :
+/-- The Hill coefficient is the variance relative to independent sites at equal occupancy. -/
+theorem hillCoefficient_eq_variance
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) (hx : 0 < x) :
     hillCoefficient n β x = occupancyVariance n β x /
       (n * fractionalOccupancy n β x * (1 - fractionalOccupancy n β x)) := by
-  rw [hillCoefficient, hill_chain (saturation_deriv h hx) (fractionalOccupancy_mem_Ioo h hx)]
+  rw [hillCoefficient, hill_chain (saturation_deriv h₀ hβ hx)
+    (fractionalOccupancy_mem_Ioo hsites h₀ hβ hfull hx)]
   field_simp
 
-theorem halfSaturation_hillCoefficient (h : ModelAssumptions n β) (hx : 0 < x)
+/-- At half saturation the Hill coefficient is four times the variance per site. -/
+theorem halfSaturation_hillCoefficient
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) (hx : 0 < x)
     (hy : fractionalOccupancy n β x = 1 / 2) :
     hillCoefficient n β x = 4 * occupancyVariance n β x / n := by
-  rw [hillCoefficient_eq_variance h hx, hy]
+  rw [hillCoefficient_eq_variance hsites h₀ hβ hfull hx, hy]
   ring
 
-private lemma secondMoment_le (h : ModelAssumptions n β) (hx : 0 < x) :
+private lemma secondMoment_le
+    (hβ : ∀ i ≤ n, 0 ≤ β i) (hx : 0 < x) :
     secondMomentSum n β x ≤ n * firstMomentSum n β x := by
   unfold secondMomentSum firstMomentSum weightedSum
   rw [mul_sum]
@@ -288,19 +300,23 @@ private lemma secondMoment_le (h : ModelAssumptions n β) (hx : 0 < x) :
   rw [← mul_assoc (n : ℝ), sq]
   exact mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (mem_range_succ_iff.mp hi)) (Nat.cast_nonneg i))
-    (weight_nonneg h hx hi)
+    (weight_nonneg hβ hx hi)
 
-theorem hillCoefficient_le_sites (h : ModelAssumptions n β) (hx : 0 < x) :
+/-- The number of sites bounds the Hill coefficient. -/
+theorem hillCoefficient_le_sites
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) (hx : 0 < x) :
     hillCoefficient n β x ≤ n := by
-  obtain ⟨hl, hu⟩ := fractionalOccupancy_mem_Ioo h hx
-  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr h.sites_pos
-  have hp := poly_pos h hx
-  rw [hillCoefficient_eq_variance h hx, div_le_iff₀ (mul_pos (mul_pos hn hl) (sub_pos.mpr hu)),
-    variance_eq_moments h hx]
+  obtain ⟨hl, hu⟩ := fractionalOccupancy_mem_Ioo hsites h₀ hβ hfull hx
+  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr hsites
+  have hp := poly_pos h₀ hβ hx
+  rw [hillCoefficient_eq_variance hsites h₀ hβ hfull hx,
+    div_le_iff₀ (mul_pos (mul_pos hn hl) (sub_pos.mpr hu)),
+    variance_eq_moments h₀ hβ hx]
   unfold fractionalOccupancy meanOccupancy
   field_simp [hn.ne', hp.ne']
-  nlinarith [mul_nonneg (sub_nonneg.mpr (secondMoment_le h hx)) hp.le]
+  nlinarith [mul_nonneg (sub_nonneg.mpr (secondMoment_le hβ hx)) hp.le]
 
+/-- Independent sites give the binomial binding polynomial. -/
 theorem independent_bindingPolynomial (n : ℕ) (K x : ℝ) :
     bindingPolynomial n (independentCoefficients n K) x = (1 + K * x)^n := by
   rw [bindingPolynomial_expansion, add_comm 1, add_pow]
@@ -309,17 +325,14 @@ theorem independent_bindingPolynomial (n : ℕ) (K x : ℝ) :
   simp only [independentCoefficients, one_pow, mul_one, mul_pow]
   ring
 
-private lemma independent_model (hn : 0 < n) {K : ℝ} (hK : 0 < K) :
-    ModelAssumptions n (independentCoefficients n K) := by
-  refine ⟨hn, by simp [independentCoefficients], ?_, ?_⟩
-  · intro i _
-    unfold independentCoefficients
-    positivity
-  · simpa [independentCoefficients] using pow_pos hK n
-
+/-- Independent sites share the single-site binding curve. -/
 theorem independent_fractionalOccupancy (hn : 0 < n) {K : ℝ} (hK : 0 < K) (hx : 0 < x) :
     fractionalOccupancy n (independentCoefficients n K) x = K * x / (1 + K * x) := by
-  rw [fractionalOccupancy_eq_logDerivative (independent_model hn hK) hx]
+  have h₀ : independentCoefficients n K 0 = 1 := by simp [independentCoefficients]
+  have hβ (i : ℕ) (_ : i ≤ n) : 0 ≤ independentCoefficients n K i := by
+    unfold independentCoefficients
+    positivity
+  rw [fractionalOccupancy_eq_logDerivative h₀ hβ hx]
   simp_rw [independent_bindingPolynomial]
   have ha : HasDerivAt (fun t : ℝ => 1 + K * t) K x := by
     simpa using (((hasDerivAt_id x).const_mul K).const_add 1)
@@ -333,6 +346,7 @@ theorem independent_fractionalOccupancy (hn : 0 < n) {K : ℝ} (hK : 0 < K) (hx 
     simp only [Nat.succ_sub_one, pow_succ _ m]
     field_simp
 
+/-- The Hill coefficient of independent sites is one. -/
 theorem independent_hillCoefficient (hn : 0 < n) {K : ℝ} (hK : 0 < K) (hx : 0 < x) :
     hillCoefficient n (independentCoefficients n K) x = 1 := by
   have he : (fun t => Real.log (fractionalOccupancy n (independentCoefficients n K) t /
@@ -349,44 +363,52 @@ theorem independent_hillCoefficient (hn : 0 < n) {K : ℝ} (hK : 0 < K) (hx : 0 
   rw [hillCoefficient, he.deriv_eq, hd]
   field_simp
 
-private lemma hill_gt_one_iff (h : ModelAssumptions n β) (hx : 0 < x) :
+private lemma hill_gt_one_iff
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) (hx : 0 < x) :
     1 < hillCoefficient n β x ↔
       (secondMomentSum n β x - firstMomentSum n β x) *
           (n * bindingPolynomial n β x - firstMomentSum n β x) >
         firstMomentSum n β x * (n * firstMomentSum n β x - secondMomentSum n β x) := by
-  obtain ⟨hl, hu⟩ := fractionalOccupancy_mem_Ioo h hx
-  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr h.sites_pos
-  have hp := poly_pos h hx
-  rw [hillCoefficient_eq_variance h hx, lt_div_iff₀ (mul_pos (mul_pos hn hl) (sub_pos.mpr hu)),
-    variance_eq_moments h hx]
+  obtain ⟨hl, hu⟩ := fractionalOccupancy_mem_Ioo hsites h₀ hβ hfull hx
+  have hn : 0 < (n : ℝ) := Nat.cast_pos.mpr hsites
+  have hp := poly_pos h₀ hβ hx
+  rw [hillCoefficient_eq_variance hsites h₀ hβ hfull hx,
+    lt_div_iff₀ (mul_pos (mul_pos hn hl) (sub_pos.mpr hu)),
+    variance_eq_moments h₀ hβ hx]
   unfold fractionalOccupancy meanOccupancy
   field_simp [hn.ne', hp.ne']
   constructor <;> intro hlt <;> linarith
 
-theorem twoSite_positiveCooperativity_iff (h : ModelAssumptions 2 β) (hb : 0 < β 1)
-    (hx : 0 < x) :
+/-- For two sites, positive cooperativity is equivalent to increasing intrinsic affinity. -/
+theorem twoSite_positiveCooperativity_iff (h₀ : β 0 = 1) (hb : 0 < β 1)
+    (h₂ : 0 < β 2) (hx : 0 < x) :
     1 < hillCoefficient 2 β x ↔ intrinsicConstant 2 β 0 < intrinsicConstant 2 β 1 := by
-  rw [hill_gt_one_iff h hx]
+  have hβ (i : ℕ) (hi : i ≤ 2) : 0 ≤ β i := by
+    interval_cases i <;> simp [h₀, hb.le, h₂.le]
+  rw [hill_gt_one_iff (by decide : 0 < 2) h₀ hβ h₂ hx]
   norm_num [firstMomentSum, secondMomentSum, bindingPolynomial, weightedSum,
-    intrinsicConstant, sum_range_succ, h.unbound]
+    intrinsicConstant, sum_range_succ, h₀]
   field_simp
   constructor <;> intro hlt
-  · nlinarith [mul_pos (sq_pos_of_pos hx) (show 0 < β 2 from h.fully_bound_pos)]
+  · nlinarith [mul_pos (sq_pos_of_pos hx) h₂]
   · nlinarith [mul_pos (sq_pos_of_pos hx) (show 0 < 4 * β 2 - β 1 ^ 2 by nlinarith)]
 
 /-- At half occupancy this four-site model has a Hill slope above one despite
 a decrease between its first two intrinsic association constants. -/
 theorem fourSite_cooperativity_counterexample :
-    ∃ β : ℕ → ℝ, ModelAssumptions 4 β ∧ fractionalOccupancy 4 β 1 = 1 / 2 ∧
+    ∃ β : ℕ → ℝ, β 0 = 1 ∧ (∀ i ≤ 4, 0 ≤ β i) ∧ 0 < β 4 ∧
+      fractionalOccupancy 4 β 1 = 1 / 2 ∧
       hillCoefficient 4 β 1 = 16 / 11 ∧ intrinsicConstant 4 β 1 < intrinsicConstant 4 β 0 := by
   let β : ℕ → ℝ := fun i => if i = 1 ∨ i = 3 then 4 else 1
-  have h : ModelAssumptions 4 β := ⟨by decide, by norm_num [β],
-    fun i _ => by dsimp [β]; split <;> norm_num, by norm_num [β]⟩
+  have h₀ : β 0 = 1 := by norm_num [β]
+  have hβ (i : ℕ) (_ : i ≤ 4) : 0 ≤ β i := by dsimp [β]; split <;> norm_num
+  have h₄ : 0 < β 4 := by norm_num [β]
   have hy : fractionalOccupancy 4 β 1 = 1 / 2 := by
     norm_num [fractionalOccupancy, meanOccupancy, firstMomentSum, bindingPolynomial,
       weightedSum, sum_range_succ, β]
-  refine ⟨β, h, hy, ?_, by norm_num [intrinsicConstant, β]⟩
-  rw [halfSaturation_hillCoefficient h (by norm_num) hy, variance_eq_moments h (by norm_num)]
+  refine ⟨β, h₀, hβ, h₄, hy, ?_, by norm_num [intrinsicConstant, β]⟩
+  rw [halfSaturation_hillCoefficient (by decide : 0 < 4) h₀ hβ h₄ one_pos hy,
+    variance_eq_moments h₀ hβ one_pos]
   norm_num [meanOccupancy, firstMomentSum, secondMomentSum, bindingPolynomial, weightedSum,
     sum_range_succ, β]
 
@@ -429,7 +451,7 @@ private lemma increasing_ratio_tilt {n : ℕ} (hn : 1 < n) (A B r : ℕ → ℝ)
 
 /-- The sufficient direction for arbitrary site count follows by comparing
 the populations weighted by bound and vacant site counts. -/
-theorem increasingIntrinsicConstants_hillCoefficient_gt_one (h : ModelAssumptions n β)
+theorem increasingIntrinsicConstants_hillCoefficient_gt_one (h₀ : β 0 = 1)
     (hn : 1 < n) (hβ : ∀ i ≤ n, 0 < β i)
     (hr : StrictMonoOn (intrinsicConstant n β) (Set.Iio n)) (hx : 0 < x) :
     1 < hillCoefficient n β x := by
@@ -471,15 +493,18 @@ theorem increasingIntrinsicConstants_hillCoefficient_gt_one (h : ModelAssumption
     intro i _
     dsimp [B, w]
     ring
-  apply (hill_gt_one_iff h hx).mpr
+  apply (hill_gt_one_iff (by omega : 0 < n) h₀ (fun i hi => (hβ i hi).le) (hβ n le_rfl) hx).mpr
   simpa only [a0, a1, b0, b1] using tilt
 
-theorem modelAssumptions_bridge (h : ModelAssumptions n β) :
+/-- Positive activity gives interior occupancy, positive slope and a bounded Hill coefficient. -/
+theorem occupancy_bounds
+    (hsites : 0 < n) (h₀ : β 0 = 1) (hβ : ∀ i ≤ n, 0 ≤ β i) (hfull : 0 < β n) :
     ∀ x > 0, fractionalOccupancy n β x ∈ Set.Ioo 0 1 ∧
       0 < deriv (fractionalOccupancy n β) x ∧ hillCoefficient n β x ≤ n := by
   intro x hx
-  exact ⟨fractionalOccupancy_mem_Ioo h hx, fractionalOccupancy_deriv_pos h hx,
-    hillCoefficient_le_sites h hx⟩
+  exact ⟨fractionalOccupancy_mem_Ioo hsites h₀ hβ hfull hx,
+    fractionalOccupancy_deriv_pos hsites h₀ hβ hfull hx,
+    hillCoefficient_le_sites hsites h₀ hβ hfull hx⟩
 
 open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
 
@@ -489,7 +514,8 @@ structure AdairIsotherm extends PositiveTemperature where
   sites : ℕ
   /-- Macroscopic formation constants. -/
   coeff : ℕ → ℝ
-  valid : ModelAssumptions sites coeff
+  /-- Normalized, nonnegative coefficients with support at both endpoints. -/
+  valid : 0 < sites ∧ coeff 0 = 1 ∧ (∀ i ≤ sites, 0 ≤ coeff i) ∧ 0 < coeff sites
 
 /-- A single site of unit affinity has both endpoint weights equal to one. -/
 theorem adairIsotherm_nonempty : Nonempty AdairIsotherm :=
@@ -504,18 +530,23 @@ private theorem empty_fraction (m : AdairIsotherm) :
     cases i <;> simp
   simp [fractionalOccupancy, meanOccupancy, hz]
 
+/-- The normalized Adair curve defines a monotone adsorption isotherm. -/
 instance : AdsorptionIsotherm AdairIsotherm where
   coverage m := fractionalOccupancy m.sites m.coeff
   coverage_nonneg m _ hx := by
     rcases hx.eq_or_lt with h | h
     · rw [← h, empty_fraction]
-    exact (fractionalOccupancy_mem_Ioo m.valid h).1.le
+    obtain ⟨hn, h₀, hβ, hf⟩ := m.valid
+    exact (fractionalOccupancy_mem_Ioo hn h₀ hβ hf h).1.le
   coverage_le_one m _ hx := by
     rcases hx.eq_or_lt with h | h
     · rw [← h, empty_fraction]
       exact zero_le_one
-    exact (fractionalOccupancy_mem_Ioo m.valid h).2.le
-  coverage_monoOn m := (fractionalOccupancy_strictMonoOn m.valid).monotoneOn
+    obtain ⟨hn, h₀, hβ, hf⟩ := m.valid
+    exact (fractionalOccupancy_mem_Ioo hn h₀ hβ hf h).2.le
+  coverage_monoOn m := by
+    obtain ⟨hn, h₀, hβ, hf⟩ := m.valid
+    exact (fractionalOccupancy_strictMonoOn hn h₀ hβ hf).monotoneOn
   coverage_zero m := by exact empty_fraction m
 
 /-- The occupied fraction is the normalized first moment of the binding polynomial. -/
@@ -525,8 +556,9 @@ theorem AdairIsotherm.coverage_eq (m : AdairIsotherm) (a : ℝ) :
 /-- At half coverage the Hill coefficient measures fluctuations per site. -/
 theorem AdairIsotherm.hill_at_half (m : AdairIsotherm) {a : ℝ} (ha : 0 < a)
     (h : IsHalfCoverage m a) :
-    hillCoefficient m.sites m.coeff a = 4 * occupancyVariance m.sites m.coeff a / m.sites :=
-  halfSaturation_hillCoefficient m.valid ha h
+    hillCoefficient m.sites m.coeff a = 4 * occupancyVariance m.sites m.coeff a / m.sites := by
+  obtain ⟨hn, h₀, hβ, hf⟩ := m.valid
+  exact halfSaturation_hillCoefficient hn h₀ hβ hf ha h
 
 end
 

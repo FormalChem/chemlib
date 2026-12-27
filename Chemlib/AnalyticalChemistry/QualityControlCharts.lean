@@ -55,7 +55,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ}
 def subgroupMean (X : Fin n → Ω → ℝ) : Ω → ℝ := (n : ℝ)⁻¹ • ∑ i, X i
 
 /-- Independent Gaussian replicates around the analytical target. -/
-structure ModelAssumptions (P : Measure Ω) (n : ℕ) where
+structure ControlChartModel (P : Measure Ω) (n : ℕ) where
   /-- In-control mean of a replicate. -/
   target : ℝ
   /-- Common variance of the replicate measurements. -/
@@ -71,13 +71,15 @@ structure ModelAssumptions (P : Measure Ω) (n : ℕ) where
   /-- The replicate readings are jointly independent. -/
   independent : iIndepFun reading P
 
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (Measure.pi fun _ : Fin 2 => gaussianReal 0 1) 2) := by
+/-- Two independent standard Gaussian readings realize the chart model. -/
+theorem controlChartModel_nonempty :
+    Nonempty (ControlChartModel (Measure.pi fun _ : Fin 2 => gaussianReal 0 1) 2) := by
   refine ⟨⟨0, 1, by decide, zero_lt_one, fun i w => w i, fun i => ?_, ?_⟩⟩
   · exact (measurePreserving_eval (fun _ : Fin 2 => gaussianReal 0 1) i).hasLaw
   · exact iIndepFun_pi (X := fun _ => id) (fun _ => aemeasurable_id)
 
-theorem subgroupMean_expectation (M : ModelAssumptions P n) :
+/-- The subgroup mean is centered at the control target. -/
+theorem subgroupMean_expectation (M : ControlChartModel P n) :
     ∫ ω, subgroupMean M.reading ω ∂P = M.target := by
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr M.size_pos.ne'
   simp only [subgroupMean, Pi.smul_apply, smul_eq_mul, Finset.sum_apply, integral_const_mul,
@@ -86,7 +88,8 @@ theorem subgroupMean_expectation (M : ModelAssumptions P n) :
     Fintype.card_fin, nsmul_eq_mul]
   field_simp
 
-theorem subgroupMean_variance (M : ModelAssumptions P n) :
+/-- Averaging independent replicates divides the variance by the subgroup size. -/
+theorem subgroupMean_variance (M : ControlChartModel P n) :
     variance (subgroupMean M.reading) P = (M.v : ℝ) / n := by
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr M.size_pos.ne'
   have hv (i : Fin n) : variance (M.reading i) P = M.v := by
@@ -97,7 +100,8 @@ theorem subgroupMean_variance (M : ModelAssumptions P n) :
   simp [hv]
   field_simp
 
-theorem subgroupMean_gaussian (M : ModelAssumptions P n) :
+/-- The subgroup mean is Gaussian with the reduced variance. -/
+theorem subgroupMean_gaussian (M : ControlChartModel P n) :
     HasLaw (subgroupMean M.reading) (gaussianReal M.target ((M.v : ℝ) / n).toNNReal) P := by
   have h := (iIndepFun.hasGaussianLaw_sum (fun i => (M.law i).hasGaussianLaw)
     M.independent).smul (n : ℝ)⁻¹
@@ -106,7 +110,7 @@ theorem subgroupMean_gaussian (M : ModelAssumptions P n) :
     subgroupMean_variance M]⟩
 
 /-- The band is expressed in measurement units on the left and standard errors on the right. -/
-theorem shewhart_control_limits (M : ModelAssumptions P n) (k x : ℝ) :
+theorem shewhart_control_limits (M : ControlChartModel P n) (k x : ℝ) :
     x ∈ Icc (M.target - k * (Real.sqrt M.v / Real.sqrt n))
       (M.target + k * (Real.sqrt M.v / Real.sqrt n)) ↔
     |(x - M.target) / Real.sqrt (variance (subgroupMean M.reading) P)| ≤ k := by
@@ -131,6 +135,7 @@ private theorem reflect_tail (c : ℝ) : standardNormal.real (Iio (-c)) = standa
   rw [he]
   exact h.measureReal_eq (p := fun x => c < x) measurableSet_Ioi
 
+/-- Symmetry doubles the upper-tail rate for a two-sided chart. -/
 theorem shewhart_two_sided_rate {c : ℝ} (hc : 0 ≤ c) :
     standardNormal.real {x | c < |x|} = 2 * standardNormal.real (Ioi c) := by
   have he : {x : ℝ | c < |x|} = Iio (-c) ∪ Ioi c := by
@@ -241,6 +246,7 @@ private theorem kernel_three_bounds : 0.01110 < kernel 3 ∧ kernel 3 < 0.01112 
   norm_num at hlo hhi
   constructor <;> nlinarith [show 0 < kernel 3 from Real.exp_pos _]
 
+/-- The three-sigma false alarm probability lies between 0.00265 and 0.00275. -/
 theorem three_sigma_false_alarm :
     0.00265 < standardNormal.real {x | 3 < |x|} ∧ standardNormal.real {x | 3 < |x|} < 0.00275 := by
   rw [shewhart_two_sided_rate (by norm_num)]
@@ -267,7 +273,8 @@ theorem three_sigma_false_alarm :
   · apply (div_lt_iff₀ (by positivity)).2
     linarith
 
-theorem standardized_subgroup_law (M : ModelAssumptions P n) :
+/-- The standardized subgroup mean has the standard normal law. -/
+theorem standardized_subgroup_law (M : ControlChartModel P n) :
     HasLaw (fun ω => (subgroupMean M.reading ω - M.target) /
       Real.sqrt ((M.v : ℝ) / n)) standardNormal P := by
   let w := (M.v : ℝ) / n
@@ -296,6 +303,7 @@ private theorem window_probability {X : Fin n → Ω → ℝ} {ν : Measure ℝ}
   have hi' (i : Fin n) : P (X i ⁻¹' s) = ν s := (hl i).measure_eq (p := fun x => x ∈ s) hs
   simpa [measureReal_def, hi'] using congrArg ENNReal.toReal h
 
+/-- Independent centered normal readings all fall above zero with probability 2⁻ⁿ. -/
 theorem fixed_side_run_probability {X : Fin n → Ω → ℝ} (hi : iIndepFun X P)
     (hl : ∀ i, HasLaw (X i) standardNormal P) :
     P.real (⋂ i, X i ⁻¹' Ioi 0) = (1 / 2 : ℝ) ^ n := by
@@ -362,6 +370,7 @@ theorem combined_rule_false_alarm {X : Fin n → Ω → ℝ} (hi : iIndepFun X P
 /-- Signed cumulative deviation through the first n chart points. -/
 def cusum (target : ℝ) (x : ℕ → ℝ) (n : ℕ) := ∑ i ∈ Finset.range n, (x i - target)
 
+/-- A persistent shift accumulates linearly with the number of samples. -/
 theorem cusum_sustained_shift {target d : ℝ} {x : ℕ → ℝ}
     (h : ∀ i < n, x i = target + d) : cusum target x n = n * d := by
   unfold cusum
@@ -395,6 +404,7 @@ theorem cusum_expected_drift [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {
 def averageRunLength (p : unitInterval) (_hp : 0 < (p : ℝ)) : ℝ :=
     ∫ k : ℕ, ((k : ℝ) + 1) ∂geometricMeasure p
 
+/-- The mean geometric waiting time is the reciprocal signal probability. -/
 theorem geometric_average_run_length {p : unitInterval} (hp : 0 < (p : ℝ)) :
     averageRunLength p hp = 1 / (p : ℝ) := by
   have hp' : p ≠ 0 := fun h => by simp [h] at hp
@@ -411,12 +421,14 @@ theorem geometric_average_run_length {p : unitInterval} (hp : 0 < (p : ℝ)) :
       field_simp [hp.ne']
       ring
 
+/-- Higher signal probability shortens the average run length. -/
 theorem average_run_length_antitone {p q : unitInterval} (hp : 0 < (p : ℝ)) (hpq : p ≤ q) :
     averageRunLength q (hp.trans_le hpq) ≤ averageRunLength p hp := by
   rw [geometric_average_run_length (hp.trans_le hpq), geometric_average_run_length hp]
   exact one_div_le_one_div_of_le hp hpq
 
-theorem modelAssumptions_bridge (M : ModelAssumptions P n) :
+/-- The subgroup chart inherits the standard three-sigma false alarm bounds. -/
+theorem controlChartModel_bridge (M : ControlChartModel P n) :
     let band := Icc (M.target - 3 * (Real.sqrt M.v / Real.sqrt n))
       (M.target + 3 * (Real.sqrt M.v / Real.sqrt n))
     0.00265 < P.real {ω | subgroupMean M.reading ω ∉ band} ∧
@@ -485,29 +497,10 @@ theorem cusum_at_detection_limit {M : Type*} [LinearTransportLaw M] (m : M)
   apply Quantity.ext
   rw [chartScore_value, sub_self, zero_div, Quantity.zero_value]
 
-open Chemlib.Foundations
-
-/-- Standardize a reading offset using the in-control standard deviation. -/
-noncomputable instance {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ}
-    : LinearTransportLaw (ModelAssumptions P n) where
-  L m := (Real.sqrt (m.v : ℝ))⁻¹
-  J m x := ((Real.sqrt (m.v : ℝ))⁻¹) * x
-  nonneg m := inv_nonneg.mpr (Real.sqrt_nonneg (m.v : ℝ))
-  linear _ _ := rfl
-
-/-- Applying the chart gain to the deviation recovers the reported score. -/
-theorem standardized_response {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ}
-    (m : ModelAssumptions P n) (x : Quantity Concentration) :
-    LinearTransportLaw.J m (x.value - m.target) =
-      (chartScore x ⟨m.target⟩ ⟨Real.sqrt m.v⟩).value := by
-  rw [LinearTransportLaw.linear, chartScore_value, div_eq_mul_inv, mul_comm]
-  rfl
-
 /-- A constant equilibrium complex concentration produces a predictable CUSUM drift. -/
 theorem complex_drift (m : ComplexometricAndRedoxTitration.EDTAEquilibrium)
     (blank : ℝ) (n : ℕ) :
-    cusum blank (fun _ => blank + m.bound) n = n * m.bound := by
-  rw [← ComplexometricAndRedoxTitration.complex_response m,
-    cusum_linear_response, LinearTransportLaw.linear, mul_assoc]
+    cusum blank (fun _ => blank + m.bound) n = n * m.bound :=
+  cusum_sustained_shift (fun _ _ => rfl)
 
 end Chemlib.AnalyticalChemistry.QualityControlCharts

@@ -16,36 +16,21 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 /-! # Plate height and resolution in chromatography
 
-The van Deemter equation gives the plate height at a positive mobile-phase velocity.
-The Purnell equation uses the resulting plate number, selectivity and retention factor.
-
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Column length `L` (`m`, `length_pos : 0 < L`), eddy-diffusion term
-  `A` (`m`, `eddy_nonneg : 0 ≤ A`), longitudinal-diffusion coefficient `B` (`m²·s⁻¹`,
-  `diffusion_pos : 0 < B`), mass-transfer resistance coefficient `C` (`s`,
-  `massTransfer_pos : 0 < C`), selectivity `α` (dimensionless, `selectivity_gt_one : 1 < α`),
-  retention factor `k` (dimensionless, `retention_pos : 0 < k`), and mobile-phase linear velocity
-  `u` (`m·s⁻¹`, `0 < u` in theorem hypotheses).
-- **Model choices**: Takes the empirical three-term van Deemter plate-height correlation
-  `H(u) = A + B / u + C * u` (`vanDeemter`) with velocity-independent coefficients and the Purnell
-  resolution equation (`purnellResolution`, assuming linear isotherms, constant column efficiency
-  `N = L / H`, and closely eluting Gaussian peaks) directly as constitutive formulas.
-- **Validity window**: Governed by the dimensionless velocity ratio `u / uOpt` (with
-  `uOpt = √(B / C)` separating diffusion-controlled flow `0 < u ≤ uOpt` in
-  `strictAntiOn_vanDeemter_left` from mass-transfer-controlled flow `u ≥ uOpt` in
-  `strictMonoOn_vanDeemter_right`) together with `α > 1` and `k > 0` in the linear-isotherm regime;
-  no numerical overloading or flow-regime cutoff is encoded.
-- **Failure modes**: Dropping `massTransfer_pos` (`C ≤ 0`) removes the finite positive optimum
-  `uOpt` (at `C = 0`, `hMin` is never attained on `u > 0` and `resolutionOfVelocity_le_opt` /
-  `resolutionOfVelocity_eq_opt_iff` lose their positive-velocity maximizer); dropping
-  `diffusion_pos` (`B ≤ 0`) breaks `strictConvexOn_vanDeemter`; and dropping `selectivity_gt_one`
-  or `retention_pos` breaks `purnellResolution_strictMono_N`. Still, `hasDerivAt_vanDeemter` and
-  `hasDerivAt_vanDeemter_deriv` hold for all real `A, B, C` at any `u > 0`,
-  `strictConvexOn_vanDeemter` holds for any real `A, C` when `0 < B`, and independently of the van
-  Deemter parameters, `purnellResolution_strictMono_alpha` holds whenever `0 < N` and `0 < k` while
-  `purnellResolution_strictMono_k` holds whenever `0 < N` and `1 < α`.
-- **Prerequisite structure**: `ModelAssumptions` (6 local fields; no parent).
+- **Dimensions and positivity**: Column length `L > 0` and eddy term `A ≥ 0` are in metres.
+  Longitudinal diffusion `B > 0` is in m²/s, mass-transfer resistance `C > 0` in seconds,
+  and velocity `u > 0` in m/s. Selectivity `α > 1` and retention `k > 0` are dimensionless.
+- **Model choices**: The van Deemter law `H(u) = A + B / u + C * u` uses fixed coefficients.
+  The Purnell equation uses efficiency `N = L / H` for closely eluting Gaussian peaks.
+- **Validity window**: With linear isotherms, diffusion controls the decreasing branch below
+  `uOpt = √(B / C)` and mass transfer controls the increasing branch above it. No numerical
+  cutoff for overloading or flow regime is assumed.
+- **Failure modes**: At `C = 0` no positive velocity minimizes height. At `B = 0` strict
+  convexity fails. Resolution need not increase with plate count outside `α > 1` and `k > 0`.
+- **Regime-independent results**: Both derivatives hold for all real coefficients at `u > 0`.
+  Positive `B` suffices for strict convexity. At fixed `N > 0`, resolution increases with
+  selectivity for `k > 0` and with retention for `α > 1`.
 -/
 @[expose] public section
 namespace Chemlib.AnalyticalChemistry.Chromatography
@@ -67,24 +52,11 @@ def hMin (A B C : ℝ) : ℝ := A + 2 * Real.sqrt (B * C)
 def plateNumber (L H : ℝ) : ℝ := L / H
 
 /-- Purnell resolution from plate count, selectivity and retention factor. -/
-def purnellResolution (N α k : ℝ) : ℝ :=
-  (Real.sqrt N / 4) * ((α - 1) / α) * (k / (1 + k))
+def purnellResolution (N α k : ℝ) : ℝ := (Real.sqrt N / 4) * ((α - 1) / α) * (k / (1 + k))
 
 /-- Purnell resolution with the velocity-dependent Van Deemter plate height. -/
 def resolutionOfVelocity (L A B C α k u : ℝ) : ℝ :=
   purnellResolution (plateNumber L (vanDeemter A B C u)) α k
-
-/-- Fixed column and solute parameters. The velocity varies over the positive reals. -/
-structure ModelAssumptions (L A B C α k : ℝ) : Prop where
-  length_pos : 0 < L
-  eddy_nonneg : 0 ≤ A
-  diffusion_pos : 0 < B
-  massTransfer_pos : 0 < C
-  selectivity_gt_one : 1 < α
-  retention_pos : 0 < k
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1 2 1) := by
-  exact ⟨by constructor <;> norm_num⟩
 
 variable {L A B C α k u : ℝ}
 
@@ -94,6 +66,7 @@ private theorem uOpt_pos (hB : 0 < B) (hC : 0 < C) : 0 < uOpt B C :=
 private theorem uOpt_sq_mul (hB : 0 < B) (hC : 0 < C) : (uOpt B C) ^ 2 * C = B := by
   rw [uOpt, Real.sq_sqrt (div_pos hB hC).le, div_mul_cancel₀ _ hC.ne']
 
+/-- The excess plate height is a square measuring the imbalance of the two rate terms. -/
 theorem vanDeemter_sub_hMin (hB : 0 < B) (hC : 0 < C) (hu : 0 < u) :
     vanDeemter A B C u - hMin A B C =
       (Real.sqrt (B / u) - Real.sqrt (C * u)) ^ 2 := by
@@ -104,14 +77,17 @@ theorem vanDeemter_sub_hMin (hB : 0 < B) (hC : 0 < C) (hu : 0 < u) :
   unfold vanDeemter hMin
   nlinarith only [Real.sq_sqrt (div_pos hB hu).le, Real.sq_sqrt (mul_pos hC hu).le, hcross]
 
+/-- Every positive flow velocity gives at least the minimum plate height. -/
 theorem hMin_le_vanDeemter (hB : 0 < B) (hC : 0 < C) (hu : 0 < u) :
     hMin A B C ≤ vanDeemter A B C u := by
   apply sub_nonneg.mp
   rw [vanDeemter_sub_hMin hB hC hu]
   exact sq_nonneg _
 
+/-- The Van Deemter curve stays above the optimal plate height. -/
 alias vanDeemter_ge_hMin := hMin_le_vanDeemter
 
+/-- Only the optimal velocity attains the minimum height. -/
 theorem vanDeemter_eq_hMin_iff (hB : 0 < B) (hC : 0 < C) (hu : 0 < u) :
     vanDeemter A B C u = hMin A B C ↔ u = uOpt B C := by
   rw [← sub_eq_zero, vanDeemter_sub_hMin hB hC hu, sq_eq_zero_iff, sub_eq_zero,
@@ -121,25 +97,30 @@ theorem vanDeemter_eq_hMin_iff (hB : 0 < B) (hC : 0 < C) (hu : 0 < u) :
     div_eq_iff hC.ne']
   ring_nf
 
+/-- The minimum height is positive for a physical column. -/
 theorem hMin_pos (hA : 0 ≤ A) (hB : 0 < B) (hC : 0 < C) : 0 < hMin A B C :=
   add_pos_of_nonneg_of_pos hA (mul_pos (by norm_num) (Real.sqrt_pos.2 (mul_pos hB hC)))
 
+/-- A column with positive rate coefficients has positive plate height. -/
 theorem vanDeemter_pos (hA : 0 ≤ A) (hB : 0 < B) (hC : 0 < C) (hu : 0 < u) :
     0 < vanDeemter A B C u :=
   (hMin_pos hA hB hC).trans_le (hMin_le_vanDeemter hB hC hu)
 
+/-- The plate-height slope balances mass transfer against longitudinal diffusion. -/
 theorem hasDerivAt_vanDeemter (A B C : ℝ) (hu : 0 < u) :
     HasDerivAt (vanDeemter A B C) (-B / u ^ 2 + C) u := by
   have hquot := (hasDerivAt_const u B).div (hasDerivAt_id u) hu.ne'
   change HasDerivAt (fun x => A + B / x + C * x) _ u
   simpa [Pi.add_def, id] using (hquot.const_add A).add ((hasDerivAt_id u).const_mul C)
 
+/-- The plate-height slope vanishes at the optimum. -/
 theorem deriv_vanDeemter_uOpt (A : ℝ) (hB : 0 < B) (hC : 0 < C) :
     deriv (vanDeemter A B C) (uOpt B C) = 0 := by
   rw [(hasDerivAt_vanDeemter A B C (uOpt_pos hB hC)).deriv, neg_div, add_comm, ← sub_eq_add_neg,
     sub_eq_zero, eq_comm (a := C), div_eq_iff (pow_ne_zero 2 (uOpt_pos hB hC).ne')]
   simpa [mul_comm] using (uOpt_sq_mul hB hC).symm
 
+/-- Differentiate the plate-height slope on the positive velocity axis. -/
 theorem hasDerivAt_vanDeemter_deriv (A B C : ℝ) (hu : 0 < u) :
     HasDerivAt (deriv (vanDeemter A B C)) (2 * B / u ^ 3) u := by
   have hpow := (hasDerivAt_id u).pow 2
@@ -151,17 +132,20 @@ theorem hasDerivAt_vanDeemter_deriv (A B C : ℝ) (hu : 0 < u) :
   filter_upwards [lt_mem_nhds hu] with x hx
   exact (hasDerivAt_vanDeemter A B C hx).deriv
 
+/-- Longitudinal diffusion gives strictly positive curvature. -/
 theorem deriv2_vanDeemter_pos (A C : ℝ) (hB : 0 < B) (hu : 0 < u) :
     0 < deriv (deriv (vanDeemter A B C)) u := by
   rw [(hasDerivAt_vanDeemter_deriv A B C hu).deriv]
   positivity
 
+/-- The plate-height curve is strictly convex for positive velocities. -/
 theorem strictConvexOn_vanDeemter (A C : ℝ) (hB : 0 < B) :
     StrictConvexOn ℝ (Ioi 0) (vanDeemter A B C) := by
   apply strictConvexOn_of_deriv2_pos (convex_Ioi _)
   · exact fun x hx => (hasDerivAt_vanDeemter A B C hx).continuousAt.continuousWithinAt
   · exact fun x hx => deriv2_vanDeemter_pos A C hB (interior_subset hx)
 
+/-- Increasing flow lowers plate height up to the optimum. -/
 theorem strictAntiOn_vanDeemter_left (A : ℝ) (hB : 0 < B) (hC : 0 < C) :
     StrictAntiOn (vanDeemter A B C) (Ioc 0 (uOpt B C)) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioc _ _)
@@ -172,6 +156,7 @@ theorem strictAntiOn_vanDeemter_left (A : ℝ) (hB : 0 < B) (hC : 0 < C) :
       lt_div_iff₀ (sq_pos_of_pos hx.1), ← uOpt_sq_mul hB hC, mul_comm C]
     exact mul_lt_mul_of_pos_right (pow_lt_pow_left₀ hx.2 hx.1.le (by decide)) hC
 
+/-- Increasing flow raises plate height beyond the optimum. -/
 theorem strictMonoOn_vanDeemter_right (A : ℝ) (hB : 0 < B) (hC : 0 < C) :
     StrictMonoOn (vanDeemter A B C) (Ici (uOpt B C)) := by
   have hopt := uOpt_pos hB hC
@@ -185,6 +170,7 @@ theorem strictMonoOn_vanDeemter_right (A : ℝ) (hB : 0 < B) (hC : 0 < C) :
       div_lt_iff₀ (sq_pos_of_pos (hopt.trans hx)), ← uOpt_sq_mul hB hC, mul_comm C]
     exact mul_lt_mul_of_pos_right (pow_lt_pow_left₀ hx hopt.le (by decide)) hC
 
+/-- More theoretical plates improve resolution at fixed selectivity and retention. -/
 theorem purnellResolution_strictMono_N (hα : 1 < α) (hk : 0 < k) :
     StrictMonoOn (fun N => purnellResolution N α k) (Ici 0) := by
   intro x hx y _ hxy
@@ -193,6 +179,7 @@ theorem purnellResolution_strictMono_N (hα : 1 < α) (hk : 0 < k) :
   exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right
     (div_lt_div_of_pos_right (Real.sqrt_lt_sqrt hx hxy) (by norm_num)) ha) hr
 
+/-- Increasing selectivity improves resolution at fixed efficiency and retention. -/
 theorem purnellResolution_strictMono_alpha {N : ℝ} (hN : 0 < N) (hk : 0 < k) :
     StrictMonoOn (fun α => purnellResolution N α k) (Ioi 1) := by
   intro x hx y hy hxy
@@ -201,6 +188,7 @@ theorem purnellResolution_strictMono_alpha {N : ℝ} (hN : 0 < N) (hk : 0 < k) :
   apply (div_lt_div_iff₀ (zero_lt_one.trans hx) (zero_lt_one.trans hy)).2
   linarith
 
+/-- Increasing retention improves resolution for a selective column. -/
 theorem purnellResolution_strictMono_k {N : ℝ} (hN : 0 < N) (hα : 1 < α) :
     StrictMonoOn (fun k => purnellResolution N α k) (Ioi 0) := by
   intro x hx y hy hxy
@@ -209,35 +197,40 @@ theorem purnellResolution_strictMono_k {N : ℝ} (hN : 0 < N) (hα : 1 < α) :
   apply (div_lt_div_iff₀ (add_pos zero_lt_one hx) (add_pos zero_lt_one hy)).2
   linarith
 
-private theorem resolutionOfVelocity_strict_of_ne (h : ModelAssumptions L A B C α k)
+private theorem resolutionOfVelocity_strict_of_ne
+    (hL : 0 < L) (hA : 0 ≤ A) (hB : 0 < B) (hC : 0 < C) (hα : 1 < α) (hk : 0 < k)
     (hu : 0 < u) (hne : u ≠ uOpt B C) :
     resolutionOfVelocity L A B C α k u < resolutionOfVelocity L A B C α k (uOpt B C) := by
-  have hopt := uOpt_pos h.diffusion_pos h.massTransfer_pos
-  have hheight {v : ℝ} (hv : 0 < v) :=
-      vanDeemter_pos h.eddy_nonneg h.diffusion_pos h.massTransfer_pos hv
-  have heq {v : ℝ} (hv : 0 < v) :=
-    vanDeemter_eq_hMin_iff (A := A) h.diffusion_pos h.massTransfer_pos hv
+  have hopt := uOpt_pos hB hC
+  have hheight {v : ℝ} (hv : 0 < v) := vanDeemter_pos hA hB hC hv
+  have heq {v : ℝ} (hv : 0 < v) := vanDeemter_eq_hMin_iff (A := A) hB hC hv
   have hlt : vanDeemter A B C (uOpt B C) < vanDeemter A B C u := by
     rw [(heq hopt).2 rfl]
-    exact lt_of_le_of_ne (hMin_le_vanDeemter h.diffusion_pos h.massTransfer_pos hu)
+    exact lt_of_le_of_ne (hMin_le_vanDeemter hB hC hu)
       (fun e => hne ((heq hu).1 e.symm))
-  apply purnellResolution_strictMono_N h.selectivity_gt_one h.retention_pos
-    (div_pos h.length_pos (hheight hu)).le (div_pos h.length_pos (hheight hopt)).le
-  exact (div_lt_div_iff_of_pos_left h.length_pos (hheight hu) (hheight hopt)).2 hlt
+  apply purnellResolution_strictMono_N hα hk
+    (div_pos hL (hheight hu)).le (div_pos hL (hheight hopt)).le
+  exact (div_lt_div_iff_of_pos_left hL (hheight hu) (hheight hopt)).2 hlt
 
-theorem resolutionOfVelocity_le_opt (h : ModelAssumptions L A B C α k) (hu : 0 < u) :
+/-- The minimum-height velocity maximizes resolution. -/
+theorem resolutionOfVelocity_le_opt
+    (hL : 0 < L) (hA : 0 ≤ A) (hB : 0 < B) (hC : 0 < C) (hα : 1 < α) (hk : 0 < k)
+    (hu : 0 < u) :
     resolutionOfVelocity L A B C α k u ≤ resolutionOfVelocity L A B C α k (uOpt B C) := by
   rcases eq_or_ne u (uOpt B C) with rfl | hne
   · exact le_rfl
-  · exact (resolutionOfVelocity_strict_of_ne h hu hne).le
+  · exact (resolutionOfVelocity_strict_of_ne hL hA hB hC hα hk hu hne).le
 
-theorem resolutionOfVelocity_eq_opt_iff (h : ModelAssumptions L A B C α k) (hu : 0 < u) :
+/-- The resolution maximum uniquely determines the flow velocity. -/
+theorem resolutionOfVelocity_eq_opt_iff
+    (hL : 0 < L) (hA : 0 ≤ A) (hB : 0 < B) (hC : 0 < C) (hα : 1 < α) (hk : 0 < k)
+    (hu : 0 < u) :
     resolutionOfVelocity L A B C α k u = resolutionOfVelocity L A B C α k (uOpt B C) ↔
       u = uOpt B C := by
   constructor
   · intro heq
     by_contra hne
-    exact (resolutionOfVelocity_strict_of_ne h hu hne).ne heq
+    exact (resolutionOfVelocity_strict_of_ne hL hA hB hC hα hk hu hne).ne heq
   · rintro rfl
     rfl
 
@@ -247,12 +240,13 @@ open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
 structure RetentionIsotherm extends PositiveTemperature where
   /-- Stationary-to-mobile concentration ratio. -/
   partition : ℝ
+  /-- The partition coefficient is positive. -/
   partition_pos : 0 < partition
 
 /-- Equal concentrations in both phases give a unit partition coefficient. -/
-theorem retentionIsotherm_nonempty : Nonempty RetentionIsotherm :=
-  ⟨⟨⟨1, one_pos⟩, 1, one_pos⟩⟩
+theorem retentionIsotherm_nonempty : Nonempty RetentionIsotherm := ⟨⟨⟨1, one_pos⟩, 1, one_pos⟩⟩
 
+/-- Linear partition gives a Langmuir isotherm in the phase volume ratio. -/
 instance : AdsorptionIsotherm RetentionIsotherm :=
   AdsorptionIsotherm.comap fun m => LangmuirSite.mk m.partition m.partition_pos
 

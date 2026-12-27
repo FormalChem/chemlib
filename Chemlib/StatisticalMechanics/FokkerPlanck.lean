@@ -37,13 +37,12 @@ noncomputable section
 def current (A B p : ℝ → ℝ) (x : ℝ) := A x * p x - deriv (B * p) x
 
 /-- Forward diffusion operator acting on the density. -/
-def forward (A B p : ℝ → ℝ) (x : ℝ) :=
-  -deriv (A * p) x + deriv (deriv (B * p)) x
+def forward (A B p : ℝ → ℝ) (x : ℝ) := -deriv (A * p) x + deriv (deriv (B * p)) x
 
 /-- Backward diffusion generator acting on a test function. -/
-def backward (A B f : ℝ → ℝ) (x : ℝ) :=
-  A x * deriv f x + B x * deriv (deriv f) x
+def backward (A B f : ℝ → ℝ) (x : ℝ) := A x * deriv f x + B x * deriv (deriv f) x
 
+/-- Differentiate the probability current in space. -/
 theorem current_derivative {A B p : ℝ → ℝ} {x : ℝ}
     (hA : DifferentiableAt ℝ (A * p) x) (hB : DifferentiableAt ℝ (deriv (B * p)) x) :
     HasDerivAt (current A B p) (-forward A B p x) x := by
@@ -52,6 +51,7 @@ theorem current_derivative {A B p : ℝ → ℝ} {x : ℝ}
   · unfold forward
     ring
 
+/-- The forward operator is the negative spatial derivative of the current. -/
 theorem forward_eq_neg_deriv_current {A B p : ℝ → ℝ} {x : ℝ}
     (hA : DifferentiableAt ℝ (A * p) x) (hB : DifferentiableAt ℝ (deriv (B * p)) x) :
     forward A B p x = -deriv (current A B p) x := by rw [(current_derivative hA hB).deriv, neg_neg]
@@ -257,6 +257,7 @@ private theorem current_const {A p : ℝ → ℝ} {D x : ℝ} (hp : Differentiab
     current A (fun _ => D) p x = A x * p x - D * deriv p x := by
   exact congrArg (fun z => A x * p x - z) (hp.hasDerivAt.const_mul D).deriv
 
+/-- The Gibbs density has zero probability current for the corresponding drift. -/
 theorem gibbs_zero_current {U : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
     (hU : Differentiable ℝ U) (c x : ℝ) :
     current (fun y => -deriv U y) (fun _ => D) (fun y => c * gibbs U D y) x = 0 := by
@@ -372,6 +373,7 @@ private theorem ou_forward_gaussian (m v mu rate D x : ℝ) (hv : 0 < v) :
   field_simp [hv.ne']
   ring
 
+/-- The Ornstein–Uhlenbeck Gaussian is stationary. -/
 theorem ou_stationary {rate D : ℝ} (hr : 0 < rate) (hD : 0 < D) (mu x : ℝ) :
     current (fun y => -rate*(y-mu)) (fun _ => D) (gaussian mu (D/rate)) x = 0 ∧
     forward (fun y => -rate*(y-mu)) (fun _ => D) (gaussian mu (D/rate)) x = 0 := by
@@ -393,12 +395,14 @@ private theorem gaussian_moments (mu : ℝ) (v : ℝ≥0) (hv : v ≠ 0) :
     exact (integral_gaussianReal_eq_integral_smul (μ := mu) (f := fun x : ℝ => (x-mu)^2)
       hv).symm.trans h
 
+/-- Evaluate the moments of the stationary Gaussian. -/
 theorem ou_gaussian_moments {rate D : ℝ} (hr : 0 < rate) (hD : 0 < D) (mu : ℝ) :
     (∫ x, gaussian mu (D/rate) x) = 1 ∧
     (∫ x, gaussian mu (D/rate) x * x) = mu ∧
     (∫ x, gaussian mu (D/rate) x * (x-mu)^2) = D/rate :=
   gaussian_moments mu ⟨D/rate, (div_pos hD hr).le⟩ (NNReal.coe_ne_zero.mp (div_pos hD hr).ne')
 
+/-- Normalization and zero current uniquely determine the stationary Gaussian. -/
 theorem ou_stationary_unique {p : ℝ → ℝ} {rate D mu : ℝ} (hr : 0 < rate) (hD : 0 < D)
     (hp : Differentiable ℝ p) (hm : (∫ x, p x) = 1)
     (hj : ∀ x, current (fun y => -rate * (y - mu)) (fun _ => D) p x = 0) :
@@ -420,6 +424,7 @@ theorem ou_stationary_unique {p : ℝ → ℝ} {rate D mu : ℝ} (hr : 0 < rate)
     (normalized_gibbs_unique hD hU' hG (hA ▸ fun y => (ou_stationary hr hD mu y).1)
       (ou_gaussian_moments hr hD mu).1 x).symm
 
+/-- Express the stationary Langevin variance through the noise and damping coefficients. -/
 theorem langevin_stationary_variance (p : BrownianLangevin.ModelAssumptions) :
     p.Γ / p.γ = BrownianLangevin.variance p := by
   rw [BrownianLangevin.fluctuation_dissipation, BrownianLangevin.variance]
@@ -432,9 +437,9 @@ def ouMean (mu rate x0 t : ℝ) := mu + (x0-mu) * exp (-rate*t)
 def ouVariance (rate D t : ℝ) := D/rate * (1 - exp (-(2*rate)*t))
 
 /-- Ornstein–Uhlenbeck transition density at position `x` and time `t`. -/
-def ouTransition (mu rate D x0 t x : ℝ) :=
-  gaussian (ouMean mu rate x0 t) (ouVariance rate D t) x
+def ouTransition (mu rate D x0 t x : ℝ) := gaussian (ouMean mu rate x0 t) (ouVariance rate D t) x
 
+/-- The transition variance is positive at positive times. -/
 theorem ou_variance_pos {rate D t : ℝ} (hr : 0 < rate) (hD : 0 < D) (ht : 0 < t) :
     0 < ouVariance rate D t :=
   mul_pos (div_pos hD hr) (sub_pos.mpr (exp_lt_one_iff.mpr (by nlinarith [mul_pos hr ht])))
@@ -455,6 +460,7 @@ private theorem ou_variance_derivative {rate : ℝ} (hr : 0 < rate) (D t : ℝ) 
   field_simp [hr.ne']
   ring
 
+/-- The Ornstein–Uhlenbeck transition density satisfies the forward equation. -/
 theorem ou_transition_equation {rate D t : ℝ} (hr : 0 < rate) (hD : 0 < D) (ht : 0 < t)
     (mu x0 x : ℝ) :
     HasDerivAt (fun u => ouTransition mu rate D x0 u x)
@@ -467,6 +473,7 @@ theorem ou_transition_equation {rate D t : ℝ} (hr : 0 < rate) (hD : 0 < D) (ht
   field_simp [hv.ne']
   ring
 
+/-- The transition density has total mass one. -/
 theorem ou_transition_mass {rate D t : ℝ} (hr : 0 < rate) (hD : 0 < D) (ht : 0 < t)
     (mu x0 : ℝ) : (∫ x, ouTransition mu rate D x0 t x) = 1 := by
   let v : ℝ≥0 := ⟨_, (ou_variance_pos hr hD ht).le⟩
@@ -522,10 +529,12 @@ private theorem primitive_derivative {f : ℝ → ℝ} (hf : Continuous f) (a x 
   intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable ..)
     hf.aestronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt
 
+/-- Differentiate the integrating factor obtained from the drift. -/
 theorem stationaryWeight_derivative {A : ℝ → ℝ} (hA : Continuous A) (D a x : ℝ) :
     HasDerivAt (stationaryWeight A D a) (stationaryWeight A D a x * (A x / D)) x :=
   (primitive_derivative (hA.div_const D) a x).exp
 
+/-- The stationary weight cancels the drift and diffusion currents. -/
 theorem stationaryWeight_zero_current {A : ℝ → ℝ} (hA : Continuous A) {D : ℝ}
     (hD : 0 < D) (a x : ℝ) : current A (fun _ => D) (stationaryWeight A D a) x = 0 := by
   have h := stationaryWeight_derivative hA D a x
@@ -535,8 +544,7 @@ theorem stationaryWeight_zero_current {A : ℝ → ℝ} (hA : Continuous A) {D :
 
 /-- Risken's reflecting/absorbing double integral. Scaling the weight cancels between
 the inner integral and its denominator. -/
-def mfpt (w : ℝ → ℝ) (D a b x : ℝ) :=
-  (∫ y in x..b, (∫ z in a..y, w z) / w y) / D
+def mfpt (w : ℝ → ℝ) (D a b x : ℝ) := (∫ y in x..b, (∫ z in a..y, w z) / w y) / D
 
 private theorem mfpt_integrand_continuous {w : ℝ → ℝ} (hw : Continuous w)
     (hpos : ∀ y, 0 < w y) (a : ℝ) :
@@ -544,17 +552,21 @@ private theorem mfpt_integrand_continuous {w : ℝ → ℝ} (hw : Continuous w)
   (intervalIntegral.differentiable_integral_of_continuous hw).continuous.div hw
     (fun y => (hpos y).ne')
 
+/-- Differentiate the mean first-passage integral at the starting point. -/
 theorem mfpt_derivative {w : ℝ → ℝ} (hw : Continuous w) (hpos : ∀ y, 0 < w y)
     (D a b x : ℝ) : HasDerivAt (mfpt w D a b) (-((∫ z in a..x, w z) / w x) / D) x := by
   have hc := mfpt_integrand_continuous hw hpos a
   exact (intervalIntegral.integral_hasDerivAt_left (hc.intervalIntegrable x b)
     hc.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt).div_const D
 
+/-- Passage time vanishes at the absorbing endpoint. -/
 theorem mfpt_absorbing (w : ℝ → ℝ) (D a b : ℝ) : mfpt w D a b b = 0 := by simp [mfpt]
 
+/-- The passage-time derivative vanishes at the reflecting endpoint. -/
 theorem mfpt_reflecting {w : ℝ → ℝ} (hw : Continuous w) (hpos : ∀ y, 0 < w y)
     (D a b : ℝ) : deriv (mfpt w D a b) a = 0 := by simp [(mfpt_derivative hw hpos D a b a).deriv]
 
+/-- Starting before the absorbing endpoint gives positive mean passage time. -/
 theorem mfpt_pos {w : ℝ → ℝ} (hw : Continuous w) (hpos : ∀ y, 0 < w y)
     {D a b x : ℝ} (hD : 0 < D) (hx : x ∈ Ico a b) : 0 < mfpt w D a b x := by
   apply div_pos _ hD
@@ -564,6 +576,7 @@ theorem mfpt_pos {w : ℝ → ℝ} (hw : Continuous w) (hpos : ∀ y, 0 < w y)
   exact div_pos (intervalIntegral.intervalIntegral_pos_of_pos (hw.intervalIntegrable ..) hpos
     (hx.1.trans_lt hy.1)) (hpos y)
 
+/-- The backward generator sends the mean first-passage time to minus one. -/
 theorem mfpt_backward_equation {A w : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
     (hpos : ∀ y, 0 < w y) (hw : ∀ y, HasDerivAt w (w y * (A y / D)) y) (a b x : ℝ) :
     backward A (fun _ => D) (mfpt w D a b) x = -1 := by
@@ -615,6 +628,7 @@ theorem mfpt_unique {A w T : ℝ → ℝ} {D a b : ℝ} (hD : 0 < D)
   unfold mfpt
   simpa only [zero_sub, neg_div, neg_inj] using h.symm
 
+/-- The mixed boundary conditions determine the passage-time integral formula. -/
 theorem mfpt_integral_formula {A T : ℝ → ℝ} {D a b : ℝ} (hD : 0 < D) (hA : Continuous A)
     (hT : ∀ y ∈ Icc a b, DifferentiableAt ℝ T y)
     (hT' : ∀ y ∈ Icc a b, DifferentiableAt ℝ (deriv T) y)
@@ -624,12 +638,7 @@ theorem mfpt_integral_formula {A T : ℝ → ℝ} {D a b : ℝ} (hD : 0 < D) (hA
   mfpt_unique hD (fun _ => exp_pos _) (stationaryWeight_derivative hA D a) hT hT' heq ha hb hx
 
 end
-end Chemlib.StatisticalMechanics.FokkerPlanck
-
-namespace Chemlib.StatisticalMechanics.FokkerPlanck
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 /-- Transient variance as a fraction of the stationary variance. -/
 @[chemlib_thermo_simp] theorem ouVarianceQuantity
@@ -646,28 +655,16 @@ open Chemlib.Foundations.Premises
       (1 - Real.exp (-(2 * r) * t)) * toUnits u (⟨D.value / r⟩ : Quantity Area) := by
   rw [ouVarianceQuantity, toUnits_smul]
 
-end Chemlib.StatisticalMechanics.FokkerPlanck
-
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.FokkerPlanck
-
 open Chemlib.StatisticalMechanics.CanonicalSystem
-open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open Chemlib.Foundations
 
 /-- The stationary Ornstein–Uhlenbeck variance determines the kinetic energy. -/
 @[chemlib_simp] theorem stationary_kinetic_energy (p : BrownianLangevin.ModelAssumptions) :
     p.m * (p.Γ / p.γ) / 2 = CanonicalEnsemble.meanEnergy p := by
   rw [langevin_stationary_variance]
   rfl
-
-/-- Free energy of any canonical realization of the stationary Gaussian normalizer. -/
-theorem stationary_free_energy {A : Type*} [CanonicalEnsemble A] (a : A)
-    {b : ℝ} (hb : 0 < b) (hβ : 0 < CanonicalEnsemble.invTemp a)
-    (hz : CanonicalEnsemble.partitionZ a = Equipartition.gaussZ b) :
-    -CanonicalEnsemble.invTemp a * CanonicalEnsemble.freeEnergy a =
-      Real.log (Real.sqrt (Real.pi / b)) := by
-  rw [← log_partitionZ_eq a hβ.ne', hz, Equipartition.gaussZ_eq hb]
 
 /-- Entropy transfer associated with isothermal dissipation of a fixed energy. -/
 def bathEntropy (p : BrownianLangevin.ModelAssumptions) (q : Quantity Energy) :
@@ -681,6 +678,6 @@ def bathEntropy (p : BrownianLangevin.ModelAssumptions) (q : Quantity Energy) :
   change p.k * p.T / 2 / p.T = _
   field_simp [p.T_pos.ne']
 
-end Chemlib.StatisticalMechanics.FokkerPlanck
-
 end
+
+end Chemlib.StatisticalMechanics.FokkerPlanck

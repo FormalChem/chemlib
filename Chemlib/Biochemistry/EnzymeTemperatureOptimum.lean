@@ -34,7 +34,7 @@ for a finite optimum.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` fixes both Arrhenius prefactors and energies, the gas
+- **Premise structure**: `EnzymeThermalModel` fixes both Arrhenius prefactors and energies, the gas
   constant, exposure time and linear loss slope.
 - **Physical idealizations**: Catalysis acts on surviving enzyme. The two loss laws describe
   separate experiments.
@@ -53,8 +53,7 @@ open Chemlib.Kinetics.ArrheniusLaw Set
 noncomputable section
 
 /-- Finite positive temperature with strictly larger activity than every competitor. -/
-def IsStrictOptimum (v : ℝ → ℝ) (u : ℝ) : Prop :=
-  0 < u ∧ ∀ T, 0 < T → T ≠ u → v T < v u
+def IsStrictOptimum (v : ℝ → ℝ) (u : ℝ) : Prop := 0 < u ∧ ∀ T, 0 < T → T ≠ u → v T < v u
 
 /-- Strict increase up to the optimum, strict decrease afterwards, and global optimality. -/
 def BellShapedAt (v : ℝ → ℝ) (u : ℝ) : Prop :=
@@ -68,12 +67,10 @@ def irreversibleActivity (Ac Ea Ad Ed R t T : ℝ) : ℝ :=
   arrhenius Ac Ea R T * survival (arrhenius Ad Ed R T) t
 
 /-- Closed form on the parameter region where the optimum exists. -/
-def irreversibleOptimum (Ea Ad Ed R t : ℝ) : ℝ :=
-  Ed / (R * Real.log (t * Ad * Ed / Ea))
+def irreversibleOptimum (Ea Ad Ed R t : ℝ) : ℝ := Ed / (R * Real.log (t * Ad * Ed / Ea))
 
 /-- Activity with an inactivation rate proportional to absolute temperature. -/
-def linearActivity (Ac Ea R k t T : ℝ) : ℝ :=
-  arrhenius Ac Ea R T * survival (k * T) t
+def linearActivity (Ac Ea R k t T : ℝ) : ℝ := arrhenius Ac Ea R T * survival (k * T) t
 
 /-- Temperature at which catalytic gain balances linear inactivation. -/
 def linearOptimum (Ea R k t : ℝ) : ℝ := Real.sqrt (Ea / (R * (t * k)))
@@ -310,7 +307,7 @@ theorem linearOptimum_strictAnti_time (hEa : 0 < Ea) (hR : 0 < R) (hk : 0 < k) :
     (div_lt_div_of_pos_left hEa hden (mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right hsu hk) hR))
 
 /-- Parameters for comparing two isothermal loss laws. -/
-structure ModelAssumptions where
+structure EnzymeThermalModel where
   /-- Catalytic prefactor in inverse time. -/
   Ac : ℝ
   /-- Catalytic energy barrier per mole. -/
@@ -341,24 +338,24 @@ structure ModelAssumptions where
   k_pos : 0 < k
 
 /-- An exposure above the peak threshold in scaled units. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem enzymeThermalModel_nonempty : Nonempty EnzymeThermalModel :=
   ⟨⟨1, 1, 2, 1, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num⟩⟩
 
 /-- Exact exposure criterion for a unique optimum over positive temperatures. -/
-theorem ModelAssumptions.unique_optimum_iff (m : ModelAssumptions) :
+theorem EnzymeThermalModel.unique_optimum_iff (m : EnzymeThermalModel) :
     (∃! T, IsStrictOptimum (irreversibleActivity m.Ac m.Ea m.Ad m.Ed m.R m.t) T) ↔
       m.Ea < m.t * m.Ad * m.Ed :=
   irreversibleActivity_unique_optimum_iff m.Ac_pos m.Ea_pos m.Ad_pos m.Ed_pos m.R_pos m.t_nonneg
 
 /-- Above threshold, the balance temperature separates the two monotone branches. -/
-theorem ModelAssumptions.arrhenius_peak (m : ModelAssumptions) (h : m.Ea < m.t * m.Ad * m.Ed) :
+theorem EnzymeThermalModel.arrhenius_peak (m : EnzymeThermalModel) (h : m.Ea < m.t * m.Ad * m.Ed) :
     BellShapedAt (irreversibleActivity m.Ac m.Ea m.Ad m.Ed m.R m.t)
       (irreversibleOptimum m.Ea m.Ad m.Ed m.R m.t) :=
   irreversibleActivity_bellShaped m.Ac_pos m.Ea_pos m.Ad_pos m.Ed_pos m.R_pos h
 
 /-- Linear loss gives a peak for every strictly positive exposure. -/
-theorem ModelAssumptions.linear_peak (m : ModelAssumptions) (ht : 0 < m.t) :
+theorem EnzymeThermalModel.linear_peak (m : EnzymeThermalModel) (ht : 0 < m.t) :
     BellShapedAt (linearActivity m.Ac m.Ea m.R m.k m.t) (linearOptimum m.Ea m.R m.k m.t) :=
   linearActivity_bellShaped m.Ac_pos m.Ea_pos m.R_pos m.k_pos ht
 
@@ -390,8 +387,7 @@ noncomputable def exposure
 @[chemlib_simp] theorem exposure_toUnits (u : UnitScale)
     (rate : Quantity Frequency) (duration : Quantity (base .time)) :
     toUnits u (exposure rate duration) =
-      toUnits u duration * toUnits u rate := by
-  simp only [exposure, toUnits_cast, toUnits_mul]
+      toUnits u duration * toUnits u rate := by simp only [exposure, toUnits_cast, toUnits_mul]
 
 /-- The active fraction is the exponential of the negative integrated hazard. -/
 theorem survival_exposure (rate : Quantity Frequency) (duration : Quantity (base .time)) :
@@ -401,7 +397,7 @@ theorem survival_exposure (rate : Quantity Frequency) (duration : Quantity (base
 open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
 
 /-- The catalytic branch before thermal inactivation, with thermal energy as input. -/
-noncomputable instance : ActivatedRateLaw ModelAssumptions where
+noncomputable instance : ActivatedRateLaw EnzymeThermalModel where
   prefactor m := m.Ac
   barrier m := m.Ea
   prefactor_pos m := m.Ac_pos
@@ -409,12 +405,12 @@ noncomputable instance : ActivatedRateLaw ModelAssumptions where
   rate_eq m rt _ := by rw [arrhenius, one_mul, neg_div]
 
 /-- Activation is strictly increasing before survival loss is applied. -/
-theorem catalytic_increases (m : ModelAssumptions) :
+theorem catalytic_increases (m : EnzymeThermalModel) :
     StrictMonoOn (rate m) (Set.Ioi 0) := rate_strictMonoOn_of_barrier_pos m m.Ea_pos
 
 /-- At fixed temperature, the surviving catalytic supply is filtered by every
 proofreading step with the same commitment probability. -/
-@[chemlib_simp] theorem filtered_activity (m : ModelAssumptions)
+@[chemlib_simp] theorem filtered_activity (m : EnzymeThermalModel)
     (trial : KineticProofreading.Trial) (T : ℝ) (n : ℕ) :
     KineticProofreading.current (irreversibleActivity m.Ac m.Ea m.Ad m.Ed m.R m.t T)
       trial.k trial.off n =

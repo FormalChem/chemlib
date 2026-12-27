@@ -70,6 +70,7 @@ transposition exchanges raising and lowering without conjugating the tensor entr
 private def row (T : SphericalTensor a b c) (o : Level c) : Space a b :=
   WithLp.toLp 2 fun p => T.component p.2 o p.1
 
+/-- A nonzero tensor component preserves total magnetic projection. -/
 theorem magnetic_selection_rule (T : SphericalTensor a b c) (o : Level c)
     (p : ProductIndex a b) (h : weight c o ≠ weight a p.1 + weight b p.2) :
     T.component p.2 o p.1 = 0 := by
@@ -122,8 +123,7 @@ private theorem top_killed (T : SphericalTensor a b c) :
   have h : (0 : Level c) - 1 = Fin.last c := sub_eq_iff_eq_add.mpr (by simp)
   simp [raise_row, h, amplitude, ladderFactor]
 
-private theorem adjoint_raise :
-    (raising (X a b) (Y a b)).adjoint = lowering (X a b) (Y a b) := by
+private theorem adjoint_raise : (raising (X a b) (Y a b)).adjoint = lowering (X a b) (Y a b) := by
   rw [total_raising, total_lowering, ← toEuclideanLin_conjTranspose_eq_adjoint]
   simp [total, conjTranspose_kronecker, minus]
 
@@ -266,6 +266,7 @@ theorem wigner_eckart (r : Channel a b) (T : SphericalTensor a b (spin a b r)) :
   obtain ⟨p,hp⟩ := nonzero
   exact mul_left_cancel₀ hp ((hS 0 p).symm.trans (fac 0 p))
 
+/-- A missing output channel forces every matrix element to vanish. -/
 theorem forbidden_channel (T : SphericalTensor a b c) (h : ∀ r : Channel a b, spin a b r ≠ c)
     (o : Level c) (p : ProductIndex a b) : T.component p.2 o p.1 = 0 := by
   have h0 : row T 0 = 0 := by
@@ -276,6 +277,7 @@ theorem forbidden_channel (T : SphericalTensor a b c) (h : ∀ r : Channel a b, 
   have eq := propagate T (fun _ => 0) h0 (by simp) o
   exact congrArg (fun v : Space a b => v p) eq
 
+/-- A nonzero component requires the angular momentum triangle inequalities. -/
 theorem triangle_selection_rule (T : SphericalTensor a b c)
     (h : c < a - b + (b - a) ∨ a + b < c) (o : Level c) (p : ProductIndex a b) :
     T.component p.2 o p.1 = 0 := by
@@ -294,6 +296,7 @@ theorem orientation_independence (r : Channel a b) (T : SphericalTensor a b (spi
   rw [h o p, h l t]
   ring
 
+/-- Ratios of matrix elements equal the corresponding Clebsch–Gordan ratios. -/
 theorem component_ratio (r : Channel a b) (T : SphericalTensor a b (spin a b r))
     (o l : Level (spin a b r)) (p t : ProductIndex a b)
     (ht : T.component t.2 l t.1 ≠ 0) (hg : cgMatrix a b t ⟨r, l⟩ ≠ 0) :
@@ -301,6 +304,7 @@ theorem component_ratio (r : Channel a b) (T : SphericalTensor a b (spin a b r))
       cgMatrix a b p ⟨r,o⟩ / cgMatrix a b t ⟨r,l⟩ :=
   (div_eq_div_iff ht hg).mpr ((orientation_independence r T o l p t).trans (mul_comm _ _))
 
+/-- A scalar tensor cannot connect distinct spins. -/
 theorem scalar_spin_selection (T : SphericalTensor a 0 c) (h : a ≠ c) (o : Level c)
     (p : ProductIndex a 0) : T.component p.2 o p.1 = 0 := by
   apply forbidden_channel T _ o p
@@ -337,6 +341,7 @@ theorem scalar_operator (T : SphericalTensor a 0 a) :
       simpa [weight, Fin.ext_iff] using h
     simpa [Matrix.one_apply, h] using magnetic_selection_rule T o (i,0) hw
 
+/-- Nonzero dipole components obey spin and magnetic selection rules. -/
 theorem dipole_selection_rules (T : SphericalTensor a 2 c) (o : Level c)
     (p : ProductIndex a 2) (h : T.component p.2 o p.1 ≠ 0) :
     (c+2 = a ∨ c = a ∨ c = a+2) ∧
@@ -522,13 +527,10 @@ theorem lande_projection {n : ℕ} (T : SphericalTensor n 2 n) :
     apply triangle_selection_rule T (by decide) o (i,q)
 
 end
-end Chemlib.QuantumChemistry.WignerEckart
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
-
-namespace Chemlib.QuantumChemistry.WignerEckart
 
 open ClebschGordan AngularMomentum
 
@@ -557,14 +559,7 @@ def componentEnergy (e : Quantity Energy) : Quantity Energy :=
   unfold componentEnergy
   chemlib_units
 
-end Chemlib.QuantumChemistry.WignerEckart
-
-namespace Chemlib.QuantumChemistry.WignerEckart
-
 open Chemlib.Foundations
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
 
 /-- Polarization-resolved transition between angular momentum levels. -/
 structure TensorChannel (a b c : ℕ) where
@@ -575,28 +570,12 @@ structure TensorChannel (a b c : ℕ) where
   /-- Initial level and polarization. -/
   input : ClebschGordan.ProductIndex a b
 
-variable {a b c : ℕ}
-
+/-- The squared matrix element is the gain of the tensor channel. -/
 instance : LinearTransportLaw (TensorChannel a b c) where
   L m := ‖m.tensor.component m.input.2 m.out m.input.1‖ ^ 2
   J m x := ‖m.tensor.component m.input.2 m.out m.input.1‖ ^ 2 * x
   nonneg _ := sq_nonneg _
   linear _ _ := rfl
-
-/-- The response to a unit input gives the channel coefficient. -/
-@[chemlib_simp] theorem TensorChannel.unit_response (m : (TensorChannel a b c)) :
-    LinearTransportLaw.J m 1 = ‖m.tensor.component m.input.2 m.out m.input.1‖ ^ 2 := by
-  rw [LinearTransportLaw.linear, mul_one]
-  rfl
-
-/-- Coherent power readings preserve the channel response. -/
-@[chemlib_simp] theorem TensorChannel.power_units (m : (TensorChannel a b c))
-    (s : UnitScale) (p : Quantity Power) :
-    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
-  rw [LinearTransportLaw.linear]
-  chemlib_units
-
-open AngularMomentum ClebschGordan Chemlib.Foundations.Premises
 
 /-- An allowed tensor component and coupled state share their total projection. -/
 theorem TensorChannel.projection (m : TensorChannel a b c) (p : PlanckConstant)

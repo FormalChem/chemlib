@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
@@ -66,11 +65,17 @@ structure Parameters where
   c : ℝ
   /-- Magnitude of the ionic valence. -/
   z : ℝ
+  /-- The molar gas constant is positive. -/
   R_pos : 0 < R
+  /-- The absolute temperature is positive. -/
   T_pos : 0 < T
+  /-- The Faraday constant is positive. -/
   F_pos : 0 < F
+  /-- The medium has positive permittivity. -/
   ε_pos : 0 < ε
+  /-- Both ions are present in the bulk. -/
   c_pos : 0 < c
+  /-- The valence magnitude is positive. -/
   z_pos : 0 < z
 
 variable (p : Parameters)
@@ -86,6 +91,7 @@ def kappa : ℝ :=
   Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength
     p.ε (p.R * p.T) p.F ![p.z, -p.z] ![p.c, p.c]
 
+/-- Evaluate the inverse screening length for a symmetric electrolyte. -/
 theorem kappa_eq : kappa p = √(2 * p.z ^ 2 * p.F ^ 2 * p.c / (p.ε * p.R * p.T)) := by
   simp only [kappa, Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength,
     Fin.sum_univ_two,
@@ -97,6 +103,7 @@ private theorem susceptibility_pos : 0 < 2 * p.z ^ 2 * p.F ^ 2 * p.c / (p.ε * p
   div_pos (mul_pos (mul_pos (mul_pos (by norm_num) (sq_pos_of_pos p.z_pos))
     (sq_pos_of_pos p.F_pos)) p.c_pos) (mul_pos (mul_pos p.ε_pos p.R_pos) p.T_pos)
 
+/-- The inverse screening length is positive. -/
 theorem kappa_pos : 0 < kappa p := by
   rw [kappa_eq]
   exact Real.sqrt_pos.2 (susceptibility_pos p)
@@ -119,6 +126,7 @@ private def screeningFactor (ψ x : ℝ) : ℝ :=
 @[no_expose]
 def potential (ψ x : ℝ) : ℝ := 4 * thermalVoltage p * Real.artanh (screeningFactor p ψ x)
 
+/-- Write the diffuse-layer potential in terms of the decaying exponential. -/
 theorem potential_closed_form (ψ x : ℝ) :
     potential p ψ x = 4 * p.R * p.T / (p.z * p.F) *
       Real.artanh (Real.tanh (p.z * p.F * ψ / (4 * p.R * p.T)) * Real.exp (-(kappa p * x))) := by
@@ -127,11 +135,13 @@ theorem potential_closed_form (ψ x : ℝ) :
     simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]; ring]
   ring
 
+/-- Specialize the potential to a monovalent electrolyte. -/
 theorem potential_one_one (hz : p.z = 1) (ψ x : ℝ) :
     potential p ψ x = 4 * p.R * p.T / p.F *
       Real.artanh (Real.tanh (p.F * ψ / (4 * p.R * p.T)) * Real.exp (-(kappa p * x))) := by
   simpa [hz] using potential_closed_form p ψ x
 
+/-- The solution attains the prescribed wall potential. -/
 theorem potential_at_wall (ψ : ℝ) : potential p ψ 0 = ψ := by
   simp only [potential, screeningFactor, mul_zero, neg_zero, Real.exp_zero, mul_one,
     Real.artanh_tanh]
@@ -236,6 +246,7 @@ private theorem exp_decay :
   Real.tendsto_exp_neg_atTop_nhds_zero.comp
     (tendsto_id.const_mul_atTop (kappa_pos p))
 
+/-- The potential vanishes far from the wall. -/
 theorem potential_tendsto (ψ : ℝ) : Tendsto (potential p ψ) atTop (𝓝 0) := by
   have hw : Tendsto (screeningFactor p ψ) atTop (𝓝 0) := by
     unfold screeningFactor
@@ -245,6 +256,7 @@ theorem potential_tendsto (ψ : ℝ) : Tendsto (potential p ψ) atTop (𝓝 0) :
   unfold potential
   simpa [Function.comp_def] using (ha.comp hw).const_mul (4 * thermalVoltage p)
 
+/-- The electric field vanishes in the bulk. -/
 theorem potential_deriv_tendsto (ψ : ℝ) : Tendsto (deriv (potential p ψ)) atTop (𝓝 0) := by
   have h := (potential_tendsto p ψ).div_const (2 * thermalVoltage p)
   have hs := (Real.continuous_sinh.tendsto _).comp h
@@ -288,13 +300,19 @@ theorem potential_decay_rate (ψ : ℝ) :
 
 /-- The planar half-space boundary-value problem with a bulk reference potential of zero. -/
 structure SolvesPoissonBoltzmann (ψ : ℝ) (φ : ℝ → ℝ) : Prop where
+  /-- The profile satisfies the Poisson–Boltzmann equation in the solution. -/
   ode : ∀ x ≥ 0, HasDerivAt (deriv φ)
     (2 * p.z * p.F * p.c / p.ε * Real.sinh (dimensionless p (φ x))) x
+  /-- The potential has a spatial derivative throughout the solution. -/
   differentiable : ∀ x ≥ 0, DifferentiableAt ℝ φ x
+  /-- The profile attains the specified wall potential. -/
   wall : φ 0 = ψ
+  /-- The potential tends to zero in the bulk. -/
   bulk : Tendsto φ atTop (𝓝 0)
+  /-- The electric field tends to zero in the bulk. -/
   bulk_deriv : Tendsto (deriv φ) atTop (𝓝 0)
 
+/-- The diffuse-layer profile satisfies the Poisson–Boltzmann equation. -/
 theorem potential_solves_poissonBoltzmann (ψ : ℝ) :
     SolvesPoissonBoltzmann p ψ (potential p ψ) :=
   ⟨fun _ => potential_second_hasDerivAt p ψ,
@@ -333,27 +351,32 @@ private theorem half_argument (ψ : ℝ) :
   simp only [thermalVoltage, div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
 
+/-- The Grahame relation expresses surface charge through the wall potential. -/
 theorem grahame (ψ : ℝ) :
     surfaceCharge p ψ = √(8 * p.R * p.T * p.ε * p.c) *
       Real.sinh (p.z * p.F * ψ / (2 * p.R * p.T)) := by
   rw [charge_from_field, grahame_coefficient, half_argument]
 
+/-- The monovalent Grahame relation uses the thermal voltage. -/
 theorem grahame_one_one (hz : p.z = 1) (ψ : ℝ) :
     surfaceCharge p ψ = √(8 * p.R * p.T * p.ε * p.c) *
-      Real.sinh (p.F * ψ / (2 * p.R * p.T)) := by
-  simpa [hz] using grahame p ψ
+      Real.sinh (p.F * ψ / (2 * p.R * p.T)) := by simpa [hz] using grahame p ψ
 
+/-- Reversing the wall potential reverses the surface charge. -/
 theorem surfaceCharge_neg (ψ : ℝ) : surfaceCharge p (-ψ) = -surfaceCharge p ψ := by
   simp [charge_from_field, neg_div]
 
+/-- Zero wall potential leaves the surface uncharged. -/
 theorem surfaceCharge_zero : surfaceCharge p 0 = 0 := by simp [charge_from_field]
 
+/-- The surface is uncharged exactly at zero potential. -/
 theorem surfaceCharge_eq_zero_iff (ψ : ℝ) : surfaceCharge p ψ = 0 ↔ ψ = 0 := by
   simp [charge_from_field, Real.sinh_eq_zero, (voltage_pos p).ne', (kappa_pos p).ne', p.ε_pos.ne']
 
 /-- Differential capacitance per unit area as the electrode charge response. -/
 def differentialCapacitance : ℝ → ℝ := deriv (surfaceCharge p)
 
+/-- The potential derivative of surface charge is the differential capacitance. -/
 theorem surfaceCharge_hasDerivAt (ψ : ℝ) :
     HasDerivAt (surfaceCharge p)
       (p.ε * kappa p * Real.cosh (p.z * p.F * ψ / (2 * p.R * p.T))) ψ := by
@@ -365,10 +388,12 @@ theorem surfaceCharge_hasDerivAt (ψ : ℝ) :
   rw [← half_argument]
   field_simp [(voltage_pos p).ne']
 
+/-- The capacitance varies as a hyperbolic cosine of the scaled potential. -/
 theorem differentialCapacitance_eq (ψ : ℝ) :
     differentialCapacitance p ψ = p.ε * kappa p * Real.cosh (p.z * p.F * ψ / (2 * p.R * p.T)) :=
   (surfaceCharge_hasDerivAt p ψ).deriv
 
+/-- Reversing the potential preserves differential capacitance. -/
 theorem differentialCapacitance_neg (ψ : ℝ) :
     differentialCapacitance p (-ψ) = differentialCapacitance p ψ := by
   simp [differentialCapacitance_eq, neg_div]
@@ -377,11 +402,13 @@ theorem differentialCapacitance_neg (ψ : ℝ) :
 theorem differentialCapacitance_zero : differentialCapacitance p 0 = p.ε * kappa p := by
   simp [differentialCapacitance_eq]
 
+/-- Differential capacitance is minimized at zero potential. -/
 theorem differentialCapacitance_min (ψ : ℝ) :
     differentialCapacitance p 0 ≤ differentialCapacitance p ψ := by
   rw [differentialCapacitance_zero, differentialCapacitance_eq]
   exact le_mul_of_one_le_right (mul_pos p.ε_pos (kappa_pos p)).le (Real.one_le_cosh _)
 
+/-- Only zero potential attains the capacitance minimum. -/
 theorem differentialCapacitance_eq_min_iff (ψ : ℝ) :
     differentialCapacitance p ψ = differentialCapacitance p 0 ↔ ψ = 0 := by
   refine ⟨fun h => by
@@ -396,14 +423,12 @@ end
 
 noncomputable section
 
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 variable (a : Parameters)
 
 /-- Thermal state supplied by the diffuse-layer parameters. -/
-def layerState : ThermalState :=
-  { T := a.T, T_pos := a.T_pos, R := a.R, R_pos := a.R_pos }
+def layerState : ThermalState := { T := a.T, T_pos := a.T_pos, R := a.R, R_pos := a.R_pos }
 
 /-- Potential scale of an ion with positive valence magnitude. -/
 def layerVoltage : Quantity ElectricPotential :=
@@ -443,22 +468,5 @@ theorem thermalVoltage_pos (hz : 0 < a.z) : 0 < thermalVoltage a :=
     (mul_pos hz a.toFaradayConstant.F_pos)
 
 end
-
-open Chemlib.Foundations
-
-/-- Small-signal charge response at the potential of zero charge. -/
-noncomputable instance : LinearTransportLaw Parameters where
-  L s := s.ε * kappa s
-  J s x := s.ε * kappa s * x
-  nonneg s := (mul_pos s.ε_pos (kappa_pos s)).le
-  linear _ _ := rfl
-
-
-/-- At every bias the differential capacitance dominates the linearized gain. -/
-theorem small_signal_bound (s : Parameters) (v : ℝ) :
-    LinearTransportLaw.L s ≤ differentialCapacitance s v := by
-  change s.ε * kappa s ≤ _
-  rw [← differentialCapacitance_zero]
-  exact differentialCapacitance_min s v
 
 end Chemlib.Electrochemistry.GouyChapman

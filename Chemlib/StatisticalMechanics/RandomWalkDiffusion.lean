@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.MeasureTheory.MeasurableSpace.NCard
@@ -57,16 +56,14 @@ open Classical in
 def step (a : ℝ) (i : ℕ) (w : Path) : ℝ := if w i then a else -a
 
 /-- Sum of the first `n` signed steps. -/
-def displacement (a : ℝ) (n : ℕ) (w : Path) : ℝ :=
-  ∑ i ∈ Finset.range n, step a i w
+def displacement (a : ℝ) (n : ℕ) (w : Path) : ℝ := ∑ i ∈ Finset.range n, step a i w
 
 open Classical in
 /-- Number of positive choices in the first `n` trials. -/
 def rightCount (n : ℕ) (w : Path) : ℕ := ((Finset.range n).filter w).card
 
 /-- Restricting the product measure to the first n tosses gives a binomial count. -/
-theorem rightCount_hasLaw (n : ℕ) :
-    HasLaw (rightCount n) (binomial n half) pathMeasure := by
+theorem rightCount_hasLaw (n : ℕ) : HasLaw (rightCount n) (binomial n half) pathMeasure := by
   classical
   let mask (i : ℕ) (b : Prop) : Prop := i < n ∧ b
   have hm : ∀ i, Measurable (mask i) := fun _ => .of_discrete
@@ -137,20 +134,24 @@ private theorem step_memLp (a : ℝ) (i : ℕ) : MemLp (step a i) 2 pathMeasure 
   (step_law a i).memLp ((memLp_two_iff_integrable_sq (by fun_prop)).2
     (integrable_bernoulliMeasure _ _ _ _))
 
+/-- Symmetric steps have zero mean. -/
 theorem step_mean (a : ℝ) (i : ℕ) : ∫ w, step a i w ∂pathMeasure = 0 := by
   rw [(step_law a i).integral_eq, integral_bernoulliMeasure]
   simp [half, smul_eq_mul]
   ring
 
+/-- The step variance is the squared step length. -/
 theorem step_variance (a : ℝ) (i : ℕ) : variance (step a i) pathMeasure = a ^ 2 := by
   rw [variance_eq_integral (step_law a i).aemeasurable, step_mean]
   simp [step]
 
+/-- The expected displacement vanishes at every step count. -/
 theorem displacement_mean (a : ℝ) (n : ℕ) : ∫ w, displacement a n w ∂pathMeasure = 0 := by
   unfold displacement
   rw [integral_finsetSum _ fun i _ => (step_memLp a i).integrable (by norm_num)]
   simp [step_mean]
 
+/-- Independent step variances add to the displacement variance. -/
 theorem displacement_variance (a : ℝ) (n : ℕ) :
     variance (displacement a n) pathMeasure = n * a ^ 2 := by
   have he : displacement a n = ∑ i ∈ Finset.range n, step a i := by
@@ -160,6 +161,7 @@ theorem displacement_variance (a : ℝ) (n : ℕ) :
     (fun _ _ _ _ h => (step_independent a).indepFun h)]
   simp [step_variance]
 
+/-- Mean squared displacement grows linearly in the number of steps. -/
 theorem meanSquareDisplacement (a : ℝ) (n : ℕ) :
     ∫ w, displacement a n w ^ 2 ∂pathMeasure = n * a ^ 2 := by
   have hm : AEMeasurable (displacement a n) pathMeasure :=
@@ -169,10 +171,12 @@ theorem meanSquareDisplacement (a : ℝ) (n : ℕ) :
 /-- Half the mean square of a single step per unit time. -/
 def diffusivity (a tau : ℝ) : ℝ := (∫ w, step a 0 w ^ 2 ∂pathMeasure) / (2 * tau)
 
+/-- Diffusivity is the squared step length divided by twice the waiting time. -/
 theorem diffusivity_eq (a tau : ℝ) : diffusivity a tau = a ^ 2 / (2 * tau) := by
   simpa [diffusivity, displacement] using congrArg (fun v : ℝ => v / (2 * tau))
     (meanSquareDisplacement a 1)
 
+/-- The elapsed-time form of the mean squared displacement is twice diffusivity times time. -/
 theorem meanSquareDisplacement_time (a : ℝ) {tau : ℝ} (htau : 0 < tau) (n : ℕ) :
     ∫ w, displacement a n w ^ 2 ∂pathMeasure = 2 * diffusivity a tau * (n * tau) := by
   rw [meanSquareDisplacement, diffusivity_eq]
@@ -201,6 +205,7 @@ def heatKernel (D t x : ℝ) : ℝ :=
   (Real.sqrt (4 * Real.pi * D))⁻¹ * (Real.sqrt t)⁻¹ *
     Real.exp (-(x ^ 2) / (4 * D * t))
 
+/-- The heat kernel agrees with the Gaussian density at the diffusion variance. -/
 theorem heatKernel_eq_gaussianPDF {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : ℝ) :
     heatKernel D t x = gaussianPDFReal 0 (2 * D * t).toNNReal x := by
   rw [gaussianPDFReal, Real.coe_toNNReal _ (by positivity), sub_zero, heatKernel,
@@ -208,8 +213,8 @@ theorem heatKernel_eq_gaussianPDF {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : ℝ
     Real.sqrt_mul (x := 4 * Real.pi * D) (by positivity), mul_inv_rev]
   ring_nf
 
-theorem heatKernel_integral {D t : ℝ} (hD : 0 < D) (ht : 0 < t) :
-    ∫ x, heatKernel D t x = 1 := by
+/-- The heat kernel integrates to one. -/
+theorem heatKernel_integral {D t : ℝ} (hD : 0 < D) (ht : 0 < t) : ∫ x, heatKernel D t x = 1 := by
   simp_rw [heatKernel_eq_gaussianPDF hD ht]
   exact integral_gaussianPDFReal_eq_one _ (by positivity)
 
@@ -242,12 +247,7 @@ theorem heatKernel_diffusionEquation {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : 
   ring
 
 end
-end Chemlib.StatisticalMechanics.RandomWalkDiffusion
-
-namespace Chemlib.StatisticalMechanics.RandomWalkDiffusion
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 /-- The walk diffusivity is half the squared step per waiting time. -/
 @[chemlib_thermo_simp] theorem diffusivityQuantity
@@ -267,17 +267,5 @@ open Chemlib.Foundations.Premises
   rw [diffusivityQuantity, toUnits_cast, toUnits_smul, toUnits_div, toUnits_mul,
     diffusivity_eq, div_mul_eq_div_div]
   ring
-
-end Chemlib.StatisticalMechanics.RandomWalkDiffusion
-
-namespace Chemlib.StatisticalMechanics.RandomWalkDiffusion
-
-open Chemlib.Foundations
-
-/-- A Fick law calibrated by the walk gives the measured displacement at unit gradient. -/
-theorem displacement_of_flux {M : Type*} [LinearTransportLaw M] (m : M)
-    (a : ℝ) {τ : ℝ} (hτ : 0 < τ) (n : ℕ) (h : LinearTransportLaw.L m = diffusivity a τ) :
-    ∫ w, displacement a n w ^ 2 ∂pathMeasure = 2 * LinearTransportLaw.J m 1 * (n * τ) := by
-  rw [meanSquareDisplacement_time a hτ, LinearTransportLaw.linear, mul_one, h]
 
 end Chemlib.StatisticalMechanics.RandomWalkDiffusion

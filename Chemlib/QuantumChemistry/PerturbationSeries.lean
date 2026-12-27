@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
@@ -76,6 +75,7 @@ structure ModelAssumptions (n : ℕ) where
   base : ℝ
   /-- Unperturbed energies outside the reference state. -/
   level : Fin n → ℝ
+  /-- The reference energy differs from every complementary level. -/
   simple : ∀ i, level i ≠ base
   /-- Diagonal perturbation of the reference level. -/
   diagonal : ℝ
@@ -83,10 +83,12 @@ structure ModelAssumptions (n : ℕ) where
   coupling : Fin n → ℂ
   /-- Perturbation restricted to the complementary states. -/
   block : Matrix (Fin n) (Fin n) ℂ
+  /-- The complementary block is Hermitian. -/
   hermitian : block.IsHermitian
 
 variable {n : ℕ} (M : ModelAssumptions n)
 
+/-- A diagonal reference model exists for any number of complementary levels. -/
 theorem model_nonempty (n : ℕ) : Nonempty (ModelAssumptions n) :=
   ⟨⟨0, fun _ => 1, fun _ => one_ne_zero, 0, 0, 0, Matrix.isHermitian_zero⟩⟩
 
@@ -103,10 +105,14 @@ def Eigenpair (t e : ℂ) (w : Fin n → ℂ) : Prop :=
   M.base + t * M.row w = e ∧
   ∀ i, M.level i * w i + t * M.rows w i = e * w i
 
+/-- At zero complementary amplitude the reference row gives the diagonal perturbation. -/
 theorem row_zero : M.row 0 = M.diagonal := by simp [row]
+/-- At zero amplitude the other rows give the coupling vector. -/
 theorem rows_zero (i : Fin n) : M.rows 0 i = M.coupling i := by simp [rows]
+/-- The reference state is an eigenstate at zero perturbation. -/
 theorem unperturbed : M.Eigenpair 0 M.base 0 := by simp [Eigenpair]
 
+/-- Every complementary level has a nonzero gap from the reference energy. -/
 theorem gap_ne_zero (i : Fin n) : (M.level i : ℂ) - M.base ≠ 0 := by
   exact sub_ne_zero.mpr (Complex.ofReal_injective.ne (M.simple i))
 
@@ -125,23 +131,24 @@ def perturbation : Matrix (Option (Fin n)) (Option (Fin n)) ℂ
 def state (w : Fin n → ℂ) (i : Option (Fin n)) : ℂ := i.elim 1 w
 
 /-- Intermediate normalization fixes the reference amplitude at one. -/
-@[chemlib_simp]
-theorem state_none (w : Fin n → ℂ) : state w none = 1 := rfl
+@[chemlib_simp] theorem state_none (w : Fin n → ℂ) : state w none = 1 := rfl
 
 /-- A complementary component returns its expansion coefficient. -/
-@[chemlib_simp]
-theorem state_some (w : Fin n → ℂ) (i : Fin n) : state w (some i) = w i := rfl
+@[chemlib_simp] theorem state_some (w : Fin n → ℂ) (i : Fin n) : state w (some i) = w i := rfl
 
+/-- The perturbation matrix is Hermitian. -/
 theorem perturbation_hermitian : M.perturbation.IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro i j
   cases i <;> cases j <;> simp [perturbation, M.hermitian.apply]
 
+/-- The diagonal reference Hamiltonian is Hermitian. -/
 theorem unperturbed_hermitian : M.unperturbedMatrix.IsHermitian := by
   apply Matrix.isHermitian_diagonal_of_self_adjoint
   ext i
   simp [Pi.star_apply]
 
+/-- The matrix eigenvalue equation agrees with the block equations. -/
 theorem matrix_eigenpair_iff (t e : ℂ) (w : Fin n → ℂ) :
     (M.unperturbedMatrix + t • M.perturbation).mulVec (state w) = e • state w ↔
       M.Eigenpair t e w := by
@@ -161,6 +168,7 @@ theorem matrix_eigenpair_iff (t e : ℂ) (w : Fin n → ℂ) :
 private def rhs (w : Fin n → ℂ) (i : Fin n) : ℂ :=
   (M.row w * w i - M.rows w i) / (M.level i - (M.base : ℂ))
 
+/-- Resolve the block equations into energy and complementary amplitude equations. -/
 theorem eigenpair_iff (t e : ℂ) (w : Fin n → ℂ) :
     M.Eigenpair t e w ↔ e = M.base + t * M.row w ∧
       ∀ i, w i = t * ((M.row w * w i - M.rows w i) / (M.level i - (M.base : ℂ))) := by
@@ -431,8 +439,7 @@ variable {e : ℂ → ℂ} {w : ℂ → Fin n → ℂ}
 
 /-- The empty complementary spectrum gives a single affine level for every parameter. -/
 theorem empty_complement_eigenpair (A : ModelAssumptions 0) (t : ℂ) :
-    A.Eigenpair t (A.base + t * A.diagonal) 0 := by
-  simp [Eigenpair, row]
+    A.Eigenpair t (A.base + t * A.diagonal) 0 := by simp [Eigenpair, row]
 
 include h h0 in
 /-- The power series of any local intermediate-normalized branch, in particular those
@@ -466,11 +473,12 @@ theorem series_radius_lower_bound {p : FormalMultilinearSeries ℂ ℂ ℂ}
   exact ⟨hp'.r_le, hq'.r_le⟩
 
 include h in
-theorem energy_row : e =ᶠ[𝓝 0] fun t => M.base + t * M.row (w t) :=
-  h.mono fun _ ht => ht.1.symm
+/-- Near zero the reference row determines the perturbed energy. -/
+theorem energy_row : e =ᶠ[𝓝 0] fun t => M.base + t * M.row (w t) := h.mono fun _ ht => ht.1.symm
 
 include hw h0 h
 
+/-- The diagonal matrix element is the first energy derivative. -/
 theorem first_order : HasDerivAt e (M.diagonal : ℂ) 0 := by
   have hr : AnalyticAt ℂ (fun t => M.row (w t)) 0 := analyticAt_const.add
     (Finset.analyticAt_fun_sum _ fun j _ => analyticAt_const.mul (analyticAt_pi_iff.mp hw j))
@@ -484,6 +492,7 @@ theorem first_order_expectation : deriv e 0 =
   rw [(M.first_order hw h0 h).deriv]
   simp [dotProduct, Matrix.mulVec, Fintype.sum_option, perturbation, state]
 
+/-- The first amplitude derivative divides the negative coupling by the level gap. -/
 theorem complementary_amplitude (i : Fin n) :
     HasDerivAt (fun t => w t i) (-M.coupling i / (M.level i - (M.base : ℂ))) 0 := by
   have ha := M.analytic_rhs
@@ -525,6 +534,7 @@ theorem quadratic_remainder :
     intro i _
     rw [mul_div_assoc', mul_neg, neg_div, mul_comm, Complex.star_def, Complex.mul_conj]
 
+/-- The quadratic energy correction sums squared couplings over signed energy gaps. -/
 theorem second_order :
     iteratedDeriv 2 e 0 / 2 =
       -∑ i, (normSq (M.coupling i) : ℂ) / (M.level i - (M.base : ℂ)) := by
@@ -544,11 +554,13 @@ theorem second_order :
     Nat.choose, Nat.descFactorial]
 
 omit hw h0 h in
+/-- Positive excitation gaps make the quadratic correction nonpositive. -/
 theorem ground_quadratic_nonpositive (hg : ∀ i, M.base < M.level i) :
     -(∑ i, normSq (M.coupling i) / (M.level i - M.base)) ≤ 0 := by
   exact neg_nonpos.mpr (Finset.sum_nonneg fun i _ =>
     div_nonneg (normSq_nonneg _) (sub_nonneg.mpr (hg i).le))
 
+/-- The ground-state energy has nonpositive second-order shift. -/
 theorem ground_second_order (hg : ∀ i, M.base < M.level i) :
     (iteratedDeriv 2 e 0 / 2).re ≤ 0 := by
   rw [M.second_order hw h0 h]
@@ -593,24 +605,14 @@ theorem projection_complement {V : Type*} [AddCommGroup V] [Module ℂ V]
       have hp : (i.val : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero i.val
       exact hp (by linear_combination hi)
 
-
 end
 
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) :=
-  model_nonempty 1
-
-end Chemlib.QuantumChemistry.PerturbationSeries
+/-- One complementary level suffices to realize the model. -/
+theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) := model_nonempty 1
 
 noncomputable section
 
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
-
-namespace Chemlib.QuantumChemistry.PerturbationSeries
-
-open Chemlib.QuantumChemistry.Operators QuantumHamiltonianSystem
-
-variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
-  [QuantumHamiltonianSystem Q V] (q : Q) (x y : (op q).domain)
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 variable {n : ℕ} (M : ModelAssumptions n) (i : Fin n)
 
@@ -624,11 +626,6 @@ def excitation : Quantity Energy := ⟨M.level i - M.base⟩
   change 0 < M.level i - M.base
   chemlib_pos
 
-/-- Realizing the model levels as eigenvalues identifies its perturbation denominator. -/
-@[chemlib_simp] theorem excitation_gap (hx : x.val ≠ 0) (hy : y.val ≠ 0)
-    (ha : (op q).op x = (M.base : ℂ) • x.val)
-    (hb : (op q).op y = (M.level i : ℂ) • y.val) :
-    transitionEnergy q x y = (excitation M i : Quantity Energy) :=
-  transitionEnergy_of_eigen q x y hx hy ha hb
+end
 
 end Chemlib.QuantumChemistry.PerturbationSeries
