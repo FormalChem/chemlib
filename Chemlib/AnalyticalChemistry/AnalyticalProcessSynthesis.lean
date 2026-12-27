@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Bridges.DomainMixtureInstances
+public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.AnalyticalChemistry.Chromatography
 public import Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 public import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit

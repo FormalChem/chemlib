@@ -123,6 +123,15 @@ theorem form_symmetric (X Y : Force n) : form S X Y = form S Y X := by
 
 private theorem sigma_form (X : Force n) : sigma S X = form S X X := (form_apply S X X).symm
 
+/-- The Onsager matrix acts as the response of a coupled linear flux law. -/
+def System.fluxLaw (s : System n) : Chemlib.Foundations.LinearFluxLaw (Force n) where
+  response := form s
+
+/-- Only the symmetric part of the response contributes to entropy production. -/
+theorem sigma_symmetric_part (s : System n) (x : Force n) :
+    sigma s x = s.fluxLaw.symmPart x x :=
+  (sigma_form s x).trans (s.fluxLaw.dissipation_eq_symm_part x)
+
 theorem sigma_add (X H : Force n) :
     sigma S (X + H) = sigma S X + 2 * (H ⬝ᵥ flux S X) + sigma S H := by
   simp only [sigma_form, map_add, add_apply, ← form_apply, form_symmetric S X H]
@@ -533,20 +542,5 @@ theorem productionRate_recover
   chemlib_thermo
 
 end ThermoUnits
-
-end Chemlib.Thermodynamics.EntropyProduction
-
-namespace Chemlib.Thermodynamics.EntropyProduction
-
-open Chemlib.Foundations
-
-/-- The Onsager matrix acts as the response of a coupled linear flux law. -/
-noncomputable instance {n : ℕ} : LinearFluxLaw (System n) (Force n) where
-  response := form
-
-/-- Only the symmetric part of the response contributes to entropy production. -/
-theorem sigma_symmetric_part {n : ℕ} (s : System n) (x : Force n) :
-    sigma s x = LinearFluxLaw.symmPart s x x :=
-  (sigma_form s x).trans (LinearFluxLaw.dissipation_eq_symm_part s x)
 
 end Chemlib.Thermodynamics.EntropyProduction

@@ -1,7 +1,7 @@
 module
 
-public import Chemlib.Thermodynamics.EOSPhaseInstances
-public import Chemlib.Thermodynamics.SolutionMixtureInstances
+public import Chemlib.Thermodynamics.FluidPhases
+public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.ChemTacticsCore
@@ -13,7 +13,6 @@ public import Chemlib.Thermodynamics.LeChatelierBraun
 public import Chemlib.Thermodynamics.LiebYngvason
 public import Chemlib.Thermodynamics.NonidealOpenThermodynamics
 public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Thermodynamics.PhaseInstances
 public import Chemlib.Thermodynamics.ThirdLawNernst
 public import Chemlib.Thermodynamics.VanDerWaalsCounterexample
 

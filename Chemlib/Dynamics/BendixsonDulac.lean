@@ -393,15 +393,3 @@ noncomputable def areaExponent (G : Plane → Plane) (z : Plane)
   rw [toUnits_cast, toUnits_mul]
 
 end Chemlib.Dynamics.BendixsonDulac
-
-namespace Chemlib.Dynamics.BendixsonDulac
-
-open DynamicalFlowSystem FirstIntegrals
-
-/-- Strict energy loss at any forward time rules out a periodic return. -/
-theorem no_return_of_loss {M : Type*} [DynamicalFlowSystem M Plane] (m : M)
-    {x : Plane} (hx : x ∈ invariantSet m) {s T : ℝ} (hs : 0 ≤ s) (hT : 0 < T)
-    (hl : energy m (flow m s x) < energy m x) : flow m T x ≠ x :=
-  fun h => hl.ne (periodic_level m hx hT h hs)
-
-end Chemlib.Dynamics.BendixsonDulac

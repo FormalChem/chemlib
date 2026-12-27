@@ -7,7 +7,7 @@ module
 
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Thermodynamics.ChemicalPotential
-public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Bridges.DimensionalLaws
 
 /-!
 # Critical compressibility, vapour pressure and phase equilibrium

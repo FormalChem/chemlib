@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.StatisticalMechanics.IdealGasAndEnsembles
-public import Chemlib.Thermodynamics.PhaseInstances
+public import Chemlib.Thermodynamics.NonidealOpenThermodynamics
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 

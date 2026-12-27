@@ -331,16 +331,16 @@ theorem toUnits_forceD_orthogonal_equivariant (u : UnitScale) (inv : IsOdInvaria
     forceD_orthogonal_equivariant inv hV hQ,
     mulVec, dotProduct, Finset.sum_div, mul_div_assoc]
 
-open Chemlib.Dynamics DynamicalFlowSystem
+open Chemlib.Dynamics
 
 /-- Along a flow of rigid translations the force at each site stays fixed. -/
-theorem force_along_translation {M : Type*} [DynamicalFlowSystem M (ConfigD d N)]
-    (m : M) (U : ConfigD d N → ℝ) (inv : IsTranslationInvariantD U)
-    (x : ConfigD d N) (hx : x ∈ invariantSet m) (hu : DifferentiableAt ℝ U x)
-    (a : ℝ → Fin d → ℝ) (move : ∀ t, 0 ≤ t → flow m t x = translateD (a t) x)
+theorem force_along_translation (m : DynamicalFlow (ConfigD d N))
+    (U : ConfigD d N → ℝ) (inv : IsTranslationInvariantD U)
+    (x : ConfigD d N) (hx : x ∈ m.invariantSet) (hu : DifferentiableAt ℝ U x)
+    (a : ℝ → Fin d → ℝ) (move : ∀ t, 0 ≤ t → m.flow t x = translateD (a t) x)
     {t : ℝ} (ht : 0 ≤ t) (n : ℕ) (i : N) :
-    forceD U ((flow m t)^[n] x) i = forceD U x i := by
-  rw [flow_iterate m hx ht, move _ (mul_nonneg (Nat.cast_nonneg _) ht)]
+    forceD U ((m.flow t)^[n] x) i = forceD U x i := by
+  rw [m.flow_iterate hx ht, move _ (mul_nonneg (Nat.cast_nonneg _) ht)]
   exact forceD_translate inv hu _ _
 
 end Chemlib.ComputationalChemistry.EquivarianceD

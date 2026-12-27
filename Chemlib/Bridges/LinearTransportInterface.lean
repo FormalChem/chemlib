@@ -172,39 +172,30 @@ namespace LinearFluxLaw
 
 open Chemlib.Thermodynamics.EntropyProduction
 
-/-- Finite Onsager channels equipped with their thermodynamic response matrix. -/
-structure OnsagerLinearFlux (n : ℕ) where
-  /-- Underlying positive definite system. -/
-  system : System n
-
 variable {n : ℕ}
 
-/-- The Onsager form pairs each test force with the induced flux. -/
-instance instOnsagerLinearFlux : LinearFluxLaw (OnsagerLinearFlux n) (Force n) where
-  response a := form a.system
-
 /-- The dual pairing evaluates the actual Onsager flux on a test force. -/
-theorem onsager_response (a : OnsagerLinearFlux n) (x y : Force n) :
-    response a x y = dotProduct x (flux a.system y) := form_apply a.system x y
+theorem onsager_response (a : System n) (x y : Force n) :
+    a.fluxLaw.response x y = dotProduct x (flux a y) := form_apply a x y
 
 /-- Diagonal evaluation recovers entropy production in thermodynamic force units. -/
-theorem onsager_dissipation (a : OnsagerLinearFlux n) (x : Force n) :
-    dissipation a x = sigma a.system x := onsager_response a x x
+theorem onsager_dissipation (a : System n) (x : Force n) :
+    a.fluxLaw.dissipation x = sigma a x := onsager_response a x x
 
 /-- Positive definiteness of the Onsager system ensures passive response. -/
-theorem onsager_nonneg (a : OnsagerLinearFlux n) (x : Force n) :
-    0 ≤ dissipation a x := by
+theorem onsager_nonneg (a : System n) (x : Force n) :
+    0 ≤ a.fluxLaw.dissipation x := by
   apply dissipation_nonneg_of_posSemidef
   intro y
   rw [onsager_response]
-  exact sigma_nonneg a.system y
+  exact sigma_nonneg a y
 
 /-- The Onsager matrix supplies the extra symmetry required for reciprocity. -/
-theorem onsager_reciprocity (a : OnsagerLinearFlux n) (x y : Force n) :
-    response a x y = response a y x := by
+theorem onsager_reciprocity (a : System n) (x y : Force n) :
+    a.fluxLaw.response x y = a.fluxLaw.response y x := by
   apply reciprocity_of_symm
   ext u v
-  exact form_symmetric a.system v u
+  exact form_symmetric a v u
 
 end LinearFluxLaw
 

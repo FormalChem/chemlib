@@ -105,23 +105,12 @@ universe u
 
 variable {X Y : Type u}
 
-/-- A fixed open network with its own place and transition types. -/
-structure OpenNetworkStoich (N : OpenNetworks.Network X Y) where
-
-/-- Each open-network transition contributes its signed place multiplicities. -/
-instance instOpenNetworkStoich {N : OpenNetworks.Network X Y} [Fintype N.Transition] :
-    StoichiometricSystem (OpenNetworkStoich N) N.Place N.Transition where
-  ν _ := Matrix.of fun i r => (N.stoich .output r i : ℤ) - N.stoich .input r i
-  change _ v i := ∑ r, ((N.stoich .output r i : ℝ) - N.stoich .input r i) * v r
-  balance _ v := by
-    funext i
-    simp [castReal, mulVec, dotProduct]
-
-/-- Each transition adds its outputs and consumes its inputs. -/
-theorem change_openNetwork (N : OpenNetworks.Network X Y) [Fintype N.Transition]
+/-- Real transition extents act by the signed integer incidence matrix of the network. -/
+theorem openNetwork_balance (N : OpenNetworks.Network X Y) [Fintype N.Transition]
     (v : N.Transition → ℝ) (i : N.Place) :
-    change (OpenNetworkStoich.mk (N := N)) v i =
-      ∑ r, ((N.stoich .output r i : ℝ) - N.stoich .input r i) * v r := rfl
+    (castReal (Matrix.of fun j r => (N.stoich .output r j : ℤ) - N.stoich .input r j)).mulVec v i =
+      ∑ r, ((N.stoich .output r i : ℝ) - N.stoich .input r i) * v r := by
+  simp [castReal, mulVec, dotProduct]
 
 section Internal
 

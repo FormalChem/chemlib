@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Bridges.DimensionalLaws
 public import Chemlib.Electrochemistry.TafelKinetics
 public import Chemlib.Electrochemistry.NernstEquation
 

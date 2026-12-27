@@ -6,11 +6,11 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.Units
 public import Chemlib.Meta.SimpSets
+public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Coherent unit systems
 
@@ -25,10 +25,18 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 - **Failure modes**: Multiplicative conversion cannot represent offsets such as Celsius zero.
   Independent symbolic constants need calibration to recover the Avogadro relation.
 - **Regime-independent results**: Conversion preserves order and arithmetic. Derivatives
-  and interval integrals transform by the corresponding input and output factors.
+  transform by the corresponding input and output factors.
   Ratios of like dimensions are invariant. The Avogadro factor scales as inverse amount.
 -/
 @[expose] public section
+
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
+
 namespace Chemlib.Foundations.UnitSystems
 
 open Chemlib.Foundations.Units
@@ -164,13 +172,6 @@ theorem hasDerivAt_toUnits {u : UnitScale} {dIn dOut : Dimension} {f : ℝ → �
     simpa using (hasDerivAt_id' x).mul_const (dimScale u dIn)
   rw [dimScale_sub, ← mul_div_assoc]
   exact (hf.comp x h).div_const _
-
-theorem intervalIntegral_toUnits (u : UnitScale) (dIn dOut : Dimension) (f : ℝ → ℝ) (a b : ℝ) :
-    (∫ x in a..b, f (x * dimScale u dIn) / dimScale u dOut) =
-      (∫ t in (a * dimScale u dIn)..(b * dimScale u dIn), f t) / dimScale u (dIn + dOut) := by
-  rw [intervalIntegral.integral_div,
-    intervalIntegral.integral_comp_mul_right _ (dimScale_pos u dIn).ne', smul_eq_mul,
-    ← div_eq_inv_mul, div_div, dimScale_add]
 
 /-- One electronvolt in joules, using the exact SI elementary charge. -/
 def electronVolt : Quantity Energy := ⟨elementaryCharge.value⟩

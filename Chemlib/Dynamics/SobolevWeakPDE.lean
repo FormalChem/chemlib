@@ -422,28 +422,3 @@ theorem implicit_euler_energy_dissipation (ht : 0 < dt) (hD : 0 < D_diff)
 
 end Chemlib.Dynamics.SobolevWeakPDE
 end
-
-namespace Chemlib.Dynamics.SobolevWeakPDE
-
-open Chemlib.Foundations
-
-/-- Diffusion and reaction coefficients for a weak spatial response. -/
-structure WeakCoefficients (d : ℕ) where
-  /-- Diffusivity. -/
-  diffusion : ℝ
-  /-- Linear reaction coefficient. -/
-  reaction : ℝ
-
-/-- The bilinear weak form as a coupled transport law. -/
-noncomputable instance weakLaw {d : ℕ} :
-    LinearFluxLaw (WeakCoefficients d) (SobolevH1 d) where
-  response p := rdBilin p.diffusion p.reaction
-
-/-- The weak response dissipates for nonnegative coefficients. -/
-theorem weak_power_nonneg {d : ℕ} (p : WeakCoefficients d)
-    (hd : 0 ≤ p.diffusion) (hr : 0 ≤ p.reaction) (u : SobolevH1 d) :
-    0 ≤ LinearFluxLaw.dissipation p u :=
-  (mul_nonneg (mul_nonneg (le_min hd hr) (norm_nonneg u)) (norm_nonneg u)).trans
-    (rdBilin_lower _ _ u)
-
-end Chemlib.Dynamics.SobolevWeakPDE

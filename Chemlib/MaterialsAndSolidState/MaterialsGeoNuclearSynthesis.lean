@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Bridges.CrossDomainPhaseInstances
+public import Chemlib.Thermodynamics.FluidPhases
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion

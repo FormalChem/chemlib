@@ -20,110 +20,104 @@ No continuity, strict dissipation or backward evolution is assumed.
 
 namespace Chemlib.Dynamics
 
-/-- A family of semiflows with a Lyapunov function on each admissible state space. -/
-class DynamicalFlowSystem (M : Type*) (State : outParam Type*) where
+/-- A semiflow with a Lyapunov function on its admissible states. -/
+structure DynamicalFlow (State : Type*) where
   /-- Evolution for a given elapsed time. -/
-  flow : M → ℝ → State → State
+  flow : ℝ → State → State
   /-- Admissible initial states. -/
-  invariantSet : M → Set State
+  invariantSet : Set State
   /-- Scalar energy of a state. -/
-  energy : M → State → ℝ
+  energy : State → ℝ
   /-- Zero elapsed time leaves admissible states unchanged. -/
-  flow_zero : ∀ m x, x ∈ invariantSet m → flow m 0 x = x
+  flow_zero : ∀ x, x ∈ invariantSet → flow 0 x = x
   /-- Two successive forward steps compose by adding times. -/
-  flow_add : ∀ m s t, 0 ≤ s → 0 ≤ t → ∀ x, x ∈ invariantSet m →
-    flow m (s + t) x = flow m s (flow m t x)
+  flow_add : ∀ s t, 0 ≤ s → 0 ≤ t → ∀ x, x ∈ invariantSet →
+    flow (s + t) x = flow s (flow t x)
   /-- Forward motion preserves admissibility. -/
-  forward_invariant : ∀ m t, 0 ≤ t → ∀ x, x ∈ invariantSet m → flow m t x ∈ invariantSet m
+  forward_invariant : ∀ t, 0 ≤ t → ∀ x, x ∈ invariantSet → flow t x ∈ invariantSet
   /-- Energy cannot increase along a forward trajectory. -/
-  energy_nonincreasing : ∀ m s t, 0 ≤ s → s ≤ t → ∀ x, x ∈ invariantSet m →
-    energy m (flow m t x) ≤ energy m (flow m s x)
+  energy_nonincreasing : ∀ s t, 0 ≤ s → s ≤ t → ∀ x, x ∈ invariantSet →
+    energy (flow t x) ≤ energy (flow s x)
 
-namespace DynamicalFlowSystem
+namespace DynamicalFlow
 
-variable {M State : Type*} [DynamicalFlowSystem M State] (m : M)
-  {x : State} {s t : ℝ}
+variable {State : Type*} (m : DynamicalFlow State) {x : State} {s t : ℝ}
 
 /-- Energy along an admissible orbit is antitone on the forward time axis. -/
-theorem energy_monotone_antitoneOn (hx : x ∈ invariantSet m) :
-    AntitoneOn (fun r ↦ energy m (flow m r x)) (Set.Ici 0) :=
-  fun _ hs _ _ h ↦ energy_nonincreasing m _ _ hs h x hx
+theorem energy_monotone_antitoneOn (hx : x ∈ m.invariantSet) :
+    AntitoneOn (fun r ↦ m.energy (m.flow r x)) (Set.Ici 0) :=
+  fun _ hs _ _ h ↦ m.energy_nonincreasing _ _ hs h x hx
 
 /-- Initial energy bounds every later observation. -/
-theorem energy_le_initial (hx : x ∈ invariantSet m) (ht : 0 ≤ t) :
-    energy m (flow m t x) ≤ energy m x := by
-  simpa only [flow_zero m x hx] using energy_nonincreasing m 0 t le_rfl ht x hx
+theorem energy_le_initial (hx : x ∈ m.invariantSet) (ht : 0 ≤ t) :
+    m.energy (m.flow t x) ≤ m.energy x := by
+  simpa only [m.flow_zero x hx] using m.energy_nonincreasing 0 t le_rfl ht x hx
 
 /-- Taking another step can only reduce the energy at the intermediate point. -/
-theorem semiflow_comp_le (hx : x ∈ invariantSet m) (hs : 0 ≤ s) (ht : 0 ≤ t) :
-    energy m (flow m s (flow m t x)) ≤ energy m (flow m t x) :=
-  energy_le_initial m (forward_invariant m t ht x hx) hs
+theorem semiflow_comp_le (hx : x ∈ m.invariantSet) (hs : 0 ≤ s) (ht : 0 ≤ t) :
+    m.energy (m.flow s (m.flow t x)) ≤ m.energy (m.flow t x) :=
+  m.energy_le_initial (m.forward_invariant t ht x hx) hs
 
 /-- The whole forward orbit is admissible. -/
-theorem positive_orbit_contained (hx : x ∈ invariantSet m) :
-    (fun t ↦ flow m t x) '' Set.Ici 0 ⊆ invariantSet m := by
+theorem positive_orbit_contained (hx : x ∈ m.invariantSet) :
+    (fun t ↦ m.flow t x) '' Set.Ici 0 ⊆ m.invariantSet := by
   rintro _ ⟨t, ht, rfl⟩
-  exact forward_invariant m t ht x hx
+  exact m.forward_invariant t ht x hx
 
 /-- An energy cutoff remains valid at all later times. -/
-theorem sublevel_forward_invariant (hx : x ∈ invariantSet m) {c : ℝ}
-    (hc : energy m x ≤ c) (ht : 0 ≤ t) : energy m (flow m t x) ≤ c :=
-  (energy_le_initial m hx ht).trans hc
+theorem sublevel_forward_invariant (hx : x ∈ m.invariantSet) {c : ℝ}
+    (hc : m.energy x ≤ c) (ht : 0 ≤ t) : m.energy (m.flow t x) ≤ c :=
+  (m.energy_le_initial hx ht).trans hc
 
 /-- Intersecting the admissible set with an energy sublevel gives another invariant set. -/
 theorem invariant_inter_sublevel (c : ℝ) (ht : 0 ≤ t) :
-    Set.MapsTo (flow m t) (invariantSet m ∩ {y | energy m y ≤ c})
-      (invariantSet m ∩ {y | energy m y ≤ c}) :=
-  fun y hy ↦ ⟨forward_invariant m t ht y hy.1, sublevel_forward_invariant m hy.1 hy.2 ht⟩
+    Set.MapsTo (m.flow t) (m.invariantSet ∩ {y | m.energy y ≤ c})
+      (m.invariantSet ∩ {y | m.energy y ≤ c}) :=
+  fun y hy ↦ ⟨m.forward_invariant t ht y hy.1, m.sublevel_forward_invariant hy.1 hy.2 ht⟩
 
 /-- Iteration with a fixed step agrees with evolution over the total elapsed time. -/
-theorem flow_iterate (hx : x ∈ invariantSet m) (ht : 0 ≤ t) (n : ℕ) :
-    (flow m t)^[n] x = flow m (n * t) x := by
+theorem flow_iterate (hx : x ∈ m.invariantSet) (ht : 0 ≤ t) (n : ℕ) :
+    (m.flow t)^[n] x = m.flow (n * t) x := by
   induction n with
-  | zero => simp [flow_zero m x hx]
+  | zero => simp [m.flow_zero x hx]
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih, Nat.cast_succ, add_mul, one_mul, add_comm,
-      flow_add m t _ ht (mul_nonneg (Nat.cast_nonneg n) ht) x hx]
+      m.flow_add t _ ht (mul_nonneg (Nat.cast_nonneg n) ht) x hx]
 
 /-- Every discrete sample of a forward orbit is admissible. -/
-theorem flow_iterate_mem_invariantSet (hx : x ∈ invariantSet m) (ht : 0 ≤ t) (n : ℕ) :
-    (flow m t)^[n] x ∈ invariantSet m := by
-  rw [flow_iterate m hx ht]
-  exact forward_invariant m _ (mul_nonneg (Nat.cast_nonneg n) ht) x hx
+theorem flow_iterate_mem_invariantSet (hx : x ∈ m.invariantSet) (ht : 0 ≤ t) (n : ℕ) :
+    (m.flow t)^[n] x ∈ m.invariantSet := by
+  rw [m.flow_iterate hx ht]
+  exact m.forward_invariant _ (mul_nonneg (Nat.cast_nonneg n) ht) x hx
 
 /-- A fixed point of one forward step recurs at each multiple of that step. -/
-theorem fixed_point_invariant (hx : x ∈ invariantSet m) (ht : 0 ≤ t)
-    (h : flow m t x = x) (n : ℕ) : flow m (n * t) x = x := by
-  rw [← flow_iterate m hx ht]
+theorem fixed_point_invariant (hx : x ∈ m.invariantSet) (ht : 0 ≤ t)
+    (h : m.flow t x = x) (n : ℕ) : m.flow (n * t) x = x := by
+  rw [← m.flow_iterate hx ht]
   exact Function.iterate_fixed h n
 
 /-- A return to the initial state forces constant energy until the return. -/
-theorem energy_constant_of_orbit_return (hx : x ∈ invariantSet m) (hs : 0 ≤ s)
-    (hst : s ≤ t) (h : flow m t x = x) : energy m (flow m s x) = energy m x := by
-  refine le_antisymm (energy_le_initial m hx hs) ?_
-  simpa only [h] using energy_nonincreasing m s t hs hst x hx
+theorem energy_constant_of_orbit_return (hx : x ∈ m.invariantSet) (hs : 0 ≤ s)
+    (hst : s ≤ t) (h : m.flow t x = x) : m.energy (m.flow s x) = m.energy x := by
+  refine le_antisymm (m.energy_le_initial hx hs) ?_
+  simpa only [h] using m.energy_nonincreasing s t hs hst x hx
 
 /-- A positive period forces constant energy on the entire forward orbit. -/
-theorem energy_eq_of_periodic (hx : x ∈ invariantSet m) (ht : 0 < t)
-    (h : flow m t x = x) (hs : 0 ≤ s) : energy m (flow m s x) = energy m x := by
+theorem energy_eq_of_periodic (hx : x ∈ m.invariantSet) (ht : 0 < t)
+    (h : m.flow t x = x) (hs : 0 ≤ s) : m.energy (m.flow s x) = m.energy x := by
   obtain ⟨n, hn⟩ := exists_nat_gt (s / t)
-  exact energy_constant_of_orbit_return m hx hs ((div_lt_iff₀ ht).mp hn).le
-    (fixed_point_invariant m hx ht.le h n)
-
-end DynamicalFlowSystem
-
-end Chemlib.Dynamics
-
-namespace Chemlib.Dynamics.DynamicalFlowSystem
+  exact m.energy_constant_of_orbit_return hx hs ((div_lt_iff₀ ht).mp hn).le
+    (m.fixed_point_invariant hx ht.le h n)
 
 open Chemlib.Foundations.Units
 
 /-- A physical sampling interval gives an energy bound at every sample. -/
-theorem sampled_energy_le {M X : Type*} [DynamicalFlowSystem M X] (m : M)
-    {x : X} (hx : x ∈ invariantSet m) (dt : Quantity (base .time))
+theorem sampled_energy_le (hx : x ∈ m.invariantSet) (dt : Quantity (base .time))
     (ht : 0 ≤ dt.value) (n : ℕ) :
-    energy m ((flow m dt.value)^[n] x) ≤ energy m x := by
-  rw [flow_iterate m hx ht]
-  exact energy_le_initial m hx (mul_nonneg (Nat.cast_nonneg n) ht)
+    m.energy ((m.flow dt.value)^[n] x) ≤ m.energy x := by
+  rw [m.flow_iterate hx ht]
+  exact m.energy_le_initial hx (mul_nonneg (Nat.cast_nonneg n) ht)
 
-end Chemlib.Dynamics.DynamicalFlowSystem
+end DynamicalFlow
+
+end Chemlib.Dynamics

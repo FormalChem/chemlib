@@ -2,12 +2,12 @@ module
 
 public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
 public import Chemlib.StatisticalMechanics.IsingPeierlsContours
-public import Chemlib.Bridges.CrossDomainPhaseInstances
+public import Chemlib.Thermodynamics.FluidPhases
 public import Chemlib.Bridges.PhaseCanonicalBridge
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
-public import Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge
+public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 public import Chemlib.StatisticalMechanics.EnsembleBridge
 public import Chemlib.StatisticalMechanics.EnsembleEquivalence

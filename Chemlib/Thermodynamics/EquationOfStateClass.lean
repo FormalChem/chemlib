@@ -67,92 +67,11 @@ noncomputable section
 
 open Chemlib.Foundations.Premises
 
--- Lean bundles inherited fields into one constructor argument. Keep the flat public
--- constructor, projections and eliminators available to clients of the original API.
-namespace Carriers
-
-set_option genSizeOf false in
 /-- Ideal gas with the positive molar gas constant as its sole premise. -/
 structure IdealGasEOS extends GasConstant
 
-end Carriers
-
-/-- Carrier for the ideal-gas equation of state `p = R T / V`. -/
-abbrev IdealGasEOS := Carriers.IdealGasEOS
-
-namespace IdealGasEOS
-
-universe u
-
-/-- The underlying positive molar gas constant. -/
-abbrev toGasConstant (self : IdealGasEOS) : GasConstant :=
-  Carriers.IdealGasEOS.toGasConstant self
-
-/-- Molar gas constant in J/(mol K). -/
-abbrev R (self : IdealGasEOS) : ℝ := self.toGasConstant.R
-
-/-- Positivity of the molar gas constant. -/
-theorem R_pos (self : IdealGasEOS) : 0 < self.R := self.toGasConstant.R_pos
-
-/-- Construct an ideal gas from the value and its positivity proof. -/
-@[match_pattern] abbrev mk (R : ℝ) (R_pos : 0 < R) : IdealGasEOS := ⟨⟨R, R_pos⟩⟩
-
-/-- Flat construction from the two fields. -/
-abbrev mk._flat_ctor := @mk
-
-/-- The ideal gas has a single constructor. -/
-abbrev ctorIdx (_ : IdealGasEOS) : Nat := 0
-
-/-- Eliminate an ideal gas using its gas constant and positivity proof. -/
-abbrev rec {motive : IdealGasEOS → Sort u}
-    (mk : ∀ (R : ℝ) (R_pos : 0 < R), motive (IdealGasEOS.mk R R_pos))
-    (t : IdealGasEOS) : motive t := mk t.R t.R_pos
-
-/-- Dependent elimination with the carrier first. -/
-abbrev recOn {motive : IdealGasEOS → Sort u} (t : IdealGasEOS)
-    (mk : ∀ (R : ℝ) (R_pos : 0 < R), motive (IdealGasEOS.mk R R_pos)) : motive t :=
-  mk t.R t.R_pos
-
-/-- Case analysis on the gas constant. -/
-abbrev casesOn {motive : IdealGasEOS → Sort u} (t : IdealGasEOS)
-    (mk : ∀ (R : ℝ) (R_pos : 0 < R), motive (IdealGasEOS.mk R R_pos)) : motive t :=
-  mk t.R t.R_pos
-
-/-- Equal ideal gases have equal gas constants. -/
-theorem mk.inj {R : ℝ} {R_pos : 0 < R} {R_1 : ℝ} {R_pos_1 : 0 < R_1}
-    (h : mk R R_pos = mk R_1 R_pos_1) : R = R_1 := congrArg IdealGasEOS.R h
-
-/-- Equality of ideal gases reduces to equality of their gas constants. -/
-theorem mk.injEq (R : ℝ) (R_pos : 0 < R) (R_1 : ℝ) (R_pos_1 : 0 < R_1) :
-    (mk R R_pos = mk R_1 R_pos_1) = (R = R_1) := by
-  exact propext ⟨mk.inj, by rintro rfl; rfl⟩
-
-/-- Equality elimination on the original scalar field. -/
-abbrev noConfusionType (P : Sort u) (t t' : IdealGasEOS) := (t.R = t'.R → P) → P
-
-/-- Apply a continuation to equality of gas constants. -/
-abbrev noConfusion {P : Sort u} {t t' : IdealGasEOS} (h : t = t') :
-    noConfusionType P t t' := fun k => k (congrArg IdealGasEOS.R h)
-
-/-- Constructor equality exposes the scalar equality. -/
-abbrev mk.noConfusion {P : Sort u} {R : ℝ} {R_pos : 0 < R} {R' : ℝ} {R_pos' : 0 < R'}
-    (h : mk R R_pos = mk R' R_pos') (k : R = R' → P) : P := k (mk.inj h)
-
--- Retain the original generated name for existing clients.
-set_option linter.auxLemma false in
-/-- The original flat representation has the size of the gas constant. -/
-def _sizeOf_1 (t : IdealGasEOS) : Nat := sizeOf t.toGasConstant
-
-instance _sizeOf_inst : SizeOf IdealGasEOS := ⟨fun t => sizeOf t.toGasConstant⟩
-
-/-- Structural size using the original two constructor arguments. -/
-theorem mk.sizeOf_spec (R : ℝ) (R_pos : 0 < R) :
-    sizeOf (mk R R_pos) = 1 + sizeOf R + sizeOf R_pos := rfl
-
-end IdealGasEOS
-
 /-- The ideal-gas carrier realizes an equation of state with zero excluded volume. -/
-instance : EquationOfState IdealGasEOS where
+instance instEquationOfStateIdealGasEOS : EquationOfState IdealGasEOS where
   minVolume _ := 0
   minVolume_nonneg _ := le_rfl
   gasConstant m := m.R

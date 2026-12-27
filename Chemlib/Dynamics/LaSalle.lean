@@ -41,7 +41,7 @@ noncomputable section
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A complete autonomous flow, with time derivative given by the vector field. -/
-structure ModelAssumptions (f : E → E) where
+structure FlowModel (f : E → E) where
   /-- A continuous flow defined for all real times. -/
   flow : Flow ℝ E
   /-- Each trajectory has the prescribed velocity at every time. -/
@@ -71,7 +71,7 @@ theorem invariantCore_greatest (φ : Flow ℝ E) (S : Set E) :
   · simpa using hy 0
   · simpa only [← φ.map_add] using hy (s + t)
 
-variable {f : E → E} {V : E → ℝ} (m : ModelAssumptions f)
+variable {f : E → E} {V : E → ℝ} (m : FlowModel f)
 
 /-- A nonpositive orbital derivative makes energy nonincreasing along the solution. -/
 theorem energy_antitone {x : ℝ → E}
@@ -83,6 +83,14 @@ theorem energy_antitone {x : ℝ → E}
     (fun t ht => (h t ht).continuousWithinAt)
     (fun t ht => (h t (interior_subset ht)).mono interior_subset)
     (fun t ht => hd t (interior_subset ht))
+
+/-- Every forward orbit stays in the closed energy sublevel of its starting point. -/
+theorem orbit_sublevel {X : Type*} (m : DynamicalFlow X)
+    {x : X} (hx : x ∈ m.invariantSet) :
+    Set.MapsTo (fun t => m.flow t x) (Set.Ici 0)
+      (m.invariantSet ∩ {y | m.energy y ≤ m.energy x}) :=
+  fun _ ht => m.invariant_inter_sublevel (m.energy x) ht
+    ⟨hx, show m.energy x ≤ m.energy x from le_rfl⟩
 
 /-- A nonpositive orbital derivative keeps each sublevel forward invariant. -/
 theorem sublevel_forwardInvariant (hV : Differentiable ℝ V)
@@ -284,7 +292,7 @@ theorem lyapunov_asymptotic_stability {p : E} (hp : PositiveDefinite V p)
 
 section ForwardSolutions
 
-variable {ι : Type*} [Fintype ι] {F : (ι → ℝ) → (ι → ℝ)} (model : ModelAssumptions F)
+variable {ι : Type*} [Fintype ι] {F : (ι → ℝ) → (ι → ℝ)} (model : FlowModel F)
 
 /-- A full orbit supplies a forward solution with the library's one-sided initial derivative. -/
 theorem orbit_globalForward (z : ι → ℝ) :
@@ -350,7 +358,7 @@ open scoped Matrix.Norms.Operator
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The flow of the real constant-coefficient system in its original coordinates. -/
-def linearModel (A : Matrix n n ℝ) : ModelAssumptions A.mulVec where
+def linearModel (A : Matrix n n ℝ) : FlowModel A.mulVec where
   flow := {
     toFun := fun t z => exp (t • A) *ᵥ z
     cont' := by
@@ -522,7 +530,7 @@ end Linear
 end
 
 /-- The one-dimensional identity matrix supplies a complete linear flow. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (1 : Matrix Unit Unit ℝ).mulVec) :=
+theorem modelAssumptions_nonempty : Nonempty (FlowModel (1 : Matrix Unit Unit ℝ).mulVec) :=
   ⟨linearModel 1⟩
 
 end Chemlib.Dynamics.LaSalle
@@ -654,20 +662,6 @@ theorem hornJacksonEnergy_eq_system (xStar z : ι → ℝ) :
       Chemlib.Kinetics.ReactionNetworkSystem.hornJacksonEnergy xStar z := by
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
-
-end Chemlib.Dynamics.LaSalle
-
-namespace Chemlib.Dynamics.LaSalle
-
-open DynamicalFlowSystem
-
-/-- Every forward orbit stays in the closed energy sublevel of its starting point. -/
-theorem orbit_sublevel {M X : Type*} [DynamicalFlowSystem M X] (m : M)
-    {x : X} (hx : x ∈ invariantSet m) :
-    Set.MapsTo (fun t => flow m t x) (Set.Ici 0)
-      (invariantSet m ∩ {y | energy m y ≤ energy m x}) :=
-  fun _ ht => invariant_inter_sublevel m (energy m x) ht
-    ⟨hx, show energy m x ≤ energy m x from le_rfl⟩
 
 end Chemlib.Dynamics.LaSalle
 

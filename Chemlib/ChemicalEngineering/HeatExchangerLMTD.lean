@@ -5,7 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
 public import Chemlib.Meta.DimEq
 public import Chemlib.Foundations.Premises
@@ -427,7 +427,7 @@ theorem cocurrent_area_eq_requiredArea (h : CocurrentBalance U Ch Cc A Th Tc) :
   exact area_of_duty h.U_pos h.driving_pos (hp ▸ mul_pos h.driving_pos (Real.exp_pos _))
     (cocurrent_duty_eq_UA_logMean h)
 
-/-- Given the temperatures at the hot inlet end, the two balances admit a solution
+/-- Given the temperatures at the hot inlet end, the two balances have a solution
 for all positive capacities, including the balanced limit. -/
 theorem countercurrent_solution_exists {Th0 Tc0 : ℝ}
     (hU : 0 < U) (hCh : 0 < Ch) (hCc : 0 < Cc) (hA : 0 < A) (hdrive : Tc0 < Th0) :
@@ -583,18 +583,18 @@ theorem countercurrent_duty_eq_flux {U Ch Cc A : ℝ} {Th Tc : ℝ → ℝ}
   countercurrent_duty_eq_UA_logMean h
 
 /-- Two uniform reservoirs exchange equal and opposite heat flows driven by their gap. -/
-noncomputable instance instReservoirFlux : LinearFluxLaw HeatTransferSurface (ℝ × ℝ) where
-  response s :=
+noncomputable def reservoirFlux (s : HeatTransferSurface) : LinearFluxLaw (ℝ × ℝ) where
+  response :=
     let gap := ContinuousLinearMap.fst ℝ ℝ ℝ - ContinuousLinearMap.snd ℝ ℝ ℝ
     gap.smulRight (LinearTransportLaw.L s • gap)
 
 /-- The test temperatures pair with the outgoing and incoming heat duty. -/
 theorem reservoir_response (s : HeatTransferSurface) (x y : ℝ × ℝ) :
-    LinearFluxLaw.response s x y = (x.1 - x.2) * LinearTransportLaw.J s (y.1 - y.2) := rfl
+    (reservoirFlux s).response x y = (x.1 - x.2) * LinearTransportLaw.J s (y.1 - y.2) := rfl
 
 /-- The quadratic pairing of temperature and heat flow is nonnegative. -/
 theorem reservoir_dissipation_nonneg (s : HeatTransferSurface) (x : ℝ × ℝ) :
-    0 ≤ LinearFluxLaw.dissipation s x := by
+    0 ≤ (reservoirFlux s).dissipation x := by
   apply LinearFluxLaw.dissipation_nonneg_of_posSemidef
   intro y
   rw [reservoir_response]
@@ -603,7 +603,7 @@ theorem reservoir_dissipation_nonneg (s : HeatTransferSurface) (x : ℝ × ℝ) 
 /-- For positive reservoir temperatures the entropy gain is the pairing divided by T₁ T₂. -/
 theorem reservoir_entropy_gain (s : HeatTransferSurface) (a b : Premises.PositiveTemperature) :
     LinearTransportLaw.J s (a.T - b.T) * (1 / b.T - 1 / a.T) =
-      LinearFluxLaw.dissipation s (a.T, b.T) / (a.T * b.T) := by
+      (reservoirFlux s).dissipation (a.T, b.T) / (a.T * b.T) := by
   rw [LinearFluxLaw.dissipation, reservoir_response]
   have := a.T_pos
   have := b.T_pos
