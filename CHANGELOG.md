@@ -1,5 +1,84 @@
 # Changelog
 
+## [0.32.0] - 2026-12-27
+
+### Breaking Changes & Architectural Cleanup (Goal 1)
+
+This is a **pre-1.0 lockstep breaking release** removing legacy compatibility shells,
+bolt-on compliance wrappers, transitive import pollution, and regex-based architecture
+quotas, paired with lockstep migration of downstream `FormalChem`. It delivers a clean,
+baggage-free foundation without prematurely claiming full Mathlib parity.
+
+- **Net deletion across `Chemlib/`:** reduced from **472 → 455** Lean files (**Δ −17**),
+  **165,701 → 163,404** total lines (**Δ −2,297**), **142,036 → 140,495** non-empty lines
+  (**Δ −1,541**), and **118,495 → 115,978** code-only non-empty lines (**Δ −2,517**).
+- **Deleted compatibility shells & shims:**
+  - Removed all **13** pure-forwarding stub modules (`EOSPhaseInstances`, `PhaseInstances`,
+    `SolutionMixtureInstances`, `CrossDomainPhaseInstances`, `DomainMixtureInstances`,
+    `CrossDomainNetworkInstances`, `SpectroscopyHamiltonianInstances`,
+    `KineticsNetworkInstances`, `ReactionNetworkInstances`, `QuantumModelInstances`,
+    `HamiltonianInstances`, `ElectrochemicalSystemsSynthesis`,
+    `CanonicalMicroscopicBridge`).
+  - Removed all **18** handwritten `IdealGasEOS` compatibility shims in
+    `Chemlib/Thermodynamics/EquationOfStateClass.lean`.
+  - Unified `docs/API_EVOLUTION.md`, `docs/zh-CN/API_EVOLUTION.md`, and
+    `DECISION_MAKING.md` around the pre-1.0 lockstep breaking-change and audit contract.
+- **Core class admission & bolt-on removal:**
+  - Retained **11** kernel-admitted core classes (`EquationOfState`, `CanonicalEnsemble`,
+    `ActivatedRateLaw`, `AdsorptionIsotherm`, `StoichiometricSystem`, `LinearTransportLaw`,
+    `ReversibleInterface`, `ChemicalMixture`, `ThermodynamicPhase`,
+    `ReactionNetworkSystem`, `QuantumHamiltonianSystem`), each verified by Lean kernel
+    `Expr.getUsedConstants` to have **7–22** distinct non-trivial data carriers and
+    **9–43** external proof-term consumer modules.
+  - Demoted `DynamicalFlowSystem` → `structure DynamicalFlow`, `MolecularStructureSystem`
+    → `structure MolecularStructure`, and `LinearFluxLaw` → plain `structure LinearFluxLaw`.
+  - Retired **4** modules with **61/61** audited `declaration_map` dispositions:
+    - `CORE-QUANT-21` (`Operators/HamiltonianFamily.lean`, split across `HamiltonianClass`,
+      `HamiltonianModels`, `Unbounded`, and `KatoRellich`, renaming `groundEnergy` →
+      `energyLowerBound`);
+    - `QuantumChemistry-SymmetricCore` (`Operators/SymmetricCore.lean`, merged into
+      `Operators/Symmetric.lean`, with Pauli/Rabi theorems moved to `SpinHalf` and
+      `TwoLevelRabi` preserving `Chemlib.QuantumChemistry.Operators.*` FQNs);
+    - `CORE-BRIDGE-01` (`Bridges/DimensionalCrossDomain.lean`, merged into
+      `Bridges/DimensionalLaws.lean`);
+    - `M4-W9-EinsteinHeatCapacity` (`MaterialsAndSolidState/EinsteinHeatCapacity.lean`,
+      unified into `StatisticalMechanics/EinsteinSolid.lean` retaining both `hν` and `ℏω`
+      parameterizations and reusing 3 shared `HarmonicOscillatorEnsemble` theorems).
+  - Removed all **134** bolt-on tail groups, all **22** zero-caller `chemlib_crn` tail
+    theorems, empty-field carriers (`CoulombModel`, `OpenNetworkStoich`, 4 `ArrheniusProcess`
+    wrappers, and 4 pure-inheritance EOS wrappers), and **18** single/low-coupling `Prop`-only
+    `ModelAssumptions` wrappers; renamed `LaSalle.ModelAssumptions` → `FlowModel` and 9
+    domain data models (`KineticAssayModel`, `ControlChartModel`, `EnzymeThermalModel`,
+    `ProofreadingModel`, `HenryEquilibriumModel`, `TransitionStateModel`,
+    `FrontierOrbitalModel`, `TwoLevelModel`, `RedoxCatalysisModel`).
+- **Dependency direction & transitive import layering:**
+  - Moved `DimensionalLaws`, `StoichiometricSystemInterface`, `LinearTransportInterface`,
+    and `LatticeClosureIteration` from `Chemlib/Foundations/` to `Chemlib/Bridges/`
+    (eliminating all **22** reverse `Foundations → domain` imports and removing
+    `FOUNDATION_EXCLUSIONS`).
+  - Cut `MeasureTheory` and `Analysis.Fourier` leakage across `Foundations` (**19/19**),
+    `Composition` (**11/11**), and `Structure` core (**19/19**, with `CoulsonFormula` and
+    `Structure.All` as explicit integral/barrel exceptions) via zero-new-file acyclic moves
+    (`UnitSystems → CaratheodoryFlow`, `StoichCore → Kinetics/Network`,
+    `SachsTheorem ↔ CoulsonFormula`, `PointGroupRepresentation → DimensionalMaterials` +
+    `OrganometallicCatalyticCycle`), enforced by Lean 4.36 `assert_not_exists` /
+    `assert_not_imported` guards and standalone CI `#check_assertions!`.
+- **Mathematical semantics & kernel-backed CI metrics:**
+  - Restored `[Fintype]` indexing on `ReactionNetworkSystem`; wired `chemlib_maxwell` to
+    real `ContDiffAt ℝ 2` (`SliceC2`) via `MaxwellRelations.mixedPartials_commute` instead
+    of assuming `MixedPartials`.
+  - Replaced syntactic regex coverage quotas in `scripts/architecture_metrics.py` with
+    Lean kernel `Expr.getUsedConstants` analysis (`--check-v032`, `catalog/carriers.yaml`,
+    **11,011** theorems with **109** `*_nonempty` witnesses reported separately, median proof
+    length **4** lines, `≤ 2`-line share **28.91%**), added **12** deterministic negative
+    fixtures in `scripts/self_test_ci.py`, extended `scripts/audit.py` for multi-target
+    `declaration_map` retirements, and hardened `check_repo.py` / `kernel.py` (`type_index`
+    live freshness check, generic `.gz` hygiene scan, deterministic gzip OS byte `0xff`).
+- **Audit & catalog state:** **420** active proved entries (**9,116** registered theorems,
+  **123** witnessed premise structures, **22,848** indexed type declarations), **212**
+  `verified_faithful` / **208** `verified_with_caveats` / **0** `stale`, **4** newly retired
+  entries (**9** total).
+
 ## [0.31.0] - 2026-12-27
 
 ### Added

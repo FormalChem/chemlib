@@ -1,9 +1,9 @@
 # chemlib
 
-[![Release](https://img.shields.io/badge/release-v0.31.0-blue)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.32.0-blue)](CHANGELOG.md)
 [![Lean](https://img.shields.io/badge/Lean-4.36.0-purple)](lean-toolchain)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
-[![Audit](https://img.shields.io/badge/audit-424%2F424%20fresh-brightgreen)](docs/SEMANTIC_AUDIT.md)
+[![Audit](https://img.shields.io/badge/audit-420%2F420%20fresh-brightgreen)](docs/SEMANTIC_AUDIT.md)
 
 **A strictly audited, machine-checked core library of chemistry in Lean 4.**
 
@@ -24,7 +24,7 @@ Add `chemlib` to your `lakefile.toml`:
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.31.0"
+rev = "v0.32.0"
 ```
 
 Fetch the prebuilt `mathlib` oleans with `lake exe cache get`. Prebuilt `chemlib` artifacts
@@ -70,56 +70,64 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 
 | Metric | Value |
 |---|---:|
-| Lean 4 modules | **472** under `Chemlib/` (**450** non-barrel + **22** domain `All.lean` barrels) plus the root `Chemlib.lean`, giving **473** compiled modules |
-| Catalog entries | **424** proved (**9,310** registered theorems; **5** retired entries) |
-| Audited declarations | **9,322** (9,310 catalog theorems + 12 shared `Foundations.Premises` declarations) |
-| Semantic audit verdicts | **270** `verified_faithful` (63.7%), **154** `verified_with_caveats` (36.3%), **0** `stale` |
-| Witnessed premise structures | **143** |
+| Lean 4 files | **455** under `Chemlib/` (**433** non-barrel modules + **22** domain `All.lean` barrels) plus the root `Chemlib.lean`, giving **456** compiled modules |
+| Catalog entries | **420** proved (**9,116** registered theorems; **4** retired entries in `v0.32.0`, **9** in total) |
+| Audited declarations | **9,128** (9,116 catalog theorems + 12 shared `Foundations.Premises` declarations) |
+| Semantic audit verdicts | **212** `verified_faithful` (50.5%), **208** `verified_with_caveats` (49.5%), **0** `stale` |
+| Kernel theorems / witnesses | **11,011** kernel theorems plus **109** separate `*_nonempty` witnesses (median proof length **4** lines, `<= 2`-line share **28.91%**) |
+| Witnessed premise structures | **123** |
 | `sorry`, non-standard axioms, files over 800 lines | **0**, **0**, **0** |
 | Bare `import Mathlib.Tactic` lines, domain bare-constant modules without `Premises` | **0**, **0** |
 
-- **Core interfaces.** Fourteen carrier-parameterized typeclasses unify chemistry model
-  families: `ChemicalMixture`, `ThermodynamicPhase`, `ReactionNetworkSystem`,
-  `QuantumHamiltonianSystem`, `QuantumHamiltonianSystemFamily`, `EquationOfState`,
+- **Core interfaces.** Eleven kernel-admitted carrier-parameterized typeclasses unify
+  chemistry model families: `ChemicalMixture`, `ThermodynamicPhase`,
+  `ReactionNetworkSystem`, `QuantumHamiltonianSystem`, `EquationOfState`,
   `CanonicalEnsemble`, `ActivatedRateLaw`, `AdsorptionIsotherm`, `StoichiometricSystem`,
-  `LinearTransportLaw` (with `LinearFluxLaw`), `ReversibleInterface`,
-  `DynamicalFlowSystem`, and `MolecularStructureSystem`. Each fixes the minimal carrier
-  data of a model family, proves generic theorems once, and instantiates named carriers
-  that inherit them. The fourteen interface groups span **397** strict class modules and
-  supply **687** generic theorems, with **263** instances (**249** in pure-domain
-  modules, **13** foundational base instances, **0** external adapter instances, **0**
-  vacuous instances), **100.00%** pure-domain core-class adoption, **99.20%** direct
-  consumer coverage (**371/374** pure-domain modules with real body-reference consumers;
-  **0** non-terminal unconsumed modules and **6** audited terminal leaves), and **1–196**
-  domain consumer modules each.
+  `LinearTransportLaw`, and `ReversibleInterface`. Each fixes the minimal carrier data
+  of a model family, proves generic theorems once, and instantiates named carriers that
+  inherit them. Admission is verified through the Lean kernel `Expr.getUsedConstants`
+  dependency graph: each class has at least three distinct non-trivial data carriers
+  (7–22 observed) and at least two external proof-term consumer modules (9–43 observed).
+  The former `DynamicalFlowSystem`, `MolecularStructureSystem`, and `LinearFluxLaw`
+  interfaces are plain structures (`DynamicalFlow`, `MolecularStructure`,
+  `LinearFluxLaw`).
 - **Shared premises.** [`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   records physical state assumptions (positive temperature, pressure, volume, amount,
   concentration, and activity; fluid and solution states) through **13** premise
-  structures and appears in the public signatures of **202** modules.
+  structures; the library declares **123** witnessed premise structures in total.
 - **Dimensioned quantities.** `Chemlib.Foundations.Units` defines `Quantity d` indexed by
-  rational SI dimensions, exact defining constants, and unit scales; `dim_eq` discharges
-  dimension identities in **343** modules, and **353** modules declare **940** `chemlib_simp`
-  rules (**1,003** chemistry simp rules tracked by `domain_simp_rules_total`, covering
-  `chemlib_simp`, `chemlib_stoich_simp`, and `chemlib_thermo_simp`, plus **10**
-  `chemlib_maxwell_simp` rules registered in `Chemlib/Meta/ChemTactics.lean`, for
-  **1,013** across all four sets). **390** domain modules across **20/20**
-  domains use `Quantity` in public theorem signatures — **95.1%** of the **410** domain
-  modules (**403** `Quantity` modules in total), with **100%** domain `Quantity` coverage.
+  rational SI dimensions, exact defining constants, and unit scales; `Chemlib.Meta`
+  provides the `dim_eq`, `chemlib_simp`, `positivity`, and `fun_prop` extensions.
 - **Domains.** All **22** domain directories expose an `All` barrel; `import Chemlib`
-  re-exports all 22 barrels together with `Chemlib.Foundations.DimensionalLaws`. Proof
+  re-exports all 22 barrels together with `Chemlib.Bridges.DimensionalLaws`. Proof
   automation includes `dim_eq`, `chemlib_simp`, `positivity` and `fun_prop` extensions,
   `chemlib_auto`, and the chemistry tactic stack (`Chemlib.Meta.DomainSimpSets`,
   `ChemTacticsCore`, `StoichTactics`, `ThermoTactics`, `UnitConvertTactics`,
   `MaxwellTactics`, `CRNTactics`) providing `chemlib_pos`, `chemlib_units`,
   `chemlib_simp_all`, `chemlib_stoich`, `chemlib_thermo`, `chemlib_convert`,
-  `chemlib_bound`, `chemlib_maxwell`, `chemlib_crn`, and `chemlib_interval` across
-  **334** non-`Meta` modules. Four of these — `chemlib_crn` (**22** theorems / **11**
-  modules), `chemlib_maxwell` (**22** / **10**), `chemlib_convert` (**23** / **11**),
-  and `chemlib_interval` (**21** / **10**) — are genuine `TacticM`/`MetaM` decision
-  procedures deployed in real `Chemlib/` theorems.
+  `chemlib_bound`, `chemlib_maxwell`, `chemlib_crn`, and `chemlib_interval`. Four of
+  these — `chemlib_crn`, `chemlib_maxwell`, `chemlib_convert`, and `chemlib_interval` —
+  are genuine `TacticM`/`MetaM` decision procedures deployed in real `Chemlib/`
+  theorems; `chemlib_maxwell` consumes an explicit `ContDiffAt ℝ 2` `SliceC2` witness
+  and derives mixed-partial symmetry through `MaxwellRelations.mixedPartials_commute`.
+- **Architecture and audit.** `Foundations` has zero reverse domain imports and zero
+  transitive `MeasureTheory`/`Analysis.Fourier` imports; all **49/49** core modules
+  (**19** `Foundations`, **11** `Composition`, **19** `Structure`) are `MeasureTheory`-
+  and `Fourier`-free (`CoulsonFormula` and `Structure.All` are the explicit
+  barrel/integral exception). `scripts/architecture_metrics.py --check-v032` enforces
+  **11** admitted core classes, zero empty-field carriers, zero forwarding stubs, zero
+  reverse imports, zero overlays, and zero layering leaks from the Lean kernel
+  dependency graph; `scripts/self_test_ci.py` runs **12** deterministic negative
+  fixtures. All **420** catalog entries carry fresh dual-blind audits (**212**
+  `verified_faithful`, **208** `verified_with_caveats`, **0** `stale`), and `v0.32.0`
+  retired **4** entries with **61/61** declaration mappings. `v0.32.0` is a pre-1.0
+  lockstep breaking release: it removes legacy compatibility shells, forwarding stubs,
+  EOS shims, and bolt-on tail theorems, and migrates the downstream `FormalChem`
+  package with Lean equivalence proofs. This delivers a clean, baggage-free foundation;
+  it does not yet claim full Mathlib parity.
 - **Theoretical-chemistry results.** The library proves unbounded self-adjoint Hamiltonians
-  with full Kato–Rellich relative-bounded perturbation bounds, sector-dependent
-  `QuantumHamiltonianSystemFamily` ionization gaps, radial Coulomb Hardy and relative
+  with full Kato–Rellich relative-bounded perturbation bounds, sector-indexed
+  `QuantumHamiltonianSystem` ionization gaps, radial Coulomb Hardy and relative
   bounds, finite-basis Hartree–Fock existence, orthogonal symmetry actions on molecular
   wavefunctions, the hydrogenic radial spectrum with exact nuclear charge `Z`, one- and
   multi-dimensional finite-range lattice thermodynamic limits with cubical tiling, 2D
@@ -145,8 +153,8 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 - [`docs/API_MAP.md`](docs/API_MAP.md) ([中文](docs/zh-CN/API_MAP.md)) — import surfaces, core
   typeclasses, SI units, tactics, domain directory, and tutorials.
 - [`docs/API_EVOLUTION.md`](docs/API_EVOLUTION.md)
-  ([中文](docs/zh-CN/API_EVOLUTION.md)) — the `@[deprecated]` API lifecycle, zero-regression
-  compatibility contract, and promotion rules.
+  ([中文](docs/zh-CN/API_EVOLUTION.md)) — the pre-1.0 lockstep breaking-change and audit
+  policy, release verification contract, and promotion rules.
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)
   ([中文](docs/zh-CN/ASSUMPTION_LEDGER.md)) — every premise structure with its non-vacuity witness.
 - [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
@@ -159,13 +167,13 @@ Verify a checkout locally:
 ```bash
 lake build                         # compile the library with warnings as errors
 lake lint                          # batteries/runLinter via Chemlib.LintAll
-lake exe module-system             # verify all 473 compiled modules carry Lean 4.36 module data
+lake exe module-system             # verify all 456 compiled modules carry Lean 4.36 module data
 python3 -B scripts/check_repo.py   # catalog, audit anchors, source policy, axioms, hygiene
 ```
 
 `check_repo.py` runs standalone against the local Git history. Additional checks:
 `python3 -B scripts/docs_build.py --check`, `python3 -B scripts/export_ai_index.py --check`,
-`python3 -B scripts/build_blueprint.py --check`, `python3 -B scripts/architecture_metrics.py --check-v031`,
+`python3 -B scripts/build_blueprint.py --check`, `python3 -B scripts/architecture_metrics.py --check-v032`,
 `python3 -B scripts/self_test_ci.py`, and `bash scripts/check_examples.sh`.
 `python3 -B scripts/search_theorems.py --query <text>` and `--type <pattern>` search the
 indexed catalog and pure-AST declaration type index from the command line without building Lean.
@@ -188,7 +196,7 @@ If you use `chemlib` in your research, cite it with [`CITATION.cff`](CITATION.cf
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.31.0},
+  version = {0.32.0},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}

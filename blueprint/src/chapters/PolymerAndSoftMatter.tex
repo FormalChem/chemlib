@@ -29,7 +29,7 @@
 \label{Chemlib.PolymerAndSoftMatter.StepGrowth}
 \lean{Chemlib.PolymerAndSoftMatter.StepGrowth}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.PolymerAndSoftMatter.StepGrowth.dispersity_eq}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M3-StepGrowth-v1.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.PolymerAndSoftMatter.FreelyJointedChain}
 \lean{Chemlib.PolymerAndSoftMatter.FreelyJointedChain}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.PolymerAndSoftMatter.FreelyJointedChain.joint_gaussian_limit}
 \noindent\textit{Primary literature:} M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.\par
 
@@ -85,7 +85,7 @@
 \label{Chemlib.PolymerAndSoftMatter.RadiusOfGyration}
 \lean{Chemlib.PolymerAndSoftMatter.RadiusOfGyration}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.FreelyJointedChain,Chemlib.PolymerAndSoftMatter.StepGrowth}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.PolymerAndSoftMatter.FreelyJointedChain,Chemlib.PolymerAndSoftMatter.StepGrowth}
 \proves{Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq}
 \noindent\textit{Primary literature:} Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2.\par
 
@@ -93,7 +93,7 @@
 \label{Chemlib.PolymerAndSoftMatter.RouseDynamics}
 \lean{Chemlib.PolymerAndSoftMatter.RouseDynamics}
 \leanok
-\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.Premises,Chemlib.PolymerAndSoftMatter.GaussianChainSpring}
 \proves{Chemlib.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit}
 \noindent\textit{Primary literature:} P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280; M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 8\par
 
@@ -101,6 +101,6 @@
 \label{Chemlib.PolymerAndSoftMatter.FloryExponent}
 \lean{Chemlib.PolymerAndSoftMatter.FloryExponent}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.GaussianChainSpring,Chemlib.PolymerAndSoftMatter.RouseDynamics}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.PolymerAndSoftMatter.GaussianChainSpring,Chemlib.PolymerAndSoftMatter.RouseDynamics}
 \proves{Chemlib.PolymerAndSoftMatter.FloryExponent.floryRadius_three}
 \noindent\textit{Primary literature:} de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch. I.\par

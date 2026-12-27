@@ -117,17 +117,26 @@ Version increments:
   unchanged. Without changing any Lean declaration signature, pure catalog-metadata changes —
   semantic-audit re-evaluations, `L0`–`L3` derivation-depth grading updates, or `caveats`
   updates — also belong to PATCH.
-- **MINOR before `v1.0.0`.** Backward-compatible additive changes — new definitions, theorems,
-  modules, attributes, tactics, or import paths that remove or re-type nothing existing — raise
-  MINOR. Pure proof, documentation, or defect fixes raise PATCH. A breaking Full Lean Public API
-  change before `v1.0.0` should provide a deprecation alias wherever practical, document the
-  migration in the Release Notes, and raise at least MINOR.
+- **MINOR before `v1.0.0` (pre-1.0 lockstep breaking changes).** Backward-compatible additive
+  changes — new definitions, theorems, modules, attributes, tactics, or import paths that remove
+  or re-type nothing existing — raise MINOR. Pure proof, documentation, or defect fixes raise
+  PATCH. Before `v1.0.0`, `chemlib` does not promise compatibility shims, forwarding aliases,
+  or `@[deprecated]` retention cycles: a breaking Full Lean Public API change raises at least
+  MINOR and is delivered in lockstep with the same-release library synchronization, downstream
+  migration carrying kernel-checked Lean equivalence proofs (`OldStatement ↔ NewStatement`)
+  where statements or types change, a fresh independent heterogeneous dual-blind audit of every
+  affected catalog entry, and explicit `declaration_map` / `removed_declarations` retirement
+  auditing (see [`docs/API_EVOLUTION.md`](docs/API_EVOLUTION.md) §2). Unchanged protected
+  declarations keep their existing identity rather than being re-baselined.
 - **Standard SemVer from `v1.0.0`.** After `v1.0.0`, removing, renaming, moving, or re-typing
   any Full Lean Public API element raises MAJOR; backward-compatible additions raise MINOR; proof,
   documentation, and defect fixes raise PATCH.
 - **Review and release notes.** Breaking Full Lean Public API changes require a Tier 2 review
-  and are collected into a documented release with a migration note in its Release Notes (and,
-  where applicable, `docs/MIGRATION_*.md`).
+  and are collected into a documented release with a migration note in its Release Notes and
+  [`CHANGELOG.md`](CHANGELOG.md) (and, where applicable, `docs/MIGRATION_*.md`). Retired catalog
+  entries carry an explicit `retired_into`, `declaration_map`, and `removed_declarations`
+  disposition enforced by `scripts/audit.py`; real surviving caveats move to the receiving
+  entries.
 - **Immutable tags.** Releases are annotated tags and are never moved or rewritten; an audit
   record that cites a commit must keep that commit reachable in `main` history (merge commits,
   never hash-rewriting squashes).
@@ -227,6 +236,13 @@ Repository verification has one standalone mode:
   external checkout, but it still depends on this repository's complete local Git history
   (including the compaction baseline and the audit anchor commits recorded in
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)), so a shallow clone is not sufficient.
+- **Derived artifacts and kernel-backed gates.** Releases also check
+  `scripts/docs_build.py --check`, `scripts/export_ai_index.py --check`,
+  `scripts/build_blueprint.py --check`, `scripts/architecture_metrics.py --check-v032` (Lean
+  kernel `Expr.getUsedConstants` dependency graph, carrier adjudication, import layering and
+  overlay gates), `scripts/self_test_ci.py` (12 negative fixtures), and the standalone
+  `#check_assertions!` import-assertion step. `catalog/type_index.json.gz` is verified against
+  the live kernel declarations.
 
 Verification blocks on any failure. Historical `v0.5`–`v0.19` metadata and the archived
 ledger remain permanently inspectable at commit

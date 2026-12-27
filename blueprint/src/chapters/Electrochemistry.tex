@@ -37,7 +37,7 @@
 \label{Chemlib.Electrochemistry.ButlerVolmer}
 \lean{Chemlib.Electrochemistry.ButlerVolmer}
 \leanok
-\uses{Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.TransitionStateTheory,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Electrochemistry.ElectrochemicalPotential,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.TransitionStateTheory}
 \proves{Chemlib.Electrochemistry.bvEyringCurrent_eq}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.Electrochemistry.TafelKinetics}
 \lean{Chemlib.Electrochemistry.TafelKinetics}
 \leanok
-\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateClass}
 \proves{Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001), Ch. 3.\par
 
@@ -93,7 +93,7 @@
 \label{Chemlib.Electrochemistry.GouyChapman}
 \lean{Chemlib.Electrochemistry.GouyChapman}
 \leanok
-\uses{Chemlib.Electrochemistry.DebyeHuckelActivity,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Meta.DimEq}
+\uses{Chemlib.Electrochemistry.DebyeHuckelActivity,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems}
 \proves{Chemlib.Electrochemistry.GouyChapman.grahame}
 \noindent\textit{Primary literature:} G. Gouy, J. Phys. Theor. Appl. 9 (1910), 457-468; D. L. Chapman, Phil. Mag. 25 (1913), 475-481; Bard and Faulkner (2001), Ch. 13\par
 
@@ -117,7 +117,7 @@
 \label{Chemlib.Electrochemistry.LiquidJunction}
 \lean{Chemlib.Electrochemistry.LiquidJunction}
 \leanok
-\uses{Chemlib.Electrochemistry.NernstPlanck,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Electrochemistry.NernstPlanck,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises}
 \proves{Chemlib.Electrochemistry.LiquidJunction.potential_difference}
 \noindent\textit{Primary literature:} Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2.\par
 
@@ -136,12 +136,6 @@
 \uses{Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.Marcus,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.SimpSets}
 \proves{Chemlib.Electrochemistry.InterfaceKinetics.activatedRate_net_eq_bvCurrent}
 \noindent\textit{Primary literature:} Bard and Faulkner, Electrochemical Methods, 2nd ed. (2001); Marcus, Rev. Mod. Phys. 65 (1993), 599-610.\par
-
-\section{ElectrochemicalSystemsSynthesis}
-\label{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis}
-\lean{Chemlib.Electrochemistry.ElectrochemicalSystemsSynthesis}
-\leanok
-\uses{Chemlib.Bridges.DomainMixtureInstances,Chemlib.Electrochemistry.BatteryThermodynamics,Chemlib.Electrochemistry.LiquidJunction,Chemlib.Electrochemistry.NernstQuantityBridge,Chemlib.Electrochemistry.RotatingDisk,Chemlib.Electrochemistry.TafelIdentifiability.Main,Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver,Chemlib.Electrochemistry.TafelKinetics,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.SolutionMixtureInstances}
 
 \section{AssumptionLedger}
 \label{Chemlib.Electrochemistry.TafelIdentifiability.AssumptionLedger}

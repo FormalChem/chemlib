@@ -13,7 +13,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.DecayChains}
 \lean{Chemlib.NuclearAndRadiochemistry.DecayChains}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
+\uses{Chemlib.Foundations.Units,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
 \proves{Chemlib.NuclearAndRadiochemistry.DecayChains.bateman_initial_population}
 \noindent\textit{Primary literature:} Bateman, Proc. Cambridge Philos. Soc. 15 (1910), 423-427; Krane, Introductory Nuclear Physics (1988).\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.IsotopeAndStability}
 \lean{Chemlib.NuclearAndRadiochemistry.IsotopeAndStability}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.UnitConvertTactics,Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics,Chemlib.NuclearAndRadiochemistry.DeuteronBoundState}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.UnitConvertTactics,Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics,Chemlib.NuclearAndRadiochemistry.DeuteronBoundState}
 \proves{Chemlib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_strictConvex}
 \noindent\textit{Primary literature:} Krane, Introductory Nuclear Physics (1988); Melander and Saunders, Reaction Rates of Isotopic Molecules (1980).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics}
 \lean{Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.UnitConvertTactics,Chemlib.NuclearAndRadiochemistry.RadiationAttenuation}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.UnitConvertTactics,Chemlib.NuclearAndRadiochemistry.RadiationAttenuation}
 \proves{Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattered_energy}
 \noindent\textit{Primary literature:} Jackson, Classical Electrodynamics, 3rd ed. (1999), Ch. 14.\par
 
@@ -37,7 +37,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \lean{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory.transmission_closed}
 \noindent\textit{Primary literature:} Gamow, Z. Phys. 51 (1928), 204-212; Krane, Introductory Nuclear Physics (1988), Ch. 8.\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.DeuteronBoundState}
 \lean{Chemlib.NuclearAndRadiochemistry.DeuteronBoundState}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.UnitConvertTactics}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.UnitConvertTactics}
 \proves{Chemlib.NuclearAndRadiochemistry.DeuteronBoundState.unique_bound_state}
 \noindent\textit{Primary literature:} Krane, Introductory Nuclear Physics (1988), Ch. 4.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
 \lean{Chemlib.NuclearAndRadiochemistry.RadiocarbonDating}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Units,Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory}
 \proves{Chemlib.NuclearAndRadiochemistry.RadiocarbonDating.age_eq_meanLife_mul_log}
 \noindent\textit{Primary literature:} Libby, Radiocarbon Dating, 2nd ed. (1955).\par
 

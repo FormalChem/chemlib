@@ -1,14 +1,6 @@
 % Generated from chemlib metadata; domain: Bridges
 \chapter{Bridges}
 
-\section{Common dimensional laws across chemical disciplines}
-\label{Chemlib.Bridges.DimensionalCrossDomain}
-\lean{Chemlib.Bridges.DimensionalCrossDomain}
-\leanok
-\uses{Chemlib.AnalyticalChemistry.DimensionalAnalytical,Chemlib.Biochemistry.DimensionalBiochemistry,Chemlib.ChemicalEngineering.DimensionalTransport,Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Electrochemistry.DimensionalElectrochemistry,Chemlib.Foundations.DimensionalChemistry,Chemlib.Kinetics.DimensionalKinetics,Chemlib.MaterialsAndSolidState.ClassicalNucleation,Chemlib.MaterialsAndSolidState.DimensionalMaterials,Chemlib.NuclearAndRadiochemistry.DimensionalNuclear,Chemlib.PolymerAndSoftMatter.DimensionalPolymer,Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy,Chemlib.SurfaceAndCatalysis.DimensionalCatalysis,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.DimensionalThermodynamics}
-\proves{Chemlib.Bridges.DimensionalCrossDomain.osmoticPressure_eq_idealGasPressure}
-\noindent\textit{Primary literature:} Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).\par
-
 \section{Equilibrium measures, mixture balances, reaction cycles and inversion symmetry}
 \label{Chemlib.Bridges.ThermodynamicCrossDomain}
 \lean{Chemlib.Bridges.ThermodynamicCrossDomain}
@@ -29,7 +21,7 @@
 \label{Chemlib.Bridges.HamiltonianSymmetryBridge}
 \lean{Chemlib.Bridges.HamiltonianSymmetryBridge}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianInstances,Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection,Chemlib.Structure.PointGroupRepresentation}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.HamiltonianModels,Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection,Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection,Chemlib.Structure.PointGroupRepresentation}
 \proves{Chemlib.Bridges.HamiltonianSymmetryBridge.forbiddenDipole}
 \noindent\textit{Primary literature:} Cotton, Chemical Applications of Group Theory.\par
 
@@ -37,30 +29,38 @@
 \label{Chemlib.Bridges.PhaseCanonicalBridge}
 \lean{Chemlib.Bridges.PhaseCanonicalBridge}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.PhaseInstances}
+\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.NonidealOpenThermodynamics}
 \proves{Chemlib.Bridges.PhaseCanonicalBridge.Corresponds.gibbs}
 \noindent\textit{Primary literature:} Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3.\par
 
-\section{CrossDomainNetworkInstances}
-\label{Chemlib.Bridges.CrossDomainNetworkInstances}
-\lean{Chemlib.Bridges.CrossDomainNetworkInstances}
+\section{Dimensionally typed restatements of core physical laws}
+\label{Chemlib.Bridges.DimensionalLaws}
+\lean{Chemlib.Bridges.DimensionalLaws}
 \leanok
-\uses{Chemlib.ChemicalEngineering.ConsecutiveReactions,Chemlib.Dynamics.Brusselator,Chemlib.Dynamics.LotkaVolterra,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.EleyRideal,Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood}
+\uses{Chemlib.AnalyticalChemistry.DimensionalAnalytical,Chemlib.Biochemistry.DimensionalBiochemistry,Chemlib.ChemicalEngineering.DimensionalTransport,Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.DimensionalElectrochemistry,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Kinetics.DimensionalKinetics,Chemlib.Kinetics.FirstOrderRateLaws,Chemlib.MaterialsAndSolidState.ClassicalNucleation,Chemlib.MaterialsAndSolidState.DimensionalMaterials,Chemlib.NuclearAndRadiochemistry.DimensionalNuclear,Chemlib.PolymerAndSoftMatter.DimensionalPolymer,Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy,Chemlib.SurfaceAndCatalysis.DimensionalCatalysis,Chemlib.SurfaceAndCatalysis.EyringTST,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ClapeyronEquation,Chemlib.Thermodynamics.DimensionalThermodynamics,Chemlib.Thermodynamics.VanDerWaals,Chemlib.Thermodynamics.VanTHoffEquation}
+\proves{Chemlib.Foundations.DimensionalLaws.idealGas_iff}
+\noindent\textit{Primary literature:} Atkins and de Paula, Physical Chemistry, 10th ed. (2014); BIPM, The International System of Units (SI), 9th ed. (2019).\par
 
-\section{CrossDomainPhaseInstances}
-\label{Chemlib.Bridges.CrossDomainPhaseInstances}
-\lean{Chemlib.Bridges.CrossDomainPhaseInstances}
+\section{Scalar transport channels and the Onsager response}
+\label{Chemlib.Bridges.LinearTransportInterface}
+\lean{Chemlib.Bridges.LinearTransportInterface}
 \leanok
-\uses{Chemlib.MaterialsAndSolidState.SommerfeldGas,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.FloryHuggins,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.StatisticalMechanics.IdealGasAndEnsembles,Chemlib.Thermodynamics.EOSPhaseInstances}
+\uses{Chemlib.Electrochemistry.LimitingCurrent,Chemlib.EnvironmentalAndGeochemistry.DarcyFlow,Chemlib.Foundations.LinearTransportClass,Chemlib.Thermodynamics.EntropyProduction}
+\proves{Chemlib.Foundations.LinearFluxLaw.onsager_nonneg}
+\noindent\textit{Primary literature:} Onsager, Reciprocal Relations in Irreversible Processes (1931); Bird et al., Transport Phenomena.\par
 
-\section{DomainMixtureInstances}
-\label{Chemlib.Bridges.DomainMixtureInstances}
-\lean{Chemlib.Bridges.DomainMixtureInstances}
+\section{Stoichiometric balances for networks and reactors}
+\label{Chemlib.Bridges.StoichiometricSystemInterface}
+\lean{Chemlib.Bridges.StoichiometricSystemInterface}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.ChemicalEngineering.BubbleDewPoint,Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.BatteryThermodynamics,Chemlib.Electrochemistry.DebyeHuckelActivity,Chemlib.Electrochemistry.NernstQuantityBridge,Chemlib.Meta.ChemTacticsCore,Chemlib.PolymerAndSoftMatter.FloryHuggins,Chemlib.PolymerAndSoftMatter.OsmoticVirial,Chemlib.Thermodynamics.SolutionMixtureInstances}
+\uses{Chemlib.ChemicalEngineering.ConversionSelectivity,Chemlib.Composition.OpenNetworks,Chemlib.Composition.PetriNet,Chemlib.Foundations.StoichiometricSystemClass,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.StoichiometryBridge,Chemlib.Thermodynamics.StoichiometryBridge}
+\proves{Chemlib.Foundations.StoichiometricSystem.massAction_conservation}
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory.\par
 
-\section{SpectroscopyHamiltonianInstances}
-\label{Chemlib.Bridges.SpectroscopyHamiltonianInstances}
-\lean{Chemlib.Bridges.SpectroscopyHamiltonianInstances}
+\section{Finite-height lattice fixed-point iteration and chemical closure operators}
+\label{Chemlib.Bridges.LatticeClosureIteration}
+\lean{Chemlib.Bridges.LatticeClosureIteration}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.Operators.QuantumModelInstances,Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection,Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi,Chemlib.StatisticalMechanics.RigidRotor}
+\uses{Chemlib.Kinetics.Network}
+\proves{Chemlib.Foundations.LatticeClosureIteration.iterate_bot_eq_lfp}
+\noindent\textit{Primary literature:} Birkhoff, Lattice Theory, 3rd ed. (1967); Davey and Priestley, Introduction to Lattices and Order, 2nd ed. (2002).\par
