@@ -1,6 +1,6 @@
 # chemlib
 
-[![Release](https://img.shields.io/badge/release-v0.33.0-blue)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.33.1-blue)](CHANGELOG.md)
 [![Lean](https://img.shields.io/badge/Lean-4.36.0-purple)](lean-toolchain)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Audit](https://img.shields.io/badge/audit-419%2F419%20fresh-brightgreen)](docs/SEMANTIC_AUDIT.md)
@@ -24,7 +24,7 @@ Add `chemlib` to your `lakefile.toml`:
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.33.0"
+rev = "v0.33.1"
 ```
 
 Fetch the prebuilt `mathlib` oleans with `lake exe cache get`. Prebuilt `chemlib` artifacts
@@ -204,7 +204,7 @@ If you use `chemlib` in your research, cite it with [`CITATION.cff`](CITATION.cf
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.33.0},
+  version = {0.33.1},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}
