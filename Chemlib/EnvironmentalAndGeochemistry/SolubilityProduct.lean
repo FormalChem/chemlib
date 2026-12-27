@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Kinetics.ReversibleClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Analysis.SpecialFunctions.Log.Base

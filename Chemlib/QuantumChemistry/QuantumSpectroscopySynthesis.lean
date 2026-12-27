@@ -2,7 +2,6 @@ module
 
 public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.AdditionTheoremQuantity
 public import Chemlib.QuantumChemistry.ClebschGordanQuantity
 public import Chemlib.QuantumChemistry.DegeneratePerturbation
@@ -13,7 +12,6 @@ public import Chemlib.QuantumChemistry.LowdinOrthogonalization
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
 public import Chemlib.QuantumChemistry.Operators.Uncertainty
-public import Chemlib.QuantumChemistry.SpinHalf
 public import Chemlib.QuantumChemistry.WignerEckart
 public import Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection
 public import Chemlib.SpectroscopyAndPhotochemistry.ExcitonCoupling

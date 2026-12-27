@@ -10,12 +10,10 @@ public import Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
 
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 public import Chemlib.Foundations.Units
-public import Chemlib.Meta.DimEq
 public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 public import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 public import Chemlib.QuantumChemistry.PerturbationSeries
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Reduced rotor matrix elements and the analytic Stark branch

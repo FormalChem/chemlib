@@ -5,20 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory
-public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
-public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Meta.DimEq
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Radiocarbon dating: activity inversion and calibration ambiguity

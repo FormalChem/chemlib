@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
 public import Mathlib.RepresentationTheory.Subrepresentation

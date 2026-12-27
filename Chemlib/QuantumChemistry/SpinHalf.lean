@@ -6,20 +6,13 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Pauli matrices and the Bloch sphere

@@ -6,17 +6,13 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Thermodynamics.FluidPhases
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 

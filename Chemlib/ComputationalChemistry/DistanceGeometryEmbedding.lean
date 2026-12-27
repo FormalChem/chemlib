@@ -7,10 +7,8 @@ module
 public import Chemlib.ComputationalChemistry.EquivarianceD
 public import Chemlib.ComputationalChemistry.GraphCanonicalization
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Tactic.Linarith
 
 /-!
 # Exact distance geometry and triangle bound propagation

@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Stoichiometry

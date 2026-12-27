@@ -9,7 +9,6 @@ public import Chemlib.Dynamics.BoxNeumannPoincare
 public import Chemlib.Dynamics.Brusselator
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.DimEq
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Analysis.Real.Sqrt

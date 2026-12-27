@@ -6,11 +6,9 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.ChemicalPotential
 /-! # Bubble and dew points of ideal mixtures
 At a given temperature each pure liquid fixes its saturation pressure. The

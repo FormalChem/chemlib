@@ -5,19 +5,14 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Thermodynamics.SolutionMixtures
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Topology.Order.IntermediateValue
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 /-!
 # Monoprotic acid titration
 

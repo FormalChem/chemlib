@@ -5,19 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
-public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 public import Chemlib.QuantumChemistry.HydrogenSpectrum
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
 /-!
 # Einstein coefficients, stimulated emission and the Planck law
 

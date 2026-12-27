@@ -2,11 +2,6 @@ module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.Operators.Unbounded
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Relative perturbations of symmetric operators

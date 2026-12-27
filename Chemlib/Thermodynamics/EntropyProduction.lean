@@ -6,11 +6,8 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Meta.DimEq
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -20,7 +17,6 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
-public import Mathlib.Tactic.LinearCombination
 public import Chemlib.Thermodynamics.ClausiusInequality
 
 /-!

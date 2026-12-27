@@ -18,7 +18,6 @@ public import Chemlib.Structure.PolyaEnumeration
 public import Chemlib.Structure.WienerIndex
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Molecular structure and computational energy estimates -/
 

@@ -6,9 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.Foundations.Units
-public import Chemlib.Meta.DimEq
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal

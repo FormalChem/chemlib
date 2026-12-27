@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Mathlib.Analysis.Matrix.PosDef

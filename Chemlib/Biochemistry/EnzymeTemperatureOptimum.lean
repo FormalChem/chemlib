@@ -1,7 +1,6 @@
 module
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Biochemistry.KineticProofreading
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ArrheniusLaw
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic

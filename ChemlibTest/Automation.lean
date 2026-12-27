@@ -22,7 +22,7 @@ example (a b : Quantity MolarEnergy) (x : ℝ) :
     (x • (a - b)).value = x * (a.value - b.value) := by simp only [chemlib_simp]
 
 example : Pressure + MolarVolume = MolarEnergy := by dim_eq
-example : Action + Frequency = Energy := by chemlib_dim
+example : Chemlib.Foundations.Units.Action + Frequency = Energy := by chemlib_dim
 
 example {A B : ℝ} (ha : 0 < A) (hb : 0 < B) (E g R T : ℝ) :
     0 < arrhenius A E R T / activatedRate B g (R * T) := by positivity

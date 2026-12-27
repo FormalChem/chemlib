@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere

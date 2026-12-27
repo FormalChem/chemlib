@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.MaterialsAndSolidState.DulongPetitCore
 public import Mathlib.Analysis.Calculus.Deriv.Slope

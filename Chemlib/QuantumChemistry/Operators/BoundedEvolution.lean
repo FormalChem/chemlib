@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Dynamics.FlowClass
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Mathlib.Analysis.CStarAlgebra.Exponential

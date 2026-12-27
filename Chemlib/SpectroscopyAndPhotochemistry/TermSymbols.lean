@@ -7,19 +7,13 @@ module
 public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 public import Chemlib.QuantumChemistry.KramersDegeneracy
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Module.LinearMap.End
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Module
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Atomic term symbols, Russell–Saunders coupling and Hund's rules

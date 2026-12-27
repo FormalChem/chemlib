@@ -5,12 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Bridges.CrossDomainNetworkInstances
-public import Chemlib.Bridges.CrossDomainPhaseInstances
-public import Chemlib.Bridges.DimensionalCrossDomain
-public import Chemlib.Bridges.DomainMixtureInstances
+public import Chemlib.Bridges.DimensionalLaws
 public import Chemlib.Bridges.HamiltonianSymmetryBridge
 public import Chemlib.Bridges.KineticsSurfaceBridge
+public import Chemlib.Bridges.LatticeClosureIteration
+public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.Bridges.PhaseCanonicalBridge
-public import Chemlib.Bridges.SpectroscopyHamiltonianInstances
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Bridges.ThermodynamicCrossDomain

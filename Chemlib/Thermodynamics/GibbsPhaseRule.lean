@@ -6,8 +6,6 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Thermodynamics.GibbsDuhem
 public import Mathlib.Analysis.Calculus.Implicit

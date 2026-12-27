@@ -8,9 +8,7 @@ module
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Reaction networks and stoichiometric subspaces

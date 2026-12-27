@@ -4,10 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-public import Chemlib.Meta.SimpSets
-public import Chemlib.Foundations.Premises
 public import Mathlib.Algebra.Group.Action.Option
 public import Mathlib.Analysis.Calculus.FDeriv.Norm
 public import Mathlib.Analysis.Complex.LocallyUniformLimit

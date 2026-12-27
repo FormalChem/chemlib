@@ -6,13 +6,9 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.SurfaceAndCatalysis.SiteBlocking
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Units
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Topology.Algebra.Order.Field
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Positivity
 
 /-!
 # Metal dispersion and crystallite size

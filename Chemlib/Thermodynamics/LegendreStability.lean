@@ -10,18 +10,13 @@ public import Chemlib.Thermodynamics.LeChatelierBraun
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Thermodynamics.LeverRule
 public import Chemlib.Thermodynamics.GibbsConvexHull
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Mathlib.Analysis.Convex.Approximation
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Legendre transforms and thermodynamic stability

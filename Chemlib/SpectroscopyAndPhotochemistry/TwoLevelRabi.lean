@@ -5,15 +5,12 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
-public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 
 public import Chemlib.StatisticalMechanics.CanonicalInterface
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 /-!

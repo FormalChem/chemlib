@@ -6,9 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.ActivatedRateInterface
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.LegendreStability
 public import Chemlib.MaterialsAndSolidState.AvramiKinetics
 

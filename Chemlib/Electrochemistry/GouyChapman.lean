@@ -7,7 +7,6 @@ module
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Meta.DimEq
 public import Chemlib.Electrochemistry.DebyeHuckelActivity
 public import Mathlib.Analysis.SpecialFunctions.Artanh
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp

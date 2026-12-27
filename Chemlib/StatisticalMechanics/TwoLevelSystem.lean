@@ -5,8 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetizationQuantity
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 public import Mathlib.Order.Interval.Set.Monotone
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy

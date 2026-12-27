@@ -3,7 +3,6 @@ public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Foundations.ChemicalSystemClass
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
 public import Mathlib.Analysis.ODE.ExistUnique

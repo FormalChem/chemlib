@@ -3,7 +3,6 @@ public import Chemlib.Dynamics.TuringInstability
 
 public import Chemlib.Kinetics.ActivatedRateInterface
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 public import Chemlib.Kinetics.RelaxationStability
 /-!

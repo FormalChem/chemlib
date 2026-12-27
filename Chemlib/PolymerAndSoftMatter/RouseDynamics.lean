@@ -4,10 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Probability.Moments.Variance

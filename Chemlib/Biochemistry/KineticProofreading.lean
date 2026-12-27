@@ -1,11 +1,6 @@
 module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Positivity
 /-!
 # Kinetic proofreading with competing first-order exits
 

@@ -7,7 +7,6 @@ module
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Data.Finset.Card
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 /-!
 # Wade-Mingos skeletal electron counts
 

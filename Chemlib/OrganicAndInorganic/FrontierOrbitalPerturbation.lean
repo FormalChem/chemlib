@@ -7,14 +7,8 @@ module
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 public import Chemlib.OrganicAndInorganic.HSABHardness
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 /-!
 # Frontier-orbital perturbation in a single donor–acceptor channel
 

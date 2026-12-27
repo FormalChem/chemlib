@@ -4,11 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

@@ -1,6 +1,5 @@
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.MaterialsAndSolidState.SommerfeldGas
 
 /-!

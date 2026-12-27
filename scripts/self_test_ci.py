@@ -35,47 +35,128 @@ def block(row):
 
 
 def architecture_checks():
-    src, dst = "Chemlib.Y", "Chemlib.X"
-    adapter = "Chemlib.Thermodynamics.EOSPhaseInstances"
-    wrapper = 'macro_rules\n  | `(tactic| chemlib_crn) => `(tactic| simp) -- elab MetaM'
-    assert not architecture.genuine_tactic(wrapper, "chemlib_crn")
-    sources = dict.fromkeys(architecture.ADAPTERS, "module\npublic import Chemlib.X")
-    sources.update({
-        dst: "theorem witness : True := trivial",
-        src: """import Chemlib.X
-structure ModelAssumptions where
+    # Compile independent examples so only elaborated bodies can contribute value edges.
+    env = kernel.lean_env()
+    base = "Chemlib.Alpha.A"
+    with tempfile.TemporaryDirectory() as folder:
+        env["LEAN_PATH"] = folder + os.pathsep + env["LEAN_PATH"]
+
+        def compile_module(module, text):
+            path = Path(folder, *module.split(".")).with_suffix(".lean")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            src = "module\n" + text.replace("import ", "public import ", 1) + "\n"
+            path.write_text(src)
+            subprocess.run(["lean", "-j1", "--root", folder, "-o", path.with_suffix(".olean"),
+                            path], env=env, check=True)
+            return src
+
+        common = compile_module(base, """import Lean
+@[expose] public section
+namespace A
+class C (α : Type) where
+  val : α → Nat
+def read {α : Type} [C α] (a : α) := C.val a
+theorem law {α : Type} [C α] (a : α) : read a = C.val a := rfl
+end A""")
+
+        def run(body, *others):
+            src = {base: common, "Chemlib.Beta.B": compile_module("Chemlib.Beta.B",
+                   "import Chemlib.Alpha.A\n@[expose] public section\n" + body)}
+            for domain, extra in others:
+                mod = f"Chemlib.{domain}.D"
+                src[mod] = compile_module(mod, "import Chemlib.Beta.B\npublic section\n" + extra)
+            graph = architecture.probe(src, env, folder)
+            decls = graph[2]
+            roles = {d.name: {"class": "A.C", "carrier": d.carrier, "reason": "fixture",
+                              "role": "wrapper" if d.carrier == "B.W" else "data"}
+                     for d in decls.values() if d.instance and d.head == "A.C"}
+            report = architecture.measure(src, graph, roles, ["A.C"])
+            assert not report["problems"]["missingProofs"]
+            return decls, report, report["classes"]["A.C"]
+
+        decls, report, row = run("""open A
+#check A.law
+theorem sig {α : Type} [A.C α] (a : α) (_ : A.read a = A.C.val a) : True := True.intro""")
+        assert "A.read" in decls["sig"].types and not row["consumerModules"]
+        assert report["totals"]["definitionReuse"] == 0
+
+        decls, _, row = run("""namespace B
+theorem law : True := True.intro
+theorem test (law : True) : True := law
+end B""")
+        assert "A.law" not in decls["B.test"].values and not row["consumerModules"]
+
+        _, report, row = run("""example {α : Type} [A.C α] (a : α) : A.read a = A.C.val a := A.law a
+theorem ok {α : Type} [A.C α] (_a : α) : True := by
+  fail_if_success exact A.law _a
+  trivial -- A.law""")
+        assert not row["consumerModules"] and report["totals"]["theorems"] == 2
+
+        _, report, _ = run("instance B.i : A.C Nat := ⟨id⟩", ("Gamma", """
+def explicitUse := @A.read Nat B.i 0
+def inferredUse := A.C.val (0 : Nat)"""))
+        assert report["edges"]["instanceUse"] == [("explicitUse", "B.i"), ("inferredUse", "B.i")]
+        assert report["totals"]["inferredInstances"] is None and not report["edges"]["theoremReuse"]
+
+        use = ".useLaw (a : B.D) : A.read a = A.C.val a := A.law a"
+        _, report, row = run("""namespace B
+structure E where
+structure P : Type where
+  h : True
+structure D where
   x : Nat
-instance : LinearTransportLaw Unit := default
-example : True := witness
-theorem ignored : True := by
-  fail_if_success
-    chemlib_crn
-  trivial -- witness
-""",
-        adapter: "instance : ThermodynamicPhase Gas Unit := default",
-    })
-    sources = {m: architecture.code_only(code) for m, code in sources.items()}
-    decls = {m: list(architecture.declarations(code)) for m, code in sources.items()}
-    visible = {m: set(architecture.IMPORT.findall(code)) for m, code in sources.items()}
-    pure = {src, dst}
-    metrics = {"pure_domain_modules": len(pure)}
-    architecture.measure_v031(metrics, sources, decls, pure, visible,
-                              {"chemlib_crn": False}, set())
-    assert metrics["external_adapter_instances"] == 1
-    assert metrics["violating_adapters"] == [adapter]
-    assert metrics["vacuous_core_instances"] == 1
-    assert metrics["pure_domain_core_class_adoption"] == 0
-    assert metrics["unconnected_model_modules"] == [src]
-    assert metrics["chemlib_crn_theorems"] == 0
-    assert dst in metrics["unconsumed_modules"]
-    failed = list(architecture.failures_v031(metrics))
-    for key in ("external_adapter_instances", "migrated_adapter_reexport_violations",
-                "vacuous_core_instances", "non_terminal_unconsumed_pure_domain",
-                "unconnected_model_assumptions", "chemlib_crn requires"):
-        assert any(message.startswith(key) for message in failed), key
-    sources[src] += "\ntheorem actual : True := witness"
-    decls[src] = list(architecture.declarations(sources[src]))
-    assert architecture.body_consumers(sources, decls, pure, visible) == {dst}
+structure W extends D where
+instance : A.C E := ⟨fun _ => 0⟩
+instance : A.C P := ⟨fun _ => 0⟩
+instance : A.C D := ⟨D.x⟩
+instance : A.C W := ⟨fun w => A.C.val w.toD⟩
+end B""", ("Gamma", "theorem Gamma" + use), ("Delta", "theorem Delta" + use))
+        assert len(row["instances"]) == 4 and len(report["problems"]["emptyCarriers"]) == 2
+        assert len(row["consumerModules"]) == 2 and row["distinctData"] == ["B.D"]
+        assert not row["admitted"]
+
+        _, report, row = run("""namespace B
+theorem a_nonempty : Nonempty Nat := ⟨0⟩
+theorem b_nonempty : Nonempty Nat := ⟨1⟩
+theorem c_nonempty : Nonempty Nat := ⟨2⟩
+theorem d_nonempty : Nonempty Nat := ⟨3⟩
+theorem oneLine {α : Type} [A.C α] (a : α) : A.read a = A.C.val a := rfl
+theorem threeLines {α : Type} [A.C α] (a : α) : A.read a = A.C.val a := by
+  have h := oneLine a
+
+  /- skip
+     me -/
+  exact h
+end B""")
+        assert not row["consumerModules"] and report["totals"]["nonempty"] == 4
+        sample = [v for n, v in report["proofLines"].items()
+                  if n.startswith("B.") and not n.endswith("_nonempty")]
+        assert architecture.distribution(sample) == dict(
+            proofsMeasured=2, medianProofLines=2, shortProofs=1, shortShare=0.5)
+
+    stub, reverse, transitive = "Chemlib.Beta.Copy", "Chemlib.Foundations.X", "Chemlib.Composition.Y"
+    sources = {stub: "module\npublic import Chemlib.Alpha.A\n/- theorem fake -/",
+               reverse: "import Chemlib.Kinetics.X\ndef x := 1",
+               transitive: "import Dependency\ndef y := 2"}
+    imports = {m: set(audit.direct_imports(s)) for m, s in sources.items()}
+    leak = "Mathlib.MeasureTheory.Measure.MeasureSpaceDef"
+    imports["Dependency"] = {leak}
+    _, problems = architecture.structural_checks(sources, imports)
+    assert problems["forwardingStubs"] == [stub]
+    assert problems["reverseImports"] == [[reverse, "Chemlib.Kinetics.X"]]
+    assert problems["MeasureTheory"] == [[transitive, leak]]
+
+    stale = kernel.deterministic_gzip(b"old")
+    assert stale[3:8] == bytes(5) and stale[9] == 255
+    with (patch.object(kernel, "type_index_bytes", return_value=b"live"),
+          patch.object(Path, "read_bytes", return_value=stale),
+          patch.object(Path, "write_bytes", side_effect=AssertionError)):
+        rejects("stale artifact", repo.check_type_index)
+    with patch.object(audit, "git", return_value=b"elsewhere.GZ\0"):
+        with patch.object(Path, "read_bytes", return_value=kernel.deterministic_gzip(b"ghp" + b"_abc")):
+            rejects("token: elsewhere.GZ", repo.hygiene)
+        with patch.object(Path, "read_bytes", return_value=stale[:-2]):
+            rejects("cannot read public file", repo.hygiene)
 
 
 def source_checks():
@@ -210,16 +291,6 @@ def barrel_checks():
         all_file.unlink()
         rejects("missing barrel module", repo.check_barrel, domain)
 
-        foundations = Path(folder) / "Foundations"
-        foundations.mkdir()
-        (foundations / "A.lean").write_text("")
-        (foundations / "DimensionalLaws.lean").write_text("")
-        assert repo.barrel_modules(foundations) == ["Chemlib.Foundations.A"]
-        (foundations / "All.lean").write_text("module\npublic import Chemlib.Foundations.A\n")
-        repo.check_barrel(foundations)
-        (foundations / "All.lean").write_text(
-            "import Chemlib.Foundations.A\nimport Chemlib.Foundations.DimensionalLaws\n")
-        rejects("barrel import mismatch", repo.check_barrel, foundations)
     repo.check_barrels()
 
 
@@ -678,6 +749,12 @@ def current_checks():
     active_re = {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True),
                  "A": target_a, "R": retired}
     verify(active_re, history=hist_re, extra_decls=("Chemlib.A.r",))
+    explicit = dict(retired, declaration_map={"Chemlib.Retired.r": {
+        "target_entry": "A", "target_fqn": "Chemlib.A.r"}}, removed_declarations=[])
+    verify({**active_re, "R": explicit}, history=hist_re, extra_decls=("Chemlib.A.r",))
+    rejects("incomplete retirement partition", verify,
+            {**active_re, "R": dict(explicit, declaration_map={})},
+            history=hist_re, extra_decls=("Chemlib.A.r",))
     rejects("missing retired history", verify, active_re, extra_decls=("Chemlib.A.r",))
     rejects("retired_into target not re-audited", verify,
             {"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True),

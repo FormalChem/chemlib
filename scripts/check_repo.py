@@ -8,10 +8,12 @@ import re
 import subprocess
 import sys
 import tomllib
+import zlib
 
 import yaml
 
 import audit
+import kernel
 from audit import lean_tokens
 from kernel import artifacts, lean_env, require, verify, verify_all_chemlib
 
@@ -113,9 +115,6 @@ def lint_coverage(files, text):
     return len(modules)
 
 
-FOUNDATION_EXCLUSIONS = {"Chemlib.Foundations.DimensionalLaws"}
-
-
 def domain_dirs():
     root = Path("Chemlib")
     return sorted(p for p in root.iterdir() if p.is_dir() and any(p.rglob("*.lean")))
@@ -136,8 +135,6 @@ def barrel_modules(domain_dir):
             for path in sub.rglob("*.lean"):
                 rel = path.relative_to(sub).with_suffix("")
                 modules.add(f"Chemlib.{domain}.{sub.name}." + ".".join(rel.parts))
-    if domain == "Foundations":
-        modules -= FOUNDATION_EXCLUSIONS
     return sorted(modules)
 
 
@@ -171,8 +168,7 @@ def check_barrels():
     root = Path("Chemlib.lean")
     text = root.read_text(encoding="utf-8")
     actual = list(audit.direct_imports(text))
-    expected = sorted({f"Chemlib.{d.name}.All" for d in dirs}
-                      | FOUNDATION_EXCLUSIONS)
+    expected = sorted({f"Chemlib.{d.name}.All" for d in dirs} | {"Chemlib.Bridges.DimensionalLaws"})
     require(actual == expected, f"root facade import mismatch: {root}: "
             f"{sorted(set(expected) ^ set(actual)) or 'wrong order'}")
     require_import_only(root, text, expected)
@@ -387,6 +383,23 @@ CREDITS = re.compile(r"`Gem[i]ni, Clau[d]e, G[P]T, Keqin Hu`")
 LEAN_MARKER = re.compile(r"\b(?:stage\d+[a-z0-9_]*|KT\d+|CAT-[A-Z]+-\d+)\b")
 
 
+def public_bytes(path):
+    try:
+        data = path.read_bytes()
+        if path.suffix.lower() == ".gz":
+            require(data.startswith(b"\x1f\x8b"), f"invalid gzip: {path}")
+            data = gzip.decompress(data)
+        return data
+    except (OSError, EOFError, zlib.error) as exc:
+        raise ValueError(f"cannot read public file {path}: {exc}") from exc
+
+
+def check_type_index():
+    path = Path("catalog/type_index.json.gz")
+    require(public_bytes(path) == kernel.type_index_bytes(), f"stale artifact: {path}")
+    print("Type index: matches live kernel declarations")
+
+
 def hygiene():
     names = audit.git(".", "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     for raw in names.split(b"\0"):
@@ -395,13 +408,7 @@ def hygiene():
         path = Path(os.fsdecode(raw))
         require(not PRIVATE_NAME.fullmatch(path.name) and not path.is_symlink(),
                 f"invalid public file: {path}")
-        try:
-            data = path.read_bytes()
-            if path == Path("catalog/type_index.json.gz"):
-                # Apply the same redaction, UTF-8 and reference checks to the index.
-                data = gzip.decompress(data)
-        except (OSError, EOFError) as exc:
-            raise ValueError(f"cannot read public file {path}: {exc}") from exc
+        data = public_bytes(path)
         for rule, pattern in REDACTIONS.items():
             require(not re.search(pattern, data), f"{rule}: {path}")
         try:
@@ -471,6 +478,7 @@ def main():
         env = lean_env()
         if not args.verify_only:
             verify_all_chemlib(modules, env)
+            check_type_index()
             artifacts(env, write=args.write_artifacts)
             if args.write_artifacts:
                 hygiene()

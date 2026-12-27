@@ -7,11 +7,9 @@ module
 public import Chemlib.Structure.StructureClass
 
 public import Chemlib.Meta.ChemTacticsCore
-public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Logic.Encodable.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Tactic.Ring
 public import Std.Data.String.ToNat
 
 /-!

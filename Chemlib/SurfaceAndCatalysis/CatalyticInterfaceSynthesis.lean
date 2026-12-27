@@ -13,7 +13,6 @@ public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.Bridges.KineticsSurfaceBridge
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Site availability, thermal activation and supported catalysts -/
 

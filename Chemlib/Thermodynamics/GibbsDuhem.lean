@@ -8,7 +8,6 @@ public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Meta.DimEq
 public import Chemlib.Thermodynamics.OpenThermodynamics
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!

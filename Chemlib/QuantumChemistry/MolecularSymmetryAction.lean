@@ -8,8 +8,6 @@ public import Chemlib.QuantumChemistry.Operators.Uncertainty
 
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Orthogonal symmetries of molecular wavefunctions

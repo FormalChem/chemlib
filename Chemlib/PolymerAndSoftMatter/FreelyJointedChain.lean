@@ -5,15 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Freely jointed chain statistics
 

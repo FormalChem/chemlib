@@ -2,8 +2,6 @@ module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.SurfaceAndCatalysis.EleyRideal
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 

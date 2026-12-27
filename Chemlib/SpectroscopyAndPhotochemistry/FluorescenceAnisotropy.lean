@@ -5,8 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

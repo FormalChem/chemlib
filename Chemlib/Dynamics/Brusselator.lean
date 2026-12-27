@@ -3,7 +3,6 @@ public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Foundations.ChemicalSystemClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.LinearAlgebra.Matrix.PosDef

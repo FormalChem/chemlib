@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.Operators.SpectralBridge
 public import Chemlib.QuantumChemistry.VariationalPrinciple

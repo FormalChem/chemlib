@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Dynamics.FirstIntegrals
 public import Mathlib.MeasureTheory.Integral.DivergenceTheorem

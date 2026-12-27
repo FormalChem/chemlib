@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir

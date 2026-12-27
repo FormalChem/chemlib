@@ -3,7 +3,6 @@ public import Chemlib.Dynamics.ScalarFlows
 public import Chemlib.Kinetics.RelaxationStability
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Analysis.Convex.Deriv
-public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Autocatalysis, bistability and ignition–extinction hysteresis
 

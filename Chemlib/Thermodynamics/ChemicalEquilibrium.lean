@@ -10,7 +10,6 @@ public import Chemlib.Thermodynamics.ChemicalEquilibriumCore
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Calculus.Darboux
 public import Chemlib.Bridges.StoichiometricSystemInterface
-public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Chemical equilibrium: reaction Gibbs energy, equilibrium constant, and Gibbs minimization

@@ -6,9 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Dynamics.FlowClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.MeanValue

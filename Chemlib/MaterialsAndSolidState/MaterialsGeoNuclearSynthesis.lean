@@ -17,7 +17,6 @@ public import Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
 public import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Solid phases, environmental transport and radiation -/
 

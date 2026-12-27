@@ -15,11 +15,7 @@ public import Chemlib.MaterialsAndSolidState.SommerfeldGasQuantity
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
-public import Chemlib.Meta.DimEq
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Dimensional laws for solids

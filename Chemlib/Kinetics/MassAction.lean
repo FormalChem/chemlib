@@ -7,9 +7,7 @@ module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Tactic.FieldSimp
 public import Chemlib.Kinetics.Network
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.QuantityBridge
 
 /-!

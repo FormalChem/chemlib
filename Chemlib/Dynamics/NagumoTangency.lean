@@ -12,9 +12,6 @@ public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
 
 /-! # Forward invariance and the positive tangent cone
 

@@ -10,11 +10,6 @@ public import Chemlib.Foundations.DimensionalChemistry
 public import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 public import Mathlib.Analysis.Fourier.LpSpace
 public import Mathlib.Analysis.Distribution.Sobolev
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Whole-space weak reaction–diffusion

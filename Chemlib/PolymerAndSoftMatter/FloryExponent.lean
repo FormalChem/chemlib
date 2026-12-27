@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.PolymerAndSoftMatter.RouseDynamics
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 public import Mathlib.Analysis.Convex.Deriv

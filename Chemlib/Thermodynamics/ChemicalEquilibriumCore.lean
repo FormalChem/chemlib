@@ -6,15 +6,10 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.GibbsHelmholtz
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Chemical equilibrium: mass action and the van 't Hoff equation

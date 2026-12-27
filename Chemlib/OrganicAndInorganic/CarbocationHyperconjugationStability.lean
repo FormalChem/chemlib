@@ -7,11 +7,8 @@ module
 
 public import Chemlib.Structure.MatchingPolynomialQuantity
 public import Chemlib.Structure.WienerIndex
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Electrochemistry.Marcus
 public import Chemlib.QuantumChemistry.VariationalPrinciple
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Hyperconjugation in simple alkyl carbocations

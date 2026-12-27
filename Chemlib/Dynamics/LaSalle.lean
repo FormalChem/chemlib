@@ -7,7 +7,6 @@ module
 public import Chemlib.Dynamics.LotkaVolterra
 public import Chemlib.Dynamics.BendixsonDulac
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.LinearSystems
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Mathlib.Dynamics.OmegaLimit

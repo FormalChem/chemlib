@@ -8,10 +8,8 @@ public import Chemlib.QuantumChemistry.LowdinOrthogonalization
 
 public import Chemlib.Foundations.UnitSystems
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Tactic.Ring
 
 /-!
 # Finite-basis Hartree–Fock ground states

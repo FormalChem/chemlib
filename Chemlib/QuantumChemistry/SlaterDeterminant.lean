@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.MolecularPointGroupL2
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.DeterminantExpansion
 public import Chemlib.QuantumChemistry.SpinHalf

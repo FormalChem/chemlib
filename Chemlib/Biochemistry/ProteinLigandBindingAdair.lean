@@ -4,18 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Data.Nat.Choose.Sum
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Adair equilibrium binding and the Hill slope
 

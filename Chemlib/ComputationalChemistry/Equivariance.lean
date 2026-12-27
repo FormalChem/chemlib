@@ -12,10 +12,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Forces from rigid-motion invariant potentials

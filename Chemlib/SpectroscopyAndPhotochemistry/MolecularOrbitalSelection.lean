@@ -10,8 +10,6 @@ public import Chemlib.QuantumChemistry.MolecularSymmetryAction
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
-public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.DimEq
 public import Mathlib.RepresentationTheory.Character
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 

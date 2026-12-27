@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ArrheniusLaw

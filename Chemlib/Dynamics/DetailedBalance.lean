@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.DirectedMatrixTree
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Dynamics.LinearSystems
@@ -13,12 +12,6 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Detailed balance and convergence of continuous-time Markov chains
 

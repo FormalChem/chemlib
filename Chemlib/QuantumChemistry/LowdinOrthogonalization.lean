@@ -1,5 +1,4 @@
 module
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.PosDef

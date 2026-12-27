@@ -4,22 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
-public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Topology.Order.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Chemlib.Dynamics.ScalarFlows
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs

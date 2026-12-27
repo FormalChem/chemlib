@@ -13,8 +13,6 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Chemlib.Kinetics.ReversibleFirstOrder
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # Linear relaxation about a kinetic steady state

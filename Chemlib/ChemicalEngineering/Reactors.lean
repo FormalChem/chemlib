@@ -12,7 +12,6 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.QuantityBridge
 /-!
 # Ideal reactor space times and Semenov steady states
 

@@ -7,17 +7,9 @@ module
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Consecutive first-order reactions

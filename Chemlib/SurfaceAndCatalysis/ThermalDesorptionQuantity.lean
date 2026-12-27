@@ -5,10 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
-public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Kinetics.ActivatedRateClass
 
 /-! # Temperature ramps and desorption peaks in coherent units -/

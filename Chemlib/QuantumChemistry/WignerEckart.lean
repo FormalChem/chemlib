@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.QuantumChemistry.ClebschGordanQuantity
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.ClebschGordan
 

@@ -2,7 +2,6 @@ module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Kinetics.FirstOrderRateLaws
 

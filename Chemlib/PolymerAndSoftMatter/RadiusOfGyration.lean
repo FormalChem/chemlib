@@ -7,7 +7,6 @@ module
 
 public import Chemlib.PolymerAndSoftMatter.StepGrowth
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

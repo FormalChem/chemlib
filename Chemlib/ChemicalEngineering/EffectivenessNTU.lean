@@ -8,7 +8,6 @@ public import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 public import Chemlib.ChemicalEngineering.FlashCalculation
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 public import Mathlib.Analysis.Calculus.DSlope
 

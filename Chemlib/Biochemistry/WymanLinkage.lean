@@ -4,13 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
 /-!
 # Wyman linkage for two ligands
 

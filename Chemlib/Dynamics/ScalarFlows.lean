@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Dynamics.LogisticGrowth
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike

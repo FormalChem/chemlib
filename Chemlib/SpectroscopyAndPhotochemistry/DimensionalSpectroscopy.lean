@@ -9,9 +9,6 @@ public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
-public import Chemlib.Meta.DimEq
-public import Mathlib.Tactic.Positivity
 
 /-!
 # Dimensional spectroscopy

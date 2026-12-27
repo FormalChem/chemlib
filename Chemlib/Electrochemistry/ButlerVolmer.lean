@@ -9,12 +9,7 @@ public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Electrochemistry.ElectrochemicalPotential
 public import Chemlib.Kinetics.TransitionStateTheory
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Ring
-public import Chemlib.Bridges.StoichiometricSystemInterface
-public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Butler–Volmer current and overpotential

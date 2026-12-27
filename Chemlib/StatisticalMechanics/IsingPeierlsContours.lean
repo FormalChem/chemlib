@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.StatisticalMechanics.IsingPeierlsGrid
-public import Chemlib.Meta.ChemTacticsCore
 
 /-!
 # A rooted Peierls walk in any finite square

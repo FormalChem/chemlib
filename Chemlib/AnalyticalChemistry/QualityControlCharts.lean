@@ -7,19 +7,11 @@ module
 public import Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Distributions.Geometric
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Statistical control charts for analytical measurements
 

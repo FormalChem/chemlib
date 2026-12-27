@@ -10,8 +10,6 @@ public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # Adsorption and desorption at constant pressure

@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.HartreeFockExistence
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Chemlib.QuantumChemistry.BrillouinTheorem

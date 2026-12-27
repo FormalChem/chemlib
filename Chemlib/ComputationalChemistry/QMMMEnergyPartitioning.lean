@@ -7,11 +7,7 @@ module
 public import Chemlib.ComputationalChemistry.ConfigurationInteraction
 public import Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
 
 /-!
 # Two-layer QM/MM energy partitioning

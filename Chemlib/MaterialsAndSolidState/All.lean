@@ -12,7 +12,6 @@ public import Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
 public import Chemlib.MaterialsAndSolidState.DimensionalMaterials
 public import Chemlib.MaterialsAndSolidState.DulongPetit
 public import Chemlib.MaterialsAndSolidState.DulongPetitCore
-public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.MaterialsGeoNuclearSynthesis

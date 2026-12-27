@@ -6,11 +6,8 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.AnalyticalChemistry.DimensionalAnalytical
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Tactic.Positivity
 
 /-!
 # Complexometric and redox titration feasibility

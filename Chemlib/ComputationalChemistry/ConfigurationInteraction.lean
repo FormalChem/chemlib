@@ -7,9 +7,7 @@ module
 public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 public import Chemlib.QuantumChemistry.ElectronicStructureCore
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.Order.Interval.Finset.Fin
 

@@ -4,15 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.Vec
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Tactic.NoncommRing
 public import Mathlib.RingTheory.Nilpotent.Basic
-public import Mathlib.Tactic.FinCases
 /-!
 # Coupled-cluster theory with a single reference
 

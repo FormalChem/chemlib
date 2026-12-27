@@ -5,7 +5,6 @@ public import Chemlib.Kinetics.DirectedKernelBridge
 
 public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Chemlib.Kinetics.DeficiencyZeroExistence
-public import Chemlib.Kinetics.DetailedBalance
 public import Chemlib.Kinetics.LindemannFalloff
 public import Chemlib.Kinetics.ActivationVolume
 public import Chemlib.Kinetics.AutocatalysisQuantity
@@ -15,7 +14,6 @@ public import Chemlib.Kinetics.LindemannTransientBounds
 public import Chemlib.Kinetics.OpenStoichiometryBridge
 public import Chemlib.Kinetics.RRKMRate
 public import Chemlib.Kinetics.DeficiencyZeroTheorem
-public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Dynamics.BendixsonDulac
 public import Chemlib.Dynamics.LaSalle
 public import Chemlib.Dynamics.LogisticGrowth
@@ -29,7 +27,6 @@ public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Dynamics.Brusselator
 public import Chemlib.Dynamics.LotkaVolterra
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Reaction fluxes, invariant constraints and diffusion scales -/
 

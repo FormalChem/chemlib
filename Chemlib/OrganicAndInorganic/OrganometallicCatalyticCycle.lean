@@ -12,14 +12,11 @@ public import Chemlib.OrganicAndInorganic.KineticIsotopeEffect
 public import Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 
 /-!
 # A reversible single catalytic cycle

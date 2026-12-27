@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Kinetics.LindemannFalloff
 public import Mathlib.Analysis.Calculus.MeanValue

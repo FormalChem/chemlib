@@ -18,7 +18,6 @@ public import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-!
 # Metabolic flux, energetic constraints and enzyme regulation

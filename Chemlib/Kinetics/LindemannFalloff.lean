@@ -11,7 +11,6 @@ public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Kinetics.TransitionStateTheory
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!

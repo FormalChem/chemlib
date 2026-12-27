@@ -6,18 +6,10 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.ChemicalPotential
 public import Chemlib.Thermodynamics.GibbsDuhem
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Henry's law for a dilute solute
 

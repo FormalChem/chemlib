@@ -7,13 +7,9 @@ module
 public import Chemlib.Thermodynamics.Thermochemistry
 public import Chemlib.Thermodynamics.VanTHoffEquation
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.EquationOfStateClass
-public import Chemlib.Thermodynamics.ChemicalEquilibrium
 public import Chemlib.Thermodynamics.PhaseCoexistence
 /-!
 # Clapeyron and Clausius–Clapeyron equations for phase coexistence

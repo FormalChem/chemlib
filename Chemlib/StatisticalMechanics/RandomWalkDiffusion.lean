@@ -5,18 +5,12 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.MeasureTheory.MeasurableSpace.NCard
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Diffusion from independent symmetric lattice steps

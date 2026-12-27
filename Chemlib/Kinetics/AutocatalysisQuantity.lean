@@ -3,8 +3,6 @@ public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Kinetics.Autocatalysis
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 
 /-!
 # Concentration and growth in a closed autocatalytic reactor

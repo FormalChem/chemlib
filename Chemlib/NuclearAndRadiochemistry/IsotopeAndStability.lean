@@ -8,15 +8,11 @@ public import Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics
 public import Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
 public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 /-!
 # Isotopes, stability, and fractionation
 

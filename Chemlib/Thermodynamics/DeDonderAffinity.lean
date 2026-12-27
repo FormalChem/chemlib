@@ -8,9 +8,7 @@ public import Chemlib.Thermodynamics.FirstLawCycle
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.ChemicalEquilibrium
 public import Chemlib.Thermodynamics.EntropyProduction
-public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.QuantityBridge
 /-!
 # De Donder affinity and entropy production of chemical reactions
 

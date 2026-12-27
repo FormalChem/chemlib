@@ -554,6 +554,55 @@ def validate_toolchain_migrations(migrations, first=COMPACT_BASELINE, repo="."):
     return ordered
 
 
+def check_retirement(row, prev, history, active, entries, ancestor):
+    """Validate every disposition, including splits across independently audited targets."""
+    key, anchor, rev = row["entry_id"], row["retired_into"], row["audited_commit"]
+    old = declarations(prev)
+    if "declaration_map" in row or "removed_declarations" in row:
+        mapping = row.get("declaration_map", {})
+        removed = row.get("removed_declarations", [])
+        require(isinstance(mapping, dict) and isinstance(removed, list),
+                f"invalid retirement dispositions: {key}")
+        removed_names = set()
+        for item in removed:
+            require(isinstance(item, dict) and set(item) == {"fqn", "reason"}
+                    and isinstance(item["fqn"], str) and item["fqn"] not in removed_names
+                    and isinstance(item["reason"], str) and item["reason"].strip(),
+                    f"invalid removed declaration: {key}")
+            removed_names.add(item["fqn"])
+        require(removed_names.isdisjoint(mapping) and removed_names | mapping.keys() == old,
+                f"incomplete retirement partition: {key}")
+    else:
+        # Historical records used the module namespace at the time of consolidation.
+        # A later path move must neither change that namespace nor drop a mapped result.
+        versions = history.get(anchor, {})
+        original = next((versions[i] for i in sorted(versions)
+                         if "baseline_commit" not in versions[i]
+                         and ancestor(rev, versions[i]["audited_commit"])), None)
+        require(original is not None, f"no retirement-time audit: {key}")
+        before = prev["module"].removesuffix(".lean").rstrip("/").replace("/", ".") + "."
+        after = original["module"].removesuffix(".lean").rstrip("/").replace("/", ".") + "."
+        mapping = {}
+        for name in old:
+            require(name.startswith(before), f"invalid retired declaration prefix: {key}: {name}")
+            mapped = after + name[len(before):]
+            require(mapped in declarations(original),
+                    f"retired declaration not preserved: {key}: {name} -> {mapped}")
+            mapping[name] = dict(target_entry=anchor, target_fqn=mapped)
+    for name, dest in mapping.items():
+        require(isinstance(dest, dict) and set(dest) == {"target_entry", "target_fqn"}
+                and all(isinstance(v, str) and v.strip() for v in dest.values()),
+                f"invalid declaration mapping: {key}: {name}")
+        target, mapped = dest["target_entry"], dest["target_fqn"]
+        require(target in entries and target in active, f"unknown retirement target: {target}")
+        require("baseline_commit" not in active[target],
+                f"retired_into target not re-audited: {key} -> {target}")
+        require(ancestor(rev, active[target]["audited_commit"]),
+                f"retired_into target audit predates retirement: {key} -> {target}")
+        require(mapped in declarations(active[target]),
+                f"retired declaration not preserved: {key}: {name} -> {mapped}")
+
+
 def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None, history=None):
     """Compare HEAD and local files with each active audit cursor and migration."""
     graph = graph or import_graph()
@@ -596,16 +645,7 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None,
                 and not path_exists_at(".", "HEAD", module)
                 and not path_exists_at(".", rev, module),
                 f"retired module still exists or invalid: {key}")
-        old_prefix = prev["module"].removesuffix(".lean").rstrip("/").replace("/", ".") + "."
-        new_prefix = (active_rows[target]["module"].removesuffix(".lean")
-                      .rstrip("/").replace("/", ".") + ".")
-        target_decls = declarations(active_rows[target])
-        for old_decl in declarations(prev):
-            require(old_decl.startswith(old_prefix),
-                    f"invalid retired declaration prefix: {key}: {old_decl}")
-            mapped = new_prefix + old_decl[len(old_prefix):]
-            require(mapped in target_decls,
-                    f"retired declaration not preserved: {key}: {old_decl} -> {mapped}")
+        check_retirement(row, prev, history, active_rows, entries, ancestor)
     for key, row in active_rows.items():
         rev = row["audited_commit"]
         require(isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev), f"invalid commit: {key}")

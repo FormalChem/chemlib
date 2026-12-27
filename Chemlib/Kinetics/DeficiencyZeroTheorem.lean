@@ -1,12 +1,9 @@
 module
 public import Chemlib.Bridges.StoichiometricSystemInterface
-public import Chemlib.Meta.StoichTactics
 public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Dynamics.Flow
 public import Chemlib.Kinetics.DetailedBalance
-public import Chemlib.Meta.DimEq
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-! # Deficiency zero and complex balance -/
 

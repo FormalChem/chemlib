@@ -5,18 +5,12 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Meta.DimEq
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Ring
 /-!
 # Compton scattering from a free electron at rest
 

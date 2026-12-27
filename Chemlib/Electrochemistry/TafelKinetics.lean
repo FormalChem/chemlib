@@ -6,15 +6,11 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.Electrochemistry.InterfaceKinetics
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Units
 
 /-!

@@ -7,12 +7,10 @@ module
 
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.ReversibleFirstOrder
 public import Chemlib.Kinetics.MassAction
 public import Chemlib.Thermodynamics.ChemicalPotential
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # Equilibrium constants from reversible elementary kinetics

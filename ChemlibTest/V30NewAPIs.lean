@@ -108,6 +108,9 @@ example (p : UnconstrainedVTParams) {c : ℝ} (hc : 0 < c) (η : ℝ) :
 
 open Electrochemistry.TafelIdentifiability.UnconstrainedObserver in
 example (p : UnconstrainedVHParams) (η : ℝ) :
+    letI := Electrochemistry.ElectrochemicalSystemsSynthesis.transferBranches
+      UnconstrainedVHParams.k2p0 UnconstrainedVHParams.k2m0 UnconstrainedVHParams.β2
+      UnconstrainedVHParams.f UnconstrainedVHParams.k2p0_pos UnconstrainedVHParams.k2m0_pos
     ReversibleInterface.fwd p η = vhK2p p η := rfl
 
 #check Electrochemistry.ElectrochemicalSystemsSynthesis.dischargeEfficiency

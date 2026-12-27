@@ -802,16 +802,6 @@ entries:
     rationale: Nonnegative matrices have a Perron eigenvector by compactness on the simplex; primitivity
       adds a strict spectral gap, the Perron projector and convergence of powers.
     caveats_en: []
-  M4-W9-EinsteinHeatCapacity:
-    record_id: SA-M4-W9-EinsteinHeatCapacity-v14
-    derivation_depth: L3_first_principles
-    primary_theorem: Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq
-    reference: A. Einstein, Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Warme,
-      Ann. Phys. 327 (1907), 180-190.
-    rationale: '3N independent harmonic modes of one frequency: the canonical partition function gives
-      internal energy, the Einstein heat-capacity law, its monotonicity below the Dulong-Petit limit and
-      exponential low-temperature decay.'
-    caveats_en: []
   M4-W9-FreelyJointedChain:
     record_id: SA-M4-W9-FreelyJointedChain-v8
     derivation_depth: L3_first_principles
@@ -2787,17 +2777,6 @@ entries:
     reference: Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386.
     rationale: Smooth Pfaffian heat forms, local inaccessibility, and 3D Frobenius obstruction foundations; split cleanly from M5-W25-CaratheodoryIntegrability with exact FQN preservation.
     caveats_en: []
-  CORE-BRIDGE-01:
-    record_id: SA-CORE-BRIDGE-01-v6
-    derivation_depth: L1_constitutive
-    primary_theorem: Chemlib.Bridges.DimensionalCrossDomain.osmoticPressure_eq_idealGasPressure
-    reference: Atkins et al., Physical Chemistry; BIPM, The International System of Units (SI).
-    rationale: At concentration n/V, the van 't Hoff pressure equals the ideal gas pressure. The quantity
-      equalities preserve dimensions. Scalar models use the SI values of their inputs. The algebraic identities
-      extend to Lean's total division. Physical interpretations require positive rates, temperatures,
-      frequencies and denominators.
-    caveats_en:
-    - Several theorems are definitional identifications across independently named APIs and extend through total division; physical readings require positive rates, temperatures, frequencies, and nonzero denominators.
   CORE-BRIDGE-02:
     record_id: SA-CORE-BRIDGE-02-v7
     derivation_depth: L2_reduced_derivation
@@ -2898,7 +2877,7 @@ entries:
   CORE-QUANT-03:
     record_id: SA-CORE-QUANT-03-v6
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.QuantumChemistry.Operators.pauli_symmetric
+    primary_theorem: Chemlib.QuantumChemistry.Operators.selfAdjoint_orthogonal
     reference: Chemlib/QuantumChemistry/Operators/Symmetric.lean
     rationale: Eigenvectors at distinct levels are orthogonal in the ambient space. Symmetry on the operator domain
       suffices for reality of expectations and orthogonality of different energy levels. It does not require a dense
@@ -3480,7 +3459,7 @@ entries:
   CORE-QUANT-12:
     record_id: SA-CORE-QUANT-12-v4
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystem.groundEnergy_le_eigen
+    primary_theorem: Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystem.energyLowerBound_le_eigen
     reference: Reed and Simon, Methods of Modern Mathematical Physics I, Functional Analysis.
     rationale: No witnessed eigenvalue lies below the quadratic form bound.
     caveats_en:
@@ -3787,7 +3766,7 @@ entries:
   CORE-META-14:
     record_id: SA-CORE-META-14-v2
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Meta.MaxwellTactics.MixedPartials.symmetry
+    primary_theorem: Chemlib.Meta.MaxwellTactics.SliceC2.symmetry
     reference: pending
     caveats_en:
     - MixedPartials encodes existence and equality of the two mixed partial derivatives as a hypothesis rather than deriving it from C^2 (Schwarz) regularity; MixedPartials.symmetry is then immediate from the witness.
@@ -3845,17 +3824,6 @@ entries:
     - coulombLowerEnergy is the Kato-Rellich threshold c - max(b/(1-a), a*|c|+b) as a definition; the theorem assumes a < 1 and b >= 0 through IsRelativelyBounded.
     - 'All Coulomb-specific content lives in the hypotheses rather than in the conclusion: `relative_of_radial` takes a radial representative `rep` and the free-operator hypothesis `hA`, and `coulomb_selfAdjoint_lower_bound` (:292) is a direct wrapper of the pre-existing `kato_rellich_selfAdjoint` / `kato_rellich_lower_bound` with `coulombLowerEnergy a b c := <c - max (b/(1-a)) (a*|c| + b)>` (:288) matching the existing lower-bound exactly. The module therefore transfers the abstract Kato-Rellich result rather than proving a new Coulomb theorem.'
     - The radial Hardy inequality uses the 1D constant 4, not the 3D constant; the `## Physical scope` section at :16 discloses the `hA` hypothesis but the dimensional reduction should be read carefully before quoting the constant in 3D.
-  CORE-QUANT-21:
-    record_id: SA-CORE-QUANT-21-v2
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystemFamily.toUnits_ionization_gap_of_trials
-    reference: pending
-    caveats_en:
-    - QuantumHamiltonianSystemFamily is an axiomatic class with an arbitrary form lower bound groundEnergy q (not required to be attained); sectorEnergy is the infimum groundEnergyInf of Rayleigh quotients over normalized domain states and may be strictly above groundEnergy.
-    - ionizationGap = sectorEnergy ion - sectorEnergy neutral is signed (exothermic removal negative); the two-sided trial bounds require normalized trial states and the sector form lower bounds, and do not assert attainment.
-    - thresholdFrequency is a signed frequency (ionizationGap/h); MatrixSystemFamily requires a nonempty finite basis in each sector and its minimum uses finite-dimensional attainment.
-    - '`sectorEnergy` (:78) is `groundEnergyInf (op q).toPMap`, an `sInf` over unit vectors of the sector domain; if a sector has no unit vector the set is empty and `sInf` returns 0 by convention, so the definition silently degenerates. Every in-module use supplies a witness, but the definition itself is unguarded.'
-    - '`ionizationGap` (:103) is defined as `sectorEnergy ion - sectorEnergy neutral` and does not encode the electron counts of the two sectors, so nothing in the type prevents an ''ionization gap'' between sectors with the same electron number; the two-sided enclosure theorems are correct for the definition as written.'
   CORE-STATMECH-12:
     record_id: SA-CORE-STATMECH-12-v2
     derivation_depth: L2_reduced_derivation
@@ -3905,7 +3873,7 @@ entries:
   Dynamics-FlowClass:
     record_id: SA-Dynamics-FlowClass-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Dynamics.DynamicalFlowSystem.energy_le_initial
+    primary_theorem: Chemlib.Dynamics.DynamicalFlow.energy_le_initial
     reference: Chemlib/Dynamics/FlowClass.lean
     caveats_en:
     - DynamicalFlowSystem is an axiomatic class over nonnegative time with no continuity or strict dissipation; backward evolution is not asserted (documented in module docstring).
@@ -3968,17 +3936,10 @@ entries:
     - The rotor realization uses one coordinate per rotational quantum number and omits magnetic multiplicity.
     - General spectral-line formulas use Rayleigh quotients of domain states; identification with eigenvalue gaps requires the separately supplied eigenstate hypotheses.
     - Three caveats added relative to main, none dropped; migrated adapter HamiltonianInstances/QuantumModelInstances are pure re-exports and all public FQNs remain in the environment (the only two 'missing' names were private lemmas).
-  QuantumChemistry-SymmetricCore:
-    record_id: SA-QuantumChemistry-SymmetricCore-v1
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.QuantumChemistry.Operators.orthogonal_eigenvectors
-    reference: Chemlib/QuantumChemistry/Operators/SymmetricCore.lean
-    caveats_en:
-    - Formal-adjoint symmetry suffices for real expectations and eigenvector orthogonality but does not imply self-adjointness or require dense domain (explicit in module docstring).
   Structure-StructureClass:
     record_id: SA-Structure-StructureClass-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Structure.MolecularStructureSystem.orbit_stabilizer
+    primary_theorem: Chemlib.Structure.MolecularStructure.orbit_stabilizer
     reference: Chemlib/Structure/StructureClass.lean
     caveats_en:
     - Adjacency is an undirected simple bond relation without multiplicity; the model action need not be faithful or transitive (documented).

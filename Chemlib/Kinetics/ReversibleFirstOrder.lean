@@ -7,11 +7,9 @@ module
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.FirstOrderRateLaws
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Kinetics.MassAction
-public import Chemlib.Foundations.QuantityBridge
 /-!
 # Reversible first-order reaction and approach to equilibrium
 

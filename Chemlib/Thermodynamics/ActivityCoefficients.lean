@@ -6,10 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.IdealSolutionMixing
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

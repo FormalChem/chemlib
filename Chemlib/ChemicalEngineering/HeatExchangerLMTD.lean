@@ -7,18 +7,10 @@ module
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Units
-public import Chemlib.Meta.DimEq
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Topology.Order.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!

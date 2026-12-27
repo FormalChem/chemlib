@@ -4,8 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.Premises
 public import Chemlib.AnalyticalChemistry.AcidBase
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.Probability.Distributions.Binomial

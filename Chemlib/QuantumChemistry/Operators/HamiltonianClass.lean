@@ -5,17 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
-public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Chemlib.QuantumChemistry.Operators.Unbounded
-public import Chemlib.Meta.DimEq
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Lower-bounded quantum Hamiltonians

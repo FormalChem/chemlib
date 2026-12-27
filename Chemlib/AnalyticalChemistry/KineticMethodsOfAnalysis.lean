@@ -8,12 +8,10 @@ public import Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
 public import Chemlib.Biochemistry.MetabolicControlAnalysis
 public import Chemlib.AnalyticalChemistry.FourierTransformInstrumentation
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 /-!
 # Kinetic methods of analysis
 

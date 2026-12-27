@@ -15,7 +15,6 @@ public import Chemlib.ChemicalEngineering.EffectivenessNTU
 public import Chemlib.ChemicalEngineering.EquilibriumConversion
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Process measurements and analytical response -/
 

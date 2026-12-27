@@ -9,10 +9,6 @@ public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Equation-of-state carrier class

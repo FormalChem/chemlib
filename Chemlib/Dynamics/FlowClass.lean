@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.DimensionalChemistry
 
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Logic.Function.Iterate
 
 /-!

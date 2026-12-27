@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.Electrochemistry.GouyChapman
 public import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation

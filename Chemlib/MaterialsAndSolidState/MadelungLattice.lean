@@ -5,13 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.PSeries
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Mathlib.Tactic.NormNum.RealSqrt
 public import Chemlib.MaterialsAndSolidState.BornLandeLattice
 
 /-!

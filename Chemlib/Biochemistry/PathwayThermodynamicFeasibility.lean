@@ -9,9 +9,7 @@ public import Chemlib.Foundations.MotzkinTransposition
 public import Chemlib.Kinetics.DetailedBalance
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Ideal-solution pathway thermodynamics

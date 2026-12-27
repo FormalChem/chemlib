@@ -6,10 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.SurfaceAndCatalysis.Occupancy
 

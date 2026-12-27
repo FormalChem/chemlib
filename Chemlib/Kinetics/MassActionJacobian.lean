@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.RealReactionNetwork
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv

@@ -68,6 +68,9 @@ def contains(names, target):
 
 
 def type_filter(pattern):
+    pattern = pattern.replace("⊢", "|-")
+    if re.search(r"(?:\|-|(?<!<)->|→)\s*$", pattern):
+        raise ValueError("missing conclusion in type pattern")
     left, turnstile, right = pattern.partition("|-")
     if "|-" in right:
         raise ValueError("expected at most one |-")

@@ -1,6 +1,5 @@
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.MaterialsAndSolidState.DulongPetit

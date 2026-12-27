@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.ChemicalEngineering.EquilibriumConversion
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.ChemicalEngineering.BubbleDewPoint

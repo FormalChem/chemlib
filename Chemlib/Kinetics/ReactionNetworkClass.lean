@@ -4,20 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Foundations.Premises
-public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Kinetics.Network
-public import Chemlib.Meta.DimEq
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Finite mass-action systems

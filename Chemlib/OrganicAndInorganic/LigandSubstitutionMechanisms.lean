@@ -7,15 +7,8 @@ module
 
 public import Chemlib.OrganicAndInorganic.CurtinHammettPrinciple
 public import Chemlib.OrganicAndInorganic.HammettEquation
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Tactic.Convert
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Ligand substitution and the kinetic trans effect

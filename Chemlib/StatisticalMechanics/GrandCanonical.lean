@@ -8,18 +8,12 @@ public import Chemlib.Thermodynamics.FluidPhases
 public import Chemlib.StatisticalMechanics.BoseEinsteinCondensation
 public import Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
 public import Chemlib.StatisticalMechanics.MultiDimLatticeLimit
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
 /-!
 # Finite grand canonical ensembles
 

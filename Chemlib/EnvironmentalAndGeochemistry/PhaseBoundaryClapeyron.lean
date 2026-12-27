@@ -7,10 +7,7 @@ module
 public import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.PhaseCoexistence
 /-!
 # Pressure along a phase boundary
