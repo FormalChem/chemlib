@@ -13,9 +13,9 @@ public import Chemlib.Kinetics.MassAction
 /-!
 # Reversible first-order reaction and approach to equilibrium
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (4 local fields — `kf`, `kr`, `forward_pos`,
+- **Premise structure**: `ReversibleFirstOrderModel` (4 local fields — `kf`, `kr`, `forward_pos`,
   `reverse_pos`; no parent).
 - **Physical idealizations**: A closed batch interconverts two species by first-order reactions at
   constant volume.
@@ -40,7 +40,7 @@ noncomputable section
 open Filter Topology
 
 /-- Positive rate coefficients for the forward and reverse steps. -/
-structure ModelAssumptions where
+structure ReversibleFirstOrderModel where
   /-- Forward first-order coefficient. -/
   kf : ℝ
   /-- Reverse first-order coefficient. -/
@@ -48,7 +48,7 @@ structure ModelAssumptions where
   forward_pos : 0 < kf
   reverse_pos : 0 < kr
 
-variable (M : ModelAssumptions)
+variable (M : ReversibleFirstOrderModel)
 
 /-- Coupled material balances for A ⇌ B. -/
 def IsSolution (A B : ℝ → ℝ) : Prop :=
@@ -91,12 +91,12 @@ theorem equilibrium_iff {a b C : ℝ} :
     unfold IsEquilibrium
     refine ⟨⟨?_, ?_⟩, ?_⟩ <;> field_simp [hn] <;> ring
 
-private theorem equilibrium_balances (M : ModelAssumptions) (C : ℝ) :
+private theorem equilibrium_balances (M : ReversibleFirstOrderModel) (C : ℝ) :
     IsEquilibrium M (equilibrium M C).1 (equilibrium M C).2 ∧
       (equilibrium M C).1 + (equilibrium M C).2 = C :=
   equilibrium_iff.mpr rfl
 
-theorem equilibrium_existsUnique (M : ModelAssumptions) (C : ℝ) :
+theorem equilibrium_existsUnique (M : ReversibleFirstOrderModel) (C : ℝ) :
     ∃! p : ℝ × ℝ, IsEquilibrium M p.1 p.2 ∧ p.1 + p.2 = C :=
   ⟨equilibrium M C, equilibrium_balances M C, fun _ hp => equilibrium_iff.mp hp⟩
 
@@ -151,7 +151,7 @@ theorem deviation_decay (h : IsSolution M A B) (t : ℝ) :
     (1 - Real.exp (-(M.kf + M.kr) * t)) * hs.symm
 
 /-- Every initial pair determines exactly one solution to the coupled balances. -/
-theorem solution_existsUnique (M : ModelAssumptions) (a b : ℝ) :
+theorem solution_existsUnique (M : ReversibleFirstOrderModel) (a b : ℝ) :
     ∃! p : (ℝ → ℝ) × (ℝ → ℝ), IsSolution M p.1 p.2 ∧ p.1 0 = a ∧ p.2 0 = b := by
   let e := equilibrium M (a + b)
   obtain ⟨⟨ha, hb⟩, hs⟩ := equilibrium_balances M (a + b)
@@ -230,7 +230,7 @@ theorem concentrations_tendsto_equilibrium (h : IsSolution M A B) :
   exact ⟨restore (fun t => (deviation_decay h t).1), restore (fun t => (deviation_decay h t).2)⟩
 
 /-- AM–GM bounds the relaxation rate, with equality precisely at equal rates. -/
-theorem relaxation_rate_bound (M : ModelAssumptions) :
+theorem relaxation_rate_bound (M : ReversibleFirstOrderModel) :
     2 * Real.sqrt (M.kf * M.kr) ≤ M.kf + M.kr ∧
     (2 * Real.sqrt (M.kf * M.kr) = M.kf + M.kr ↔ M.kf = M.kr) := by
   rw [Real.sqrt_mul M.forward_pos.le]
@@ -250,12 +250,12 @@ theorem relaxation_rate_bound (M : ModelAssumptions) :
       rw [h]
       nlinarith only [hr]
 
-theorem relaxation_time_bound (M : ModelAssumptions) :
+theorem relaxation_time_bound (M : ReversibleFirstOrderModel) :
     1 / (M.kf + M.kr) ≤ 1 / (2 * Real.sqrt (M.kf * M.kr)) :=
   one_div_le_one_div_of_le (mul_pos (by norm_num) (Real.sqrt_pos.2
     (mul_pos M.forward_pos M.reverse_pos))) (relaxation_rate_bound M).1
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem reversibleFirstOrderModel_nonempty : Nonempty ReversibleFirstOrderModel :=
   ⟨⟨2, 1, by norm_num, zero_lt_one⟩⟩
 
 open Chemlib.Foundations.Premises
@@ -270,14 +270,14 @@ theorem equilibrium_ratio_of_freeEnergy (s : ThermalState) {a b C G : ℝ}
       Real.exp_log (div_pos M.forward_pos M.reverse_pos)]
 
 /-- Equal kinetic coefficients give a unit equilibrium constant. -/
-@[chemlib_simp] theorem equilibrium_ratio_one (m : ModelAssumptions) (h : m.kf = m.kr) :
+@[chemlib_simp] theorem equilibrium_ratio_one (m : ReversibleFirstOrderModel) (h : m.kf = m.kr) :
     m.kf / m.kr = 1 := by
   rw [h, div_self m.reverse_pos.ne']
 
 open Chemlib.Foundations Units
 
 /-- One net extent consumes A and produces the same amount of B. -/
-instance pairStoichiometry : StoichiometricSystem ModelAssumptions (Fin 2) Unit where
+instance pairStoichiometry : StoichiometricSystem ReversibleFirstOrderModel (Fin 2) Unit where
   ν _ := Matrix.of fun i _ => ![-1, 1] i
   change _ v := ![-v (), v ()]
   balance _ v := by
@@ -285,7 +285,7 @@ instance pairStoichiometry : StoichiometricSystem ModelAssumptions (Fin 2) Unit 
     fin_cases i <;> simp [Matrix.mulVec, dotProduct, Stoichiometry.castReal]
 
 /-- At fixed positive total concentration both equilibrium branches are strictly positive. -/
-theorem equilibrium_pos (M : ModelAssumptions) {C : ℝ} (hC : 0 < C) :
+theorem equilibrium_pos (M : ReversibleFirstOrderModel) {C : ℝ} (hC : 0 < C) :
     0 < (equilibrium M C).1 ∧ 0 < (equilibrium M C).2 :=
   ⟨div_pos (mul_pos M.reverse_pos hC) (rate_pos M),
     div_pos (mul_pos M.forward_pos hC) (rate_pos M)⟩
@@ -304,7 +304,7 @@ theorem solution_change (h : IsSolution M A B) (t : ℝ) :
       Real.exp (-(kf.value + kr.value) * t.value) := rfl
 
 /-- The positive concentration pair carries the affinity of the two first-order branches. -/
-instance concentrationPair : ReversibleInterface ModelAssumptions (ℝ × ℝ) where
+instance concentrationPair : ReversibleInterface ReversibleFirstOrderModel (ℝ × ℝ) where
   domain _ := {x | 0 < x.1 ∧ 0 < x.2}
   fwd m x := m.kf * x.1
   rev m x := m.kr * x.2
@@ -322,7 +322,7 @@ theorem production_pos_iff_affinity (h : IsSolution M A B) (t : ℝ)
   exact ReversibleInterface.netFlux_pos_iff M (A t, B t) ⟨ha, hb⟩
 
 /-- The equilibrium composition at positive total has zero affinity. -/
-@[chemlib_simp] theorem equilibrium_affinity (m : ModelAssumptions) {C : ℝ} (hc : 0 < C) :
+@[chemlib_simp] theorem equilibrium_affinity (m : ReversibleFirstOrderModel) {C : ℝ} (hc : 0 < C) :
     ReversibleInterface.affinity m (equilibrium m C) = 0 := by
   apply (ReversibleInterface.netFlux_eq_zero_iff m (equilibrium m C) (equilibrium_pos m hc)).mp
   exact (equilibrium_iff (M := m) (C := C) (a := (equilibrium m C).1)
@@ -342,7 +342,7 @@ def exchangeNetwork : ReactionNetwork (Fin 2) (Fin 2) (Fin 2) where
   target := ![1, 0]
 
 instance exchangeSystem :
-    ReactionNetworkSystem ReversibleFirstOrder.ModelAssumptions (Fin 2) where
+    ReactionNetworkSystem ReversibleFirstOrder.ReversibleFirstOrderModel (Fin 2) where
   ComplexLabel _ := Fin 2
   ReactionLabel _ := Fin 2
   toNetwork _ := exchangeNetwork
@@ -355,7 +355,7 @@ instance exchangeSystem :
 namespace ReactionNetworkSystem
 
 /-- The two directed channels reproduce signed production in the reversible interface. -/
-theorem exchange_flux (m : ReversibleFirstOrder.ModelAssumptions) (x : Fin 2 → ℝ) :
+theorem exchange_flux (m : ReversibleFirstOrder.ReversibleFirstOrderModel) (x : Fin 2 → ℝ) :
     netFlux m x 1 = ReversibleInterface.netFlux m (x 0, x 1) := by
   change exchangeNetwork.massActionVF ![m.kf, m.kr] x 1 = m.kf * x 0 - m.kr * x 1
   rw [ReactionNetwork.massActionVF_apply]

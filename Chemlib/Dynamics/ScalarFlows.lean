@@ -484,9 +484,7 @@ theorem asymptoticallyStable_iff_deriv_neg {D : Set ℝ} {f : ℝ → ℝ} {a d 
   simpa only [coord_dist] using
     (hs (fun _ => x 0) hz (by rw [coord_dist]; exact h0.1) T hT _ hseg t ht).2
 
-end Chemlib.Dynamics.ScalarFlows
 
-namespace Chemlib.Dynamics.ScalarFlows
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -512,11 +510,9 @@ noncomputable def scalarStep (g : ℝ → ℝ) (x : ℝ)
   unfold scalarStep
   chemlib_units
 
-end Chemlib.Dynamics.ScalarFlows
 
 noncomputable section
 
-namespace Chemlib.Dynamics.ScalarFlows
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 /-- For logistic growth a nonzero step detects precisely the two equilibrium levels. -/
@@ -527,6 +523,6 @@ open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
     or_iff_left ht]
   exact LogisticGrowth.rhs_zero_iff hr hK
 
-end Chemlib.Dynamics.ScalarFlows
-
 end
+
+end Chemlib.Dynamics.ScalarFlows

@@ -483,9 +483,7 @@ theorem asymptoticallyStable_iff_spectrum (A : Matrix n n ℝ) :
 
 end
 
-end Chemlib.Dynamics.LinearSystems
 
-namespace Chemlib.Dynamics.LinearSystems
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

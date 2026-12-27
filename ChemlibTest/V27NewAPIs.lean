@@ -34,7 +34,7 @@ example {M S R : Type*} [Fintype R] [StoichiometricSystem M S R]
 
 open Kinetics ReversibleInterface
 
-example (m : ReversibleFirstOrder.ModelAssumptions) (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+example (m : ReversibleFirstOrder.ReversibleFirstOrderModel) (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     0 ≤ netFlux m (a, b) * affinity m (a, b) :=
   dissipation_nonneg m (a, b) (And.intro ha hb)
 

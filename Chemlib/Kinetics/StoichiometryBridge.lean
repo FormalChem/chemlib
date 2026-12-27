@@ -13,7 +13,7 @@ public import Chemlib.Kinetics.Network
 /-!
 # Network compatibility classes and integer stoichiometry
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A finite network assigns natural species counts to each complex.
 - **Physical idealizations**: Each reaction changes counts by products minus reactants.
@@ -38,13 +38,11 @@ namespace StoichiometryBridge
 /-- The affine stoichiometric compatibility class through `c`. -/
 def CompatClass (c : S → ℝ) : Set (S → ℝ) := {x | x - c ∈ N.stoichSubspace}
 
-end StoichiometryBridge
 
 namespace ReactionNetwork
 export StoichiometryBridge (CompatClass)
 end ReactionNetwork
 
-namespace StoichiometryBridge
 
 /-- The integer net change of each species in each reaction. This map is forward-only:
 adding the same species counts on both sides preserves the column, so the original
@@ -95,10 +93,7 @@ theorem finrank_conservationSubspace_add_stoichRank :
   rw [← rank_netStoichMatrix_eq_finrank_stoichSubspace N]
   exact Stoichiometry.finrank_conservationSubspace_add_rank _
 
-end StoichiometryBridge
-end Chemlib.Kinetics
 
-namespace Chemlib.Kinetics.StoichiometryBridge
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -131,4 +126,5 @@ noncomputable def speciesChange {S C R : Type*} [Fintype S] [Fintype C] [Fintype
   unfold speciesChange
   rw [toUnits_cast, toUnits_mul]
 
-end Chemlib.Kinetics.StoichiometryBridge
+end StoichiometryBridge
+end Chemlib.Kinetics

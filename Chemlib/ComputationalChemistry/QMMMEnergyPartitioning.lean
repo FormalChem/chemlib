@@ -231,9 +231,7 @@ end
 
 end
 
-end Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 
-namespace Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

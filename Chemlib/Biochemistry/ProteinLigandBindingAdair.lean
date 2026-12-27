@@ -21,7 +21,7 @@ count bound uses only the support of the occupancy distribution. For two sites
 a slope above one detects increasing intrinsic step constants. With more sites
 the converse fails, even at half saturation, as the four-site example shows.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Coefficients**: For positive site count, the unbound weight is one, all weights are
   nonnegative and the fully bound weight is positive.

@@ -204,9 +204,7 @@ theorem weightedAmount_reachable (hy : IsLeftKernel N y) (h : Reachable N m n)
 
 end
 
-end Chemlib.Composition.PlaceInvariants
 
-namespace Chemlib.Composition.PlaceInvariants
 
 open Chemlib.Foundations PetriNet
 

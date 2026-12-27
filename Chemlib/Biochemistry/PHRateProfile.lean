@@ -26,7 +26,7 @@ Substrate ionisation, conformational changes and diffusion are excluded.
 
 Reference: Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed., Ch. 5.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Species**: Two successive ionisations connect EH2, EH and E.
 - **Equilibrium**: Proton transfer is fast compared with catalysis.

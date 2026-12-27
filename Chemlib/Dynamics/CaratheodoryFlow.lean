@@ -202,11 +202,9 @@ theorem IsCaratheodoryForwardSolution.massAction_conservation {k : TimeVaryingRa
   rw [N.massActionVF_eq_sum, dotProduct_sum]
   simp only [dotProduct_smul, hc, smul_zero, Finset.sum_const_zero]
 
-end Chemlib.Dynamics
 
 noncomputable section
 
-namespace Chemlib.Dynamics
 
 open Chemlib.Foundations MeasureTheory Set
 
@@ -223,6 +221,6 @@ theorem IsCaratheodoryForwardSolution.stoich_conservation
   exact h.conservation w (Filter.Eventually.of_forall fun _ =>
     StoichiometricSystem.conserved m hw _) ht
 
-end Chemlib.Dynamics
-
 end
+
+end Chemlib.Dynamics

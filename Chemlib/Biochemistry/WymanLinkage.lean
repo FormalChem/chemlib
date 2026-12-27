@@ -10,9 +10,9 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Wyman linkage for two ligands
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `countX`, `countY`, `coeff`,
+- **Premise structure**: `WymanLinkageSystem` (5 local fields — `countX`, `countY`, `coeff`,
   `nonneg`, `supported`; no parent).
 - **Physical idealizations**: Two ligands exchange with a finite ensemble at fixed state
   coefficients.
@@ -52,7 +52,7 @@ noncomputable section
 variable {ι : Type*} [Fintype ι]
 
 /-- State occupancies and nonnegative coefficients with nonempty positive support. -/
-structure ModelAssumptions (ι : Type*) where
+structure WymanLinkageSystem (ι : Type*) where
   /-- Number of X ligands in each state. -/
   countX : ι → ℕ
   /-- Number of Y ligands in each state. -/
@@ -64,7 +64,7 @@ structure ModelAssumptions (ι : Type*) where
   /-- At least one state has positive weight. -/
   supported : ∃ s, 0 < coeff s
 
-variable (M : ModelAssumptions ι)
+variable (M : WymanLinkageSystem ι)
 
 /-- Real-valued X occupancy. -/
 def X (s : ι) : ℝ := M.countX s
@@ -74,7 +74,8 @@ def Y (s : ι) : ℝ := M.countY s
 -- Keep the projection transparent like the other model projections.
 omit [Fintype ι] in
 /-- The ligand coefficients satisfy the support conditions of the grand ensemble. -/
-private theorem toGrandEnsemble (M : ModelAssumptions ι) : GrandCanonical.IsGrandEnsemble M.coeff :=
+private theorem toGrandEnsemble (M : WymanLinkageSystem ι) :
+    GrandCanonical.IsGrandEnsemble M.coeff :=
   ⟨M.nonneg, M.supported⟩
 
 private def ligandObs : Bool → ι → ℝ := fun b => Bool.rec (X M) (Y M) b
@@ -131,7 +132,7 @@ private theorem partition_pos (u v : ℝ) : 0 < partition M u v :=
 
 omit [Fintype ι] in
 /-- A finite binding ensemble realizes the linkage assumptions. -/
-theorem modelAssumptions_nonempty [Nonempty ι] : Nonempty (ModelAssumptions ι) :=
+theorem wymanLinkageSystem_nonempty [Nonempty ι] : Nonempty (WymanLinkageSystem ι) :=
   ⟨⟨fun _ => 0, fun _ => 0, fun _ => 1, fun _ => zero_le_one,
     ⟨Classical.arbitrary ι, zero_lt_one⟩⟩⟩
 
@@ -168,7 +169,7 @@ def grandPotential (β μX μY : ℝ) : ℝ := -logPartition M (β * μX) (β * 
 
 /-- The model gives normalized populations and the thermodynamic responses to both chemical
 potentials, including the sign and thermal-energy conversion from the log binding polynomial. -/
-theorem modelAssumptions_bridge {β : ℝ} (hβ : 0 < β) (μX μY : ℝ) :
+theorem wymanLinkageSystem_bridge {β : ℝ} (hβ : 0 < β) (μX μY : ℝ) :
     let u := β * μX
     let v := β * μY
     0 < partition M u v ∧ (∀ s, 0 ≤ weight M u v s / partition M u v) ∧
@@ -298,7 +299,7 @@ theorem positiveLinkage_iff {k l : ℕ} (hk : Occupied M k) (hl : Occupied M l) 
   rw [(logAssociation_hasDerivAt M hk hl v).deriv, uptakeDifference, sub_pos]
 
 /-- Two X sectors with Y coefficient rows (1,2,1) and (1,1,4). -/
-def twoSiteExample : ModelAssumptions (Fin 2 × Fin 3) where
+def twoSiteExample : WymanLinkageSystem (Fin 2 × Fin 3) where
   countX := fun s => s.1.val
   countY := fun s => s.2.val
   coeff := fun s => if s.1 = 0 then (if s.2 = 1 then 2 else 1)
@@ -441,19 +442,19 @@ section
 variable {ι : Type*} [Fintype ι]
 
 /-- Molar linkage free energy for a transition between occupancy sectors. -/
-noncomputable def linkageEnergy (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+noncomputable def linkageEnergy (m : WymanLinkageSystem ι) (k l : ℕ) (v : ℝ)
     (RT : Quantity MolarEnergy) : Quantity MolarEnergy :=
   Quantity.cast (by dim_eq) ((⟨-Real.log (association m k l v)⟩ : Quantity Dimensionless) * RT)
 
 /-- Recover the scalar prediction in coherent SI coordinates. -/
-@[chemlib_simp] theorem linkageEnergy_value (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+@[chemlib_simp] theorem linkageEnergy_value (m : WymanLinkageSystem ι) (k l : ℕ) (v : ℝ)
     (RT : Quantity MolarEnergy) :
     (linkageEnergy m k l v RT).value = (-Real.log (association m k l v)) * RT.value := by
   simp only [linkageEnergy, Quantity.cast_value, Quantity.mul_value]
 
 /-- Changing the unit system preserves the model's dimensionless multiplier. -/
 @[chemlib_simp] theorem linkageEnergy_toUnits (u : UnitScale)
-    (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+    (m : WymanLinkageSystem ι) (k l : ℕ) (v : ℝ)
     (RT : Quantity MolarEnergy) :
     toUnits u (linkageEnergy m k l v RT) =
       (-Real.log (association m k l v)) * toUnits u RT := by
@@ -462,7 +463,7 @@ noncomputable def linkageEnergy (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
   chemlib_units
 
 /-- Recover the original linkage potential at the supplied thermal energy. -/
-theorem linkageEnergy_eq (m : ModelAssumptions ι) (k l : ℕ) (v : ℝ)
+theorem linkageEnergy_eq (m : WymanLinkageSystem ι) (k l : ℕ) (v : ℝ)
     (RT : Quantity MolarEnergy) :
     (linkageEnergy m k l v RT).value = linkageFreeEnergy m k l RT.value v := by
   rw [linkageEnergy_value, linkageFreeEnergy]

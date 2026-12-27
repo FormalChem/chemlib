@@ -20,7 +20,7 @@ linearized flow in concentration perturbations.
 Reference: I. Prigogine and R. Lefever, *Symmetry breaking instabilities in
 dissipative systems II*, Journal of Chemical Physics 48 (1968), 1695–1700.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive parameters A and B fix the feed in the homogeneous rate
   equations.
@@ -41,7 +41,7 @@ open Chemlib.Dynamics.LinearSystems NormedSpace Filter Polynomial
 open scoped Matrix Topology Matrix.Norms.Operator
 
 /-- Fixed positive feed parameters of the homogeneous model. -/
-structure ModelAssumptions where
+structure BrusselatorParameters where
   /-- Constant source term for the first species. -/
   A : ℝ
   /-- Feed parameter coupling the two species. -/
@@ -355,7 +355,7 @@ theorem quadratic_lyapunov {A B : ℝ} (hA : 0 < A) (hB : B < 1 + A ^ 2) :
 
 /-- The positive model has a unique steady state in the entire real plane,
 and its linearized flow attracts nearby perturbations exactly below onset. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
+theorem brusselatorParameters_bridge (m : BrusselatorParameters) :
     (∃! u : State, field m.A m.B u = 0) ∧
     (∀ i, 0 < steadyState m.A m.B i) ∧
     (Chemlib.Dynamics.LocallyAsymptoticallyStableWithin Set.univ (jacobian m.A m.B).mulVec 0 ↔
@@ -367,12 +367,10 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
 end
 
 /-- Positive feed parameters satisfying the model assumptions exist. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem brusselatorParameters_nonempty : Nonempty BrusselatorParameters :=
   ⟨⟨1, 1, zero_lt_one, zero_lt_one⟩⟩
 
-end Chemlib.Dynamics.Brusselator
 
-namespace Chemlib.Dynamics.Brusselator
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -410,7 +408,7 @@ open Kinetics Kinetics.ReactionNetworkSystem Dynamics
 /-- The feed and sink are external reservoirs. -/
 structure BrusselatorNetwork where
   /-- Fixed feed parameters. -/
-  m : Brusselator.ModelAssumptions
+  m : Brusselator.BrusselatorParameters
 
 instance BrusselatorNetwork.system :
     ReactionNetworkSystem BrusselatorNetwork (Fin 2) where
@@ -446,7 +444,7 @@ theorem BrusselatorNetwork.flux (n : BrusselatorNetwork) (x : Fin 2 → ℝ) :
 theorem BrusselatorNetwork.unique_steady (n : BrusselatorNetwork) :
     ∃! x, ReactionNetworkSystem.netFlux n x = 0 := by
   simp only [n.flux]
-  exact (Brusselator.modelAssumptions_bridge n.m).1
+  exact (Brusselator.brusselatorParameters_bridge n.m).1
 
 end Chemlib.Bridges
 

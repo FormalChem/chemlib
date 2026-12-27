@@ -22,7 +22,7 @@ Reference: M. von Smoluchowski, Versuch einer mathematischen Theorie der
 Koagulationskinetik kolloider Loesungen, Z. Phys. Chem. 92 (1917), 129-168.
 The finite surface reactivity uses the Collins-Kimball radiation condition.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Contact radius `R` (`m`, `0 < R`), constant relative diffusivity
   `D` (`m²·s⁻¹`, `0 < D`), far-field concentration `bulk` (`m⁻³` or `mol·m⁻³`, `0 < bulk`),
@@ -309,9 +309,7 @@ theorem ActivatedEncounter.strictMonoOn (m : ActivatedEncounter) (h : 0 < m.diff
   rate_strictMonoOn_of_barrier_pos m h
 
 end
-end Chemlib.Kinetics.DiffusionControlled
 
-namespace Chemlib.Kinetics.DiffusionControlled
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

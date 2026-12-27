@@ -14,7 +14,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Activated rates at fixed prefactor and barrier
 
-## ModelAssumptions
+## Physical Scope
 
 - **Thermal scale**: Thermal energy is positive and uses the same units as the barrier.
 - **Prefactor**: Each process has a positive prefactor independent of thermal energy.

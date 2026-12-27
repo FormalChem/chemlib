@@ -172,9 +172,7 @@ theorem toUnits_clusterEnergy_bch (u : UnitScale) {T : Op ℝ ι} (H : Op ℝ ι
         toUnits u scale := by
   rw [clusterEnergy_bch H ht, toUnits_smul]
 
-end Chemlib.ComputationalChemistry.CoupledClusterField
 
-namespace Chemlib.ComputationalChemistry.CoupledClusterField
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem

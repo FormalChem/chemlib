@@ -182,9 +182,7 @@ theorem final_product_yield (i : ι) : Tendsto (P i) atTop (𝓝 ((k i / totalRa
   simpa [sub_zero, ← product_eq_share_consumed h] using hlim.const_mul (k i / totalRate k)
 
 end
-end Chemlib.Kinetics.ParallelReactions
 
-namespace Chemlib.Kinetics.ParallelReactions
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

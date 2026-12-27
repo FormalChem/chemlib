@@ -114,9 +114,7 @@ end ReversibleInterface
 
 end
 
-end Chemlib.Kinetics
 
-namespace Chemlib.Kinetics
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

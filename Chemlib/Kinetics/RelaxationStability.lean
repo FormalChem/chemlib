@@ -25,9 +25,9 @@ Scope note: The trace of a stable two-variable Jacobian
 is strictly negative. Its determinant is strictly positive. Conservation laws require
 restricting the perturbation to its stoichiometric compatibility class.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; the Jacobian is an `n × n` real matrix,
+- **Premise structure**: no separate premise structure; the Jacobian is an `n × n` real matrix,
   specialized to a `PlaneMatrix` for the two-variable statements, and spectra are taken after
   complexification.
 - **Physical idealizations**: Perturbations about a steady state obey the linearized production
@@ -355,7 +355,7 @@ theorem dampedSolution_lateZeros {J : PlaneMatrix} (hd : J.trace ^ 2 - 4 * J.det
 
 section ReversiblePair
 
-open ReversibleFirstOrder (ModelAssumptions)
+open ReversibleFirstOrder (ReversibleFirstOrderModel)
 
 /-- Complexes A and B, with one unimolecular mass-action channel in each direction. -/
 def reversiblePair : ReactionNetwork (Fin 2) (Fin 2) (Fin 2) where
@@ -364,13 +364,13 @@ def reversiblePair : ReactionNetwork (Fin 2) (Fin 2) (Fin 2) where
   target := ![1, 0]
 
 /-- Forward and reverse rates for the two-species pair. -/
-def pairRates (M : ModelAssumptions) : Rates (Fin 2) := ![M.kf, M.kr]
+def pairRates (M : ReversibleFirstOrderModel) : Rates (Fin 2) := ![M.kf, M.kr]
 
 /-- Jacobian of the reversible first-order pair. -/
-def pairJacobian (M : ModelAssumptions) : PlaneMatrix := !![-M.kf, M.kr; M.kf, -M.kr]
+def pairJacobian (M : ReversibleFirstOrderModel) : PlaneMatrix := !![-M.kf, M.kr; M.kf, -M.kr]
 
 /-- For unimolecular interconversion the production field is exactly its linear part. -/
-theorem pair_production (M : ModelAssumptions) (x : Plane) :
+theorem pair_production (M : ReversibleFirstOrderModel) (x : Plane) :
     reversiblePair.massActionVF (pairRates M) x = pairJacobian M *ᵥ x := by
   funext i
   fin_cases i <;> simp [ReactionNetwork.massActionVF_apply, reversiblePair, pairRates,
@@ -378,14 +378,14 @@ theorem pair_production (M : ModelAssumptions) (x : Plane) :
     pairJacobian, Matrix.mulVec, dotProduct]
 
 /-- The reversible pair has the same Jacobian at every concentration. -/
-theorem pair_production_hasFDerivAt (M : ModelAssumptions) (x : Plane) :
+theorem pair_production_hasFDerivAt (M : ReversibleFirstOrderModel) (x : Plane) :
     HasFDerivAt (reversiblePair.massActionVF (pairRates M))
       (pairJacobian M).toLin'.toContinuousLinearMap x := by
   rw [funext (pair_production M)]
   exact (pairJacobian M).toLin'.toContinuousLinearMap.hasFDerivAt
 
 /-- On a positive compatibility class the equilibrium balances the two one-way fluxes. -/
-theorem pair_detailedBalance (M : ModelAssumptions) {C : ℝ} (hC : 0 < C) :
+theorem pair_detailedBalance (M : ReversibleFirstOrderModel) {C : ℝ} (hC : 0 < C) :
     let e := ReversibleFirstOrder.equilibrium M C
     reversiblePair.IsDetailedBalanced (pairRates M) ![e.1, e.2] := by
   let e := ReversibleFirstOrder.equilibrium M C
@@ -406,7 +406,7 @@ theorem pair_detailedBalance (M : ModelAssumptions) {C : ℝ} (hC : 0 < C) :
 
 /-- The conserved total gives a zero eigenvalue. On the tangent line δA + δB = 0
 the Jacobian acts by the single strictly negative real rate. -/
-theorem pair_stoichiometric_relaxation (M : ModelAssumptions) :
+theorem pair_stoichiometric_relaxation (M : ReversibleFirstOrderModel) :
     (pairJacobian M).trace = -(M.kf + M.kr) ∧ (pairJacobian M).det = 0 ∧
     0 < M.kf + M.kr ∧ ∀ v : Plane, v 0 + v 1 = 0 →
       pairJacobian M *ᵥ v = (-(M.kf + M.kr)) • v := by
@@ -420,7 +420,7 @@ theorem pair_stoichiometric_relaxation (M : ModelAssumptions) :
 
 /-- A displacement at fixed total concentration relaxes as a single real exponential,
 with time constant 1/(kf + kr). -/
-theorem pair_fixedTotal_trajectory (M : ModelAssumptions) {v : Plane}
+theorem pair_fixedTotal_trajectory (M : ReversibleFirstOrderModel) {v : Plane}
     (hv : v 0 + v 1 = 0) (t : ℝ) :
     NormedSpace.exp (t • pairJacobian M) *ᵥ v = Real.exp (-(M.kf + M.kr) * t) • v := by
   let a := -(M.kf + M.kr)
@@ -434,14 +434,14 @@ theorem pair_fixedTotal_trajectory (M : ModelAssumptions) {v : Plane}
   simpa [u, a] using (congrFun
     (Chemlib.Dynamics.LinearSystems.solution_eq_exponential _ u ode) t).symm
 
-private theorem pair_flux_equality (M : ModelAssumptions) {x : Plane}
+private theorem pair_flux_equality (M : ReversibleFirstOrderModel) {x : Plane}
     (hb : reversiblePair.IsDetailedBalanced (pairRates M) x) : M.kf * x 0 = M.kr * x 1 := by
   simpa [ReactionNetwork.pairFlux, reversiblePair, monomial, pairRates, Fin.prod_univ_two,
     Fin.sum_univ_two] using hb.2 0 1
 
 /-- The positive equilibrium weights symmetrize the linearization. Its weighted
 quadratic form is minus the equilibrium flux times a squared concentration difference. -/
-theorem detailedBalance_dissipation (M : ModelAssumptions) {x : Plane}
+theorem detailedBalance_dissipation (M : ReversibleFirstOrderModel) {x : Plane}
     (hb : reversiblePair.IsDetailedBalanced (pairRates M) x) (v : Plane) :
     v 0 / x 0 * (pairJacobian M *ᵥ v) 0 + v 1 / x 1 * (pairJacobian M *ᵥ v) 1 =
       -(M.kf * x 0) * (v 0 / x 0 - v 1 / x 1) ^ 2 ∧
@@ -455,7 +455,7 @@ theorem detailedBalance_dissipation (M : ModelAssumptions) {x : Plane}
 
 /-- Pairwise chemical flux balance induces reversibility of the row generator Jᵀ.
 Its weighted self-adjoint spectral theorem excludes complex oscillatory modes. -/
-theorem pair_spectrum_real_nonpositive (M : ModelAssumptions) {x : Plane}
+theorem pair_spectrum_real_nonpositive (M : ReversibleFirstOrderModel) {x : Plane}
     (hb : reversiblePair.IsDetailedBalanced (pairRates M) x) {z : ℂ}
     (hz : z ∈ spectrum ℂ ((pairJacobian M).map Complex.ofReal)) : z.im = 0 ∧ z.re ≤ 0 := by
   let Q := (pairJacobian M)ᵀ
@@ -474,7 +474,7 @@ theorem pair_spectrum_real_nonpositive (M : ModelAssumptions) {x : Plane}
   simpa using hz
 
 /-- The pair's dimensionless force compares its rate ratio with the composition ratio. -/
-instance pairInterface : ReversibleInterface ModelAssumptions Plane where
+instance pairInterface : ReversibleInterface ReversibleFirstOrderModel Plane where
   domain _ := {x | IsPos x}
   fwd M x := M.kf * x 0
   rev M x := M.kr * x 1
@@ -488,14 +488,15 @@ instance pairInterface : ReversibleInterface ModelAssumptions Plane where
 
 /-- At positive concentrations the B component of the linear production field
 points forward precisely when the reaction affinity is positive. -/
-theorem pair_production_pos_iff (M : ModelAssumptions) {x : Plane} (hx : IsPos x) :
+theorem pair_production_pos_iff (M : ReversibleFirstOrderModel) {x : Plane} (hx : IsPos x) :
     0 < (pairJacobian M *ᵥ x) 1 ↔ 0 < ReversibleInterface.affinity M x := by
   rw [← ReversibleInterface.netFlux_pos_iff M x hx]
   change _ ↔ 0 < M.kf * x 0 - M.kr * x 1
   simp [pairJacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two, sub_eq_add_neg]
 
 /-- On every positive compatibility class the stationary composition has zero affinity. -/
-@[chemlib_simp] theorem pair_equilibrium_affinity (M : ModelAssumptions) {C : ℝ} (hC : 0 < C) :
+@[chemlib_simp] theorem pair_equilibrium_affinity
+    (M : ReversibleFirstOrderModel) {C : ℝ} (hC : 0 < C) :
     let e := ReversibleFirstOrder.equilibrium M C
     ReversibleInterface.affinity M ![e.1, e.2] = 0 := by
   intro e
@@ -513,7 +514,7 @@ open Chemlib.Foundations.Units
 open Chemlib.Foundations
 
 /-- The pair Jacobian produces the same species change as one net reaction column. -/
-theorem pairJacobian_change (M : ModelAssumptions) (x : Plane) :
+theorem pairJacobian_change (M : ReversibleFirstOrderModel) (x : Plane) :
     pairJacobian M *ᵥ x =
       StoichiometricSystem.change M (fun _ : Unit => ReversibleInterface.netFlux M x) := by
   change _ = ![-(M.kf * x 0 - M.kr * x 1), M.kf * x 0 - M.kr * x 1]
@@ -521,7 +522,7 @@ theorem pairJacobian_change (M : ModelAssumptions) (x : Plane) :
   fin_cases i <;> simp [pairJacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
 
 /-- A stationary pair generates no stoichiometric displacement. -/
-theorem pair_stationary_of_zero_affinity (M : ModelAssumptions) {x : Plane} (hx : IsPos x)
+theorem pair_stationary_of_zero_affinity (M : ReversibleFirstOrderModel) {x : Plane} (hx : IsPos x)
     (hz : ReversibleInterface.affinity M x = 0) : pairJacobian M *ᵥ x = 0 := by
   rw [pairJacobian_change, (ReversibleInterface.netFlux_eq_zero_iff M x hx).mpr hz]
   exact StoichiometricSystem.change_zero M

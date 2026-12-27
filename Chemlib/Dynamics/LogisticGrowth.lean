@@ -426,9 +426,7 @@ theorem solution_unique {K r x0 : ℝ} (hK : 0 < K) (hx0 : 0 < x0)
 
 end
 
-end Chemlib.Dynamics.LogisticGrowth
 
-namespace Chemlib.Dynamics.LogisticGrowth
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

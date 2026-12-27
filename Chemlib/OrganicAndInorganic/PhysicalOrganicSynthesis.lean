@@ -111,7 +111,7 @@ theorem ligand_step {n : ℕ} [NeZero n] (f b a z : Fin n → ℝ)
 open WadeMingosClusterRules
 
 /-- Each additional vertex of a closo cluster adds fourteen valence electrons. -/
-theorem closo_increment (a b : WadeMingosClusterRules.ModelAssumptions)
+theorem closo_increment (a b : WadeMingosClusterRules.WadeMingosClusterModel)
     (ha : a.holes.card = 0) (hb : b.holes.card = 0) (h : vertexCount b = vertexCount a + 1) :
     metalValence b = metalValence a + 14 := by
   rw [(closo_rule b hb).2, (closo_rule a ha).2, h]

@@ -16,7 +16,7 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 /-!
 # Lyapunov functions and the LaSalle invariance principle
 
-## ModelAssumptions
+## Physical Scope
 
 - **Flow** A continuous real-time flow solves the autonomous equation at every time.
 - **Observable** The real-valued observable is differentiable.
@@ -529,12 +529,10 @@ end Linear
 end
 
 /-- The one-dimensional identity matrix supplies a complete linear flow. -/
-theorem modelAssumptions_nonempty : Nonempty (FlowModel (1 : Matrix Unit Unit ℝ).mulVec) :=
+theorem flowModel_nonempty : Nonempty (FlowModel (1 : Matrix Unit Unit ℝ).mulVec) :=
   ⟨linearModel 1⟩
 
-end Chemlib.Dynamics.LaSalle
 
-namespace Chemlib.Dynamics.LaSalle
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -561,9 +559,7 @@ noncomputable def quadraticEnergy {ι : Type*} [Fintype ι] (P : Matrix ι ι �
   unfold quadraticEnergy
   rw [toUnits_cast, toUnits_mul]
 
-end Chemlib.Dynamics.LaSalle
 
-namespace Chemlib.Dynamics.LaSalle
 
 open Set Filter Topology
 
@@ -662,9 +658,7 @@ theorem hornJacksonEnergy_eq_system (xStar z : ι → ℝ) :
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
-end Chemlib.Dynamics.LaSalle
 
-namespace Chemlib.Dynamics.LaSalle
 
 open FirstIntegrals
 

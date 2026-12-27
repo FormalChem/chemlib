@@ -20,9 +20,9 @@ The weak-acid extension allows aqueous dissociation; only neutral acid partition
 Reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry,
 9th ed. (2014), Ch. 30.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (3 local fields — `partition_pos`,
+- **Premise structure**: `SolventExtractionDomain` (3 local fields — `partition_pos`,
   `aqueous_volume_pos`, `organic_volume_pos`; no parent).
 - **Physical idealizations**: A single solute partitions between immiscible phases at constant
   `K`.
@@ -41,7 +41,7 @@ open scoped unitInterval ProbabilityTheory Real
 noncomputable section
 
 /-- Positive partition coefficient and phase volumes. -/
-structure ModelAssumptions (K aq org : ℝ) : Prop where
+structure SolventExtractionDomain (K aq org : ℝ) : Prop where
   /-- The partition coefficient is positive. -/
   partition_pos : 0 < K
   /-- The aqueous phase has positive volume. -/
@@ -50,7 +50,7 @@ structure ModelAssumptions (K aq org : ℝ) : Prop where
   organic_volume_pos : 0 < org
 
 /-- Unit phase volumes and partition ratio realize the extraction assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1) :=
+theorem solventExtractionDomain_nonempty : Nonempty (SolventExtractionDomain 1 1 1) :=
   ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 /-- The two phase amounts sum to the initial loading. -/
@@ -63,52 +63,55 @@ def extractedFraction (K aq org : ℝ) : ℝ := K * org / (aq + K * org)
 def remainingFraction (K aq org : ℝ) : ℝ := aq / (aq + K * org)
 
 /-- Both volume contributions and their sum are positive. -/
-theorem modelAssumptions_bridge {K aq org : ℝ} (h : ModelAssumptions K aq org) :
+theorem solventExtractionDomain_bridge {K aq org : ℝ} (h : SolventExtractionDomain K aq org) :
     0 < aq ∧ 0 < K * org ∧ 0 < aq + K * org := by
   have ht := mul_pos h.partition_pos h.organic_volume_pos
   exact ⟨h.aqueous_volume_pos, ht, add_pos h.aqueous_volume_pos ht⟩
 
 /-- Mass balance and partition determine the aqueous concentration. -/
-theorem aqueous_concentration {K aq org load ca co : ℝ} (h : ModelAssumptions K aq org)
+theorem aqueous_concentration {K aq org load ca co : ℝ} (h : SolventExtractionDomain K aq org)
     (eqm : AtEquilibrium K aq org load ca co) : ca = load / (aq + K * org) := by
-  apply (eq_div_iff (modelAssumptions_bridge h).2.2.ne').2
+  apply (eq_div_iff (solventExtractionDomain_bridge h).2.2.ne').2
   obtain ⟨rfl, bal⟩ := eqm
   linarith only [bal]
 
 /-- Every positive loading gives the same observed organic-to-aqueous concentration ratio. -/
 theorem distribution_ratio_independent_of_loading {K aq org load ca co : ℝ}
-    (h : ModelAssumptions K aq org) (hl : 0 < load) (eqm : AtEquilibrium K aq org load ca co) :
+    (h : SolventExtractionDomain K aq org) (hl : 0 < load)
+    (eqm : AtEquilibrium K aq org load ca co) :
     co / ca = K := by
-  have hc : 0 < ca := aqueous_concentration h eqm ▸ div_pos hl (modelAssumptions_bridge h).2.2
+  have hc : 0 < ca :=
+    aqueous_concentration h eqm ▸ div_pos hl (solventExtractionDomain_bridge h).2.2
   exact (div_eq_iff hc.ne').2 eqm.1
 
 /-- The organic share of the load equals the extracted fraction. -/
-theorem single_extracted_fraction {K aq org load ca co : ℝ} (h : ModelAssumptions K aq org)
+theorem single_extracted_fraction {K aq org load ca co : ℝ} (h : SolventExtractionDomain K aq org)
     (hl : 0 < load) (eqm : AtEquilibrium K aq org load ca co) :
     org * co / load = extractedFraction K aq org := by
   rw [eqm.1, aqueous_concentration h eqm, extractedFraction]
-  field_simp [hl.ne', (modelAssumptions_bridge h).2.2.ne']
+  field_simp [hl.ne', (solventExtractionDomain_bridge h).2.2.ne']
 
 /-- The aqueous share of the load equals the remaining fraction. -/
-theorem single_remaining_fraction {K aq org load ca co : ℝ} (h : ModelAssumptions K aq org)
+theorem single_remaining_fraction {K aq org load ca co : ℝ} (h : SolventExtractionDomain K aq org)
     (hl : 0 < load) (eqm : AtEquilibrium K aq org load ca co) :
     aq * ca / load = remainingFraction K aq org := by
   rw [aqueous_concentration h eqm, remainingFraction]
-  field_simp [hl.ne', (modelAssumptions_bridge h).2.2.ne']
+  field_simp [hl.ne', (solventExtractionDomain_bridge h).2.2.ne']
 
 /-- The two phase fractions exhaust the load. -/
-theorem fractions_sum_to_one {K aq org : ℝ} (h : ModelAssumptions K aq org) :
+theorem fractions_sum_to_one {K aq org : ℝ} (h : SolventExtractionDomain K aq org) :
     remainingFraction K aq org + extractedFraction K aq org = 1 := by
-  rw [remainingFraction, extractedFraction, ← add_div, div_self (modelAssumptions_bridge h).2.2.ne']
+  rw [remainingFraction, extractedFraction, ← add_div,
+    div_self (solventExtractionDomain_bridge h).2.2.ne']
 
 /-- The transferred fraction lies strictly between zero and one. -/
-theorem extracted_fraction_bounds {K aq org : ℝ} (h : ModelAssumptions K aq org) :
+theorem extracted_fraction_bounds {K aq org : ℝ} (h : SolventExtractionDomain K aq org) :
     0 < extractedFraction K aq org ∧ extractedFraction K aq org < 1 := by
-  obtain ⟨ha, ht, hd⟩ := modelAssumptions_bridge h
+  obtain ⟨ha, ht, hd⟩ := solventExtractionDomain_bridge h
   exact ⟨div_pos ht hd, (div_lt_one hd).2 (by linarith)⟩
 
 /-- The input loading of each stage is the aqueous amount from the preceding stage. -/
-theorem successive_extractions {K aq org : ℝ} (h : ModelAssumptions K aq org)
+theorem successive_extractions {K aq org : ℝ} (h : SolventExtractionDomain K aq org)
     (load ca co : ℕ → ℝ) (eqm : ∀ i, AtEquilibrium K aq org (load i) (ca i) (co i))
     (separate : ∀ i, load (i + 1) = aq * ca i) (n : ℕ) :
     load n = load 0 * remainingFraction K aq org ^ n := by
@@ -119,10 +122,10 @@ theorem successive_extractions {K aq org : ℝ} (h : ModelAssumptions K aq org)
     ring
 
 /-- Strict Bernoulli inequality after normalizing the organic capacity by the aqueous volume. -/
-theorem successive_extractions_strict {K aq org : ℝ} (h : ModelAssumptions K aq org)
+theorem successive_extractions_strict {K aq org : ℝ} (h : SolventExtractionDomain K aq org)
     {n : ℕ} (hn : 2 ≤ n) :
     remainingFraction K aq org ^ n < remainingFraction K aq (n * org) := by
-  obtain ⟨ha, ht, _⟩ := modelAssumptions_bridge h
+  obtain ⟨ha, ht, _⟩ := solventExtractionDomain_bridge h
   let x := K * org / aq
   have hx : 0 < x := div_pos ht ha
   have form (v : ℝ) : remainingFraction K aq v = (1 + K * v / aq)⁻¹ := by
@@ -210,14 +213,14 @@ theorem craig_mass_conserved (p : ℝ) (r : ℕ) :
   · simp
 
 /-- The probability of moving one tube is the equilibrium organic amount fraction. -/
-def transferProbability {K aq org : ℝ} (h : ModelAssumptions K aq org) : I :=
+def transferProbability {K aq org : ℝ} (h : SolventExtractionDomain K aq org) : I :=
   ⟨extractedFraction K aq org, (extracted_fraction_bounds h).1.le,
     (extracted_fraction_bounds h).2.le⟩
 
 /-- For the same binomial law whose masses are the Craig tube fractions, centering
 the tube index at r*p and dividing by sqrt(r)*sqrt(p*(1-p)) gives a standard
 normal limit. The totalized expression at r = 0 does not affect convergence. -/
-theorem craig_gaussian_limit {K aq org : ℝ} (h : ModelAssumptions K aq org) :
+theorem craig_gaussian_limit {K aq org : ℝ} (h : SolventExtractionDomain K aq org) :
     let p := transferProbability h
     TendstoInDistribution
       (fun (r k : ℕ) => (√(r : ℝ))⁻¹ * (((k : ℝ) - r * p) / √((p : ℝ) * (1 - p))))

@@ -343,9 +343,7 @@ theorem force_along_translation (m : DynamicalFlow (ConfigD d N))
   rw [m.flow_iterate hx ht, move _ (mul_nonneg (Nat.cast_nonneg _) ht)]
   exact forceD_translate inv hu _ _
 
-end Chemlib.ComputationalChemistry.EquivarianceD
 
-namespace Chemlib.ComputationalChemistry.EquivarianceD
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

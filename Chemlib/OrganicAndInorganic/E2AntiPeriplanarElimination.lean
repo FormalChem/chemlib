@@ -321,9 +321,7 @@ theorem anti_selectivity {A B : Type*} [ActivatedRateLaw A] [ActivatedRateLaw B]
 @[chemlib_simp] theorem anti_strength (s p : ℝ) : overlapStrength s p Real.pi = (s + p) ^ 2 := by
   simp [overlapStrength, orbitalOverlap_rotation]
 
-end Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
 
-namespace Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
 
 open Chemlib.Structure.ConfigurationManifold
 

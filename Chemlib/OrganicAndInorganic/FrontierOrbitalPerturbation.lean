@@ -23,7 +23,7 @@ The single-contact approximation factors v into a contact integral and two
 local orbital coefficients. Site rankings concern this interaction energy in
 a common series; other contributions to activation barriers are outside the model.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `FrontierOrbitalModel` packages donor `homo`, acceptor
   `lumo` with `homo < lumo`, coupling `coupling`, nonnegative overlap `penalty`,
@@ -249,7 +249,7 @@ theorem frontierOrbitalModel_nonempty : Nonempty FrontierOrbitalModel :=
   ⟨model_exists.choose⟩
 
 /-- The model bounds the mixing energy and characterizes electrostatic attraction. -/
-theorem modelAssumptions_bridge :
+theorem frontierOrbital_bridge :
     0 < gap M ∧ 0 ≤ repulsion M ∧
     trialEnergy M (-(M.coupling / gap M)) =
       repulsion M + electrostatic M - 2 * stabilization (gap M) M.coupling ∧

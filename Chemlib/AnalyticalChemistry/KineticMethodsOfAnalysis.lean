@@ -28,7 +28,7 @@ conversion. The small-conversion approximation concerns the use of an average
 rate in place of the initial tangent. For a mixture, two readings at t and 2t
 resolve two independent components with different rate constants.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `KineticAssayModel` packages a positive effective rate
   constant `k`, a nonnegative initial concentration `c 0`, and the global
@@ -353,7 +353,7 @@ theorem aggregation_rate {K c : ℝ} (hK : 0 < K) (hc : 0 < c) :
 /-- Flux control shares reconstruct the mean analyte depletion rate measured
 over the same time window. -/
 theorem control_depletion {R S : Type*} [Fintype R] [Fintype S] [DecidableEq R]
-    (P : MetabolicControlAnalysis.Pathway R S) (h : MetabolicControlAnalysis.ModelAssumptions P)
+    (P : MetabolicControlAnalysis.Pathway R S) (h : MetabolicControlAnalysis.SteadyPathwayProfile P)
     (r : R) (a b : Quantity Concentration) (t : Quantity (base .time)) :
     ∑ i, (MetabolicControlAnalysis.controlShare P r i (meanConsumptionRate a b t)).value =
       (a.value - b.value) / t.value := by

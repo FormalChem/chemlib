@@ -302,9 +302,7 @@ noncomputable def orbitalShift
       toUnits u coupling * (-1 * toUnits u coupling / toUnits u g) := by
   simp only [orbitalShift, toUnits_cast, toUnits_mul, toUnits_div, toUnits_smul]
 
-end Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 
-namespace Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability
 
 open Chemlib.Structure MolecularStructure
 

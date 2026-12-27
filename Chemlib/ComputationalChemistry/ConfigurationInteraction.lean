@@ -413,9 +413,7 @@ theorem ciEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
 
 end
 
-end Chemlib.ComputationalChemistry.ConfigurationInteraction
 
-namespace Chemlib.ComputationalChemistry.ConfigurationInteraction
 
 open Chemlib.QuantumChemistry
 open HylleraasUndheimMacDonald ElectronicStructure

@@ -361,9 +361,7 @@ theorem omegaSet_singleton_of_no_connections (hPB : PoincareBendixsonTrichotomy 
     exact (hnc c hc).elim
 
 end
-end Chemlib.Dynamics.BendixsonDulac
 
-namespace Chemlib.Dynamics.BendixsonDulac
 
 open Chemlib.Dynamics.FirstIntegrals
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems

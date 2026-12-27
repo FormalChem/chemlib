@@ -65,7 +65,7 @@ open DegreeOfReductionBalance MetabolicControlAnalysis
 
 /-- The sum of control contributions inherits the electron budget at unit substrate input. -/
 theorem controlled_yield {R S : Type*} [Fintype R] [DecidableEq R] [Fintype S]
-    (P : Pathway R S) (h : MetabolicControlAnalysis.ModelAssumptions P) (j : R)
+    (P : Pathway R S) (h : MetabolicControlAnalysis.SteadyPathwayProfile P) (j : R)
     (s : Organic) (p : R → Organic) (v : R → ℝ) (hf : Feasible s p v)
     (hg : ∀ i, 0 ≤ gamma (p i)) (hx : 0 < gamma (p j)) (q : Quantity ReactionRate)
     (hq : 0 ≤ q.value) :
@@ -107,7 +107,7 @@ theorem surviving_peak {a b V : ℝ} (ha : 0 < a) (hb : 0 < b) (hV : 0 < V)
 open WymanLinkage TwoStateProteinFolding
 
 /-- The reduced linkage energy change integrates the negative uptake difference. -/
-theorem reduced_linkage {I : Type*} [Fintype I] (m : WymanLinkage.ModelAssumptions I)
+theorem reduced_linkage {I : Type*} [Fintype I] (m : WymanLinkage.WymanLinkageSystem I)
     {k l : ℕ} (hk : Occupied m k) (hl : Occupied m l) (a b : ℝ) (rt : Quantity MolarEnergy)
     (ht : 0 < rt.value) (u : UnitScale) :
     let Δ : Quantity MolarEnergy :=

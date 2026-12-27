@@ -16,7 +16,7 @@ public import Chemlib.Kinetics.ReversibleInterface
 /-!
 # Stoichiometry and reversible mass action
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A finite reaction network supplies natural complex multiplicities.
   For directed channels, an involution pairs reverse labels. In the reversible formulation

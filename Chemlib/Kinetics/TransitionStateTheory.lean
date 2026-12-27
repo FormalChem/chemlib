@@ -12,7 +12,7 @@ public import Chemlib.Bridges.StoichiometricSystemInterface
 /-!
 # Canonical transition state theory
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `TransitionStateModel` (15 local fields — `mass`, `planck`, `trans`,
   `surface`, `reactant`, `qSurface`, `qReactant`, `mass_pos`, `planck_pos`, `trans_nonneg`,

@@ -183,13 +183,9 @@ theorem toRealNetwork_complexBalanced (k : Rates R) (x : S → ℝ) :
   rfl
 
 end ReactionNetwork
-end Chemlib.Kinetics
-
-end
 
 noncomputable section
 
-namespace Chemlib.Kinetics
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations
@@ -229,9 +225,9 @@ def volumetricRate
   unfold volumetricRate
   chemlib_units
 
-end Chemlib.Kinetics
-
 end
+
+end Chemlib.Kinetics
 
 set_option linter.hashCommand false in
 #lint only docBlame

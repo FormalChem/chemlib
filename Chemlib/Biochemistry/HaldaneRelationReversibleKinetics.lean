@@ -460,7 +460,7 @@ so the specificity constant is a frequency. -/
 open Chemlib.Kinetics
 
 /-- Common positive saturation preserves the sign of the unsaturated branch affinity. -/
-theorem rate_pos_iff_affinity (m : ReversibleFirstOrder.ModelAssumptions)
+theorem rate_pos_iff_affinity (m : ReversibleFirstOrder.ReversibleFirstOrderModel)
     {Ks Kp S P : ℝ} (hs : 0 < Ks) (hp : 0 < Kp) (hS : 0 < S) (hP : 0 < P) :
     0 < reversibleRate m.kf m.kr Ks Kp S P ↔
       0 < ReversibleInterface.affinity m (S / Ks, P / Kp) := by

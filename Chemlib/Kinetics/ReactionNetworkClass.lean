@@ -202,17 +202,13 @@ theorem toUnits_concentrationStep (u : UnitScale) (c : S → ℝ) (i : S)
       toUnits u (rateQuantity n c i) * toUnits u dt := by
   rw [concentrationStep, toUnits_cast, toUnits_mul]
 
-end ReactionNetworkSystem
 
-end Chemlib.Kinetics
 
 noncomputable section
 
-namespace Chemlib.Kinetics
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-namespace ReactionNetworkSystem
 
 variable {N : Type*} [ReactionNetworkSystem N S] (a : N) (x : S → ℝ)
 
@@ -242,19 +238,15 @@ theorem unit_flux (j : ReactionLabel a) :
 theorem steady_of_inactive (h : ∀ j, massActionFlux a x j = 0) : netFlux a x = 0 := by
   simp [netFlux_eq_sum, h]
 
-end ReactionNetworkSystem
 
-end Chemlib.Kinetics
 
 end
 
 noncomputable section
 
-namespace Chemlib.Kinetics
 
 open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
-namespace ReactionNetworkSystem
 
 variable {N S : Type*} [Fintype S] [DecidableEq S]
 
@@ -285,6 +277,7 @@ theorem channelStep_pos [ReactionNetworkSystem N S] (n : N) {x : S → ℝ} (h :
   have hf := massActionFlux_pos n h r
   chemlib_pos
 
+end
 end ReactionNetworkSystem
 
 end Chemlib.Kinetics

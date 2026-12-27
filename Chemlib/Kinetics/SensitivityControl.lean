@@ -16,7 +16,7 @@ the reference state suffices to construct a local steady-state branch.
 Reference: R. Heinrich and S. Schuster, *The Regulation of Cellular Systems*
 (1996), Chapter 3.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: The reduced stoichiometric matrix acts on a finite set of reactions.
   Reference enzyme levels and concentrations are positive, with nonzero fluxes and zero net
@@ -59,7 +59,7 @@ def rates (φ : (μ → ℝ) → ι → ℝ) (e : ι → ℝ) (s : μ → ℝ) :
 /-- The stability and regularity hypotheses refer only to the reference point.
 The rate derivative is given in the same independent metabolite coordinates as
 the stoichiometric matrix. -/
-structure ModelAssumptions (ι μ : Type*) [Fintype ι] [DecidableEq ι]
+structure SensitivityControlModel (ι μ : Type*) [Fintype ι] [DecidableEq ι]
     [Fintype μ] [DecidableEq μ] where
   /-- Stoichiometric matrix in independent metabolite coordinates. -/
   N : Matrix μ ι ℝ
@@ -79,7 +79,7 @@ structure ModelAssumptions (ι μ : Type*) [Fintype ι] [DecidableEq ι]
   stable : LocallyAsymptoticallyStableWithin Set.univ
     (N * (diagonal e * dφ)).mulVec 0
 
-variable (M : ModelAssumptions ι μ)
+variable (M : SensitivityControlModel ι μ)
 
 /-- Partial derivative of reaction rates with respect to concentrations. -/
 abbrev substrateDerivative := diagonal M.e * M.dφ
@@ -341,7 +341,7 @@ theorem concentration_control_summation (r : μ) : ∑ i, concentrationControl M
 
 /-- For a serial pathway with unit stoichiometry the adjacent balances identify
 one common flux. The control coefficients of this throughput sum to one. -/
-theorem unbranched_flux_summation {n : ℕ} (P : ModelAssumptions (Fin (n + 1)) (Fin n))
+theorem unbranched_flux_summation {n : ℕ} (P : SensitivityControlModel (Fin (n + 1)) (Fin n))
     (hN : ∀ v m, (P.N *ᵥ v) m = v m.castSucc - v m.succ) (k : Fin (n + 1)) :
     referenceFlux P k = referenceFlux P 0 ∧
     ∑ i, P.e i / referenceFlux P 0 * fluxSensitivity P k i = 1 := by
@@ -501,7 +501,7 @@ private theorem reference_rates (i : Fin 2) :
   · exact (mul_assoc _ _ _).symm
 
 /-- The mass-action example as a stable network in independent coordinates. -/
-def model : ModelAssumptions (Fin 2) (Fin 1) where
+def model : SensitivityControlModel (Fin 2) (Fin 1) where
   N := stoichiometry
   e := levels p
   s := ![equilibrium p]
@@ -603,14 +603,9 @@ theorem controls :
 
 end TwoEnzyme
 
-end Chemlib.Kinetics.SensitivityControl
-
-end
-
-namespace Chemlib.Kinetics.SensitivityControl
 
 /-- The two-enzyme system realizes the steady-state assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Fin 2) (Fin 1)) :=
+theorem sensitivityControlModel_nonempty : Nonempty (SensitivityControlModel (Fin 2) (Fin 1)) :=
   ⟨TwoEnzyme.model ⟨1, 1, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
@@ -656,3 +651,5 @@ theorem homogeneous_stability (m : TuringInstability.Model) (h : m.Stable) :
     ((TuringInstability.Model.homogeneous m).mp h)
 
 end Chemlib.Kinetics.SensitivityControl
+
+end

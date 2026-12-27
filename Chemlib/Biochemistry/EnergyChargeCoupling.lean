@@ -32,7 +32,7 @@ unit activity in the ATP hydrolysis convention. For a common forward extent,
 stoichiometries add, so intermediates with zero net production cancel. The
 driving criterion concerns the local Gibbs change at the current composition.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Pool**: ATP, ADP and AMP are nonnegative amounts with a positive total for charge.
 - **Equilibrium**: The kinase constant refers to two ADP forming ATP and AMP.

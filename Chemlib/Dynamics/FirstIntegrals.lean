@@ -317,9 +317,7 @@ theorem lyapunov_no_nonconstant_periodic (hx : IsTrajectory F x) (hD : ∀ t, x 
 
 end
 
-end Chemlib.Dynamics.FirstIntegrals
 
-namespace Chemlib.Dynamics.FirstIntegrals
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

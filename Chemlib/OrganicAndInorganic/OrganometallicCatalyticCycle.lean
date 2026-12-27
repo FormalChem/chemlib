@@ -415,9 +415,7 @@ theorem capture_step_ratio {n : ℕ} (p : Fin n → LigandSubstitutionMechanisms
 @[chemlib_simp] theorem uniform_velocity {n : ℕ} [NeZero n] (f b x : Profile n)
     (h : Steady f b x) (i : Fin n) : velocity f b x i = 0 := h i
 
-end Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
 
-namespace Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
 
 open E2AntiPeriplanarElimination KineticIsotopeEffect WadeMingosClusterRules
 
@@ -445,7 +443,7 @@ theorem step_isotope_ratio {n : ℕ} (i : Fin n) (A : Profile n)
 /-- With one identical cycle per vertex of a closo catalyst, the aggregate
 turnover scales with the number of skeletal pairs minus one. -/
 theorem closo_turnover {n : ℕ} [NeZero n] (f b x : Profile n)
-    (m : ModelAssumptions) (h : m.holes.card = 0) :
+    (m : WadeMingosClusterModel) (h : m.holes.card = 0) :
     ∑ _ : Fin (vertexCount m), turnover f b x =
       ((skeletalPairs m : ℝ) - 1) * turnover f b x := by
   rw [(closo_rule m h).1]

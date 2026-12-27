@@ -18,7 +18,7 @@ may depend nonlinearly on the entire vector. Spatial averages in the decay resul
 use normalized volume. The reaction gap is imposed along the trajectory, allowing
 restriction to the stoichiometric class of the target equilibrium.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure** `SpatialGap` combines a positive gap with nonpositive reaction work.
 - **Physical idealizations** The spatial integration rule has no boundary flux term.

@@ -201,7 +201,7 @@ theorem parallel_halfLife_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [
 
 /-- Doubling of the autocatalytic ratio and halving under the same linear frequency take
 the same time, including the unit conversion. -/
-@[chemlib_simp] theorem ratio_doubling_time (m : Autocatalysis.ModelAssumptions) :
+@[chemlib_simp] theorem ratio_doubling_time (m : Autocatalysis.AutocatalysisModel) :
     firstOrderHalfLife (Autocatalysis.growthFrequency m) = Autocatalysis.doublingTime m := by
   apply Quantity.ext
   exact firstOrderHalfLife_si (Autocatalysis.growthFrequency m)
@@ -220,7 +220,7 @@ the same time, including the unit conversion. -/
   rw [mul_one, mul_div_cancel₀ _ h.ne']
 
 /-- No RRKM exposure can accumulate below threshold. -/
-@[chemlib_simp] theorem subthreshold_exposure (m : RRKMRate.ModelAssumptions)
+@[chemlib_simp] theorem subthreshold_exposure (m : RRKMRate.RRKMRateModel)
     (E : Quantity Energy) (h : E.value < m.barrier) (dt : Quantity (base .time)) :
     RRKMRate.microExposure m E dt = 0 := by
   apply Quantity.ext
@@ -228,7 +228,7 @@ the same time, including the unit conversion. -/
   rfl
 
 /-- The transition-state sum still vanishes exactly at threshold. -/
-@[chemlib_simp] theorem threshold_exposure (m : RRKMRate.ModelAssumptions)
+@[chemlib_simp] theorem threshold_exposure (m : RRKMRate.RRKMRateModel)
     (dt : Quantity (base .time)) : RRKMRate.microExposure m ⟨m.barrier⟩ dt = 0 := by
   apply Quantity.ext
   rw [RRKMRate.microExposure_value]
@@ -253,7 +253,7 @@ theorem turnover_halfLife_pos (r : Quantity (base .amount - base .time))
 /-- Apportioning a measured rate by its flux control coefficients recovers
 the original reading, including when individual controls are negative. -/
 theorem control_total {ι μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype μ] [DecidableEq μ]
-    (m : SensitivityControl.ModelAssumptions ι μ) (k : ι) (q : Quantity ReactionRate) :
+    (m : SensitivityControl.SensitivityControlModel ι μ) (k : ι) (q : Quantity ReactionRate) :
     ∑ i, SensitivityControl.fluxControl m k i * q.value = q.value := by
   rw [← Finset.sum_mul, SensitivityControl.flux_control_summation, one_mul]
 

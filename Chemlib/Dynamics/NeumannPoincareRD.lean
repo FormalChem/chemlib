@@ -15,7 +15,7 @@ The clock u ↦ u² permits differentiation under the integral even at the initi
 time without positivity assumptions at negative times. The two-species solution
 has a decaying homogeneous component and a first Neumann mode.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ForwardSpatialGap` combines positivity, Poincaré and dissipation.
 - **Physical idealizations**: Reflecting boundaries and a common spatial gap for all species.

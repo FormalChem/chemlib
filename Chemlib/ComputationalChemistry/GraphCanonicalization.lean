@@ -21,7 +21,7 @@ Atom labels and positive bond labels are natural numbers; zero denotes a missing
 bond. The exhaustive canonical string and the polynomial refinement procedure
 serve different purposes. Cross-graph colours are compared on a disjoint union.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Vertices**: Each atom carries a natural number label.
 - **Bonds**: Zero denotes absence and positive labels distinguish bonds.

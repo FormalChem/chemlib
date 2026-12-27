@@ -21,7 +21,7 @@ the steady supply must also pay for discarded and wrong molecules. Chemical work
 uses an externally specified positive free energy per fuel. Exact irreversibility is a
 coarse-graining and implies no finite microscopic log forward/backward rate ratio.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ProofreadingModel` fixes the binding gap, thermal energy, commitment
   rate and fuel work. The correct-to-wrong off-rate ratio is `boltzmann gap thermal`.

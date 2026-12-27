@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Reaction networks and stoichiometric subspaces
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ReactionNetwork` (3 local fields — `complexVec`, `source`, `target`; no
   parent).

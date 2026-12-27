@@ -349,11 +349,9 @@ theorem vertex_wavelength (m : Model) (hs : 0 < m.slope) :
   change 0 < 2 * π / √m.vertex ∧ (2 * π / √m.vertex) ^ 2 * m.vertex = _
   exact ⟨by positivity, by rw [div_pow, Real.sq_sqrt hv.le, div_mul_cancel₀ _ hv.ne']⟩
 
-end Chemlib.Dynamics.TuringInstability
 
 noncomputable section
 
-namespace Chemlib.Dynamics.TuringInstability
 
 open BoxNeumannPoincare
 
@@ -376,6 +374,6 @@ theorem brusselator_hurwitz {A B : ℝ} (hA : 0 < A) (hB : B < 1 + A ^ 2) :
   rw [Brusselator.jacobian_trace, Brusselator.jacobian_det]
   exact ⟨sub_neg.mpr hB, by chemlib_pos⟩
 
-end Chemlib.Dynamics.TuringInstability
-
 end
+
+end Chemlib.Dynamics.TuringInstability

@@ -12,9 +12,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 @[expose] public section
 
-noncomputable section
-
 namespace Chemlib.Kinetics.ReactionNetwork
+
+noncomputable section
 
 open Chemlib.Dynamics Chemlib.Foundations.Units Finset Filter
 open scoped Topology
@@ -242,13 +242,11 @@ theorem deficiency_zero_quantity (hk : PosRates k) (hd : N.deficiency = 0)
   refine ⟨fun i => ⟨x i⟩, hx, fun c hc => ?_⟩
   exact funext fun i => Quantity.ext (congrFun (hu (fun j => (c j).value) hc) i)
 
-end Chemlib.Kinetics.ReactionNetwork
 
 end
 
 noncomputable section
 
-namespace Chemlib.Kinetics.ReactionNetwork
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Kinetics.ReactionNetworkSystem
@@ -310,9 +308,9 @@ theorem excessEnergyDensity_pos {rt : Quantity MolarEnergy} (ht : 0 < rt.value)
     (hx : IsPos x) (hne : x ≠ b) : 0 < (excessEnergyDensity rt b x).value :=
   mul_pos ht (poissonRate_pos_of_balance m hb hx hne)
 
-end Chemlib.Kinetics.ReactionNetwork
-
 end
+
+end Chemlib.Kinetics.ReactionNetwork
 
 set_option linter.hashCommand false in
 #lint only docBlame

@@ -16,7 +16,7 @@ public import Chemlib.Composition.PetriNet
 /-!
 # Reaction networks with reservoir and electron exchange
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Each reaction has a pair of finite complexes, a signed
   reservoir column and an integer electron coefficient.
@@ -137,9 +137,7 @@ theorem openNetwork_bridge_witness :
     decide
   exact ⟨net, E, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hb, openSystem_full_element_conservation M hb⟩
 
-end Chemlib.Kinetics.OpenStoichiometryBridge
 
-namespace Chemlib.Kinetics.OpenStoichiometryBridge
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

@@ -71,7 +71,7 @@ theorem augmentedBalance {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetw
 theorem lossToProduction {M ι μ : Type*} [ActivatedRateLaw M] [Fintype ι] [Nonempty ι]
     (m : (μ → ℝ) → ι → M) (s : μ → ℝ) {e : ι → ℝ} (he : ∀ i, 0 < e i)
     {rt : ℝ} (ht : 0 < rt) (c : Quantity Concentration) (hc : 0 < c.value)
-    (u : UnitScale) (b : Autocatalysis.ModelAssumptions) (τ t : Quantity (base .time)) :
+    (u : UnitScale) (b : Autocatalysis.AutocatalysisModel) (τ t : Quantity (base .time)) :
     0 < toUnits u (sameDimRatio (totalLoss (rates (fun x j => rate (m x j) rt) e s) c)
       (Autocatalysis.production b τ t)) := by
   rw [toUnits_dimensionless, sameDimRatio_value, totalLoss_value]

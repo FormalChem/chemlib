@@ -18,7 +18,7 @@ The legs of a decorated cospan may identify ports. We therefore keep the finite
 network of `OpenNetworks` as decoration and attach arbitrary boundary functions.
 When the legs are embeddings the construction agrees with the original gluing.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `OpenNetCat` (2 local fields — `carrier`, `finite`; no parent). `Cospan`
   (2 local fields — `input`, `output`; extends `Network Empty Empty` with 7 inherited fields —

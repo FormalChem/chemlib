@@ -714,9 +714,7 @@ theorem trajectory_periodic {u : ℝ → Plane} (hu : IsTrajectory (field p) u)
     _ = _ := hr
 
 end
-end Chemlib.Dynamics.LotkaVolterra
 
-namespace Chemlib.Dynamics.LotkaVolterra
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Real.Sqrt
 /-! # Plate height and resolution in chromatography
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Column length `L > 0` and eddy term `A ≥ 0` are in metres.
   Longitudinal diffusion `B > 0` is in m²/s, mass-transfer resistance `C > 0` in seconds,

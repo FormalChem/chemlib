@@ -22,10 +22,10 @@ Closed walks characterize when edge-rate ratios integrate to a potential.
 
 Reference: Anderson and Kurtz, *Stochastic Analysis of Biochemical Systems* (2015), Ch. 2.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsGenerator` (2 local fields — `row_sum`, `offDiag`; no parent).
-  `ModelAssumptions` (5 local fields — `generator`, `irreducible`, `positive`, `normalized`,
+  `ReversibleMarkovChain` (5 local fields — `generator`, `irreducible`, `positive`, `normalized`,
   `balance`; no parent).
 - **Physical idealizations**: A finite continuous-time chain exchanges probability by pairwise
   balanced rates.
@@ -125,7 +125,7 @@ def StationaryDistribution (Q : Matrix α α ℝ) (π : α → ℝ) : Prop :=
   (∀ i, 0 < π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* Q = 0
 
 /-- Hypotheses for convergence to the reversible probability law. -/
-structure ModelAssumptions (Q : Matrix α α ℝ) (π : α → ℝ) : Prop where
+structure ReversibleMarkovChain (Q : Matrix α α ℝ) (π : α → ℝ) : Prop where
   /-- The transition rates form a Markov generator. -/
   generator : IsGenerator Q
   /-- Positive-rate paths connect every ordered pair of states. -/
@@ -219,7 +219,7 @@ theorem kernel_iff_constant (q : IsGenerator Q) (h : IsDetailedBalanced Q π)
     simp only [fun j => hc j i, ← Finset.sum_mul, q.row_sum, zero_mul]
 
 /-- Normalized signed stationary laws already coincide with the reversible law. -/
-theorem stationary_unique (m : ModelAssumptions Q π) (hn : ∑ i, μ i = 1)
+theorem stationary_unique (m : ReversibleMarkovChain Q π) (hn : ∑ i, μ i = 1)
     (hs : μ ᵥ* Q = 0) : μ = π := by
   let f i := μ i / π i
   have hf (i) : π i * f i = μ i := by
@@ -456,7 +456,7 @@ theorem spectrum_real_nonpositive (q : IsGenerator Q) (hp : ∀ i, 0 < π i)
 omit [DecidableEq α] in
 /-- With at least two states the smallest nonzero eigenvalue of −Q is attained
 and strictly positive. The bound ranges over every complex eigenvalue of Q. -/
-theorem positive_spectral_gap (m : ModelAssumptions Q π) (hcard : 1 < Fintype.card α) :
+theorem positive_spectral_gap (m : ReversibleMarkovChain Q π) (hcard : 1 < Fintype.card α) :
     ∃ gap : ℝ, 0 < gap ∧
       Chemlib.Foundations.PerronFrobenius.ComplexEigenvalue Q (-(gap : ℂ)) ∧
       ∀ z, Chemlib.Foundations.PerronFrobenius.ComplexEigenvalue Q z → z ≠ 0 →
@@ -498,7 +498,7 @@ private theorem exp_diagonalized {U : (Matrix α α ℝ)ˣ} {d : α → ℝ}
 /-- The forward law is multiplied by the transition matrix on its right.
 Each negative mode decays exponentially. On the zero modes normalization
 identifies the coefficient of the initial law with that of π. -/
-theorem transition_tendsto (m : ModelAssumptions Q π) (hn : ∑ i, μ i = 1) :
+theorem transition_tendsto (m : ReversibleMarkovChain Q π) (hn : ∑ i, μ i = 1) :
     Tendsto (fun t : ℝ => μ ᵥ* exp (t • Q)) atTop (𝓝 π) := by
   obtain ⟨U, d, hh, hd⟩ := spectral_decomposition m.generator m.positive m.balance
   have hs := (detailedBalance_stationary m.generator m.balance m.positive m.normalized).2.2
@@ -538,8 +538,8 @@ theorem transition_tendsto (m : ModelAssumptions Q π) (hn : ∑ i, μ i = 1) :
 end
 
 /-- A single stationary state with unit weight satisfies the balance assumptions. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (0 : Matrix Unit Unit ℝ) (fun _ => 1)) := by
+theorem reversibleMarkovChain_nonempty :
+    Nonempty (ReversibleMarkovChain (0 : Matrix Unit Unit ℝ) (fun _ => 1)) := by
   refine ⟨⟨⟨fun _ => by simp, fun _ => le_rfl⟩, ?_, fun _ => zero_lt_one, by simp, fun _ _ => rfl⟩⟩
   rintro ⟨⟩ ⟨⟩
   exact ⟨.nil (), by simp [Walk.Positive]⟩
@@ -552,9 +552,7 @@ theorem twoState_generator : IsGenerator (!![-2, 2; 1, -1] : Matrix (Fin 2) (Fin
   · intro i j h
     fin_cases i <;> fin_cases j <;> norm_num at *
 
-end Chemlib.Dynamics.DetailedBalance
 
-namespace Chemlib.Dynamics.DetailedBalance
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -588,9 +586,7 @@ theorem edgeTraffic_symm {β : Type*} {B : Matrix β β ℝ} {w : β → ℝ}
   apply Quantity.ext
   rw [edgeTraffic_value, edgeTraffic_value, h a b]
 
-end Chemlib.Dynamics.DetailedBalance
 
-namespace Chemlib.Dynamics.DetailedBalance
 
 open Chemlib.Foundations
 

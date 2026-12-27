@@ -35,7 +35,7 @@ open Chemlib.ChemicalEngineering.EffectivenessNTU Chemlib.ChemicalEngineering.Eq
 /-- The recovered amount after equilibrium conversion and extraction cannot exceed the feed. -/
 theorem recovered_le_feed {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M)
     (i : S) {K D a b : ℝ} (hk : 0 < K)
-    (h : SolventExtractionDistribution.ModelAssumptions D a b) :
+    (h : SolventExtractionDistribution.SolventExtractionDomain D a b) :
     ChemicalMixture.moles m i * equilibriumConversion K * extractedFraction D a b ≤
       ChemicalMixture.moles m i := by
   have hc := equilibriumConversion_mem_Ioo hk

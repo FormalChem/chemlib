@@ -322,9 +322,7 @@ theorem singular_constraint_counterexample :
     have := hf (right_mem_Icc.mpr zero_le_one)
     norm_num at this
 
-end Chemlib.Dynamics.NagumoTangency
 
-namespace Chemlib.Dynamics.NagumoTangency
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

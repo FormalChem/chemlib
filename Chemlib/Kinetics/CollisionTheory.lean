@@ -297,11 +297,9 @@ theorem reactiveVolumeRate_le_iff (k : BoltzmannConstant) (t : PositiveTemperatu
     Set.mem_Ioc, exponentialTailIntegral k.kB_pos t.T_pos, and_iff_right (Real.exp_pos _)]
 
 end
-end Chemlib.Kinetics.CollisionTheory
 
 noncomputable section
 
-namespace Chemlib.Kinetics.CollisionTheory
 
 open Chemlib.Kinetics.ActivatedRateClass
 
@@ -331,6 +329,6 @@ theorem threshold_pos (m : Threshold) {rt : ℝ} (h : 0 < rt) :
   rw [reactionProbability_eq one_pos h m.nonneg]
   chemlib_pos
 
-end Chemlib.Kinetics.CollisionTheory
-
 end
+
+end Chemlib.Kinetics.CollisionTheory
