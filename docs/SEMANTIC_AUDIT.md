@@ -297523,4 +297523,3 @@ declaration_map:
 removed_declarations: []
 notes: Entry ID and module renamed to M6-W4-Molecular (Chemlib/Structure/Molecular.lean); all 11 declarations preserved under Chemlib.Structure.Molecular.
 ```
-
