@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.33.1] - 2026-12-28
+
+### Fixed
+- Align `lakefile.toml` package `version` with `CITATION.cff` and the release tag so the automated `.olean` release-cache and documentation workflow succeeds cleanly (no Lean source changes relative to `v0.33.0`).
+
 ## [0.33.0] - 2026-12-27
 
 ### Zero-Baggage Semantic Cleanup
