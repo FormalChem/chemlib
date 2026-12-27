@@ -661,7 +661,7 @@ instance : QuantumHamiltonianSystem RigidRotorHamiltonian Diagonal.Space :=
   realizeSystem system
 
 /-- The zero angular momentum state has zero rotational energy. -/
-theorem ground : groundEnergy q = 0 :=
+theorem ground : energyLowerBound q = 0 :=
   (Diagonal.groundEnergyInf_eq 0 q.minimum).trans (rotorLevel_zero q.B)
 
 end RigidRotorHamiltonian

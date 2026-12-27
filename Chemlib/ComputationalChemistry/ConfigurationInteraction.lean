@@ -409,7 +409,7 @@ theorem ciEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
     (q : Q) (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
     (A : Matrix I I ℂ) (x : State I) (scale : Quantity Energy)
     (h : (ciEnergy A x scale).value = QuantumHamiltonianSystem.rayleigh q v) :
-    QuantumHamiltonianSystem.groundEnergy q ≤ (ciEnergy A x scale).value := by
+    QuantumHamiltonianSystem.energyLowerBound q ≤ (ciEnergy A x scale).value := by
   rw [h]
   exact QuantumHamiltonianSystem.rayleigh_lower_bound q v hv
 

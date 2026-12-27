@@ -344,7 +344,7 @@ instance : QuantumHamiltonianSystem PauliZeemanHamiltonian (EuclideanSpace ℂ (
   realizeSystem system
 
 /-- Exact lower Zeeman level for arbitrary orientation. -/
-theorem ground : groundEnergy q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) := by
+theorem ground : energyLowerBound q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) := by
   apply (twoLevelSpectrum q.system _ (Real.sqrt_nonneg _) _ _).1
   · simp [system, trace, Fin.sum_univ_two, sigma1, sigma2, sigma3]
   · rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity)]
@@ -352,6 +352,22 @@ theorem ground : groundEnergy q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) :=
     linear_combination (q.By : ℂ) ^ 2 * Complex.I_sq
 
 end PauliZeemanHamiltonian
+
+/-- The three Pauli matrices act symmetrically on complex two-component spinors. -/
+theorem pauli_symmetric (k : Fin 3) :
+    (Matrix.toEuclideanLin (SpinHalf.pauli k)).IsSymmetric :=
+  matrix_symmetric (SpinHalf.pauli_isHermitian k)
+
+open Chemlib.Foundations.Units QuantumHamiltonianSystem
+open scoped InnerProductSpace
+
+/-- Physical Pauli energy for a normalized trial state of a Pauli Hamiltonian. -/
+theorem pauli_trialEnergy {Q : Type*} [QuantumHamiltonianSystem Q (EuclideanSpace ℂ (Fin 2))]
+    (q : Q) (x : (op q).domain) (hx : ‖x.val‖ = 1) (k : Fin 3)
+    (ha : (op q).op x = Matrix.toEuclideanLin (SpinHalf.pauli k) x.val)
+    (e : Quantity Energy) :
+    rayleigh q x • e = quadraticEnergy (Matrix.toEuclideanLin (SpinHalf.pauli k)) x.val e := by
+  rw [rayleigh_of_unit q x hx, ha, quadraticEnergy]
 
 end Chemlib.QuantumChemistry.Operators
 

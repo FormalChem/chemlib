@@ -1,8 +1,6 @@
 module
 
 public import Chemlib.ComputationalChemistry.EquivarianceD
-public import Chemlib.QuantumChemistry.Operators.HamiltonianFamily
-
 public import Chemlib.ComputationalChemistry.ConfigurationInteraction
 public import Chemlib.ComputationalChemistry.ConformationalAveraging
 public import Chemlib.ComputationalChemistry.CoupledClusterExponential
@@ -38,7 +36,7 @@ open DistanceGeometryEmbedding GraphCanonicalization NudgedElasticBand QMMMEnerg
 open CayleyPrufer ConfigurationManifold CoulsonFormula MatchingPolynomial MolecularCore
 open PolyaEnumeration WienerIndex SimpleGraph AdjacencySpectrum
 
-/-- A fixed-node calculation bounds the physical ground energy when the matrix ground
+/-- A fixed-node calculation exceeds or equals the certified bound when the matrix ground
 energy is realized by a nonzero trial vector in the physical domain. -/
 theorem fixed_node_bound {Q F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [CompleteSpace F] [QuantumHamiltonianSystem Q F] (q : Q)
@@ -46,18 +44,19 @@ theorem fixed_node_bound {Q F : Type*} [NormedAddCommGroup F] [InnerProductSpace
     {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
     {H : Matrix ι ι ℝ} (hh : H.IsHermitian) {N : Set ι} (hf : ∃ i, i ∉ N)
     (h : QuantumHamiltonianSystem.rayleigh q v = VariationalQuantumMonteCarlo.groundEnergy hh) :
-    QuantumHamiltonianSystem.groundEnergy q ≤ VariationalQuantumMonteCarlo.fixedNodeEnergy H N :=
+    QuantumHamiltonianSystem.energyLowerBound q ≤
+      VariationalQuantumMonteCarlo.fixedNodeEnergy H N :=
   (QuantumHamiltonianSystem.rayleigh_lower_bound q v hv).trans
     (h.trans_le (VariationalQuantumMonteCarlo.fixedNode_upper_bound hh hf))
 
-/-- A calibrated CISD Rayleigh value bounds the physical ground energy in SI coordinates. -/
+/-- A calibrated CISD Rayleigh value exceeds or equals the certified bound in SI coordinates. -/
 theorem cisd_bound {Q F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [CompleteSpace F] [QuantumHamiltonianSystem Q F] (q : Q)
     (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
     (scale : Quantity Energy) (g : ℝ) (hg : 0 ≤ g)
     (hc : (cisdMatrix g).IsHermitian)
     (h : QuantumHamiltonianSystem.rayleigh q v = ground hc * scale.value) :
-    QuantumHamiltonianSystem.groundEnergy q ≤ -(Real.sqrt 2 * g) * scale.value := by
+    QuantumHamiltonianSystem.energyLowerBound q ≤ -(Real.sqrt 2 * g) * scale.value := by
   rw [cisd_ground g hg] at h
   exact (QuantumHamiltonianSystem.rayleigh_lower_bound q v hv).trans_eq h
 
@@ -165,50 +164,58 @@ end
 
 section
 
-open QuantumHamiltonianSystemFamily
+open QuantumHamiltonianSystem
 
-variable {Q : Type*} {H : Q → Type*} [∀ q, NormedAddCommGroup (H q)]
+variable {Q : Type*} {S H : Q → Type*} [∀ q, NormedAddCommGroup (H q)]
     [∀ q, InnerProductSpace ℂ (H q)] [∀ q, CompleteSpace (H q)]
-    [QuantumHamiltonianSystemFamily Q H]
+    [∀ q, QuantumHamiltonianSystem (S q) (H q)] (system : ∀ q, S q)
 
 /-- Reversing a sector change negates the variational gap. -/
 theorem reverseGap (a b : Q) :
-    ionizationGap (H := H) b a = -ionizationGap (H := H) a b := by
+    ionizationGap (system b) (system a) = -ionizationGap (system a) (system b) := by
   rw [ionizationGap, ionizationGap, neg_sub]
 
 /-- An intermediate charge sector cancels in a two-step ionization energy. -/
 theorem successiveGap (a b c : Q) :
-    ionizationGap (H := H) a b + ionizationGap (H := H) b c =
-      ionizationGap (H := H) a c := by
+    ionizationGap (system a) (system b) + ionizationGap (system b) (system c) =
+      ionizationGap (system a) (system c) := by
   unfold ionizationGap
   rw [add_comm, sub_add_sub_cancel]
 
 /-- Positive ionization energy means strict ordering of the two variational infima. -/
 theorem positiveGap (a b : Q) :
-    0 < ionizationGap (H := H) a b ↔ sectorEnergy (H := H) a < sectorEnergy (H := H) b :=
+    0 < ionizationGap (system a) (system b) ↔ sectorEnergy (system a) < sectorEnergy (system b) :=
   sub_pos
 
 /-- A neutral trial below the ionic form bound certifies a positive gap. -/
-theorem boundIonization (a b : Q) (x : (op (H := H) a).domain) (y : (op (H := H) b).domain)
+theorem boundIonization (a b : Q) (x : (op (system a)).domain) (y : (op (system b)).domain)
     (hx : x.val ≠ 0) (hy : ‖y.val‖ = 1)
-    (h : rayleigh (H := H) a x < groundEnergy (H := H) b) :
-    0 < ionizationGap (H := H) a b := by
-  apply (positiveGap (H := H) a b).mpr
-  exact lt_of_le_of_lt (sectorEnergy_le_rayleigh (H := H) a x hx)
-    (lt_of_lt_of_le (show (⟨rayleigh (H := H) a x⟩ : Quantity Energy) <
-      ⟨groundEnergy (H := H) b⟩ from h) (groundEnergy_le_sectorEnergy (H := H) b y hy))
+    (h : rayleigh (system a) x < energyLowerBound (system b)) :
+    0 < ionizationGap (system a) (system b) := by
+  apply (positiveGap system a b).mpr
+  exact lt_of_le_of_lt (sectorEnergy_le_rayleigh (system a) x hx)
+    (lt_of_lt_of_le (show (⟨rayleigh (system a) x⟩ : Quantity Energy) <
+      ⟨energyLowerBound (system b)⟩ from h) (energyLowerBound_le_sectorEnergy (system b) y hy))
 
+end
+
+section
+
+open QuantumHamiltonianSystem
+
+variable {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [QuantumHamiltonianSystem Q H]
 variable {ι : Type*} [Fintype ι] [Nonempty ι] (q : Q)
-    (v : ι → (op (H := H) q).domain) (hv : ∀ i, (v i).val ≠ 0)
+    (v : ι → (op q).domain) (hv : ∀ i, (v i).val ≠ 0)
 
 include hv in
 /-- Any Boltzmann average of trial energies lies above the variational infimum. -/
 theorem averageTrialBound (E : ι → ℝ) {kT : ℝ} (ht : 0 < kT) :
-    (sectorEnergy (H := H) q).value ≤
-      average (fun i => rayleigh (H := H) q (v i)) E kT := by
-  let f := fun i => rayleigh (H := H) q (v i)
-  have hl : ∀ i, (sectorEnergy (H := H) q).value ≤ f i :=
-    fun i => sectorEnergy_le_rayleigh (H := H) q (v i) (hv i)
+    (sectorEnergy q).value ≤
+      average (fun i => rayleigh q (v i)) E kT := by
+  let f := fun i => rayleigh q (v i)
+  have hl : ∀ i, (sectorEnergy q).value ≤ f i :=
+    fun i => sectorEnergy_le_rayleigh q (v i) (hv i)
   exact (average_bounds (E := E) (M := Finset.univ.sup' Finset.univ_nonempty f)
     inferInstance hl
     (fun i => Finset.le_sup' f (Finset.mem_univ i)) ht).1
@@ -216,22 +223,22 @@ theorem averageTrialBound (E : ι → ℝ) {kT : ℝ} (ht : 0 < kT) :
 include hv in
 /-- The trial partition sum cannot exceed the degeneracy times the ground-state weight. -/
 theorem trialPartitionBound {kT : ℝ} (ht : 0 < kT) :
-    partition (fun i => rayleigh (H := H) q (v i)) kT ≤
-      Fintype.card ι * Real.exp (-(sectorEnergy (H := H) q).value / kT) := by
-  have h := partition_antitone (E := fun _ : ι => (sectorEnergy (H := H) q).value)
-    (E' := fun i => rayleigh (H := H) q (v i)) ht
-    (fun i => sectorEnergy_le_rayleigh (H := H) q (v i) (hv i))
+    partition (fun i => rayleigh q (v i)) kT ≤
+      Fintype.card ι * Real.exp (-(sectorEnergy q).value / kT) := by
+  have h := partition_antitone (E := fun _ : ι => (sectorEnergy q).value)
+    (E' := fun i => rayleigh q (v i)) ht
+    (fun i => sectorEnergy_le_rayleigh q (v i) (hv i))
   exact h.trans (partition_le_card_mul ht (i₀ := Classical.arbitrary ι) (fun _ => le_rfl))
 
 include hv in
 /-- The entropy correction bounds how far a finite trial free energy can fall below the infimum. -/
 theorem trialFreeEnergyBound {kT : ℝ} (ht : 0 < kT) :
-    (sectorEnergy (H := H) q).value - kT * Real.log (Fintype.card ι) ≤
-      freeEnergy (fun i => rayleigh (H := H) q (v i)) kT := by
-  let f := fun i => rayleigh (H := H) q (v i)
+    (sectorEnergy q).value - kT * Real.log (Fintype.card ι) ≤
+      freeEnergy (fun i => rayleigh q (v i)) kT := by
+  let f := fun i => rayleigh q (v i)
   obtain ⟨i, _, hi⟩ := Finset.exists_min_image Finset.univ f Finset.univ_nonempty
-  have h : (sectorEnergy (H := H) q).value ≤ f i :=
-    sectorEnergy_le_rayleigh (H := H) q (v i) (hv i)
+  have h : (sectorEnergy q).value ≤ f i :=
+    sectorEnergy_le_rayleigh q (v i) (hv i)
   exact (sub_le_sub h le_rfl).trans
     (freeEnergy_ge_min (E := f) ht inferInstance (i₀ := i) fun j => hi j (Finset.mem_univ j))
 

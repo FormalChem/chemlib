@@ -332,14 +332,13 @@ end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 
-open Chemlib.StatisticalMechanics.CanonicalSystem
-open CanonicalEnsemble DimensionalSpectroscopy
+open DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
 noncomputable section
 
-/-- Quasithermal dressed levels of the rotating-frame Hamiltonian. -/
+/-- Dressed levels of the rotating-frame Hamiltonian. -/
 structure DressedPair where
   /-- Reduced Planck constant. -/
   ℏ : Quantity Action
@@ -349,28 +348,11 @@ structure DressedPair where
   Δ : ℝ
   /-- Positive action scale. -/
   action_pos : 0 < ℏ.value
-  /-- Inverse thermal energy in the level energy units. -/
-  β : ℝ
-  /-- Positive inverse temperature. -/
-  beta_pos : 0 < β
 
 /-- Discrete spectrum used in the canonical sum. -/
 def DressedPair.levels (m : DressedPair) : Fin 2 → ℝ :=
   fun i => (if i = 0 then -1 else 1) *
     (dressedGap m.ℏ ⟨effectiveFrequency m.Ω m.Δ⟩).value / 2
-
-instance : CanonicalEnsemble DressedPair :=
-  spectrumEnsemble (fun m : DressedPair =>
-    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin 2)))
-
-/-- Partition function resolved into individual microstates. -/
-@[chemlib_simp] theorem DressedPair.partition (m : DressedPair) :
-    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
-
-/-- Canonical entropy relative to the thermal mean of the level energies. -/
-@[chemlib_simp] theorem DressedPair.entropy (m : DressedPair) :
-    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
-  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
 
 /-- The dressed energy difference gives the full generalized Rabi frequency. -/
 @[chemlib_simp] theorem DressedPair.splitting (m : DressedPair) :
@@ -421,7 +403,7 @@ instance : QuantumHamiltonianSystem TwoLevelRabiHamiltonian (EuclideanSpace ℂ 
 
 /-- Both dressed levels, also valid at zero detuning and zero drive. -/
 theorem spectrum :
-    groundEnergy q = -(effectiveFrequency q.Ω q.Δ / 2) ∧
+    energyLowerBound q = -(effectiveFrequency q.Ω q.Δ / 2) ∧
       ∃ i, q.system.hermitian.eigenvalues i = effectiveFrequency q.Ω q.Δ / 2 := by
   apply twoLevelSpectrum q.system _ (by unfold effectiveFrequency; positivity)
   · simp [system, hamiltonian, Matrix.trace, Fin.sum_univ_two]
@@ -431,7 +413,7 @@ theorem spectrum :
     ring
 
 /-- Dressed energy separation equals the generalized angular frequency. -/
-theorem gap : ∃ i, q.system.hermitian.eigenvalues i - groundEnergy q =
+theorem gap : ∃ i, q.system.hermitian.eigenvalues i - energyLowerBound q =
     effectiveFrequency q.Ω q.Δ := by
   obtain ⟨h, i, hi⟩ := q.spectrum
   exact ⟨i, by rw [h, hi]; ring⟩
@@ -441,3 +423,13 @@ end TwoLevelRabiHamiltonian
 end Chemlib.Bridges
 
 end
+
+namespace Chemlib.QuantumChemistry.Operators
+
+open Chemlib.SpectroscopyAndPhotochemistry in
+/-- The two-level Rabi Hamiltonian is symmetric for all real couplings and detunings. -/
+theorem rabi_symmetric (Ω Δ : ℝ) :
+    (Matrix.toEuclideanLin (TwoLevelRabi.hamiltonian Ω Δ)).IsSymmetric :=
+  matrix_symmetric (TwoLevelRabi.hamiltonian_isHermitian Ω Δ)
+
+end Chemlib.QuantumChemistry.Operators

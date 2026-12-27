@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Meta.ChemTacticsCore
 
-public import Chemlib.QuantumChemistry.Operators.SymmetricCore
+public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Chemlib.QuantumChemistry.Operators.Rayleigh
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -55,6 +55,31 @@ def graphNorm (x : A.domain) : ℝ := Real.sqrt (‖(x : H)‖ ^ 2 + ‖A.op x�
 
 /-- Closedness of the graph in the ambient product topology. -/
 def IsClosedOp : Prop := IsClosed (Set.range fun x : A.domain => ((x : H), A.op x))
+
+/-- In finite dimension the graph is a closed linear subspace of the product. -/
+theorem isClosedOp_of_finiteDim [FiniteDimensional ℂ H] (A : DenselyDefinedSymmetricOp H) :
+    A.IsClosedOp :=
+  (LinearMap.range (A.domain.subtype.prod A.op)).isClosed_of_finiteDimensional
+
+/-- For an everywhere-defined symmetric operator, the graph is the intersection of
+closed sets given by the symmetry identities against all test vectors. -/
+theorem isClosedOp_of_top_domain (A : DenselyDefinedSymmetricOp H) (hd : A.domain = ⊤) :
+    A.IsClosedOp := by
+  let lift (x : H) : A.domain := ⟨x, by rw [hd]; exact Submodule.mem_top⟩
+  have graph : Set.range (fun x : A.domain => (x.val, A.op x)) =
+      ⋂ y : H, {p : H × H | ⟪p.2, y⟫_ℂ = ⟪p.1, A.op (lift y)⟫_ℂ} := by
+    ext p
+    rw [Set.mem_iInter]
+    constructor
+    · rintro ⟨x, rfl⟩ y
+      exact A.symmetric x (lift y)
+    · intro hp
+      refine ⟨lift p.1, Prod.ext rfl (ext_inner_right ℂ fun y => ?_)⟩
+      exact (A.symmetric (lift p.1) (lift y)).trans (hp y).symm
+  unfold IsClosedOp
+  rw [graph]
+  exact isClosed_iInter fun _ => isClosed_eq (continuous_snd.inner continuous_const)
+    (continuous_fst.inner continuous_const)
 
 /-- The graph norm controls the observable even when the ambient norm does not. -/
 theorem norm_op_le_graphNorm (x : A.domain) : ‖A.op x‖ ≤ A.graphNorm x := by

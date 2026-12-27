@@ -335,13 +335,13 @@ variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Complet
 
 /-- Trial energy above the specified lower bound. -/
 def trialExcess : Quantity Energy :=
-  ⟨QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.groundEnergy q⟩
+  ⟨QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.energyLowerBound q⟩
 
 /-- Nonzero trial vectors give nonnegative excess in every coherent system. -/
 @[chemlib_simp] theorem trialExcess_nonneg (hx : x.val ≠ 0) (u : UnitScale) :
     toUnits u (0 : Quantity Energy) ≤ toUnits u (trialExcess q x) :=
   toUnits_le_toUnits u (sub_nonneg.mpr (rayleigh_lower_bound q x hx) :
-    0 ≤ QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.groundEnergy q)
+    0 ≤ QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.energyLowerBound q)
 
 /-- Trial energy differences cancel the common lower bound. -/
 @[chemlib_simp] theorem trialExcess_sub :

@@ -377,7 +377,7 @@ structure FreeParticleModel (d : ℕ) where
 /-- The normalized free Hamiltonian has lower energy bound zero. -/
 instance (d : ℕ) : QuantumHamiltonianSystem (FreeParticleModel d) (L2Space d) where
   op _ := freeLaplacianL2 d
-  groundEnergy _ := 0
+  energyLowerBound _ := 0
   lowerBound _ x := by
     rw [zero_mul, (freeLaplacianL2 d).symmetric]
     exact (freeLaplacianL2_nonneg x).1
