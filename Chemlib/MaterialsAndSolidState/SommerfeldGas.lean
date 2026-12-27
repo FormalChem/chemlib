@@ -14,6 +14,15 @@ public import Chemlib.MaterialsAndSolidState.SommerfeldGasCore
 
 Particle–hole pairing gives the thermal corrections to particle number and energy.
 Along the fixed-density branch these determine the chemical potential and heat capacity.
+
+## ModelAssumptions
+
+- **Premise structure**: The Sommerfeld parameters fix a positive reference density and volume.
+- **Physical idealizations**: The free electrons have quadratic dispersion at fixed particle count.
+- **Validity regime**: The pressure law uses the zero-temperature energy at positive volume.
+- **Failure modes**: Cold pressure omits thermal corrections and interactions.
+- **Regime-independent results**: Pressure stays positive at zero temperature. The reduced
+  pressure requires a positive reference temperature.
 -/
 
 @[expose] public section
@@ -660,6 +669,7 @@ private theorem oneMode (θ μ E : ℝ) :
   exact add_comm _ _
 
 open Chemlib.StatisticalMechanics.IdealGasAndEnsembles in
+/-- The fixed-density branch realizes the Fermi level, thermal limit and mode occupancy. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     0 < fermiEnergy M ∧ 0 < dos M (fermiEnergy M) ∧
     (∫ e in 0..fermiEnergy M, dos M e) = M.volume * M.density ∧
@@ -677,50 +687,39 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t) using
       div_pos (mul_pos (mu_pos M t) ht) M.kB_pos
 
-
-/-!
-## ModelAssumptions
-
-- **Premise structure**: The carrier inherits the positive parameters of the Sommerfeld gas.
-- **Physical idealizations**: Free quadratic dispersion at fixed particle count per mole.
-- **Validity regime**: Positive molar volume. The pressure is the zero-temperature term only.
-- **Failure modes**: Thermal corrections and interactions are absent from this extension.
-- **Regime-independent results**: Pressure positivity includes T = 0. Reduced pressure uses T > 0.
--/
-
 open Chemlib.Thermodynamics.EquationOfStateClass
 
-/-- Ground-state gas at fixed particle number, normalized to a mole of electrons. -/
-structure FermiDegeneracyEOS extends ModelAssumptions
-
-/-- Unit scales give an admissible carrier. -/
-theorem FermiDegeneracyEOS.nonempty : Nonempty FermiDegeneracyEOS :=
-  ⟨⟨⟨⟨1, one_pos⟩, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos⟩⟩⟩
-
-noncomputable instance : EquationOfState FermiDegeneracyEOS where
-  minVolume _ := 0
-  minVolume_nonneg _ := le_rfl
-  gasConstant m := m.volume * m.density * m.kB
-  gasConstant_pos m := mul_pos (mul_pos m.volume_pos m.density_pos) m.kB_pos
-  pressure m _ V := 2 / 3 * groundEnergyAtVolume m.toModelAssumptions V / V
+/-- At fixed particle number the cold pressure equals two thirds of the energy density. -/
+theorem cold_pressure_eq (m : ModelAssumptions) (T : ℝ) {V : ℝ} (hv : 0 < V) :
+    EquationOfState.pressure m T V = 2 / 3 * groundEnergyAtVolume m V / V := by
+  have hn := mul_pos m.volume_pos m.density_pos
+  have ha : 0 < 3 * π ^ 2 * (m.volume * m.density) / V := by positivity
+  have h := (hasDerivAt_const V (3 * π ^ 2 * (m.volume * m.density))).div
+    (hasDerivAt_id V) hv.ne'
+  have hd := (h.rpow_const (p := 2 / 3) (Or.inl ha.ne')).const_mul
+    (3 / 5 * (m.volume * m.density) * kinetic m)
+  change -deriv (groundEnergyAtVolume m) V = _
+  rw [show deriv (groundEnergyAtVolume m) V = _ from hd.deriv, groundEnergyAtVolume]
+  simp only [Pi.div_apply, id_eq, zero_mul, zero_sub, mul_one]
+  rw [rpow_sub_one ha.ne']
+  field_simp [m.volume_pos.ne', m.density_pos.ne']
 
 /-- The cold pressure is positive for any positive volume, including at zero temperature. -/
-theorem FermiDegeneracyEOS.pressure_pos (m : FermiDegeneracyEOS) (T : ℝ) {V : ℝ}
+theorem ModelAssumptions.pressure_pos (m : ModelAssumptions) (T : ℝ) {V : ℝ}
     (hv : 0 < V) : 0 < EquationOfState.pressure m T V := by
-  let M := m.toModelAssumptions
-  change 0 < 2 / 3 * groundEnergyAtVolume M V / V
+  rw [cold_pressure_eq m T hv]
   unfold groundEnergyAtVolume
-  have hk := kinetic_pos M
-  have hn := mul_pos M.volume_pos M.density_pos
+  have hk := kinetic_pos m
+  have hn := mul_pos m.volume_pos m.density_pos
   positivity
 
 /-- A positive reference temperature gives a positive reduced cold pressure. -/
-theorem FermiDegeneracyEOS.factor_pos (m : FermiDegeneracyEOS) {T V : ℝ}
+theorem ModelAssumptions.factor_pos (m : ModelAssumptions) {T V : ℝ}
     (ht : 0 < T) (hv : 0 < V) : 0 < compressibilityFactor m T V :=
   compressibilityFactor_pos_of_pressure_pos m ht hv (m.pressure_pos T hv)
 
 /-- The temperature-independent extension has internal pressure equal to minus cold pressure. -/
-theorem FermiDegeneracyEOS.internal (m : FermiDegeneracyEOS) {T V : ℝ}
+theorem ModelAssumptions.internal (m : ModelAssumptions) {T V : ℝ}
     (ht : 0 < T) (hv : 0 < V) :
     internalPressure m T V = -EquationOfState.pressure m 0 V := by
   have hd := hasDerivAt_const T (EquationOfState.pressure m 0 V)
@@ -737,11 +736,11 @@ open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
 open EquationOfStateClass Chemlib.MaterialsAndSolidState.SommerfeldGas
 
 /-- Leading Sommerfeld coefficient at the reference electron density. -/
-def electronicGamma (m : FermiDegeneracyEOS) : ℝ :=
-  Real.pi ^ 2 / 3 * m.kB ^ 2 * dos m.toModelAssumptions (fermiEnergy m.toModelAssumptions)
+def electronicGamma (m : ModelAssumptions) : ℝ :=
+  Real.pi ^ 2 / 3 * m.kB ^ 2 * dos m (fermiEnergy m)
 
 /-- The Fermi surface contributes positive heat capacity. -/
-theorem electronicGamma_pos (m : FermiDegeneracyEOS) : 0 < electronicGamma m := by
+theorem electronicGamma_pos (m : ModelAssumptions) : 0 < electronicGamma m := by
   have hv := m.volume_pos
   have hm := m.mass_pos
   have hh := m.hbar_pos
@@ -753,11 +752,14 @@ theorem electronicGamma_pos (m : FermiDegeneracyEOS) : 0 < electronicGamma m := 
 /-- Cold pressure and leading positive-temperature electronic heat capacity. -/
 structure SommerfeldColdFermiPhase extends PurePhasePoint where
   /-- Underlying equation of state. -/
-  eos : FermiDegeneracyEOS
+  eos : ModelAssumptions
+  /-- The thermal gas constant agrees with the reference particle count. -/
   gas_eq : thermal.R = eos.volume * eos.density * eos.kB
   /-- Molar volume. -/
   v : ℝ
+  /-- The pressure is evaluated at a positive volume. -/
   v_pos : 0 < v
+  /-- The phase volume equals the reference volume. -/
   reference_volume : v = eos.volume
 
 /-- One mole at unit activity. -/
@@ -782,7 +784,8 @@ theorem SommerfeldColdFermiPhase.pressure_eq (p : SommerfeldColdFermiPhase) :
 
 /-- The cold pressure does not depend on the thermal argument. -/
 theorem SommerfeldColdFermiPhase.cold (p : SommerfeldColdFermiPhase) :
-    (pressure p).P = 2 / 3 * groundEnergyAtVolume p.eos.toModelAssumptions p.v / p.v := rfl
+    (pressure p).P = 2 / 3 * groundEnergyAtVolume p.eos p.v / p.v :=
+  cold_pressure_eq p.eos p.thermal.T p.v_pos
 
 /-- Linear heat capacity in the low-temperature approximation. -/
 theorem SommerfeldColdFermiPhase.linear (p : SommerfeldColdFermiPhase) :

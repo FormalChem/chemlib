@@ -1,7 +1,7 @@
 module
 
 public import Chemlib.Kinetics.ReactionNetworkClass
-public import Chemlib.Foundations.LatticeClosureIteration
+public import Chemlib.Bridges.LatticeClosureIteration
 public import Chemlib.Kinetics.Network
 public import Chemlib.Kinetics.MassAction
 
@@ -112,25 +112,17 @@ theorem concentration_persistence (W : Finset S) (c : S → Quantity Concentrati
   refine lt_of_le_of_ne (hc i) fun eq => hi ((N.greatestSiphon_isGreatest W).2 ⟨sub, hz⟩ ?_)
   exact mem_filter.mpr ⟨mem_univ _, congrArg Quantity.value eq.symm⟩
 
-end Chemlib.Kinetics.ReactionNetwork
-
-end
-
-noncomputable section
-
-namespace Chemlib.Kinetics.ReactionNetwork
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+open Chemlib.Foundations.UnitSystems
 open Chemlib.Kinetics.ReactionNetworkSystem
 
-variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (m : M)
+variable {M : Type*} [ReactionNetworkSystem M S] (m : M)
 
 /-- Away from a greatest siphon, a stationary state supports every channel whose
 reactants lie entirely outside that siphon. -/
 theorem flux_pos_outside_siphon (W : Finset S) (c : S → Quantity Concentration)
     (hc : ∀ i, 0 ≤ c i) (hout : ∀ i ∉ W, 0 < c i)
     (hs : netFlux m (fun i => (c i).value) = 0)
-    (r : Fin (reactionCount m))
+    (r : ReactionLabel m)
     (hr : ∀ i ∈ (toNetwork m).greatestSiphon W,
       (toNetwork m).complexVec ((toNetwork m).source r) i = 0) :
     0 < massActionFlux m (fun i => (c i).value) r := by
@@ -145,7 +137,7 @@ theorem flux_pos_outside_siphon (W : Finset S) (c : S → Quantity Concentration
 theorem active_of_empty_siphon (W : Finset S) (c : S → Quantity Concentration)
     (hc : ∀ i, 0 ≤ c i) (hout : ∀ i ∉ W, 0 < c i)
     (hs : netFlux m (fun i => (c i).value) = 0)
-    (hw : (toNetwork m).greatestSiphon W = ∅) (r : Fin (reactionCount m)) :
+    (hw : (toNetwork m).greatestSiphon W = ∅) (r : ReactionLabel m) :
     0 < massActionFlux m (fun i => (c i).value) r :=
   massActionFlux_pos m (fun i => (toNetwork m).concentration_persistence W c hc hout
     (rateConst_pos m) hs i (by simp [hw])) r

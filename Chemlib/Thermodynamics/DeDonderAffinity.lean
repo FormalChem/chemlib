@@ -8,7 +8,7 @@ public import Chemlib.Thermodynamics.FirstLawCycle
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.ChemicalEquilibrium
 public import Chemlib.Thermodynamics.EntropyProduction
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Foundations.QuantityBridge
 /-!
@@ -25,7 +25,7 @@ and performs only pressure–volume work. Subtracting the entropy inflow from he
 leaves the internal entropy production. Species rates follow the stoichiometry.
 
 The activity law uses positive activities. For a reversible elementary channel,
-`ModelAssumptions` specifies positive gas constant, temperature and one-way rates,
+we assume a positive gas constant, temperature and one-way rates,
 and local detailed balance in the Marcelin–De Donder form. Positivity and the
 equality conditions for entropy production follow from these assumptions.
 Coarse reaction coordinates may instead be constrained to move together, as in
@@ -61,6 +61,7 @@ def networkAffinity (N : Matrix ι ρ ℝ) (μ : ι → ℝ) (r : ρ) : ℝ :=
   affinity (fun i => N i r) μ
 
 omit [Fintype ρ] in
+/-- Network affinity is minus the transposed stoichiometric matrix applied to potentials. -/
 theorem networkAffinity_eq_neg_transpose (N : Matrix ι ρ ℝ) (μ : ι → ℝ) :
     networkAffinity N μ = -(Nᵀ *ᵥ μ) := rfl
 
@@ -151,14 +152,6 @@ theorem networkProduction_onsager {n : ℕ} (S : EntropyProduction.System n)
   rw [EntropyProduction.sigma_flux_force, networkProduction, dotProduct, Finset.sum_div]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- Local detailed balance for a reversible reaction at the state in question. -/
-structure ModelAssumptions (A R T f b : ℝ) : Prop where
-  gas_pos : 0 < R
-  temp_pos : 0 < T
-  forward_pos : 0 < f
-  backward_pos : 0 < b
-  detailed_balance : A = R * T * Real.log (f / b)
-
 /-- The logarithmic factor and the rate difference have the same strict sign. -/
 theorem rate_log_dissipation {f b : ℝ} (hf : 0 < f) (hb : 0 < b) :
     0 ≤ (f - b) * Real.log (f / b) ∧ ((f - b) * Real.log (f / b) = 0 ↔ f = b) := by
@@ -171,53 +164,60 @@ theorem rate_log_dissipation {f b : ℝ} (hf : 0 < f) (hb : 0 < b) :
     exact ⟨hp.le, iff_of_false hp.ne' h.ne'⟩
 
 /-- Forward, reverse and zero net rate under local detailed balance. -/
-theorem spontaneous_direction {A R T f b : ℝ} (h : ModelAssumptions A R T f b) :
+theorem spontaneous_direction {A R T f b : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hf : 0 < f) (hb : 0 < b)
+    (h : A = R * T * Real.log (f / b)) :
     (0 < A ↔ 0 < f - b) ∧ (A < 0 ↔ f - b < 0) ∧ (A = 0 ↔ f - b = 0) := by
-  rw [h.detailed_balance]
-  have hRT := mul_pos h.gas_pos h.temp_pos
-  have hdiv := div_pos h.forward_pos h.backward_pos
+  rw [h]
+  have hRT := mul_pos hR hT
+  have hdiv := div_pos hf hb
   have hp : 0 < R * T * Real.log (f / b) ↔ 0 < f - b := by
-    rw [mul_pos_iff_of_pos_left hRT, Real.log_pos_iff hdiv.le, one_lt_div h.backward_pos, sub_pos]
+    rw [mul_pos_iff_of_pos_left hRT, Real.log_pos_iff hdiv.le, one_lt_div hb, sub_pos]
   have hn : R * T * Real.log (f / b) < 0 ↔ f - b < 0 := by
     calc
       _ ↔ Real.log (f / b) < 0 := by simpa using
         (mul_lt_mul_iff_right₀ hRT (b := Real.log (f / b)) (c := 0))
-      _ ↔ _ := by rw [Real.log_neg_iff hdiv, div_lt_one h.backward_pos, sub_neg]
+      _ ↔ _ := by rw [Real.log_neg_iff hdiv, div_lt_one hb, sub_neg]
   refine ⟨hp, hn, not_iff_not.mp ?_⟩
   simp only [ne_iff_lt_or_gt, hp, hn]
 
 /-- The per-channel production has an explicit nonnegative value, and vanishes
 exactly at equal one-way rates, equivalently at zero affinity. -/
-theorem mass_action_production {A R T f b : ℝ} (h : ModelAssumptions A R T f b) :
+theorem mass_action_production {A R T f b : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hf : 0 < f) (hb : 0 < b)
+    (h : A = R * T * Real.log (f / b)) :
     let σ := A * (f - b) / T
     σ = R * ((f - b) * Real.log (f / b)) ∧ 0 ≤ σ ∧ (σ = 0 ↔ f = b) ∧ (σ = 0 ↔ A = 0) := by
   dsimp only
   have he : A * (f - b) / T = R * ((f - b) * Real.log (f / b)) := by
-    rw [h.detailed_balance]
-    field_simp [h.temp_pos.ne']
-  obtain ⟨hn, hz⟩ := rate_log_dissipation h.forward_pos h.backward_pos
+    rw [h]
+    field_simp [hT.ne']
+  obtain ⟨hn, hz⟩ := rate_log_dissipation hf hb
   have heq : A * (f - b) / T = 0 ↔ f = b := by
-    simp [he, h.gas_pos.ne', hz]
-  exact ⟨he, he ▸ mul_nonneg h.gas_pos.le hn, heq,
-    heq.trans (sub_eq_zero.symm.trans (spontaneous_direction h).2.2.symm)⟩
+    simp [he, hR.ne', hz]
+  exact ⟨he, he ▸ mul_nonneg hR.le hn, heq,
+    heq.trans (sub_eq_zero.symm.trans (spontaneous_direction hR hT hf hb h).2.2.symm)⟩
 
 /-- For elementary reaction coordinates satisfying local detailed balance in each channel,
 the full network production is nonnegative. -/
 theorem mass_action_network_nonneg (A f b : ρ → ℝ) {R T : ℝ}
-    (h : ∀ r, ModelAssumptions (A r) R T (f r) (b r)) :
+    (h : ∀ r, 0 < R ∧ 0 < T ∧ 0 < f r ∧ 0 < b r ∧ A r = R * T * Real.log (f r / b r)) :
     0 ≤ networkProduction A (fun r => f r - b r) T := by
   rw [networkProduction, dotProduct, Finset.sum_div]
-  exact Finset.sum_nonneg fun r _ => (mass_action_production (h r)).2.1
+  refine Finset.sum_nonneg fun r _ => ?_
+  obtain ⟨hR, hT, hf, hb, hA⟩ := h r
+  exact (mass_action_production hR hT hf hb hA).2.1
 
 /-- Along the actual extent history, Gibbs energy decreases at the chemical power. -/
 theorem gibbs_time_dissipation {g ξ : ℝ → ℝ} {t A R T f b : ℝ}
     (hg : HasDerivAt g (-A) (ξ t)) (hv : HasDerivAt ξ (f - b) t)
-    (h : ModelAssumptions A R T f b) :
+    (hR : 0 < R) (hT : 0 < T) (hf : 0 < f) (hb : 0 < b)
+    (h : A = R * T * Real.log (f / b)) :
     deriv (fun s => g (ξ s)) t = -A * (f - b) ∧ deriv (fun s => g (ξ s)) t ≤ 0 := by
   have hd := (hg.comp t hv).deriv
   change deriv (fun s => g (ξ s)) t = _ at hd
   rw [hd]
-  have hp := (le_div_iff₀ h.temp_pos).mp (mass_action_production h).2.1
+  have hp := (le_div_iff₀ hT).mp (mass_action_production hR hT hf hb h).2.1
   exact ⟨rfl, by linarith⟩
 
 /-- The other reaction must supply at least the positive power deficit of an uphill step. -/
@@ -231,13 +231,12 @@ theorem coupling_criterion (A₁ v₁ A₂ v₂ : ℝ) (h : A₁ * v₁ < 0) :
 standard potentials. The one-way rates are 2 and 1. -/
 theorem reversible_isomerization :
     let A := affinity isoStoich (activityPotential isoStandard ![2, 1] 1 1)
-    ModelAssumptions A 1 1 2 1 ∧ A = Real.log 2 ∧ 0 < A * (2 - 1) / 1 := by
+    A = Real.log 2 ∧ 0 < A * (2 - 1) / 1 := by
   dsimp only
   have hA : affinity isoStoich (activityPotential isoStandard ![2, 1] 1 1) = Real.log 2 := by
     simp [affinity, isoStoich, isoStandard, activityPotential, Fin.sum_univ_two]
   rw [hA]
-  exact ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num, by simp⟩, rfl,
-    by simpa using Real.log_pos (by norm_num : (1 : ℝ) < 2)⟩
+  exact ⟨rfl, by simpa using Real.log_pos (by norm_num : (1 : ℝ) < 2)⟩
 
 /-- Tight 1:1 coupling of substrate conversion to ATP hydrolysis at unit flux and temperature.
 Rows are substrate, product, ATP, ADP and phosphate (solvent activity fixed).
@@ -272,8 +271,9 @@ theorem cycle_production_zero {M : Type*} [StoichiometricSystem M ι ρ] (m : M)
 /-- Multiplying dimensionless affinity by RT supplies all local balance premises. -/
 theorem reversible_model {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
     (hx : x ∈ ReversibleInterface.domain m) (s : Premises.ThermalState) :
-    ModelAssumptions (s.R * s.T * ReversibleInterface.affinity m x) s.R s.T
-      (ReversibleInterface.fwd m x) (ReversibleInterface.rev m x) :=
+    0 < s.R ∧ 0 < s.T ∧ 0 < ReversibleInterface.fwd m x ∧ 0 < ReversibleInterface.rev m x ∧
+      s.R * s.T * ReversibleInterface.affinity m x =
+        s.R * s.T * Real.log (ReversibleInterface.fwd m x / ReversibleInterface.rev m x) :=
   ⟨s.R_pos, s.T_pos, ReversibleInterface.fwd_pos m x hx, ReversibleInterface.rev_pos m x hx,
     by rw [ReversibleInterface.affinity_eq_log_ratio m x hx]⟩
 
@@ -284,15 +284,7 @@ open Units
     (v : Quantity (base .amount - base .time)) :
     (Quantity.cast (e := Power) (by dim_eq) (A * v)).value = A.value * v.value := rfl
 
-end
-
-end Chemlib.Thermodynamics.DeDonderAffinity
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.DeDonderAffinity
-
-open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
+open UnitSystems Premises
 open FirstLawCycle
 
 /-- The endpoint first law supplies the balance needed to infer entropy production
@@ -326,6 +318,6 @@ theorem extentEntropy_pos (A : Quantity MolarEnergy) (ξ : Quantity (base .amoun
       toUnits u A * toUnits u ξ / toUnits u (temperatureQuantity t) := by
   rw [extentEntropy, toUnits_cast, toUnits_div, toUnits_mul]
 
-end Chemlib.Thermodynamics.DeDonderAffinity
-
 end
+
+end Chemlib.Thermodynamics.DeDonderAffinity

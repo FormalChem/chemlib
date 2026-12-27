@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.SimpSets
@@ -81,6 +80,7 @@ def bondMean {K : Type*} [Field K] (f : Direction → K) : K :=
 /-- Sum of the squares of three Cartesian components. -/
 def squaredLength (v : Fin 3 → ℝ) : ℝ := ∑ a, v a ^ 2
 
+/-- Each bond direction has the prescribed squared length. -/
 theorem bond_squaredLength (b : ℝ) (d : Direction) : squaredLength (bond b d) = b ^ 2 := by
   classical
   simp [squaredLength, bond, apply_ite (fun x : ℝ => x ^ 2)]
@@ -126,11 +126,13 @@ theorem cross_moment_zero {N : ℕ} (b : ℝ) (i j : Fin N) (hij : i ≠ j) (a c
       apply prod_eq_zero (mem_univ i)
       simpa [f, hij] using (bondMoments b a).1
 
+/-- The mean endpoint is the origin. -/
 theorem endpoint_mean_zero (N : ℕ) (b : ℝ) :
     (fun a => mean N (fun p => endpoint b p a)) = 0 := by
   funext a
   simp [endpoint, mean_sum, marginal _ (fun d => bond b d a), (bondMoments b a).1]
 
+/-- Each component carries one third of the mean squared displacement. -/
 theorem component_second_moment (N : ℕ) (b : ℝ) (a : Fin 3) :
     mean N (fun p => endpoint b p a ^ 2) = N * b ^ 2 / 3 := by
   classical
@@ -146,6 +148,7 @@ theorem component_second_moment (N : ℕ) (b : ℝ) (a : Fin 3) :
   simp
   ring
 
+/-- The mean squared displacement adds one squared length per bond. -/
 theorem endpoint_mean_square (N : ℕ) (b : ℝ) :
     mean N (fun p => squaredLength (endpoint b p)) = N * b ^ 2 := by
   simp [squaredLength, mean_sum, component_second_moment]
@@ -154,6 +157,7 @@ theorem endpoint_mean_square (N : ℕ) (b : ℝ) :
 /-- Root mean square end-to-end distance. -/
 def rms (N : ℕ) (b : ℝ) : ℝ := √(mean N (fun p => squaredLength (endpoint b p)))
 
+/-- The root mean square length grows as the square root of the bond count. -/
 theorem rms_eq (N : ℕ) {b : ℝ} (hb : 0 ≤ b) : rms N b = √N * b := by
   rw [rms, endpoint_mean_square, Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq hb]
 
@@ -244,6 +248,7 @@ theorem component_gaussian_limit (b k : ℝ) :
   simpa [jointFactor, componentFactor, squaredLength, Fin.sum_univ_succ, add_comm, add_assoc,
     add_left_comm] using h
 
+/-- The component characteristic function factors into independent bond contributions. -/
 theorem component_characteristic (N : ℕ) (b t : ℝ) (a : Fin 3) :
     mean N (fun p => Complex.exp (((t * endpoint b p a : ℝ) : ℂ) * Complex.I)) =
       (componentFactor b t : ℂ) ^ N := by
@@ -265,6 +270,7 @@ def radialDensity (N : ℕ) (b r : ℝ) : ℝ :=
 /-- Most probable radius in the Gaussian chain model. -/
 def radialMode (N : ℕ) (b : ℝ) : ℝ := √(2 * N / 3 : ℝ) * b
 
+/-- Differentiate the radial density with respect to distance. -/
 theorem radialDensity_hasDerivAt (N : ℕ) (b r : ℝ) :
     HasDerivAt (radialDensity N b)
       (2 * radialPrefactor N b * r * Real.exp (-(radialRate N b) * r ^ 2) *
@@ -285,6 +291,7 @@ private lemma mode_scale {N : ℕ} {b : ℝ} (hN : 0 < N) (hb : 0 < b) :
   · rw [mul_pow, Real.sq_sqrt (by positivity)]
     field_simp
 
+/-- The radial density is stationary at its mode. -/
 theorem radialMode_stationary {N : ℕ} {b : ℝ} (hN : 0 < N) (hb : 0 < b) :
     HasDerivAt (radialDensity N b) 0 (radialMode N b) := by
   simpa [(mode_scale hN hb).2] using radialDensity_hasDerivAt N b (radialMode N b)
@@ -319,6 +326,7 @@ theorem radialMode_unique_max {N : ℕ} {b r : ℝ} (hN : 0 < N) (hb : 0 < b)
       exact mul_neg_of_pos_of_neg (by positivity) (by linarith)
     exact dec (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr h.le) h
 
+/-- The most probable radius is below the root mean square length. -/
 theorem radialMode_lt_rms {N : ℕ} {b : ℝ} (hN : 0 < N) (hb : 0 < b) :
     radialMode N b < rms N b := by
   have h : (0 : ℝ) < N := by exact_mod_cast hN
@@ -337,6 +345,7 @@ structure ModelAssumptions where
 /-- Single segment of unit length. -/
 def unitChain : ModelAssumptions := ⟨1, by decide, 1, zero_lt_one⟩
 
+/-- The model gives the root mean square length and the unique radial density maximum. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     mean M.segments (fun p => squaredLength (endpoint M.length p)) = M.segments * M.length ^ 2 ∧
     rms M.segments M.length = √M.segments * M.length ∧
@@ -376,21 +385,5 @@ noncomputable def rmsLength (n : ℕ)
 theorem rmsLength_eq (n : ℕ) (b : Quantity (base .length)) (hb : 0 ≤ b.value) :
     (rmsLength n b).value = rms n b.value := by
   rw [rmsLength_value, rms_eq n hb]
-
-open Chemlib.Foundations
-
-/-- Mean-square displacement accumulated per freely jointed segment. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
-  L m := m.length ^ 2
-  J m x := (m.length ^ 2) * x
-  nonneg m := sq_nonneg m.length
-  linear _ _ := rfl
-
-/-- The segment response sums to the ensemble endpoint second moment. -/
-theorem chain_response (m : ModelAssumptions) :
-    LinearTransportLaw.J m m.segments =
-      mean m.segments (fun p => squaredLength (endpoint m.length p)) := by
-  rw [LinearTransportLaw.linear, endpoint_mean_square, mul_comm]
-  rfl
 
 end Chemlib.PolymerAndSoftMatter.FreelyJointedChain

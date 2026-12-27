@@ -26,6 +26,7 @@ def fermiTemperature (E : Quantity Energy) (k : Quantity Entropy) :
   Quantity.cast (by dim_eq)
     (E / k)
 
+/-- The Fermi temperature is the Fermi energy divided by the Boltzmann constant. -/
 @[chemlib_simp] theorem fermiTemperature_value
     (E : Quantity Energy) (k : Quantity Entropy) :
     (fermiTemperature E k).value =
@@ -33,6 +34,7 @@ def fermiTemperature (E : Quantity Energy) (k : Quantity Entropy) :
   unfold fermiTemperature
   chemlib_units
 
+/-- The Fermi temperature transforms coherently under a change of units. -/
 @[chemlib_simp] theorem fermiTemperature_toUnits
     (u : UnitScale) (E : Quantity Energy) (k : Quantity Entropy) :
     toUnits u (fermiTemperature E k) =
@@ -47,21 +49,19 @@ def electronicCapacity (m : ModelAssumptions) (t : ℝ) : Quantity Entropy :=
 def linearCoefficient (m : ModelAssumptions) : Quantity (Entropy - base .temperature) :=
   ⟨Real.pi ^ 2 / 3 * m.kB ^ 2 * dos m (fermiLevel m).value⟩
 
+/-- A change of units preserves the ratio of electronic heat capacities. -/
 @[chemlib_simp] theorem electronicCapacity_ratio (m : ModelAssumptions) (t : ℝ)
     (ref : Quantity Entropy) (u : UnitScale) :
     toUnits u (electronicCapacity m t) / toUnits u ref = heatCapacity m t / ref.value :=
   dimensionless_ratio_unit_invariant u _ ref
 
+/-- The low-temperature heat capacity per kelvin tends to the linear coefficient. -/
 theorem electronicCapacity_linear (m : ModelAssumptions) :
     Tendsto (fun t => (electronicCapacity m t).value / temperature m t) (𝓝[>] 0)
       (𝓝 (linearCoefficient m).value) :=
   heatCapacity_linear m
 
 end
-
-end Chemlib.MaterialsAndSolidState.SommerfeldGas
-
-namespace Chemlib.MaterialsAndSolidState.SommerfeldGas
 
 open Chemlib.Thermodynamics.EquationOfStateClass Chemlib.Foundations.Units
 
@@ -74,9 +74,8 @@ theorem cold_pressure_volume (m : ModelAssumptions) :
   ring
 
 /-- At positive reference temperature the degeneracy pressure has positive Z. -/
-theorem degeneracy_factor_pos (m : FermiDegeneracyEOS) {T : ℝ} (ht : 0 < T) :
+theorem degeneracy_factor_pos (m : ModelAssumptions) {T : ℝ} (ht : 0 < T) :
     0 < compressibilityFactor m T m.volume :=
-  compressibilityFactor_pos_of_pressure_pos m ht m.volume_pos
-    (m.pressure_pos T m.volume_pos)
+  m.factor_pos ht m.volume_pos
 
 end Chemlib.MaterialsAndSolidState.SommerfeldGas

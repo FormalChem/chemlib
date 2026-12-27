@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.SensitivityControl
 public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.Kinetics.AutocatalysisQuantity
 public import Chemlib.Kinetics.ActivationVolume
@@ -193,15 +192,6 @@ theorem arrheniusRatio_si (hE : 0 < E.value) (hT : 0 < T.value) :
 
 end
 
-end
-
-end Chemlib.Kinetics.DimensionalKinetics
-
-noncomputable section
-
-namespace Chemlib.Kinetics.DimensionalKinetics
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open ActivatedRateClass
 
 /-- Parallel activated pathways have a finite, positive first-order half-life. -/
@@ -255,34 +245,7 @@ the same time, including the unit conversion. -/
       DiffusionControlled.inwardFlux r D g / V.value := by
   rw [Quantity.div_value, DiffusionControlled.captureFlux_uptake r D c hc g]
 
-end Chemlib.Kinetics.DimensionalKinetics
-
-end
-
-namespace Chemlib.Kinetics.DimensionalKinetics
-
-/-- Two parallel forward channels with a common return channel. -/
-def parallelMatrix : Matrix (Fin 2) (Fin 3) ℚ :=
-  !![-1, -1, 1;
-     1, 1, -1]
-
-/-- A strictly positive conserved weighting of the parallel coordinates. -/
-theorem parallel_conserved_weights :
-    ∃ w : Fin 2 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 3,
-      ∑ i, w i * parallelMatrix i j = 0 := by
-  chemlib_crn
-
-/-- A steady flux that uses every parallel channel. -/
-theorem parallel_steady_flux :
-    ∃ v : Fin 3 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 2,
-      ∑ j, parallelMatrix i j * v j = 0 := by
-  chemlib_crn
-
-end Chemlib.Kinetics.DimensionalKinetics
-
-namespace Chemlib.Kinetics.DimensionalKinetics
-
-open Chemlib.Foundations.Units Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
+open Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
 
 /-- Positive site turnover defines a positive equivalent first-order half-life. -/
 theorem turnover_halfLife_pos (r : Quantity (base .amount - base .time))
@@ -296,5 +259,7 @@ theorem control_total {ι μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype μ]
     (m : SensitivityControl.ModelAssumptions ι μ) (k : ι) (q : Quantity ReactionRate) :
     ∑ i, SensitivityControl.fluxControl m k i * q.value = q.value := by
   rw [← Finset.sum_mul, SensitivityControl.flux_control_summation, one_mul]
+
+end
 
 end Chemlib.Kinetics.DimensionalKinetics
