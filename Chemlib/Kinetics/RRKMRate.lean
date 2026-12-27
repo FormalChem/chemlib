@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Kinetics.LindemannTransientBounds
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.LindemannFalloff
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -55,21 +54,26 @@ def stateSum (ts : ℝ → ℝ) (x : ℝ) : ℝ := ∫ u in 0..x, ts u
 def microRate (ts rho : ℝ → ℝ) (h barrier E : ℝ) : ℝ :=
   if barrier ≤ E then stateSum ts (E - barrier) / (h * rho E) else 0
 
+/-- Below the barrier the microcanonical rate vanishes. -/
 theorem microRate_below {ts rho : ℝ → ℝ} {h barrier E : ℝ} (hE : E < barrier) :
     microRate ts rho h barrier E = 0 := by simp [microRate, not_le.mpr hE]
 
+/-- At or above threshold the accessible state sum determines the rate. -/
 theorem microRate_above {ts rho : ℝ → ℝ} {h barrier E : ℝ} (hE : barrier ≤ E) :
     microRate ts rho h barrier E = stateSum ts (E - barrier) / (h * rho E) := by
         simp [microRate, hE]
 
+/-- At threshold the accessible energy interval has zero length. -/
 theorem microRate_at_threshold (ts rho : ℝ → ℝ) (h barrier : ℝ) :
     microRate ts rho h barrier barrier = 0 := by simp [microRate, stateSum]
 
+/-- Positive density gives a positive integrated state count above threshold. -/
 theorem stateSum_pos {ts : ℝ → ℝ} (hc : Continuous ts) (hp : ∀ u > 0, 0 < ts u)
     {x : ℝ} (hx : 0 < x) : 0 < stateSum ts x :=
   intervalIntegral.integral_pos hx hc.continuousOn (fun u hu => (hp u hu.1).le)
     ⟨x, ⟨hx.le, le_rfl⟩, hp x hx⟩
 
+/-- The microcanonical rate is positive above the barrier for positive state densities. -/
 theorem microRate_pos {ts rho : ℝ → ℝ} {h barrier E : ℝ} (hh : 0 < h)
     (hc : Continuous ts) (hp : ∀ u > 0, 0 < ts u) (hr : 0 < rho E) (hE : barrier < E) :
     0 < microRate ts rho h barrier E := by
@@ -108,6 +112,7 @@ theorem microRate_monotone_of_log_slopes {ts rho : ℝ → ℝ} {h barrier : ℝ
 def harmonicDensity (n : ℕ) (quanta : Fin (n + 1) → ℝ) (E : ℝ) : ℝ :=
   E ^ n / (n.factorial * ∏ i, quanta i)
 
+/-- Integrating the harmonic density gives a power of the available energy. -/
 theorem harmonic_stateSum (n : ℕ) (ts : Fin (n + 1) → ℝ) (x : ℝ) :
     stateSum (harmonicDensity n ts) x = x ^ (n + 1) / ((n + 1).factorial * ∏ i, ts i) := by
   unfold stateSum harmonicDensity
@@ -124,6 +129,7 @@ def harmonicRate (n : ℕ) (r : Fin (n + 2) → ℝ) (t : Fin (n + 1) → ℝ) :
 def harmonicPrefactor {n : ℕ} (r : Fin (n + 2) → ℝ) (t : Fin (n + 1) → ℝ) (h : ℝ) :=
   (∏ i, r i) / (h * ∏ i, t i)
 
+/-- The harmonic rate is a power of the available energy fraction times the prefactor. -/
 theorem harmonic_rate_eq {n : ℕ} {r : Fin (n + 2) → ℝ} {t : Fin (n + 1) → ℝ}
     {h barrier E : ℝ} (hb : 0 < barrier) (hE : barrier ≤ E) :
     harmonicRate n r t h barrier E = harmonicPrefactor r t h * (1 - barrier / E) ^ (n + 1) := by
@@ -139,6 +145,7 @@ private theorem prefactor_pos {n : ℕ} {r : Fin (n + 2) → ℝ} {t : Fin (n + 
     0 < harmonicPrefactor r t h :=
   div_pos (Finset.prod_pos fun i _ => hr i) (mul_pos hh (Finset.prod_pos fun i _ => ht i))
 
+/-- The harmonic rate increases strictly from threshold. -/
 theorem harmonic_strictMono {n : ℕ} {r : Fin (n + 2) → ℝ} {t : Fin (n + 1) → ℝ}
     (hr : ∀ i, 0 < r i) (ht : ∀ i, 0 < t i) {h barrier : ℝ} (hh : 0 < h) (hb : 0 < barrier) :
     StrictMonoOn (harmonicRate n r t h barrier) (Ici barrier) := by
@@ -148,6 +155,7 @@ theorem harmonic_strictMono {n : ℕ} {r : Fin (n + 2) → ℝ} {t : Fin (n + 1)
   exact pow_lt_pow_left₀ (sub_lt_sub_left (div_lt_div_of_pos_left hb (hb.trans_le hx) hxy) _)
     (sub_nonneg.mpr ((div_le_one (hb.trans_le hx)).2 hx)) (Nat.succ_ne_zero n)
 
+/-- The harmonic rate stays below its prefactor at finite energies above threshold. -/
 theorem harmonic_lt_prefactor {n : ℕ} {r : Fin (n + 2) → ℝ} {t : Fin (n + 1) → ℝ}
     (hr : ∀ i, 0 < r i) (ht : ∀ i, 0 < t i) {h barrier E : ℝ}
     (hh : 0 < h) (hb : 0 < barrier) (hE : barrier ≤ E) :
@@ -157,6 +165,7 @@ theorem harmonic_lt_prefactor {n : ℕ} {r : Fin (n + 2) → ℝ} {t : Fin (n + 
     (sub_nonneg.mpr ((div_le_one (hb.trans_le hE)).2 hE))
     (sub_lt_self _ (div_pos hb (hb.trans_le hE))) (Nat.succ_ne_zero n))
 
+/-- At high energy the harmonic rate approaches its prefactor. -/
 theorem harmonic_high_energy_limit {n : ℕ} (r : Fin (n + 2) → ℝ) (t : Fin (n + 1) → ℝ)
     (h : ℝ) {barrier : ℝ} (hb : 0 < barrier) :
     Tendsto (harmonicRate n r t h barrier) atTop (𝓝 (harmonicPrefactor r t h)) := by
@@ -174,6 +183,7 @@ def weight (rho : ℝ → ℝ) (beta E : ℝ) := rho E * exp (-beta * E)
 /-- Canonical partition integral over positive energies. -/
 def partition (rho : ℝ → ℝ) (beta : ℝ) := ∫ E in Ioi 0, weight rho beta E
 
+/-- The Boltzmann partition integral is positive for an integrable positive density. -/
 theorem partition_pos {rho : ℝ → ℝ} {beta : ℝ} (hp : ∀ E > 0, 0 < rho E)
     (hi : IntegrableOn (weight rho beta) (Ioi 0)) : 0 < partition rho beta := by
   have hw (E : ℝ) (hE : E ∈ Ioi 0) : 0 < weight rho beta E := mul_pos (hp E hE) (exp_pos _)
@@ -337,6 +347,7 @@ theorem collisionRate_eq_lindemann {k omega : ℝ} (hk : 0 < k) (hw : 0 < omega)
   rw [LindemannFalloff.effectiveRate_eq]
   simp [collisionRate, mul_comm k omega]
 
+/-- At high collider density the effective rate approaches the intrinsic decay rate. -/
 theorem collisionRate_limit {k omega : ℝ} (hk : 0 < k) (hw : 0 < omega) :
     Tendsto (collisionRate k omega) atTop (𝓝 k) := by
   simpa only [funext (collisionRate_eq_lindemann hk hw)] using
@@ -391,6 +402,7 @@ private theorem collision_domination {omega M : ℝ} (hw : 0 < omega) (hM : 0 < 
   have hb := weighted_bounds p hw hM hE
   simpa only [Real.norm_of_nonneg hb.1] using hb.2
 
+/-- Collisional falloff bounds the unimolecular rate by its thermal limit. -/
 theorem unimolecular_le_thermal {omega M : ℝ} (hw : 0 < omega) (hM : 0 < M) :
     unimolecularRate p omega M ≤ thermalRate p := by
   apply div_le_div_of_nonneg_right _ (partition_pos p.rho_pos p.rho_integrable).le
@@ -412,6 +424,7 @@ theorem unimolecular_high_pressure_limit {omega : ℝ} (hw : 0 < omega) :
   · exact (ae_restrict_mem measurableSet_Ioi).mono fun E hE =>
       (collisionRate_limit (rate_pos p hE) hw).mul_const _
 
+/-- Unit parameters with constant state density realize the model. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   have hInt : IntegrableOn (weight (fun _ => 1) ((1 : ℝ) * 1)⁻¹) (Ioi 0) := by
     change IntegrableOn (fun E : ℝ => 1 * exp (-((1 * 1 : ℝ)⁻¹) * E)) (Ioi 0)
@@ -425,10 +438,6 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
            ts_integrable := hInt, rho_integrable := hInt }⟩
 
 end
-end Chemlib.Kinetics.RRKMRate
-
-namespace Chemlib.Kinetics.RRKMRate
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Exposure at fixed molecular energy. -/
@@ -460,8 +469,6 @@ noncomputable section
 
 namespace Chemlib.Kinetics.RRKMRate
 
-open Chemlib.Foundations
-
 /-- Fixed energy channel in a collider bath. -/
 structure CollisionBath where
   /-- Microcanonical decay frequency. -/
@@ -473,14 +480,6 @@ structure CollisionBath where
   reactive : 0 < k
   collisions : 0 < ω
   nonneg : 0 ≤ density
-
-/-- At fixed collider density the falloff flux is linear in reactant density. -/
-instance bathLoss : LinearTransportLaw CollisionBath where
-  L b := collisionRate b.k b.ω b.density
-  J b x := collisionRate b.k b.ω b.density * x
-  nonneg b := div_nonneg (mul_nonneg (mul_pos b.reactive b.collisions).le b.nonneg)
-    (add_nonneg (mul_nonneg b.collisions.le b.nonneg) b.reactive.le)
-  linear _ _ := rfl
 
 /-- The transient error of the collision approximation is set by the excited residual. -/
 theorem collision_error (b : CollisionBath) (a e : ℝ → ℝ) (t : ℝ) :

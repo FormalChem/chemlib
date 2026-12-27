@@ -3,7 +3,6 @@ public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Foundations.ChemicalSystemClass
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
 public import Mathlib.Analysis.ODE.ExistUnique
@@ -744,16 +743,6 @@ noncomputable def preyRatio (q : Rates)
   unfold preyRatio
   rw [toUnits_cast, toUnits_div]
 
-open Chemlib.Foundations ChemicalMixture
-
-/-- Normalizing prey by a present component increases the ratio to total concentration. -/
-theorem preyRatio_le_component {M S : Type*} [Fintype S] [ChemicalMixture M S]
-    (m : M) (j : S) (hj : 0 < moleFraction m j) (q : Rates)
-    (c : Quantity Concentration) (hc : 0 < c.value) :
-    (preyRatio q c).value ≤ (preyRatio q ⟨moleFraction m j * c.value⟩).value :=
-  div_le_div_of_nonneg_left (equilibrium_mem q).1.le (mul_pos hj hc)
-    (mul_le_of_le_one_left hc.le (moleFraction_le_one m j))
-
 end Chemlib.Dynamics.LotkaVolterra
 
 noncomputable section
@@ -767,8 +756,8 @@ structure LotkaVolterraNetwork where
 
 instance LotkaVolterraNetwork.system :
     ReactionNetworkSystem LotkaVolterraNetwork (Fin 2) where
-  complexCount _ := 6
-  reactionCount _ := 4
+  ComplexLabel _ := Fin 6
+  ReactionLabel _ := Fin 4
   toNetwork _ :=
     { complexVec := ![![1, 0], ![2, 0], ![1, 1], ![0, 1], ![1, 2], ![0, 0]]
       source := ![0, 2, 2, 3]
@@ -788,7 +777,7 @@ theorem LotkaVolterraNetwork.flux (n : LotkaVolterraNetwork) (x : Fin 2 → ℝ)
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
       LotkaVolterra.field] <;> ring
 

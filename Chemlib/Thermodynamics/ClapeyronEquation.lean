@@ -7,13 +7,9 @@ module
 public import Chemlib.Thermodynamics.Thermochemistry
 public import Chemlib.Thermodynamics.VanTHoffEquation
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.EquationOfStateClass
-public import Chemlib.Thermodynamics.ChemicalEquilibrium
 public import Chemlib.Thermodynamics.PhaseCoexistence
 /-!
 # Clapeyron and Clausius–Clapeyron equations for phase coexistence
@@ -393,27 +389,8 @@ end
 
 open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
 
-/-- Ideal vapour used in the negligible-liquid-volume approximation. -/
-structure IdealVaporFluid extends GasConstant
-
-/-- Unit scales give an admissible carrier. -/
-theorem IdealVaporFluid.nonempty : Nonempty IdealVaporFluid :=
-  ⟨⟨⟨1, one_pos⟩⟩⟩
-
-noncomputable instance : EquationOfState IdealVaporFluid where
-  minVolume _ := 0
-  minVolume_nonneg _ := le_rfl
-  gasConstant m := m.R
-  gasConstant_pos m := m.R_pos
-  pressure m T V := m.R * T / V
-
-/-- The ideal pressure law has unit compressibility factor. -/
-theorem IdealVaporFluid.factor (m : IdealVaporFluid) {T V : ℝ}
-    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 :=
-  (compressibilityFactor_eq_one_iff m hT hV).mpr (div_mul_cancel₀ _ hV.ne')
-
 /-- The ideal vapour law supplies the Boyle condition for the logarithmic slope. -/
-theorem IdealVaporFluid.logSlope (m : IdealVaporFluid) (t : PositiveTemperature)
+theorem idealGas_logSlope (m : IdealGasEOS) (t : PositiveTemperature)
     {ph : Phases} {p : ℝ → ℝ} (h : CoexistenceAt ph p t.T) (hp : 0 < p t.T)
     (hv : 0 < molarVolume ph.second (t.T, p t.T))
     (he : m.R * t.T / molarVolume ph.second (t.T, p t.T) = p t.T)
@@ -493,13 +470,13 @@ variable {G₁ G₂ S₁ S₂ V₁ V₂ μ₁ μ₂ : Chemlib.Meta.MaxwellTactic
 
 /-- The pressure response of the entropy jump is minus the thermal volume response jump. -/
 theorem entropy_jump_response (a : Gibbs G₁ S₁ V₁ μ₁) (b : Gibbs G₂ S₂ V₂ μ₂)
-    (ha : MixedPartials G₁ t p n) (hb : MixedPartials G₂ t p n) :
+    (ha : SliceC2 G₁ t p n) (hb : SliceC2 G₂ t p n) :
     dY S₂ t p n - dY S₁ t p n = dX V₁ t p n - dX V₂ t p n := by chemlib_maxwell
 
 /-- Tangency of the two chemical potentials forces the partial molar Clapeyron relation. -/
 theorem partial_molar_clapeyron (a : Gibbs G₁ S₁ V₁ μ₁) (b : Gibbs G₂ S₂ V₂ μ₂)
-    (ha : MixedPartials (xAmount G₁) t n p) (hb : MixedPartials (xAmount G₂) t n p)
-    (ka : MixedPartials (yAmount G₁) p n t) (kb : MixedPartials (yAmount G₂) p n t)
+    (ha : SliceC2 (xAmount G₁) t n p) (hb : SliceC2 (xAmount G₂) t n p)
+    (ka : SliceC2 (yAmount G₁) p n t) (kb : SliceC2 (yAmount G₂) p n t)
     (r : ℝ) (eq : dX μ₂ t p n + r * dY μ₂ t p n = dX μ₁ t p n + r * dY μ₁ t p n) :
     r * (dN V₂ t p n - dN V₁ t p n) = dN S₂ t p n - dN S₁ t p n := by
   have h : dX μ₂ t p n + r * dY μ₂ t p n - (dX μ₁ t p n + r * dY μ₁ t p n) =

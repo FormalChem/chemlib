@@ -9,18 +9,8 @@ public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Kinetics.DetailedBalance
 public import Chemlib.Kinetics.MassAction
 public import Chemlib.Thermodynamics.OpenThermodynamics
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
-public import Chemlib.Foundations.StoichiometricSystemInterface
-public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # The Haldane relation for reversible enzyme kinetics

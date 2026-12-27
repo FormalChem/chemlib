@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -512,18 +511,5 @@ noncomputable def linearStep {ι : Type*} [Fintype ι] (B : Matrix ι ι ℝ) (z
       toUnits u (⟨(B.mulVec z) i⟩ : Quantity ReactionRate) * toUnits u dt := by
   unfold linearStep
   chemlib_units
-
-end Chemlib.Dynamics.LinearSystems
-
-namespace Chemlib.Dynamics.LinearSystems
-
-open DynamicalFlowSystem
-
-/-- Energy bounds survive a linear observation dominated by the Lyapunov energy. -/
-theorem linear_observation_bound {M E : Type*} [AddCommGroup E] [Module ℝ E]
-    [DynamicalFlowSystem M E] (m : M) (l : E →ₗ[ℝ] ℝ)
-    (hl : ∀ y ∈ invariantSet m, l y ≤ energy m y) {x : E} (hx : x ∈ invariantSet m)
-    {t : ℝ} (ht : 0 ≤ t) : l (flow m t x) ≤ energy m x :=
-  (hl _ (forward_invariant m t ht x hx)).trans (energy_le_initial m hx ht)
 
 end Chemlib.Dynamics.LinearSystems

@@ -5,21 +5,13 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Topology.Order.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Logistic growth: closed form, equilibria and stability
@@ -72,6 +64,7 @@ noncomputable def logistic (K r x0 t : ℝ) : ℝ :=
 noncomputable def logisticDenominator (K x0 t : ℝ) : ℝ :=
   K + x0 * (Real.exp t - 1)
 
+/-- The logistic denominator stays positive for nonnegative initial populations. -/
 theorem logisticDenominator_pos {K r x0 t : ℝ} (hK : 0 < K) (hr : 0 < r) (hx0 : 0 ≤ x0)
     (ht : 0 ≤ t) : 0 < logisticDenominator K x0 (r * t) := by
   have hKpos : 0 < K := hK
@@ -89,10 +82,12 @@ theorem logisticDenominator_ge {K r x0 t : ℝ} (hK : 0 < K) (hr : 0 < r) (hx0 :
   have h2 : 0 ≤ x0 * (Real.exp (r * t) - 1) := mul_nonneg hx0 (by linarith)
   linarith [hKpos, h1, h2]
 
+/-- Positive initial data give a positive denominator at every forward time. -/
 theorem logistic_denominator_pos {K r x0 t : ℝ} (hK : 0 < K) (hr : 0 < r) (hx0 : 0 < x0)
     (ht : 0 ≤ t) : 0 < K + x0 * (Real.exp (r * t) - 1) := by
   simpa [logisticDenominator] using logisticDenominator_pos hK hr hx0.le ht
 
+/-- The logistic solution recovers its initial population at time zero. -/
 theorem logistic_zero {K r x0 : ℝ} (hK : K ≠ 0) : logistic K r x0 0 = x0 := by
   unfold logistic
   rw [mul_zero, Real.exp_zero, mul_one, sub_self, mul_zero, add_zero]
@@ -113,12 +108,14 @@ theorem logistic_eq_capacity {K r t : ℝ} (hK : 0 < K) :
   field_simp
   ring
 
+/-- A positive population stays positive in forward time. -/
 theorem logistic_pos {K r x0 t : ℝ} (hK : 0 < K) (hr : 0 < r) (hx0 : 0 < x0)
     (ht : 0 ≤ t) : 0 < logistic K r x0 t := by
   unfold logistic
   have hden := logistic_denominator_pos hK hr hx0 ht
   exact div_pos (mul_pos (mul_pos hK hx0) (Real.exp_pos _)) hden
 
+/-- A population initially below capacity stays below it. -/
 theorem logistic_lt_capacity {K r x0 t : ℝ} (hK : 0 < K) (hx0 : 0 < x0) (h : x0 < K) :
     logistic K r x0 t < K := by
   unfold logistic
@@ -129,6 +126,7 @@ theorem logistic_lt_capacity {K r x0 t : ℝ} (hK : 0 < K) (hx0 : 0 < x0) (h : x
   rw [div_lt_iff₀ hden]
   nlinarith
 
+/-- A population initially above capacity stays above it in forward time. -/
 theorem logistic_gt_capacity {K r x0 t : ℝ} (hK : 0 < K) (hr : 0 < r) (h : K < x0)
     (ht : 0 ≤ t) : K < logistic K r x0 t := by
   unfold logistic
@@ -179,6 +177,7 @@ theorem logistic_hasDerivAt {K r x0 t : ℝ} (hK : 0 < K) (hx0 : 0 ≤ x0) (hr :
     rfl
   · exact hval.symm
 
+/-- The population grows strictly between zero and carrying capacity. -/
 theorem rhs_pos_of_between {r K x : ℝ} (hr : 0 < r) (hK : 0 < K) (hx : 0 < x) (h : x < K) :
     0 < rhs r K x := by
   unfold rhs
@@ -187,6 +186,7 @@ theorem rhs_pos_of_between {r K x : ℝ} (hr : 0 < r) (hK : 0 < K) (hx : 0 < x) 
     exact h
   exact mul_pos (mul_pos hr hx) h1
 
+/-- The growth rate is negative above capacity. -/
 theorem rhs_neg_above {r K x : ℝ} (hr : 0 < r) (hK : 0 < K) (h : K < x) :
     rhs r K x < 0 := by
   unfold rhs
@@ -219,6 +219,7 @@ theorem logistic_strictAnti {K r x0 : ℝ} (hK : 0 < K) (hr : 0 < r) (h : K < x0
     rw [(logistic_hasDerivAt hK (le_of_lt (hK.trans h)) hr (le_of_lt hs)).deriv]
     exact rhs_neg_above hr hK (logistic_gt_capacity hK hr h (le_of_lt hs))
 
+/-- The closed form tends to carrying capacity for positive growth and nonzero data. -/
 theorem logistic_tendsto {K r x0 : ℝ} (hr : 0 < r) (hK : K ≠ 0) (hx0 : x0 ≠ 0) :
     Tendsto (logistic K r x0) atTop (nhds K) := by
   have hexp : Tendsto (fun t : ℝ => Real.exp (-(r * t))) atTop (nhds 0) := by
@@ -273,15 +274,18 @@ theorem zero_equilibrium_unstable {K r : ℝ} (hK : 0 < K) (hr : 0 < r) :
   rw [sub_zero, abs_of_pos (logistic_pos hK hr hx ht)]
   exact le_of_lt he
 
+/-- Zero population is a logistic equilibrium. -/
 theorem equilibrium_zero (r K : ℝ) : rhs r K 0 = 0 := by
   unfold rhs
   ring
 
+/-- Carrying capacity is a logistic equilibrium. -/
 theorem equilibrium_capacity (r K : ℝ) (hK : K ≠ 0) : rhs r K K = 0 := by
   unfold rhs
   field_simp
   ring
 
+/-- With nonzero rate and capacity the only equilibria are zero and capacity. -/
 theorem rhs_zero_iff {r K x : ℝ} (hr : r ≠ 0) (hK : K ≠ 0) :
     rhs r K x = 0 ↔ x = 0 ∨ x = K := by
   unfold rhs
@@ -451,34 +455,3 @@ noncomputable def growthStep (r K x : ℝ)
   chemlib_units
 
 end Chemlib.Dynamics.LogisticGrowth
-
-noncomputable section
-
-namespace Chemlib.Dynamics.LogisticGrowth
-
-open Chemlib.Foundations
-
-/-- A fixed population with growth proportional to unused capacity. -/
-structure Population where
-  /-- Intrinsic growth rate. -/
-  r : ℝ
-  /-- Current population. -/
-  x : ℝ
-  growth : 0 ≤ r
-  nonneg : 0 ≤ x
-
-/-- At fixed population the normalized capacity deficit drives the growth flux. -/
-instance capacityResponse : LinearTransportLaw Population where
-  L m := m.r * m.x
-  J m s := m.r * m.x * s
-  nonneg m := mul_nonneg m.growth m.nonneg
-  linear _ _ := rfl
-
-/-- Logistic growth points in the direction of the capacity deficit. -/
-theorem deficit_growth_nonneg (m : Population) (K : ℝ) :
-    0 ≤ (1 - m.x / K) * rhs m.r K m.x :=
-  LinearTransportLaw.dissipation_nonneg m _
-
-end Chemlib.Dynamics.LogisticGrowth
-
-end

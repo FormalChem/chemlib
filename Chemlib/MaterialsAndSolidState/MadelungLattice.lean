@@ -5,13 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.PSeries
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Mathlib.Tactic.NormNum.RealSqrt
 public import Chemlib.MaterialsAndSolidState.BornLandeLattice
 
 /-!
@@ -91,13 +87,16 @@ def orient (c : Cluster n) (O : Space ≃ₗᵢ[ℝ] Space) : Cluster n where
   attained := by simpa using c.attained
   neutral := c.neutral
 
+/-- Uniform dilation preserves the dimensionless Madelung sum. -/
 theorem madelung_dilate (c : Cluster n) {s : ℝ} (hs : 0 < s) :
     madelung (dilate c s hs) = madelung c := by
   simp [madelung, dilate, norm_smul, Real.norm_eq_abs, abs_of_pos hs, mul_div_mul_left _ _ hs.ne']
 
+/-- A linear isometry preserves the Madelung sum. -/
 theorem madelung_orient (c : Cluster n) (O : Space ≃ₗᵢ[ℝ] Space) :
     madelung (orient c O) = madelung c := by simp [madelung, orient]
 
+/-- Equal coordination data give equal Madelung sums. -/
 theorem madelung_eq_of_coordination (a : Cluster n) (b : Cluster m) (e : Fin n ≃ Fin m)
     (hq : ∀ i, a.charge i = b.charge (e i))
     (hr : ∀ i, ‖a.site i‖ / a.spacing = ‖b.site (e i)‖ / b.spacing) :
@@ -109,6 +108,7 @@ Setting the repulsion coefficient to zero isolates the electrostatic energy. -/
 def coulombEnergy (c : Cluster n) (z e eps : ℝ) : ℝ :=
   ∑ i, potential (coulombCoefficient (-c.charge i) z e eps) 0 1 ‖c.site i‖
 
+/-- Express Coulomb energy in terms of the Madelung sum. -/
 theorem coulombEnergy_eq (c : Cluster n) (z e eps : ℝ) (_heps : 0 < eps) :
     coulombEnergy c z e eps =
       -(madelung c * z ^ 2 * e ^ 2) / (4 * Real.pi * eps * c.spacing) := by
@@ -119,6 +119,7 @@ theorem coulombEnergy_eq (c : Cluster n) (z e eps : ℝ) (_heps : 0 < eps) :
   ring_nf
   field_simp [c.spacing_pos.ne']
 
+/-- Coulomb energy scales inversely with dilation. -/
 theorem coulombEnergy_dilate (c : Cluster n) {s : ℝ} (hs : 0 < s) (z e eps : ℝ)
     (heps : 0 < eps) :
     coulombEnergy (dilate c s hs) z e eps = coulombEnergy c z e eps / s := by
@@ -132,6 +133,7 @@ inverse-power repulsion `B/rⁿ`. -/
 def latticeEnergy (M z e eps B n : ℝ) : ℝ → ℝ :=
   potential (coulombCoefficient M z e eps) B n
 
+/-- The lattice energy combines Coulomb attraction and short-range repulsion. -/
 theorem latticeEnergy_eq (M z e eps B n r : ℝ) (_heps : 0 < eps) (_hr : 0 < r) :
     latticeEnergy M z e eps B n r =
       -(M * z ^ 2 * e ^ 2) / (4 * Real.pi * eps * r) + B / r ^ n := by
@@ -194,6 +196,7 @@ private theorem chainTerm_neg_ofNat (k : ℕ) (hk : k ≠ 0) :
     · rw [h.neg_one_pow]; norm_num
   simp [chainTerm, zpow_neg, hinv, hk]
 
+/-- Rewrite the chain sum as a symmetric interval sum. -/
 theorem chainSum_eq_symmetric_interval (N : ℕ) :
     ∑ j ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), chainTerm j = chainSum N := by
   induction N with
@@ -242,6 +245,7 @@ private theorem harmonic_double_difference :
   rw [Nat.cast_mul, Nat.cast_ofNat, Real.log_mul (by norm_num) (by exact_mod_cast hk)]
   ring
 
+/-- The alternating chain sum tends to twice the natural logarithm of two. -/
 theorem chainSum_tendsto : Tendsto chainSum atTop (𝓝 (2 * Real.log 2)) := by
   obtain ⟨a, ha⟩ : ∃ a, Tendsto (fun N => ∑ k ∈ range N, (-1 : ℝ)^k / (k+1))
       atTop (𝓝 a) := by
@@ -254,11 +258,14 @@ theorem chainSum_tendsto : Tendsto chainSum atTop (𝓝 (2 * Real.log 2)) := by
   rw [tendsto_nhds_unique hEven harmonic_double_difference] at ha
   exact ha.const_mul 2
 
+/-- The chain limit lies between 1.38 and 1.39. -/
 theorem chain_limit_bounds : 1.38 < 2 * Real.log 2 ∧ 2 * Real.log 2 < 1.39 := by
   constructor <;> linarith [Real.log_two_gt_d9, Real.log_two_lt_d9]
 
+/-- The alternating chain limit is positive. -/
 theorem chain_limit_pos : 0 < 2 * Real.log 2 := by linarith [chain_limit_bounds.1]
 
+/-- The chain sum fails to converge absolutely. -/
 theorem chain_absolute_diverges :
     Tendsto (fun N => ∑ k ∈ range N, |2 * ((-1 : ℝ)^k / (k+1))|) atTop atTop := by
   have h := Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop
@@ -271,6 +278,7 @@ within each sign. Both sides of the chain contribute at every selected radius. -
 def unbalancedChain (N : ℕ) : ℝ :=
   2 * ∑ k ∈ range N, (1 / (2*(k : ℝ)+1) - 1 / (4*k+2) - 1 / (4*k+4))
 
+/-- The unbalanced chain sum tends to log 2, half the symmetric limit. -/
 theorem unbalancedChain_tendsto :
     Tendsto unbalancedChain atTop (𝓝 (Real.log 2)) ∧ Real.log 2 ≠ 2 * Real.log 2 := by
   refine ⟨?_, by linarith [chain_limit_pos]⟩
@@ -315,6 +323,7 @@ private theorem axis_diverges (r : Site → ℝ)
     omega
   simp only [Function.comp_apply, ite_eq_right hne, axis]
 
+/-- The absolute NaCl lattice sum diverges. -/
 theorem nacl_absolute_diverges :
     ¬ Summable (fun v : Site => if v = 0 then 0 else 1 / radius v) := by
   apply axis_diverges
@@ -371,12 +380,15 @@ private theorem second_cube_shells (K : ℤ → ℝ) :
     naclCharge, radiusSq]
   ring
 
+/-- The first Evjen cube has zero net charge. -/
 theorem first_cube_neutral : evjenCharge 1 = 0 := by
   norm_num [evjenCharge, first_cube_shells]
 
+/-- The second Evjen cube has zero net charge. -/
 theorem second_cube_neutral : evjenCharge 2 = 0 := by
   norm_num [evjenCharge, second_cube_shells]
 
+/-- Evaluate the first Evjen cube sum. -/
 theorem first_cube_value :
     evjenMadelung 1 = 3 - 3 / Real.sqrt 2 + 1 / Real.sqrt 3 := by
   norm_num [evjenMadelung, first_cube_shells, div_eq_mul_inv]
@@ -388,6 +400,7 @@ private theorem inv_sqrt_bounds (r lo hi : ℝ) (hr : 0 < r) (hh : 0 < hi)
   rw [← Real.sqrt_inv]
   exact ⟨Real.lt_sqrt_of_sq_lt hl, (Real.sqrt_lt (inv_nonneg.mpr hr.le) hh.le).mpr hu⟩
 
+/-- Bound the first Evjen cube sum. -/
 theorem first_cube_bounds : 1.45 < evjenMadelung 1 ∧ evjenMadelung 1 < 1.46 := by
   rw [first_cube_value]
   simp only [div_eq_mul_inv, one_mul]
@@ -397,6 +410,7 @@ theorem first_cube_bounds : 1.45 < evjenMadelung 1 ∧ evjenMadelung 1 < 1.46 :=
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   constructor <;> linarith
 
+/-- The second Evjen cube sum lies between 1.74 and 1.76. -/
 theorem second_cube_bounds : 1.74 < evjenMadelung 2 ∧ evjenMadelung 2 < 1.76 := by
   norm_num [evjenMadelung, second_cube_shells]
   have h2 := inv_sqrt_bounds 2 0.70710 0.70711
@@ -416,6 +430,7 @@ theorem second_cube_bounds : 1.74 < evjenMadelung 2 ∧ evjenMadelung 2 < 1.76 :
 /-- Nearest neighbors of the origin in the cubic lattice. -/
 def firstShell : Finset Site := (cube 1).filter (fun v => radiusSq v = 1)
 
+/-- Characterize the sites in the first shell. -/
 theorem mem_firstShell (v : Site) : v ∈ firstShell ↔ radiusSq v = 1 := by
   refine ⟨fun h => (Finset.mem_filter.mp h).2, fun h => Finset.mem_filter.mpr ⟨?_, h⟩⟩
   rcases v with ⟨x, y, z⟩
@@ -427,9 +442,11 @@ theorem mem_firstShell (v : Site) : v ∈ firstShell ↔ radiusSq v = 1 := by
     bound y (by nlinarith [sq_nonneg x, sq_nonneg z]),
     bound z (by nlinarith [sq_nonneg x, sq_nonneg y])⟩
 
+/-- The six neighbors in the first shell have total charge minus six. -/
 theorem firstShell_charge : ∑ v ∈ firstShell, naclCharge v = -6 := by
   norm_num [firstShell, Finset.sum_filter, cube, side_one, Finset.sum_product, naclCharge, radiusSq]
 
+/-- The first shell has nonzero net charge. -/
 theorem firstShell_non_neutral : ∑ v ∈ firstShell, naclCharge v ≠ 0 := by
   rw [firstShell_charge]
   norm_num
@@ -448,6 +465,7 @@ def clusterBinding {j : ℕ} (c : Cluster j)
   Quantity.cast (by dim_eq)
     ((⟨(madelung c)⟩ : Quantity Dimensionless) * pair)
 
+/-- Evaluate the cluster binding energy in SI units. -/
 @[chemlib_simp] theorem clusterBinding_value
     {j : ℕ} (c : Cluster j)
     (pair : Quantity Energy) :
@@ -456,6 +474,7 @@ def clusterBinding {j : ℕ} (c : Cluster j)
   unfold clusterBinding
   chemlib_units
 
+/-- Cluster binding energy transforms coherently under a change of units. -/
 @[chemlib_simp] theorem clusterBinding_toUnits
     (u : UnitScale) {j : ℕ} (c : Cluster j)
     (pair : Quantity Energy) :
@@ -467,20 +486,5 @@ def clusterBinding {j : ℕ} (c : Cluster j)
   rw [clusterBinding_value, Quantity.smul_value]
 
 end
-
-end Chemlib.MaterialsAndSolidState.MadelungLattice
-
-namespace Chemlib.MaterialsAndSolidState.MadelungLattice
-
-open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
-
-variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
-
-/-- Molar enthalpy when the ionic lattice potential supplies the molar internal energy. -/
-theorem lattice_enthalpy {M z e eps B n r : ℝ} (he : 0 < eps) (hr : 0 < r)
-    (hu : molarInternalEnergy p = latticeEnergy M z e eps B n r) :
-    molarEnthalpy p = -(M * z ^ 2 * e ^ 2) / (4 * Real.pi * eps * r) +
-      B / r ^ n + (pressure p).P * molarVolume p := by
-  rw [enthalpy_eq, hu, latticeEnergy_eq _ _ _ _ _ _ _ he hr]
 
 end Chemlib.MaterialsAndSolidState.MadelungLattice

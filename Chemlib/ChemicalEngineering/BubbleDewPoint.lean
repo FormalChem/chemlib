@@ -6,12 +6,9 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.ChemicalPotential
 /-! # Bubble and dew points of ideal mixtures
 At a given temperature each pure liquid fixes its saturation pressure. The
@@ -57,15 +54,24 @@ structure ModelAssumptions (ι : Type*) [Fintype ι] where
   sat : ι → ℝ
   /-- Component partial pressures. -/
   partialP : ι → ℝ
+  /-- Total pressure is positive. -/
   pressure_pos : 0 < P
+  /-- Every saturation pressure is positive. -/
   sat_pos : ∀ i, 0 < sat i
+  /-- Liquid mole fractions are nonnegative. -/
   liquid_nonneg : ∀ i, 0 ≤ x i
+  /-- Vapor mole fractions are nonnegative. -/
   vapor_nonneg : ∀ i, 0 ≤ y i
+  /-- Liquid mole fractions sum to one. -/
   liquid_sum : ∑ i, x i = 1
+  /-- Vapor mole fractions sum to one. -/
   vapor_sum : ∑ i, y i = 1
+  /-- Raoult's law relates partial pressure to liquid composition. -/
   raoult : ∀ i, partialP i = x i * sat i
+  /-- Dalton's law relates partial pressure to vapor composition. -/
   dalton : ∀ i, partialP i = y i * P
 
+/-- A binary mixture realizes the bubble and dew assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
   refine ⟨⟨3, fun _ => 1/2, fun i => if i then 2/3 else 1/3,
     fun i => if i then 4 else 2, fun i => if i then 2 else 1,
@@ -74,34 +80,51 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
 
 variable {ι : Type*} [Fintype ι] (m : ModelAssumptions ι)
 
+/-- Raoult and Dalton pressures agree for each component. -/
 theorem component_balance (i : ι) : m.x i * m.sat i = m.y i * m.P :=
   (m.raoult i).symm.trans (m.dalton i)
 
+/-- Total pressure is the liquid-weighted sum of saturation pressures. -/
 theorem bubble_equation : ∑ i, m.x i * m.sat i = m.P := by
   simp only [component_balance m, ← Finset.sum_mul, m.vapor_sum, one_mul]
 
+/-- Dividing partial pressure by saturation pressure recovers the liquid fraction. -/
 theorem liquid_fraction (i : ι) : m.y i * m.P / m.sat i = m.x i := by
   rw [← component_balance m, mul_div_cancel_right₀ _ (m.sat_pos i).ne']
 
+/-- The partial pressure ratios in the dew equation sum to one. -/
 theorem dew_equation : ∑ i, m.y i * m.P / m.sat i = 1 := by
   simpa only [liquid_fraction m] using m.liquid_sum
 
 /-- Pure and mixed phase equilibria with Dalton's pressure balance for an ideal vapor. -/
 structure IsIdealVLEFromChemicalPotential {ι : Type*} [Fintype ι]
     (R T P : ℝ) (ref gas liq sat partialP x y : ι → ℝ) : Prop where
+  /-- The gas constant is positive. -/
   R_pos : 0 < R
+  /-- The absolute temperature is positive. -/
   T_pos : 0 < T
+  /-- Total pressure is positive. -/
   pressure_pos : 0 < P
+  /-- Every standard pressure is positive. -/
   ref_pos : ∀ i, 0 < ref i
+  /-- Every saturation pressure is positive. -/
   sat_pos : ∀ i, 0 < sat i
+  /-- Liquid mole fractions are nonnegative. -/
   liquid_nonneg : ∀ i, 0 ≤ x i
+  /-- Liquid mole fractions sum to one. -/
   liquid_sum : ∑ i, x i = 1
+  /-- No component contributes negative partial pressure. -/
   partialP_nonneg : ∀ i, 0 ≤ partialP i
+  /-- Partial pressures sum to total pressure. -/
   partialP_sum : ∑ i, partialP i = P
+  /-- Each vapor fraction is its share of the total pressure. -/
   vapor_def : ∀ i, y i = partialP i / P
+  /-- Each pure component equilibrates at its saturation pressure. -/
   pure_equilibrium : ∀ i, ChemicalPotential.PhaseEquilibrium R T (gas i) (liq i) (sat i / ref i) 1
+  /-- Present components equilibrate at positive partial pressure. -/
   mixture_equilibrium : ∀ i, 0 < x i → 0 < partialP i ∧
     ChemicalPotential.PhaseEquilibrium R T (gas i) (liq i) (partialP i / ref i) (x i)
+  /-- An absent liquid component contributes no partial pressure. -/
   zero_component_partialP : ∀ i, x i = 0 → partialP i = 0
 
 section PhaseEquilibrium
@@ -158,10 +181,12 @@ theorem isIdealVLEFromChemicalPotential_witness :
     first | (intro i; cases i <;> norm_num [sat, p, ChemicalPotential.PhaseEquilibrium,
       ChemicalPotential.chemicalPotential]) | norm_num [Fintype.sum_bool, p]
 
+/-- The vapor-to-liquid fraction ratio equals saturation pressure over total pressure. -/
 theorem distribution_ratio (i : ι) (hx : 0 < m.x i) : m.y i / m.x i = m.sat i / m.P := by
   apply (div_eq_div_iff hx.ne' m.pressure_pos.ne').2
   simpa only [mul_comm (m.sat i)] using (component_balance m i).symm
 
+/-- Relative volatility is the ratio of the two saturation pressures. -/
 theorem relative_volatility (i j : ι) (hi : 0 < m.x i) (hj : 0 < m.x j) :
     (m.y i / m.x i) / (m.y j / m.x j) = m.sat i / m.sat j := by
   rw [distribution_ratio m i hi, distribution_ratio m j hj]
@@ -170,6 +195,7 @@ theorem relative_volatility (i j : ι) (hi : 0 < m.x i) (hj : 0 < m.x j) :
 /-- Binary bubble pressure at light-component liquid fraction x. -/
 def bubblePressure (a b x : ℝ) : ℝ := x*a + (1-x)*b
 
+/-- A binary mixture obeys the affine bubble-pressure formula. -/
 theorem binary_bubble_pressure (n : ModelAssumptions Bool) :
     n.P = bubblePressure (n.sat true) (n.sat false) (n.x true) := by
   have h := n.liquid_sum
@@ -177,12 +203,14 @@ theorem binary_bubble_pressure (n : ModelAssumptions Bool) :
   rw [← bubble_equation n, Fintype.sum_bool, bubblePressure]
   rw [show 1 - n.x true = n.x false by linarith]
 
+/-- Bubble pressure rises with the fraction of the more volatile component. -/
 theorem bubble_pressure_strictMono {a b : ℝ} (h : b < a) :
     StrictMono (bubblePressure a b) := by
   intro x z hx
   unfold bubblePressure
   nlinarith [mul_pos (sub_pos.mpr hx) (sub_pos.mpr h)]
 
+/-- The vapor is enriched in the more volatile component of a binary mixture. -/
 theorem light_enrichment (n : ModelAssumptions Bool) (h : n.sat false < n.sat true)
     (hx : 0 < n.x true) (hz : n.x true < 1) : n.x true < n.y true := by
   have hp := bubble_pressure_strictMono h hz
@@ -195,6 +223,7 @@ theorem light_enrichment (n : ModelAssumptions Bool) (h : n.sat false < n.sat tr
 
 variable {A B t : ℝ → ℝ} {P x : ℝ}
 
+/-- Increasing both saturation pressures raises bubble pressure at fixed composition. -/
 theorem bubble_pressure_temperature_strictMono (ha : StrictMono A) (hb : StrictMono B)
     (hx : x ∈ Set.Icc 0 1) : StrictMono (fun u => bubblePressure (A u) (B u) x) := by
   intro u v huv
@@ -204,11 +233,13 @@ theorem bubble_pressure_temperature_strictMono (ha : StrictMono A) (hb : StrictM
   · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left (ha huv) h)
       (mul_le_mul_of_nonneg_left (hb huv).le (sub_nonneg.mpr hx.2))
 
+/-- Strictly increasing saturation pressures give a unique bubble temperature. -/
 theorem bubble_temperature_unique (ha : StrictMono A) (hb : StrictMono B)
     (hx : x ∈ Set.Icc 0 1) {u v : ℝ} (hu : bubblePressure (A u) (B u) x = P)
     (hv : bubblePressure (A v) (B v) x = P) : u = v :=
   (bubble_pressure_temperature_strictMono ha hb hx).injective (hu.trans hv.symm)
 
+/-- Increasing the light fraction lowers bubble temperature at fixed pressure. -/
 theorem bubble_temperature_strictAntiOn (ha : StrictMono A) (hb : StrictMono B)
     (hab : ∀ u, B u < A u)
     (root : ∀ z ∈ Set.Icc (0 : ℝ) 1, bubblePressure (A (t z)) (B (t z)) z = P) :
@@ -222,6 +253,7 @@ theorem bubble_temperature_strictAntiOn (ha : StrictMono A) (hb : StrictMono B)
   rw [root w hw] at ht
   exact (not_lt_of_ge ht) hc
 
+/-- Increasing the heavy fraction raises bubble temperature at fixed pressure. -/
 theorem bubble_temperature_heavy_strictMonoOn (ha : StrictMono A) (hb : StrictMono B)
     (hab : ∀ u, B u < A u)
     (root : ∀ z ∈ Set.Icc (0 : ℝ) 1, bubblePressure (A (t z)) (B (t z)) z = P) :
@@ -246,6 +278,7 @@ theorem dew_pressure_le_bubble_pressure {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
   unfold bubblePressure
   nlinarith only [dew, mul_nonneg (mul_nonneg hx.1 (sub_nonneg.mpr hx.2)) (sq_nonneg (a-b))]
 
+/-- At equal composition and pressure the bubble temperature is at most the dew temperature. -/
 theorem bubble_temperature_le_dew_temperature {u v : ℝ} (ha : StrictMono A) (hb : StrictMono B)
     (hAv : 0 < A v) (hBv : 0 < B v) (hx : x ∈ Set.Icc 0 1)
     (bubble : bubblePressure (A u) (B u) x = P)
@@ -321,23 +354,6 @@ theorem bubblePressure_in_units (u : UnitScale) (a b : Quantity Pressure) (x : �
   rw [toUnits_add, toUnits_smul, toUnits_smul]
   rfl
 
-open Chemlib.Foundations
-
-/-- Raoult response of a selected component at fixed temperature. -/
-noncomputable instance {ι : Type*} [Fintype ι] :
-    LinearTransportLaw (ModelAssumptions ι × ι) where
-  L s := s.1.sat s.2
-  J s x := s.1.sat s.2 * x
-  nonneg s := (s.1.sat_pos s.2).le
-  linear _ _ := rfl
-
-
-/-- The liquid composition recovers the vapor partial pressure. -/
-theorem partialPressure_response {ι : Type*} [Fintype ι] (s : ModelAssumptions ι) (i : ι) :
-    LinearTransportLaw.J (s, i) (s.x i) = s.y i * s.P := by
-  change s.sat i * s.x i = _
-  rw [mul_comm, component_balance]
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Standard atmosphere expressed in bar. -/
@@ -379,6 +395,7 @@ variable {S : Type*} [Fintype S]
 structure RaoultVLEMixture (S : Type*) [Fintype S] extends IdealMixtureState S where
   /-- Component saturation pressures and equilibrium compositions. -/
   vle : BubbleDewPoint.ModelAssumptions S
+  /-- The liquid composition agrees with the normalized species amounts. -/
   composition : ∀ i, vle.x i = amount i / ∑ j, amount j
 
 /-- Ideal liquid activities. -/

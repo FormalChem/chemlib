@@ -5,7 +5,7 @@ public import Chemlib.Kinetics.DirectedKernelBridge
 
 public import Chemlib.Kinetics.DeficiencyZeroKernel
 public import Chemlib.Kinetics.DeficiencyZeroExistence
-public import Chemlib.Kinetics.KineticsNetworkInstances
+public import Chemlib.Kinetics.LindemannFalloff
 public import Chemlib.Kinetics.ActivationVolume
 public import Chemlib.Kinetics.AutocatalysisQuantity
 public import Chemlib.Kinetics.ChemicalMasterLargeDeviations
@@ -13,7 +13,7 @@ public import Chemlib.Kinetics.DiffusionControlled
 public import Chemlib.Kinetics.LindemannTransientBounds
 public import Chemlib.Kinetics.OpenStoichiometryBridge
 public import Chemlib.Kinetics.RRKMRate
-public import Chemlib.Kinetics.ReactionNetworkInstances
+public import Chemlib.Kinetics.DeficiencyZeroTheorem
 public import Chemlib.Dynamics.BendixsonDulac
 public import Chemlib.Dynamics.LaSalle
 public import Chemlib.Dynamics.LogisticGrowth
@@ -27,7 +27,6 @@ public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Dynamics.Brusselator
 public import Chemlib.Dynamics.LotkaVolterra
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Reaction fluxes, invariant constraints and diffusion scales -/
 
@@ -51,14 +50,14 @@ theorem zeroCostStep {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkS
 
 /-- At positive complex balance each channel advances despite zero net species change. -/
 theorem balancedTurnover {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
-    (n : N) {x : S → ℝ} (h : IsComplexBalanced n x) (r : Fin (reactionCount n))
+    (n : N) {x : S → ℝ} (h : IsComplexBalanced n x) (r : ReactionLabel n)
     (dt : Quantity (base .time)) (ht : 0 < dt.value) :
     0 < (channelStep n x r dt).value ∧ netFlux n x = 0 :=
   ⟨channelStep_pos n h.1 r dt ht, steady_of_complexBalanced n h⟩
 
 /-- A conserved weight annihilates a kinetic flux plus any additional internal extent. -/
 theorem augmentedBalance {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
-    (n : N) (x w : S → ℝ) (v : Fin (reactionCount n) → ℝ)
+    (n : N) (x w : S → ℝ) (v : ReactionLabel n → ℝ)
     (hw : w ∈ Stoichiometry.conservationSubspace
       (Stoichiometry.castReal (Matrix.of (StoichCore.intStoich (toNetwork n))))) :
     dotProduct w (netFlux n x +
@@ -119,7 +118,7 @@ theorem brusselatorEnergy {A B : ℝ} (ha : 0 < A) (hb : B < 1 + A ^ 2) :
 
 open NagumoTangency LogisticGrowth
 
-/-- A locally increasing active constraint cannot admit subcapacity logistic growth. -/
+/-- A locally increasing active constraint excludes subcapacity logistic growth. -/
 theorem growth_not_tangent {ι : Type*} {g : ι → ℝ → ℝ} {r K x : ℝ}
     (hr : 0 < r) (hk : 0 < K) (hx : 0 < x) (hlt : x < K)
     (i : ι) (hi : g i x = 0) (hd : DifferentiableAt ℝ (g i) x)
@@ -210,7 +209,7 @@ variable (n : N) {x₀ : S → ℝ} {x : ℝ → S → ℝ}
 include hx in
 /-- Every forward trajectory from the closed orthant retains nonnegative channel rates. -/
 theorem forwardChannelNonneg (h₀ : ∀ i, 0 ≤ x₀ i) {t : ℝ} (ht : 0 ≤ t)
-    (r : Fin (reactionCount n)) : 0 ≤ massActionFlux n (x t) r := by
+    (r : ReactionLabel n) : 0 ≤ massActionFlux n (x t) r := by
   apply massActionFlux_nonneg n _ r
   exact PositiveInvariance.nonneg (fun j => (rateConst_pos n j).le)
     ((solution_iff n x₀ x).mp hx) (by rw [hx.1.1]; exact h₀) ht
@@ -235,7 +234,7 @@ theorem forwardPositive (h₀ : IsPos x₀) {t : ℝ} (ht : 0 ≤ t) : IsPos (x 
 include hx in
 /-- No channel loses its positive instantaneous extent along a positive trajectory. -/
 theorem forwardChannelStep (h₀ : IsPos x₀) {t : ℝ} (ht : 0 ≤ t)
-    (r : Fin (reactionCount n)) (dt : Quantity (base .time)) (hd : 0 < dt.value) :
+    (r : ReactionLabel n) (dt : Quantity (base .time)) (hd : 0 < dt.value) :
     0 < (channelStep n (x t) r dt).value :=
   channelStep_pos n (forwardPositive n hx h₀ ht) r dt hd
 

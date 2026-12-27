@@ -5,20 +5,13 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Taylor
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Absolute hardness and charge transfer
@@ -71,6 +64,7 @@ private theorem energy_slope (s : Species) (n : ℝ) :
   simp
   ring
 
+/-- The first two energy derivatives recover the linear and quadratic response. -/
 theorem energy_derivatives (s : Species) (n : ℝ) :
     deriv (energy s) n = -chi s + 2 * s.eta * n ∧
       deriv (deriv (energy s)) n = 2 * s.eta := by
@@ -81,11 +75,13 @@ theorem energy_derivatives (s : Species) (n : ℝ) :
   · simp [chi]
   · simp
 
+/-- Mulliken electronegativity is the mean of ionization energy and electron affinity. -/
 theorem mulliken_electronegativity (s : Species) :
     chi s = (ionization s + affinity s) / 2 := by
   unfold chi ionization affinity energy
   ring
 
+/-- Pearson hardness is half the gap between ionization energy and electron affinity. -/
 theorem pearson_hardness (s : Species) :
     s.eta = (ionization s - affinity s) / 2 := by
   unfold ionization affinity energy
@@ -99,11 +95,13 @@ def transferEnergy (a b : Species) (q : ℝ) : ℝ :=
 def optimalTransfer (a b : Species) : ℝ :=
   (chi a - chi b) / (2 * (a.eta + b.eta))
 
+/-- Charge transfer combines a linear driving term and a quadratic hardness cost. -/
 theorem transfer_energy_expansion (a b : Species) (q : ℝ) :
     transferEnergy a b q = (a.eta + b.eta) * q ^ 2 - (chi a - chi b) * q := by
   unfold transferEnergy energy chi
   ring
 
+/-- Completing the square isolates the optimal transfer and its energy gain. -/
 theorem transfer_complete_square (a b : Species) (h : 0 < a.eta + b.eta) (q : ℝ) :
     transferEnergy a b q = (a.eta + b.eta) * (q - optimalTransfer a b) ^ 2 -
       (chi a - chi b) ^ 2 / (4 * (a.eta + b.eta)) := by
@@ -112,6 +110,7 @@ theorem transfer_complete_square (a b : Species) (h : 0 < a.eta + b.eta) (q : �
   field_simp [h.ne']
   ring
 
+/-- Positive total hardness gives a unique energy-minimizing transfer. -/
 theorem unique_optimal_transfer (a b : Species) (h : 0 < a.eta + b.eta) (q : ℝ) :
     (∀ r, transferEnergy a b q ≤ transferEnergy a b r) ↔ q = optimalTransfer a b := by
   constructor
@@ -219,6 +218,7 @@ theorem sanderson_equalization (a b : Species) (h : 0 < a.eta + b.eta) (q : ℝ)
 /-- Signed energy change at the optimal transfer. -/
 def stabilization (a b : Species) : ℝ := transferEnergy a b (optimalTransfer a b)
 
+/-- Optimal transfer lowers energy strictly unless electronegativities agree. -/
 theorem stabilization_energy (a b : Species) (h : 0 < a.eta + b.eta) :
     stabilization a b = -((chi a - chi b) ^ 2) / (4 * (a.eta + b.eta)) ∧
     stabilization a b ≤ 0 ∧ (stabilization a b = 0 ↔ chi a = chi b) := by
@@ -282,6 +282,7 @@ private theorem four_stabilization (a b : Species) (h : 0 < a.eta + b.eta) :
   rw [(stabilization_energy a b h).1, score]
   field_simp [h.ne']
 
+/-- The exchange is favorable exactly when the stabilization gain exceeds the residual. -/
 theorem hsab_exchange_favorable_iff (ha sa hb sb : Species) (residual : ℝ)
     (hah : 0 < ha.eta) (has' : 0 < sa.eta) (hbh : 0 < hb.eta) (hbs : 0 < sb.eta) :
     exchangeFreeEnergy ha sa hb sb residual < 0 ↔
@@ -378,18 +379,5 @@ theorem mulliken_energy (s : Species) (ion aff : Quantity Energy)
     ((1 / 2 : ℝ) • (ion + aff)).value = chi s := by
   rw [Quantity.smul_value, Quantity.add_value, hi, ha, mulliken_electronegativity]
   ring
-
-end Chemlib.OrganicAndInorganic.HSABHardness
-
-namespace Chemlib.OrganicAndInorganic.HSABHardness
-
-open Chemlib.Foundations ChemicalMixture
-
-/-- The mole-fraction average of Mulliken electronegativities is minus molar Gibbs
-energy when the reference potentials are the mixture chemical potentials. -/
-theorem mixture_chi {M S : Type*} [Fintype S] [ChemicalMixture M S]
-    (m : M) (s : S → Species) (h : ∀ i, (s i).mu = chemPot m i) :
-    ∑ i, moleFraction m i * chi (s i) = -molarGibbs m := by
-  simp only [chi, h, mul_neg, Finset.sum_neg_distrib, molarGibbs_eq_sum]
 
 end Chemlib.OrganicAndInorganic.HSABHardness

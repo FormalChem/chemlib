@@ -8,15 +8,11 @@ public import Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics
 public import Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
 public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 /-!
 # Isotopes, stability, and fractionation
 
@@ -131,6 +127,7 @@ theorem betaStableZ_mem_Icc (p : ModelAssumptions) :
     mul_div_cancel₀ _ hA.ne']
   nlinarith [mul_pos hA hc]
 
+/-- At fixed mass number the mass formula is quadratic in proton number. -/
 theorem bwMass_eq_quadratic (hA : 0 < A) (Z : ℝ) :
     bwMass A aC aA mH mn Z =
       (4 * aA / A + aC * A ^ (-(1 / 3 : ℝ))) * Z ^ 2 +
@@ -139,6 +136,7 @@ theorem bwMass_eq_quadratic (hA : 0 < A) (Z : ℝ) :
   field_simp [hA.ne']
   ring
 
+/-- The mass parabola is strictly convex in proton number. -/
 theorem bwMass_strictConvex (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) :
     StrictConvexOn ℝ univ (bwMass A aC aA mH mn) := by
   refine ⟨convex_univ, ?_⟩
@@ -150,6 +148,7 @@ theorem bwMass_strictConvex (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) :
   rw [show t = 1 - s by linarith] at hgap ⊢
   linarith only [hgap]
 
+/-- The excess mass is proportional to squared distance from the stable proton number. -/
 theorem bwMass_sub_betaStableZ (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) (Z : ℝ) :
     bwMass A aC aA mH mn Z - bwMass A aC aA mH mn (betaStableZ A aC aA mH mn) =
       (4 * aA / A + aC * A ^ (-(1 / 3 : ℝ))) * (Z - betaStableZ A aC aA mH mn) ^ 2 := by
@@ -159,11 +158,13 @@ theorem bwMass_sub_betaStableZ (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) (Z : ℝ
   field_simp [hpos.ne']
   ring
 
+/-- The beta-stable proton number minimizes the mass parabola. -/
 theorem bwMass_ge (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) (Z : ℝ) :
     bwMass A aC aA mH mn (betaStableZ A aC aA mH mn) ≤ bwMass A aC aA mH mn Z := by
   rw [← sub_nonneg, bwMass_sub_betaStableZ hA hC ha]
   exact mul_nonneg (curvature_pos hA hC ha).le (sq_nonneg _)
 
+/-- Only the beta-stable proton number attains the minimum mass. -/
 theorem bwMass_eq_iff (hA : 0 < A) (hC : 0 < aC) (ha : 0 < aA) (Z : ℝ) :
     bwMass A aC aA mH mn Z = bwMass A aC aA mH mn (betaStableZ A aC aA mH mn) ↔
       Z = betaStableZ A aC aA mH mn := by
@@ -220,12 +221,14 @@ private theorem power_deriv {p : ℝ} (hf : 0 < f) :
   simpa only [Real.rpow_sub hf, Real.rpow_one, mul_div_assoc] using
     (Real.hasDerivAt_rpow_const (p := p) (Or.inl hf.ne'))
 
+/-- The Rayleigh isotope ratio satisfies the fractionation differential equation. -/
 theorem rayleighR_hasDerivAt (_hR : 0 < R0) (_hα : 0 < α) (hf : 0 < f) :
     HasDerivAt (rayleighR R0 α) ((α - 1) * rayleighR R0 α f / f) f := by
   unfold rayleighR
   convert (power_deriv (p := α - 1) hf).const_mul R0 using 1
   ring
 
+/-- The initial isotope ratio determines a unique Rayleigh trajectory. -/
 theorem rayleighR_unique (_hR : 0 < R0) (_hα : 0 < α) {R : ℝ → ℝ}
     (hODE : ∀ x ∈ Ioc (0 : ℝ) 1, HasDerivAt R ((α - 1) * R x / x) x)
     (h1 : R 1 = R0) : ∀ f ∈ Ioc (0 : ℝ) 1, R f = rayleighR R0 α f := by
@@ -244,18 +247,21 @@ theorem rayleighR_unique (_hR : 0 < R0) (_hα : 0 < α) {R : ℝ → ℝ}
   have he' : R f / f ^ (α - 1) = R0 := by simpa [g, h1] using he
   exact (div_eq_iff (Real.rpow_pos_of_pos hf.1 _).ne').mp he'
 
+/-- Above unit fractionation the isotope ratio increases with the remaining fraction. -/
 theorem rayleighR_strictMono (hR : 0 < R0) (hα : 1 < α) :
     StrictMonoOn (rayleighR R0 α) (Ioc 0 1) := by
   intro x hx y hy hxy
   exact mul_lt_mul_of_pos_left
     (Real.strictMonoOn_rpow_Ici_of_exponent_pos (sub_pos.mpr hα) hx.1.le hy.1.le hxy) hR
 
+/-- Below unit fractionation the isotope ratio decreases with the remaining fraction. -/
 theorem rayleighR_strictAnti (hR : 0 < R0) (_hα : 0 < α) (hlt : α < 1) :
     StrictAntiOn (rayleighR R0 α) (Ioc 0 1) := by
   intro x hx y hy hxy
   exact mul_lt_mul_of_pos_left
     (Real.strictAntiOn_rpow_Ioi_of_exponent_neg (sub_neg.mpr hlt) hx.1 hy.1 hxy) hR
 
+/-- Unit fractionation leaves the isotope ratio unchanged. -/
 theorem rayleighR_const (R0 f : ℝ) : rayleighR R0 1 f = R0 := by simp [rayleighR]
 
 end Rayleigh
@@ -267,6 +273,7 @@ def kieRatio (c ωH ωD T : ℝ) : ℝ :=
 section Vibration
 variable {c ωH ωD T : ℝ}
 
+/-- A higher light-isotope frequency gives a kinetic isotope ratio above one. -/
 theorem kieRatio_gt_one (hc : 0 < c) (hD : 0 < ωD) (hDH : ωD < ωH) (hT : 0 < T) :
     1 < kieRatio c ωH ωD T := by
   apply (one_lt_div (Real.sinh_pos_iff.mpr (div_pos (mul_pos hc hD) hT))).mpr
@@ -303,6 +310,7 @@ private theorem log_mode_deriv {a : ℝ} (ha : 0 < a) (hT : 0 < T) :
   · simp only [Pi.div_apply, id_eq, zero_mul, zero_sub, mul_one, response]
     ring
 
+/-- The kinetic isotope ratio decreases strictly with temperature. -/
 theorem kieRatio_strictAnti_T (hc : 0 < c) (hD : 0 < ωD) (hDH : ωD < ωH) :
     StrictAntiOn (kieRatio c ωH ωD) (Ioi 0) := by
   let L (t : ℝ) := Real.log (Real.sinh (c * ωH / t)) - Real.log (Real.sinh (c * ωD / t))
@@ -350,6 +358,7 @@ theorem tendsto_kieRatio_atZero (hc : 0 < c) (hD : 0 < ωD) (hDH : ωD < ωH) :
   nlinarith [mul_lt_mul_of_pos_right hdc (Real.sinh_pos_iff.mpr hu),
     mul_pos (Real.cosh_pos u) (Real.sinh_pos_iff.mpr hd)]
 
+/-- At high temperature the kinetic isotope ratio approaches the frequency ratio. -/
 theorem tendsto_kieRatio_atTop (hc : 0 < c) (hD : 0 < ωD) (_hDH : ωD < ωH) :
     Tendsto (kieRatio c ωH ωD) atTop (𝓝 (ωH / ωD)) := by
   have small (ω : ℝ) : Tendsto (fun t : ℝ => c * ω / t) atTop (𝓝 0) :=
@@ -364,6 +373,7 @@ theorem tendsto_kieRatio_atTop (hc : 0 < c) (hD : 0 < ωD) (_hDH : ωD < ωH) :
 
 variable {μH μD k : ℝ}
 
+/-- A common force constant relates the frequency ratio to the inverse mass ratio. -/
 theorem kieRatio_forceConstant (hmH : 0 < μH) (hmD : 0 < μD) (_hk : 0 < k)
     (hH : 0 < ωH) (hD : 0 < ωD) (hkH : k = μH * ωH ^ 2) (hkD : k = μD * ωD ^ 2) :
     ωH / ωD = Real.sqrt (μD / μH) := by
@@ -372,6 +382,7 @@ theorem kieRatio_forceConstant (hmH : 0 < μH) (hmD : 0 < μD) (_hk : 0 < k)
   field_simp
   linarith only [hkH, hkD]
 
+/-- At fixed stiffness a lighter reduced mass gives a higher frequency. -/
 theorem freq_order_of_mass_order (hmH : 0 < μH) (hm : μH < μD) (hk : 0 < k)
     (hH : 0 < ωH) (hD : 0 < ωD) (hkH : k = μH * ωH ^ 2) (hkD : k = μD * ωD ^ 2) :
     ωD < ωH := by
@@ -382,11 +393,7 @@ theorem freq_order_of_mass_order (hmH : 0 < μH) (hm : μH < μD) (hk : 0 < k)
 
 end Vibration
 
-end
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
 
 /-- Reduced vibrational temperature entering the isotope effect. -/
 def vibrationalArgument (c : Quantity (base .temperature + base .time))
@@ -416,25 +423,7 @@ def vibrationalArgument (c : Quantity (base .temperature + base .time))
        Real.sinh (vibrationalArgument c h t).value /
          Real.sinh (vibrationalArgument c d t).value := rfl
 
-end
-
 open Chemlib.Foundations
-
-/-- The harmonic restoring force magnitude per unit stretch is the bond stiffness. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
-  L m := m.k
-  J m x := (m.k) * x
-  nonneg m := m.thermal.2.2.le
-  linear _ _ := rfl
-
-/-- Both isotope modes give the same restoring response at a common extension. -/
-theorem isotope_response (m : ModelAssumptions) (x : ℝ) :
-    LinearTransportLaw.J m x = m.μH * m.ωH ^ 2 * x ∧
-    LinearTransportLaw.J m x = m.μD * m.ωD ^ 2 * x := by
-  rw [LinearTransportLaw.linear]
-  exact ⟨congrArg (· * x) m.modes.1, congrArg (· * x) m.modes.2⟩
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Molar energy of a one-electronvolt vibrational quantum in kJ/mol. -/
 theorem mode_energy_molar :
@@ -460,9 +449,11 @@ theorem vibrational_temperature :
 The comparison concerns energy alone and omits recoil of the nuclear centre of mass. -/
 theorem scattered_above_binding (m : ComptonScatteringKinematics.ScatteredBeam)
     (w : DeuteronBoundState.Well) (q : ℝ) :
-    LinearTransportLaw.J w (q ^ 2) ≤ LinearTransportLaw.J m 1 ↔
+    DeuteronBoundState.bindingEnergy w.mass w.hbar q ≤ LinearTransportLaw.J m 1 ↔
       DeuteronBoundState.bindingEnergy w.mass w.hbar q ≤
         m.E / (1 + m.E / m.R * (1 - Real.cos m.θ)) := by
-  rw [DeuteronBoundState.tail_response, ComptonScatteringKinematics.ScatteredBeam.unit_power]
+  rw [ComptonScatteringKinematics.ScatteredBeam.unit_power]
+
+end
 
 end Chemlib.NuclearAndRadiochemistry.IsotopeAndStability

@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.Network
 public import Mathlib.Data.Matrix.Mul
@@ -33,6 +32,13 @@ criterion concerns the counts of an executed sequence.
 -/
 
 @[expose] public section
+
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
 
 namespace Chemlib.Composition.PetriNet
 
@@ -76,6 +82,7 @@ def Reachable (N : Net P T) (m n : Marking P) : Prop := ∃ ts, Fires N m ts n
 
 variable {N : Net P T} {m k n : Marking P} {t : T} {ts us : List T}
 
+/-- A transition is enabled exactly when the marking covers its input multiset. -/
 theorem enabled_iff_input_le : Enabled N m t ↔ N.input.col t ≤ m := by
   constructor
   · rintro ⟨_, rest, rfl, _⟩ p
@@ -86,6 +93,7 @@ theorem enabled_iff_input_le : Enabled N m t ↔ N.input.col t ≤ m := by
     funext p
     exact (Nat.add_sub_of_le (h p)).symm
 
+/-- One firing replaces the input tokens by the output tokens. -/
 theorem fire_state (h : Fire N m t n) :
     signedMarking n = signedMarking m + (incidence N).col t := by
   obtain ⟨rest, rfl, rfl⟩ := h
@@ -93,30 +101,36 @@ theorem fire_state (h : Fire N m t n) :
   simp only [signedMarking, Pi.add_apply, Matrix.col_apply, Nat.cast_add, incidence]
   ring
 
+/-- A transition has a unique result whenever it fires from a given marking. -/
 theorem fire_deterministic (hk : Fire N m t k) (hn : Fire N m t n) : k = n := by
   have h := (fire_state hk).trans (fire_state hn).symm
   funext p
   exact Int.ofNat.inj (congrFun h p)
 
+/-- Extra tokens remain untouched by a firing. -/
 theorem fire_add (h : Fire N m t n) (d : Marking P) : Fire N (m + d) t (n + d) := by
   obtain ⟨rest, rfl, rfl⟩ := h
   exact ⟨rest + d, add_assoc _ _ _, add_assoc _ _ _⟩
 
+/-- Consecutive executions realize the concatenated transition list. -/
 theorem fires_append (h : Fires N m ts k) (g : Fires N k us n) : Fires N m (ts ++ us) n := by
   induction h with
   | nil => exact g
   | cons step _ ih => exact .cons step (ih g)
 
+/-- Reachability is transitive. -/
 theorem reachable_trans (h : Reachable N m k) (g : Reachable N k n) : Reachable N m n := by
   obtain ⟨xs, hx⟩ := h
   obtain ⟨ys, hy⟩ := g
   exact ⟨xs ++ ys, fires_append hx hy⟩
 
+/-- An execution remains possible with the same extra tokens throughout. -/
 theorem fires_add (h : Fires N m ts n) (d : Marking P) : Fires N (m + d) ts (n + d) := by
   induction h with
   | nil => exact .nil _
   | cons step _ ih => exact .cons (fire_add step d) ih
 
+/-- Adding a common marking preserves reachability. -/
 theorem reachable_add (h : Reachable N m n) (d : Marking P) : Reachable N (m + d) (n + d) := by
   obtain ⟨xs, hx⟩ := h
   exact ⟨xs, fires_add hx d⟩
@@ -143,6 +157,7 @@ private theorem firingCount_cons (t : T) (xs : List T) :
     simp [firingCount, add_comm]
   · simp [firingCount, h, Ne.symm h]
 
+/-- The incidence matrix applied to firing counts gives the signed marking change. -/
 theorem fires_stateEquation (h : Fires N m ts n) :
     signedMarking n = signedMarking m + (incidence N).mulVec (firingCount ts) := by
   induction h with
@@ -162,6 +177,7 @@ theorem reachable_mem_stoichCoset (h : Reachable N m n) :
   exact ⟨firingCount xs, by rw [fires_stateEquation hx, add_sub_cancel_left]⟩
 
 omit [DecidableEq T] in
+/-- A place invariant has equal values at the ends of any execution. -/
 theorem pInvariant_conserved {w : P → ℤ} (hw : IsPInvariant N w) (h : Reachable N m n) :
     dotProduct w (signedMarking n) = dotProduct w (signedMarking m) := by
   classical
@@ -169,6 +185,7 @@ theorem pInvariant_conserved {w : P → ℤ} (hw : IsPInvariant N w) (h : Reacha
   rw [fires_stateEquation hx, dotProduct_add, Matrix.dotProduct_mulVec, hw, zero_dotProduct,
     add_zero]
 
+/-- An execution returns to its initial marking exactly when its counts form a T-invariant. -/
 theorem fires_cycle_iff_tInvariant (h : Fires N m ts n) :
     n = m ↔ IsTInvariant N (firingCount ts) := by
   have heq := fires_stateEquation h
@@ -213,6 +230,7 @@ def ofReactionNetwork (R : ReactionNetwork P C T) : Net P T where
   input p t := R.complexVec (R.source t) p
   output p t := R.complexVec (R.target t) p
 
+/-- A reaction is enabled exactly when its source complex is available. -/
 theorem reaction_enabled_iff (R : ReactionNetwork P C T) :
     Enabled (ofReactionNetwork R) m t ↔ R.complexVec (R.source t) ≤ m :=
   enabled_iff_input_le
@@ -223,6 +241,7 @@ theorem reaction_incidence_column (R : ReactionNetwork P C T) (t : T) (p : P) :
   rw [R.complexMap_incidenceColumn]
   simp [ReactionNetwork.rxnVec, incidence, ofReactionNetwork]
 
+/-- Every reachable displacement lies in the reaction network's stoichiometric subspace. -/
 theorem reaction_reachable_mem_stoichSubspace (R : ReactionNetwork P C T)
     (h : Reachable (ofReactionNetwork R) m n) :
     (fun p => (n p : ℝ) - m p) ∈ R.stoichSubspace := by
@@ -287,7 +306,7 @@ open ReactionNetworkSystem
 
 /-- A system reaction contributes its complex incidence column times the extent. -/
 theorem firingAmount_network {M : Type*} [DecidableEq P] [ReactionNetworkSystem M P]
-    (model : M) (p : P) (r : Fin (reactionCount model)) (q : Quantity (base .amount)) :
+    (model : M) (p : P) (r : ReactionLabel model) (q : Quantity (base .amount)) :
     (firingAmount (ofReactionNetwork (toNetwork model)) p r q).value =
       (toNetwork model).complexMap ((toNetwork model).incidenceColumn r) p * q.value := by
   rw [firingAmount_value, reaction_incidence_column]

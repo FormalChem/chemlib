@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Bridges.CrossDomainPhaseInstances
+public import Chemlib.Thermodynamics.FluidPhases
 public import Chemlib.MaterialsAndSolidState.GruneisenExpansion
 public import Chemlib.MaterialsAndSolidState.MadelungLattice
 public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
@@ -17,7 +17,6 @@ public import Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
 public import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Solid phases, environmental transport and radiation -/
 
@@ -110,15 +109,19 @@ theorem shielded_transmission {k μ a R E : ℝ} (hk : 0 < k) (hm : 0 < μ) (ha 
 binding energy. The normalized transfer is independent of the energy unit. -/
 theorem recoil_below_threshold {μ a κ R : ℝ} (hm : 0 < μ) (ha : 0 < a) (hk : 0 < κ)
     {s u px py : ℝ → ℝ}
-    (h : ComptonScatteringKinematics.ModelAssumptions (bindingEnergy μ a κ) R s u px py)
+    (hR : 0 < R) (he : ∀ t, bindingEnergy μ a κ + R = s t + u t)
+    (hx : ∀ t, bindingEnergy μ a κ = s t * Real.cos t + px t)
+    (hy : ∀ t, 0 = s t * Real.sin t + py t)
+    (hs : ∀ t, u t ^ 2 = R ^ 2 + px t ^ 2 + py t ^ 2)
     (t : ℝ) (units : UnitScale) :
     toUnits units (⟨u t - R⟩ : Quantity Energy) /
       toUnits units (⟨bindingEnergy μ a κ⟩ : Quantity Energy) < 1 := by
   rw [← sameDimRatio_in_units, sameDimRatio_value]
   change (u t - R) / bindingEnergy μ a κ < 1
-  rw [recoil_energy_transfer h t]
-  exact (div_lt_one (binding_energy_range hm ha hk).1).mpr
-    (sub_lt_self _ (scattered_energy_pos h t))
+  have hE := (binding_energy_range hm ha hk).1
+  rw [recoil_energy_transfer he t]
+  exact (div_lt_one hE).mpr
+    (sub_lt_self _ (scattered_energy_pos hE hR he hx hy hs t))
 
 /-- A layer of positive thickness strictly reduces a positive incident intensity. -/
 theorem layer_loss (m : Quantity (-base .length)) (x : Quantity (base .length))

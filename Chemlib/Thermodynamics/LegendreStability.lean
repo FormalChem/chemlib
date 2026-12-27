@@ -10,18 +10,13 @@ public import Chemlib.Thermodynamics.LeChatelierBraun
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Thermodynamics.LeverRule
 public import Chemlib.Thermodynamics.GibbsConvexHull
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Mathlib.Analysis.Convex.Approximation
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Legendre transforms and thermodynamic stability
@@ -333,18 +328,18 @@ open Chemlib.Meta.MaxwellTactics
 variable {F S P μ : Potential} {t v n : ℝ}
 
 /-- Jacobian of the thermal and mechanical responses in Helmholtz coordinates. -/
-theorem helmholtz_response_det (c : Helmholtz F S P μ) (h : MixedPartials F t v n) :
+theorem helmholtz_response_det (c : Helmholtz F S P μ) (h : SliceC2 F t v n) :
     jacobian (dX S t v n) (dY S t v n) (dX P t v n) (dY P t v n) =
       dX S t v n * dY P t v n - dX P t v n ^ 2 := by chemlib_maxwell
 
 /-- The composition–volume Hessian minor has a symmetric cross term. -/
-theorem volume_amount_minor (c : Helmholtz F S P μ) (h : MixedPartials (yAmount F) v n t) :
+theorem volume_amount_minor (c : Helmholtz F S P μ) (h : SliceC2 (yAmount F) v n t) :
     jacobian (dY (-P) t v n) (dN (-P) t v n) (dY μ t v n) (dN μ t v n) =
       -(dY P t v n * dN μ t v n) - dY μ t v n ^ 2 := by chemlib_maxwell
 
 /-- Thermal curvature and chemical susceptibility enter the fixed-volume minor. -/
 theorem temperature_amount_minor (c : Helmholtz F S P μ)
-    (h : MixedPartials (xAmount F) t n v) :
+    (h : SliceC2 (xAmount F) t n v) :
     jacobian (dX (-S) t v n) (dN (-S) t v n) (dX μ t v n) (dN μ t v n) =
       -(dX S t v n * dN μ t v n) - dX μ t v n ^ 2 := by chemlib_maxwell
 

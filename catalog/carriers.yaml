@@ -1,0 +1,759 @@
+Chemlib.Foundations.ChemicalMixture:
+  Chemlib.Bridges.DebyeHuckelElectrolyteMixture.instChemicalMixture:
+    carrier: Chemlib.Bridges.DebyeHuckelElectrolyteMixture
+    role: data
+    reason: Model inputs include toIdealMixtureState, z, ε, kT, e
+  Chemlib.Bridges.FloryHugginsPolymerMixture.instChemicalMixtureFinOfNatNat:
+    carrier: Chemlib.Bridges.FloryHugginsPolymerMixture
+    role: data
+    reason: Model inputs include thermal, standard, N, χ, φ
+  Chemlib.Bridges.OsmoticDiluteMixture.instChemicalMixtureFinOfNatNat:
+    carrier: Chemlib.Bridges.OsmoticDiluteMixture
+    role: data
+    reason: Model inputs include toModelAssumptions, standard, c
+  Chemlib.Bridges.instChemicalMixtureAcidBaseBufferMixtureFinOfNatNat:
+    carrier: Chemlib.Bridges.AcidBaseBufferMixture
+    role: data
+    reason: Model inputs include thermal, standard, c, V, Ka
+  Chemlib.Bridges.instChemicalMixtureCanonicalIdealGasPhaseUnit:
+    carrier: Chemlib.Bridges.CanonicalIdealGasPhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Bridges.instChemicalMixtureFloryHugginsSolutionPhaseUnit:
+    carrier: Chemlib.Bridges.FloryHugginsSolutionPhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Bridges.instChemicalMixtureGrandCanonicalIdealGasPhaseUnit:
+    carrier: Chemlib.Bridges.GrandCanonicalIdealGasPhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Bridges.instChemicalMixtureHenryDiluteSolutionMixtureFinOfNatNat:
+    carrier: Chemlib.Bridges.HenryDiluteSolutionMixture
+    role: data
+    reason: Model inputs include toHenryEquilibriumModel, n, solvent
+  Chemlib.Bridges.instChemicalMixtureOsmoticVirialSolutionPhaseUnit:
+    carrier: Chemlib.Bridges.OsmoticVirialSolutionPhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Bridges.instChemicalMixtureRaoultVLEMixture:
+    carrier: Chemlib.Bridges.RaoultVLEMixture
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Bridges.instChemicalMixtureRedoxNernstMixtureFinOfNatNat:
+    carrier: Chemlib.Bridges.RedoxNernstMixture
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Bridges.instChemicalMixtureSommerfeldColdFermiPhaseUnit:
+    carrier: Chemlib.Bridges.SommerfeldColdFermiPhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Foundations.instChemicalMixtureActivityMixtureState:
+    carrier: Chemlib.Foundations.ActivityMixtureState
+    role: data
+    reason: Model inputs include toMixtureSample, a
+  Chemlib.Foundations.instChemicalMixtureIdealMixtureState:
+    carrier: Chemlib.Foundations.IdealMixtureState
+    role: data
+    reason: Amounts determine ideal activities
+  Chemlib.Thermodynamics.ActivityCoefficients.instChemicalMixtureExcessStateFin:
+    carrier: Chemlib.Thermodynamics.ActivityCoefficients.ExcessState
+    role: data
+    reason: Model inputs include G, domain, bath, n
+  Chemlib.Thermodynamics.IdealGasMixState.instChemicalMixture:
+    carrier: Chemlib.Thermodynamics.IdealGasMixState
+    role: data
+    reason: Model inputs include toIdealMixtureState, V, ref
+  Chemlib.Thermodynamics.MargulesBinaryMixture.instChemicalMixtureFinOfNatNat:
+    carrier: Chemlib.Thermodynamics.MargulesBinaryMixture
+    role: data
+    reason: Model inputs include toIdealMixtureState, A
+  Chemlib.Thermodynamics.instChemicalMixtureBerthelotStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.BerthelotStablePhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Thermodynamics.instChemicalMixtureFugacityActivityMixture:
+    carrier: Chemlib.Thermodynamics.FugacityActivityMixture
+    role: data
+    reason: Model inputs include toIdealMixtureState, f, ref
+  Chemlib.Thermodynamics.instChemicalMixtureIdealGasPhaseStateUnit:
+    carrier: Chemlib.Thermodynamics.IdealGasPhaseState
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Thermodynamics.instChemicalMixtureIdealVaporPhaseStateUnit:
+    carrier: Chemlib.Thermodynamics.IdealVaporPhaseState
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Thermodynamics.instChemicalMixtureNobleAbelPhaseStateUnit:
+    carrier: Chemlib.Thermodynamics.NobleAbelPhaseState
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Thermodynamics.instChemicalMixtureOpenReservoirMixtureOfNonempty:
+    carrier: Chemlib.Thermodynamics.OpenReservoirMixture
+    role: data
+    reason: Model inputs include reservoir, thermal, c, V
+  Chemlib.Thermodynamics.instChemicalMixtureRedlichKwongStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.RedlichKwongStablePhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Thermodynamics.instChemicalMixtureSecondVirialStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.SecondVirialStablePhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Thermodynamics.instChemicalMixtureStablePhase:
+    carrier: Chemlib.Thermodynamics.StablePhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+  Chemlib.Thermodynamics.instChemicalMixtureVanDerWaalsStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.VanDerWaalsStablePhase
+    role: wrapper
+    reason: Reuses the existing mixture on the underlying sample
+Chemlib.Foundations.LinearTransportLaw:
+  Chemlib.AnalyticalChemistry.DimensionalAnalytical.instLinearTransportLawOhmicCell:
+    carrier: Chemlib.AnalyticalChemistry.DimensionalAnalytical.OhmicCell
+    role: data
+    reason: Model inputs include G
+  Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.instLinearTransportLawCalibration:
+    carrier: Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.Calibration
+    role: data
+    reason: Model inputs include w, x, y
+  Chemlib.Biochemistry.DimensionalBiochemistry.instLinearTransportLawDiluteEnzyme:
+    carrier: Chemlib.Biochemistry.DimensionalBiochemistry.DiluteEnzyme
+    role: data
+    reason: Model inputs include k, K
+  Chemlib.Biochemistry.KineticProofreading.instLinearTransportLawTrial:
+    carrier: Chemlib.Biochemistry.KineticProofreading.Trial
+    role: data
+    reason: Model inputs include k, off
+  Chemlib.Biochemistry.PHRateProfile.instLinearTransportLawIonizedEnzyme:
+    carrier: Chemlib.Biochemistry.PHRateProfile.IonizedEnzyme
+    role: data
+    reason: Model inputs include a, b, h, k
+  Chemlib.Biochemistry.ProtonMotiveForce.instLinearTransportLawProtonLeak:
+    carrier: Chemlib.Biochemistry.ProtonMotiveForce.ProtonLeak
+    role: data
+    reason: Model inputs include g
+  Chemlib.ChemicalEngineering.DimensionalTransport.instLinearTransportLawDiffusionFilm:
+    carrier: Chemlib.ChemicalEngineering.DimensionalTransport.DiffusionFilm
+    role: data
+    reason: Model inputs include D, width
+  Chemlib.ChemicalEngineering.FickDiffusion.instLinearTransportLawSlab:
+    carrier: Chemlib.ChemicalEngineering.FickDiffusion.Slab
+    role: data
+    reason: Model inputs include D, L
+  Chemlib.ChemicalEngineering.HeatExchangerLMTD.instHeatTransferSurface:
+    carrier: Chemlib.ChemicalEngineering.HeatExchangerLMTD.HeatTransferSurface
+    role: data
+    reason: Model inputs include coefficient, area
+  Chemlib.Dynamics.NeumannPoincare.firstModeLoss:
+    carrier: Chemlib.Dynamics.NeumannPoincare.IntervalDiffusion
+    role: data
+    reason: Model inputs include D, length
+  Chemlib.Electrochemistry.NernstEquation.instLinearTransportLawModelAssumptions:
+    carrier: Chemlib.Electrochemistry.NernstEquation.ModelAssumptions
+    role: data
+    reason: Model inputs include toThermalState, toFaradayConstant, E0, n, Q
+  Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.instLinearTransportLawAquiferColumn:
+    carrier: Chemlib.EnvironmentalAndGeochemistry.DimensionalEnvironmental.AquiferColumn
+    role: data
+    reason: Model inputs include K, length
+  Chemlib.Foundations.LinearTransportLaw.instDarcyColumn:
+    carrier: Chemlib.Foundations.LinearTransportLaw.DarcyColumn
+    role: data
+    reason: Model inputs include K, length
+  Chemlib.Foundations.LinearTransportLaw.instDiffusionFilm:
+    carrier: Chemlib.Foundations.LinearTransportLaw.DiffusionFilm
+    role: data
+    reason: Model inputs include toFaradayConstant, n, D, δ
+  Chemlib.Foundations.LinearTransportLaw.instElectrolyteMigration:
+    carrier: Chemlib.Foundations.LinearTransportLaw.ElectrolyteMigration
+    role: data
+    reason: Model inputs include toThermalState, toFaradayConstant, z, D, c
+  Chemlib.Foundations.LinearTransportLaw.instFickSlab:
+    carrier: Chemlib.Foundations.LinearTransportLaw.FickSlab
+    role: data
+    reason: Model inputs include D, thickness
+  Chemlib.Foundations.LinearTransportLaw.instViscousPipe:
+    carrier: Chemlib.Foundations.LinearTransportLaw.ViscousPipe
+    role: data
+    reason: Model inputs include μ, length, radius
+  Chemlib.Foundations.PerronFrobenius.instLinearTransportLawTransferChannel:
+    carrier: Chemlib.Foundations.PerronFrobenius.TransferChannel
+    role: data
+    reason: Model inputs include matrix, row, col
+  Chemlib.MaterialsAndSolidState.SolidStateDiffusion.localTransport:
+    carrier: Chemlib.MaterialsAndSolidState.SolidStateDiffusion.LocalMedium
+    role: data
+    reason: Model inputs include D, c, t, x
+  Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.instLinearTransportLawScatteredBeam:
+    carrier: Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics.ScatteredBeam
+    role: data
+    reason: Model inputs include E, R, s, u, px
+  Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.instLinearTransportLawRadioactiveSource:
+    carrier: Chemlib.NuclearAndRadiochemistry.DimensionalNuclear.RadioactiveSource
+    role: data
+    reason: Model inputs include k
+  Chemlib.NuclearAndRadiochemistry.RadiocarbonDating.instLinearTransportLawStorage:
+    carrier: Chemlib.NuclearAndRadiochemistry.RadiocarbonDating.Storage
+    role: data
+    reason: Model inputs include k, dt
+  Chemlib.PolymerAndSoftMatter.DimensionalPolymer.instLinearTransportLawNewtonianMelt:
+    carrier: Chemlib.PolymerAndSoftMatter.DimensionalPolymer.NewtonianMelt
+    role: data
+    reason: Model inputs include η
+  Chemlib.PolymerAndSoftMatter.GaussianChainSpring.instLinearTransportLawIsothermalChain:
+    carrier: Chemlib.PolymerAndSoftMatter.GaussianChainSpring.IsothermalChain
+    role: data
+    reason: Chain and bath jointly determine stiffness
+  Chemlib.PolymerAndSoftMatter.StokesEinstein.instLinearTransportLawModelAssumptions:
+    carrier: Chemlib.PolymerAndSoftMatter.StokesEinstein.ModelAssumptions
+    role: data
+    reason: Model inputs include toPositiveTemperature, k, eta, a, kappa
+  Chemlib.PolymerAndSoftMatter.WettingCapillarity.instLinearTransportLawContactLine:
+    carrier: Chemlib.PolymerAndSoftMatter.WettingCapillarity.ContactLine
+    role: data
+    reason: Model inputs include mobility
+  Chemlib.QuantumChemistry.WignerEckart.instLinearTransportLawTensorChannel:
+    carrier: Chemlib.QuantumChemistry.WignerEckart.TensorChannel
+    role: data
+    reason: Model inputs include tensor, out, input
+  Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.instLinearTransportLawRotorLine:
+    carrier: Chemlib.SpectroscopyAndPhotochemistry.DipoleSelection.RotorLine
+    role: data
+    reason: Model inputs include B, kT, d, i, j
+Chemlib.Foundations.StoichiometricSystem:
+  Chemlib.Composition.PlaceInvariants.firingSystem:
+    carrier: Chemlib.Composition.PetriNet.Net
+    role: data
+    reason: Model inputs include input, output
+  Chemlib.Foundations.StoichiometricSystem.instInternalOpenStoich:
+    carrier: Chemlib.Foundations.StoichiometricSystem.InternalOpenStoich
+    role: wrapper
+    reason: Forwards an existing network or selects a fixed matrix
+  Chemlib.Foundations.StoichiometricSystem.instKineticStoich:
+    carrier: Chemlib.Foundations.StoichiometricSystem.KineticStoich
+    role: wrapper
+    reason: Forwards an existing network or selects a fixed matrix
+  Chemlib.Foundations.StoichiometricSystem.instPetriStoich:
+    carrier: Chemlib.Foundations.StoichiometricSystem.PetriStoich
+    role: wrapper
+    reason: Forwards an existing network or selects a fixed matrix
+  Chemlib.Foundations.StoichiometricSystem.instReactorStoich:
+    carrier: Chemlib.Foundations.StoichiometricSystem.ReactorStoich
+    role: wrapper
+    reason: Forwards an existing network or selects a fixed matrix
+  Chemlib.Kinetics.Autocatalysis.batchStoichiometry:
+    carrier: Chemlib.Kinetics.Autocatalysis.ModelAssumptions
+    role: data
+    reason: Model inputs include rate, total, gain, loss
+  Chemlib.Kinetics.ReactionNetwork.networkStoichiometry:
+    carrier: Chemlib.Kinetics.ReactionNetwork
+    role: data
+    reason: Model inputs include complexVec, source, target
+  Chemlib.Kinetics.ReversibleFirstOrder.pairStoichiometry:
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    role: data
+    reason: Model inputs include kf, kr
+  Chemlib.Kinetics.signedStoichiometry:
+    carrier: Chemlib.Kinetics.ReactionNetworkZ
+    role: data
+    reason: Model inputs include complexVecZ, source, target
+  Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.Bath.stoichiometry:
+    carrier: Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.Bath
+    role: data
+    reason: Model inputs include ka, kd, p
+  Chemlib.Thermodynamics.Thermochemistry.instStoichiometricSystemCalorimetry:
+    carrier: Chemlib.Thermodynamics.Thermochemistry.Calorimetry
+    role: data
+    reason: Model inputs include ν, H, Cp, a, b
+Chemlib.Kinetics.ActivatedRateClass.ActivatedRateLaw:
+  Chemlib.Biochemistry.EnzymeTemperatureOptimum.instActivatedRateLawEnzymeThermalModel:
+    carrier: Chemlib.Biochemistry.EnzymeTemperatureOptimum.EnzymeThermalModel
+    role: data
+    reason: Model inputs include Ac, Ea, Ad, Ed, R
+  Chemlib.Kinetics.ActivatedRateClass.instActivatedRateLawArrheniusProcess:
+    carrier: Chemlib.Kinetics.ActivatedRateClass.ArrheniusProcess
+    role: data
+    reason: Model inputs include A, Ea
+  Chemlib.Kinetics.ActivatedRateClass.instActivatedRateLawButlerVolmerAnodic:
+    carrier: Chemlib.Kinetics.ActivatedRateClass.ButlerVolmerAnodic
+    role: data
+    reason: Model inputs include k0, α, n, F, η
+  Chemlib.Kinetics.ActivatedRateClass.instActivatedRateLawButlerVolmerCathodic:
+    carrier: Chemlib.Kinetics.ActivatedRateClass.ButlerVolmerCathodic
+    role: data
+    reason: Model inputs include anodic
+  Chemlib.Kinetics.ActivatedRateClass.instActivatedRateLawInterfacialProcess:
+    carrier: Chemlib.Kinetics.ActivatedRateClass.InterfacialProcess
+    role: data
+    reason: Model inputs include A, g
+  Chemlib.Kinetics.ActivatedRateClass.instActivatedRateLawMarcusElectronTransfer:
+    carrier: Chemlib.Kinetics.ActivatedRateClass.MarcusElectronTransfer
+    role: data
+    reason: Model inputs include A, lam, dG0
+  Chemlib.Kinetics.ActivationVolume.sampledBarrier:
+    carrier: Chemlib.Kinetics.ActivationVolume.PressureSample
+    role: data
+    reason: Model inputs include bath, G, p
+  Chemlib.Kinetics.CollisionTheory.instActivatedRateLawThresholdProcess:
+    carrier: Chemlib.Kinetics.CollisionTheory.ThresholdProcess
+    role: data
+    reason: Model inputs include toPositiveTemperature, toBoltzmannConstant, mu, sigma, Ea
+  Chemlib.Kinetics.CollisionTheory.thresholdProbability:
+    carrier: Chemlib.Kinetics.CollisionTheory.Threshold
+    role: data
+    reason: Model inputs include E
+  Chemlib.Kinetics.DiffusionControlled.instActivatedRateLawActivatedEncounter:
+    carrier: Chemlib.Kinetics.DiffusionControlled.ActivatedEncounter
+    role: data
+    reason: Model inputs include radius, diffusion
+  Chemlib.Kinetics.LindemannFalloff.instActivatedRateLawActivatedCollision:
+    carrier: Chemlib.Kinetics.LindemannFalloff.ActivatedCollision
+    role: data
+    reason: Model inputs include collision, bath
+  Chemlib.Kinetics.TransitionStateTheory.crossingLaw:
+    carrier: Chemlib.Kinetics.TransitionStateTheory.Transmitting
+    role: data
+    reason: Positive transmission subtype of TransitionStateModel
+  Chemlib.Kinetics.TransitionStateTheory.instActivatedRateLawTransmittedProcess:
+    carrier: Chemlib.Kinetics.TransitionStateTheory.TransmittedProcess
+    role: data
+    reason: Model inputs include toEyringProcess, trans
+  Chemlib.MaterialsAndSolidState.ClassicalNucleation.instActivatedRateLawNucleationSite:
+    carrier: Chemlib.MaterialsAndSolidState.ClassicalNucleation.NucleationSite
+    role: data
+    reason: Model inputs include attempts, γ, g
+  Chemlib.OrganicAndInorganic.CurtinHammettPrinciple.instActivatedRateLawConformerExit:
+    carrier: Chemlib.OrganicAndInorganic.CurtinHammettPrinciple.ConformerExit
+    role: data
+    reason: Model inputs include A, Gts, Gstate
+  Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.instActivatedRateLawOrbitalChannel:
+    carrier: Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.OrbitalChannel
+    role: data
+    reason: Model inputs include attempt, initial, g, v
+  Chemlib.OrganicAndInorganic.KineticIsotopeEffect.instActivatedRateLawGroundChannel:
+    carrier: Chemlib.OrganicAndInorganic.KineticIsotopeEffect.GroundChannel
+    role: data
+    reason: Model inputs include electronic, reactant, saddle, mass
+  Chemlib.SurfaceAndCatalysis.EyringTST.instActivatedRateLawEyringProcess:
+    carrier: Chemlib.SurfaceAndCatalysis.EyringTST.EyringProcess
+    role: data
+    reason: Model inputs include toThermalState, toBoltzmannConstant, toPlanckConstant, G
+  Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.instActivatedRateLawRedoxStep:
+    carrier: Chemlib.SurfaceAndCatalysis.MarsVanKrevelen.RedoxStep
+    role: data
+    reason: Model inputs include coeff, pressure
+  Chemlib.SurfaceAndCatalysis.ThermalDesorption.instActivatedRateLawDesorptionSite:
+    carrier: Chemlib.SurfaceAndCatalysis.ThermalDesorption.DesorptionSite
+    role: data
+    reason: Model inputs include ν, E
+  Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle.bepLaw:
+    carrier: Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle.BarrierStep
+    role: data
+    reason: Model inputs include A, E, α, G
+Chemlib.Kinetics.ReactionNetworkSystem:
+  Chemlib.Bridges.BrusselatorNetwork.system:
+    carrier: Chemlib.Bridges.BrusselatorNetwork
+    role: data
+    reason: Model inputs include m
+  Chemlib.Bridges.ConsecutiveSeriesNetwork.system:
+    carrier: Chemlib.Bridges.ConsecutiveSeriesNetwork
+    role: data
+    reason: Model inputs include k₁, k₂
+  Chemlib.Bridges.EleyRidealNetwork.system:
+    carrier: Chemlib.Bridges.EleyRidealNetwork
+    role: data
+    reason: Model inputs include a, d, k
+  Chemlib.Bridges.LangmuirHinshelwoodNetwork.system:
+    carrier: Chemlib.Bridges.LangmuirHinshelwoodNetwork
+    role: data
+    reason: Model inputs include a, d, k, b, e
+  Chemlib.Bridges.LotkaVolterraNetwork.system:
+    carrier: Chemlib.Bridges.LotkaVolterraNetwork
+    role: data
+    reason: Model inputs include p
+  Chemlib.Kinetics.AutocatalyticNetwork.system:
+    carrier: Chemlib.Kinetics.AutocatalyticNetwork
+    role: data
+    reason: Model inputs include m
+  Chemlib.Kinetics.FirstOrderDecayNetwork.system:
+    carrier: Chemlib.Kinetics.FirstOrderDecayNetwork
+    role: data
+    reason: Model inputs include k
+  Chemlib.Kinetics.LindemannMechanismNetwork.system:
+    carrier: Chemlib.Kinetics.LindemannMechanismNetwork
+    role: data
+    reason: Model inputs include k
+  Chemlib.Kinetics.ParallelBranchingNetwork.system:
+    carrier: Chemlib.Kinetics.ParallelBranchingNetwork
+    role: data
+    reason: Model inputs include k₁, k₂
+  Chemlib.Kinetics.exchangeSystem:
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    role: data
+    reason: Model inputs include kf, kr
+  Chemlib.Kinetics.instReactionNetworkSystemPairedReversibleNetwork:
+    carrier: Chemlib.Kinetics.PairedReversibleNetwork
+    role: data
+    reason: Model inputs include G, k
+  Chemlib.Kinetics.ratedSystem:
+    carrier: Chemlib.Kinetics.RatedNetwork
+    role: data
+    reason: Model inputs include network, rates
+Chemlib.Kinetics.ReversibleInterface:
+  Chemlib.Biochemistry.NucleicAcidMelting.instReversibleInterfaceHybridizationReal:
+    carrier: Chemlib.Biochemistry.NucleicAcidMelting.Hybridization
+    role: data
+    reason: Model inputs include q
+  Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.instReversibleInterfaceAcidSiteReal:
+    carrier: Chemlib.Biochemistry.ProteinChargeIsoelectricPoint.AcidSite
+    role: data
+    reason: Model inputs include pKa
+  Chemlib.Electrochemistry.InterfaceKinetics.electrodeBalance:
+    carrier: Chemlib.Electrochemistry.InterfaceKinetics.Electrode
+    role: data
+    reason: Model inputs include exchange, scale, forward, reverse
+  Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.instReversibleInterfaceSaltProdReal:
+    carrier: Chemlib.EnvironmentalAndGeochemistry.SolubilityProduct.Salt
+    role: data
+    reason: Model inputs include m, n, K
+  Chemlib.Kinetics.LindemannFalloff.collisionInterface:
+    carrier: Chemlib.Kinetics.LindemannFalloff.RateConstants
+    role: data
+    reason: Model inputs include k₁, kr, k₂
+  Chemlib.Kinetics.RelaxationStability.pairInterface:
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    role: data
+    reason: Model inputs include kf, kr
+  Chemlib.Kinetics.ReversibleFirstOrder.concentrationPair:
+    carrier: Chemlib.Kinetics.ReversibleFirstOrder.ModelAssumptions
+    role: data
+    reason: Model inputs include kf, kr
+  Chemlib.Kinetics.ReversibleInterface.ButlerVolmer.interface:
+    carrier: Chemlib.Kinetics.ReversibleInterface.ButlerVolmer
+    role: data
+    reason: Model inputs include i₀, α, f
+  Chemlib.Kinetics.ReversibleInterface.CurrentPair.interface:
+    carrier: Chemlib.Kinetics.ReversibleInterface.CurrentPair
+    role: data
+    reason: Model inputs include i₀, f, forward, reverse
+  Chemlib.Kinetics.ReversibleInterface.CycleEdge.interface:
+    carrier: Chemlib.Kinetics.ReversibleInterface.CycleEdge
+    role: data
+    reason: Model inputs include forward, backward, i
+  Chemlib.Kinetics.ReversibleInterface.Donnan.interface:
+    carrier: Chemlib.Kinetics.ReversibleInterface.Donnan
+    role: data
+    reason: Model inputs include z, F, R, T, φ₁
+  Chemlib.Kinetics.ReversibleInterface.Haldane.interface:
+    carrier: Chemlib.Kinetics.ReversibleInterface.Haldane
+    role: data
+    reason: Model inputs include Vf, Vr, Ks, Kp
+  Chemlib.Kinetics.ReversibleInterface.MarcusPair.interface:
+    carrier: Chemlib.Kinetics.ReversibleInterface.MarcusPair
+    role: data
+    reason: Model inputs include A, lam, thermal
+  Chemlib.Kinetics.StoichCore.channelInterface:
+    carrier: Chemlib.Thermodynamics.PositiveKinetics
+    role: data
+    reason: Model inputs include domain, forward, reverse
+  Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle.instReversibleInterfaceCycleEdgeProfileOfNeZeroNat:
+    carrier: Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle.CycleEdge
+    role: data
+    reason: Model inputs include f, b, i
+  Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.Bath.interface:
+    carrier: Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation.Bath
+    role: data
+    reason: Model inputs include ka, kd, p
+Chemlib.QuantumChemistry.Operators.QuantumHamiltonianSystem:
+  Chemlib.Bridges.RigidRotorHamiltonian.instQuantumHamiltonianSystemSubtypePreLpNatComplexMemAddSubgroupSpace:
+    carrier: Chemlib.Bridges.RigidRotorHamiltonian
+    role: data
+    reason: Model inputs include B
+  Chemlib.Bridges.SymmetryBlockHamiltonian.instQuantumHamiltonianSystemEuclideanSpaceComplexFin:
+    carrier: Chemlib.Bridges.SymmetryBlockHamiltonian
+    role: data
+    reason: Model inputs include H, ρ
+  Chemlib.Bridges.TwoLevelRabiHamiltonian.instQuantumHamiltonianSystemEuclideanSpaceComplexFinOfNatNat:
+    carrier: Chemlib.Bridges.TwoLevelRabiHamiltonian
+    role: data
+    reason: Model inputs include Δ, Ω
+  Chemlib.QuantumChemistry.Operators.DegeneratePerturbedHamiltonian.instQuantumHamiltonianSystemEuclideanSpaceComplexFinOfNonempty:
+    carrier: Chemlib.QuantumChemistry.Operators.DegeneratePerturbedHamiltonian
+    role: data
+    reason: Model inputs include H₀, V, coupling
+  Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.instQuantumHamiltonianSystemSubtypePreLpNatComplexMemAddSubgroupSpace:
+    carrier: Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian
+    role: data
+    reason: Model inputs include ω, ℏ
+  Chemlib.QuantumChemistry.Operators.MatrixSystem.instQuantumHamiltonianSystemEuclideanSpaceComplexFin:
+    carrier: Chemlib.QuantumChemistry.Operators.MatrixSystem
+    role: data
+    reason: Model inputs include matrix
+  Chemlib.QuantumChemistry.Operators.PauliZeemanHamiltonian.instQuantumHamiltonianSystemEuclideanSpaceComplexFinOfNatNat:
+    carrier: Chemlib.QuantumChemistry.Operators.PauliZeemanHamiltonian
+    role: data
+    reason: Model inputs include Bx, By, Bz
+  Chemlib.QuantumChemistry.Operators.ProjectedTrialHamiltonian.instQuantumHamiltonianSystemEuclideanSpaceComplexFinOfNonempty:
+    carrier: Chemlib.QuantumChemistry.Operators.ProjectedTrialHamiltonian
+    role: data
+    reason: Model inputs include A, P
+  Chemlib.QuantumChemistry.Operators.instQuantumHamiltonianSystemAtomSubtypePreLpNatComplexMemAddSubgroupSpace:
+    carrier: Chemlib.QuantumChemistry.Hydrogen.Atom
+    role: data
+    reason: Model inputs include Z, a₀, c
+  Chemlib.QuantumChemistry.Operators.instQuantumHamiltonianSystemFreeParticleModelSubtypeAEEqFunEComplexVolumeMemAddSubgroupL2Space:
+    carrier: Chemlib.QuantumChemistry.Operators.FreeParticleModel
+    role: wrapper
+    reason: No independent Hamiltonian data
+  Chemlib.QuantumChemistry.Operators.instQuantumHamiltonianSystemPerturbedHamiltonian:
+    carrier: Chemlib.QuantumChemistry.Operators.PerturbedHamiltonian
+    role: data
+    reason: Model inputs include A, B, a, b, c
+  Chemlib.QuantumChemistry.Operators.instQuantumHamiltonianSystemSemiboundedObservable:
+    carrier: Chemlib.QuantumChemistry.Operators.SemiboundedObservable
+    role: data
+    reason: Model inputs include observable, bound
+Chemlib.StatisticalMechanics.CanonicalSystem.CanonicalEnsemble:
+  Chemlib.StatisticalMechanics.BrownianLangevin.instCanonicalEnsembleModelAssumptions:
+    carrier: Chemlib.StatisticalMechanics.BrownianLangevin.ModelAssumptions
+    role: data
+    reason: Model inputs include toPositiveTemperature, k, m, γ, Γ
+  Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.Sample.ensemble:
+    carrier: Chemlib.StatisticalMechanics.CanonicalMicroscopicBridge.Sample
+    role: data
+    reason: Model inputs include states, energy, temp
+  Chemlib.StatisticalMechanics.CanonicalSystem.instCanonicalEnsembleBoltzmannCanonical:
+    carrier: Chemlib.StatisticalMechanics.CanonicalSystem.BoltzmannCanonical
+    role: data
+    reason: Model inputs include β, energy
+  Chemlib.StatisticalMechanics.CanonicalSystem.instCanonicalEnsembleFinsetCanonical:
+    carrier: Chemlib.StatisticalMechanics.CanonicalSystem.FinsetCanonical
+    role: data
+    reason: Model inputs include states, β, energy
+  Chemlib.StatisticalMechanics.CanonicalSystem.instCanonicalEnsembleHarmonicCanonical:
+    carrier: Chemlib.StatisticalMechanics.CanonicalSystem.HarmonicCanonical
+    role: data
+    reason: Model inputs include e, β
+  Chemlib.StatisticalMechanics.CanonicalSystem.instCanonicalEnsembleProductCanonical:
+    carrier: Chemlib.StatisticalMechanics.CanonicalSystem.ProductCanonical
+    role: data
+    reason: Model inputs include left, right
+  Chemlib.StatisticalMechanics.CanonicalSystem.instCanonicalEnsembleSummableEnsemble:
+    carrier: Chemlib.StatisticalMechanics.EnsembleCore.SummableEnsemble
+    role: data
+    reason: Discrete energies and convergent moments determine the partition sum
+  Chemlib.StatisticalMechanics.EinsteinSolid.instCanonicalEnsembleCrystalBath:
+    carrier: Chemlib.StatisticalMechanics.EinsteinSolid.CrystalBath
+    role: data
+    reason: Model inputs include toModelAssumptions, β
+  Chemlib.StatisticalMechanics.EnsembleEquivalence.instCanonicalEnsembleReplicas:
+    carrier: Chemlib.StatisticalMechanics.EnsembleEquivalence.Replicas
+    role: data
+    reason: Model inputs include E, n, β
+  Chemlib.StatisticalMechanics.Equipartition.instCanonicalEnsembleQuadraticMode:
+    carrier: Chemlib.StatisticalMechanics.Equipartition.QuadraticMode
+    role: data
+    reason: Model inputs include c, ε
+  Chemlib.StatisticalMechanics.FinsetEnsemble.instCanonicalEnsembleEnergyWindow:
+    carrier: Chemlib.StatisticalMechanics.FinsetEnsemble.EnergyWindow
+    role: data
+    reason: Model inputs include states, H, band, β
+  Chemlib.StatisticalMechanics.FreeEnergyPerturbation.instCanonicalEnsembleCoupledSystem:
+    carrier: Chemlib.StatisticalMechanics.FreeEnergyPerturbation.CoupledSystem
+    role: data
+    reason: Model inputs include states, β, H, D, t
+  Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.instCanonicalEnsembleExcitationMode:
+    carrier: Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.ExcitationMode
+    role: data
+    reason: Model inputs include gap, β
+  Chemlib.StatisticalMechanics.IdealGasAndEnsembles.instCanonicalEnsembleIdealGasCanonical:
+    carrier: Chemlib.StatisticalMechanics.IdealGasAndEnsembles.IdealGasCanonical
+    role: data
+    reason: Model inputs include particles, volume, mass, k, temp
+  Chemlib.StatisticalMechanics.IsingCenteredBox.instCanonicalEnsemblePatch:
+    carrier: Chemlib.StatisticalMechanics.IsingCenteredBox.Patch
+    role: data
+    reason: Model inputs include σ, J, β
+  Chemlib.StatisticalMechanics.IsingChain.instCanonicalEnsembleIsingCanonical:
+    carrier: Chemlib.StatisticalMechanics.IsingChain.IsingCanonical
+    role: data
+    reason: Model inputs include toModelAssumptions, n
+  Chemlib.StatisticalMechanics.LatticeThermodynamicLimit.instCanonicalEnsembleOpenChain:
+    carrier: Chemlib.StatisticalMechanics.LatticeThermodynamicLimit.OpenChain
+    role: data
+    reason: Model inputs include v, β, μ
+  Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.instCanonicalEnsembleCanonicalShell:
+    carrier: Chemlib.StatisticalMechanics.MicrocanonicalEnsemble.CanonicalShell
+    role: data
+    reason: Model inputs include states, energy, level, k, bath
+  Chemlib.StatisticalMechanics.PlanckRadiation.instCanonicalEnsemblePhotonMode:
+    carrier: Chemlib.StatisticalMechanics.PlanckRadiation.PhotonMode
+    role: data
+    reason: Model inputs include h, ν, β
+  Chemlib.StatisticalMechanics.RigidRotor.instCanonicalEnsembleQuantumRotor:
+    carrier: Chemlib.StatisticalMechanics.RigidRotor.QuantumRotor
+    role: data
+    reason: Model inputs include θ, bath
+  Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.instCanonicalEnsembleDimer:
+    carrier: Chemlib.StatisticalMechanics.ThermodynamicLimit.DimerGas.Dimer
+    role: data
+    reason: Model inputs include J, μ, β
+  Chemlib.StatisticalMechanics.TwoLevelSystem.instCanonicalEnsembleSpinBath:
+    carrier: Chemlib.StatisticalMechanics.TwoLevelSystem.SpinBath
+    role: data
+    reason: Model inputs include toTwoLevelModel, β
+Chemlib.SurfaceAndCatalysis.IsothermClass.AdsorptionIsotherm:
+  Chemlib.AnalyticalChemistry.Chromatography.instAdsorptionIsothermRetentionIsotherm:
+    carrier: Chemlib.AnalyticalChemistry.Chromatography.RetentionIsotherm
+    role: wrapper
+    reason: Reparametrization of an existing isotherm
+  Chemlib.Biochemistry.AllostericMWCModel.instAdsorptionIsothermMWCIsotherm:
+    carrier: Chemlib.Biochemistry.AllostericMWCModel.MWCIsotherm
+    role: data
+    reason: Model inputs include toPositiveTemperature, k, c, L
+  Chemlib.Biochemistry.ProteinLigandBindingAdair.instAdsorptionIsothermAdairIsotherm:
+    carrier: Chemlib.Biochemistry.ProteinLigandBindingAdair.AdairIsotherm
+    role: data
+    reason: Model inputs include toPositiveTemperature, sites, coeff
+  Chemlib.ChemicalEngineering.HenryLaw.instAdsorptionIsothermHenrySite:
+    carrier: Chemlib.ChemicalEngineering.HenryLaw.HenrySite
+    role: wrapper
+    reason: Reparametrization of an existing isotherm
+  Chemlib.SurfaceAndCatalysis.EleyRideal.instAdsorptionIsothermReactiveSite:
+    carrier: Chemlib.SurfaceAndCatalysis.EleyRideal.ReactiveSite
+    role: wrapper
+    reason: Reparametrization of an existing isotherm
+  Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.instAdsorptionIsothermIdealSurface:
+    carrier: Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.IdealSurface
+    role: wrapper
+    reason: Reparametrization of an existing isotherm
+  Chemlib.SurfaceAndCatalysis.IsothermClass.instAdsorptionIsothermCompetitiveSlice:
+    carrier: Chemlib.SurfaceAndCatalysis.IsothermClass.CompetitiveSlice
+    role: data
+    reason: Model inputs include K, bg
+  Chemlib.SurfaceAndCatalysis.IsothermClass.instAdsorptionIsothermCompetitiveSpeciesTwo:
+    carrier: Chemlib.SurfaceAndCatalysis.IsothermClass.CompetitiveSpeciesTwo
+    role: data
+    reason: Model inputs include K₁, K₂, p₁
+  Chemlib.SurfaceAndCatalysis.IsothermClass.instAdsorptionIsothermDissociativeLangmuir:
+    carrier: Chemlib.SurfaceAndCatalysis.IsothermClass.DissociativeLangmuir
+    role: data
+    reason: Model inputs include K
+  Chemlib.SurfaceAndCatalysis.IsothermClass.instAdsorptionIsothermLangmuirSite:
+    carrier: Chemlib.SurfaceAndCatalysis.IsothermClass.LangmuirSite
+    role: data
+    reason: Model inputs include K
+  Chemlib.SurfaceAndCatalysis.IsothermClass.instAdsorptionIsothermPatchMixtureIsotherm:
+    carrier: Chemlib.SurfaceAndCatalysis.IsothermClass.PatchMixtureIsotherm
+    role: data
+    reason: Model inputs include left, right, w
+  Chemlib.SurfaceAndCatalysis.IsothermClass.instAdsorptionIsothermTemkinSurface:
+    carrier: Chemlib.SurfaceAndCatalysis.IsothermClass.TemkinSurface
+    role: data
+    reason: Model inputs include K, a
+Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState:
+  Chemlib.MaterialsAndSolidState.SommerfeldGas.coldGas:
+    carrier: Chemlib.MaterialsAndSolidState.SommerfeldGas.ModelAssumptions
+    role: data
+    reason: Model inputs include toBoltzmannConstant, volume, mass, hbar, density
+  Chemlib.PolymerAndSoftMatter.FloryHuggins.instEquationOfStateFloryHugginsOsmoticEOS:
+    carrier: Chemlib.PolymerAndSoftMatter.FloryHuggins.FloryHugginsOsmoticEOS
+    role: data
+    reason: Model inputs include toGasConstant, N, v, χ
+  Chemlib.PolymerAndSoftMatter.OsmoticVirial.instEquationOfStateOsmoticVirialEOS:
+    carrier: Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialEOS
+    role: data
+    reason: Model inputs include toGasConstant, B₂
+  Chemlib.StatisticalMechanics.GrandCanonical.instEquationOfStateGrandCanonicalIdealGasEOS:
+    carrier: Chemlib.StatisticalMechanics.GrandCanonical.GrandCanonicalIdealGasEOS
+    role: data
+    reason: Model inputs include toBoltzmannConstant, meanN
+  Chemlib.Thermodynamics.EquationOfStateClass.instEquationOfStateBerthelotEOS:
+    carrier: Chemlib.Thermodynamics.EquationOfStateClass.BerthelotEOS
+    role: data
+    reason: Model inputs include toNobleAbelEOS, a
+  Chemlib.Thermodynamics.EquationOfStateClass.instEquationOfStateIdealGasEOS:
+    carrier: Chemlib.Thermodynamics.EquationOfStateClass.IdealGasEOS
+    role: data
+    reason: Gas constant determines ideal pressure without another EOS
+  Chemlib.Thermodynamics.EquationOfStateClass.instEquationOfStateNobleAbelEOS:
+    carrier: Chemlib.Thermodynamics.EquationOfStateClass.NobleAbelEOS
+    role: data
+    reason: Model inputs include toGasConstant, b
+  Chemlib.Thermodynamics.EquationOfStateClass.instEquationOfStateRedlichKwongEOS:
+    carrier: Chemlib.Thermodynamics.EquationOfStateClass.RedlichKwongEOS
+    role: data
+    reason: Model inputs include toNobleAbelEOS, a
+  Chemlib.Thermodynamics.EquationOfStateClass.instEquationOfStateSecondVirialEOS:
+    carrier: Chemlib.Thermodynamics.EquationOfStateClass.SecondVirialEOS
+    role: data
+    reason: Model inputs include toGasConstant, B
+  Chemlib.Thermodynamics.EquationOfStateClass.instEquationOfStateVanDerWaalsEOS:
+    carrier: Chemlib.Thermodynamics.EquationOfStateClass.VanDerWaalsEOS
+    role: data
+    reason: Model inputs include a, b, R
+  Chemlib.Thermodynamics.MaxwellRelations.instEquationOfStateMaxwellFluidEOS:
+    carrier: Chemlib.Thermodynamics.MaxwellRelations.MaxwellFluidEOS
+    role: data
+    reason: Model inputs include toGasConstant, U, s
+  Chemlib.Thermodynamics.PhaseCoexistence.instEquationOfStateCoexistingVaporEOS:
+    carrier: Chemlib.Thermodynamics.PhaseCoexistence.CoexistingVaporEOS
+    role: data
+    reason: Model inputs include toGasConstant, Z
+  Chemlib.Thermodynamics.VanDerWaals.instEquationOfStateVanDerWaalsFluid:
+    carrier: Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsFluid
+    role: data
+    reason: Model inputs include toGasConstant, a, b
+Chemlib.Thermodynamics.ThermodynamicPhase:
+  Chemlib.Bridges.instThermodynamicPhaseCanonicalIdealGasPhaseUnit:
+    carrier: Chemlib.Bridges.CanonicalIdealGasPhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, gas, NA, V, cv
+  Chemlib.Bridges.instThermodynamicPhaseFloryHugginsSolutionPhaseUnit:
+    carrier: Chemlib.Bridges.FloryHugginsSolutionPhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv, Δc
+  Chemlib.Bridges.instThermodynamicPhaseGrandCanonicalIdealGasPhaseUnit:
+    carrier: Chemlib.Bridges.GrandCanonicalIdealGasPhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, NA, V, cv
+  Chemlib.Bridges.instThermodynamicPhaseOsmoticVirialSolutionPhaseUnit:
+    carrier: Chemlib.Bridges.OsmoticVirialSolutionPhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv, Δc
+  Chemlib.Bridges.instThermodynamicPhaseSommerfeldColdFermiPhaseUnit:
+    carrier: Chemlib.Bridges.SommerfeldColdFermiPhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v
+  Chemlib.Thermodynamics.StablePhase.instThermodynamicPhase:
+    carrier: Chemlib.Thermodynamics.StablePhase
+    role: data
+    reason: Model inputs include sample, pressure, volume, entropy, kappa
+  Chemlib.Thermodynamics.instThermodynamicPhaseBerthelotStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.BerthelotStablePhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv, Δc
+  Chemlib.Thermodynamics.instThermodynamicPhaseIdealGasPhaseStateUnit:
+    carrier: Chemlib.Thermodynamics.IdealGasPhaseState
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv
+  Chemlib.Thermodynamics.instThermodynamicPhaseIdealVaporPhaseStateUnit:
+    carrier: Chemlib.Thermodynamics.IdealVaporPhaseState
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv
+  Chemlib.Thermodynamics.instThermodynamicPhaseNobleAbelPhaseStateUnit:
+    carrier: Chemlib.Thermodynamics.NobleAbelPhaseState
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv
+  Chemlib.Thermodynamics.instThermodynamicPhaseRedlichKwongStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.RedlichKwongStablePhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv, Δc
+  Chemlib.Thermodynamics.instThermodynamicPhaseSecondVirialStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.SecondVirialStablePhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv, Δc
+  Chemlib.Thermodynamics.instThermodynamicPhaseVanDerWaalsStablePhaseUnit:
+    carrier: Chemlib.Thermodynamics.VanDerWaalsStablePhase
+    role: data
+    reason: Model inputs include toPurePhasePoint, eos, v, cv, Δc

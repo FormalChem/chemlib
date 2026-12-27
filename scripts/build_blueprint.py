@@ -28,8 +28,8 @@ CORE_CLASSES = {
     "EquationOfState": "Chemlib.Thermodynamics.EquationOfStateInterface",
     "CanonicalEnsemble": "Chemlib.StatisticalMechanics.CanonicalInterface",
     "ActivatedRateLaw": "Chemlib.Kinetics.ActivatedRateInterface",
-    "StoichiometricSystem": "Chemlib.Foundations.StoichiometricSystemInterface",
-    "LinearTransportLaw / LinearFluxLaw": "Chemlib.Foundations.LinearTransportInterface",
+    "StoichiometricSystem": "Chemlib.Bridges.StoichiometricSystemInterface",
+    "LinearTransportLaw / LinearFluxLaw": "Chemlib.Bridges.LinearTransportInterface",
     "ReversibleInterface": "Chemlib.Kinetics.ReversibleInterface",
     "AdsorptionIsotherm": "Chemlib.SurfaceAndCatalysis.IsothermInterface",
 }

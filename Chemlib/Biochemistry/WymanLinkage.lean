@@ -4,14 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Foundations.Premises
-public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.StatisticalMechanics.GrandCanonical
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
 /-!
 # Wyman linkage for two ligands
 
@@ -64,7 +59,9 @@ structure ModelAssumptions (ι : Type*) where
   countY : ι → ℕ
   /-- Activity-independent statistical coefficient of each state. -/
   coeff : ι → ℝ
+  /-- Statistical weights are nonnegative. -/
   nonneg : ∀ s, 0 ≤ coeff s
+  /-- At least one state has positive weight. -/
   supported : ∃ s, 0 < coeff s
 
 variable (M : ModelAssumptions ι)
@@ -95,24 +92,21 @@ private theorem update_y (u v z : ℝ) :
   cases b <;> simp [ligandPot]
 
 /-- State weight at log activities `u` and `v`. -/
-def weight (u v : ℝ) (s : ι) : ℝ :=
-  GrandCanonical.weight M.coeff (ligandObs M) (ligandPot u v) s
+def weight (u v : ℝ) (s : ι) : ℝ := GrandCanonical.weight M.coeff (ligandObs M) (ligandPot u v) s
 
 /-- Unnormalized weighted sum of an observable. -/
 def moment (f : ι → ℝ) (u v : ℝ) : ℝ :=
   GrandCanonical.moment M.coeff (ligandObs M) f (ligandPot u v)
 
 /-- Sum of all state weights. -/
-def partition (u v : ℝ) : ℝ :=
-  GrandCanonical.partition M.coeff (ligandObs M) (ligandPot u v)
+def partition (u v : ℝ) : ℝ := GrandCanonical.partition M.coeff (ligandObs M) (ligandPot u v)
 
 /-- Natural logarithm of the partition function. -/
 def logPartition (u v : ℝ) : ℝ :=
   GrandCanonical.logPartition M.coeff (ligandObs M) (ligandPot u v)
 
 /-- Normalized ensemble average. -/
-def mean (f : ι → ℝ) (u v : ℝ) : ℝ :=
-  GrandCanonical.mean M.coeff (ligandObs M) f (ligandPot u v)
+def mean (f : ι → ℝ) (u v : ℝ) : ℝ := GrandCanonical.mean M.coeff (ligandObs M) f (ligandPot u v)
 
 /-- Mean product of two centered observables. -/
 def covariance (f g : ι → ℝ) (u v : ℝ) : ℝ :=
@@ -136,6 +130,7 @@ private theorem partition_pos (u v : ℝ) : 0 < partition M u v :=
   GrandCanonical.partition_pos (toGrandEnsemble M) _ _
 
 omit [Fintype ι] in
+/-- A finite binding ensemble realizes the linkage assumptions. -/
 theorem modelAssumptions_nonempty [Nonempty ι] : Nonempty (ModelAssumptions ι) :=
   ⟨⟨fun _ => 0, fun _ => 0, fun _ => 1, fun _ => zero_le_one,
     ⟨Classical.arbitrary ι, zero_lt_one⟩⟩⟩
@@ -156,11 +151,13 @@ private theorem moment_y (f : ι → ℝ) (u v : ℝ) :
     HasDerivAt (moment M f u) (moment M (fun s => f s * Y M s) u v) v := by
   simpa using moment_deriv M f (hasDerivAt_const v u) (hasDerivAt_id v)
 
+/-- The X log-activity derivative of log partition gives mean X uptake. -/
 theorem logPartition_hasDerivAt_X (u v : ℝ) :
     HasDerivAt (fun z => logPartition M z v) (mean M (X M) u v) u := by
   simpa only [update_x] using! GrandCanonical.logPartition_hasDerivAt_coord
     (toGrandEnsemble M) (ligandObs M) (ligandPot u v) false
 
+/-- The Y log-activity derivative of log partition gives mean Y uptake. -/
 theorem logPartition_hasDerivAt_Y (u v : ℝ) :
     HasDerivAt (logPartition M u) (mean M (Y M) u v) v := by
   simpa only [update_y] using! GrandCanonical.logPartition_hasDerivAt_coord
@@ -205,9 +202,11 @@ private theorem mean_y (f : ι → ℝ) (u v : ℝ) :
   simpa only [update_y] using! GrandCanonical.mean_hasDerivAt_coord
     (toGrandEnsemble M) (ligandObs M) f (ligandPot u v) true
 
+/-- Mean X responds to Y log activity through the joint covariance. -/
 theorem meanX_hasDerivAt_Y (u v : ℝ) :
     HasDerivAt (mean M (X M) u) (covariance M (X M) (Y M) u v) v := mean_y M _ u v
 
+/-- Mean Y responds to X log activity through the joint covariance. -/
 theorem meanY_hasDerivAt_X (u v : ℝ) :
     HasDerivAt (fun z => mean M (Y M) z v) (covariance M (X M) (Y M) u v) u := by
   rw [covariance_swap]
@@ -226,6 +225,7 @@ theorem mixedPartials_eq_covariance (u v : ℝ) :
 private theorem variance_nn (f : ι → ℝ) (u v : ℝ) : 0 ≤ covariance M f f u v :=
   GrandCanonical.variance_nonneg (toGrandEnsemble M) (ligandObs M) f (ligandPot u v)
 
+/-- Each ligand response to its own field equals its occupancy variance. -/
 theorem selfResponses_eq_variances (u v : ℝ) :
     HasDerivAt (fun z => mean M (X M) z v) (covariance M (X M) (X M) u v) u ∧
     HasDerivAt (mean M (Y M) u) (covariance M (Y M) (Y M) u v) v ∧
@@ -246,9 +246,7 @@ theorem responseMatrix_posSemidefinite (u v a b : ℝ) :
     GrandCanonical.moment, weight, partition, dx, dy, ← mul_div_assoc, ← add_div,
     Finset.mul_sum, ← Finset.sum_add_distrib]
   congr 1
-  apply Finset.sum_congr rfl
-  intro s _
-  ring
+  exact Finset.sum_congr rfl fun s _ => by ring
 
 /-- Selection of states with a specified number of X ligands. -/
 def indicator (k : ℕ) (s : ι) : ℝ := if M.countX s = k then 1 else 0
@@ -293,6 +291,7 @@ theorem logAssociation_hasDerivAt {k l : ℕ} (hk : Occupied M k) (hl : Occupied
   simpa only [association, Real.log_div (sector_pos M hl _).ne' (sector_pos M hk _).ne',
     Pi.sub_def, uptakeDifference, sectorMeanY] using h
 
+/-- Positive linkage is equivalent to greater mean Y uptake in the upper sector. -/
 theorem positiveLinkage_iff {k l : ℕ} (hk : Occupied M k) (hl : Occupied M l) (v : ℝ) :
     0 < deriv (fun t => Real.log (association M k l t)) v ↔
       sectorMeanY M k v < sectorMeanY M l v := by
@@ -327,6 +326,7 @@ private theorem uptake_integral {k l : ℕ} (hk : Occupied M k) (hl : Occupied M
   intervalIntegral.integral_eq_sub_of_hasDerivAt (fun v _ => logAssociation_hasDerivAt M hk hl v)
     (((conditional_mean_cont M hl).sub (conditional_mean_cont M hk)).intervalIntegrable ..)
 
+/-- Integrated uptake differences determine the change in linkage free energy. -/
 theorem linkageFreeEnergy_integral {k l : ℕ} (hk : Occupied M k) (hl : Occupied M l)
     (τ a b : ℝ) : linkageFreeEnergy M k l τ b - linkageFreeEnergy M k l τ a =
       -τ * ∫ v in a..b, uptakeDifference M k l v := by
@@ -431,36 +431,6 @@ theorem medianActivity_equalAreas {n : ℕ} (hn : 0 < n)
     rw [intervalIntegral.integral_sub (intervalIntegrable_const) (hc.intervalIntegrable ..), hi]
     simp only [intervalIntegral.integral_const, smul_eq_mul]
     ring
-
-open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
-
-/-- Conditional binding between two adjacent X sectors at fixed Y activity and temperature. -/
-structure SectorPair extends PositiveTemperature where
-  /-- Lower sector partition sum. -/
-  lower : ℝ
-  /-- Upper sector partition sum. -/
-  upper : ℝ
-  lower_pos : 0 < lower
-  upper_pos : 0 < upper
-
-/-- Equal sector weights give unit stepwise association. -/
-theorem sectorPair_nonempty : Nonempty SectorPair :=
-  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
-
-instance : AdsorptionIsotherm SectorPair :=
-  AdsorptionIsotherm.comap fun m =>
-    LangmuirSite.mk (m.upper / m.lower) (div_pos m.upper_pos m.lower_pos)
-
-/-- Condition the ensemble on two neighboring occupied sectors at log activity v. -/
-def adjacentPair (t : PositiveTemperature) {k : ℕ} (hk : Occupied M k)
-    (hl : Occupied M (k + 1)) (v : ℝ) : SectorPair :=
-  ⟨t, sectorSum M k v, sectorSum M (k + 1) v, sector_pos M hk v, sector_pos M hl v⟩
-
-/-- The upper-to-lower probability ratio is the stepwise association times X activity. -/
-theorem adjacentPair_odds (t : PositiveTemperature) {k : ℕ} (hk : Occupied M k)
-    (hl : Occupied M (k + 1)) (v : ℝ) {a : ℝ} (ha : 0 ≤ a) :
-    occupancyOdds (adjacentPair M t hk hl v) a = association M k (k + 1) v * a :=
-  LangmuirSite.occupancyOdds_eq ⟨_, div_pos (sector_pos M hl v) (sector_pos M hk v)⟩ ha
 
 end
 

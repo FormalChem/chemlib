@@ -1,12 +1,9 @@
 module
-public import Chemlib.Foundations.StoichiometricSystemInterface
-public import Chemlib.Meta.StoichTactics
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Dynamics.Flow
 public import Chemlib.Kinetics.DetailedBalance
-public import Chemlib.Meta.DimEq
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-! # Deficiency zero and complex balance -/
 
@@ -473,8 +470,8 @@ theorem solution_iff [ReactionNetworkSystem N S] (n : N) (x₀ : S → ℝ) (x :
 theorem zero_iff_count [ReactionNetworkSystem N S] (n : N) :
     (toNetwork n).deficiency = 0 ↔
       Module.finrank ℝ (toNetwork n).stoichSubspace + (toNetwork n).numLinkageClasses =
-        complexCount n := by
-  rw [ReactionNetwork.deficiency_zero_iff_count, Fintype.card_fin]
+        Fintype.card (ComplexLabel n) :=
+  (toNetwork n).deficiency_zero_iff_count
 
 /-- A positive steady witness at deficiency zero forces weak reversibility. -/
 theorem weaklyReversible_of_steady [ReactionNetworkSystem N S] (n : N) {x : S → ℝ}

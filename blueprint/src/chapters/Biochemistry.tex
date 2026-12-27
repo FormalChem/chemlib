@@ -21,7 +21,7 @@
 \label{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
 \lean{Chemlib.Biochemistry.EnzymeTemperatureOptimum}
 \leanok
-\uses{Chemlib.Biochemistry.KineticProofreading,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.ThermoTactics}
+\uses{Chemlib.Biochemistry.KineticProofreading,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Kinetics.ArrheniusLaw}
 \proves{Chemlib.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff}
 \noindent\textit{Primary literature:} Cornish-Bowden, Fundamentals of Enzyme Kinetics, 4th ed. (2012).\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis}
 \lean{Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis}
 \leanok
-\uses{Chemlib.Biochemistry.AllostericMWCModel,Chemlib.Biochemistry.DegreeOfReductionBalance,Chemlib.Biochemistry.EnergyChargeCoupling,Chemlib.Biochemistry.EnzymeTemperatureOptimum,Chemlib.Biochemistry.FBA,Chemlib.Biochemistry.FluxCone,Chemlib.Biochemistry.KineticProofreading,Chemlib.Biochemistry.MetabolicControlAnalysis,Chemlib.Biochemistry.PHRateProfile,Chemlib.Biochemistry.PathwayThermodynamicFeasibility,Chemlib.Biochemistry.ProteinChargeIsoelectricPoint,Chemlib.Biochemistry.ProtonMotiveForce,Chemlib.Biochemistry.TwoStateProteinFolding,Chemlib.Biochemistry.WymanLinkage,Chemlib.Biochemistry.ZeroOrderUltrasensitivity,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Biochemistry.AllostericMWCModel,Chemlib.Biochemistry.DegreeOfReductionBalance,Chemlib.Biochemistry.EnergyChargeCoupling,Chemlib.Biochemistry.EnzymeTemperatureOptimum,Chemlib.Biochemistry.FBA,Chemlib.Biochemistry.FluxCone,Chemlib.Biochemistry.KineticProofreading,Chemlib.Biochemistry.MetabolicControlAnalysis,Chemlib.Biochemistry.PHRateProfile,Chemlib.Biochemistry.PathwayThermodynamicFeasibility,Chemlib.Biochemistry.ProteinChargeIsoelectricPoint,Chemlib.Biochemistry.ProtonMotiveForce,Chemlib.Biochemistry.TwoStateProteinFolding,Chemlib.Biochemistry.WymanLinkage,Chemlib.Biochemistry.ZeroOrderUltrasensitivity,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Kinetics.ReactionNetworkClass}
 \proves{Chemlib.Biochemistry.MetabolicThermodynamicsSynthesis.cone_cycle_energy}
 \noindent\textit{Primary literature:} Schuster and Hilgetag, On elementary flux modes in biochemical reaction systems (1994). FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics}
 \lean{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.OpenThermodynamics}
+\uses{Chemlib.Bridges.StoichiometricSystemInterface,Chemlib.Foundations.Premises,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleClass,Chemlib.Thermodynamics.OpenThermodynamics}
 \proves{Chemlib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation}
 \noindent\textit{Primary literature:} Haldane, Enzymes (1930); Segel, Enzyme Kinetics (1975), Ch. 9.\par
 
@@ -101,7 +101,7 @@
 \label{Chemlib.Biochemistry.ProteinLigandBindingAdair}
 \lean{Chemlib.Biochemistry.ProteinLigandBindingAdair}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
 \proves{Chemlib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_eq_variance}
 \noindent\textit{Primary literature:} J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 2.\par
 
@@ -125,7 +125,7 @@
 \label{Chemlib.Biochemistry.WymanLinkage}
 \lean{Chemlib.Biochemistry.WymanLinkage}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ThermoTactics,Chemlib.StatisticalMechanics.GrandCanonical,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.StatisticalMechanics.GrandCanonical}
 \proves{Chemlib.Biochemistry.WymanLinkage.mixedPartials_eq_covariance}
 \noindent\textit{Primary literature:} J. Wyman and S. J. Gill, Binding and Linkage (1990), Ch. 1.\par
 
@@ -141,7 +141,7 @@
 \label{Chemlib.Biochemistry.PathwayThermodynamicFeasibility}
 \lean{Chemlib.Biochemistry.PathwayThermodynamicFeasibility}
 \leanok
-\uses{Chemlib.Foundations.MotzkinTransposition,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleInterface}
+\uses{Chemlib.Foundations.MotzkinTransposition,Chemlib.Kinetics.DetailedBalance,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleInterface}
 \proves{Chemlib.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W16-PathwayThermodynamicFeasibility-v4.\par
 

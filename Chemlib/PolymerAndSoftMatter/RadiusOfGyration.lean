@@ -7,7 +7,6 @@ module
 
 public import Chemlib.PolymerAndSoftMatter.StepGrowth
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -144,10 +143,12 @@ theorem gaussian_radius_endpoint_ratio {N b : ℝ} (hN : 0 < N) (hb : 0 < b) :
 /-- Root-mean-square radius obtained from the Gaussian pair average. -/
 def gaussianRadius (N b : ℝ) : ℝ := √(gaussianRadiusSq N b)
 
+/-- The Gaussian radius is the square root of one sixth of the mean squared displacement. -/
 theorem gaussianRadius_eq {N : ℝ} (hN : 0 < N) (b : ℝ) :
     gaussianRadius N b = √(N * b ^ 2 / 6) := by
   rw [gaussianRadius, gaussianRadiusSq_eq hN]
 
+/-- With positive segment length the radius increases with chain length. -/
 theorem gaussianRadius_strictMonoOn {b : ℝ} (hb : 0 < b) :
     StrictMonoOn (fun N => gaussianRadius N b) (Set.Ioi 0) := by
   intro x hx y hy hxy
@@ -156,6 +157,7 @@ theorem gaussianRadius_strictMonoOn {b : ℝ} (hb : 0 < b) :
   rw [gaussianRadius_eq hx, gaussianRadius_eq hy]
   exact Real.sqrt_lt_sqrt (by positivity) (by gcongr)
 
+/-- Rescaling chain length scales the radius by the square root of the factor. -/
 theorem gaussianRadius_scale {N c : ℝ} (hN : 0 < N) (hc : 0 ≤ c) (b : ℝ) :
     gaussianRadius (c * N) b = √c * gaussianRadius N b := by
   rcases hc.eq_or_lt with rfl | hc
@@ -164,6 +166,7 @@ theorem gaussianRadius_scale {N c : ℝ} (hN : 0 < N) (hc : 0 ≤ c) (b : ℝ) :
   congr 1
   ring
 
+/-- The radius per square root of chain length is the segment length divided by √6. -/
 theorem gaussianRadius_div_sqrt {N b : ℝ} (hN : 0 < N) (hb : 0 ≤ b) :
     gaussianRadius N b / √N = b / √6 := by
   rw [gaussianRadius_eq hN, Real.sqrt_div (by positivity), Real.sqrt_mul hN.le, Real.sqrt_sq hb]
@@ -336,11 +339,12 @@ theorem rescaledRadius_eq {n c : ℝ} (hn : 0 < n) (hc : 0 ≤ c)
 
 open Chemlib.Foundations
 
-/-- The continuum gyration variance equals one sixth of the freely jointed
-endpoint response at the same segment count. -/
+/-- The continuum gyration variance is one sixth of the mean squared endpoint distance. -/
 theorem gyration_response (m : FreelyJointedChain.ModelAssumptions) :
-    gaussianRadiusSq m.segments m.length = LinearTransportLaw.J m m.segments / 6 := by
-  rw [FreelyJointedChain.chain_response, FreelyJointedChain.endpoint_mean_square,
+    gaussianRadiusSq m.segments m.length =
+      FreelyJointedChain.mean m.segments (fun p =>
+        FreelyJointedChain.squaredLength (FreelyJointedChain.endpoint m.length p)) / 6 := by
+  rw [FreelyJointedChain.endpoint_mean_square,
     gaussianRadiusSq_eq (Nat.cast_pos.mpr m.segments_pos)]
 
 /-- For a step-growth sample the continuum variance at mean chain length
@@ -349,8 +353,8 @@ theorem batch_variance (m : StepGrowth.LinearBatch) (b : ℝ) :
     gaussianRadiusSq (StepGrowth.sfDPn m.p) b =
       StepGrowth.carothersDPn m.p * (b ^ 2 / 6) := by
   have hp : 0 < StepGrowth.carothersDPn m.p :=
-    div_pos one_pos (sub_pos.mpr m.law.conversion.2)
-  rw [StepGrowth.sfDPn_eq_carothers m.law.conversion, gaussianRadiusSq_eq hp, mul_div_assoc]
+    div_pos one_pos (sub_pos.mpr m.conversion.2)
+  rw [StepGrowth.sfDPn_eq_carothers m.conversion, gaussianRadiusSq_eq hp, mul_div_assoc]
 
 /-- A linear size readout retains the square-root scaling with chain length. -/
 theorem size_readout {M : Type*} [LinearTransportLaw M] (m : M) {n c : ℝ}

@@ -8,6 +8,7 @@ module
 public import Chemlib.AnalyticalChemistry.All
 public import Chemlib.Biochemistry.All
 public import Chemlib.Bridges.All
+public import Chemlib.Bridges.DimensionalLaws
 public import Chemlib.ChemicalEngineering.All
 public import Chemlib.Composition.All
 public import Chemlib.ComputationalChemistry.All
@@ -15,7 +16,6 @@ public import Chemlib.Dynamics.All
 public import Chemlib.Electrochemistry.All
 public import Chemlib.EnvironmentalAndGeochemistry.All
 public import Chemlib.Foundations.All
-public import Chemlib.Foundations.DimensionalLaws
 public import Chemlib.Kinetics.All
 public import Chemlib.MaterialsAndSolidState.All
 public import Chemlib.Meta.All
@@ -32,5 +32,5 @@ public import Chemlib.Thermodynamics.All
 /-!
 # Chemlib root facade
 
-Re-exports every domain barrel and the cross-domain dimensional-law layer.
+Re-exports every domain barrel, including the dimensional laws in Bridges.
 -/

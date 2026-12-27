@@ -4,10 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.StoichiometricSystemClass
 
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 public import Chemlib.Composition.SignalFlowGraphsCore
 
 /-!
@@ -54,6 +52,7 @@ instance local to the chosen signal space. -/
 
 open CategoryTheory
 
+/-- Linear relations compose by hiding the intermediate signal bank. -/
 instance : Category (Arity K) where
   Hom m n := LinRel K m n
   id m := identity K m
@@ -132,6 +131,7 @@ def transportIso {a b : Arity K} (h : a = b) : a ≅ b where
   hom_inv_id := comp_transport h h.symm
   inv_hom_id := comp_transport h.symm h
 
+/-- The tensor on signal banks concatenates their ports. -/
 instance : MonoidalCategoryStruct (Arity K) where
   tensorObj m n := Nat.add m n
   tensorUnit := (0 : ℕ)
@@ -142,6 +142,7 @@ instance : MonoidalCategoryStruct (Arity K) where
   leftUnitor x := transportIso (Nat.zero_add x)
   rightUnitor x := transportIso (Nat.add_zero x)
 
+/-- Parallel composition of linear relations satisfies the monoidal laws. -/
 @[no_expose] instance : MonoidalCategory (Arity K) := MonoidalCategory.ofTensorHom
   (fun _ _ => tensor_identity) (by intros; rfl) (by intros; rfl)
   (fun f g h i => (tensor_comp f h g i).symm)
@@ -218,6 +219,7 @@ private theorem produces_unassoc (x : Signal K m) (y : Signal K n) (z : Signal K
 private theorem rel_ext {R S : LinRel K m n} (h : ∀ x y, (x, y) ∈ R ↔ (x, y) ∈ S) : R = S :=
   SetLike.ext fun ⟨x, y⟩ => h x y
 
+/-- Exchanging signal banks gives a symmetric braiding. -/
 @[no_expose] instance : SymmetricCategory (Arity K) where
   braiding x y := {
     hom := braiding K x y
@@ -268,6 +270,7 @@ inductive Rewrite : {m n : ℕ} → SFG K m n → SFG K m n → Prop where
   | trace {m n k : ℕ} {f g : SFG K (m + k) (n + k)} :
       Rewrite f g → Rewrite (f.trace (k := k)) g.trace
 
+/-- Every contextual rewrite preserves the evaluated linear relation. -/
 theorem rewrite_sound {f g : SFG K m n} (h : Rewrite f g) : eval f = eval g := by
   induction h with
   | id_seq f => exact identity_comp _
@@ -285,6 +288,7 @@ abbrev Arrow (K : Type*) (m n : ℕ) := Quot (@Rewrite K m n)
 /-- Port counts as objects of the category of diagrams over a fixed field. -/
 @[expose] def Object (_K : Type*) := ℕ
 
+/-- Diagram classes compose by serial connection. -/
 instance : Category (Object K) where
   Hom m n := Arrow K m n
   id m := Quot.mk _ (.id m)
@@ -303,6 +307,7 @@ instance : Category (Object K) where
   map_id _ := rfl
   map_comp f g := Quot.inductionOn f fun _ => Quot.inductionOn g fun _ => rfl
 
+/-- The semantics functor evaluates any representative of a diagram class. -/
 theorem semanticsFunctor_eval (f : SFG K m n) :
     (semanticsFunctor K).map (X := (m : Object K)) (Y := (n : Object K)) (Quot.mk _ f) = eval f :=
   rfl
@@ -342,17 +347,5 @@ theorem integratedSignal_rewrite {f g : SFG ℝ m n} (h : SFG.Rewrite f g)
 end
 
 end
-
-end Chemlib.Composition.SignalFlowGraphs
-
-namespace Chemlib.Composition.SignalFlowGraphs
-
-open Chemlib.Foundations StoichiometricSystem
-
-/-- The graph of a stoichiometric matrix realizes the corresponding change signal. -/
-theorem balance_signal {M : Type*} {n r : ℕ} [StoichiometricSystem M (Fin n) (Fin r)]
-    (m : M) (v : Signal ℝ r) :
-    (v, change m v) ∈ ofMatrix (Stoichiometry.castReal (ν m)) := by
-  exact (mem_ofMatrix _ _ _).mpr (balance m v)
 
 end Chemlib.Composition.SignalFlowGraphs

@@ -8,13 +8,10 @@ public import Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
 public import Chemlib.Biochemistry.MetabolicControlAnalysis
 public import Chemlib.AnalyticalChemistry.FourierTransformInstrumentation
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 /-!
 # Kinetic methods of analysis
 
@@ -33,7 +30,7 @@ resolve two independent components with different rate constants.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` packages a positive effective rate
+- **Premise structure**: `KineticAssayModel` packages a positive effective rate
   constant `k`, a nonnegative initial concentration `c 0`, and the global
   first-order depletion ODE `HasDerivAt c (-k * c t) t`.
 - **Physical idealizations**: Homogeneous excess-reagent pseudo-first-order
@@ -55,23 +52,27 @@ open scoped Topology
 
 /-- The trajectory satisfies a constant-coefficient depletion law. Time zero is
 the initial sample, and reported measurements use nonnegative times. -/
-structure ModelAssumptions where
+structure KineticAssayModel where
   /-- First-order depletion rate constant. -/
   k : ℝ
   /-- Analyte concentration as a function of time. -/
   c : ℝ → ℝ
+  /-- The depletion rate is positive. -/
   k_pos : 0 < k
+  /-- The initial analyte concentration is nonnegative. -/
   initial_nonneg : 0 ≤ c 0
+  /-- The trajectory obeys first-order depletion. -/
   ode : ∀ t, HasDerivAt c (-k * c t) t
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+/-- Unit-rate exponential depletion realizes the kinetic assay assumptions. -/
+theorem kineticAssayModel_nonempty : Nonempty KineticAssayModel := by
   refine ⟨⟨1, fun t => Real.exp (-t), zero_lt_one, (Real.exp_pos _).le, fun t => ?_⟩⟩
   simpa using (hasDerivAt_id t).neg.exp
 
 /-- Product concentration measured from the initial baseline. -/
-def change (m : ModelAssumptions) (t : ℝ) : ℝ := m.c 0 - m.c t
+def change (m : KineticAssayModel) (t : ℝ) : ℝ := m.c 0 - m.c t
 
-private theorem integratingFactor (m : ModelAssumptions) (t : ℝ) :
+private theorem integratingFactor (m : KineticAssayModel) (t : ℝ) :
     m.c t * Real.exp (m.k * t) = m.c 0 := by
   have hd (s : ℝ) : HasDerivAt (fun u => m.c u * Real.exp (m.k * u)) 0 s := by
     have he : HasDerivAt (fun u => Real.exp (m.k * u)) (Real.exp (m.k * s) * m.k) s := by
@@ -82,51 +83,53 @@ private theorem integratingFactor (m : ModelAssumptions) (t : ℝ) :
     (fun s => (hd s).deriv) t 0
 
 /-- The integrating factor solves the initial-value problem for any trajectory. -/
-theorem concentration_eq_exp (m : ModelAssumptions) (t : ℝ) :
+theorem concentration_eq_exp (m : KineticAssayModel) (t : ℝ) :
     m.c t = m.c 0 * Real.exp (-(m.k * t)) := by
   rw [Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
   exact integratingFactor m t
 
-private theorem change_hasDerivAt (m : ModelAssumptions) (t : ℝ) :
+private theorem change_hasDerivAt (m : KineticAssayModel) (t : ℝ) :
     HasDerivAt (change m) (m.k * m.c t) t := by
   unfold change
   simpa using (m.ode t).const_sub (m.c 0)
 
 /-- The initial tangent has the same positive calibration coefficient k for all loadings. -/
-theorem initialRate_eq (m : ModelAssumptions) : deriv (change m) 0 = m.k * m.c 0 :=
+theorem initialRate_eq (m : KineticAssayModel) : deriv (change m) 0 = m.k * m.c 0 :=
   (change_hasDerivAt m 0).deriv
 
 /-- The fraction converted at a given rate and time. -/
 def conversion (k t : ℝ) : ℝ := 1 - Real.exp (-(k * t))
 
 /-- Fixed-time product concentration is exactly proportional to the initial loading. -/
-theorem fixedTime_change (m : ModelAssumptions) (t : ℝ) :
+theorem fixedTime_change (m : KineticAssayModel) (t : ℝ) :
     change m t = m.c 0 * conversion m.k t := by
   unfold change conversion
   rw [concentration_eq_exp m t]
   ring
 
+/-- The conversion fraction lies strictly between zero and one at positive times. -/
 theorem fixedTime_slope_bounds {k t : ℝ} (hk : 0 < k) (ht : 0 < t) :
     0 < conversion k t ∧ conversion k t < 1 := by
   exact ⟨sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos (mul_pos hk ht))),
     sub_lt_self _ (Real.exp_pos _)⟩
 
 /-- A detector with positive sensitivity has a positive fixed-time calibration slope. -/
-theorem fixedTime_detector (m : ModelAssumptions) {gain t : ℝ} (hg : 0 < gain) (ht : 0 < t) :
+theorem fixedTime_detector (m : KineticAssayModel) {gain t : ℝ} (hg : 0 < gain) (ht : 0 < t) :
     gain * change m t = (gain * conversion m.k t) * m.c 0 ∧ 0 < gain * conversion m.k t := by
   exact ⟨by rw [fixedTime_change]; ring, mul_pos hg (fixedTime_slope_bounds m.k_pos ht).1⟩
 
 /-- The difference between the initial tangent and the measured secant rate. -/
-def rateBias (m : ModelAssumptions) (t : ℝ) : ℝ := deriv (change m) 0 - change m t / t
+def rateBias (m : KineticAssayModel) (t : ℝ) : ℝ := deriv (change m) 0 - change m t / t
 
-theorem fixedTime_underestimates_initialRate (m : ModelAssumptions) (hc : 0 < m.c 0)
+/-- A finite-time average underestimates the initial rate for positive loading. -/
+theorem fixedTime_underestimates_initialRate (m : KineticAssayModel) (hc : 0 < m.c 0)
     {t : ℝ} (ht : 0 < t) : 0 < rateBias m t := by
   rw [rateBias, sub_pos, div_lt_iff₀ ht, initialRate_eq, fixedTime_change]
   unfold conversion
   have h := Real.one_sub_lt_exp_neg (mul_pos m.k_pos ht).ne'
   nlinarith only [mul_pos hc (sub_pos.mpr h)]
 
-private theorem rateBias_hasDerivAt (m : ModelAssumptions) {t : ℝ} (ht : t ≠ 0) :
+private theorem rateBias_hasDerivAt (m : KineticAssayModel) {t : ℝ} (ht : t ≠ 0) :
     HasDerivAt (rateBias m) ((change m t - m.k * m.c t * t) / t ^ 2) t := by
   unfold rateBias
   convert (((change_hasDerivAt m t).div (hasDerivAt_id t) ht).const_sub
@@ -136,7 +139,7 @@ private theorem rateBias_hasDerivAt (m : ModelAssumptions) {t : ℝ} (ht : t ≠
     ring
 
 /-- The rate bias grows strictly with conversion in a nonblank sample. -/
-theorem rateBias_lt_of_change_lt (m : ModelAssumptions) (hc : 0 < m.c 0)
+theorem rateBias_lt_of_change_lt (m : KineticAssayModel) (hc : 0 < m.c 0)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (h : change m s < change m t) :
     rateBias m s < rateBias m t := by
   have hst : s < t := by
@@ -157,8 +160,8 @@ theorem rateBias_lt_of_change_lt (m : ModelAssumptions) (hc : 0 < m.c 0)
   unfold change
   linarith only [show m.c x * (m.k * x + 1) = m.k * m.c x * x + m.c x by ring, hgap]
 
-theorem rateBias_tendsto_zero (m : ModelAssumptions) :
-    Tendsto (rateBias m) (𝓝[>] 0) (𝓝 0) := by
+/-- The rate bias vanishes as the sampling interval shrinks. -/
+theorem rateBias_tendsto_zero (m : KineticAssayModel) : Tendsto (rateBias m) (𝓝[>] 0) (𝓝 0) := by
   have h := (change_hasDerivAt m 0).tendsto_slope_zero_right
   have hs : Tendsto (fun t => change m t / t) (𝓝[>] 0) (𝓝 (m.k * m.c 0)) := by
     simpa [change, smul_eq_mul, div_eq_inv_mul] using h
@@ -167,7 +170,7 @@ theorem rateBias_tendsto_zero (m : ModelAssumptions) :
     (tendsto_const_nhds (x := m.k * m.c 0) (f := 𝓝[>] (0 : ℝ))).sub hs
 
 /-- A product threshold between zero and the initial loading has one positive hitting time. -/
-theorem variableTime_threshold (m : ModelAssumptions) {p : ℝ} (hp : 0 < p) (hp0 : p < m.c 0) :
+theorem variableTime_threshold (m : KineticAssayModel) {p : ℝ} (hp : 0 < p) (hp0 : p < m.c 0) :
     let T := Real.log (m.c 0 / (m.c 0 - p)) / m.k
     0 < T ∧ ∀ t, change m t = p ↔ t = T := by
   dsimp only
@@ -191,18 +194,21 @@ theorem variableTime_threshold (m : ModelAssumptions) {p : ℝ} (hp : 0 < p) (hp
     field_simp
     ring
 
-theorem variableTime_recover_initial (m : ModelAssumptions) {t p : ℝ} (ht : 0 < t)
+/-- Threshold and elapsed time recover the initial concentration. -/
+theorem variableTime_recover_initial (m : KineticAssayModel) {t p : ℝ} (ht : 0 < t)
     (hit : change m t = p) : m.c 0 = p / conversion m.k t := by
   rw [eq_div_iff (fixedTime_slope_bounds m.k_pos ht).1.ne', ← fixedTime_change, hit]
 
 /-- Additive product reading in concentration units for two independent analytes. -/
-def mixture (a b : ModelAssumptions) (t : ℝ) : ℝ := change a t + change b t
+def mixture (a b : KineticAssayModel) (t : ℝ) : ℝ := change a t + change b t
 
-theorem mixture_initialRate (a b : ModelAssumptions) :
+/-- The mixture tangent sums the two initial rates. -/
+theorem mixture_initialRate (a b : KineticAssayModel) :
     deriv (mixture a b) 0 = a.k * a.c 0 + b.k * b.c 0 :=
   ((change_hasDerivAt a 0).add (change_hasDerivAt b 0)).deriv
 
-theorem mixture_fixedTime (a b : ModelAssumptions) (t : ℝ) :
+/-- The mixture signal is linear in both initial concentrations. -/
+theorem mixture_fixedTime (a b : KineticAssayModel) (t : ℝ) :
     mixture a b t = conversion a.k t * a.c 0 + conversion b.k t * b.c 0 := by
   rw [mixture, fixedTime_change, fixedTime_change]
   ring
@@ -217,6 +223,7 @@ private theorem conversion_double (k t : ℝ) :
   rw [show -(k * (2 * t)) = -(k * t) + -(k * t) by ring, Real.exp_add]
   ring
 
+/-- Distinct rates make the two-time calibration matrix invertible. -/
 theorem mixture_determinant_ne_zero {ka kb t : ℝ} (ha : 0 < ka) (hb : 0 < kb)
     (hk : ka ≠ kb) (ht : 0 < t) : calibrationDet ka kb t ≠ 0 := by
   have he : Real.exp (-(kb * t)) ≠ Real.exp (-(ka * t)) := by
@@ -231,7 +238,7 @@ theorem mixture_determinant_ne_zero {ka kb t : ℝ} (ha : 0 < ka) (hb : 0 < kb)
     (fixedTime_slope_bounds hb ht).1.ne') (sub_ne_zero.mpr he)
 
 /-- Two timed measurements determine both initial concentrations by elimination. -/
-theorem mixture_recover_both (a b : ModelAssumptions) (hk : a.k ≠ b.k) {t : ℝ} (ht : 0 < t) :
+theorem mixture_recover_both (a b : KineticAssayModel) (hk : a.k ≠ b.k) {t : ℝ} (ht : 0 < t) :
     a.c 0 = (mixture a b t * conversion b.k (2 * t) - mixture a b (2 * t) * conversion b.k t) /
       calibrationDet a.k b.k t ∧
     b.c 0 = (conversion a.k t * mixture a b (2 * t) - conversion a.k (2 * t) * mixture a b t) /
@@ -241,14 +248,14 @@ theorem mixture_recover_both (a b : ModelAssumptions) (hk : a.k ≠ b.k) {t : �
     simp only [mixture_fixedTime, calibrationDet] <;> ring
 
 /-- Equal-rate components with the same total loading give identical timed readings. -/
-theorem mixture_equalRates (a b u v : ModelAssumptions) (hb : b.k = a.k)
+theorem mixture_equalRates (a b u v : KineticAssayModel) (hb : b.k = a.k)
     (hu : u.k = a.k) (hv : v.k = a.k) (hs : a.c 0 + b.c 0 = u.c 0 + v.c 0) :
     mixture a b = mixture u v := by
   funext t
   simp only [mixture_fixedTime, hb, hu, hv, ← mul_add, hs]
 
 /-- Physical admissibility of both residual and converted concentrations after time zero. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) {t : ℝ} (ht : 0 < t) :
+theorem kineticAssayModel_bridge (m : KineticAssayModel) {t : ℝ} (ht : 0 < t) :
     0 ≤ m.c t ∧ 0 ≤ change m t ∧ m.c t + change m t = m.c 0 := by
   have hc := m.initial_nonneg
   exact ⟨by rw [concentration_eq_exp]; positivity,
@@ -258,7 +265,7 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) {t : ℝ} (ht : 0 < t) :
 open Chemlib.Foundations.Premises
 
 /-- Dividing the measured change by the initial concentration gives the conversion. -/
-@[chemlib_simp] theorem change_div_initial (m : ModelAssumptions)
+@[chemlib_simp] theorem change_div_initial (m : KineticAssayModel)
     (initial : PositiveConcentration) (hc : m.c 0 = initial.c) (t : ℝ) :
     change m t / initial.c = conversion m.k t := by
   rw [fixedTime_change, hc, mul_div_cancel_left₀ _ initial.c_pos.ne']
@@ -301,34 +308,13 @@ open Chemlib.Kinetics ReversibleInterface
 theorem depletion_iff_affinity {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
     (hx : x ∈ domain m) (a b : Quantity Concentration) (dt : Quantity (base .time))
     (h : (meanConsumptionRate a b dt).value = netFlux m x) :
-    0 < (meanConsumptionRate a b dt).value ↔ 0 < affinity m x := by
-  rw [h, netFlux_pos_iff m x hx]
-
-open Chemlib.Foundations
-
-/-- First-order consumption maps concentration to disappearance rate. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
-  L m := m.k
-  J m x := (m.k) * x
-  nonneg m := m.k_pos.le
-  linear _ _ := rfl
-
-/-- The initial tangent gives the response at the initial concentration. -/
-theorem initialRate_response (m : ModelAssumptions) :
-    deriv (change m) 0 = LinearTransportLaw.J m (m.c 0) := by
-  rw [initialRate_eq, LinearTransportLaw.linear]
-  rfl
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+    0 < (meanConsumptionRate a b dt).value ↔ 0 < affinity m x := by rw [h, netFlux_pos_iff m x hx]
 
 /-- A thermochemical kcal/mol expressed in kJ/mol. -/
-theorem activation_kj :
-    toUnits kJPerMolScale kilocaloriePerMole = 4.184 := by
-  chemlib_convert
+theorem activation_kj : toUnits kJPerMolScale kilocaloriePerMole = 4.184 := by chemlib_convert
 
 /-- A kJ/mol expressed in thermochemical kcal/mol. -/
-theorem activation_kcal :
-    toUnits kcalPerMolScale kilojoulePerMole = 1 / 4.184 := by
+theorem activation_kcal : toUnits kcalPerMolScale kilojoulePerMole = 1 / 4.184 := by
   chemlib_convert
 
 /-- Molar thermal energy at 298.15 K in kJ/mol. -/
@@ -342,7 +328,7 @@ theorem assay_body :
   chemlib_interval
 
 /-- A rate equal to bin k gives a dimensionless exposure of k over the full record. -/
-theorem conversion_over_record (m : ModelAssumptions) (n k : ℕ) (dt : ℝ)
+theorem conversion_over_record (m : KineticAssayModel) (n k : ℕ) (dt : ℝ)
     (hd : (n : ℝ) * dt ≠ 0) (h : m.k = FourierTransformInstrumentation.binFrequency n dt k) :
     change m (n * dt) = m.c 0 * (1 - Real.exp (-(k : ℝ))) := by
   rw [fixedTime_change, conversion, h, FourierTransformInstrumentation.binFrequency,

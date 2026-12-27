@@ -8,7 +8,6 @@ public import Chemlib.SurfaceAndCatalysis.ThermalDesorptionQuantity
 public import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 public import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 public import Chemlib.SurfaceAndCatalysis.EyringTST
-public import Chemlib.Meta.CRNTactics
 
 public import Chemlib.SurfaceAndCatalysis.MetalDispersion
 public import Chemlib.SurfaceAndCatalysis.AdsorptionRelaxation
@@ -17,10 +16,6 @@ public import Chemlib.SurfaceAndCatalysis.SurfaceDiffusion
 public import Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
-public import Chemlib.Meta.DimEq
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Dimensional laws for surface catalysis
@@ -186,15 +181,6 @@ theorem impingementDensity_si (hP : 0 < P.value) (hT : 0 < T.value) :
 
 end
 
-end
-
-end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-
-noncomputable section
-
-namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open IsothermClass AdsorptionIsotherm
 
 /-- Number of moles adsorbed at the specified pressure on a surface of known capacity. -/
@@ -247,36 +233,7 @@ theorem dispersion_limit (v : Quantity Volume) (a : Quantity Area) (d : Quantity
   rw [MarsVanKrevelen.turnoverQ_value]
   exact (MarsVanKrevelen.rate_resistance_and_bounds ha hb).1
 
-end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-
 end
-
-namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-
-/-- Four successive surface intermediates in a turnover cycle. -/
-def turnoverMatrix : Matrix (Fin 4) (Fin 4) ℚ :=
-  !![-1, 0, 0, 1;
-     1, -1, 0, 0;
-     0, 1, -1, 0;
-     0, 0, 1, -1]
-
-/-- A strictly positive conserved weighting of the turnover coordinates. -/
-theorem turnover_conserved_weights :
-    ∃ w : Fin 4 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 4,
-      ∑ i, w i * turnoverMatrix i j = 0 := by
-  chemlib_crn
-
-/-- A steady flux that uses every turnover channel. -/
-theorem turnover_steady_flux :
-    ∃ v : Fin 4 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 4,
-      ∑ j, turnoverMatrix i j * v j = 0 := by
-  chemlib_crn
-
-end Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-
-namespace Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
-
-open Chemlib.Foundations.Units
 
 /-- A subunit partition ratio and repulsive lateral interactions give a positive
 sum of the activation and interaction energies. -/

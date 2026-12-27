@@ -6,9 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Dynamics.FlowClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -45,6 +43,14 @@ variable (vf : (ι → ℝ) → (ι → ℝ)) (x₀ : ι → ℝ) (x : ℝ → �
 /-- Initial condition and within-domain ODE on the nonnegative half-line. -/
 def IsForwardSolutionIci : Prop :=
   x 0 = x₀ ∧ ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt x (vf (x t)) (Ici 0) t
+
+/-- The derivative law on a forward semiflow supplies a half-line solution. -/
+theorem orbit_solution {S : Type*} (m : DynamicalFlow (S → ℝ))
+    (f : (S → ℝ) → S → ℝ) {x : S → ℝ} (hx : x ∈ m.invariantSet)
+    (hd : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt (fun s => m.flow s x)
+      (f (m.flow t x)) (Set.Ici 0) t) :
+    IsForwardSolutionIci f x (fun s => m.flow s x) :=
+  ⟨m.flow_zero x hx, hd⟩
 
 /-- Functions represent forward trajectories up to agreement on the half-line. -/
 def IsGlobalForwardSolution : Prop :=
@@ -223,19 +229,5 @@ noncomputable def speciesStep (vf : (ι → ℝ) → ι → ℝ) (x : ι → ℝ
       toUnits u (⟨vf x i⟩ : Quantity ReactionRate) * toUnits u dt := by
   unfold speciesStep
   chemlib_units
-
-end Chemlib.Dynamics
-
-namespace Chemlib.Dynamics
-
-open DynamicalFlowSystem
-
-/-- The derivative law on a forward semiflow supplies a half-line solution. -/
-theorem orbit_solution {M S : Type*} [DynamicalFlowSystem M (S → ℝ)]
-    (m : M) (f : (S → ℝ) → S → ℝ) {x : S → ℝ} (hx : x ∈ invariantSet m)
-    (hd : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt (fun s => flow m s x)
-      (f (flow m t x)) (Set.Ici 0) t) :
-    IsForwardSolutionIci f x (fun s => flow m s x) :=
-  ⟨flow_zero m x hx, hd⟩
 
 end Chemlib.Dynamics

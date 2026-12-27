@@ -23,7 +23,6 @@ public import Chemlib.Kinetics.DimensionalKinetics
 public import Chemlib.Kinetics.DirectedKernelBridge
 public import Chemlib.Kinetics.EquilibriumFromKinetics
 public import Chemlib.Kinetics.FirstOrderRateLaws
-public import Chemlib.Kinetics.KineticsNetworkInstances
 public import Chemlib.Kinetics.LindemannFalloff
 public import Chemlib.Kinetics.LindemannTransientBounds
 public import Chemlib.Kinetics.MassAction
@@ -36,7 +35,6 @@ public import Chemlib.Kinetics.RRKMRate
 public import Chemlib.Kinetics.ReactionDiffusionMeasure
 public import Chemlib.Kinetics.ReactionDynamicsSynthesis
 public import Chemlib.Kinetics.ReactionNetworkClass
-public import Chemlib.Kinetics.ReactionNetworkInstances
 public import Chemlib.Kinetics.RealReactionNetwork
 public import Chemlib.Kinetics.RelaxationStability
 public import Chemlib.Kinetics.ReversibleClass

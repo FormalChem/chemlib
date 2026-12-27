@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
@@ -12,9 +11,6 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Finite-dimensional variational principle
@@ -335,13 +331,13 @@ variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Complet
 
 /-- Trial energy above the specified lower bound. -/
 def trialExcess : Quantity Energy :=
-  ⟨QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.groundEnergy q⟩
+  ⟨QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.energyLowerBound q⟩
 
 /-- Nonzero trial vectors give nonnegative excess in every coherent system. -/
 @[chemlib_simp] theorem trialExcess_nonneg (hx : x.val ≠ 0) (u : UnitScale) :
     toUnits u (0 : Quantity Energy) ≤ toUnits u (trialExcess q x) :=
   toUnits_le_toUnits u (sub_nonneg.mpr (rayleigh_lower_bound q x hx) :
-    0 ≤ QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.groundEnergy q)
+    0 ≤ QuantumHamiltonianSystem.rayleigh q x - QuantumHamiltonianSystem.energyLowerBound q)
 
 /-- Trial energy differences cancel the common lower bound. -/
 @[chemlib_simp] theorem trialExcess_sub :

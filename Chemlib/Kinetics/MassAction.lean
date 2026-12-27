@@ -5,12 +5,9 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Kinetics.ReactionNetworkClass
-public import Chemlib.Meta.CRNTactics
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Tactic.FieldSimp
 public import Chemlib.Kinetics.Network
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.QuantityBridge
 
 /-!
@@ -211,27 +208,6 @@ end ReactionNetwork
 end
 end Chemlib.Kinetics
 
-namespace Chemlib.Kinetics.MassAction
-
-/-- Reversible dimerization, 2A ⇌ A₂. -/
-def dimerMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
-  !![-2, 2;
-     1, -1]
-
-/-- A strictly positive conserved weighting of the dimer coordinates. -/
-theorem dimer_conserved_weights :
-    ∃ w : Fin 2 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 2,
-      ∑ i, w i * dimerMatrix i j = 0 := by
-  chemlib_crn
-
-/-- A steady flux that uses every dimer channel. -/
-theorem dimer_steady_flux :
-    ∃ v : Fin 2 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 2,
-      ∑ j, dimerMatrix i j * v j = 0 := by
-  chemlib_crn
-
-end Chemlib.Kinetics.MassAction
-
 namespace Chemlib.Kinetics.ReactionNetworkSystem
 
 /-- The class balance is the concrete mass-action velocity, including at the boundary. -/
@@ -251,19 +227,21 @@ noncomputable section
 
 namespace Chemlib.Kinetics
 
-/-- A network with fixed label counts and strictly positive rate coefficients. -/
-structure RatedNetwork (S : Type*) [Fintype S] [DecidableEq S] (c r : ℕ) where
+/-- A network with finite label types and strictly positive rate coefficients. -/
+structure RatedNetwork (S C R : Type*) [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R] where
   /-- Complexes and reaction endpoints. -/
-  network : ReactionNetwork S (Fin c) (Fin r)
+  network : ReactionNetwork S C R
   /-- Rate coefficient of each channel. -/
-  rates : Rates (Fin r)
+  rates : Rates R
   /-- Every channel is active in the positive orthant. -/
   positive : PosRates rates
 
-instance ratedSystem {S : Type*} [Fintype S] [DecidableEq S] {c r : ℕ} :
-    ReactionNetworkSystem (RatedNetwork S c r) S where
-  complexCount _ := c
-  reactionCount _ := r
+instance ratedSystem {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R] :
+    ReactionNetworkSystem (RatedNetwork S C R) S where
+  ComplexLabel _ := C
+  ReactionLabel _ := R
   toNetwork := RatedNetwork.network
   rateConst := RatedNetwork.rates
   rateConst_pos := RatedNetwork.positive
@@ -278,7 +256,7 @@ theorem positiveRates [ReactionNetworkSystem N S] (n : N) :
 
 /-- Channel flux is the rate coefficient times the upstream source monomial. -/
 theorem flux_monomial [ReactionNetworkSystem N S] (n : N) (x : S → ℝ)
-    (r : Fin (reactionCount n)) :
+    (r : ReactionLabel n) :
     massActionFlux n x r =
       rateConst n r * monomial ((toNetwork n).complexVec ((toNetwork n).source r)) x := rfl
 

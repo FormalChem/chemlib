@@ -5,7 +5,7 @@
 \label{Chemlib.Dynamics.Brusselator}
 \lean{Chemlib.Dynamics.Brusselator}
 \leanok
-\uses{Chemlib.Dynamics.LinearSystems,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.LinearSystems,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Kinetics.ReactionNetworkClass}
 \proves{Chemlib.Dynamics.Brusselator.linearized_asymptoticallyStable_iff}
 \noindent\textit{Primary literature:} Prigogine and Lefever, J. Chem. Phys. 48 (1968), 1695–1700.\par
 
@@ -13,7 +13,7 @@
 \label{Chemlib.Dynamics.LotkaVolterra}
 \lean{Chemlib.Dynamics.LotkaVolterra}
 \leanok
-\uses{Chemlib.Dynamics.FirstIntegrals,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.FirstIntegrals,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Kinetics.ReactionNetworkClass}
 \proves{Chemlib.Dynamics.LotkaVolterra.trajectory_periodic}
 \noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos.\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.Dynamics.ReactionDiffusionPDE}
 \lean{Chemlib.Dynamics.ReactionDiffusionPDE}
 \leanok
-\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ReactionDiffusionMeasure,Chemlib.Meta.CRNTactics,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ReactionDiffusionMeasure}
 \proves{Chemlib.Dynamics.ReactionDiffusionPDE.MultiFlow.convergence}
 \noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed., Ch. 7.\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.Dynamics.TuringInstability}
 \lean{Chemlib.Dynamics.TuringInstability}
 \leanok
-\uses{Chemlib.Dynamics.BoxNeumannPoincare,Chemlib.Dynamics.Brusselator,Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.DimEq}
+\uses{Chemlib.Dynamics.BoxNeumannPoincare,Chemlib.Dynamics.Brusselator,Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.QuantityBridge}
 \proves{Chemlib.Dynamics.TuringInstability.Model.continuous_iff}
 \noindent\textit{Primary literature:} Turing, The Chemical Basis of Morphogenesis (1952).\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.Dynamics.NeumannPoincareRD}
 \lean{Chemlib.Dynamics.NeumannPoincareRD}
 \leanok
-\uses{Chemlib.Dynamics.NeumannPoincare,Chemlib.Dynamics.ReactionDiffusionPDE,Chemlib.Dynamics.SobolevWeakPDE,Chemlib.Meta.CRNTactics}
+\uses{Chemlib.Dynamics.NeumannPoincare,Chemlib.Dynamics.ReactionDiffusionPDE}
 \proves{Chemlib.Dynamics.NeumannPoincareRD.Data.tendsto_distance}
 \noindent\textit{Primary literature:} Chemlib/Dynamics/NeumannPoincareRD.lean\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.Dynamics.CaratheodoryFlow}
 \lean{Chemlib.Dynamics.CaratheodoryFlow}
 \leanok
-\uses{Chemlib.Dynamics.Flow}
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.UnitSystems}
 \proves{Chemlib.Dynamics.IsCaratheodoryForwardSolution.massAction_conservation}
 \noindent\textit{Primary literature:} pending\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.Dynamics.PositiveInvariance}
 \lean{Chemlib.Dynamics.PositiveInvariance}
 \leanok
-\uses{Chemlib.Dynamics.CaratheodoryFlow,Chemlib.Dynamics.Flow,Chemlib.Dynamics.NagumoTangency,Chemlib.Foundations.LinearTransportClass}
+\uses{Chemlib.Dynamics.CaratheodoryFlow,Chemlib.Dynamics.Flow,Chemlib.Dynamics.NagumoTangency}
 \proves{Chemlib.Dynamics.PositiveInvariance.exists_exponential_lower_bound}
 \noindent\textit{Primary literature:} pending\par
 
@@ -78,7 +78,7 @@
 \lean{Chemlib.Dynamics.FlowClass}
 \leanok
 \uses{Chemlib.Foundations.DimensionalChemistry}
-\proves{Chemlib.Dynamics.DynamicalFlowSystem.energy_le_initial}
+\proves{Chemlib.Dynamics.DynamicalFlow.energy_le_initial}
 \noindent\textit{Primary literature:} Chemlib/Dynamics/FlowClass.lean\par
 
 \section{Positive Picard trajectories and forward LaSalle invariance}
@@ -101,7 +101,7 @@
 \label{Chemlib.Dynamics.Flow}
 \lean{Chemlib.Dynamics.Flow}
 \leanok
-\uses{Chemlib.Dynamics.FlowClass,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Dynamics.FlowClass,Chemlib.Kinetics.MassAction}
 \proves{Chemlib.Dynamics.isGlobalForwardSolution_iff_ici}
 \noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013).\par
 
@@ -117,7 +117,7 @@
 \label{Chemlib.Dynamics.LogisticGrowth}
 \lean{Chemlib.Dynamics.LogisticGrowth}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.Dynamics.LogisticGrowth.logisticODE_unique}
 \noindent\textit{Primary literature:} Verhulst, Corresp. Math. Phys. 10 (1838), 113-121; Strogatz, Nonlinear Dynamics and Chaos, 2nd ed. (2015), Ch. 2.\par
 
@@ -133,7 +133,7 @@
 \label{Chemlib.Dynamics.LinearSystems}
 \lean{Chemlib.Dynamics.LinearSystems}
 \leanok
-\uses{Chemlib.Dynamics.Flow,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.Flow}
 \proves{Chemlib.Dynamics.LinearSystems.solution_eq_exponential}
 \noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos, 3rd ed. (2013); Perko, Differential Equations and Dynamical Systems, 3rd ed. (2001).\par
 
@@ -141,7 +141,7 @@
 \label{Chemlib.Dynamics.ScalarFlows}
 \lean{Chemlib.Dynamics.ScalarFlows}
 \leanok
-\uses{Chemlib.Dynamics.Flow,Chemlib.Dynamics.LogisticGrowth,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.Flow,Chemlib.Dynamics.LogisticGrowth}
 \proves{Chemlib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg}
 \noindent\textit{Primary literature:} Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.\par
 
@@ -149,7 +149,7 @@
 \label{Chemlib.Dynamics.DetailedBalance}
 \lean{Chemlib.Dynamics.DetailedBalance}
 \leanok
-\uses{Chemlib.Dynamics.LinearSystems,Chemlib.Foundations.DirectedMatrixTree,Chemlib.Foundations.PerronFrobenius,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.CRNTactics,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.LinearSystems,Chemlib.Foundations.DirectedMatrixTree,Chemlib.Foundations.PerronFrobenius}
 \proves{Chemlib.Dynamics.DetailedBalance.transition_tendsto}
 \noindent\textit{Primary literature:} Anderson and Kurtz, Stochastic Analysis of Biochemical Systems (2015), Ch. 2.\par
 
@@ -157,7 +157,7 @@
 \label{Chemlib.Dynamics.BendixsonDulac}
 \lean{Chemlib.Dynamics.BendixsonDulac}
 \leanok
-\uses{Chemlib.Dynamics.FirstIntegrals,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.FirstIntegrals}
 \proves{Chemlib.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit}
 \noindent\textit{Primary literature:} I. Bendixson, Acta Mathematica 24 (1901), 1-88; H. Dulac, C. R. Acad. Sci. 204 (1937), 1703-1706\par
 
@@ -165,6 +165,6 @@
 \label{Chemlib.Dynamics.LaSalle}
 \lean{Chemlib.Dynamics.LaSalle}
 \leanok
-\uses{Chemlib.Dynamics.BendixsonDulac,Chemlib.Dynamics.LinearSystems,Chemlib.Dynamics.LotkaVolterra,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.BendixsonDulac,Chemlib.Dynamics.LinearSystems,Chemlib.Dynamics.LotkaVolterra,Chemlib.Kinetics.ReactionNetworkClass}
 \proves{Chemlib.Dynamics.LaSalle.laSalle_invariance}
 \noindent\textit{Primary literature:} J. P. LaSalle, Proc. Natl. Acad. Sci. USA 46 (1960), 363–365; H. K. Khalil, Nonlinear Systems (3rd ed., 2002), Ch. 4\par

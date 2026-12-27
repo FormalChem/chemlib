@@ -1,7 +1,7 @@
 # API 演进与兼容契约
 
-本文档规定 `chemlib` 公共 API 的演进方式：`@[deprecated]` 生命周期、发布版本之间的零回归
-兼容契约，以及新声明、新模块、新策略与新核心类型类晋升进入本库的规则。它与
+本文档规定 `chemlib` 公共 API 的演进方式：pre-1.0 锁步破坏性变更与审计政策、发布验证契约，
+以及新声明、新模块、新策略与新核心类型类晋升进入本库的规则。它与
 [`../DECISION_MAKING.md`](../DECISION_MAKING.md)（语义化版本与决策层级）和
 [`../GOVERNANCE.md`](../GOVERNANCE.md)（七项晋升标准）互为补充。
 
@@ -22,54 +22,75 @@
   `@[chemlib_maxwell_simp]` 属性、策略名与语法，以及模块导入路径（含各领域 `All` 汇总模块与
   根入口 `Chemlib`）。
 
-## 2. `@[deprecated]` API 生命周期
+## 2. Pre-1.0 锁步破坏性变更政策
 
-在 `v1.0.0` 之前，每个发布版本都保持向后兼容与增量添加。当某个公共声明必须改名、迁移、
-改型或被替代时，按以下生命周期处理：
+在 `v1.0.0` 之前，`chemlib` 是 pre-1.0 库，**不**承诺仅向后兼容的增量发布、兼容垫片、转发别名
+或 `@[deprecated]` 保留周期。当删除真实架构包袱需要时，发布可以改名、迁移、改型或删除公共
+声明；`v1.0.0` 之前的任何完整 Lean 公共 API 破坏性变更至少升 MINOR。破坏性变更是允许的，
+但绝不静默发生：它们必须与以下义务锁步交付。
 
-1. **引入替代实现。** 先添加新的公共声明（或模块），完成目录登记、语义审计与文档更新。
-   替代实现必须先通过证明，再弃用旧实现。
-2. **标记旧声明为弃用。** 为旧声明附加 Lean 的
-   `@[deprecated "请改用 <替代声明>。<迁移说明>" (since := "<版本号>")]` 属性。被弃用声明
-   保留完全相同的名称、类型与证明，下游既有代码无需修改即可继续编译与核验；该属性会给出
-   指向替代声明的警告。
-3. **保留别名或转发定义。** 若旧声明是 `def`、`abbrev`、`structure`、`class`、`instance`
-   或策略，保留具有原签名的转发别名并解析到新定义。属性注册（`@[chemlib_simp]` 等化学
-   属性）随替代引理保留，使既有化简集合维持相同的规范形。
-4. **至少保留一个 MINOR 发布周期。** 被弃用声明不得与替代实现同一版本移除。在移除版本之前，
-   它继续参与内核核验、继续被审计台账覆盖，并继续列在 API 地图中。
-5. **仅在记录迁移后移除。** 移除完整 Lean 公共 API 元素在 `v1.0.0` 之前至少升 MINOR，
-   在 `v1.0.0` 之后升 MAJOR。移除版本须在 [`CHANGELOG.md`](../CHANGELOG.md) 中记录迁移，
-   必要时另写 `docs/MIGRATION_*.md` 迁移说明。受影响的目录条目记为 `retired_entry`，并给出
-   显式的 `retired_into` 目标，且目标的已审声明集必须包含按命名空间映射后的旧声明
-   （`scripts/audit.py` 会校验该映射，并要求目标在退役之后重新审计）。
+1. **同版本库内同步。** Lean 改动与 `formalization.yaml` 登记、`catalog/semantic_metadata.yaml`
+   元数据、API 地图、blueprint 源文件及生成的索引产物在同一提交中一并落地，使仓库在打标提交处
+   内部一致。
+2. **带 Lean 等价证明的下游锁步迁移。** 固定于上一版本的下游消费者在同一发布窗口内迁移。
+   每条受保护的下游声明都必须有去向：未变声明保持既有身份，变更声明则附带内核核验的 Lean
+   等价证明（`OldStatement ↔ NewStatement`，仅使用 `standard_only` 公理），而不是盲刷指纹基线。
+3. **重新独立双盲审计。** 每条受影响的目录条目都在新提交处获得新的独立异构双盲审计，两位
+   审计员来自与生成模型族不相交的两个模型族。发布门禁为 `needs_revision` 与 `stale` 均为 0。
+4. **显式退役审计。** 从 `formalization.yaml` 移除的目录条目获得最后一条 `retired_entry` 审计
+   记录，携带：
+   - `retired_into`，指向有效目标条目；
+   - `declaration_map`，将退役条目此前已审的每条声明映射到 `{target_entry, target_fqn}`
+     （支持多目标拆分）；
+   - `removed_declarations`，列出确实删除的声明及其理由。
 
-被弃用声明不享有验证豁免：它们仍须在 `warningAsError = true` 下编译、通过 Mathlib 标准
-linter，并通过内核公理检查。弃用绝不削弱 `standard_only` 公理剖面。
+   划分 `removed_declarations ∪ keys(declaration_map)` 必须恰好等于退役条目此前的已审声明集；
+   每个目标条目必须是退役提交之后重新审计过的有效目录条目；每条映射声明必须存在于目标的已审
+   声明集中（`scripts/audit.py` 强制校验这三项条件）。退役条目仍然有效的 caveats 必须转移到
+   接收条目，而非丢弃。
+5. **caveats 同步。** `catalog/semantic_metadata.yaml` 镜像每条有效记录的 `record_id` 与
+   `caveats_en`；`scripts/check_repo.py` 强制 `caveats_en == caveats`，因此过期或失实的 caveats
+   必须在台账与元数据中一并修正。
 
-## 3. 零回归兼容契约
+`v1.0.0` 之后适用标准语义化版本：移除、改名、迁移或改型任何完整 Lean 公共 API 元素升 MAJOR，
+向后兼容的新增升 MINOR，证明、文档与缺陷修复升 PATCH。
 
-每个发布版本都必须证明此前登记的全部声明没有回归：
+## 3. 发布验证契约
 
-- **既有声明的内核一致性。** 上一版本登记的全部声明在固定的 Lean 4.36 内核中仍以相同名称、
-  类型与 `standard_only` 公理剖面存在。`v0.31.0` 中 **8,825/8,825** 条 `v0.30.0` 登记声明
-  在 `standard_only` 公理剖面下保持存在；目录以增量方式扩展到 **424** 条 proved 条目、
-  **9,310** 条登记定理。
-- **声明与审计覆盖。** `python3 -B scripts/check_repo.py` 强制校验：每个目录条目都有最新
-  审计记录；已审声明集与登记声明集完全一致；受监视文件闭包完整；全部登记声明只使用标准
-  公理。
+每个发布都必须证明交付状态内核洁净、已审计且内部同步：
+
+- **声明与审计覆盖。** `python3 -B scripts/check_repo.py` 强制校验：每个目录条目都有最新审计
+  记录；已审声明集与登记声明集完全一致；受监视文件闭包完整；全部登记声明只使用标准公理。
 - **目录与元数据同步。** `formalization.yaml`、`catalog/semantic_metadata.yaml`、
   `catalog/ai_index.json`、blueprint 源文件，以及中英文两个版本的
   [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 与 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md)
   均检查是否过期（`scripts/docs_build.py --check`、`scripts/export_ai_index.py --check`、
-  `scripts/build_blueprint.py --check`）。
-- **架构阈值。** `scripts/architecture_metrics.py` 强制校验累积的结构不变量：超过 800 行的
-  文件为 0、裸 `import Mathlib.Tactic` 行为 0、无 `Premises` 签名的领域裸常量模块为 0、
-  无 `Quantity` 覆盖的领域模块为 0、非终端孤岛为 0，以及核心类型类、通用定理、策略与
-  跨领域采用数的最低要求（`v0.31.0` 使用 `--check-v031`）。
-- **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、
-  更新 `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或
-  导入路径在 `v1.0.0` 之前属于 MINOR 级变更。
+  `scripts/build_blueprint.py --check`）。`catalog/type_index.json.gz` 与实时内核声明索引逐字节
+  比对。
+- **内核驱动的架构指标。** `scripts/architecture_metrics.py --check-v032` 依据 Lean 内核
+  `Expr.getUsedConstants` 构建依赖图，并强制：每个保留的核心类型类至少有三个不同的非平凡数据
+  载体与至少两个不同的外部证明项消费模块；空字段载体为 0；转发桩为 0；`Foundations -> 领域`
+  反向导入为 0；`Foundations` 核心（**19/19**）、`Composition`（**11/11**）与 `Structure` 核心
+  （**19/19**，显式例外为 `Chemlib.Structure.CoulsonFormula` 与 `Chemlib.Structure.All` 的
+  barrel/积分模块）对 `Mathlib.MeasureTheory` / `Mathlib.Analysis.Fourier` 的传递导入为 0；
+  新增 `*Core` / `*Quantity` / `*Dimensional*` 叠加层为 0。独立的 `*_nonempty` 见证单独报告，
+  不计入头条定理数；同时报告中位证明长度与 `<= 2` 行证明占比。该检查接入
+  `.github/workflows/ci.yml`。
+- **分层守卫与反刷分测试。** Lean 4.36 的 `assert_not_exists` 与 `assert_not_imported` 守卫
+  置于代表性核心模块，CI 以独立 `#check_assertions!` 步骤在 `warningAsError = true` 下校验。
+  `scripts/self_test_ci.py` 包含 **12** 个确定性负向 fixture，覆盖证明消费、短名遮蔽、虚假成功、
+  实例合成、载体增殖、见证膨胀、转发桩、反向导入、`MeasureTheory` 泄漏、过期类型索引、gzip
+  卫生与非法退役处置。
+- **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、更新
+  `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或导入路径在
+  `v1.0.0` 之前属于 MINOR 级变更。
+- **`v0.32.0` 实测状态。** `Chemlib/` 下 **455** 个 Lean 文件（相对 `v0.31.0` 减少 **17** 个
+  文件、**1,541** 行非空 LOC、**2,517** 行仅代码非空 LOC）；**420** 条 proved 目录条目与
+  **9,116** 条已核验目录声明；**11,011** 条内核定理与 **109** 条独立 `*_nonempty` 见证
+  （中位证明长度 **4** 行，`<= 2` 行占比 **28.91%**）；**11** 个内核准入核心类型类；
+  **49/49** 个 `Foundations` / `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且
+  `Analysis.Fourier` = 0；**12** 个负向 CI fixture；**4** 条退役条目、**61/61** 条声明映射。
+  这是一个干净、去包袱的基础层，尚未宣称全面对标 Mathlib。
 
 ## 4. 晋升规则
 
@@ -94,37 +115,50 @@ CI 通过并同步目录。
 
 ### 4.2 核心类型类
 
-新的以载体参数化的类型类（例如 `v0.31.0` 中作为第十三、十四个核心类型类的
-`DynamicalFlowSystem` 与 `MolecularStructureSystem`）只有在满足以下条件时才能晋升：
+新的以载体参数化的类型类只有在满足以下条件时才能晋升：
 
-- 在独立的 `*Class` 或接口模块中声明类型类及其通用定理，并提供至少一个具名载体实例；
-- 在 `scripts/architecture_metrics.py` 的 `CLASSES` 中登记该类及其实例数与通用定理数，
-  并提升版本化阈值检查（`--check-v031` 及其后续版本）；
+- 在独立的 `*Class` 或接口模块中声明类型类及其通用定理，并提供至少三个不同的非平凡数据载体
+  实例；
+- 至少有两个不同的外部证明项消费模块，并经由 Lean 内核 `Expr.getUsedConstants` 依赖图验证，
+  且在 `catalog/carriers.yaml` 中给出显式载体裁定；
+- 在 `scripts/architecture_metrics.py` 中登记该类并提升版本化阈值检查（`--check-v032` 及其
+  后续版本）；
 - 在 [`API_MAP.md`](API_MAP.md) 与 [`zh-CN/API_MAP.md`](zh-CN/API_MAP.md) 中记录该类型类、
   其载体数据与实例；
 - 在 `ChemlibTest/` 中增加回归检查，通过至少一个实例与一条通用定理使用该类型类。
 
+`v0.32.0` 中 **11** 个内核准入核心类型类为 `ChemicalMixture`、`ThermodynamicPhase`、
+`ReactionNetworkSystem`、`QuantumHamiltonianSystem`、`EquationOfState`、`CanonicalEnsemble`、
+`ActivatedRateLaw`、`AdsorptionIsotherm`、`StoichiometricSystem`、`LinearTransportLaw` 与
+`ReversibleInterface`。原 `DynamicalFlowSystem`、`MolecularStructureSystem` 与
+`LinearFluxLaw` 接口因未达到载体与消费者准入线，已降级为普通结构体（`DynamicalFlow`、
+`MolecularStructure`、`LinearFluxLaw`）。
+
 ### 4.3 策略与属性
 
-新的策略或化简属性（例如 `v0.31.0` 中作为 `elab`/`TacticM` 判定过程的 `chemlib_crn`、
-`chemlib_maxwell`、`chemlib_convert` 与 `chemlib_interval`）只有在满足以下条件时才能晋升：
+新的策略或化简属性只有在满足以下条件时才能晋升：
 
 - 以稳定的语法名注册，并在 `ChemlibTest/` 中具备独立的正面与负面守卫（`fail_if_success`）
-  测试，适用时另含库内证明（`v0.31.0` 中四种策略均部署在真实 `Chemlib/` 定理中，并在
-  `ChemlibTest/V31TacticsCRN.lean`、`ChemlibTest/V31TacticsMaxwell.lean` 与
+  测试，适用时另含库内证明（`v0.32.0` 中 `chemlib_crn`、`chemlib_maxwell`、`chemlib_convert`
+  与 `chemlib_interval` 是部署在真实 `Chemlib/` 定理中的 `elab`/`TacticM`/`MetaM` 判定过程，
+  并在 `ChemlibTest/V31TacticsCRN.lean`、`ChemlibTest/V31TacticsMaxwell.lean` 与
   `ChemlibTest/V31TacticsUnits.lean` 中具备独立测试）；
 - 列在 [`API_MAP.md`](API_MAP.md) 及其中文镜像的策略章节中；
-- 由 `ChemlibTest/` 中专门的回归套件覆盖（`v0.31.0` 对应
-  `ChemlibTest/V31TacticsCRN.lean`、`ChemlibTest/V31TacticsMaxwell.lean` 与
-  `ChemlibTest/V31TacticsUnits.lean`）；
+- 由 `ChemlibTest/` 中专门的回归套件覆盖；
 - 计入架构指标的化学策略模块数与化学化简规则数。
+
+`chemlib_maxwell` 消费显式的 `SliceC2` 见证（切片上的 `ContDiffAt ℝ 2`），并通过
+`MaxwellRelations.mixedPartials_commute` 推导混合偏导对称性；它不会自动合成
+`ContDiffAt ℝ 2`。
 
 ### 4.4 目录条目退役
 
 退役是一项显式且受审计的操作：退役条目获得最后一条 `retired_entry` 审计记录，其
-`retired_into` 目标必须是退役之后重新审计过的有效目录条目，且退役条目的每条声明按命名空间
-替换后都映射到目标条目的某条声明。退役记录携带空声明集与空受监视文件集；其历史仍保留在
-仅追加的审计台账中。
+`retired_into` 目标必须是退役提交之后重新审计过的有效目录条目。该记录携带精确的
+`declaration_map`（此前已审的每条声明映射到 `{target_entry, target_fqn}`）与
+`removed_declarations`（确实删除的声明及理由）；两者之并必须恰好等于退役条目此前的已审
+声明集。退役记录携带空声明集与空受监视文件集；其历史仍保留在仅追加的审计台账中，仍然有效的
+caveats 转移到接收条目。
 
 ## 5. 发布检查清单
 
@@ -134,14 +168,20 @@ CI 通过并同步目录。
 lake build
 lake lint
 lake exe module-system
-python3 -B scripts/check_repo.py
 python3 -B scripts/docs_build.py --check
-python3 -B scripts/build_blueprint.py --check
 python3 -B scripts/export_ai_index.py --check
-python3 -B scripts/architecture_metrics.py --check-v031
+python3 -B scripts/build_blueprint.py --check
+python3 -B scripts/architecture_metrics.py --check-v032
 python3 -B scripts/self_test_ci.py
+python3 -B scripts/check_repo.py
 bash scripts/check_examples.sh
 ```
 
-发布必须报告 **100%** 审计覆盖且无 `stale` 条目，保持第 3 节的零回归契约，更新
+CI 另行运行独立的导入断言检查：
+
+```bash
+printf 'import Chemlib.LintAll\nimport Mathlib.Analysis.Calculus.Conformal.NormedSpace\nimport Mathlib.Topology.Compactification.StoneCech\n#check_assertions!\n' | lean -j1 -DwarningAsError=true --stdin
+```
+
+发布必须报告 **100%** 审计覆盖且无 `stale` 条目，满足第 3 节的发布验证契约，更新
 [`CHANGELOG.md`](../CHANGELOG.md)，并保持中英文文档镜像一致。

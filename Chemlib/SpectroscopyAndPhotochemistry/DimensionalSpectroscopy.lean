@@ -9,9 +9,6 @@ public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
-public import Chemlib.Meta.DimEq
-public import Mathlib.Tactic.Positivity
 
 /-!
 # Dimensional spectroscopy
@@ -230,21 +227,6 @@ structure CavityMode where
 def CavityMode.oscillator (m : CavityMode) : HarmonicCanonical :=
   ⟨2 * (zeroPointEnergy m.ν).value, m.β,
     mul_pos (by chemlib_pos) (zeroPointEnergy_pos m.ν m.frequency_pos), m.beta_pos⟩
-
-instance : CanonicalEnsemble CavityMode := spectrumEnsemble CavityMode.oscillator
-
-/-- The thermal spectrum has the ordinary Planck spacing. -/
-@[chemlib_simp] theorem CavityMode.spacing (m : CavityMode) :
-    m.oscillator.e = planckConstant.value * m.ν.value := by
-  change 2 * (1 / 2 * (planckConstant.value * m.ν.value)) = _
-  ring
-
-/-- Partition function in terms of the observed frequency. -/
-@[chemlib_simp] theorem CavityMode.partition (m : CavityMode) :
-    partitionZ m = Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble.zpePartition
-      (m.β * (planckConstant.value * m.ν.value)) := by
-  rw [← m.spacing]
-  rfl
 
 end
 

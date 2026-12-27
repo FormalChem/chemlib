@@ -5,7 +5,34 @@ Authors: FormalChem Contributors
 -/
 module
 
-import Chemlib
+import Chemlib.ComputationalChemistry.ComputationalStructureSynthesis
+import Chemlib.ComputationalChemistry.CoupledClusterField
+import Chemlib.ComputationalChemistry.EquivarianceD
+import Chemlib.Dynamics.BoxNeumannPoincare
+import Chemlib.Dynamics.CaratheodoryFlow
+import Chemlib.Dynamics.PositiveInvariance
+import Chemlib.Electrochemistry.BatteryThermodynamics
+import Chemlib.Electrochemistry.TafelIdentifiability.UnconstrainedObserver
+import Chemlib.Foundations.DirectedMatrixTree
+import Chemlib.Kinetics.DirectedKernelBridge
+import Chemlib.Kinetics.MassActionJacobian
+import Chemlib.Kinetics.PetriCRNComposition
+import Chemlib.Kinetics.ReactionDynamicsSynthesis
+import Chemlib.Kinetics.RealReactionNetwork
+import Chemlib.Kinetics.SiphonClosure
+import Chemlib.QuantumChemistry.HartreeFockExistence
+import Chemlib.QuantumChemistry.MolecularSymmetryAction
+import Chemlib.QuantumChemistry.Operators.CoulombHardy
+import Chemlib.QuantumChemistry.Operators.HamiltonianModels
+import Chemlib.StatisticalMechanics.IsingGibbsCoexistence
+import Chemlib.StatisticalMechanics.MultiDimLatticeLimit
+import Chemlib.Structure.SachsTheoremCore
+import Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle
+import Chemlib.Thermodynamics.ActivityCoefficients
+import Chemlib.Thermodynamics.ExcessGibbsPhaseEq
+import Chemlib.Thermodynamics.IdealSolutionMixing
+
+set_option warningAsError true
 
 noncomputable section
 
@@ -17,7 +44,7 @@ open ComputationalChemistry StatisticalMechanics Thermodynamics
 #check RadialWavefunction.hardy
 #check DenselyDefinedSymmetricOp.coulomb_selfAdjoint_lower_bound
 #check MolecularSymmetryAction.multiplet_degeneracy
-#check QuantumHamiltonianSystemFamily.toUnits_ionization_gap_of_trials
+#check QuantumHamiltonianSystem.toUnits_ionization_gap_of_trials
 
 open HartreeFockExistence in
 example {M N : ℕ} (h : Matrix (Fin M) (Fin M) ℂ) (V : Fin M → Fin M → Fin M → Fin M → ℂ)
@@ -25,9 +52,12 @@ example {M N : ℕ} (h : Matrix (Fin M) (Fin M) ℂ) (V : Fin M → Fin M → Fi
   obtain ⟨C, hc, hm⟩ := exists_hfEnergy_minimizer h V hn
   exact ⟨C, hc, fun _ hd => hm hd⟩
 
-example {n : ℕ} [Nonempty (Fin n)] :
-    QuantumHamiltonianSystemFamily (MatrixSystem n) (fun _ => EuclideanSpace ℂ (Fin n)) :=
-  inferInstance
+example {I : Type*} {dim : I → ℕ} [∀ i, Nonempty (Fin (dim i))]
+    (system : ∀ i, MatrixSystem (dim i)) (i : I) :
+    QuantumHamiltonianSystem.sectorEnergy (system i) =
+      (⟨VariationalPrinciple.groundEnergy (system i).matrix (system i).hermitian⟩ :
+        Quantity Energy) :=
+  MatrixSystem.sectorEnergy_eq system i
 
 #check MultiDimLatticeLimit.Model.pressure_limit
 #check MultiDimLatticeLimit.Model.pressure_convex
@@ -78,6 +108,9 @@ example (p : UnconstrainedVTParams) {c : ℝ} (hc : 0 < c) (η : ℝ) :
 
 open Electrochemistry.TafelIdentifiability.UnconstrainedObserver in
 example (p : UnconstrainedVHParams) (η : ℝ) :
+    letI := Electrochemistry.ElectrochemicalSystemsSynthesis.transferBranches
+      UnconstrainedVHParams.k2p0 UnconstrainedVHParams.k2m0 UnconstrainedVHParams.β2
+      UnconstrainedVHParams.f UnconstrainedVHParams.k2p0_pos UnconstrainedVHParams.k2m0_pos
     ReversibleInterface.fwd p η = vhK2p p η := rfl
 
 #check Electrochemistry.ElectrochemicalSystemsSynthesis.dischargeEfficiency

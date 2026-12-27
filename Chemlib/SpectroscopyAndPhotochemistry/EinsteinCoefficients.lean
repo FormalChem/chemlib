@@ -5,19 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
-public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 public import Chemlib.QuantumChemistry.HydrogenSpectrum
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
 /-!
 # Einstein coefficients, stimulated emission and the Planck law
 
@@ -78,11 +69,16 @@ structure ModelAssumptions extends PlanckConstant, BoltzmannConstant where
   g1 : ℝ
   /-- Statistical weight of the upper level. -/
   g2 : ℝ
+  /-- The transition has positive frequency. -/
   nu_pos : 0 < nu
+  /-- Light propagates with positive speed. -/
   c_pos : 0 < c
+  /-- The lower level has positive degeneracy. -/
   g1_pos : 0 < g1
+  /-- The upper level has positive degeneracy. -/
   g2_pos : 0 < g2
 
+/-- An explicit choice of constants realizes the two-level radiation model. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ h := 1, nu := 1, kB := 1, c := 1, g1 := 1, g2 := 1
      h_pos := one_pos, nu_pos := one_pos, kB_pos := one_pos
@@ -119,18 +115,24 @@ def cavityModeDensity : ℝ := 8 * Real.pi * m.nu ^ 2 / m.c ^ 3
 
 /-- Population and rate equations at one temperature, for a candidate density u. -/
 structure Equilibrium (T N1 N2 A21 B12 B21 u : ℝ) : Prop where
+  /-- The lower state is populated. -/
   lower_pos : 0 < N1
+  /-- Relative populations follow the degeneracy-weighted Boltzmann law. -/
   boltzmann : N2 / N1 = (m.g2 / m.g1) * Real.exp (-(thermalExponent m T))
+  /-- Absorption balances spontaneous and stimulated emission. -/
   balance : N1 * B12 * u = N2 * (A21 + B21 * u)
 
+/-- The Planck spectral prefactor is positive. -/
 theorem planckPrefactor_pos : 0 < planckPrefactor m := by
   exact div_pos (mul_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos) m.h_pos)
     (pow_pos m.nu_pos _)) (pow_pos m.c_pos _)
 
+/-- At positive temperature the thermal exponential exceeds one. -/
 theorem thermalExponential_gt_one {T : ℝ} (hT : 0 < T) :
     1 < Real.exp (thermalExponent m T) :=
   Real.one_lt_exp_iff.mpr (div_pos (mul_pos m.h_pos m.nu_pos) (mul_pos m.kB_pos hT))
 
+/-- The thermal exponential distinguishes temperatures. -/
 theorem thermalExponential_injective :
     Function.Injective (fun T => Real.exp (thermalExponent m T)) := by
   intro T S he
@@ -140,6 +142,7 @@ theorem thermalExponential_injective :
   exact mul_left_cancel₀ m.kB_pos.ne'
     (inv_injective (mul_left_cancel₀ (mul_pos m.h_pos m.nu_pos).ne' hx))
 
+/-- Planck spectral density is positive at positive temperature. -/
 theorem planckDensity_pos {T : ℝ} (hT : 0 < T) : 0 < planckDensity m T :=
   div_pos (planckPrefactor_pos m) (sub_pos.mpr (thermalExponential_gt_one m hT))
 
@@ -308,6 +311,7 @@ theorem noStim_cannot_match_two_temperatures {T1 T2 C : ℝ}
     exact hC.ne he1
   exact hd (thermalExponential_injective m (mul_left_cancel₀ hs (he1.trans he2.symm)))
 
+/-- Omitting stimulated emission precludes agreement with Planck density at all temperatures. -/
 theorem noStim_cannot_match_all_temperatures {C : ℝ} (hC : 0 < C) :
     ¬ ∀ T : ℝ, 0 < T → C * Real.exp (-(thermalExponent m T)) = planckDensity m T := by
   intro hall
@@ -332,6 +336,7 @@ theorem modelAssumptions_bridge (lower upper density : ℝ → ℝ) (hB : 0 < B1
 
 end
 
+/-- Explicit populations and coefficients realize equilibrium at unit temperature. -/
 theorem planckEquilibrium_witness :
     ∃ m : ModelAssumptions, Equilibrium m 1 (m.g1 * Real.exp (thermalExponent m 1)) m.g2
       (planckPrefactor m * m.g1) m.g2 m.g1 (planckDensity m 1) := by
@@ -353,6 +358,7 @@ def transitionQuantum (p : PlanckConstant) (ν : Quantity Frequency) :
   Quantity.cast (by dim_eq)
     (planckQuantity p * ν)
 
+/-- The photon energy reading is Planck's constant times ordinary frequency. -/
 @[chemlib_simp] theorem transitionQuantum_value
     (p : PlanckConstant) (ν : Quantity Frequency) :
     (transitionQuantum p ν).value =
@@ -360,6 +366,7 @@ def transitionQuantum (p : PlanckConstant) (ν : Quantity Frequency) :
   unfold transitionQuantum
   chemlib_units
 
+/-- The photon energy formula is coherent under changes of units. -/
 @[chemlib_simp] theorem transitionQuantum_toUnits
     (u : UnitScale) (p : PlanckConstant) (ν : Quantity Frequency) :
     toUnits u (transitionQuantum p ν) =
@@ -372,8 +379,6 @@ end Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
-open Chemlib.StatisticalMechanics.CanonicalSystem
-open CanonicalEnsemble DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -397,19 +402,6 @@ variable {a b : ℕ}
 /-- Discrete spectrum used in the canonical sum. -/
 def TransitionPair.levels (m : (TransitionPair a b)) : Fin (a + 1) ⊕ Fin (b + 1) → ℝ :=
   twoLevelEnergy 0 (transitionQuantum m.p m.ν).value
-
-instance : CanonicalEnsemble (TransitionPair a b) :=
-  spectrumEnsemble (fun m : (TransitionPair a b) =>
-    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin (a + 1) ⊕ Fin (b + 1))))
-
-/-- Partition function resolved into individual microstates. -/
-@[chemlib_simp] theorem TransitionPair.partition (m : (TransitionPair a b)) :
-    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
-
-/-- Canonical entropy relative to the thermal mean of the level energies. -/
-@[chemlib_simp] theorem TransitionPair.entropy (m : (TransitionPair a b)) :
-    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
-  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
 
 /-- The quantum assigned to a hydrogen line is the measured shell energy difference. -/
 @[chemlib_simp] theorem hydrogen_quantum (s : UnitScale) (p : PlanckConstant)

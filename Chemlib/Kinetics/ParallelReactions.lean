@@ -1,9 +1,7 @@
 module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
-public import Chemlib.Kinetics.ActivatedRateInterface
 
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.Kinetics.FirstOrderRateLaws
 
@@ -212,14 +210,6 @@ noncomputable def totalLoss {ι : Type*} [Fintype ι] (ks : ι → ℝ)
   unfold totalLoss
   chemlib_units
 
-open Chemlib.Kinetics.ActivatedRateClass ActivatedRateLaw
-
-/-- Activated channels consume a positive concentration at a positive total rate. -/
-theorem activatedLoss_pos {M ι : Type*} [ActivatedRateLaw M] [Fintype ι] [Nonempty ι]
-    (m : ι → M) {rt : ℝ} (ht : 0 < rt) (c : Quantity Concentration) (hc : 0 < c.value) :
-    0 < (totalLoss (fun i => rate (m i) rt) c).value :=
-  mul_pos (totalRate_pos (fun i => rate_pos (m i) ht)) hc
-
 end Chemlib.Kinetics.ParallelReactions
 
 noncomputable section
@@ -241,8 +231,8 @@ structure ParallelBranchingNetwork where
 
 instance ParallelBranchingNetwork.system :
     ReactionNetworkSystem ParallelBranchingNetwork (Fin 3) where
-  complexCount _ := 3
-  reactionCount _ := 2
+  ComplexLabel _ := Fin 3
+  ReactionLabel _ := Fin 2
   toNetwork _ :=
     { complexVec := ![![1, 0, 0],
         ![0, 1, 0],
@@ -262,7 +252,7 @@ theorem ParallelBranchingNetwork.flux (n : ParallelBranchingNetwork) (x : Fin 3 
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
       ParallelReactions.totalRate]
   ring

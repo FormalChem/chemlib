@@ -280,7 +280,7 @@ open Chemlib.Kinetics Chemlib.Kinetics.ReactionNetworkSystem
 /-- Complex balance supplies a feasible mass-action point whenever capacities allow it. -/
 theorem feasible_of_complexBalanced {N S : Type*} [Fintype S] [DecidableEq S]
     [ReactionNetworkSystem N S] (n : N) {c : S → ℝ} (hc : IsComplexBalanced n c)
-    (u : Fin (reactionCount n) → ℝ) (hu : ∀ r, massActionFlux n c r ≤ u r) :
+    (u : ReactionLabel n → ℝ) (hu : ∀ r, massActionFlux n c r ≤ u r) :
     PrimalFeasible (Matrix.of fun i r => (toNetwork n).rxnVec r i) 0 u (massActionFlux n c) := by
   refine ⟨?_, fun r => (massActionFlux_pos n hc.1 r).le, hu⟩
   have h := steady_of_complexBalanced n hc

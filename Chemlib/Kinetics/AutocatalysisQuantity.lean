@@ -3,8 +3,6 @@ public import Chemlib.Kinetics.ReactionNetworkClass
 
 public import Chemlib.Kinetics.Autocatalysis
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.StoichTactics
 
 /-!
 # Concentration and growth in a closed autocatalytic reactor
@@ -153,8 +151,8 @@ structure AutocatalyticNetwork where
 
 instance AutocatalyticNetwork.system :
     ReactionNetworkSystem AutocatalyticNetwork (Fin 2) where
-  complexCount _ := 2
-  reactionCount _ := 1
+  ComplexLabel _ := Fin 2
+  ReactionLabel _ := Fin 1
   toNetwork _ :=
     { complexVec := ![![1, 1],
         ![0, 2]]
@@ -171,7 +169,7 @@ theorem AutocatalyticNetwork.flux (n : AutocatalyticNetwork) (x : Fin 2 → ℝ)
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.prod_univ_succ, ReactionNetwork.rxnVec] <;> ring
 
 open Autocatalysis in

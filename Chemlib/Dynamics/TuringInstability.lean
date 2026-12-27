@@ -9,7 +9,6 @@ public import Chemlib.Dynamics.BoxNeumannPoincare
 public import Chemlib.Dynamics.Brusselator
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.DimEq
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Analysis.Real.Sqrt
@@ -356,20 +355,7 @@ noncomputable section
 
 namespace Chemlib.Dynamics.TuringInstability
 
-open Chemlib.Foundations BoxNeumannPoincare
-
-/-- The activator diffusion term is a passive response to the squared wavenumber. -/
-instance activatorDamping : LinearTransportLaw Model where
-  L m := m.Du
-  J m q := q * m.Du
-  nonneg m := m.hu.le
-  linear _ _ := mul_comm _ _
-
-/-- The first diagonal entry decreases strictly with squared wavenumber. -/
-theorem Model.activator_strictAnti (m : Model) :
-    StrictAnti (fun q => (m.matrix q) 0 0) := by
-  intro x y h
-  exact sub_lt_sub_left (LinearTransportLaw.strictMono_of_pos m m.hu h) _
+open BoxNeumannPoincare
 
 /-- A box too small for the unstable band has no growing nonconstant mode. -/
 theorem Model.box_exclusion (m : Model) (h : m.Stable) {d : ℕ} [NeZero d]

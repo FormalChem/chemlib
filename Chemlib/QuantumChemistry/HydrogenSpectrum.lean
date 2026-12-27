@@ -6,9 +6,6 @@ public import Chemlib.QuantumChemistry.LaguerrePoly
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.Premises
-public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.DimEq
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Hydrogenic bound states
@@ -463,7 +460,7 @@ def shellSystem (A : Hydrogen.Atom) : SemiboundedObservable Space where
 
 /-- The ground energy of the shell model is the first hydrogen level. -/
 @[chemlib_simp] theorem shellGround (A : Hydrogen.Atom) :
-    (⟨groundEnergy (shellSystem A)⟩ : Quantity Energy) = A.level 1 :=
+    (⟨energyLowerBound (shellSystem A)⟩ : Quantity Energy) = A.level 1 :=
   Quantity.ext (groundEnergyInf_eq 0 (firstShell A))
 
 /-- The diagonal generator realizes the discrete hydrogenic system. -/
@@ -476,7 +473,7 @@ instance : QuantumHamiltonianSystem Hydrogen.Atom Diagonal.Space :=
   realizeSystem Diagonal.shellSystem
 
 /-- Shell zero in the diagonal basis corresponds to principal number one. -/
-theorem hydrogenGround (a : Hydrogen.Atom) : groundEnergy a = a.E 1 :=
+theorem hydrogenGround (a : Hydrogen.Atom) : energyLowerBound a = a.E 1 :=
   Diagonal.groundEnergyInf_eq 0 (Diagonal.firstShell a)
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

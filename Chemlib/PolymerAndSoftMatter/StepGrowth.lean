@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -17,9 +16,6 @@ public import Mathlib.Analysis.Normed.Group.Tannery
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Topology.Algebra.Order.Field
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 /-!
 # Ideal step-growth polymerization
 
@@ -53,22 +49,26 @@ def carothersDPn (p : ℝ) : ℝ := 1 / (1 - p)
 /-- Number-average degree of polymerization at functional group ratio `r`. -/
 def carothersNonStoichDPn (r p : ℝ) : ℝ := (1 + r) / (1 + r - 2 * r * p)
 
+/-- Balanced functional groups recover the ordinary Carothers law. -/
 theorem carothersNonStoichDPn_one (p : ℝ) : carothersNonStoichDPn 1 p = carothersDPn p := by
   unfold carothersNonStoichDPn carothersDPn
   rw [show 1 + (1 : ℝ) - 2 * 1 * p = 2 * (1 - p) by ring, div_mul_eq_div_div]
   norm_num
 
+/-- The denominator stays positive before complete conversion. -/
 theorem carothersNonStoichDPn_denom_pos {r p : ℝ} (hr : r ∈ Ioc 0 1) (hp : p < 1) :
     0 < 1 + r - 2 * r * p := by
   rw [show 1 + r - 2 * r * p = (1 - r) + 2 * r * (1 - p) by ring]
   exact add_pos_of_nonneg_of_pos (sub_nonneg.mpr hr.2)
     (mul_pos (mul_pos (by norm_num) hr.1) (sub_pos.mpr hp))
 
+/-- The average chain contains at least one monomer. -/
 theorem carothersNonStoichDPn_ge_one {r p : ℝ} (hr : r ∈ Ioc 0 1) (hp : p ∈ Ico 0 1) :
     1 ≤ carothersNonStoichDPn r p := by
   apply (le_div_iff₀ (carothersNonStoichDPn_denom_pos hr hp.2)).2
   nlinarith [mul_nonneg hr.1.le hp.1]
 
+/-- At fixed stoichiometric ratio the number average increases with conversion. -/
 theorem carothersNonStoichDPn_strictMono_p {r : ℝ} (hr : r ∈ Ioc 0 1) :
     StrictMonoOn (carothersNonStoichDPn r) (Ico 0 1) := by
   intro a _ha b hb hab
@@ -76,11 +76,13 @@ theorem carothersNonStoichDPn_strictMono_p {r : ℝ} (hr : r ∈ Ioc 0 1) :
     (carothersNonStoichDPn_denom_pos hr hb.2)
   exact sub_lt_sub_left (mul_lt_mul_of_pos_left hab (mul_pos (by norm_num) hr.1)) _
 
+/-- Balanced polymerization gives a strictly increasing number average. -/
 theorem carothersDPn_strictMonoOn : StrictMonoOn carothersDPn (Ico 0 1) := by
   intro a ha b hb hab
   rw [← carothersNonStoichDPn_one, ← carothersNonStoichDPn_one]
   exact carothersNonStoichDPn_strictMono_p (r := 1) ⟨by norm_num, le_rfl⟩ ha hb hab
 
+/-- At positive conversion closer stoichiometric balance increases the number average. -/
 theorem carothersNonStoichDPn_strictMono_r {p : ℝ} (hp : p ∈ Ioo 0 1) :
     StrictMonoOn (fun r => carothersNonStoichDPn r p) (Ioc 0 1) := by
   intro a ha b hb hab
@@ -88,6 +90,7 @@ theorem carothersNonStoichDPn_strictMono_r {p : ℝ} (hp : p ∈ Ioo 0 1) :
     (carothersNonStoichDPn_denom_pos hb hp.2)).2
   nlinarith [mul_pos (sub_pos.mpr hab) hp.1]
 
+/-- An imbalance keeps the number average finite at complete conversion. -/
 theorem carothersNonStoichDPn_complete_conversion {r : ℝ} (_hr : r ∈ Ioo 0 1) :
     carothersNonStoichDPn r 1 = (1 + r) / (1 - r) := by
   unfold carothersNonStoichDPn
@@ -116,37 +119,34 @@ def sfDPw (p : ℝ) : ℝ := ∑' k : ℕ, ((k + 1 : ℕ) : ℝ) * sfWeight p k
 /-- Ratio of weight-average to number-average chain length. -/
 def dispersity (p : ℝ) : ℝ := sfDPw p / sfDPn p
 
-/-- Conditional probabilities per chain length. Ring closure is a subset of reaction
-events, so the probability of extending the chain is `reacted k - cyclized k`. -/
-structure ModelAssumptions (p : ℝ) (reacted cyclized : ℕ → ℝ) : Prop where
-  conversion : p ∈ Ico 0 1
-  equalReactivity : ∀ k, reacted k = p
-  noCyclization : ∀ k, cyclized k = 0
-
 /-- If `survive k` is the fraction reaching length `k + 1`, the fraction terminating
 at that length is the difference between consecutive survival fractions. -/
 theorem sfNumber_of_model {p : ℝ} {reacted cyclized survive : ℕ → ℝ}
-    (h : ModelAssumptions p reacted cyclized) (initial : survive 0 = 1)
+    (_hp : p ∈ Ico 0 1) (equalReactivity : ∀ k, reacted k = p)
+    (noCyclization : ∀ k, cyclized k = 0) (initial : survive 0 = 1)
     (step : ∀ k, survive (k + 1) = survive k * (reacted k - cyclized k)) (k : ℕ) :
     survive k - survive (k + 1) = sfNumber p k := by
   have survival (n : ℕ) : survive n = p ^ n := by
     induction n with
     | zero => simpa using initial
-    | succ n ih => simp [step, ih, h.equalReactivity, h.noCyclization, pow_succ]
+    | succ n ih => simp [step, ih, equalReactivity, noCyclization, pow_succ]
   rw [survival, survival, pow_succ, sfNumber]
   ring
 
 private theorem norm_conversion_lt_one {p : ℝ} (hp : p ∈ Ico 0 1) : ‖p‖ < 1 := by
   simpa [Real.norm_eq_abs, abs_of_nonneg hp.1] using hp.2
 
+/-- The chain number fractions form a convergent series of sum one. -/
 theorem hasSum_sfNumber {p : ℝ} (hp : p ∈ Ico 0 1) : HasSum (sfNumber p) 1 := by
   change HasSum (fun k : ℕ => (1 - p) * p ^ k) 1
   simpa [ne_of_gt (sub_pos.mpr hp.2)] using
     (hasSum_geometric_of_lt_one hp.1 hp.2).mul_left (1 - p)
 
+/-- The total number fraction is one. -/
 theorem tsum_sfNumber {p : ℝ} (hp : p ∈ Ico 0 1) : ∑' k, sfNumber p k = 1 :=
   (hasSum_sfNumber hp).tsum_eq
 
+/-- Indexing chains by their physical length preserves normalization. -/
 theorem tsum_sfNumberAt {p : ℝ} (hp : p ∈ Ico 0 1) : ∑' n, sfNumberAt p n = 1 := by
   apply HasSum.tsum_eq
   rw [← hasSum_nat_add_iff' 1]
@@ -162,6 +162,7 @@ private theorem hasSum_length_geometric {p : ℝ} (hp : p ∈ Ico 0 1) :
   · field_simp [ne_of_gt (sub_pos.mpr hp.2)]
     ring
 
+/-- The chain weight fractions form a convergent series of sum one. -/
 theorem hasSum_sfWeight {p : ℝ} (hp : p ∈ Ico 0 1) : HasSum (sfWeight p) 1 := by
   convert (hasSum_length_geometric hp).mul_left ((1 - p) ^ 2) using 1
   · funext k
@@ -169,9 +170,11 @@ theorem hasSum_sfWeight {p : ℝ} (hp : p ∈ Ico 0 1) : HasSum (sfWeight p) 1 :
     ring
   · field_simp [ne_of_gt (sub_pos.mpr hp.2)]
 
+/-- The total weight fraction is one. -/
 theorem tsum_sfWeight {p : ℝ} (hp : p ∈ Ico 0 1) : ∑' k, sfWeight p k = 1 :=
   (hasSum_sfWeight hp).tsum_eq
 
+/-- The number average of the distribution equals the Carothers prediction. -/
 theorem sfDPn_eq_carothers {p : ℝ} (hp : p ∈ Ico 0 1) : sfDPn p = carothersDPn p := by
   apply HasSum.tsum_eq
   convert (hasSum_length_geometric hp).mul_left (1 - p) using 1
@@ -181,6 +184,7 @@ theorem sfDPn_eq_carothers {p : ℝ} (hp : p ∈ Ico 0 1) : sfDPn p = carothersD
   · unfold carothersDPn
     field_simp [ne_of_gt (sub_pos.mpr hp.2)]
 
+/-- The weight average is the ratio of one plus conversion to one minus conversion. -/
 theorem sfDPw_eq {p : ℝ} (hp : p ∈ Ico 0 1) : sfDPw p = (1 + p) / (1 - p) := by
   have hn := norm_conversion_lt_one hp
   have h := ((hasSum_sq_mul_geometric_of_norm_lt_one hn).add
@@ -194,10 +198,12 @@ theorem sfDPw_eq {p : ℝ} (hp : p ∈ Ico 0 1) : sfDPw p = (1 + p) / (1 - p) :=
   · field_simp [ne_of_gt (sub_pos.mpr hp.2)]
     ring
 
+/-- Dispersity equals one plus conversion. -/
 theorem dispersity_eq {p : ℝ} (hp : p ∈ Ico 0 1) : dispersity p = 1 + p := by
   rw [dispersity, sfDPw_eq hp, sfDPn_eq_carothers hp, carothersDPn]
   field_simp [ne_of_gt (sub_pos.mpr hp.2)]
 
+/-- Dispersity ranges from one up to but excluding two. -/
 theorem dispersity_lt_two {p : ℝ} (hp : p ∈ Ico 0 1) :
     1 ≤ dispersity p ∧ dispersity p < 2 := by
   rw [dispersity_eq hp]
@@ -218,9 +224,11 @@ private theorem functionality_pos {f : ℕ} (hf : 3 ≤ f) : 0 < (f : ℝ) - 1 :
   have : (3 : ℝ) ≤ f := by exact_mod_cast hf
   linarith
 
+/-- The gel conversion is positive for functionality at least three. -/
 theorem gelPoint_pos {f : ℕ} (hf : 3 ≤ f) : 0 < gelPoint f :=
   one_div_pos.mpr (functionality_pos hf)
 
+/-- Functionality at least three puts the gel point at or below half conversion. -/
 theorem gelPoint_le_half {f : ℕ} (hf : 3 ≤ f) : gelPoint f ≤ 1 / 2 := by
   apply one_div_le_one_div_of_le (by norm_num)
   have : (3 : ℝ) ≤ f := by exact_mod_cast hf
@@ -231,17 +239,20 @@ private theorem pregel_denom_pos {f : ℕ} {p : ℝ} (hf : 3 ≤ f) (hp : p < ge
   rw [gelPoint, lt_div_iff₀ (functionality_pos hf), mul_comm] at hp
   exact sub_pos.mpr hp
 
+/-- Below gelation the weight average is at least one. -/
 theorem floryStockmayerDPw_ge_one {f : ℕ} {p : ℝ} (hf : 3 ≤ f) (hp : p ∈ Ico 0 (gelPoint f)) :
     1 ≤ floryStockmayerDPw f p := by
   apply (le_div_iff₀ (pregel_denom_pos hf hp.2)).2
   linarith [mul_nonneg (functionality_pos hf).le hp.1, hp.1]
 
+/-- The weight average increases strictly before gelation. -/
 theorem floryStockmayerDPw_strictMonoOn {f : ℕ} (hf : 3 ≤ f) :
     StrictMonoOn (floryStockmayerDPw f) (Ico 0 (gelPoint f)) := by
   intro a ha b hb hab
   apply (div_lt_div_iff₀ (pregel_denom_pos hf ha.2) (pregel_denom_pos hf hb.2)).2
   nlinarith [mul_pos (functionality_pos hf) (sub_pos.mpr hab)]
 
+/-- The weight average diverges as the gel point is approached from below. -/
 theorem tendsto_floryStockmayerDPw_atTop {f : ℕ} (hf : 3 ≤ f) :
     Tendsto (floryStockmayerDPw f) (𝓝[<] (gelPoint f)) atTop := by
   have hden : Tendsto (fun p : ℝ => 1 - ((f : ℝ) - 1) * p) (𝓝[<] (gelPoint f)) (𝓝[>] 0) := by
@@ -294,6 +305,7 @@ at bond conversion `p`: `W_arm = p * (1 + (f - 1) * W_arm)`. -/
 def SatisfiesTreeBranchExpectation (f : ℕ) (p Warm : ℝ) : Prop :=
   Warm = p * (1 + ((f : ℝ) - 1) * Warm)
 
+/-- Counting remaining chains gives the Carothers law for unequal group populations. -/
 theorem carothersNonStoichDPn_of_group_balance {NA0 NB0 p : ℝ}
     (hA : 0 < NA0) (hB : 0 < NB0) (hAB : NA0 ≤ NB0) (hp : p < 1) :
     let N0 := (NA0 + NB0) / 2
@@ -327,6 +339,7 @@ private theorem constant_forward {u : ℝ → ℝ}
     (continuousOn_forward hz fun s hs => (hi s hs).continuousAt) (fun s hs => hi s hs.1)
   exact sub_eq_zero.mp ((div_eq_zero_iff.mp he.symm).resolve_right (sub_ne_zero.mpr hp.ne'))
 
+/-- Integrate second-order consumption to recover concentration and conversion. -/
 theorem secondOrder_conversion_of_ode {k c0 : ℝ} {c : ℝ → ℝ}
     (hk : 0 < k) (hc0 : 0 < c0) (hpos : ∀ t ≥ 0, 0 < c t)
     (hode : SolvesSecondOrderKinetics k c0 c) {t : ℝ} (ht : 0 ≤ t) :
@@ -407,6 +420,7 @@ private theorem totalChainConc_deriv_zero {k c0 : ℝ} {c : ℕ → ℝ → ℝ}
   simp only [slope_def_field, tsum_div_const, totalChainConc,
     (h.summable s (le_of_lt hs)).tsum_sub (h.summable 0 le_rfl)]
 
+/-- Summing the master equation gives second-order decay of total chain concentration. -/
 theorem florySmoluchowski_totalChains_ode {k c0 : ℝ} {c : ℕ → ℝ → ℝ}
     (hk : 0 < k) (hc0 : 0 < c0) (h : SolvesFlorySmoluchowski k c0 c) :
     SolvesSecondOrderKinetics k c0 (totalChainConc c) ∧
@@ -526,6 +540,7 @@ private theorem chainProfile_bound {k c0 T : ℝ} (hk : 0 < k) (hc0 : 0 < c0) (h
       gcongr <;> apply hpow
     _ = _ := by ring
 
+/-- The geometric chain distribution solves the coagulation master equation. -/
 theorem florySmoluchowski_masterEq_solution {k c0 : ℝ} (hk : 0 < k) (hc0 : 0 < c0) :
     let p : ℝ → ℝ := fun t => k * c0 * t / (1 + k * c0 * t)
     let cSol : ℕ → ℝ → ℝ := fun n t =>
@@ -553,6 +568,7 @@ theorem florySmoluchowski_masterEq_solution {k c0 : ℝ} (hk : 0 < k) (hc0 : 0 <
     · exact chainProfile_deriv hk hc0 ht.le m
   · exact fun _ hT => chainProfile_bound hk hc0 hT
 
+/-- The master equation uniquely determines positive-length chain concentrations. -/
 theorem florySmoluchowski_masterEq_unique {k c0 : ℝ} {c₁ c₂ : ℕ → ℝ → ℝ}
     (hk : 0 < k) (hc0 : 0 < c0)
     (h₁ : SolvesFlorySmoluchowski k c0 c₁) (h₂ : SolvesFlorySmoluchowski k c0 c₂) :
@@ -600,6 +616,7 @@ theorem florySmoluchowski_masterEq_unique {k c0 : ℝ} {c₁ c₂ : ℕ → ℝ 
     rw [hzero, mul_zero] at he
     exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hw)
 
+/-- Solutions of the master equation recover both number and weight fractions. -/
 theorem sfNumber_sfWeight_of_masterEq {k c0 : ℝ} {c : ℕ → ℝ → ℝ}
     (hk : 0 < k) (hc0 : 0 < c0) (h : SolvesFlorySmoluchowski k c0 c)
     {t : ℝ} (ht : 0 ≤ t) (m : ℕ) :
@@ -626,6 +643,7 @@ theorem sfNumber_sfWeight_of_masterEq {k c0 : ℝ} {c : ℕ → ℝ → ℝ}
         ((m + 1 : ℕ) : ℝ) * (1 - p) ^ 2 * p ^ m
     field_simp
 
+/-- The branch expectation gives the Flory–Stockmayer weight average below gelation. -/
 theorem floryStockmayerDPw_of_branching_expectation {f : ℕ} {p : ℝ}
     (hf : 3 ≤ f) (hp0 : 0 < p) :
     ((∃ Warm > 0, SatisfiesTreeBranchExpectation f p Warm) ↔ p < gelPoint f) ∧
@@ -649,6 +667,7 @@ theorem floryStockmayerDPw_of_branching_expectation {f : ℕ} {p : ℝ}
     have hb := (hbalance W).mp he
     linear_combination ((f : ℝ)) * hb
 
+/-- Exhibit kinetic and branching solutions realizing the predicted chain distributions. -/
 theorem firstPrinciples_stepGrowth_witness :
     ∃ c : ℕ → ℝ → ℝ, SolvesFlorySmoluchowski 1 1 c ∧
       totalChainConc c 1 = 1 / 2 ∧ carothersDPn (1 - totalChainConc c 1 / 1) = 2 ∧
@@ -669,9 +688,6 @@ theorem firstPrinciples_stepGrowth_witness :
   · norm_num [gelPoint, SatisfiesTreeBranchExpectation, floryStockmayerDPw]
 
 end
-
-theorem modelAssumptions_nonempty : ModelAssumptions (1 / 2) (fun _ => 1 / 2) (fun _ => 0) :=
-  ⟨⟨by norm_num, by norm_num⟩, fun _ => rfl, fun _ => rfl⟩
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -695,8 +711,6 @@ noncomputable def numberAverageMass (p : ℝ)
   rw [numberAverageMass_value]
   chemlib_units
 
-open Chemlib.Foundations
-
 /-- A step-growth batch with conversion independent of chain length. -/
 structure LinearBatch where
   /-- Fraction of reacted groups. -/
@@ -705,19 +719,10 @@ structure LinearBatch where
   reacted : ℕ → ℝ
   /-- Cyclization probability by chain length. -/
   cyclized : ℕ → ℝ
-  law : ModelAssumptions p reacted cyclized
-
-/-- Mass amplification at fixed conversion in balanced linear polymerization. -/
-noncomputable instance : LinearTransportLaw LinearBatch where
-  L m := carothersDPn m.p
-  J m x := (carothersDPn m.p) * x
-  nonneg m := div_nonneg zero_le_one (sub_nonneg.mpr m.law.conversion.2.le)
-  linear _ _ := rfl
-
-/-- The distribution mean gives the gain from repeat mass to chain mass. -/
-theorem mass_gain (m : LinearBatch) (x : Quantity MolarMass) :
-    LinearTransportLaw.J m x.value = sfDPn m.p * x.value := by
-  rw [LinearTransportLaw.linear, sfDPn_eq_carothers m.law.conversion]
-  rfl
-
+  /-- Conversion is a fraction below one. -/
+  conversion : p ∈ Ico 0 1
+  /-- The reaction probability is independent of length. -/
+  equalReactivity : ∀ k, reacted k = p
+  /-- All reactions extend the chain. -/
+  noCyclization : ∀ k, cyclized k = 0
 end Chemlib.PolymerAndSoftMatter.StepGrowth

@@ -6,10 +6,6 @@ public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Foundations.Premises
-public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.DimEq
-public import Chemlib.Meta.SimpSets
 
 /-! # Large-volume limit of stationary product Poisson weights -/
 
@@ -150,7 +146,8 @@ open Chemlib.Kinetics.ReactionNetworkSystem
 
 variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (m : M)
 
-/-- Deviations from a complex-balanced reference have strictly positive volume cost. -/
+/-- For arbitrary finite channel labels, deviations from a complex-balanced reference
+have strictly positive volume cost. -/
 theorem poissonRate_pos_of_balance {b x : S → ℝ}
     (hb : ReactionNetworkSystem.IsComplexBalanced m b) (hx : IsPos x) (hne : x ≠ b) :
     0 < poissonRate b x :=

@@ -12,9 +12,6 @@ public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
 
 /-! # Forward invariance and the positive tangent cone
 
@@ -86,6 +83,16 @@ theorem solution_velocity_mem_tangent {u : ℝ → E} {T : ℝ} (hT : 0 < T)
   · apply hlim.congr'
     filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
     simp [slope, NNReal.smul_def, Real.toNNReal_of_nonneg ht.le]
+
+omit [FiniteDimensional ℝ E] in
+/-- The initial velocity of an admissible orbit lies in the positive tangent cone. -/
+theorem orbit_tangent (m : DynamicalFlow E) (hx : x ∈ m.invariantSet)
+    {T : ℝ} (hT : 0 < T)
+    (hd : HasDerivWithinAt (fun t => m.flow t x) v (Icc 0 T) 0) :
+    v ∈ posTangentConeAt m.invariantSet x := by
+  simpa only [m.flow_zero x hx] using solution_velocity_mem_tangent hT hd
+    (show MapsTo (fun t => m.flow t x) (Icc 0 T) m.invariantSet from
+      fun t ht => m.forward_invariant t ht.1 x hx)
 
 theorem tangent_of_invariant (hF : LocallyLipschitz F) (h : PositivelyInvariant S F)
     (hx : x ∈ S) : F x ∈ posTangentConeAt S x := by
@@ -349,21 +356,5 @@ theorem boundaryStep_nonpos {ι : Type*} {g : ι → ℝ → ℝ} {x v : ℝ} (i
     (hv : v ∈ posTangentConeAt (region g) x) (dt : Quantity (base .time))
     (ht : 0 ≤ dt.value) : (boundaryStep (g i) x v dt).value ≤ 0 :=
   mul_nonpos_of_nonpos_of_nonneg (active_derivative_nonpos i hi hd hv) ht
-
-end Chemlib.Dynamics.NagumoTangency
-
-namespace Chemlib.Dynamics.NagumoTangency
-
-open DynamicalFlowSystem Set
-
-/-- The initial velocity of an admissible orbit lies in the positive tangent cone. -/
-theorem orbit_tangent {M E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [DynamicalFlowSystem M E] (m : M) {x v : E} (hx : x ∈ invariantSet m)
-    {T : ℝ} (hT : 0 < T)
-    (hd : HasDerivWithinAt (fun t => flow m t x) v (Icc 0 T) 0) :
-    v ∈ posTangentConeAt (invariantSet m) x := by
-  simpa only [flow_zero m x hx] using solution_velocity_mem_tangent hT hd
-    (show MapsTo (fun t => flow m t x) (Icc 0 T) (invariantSet m) from
-      fun t ht => forward_invariant m t ht.1 x hx)
 
 end Chemlib.Dynamics.NagumoTangency

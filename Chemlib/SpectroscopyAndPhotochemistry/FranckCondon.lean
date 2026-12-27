@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -96,6 +94,7 @@ theorem condon_probability :
 
 end Condon
 
+/-- Completeness gives the sum rule for overlaps with the final states. -/
 theorem factor_sum_rule {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (b : HilbertBasis ι ℂ H) (χ : H) (hχ : ‖χ‖ = 1) :
     ∑' j, factor (b j) χ = 1 := by
@@ -110,8 +109,11 @@ structure Oscillator where
   frequency : ℝ
   /-- Reduced Planck constant. -/
   hbar : ℝ
+  /-- The oscillator mass is positive. -/
   mass_pos : 0 < mass
+  /-- The oscillator frequency is positive. -/
   frequency_pos : 0 < frequency
+  /-- The reduced Planck constant is positive. -/
   hbar_pos : 0 < hbar
 
 /-- The initial center lies at coordinate `-d` relative to the final center. -/
@@ -125,6 +127,7 @@ def displacement (o : Oscillator) (d : ℝ) : ℝ :=
 def huangRhys (o : Oscillator) (d : ℝ) : ℝ :=
   o.mass * o.frequency * d ^ 2 / (2 * o.hbar)
 
+/-- The squared dimensionless displacement gives the Huang–Rhys factor. -/
 theorem displacement_sq (o : Oscillator) (d : ℝ) :
     displacement o d ^ 2 = huangRhys o d := by
   change (-√(o.frequency / (2 * o.hbar)) * (√o.mass * d)) ^ 2 = _
@@ -132,6 +135,7 @@ theorem displacement_sq (o : Oscillator) (d : ℝ) :
     mul_pow, Real.sq_sqrt o.mass_pos.le, huangRhys]
   ring
 
+/-- The Huang–Rhys factor is nonnegative. -/
 theorem huangRhys_nonneg (o : Oscillator) (d : ℝ) : 0 ≤ huangRhys o d := by
   rw [← displacement_sq]
   exact sq_nonneg _
@@ -142,6 +146,7 @@ def ladderCoeff (α : ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => α * ladderCoeff α n / √((n : ℝ) + 1)
 
+/-- The ladder coefficient has the factorial normalization of a number state. -/
 theorem ladderCoeff_eq (α : ℝ) (n : ℕ) :
     ladderCoeff α n = α ^ n / √(n.factorial : ℝ) := by
   induction n with
@@ -183,10 +188,12 @@ private theorem ladderVector_norm (α : ℝ) :
 @[no_expose] def displacedVacuum (α : ℝ) : NumberSpace :=
   (‖ladderVector α‖⁻¹ : ℝ) • ladderVector α
 
+/-- The displaced vacuum has unit norm. -/
 theorem displacedVacuum_norm (α : ℝ) : ‖displacedVacuum α‖ = 1 := by
   simp [displacedVacuum, norm_smul, ladderVector_norm, Real.norm_eq_abs,
     abs_of_pos (Real.exp_pos _)]
 
+/-- The displaced vacuum has explicit number-state amplitudes. -/
 theorem displacedVacuum_coeff (α : ℝ) (n : ℕ) :
     displacedVacuum α n =
       ((Real.exp (-(α ^ 2 / 2)) * (α ^ n / √(n.factorial : ℝ)) : ℝ) : ℂ) := by
@@ -219,6 +226,7 @@ def numberState (k : ℕ) : NumberSpace := lp.single 2 k 1
 def levelEnergy (o : Oscillator) (k : ℕ) : ℝ :=
   o.hbar * o.frequency * (k + 1 / 2)
 
+/-- Each number state has unit norm. -/
 theorem numberState_norm (k : ℕ) : ‖numberState k‖ = 1 := by
   simp [numberState, lp.norm_single]
 
@@ -249,6 +257,7 @@ def initialLowering (o : Oscillator) (d : ℝ) (c : ℕ → ℂ) (n : ℕ) : ℂ
   s * (d * c n + (lower c n + raise c n) / (2 * s)) +
     (s * (lower c n - raise c n)) / (2 * s)
 
+/-- The initial lowering operator is a shift of the final lowering operator. -/
 theorem initialLowering_eq (o : Oscillator) (d : ℝ) (c : ℕ → ℂ) (n : ℕ) :
     initialLowering o d c n = lower c n - displacement o d * c n := by
   let s := √(o.frequency / (2 * o.hbar)) * √o.mass
@@ -285,6 +294,7 @@ private theorem groundFactor_eq (α : ℝ) (n : ℕ) :
     ← pow_mul, ← pow_mul α 2 n, Nat.mul_comm n]
   ring
 
+/-- The displaced oscillator gives Poisson weights for transitions from the ground state. -/
 theorem displaced_oscillator_poisson (o : Oscillator) (d : ℝ) (n : ℕ) :
     groundFactor (displacement o d) n =
       Real.exp (-huangRhys o d) * huangRhys o d ^ n / n.factorial := by
@@ -295,6 +305,7 @@ private theorem factor_series (α : ℝ) : HasSum (groundFactor α) 1 := by
   rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at hs
   exact hs.congr_fun fun n => by rw [groundFactor_eq, ladderCoeff_sq]; ring
 
+/-- The ground-state progression has total weight one. -/
 theorem groundFactor_sum (α : ℝ) : ∑' n, groundFactor α n = 1 :=
   (factor_series α).tsum_eq
 
@@ -309,9 +320,11 @@ private theorem mean_series (α : ℝ) :
   rw [← hasSum_nat_add_iff' 1]
   simpa [factor_step] using (factor_series α).mul_left (α ^ 2)
 
+/-- The mean excitation number equals the squared displacement. -/
 theorem groundFactor_mean (α : ℝ) : ∑' n : ℕ, n * groundFactor α n = α ^ 2 :=
   (mean_series α).tsum_eq
 
+/-- The excitation variance equals the squared displacement. -/
 theorem groundFactor_variance (α : ℝ) :
     ∑' n : ℕ, ((n : ℝ) - α ^ 2) ^ 2 * groundFactor α n = α ^ 2 := by
   have h₂ : HasSum (fun n : ℕ => ((n : ℝ) - 1) * (n * groundFactor α n)) ((α ^ 2) ^ 2) := by
@@ -355,10 +368,12 @@ theorem mode_iff {α : ℝ} (h : 0 < α ^ 2) (k : ℕ) :
         (adjacent_order h i).2.mpr (hk'.trans (by exact_mod_cast Nat.succ_le_succ hi))
       exact hm (Set.mem_Ici.mpr (le_refl k)) hkn hkn
 
+/-- The floor of the squared displacement maximizes the progression. -/
 theorem floor_is_mode {α : ℝ} (h : 0 < α ^ 2) (n : ℕ) :
     groundFactor α n ≤ groundFactor α ⌊α ^ 2⌋₊ :=
   (mode_iff h _).mpr ⟨Nat.floor_le h.le, (Nat.lt_floor_add_one _).le⟩ n
 
+/-- A positive integral squared displacement gives two adjacent maxima. -/
 theorem integer_modes {α : ℝ} (j : ℕ) (hj : α ^ 2 = (j : ℝ) + 1) (k : ℕ) :
     (∀ n, groundFactor α n ≤ groundFactor α k) ↔ k = j ∨ k = j + 1 := by
   rw [mode_iff (by rw [hj]; positivity), hj]
@@ -375,6 +390,7 @@ theorem vertical_energy (o : Oscillator) (d : ℝ) :
 def turningRadius (o : Oscillator) (E : ℝ) : ℝ :=
   √(2 * E / (o.mass * o.frequency ^ 2))
 
+/-- At the vertical transition energy the turning radius equals the displacement magnitude. -/
 theorem vertical_turning_radius (o : Oscillator) (d : ℝ) :
     turningRadius o (o.hbar * o.frequency * huangRhys o d) = |d| := by
   rw [turningRadius, vertical_energy, ← Real.sqrt_sq_eq_abs]
@@ -425,6 +441,7 @@ def bandPower {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   Quantity.cast (by dim_eq)
     ((⟨(factor f i)⟩ : Quantity Dimensionless) * total)
 
+/-- The band power reading scales the incident power by the overlap factor. -/
 @[chemlib_simp] theorem bandPower_value
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (f i : H)
@@ -434,6 +451,7 @@ def bandPower {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   unfold bandPower
   chemlib_units
 
+/-- The band power formula holds in every coherent unit system. -/
 @[chemlib_simp] theorem bandPower_toUnits
     (u : UnitScale) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (f i : H)
@@ -444,53 +462,6 @@ def bandPower {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   apply congrArg (toUnits u)
   apply Quantity.value_injective
   rw [bandPower_value, Quantity.smul_value]
-
-end
-
-end Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
-
-namespace Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
-
-open Chemlib.Foundations
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
-
-/-- Franck–Condon transmission for a pair of normalized number-space states. -/
-structure VibrationalBand where
-  /-- Initial vibrational state. -/
-  initial : NumberSpace
-  /-- Final vibrational state. -/
-  final : NumberSpace
-  /-- Unit initial population. -/
-  initial_unit : ‖initial‖ = 1
-  /-- Unit final population. -/
-  final_unit : ‖final‖ = 1
-
-instance : LinearTransportLaw VibrationalBand where
-  L m := factor m.final m.initial
-  J m x := factor m.final m.initial * x
-  nonneg _ := sq_nonneg _
-  linear _ _ := rfl
-
-/-- The response to a unit input gives the channel coefficient. -/
-@[chemlib_simp] theorem VibrationalBand.unit_response (m : VibrationalBand) :
-    LinearTransportLaw.J m 1 = factor m.final m.initial := by
-  rw [LinearTransportLaw.linear, mul_one]
-  rfl
-
-/-- Coherent power readings preserve the channel response. -/
-@[chemlib_simp] theorem VibrationalBand.power_units (m : VibrationalBand)
-    (s : UnitScale) (p : Quantity Power) :
-    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
-  rw [LinearTransportLaw.linear]
-  chemlib_units
-
-/-- No spectral line carries more than the full reference strength. -/
-theorem VibrationalBand.bounded (m : VibrationalBand) : LinearTransportLaw.L m ≤ 1 := by
-  have h := norm_inner_le_norm (𝕜 := ℂ) m.final m.initial
-  rw [m.initial_unit, m.final_unit, one_mul] at h
-  exact pow_le_one₀ (norm_nonneg _) h
 
 end
 

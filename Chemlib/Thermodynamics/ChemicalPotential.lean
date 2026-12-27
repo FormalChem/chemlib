@@ -5,19 +5,11 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Thermodynamics.EquationOfStateInterface
-public import Chemlib.Meta.SimpSets
+public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.ChemicalEquilibrium
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Chemical potentials, phase equilibrium and reaction quotients
@@ -83,6 +75,7 @@ theorem log_activity_ratio_of_phaseEquilibrium (hR : 0 < R) (hT : 0 < T)
   unfold PhaseEquilibrium chemicalPotential at heq
   linear_combination heq
 
+/-- Equal phase potentials determine the activity ratio. -/
 theorem activity_ratio_of_phaseEquilibrium (hR : 0 < R) (hT : 0 < T)
     (haA : 0 < aA) (haB : 0 < aB) (heq : PhaseEquilibrium R T muA0 muB0 aA aB) :
     aA / aB = partitionConstant R T muA0 muB0 := by
@@ -118,6 +111,7 @@ def reactionQuotientInt (a : ι → ℝ) (z : ι → ℤ) : ℝ := ∏ i, a i ^ 
 def reactionQuotientNatRatio (a : ι → ℝ) (prod react : ι → ℕ) : ℝ :=
   (∏ i, a i ^ prod i) / (∏ i, a i ^ react i)
 
+/-- Integer stoichiometry agrees with the real-exponent reaction quotient. -/
 theorem reactionQuotientInt_eq_real (a : ι → ℝ) (z : ι → ℤ) (ha : ∀ i, 0 < a i) :
     reactionQuotientInt a z = ChemicalEquilibrium.reactionQuotient a (fun i => (z i : ℝ)) := by
   apply Real.log_injOn_pos (Set.mem_Ioi.mpr (Finset.prod_pos fun i _ => zpow_pos (ha i) (z i)))
@@ -126,22 +120,26 @@ theorem reactionQuotientInt_eq_real (a : ι → ℝ) (z : ι → ℤ) (ha : ∀ 
     Real.log_prod (fun i _ => (zpow_pos (ha i) (z i)).ne')]
   simp only [Real.log_zpow]
 
+/-- Separating natural product and reactant powers gives the integer reaction quotient. -/
 theorem reactionQuotientNatRatio_eq_int (a : ι → ℝ) (prod react : ι → ℕ) (ha : ∀ i, 0 < a i) :
     reactionQuotientNatRatio a prod react =
       reactionQuotientInt a (fun i => (prod i : ℤ) - react i) := by
   rw [reactionQuotientNatRatio, ← Finset.prod_div_distrib, reactionQuotientInt]
   exact Finset.prod_congr rfl fun i _ => by rw [zpow_sub₀ (ha i).ne', zpow_natCast, zpow_natCast]
 
+/-- The ratio of natural powers agrees with the real-exponent reaction quotient. -/
 theorem reactionQuotientNatRatio_eq_real (a : ι → ℝ) (prod react : ι → ℕ) (ha : ∀ i, 0 < a i) :
     reactionQuotientNatRatio a prod react =
       ChemicalEquilibrium.reactionQuotient a (fun i => (prod i : ℝ) - react i) := by
   rw [reactionQuotientNatRatio_eq_int _ _ _ ha, reactionQuotientInt_eq_real _ _ ha]
   simp only [Int.cast_sub, Int.cast_natCast]
 
+/-- The log reaction quotient is the integer-weighted sum of log activities. -/
 theorem log_reactionQuotientInt (a : ι → ℝ) (z : ι → ℤ) (ha : ∀ i, 0 < a i) :
     Real.log (reactionQuotientInt a z) = ∑ i, (z i : ℝ) * Real.log (a i) := by
   rw [reactionQuotientInt_eq_real _ _ ha, ChemicalEquilibrium.log_reactionQuotient _ _ ha]
 
+/-- The log of the product-to-reactant ratio is the difference of weighted log activities. -/
 theorem log_reactionQuotientNatRatio (a : ι → ℝ) (prod react : ι → ℕ) (ha : ∀ i, 0 < a i) :
     Real.log (reactionQuotientNatRatio a prod react) =
       ∑ i, ((prod i : ℝ) - react i) * Real.log (a i) := by
@@ -224,34 +222,14 @@ end
 
 open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
 
-/-- Ideal gas with activity given by the pressure ratio to a reference state. -/
-structure IdealGasPotentialEOS extends GasConstant
-
-/-- Unit scales give an admissible carrier. -/
-theorem IdealGasPotentialEOS.nonempty : Nonempty IdealGasPotentialEOS :=
-  ⟨⟨⟨1, one_pos⟩⟩⟩
-
-noncomputable instance : EquationOfState IdealGasPotentialEOS where
-  minVolume _ := 0
-  minVolume_nonneg _ := le_rfl
-  gasConstant m := m.R
-  gasConstant_pos m := m.R_pos
-  pressure m T V := m.R * T / V
-
-/-- The ideal pressure law has unit compressibility factor. -/
-theorem IdealGasPotentialEOS.factor (m : IdealGasPotentialEOS) {T V : ℝ}
-    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 :=
-  (compressibilityFactor_eq_one_iff m hT hV).mpr (div_mul_cancel₀ _ hV.ne')
-
 /-- Pressure work sets the logarithmic activity scale of the ideal chemical potential. -/
-theorem IdealGasPotentialEOS.potential (t : ThermalState) (μ₀ a : ℝ) {V : ℝ}
+theorem idealGas_potential (t : ThermalState) (μ₀ a : ℝ) {V : ℝ}
     (hv : 0 < V) :
     chemicalPotential μ₀ t.R t.T a =
-      μ₀ + EquationOfState.pressure (IdealGasPotentialEOS.mk t.toGasConstant) t.T V * V *
+      μ₀ + EquationOfState.pressure (IdealGasEOS.ofGasConstant t.toGasConstant) t.T V * V *
         Real.log a := by
-  let m : IdealGasPotentialEOS := ⟨t.toGasConstant⟩
-  have hw := (compressibilityFactor_eq_one_iff m t.T_pos hv).mp (m.factor t.T_pos hv)
-  exact congrArg (fun x => μ₀ + x * Real.log a) hw.symm
+  rw [idealGas_pressure_ofGasConstant, div_mul_cancel₀ _ hv.ne']
+  rfl
 
 namespace ThermoUnits
 

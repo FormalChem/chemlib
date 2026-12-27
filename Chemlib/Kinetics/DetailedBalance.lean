@@ -10,8 +10,7 @@ public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.Kinetics.EquilibriumFromKinetics
 public import Chemlib.Dynamics.DetailedBalance
 public import Mathlib.LinearAlgebra.Matrix.Dual
-public import Chemlib.Foundations.StoichiometricSystemInterface
-public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # Detailed balance for reversible mass-action networks
@@ -169,7 +168,7 @@ theorem logCycle_iff_potential :
     simpa only [dotProduct, hu, mul_comm] using
       (dot_stoich N u v).symm.trans (by rw [hv, dotProduct_zero])
 
-/-- Reaction data admit species potentials exactly when all cycle sums vanish. -/
+/-- Species potentials exist exactly when all cycle sums vanish. -/
 theorem logCycle_iff_potential_matrix {I J : Type*} [Fintype I] [Fintype J]
     (A : J → I → ℝ) (g : J → ℝ) :
     (∃ μ : I → ℝ, ∀ j, g j = ∑ i, A j i * μ i) ↔
@@ -495,70 +494,58 @@ namespace Chemlib.Kinetics
 open ReactionNetworkSystem
 
 /-- One orientation per reversible pair, including parallel pairs. -/
-structure PairedReversibleNetwork (S : Type*) [Fintype S] [DecidableEq S] (c r : ℕ) where
+structure PairedReversibleNetwork (S C R : Type*) [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R] where
   /-- Labelled complexes and chosen orientations. -/
-  G : ReactionNetwork S (Fin c) (Fin r)
+  G : ReactionNetwork S C R
   /-- Forward and reverse coefficients. -/
-  k : Fin r → EquilibriumFromKinetics.RatePair
+  k : R → EquilibriumFromKinetics.RatePair
 
 open DetailedBalance
 
-variable {S : Type*} [Fintype S] [DecidableEq S] {c r : ℕ}
+variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
+    [DecidableEq S] [DecidableEq C] [DecidableEq R]
 
-instance : ReactionNetworkSystem (PairedReversibleNetwork S c r) S where
-  complexCount _ := c
-  reactionCount _ := r + r
-  toNetwork n :=
-    { complexVec := n.G.complexVec
-      source := (directedChannels n.G).source ∘ finSumFinEquiv.symm
-      target := (directedChannels n.G).target ∘ finSumFinEquiv.symm }
-  rateConst n := directedRates n.k ∘ finSumFinEquiv.symm
+instance : ReactionNetworkSystem (PairedReversibleNetwork S C R) S where
+  ComplexLabel _ := C
+  ReactionLabel _ := R ⊕ R
+  toNetwork n := directedChannels n.G
+  rateConst n := directedRates n.k
   rateConst_pos n i := by
-    change 0 < directedRates n.k (finSumFinEquiv.symm i)
-    cases finSumFinEquiv.symm i with
+    cases i with
     | inl j => exact (n.k j).forward_pos
     | inr j => exact (n.k j).reverse_pos
 
-variable (n : PairedReversibleNetwork S c r)
+variable (n : PairedReversibleNetwork S C R)
 
-/-- Reindexing preserves the signed velocity of the paired mechanism. -/
+/-- The two directed channels per pair give the signed velocity. -/
 theorem PairedReversibleNetwork.flux (x : S → ℝ) :
     netFlux n x = velocity n.G n.k x := by
-  rw [netFlux_eq_sum, velocity_eq_massActionVF, ReactionNetwork.massActionVF_eq_sum]
-  exact Fintype.sum_equiv finSumFinEquiv.symm _ _ (fun _ => rfl)
+  rw [netFlux_eq_massActionVF, velocity_eq_massActionVF]
+  rfl
 
 /-- With a detailed-balanced reference, positive stationary states balance every pair. -/
 theorem PairedReversibleNetwork.steady {ref x : S → ℝ} (h : Balanced n.G n.k ref)
     (hx : IsPos x) : netFlux n x = 0 ↔ Balanced n.G n.k x := by
   rw [n.flux, steady_iff_balanced n.G n.k h hx]
 
-end Chemlib.Kinetics
-
-end
-
-noncomputable section
-
-namespace Chemlib.Kinetics
-
 namespace ReactionNetworkSystem
 
-variable {N S : Type*} [Fintype S] [DecidableEq S]
-
 /-- A paired network restricted to its forward labels. -/
-def forwardSystem {c r : ℕ} (G : ReactionNetwork S (Fin c) (Fin r))
-    (k : Fin r → EquilibriumFromKinetics.RatePair) : RatedNetwork S c r :=
+def forwardSystem (G : ReactionNetwork S C R)
+    (k : R → EquilibriumFromKinetics.RatePair) : RatedNetwork S C R :=
   ⟨G, fun j => (k j).kf, fun j => (k j).forward_pos⟩
 
 /-- Forward channels agree with the detailed balance representation. -/
-theorem forward_flux {c r : ℕ} (G : ReactionNetwork S (Fin c) (Fin r))
-    (k : Fin r → EquilibriumFromKinetics.RatePair) (x : S → ℝ) (j : Fin r) :
+theorem forward_flux (G : ReactionNetwork S C R)
+    (k : R → EquilibriumFromKinetics.RatePair) (x : S → ℝ) (j : R) :
     massActionFlux (forwardSystem G k) x j = DetailedBalance.forwardFlux G k x j := rfl
 
 /-- Detailed balance compares the forward realization with every reverse channel. -/
-theorem paired_balance {c r : ℕ} (G : ReactionNetwork S (Fin c) (Fin r))
-    (k : Fin r → EquilibriumFromKinetics.RatePair) (x : S → ℝ) :
+theorem paired_balance (G : ReactionNetwork S C R)
+    (k : R → EquilibriumFromKinetics.RatePair) (x : S → ℝ) :
     DetailedBalance.Balanced G k x ↔ IsPos x ∧
-      ∀ j : Fin r, massActionFlux (forwardSystem G k) x j =
+      ∀ j : R, massActionFlux (forwardSystem G k) x j =
         DetailedBalance.reverseFlux G k x j := Iff.rfl
 
 end ReactionNetworkSystem

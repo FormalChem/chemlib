@@ -4,11 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Structure.StructureClass
 public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Data.Finset.Card
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 /-!
 # Wade-Mingos skeletal electron counts
 
@@ -337,19 +335,5 @@ noncomputable def skeletalCharge (m : ModelAssumptions)
   unfold Chemlib.Foundations.UnitSystems.toUnits
   rw [skeletalCharge_value]
   chemlib_units
-
-end Chemlib.OrganicAndInorganic.WadeMingosClusterRules
-
-namespace Chemlib.OrganicAndInorganic.WadeMingosClusterRules
-
-open Chemlib.Structure MolecularStructureSystem
-
-/-- For a closo cluster with a transitive site action, the orbit of any vertex
-determines the metal valence electron count. -/
-theorem closo_orbit {A V Γ : Type*} [Fintype V] [MolecularStructureSystem A V Γ]
-    (a : A) (v : V) (ht : orbit a v = Set.univ)
-    (m : ModelAssumptions) (hc : m.holes.card = 0) (hv : vertexCount m = Fintype.card V) :
-    metalValence m = 14 * (orbit a v).ncard + 2 := by
-  rw [(closo_rule m hc).2, hv, ht, Set.ncard_univ, Nat.card_eq_fintype_card]
 
 end Chemlib.OrganicAndInorganic.WadeMingosClusterRules

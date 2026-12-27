@@ -5,9 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+public import Chemlib.StatisticalMechanics.EinsteinSolid
 public import Chemlib.StatisticalMechanics.DebyeModel
 
 /-!
@@ -150,19 +148,16 @@ theorem reducedCapacity_tendsto_one : Tendsto reducedCapacity atTop (𝓝 1) := 
 /-- Exponential freeze-out divided by the acoustic cubic law tends to zero,
 allowing unrelated positive characteristic temperatures in the two solids. -/
 theorem einstein_to_debye_tendsto_zero (M : ModelAssumptions)
-    (s : Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.Solid)
-    (hs : Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.ModelAssumptions s) :
-    Tendsto (fun T => Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity s T /
-        DebyeModel.heatCapacity M T)
+    (s : EinsteinSolid.ModelAssumptions) :
+    Tendsto (fun T => EinsteinSolid.heatCapacity s T / DebyeModel.heatCapacity M T)
       (𝓝[>] 0) (𝓝 0) := by
-  have he : 0 < s.theta := div_pos (mul_pos hs.planck_pos hs.frequency_pos) hs.boltzmann_pos
-  have hx : Tendsto (fun T : ℝ => s.theta / T) (𝓝[>] 0) atTop := by
+  have he := EinsteinSolid.theta_pos s
+  have hx : Tendsto (fun T : ℝ => EinsteinSolid.theta s / T) (𝓝[>] 0) atTop := by
     simpa [div_eq_mul_inv] using tendsto_inv_nhdsGT_zero.const_mul_atTop he
   have hpow := (tendsto_pow_mul_exp_neg_atTop_nhds_zero 5).comp hx
-  have hp := hpow.const_mul (3 * (s.atoms : ℝ) * s.boltzmann *
-    (DebyeModel.debyeTemperature M / s.theta) ^ 3)
-  have hEin :=
-    (Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_decay_ratio hs).mul hp
+  have hp := hpow.const_mul (3 * (s.N : ℝ) * s.kB *
+    (DebyeModel.debyeTemperature M / EinsteinSolid.theta s) ^ 3)
+  have hEin := (EinsteinSolid.heatCapacity_lowTemperature_ratio s).mul hp
   have hc : 0 < 12 * π ^ 4 / 5 * M.N * M.kB :=
     mul_pos (mul_pos (by positivity) (atom_pos M)) M.kB_pos
   have h := hEin.div (DebyeModel.heatCapacity_cubic_law M) hc.ne'
@@ -170,9 +165,9 @@ theorem einstein_to_debye_tendsto_zero (M : ModelAssumptions)
   refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with T hT
   have ht : T ≠ 0 := ne_of_gt (show 0 < T from hT)
-  have hn := (Nat.cast_pos.mpr hs.atoms_pos : 0 < (s.atoms : ℝ)).ne'
+  have hn := (Nat.cast_pos.mpr s.sites_pos : 0 < (s.N : ℝ)).ne'
   dsimp only [Pi.div_apply, Function.comp_apply]
-  field_simp [ht, hn, hs.boltzmann_pos.ne', he.ne', (temperature_pos M).ne']
+  field_simp [ht, hn, s.kB_pos.ne', he.ne', (temperature_pos M).ne']
 
 /-- Three polarizations times the integral of the radial k-space mode density. -/
 theorem waveNumber_count_iff (M : ModelAssumptions) (omega : ℝ) :
@@ -296,23 +291,5 @@ def debyeCapacity (y : ℝ)
   rw [debyeCapacity_value, Quantity.smul_value]
 
 end
-
-end Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
-
-namespace Chemlib.MaterialsAndSolidState.DebyeHeatCapacity
-
-open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
-
-variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
-
-open Chemlib.StatisticalMechanics
-
-/-- A phase with Debye isochoric heat capacity has positive isobaric heat capacity. -/
-theorem phase_cp_pos (m : DebyeModel.ModelAssumptions)
-    (h : heatCapacityV p = DebyeModel.heatCapacity m (temperature p).T) :
-    0 < heatCapacityP p := by
-  apply lt_of_lt_of_le _ (cp_ge_cv p)
-  rw [h]
-  exact (heatCapacity_bounds m (temperature p).T_pos).1
 
 end Chemlib.MaterialsAndSolidState.DebyeHeatCapacity

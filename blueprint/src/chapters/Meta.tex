@@ -20,7 +20,7 @@
 \label{Chemlib.Meta.Positivity}
 \lean{Chemlib.Meta.Positivity}
 \leanok
-\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Electrochemistry.NernstEquation,Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport,Chemlib.Foundations.DimensionalLaws,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.ArrheniusLaw,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.StatisticalMechanics.FinsetEnsemble,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
+\uses{Chemlib.Bridges.DimensionalLaws,Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.LimitingCurrent,Chemlib.Electrochemistry.NernstEquation,Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.ArrheniusLaw,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.CanonicalSystem,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.StatisticalMechanics.FinsetEnsemble,Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
 \proves{Chemlib.Meta.Positivity.quantity_exp_pos_by_positivity}
 \noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.\par
 
@@ -28,7 +28,7 @@
 \label{Chemlib.Meta.Automation}
 \lean{Chemlib.Meta.Automation}
 \leanok
-\uses{Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.DimensionalLaws,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.Attributes,Chemlib.Meta.ChemTactics,Chemlib.Meta.FunProp,Chemlib.Meta.Positivity,Chemlib.Meta.Tactics,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
+\uses{Chemlib.Bridges.DimensionalLaws,Chemlib.ChemicalEngineering.HenryLaw,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Electrochemistry.InterfaceKinetics,Chemlib.Electrochemistry.NernstEquation,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ArrheniusLaw,Chemlib.Meta.Attributes,Chemlib.Meta.ChemTactics,Chemlib.Meta.FunProp,Chemlib.Meta.Positivity,Chemlib.Meta.Tactics,Chemlib.StatisticalMechanics.EnsembleCore,Chemlib.SurfaceAndCatalysis.LangmuirIsotherm,Chemlib.Thermodynamics.ChemicalPotential}
 \proves{Chemlib.Meta.Automation.activatedArrhenius_mono}
 \noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.\par
 
@@ -100,8 +100,8 @@
 \label{Chemlib.Meta.MaxwellTactics}
 \lean{Chemlib.Meta.MaxwellTactics}
 \leanok
-\uses{Chemlib.Meta.DomainSimpSets,Chemlib.Meta.ThermoTactics}
-\proves{Chemlib.Meta.MaxwellTactics.MixedPartials.symmetry}
+\uses{Chemlib.Meta.DomainSimpSets,Chemlib.Meta.ThermoTactics,Chemlib.Thermodynamics.MaxwellRelations}
+\proves{Chemlib.Meta.MaxwellTactics.SliceC2.symmetry}
 \noindent\textit{Primary literature:} pending\par
 
 \section{Exact chemical readings in coherent unit systems}

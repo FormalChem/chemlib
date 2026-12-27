@@ -5,10 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.LegendreStability
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -69,6 +66,7 @@ def bulkModulus (A B n c r : ℝ) : ℝ :=
 
 variable {A B n r : ℝ}
 
+/-- Differentiate the attractive and repulsive terms with respect to spacing. -/
 theorem potential_hasDerivAt (A B n : ℝ) {r : ℝ} (hr : 0 < r) :
     HasDerivAt (potential A B n)
       ((A * r ^ (n - 1) - n * B) / (r ^ (n - 1) * r ^ 2)) r := by
@@ -84,11 +82,13 @@ variable (hA : 0 < A) (hB : 0 < B) (hn : 1 < n)
 
 include hA hB hn
 
+/-- The equilibrium spacing is positive. -/
 theorem equilibriumSpacing_pos : 0 < equilibriumSpacing A B n := by
   have : 0 < n := zero_lt_one.trans hn
   unfold equilibriumSpacing
   positivity
 
+/-- The equilibrium spacing satisfies the force balance power law. -/
 theorem equilibriumSpacing_power : (equilibriumSpacing A B n) ^ (n - 1) = n * B / A := by
   have : 0 < n := zero_lt_one.trans hn
   exact Real.rpow_inv_rpow (by positivity) (sub_pos.mpr hn).ne'
@@ -98,6 +98,7 @@ private theorem forceBalance :
   rw [equilibriumSpacing_power hA hB hn]
   field_simp
 
+/-- Among positive spacings only the equilibrium spacing is stationary. -/
 theorem stationary_iff_eq_equilibrium (hr : 0 < r) :
     deriv (potential A B n) r = 0 ↔ r = equilibriumSpacing A B n := by
   rw [(potential_hasDerivAt A B n hr).deriv, div_eq_zero_iff]
@@ -105,11 +106,13 @@ theorem stationary_iff_eq_equilibrium (hr : 0 < r) :
   rw [or_iff_left hd, sub_eq_zero, ← forceBalance hA hB hn, mul_right_inj' hA.ne']
   exact Real.rpow_left_inj hr.le (equilibriumSpacing_pos hA hB hn).le (sub_pos.mpr hn).ne'
 
+/-- Force balance fixes the repulsive contribution to the equilibrium energy. -/
 theorem equilibrium_repulsion :
     B = A * equilibriumSpacing A B n ^ (n - 1) / n := by
   rw [forceBalance hA hB hn]
   field_simp [(zero_lt_one.trans hn).ne']
 
+/-- The equilibrium spacing strictly minimizes the potential on positive spacings. -/
 theorem equilibrium_strict_global_min (hr : 0 < r) (hne : r ≠ equilibriumSpacing A B n) :
     potential A B n (equilibriumSpacing A B n) < potential A B n r := by
   let s := equilibriumSpacing A B n
@@ -139,6 +142,7 @@ theorem equilibrium_strict_global_min (hr : 0 < r) (hne : r ≠ equilibriumSpaci
         (Real.rpow_lt_rpow hs.le hx.1 (sub_pos.mpr hn)) hA)) (by positivity)
     exact inc (left_mem_Icc.mpr h.le) (right_mem_Icc.mpr h.le) h
 
+/-- Evaluate the pair potential at its minimum. -/
 theorem equilibrium_energy :
     potential A B n (equilibriumSpacing A B n) =
       -A / equilibriumSpacing A B n * (1 - 1 / n) := by
@@ -153,6 +157,7 @@ theorem equilibrium_energy :
   ring
 
 omit hA hB hn in
+/-- The molar equilibrium energy obeys the Born–Landé formula. -/
 theorem bornLande_molar_energy (NA M z e eps : ℝ)
     (hC : 0 < coulombCoefficient M z e eps) (hB : 0 < B) (hn : 1 < n) :
     let A := coulombCoefficient M z e eps
@@ -164,6 +169,7 @@ theorem bornLande_molar_energy (NA M z e eps : ℝ)
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Compute the derivative of the potential slope at equilibrium. -/
 theorem equilibrium_curvature_hasDerivAt :
     let s := equilibriumSpacing A B n
     HasDerivAt (deriv (potential A B n)) ((n - 1) * A / s ^ 3) s := by
@@ -180,6 +186,7 @@ theorem equilibrium_curvature_hasDerivAt :
       zero_mul, sub_zero, Real.rpow_sub_one hs.ne' (n - 1)]
     field_simp [hs.ne', (Real.rpow_pos_of_pos hs (n - 1)).ne']
 
+/-- The positive curvature at equilibrium gives mechanical stability. -/
 theorem equilibrium_curvature_pos :
     0 < deriv (deriv (potential A B n)) (equilibriumSpacing A B n) := by
   rw [(equilibrium_curvature_hasDerivAt hA hB hn).deriv]
@@ -194,6 +201,7 @@ private theorem volume_deriv (c : ℝ) : deriv (pairVolume c) = fun x => 3 * c *
   norm_num
   ring
 
+/-- The equilibrium bulk modulus follows from the potential curvature. -/
 theorem equilibrium_bulkModulus {c : ℝ} (hc : 0 < c) :
     let s := equilibriumSpacing A B n
     bulkModulus A B n c s = (n - 1) * A / (9 * c * s ^ 4) := by
@@ -214,6 +222,7 @@ theorem equilibrium_bulkModulus {c : ℝ} (hc : 0 < c) :
   field_simp [hs.ne', hc.ne']
   ring
 
+/-- The equilibrium bulk modulus is positive. -/
 theorem equilibrium_bulkModulus_pos {c : ℝ} (hc : 0 < c) :
     0 < bulkModulus A B n c (equilibriumSpacing A B n) := by
   rw [equilibrium_bulkModulus hA hB hn hc]
@@ -363,6 +372,7 @@ def cellVolume (c : ℝ) (r : Quantity (base .length)) :
   Quantity.cast (by dim_eq)
     (c • (r * r * r))
 
+/-- Cell volume is proportional to the cube of the lattice spacing. -/
 @[chemlib_simp] theorem cellVolume_value
     (c : ℝ) (r : Quantity (base .length)) :
     (cellVolume c r).value =
@@ -371,6 +381,7 @@ def cellVolume (c : ℝ) (r : Quantity (base .length)) :
   unfold pairVolume
   chemlib_units
 
+/-- Cell volume transforms coherently under a change of units. -/
 @[chemlib_simp] theorem cellVolume_toUnits
     (u : UnitScale) (c : ℝ) (r : Quantity (base .length)) :
     toUnits u (cellVolume c r) =
@@ -378,19 +389,5 @@ def cellVolume (c : ℝ) (r : Quantity (base .length)) :
   simp only [cellVolume, toUnits_cast, toUnits_smul, toUnits_mul]
 
 end
-
-end Chemlib.MaterialsAndSolidState.BornLandeLattice
-
-namespace Chemlib.MaterialsAndSolidState.BornLandeLattice
-
-open Chemlib.Foundations Chemlib.Thermodynamics ThermodynamicPhase
-
-variable {P S : Type*} [Fintype S] [ChemicalMixture P S] [ThermodynamicPhase P S] (p : P)
-
-/-- Pressure work for a phase whose molar volume follows cubic lattice dilation. -/
-theorem lattice_pressure_work {c r : ℝ} (hv : molarVolume p = pairVolume c r) :
-    molarGibbs p - molarHelmholtz p = (ThermodynamicPhase.pressure p).P * c * r ^ 3 := by
-  rw [gibbs_eq_helmholtz_add_pv, hv, pairVolume]
-  ring
 
 end Chemlib.MaterialsAndSolidState.BornLandeLattice

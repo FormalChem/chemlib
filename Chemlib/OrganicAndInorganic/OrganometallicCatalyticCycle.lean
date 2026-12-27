@@ -5,19 +5,18 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.Structure.StructureClass
+
 public import Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination
 public import Chemlib.OrganicAndInorganic.KineticIsotopeEffect
 public import Chemlib.OrganicAndInorganic.WadeMingosClusterRules
 public import Chemlib.Kinetics.ReversibleClass
 public import Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.MassAction
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 
 /-!
 # A reversible single catalytic cycle
@@ -104,6 +103,14 @@ theorem turnover_eq_common_flux (f b x : Profile n) (hs : Steady f b x) (i : Fin
 
 /-- Product of the rates around the cycle. -/
 def rateProduct (f : Profile n) : ℝ := ∏ i, f i
+
+omit [NeZero n] in
+/-- Relabeling symmetry-related catalyst sites preserves the product of step rates. -/
+theorem rateProduct_symmetry {M Γ : Type*}
+    (sys : Chemlib.Structure.MolecularStructure M (Fin n) Γ) (m : M) (g : Γ) (f : Profile n) :
+    rateProduct (f ∘ sys.perm m g) = rateProduct f := by
+  unfold rateProduct
+  exact Equiv.prod_comp (sys.perm m g) f
 
 /-- Time contribution of the cut after `r` edges from root `i`: the product of
 reverse/forward ratios on the traversed edges divided by the cut's forward rate. -/

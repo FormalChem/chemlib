@@ -6,13 +6,8 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.ComputationalChemistry.ConfigurationInteraction
 public import Chemlib.ComputationalChemistry.VariationalQuantumMonteCarlo
-public import Chemlib.ComputationalChemistry.CoupledClusterField
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
 
 /-!
 # Two-layer QM/MM energy partitioning
@@ -240,8 +235,6 @@ end Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 
 namespace Chemlib.ComputationalChemistry.QMMMEnergyPartitioning
 
-open Chemlib.QuantumChemistry.Operators
-open QuantumHamiltonianSystem
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -258,17 +251,5 @@ theorem trial_difference (s : UnitScale) (A : Matrix I I ℂ) (x : Configuration
   rw [toUnits_add, toUnits_add, ConfigurationInteraction.toUnits_ciEnergy,
     VariationalQuantumMonteCarlo.toUnits_trialEnergy, sub_mul]
   ring
-
-/-- A Rayleigh-certified cluster term keeps the electronic lower bound after embedding. -/
-theorem embedded_cluster_bound
-    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
-    (x : (op q).domain) (hx : x.val ≠ 0) (A T : CoupledClusterField.Op ℝ I)
-    (r : I) (scale env : Quantity Energy)
-    (h : (CoupledClusterExponential.clusterEnergy A T r scale).value = rayleigh q x) :
-    groundEnergy q + env.value ≤
-      (CoupledClusterExponential.clusterEnergy A T r scale + env).value := by
-  rw [Quantity.add_value, CoupledClusterExponential.clusterEnergy_value]
-  exact add_le_add_left (CoupledClusterField.witnessed_cluster_bound q x hx A T r scale h) _
 
 end Chemlib.ComputationalChemistry.QMMMEnergyPartitioning

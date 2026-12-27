@@ -4,17 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.QuantumChemistry.Operators.HamiltonianFamily
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 /-!
 # Frozen-orbital Koopmans identities for removal and attachment
 
@@ -477,12 +471,13 @@ def removalEnergy {n : ℕ} (h : Fin n → ℝ) (J K : Fin n → Fin n → ℝ)
 
 open Chemlib.QuantumChemistry.Operators
 
-/-- Ground-energy difference for cation and neutral Hamiltonians in a common energy unit. -/
-def groundIonization {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+/-- Difference of the certified lower bounds in a common energy unit. It need not bound
+the ionization gap in either direction. That gap uses the two variational infima. -/
+def energyLowerBoundDifference {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [QuantumHamiltonianSystem Q H] (cation neutral : Q)
     (unit : Quantity Energy) : Quantity Energy :=
-  (QuantumHamiltonianSystem.groundEnergy cation -
-    QuantumHamiltonianSystem.groundEnergy neutral) • unit
+  (QuantumHamiltonianSystem.energyLowerBound cation -
+    QuantumHamiltonianSystem.energyLowerBound neutral) • unit
 
 end
 
@@ -501,9 +496,9 @@ theorem attained_removal_frequency
     [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
     (ion : Q) (p : PlanckConstant) (x : (op q).domain) (y : (op ion).domain)
     (hx : ‖x.val‖ = 1) (hy : ‖y.val‖ = 1)
-    (ex : (op q).op x = (groundEnergy q : ℂ) • x.val)
-    (ey : (op ion).op y = (groundEnergy ion : ℂ) • y.val) :
-    (thresholdFrequency q ion p).value = (groundEnergy ion - groundEnergy q) / p.h :=
+    (ex : (op q).op x = (energyLowerBound q : ℂ) • x.val)
+    (ey : (op ion).op y = (energyLowerBound ion : ℂ) • y.val) :
+    (thresholdFrequency q ion p).value = (energyLowerBound ion - energyLowerBound q) / p.h :=
   threshold_of_attainment q ion p x y hx hy
     (rayleigh_of_eigen q x (norm_ne_zero_iff.mp (hx.trans_ne one_ne_zero)) ex)
     (rayleigh_of_eigen ion y (norm_ne_zero_iff.mp (hy.trans_ne one_ne_zero)) ey)

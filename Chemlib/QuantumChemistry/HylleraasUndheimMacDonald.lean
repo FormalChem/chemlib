@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Mathlib.Analysis.Matrix.PosDef
@@ -347,7 +346,7 @@ def ritzQuantity : Quantity Energy := ⟨ritzEnergy P hA k⟩
 omit [DecidableEq n] in
 /-- A trial vector realizing the Ritz value bounds the system energy. -/
 @[chemlib_simp] theorem ritzSystemBound (hx : x.val ≠ 0) (hr : rayleigh q x = ritzEnergy P hA k) :
-    (⟨groundEnergy q⟩ : Quantity Energy) ≤ ritzQuantity P hA k :=
+    (⟨energyLowerBound q⟩ : Quantity Energy) ≤ ritzQuantity P hA k :=
   (rayleigh_lower_bound q x hx).trans_eq hr
 
 /-- The exact-to-Ritz inequality survives a change of energy units. -/
@@ -398,7 +397,7 @@ instance [Nonempty (Fin m)] :
   realizeSystem system
 
 private theorem bottom [Nonempty (Fin n)] (a : MatrixSystem n) :
-    groundEnergy a = ascendingEigenvalue a.hermitian ⟨0, Fintype.card_pos⟩ := by
+    energyLowerBound a = ascendingEigenvalue a.hermitian ⟨0, Fintype.card_pos⟩ := by
   let e : Fin (Fintype.card (Fin n)) ≃ Fin n := Fintype.equivOfCardEq (Fintype.card_fin _)
   let j : Fin (Fintype.card (Fin n)) := ⟨0, Fintype.card_pos⟩
   change Finset.univ.inf' Finset.univ_nonempty (fun i => a.hermitian.eigenvalues₀ (e.symm i)) =
@@ -413,8 +412,8 @@ private theorem bottom [Nonempty (Fin n)] (a : MatrixSystem n) :
 
 /-- Restricting the trial space cannot lower the variational minimum. -/
 theorem ground [Nonempty (Fin n)] [Nonempty (Fin m)] :
-    groundEnergy q.A ≤ groundEnergy q := by
-  change groundEnergy q.A ≤ groundEnergy q.system
+    energyLowerBound q.A ≤ energyLowerBound q := by
+  change energyLowerBound q.A ≤ energyLowerBound q.system
   rw [bottom, bottom]
   exact exact_le_ritz q.P q.A.hermitian ⟨0, Fintype.card_pos⟩
 

@@ -6,7 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
-public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Bridges.DimensionalLaws
 
 /-!
 # Pressure and coverage bounds for adsorption isotherms

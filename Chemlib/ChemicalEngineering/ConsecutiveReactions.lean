@@ -7,17 +7,9 @@ module
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Consecutive first-order reactions
@@ -471,8 +463,8 @@ structure ConsecutiveSeriesNetwork where
 
 instance ConsecutiveSeriesNetwork.system :
     ReactionNetworkSystem ConsecutiveSeriesNetwork (Fin 3) where
-  complexCount _ := 3
-  reactionCount _ := 2
+  ComplexLabel _ := Fin 3
+  ReactionLabel _ := Fin 2
   toNetwork _ :=
     { complexVec := ![![1, 0, 0],
         ![0, 1, 0],
@@ -492,7 +484,7 @@ theorem ConsecutiveSeriesNetwork.flux (n : ConsecutiveSeriesNetwork) (x : Fin 3 
   rw [netFlux_eq_sum]
   funext i
   fin_cases i <;>
-    simp [massActionFlux, reactionCount, toNetwork, rateConst,
+    simp [massActionFlux, ReactionLabel, toNetwork, rateConst,
       Fin.sum_univ_succ, Fin.prod_univ_succ, ReactionNetwork.rxnVec,
       balances]
   ring

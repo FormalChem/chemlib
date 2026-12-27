@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.ChemicalEngineering.EquilibriumConversion
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.ChemicalEngineering.BubbleDewPoint
@@ -23,8 +22,8 @@ Reference: Seader, Henley and Roper, *Separation Process Principles*, 3rd ed.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (3 local fields — `feed_pos`, `feed_sum`, `ratio_pos`;
-  no parent).
+- **Premise structure**: Root criteria assume positive feed fractions summing to one and
+  positive distribution ratios.
 - **Physical idealizations**: The feed splits at fixed temperature, pressure and distribution
   ratios.
 - **Validity regime**: The physical vapor fraction lies in `[0,1]`, inside the
@@ -40,12 +39,6 @@ open Set
 noncomputable section
 
 variable {ι : Type*} [Fintype ι]
-
-/-- Positive normalized feed and positive distribution ratios. -/
-structure ModelAssumptions (z K : ι → ℝ) : Prop where
-  feed_pos : ∀ i, 0 < z i
-  feed_sum : ∑ i, z i = 1
-  ratio_pos : ∀ i, 0 < K i
 
 /-- Component material-balance denominator at vapor fraction `β`. -/
 def denominator (k β : ℝ) : ℝ := 1 + β * (k - 1)
@@ -90,6 +83,7 @@ theorem mem_poleFreeInterval_iff :
     · linarith [(div_lt_iff₀ (sub_pos.mpr h)).1 (lo i h)]
 
 omit [Fintype ι] in
+/-- For finitely many components the strict denominator constraints define an open set. -/
 theorem poleFreeInterval_isOpen [Finite ι] : IsOpen (poleFreeInterval K) := by
   change IsOpen {b : ℝ | ∀ i, 0 < denominator (K i) b}
   rw [show {b : ℝ | ∀ i, 0 < denominator (K i) b} =
@@ -98,6 +92,7 @@ theorem poleFreeInterval_isOpen [Finite ι] : IsOpen (poleFreeInterval K) := by
       isOpen_lt continuous_const (by unfold denominator; fun_prop)
 
 omit [Fintype ι] in
+/-- Affine denominators stay positive along segments between admissible fractions. -/
 theorem poleFreeInterval_convex : Convex ℝ (poleFreeInterval K) := by
   intro x hx y hy a b ha hb hab i
   change 0 < denominator (K i) (a * x + b * y)
@@ -112,6 +107,7 @@ theorem poleFreeInterval_convex : Convex ℝ (poleFreeInterval K) := by
   · exact add_pos_of_pos_of_nonneg (mul_pos h (hx i)) (mul_nonneg hb (hy i).le)
 
 omit [Fintype ι] in
+/-- Positive ratios put every physical vapor fraction inside the pole-free interval. -/
 theorem unitInterval_subset_poleFreeInterval (hK : ∀ i, 0 < K i) :
     Icc 0 1 ⊆ poleFreeInterval K := by
   intro b hb i
@@ -157,6 +153,7 @@ theorem phase_normalization_iff (hz : ∑ i, z i = 1) (hβ : β ∈ poleFreeInte
     rw [h] at bal ⊢
     constructor <;> linarith
 
+/-- Differentiating the residual gives a negative sum of weighted squared ratios. -/
 theorem rachfordRice_hasDerivAt (hβ : β ∈ poleFreeInterval K) :
     HasDerivAt (rachfordRice z K)
       (-(∑ i, z i * (K i - 1)^2 / (denominator (K i) β)^2)) β := by
@@ -169,6 +166,7 @@ theorem rachfordRice_hasDerivAt (hβ : β ∈ poleFreeInterval K) :
   convert (hasDerivAt_const β (z i * (K i - 1))).div hd (hβ i).ne' using 1
   ring
 
+/-- A nonunit distribution ratio makes the residual derivative strictly negative. -/
 theorem rachfordRice_deriv_neg (hz : ∀ i, 0 < z i) (hn : ∃ i, K i ≠ 1)
     (hβ : β ∈ poleFreeInterval K) : deriv (rachfordRice z K) β < 0 := by
   rw [(rachfordRice_hasDerivAt hβ).deriv, neg_lt_zero]
@@ -180,15 +178,18 @@ theorem rachfordRice_deriv_neg (hz : ∀ i, 0 < z i) (hn : ∃ i, K i ≠ 1)
 private theorem continuousOn_rachfordRice : ContinuousOn (rachfordRice z K) (poleFreeInterval K) :=
   fun _ hb => (rachfordRice_hasDerivAt hb).continuousAt.continuousWithinAt
 
+/-- The residual decreases strictly throughout the pole-free interval. -/
 theorem rachfordRice_strictAntiOn (hz : ∀ i, 0 < z i) (hn : ∃ i, K i ≠ 1) :
     StrictAntiOn (rachfordRice z K) (poleFreeInterval K) :=
   strictAntiOn_of_deriv_neg poleFreeInterval_convex continuousOn_rachfordRice
     fun _ hb => rachfordRice_deriv_neg hz hn (interior_subset hb)
 
+/-- At zero vapor fraction the residual measures the excess of the bubble sum over one. -/
 theorem rachfordRice_zero (hz : ∑ i, z i = 1) :
     rachfordRice z K 0 = (∑ i, z i * K i) - 1 := by
   simp [rachfordRice, denominator, mul_sub, Finset.sum_sub_distrib, hz]
 
+/-- At unit vapor fraction the residual is one minus the dew sum. -/
 theorem rachfordRice_one (hz : ∑ i, z i = 1) (hK : ∀ i, 0 < K i) :
     rachfordRice z K 1 = 1 - ∑ i, z i / K i := by
   calc
@@ -217,15 +218,17 @@ theorem bubble_dew_endpoint_roots (m : BubbleDewPoint.ModelAssumptions ι) :
 theorem rachfordRice_eq_zero_of_unit_ratios (h : ∀ i, K i = 1) :
     rachfordRice z K β = 0 := by simp [rachfordRice, h]
 
-theorem unique_closed_root_iff (m : ModelAssumptions z K) (hn : ∃ i, K i ≠ 1) :
+/-- The two weak endpoint inequalities characterize a unique physical root. -/
+theorem unique_closed_root_iff (hz : ∀ i, 0 < z i) (hsum : ∑ i, z i = 1)
+    (hK : ∀ i, 0 < K i) (hn : ∃ i, K i ≠ 1) :
     (∃! b, b ∈ Icc 0 1 ∧ rachfordRice z K b = 0) ↔
       1 ≤ (∑ i, z i * K i) ∧ 1 ≤ ∑ i, z i / K i := by
-  have sub := unitInterval_subset_poleFreeInterval m.ratio_pos
-  have anti := (rachfordRice_strictAntiOn m.feed_pos hn).mono sub
+  have sub := unitInterval_subset_poleFreeInterval hK
+  have anti := (rachfordRice_strictAntiOn hz hn).mono sub
   have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
   have h1 : (1 : ℝ) ∈ Icc 0 1 := ⟨zero_le_one, le_rfl⟩
-  have endpoints := rachfordRice_zero (K := K) m.feed_sum
-  have dew := rachfordRice_one m.feed_sum m.ratio_pos
+  have endpoints := rachfordRice_zero (K := K) hsum
+  have dew := rachfordRice_one hsum hK
   constructor
   · rintro ⟨b, ⟨hb, root⟩, _⟩
     exact ⟨by linarith [anti.antitoneOn h0 hb hb.1], by linarith [anti.antitoneOn hb h1 hb.2]⟩
@@ -235,15 +238,17 @@ theorem unique_closed_root_iff (m : ModelAssumptions z K) (hn : ∃ i, K i ≠ 1
         (rachfordRice z K 0) from ⟨by linarith, by linarith⟩)
     exact ⟨b, ⟨hb, root⟩, fun _ h => anti.injOn h.1 hb (h.2.trans root.symm)⟩
 
-theorem unique_interior_root_iff (m : ModelAssumptions z K) (hn : ∃ i, K i ≠ 1) :
+/-- The two strict endpoint inequalities characterize a unique interior root. -/
+theorem unique_interior_root_iff (hz : ∀ i, 0 < z i) (hsum : ∑ i, z i = 1)
+    (hK : ∀ i, 0 < K i) (hn : ∃ i, K i ≠ 1) :
     (∃! b, b ∈ Ioo 0 1 ∧ rachfordRice z K b = 0) ↔
       1 < (∑ i, z i * K i) ∧ 1 < ∑ i, z i / K i := by
-  have sub := unitInterval_subset_poleFreeInterval m.ratio_pos
-  have anti := (rachfordRice_strictAntiOn m.feed_pos hn).mono sub
+  have sub := unitInterval_subset_poleFreeInterval hK
+  have anti := (rachfordRice_strictAntiOn hz hn).mono sub
   have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
   have h1 : (1 : ℝ) ∈ Icc 0 1 := ⟨zero_le_one, le_rfl⟩
-  have endpoints := rachfordRice_zero (K := K) m.feed_sum
-  have dew := rachfordRice_one m.feed_sum m.ratio_pos
+  have endpoints := rachfordRice_zero (K := K) hsum
+  have dew := rachfordRice_one hsum hK
   constructor
   · rintro ⟨b, ⟨hb, root⟩, _⟩
     have hc := Ioo_subset_Icc_self hb
@@ -277,6 +282,7 @@ theorem binary_root_iff {light heavy u : ℝ} (hl : 1 < light) (hh : heavy < 1)
   unfold denominator
   constructor <;> intro h <;> linarith only [h]
 
+/-- Increasing the light fraction raises the binary vapor fraction. -/
 theorem binaryVaporFraction_strictMono {light heavy : ℝ} (hl : 1 < light) (hh : heavy < 1) :
     StrictMono (binaryVaporFraction light heavy) := by
   intro u v huv
@@ -327,7 +333,7 @@ theorem unique_flash_ideal_volume_iff (t : ThermalState) {V : ℝ} (hv : 0 < V)
   simp only [idealGas_pressure_ofGasConstant] at hb hd ⊢
   rw [rachfordRice_zero hsum, sub_left_inj] at hb
   rw [rachfordRice_one hsum hK, sub_right_inj] at hd
-  rw [unique_interior_root_iff ⟨hz, hsum, hK⟩ hn, hb, hd, lt_div_iff₀ hrt,
+  rw [unique_interior_root_iff hz hsum hK hn, hb, hd, lt_div_iff₀ hrt,
     lt_div_iff₀ hv, one_mul, one_mul]
 
 variable [DecidableEq ι]
@@ -336,17 +342,19 @@ variable [DecidableEq ι]
 def transferFeed (z : ι → ℝ) (i j : ι) (δ : ℝ) (k : ι) : ℝ :=
   z k + (if k = i then δ else 0) - (if k = j then δ else 0)
 
-theorem transferFeed_model (m : ModelAssumptions z K) {i j : ι} {δ : ℝ}
-    (hδ : 0 < δ) (havail : δ < z j) : ModelAssumptions (transferFeed z i j δ) K := by
-  refine ⟨?_, ?_, m.ratio_pos⟩
+/-- An available transfer preserves positivity and normalization of the feed. -/
+theorem transferFeed_model (hz : ∀ i, 0 < z i) (hsum : ∑ i, z i = 1)
+    {i j : ι} {δ : ℝ} (hδ : 0 < δ) (havail : δ < z j) :
+    (∀ k, 0 < transferFeed z i j δ k) ∧ ∑ k, transferFeed z i j δ k = 1 := by
+  constructor
   · intro k
     unfold transferFeed
     by_cases hj : k = j
     · subst k
       split <;> simp <;> linarith
     · simp [hj]
-      split <;> linarith [m.feed_pos k]
-  · simp [transferFeed, Finset.sum_sub_distrib, Finset.sum_add_distrib, m.feed_sum]
+      split <;> linarith [hz k]
+  · simp [transferFeed, Finset.sum_sub_distrib, Finset.sum_add_distrib, hsum]
 
 /-- Exact residual change, valid throughout the positive-denominator interval. -/
 theorem transfer_residual_change (i j : ι) (δ : ℝ) (hb : β ∈ poleFreeInterval K) :
@@ -366,6 +374,7 @@ theorem transfer_residual_change (i j : ι) (δ : ℝ) (hb : β ∈ poleFreeInte
   unfold denominator
   ring
 
+/-- Enriching a more volatile component makes the residual positive at the old root. -/
 theorem transfer_residual_pos_at_root {i j : ι} {δ : ℝ} (hδ : 0 < δ) (hK : K j < K i)
     (hb : β ∈ poleFreeInterval K) (root : rachfordRice z K β = 0) :
     0 < rachfordRice (transferFeed z i j δ) K β := by
@@ -377,33 +386,28 @@ theorem transfer_residual_pos_at_root {i j : ι} {δ : ℝ} (hδ : 0 < δ) (hK :
 /-- If the enriched feed still passes the dew inequality, its unique physical
 root lies strictly above the original root. The bubble inequality follows from
 the positive residual at the original root. -/
-theorem transfer_increases_vapor_fraction (m : ModelAssumptions z K) {i j : ι} {δ : ℝ}
+theorem transfer_increases_vapor_fraction (hz : ∀ i, 0 < z i) (hsum : ∑ i, z i = 1)
+    (hpos : ∀ i, 0 < K i) {i j : ι} {δ : ℝ}
     (hδ : 0 < δ) (havail : δ < z j) (hK : K j < K i) (hb : β ∈ Icc 0 1)
     (root : rachfordRice z K β = 0) (dew : 1 ≤ ∑ k, transferFeed z i j δ k / K k) :
     (∃! b, b ∈ Icc 0 1 ∧ rachfordRice (transferFeed z i j δ) K b = 0) ∧
     ∀ b ∈ Icc 0 1, rachfordRice (transferFeed z i j δ) K b = 0 → β < b := by
-  have m' := transferFeed_model m hδ havail (i := i)
+  obtain ⟨hz', hsum'⟩ := transferFeed_model hz hsum hδ havail (i := i)
   have hn : ∃ k, K k ≠ 1 := by
     by_contra! h
     simp only [h, lt_self_iff_false] at hK
-  have sub := unitInterval_subset_poleFreeInterval m.ratio_pos
-  have anti := ((rachfordRice_strictAntiOn m'.feed_pos hn).mono sub).antitoneOn
+  have sub := unitInterval_subset_poleFreeInterval hpos
+  have anti := ((rachfordRice_strictAntiOn hz' hn).mono sub).antitoneOn
   have pos := transfer_residual_pos_at_root hδ hK (sub hb) root
   constructor
-  · apply (unique_closed_root_iff m' hn).2
+  · apply (unique_closed_root_iff hz' hsum' hpos hn).2
     have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
     have h := anti h0 hb hb.1
-    rw [rachfordRice_zero m'.feed_sum] at h
+    rw [rachfordRice_zero hsum'] at h
     exact ⟨by linarith, dew⟩
   · intro b hmem hroot
     by_contra! h
     linarith [anti hmem hb h]
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (fun _ : Fin 2 => 1 / 2) ![2, 1 / 2]) := by
-  refine ⟨⟨fun _ => by norm_num, by norm_num [Fin.sum_univ_two], ?_⟩⟩
-  intro i
-  fin_cases i <;> norm_num
 
 end
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems

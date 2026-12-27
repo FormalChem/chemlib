@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Bridges.DomainMixtureInstances
+public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.AnalyticalChemistry.Chromatography
 public import Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration
 public import Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
@@ -15,7 +15,6 @@ public import Chemlib.ChemicalEngineering.EffectivenessNTU
 public import Chemlib.ChemicalEngineering.EquilibriumConversion
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-! # Process measurements and analytical response -/
 

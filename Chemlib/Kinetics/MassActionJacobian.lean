@@ -1,5 +1,6 @@
 module
 
+public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Kinetics.RealReactionNetwork
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -160,7 +161,7 @@ open Chemlib.Kinetics.ReactionNetworkSystem
 variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (m : M)
 
 /-- Every positive state has well-defined logarithmic channel elasticities. -/
-theorem system_elasticity {x : S → ℝ} (hx : IsPos x) (r : Fin (reactionCount m)) (j : S) :
+theorem system_elasticity {x : S → ℝ} (hx : IsPos x) (r : ReactionLabel m) (j : S) :
     HasDerivAt (fun t : ℝ => Real.log (massActionFlux m
       (x + (Real.exp t - 1) • (x j • Pi.single j 1)) r))
       ((toNetwork m).complexVec ((toNetwork m).source r) j : ℝ) 0 :=

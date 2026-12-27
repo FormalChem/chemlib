@@ -1,4 +1,5 @@
 """Lean environment probes shared by the catalog and the migration audit."""
+import gzip
 import json
 from pathlib import Path
 import re
@@ -348,14 +349,8 @@ run_cmd do
 """
 
 
-def export_type_index(out_path):
-    """Index every library module, including modules not yet in a barrel.
-
-    Distribute compressed UTF-8 JSON. The repository checks the decoded payload.
-    """
-    import gzip
-
-    target = Path(out_path)
+def type_index_bytes():
+    """Return the live canonical UTF-8 payload without touching the catalog."""
     modules = sorted(".".join(p.with_suffix("").parts)
                      for p in Path("Chemlib").rglob("*.lean"))
     require(modules, "run from the chemlib repository root")
@@ -376,11 +371,24 @@ def export_type_index(out_path):
         for key in ("classes", "hyps", "concl_consts", "all_consts"):
             decl[key] = sorted(set(decl[key]))
     decls.sort(key=lambda d: d["name"])
-    data = json.dumps(dict(schema_version=1, declaration_count=len(decls), declarations=decls),
+    return json.dumps(dict(schema_version=1, declaration_count=len(decls), declarations=decls),
                       ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    compressed = gzip.compress(data, compresslevel=6, mtime=0)
+
+
+def deterministic_gzip(data):
+    """Normalize the RFC 1952 header. Deflate bytes still depend on the zlib version."""
+    compressed = bytearray(gzip.compress(data, compresslevel=6, mtime=0))
+    compressed[9] = 0xff
+    return bytes(compressed)
+
+
+def export_type_index(out_path):
+    target = Path(out_path)
+    data = type_index_bytes()
+    compressed = deterministic_gzip(data)
+    count = json.loads(data)["declaration_count"]
     target.write_bytes(compressed if target.suffix == ".gz" else data)
-    print(f"{len(decls)} declarations, {len(data)} JSON bytes, {len(compressed)} gzip bytes")
+    print(f"{count} declarations, {len(data)} JSON bytes, {len(compressed)} gzip bytes")
 
 
 if __name__ == "__main__":

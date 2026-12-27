@@ -9,12 +9,7 @@ public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.Foundations.Premises
 public import Chemlib.Electrochemistry.ElectrochemicalPotential
 public import Chemlib.Kinetics.TransitionStateTheory
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Ring
-public import Chemlib.Foundations.StoichiometricSystemInterface
-public import Chemlib.Foundations.QuantityBridge
 
 /-!
 # Butler–Volmer current and overpotential
@@ -59,42 +54,45 @@ def bvForward (k0 alpha f eta : ℝ) := k0 * Real.exp (alpha * f * eta)
 /-- Reverse Butler–Volmer rate coefficient at overpotential `eta`. -/
 def bvReverse (k0 alpha f eta : ℝ) := k0 * Real.exp (-(1 - alpha) * f * eta)
 
+/-- At zero overpotential the forward branch equals its reference rate. -/
 @[simp, chemlib_simp]
-theorem bvForward_zero_eta (k0 alpha f : ℝ) : bvForward k0 alpha f 0 = k0 := by
-  simp [bvForward]
+theorem bvForward_zero_eta (k0 alpha f : ℝ) : bvForward k0 alpha f 0 = k0 := by simp [bvForward]
 
+/-- At zero overpotential the reverse branch equals its reference rate. -/
 @[simp, chemlib_simp]
-theorem bvReverse_zero_eta (k0 alpha f : ℝ) : bvReverse k0 alpha f 0 = k0 := by
-  simp [bvReverse]
+theorem bvReverse_zero_eta (k0 alpha f : ℝ) : bvReverse k0 alpha f 0 = k0 := by simp [bvReverse]
 
+/-- A zero forward prefactor suppresses the forward branch. -/
 @[simp, chemlib_simp]
-theorem bvForward_zero_k0 (alpha f eta : ℝ) : bvForward 0 alpha f eta = 0 := by
-  simp [bvForward]
+theorem bvForward_zero_k0 (alpha f eta : ℝ) : bvForward 0 alpha f eta = 0 := by simp [bvForward]
 
+/-- A zero reverse prefactor suppresses the reverse branch. -/
 @[simp, chemlib_simp]
-theorem bvReverse_zero_k0 (alpha f eta : ℝ) : bvReverse 0 alpha f eta = 0 := by
-  simp [bvReverse]
+theorem bvReverse_zero_k0 (alpha f eta : ℝ) : bvReverse 0 alpha f eta = 0 := by simp [bvReverse]
 
-@[gcongr]
-theorem bvForward_le_bvForward_of_eta {k0 alpha f eta₁ eta₂ : ℝ}
+/-- The forward branch is nondecreasing in overpotential. -/
+@[gcongr] theorem bvForward_le_bvForward_of_eta {k0 alpha f eta₁ eta₂ : ℝ}
     (hk : 0 ≤ k0) (haf : 0 ≤ alpha * f) (h : eta₁ ≤ eta₂) :
     bvForward k0 alpha f eta₁ ≤ bvForward k0 alpha f eta₂ :=
   mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left h haf)) hk
 
-@[gcongr]
-theorem bvReverse_le_bvReverse_of_eta {k0 alpha f eta₁ eta₂ : ℝ}
+/-- The reverse branch is nonincreasing in overpotential. -/
+@[gcongr] theorem bvReverse_le_bvReverse_of_eta {k0 alpha f eta₁ eta₂ : ℝ}
     (hk : 0 ≤ k0) (haf : 0 ≤ (1 - alpha) * f) (h : eta₂ ≤ eta₁) :
     bvReverse k0 alpha f eta₁ ≤ bvReverse k0 alpha f eta₂ := by
   apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) hk
   rw [neg_mul]
   exact mul_le_mul_of_nonpos_left h (neg_nonpos.mpr haf)
 
+/-- A positive forward prefactor gives a positive forward rate. -/
 theorem bvForward_pos {k0 : ℝ} (hk : 0 < k0) (alpha f eta : ℝ) :
     0 < bvForward k0 alpha f eta := mul_pos hk (Real.exp_pos _)
 
+/-- A positive reverse prefactor gives a positive reverse rate. -/
 theorem bvReverse_pos {k0 : ℝ} (hk : 0 < k0) (alpha f eta : ℝ) :
     0 < bvReverse k0 alpha f eta := mul_pos hk (Real.exp_pos _)
 
+/-- The branch ratio cancels the transfer coefficient. -/
 theorem bv_ratio (kp km alpha f eta : ℝ) :
     bvForward kp alpha f eta / bvReverse km alpha f eta = (kp / km) * Real.exp (f * eta) := by
   unfold bvForward bvReverse
@@ -103,17 +101,17 @@ theorem bv_ratio (kp km alpha f eta : ℝ) :
   ring
 
 /-- Net current, positive in the anodic direction. -/
-def bvCurrent (i0 alpha f eta : ℝ) : ℝ :=
-  bvForward i0 alpha f eta - bvReverse i0 alpha f eta
+def bvCurrent (i0 alpha f eta : ℝ) : ℝ := bvForward i0 alpha f eta - bvReverse i0 alpha f eta
 
+/-- Zero exchange current gives zero net current. -/
 @[simp, chemlib_simp]
-theorem bvCurrent_zero_i0 (alpha f eta : ℝ) : bvCurrent 0 alpha f eta = 0 := by
+theorem bvCurrent_zero_i0 (alpha f eta : ℝ) : bvCurrent 0 alpha f eta = 0 := by simp [bvCurrent]
+
+/-- The two branches balance at zero overpotential. -/
+@[simp, chemlib_simp] theorem bvCurrent_zero (i0 alpha f : ℝ) : bvCurrent i0 alpha f 0 = 0 := by
   simp [bvCurrent]
 
-@[simp, chemlib_simp]
-theorem bvCurrent_zero (i0 alpha f : ℝ) : bvCurrent i0 alpha f 0 = 0 := by
-  simp [bvCurrent]
-
+/-- Net current increases strictly with overpotential. -/
 theorem bvCurrent_strictMono {i0 alpha f : ℝ} (hi : 0 < i0) (ha : 0 < alpha)
     (ha1 : alpha < 1) (hf : 0 < f) : StrictMono (bvCurrent i0 alpha f) := by
   intro x y hxy
@@ -124,18 +122,19 @@ theorem bvCurrent_strictMono {i0 alpha f : ℝ} (hi : 0 < i0) (ha : 0 < alpha)
       (mul_lt_mul_of_neg_left hxy
         (mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr ha1)) hf))) hi)
 
-@[gcongr]
-theorem bvCurrent_le_bvCurrent_of_eta {i0 alpha f eta₁ eta₂ : ℝ}
+/-- Ordered overpotentials give ordered currents. -/
+@[gcongr] theorem bvCurrent_le_bvCurrent_of_eta {i0 alpha f eta₁ eta₂ : ℝ}
     (hi : 0 < i0) (ha : 0 < alpha) (ha1 : alpha < 1) (hf : 0 < f) (h : eta₁ ≤ eta₂) :
     bvCurrent i0 alpha f eta₁ ≤ bvCurrent i0 alpha f eta₂ :=
   (bvCurrent_strictMono hi ha ha1 hf).monotone h
 
-@[gcongr]
-theorem bvCurrent_lt_bvCurrent_of_eta {i0 alpha f eta₁ eta₂ : ℝ}
+/-- A strict increase in overpotential raises the current. -/
+@[gcongr] theorem bvCurrent_lt_bvCurrent_of_eta {i0 alpha f eta₁ eta₂ : ℝ}
     (hi : 0 < i0) (ha : 0 < alpha) (ha1 : alpha < 1) (hf : 0 < f) (h : eta₁ < eta₂) :
     bvCurrent i0 alpha f eta₁ < bvCurrent i0 alpha f eta₂ :=
   bvCurrent_strictMono hi ha ha1 hf h
 
+/-- Only zero overpotential yields zero net current. -/
 theorem bvCurrent_eq_zero_iff {i0 alpha f eta : ℝ} (hi : 0 < i0) (ha : 0 < alpha)
     (ha1 : alpha < 1) (hf : 0 < f) : bvCurrent i0 alpha f eta = 0 ↔ eta = 0 := by
   simpa only [bvCurrent_zero] using

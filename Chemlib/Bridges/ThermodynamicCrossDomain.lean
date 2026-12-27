@@ -241,21 +241,22 @@ open FlashCalculation LeverRule
 /-- The bubble and dew inequalities select a unique physical flash. Both phases normalize
 and every component with a nonunit distribution ratio recovers the same vapor fraction. -/
 theorem physical_flash_lever {ι : Type*} [Fintype ι] {z K : ι → ℝ}
-    (m : FlashCalculation.ModelAssumptions z K) (hn : ∃ i, K i ≠ 1)
+    (hz : ∀ i, 0 < z i) (hsum : ∑ i, z i = 1) (hK : ∀ i, 0 < K i)
+    (hn : ∃ i, K i ≠ 1)
     (hb : 1 ≤ ∑ i, z i * K i) (hd : 1 ≤ ∑ i, z i / K i) :
     ∃! β, β ∈ Set.Icc (0 : ℝ) 1 ∧ rachfordRice z K β = 0 ∧
       (∑ i, liquid z K β i) = 1 ∧ (∑ i, vapor z K β i) = 1 ∧
       ∀ i, K i ≠ 1 → leverFractionV (z i) (liquid z K β i) (vapor z K β i) = β := by
-  obtain ⟨β, ⟨hβ, hr⟩, hu⟩ := (unique_closed_root_iff m hn).mpr ⟨hb, hd⟩
-  have hp := unitInterval_subset_poleFreeInterval m.ratio_pos hβ
-  obtain ⟨hl, hv⟩ := (phase_normalization_iff m.feed_sum hp).mpr hr
+  obtain ⟨β, ⟨hβ, hr⟩, hu⟩ := (unique_closed_root_iff hz hsum hK hn).mpr ⟨hb, hd⟩
+  have hp := unitInterval_subset_poleFreeInterval hK hβ
+  obtain ⟨hl, hv⟩ := (phase_normalization_iff hsum hp).mpr hr
   refine ⟨β, ⟨hβ, hr, hl, hv, ?_⟩, fun b h => hu b ⟨h.1, h.2.1⟩⟩
   intro i hi
   apply flash_leverFractionV z K hp i
   intro he
   unfold vapor liquid at he
   have h := (div_left_inj₀ (hp i).ne').mp he
-  exact hi (mul_right_cancel₀ (m.feed_pos i).ne' (h.trans (one_mul _).symm))
+  exact hi (mul_right_cancel₀ (hz i).ne' (h.trans (one_mul _).symm))
 
 /-- When the species enthalpies change between steps, a closed reaction cycle retains
 exactly the weighted deviations from any common enthalpy reference. -/

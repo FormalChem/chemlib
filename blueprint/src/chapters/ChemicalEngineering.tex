@@ -13,7 +13,7 @@
 \label{Chemlib.ChemicalEngineering.Reactors}
 \lean{Chemlib.ChemicalEngineering.Reactors}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.StoichiometricSystemInterface,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.ReversibleInterface}
+\uses{Chemlib.Bridges.StoichiometricSystemInterface,Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateClass,Chemlib.Kinetics.ReversibleInterface}
 \proves{Chemlib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR}
 \noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 4th ed. (2006).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
 \lean{Chemlib.ChemicalEngineering.HeatExchangerLMTD}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportInterface,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Foundations.Units,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean}
 \noindent\textit{Primary literature:} Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Ch. 11.\par
 
@@ -37,7 +37,7 @@
 \label{Chemlib.ChemicalEngineering.EffectivenessNTU}
 \lean{Chemlib.ChemicalEngineering.EffectivenessNTU}
 \leanok
-\uses{Chemlib.ChemicalEngineering.FlashCalculation,Chemlib.ChemicalEngineering.HeatExchangerLMTD,Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.ChemicalEngineering.FlashCalculation,Chemlib.ChemicalEngineering.HeatExchangerLMTD,Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron,Chemlib.Foundations.LinearTransportClass}
 \proves{Chemlib.ChemicalEngineering.EffectivenessNTU.counter_of_balances}
 \noindent\textit{Primary literature:} Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 6th ed., Ch. 11.\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.ChemicalEngineering.ConsecutiveReactions}
 \lean{Chemlib.ChemicalEngineering.ConsecutiveReactions}
 \leanok
-\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.LinearTransportClass,Chemlib.Kinetics.ReactionNetworkClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.LinearTransportClass,Chemlib.Kinetics.ReactionNetworkClass}
 \proves{Chemlib.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal}
 \noindent\textit{Primary literature:} Fogler, Elements of Chemical Reaction Engineering, 5th ed., Ch. 8\par
 
@@ -77,7 +77,7 @@
 \label{Chemlib.ChemicalEngineering.HenryLaw}
 \lean{Chemlib.ChemicalEngineering.HenryLaw}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.UnitConvertTactics,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.SolutionMixtures}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.UnitConvertTactics,Chemlib.SurfaceAndCatalysis.IsothermClass,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.SolutionMixtures}
 \proves{Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity}
 \noindent\textit{Primary literature:} Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch. 2.\par
 
@@ -93,7 +93,7 @@
 \label{Chemlib.ChemicalEngineering.BubbleDewPoint}
 \lean{Chemlib.ChemicalEngineering.BubbleDewPoint}
 \leanok
-\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.UnitConvertTactics,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.SolutionMixtures}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.UnitConvertTactics,Chemlib.Thermodynamics.ChemicalPotential,Chemlib.Thermodynamics.EquationOfStateClass,Chemlib.Thermodynamics.PhaseClass,Chemlib.Thermodynamics.SolutionMixtures}
 \proves{Chemlib.ChemicalEngineering.BubbleDewPoint.bubble_equation}
 \noindent\textit{Primary literature:} Seader, Henley and Roper, Separation Process Principles, Ch. 4.\par
 
@@ -101,6 +101,6 @@
 \label{Chemlib.ChemicalEngineering.FlashCalculation}
 \lean{Chemlib.ChemicalEngineering.FlashCalculation}
 \leanok
-\uses{Chemlib.ChemicalEngineering.BubbleDewPoint,Chemlib.ChemicalEngineering.EquilibriumConversion,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Thermodynamics.EquationOfStateClass}
+\uses{Chemlib.ChemicalEngineering.BubbleDewPoint,Chemlib.ChemicalEngineering.EquilibriumConversion,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Thermodynamics.EquationOfStateClass}
 \proves{Chemlib.ChemicalEngineering.FlashCalculation.unique_interior_root_iff}
 \noindent\textit{Primary literature:} Seader, Henley and Roper, Separation Process Principles, 3rd ed. (2011), Ch. 4, section 4.4.\par

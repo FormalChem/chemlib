@@ -8,10 +8,8 @@ public import Chemlib.QuantumChemistry.LowdinOrthogonalization
 
 public import Chemlib.Foundations.UnitSystems
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Tactic.Ring
 
 /-!
 # Finite-basis Hartree–Fock ground states
@@ -180,8 +178,6 @@ end Chemlib.QuantumChemistry.HartreeFockExistence
 
 namespace Chemlib.QuantumChemistry.HartreeFockExistence
 
-open Chemlib.QuantumChemistry.Operators
-open QuantumHamiltonianSystem
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 open scoped Matrix ComplexOrder
@@ -201,17 +197,5 @@ theorem orthogonalizer_independent {S X Y : Matrix (Fin N) (Fin N) ℂ} (hs : S.
 noncomputable def trialOffset (scale ref : Quantity Energy) (p : PlanckConstant) :
     Quantity Frequency :=
   Quantity.cast (by dim_eq) ((hfEnergyQuantity h V C scale - ref) / planckQuantity p)
-
-/-- A determinant with a Rayleigh witness cannot have a negative variational offset. -/
-theorem trialOffset_nonneg
-    {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
-    (x : (op q).domain) (hx : x.val ≠ 0) (e : Quantity Energy) (p : PlanckConstant)
-    (hc : (hfEnergyQuantity h V C e).value = rayleigh q x) :
-    0 ≤ (trialOffset h V C e ⟨groundEnergy q⟩ p).value := by
-  change 0 ≤ ((hfEnergyQuantity h V C e).value - groundEnergy q) / p.h
-  rw [hc]
-  have hd := sub_nonneg.mpr (rayleigh_lower_bound q x hx)
-  chemlib_pos
 
 end Chemlib.QuantumChemistry.HartreeFockExistence

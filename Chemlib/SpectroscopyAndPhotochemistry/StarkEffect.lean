@@ -4,11 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -61,6 +58,7 @@ structure Sector (n : ℕ) where
 def inducedWork (alpha field : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..field, (-alpha) * x
 
+/-- The induced work is minus half the polarizability times the squared field. -/
 theorem inducedWork_quadratic (alpha field : ℝ) :
     inducedWork alpha field = -alpha * field ^ 2 / 2 := by
   rw [inducedWork, intervalIntegral.integral_const_mul, integral_id]
@@ -93,13 +91,18 @@ structure EnergyJet {n : ℕ} (s : Sector n) (mu field alpha l q : ℝ) where
   u : Fin n → ℝ
   /-- Second-order amplitudes away from the reference state. -/
   v : Fin n → ℝ
+  /-- The central equation fixes the linear shift. -/
   firstCentre : centre s mu field 1 0 = l
+  /-- The side equations fix first-order mixing. -/
   firstSide : ∀ i, s.gap i * u i + side s mu field 1 0 i = 0
+  /-- The central equation includes the induced quadratic work. -/
   secondCentre : centre s mu field 0 u + inducedWork alpha field = q
+  /-- The second-order side equations include the first-order energy correction. -/
   secondSide : ∀ i, s.gap i * v i + side s mu field 0 u i = l * u i
 
 variable {n : ℕ} {s : Sector n} {mu F alpha l q : ℝ}
 
+/-- A sector with nonzero gaps admits first- and second-order energy coefficients. -/
 theorem energyJet_exists (s : Sector n) (h : ∀ i, s.gap i ≠ 0) (mu F alpha : ℝ) :
     ∃ l q, Nonempty (EnergyJet s mu F alpha l q) := by
   let u := fun i => -side s mu F 1 0 i / s.gap i
@@ -114,6 +117,7 @@ theorem energyJet_exists (s : Sector n) (h : ∀ i, s.gap i ≠ 0) (mu F alpha :
     field_simp [h i]
     ring
 
+/-- The diagonal dipole element determines the first-order shift. -/
 theorem firstOrder_diagonal (j : EnergyJet s mu F alpha l q) :
     l = -(mu * F) * s.diagonal := by
   simpa [centre] using j.firstCentre.symm
@@ -135,6 +139,7 @@ def rotorDiagonal (J : ℕ) (K M : ℤ) : ℝ :=
   let d := (J : ℝ) - (a + b) / 2
   jacobiSubleading a b d - jacobiSubleading a b (d + 1)
 
+/-- The symmetric-top linear shift is proportional to the product of the two projections. -/
 theorem symmetricTop_linear {J : ℕ} (hJ : 0 < J) (K M : ℤ)
     (hd : s.diagonal = rotorDiagonal J K M) (j : EnergyJet s mu F alpha l q) :
     l = -(mu * F) * K * M / ((J : ℝ) * (J + 1)) := by
@@ -156,13 +161,16 @@ theorem symmetricTop_linear {J : ℕ} (hJ : 0 < J) (K M : ℤ)
   field_simp
   grind only
 
+/-- A linear rotor has zero first-order Stark shift. -/
 theorem linearRotor_firstOrder {J : ℕ} (M : ℤ)
     (hd : s.diagonal = rotorDiagonal J 0 M) (j : EnergyJet s mu F alpha l q) :
     l = 0 := by simp [firstOrder_diagonal j, hd, rotorDiagonal, jacobiSubleading]
 
+/-- Without a permanent dipole the linear shift vanishes. -/
 theorem firstOrder_noDipole (j : EnergyJet s 0 F alpha l q) : l = 0 := by
   simp [firstOrder_diagonal j]
 
+/-- The mixing amplitude is proportional to coupling divided by the signed gap. -/
 theorem mixingAmplitude (j : EnergyJet s mu F alpha l q) (i : Fin n) (h : s.gap i ≠ 0) :
     j.u i = mu * F * s.coupling i / s.gap i := by
   apply (eq_div_iff h).2
@@ -170,6 +178,7 @@ theorem mixingAmplitude (j : EnergyJet s mu F alpha l q) (i : Fin n) (h : s.gap 
   simp [side] at e
   linarith [mul_comm (s.gap i) (j.u i)]
 
+/-- The quadratic shift combines virtual transitions and induced polarization. -/
 theorem secondOrder_spectralSum (j : EnergyJet s mu F alpha l q)
     (h : ∀ i, s.gap i ≠ 0) :
     q = -(mu ^ 2 * F ^ 2) * (∑ i, s.coupling i ^ 2 / s.gap i) -
@@ -183,10 +192,12 @@ theorem secondOrder_spectralSum (j : EnergyJet s mu F alpha l q)
     ring
   · ring
 
+/-- A nonpolar sector has a purely quadratic induced response. -/
 theorem nonpolar_quadratic (j : EnergyJet s 0 F alpha l q) :
     l = 0 ∧ q = -alpha * F ^ 2 / 2 := by
   exact ⟨firstOrder_noDipole j, by simpa [centre, inducedWork_quadratic] using j.secondCentre.symm⟩
 
+/-- A nonpolar quadratic shift requires both polarizability and field to be nonzero. -/
 theorem nonpolar_response_nonzero_iff (j : EnergyJet s 0 F alpha l q) :
     q ≠ 0 ↔ alpha ≠ 0 ∧ F ≠ 0 := by
   rw [(nonpolar_quadratic j).2]
@@ -213,6 +224,7 @@ def linearSector (B : ℝ) (J : ℕ) (M : ℤ) : Sector 2 where
   coupling := ![Real.sqrt (upwardWeight (J - (1 : ℝ)) M), Real.sqrt (upwardWeight J M)]
   block := 0
 
+/-- The two adjacent rotor levels contribute gaps of opposite sign for positive J and B. -/
 theorem rotor_signedGaps (B : ℝ) (J : ℕ) (M : ℤ) :
     (linearSector B J M).gap 0 = -2 * B * J ∧
     (linearSector B J M).gap 1 = 2 * B * (J + 1) := by
@@ -222,6 +234,7 @@ theorem rotor_signedGaps (B : ℝ) (J : ℕ) (M : ℤ) :
     ring
   · exact linePosition_eq B J
 
+/-- The adjacent-level sum gives the quadratic Stark shift for a linear rotor. -/
 theorem linearRotor_secondOrder {B : ℝ} (hB : 0 < B) {J : ℕ} (hJ : 0 < J)
     {M : ℤ} (hm : |(M : ℝ)| ≤ J)
     (j : EnergyJet (linearSector B J M) mu F 0 l q) :
@@ -254,6 +267,7 @@ theorem linearRotor_secondOrder {B : ℝ} (hB : 0 < B) {J : ℕ} (hJ : 0 < J)
   field_simp [show (J : ℝ) * 2 - 1 ≠ 0 by linarith]
   ring
 
+/-- For J equal to three and M equal to two the quadratic terms cancel. -/
 theorem rotor_cancellation (B : ℝ) (hB : 0 < B)
     (j : EnergyJet (linearSector B 3 2) mu F 0 l q) : q = 0 := by
   have e := linearRotor_secondOrder hB (by decide : 0 < 3) (M := 2) (by norm_num) j
@@ -267,6 +281,7 @@ def groundSector (B : ℝ) : Sector 1 where
   coupling := fun _ => Real.sqrt (upwardWeight 0 0)
   block := 0
 
+/-- The ground rotor shift is negative with magnitude inversely proportional to B. -/
 theorem groundRotor_quadratic {B : ℝ} (hB : 0 < B)
     (j : EnergyJet (groundSector B) mu F 0 l q) :
     q = -(mu ^ 2 * F ^ 2) / (6 * B) := by
@@ -318,6 +333,7 @@ theorem induced_frequency_shift_neg (p : PlanckConstant) {upper lower field : �
 
 end
 
+/-- Unit parameters realize a ground rotor quadratic coefficient of minus one sixth. -/
 theorem groundRotor_witness :
     ∃ s : Sector 1, s = groundSector 1 ∧
       ∃ l q, Nonempty (EnergyJet s 1 1 0 l q) ∧ q = -(1 / 6) := by
@@ -340,6 +356,7 @@ def polarizationWork (α : Quantity (Energy - 2 • (ElectricPotential - base .l
   Quantity.cast (by dim_eq)
     ((-1 / 2 : ℝ) • (α * F * F))
 
+/-- The polarization work reading agrees with the scalar induced work formula. -/
 @[chemlib_simp] theorem polarizationWork_value
     (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
     (F : Quantity (ElectricPotential - base .length)) :
@@ -349,6 +366,7 @@ def polarizationWork (α : Quantity (Energy - 2 • (ElectricPotential - base .l
   rw [inducedWork_quadratic]
   chemlib_units
 
+/-- The quadratic polarization work formula is coherent under unit changes. -/
 @[chemlib_simp] theorem polarizationWork_toUnits
     (u : UnitScale) (α : Quantity (Energy - 2 • (ElectricPotential - base .length)))
     (F : Quantity (ElectricPotential - base .length)) :
@@ -378,8 +396,6 @@ end Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 
-open Chemlib.StatisticalMechanics.CanonicalSystem
-open CanonicalEnsemble DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -399,19 +415,6 @@ variable {n : ℕ}
 /-- Discrete spectrum used in the canonical sum. -/
 def FieldFreeSector.levels (m : (FieldFreeSector n)) : Option (Fin n) → ℝ :=
   fun i => i.elim 0 m.sector.gap
-
-instance : CanonicalEnsemble (FieldFreeSector n) :=
-  spectrumEnsemble (fun m : (FieldFreeSector n) =>
-    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Option (Fin n))))
-
-/-- Partition function resolved into individual microstates. -/
-@[chemlib_simp] theorem FieldFreeSector.partition (m : (FieldFreeSector n)) :
-    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
-
-/-- Canonical entropy relative to the thermal mean of the level energies. -/
-@[chemlib_simp] theorem FieldFreeSector.entropy (m : (FieldFreeSector n)) :
-    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
-  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
 
 /-- The reference state contributes unit weight independently of bath temperature. -/
 @[chemlib_simp] theorem FieldFreeSector.reference_weight (m : FieldFreeSector n) :

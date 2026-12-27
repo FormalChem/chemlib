@@ -12,10 +12,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Forces from rigid-motion invariant potentials
@@ -304,18 +300,18 @@ def componentWork (U : Config N → ℝ) (x : Config N) (i : N) (j : Fin 3)
       toUnits u (⟨force U x i j⟩ : Quantity Force) * toUnits u dx := by
   rw [componentWork, toUnits_cast, toUnits_mul]
 
-open Chemlib.Dynamics DynamicalFlowSystem
+open Chemlib.Dynamics
 
 variable [Finite N]
 
 /-- Along a flow of rigid translations the force at each site stays fixed. -/
-theorem force_along_translation {M : Type*} [DynamicalFlowSystem M (Config N)]
-    (m : M) (U : Config N → ℝ) (inv : IsTranslationInvariant U)
-    (x : Config N) (hx : x ∈ invariantSet m) (hu : DifferentiableAt ℝ U x)
-    (a : ℝ → Fin 3 → ℝ) (move : ∀ t, 0 ≤ t → flow m t x = translate (a t) x)
+theorem force_along_translation (m : DynamicalFlow (Config N))
+    (U : Config N → ℝ) (inv : IsTranslationInvariant U)
+    (x : Config N) (hx : x ∈ m.invariantSet) (hu : DifferentiableAt ℝ U x)
+    (a : ℝ → Fin 3 → ℝ) (move : ∀ t, 0 ≤ t → m.flow t x = translate (a t) x)
     {t : ℝ} (ht : 0 ≤ t) (n : ℕ) (i : N) :
-    force U ((flow m t)^[n] x) i = force U x i := by
-  rw [flow_iterate m hx ht, move _ (mul_nonneg (Nat.cast_nonneg _) ht)]
+    force U ((m.flow t)^[n] x) i = force U x i := by
+  rw [m.flow_iterate hx ht, move _ (mul_nonneg (Nat.cast_nonneg _) ht)]
   let := Fintype.ofFinite N
   exact force_translate inv hu _ _
 

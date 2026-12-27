@@ -8,7 +8,6 @@ public import Chemlib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 public import Chemlib.ChemicalEngineering.FlashCalculation
 public import Chemlib.Foundations.LinearTransportClass
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 public import Mathlib.Analysis.Calculus.DSlope
 
@@ -88,6 +87,7 @@ private theorem denom {n r : ℝ} (hn : 0 ≤ n) (hr : 0 ≤ r) (hlt : r < 1) :
       exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) hn)
   linarith [mul_le_mul_of_nonneg_left he hr]
 
+/-- Parallel flow balances give the exponential effectiveness law. -/
 theorem parallel_of_balances {H C : ℝ → ℝ} {n r : ℝ} (hn : 0 < n) (hr : 0 ≤ r)
     (h : Balances n r H C) (hin : C 0 < H 0) :
     effectiveness (H 0) (H n) (C 0) = parallel n r := by
@@ -97,6 +97,7 @@ theorem parallel_of_balances {H C : ℝ → ℝ} {n r : ℝ} (hn : 0 < n) (hr : 
   rw [div_eq_div_iff (sub_ne_zero.mpr hin.ne') (by linarith)]
   linear_combination -gap - cons
 
+/-- Balanced counterflow has constant temperature gap and effectiveness n/(1+n). -/
 theorem balanced_of_balances {H C : ℝ → ℝ} {n : ℝ} (hn : 0 < n)
     (h : Balances n (-1) H C) (hin : C n < H 0) :
     effectiveness (H 0) (H n) (C n) = n / (1 + n) := by
@@ -111,6 +112,7 @@ theorem balanced_of_balances {H C : ℝ → ℝ} {n : ℝ} (hn : 0 < n)
   rw [div_eq_div_iff (sub_ne_zero.mpr hin.ne') (by linarith)]
   linear_combination -e - n * g
 
+/-- Counterflow balances determine effectiveness for every physical capacity ratio. -/
 theorem counter_of_balances {H C : ℝ → ℝ} {n r : ℝ} (hn : 0 < n)
     (hr : 0 ≤ r) (hle : r ≤ 1) (h : Balances n (-r) H C) (hin : C n < H 0) :
     effectiveness (H 0) (H n) (C n) = counter n r := by
@@ -123,12 +125,15 @@ theorem counter_of_balances {H C : ℝ → ℝ} {n r : ℝ} (hn : 0 < n)
     linear_combination -gap - exp (-(1 - r) * n) * cons
   · simpa [counter] using balanced_of_balances hn h hin
 
+/-- Below unit capacity ratio the exponential denominator gives the counterflow law. -/
 theorem counter_unbalanced {n r : ℝ} (hr : r < 1) :
     counter n r = (1 - exp (-(1 - r) * n)) / (1 - r * exp (-(1 - r) * n)) := by
         simp [counter, hr.ne]
 
+/-- Equal heat capacity rates give the rational counterflow formula. -/
 theorem counter_balanced (n : ℝ) : counter n 1 = n / (1 + n) := by simp [counter]
 
+/-- Both flow arrangements coincide at zero capacity ratio. -/
 theorem reservoir_value (n : ℝ) : counter n 0 = 1 - exp (-n) ∧ parallel n 0 = 1 - exp (-n) := by
   simp [counter, parallel]
 
@@ -159,6 +164,7 @@ theorem balanced_limit {n : ℝ} (hn : 0 ≤ n) :
   rw [show counter n = (fun r => S r / (1 + r * S r)) from funext eqn]
   simpa only [hs, one_mul, Pi.div_def, Pi.add_def, Pi.mul_def, id_eq] using lim.tendsto
 
+/-- Both effectiveness laws approach the reservoir value as the capacity ratio vanishes. -/
 theorem reservoir_limit (n : ℝ) :
     Tendsto (counter n) (𝓝 0) (𝓝 (1 - exp (-n))) ∧
     Tendsto (parallel n) (𝓝 0) (𝓝 (1 - exp (-n))) := by
@@ -172,6 +178,7 @@ theorem reservoir_limit (n : ℝ) :
   · have hc : ContinuousAt (parallel n) 0 := by unfold parallel; fun_prop (disch := norm_num)
     simpa [parallel] using hc.tendsto
 
+/-- At positive NTU both effectiveness values lie strictly between zero and one. -/
 theorem effectiveness_bounds {n r : ℝ} (hn : 0 < n) (hr : 0 ≤ r) (hle : r ≤ 1) :
     parallel n r ∈ Ioo 0 1 ∧ counter n r ∈ Ioo 0 1 := by
   have hp : 0 < 1 + r := by linarith
@@ -218,6 +225,7 @@ private theorem counter_deriv {r x : ℝ} (hx : 0 ≤ x) (hr : 0 ≤ r) (hle : r
     field_simp [show 1 + x ≠ 0 by linarith]
     ring
 
+/-- Both flow arrangements become more effective as NTU increases. -/
 theorem effectiveness_strictMono {r : ℝ} (hr : 0 ≤ r) (hle : r ≤ 1) :
     StrictMonoOn (fun n => parallel n r) (Ici 0) ∧ StrictMonoOn (fun n => counter n r) (Ici 0) := by
   constructor
@@ -236,6 +244,7 @@ theorem effectiveness_strictMono {r : ℝ} (hr : 0 ≤ r) (hle : r ≤ 1) :
     obtain ⟨hc, hl⟩ := (effectiveness_bounds hp hr hle).2
     exact mul_pos (sub_pos.mpr hl) (by linarith [mul_le_mul_of_nonneg_right hle hc.le])
 
+/-- Balanced counterflow has strictly diminishing returns in NTU. -/
 theorem balanced_strictConcave : StrictConcaveOn ℝ (Ici 0) (fun n => counter n 1) := by
   simp only [counter_balanced]
   apply StrictAntiOn.strictConcaveOn_of_deriv (convex_Ici _)
@@ -266,6 +275,7 @@ theorem parallel_lt_counter {n r : ℝ} (hn : 0 < n) (hr : 0 < r) (hle : r ≤ 1
   rw [e] at hp
   exact sub_pos.mp (pos_of_mul_pos_right hp (exp_pos _).le)
 
+/-- Counterflow effectiveness approaches one as NTU grows without bound. -/
 theorem counter_tendsto_one {r : ℝ} (hle : r ≤ 1) :
     Tendsto (fun n => counter n r) atTop (𝓝 1) := by
   rcases hle.lt_or_eq with hl | rfl
@@ -368,11 +378,12 @@ open Chemlib.EnvironmentalAndGeochemistry
 /-- For a positive coexistence slope, counterflow gives a larger linearized
 saturation-pressure rise at a common inlet temperature difference. -/
 theorem pressure_rise_comparison {ph : Phases} {P : ℝ → ℝ} {T n r d : ℝ}
-    (h : PhaseBoundaryClapeyron.ModelAssumptions ph P T)
+    (h : CoexistenceAt ph P T) (hT : 0 < T)
+    (hv : jump molarVolume ph (T, P T) ≠ 0)
     (hj : 0 < jump molarEnthalpy ph (T, P T) * jump molarVolume ph (T, P T))
     (hn : 0 < n) (hr : 0 < r) (hle : r ≤ 1) (hd : 0 < d) :
     deriv P T * (parallel n r * d) < deriv P T * (counter n r * d) :=
   mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right (parallel_lt_counter hn hr hle) hd)
-    ((PhaseBoundaryClapeyron.pressure_slope_pos_iff h).mpr hj)
+    ((PhaseBoundaryClapeyron.pressure_slope_pos_iff h hT hv).mpr hj)
 
 end Chemlib.ChemicalEngineering.EffectivenessNTU

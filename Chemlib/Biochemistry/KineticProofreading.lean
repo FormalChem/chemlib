@@ -1,11 +1,6 @@
 module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Meta.ChemTacticsCore
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Positivity
 /-!
 # Kinetic proofreading with competing first-order exits
 
@@ -28,7 +23,7 @@ coarse-graining and implies no finite microscopic log forward/backward rate rati
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` fixes the binding gap, thermal energy, commitment
+- **Premise structure**: `ProofreadingModel` fixes the binding gap, thermal energy, commitment
   rate and fuel work. The correct-to-wrong off-rate ratio is `boltzmann gap thermal`.
 - **Physical idealizations**: Equilibrated inputs feed identical irreversible trials with unit
   wrong off-rate.
@@ -206,7 +201,7 @@ theorem successful_path_work (drive : ℝ) (n : ℕ) :
     (∑ _i : Fin n, drive) = (n : ℝ) * drive := by simp
 
 /-- Positive energy and rate scales of the driven cascade. -/
-structure ModelAssumptions where
+structure ProofreadingModel where
   /-- Binding free-energy advantage of the correct ligand. -/
   gap : ℝ
   /-- Thermal energy in the same units as the gap. -/
@@ -225,26 +220,26 @@ structure ModelAssumptions where
   drive_pos : 0 < drive
 
 /-- One thermal unit of discrimination with unit commitment and wrong off-rates. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem proofreadingModel_nonempty : Nonempty ProofreadingModel :=
   ⟨⟨1, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num⟩⟩
 
-private theorem factor_range (m : ModelAssumptions) :
+private theorem factor_range (m : ProofreadingModel) :
     0 < boltzmann m.gap m.thermal ∧ boltzmann m.gap m.thermal < 1 :=
   ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos (div_pos m.gap_pos m.thermal_pos))⟩
 
 /-- Any nonempty cascade at finite positive rate misses the ideal power-law floor. -/
-theorem ModelAssumptions.strict_floor (m : ModelAssumptions) (n : ℕ) :
+theorem ProofreadingModel.strict_floor (m : ProofreadingModel) (n : ℕ) :
     boltzmann m.gap m.thermal ^ (n + 2) < odds (boltzmann m.gap m.thermal) m.k (n + 1) :=
   cascade_strict_floor (factor_range m).1 (factor_range m).2 m.k_pos n
 
 /-- The correct current gives a lower bound on excess odds in one trial. -/
-theorem ModelAssumptions.speed_bound (m : ModelAssumptions) :
+theorem ProofreadingModel.speed_bound (m : ProofreadingModel) :
     let f := boltzmann m.gap m.thermal
     f ^ 2 * (1 - f) * current 1 m.k f 1 < odds f m.k 1 - f ^ 2 :=
   speed_error_bound (factor_range m).1 (factor_range m).2 m.k_pos
 
 /-- Work per correct product times excess odds has a positive lower bound. -/
-theorem ModelAssumptions.work_bound (m : ModelAssumptions) :
+theorem ProofreadingModel.work_bound (m : ProofreadingModel) :
     let f := boltzmann m.gap m.thermal
     m.drive * (1 + f) * (f ^ 2 * (1 - f)) <
       ((power 1 m.k f m.drive 1 + power f m.k 1 m.drive 1) / current 1 m.k f 1) *
@@ -282,7 +277,9 @@ structure Trial where
   k : ℝ
   /-- Dissociation rate. -/
   off : ℝ
+  /-- The commitment rate is positive. -/
   hk : 0 < k
+  /-- The dissociation rate is positive. -/
   ho : 0 < off
 
 /-- Steady accepted current responds linearly to the incoming supply. -/

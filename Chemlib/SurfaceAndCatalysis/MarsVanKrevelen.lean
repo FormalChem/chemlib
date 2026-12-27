@@ -4,8 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Dynamics.Flow
@@ -30,7 +28,7 @@ pressures and rate; their boundary values below are one-sided limits.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (8 local fields — `kRed`, `kOx`, `pR`, `pO`,
+- **Premise structure**: `RedoxCatalysisModel` (8 local fields — `kRed`, `kOx`, `pR`, `pO`,
   `kRed_pos`, `kOx_pos`, `pR_pos`, `pO_pos`; no parent).
 - **Physical idealizations**: One conserved site population alternates between oxidized and
   reduced forms.
@@ -77,7 +75,7 @@ def pressureRate (kRed kOx pR pO : ℝ) : ℝ := rate (kRed * pR) (kOx * pO)
 def apparentOrder (f : ℝ → ℝ) (p : ℝ) : ℝ := p / f p * deriv f p
 
 /-- Positive rate constants and partial pressures for both halves of the redox cycle. -/
-structure ModelAssumptions where
+structure RedoxCatalysisModel where
   /-- Reduction rate coefficient. -/
   kRed : ℝ
   /-- Oxidation rate coefficient. -/
@@ -86,12 +84,17 @@ structure ModelAssumptions where
   pR : ℝ
   /-- Oxidant partial pressure. -/
   pO : ℝ
+  /-- Reduction is kinetically active. -/
   kRed_pos : 0 < kRed
+  /-- Reoxidation is kinetically active. -/
   kOx_pos : 0 < kOx
+  /-- The reductant is present. -/
   pR_pos : 0 < pR
+  /-- The oxidant is present. -/
   pO_pos : 0 < pO
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+/-- Unit rates and feed pressures realize a positive redox cycle. -/
+theorem redoxCatalysisModel_nonempty : Nonempty RedoxCatalysisModel :=
   ⟨⟨1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos⟩⟩
 
 private theorem balance_eq {a b : ℝ} (h : (a + b) * steadyOx a b = b) (θ : ℝ) :
@@ -133,6 +136,7 @@ private theorem trajectory_solves {a b : ℝ} (h : (a + b) * steadyOx a b = b) (
   unfold trajectory
   ring
 
+/-- The explicit exponential trajectory solves the forward site balance globally. -/
 theorem trajectory_isGlobalForwardSolution {a b : ℝ} (hs : 0 < a + b) (z : SiteState) :
     IsGlobalForwardSolution (siteField a b) z (trajectory a b z) :=
   trajectory_solves (steady_identity hs.ne') z
@@ -228,6 +232,7 @@ theorem steady_flux_law {a b θox θred : ℝ} (hs : a + b ≠ 0)
   rw [← hflux, hθ]
   simp [steadyOx, rate, mul_div_assoc]
 
+/-- Turnover has additive waiting times and lies below each positive step rate. -/
 theorem rate_resistance_and_bounds {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (rate a b)⁻¹ = a⁻¹ + b⁻¹ ∧ 0 < rate a b ∧ rate a b ≤ a ∧ rate a b ≤ b := by
   have hs := add_pos ha hb
@@ -285,7 +290,8 @@ theorem apparentOrders_eq {kRed kOx pR pO : ℝ} (hr : 0 < kRed) (ho : 0 < kOx)
   change apparentOrder (fun p => rate (kRed * pR) (kOx * p)) _ = _
   simpa only [rate_comm (kRed * pR), steadyOx] using order_left ho hpO (mul_pos hr hpR)
 
-theorem apparentOrders_range_sum (M : ModelAssumptions) :
+/-- Each apparent order lies strictly between zero and one and their sum is one. -/
+theorem apparentOrders_range_sum (M : RedoxCatalysisModel) :
     let nR := apparentOrder (fun p => pressureRate M.kRed M.kOx p M.pO) M.pR
     let nO := apparentOrder (pressureRate M.kRed M.kOx M.pR) M.pO
     nR ∈ Ioo 0 1 ∧ nO ∈ Ioo 0 1 ∧ nR + nO = 1 := by
@@ -356,7 +362,8 @@ theorem zero_feed_counterexamples (kRed kOx : ℝ) :
     pressureRate kRed kOx 0 1 = 0 ∧ pressureRate kRed kOx 0 2 = 0 := by
   simp [siteBalance, pressureRate, rate]
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+/-- Positive feeds give global convergence and a turnover time equal to both waits combined. -/
+theorem redoxCatalysisModel_bridge (M : RedoxCatalysisModel) :
     let a := M.kRed * M.pR
     let b := M.kOx * M.pO
     UniquelyGloballyConvergesTo physicalSites (siteField a b) (fun _ => steadyOx a b) ∧
@@ -375,12 +382,14 @@ structure RedoxStep where
   coeff : ArrheniusProcess
   /-- Partial pressure of the corresponding feed. -/
   pressure : ℝ
+  /-- The feed has positive partial pressure. -/
   pressure_pos : 0 < pressure
 
 /-- A normalized example of this process. -/
 theorem RedoxStep.nonempty : Nonempty RedoxStep :=
   ⟨⟨⟨1, 1, one_pos⟩, 1, one_pos⟩⟩
 
+/-- Feed pressure scales the Arrhenius prefactor of a redox step. -/
 instance : ActivatedRateLaw RedoxStep where
   prefactor m := m.coeff.A * m.pressure
   barrier m := m.coeff.Ea
@@ -397,9 +406,6 @@ theorem RedoxStep.turnoverTime_eq (a b : RedoxStep) (gas : GasConstant)
       characteristicTime a (gas.R * t.T) + characteristicTime b (gas.R * t.T) := by
   simp only [characteristicTime, one_div]
   exact (rate_resistance_and_bounds (molarRate_pos a gas t) (molarRate_pos b gas t)).1
-
-end
-noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

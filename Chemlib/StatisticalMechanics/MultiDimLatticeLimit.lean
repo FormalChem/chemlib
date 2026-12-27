@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.StatisticalMechanics.TransferMatrix
 public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 
 /-!
@@ -85,8 +84,7 @@ private theorem tile_inj (h : q * m ≤ L) : Function.Injective (tile (d := d) h
 private def core (R : ℕ) (x : Cube d (m - 2 * R)) : Cube d m :=
   fun i => ⟨(x i).val + R, by have := (x i).isLt; omega⟩
 
-private theorem core_inj (d m R : ℕ) :
-    Function.Injective (core (d := d) (m := m) R) := by
+private theorem core_inj (d m R : ℕ) : Function.Injective (core (d := d) (m := m) R) := by
   intro x y h
   ext i
   exact Nat.add_right_cancel (congrArg Fin.val (congrFun h i))
@@ -151,7 +149,6 @@ private theorem log_compare {α : Type*} [Fintype α] [Nonempty α] (f g : α �
   have hg := aux g f fun x => by linarith [(abs_le.mp (h x)).1]
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-
 variable [Fintype Spin] [Nonempty Spin]
 
 private theorem factor (h : q * m ≤ L) (F : (Cube d m → Spin) → ℝ) :
@@ -203,8 +200,7 @@ def exponent (β μ : ℝ) (s : Cube d L → Spin) := ∑ x, v.score β μ s x
 def Z (L : ℕ) (β μ : ℝ) := ∑ s : Cube d L → Spin, exp (v.exponent β μ s)
 
 /-- Strict positivity for a nonempty alphabet. -/
-theorem Z_pos (L : ℕ) (β μ : ℝ) : 0 < v.Z L β μ :=
-  sum_pos (fun _ _ => exp_pos _) univ_nonempty
+theorem Z_pos (L : ℕ) (β μ : ℝ) : 0 < v.Z L β μ := sum_pos (fun _ _ => exp_pos _) univ_nonempty
 
 /-- Reduced pressure per site. -/
 def p (L : ℕ) (β μ : ℝ) := log (v.Z L β μ) / (L : ℝ) ^ d
@@ -533,8 +529,7 @@ def binaryEquiv (L : ℕ) : Config L ≃ (Cube 1 L → Bool) :=
 def bit (b : Option Bool) : ℝ := if b = some true then 1 else 0
 
 /-- A nonnegative displacement in the one-dimensional interaction window. -/
-def forward (n : ℕ) (h : n ≤ R) : Offset 1 R :=
-  ⟨fun _ => n, fun _ => by simp [h]⟩
+def forward (n : ℕ) (h : n ≤ R) : Offset 1 R := ⟨fun _ => n, fun _ => by simp [h]⟩
 
 /-- Recover a binary pair gas by anchoring each bond at its left endpoint. -/
 def chain (v : Potential) : Model 1 Bool where
@@ -580,8 +575,7 @@ theorem chain_exponent (v : Potential) (β μ : ℝ) (s : Config L) :
   simp only [h, ← mul_sum, sum_sub_distrib]
 
 /-- Exact agreement of the finite-volume grand partition functions. -/
-theorem chain_Z (v : Potential) (L : ℕ) (β μ : ℝ) :
-    (chain v).Z L β μ = v.Z β μ L := by
+theorem chain_Z (v : Potential) (L : ℕ) (β μ : ℝ) : (chain v).Z L β μ = v.Z β μ L := by
   rw [Model.Z, ← (binaryEquiv L).sum_comp]
   simp only [chain_exponent, Potential.Z]
 
@@ -594,44 +588,11 @@ theorem chain_pressure (v : Potential) {β : ℝ} (hβ : 0 < β) (μ : ℝ) :
 set_option linter.hashCommand false in
 #lint only docBlame
 
-end Chemlib.StatisticalMechanics.MultiDimLatticeLimit
-
-noncomputable section
-
-namespace Chemlib.StatisticalMechanics.MultiDimLatticeLimit
-
 open Chemlib.StatisticalMechanics.CanonicalSystem
-open LatticeThermodynamicLimit
-
-/-- Periodic nearest-neighbor ring with n + 1 sites and q + 1 spin values. -/
-structure RingBath (n q : ℕ) where
-  /-- Nearest-neighbor interaction. -/
-  E : Fin (q + 1) → Fin (q + 1) → ℝ
-  /-- Inverse thermal energy. -/
-  β : ℝ
-
-/-- Canonical finite-volume law with the final bond wrapping around the ring. -/
-instance {n q : ℕ} : CanonicalEnsemble (RingBath n q) :=
-  FinsetEnsemble.ofSpectrum (fun _ => Finset.univ) (fun _ => Finset.univ_nonempty)
-    RingBath.β (fun m (σ : Fin (n + 1) → Fin (q + 1)) => ∑ i, m.E (σ i) (σ (i + 1)))
-
-/-- The canonical ring partition sum is a transfer-matrix trace. -/
-@[chemlib_simp] theorem RingBath.partitionZ {n q : ℕ} (m : RingBath n q) :
-    CanonicalEnsemble.partitionZ m = ((TransferMatrix.boltzmannTransfer m.β m.E) ^ (n + 1)).trace :=
-  TransferMatrix.boltzmann_partition_trace m.β m.E n
-
-/-- Every periodic configuration has positive probability under trace normalization. -/
-theorem RingBath.weight_pos {n q : ℕ} (m : RingBath n q) (σ : Fin (n + 1) → Fin (q + 1)) :
-    0 < Real.exp (-m.β * ∑ i, m.E (σ i) (σ (i + 1))) /
-      ((TransferMatrix.boltzmannTransfer m.β m.E) ^ (n + 1)).trace := by
-  rw [← m.partitionZ]
-  have := CanonicalEnsemble.partitionZ_pos m
-  chemlib_pos
 
 /-- The open chain and its one-dimensional cube realization agree at finite volume. -/
 @[chemlib_simp] theorem chain_canonical {n : ℕ} (m : OpenChain n) :
-    (chain m.v).Z n m.β m.μ = CanonicalEnsemble.partitionZ m := by
-  rw [chain_Z, m.partitionZ]
+    (chain m.v).Z n m.β m.μ = CanonicalEnsemble.partitionZ m := by rw [chain_Z, m.partitionZ]
 
 end Chemlib.StatisticalMechanics.MultiDimLatticeLimit
 

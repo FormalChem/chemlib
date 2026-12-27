@@ -28,27 +28,13 @@ the kernel of the left eigenvector. This yields convergence of all powers.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Real matrix entries `A i j` are dimensionless (or carry any common
-  positive transition-rate scale on a finite nonempty index type `ι`); `ModelAssumptions` imposes
-  entrywise nonnegativity `nonnegative : ∀ i j, 0 ≤ A i j` and strict positivity of some power
-  `positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j`, with no separate scalar `*_pos`
-  fields.
-- **Model choices**: Restricts attention to finite-dimensional entrywise nonnegative primitive
-  matrices (`A.IsPrimitive`), excluding infinite-dimensional operators, signed entries, reducible
-  block decompositions, and periodic cycles in `modelAssumptions_bridge`.
-- **Validity window**: No independent dimensionless numerical parameter exists in this algebraic
-  module; applicability is governed solely by the structural primitivity condition (`nonnegative`
-  and `positive_power`), which implies `Irreducible A` (`primitive_irreducible`) and a strict
-  spectral gap (`primitive_spectral_gap`).
-- **Failure modes**: Dropping `positive_power` breaks the strict spectral gap
-  `primitive_spectral_gap`, power convergence `primitive_powers_tendsto`, and
-  `modelAssumptions_bridge` (periodic irreducible matrices have multiple eigenvalues on the Perron
-  circle, and reducible matrices can lose unique positive eigenvectors). Under entrywise
-  nonnegativity alone, `exists_perron` and `exists_spectral_radius` still guarantee a dominant
-  nonnegative eigenvalue with a normalized nonnegative eigenvector, and under entrywise
-  nonnegativity together with `Irreducible A`, `irreducible_perron` still yields simple
-  multiplicity and strictly positive left and right eigenvectors.
-- **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
+- **Dimensions and positivity**: Entries are dimensionless or share a positive rate scale.
+- **Model choices**: The matrix is finite, nonempty and entrywise nonnegative.
+- **Validity window**: A strictly positive power implies irreducibility, a strict spectral
+  gap and convergence of normalized powers to the Perron projection.
+- **Failure modes**: Periodicity permits several peripheral eigenvalues. Reducibility can
+  destroy uniqueness. Nonnegative matrices still have a nonnegative Perron eigenvector.
+- **Prerequisite structure**: `Matrix.IsPrimitive` records nonnegativity and a positive power.
 -/
 @[expose] public section
 namespace Chemlib.Foundations.PerronFrobenius
@@ -563,19 +549,15 @@ theorem primitive_spectral_gap {A : Matrix ι ι ℝ} (h : A.IsPrimitive)
   simpa [a, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr,
     ← div_eq_inv_mul, div_lt_one hr] using H
 
-/-- The model provides its entrywise sign and a witness to primitivity. -/
-structure ModelAssumptions (A : Matrix ι ι ℝ) : Prop where
-  nonnegative : ∀ i j, 0 ≤ A i j
-  positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j
-
 /-- The model hypotheses give simple dominant growth and its asymptotic projection. -/
-theorem modelAssumptions_bridge {A : Matrix ι ι ℝ} (h : ModelAssumptions A) :
+theorem modelAssumptions_bridge {A : Matrix ι ι ℝ} (nonnegative : ∀ i j, 0 ≤ A i j)
+    (positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j) :
     ∃ (r : ℝ) (v u : ι → ℝ), 0 < r ∧ (∀ i, 0 < v i) ∧ (∀ i, 0 < u i) ∧
       A *ᵥ v = r • v ∧ Aᵀ *ᵥ u = r • u ∧ A.charpoly.rootMultiplicity r = 1 ∧
       (∀ z, ComplexEigenvalue A z → z ≠ (r : ℂ) → ‖z‖ < r) ∧
       (projector v u).rank = 1 ∧ projector v u * projector v u = projector v u ∧
       ∀ i j, Tendsto (fun k : ℕ => ((r⁻¹ • A) ^ k) i j) atTop (𝓝 (projector v u i j)) := by
-  have hp : A.IsPrimitive := ⟨h.nonnegative, h.positive_power⟩
+  have hp : A.IsPrimitive := ⟨nonnegative, positive_power⟩
   obtain ⟨r, v, u, hr, hv, hu, he, hl, _⟩ := primitive_perron hp
   exact ⟨r, v, u, hr, hv, hu, he, hl,
       irreducible_rootMultiplicity hp.nonneg (primitive_irreducible hp) hv he,
@@ -586,31 +568,27 @@ theorem modelAssumptions_bridge {A : Matrix ι ι ℝ} (h : ModelAssumptions A) 
 structure TransferChannel (ι : Type*) [Fintype ι] [DecidableEq ι] where
   /-- Transfer coefficients. -/
   matrix : Matrix ι ι ℝ
-  valid : ModelAssumptions matrix
+  /-- Some positive power connects every pair of sites. -/
+  valid : matrix.IsPrimitive
   /-- Output site. -/
   row : ι
   /-- Input site. -/
   col : ι
 
+/-- A transfer channel scales its input by the selected matrix entry. -/
 noncomputable instance : LinearTransportLaw (TransferChannel ι) where
   L c := c.matrix c.row c.col
   J c x := c.matrix c.row c.col * x
-  nonneg c := c.valid.nonnegative _ _
+  nonneg c := c.valid.nonneg _ _
   linear _ _ := rfl
 
 /-- On a positive Perron mode, incoming channel responses reproduce the scaled mode. -/
-theorem exists_channel_mode {A : Matrix ι ι ℝ} (h : ModelAssumptions A) :
+theorem exists_channel_mode {A : Matrix ι ι ℝ} (nonnegative : ∀ i j, 0 ≤ A i j)
+    (positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j) :
     ∃ (r : ℝ) (v : ι → ℝ), 0 < r ∧ (∀ i, 0 < v i) ∧
-      ∀ i, ∑ j, LinearTransportLaw.J (⟨A, h, i, j⟩ : TransferChannel ι) (v j) = r * v i := by
-  obtain ⟨r, v, _, hr, hv, _, he, _⟩ := modelAssumptions_bridge h
+      ∀ i, ∑ j, LinearTransportLaw.J
+        (⟨A, ⟨nonnegative, positive_power⟩, i, j⟩ : TransferChannel ι) (v j) = r * v i := by
+  obtain ⟨r, v, _, hr, hv, _, he, _⟩ := modelAssumptions_bridge nonnegative positive_power
   exact ⟨r, v, hr, hv, fun i => congrFun he i⟩
-
-end Chemlib.Foundations.PerronFrobenius
-
-namespace Chemlib.Foundations.PerronFrobenius
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (Matrix.of (fun _ _ : Unit => (1 : ℝ)))) := by
-  exact ⟨⟨fun _ _ => zero_le_one, 1, Nat.zero_lt_one, by simp⟩⟩
 
 end Chemlib.Foundations.PerronFrobenius

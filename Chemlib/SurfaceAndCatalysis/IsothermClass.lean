@@ -5,8 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
 public import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 public import Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir
@@ -42,6 +40,7 @@ structure LangmuirSite where
 /-- Unit affinity gives an admissible homogeneous surface. -/
 theorem langmuir_site_nonempty : Nonempty LangmuirSite := ⟨⟨1, one_pos⟩⟩
 
+/-- A single site with positive affinity obeys the Langmuir isotherm. -/
 instance : AdsorptionIsotherm LangmuirSite where
   coverage m := LangmuirIsotherm.coverage m.K
   coverage_nonneg m p hp := by
@@ -87,6 +86,7 @@ theorem mean_coverage_monoOn {K : ℝ} (hK : 0 < K) (a : ℝ) :
     (fun s _ => LangmuirIsotherm.coverage_mono_pressure
       (mul_pos hK (Real.exp_pos _)).le hx.le hxy)
 
+/-- A Temkin surface uses the mean coverage over its adsorption energies. -/
 instance : AdsorptionIsotherm TemkinSurface where
   coverage m := meanCoverage m.K m.a
   coverage_nonneg m p hp := by
@@ -118,6 +118,7 @@ theorem competitive_slice_nonempty : Nonempty CompetitiveSlice :=
 
 open CompetitiveLangmuir
 
+/-- At fixed competitor loading the target coverage is a pressure isotherm. -/
 instance : AdsorptionIsotherm CompetitiveSlice where
   coverage m p := coverage1 m.K 1 p m.bg
   coverage_nonneg m p hp := by
@@ -144,8 +145,10 @@ structure DissociativeLangmuir where
   K : ℝ
   K_pos : 0 < K
 
+/-- Unit equilibrium constant gives a dissociative adsorption model. -/
 theorem dissociativeLangmuir_nonempty : Nonempty DissociativeLangmuir := ⟨⟨1, one_pos⟩⟩
 
+/-- Diatomic adsorption uses the square root of the molecular loading. -/
 instance : AdsorptionIsotherm DissociativeLangmuir where
   coverage m p := LangmuirIsotherm.coverage 1 (Real.sqrt (m.K * p))
   coverage_nonneg _ _ _ := coverage_nonneg (LangmuirSite.mk 1 one_pos) (Real.sqrt_nonneg _)
@@ -155,6 +158,7 @@ instance : AdsorptionIsotherm DissociativeLangmuir where
       (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left h m.K_pos.le))
   coverage_zero m := by simp [LangmuirIsotherm.coverage_zero_pressure]
 
+/-- The dissociative coverage reduces to Langmuir coverage at square-root loading. -/
 @[chemlib_simp] theorem DissociativeLangmuir.coverage_eq (m : DissociativeLangmuir) (p : ℝ) :
     coverage m p = LangmuirIsotherm.coverage 1 (Real.sqrt (m.K * p)) := rfl
 
@@ -176,9 +180,11 @@ structure CompetitiveSpeciesTwo where
   K₂_pos : 0 < K₂
   p₁_pos : 0 < p₁
 
+/-- Unit affinities give a two-species competitive model. -/
 theorem competitiveSpeciesTwo_nonempty : Nonempty CompetitiveSpeciesTwo :=
   ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
 
+/-- The second species has an isotherm at fixed first-species pressure. -/
 instance : AdsorptionIsotherm CompetitiveSpeciesTwo where
   coverage m := coverage2 m.K₁ m.K₂ m.p₁
   coverage_nonneg m p hp := by
@@ -196,6 +202,7 @@ instance : AdsorptionIsotherm CompetitiveSpeciesTwo where
   coverage_monoOn m := (coverage2_strictMono_pressure m.K₁_pos m.K₂_pos m.p₁_pos).monotoneOn
   coverage_zero m := by simp [coverage2]
 
+/-- The second species follows the two-component competitive coverage formula. -/
 @[chemlib_simp] theorem CompetitiveSpeciesTwo.coverage_eq (m : CompetitiveSpeciesTwo) (p : ℝ) :
     coverage m p = coverage2 m.K₁ m.K₂ m.p₁ p := rfl
 
@@ -215,29 +222,7 @@ theorem LangmuirSite.occupancyOdds_eq (m : LangmuirSite) {p : ℝ} (hp : 0 ≤ p
   · simp [← h, occupancyOdds, coverage_zero]
   exact LangmuirIsotherm.coverage_over_vacancy m.K_pos h
 
-end
-
-end Chemlib.SurfaceAndCatalysis.IsothermClass
-
-noncomputable section
-
-namespace Chemlib.SurfaceAndCatalysis.IsothermClass
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations AdsorptionIsotherm
-
-/-- The Langmuir odds respond linearly to pressure, with slope equal to affinity. -/
-instance siteOddsResponse : LinearTransportLaw LangmuirSite where
-  L m := m.K
-  J m p := m.K * p
-  nonneg m := m.K_pos.le
-  linear _ _ := rfl
-
-/-- A pressure increment adds its own contribution to the occupied-to-vacant ratio. -/
-theorem LangmuirSite.odds_add (m : LangmuirSite) {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :
-    occupancyOdds m (p + q) = occupancyOdds m p + occupancyOdds m q := by
-  rw [m.occupancyOdds_eq (add_nonneg hp hq), m.occupancyOdds_eq hp, m.occupancyOdds_eq hq]
-  exact LinearTransportLaw.flux_add m p q
 
 /-- Pressure relative to the half-saturation pressure. -/
 def reducedPressure (p half : Quantity Pressure) :
@@ -265,6 +250,6 @@ theorem LangmuirSite.odds_units (m : LangmuirSite) (u : UnitScale) (p : Quantity
   have hn : m.K ≠ 0 := by chemlib_pos
   field_simp
 
-end Chemlib.SurfaceAndCatalysis.IsothermClass
-
 end
+
+end Chemlib.SurfaceAndCatalysis.IsothermClass

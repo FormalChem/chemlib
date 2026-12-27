@@ -13,7 +13,7 @@
 \label{Chemlib.AnalyticalChemistry.AnalyticalProcessSynthesis}
 \lean{Chemlib.AnalyticalChemistry.AnalyticalProcessSynthesis}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.Chromatography,Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration,Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit,Chemlib.AnalyticalChemistry.FourierTransformInstrumentation,Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis,Chemlib.AnalyticalChemistry.MethodValidationStatistics,Chemlib.AnalyticalChemistry.QualityControlCharts,Chemlib.AnalyticalChemistry.SolventExtractionDistribution,Chemlib.AnalyticalChemistry.WeightedCalibrationRegression,Chemlib.Bridges.DomainMixtureInstances,Chemlib.ChemicalEngineering.ConsecutiveReactions,Chemlib.ChemicalEngineering.EffectivenessNTU,Chemlib.ChemicalEngineering.EquilibriumConversion,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.Chromatography,Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration,Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit,Chemlib.AnalyticalChemistry.FourierTransformInstrumentation,Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis,Chemlib.AnalyticalChemistry.MethodValidationStatistics,Chemlib.AnalyticalChemistry.QualityControlCharts,Chemlib.AnalyticalChemistry.SolventExtractionDistribution,Chemlib.AnalyticalChemistry.WeightedCalibrationRegression,Chemlib.ChemicalEngineering.ConsecutiveReactions,Chemlib.ChemicalEngineering.EffectivenessNTU,Chemlib.ChemicalEngineering.EquilibriumConversion,Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.QuantityBridge,Chemlib.Thermodynamics.SolutionMixtures}
 \proves{Chemlib.AnalyticalChemistry.AnalyticalProcessSynthesis.recovered_le_feed}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 30. FormalChem semantic audit, SA-M4-W12-EquilibriumConversion-v3.\par
 
@@ -21,7 +21,7 @@
 \label{Chemlib.AnalyticalChemistry.AcidBase}
 \lean{Chemlib.AnalyticalChemistry.AcidBase}
 \leanok
-\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Thermodynamics.SolutionMixtures}
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Thermodynamics.SolutionMixtures}
 \proves{Chemlib.AnalyticalChemistry.AcidBase.henderson_hasselbalch}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.AnalyticalChemistry.Chromatography}
 \lean{Chemlib.AnalyticalChemistry.Chromatography}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.SurfaceAndCatalysis.IsothermClass}
 \proves{Chemlib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin}
 \noindent\textit{Primary literature:} van Deemter, Zuiderweg and Klinkenberg, Chem. Eng. Sci. 5 (1956), 271-289; Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014).\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression}
 \lean{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.MethodValidationStatistics,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.MethodValidationStatistics,Chemlib.Foundations.LinearTransportClass}
 \proves{Chemlib.AnalyticalChemistry.WeightedCalibrationRegression.gaussMarkov}
 \noindent\textit{Primary literature:} Miller and Miller, Statistics and Chemometrics for Analytical Chemistry, 6th ed., Ch. 5\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
 \lean{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.DimensionalAnalytical,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.AnalyticalChemistry.DimensionalAnalytical,Chemlib.Foundations.Premises}
 \proves{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration.conversion_target_iff}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 17-20.\par
 
@@ -69,7 +69,7 @@
 \label{Chemlib.AnalyticalChemistry.SolventExtractionDistribution}
 \lean{Chemlib.AnalyticalChemistry.SolventExtractionDistribution}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.AcidBase,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.SurfaceAndCatalysis.IsothermClass}
+\uses{Chemlib.AnalyticalChemistry.AcidBase}
 \proves{Chemlib.AnalyticalChemistry.SolventExtractionDistribution.single_extracted_fraction}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 30.\par
 
@@ -93,7 +93,7 @@
 \label{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis}
 \lean{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation,Chemlib.Biochemistry.MetabolicControlAnalysis,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Premises,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Meta.UnitConvertTactics,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating,Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation}
+\uses{Chemlib.AnalyticalChemistry.FourierTransformInstrumentation,Chemlib.Biochemistry.MetabolicControlAnalysis,Chemlib.Foundations.Premises,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.UnitConvertTactics,Chemlib.NuclearAndRadiochemistry.RadiocarbonDating,Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation}
 \proves{Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.concentration_eq_exp}
 \noindent\textit{Primary literature:} Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry, 9th ed. (2014), Ch. 33.\par
 
@@ -101,6 +101,6 @@
 \label{Chemlib.AnalyticalChemistry.QualityControlCharts}
 \lean{Chemlib.AnalyticalChemistry.QualityControlCharts}
 \leanok
-\uses{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration,Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit,Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.ChemTacticsCore}
+\uses{Chemlib.AnalyticalChemistry.ComplexometricAndRedoxTitration,Chemlib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit,Chemlib.Foundations.LinearTransportClass}
 \proves{Chemlib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits}
 \noindent\textit{Primary literature:} Montgomery, Introduction to Statistical Quality Control\par

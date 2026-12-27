@@ -4,9 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.Electrochemistry.NernstPlanck
@@ -89,7 +86,9 @@ structure ModelAssumptions (ι : Type*) extends ThermalState, FaradayConstant wh
   z : ι → ℝ
   /-- Diffusivity of each ion in the solution. -/
   D : ι → ℝ
+  /-- Each mobile species carries charge. -/
   charged : ∀ i, z i ≠ 0
+  /-- Each species has positive diffusivity. -/
   diff_pos : ∀ i, 0 < D i
 
 /-- Positivity inherited from `ThermalState.R_pos`. -/
@@ -112,20 +111,22 @@ def strength (c : ι → ℝ) : ℝ := ∑ i, weight (M.z i) (M.D i) (c i)
 def diffusionSum (g : ι → ℝ) : ℝ := ∑ i, M.z i * M.D i * g i
 
 /-- Logarithmic concentration slopes weighted by transport number over valence. -/
-def weightedSlope (c g : ι → ℝ) : ℝ :=
-  ∑ i, transportNumber M.z M.D c i / M.z i * (g i / c i)
+def weightedSlope (c g : ι → ℝ) : ℝ := ∑ i, transportNumber M.z M.D c i / M.z i * (g i / c i)
 
+/-- Positive concentrations give a positive transport denominator. -/
 theorem strength_pos [Nonempty ι] {c : ι → ℝ} (hc : ∀ i, 0 < c i) :
     0 < strength M c :=
   Finset.sum_pos (fun i _ => mul_pos (mul_pos (sq_pos_of_ne_zero (M.charged i))
     (M.diff_pos i)) (hc i)) Finset.univ_nonempty
 
+/-- Transport numbers are positive and sum to one. -/
 theorem transport_pos_sum [Nonempty ι] {c : ι → ℝ} (hc : ∀ i, 0 < c i) :
     (∀ i, 0 < transportNumber M.z M.D c i) ∧ ∑ i, transportNumber M.z M.D c i = 1 := by
   have h := strength_pos M hc
   exact ⟨fun i => div_pos (mul_pos (mul_pos (sq_pos_of_ne_zero (M.charged i))
     (M.diff_pos i)) (hc i)) h, transportNumbers_sum _ _ _ h.ne'⟩
 
+/-- The weighted concentration slope reduces to a ratio of transport sums. -/
 theorem weightedSlope_eq {c : ι → ℝ} (hc : ∀ i, 0 < c i) (g : ι → ℝ) :
     weightedSlope M c g = diffusionSum M g / strength M c := by
   unfold weightedSlope diffusionSum
@@ -136,6 +137,7 @@ theorem weightedSlope_eq {c : ι → ℝ} (hc : ∀ i, 0 < c i) (g : ι → ℝ)
   simp only [div_eq_mul_inv]
   field_simp [M.charged i, (hc i).ne']
 
+/-- Zero current fixes the electric potential gradient. -/
 theorem gradient_of_zero_current [Nonempty ι] {c g : ι → ℝ} {p : ℝ}
     (hc : ∀ i, 0 < c i)
     (hI : ∑ i, M.z i * flux (M.D i) (M.z i * M.F / (M.R * M.T)) (c i) (g i) p 0 = 0) :
@@ -157,6 +159,7 @@ def junction (c : ι → ℝ → ℝ) (a b : ℝ) : ℝ :=
   -(M.R * M.T / M.F) * ∫ x in a..b,
     weightedSlope M (fun i => c i x) (fun i => deriv (c i) x)
 
+/-- The local field balances the weighted logarithmic concentration gradients. -/
 theorem local_log_gradient [Nonempty ι] {c : ι → ℝ → ℝ} {phi : ℝ → ℝ} {x : ℝ}
     (hc : ∀ i, 0 < c i x) (hd : ∀ i, DifferentiableAt ℝ (c i) x)
     (hp : DifferentiableAt ℝ phi x)
@@ -167,6 +170,7 @@ theorem local_log_gradient [Nonempty ι] {c : ι → ℝ → ℝ} {phi : ℝ →
   simpa only [((hd _).hasDerivAt.log (hc _).ne').deriv, weightedSlope] using
     hp.hasDerivAt.congr_deriv (gradient_of_zero_current M hc hI)
 
+/-- Integrating the zero-current gradient gives the junction potential difference. -/
 theorem potential_difference [Nonempty ι] {c : ι → ℝ → ℝ} {phi : ℝ → ℝ} {a b : ℝ}
     (hc : ∀ x ∈ uIcc a b, ∀ i, 0 < c i x)
     (hp : ∀ x ∈ uIcc a b, DifferentiableAt ℝ phi x)
@@ -182,15 +186,18 @@ theorem potential_difference [Nonempty ι] {c : ι → ℝ → ℝ} {phi : ℝ �
   simpa only [weightedSlope, ((hd x hx _).hasDerivAt.log (hc x hx _).ne').deriv] using
     (local_log_gradient M (hc x hx) (hd x hx) (hp x hx) (hI x hx)).deriv
 
+/-- Uniform concentrations produce no junction voltage. -/
 theorem junction_uniform (c : ι → ℝ) (a b : ℝ) :
     junction M (fun i _ => c i) a b = 0 := by simp [junction, weightedSlope]
 
+/-- Exchanging the integration endpoints negates the junction voltage. -/
 theorem junction_reverse_orientation (c : ι → ℝ → ℝ) (a b : ℝ) :
     junction M c b a = -junction M c a b := by
   unfold junction
   rw [intervalIntegral.integral_symm a b]
   ring
 
+/-- Traversing the concentration profile backwards reverses the voltage. -/
 theorem junction_reverse_path {c : ι → ℝ → ℝ} {L : ℝ}
     (hd : ∀ x ∈ uIcc 0 L, ∀ i, DifferentiableAt ℝ (c i) x) :
     junction M (fun i x => c i (L - x)) 0 L = -junction M c 0 L := by
@@ -225,6 +232,7 @@ private theorem mix_deriv (a b x : ℝ) : HasDerivAt (mix a b) (b-a) x := by
   unfold mix
   simpa only [id_eq, one_mul] using (((hasDerivAt_id x).mul_const (b-a)).const_add a)
 
+/-- Linear mixing preserves electroneutrality. -/
 theorem mix_electroneutral {a b : ι → ℝ}
     (ha : ∑ i, M.z i * a i = 0) (hb : ∑ i, M.z i * b i = 0) (x : ℝ) :
     ∑ i, M.z i * mix (a i) (b i) x = 0 := by
@@ -243,6 +251,7 @@ private theorem strength_mix (a b : ι → ℝ) (x : ℝ) :
 /-- Divided logarithm with its removable singularity filled in. -/
 def logFactor (a b : ℝ) : ℝ := if b = a then 1/a else Real.log (b/a) / (b-a)
 
+/-- The reciprocal of an affine mixture integrates to the logarithmic factor. -/
 theorem integral_affine_reciprocal {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A : ℝ) :
     (∫ x in (0:ℝ)..1, A / mix a b x) = A * logFactor a b := by
   by_cases h : b = a
@@ -259,6 +268,7 @@ theorem integral_affine_reciprocal {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A : �
   simp [mix, logFactor, h, Real.log_div hb.ne' ha.ne']
   ring
 
+/-- The logarithmic divided difference tends to the reciprocal concentration. -/
 theorem logFactor_limit {a : ℝ} (ha : 0 < a) :
     Tendsto (fun b => Real.log (b/a) / (b-a)) (𝓝[≠] a) (𝓝 (1/a)) := by
   have hd := ((hasDerivAt_id a).div_const a).log (show id a / a ≠ 0 by simp [ha.ne'])
@@ -269,6 +279,7 @@ def henderson (a b : ι → ℝ) : ℝ :=
   -(M.R * M.T / M.F) * diffusionSum M (fun i => b i - a i) *
     logFactor (strength M a) (strength M b)
 
+/-- A linearly mixed junction obeys the Henderson formula. -/
 theorem junction_mix_eq_henderson [Nonempty ι] {a b : ι → ℝ}
     (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     junction M (fun i => mix (a i) (b i)) 0 1 = henderson M a b := by
@@ -285,27 +296,30 @@ private theorem strength_sub (a b : ι → ℝ) :
     strength M b - strength M a = strength M (fun i => b i - a i) := by
   simp [strength, weight, mul_sub, Finset.sum_sub_distrib]
 
+/-- Unequal endpoint strengths give the logarithmic Henderson expression. -/
 theorem henderson_unequal {a b : ι → ℝ} (h : strength M b ≠ strength M a) :
     henderson M a b = -(M.R * M.T / M.F) * (diffusionSum M (fun i => b i - a i) /
       strength M (fun i => b i - a i)) * Real.log (strength M b / strength M a) := by
   simp only [henderson, logFactor, ite_eq_right h, strength_sub]
   ring
 
+/-- Equal endpoint strengths give the constant-denominator Henderson expression. -/
 theorem henderson_equal {a b : ι → ℝ} (h : strength M b = strength M a) :
     henderson M a b = -(M.R * M.T / M.F) * (diffusionSum M (fun i => b i - a i) /
-      strength M a) := by
-  simp [henderson, logFactor, h, div_eq_mul_inv, mul_assoc]
+      strength M a) := by simp [henderson, logFactor, h, div_eq_mul_inv, mul_assoc]
 
 omit [Fintype ι] in
+/-- The unequal-strength voltage tends to the equal-strength formula. -/
 theorem henderson_limit {s : ℝ} (hs : 0 < s) (A : ℝ) :
     Tendsto (fun b => -(M.R * M.T / M.F) * A * (Real.log (b/s) / (b-s)))
       (𝓝[≠] s) (𝓝 (-(M.R * M.T / M.F) * (A/s))) := by
   simpa [div_eq_mul_inv, mul_assoc] using
     (logFactor_limit hs).const_mul (-(M.R * M.T / M.F) * A)
 
-theorem henderson_identical (a : ι → ℝ) : henderson M a a = 0 := by
-  simp [henderson, diffusionSum]
+/-- Identical endpoint compositions give zero Henderson potential. -/
+theorem henderson_identical (a : ι → ℝ) : henderson M a a = 0 := by simp [henderson, diffusionSum]
 
+/-- Exchanging solutions reverses the Henderson voltage. -/
 theorem henderson_swap [Nonempty ι] {a b : ι → ℝ} (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     henderson M b a = -henderson M a b := by
   rw [← junction_mix_eq_henderson M ha hb, ← junction_mix_eq_henderson M hb ha]
@@ -343,6 +357,7 @@ theorem junction_constant_transport {c : ι → ℝ → ℝ} {a b : ℝ} {t : ι
     _ = _ := by simp only [f, Real.log_div (hc b right_mem_uIcc _).ne'
                   (hc a left_mem_uIcc _).ne', mul_sub, Finset.sum_sub_distrib]
 
+/-- Constant transport numbers give zero voltage around a closed concentration path. -/
 theorem junction_identical_of_constant_transport {c : ι → ℝ → ℝ} {a b : ℝ} {t : ι → ℝ}
     (hc : ∀ x ∈ uIcc a b, ∀ i, 0 < c i x) (hd : ∀ i, ContDiff ℝ 1 (c i))
     (ht : ∀ x ∈ uIcc a b, ∀ i, transportNumber M.z M.D (fun j => c j x) i = t i)
@@ -356,6 +371,7 @@ theorem transport_scaled (n : ι → ℝ) {s : ℝ} (hs : 0 < s) (i : ι) :
   simp only [transportNumber, weight, ← mul_assoc, ← Finset.sum_mul]
   exact mul_div_mul_right _ _ hs.ne'
 
+/-- Fixed ionic proportions reduce the voltage to a single log concentration ratio. -/
 theorem junction_fixed_stoichiometry {n : ι → ℝ} (hn : ∀ i, 0 < n i)
     {s : ℝ → ℝ} {a b : ℝ} (hs : ∀ x ∈ uIcc a b, 0 < s x) (hd : ContDiff ℝ 1 s) :
     junction M (fun i x => n i * s x) a b = -(M.R * M.T / M.F) *
@@ -367,11 +383,13 @@ theorem junction_fixed_stoichiometry {n : ι → ℝ} (hn : ∀ i, 0 < n i)
 /-- Positive stoichiometric factors for signed binary valences. -/
 def binaryAmounts (z : Bool → ℝ) (i : Bool) : ℝ := if i then -z false else z true
 
+/-- The binary stoichiometric amounts balance the ionic charges. -/
 theorem binary_electroneutral (z : Bool → ℝ) (s : ℝ) :
     ∑ i, z i * (binaryAmounts z i * s) = 0 := by simp [binaryAmounts]; ring
 
 variable (B : ModelAssumptions Bool)
 
+/-- Evaluate the junction voltage of a binary electrolyte. -/
 theorem binary_junction (hp : 0 < B.z true) (hm : B.z false < 0)
     {s : ℝ → ℝ} {a b : ℝ} (hs : ∀ x ∈ uIcc a b, 0 < s x) (hd : ContDiff ℝ 1 s) :
     junction B (fun i x => binaryAmounts B.z i * s x) a b = -(B.R * B.T / B.F) *
@@ -380,6 +398,7 @@ theorem binary_junction (hp : 0 < B.z true) (hm : B.z false < 0)
   have hn i : 0 < binaryAmounts B.z i := by cases i <;> simp [binaryAmounts, hp, hm]
   simpa [add_comm] using junction_fixed_stoichiometry B hn hs hd
 
+/-- For a 1:1 electrolyte the transport-number difference sets the voltage. -/
 theorem binary_one_one (hp : B.z true = 1) (hm : B.z false = -1)
     {s : ℝ → ℝ} {a b : ℝ} (hs : ∀ x ∈ uIcc a b, 0 < s x) (hd : ContDiff ℝ 1 s) :
     junction B (fun _ => s) a b = -(B.R * B.T / B.F) *
@@ -398,6 +417,7 @@ theorem binary_one_one_diffusivity (hp : B.z true = 1) (hm : B.z false = -1)
   rw [binary_one_one B hp hm hs hd]
   simp [transportNumber, weight, hp, hm, sub_div, add_comm]
 
+/-- Equal diffusivities cancel the junction voltage in a 1:1 electrolyte. -/
 theorem binary_equal_diffusivities (hp : B.z true = 1) (hm : B.z false = -1)
     (hD : B.D true = B.D false) {s : ℝ → ℝ} {a b : ℝ}
     (hs : ∀ x ∈ uIcc a b, 0 < s x) (hd : ContDiff ℝ 1 s) :
@@ -405,6 +425,7 @@ theorem binary_equal_diffusivities (hp : B.z true = 1) (hm : B.z false = -1)
   rw [binary_one_one_diffusivity B hp hm hs hd, hD]
   simp
 
+/-- A concrete ionic transport model satisfies the junction assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
   exact ⟨{
     z := fun i => if i then 1 else -1
@@ -460,21 +481,5 @@ theorem junctionVoltage_henderson {ι : Type*} [Fintype ι] (m : ModelAssumption
   chemlib_thermo
 
 end
-
-open Chemlib.Foundations
-
-/-- Species transport driven by a negative concentration gradient. -/
-noncomputable instance {ι : Type*} : LinearTransportLaw (ModelAssumptions ι × ι) where
-  L s := s.1.D s.2
-  J s x := s.1.D s.2 * x
-  nonneg s := (s.1.diff_pos s.2).le
-  linear _ _ := rfl
-
-
-/-- Charge-weighted species responses give the diffusion term of the junction. -/
-theorem diffusionSum_response {ι : Type*} [Fintype ι] (s : ModelAssumptions ι) (g : ι → ℝ) :
-    diffusionSum s g = ∑ i, s.z i * LinearTransportLaw.J (s, i) (g i) := by
-  unfold diffusionSum
-  exact Finset.sum_congr rfl fun i _ => mul_assoc _ _ _
 
 end Chemlib.Electrochemistry.LiquidJunction

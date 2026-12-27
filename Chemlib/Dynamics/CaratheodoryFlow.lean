@@ -6,6 +6,8 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Dynamics.Flow
+public import Chemlib.Foundations.UnitSystems
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
@@ -18,6 +20,20 @@ are immaterial, including for the almost-everywhere derivative assertion.
 @[expose] public section
 
 noncomputable section
+
+namespace Chemlib.Foundations.UnitSystems
+
+open Chemlib.Foundations.Units
+
+/-- Changing time and output units rescales the integral by the product of their scales. -/
+theorem intervalIntegral_toUnits (u : UnitScale) (dIn dOut : Dimension) (f : ℝ → ℝ) (a b : ℝ) :
+    (∫ x in a..b, f (x * dimScale u dIn) / dimScale u dOut) =
+      (∫ t in (a * dimScale u dIn)..(b * dimScale u dIn), f t) / dimScale u (dIn + dOut) := by
+  rw [intervalIntegral.integral_div,
+    intervalIntegral.integral_comp_mul_right _ (dimScale_pos u dIn).ne', smul_eq_mul,
+    ← div_eq_inv_mul, div_div, dimScale_add]
+
+end Chemlib.Foundations.UnitSystems
 
 namespace Chemlib.Dynamics
 

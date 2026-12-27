@@ -6,15 +6,11 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Electrochemistry.ButlerVolmer
 public import Chemlib.Electrochemistry.InterfaceKinetics
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.Units
 
 /-!
@@ -84,11 +80,13 @@ private theorem decay_tendsto_zero {f : ℝ} (hf : 0 < f) :
     Tendsto (fun eta : ℝ => Real.exp (-(f * eta))) atTop (nhds 0) :=
   Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hf)
 
+/-- Factor the forward branch out of the Butler–Volmer current. -/
 theorem bvCurrent_eq_forward_scaled {k0 alpha f eta : ℝ} :
     bvCurrent k0 alpha f eta =
       Chemlib.Electrochemistry.bvForward k0 alpha f eta * (1 - Real.exp (-(f * eta))) := by
   rw [bvCurrent, reverse_eq_forward_mul_decay, mul_sub, mul_one]
 
+/-- Positive overpotential drives a positive current. -/
 theorem bvCurrent_pos {k0 alpha f eta : ℝ} (hk0 : 0 < k0) (hf : 0 < f) (heta : 0 < eta) :
     0 < bvCurrent k0 alpha f eta := by
   rw [bvCurrent_eq_forward_scaled]
@@ -99,6 +97,7 @@ private theorem net_div_forward {k0 alpha f eta : ℝ} (hk0 : 0 < k0) :
     bvCurrent k0 alpha f eta / bvForward k0 alpha f eta = 1 - Real.exp (-(f * eta)) := by
   rw [bvCurrent_eq_forward_scaled, mul_div_cancel_left₀ _ (bvForward_pos hk0 _ _ _).ne']
 
+/-- The current approaches the forward branch in relative terms at high bias. -/
 theorem bvCurrent_ratio_tendsto_one {k0 alpha f : ℝ} (hk0 : 0 < k0) (hf : 0 < f) :
     Tendsto
       (fun eta => bvCurrent k0 alpha f eta /
@@ -107,6 +106,7 @@ theorem bvCurrent_ratio_tendsto_one {k0 alpha f : ℝ} (hk0 : 0 < k0) (hf : 0 < 
   simp only [net_div_forward hk0]
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (decay_tendsto_zero hf)
 
+/-- The reverse branch becomes negligible compared with the forward branch. -/
 theorem reverse_branch_negligible {k0 alpha f : ℝ} (hf : 0 < f) :
     Tendsto
       (fun eta => Chemlib.Electrochemistry.bvReverse k0 alpha f eta /
@@ -128,10 +128,10 @@ theorem reverse_branch_strictAnti_overpotential {k0 alpha f : ℝ} (hk0 : 0 < k0
   exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr
     (mul_lt_mul_of_neg_left hxy (mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr ha)) hf))) hk0
 
+/-- The anodic and cathodic branches meet at zero overpotential. -/
 theorem branches_intersect_at_zero {k0 alpha f : ℝ} :
     Chemlib.Electrochemistry.bvForward k0 alpha f 0 =
-      Chemlib.Electrochemistry.bvReverse k0 alpha f 0 := by
-  simp [bvForward, bvReverse]
+      Chemlib.Electrochemistry.bvReverse k0 alpha f 0 := by simp [bvForward, bvReverse]
 
 /-- The Tafel logarithm against an independent positive reference current is affine in the
 overpotential, with the logarithm of the exchange current over the reference current as intercept.
@@ -142,22 +142,25 @@ theorem tafelLog_eq_affine {k0 iRef alpha f eta : ℝ} (hk0 : 0 < k0) (hRef : 0 
   unfold tafelLog bvForward
   rw [mul_div_right_comm, Real.log_mul (div_pos hk0 hRef).ne' (Real.exp_ne_zero _), Real.log_exp]
 
+/-- Restore the thermal voltage in the single-electron Tafel slope. -/
 theorem tafelSlope_eq {alpha F R T : ℝ} (ha : 0 < alpha) (hF : 0 < F) (hR : 0 < R) (hT : 0 < T) :
     tafelSlope alpha (InterfaceKinetics.inverseThermalVoltage 1 F R T) =
       Real.log 10 * R * T / (alpha * F) := by
   rw [tafelSlope, InterfaceKinetics.inverseThermalVoltage, one_mul]
   field_simp
 
-theorem tafelSlope_pos {alpha f : ℝ} (ha : 0 < alpha) (hf : 0 < f) :
-    0 < tafelSlope alpha f := by
+/-- Positive transfer and inverse voltage scales give a positive slope. -/
+theorem tafelSlope_pos {alpha f : ℝ} (ha : 0 < alpha) (hf : 0 < f) : 0 < tafelSlope alpha f := by
   exact div_pos (Real.log_pos (by norm_num)) (mul_pos ha hf)
 
+/-- Increasing the transfer coefficient lowers the Tafel slope. -/
 theorem tafelSlope_strictAnti_transfer {f alpha1 alpha2 : ℝ} (hf : 0 < f) (h1 : 0 < alpha1)
     (h : alpha1 < alpha2) :
     tafelSlope alpha2 f < tafelSlope alpha1 f := by
   exact div_lt_div_of_pos_left (Real.log_pos (by norm_num)) (mul_pos h1 hf)
     (mul_lt_mul_of_pos_right h hf)
 
+/-- Increasing the temperature raises the Tafel slope. -/
 theorem tafelSlope_strictMono_temperature {alpha F R T1 T2 : ℝ} (ha : 0 < alpha) (hF : 0 < F)
     (hR : 0 < R) (hT1 : 0 < T1) (hT : T1 < T2) :
     tafelSlope alpha (InterfaceKinetics.inverseThermalVoltage 1 F R T1) <
@@ -223,26 +226,23 @@ open Chemlib.Foundations.Premises Chemlib.Kinetics.ActivatedRateClass
 
 /-- An anodic branch with physical transfer coefficient and positive charge scale. -/
 structure TafelBranch extends ButlerVolmerAnodic where
+  /-- The anodic transfer coefficient is positive. -/
   alpha_pos : 0 < α
+  /-- The complementary transfer coefficient is positive. -/
   alpha_lt_one : α < 1
+  /-- The transferred electron count is positive. -/
   n_pos : 0 < n
+  /-- The Faraday constant is positive. -/
   F_pos : 0 < F
 
 /-- Symmetric transfer of one electron gives an admissible branch. -/
 theorem tafelBranch_nonempty : Nonempty TafelBranch :=
   ⟨⟨⟨1, 1 / 2, 1, 1, 1, one_pos⟩, by norm_num, by norm_num, one_pos, one_pos⟩⟩
 
-instance : ActivatedRateLaw TafelBranch where
-  prefactor m := m.k0
-  barrier m := ActivatedRateLaw.barrier m.toButlerVolmerAnodic
-  prefactor_pos m := m.k0_pos
-  rate m := ActivatedRateLaw.rate m.toButlerVolmerAnodic
-  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toButlerVolmerAnodic h
-
 /-- The generic molar rate gives the linear anodic Tafel ordinate. -/
 theorem TafelBranch.log_molarRate (m : TafelBranch) (s : ThermalState)
     {ref : ℝ} (hr : 0 < ref) :
-    tafelLog (molarRate m s.toGasConstant s.toPositiveTemperature) ref =
+    tafelLog (molarRate m.toButlerVolmerAnodic s.toGasConstant s.toPositiveTemperature) ref =
       Real.log (m.k0 / ref) + m.α * (m.n * m.F / (s.R * s.T)) * m.η :=
   tafelLog_eq_affine m.k0_pos hr
 
@@ -282,19 +282,13 @@ theorem tafelRelativeError_iff (θ : ThermalState) (f : FaradayConstant) {n i₀
   constructor <;> intro h <;> linarith
 
 end
-end Chemlib.Electrochemistry.TafelKinetics
-
-namespace Chemlib.Electrochemistry.TafelKinetics
-
 /-- Put the inverse thermal voltage first in the denominator, as in local slope data. -/
-theorem tafelSlope_of_f_alpha (f alpha : ℝ) :
-    tafelSlope alpha f = Real.log 10 / (f * alpha) := by
+theorem tafelSlope_of_f_alpha (f alpha : ℝ) : tafelSlope alpha f = Real.log 10 / (f * alpha) := by
   rw [tafelSlope, mul_comm]
 
 /-- Divide the unit-transfer decade voltage by the apparent coefficient. -/
 theorem tafelSlope_eq_decade_div (f alpha : ℝ) :
-    tafelSlope alpha f = Real.log 10 / f / alpha := by
-  rw [tafelSlope_of_f_alpha, div_div]
+    tafelSlope alpha f = Real.log 10 / f / alpha := by rw [tafelSlope_of_f_alpha, div_div]
 
 /-- The order convention is immaterial after multiplying the two scalar inputs. -/
 theorem tafelSlope_comm (f alpha : ℝ) :

@@ -5,26 +5,17 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Thermodynamics.PhaseClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Meta.ThermoTactics
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
-public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Analysis.Calculus.FDeriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Logic.Relation
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Carathéodory integrability: entropy and absolute temperature
@@ -83,6 +74,7 @@ def HasIntegratingFactor (ω : OneForm E) (T S : E → ℝ) (U : Set E := Set.un
   (∀ x ∈ U, T x ≠ 0) ∧ (∀ x ∈ U, DifferentiableAt ℝ S x) ∧
     ∀ x ∈ U, ω x = T x • fderiv ℝ S x
 
+/-- Characterize a global integrating factor by the differential of a scalar potential. -/
 theorem hasIntegratingFactor_univ_iff {ω : OneForm E} {T S : E → ℝ} :
     HasIntegratingFactor ω T S ↔
       (∀ x, T x ≠ 0) ∧ Differentiable ℝ S ∧ ∀ x, ω x = T x • fderiv ℝ S x := by
@@ -180,13 +172,17 @@ def dY : P3 →L[ℝ] ℝ := (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (Continu
 /-- Coordinate differential `dz` on `ℝ³`. -/
 def dZ : P3 →L[ℝ] ℝ := (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
 
+/-- The first coordinate differential extracts the first velocity component. -/
 @[simp] theorem dX_apply (v : P3) : dX v = v.1 := rfl
+/-- The second coordinate differential extracts the second velocity component. -/
 @[simp] theorem dY_apply (v : P3) : dY v = v.2.1 := rfl
+/-- The third coordinate differential extracts the third velocity component. -/
 @[simp] theorem dZ_apply (v : P3) : dZ v = v.2.2 := rfl
 
 /-- The Darboux contact one-form `ω = dz - y dx`. -/
 def darboux : OneForm P3 := fun x => dZ - x.2.1 • dX
 
+/-- Evaluate the Darboux form on a tangent vector. -/
 @[simp] theorem darboux_apply (x v : P3) : darboux x v = v.2.2 - x.2.1 * v.1 := by
   simp [darboux]
 
@@ -711,17 +707,5 @@ theorem entropyTangent_recover
   chemlib_thermo
 
 end ThermoUnits
-
-end Chemlib.Thermodynamics.CaratheodoryIntegrability
-
-namespace Chemlib.Thermodynamics.CaratheodoryIntegrability
-
-open Chemlib.Foundations Units ThermodynamicPhase
-
-/-- Integrating a heat increment against the inverse phase temperature recovers heat. -/
-theorem phase_entropy_tangent {P S : Type*} [Fintype S] [ChemicalMixture P S]
-    [ThermodynamicPhase P S] (p : P) (q : Quantity Energy) :
-    (ThermoUnits.entropyTangent q ⟨(temperature p).T⟩).value * (temperature p).T = q.value :=
-  ThermoUnits.entropyTangent_recover q _ (temperature p).T_pos
 
 end Chemlib.Thermodynamics.CaratheodoryIntegrability

@@ -5,9 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 public import Chemlib.MaterialsAndSolidState.DulongPetit
 public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
@@ -17,6 +18,8 @@ public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 ## Physical scope
 
 The Einstein model describes the heat capacity of a solid at fixed volume.
+Ordinary frequency ν and angular frequency ω give the same spacing hν = ℏω.
+The absolute partition includes the zero-point energy. The shifted partition omits it.
 
 ## ModelAssumptions
 
@@ -41,7 +44,7 @@ open Chemlib.Foundations.Premises
 open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 noncomputable section
-open Filter Topology Real
+open Filter Topology Real Set
 open Chemlib.MaterialsAndSolidState.DulongPetit
 open Chemlib.StatisticalMechanics.MicrocanonicalEnsemble (shellEntropy boltzmann_entropy)
 
@@ -87,9 +90,33 @@ def meanEnergy (offset β : ℝ) := -deriv (fun b => log (partition M offset b))
 /-- Temperature derivative of the mean energy at fixed volume. -/
 def heatCapacity (T : ℝ) := deriv (fun t => meanEnergy M (1 / 2) (inverseTemperature M t)) T
 
-private theorem quantum_pos : 0 < quantum M := mul_pos M.hbar_pos M.omega_pos
+theorem quantum_pos : 0 < quantum M := mul_pos M.hbar_pos M.omega_pos
 
-private theorem theta_pos : 0 < theta M := div_pos (quantum_pos M) M.kB_pos
+theorem theta_pos : 0 < theta M := div_pos (quantum_pos M) M.kB_pos
+
+/-- Convert ordinary frequency to angular frequency and h to the reduced Planck constant. -/
+def ofFrequency (N : ℕ) (hN : 0 < N) (k : BoltzmannConstant) (p : PlanckConstant)
+    (ν : ℝ) (hν : 0 < ν) : ModelAssumptions where
+  N := N
+  sites_pos := hN
+  toBoltzmannConstant := k
+  hbar := p.h / (2 * π)
+  omega := 2 * π * ν
+  hbar_pos := div_pos p.h_pos (mul_pos two_pos pi_pos)
+  omega_pos := mul_pos (mul_pos two_pos pi_pos) hν
+
+theorem quantum_ofFrequency (N : ℕ) (hN : 0 < N) (k : BoltzmannConstant) (p : PlanckConstant)
+    (ν : ℝ) (hν : 0 < ν) :
+    quantum (ofFrequency N hN k p ν hν) = p.h * ν := by
+  change p.h / (2 * π) * (2 * π * ν) = _
+  rw [← mul_assoc, div_mul_cancel₀ _ (mul_pos two_pos pi_pos).ne']
+
+/-- The unit ordinary-frequency example has unit Einstein temperature. -/
+theorem unitFrequency_witness :
+    theta (ofFrequency 1 one_pos ⟨1, one_pos⟩ ⟨1, one_pos⟩ 1 one_pos) = 1 := by
+  rw [theta, quantum_ofFrequency]
+  change 1 * (1 : ℝ) / 1 = 1
+  norm_num
 
 /-- Excitation occupations with a prescribed sum of quanta. -/
 def occupationShell (q : ℕ) :=
@@ -147,19 +174,39 @@ theorem meanEnergy_shifted {β : ℝ} (hβ : 0 < β) :
   simp_rw [meanEnergy, log_partition, shifted_sum, hd.deriv]
   ring
 
+theorem logPartition_hasDerivAt {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
+    HasDerivAt (fun u => log (zpePartition (u * e)))
+      (-(e * (1 / 2 + 1 / (exp (b * e) - 1)))) b := by
+  have hx := mul_pos hb he
+  have h := (log_zpePartition_hasDerivAt hx).comp b
+    ((hasDerivAt_id b).mul_const e)
+  rw [meanOccupation_eq hx] at h
+  exact h.congr_deriv (by ring)
+
+theorem oscillatorEnergy_eq {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
+    zpeMeanEnergy e b = e * (1 / 2 + 1 / (exp (b * e) - 1)) := by
+  rw [zpeMeanEnergy, (logPartition_hasDerivAt he hb).deriv, neg_neg]
+
 theorem meanEnergy_absolute {β : ℝ} (hβ : 0 < β) :
     meanEnergy M (1 / 2) β =
       (3 / 2) * M.N * quantum M + 3 * M.N * quantum M / (exp (β * quantum M) - 1) := by
-  have hx := mul_pos hβ (quantum_pos M)
-  have hd := ((log_zpePartition_hasDerivAt hx).comp β
-    ((hasDerivAt_id β).mul_const (quantum M))).const_mul (3 * (M.N : ℝ))
-  simp only [Function.comp_def, id_eq, meanOccupation_eq hx] at hd
-  simp_rw [meanEnergy, log_partition, absolute_sum, hd.deriv]
+  have hadd : meanEnergy M (1 / 2) β = 3 * M.N * zpeMeanEnergy (quantum M) β := by
+    simp_rw [meanEnergy, log_partition, absolute_sum, zpeMeanEnergy, deriv_const_mul_field,
+      mul_neg]
+  rw [hadd, oscillatorEnergy_eq (quantum_pos M) hβ]
   ring
 
 private theorem inverseTemperature_mul_quantum (t : ℝ) :
     inverseTemperature M t * quantum M = theta M / t := by
   unfold inverseTemperature theta
+  ring
+
+/-- Absolute internal energy as a function of the bath temperature. -/
+theorem internalEnergy_eq {T : ℝ} (hT : 0 < T) :
+    meanEnergy M (1 / 2) (inverseTemperature M T) =
+      3 * M.N * quantum M * (1 / 2 + 1 / (exp (theta M / T) - 1)) := by
+  have hb : 0 < inverseTemperature M T := div_pos one_pos (mul_pos M.kB_pos hT)
+  rw [meanEnergy_absolute M hb, inverseTemperature_mul_quantum]
   ring
 
 theorem meanEnergy_hasDerivAt_temperature {T : ℝ} (hT : 0 < T) :
@@ -174,8 +221,7 @@ theorem meanEnergy_hasDerivAt_temperature {T : ℝ} (hT : 0 < T) :
     unfold modeHeatCapacity
     ring
   · filter_upwards [lt_mem_nhds hT] with t ht
-    have hb : 0 < inverseTemperature M t := div_pos one_pos (mul_pos M.kB_pos ht)
-    rw [meanEnergy_absolute M hb, inverseTemperature_mul_quantum, modeMeanEnergy,
+    rw [internalEnergy_eq M ht, modeMeanEnergy,
       show M.kB * theta M = quantum M by
         unfold theta
         field_simp [M.kB_pos.ne']]
@@ -186,17 +232,96 @@ theorem heatCapacity_eq {T : ℝ} (hT : 0 < T) :
       (exp (theta M / T) - 1) ^ 2 :=
   (meanEnergy_hasDerivAt_temperature M hT).deriv
 
+/-- Ordinary-frequency form of the fixed-volume heat capacity. -/
+theorem heatCapacity_ofFrequency (N : ℕ) (hN : 0 < N) (k : BoltzmannConstant)
+    (p : PlanckConstant) (ν : ℝ) (hν : 0 < ν) {T : ℝ} (hT : 0 < T) :
+    heatCapacity (ofFrequency N hN k p ν hν) T =
+      3 * N * k.kB * (p.h * ν / k.kB / T) ^ 2 * exp (p.h * ν / k.kB / T) /
+        (exp (p.h * ν / k.kB / T) - 1) ^ 2 := by
+  rw [heatCapacity_eq _ hT, theta, quantum_ofFrequency]
+  rfl
+
+private theorem classical_pos : 0 < 3 * (M.N : ℝ) * M.kB :=
+  mul_pos (mul_pos (by norm_num) (Nat.cast_pos.mpr M.sites_pos)) M.kB_pos
+
 theorem heatCapacity_bounds {T : ℝ} (hT : 0 < T) :
     0 < heatCapacity M T ∧ heatCapacity M T < 3 * M.N * M.kB := by
   have hx := div_pos (theta_pos M) hT
   have hden := sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)
-  have hn : 0 < (M.N : ℝ) := by exact_mod_cast M.sites_pos
-  have hscale : 0 < 3 * M.N * M.kB := mul_pos (by positivity) M.kB_pos
+  have hscale := classical_pos M
   rw [heatCapacity_eq M hT]
   constructor
   · positivity
   · have h := mul_lt_of_lt_one_right hscale (einsteinFactor_lt_one hx)
     simpa only [einsteinFactor, mul_div_assoc, mul_assoc] using h
+
+/-- The half-argument form separates the temperature dependence from the classical limit. -/
+private theorem capacity_sinh {T : ℝ} (hT : 0 < T) :
+    heatCapacity M T = 3 * M.N * M.kB *
+      ((theta M / T / 2) / sinh (theta M / T / 2))^2 := by
+  rw [heatCapacity_eq M hT, ← singleModeHeatCapacity_eq_sinh
+    (div_pos (theta_pos M) hT), singleModeHeatCapacity]
+  ring
+
+private theorem sinh_div_strictMono : StrictMonoOn (fun y : ℝ => sinh y / y) (Ioi 0) := by
+  have hgap : StrictMonoOn (fun y : ℝ => y * cosh y - sinh y) (Ici 0) := by
+    apply strictMonoOn_of_deriv_pos (convex_Ici _)
+    · exact ((continuous_id.mul continuous_cosh).sub continuous_sinh).continuousOn
+    · intro y hy
+      rw [interior_Ici, mem_Ioi] at hy
+      have hd := ((hasDerivAt_id y).mul (hasDerivAt_cosh y)).sub (hasDerivAt_sinh y)
+      rw [show deriv (fun y : ℝ => y * cosh y - sinh y) y = _ from hd.deriv]
+      simpa using mul_pos hy (sinh_pos_iff.mpr hy)
+  apply strictMonoOn_of_deriv_pos (convex_Ioi _)
+  · exact continuous_sinh.continuousOn.div continuous_id.continuousOn fun _ hy => ne_of_gt hy
+  · intro y hy
+    rw [isOpen_Ioi.interior_eq, mem_Ioi] at hy
+    have hg := hgap (show (0 : ℝ) ∈ Ici 0 from le_refl (0 : ℝ)) hy.le hy
+    simp only [zero_mul, sinh_zero, sub_zero] at hg
+    have hd := (hasDerivAt_sinh y).div (hasDerivAt_id y) hy.ne'
+    rw [show deriv (fun y : ℝ => sinh y / y) y = _ from hd.deriv]
+    simpa [mul_comm] using div_pos hg (sq_pos_of_pos hy)
+
+theorem heatCapacity_strictMonoOn :
+    StrictMonoOn (heatCapacity M) (Ioi 0) := by
+  intro T hT S hS hTS
+  rw [capacity_sinh M hT, capacity_sinh M hS]
+  have h₁ := half_pos (div_pos (theta_pos M) hT)
+  have h₂ := half_pos (div_pos (theta_pos M) hS)
+  have hlt := div_lt_div_of_pos_right (div_lt_div_of_pos_left (theta_pos M) hT hTS) zero_lt_two
+  have hr := sinh_div_strictMono h₂ h₁ hlt
+  have hi := one_div_lt_one_div_of_lt (div_pos (sinh_pos_iff.mpr h₂) h₂) hr
+  simp only [one_div_div] at hi
+  exact mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hi (div_pos h₁ (sinh_pos_iff.mpr h₁)).le
+    (by decide : (2 : ℕ) ≠ 0)) (classical_pos M)
+
+theorem modelAssumptions_bridge {T : ℝ} (hT : 0 < T) :
+    0 < heatCapacity M T ∧ heatCapacity M T < 3 * M.N * M.kB ∧
+      StrictMonoOn (heatCapacity M) (Ioi 0) :=
+  ⟨(heatCapacity_bounds M hT).1, (heatCapacity_bounds M hT).2, heatCapacity_strictMonoOn M⟩
+
+open CanonicalSystem
+
+/-- One absolute-energy oscillator at the bath temperature. -/
+def crystalMode (t : PositiveTemperature) : HarmonicCanonical :=
+  HarmonicCanonical.ofTemperature M.toBoltzmannConstant t (quantum M) (quantum_pos M)
+
+/-- The absolute partition factors over all three polarizations per atom. -/
+theorem crystal_partition (t : PositiveTemperature) :
+    partition M (1 / 2) (inverseTemperature M t.T) =
+      CanonicalEnsemble.partitionZ (crystalMode M t) ^ (3 * M.N) := by
+  simp only [partition, Finset.prod_const, Finset.card_univ, Fintype.card_fin, absolute_sum]
+  rfl
+
+/-- The calorimetric response sums the canonical mode heat capacities. -/
+theorem heatCapacity_eq_canonical (t : PositiveTemperature) :
+    heatCapacity M t.T =
+      3 * (M.N : ℝ) * heatCapacityPerParticle (crystalMode M t) M.kB := by
+  rw [heatCapacity_eq M t.T_pos, heatCapacityPerParticle, HarmonicCanonical.heatCapacity_eq]
+  change _ = 3 * (M.N : ℝ) *
+    (M.kB * singleModeHeatCapacity (inverseTemperature M t.T * quantum M))
+  rw [inverseTemperature_mul_quantum, singleModeHeatCapacity]
+  ring
 
 /-- In the high-temperature limit the exponential difference quotient tends to one. -/
 theorem heatCapacity_tendsto_dulongPetit :
@@ -224,7 +349,7 @@ private theorem correction_tendsto_one :
   have h := ((tendsto_const_nhds (x := (1 : ℝ))).sub hz).pow 2
   simpa using h.inv₀ (by norm_num)
 
-private theorem heatCapacity_expForm {T : ℝ} (hT : 0 < T) :
+theorem heatCapacity_expForm {T : ℝ} (hT : 0 < T) :
     heatCapacity M T = (3 * M.N * M.kB * (theta M / T) ^ 2 * exp (-(theta M / T))) *
       ((1 - exp (-(theta M / T))) ^ 2)⁻¹ := by
   rw [heatCapacity_eq M hT, Real.exp_neg]
@@ -266,20 +391,40 @@ namespace Chemlib.StatisticalMechanics.EinsteinSolid
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
+noncomputable section
+
+/-- Einstein characteristic temperature from the oscillator quantum. -/
+def einsteinTemperature (ε : Quantity Energy) (k : Quantity Entropy) :
+    Quantity (base .temperature) :=
+  Quantity.cast (by dim_eq)
+    (ε / k)
+
+@[chemlib_simp] theorem einsteinTemperature_value
+    (ε : Quantity Energy) (k : Quantity Entropy) :
+    (einsteinTemperature ε k).value =
+      ε.value / k.value := by
+  unfold einsteinTemperature
+  chemlib_units
+
+@[chemlib_simp] theorem einsteinTemperature_toUnits
+    (u : UnitScale) (ε : Quantity Energy) (k : Quantity Entropy) :
+    toUnits u (einsteinTemperature ε k) =
+      toUnits u ε / toUnits u k := by
+  simp only [einsteinTemperature, toUnits_cast, toUnits_div]
+
+end
+
 /-- The characteristic temperature converts the cutoff or oscillator quantum to kelvin. -/
 @[chemlib_thermo_simp] theorem einsteinTemperatureQuantity (m : ModelAssumptions) :
     (⟨theta m⟩ : Quantity (base .temperature)) =
-      Quantity.cast (by dim_eq)
-        ((⟨quantum m⟩ : Quantity Energy) / boltzmannQuantity m.toBoltzmannConstant) := by
-  unfold theta boltzmannQuantity
-  chemlib_units
+      einsteinTemperature ⟨quantum m⟩ (boltzmannQuantity m.toBoltzmannConstant) := rfl
 
 /-- The characteristic temperature is the ratio of energy and entropy readings. -/
 @[chemlib_simp] theorem toUnits_einsteinTemperature (u : UnitScale) (m : ModelAssumptions) :
     toUnits u (⟨theta m⟩ : Quantity (base .temperature)) =
       toUnits u (⟨quantum m⟩ : Quantity Energy) /
         toUnits u (boltzmannQuantity m.toBoltzmannConstant) := by
-  rw [einsteinTemperatureQuantity, toUnits_cast, toUnits_div]
+  rw [einsteinTemperatureQuantity, einsteinTemperature_toUnits]
 
 end Chemlib.StatisticalMechanics.EinsteinSolid
 

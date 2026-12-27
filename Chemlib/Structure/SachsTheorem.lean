@@ -7,11 +7,9 @@ module
 
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.SachsTheoremCore
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 
-/-! # The Sachs coefficient theorem and the Coulson integral for molecular graphs
+/-! # The Sachs coefficient theorem and half filling in molecular graphs
 
 For the adjacency polynomial `det(XI − A)`, `sachs_coeff` expresses the coefficient of
 `X^(n-k)` as the sum of `(-1)^p * 2^c` over elementary figures on all k-vertex subsets.
@@ -30,9 +28,8 @@ on an even-order graph separates the contribution of perfect matchings (Kekulé 
 from figures containing cycles. The examples compute the polynomials of the triangle,
 butadiene, cyclobutadiene and benzene, and enumerate benzene's two perfect matchings.
 
-`coulson_integral_sachsPolynomial` computes graph energy from the logarithmic derivative
-of the Sachs polynomial on the imaginary axis. The real spectral factorization and bipartite
-pairing use `Chemlib.Structure.AdjacencySpectrum`.
+The paired adjacency spectrum determines the neutral occupation and binding energy.
+The integral representations of this energy are proved in `Chemlib.Structure.CoulsonFormula`.
 
 Reference: H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem
 charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964), 119–134; C. A. Coulson,
@@ -41,21 +38,27 @@ Soc. 36 (1940), 201–203.
 
 ## ModelAssumptions
 
-- **Premise structure**: No `ModelAssumptions` structure; a finite simple graph `G` with decidable
-  adjacency and equality, together with the coefficient index `k ≤ Fintype.card V`.
-- **Physical idealizations**: The adjacency polynomial `det(XI − A)` is the secular determinant of
-  the π skeleton; elementary figures are disjoint unions of edges and cycles, and the constant
-  term separates perfect matchings from figures containing cycles.
-- **Validity regime**: Finite vertex type, unit edge weights and an undirected simple skeleton;
-  bipartite and forest hypotheses are added only in the specialization theorems.
-- **Failure modes**: Bond-order weights and heteroatom parameters take the polynomial outside this
-  unweighted model, and on an odd cycle the constant term does not split into perfect matchings.
-- **Regime-independent results**: `sachs_coeff` holds for every finite graph, and
-  `coulson_integral_sachsPolynomial` computes the graph energy from the logarithmic derivative on
-  the imaginary axis.
+- **Premise structure**: A finite simple graph has decidable adjacency and vertex equality.
+  `CoulsonFormula.ModelAssumptions` supplies a uniform site energy, negative hopping,
+  the affine orbital levels and a spectrum symmetric about zero.
+- **Physical idealizations**: Each site contributes one orbital. Bonding levels hold two
+  electrons and zero modes hold one at half filling.
+- **Validity regime**: The coefficient identities use unit bond weights. Bipartite graphs
+  have the spectral symmetry needed for the half-filling formula.
+- **Failure modes**: Nonuniform site energies or bond weights can invalidate the orbital
+  model. An odd cycle need not have a symmetric adjacency spectrum.
+- **Regime-independent results**: The Sachs coefficient formula and graph energy definition
+  apply to every finite simple graph.
 -/
 
 @[expose] public section
+
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
 
 namespace Chemlib.Structure.SachsTheorem
 
@@ -292,125 +295,17 @@ theorem benzene_perfect_matchings : Nat.card {M :
   rw [perfect_matching_count]
   decide
 
-/-! ## Total `π`-electron energy and the Coulson integral
+/-! ## Half-filled π-electron energy
 
-The dimensionless graph energy is the sum of the absolute adjacency eigenvalues. In the
-half-filled alternant Hückel model it gives the magnitude of the π-electron energy relative
-to the on-site term, in units of the resonance integral. Coulson's integral recovers this
-quantity because each eigenvalue contributes a real integral of value `π |λ|`. -/
-
-open MeasureTheory
+In the half-filled alternant Hückel model the sum of absolute adjacency eigenvalues
+gives the magnitude of the π-electron energy relative to the on-site term, in units
+of the hopping magnitude. -/
 
 /-- The adjacency eigenvalues of the molecular graph in reduced Hückel units. -/
 def eigenvalue : V → ℝ := (adjacency_hermitian G).eigenvalues
 
 /-- Reduced graph energy in the Hückel convention, `E(G) = ∑ᵢ |λᵢ|`. -/
 def piEnergy : ℝ := ∑ i, |eigenvalue G i|
-
-/-- Each Coulson summand integrates to `π |λ|`: `∫_{-∞}^{∞} λ² / (y² + λ²) dy = π |λ|`. For `λ = 0`
-the integrand vanishes; for `λ ≠ 0` the substitution `y ↦ y/λ` turns it into the standard Cauchy
-integrand `(1 + (y/λ)²)⁻¹` with integral `π`. -/
-theorem integral_sq_div_sq_add_sq (a : ℝ) :
-    ∫ y : ℝ, a ^ 2 / (y ^ 2 + a ^ 2) = Real.pi * |a| := by
-  rcases eq_or_ne a 0 with rfl | ha
-  · simp
-  · have hfun : (fun y : ℝ => a ^ 2 / (y ^ 2 + a ^ 2))
-        = fun y : ℝ => (1 + (a⁻¹ * y) ^ 2)⁻¹ := by
-      funext y
-      have hy : (0 : ℝ) < y ^ 2 + a ^ 2 := by positivity
-      have hden : (0 : ℝ) < 1 + (a⁻¹ * y) ^ 2 := by positivity
-      rw [inv_eq_one_div, div_eq_div_iff hy.ne' hden.ne']
-      field_simp
-      ring
-    rw [hfun, Measure.integral_comp_mul_left (fun u => (1 + u ^ 2)⁻¹) a⁻¹,
-      integral_univ_inv_one_add_sq, inv_inv, smul_eq_mul, mul_comm]
-
-/-- Each Coulson summand `y ↦ λ² / (y² + λ²)` is integrable over `ℝ`. -/
-theorem integrable_sq_div_sq_add_sq (a : ℝ) :
-    Integrable (fun y : ℝ => a ^ 2 / (y ^ 2 + a ^ 2)) := by
-  rcases eq_or_ne a 0 with rfl | ha
-  · simp
-  · have hfun : (fun y : ℝ => a ^ 2 / (y ^ 2 + a ^ 2))
-        = fun y : ℝ => (1 + (a⁻¹ * y) ^ 2)⁻¹ := by
-      funext y
-      have hy : (0 : ℝ) < y ^ 2 + a ^ 2 := by positivity
-      have hden : (0 : ℝ) < 1 + (a⁻¹ * y) ^ 2 := by positivity
-      rw [inv_eq_one_div, div_eq_div_iff hy.ne' hden.ne']
-      field_simp
-      ring
-    rw [hfun]
-    exact integrable_inv_one_add_sq.comp_mul_left' (inv_ne_zero ha)
-
-/-- **Coulson integral formula.** The total `π`-electron energy is recovered from the spectrum by
-`E_π(G) = (1/π) ∫_{-∞}^{∞} ∑ⱼ λⱼ² / (y² + λⱼ²) dy`. -/
-theorem coulson_integral_identity :
-    piEnergy G = (1 / Real.pi) *
-      ∫ y : ℝ, ∑ i, (eigenvalue G i) ^ 2 / (y ^ 2 + (eigenvalue G i) ^ 2) := by
-  rw [integral_finsetSum Finset.univ (fun i _ => integrable_sq_div_sq_add_sq (eigenvalue G i))]
-  simp_rw [integral_sq_div_sq_add_sq]
-  rw [← Finset.mul_sum, piEnergy, one_div, ← mul_assoc, inv_mul_cancel₀ Real.pi_ne_zero, one_mul]
-
-/-- Real-part / logarithmic-derivative form of a single Coulson summand. Writing
-`χ'/χ = ∑ⱼ 1/(z−λⱼ)`
-for the characteristic polynomial, the term `1 − (iy)/(iy − λ)` has real part `λ²/(y² + λ²)`, so
-the Coulson integrand `∑ⱼ λⱼ²/(y² + λⱼ²)` equals `Re(n − iy·χ'(iy)/χ(iy))`. -/
-theorem coulson_summand_re {a y : ℝ} (hy : y ≠ 0) :
-    (1 - Complex.I * (y : ℂ) / (Complex.I * y - a)).re = a ^ 2 / (y ^ 2 + a ^ 2) := by
-  have hsq : Complex.normSq (Complex.I * (y : ℂ) - a) = y ^ 2 + a ^ 2 := by
-    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re,
-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
-    ring
-  have hne : (0 : ℝ) < y ^ 2 + a ^ 2 := by positivity
-  rw [Complex.sub_re, Complex.one_re, Complex.div_re, hsq]
-  simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im, Complex.I_re,
-    Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
-  field_simp [hne.ne']
-  ring
-
-/-- **Resolvent (logarithmic-derivative) form of the Coulson integrand.** For `y ≠ 0` the Coulson
-integrand equals the real part of `n − ∑ⱼ iy/(iy − λⱼ) = n − iy · χ_G'(iy)/χ_G(iy)`. -/
-theorem coulson_logDeriv_re {y : ℝ} (hy : y ≠ 0) :
-    ((Fintype.card V : ℂ) -
-        ∑ i, Complex.I * (y : ℂ) / (Complex.I * y - (eigenvalue G i))).re
-      = ∑ i, (eigenvalue G i) ^ 2 / (y ^ 2 + (eigenvalue G i) ^ 2) := by
-  rw [Complex.sub_re, Complex.natCast_re, Complex.re_sum,
-    show (Fintype.card V : ℝ) = ∑ _ : V, (1 : ℝ) by simp, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h := coulson_summand_re (a := eigenvalue G i) hy
-  rw [Complex.sub_re, Complex.one_re] at h
-  simpa using h
-
-/-- Coulson's characteristic-polynomial integral with coefficients evaluated by Sachs's sum. -/
-theorem coulson_integral_sachsPolynomial :
-    let P := (sachsPolynomial G).map Complex.ofRealHom
-    piEnergy G = (1 / Real.pi) * ∫ y : ℝ,
-      ((Fintype.card V : ℂ) - (Complex.I * y) *
-        (P.derivative.eval (Complex.I * y) / P.eval (Complex.I * y))).re := by
-  rw [sachsPolynomial_eq_charPoly G]
-  dsimp only
-  rw [coulson_integral_identity]
-  congr 1
-  apply integral_congr_ae
-  filter_upwards [volume.ae_ne (0 : ℝ)] with y hy
-  rw [← coulson_logDeriv_re G hy]
-  let z := Complex.I * (y : ℂ)
-  let P := (charPoly G).map Complex.ofRealHom
-  have hs : (charPoly G).Splits := (adjacency_hermitian G).splits_charpoly
-  have hroots : P.roots = univ.val.map (fun i => (eigenvalue G i : ℂ)) := by
-    rw [hs.roots_map]
-    simp [charPoly, (adjacency_hermitian G).roots_charpoly_eq_eigenvalues,
-      Multiset.map_map, eigenvalue]
-  have hn : P.eval z ≠ 0 := by
-    intro hz
-    have hm := (Polynomial.mem_roots (show P ≠ 0 from ((charPoly_monic G).map _).ne_zero)).mpr hz
-    rw [hroots, Multiset.mem_map] at hm
-    obtain ⟨i, _, hi⟩ := hm
-    exact hy (by simpa [z] using (congrArg Complex.im hi).symm)
-  change ((Fintype.card V : ℂ) - ∑ i, z / (z - eigenvalue G i)).re =
-    ((Fintype.card V : ℂ) - z * (P.derivative.eval z / P.eval z)).re
-  rw [(hs.map Complex.ofRealHom).eval_derivative_div_eval_of_ne_zero hn, hroots]
-  apply congrArg (fun w : ℂ => ((Fintype.card V : ℂ) - w).re)
-  simp [Multiset.map_map, Finset.mul_sum, div_eq_mul_inv]
 
 end
 
@@ -450,18 +345,88 @@ end
 
 end Chemlib.Structure.SachsTheorem
 
-namespace Chemlib.Structure.SachsTheorem
+namespace Chemlib.Structure.CoulsonFormula
 
-open MolecularStructureSystem
+open Finset Matrix SimpleGraph
+open Chemlib.Structure.AdjacencySpectrum Chemlib.Structure.SachsTheorem
 
-variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+noncomputable section
 
-variable [Fintype V] [DecidableEq V] [DecidableRel (graph m).Adj]
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- The second subleading Sachs coefficient counts bonds with negative sign. -/
-theorem structure_bond_coeff (hn : 2 ≤ Fintype.card V) :
-    (sachsPolynomial (graph m)).coeff (Fintype.card V - 2) =
-      -((graph m).edgeFinset.card : ℝ) := by
-  rw [structure_sachs, coeff_sub_two_eq_neg_card_edges _ hn]
+/-- A half-filled configuration with one electron in each zero mode. -/
+def occupation (x : ℝ) : ℕ := if 0 < x then 2 else if x = 0 then 1 else 0
 
-end Chemlib.Structure.SachsTheorem
+theorem occupation_at_half_filling
+    (hs : (charPoly G).roots.map Neg.neg = (charPoly G).roots) :
+    (∑ j, occupation (eigenvalue G j)) = Fintype.card V := by
+  have he := congrArg (fun s : Multiset ℝ => (s.map occupation).sum) hs
+  simp only [charPoly, (adjacency_hermitian G).roots_charpoly_eq_eigenvalues,
+    Multiset.map_map, Function.comp_def] at he
+  change ∑ j, occupation (-eigenvalue G j) = ∑ j, occupation (eigenvalue G j) at he
+  have hpair (x : ℝ) : occupation x + occupation (-x) = 2 := by
+    rcases lt_trichotomy x 0 with h | h | h
+    · simp [occupation, h, h.ne, h.not_gt]
+    · simp [occupation, h]
+    · simp [occupation, h, h.ne', h.not_gt]
+  have hp := congrArg (fun f : V → ℕ => ∑ i, f i) (funext fun i => hpair (eigenvalue G i))
+  simp only [sum_add_distrib, he, sum_const, card_univ, smul_eq_mul] at hp
+  omega
+
+theorem half_filling_of_symmetric
+    (hs : (charPoly G).roots.map Neg.neg = (charPoly G).roots) :
+    piEnergy G = 2 * ∑ j ∈ univ.filter (fun i => 0 < eigenvalue G i), eigenvalue G j := by
+  let p (x : ℝ) := if 0 < x then x else 0
+  have he := congrArg (fun s : Multiset ℝ => (s.map p).sum) hs
+  simp only [charPoly, (adjacency_hermitian G).roots_charpoly_eq_eigenvalues,
+    Multiset.map_map, Function.comp_def] at he
+  change ∑ j, p (-eigenvalue G j) = ∑ j, p (eigenvalue G j) at he
+  rw [piEnergy, Finset.sum_filter]
+  calc
+    _ = ∑ j, (p (eigenvalue G j) + p (-eigenvalue G j)) := by
+      apply sum_congr rfl
+      intro j _
+      rcases lt_trichotomy (eigenvalue G j) 0 with hj | hj | hj
+      · simp [p, abs_of_neg hj, hj.not_gt, hj]
+      · simp [p, hj]
+      · simp [p, abs_of_pos hj, hj, hj.not_gt]
+    _ = _ := by rw [sum_add_distrib, he, two_mul]
+
+/-- Uniform Hückel site energy and negative hopping determine every orbital level.
+Spectral symmetry provides the neutral half-filled occupation. -/
+structure ModelAssumptions where
+  /-- Common energy of an isolated site. -/
+  siteEnergy : ℝ
+  /-- Resonance integral between adjacent sites. -/
+  hopping : ℝ
+  /-- Positive adjacency eigenvalues lower the orbital energy. -/
+  hopping_neg : hopping < 0
+  /-- Orbital energies indexed by the adjacency spectrum. -/
+  level : V → ℝ
+  /-- Affine relation between orbital energies and adjacency eigenvalues. -/
+  level_eq : ∀ j, level j = siteEnergy + hopping * eigenvalue G j
+  /-- Spectral symmetry about zero, counting multiplicities. -/
+  symmetricSpectrum : (charPoly G).roots.map Neg.neg = (charPoly G).roots
+
+theorem half_filling_of_bipartite (hb : G.IsBipartite) :
+    piEnergy G = 2 * ∑ j ∈ univ.filter (fun i => 0 < eigenvalue G i), eigenvalue G j :=
+  half_filling_of_symmetric G (roots_symmetric_of_bipartite G hb)
+
+open Polynomial in
+theorem ethylene_roots : (charPoly (pathGraph 2)).roots = ({1, -1} : Multiset ℝ) := by
+  rw [← roots_multiset_prod_X_sub_C ({1, -1} : Multiset ℝ)]
+  congr 1
+  rw [charPoly, Matrix.charpoly, Matrix.det_fin_two]
+  norm_num [charmatrix_apply, adjMatrix_apply, pathGraph_adj]
+  ring
+
+theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (pathGraph 2)) := by
+  refine ⟨⟨0, -1, by norm_num, fun j => -eigenvalue (pathGraph 2) j,
+    fun _ => by simp, ?_⟩⟩
+  rw [ethylene_roots]
+  simpa using Multiset.pair_comm (-1 : ℝ) 1
+
+
+end
+
+end Chemlib.Structure.CoulsonFormula

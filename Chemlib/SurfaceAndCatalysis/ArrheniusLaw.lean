@@ -5,8 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
 public import Chemlib.Kinetics.ArrheniusLaw
@@ -55,11 +53,13 @@ def surfaceRate (A Ea B Hads R p T : ℝ) : ℝ :=
 def apparentEnergy (r : ℝ → ℝ) (R T : ℝ) : ℝ :=
   R * T ^ 2 * deriv (fun t => Real.log (r t)) T
 
+/-- The logarithmic rate is affine in reciprocal temperature. -/
 theorem logRate_affine_inverseTemperature {A Ea R x : ℝ} (hA : 0 < A) :
     Real.log (arrhenius A Ea R (1 / x)) = Real.log A - (Ea / R) * x := by
   rw [Kinetics.ArrheniusLaw.log_arrhenius hA]
   simp [div_eq_mul_inv, mul_comm, mul_left_comm]
 
+/-- A positive barrier makes the logarithmic rate decrease with reciprocal temperature. -/
 theorem logRate_strictAnti_inverseTemperature {A Ea R : ℝ}
     (hA : 0 < A) (hEa : 0 < Ea) (hR : 0 < R) :
     StrictAntiOn (fun x => Real.log (arrhenius A Ea R (1 / x))) (Set.Ioi 0) := by
@@ -67,6 +67,7 @@ theorem logRate_strictAnti_inverseTemperature {A Ea R : ℝ}
   simp only [logRate_affine_inverseTemperature hA]
   exact sub_lt_sub_left (mul_lt_mul_of_pos_left hxy (div_pos hEa hR)) _
 
+/-- The logarithmic ratio of two rate measurements recovers the activation energy. -/
 theorem energy_from_two_measurements {A Ea R T₁ T₂ k₁ k₂ : ℝ}
     (hA : 0 < A) (hR : 0 < R) (h₁ : 0 < T₁) (h₁₂ : T₁ < T₂)
     (hk₁ : arrhenius A Ea R T₁ = k₁) (hk₂ : arrhenius A Ea R T₂ = k₂) :
@@ -74,6 +75,7 @@ theorem energy_from_two_measurements {A Ea R T₁ T₂ k₁ k₂ : ℝ}
   rw [← hk₁, ← hk₂]
   exact Kinetics.ArrheniusLaw.activationEnergy_recovered hA hR (h₁.trans h₁₂) h₁ h₁₂.ne'
 
+/-- Two rates at distinct positive temperatures determine a unique activation energy. -/
 theorem energy_unique_of_two_measurements {A Ea R T₁ T₂ k₁ k₂ : ℝ}
     (hA : 0 < A) (hR : 0 < R) (h₁ : 0 < T₁) (h₁₂ : T₁ < T₂)
     (hk₁ : arrhenius A Ea R T₁ = k₁) (hk₂ : arrhenius A Ea R T₂ = k₂) :
@@ -83,12 +85,14 @@ theorem energy_unique_of_two_measurements {A Ea R T₁ T₂ k₁ k₂ : ℝ}
   exact (energy_from_two_measurements ha hR h₁ h₁₂ he₁ he₂).trans
     (energy_from_two_measurements hA hR h₁ h₁₂ hk₁ hk₂).symm
 
+/-- An increase in the measured rate gives a positive recovered barrier. -/
 theorem recoveredEnergy_pos {R T₁ T₂ k₁ k₂ : ℝ}
     (hR : 0 < R) (h₁ : 0 < T₁) (h₁₂ : T₁ < T₂) (hk₁ : 0 < k₁) (hk₁₂ : k₁ < k₂) :
     0 < R * Real.log (k₂ / k₁) / (1 / T₁ - 1 / T₂) :=
   div_pos (mul_pos hR (Real.log_pos ((one_lt_div hk₁).2 hk₁₂)))
     (sub_pos.2 (one_div_lt_one_div_of_lt h₁ h₁₂))
 
+/-- The rate ratio for ten degrees of heating depends on the initial temperature. -/
 theorem tenDegreeRatio_eq {A Ea R T : ℝ} (hA : 0 < A) (hR : 0 < R) (hT : 0 < T) :
     arrhenius A Ea R (T + 10) / arrhenius A Ea R T =
       Real.exp ((10 * Ea / R) / (T * (T + 10))) := by
@@ -99,6 +103,7 @@ theorem tenDegreeRatio_eq {A Ea R T : ℝ} (hA : 0 < A) (hR : 0 < R) (hT : 0 < T
   field_simp
   ring
 
+/-- The effect of ten degrees of heating weakens as the initial temperature rises. -/
 theorem tenDegreeRatio_strictAntiOn {A Ea R : ℝ} (hA : 0 < A) (hEa : 0 < Ea) (hR : 0 < R) :
     StrictAntiOn (fun t => arrhenius A Ea R (t + 10) / arrhenius A Ea R t) (Set.Ioi 0) := by
   intro x (hx : 0 < x) y (hy : 0 < y) hxy
@@ -108,6 +113,7 @@ theorem tenDegreeRatio_strictAntiOn {A Ea R : ℝ} (hA : 0 < A) (hEa : 0 < Ea) (
   exact mul_lt_mul_of_pos_left (by linarith : x + 10 < y + 10) hx |>.trans
     (mul_lt_mul_of_pos_right hxy (by positivity))
 
+/-- The temperature derivative of log rate measures the elementary activation barrier. -/
 theorem logElementaryRate_hasDerivAt {A Ea R T : ℝ} (hA : 0 < A) (hR : 0 < R) (hT : 0 < T) :
     HasDerivAt (fun t => Real.log (arrhenius A Ea R t)) (Ea / (R * T ^ 2)) T := by
   simpa [mul_div_cancel_left₀, (arrhenius_pos hA).ne'] using
@@ -123,6 +129,7 @@ theorem coverage_hasDerivAt {K : ℝ → ℝ} {v p T : ℝ} (hK : 0 < K T) (hp :
   dsimp [coverage]
   field_simp
 
+/-- The temperature derivative of log coverage includes the vacant site fraction. -/
 theorem logCoverage_hasDerivAt {B Hads R p T : ℝ}
     (hB : 0 < B) (hR : 0 < R) (hp : 0 < p) (hT : 0 < T) :
     HasDerivAt (fun t => Real.log (coverage (adsorptionConstant B Hads R t) p))
@@ -145,6 +152,7 @@ theorem logProduct_hasDerivAt {f g : ℝ → ℝ} {u v T : ℝ} (hf : 0 < f T) (
   filter_upwards [hfc.eventually (lt_mem_nhds hf), hgc.eventually (lt_mem_nhds hg)] with t ht hs
   exact Real.log_mul ht.ne' hs.ne'
 
+/-- The log surface rate derivative combines the intrinsic and adsorption contributions. -/
 theorem logSurfaceRate_hasDerivAt {A Ea B Hads R p T : ℝ}
     (hA : 0 < A) (hB : 0 < B) (hR : 0 < R) (hp : 0 < p) (hT : 0 < T) :
     HasDerivAt (fun t => Real.log (surfaceRate A Ea B Hads R p t))
@@ -158,6 +166,7 @@ theorem logSurfaceRate_hasDerivAt {A Ea B Hads R p T : ℝ}
     (logElementaryRate_hasDerivAt hA hR hT) (logCoverage_hasDerivAt hB hR hp hT)).congr_deriv
   ring
 
+/-- The apparent barrier adds the vacancy-weighted adsorption enthalpy to the intrinsic one. -/
 theorem apparentEnergy_eq {A Ea B Hads R p T : ℝ}
     (hA : 0 < A) (hB : 0 < B) (hR : 0 < R) (hp : 0 < p) (hT : 0 < T) :
     apparentEnergy (surfaceRate A Ea B Hads R p) R T =
@@ -165,6 +174,7 @@ theorem apparentEnergy_eq {A Ea B Hads R p T : ℝ}
   rw [apparentEnergy, (logSurfaceRate_hasDerivAt hA hB hR hp hT).deriv]
   field_simp
 
+/-- At vanishing pressure the full adsorption enthalpy contributes to the apparent barrier. -/
 theorem apparentEnergy_lowCoverage {A Ea B Hads R T : ℝ}
     (hA : 0 < A) (hB : 0 < B) (hR : 0 < R) (hT : 0 < T) :
     Tendsto (fun p => apparentEnergy (surfaceRate A Ea B Hads R p) R T)
@@ -176,6 +186,7 @@ theorem apparentEnergy_lowCoverage {A Ea B Hads R T : ℝ}
   filter_upwards [self_mem_nhdsWithin] with p hp
   exact (apparentEnergy_eq hA hB hR hp hT).symm
 
+/-- At saturation the apparent barrier approaches the intrinsic activation energy. -/
 theorem apparentEnergy_saturation {A Ea B Hads R T : ℝ}
     (hA : 0 < A) (hB : 0 < B) (hR : 0 < R) (hT : 0 < T) :
     Tendsto (fun p => apparentEnergy (surfaceRate A Ea B Hads R p) R T) atTop (𝓝 Ea) := by
@@ -188,36 +199,18 @@ theorem apparentEnergy_saturation {A Ea B Hads R T : ℝ}
 
 open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
 
-/-- Intrinsic surface reaction before weighting by Langmuir coverage. -/
-structure SurfaceStep extends ArrheniusProcess where
-
-/-- A normalized example of this process. -/
-theorem SurfaceStep.nonempty : Nonempty SurfaceStep :=
-  arrhenius_process_nonempty.map SurfaceStep.mk
-
-instance : ActivatedRateLaw SurfaceStep where
-  prefactor m := m.A
-  barrier m := m.Ea
-  prefactor_pos m := m.A_pos
-  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
-  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
-
 /-- The observed rate weights the activated step by the occupied fraction. -/
-theorem SurfaceStep.surfaceRate_eq (m : SurfaceStep) (gas : GasConstant)
+theorem surfaceRate_eq (m : ArrheniusProcess) (gas : GasConstant)
     (t : PositiveTemperature) (B H p : ℝ) :
     surfaceRate m.A m.Ea B H gas.R p t.T =
       molarRate m gas t * coverage (adsorptionConstant B H gas.R t.T) p := by
   unfold surfaceRate
-  rw [← molarRate_eq_arrhenius m.toArrheniusProcess]
-  rfl
+  rw [← molarRate_eq_arrhenius m]
 
 /-- The intrinsic step accelerates on heating for positive activation energy. -/
-theorem SurfaceStep.strictMonoOn (m : SurfaceStep) (h : 0 < m.Ea) :
+theorem strictMonoOn (m : ArrheniusProcess) (h : 0 < m.Ea) :
     StrictMonoOn (ActivatedRateLaw.rate m) (Set.Ioi 0) :=
   rate_strictMonoOn_of_barrier_pos m h
-
-end
-noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

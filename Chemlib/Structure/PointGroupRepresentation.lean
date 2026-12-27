@@ -5,8 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.MaterialsAndSolidState.DimensionalMaterials
-public import Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
 public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Structure.PointGroupOperations
 public import Chemlib.ComputationalChemistry.Equivariance
@@ -26,6 +24,13 @@ stabilizers. Inversion belongs to the chosen group only when explicitly present.
 -/
 
 @[expose] public section
+
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
 
 noncomputable section
 
@@ -140,28 +145,5 @@ theorem transformedRadius_invariant (Q : O3) (x : EuclideanSpace ℝ (Fin 3))
   rw [transformedRadius_value, euclideanAction_norm]
 
 end
-
-end Chemlib.Structure.PointGroupRepresentation
-
-namespace Chemlib.Structure.PointGroupRepresentation
-
-open MolecularStructureSystem PointGroupOperations
-open Chemlib.Foundations.Units Chemlib.MaterialsAndSolidState.DimensionalMaterials
-open Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle
-
-/-- An orthogonal operation preserves the critical radius of an isotropic nucleus. -/
-theorem critical_radius_invariant (Q : O3) (x : EuclideanSpace ℝ (Fin 3))
-    (unit : Quantity (base .length)) (γ : Quantity (Energy - Area))
-    (g : Quantity (Energy - Volume)) (hγ : 0 < γ.value) (hg : 0 < g.value)
-    (hx : ‖x‖ * unit.value = (criticalRadius γ g).value) :
-    (transformedRadius Q x unit).value = 2 * γ.value / g.value := by
-  rw [transformedRadius_invariant, hx, criticalRadius_si γ g hγ hg]
-
-/-- Relabeling symmetry-related catalyst sites preserves the product of step rates. -/
-theorem rateProduct_symmetry {n : ℕ} {M Γ : Type*}
-    [MolecularStructureSystem M (Fin n) Γ] (m : M) (g : Γ) (f : Profile n) :
-    rateProduct (f ∘ perm m g) = rateProduct f := by
-  unfold rateProduct
-  exact Equiv.prod_comp (perm m g) f
 
 end Chemlib.Structure.PointGroupRepresentation

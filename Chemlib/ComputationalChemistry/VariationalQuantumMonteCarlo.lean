@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -499,7 +498,7 @@ theorem trialEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
     (q : Q) (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
     (H : Matrix ι ι ℝ) (ψ : State ι) (scale : Quantity Energy)
     (h : (trialEnergy H ψ scale).value = QuantumHamiltonianSystem.rayleigh q v) :
-    QuantumHamiltonianSystem.groundEnergy q ≤ (trialEnergy H ψ scale).value := by
+    QuantumHamiltonianSystem.energyLowerBound q ≤ (trialEnergy H ψ scale).value := by
   rw [h]
   exact QuantumHamiltonianSystem.rayleigh_lower_bound q v hv
 

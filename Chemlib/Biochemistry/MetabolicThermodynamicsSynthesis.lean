@@ -18,7 +18,6 @@ public import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Kinetics.ReactionNetworkClass
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Meta.ChemTacticsCore
 
 /-!
 # Metabolic flux, energetic constraints and enzyme regulation
@@ -36,7 +35,7 @@ open scoped Matrix
 /-- Complex-balanced mass action lies in both the bounded FBA region and the flux cone. -/
 theorem balanced_flux {N S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem N S]
     (n : N) {c : S → ℝ} (hc : IsComplexBalanced n c)
-    (u : Fin (reactionCount n) → ℝ) (hu : ∀ r, massActionFlux n c r ≤ u r) :
+    (u : ReactionLabel n → ℝ) (hu : ∀ r, massActionFlux n c r ≤ u r) :
     let A := Matrix.of fun i r => (toNetwork n).rxnVec r i
     massActionFlux n c ∈ FBA.fluxPolytope A 0 u ∩ (FluxCone.fluxCone A : Set _) :=
   ⟨FBA.feasible_of_complexBalanced n hc u hu,

@@ -303,7 +303,7 @@ variable {M S : Type*} [Fintype S] [DecidableEq S] [ReactionNetworkSystem M S] (
 /-- A balanced mass-action system gives a nonnegative steady Petri flux. -/
 theorem system_steadyFlux {x : S → ℝ} (h : ReactionNetworkSystem.IsComplexBalanced m x) :
     massActionFlux m x ∈ (toNetwork m).steadyFluxCone := by
-  refine ⟨fun r => (massActionFlux_pos m h.1 r).le, ?_⟩
+  refine ⟨fun r : ReactionLabel m => (massActionFlux_pos m h.1 r).le, ?_⟩
   exact (netFlux_eq_sum m x).symm.trans (steady_of_complexBalanced m h)
 
 /-- Reaction extent recovered from a volumetric rate over a fixed interval. -/

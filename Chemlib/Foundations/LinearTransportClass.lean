@@ -25,6 +25,13 @@ field, make no contribution to the diagonal pairing.
 
 @[expose] public section
 
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
+
 noncomputable section
 
 namespace Chemlib.Foundations
@@ -91,33 +98,32 @@ theorem parallel_conductance (n : N) (x : ℝ) :
 end LinearTransportLaw
 
 /-- A coupled response pairing a test force with the flux driven by another force. -/
-class LinearFluxLaw (M E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
+structure LinearFluxLaw (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
   /-- Continuous bilinear pairing in test-force, driving-force order. -/
-  response : M → E →L[ℝ] E →L[ℝ] ℝ
+  response : E →L[ℝ] E →L[ℝ] ℝ
 
 namespace LinearFluxLaw
 
-variable {M E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [LinearFluxLaw M E]
-    (m : M)
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (law : LinearFluxLaw E)
 
 /-- Power evaluated at the driving force. -/
-def dissipation (x : E) : ℝ := response m x x
+def dissipation (x : E) : ℝ := law.response x x
 
 /-- A positive semidefinite response has nonnegative dissipation. -/
-theorem dissipation_nonneg_of_posSemidef (h : ∀ y : E, 0 ≤ response m y y) (x : E) :
-    0 ≤ dissipation m x := h x
+theorem dissipation_nonneg_of_posSemidef (h : ∀ y : E, 0 ≤ law.response y y) (x : E) :
+    0 ≤ law.dissipation x := h x
 
 /-- Reciprocity follows from symmetry under interchange of the two forces. -/
-theorem reciprocity_of_symm (h : (response m (E := E)).flip = response m) (x y : E) :
-    response m x y = response m y x :=
+theorem reciprocity_of_symm (h : law.response.flip = law.response) (x y : E) :
+    law.response x y = law.response y x :=
   congrArg (fun f : E →L[ℝ] E →L[ℝ] ℝ => f y x) h
 
 /-- The symmetric part of the continuous response. -/
 def symmPart : E →L[ℝ] E →L[ℝ] ℝ :=
-  (2 : ℝ)⁻¹ • (response m + (response m (E := E)).flip)
+  (2 : ℝ)⁻¹ • (law.response + law.response.flip)
 
 /-- Antisymmetric terms drop out of the quadratic pairing. -/
-theorem dissipation_eq_symm_part (x : E) : dissipation m x = symmPart m x x := by
+theorem dissipation_eq_symm_part (x : E) : law.dissipation x = law.symmPart x x := by
   simp only [dissipation, symmPart, smul_apply,
     add_apply, ContinuousLinearMap.flip_apply, smul_eq_mul]
   ring

@@ -41,6 +41,13 @@ This module introduces no physical axioms, typeclasses, or `@[simp]` lemmas.
   constitutive law. In a fluid state, `R * T / V` is positive by arithmetic alone.
 -/
 @[expose] public section
+
+assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
+assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
+assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
+assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
 namespace Chemlib.Foundations.Premises
 
 /-- Absolute temperature in kelvins. -/
@@ -76,21 +83,27 @@ structure PlanckConstant where
 /-- Absolute temperature together with the molar gas constant. -/
 structure ThermalState extends PositiveTemperature, GasConstant
 
+/-- Unit values satisfy the premises of `PositiveTemperature`. -/
 theorem positiveTemperature_nonempty : Nonempty PositiveTemperature :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `GasConstant`. -/
 theorem gasConstant_nonempty : Nonempty GasConstant :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `BoltzmannConstant`. -/
 theorem boltzmannConstant_nonempty : Nonempty BoltzmannConstant :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `FaradayConstant`. -/
 theorem faradayConstant_nonempty : Nonempty FaradayConstant :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `PlanckConstant`. -/
 theorem planckConstant_nonempty : Nonempty PlanckConstant :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `ThermalState`. -/
 theorem thermalState_nonempty : Nonempty ThermalState :=
   ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one }⟩
 
@@ -130,27 +143,35 @@ structure FluidState extends ThermalState, PositiveVolume
 /-- A thermal state with positive concentration. -/
 structure SolutionState extends ThermalState, PositiveConcentration
 
+/-- Unit values satisfy the premises of `PositiveVolume`. -/
 theorem positiveVolume_nonempty : Nonempty PositiveVolume :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `PositivePressure`. -/
 theorem positivePressure_nonempty : Nonempty PositivePressure :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `PositiveAmount`. -/
 theorem positiveAmount_nonempty : Nonempty PositiveAmount :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `PositiveConcentration`. -/
 theorem positiveConcentration_nonempty : Nonempty PositiveConcentration :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `PositiveActivity`. -/
 theorem positiveActivity_nonempty : Nonempty PositiveActivity :=
   ⟨⟨1, zero_lt_one⟩⟩
 
+/-- Unit values satisfy the premises of `FluidState`. -/
 theorem fluidState_nonempty : Nonempty FluidState :=
   ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one, V := 1, V_pos := zero_lt_one }⟩
 
+/-- Unit values satisfy the premises of `SolutionState`. -/
 theorem solutionState_nonempty : Nonempty SolutionState :=
   ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one, c := 1, c_pos := zero_lt_one }⟩
 
+/-- A positive thermal scale and volume give positive ideal pressure. -/
 theorem FluidState.idealPressure_pos (s : FluidState) : 0 < s.R * s.T / s.V :=
   div_pos (mul_pos s.R_pos s.T_pos) s.V_pos
 

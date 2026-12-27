@@ -10,13 +10,6 @@ public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Hom
 public import Mathlib.LinearAlgebra.Prod
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Inversion selection rules and Morse vibrational levels
@@ -48,7 +41,9 @@ namespace Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
 structure CentralInvolution (G : Type*) [Group G] where
   /-- Group element representing inversion. -/
   inv : G
+  /-- Inversion applied twice gives the identity. -/
   sq : inv * inv = 1
+  /-- Inversion commutes with every symmetry operation. -/
   central : ∀ g, inv * g = g * inv
 
 section Parity
@@ -84,8 +79,10 @@ def IsEvenOp (T : Module.End K V) : Prop := ∀ v, ρ I.inv (T v) = T (ρ I.inv 
 /-- The operator anticommutes with inversion. -/
 def IsOddOp (T : Module.End K V) : Prop := ∀ v, ρ I.inv (T v) = -T (ρ I.inv v)
 
+/-- The even projection averages a state with its inversion. -/
 theorem projG_apply (v : V) : projG I ρ v = (1 / 2 : K) • (v + ρ I.inv v) := rfl
 
+/-- The odd projection takes half the difference from the inverted state. -/
 theorem projU_apply (v : V) : projU I ρ v = (1 / 2 : K) • (v - ρ I.inv v) := rfl
 
 private theorem invert_twice (v : V) : ρ I.inv (ρ I.inv v) = v := by
@@ -106,6 +103,7 @@ variable [NeZero (2 : K)]
 private theorem half_double (v : V) : (1 / 2 : K) • (v + v) = v := by
   rw [← two_smul K v, smul_smul, one_div, inv_mul_cancel₀ (NeZero.ne _), one_smul]
 
+/-- The two parity projections resolve the identity. -/
 theorem projG_add_projU : projG I ρ + projU I ρ = 1 := by
   apply LinearMap.ext
   intro v
@@ -123,6 +121,7 @@ private theorem components_of_sum {g u : V} (hg : IsEvenState I ρ g) (hu : IsOd
   · convert half_double (K := K) u using 2
     abel
 
+/-- Every state splits uniquely into even and odd components. -/
 theorem decomp_gerade_ungerade (v : V) :
     ∃! p : V × V, IsEvenState I ρ p.1 ∧ IsOddState I ρ p.2 ∧ v = p.1 + p.2 := by
   refine ⟨(projG I ρ v, projU I ρ v), ⟨projG_even I ρ v, projU_odd I ρ v, ?_⟩, ?_⟩
@@ -131,6 +130,7 @@ theorem decomp_gerade_ungerade (v : V) :
     obtain ⟨h₁, h₂⟩ := components_of_sum I ρ hg hu
     exact Prod.ext h₁.symm h₂.symm
 
+/-- A state is even exactly when its odd component vanishes. -/
 theorem isEvenState_iff_snd_eq_zero {v g u : V} (hg : IsEvenState I ρ g)
     (hu : IsOddState I ρ u) (hs : v = g + u) : IsEvenState I ρ v ↔ u = 0 := by
   constructor
@@ -141,6 +141,7 @@ theorem isEvenState_iff_snd_eq_zero {v g u : V} (hg : IsEvenState I ρ g)
   · rintro rfl
     simpa [hs] using hg
 
+/-- A state is odd exactly when its even component vanishes. -/
 theorem isOddState_iff_fst_eq_zero {v g u : V} (hg : IsEvenState I ρ g)
     (hu : IsOddState I ρ u) (hs : v = g + u) : IsOddState I ρ v ↔ g = 0 := by
   constructor
@@ -151,11 +152,13 @@ theorem isOddState_iff_fst_eq_zero {v g u : V} (hg : IsEvenState I ρ g)
   · rintro rfl
     simpa [hs] using hu
 
+/-- A nonzero state cannot have both parities. -/
 theorem not_even_and_odd {v : V} (hv : v ≠ 0) : ¬ (IsEvenState I ρ v ∧ IsOddState I ρ v) := by
   rintro ⟨he, ho⟩
   exact hv ((isOddState_iff_fst_eq_zero I ρ he (show IsOddState I ρ 0 by simp [IsOddState])
     (add_zero v).symm).mp ho)
 
+/-- Projecting twice onto even states equals projecting once. -/
 theorem projG_idempotent : projG I ρ * projG I ρ = projG I ρ := by
   apply LinearMap.ext
   intro v
@@ -163,6 +166,7 @@ theorem projG_idempotent : projG I ρ * projG I ρ = projG I ρ := by
   rw [projG_apply I ρ (projG I ρ v), show ρ I.inv (projG I ρ v) = _ from projG_even I ρ v,
     half_double]
 
+/-- Projecting twice onto odd states equals projecting once. -/
 theorem projU_idempotent : projU I ρ * projU I ρ = projU I ρ := by
   apply LinearMap.ext
   intro v
@@ -180,12 +184,14 @@ private theorem zero_of_neg_eq {a : K} (ha : -a = a) : a = 0 := by
       _ = 0 := neg_add_cancel a
   exact (mul_eq_zero.mp h).resolve_left (NeZero.ne _)
 
+/-- An invariant bilinear form vanishes on an even state paired with an odd state. -/
 theorem invariantBilin_even_odd_eq_zero (hB : IsInvariantBilin ρ B)
     (hu : IsEvenState I ρ u) (hv : IsOddState I ρ v) : B u v = 0 := by
   apply zero_of_neg_eq
   simpa only [show ρ I.inv u = u from hu, show ρ I.inv v = -v from hv, map_neg]
     using hB I.inv u v
 
+/-- An invariant bilinear form vanishes on an odd state paired with an even state. -/
 theorem invariantBilin_odd_even_eq_zero (hB : IsInvariantBilin ρ B)
     (hu : IsOddState I ρ u) (hv : IsEvenState I ρ v) : B u v = 0 := by
   apply zero_of_neg_eq
@@ -193,16 +199,19 @@ theorem invariantBilin_odd_even_eq_zero (hB : IsInvariantBilin ρ B)
     LinearMap.neg_apply] using hB I.inv u v
 
 omit [NeZero (2 : K)] in
+/-- An even operator preserves the even subspace. -/
 theorem evenOp_maps_even (hT : IsEvenOp I ρ T) (hv : IsEvenState I ρ v) :
     IsEvenState I ρ (T v) := (hT v).trans (congrArg T hv)
 
 omit [NeZero (2 : K)] in
+/-- An even operator preserves the odd subspace. -/
 theorem evenOp_maps_odd (hT : IsEvenOp I ρ T) (hv : IsOddState I ρ v) :
     IsOddState I ρ (T v) := by
   unfold IsOddState at *
   rw [hT, hv, map_neg]
 
 omit [NeZero (2 : K)] in
+/-- An odd operator interchanges the parity subspaces. -/
 theorem oddOp_flips_parity (hT : IsOddOp I ρ T) (v : V) :
     (IsEvenState I ρ v → IsOddState I ρ (T v)) ∧
     (IsOddState I ρ v → IsEvenState I ρ (T v)) := by
@@ -210,6 +219,7 @@ theorem oddOp_flips_parity (hT : IsOddOp I ρ T) (v : V) :
   rw [hT]
   constructor <;> intro h <;> simp [h]
 
+/-- Nonzero coupling through an even operator requires equal parities. -/
 theorem evenOp_couples_same_parity (hB : IsInvariantBilin ρ B) (hT : IsEvenOp I ρ T)
     (hu : IsEvenState I ρ u ∨ IsOddState I ρ u) (hv : IsEvenState I ρ v ∨ IsOddState I ρ v)
     (h : B u (T v) ≠ 0) : IsEvenState I ρ u ↔ IsEvenState I ρ v := by
@@ -219,6 +229,7 @@ theorem evenOp_couples_same_parity (hB : IsInvariantBilin ρ B) (hT : IsEvenOp I
   · exact fun he => hu.resolve_right fun ho =>
       h (invariantBilin_odd_even_eq_zero I ρ hB ho (evenOp_maps_even I ρ hT he))
 
+/-- Nonzero coupling through an odd operator requires opposite parities. -/
 theorem oddOp_couples_opposite_parity (hB : IsInvariantBilin ρ B) (hT : IsOddOp I ρ T)
     (hu : IsEvenState I ρ u ∨ IsOddState I ρ u) (hv : IsEvenState I ρ v ∨ IsOddState I ρ v)
     (h : B u (T v) ≠ 0) : IsEvenState I ρ u ↔ IsOddState I ρ v := by
@@ -229,6 +240,7 @@ theorem oddOp_couples_opposite_parity (hB : IsInvariantBilin ρ B) (hT : IsOddOp
   · exact fun ho => hu.resolve_right fun ho' =>
       h (invariantBilin_odd_even_eq_zero I ρ hB ho' (flipOdd ho))
 
+/-- For states of definite parity, infrared and Raman activity are mutually exclusive. -/
 theorem mutualExclusion {ir raman : Module.End K V} (hB : IsInvariantBilin ρ B)
     (hir : IsOddOp I ρ ir) (hr : IsEvenOp I ρ raman)
     (hu : IsEvenState I ρ u ∨ IsOddState I ρ u) (hv : IsEvenState I ρ v ∨ IsOddState I ρ v) :
@@ -322,10 +334,12 @@ def IsBoundLevel (xe : ℝ) (v : ℕ) : Prop := (v : ℝ) + 1/2 < 1 / (2 * xe)
 /-- Largest bound Morse index when a bound level exists. -/
 def morseVMax (xe : ℝ) : ℕ := ⌈1 / (2 * xe) - 1/2⌉₊ - 1
 
+/-- The adjacent Morse spacing is affine in the upper vibrational index. -/
 theorem morseSpacing_eq (ωe xe v : ℝ) : morseSpacing ωe xe v = ωe * (1 - 2 * xe * (v + 1)) := by
   unfold morseSpacing morseEnergy
   ring
 
+/-- Positive anharmonicity makes the Morse spacing decrease with level index. -/
 theorem morseSpacing_strictAnti {ωe xe : ℝ} (hω : 0 < ωe) (hx : 0 < xe) :
     StrictAntiOn (morseSpacing ωe xe) (Set.Ici 0) := by
   intro v _ w _ hvw
@@ -333,10 +347,12 @@ theorem morseSpacing_strictAnti {ωe xe : ℝ} (hω : 0 < ωe) (hx : 0 < xe) :
   apply mul_lt_mul_of_pos_left _ hω
   exact sub_lt_sub_left (mul_lt_mul_of_pos_left (by linarith) (by positivity)) _
 
+/-- Positive Morse spacing requires the upper index to lie below the spacing cutoff. -/
 theorem morseSpacing_pos_iff {ωe xe v : ℝ} (hω : 0 < ωe) (hx : 0 < xe) :
     0 < morseSpacing ωe xe v ↔ v + 1 < 1 / (2 * xe) := by
   rw [morseSpacing_eq, mul_pos_iff_of_pos_left hω, sub_pos, lt_div_iff₀ (by positivity), mul_comm]
 
+/-- The ground level is bound exactly when the positive anharmonicity is below one. -/
 theorem isBoundLevel_zero_iff {xe : ℝ} (hx : 0 < xe) : IsBoundLevel xe 0 ↔ xe < 1 := by
   unfold IsBoundLevel
   rw [lt_div_iff₀ (by positivity)]
@@ -347,11 +363,13 @@ private theorem vertex_eq {xe : ℝ} (hx : 0 < xe) :
     1 / (2 * xe) - 1/2 = (1 - xe) / (2 * xe) := by
   field_simp
 
+/-- Bound levels lie strictly to the left of the Morse energy vertex. -/
 theorem isBoundLevel_iff_vertex {xe : ℝ} (hx : 0 < xe) (v : ℕ) :
     IsBoundLevel xe v ↔ (v : ℝ) < (1 - xe) / (2 * xe) := by
   rw [← vertex_eq hx, lt_sub_iff_add_lt]
   rfl
 
+/-- The maximal bound index is followed by an unbound level. -/
 theorem morseVMax_lt {xe : ℝ} (hx : 0 < xe) (hx₁ : xe < 1) :
     (morseVMax xe : ℝ) < (1 - xe) / (2 * xe) ∧ IsBoundLevel xe (morseVMax xe) ∧
     ¬ IsBoundLevel xe (morseVMax xe + 1) := by
@@ -366,6 +384,7 @@ theorem morseVMax_lt {xe : ℝ} (hx : 0 < xe) (hx₁ : xe < 1) :
   rw [isBoundLevel_iff_vertex hx, hnext]
   exact not_lt_of_ge (Nat.le_ceil vertex)
 
+/-- Summing consecutive spacings gives the energy difference from the ground state. -/
 theorem birgeSponer_telescope (ωe xe : ℝ) (n : ℕ) :
     ∑ k ∈ Finset.range n, morseSpacing ωe xe k = morseEnergy ωe xe n - morseEnergy ωe xe 0 := by
   simpa [morseSpacing] using Finset.sum_range_sub (fun k : ℕ => morseEnergy ωe xe k) n
@@ -377,11 +396,13 @@ private theorem dissoc_remainder (ωe : ℝ) {xe : ℝ} (hx : 0 < xe) (v : ℝ) 
   field_simp
   ring
 
+/-- The dissociation bound dominates every Morse excitation energy. -/
 theorem morseEnergy_sub_le_dissoc {ωe xe : ℝ} (hω : 0 < ωe) (hx : 0 < xe) (v : ℝ) :
     morseEnergy ωe xe v - morseEnergy ωe xe 0 ≤ morseDissocBound ωe xe := by
   rw [← sub_nonneg, dissoc_remainder ωe hx]
   positivity
 
+/-- Only the vertex of the continuous Morse parabola attains the dissociation bound. -/
 theorem morseEnergy_sub_eq_iff {ωe xe : ℝ} (hω : 0 < ωe) (hx : 0 < xe) (v : ℝ) :
     morseEnergy ωe xe v - morseEnergy ωe xe 0 = morseDissocBound ωe xe ↔
       v = (1 - xe) / (2 * xe) := by
@@ -403,6 +424,7 @@ theorem morseDissocBound_attained_iff {ωe xe : ℝ} (hω : 0 < ωe) (hx : 0 < x
   · intro hx₁
     exact ⟨_, div_nonneg (sub_nonneg.mpr hx₁) hden.le, (morseEnergy_sub_eq_iff hω hx _).mpr rfl⟩
 
+/-- The last bound level leaves a strictly positive gap to the dissociation bound. -/
 theorem morse_bound_sum_lt_dissoc {ωe xe : ℝ} (hω : 0 < ωe) (hx : 0 < xe) (hx₁ : xe < 1) :
     (∑ k ∈ Finset.range (morseVMax xe), morseSpacing ωe xe k =
       morseEnergy ωe xe (morseVMax xe) - morseEnergy ωe xe 0) ∧
@@ -453,8 +475,6 @@ end Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.SelectionRules
 
-open Chemlib.StatisticalMechanics.CanonicalSystem
-open CanonicalEnsemble DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -482,19 +502,6 @@ variable {n : ℕ}
 /-- Discrete spectrum used in the canonical sum. -/
 def MorseLadder.levels (m : (MorseLadder n)) : Fin (n + 1) → ℝ :=
   fun i => morseEnergy m.ω m.xe i.val
-
-instance : CanonicalEnsemble (MorseLadder n) :=
-  spectrumEnsemble (fun m : (MorseLadder n) =>
-    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin (n + 1))))
-
-/-- Partition function resolved into individual microstates. -/
-@[chemlib_simp] theorem MorseLadder.partition (m : (MorseLadder n)) :
-    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
-
-/-- Canonical entropy relative to the thermal mean of the level energies. -/
-@[chemlib_simp] theorem MorseLadder.entropy (m : (MorseLadder n)) :
-    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
-  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
 
 /-- Increasing every energy scale multiplies all level energies by the same factor. -/
 @[chemlib_simp] theorem MorseLadder.rescale (m : MorseLadder n) (i : Fin (n + 1))

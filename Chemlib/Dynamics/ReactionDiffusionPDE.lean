@@ -4,18 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.CRNTactics
 
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Kinetics.ReactionDiffusionMeasure
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Foundations.Premises
-public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Foundations.DimensionalChemistry
-public import Chemlib.Meta.DimEq
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Coupled reaction–diffusion balances
@@ -475,65 +468,5 @@ theorem relaxation_pos {L : Quantity Length} {D : Quantity Diffusivity}
 theorem relaxation_units (u : UnitScale) (L : Quantity Length) (D : Quantity Diffusivity) :
     toUnits u (relaxationTime L D) = toUnits u L ^ 2 / toUnits u D := by
   rw [relaxationTime, toUnits_cast, toUnits_div, toUnits_mul, sq]
-
-end Chemlib.Dynamics.ReactionDiffusionPDE
-
-noncomputable section
-
-namespace Chemlib.Dynamics.ReactionDiffusionPDE
-
-open Chemlib.Foundations MeasureTheory
-
-/-- One diffusing species selected from a reaction-diffusion solution. -/
-structure SpeciesChannel (Ω S : Type*) [MeasureSpace Ω] where
-  /-- Spatial model. -/
-  flow : MultiFlow Ω S
-  /-- Species label. -/
-  species : S
-
-variable {Ω S : Type*} [MeasureSpace Ω]
-
-/-- Flux in the direction of decreasing concentration. -/
-instance fickResponse : LinearTransportLaw (SpeciesChannel Ω S) where
-  L m := m.flow.D m.species
-  J m g := m.flow.D m.species * g
-  nonneg m := m.flow.nonneg _
-  linear _ _ := rfl
-
-/-- The integrand for species diffusion loss is nonnegative. -/
-theorem diffusion_density_nonneg (m : SpeciesChannel Ω S) (t : ℝ) (x : Ω) :
-    0 ≤ m.flow.D m.species * ‖m.flow.grad m.species t x‖ ^ 2 := by
-  have h := m.flow.nonneg m.species
-  chemlib_pos
-
-/-- Reversing the signed gradient reverses the flux. -/
-@[chemlib_simp] theorem reverse_gradient (m : SpeciesChannel Ω S) (g : ℝ) :
-    LinearTransportLaw.J m (-g) = -(m.flow.D m.species * g) :=
-  LinearTransportLaw.flux_neg m g
-
-end Chemlib.Dynamics.ReactionDiffusionPDE
-
-end
-
-namespace Chemlib.Dynamics.ReactionDiffusionPDE
-
-/-- Two species interconverting in each of two communicating cells. -/
-def exchangeMatrix : Matrix (Fin 4) (Fin 4) ℚ :=
-  !![-1, 0, 1, 0;
-     1, 0, 0, -1;
-     0, 1, -1, 0;
-     0, -1, 0, 1]
-
-/-- A strictly positive conserved weighting of the exchange coordinates. -/
-theorem exchange_conserved_weights :
-    ∃ w : Fin 4 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 4,
-      ∑ i, w i * exchangeMatrix i j = 0 := by
-  chemlib_crn
-
-/-- A steady flux that uses every exchange channel. -/
-theorem exchange_steady_flux :
-    ∃ v : Fin 4 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 4,
-      ∑ j, exchangeMatrix i j * v j = 0 := by
-  chemlib_crn
 
 end Chemlib.Dynamics.ReactionDiffusionPDE

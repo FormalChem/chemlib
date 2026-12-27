@@ -4,8 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -51,8 +49,7 @@ open scoped BigOperators
 abbrev Cartesian := Fin 3 → ℝ
 
 /-- Unnormalized Gaussian times a power of the displacement from its center. -/
-def g1D (a A : ℝ) (l : ℕ) (x : ℝ) : ℝ :=
-  (x - A) ^ l * exp (-a * (x - A) ^ 2)
+def g1D (a A : ℝ) (l : ℕ) (x : ℝ) : ℝ := (x - A) ^ l * exp (-a * (x - A) ^ 2)
 
 /-- Product of the three Cartesian Gaussian factors. -/
 def g3D (a : ℝ) (A : Cartesian) (l : Fin 3 → ℕ) (r : Cartesian) : ℝ :=
@@ -67,6 +64,7 @@ def reducedExponent (a b : ℝ) : ℝ := a * b / (a + b)
 /-- Squared Euclidean distance in Cartesian coordinates. -/
 def distanceSq (r A : Cartesian) : ℝ := ∑ d, (r d - A d) ^ 2
 
+/-- The Cartesian squared distance equals the squared Euclidean norm. -/
 theorem distanceSq_eq_norm_sq (r A : Cartesian) :
     distanceSq r A = ‖WithLp.toLp 2 r - WithLp.toLp 2 A‖ ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
@@ -79,11 +77,13 @@ private theorem complete_square {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B x : �
   field_simp [(add_pos ha hb).ne']
   ring
 
+/-- A product of two Gaussian factors is a scaled Gaussian at the combined center. -/
 theorem gaussian_product_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B x : ℝ) :
     exp (-a * (x - A) ^ 2) * exp (-b * (x - B) ^ 2) =
       exp (-reducedExponent a b * (A - B) ^ 2) * exp (-(a + b) * (x - center a b A B) ^ 2) := by
   rw [← exp_add, ← exp_add, complete_square ha hb]
 
+/-- The Gaussian product formula separates the center displacement in three dimensions. -/
 theorem gaussian_product_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B r : Cartesian) :
     exp (-a * distanceSq r A) * exp (-b * distanceSq r B) =
       exp (-reducedExponent a b * distanceSq A B) *
@@ -95,9 +95,9 @@ theorem gaussian_product_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B r : Carte
 def overlap1D (a b A B : ℝ) (l m : ℕ) : ℝ := ∫ x, g1D a A l x * g1D b B m x
 
 /-- Integral of two three-dimensional primitives over Cartesian space. -/
-def overlap3D (a b : ℝ) (A B : Cartesian) (l m : Fin 3 → ℕ) : ℝ :=
-  ∫ r, g3D a A l r * g3D b B m r
+def overlap3D (a b : ℝ) (A B : Cartesian) (l m : Fin 3 → ℕ) : ℝ := ∫ r, g3D a A l r * g3D b B m r
 
+/-- The Cartesian overlap factors into three one-dimensional integrals. -/
 theorem overlap_cartesian (a b : ℝ) (A B : Cartesian) (l m : Fin 3 → ℕ) :
     overlap3D a b A B l m = ∏ d, overlap1D a b (A d) (B d) (l d) (m d) := by
   simp only [overlap3D, g3D, overlap1D, ← prod_mul_distrib]
@@ -114,9 +114,11 @@ private theorem integrable_kernel {p : ℝ} (hp : 0 < p) (n : ℕ) : Integrable 
     (integrable_rpow_mul_exp_neg_mul_sq hp
       (show -1 < (n : ℝ) by linarith [Nat.cast_nonneg (α := ℝ) n]))
 
+/-- The zeroth centered moment gives the Gaussian normalization. -/
 theorem moment_zero (p : ℝ) : moment p 0 = √(π / p) := by
   simpa [moment, kernel] using integral_gaussian p
 
+/-- Odd centered Gaussian moments vanish. -/
 theorem moment_odd (p : ℝ) (k : ℕ) : moment p (2 * k + 1) = 0 := by
   have h := integral_neg_eq_self (kernel p (2 * k + 1)) volume
   have heq (x : ℝ) : kernel p (2 * k + 1) (-x) = -kernel p (2 * k + 1) x := by
@@ -148,6 +150,7 @@ private theorem ibp_right (p : ℝ) (n : ℕ) :
   funext x
   simp [kernel, mul_assoc]
 
+/-- Integration by parts relates centered moments two orders apart. -/
 theorem moment_recurrence {p : ℝ} (hp : 0 < p) (n : ℕ) :
     moment p (n + 2) = ((n : ℝ) + 1) / (2 * p) * moment p n := by
   have h := integral_mul_deriv_eq_deriv_mul_of_integrable
@@ -162,6 +165,7 @@ theorem moment_recurrence {p : ℝ} (hp : 0 < p) (n : ℕ) :
   field_simp [hp.ne']
   linarith
 
+/-- Evaluate even centered Gaussian moments. -/
 theorem moment_even {p : ℝ} (hp : 0 < p) (k : ℕ) :
     moment p (2 * k) = (Nat.doubleFactorial (2 * k - 1) : ℝ) / (2 * p) ^ k * √(π / p) := by
   induction k with
@@ -175,6 +179,7 @@ theorem moment_even {p : ℝ} (hp : 0 < p) (k : ℕ) :
 /-- Finite-interval Boys integral of order m. -/
 @[no_expose] def boys (m : ℕ) (T : ℝ) := ∫ t in (0 : ℝ)..1, kernel T (2 * m) t
 
+/-- Relate successive Boys functions by integration by parts. -/
 theorem boys_recurrence (m : ℕ) (T : ℝ) :
     2 * T * boys (m + 1) T = (2 * m + 1) * boys m T - exp (-T) := by
   let n := 2 * m
@@ -192,15 +197,17 @@ theorem boys_recurrence (m : ℕ) (T : ℝ) :
   push_cast at h
   linarith
 
-theorem boys_zero (m : ℕ) : boys m 0 = 1 / (2 * m + 1) := by
-  simp [boys, kernel, integral_pow]
+/-- At zero argument the Boys function is a monomial integral. -/
+theorem boys_zero (m : ℕ) : boys m 0 = 1 / (2 * m + 1) := by simp [boys, kernel, integral_pow]
 
+/-- The Boys function is positive for every real argument. -/
 theorem boys_pos (m : ℕ) (T : ℝ) : 0 < boys m T := by
   apply intervalIntegral.intervalIntegral_pos_of_pos_on
     (Continuous.intervalIntegrable (by unfold kernel; fun_prop) ..) _ zero_lt_one
   intro x hx
   exact mul_pos (pow_pos hx.1 _) (exp_pos _)
 
+/-- At nonnegative argument the Boys function is bounded by its value at zero. -/
 theorem boys_le {T : ℝ} (hT : 0 ≤ T) (m : ℕ) : boys m T ≤ 1 / (2 * m + 1) := by
   rw [← boys_zero]
   unfold boys kernel
@@ -238,8 +245,7 @@ theorem boys_zero_order_bounds {T : ℝ} (hT : 0 < T) :
       (Filter.Eventually.of_forall fun _ hx => hx.1)
     exact (integrable_exp_neg_mul_sq hT).integrableOn
 
-private theorem exp_hasSum (x : ℝ) :
-    HasSum (fun k : ℕ => x ^ k / k.factorial) (exp x) := by
+private theorem exp_hasSum (x : ℝ) : HasSum (fun k : ℕ => x ^ k / k.factorial) (exp x) := by
   rw [Real.exp_eq_exp_ℝ]
   exact NormedSpace.expSeries_div_hasSum_exp x
 
@@ -332,6 +338,7 @@ private theorem integrate_momentSum {p : ℝ} (hp : 0 < p) (l m : ℕ) (s t : �
   rw [integral_finsetSum _ (fun j _ => h i j)]
   simp only [integral_const_mul]
 
+/-- Expand a two-center overlap as a sum of moments about the Gaussian product center. -/
 theorem overlap_one_center {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) (l m : ℕ) :
     overlap1D a b A B l m = exp (-reducedExponent a b * (A - B) ^ 2) *
       momentSum l m (center a b A B - A) (center a b A B - B) (moment (a + b)) := by
@@ -354,6 +361,7 @@ def closedMoment (p : ℝ) (n : ℕ) : ℝ :=
   if n % 2 = 0 then (Nat.doubleFactorial (n - 1) : ℝ) / (2 * p) ^ (n / 2) * √(π / p)
   else 0
 
+/-- Express every centered moment using its parity and order. -/
 theorem moment_eq_closed {p : ℝ} (hp : 0 < p) (n : ℕ) : moment p n = closedMoment p n := by
   unfold closedMoment
   split_ifs with h
@@ -367,10 +375,12 @@ def closedOverlap1D (a b A B : ℝ) (l m : ℕ) : ℝ :=
   exp (-reducedExponent a b * (A - B) ^ 2) *
     momentSum l m (center a b A B - A) (center a b A B - B) (closedMoment (a + b))
 
+/-- Evaluate a one-dimensional overlap by expanding about the product center. -/
 theorem overlap_closed_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) (l m : ℕ) :
     overlap1D a b A B l m = closedOverlap1D a b A B l m := by
   rw [overlap_one_center ha hb, closedOverlap1D, funext (moment_eq_closed (add_pos ha hb))]
 
+/-- The closed three-dimensional overlap factors by Cartesian direction. -/
 theorem overlap_closed_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Cartesian)
     (l m : Fin 3 → ℕ) :
     overlap3D a b A B l m = ∏ d, closedOverlap1D a b (A d) (B d) (l d) (m d) := by
@@ -379,12 +389,14 @@ theorem overlap_closed_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Cartesian
 /-- Radial s–s overlap in one dimension. -/
 def ssFactor1D (a b A B : ℝ) : ℝ := √(π / (a + b)) * exp (-reducedExponent a b * (A - B) ^ 2)
 
+/-- Evaluate the overlap of two one-dimensional s functions. -/
 theorem overlap_ss_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     overlap1D a b A B 0 0 = ssFactor1D a b A B := by
   rw [overlap_closed_1D ha hb]
   simp [closedOverlap1D, momentSum, binomialCoeff, closedMoment, Nat.doubleFactorial,
     ssFactor1D, mul_comm]
 
+/-- A right p factor contributes its displacement from the product center. -/
 theorem overlap_sp_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     overlap1D a b A B 0 1 = (center a b A B - B) * ssFactor1D a b A B := by
   rw [overlap_closed_1D ha hb]
@@ -392,6 +404,7 @@ theorem overlap_sp_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     Nat.doubleFactorial, ssFactor1D]
   ring
 
+/-- A left p factor contributes its displacement from the product center. -/
 theorem overlap_ps_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     overlap1D a b A B 1 0 = (center a b A B - A) * ssFactor1D a b A B := by
   rw [overlap_closed_1D ha hb]
@@ -399,6 +412,7 @@ theorem overlap_ps_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     Nat.doubleFactorial, ssFactor1D]
   ring
 
+/-- Two p factors add a centered second moment to the displacement product. -/
 theorem overlap_pp_1D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     overlap1D a b A B 1 1 = ((center a b A B - A) * (center a b A B - B) + 1 / (2 * (a + b))) *
       ssFactor1D a b A B := by
@@ -419,6 +433,7 @@ private theorem prod_ssFactor {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Carte
   rw [sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
   norm_num
 
+/-- Evaluate the overlap of two three-dimensional s orbitals. -/
 theorem overlap_ss_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Cartesian) :
     overlap3D a b A B 0 0 = ssFactor3D a b A B := by
   simp only [overlap_cartesian, Pi.zero_apply, overlap_ss_1D ha hb, prod_ssFactor ha hb]
@@ -426,6 +441,7 @@ theorem overlap_ss_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Cartesian) :
 /-- A single unit of Cartesian angular momentum along axis i. -/
 def pIndex (i d : Fin 3) : ℕ := if d = i then 1 else 0
 
+/-- Evaluate the overlap of an s orbital with a Cartesian p orbital. -/
 theorem overlap_sp_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Cartesian) (j : Fin 3) :
     overlap3D a b A B 0 (pIndex j) =
       (center a b (A j) (B j) - B j) * ssFactor3D a b A B := by
@@ -433,6 +449,7 @@ theorem overlap_sp_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Cartesian) (j
   fin_cases j <;>
     simp [Fin.prod_univ_three, pIndex, overlap_ss_1D ha hb, overlap_sp_1D ha hb] <;> ring
 
+/-- The Cartesian p–p overlap includes a correction for coincident axes. -/
 theorem overlap_pp_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Cartesian) (i j : Fin 3) :
     overlap3D a b A B (pIndex i) (pIndex j) =
       ((center a b (A i) (B i) - A i) * (center a b (A j) (B j) - B j) +
@@ -460,6 +477,7 @@ theorem g3D_memLp {a : ℝ} (ha : 0 < a) (A : Cartesian) (l : Fin 3 → ℕ) :
 structure ModelAssumptions where
   /-- Positive Gaussian exponent. -/
   exponent : ℝ
+  /-- The Gaussian decays away from the center. -/
   exponent_pos : 0 < exponent
   /-- Center of the primitive. -/
   position : Cartesian
@@ -492,16 +510,12 @@ theorem slater_amplitude_closed {n : ℕ} (G H : Fin n → ModelAssumptions) (σ
 
 end
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, one_pos, 0, fun _ => 0⟩⟩
-
-end Chemlib.QuantumChemistry.GaussianIntegrals
+/-- A unit-exponent s primitive at the origin is admissible. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨⟨1, one_pos, 0, fun _ => 0⟩⟩
 
 noncomputable section
 
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
-
-namespace Chemlib.QuantumChemistry.GaussianIntegrals
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Length dimension of a Gaussian center. -/
 abbrev Length := base .length
@@ -526,20 +540,6 @@ def productCenter (a b : ℝ) (x y : Quantity Length) : Quantity Length :=
     ring
   simp only [productCenter, h, Quantity.add_value, Quantity.smul_value, mul_add]
 
-open Chemlib.Foundations
-
-/-- Local intensity response of an unnormalized Cartesian primitive. -/
-noncomputable instance primitiveResponse : LinearTransportLaw (ModelAssumptions × Cartesian) where
-  L m := g3D m.1.exponent m.1.position m.1.angular m.2 ^ 2
-  J m x := g3D m.1.exponent m.1.position m.1.angular m.2 ^ 2 * x
-  nonneg _ := sq_nonneg _
-  linear _ _ := rfl
-
-/-- A node of the primitive gives no local signal at any incident intensity. -/
-theorem response_at_node (M : ModelAssumptions) (r : Cartesian)
-    (h : g3D M.exponent M.position M.angular r = 0) (x : ℝ) :
-    LinearTransportLaw.J (M, r) x = 0 := by
-  change g3D M.exponent M.position M.angular r ^ 2 * x = 0
-  rw [h, zero_pow (by decide : 2 ≠ 0), zero_mul]
+end
 
 end Chemlib.QuantumChemistry.GaussianIntegrals

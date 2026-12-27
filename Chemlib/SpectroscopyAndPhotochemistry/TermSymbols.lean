@@ -7,19 +7,13 @@ module
 public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
 public import Chemlib.QuantumChemistry.KramersDegeneracy
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Module.LinearMap.End
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Module
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Atomic term symbols, Russell–Saunders coupling and Hund's rules
@@ -80,6 +74,7 @@ private def ladderStep (d : ℕ) : ℕ ↪ ℕ where
 @[no_expose] def allowedTwoJ (t : Term) : Finset ℕ :=
   (range (min (2 * t.L) t.twoS + 1)).map (ladderStep (lowestTwoJ t))
 
+/-- The angular momentum bounds and parity determine the allowed doubled J values. -/
 theorem mem_allowedTwoJ (t : Term) (twoJ : ℕ) :
     twoJ ∈ allowedTwoJ t ↔ lowestTwoJ t ≤ twoJ ∧ twoJ ≤ 2 * t.L + t.twoS ∧
       twoJ ≡ 2 * t.L + t.twoS [MOD 2] := by
@@ -91,6 +86,7 @@ theorem mem_allowedTwoJ (t : Term) (twoJ : ℕ) :
   · rintro ⟨hl, hu, hp⟩
     refine ⟨(twoJ - ((2 * t.L - t.twoS) + (t.twoS - 2 * t.L))) / 2, ?_, ?_⟩ <;> omega
 
+/-- The smaller of orbital and spin multiplicities counts the allowed J levels. -/
 theorem card_allowedTwoJ (t : Term) :
     (allowedTwoJ t).card = min (2 * t.L + 1) (multiplicity t) := by
   simp only [allowedTwoJ, card_map, card_range, multiplicity]
@@ -119,21 +115,25 @@ instance : LinearOrder Term :=
   LinearOrder.lift' (fun t => OrderDual.toDual (toLex (t.twoS, t.L) : ℕ ×ₗ ℕ))
     (by rintro ⟨l, s⟩ ⟨l', s'⟩ h; change (s, l) = (s', l') at h; cases h; rfl)
 
+/-- Hund ordering compares multiplicity first and orbital angular momentum second. -/
 theorem hund_lt_iff (t u : Term) :
     t < u ↔ multiplicity u < multiplicity t ∨
       multiplicity u = multiplicity t ∧ u.L < t.L := by
   change toLex (u.twoS, u.L) < toLex (t.twoS, t.L) ↔ _
   simp [Prod.Lex.toLex_lt_toLex, multiplicity]
 
+/-- Hund preference is a strict total order on terms. -/
 theorem hund_strictTotalOrder : IsStrictTotalOrder Term (· < ·) := inferInstance
 
 /-- Hund's third rule within a term. A half-filled shell gets no tie breaker. -/
 def levelPreferred (l k twoJ other : ℕ) : Prop :=
   (k < 2 * l + 1 ∧ twoJ < other) ∨ (2 * l + 1 < k ∧ other < twoJ)
 
+/-- Below half filling the lower angular momentum level is preferred. -/
 theorem hund_lessThanHalf {l k : ℕ} (hk : k < 2 * l + 1) (j j' : ℕ) :
     levelPreferred l k j j' ↔ j < j' := by unfold levelPreferred; omega
 
+/-- Above half filling the higher angular momentum level is preferred. -/
 theorem hund_moreThanHalf {l k : ℕ} (hk : 2 * l + 1 < k) (j j' : ℕ) :
     levelPreferred l k j j' ↔ j' < j := by unfold levelPreferred; omega
 
@@ -192,8 +192,11 @@ theorem dTwo_ground : IsHundGround 2 2 dTwoTerms ⟨3, 2⟩ 4 := by
 /-- Number of antisymmetric k-electron basis states in a subshell of orbital label l. -/
 def subshellMicrostates (l k : ℕ) : ℕ := (2 * (2 * l + 1)).choose k
 
+/-- The two-electron p terms account for every subshell microstate. -/
 theorem pTwo_microstates : ∑ t ∈ pTwoTerms, dimension t = subshellMicrostates 1 2 := by decide
+/-- The three-electron p terms account for every subshell microstate. -/
 theorem pThree_microstates : ∑ t ∈ pThreeTerms, dimension t = subshellMicrostates 1 3 := by decide
+/-- The two-electron d terms account for every subshell microstate. -/
 theorem dTwo_microstates : ∑ t ∈ dTwoTerms, dimension t = subshellMicrostates 2 2 := by decide
 
 noncomputable section
@@ -322,6 +325,7 @@ def termTrace (t : Term)
   Quantity.cast (by dim_eq)
     ((⟨(dimension t : ℝ)⟩ : Quantity Dimensionless) * level)
 
+/-- The term trace multiplies the energy reading by the dimension. -/
 @[chemlib_simp] theorem termTrace_value
     (t : Term)
     (level : Quantity Energy) :
@@ -330,6 +334,7 @@ def termTrace (t : Term)
   unfold termTrace
   chemlib_units
 
+/-- The term trace formula is coherent under changes of energy units. -/
 @[chemlib_simp] theorem termTrace_toUnits
     (u : UnitScale) (t : Term)
     (level : Quantity Energy) :
@@ -346,8 +351,6 @@ end Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
 
-open Chemlib.StatisticalMechanics.CanonicalSystem
-open CanonicalEnsemble DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
 
@@ -373,19 +376,6 @@ structure FineStructurePair where
 /-- Discrete spectrum used in the canonical sum. -/
 def FineStructurePair.levels (m : FineStructurePair) : Fin 2 → ℝ :=
   fun i => spinOrbitEnergy m.A m.term (m.lower + 2 * i.val)
-
-instance : CanonicalEnsemble FineStructurePair :=
-  spectrumEnsemble (fun m : FineStructurePair =>
-    (⟨inferInstance, m.β, m.levels⟩ : BoltzmannCanonical (Fin 2)))
-
-/-- Partition function resolved into individual microstates. -/
-@[chemlib_simp] theorem FineStructurePair.partition (m : FineStructurePair) :
-    partitionZ m = ∑ i, Real.exp (-(m.β * m.levels i)) := rfl
-
-/-- Canonical entropy relative to the thermal mean of the level energies. -/
-@[chemlib_simp] theorem FineStructurePair.entropy (m : FineStructurePair) :
-    canonicalEntropy m = Real.log (partitionZ m) + m.β * meanEnergy m :=
-  canonicalEntropy_eq_log_partition_add_meanEnergy m m.beta_pos.ne'
 
 open Chemlib.QuantumChemistry.KramersDegeneracy
 

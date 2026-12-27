@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.HartreeFockExistence
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Chemlib.QuantumChemistry.SlaterDeterminant
 public import Chemlib.QuantumChemistry.BrillouinTheorem
@@ -221,13 +220,13 @@ theorem optimized_le_reference {n m : ℕ} (S : FiniteBasisSystem n m)
   obtain ⟨D, hd, hmin⟩ := exists_hfEnergy_minimizer h V hn
   exact ⟨D, hd, (hmin hc).trans_eq he⟩
 
-/-- The reference determinant bounds the thermal exponent from below by the ground estimate. -/
+/-- The certified energy bound gives a lower bound for the reduced reference energy. -/
 theorem reducedReference_lower {n m : ℕ} (S : FiniteBasisSystem n m)
     {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [QuantumHamiltonianSystem Q H] (q : Q)
     (x : (op q).domain) (hx : x.val ≠ 0) (k : BoltzmannConstant) (t : PositiveTemperature)
     (hs : referenceEnergy S = rayleigh q x) :
-    groundEnergy q / (k.kB * t.T) ≤ (reducedReference S k t).value := by
+    energyLowerBound q / (k.kB * t.T) ≤ (reducedReference S k t).value := by
   change _ ≤ referenceEnergy S / (k.kB * t.T)
   rw [hs]
   exact div_le_div_of_nonneg_right (rayleigh_lower_bound q x hx) (mul_pos k.kB_pos t.T_pos).le
@@ -236,48 +235,30 @@ end Chemlib.QuantumChemistry.ElectronicStructureCore
 
 noncomputable section
 
-namespace Chemlib.QuantumChemistry.Operators
+namespace Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem
 
-open QuantumHamiltonianSystem Matrix
-open scoped InnerProductSpace
+open Matrix Operators
 
-variable {n m : ℕ}
-
-/-- Occupied and virtual orbitals together form the full Fock space. -/
-structure FockOperatorSystem (n m : ℕ) where
-  /-- Electronic integrals and the real symmetric Fock contraction. -/
-  basis : ElectronicStructureCore.FiniteBasisSystem n m
-
-namespace FockOperatorSystem
-
-open ElectronicStructureCore
-
-variable (q : FockOperatorSystem n m)
+variable {n m : ℕ} (q : FiniteBasisSystem n m)
 
 /-- Reindex both orbital sectors before extending scalars. -/
-def system : MatrixSystem (n + m) where
-  matrix i j := (fockMatrix q.basis (finSumFinEquiv.symm i) (finSumFinEquiv.symm j) : ℂ)
+def fockSystem : MatrixSystem (n + m) where
+  matrix i j := (fockMatrix q (finSumFinEquiv.symm i) (finSumFinEquiv.symm j) : ℂ)
   hermitian := by
     apply IsHermitian.ext
     intro i j
-    have h := q.basis.hermitian.apply (finSumFinEquiv.symm i) (finSumFinEquiv.symm j)
+    have h := q.hermitian.apply (finSumFinEquiv.symm i) (finSumFinEquiv.symm j)
     simpa [fockMatrix] using congrArg Complex.ofReal h
 
 /-- Hermitian occupied block in the original occupied coordinates. -/
 def occupied : MatrixSystem n :=
-  ⟨q.system.matrix.submatrix (Fin.castAdd m) (Fin.castAdd m),
-    q.system.hermitian.submatrix _⟩
-
-instance [Nonempty (Fin n)] :
-    QuantumHamiltonianSystem (FockOperatorSystem n m) (EuclideanSpace ℂ (Fin (n + m))) :=
-  letI : Nonempty (Fin (n + m)) :=
-    Nonempty.map (Fin.castAdd m) (inferInstance : Nonempty (Fin n))
-  realizeSystem system
+  ⟨q.fockSystem.matrix.submatrix (Fin.castAdd m) (Fin.castAdd m),
+    q.fockSystem.hermitian.submatrix _⟩
 
 /-- Every real orbital eigenpair survives the complex embedding. -/
 theorem eigenpair (v : BrillouinTheorem.Orb n m → ℝ) (e : ℝ)
-    (h : fockMatrix q.basis *ᵥ v = e • v) :
-    q.system.matrix *ᵥ (fun i => (v (finSumFinEquiv.symm i) : ℂ)) =
+    (h : fockMatrix q *ᵥ v = e • v) :
+    q.fockSystem.matrix *ᵥ (fun i => (v (finSumFinEquiv.symm i) : ℂ)) =
       (e : ℂ) • (fun i => (v (finSumFinEquiv.symm i) : ℂ)) := by
   funext i
   have he := congrArg Complex.ofReal (congrFun h (finSumFinEquiv.symm i))
@@ -289,18 +270,16 @@ theorem eigenpair (v : BrillouinTheorem.Orb n m → ℝ) (e : ℝ)
 /-- Every eigenvalue of the original real Fock matrix has a nonzero complex eigenvector. -/
 theorem orbital_eigenvalue (j : BrillouinTheorem.Orb n m) :
     ∃ v : Fin (n + m) → ℂ, v ≠ 0 ∧
-      q.system.matrix *ᵥ v = (q.basis.hermitian.eigenvalues j : ℂ) • v := by
-  let u := q.basis.hermitian.eigenvectorBasis j
+      q.fockSystem.matrix *ᵥ v = (q.hermitian.eigenvalues j : ℂ) • v := by
+  let u := q.hermitian.eigenvectorBasis j
   refine ⟨fun i => (u (finSumFinEquiv.symm i) : ℂ), ?_,
-    q.eigenpair u _ (q.basis.hermitian.mulVec_eigenvectorBasis j)⟩
+    q.eigenpair u _ (q.hermitian.mulVec_eigenvectorBasis j)⟩
   intro h
-  apply q.basis.hermitian.eigenvectorBasis.orthonormal.ne_zero j
+  apply q.hermitian.eigenvectorBasis.orthonormal.ne_zero j
   ext i
   have hi := congrFun h (finSumFinEquiv i)
   simpa [u] using hi
 
-end FockOperatorSystem
-
-end Chemlib.QuantumChemistry.Operators
+end Chemlib.QuantumChemistry.ElectronicStructureCore.FiniteBasisSystem
 
 end

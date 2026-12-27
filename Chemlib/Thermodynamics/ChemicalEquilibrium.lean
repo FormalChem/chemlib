@@ -9,8 +9,7 @@ public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.ChemicalEquilibriumCore
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Calculus.Darboux
-public import Chemlib.Foundations.StoichiometricSystemInterface
-public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Bridges.StoichiometricSystemInterface
 
 /-!
 # Chemical equilibrium: reaction Gibbs energy, equilibrium constant, and Gibbs minimization
@@ -92,10 +91,12 @@ def gibbsExtentSecondDeriv (n0 ν : ι → ℝ) (R T : ℝ) (ξ : ℝ) : ℝ :=
   R * T * ((∑ i, (ν i) ^ 2 / moles n0 ν i ξ) - (∑ i, ν i) ^ 2 / totalMoles n0 ν ξ)
 
 omit [Fintype ι] in
+/-- The species amount changes with extent at its stoichiometric coefficient. -/
 theorem hasDerivAt_moles (n0 ν : ι → ℝ) (i : ι) (ξ : ℝ) :
     HasDerivAt (moles n0 ν i) (ν i) ξ := by
   exact (hasDerivAt_const_mul (ν i)).const_add (n0 i)
 
+/-- The total amount changes with extent at the sum of stoichiometric coefficients. -/
 theorem hasDerivAt_totalMoles (n0 ν : ι → ℝ) (ξ : ℝ) :
     HasDerivAt (totalMoles n0 ν) (∑ i, ν i) ξ := by
   unfold totalMoles
@@ -635,17 +636,7 @@ omit [Fintype ι] in
     (i : ι) (ξ : Quantity (base .amount)) :
     (n₀ i + ν i • ξ).value = moles (fun j => (n₀ j).value) ν i ξ.value := rfl
 
-end
-
-end Chemlib.Thermodynamics.ChemicalEquilibrium
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.ChemicalEquilibrium
-
-open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
-
-variable {ι : Type*} [Fintype ι]
+open UnitSystems Premises
 
 /-- Reaction energy in thermal units at a specified composition. -/
 def reducedReactionGibbs (s : ThermalState) (ν μ₀ a : ι → ℝ) : Quantity Dimensionless :=
@@ -665,6 +656,6 @@ def reducedReactionGibbs (s : ThermalState) (ν μ₀ a : ι → ℝ) : Quantity
   change reactionGibbs ν μ₀ a s.R s.T / (s.R * s.T) = _
   rw [reactionGibbs_eq_RT_mul_log_ratio ν μ₀ a s.R s.T ha h, mul_div_cancel_left₀ _ h]
 
-end Chemlib.Thermodynamics.ChemicalEquilibrium
-
 end
+
+end Chemlib.Thermodynamics.ChemicalEquilibrium

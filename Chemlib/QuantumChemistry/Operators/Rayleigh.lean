@@ -4,9 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 
-public import Chemlib.QuantumChemistry.Operators.SymmetricCore
+public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
@@ -70,8 +69,6 @@ theorem eigenvector_of_rayleigh_min [CompleteSpace H] (hT : IsSelfAdjoint T)
   have h : T.rayleighQuotient ψ ≤ T.rayleighQuotient x := hmin hx
   simpa only [ContinuousLinearMap.rayleighQuotient, hx', hψ, one_pow, div_one] using h
 
-open Chemlib.Dynamics.DynamicalFlowSystem
-
 /-- Forward evolution preserves an upper cutoff on the unit-state Rayleigh quotient. -/
 theorem rayleigh_cutoff [CompleteSpace H] (A : selfAdjoint (H →L[ℂ] H))
     (ψ : H) (hψ : ‖ψ‖ = 1) {c t : ℝ} (hc : A.val.rayleighQuotient ψ ≤ c) (ht : 0 ≤ t) :
@@ -80,7 +77,7 @@ theorem rayleigh_cutoff [CompleteSpace H] (A : selfAdjoint (H →L[ℂ] H))
   unfold ContinuousLinearMap.reApplyInnerSelf at hc ⊢
   rw [inner_re_symm] at hc
   rw [inner_re_symm]
-  exact sublevel_forward_invariant A (x := ψ) (Set.mem_univ _) hc ht
+  exact (boundedFlow A).sublevel_forward_invariant (x := ψ) (Set.mem_univ _) hc ht
 
 end Bounded
 

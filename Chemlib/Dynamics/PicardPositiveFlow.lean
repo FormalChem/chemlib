@@ -317,7 +317,7 @@ theorem global_of_bound (h₀ : ‖x₀‖ ≤ B)
   exact (((hu _).2 t hm).mono_of_mem_nhdsWithin hnear).congr_of_eventuallyEq
     (eventually_of_mem hnear fun _ hs => agree _ hs) (agree _ hm)
 
-/-- Conservative networks admit a global nonnegative solution preserving weighted mass. -/
+/-- Conservative networks have a global nonnegative solution preserving weighted mass. -/
 theorem global_exists (hk : ∀ r, 0 ≤ k r) (h₀ : ∀ i, 0 ≤ x₀ i) (hw : ∀ i, 0 < w i)
     (hwN : ∀ r, ∑ i, w i * N.rxnVec r i = 0) :
     ∃ x, IsGlobalForwardSolution (N.massActionVF k) x₀ x ∧
@@ -383,21 +383,15 @@ theorem laSalle (φ : Flow ℝ≥0 E) {U : Set E} (hc : IsCompact U)
   exact ⟨hU, tendsto_nhds_unique ((hv _ hU).tendsto.comp
     (tendsto_nhdsWithin_iff.mpr ⟨hu, hm⟩)) (hlim.comp ht)⟩
 
+/-- Energy trapping on a sampled positive orbit, with no backward continuation needed. -/
+theorem sampled_sublevel {X : Type*} (m : DynamicalFlow X)
+    {x : X} (hx : x ∈ m.invariantSet) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
+    (m.flow t)^[n] x ∈ m.invariantSet ∩ {y | m.energy y ≤ m.energy x} := by
+  rw [m.flow_iterate hx ht]
+  exact LaSalle.orbit_sublevel m hx (mul_nonneg (Nat.cast_nonneg n) ht)
+
 end Semiflow
 
 end Chemlib.Dynamics.PicardPositiveFlow
 
 end
-
-namespace Chemlib.Dynamics.PicardPositiveFlow
-
-open DynamicalFlowSystem
-
-/-- Energy trapping on a sampled positive orbit, with no backward continuation needed. -/
-theorem sampled_sublevel {M X : Type*} [DynamicalFlowSystem M X] (m : M)
-    {x : X} (hx : x ∈ invariantSet m) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
-    (flow m t)^[n] x ∈ invariantSet m ∩ {y | energy m y ≤ energy m x} := by
-  rw [flow_iterate m hx ht]
-  exact LaSalle.orbit_sublevel m hx (mul_nonneg (Nat.cast_nonneg n) ht)
-
-end Chemlib.Dynamics.PicardPositiveFlow

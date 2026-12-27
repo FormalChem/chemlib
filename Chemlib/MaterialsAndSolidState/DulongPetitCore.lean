@@ -5,8 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.StatisticalMechanics.CanonicalInterface
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.Units
 public import Chemlib.StatisticalMechanics.Equipartition
@@ -103,6 +101,7 @@ private theorem classicalMolarEnergy_eq {kB T : ℝ} (hk : 0 < kB) (hT : 0 < T) 
   rw [oscillatorEnergy_eq hk hT]
   ring
 
+/-- The classical molar energy uses the SI gas constant. -/
 theorem classicalMolarEnergy_gasConstant {T : ℝ} (hT : 0 < T) :
     classicalMolarEnergy boltzmannConstant.value T = 3 * gasConstant.value * T := by
   rw [classicalMolarEnergy_eq boltzmannConstant_pos hT, gasConstant_value_eq]
@@ -272,6 +271,7 @@ def oscillatorEnergy (k : BoltzmannConstant) (T : Quantity (base .temperature)) 
   Quantity.cast (by dim_eq)
     ((3 : ℝ) • (boltzmannQuantity k * T))
 
+/-- Evaluate the oscillator energy in SI units. -/
 @[chemlib_simp] theorem oscillatorEnergy_value
     (k : BoltzmannConstant) (T : Quantity (base .temperature)) :
     (oscillatorEnergy k T).value =
@@ -279,6 +279,7 @@ def oscillatorEnergy (k : BoltzmannConstant) (T : Quantity (base .temperature)) 
   unfold oscillatorEnergy
   chemlib_units
 
+/-- The oscillator energy transforms coherently under a change of units. -/
 @[chemlib_simp] theorem oscillatorEnergy_toUnits
     (u : UnitScale) (k : BoltzmannConstant) (T : Quantity (base .temperature)) :
     toUnits u (oscillatorEnergy k T) =
@@ -286,19 +287,5 @@ def oscillatorEnergy (k : BoltzmannConstant) (T : Quantity (base .temperature)) 
   simp only [oscillatorEnergy, toUnits_cast, toUnits_smul, toUnits_mul]
 
 end
-
-end Chemlib.MaterialsAndSolidState.DulongPetit
-
-namespace Chemlib.MaterialsAndSolidState.DulongPetit
-
-open Chemlib.StatisticalMechanics.CanonicalSystem
-
-/-- Energy fluctuations for a canonical oscillator matching the Einstein mode capacity. -/
-theorem mode_variance {A : Type*} [CanonicalEnsemble A] (a : A) {k θ T : ℝ}
-    (hk : 0 < k) (ht : 0 < T) (hβ : CanonicalEnsemble.invTemp a = 1 / (k * T))
-    (hc : heatCapacityPerParticle a k = modeHeatCapacity k θ T) :
-    CanonicalEnsemble.energyVariance a = modeHeatCapacity k θ T * (k * T ^ 2) := by
-  rw [heatCapacityPerParticle_eq_div_sq a hk ht hβ] at hc
-  exact (div_eq_iff (mul_pos hk (pow_pos ht 2)).ne').mp hc
 
 end Chemlib.MaterialsAndSolidState.DulongPetit

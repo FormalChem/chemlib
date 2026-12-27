@@ -1,10 +1,8 @@
 module
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Dynamics.ScalarFlows
 public import Chemlib.Kinetics.RelaxationStability
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Analysis.Convex.Deriv
-public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Autocatalysis, bistability and ignition–extinction hysteresis
 
@@ -778,21 +776,5 @@ theorem positiveFeed_jumps :
   rw [he] at downAt
   exact ⟨up, upAt.trans (by norm_num [radius, positiveFeedModel]), down,
     downAt.trans (by norm_num [radius, positiveFeedModel])⟩
-
-open Chemlib.Foundations
-/-- The linear loss channel in the cubic feed law. -/
-noncomputable instance lossChannel : LinearTransportLaw ModelAssumptions where
-  L := ModelAssumptions.loss
-  J m x := m.loss * x
-  nonneg m := m.loss_pos.le
-  linear _ _ := rfl
-
-/-- The linear part of the feed dissipates for either sign of the state. -/
-theorem feed_loss_passive (m : ModelAssumptions) (x : ℝ) :
-    0 ≤ x * (feed m x - x ^ 2 * (x - m.gain)) := by
-  rw [show feed m x - x ^ 2 * (x - m.gain) = lossChannel.J m x by
-    change feed m x - _ = m.loss * x
-    unfold feed; ring]
-  exact LinearTransportLaw.dissipation_nonneg m x
 
 end Chemlib.Kinetics.Autocatalysis

@@ -6,8 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.StatisticalMechanics.Equipartition
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.Normed.Group.Tannery
@@ -661,7 +659,7 @@ instance : QuantumHamiltonianSystem RigidRotorHamiltonian Diagonal.Space :=
   realizeSystem system
 
 /-- The zero angular momentum state has zero rotational energy. -/
-theorem ground : groundEnergy q = 0 :=
+theorem ground : energyLowerBound q = 0 :=
   (Diagonal.groundEnergyInf_eq 0 q.minimum).trans (rotorLevel_zero q.B)
 
 end RigidRotorHamiltonian

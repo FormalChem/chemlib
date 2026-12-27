@@ -3,13 +3,13 @@
 > 英文台账：[`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)
 
 <!-- generated:coverage:begin -->
-本台账记录 `FormalChem/chemlib` 全部 **424 条 proved 目录条目**（9,310 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
+本台账记录 `FormalChem/chemlib` 全部 **420 条 proved 目录条目**（9,116 条登记定理）及 **`Chemlib.Foundations.Premises`** 基础设施模块（12 条共享声明）的独立双盲语义审计进度。
 
 ## 覆盖摘要
 
-- **已审目录条目**：**424 / 424（100%）**——**270** 条 `verified_faithful`、**154** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**420 / 420（100%）**——**212** 条 `verified_faithful`、**208** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，12 条声明，`verified_faithful`）
-- **已审声明总数**：**9,322**（9,310 条目录定理 + 12 条共享基础前提声明）
+- **已审声明总数**：**9,128**（9,116 条目录定理 + 12 条共享基础前提声明）
 <!-- generated:coverage:end -->
 
 ## 历史归档
@@ -100,3 +100,23 @@ Track A 的 25 个条目（15 个新增模块与 10 个既有条目）均对照�
 ## v0.31.0 审计后锚点刷新（2026-12-27）
 
 受 `Chemlib/ComputationalChemistry/MetropolisMonteCarlo.lean` 或 `Chemlib/QuantumChemistry/MolecularPointGroupL2.lean` 影响的 22 条目录条目在定义重命名与未用势垒假设移除后重新锚定至 `69e355f633bfc618c0ba19f1d2d022823024d0c0`（2026-12-27）；原双盲结论与 caveats 逐字保留，仅将 `V_mol` 标识更新为 `molecularPotential`。其余 402 条仍锚定于 `ea902b2f543e3d5af183ccfe04a2a6ebbd940c44`。
+
+## v0.32.0 双盲语义审计（2026-12-27）
+
+代码锚点：`c8a7d925fc63fca7fa175884c36a8e847162bf21`（2026-12-27）。
+
+| 范围 | 条目数 | 独立审计员 |
+|---|---:|---|
+| 结构、语义与退役条目（Track A） | 42 条活动条目 + 4 条退役条目 | `claude_sonnet_5_6` 与 `minimax_m4` |
+| 修改条目的差异审计（Track B1） | 203 | `claude_sonnet_5_6` 与 `minimax_m4` |
+| 轻量差异与闭包审计（Track B2） | 169 | `claude_sonnet_5_6` 与 `minimax_m4` |
+| 原样保留的既有审计条目 | 7 | 沿用原双盲结论 |
+
+414 条活动条目（42 + 203 + 169）与 4 条退役条目均记录于英文台账，作者模型族为 `openai`，两位独立审计员 `claude_sonnet_5_6` 与 `minimax_m4` 来自两个不同的模型族且与作者模型族不相交。审计针对 `v0.32.0` 的破立式清理复核源码差异、公理剖面、声明清单、caveats 与退役映射。
+
+- 4 条退役条目（`M4-W9-EinsteinHeatCapacity`、`CORE-BRIDGE-01`、`CORE-QUANT-21`、`QuantumChemistry-SymmetricCore`）共完成 **61/61** 条声明映射；其中 `CORE-QUANT-21` 的 `MatrixSystemFamily.minimum` 映射到 `MatrixSystem.sectorEnergy_eq`，`M4-W9-EinsteinHeatCapacity.modelAssumptions_nonempty` 映射到 `EinsteinSolid.unitFrequency_witness`（θ = 1）。
+- 退役条目仍然有效的 7 条 caveats 已转移到接收条目（`CORE-QUANT-12`、`CORE-QUANT-03`、`CORE-FOUND-02`），并以 `verified_with_caveats` 记录。
+- 已修正全部过期或失实的 caveats（`CORE-META-14`、`CORE-META-04`、`CORE-THERMO-15`、`CORE-QUANT-01`、`CORE-QUANT-02`、`CORE-QUANT-16`、`CORE-THERMO-14`、`Dynamics-FlowClass`、`M3-IdealGasAndEnsembles`、`M4-W17-SommerfeldGas`、`CORE-DYN-09`、`CORE-QUANT-18`、`Electrochemistry-TafelIdentifiability`、`CORE-ECHEM-04`、`CORE-COMPUT-03`），并同步 `catalog/semantic_metadata.yaml`（`caveats_en == caveats`）。
+- 审计发现的所有 `needs_revision` 均为元数据/caveats 问题，已在本次发布中修正；全部活动条目的最终结论为 `verified_faithful` 或 `verified_with_caveats`，无 `needs_revision`。
+
+全部 **420** 条目录条目在 `c8a7d925fc63fca7fa175884c36a8e847162bf21` 处均为最新：**212** 条 `verified_faithful`、**208** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`；其中 414 条刷新条目为 **206/208**，7 条原样保留条目为 **7/0**。台账覆盖 **9,116** 条登记目录定理与 **12** 条共享 `Chemlib.Foundations.Premises` 声明（共 **9,128** 条已审声明），并保留 **9** 条退役记录（本版本新增 4 条）。

@@ -4,12 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Structure.PointGroupRepresentation
 public import Chemlib.Foundations.Units
-public import Chemlib.Meta.DimEq
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
@@ -21,35 +18,23 @@ public import Mathlib.Analysis.Calculus.FDeriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-! # Normal modes of polyatomic molecules and the GF eigenvalue problem
 
-At equilibrium, rigid velocities have the form t + w x r. The kernel of this
-map detects the rotation about the molecular axis in the linear case.
-A linear configuration must contain two distinct sites.
+Rigid velocities have the form t + w × r. Rotation about the molecular axis lies in the
+kernel for linear molecules with distinct sites. Mass weighting gives a symmetric eigenproblem
+on either reduced coordinates or Cartesian coordinates with possible zero frequencies.
 
-For harmonic coordinates with diagonal positive masses, conjugating the
-force matrix by the inverse square root of the mass matrix gives a real
-symmetric eigenproblem. Coordinates may describe an already reduced
-vibrational space; a Cartesian Hessian can also have zero frequencies.
-
-Reference: Wilson, Decius and Cross, Molecular Vibrations: The Theory of
-Infrared and Raman Vibrational Spectra (1955), Ch. 4. The quadratic model
-excludes anharmonicity, Coriolis coupling and higher-order mode mixing.
+Reference: Wilson, Decius and Cross, *Molecular Vibrations* (1955), Ch. 4.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` supplies `position`, `mass`, `mass_pos`, `force` and
-  `force_psd`. `IsolatedMoleculeAssumptions` adds `rigid_zero`.
-  `IsEuclideanInvariantEquilibrium` supplies `hasGrad` at every configuration, `equilibrium`
-  (zero gradient at the reference), `hasHessian` there, and global `trans_invariant` and
-  `rot_invariant` for translations and proper rotations.
-  `IsLocalEuclideanInvariantEquilibrium` adds `isOpen` and `mem` for a neighborhood `U`,
-  restricts `hasGrad` to `U` and tests each symmetry only when both endpoints lie in `U`.
-  Its `equilibrium` and `hasHessian` are unchanged.
-- **Physical idealizations**: Rigid motion separates from harmonic motion using the mass inner
-  product. Differentiating the zero gradient along short rigid paths yields `rigid_zero`.
-  The local formulation permits a collision-free open set for singular pair potentials.
-  Values assigned outside it are immaterial.
-- **Validity regime**: Positive masses and a positive semidefinite force matrix support real
-  normal frequencies. Linear configurations require two distinct sites.
+- **Premise structure**: `ModelAssumptions` supplies sites, positive masses and a positive
+  semidefinite force matrix. `IsolatedMoleculeAssumptions` adds `rigid_zero`.
+  `IsEuclideanInvariantEquilibrium` assumes a gradient vanishing at equilibrium, its Hessian
+  there and translation and proper rotation symmetry. `IsLocalEuclideanInvariantEquilibrium`
+  requires the gradient only on an open neighborhood and both symmetry endpoints in it.
+- **Physical idealizations**: Harmonic motion excludes anharmonicity and Coriolis coupling.
+  Differentiating the zero gradient along rigid paths yields `rigid_zero`.
+- **Validity regime**: Positive masses and a semidefinite force matrix give real frequencies.
+  Local symmetry permits singular potentials outside the neighborhood.
 - **Failure modes**: A zero mass makes the mass metric degenerate. Collinearity removes a
   rotational direction for distinct sites. External fields can break Euclidean symmetry.
 - **Regime-independent results**: The rigid velocity space is a linear image independent of the
@@ -107,6 +92,7 @@ private theorem rigid_kernel_iff (r : Fin N → Vec3) (a : Fin N) (p : Vec3 × V
     rfl
 private theorem parameter_dimension : finrank ℝ (Vec3 × Vec3) = 6 := by
   simp [Vec3, Module.finrank_prod]
+/-- A nonlinear configuration admits six independent rigid velocities. -/
 theorem rigid_finrank_nonlinear {r : Fin N → Vec3} (hr : Nonlinear r) :
     finrank ℝ (rigidSubspace r) = 6 := by
   obtain ⟨a, b, c, hbc⟩ := hr
@@ -124,6 +110,7 @@ theorem rigid_finrank_nonlinear {r : Fin N → Vec3} (hr : Nonlinear r) :
   have h := (rigidVelocity r).finrank_range_add_finrank_ker
   rw [hk, finrank_bot, add_zero, parameter_dimension] at h
   exact h
+/-- A linear configuration admits five independent rigid velocities. -/
 theorem rigid_finrank_linear {r : Fin N → Vec3} (hr : LinearGeometry r) :
     finrank ℝ (rigidSubspace r) = 5 := by
   obtain ⟨a, b, hd, hline⟩ := hr
@@ -160,6 +147,7 @@ def nuclearMass (m : Fin N → ℝ) : Matrix (Fin N × Fin 3) (Fin N × Fin 3) �
 /-- Mass-orthogonal complement of the rigid velocities. -/
 def vibrationalSubspace (m : Fin N → ℝ) (r : Fin N → Vec3) :=
   (nuclearMass m).toBilin'.orthogonal (rigidSubspace r)
+/-- Vibrations are mass-orthogonal to every rigid velocity. -/
 theorem mem_vibrationalSubspace (m : Fin N → ℝ) (r : Fin N → Vec3) (v : Cartesian N) :
     v ∈ vibrationalSubspace m r ↔
       ∀ u ∈ rigidSubspace r, u ⬝ᵥ (nuclearMass m *ᵥ v) = 0 := by
@@ -172,10 +160,12 @@ private theorem vibration_codimension {m : Fin N → ℝ} (hm : ∀ i, 0 < m i)
       simp [nuclearMass, det_diagonal, Finset.prod_ne_zero_iff, (hm _).ne'])
   rw [vibrationalSubspace, LinearMap.BilinForm.finrank_orthogonal hn]
   simp [Nat.mul_comm]
+/-- A nonlinear molecule has three vibrational coordinates per nucleus minus six. -/
 theorem vibrational_finrank_nonlinear {m : Fin N → ℝ} (hm : ∀ i, 0 < m i)
     {r : Fin N → Vec3} (hr : Nonlinear r) :
     finrank ℝ (vibrationalSubspace m r) = 3 * N - 6 := by
   rw [vibration_codimension hm, rigid_finrank_nonlinear hr]
+/-- A linear molecule has three vibrational coordinates per nucleus minus five. -/
 theorem vibrational_finrank_linear {m : Fin N → ℝ} (hm : ∀ i, 0 < m i)
     {r : Fin N → Vec3} (hr : LinearGeometry r) :
     finrank ℝ (vibrationalSubspace m r) = 3 * N - 5 := by
@@ -194,11 +184,13 @@ def inverseSqrtMass (m : ι → ℝ) := diagonal fun i => (√(m i))⁻¹
 /-- Force matrix scaled by inverse square root masses on both sides. -/
 def weightedHessian (m : ι → ℝ) (F : Matrix ι ι ℝ) :=
   inverseSqrtMass m * F * inverseSqrtMass m
+/-- Mass weighting preserves Hermitian symmetry of the force matrix. -/
 theorem weightedHessian_isHermitian (m : ι → ℝ) {F : Matrix ι ι ℝ} (hF : F.IsHermitian) :
     (weightedHessian m F).IsHermitian := by
   have hD := isHermitian_diagonal (fun i => (√(m i))⁻¹)
   rw [weightedHessian, IsHermitian, conjTranspose_mul, conjTranspose_mul,
     show (inverseSqrtMass m)ᴴ = inverseSqrtMass m from hD.eq, hF.eq, Matrix.mul_assoc]
+/-- Inverting the mass matrix converts the generalized eigenproblem to the GF equation. -/
 theorem generalized_iff_GF {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     (F : Matrix ι ι ℝ) (v : ι → ℝ) (l : ℝ) :
     F *ᵥ v = l • (diagonal m *ᵥ v) ↔ ((diagonal m)⁻¹ * F) *ᵥ v = l • v := by
@@ -211,6 +203,7 @@ theorem generalized_iff_GF {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   · intro h
     have hh := congrArg (fun x => diagonal m *ᵥ x) h
     simpa only [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ hu, mulVec_smul] using hh
+/-- Mass weighting converts generalized modes to eigenvectors of the weighted Hessian. -/
 theorem generalized_iff_weighted {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     (F : Matrix ι ι ℝ) (v : ι → ℝ) (l : ℝ) :
     F *ᵥ v = l • (diagonal m *ᵥ v) ↔
@@ -229,6 +222,7 @@ theorem generalized_iff_weighted {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   rw [← Real.sq_sqrt (hm i).le]
   rw [Real.sqrt_sq (Real.sqrt_nonneg _)]
   ring_nf
+/-- A positive semidefinite force matrix gives nonnegative squared mode frequencies. -/
 theorem generalized_eigenvalue_nonneg {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.PosSemidef) {v : ι → ℝ} (hv : v ≠ 0) {l : ℝ}
     (he : F *ᵥ v = l • (diagonal m *ᵥ v)) : 0 ≤ l := by
@@ -250,6 +244,7 @@ private theorem weight_normalBasis {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     massWeight hm (normalBasis hm hF k) =
       WithLp.ofLp ((weightedHessian_isHermitian m hF).eigenvectorBasis k) := by
   simp [normalBasis]
+/-- Each normal basis vector solves the generalized eigenproblem. -/
 theorem normalBasis_generalized {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (k : ι) :
     F *ᵥ normalBasis hm hF k =
@@ -264,6 +259,7 @@ private theorem weighted_dot {m : ι → ℝ} (hm : ∀ i, 0 < m i) (x y : ι �
   change x i * _ = (√(m i) * x i) * (√(m i) * y i)
   rw [mulVec_diagonal]
   linear_combination -(x i * y i) * Real.sq_sqrt (hm i).le
+/-- Normal coordinates are orthogonal in the mass metric. -/
 theorem normalBasis_mass_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (j k : ι) :
     normalBasis hm hF j ⬝ᵥ (diagonal m *ᵥ normalBasis hm hF k) =
@@ -271,6 +267,7 @@ theorem normalBasis_mass_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   rw [weighted_dot hm, weight_normalBasis, weight_normalBasis, dotProduct_comm]
   simpa only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] using
     (orthonormal_iff_ite.mp (weightedHessian_isHermitian m hF).eigenvectorBasis.orthonormal j k)
+/-- Normal coordinates diagonalize the force form. -/
 theorem normalBasis_force_orthogonal {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (j k : ι) :
     normalBasis hm hF j ⬝ᵥ (F *ᵥ normalBasis hm hF k) =
@@ -289,6 +286,7 @@ private theorem quadratic_in_modes (A : Matrix ι ι ℝ) (b : Basis ι ℝ (ι 
   simp only [smul_dotProduct, dotProduct_sum, mulVec_smul, dotProduct_smul, h, smul_eq_mul]
   simp [mul_ite, sq]
   ring
+/-- The kinetic energy is a sum of independent mode contributions. -/
 theorem kinetic_energy_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (P : ι → ℝ) :
     let v := fromModes (normalBasis hm hF) P
@@ -297,6 +295,7 @@ theorem kinetic_energy_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
   rw [quadratic_in_modes _ _ (fun _ => 1) P (fun j k => by
     simpa using normalBasis_mass_orthogonal hm hF j k)]
   simp
+/-- The potential energy separates into frequency-weighted mode contributions. -/
 theorem potential_energy_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {F : Matrix ι ι ℝ} (hF : F.IsHermitian) (Q : ι → ℝ) :
     let x := fromModes (normalBasis hm hF) Q
@@ -326,13 +325,13 @@ structure ModelAssumptions (N : ℕ) where
   position : Fin N → Vec3
   /-- Mass of each nucleus. -/
   mass : Fin N → ℝ
-  mass_pos : ∀ i, 0 < mass i
+  /-- Positive nuclear masses. -/ mass_pos : ∀ i, 0 < mass i
   /-- Cartesian force-constant matrix. -/
   force : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ
-  force_psd : force.PosSemidef
+  /-- Nonnegative harmonic energy. -/ force_psd : force.PosSemidef
 /-- Rigid translations and rotations are zero modes of the Cartesian Hessian. -/
 structure IsolatedMoleculeAssumptions (N : ℕ) extends ModelAssumptions N where
-  rigid_zero : ∀ u ∈ rigidSubspace position, force *ᵥ u = 0
+  /-- Rigid motions are zero modes. -/ rigid_zero : ∀ u ∈ rigidSubspace position, force *ᵥ u = 0
 namespace IsolatedMoleculeAssumptions
 variable (M : IsolatedMoleculeAssumptions N)
 /-- Symmetry annihilates the mixed force term in either order. -/
@@ -503,26 +502,31 @@ def dotProductCLM {N : ℕ} (v : Cartesian N) : Cartesian N →L[ℝ] ℝ :=
 structure IsEuclideanInvariantEquilibrium {N : ℕ}
     (V : Cartesian N → ℝ) (g : Cartesian N → Cartesian N)
     (r : Fin N → Vec3) (F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ) : Prop where
-  hasGrad : ∀ x, HasFDerivAt V (dotProductCLM (g x)) x
-  equilibrium : g (toCartesian r) = 0
+  /-- Cartesian gradient. -/ hasGrad : ∀ x, HasFDerivAt V (dotProductCLM (g x)) x
+  /-- Zero force at equilibrium. -/ equilibrium : g (toCartesian r) = 0
+  /-- Hessian at equilibrium. -/
   hasHessian : HasFDerivAt g F.mulVecLin.toContinuousLinearMap (toCartesian r)
+  /-- Translation symmetry. -/
   trans_invariant : ∀ (t : Vec3) (x : Cartesian N), V (translateConfig t x) = V x
-  rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
+  /-- Proper rotation symmetry. -/ rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
     Rᵀ * R = 1 → R.det = 1 → ∀ x, V (rotateConfig R x) = V x
 /-- Local translation and proper rotation symmetry near a stationary configuration.
 The domain need not contain a whole rigid orbit. -/
 structure IsLocalEuclideanInvariantEquilibrium {N : ℕ} (U : Set (Cartesian N))
     (V : Cartesian N → ℝ) (g : Cartesian N → Cartesian N)
     (r : Fin N → Vec3) (F : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ) : Prop where
-  isOpen : IsOpen U
-  mem : toCartesian r ∈ U
-  hasGrad : ∀ x ∈ U, HasFDerivAt V (dotProductCLM (g x)) x
-  equilibrium : g (toCartesian r) = 0
+  /-- Open domain. -/ isOpen : IsOpen U
+  /-- The reference lies in the domain. -/ mem : toCartesian r ∈ U
+  /-- Local Cartesian gradient. -/ hasGrad : ∀ x ∈ U, HasFDerivAt V (dotProductCLM (g x)) x
+  /-- Zero force at equilibrium. -/ equilibrium : g (toCartesian r) = 0
+  /-- Hessian at equilibrium. -/
   hasHessian : HasFDerivAt g F.mulVecLin.toContinuousLinearMap (toCartesian r)
+  /-- Local translation symmetry. -/
   trans_invariant : ∀ (t : Vec3) x, x ∈ U → translateConfig t x ∈ U →
     V (translateConfig t x) = V x
-  rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
+  /-- Local proper rotation symmetry. -/ rot_invariant : ∀ (R : Matrix (Fin 3) (Fin 3) ℝ),
     Rᵀ * R = 1 → R.det = 1 → ∀ x ∈ U, rotateConfig R x ∈ U → V (rotateConfig R x) = V x
+/-- Each coordinate-axis rotation is orthogonal with determinant one. -/
 theorem elementaryRotations_mem_SO3 (s : ℝ) :
     (rotX s)ᵀ * rotX s = 1 ∧ (rotX s).det = 1 ∧
     (rotY s)ᵀ * rotY s = 1 ∧ (rotY s).det = 1 ∧
@@ -585,10 +589,12 @@ private theorem local_gradient_rotate (h : IsLocalEuclideanInvariantEquilibrium 
     g (toCartesian r) ⬝ᵥ rotateConfig Rᵀ (Pi.single i 1) at he
   rw [hi, h.equilibrium, zero_dotProduct, dotProduct_single_one] at he
   exact he
+/-- A common translation preserves the Cartesian gradient. -/
 theorem gradient_translate_invariant (h : IsEuclideanInvariantEquilibrium V g r F)
     (t : Vec3) (x : Cartesian N) : g (translateConfig t x) = g x :=
   local_gradient_translate (h.toLocal isOpen_univ (Set.mem_univ _)) t x
     (Set.mem_univ _) (Set.mem_univ _)
+/-- A proper rotation takes an equilibrium to another stationary configuration. -/
 theorem gradient_rotate_eq_zero_at_equilibrium (h : IsEuclideanInvariantEquilibrium V g r F)
     {R : Matrix (Fin 3) (Fin 3) ℝ} (hO : Rᵀ * R = 1) (hD : R.det = 1) :
     g (rotateConfig R (toCartesian r)) = 0 :=
@@ -688,6 +694,7 @@ theorem hessian_mulVec_rigid_eq_zero_of_local
     ext j <;> fin_cases j <;> simp
   rw [hw]
   simp only [map_add, map_smul, mulVec_add, mulVec_smul, ht, hX, hY, hZ, smul_zero, add_zero]
+/-- The Hessian of an invariant potential annihilates every rigid velocity at equilibrium. -/
 theorem hessian_mulVec_rigid_eq_zero (h : IsEuclideanInvariantEquilibrium V g r F)
     {u : Cartesian N} (hu : u ∈ rigidSubspace r) : F *ᵥ u = 0 :=
   hessian_mulVec_rigid_eq_zero_of_local (h.toLocal isOpen_univ (Set.mem_univ _)) hu
@@ -700,10 +707,12 @@ def isolatedMoleculeOfLocalEuclideanInvariant (M : ModelAssumptions N)
 def isolatedMoleculeOfEuclideanInvariant (M : ModelAssumptions N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) : IsolatedMoleculeAssumptions N :=
   ⟨M, fun _ hu => hessian_mulVec_rigid_eq_zero h hu⟩
+/-- Euclidean invariance makes force responses orthogonal to rigid velocities. -/
 theorem force_orthogonal_rigid_of_euclideanInvariant (M : ModelAssumptions N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) (v : Cartesian N)
     {u : Cartesian N} (hu : u ∈ rigidSubspace M.position) : u ⬝ᵥ (M.force *ᵥ v) = 0 :=
   (isolatedMoleculeOfEuclideanInvariant M h).force_orthogonal_rigid v hu
+/-- A nonzero squared frequency excludes rigid motion from the corresponding mode. -/
 theorem mode_mem_vibrationalSubspace_of_euclideanInvariant (M : ModelAssumptions N)
     (h : IsEuclideanInvariantEquilibrium V g M.position M.force) {v : Cartesian N} {l : ℝ}
     (hl : l ≠ 0) (he : M.force *ᵥ v = l • (nuclearMass M.mass *ᵥ v)) :
@@ -775,24 +784,12 @@ theorem normalModeSpacing_pos (p : PlanckConstant) {m : ι → ℝ} (_hm : ∀ i
     0 < modeSpacing p (normalEigenvalue m hF k) :=
   div_pos (mul_pos p.h_pos (Real.sqrt_pos.mpr hl)) (mul_pos two_pos Real.pi_pos)
 /-- Recover the angular frequency factor from the mode spacing. -/
-@[chemlib_simp]
-theorem modeSpacing_mul_two_pi (p : PlanckConstant) {l : ℝ} (_hl : 0 < l) :
+@[chemlib_simp] theorem modeSpacing_mul_two_pi (p : PlanckConstant) {l : ℝ} (_hl : 0 < l) :
     modeSpacing p l * (2 * Real.pi) = p.h * Real.sqrt l :=
   div_mul_cancel₀ _ (mul_pos two_pos Real.pi_pos).ne'
 
 end
+/-- One unit mass with identity force matrix satisfies the harmonic assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) :=
   ⟨⟨fun _ => 0, fun _ => 1, fun _ => one_pos, 1, Matrix.PosSemidef.one⟩⟩
-open Chemlib.Foundations
-/-- Restoring force magnitude per displacement with all other coordinates clamped. -/
-noncomputable instance clampedResponse {N : ℕ} :
-    LinearTransportLaw (ModelAssumptions N × (Fin N × Fin 3)) where
-  L m := m.1.force m.2 m.2
-  J m x := m.1.force m.2 m.2 * x
-  nonneg m := m.1.force_psd.diag_nonneg
-  linear _ _ := rfl
-/-- Work against a clamped restoring force is nonnegative. -/
-theorem clamped_work {N : ℕ} (M : ModelAssumptions N) (i : Fin N × Fin 3) (x : ℝ) :
-    0 ≤ x * LinearTransportLaw.J (M, i) x :=
-  LinearTransportLaw.dissipation_nonneg (M, i) x
 end Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes

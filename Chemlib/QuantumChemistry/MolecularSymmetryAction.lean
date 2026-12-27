@@ -8,8 +8,6 @@ public import Chemlib.QuantumChemistry.Operators.Uncertainty
 
 public import Chemlib.QuantumChemistry.Operators.KatoRellich
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Orthogonal symmetries of molecular wavefunctions
@@ -222,9 +220,9 @@ open Chemlib.Foundations.Premises
 theorem sharp_sector {Q : Type*} {d : ℕ} [QuantumHamiltonianSystem Q (Wavefunction d)]
     (q : Q) (x : (op q).domain) (hx : ‖x.val‖ = 1) (E : Quantity Energy)
     (he : (op q).op x = (E.value : ℂ) • x.val) :
-    energySpread q x = 0 ∧ groundEnergy q ≤ E.value :=
+    energySpread q x = 0 ∧ energyLowerBound q ≤ E.value :=
   ⟨eigenstateSpread q x hx E he,
-    groundEnergy_le_eigen q x (norm_ne_zero_iff.mp (hx.trans_ne one_ne_zero)) he⟩
+    energyLowerBound_le_eigen q x (norm_ne_zero_iff.mp (hx.trans_ne one_ne_zero)) he⟩
 
 /-- Integrated energy uncertainty over a free evolution interval. -/
 noncomputable def spreadAction {Q : Type*} {d : ℕ}

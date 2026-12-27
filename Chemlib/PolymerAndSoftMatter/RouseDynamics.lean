@@ -4,11 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 public import Chemlib.Dynamics.Flow
 public import Mathlib.Probability.Moments.Variance
@@ -71,6 +68,7 @@ def connectivity (N : ℕ) : Matrix (Fin N) (Fin N) ℝ := fun i j =>
   (if i = j then 2 else 0) - (if left i = j then 1 else 0) -
     (if right i = j then 1 else 0)
 
+/-- The connectivity matrix takes a discrete second difference with reflected endpoints. -/
 theorem connectivity_apply {N : ℕ} (x : Fin N → ℝ) (i : Fin N) :
     (connectivity N *ᵥ x) i = 2 * x i - x (left i) - x (right i) := by
   simp [mulVec, dotProduct, connectivity, sub_mul, Finset.sum_sub_distrib, ite_mul]
@@ -120,6 +118,7 @@ private lemma mode_right {N : ℕ} (p : ℕ) (i : Fin N) :
       sin_nat_mul_pi]
     ring
 
+/-- Cosine modes diagonalize the chain connectivity matrix. -/
 theorem cosine_eigenvector {N : ℕ} (p : Fin N) :
     connectivity N *ᵥ mode p.val = eigenvalue N p.val • mode p.val := by
   ext i
@@ -131,9 +130,11 @@ theorem cosine_eigenvector {N : ℕ} (p : Fin N) :
   nlinarith [congrArg (fun x : ℝ => x * cos (waveNumber N p * (i.val + 1/2)))
       (sin_sq_add_cos_sq (waveNumber N p / 2))]
 
+/-- Translation has zero eigenvalue. -/
 @[simp] theorem eigenvalue_zero (N : ℕ) : eigenvalue N 0 = 0 := by
   simp [eigenvalue, waveNumber]
 
+/-- The translation mode is constant on all beads. -/
 @[simp] theorem mode_zero {N : ℕ} (i : Fin N) : mode 0 i = 1 := by
   simp [mode, waveNumber]
 
@@ -146,6 +147,7 @@ private lemma angle_bounds {N : ℕ} (p : Fin N) :
   rw [div_lt_iff₀ hn, mul_comm π]
   exact mul_lt_mul_of_pos_right hp pi_pos
 
+/-- The eigenvalues increase strictly with the mode index. -/
 theorem eigenvalue_strictMono (N : ℕ) : StrictMono (fun p : Fin N => eigenvalue N p) := by
   intro p q hpq
   have hp := angle_bounds p
@@ -161,6 +163,7 @@ theorem eigenvalue_strictMono (N : ℕ) : StrictMono (fun p : Fin N => eigenvalu
   unfold eigenvalue
   nlinarith [sq_pos_of_pos (sub_pos.mpr hs), mul_nonneg hpos (sub_nonneg.mpr hs.le)]
 
+/-- Every chain eigenvalue is less than four. -/
 theorem eigenvalue_lt_four {N : ℕ} (p : Fin N) : eigenvalue N p < 4 := by
   obtain ⟨ha,hb⟩ := angle_bounds p
   have hs := strictMonoOn_sin (show waveNumber N p / 2 ∈ Icc (-(π/2)) (π/2) from
@@ -170,6 +173,7 @@ theorem eigenvalue_lt_four {N : ℕ} (p : Fin N) : eigenvalue N p < 4 := by
   unfold eigenvalue
   nlinarith [mul_pos (sub_pos.mpr hs) (show 0 < 1 + sin (waveNumber N p / 2) by linarith)]
 
+/-- Distinct cosine modes are orthogonal. -/
 theorem cosine_orthogonal {N : ℕ} {p q : Fin N} (hpq : p ≠ q) :
     mode (N := N) p ⬝ᵥ mode q = 0 := by
   have h := dotProduct_mulVec (mode (N := N) p) (connectivity N) (mode q)
@@ -178,6 +182,7 @@ theorem cosine_orthogonal {N : ℕ} {p q : Fin N} (hpq : p ≠ q) :
   exact (mul_eq_mul_right_iff.mp h).resolve_left
     (Ne.symm ((eigenvalue_strictMono N).injective.ne hpq))
 
+/-- Each cosine mode is a nonzero vector. -/
 theorem mode_ne_zero {N : ℕ} (p : Fin N) : mode (N := N) p ≠ 0 := by
   let i : Fin N := ⟨0, Nat.zero_lt_of_lt p.isLt⟩
   have ha := angle_bounds p
@@ -187,6 +192,7 @@ theorem mode_ne_zero {N : ℕ} (p : Fin N) : mode (N := N) p ≠ 0 := by
   apply h.ne'
   simpa [mode, i, div_eq_mul_inv] using congrFun hz i
 
+/-- Cosine modes span all bead configurations. -/
 theorem cosine_modes_span (N : ℕ) :
     Submodule.span ℝ (Set.range (fun p : Fin N => mode (N := N) p.val)) = ⊤ := by
   have hi := Module.End.eigenvectors_linearIndependent' (connectivity N).mulVecLin
@@ -205,6 +211,7 @@ theorem eigenvalue_pos {N p : ℕ} (hp : 0 < p) (hpN : p < N) : 0 < eigenvalue N
 def spring (M : GaussianChainSpring.ModelAssumptions) (T : ℝ) : ℝ :=
   M.segments * GaussianChainSpring.stiffness M T
 
+/-- The Gaussian spring stiffness is three thermal energies per squared segment length. -/
 theorem spring_eq (M : GaussianChainSpring.ModelAssumptions) (T : ℝ) :
     spring M T = 3 * M.kB * T / M.length ^ 2 := by
   have hs : (M.segments : ℝ) ≠ 0 := by exact_mod_cast M.segments_pos.ne'
@@ -224,6 +231,7 @@ theorem modal_drift {N : ℕ} (p : Fin N) (k friction : ℝ) (x : Fin N → ℝ)
     cosine_eigenvector, smul_dotProduct]
   simp [smul_eq_mul, mul_assoc]
 
+/-- The first internal mode has the longest relaxation time. -/
 theorem longest_relaxation {k friction : ℝ} (hk : 0 < k) (hf : 0 < friction)
     {N p : ℕ} (hp : 0 < p) (hpN : p < N) :
     relaxationTime k friction N p ≤ relaxationTime k friction N 1 := by
@@ -250,6 +258,7 @@ theorem mode_trajectory {N : ℕ} (p : Fin N) (k friction amplitude : ℝ) :
   convert (((((hasDerivAt_id t).const_mul r).exp).const_mul amplitude).mul_const
     (mode (N := N) p.val i)) using 1 <;> simp [r, smul_eq_mul]; ring
 
+/-- The signed mode decay rate is minus the reciprocal relaxation time. -/
 theorem relaxation_rate {N p : ℕ} {k friction : ℝ} (hk : 0 < k) (hf : 0 < friction)
     (hp : 0 < p) (hpN : p < N) :
     -k / friction * eigenvalue N p = -1 / relaxationTime k friction N p := by
@@ -291,6 +300,7 @@ theorem relaxation_spectrum_limit {p : ℕ} (hp : 0 < p) {k : ℝ} (hk : 0 < k) 
   · simp only [div_div, mul_pow]
     ac_rfl
 
+/-- The longest relaxation time grows quadratically with the bead count. -/
 theorem longest_relaxation_limit (M : GaussianChainSpring.ModelAssumptions)
     {T : ℝ} (hT : 0 < T) (friction : ℝ) :
     Tendsto (fun N : ℕ => relaxationTime (spring M T) friction N 1 / (N : ℝ)^2)
@@ -388,6 +398,7 @@ theorem shear_autocorrelation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
       rw [integral_prod_mul (fun z => X p z * X0 q z) (fun z => X p z * X0 q z), hc p hp q hq, sq]
     _ = _ := by simp [ite_pow, hp, S]
 
+/-- Stress relaxation is a weighted sum of decaying exponentials. -/
 theorem stress_relaxation_sum (N : ℕ) (w : ℝ) (tau : ℕ → ℝ) (t : ℝ) :
     stressModulus N w tau t = w * ∑ p ∈ Finset.Ico 1 N, exp ((-2 / tau p) * t) := by
   unfold stressModulus
@@ -398,6 +409,7 @@ theorem stress_relaxation_sum (N : ℕ) (w : ℝ) (tau : ℕ → ℝ) (t : ℝ) 
   congr 1
   ring
 
+/-- Integrating the stress modulus gives the weighted sum of half the mode times. -/
 theorem viscosity_integral (N : ℕ) (w : ℝ) (tau : ℕ → ℝ)
     (htau : ∀ p ∈ Finset.Ico 1 N, 0 < tau p) :
     ∫ t in Ioi (0 : ℝ), stressModulus N w tau t =
@@ -529,10 +541,12 @@ private lemma terminal_limit (d : ℕ) (N : ℕ) (w : ℝ) (s : ℕ → ℝ) :
   field_simp
   simp [mul_pow, mul_comm]
 
+/-- The low-frequency storage coefficient is the weighted second moment of mode times. -/
 theorem storage_terminal (N : ℕ) (w : ℝ) (s : ℕ → ℝ) :
     Tendsto (fun x => dynamicModulus storageKernel N w s x / x^2)
       (𝓝[≠] 0) (𝓝 (w * ∑ p ∈ Finset.Ico 1 N, (s p)^2)) := terminal_limit 2 N w s
 
+/-- The low-frequency loss coefficient is the weighted first moment of mode times. -/
 theorem loss_terminal (N : ℕ) (w : ℝ) (s : ℕ → ℝ) :
     Tendsto (fun x => dynamicModulus lossKernel N w s x / x)
       (𝓝[≠] 0) (𝓝 (w * ∑ p ∈ Finset.Ico 1 N, s p)) := by
@@ -605,6 +619,7 @@ private lemma quartic_sum :
     (fun x _ => by unfold quarticStorage quarticLoss; positivity) hl]
   simp [quarticPrimitive]
 
+/-- Evaluate the two quartic integrals entering the continuum moduli. -/
 theorem quartic_integrals :
     (∫ x : ℝ in Ioi 0, 1 / (1+x^4)) = π / (2 * √2) ∧
     (∫ x : ℝ in Ioi 0, x^2 / (1+x^4)) = π / (2 * √2) := by
@@ -733,21 +748,5 @@ noncomputable def modeLifetime
     toUnits u (modeLifetime friction k N p) =
       toUnits u friction / (eigenvalue N p * toUnits u k) := by
   simp only [modeLifetime, toUnits_cast, toUnits_div, toUnits_smul]
-
-open Chemlib.Foundations
-
-/-- Elastic force magnitude per unit extension of a Rouse spring. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
-  L m := m.springConstant
-  J m x := (m.springConstant) * x
-  nonneg m := m.springConstant_pos.le
-  linear _ _ := rfl
-
-/-- The modal stiffness sets the inverse relaxation time through bead friction. -/
-theorem modal_force_time (m : ModelAssumptions) {p : ℕ} (hp : 0 < p) (hn : p < m.beads) :
-    LinearTransportLaw.J m (eigenvalue m.beads p) *
-      relaxationTime m.springConstant m.friction m.beads p = m.friction := by
-  rw [LinearTransportLaw.linear, relaxationTime]
-  exact mul_div_cancel₀ _ (mul_pos m.springConstant_pos (eigenvalue_pos hp hn)).ne'
 
 end Chemlib.PolymerAndSoftMatter.RouseDynamics

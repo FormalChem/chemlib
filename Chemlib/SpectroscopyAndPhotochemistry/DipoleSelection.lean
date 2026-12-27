@@ -10,12 +10,10 @@ public import Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
 
 public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 public import Chemlib.Foundations.Units
-public import Chemlib.Meta.DimEq
 public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 public import Chemlib.SpectroscopyAndPhotochemistry.StarkEffect
 public import Chemlib.QuantumChemistry.PerturbationSeries
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 
 /-!
 # Reduced rotor matrix elements and the analytic Stark branch
@@ -63,6 +61,7 @@ def casimir (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 /-- Matrix commutator `C * D - D * C`. -/
 def comm (C D : Matrix (Fin N) (Fin N) ℝ) := C * D - D * C
 
+/-- The real dipole matrix is Hermitian. -/
 theorem dipole_symmetric (d : Fin N → ℝ) : (dipole d).IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro i j
@@ -85,6 +84,7 @@ theorem casimir_identity (d : Fin N → ℝ) :
     ring
   · ring
 
+/-- With nonzero couplings the allowed transitions are exactly adjacent levels. -/
 theorem allowed_iff (d : Fin N → ℝ) (h : ∀ j, d j ≠ 0) (i j : Fin N) :
     dipole d i j ≠ 0 ↔ i.val = j.val + 1 ∨ j.val = i.val + 1 := by
   simp only [dipole, raising, Matrix.add_apply, Matrix.of_apply, Matrix.transpose_apply]
@@ -98,6 +98,7 @@ theorem allowed_iff (d : Fin N → ℝ) (h : ∀ j, d j ≠ 0) (i j : Fin N) :
 def strength (B kT : ℝ) (d : Fin N → ℝ) (i j : Fin N) : ℝ :=
   lineIntensity B kT j.val * (dipole d i j)^2 * |energy B i.val - energy B j.val|
 
+/-- A nonadjacent transition has zero dipole element and zero strength. -/
 theorem forbidden (B kT : ℝ) (d : Fin N → ℝ) (i j : Fin N)
     (a : i.val ≠ j.val + 1) (b : j.val ≠ i.val + 1) :
     dipole d i j = 0 ∧ strength B kT d i j = 0 := by
@@ -134,6 +135,7 @@ variable {s : Sector N} {δ B μ F α l q : ℝ}
 /-- Uniform lower bound `δ` on the absolute energy-gap magnitude `|s.gap i|` in `s`. -/
 def Separated (s : Sector N) (δ : ℝ) : Prop := ∀ i, δ ≤ |s.gap i|
 
+/-- A positive separation bound excludes zero gaps. -/
 theorem nondegenerate (hd : 0 < δ) (hg : Separated s δ) (i : Fin N) : s.gap i ≠ 0 :=
   abs_pos.mp (hd.trans_le (hg i))
 
@@ -152,6 +154,7 @@ def starkSeries (s : Sector N) (μ : ℝ) (hg : ∀ i, s.gap i ≠ 0)
     intro i j
     simp [hs i j]
 
+/-- The perturbation series recovers the first two energy-jet coefficients. -/
 theorem jet_coefficients (j : EnergyJet s μ F α l q) (hg : ∀ i, s.gap i ≠ 0)
     (hs : ∀ i k, s.block i k = s.block k i) :
     let P := starkSeries s μ hg hs
@@ -177,6 +180,7 @@ theorem jet_coefficients (j : EnergyJet s μ F α l q) (hg : ∀ i, s.gap i ≠ 
     intro i _
     ring
 
+/-- A sufficiently weak field gives convergence of the Stark perturbation series. -/
 theorem field_convergence (μ : ℝ) (hd : 0 < δ) (hg : Separated s δ)
     (hs : ∀ i j, s.block i j = s.block j i) (hb : 0 < B)
     (hn : (starkSeries s μ (nondegenerate hd hg) hs).perturbationNorm ≤ B)
@@ -198,12 +202,14 @@ theorem field_convergence (μ : ℝ) (hd : 0 < δ) (hg : Separated s δ)
   exact ⟨lt_of_le_of_lt (mul_le_mul_of_nonneg_left hn (abs_nonneg F)) hf,
     e, w, p, r, he, hw, h F ht⟩
 
+/-- The ground rotor sector has a symmetric block and separation at least twice B. -/
 theorem ground_gap (hb : 0 < B) :
     Separated (groundSector B) (2 * B) ∧
       ∀ i j, (groundSector B).block i j = (groundSector B).block j i := by
   refine ⟨fun i => ?_, fun _ _ => rfl⟩
   simp [groundSector, linePosition_eq, abs_of_pos hb]
 
+/-- The excited linear rotor sector has a symmetric block and separation at least twice B. -/
 theorem linear_gap (hb : 0 < B) {J : ℕ} (hj : 0 < J) (M : ℤ) :
     Separated (linearSector B J M) (2 * B) ∧
       ∀ i j, (linearSector B J M).block i j = (linearSector B J M).block j i := by
@@ -286,6 +292,7 @@ structure RotorLine (n : ℕ) where
 
 variable {n : ℕ}
 
+/-- A rotor line scales incident intensity by its nonnegative transition strength. -/
 instance : LinearTransportLaw (RotorLine n) where
   L m := strength m.B m.kT m.d m.i m.j
   J m x := strength m.B m.kT m.d m.i m.j * x
@@ -294,19 +301,6 @@ instance : LinearTransportLaw (RotorLine n) where
       (RotationalSpectrum.lineIntensity_pos _ _ _ (Nat.cast_nonneg _)).le (sq_nonneg _))
       (abs_nonneg _)
   linear _ _ := rfl
-
-/-- The response to a unit input gives the channel coefficient. -/
-@[chemlib_simp] theorem RotorLine.unit_response (m : (RotorLine n)) :
-    LinearTransportLaw.J m 1 = strength m.B m.kT m.d m.i m.j := by
-  rw [LinearTransportLaw.linear, mul_one]
-  rfl
-
-/-- Coherent power readings preserve the channel response. -/
-@[chemlib_simp] theorem RotorLine.power_units (m : (RotorLine n))
-    (s : UnitScale) (p : Quantity Power) :
-    toUnits s (LinearTransportLaw.L m • p) = LinearTransportLaw.J m (toUnits s p) := by
-  rw [LinearTransportLaw.linear]
-  chemlib_units
 
 open Chemlib.QuantumChemistry.WignerEckart Chemlib.Foundations.Premises
 

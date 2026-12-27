@@ -6,9 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.ActivatedRateInterface
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.LegendreStability
 public import Chemlib.MaterialsAndSolidState.AvramiKinetics
 
@@ -45,17 +43,20 @@ def criticalRadius (γ g : ℝ) : ℝ := 2 * γ / g
 /-- Free energy of formation at the critical radius. -/
 def barrier (γ g : ℝ) : ℝ := 16 * π * γ^3 / (3 * g^2)
 
+/-- Differentiate the formation energy with respect to nucleus radius. -/
 theorem formationEnergy_hasDerivAt (γ g r : ℝ) :
     HasDerivAt (formationEnergy γ g) (8 * π * r * γ - 4 * π * r^2 * g) r := by
   apply ((((hasDerivAt_pow 2 r).const_mul (4 * π)).mul_const γ).sub
     (((hasDerivAt_pow 3 r).const_mul (4 / 3 * π)).mul_const g)).congr_deriv
   ring
 
+/-- Compute the slope of the formation energy. -/
 theorem formationEnergy_deriv (γ g r : ℝ) :
     deriv (formationEnergy γ g) r = 4 * π * r * (2 * γ - r * g) := by
   rw [(formationEnergy_hasDerivAt ..).deriv]
   ring
 
+/-- Compute the curvature of the formation energy. -/
 theorem formationEnergy_second (γ g r : ℝ) :
     HasDerivAt (deriv (formationEnergy γ g)) (8 * π * γ - 8 * π * r * g) r := by
   rw [show deriv (formationEnergy γ g) = _ from funext fun x =>
@@ -65,14 +66,17 @@ theorem formationEnergy_second (γ g r : ℝ) :
   dsimp
   ring
 
+/-- Positive surface energy and driving force give a positive critical radius. -/
 theorem criticalRadius_pos {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) : 0 < criticalRadius γ g :=
   div_pos (mul_pos (by norm_num) hγ) hg
 
+/-- The critical radius is the unique positive stationary point. -/
 theorem positive_critical_iff {γ g r : ℝ} (_hγ : 0 < γ) (hg : 0 < g) (hr : 0 < r) :
     deriv (formationEnergy γ g) r = 0 ↔ r = criticalRadius γ g := by
   rw [formationEnergy_deriv, mul_eq_zero, or_iff_right (by positivity : 4 * π * r ≠ 0),
     sub_eq_zero, criticalRadius, eq_div_iff hg.ne', eq_comm]
 
+/-- The formation energy has negative curvature at the critical radius. -/
 theorem critical_curvature {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     deriv (deriv (formationEnergy γ g)) (criticalRadius γ g) = -(8 * π * γ) ∧
     deriv (deriv (formationEnergy γ g)) (criticalRadius γ g) < 0 := by
@@ -83,6 +87,7 @@ theorem critical_curvature {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
   rw [heq]
   exact ⟨rfl, neg_lt_zero.mpr (by positivity)⟩
 
+/-- The formation energy increases up to the critical radius. -/
 theorem formationEnergy_strictMonoOn {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     StrictMonoOn (formationEnergy γ g) (Icc 0 (criticalRadius γ g)) := by
   apply strictMonoOn_of_deriv_pos (convex_Icc ..)
@@ -92,6 +97,7 @@ theorem formationEnergy_strictMonoOn {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
   rw [formationEnergy_deriv]
   exact mul_pos (by positivity) (sub_pos.mpr ((lt_div_iff₀ hg).mp hlt))
 
+/-- The formation energy decreases beyond the critical radius. -/
 theorem formationEnergy_strictAntiOn {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     StrictAntiOn (formationEnergy γ g) (Ici (criticalRadius γ g)) := by
   apply strictAntiOn_of_deriv_neg (convex_Ici _)
@@ -102,6 +108,7 @@ theorem formationEnergy_strictAntiOn {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
   rw [formationEnergy_deriv]
   exact mul_neg_of_pos_of_neg (by positivity) (sub_neg.mpr ((div_lt_iff₀ hg).mp hlt))
 
+/-- The critical radius strictly maximizes formation energy on the physical domain. -/
 theorem critical_strict_global_max {γ g r : ℝ} (hγ : 0 < γ) (hg : 0 < g)
     (hr : 0 ≤ r) (hne : r ≠ criticalRadius γ g) :
     formationEnergy γ g r < formationEnergy γ g (criticalRadius γ g) := by
@@ -109,6 +116,7 @@ theorem critical_strict_global_max {γ g r : ℝ} (hγ : 0 < γ) (hg : 0 < g)
   · exact formationEnergy_strictMonoOn hγ hg ⟨hr, h.le⟩ ⟨(criticalRadius_pos hγ hg).le, le_rfl⟩ h
   · exact formationEnergy_strictAntiOn hγ hg (show criticalRadius γ g ≤ _ from le_rfl) h.le h
 
+/-- The critical radius gives a strict local maximum. -/
 theorem critical_strict_local_max {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     ∀ᶠ r in 𝓝[≠] (criticalRadius γ g),
       formationEnergy γ g r < formationEnergy γ g (criticalRadius γ g) := by
@@ -116,6 +124,7 @@ theorem critical_strict_local_max {γ g : ℝ} (hγ : 0 < γ) (hg : 0 < g) :
     (lt_mem_nhds (criticalRadius_pos hγ hg))] with r hne hr
   exact critical_strict_global_max hγ hg hr.le hne
 
+/-- Negative formation energy starts beyond three halves of the critical radius. -/
 theorem growth_threshold {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     3 * γ / g = (3 / 2) * criticalRadius γ g ∧
     ∀ r > 0, formationEnergy γ g r < 0 ↔ 3 * γ / g < r := by
@@ -129,6 +138,7 @@ theorem growth_threshold {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
   exact ⟨fun h => sub_neg.mp (neg_of_mul_neg_right h hpos.le),
     fun h => mul_neg_of_pos_of_neg hpos (sub_neg.mpr h)⟩
 
+/-- The formation energy at the critical radius equals the nucleation barrier. -/
 theorem barrier_at_critical {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     formationEnergy γ g (criticalRadius γ g) = barrier γ g ∧
     barrier γ g = (1 / 3) * (4 * π * (criticalRadius γ g)^2 * γ) := by
@@ -168,11 +178,13 @@ theorem negative_curvature_force_strictMonoOn {γ g : ℝ} (_hγ : 0 < γ) (hg :
   simp only [pressure, deriv.neg, neg_neg] at h
   exact neg_lt_neg h
 
+/-- Differentiate the critical radius with respect to driving force. -/
 theorem criticalRadius_force_hasDerivAt {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     HasDerivAt (criticalRadius γ) (-(2 * γ) / g^2) g := by
   apply ((hasDerivAt_const g (2 * γ)).div (hasDerivAt_id g) hg.ne').congr_deriv
   simp
 
+/-- Differentiate the barrier with respect to driving force. -/
 theorem barrier_force_hasDerivAt {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
     HasDerivAt (barrier γ) (-(32 * π * γ^3) / (3 * g^3)) g := by
   apply ((hasDerivAt_const g _).div ((hasDerivAt_pow 2 g).const_mul 3)
@@ -181,6 +193,7 @@ theorem barrier_force_hasDerivAt {γ g : ℝ} (_hγ : 0 < γ) (hg : 0 < g) :
   field_simp
   ring
 
+/-- Increasing the driving force lowers both critical radius and barrier. -/
 theorem force_dependence {γ : ℝ} (hγ : 0 < γ) :
     StrictAntiOn (criticalRadius γ) (Ioi 0) ∧ StrictAntiOn (barrier γ) (Ioi 0) := by
   have hr {g : ℝ} (hg : 0 < g) := criticalRadius_force_hasDerivAt hγ hg
@@ -199,6 +212,7 @@ theorem force_dependence {γ : ℝ} (hγ : 0 < γ) :
     rw [(hb hpos).deriv]
     exact div_neg_of_neg_of_pos (neg_lt_zero.mpr (by positivity)) (by positivity)
 
+/-- Increasing the surface energy raises both critical radius and barrier. -/
 theorem surface_dependence {g : ℝ} (hg : 0 < g) :
     StrictMonoOn (fun γ => criticalRadius γ g) (Ioi 0) ∧
     StrictMonoOn (fun γ => barrier γ g) (Ioi 0) := by
@@ -212,6 +226,7 @@ theorem surface_dependence {g : ℝ} (hg : 0 < g) :
 /-- Bulk driving force in the linear approximation in undercooling. -/
 def drivingForce (latent melting undercooling : ℝ) : ℝ := latent * undercooling / melting
 
+/-- Turnbull scaling gives inverse and inverse-square undercooling laws. -/
 theorem turnbull_scaling (γ latent melting u : ℝ) (_hγ : 0 < γ)
     (hL : 0 < latent) (hM : 0 < melting) (hu : 0 < u) :
     criticalRadius γ (drivingForce latent melting u) = 2 * γ * melting / (latent * u) ∧
@@ -223,6 +238,7 @@ theorem turnbull_scaling (γ latent melting u : ℝ) (_hγ : 0 < γ)
 /-- Steady-state rate with thermal energy θ = k_B T. -/
 def steadyRate (prefactor γ θ g : ℝ) : ℝ := prefactor * exp (-(barrier γ g) / θ)
 
+/-- At fixed thermal scale the steady nucleation rate increases with driving force. -/
 theorem steadyRate_strictMonoOn {prefactor γ θ : ℝ}
     (hp : 0 < prefactor) (hγ : 0 < γ) (hθ : 0 < θ) :
     StrictMonoOn (steadyRate prefactor γ θ) (Ioi 0) := by
@@ -230,6 +246,7 @@ theorem steadyRate_strictMonoOn {prefactor γ θ : ℝ}
   exact mul_lt_mul_of_pos_left (exp_lt_exp.mpr (div_lt_div_of_pos_right
     (neg_lt_neg ((force_dependence hγ).2 ha hb hab)) hθ)) hp
 
+/-- At fixed thermal scale the nucleation rate increases with undercooling. -/
 theorem fixedThermal_undercooling_strictMonoOn {prefactor γ θ latent melting : ℝ}
     (hp : 0 < prefactor) (hγ : 0 < γ) (hθ : 0 < θ) (hL : 0 < latent) (hM : 0 < melting) :
     StrictMonoOn (fun u => steadyRate prefactor γ θ (drivingForce latent melting u)) (Ioi 0) := by
@@ -260,6 +277,7 @@ theorem fixedThermal_superexponential {γ θ latent melting : ℝ} (prefactor a 
   field_simp
   ring
 
+/-- The fixed-temperature nucleation rate vanishes as undercooling tends to zero. -/
 theorem fixedThermal_tendsto_zero {γ θ latent melting : ℝ} (prefactor : ℝ)
     (hγ : 0 < γ) (hθ : 0 < θ) (hL : 0 < latent) (hM : 0 < melting) :
     Tendsto (fun u => steadyRate prefactor γ θ (drivingForce latent melting u)) (𝓝[>] 0) (𝓝 0) := by
@@ -326,6 +344,7 @@ theorem undercooledRate_nose {prefactor γ k latent melting : ℝ}
     exact rate_lt_of_denominator_lt hp hγ hk hL hM ⟨by linarith [hb.1], hb.2⟩
       ⟨by linarith [ha.1], ha.2⟩ (hright ha.1 hb.1 hab)
 
+/-- The temperature-dependent rate has a unique maximum in the undercooled interval. -/
 theorem undercooledRate_unique_max {prefactor γ k latent melting u : ℝ}
     (hp : 0 < prefactor) (hγ : 0 < γ) (hk : 0 < k) (hL : 0 < latent) (hM : 0 < melting)
     (hu : u ∈ Ioo 0 melting) (hne : u ≠ 2 * melting / 3) :
@@ -343,19 +362,23 @@ driven by the CNT rates. The faster solution has transformed more at every
 positive time and reaches one half strictly earlier. -/
 theorem avrami_acceleration {d : ℕ} {prefactor γ θ a b c v : ℝ} {X Y : ℝ → ℝ}
     (hp : 0 < prefactor) (hγ : 0 < γ) (hθ : 0 < θ) (ha : 0 < a) (hab : a < b)
-    (hX : ModelAssumptions d (steadyRate prefactor γ θ a) c v X)
-    (hY : ModelAssumptions d (steadyRate prefactor γ θ b) c v Y) :
+    (hc : 0 < c) (hv : 0 < v) (hX0 : X 0 = 0) (hY0 : Y 0 = 0)
+    (hX : ∀ t ≥ 0, HasDerivWithinAt X
+      ((1 - X t) * deriv (extendedVolume d (steadyRate prefactor γ θ a) c v) t) (Ici 0) t)
+    (hY : ∀ t ≥ 0, HasDerivWithinAt Y
+      ((1 - Y t) * deriv (extendedVolume d (steadyRate prefactor γ θ b) c v) t) (Ici 0) t) :
     (∀ t > 0, X t < Y t) ∧
     ∃ tx ty : ℝ, 0 < ty ∧ ty < tx ∧ X tx = 1 / 2 ∧ Y ty = 1 / 2 := by
   let ka := rateConstant d (steadyRate prefactor γ θ a) c v
   let kb := rateConstant d (steadyRate prefactor γ θ b) c v
   let n : ℝ := d + 1
   have hn : 0 < n := by dsimp [n]; positivity
-  obtain ⟨hka, hx, _⟩ := modelAssumptions_bridge hX
-  obtain ⟨hkb, hy, _⟩ := modelAssumptions_bridge hY
+  have hrate (g : ℝ) : 0 < steadyRate prefactor γ θ g := mul_pos hp (exp_pos _)
+  obtain ⟨hka, hx, _⟩ := modelAssumptions_bridge (hrate a) hc hv hX0 hX
+  obtain ⟨hkb, hy, _⟩ := modelAssumptions_bridge (hrate b) hc hv hY0 hY
   have hk : ka < kb := div_lt_div_of_pos_right (mul_lt_mul_of_pos_right
     (mul_lt_mul_of_pos_right (steadyRate_strictMonoOn hp hγ hθ ha (ha.trans hab) hab)
-      hX.shape_pos) (pow_pos hX.speed_pos d)) hn
+      hc) (pow_pos hv d)) hn
   constructor
   · intro t ht
     rw [hx ht.le, hy ht.le]
@@ -397,6 +420,7 @@ def criticalSize (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
   Quantity.cast (by dim_eq)
     ((2 : ℝ) • γ / g)
 
+/-- The critical size is twice the surface energy divided by the driving pressure. -/
 @[chemlib_simp] theorem criticalSize_value
     (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
     (criticalSize γ g).value =
@@ -405,6 +429,7 @@ def criticalSize (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
   unfold criticalRadius
   chemlib_units
 
+/-- The critical size transforms as a length. -/
 @[chemlib_simp] theorem criticalSize_toUnits
     (u : UnitScale) (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
     toUnits u (criticalSize γ g) =
@@ -412,10 +437,6 @@ def criticalSize (γ : Quantity (Energy - Area)) (g : Quantity Pressure) :
   simp only [criticalSize, toUnits_cast, toUnits_smul, toUnits_div]
 
 end
-
-end Chemlib.MaterialsAndSolidState.ClassicalNucleation
-
-namespace Chemlib.MaterialsAndSolidState.ClassicalNucleation
 
 open Chemlib.Kinetics.ActivatedRateClass
 
@@ -434,6 +455,7 @@ structure NucleationSite where
   /-- Favorable bulk transformation. -/
   bulk_pos : 0 < g
 
+/-- The classical barrier and attempt frequency define an activated rate law. -/
 noncomputable instance : ActivatedRateLaw NucleationSite where
   prefactor m := m.attempts
   barrier m := barrier m.γ m.g

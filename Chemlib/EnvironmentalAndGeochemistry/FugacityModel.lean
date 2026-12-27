@@ -5,9 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.Premises
-public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.ChemicalEngineering.HenryLaw
 
 /-!
@@ -139,16 +136,19 @@ theorem amount_of_balance (s : EquilibriumState V Z M) (i : ι) :
   rw [s.amount_law, s.concentration_law, fugacity_of_balance]
   ring
 
+/-- Each compartment holds a share of the inventory proportional to its capacity. -/
 theorem mass_fraction (s : EquilibriumState V Z M) (i : ι) :
     s.n i / M = capacityShare V Z i := by
   rw [amount_of_balance, capacityShare]
   field_simp [s.total_pos.ne']
 
+/-- Every compartment holds a positive fraction of the inventory. -/
 theorem mass_fraction_pos (s : EquilibriumState V Z M) (i : ι) : 0 < s.n i / M := by
   rw [s.amount_law, s.concentration_law]
   exact div_pos (mul_pos (s.volume_pos i) (mul_pos (s.capacity_pos i) (s.fugacity_pos i)))
     s.total_pos
 
+/-- The equilibrium inventory fractions sum to one. -/
 theorem mass_fractions_sum_one (s : EquilibriumState V Z M) : ∑ i, s.n i / M = 1 := by
   rw [← Finset.sum_div, s.balance, div_self s.total_pos.ne']
 
@@ -257,41 +257,6 @@ theorem strictAntiOn_other_capacity (hV : ∀ j, 0 < V j) (hZ : ∀ j, 0 < Z j)
     (add_lt_add_left (mul_lt_mul_of_pos_left hxy (hV k)) _)
 
 end Variation
-
-open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
-
-/-- One compartment of variable fugacity capacity in a fixed isothermal environment. -/
-structure CompartmentIsotherm extends PositiveTemperature where
-  /-- Volume of the selected compartment. -/
-  volume : ℝ
-  /-- Combined volume times capacity of all other compartments. -/
-  rest : ℝ
-  volume_pos : 0 < volume
-  rest_pos : 0 < rest
-
-/-- A unit volume and unit background capacity define a two-compartment example. -/
-theorem compartmentIsotherm_nonempty : Nonempty CompartmentIsotherm :=
-  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
-
-noncomputable instance : AdsorptionIsotherm CompartmentIsotherm :=
-  AdsorptionIsotherm.comap fun m =>
-    LangmuirSite.mk (m.volume / m.rest) (div_pos m.volume_pos m.rest_pos)
-
-/-- Varying one capacity coefficient traces the corresponding equilibrium mass share. -/
-theorem coverage_eq_capacityShare [DecidableEq ι] (t : PositiveTemperature)
-    (hV : ∀ j, 0 < V j) (hZ : ∀ j, 0 < Z j) (hcard : 2 ≤ Fintype.card ι)
-    (i : ι) (x : ℝ) :
-    AdsorptionIsotherm.coverage
-      (CompartmentIsotherm.mk t (V i) (remainingCapacity V Z i) (hV i) (by
-        obtain ⟨j, hj⟩ := Fintype.exists_ne_of_one_lt_card hcard i
-        exact Finset.sum_pos (fun k _ => mul_pos (hV k) (hZ k))
-          ⟨j, Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩⟩)) x =
-      capacityShare V (Function.update Z i x) i := by
-  rw [own_share_update]
-  change V i / remainingCapacity V Z i * x / (1 + V i / remainingCapacity V Z i * x) = _
-  have hr := remaining_pos hV hZ hcard i
-  rw [div_mul_eq_mul_div, one_add_div hr.ne', add_comm (remainingCapacity V Z i),
-    div_div_div_cancel_right₀ hr.ne']
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 

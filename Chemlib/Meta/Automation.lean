@@ -12,7 +12,7 @@ public import Chemlib.Meta.Positivity
 public import Chemlib.Meta.FunProp
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
-public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Bridges.DimensionalLaws
 public import Chemlib.Thermodynamics.ChemicalPotential
 public import Chemlib.Kinetics.ArrheniusLaw
 public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm

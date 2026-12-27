@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.PolymerAndSoftMatter.RouseDynamics
 public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 public import Mathlib.Analysis.Convex.Deriv
@@ -54,6 +53,7 @@ structure ModelAssumptions where
   b_pos : 0 < b
   v_pos : 0 < v
 
+/-- Positive parameter values realize the Flory model. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
@@ -95,6 +95,7 @@ private lemma coeff_pos {N : ℝ} (hN : 0 < N) :
   have := M.v_pos
   constructor <;> dsimp only [elasticCoeff, interactionCoeff] <;> positivity
 
+/-- The Flory radius is positive in positive dimension at positive chain length. -/
 theorem floryRadius_pos {d N : ℝ} (hd : 0 < d) (hN : 0 < N) : 0 < floryRadius M d N := by
   have := M.v_pos
   have := M.b_pos
@@ -130,6 +131,7 @@ private lemma deriv_strictMono {d N : ℝ} (hd : 0 < d) (hN : 0 < N) :
   exact sub_lt_sub (mul_lt_mul_of_pos_left hxy (mul_pos two_pos ha))
     (mul_lt_mul_of_pos_left (rpow_lt_rpow_of_neg hx hxy (by linarith)) (mul_pos hc hd))
 
+/-- The free energy is strictly convex on positive radii. -/
 theorem freeEnergy_strictConvexOn {d N : ℝ} (hd : 0 < d) (hN : 0 < N) :
     StrictConvexOn ℝ (Ioi 0) (freeEnergy M d N) := by
   apply StrictMonoOn.strictConvexOn_of_deriv (convex_Ioi _)
@@ -154,12 +156,14 @@ private lemma critical_at_radius {d N : ℝ} (hd : 0 < d) (hN : 0 < N) :
   field_simp [hp.ne', hN.ne', hb]
   linear_combination M.thermalEnergy * hpow
 
+/-- Only the Flory radius makes the free-energy derivative vanish. -/
 theorem critical_iff {d N R : ℝ} (hd : 0 < d) (hN : 0 < N) (hR : 0 < R) :
     deriv (freeEnergy M d N) R = 0 ↔ R = floryRadius M d N := by
   have hf := (critical_at_radius M hd hN).deriv
   rw [← hf]
   exact (deriv_strictMono M hd hN).injOn.eq_iff hR (floryRadius_pos M hd hN)
 
+/-- The Flory radius strictly minimizes the free energy. -/
 theorem freeEnergy_strict_minimum {d N R : ℝ} (hd : 0 < d) (hN : 0 < N)
     (hR : 0 < R) (hne : R ≠ floryRadius M d N) :
     freeEnergy M d N (floryRadius M d N) < freeEnergy M d N R := by
@@ -189,11 +193,13 @@ theorem gaussian_freeEnergy_strict_minimum (G : GaussianChainSpring.ModelAssumpt
   simp only [freeEnergy, elasticEnergy_eq_stretching_work M G hT hb] at h
   linarith
 
+/-- Evaluate the Flory exponent in dimensions one through four. -/
 theorem floryExponent_dimensions :
     floryExponent 1 = 1 ∧ floryExponent 2 = 3 / 4 ∧
     floryExponent 3 = 3 / 5 ∧ floryExponent 4 = 1 / 2 := by
   norm_num [floryExponent]
 
+/-- In three dimensions the Flory radius scales as chain length to the three-fifths power. -/
 theorem floryRadius_three (N : ℝ) :
     floryRadius M 3 N = (M.v * M.b ^ 2) ^ (1 / 5 : ℝ) * N ^ (3 / 5 : ℝ) := by
   norm_num [floryRadius, floryExponent, show 3 * M.v * M.b ^ 2 / 3 = M.v * M.b ^ 2 by ring]
@@ -207,6 +213,7 @@ def swellingRatio (N : ℝ) := floryRadius M 3 N / idealRadius M N
 /-- Dimensionless measure of excluded-volume interactions in three dimensions. -/
 def fixmanParameter (N : ℝ) := (M.v / M.b ^ 3) * √N
 
+/-- Swelling grows as the tenth root of chain length. -/
 theorem swelling_power_law {N : ℝ} (hN : 0 < N) :
     swellingRatio M N = (M.v / M.b ^ 3) ^ (1 / 5 : ℝ) * N ^ (1 / 10 : ℝ) := by
   have hb := M.b_pos
@@ -220,6 +227,7 @@ theorem swelling_power_law {N : ℝ} (hN : 0 < N) :
     show (3 / 5 : ℝ) = 1 / 10 + 1 / 2 by norm_num, rpow_add hN]
   field_simp
 
+/-- Swelling is the fifth root of the Fixman parameter. -/
 theorem swelling_eq_fixman {N : ℝ} (hN : 0 < N) :
     swellingRatio M N = fixmanParameter M N ^ (1 / 5 : ℝ) := by
   have := M.v_pos
@@ -228,6 +236,7 @@ theorem swelling_eq_fixman {N : ℝ} (hN : 0 < N) :
     sqrt_eq_rpow, ← rpow_mul hN.le]
   norm_num
 
+/-- The swelling ratio diverges in the long-chain limit. -/
 theorem swelling_tendsto_atTop : Tendsto (swellingRatio M) atTop atTop := by
   have := M.v_pos
   have := M.b_pos
@@ -235,6 +244,7 @@ theorem swelling_tendsto_atTop : Tendsto (swellingRatio M) atTop atTop := by
     (show 0 < (M.v / M.b ^ 3) ^ (1 / 5 : ℝ) by positivity)).congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with N hN using (swelling_power_law M hN).symm
 
+/-- Long enough chains have swelling ratio above one. -/
 theorem swelling_eventually_gt_one : ∀ᶠ N in atTop, 1 < swellingRatio M N :=
   (swelling_tendsto_atTop M).eventually_gt_atTop 1
 
@@ -242,6 +252,7 @@ theorem swelling_eventually_gt_one : ∀ᶠ N in atTop, 1 < swellingRatio M N :=
 def idealEnergyRatio (N : ℝ) :=
   interactionEnergy M 3 N (idealRadius M N) / elasticEnergy M N (idealRadius M N)
 
+/-- The ideal-size energy ratio is two thirds of the Fixman parameter. -/
 theorem idealEnergyRatio_eq_fixman {N : ℝ} (hN : 0 < N) :
     idealEnergyRatio M N = (2 / 3 : ℝ) * fixmanParameter M N := by
   have hb := M.b_pos
@@ -258,6 +269,7 @@ theorem idealEnergyRatio_eq_fixman {N : ℝ} (hN : 0 < N) :
 /-- Chain length where repulsion and stretching balance at the ideal size. -/
 def crossoverLength := (3 * M.b ^ 3 / (2 * M.v)) ^ 2
 
+/-- Express the crossover length in terms of segment length and excluded volume. -/
 theorem crossoverLength_formula : crossoverLength M = (9 / 4 : ℝ) * M.b ^ 6 / M.v ^ 2 := by
   unfold crossoverLength
   ring
@@ -268,6 +280,7 @@ private lemma crossover_pos : 0 < crossoverLength M := by
   unfold crossoverLength
   positivity
 
+/-- The two energy contributions agree at crossover. -/
 theorem idealEnergyRatio_at_crossover : idealEnergyRatio M (crossoverLength M) = 1 := by
   have := M.b_pos
   have := M.v_pos
@@ -346,10 +359,8 @@ theorem ideal_size (m : FloryExponent.ModelAssumptions) (n : ℕ) :
 /-- With N bonds of the Rouse statistical length, the continuum gyration
 variance times the spring stiffness is N times half the thermal energy. -/
 theorem rouse_variance (m : RouseDynamics.ModelAssumptions) {n : ℝ} (hn : 0 < n) :
-    RadiusOfGyration.gaussianRadiusSq n m.length * LinearTransportLaw.J m 1 =
+    RadiusOfGyration.gaussianRadiusSq n m.length * m.springConstant =
       n * m.kB * m.T / 2 := by
-  rw [LinearTransportLaw.linear, mul_one]
-  change _ * m.springConstant = _
   rw [RadiusOfGyration.gaussianRadiusSq_eq hn, m.gaussian_spring]
   have hl := m.length_pos
   field_simp
@@ -362,8 +373,9 @@ theorem rouse_size_time (m : RouseDynamics.ModelAssumptions) {n : ℝ} (hn : 0 <
     RadiusOfGyration.gaussianRadiusSq n m.length * m.friction =
       n * m.kB * m.T / 2 * RouseDynamics.eigenvalue m.beads p *
         RouseDynamics.relaxationTime m.springConstant m.friction m.beads p := by
-  rw [← rouse_variance m hn]
-  conv_lhs => rw [← RouseDynamics.modal_force_time m hp hb]
-  simp only [LinearTransportLaw.linear, mul_one, mul_assoc]
+  rw [← rouse_variance m hn, RouseDynamics.relaxationTime]
+  have he := RouseDynamics.eigenvalue_pos hp hb
+  have hk := m.springConstant_pos
+  field_simp
 
 end Chemlib.PolymerAndSoftMatter.FloryExponent

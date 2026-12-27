@@ -705,14 +705,14 @@ end Chemlib.Structure.DegreeSequences
 
 namespace Chemlib.Structure.DegreeSequences
 
-open MolecularStructureSystem
+open MolecularStructure
 
-variable {M V Γ : Type*} [MolecularStructureSystem M V Γ] (m : M)
+variable {M V Γ : Type*} (sys : MolecularStructure M V Γ) (m : M)
 
 /-- The abstract coordination profile is realized by the underlying bond graph. -/
-theorem coordination_graphical [Fintype V] : Graphical (degree m) := by
+theorem coordination_graphical [Fintype V] : Graphical (degree sys m) := by
   classical
-  refine ⟨graph m, funext fun v => ?_⟩
-  exact ((graph m).ncard_neighborSet v).symm
+  refine ⟨graph sys m, funext fun v => ?_⟩
+  exact ((graph sys m).ncard_neighborSet v).symm
 
 end Chemlib.Structure.DegreeSequences

@@ -21,7 +21,7 @@
 \label{Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms}
 \lean{Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms}
 \leanok
-\uses{Chemlib.Meta.ChemTacticsCore,Chemlib.OrganicAndInorganic.CurtinHammettPrinciple,Chemlib.OrganicAndInorganic.HammettEquation}
+\uses{Chemlib.OrganicAndInorganic.CurtinHammettPrinciple,Chemlib.OrganicAndInorganic.HammettEquation}
 \proves{Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms.parent_loss_both_routes}
 \noindent\textit{Primary literature:} FormalChem semantic audit, SA-M4-W14-LigandSubstitutionMechanisms-v2.\par
 
@@ -29,7 +29,7 @@
 \label{Chemlib.OrganicAndInorganic.HSABHardness}
 \lean{Chemlib.OrganicAndInorganic.HSABHardness}
 \leanok
-\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.OrganicAndInorganic.HSABHardness.quadratic_taylor_remainder}
 \noindent\textit{Primary literature:} Parr and Pearson, J. Am. Chem. Soc. 105 (1983), 7512-7516.\par
 
@@ -45,7 +45,7 @@
 \label{Chemlib.OrganicAndInorganic.WadeMingosClusterRules}
 \lean{Chemlib.OrganicAndInorganic.WadeMingosClusterRules}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.Structure.StructureClass}
+\uses{Chemlib.Foundations.Premises,Chemlib.Meta.ChemTacticsCore}
 \proves{Chemlib.OrganicAndInorganic.WadeMingosClusterRules.closo_rule}
 \noindent\textit{Primary literature:} Wade, Chem. Commun. (1971), doi:10.1039/C29710000792; Stone and Alderton, Inorg. Chem. (1982), doi:10.1021/ic00136a034; Mingos, Chem. Commun. (1983), doi:10.1039/C39830000706.\par
 
@@ -53,7 +53,7 @@
 \label{Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation}
 \lean{Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability,Chemlib.OrganicAndInorganic.HSABHardness}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability,Chemlib.OrganicAndInorganic.HSABHardness}
 \proves{Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.klopmanSalem_decomposition}
 \noindent\textit{Primary literature:} Fleming, *Frontier Orbitals and Organic Chemical Reactions*, chapter 2.\par
 
@@ -61,7 +61,7 @@
 \label{Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle}
 \lean{Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleClass,Chemlib.Meta.ChemTacticsCore,Chemlib.Meta.SimpSets,Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination,Chemlib.OrganicAndInorganic.KineticIsotopeEffect,Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms,Chemlib.OrganicAndInorganic.WadeMingosClusterRules}
+\uses{Chemlib.Foundations.Premises,Chemlib.Kinetics.MassAction,Chemlib.Kinetics.ReversibleClass,Chemlib.OrganicAndInorganic.E2AntiPeriplanarElimination,Chemlib.OrganicAndInorganic.KineticIsotopeEffect,Chemlib.OrganicAndInorganic.LigandSubstitutionMechanisms,Chemlib.OrganicAndInorganic.WadeMingosClusterRules,Chemlib.Structure.StructureClass}
 \proves{Chemlib.OrganicAndInorganic.OrganometallicCatalyticCycle.turnover_closed_form}
 \noindent\textit{Primary literature:} Kozuch and Shaik, Acc. Chem. Res. 44 (2011), 101-110.\par
 
@@ -85,6 +85,6 @@
 \label{Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability}
 \lean{Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability}
 \leanok
-\uses{Chemlib.Electrochemistry.Marcus,Chemlib.Meta.ChemTacticsCore,Chemlib.QuantumChemistry.VariationalPrinciple,Chemlib.Structure.MatchingPolynomialQuantity,Chemlib.Structure.WienerIndex}
+\uses{Chemlib.Electrochemistry.Marcus,Chemlib.QuantumChemistry.VariationalPrinciple,Chemlib.Structure.MatchingPolynomialQuantity,Chemlib.Structure.WienerIndex}
 \proves{Chemlib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary}
 \noindent\textit{Primary literature:} Lowry and Richardson, Mechanism and Theory in Organic Chemistry, 3rd ed. (1987), Ch. 4.\par

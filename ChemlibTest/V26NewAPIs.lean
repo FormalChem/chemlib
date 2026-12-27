@@ -36,8 +36,8 @@ example {M : Type*} [LinearTransportLaw M] (m : M) (x : ℝ) :
     0 ≤ x * LinearTransportLaw.J m x :=
   LinearTransportLaw.dissipation_nonneg m x
 
-example {M E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [LinearFluxLaw M E]
-    (m : M) (x : E) : LinearFluxLaw.dissipation m x = LinearFluxLaw.symmPart m x x :=
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (m : LinearFluxLaw E) (x : E) : LinearFluxLaw.dissipation m x = LinearFluxLaw.symmPart m x x :=
   LinearFluxLaw.dissipation_eq_symm_part m x
 
 open Kinetics Kinetics.ReversibleInterface
@@ -47,8 +47,8 @@ noncomputable section
 example : StoichiometricSystem (StoichiometricSystem.KineticStoich (Fin 3) (Fin 2) (Fin 1))
     (Fin 3) (Fin 1) := inferInstance
 example : LinearTransportLaw LinearTransportLaw.FickSlab := inferInstance
-example : LinearFluxLaw (LinearFluxLaw.OnsagerLinearFlux 2)
-    (Thermodynamics.EntropyProduction.Force 2) := inferInstance
+example (a : Thermodynamics.EntropyProduction.System 2) :
+    LinearFluxLaw (Thermodynamics.EntropyProduction.Force 2) := a.fluxLaw
 example : ReversibleInterface ButlerVolmer ℝ := inferInstance
 
 end

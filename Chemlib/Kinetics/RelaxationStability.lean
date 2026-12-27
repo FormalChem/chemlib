@@ -13,8 +13,6 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Chemlib.Kinetics.ReversibleFirstOrder
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Foundations.StoichiometricSystemInterface
 
 /-!
 # Linear relaxation about a kinetic steady state
@@ -218,6 +216,7 @@ theorem planar_attraction_iff (J : PlaneMatrix) :
 /-- Imaginary part of the upper-half-plane eigenvalue in the oscillatory regime. -/
 def frequency (J : PlaneMatrix) : ℝ := Real.sqrt (4 * J.det - J.trace ^ 2) / 2
 
+/-- A negative discriminant gives a positive oscillation frequency. -/
 theorem frequency_pos {J : PlaneMatrix} (hd : J.trace ^ 2 - 4 * J.det < 0) :
     0 < frequency J := by
   exact div_pos (Real.sqrt_pos.mpr (by linarith)) (by norm_num)
@@ -227,6 +226,7 @@ private theorem frequency_sq {J : PlaneMatrix} (hd : J.trace ^ 2 - 4 * J.det < 0
   unfold frequency
   nlinarith [Real.sq_sqrt (by linarith : 0 ≤ 4 * J.det - J.trace ^ 2)]
 
+/-- The oscillatory eigenvalues form a conjugate pair centered at half the trace. -/
 theorem oscillatory_eigenvalues {J : PlaneMatrix} (hd : J.trace ^ 2 - 4 * J.det < 0) (z : ℂ) :
     z ∈ spectrum ℂ (J.map Complex.ofReal) ↔
       z = (J.trace / 2 : ℝ) + (frequency J : ℂ) * Complex.I ∨
@@ -260,6 +260,7 @@ private theorem jacobian_quadrature {J : PlaneMatrix} (hd : J.trace ^ 2 - 4 * J.
   fin_cases i <;> simp [quadrature, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
     Matrix.trace_fin_two] <;> field_simp [hω] <;> rw [hs] <;> ring
 
+/-- The damped solution starts at the prescribed vector. -/
 theorem dampedSolution_initial (J : PlaneMatrix) (v : Plane) : dampedSolution J v 0 = v := by
   simp [dampedSolution, oscillation]
 
@@ -293,6 +294,7 @@ theorem dampedSolution_eq_exponential {J : PlaneMatrix} (hd : J.trace ^ 2 - 4 * 
     (Chemlib.Dynamics.LinearSystems.solution_eq_exponential J _
       (dampedSolution_hasDerivAt hd v)) t
 
+/-- A negative trace gives a decaying exponential envelope. -/
 theorem dampedSolution_envelope {J : PlaneMatrix} (ht : J.trace < 0) (v : Plane) :
     0 < -(J.trace / 2) ∧
     (∀ t, ‖dampedSolution J v t‖ ≤ Real.exp (J.trace / 2 * t) * (‖v‖ + ‖quadrature J v‖)) ∧
@@ -375,6 +377,7 @@ theorem pair_production (M : ModelAssumptions) (x : Plane) :
     ReactionNetwork.rxnVec, monomial, Fin.prod_univ_two, Fin.sum_univ_two,
     pairJacobian, Matrix.mulVec, dotProduct]
 
+/-- The reversible pair has the same Jacobian at every concentration. -/
 theorem pair_production_hasFDerivAt (M : ModelAssumptions) (x : Plane) :
     HasFDerivAt (reversiblePair.massActionVF (pairRates M))
       (pairJacobian M).toLin'.toContinuousLinearMap x := by

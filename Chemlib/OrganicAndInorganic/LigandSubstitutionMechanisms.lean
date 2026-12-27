@@ -7,15 +7,8 @@ module
 
 public import Chemlib.OrganicAndInorganic.CurtinHammettPrinciple
 public import Chemlib.OrganicAndInorganic.HammettEquation
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Tactic.Convert
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Ligand substitution and the kinetic trans effect
@@ -53,11 +46,13 @@ def observed (d a c y : ℝ) : ℝ :=
 def ligandOrder (d a c y : ℝ) : ℝ :=
   y * deriv (observed d a c) y / observed d a c y
 
+/-- The observed frequency is affine in incoming ligand concentration. -/
 theorem observed_affine {c : ℝ} (hc : 0 < c) (d a y : ℝ) :
     observed d a c y = d + a * y := by
   unfold observed channelFlux
   field_simp
 
+/-- The apparent ligand order equals the associative fraction of the observed rate. -/
 theorem ligandOrder_formula {c : ℝ} (hc : 0 < c) (d a y : ℝ) :
     ligandOrder d a c y = a * y / (d + a * y) := by
   have h : observed d a c = fun z => d + a * z := funext (observed_affine hc d a)
@@ -67,8 +62,11 @@ theorem ligandOrder_formula {c : ℝ} (hc : 0 < c) (d a y : ℝ) :
 
 /-- Nonnegative channel constants with at least one active pathway. -/
 structure Active (d a : ℝ) : Prop where
+  /-- The ligand-independent coefficient is nonnegative. -/
   independent_nonneg : 0 ≤ d
+  /-- The ligand-dependent coefficient is nonnegative. -/
   dependent_nonneg : 0 ≤ a
+  /-- At least one channel contributes to substitution. -/
   active : 0 < d + a
 
 private theorem signal_pos {d a y : ℝ} (h : Active d a) (hy : 0 < y) : 0 < d + a * y := by
@@ -77,17 +75,20 @@ private theorem signal_pos {d a y : ℝ} (h : Active d a) (hy : 0 < y) : 0 < d +
   · simpa using h
   · exact add_pos_of_nonneg_of_pos hd (mul_pos ha hy)
 
+/-- Zero ligand order characterizes absence of the associative channel. -/
 theorem zero_order_iff {d a c y : ℝ} (h : Active d a) (hc : 0 < c) (hy : 0 < y) :
     ligandOrder d a c y = 0 ↔ a = 0 := by
   rw [ligandOrder_formula hc, div_eq_iff (signal_pos h hy).ne']
   simp [hy.ne']
 
+/-- Fractional ligand order requires both channels to be active. -/
 theorem mixed_order_iff {d a c y : ℝ} (h : Active d a) (hc : 0 < c) (hy : 0 < y) :
     0 < ligandOrder d a c y ∧ ligandOrder d a c y < 1 ↔ 0 < d ∧ 0 < a := by
   rw [ligandOrder_formula hc, div_pos_iff_of_pos_right (signal_pos h hy),
     div_lt_iff₀ (signal_pos h hy), mul_pos_iff_of_pos_right hy, one_mul]
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
+/-- Unit ligand order characterizes absence of the dissociative channel. -/
 theorem first_order_iff {d a c y : ℝ} (h : Active d a) (hc : 0 < c) (hy : 0 < y) :
     ligandOrder d a c y = 1 ↔ d = 0 := by
   rw [ligandOrder_formula hc, div_eq_iff (signal_pos h hy).ne', one_mul]
@@ -103,6 +104,7 @@ theorem kinetic_order_trichotomy {d a c y : ℝ} (h : Active d a) (hc : 0 < c) (
   · exact Or.inr (Or.inr ((first_order_iff h hc hy).2 hd.symm))
   · exact Or.inr (Or.inl ((mixed_order_iff h hc hy).2 ⟨hd, ha⟩))
 
+/-- Ligand independence is equivalent to a vanishing associative coefficient. -/
 theorem dissociative_independence_iff {d a c : ℝ} (hc : 0 < c) :
     (∀ u v : ℝ, 0 < u → 0 < v → observed d a c u = observed d a c v) ↔ a = 0 := by
   simp only [observed_affine hc]
@@ -112,6 +114,7 @@ theorem dissociative_independence_iff {d a c : ℝ} (hc : 0 < c) :
   · rintro rfl
     simp
 
+/-- Two distinct ligand concentrations identify both kinetic coefficients. -/
 theorem two_concentrations_identify {d a d' a' c u v : ℝ} (hc : 0 < c) (huv : u ≠ v)
     (hu : observed d a c u = observed d' a' c u)
     (hv : observed d a c v = observed d' a' c v) : d = d' ∧ a = a' := by
@@ -122,7 +125,9 @@ theorem two_concentrations_identify {d a d' a' c u v : ℝ} (hc : 0 < c) (huv : 
 
 /-- Substitution by direct interchange or through an intermediate. -/
 inductive Route
+  /-- Direct ligand interchange. -/
   | interchange
+  /-- Substitution through an intermediate. -/
   | stepwise
 
 /-- Batch balances at buffered entering concentration y. S is parent complex,
@@ -211,6 +216,7 @@ Thermal is R*T in the same molar energy units as the profile. -/
 def capture (prefactor thermal : ℝ) (p : Profile) : ℝ :=
   prefactor * Real.exp (-barrier p / thermal)
 
+/-- For a common prefactor the capture ratio depends on the barrier difference. -/
 theorem trans_capture_ratio {prefactor thermal : ℝ} (hf : 0 < prefactor) (p q : Profile) :
     capture prefactor thermal q / capture prefactor thermal p =
       Real.exp ((barrier p - barrier q) / thermal) := by
@@ -285,21 +291,7 @@ theorem observedFrequency_eq (d : Quantity Frequency) (a : Quantity (Frequency -
     (observedFrequency d a y).value = observed d.value a.value c.value y.value := by
   rw [observedFrequency_value, observed_affine hc]
 
-open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
-
-/-- Ligand capture at a fixed positive encounter frequency. -/
-structure CaptureChannel extends Profile where
-  /-- Encounter frequency. -/
-  attempt : ℝ
-  positive : 0 < attempt
-
-/-- The transition-state gap is the activation barrier for capture. -/
-noncomputable instance : ActivatedRateLaw CaptureChannel where
-  prefactor := CaptureChannel.attempt
-  barrier m := barrier m.toProfile
-  prefactor_pos := CaptureChannel.positive
-  rate m rt := capture m.attempt rt m.toProfile
-  rate_eq _ _ _ := rfl
+open Chemlib.Foundations.Premises
 
 /-- Population weighting removes reactant energy differences under rapid exchange. -/
 theorem capture_fast_exchange {A rt Z : ℝ} (ha : 0 < A) (ht : 0 < rt) (hz : 0 < Z)

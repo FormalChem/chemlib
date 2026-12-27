@@ -6,18 +6,11 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.AnalyticalChemistry.MethodValidationStatistics
-public import Chemlib.Meta.ChemTacticsCore
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Moments.Variance
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Weighted linear calibration
 
@@ -76,8 +69,7 @@ structure Regular (w x : Fin n → ℝ) : Prop where
 def cross (w x y : Fin n → ℝ) : ℝ := ∑ i, w i * x i * y i
 
 /-- Weighted sum of squared residuals about the line with coefficients a and b. -/
-def residualSumSquares (w x y : Fin n → ℝ) (a b : ℝ) : ℝ :=
-  ∑ i, w i * (y i - a - b * x i) ^ 2
+def residualSumSquares (w x y : Fin n → ℝ) (a b : ℝ) : ℝ := ∑ i, w i * (y i - a - b * x i) ^ 2
 
 /-- Components of the inverse normal matrix applied to (u,v). -/
 def interceptComponent (w x : Fin n → ℝ) (u v : ℝ) : ℝ :=
@@ -98,8 +90,7 @@ def coefficients (w x : Fin n → ℝ) (u v : ℝ) (i : Fin n) : ℝ :=
   w i * (interceptComponent w x u v + slopeComponent w x u v * x i)
 
 /-- The weights reproduce the requested contrast on affine responses. -/
-def UnbiasedWeights (c x : Fin n → ℝ) (u v : ℝ) : Prop :=
-  mass c = u ∧ dot c x = v
+def UnbiasedWeights (c x : Fin n → ℝ) (u v : ℝ) : Prop := mass c = u ∧ dot c x = v
 
 /-- Variance of the weighted contrast in units of the squared response scale. -/
 def varianceFactor (w c : Fin n → ℝ) : ℝ := ∑ i, c i ^ 2 / w i
@@ -156,6 +147,7 @@ theorem residualSumSquares_decomposition (h : Regular w x) (y : Fin n → ℝ) (
   linear_combination 2 * mass w * (a - intercept w x y) * h₀ +
     2 * mass w * (b - slope w x y) * h₁
 
+/-- Only the fitted intercept and slope globally minimize the weighted residual sum. -/
 theorem unique_global_minimizer (h : Regular w x) (y : Fin n → ℝ) (a b : ℝ) :
     (∀ a' b', residualSumSquares w x y a b ≤ residualSumSquares w x y a' b') ↔
       a = intercept w x y ∧ b = slope w x y := by
@@ -192,6 +184,7 @@ private lemma dual_action (c : Fin n → ℝ) (u v : ℝ) :
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
+/-- A contrast of the fitted coefficients is linear in the observations. -/
 theorem contrast_linear (y : Fin n → ℝ) (u v : ℝ) :
     u * intercept w x y + v * slope w x y = dot (coefficients w x u v) y := by
   rw [dual_action]
@@ -230,6 +223,7 @@ private lemma dual_pairing (h : Regular w x) (c : Fin n → ℝ) (u v : ℝ) :
   unfold coefficients
   field_simp [(h.positive i).ne']
 
+/-- The inverse normal matrix gives the variance factor of each contrast. -/
 theorem varianceFactor_exact (h : Regular w x) (u v : ℝ) :
     varianceFactor w (coefficients w x u v) =
       (second w x * u ^ 2 - 2 * first w x * u * v + mass w * v ^ 2) / determinant w x := by
@@ -260,31 +254,18 @@ theorem aitken_variance_gap (h : Regular w x) {c : Fin n → ℝ} {u v : ℝ}
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {Y : Fin n → Ω → ℝ} {a b s : ℝ}
 
-/-- Positive common noise scale, known relative precisions, and independent responses.
-Independence is only needed pairwise for the second-moment calculations. -/
-structure ModelAssumptions (μ : Measure Ω) (w x : Fin n → ℝ) (Y : Fin n → Ω → ℝ)
-    (a b s : ℝ) : Prop where
-  /-- The weighted calibration design is regular. -/
-  design : Regular w x
-  /-- The response scale is strictly positive. -/
-  scale_pos : 0 < s
-  /-- Each response has finite second moment. -/
-  square_integrable : ∀ i, MemLp (Y i) 2 μ
-  /-- Responses at distinct indices are independent. -/
-  independent : Pairwise fun i j => IndepFun (Y i) (Y j) μ
-  /-- The mean response is affine in concentration. -/
-  response_mean : ∀ i, (∫ t, Y i t ∂μ) = a + b * x i
-  /-- Response variance is inversely proportional to the weight. -/
-  response_variance : ∀ i, variance (Y i) μ = s ^ 2 / w i
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (Measure.pi fun i : Fin 2 =>
-      gaussianReal (1 + i.val) (1 + i.val)) (fun i => (1 + (i.val : ℝ))⁻¹)
-      (fun i => (i.val : ℝ)) (fun i w => w i) 1 1 1) := by
+/-- Two independent Gaussian responses realize a regular design with unequal variances. -/
+theorem gaussian_design :
+    let μ := Measure.pi fun i : Fin 2 => gaussianReal (1 + i.val) (1 + i.val)
+    let x := fun i : Fin 2 => (i.val : ℝ)
+    let w := fun i => (1 + x i)⁻¹
+    Regular w x ∧ (∀ i, MemLp (fun y => y i) 2 μ) ∧
+      (Pairwise fun i j => IndepFun (fun y => y i) (fun y => y j) μ) ∧
+      (∀ i, (∫ y, y i ∂μ) = 1 + x i) ∧ (∀ i, variance (fun y => y i) μ = 1 / w i) := by
   have law (i : Fin 2) :=
     (measurePreserving_eval (fun j : Fin 2 => gaussianReal (1 + j.val) (1 + j.val)) i).hasLaw
-  refine ⟨⟨⟨fun i => by positivity, ?_, ?_⟩, zero_lt_one,
-    fun i => (law i).memLp (memLp_id_gaussianReal 2), ?_, fun i => ?_, fun i => ?_⟩⟩
+  refine ⟨⟨fun i => by positivity, ?_, ?_⟩, fun i => (law i).memLp (memLp_id_gaussianReal 2),
+    ?_, fun i => ?_, fun i => ?_⟩
   · norm_num [mass, Fin.sum_univ_two]
   · norm_num [determinant, mass, second, first, dot, Fin.sum_univ_two]
   · exact fun _ _ hij => (iIndepFun_pi (X := fun _ => id) (fun _ => aemeasurable_id)).indepFun hij
@@ -292,48 +273,51 @@ theorem modelAssumptions_nonempty :
   · simpa using (law i).variance_eq.trans variance_id_gaussianReal
 
 /-- Linear combination of the observed responses. -/
-def estimate (c : Fin n → ℝ) (Y : Fin n → Ω → ℝ) (t : Ω) : ℝ :=
-  dot c (fun i => Y i t)
+def estimate (c : Fin n → ℝ) (Y : Fin n → Ω → ℝ) (t : Ω) : ℝ := dot c (fun i => Y i t)
 
 omit [IsProbabilityMeasure μ] in
-private lemma estimate_L2 (M : ModelAssumptions μ w x Y a b s) (c : Fin n → ℝ) :
+private lemma estimate_L2 (hL : ∀ i, MemLp (Y i) 2 μ) (c : Fin n → ℝ) :
     MemLp (estimate c Y) 2 μ :=
-  memLp_finsetSum Finset.univ fun i _ => (M.square_integrable i).const_mul (c i)
+  memLp_finsetSum Finset.univ fun i _ => (hL i).const_mul (c i)
 
-private lemma estimate_variance (M : ModelAssumptions μ w x Y a b s) (c : Fin n → ℝ) :
+private lemma estimate_variance (hL : ∀ i, MemLp (Y i) 2 μ)
+    (hind : Pairwise fun i j => IndepFun (Y i) (Y j) μ)
+    (hvar : ∀ i, variance (Y i) μ = s ^ 2 / w i) (c : Fin n → ℝ) :
     variance (estimate c Y) μ = s ^ 2 * varianceFactor w c := by
   change variance (fun t => ∑ i, c i * Y i t) μ = _
-  rw [variance_fun_sum (X := fun i t => c i * Y i t) (fun i => (M.square_integrable i).const_mul _)]
+  rw [variance_fun_sum (X := fun i t => c i * Y i t) (fun i => (hL i).const_mul _)]
   unfold varianceFactor
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [covariance_const_mul_left, covariance_const_mul_right]
   rw [Finset.sum_eq_single i]
-  · rw [covariance_self (M.square_integrable i).aemeasurable, M.response_variance]
+  · rw [covariance_self (hL i).aemeasurable, hvar]
     ring
   · intro j _ hji
-    simp [(M.independent hji.symm).covariance_eq_zero (M.square_integrable i)
-        (M.square_integrable j)]
+    simp [(hind hji.symm).covariance_eq_zero (hL i) (hL j)]
   · simp
 
 /-- Expectation refers to the actual random fitted coefficients for arbitrary affine means. -/
-theorem contrast_unbiased (M : ModelAssumptions μ w x Y a b s) (u v : ℝ) :
+theorem contrast_unbiased (hd : Regular w x) (hL : ∀ i, MemLp (Y i) 2 μ)
+    (hmean : ∀ i, (∫ t, Y i t ∂μ) = a + b * x i) (u v : ℝ) :
     (∫ t, u * intercept w x (fun i => Y i t) + v * slope w x (fun i => Y i t) ∂μ) =
       u * a + v * b := by
   simp_rw [contrast_linear, dot]
-  rw [integral_finsetSum _ (fun i _ => ((M.square_integrable i).integrable (by simp)).const_mul _)]
-  simp only [integral_const_mul, M.response_mean]
-  exact (unbiasedWeights_iff _ _ _).mp (dual_unbiased M.design u v) a b
+  rw [integral_finsetSum _ (fun i _ => ((hL i).integrable (by simp)).const_mul _)]
+  simp only [integral_const_mul, hmean]
+  exact (unbiasedWeights_iff _ _ _).mp (dual_unbiased hd u v) a b
 
 /-- The diagonal cases give the intercept and slope variances; the mixed term gives covariance. -/
-theorem contrast_variance (M : ModelAssumptions μ w x Y a b s) (u v : ℝ) :
+theorem contrast_variance (hd : Regular w x) (hL : ∀ i, MemLp (Y i) 2 μ)
+    (hind : Pairwise fun i j => IndepFun (Y i) (Y j) μ)
+    (hvar : ∀ i, variance (Y i) μ = s ^ 2 / w i) (u v : ℝ) :
     variance (fun t => u * intercept w x (fun i => Y i t) +
       v * slope w x (fun i => Y i t)) μ =
       s ^ 2 * ((second w x * u ^ 2 - 2 * first w x * u * v + mass w * v ^ 2) /
         determinant w x) := by
   simp_rw [contrast_linear]
-  rw [← varianceFactor_exact M.design]
-  exact estimate_variance M _
+  rw [← varianceFactor_exact hd]
+  exact estimate_variance hL hind hvar _
 
 private lemma gap_nonneg (h : Regular w x) (c : Fin n → ℝ) :
     0 ≤ varianceFactor w c := Finset.sum_nonneg
@@ -346,29 +330,33 @@ private lemma gap_zero (h : Regular w x) (c k : Fin n → ℝ) :
   simp [funext_iff, (h.positive _).ne', sub_eq_zero, div_eq_zero_iff]
 
 /-- Aitken's theorem for every contrast, including its equality case. -/
-theorem gaussMarkov (M : ModelAssumptions μ w x Y a b s) {c : Fin n → ℝ} {u v : ℝ}
+theorem gaussMarkov (hd : Regular w x) (hs : 0 < s)
+    (hL : ∀ i, MemLp (Y i) 2 μ) (hind : Pairwise fun i j => IndepFun (Y i) (Y j) μ)
+    (hvar : ∀ i, variance (Y i) μ = s ^ 2 / w i) {c : Fin n → ℝ} {u v : ℝ}
     (hc : UnbiasedWeights c x u v) :
     variance (estimate (coefficients w x u v) Y) μ ≤ variance (estimate c Y) μ ∧
       (variance (estimate (coefficients w x u v) Y) μ = variance (estimate c Y) μ ↔
         c = coefficients w x u v) := by
-  have gap := aitken_variance_gap M.design hc
-  have nn := gap_nonneg M.design (fun i => c i - coefficients w x u v i)
-  simp only [estimate_variance M]
+  have gap := aitken_variance_gap hd hc
+  have nn := gap_nonneg hd (fun i => c i - coefficients w x u v i)
+  simp only [estimate_variance hL hind hvar]
   constructor
   · exact mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg s)
-  · rw [mul_right_inj' (pow_ne_zero 2 M.scale_pos.ne'), ← gap_zero M.design c]
+  · rw [mul_right_inj' (pow_ne_zero 2 hs.ne'), ← gap_zero hd c]
     constructor <;> intro he <;> linarith only [gap, he]
 
 /-- Equal weights for ordinary least squares. -/
 def unitWeights : Fin n → ℝ := fun _ => 1
 
 /-- Strict improvement over OLS for a specified contrast has an exact criterion. -/
-theorem strict_improvement_over_ols_iff (M : ModelAssumptions μ w x Y a b s)
+theorem strict_improvement_over_ols_iff (hd : Regular w x) (hs : 0 < s)
+    (hL : ∀ i, MemLp (Y i) 2 μ) (hind : Pairwise fun i j => IndepFun (Y i) (Y j) μ)
+    (hvar : ∀ i, variance (Y i) μ = s ^ 2 / w i)
     (ho : Regular unitWeights x) (u v : ℝ) :
     variance (estimate (coefficients w x u v) Y) μ <
       variance (estimate (coefficients unitWeights x u v) Y) μ ↔
       coefficients unitWeights x u v ≠ coefficients w x u v := by
-  obtain ⟨hle,heq⟩ := gaussMarkov M (dual_unbiased ho u v)
+  obtain ⟨hle,heq⟩ := gaussMarkov hd hs hL hind hvar (dual_unbiased ho u v)
   exact ⟨fun hlt h => hlt.ne (heq.mpr h), fun h => lt_of_le_of_ne hle (heq.not.mpr h)⟩
 
 private lemma recover_weights (h : Regular w x) (i : Fin n) :
@@ -451,7 +439,9 @@ def fittedInterpolationSE (w x y : Fin n → ℝ) (z q : ℝ) (_dof : 2 < n) : �
 
 /-- Exact standard deviation of the first-order propagated concentration. Centering the
 perturbations would only shift this linear combination by a deterministic constant. -/
-theorem inverseCalibration_standardError (M : ModelAssumptions μ w x Y a b s) (hb : b ≠ 0)
+theorem inverseCalibration_standardError (hd : Regular w x) (hs : 0 < s)
+    (hL : ∀ i, MemLp (Y i) 2 μ) (hind : Pairwise fun i j => IndepFun (Y i) (Y j) μ)
+    (hvar : ∀ i, variance (Y i) μ = s ^ 2 / w i) (hb : b ≠ 0)
     (z q : ℝ) (Z : Ω → ℝ) (hZ : MemLp Z 2 μ) (hv : variance Z μ = s ^ 2 * q)
     (hi : IndepFun Z (estimate (coefficients w x 1 ((z - a) / b)) Y) μ) :
     Real.sqrt (variance (fun t => (Z t - estimate (coefficients w x 1 ((z-a)/b)) Y t) / b) μ) =
@@ -460,23 +450,24 @@ theorem inverseCalibration_standardError (M : ModelAssumptions μ w x Y a b s) (
   let k := coefficients w x 1 v
   change Real.sqrt (variance (fun t => (Z t - estimate k Y t) / b) μ) = _
   change IndepFun Z (estimate k Y) μ at hi
-  have hk := estimate_L2 M k
+  have hk := estimate_L2 hL k
   have hf : varianceFactor w k = 1 / mass w + mass w / determinant w x *
       ((z - (a + b * (first w x / mass w))) ^ 2) / b ^ 2 := by
-    rw [varianceFactor_exact M.design]
+    rw [varianceFactor_exact hd]
     dsimp [v]
-    field_simp [M.design.mass_pos.ne', M.design.det_pos.ne', hb]
+    field_simp [hd.mass_pos.ne', hd.det_pos.ne', hb]
     unfold determinant
     ring
   simp only [div_eq_mul_inv (Z _ - _), variance_mul_const, variance_fun_sub hZ hk,
-    hi.covariance_eq_zero hZ hk, mul_zero, sub_zero, hv, estimate_variance M, hf]
+    hi.covariance_eq_zero hZ hk, mul_zero, sub_zero, hv, estimate_variance hL hind hvar, hf]
   unfold interpolationSE
   rw [show (s ^ 2 * q + s ^ 2 * (1 / mass w + mass w / determinant w x *
         (z - (a + b * (first w x / mass w))) ^ 2 / b ^ 2)) * b⁻¹ ^ 2 =
       (s / b) ^ 2 * (q + 1 / mass w + mass w / determinant w x *
         (z - (a + b * (first w x / mass w))) ^ 2 / b ^ 2) by ring,
-    Real.sqrt_mul (sq_nonneg _) _, Real.sqrt_sq_eq_abs, abs_div, abs_of_pos M.scale_pos]
+    Real.sqrt_mul (sq_nonneg _) _, Real.sqrt_sq_eq_abs, abs_div, abs_of_pos hs]
 
+/-- Interpolation uncertainty grows with squared distance from the calibration center. -/
 theorem interpolationSE_strictMono (h : Regular w x) (hs : 0 < s) (hb : b ≠ 0)
     {q : ℝ} (hq : 0 ≤ q) : StrictMonoOn (interpolationSE w x s b q) (Set.Ici 0) := by
   intro d hd e _ hde
@@ -489,10 +480,11 @@ theorem interpolationSE_strictMono (h : Regular w x) (hs : 0 < s) (hb : b ≠ 0)
       (div_nonneg (mul_nonneg hratio.le hd) hb₂.le)
   · exact add_lt_add_right (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hde hratio) hb₂) _
 
-/-- Consequences for both fitted parameters on the same probability space. Every
-model field enters the least-squares or moment argument, including strict scale positivity
-in the equality case of the variance comparison. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions μ w x Y a b s) :
+/-- Joint least-squares, moment and efficiency guarantees for the fitted line. -/
+theorem calibration_properties (hd : Regular w x) (hs : 0 < s)
+    (hL : ∀ i, MemLp (Y i) 2 μ) (hind : Pairwise fun i j => IndepFun (Y i) (Y j) μ)
+    (hmean : ∀ i, (∫ t, Y i t ∂μ) = a + b * x i)
+    (hvar : ∀ i, variance (Y i) μ = s ^ 2 / w i) :
     (∀ (y : Fin n → ℝ) (r t : ℝ),
       (∀ r' t', residualSumSquares w x y r t ≤ residualSumSquares w x y r' t') ↔
         r = intercept w x y ∧ t = slope w x y) ∧
@@ -506,8 +498,9 @@ theorem modelAssumptions_bridge (M : ModelAssumptions μ w x Y a b s) :
       variance (estimate (coefficients w x u v) Y) μ ≤ variance (estimate c Y) μ ∧
       (variance (estimate (coefficients w x u v) Y) μ = variance (estimate c Y) μ ↔
         c = coefficients w x u v)) :=
-  ⟨unique_global_minimizer M.design, contrast_unbiased M, contrast_variance M,
-    fun _ _ _ hc => gaussMarkov M hc⟩
+  ⟨unique_global_minimizer hd, contrast_unbiased hd hL hmean,
+    contrast_variance hd hL hind hvar,
+    fun _ _ _ hc => gaussMarkov hd hs hL hind hvar hc⟩
 
 end
 
@@ -560,7 +553,9 @@ structure Calibration (n : ℕ) where
   x : Fin n → ℝ
   /-- Observed detector signals. -/
   y : Fin n → ℝ
+  /-- The weighted normal matrix is nonsingular with positive weights. -/
   design : Regular w x
+  /-- The fitted response increases with concentration. -/
   increasing : 0 < slope w x y
 
 /-- Detector response after subtraction of the fitted blank. -/

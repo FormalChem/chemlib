@@ -1,6 +1,5 @@
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.Premises
 public import Chemlib.MaterialsAndSolidState.DulongPetit
@@ -89,14 +88,6 @@ def Conserves {n : ℕ} (c : Concentration (Space n)) (J : Space n → Space n)
     (t : ℝ) (x : Space n) : Prop :=
   HasDerivAt (fun s => c s x) (-divergence J x) t
 
-/-- Regularity of the spatial fields and mass conservation for the Fick flux. -/
-structure ModelAssumptions {n : ℕ} (D : Space n → ℝ) (c : Concentration (Space n))
-    (t : ℝ) (x : Space n) : Prop where
-  concentration_diff : Differentiable ℝ (c t)
-  diffusivity_diff : DifferentiableAt ℝ D x
-  gradient_diff : ∀ i, DifferentiableAt ℝ (fun y => gradient (c t) y i) x
-  conservation : Conserves c (flux D (c t)) t x
-
 /-- Conservation and the Fick flux yield the divergence form in Cartesian space. -/
 theorem fick_second_law {n : ℕ} {D : Space n → ℝ} {c : Concentration (Space n)}
     {t : ℝ} {x : Space n} (h : Conserves c (flux D (c t)) t x) :
@@ -119,17 +110,21 @@ theorem divergence_diffusivity_gradient {n : ℕ} {D f : Space n → ℝ} {x : S
 
 /-- The expanded variable-diffusivity PDE in any finite dimension. -/
 theorem modelAssumptions_bridge {n : ℕ} {D : Space n → ℝ} {c : Concentration (Space n)}
-    {t : ℝ} {x : Space n} (h : ModelAssumptions D c t x) :
+    {t : ℝ} {x : Space n} (_hc : Differentiable ℝ (c t)) (hD : DifferentiableAt ℝ D x)
+    (hg : ∀ i, DifferentiableAt ℝ (fun y => gradient (c t) y i) x)
+    (h : Conserves c (flux D (c t)) t x) :
     deriv (fun s => c s x) t =
       (∑ i, gradient D x i * gradient (c t) x i) + D x * laplacian (c t) x :=
-  (fick_second_law h.conservation).trans
-    (divergence_diffusivity_gradient h.diffusivity_diff h.gradient_diff)
+  (fick_second_law h).trans (divergence_diffusivity_gradient hD hg)
 
 /-- Constant diffusivity gives the heat equation, in particular on `Fin 3 → ℝ`. -/
 theorem heat_equation {n : ℕ} {D t : ℝ} {c : Concentration (Space n)} {x : Space n}
-    (h : ModelAssumptions (fun _ => D) c t x) :
+    (hc : Differentiable ℝ (c t))
+    (hg : ∀ i, DifferentiableAt ℝ (fun y => gradient (c t) y i) x)
+    (h : Conserves c (flux (fun _ => D) (c t)) t x) :
     deriv (fun s => c s x) t = D * laplacian (c t) x := by
-  simpa [gradient, fderiv_fun_const] using modelAssumptions_bridge h
+  simpa [gradient, fderiv_fun_const] using
+    modelAssumptions_bridge hc (differentiableAt_const D) hg h
 
 /-!
 ## Gaussian spreading on the line -/
@@ -306,14 +301,6 @@ theorem diffusivity_deriv_pos_of_thermalState (s : Chemlib.Foundations.Premises.
 
 end
 
-/-- Uniform diffusivity and concentration realize the one-dimensional assumptions. -/
-theorem modelAssumptions_nonempty : ModelAssumptions (n := 1) (fun _ => 1)
-    (fun _ _ => 1) 0 0 := by
-  refine ⟨differentiable_const _, differentiableAt_const _, ?_, ?_⟩
-  · intro i
-    simp [gradient]
-  · simpa [Conserves, divergence, flux, gradient] using (hasDerivAt_const (0 : ℝ) (1 : ℝ))
-
 open Chemlib.Foundations
 
 /-- Uniform concentration gives zero flux even with spatially varying diffusivity. -/
@@ -342,6 +329,7 @@ def slabCurrent {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
   Quantity.cast (by dim_eq)
     ((⟨(LinearTransportLaw.J a drop)⟩ : Quantity Dimensionless) * fluxUnit)
 
+/-- Evaluate the slab current in SI units. -/
 @[chemlib_simp] theorem slabCurrent_value
     {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
     (fluxUnit : Quantity (base .amount - Area - base .time)) :
@@ -350,6 +338,7 @@ def slabCurrent {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
   unfold slabCurrent
   chemlib_units
 
+/-- Slab current transforms coherently under a change of units. -/
 @[chemlib_simp] theorem slabCurrent_toUnits
     (u : UnitScale) {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
     (fluxUnit : Quantity (base .amount - Area - base .time)) :
@@ -361,10 +350,6 @@ def slabCurrent {A : Type*} [LinearTransportLaw A] (a : A) (drop : ℝ)
   rw [slabCurrent_value, Quantity.smul_value]
 
 end
-
-end Chemlib.MaterialsAndSolidState.SolidStateDiffusion
-
-namespace Chemlib.MaterialsAndSolidState.SolidStateDiffusion
 
 open Chemlib.Foundations
 
@@ -378,8 +363,14 @@ structure LocalMedium (n : ℕ) where
   t : ℝ
   /-- Observation point. -/
   x : Space n
-  /-- Local conservation and regularity. -/
-  laws : ModelAssumptions D c t x
+  /-- The concentration profile admits a spatial gradient. -/
+  concentration_diff : Differentiable ℝ (c t)
+  /-- The diffusivity is differentiable at the observation point. -/
+  diffusivity_diff : DifferentiableAt ℝ D x
+  /-- Each gradient component is differentiable there. -/
+  gradient_diff : ∀ i, DifferentiableAt ℝ (fun y => gradient (c t) y i) x
+  /-- The time derivative balances the divergence of the Fick flux. -/
+  conservation : Conserves c (flux D (c t)) t x
   /-- Diffusion is passive. -/
   passive : 0 ≤ D x
 
@@ -404,6 +395,7 @@ theorem local_balance {n : ℕ} (m : LocalMedium n) :
       (∑ i, gradient m.D m.x i * gradient (m.c m.t) m.x i) +
         LinearTransportLaw.J m (laplacian (m.c m.t) m.x) := by
   rw [LinearTransportLaw.linear]
-  exact modelAssumptions_bridge m.laws
+  exact modelAssumptions_bridge m.concentration_diff m.diffusivity_diff m.gradient_diff
+    m.conservation
 
 end Chemlib.MaterialsAndSolidState.SolidStateDiffusion

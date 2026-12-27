@@ -2,11 +2,6 @@ module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
 
 public import Chemlib.QuantumChemistry.Operators.Unbounded
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 
 /-!
 # Relative perturbations of symmetric operators
@@ -301,7 +296,7 @@ open QuantumHamiltonianSystem
 theorem perturbed_trial_bound {Q : Type*} [QuantumHamiltonianSystem Q H] (q : Q)
     (h : (QuantumHamiltonianSystem.op q).IsRelativelyBounded B a b)
     (x : (QuantumHamiltonianSystem.op q).domain) (hx : ‖x.val‖ = 1) :
-    groundEnergy q - (a * ‖(QuantumHamiltonianSystem.op q).op x‖ + b) ≤
+    energyLowerBound q - (a * ‖(QuantumHamiltonianSystem.op q).op x‖ + b) ≤
       (⟪x.val, ((QuantumHamiltonianSystem.op q).perturb B h.dom).op x⟫_ℂ).re := by
   have hg := QuantumHamiltonianSystem.rayleigh_lower_bound q x
     (norm_ne_zero_iff.mp (by rw [hx]; exact one_ne_zero))

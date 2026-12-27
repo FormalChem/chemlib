@@ -5,10 +5,8 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
 public import Chemlib.Kinetics.ActivatedRateClass
-public import Chemlib.Dynamics.Flow
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -28,8 +26,8 @@ J. Chem. Phys. 7 (1939), 1103-1112, doi:10.1063/1.1750380.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (5 local fields — `nucleation_pos`, `shape_pos`,
-  `speed_pos`, `initial`, `impingement`; no parent).
+- **Premise structure**: Positive nucleation intensity, shape factor and speed, zero initial
+  fraction and a forward-time differential equation for impingement.
 - **Physical idealizations**: Uniform continuous nucleation and isotropic growth use random
   overlap.
 - **Validity regime**: For nonnegative time the dimensionless extended volume is `k * t ^ n` with
@@ -65,15 +63,6 @@ def peakTime (k n : ℝ) : ℝ := ((n - 1) / (k * n)) ^ n⁻¹
 
 /-- Time at which the transformed fraction reaches one half for positive parameters. -/
 def halfTime (k n : ℝ) : ℝ := (Real.log 2 / k) ^ n⁻¹
-
-/-- Forward-time initial condition and Poisson correction for constant-rate growth. -/
-structure ModelAssumptions (d : ℕ) (I c v : ℝ) (X : ℝ → ℝ) : Prop where
-  nucleation_pos : 0 < I
-  shape_pos : 0 < c
-  speed_pos : 0 < v
-  initial : X 0 = 0
-  impingement : ∀ t ≥ 0, HasDerivWithinAt X
-    ((1 - X t) * deriv (extendedVolume d I c v) t) (Ici 0) t
 
 /-- Integration over birth times adds one power to the growth dimension. -/
 theorem extendedVolume_eq (d : ℕ) (I c v t : ℝ) :
@@ -124,9 +113,12 @@ theorem continuousNucleation_law {d : ℕ} {I c v : ℝ} {X : ℝ → ℝ}
 
 /-- Spherical grains have c = 4*pi/3, exponent four and k = pi*I*v^3/3. -/
 theorem sphericalGrowth_law {I v : ℝ} {X : ℝ → ℝ}
-    (h : ModelAssumptions 3 I (4 * Real.pi / 3) v X) {t : ℝ} (ht : 0 ≤ t) :
+    (_hI : 0 < I) (_hv : 0 < v) (initial : X 0 = 0)
+    (impingement : ∀ t ≥ 0, HasDerivWithinAt X
+      ((1 - X t) * deriv (extendedVolume 3 I (4 * Real.pi / 3) v) t) (Ici 0) t)
+    {t : ℝ} (ht : 0 ≤ t) :
     X t = 1 - Real.exp (-(Real.pi * I * v ^ 3 / 3 * t ^ 4)) := by
-  rw [continuousNucleation_law h.initial h.impingement ht]
+  rw [continuousNucleation_law initial impingement ht]
   have hc : rateConstant 3 I (4 * Real.pi / 3) v = Real.pi * I * v ^ 3 / 3 := by
     unfold rateConstant
     norm_num
@@ -134,9 +126,11 @@ theorem sphericalGrowth_law {I v : ℝ} {X : ℝ → ℝ}
   rw [fraction, hc]
   norm_num [Real.rpow_ofNat]
 
+/-- The transformed fraction starts at zero for positive exponent. -/
 theorem fraction_zero {k n : ℝ} (hn : 0 < n) : fraction k n 0 = 0 := by
   simp [fraction, Real.zero_rpow hn.ne']
 
+/-- Positive coefficient and exponent give strictly increasing conversion in forward time. -/
 theorem fraction_strictMonoOn {k n : ℝ} (hk : 0 < k) (hn : 0 < n) :
     StrictMonoOn (fraction k n) (Ici 0) := by
   intro a ha b _ hab
@@ -144,12 +138,14 @@ theorem fraction_strictMonoOn {k n : ℝ} (hk : 0 < k) (hn : 0 < n) :
   apply Real.exp_lt_exp.mpr
   exact neg_lt_neg (mul_lt_mul_of_pos_left (Real.rpow_lt_rpow ha hab hn) hk)
 
+/-- The transformed fraction approaches one at late times. -/
 theorem fraction_tendsto_one {k n : ℝ} (hk : 0 < k) (hn : 0 < n) :
     Tendsto (fraction k n) atTop (𝓝 1) := by
   have h := Real.tendsto_exp_neg_atTop_nhds_zero.comp ((tendsto_rpow_atTop hn).const_mul_atTop hk)
   unfold fraction
   simpa [Function.comp_def] using (tendsto_const_nhds (x := (1 : ℝ))).sub h
 
+/-- The transformed fraction lies between zero and one. -/
 theorem fraction_bounds {k n t : ℝ} (hk : 0 < k) (hn : 0 < n) (ht : 0 < t) :
     0 < fraction k n t ∧ fraction k n t < 1 := by
   constructor
@@ -158,6 +154,7 @@ theorem fraction_bounds {k n t : ℝ} (hk : 0 < k) (hn : 0 < n) (ht : 0 < t) :
   · unfold fraction
     linarith [Real.exp_pos (-(k * t ^ n))]
 
+/-- The Avrami rate differentiates the transformed fraction at positive times. -/
 theorem fraction_hasDerivAt {k n t : ℝ} (h : t ≠ 0 ∨ 1 ≤ n) :
     HasDerivAt (fraction k n) (rate k n t) t := by
   apply (((Real.hasDerivAt_rpow_const h).const_mul k).neg.exp.const_sub 1).congr_deriv
@@ -227,6 +224,7 @@ theorem rate_unique_maximum {k n : ℝ} (hk : 0 < k) (hn : 1 < n) {t : ℝ}
         simpa only [interior_Ici, mem_Ioi] using hright)
     exact hm (show peakTime k n ≤ _ from le_rfl) h.le h
 
+/-- Half conversion occurs exactly at the Avrami half-time. -/
 theorem fraction_eq_half_iff {k n t : ℝ} (hk : 0 < k) (hn : 0 < n) (ht : 0 ≤ t) :
     fraction k n t = 1 / 2 ↔ t = halfTime k n := by
   have hb := div_pos (Real.log_pos (by norm_num : (1 : ℝ) < 2)) hk
@@ -239,6 +237,7 @@ theorem fraction_eq_half_iff {k n t : ℝ} (hk : 0 < k) (hn : 0 < n) (ht : 0 ≤
   rw [← heq]
   exact (fraction_strictMonoOn hk hn).injOn.eq_iff ht hp.le
 
+/-- The double logarithmic Avrami plot is affine in log time. -/
 theorem avramiPlot_affine {k n t : ℝ} (hk : 0 < k) (ht : 0 < t) :
     Real.log (-Real.log (1 - fraction k n t)) = Real.log k + n * Real.log t := by
   rw [fraction, sub_sub_cancel, Real.log_exp, neg_neg,
@@ -253,12 +252,14 @@ theorem avramiPlot_slope {k n : ℝ} (hk : 0 < k) (u : ℝ) :
 /-- All material and kinetic assumptions imply a positive coefficient,
 the dimensional power law, and strictly increasing transformation. -/
 theorem modelAssumptions_bridge {d : ℕ} {I c v : ℝ} {X : ℝ → ℝ}
-    (h : ModelAssumptions d I c v X) :
+    (hI : 0 < I) (hc : 0 < c) (hv : 0 < v) (initial : X 0 = 0)
+    (impingement : ∀ t ≥ 0, HasDerivWithinAt X
+      ((1 - X t) * deriv (extendedVolume d I c v) t) (Ici 0) t) :
     0 < rateConstant d I c v ∧ EqOn X (fraction (rateConstant d I c v) (d + 1)) (Ici 0) ∧
     StrictMonoOn X (Ici 0) := by
-  have hk := div_pos (mul_pos (mul_pos h.nucleation_pos h.shape_pos) (pow_pos h.speed_pos d))
+  have hk := div_pos (mul_pos (mul_pos hI hc) (pow_pos hv d))
     (show 0 < (d : ℝ) + 1 by positivity)
-  have hlaw := fun (t : ℝ) (ht : 0 ≤ t) => continuousNucleation_law h.initial h.impingement ht
+  have hlaw := fun (t : ℝ) (ht : 0 ≤ t) => continuousNucleation_law initial impingement ht
   refine ⟨hk, fun _ ht => hlaw _ ht, ?_⟩
   intro a ha b hb hab
   rw [hlaw _ ha, hlaw _ hb]
@@ -267,10 +268,11 @@ theorem modelAssumptions_bridge {d : ℕ} {I c v : ℝ} {X : ℝ → ℝ}
 end
 
 /-- Unit nucleation rate and radial speed for three-dimensional spherical growth. -/
-theorem spherical_growth_modelAssumptions_witness :
-    ModelAssumptions 3 1 (4 * Real.pi / 3) 1
-      (fun t => 1 - Real.exp (-(Real.pi / 3) * t ^ 4)) := by
-  refine ⟨one_pos, by positivity, one_pos, by simp, ?_⟩
+theorem spherical_growth_witness :
+    let X := fun t : ℝ => 1 - Real.exp (-(Real.pi / 3) * t ^ 4)
+    X 0 = 0 ∧ ∀ t ≥ 0, HasDerivWithinAt X
+      ((1 - X t) * deriv (extendedVolume 3 1 (4 * Real.pi / 3) 1) t) (Ici 0) t := by
+  refine ⟨by simp, ?_⟩
   have hvol : extendedVolume 3 1 (4 * Real.pi / 3) 1 =
       fun t => Real.pi / 3 * t ^ 4 := by
     funext t
@@ -286,65 +288,44 @@ theorem spherical_growth_modelAssumptions_witness :
   simp only [Pi.neg_apply]
   ring
 
-theorem modelAssumptions_nonempty : ModelAssumptions 0 1 1 1 (fun t => 1 - Real.exp (-t)) := by
-  refine ⟨zero_lt_one, zero_lt_one, zero_lt_one, by simp, ?_⟩
-  have hvol : extendedVolume 0 1 1 1 = id := by
-    funext t
-    simp [extendedVolume_eq, rateConstant]
-  intro t _
-  rw [hvol, deriv_id]
-  simpa using (((hasDerivAt_id t).neg.exp).const_sub 1).hasDerivWithinAt
-
 open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Premises
 
-/-- Activated nucleation at fixed growth speed and shape factor. -/
-structure ActivatedNucleation extends ArrheniusProcess where
-
-/-- A normalized example of this process. -/
-theorem ActivatedNucleation.nonempty : Nonempty ActivatedNucleation :=
-  arrhenius_process_nonempty.map ActivatedNucleation.mk
-
-noncomputable instance : ActivatedRateLaw ActivatedNucleation where
-  prefactor m := m.A
-  barrier m := m.Ea
-  prefactor_pos m := m.A_pos
-  rate m := ActivatedRateLaw.rate m.toArrheniusProcess
-  rate_eq m _ h := ActivatedRateLaw.rate_eq m.toArrheniusProcess h
-
 /-- The activated nucleation intensity gives a positive Avrami coefficient. -/
-theorem ActivatedNucleation.rateConstant_pos (m : ActivatedNucleation) (gas : GasConstant)
+theorem rateConstant_pos (m : ArrheniusProcess) (gas : GasConstant)
     (t : PositiveTemperature) (d : ℕ) {c v : ℝ} (hc : 0 < c) (hv : 0 < v) :
     0 < rateConstant d (molarRate m gas t) c v :=
   div_pos (mul_pos (mul_pos (molarRate_pos m gas t) hc) (pow_pos hv d)) (by positivity)
 
 /-- The Avrami half-time characterizes half conversion under activated nucleation. -/
-theorem ActivatedNucleation.fraction_eq_half (m : ActivatedNucleation) (gas : GasConstant)
+theorem fraction_eq_half (m : ArrheniusProcess) (gas : GasConstant)
     (t : PositiveTemperature) (d : ℕ) {c v τ : ℝ} (hc : 0 < c) (hv : 0 < v) (hτ : 0 ≤ τ) :
     fraction (rateConstant d (molarRate m gas t) c v) (d + 1) τ = 1 / 2 ↔
       τ = halfTime (rateConstant d (molarRate m gas t) c v) (d + 1) :=
-  fraction_eq_half_iff (m.rateConstant_pos gas t d hc hv) (by positivity) hτ
+  fraction_eq_half_iff (rateConstant_pos m gas t d hc hv) (by positivity) hτ
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- Expected nuclei per volume for stationary activated nucleation in reduced time. -/
-def nucleationDensity (m : ActivatedNucleation) (rt t : ℝ)
+def nucleationDensity (m : ArrheniusProcess) (rt t : ℝ)
     (reference : Quantity (-Volume)) :
     Quantity (-Volume) :=
   Quantity.cast (by dim_eq)
     ((⟨(ActivatedRateLaw.rate m rt * t)⟩ : Quantity Dimensionless) * reference)
 
+/-- The nucleus density is the reference density times the integrated activation rate. -/
 @[chemlib_simp] theorem nucleationDensity_value
-    (m : ActivatedNucleation) (rt t : ℝ)
+    (m : ArrheniusProcess) (rt t : ℝ)
     (reference : Quantity (-Volume)) :
     (nucleationDensity m rt t reference).value =
       (ActivatedRateLaw.rate m rt * t) * reference.value := by
   unfold nucleationDensity
   chemlib_units
 
+/-- The nucleus density scales like the reference density under a change of units. -/
 @[chemlib_simp] theorem nucleationDensity_toUnits
-    (u : UnitScale) (m : ActivatedNucleation) (rt t : ℝ)
+    (u : UnitScale) (m : ArrheniusProcess) (rt t : ℝ)
     (reference : Quantity (-Volume)) :
     toUnits u (nucleationDensity m rt t reference) =
       (ActivatedRateLaw.rate m rt * t) * toUnits u reference := by

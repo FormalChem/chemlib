@@ -4,10 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Kinetics.ReversibleClass
-public import Chemlib.Meta.CRNTactics
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.DirectedMatrixTree
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Dynamics.LinearSystems
@@ -15,12 +12,6 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Detailed balance and convergence of continuous-time Markov chains
 
@@ -57,7 +48,9 @@ variable {α : Type*} {Q : Matrix α α ℝ} {π μ : α → ℝ}
 
 /-- A walk records the endpoints even when it has no steps. -/
 inductive Walk (α : Type*) : α → α → Type _
+  /-- A walk of length zero at one state. -/
   | nil (i : α) : Walk α i i
+  /-- Extend a walk by one final edge. -/
   | snoc {i j : α} (p : Walk α i j) (k : α) : Walk α i k
 
 namespace Walk
@@ -122,7 +115,9 @@ variable [Fintype α]
 
 /-- Finite-state generator with finite real rates. -/
 structure IsGenerator (Q : Matrix α α ℝ) : Prop where
+  /-- Each generator row sums to zero. -/
   row_sum (i : α) : ∑ j, Q i j = 0
+  /-- Off-diagonal jump rates are nonnegative. -/
   offDiag {i j : α} : i ≠ j → 0 ≤ Q i j
 
 /-- Positive normalized left null vector of the generator. -/
@@ -131,10 +126,15 @@ def StationaryDistribution (Q : Matrix α α ℝ) (π : α → ℝ) : Prop :=
 
 /-- Hypotheses for convergence to the reversible probability law. -/
 structure ModelAssumptions (Q : Matrix α α ℝ) (π : α → ℝ) : Prop where
+  /-- The transition rates form a Markov generator. -/
   generator : IsGenerator Q
+  /-- Positive-rate paths connect every ordered pair of states. -/
   irreducible : Irreducible Q
+  /-- Each state has positive reference weight. -/
   positive (i : α) : 0 < π i
+  /-- Reference weights sum to one. -/
   normalized : ∑ i, π i = 1
+  /-- Forward and reverse probability fluxes agree on each edge. -/
   balance : IsDetailedBalanced Q π
 
 /-- Inner product weighted by the stationary masses. -/
@@ -148,11 +148,13 @@ theorem density_action (h : IsDetailedBalanced Q π) (f : α → ℝ) (j : α) :
   intro i _
   linear_combination f i * h i j
 
+/-- Detailed balance makes the reference distribution stationary. -/
 theorem detailedBalance_stationary (q : IsGenerator Q) (h : IsDetailedBalanced Q π)
     (hp : ∀ i, 0 < π i) (hn : ∑ i, π i = 1) : StationaryDistribution Q π := by
   refine ⟨hp, hn, funext fun j => ?_⟩
   simpa [mulVec, dotProduct, q.row_sum] using density_action h (fun _ => 1) j
 
+/-- Detailed balance makes the generator self-adjoint in the weighted inner product. -/
 theorem selfAdjoint (h : IsDetailedBalanced Q π) (f g : α → ℝ) :
     weightedInner π f (Q *ᵥ g) = weightedInner π (Q *ᵥ f) g := by
   change (fun i => π i * f i) ⬝ᵥ (Q *ᵥ g) = _
@@ -182,12 +184,14 @@ theorem dirichlet_identity (q : IsGenerator Q) (h : IsDetailedBalanced Q π) (f 
   simp only [expand, sum_sub_distrib, sum_add_distrib, ← Finset.mul_sum, row, col, ← cross]
   ring
 
+/-- The generator has a nonpositive quadratic form under detailed balance. -/
 theorem negative_semidefinite (q : IsGenerator Q) (h : IsDetailedBalanced Q π)
     (hp : ∀ i, 0 < π i) (f : α → ℝ) : weightedInner π f (Q *ᵥ f) ≤ 0 := by
   rw [dirichlet_identity q h]
   exact mul_nonpos_of_nonpos_of_nonneg (by norm_num)
     (sum_nonneg fun i _ => sum_nonneg fun j _ => edge_nonneg q hp f i j)
 
+/-- For an irreducible reversible chain, only constant observables lie in the kernel. -/
 theorem kernel_iff_constant (q : IsGenerator Q) (h : IsDetailedBalanced Q π)
     (hp : ∀ i, 0 < π i) (hi : Irreducible Q) (f : α → ℝ) :
     Q *ᵥ f = 0 ↔ ∀ i j, f i = f j := by
@@ -246,6 +250,7 @@ theorem path_balance (h : IsDetailedBalanced Q π) {i j : α} (p : Walk α i j) 
     linear_combination Q j k * ih + p.weight Qᵀ * h j k
 
 omit [Fintype α] in
+/-- Detailed balance with positive weights equates forward and reverse cycle products. -/
 theorem detailedBalance_cycleCriterion (hp : ∀ i, 0 < π i) (h : IsDetailedBalanced Q π) :
     CycleCriterion Q := fun i p _ => mul_left_cancel₀ (hp i).ne' (path_balance h p)
 
@@ -306,6 +311,7 @@ theorem cycleCriterion_iff_exists [Nonempty α] (q : IsGenerator Q) (hi : Irredu
   · dsimp only
     linear_combination Z⁻¹ * balance i j
 
+/-- The cycle criterion makes the stationary distribution reversible. -/
 theorem stationary_detailedBalance_of_cycleCriterion [Nonempty α] (q : IsGenerator Q)
     (hi : Irreducible Q) (hs : SymmetricSupport Q) (hc : CycleCriterion Q)
     (hn : ∑ i, μ i = 1) (hz : μ ᵥ* Q = 0) : IsDetailedBalanced Q μ := by
@@ -531,12 +537,14 @@ theorem transition_tendsto (m : ModelAssumptions Q π) (hn : ∑ i, μ i = 1) :
 
 end
 
+/-- A single stationary state with unit weight satisfies the balance assumptions. -/
 theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions (0 : Matrix Unit Unit ℝ) (fun _ => 1)) := by
   refine ⟨⟨⟨fun _ => by simp, fun _ => le_rfl⟩, ?_, fun _ => zero_lt_one, by simp, fun _ _ => rfl⟩⟩
   rintro ⟨⟩ ⟨⟩
   exact ⟨.nil (), by simp [Walk.Positive]⟩
 
+/-- The two-state chain with jump rates two and one has a valid generator. -/
 theorem twoState_generator : IsGenerator (!![-2, 2; 1, -1] : Matrix (Fin 2) (Fin 2) ℝ) := by
   constructor
   · intro i
@@ -604,40 +612,5 @@ theorem stationary_unique_of_irreducible {α : Type*} [Fintype α] [Nonempty α]
   intro i j
   obtain ⟨p, hp⟩ := hi i j
   exact hp.reaches
-
-end Chemlib.Dynamics.DetailedBalance
-
-namespace Chemlib.Dynamics.DetailedBalance
-
-/-- Three reversible edges on a triangle, oriented cyclically. -/
-def triangleMatrix : Matrix (Fin 3) (Fin 6) ℚ :=
-  !![-1, 1, 0, 0, 1, -1;
-     1, -1, -1, 1, 0, 0;
-     0, 0, 1, -1, -1, 1]
-
-/-- A strictly positive conserved weighting of the triangle coordinates. -/
-theorem triangle_conserved_weights :
-    ∃ w : Fin 3 → ℚ, (∀ i, 0 < w i) ∧ ∀ j : Fin 6,
-      ∑ i, w i * triangleMatrix i j = 0 := by
-  chemlib_crn
-
-/-- A steady flux that uses every triangle channel. -/
-theorem triangle_steady_flux :
-    ∃ v : Fin 6 → ℚ, (∀ j, 0 < v j) ∧ ∀ i : Fin 3,
-      ∑ j, triangleMatrix i j * v j = 0 := by
-  chemlib_crn
-
-end Chemlib.Dynamics.DetailedBalance
-
-namespace Chemlib.Dynamics.DetailedBalance
-
-open Chemlib.Kinetics ReversibleInterface
-
-/-- A reversible edge in detailed balance contributes no entropy production. -/
-theorem edge_dissipation_zero {M X : Type*} [ReversibleInterface M X]
-    (m : M) (x : X) (hx : x ∈ domain m) (h : fwd m x = rev m x) :
-    netFlux m x * affinity m x = 0 :=
-  (dissipation_eq_zero_iff m x hx).mpr
-    ((netFlux_eq_zero_iff m x hx).mp (sub_eq_zero.mpr h))
 
 end Chemlib.Dynamics.DetailedBalance

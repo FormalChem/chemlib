@@ -6,17 +6,13 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Thermodynamics.FluidPhases
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
-public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateClass
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.StatisticalMechanics.CanonicalSystem
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -75,19 +71,20 @@ def grandW (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) (N : Fin (n + 1)) :
   Real.exp (β * μ * N.val) * Real.exp (-(β * E N)) / grandZ β μ n E
 
 /-- Expected particle count. -/
-def grandMeanN (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) : ℝ :=
-  ∑ N, grandW β μ n E N * (N.val : ℝ)
+def grandMeanN (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) : ℝ := ∑ N, grandW β μ n E N * (N.val : ℝ)
 
 /-- Variance of the particle count as a centered second moment. -/
 def grandVarN (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) : ℝ :=
   ∑ N, grandW β μ n E N * ((N.val : ℝ) - grandMeanN β μ n E) ^ 2
 
+/-- Scaling volume and particle count together scales Sackur–Tetrode entropy. -/
 theorem sackurTetrode_extensive (N V T m lam : ℝ) (_hN : 0 < N) (_hV : 0 < V) (_hT : 0 < T)
     (_hm : 0 < m) (hlam : 0 < lam) :
     sackurTetrode (lam * N) (lam * V) T m = lam * sackurTetrode N V T m := by
   unfold sackurTetrode
   rw [mul_assoc lam N (thermalWavelength m T ^ 3), mul_div_mul_left _ _ hlam.ne', mul_assoc]
 
+/-- Omitting the Gibbs correction adds a mixing term when the system doubles. -/
 theorem gibbs_gap (N V T m : ℝ) (_hN : 0 < N) (hV : 0 < V) (hT : 0 < T) (hm : 0 < m) :
     sackurTetrodeUncorrected (2 * N) (2 * V) T m =
       2 * sackurTetrodeUncorrected N V T m + 2 * N * Real.log 2 := by
@@ -102,12 +99,14 @@ theorem mixing_entropy_corrected (N V T m : ℝ) (hN : 0 < N) (hV : 0 < V) (hT :
     sackurTetrode (2 * N) (2 * V) T m = 2 * sackurTetrode N V T m :=
   sackurTetrode_extensive N V T m 2 hN hV hT hm (by norm_num)
 
+/-- The ideal adiabat preserves pressure times volume to the adiabatic exponent. -/
 theorem adiabat_pvGamma (γ T0 V0 V nR : ℝ) (_hγ : 1 < γ) (_hT0 : 0 < T0) (hV0 : 0 < V0)
     (hV : 0 < V) :
     (nR / V) * adiabaticT γ T0 V0 V * V ^ γ = (nR / V0) * T0 * V0 ^ γ := by
   rw [adiabaticT, Real.div_rpow hV0.le hV.le, Real.rpow_sub_one hV0.ne', Real.rpow_sub_one hV.ne']
   field_simp [hV.ne', hV0.ne', (Real.rpow_pos_of_pos hV γ).ne']
 
+/-- Expansion along the adiabat strictly reduces temperature. -/
 theorem adiabaticT_strictAnti (γ T0 V0 : ℝ) (hγ : 1 < γ) (hT0 : 0 < T0) (hV0 : 0 < V0) :
     StrictAntiOn (adiabaticT γ T0 V0) (Set.Ioi 0) := by
   intro x hx y hy hxy
@@ -117,10 +116,15 @@ theorem adiabaticT_strictAnti (γ T0 V0 : ℝ) (hγ : 1 < γ) (hT0 : 0 < T0) (hV
 /-- A two-reservoir cycle with no net change of internal energy or working-fluid entropy.
 Heat input and rejected heat are measured as positive transfers in their respective directions. -/
 structure HeatEngineCycle (QH QC TC TH W : ℝ) : Prop where
+  /-- The engine absorbs heat from the hot reservoir. -/
   heat_pos : 0 < QH
+  /-- The cold reservoir has positive absolute temperature. -/
   cold_pos : 0 < TC
+  /-- The hot reservoir is at least as warm as the cold reservoir. -/
   ordered : TC ≤ TH
+  /-- Net absorbed heat becomes work over one cycle. -/
   first_law : W = QH - QC
+  /-- The total reservoir entropy change is nonnegative. -/
   second_law : 0 ≤ QC / TC - QH / TH
 
 /-- The efficiency lost to entropy production is exactly `TC ΔS / QH`. -/
@@ -207,6 +211,7 @@ private theorem grandW_hasDerivAt (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → �
   unfold grandW boltzmannFactor
   field_simp [(grandZ_pos β μ n E).ne']
 
+/-- Differentiate the mean particle count with respect to chemical potential. -/
 theorem meanN_hasDerivAt (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) (_hβ : 0 < β) :
     HasDerivAt (fun μ => grandMeanN β μ n E) (β * grandVarN β μ n E) μ := by
   have centered : (∑ i, grandW β μ n E i * (i.val - grandMeanN β μ n E)) = 0 := by
@@ -225,10 +230,12 @@ theorem meanN_hasDerivAt (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) (_hβ
       ring
     _ = _ := by rw [centered]; ring
 
+/-- The grand canonical particle-number variance is nonnegative. -/
 theorem grandVarN_nonneg (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) (_hβ : 0 < β) :
     0 ≤ grandVarN β μ n E :=
   Finset.sum_nonneg (fun i _ => mul_nonneg (grandW_pos β μ n E i).le (sq_nonneg _))
 
+/-- Only a zero particle cutoff gives vanishing number variance. -/
 theorem grandVarN_eq_zero_iff (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) (_hβ : 0 < β) :
     grandVarN β μ n E = 0 ↔ n = 0 := by
   constructor
@@ -253,12 +260,15 @@ open CanonicalSystem CanonicalSystem.CanonicalEnsemble
 structure IdealGasCanonical where
   /-- Number of indistinguishable particles. -/
   particles : ℕ
+  /-- The sample contains at least one particle. -/
   particles_pos : 0 < particles
   /-- Container volume. -/
   volume : ℝ
+  /-- The system has positive volume. -/
   volume_pos : 0 < volume
   /-- Single-particle mass. -/
   mass : ℝ
+  /-- The particle mass is positive. -/
   mass_pos : 0 < mass
   /-- Energy scale per unit temperature. -/
   k : BoltzmannConstant
@@ -306,46 +316,24 @@ instance : CanonicalEnsemble IdealGasCanonical where
 theorem idealGas_partitionZ (g : IdealGasCanonical) : partitionZ g = g.partition := rfl
 
 /-- Restoring the Boltzmann scale yields the monatomic heat capacity. -/
-@[chemlib_simp]
-theorem idealGas_heatCapacity (g : IdealGasCanonical) :
+@[chemlib_simp] theorem idealGas_heatCapacity (g : IdealGasCanonical) :
     heatCapacityPerParticle g g.k.kB = g.k.kB * (3 * g.particles / 2) := rfl
 
+open Chemlib.Thermodynamics.EquationOfStateClass
 
-open Chemlib.Foundations.Premises Chemlib.Thermodynamics.EquationOfStateClass
+/-- The pressure law for total volume uses the sample constant N kB. -/
+def IdealGasCanonical.eos (g : IdealGasCanonical) : IdealGasEOS :=
+  ⟨⟨g.particles * g.k.kB, mul_pos (Nat.cast_pos.mpr g.particles_pos) g.k.kB_pos⟩⟩
 
-/-- Fixed canonical sample on a one-mole basis with R = N kB. -/
-structure CanonicalIdealGasEOS extends IdealGasCanonical
-
-/-- Unit scales give an admissible carrier. -/
-theorem CanonicalIdealGasEOS.nonempty : Nonempty CanonicalIdealGasEOS :=
-  ⟨⟨idealGasCanonical_nonempty.some⟩⟩
-
-noncomputable instance : EquationOfState CanonicalIdealGasEOS where
-  minVolume _ := 0
-  minVolume_nonneg _ := le_rfl
-  gasConstant m := m.particles * m.k.kB
-  gasConstant_pos m := mul_pos (Nat.cast_pos.mpr m.particles_pos) m.k.kB_pos
-  pressure m T V := m.particles * m.k.kB * T / V
-
-/-- The ideal pressure law has unit compressibility factor. -/
-theorem CanonicalIdealGasEOS.factor (m : CanonicalIdealGasEOS) {T V : ℝ}
-    (hT : 0 < T) (hV : 0 < V) : compressibilityFactor m T V = 1 :=
-  (compressibilityFactor_eq_one_iff m hT hV).mpr (div_mul_cancel₀ _ hV.ne')
-
-/-- At the canonical state the pressure work equals N times the single-particle thermal scale. -/
-theorem CanonicalIdealGasEOS.work (m : CanonicalIdealGasEOS) :
-    EquationOfState.pressure m m.temp.T m.volume * m.volume =
-      m.particles * m.toIdealGasCanonical.thermalEnergy := by
-  rw [pressure_mul_volume m m.temp.T_pos m.volume_pos, m.factor m.temp.T_pos m.volume_pos,
-    one_mul]
-  exact mul_assoc (m.particles : ℝ) m.k.kB m.temp.T
-
-end Chemlib.StatisticalMechanics.IdealGasAndEnsembles
-
-namespace Chemlib.StatisticalMechanics.IdealGasAndEnsembles
+/-- The pressure-volume product equals the thermal energy scale times the particle count. -/
+theorem IdealGasCanonical.work (g : IdealGasCanonical) :
+    EquationOfState.pressure g.eos g.temp.T g.volume * g.volume =
+      g.particles * g.thermalEnergy := by
+  rw [pressure_mul_volume g.eos g.temp.T_pos g.volume_pos,
+    idealGas_compressibility_eq_one g.eos g.temp.T_pos g.volume_pos, one_mul]
+  exact mul_assoc (g.particles : ℝ) g.k.kB g.temp.T
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-open Chemlib.Foundations.Premises
 
 /-- Translational heat capacity of an ideal gas. -/
 @[chemlib_thermo_simp] theorem gasCapacityQuantity
@@ -363,8 +351,6 @@ open Chemlib.Foundations.Premises
       (3 * (g.particles : ℝ) / 2) * toUnits u (boltzmannQuantity g.k) := by
   rw [gasCapacityQuantity, toUnits_smul]
 
-open Chemlib.StatisticalMechanics.CanonicalSystem CanonicalEnsemble
-
 /-- Free energy relative to an ideal gas determines the normalized partition function. -/
 theorem relativeGasPartition {A : Type*} [CanonicalEnsemble A] (m : A) (g : IdealGasCanonical)
     (ht : invTemp m = invTemp g) (hb : invTemp m ≠ 0) :
@@ -372,8 +358,6 @@ theorem relativeGasPartition {A : Type*} [CanonicalEnsemble A] (m : A) (g : Idea
   rw [← idealGas_partitionZ, partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub m g ht hb]
 
 end Chemlib.StatisticalMechanics.IdealGasAndEnsembles
-
-noncomputable section
 
 namespace Chemlib.Bridges
 
@@ -388,17 +372,21 @@ private theorem molar_conversion {N k V NA R : ℝ} (hN : 0 < N) (hA : 0 < NA)
 
 /-- Total volume and particle count in the canonical ensemble. -/
 structure CanonicalIdealGasPhase extends PurePhasePoint where
-  /-- Underlying equation of state. -/
-  eos : IdealGasAndEnsembles.CanonicalIdealGasEOS
+  /-- Canonical sample supplying the particle count and Boltzmann constant. -/
+  gas : IdealGasAndEnsembles.IdealGasCanonical
   /-- Avogadro constant. -/
   NA : ℝ
+  /-- The Avogadro constant is positive. -/
   NA_pos : 0 < NA
-  gas_eq : thermal.R = NA * eos.k.kB
+  /-- The molar gas constant equals the Avogadro constant times the Boltzmann constant. -/
+  gas_eq : thermal.R = NA * gas.k.kB
   /-- Total gas volume. -/
   V : ℝ
+  /-- The sample volume is positive. -/
   V_pos : 0 < V
   /-- Isochoric molar heat capacity. -/
   cv : ℝ
+  /-- The isochoric molar heat capacity is positive. -/
   cv_pos : 0 < cv
 
 /-- One mole at unit activity. -/
@@ -408,10 +396,10 @@ instance : ChemicalMixture CanonicalIdealGasPhase Unit :=
 /-- Local mechanical and thermal responses. -/
 instance : ThermodynamicPhase CanonicalIdealGasPhase Unit :=
   PurePhasePoint.phase CanonicalIdealGasPhase.toPurePhasePoint fun p =>
-    let P : PositivePressure := ⟨EquationOfState.pressure p.eos p.thermal.T p.V,
-      div_pos (mul_pos (EquationOfState.gasConstant_pos p.eos) p.thermal.T_pos) p.V_pos⟩
-    ⟨P, p.V / ((p.eos.particles : ℝ) / p.NA),
-      div_pos p.V_pos (div_pos (Nat.cast_pos.mpr p.eos.particles_pos) p.NA_pos), p.cv, p.cv_pos,
+    let P : PositivePressure := ⟨EquationOfState.pressure p.gas.eos p.thermal.T p.V,
+      div_pos (mul_pos (EquationOfState.gasConstant_pos p.gas.eos) p.thermal.T_pos) p.V_pos⟩
+    ⟨P, p.V / ((p.gas.particles : ℝ) / p.NA),
+      div_pos p.V_pos (div_pos (Nat.cast_pos.mpr p.gas.particles_pos) p.NA_pos), p.cv, p.cv_pos,
       1 / P.P,
       one_div_pos.mpr P.P_pos,
       p.thermal.R,
@@ -419,13 +407,13 @@ instance : ThermodynamicPhase CanonicalIdealGasPhase Unit :=
 
 /-- Pressure agrees with the physical EOS. -/
 theorem CanonicalIdealGasPhase.pressure_eq (p : CanonicalIdealGasPhase) :
-    (pressure p).P = EquationOfState.pressure p.eos p.thermal.T p.V := rfl
+    (pressure p).P = EquationOfState.pressure p.gas.eos p.thermal.T p.V := rfl
 
 /-- Dividing the total volume by the particle count in moles gives the molar gas law. -/
 theorem CanonicalIdealGasPhase.molar_conversion (p : CanonicalIdealGasPhase) :
-    molarVolume p = p.V / ((p.eos.particles : ℝ) / p.NA) ∧
+    molarVolume p = p.V / ((p.gas.particles : ℝ) / p.NA) ∧
       (pressure p).P = p.thermal.R * p.thermal.T / molarVolume p :=
-  ⟨rfl, Chemlib.Bridges.molar_conversion (Nat.cast_pos.mpr p.eos.particles_pos)
+  ⟨rfl, Chemlib.Bridges.molar_conversion (Nat.cast_pos.mpr p.gas.particles_pos)
     p.NA_pos p.V_pos p.gas_eq p.thermal.T⟩
 
 end Chemlib.Bridges

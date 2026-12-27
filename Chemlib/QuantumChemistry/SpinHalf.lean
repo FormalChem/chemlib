@@ -6,20 +6,13 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.QuantumChemistry.Operators.HamiltonianModels
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.Meta.ChemTacticsCore
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Pauli matrices and the Bloch sphere
@@ -344,7 +337,7 @@ instance : QuantumHamiltonianSystem PauliZeemanHamiltonian (EuclideanSpace ℂ (
   realizeSystem system
 
 /-- Exact lower Zeeman level for arbitrary orientation. -/
-theorem ground : groundEnergy q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) := by
+theorem ground : energyLowerBound q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) := by
   apply (twoLevelSpectrum q.system _ (Real.sqrt_nonneg _) _ _).1
   · simp [system, trace, Fin.sum_univ_two, sigma1, sigma2, sigma3]
   · rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity)]
@@ -352,6 +345,22 @@ theorem ground : groundEnergy q = -Real.sqrt (q.Bx ^ 2 + q.By ^ 2 + q.Bz ^ 2) :=
     linear_combination (q.By : ℂ) ^ 2 * Complex.I_sq
 
 end PauliZeemanHamiltonian
+
+/-- The three Pauli matrices act symmetrically on complex two-component spinors. -/
+theorem pauli_symmetric (k : Fin 3) :
+    (Matrix.toEuclideanLin (SpinHalf.pauli k)).IsSymmetric :=
+  matrix_symmetric (SpinHalf.pauli_isHermitian k)
+
+open Chemlib.Foundations.Units QuantumHamiltonianSystem
+open scoped InnerProductSpace
+
+/-- Physical Pauli energy for a normalized trial state of a Pauli Hamiltonian. -/
+theorem pauli_trialEnergy {Q : Type*} [QuantumHamiltonianSystem Q (EuclideanSpace ℂ (Fin 2))]
+    (q : Q) (x : (op q).domain) (hx : ‖x.val‖ = 1) (k : Fin 3)
+    (ha : (op q).op x = Matrix.toEuclideanLin (SpinHalf.pauli k) x.val)
+    (e : Quantity Energy) :
+    rayleigh q x • e = quadraticEnergy (Matrix.toEuclideanLin (SpinHalf.pauli k)) x.val e := by
+  rw [rayleigh_of_unit q x hx, ha, quadraticEnergy]
 
 end Chemlib.QuantumChemistry.Operators
 

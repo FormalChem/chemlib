@@ -4,9 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Foundations.Premises
-public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.AnalyticalChemistry.AcidBase
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.Probability.Distributions.Binomial
@@ -45,16 +42,19 @@ noncomputable section
 
 /-- Positive partition coefficient and phase volumes. -/
 structure ModelAssumptions (K aq org : ℝ) : Prop where
+  /-- The partition coefficient is positive. -/
   partition_pos : 0 < K
+  /-- The aqueous phase has positive volume. -/
   aqueous_volume_pos : 0 < aq
+  /-- The organic phase has positive volume. -/
   organic_volume_pos : 0 < org
 
+/-- Unit phase volumes and partition ratio realize the extraction assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1) :=
   ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 /-- The two phase amounts sum to the initial loading. -/
-def AtEquilibrium (K aq org load ca co : ℝ) : Prop :=
-  co = K * ca ∧ aq * ca + org * co = load
+def AtEquilibrium (K aq org load ca co : ℝ) : Prop := co = K * ca ∧ aq * ca + org * co = load
 
 /-- Fraction of solute transferred to the organic phase at equilibrium. -/
 def extractedFraction (K aq org : ℝ) : ℝ := K * org / (aq + K * org)
@@ -62,11 +62,13 @@ def extractedFraction (K aq org : ℝ) : ℝ := K * org / (aq + K * org)
 /-- Fraction retained in the aqueous phase after one extraction. -/
 def remainingFraction (K aq org : ℝ) : ℝ := aq / (aq + K * org)
 
+/-- Both volume contributions and their sum are positive. -/
 theorem modelAssumptions_bridge {K aq org : ℝ} (h : ModelAssumptions K aq org) :
     0 < aq ∧ 0 < K * org ∧ 0 < aq + K * org := by
   have ht := mul_pos h.partition_pos h.organic_volume_pos
   exact ⟨h.aqueous_volume_pos, ht, add_pos h.aqueous_volume_pos ht⟩
 
+/-- Mass balance and partition determine the aqueous concentration. -/
 theorem aqueous_concentration {K aq org load ca co : ℝ} (h : ModelAssumptions K aq org)
     (eqm : AtEquilibrium K aq org load ca co) : ca = load / (aq + K * org) := by
   apply (eq_div_iff (modelAssumptions_bridge h).2.2.ne').2
@@ -80,22 +82,26 @@ theorem distribution_ratio_independent_of_loading {K aq org load ca co : ℝ}
   have hc : 0 < ca := aqueous_concentration h eqm ▸ div_pos hl (modelAssumptions_bridge h).2.2
   exact (div_eq_iff hc.ne').2 eqm.1
 
+/-- The organic share of the load equals the extracted fraction. -/
 theorem single_extracted_fraction {K aq org load ca co : ℝ} (h : ModelAssumptions K aq org)
     (hl : 0 < load) (eqm : AtEquilibrium K aq org load ca co) :
     org * co / load = extractedFraction K aq org := by
   rw [eqm.1, aqueous_concentration h eqm, extractedFraction]
   field_simp [hl.ne', (modelAssumptions_bridge h).2.2.ne']
 
+/-- The aqueous share of the load equals the remaining fraction. -/
 theorem single_remaining_fraction {K aq org load ca co : ℝ} (h : ModelAssumptions K aq org)
     (hl : 0 < load) (eqm : AtEquilibrium K aq org load ca co) :
     aq * ca / load = remainingFraction K aq org := by
   rw [aqueous_concentration h eqm, remainingFraction]
   field_simp [hl.ne', (modelAssumptions_bridge h).2.2.ne']
 
+/-- The two phase fractions exhaust the load. -/
 theorem fractions_sum_to_one {K aq org : ℝ} (h : ModelAssumptions K aq org) :
     remainingFraction K aq org + extractedFraction K aq org = 1 := by
   rw [remainingFraction, extractedFraction, ← add_div, div_self (modelAssumptions_bridge h).2.2.ne']
 
+/-- The transferred fraction lies strictly between zero and one. -/
 theorem extracted_fraction_bounds {K aq org : ℝ} (h : ModelAssumptions K aq org) :
     0 < extractedFraction K aq org ∧ extractedFraction K aq org < 1 := by
   obtain ⟨ha, ht, hd⟩ := modelAssumptions_bridge h
@@ -146,6 +152,7 @@ theorem acid_distribution_from_equilibrium {K Ka p neutral anion co : ℝ}
   field_simp [hTotal.ne', (add_pos (AcidBase.hOfPH_pos p) hKa).ne']
   linear_combination -K * massAction
 
+/-- Express the effective acid distribution ratio in terms of pH and pKa. -/
 theorem acid_distribution_pH_formula {K Ka : ℝ} (hKa : 0 < Ka) (p : ℝ) :
     acidDistributionRatio K Ka p = K / (1 + (10 : ℝ) ^ (p - AcidBase.pKa Ka)) := by
   have hexp : (10 : ℝ) ^ (p - AcidBase.pKa Ka) = Ka / AcidBase.hOfPH p := by
@@ -156,6 +163,7 @@ theorem acid_distribution_pH_formula {K Ka : ℝ} (hKa : 0 < Ka) (p : ℝ) :
   have hh := AcidBase.hOfPH_pos p
   field_simp [(add_pos hh hKa).ne', hh.ne']
 
+/-- Increasing pH decreases the distribution ratio of the neutral acid. -/
 theorem strictAnti_acid_distribution {K Ka : ℝ} (hK : 0 < K) (hKa : 0 < Ka) :
     StrictAnti (acidDistributionRatio K Ka) := by
   intro p q hpq
@@ -171,6 +179,7 @@ def craigTubeFraction (p : ℝ) : ℕ → ℕ → ℝ
   | r + 1, 0 => (1 - p) * craigTubeFraction p r 0
   | r + 1, k + 1 => (1 - p) * craigTubeFraction p r (k + 1) + p * craigTubeFraction p r k
 
+/-- The Craig recurrence has binomial coefficients. -/
 theorem craig_binomial_formula (p : ℝ) (r k : ℕ) :
     craigTubeFraction p r k = r.choose k * p ^ k * (1 - p) ^ (r - k) := by
   induction r generalizing k with
@@ -187,10 +196,12 @@ theorem craig_binomial_formula (p : ℝ) (r k : ℕ) :
           add_zero, pow_succ]
         ring
 
+/-- The Craig tube fraction is a binomial point probability. -/
 theorem craig_tube_probability (p : I) (r k : ℕ) :
     (binomial r p).real {k} = craigTubeFraction p r k := by
   rw [craig_binomial_formula, binomial_real_singleton]
 
+/-- Summing over all Craig tubes recovers the entire sample. -/
 theorem craig_mass_conserved (p : ℝ) (r : ℕ) :
     ∑ k ∈ Finset.range (r + 1), craigTubeFraction p r k = 1 := by
   simp_rw [craig_binomial_formula]
@@ -255,37 +266,6 @@ theorem craig_gaussian_limit {K aq org : ℝ} (h : ModelAssumptions K aq org) :
   simpa only [charFun_map_mul_comp Measurable.of_discrete.aemeasurable, transferCharFun,
     Measure.map_id, charFun_gaussianReal, Complex.ofReal_zero, mul_zero, zero_mul,
     NNReal.coe_one, Complex.ofReal_one, one_mul, zero_sub, neg_div, B] using limit
-
-open Chemlib.Foundations.Premises Chemlib.SurfaceAndCatalysis.IsothermClass
-
-/-- A fixed aqueous sample contacted with a variable volume of organic solvent. -/
-structure ExtractionIsotherm extends PositiveTemperature where
-  /-- Organic-to-aqueous concentration ratio at equilibrium. -/
-  K : ℝ
-  /-- Aqueous volume. -/
-  aq : ℝ
-  K_pos : 0 < K
-  aq_pos : 0 < aq
-
-/-- Unit aqueous volume and equal phase concentrations give a reference extraction. -/
-theorem extractionIsotherm_nonempty : Nonempty ExtractionIsotherm :=
-  ⟨⟨⟨1, one_pos⟩, 1, 1, one_pos, one_pos⟩⟩
-
-instance : AdsorptionIsotherm ExtractionIsotherm :=
-  AdsorptionIsotherm.comap fun m => LangmuirSite.mk (m.K / m.aq) (div_pos m.K_pos m.aq_pos)
-
-/-- The occupied fraction is the solute share transferred to the organic phase. -/
-theorem ExtractionIsotherm.coverage_eq (m : ExtractionIsotherm) (org : ℝ) :
-    AdsorptionIsotherm.coverage m org = extractedFraction m.K m.aq org := by
-  change m.K / m.aq * org / (1 + m.K / m.aq * org) = _
-  rw [div_mul_eq_mul_div, one_add_div m.aq_pos.ne', div_div_div_cancel_right₀ m.aq_pos.ne']
-  rfl
-
-/-- The complementary fraction stays in water. -/
-theorem ExtractionIsotherm.vacancy_eq (m : ExtractionIsotherm) {org : ℝ} (h : 0 < org) :
-    vacancy m org = remainingFraction m.K m.aq org := by
-  rw [vacancy, m.coverage_eq]
-  exact (eq_sub_of_add_eq (fractions_sum_to_one ⟨m.K_pos, m.aq_pos, h⟩)).symm
 
 end
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems

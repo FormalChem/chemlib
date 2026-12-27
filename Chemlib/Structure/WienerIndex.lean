@@ -483,15 +483,15 @@ end Chemlib.Structure.WienerIndex
 
 namespace Chemlib.Structure.WienerIndex
 
-open MolecularStructureSystem
+open MolecularStructure
 
 /-- The total graph distance dominates the edge count read from the Prüfer word. -/
-theorem treeLength_lower {M Γ : Type*} {n : ℕ} [MolecularStructureSystem M (Fin n) Γ]
-    (m : M) (hn : 2 ≤ n) (ht : (graph m).IsTree) :
-    (CayleyPrufer.encodeList hn ⟨graph m, ht⟩).length + 1 ≤
-      wienerIndex (graph m) := by
+theorem treeLength_lower {M Γ : Type*} {n : ℕ} (sys : MolecularStructure M (Fin n) Γ)
+    (m : M) (hn : 2 ≤ n) (ht : (graph sys m).IsTree) :
+    (CayleyPrufer.encodeList hn ⟨graph sys m, ht⟩).length + 1 ≤
+      wienerIndex (graph sys m) := by
   rw [CayleyPrufer.encode_length]
-  have h := (tree_bounds (graph m) ht).1
+  have h := (tree_bounds (graph sys m) ht).1
   rw [Fintype.card_fin] at h
   exact le_trans (by nlinarith [show n - 2 + 1 = n - 1 by omega,
     show 1 ≤ n - 1 by omega]) h

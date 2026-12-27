@@ -6,10 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.ReactionNetworkClass
 
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
 public import Chemlib.SurfaceAndCatalysis.Occupancy
 
@@ -288,8 +285,8 @@ structure EleyRidealNetwork where
 
 instance EleyRidealNetwork.system :
     ReactionNetworkSystem EleyRidealNetwork (Fin 4) where
-  complexCount _ := 4
-  reactionCount _ := 3
+  ComplexLabel _ := Fin 4
+  ReactionLabel _ := Fin 3
   toNetwork _ :=
     { complexVec := ![![1, 0, 1, 0],
         ![0, 0, 0, 1],
@@ -309,11 +306,12 @@ namespace EleyRidealNetwork
 variable (n : EleyRidealNetwork) (x : Fin 4 → ℝ)
 
 /-- Adsorption quasi-equilibrium excludes the gas-surface reaction channel. -/
-def adsorptionEquilibrium : Prop := massActionFlux n x 0 = massActionFlux n x 1
+def adsorptionEquilibrium : Prop :=
+  massActionFlux n x (0 : Fin 3) = massActionFlux n x (1 : Fin 3)
 
 /-- The gas-surface channel is first order in gas B at adsorption quasi-equilibrium. -/
 theorem flux (hs : x 3 + x 2 = 1) (h : n.adsorptionEquilibrium x) :
-    massActionFlux n x 2 = EleyRideal.rate n.k (n.a / n.d) (x 0) (x 1) := by
+    massActionFlux n x (2 : Fin 3) = EleyRideal.rate n.k (n.a / n.d) (x 0) (x 1) := by
   simp only [adsorptionEquilibrium, massActionFlux, rateConst, Fin.isValue,
     Matrix.cons_val_zero, toNetwork, Matrix.cons_val', Matrix.cons_val_fin_one,
     Fin.prod_univ_succ, pow_one, Matrix.cons_val_succ, Fin.succ_zero_eq_one, pow_zero,

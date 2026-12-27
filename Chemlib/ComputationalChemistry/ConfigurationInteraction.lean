@@ -7,9 +7,7 @@ module
 public import Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 public import Chemlib.QuantumChemistry.ElectronicStructureCore
 
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.QuantumChemistry.Operators.HamiltonianClass
-public import Chemlib.QuantumChemistry.VariationalPrinciple
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.Order.Interval.Finset.Fin
 
@@ -409,7 +407,7 @@ theorem ciEnergy_lower_bound {Q F : Type*} [NormedAddCommGroup F]
     (q : Q) (v : (QuantumHamiltonianSystem.op q).domain) (hv : v.val ≠ 0)
     (A : Matrix I I ℂ) (x : State I) (scale : Quantity Energy)
     (h : (ciEnergy A x scale).value = QuantumHamiltonianSystem.rayleigh q v) :
-    QuantumHamiltonianSystem.groundEnergy q ≤ (ciEnergy A x scale).value := by
+    QuantumHamiltonianSystem.energyLowerBound q ≤ (ciEnergy A x scale).value := by
   rw [h]
   exact QuantumHamiltonianSystem.rayleigh_lower_bound q v hv
 

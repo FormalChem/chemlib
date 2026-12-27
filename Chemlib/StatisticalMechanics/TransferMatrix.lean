@@ -188,7 +188,7 @@ theorem perron_thermodynamic_limit [NeZero q] (T : Matrix (Fin q) (Fin q) ℝ)
       Tendsto (fun n => partition T n / p^(n+1)) atTop (𝓝 1) ∧
       Tendsto (fun n => Real.log (partition T n) / (n+1)) atTop (𝓝 (Real.log p)) := by
   obtain ⟨p, v, u, hp, hv, hu, he, hl, hs, hg, _⟩ := modelAssumptions_bridge
-    (A := T) ⟨fun i j => (hT i j).le, 1, one_pos, by simpa using hT⟩
+    (A := T) (fun i j => (hT i j).le) ⟨1, one_pos, by simpa using hT⟩
   obtain ⟨c, hc, hc', hb⟩ := normalized_trace_bound hT hp hv hu he hl
   have h : Tendsto (fun n : ℕ => (T^n).trace / p^n) atTop (𝓝 1) := by
     rw [Metric.tendsto_nhds]

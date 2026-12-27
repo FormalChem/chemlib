@@ -14,9 +14,6 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # First integrals of planar vector fields
@@ -86,6 +83,12 @@ theorem trajectory_mapsTo_level (hJ : Convex ℝ J) (hx : IsTrajectoryOn F x J)
     (hH : Differentiable ℝ H) (hzero : ∀ z, lieDerivative F H z = 0)
     {s : ℝ} (hs : s ∈ J) : MapsTo x J {z | H z = H (x s)} :=
   fun _ ht => firstIntegral_constant hJ hx (fun u _ => hH (x u)) (fun u _ => hzero (x u)) hs ht
+
+/-- Return of a planar orbit preserves its initial energy throughout each period. -/
+theorem periodic_level (m : DynamicalFlow Plane)
+    {x : Plane} (hx : x ∈ m.invariantSet) {T : ℝ} (hT : 0 < T) (h : m.flow T x = x) :
+    Set.MapsTo (fun t => m.flow t x) (Set.Ici 0) {y | m.energy y = m.energy x} :=
+  fun _ ht => m.energy_eq_of_periodic hx hT h ht
 
 /-- Canonical Hamilton equations in position and momentum coordinates. -/
 def hamiltonianField (H : Plane → ℝ) (z : Plane) : Plane :=
@@ -348,17 +351,5 @@ theorem phase_energy (ω : Quantity Frequency) (dt : Quantity (base .time)) (r a
     oscillatorEnergy (oscillatorCircle r a (oscillatorPhase ω dt).value) = r ^ 2 / 2 := by
   simp only [oscillatorEnergy, oscillatorCircle, neg_sq, mul_pow, ← mul_add,
     Real.cos_sq_add_sin_sq, mul_one]
-
-end Chemlib.Dynamics.FirstIntegrals
-
-namespace Chemlib.Dynamics.FirstIntegrals
-
-open DynamicalFlowSystem
-
-/-- Return of a planar orbit preserves its initial energy throughout each period. -/
-theorem periodic_level {M : Type*} [DynamicalFlowSystem M Plane] (m : M)
-    {x : Plane} (hx : x ∈ invariantSet m) {T : ℝ} (hT : 0 < T) (h : flow m T x = x) :
-    Set.MapsTo (fun t => flow m t x) (Set.Ici 0) {y | energy m y = energy m x} :=
-  fun _ ht => energy_eq_of_periodic m hx hT h ht
 
 end Chemlib.Dynamics.FirstIntegrals

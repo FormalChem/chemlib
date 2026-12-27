@@ -5,17 +5,30 @@ Authors: FormalChem Contributors
 -/
 module
 
+public import Chemlib.AnalyticalChemistry.DimensionalAnalytical
+public import Chemlib.Biochemistry.DimensionalBiochemistry
+public import Chemlib.ChemicalEngineering.DimensionalTransport
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.Electrochemistry.ButlerVolmer
+public import Chemlib.Electrochemistry.DimensionalElectrochemistry
+public import Chemlib.Electrochemistry.LimitingCurrent
 public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.Units
 public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Kinetics.DimensionalKinetics
 public import Chemlib.Kinetics.FirstOrderRateLaws
-public import Chemlib.Thermodynamics.ClapeyronEquation
-public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-public import Chemlib.ChemicalEngineering.HenryLaw
-public import Chemlib.ChemicalEngineering.FickDiffusion
-public import Chemlib.Electrochemistry.ButlerVolmer
-public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.MaterialsAndSolidState.ClassicalNucleation
+public import Chemlib.MaterialsAndSolidState.DimensionalMaterials
+public import Chemlib.NuclearAndRadiochemistry.DimensionalNuclear
+public import Chemlib.PolymerAndSoftMatter.DimensionalPolymer
+public import Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+public import Chemlib.SurfaceAndCatalysis.DimensionalCatalysis
 public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.Thermodynamics.ClapeyronEquation
+public import Chemlib.Thermodynamics.DimensionalThermodynamics
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Chemlib.Thermodynamics.VanTHoffEquation
 
@@ -69,11 +82,13 @@ def IdealGas (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity (base .
   Quantity.cast pressure_add_volume (P * V) =
     Quantity.cast amount_add_molarEntropy_add_temperature (n * gasConstant * T)
 
+/-- The dimensioned ideal gas law is equivalent to the SI scalar equation. -/
 theorem idealGas_iff (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity (base .amount))
     (T : Quantity (base .temperature)) :
     IdealGas P V n T ↔ P.value * V.value = n.value * gasConstant.value * T.value :=
   ⟨fun h => congrArg Quantity.value h, Quantity.ext⟩
 
+/-- Scaling volume and amount together preserves the ideal gas law. -/
 theorem idealGas_scale_amount {P : Quantity Pressure} {V : Quantity Volume}
     {n : Quantity (base .amount)} {T : Quantity (base .temperature)}
     (c : ℝ) (h : IdealGas P V n T) : IdealGas P (c • V) (c • n) T := by
@@ -110,11 +125,13 @@ def henryPressure (H : Quantity Pressure) (x : Quantity Dimensionless) : Quantit
 theorem henryPressure_value (H : Quantity Pressure) (x : Quantity Dimensionless) :
     (henryPressure H x).value = H.value * x.value := rfl
 
+/-- At positive Henry constant the pressure increases with mole fraction. -/
 theorem henryPressure_strictMono_of_pos_H {H : Quantity Pressure} (hH : 0 < H) :
     StrictMono (henryPressure H) := by
   intro x y h
   exact mul_lt_mul_of_pos_left ((Quantity.lt_iff x y).mp h) ((Quantity.pos_iff H).mp hH)
 
+/-- At positive mole fraction the pressure increases with the Henry constant. -/
 theorem henryPressure_strictMono_of_pos_x {x : Quantity Dimensionless} (hx : 0 < x) :
     StrictMono (fun H => henryPressure H x) := by
   intro H K h
@@ -124,6 +141,7 @@ theorem henryPressure_strictMono_of_pos_x {x : Quantity Dimensionless} (hx : 0 <
 def halfLife (k : Quantity Frequency) : Quantity (base .time) :=
   Quantity.cast dimensionless_sub_frequency ((⟨Real.log 2⟩ : Quantity Dimensionless) / k)
 
+/-- The half-life is exactly the duration that halves a positive first-order concentration. -/
 theorem halfLife_iff {c : ℝ → ℝ} (k : Quantity Frequency)
     (hc : FirstOrderRateLaws.IsSolution k.value c) (hk : 0 < k.value) (hc₀ : 0 < c 0)
     (s d : Quantity (base .time)) (hs : 0 ≤ s.value) (hd : 0 ≤ d.value) :
@@ -139,6 +157,7 @@ def molarThermalEnergy (T : Quantity (base .temperature)) : Quantity MolarEnergy
 def thermalEnergy (T : Quantity (base .temperature)) : Quantity Energy :=
   Quantity.cast entropy_add_temperature (boltzmannConstant * T)
 
+/-- The Avogadro constant converts particle thermal energy to molar thermal energy. -/
 theorem molarThermalEnergy_eq_avogadro_mul_thermalEnergy (T : Quantity (base .temperature)) :
     molarThermalEnergy T =
       Quantity.cast reciprocalAmount_add_energy (avogadroConstant * thermalEnergy T) :=
@@ -154,6 +173,7 @@ def particleActivationRatio (E : Quantity Energy) (T : Quantity (base .temperatu
     Quantity Dimensionless :=
   Quantity.cast (sub_self Energy) (E / thermalEnergy T)
 
+/-- The activation ratio is invariant under conversion from molar to particle energies. -/
 theorem molarActivationRatio_eq_particle (E : Quantity Energy) (T : Quantity (base .temperature))
     (_hT : 0 < T.value) :
     molarActivationRatio (Quantity.cast reciprocalAmount_add_energy (avogadroConstant * E)) T =
@@ -256,12 +276,14 @@ theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (arrheniusRate A Ea T).value =
       ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value := rfl
 
+/-- The dimensioned Arrhenius rate has the scalar exponential form. -/
 theorem arrheniusRate_eq_mul_exp (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (T : Quantity (base .temperature))
     (_hA : 0 < A.value) (_hT : 0 < T.value) :
     arrheniusRate A Ea T =
       Quantity.cast (add_zero Frequency) (A * Quantity.exp (-molarActivationRatio Ea T)) := rfl
 
+/-- Positive prefactor gives positive Arrhenius rate. -/
 theorem arrheniusRate_pos {A : Quantity Frequency} (hA : 0 < A) (Ea : Quantity MolarEnergy)
     (T : Quantity (base .temperature)) (_hT : 0 < T) : 0 < arrheniusRate A Ea T :=
   Quantity.mul_pos_value (x := A) (y := Quantity.exp (-molarActivationRatio Ea T))
@@ -271,6 +293,7 @@ theorem arrheniusRate_pos {A : Quantity Frequency} (hA : 0 < A) (Ea : Quantity M
 def thermalPotential (T : Quantity (base .temperature)) : Quantity ElectricPotential :=
   Quantity.cast molarEnergy_sub_molarCharge (molarThermalEnergy T / faradayConstant)
 
+/-- Dividing the thermal potential by the charge number gives the Nernst slope. -/
 theorem thermalPotential_div_eq_nernstSlope (T : Quantity (base .temperature))
     (n : Quantity Dimensionless)
     (_hT : 0 < T.value) (_hn : 0 < n.value) :
@@ -305,6 +328,7 @@ theorem nernstPotential_value (E₀ : Quantity ElectricPotential) (T : Quantity 
   rw [nernst_eq E₀ T n Q hT hn hQ, nernstPotential, Quantity.sub_value, Quantity.smul_value]
   ring
 
+/-- A unit reaction quotient leaves the standard potential unchanged. -/
 theorem nernstPotential_at_one (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
     (n : Quantity Dimensionless)
     (_hT : 0 < T.value) (_hn : 0 < n.value) : nernstPotential E₀ T n Quantity.one = E₀ := by
@@ -529,12 +553,92 @@ theorem vantHoffSlopeQ_value (ΔH : Quantity MolarEnergy)
 open ChemicalEquilibrium GibbsHelmholtz MaxwellRelations in
 /-- The local enthalpy difference determines the derivative in reciprocal temperature. -/
 theorem vantHoffSlopeQ_hasDerivAt {Up Ur : Field} {qp qr : State → State}
-    {P : ℝ} {D : Set ℝ} (m : VanTHoffEquation.ModelAssumptions Up Ur qp qr gasConstant.value P D)
+    {P : ℝ} {D : Set ℝ} (hpos : ∀ t ∈ D, 0 < t)
+    (hp : ∀ t ∈ D, GibbsAt Up qp (t, P)) (hr : ∀ t ∈ D, GibbsAt Ur qr (t, P))
     {T : Quantity (base .temperature)} (hT : T.value ∈ D) :
     HasDerivAt (fun b => Real.log (vanTHoffConstant Up Ur qp qr gasConstant.value P b⁻¹))
       (vantHoffSlopeQ ⟨enthalpyTP Up qp (T.value, P) - enthalpyTP Ur qr (T.value, P)⟩).value
       T.value⁻¹ :=
-  (VanTHoffEquation.logK_derivatives m hT).2
+  (VanTHoffEquation.logK_derivatives gasConstant_pos hpos hp hr hT).2
 
 end
 end Chemlib.Foundations.DimensionalLaws
+
+/-! ## Common dimensional laws across chemical disciplines -/
+
+namespace Chemlib.Bridges.DimensionalCrossDomain
+
+open Chemlib.Foundations.Units Chemlib.Foundations
+open Chemlib.Kinetics Chemlib.NuclearAndRadiochemistry
+open Chemlib.AnalyticalChemistry Chemlib.Electrochemistry
+open Chemlib.Biochemistry Chemlib.PolymerAndSoftMatter Chemlib.Thermodynamics
+open Chemlib.ChemicalEngineering Chemlib.MaterialsAndSolidState
+open Chemlib.SurfaceAndCatalysis Chemlib.SpectroscopyAndPhotochemistry
+
+/-- Decay and first-order reaction kinetics give the same time to half population. -/
+theorem halfLife_eq (k : Quantity Frequency) :
+    DimensionalKinetics.firstOrderHalfLife k = DimensionalNuclear.halfLife k := rfl
+
+/-- The indicator electrode uses the electrochemical voltage scale RT/F. -/
+theorem thermalVoltage_eq (T : Quantity (base .temperature)) :
+    DimensionalAnalytical.indicatorThermalVoltage T =
+      DimensionalElectrochemistry.thermalVoltage T := rfl
+
+/-- The two dilute osmotic laws use the same solute amount concentration. -/
+theorem osmoticPressure_eq (c : Quantity Concentration) (T : Quantity (base .temperature)) :
+    DimensionalBiochemistry.osmoticPressure c T = DimensionalPolymer.osmoticPressure c T :=
+  rfl
+
+/-- At concentration n/V, the van 't Hoff pressure equals the ideal gas pressure. -/
+theorem osmoticPressure_eq_idealGasPressure (n : Quantity (base .amount))
+    (T : Quantity (base .temperature)) (V : Quantity Volume) :
+    DimensionalBiochemistry.osmoticPressure (n / V) T =
+      DimensionalThermodynamics.idealGasPressure n T V := by
+  refine (osmoticPressure_eq (n / V) T).trans ?_
+  apply Quantity.ext
+  change n.value / V.value * gasConstant.value * T.value =
+    n.value * gasConstant.value * T.value / V.value
+  ring
+
+/-- The driving concentration is the left-to-right drop in the affine slab profile. -/
+theorem fickFlux_eq_slabFlux (D : Quantity DimensionalTransport.Diffusivity)
+    (c : Quantity Concentration) (L : Quantity (base .length)) :
+    (DimensionalTransport.fickFlux D c L).value = FickDiffusion.slabFlux D.value L.value c.value :=
+  (FickDiffusion.slabFlux_eval ..).symm
+
+/-- The bulk driving force g is the positive magnitude of the free energy density gain. -/
+theorem criticalRadius_eq (γ : Quantity (Energy - Area)) (g : Quantity (Energy - Volume)) :
+    (DimensionalMaterials.criticalRadius γ g).value =
+      ClassicalNucleation.criticalRadius γ.value g.value := rfl
+
+/-- Among nonnegative radii the dimensional radius uniquely maximizes the formation energy. -/
+theorem criticalRadius_maximizes (γ : Quantity (Energy - Area)) (g : Quantity (Energy - Volume))
+    (r : Quantity (base .length)) (hγ : 0 < γ.value) (hg : 0 < g.value) (hr : 0 ≤ r.value)
+    (hne : r ≠ DimensionalMaterials.criticalRadius γ g) :
+    ClassicalNucleation.formationEnergy γ.value g.value r.value <
+      ClassicalNucleation.formationEnergy γ.value g.value
+        (DimensionalMaterials.criticalRadius γ g).value := by
+  rw [criticalRadius_eq]
+  exact ClassicalNucleation.critical_strict_global_max hγ hg hr
+    fun h => hne (Quantity.ext h)
+
+/-- Langmuir coverage depends on pressure and affinity only through the exposure Kp. -/
+theorem coverage_eq_of_exposure (K : Quantity InversePressure) (p : Quantity Pressure) :
+    LangmuirIsotherm.coverage K.value p.value =
+      (DimensionalCatalysis.langmuirExposure K p).value /
+        (1 + (DimensionalCatalysis.langmuirExposure K p).value) := rfl
+
+/-- Occupancy odds recover the exposure at positive pressure and affinity. -/
+theorem exposure_eq_odds (K : Quantity InversePressure) (p : Quantity Pressure)
+    (hK : 0 < K.value) (hp : 0 < p.value) :
+    (DimensionalCatalysis.langmuirExposure K p).value =
+      LangmuirIsotherm.coverage K.value p.value /
+        (1 - LangmuirIsotherm.coverage K.value p.value) :=
+  (LangmuirIsotherm.coverage_over_vacancy hK hp).symm
+
+/-- The photon energy in the denominator is hν, with ν in cycles per second. -/
+theorem thermalPhotonRatio_eq (T : Quantity (base .temperature)) (ν : Quantity Frequency) :
+    (DimensionalSpectroscopy.thermalPhotonRatio T ν).value =
+      boltzmannConstant.value * T.value / (DimensionalChemistry.photonEnergy ν).value := rfl
+
+end Chemlib.Bridges.DimensionalCrossDomain

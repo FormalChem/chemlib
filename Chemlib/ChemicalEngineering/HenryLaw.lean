@@ -6,19 +6,10 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Thermodynamics.SolutionMixtures
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.SurfaceAndCatalysis.IsothermClass
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.ChemicalPotential
 public import Chemlib.Thermodynamics.GibbsDuhem
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 /-!
 # Henry's law for a dilute solute
 
@@ -42,7 +33,7 @@ Reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch.
   `x_pos : 0 < x`), and standard chemical potentials `gas, liq` (`J·mol⁻¹`). Separately,
   `pressure_eq_henry_mul_activity` accepts direct positivity hypotheses `hR, hT, hpRef, hp, ha`
   (for dimensionless liquid activity `a`) together with an explicit `Equilibrium` predicate rather
-  than `ModelAssumptions`.
+  than `HenryEquilibriumModel`.
 - **Model choices**: Assumes a single nonreacting solute at a differentiable local minimum of `U`
   along `transferDirection` (`differentiable`, `minimum`) equilibrating between an ideal gas
   (`gas_model`, activity `p / pRef`) and an ideal-dilute liquid (`liquid_model`, unit activity
@@ -62,7 +53,7 @@ Reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch.
   `infinite_dilution_limit` still recovers `henryConstant` as `x → 0⁺` whenever `gamma → 1`, and
   `stationary_iff_equal_potentials` and `log_henryConstant_hasDerivAt` remain valid independently
   of the ideal-dilute liquid assumption.
-- **Prerequisite structure**: `ModelAssumptions` extends `ThermalState`.
+- **Prerequisite structure**: `HenryEquilibriumModel` extends `ThermalState`.
   `NonIdealModelAssumptions` records the corresponding conditions at a given composition.
   Along a path with fixed standard states, `nonIdeal_infinite_dilution_limit` uses
   `gamma → 1` to recover the Henry slope.
@@ -99,27 +90,33 @@ def henryConstant (R T pRef gas liq : ℝ) : ℝ :=
 
 variable {R T pRef gas liq p a x : ℝ}
 
+/-- A positive reference pressure gives a positive Henry constant. -/
 theorem henryConstant_pos (hpRef : 0 < pRef) : 0 < henryConstant R T pRef gas liq :=
   mul_pos hpRef (Real.exp_pos _)
 
+/-- The formula vanishes at zero reference pressure. -/
 @[simp, chemlib_simp]
 theorem henryConstant_zero_pRef : henryConstant R T 0 gas liq = 0 := by
   simp [henryConstant]
 
+/-- Equal standard potentials reduce the Henry constant to the reference pressure. -/
 @[simp, chemlib_simp]
 theorem henryConstant_self_potential : henryConstant R T pRef gas gas = pRef := by
   simp [henryConstant, ChemicalPotential.partitionConstant]
 
+/-- Increasing the reference pressure cannot decrease the Henry constant. -/
 @[gcongr]
 theorem henryConstant_le_henryConstant_of_pRef {pRef₁ pRef₂ : ℝ} (h : pRef₁ ≤ pRef₂) :
     henryConstant R T pRef₁ gas liq ≤ henryConstant R T pRef₂ gas liq :=
   mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
 
+/-- The Henry constant increases strictly with reference pressure. -/
 @[gcongr]
 theorem henryConstant_lt_henryConstant_of_pRef {pRef₁ pRef₂ : ℝ} (h : pRef₁ < pRef₂) :
     henryConstant R T pRef₁ gas liq < henryConstant R T pRef₂ gas liq :=
   mul_lt_mul_of_pos_right h (Real.exp_pos _)
 
+/-- The Henry constant is nondecreasing in the liquid standard potential. -/
 @[gcongr]
 theorem henryConstant_le_henryConstant_of_liq {liq₁ liq₂ : ℝ}
     (hpRef : 0 ≤ pRef) (hRT : 0 < R * T) (h : liq₁ ≤ liq₂) :
@@ -127,6 +124,7 @@ theorem henryConstant_le_henryConstant_of_liq {liq₁ liq₂ : ℝ}
   unfold henryConstant ChemicalPotential.partitionConstant
   gcongr
 
+/-- The Henry constant is nonincreasing in the gas standard potential. -/
 @[gcongr]
 theorem henryConstant_le_henryConstant_of_gas {gas₁ gas₂ : ℝ}
     (hpRef : 0 ≤ pRef) (hRT : 0 < R * T) (h : gas₂ ≤ gas₁) :
@@ -134,17 +132,20 @@ theorem henryConstant_le_henryConstant_of_gas {gas₁ gas₂ : ℝ}
   unfold henryConstant ChemicalPotential.partitionConstant
   gcongr
 
+/-- The log Henry constant separates reference pressure and transfer energy. -/
 @[chemlib_simp]
 theorem log_henryConstant (hpRef : 0 < pRef) :
     Real.log (henryConstant R T pRef gas liq) = Real.log pRef + (liq - gas) / (R * T) := by
   rw [henryConstant, ChemicalPotential.partitionConstant,
     Real.log_mul hpRef.ne' (Real.exp_pos _).ne', Real.log_exp]
 
+/-- Equilibrium fixes the log activity difference by the standard potential gap. -/
 theorem equilibrium_log_activity_gap (hR : 0 < R) (hT : 0 < T)
     (heq : Equilibrium R T pRef gas liq p a) :
     Real.log (p / pRef) - Real.log a = (liq - gas) / (R * T) :=
   ChemicalPotential.log_activity_ratio_of_phaseEquilibrium hR hT heq
 
+/-- Equilibrium pressure equals the Henry constant times liquid activity. -/
 theorem pressure_eq_henry_mul_activity (hR : 0 < R) (hT : 0 < T)
     (hpRef : 0 < pRef) (hp : 0 < p) (ha : 0 < a) (heq : Equilibrium R T pRef gas liq p a) :
     p = henryConstant R T pRef gas liq * a :=
@@ -156,12 +157,14 @@ theorem dilute_pressure (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
     p / x = henryConstant R T pRef gas liq :=
   (div_eq_iff hx.ne').2 (pressure_eq_henry_mul_activity hR hT hpRef hp hx heq)
 
+/-- The pressure-to-activity ratio agrees across equilibrium states. -/
 theorem henry_ratio_independent {q y : ℝ} (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
     (hp : 0 < p) (hx : 0 < x) (hq : 0 < q) (hy : 0 < y)
     (h₁ : Equilibrium R T pRef gas liq p x) (h₂ : Equilibrium R T pRef gas liq q y) :
     p / x = q / y :=
   (dilute_pressure hR hT hpRef hp hx h₁).trans (dilute_pressure hR hT hpRef hq hy h₂).symm
 
+/-- Increasing dilute activity raises the equilibrium pressure. -/
 theorem dilute_pressure_increasing {q y : ℝ} (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
     (hp : 0 < p) (hx : 0 < x) (hq : 0 < q) (hxy : x < y)
     (h₁ : Equilibrium R T pRef gas liq p x) (h₂ : Equilibrium R T pRef gas liq q y) :
@@ -221,6 +224,7 @@ theorem distribution_eq_henry_ratio (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
   rw [mul_comm xB, ← pressure_eq_henry_mul_activity hR hT hpRef hp hb hB,
     pressure_eq_henry_mul_activity hR hT hpRef hp ha hA]
 
+/-- The distribution ratio between two liquids is independent of gas pressure. -/
 theorem distribution_independent {q yA yB : ℝ} (hR : 0 < R) (hT : 0 < T)
     (hpRef : 0 < pRef) (hp : 0 < p) (hq : 0 < q)
     (ha : 0 < xA) (hb : 0 < xB) (hc : 0 < yA) (hd : 0 < yB)
@@ -230,6 +234,7 @@ theorem distribution_independent {q yA yB : ℝ} (hR : 0 < R) (hT : 0 < T)
   (distribution_eq_henry_ratio hR hT hpRef hp ha hb hA hB).trans
     (distribution_eq_henry_ratio hR hT hpRef hq hc hd hC hD).symm
 
+/-- The distribution ratio is the exponential of the scaled transfer potential. -/
 theorem distribution_eq_exp_transfer (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
     (hp : 0 < p) (ha : 0 < xA) (hb : 0 < xB)
     (hA : Equilibrium R T pRef gas liqA p xA) (hB : Equilibrium R T pRef gas liqB p xB) :
@@ -248,12 +253,14 @@ theorem log_henryConstant_deriv_of_heat_released {heat : ℝ}
   rw [hheat, (log_henryConstant_hasDerivAt hR hT hpRef hg hl).deriv]
 
 /-- An ideal-dilute pair at a differentiable local energy minimum for solute exchange. -/
-structure ModelAssumptions extends ThermalState where
+structure HenryEquilibriumModel extends ThermalState where
   /-- Internal energy as a function of thermodynamic state. -/
   U : State Bool → ℝ
   /-- Reference state for the transfer variation. -/
   z : State Bool
+  /-- Internal energy is differentiable at the reference state. -/
   differentiable : DifferentiableAt ℝ U z
+  /-- Infinitesimal solute exchange has a local energy minimum at zero transfer. -/
   minimum : IsLocalMin (fun e : ℝ => U (z + e • transferDirection)) 0
   /-- Gas standard pressure. -/
   pRef : ℝ
@@ -265,11 +272,16 @@ structure ModelAssumptions extends ThermalState where
   gas : ℝ
   /-- Standard liquid chemical potential. -/
   liq : ℝ
+  /-- The standard pressure is positive. -/
   pRef_pos : 0 < pRef
+  /-- The solute has positive partial pressure. -/
   p_pos : 0 < p
+  /-- Solute is present in the liquid. -/
   x_pos : 0 < x
+  /-- Gas chemical potential uses pressure relative to the standard state. -/
   gas_model : (intensiveVariables U z).2.2 true =
     ChemicalPotential.chemicalPotential gas R T (p / pRef)
+  /-- Liquid chemical potential uses mole fraction as activity. -/
   liquid_model : (intensiveVariables U z).2.2 false =
     ChemicalPotential.chemicalPotential liq R T x
 
@@ -284,7 +296,8 @@ private theorem equilibrium_of_minimum {U : State Bool → ℝ} {z : State Bool}
   have hs := hm.hasDerivAt_eq_zero (hd.hasFDerivAt.comp_hasDerivAt_of_eq 0 hpath (by simp))
   exact hg.symm.trans (((stationary_iff_equal_potentials U z).mp hs).trans hl)
 
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
+/-- A local transfer minimum implies the ideal-dilute pressure law. -/
+theorem modelAssumptions_bridge (m : HenryEquilibriumModel) :
     m.p = henryConstant m.R m.T m.pRef m.gas m.liq * m.x :=
   pressure_eq_henry_mul_activity m.R_pos m.T_pos m.pRef_pos m.p_pos m.x_pos
     (equilibrium_of_minimum m.differentiable m.minimum m.gas_model m.liquid_model)
@@ -292,13 +305,21 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
 /-- A local energy minimum with liquid activity `gamma * x` on the Henry standard state.
 The energy and reference state may vary with composition along a dilution path. -/
 structure NonIdealModelAssumptions (R T pRef gas liq p x gamma : ℝ) : Prop where
+  /-- The gas constant is positive. -/
   R_pos : 0 < R
+  /-- The absolute temperature is positive. -/
   T_pos : 0 < T
+  /-- The standard pressure is positive. -/
   pRef_pos : 0 < pRef
+  /-- Solute partial pressure is positive. -/
   p_pos : 0 < p
+  /-- The liquid contains solute. -/
   x_pos : 0 < x
+  /-- The mole fraction is at most one. -/
   x_le_one : x ≤ 1
+  /-- The activity coefficient is positive. -/
   gamma_pos : 0 < gamma
+  /-- An energy minimum realizes the two chemical potentials at this composition. -/
   realization : ∃ (U : State Bool → ℝ) (z : State Bool), DifferentiableAt ℝ U z ∧
     IsLocalMin (fun e : ℝ => U (z + e • transferDirection)) 0 ∧
     (intensiveVariables U z).2.2 true = ChemicalPotential.chemicalPotential gas R T (p / pRef) ∧
@@ -324,7 +345,7 @@ theorem nonIdeal_infinite_dilution_limit (P gamma : ℝ → ℝ)
   exact infinite_dilution_limit P gamma m.R_pos m.T_pos m.pRef_pos hgamma
     (hm.mono fun _ h => ⟨h.p_pos, h.gamma_pos, (nonIdeal_bridge h).1⟩)
 
-private def idealWitness : ModelAssumptions := by
+private def idealWitness : HenryEquilibriumModel := by
   let z : State Bool := (1, 1, fun _ => 1)
   let rest := ContinuousLinearMap.snd ℝ ℝ (ℝ × (Bool → ℝ))
   let base := ContinuousLinearMap.fst ℝ ℝ (ℝ × (Bool → ℝ)) -
@@ -349,7 +370,8 @@ private def idealWitness : ModelAssumptions := by
   · simp [intensiveVariables, hd.fderiv, base, rest, ChemicalPotential.chemicalPotential]
   · simp [intensiveVariables, hd.fderiv, base, rest, ChemicalPotential.chemicalPotential]
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨idealWitness⟩
+/-- An explicit ideal solution realizes the equilibrium assumptions. -/
+theorem henryEquilibriumModel_nonempty : Nonempty HenryEquilibriumModel := ⟨idealWitness⟩
 
 /-- At mole fraction one quarter and coefficient two the activity is one half,
 and the pressure exceeds the prediction obtained by setting the coefficient to one. -/
@@ -391,6 +413,7 @@ structure HenrySite extends ThermalState where
   gasPotential : ℝ
   /-- Liquid standard chemical potential. -/
   liquidPotential : ℝ
+  /-- The reference pressure is positive. -/
   reference_pos : 0 < reference
 
 /-- Matching standard potentials at unit reference pressure give unit Henry constant. -/
@@ -401,6 +424,7 @@ theorem henrySite_nonempty : Nonempty HenrySite :=
 def HenrySite.H (m : HenrySite) : ℝ :=
   henryConstant m.R m.T m.reference m.gasPotential m.liquidPotential
 
+/-- A Henry site uses the reciprocal Henry constant as its Langmuir affinity. -/
 instance : AdsorptionIsotherm HenrySite :=
   AdsorptionIsotherm.comap fun m =>
     LangmuirSite.mk m.H⁻¹ (inv_pos.mpr (henryConstant_pos m.reference_pos))
@@ -456,20 +480,6 @@ theorem henryConstant_of_equilibrium {R T ref gas liq : ℝ} (p : Quantity Press
   apply Quantity.ext
   exact (div_eq_iff ha.ne').mpr (pressure_eq_henry_mul_activity hR hT hr hp ha he)
 
-open Chemlib.Foundations
-
-/-- Dilute activity response at fixed temperature. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
-  L s := henryConstant s.R s.T s.pRef s.gas s.liq
-  J s x := henryConstant s.R s.T s.pRef s.gas s.liq * x
-  nonneg s := (henryConstant_pos s.pRef_pos).le
-  linear _ _ := rfl
-
-
-/-- The equilibrium activity response gives the measured gas pressure. -/
-theorem pressure_response (s : ModelAssumptions) :
-    LinearTransportLaw.J s s.x = s.p := (modelAssumptions_bridge s).symm
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- One thermochemical kcal/mol in kJ/mol. -/
@@ -506,10 +516,12 @@ open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics
 open Chemlib.ChemicalEngineering
 
 /-- Ideal dilute liquid in equilibrium with a Henry-law gas. -/
-structure HenryDiluteSolutionMixture extends HenryLaw.ModelAssumptions where
+structure HenryDiluteSolutionMixture extends HenryLaw.HenryEquilibriumModel where
+  /-- The mixture contains solvent. -/
   dilute : x < 1
   /-- Total liquid moles. -/
   n : ℝ
+  /-- The total amount is positive. -/
   n_pos : 0 < n
   /-- Solvent standard potential. -/
   solvent : ℝ
@@ -524,7 +536,7 @@ instance : ChemicalMixture HenryDiluteSolutionMixture (Fin 2) :=
 /-- Gas pressure equals the Henry constant times the liquid solute activity. -/
 theorem HenryDiluteSolutionMixture.henry (m : HenryDiluteSolutionMixture) :
     m.p = HenryLaw.henryConstant m.R m.T m.pRef m.gas m.liq * activity m 1 :=
-  HenryLaw.modelAssumptions_bridge m.toModelAssumptions
+  HenryLaw.modelAssumptions_bridge m.toHenryEquilibriumModel
 
 end Chemlib.Bridges
 

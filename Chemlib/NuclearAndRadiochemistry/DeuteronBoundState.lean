@@ -5,19 +5,10 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Meta.UnitConvertTactics
-public import Chemlib.Foundations.LinearTransportClass
-public import Chemlib.Meta.ChemTacticsCore
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Positivity
 /-!
 # The deuteron in a finite spherical square well
 
@@ -31,7 +22,7 @@ uses the observed triplet, positive-parity deuteron channel and the one-body qua
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` requires positive radius, reduced mass and reduced
+- **Premise structure**: Positive radius, reduced mass and reduced
   Planck constant, with π / 2 < k₀ R ≤ 3π / 2.
 - **Physical idealizations**: The central square well describes the radial S-state channel.
 - **Validity regime**: The depth interval selects exactly one bound S-state level.
@@ -512,19 +503,11 @@ theorem nonzero_quadrupole_requires_d {J T : ℕ} (hJ : Couples 0 1 J) (hT : T �
       exact hD ⟨hl,r,hr,w,hw,i,hn⟩
     rw [zeroD z hz,zeroD 0 (by constructor <;> norm_num)]
 
-/-- Dimensional assumptions for a well in the one-S-level window. -/
-structure ModelAssumptions (R k₀ μ ℏ : ℝ) : Prop where
-  radius_pos : 0 < R
-  mass_pos : 0 < μ
-  hbar_pos : 0 < ℏ
-  above_first : π / 2 < k₀*R
-  through_second : k₀*R ≤ 3 * π / 2
-
 /-- The catalog binding energy (in MeV) is attained by a finite well with a matched
 nontrivial mode. Choose k₀R=π and scale its radius to fix the binding energy. -/
 theorem model_exists {μ ℏ : ℝ} (hμ : 0 < μ) (hh : 0 < ℏ) :
-    ∃ R k₀ k κ, ModelAssumptions R k₀ μ ℏ ∧ PhysicalLevel R k₀ k κ ∧
-      bindingEnergy μ ℏ κ = 2.224 := by
+    ∃ R k₀ k κ, 0 < R ∧ π / 2 < k₀ * R ∧ k₀ * R ≤ 3 * π / 2 ∧
+      PhysicalLevel R k₀ k κ ∧ bindingEnergy μ ℏ κ = 2.224 := by
   obtain ⟨x,hx,_⟩ := (unique_bound_state pi_pos.le).mpr ⟨by linarith [pi_pos],by linarith [pi_pos]⟩
   obtain ⟨hkx,y,hy,he,hm⟩ := (level_iff π x).mp hx
   let κ := sqrt (2*μ*2.224) / ℏ
@@ -535,7 +518,7 @@ theorem model_exists {μ ℏ : ℝ} (hμ : 0 < μ) (hh : 0 < ℏ) :
   have hxR : (x/R)*R = x := div_mul_cancel₀ _ hR.ne'
   have hpR : (π/R)*R = π := div_mul_cancel₀ _ hR.ne'
   have hk := div_pos hkx hR
-  refine ⟨R,π/R,x/R,κ,⟨hR,hμ,hh,by rw [hpR]; linarith [pi_pos],by rw [hpR]; linarith [pi_pos]⟩,
+  refine ⟨R,π/R,x/R,κ,hR,by rw [hpR]; linarith [pi_pos],by rw [hpR]; linarith [pi_pos],
     ⟨hk,hκ,?_,(mode_iff_matching hR.le hk hκ).mpr ?_⟩, ?_⟩
   · apply mul_right_cancel₀ (pow_ne_zero 2 hR.ne')
     rw [add_mul, ← mul_pow, ← mul_pow, ← mul_pow,hxR,hr,hpR,he]
@@ -551,32 +534,22 @@ def BoundEnergy (R k₀ μ ℏ B : ℝ) : Prop :=
   0 < B ∧ ∃ k κ, PhysicalLevel R k₀ k κ ∧ B = bindingEnergy μ ℏ κ
 
 /-- Every admissible finite well has precisely one S-state binding energy in physical units. -/
-theorem modelAssumptions_bridge {R k₀ μ ℏ : ℝ} (h : ModelAssumptions R k₀ μ ℏ) :
+theorem modelAssumptions_bridge {R k₀ μ ℏ : ℝ}
+    (hR : 0 < R) (hμ : 0 < μ) (hh : 0 < ℏ)
+    (h₁ : π / 2 < k₀ * R) (h₂ : k₀ * R ≤ 3 * π / 2) :
     ∃! B, BoundEnergy R k₀ μ ℏ B := by
-  obtain ⟨x,hx,hunique⟩ := (unique_bound_state (by linarith [h.above_first,pi_pos])).mpr
-    ⟨h.above_first,h.through_second⟩
-  have heq := div_mul_cancel₀ x h.radius_pos.ne'
-  obtain ⟨κ,hm⟩ := (physical_level_iff (k := x/R) h.radius_pos).mpr (heq.symm ▸ hx)
-  refine ⟨bindingEnergy μ ℏ κ, ⟨(binding_energy_range h.mass_pos h.hbar_pos hm.2.1).1,
+  obtain ⟨x,hx,hunique⟩ := (unique_bound_state (by linarith [h₁,pi_pos])).mpr ⟨h₁, h₂⟩
+  have heq := div_mul_cancel₀ x hR.ne'
+  obtain ⟨κ,hm⟩ := (physical_level_iff (k := x/R) hR).mpr (heq.symm ▸ hx)
+  refine ⟨bindingEnergy μ ℏ κ, ⟨(binding_energy_range hμ hh hm.2.1).1,
     x/R,κ,hm,rfl⟩, ?_⟩
   rintro B ⟨_,k',κ',hm',rfl⟩
-  have he := hunique (k'*R) ((physical_level_iff h.radius_pos).mp ⟨κ',hm'⟩)
-  have hk : k' = x/R := mul_right_cancel₀ h.radius_pos.ne' (he.trans heq.symm)
+  have he := hunique (k'*R) ((physical_level_iff hR).mp ⟨κ',hm'⟩)
+  have hk : k' = x/R := mul_right_cancel₀ hR.ne' (he.trans heq.symm)
   obtain ⟨_,hp,hd,_⟩ := hm'
   rw [hk] at hd
   have heκ : κ' = κ := by nlinarith [hm.2.2.1, hm.2.1]
   rw [heκ]
-
-end Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
-
-end
-
-namespace Chemlib.NuclearAndRadiochemistry.DeuteronBoundState
-
-theorem modelAssumptions_nonempty :
-    ∃ R k₀, Nonempty (ModelAssumptions R k₀ 1 1) := by
-  obtain ⟨R, k₀, _, _, h, _⟩ := model_exists (μ := 1) (ℏ := 1) one_pos one_pos
-  exact ⟨R, k₀, ⟨h⟩⟩
 
 /-- A decaying exterior mode has positive binding energy with ℏ = h/(2π). -/
 theorem bindingEnergy_pos_of_planckConstant (p : Chemlib.Foundations.Premises.PlanckConstant)
@@ -590,8 +563,6 @@ theorem bindingEnergy_zero (μ ℏ : ℝ) : bindingEnergy μ ℏ 0 = 0 := by
   simp [bindingEnergy]
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-noncomputable section
 
 /-- Binding energy from reduced mass, reduced action and exterior decay wavenumber. -/
 def boundEnergy (m : Quantity (base .mass))
@@ -615,10 +586,6 @@ def boundEnergy (m : Quantity (base .mass))
   rw [boundEnergy, toUnits_cast, toUnits_div, toUnits_mul, toUnits_mul,
     toUnits_smul, bindingEnergy, pow_two]
 
-end
-
-open Chemlib.Foundations
-
 /-- Square well in the single bound level regime. -/
 structure Well where
   /-- Well radius. -/
@@ -629,22 +596,16 @@ structure Well where
   mass : ℝ
   /-- Reduced Planck constant. -/
   hbar : ℝ
-  law : ModelAssumptions radius kZero mass hbar
-
-/-- Binding energy varies linearly with the squared inverse decay length. -/
-noncomputable instance : LinearTransportLaw Well where
-  L m := m.hbar ^ 2 / (2 * m.mass)
-  J m x := (m.hbar ^ 2 / (2 * m.mass)) * x
-  nonneg m := div_nonneg (sq_nonneg _) (mul_pos two_pos m.law.mass_pos).le
-  linear _ _ := rfl
-
-/-- The radial tail energy is the response at squared wave number. -/
-theorem tail_response (m : Well) (q : ℝ) :
-    LinearTransportLaw.J m (q ^ 2) = bindingEnergy m.mass m.hbar q := by
-  rw [LinearTransportLaw.linear, bindingEnergy, mul_pow, ← div_mul_eq_mul_div]
-  rfl
-
-open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+  /-- The well has positive radius. -/
+  radius_pos : 0 < radius
+  /-- The reduced mass is positive. -/
+  mass_pos : 0 < mass
+  /-- The reduced Planck constant is positive. -/
+  hbar_pos : 0 < hbar
+  /-- The first radial mode is bound. -/
+  above_first : Real.pi / 2 < kZero * radius
+  /-- The second radial mode is at or below its binding threshold. -/
+  through_second : kZero * radius ≤ 3 * Real.pi / 2
 
 /-- One MeV in joules for nuclear binding energies. -/
 theorem megaelectronvolt_joules :

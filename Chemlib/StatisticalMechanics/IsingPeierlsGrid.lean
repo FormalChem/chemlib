@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.StatisticalMechanics.FinsetEnsemble
 public import Chemlib.StatisticalMechanics.IsingPhaseTransition
 public import Mathlib.Data.ZMod.Basic
 
@@ -42,16 +41,13 @@ def corner (e : Bond L) (b : Bool) : Corner L :=
 
 /-- Membership in a bond cut. -/
 theorem mem_cut {A : Finset (Site L)} {e : Bond L} :
-    e ∈ cut A ↔ inside A (endpoint e false) ≠ inside A (endpoint e true) := by
-  simp [cut]
+    e ∈ cut A ↔ inside A (endpoint e false) ≠ inside A (endpoint e true) := by simp [cut]
 
 private theorem left (d : Bool) (j i : Fin L) :
-    endpoint (d, j, i.succ) false = some (along d j i) := by
-  simp [endpoint, along, i.isLt]
+    endpoint (d, j, i.succ) false = some (along d j i) := by simp [endpoint, along, i.isLt]
 
 private theorem right (d : Bool) (j i : Fin L) :
-    endpoint (d, j, i.castSucc) true = some (along d j i) := by
-  simp [endpoint, along, i.isLt]
+    endpoint (d, j, i.castSucc) true = some (along d j i) := by simp [endpoint, along, i.isLt]
 
 private def bit {R : Type} [Zero R] [One R] (b : Bool) : R := if b then 1 else 0
 
@@ -93,8 +89,7 @@ def ray (B : Finset (Bond L)) (d : Bool) (j : Fin L) (k : ℕ) :=
   B.filter fun e => e.1 = d ∧ e.2.1 = j ∧ k ≤ e.2.2.val
 
 /-- Crossing count modulo two. -/
-def parity (B : Finset (Bond L)) (d : Bool) (j : Fin L) (k : ℕ) : F :=
-  (ray B d j k).card
+def parity (B : Finset (Bond L)) (d : Bool) (j : Fin L) (k : ℕ) : F := (ray B d j k).card
 
 private theorem ray_sum (B : Finset (Bond L)) (d : Bool) (j : Fin L) (k : ℕ) :
     parity B d j k = ∑ e ∈ B, if e.1 = d ∧ e.2.1 = j ∧ k ≤ e.2.2.val then 1 else 0 := by
@@ -131,12 +126,10 @@ private theorem ray_site (A : Finset (Site L)) (d : Bool) (j i : Fin L) :
   · simp
 
 /-- Horizontal cut bonds strictly east of a site. -/
-def eastCutBonds (A : Finset (Site L)) (v : Site L) :=
-  ray (cut A) false v.2 (v.1.val + 1)
+def eastCutBonds (A : Finset (Site L)) (v : Site L) := ray (cut A) false v.2 (v.1.val + 1)
 
 /-- The exterior is empty, so each crossing toggles membership. -/
-theorem east_odd (A : Finset (Site L)) (v : Site L) :
-    v ∈ A ↔ Odd (eastCutBonds A v).card := by
+theorem east_odd (A : Finset (Site L)) (v : Site L) : v ∈ A ↔ Odd (eastCutBonds A v).card := by
   rw [← ZMod.natCast_eq_one_iff_odd]
   change _ ↔ parity (cut A) false v.2 (v.1.val + 1) = 1
   simp [ray_site, along]
@@ -228,8 +221,7 @@ private theorem extend {P : ExtSite L → Prop} {x y z : ExtSite L}
     (h : Reach P x y) (hx : P x) (e : Adj y z) (hz : P z) : Reach P x z :=
   fun Q hQ hs => hs y z (h Q hQ hs) (stays h hx) e hz
 
-private theorem base (P : ExtSite L → Prop) (x : ExtSite L) : Reach P x x :=
-  fun _ h _ => h
+private theorem base (P : ExtSite L → Prop) (x : ExtSite L) : Reach P x x := fun _ h _ => h
 
 /-- The minus component of the marked site. -/
 def minus (s : SpinConfig L) (o : Site L) := Reach (fun x => spin s x = false) (some o)
@@ -348,8 +340,7 @@ theorem minimal_cut {s : SpinConfig L} {o : Site L} (hs : s o = false)
   split_ifs at * <;> grind
 
 /-- Start of an oriented dual edge with the occupied cell on the left. -/
-def startSide (A : Finset (Site L)) (e : Bond L) : Bool :=
-  e.1 == inside A (endpoint e false)
+def startSide (A : Finset (Site L)) (e : Bond L) : Bool := e.1 == inside A (endpoint e false)
 
 /-- Tail of a boundary edge. -/
 def tail (A : Finset (Site L)) (e : Bond L) := corner e (startSide A e)
@@ -510,8 +501,7 @@ private theorem degree_sum (B : Finset (Bond L)) (v : Corner L) :
   split_ifs <;> first | (solve | simp [ZMod.neg_eq_self_mod_two]) | grind
 
 /-- Test-function and local degree formulations agree. -/
-theorem eulerian_iff (B : Finset (Bond L)) :
-    Eulerian B ↔ ∀ v, Even (incident B v).card := by
+theorem eulerian_iff (B : Finset (Bond L)) : Eulerian B ↔ ∀ v, Even (incident B v).card := by
   constructor
   · intro h v
     rw [← ZMod.natCast_eq_zero_iff_even, degree_sum]
@@ -612,13 +602,6 @@ theorem first_east {A : Finset (Site L)} {o : Site L} (ho : o ∈ A) :
 set_option linter.hashCommand false in
 #lint only docBlame
 
-end Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls
-
-noncomputable section
-
-namespace Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls
-
-open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 
 /-- Finite square with fixed plus boundary. -/
@@ -627,11 +610,6 @@ structure PlusBox (L : ℕ) where
   J : Quantity Energy
   /-- Inverse thermal energy. -/
   β : ℝ
-
-/-- Canonical law on all spin assignments of a finite plus box. -/
-instance {L : ℕ} : CanonicalEnsemble (PlusBox L) :=
-  FinsetEnsemble.ofSpectrum (fun _ => Finset.univ) (fun _ => Finset.univ_nonempty)
-    PlusBox.β (fun m => energy (L := L) m.J.value)
 
 /-- Thermal cost of a contour flip relative to the bath energy. -/
 def flipCost {L : ℕ} (J b : Quantity Energy) (A : Finset (Site L)) (s : SpinConfig L) :
@@ -655,12 +633,6 @@ def flipCost {L : ℕ} (J b : Quantity Energy) (A : Finset (Site L)) (s : SpinCo
   change (energy J.value s - energy J.value (flip A s)) / b.value = _
   rw [energy_drop _ hs]
   ring
-
-
-/-- The canonical normalization agrees with the weights used in the contour argument. -/
-@[chemlib_simp] theorem PlusBox.mass {L : ℕ} (m : PlusBox L) :
-    (∑ s : SpinConfig L, weight m.β m.J.value s / CanonicalEnsemble.partitionZ m) = 1 :=
-  FinsetEnsemble.weight_sum Finset.univ_nonempty m.β (energy (L := L) m.J.value)
 
 end Chemlib.StatisticalMechanics.IsingPhaseTransition.Peierls
 

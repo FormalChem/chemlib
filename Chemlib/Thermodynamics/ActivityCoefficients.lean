@@ -6,10 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Meta.MaxwellTactics
-public import Chemlib.Meta.ChemTacticsCore
-public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Foundations.Premises
-public import Chemlib.Meta.SimpSets
 public import Chemlib.Thermodynamics.IdealSolutionMixing
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -505,14 +502,14 @@ open Chemlib.Meta.MaxwellTactics
 variable {G S V μ : Potential} {t p n : ℝ}
 
 /-- The temperature response at stationary γ equals minus the partial excess entropy. -/
-theorem excess_entropy_response (c : Gibbs G S V μ) (h : MixedPartials (xAmount G) t n p)
+theorem excess_entropy_response (c : Gibbs G S V μ) (h : SliceC2 (xAmount G) t n p)
     (γ R : ℝ) (fit : dX μ t p n = R * Real.log γ) :
     R * Real.log γ = -dN S t p n := by
   rw [← fit]
   chemlib_maxwell
 
 /-- At fixed temperature the pressure response of log γ measures excess volume. -/
-theorem excess_volume_response (c : Gibbs G S V μ) (h : MixedPartials (yAmount G) p n t)
+theorem excess_volume_response (c : Gibbs G S V μ) (h : SliceC2 (yAmount G) p n t)
     (slope R : ℝ) (fit : dY μ t p n = R * t * slope) :
     R * t * slope = dN V t p n := by
   rw [← fit]

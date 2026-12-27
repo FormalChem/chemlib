@@ -4,9 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-public import Chemlib.Meta.ChemTacticsCore
 
-public import Chemlib.QuantumChemistry.Operators.SymmetricCore
+public import Chemlib.QuantumChemistry.Operators.Symmetric
 public import Chemlib.QuantumChemistry.Operators.Rayleigh
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -55,6 +54,31 @@ def graphNorm (x : A.domain) : ℝ := Real.sqrt (‖(x : H)‖ ^ 2 + ‖A.op x�
 
 /-- Closedness of the graph in the ambient product topology. -/
 def IsClosedOp : Prop := IsClosed (Set.range fun x : A.domain => ((x : H), A.op x))
+
+/-- In finite dimension the graph is a closed linear subspace of the product. -/
+theorem isClosedOp_of_finiteDim [FiniteDimensional ℂ H] (A : DenselyDefinedSymmetricOp H) :
+    A.IsClosedOp :=
+  (LinearMap.range (A.domain.subtype.prod A.op)).isClosed_of_finiteDimensional
+
+/-- For an everywhere-defined symmetric operator, the graph is the intersection of
+closed sets given by the symmetry identities against all test vectors. -/
+theorem isClosedOp_of_top_domain (A : DenselyDefinedSymmetricOp H) (hd : A.domain = ⊤) :
+    A.IsClosedOp := by
+  let lift (x : H) : A.domain := ⟨x, by rw [hd]; exact Submodule.mem_top⟩
+  have graph : Set.range (fun x : A.domain => (x.val, A.op x)) =
+      ⋂ y : H, {p : H × H | ⟪p.2, y⟫_ℂ = ⟪p.1, A.op (lift y)⟫_ℂ} := by
+    ext p
+    rw [Set.mem_iInter]
+    constructor
+    · rintro ⟨x, rfl⟩ y
+      exact A.symmetric x (lift y)
+    · intro hp
+      refine ⟨lift p.1, Prod.ext rfl (ext_inner_right ℂ fun y => ?_)⟩
+      exact (A.symmetric (lift p.1) (lift y)).trans (hp y).symm
+  unfold IsClosedOp
+  rw [graph]
+  exact isClosed_iInter fun _ => isClosed_eq (continuous_snd.inner continuous_const)
+    (continuous_fst.inner continuous_const)
 
 /-- The graph norm controls the observable even when the ambient norm does not. -/
 theorem norm_op_le_graphNorm (x : A.domain) : ‖A.op x‖ ≤ A.graphNorm x := by
@@ -114,19 +138,19 @@ theorem hellmann_feynman (D : Submodule ℂ H) (hd : Dense (D : Set H))
     inner_zero_left, add_zero, mul_one, add_comm] at h
   exact (add_right_cancel h).symm
 
-open Chemlib.Dynamics DynamicalFlowSystem
+open Chemlib.Dynamics
 
 /-- A domain-preserving trial flow with the quadratic form as energy keeps
 the variational infimum below every normalized iterate. -/
-theorem iterate_trial_bound {M : Type*} [DynamicalFlowSystem M A.domain] (m : M)
+theorem iterate_trial_bound (m : DynamicalFlow A.domain)
     {b : ℝ} (hb : ∀ y : A.domain, ‖y.val‖ = 1 → b ≤ (⟪y.val, A.op y⟫_ℂ).re)
-    (unit : ∀ y ∈ invariantSet m, ‖y.val‖ = 1)
-    (form : ∀ y : A.domain, energy m y = (⟪y.val, A.op y⟫_ℂ).re)
-    (x : A.domain) (hx : x ∈ invariantSet m) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
-    groundEnergyInf A.toPMap ≤ energy m ((flow m t)^[n] x) := by
-  rw [flow_iterate m hx ht, form]
+    (unit : ∀ y ∈ m.invariantSet, ‖y.val‖ = 1)
+    (form : ∀ y : A.domain, m.energy y = (⟪y.val, A.op y⟫_ℂ).re)
+    (x : A.domain) (hx : x ∈ m.invariantSet) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
+    groundEnergyInf A.toPMap ≤ m.energy ((m.flow t)^[n] x) := by
+  rw [m.flow_iterate hx ht, form]
   exact groundEnergyInf_le (A := A.toPMap) hb _
-    (unit _ (forward_invariant m _ (mul_nonneg (Nat.cast_nonneg n) ht) x hx))
+    (unit _ (m.forward_invariant _ (mul_nonneg (Nat.cast_nonneg n) ht) x hx))
 
 end DenselyDefinedSymmetricOp
 
