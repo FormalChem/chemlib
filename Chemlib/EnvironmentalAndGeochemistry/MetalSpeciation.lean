@@ -9,7 +9,7 @@ public import Chemlib.AnalyticalChemistry.AcidBase
 /-!
 # Metal-ligand speciation and conditional formation constants
 
-## Physical scope
+## Physical Scope
 
 A single metal binds up to N copies of one monodentate ligand in an ideal
 aqueous solution. Index zero denotes the free metal. The beta coefficients

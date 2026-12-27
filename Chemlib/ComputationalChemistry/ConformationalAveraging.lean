@@ -23,7 +23,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Conformational ensembles and Boltzmann averaging
 
-## Physical scope
+## Physical Scope
 
 For positive thermal energy, a nonempty finite ensemble of fixed conformers assigns each a
 Boltzmann weight, the exponential of minus its energy in units of the thermal energy, and

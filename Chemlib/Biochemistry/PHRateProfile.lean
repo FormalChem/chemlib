@@ -15,7 +15,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Active-site ionisation and pH-rate profiles
 
-## Physical scope
+## Physical Scope
 
 The two ionisable groups are described by fixed successive dissociation
 constants for EH2 <-> EH <-> E. Proton transfer is in rapid equilibrium

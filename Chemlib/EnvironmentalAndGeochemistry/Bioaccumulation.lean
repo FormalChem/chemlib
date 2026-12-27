@@ -15,7 +15,7 @@ public import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
 /-!
 # Bioaccumulation and biomagnification factors
 
-## Physical scope
+## Physical Scope
 
 A single well-mixed organism takes up solute at a rate proportional to a constant
 external concentration and eliminates it at a rate proportional to its own burden.

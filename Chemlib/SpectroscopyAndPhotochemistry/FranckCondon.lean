@@ -13,7 +13,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 /-!
 # Franck-Condon factors, vertical transitions and harmonic turning-point bounds
 
-## Physical scope
+## Physical Scope
 
 We integrate separated Born-Oppenheimer states against an electronic dipole;
 `condon_factorization` requires explicit integrability of the electronic

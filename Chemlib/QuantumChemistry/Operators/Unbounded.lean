@@ -248,7 +248,6 @@ theorem shifted_oscillator (n : ℕ) (t : ℝ) :
   rw [Complex.ofReal_one, one_smul] at hw
   exact hw
 
-end
 
 end
 
@@ -283,7 +282,8 @@ def oscillatorTrial (e : Quantity Energy) : Quantity Energy :=
   exact mul_le_mul_of_nonneg_right (oscillator_rayleigh x hx) he
 
 end
+end
+end
 end Diagonal
-
 end
 end Chemlib.QuantumChemistry.Operators

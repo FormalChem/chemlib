@@ -7,7 +7,7 @@ public import Mathlib.Algebra.MvPolynomial.Coeff
 /-!
 # Labelled trees and Prufer words
 
-## Physical scope
+## Physical Scope
 
 Each vertex has a distinct label. Edges carry no bond orders and the counts do not
 identify trees related by relabelling. The word construction starts at two vertices.

@@ -27,7 +27,7 @@ concentration trajectory is assumed.
 Reference: T. Murata, *Petri nets: properties, analysis and applications*,
 Proceedings of the IEEE 77 (1989), 541–580.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A linear combination of token counts represents a conserved pool.
 - **Validity regime**: Rational weights in the left kernel give conservation. Positive weights

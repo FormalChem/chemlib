@@ -15,7 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Cartesian representations of molecular point groups
 
-## Physical scope
+## Physical Scope
 
 The real action describes polar vectors, including forces. Its complexification acts
 on complex amplitudes. Both actions exist for arbitrary subgroups of O(3). Finite

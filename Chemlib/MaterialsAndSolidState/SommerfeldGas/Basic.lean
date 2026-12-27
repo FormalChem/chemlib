@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Three-dimensional Sommerfeld gas
 
-## Physical scope
+## Physical Scope
 
 Two spin states per periodic-box momentum, a continuum of modes with cell volume
 `(2π)³/V`, dispersion `E = ℏ² k²/(2m)`, independent occupations and a rigid box.

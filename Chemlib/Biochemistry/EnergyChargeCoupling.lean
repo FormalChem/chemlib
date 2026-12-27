@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Adenylate energy charge and thermodynamic coupling
 
-## Physical scope
+## Physical Scope
 
 Reference: Nelson and Cox, Lehninger Principles of Biochemistry, 7th ed.
 (2017), Ch. 13. The kinase constant uses the direction 2 ADP -> ATP + AMP.

@@ -14,7 +14,7 @@ public import Mathlib.Probability.Moments.Variance
 /-!
 # Weighted linear calibration
 
-## Physical scope
+## Physical Scope
 
 For a fixed full-rank concentration design, the normal equations determine a unique
 weighted line. Pairwise independent responses with affine means and variances inversely

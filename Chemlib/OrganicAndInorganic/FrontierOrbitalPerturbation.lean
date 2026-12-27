@@ -12,7 +12,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Frontier-orbital perturbation in a single donor–acceptor channel
 
-## Physical scope
+## Physical Scope
 
 Fixed geometry, real orthonormal fragment orbitals, a doubly occupied donor and
 an empty acceptor. The one-electron Hamiltonian has diagonal entries E and E+g

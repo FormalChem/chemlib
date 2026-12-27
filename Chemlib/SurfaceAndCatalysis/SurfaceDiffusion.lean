@@ -15,7 +15,7 @@ public import Mathlib.Probability.Distributions.Poisson.Basic
 /-!
 # Adsorbate diffusion on a hypercubic lattice
 
-## Physical scope
+## Physical Scope
 
 At each hop the tracer independently chooses one of the two signs and one of
 the coordinate axes, uniformly. The clock is independent of the directions.

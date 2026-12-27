@@ -19,7 +19,7 @@ public import Mathlib.Tactic.Module
 /-!
 # Entropy for scaled products of one thermodynamic system
 
-## Physical scope
+## Physical Scope
 
 Lieb and Yngvason, *The physics and mathematics of the second law of thermodynamics*,
 §II, Theorem 2.2. A product records the total amount of each state in its finite

@@ -25,7 +25,7 @@ when using the forward continuation and stability predicates from Dynamics.Flow.
 Reference: Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations,
 Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Purely mathematical scalar ODE interface with no built-in physical
   constants or positivity fields: state `a` and domain `D ⊆ ℝ` carry an arbitrary state unit `[x]`,

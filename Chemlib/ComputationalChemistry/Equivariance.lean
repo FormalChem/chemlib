@@ -16,7 +16,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # Forces from rigid-motion invariant potentials
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Classical particles in three Cartesian dimensions with a
   potential `V` invariant under common translations and, optionally, `O(3)` or `SO(3)`

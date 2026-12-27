@@ -694,7 +694,9 @@ theorem pulsePower_value (Rohm : Quantity (ElectricPotential - base .current))
   ring
 
 end UnconstrainedObserver_Second
-end
+
+end UnconstrainedObserver
+
 open Chemlib.Foundations
 
 open TafelIdentifiability.Foundations Chemlib.Electrochemistry.TafelKinetics
@@ -706,6 +708,8 @@ theorem readout_decade_slope {A : Type*} [LinearTransportLaw A] (a : A)
     localTafelSlope f (fun x => LinearTransportLaw.J a (j x)) v =
       tafelSlope (apparentAlpha f j v) f := by
   rw [UnconstrainedObserver.localTafelSlope_eq_tafelSlope, apparentAlpha_readout a ha hd hp]
+
+end
 
 end Chemlib.Electrochemistry.TafelIdentifiability
 

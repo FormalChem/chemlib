@@ -16,7 +16,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Gibbs energy and nonideal mixtures
 
-## Physical scope
+## Physical Scope
 
 The general Gibbs differential allows temperature and pressure to vary. Extensivity scales
 only the amounts. The solution model below is isothermal and isobaric on the interior of

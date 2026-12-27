@@ -290,6 +290,6 @@ instance : CanonicalEnsemble BrownianLangevinSystem where
   change p.m * (p.k * p.T / p.m) / 2 = p.k * p.T / 2
   rw [mul_div_cancel₀ _ p.m_pos.ne']
 
-end Chemlib.StatisticalMechanics.BrownianLangevin
-
 end
+
+end Chemlib.StatisticalMechanics.BrownianLangevin

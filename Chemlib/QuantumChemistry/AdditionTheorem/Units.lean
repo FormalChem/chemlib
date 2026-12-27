@@ -103,6 +103,9 @@ theorem attenuated_coulomb_pos (l : ℕ) (z : Quantity (Energy + Length))
   mul_pos (pow_pos (div_pos hr hR) _) (coulombEnergy_pos z R hz hR)
 
 end
+
+end
+
 end Chemlib.QuantumChemistry.AdditionTheorem
 
 end

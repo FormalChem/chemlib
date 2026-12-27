@@ -37,7 +37,7 @@ change in curvature at `Ea / (2 * R)`. Curved Arrhenius plots arising from
 temperature-dependent pre-exponential factors or quantum tunneling lie outside
 the scope of these exact statements.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Single elementary step with temperature-independent
   pre-exponential factor `A` and activation energy `Ea`, `arrhenius A Ea R T =

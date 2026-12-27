@@ -35,7 +35,7 @@ nonpositive, strictly decreasing in `i`, and diverges to `-∞` as `i → i_lim�
 Reference: A. J. Bard and L. R. Faulkner, *Electrochemical Methods*, 2nd ed.
 (Wiley, 2001), Ch. 1.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Single electroactive species crossing a stagnant Nernst
   diffusion layer of thickness `δ` between the electrode surface (`x = 0`, concentration

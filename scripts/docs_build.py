@@ -45,9 +45,9 @@ def quality_settings():
 
 def witness(row, require_section=True, require_witness=True):
     source = (ROOT / row["file"]).read_text()
-    section = re.search(r"^## ModelAssumptions\s*$(.*?)-/", source, re.M | re.S)
+    section = re.search(r"^## Physical Scope\s*$(.*?)-/", source, re.M | re.S)
     if require_section and (not section or len(re.findall(r"^\s*[-*] \*\*", section[1], re.M)) < 5):
-        raise ValueError(f"missing five-point ModelAssumptions section in {row['file']}")
+        raise ValueError(f"missing five-point Physical Scope section in {row['file']}")
     if require_witness and not all(row.get(k) for k in ("witness_fqn", "witness_display", "witness_line")):
         raise ValueError(f"missing public witness for {row['fqn']}")
     return row.get("witness_display"), row.get("witness_line")

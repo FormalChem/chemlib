@@ -320,6 +320,6 @@ theorem Electrode.power_nonneg (m : Electrode) (η : ℝ) :
     netCurrent m.forward m.reverse 0 = 0 := by
   rw [netCurrent, m.laws.jFwd_zero, m.laws.jRev_zero, sub_self]
 
-end Chemlib.Electrochemistry.InterfaceKinetics
-
 end
+
+end Chemlib.Electrochemistry.InterfaceKinetics

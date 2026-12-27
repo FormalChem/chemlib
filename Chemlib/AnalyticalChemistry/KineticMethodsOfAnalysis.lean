@@ -15,7 +15,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Kinetic methods of analysis
 
-## Physical scope
+## Physical Scope
 
 A homogeneous analyte at constant temperature reacts with excess reagent. The
 effective rate constant stays positive and independent of the initial loading.

@@ -23,7 +23,7 @@ public import Mathlib.Tactic.Ring
 The carrier supplies a positive molar gas constant, a nonnegative excluded volume and
 a pressure law. The interface assumes neither differentiability nor mechanical stability.
 
-## Physical scope
+## Physical Scope
 
 Temperature is in K, pressure in Pa and molar volume in m³/mol. Physical states have
 positive temperature and volume above the excluded volume. The derivative identities

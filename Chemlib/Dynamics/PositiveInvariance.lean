@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Nonnegative and positive mass-action trajectories
 
-## Physical scope
+## Physical Scope
 
 For natural stoichiometries a channel consuming species i has a factor of its
 concentration. Nonnegative coefficients include inactive channels. A real-exponent

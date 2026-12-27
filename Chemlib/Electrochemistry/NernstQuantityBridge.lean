@@ -12,7 +12,7 @@ public import Chemlib.Electrochemistry.DimensionalElectrochemistry
 /-!
 # Nernst potentials in coherent units
 
-## Physical scope
+## Physical Scope
 
 The reaction quotient is positive and dimensionless. A concentration ratio represents
 an activity ratio only when the chosen chemical model justifies that substitution.

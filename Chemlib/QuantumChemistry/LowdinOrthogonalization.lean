@@ -435,4 +435,6 @@ noncomputable def relativeCost (e gap : Quantity Energy) : Quantity Dimensionles
   dimensionless_ratio_unit_invariant s _ _
 
 end
+end
+
 end Chemlib.QuantumChemistry.LowdinOrthogonalization

@@ -43,7 +43,7 @@ its partition factors cancel exactly. Away from balance they attenuate
 the KIE. This projected-mode hypothesis is stronger than reflection
 symmetry: an even curvature profile can give the opposite ordering.
 
-## Physical scope
+## Physical Scope
 
 The isotopes differ only in mass and share harmonic force constants. The normal isotope effect
 assumes positive temperature and a stable mode that softens at the transition state.

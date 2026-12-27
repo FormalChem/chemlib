@@ -26,7 +26,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Goldbeter–Koshland single-site modification cycle
 
-## Physical scope
+## Physical Scope
 
 The unmodified and modified substrate fractions are `1-w` and `w`. With rates
 in units of the phosphatase capacity, `r` is the kinase/phosphatase capacity

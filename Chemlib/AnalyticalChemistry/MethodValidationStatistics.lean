@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Statistical comparison of analytical methods
 
-## Physical scope
+## Physical Scope
 
 Miller and Miller, Statistics and Chemometrics for Analytical Chemistry,
 6th edition (2010), chapters 3-4. The certified concentration is exact.

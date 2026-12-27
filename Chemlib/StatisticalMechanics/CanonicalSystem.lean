@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 
 These instances realize the canonical observables and fluctuation identities.
 
-## Physical scope
+## Physical Scope
 
 The concrete instances include the summable discrete ensembles of
 `Ensemble.SummableEnsemble`, the finite Boltzmann-Gibbs ensembles wrapped
@@ -224,7 +224,7 @@ end Chemlib.StatisticalMechanics.CanonicalSystem
 /-!
 # Finite canonical response from microscopic energies
 
-## Physical scope
+## Physical Scope
 
 The energy levels and accessible states are fixed. Temperature is in energy units
 with the Boltzmann constant set to one. The heat capacity is a temperature derivative.

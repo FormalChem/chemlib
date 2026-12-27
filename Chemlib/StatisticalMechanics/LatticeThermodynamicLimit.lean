@@ -372,6 +372,10 @@ theorem OpenChain.weight_pos {n : ℕ} (m : OpenChain n) (s : Config n) :
   have := CanonicalEnsemble.partitionZ_pos m
   chemlib_pos
 
+end
+
 end Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
+
+end
 
 end

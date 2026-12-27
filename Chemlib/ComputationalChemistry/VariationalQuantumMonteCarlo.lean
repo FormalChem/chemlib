@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 /-!
 # Variational and diffusion quantum Monte Carlo
 
-## Physical scope
+## Physical Scope
 
 A real symmetric finite configuration Hamiltonian models a discretized electronic Hamiltonian.
 For `ψ ≠ 0`, the squared norm is positive and the Born weights sum to one. Both the expectation

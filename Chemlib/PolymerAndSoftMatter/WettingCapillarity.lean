@@ -36,7 +36,7 @@ The cap model neglects hydrostatic variation across the meniscus itself.
 Reference: de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting
 Phenomena (2004), Ch. 2.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Constant tensions describe a homogeneous rigid wall and a static
   liquid interface.

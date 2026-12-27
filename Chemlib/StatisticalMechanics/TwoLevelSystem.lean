@@ -13,7 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Two-level system, Schottky anomaly and negative temperature
 
-## Physical scope
+## Physical Scope
 
 The canonical and isolated descriptions use the same two spin energies.
 

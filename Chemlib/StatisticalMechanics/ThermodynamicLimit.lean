@@ -15,7 +15,7 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 /-!
 # Subadditive thermodynamic limits
 
-## Physical scope
+## Physical Scope
 
 A linear stability bound rules out collapse of a subadditive extensive quantity.
 Monotonicity and convexity pass to its density when they hold in finite volume.

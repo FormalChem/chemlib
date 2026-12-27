@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Consecutive first-order reactions
 
-## Physical scope
+## Physical Scope
 
 The three coordinates are A, B and C. Time is elapsed reaction time or plug-flow residence
 time. Constant rate constants and fixed volume give the autonomous balances below.

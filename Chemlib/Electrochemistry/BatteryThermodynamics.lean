@@ -34,7 +34,7 @@ cell. A virtual reversible reaction at open circuit gives molar quantities;
 actual heat flow also depends on the reaction rate. For insertion the host
 energy is measured relative to the reference electrode chemical potential.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Absolute temperature `T` (K) and the Faraday constant `F`
   (C·mol⁻¹) are positive. The model uses molar enthalpy, entropy and reversible cell potential

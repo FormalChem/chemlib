@@ -28,7 +28,7 @@ constant absolute age uncertainty to first order, with the exact difference
 `log((A + dA)/A)/λ` as the nonlinear correction. Reservoir variation, contamination and
 three-parameter reservoir models are excluded.
 
-## Physical scope
+## Physical Scope
 
 A closed reservoir decays exponentially with a positive decay constant. A measured activity
 between zero (exclusive) and the initial activity (inclusive) gives a nonnegative age.

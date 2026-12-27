@@ -16,7 +16,7 @@ public import Chemlib.QuantumChemistry.VariationalPrinciple
 Reference: Lowry and Richardson, Mechanism and Theory in Organic Chemistry,
 3rd ed. (1987), Ch. 4.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Equivalent donors couple to one acceptor and inductive contributions
   add.

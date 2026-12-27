@@ -21,7 +21,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Solubility products and selective precipitation
 
-## Physical scope
+## Physical Scope
 
 In the ideal dilute model, concentrations represent activities and the dissolved ions
 form no complexes. At saturation the ion product equals the solubility product.

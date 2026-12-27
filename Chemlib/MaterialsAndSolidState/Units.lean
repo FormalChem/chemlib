@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Dimensional laws for solids
 
-## Physical scope
+## Physical Scope
 
 The classical harmonic limit uses a molar gas constant R per mole of atoms. The electrostatic
 scale absorbs the geometric factor into effective permittivity ε. Nucleation assumes a spherical

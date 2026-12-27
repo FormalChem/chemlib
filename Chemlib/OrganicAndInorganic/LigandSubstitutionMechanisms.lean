@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Ligand substitution and the kinetic trans effect
 
-## Physical scope
+## Physical Scope
 
 At fixed solvent activity, complex disappearance can receive a ligand-independent
 contribution and a contribution from collisions with the entering ligand. Local

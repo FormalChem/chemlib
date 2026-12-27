@@ -12,7 +12,7 @@ public import Mathlib.Tactic.Linarith
 /-!
 # The first law for closed-system processes
 
-## Physical scope
+## Physical Scope
 
 Heat absorbed and work done by the system are integrated transfers along processes
 between equilibrium states. On a mutually accessible region, two processes can be

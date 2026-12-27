@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 /-!
 # Einstein solid, harmonic partition function and Dulong-Petit limit
 
-## Physical scope
+## Physical Scope
 
 The Einstein model describes the heat capacity of a solid at fixed volume.
 Ordinary frequency ν and angular frequency ω give the same spacing hν = ℏω.
@@ -461,6 +461,6 @@ instance : CanonicalEnsemble CrystalBath where
       ((1 - Real.exp (-(m.β * quantum m.toEinsteinSolidModel)))⁻¹) ^ (3 * m.N) :=
   partition_shifted _ m.β_pos
 
-end Chemlib.StatisticalMechanics.EinsteinSolid
-
 end
+
+end Chemlib.StatisticalMechanics.EinsteinSolid

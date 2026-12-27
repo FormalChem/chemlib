@@ -11,7 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 /-!
 # Equilibrium of a sparingly soluble salt
 
-## Physical scope
+## Physical Scope
 
 One mole of pure solid releases m moles of A and n moles of B. Activities
 are free concentrations in standard concentration units in an ideal dilute

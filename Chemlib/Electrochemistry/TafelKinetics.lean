@@ -33,7 +33,7 @@ coefficient and no mass transport is assumed; multistep mechanisms with a shifti
 rate-determining step, porous electrodes and bubble coverage are excluded, and the current is
 written in arbitrary units so that only dimensionless current ratios are used.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: One-electron single-step Butler–Volmer kinetics with a
   constant transfer coefficient `alpha` and exchange current `k0`; current is written in

@@ -264,6 +264,10 @@ theorem rotated_slater_fermionic {N : ℕ} (R : Ortho) (φ : Fin N → L2Space 3
   diag_fermionic R (slater_fermionic φ h)
 
 end
+end
+
+end
+
 end Chemlib.QuantumChemistry.SlaterDeterminant
 
 end

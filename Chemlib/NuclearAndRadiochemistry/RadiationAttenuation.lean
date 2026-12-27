@@ -23,7 +23,7 @@ For mixtures the component interaction areas add and the density is shared.
 
 Reference: Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
 
-## Physical scope
+## Physical Scope
 
 A homogeneous absorber removes photons from a narrow beam without scattering them back into it.
 The attenuation law applies at nonnegative depths with positive incident intensity and attenuation.

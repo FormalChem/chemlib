@@ -10,7 +10,7 @@ public import Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 /-!
 # Thermodynamic limit by cubical tiling
 
-## Physical scope
+## Physical Scope
 
 The interaction reads a finite window of the integer lattice, with missing
 sites marked by `none`. It may include many-body terms. Off-lattice continuous

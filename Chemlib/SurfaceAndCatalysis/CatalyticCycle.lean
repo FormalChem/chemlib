@@ -27,7 +27,7 @@ detailed balance. Its magnitude is positive on both sides.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern
 Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Fixed reservoirs give first-order steps around a closed catalyst
   cycle.

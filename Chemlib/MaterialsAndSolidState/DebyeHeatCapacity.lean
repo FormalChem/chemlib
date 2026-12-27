@@ -11,7 +11,7 @@ public import Chemlib.StatisticalMechanics.DebyeModel
 /-!
 # Corresponding states and acoustic scaling for Debye solids
 
-## Physical scope
+## Physical Scope
 
 Reduced temperature allows comparison of the heat capacities of different Debye solids.
 

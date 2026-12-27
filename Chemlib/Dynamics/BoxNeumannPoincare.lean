@@ -15,7 +15,7 @@ Normalized product volume and arbitrary finite sets of multi-indices are used.
 The partial derivatives are computed on the ambient space, including at the faces.
 The first axial mode on a longest side attains equality with nonzero variance.
 
-## Physical scope
+## Physical Scope
 
 The forward estimate assumes the Green rule and regularity of `ForwardMultiFlow`,
 finite cosine profiles with their actual gradient norms, and nonpositive total

@@ -15,7 +15,7 @@ public import Chemlib.Bridges.StoichiometricSystemInterface
 /-!
 # The Haldane relation for reversible enzyme kinetics
 
-## Physical scope
+## Physical Scope
 
 One enzyme interconverts a single substrate and product through one bound complex.
 The rate law uses positive velocities and Michaelis constants with nonnegative concentrations.

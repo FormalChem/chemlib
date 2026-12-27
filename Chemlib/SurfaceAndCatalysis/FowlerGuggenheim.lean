@@ -30,7 +30,7 @@ Thus the surface mean-field critical temperature is -z * w / (4 * R) in molar un
 The proposed denominator 2 gives a false loop prediction even for R = T = 1,
 z * w = -3. The three roots in the loop describe stationary coverages.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Localized monolayer adsorption on equivalent sites follows the
   Bragg–Williams approximation. The occupied-pair probability is approximated by `x ^ 2`.

@@ -242,7 +242,10 @@ theorem toUnits_ionization_gap_of_trials (s : UnitScale)
 end Sectors
 
 end
+
 end QuantumHamiltonianSystem
+
+open QuantumHamiltonianSystem
 
 /-- Spectroscopic threshold of the ionization gap, signed for exothermic removal. -/
 noncomputable def thresholdFrequency

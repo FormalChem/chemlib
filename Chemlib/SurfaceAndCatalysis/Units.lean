@@ -20,7 +20,7 @@ public import Chemlib.Foundations.UnitSystems
 /-!
 # Dimensional laws for surface catalysis
 
-## Physical scope
+## Physical Scope
 
 Turnover uses a molar rate and the amount of active sites. Langmuir exposure assumes a single gas.
 BET capacity is the amount covering the accessible area at a fixed molar footprint. The ideal gas

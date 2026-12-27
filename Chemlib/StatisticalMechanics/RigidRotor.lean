@@ -17,7 +17,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Rigid rotor partition function, symmetry number and rotational heat capacity
 
-## Physical scope
+## Physical Scope
 
 A linear rotor has levels `theta * J * (J + 1)` in temperature units with degeneracy `2 * J + 1`,
 so its exact quantum partition function is the level sum over `J`. The mean rotational energy and
@@ -620,9 +620,13 @@ instance : CanonicalEnsemble QuantumRotor where
   change s.R * (rotEnergyVariance θ.T s.T / s.T ^ 2) = s.R * rotHeatCapacityOverR θ.T s.T
   rfl
 
+end
+
 end Chemlib.StatisticalMechanics.RigidRotor
 
 end
+
+@[expose] public section
 
 noncomputable section
 

@@ -18,7 +18,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Alpha decay through a Coulomb barrier
 
-## Physical scope
+## Physical Scope
 
 Outside the nuclear radius the potential is `k / r`, with Coulomb coupling `k`
 (the electrostatic constant times the fragment charges). We use the leading

@@ -10,7 +10,7 @@ public import Chemlib.ChemicalEngineering.HenryLaw
 /-!
 # Equilibrium fugacity partitioning among environmental compartments
 
-## Physical scope
+## Physical Scope
 
 A closed level-I system contains one conserved solute in homogeneous compartments.
 All phases use the same temperature and fugacity standard. Their distinct material

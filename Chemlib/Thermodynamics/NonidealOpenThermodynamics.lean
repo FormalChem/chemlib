@@ -22,7 +22,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Free energy of an open nonideal solution
 
-## Physical scope
+## Physical Scope
 
 Amounts remain in the positive orthant at fixed temperature and pressure. The reservoir
 potentials and log rate ratios use dimensionless units. Local detailed balance is an explicit

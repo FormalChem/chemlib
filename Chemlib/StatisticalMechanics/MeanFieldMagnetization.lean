@@ -782,4 +782,6 @@ theorem canonical_spin_response (k : BoltzmannConstant) (t : PositiveTemperature
   rfl
 theorem spin_capacity (k t H) : 0 ≤ CanonicalEnsemble.heatCapacity (meanFieldSpinCanonical k t H) :=
   heatCapacity_nonneg _
+end
+
 end Chemlib.StatisticalMechanics.MeanFieldMagnetization

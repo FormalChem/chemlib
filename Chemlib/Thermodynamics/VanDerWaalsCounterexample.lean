@@ -14,7 +14,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Finite-volume comparisons with ideal-gas pressure
 
-## Physical scope
+## Physical Scope
 
 At positive temperature and molar volume above the excluded volume, attraction
 lowers the pressure and excluded volume raises it. Setting one coefficient to

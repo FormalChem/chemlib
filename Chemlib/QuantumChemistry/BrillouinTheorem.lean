@@ -375,4 +375,6 @@ def substitutionCost : Quantity Energy :=
   chemlib_units
 
 end
+end
+
 end Chemlib.QuantumChemistry.BrillouinTheorem

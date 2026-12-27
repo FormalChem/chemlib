@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Compton scattering from a free electron at rest
 
-## Physical scope
+## Physical Scope
 
 The incident photon travels along the x axis. Momenta are multiplied by the
 speed of light, so photon momentum magnitudes in these coordinates equal

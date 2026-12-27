@@ -21,7 +21,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # A reversible single catalytic cycle
 
-## Physical scope
+## Physical Scope
 
 Edge `i` runs from intermediate `i` to `i+1` modulo the number of steps.
 The catalyst is closed, while external reactant/product activities may be fixed by

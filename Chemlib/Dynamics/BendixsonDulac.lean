@@ -25,7 +25,7 @@ The final limit-set implications take the finite-equilibrium Poincaré–Bendixs
 classification as a hypothesis (Teschl, *Ordinary Differential Equations and
 Dynamical Systems*, chapter 7).
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Autonomous planar flow `z' = F z` on a domain `U ⊆ ℝ²`, with
   the mass-action chemical example on the positive concentration quadrant; periodic orbits

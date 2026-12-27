@@ -465,4 +465,7 @@ theorem raised_energy {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace â„
   rayleigh_of_eigen q _ hn (eigen_of_commute q x (raising X Y) hd hc ha)
 
 end
+
+end
+
 end Chemlib.QuantumChemistry.AngularMomentum

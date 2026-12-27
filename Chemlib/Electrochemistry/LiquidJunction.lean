@@ -11,7 +11,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Liquid junction potential (Bard and Faulkner, 2nd ed., Chapter 2)
 
-## Physical scope
+## Physical Scope
 
 The potential difference is right minus left, and ionic valences are signed.
 The solution is dilute and isothermal, with constant diffusivities and no flow.

@@ -379,4 +379,6 @@ include hc in
   chemlib_units
 
 end
+end
+
 end Chemlib.QuantumChemistry.KramersDegeneracy

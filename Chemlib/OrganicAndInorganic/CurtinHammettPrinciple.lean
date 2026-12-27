@@ -16,7 +16,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # The Curtin-Hammett principle
 
-## Physical scope
+## Physical Scope
 
 Thermal energy, the frequency prefactor and partition sums are positive. Two conformers in rapid
 equilibrium feed irreversible product-forming steps. The populations are the

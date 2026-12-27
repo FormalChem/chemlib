@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 # Forces and coordinate-plane torques in arbitrary dimension
 
-## Physical scope
+## Physical Scope
 
 The potential is differentiable at the configuration of a finite set of particles.
 Common translations give zero net force. Proper rotations give zero net torque in

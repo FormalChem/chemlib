@@ -17,7 +17,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Dimensional laws for analytical measurements
 
-## Physical scope
+## Physical Scope
 
 Decadic absorbance assumes monochromatic light and a homogeneous dilute sample.
 Retention time uses the mean migration speed of the analyte band. Plate height uses an

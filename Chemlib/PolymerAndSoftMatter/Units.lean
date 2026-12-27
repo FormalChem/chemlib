@@ -17,7 +17,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Dimensional laws for polymer systems
 
-## Physical scope
+## Physical Scope
 
 Gaussian chains have N statistical segments of length b. The free-draining Rouse scale omits
 numerical mode factors and uses segment friction. Osmosis is dilute and ideal. The pressure jump

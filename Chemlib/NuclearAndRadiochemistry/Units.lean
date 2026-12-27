@@ -18,7 +18,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Dimensional laws for nuclear systems
 
-## Physical scope
+## Physical Scope
 
 A constant decay rate describes independent nuclei with positive population. Rest energy uses the
 vacuum speed of light c. Optical depth assumes a homogeneous absorber and a narrow beam with no

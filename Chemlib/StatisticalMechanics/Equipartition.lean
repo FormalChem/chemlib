@@ -29,7 +29,7 @@ contributes half the thermal energy scale to the canonical mean. Summing these
 contributions gives the heat capacities of a monatomic ideal gas, a harmonic
 oscillator, and a classical harmonic crystal. Quantum freeze-out is outside this model.
 
-## Physical scope
+## Physical Scope
 
 Each independent classical degree of freedom has a positive quadratic energy coefficient.
 The canonical average integrates over the real line at positive absolute temperature.
@@ -264,6 +264,6 @@ def QuadraticMode.capacity (m : QuadraticMode) (t : Quantity (base .temperature)
   change Real.log (gaussZ (m.c / m.ε.value)) + m.ε.value⁻¹ * (m.ε.value / 2) = _
   rw [← mul_div_assoc, inv_mul_cancel₀ m.ε_pos.ne']
 
-end Chemlib.StatisticalMechanics.Equipartition
-
 end
+
+end Chemlib.StatisticalMechanics.Equipartition

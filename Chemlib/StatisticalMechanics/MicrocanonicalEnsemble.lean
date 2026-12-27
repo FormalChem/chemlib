@@ -392,6 +392,6 @@ instance {ι : Type*} : CanonicalEnsemble (CanonicalShell ι) where
   rw [s.entropy]
   exact toUnits_shellEntropyQuantity u s.occupied (boltzmannQuantity s.k)
 
-end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-
 end
+
+end Chemlib.StatisticalMechanics.MicrocanonicalEnsemble

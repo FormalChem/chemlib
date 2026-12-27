@@ -27,7 +27,7 @@ unphysical loop of the homogeneous equation of state.
 Reference: H. E. Stanley, Introduction to Phase Transitions and Critical Phenomena
 (1971), Chapter 2.
 
-## Physical scope
+## Physical Scope
 
 Any carrier matching the pressure and gas constant at criticality inherits the critical Z.
 

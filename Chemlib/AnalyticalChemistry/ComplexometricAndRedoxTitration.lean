@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Complexometric and redox titration feasibility
 
-## Physical scope
+## Physical Scope
 
 Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry,
 9th edition (2014), chapters 17-20. Concentrations are those after mixing.

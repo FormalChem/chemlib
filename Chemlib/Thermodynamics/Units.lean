@@ -17,7 +17,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Dimensional thermodynamics
 
-## Physical scope
+## Physical Scope
 
 The pressure, reversible isothermal work coefficient and Mayer relation assume an ideal gas. The
 Gibbs energy is signed even for positive enthalpy and entropy. Only its positivity result assumes

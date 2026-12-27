@@ -13,7 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Equilibrium states and the Helmholtz chart
 
-## Physical scope
+## Physical Scope
 
 At fixed particle number the first law annihilates tangent vectors to the equilibrium
 manifold. The Legendre transform exchanges entropy and temperature in this differential.

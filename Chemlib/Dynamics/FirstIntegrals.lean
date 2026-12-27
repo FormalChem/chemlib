@@ -24,7 +24,7 @@ oscillator, uniqueness and polar coordinates identify the entire energy level wi
 one orbit. For Lyapunov functions, a strict decrease away from stationary points
 rules out nonconstant periodic motions.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: An autonomous planar field transports a scalar observable with zero
   directional derivative.

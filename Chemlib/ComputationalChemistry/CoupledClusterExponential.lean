@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Nilpotent.Basic
 /-!
 # Coupled-cluster theory with a single reference
 
-## Physical scope
+## Physical Scope
 
 Real matrices act on orthonormal determinants indexed by a finite type. The reference
 has excitation grade zero and the grade is bounded by the electron count. Excitations

@@ -24,7 +24,7 @@ time-averaged assay signal are different observables.
 For background see A. Cornish-Bowden, Fundamentals of Enzyme Kinetics
 (4th ed., 2012), "Temperature Effects on Enzyme Activity".
 
-## Physical scope
+## Physical Scope
 
 The Arrhenius model assumes positive absolute temperature, gas constant,
 prefactors and activation energies, with nonnegative exposure time.

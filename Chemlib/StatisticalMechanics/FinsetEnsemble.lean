@@ -463,6 +463,8 @@ def reducedGap (gap : Quantity MolarEnergy) (s : ThermalState) : Quantity Dimens
   rw [reducedGap, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
   rfl
 
+end
+
 end Chemlib.StatisticalMechanics.FinsetEnsemble
 
 end

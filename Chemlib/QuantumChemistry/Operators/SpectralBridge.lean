@@ -279,4 +279,8 @@ theorem systemPhase (h : D.ham = op q) (e : Quantity Energy)
   chemlib_units
 
 end
+end
+
 end Chemlib.QuantumChemistry.Operators
+
+end

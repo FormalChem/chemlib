@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # The deuteron in a finite spherical square well
 
-## Physical scope
+## Physical Scope
 
 We count reduced radial S-state eigenfunctions up to overall amplitude. The positive binding
 energy is measured down from the continuum. In dimensional variables the depth parameter is

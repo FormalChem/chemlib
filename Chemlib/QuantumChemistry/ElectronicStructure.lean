@@ -233,6 +233,9 @@ theorem reducedReference_lower {n m : ℕ} (S : FiniteBasisSystem n m)
   exact div_le_div_of_nonneg_right (rayleigh_lower_bound q x hx) (mul_pos k.kB_pos t.T_pos).le
 
 end
+
+end
+
 end Chemlib.QuantumChemistry.ElectronicStructure
 
 noncomputable section

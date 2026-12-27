@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Two-endmember isotope mass balance
 
-## Physical scope
+## Physical Scope
 
 Two well-mixed endmembers A and B supply, per unit mass, `L_A, L_B > 0` atoms of the
 denominator isotope and `H_A, H_B` atoms of the numerator isotope. Isotope amounts are

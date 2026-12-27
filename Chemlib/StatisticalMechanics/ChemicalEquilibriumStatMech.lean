@@ -15,7 +15,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Ideal gas chemical equilibrium
 
-## Physical scope
+## Physical Scope
 
 The concentration convention uses number densities in a fixed volume unit.
 The single-molecule partition function is referenced to its ground energy.
@@ -316,6 +316,6 @@ def reducedOffset (E μ : Quantity Energy) (k : BoltzmannConstant) (t : Positive
   rw [reducedOffset, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
   rfl
 
-end Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech
-
 end
+
+end Chemlib.StatisticalMechanics.ChemicalEquilibriumStatMech

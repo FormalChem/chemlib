@@ -301,9 +301,10 @@ theorem gap_orthogonal {a b : ℝ} (ha : (op q).op x = (a : ℂ) • x.val)
 end QuantumHamiltonianSystem
 
 end
-end Chemlib.QuantumChemistry.Operators
 
 end
+
+end Chemlib.QuantumChemistry.Operators
 
 namespace Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian
 

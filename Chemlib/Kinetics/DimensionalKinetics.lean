@@ -19,7 +19,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Dimensional kinetics
 
-## Physical scope
+## Physical Scope
 
 Positive rate constants describe irreversible first-order decay and a quadratic rate law. The
 Eyring frequency excludes the transmission factor. The squared speed is a single Cartesian thermal

@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Molecular configurations and stationary geometries
 
-## Physical scope
+## Physical Scope
 
 A smooth potential on a configuration manifold has a coordinate-independent critical set.
 This first-order test applies to both equilibrium and transition-state candidates. It does

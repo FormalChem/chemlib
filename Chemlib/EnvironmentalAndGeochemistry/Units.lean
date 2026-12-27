@@ -17,7 +17,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Groundwater transport and atmospheric columns
 
-## Physical scope
+## Physical Scope
 
 Steady saturated flow follows a positive head drop in a homogeneous column. The effective
 porosity is a positive pore fraction. Linear equilibrium sorption delays advective travel

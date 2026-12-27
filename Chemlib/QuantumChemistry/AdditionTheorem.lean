@@ -17,7 +17,7 @@ public import Mathlib.Algebra.MvPolynomial.PDeriv
 /-!
 # Spherical harmonic addition theorem
 
-## Physical scope
+## Physical Scope
 
 The spinor construction uses the middle weight of the symmetric power of
 degree `2 * ℓ`. The binomial theorem contracts two copies of this multiplet.

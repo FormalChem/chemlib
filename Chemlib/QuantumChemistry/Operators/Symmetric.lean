@@ -137,4 +137,7 @@ theorem quadratic_readout {M : Type*} [Chemlib.Foundations.LinearTransportLaw M]
   exact flux_smul m _ _
 
 end
+
+end
+
 end Chemlib.QuantumChemistry.Operators

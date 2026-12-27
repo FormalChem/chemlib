@@ -16,7 +16,7 @@ The obstruction to a strictly positive steady flux for a stoichiometric matrix
 law satisfies `Sᵀ y = 0` and can coexist with a positive steady flux, as in
 the reversible two-species example below.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A finite real stoichiometric matrix describes homogeneous flux
   balance.

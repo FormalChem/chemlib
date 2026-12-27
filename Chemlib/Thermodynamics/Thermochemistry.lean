@@ -17,7 +17,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Thermochemistry at fixed standard pressure
 
-## Physical scope
+## Physical Scope
 
 Amounts are in moles. Each species has a standard molar enthalpy at a specified
 temperature. Extensive standard-state inventories can be compared without a

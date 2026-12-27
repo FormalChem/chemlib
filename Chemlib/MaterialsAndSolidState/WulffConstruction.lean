@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Wulff construction in three-dimensional Euclidean space
 
-## Physical scope
+## Physical Scope
 
 An orientation is an outward unit normal. In the equilibrium model the only energy is
 the directional surface tension integrated against surface area in normal coordinates.

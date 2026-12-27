@@ -15,7 +15,7 @@ public import Chemlib.Thermodynamics.HeatCapacityRelations
 /-!
 # Quasi-harmonic Grüneisen thermal expansion
 
-## Physical scope
+## Physical Scope
 
 The Grüneisen relation connects thermal expansion to vibrational heat capacity.
 

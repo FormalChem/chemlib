@@ -30,7 +30,7 @@ constants, since each affinity is the slope of the single-component isotherm at 
 The model treats surface coverages for an ideal gas mixture with independent adsorption on
 identical sites. It excludes lateral interactions, adsorbate ordering and multisite adsorption.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Two species adsorb reversibly on the same homogeneous sites without
   lateral interactions.

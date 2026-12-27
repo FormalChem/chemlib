@@ -184,4 +184,7 @@ theorem determinantEnergy_duplicate {ψ : Fin n → Fin n → ℝ} {i j : Fin n}
   simp [determinantEnergy, slaterDeterminant_duplicate_orbitals hij h]
 
 end
+
+end
+
 end Chemlib.QuantumChemistry.DeterminantExpansion

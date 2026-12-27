@@ -15,7 +15,7 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 /-!
 # Reversible branches and dimensionless affinity
 
-## Physical scope
+## Physical Scope
 
 Positive forward and reverse branches satisfy local detailed balance on a common domain.
 The linear response formula requires differentiability at an interior equilibrium.

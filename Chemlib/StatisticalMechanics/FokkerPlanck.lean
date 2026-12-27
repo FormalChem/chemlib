@@ -12,7 +12,7 @@ public import Chemlib.StatisticalMechanics.BrownianLangevin
 
 /-! # One-dimensional Fokker–Planck diffusion
 
-## Physical scope
+## Physical Scope
 
 The second jump moment includes the factor of two: the diffusion coefficient in the
 backward generator is one half of the infinitesimal variance. The forward/backward

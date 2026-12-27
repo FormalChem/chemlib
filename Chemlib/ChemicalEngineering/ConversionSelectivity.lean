@@ -23,7 +23,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Conversion, yield and fractional selectivity
 
-## Physical scope
+## Physical Scope
 
 Steady single-pass balances use reactant-equivalent molar flows. The three
 pools are unreacted feed, desired product and all other products. Only the

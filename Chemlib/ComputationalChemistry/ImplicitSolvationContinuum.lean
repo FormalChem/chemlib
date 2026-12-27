@@ -32,7 +32,7 @@ The electrolyte uses number densities and physical ionic charges, so the
 ionic strength here includes the square of the elementary charge. The
 Poisson-Boltzmann linearization is pointwise in a homogeneous dielectric.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A spherical charge polarizes a continuum. Mobile ions supply a
   linear screening response.

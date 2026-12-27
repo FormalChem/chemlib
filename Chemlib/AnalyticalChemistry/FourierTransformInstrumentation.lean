@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Fourier-transform instrumentation
 
-## Physical scope
+## Physical Scope
 
 An ideal phase-resolved interferogram is the unnormalized DFT of the line amplitudes.
 A scan uses N equal dwells in either instrument. A scanning spectrometer observes each

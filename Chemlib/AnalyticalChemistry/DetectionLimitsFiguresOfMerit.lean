@@ -17,7 +17,7 @@ public import Mathlib.Probability.Moments.Variance
 /-!
 # Detection limits and figures of merit for a linear calibration
 
-## Physical scope
+## Physical Scope
 
 The response is the expected gross signal. Subtracting its value at zero
 concentration removes the blank. The three- and ten-standard-deviation

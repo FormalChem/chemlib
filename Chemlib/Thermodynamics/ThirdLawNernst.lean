@@ -15,7 +15,7 @@ public import Mathlib.Topology.Order.LiminfLimsup
 /-!
 # Nernst's heat theorem and reversible cooling
 
-## Physical scope
+## Physical Scope
 
 In equilibrium the entropy increment on a fixed-parameter branch is the integral
 of heat capacity divided by absolute temperature. Its integration constant is the

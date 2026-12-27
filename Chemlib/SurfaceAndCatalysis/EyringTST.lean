@@ -38,7 +38,7 @@ reactant level and two activated levels of gap one give a strict
 counterexample even for a unimolecular step. All logarithms use numerical
 values in fixed units.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A separable activated complex is in canonical quasi-equilibrium with
   independent reactants and has unit transmission. The barrier includes the zero-point offset,

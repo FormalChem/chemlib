@@ -219,4 +219,6 @@ theorem coulomb_sharp_bound (Z : ℝ) (u : freeLaplacianDom 3)
     Complex.ofReal_re, sub_self, norm_zero]
 
 end
+end
+
 end Chemlib.QuantumChemistry.Operators

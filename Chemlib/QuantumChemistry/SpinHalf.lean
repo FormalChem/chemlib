@@ -303,6 +303,9 @@ theorem eigenstates_antipodal {Q : Type*}
   (bloch_orthogonal_iff_antipodal hx hy).mp (orthogonal q y x hb ha hne.symm)
 
 end
+
+end
+
 end Chemlib.QuantumChemistry.SpinHalf
 
 noncomputable section

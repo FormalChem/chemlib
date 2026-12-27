@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Flux balance analysis and conserved metabolite pools
 
-## Physical scope
+## Physical Scope
 
 The primal maximizes a linear objective on steady-state fluxes with finite bounds.
 The dual assigns separate nonnegative multipliers to upper and lower bounds.

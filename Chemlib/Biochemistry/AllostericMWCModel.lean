@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # The concerted two-state Monod–Wyman–Changeux model
 
-## Physical scope
+## Physical Scope
 
 The two summands of the partition function describe whole oligomers. All sites within
 one conformation have the same affinity. Saturation is the logarithmic activity

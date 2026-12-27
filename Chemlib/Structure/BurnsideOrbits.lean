@@ -26,7 +26,7 @@ multiplicatively, so pattern counts of a product of skeletons multiply.
 The statements concern finite group actions on finite sets only; weighted enumeration,
 infinite groups and continuous symmetry are outside the model.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Site colorings are identified along the action of the chosen
   symmetry group.

@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 /-!
 # The two-species Lotka–Volterra system
 
-## Physical scope
+## Physical Scope
 
 All four rate coefficients are positive. The two populations interact through bilinear
 encounters, with no crowding or external forcing. The periodic orbits lie strictly inside

@@ -18,7 +18,7 @@ first-order step consumes reactant at rate k times its concentration. Time is
 extended to the real line, with the initial measurement at zero. Multiplying
 the differential balance by an integrating factor gives the integrated law.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Closed, constant-volume, isothermal batch with a single
   irreversible first-order step obeying `dc/dt = -k * c(t)` on real time with initial

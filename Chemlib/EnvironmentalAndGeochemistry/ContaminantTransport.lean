@@ -20,7 +20,7 @@ Only aqueous solute contributes to the advective and dispersive flux. The model 
 constant coefficients and uses the whole real line with an initial concentration jump.
 Arrival means arrival of the midpoint of this front at a positive distance.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Porosity `θ` (dimensionless) and dispersion `D` (m²/s)
   are positive. Dry bulk density `ρ` (kg/m³) and distribution coefficient `K` (m³/kg)

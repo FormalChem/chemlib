@@ -35,7 +35,7 @@ public import Chemlib.Thermodynamics.VanTHoffEquation
 /-!
 # Dimensional forms of scalar chemical laws
 
-## Physical scope
+## Physical Scope
 
 Coherent SI quantities express ideal gas and van der Waals equations of state, Henry's
 law, first-order decay, Arrhenius and Eyring rates, Langmuir adsorption, Nernst potential,

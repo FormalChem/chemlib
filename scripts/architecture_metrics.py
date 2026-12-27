@@ -402,12 +402,111 @@ def summary(report):
                          for cls, row in report["classes"].items()})
 
 
+
+def check_v033_gates(sources, result=None, root=ROOT):
+    """Enforce the frozen v0.33 zero-baggage and consolidation gates."""
+    failures = []
+    token = re.compile(r"(?i)model_?assumptions")
+    # G2 covers the source and active catalog boundary. ``sources`` is injectable
+    # so self-test fixtures can exercise the negative paths without touching files.
+    scan = list(sources.items())
+    for rel in ["catalog/premise_structures.yaml"]:
+        path = root / rel
+        if path.exists():
+            scan.append((rel, path.read_text()))
+    fpath = root / "formalization.yaml"
+    if fpath.exists():
+        text = fpath.read_text()
+        text = text.split("\nretired_entries:", 1)[0]
+        scan.append(("formalization.yaml", text))
+    bad = [(name, i + 1) for name, text in scan
+           for i, line in enumerate(text.splitlines()) if token.search(line)]
+    if bad:
+        failures.append(f"G2 ModelAssumptions tokens: {bad[:8]}")
+
+    # G1 checks the compiled public index, when running against the repository.
+    index = root / "catalog/type_index.json.gz"
+    if index.exists():
+        try:
+            import gzip
+            rows = json.loads(gzip.open(index, "rt", encoding="utf-8").read())["declarations"]
+            names = [row["name"] for row in rows if token.search(row["name"])]
+            if names:
+                failures.append(f"G1 type-index declarations: {names[:8]}")
+        except (OSError, KeyError, json.JSONDecodeError) as exc:
+            failures.append(f"G1 unreadable type index: {exc}")
+
+    # G4-G7 are path-level gates. Module names are derived from source keys.
+    allowed_dimensional = set(OVERLAYS)
+    for module in sources:
+        if not module.startswith("Chemlib."):
+            continue
+        leaf = module.rsplit(".", 1)[-1]
+        if leaf.endswith("Core"):
+            failures.append(f"G4 forbidden *Core module: {module}")
+        if leaf.endswith("Quantity"):
+            failures.append(f"G5 forbidden *Quantity module: {module}")
+        if leaf.endswith("Instances"):
+            failures.append(f"G6 forbidden *Instances module: {module}")
+        if leaf.startswith("Dimensional") and module not in allowed_dimensional:
+            failures.append(f"G7 non-whitelisted dimensional module: {module}")
+
+    # G8 catches a same-file close/reopen at the same textual namespace level.
+    reopen = re.compile(r"(?ms)^end[ \t]+(?P<n>[A-Za-z_][\w.]*)[ \t]*$.*?^namespace[ \t]+(?P=n)[ \t]*$")
+    for module, text in sources.items():
+        match = reopen.search(text)
+        if match:
+            failures.append(f"G8 namespace reopen: {module}:{text.count(chr(10), 0, match.start()) + 1}")
+
+    # G9 compares files and non-empty LOC directly with the pinned v0.32 commit.
+    if root == ROOT and (root / ".git").exists():
+        try:
+            old_files = subprocess.check_output(
+                ["git", "ls-tree", "-r", "--name-only", "b692c1ae", "Chemlib"],
+                cwd=root, text=True).splitlines()
+            old_lean = [f for f in old_files if f.endswith(".lean")]
+            old_loc = 0
+            for name in old_lean:
+                blob = subprocess.check_output(["git", "show", f"b692c1ae:{name}"], cwd=root)
+                old_loc += sum(bool(line.strip()) for line in blob.decode().splitlines())
+            new_lean = [name for name in sources if name.startswith("Chemlib.")]
+            new_loc = sum(sum(bool(line.strip()) for line in text.splitlines())
+                          for name, text in sources.items() if name.startswith("Chemlib."))
+            if len(new_lean) - len(old_lean) > -1 or new_loc - old_loc > 0:
+                failures.append(f"G9 baseline delta files={len(new_lean)-len(old_lean)} LOC={new_loc-old_loc}")
+        except subprocess.CalledProcessError as exc:
+            failures.append(f"G9 baseline unavailable: {exc}")
+
+    # G10 preserves the frozen v0.32 architecture invariants. Historical
+    # adjudication drift is reported for the next audit pass and does not alter these gates.
+    if result is not None:
+        problems = result.get("problems", {})
+        preserved = ("missingClasses", "emptyCarriers", "inadmissible",
+                     "missingProofs", "forwardingStubs", "reverseImports",
+                     "MeasureTheory", "Analysis.Fourier", "newOverlays")
+        bad = {k: problems.get(k, []) for k in preserved if problems.get(k)}
+        if bad:
+            failures.append(f"G10 preserved architecture checks have problems: {bad}")
+        long_lines = [(module, i) for module, text in sources.items()
+                      for i, line in enumerate(text.splitlines(), 1) if len(line) > 100]
+        if long_lines:
+            failures.append(f"G10 line length >100: {long_lines[:8]}")
+        oversized = [(module, sum(bool(line.strip()) for line in text.splitlines()))
+                     for module, text in sources.items() if
+                     sum(bool(line.strip()) for line in text.splitlines()) > 800]
+        if oversized:
+            failures.append(f"G10 module LOC >800: {oversized[:8]}")
+    if failures:
+        raise ValueError("; ".join(failures))
+    return True
+
 def main():
     import audit
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="include named edges and proof lengths")
     parser.add_argument("--check-v032", action="store_true", help="enforce architecture constraints")
+    parser.add_argument("--check-v033", action="store_true", help="enforce v0.33 zero-baggage gates")
     args = parser.parse_args()
     os.chdir(ROOT)
     sources = {".".join(p.relative_to(ROOT).with_suffix("").parts): p.read_text()
@@ -418,7 +517,11 @@ def main():
     if args.json:
         result["adjudications"] = roles
         result["declarations"] = [graph[2][n]._asdict() for n in sorted(graph[2])]
+    if args.check_v033:
+        check_v033_gates(sources, result)
     print(json.dumps(result if args.json else summary(result), indent=2, sort_keys=True))
+    if args.check_v033:
+        return 0
     return int(args.check_v032 and any(result["problems"].values()))
 
 

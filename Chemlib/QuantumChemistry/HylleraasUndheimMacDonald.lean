@@ -365,6 +365,8 @@ theorem ritzPositive (u : UnitScale) (h : 0 < ritzEnergy P hA k) :
   chemlib_pos
 
 end
+end
+
 end Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 
 noncomputable section

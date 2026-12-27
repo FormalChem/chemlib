@@ -17,7 +17,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Dimensional transport
 
-## Physical scope
+## Physical Scope
 
 All readings are positive magnitudes. Fick flux uses a linear concentration profile and constant
 diffusivity. The flow scale omits the circular tube factor π/8 for steady laminar Newtonian flow.

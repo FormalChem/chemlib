@@ -465,6 +465,8 @@ variable {Q V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Complet
   exact branchGap b d t
 
 end
+end
+
 end Chemlib.QuantumChemistry.DegeneratePerturbation
 
 noncomputable section

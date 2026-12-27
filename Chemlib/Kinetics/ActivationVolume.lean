@@ -12,7 +12,7 @@ public import Chemlib.Kinetics.TransitionStateTheory
 /-!
 # Activation volume and pressure dependence of rate constants
 
-## Physical scope
+## Physical Scope
 
 At fixed absolute temperature the activation volume is the pressure derivative of
 the molar activation Gibbs energy. The temperature, gas constant and Eyring

@@ -21,7 +21,7 @@ public import Chemlib.Thermodynamics.VanDerWaals
 
 The rules cover continuity globally, at a point, and on a set.
 
-## Physical scope
+## Physical Scope
 
 The laws use real parameters and fixed microstate energies. Varying denominators and
 logarithm arguments must stay nonzero. A specified microstate ensures a positive partition sum.

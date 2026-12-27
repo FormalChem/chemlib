@@ -23,7 +23,7 @@ pushed forward to the new places. Parallel composition takes disjoint unions.
 
 Reference: J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.
 
-## Physical scope
+## Physical Scope
 
 - **Premise structure**: `Network` (7 local fields — `Place`, `Transition`, `finitePlace`,
   `finiteTransition`, `stoich`, `inlet`, `outlet`; no parent). `Iso` (5 local fields — `place`,

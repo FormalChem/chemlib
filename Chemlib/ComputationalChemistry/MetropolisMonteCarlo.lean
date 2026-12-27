@@ -20,7 +20,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Metropolis sampling in a finite configuration space
 
-## Physical scope
+## Physical Scope
 
 The thermal energy `T` is measured in the same units as the energy function.
 The definitions are total on the reals, but the Metropolis results assume

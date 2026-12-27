@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Free energy perturbation and thermodynamic integration
 
-## Physical scope
+## Physical Scope
 
 Finite sums use counting measure on the same nonempty sets of microstates as
 `MicrocanonicalEnsemble`. Inverse temperature is β = 1/(k T). The identities
@@ -341,6 +341,6 @@ def entropyLoss (ΔF : Quantity Energy) (t : PositiveTemperature) : Quantity Ent
     toUnits u (entropyLoss ΔF t) = toUnits u ΔF / toUnits u (temperatureQuantity t) := by
   rw [entropyLoss, toUnits_cast, toUnits_div]
 
-end Chemlib.StatisticalMechanics.FreeEnergyPerturbation
-
 end
+
+end Chemlib.StatisticalMechanics.FreeEnergyPerturbation

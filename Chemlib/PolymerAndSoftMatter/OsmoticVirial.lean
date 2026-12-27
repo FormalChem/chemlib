@@ -373,10 +373,6 @@ theorem OsmoticVirialSolutionPhase.virial (p : OsmoticVirialSolutionPhase) :
 
 end OsmoticVirialSolutionBridge
 
-end
-
-noncomputable section
-
 section OsmoticDiluteBridge
 
 open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics

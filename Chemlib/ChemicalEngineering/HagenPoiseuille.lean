@@ -38,7 +38,7 @@ isothermal flow of a Newtonian fluid with constant viscosity and positive pressu
 tube length and radius; entrance effects, turbulence, compressibility and non-Newtonian rheology lie
 outside it.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Steady, fully developed laminar flow of an incompressible
   Newtonian fluid with constant viscosity in a circular tube, with no slip at the wall.

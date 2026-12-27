@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Discrete canonical ensembles
 
-## Physical scope
+## Physical Scope
 
 Summability supplies canonical observables at fixed β. Physical free energy uses β > 0.
 

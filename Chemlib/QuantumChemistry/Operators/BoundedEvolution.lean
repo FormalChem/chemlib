@@ -297,4 +297,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteS
   chemlib_units
 
 end
+
+end
+
 end Chemlib.QuantumChemistry.Operators

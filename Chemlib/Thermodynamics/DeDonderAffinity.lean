@@ -12,7 +12,7 @@ public import Chemlib.Kinetics.ReversibleInterface
 /-!
 # De Donder affinity and entropy production of chemical reactions
 
-## Physical scope
+## Physical Scope
 
 Reference: D. Kondepudi and I. Prigogine,
 *Modern Thermodynamics*, 2nd ed. (2014), Ch. 8.

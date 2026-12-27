@@ -15,7 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 /-!
 # Le Chatelier and Le Chatelier–Braun in local linear response
 
-## Physical scope
+## Physical Scope
 
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), §§8-4–8-5. In energy variables the force increment is `dP = M dX`,

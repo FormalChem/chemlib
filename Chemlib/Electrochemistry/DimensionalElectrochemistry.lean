@@ -17,7 +17,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Dimensional electrochemistry
 
-## Physical scope
+## Physical Scope
 
 Positive magnitudes are used throughout. The Nernst slope multiplies a natural logarithm with
 positive electron count. A lumped ohmic resistance and a constant double-layer capacitance

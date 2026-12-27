@@ -215,6 +215,8 @@ theorem field_splitting {β J : ℝ} (hc : IsingPhaseTransition.Peierls.Cold (β
   rw [fieldEnergy_value, fieldEnergy_value]
   exact mul_lt_mul_of_neg_left (m.trans p) (neg_lt_zero.mpr hh)
 
+end
+
 end Chemlib.StatisticalMechanics.IsingGibbsCoexistence
 
 end

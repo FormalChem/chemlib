@@ -41,7 +41,7 @@ exceeds the harmonic mean, and it equals it when the conductivities agree. Turbu
 unsaturated media, reactive transport and transient heads lie outside the model; `K` is a lumped
 medium property.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Saturated, isothermal, laminar flow of a constant-density,
   constant-viscosity fluid through a homogeneous isotropic porous medium obeying Darcy's

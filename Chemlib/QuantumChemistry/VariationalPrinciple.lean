@@ -347,4 +347,8 @@ def trialExcess : Quantity Energy :=
   chemlib_units
 
 end
+end
+
 end Chemlib.QuantumChemistry.VariationalPrinciple
+
+end

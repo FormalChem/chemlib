@@ -449,6 +449,6 @@ def Patch.reducedFreeEnergy {Λ : Finset Point} (m : Patch Λ) : Quantity Dimens
   unfold reducedFreeEnergy
   chemlib_units
 
-end Chemlib.StatisticalMechanics.IsingCenteredBox
-
 end
+
+end Chemlib.StatisticalMechanics.IsingCenteredBox

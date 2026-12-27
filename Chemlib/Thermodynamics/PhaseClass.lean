@@ -18,7 +18,7 @@ public import Chemlib.Meta.SimpSets
 /-!
 # Stable phases and chemical coexistence
 
-## Physical scope
+## Physical Scope
 
 All potentials refer to the same homogeneous phase and are molar. Coexistence compares
 states on one carrier with shared species references. Stability is assumed locally.

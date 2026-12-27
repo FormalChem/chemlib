@@ -1043,7 +1043,7 @@ entries:
   M5-W19-PerturbationSeries:
     record_id: SA-M5-W19-PerturbationSeries-v13
     derivation_depth: L3_first_principles
-    primary_theorem: Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.second_order
+    primary_theorem: Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel.second_order
     reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
     rationale: 'Nondegenerate Rayleigh-Schrodinger perturbation of a finite Hermitian operator: analytic
       eigenpair via fixed point, first- and second-order energy amplitudes, convergence radius and quadratic

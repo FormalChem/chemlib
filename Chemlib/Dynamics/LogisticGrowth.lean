@@ -30,7 +30,7 @@ field is Lipschitz on the compact union of the two solution images. This gives u
 from nonnegative initial data and hence positivity from positive initial data.
 Delay, stochastic and spatially extended variants are excluded.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Closed population whose per-capita growth rate decreases
   linearly with population, `rhs r K x = r * x * (1 - x / K)`, with positive rate `r` and

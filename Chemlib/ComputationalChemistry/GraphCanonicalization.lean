@@ -15,7 +15,7 @@ public import Std.Data.String.ToNat
 /-!
 # Molecular graph canonicalisation and colour refinement
 
-## Physical scope
+## Physical Scope
 
 Atom labels and positive bond labels are natural numbers; zero denotes a missing
 bond. The exhaustive canonical string and the polynomial refinement procedure

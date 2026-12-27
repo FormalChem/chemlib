@@ -28,7 +28,7 @@ tail above a nonnegative threshold. The steric factor compares observed and coll
 prefactors. It is at most one when the reactive cross section is bounded by the geometric cross
 section. The model excludes explicit orientational dynamics, long-range forces and resonances.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Two distinct hard-sphere species in a dilute classical gas
   with a Maxwell–Boltzmann relative-speed distribution, a speed-independent cross section,

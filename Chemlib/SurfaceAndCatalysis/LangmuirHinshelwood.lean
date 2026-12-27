@@ -233,8 +233,7 @@ theorem apparentOrder_tendsto_high (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy 
   field_simp [show 1 + KA * p + KB * pB ≠ 0 by positivity]
   ring
 
-end
-noncomputable section
+end LangmuirHinshelwoodCore
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -284,12 +283,6 @@ theorem vacancy_at_optimum {α : Type*} [AdsorptionIsotherm α] (m : α)
   unfold IsHalfCoverage
   rw [h, optimalPressureQ_value, coverage1_at_optimalPressure ha hb hp]
 
-end LangmuirHinshelwoodCore
-
-end
-
-noncomputable section
-
 section LangmuirHinshelwoodQuantity
 
 /-- At the Langmuir–Hinshelwood optimum the Eley–Rideal pressure order
@@ -304,9 +297,9 @@ theorem order_separation {k e A B p : ℝ} (hk : 0 < k) (he : 0 < e)
 
 end LangmuirHinshelwoodQuantity
 
-end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
-
 end
+
+end Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 
 noncomputable section
 

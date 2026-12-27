@@ -144,8 +144,6 @@ theorem oscillator_groundEnergyInf : groundEnergyInf (multiplier oscillator) = 1
 
 end
 
-end
-
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
@@ -177,7 +175,8 @@ theorem twice_zeroPointEnergy (e : Quantity Energy) :
   chemlib_units
 
 end
+end
+end
 end Diagonal
-
 end
 end Chemlib.QuantumChemistry.Operators

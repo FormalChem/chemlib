@@ -13,7 +13,7 @@ public import Chemlib.Thermodynamics.EntropyProduction
 /-!
 # Scalar transport channels and the Onsager response
 
-## Physical scope
+## Physical Scope
 
 Each scalar channel has fixed coefficients. The driving drop follows the sign convention
 of the corresponding flux law. The Onsager system adds symmetry and positive definiteness.

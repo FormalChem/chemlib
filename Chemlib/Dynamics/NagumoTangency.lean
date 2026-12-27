@@ -18,7 +18,7 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 Time is restricted to the interval of existence. The positive tangent cone
 uses nonnegative dilations of displacements from the base point.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A locally Lipschitz field evolves on a closed convex constraint set.
 - **Validity regime**: Forward invariance concerns only the solution’s interval of existence. No

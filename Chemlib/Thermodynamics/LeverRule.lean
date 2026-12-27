@@ -31,7 +31,7 @@ the component balances rather than an extra hypothesis. Phase compositions are t
 phase boundary; interfacial effects, finite phase volumes and non-equilibrium splitting are not
 modelled.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Two homogeneous phases in equilibrium at fixed temperature and
   pressure obey a closed material balance with no interfacial excess or chemical reaction.

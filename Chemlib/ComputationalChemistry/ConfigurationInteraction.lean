@@ -14,7 +14,7 @@ public import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Configuration interaction in a fixed finite orbital basis
 
-## Physical scope
+## Physical Scope
 
 Coordinates are orthonormal determinants (or spin-adapted configurations in a fixed
 symmetry sector). The Hamiltonian matrix is Hermitian. Selecting configurations is

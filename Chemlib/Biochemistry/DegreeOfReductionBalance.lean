@@ -16,7 +16,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Electron equivalents and growth yields
 
-## Physical scope
+## Physical Scope
 
 The five rows are C, H, O, N, and signed charge. Complete oxidation to CO2 and NH3
 with water, protons, and electrons fixes the electron equivalent of a composition.

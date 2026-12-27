@@ -15,7 +15,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 The six carriers implement the common pressure law and specialize its observables.
 
-## Physical scope
+## Physical Scope
 
 The models describe homogeneous fluids with model-specific volume and dilution bounds.
 

@@ -226,7 +226,7 @@ theorem steady_slab_unique {D L a b : ℝ} {c : ℝ → ℝ} (hD : 0 < D) (hL : 
   have hg : ContDiffOn ℝ 1 g (Icc 0 L) := hc.derivWithin (uniqueDiffOn_Icc hL) (by norm_num)
   have hint {x : ℝ} (hx : x ∈ Ioo 0 L) : g x = deriv c x :=
     derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)
-  apply Chemlib.ChemicalEngineering.FickDiffusion.solidStateDiffusion_bridge
+  apply Chemlib.ChemicalEngineering.FickDiffusion.steadySlabProfile_bridge
     (J := fun x => -(D * g x))
   refine ⟨hD, hL, h₀, hLval, hc.continuousOn, (continuousOn_const.mul hg.continuousOn).neg, ?_, ?_⟩
   · intro x hx

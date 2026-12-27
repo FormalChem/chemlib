@@ -13,7 +13,7 @@ public import Mathlib.NumberTheory.ZetaValues
 /-!
 # Debye heat capacity of an isotropic solid
 
-## Physical scope
+## Physical Scope
 
 The Debye model describes lattice heat capacity from the acoustic mode spectrum.
 

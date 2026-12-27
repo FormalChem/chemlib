@@ -13,7 +13,7 @@ public import Chemlib.MaterialsAndSolidState.AvramiKinetics
 /-!
 # Homogeneous nucleation of a spherical nucleus
 
-## Physical scope
+## Physical Scope
 
 The bulk driving force is the positive free-energy gain per unit volume.
 The surface tension and kinetic prefactor are constant. In the Turnbull

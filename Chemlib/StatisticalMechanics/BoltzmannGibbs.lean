@@ -16,7 +16,7 @@ public import Mathlib.Algebra.BigOperators.Field
 /-!
 # Boltzmann probabilities and Gibbs entropy
 
-## Physical scope
+## Physical Scope
 
 Finite Gibbs entropy agrees with canonical entropy for matching β, Z and mean energy.
 

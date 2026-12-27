@@ -10,7 +10,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Wade-Mingos skeletal electron counts
 
-## Physical scope
+## Physical Scope
 
 The parent has the Euler and face-edge incidence counts of a triangulated sphere.
 In an ideal closed-shell surface-orbital model exactly the coherent radial singlet

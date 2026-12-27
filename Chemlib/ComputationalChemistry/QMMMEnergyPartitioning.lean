@@ -27,7 +27,7 @@ included separately in the classical term table.
 
 Reference: H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Each energy term belongs to the quantum region, environment or
   boundary exactly once.

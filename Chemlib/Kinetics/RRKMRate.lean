@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # RRKM microcanonical rate and its thermal average
 
-## Physical scope
+## Physical Scope
 
 We use a tight dividing surface with unit transmission, a positive barrier and
 positive Planck constant. The transition-state density is continuous, the reactant

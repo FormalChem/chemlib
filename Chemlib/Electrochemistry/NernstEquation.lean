@@ -25,7 +25,7 @@ public import Chemlib.Foundations.Units
 /-!
 # The Nernst equation and reversible cell thermodynamics
 
-## Physical scope
+## Physical Scope
 
 For an ideal solution with a unit activity reference, the reaction quotient determines
 the correction to the standard cell potential. At zero current, the equilibrium condition

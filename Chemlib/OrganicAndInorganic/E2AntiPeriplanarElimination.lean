@@ -17,7 +17,7 @@ public import Chemlib.Meta.SimpSets
 /-!
 # Anti-periplanar E2 elimination
 
-## Physical scope
+## Physical Scope
 
 Use a common viewing direction along the reacting carbon-carbon bond. In a
 three-component orbital basis, the first component is invariant under bond

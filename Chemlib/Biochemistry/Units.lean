@@ -18,7 +18,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Dimensional laws for biochemical systems
 
-## Physical scope
+## Physical Scope
 
 The membrane voltage and pH differences use the same orientation. Folding uses signed molar
 changes. Only the positive branches of these differences have positivity conclusions. Catalytic

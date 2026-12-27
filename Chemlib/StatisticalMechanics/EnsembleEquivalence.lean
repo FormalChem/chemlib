@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Stirling
 /-!
 # Equivalence of microcanonical and canonical ensembles
 
-## Physical scope
+## Physical Scope
 
 Energies are measured in fixed units, and entropies per particle are in units
 of Boltzmann's constant. For independent finite systems the log partition
@@ -722,6 +722,6 @@ instance : CanonicalEnsemble (Replicas ι) where
 @[chemlib_simp] theorem Replicas.capacity (m : Replicas ι) :
     CanonicalEnsemble.heatCapacity m = m.n * (m.β ^ 2 * variance m.E m.β) := rfl
 
-end Chemlib.StatisticalMechanics.EnsembleEquivalence
-
 end
+
+end Chemlib.StatisticalMechanics.EnsembleEquivalence

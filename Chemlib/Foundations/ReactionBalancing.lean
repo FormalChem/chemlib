@@ -6,7 +6,7 @@ public import Chemlib.Foundations.Farkas
 /-!
 # Reaction balancing and steady-state fluxes
 
-## Physical scope
+## Physical Scope
 
 Gordan's and Stiemke's alternatives give certificates for the absence of
 nontrivial or strictly positive natural coefficients. A reaction uses opposite

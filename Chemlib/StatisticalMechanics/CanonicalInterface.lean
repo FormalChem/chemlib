@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 The partition function is positive and energy variance is nonnegative. The carrier
 supplies the fluctuation and Helmholtz identities. Products share inverse temperature.
 
-## Physical scope
+## Physical Scope
 
 Heat capacity and entropy are dimensionless. Physical free energy requires positive
 inverse temperature. Totalized division at zero has no thermodynamic interpretation.

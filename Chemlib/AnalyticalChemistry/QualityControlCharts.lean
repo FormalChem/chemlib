@@ -15,7 +15,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Statistical control charts for analytical measurements
 
-## Physical scope
+## Physical Scope
 
 Replicate measurements within a subgroup are independent Gaussians with a known target
 and variance. Chart points used in a runs rule are also independent. A run refers to a

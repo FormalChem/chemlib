@@ -296,6 +296,6 @@ def modeArgument (e : Quantity Energy) (k : BoltzmannConstant) (t : PositiveTemp
   rw [modeArgument, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
   rfl
 
-end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-
 end
+
+end Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble

@@ -14,7 +14,7 @@ public import Chemlib.Thermodynamics.ClausiusInequality
 /-!
 # Carathéodory integrability: entropy and absolute temperature
 
-## Physical scope
+## Physical Scope
 
 This file formalises the Carathéodory route to the second law. A thermodynamic
 system is a smooth manifold of states (here `ℝ²` or `ℝ³`) carrying the Pfaffian

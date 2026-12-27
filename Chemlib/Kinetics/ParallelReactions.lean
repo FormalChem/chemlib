@@ -8,7 +8,7 @@ public import Chemlib.Kinetics.FirstOrderRateLaws
 /-!
 # Parallel competing reactions and product branching selectivity
 
-## Physical scope
+## Physical Scope
 
 In an isothermal closed batch of constant volume, each irreversible channel consumes one
 unit of the common reactant and forms one unit of its own product. Integrating

@@ -28,7 +28,7 @@ For the second-order law, increasing initial coverage lowers the interior peak
 temperature at fixed starting temperature. A ramp starting above a stationary
 peak can attain its largest measured rate at its initial endpoint.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: A linear heating ramp drives desorption with fixed prefactor and
   activation energy.

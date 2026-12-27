@@ -670,10 +670,6 @@ theorem FloryHugginsSolutionPhase.fraction (p : FloryHugginsSolutionPhase) :
 
 end FloryHugginsSolutionBridge
 
-end
-
-noncomputable section
-
 section FloryHugginsPolymerBridge
 
 open Chemlib.Foundations Premises ChemicalMixture Chemlib.Thermodynamics

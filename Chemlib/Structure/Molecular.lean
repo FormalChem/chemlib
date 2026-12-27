@@ -18,7 +18,7 @@ public import Chemlib.Structure.TetrahedralChirality
 /-!
 # Bond multiplicity, composition and ordered tetrahedral sites on one graph
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Finite labeled molecular graph with element labels, bond
   orders, formal charges and optional four-coordinate tetrahedral stereocentre geometry;

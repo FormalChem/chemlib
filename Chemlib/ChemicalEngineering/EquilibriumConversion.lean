@@ -15,7 +15,7 @@ public import Chemlib.ChemicalEngineering.Reactors
 /-!
 # Equilibrium conversion of an ideal reversible isomerization
 
-## Physical scope
+## Physical Scope
 
 At constant volume the concentrations of A and B are a*(1-X) and b+a*X.
 The reaction quotient is their ratio (B over A). The inlet concentrations

@@ -13,7 +13,7 @@ public import Chemlib.Kinetics.Network
 /-!
 # Finite mass-action systems
 
-## Physical scope
+## Physical Scope
 
 Complex and reaction counts may vary between networks. The rate law uses concentrations
 in fixed coherent units. Relative entropy compares positive states. Its static minimum
