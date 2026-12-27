@@ -465,11 +465,6 @@ theorem debye_slope (a : ℝ) (t : Quantity (base .temperature)) (h : 0 < t.valu
   field_simp
 end ThermoUnits
 
-end Chemlib.Thermodynamics.ThirdLawNernst
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.ThirdLawNernst
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ThermodynamicPhase Filter LiebYngvason LiebYngvason.ScaledProduct
@@ -493,5 +488,8 @@ theorem phase_cp_limit {P S : Type*} [Fintype S] [ChemicalMixture P S] [Thermody
   capacity_limit_eq_zero hs (fun t _ => cp_nonneg (x t)) hc
 
 end Chemlib.Thermodynamics.ThirdLawNernst
+
+noncomputable section
+
 
 end

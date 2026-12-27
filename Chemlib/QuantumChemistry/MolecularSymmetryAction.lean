@@ -21,6 +21,7 @@ Preservation of the Hamiltonian domain and commutation are separate hypotheses.
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.MolecularSymmetryAction
+section
 
 open MeasureTheory Operators
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
@@ -207,9 +208,9 @@ theorem toUnits_degenerate_level (s : UnitScale) {x : A.domain} {E : Quantity En
     toUnits s (levelEnergy A ⟨orthoPullback g x.val, hd x⟩) = toUnits s (levelEnergy A x) :=
   congrArg (toUnits s) (sub_eq_zero.mp (degenerate_level g A hd hc hx he).2)
 
-end Chemlib.QuantumChemistry.MolecularSymmetryAction
+end
 
-namespace Chemlib.QuantumChemistry.MolecularSymmetryAction
+section
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -240,4 +241,5 @@ noncomputable def spreadAction {Q : Type*} {d : ℕ}
   rw [(sharp_sector q x hx E he).1]
   chemlib_units
 
+end
 end Chemlib.QuantumChemistry.MolecularSymmetryAction

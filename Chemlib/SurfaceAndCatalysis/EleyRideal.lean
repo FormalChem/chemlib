@@ -21,7 +21,7 @@ Langmuir-Hinshelwood step requires both adsorbates on competing sites.
 
 Reference: G. C. Bond, Catalysis by Metals (1962), Academic Press, Ch. 3.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `rate_of_siteEquilibrium` uses `Occupancy.IsSiteEquilibrium` on
   `Unit` directly. A is the sole adsorbate and its coverage determines the vacancy.

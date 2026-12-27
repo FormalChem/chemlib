@@ -20,9 +20,9 @@ public import Mathlib.Algebra.BigOperators.Field
 
 Finite Gibbs entropy agrees with canonical entropy for matching β, Z and mean energy.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; a finite nonempty microstate type `ι`, a
+- **Premise structure**: No `physical premises` structure; a finite nonempty microstate type `ι`, a
   real energy function `E` and a positive inverse temperature `β` supply the hypotheses.
 - **Physical idealizations**: Canonical ensemble at fixed volume with units chosen so that
   `k_B = 1` and `β = 1/T`; microstates carry only the Boltzmann weight, and energies may coincide.
@@ -320,9 +320,7 @@ theorem entropy_eq_canonicalEntropy {α : Type*} [CanonicalEnsemble α] (m : α)
     canonicalEntropy_eq_log_partition_add_meanEnergy m (ht.trans_ne hβ.ne'),
     ht, hz, he, add_comm]
 
-end Chemlib.StatisticalMechanics.BoltzmannGibbs
 
-namespace Chemlib.StatisticalMechanics.BoltzmannGibbs
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

@@ -20,7 +20,7 @@ public import Chemlib.Thermodynamics.ChemicalEquilibrium
 /-!
 # Canonical fluctuations, shell weights and chemical equilibrium
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Finite spectra support the temperature derivatives. Each chemical
   species may have its own summable spectrum at the common molar inverse temperature.
@@ -254,9 +254,7 @@ theorem canonical_molar_response [Fintype ι] (t : ThermalState) (m : BoltzmannC
   rw [hb]
   exact meanE_hasDerivAt_molar m.energy t.R_pos t.T_pos
 
-end Chemlib.StatisticalMechanics.EnsembleBridge
 
-namespace Chemlib.StatisticalMechanics.EnsembleBridge
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

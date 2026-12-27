@@ -52,7 +52,7 @@ theorem entropyAlongBranch (F v : MaxwellRelations.Field) (w S : ℝ → ℝ) (s
 
 /-- Cycle work for a fixed swept volume is lower at the attraction-only pressure. -/
 theorem cycleWorkComparison {X : Type*} (d : FirstLawCycle.ProcessData X)
-    (h : FirstLawCycle.ModelAssumptions d) {x : X} (a b : d.Path x x)
+    (h : FirstLawCycle.CyclicProcessLaw d) {x : X} (a b : d.Path x x)
     (v : Quantity Volume) (hv : 0 < v.value)
     (ha : d.workBy a = VanDerWaals.pressure 1 0 1 1 2 * v.value)
     (hb : d.workBy b = VanDerWaals.pressure 0 1 1 1 2 * v.value) :

@@ -508,50 +508,60 @@ theorem vtSteadySlope (hc : 0 < c) :
         (θ * (4 * p.kT * θ + c * vtK1p p η + vtK1m p η))) p.f := by
   rw [localTafelSlope_eq_tafelSlope, apparentAlpha_vtSteadyCurrent p hc]
 
-end UnconstrainedObserver
-
 open UnconstrainedObserver
 
 /-- Forget the EC transfer-coefficient bounds, retaining all kinetic data. -/
-def ECModel.ECParams.toUnconstrained (p : ECModel.ECParams) : UnconstrainedECParams :=
+def _root_.Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ECParams.toUnconstrained
+    (p : ECModel.ECParams) : UnconstrainedECParams :=
   ⟨p.k1p0, p.k1m0, p.kc, p.kcm, p.β1,
     p.f, p.k1p0_pos, p.k1m0_pos, p.kc_pos, p.kcm_pos, p.f_pos⟩
 
 /-- Forget the additional constraints on EC parameters. -/
-instance : Coe ECModel.ECParams UnconstrainedECParams := ⟨ECModel.ECParams.toUnconstrained⟩
+instance _root_.Chemlib.Electrochemistry.TafelIdentifiability.instCoeECParamsUnconstrainedECParams :
+    Coe ECModel.ECParams UnconstrainedECParams := ⟨ECModel.ECParams.toUnconstrained⟩
 
 /-- The original EC current is preserved pointwise. -/
-theorem ECModel.ECParams.current_toUnconstrained (p : ECModel.ECParams) (c η : ℝ) :
+theorem
+    _root_.Chemlib.Electrochemistry.TafelIdentifiability.ECModel.ECParams.current_toUnconstrained
+    (p : ECModel.ECParams) (c η : ℝ) :
     UnconstrainedObserver.ecSteadyCurrent p.toUnconstrained c η =
       ECModel.ecSteadyCurrent p c η := rfl
 
 /-- Forget the VH transfer-coefficient bounds, retaining all kinetic data. -/
-def VHModel.VHParams.toUnconstrained (p : VHModel.VHParams) : UnconstrainedVHParams :=
+def _root_.Chemlib.Electrochemistry.TafelIdentifiability.VHModel.VHParams.toUnconstrained
+    (p : VHModel.VHParams) : UnconstrainedVHParams :=
   ⟨p.k1p0, p.k1m0, p.k2p0, p.k2m0, p.β1,
     p.β2, p.f, p.k1p0_pos, p.k1m0_pos, p.k2p0_pos, p.k2m0_pos, p.f_pos⟩
 
 /-- Forget the additional constraints on VH parameters. -/
-instance : Coe VHModel.VHParams UnconstrainedVHParams := ⟨VHModel.VHParams.toUnconstrained⟩
+instance _root_.Chemlib.Electrochemistry.TafelIdentifiability.instCoeVHParamsUnconstrainedVHParams :
+    Coe VHModel.VHParams UnconstrainedVHParams := ⟨VHModel.VHParams.toUnconstrained⟩
 
 /-- The original VH current is preserved pointwise. -/
-theorem VHModel.VHParams.current_toUnconstrained (p : VHModel.VHParams) (c η : ℝ) :
+theorem
+    _root_.Chemlib.Electrochemistry.TafelIdentifiability.VHModel.VHParams.current_toUnconstrained
+    (p : VHModel.VHParams) (c η : ℝ) :
     UnconstrainedObserver.vhSteadyCurrent p.toUnconstrained c η =
       VHModel.vhSteadyCurrent p c η := rfl
 
 /-- Forget the VT transfer-coefficient bounds, retaining all kinetic data. -/
-def VTModel.VTParams.toUnconstrained (p : VTModel.VTParams) : UnconstrainedVTParams :=
+def _root_.Chemlib.Electrochemistry.TafelIdentifiability.VTModel.VTParams.toUnconstrained
+    (p : VTModel.VTParams) : UnconstrainedVTParams :=
   ⟨p.k1p0, p.k1m0, p.kT, p.β1, p.f,
     p.k1p0_pos, p.k1m0_pos, p.kT_pos, p.f_pos⟩
 
 /-- Forget the additional constraints on VT parameters. -/
-instance : Coe VTModel.VTParams UnconstrainedVTParams := ⟨VTModel.VTParams.toUnconstrained⟩
+instance _root_.Chemlib.Electrochemistry.TafelIdentifiability.instCoeVTParamsUnconstrainedVTParams :
+    Coe VTModel.VTParams UnconstrainedVTParams := ⟨VTModel.VTParams.toUnconstrained⟩
 
 /-- The original VT current is preserved pointwise. -/
-theorem VTModel.VTParams.current_toUnconstrained (p : VTModel.VTParams) (c η : ℝ) :
+theorem
+    _root_.Chemlib.Electrochemistry.TafelIdentifiability.VTModel.VTParams.current_toUnconstrained
+    (p : VTModel.VTParams) (c η : ℝ) :
     UnconstrainedObserver.vtSteadyCurrent p.toUnconstrained c η =
       VTModel.vtSteadyCurrent p c η := rfl
 
-namespace UnconstrainedObserver
+section UnconstrainedObserver_Second
 
 variable {n : ℕ}
 
@@ -683,7 +693,7 @@ theorem pulsePower_value (Rohm : Quantity (ElectricPotential - base .current))
   unfold pulsedOhmicLoss
   ring
 
-end UnconstrainedObserver
+end UnconstrainedObserver_Second
 end
 open Chemlib.Foundations
 

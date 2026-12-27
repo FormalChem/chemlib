@@ -26,7 +26,7 @@ public import Mathlib.Tactic.Positivity
 
 Summability supplies canonical observables at fixed β. Physical free energy uses β > 0.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A nonempty spectrum has summable weights and weighted moments
   through order two at the specified inverse temperature.
@@ -451,9 +451,7 @@ end SummableEnsemble
 
 end
 
-end Chemlib.StatisticalMechanics.Ensemble
 
-namespace Chemlib.StatisticalMechanics.Ensemble
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises

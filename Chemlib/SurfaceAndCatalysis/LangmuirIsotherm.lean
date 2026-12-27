@@ -20,7 +20,7 @@ isotherm and identifies the monolayer capacity from the reciprocal amount. The c
 here is the number of surface sites. The steady-state enzyme model conserves total enzyme.
 Lateral interactions, multilayer adsorption and surface restructuring are outside the model.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Adsorption rate constant `ka` (`Pa⁻¹·s⁻¹`, `ka_pos : 0 < ka`),
   desorption rate constant `kd` (`s⁻¹`, `kd_pos : 0 < kd`), monolayer capacity `nMax` (`mol` or
@@ -41,13 +41,14 @@ Lateral interactions, multilayer adsorption and surface restructuring are outsid
   `coverage_pos` and `coverage_lt_one` (at `p = 0`, `coverage K 0 = 0` violates strict positivity
   while staying `< 1`, and the upper bound `< 1` fails precisely when `K * p < -1`, since at
   `K * p = -1` Lean's `x / 0 = 0` convention gives `0 < 1`); non-positive `nMax` additionally
-  breaks `adsorbedAmount_lineweaverBurk` and `modelAssumptions_bridge`, and lateral interactions or
+  breaks `adsorbedAmount_lineweaverBurk` and `langmuirParameters_bridge`, and lateral
+  interactions or
   multilayer uptake violate `coverage_strictConcaveOn`. Even without `nMax > 0`, `coverage_pos`,
   `coverage_lt_one`, and `adsorptionODE_existsUnique` / `adsorptionODE_tendsto_coverage` still hold
   (while `coverage_eq_of_site_balance` holds for any `kd ≠ 0` given site conservation and rate
   balance, and `competitive_coverage_eq_of_site_balance` holds for `∀ i, kd i ≠ 0` given
   multi-species site conservation and per-species rate balance).
-- **Prerequisite structure**: `ModelAssumptions` (8 local fields; `no parent`).
+- **Prerequisite structure**: `LangmuirParameters` (8 local fields; `no parent`).
 -/
 @[expose] public section
 namespace Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
@@ -56,7 +57,7 @@ noncomputable section
 open Filter Topology
 
 /-- Adsorption and desorption coefficients, capacity and pressure for one site population. -/
-structure ModelAssumptions where
+structure LangmuirParameters where
   /-- Adsorption coefficient. -/
   ka : ℝ
   ka_pos : 0 < ka
@@ -236,7 +237,7 @@ theorem tendsto_inv_adsorbedAmount_eq_intercept {nMax K : ℝ} (hn : 0 < nMax) (
   exact tendsto_const_nhds.div hq hn.ne'
 
 /-- Positive kinetic data yield physical coverage and the reciprocal uptake law. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem langmuirParameters_bridge (M : LangmuirParameters) :
     0 < coverage (langmuirK M.ka M.kd) M.p ∧
       coverage (langmuirK M.ka M.kd) M.p < 1 ∧
       1 / adsorbedAmount M.nMax (langmuirK M.ka M.kd) M.p =
@@ -436,7 +437,7 @@ theorem firstPrinciples_langmuir_witness :
   norm_num [Real.exp_log]
 
 /-- Unit kinetic parameters realize a positive Langmuir model. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem langmuirParameters_nonempty : Nonempty LangmuirParameters :=
   ⟨⟨1, one_pos, 1, one_pos, 1, one_pos, 1, one_pos⟩⟩
 
 /-- At zero pressure the surface is vacant. -/

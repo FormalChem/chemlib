@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 Callister and Rethwisch, *Materials Science and Engineering: An Introduction*,
 9th ed. (Wiley, 2014), Ch. 5.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: The concentration is spatially differentiable. The prescribed scalar
   diffusivity and each gradient component are differentiable at the point of interest.
@@ -109,7 +109,7 @@ theorem divergence_diffusivity_gradient {n : ℕ} {D f : Space n → ℝ} {x : S
   simp [gradient, mul_comm, add_comm]
 
 /-- The expanded variable-diffusivity PDE in any finite dimension. -/
-theorem modelAssumptions_bridge {n : ℕ} {D : Space n → ℝ} {c : Concentration (Space n)}
+theorem solidStateDiffusion_bridge {n : ℕ} {D : Space n → ℝ} {c : Concentration (Space n)}
     {t : ℝ} {x : Space n} (_hc : Differentiable ℝ (c t)) (hD : DifferentiableAt ℝ D x)
     (hg : ∀ i, DifferentiableAt ℝ (fun y => gradient (c t) y i) x)
     (h : Conserves c (flux D (c t)) t x) :
@@ -124,7 +124,7 @@ theorem heat_equation {n : ℕ} {D t : ℝ} {c : Concentration (Space n)} {x : S
     (h : Conserves c (flux (fun _ => D) (c t)) t x) :
     deriv (fun s => c s x) t = D * laplacian (c t) x := by
   simpa [gradient, fderiv_fun_const] using
-    modelAssumptions_bridge hc (differentiableAt_const D) hg h
+    solidStateDiffusion_bridge hc (differentiableAt_const D) hg h
 
 /-!
 ## Gaussian spreading on the line -/
@@ -226,7 +226,7 @@ theorem steady_slab_unique {D L a b : ℝ} {c : ℝ → ℝ} (hD : 0 < D) (hL : 
   have hg : ContDiffOn ℝ 1 g (Icc 0 L) := hc.derivWithin (uniqueDiffOn_Icc hL) (by norm_num)
   have hint {x : ℝ} (hx : x ∈ Ioo 0 L) : g x = deriv c x :=
     derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)
-  apply Chemlib.ChemicalEngineering.FickDiffusion.modelAssumptions_bridge
+  apply Chemlib.ChemicalEngineering.FickDiffusion.solidStateDiffusion_bridge
     (J := fun x => -(D * g x))
   refine ⟨hD, hL, h₀, hLval, hc.continuousOn, (continuousOn_const.mul hg.continuousOn).neg, ?_, ?_⟩
   · intro x hx
@@ -395,7 +395,7 @@ theorem local_balance {n : ℕ} (m : LocalMedium n) :
       (∑ i, gradient m.D m.x i * gradient (m.c m.t) m.x i) +
         LinearTransportLaw.J m (laplacian (m.c m.t) m.x) := by
   rw [LinearTransportLaw.linear]
-  exact modelAssumptions_bridge m.concentration_diff m.diffusivity_diff m.gradient_diff
+  exact solidStateDiffusion_bridge m.concentration_diff m.diffusivity_diff m.gradient_diff
     m.conservation
 
 end Chemlib.MaterialsAndSolidState.SolidStateDiffusion

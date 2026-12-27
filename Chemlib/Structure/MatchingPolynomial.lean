@@ -7,7 +7,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Sum
 /-!
 # Matching and acyclic polynomials of molecular graphs
 
-## ModelAssumptions
+## Physical Scope
 
 The molecular skeleton is a finite simple undirected graph. Each unordered edge
 represents one bond, independently of bond order. Each matching contributes a
@@ -50,8 +50,6 @@ private def enumerator (n : ℕ) (E : Finset (Sym2 V)) : ℝ[X] :=
 
 variable [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- The additional graph hypothesis for the forest characteristic-polynomial identity. -/
-abbrev ModelAssumptions (F : SimpleGraph V) : Prop := F.IsAcyclic
 
 /-- Sum of the signed monomials of the disjoint edge sets. -/
 @[no_expose] def matchingPoly : ℝ[X] := enumerator (Fintype.card V) G.edgeFinset
@@ -384,7 +382,7 @@ theorem matchingPoly_eval_neg (x : ℝ) :
   ring
 
 /-- In a forest the Sachs coefficient theorem counts only edge components. -/
-theorem matchingPoly_eq_charPoly_of_isAcyclic (h : ModelAssumptions G) :
+theorem matchingPoly_eq_charPoly_of_isAcyclic (h : G.IsAcyclic) :
     matchingPoly G = charPoly G := by
   ext d
   by_cases hd : d ≤ Fintype.card V

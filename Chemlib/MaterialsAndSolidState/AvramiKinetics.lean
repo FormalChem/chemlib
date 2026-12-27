@@ -24,7 +24,7 @@ anisotropic growth, and diffusion-controlled growth with a varying exponent.
 Reference: M. Avrami, Kinetics of Phase Change. I General Theory,
 J. Chem. Phys. 7 (1939), 1103-1112, doi:10.1063/1.1750380.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive nucleation intensity, shape factor and speed, zero initial
   fraction and a forward-time differential equation for impingement.
@@ -251,7 +251,7 @@ theorem avramiPlot_slope {k n : ℝ} (hk : 0 < k) (u : ℝ) :
 
 /-- All material and kinetic assumptions imply a positive coefficient,
 the dimensional power law, and strictly increasing transformation. -/
-theorem modelAssumptions_bridge {d : ℕ} {I c v : ℝ} {X : ℝ → ℝ}
+theorem avramiKinetics_bridge {d : ℕ} {I c v : ℝ} {X : ℝ → ℝ}
     (hI : 0 < I) (hc : 0 < c) (hv : 0 < v) (initial : X 0 = 0)
     (impingement : ∀ t ≥ 0, HasDerivWithinAt X
       ((1 - X t) * deriv (extendedVolume d I c v) t) (Ici 0) t) :

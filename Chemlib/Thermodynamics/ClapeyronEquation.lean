@@ -24,7 +24,7 @@ common fixed unit.
 Reference: Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Ch. 9.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IdealVapourAt` (5 local fields — `temperature_pos`, `pressure_pos`,
   `gasConstant_pos`, `idealGas`, `condensedVolume`; extends `CoexistenceAt ph p T` with 4
@@ -442,9 +442,6 @@ theorem common_temperature {P S : Type*} [Fintype S] [ChemicalMixture P S]
   congrArg temperatureQuantity h.1
 end ThermoUnits
 
-end Chemlib.Thermodynamics.ClapeyronEquation
-
-namespace Chemlib.Thermodynamics.ClapeyronEquation
 
 open Chemlib.Foundations Premises PhaseCoexistence
 

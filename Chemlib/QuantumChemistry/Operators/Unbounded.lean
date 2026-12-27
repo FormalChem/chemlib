@@ -13,7 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Symmetric operators with dense domain
 
-## Physical scope
+## Physical Scope
 
 The domain carries the physical boundary conditions. Symmetry gives real energies but
 does not ensure self-adjointness. The variational estimate assumes a lower bound on the
@@ -26,6 +26,7 @@ without differentiating an unbounded operator applied to a moving state.
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace Topology
 
@@ -155,6 +156,7 @@ theorem iterate_trial_bound (m : DynamicalFlow A.domain)
 end DenselyDefinedSymmetricOp
 
 namespace Diagonal
+section
 
 variable (w : ℕ → ℝ)
 
@@ -246,17 +248,17 @@ theorem shifted_oscillator (n : ℕ) (t : ℝ) :
   rw [Complex.ofReal_one, one_smul] at hw
   exact hw
 
-end Diagonal
+end
 
-end Chemlib.QuantumChemistry.Operators
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
-namespace Diagonal
+section
 
 open scoped InnerProductSpace
 
@@ -280,6 +282,8 @@ def oscillatorTrial (e : Quantity Energy) : Quantity Energy :=
   rw [oscillator_groundEnergyInf]
   exact mul_le_mul_of_nonneg_right (oscillator_rayleigh x hx) he
 
+end
 end Diagonal
 
+end
 end Chemlib.QuantumChemistry.Operators

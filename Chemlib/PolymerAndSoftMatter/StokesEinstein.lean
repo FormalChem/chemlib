@@ -32,9 +32,10 @@ nonzero force precisely when the Einstein relation holds. Stokes friction then
 identifies this diffusivity with the trap result. The free heat kernel realizes
 the per-axis displacement as a second moment.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (8 local fields — `k`, `k_pos`, `eta`, `eta_pos`, `a`,
+- **Premise structure**: `StokesEinsteinModel` (8 local fields — `k`, `k_pos`, `eta`,
+  `eta_pos`, `a`,
   `a_pos`, `kappa`, `kappa_pos`; extends `PositiveTemperature` with 2 inherited fields — `T`,
   `T_pos`).
 - **Physical idealizations**: A single sphere in a Newtonian fluid experiences linear Stokes drag
@@ -54,7 +55,7 @@ open Chemlib.Foundations.Premises
 noncomputable section
 
 /-- Positive thermal, hydrodynamic, and trap parameters for a Brownian sphere. -/
-structure ModelAssumptions extends PositiveTemperature where
+structure StokesEinsteinModel extends PositiveTemperature where
   /-- Boltzmann constant. -/
   k : ℝ
   k_pos : 0 < k
@@ -182,7 +183,7 @@ theorem einsteinRadius_strictAnti_D {k T eta D₁ D₂ : ℝ} (hk : 0 < k) (hT :
   exact div_lt_div_of_pos_left (mul_pos hk hT)
       (by positivity) (mul_lt_mul_of_pos_left h (by positivity))
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem stokesEinsteinModel_bridge (M : StokesEinsteinModel) :
     0 < mobility M.eta M.a ∧
       diffusionCoefficient M.k M.T M.eta M.a M.kappa = mobility M.eta M.a * M.k * M.T ∧
       0 < meanSquareDisplacement (diffusionCoefficient M.k M.T M.eta M.a M.kappa) 1 := by
@@ -314,7 +315,7 @@ theorem diffusionCoefficient_thermal (k : BoltzmannConstant) (s : ThermalState)
 
 end
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem stokesEinsteinModel_nonempty : Nonempty StokesEinsteinModel :=
   ⟨{
     k := 1
     k_pos := zero_lt_one
@@ -363,14 +364,14 @@ theorem diffusivity_of_linearDrift {M : Type*} [LinearTransportLaw M] (m : M)
 open Chemlib.Foundations
 
 /-- Force-to-velocity response of a spherical tracer. -/
-noncomputable instance : LinearTransportLaw ModelAssumptions where
+noncomputable instance : LinearTransportLaw StokesEinsteinModel where
   L m := mobility m.eta m.a
   J m x := (mobility m.eta m.a) * x
   nonneg m := (mobility_pos m.eta_pos m.a_pos).le
   linear _ _ := rfl
 
 /-- Applying the drag force required at speed v recovers that speed. -/
-theorem drift_of_drag (m : ModelAssumptions) (v : ℝ) :
+theorem drift_of_drag (m : StokesEinsteinModel) (v : ℝ) :
     LinearTransportLaw.J m (stokesDrag m.eta m.a v) = v := by
   rw [LinearTransportLaw.linear, stokesDrag, ← mul_assoc]
   have h := stokesDrag_pos m.eta_pos m.a_pos one_pos

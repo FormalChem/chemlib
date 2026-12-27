@@ -18,6 +18,7 @@ noncomputable section
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 namespace Chemlib.QuantumChemistry.ClebschGordan
+section
 
 open AngularMomentum
 
@@ -54,9 +55,9 @@ theorem forbidden_units (u : UnitScale)
   unfold coupledAction magneticAction
   chemlib_units
 
-end Chemlib.QuantumChemistry.ClebschGordan
+end
 
-namespace Chemlib.QuantumChemistry.ClebschGordan
+section
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -91,4 +92,5 @@ theorem rotation_transition {a b : ℕ} (p : PlanckConstant) (i j : CoupledIndex
   rw [transitionEnergy_of_eigen q x y hx hy hi hj]
   exact Quantity.ext (sub_sub_sub_cancel_left _ _ _)
 
+end
 end Chemlib.QuantumChemistry.ClebschGordan

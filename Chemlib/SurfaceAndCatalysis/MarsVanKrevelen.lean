@@ -26,7 +26,7 @@ with the other pressure zero even pressures 1 and 2 give the same zero flux.
 The pressure elasticities (p/r) dr/dp represent logarithmic orders for positive
 pressures and rate; their boundary values below are one-sided limits.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `RedoxCatalysisModel` (8 local fields — `kRed`, `kOx`, `pR`, `pO`,
   `kRed_pos`, `kOx_pos`, `pR_pos`, `pO_pos`; no parent).

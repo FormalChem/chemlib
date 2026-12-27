@@ -21,7 +21,7 @@ are its signed first partials. The other three potentials are local Legendre tra
 on inverse branches of the corresponding equations of state. Each partial below
 holds the other natural coordinate fixed.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Internal energy `U(S, V)` (`J`) on state coordinates `x = (S, V)`
   (`J·K⁻¹`, `m³`), temperature `T = ∂U/∂S` (`K`), pressure `p = -∂U/∂V` (`Pa`), inverse fields
@@ -39,14 +39,14 @@ holds the other natural coordinate fixed.
   `C²`-invertible.
 - **Failure modes**: Losing `C²` smoothness (`energySmooth`) at a phase boundary invalidates
   `hessian_symmetric`, `mixedPartials_commute`, and all four identities in
-  `modelAssumptions_bridge`, while losing a single inverse chart (such as `temperaturePressure` at
+  `maxwellChart_bridge`, while losing a single inverse chart (such as `temperaturePressure` at
   a mechanical instability) breaks `maxwell_gibbs`. Even when an inverse chart fails,
   `maxwell_internalEnergy` still holds from `energySmooth` alone, the remaining chart-specific
   relations (`maxwell_helmholtz`, `maxwell_enthalpy`) remain valid on their own charts,
   `internalEnergy_differential` holds under `DifferentiableAt` alone, and `helmholtz_differential`,
   `enthalpy_differential`, and `gibbs_differential` still hold under `DifferentiableAt` together
   with their coordinate-matching temperature/pressure equalities.
-- **Prerequisite structure**: `ModelAssumptions` (4 local fields; no parent).
+- **Prerequisite data**: four local smoothness and chart hypotheses.
 -/
 @[expose] public section
 namespace Chemlib.Thermodynamics.MaxwellRelations
@@ -303,17 +303,21 @@ theorem maxwell_gibbs {U : Field} {q : State → State} {x : State} (hU : ContDi
   rw [secondPartial_neg] at he
   simpa using congrArg Neg.neg he
 
-/-- Three local inverse branches refer to the same physical state in the energy chart. -/
-structure ModelAssumptions (U s v : Field) (q : State → State) (x : State) : Prop where
-  energySmooth : ContDiffAt ℝ 2 U x
-  temperatureVolume : ChartAt (tv U) (fromTV s) x
-  entropyPressure : ChartAt (sp U) (fromSP v) x
-  temperaturePressure : ChartAt (tp U) q x
+/-- All four response identities at the same state, in their own natural coordinates. -/
+theorem maxwellChart_bridge {U s v : Field} {q : State → State} {x : State}
+    (hU : ContDiffAt ℝ 2 U x) (ctv : ChartAt (tv U) (fromTV s) x)
+    (csp : ChartAt (sp U) (fromSP v) x) (ctp : ChartAt (tp U) q x) :
+    secondPartial (temperature U) x = -firstPartial (pressure U) x ∧
+    secondPartial s (tv U x) = firstPartial (pressure U ∘ fromTV s) (tv U x) ∧
+    secondPartial (temperature U ∘ fromSP v) (sp U x) = firstPartial v (sp U x) ∧
+    secondPartial (fun z => (q z).1) (tp U x) = -firstPartial (fun z => (q z).2) (tp U x) :=
+  ⟨maxwell_internalEnergy hU, maxwell_helmholtz hU ctv,
+    maxwell_enthalpy hU csp, maxwell_gibbs hU ctp⟩
 
-/-- A quadratic energy makes all three thermodynamic coordinate maps the identity. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (fun x => (x.1 ^ 2 - x.2 ^ 2) / 2)
-      Prod.fst Prod.snd id (1, 1)) := by
+end
+
+theorem chartAt_witness :
+    ChartAt (tp (fun x => (x.1 ^ 2 - x.2 ^ 2) / 2)) id (1, 1) := by
   let U : Field := fun x => (x.1 ^ 2 - x.2 ^ 2) / 2
   have hs (x : State) : DifferentiableAt ℝ U x := by unfold U; fun_prop
   have ht (x : State) : temperature U x = x.1 := by
@@ -328,33 +332,9 @@ theorem modelAssumptions_nonempty :
     apply neg_eq_iff_eq_neg.mpr
     convert h using 1 <;> simp [id, Pi.pow_apply]
     ring
-  have chart : ChartAt id id ((1, 1) : State) := ⟨rfl, contDiffAt_id, .rfl⟩
-  change Nonempty (ModelAssumptions U _ _ _ _)
-  refine ⟨⟨by unfold U; fun_prop, ?_, ?_, ?_⟩⟩
-  · rw [show tv U = id by funext x; simp [tv, ht]]
-    exact chart
-  · rw [show sp U = id by funext x; simp [sp, hp]]
-    exact chart
-  · rw [show tp U = id by funext x; simp [tp, ht, hp]]
-    exact chart
-
-/-- All four response identities at the same state, in their own natural coordinates. -/
-theorem modelAssumptions_bridge {U s v : Field} {q : State → State} {x : State}
-    (m : ModelAssumptions U s v q x) :
-    secondPartial (temperature U) x = -firstPartial (pressure U) x ∧
-    secondPartial s (tv U x) = firstPartial (pressure U ∘ fromTV s) (tv U x) ∧
-    secondPartial (temperature U ∘ fromSP v) (sp U x) = firstPartial v (sp U x) ∧
-    secondPartial (fun z => (q z).1) (tp U x) = -firstPartial (fun z => (q z).2) (tp U x) :=
-  ⟨maxwell_internalEnergy m.energySmooth, maxwell_helmholtz m.energySmooth m.temperatureVolume,
-    maxwell_enthalpy m.energySmooth m.entropyPressure,
-    maxwell_gibbs m.energySmooth m.temperaturePressure⟩
-
-end
-
-theorem chartAt_witness :
-    ChartAt (tp (fun x => (x.1 ^ 2 - x.2 ^ 2) / 2)) id (1, 1) := by
-  obtain ⟨m⟩ := modelAssumptions_nonempty
-  exact m.temperaturePressure
+  change ChartAt (tp U) id (1, 1)
+  rw [show tp U = id by funext x; simp [tp, ht, hp]]
+  exact ⟨rfl, contDiffAt_id, .rfl⟩
 
 noncomputable section
 

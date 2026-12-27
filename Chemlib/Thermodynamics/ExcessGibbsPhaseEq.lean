@@ -655,11 +655,8 @@ theorem binary_common_tangent {g : Mix 2 → ℝ} {x : Mix 2}
     mul_left_cancel₀ (hw 1).ne' (by linarith), ht.symm⟩
 
 end
-end Chemlib.Thermodynamics.ExcessGibbsPhaseEq
 
 noncomputable section
-
-namespace Chemlib.Thermodynamics.ExcessGibbsPhaseEq
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ChemicalMixture
@@ -704,6 +701,11 @@ def sampleExcess (m : M) (g : Mix k → ℝ) : Quantity Energy :=
     temperatureQuantity
   chemlib_units
 
+end
+
 end Chemlib.Thermodynamics.ExcessGibbsPhaseEq
+
+noncomputable section
+
 
 end

@@ -21,7 +21,7 @@ In units with hbar = 1 the three Cartesian commutators determine the ladder
 algebra. Finiteness of the projection spectrum forces both ends of a ladder.
 Irreducibility then makes the descendants of one highest vector a basis.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `Cartesian` (3 local fields — `xy`, `yz`, `zx`; no parent) and
   `LadderBasis` (6 local fields — `basis`, `basis_eq`, `weight`, `top_killed`, `bottom_killed`,
@@ -38,6 +38,7 @@ Irreducibility then makes the descendants of one highest vector a basis.
 -/
 @[expose] public section
 namespace Chemlib.QuantumChemistry.AngularMomentum
+section
 
 noncomputable section
 
@@ -430,13 +431,13 @@ noncomputable def projectionAction (m : ℝ) : Quantity Action :=
   simp only [projectionAction, Quantity.sub_value, Quantity.cast_value, Quantity.mul_value]
   ring
 
-end Chemlib.QuantumChemistry.AngularMomentum
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.AngularMomentum
+section
 
 /-- Projection on a ladder with a symbolic quantum of action. -/
 def magneticAction (p : PlanckConstant) (m : ℝ) : Quantity Action := m • SpinHalf.hbar p
@@ -463,4 +464,5 @@ theorem raised_energy {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
     (hn : raising X Y x.val ≠ 0) : rayleigh q ⟨_, hd x⟩ = a :=
   rayleigh_of_eigen q _ hn (eigen_of_commute q x (raising X Y) hd hc ha)
 
+end
 end Chemlib.QuantumChemistry.AngularMomentum

@@ -18,6 +18,7 @@ noncomputable section
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
 namespace Chemlib.QuantumChemistry.AdditionTheorem
+section
 
 open scoped ComplexConjugate
 
@@ -52,9 +53,9 @@ theorem exterior_expansion (s : UnitScale) (l : ℕ) (r R : Quantity Length) (u 
       (attenuation l r R : ℂ) * ((legendre l).eval (SpinHalf.dot u.val v.val) : ℝ) := by
   rw [attenuation_units, addition_theorem]
 
-end Chemlib.QuantumChemistry.AdditionTheorem
+end
 
-namespace Chemlib.QuantumChemistry.AdditionTheorem
+section
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -87,11 +88,11 @@ theorem attenuated_gap
   rw [← he]
   exact mul_le_of_le_one_left (sub_nonneg.mpr h) (attenuation_le_one l r d hr hd)
 
-end Chemlib.QuantumChemistry.AdditionTheorem
+end
 
 noncomputable section
 
-namespace Chemlib.QuantumChemistry.AdditionTheorem
+section
 
 open Chemlib.Foundations.Units Operators
 
@@ -101,6 +102,7 @@ theorem attenuated_coulomb_pos (l : ℕ) (z : Quantity (Energy + Length))
     0 < attenuation l r R * (coulombEnergy z R).value :=
   mul_pos (pow_pos (div_pos hr hR) _) (coulombEnergy_pos z R hz hR)
 
+end
 end Chemlib.QuantumChemistry.AdditionTheorem
 
 end

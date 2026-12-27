@@ -510,6 +510,7 @@ theorem PerturbedHamiltonian.op_selfAdjoint (q : PerturbedHamiltonian H) :
     (op q).IsSelfAdjointOp := (kato_rellich_selfAdjoint q.selfAdjoint q.relative).1
 
 namespace QuantumHamiltonianSystem
+section
 
 open Chemlib.Foundations.Units
 
@@ -557,9 +558,9 @@ theorem shiftedEnergy_sub (hx : x.val ≠ 0) (hy : y.val ≠ 0) (e : Quantity En
   apply Quantity.ext
   exact sub_sub_sub_cancel_right _ _ _
 
-end QuantumHamiltonianSystem
+end
 
-namespace QuantumHamiltonianSystem
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -585,6 +586,7 @@ theorem shifted_gap_units {Q H : Type*} [NormedAddCommGroup H] [InnerProductSpac
   rw [shiftedEnergy_sub q x y hx hy, bohr_relation q x y p]
   chemlib_units
 
+end
 end QuantumHamiltonianSystem
 
 set_option linter.hashCommand false in

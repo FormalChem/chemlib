@@ -13,7 +13,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
 /-!
 # Hamiltonian symmetry sectors and dipole selection
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure** `Symmetry` requires unitarity, domain invariance and commutation.
 - **Physical idealizations** The group acts linearly on state vectors.

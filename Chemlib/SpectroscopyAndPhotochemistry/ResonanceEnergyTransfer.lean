@@ -14,7 +14,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Förster resonance energy transfer
 
-## Physical scope
+## Physical Scope
 
 Weak coupling, point transition dipoles and independent exponential decay channels.
 The golden-rule prefactor collects the density of final states and unit conversions.
@@ -23,7 +23,7 @@ The isotropic mean uses independent uniform solid angles for the two dipoles.
 
 Reference: J. R. Lakowicz, *Principles of Fluorescence Spectroscopy*, 3rd ed., Ch. 13.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Domain**: Only positive wavelengths contribute to the spectral integrals.
 - **Emission**: The donor emission density is nonnegative on this domain.

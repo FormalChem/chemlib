@@ -16,7 +16,7 @@ Each species balances adsorption onto vacant sites against desorption from its o
 Summing these balances after division by the desorption coefficients determines the vacancy
 and hence every coverage. The resulting fractions also satisfy the original balances.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `IsSiteEquilibrium ka kd p θ` has five fields, `ka_pos`, `kd_pos`,
   `p_pos`, `simplex` and `balance`. The vacancy is determined by the occupied fractions.

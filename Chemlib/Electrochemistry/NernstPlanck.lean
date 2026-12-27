@@ -18,12 +18,12 @@ The electric driving variable is the potential slope (the negative electric fiel
 The Einstein relation fixes the diffusivity. Current is charge times molar flux,
 with positive flux directed from the left face to the right face.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: temperature
-  `T` (`K`, `T_pos : 0 < T`, alias `ModelAssumptions.temperature_pos`), molar gas constant `R`
-  (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`, alias `ModelAssumptions.gas_pos`), and Faraday constant `F`
-  (`C·mol⁻¹`, `F_pos : 0 < F`, alias `ModelAssumptions.faraday_pos`). Local fields: ionic charge
+  `T` (`K`, `T_pos : 0 < T`, alias `NernstPlanckSystem.temperature_pos`), molar gas constant `R`
+  (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`, alias `NernstPlanckSystem.gas_pos`), and Faraday constant `F`
+  (`C·mol⁻¹`, `F_pos : 0 < F`, alias `NernstPlanckSystem.faraday_pos`). Local fields: ionic charge
   number `z` (dimensionless, `charged : z ≠ 0`) and molar mechanical mobility `u` (`mol·m²·J⁻¹·s⁻¹`,
   `mobility_pos : 0 < u`), which determine `diffusivity M = M.u * (M.R * M.T)` (`m²·s⁻¹`) and
   `chargeFactor M = M.z * M.F / (M.R * M.T)` (`V⁻¹`).
@@ -34,7 +34,7 @@ with positive flux directed from the left face to the right face.
   Concentrated-solution Stefan–Maxwell friction, activity-coefficient gradients, and variable
   permittivity are excluded; `ghk_flux` further assumes a constant potential slope `p` in stagnant
   fluid, and `zero_field_slab` / `limiting_current` import steady zero-field Fick diffusion
-  (`FickDiffusion.ModelAssumptions`).
+  (`FickDiffusion.SteadySlabProfile`).
 - **Validity window**: Controlled by the dimensionless electrostatic-to-thermal drop
   `k * p * L = z * F * (p * L) / (R * T)` (nonzero in `ghk_flux` so `Real.exp (k * p * L) ≠ 1`), the
   stagnant zero-flux equilibrium regime (`equilibrium_slope`, `equilibrium_boltzmann`,
@@ -49,7 +49,7 @@ with positive flux directed from the left face to the right face.
   and vanishing total conductivity weight (`∑ i, weight = 0`) breaks `transportNumbers_sum`,
   `partialConductivity_eq_transportNumber_mul`, and `migrationCurrent_eq_transportNumber_mul` (while
   `totalMigrationCurrent = 0` breaks `migrationCurrent_fraction` and `uniform_current_fraction`).
-  Outside `ModelAssumptions`, `migrationCurrent_eq`, `totalMigrationCurrent_eq`, and
+  Outside `NernstPlanckSystem`, `migrationCurrent_eq`, `totalMigrationCurrent_eq`, and
   `binary_conductivity` hold unconditionally; `electroneutral_current` and `uniform_current` require
   only `∑ i, z i * c i = 0`; `transportNumber_nonneg` requires only `0 ≤ D i` and `0 ≤ c i`;
   `transportNumbers_sum`, `partialConductivity_eq_transportNumber_mul`, and
@@ -58,9 +58,9 @@ with positive flux directed from the left face to the right face.
   requires only `totalMigrationCurrent ≠ 0` (`uniform_current_fraction` adds electroneutrality);
   `binary_salt_flux` requires only `0 < a`, `0 < b`, and equal ionic fluxes; `ghk_flux` requires
   only `0 < L`, `k * p ≠ 0`, continuity, and constant stagnant flux; `zero_field_slab` requires
-  `FickDiffusion.ModelAssumptions` and `x ∈ Set.Icc 0 L`; and `limiting_current` additionally
+  `FickDiffusion.SteadySlabProfile` and `x ∈ Set.Icc 0 L`; and `limiting_current` additionally
   requires `0 < q` and `0 ≤ b`.
-- **Prerequisite structure**: `ModelAssumptions` (4 local fields;
+- **Prerequisite structure**: `NernstPlanckSystem` (4 local fields;
   `extends ThermalState, FaradayConstant`).
 -/
 @[expose] public section
@@ -75,7 +75,7 @@ open scoped BigOperators
 noncomputable section
 
 /-- Thermal state, Faraday constant, nonzero charge number and positive ionic mobility. -/
-structure ModelAssumptions extends ThermalState, FaradayConstant where
+structure NernstPlanckSystem extends ThermalState, FaradayConstant where
   /-- Signed ionic charge number. -/
   z : ℝ
   /-- Ionic mobility. -/
@@ -84,19 +84,19 @@ structure ModelAssumptions extends ThermalState, FaradayConstant where
   mobility_pos : 0 < u
 
 /-- Compatibility migration alias for `ThermalState.R_pos`. -/
-theorem ModelAssumptions.gas_pos (self : ModelAssumptions) : 0 < self.R := self.R_pos
+theorem NernstPlanckSystem.gas_pos (self : NernstPlanckSystem) : 0 < self.R := self.R_pos
 
 /-- Compatibility migration alias for `ThermalState.T_pos`. -/
-theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+theorem NernstPlanckSystem.temperature_pos (self : NernstPlanckSystem) : 0 < self.T := self.T_pos
 
 /-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
-theorem ModelAssumptions.faraday_pos (self : ModelAssumptions) : 0 < self.F := self.F_pos
+theorem NernstPlanckSystem.faraday_pos (self : NernstPlanckSystem) : 0 < self.F := self.F_pos
 
-theorem model_nonempty : Nonempty ModelAssumptions :=
+theorem model_nonempty : Nonempty NernstPlanckSystem :=
   ⟨{ R := 1, T := 1, F := 1, z := 1, u := 1, R_pos := one_pos, T_pos := one_pos,
      F_pos := one_pos, charged := one_ne_zero, mobility_pos := one_pos }⟩
 
-variable (M : ModelAssumptions)
+variable (M : NernstPlanckSystem)
 
 /-- Ionic diffusivity given by the Nernst–Einstein relation. -/
 def diffusivity := M.u * (M.R * M.T)
@@ -349,12 +349,12 @@ theorem binary_salt_flux_of_zero_current {a b x gPlus gMinus p : ℝ}
   simpa only [hcAt, hg] using hflux
 
 theorem zero_field_slab {D L a b : ℝ} {s J : ℝ → ℝ}
-    (h : FickDiffusion.ModelAssumptions D L a b s J) {x : ℝ} (hx : x ∈ Set.Icc 0 L) :
+    (h : FickDiffusion.SteadySlabProfile D L a b s J) {x : ℝ} (hx : x ∈ Set.Icc 0 L) :
     J x = D*(a-b)/L := FickDiffusion.steadyFlux_eq h hx
 
 /-- Positive charge equivalent q; equality occurs exactly at surface depletion. -/
 theorem limiting_current {D L a b q : ℝ} {s J : ℝ → ℝ}
-    (h : FickDiffusion.ModelAssumptions D L a b s J) (hq : 0 < q) (hb : 0 ≤ b)
+    (h : FickDiffusion.SteadySlabProfile D L a b s J) (hq : 0 < q) (hb : 0 ≤ b)
     {x : ℝ} (hx : x ∈ Set.Icc 0 L) :
     q * J x ≤ q * (D*a/L) ∧ (q * J x = q * (D*a/L) ↔ b = 0) := by
   rw [zero_field_slab h hx]
@@ -369,7 +369,7 @@ open Chemlib.Foundations.Units DimensionalTransport
 open Filter Topology
 
 /-- The ion's charge-to-thermal-energy ratio has units of inverse voltage. -/
-def inverseVoltage (m : ModelAssumptions) : Quantity (-ElectricPotential) :=
+def inverseVoltage (m : NernstPlanckSystem) : Quantity (-ElectricPotential) :=
   Quantity.cast (by dim_eq)
     ((m.z • (⟨m.F⟩ : Quantity MolarCharge)) /
       ((⟨m.R⟩ : Quantity MolarEntropy) * (⟨m.T⟩ : Quantity (base .temperature))))

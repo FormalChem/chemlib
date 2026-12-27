@@ -20,7 +20,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Frumkin adsorption and current response
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `FrumkinParams` (8 local fields — `K0`, `g`, `γ`, `f`, `K0_pos`, `g_gt`,
   `γ_mem`, `f_pos`; no parent).

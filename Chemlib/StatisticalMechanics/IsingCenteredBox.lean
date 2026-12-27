@@ -411,11 +411,9 @@ theorem minus_dlr (β J : ℝ) (h : Interior Λ L) (f : CylinderObs) :
 set_option linter.hashCommand false in
 #lint only docBlame
 
-end Chemlib.StatisticalMechanics.IsingCenteredBox
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.IsingCenteredBox
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises

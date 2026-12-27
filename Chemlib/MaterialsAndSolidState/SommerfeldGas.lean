@@ -15,7 +15,7 @@ public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic
 Particle–hole pairing gives the thermal corrections to particle number and energy.
 Along the fixed-density branch these determine the chemical potential and heat capacity.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: The Sommerfeld parameters fix a positive reference density and volume.
 - **Physical idealizations**: The free electrons have quadratic dispersion at fixed particle count.
@@ -432,35 +432,35 @@ private theorem numberFactor_pos (t : ℝ) : 0 < numberFactor t := by
   unfold numberFactor thermalFactor
   split <;> linarith
 
-private theorem kinetic_pos (M : ModelAssumptions) : 0 < kinetic M :=
+private theorem kinetic_pos (M : SommerfeldGasData) : 0 < kinetic M :=
   div_pos (sq_pos_of_pos M.hbar_pos) (mul_pos (by norm_num) M.mass_pos)
 
-private theorem prefactor_pos (M : ModelAssumptions) : 0 < prefactor M :=
+private theorem prefactor_pos (M : SommerfeldGasData) : 0 < prefactor M :=
   mul_pos (div_pos M.volume_pos (by positivity)) (rpow_pos_of_pos (inv_pos.mpr (kinetic_pos M)) _)
 
-private theorem fermi_pos (M : ModelAssumptions) : 0 < fermiEnergy M :=
+private theorem fermi_pos (M : SommerfeldGasData) : 0 < fermiEnergy M :=
   mul_pos (kinetic_pos M) (rpow_pos_of_pos (mul_pos (by positivity) M.density_pos) _)
 
 /-- Parametrize the fixed-density branch by `t = k_B T / μ`. -/
-def chemicalPotential (M : ModelAssumptions) (t : ℝ) :=
+def chemicalPotential (M : SommerfeldGasData) (t : ℝ) :=
   fermiEnergy M * numberFactor t ^ (-(2 / 3) : ℝ)
 
 /-- Absolute temperature corresponding to the ratio `t` of thermal to chemical potential energy. -/
-def temperature (M : ModelAssumptions) (t : ℝ) := chemicalPotential M t * t / M.kB
+def temperature (M : SommerfeldGasData) (t : ℝ) := chemicalPotential M t * t / M.kB
 
 /-- Exact energy along the same branch, obtained from the integrated energy DOS. -/
-def internalEnergy (M : ModelAssumptions) (t : ℝ) :=
+def internalEnergy (M : SommerfeldGasData) (t : ℝ) :=
   (3 / 5 * (M.volume * M.density) * fermiEnergy M) *
     (numberFactor t ^ (-(5 / 3) : ℝ) * energyFactor t)
 
 /-- Constant-volume, constant-particle-number derivative along the thermal branch. -/
-def heatCapacity (M : ModelAssumptions) (t : ℝ) :=
+def heatCapacity (M : SommerfeldGasData) (t : ℝ) :=
   deriv (internalEnergy M) t / deriv (temperature M) t
 
-private theorem mu_pos (M : ModelAssumptions) (t : ℝ) : 0 < chemicalPotential M t :=
+private theorem mu_pos (M : SommerfeldGasData) (t : ℝ) : 0 < chemicalPotential M t :=
   mul_pos (fermi_pos M) (rpow_pos_of_pos (numberFactor_pos t) _)
 
-private theorem number_normalization (M : ModelAssumptions) (t : ℝ) :
+private theorem number_normalization (M : SommerfeldGasData) (t : ℝ) :
     (∫ e in 0..chemicalPotential M t, dos M e) * numberFactor t = M.volume * M.density ∧
     M.kB * temperature M t / chemicalPotential M t = t := by
   constructor
@@ -476,7 +476,7 @@ private theorem number_normalization (M : ModelAssumptions) (t : ℝ) :
 
 /-- The branch has precisely the prescribed particle number and its energy is the
 first moment of the occupied DOS at the same physical temperature. -/
-theorem fixedNumber (M : ModelAssumptions) {t : ℝ} (ht : 0 < t) :
+theorem fixedNumber (M : SommerfeldGasData) {t : ℝ} (ht : 0 < t) :
     (∫ e in Ioi 0, dos M e * occupation (M.kB * temperature M t) (chemicalPotential M t) e) =
         M.volume * M.density ∧
     (∫ e in Ioi 0, e * dos M e * occupation (M.kB * temperature M t) (chemicalPotential M t) e) =
@@ -548,12 +548,12 @@ private theorem numPow_rate (p : ℝ) :
 private theorem right_zero : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) :=
   tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
 
-private theorem mu_limit (M : ModelAssumptions) :
+private theorem mu_limit (M : SommerfeldGasData) :
     Tendsto (chemicalPotential M) (𝓝[>] 0) (𝓝 (fermiEnergy M)) := by
   unfold chemicalPotential
   simpa using (numPow_lim (-(2 / 3))).const_mul (fermiEnergy M)
 
-private theorem mu_rate (M : ModelAssumptions) :
+private theorem mu_rate (M : SommerfeldGasData) :
     Tendsto (fun t => deriv (chemicalPotential M) t / t) (𝓝[>] 0)
       (𝓝 (-(fermiEnergy M * π ^ 2 / 6))) := by
   have hv := (numPow_rate (-(2 / 3))).const_mul (fermiEnergy M)
@@ -566,7 +566,7 @@ private theorem mu_rate (M : ModelAssumptions) :
   ring
 
 /-- Fixed-number chemical-potential shift, with the remainder expressed by a limit. -/
-theorem chemicalPotential_lowTemperature (M : ModelAssumptions) :
+theorem chemicalPotential_lowTemperature (M : SommerfeldGasData) :
     Tendsto (fun t => (chemicalPotential M t / fermiEnergy M - 1) /
       (M.kB * temperature M t / fermiEnergy M) ^ 2) (𝓝[>] 0) (𝓝 (-(π ^ 2 / 12))) := by
   have hdd : Tendsto (fun t => (deriv (chemicalPotential M) t) / (2 * t)) (𝓝[>] 0)
@@ -589,7 +589,7 @@ theorem chemicalPotential_lowTemperature (M : ModelAssumptions) :
   simp only [Pi.div_apply, temperature]
   field_simp [M.kB_pos.ne', (mu_pos M t).ne', (fermi_pos M).ne', ht.ne']
 
-private theorem energy_rate (M : ModelAssumptions) :
+private theorem energy_rate (M : SommerfeldGasData) :
     Tendsto (fun t => deriv (internalEnergy M) t / t) (𝓝[>] 0)
       (𝓝 (M.volume * M.density * fermiEnergy M * π ^ 2 / 2)) := by
   let p : ℝ := -(5 / 3)
@@ -604,7 +604,7 @@ private theorem energy_rate (M : ModelAssumptions) :
   rw [show deriv (internalEnergy M) t = _ from hd, (numPow_deriv p ht).deriv]
   ring
 
-private theorem temp_rate (M : ModelAssumptions) :
+private theorem temp_rate (M : SommerfeldGasData) :
     Tendsto (deriv (temperature M)) (𝓝[>] 0) (𝓝 (fermiEnergy M / M.kB)) := by
   have hv := (((mu_rate M).mul (right_zero.pow 2)).add (mu_limit M)).div_const M.kB
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_add] at hv
@@ -617,7 +617,7 @@ private theorem temp_rate (M : ModelAssumptions) :
   simp only [id_eq, mul_one]
   field_simp [ht.ne']
 
-private theorem heat_rate (M : ModelAssumptions) :
+private theorem heat_rate (M : SommerfeldGasData) :
     Tendsto (fun t => heatCapacity M t / temperature M t) (𝓝[>] 0)
       (𝓝 (π ^ 2 / 2 * (M.volume * M.density) * M.kB ^ 2 / fermiEnergy M)) := by
   have hn := (div_pos (fermi_pos M) M.kB_pos).ne'
@@ -630,7 +630,7 @@ private theorem heat_rate (M : ModelAssumptions) :
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
 
-private theorem dos_fermi (M : ModelAssumptions) :
+private theorem dos_fermi (M : SommerfeldGasData) :
     dos M (fermiEnergy M) * fermiEnergy M = 3 / 2 * (M.volume * M.density) := by
   have h := (fermiEnergy_from_density M (fermi_pos M).le).mpr rfl
   rw [particleCount_integral M (fermi_pos M).le, show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num,
@@ -640,7 +640,7 @@ private theorem dos_fermi (M : ModelAssumptions) :
   linarith
 
 /-- Linear coefficient of the actual fixed-volume energy derivative. -/
-theorem heatCapacity_linear (M : ModelAssumptions) :
+theorem heatCapacity_linear (M : SommerfeldGasData) :
     Tendsto (fun t => heatCapacity M t / temperature M t) (𝓝[>] 0)
       (𝓝 (π ^ 2 / 3 * M.kB ^ 2 * dos M (fermiEnergy M))) := by
   convert heat_rate M using 2
@@ -648,7 +648,7 @@ theorem heatCapacity_linear (M : ModelAssumptions) :
   linear_combination 2 * M.kB ^ 2 * dos_fermi M
 
 /-- Density convention of the catalog, with T_F = E_F / k_B. -/
-theorem heatCapacity_density (M : ModelAssumptions) :
+theorem heatCapacity_density (M : SommerfeldGasData) :
     Tendsto (fun t => (heatCapacity M t / M.volume) /
       (temperature M t / (fermiEnergy M / M.kB))) (𝓝[>] 0) (𝓝 (π ^ 2 / 2 * M.density * M.kB)) := by
   have hv := ((heat_rate M).div_const M.volume).mul_const (fermiEnergy M / M.kB)
@@ -670,7 +670,7 @@ private theorem oneMode (θ μ E : ℝ) :
 
 open Chemlib.StatisticalMechanics.IdealGasAndEnsembles in
 /-- The fixed-density branch realizes the Fermi level, thermal limit and mode occupancy. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem sommerfeldGasData_bridge (M : SommerfeldGasData) :
     0 < fermiEnergy M ∧ 0 < dos M (fermiEnergy M) ∧
     (∫ e in 0..fermiEnergy M, dos M e) = M.volume * M.density ∧
     Tendsto (temperature M) (𝓝[>] 0) (𝓝[>] 0) ∧
@@ -690,7 +690,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 open Chemlib.Thermodynamics.EquationOfStateClass
 
 /-- At fixed particle number the cold pressure equals two thirds of the energy density. -/
-theorem cold_pressure_eq (m : ModelAssumptions) (T : ℝ) {V : ℝ} (hv : 0 < V) :
+theorem cold_pressure_eq (m : SommerfeldGasData) (T : ℝ) {V : ℝ} (hv : 0 < V) :
     EquationOfState.pressure m T V = 2 / 3 * groundEnergyAtVolume m V / V := by
   have hn := mul_pos m.volume_pos m.density_pos
   have ha : 0 < 3 * π ^ 2 * (m.volume * m.density) / V := by positivity
@@ -705,7 +705,7 @@ theorem cold_pressure_eq (m : ModelAssumptions) (T : ℝ) {V : ℝ} (hv : 0 < V)
   field_simp [m.volume_pos.ne', m.density_pos.ne']
 
 /-- The cold pressure is positive for any positive volume, including at zero temperature. -/
-theorem ModelAssumptions.pressure_pos (m : ModelAssumptions) (T : ℝ) {V : ℝ}
+theorem SommerfeldGasData.pressure_pos (m : SommerfeldGasData) (T : ℝ) {V : ℝ}
     (hv : 0 < V) : 0 < EquationOfState.pressure m T V := by
   rw [cold_pressure_eq m T hv]
   unfold groundEnergyAtVolume
@@ -714,12 +714,12 @@ theorem ModelAssumptions.pressure_pos (m : ModelAssumptions) (T : ℝ) {V : ℝ}
   positivity
 
 /-- A positive reference temperature gives a positive reduced cold pressure. -/
-theorem ModelAssumptions.factor_pos (m : ModelAssumptions) {T V : ℝ}
+theorem SommerfeldGasData.factor_pos (m : SommerfeldGasData) {T V : ℝ}
     (ht : 0 < T) (hv : 0 < V) : 0 < compressibilityFactor m T V :=
   compressibilityFactor_pos_of_pressure_pos m ht hv (m.pressure_pos T hv)
 
 /-- The temperature-independent extension has internal pressure equal to minus cold pressure. -/
-theorem ModelAssumptions.internal (m : ModelAssumptions) {T V : ℝ}
+theorem SommerfeldGasData.internal (m : SommerfeldGasData) {T V : ℝ}
     (ht : 0 < T) (hv : 0 < V) :
     internalPressure m T V = -EquationOfState.pressure m 0 V := by
   have hd := hasDerivAt_const T (EquationOfState.pressure m 0 V)
@@ -736,11 +736,11 @@ open Chemlib.Foundations Premises Chemlib.Thermodynamics ThermodynamicPhase
 open EquationOfStateClass Chemlib.MaterialsAndSolidState.SommerfeldGas
 
 /-- Leading Sommerfeld coefficient at the reference electron density. -/
-def electronicGamma (m : ModelAssumptions) : ℝ :=
+def electronicGamma (m : SommerfeldGasData) : ℝ :=
   Real.pi ^ 2 / 3 * m.kB ^ 2 * dos m (fermiEnergy m)
 
 /-- The Fermi surface contributes positive heat capacity. -/
-theorem electronicGamma_pos (m : ModelAssumptions) : 0 < electronicGamma m := by
+theorem electronicGamma_pos (m : SommerfeldGasData) : 0 < electronicGamma m := by
   have hv := m.volume_pos
   have hm := m.mass_pos
   have hh := m.hbar_pos
@@ -752,7 +752,7 @@ theorem electronicGamma_pos (m : ModelAssumptions) : 0 < electronicGamma m := by
 /-- Cold pressure and leading positive-temperature electronic heat capacity. -/
 structure SommerfeldColdFermiPhase extends PurePhasePoint where
   /-- Underlying equation of state. -/
-  eos : ModelAssumptions
+  eos : SommerfeldGasData
   /-- The thermal gas constant agrees with the reference particle count. -/
   gas_eq : thermal.R = eos.volume * eos.density * eos.kB
   /-- Molar volume. -/

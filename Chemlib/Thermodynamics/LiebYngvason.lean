@@ -27,7 +27,7 @@ support. Thus permutations and splitting a factor into copies of the same state
 (A5) already give equal representatives. A signed difference is used only in the
 proof and in the generalized reference cut (equations 2.11 and 2.14).
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `AdiabaticSystem` specifies accessibility and `References` fixes its scale.
 - **Physical idealizations**: Products of a single substance compose by adding their amounts.
@@ -528,11 +528,6 @@ theorem sampleEntropy_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.LiebYngvason
-
-noncomputable section
-
-namespace Chemlib.Thermodynamics.LiebYngvason
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ScaledProduct ThermodynamicPhase
@@ -555,5 +550,8 @@ theorem chart_accessibility {A : AdiabaticSystem ThermodynamicManifold.Plane} (r
   rw [← neg_sub, h, neg_neg, mul_div_cancel_left₀ _ (temperature p).T_pos.ne']
 
 end Chemlib.Thermodynamics.LiebYngvason
+
+noncomputable section
+
 
 end

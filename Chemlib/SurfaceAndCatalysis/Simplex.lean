@@ -15,7 +15,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Site fractions on the coverage simplex
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `ClosedSimplex` and `OpenSimplex` describe normalized vectors.
   `ReducedClosedSimplex` and `ReducedOpenSimplex` omit the vacancy `1 - ∑ i, θ i`.

@@ -16,7 +16,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 /-!
 # Two-level Rabi oscillation and the rotating wave approximation
 
-## Physical scope
+## Physical Scope
 
 In the rotating frame, a classical monochromatic field drives a closed two-level
 system with constant real coupling. We use angular frequencies and set ℏ = 1.
@@ -33,13 +33,15 @@ See also L. Allen and J. H. Eberly, *Optical Resonance and Two-Level Atoms* (197
 @[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+section
 
 noncomputable section
 
 open Complex Matrix
 
 /-- Convert the Einstein model's ordinary transition frequency to angular frequency. -/
-def detuning (m : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions)
+def detuning
+    (m : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.EinsteinCoefficientSystem)
     (laser : ℝ) : ℝ :=
   laser - 2 * Real.pi * m.nu
 
@@ -267,7 +269,7 @@ theorem detuned_maximum (hΩ : 0 < Ω) (hc : GroundIVP Ω Δ c) :
 /-- Full inversion identifies the transition frequency ν of the Einstein model:
 the laser angular frequency must equal 2πν. -/
 theorem full_inversion_iff_resonant_laser
-    (m : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions)
+    (m : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.EinsteinCoefficientSystem)
     (laser : ℝ) (hΩ : 0 < Ω) (hc : GroundIVP Ω (detuning m laser) c) :
     (∃ t, excitedPopulation c t = 1) ↔ laser = 2 * Real.pi * m.nu := by
   constructor
@@ -325,9 +327,9 @@ theorem dressedPartitionRatio {A : Type*} [CanonicalEnsemble A] (u l : A)
       Real.exp (-invTemp u * (h.value * Real.sqrt (drive.value ^ 2 + offset.value ^ 2))) := by
   rw [partitionZ_div_eq_exp_neg_invTemp_mul_freeEnergy_sub u l ht hb, gap, dressedGap_effective]
 
-end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+section
 
 open DimensionalSpectroscopy
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
@@ -368,6 +370,7 @@ theorem dressedGap_quantum (p : PlanckConstant) (ν : Quantity Frequency) :
   change p.h / (2 * Real.pi) * (2 * Real.pi * ν.value) = _
   rw [← mul_assoc, div_mul_cancel₀ _ (mul_pos two_pos Real.pi_pos).ne']
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 
 noncomputable section

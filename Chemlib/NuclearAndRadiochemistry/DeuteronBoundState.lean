@@ -20,7 +20,7 @@ energy is measured down from the continuum. In dimensional variables the depth p
 The radius below is the rms neutron–proton separation for the finite well. The angular argument
 uses the observed triplet, positive-parity deuteron channel and the one-body quadrupole operator.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive radius, reduced mass and reduced
   Planck constant, with π / 2 < k₀ R ≤ 3π / 2.
@@ -534,7 +534,7 @@ def BoundEnergy (R k₀ μ ℏ B : ℝ) : Prop :=
   0 < B ∧ ∃ k κ, PhysicalLevel R k₀ k κ ∧ B = bindingEnergy μ ℏ κ
 
 /-- Every admissible finite well has precisely one S-state binding energy in physical units. -/
-theorem modelAssumptions_bridge {R k₀ μ ℏ : ℝ}
+theorem deuteronBound_bridge {R k₀ μ ℏ : ℝ}
     (hR : 0 < R) (hμ : 0 < μ) (hh : 0 < ℏ)
     (h₁ : π / 2 < k₀ * R) (h₂ : k₀ * R ≤ 3 * π / 2) :
     ∃! B, BoundEnergy R k₀ μ ℏ B := by

@@ -649,9 +649,7 @@ end Binary
 
 end
 
-end Chemlib.StatisticalMechanics.EnsembleEquivalence
 
-namespace Chemlib.StatisticalMechanics.EnsembleEquivalence
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -673,11 +671,9 @@ open Chemlib.Foundations.Premises
       (-Real.log (partition H q.value⁻¹)) * toUnits u q := by
   rw [helmholtzQuantity, toUnits_smul]
 
-end Chemlib.StatisticalMechanics.EnsembleEquivalence
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.EnsembleEquivalence
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises

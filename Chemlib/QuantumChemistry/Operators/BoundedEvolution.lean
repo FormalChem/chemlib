@@ -14,7 +14,7 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 /-!
 # Schrödinger evolution for bounded and diagonal generators
 
-## Physical scope
+## Physical Scope
 
 For a bounded self-adjoint Hamiltonian, the operator exponential solves the Schrödinger
 equation in operator norm, with ℏ = 1. On ℓ² a real sequence instead gives a concrete
@@ -27,6 +27,7 @@ coordinate by coordinate. No general Stone theorem for unbounded operators is cl
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open scoped InnerProductSpace
 
@@ -270,13 +271,13 @@ theorem evolve_domain (t : ℝ) (x : (multiplier w).domain) :
 
 end Diagonal
 
-end Chemlib.QuantumChemistry.Operators
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
   (A : selfAdjoint (V →L[ℂ] V)) (x : V)
@@ -295,4 +296,5 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteS
   rw [evolvedEnergy, quadraticEnergy, ContinuousLinearMap.coe_coe]
   chemlib_units
 
+end
 end Chemlib.QuantumChemistry.Operators

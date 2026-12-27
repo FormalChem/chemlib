@@ -11,7 +11,7 @@ public import Chemlib.Meta.DimEq
 /-!
 # Simplification attributes and dimension equalities
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: A dimension assigns a rational exponent to each index in `α`.
 - **Physical idealizations**: Exponents describe dimensions independently of unit scales.

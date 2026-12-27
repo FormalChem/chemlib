@@ -13,9 +13,9 @@ public import Mathlib.Analysis.Calculus.Implicit
 /-!
 # Gibbs phase rule and local coexistence
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; the data are a species type `ι`, a
+- **Premise structure**: No bundled physical-scope structure; the data are a species type `ι`, a
   phase type `Phase`, a reaction type `R` and a stoichiometric matrix `S : Matrix ι R ℝ`, and
   regularity enters through the surjectivity hypotheses of the implicit-function statements.
 - **Physical idealizations**: A phase state pairs temperature and pressure with a
@@ -266,9 +266,6 @@ theorem pressureTerm_recover
 
 end ThermoUnits
 
-end Chemlib.Thermodynamics.GibbsPhaseRule
-
-namespace Chemlib.Thermodynamics.GibbsPhaseRule
 
 open Chemlib.Meta.MaxwellTactics
 

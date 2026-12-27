@@ -26,9 +26,9 @@ uses inclusion of the Minkowski sum in the displaced half-spaces and a right der
 For aligned orthorhombic boxes we prove the inequality directly from Lebesgue volume
 and the six-atom facet area measure.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions γ` bounds the directional surface
+- **Premise structure**: `WulffSurfaceEnergy γ` bounds the directional surface
   tension `γ : Direction → ℝ` uniformly between `0 < innerRadius` and
   `outerRadius`.
 - **Physical idealizations**: Equilibrium crystal shape minimizes orientation-
@@ -57,7 +57,7 @@ private instance : Nonempty Direction :=
   ⟨⟨EuclideanSpace.single (0 : Fin 3) (1 : ℝ), mem_sphere_zero_iff_norm.mpr (by simp)⟩⟩
 
 /-- Uniformly positive and bounded tension. No convexity of the polar plot is required. -/
-structure ModelAssumptions (γ : Direction → ℝ) where
+structure WulffSurfaceEnergy (γ : Direction → ℝ) where
   /-- Positive lower bound on the directional surface energy. -/
   innerRadius : ℝ
   /-- Upper bound on the directional surface energy. -/
@@ -113,7 +113,7 @@ private theorem outer_ball {f : Direction → ℝ} {R : ℝ} (hR : 0 ≤ R) (hf 
   exact heq ▸ (hx n).trans (hf n)
 
 /-- Uniform tension bounds sandwich the Wulff body between balls. -/
-theorem wulff_ball_bounds {γ : Direction → ℝ} (M : ModelAssumptions γ) :
+theorem wulff_ball_bounds {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) :
     closedBall 0 M.innerRadius ⊆ wulff γ ∧ wulff γ ⊆ closedBall 0 M.outerRadius :=
   ⟨inner_ball M.lower, outer_ball
     (M.positive.le.trans ((M.lower (Classical.arbitrary Direction)).trans (M.upper _))) M.upper⟩
@@ -125,11 +125,11 @@ private theorem compact_of_bound {f : Direction → ℝ} {R : ℝ} (hR : 0 ≤ R
   exact isClosed_iInter fun n => isClosed_le (by fun_prop) continuous_const
 
 /-- A bounded closed Wulff body is compact. -/
-theorem wulff_isCompact {γ : Direction → ℝ} (M : ModelAssumptions γ) : IsCompact (wulff γ) :=
+theorem wulff_isCompact {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) : IsCompact (wulff γ) :=
   compact_of_bound (M.positive.le.trans ((M.lower (Classical.arbitrary Direction)).trans
     (M.upper _))) M.upper
 
-private theorem origin_mem {γ : Direction → ℝ} (M : ModelAssumptions γ) : 0 ∈ wulff γ := by
+private theorem origin_mem {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) : 0 ∈ wulff γ := by
   intro n
   simpa using M.positive.le.trans (M.lower n)
 
@@ -138,7 +138,7 @@ private theorem inner_le_support {γ : Direction → ℝ} {x : Space} (hx : x �
   le_csSup ⟨γ n, by rintro _ ⟨y, hy, rfl⟩; exact hy n⟩ ⟨x, hx, rfl⟩
 
 /-- The support value cannot exceed the prescribed surface energy. -/
-theorem support_le_energy {γ : Direction → ℝ} (M : ModelAssumptions γ) (n : Direction) :
+theorem support_le_energy {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) (n : Direction) :
     support (wulff γ) n ≤ γ n :=
   csSup_le (Set.Nonempty.image _ ⟨0, origin_mem M⟩) (by
     rintro _ ⟨x, hx, rfl⟩
@@ -146,7 +146,7 @@ theorem support_le_energy {γ : Direction → ℝ} (M : ModelAssumptions γ) (n 
 
 /-- The support plot cuts out the same crystal and dominates every compact body's
 support plot lying below the prescribed tension. -/
-theorem wulff_support_envelope {γ : Direction → ℝ} (M : ModelAssumptions γ) :
+theorem wulff_support_envelope {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) :
     wulff (support (wulff γ)) = wulff γ ∧
     ∀ K : Set Space, IsCompact K → K.Nonempty → support K ≤ γ → support K ≤ support (wulff γ) := by
   constructor
@@ -162,7 +162,7 @@ theorem wulff_support_envelope {γ : Direction → ℝ} (M : ModelAssumptions γ
     exact inner_le_support (hsub hx) n
 
 /-- Contact occurs exactly when support equals the prescribed energy. -/
-theorem contact_iff_support_eq {γ : Direction → ℝ} (M : ModelAssumptions γ) (n : Direction) :
+theorem contact_iff_support_eq {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) (n : Direction) :
     (contact γ n).Nonempty ↔ support (wulff γ) n = γ n := by
   constructor
   · rintro ⟨x, hx, he⟩
@@ -205,7 +205,7 @@ private theorem active_at_support {γ : Direction → ℝ} (hγ : Continuous γ)
     norm_eq_of_mem_sphere, hs] at hh
   linarith
 
-private theorem facet_contact {γ : Direction → ℝ} (M : ModelAssumptions γ) (hγ : Continuous γ)
+private theorem facet_contact {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) (hγ : Continuous γ)
     {n : Direction} (hf : HasFacet (wulff γ) n) : (contact γ n).Nonempty := by
   obtain ⟨x, hx, hs, ε, hε, hdisk⟩ := hf
   obtain ⟨m, hm⟩ := active_at_support hγ hx hs
@@ -244,7 +244,7 @@ private theorem facet_contact {γ : Direction → ℝ} (M : ModelAssumptions γ)
 
 /-- A strict support gap excludes contact with the prescribed plane. For continuous
 tension it also excludes an actual positive-area facet with that outward normal. -/
-theorem inactive_orientation_absent {γ : Direction → ℝ} (M : ModelAssumptions γ) (n : Direction)
+theorem inactive_orientation_absent {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) (n : Direction)
     (h : support (wulff γ) n < γ n) :
     contact γ n = ∅ ∧ (Continuous γ → ¬ HasFacet (wulff γ) n) := by
   have hn := mt (contact_iff_support_eq M n).mp h.ne
@@ -264,10 +264,10 @@ theorem wulff_scale (γ : Direction → ℝ) {a : ℝ} (ha : 0 < a) :
 
 /-- The support distance of a dilated crystal divided by the tension is the dilation
 factor at each planar facet of a crystal with continuous tension. -/
-theorem facet_distance_ratio {γ : Direction → ℝ} (M : ModelAssumptions γ) {a : ℝ}
+theorem facet_distance_ratio {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) {a : ℝ}
     (hγ : Continuous γ) (ha : 0 < a) {n : Direction} (hn : HasFacet (wulff γ) n) :
     support (a • wulff γ) n / γ n = a := by
-  let Ma : ModelAssumptions (fun m => a * γ m) :=
+  let Ma : WulffSurfaceEnergy (fun m => a * γ m) :=
     ⟨a * M.innerRadius, a * M.outerRadius, mul_pos ha M.positive,
       fun m => by gcongr; exact M.lower m, fun m => by gcongr; exact M.upper m⟩
   obtain ⟨x, hx, he⟩ := facet_contact M hγ hn
@@ -337,8 +337,8 @@ theorem wulff_surfaceEnergy {γ : Direction → ℝ} {r : ℝ} (hr : 0 < r)
 /-- At any positive scale, every equal-volume competitor satisfying the geometric
 variation and Brunn–Minkowski hypotheses has at least the surface energy of the
 dilated Wulff crystal. Both integrals use the same unscaled physical tension. -/
-theorem fixedVolume_surfaceEnergy_min {f γ : Direction → ℝ} (K : ModelAssumptions f)
-    (W : ModelAssumptions γ) {r : ℝ} (hr : 0 < r) {areaK areaW : Measure Direction}
+theorem fixedVolume_surfaceEnergy_min {f γ : Direction → ℝ} (K : WulffSurfaceEnergy f)
+    (W : WulffSurfaceEnergy γ) {r : ℝ} (hr : 0 < r) {areaK areaW : Measure Direction}
     (hK : HasAreaVariation f γ areaK) (hW : HasAreaVariation (fun n => r * γ n) γ areaW)
     (hvol : bodyVolume (wulff f) = bodyVolume (r • wulff γ))
     (hBM : BrunnMinkowski (wulff f) (wulff γ)) :
@@ -464,7 +464,7 @@ private theorem bm_self (γ : Direction → ℝ) : BrunnMinkowski (wulff γ) (wu
 
 /-- The unit ball with unit tension and its canonical spherical area measure satisfies
 the variation and Brunn–Minkowski inputs and has strictly positive Lebesgue volume. -/
-theorem model_exists : ∃ γ : Direction → ℝ, Nonempty (ModelAssumptions γ) ∧
+theorem model_exists : ∃ γ : Direction → ℝ, Nonempty (WulffSurfaceEnergy γ) ∧
     wulff γ = closedBall 0 1 ∧ 0 < bodyVolume (wulff γ) ∧
     HasAreaVariation γ γ (volume : Measure Space).toSphere ∧
     BrunnMinkowski (wulff γ) (wulff γ) := by
@@ -485,7 +485,7 @@ theorem model_exists : ∃ γ : Direction → ℝ, Nonempty (ModelAssumptions γ
 
 /-- The constitutive bounds give a compact convex crystal with a positive inradius
 and with support below the polar plot in every direction. -/
-theorem modelAssumptions_bridge {γ : Direction → ℝ} (M : ModelAssumptions γ) :
+theorem wulffSurfaceEnergy_bridge {γ : Direction → ℝ} (M : WulffSurfaceEnergy γ) :
     Convex ℝ (wulff γ) ∧ IsCompact (wulff γ) ∧
     (∃ r > 0, closedBall 0 r ⊆ wulff γ) ∧ ∀ n, support (wulff γ) n ≤ γ n :=
   ⟨wulff_convex γ, wulff_isCompact M, ⟨_, M.positive, (wulff_ball_bounds M).1⟩,

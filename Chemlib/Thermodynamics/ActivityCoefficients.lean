@@ -17,10 +17,10 @@ Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase
 Equilibria, 3rd ed. (1999), Ch. 3. Temperature and pressure are fixed; rt denotes
 the product R * T. Fugacities and their reference values use the same units.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**:
-  `ModelAssumptions {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k)) (rt : ℝ) : Prop` (no parent;
+  `ExcessGibbsDomain {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k)) (rt : ℝ) : Prop` (no parent;
   4 local fields: `open_domain : IsOpen D`, first-order positive homogeneity
   `homogeneous : ∀ n ∈ D, ∀ c : ℝ, 0 < c → G (c • n) = c * G n`, Fréchet differentiability
   `differentiable : DifferentiableOn ℝ G D`, and `thermal_pos : 0 < rt`, where `rt = R * T` in
@@ -42,9 +42,9 @@ the product R * T. Fugacities and their reference values use the same units.
   limit `x → 0⁺` (`𝓝[>] 0`) provided `0 < fRef` and `0 < gammaInf`.
 - **Failure modes**: Violating `open_domain`, `homogeneous`, or `differentiable` breaks Euler's
   identity `excessGibbs_euler` and therefore `molarExcessGibbs`, `idealExcessGibbs_limit`,
-  `gibbsDuhem`, and `modelAssumptions_bridge`; violating `thermal_pos` (`rt ≤ 0`) removes the
+  `gibbsDuhem`, and `excessGibbsDomain_bridge`; violating `thermal_pos` (`rt ≤ 0`) removes the
   hypotheses of `logCoefficient_partial`, `molarExcessGibbs`, `gibbsDuhem`, and
-  `modelAssumptions_bridge` (with `rt = 0` collapsing `partialExcess / rt` to `0` by
+  `excessGibbsDomain_bridge` (with `rt = 0` collapsing `partialExcess / rt` to `0` by
   division-by-zero totalization); non-positive `f`, `fRef`, or `x` removes the hypotheses of
   `chemicalPotential_activity`, `activity_factorization`, `excessChemicalPotential_log`, and
   `idealChemicalPotential_limit` (at `x = 0`, `activityCoefficient f fRef 0 * 0 = 0 ≠ f / fRef` for
@@ -57,7 +57,7 @@ the product R * T. Fugacities and their reference values use the same units.
   `0 < x`, and `idealChemicalPotential_limit` requires the fugacity differential together with
   `0 < fRef`, `0 < x`, eventually positive fugacity (`∀ᶠ t in l, 0 < f t`), and
   `activityCoefficient (f t) fRef x → 1`; `henry_standardState_conversion`,
-  `binary_excess_derivative`, and `binary_area_test` are independent of `ModelAssumptions` and
+  `binary_excess_derivative`, and `binary_area_test` are independent of `ExcessGibbsDomain` and
   `FitsExcess`; and `margules_logCoefficients`, `margules_gibbsDuhem`, and
   `margules_infiniteDilution` hold unconditionally for all real `A` and `x`.
 -/
@@ -148,7 +148,7 @@ def partialExcess {k : ℕ} (G : Amounts k → ℝ) (n : Amounts k) (i : Fin k) 
   fderiv ℝ G n (Pi.single i 1)
 
 /-- Differentiable extensive energy on an open domain with a positive thermal scale. -/
-structure ModelAssumptions {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k)) (rt : ℝ) : Prop where
+structure ExcessGibbsDomain {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k)) (rt : ℝ) : Prop where
   open_domain : IsOpen D
   homogeneous : ∀ n ∈ D, ∀ c : ℝ, 0 < c → G (c • n) = c * G n
   differentiable : DifferentiableOn ℝ G D
@@ -166,7 +166,7 @@ lemma expandPartial (n v : Amounts k) :
     _ = _ := by simp [partialExcess]
 
 /-- Differentiate positive scalings at scale one and expand the radial derivative. -/
-theorem excessGibbs_euler (M : ModelAssumptions G D rt) {n : Amounts k} (hn : n ∈ D) :
+theorem excessGibbs_euler (M : ExcessGibbsDomain G D rt) {n : Amounts k} (hn : n ∈ D) :
     G n = ∑ i, n i * partialExcess G n i := by
   have hray : HasDerivAt (fun c : ℝ => c • n) n 1 := by
     simpa using (hasDerivAt_id (1 : ℝ)).smul_const n
@@ -202,7 +202,7 @@ lemma fittedLog {n : Amounts k} {gamma : Amounts k → Fin k → ℝ}
   rw [hc]
   exact logCoefficient_partial hrt hd hf hr hx hp
 
-lemma weightedExcess (M : ModelAssumptions G D rt) {n : Amounts k}
+lemma weightedExcess (M : ExcessGibbsDomain G D rt) {n : Amounts k}
     {gamma : Amounts k → Fin k → ℝ} (hfit : FitsExcess G rt gamma n) (v : Amounts k) :
     fderiv ℝ G n v = rt * ∑ i, v i * Real.log (gamma n i) := by
   rw [expandPartial, Finset.mul_sum]
@@ -211,7 +211,7 @@ lemma weightedExcess (M : ModelAssumptions G D rt) {n : Amounts k}
   rw [fittedLog M.thermal_pos hfit i]
   field_simp [M.thermal_pos.ne']
 
-theorem molarExcessGibbs (M : ModelAssumptions G D rt) {n : Amounts k} (hn : n ∈ D)
+theorem molarExcessGibbs (M : ExcessGibbsDomain G D rt) {n : Amounts k} (hn : n ∈ D)
     {gamma : Amounts k → Fin k → ℝ} (hfit : FitsExcess G rt gamma n) :
     (G n / ∑ j, n j) / rt = ∑ i, moleFraction n i * Real.log (gamma n i) := by
   rw [excessGibbs_euler M hn]
@@ -223,7 +223,7 @@ theorem molarExcessGibbs (M : ModelAssumptions G D rt) {n : Amounts k} (hn : n �
 
 theorem idealExcessGibbs_limit {α : Type*} {l : Filter α} {energies : α → Amounts k → ℝ}
     {gamma : α → Amounts k → Fin k → ℝ} {n : Amounts k} (hn : n ∈ D)
-    (hM : ∀ t, ModelAssumptions (energies t) D rt)
+    (hM : ∀ t, ExcessGibbsDomain (energies t) D rt)
     (hfit : ∀ t, FitsExcess (energies t) rt (gamma t) n)
     (hlim : ∀ i, Tendsto (fun t => gamma t n i) l (𝓝 1)) :
     Tendsto (fun t => energies t n) l (𝓝 0) := by
@@ -243,7 +243,7 @@ theorem idealExcessGibbs_limit {α : Type*} {l : Filter α} {energies : α → A
 
 /-- Differentiate Euler's sum along a composition path and cancel dG against
 the amount increments. The remaining coefficient increments obey Gibbs-Duhem. -/
-theorem gibbsDuhem (M : ModelAssumptions G D rt) {gamma : Amounts k → Fin k → ℝ}
+theorem gibbsDuhem (M : ExcessGibbsDomain G D rt) {gamma : Amounts k → Fin k → ℝ}
     (hfit : ∀ n ∈ D, FitsExcess G rt gamma n) {n : ℝ → Amounts k} {t : ℝ}
     {v dlog : Amounts k} (ht : n t ∈ D) (hn : HasDerivAt n v t)
     (hd : ∀ i, HasDerivAt (fun s => Real.log (gamma (n s) i)) (dlog i) t) :
@@ -301,8 +301,8 @@ def margulesEnergy (A u v : ℝ) : ℝ := (u + v) * (A * (u / (u + v)) * (v / (u
 
 /-- The symmetric Margules energy at unit parameter and unit thermal scale is
 extensive and differentiable throughout the open binary composition domain. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (fun n : Amounts 2 => margulesEnergy 1 (n 0) (n 1))
+theorem excessGibbsDomain_nonempty :
+    Nonempty (ExcessGibbsDomain (fun n : Amounts 2 => margulesEnergy 1 (n 0) (n 1))
       (posOrthant 2) 1) := by
   refine ⟨⟨?_, ?_, ?_, one_pos⟩⟩
   · rw [show posOrthant 2 = ⋂ i : Fin 2, {n : Amounts 2 | 0 < n i} by
@@ -334,7 +334,7 @@ theorem fitsExcess_nonideal_witness :
     · simp [activityCoefficient, hx.ne']
     · rw [Real.log_mul hg.ne' hx.ne', Real.log_one, zero_add, one_mul, add_sub_cancel_right]
       exact (Real.log_exp _).symm
-  · obtain ⟨M⟩ := modelAssumptions_nonempty
+  · obtain ⟨M⟩ := excessGibbsDomain_nonempty
     have hF : 0 < F n := by
       have h₀ := hn 0
       have h₁ := hn 1
@@ -395,7 +395,7 @@ theorem margules_infiniteDilution (A : ℝ) :
   simpa using (hc.continuousAt (x := 0)).continuousWithinAt.tendsto (s := Ioi (0 : ℝ))
 
 /-- The model supplies both the extensive energy and its normalized molar value. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions G D rt) {n : Amounts k} (hn : n ∈ D)
+theorem excessGibbsDomain_bridge (M : ExcessGibbsDomain G D rt) {n : Amounts k} (hn : n ∈ D)
     {gamma : Amounts k → Fin k → ℝ} (hfit : FitsExcess G rt gamma n) :
     G n = ∑ i, n i * partialExcess G n i ∧
     G n / (∑ i, n i) / rt = ∑ i, moleFraction n i * Real.log (gamma n i) ∧
@@ -460,9 +460,6 @@ theorem factorization (f ref : Quantity Pressure) {x : ℝ} (hx : 0 < x) :
   activity_factorization hx
 end ThermoUnits
 
-end Chemlib.Thermodynamics.ActivityCoefficients
-
-namespace Chemlib.Thermodynamics.ActivityCoefficients
 
 open Chemlib.Foundations Premises
 
@@ -476,7 +473,7 @@ structure ExcessState (k : ℕ) where
   bath : ThermalState
   /-- Composition in moles. -/
   n : Amounts k
-  model : ModelAssumptions G domain (bath.R * bath.T)
+  model : ExcessGibbsDomain G domain (bath.R * bath.T)
   mem : n ∈ domain
   nonneg : ∀ i, 0 ≤ n i
   total_pos : 0 < ∑ i, n i

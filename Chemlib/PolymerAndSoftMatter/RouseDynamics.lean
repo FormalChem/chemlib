@@ -26,9 +26,9 @@ This integral represents the intermediate window between the longest and microsc
 References: P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280;
 M. Rubinstein and R. H. Colby, Polymer Physics, chapter 8.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` extends `PositiveTemperature` and `BoltzmannConstant`.
+- **Premise structure**: `RouseDynamicsModel` extends `PositiveTemperature` and `BoltzmannConstant`.
   The bead count, friction per bead (kg/s), segment length (m) and spring constant (N/m)
   are positive. The spring constant equals `3 kB T / length²`.
 
@@ -208,11 +208,11 @@ theorem eigenvalue_pos {N p : ℕ} (hp : 0 < p) (hpN : p < N) : 0 < eigenvalue N
   simpa using h
 
 /-- Local spring constant recovered from the stiffness of Gaussian springs in series. -/
-def spring (M : GaussianChainSpring.ModelAssumptions) (T : ℝ) : ℝ :=
+def spring (M : GaussianChainSpring.GaussianChainModel) (T : ℝ) : ℝ :=
   M.segments * GaussianChainSpring.stiffness M T
 
 /-- The Gaussian spring stiffness is three thermal energies per squared segment length. -/
-theorem spring_eq (M : GaussianChainSpring.ModelAssumptions) (T : ℝ) :
+theorem spring_eq (M : GaussianChainSpring.GaussianChainModel) (T : ℝ) :
     spring M T = 3 * M.kB * T / M.length ^ 2 := by
   have hs : (M.segments : ℝ) ≠ 0 := by exact_mod_cast M.segments_pos.ne'
   rw [spring, GaussianChainSpring.stiffness_eq]
@@ -301,7 +301,7 @@ theorem relaxation_spectrum_limit {p : ℕ} (hp : 0 < p) {k : ℝ} (hk : 0 < k) 
     ac_rfl
 
 /-- The longest relaxation time grows quadratically with the bead count. -/
-theorem longest_relaxation_limit (M : GaussianChainSpring.ModelAssumptions)
+theorem longest_relaxation_limit (M : GaussianChainSpring.GaussianChainModel)
     {T : ℝ} (hT : 0 < T) (friction : ℝ) :
     Tendsto (fun N : ℕ => relaxationTime (spring M T) friction N 1 / (N : ℝ)^2)
       atTop (𝓝 (friction * M.length^2 / (3 * π^2 * M.kB * T))) := by
@@ -685,7 +685,7 @@ theorem continuum_dynamic_moduli {omega sR : ℝ} (hw : 0 < omega) (hs : 0 < sR)
 open Chemlib.Foundations.Premises
 
 /-- Free-draining chain with Gaussian springs at a fixed absolute temperature. -/
-structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
+structure RouseDynamicsModel extends PositiveTemperature, BoltzmannConstant where
   /-- Number of beads. -/
   beads : ℕ
   beads_pos : 0 < beads
@@ -701,7 +701,7 @@ structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
   gaussian_spring : springConstant = 3 * kB * T / length ^ 2
 
 /-- Two beads with unit segment length and unit thermal energy realize the model. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem rouseDynamicsModel_nonempty : Nonempty RouseDynamicsModel :=
   ⟨{ T := 1, T_pos := zero_lt_one, kB := 1, kB_pos := zero_lt_one,
      beads := 2, beads_pos := by decide
      friction := 1, friction_pos := zero_lt_one, length := 1, length_pos := zero_lt_one,
@@ -709,12 +709,12 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
      gaussian_spring := by norm_num }⟩
 
 /-- Each internal mode has a positive relaxation time. -/
-theorem relaxationTime_pos (m : ModelAssumptions) {p : ℕ} (hp : 0 < p) (hn : p < m.beads) :
+theorem relaxationTime_pos (m : RouseDynamicsModel) {p : ℕ} (hp : 0 < p) (hn : p < m.beads) :
     0 < relaxationTime m.springConstant m.friction m.beads p :=
   div_pos m.friction_pos (mul_pos m.springConstant_pos (eigenvalue_pos hp hn))
 
 /-- The center of mass diffuses with the combined friction of all beads. -/
-theorem center_of_mass_diffusion_of_model (m : ModelAssumptions) (dt : ℝ) :
+theorem center_of_mass_diffusion_of_model (m : RouseDynamicsModel) (dt : ℝ) :
     (∑ i : Fin m.beads, ∑ j : Fin m.beads,
       if i = j then 2 * (m.kB * m.T) * dt / m.friction else 0) / (m.beads : ℝ)^2 =
       2 * (m.kB * m.T / (m.beads * m.friction)) * dt :=

@@ -42,7 +42,7 @@ law, first-order decay, Arrhenius and Eyring rates, Langmuir adsorption, Nernst 
 Butler–Volmer currents, slab diffusion and the local van 't Hoff slope. Electrode currents
 are densities. Positive slab flux points from left to right.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Dimension indices enforce compatible units. Individual laws
   specify sign, domain and equilibrium conditions on their scalar inputs.
@@ -394,7 +394,7 @@ theorem vdwCritical_pos (ha : 0 < a) (hb : 0 < b) :
 theorem vdwCriticalCompressibility_eq_three_eighths (ha : 0 < a) (hb : 0 < b) :
     (vdwCriticalPressureQ a b).value * (vdwCriticalVolumeQ b).value /
       (gasConstant.value * (vdwCriticalTempQ a b).value) = 3 / 8 := by
-  have m : VanDerWaals.ModelAssumptions a.value b.value gasConstant.value :=
+  have m : VanDerWaals.VanDerWaalsParameters a.value b.value gasConstant.value :=
     ⟨ha, hb, gasConstant_pos⟩
   have hc : VanDerWaals.IsCritical a.value b.value gasConstant.value
       (vdwCriticalTempQ a b).value (vdwCriticalVolumeQ b).value :=

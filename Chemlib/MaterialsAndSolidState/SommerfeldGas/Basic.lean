@@ -29,9 +29,9 @@ fixed particle number. We pair particle and hole energies about μ and compute t
 tail moment by a geometric series and the Basel sum. Dominated convergence
 is applied separately to the integral and its temperature derivative.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` extends `BoltzmannConstant` with
+- **Premise structure**: `SommerfeldGasData` extends `BoltzmannConstant` with
   positive box volume `volume`, particle mass `mass`, reduced Planck constant
   `hbar`, and number density `density`.
 - **Physical idealizations**: Non-interacting spin-1/2 fermions with parabolic
@@ -55,7 +55,7 @@ namespace Chemlib.MaterialsAndSolidState.SommerfeldGas
 open Chemlib.Foundations.Premises
 
 /-- Positive physical parameters of the free electron gas. -/
-structure ModelAssumptions extends BoltzmannConstant where
+structure SommerfeldGasData extends BoltzmannConstant where
   /-- Volume occupied by the gas. -/
   volume : ℝ
   /-- Particle mass. -/
@@ -70,31 +70,31 @@ structure ModelAssumptions extends BoltzmannConstant where
   density_pos : 0 < density
 
 /-- The kinetic coefficient in the quadratic dispersion relation. -/
-def kinetic (M : ModelAssumptions) := M.hbar ^ 2 / (2 * M.mass)
+def kinetic (M : SommerfeldGasData) := M.hbar ^ 2 / (2 * M.mass)
 
-private theorem kinetic_pos (M : ModelAssumptions) : 0 < kinetic M :=
+private theorem kinetic_pos (M : SommerfeldGasData) : 0 < kinetic M :=
   div_pos (sq_pos_of_pos M.hbar_pos) (mul_pos (by norm_num) M.mass_pos)
 
 /-- Count both spin states in a ball of wavevectors of radius `k`. -/
 def modeCount (V k : ℝ) := 2 * V / (2 * π) ^ 3 * (4 * π / 3 * k ^ 3)
 
 /-- Coefficient of the square root of energy in the density of states. -/
-def prefactor (M : ModelAssumptions) :=
+def prefactor (M : SommerfeldGasData) :=
   M.volume / (2 * π ^ 2) * (kinetic M)⁻¹ ^ (3 / 2 : ℝ)
 
 /-- Density of states at energy `E`. -/
-def dos (M : ModelAssumptions) (E : ℝ) := prefactor M * √E
+def dos (M : SommerfeldGasData) (E : ℝ) := prefactor M * √E
 
 /-- Zero-temperature Fermi energy at the specified number density. -/
-def fermiEnergy (M : ModelAssumptions) := kinetic M * (3 * π ^ 2 * M.density) ^ (2 / 3 : ℝ)
+def fermiEnergy (M : SommerfeldGasData) := kinetic M * (3 * π ^ 2 * M.density) ^ (2 / 3 : ℝ)
 
-private theorem prefactor_pos (M : ModelAssumptions) : 0 < prefactor M :=
+private theorem prefactor_pos (M : SommerfeldGasData) : 0 < prefactor M :=
   mul_pos (div_pos M.volume_pos (by positivity)) (rpow_pos_of_pos (inv_pos.mpr (kinetic_pos M)) _)
 
-private theorem fermi_pos (M : ModelAssumptions) : 0 < fermiEnergy M :=
+private theorem fermi_pos (M : SommerfeldGasData) : 0 < fermiEnergy M :=
   mul_pos (kinetic_pos M) (rpow_pos_of_pos (mul_pos (by positivity) M.density_pos) _)
 
-private theorem modes (M : ModelAssumptions) {E : ℝ} (h : 0 ≤ E) :
+private theorem modes (M : SommerfeldGasData) {E : ℝ} (h : 0 ≤ E) :
     modeCount M.volume (√(E / kinetic M)) = 2 / 3 * prefactor M * E ^ (3 / 2 : ℝ) := by
   rw [modeCount, sqrt_eq_rpow, ← rpow_mul_natCast (div_nonneg h (kinetic_pos M).le)]
   push_cast
@@ -104,7 +104,7 @@ private theorem modes (M : ModelAssumptions) {E : ℝ} (h : 0 ≤ E) :
   field_simp
   ring
 
-theorem densityOfStates_from_modes (M : ModelAssumptions) {E : ℝ} (h : 0 < E) :
+theorem densityOfStates_from_modes (M : SommerfeldGasData) {E : ℝ} (h : 0 < E) :
     HasDerivAt (fun u => modeCount M.volume (√(u / kinetic M))) (dos M E) E := by
   apply HasDerivAt.congr_of_eventuallyEq _ (Filter.eventuallyEq_of_mem (Ioi_mem_nhds h)
     (fun y hy => modes M (le_of_lt hy)))
@@ -128,7 +128,7 @@ theorem occupation_zeroTemperature (μ E : ℝ) :
     have ht := tendsto_id.inv_tendsto_nhdsGT_zero.const_mul_atTop (sub_pos.mpr h)
     exact tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_left _ _ (tendsto_exp_atTop.comp ht))
 
-theorem particleCount_integral (M : ModelAssumptions) {E : ℝ} (_h : 0 ≤ E) :
+theorem particleCount_integral (M : SommerfeldGasData) {E : ℝ} (_h : 0 ≤ E) :
     (∫ e in 0..E, dos M e) = 2 / 3 * prefactor M * E ^ (3 / 2 : ℝ) := by
   unfold dos
   simp_rw [sqrt_eq_rpow]
@@ -136,7 +136,7 @@ theorem particleCount_integral (M : ModelAssumptions) {E : ℝ} (_h : 0 ≤ E) :
   norm_num
   ring_nf
 
-theorem fermiEnergy_from_density (M : ModelAssumptions) {E : ℝ} (h : 0 ≤ E) :
+theorem fermiEnergy_from_density (M : SommerfeldGasData) {E : ℝ} (h : 0 ≤ E) :
     (∫ e in 0..E, dos M e) = M.volume * M.density ↔ E = fermiEnergy M := by
   have hF : (fermiEnergy M) ^ (3 / 2 : ℝ) =
       (kinetic M) ^ (3 / 2 : ℝ) * (3 * π ^ 2 * M.density) := by
@@ -151,7 +151,7 @@ theorem fermiEnergy_from_density (M : ModelAssumptions) {E : ℝ} (h : 0 ≤ E) 
     mul_right_inj' (mul_pos (by norm_num) (prefactor_pos M)).ne']
   exact (rpow_left_inj h (fermi_pos M).le (by norm_num))
 
-theorem energy_integral (M : ModelAssumptions) {E : ℝ} (h : 0 ≤ E) :
+theorem energy_integral (M : SommerfeldGasData) {E : ℝ} (h : 0 ≤ E) :
     (∫ e in 0..E, e * dos M e) = 2 / 5 * prefactor M * E ^ (5 / 2 : ℝ) := by
   have he : ∀ e ∈ uIcc 0 E, e * dos M e = prefactor M * e ^ (3 / 2 : ℝ) := by
     intro e he
@@ -163,7 +163,7 @@ theorem energy_integral (M : ModelAssumptions) {E : ℝ} (h : 0 ≤ E) :
   norm_num
   ring_nf
 
-theorem meanEnergy_zero (M : ModelAssumptions) :
+theorem meanEnergy_zero (M : SommerfeldGasData) :
     (∫ e in 0..fermiEnergy M, e * dos M e) / (M.volume * M.density) =
       3 / 5 * fermiEnergy M := by
   rw [← (fermiEnergy_from_density M (fermi_pos M).le).mpr rfl,
@@ -173,11 +173,11 @@ theorem meanEnergy_zero (M : ModelAssumptions) :
   field_simp [(prefactor_pos M).ne', (rpow_pos_of_pos (fermi_pos M) (3 / 2 : ℝ)).ne']
 
 /-- Vary the volume while holding particle number fixed. -/
-def groundEnergyAtVolume (M : ModelAssumptions) (V : ℝ) :=
+def groundEnergyAtVolume (M : SommerfeldGasData) (V : ℝ) :=
   3 / 5 * (M.volume * M.density) * kinetic M *
     (3 * π ^ 2 * (M.volume * M.density) / V) ^ (2 / 3 : ℝ)
 
-theorem degeneracyPressure (M : ModelAssumptions) :
+theorem degeneracyPressure (M : SommerfeldGasData) :
     -deriv (groundEnergyAtVolume M) M.volume =
       2 / 3 * (∫ e in 0..fermiEnergy M, e * dos M e) / M.volume := by
   have hN := (div_eq_iff (mul_pos M.volume_pos M.density_pos).ne').mp (meanEnergy_zero M)
@@ -251,9 +251,9 @@ theorem fermiDirac_tailMoment :
       norm_num [bose_integral]
       ring
 
-theorem model_exists : ∃ M : ModelAssumptions, fermiEnergy M = 1 ∧
+theorem model_exists : ∃ M : SommerfeldGasData, fermiEnergy M = 1 ∧
     (∫ e in 0..1, dos M e) = 1 := by
-  let M : ModelAssumptions :=
+  let M : SommerfeldGasData :=
     { volume := 3 * π ^ 2, mass := 1 / 2, hbar := 1, kB := 1, density := 1 / (3 * π ^ 2)
       volume_pos := by positivity
       mass_pos := by norm_num
@@ -289,14 +289,12 @@ def freeElectronEnergy (a : Quantity (Energy + Area)) (k : Quantity (-base .leng
 
 end
 
-end Chemlib.MaterialsAndSolidState.SommerfeldGas
 
-namespace Chemlib.MaterialsAndSolidState.SommerfeldGas
 
 open Chemlib.Thermodynamics.EquationOfStateClass
 
 /-- Cold pressure from the derivative of the fixed-particle ground energy. -/
-noncomputable instance coldGas : EquationOfState ModelAssumptions where
+noncomputable instance coldGas : EquationOfState SommerfeldGasData where
   minVolume _ := 0
   minVolume_nonneg _ := le_rfl
   gasConstant m := m.volume * m.density * m.kB
@@ -304,7 +302,7 @@ noncomputable instance coldGas : EquationOfState ModelAssumptions where
   pressure m _ v := -deriv (groundEnergyAtVolume m) v
 
 /-- The cold pressure is two fifths of the Fermi energy times number density. -/
-theorem cold_pressure (m : ModelAssumptions) :
+theorem cold_pressure (m : SommerfeldGasData) :
     EquationOfState.pressure m 0 m.volume = 2 / 5 * m.density * fermiEnergy m := by
   change -deriv (groundEnergyAtVolume m) m.volume = _
   rw [degeneracyPressure, (div_eq_iff (mul_pos m.volume_pos m.density_pos).ne').mp

@@ -63,7 +63,7 @@ theorem reducedPotential_eq_activity {γ : Amounts k → Fin k → ℝ} {x : Amo
   rw [NonidealSolution.chemicalPotential_eq_ideal_add_excess μ₀ hfit]
   rfl
 
-variable (hk : 0 < k) (M : ActivityCoefficients.ModelAssumptions G (posOrthant k) (R * T))
+variable (hk : 0 < k) (M : ActivityCoefficients.ExcessGibbsDomain G (posOrthant k) (R * T))
 
 include hk in
 private theorem idealEnergy_spec (R T : ℝ) (μ₀ : Amounts k) :
@@ -206,11 +206,7 @@ theorem electricalStorage_hasDerivAt (θ : ThermalState) (f : FaradayConstant) (
 
 end
 
-end Chemlib.Thermodynamics.NonidealOpenThermodynamics
-
 noncomputable section
-
-namespace Chemlib.Thermodynamics.NonidealOpenThermodynamics
 
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 open ChemicalMixture DeDonderAffinity
@@ -251,7 +247,12 @@ theorem exchange_downhill {M S : Type*} [Fintype S] [ChemicalMixture M S] (m : M
   rw [reducedExchangeEnergy, toUnits_cast, toUnits_div, dimensionless_ratio_unit_invariant]
   rfl
 
+end
+
 end Chemlib.Thermodynamics.NonidealOpenThermodynamics
+
+noncomputable section
+
 
 end
 

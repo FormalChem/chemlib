@@ -30,7 +30,7 @@ so the quadratic number-loss coefficient is K/2.
 Index n represents a cluster of n+1 monomers. All sums run over positive
 physical sizes, including the full gain convolution without a size cutoff.
 
-## Physical scope
+## Physical Scope
 
 - **Parameters**: Positive quantities are the Boltzmann constant `kB` (J·K⁻¹), temperature `T`
   (K), viscosity `eta` (Pa·s), sphere radius `r` (m), trap stiffness `trap` (N·m⁻¹), and initial
@@ -443,7 +443,7 @@ theorem pressure_kernel {r γ dp : ℝ} (D : ℝ) (hr : 0 < r)
 
 /-- Ideal osmotic pressure halves when the concentration entering the
 linear van 't Hoff law follows a constant-kernel number profile. -/
-theorem pressure_half (m : OsmoticVirial.ModelAssumptions)
+theorem pressure_half (m : OsmoticVirial.OsmoticVirialModel)
     {K c : ℝ} (hK : 0 < K) (hc : 0 < c) :
     OsmoticVirial.idealPressure m (numberProfile K c (halfTime K c)) =
       OsmoticVirial.idealPressure m c / 2 := by
@@ -453,7 +453,7 @@ theorem pressure_half (m : OsmoticVirial.ModelAssumptions)
   ring
 
 /-- An ideal coil used as capture radius gives square-root growth of the kernel. -/
-theorem ideal_coil_capture (m : FloryExponent.ModelAssumptions) {n : ℝ} (hn : 0 < n) (D : ℝ) :
+theorem ideal_coil_capture (m : FloryExponent.FloryExponentModel) {n : ℝ} (hn : 0 < n) (D : ℝ) :
     absorbingKernel D (FloryExponent.idealRadius m n) =
       absorbingKernel D m.b * Real.sqrt n := by
   rw [FloryExponent.idealRadius, absorbingKernel_eq (mul_pos m.b_pos (Real.sqrt_pos.mpr hn)),

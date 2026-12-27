@@ -13,6 +13,7 @@ public import Chemlib.Structure.MatchingPolynomial
 @[expose] public section
 
 namespace Chemlib.Structure.MatchingPolynomial
+section
 
 noncomputable section
 
@@ -48,7 +49,7 @@ def resonanceEnergy {Z : Type*} [Fintype Z] [DecidableEq Z]
   rw [resonanceEnergy_value, Quantity.smul_value]
 
 theorem resonanceEnergy_forest {Z : Type*} [Fintype Z] [DecidableEq Z]
-    (g : SimpleGraph Z) [DecidableRel g.Adj] (h : ModelAssumptions g) (β : Quantity Energy) :
+    (g : SimpleGraph Z) [DecidableRel g.Adj] (h : g.IsAcyclic) (β : Quantity Energy) :
     resonanceEnergy g β = 0 := by
   apply Quantity.value_injective
   rw [resonanceEnergy_value, matchingPoly_eq_charPoly_of_isAcyclic g h, charPoly,
@@ -58,9 +59,9 @@ theorem resonanceEnergy_forest {Z : Type*} [Fintype Z] [DecidableEq Z]
 
 end
 
-end Chemlib.Structure.MatchingPolynomial
+end
 
-namespace Chemlib.Structure.MatchingPolynomial
+section
 
 open MolecularStructure
 
@@ -71,24 +72,25 @@ variable [Fintype V] [DecidableEq V] [DecidableRel (graph sys m).Adj]
 open Chemlib.Foundations.Units
 
 /-- Forests have zero resonance energy in any coherent system of units. -/
-theorem forest_resonance_value (h : ModelAssumptions (graph sys m)) (β : Quantity Energy) :
+theorem forest_resonance_value (h : (graph sys m).IsAcyclic) (β : Quantity Energy) :
     (resonanceEnergy (graph sys m) β).value = 0 := by
   rw [resonanceEnergy_forest _ h]
   rfl
 
-end Chemlib.Structure.MatchingPolynomial
+end
 
-namespace Chemlib.Structure.MatchingPolynomial
+section
 
 open Chemlib.Foundations.Units SachsTheorem
 
 /-- A symmetric Hückel spectrum reduces the orbital term to its positive half. -/
 theorem resonance_half_filling {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (a : CoulsonFormula.ModelAssumptions G)
+    (G : SimpleGraph V) [DecidableRel G.Adj] (a : CoulsonFormula.CoulsonModel G)
     (β : Quantity Energy) :
     (resonanceEnergy G β).value =
       (2 * ∑ j ∈ Finset.univ.filter (fun i => 0 < eigenvalue G i), eigenvalue G j
         - ((matchingPoly G).roots.map abs).sum) * β.value := by
   rw [resonanceEnergy_value, CoulsonFormula.half_filling_of_symmetric G a.symmetricSpectrum]
 
+end
 end Chemlib.Structure.MatchingPolynomial

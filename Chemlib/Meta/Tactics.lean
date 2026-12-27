@@ -11,7 +11,7 @@ public import Chemlib.Foundations.Units
 /-!
 # Dimension equalities and quantity simplification
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Dimensions are rational exponent maps and quantities have real values.
 - **Physical idealizations**: Dimension equality ignores the choice of unit scale.

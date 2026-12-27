@@ -558,9 +558,7 @@ theorem rotorHeatCapacity_pos (s : ThermalState) (θ : PositiveTemperature) :
   mul_pos s.R_pos (rotHeatCapacityOverR_pos θ.T_pos s.T_pos)
 
 end
-end Chemlib.StatisticalMechanics.RigidRotor
 
-namespace Chemlib.StatisticalMechanics.RigidRotor
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -582,11 +580,9 @@ open Chemlib.Foundations.Premises
   unfold molecularThermalEnergyQuantity
   chemlib_units
 
-end Chemlib.StatisticalMechanics.RigidRotor
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.RigidRotor
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises

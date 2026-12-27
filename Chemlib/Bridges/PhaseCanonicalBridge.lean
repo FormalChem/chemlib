@@ -17,7 +17,7 @@ A molecular spectrum uses β = 1/(k_B T). Matching a phase instead requires a mo
 spectrum with β = 1/(R T). The energy zero must agree in both descriptions.
 Mechanical data and composition come from the phase.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure** `Corresponds` matches temperature, energy, entropy and heat capacity.
 - **Physical idealizations** The ensemble represents the phase at one fixed volume.

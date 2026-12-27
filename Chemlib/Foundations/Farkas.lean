@@ -18,9 +18,9 @@ Eliminating one nonnegative coefficient at a time gives a finite half-space
 description over any linearly ordered field. Applying the same result over
 the rationals yields exact certificates on a prescribed support.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: No `ModelAssumptions` structure; the alternatives quantify over a matrix
+- **Premise structure**: No bundled physical-scope structure; alternatives quantify over a matrix
   `A`, or over generating columns `v`, with finite index types over a linearly ordered field `K`,
   and the rational and integer forms specialize `K` or the data accordingly.
 - **Physical idealizations**: Feasibility of a nonnegative mixture is decided by finitely many

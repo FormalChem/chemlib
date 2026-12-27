@@ -29,7 +29,7 @@ equality conditions for entropy production follow from these assumptions.
 Coarse reaction coordinates may instead be constrained to move together, as in
 the ATP-driven example. There the second law constrains their combined power.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Both rates, the gas constant and temperature are positive.
 - **Physical idealizations**: Local detailed balance sets affinity to RT times the log rate
@@ -288,7 +288,7 @@ open FirstLawCycle
 /-- The endpoint first law supplies the balance needed to infer entropy production
 from measured process heat, expansion work and an integrated reaction extent. -/
 theorem extent_entropy_balance {P ι : Type*} [Fintype ι] (D : ProcessData P)
-    (M : FirstLawCycle.ModelAssumptions D) (ref : P) {a b : P} (p : D.Path a b)
+    (M : FirstLawCycle.CyclicProcessLaw D) (ref : P) {a b : P} (p : D.Path a b)
     (ν μ : ι → ℝ) (T : PositiveTemperature) {pressure ΔV ΔS ξ : ℝ}
     (hw : D.workBy p = pressure * ΔV)
     (hg : T.T * ΔS = internalEnergy D M ref b - internalEnergy D M ref a +

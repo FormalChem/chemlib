@@ -20,7 +20,7 @@ namespace Examples.NonIdealPolymerWorkflow
 open Chemlib.PolymerAndSoftMatter OsmoticVirial FloryHuggins
 open Chemlib.Thermodynamics.EquationOfStateClass
 
-variable (m : OsmoticVirial.ModelAssumptions)
+variable (m : OsmoticVirial.OsmoticVirialModel)
 
 -- The ideal reference uses the volume per mole of chains, Mn/c.
 example {c : ℝ} (_hc : 0 < c) :
@@ -39,7 +39,7 @@ example {c : ℝ} (hχ : m.χ < 1 / 2)
 
 -- A positive calibration factor converts the virial coefficient to segment excluded volume.
 example (kT b a : ℝ) (ht : 0 < kT) (hb : 0 < b) (ha : 0 < a) (hχ : m.χ < 1 / 2) :
-    let coil : FloryExponent.ModelAssumptions :=
+    let coil : FloryExponent.FloryExponentModel :=
       ⟨kT, b, a * secondVirial m, ht, hb, mul_pos ha ((secondVirial_pos_iff m).mpr hχ)⟩
     FloryExponent.swellingRatio coil (chainSites m) =
       FloryExponent.fixmanParameter coil (chainSites m) ^ (1 / 5 : ℝ) :=

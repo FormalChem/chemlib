@@ -31,9 +31,10 @@ Reference: H. E. Stanley, Introduction to Phase Transitions and Critical Phenome
 
 Any carrier matching the pressure and gas constant at criticality inherits the critical Z.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions (a b R : ℝ) : Prop` (no parent; 3 local fields: strict
+- **Premise structure**: `VanDerWaalsParameters (a b R : ℝ) : Prop` (no parent; 3 local fields,
+  strict
   positivity of the attraction parameter `attraction_pos : 0 < a` [`Pa·m⁶·mol⁻²`], excluded molar
   volume `excludedVolume_pos : 0 < b` [`m³·mol⁻¹`], and molar gas constant `gasConstant_pos : 0 <
   R` [`J·mol⁻¹·K⁻¹`], with `T` in `K`, molar volume `V` in `m³·mol⁻¹`, and `pressure` in `Pa`).
@@ -51,7 +52,7 @@ Any carrier matching the pressure and gas constant at criticality inherits the c
   isotherms (`reducedTemperature > 1`, i.e., `T > 8 * a / (27 * R * b)`) are strictly decreasing
   on `(b, ∞)` (`supercritical_deriv_neg`, `supercritical_strictAntiOn`), the unique critical point
   sits at `T_c = 8 * a / (27 * R * b)`, `V_c = 3 * b`, `p_c = a / (27 * b^2)` (`isCritical_iff`,
-  `existsUnique_criticalPoint`, `critical_constants_iff`, `modelAssumptions_bridge`), and
+  `existsUnique_criticalPoint`, `critical_constants_iff`, `vanDerWaalsParameters_bridge`), and
   subcritical isotherms (`0 < T < T_c`) exhibit an unstable spinodal interval containing `3 * b`
   (`subcritical_deriv_pos`, `subcritical_spinodal_interval`).
 - **Failure modes**: Taking `V ≤ b` leaves the physical `b < V` branch so `pressure_hasDerivAt`,
@@ -63,7 +64,7 @@ Any carrier matching the pressure and gas constant at criticality inherits the c
   the physical branch without triggering Lean division by zero); violating `attraction_pos`,
   `excludedVolume_pos`, or `gasConstant_pos` breaks `isCritical_iff`,
   `existsUnique_criticalPoint`, `critical_pressure`, `critical_compressibility`,
-  `corresponding_states_equation`, and `modelAssumptions_bridge` (zero parameters collapse
+  `corresponding_states_equation`, and `vanDerWaalsParameters_bridge` (zero parameters collapse
   critical scales to `0` by totalization); and entering the subcritical regime `T < 8 * a / (27 *
   R * b)` breaks `supercritical_strictAntiOn` via `subcritical_deriv_pos` and
   `subcritical_spinodal_interval`.
@@ -80,7 +81,7 @@ open scoped Topology
 noncomputable section
 
 /-- The attraction coefficient, excluded molar volume and gas constant are positive. -/
-structure ModelAssumptions (a b R : ℝ) : Prop where
+structure VanDerWaalsParameters (a b R : ℝ) : Prop where
   /-- The attraction coefficient is positive. -/
   attraction_pos : 0 < a
   /-- The excluded molar volume is positive. -/
@@ -89,7 +90,7 @@ structure ModelAssumptions (a b R : ℝ) : Prop where
   gasConstant_pos : 0 < R
 
 /-- Unit parameter values satisfy all three positivity assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1) :=
+theorem vanDerWaalsParameters_nonempty : Nonempty (VanDerWaalsParameters 1 1 1) :=
   ⟨⟨one_pos, one_pos, one_pos⟩⟩
 
 /-- Van der Waals pressure at temperature `T` and molar volume `V`. -/
@@ -188,7 +189,7 @@ theorem pressure_deriv_hasDerivAt (hb : 0 < b) (hV : b < V) :
   · filter_upwards [lt_mem_nhds hV] with v hvb using (pressure_hasDerivAt hb hvb).deriv
 
 /-- Criticality is equivalent to the explicit critical temperature and volume formulas. -/
-theorem isCritical_iff (M : ModelAssumptions a b R) :
+theorem isCritical_iff (M : VanDerWaalsParameters a b R) :
     IsCritical a b R T V ↔ T = 8 * a / (27 * R * b) ∧ V = 3 * b := by
   obtain ⟨ha, hb, hR⟩ := M
   constructor
@@ -220,7 +221,7 @@ theorem isCritical_iff (M : ModelAssumptions a b R) :
       ring
 
 /-- Positive parameters determine a unique critical temperature and volume. -/
-theorem existsUnique_criticalPoint (M : ModelAssumptions a b R) :
+theorem existsUnique_criticalPoint (M : VanDerWaalsParameters a b R) :
     ∃! q : ℝ × ℝ, IsCritical a b R q.1 q.2 := by
   refine ⟨(8 * a / (27 * R * b), 3 * b), (isCritical_iff M).2 ⟨rfl, rfl⟩, ?_⟩
   intro q hq
@@ -228,7 +229,7 @@ theorem existsUnique_criticalPoint (M : ModelAssumptions a b R) :
   exact Prod.ext hT hV
 
 /-- The pressure at the critical point is `a / (27 * b ^ 2)`. -/
-theorem critical_pressure (M : ModelAssumptions a b R) (hc : IsCritical a b R T V) :
+theorem critical_pressure (M : VanDerWaalsParameters a b R) (hc : IsCritical a b R T V) :
     pressure a b R T V = a / (27 * b ^ 2) := by
   obtain ⟨rfl, rfl⟩ := (isCritical_iff M).1 hc
   unfold pressure
@@ -237,7 +238,7 @@ theorem critical_pressure (M : ModelAssumptions a b R) (hc : IsCritical a b R T 
   ring
 
 /-- The three critical constants characterize the critical state and its pressure. -/
-theorem critical_constants_iff (M : ModelAssumptions a b R) (p : ℝ) :
+theorem critical_constants_iff (M : VanDerWaalsParameters a b R) (p : ℝ) :
     IsCritical a b R T V ∧ p = pressure a b R T V ↔
       T = 8 * a / (27 * R * b) ∧ V = 3 * b ∧ p = a / (27 * b ^ 2) := by
   constructor
@@ -248,14 +249,14 @@ theorem critical_constants_iff (M : ModelAssumptions a b R) (p : ℝ) :
     exact ⟨hc, hp.trans (critical_pressure M hc).symm⟩
 
 /-- The critical compressibility factor is three eighths. -/
-theorem critical_compressibility (M : ModelAssumptions a b R) (hc : IsCritical a b R T V) :
+theorem critical_compressibility (M : VanDerWaalsParameters a b R) (hc : IsCritical a b R T V) :
     pressure a b R T V * V / (R * T) = 3 / 8 := by
   rw [critical_pressure M hc]
   obtain ⟨rfl, rfl⟩ := (isCritical_iff M).1 hc
   field_simp [M.attraction_pos.ne', M.excludedVolume_pos.ne', M.gasConstant_pos.ne']
 
 /-- Above the critical temperature the isothermal pressure slope is negative. -/
-theorem supercritical_deriv_neg (M : ModelAssumptions a b R)
+theorem supercritical_deriv_neg (M : VanDerWaalsParameters a b R)
     (hT : 8 * a / (27 * R * b) < T) (hV : b < V) :
     deriv (pressure a b R T) V < 0 := by
   obtain ⟨ha, hb, hR⟩ := M
@@ -271,7 +272,8 @@ theorem supercritical_deriv_neg (M : ModelAssumptions a b R)
     mul_nonneg (by positivity : 0 ≤ 2 * a) factor]
 
 /-- Supercritical pressure decreases strictly with volume above `b`. -/
-theorem supercritical_strictAntiOn (M : ModelAssumptions a b R) (hT : 8 * a / (27 * R * b) < T) :
+theorem supercritical_strictAntiOn (M : VanDerWaalsParameters a b R)
+    (hT : 8 * a / (27 * R * b) < T) :
     StrictAntiOn (pressure a b R T) (Ioi b) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioi b)
   · intro v hv
@@ -280,7 +282,7 @@ theorem supercritical_strictAntiOn (M : ModelAssumptions a b R) (hT : 8 * a / (2
     exact supercritical_deriv_neg M hT (interior_subset hv)
 
 /-- Below the critical temperature the pressure slope at volume `3 * b` is positive. -/
-theorem subcritical_deriv_pos (M : ModelAssumptions a b R) (_hTpos : 0 < T)
+theorem subcritical_deriv_pos (M : VanDerWaalsParameters a b R) (_hTpos : 0 < T)
     (hT : T < 8 * a / (27 * R * b)) :
     0 < deriv (pressure a b R T) (3 * b) := by
   obtain ⟨_, hb, hR⟩ := M
@@ -291,7 +293,7 @@ theorem subcritical_deriv_pos (M : ModelAssumptions a b R) (_hTpos : 0 < T)
   linarith only [mul_lt_mul_of_pos_right ht (pow_pos hb 2)]
 
 /-- A positive subcritical temperature gives an interval of positive pressure slope. -/
-theorem subcritical_spinodal_interval (M : ModelAssumptions a b R) (hT : 0 < T)
+theorem subcritical_spinodal_interval (M : VanDerWaalsParameters a b R) (hT : 0 < T)
     (ht : T < 8 * a / (27 * R * b)) :
     ∃ l u : ℝ, 3 * b ∈ Ioo l u ∧ Ioo l u ⊆ {v | b < v ∧ 0 < deriv (pressure a b R T) v} := by
   have hV : b < 3 * b := by linarith [M.excludedVolume_pos]
@@ -314,7 +316,7 @@ theorem reducedVolume_gt_third (hb : 0 < b) (hV : b < V) : 1 / 3 < reducedVolume
   linarith
 
 /-- The van der Waals equation in reduced coordinates. -/
-theorem corresponding_states_equation (M : ModelAssumptions a b R) (_hT : 0 < T)
+theorem corresponding_states_equation (M : VanDerWaalsParameters a b R) (_hT : 0 < T)
     (hV : b < V) :
     (reducedPressure a b R T V + 3 / reducedVolume b V ^ 2) * (3 * reducedVolume b V - 1) =
       8 * reducedTemperature a b R T := by
@@ -324,7 +326,7 @@ theorem corresponding_states_equation (M : ModelAssumptions a b R) (_hT : 0 < T)
   ring
 
 /-- Reduced pressure as a function of reduced temperature and volume. -/
-theorem reducedPressure_eq (M : ModelAssumptions a b R) (hT : 0 < T)
+theorem reducedPressure_eq (M : VanDerWaalsParameters a b R) (hT : 0 < T)
     (hV : b < V) :
     reducedPressure a b R T V =
       8 * reducedTemperature a b R T / (3 * reducedVolume b V - 1) - 3 / reducedVolume b V ^ 2 := by
@@ -333,8 +335,8 @@ theorem reducedPressure_eq (M : ModelAssumptions a b R) (hT : 0 < T)
   exact eq_sub_iff_add_eq.mpr ((eq_div_iff hd).2 (corresponding_states_equation M hT hV))
 
 /-- Equal reduced temperatures and volumes imply equal reduced pressures. -/
-theorem corresponding_states {a' b' R' T' V' : ℝ} (M : ModelAssumptions a b R)
-    (M' : ModelAssumptions a' b' R') (hT : 0 < T) (hT' : 0 < T')
+theorem corresponding_states {a' b' R' T' V' : ℝ} (M : VanDerWaalsParameters a b R)
+    (M' : VanDerWaalsParameters a' b' R') (hT : 0 < T) (hT' : 0 < T')
     (hV : b < V) (hV' : b' < V')
     (ht : reducedTemperature a b R T = reducedTemperature a' b' R' T')
     (hv : reducedVolume b V = reducedVolume b' V') :
@@ -342,7 +344,7 @@ theorem corresponding_states {a' b' R' T' V' : ℝ} (M : ModelAssumptions a b R)
   rw [reducedPressure_eq M hT hV, reducedPressure_eq M' hT' hV', ht, hv]
 
 /-- The unique critical point has positive pressure and `R * T` and factor `3 / 8`. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions a b R) :
+theorem vanDerWaalsParameters_bridge (M : VanDerWaalsParameters a b R) :
     ∃! q : ℝ × ℝ, IsCritical a b R q.1 q.2 ∧
       0 < pressure a b R q.1 q.2 ∧ 0 < R * q.1 ∧
       pressure a b R q.1 q.2 * q.2 / (R * q.1) = 3 / 8 := by
@@ -356,7 +358,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions a b R) :
 open EquationOfStateClass in
 /-- A matching equation of state has the van der Waals critical compressibility factor. -/
 theorem critical_compressibility_of_eos {α : Type*} [EquationOfState α] (m : α)
-    (M : ModelAssumptions a b R) (hc : IsCritical a b R T V)
+    (M : VanDerWaalsParameters a b R) (hc : IsCritical a b R T V)
     (hp : EquationOfState.pressure m T V = pressure a b R T V)
     (hr : EquationOfState.gasConstant m = R) :
     compressibilityFactor m T V = 3 / 8 := by
@@ -420,7 +422,7 @@ noncomputable instance : EquationOfState VanDerWaalsFluid where
 
 /-- The carrier recovers the scalar hypotheses for the critical-point analysis. -/
 theorem VanDerWaalsFluid.assumptions (g : GasConstant) {a b : ℝ}
-    (ha : 0 < a) (hb : 0 < b) : ModelAssumptions a b g.R :=
+    (ha : 0 < a) (hb : 0 < b) : VanDerWaalsParameters a b g.R :=
   ⟨ha, hb, g.R_pos⟩
 
 /-- The two contributions to the isothermal slope have opposite signs. -/

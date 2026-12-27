@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Radial Hardy inequality and Coulomb perturbations
 
-## Physical scope
+## Physical Scope
 
 The real reduced radial amplitude is measured with `dr` on the open half-line.
 Integration by parts gives Hardy's inequality and, for twice continuously
@@ -32,6 +32,7 @@ calculation alone does not identify that domain or all angular momentum sectors.
 noncomputable section
 
 namespace Chemlib.QuantumChemistry.Operators
+section
 
 open MeasureTheory Filter Set
 open scoped Topology InnerProductSpace
@@ -308,9 +309,9 @@ theorem coulomb_lower_bound_units (hA : A.IsSelfAdjointOp) (hc : A.LowerBound c)
 
 end DenselyDefinedSymmetricOp
 
-end Chemlib.QuantumChemistry.Operators
+end
 
-namespace Chemlib.QuantumChemistry.Operators
+section
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -336,4 +337,5 @@ theorem coulombEnergy_pos (z : Quantity (Energy + base .length)) (r : Quantity (
   change 0 < z.value / r.value
   chemlib_pos
 
+end
 end Chemlib.QuantumChemistry.Operators

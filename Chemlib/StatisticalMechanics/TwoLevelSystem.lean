@@ -17,7 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 The canonical and isolated descriptions use the same two spin energies.
 
-## ModelAssumptions
+## Physical Scope
 
 Each distinguishable spin has energies zero and Δ. The isolated system uses exact shell
 counts and the energy derivative of the continuous Shannon entropy profile.

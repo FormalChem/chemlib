@@ -33,9 +33,9 @@ variational comparison assumes an admissible frozen cation and an energy no high
 any admissible trial energy. It bounds the cation energy difference against the same fixed
 neutral reference. It gives no bound on an exact many-body ionization energy.
 
-## ModelAssumptions
+## Physical Scope
 
-- **Premise structure**: `ModelAssumptions` (12 local fields — `h`, `J`, `K`, `J_symm`, `K_symm`,
+- **Premise structure**: `KoopmansSystem` (12 local fields — `h`, `J`, `K`, `J_symm`, `K_symm`,
   `JK_self`, `S`, `homo`, `homo_mem`, `homo_max`, `virtual`, `virtual_not_mem`; no parent).
 - **Physical idealizations**: Removing an electron leaves the other orbitals frozen and pair terms
   symmetric with self-interaction cancellation.
@@ -49,6 +49,7 @@ neutral reference. It gives no bound on an exact many-body ionization energy.
 -/
 @[expose] public section
 namespace Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+section
 
 noncomputable section
 
@@ -321,7 +322,7 @@ theorem determinantEnergy_pair (h : Fin m → ℝ) (J K : Fin m → Fin m → �
 /-- Frozen-orbital data with symmetric Coulomb and exchange matrices agreeing on the
 diagonal. Their difference cancels self-interaction. The occupied set has a highest-energy
 label `homo`. The chosen unoccupied label `virtual` has no energy ordering constraint. -/
-structure ModelAssumptions (m : ℕ) where
+structure KoopmansSystem (m : ℕ) where
   /-- One-electron core integrals of the orbital labels. -/
   h : Fin m → ℝ
   /-- Coulomb integrals. -/
@@ -353,7 +354,7 @@ structure ModelAssumptions (m : ℕ) where
 occupied orbital and the attachment energy of the chosen unoccupied orbital are the negated
 orbital energies, the total energy is the orbital-energy sum minus the repulsion, and the highest
 occupied orbital carries the smallest ionization energy. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions m) :
+theorem koopmansSystem_bridge (M : KoopmansSystem m) :
     ionizationEnergy M.h M.J M.K M.S M.homo
         = -orbitalEnergy M.h M.J M.K M.S M.homo ∧
       attachmentEnergy M.h M.J M.K M.S M.virtual
@@ -375,13 +376,13 @@ theorem modelAssumptions_bridge (M : ModelAssumptions m) :
 
 /-- Two occupied labels with unequal removal costs and one virtual label. Nonzero
 Coulomb and exchange entries cancel on the diagonal and give one unit per pair. -/
-theorem interacting_modelAssumptions_witness :
-    ∃ M : ModelAssumptions 3, M.S = {0, 1} ∧ M.homo = 1 ∧ M.virtual = 2 ∧
+theorem interacting_koopmans_witness :
+    ∃ M : KoopmansSystem 3, M.S = {0, 1} ∧ M.homo = 1 ∧ M.virtual = 2 ∧
       repulsionEnergy M.J M.K M.S = 1 ∧
       ionizationEnergy M.h M.J M.K M.S 0 = 4 ∧
       ionizationEnergy M.h M.J M.K M.S M.homo = 3 ∧
       attachmentEnergy M.h M.J M.K M.S M.virtual = -1 := by
-  let M : ModelAssumptions 3 := {
+  let M : KoopmansSystem 3 := {
     h := ![-5, -4, -1]
     J := fun _ _ => 2
     K := fun i j => if i = j then 2 else 1
@@ -397,7 +398,7 @@ theorem interacting_modelAssumptions_witness :
       rcases hk with rfl | rfl <;> norm_num [orbitalEnergy]
     virtual := 2
     virtual_not_mem := by decide }
-  obtain ⟨hi, ha, _, _⟩ := modelAssumptions_bridge M
+  obtain ⟨hi, ha, _, _⟩ := koopmansSystem_bridge M
   refine ⟨M, rfl, rfl, rfl, ?_, ?_, ?_, ?_⟩
   · norm_num [M, repulsionEnergy]
   · rw [ionizationEnergy_eq_neg_orbitalEnergy _ _ _ M.J_symm M.K_symm
@@ -420,7 +421,7 @@ open Chemlib.Foundations.Premises
 
 end
 
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) := by
+theorem koopmansSystem_nonempty : Nonempty (KoopmansSystem 2) := by
   refine ⟨{
     h := fun _ => 0
     J := fun _ _ => 0
@@ -481,9 +482,9 @@ def energyLowerBoundDifference {Q H : Type*} [NormedAddCommGroup H] [InnerProduc
 
 end
 
-end Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization
+section
 
 open Chemlib.QuantumChemistry.Operators
 open QuantumHamiltonianSystem
@@ -503,4 +504,5 @@ theorem attained_removal_frequency
     (rayleigh_of_eigen q x (norm_ne_zero_iff.mp (hx.trans_ne one_ne_zero)) ex)
     (rayleigh_of_eigen ion y (norm_ne_zero_iff.mp (hy.trans_ne one_ne_zero)) ey)
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.KoopmansIonization

@@ -22,7 +22,7 @@ eigenvalues ±1/2 along each coordinate axis. The Bloch map sends normalised spi
 the unit sphere, with orthogonality corresponding to antipodal points. Relativistic spinors
 and decoherence dynamics are outside the scope of this finite-dimensional model.
 
-## Physical scope
+## Physical Scope
 
 A normalized two-component spinor describes a pure spin-1/2 state in units of `ħ = 1`.
 Its Bloch vector lies on the unit sphere.
@@ -31,6 +31,7 @@ Its Bloch vector lies on the unit sphere.
 @[expose] public section
 
 namespace Chemlib.QuantumChemistry.SpinHalf
+section
 
 noncomputable section
 open scoped Matrix
@@ -253,13 +254,13 @@ theorem bloch_orthogonal_iff_antipodal {psi phi : Fin 2 → ℂ} (hpsi : IsPureS
 
 end
 
-end Chemlib.QuantumChemistry.SpinHalf
+end
 
 noncomputable section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.Premises
 
-namespace Chemlib.QuantumChemistry.SpinHalf
+section
 
 /-- Reduced Planck constant in the supplied system of physical constants. -/
 def hbar (p : PlanckConstant) : Quantity Action :=
@@ -301,6 +302,7 @@ theorem eigenstates_antipodal {Q : Type*}
     (hne : a ≠ b) : blochVector y.val = -blochVector x.val :=
   (bloch_orthogonal_iff_antipodal hx hy).mp (orthogonal q y x hb ha hne.symm)
 
+end
 end Chemlib.QuantumChemistry.SpinHalf
 
 noncomputable section

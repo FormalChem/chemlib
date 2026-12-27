@@ -36,7 +36,7 @@ Fréchet differential and the Gibbs–Duhem relation for positive differentiable
 activities. In one extent, `nonideal_equilibrium_exists_unique` allows any
 differentiable convex excess Gibbs energy on the full positive-inventory interval.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Each statement carries its
   parameters explicitly — the activity vector `a` with `∀ i, 0 < a i`, the stoichiometric

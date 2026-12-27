@@ -13,7 +13,7 @@ public import Chemlib.Foundations.Premises
 /-!
 # Dimensional spectroscopy
 
-## Physical scope
+## Physical Scope
 
 The speed v and wavelength refer to the same medium. Frequency and wavenumber count cycles. The
 rotor is rigid and the oscillator harmonic. The thermal to photon energy ratio compares scales
@@ -23,6 +23,7 @@ only and does not predict a Doppler linewidth. All inputs are positive.
 @[expose] public section
 
 namespace Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -187,9 +188,9 @@ end
 
 end
 
-end Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+end
 
-namespace Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
+section
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.StatisticalMechanics.CanonicalSystem
@@ -230,4 +231,5 @@ def CavityMode.oscillator (m : CavityMode) : HarmonicCanonical :=
 
 end
 
+end
 end Chemlib.SpectroscopyAndPhotochemistry.DimensionalSpectroscopy

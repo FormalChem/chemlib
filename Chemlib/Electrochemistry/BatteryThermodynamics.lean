@@ -243,7 +243,7 @@ theorem downhill_voltage_pos {M S : Type*} [Fintype S] [ChemicalMixture M S]
 open TafelIdentifiability DimensionalElectrochemistry Chemlib.Foundations.Units
 
 /-- At the cell temperature, the two nominal slopes coincide and exceed RT ln(10)/F. -/
-theorem dual_thermal_reading (m : TafelIdentifiability.ModelAssumptions)
+theorem dual_thermal_reading (m : TafelIdentifiability.TafelIdentifiabilityModel)
     (t : Quantity (base .temperature)) (ht : 0 < t.value) :
     let v := Real.log 10 • thermalVoltage t
     (benchmarkSlope m .volmerRDSLow v).value = (benchmarkSlope m .heyrovskySat v).value ∧
@@ -252,7 +252,7 @@ theorem dual_thermal_reading (m : TafelIdentifiability.ModelAssumptions)
     (DimensionalElectrochemistry.thermalVoltage_pos t ht))
 
 /-- A spatially uniform electrolyte introduces no junction correction to the cell voltage. -/
-theorem uniform_cell_positive {ι : Type*} [Fintype ι] (m : LiquidJunction.ModelAssumptions ι)
+theorem uniform_cell_positive {ι : Type*} [Fintype ι] (m : LiquidJunction.LiquidJunctionSystem ι)
     (c : ι → ℝ) (a b : ℝ) (A : Quantity MolarEnergy) (q : Quantity MolarCharge)
     (hA : 0 < A.value) (hq : 0 < q.value) :
     0 < (BatteryThermodynamics.cellVoltage A q).value +
@@ -305,7 +305,8 @@ open Chemlib.Foundations Chemlib.Thermodynamics BatteryThermodynamics
 open LiquidJunction NernstQuantityBridge RotatingDisk TafelKinetics
 
 /-- Interchanging the junction endpoints cancels its contribution to the mean reading. -/
-theorem junctionMean {ι : Type*} [Fintype ι] [Nonempty ι] (m : LiquidJunction.ModelAssumptions ι)
+theorem junctionMean {ι : Type*} [Fintype ι] [Nonempty ι]
+    (m : LiquidJunction.LiquidJunctionSystem ι)
     (s : NernstState) {a b : ι → ℝ} (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     ((s.nernstPotentialQ.value + henderson m a b) +
       (s.nernstPotentialQ.value + henderson m b a)) / 2 =
@@ -346,7 +347,7 @@ theorem relativeVoltage_pos {M S : Type*} [Fintype S] [ChemicalMixture M S]
 open TafelIdentifiability
 
 /-- Two distinguishable regimes predict the same positive voltage shift per decade. -/
-theorem ambiguousSlope (m : TafelIdentifiability.ModelAssumptions) {f : ℝ} (hf : 0 < f) :
+theorem ambiguousSlope (m : TafelIdentifiability.TafelIdentifiabilityModel) {f : ℝ} (hf : 0 < f) :
     let o := benchmarkObservables m
     o .volmerRDSLow ≠ o .heyrovskySat ∧
     tafelSlope (o .volmerRDSLow).nominalAlpha f = tafelSlope (o .heyrovskySat).nominalAlpha f ∧

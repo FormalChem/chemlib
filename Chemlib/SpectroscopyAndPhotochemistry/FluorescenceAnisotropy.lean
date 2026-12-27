@@ -22,7 +22,7 @@ correlation time, and fluorescence has one lifetime. Energy transfer is excluded
 Reference: J. R. Lakowicz, *Principles of Fluorescence Spectroscopy*, 3rd ed.
 (2006), Ch. 10.
 
-## Physical scope
+## Physical Scope
 
 - **Physical idealizations**: Intensity and orientational anisotropy each undergo
   single-exponential decay.
@@ -190,14 +190,14 @@ theorem linear_perrin_plot {I₀ r₀ τ θ : ℝ} (hI : 0 < I₀) (hr : r₀ �
 
 /-- Stokes–Einstein–Debye rank-two rotational correlation time of a sphere.
 Use the Boltzmann constant from the spectroscopy model. -/
-def correlationTime (m : EinsteinCoefficients.ModelAssumptions) (η V T : ℝ) : ℝ :=
+def correlationTime (m : EinsteinCoefficients.EinsteinCoefficientSystem) (η V T : ℝ) : ℝ :=
   η * V / (m.kB * T)
 
 /-- Intensity normalization cancels, so the rotor signal uses unit initial intensity. -/
-def rotorAnisotropy (m : EinsteinCoefficients.ModelAssumptions) (r₀ τ η V T : ℝ) : ℝ :=
+def rotorAnisotropy (m : EinsteinCoefficients.EinsteinCoefficientSystem) (r₀ τ η V T : ℝ) : ℝ :=
   steadyState (decay 1 τ) (decay r₀ (correlationTime m η V T))
 
-variable (m : EinsteinCoefficients.ModelAssumptions)
+variable (m : EinsteinCoefficients.EinsteinCoefficientSystem)
 variable {r₀ τ η V T : ℝ}
 
 /-- For a rotor the Perrin denominator depends on thermal energy and viscous drag. -/

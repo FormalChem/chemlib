@@ -189,9 +189,7 @@ end
 
 end
 
-end Chemlib.MaterialsAndSolidState.Units
 
-namespace Chemlib.MaterialsAndSolidState.Units
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
@@ -207,7 +205,7 @@ open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 
 /-- A critical length scale sets an upper bound on each scaled Wulff support. -/
 theorem critical_support (s : UnitScale) {f : WulffConstruction.Direction → ℝ}
-    (hf : WulffConstruction.ModelAssumptions f) (n : WulffConstruction.Direction)
+    (hf : WulffConstruction.WulffSurfaceEnergy f) (n : WulffConstruction.Direction)
     (γ : Quantity (Energy - Area)) (g : Quantity (Energy - Volume))
     (hγ : 0 < γ.value) (hg : 0 < g.value) :
     toUnits s (WulffConstruction.supportDistance (WulffConstruction.wulff f) n
@@ -225,9 +223,7 @@ theorem critical_support (s : UnitScale) {f : WulffConstruction.Direction → �
         (2 * toUnits s m) / toUnits s boltzmannConstant := by
   rw [SommerfeldGas.fermiTemperature_toUnits, fermiEnergy_toUnits ℏ k m s ha hk hm]
 
-end Chemlib.MaterialsAndSolidState.Units
 
-namespace Chemlib.MaterialsAndSolidState.Units
 
 open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Thermodynamics
 

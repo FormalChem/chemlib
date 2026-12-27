@@ -71,7 +71,7 @@ theorem log_ratio_in_units (u : UnitScale) {d : Dimension} (x y : Quantity d)
 variable (s : NernstState)
 
 /-- Supply the numerical hypotheses for the existing Nernst laws. -/
-def toModel : NernstEquation.ModelAssumptions :=
+def toModel : NernstEquation.NernstEquationData :=
   ⟨⟨⟨s.T.value, s.T_pos⟩, ⟨s.R.value, s.R_pos⟩⟩, ⟨s.F.value, s.F_pos⟩,
     s.E0.value, s.n, s.n_pos, s.Q.value, s.Q_pos⟩
 

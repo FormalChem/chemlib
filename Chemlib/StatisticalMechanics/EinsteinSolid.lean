@@ -21,7 +21,7 @@ The Einstein model describes the heat capacity of a solid at fixed volume.
 Ordinary frequency ν and angular frequency ω give the same spacing hν = ℏω.
 The absolute partition includes the zero-point energy. The shifted partition omits it.
 
-## ModelAssumptions
+## Physical Scope
 
 A positive number of distinguishable sites have three independent harmonic modes each,
 with the same positive frequency. Planck's reduced constant and Boltzmann's constant
@@ -49,7 +49,7 @@ open Chemlib.MaterialsAndSolidState.DulongPetit
 open Chemlib.StatisticalMechanics.MicrocanonicalEnsemble (shellEntropy boltzmann_entropy)
 
 /-- Site count and positive constants for identical harmonic oscillators. -/
-structure ModelAssumptions extends BoltzmannConstant where
+structure EinsteinSolidModel extends BoltzmannConstant where
   /-- Number of lattice sites, each with three harmonic modes. -/
   N : ℕ
   /-- Reduced Planck constant. -/
@@ -60,11 +60,11 @@ structure ModelAssumptions extends BoltzmannConstant where
   hbar_pos : 0 < hbar
   omega_pos : 0 < omega
 
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem einsteinSolidModel_nonempty : Nonempty EinsteinSolidModel :=
   ⟨{ N := 1, hbar := 1, omega := 1, kB := 1
      sites_pos := one_pos, hbar_pos := one_pos, omega_pos := one_pos, kB_pos := one_pos }⟩
 
-variable (M : ModelAssumptions)
+variable (M : EinsteinSolidModel)
 
 /-- Energy of one excitation quantum. -/
 def quantum := M.hbar * M.omega
@@ -96,7 +96,7 @@ theorem theta_pos : 0 < theta M := div_pos (quantum_pos M) M.kB_pos
 
 /-- Convert ordinary frequency to angular frequency and h to the reduced Planck constant. -/
 def ofFrequency (N : ℕ) (hN : 0 < N) (k : BoltzmannConstant) (p : PlanckConstant)
-    (ν : ℝ) (hν : 0 < ν) : ModelAssumptions where
+    (ν : ℝ) (hν : 0 < ν) : EinsteinSolidModel where
   N := N
   sites_pos := hN
   toBoltzmannConstant := k
@@ -295,7 +295,7 @@ theorem heatCapacity_strictMonoOn :
   exact mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hi (div_pos h₁ (sinh_pos_iff.mpr h₁)).le
     (by decide : (2 : ℕ) ≠ 0)) (classical_pos M)
 
-theorem modelAssumptions_bridge {T : ℝ} (hT : 0 < T) :
+theorem einsteinSolidModel_bridge {T : ℝ} (hT : 0 < T) :
     0 < heatCapacity M T ∧ heatCapacity M T < 3 * M.N * M.kB ∧
       StrictMonoOn (heatCapacity M) (Ioi 0) :=
   ⟨(heatCapacity_bounds M hT).1, (heatCapacity_bounds M hT).2, heatCapacity_strictMonoOn M⟩
@@ -384,9 +384,7 @@ theorem heatCapacity_tendsto_zero :
 
 end
 
-end Chemlib.StatisticalMechanics.EinsteinSolid
 
-namespace Chemlib.StatisticalMechanics.EinsteinSolid
 
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Premises
@@ -415,28 +413,26 @@ def einsteinTemperature (ε : Quantity Energy) (k : Quantity Entropy) :
 end
 
 /-- The characteristic temperature converts the cutoff or oscillator quantum to kelvin. -/
-@[chemlib_thermo_simp] theorem einsteinTemperatureQuantity (m : ModelAssumptions) :
+@[chemlib_thermo_simp] theorem einsteinTemperatureQuantity (m : EinsteinSolidModel) :
     (⟨theta m⟩ : Quantity (base .temperature)) =
       einsteinTemperature ⟨quantum m⟩ (boltzmannQuantity m.toBoltzmannConstant) := rfl
 
 /-- The characteristic temperature is the ratio of energy and entropy readings. -/
-@[chemlib_simp] theorem toUnits_einsteinTemperature (u : UnitScale) (m : ModelAssumptions) :
+@[chemlib_simp] theorem toUnits_einsteinTemperature (u : UnitScale) (m : EinsteinSolidModel) :
     toUnits u (⟨theta m⟩ : Quantity (base .temperature)) =
       toUnits u (⟨quantum m⟩ : Quantity Energy) /
         toUnits u (boltzmannQuantity m.toBoltzmannConstant) := by
   rw [einsteinTemperatureQuantity, einsteinTemperature_toUnits]
 
-end Chemlib.StatisticalMechanics.EinsteinSolid
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.EinsteinSolid
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 open Chemlib.Foundations Chemlib.Foundations.Units UnitSystems Premises
 
 /-- Einstein crystal with the zero-point energy subtracted. -/
-structure CrystalBath extends ModelAssumptions where
+structure CrystalBath extends EinsteinSolidModel where
   /-- Inverse thermal energy. -/
   β : ℝ
   β_pos : 0 < β
@@ -444,11 +440,11 @@ structure CrystalBath extends ModelAssumptions where
 /-- The heat capacity of the crystal sums the fluctuations of its 3N modes. -/
 instance : CanonicalEnsemble CrystalBath where
   invTemp m := m.β
-  partitionZ m := partition m.toModelAssumptions 0 m.β
-  meanEnergy m := meanEnergy m.toModelAssumptions 0 m.β
+  partitionZ m := partition m.toEinsteinSolidModel 0 m.β
+  meanEnergy m := meanEnergy m.toEinsteinSolidModel 0 m.β
   energyVariance m := 3 * m.N * (m.hbar * m.omega) ^ 2 * Real.exp (m.β * (m.hbar * m.omega)) /
     (Real.exp (m.β * (m.hbar * m.omega)) - 1) ^ 2
-  freeEnergy m := -(1 / m.β) * Real.log (partition m.toModelAssumptions 0 m.β)
+  freeEnergy m := -(1 / m.β) * Real.log (partition m.toEinsteinSolidModel 0 m.β)
   heatCapacity m := 3 * m.N *
     HarmonicOscillatorEnsemble.singleModeHeatCapacity (m.β * (m.hbar * m.omega))
   partitionZ_pos m := by
@@ -462,7 +458,7 @@ instance : CanonicalEnsemble CrystalBath where
 /-- Multiplicity appears as an exponent in the partition function. -/
 @[chemlib_simp] theorem CrystalBath.partitionZ (m : CrystalBath) :
     CanonicalEnsemble.partitionZ m =
-      ((1 - Real.exp (-(m.β * quantum m.toModelAssumptions)))⁻¹) ^ (3 * m.N) :=
+      ((1 - Real.exp (-(m.β * quantum m.toEinsteinSolidModel)))⁻¹) ^ (3 * m.N) :=
   partition_shifted _ m.β_pos
 
 end Chemlib.StatisticalMechanics.EinsteinSolid

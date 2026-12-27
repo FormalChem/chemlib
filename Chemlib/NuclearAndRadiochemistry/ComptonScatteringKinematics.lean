@@ -21,7 +21,7 @@ speed of light, so photon momentum magnitudes in these coordinates equal
 photon energies. The electron initially has zero momentum and rest energy R.
 The angle is in radians. Binding and initial electron motion are excluded.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Positive incident and rest energies, energy
   and momentum conservation, and the electron mass shell.
@@ -162,7 +162,7 @@ theorem recoil_nonneg {t : ℝ}
   simpa only [recoil_energy_transfer he 0, forward_energy hE hR he hx hy hs, sub_self] using h
 
 /-- The wavelength shift and the photon and recoil extrema follow from the same balance. -/
-theorem modelAssumptions_bridge (k : ℝ) :
+theorem comptonKinematics_bridge (k : ℝ) :
     (∀ t, k / s t - k / E = k / R * (1 - Real.cos t)) ∧
     StrictAntiOn s (Set.Icc 0 Real.pi) ∧ s Real.pi = E / (1 + 2 * (E / R)) ∧
     (∀ t, u t - R = E - s t) ∧ StrictMonoOn (fun t => u t - R) (Set.Icc 0 Real.pi) :=

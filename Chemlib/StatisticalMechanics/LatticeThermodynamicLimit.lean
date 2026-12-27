@@ -331,11 +331,9 @@ theorem grand_in_units (v : Potential) (s : ThermalState) (μ : Quantity MolarEn
     rw [div_one, mul_div_assoc]]
   exact h
 
-end Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 
 noncomputable section
 
-namespace Chemlib.StatisticalMechanics.LatticeThermodynamicLimit
 
 open Chemlib.StatisticalMechanics.CanonicalSystem
 

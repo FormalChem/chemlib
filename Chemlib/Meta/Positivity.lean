@@ -30,7 +30,7 @@ public import Chemlib.StatisticalMechanics.CanonicalSystem
 /-!
 # Positivity of quantities and chemical expressions
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Sign hypotheses are local to each expression. Partition sums use nonempty
   state spaces with finite or summable weights. Finite sets need a local proof of nonemptiness.

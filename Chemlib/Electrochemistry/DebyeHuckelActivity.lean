@@ -29,7 +29,7 @@ potential. Charging a test ion holds the screening coefficient fixed.
 Reference: P. Debye and E. Huckel, Zur Theorie der Elektrolyte,
 Phys. Z. 24 (1923), 185-206.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: The absolute permittivity `eps` (F m⁻¹), thermal energy
   per particle `thermal` (J) and elementary charge `e` (C) are positive. Number densities
