@@ -18,7 +18,6 @@ Spin and rank labels are doubled. The component indexed by `q` has projection
 `weight b q`. Reduced elements multiply the normalized Clebsch–Gordan column
 directly (there is no extra dimension factor).
 
-## Physical Scope
 
 - **States**: The initial and final spins are `a / 2` and `c / 2`.
 - **Rank**: The tensor has rank `b / 2` with one matrix per magnetic level.

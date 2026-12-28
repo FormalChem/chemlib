@@ -29,7 +29,6 @@ equality conditions for entropy production follow from these assumptions.
 Coarse reaction coordinates may instead be constrained to move together, as in
 the ATP-driven example. There the second law constrains their combined power.
 
-## Physical Scope
 
 - **Premise structure**: Both rates, the gas constant and temperature are positive.
 - **Physical idealizations**: Local detailed balance sets affinity to RT times the log rate

@@ -5,6 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Analytic.Uniqueness
 public import Mathlib.Algebra.Group.Action.Option
 public import Mathlib.Analysis.Calculus.FDeriv.Norm
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
@@ -465,8 +466,10 @@ theorem series_radius_lower_bound {p : FormalMultilinearSeries ℂ ℂ ℂ}
     have he : w t = w' t := sub_eq_zero.mp (norm_eq_zero.mp
       (by linarith [norm_nonneg (w t - w' t)]))
     exact ⟨by rw [← ht.1, ← ht'.1, he], he⟩
-  rw [hp.eq_formalMultilinearSeries_of_eventually hp'.hasFPowerSeriesAt (heq.mono fun _ a => a.1),
-    hq.eq_formalMultilinearSeries_of_eventually hq'.hasFPowerSeriesAt (heq.mono fun _ a => a.2)]
+  rw [HasFPowerSeriesAt.eq_formalMultilinearSeries_of_eventually hp hp'.hasFPowerSeriesAt
+      (heq.mono fun _ a => a.1),
+    HasFPowerSeriesAt.eq_formalMultilinearSeries_of_eventually hq hq'.hasFPowerSeriesAt
+      (heq.mono fun _ a => a.2)]
   exact ⟨hp'.r_le, hq'.r_le⟩
 
 include h in

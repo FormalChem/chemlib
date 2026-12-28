@@ -21,7 +21,6 @@ The Einstein model describes the heat capacity of a solid at fixed volume.
 Ordinary frequency ν and angular frequency ω give the same spacing hν = ℏω.
 The absolute partition includes the zero-point energy. The shifted partition omits it.
 
-## Physical Scope
 
 A positive number of distinguishable sites have three independent harmonic modes each,
 with the same positive frequency. Planck's reduced constant and Boltzmann's constant

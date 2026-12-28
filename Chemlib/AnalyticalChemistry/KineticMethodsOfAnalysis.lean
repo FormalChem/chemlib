@@ -28,7 +28,6 @@ conversion. The small-conversion approximation concerns the use of an average
 rate in place of the initial tangent. For a mixture, two readings at t and 2t
 resolve two independent components with different rate constants.
 
-## Physical Scope
 
 - **Premise structure**: `KineticAssayModel` packages a positive effective rate
   constant `k`, a nonnegative initial concentration `c 0`, and the global

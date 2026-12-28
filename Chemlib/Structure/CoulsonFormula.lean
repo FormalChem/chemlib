@@ -28,7 +28,6 @@ and path examples compare graph energies of carbon skeletons in this model.
 Reference: C. A. Coulson, *On the calculation of the energy in unsaturated
 hydrocarbon molecules*, Proc. Cambridge Philos. Soc. 36 (1940), 201–203.
 
-## Physical Scope
 
 - **Sites**: Each vertex contributes one orbital with the same site energy.
 - **Hopping**: Adjacent sites share one negative resonance integral.

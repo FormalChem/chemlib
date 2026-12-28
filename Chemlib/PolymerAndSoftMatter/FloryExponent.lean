@@ -23,7 +23,6 @@ count, so that the same size law can be evaluated on integer chain lengths.
 
 Reference: P.-G. de Gennes, *Scaling Concepts in Polymer Physics* (1979), Ch. I.
 
-## Physical Scope
 
 - **Premise structure**: Thermal energy, segment length and excluded volume are positive.
 - **Physical idealizations**: Gaussian stretching competes with a mean-field pair repulsion.

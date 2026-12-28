@@ -19,7 +19,6 @@ public import Chemlib.Thermodynamics.HeatCapacityRelations
 
 The Grüneisen relation connects thermal expansion to vibrational heat capacity.
 
-## Physical Scope
 
 The vibrational Helmholtz energy is `θ(V) g(T / θ(V))`, with one positive
 frequency scale for all modes. A temperature-independent static pressure can be

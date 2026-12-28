@@ -81,8 +81,10 @@ def gibbsDuhemPhaseDeriv (x : Phase → State ι) : State ι →L[ℝ] (Phase �
 variable [Fintype Phase] [Fintype R]
 
 theorem finrank_affinitySpace (S : Matrix ι R ℝ) :
-    Module.finrank ℝ (AffinitySpace S) = S.rank :=
-  S.rank_transpose
+    Module.finrank ℝ (AffinitySpace S) = S.rank := by
+  change Module.finrank ℝ (LinearMap.range Sᵀ.mulVecLin) = _
+  rw [Matrix.finrank_range_mulVecLin]
+  exact S.rank_transpose
 
 /-- Linearization of phase constraints paired with the affinity map. -/
 def jointDeriv (DΦ : State ι →L[ℝ] (Phase → ℝ)) (S : Matrix ι R ℝ) :

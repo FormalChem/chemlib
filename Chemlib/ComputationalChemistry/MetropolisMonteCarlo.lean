@@ -36,7 +36,6 @@ observable. The integrated autocorrelation time convention here counts both sign
 of each positive lag. The variance-equivalent sample count can exceed the actual
 count for anticorrelated observations.
 
-## Physical Scope
 
 - **States**: The configuration space is finite.
 - **Temperature**: Thermal energy is positive.

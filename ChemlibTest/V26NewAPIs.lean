@@ -16,7 +16,7 @@ example {d : Dimension} (u : UnitScale) (x y : Quantity d) :
     sameDimRatio x y = ⟨toUnits u x / toUnits u y⟩ := by
   quantity_bridge (sameDimRatio_in_units u x y)
 
-open Thermodynamics.EquationOfStateClass Thermodynamics.EquationOfStateClass
+open Thermodynamics.EquationOfStateClass
 
 example {M : Type*} [EquationOfState M] {m : M} (s : MolarState m)
     (h : s.zQ.value = 1) : s.pressureQ = s.ideal :=

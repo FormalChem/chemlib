@@ -27,7 +27,6 @@ support. Thus permutations and splitting a factor into copies of the same state
 (A5) already give equal representatives. A signed difference is used only in the
 proof and in the generalized reference cut (equations 2.11 and 2.14).
 
-## Physical Scope
 
 - **Premise structure**: `AdiabaticSystem` specifies accessibility and `References` fixes its scale.
 - **Physical idealizations**: Products of a single substance compose by adding their amounts.
@@ -52,7 +51,7 @@ def productCone (Γ : Type*) : Submodule ℝ≥0 (Γ →₀ ℝ) where
   carrier := {v : Γ →₀ ℝ | 0 ≤ v}
   zero_mem' := le_refl (0 : Γ →₀ ℝ)
   add_mem' ha hb i := add_nonneg (ha i) (hb i)
-  smul_mem' r _ hv i := mul_nonneg r.property (hv i)
+  smul_mem' r _ hv i := mul_nonneg r.2 (hv i)
 
 /-- Finite products weighted by nonnegative amounts. -/
 abbrev ScaledProduct (Γ : Type*) := ↥(productCone Γ)

@@ -85,6 +85,16 @@ noncomputable section
 
 /-- Positive absolute reservoir temperature. -/
 abbrev Temperature := {t : ℝ // 0 < t}
+
+/-- Convert a positive-temperature premise to the subtype used by this module. -/
+def Temperature.toPositiveTemperature (t : Temperature) :
+    Chemlib.Foundations.Premises.PositiveTemperature :=
+  ⟨t.1, t.2⟩
+
+/-- Convert a positive-temperature premise to the subtype used by this module. -/
+def Temperature.ofPositiveTemperature
+    (t : Chemlib.Foundations.Premises.PositiveTemperature) : Temperature :=
+  ⟨t.T, t.T_pos⟩
 /-- Continuous function used to weight heat exchanges by reservoir temperature. -/
 abbrev Weight := C(Temperature, ℝ)
 /-- Heat exchange evaluated against each continuous temperature weight. -/
@@ -310,7 +320,7 @@ theorem isothermal_path_of_single_exchange {a b : State} (p : HeatPath) (t : Tem
   simpa [ledger, c] using h
 
 private def inverseTemperature : Weight :=
-  ⟨fun t => 1 / t.val, continuous_const.div continuous_subtype_val (fun t => t.property.ne')⟩
+  ⟨fun t => 1 / t.val, continuous_const.div continuous_subtypeVal (fun t => t.property.ne')⟩
 
 /-- With entropy as state coordinate, admissible ledgers satisfy the reduced-heat bound. -/
 theorem clausiusCycleModel_nonempty : Nonempty (ClausiusCycleModel ℝ) := by

@@ -137,9 +137,10 @@ theorem conservationSpace_eq_ker (N : Net P T) :
 
 theorem finrank_conservationSpace_add_rank (N : Net P T) :
     Module.finrank ℚ (conservationSpace N) + (rationalIncidence N).rank = Fintype.card P := by
-  rw [conservationSpace_eq_ker, ← rank_transpose (rationalIncidence N), Nat.add_comm, Matrix.rank,
-    LinearMap.finrank_range_add_finrank_ker, Module.finrank_fintype_fun_eq_card]
-
+  rw [conservationSpace_eq_ker, ← Matrix.rank_transpose,
+    ← Matrix.finrank_range_mulVecLin, Nat.add_comm]
+  simpa only [Module.finrank_pi] using
+    (rationalIncidence N)ᵀ.mulVecLin.finrank_range_add_finrank_ker
 /-- One positive weight vector preserves mass for every initial marking. -/
 def IsConservative (N : Net P T) : Prop :=
   ∃ y : P → ℚ, (∀ p, 0 < y p) ∧

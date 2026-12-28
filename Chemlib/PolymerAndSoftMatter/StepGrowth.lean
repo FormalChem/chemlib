@@ -25,7 +25,6 @@ The conversion is `p`, and `r` is the initial ratio of limiting to excess functi
 groups. The Schulz–Flory distributions use index `k` for a chain of length `k + 1`.
 The branching model describes tree-like clusters below the gel point.
 
-## Physical Scope
 
 - **Premise structure**: Conversion lies in [0, 1), with constant reactivity and zero
   cyclization at every length.

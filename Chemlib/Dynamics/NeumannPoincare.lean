@@ -45,12 +45,13 @@ variable {L : ℝ}
 theorem probability (h : 0 < L) : IsProbabilityMeasure (law L) := by
   constructor
   rw [law, smul_apply, smul_eq_mul,
-    ← volume_set_coe_def,
-    ← volume_image_subtype_coe measurableSet_Icc, Set.image_univ, Subtype.range_coe,
+    ← volume_set_subtypeVal_def,
+    ← volume_image_subtypeVal measurableSet_Icc, Set.image_univ, Subtype.range_coe,
     Real.volume_Icc, sub_zero, ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ h.ne',
     ENNReal.ofReal_one]
 
-/-- Convert normalized averages to ordinary interval integrals. -/
+/-- Convert normalized averages to ordinary interval integrals.
+This change of variables is unconditional under Bochner totalization. -/
 theorem average (h : 0 < L) (f : ℝ → ℝ) :
     (∫ x, f x ∂law L) = L⁻¹ * ∫ x in (0 : ℝ)..L, f x := by
   rw [law, integral_smul_measure, ENNReal.toReal_ofReal (by positivity), smul_eq_mul,

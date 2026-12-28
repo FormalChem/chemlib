@@ -26,7 +26,6 @@ activation and deactivation coefficients at each energy.
 
 R. A. Marcus, J. Chem. Phys. 20 (1952), 359–364.
 
-## Physical Scope
 
 - **Premise structure**: Positive temperature, constants and barrier accompany two densities
   with finite Boltzmann integrals.

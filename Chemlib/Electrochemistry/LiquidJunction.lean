@@ -20,7 +20,6 @@ the convective current vanishes for every composition. Henderson's approximation
 is linear interpolation of the concentrations. The individual transport numbers
 can vary along this path even when its total conductivity is constant.
 
-## Physical Scope
 
 - **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`:
   temperature `T` (`K`, `T_pos : 0 < T`, alias `LiquidJunctionSystem.temperature_pos`), molar gas

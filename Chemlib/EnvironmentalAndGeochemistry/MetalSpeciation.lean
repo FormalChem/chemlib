@@ -18,7 +18,6 @@ concentrations include the uncomplexed pool in all its side-reaction forms.
 
 Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
 
-## Physical Scope
 
 - **Premise structure**: Positive coordination
   capacity `0 < N`, unit free-metal normalization `β 0 = 1`, and strictly
@@ -169,7 +168,7 @@ private theorem binding_log_deriv (a : ℕ → ℝ) (t : ℝ) :
   unfold bindingSum
   apply HasDerivAt.fun_sum
   intro i _
-  simp only [← Real.exp_nat_mul]
+  simp only [← Real.exp_natCast_mul]
   apply ((((hasDerivAt_id t).const_mul (i : ℝ)).exp).const_mul (a i)).congr_deriv
   simp only [id_eq, mul_one]
   ring

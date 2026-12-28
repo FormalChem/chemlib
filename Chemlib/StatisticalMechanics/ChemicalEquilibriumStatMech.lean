@@ -22,7 +22,6 @@ The single-molecule partition function is referenced to its ground energy.
 For independent indistinguishable molecules the occupation weights carry
 the Gibbs factorial. Chemical equilibrium is zero reaction affinity.
 
-## Physical Scope
 
 - **Gas**: Molecules are independent and indistinguishable within each species.
 - **Energy**: Each molecular partition sum uses its ground state as the energy origin.

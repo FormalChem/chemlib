@@ -23,7 +23,6 @@ The single-contact approximation factors v into a contact integral and two
 local orbital coefficients. Site rankings concern this interaction energy in
 a common series; other contributions to activation barriers are outside the model.
 
-## Physical Scope
 
 - **Premise structure**: `FrontierOrbitalModel` packages donor `homo`, acceptor
   `lumo` with `homo < lumo`, coupling `coupling`, nonnegative overlap `penalty`,

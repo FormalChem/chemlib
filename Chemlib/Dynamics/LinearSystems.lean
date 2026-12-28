@@ -106,7 +106,7 @@ private abbrev shift (B : Matrix n n ℂ) (z : ℂ) := B - z • 1
 private theorem shift_power (B : Matrix n n ℂ) (z : ℂ) (k : ℕ) (v : n → ℂ) :
     (shift B z ^ k) *ᵥ v = ((B.toLin' - z • 1) ^ k) v := by
   change (Matrix.toLin' (shift B z ^ k)) v = _
-  simp [shift, Matrix.toLin'_pow]
+  simp [shift, Matrix.mulVecLin_pow]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -141,7 +141,8 @@ theorem generalizedEigenvector_trajectory (B : Matrix n n ℂ) (z : ℂ) (v : n 
 theorem eigenvector_trajectory (B : Matrix n n ℂ) (z : ℂ) (v : n → ℂ)
     (hv : B.toLin' v = z • v) (t : ℝ) :
     exp ((t : ℂ) • B) *ᵥ v = Complex.exp (t * z) • v := by
-  have h : ((B.toLin' - z • 1) ^ (1 : ℕ)) v = 0 := by simp [hv]
+  have hv' : B *ᵥ v = z • v := by simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hv
+  have h : ((B.toLin' - z • 1) ^ (1 : ℕ)) v = 0 := by simp [hv']
   simpa using generalizedEigenvector_trajectory B z v 1 h t
 
 private abbrev orbit (B : Matrix n n ℂ) (v : n → ℂ) (t : ℝ) := exp ((t : ℂ) • B) *ᵥ v
@@ -218,7 +219,9 @@ private theorem eq_top_of_generalizedEigenspaces_le (B : Matrix n n ℂ) (S : Su
   · have hb : Module.End.maxGenEigenspace B.toLin' z = ⊥ := by
       by_contra hn
       exact he (Module.End.HasUnifEigenvalue.lt (k := ⊤) zero_lt_one hn)
-    simp [hb]
+    change Module.End.maxGenEigenspace B.toLin' z ≤ S
+    rw [hb]
+    exact bot_le
 
 private theorem eigen_norm (B : Matrix n n ℂ) (z : ℂ) (v : n → ℂ)
     (hv : B.toLin' v = z • v) (t : ℝ) :
@@ -427,7 +430,7 @@ private theorem real_decay_iff (A : Matrix n n ℝ) :
     Tendsto (fun t : ℝ => exp (t • A)) atTop (𝓝 0) ↔ decaying (complexify A) = ⊤ := by
   have heq (t : ℝ) : ‖exp ((t : ℂ) • complexify A)‖ = ‖exp (t • A)‖ := by
     rw [← complexify_exponential, complex_norm_eq]
-  rw [← top_le_iff, IsConcreteLE.le_iff]
+  rw [← top_le_iff, le_iff_mem_imp_mem]
   simp only [Submodule.mem_top, true_implies]
   change _ ↔ ∀ v, Tendsto (fun t : ℝ => exp ((t : ℂ) • complexify A) *ᵥ v) atTop (𝓝 0)
   rw [← matrix_decay_iff, tendsto_zero_iff_norm_tendsto_zero, tendsto_zero_iff_norm_tendsto_zero

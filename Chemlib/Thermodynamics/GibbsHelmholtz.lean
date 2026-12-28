@@ -63,7 +63,7 @@ structure HelmholtzAt (U s : Field) (z : State) : Prop where
 
 /-- All four Legendre identities, evaluated in the natural charts at one physical state. -/
 theorem legendre_identities {U s v : Field} {q : State → State} {x : State}
-    (_hU : ContDiffAt ℝ 2 U x) (ctv : ChartAt (tv U) (fromTV s) x)
+    (ctv : ChartAt (tv U) (fromTV s) x)
     (csp : ChartAt (sp U) (fromSP v) x) (ctp : ChartAt (tp U) q x) :
     helmholtz U s (tv U x) = U x - temperature U x * x.1 ∧
     enthalpy U v (sp U x) = U x + pressure U x * x.2 ∧
@@ -86,10 +86,10 @@ theorem legendre_identities {U s v : Field} {q : State → State} {x : State}
 /-- The enthalpy in the quotient derivative equals the Maxwell enthalpy in (S,P)
 at the corresponding state. -/
 theorem enthalpyTP_eq_enthalpy {U s v : Field} {q : State → State} {x : State}
-    (hU : ContDiffAt ℝ 2 U x) (ctv : ChartAt (tv U) (fromTV s) x)
+    (ctv : ChartAt (tv U) (fromTV s) x)
     (csp : ChartAt (sp U) (fromSP v) x) (ctp : ChartAt (tp U) q x) :
     enthalpyTP U q (tp U x) = enthalpy U v (sp U x) := by
-  rw [enthalpyTP, ctp.through, (legendre_identities hU ctv csp ctp).2.1]
+  rw [enthalpyTP, ctp.through, (legendre_identities ctv csp ctp).2.1]
   rfl
 
 private theorem temperature_slice {f : Field} {a b : ℝ} {z : State}

@@ -84,7 +84,7 @@ theorem rank_netStoichMatrix_eq_finrank_stoichSubspace :
     Matrix.rank (Stoichiometry.castReal (netStoichMatrix N)) =
       Module.finrank ℝ N.stoichSubspace := by
   rw [← stoichSubspace_netStoichMatrix_eq N]
-  rfl
+  exact (Matrix.finrank_range_mulVecLin (Stoichiometry.castReal (netStoichMatrix N))).symm
 
 theorem finrank_conservationSubspace_add_stoichRank :
     Module.finrank ℝ

@@ -17,7 +17,6 @@ public import Mathlib.NumberTheory.ZetaValues
 
 The Debye model describes lattice heat capacity from the acoustic mode spectrum.
 
-## Physical Scope
 
 A positive integral number of atoms occupies a positive volume. Three independent
 linear acoustic branches have the same positive sound speed and a common sharp cutoff.
@@ -408,7 +407,7 @@ theorem bose_integral : (∫ x : ℝ in Ioi 0, x ^ 3 / (exp x - 1)) = π ^ 4 / 1
     have hr := exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)
     have heq (n : ℕ) : term n x = (x ^ 3 * exp (-x)) * exp (-x) ^ n := by
       dsimp only [term]
-      rw [← exp_nat_mul, mul_assoc, ← exp_add]
+      rw [← exp_natCast_mul, mul_assoc, ← exp_add]
       congr 2
       ring
     simp_rw [heq, tsum_mul_left, tsum_geometric_of_lt_one (exp_pos _).le hr, exp_neg]

@@ -43,7 +43,6 @@ activities its value is `b/(a+b)` and its slope is `a*b*(1+a+b)/(a+b)^3`.
 For `(a,b)=(t³,t)` the slope tends to zero as t decreases to zero. In the
 first-order regime the ratio `a/b → k` sets the hyperbola `r/(r+k)`.
 
-## Physical Scope
 
 - **Substrate**: The two modification states account for the total substrate.
 - **Kinetics**: Both enzymes follow Michaelis–Menten kinetics.

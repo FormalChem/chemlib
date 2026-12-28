@@ -17,7 +17,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 The canonical and isolated descriptions use the same two spin energies.
 
-## Physical Scope
 
 Each distinguishable spin has energies zero and Δ. The isolated system uses exact shell
 counts and the energy derivative of the continuous Shannon entropy profile.
@@ -293,7 +292,7 @@ private theorem reducedPeak_anti : StrictAntiOn reducedPeak (Ioi 0) := by
 
 private theorem peak_bracket : 0 < peakEquation (23 / 10) ∧ peakEquation (5 / 2) < 0 := by
   have hsq : exp (5 / 2) ^ 2 = exp 1 ^ 5 := by
-    rw [← exp_half_sq, ← Real.exp_nat_mul]
+    rw [← exp_half_sq, ← Real.exp_natCast_mul]
     norm_num
   have hupper : exp 1 ^ 5 < (11 / 4 : ℝ) ^ 5 :=
     pow_lt_pow_left₀ (by linarith [Real.exp_one_lt_d9]) (Real.exp_pos _).le (by decide)

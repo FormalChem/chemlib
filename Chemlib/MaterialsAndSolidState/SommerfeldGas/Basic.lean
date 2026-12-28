@@ -29,7 +29,6 @@ fixed particle number. We pair particle and hole energies about μ and compute t
 tail moment by a geometric series and the Basel sum. Dominated convergence
 is applied separately to the integral and its temperature derivative.
 
-## Physical Scope
 
 - **Premise structure**: `SommerfeldGasData` extends `BoltzmannConstant` with
   positive box volume `volume`, particle mass `mass`, reduced Planck constant
@@ -219,7 +218,7 @@ private theorem bose_integral : (∫ x in Ioi 0, boseMoment x) = π ^ 2 / 6 := b
     have e : ∀ n : ℕ, term n x = (x * exp (-x)) * exp (-x) ^ n := by
       intro n
       dsimp [term]
-      rw [← Real.exp_nat_mul, mul_assoc x, ← exp_add]
+      rw [← Real.exp_natCast_mul, mul_assoc x, ← exp_add]
       congr 2
       ring
     simp_rw [e, tsum_mul_left, tsum_geometric_of_lt_one (exp_pos _).le

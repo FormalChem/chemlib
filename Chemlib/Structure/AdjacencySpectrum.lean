@@ -99,7 +99,7 @@ private theorem perron_data :
 /-- The Perron root is a real adjacency eigenvalue. -/
 theorem radius_mem_spectrum : radius G ∈ spectrum ℝ (G.adjMatrix ℝ) := by
   obtain ⟨_, v, _, hn, he, _⟩ := perron_data G
-  rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum]
+  rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum]
   exact Module.End.hasEigenvalue_of_hasEigenvector (x := v)
     ⟨Module.End.mem_eigenspace_iff.mpr he, hn⟩
 
@@ -111,12 +111,16 @@ theorem norm_eigenvalue_le_radius {z : ℂ} (hz : ComplexEigenvalue (G.adjMatrix
   rw [spectralRadius_eq_of_unital] at hs
   have h := le_iSup₂ (f := fun (w : ℂ) (_ : w ∈ spectrum ℂ ((G.adjMatrix ℝ).map Complex.ofReal)) =>
     (‖w‖₊ : ℝ≥0∞)) z (complexEigenvalue_iff.mp hz)
-  rw [hs, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm] at h
-  exact (ENNReal.ofReal_le_ofReal_iff hr).mp h
+  have h' : (‖z‖₊ : ℝ≥0∞) ≤ ENNReal.ofReal (radius G) := by
+    rw [← hs]
+    simpa only [eNorm_eq_nnNorm] using h
+  have h'' : ENNReal.ofReal ‖z‖ ≤ ENNReal.ofReal (radius G) := by
+    simpa only [ENNReal.coe_nnreal_eq, coe_nnNorm] using h'
+  exact (ENNReal.ofReal_le_ofReal_iff hr).mp h''
 
 private theorem real_eigenvalue_le {t : ℝ}
     (ht : t ∈ spectrum ℝ (G.adjMatrix ℝ)) : t ≤ radius G := by
-  rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum] at ht
+  rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum] at ht
   obtain ⟨x, hx⟩ := ht.exists_hasEigenvector
   have he : G.adjMatrix ℝ *ᵥ x = t • x := hx.apply_eq_smul
   have hz : ComplexEigenvalue (G.adjMatrix ℝ) (t : ℂ) := by
@@ -262,7 +266,7 @@ private theorem abs_eigenvector (hc : G.Connected) {x : V → ℝ}
 /-- At the negative endpoint every edge joins opposite signs of a nonvanishing eigenvector. -/
 theorem bipartite_of_neg_radius_mem_spectrum (hc : G.Connected)
     (ht : -(radius G) ∈ spectrum ℝ (G.adjMatrix ℝ)) : G.IsBipartite := by
-  rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum] at ht
+  rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum] at ht
   obtain ⟨x, hx⟩ := ht.exists_hasEigenvector
   have he : G.adjMatrix ℝ *ᵥ x = -(radius G) • x := hx.apply_eq_smul
   have ha := abs_eigenvector G hc he

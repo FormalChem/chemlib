@@ -27,7 +27,6 @@ Single-phase branches may have distinct enthalpies at a transition temperature.
 
 Reference: Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 2.
 
-## Physical Scope
 
 - **Premise structure**: For `a ≤ b`, each molar enthalpy is continuous on `[a, b]`,
   with derivative `Cp` on the interior and integrable `Cp` over the interval. Temperatures

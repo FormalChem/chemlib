@@ -20,7 +20,6 @@ manifold. The Legendre transform exchanges entropy and temperature in this diffe
 The gas example uses dimensionless units with heat capacity and gas constant both one,
 entropy reference fixed by S = log T + log V, and strictly positive T and V.
 
-## Physical Scope
 
 - **Premise structure**: `Equilibrium` is a smooth field on a manifold `M` with smooth `U`, `S`,
   `V`, `T`, `P` whose pulled-back contact form `dU - T dS + P dV` vanishes everywhere.

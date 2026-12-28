@@ -25,7 +25,8 @@ namespace Chemlib.Foundations.UnitSystems
 
 open Chemlib.Foundations.Units
 
-/-- Changing time and output units rescales the integral by the product of their scales. -/
+/-- Changing time and output units rescales the integral by the product of their scales.
+The change of variables is unconditional because interval integrals use Bochner totalization. -/
 theorem intervalIntegral_toUnits (u : UnitScale) (dIn dOut : Dimension) (f : ℝ → ℝ) (a b : ℝ) :
     (∫ x in a..b, f (x * dimScale u dIn) / dimScale u dOut) =
       (∫ t in (a * dimScale u dIn)..(b * dimScale u dIn), f t) / dimScale u (dIn + dOut) := by

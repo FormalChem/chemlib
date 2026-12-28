@@ -262,9 +262,10 @@ private theorem pull_schwartz (U : E d ≃ₗᵢ[ℝ] E d) (f : 𝓢(E d, ℂ)) 
       (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ U.symm.toContinuousLinearEquiv f).toLp 2 := by
   apply Lp.ext
   exact ((pullback_ae U _).trans
-    (U.symm.measurePreserving.quasiMeasurePreserving.ae_eq_comp (f.coeFn_toLp 2))).trans
+    (U.symm.measurePreserving.quasiMeasurePreserving.ae_eq_comp
+      (f.coeFn_toLp (p := 2) (by norm_num) volume))).trans
       ((SchwartzMap.compCLMOfContinuousLinearEquiv ℂ U.symm.toContinuousLinearEquiv f).coeFn_toLp
-        2).symm
+        (p := 2) (by norm_num) volume).symm
 
 /-- Orthogonal covariance of the Plancherel transform, by Schwartz density. -/
 theorem fourier_pullback (U : E d ≃ₗᵢ[ℝ] E d) (u : L2Space d) :

@@ -19,10 +19,19 @@ def usage : String :=
 chemlib itself, otherwise the Lake package checkout. -/
 def resolveRoot : IO String := do
   let localScript := System.FilePath.mk "scripts/get_cache.py"
-  if (← localScript.pathExists) then
-    pure "."
+  let lakefile := System.FilePath.mk "lakefile.toml"
+  if (← localScript.pathExists) && (← lakefile.pathExists) then
+    let text ← IO.FS.readFile lakefile
+    if text.contains "name = \"chemlib\"" then
+      pure "."
+    else
+      pure ".lake/packages/chemlib"
   else
     pure ".lake/packages/chemlib"
+
+def pythonCommand : IO String := do
+  let result ← IO.Process.output { cmd := "sh", args := #["-c", "command -v python3 || command -v python"] }
+  if result.stdout.startsWith "python3" then pure "python3" else pure "python"
 
 def hasRepoFlag (args : List String) : Bool :=
   args.any fun arg => arg == "--repo" || arg.startsWith "--repo="
@@ -37,8 +46,9 @@ def run (root : String) (verifyOnly : Bool) (rest : List String) : IO UInt32 := 
   unless hasRepoFlag rest do
     forwarded := forwarded ++ #["--repo", root]
   forwarded := forwarded ++ rest.toArray
+  let python ← pythonCommand
   let child ← IO.Process.spawn {
-    cmd := "python3"
+    cmd := python
     args := forwarded
     stdin := .inherit
     stdout := .inherit

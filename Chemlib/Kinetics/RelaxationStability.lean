@@ -75,7 +75,7 @@ theorem linearized_stability_iff (J : Matrix n n ℝ) :
     LocallyAsymptoticallyStableWithin Set.univ J.mulVec 0 ↔
       ∀ z ∈ spectrum ℂ (complexify J), z.re < 0 := by
   simp only [asymptoticallyStable_iff_spectrum, Module.End.hasEigenvalue_iff_mem_spectrum,
-    Matrix.spectrum_toLin']
+    Matrix.toLin'_apply', Matrix.spectrum_mulVecLin]
 
 private theorem hurwitz_attraction (J : Matrix n n ℝ)
     (hs : ∀ z ∈ spectrum ℂ (complexify J), z.re < 0) (v : n → ℝ) :
@@ -112,10 +112,12 @@ theorem hurwitz_exponential_decay (J : Matrix n n ℝ)
     have eq : complexify B = complexify J + (r : ℂ) • 1 := by
       ext i j
       by_cases h : i = j <;> simp [B, complexify, h]
-    rw [eq, map_add, map_smul, Matrix.toLin'_one] at he
+    rw [eq, map_add, map_smul] at he
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_one] at he
     have h := (Module.End.hasEigenvalue_add_iff.mp he).mem_spectrum
-    rw [Matrix.spectrum_toLin'] at h
-    have h' := hgap _ h
+    have hmat : z - (r : ℂ) ∈ spectrum ℂ (complexify J) := by
+      simpa only [Matrix.spectrum_mulVecLin] using h
+    have h' := hgap _ hmat
     simp only [Complex.sub_re, Complex.ofReal_re] at h'
     linarith
   refine ⟨r, hr, fun v => (tendsto_zero_iff_norm_tendsto_zero.mp
@@ -134,8 +136,11 @@ theorem positiveEigenvalue_growth (J : Matrix n n ℝ) {z : ℂ}
     ∃ (v : n → ℝ) (c : ℝ), 0 < c ∧
       (∀ t : ℝ, c * Real.exp (t * z.re) ≤ ‖exp (t • J) *ᵥ v‖) ∧
       Tendsto (fun t : ℝ => ‖exp (t • J) *ᵥ v‖) atTop atTop := by
-  have he : Module.End.HasEigenvalue (complexify J)ᵀ.toLin' z :=
-    Module.End.HasEigenvalue.of_mem_spectrum (by simpa using hz)
+  have hz' : z ∈ spectrum ℂ ((complexify J)ᵀ.mulVecLin) := by
+    rw [Matrix.spectrum_mulVecLin, Matrix.spectrum_transpose]
+    exact hz
+  have he : Module.End.HasEigenvalue (complexify J).vecMulLinear z :=
+    Module.End.HasEigenvalue.of_mem_spectrum (by simpa only [Matrix.mulVecLin_transpose] using hz')
   obtain ⟨w, hw⟩ := he.exists_hasEigenvector
   obtain ⟨i, hi⟩ : ∃ i, w i ≠ 0 := by
     by_contra! h
@@ -146,8 +151,9 @@ theorem positiveEigenvalue_growth (J : Matrix n n ℝ) {z : ℂ}
   let v : n → ℝ := Pi.single i 1
   have lower (t : ℝ) : c * Real.exp (t * z.re) ≤ ‖exp (t • J) *ᵥ v‖ := by
     let F := exp (t • J)
-    have hmode := eigenvector_trajectory (complexify J)ᵀ z w
-      (Module.End.mem_eigenspace_iff.mp hw.1) t
+    have hw' : ((complexify J)ᵀ).mulVecLin w = z • w := by
+      simpa only [Matrix.mulVecLin_transpose] using (Module.End.mem_eigenspace_iff.mp hw.1)
+    have hmode := eigenvector_trajectory (complexify J)ᵀ z w hw' t
     rw [← Matrix.transpose_smul, Matrix.exp_transpose, Matrix.mulVec_transpose,
       ← complexify_exponential] at hmode
     let x : n → ℂ := fun j => F j i

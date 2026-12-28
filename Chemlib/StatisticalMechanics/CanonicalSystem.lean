@@ -29,7 +29,6 @@ by `BoltzmannCanonical`, and the explicit finite-state ensembles wrapped by
 `FinsetCanonical`. The harmonic mode requires positive spacing and inverse
 temperature for convergence of its infinite partition sum.
 
-## Physical Scope
 
 - **Premise structure**: `class CanonicalEnsemble (α : Type*)` requires six real observables on
   carriers `m : α` (`invTemp`, `partitionZ`, `meanEnergy`, `energyVariance`, `freeEnergy`,
@@ -224,7 +223,6 @@ end Chemlib.StatisticalMechanics.CanonicalSystem
 /-!
 # Finite canonical response from microscopic energies
 
-## Physical Scope
 
 The energy levels and accessible states are fixed. Temperature is in energy units
 with the Boltzmann constant set to one. The heat capacity is a temperature derivative.

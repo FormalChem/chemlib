@@ -27,7 +27,6 @@ bulk concentration. Uniform accessibility neglects edge effects. The parameter
 `a` is supplied by the hydrodynamic model. Its nominal value is used only in the
 numerical corollaries. Radius is the length convention for all dimensionless groups.
 
-## Physical Scope
 
 - **Premise structure**: Theorems state positivity of transport parameters where needed.
 - **Physical idealizations**: The disk absorbs solute uniformly in steady laminar flow.

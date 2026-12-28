@@ -100,7 +100,12 @@ private theorem nestedFactor (h : trialSpace P ≤ trialSpace Q) :
 omit [DecidableEq n] in
 private theorem nestedDim (h : trialSpace P ≤ trialSpace Q) : Fintype.card m ≤ Fintype.card l := by
   rw [← frameRank P, ← frameRank Q]
-  exact Submodule.finrank_mono h
+  calc
+    P.columns.rank = finrank K (trialSpace P) := by
+      rw [trialSpace, Matrix.finrank_range_mulVecLin]
+    _ ≤ finrank K (trialSpace Q) := Submodule.finrank_mono h
+    _ = Q.columns.rank := by
+      rw [trialSpace, Matrix.finrank_range_mulVecLin]
 
 omit [DecidableEq n] in
 /-- Interlacing for nested frames in arbitrary coordinates and any codimension. -/
@@ -141,7 +146,7 @@ theorem hum_interlacing (h : trialSpace P ≤ trialSpace Q)
 theorem ritz_eq_exact_of_top (h : trialSpace P = ⊤) (k : Fin (Fintype.card m)) :
     ritzEnergy P hA k = ascendingEigenvalue hA ⟨k, k.isLt.trans_le (by exact frameDim P)⟩ := by
   have hd : Fintype.card n = Fintype.card m := by
-    rw [← frameRank P]
+    rw [← frameRank P, ← Matrix.finrank_range_mulVecLin]
     change _ = finrank K (trialSpace P)
     rw [h, finrank_top, finrank_pi]
   have hi := compression_interlacing hA P.columns P.orthonormal (d := 0) (by omega) k

@@ -31,7 +31,6 @@ Reference: H. E. Stanley, Introduction to Phase Transitions and Critical Phenome
 
 Any carrier matching the pressure and gas constant at criticality inherits the critical Z.
 
-## Physical Scope
 
 - **Premise structure**: `VanDerWaalsParameters (a b R : ℝ) : Prop` (no parent; 3 local fields,
   strict

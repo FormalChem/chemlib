@@ -18,3 +18,4 @@ public import ChemlibTest.V30Tactics
 public import ChemlibTest.V31TacticsCRN
 public import ChemlibTest.V31TacticsMaxwell
 public import ChemlibTest.V31TacticsUnits
+public import ChemlibTest.CoreAPIRegression

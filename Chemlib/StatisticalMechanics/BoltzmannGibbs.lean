@@ -20,7 +20,6 @@ public import Mathlib.Algebra.BigOperators.Field
 
 Finite Gibbs entropy agrees with canonical entropy for matching β, Z and mean energy.
 
-## Physical Scope
 
 - **Premise structure**: No `physical premises` structure; a finite nonempty microstate type `ι`, a
   real energy function `E` and a positive inverse temperature `β` supply the hypotheses.
