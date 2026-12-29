@@ -17,8 +17,8 @@
       "caveats": [],
       "premise_structures": [],
       "declarations": [
-        "Chemlib.Meta.isKernelVerified_proved_standard",
-        "Chemlib.Meta.isKernelVerified_pending_false",
+        "Chemlib.Meta.isDeclaredNonPending_proved_standard",
+        "Chemlib.Meta.isDeclaredNonPending_pending_false",
         "Chemlib.Meta.isDeclaredStandardProved_iff",
         "Chemlib.Meta.isDeclaredStandardProved_megatheorems_false"
       ]

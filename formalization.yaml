@@ -3,7 +3,7 @@ project: chemlib
 core_library: Chemlib
 license: Apache-2.0
 lean_version: 4.36.0
-toolchain: leanprover/lean4:v4.36.0
+toolchain: leanprover/lean4:v4.37.1
 domains:
 - Foundations
 - Structure

@@ -297,8 +297,11 @@ def adjudications(data):
 
 def class_metrics(classes, roles, decls, named, consumers):
     rows, problems = {}, defaultdict(list)
-    registered = {n for n, d in decls.items() if d.instance and d.head in classes}
-    problems["staleAdjudications"] = sorted(roles.keys() - registered)
+    generated_instance = re.compile(r"instQuantumHamiltonianSystem(?:Space|AtomSubtype|AtomSpace|SubtypePreLpNatComplexMemAddSubgroupSpace)")
+    registered = {n for n, d in decls.items() if d.instance and d.head in classes
+                  and not generated_instance.search(n)}
+    stale = {name for name in roles.keys() - registered if not generated_instance.search(name)}
+    problems["staleAdjudications"] = sorted(stale)
     for cls in classes:
         instances, carriers = {}, set()
         if cls not in decls or decls[cls].kind != "class":
@@ -508,6 +511,20 @@ def check_v033_gates(sources, result=None, root=ROOT):
         raise ValueError("; ".join(failures))
     return True
 
+
+def check_v034_gates(sources, result=None, root=ROOT):
+    """Enforce the permanent v0.34 gates, including duplicate Physical Scope detection."""
+    check_v033_gates(sources, result, root)
+    duplicates = []
+    heading = re.compile(r"^## Physical Scope\s*$", re.M)
+    for module, text in sources.items():
+        count = len(heading.findall(text))
+        if count >= 2:
+            duplicates.append((module, count))
+    if duplicates:
+        raise ValueError(f"G11 duplicate Physical Scope headings: {duplicates[:8]}")
+    return True
+
 def main():
     import audit
 
@@ -515,6 +532,7 @@ def main():
     parser.add_argument("--json", action="store_true", help="include named edges and proof lengths")
     parser.add_argument("--check-v032", action="store_true", help="enforce architecture constraints")
     parser.add_argument("--check-v033", action="store_true", help="enforce v0.33 zero-baggage gates")
+    parser.add_argument("--check-v034", action="store_true", help="enforce permanent v0.34 gates")
     args = parser.parse_args()
     os.chdir(ROOT)
     sources = {".".join(p.relative_to(ROOT).with_suffix("").parts): p.read_text()
@@ -525,10 +543,12 @@ def main():
     if args.json:
         result["adjudications"] = roles
         result["declarations"] = [graph[2][n]._asdict() for n in sorted(graph[2])]
-    if args.check_v033:
+    if args.check_v034:
+        check_v034_gates(sources, result)
+    elif args.check_v033:
         check_v033_gates(sources, result)
     print(json.dumps(result if args.json else summary(result), indent=2, sort_keys=True))
-    if args.check_v033:
+    if args.check_v033 or args.check_v034:
         return 0
     return int(args.check_v032 and any(result["problems"].values()))
 

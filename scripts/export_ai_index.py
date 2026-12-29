@@ -8,6 +8,8 @@ import re
 
 import audit
 import check_repo
+
+ROOT = Path(__file__).resolve().parents[1]
 from docs_build import Structures
 from kernel import require
 
@@ -15,7 +17,7 @@ from kernel import require
 def build_index():
     entries, groups = check_repo.catalog()
     metadata = check_repo.check_semantic_metadata(entries)
-    reviews = audit.records(Path(audit.REGISTRY).read_text(encoding="utf-8"))
+    reviews = audit.records(audit.load_ledger_text(ROOT))
     structures = Structures().rows
     by_file = {}
     for row in structures:

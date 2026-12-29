@@ -12,8 +12,8 @@ import tarfile
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
-MAX_MEMBER_BYTES = 64 * 1024 * 1024
-MAX_TOTAL_BYTES = 512 * 1024 * 1024
+MAX_MEMBER_BYTES = 128 * 1024 * 1024
+MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 URL_TIMEOUT_SECONDS = 30
 
 

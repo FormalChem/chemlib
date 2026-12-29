@@ -59,7 +59,7 @@ def sync_barrels():
         fallback = f"\n/-!\n# {domain_dir.name} barrel module\n\n{domain_dir.name} domain modules.\n-/\n"
         _rewrite_imports(domain_dir / "All.lean", imports, fallback)
     imports = repo.public_imports(sorted(
-        {f"Chemlib.{d.name}.All" for d in dirs} | repo.FOUNDATION_EXCLUSIONS))
+        {f"Chemlib.{d.name}.All" for d in dirs} | set()))
     fallback = ("\n/-!\n# Chemlib root facade\n\n"
                 "Re-exports every domain barrel and the cross-domain dimensional-law layer.\n-/\n")
     _rewrite_imports(Path("Chemlib.lean"), imports, fallback)
@@ -105,6 +105,15 @@ def scaffold(args):
 @[expose] public section
 
 namespace {args.module}
+
+/-! ## Physical Scope
+
+- **Premise structure**: State the bundled mathematical premises used by this module.
+- **Physical idealizations**: State the constitutive or modeling assumptions.
+- **Validity regime**: State the domain and parameter restrictions.
+- **Failure modes**: State when the assumptions or conclusions cease to apply.
+- **Regime-independent results**: State conclusions independent of the physical regime.
+-/
 
 -- Replace this example and update both catalog entries before review.
 theorem identity_example (n : Nat) : id n = n := rfl

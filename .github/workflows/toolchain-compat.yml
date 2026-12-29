@@ -7,7 +7,7 @@ on:
         description: Lean and mathlib release tag
         type: string
         required: true
-        default: v4.37.0
+        default: v4.37.1
   schedule:
     - cron: '0 3 1 * *'
 
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     env:
-      TOOLCHAIN: ${{ inputs.toolchain || 'v4.37.0' }}
+      TOOLCHAIN: ${{ inputs.toolchain || 'v4.37.1' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +51,7 @@ jobs:
               raise ValueError("Could not update just the mathlib revision")
           path.write_text(updated)
           PY
-          lake update && lake exe cache get && lake build && lake lint
+          lake update && lake exe cache get && lake build && lake lint && bash scripts/check_tests.sh && bash scripts/check_examples.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

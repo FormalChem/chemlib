@@ -10,7 +10,7 @@ Chemlib.Foundations.ChemicalMixture:
   Chemlib.Bridges.OsmoticDiluteMixture.instChemicalMixtureFinOfNatNat:
     carrier: Chemlib.Bridges.OsmoticDiluteMixture
     role: data
-    reason: Model inputs include toModelAssumptions, standard, c
+    reason: Model inputs include toPhysicalScope, standard, c
   Chemlib.Bridges.instChemicalMixtureAcidBaseBufferMixtureFinOfNatNat:
     carrier: Chemlib.Bridges.AcidBaseBufferMixture
     role: data
@@ -545,7 +545,7 @@ Chemlib.StatisticalMechanics.CanonicalSystem.CanonicalEnsemble:
   Chemlib.StatisticalMechanics.EinsteinSolid.instCanonicalEnsembleCrystalBath:
     carrier: Chemlib.StatisticalMechanics.EinsteinSolid.CrystalBath
     role: data
-    reason: Model inputs include toModelAssumptions, β
+    reason: Model inputs include toPhysicalScope, β
   Chemlib.StatisticalMechanics.EnsembleEquivalence.instCanonicalEnsembleReplicas:
     carrier: Chemlib.StatisticalMechanics.EnsembleEquivalence.Replicas
     role: data
@@ -577,7 +577,7 @@ Chemlib.StatisticalMechanics.CanonicalSystem.CanonicalEnsemble:
   Chemlib.StatisticalMechanics.IsingChain.instCanonicalEnsembleIsingCanonical:
     carrier: Chemlib.StatisticalMechanics.IsingChain.IsingCanonical
     role: data
-    reason: Model inputs include toModelAssumptions, n
+    reason: Model inputs include toPhysicalScope, n
   Chemlib.StatisticalMechanics.LatticeThermodynamicLimit.instCanonicalEnsembleOpenChain:
     carrier: Chemlib.StatisticalMechanics.LatticeThermodynamicLimit.OpenChain
     role: data

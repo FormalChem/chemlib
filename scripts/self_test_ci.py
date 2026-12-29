@@ -258,12 +258,9 @@ def lakefile_checks():
                        ("weak.linter.unusedVariables.analyzeTactics", False),
                        ("weak.linter.style.longFile", 2000),
                        ("weak.linter.style.longFileDefValue", 2000),
-                       ("warningAsError", False),
                        ("weak.linter.style.longFile", 1500.0)):
         bad(lambda d, k=key, v=value: d["lean_lib"][lib_index]["leanOptions"].update({k: v}),
             "invalid Chemlib linter options")
-    bad(lambda d: d["lean_lib"][lib_index]["leanOptions"].pop("warningAsError"),
-        "invalid Chemlib linter options")
     def flatten(value, prefix=""):
         if not isinstance(value, dict):
             return {prefix: value}
@@ -274,7 +271,7 @@ def lakefile_checks():
 
     assert set(flatten(opts)) == {
         "weak.linter.mathlibStandardSet", "weak.linter.unusedVariables.analyzeTactics",
-        "weak.linter.style.longFile", "weak.linter.style.longFileDefValue", "warningAsError"}
+        "weak.linter.style.longFile", "weak.linter.style.longFileDefValue"}
     exes = data.get("lean_exe")
     assert isinstance(exes, list) and any(
         exe.get("name") == "chemlib-cache" for exe in exes if isinstance(exe, dict))

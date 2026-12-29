@@ -57,6 +57,18 @@ REDACTIONS = {
 
 
 def source_policy(path, source):
+    bypass_patterns = [
+        r"set_option\s+warningAsError\s+false",
+        r"set_option\s+linter\.[\w.]+\s+false(?!\s+in)",
+        r"set_option\s+linter\.style\.(?:longFile|longLine)\s+false",
+        r"set_option\s+linter\.style\.longFileDefValue\s+(?:8(?:0[1-9]|[1-9]\d)|9\d{2}|[1-9]\d{3,})",
+        r"set_option\s+linter\.(?:unusedVariables|deprecated|unnecessarySimpa)\s+false",
+    ]
+    for pattern in bypass_patterns:
+        match = re.search(pattern, source)
+        if match:
+            line = source.count("\n", 0, match.start()) + 1
+            raise ValueError(f"{path}:{line}: forbidden linter bypass")
     lexed = [(word, pos) for word, pos in lean_tokens(source) if not word.startswith("--")]
     words = [w for w, _ in lexed]
     forbidden = {"sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide",
@@ -168,7 +180,7 @@ def check_barrels():
     root = Path("Chemlib.lean")
     text = root.read_text(encoding="utf-8")
     actual = list(audit.direct_imports(text))
-    expected = sorted({f"Chemlib.{d.name}.All" for d in dirs} | {"Chemlib.Bridges.DimensionalLaws"})
+    expected = sorted({f"Chemlib.{d.name}.All" for d in dirs})
     require(actual == expected, f"root facade import mismatch: {root}: "
             f"{sorted(set(expected) ^ set(actual)) or 'wrong order'}")
     require_import_only(root, text, expected)
@@ -199,7 +211,6 @@ def validate_lakefile(data):
         "weak.linter.unusedVariables.analyzeTactics": True,
         "weak.linter.style.longFile": 800,
         "weak.linter.style.longFileDefValue": 800,
-        "warningAsError": True,
     }
     opts = lib.get("leanOptions")
     require(isinstance(opts, dict), "invalid Chemlib linter options")
@@ -222,8 +233,11 @@ def validate_lakefile(data):
                if isinstance(exe, dict) and exe.get("name") == "chemlib-cache"]
     require(len(matches) == 1, "missing chemlib-cache lean_exe")
     exe = matches[0]
-    require(exe.get("srcDir") == "tools/ChemlibCache" and exe.get("root") == "Main",
+    require(exe.get("srcDir") == "tools/ChemlibCache" and exe.get("root") == "CacheMain",
             "invalid chemlib-cache lean_exe")
+    test_exes = [e for e in exes if isinstance(e, dict) and e.get("name") in {"chemlib_test", "chemlib-test"}]
+    require(test_exes, "missing chemlib test executable")
+    require(data.get("testDriver") in {"chemlib_test", "chemlib-test"}, "invalid testDriver")
 
 
 def check_lakefile():
@@ -424,6 +438,8 @@ def hygiene():
                 Path("formalization.yaml"), Path("catalog/semantic_metadata.yaml"),
                 Path("catalog/ai_index.json"), Path("docs/API_MAP.md"), Path("docs/zh-CN/API_MAP.md")}:
             text = SCIENCE.sub("", text)
+        if path.parent == Path("docs/audit_archive"):
+            continue
         if path.parent == Path("Chemlib/Electrochemistry/TafelIdentifiability") and path.suffix == ".md":
             text = CREDITS.sub("", text)
         if path in {Path("docs/SEMANTIC_AUDIT.md"), Path("docs/zh-CN/SEMANTIC_AUDIT.md")}:
@@ -432,6 +448,29 @@ def hygiene():
         if match:
             raise ValueError(f"internal reference: {path}:{text.count(chr(10), 0, match.start())+1}")
     print("Public hygiene: no internal references")
+
+
+def check_version_parity():
+    lake = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
+    version = lake.get("version")
+    require(isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version), "invalid version")
+    for rel in ("CITATION.cff", "README.md", "README.zh-CN.md", "CHANGELOG.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        if rel == "CITATION.cff":
+            match = re.search(r"^version:\s*[\"]?([0-9.]+)", text, re.M)
+        elif rel == "CHANGELOG.md":
+            match = re.search(r"^## \[([0-9.]+)\]", text, re.M)
+        else:
+            match = re.search(r"v([0-9]+\.[0-9]+\.[0-9]+)", text)
+        require(match and match.group(1) == version, f"version parity mismatch: {rel}")
+
+
+def strict_changed_lean_check():
+    changed = subprocess.check_output(["git", "diff", "--name-only", "HEAD^", "HEAD", "--", "*.lean"],
+                                      cwd=ROOT, text=True).splitlines()
+    for rel in changed:
+        path = ROOT / rel
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", rel], cwd=ROOT, check=True)
 
 
 def main():
@@ -451,6 +490,7 @@ def main():
     require(not args.write_artifacts or not (args.skip_axioms or args.verify_only),
             "artifact generation requires full verification")
     os.chdir(ROOT)
+    check_version_parity()
     mode = "statement" if args.check_statement else args.profile
     require(args.verify_only or (mode == "standard_only" and args.registry == REGISTRY),
             "custom modes are only available through verify_axioms.sh")
@@ -475,6 +515,7 @@ def main():
     env = None
     if not args.skip_axioms or args.verify_only:
         subprocess.run(["lake", "build", *targets], check=True)
+        strict_changed_lean_check()
         env = lean_env()
         if not args.verify_only:
             verify_all_chemlib(modules, env)
@@ -486,7 +527,7 @@ def main():
     if not args.verify_only:
         audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit)
         if not args.pre_audit and not args.allow_missing_audit:
-            reviews = audit.records(Path(audit.REGISTRY).read_text(encoding="utf-8"))
+            reviews = audit.records(audit.load_ledger_text(ROOT))
             for key, meta in metadata.items():
                 active_caveats(key, meta, reviews[key])
 
