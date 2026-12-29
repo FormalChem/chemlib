@@ -21,10 +21,26 @@ Two surfaces are versioned, as defined in [`DECISION_MAKING.md`](../DECISION_MAK
   [`catalog/semantic_metadata.yaml`](../catalog/semantic_metadata.yaml).
 - **Full Lean Public API.** Every public element a downstream Lean project can import or
   depend on: public `def`, `abbrev`, `structure`, field and constructor names, `class`,
-  `instance`, `@[chemlib_simp]`, `@[chemlib_dim]`, `@[chemlib_stoich_simp]`,
-  `@[chemlib_thermo_simp]`, and `@[chemlib_maxwell_simp]` attributes, tactic names and
-  syntax, and module import paths, including the domain `All` barrels and the root
-  `Chemlib` facade.
+  `instance`, the public attribute sets `@[chemlib_simp]`, `@[chemlib_dim]`,
+  `@[chemlib_stoich_simp]`, `@[chemlib_thermo_simp]`, and `@[chemlib_maxwell_simp]`, tactic
+  names and syntax, and module import paths, including the domain `All` barrels and the
+  root `Chemlib` facade.
+
+**Propositional versus definitional stability.** Theorem and lemma statements are the primary
+stability surface: a change to any public theorem type is a breaking change under the rules
+below. Definitions are part of the public API only through what the module exposes: files
+using `@[expose] public section` expose the bodies of their declarations to importers, so an
+exposed definition's body is also part of the Full Lean Public API, whereas declarations
+carrying `@[no_expose]` (or placed outside an `@[expose] public section`) keep their
+statement and type stable while withholding their body as an implementation detail.
+
+**Global `@[simp]` policy.** Global `@[simp]` declarations are part of the public
+simplification surface (the `v0.34.0` tree has **143** global `@[simp]` attribute sites;
+`scripts/api_compat.py` reports the count). Adding, removing, or changing the statement of a
+global `@[simp]` declaration is a public API change reviewed under the same SemVer rules;
+`local`/`scoped` simp attributes are implementation details and are not part of the public
+surface. The public attribute sets (`chemlib_simp`, `chemlib_dim`, `chemlib_stoich_simp`,
+`chemlib_thermo_simp`, `chemlib_maxwell_simp`) are likewise versioned surfaces.
 
 ## 2. Pre-1.0 lockstep breaking-change policy
 
@@ -69,7 +85,11 @@ but they are never silent: they are delivered in lockstep with the following obl
 
 After `v1.0.0`, standard semantic versioning applies: removing, renaming, moving, or
 re-typing any Full Lean Public API element raises MAJOR, backward-compatible additions
-raise MINOR, and proof, documentation, and defect fixes raise PATCH.
+raise MINOR, and proof, documentation, and defect fixes raise PATCH. A declaration
+scheduled for removal is first marked with `@[deprecated]` and retained for at least one
+MINOR release before removal in a MAJOR release; the deprecation message names its
+replacement. `scripts/api_compat.py --mode semver-minor` enforces the `v0.34.0` public
+declaration baseline in CI.
 
 ## 3. Release verification contract
 
@@ -87,38 +107,60 @@ internally synchronized:
   (`scripts/docs_build.py --check`, `scripts/export_ai_index.py --check`,
   `scripts/build_blueprint.py --check`). `catalog/type_index.json.gz` is checked against
   the live kernel declaration index.
-- **Kernel-backed architecture metrics.** `scripts/architecture_metrics.py --check-v032`
-  builds its dependency graph from the Lean kernel `Expr.getUsedConstants` and enforces:
-  every retained core class has at least three distinct non-trivial data carriers and at
-  least two distinct external proof-term consumer modules; zero empty-field carriers;
-  zero forwarding stubs; zero `Foundations -> domain` reverse imports; zero transitive
-  `Mathlib.MeasureTheory` / `Mathlib.Analysis.Fourier` imports in `Foundations` core
-  (**19/19**), `Composition` (**11/11**), and `Structure` core (**19/19**, with the
-  explicit barrel/integral exception `Chemlib.Structure.CoulsonFormula` and
-  `Chemlib.Structure.All`); and zero new `*Core` / `*Quantity` / `*Dimensional*`
-  overlays. Separate `*_nonempty` witnesses are reported but excluded from the headline
-  theorem count; median proof length and the `<= 2`-line proof share are reported
-  alongside. The check runs in `.github/workflows/ci.yml`.
-- **Layering guards and anti-gaming tests.** Lean 4.36 `assert_not_exists` and
+- **Kernel-backed architecture metrics.** `scripts/architecture_metrics.py --check`
+  builds its dependency graph from the Lean kernel `Expr.getUsedConstants` and enforces the
+  permanent gates: **11** kernel-admitted core classes, each with at least three distinct
+  non-trivial data carriers and at least two distinct external proof-term consumer modules,
+  with zero empty-field carriers, zero forwarding stubs, zero `Foundations -> domain`
+  reverse imports, zero transitive `Mathlib.MeasureTheory` / `Mathlib.Analysis.Fourier`
+  imports in `Foundations` core (**19/19**), `Composition` (**11/11**), and `Structure` core
+  (**19/19**, with the explicit barrel/integral exception
+  `Chemlib.Structure.CoulsonFormula` and `Chemlib.Structure.All`), and zero new `*Core` /
+  `*Quantity` / `*Dimensional*` overlays (G10); zero `ModelAssumptions` tokens in the kernel
+  type index and source/catalog (G1, G2); zero `*Core` (G4), `*Quantity` (G5), and
+  `*Instances` (G6) modules; the dimensional-module whitelist (G7); zero same-file namespace
+  reopens (G8); and exactly one `## Physical Scope` heading in every non-barrel module (G11,
+  **432 / 432**). Separate `*_nonempty` witnesses are reported but excluded from the headline
+  theorem count; median proof length and the `<= 2`-line proof share are reported alongside.
+  The check runs in `.github/workflows/ci.yml`.
+
+  **G9 retirement rationale.** The one-shot `v0.32 -> v0.33` shrink-only ratchet G9
+  (frozen file and non-empty LOC deltas against `b692c1ae`) was retired in `v0.34.0`. G9 was
+  a migration guard for the zero-baggage cleanup rather than a permanent invariant, and it
+  would block legitimate additive growth; the permanent gates G1, G2, G4–G8, G10, and G11
+  (including the per-module non-empty LOC `<= 800` and line-length `<= 100` limits) continue
+  to bound baggage and module size without freezing the total library size.
+- **Layering guards and anti-gaming tests.** Lean 4.37 `assert_not_exists` and
   `assert_not_imported` guards sit in representative core modules, and a standalone CI
   `#check_assertions!` step verifies them under `warningAsError = true`.
-  `scripts/self_test_ci.py` carries **12** deterministic negative fixtures covering
+  `scripts/self_test_ci.py` carries a deterministic negative-fixture suite covering
   proof-consumption, short-name shadowing, fake success, instance synthesis, carrier
   proliferation, witness inflation, forwarding stubs, reverse imports, `MeasureTheory`
-  leaks, stale type indexes, gzip hygiene, and invalid retirement dispositions.
+  leaks, stale type indexes, gzip hygiene, invalid retirement dispositions, the G11
+  `## Physical Scope` gate, version parity, linter-bypass patterns, archive shard digest
+  tampering, unauthorized manifest package changes, API baseline removal/mutation,
+  `SA-INFRA-Premises` shrinkage, and module-mode axiom faults.
 - **Metadata-only changes are PATCH.** Re-evaluating a semantic audit, updating
   `L0`–`L3` derivation depth, or editing caveats without changing any Lean declaration
   signature is a PATCH-level change; additive modules, declarations, attributes, tactics,
   or import paths are MINOR before `v1.0.0`.
-- **Measured `v0.32.0` state.** **455** Lean files under `Chemlib/` (Δ **−17** files,
-  **−1,541** non-empty LOC, **−2,517** code-only non-empty LOC relative to `v0.31.0`);
-  **420** proved catalog entries with **9,116** verified catalog declarations; **11,011**
-  kernel theorems plus **109** separate `*_nonempty` witnesses (median proof length
-  **4** lines, `<= 2`-line share **28.91%**); **11** kernel-admitted core classes;
-  **49/49** core `Foundations` / `Composition` / `Structure` modules at `MeasureTheory`
-  = 0 and `Analysis.Fourier` = 0; **12** negative CI fixtures; **4** retired entries
-  with **61/61** declaration mappings. This is a clean, baggage-free foundation; it does
-  not yet claim full Mathlib parity.
+- **Measured `v0.34.0` state.** **454** Lean files under `Chemlib/` (**432** non-barrel
+  modules plus **22** domain `All.lean` barrels) and the root `Chemlib.lean` (**455**
+  compiled modules); **419** proved catalog entries with **9,116** registered theorems;
+  **27** audited shared declarations of `Chemlib/Foundations/Premises.lean`; **121**
+  premise structures; **432 / 432** non-barrel modules with exactly one `## Physical Scope`
+  heading; **16,838** public API declarations and **143** global `@[simp]` sites in
+  `catalog/api_baseline.json.gz`; **11,012** kernel theorems plus **107** separate
+  `*_nonempty` witnesses (median proof length **4** lines, `<= 2`-line share **28.90%**);
+  **11** kernel-admitted core classes; **49/49** core `Foundations` / `Composition` /
+  `Structure` modules at `MeasureTheory` = 0 and `Analysis.Fourier` = 0; **13** retired
+  entries; **268** `verified_faithful` / **151** `verified_with_caveats` / **0** `stale`
+  catalog records, with **0 / 419** active entries relying on carried baseline records and
+  superseded records preserved in **8** chronological archive shards under
+  `docs/audit_archive/` (each below 2 MB); `.olean` cache headroom of **1024 MiB** total
+  and **128 MiB** per member in `scripts/get_cache.py`. This is a pre-`v1.0.0` candidate
+  foundation; human domain-chemist review precedes the `v1.0.0` freeze, and full Mathlib
+  parity is not yet claimed.
 
 ## 4. Promotion rules
 
@@ -129,7 +171,7 @@ A module enters the core library only when it satisfies all seven criteria in
 independent dual-blind semantic audit with zero `needs_revision` and zero `stale`
 findings; zero forbidden constructs and `standard_only` axioms; downward-closed imports;
 explicit typed premises with non-vacuity witnesses and the five-point
-`## ModelAssumptions` docstring; physical faithfulness and a real consumption chain; zero
+`## Physical Scope` docstring; physical faithfulness and a real consumption chain; zero
 Mathlib standard linter warnings; and full CI green with catalog synchronization.
 
 Promotion also requires:
@@ -139,7 +181,8 @@ Promotion also requires:
   `reference`, `rationale`, `caveats_en`);
 - an audit record in `docs/SEMANTIC_AUDIT.md` anchored at an immutable commit with two
   independent auditor families disjoint from the authoring family, and the same
-  `record_id` and caveats mirrored in `catalog/semantic_metadata.yaml`;
+  `record_id` and caveats mirrored in `catalog/semantic_metadata.yaml` (auditor model
+  identity is self-attested; human domain-chemist review precedes `v1.0.0`);
 - regeneration of `catalog/ai_index.json` and the blueprint sources, and an update of
   the domain barrel (`Chemlib/<Domain>/All.lean`) and `scripts/Chemlib/LintAll.lean`.
 
@@ -152,8 +195,8 @@ A new carrier-parameterized typeclass is promoted only when it:
 - has at least two distinct external proof-term consumer modules, verified through the
   Lean kernel `Expr.getUsedConstants` dependency graph with explicit carrier adjudication
   in `catalog/carriers.yaml`;
-- is registered in `scripts/architecture_metrics.py` and raises the versioned threshold
-  check (`--check-v032` and successors);
+- is registered in `scripts/architecture_metrics.py` and passes the permanent threshold
+  check (`--check`);
 - documents the class, its carrier data, and its instances in
   [`API_MAP.md`](API_MAP.md) and [`zh-CN/API_MAP.md`](zh-CN/API_MAP.md);
 - adds a regression check in `ChemlibTest/` that exercises the class through at least one
@@ -176,8 +219,8 @@ A new tactic or simp attribute is promoted only when it:
   applicable (in `v0.32.0`, `chemlib_crn`, `chemlib_maxwell`, `chemlib_convert`, and
   `chemlib_interval` are genuine `elab`/`TacticM`/`MetaM` decision procedures deployed in
   real `Chemlib/` theorems, with standalone tests in
-  `ChemlibTest/V31TacticsCRN.lean`, `ChemlibTest/V31TacticsMaxwell.lean`, and
-  `ChemlibTest/V31TacticsUnits.lean`);
+  `ChemlibTest/TacticsCRN.lean`, `ChemlibTest/TacticsMaxwell.lean`, and
+  `ChemlibTest/TacticsUnits.lean`);
 - is listed in the tactics section of [`API_MAP.md`](API_MAP.md) and its Chinese mirror;
 - is exercised by a dedicated regression suite in `ChemlibTest/`;
 - is reflected in the architecture metric counts for chemistry tactic modules and
@@ -210,16 +253,19 @@ lake exe module-system
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/export_ai_index.py --check
 python3 -B scripts/build_blueprint.py --check
-python3 -B scripts/architecture_metrics.py --check-v032
+python3 -B scripts/architecture_metrics.py --check
 python3 -B scripts/self_test_ci.py
+python3 -B scripts/api_compat.py --mode report
 python3 -B scripts/check_repo.py
+lake test
 bash scripts/check_examples.sh
+bash scripts/check_tests.sh
 ```
 
 CI additionally runs the standalone import-assertion check:
 
 ```bash
-printf 'import Chemlib.LintAll\nimport Mathlib.Analysis.Calculus.Conformal.NormedSpace\nimport Mathlib.Topology.Compactification.StoneCech\n#check_assertions!\n' | lean -j1 -DwarningAsError=true --stdin
+printf 'import Chemlib.LintAll\nimport Mathlib.Analysis.Calculus.Conformal.NormedSpace\nimport Mathlib.Topology.Compactification.StoneCech\n#check_assertions!\n' | lake env lean -j1 -DwarningAsError=true --stdin
 ```
 
 The release must report **100%** audit coverage with zero `stale` entries, satisfy the

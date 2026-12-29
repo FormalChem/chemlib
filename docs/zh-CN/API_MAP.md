@@ -92,14 +92,14 @@ import Chemlib.Foundations.Units
 | `AdsorptionIsotherm` | `Chemlib.SurfaceAndCatalysis.IsothermInterface`（载体位于 `Chemlib.SurfaceAndCatalysis.IsothermClass`） | `coverage : α → ℝ → ℝ`，以及非负性、单位上界、单调性与零压定律 | `LangmuirSite`、`TemkinSurface`、`CompetitiveSlice` |
 | `ActivatedRateLaw` | `Chemlib.Kinetics.ActivatedRateInterface`（载体位于 `Chemlib.Kinetics.ActivatedRateClass`） | `prefactor`、`barrier`、`rate`，以及正前因子与 Boltzmann 因子定律 `rate_eq` | `ArrheniusProcess`、`InterfacialProcess`、`ButlerVolmerAnodic` |
 | `EquationOfState` | `Chemlib.Thermodynamics.EquationOfStateInterface`（载体位于 `Chemlib.Thermodynamics.EquationOfStateClass`） | `minVolume`、`gasConstant`、`pressure`，以及非负排除体积与正气相常数 | `IdealGasEOS`、`VanDerWaalsEOS` |
-| `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalInterface`（载体位于 `Chemlib.StatisticalMechanics.CanonicalSystem`） | `invTemp`、`partitionZ`、`meanEnergy`、`energyVariance`、`freeEnergy`、`heatCapacity`，以及 `partitionZ_pos`、`energyVariance_nonneg`、`heatCapacity_eq`、`freeEnergy_eq` | `EnsembleCore.SummableEnsemble`、`BoltzmannCanonical`、`FinsetCanonical` |
-| `StoichiometricSystem` | `Chemlib.Foundations.StoichiometricSystemClass`（载体位于 `Chemlib.Bridges.StoichiometricSystemInterface`） | `ν : M → Matrix S R ℤ` 每条反应的带符号物种变化、`change : M → (R → ℝ) → S → ℝ`，以及 `balance : change m v = (castReal (ν m)).mulVec v` | `KineticStoich`、`PetriStoich`、`OpenNetworkStoich`、`InternalOpenStoich`、`ReactorStoich` |
-| `LinearTransportLaw` | `Chemlib.Foundations.LinearTransportClass`（载体位于 `Chemlib.Bridges.LinearTransportInterface`） | 电导 `L : M → ℝ` 与通量 `J : M → ℝ → ℝ`，满足 `0 ≤ L m` 与 `J m x = L m * x`；配套的 `LinearFluxLaw`（普通结构体）以 `response : M → E →L[ℝ] E →L[ℝ] ℝ` 配对检验力与驱动力 | `FickSlab`、`DarcyColumn`、`ViscousPipe`、`DiffusionFilm`、`ElectrolyteMigration`、`OnsagerLinearFlux` |
+| `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalInterface`（载体位于 `Chemlib.StatisticalMechanics.CanonicalSystem`） | `invTemp`、`partitionZ`、`meanEnergy`、`energyVariance`、`freeEnergy`、`heatCapacity`，以及 `partitionZ_pos`、`energyVariance_nonneg`、`heatCapacity_eq`、`freeEnergy_eq` | `BoltzmannCanonical`、`FinsetCanonical` |
+| `StoichiometricSystem` | `Chemlib.Foundations.StoichiometricSystemClass`（载体位于 `Chemlib.Bridges.StoichiometricSystemInterface`） | `ν : M → Matrix S R ℤ` 每条反应的带符号物种变化、`change : M → (R → ℝ) → S → ℝ`，以及 `balance : change m v = (castReal (ν m)).mulVec v` | `KineticStoich`、`PetriStoich`、`InternalOpenStoich`、`ReactorStoich` |
+| `LinearTransportLaw` | `Chemlib.Foundations.LinearTransportClass`（载体位于 `Chemlib.Bridges.LinearTransportInterface`） | 电导 `L : M → ℝ` 与通量 `J : M → ℝ → ℝ`，满足 `0 ≤ L m` 与 `J m x = L m * x`；配套的 `LinearFluxLaw`（普通结构体）以 `response : M → E →L[ℝ] E →L[ℝ] ℝ` 配对检验力与驱动力 | `FickSlab`、`DarcyColumn`、`ViscousPipe`、`DiffusionFilm`、`ElectrolyteMigration` |
 | `ReversibleInterface` | `Chemlib.Kinetics.ReversibleClass`（载体位于 `Chemlib.Kinetics.ReversibleInterface`） | `domain`、正分支 `fwd` 与 `rev`、无量纲 `affinity`，满足 `fwd / rev = exp affinity` | `ButlerVolmer`、`CurrentPair`、`MarcusPair`、`Donnan`、`Haldane`、`CycleEdge` |
 | `ChemicalMixture` | `Chemlib.Foundations.ChemicalSystemClass`（载体位于 `ChemicalSystemModels`、`FluidPhases`、`SolutionMixtures` 及其他领域模块） | `moles`、`chemPot`、`stdChemPot`、`activity` 与 `thermalState`，满足物质的量非负、总物质的量正与活度正 | `ActivityMixtureState`、`IdealMixtureState`、`StablePhase`、`MargulesBinaryMixture`、`OpenReservoirMixture`、`FugacityActivityMixture`、`IdealGasMixState`、`RedoxNernstMixture`、`DebyeHuckelElectrolyteMixture`、`HenryDiluteSolutionMixture`、`RaoultVLEMixture`、`AcidBaseBufferMixture`、`FloryHugginsPolymerMixture`、`OsmoticDiluteMixture`、`IdealGasPhaseState`、`NobleAbelPhaseState`、`VanDerWaalsStablePhase`、`SecondVirialStablePhase`、`RedlichKwongStablePhase`、`BerthelotStablePhase`、`IdealVaporPhaseState`、`CanonicalIdealGasPhase`、`GrandCanonicalIdealGasPhase`、`FloryHugginsSolutionPhase`、`OsmoticVirialSolutionPhase`、`SommerfeldColdFermiPhase` |
 | `ThermodynamicPhase` | `Chemlib.Thermodynamics.PhaseClass`（载体位于 `FluidPhases` 及其他领域模块） | 摩尔量 `temperature`、`pressure`、`molarVolume`、`molarInternalEnergy`、`molarEntropy`、`molarHelmholtz`、`molarEnthalpy`、`molarGibbs`、`isothermalCompressibility`、`heatCapacityP`、`heatCapacityV`，满足 Legendre 恒等式与 `Cp ≥ Cv` | `StablePhase`、`IdealGasPhaseState`、`NobleAbelPhaseState`、`VanDerWaalsStablePhase`、`SecondVirialStablePhase`、`RedlichKwongStablePhase`、`BerthelotStablePhase`、`IdealVaporPhaseState`、`CanonicalIdealGasPhase`、`GrandCanonicalIdealGasPhase`、`FloryHugginsSolutionPhase`、`OsmoticVirialSolutionPhase`、`SommerfeldColdFermiPhase` |
 | `ReactionNetworkSystem` | `Chemlib.Kinetics.ReactionNetworkClass`（载体位于 `ReactionNetworkClass` 的消费模块） | 带 `Fintype`/`DecidableEq` 实例的有限复合物与反应标签类型、具体 `ReactionNetwork` 与正 `rateConst` | `ratedSystem`、`exchangeSystem`、`FirstOrderDecayNetwork`、`ParallelBranchingNetwork`、`LindemannMechanismNetwork`、`AutocatalyticNetwork`、`PairedReversibleNetwork`、`ConsecutiveSeriesNetwork`、`BrusselatorNetwork`、`LotkaVolterraNetwork`、`LangmuirHinshelwoodNetwork`、`EleyRidealNetwork` |
-| `QuantumHamiltonianSystem` | `Chemlib.QuantumChemistry.Operators.HamiltonianClass`（载体位于 `HamiltonianModels`、`SelfAdjoint` 及其他领域模块） | `op : Q → DenselyDefinedSymmetricOp H`、`energyLowerBound` 与二次型 `lowerBound` | `SemiboundedObservable`、`MatrixSystem`、`Hydrogen.Atom`、`HarmonicOscillatorHamiltonian`、`PauliZeemanHamiltonian`、`FockOperatorSystem`、`ProjectedTrialHamiltonian`、`DegeneratePerturbedHamiltonian`、`PerturbedHamiltonian`、`RigidRotorHamiltonian`、`TwoLevelRabiHamiltonian`、`SymmetryBlockHamiltonian` |
+| `QuantumHamiltonianSystem` | `Chemlib.QuantumChemistry.Operators.HamiltonianClass`（载体位于 `HamiltonianModels`、`SelfAdjoint` 及其他领域模块） | `op : Q → DenselyDefinedSymmetricOp H`、`energyLowerBound` 与二次型 `lowerBound` | `SemiboundedObservable`、`MatrixSystem`、`Hydrogen.Atom`、`HarmonicOscillatorHamiltonian`、`PauliZeemanHamiltonian`、`ProjectedTrialHamiltonian`、`DegeneratePerturbedHamiltonian`、`PerturbedHamiltonian`、`RigidRotorHamiltonian`、`TwoLevelRabiHamiltonian`、`SymmetryBlockHamiltonian` |
 
 ### `AdsorptionIsotherm`
 
@@ -342,7 +342,7 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 | `Chemlib.Dynamics.NeumannPoincareRD` | `t ≥ 0` 上的前向 `ForwardMultiFlow` 与显式空间非均匀（`ε ≠ 0`）双物种可逆 `A ⇌ B` 解，给出 Neumann Green 规则、无条件的 `ForwardSpatialGap ((π/L)^2)` 与指数收敛 |
 
 回归测试：`ChemlibTest/ChemTactics.lean`（98 条断言，覆盖 `chemlib_units` 目标守卫与
-`chemlib_simp_all` 的标量求解）与 `ChemlibTest/V29NewAPIs.lean`（v0.29.0 新增公共 API 检查）。
+`chemlib_simp_all` 的标量求解）与 `ChemlibTest/FoundationsBridgesAPIs.lean`（v0.29.0 新增公共 API 检查）。
 
 ### 核心对象实例与理论化学模块（`v0.30.0`）
 
@@ -375,8 +375,8 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 | `Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle` | m 步单环催化循环的 Christiansen 周转、Campbell 和与 BEP 速率 |
 | `Chemlib.Thermodynamics.ExcessGibbsPhaseEq` | NRTL/Wilson/Margules 过量 Gibbs 模型、切平面距离与包络相界 |
 
-回归测试：`ChemlibTest/V30NewAPIs.lean`（v0.30.0 新增公共 API 检查）与
-`ChemlibTest/V30Tactics.lean`（`chemlib_convert`、`chemlib_bound`、`chemlib_maxwell` 与
+回归测试：`ChemlibTest/PolymerBioMaterialsAPIs.lean`（v0.30.0 新增公共 API 检查）与
+`ChemlibTest/TacticsCore.lean`（`chemlib_convert`、`chemlib_bound`、`chemlib_maxwell` 与
 `chemlib_crn` 检查）。
 
 ### 连续分析与结构模块（`v0.31.0`）
@@ -406,8 +406,8 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 | `Chemlib.Thermodynamics.FluidPhases` | 稳定 EOS 分支上的单组分 `ChemicalMixture` / `ThermodynamicPhase` 载体 |
 | `Chemlib.Thermodynamics.SolutionMixtures` | 二元 Margules 溶液、储库、逸度–活度与理想气体混合物的 `ChemicalMixture` 载体 |
 
-回归测试：`ChemlibTest/V31TacticsCRN.lean`、`ChemlibTest/V31TacticsMaxwell.lean` 与
-`ChemlibTest/V31TacticsUnits.lean`（`chemlib_crn`、`chemlib_maxwell`、`chemlib_convert` 与
+回归测试：`ChemlibTest/TacticsCRN.lean`、`ChemlibTest/TacticsMaxwell.lean` 与
+`ChemlibTest/TacticsUnits.lean`（`chemlib_crn`、`chemlib_maxwell`、`chemlib_convert` 与
 `chemlib_interval` 的正面与负面守卫检查）。
 
 ## 3. SI 单位与量纲定律
@@ -510,20 +510,20 @@ example : Pressure + Volume = Energy := by dim_eq
   （`first | dim_eq | simp only [chemlib_simp]`）。
 - `chemlib_auto`（`Chemlib.Meta.Automation`）按顺序尝试 `dim_eq`、`positivity`、`fun_prop`
   与 `simp only [chemlib_simp]`。
-- `chemlib_pos`（`Chemlib.Meta.ChemTacticsCore`）把 `Premises` 结构体继承的正性字段暴露给
+- `chemlib_pos`（`Chemlib.Meta.Basic`）把 `Premises` 结构体继承的正性字段暴露给
   `positivity`，在 `UnitScale.scale` 换算下保持正性，并在需要时对量的实坐标重试，以证明
   严格正、非负或非零目标。
-- `chemlib_units`（`Chemlib.Meta.ChemTacticsCore`）先用 `isUnitEquality` / `containsReading`
+- `chemlib_units`（`Chemlib.Meta.Basic`）先用 `isUnitEquality` / `containsReading`
   检查目标，拒绝非等式（含 `≠`）以及不带量、读数或标度因子的纯标量等式；随后证明量纲
   恒等式，或把量及其读数的等式化归为标量算术，并用 `chemlib_pos` 消去可证非零的因子。
-- `chemlib_simp_all`（`Chemlib.Meta.ChemTacticsCore`）先用化学化简集合化简并以 `chemlib_pos`
+- `chemlib_simp_all`（`Chemlib.Meta.Basic`）先用化学化简集合化简并以 `chemlib_pos`
   消除附带条件，再用 `chemlib_pos` 或共享的单位求解器关闭剩余目标，在化简抹去单位信息后
   仍保留标量求解。
 - `chemlib_stoich`（`Chemlib.Meta.StoichTactics`）使用 `@[chemlib_stoich_simp]` 规则关闭化学计量守恒、
   正交性与反应进度目标。
 - `chemlib_thermo`（`Chemlib.Meta.ThermoTactics`）使用 `@[chemlib_thermo_simp]` 规则化简 Legendre
   变换、Gibbs–Helmholtz 与 Maxwell 代数目标。零环四层结构为 `DomainSimpSets`（L0）、
-  `ChemTacticsCore`（L1）、`StoichTactics` 与 `ThermoTactics`（L1）以及 `ChemTactics` 门面；
+  `Basic`（L1）、`StoichTactics` 与 `ThermoTactics`（L1）以及 `ChemTactics` 门面；
   `chemlib_stoich_simp` 与 `chemlib_thermo_simp` 属性头在 `Chemlib.Meta.DomainSimpSets` 中注册。
 - `chemlib_convert`（`Chemlib.Meta.UnitConvertTactics`）在标定单位标度（eV、bar、atm、Å、kJ/mol、
   kcal/mol、Bohr、Hartree、波数）下展开化学读数的相干因子而不展开实幂，再用 `norm_num`、
@@ -595,7 +595,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 11 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
 | 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 13 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细、量纲化高分子定律 |
 | 量子化学 | `Chemlib.QuantumChemistry.All` | 37 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分、Löwdin 正交化、无界对称算子、谱桥接、Kato–Rellich 微扰、自伴性与二次型界、Laguerre 多项式、氢原子能谱、哈密顿量类型类与模型、Hartree–Fock 存在性、分子对称作用、Coulomb Hardy 界、离散谱与轨道矩阵、自由 Laplacian、三维 Coulomb 自伴性、分子点群 L² 对称性、对称可观测量核心 |
-| 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 16 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离、量纲化光谱定律 |
+| 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 16 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离、SALC 分子轨道选择、量纲化光谱定律 |
 | 统计力学 | `Chemlib.StatisticalMechanics.All` | 36 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin、正则系综接口、热力学极限、晶格热力学极限、Ising 相变、二维 Peierls 网格与轮廓、中心化方格 Ising、方格 DLR 共存、立方剖分极限 |
 | 分子结构 | `Chemlib.Structure.All` | 20 | 化学图与分子图、Pólya 计数、Burnside 轨道、Cayley–Prüfer、Wiener 指数、匹配多项式、Sachs 定理与 Sachs 定理核心模块、邻接谱、点群作用、构型流形、四面体手性、分子结构类型类 |
 | 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 23 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Langmuir–Hinshelwood、位点阻塞、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、单环催化循环、等温线接口、量纲化催化定律 |
@@ -635,7 +635,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 ## 7. 定理检索命令行工具
 
 `scripts/search_theorems.py` 无需构建 Lean 即可检索已索引目录（`catalog/ai_index.json`）
-与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**22,825** 条公共声明）。
+与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**22,937** 条公共声明）。
 它匹配定理名、签名、条目标题与条目 ID，并可按领域、类型类绑定、前提结构体或
 Loogle 风格 `--type` 模式（任意位置常量，或 `假设 |- 结论头`）过滤：
 

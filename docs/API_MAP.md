@@ -103,14 +103,14 @@ external proof-term consumer modules.
 | `AdsorptionIsotherm` | `Chemlib.SurfaceAndCatalysis.IsothermInterface` (carriers in `Chemlib.SurfaceAndCatalysis.IsothermClass`) | `coverage : α → ℝ → ℝ` with nonnegativity, unit bound, monotonicity, and zero-pressure laws | `LangmuirSite`, `TemkinSurface`, `CompetitiveSlice` |
 | `ActivatedRateLaw` | `Chemlib.Kinetics.ActivatedRateInterface` (carriers in `Chemlib.Kinetics.ActivatedRateClass`) | `prefactor`, `barrier`, `rate` with positive prefactor and the Boltzmann-factor law `rate_eq` | `ArrheniusProcess`, `InterfacialProcess`, `ButlerVolmerAnodic` |
 | `EquationOfState` | `Chemlib.Thermodynamics.EquationOfStateInterface` (carriers in `Chemlib.Thermodynamics.EquationOfStateClass`) | `minVolume`, `gasConstant`, `pressure` with nonnegative excluded volume and positive gas constant | `IdealGasEOS`, `VanDerWaalsEOS` |
-| `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalInterface` (carriers in `Chemlib.StatisticalMechanics.CanonicalSystem`) | `invTemp`, `partitionZ`, `meanEnergy`, `energyVariance`, `freeEnergy`, `heatCapacity` with `partitionZ_pos`, `energyVariance_nonneg`, `heatCapacity_eq`, `freeEnergy_eq` | `EnsembleCore.SummableEnsemble`, `BoltzmannCanonical`, `FinsetCanonical` |
-| `StoichiometricSystem` | `Chemlib.Foundations.StoichiometricSystemClass` (carriers in `Chemlib.Bridges.StoichiometricSystemInterface`) | `ν : M → Matrix S R ℤ` signed species counts per reaction, `change : M → (R → ℝ) → S → ℝ`, and `balance : change m v = (castReal (ν m)).mulVec v` | `KineticStoich`, `PetriStoich`, `OpenNetworkStoich`, `InternalOpenStoich`, `ReactorStoich` |
-| `LinearTransportLaw` | `Chemlib.Foundations.LinearTransportClass` (carriers in `Chemlib.Bridges.LinearTransportInterface`) | `L : M → ℝ` conductance and `J : M → ℝ → ℝ` flux with `0 ≤ L m` and `J m x = L m * x`; companion `LinearFluxLaw` (a plain structure) pairs test and driving forces through `response : M → E →L[ℝ] E →L[ℝ] ℝ` | `FickSlab`, `DarcyColumn`, `ViscousPipe`, `DiffusionFilm`, `ElectrolyteMigration`, `OnsagerLinearFlux` |
+| `CanonicalEnsemble` | `Chemlib.StatisticalMechanics.CanonicalInterface` (carriers in `Chemlib.StatisticalMechanics.CanonicalSystem`) | `invTemp`, `partitionZ`, `meanEnergy`, `energyVariance`, `freeEnergy`, `heatCapacity` with `partitionZ_pos`, `energyVariance_nonneg`, `heatCapacity_eq`, `freeEnergy_eq` | `BoltzmannCanonical`, `FinsetCanonical` |
+| `StoichiometricSystem` | `Chemlib.Foundations.StoichiometricSystemClass` (carriers in `Chemlib.Bridges.StoichiometricSystemInterface`) | `ν : M → Matrix S R ℤ` signed species counts per reaction, `change : M → (R → ℝ) → S → ℝ`, and `balance : change m v = (castReal (ν m)).mulVec v` | `KineticStoich`, `PetriStoich`, `InternalOpenStoich`, `ReactorStoich` |
+| `LinearTransportLaw` | `Chemlib.Foundations.LinearTransportClass` (carriers in `Chemlib.Bridges.LinearTransportInterface`) | `L : M → ℝ` conductance and `J : M → ℝ → ℝ` flux with `0 ≤ L m` and `J m x = L m * x`; companion `LinearFluxLaw` (a plain structure) pairs test and driving forces through `response : M → E →L[ℝ] E →L[ℝ] ℝ` | `FickSlab`, `DarcyColumn`, `ViscousPipe`, `DiffusionFilm`, `ElectrolyteMigration` |
 | `ReversibleInterface` | `Chemlib.Kinetics.ReversibleClass` (carriers in `Chemlib.Kinetics.ReversibleInterface`) | `domain`, positive branches `fwd` and `rev`, and dimensionless `affinity` with `fwd / rev = exp affinity` | `ButlerVolmer`, `CurrentPair`, `MarcusPair`, `Donnan`, `Haldane`, `CycleEdge` |
 | `ChemicalMixture` | `Chemlib.Foundations.ChemicalSystemClass` (carriers in `ChemicalSystemModels`, `FluidPhases`, `SolutionMixtures`, and other domain modules) | `moles`, `chemPot`, `stdChemPot`, `activity`, and `thermalState` with nonnegative moles, positive total moles, and positive activities | `ActivityMixtureState`, `IdealMixtureState`, `StablePhase`, `MargulesBinaryMixture`, `OpenReservoirMixture`, `FugacityActivityMixture`, `IdealGasMixState`, `RedoxNernstMixture`, `DebyeHuckelElectrolyteMixture`, `HenryDiluteSolutionMixture`, `RaoultVLEMixture`, `AcidBaseBufferMixture`, `FloryHugginsPolymerMixture`, `OsmoticDiluteMixture`, `IdealGasPhaseState`, `NobleAbelPhaseState`, `VanDerWaalsStablePhase`, `SecondVirialStablePhase`, `RedlichKwongStablePhase`, `BerthelotStablePhase`, `IdealVaporPhaseState`, `CanonicalIdealGasPhase`, `GrandCanonicalIdealGasPhase`, `FloryHugginsSolutionPhase`, `OsmoticVirialSolutionPhase`, `SommerfeldColdFermiPhase` |
 | `ThermodynamicPhase` | `Chemlib.Thermodynamics.PhaseClass` (carriers in `FluidPhases` and other domain modules) | molar `temperature`, `pressure`, `molarVolume`, `molarInternalEnergy`, `molarEntropy`, `molarHelmholtz`, `molarEnthalpy`, `molarGibbs`, `isothermalCompressibility`, `heatCapacityP`, `heatCapacityV` with Legendre identities and `Cp ≥ Cv` | `StablePhase`, `IdealGasPhaseState`, `NobleAbelPhaseState`, `VanDerWaalsStablePhase`, `SecondVirialStablePhase`, `RedlichKwongStablePhase`, `BerthelotStablePhase`, `IdealVaporPhaseState`, `CanonicalIdealGasPhase`, `GrandCanonicalIdealGasPhase`, `FloryHugginsSolutionPhase`, `OsmoticVirialSolutionPhase`, `SommerfeldColdFermiPhase` |
 | `ReactionNetworkSystem` | `Chemlib.Kinetics.ReactionNetworkClass` (carriers in `ReactionNetworkClass` consumers) | finite complex and reaction label types with `Fintype`/`DecidableEq` instances, a concrete `ReactionNetwork`, and positive `rateConst` | `ratedSystem`, `exchangeSystem`, `FirstOrderDecayNetwork`, `ParallelBranchingNetwork`, `LindemannMechanismNetwork`, `AutocatalyticNetwork`, `PairedReversibleNetwork`, `ConsecutiveSeriesNetwork`, `BrusselatorNetwork`, `LotkaVolterraNetwork`, `LangmuirHinshelwoodNetwork`, `EleyRidealNetwork` |
-| `QuantumHamiltonianSystem` | `Chemlib.QuantumChemistry.Operators.HamiltonianClass` (carriers in `HamiltonianModels`, `SelfAdjoint`, and other domain modules) | `op : Q → DenselyDefinedSymmetricOp H`, `energyLowerBound`, and a quadratic-form `lowerBound` | `SemiboundedObservable`, `MatrixSystem`, `Hydrogen.Atom`, `HarmonicOscillatorHamiltonian`, `PauliZeemanHamiltonian`, `FockOperatorSystem`, `ProjectedTrialHamiltonian`, `DegeneratePerturbedHamiltonian`, `PerturbedHamiltonian`, `RigidRotorHamiltonian`, `TwoLevelRabiHamiltonian`, `SymmetryBlockHamiltonian` |
+| `QuantumHamiltonianSystem` | `Chemlib.QuantumChemistry.Operators.HamiltonianClass` (carriers in `HamiltonianModels`, `SelfAdjoint`, and other domain modules) | `op : Q → DenselyDefinedSymmetricOp H`, `energyLowerBound`, and a quadratic-form `lowerBound` | `SemiboundedObservable`, `MatrixSystem`, `Hydrogen.Atom`, `HarmonicOscillatorHamiltonian`, `PauliZeemanHamiltonian`, `ProjectedTrialHamiltonian`, `DegeneratePerturbedHamiltonian`, `PerturbedHamiltonian`, `RigidRotorHamiltonian`, `TwoLevelRabiHamiltonian`, `SymmetryBlockHamiltonian` |
 
 ### `AdsorptionIsotherm`
 
@@ -361,7 +361,7 @@ Deep theoretical-chemistry modules (all `sorry`-free, zero custom axioms):
 
 Regression suites: `ChemlibTest/ChemTactics.lean` (98 assertions covering the
 `chemlib_units` goal guard and `chemlib_simp_all` scalar solving) and
-`ChemlibTest/V29NewAPIs.lean` (public API checks for the v0.29.0 additions).
+`ChemlibTest/FoundationsBridgesAPIs.lean` (public API checks for the v0.29.0 additions).
 
 ### Core object instances and theoretical-chemistry modules (`v0.30.0`)
 
@@ -394,8 +394,8 @@ New proved modules (all `sorry`-free, zero custom axioms):
 | `Chemlib.SurfaceAndCatalysis.UnicyclicCatalyticCycle` | Christiansen turnover for the m-step unicyclic catalytic cycle, Campbell sum, and BEP rate |
 | `Chemlib.Thermodynamics.ExcessGibbsPhaseEq` | NRTL/Wilson/Margules excess Gibbs models, tangent-plane distance, and envelope phase bounds |
 
-Regression suites: `ChemlibTest/V30NewAPIs.lean` (public API checks for the v0.30.0
-additions) and `ChemlibTest/V30Tactics.lean` (checks for `chemlib_convert`,
+Regression suites: `ChemlibTest/PolymerBioMaterialsAPIs.lean` (public API checks for the
+v0.30.0 additions) and `ChemlibTest/TacticsCore.lean` (checks for `chemlib_convert`,
 `chemlib_bound`, `chemlib_maxwell`, and `chemlib_crn`).
 
 ### Continuous analysis and structural modules (`v0.31.0`)
@@ -425,8 +425,8 @@ Relocated and extended modules:
 | `Chemlib.Thermodynamics.FluidPhases` | single-component `ChemicalMixture` / `ThermodynamicPhase` carriers on stable EOS branches |
 | `Chemlib.Thermodynamics.SolutionMixtures` | `ChemicalMixture` carriers for binary Margules solutions, reservoirs, fugacity–activity, and ideal-gas mixtures |
 
-Regression suites: `ChemlibTest/V31TacticsCRN.lean`, `ChemlibTest/V31TacticsMaxwell.lean`, and
-`ChemlibTest/V31TacticsUnits.lean` (positive and negative-guard checks for `chemlib_crn`,
+Regression suites: `ChemlibTest/TacticsCRN.lean`, `ChemlibTest/TacticsMaxwell.lean`, and
+`ChemlibTest/TacticsUnits.lean` (positive and negative-guard checks for `chemlib_crn`,
 `chemlib_maxwell`, `chemlib_convert`, and `chemlib_interval`).
 
 ## 3. SI units and dimensional laws
@@ -543,16 +543,16 @@ discharger extensions used throughout the library.
   a quantity expression (`first | dim_eq | simp only [chemlib_simp]`).
 - `chemlib_auto` (`Chemlib.Meta.Automation`) tries, in order,
   `dim_eq`, `positivity`, `fun_prop`, and `simp only [chemlib_simp]`.
-- `chemlib_pos` (`Chemlib.Meta.ChemTacticsCore`) proves strict positivity, nonnegativity,
+- `chemlib_pos` (`Chemlib.Meta.Basic`) proves strict positivity, nonnegativity,
   or nonzeroness by exposing the positivity fields inherited from `Premises`
   structures to `positivity`, retaining positivity through `UnitScale.scale`
   conversions and retrying on the real coordinates of quantities.
-- `chemlib_units` (`Chemlib.Meta.ChemTacticsCore`) first checks the goal with
+- `chemlib_units` (`Chemlib.Meta.Basic`) first checks the goal with
   `isUnitEquality` / `containsReading`, rejecting non-equalities (including `≠`) and
   pure scalar equalities without a quantity, reading, or scale factor; it then proves
   a dimension identity or reduces an equality of quantities or readings to scalar
   arithmetic, clearing provably nonzero factors with `chemlib_pos`.
-- `chemlib_simp_all` (`Chemlib.Meta.ChemTacticsCore`) simplifies with the chemistry simp
+- `chemlib_simp_all` (`Chemlib.Meta.Basic`) simplifies with the chemistry simp
   set while discharging side conditions through `chemlib_pos`, then closes the
   remaining goal with `chemlib_pos` or the shared unit solver, retaining scalar solving
   after simplification erases the unit information.
@@ -560,7 +560,7 @@ discharger extensions used throughout the library.
   orthogonality, and reaction-extent goals with the `@[chemlib_stoich_simp]` rules.
 - `chemlib_thermo` (`Chemlib.Meta.ThermoTactics`) simplifies Legendre-transform,
   Gibbs–Helmholtz, and Maxwell-algebra goals with the `@[chemlib_thermo_simp]` rules.
-  The zero-cycle four-layer stack is `DomainSimpSets` (L0), `ChemTacticsCore` (L1),
+  The zero-cycle four-layer stack is `DomainSimpSets` (L0), `Basic` (L1),
   `StoichTactics` and `ThermoTactics` (L1), and the `ChemTactics` facade; the
   attribute heads `chemlib_stoich_simp` and `chemlib_thermo_simp` are registered in
   `Chemlib.Meta.DomainSimpSets`.
@@ -689,7 +689,7 @@ the library and demonstrates a usage pattern end to end.
 ## 7. Theorem search CLI
 
 `scripts/search_theorems.py` searches the indexed catalog (`catalog/ai_index.json`)
-and the pure-AST declaration type index (`catalog/type_index.json.gz`, **22,825** public
+and the pure-AST declaration type index (`catalog/type_index.json.gz`, **22,937** public
 declarations) without building Lean. It matches theorem names, signatures, entry
 titles, and entry IDs, and can filter by domain, typeclass binder, premise structure,
 or a Loogle-style `--type` pattern (constants anywhere, or `hypotheses |- conclusion

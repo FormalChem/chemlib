@@ -39,7 +39,7 @@
 \leanok
 \uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Meta.Basic}
 \proves{Chemlib.Dynamics.NeumannPoincare.wirtinger}
-\noindent\textit{Primary literature:} Chemlib/Dynamics/NeumannPoincare.lean\par
+\noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed. (2010), §5.8; Strauss, Partial Differential Equations, 2nd ed. (2008), Ch. 4.\par
 
 \section{Forward Neumann reaction and diffusion}
 \label{Chemlib.Dynamics.NeumannPoincareRD}
@@ -47,7 +47,7 @@
 \leanok
 \uses{Chemlib.Dynamics.NeumannPoincare,Chemlib.Dynamics.ReactionDiffusionPDE}
 \proves{Chemlib.Dynamics.NeumannPoincareRD.Data.tendsto_distance}
-\noindent\textit{Primary literature:} Chemlib/Dynamics/NeumannPoincareRD.lean\par
+\noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed. (2010), Ch. 7; Temam, Infinite-Dimensional Dynamical Systems in Mechanics and Physics, 2nd ed. (1997).\par
 
 \section{Sharp Neumann gap on a rectangular box}
 \label{Chemlib.Dynamics.BoxNeumannPoincare}
@@ -55,7 +55,7 @@
 \leanok
 \uses{Chemlib.Dynamics.NeumannPoincareRD}
 \proves{Chemlib.Dynamics.BoxNeumannPoincare.wirtinger}
-\noindent\textit{Primary literature:} pending\par
+\noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed. (2010), §5.8; Strauss, Partial Differential Equations, 2nd ed. (2008), Ch. 4.\par
 
 \section{Integral trajectories of time-dependent reaction systems}
 \label{Chemlib.Dynamics.CaratheodoryFlow}
@@ -63,7 +63,7 @@
 \leanok
 \uses{Chemlib.Dynamics.Flow,Chemlib.Foundations.UnitSystems}
 \proves{Chemlib.Dynamics.IsCaratheodoryForwardSolution.massAction_conservation}
-\noindent\textit{Primary literature:} pending\par
+\noindent\textit{Primary literature:} Coddington and Levinson, Theory of Ordinary Differential Equations (1955), Ch. 1; Carathéodory, Vorlesungen über reelle Funktionen (1918).\par
 
 \section{Nonnegative and positive mass-action trajectories}
 \label{Chemlib.Dynamics.PositiveInvariance}
@@ -71,7 +71,7 @@
 \leanok
 \uses{Chemlib.Dynamics.CaratheodoryFlow,Chemlib.Dynamics.Flow,Chemlib.Dynamics.NagumoTangency}
 \proves{Chemlib.Dynamics.PositiveInvariance.exists_exponential_lower_bound}
-\noindent\textit{Primary literature:} pending\par
+\noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 6; Hirsch and Smith, Monotone Dynamical Systems (2006).\par
 
 \section{Forward flows with a nonincreasing energy}
 \label{Chemlib.Dynamics.FlowClass}
@@ -79,7 +79,7 @@
 \leanok
 \uses{Chemlib.Foundations.DimensionalChemistry}
 \proves{Chemlib.Dynamics.DynamicalFlow.energy_le_initial}
-\noindent\textit{Primary literature:} Chemlib/Dynamics/FlowClass.lean\par
+\noindent\textit{Primary literature:} Hirsch, Differential Topology (1976); Khalil, Nonlinear Systems, 3rd ed. (2002), Ch. 4.\par
 
 \section{Positive Picard trajectories and forward LaSalle invariance}
 \label{Chemlib.Dynamics.PicardPositiveFlow}
@@ -87,7 +87,7 @@
 \leanok
 \uses{Chemlib.Dynamics.LaSalle,Chemlib.Dynamics.PositiveInvariance,Chemlib.Kinetics.ReactionNetworkClass}
 \proves{Chemlib.Dynamics.PicardPositiveFlow.system_global}
-\noindent\textit{Primary literature:} Chemlib/Dynamics/PicardPositiveFlow.lean\par
+\noindent\textit{Primary literature:} Coddington and Levinson, Theory of Ordinary Differential Equations (1955), Ch. 2; Khalil, Nonlinear Systems, 3rd ed. (2002), Ch. 4.\par
 
 \section{Whole-space weak reaction–diffusion}
 \label{Chemlib.Dynamics.SobolevWeakPDE}
@@ -95,7 +95,7 @@
 \leanok
 \uses{Chemlib.Foundations.DimensionalChemistry,Chemlib.Foundations.LinearTransportClass}
 \proves{Chemlib.Dynamics.SobolevWeakPDE.weak_reaction_diffusion_exists_unique}
-\noindent\textit{Primary literature:} Chemlib/Dynamics/SobolevWeakPDE.lean\par
+\noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed. (2010), Ch. 6; Brezis, Functional Analysis, Sobolev Spaces and Partial Differential Equations (2011), Ch. 9.\par
 
 \section{Forward trajectories and convergence}
 \label{Chemlib.Dynamics.Flow}

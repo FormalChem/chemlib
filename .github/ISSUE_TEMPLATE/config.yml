@@ -14,4 +14,4 @@ contact_links:
     about: Append-only public record of independent dual-blind semantic audits and coverage status for Chemlib.*.
   - name: Chemlib Assumption Ledger
     url: https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md
-    about: Inventory of ModelAssumptions structures, validity windows, non-vacuity witnesses, and shared premises.
+    about: Inventory of premise structures, `## Physical Scope` validity windows, non-vacuity witnesses, and shared premises.
