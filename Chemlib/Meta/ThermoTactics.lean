@@ -15,6 +15,19 @@ public import Mathlib.Tactic.Linarith
 
 All variables are real coordinates. The derivative and equilibrium relations are conditional
 on the supplied constitutive equations. The tactic does not infer physical assumptions.
+
+## Physical Scope
+
+- **Premise structure**: `ThermoTactics` contains Lean metaprogramming declarations for the
+  repository's formal syntax, attributes, simplification, or tactic interfaces.
+- **Physical idealizations**: No physical model is introduced; behavior is determined by
+  elaborator state, registered attributes, and explicit tactic hypotheses.
+- **Validity regime**: The declarations apply to the imported Lean environment and the
+  documented chemical expressions accepted by their types and typeclass instances.
+- **Failure modes**: Missing imports, attributes, instances, or well-typed hypotheses
+  prevent the corresponding elaboration, simplification, or tactic result.
+- **Regime-independent results**: Soundness follows from Lean kernel checking of the
+  generated terms and from the explicit propositions used by each tactic.
 -/
 
 @[expose] public section

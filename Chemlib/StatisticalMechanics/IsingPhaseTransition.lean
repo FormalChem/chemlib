@@ -17,6 +17,19 @@ public import Mathlib.Analysis.Convex.Deriv
 `uniform_order` requires a supplied `Ensemble` satisfying the Peierls contour perimeter,
 count and cover hypotheses. `singleton_ensemble` supplies a witness for `L = 1`.
 Contour extraction for arbitrary boxes is not constructed here.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section
@@ -400,7 +413,7 @@ private theorem majorant {x : ℝ} (hx : Cold x) (n : ℕ) :
     (show 3 * exp (-2 * x) ≤ 1 / 4 from le_of_lt hx) (n + 4)
   calc
     term x n = (n + 4 : ℝ) * (3 * exp (-2 * x)) ^ (n + 4) := by
-      rw [mul_pow, ← exp_nat_mul]
+      rw [mul_pow, ← exp_natCast_mul]
       push_cast
       unfold term
       rw [mul_comm ((n : ℝ) + 4) (-2 * x), mul_assoc]

@@ -89,12 +89,21 @@ abbrev Temperature := {t : ℝ // 0 < t}
 /-- Convert a positive-temperature premise to the subtype used by this module. -/
 def Temperature.toPositiveTemperature (t : Temperature) :
     Chemlib.Foundations.Premises.PositiveTemperature :=
-  ⟨t.1, t.2⟩
+  ⟨t.val, t.property⟩
 
 /-- Convert a positive-temperature premise to the subtype used by this module. -/
 def Temperature.ofPositiveTemperature
     (t : Chemlib.Foundations.Premises.PositiveTemperature) : Temperature :=
   ⟨t.T, t.T_pos⟩
+
+@[simp] theorem Temperature.ofPositiveTemperature_toPositiveTemperature (t : Temperature) :
+    Temperature.ofPositiveTemperature (Temperature.toPositiveTemperature t) = t := by
+  rfl
+
+@[simp] theorem Temperature.toPositiveTemperature_ofPositiveTemperature
+    (t : Chemlib.Foundations.Premises.PositiveTemperature) :
+    Temperature.toPositiveTemperature (Temperature.ofPositiveTemperature t) = t := by
+  rfl
 /-- Continuous function used to weight heat exchanges by reservoir temperature. -/
 abbrev Weight := C(Temperature, ℝ)
 /-- Heat exchange evaluated against each continuous temperature weight. -/

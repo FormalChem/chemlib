@@ -160,26 +160,30 @@ end B""")
             rejects("cannot read public file", repo.hygiene)
 
 
-def v033_gate_checks():
+def architecture_gate_checks():
     # Each fixture is isolated and must be rejected by the v0.33 hard gate.
-    rejects("G2 ModelAssumptions", architecture.check_v033_gates,
+    rejects("G2 ModelAssumptions", architecture.check_gates,
             {"Chemlib.Test.Model": "module\nstructure ModelAssumptions where\n  x : Nat\n"})
     for path in ("ChemlibTest/Fault.lean", "Examples/Fault.lean", "Chemlib/Docs/README.md"):
-        rejects("G2 ModelAssumptions", architecture.check_v033_gates,
+        rejects("G2 ModelAssumptions", architecture.check_gates,
                 {path: "A ModelAssumptions token\n"})
     for problem in ("staleAdjudications", "unclassified"):
-        rejects("G10 preserved architecture checks", architecture.check_v033_gates,
+        rejects("G10 preserved architecture checks", architecture.check_gates,
                 {}, {"problems": {problem: ["fixture"]}})
-    rejects("G4 forbidden *Core", architecture.check_v033_gates,
+    rejects("G4 forbidden *Core", architecture.check_gates,
             {"Chemlib.Test.BadCore": "module\ndef x := 1\n"})
-    rejects("G5 forbidden *Quantity", architecture.check_v033_gates,
+    rejects("G5 forbidden *Quantity", architecture.check_gates,
             {"Chemlib.Test.BadQuantity": "module\ndef x := 1\n"})
-    rejects("G6 forbidden *Instances", architecture.check_v033_gates,
+    rejects("G6 forbidden *Instances", architecture.check_gates,
             {"Chemlib.Test.BadInstances": "module\ndef x := 1\n"})
-    rejects("G7 non-whitelisted", architecture.check_v033_gates,
+    rejects("G7 non-whitelisted", architecture.check_gates,
             {"Chemlib.Test.DimensionalBad": "module\ndef x := 1\n"})
-    rejects("G8 namespace reopen", architecture.check_v033_gates,
+    rejects("G8 namespace reopen", architecture.check_gates,
             {"Chemlib.Test.Reopen": "module\nnamespace X\nend X\nnamespace X\nend X\n"})
+    rejects("G11 Physical Scope heading count != 1", architecture.check_gates,
+            {"Chemlib.Test.Scope": "module\n"})
+    rejects("G11 Physical Scope heading count != 1", architecture.check_gates,
+            {"Chemlib.Test.Scope": "module\n## Physical Scope\n## Physical Scope\n"})
 
 
 def source_checks():
@@ -247,6 +251,9 @@ def docs_build_parity_checks():
             repo.check_docs_build_parity()
             (docs / "lean-toolchain").write_text("leanprover/lean4:v4.37.0\n")
             rejects("docs/build/lean-toolchain differs", repo.check_docs_build_parity)
+    rejects("formalization.yaml lean_version differs",
+            repo.check_formalization_toolchain, "lean_version: 4.36.0\n",
+            "leanprover/lean4:v4.37.1\n")
 
 
 def blueprint_checks():
@@ -707,6 +714,14 @@ def current_checks():
     verify(rows)
     verify({"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True, carried=False),
             "A": make_row("A", carried=False)})
+    live = audit.live_infrastructure_declarations()
+    full = make_row("SA-INFRA-Premises", True, carried=False,
+                    audited_declarations=sorted(live), audited_declarations_count=len(live))
+    verify({"SA-INFRA-Premises": full, "A": make_row("A", carried=False)})
+    shrunk = dict(full, audited_declarations=sorted(live - {next(iter(live))}),
+                  audited_declarations_count=len(live) - 1)
+    rejects("verdict or declaration mismatch: SA-INFRA-Premises",
+            verify, {"SA-INFRA-Premises": shrunk, "A": make_row("A", carried=False)})
 
     # Watched-file staleness against HEAD and working tree.
     for path in (module, dep, "lake-manifest.json", "lean-toolchain"):
@@ -1135,7 +1150,7 @@ end Chemlib.Probe
 if __name__ == "__main__":
     os.chdir(repo.ROOT)
     architecture_checks()
-    v033_gate_checks()
+    architecture_gate_checks()
     source_checks()
     docs_build_parity_checks()
     blueprint_checks()

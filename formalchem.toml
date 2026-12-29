@@ -22,7 +22,6 @@ protected_paths = [
   ".github/**",
   "scripts/**",
   "tools/**",
-  "Chemlib/Megatheorems/registry.yaml",
   "catalog/premise_metadata.json",
   "catalog/premise_structures.yaml",
   "lakefile.toml",

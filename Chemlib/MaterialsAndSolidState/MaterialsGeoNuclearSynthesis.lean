@@ -18,7 +18,20 @@ public import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 public import Chemlib.Thermodynamics.PhaseClass
 public import Chemlib.Foundations.QuantityBridge
 
-/-! # Solid phases, environmental transport and radiation -/
+/-! # Solid phases, environmental transport and radiation
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
+-/
 
 set_option linter.style.longFileDefValue 800
 

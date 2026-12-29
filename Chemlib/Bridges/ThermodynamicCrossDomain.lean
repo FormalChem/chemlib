@@ -28,6 +28,19 @@ The Metropolis temperature parameter is thermal energy in reduced units. For an 
 temperature in kelvin, substitute k_B T before taking the reciprocal. The duplex model uses
 molar energies and RT. Mixture fractions can be inferred from a component only when its
 two endpoint compositions differ.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section

@@ -12,7 +12,20 @@ public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 
-/-! # Self-adjoint Hamiltonians and relatively bounded perturbations -/
+/-! # Self-adjoint Hamiltonians and relatively bounded perturbations
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
+-/
 
 @[expose] public section
 
@@ -336,7 +349,7 @@ theorem real_resolvent (hA : A.IsSelfAdjointOp) (hc : A.LowerBound c)
   let r := a * max 1 (|c| / d) + b / d
   have hf (y : H) : ‖f y‖ ≤ r * ‖y‖ := by
     obtain ⟨x, rfl⟩ := e.surjective y
-    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     refine (h.bound x).trans ?_
     unfold r
     rw [add_mul, mul_assoc, div_eq_mul_inv b, mul_assoc b]

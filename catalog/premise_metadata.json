@@ -2611,12 +2611,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 122,
+      "line": 131,
       "name": "ClausiusCycleModel",
       "nfields": 7,
       "witness_display": "clausiusCycleModel_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.ClausiusInequality.clausiusCycleModel_nonempty",
-      "witness_line": 326
+      "witness_line": 335
     },
     {
       "domain": "Thermodynamics",

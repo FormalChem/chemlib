@@ -1,6 +1,7 @@
 """Validate the compacted semantic audit baseline and forward audit records."""
 from collections import Counter
 from functools import lru_cache
+import gzip
 import hashlib
 import json
 import os
@@ -363,6 +364,32 @@ def catalog_names(entries):
             for key, e in entries.items()}
 
 
+def live_infrastructure_declarations(path=Path("catalog/type_index.json.gz")):
+    """Return public, non-compiler-generated declarations owned by Premises."""
+    require(path.is_file(), f"missing live type index: {path}")
+    rows = json.loads(gzip.open(path, "rt", encoding="utf-8").read())["declarations"]
+    module = "Chemlib.Foundations.Premises"
+    structures = {row["name"] for row in rows
+                  if row.get("module") == module and row.get("kind") == "structure"}
+    accessors = {row["name"] for row in rows
+                 if row.get("module") == module and row.get("kind") == "abbrev"}
+    generated = (".mk.", ".mk", ".rec", ".recOn", ".casesOn", ".ctorIdx",
+                 ".noConfusion", ".noConfusionType")
+    names = set(structures)
+    for row in rows:
+        if row.get("module") != module or row.get("kind") != "theorem":
+            continue
+        name = row["name"]
+        if any(name.endswith(suffix) or suffix in name for suffix in generated):
+            continue
+        leaf = name.rsplit(".", 1)[-1]
+        parent = name.rsplit(".", 1)[0]
+        if leaf.endswith("_pos") and f"{parent}.{leaf[:-4]}" in accessors:
+            continue
+        names.add(name)
+    return names
+
+
 # Consume comments and literals before considering policy-sensitive identifiers.
 LEX = re.compile(
     r'--[^\n]*|/-|r(?P<hashes>\#*)"|"(?:(?:\\.)|[^"\\])*(?:"|\Z)|'
@@ -659,8 +686,14 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None,
     """Compare HEAD and local files with each active audit cursor and migration."""
     graph = graph or import_graph()
     names = catalog_names(entries)
-    names["SA-INFRA-Premises"] = (set(infra_names) if infra_names is not None
-                                  else declarations(rows["SA-INFRA-Premises"]))
+    carried_infra_names = (set(infra_names) if infra_names is not None
+                           else declarations(rows["SA-INFRA-Premises"]))
+    index_path = Path("catalog/type_index.json.gz")
+    expected_infra_names = (live_infrastructure_declarations(index_path)
+                            if index_path.is_file() else set(carried_infra_names))
+    require(carried_infra_names <= expected_infra_names,
+            "SA-INFRA-Premises declarations shrank or are no longer public")
+    names["SA-INFRA-Premises"] = expected_infra_names
     retired_rows = {k: r for k, r in rows.items() if r.get("audit_kind") == "retired_entry"}
     active_rows = {k: r for k, r in rows.items() if r.get("audit_kind") != "retired_entry"}
     require(set(active_rows) == set(names), "incomplete audit coverage")
@@ -701,8 +734,14 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None,
     for key, row in active_rows.items():
         rev = row["audited_commit"]
         require(isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev), f"invalid commit: {key}")
-        require(row["verdict"] in VERDICTS and declarations(row) == names[key],
-                f"verdict or declaration mismatch: {key}")
+        declared = declarations(row)
+        if key == "SA-INFRA-Premises":
+            require(declared in (expected_infra_names, carried_infra_names),
+                    f"verdict or declaration mismatch: {key}")
+        else:
+            require(row["verdict"] in VERDICTS and declared == names[key],
+                    f"verdict or declaration mismatch: {key}")
+        require(row["verdict"] in VERDICTS, f"invalid verdict: {key}")
         carried = "baseline_commit" in row
         if carried:
             require(row["baseline_commit"] == COMPACT_BASELINE, f"invalid baseline_commit: {key}")

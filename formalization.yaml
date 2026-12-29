@@ -2,7 +2,7 @@ schema_version: 1
 project: chemlib
 core_library: Chemlib
 license: Apache-2.0
-lean_version: 4.36.0
+lean_version: 4.37.1
 toolchain: leanprover/lean4:v4.37.1
 domains:
 - Foundations
@@ -26,7 +26,6 @@ domains:
 - EnvironmentalAndGeochemistry
 - Composition
 - Bridges
-- Megatheorems
 - Meta
 entries:
 - id: CORE-META-01
@@ -5591,6 +5590,8 @@ entries:
     - Chemlib.Thermodynamics.ClausiusInequality.ThermoUnits.toUnits_contactEntropy
     - Chemlib.Thermodynamics.ClausiusInequality.ThermoUnits.contactEntropy_recover
     - Chemlib.Thermodynamics.ClausiusInequality.ThermoUnits.ledger_entry
+    - Chemlib.Thermodynamics.ClausiusInequality.Temperature.ofPositiveTemperature_toPositiveTemperature
+    - Chemlib.Thermodynamics.ClausiusInequality.Temperature.toPositiveTemperature_ofPositiveTemperature
     - Chemlib.Thermodynamics.ClausiusInequality.carnot_reference_heat
     - Chemlib.Thermodynamics.ClausiusInequality.reference_compensation
     - Chemlib.Thermodynamics.ClausiusInequality.finite_cycle_clausius

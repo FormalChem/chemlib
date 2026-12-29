@@ -24,7 +24,6 @@ run_cmd do
   let env ← getEnv
   let lines := (← IO.FS.readFile (← IO.getEnv "CHECK_NAMES").get!).splitOn "\n"
   let mode := (← IO.getEnv "CHECK_MODE").get!
-  let active := (← IO.getEnv "CHECK_REGISTRY").get!.splitOn "\n"
   let mut checked := 0
   for line in lines.filter (!·.isEmpty) do
     let [mod, decl] := line.splitOn "\t" | throwError "invalid input"
@@ -37,25 +36,20 @@ run_cmd do
       unless info matches .thmInfo _ do throwError "{name} is not a theorem"
       for ax in ← collectAxioms name do
         unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-          let some i := env.getModuleIdxFor? ax | throwError "unknown axiom {ax}"
-          let owner := env.header.moduleNames[i.toNat]!
-          unless mode == "megatheorems" && active.contains s!"{ax}\t{owner}" &&
-              !([`sorryAx, `Lean.ofReduceBool, `Lean.trustCompiler].contains ax) do
-            throwError "{name} depends on forbidden axiom {ax}"
+          let some _ := env.getModuleIdxFor? ax | throwError "unknown axiom {ax}"
+          throwError "{name} depends on forbidden axiom {ax}"
     checked := checked + 1
   IO.println s!"{mode}: {checked} declarations"
 """
 
 
-def verify(groups, env, mode="standard_only", active=None):
+def verify(groups, env, mode="standard_only"):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "names"
         path.write_text("".join(f"{mod}\t{name}\n" for mod, name in groups))
         imports = "".join(f"import {m}\n" for m in sorted({m for m, _ in groups}))
-        registry = "\n".join(f"{n}\t{m}" for n, m in (active or {}).items())
         result = subprocess.run(["lean", "--stdin"], input=imports + AXIOMS,
-                                env=dict(env, CHECK_NAMES=str(path), CHECK_MODE=mode,
-                                         CHECK_REGISTRY=registry), text=True,
+                                env=dict(env, CHECK_NAMES=str(path), CHECK_MODE=mode), text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         require(result.returncode == 0 and result.stdout.strip() == f"{mode}: {len(groups)} declarations",
                 result.stdout or "incomplete kernel check")

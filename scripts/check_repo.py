@@ -19,7 +19,6 @@ from audit import lean_tokens
 from kernel import artifacts, lean_env, require, verify, verify_all_chemlib
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = Path("Chemlib/Megatheorems/registry.yaml")
 LINT = Path("scripts/Chemlib/LintAll.lean")
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 
@@ -280,41 +279,6 @@ def identifier(value):
     return isinstance(value, str) and IDENTIFIER.fullmatch(value) is not None
 
 
-def registry_entries(path):
-    data = audit.load(path.read_bytes())
-    require(data["schema_version"] == 1, "expected registry schema 1")
-    standard = data.get("allowed_standard_axioms")
-    require(isinstance(standard, list) and all(identifier(s) for s in standard)
-            and len(standard) == len(STANDARD) and set(standard) == STANDARD,
-            "incorrect standard axiom set")
-    entries = data.get("megatheorems")
-    require(isinstance(entries, list), "expected megatheorems list")
-    seen = set()
-    active = {}
-    for entry in entries:
-        require(isinstance(entry, dict), "invalid megatheorem entry")
-        name, module = entry.get("axiom_name"), entry.get("module")
-        require(identifier(name) and name.startswith("Chemlib.Megatheorems.") and name not in seen,
-                "invalid or duplicate megatheorem axiom name")
-        require(identifier(module) and module.startswith("Chemlib.Megatheorems."),
-                "invalid megatheorem module")
-        require(all(nonempty(entry.get(k)) for k in ("reference", "justification", "review_record")),
-                "missing megatheorem audit details")
-        status = entry.get("discharge_status")
-        require(status in ("open", "in_progress", "discharged"), "invalid discharge_status")
-        seen.add(name)
-        if status != "discharged":
-            active[name] = module
-    return active
-
-
-def registry(path):
-    require(audit.load(path.read_bytes()) == {
-        "schema_version": 1,
-        "allowed_standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
-        "megatheorems": []}, f"expected standard_only registry: {path}")
-
-
 DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
           "L2_reduced_derivation", "L3_first_principles")
 
@@ -451,10 +415,22 @@ def hygiene():
     print("Public hygiene: no internal references")
 
 
+def check_formalization_toolchain(formalization_text, toolchain_text):
+    data = audit.load(formalization_text.encode("utf-8"))
+    toolchain = toolchain_text.strip()
+    expected = toolchain.removeprefix("leanprover/lean4:v")
+    require(re.fullmatch(r"\d+\.\d+\.\d+", expected or "") is not None,
+            "invalid root Lean toolchain")
+    require(data.get("lean_version") == expected,
+            "formalization.yaml lean_version differs from lean-toolchain")
+
+
 def check_version_parity():
     lake = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
     version = lake.get("version")
     require(isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version), "invalid version")
+    check_formalization_toolchain((ROOT / "formalization.yaml").read_text(encoding="utf-8"),
+                                  (ROOT / "lean-toolchain").read_text(encoding="utf-8"))
     for rel in ("CITATION.cff", "README.md", "README.zh-CN.md", "CHANGELOG.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         if rel == "CITATION.cff":
@@ -516,9 +492,7 @@ def main():
     parser.add_argument("--skip-build", action="store_true",
                         help="skip Lean build and kernel verification")
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--profile", choices=["standard_only", "megatheorems"], default="standard_only")
     modes.add_argument("--check-statement", action="store_true")
-    parser.add_argument("--registry", type=Path, default=REGISTRY)
     parser.add_argument("names", nargs="*")
     args = parser.parse_args()
     require(not args.write_artifacts or not (args.skip_axioms or args.verify_only),
@@ -526,13 +500,8 @@ def main():
     os.chdir(ROOT)
     check_version_parity()
     check_docs_build_parity()
-    mode = "statement" if args.check_statement else args.profile
-    require(args.verify_only or (mode == "standard_only" and args.registry == REGISTRY),
-            "custom modes are only available through verify_axioms.sh")
+    mode = "statement" if args.check_statement else "standard_only"
     require(mode == "standard_only" or args.names, "expected a module and declarations")
-    active = registry_entries(args.registry) if args.verify_only else {}
-    if not args.verify_only:
-        registry(REGISTRY)
     if args.names:
         require(args.verify_only and len(args.names) >= 2 and all(
             IDENTIFIER.fullmatch(n) and n.startswith("Chemlib.") for n in args.names),
@@ -558,7 +527,7 @@ def main():
             artifacts(env, write=args.write_artifacts)
             if args.write_artifacts:
                 hygiene()
-        verify(groups, env, mode, active)
+        verify(groups, env, mode)
     if not args.verify_only:
         audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit)
         if not args.pre_audit and not args.allow_missing_audit:

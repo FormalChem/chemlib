@@ -223,6 +223,9 @@ end Chemlib.StatisticalMechanics.CanonicalSystem
 /-!
 # Finite canonical response from microscopic energies
 
+## Canonical Ensemble Class
+
+The preceding declarations define the canonical ensemble carrier class and its concrete instances.
 
 The energy levels and accessible states are fixed. Temperature is in energy units
 with the Boltzmann constant set to one. The heat capacity is a temperature derivative.

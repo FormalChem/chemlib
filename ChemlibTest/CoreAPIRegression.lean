@@ -32,3 +32,13 @@ open Chemlib.Foundations.Premises
 #check Chemlib.Meta.FormalizationMeta.isDeclaredNonPending
 #check Chemlib.Thermodynamics.ClausiusInequality.Temperature.toPositiveTemperature
 #check Chemlib.Thermodynamics.ClausiusInequality.Temperature.ofPositiveTemperature
+
+example (t : Chemlib.Thermodynamics.ClausiusInequality.Temperature) :
+    Chemlib.Thermodynamics.ClausiusInequality.Temperature.ofPositiveTemperature
+        (Chemlib.Thermodynamics.ClausiusInequality.Temperature.toPositiveTemperature t) = t := by
+  exact Chemlib.Thermodynamics.ClausiusInequality.Temperature.ofPositiveTemperature_toPositiveTemperature t
+
+example (t : Chemlib.Foundations.Premises.PositiveTemperature) :
+    Chemlib.Thermodynamics.ClausiusInequality.Temperature.toPositiveTemperature
+        (Chemlib.Thermodynamics.ClausiusInequality.Temperature.ofPositiveTemperature t) = t := by
+  exact Chemlib.Thermodynamics.ClausiusInequality.Temperature.toPositiveTemperature_ofPositiveTemperature t
