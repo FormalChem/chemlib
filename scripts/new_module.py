@@ -121,7 +121,8 @@ theorem identity_example (n : Nat) : id n = n := rfl
 end {args.module}
 """
     entry = dict(id=key, title=args.title, domain=domain, kind="core_library",
-                 path=path.as_posix(), status="proved", axioms="standard_only",
+                 path=path.as_posix(), canonical_id=repo.canonical_id_from_path(path),
+                 status="proved", axioms="standard_only",
                  verified_declarations=[dict(module=args.module, declarations=[theorem])])
     item = dict(record_id=f"SA-{key}-v1", derivation_depth=DEPTHS[args.depth],
                 primary_theorem=theorem, reference=args.reference, rationale="", caveats_en=[])

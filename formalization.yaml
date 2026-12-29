@@ -33,6 +33,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/Status.lean
+  canonical_id: Meta.Status
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -47,6 +48,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/Attributes.lean
+  canonical_id: Meta.Attributes
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -61,6 +63,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/Positivity.lean
+  canonical_id: Meta.Positivity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -96,6 +99,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/Units.lean
+  canonical_id: Foundations.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -180,6 +184,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/DimensionalLaws.lean
+  canonical_id: Bridges.DimensionalLaws
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -246,6 +251,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/Network.lean
+  canonical_id: Kinetics.Network
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -271,6 +277,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/MassAction.lean
+  canonical_id: Kinetics.MassAction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -302,6 +309,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/Simplex.lean
+  canonical_id: SurfaceAndCatalysis.Simplex
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -323,6 +331,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/ButlerVolmer.lean
+  canonical_id: Electrochemistry.ButlerVolmer
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -365,6 +374,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/Flow.lean
+  canonical_id: Dynamics.Flow
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -383,6 +393,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/OpenThermodynamics.lean
+  canonical_id: Thermodynamics.OpenThermodynamics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -410,6 +421,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/Stoichiometry.lean
+  canonical_id: Foundations.Stoichiometry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -435,6 +447,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/Farkas.lean
+  canonical_id: Foundations.Farkas
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -453,6 +466,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/LegendreStability.lean
+  canonical_id: Thermodynamics.LegendreStability
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -485,6 +499,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/GibbsDuhem.lean
+  canonical_id: Thermodynamics.GibbsDuhem
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -508,6 +523,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/GibbsPhaseRule.lean
+  canonical_id: Thermodynamics.GibbsPhaseRule
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -540,6 +556,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/AcidBase.lean
+  canonical_id: AnalyticalChemistry.AcidBase
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -581,6 +598,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/Chromatography.lean
+  canonical_id: AnalyticalChemistry.Chromatography
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -620,6 +638,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/FloryHuggins.lean
+  canonical_id: PolymerAndSoftMatter.FloryHuggins
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -664,6 +683,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/Marcus.lean
+  canonical_id: Electrochemistry.Marcus
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -704,6 +724,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/Reactors.lean
+  canonical_id: ChemicalEngineering.Reactors
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -738,6 +759,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/Transport.lean
+  canonical_id: ChemicalEngineering.Transport
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -778,6 +800,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/DecayChains.lean
+  canonical_id: NuclearAndRadiochemistry.DecayChains
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -819,6 +842,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/IsotopeAndStability.lean
+  canonical_id: NuclearAndRadiochemistry.IsotopeAndStability
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -857,6 +881,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/MolecularGraph.lean
+  canonical_id: Structure.MolecularGraph
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -882,6 +907,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/VariationalPrinciple.lean
+  canonical_id: QuantumChemistry.VariationalPrinciple
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -902,6 +928,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+  canonical_id: StatisticalMechanics.BoltzmannGibbs
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -940,6 +967,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/IdealGasAndEnsembles.lean
+  canonical_id: StatisticalMechanics.IdealGasAndEnsembles
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -975,6 +1003,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/IdealSolutionMixing.lean
+  canonical_id: Thermodynamics.IdealSolutionMixing
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1026,6 +1055,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ArrheniusLaw.lean
+  canonical_id: Kinetics.ArrheniusLaw
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1068,6 +1098,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/SpinHalf.lean
+  canonical_id: QuantumChemistry.SpinHalf
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1101,6 +1132,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/Equipartition.lean
+  canonical_id: StatisticalMechanics.Equipartition
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1132,6 +1164,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  canonical_id: SurfaceAndCatalysis.LangmuirIsotherm
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1181,6 +1214,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/NernstEquation.lean
+  canonical_id: Electrochemistry.NernstEquation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1235,6 +1269,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/StokesEinstein.lean
+  canonical_id: PolymerAndSoftMatter.StokesEinstein
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1278,6 +1313,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean
+  canonical_id: ChemicalEngineering.HeatExchangerLMTD
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1324,6 +1360,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/BurnsideOrbits.lean
+  canonical_id: Structure.BurnsideOrbits
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1352,6 +1389,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/HammettEquation.lean
+  canonical_id: OrganicAndInorganic.HammettEquation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1385,6 +1423,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+  canonical_id: SpectroscopyAndPhotochemistry.RotationalSpectrum
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1425,6 +1464,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/RadiocarbonDating.lean
+  canonical_id: NuclearAndRadiochemistry.RadiocarbonDating
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1455,6 +1495,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/JensenConvexity.lean
+  canonical_id: Foundations.JensenConvexity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1480,6 +1521,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/LogisticGrowth.lean
+  canonical_id: Dynamics.LogisticGrowth
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1516,6 +1558,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/LeverRule.lean
+  canonical_id: Thermodynamics.LeverRule
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1549,6 +1592,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/CollisionTheory.lean
+  canonical_id: Kinetics.CollisionTheory
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1581,6 +1625,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/TafelKinetics.lean
+  canonical_id: Electrochemistry.TafelKinetics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1614,6 +1659,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/DeterminantExpansion.lean
+  canonical_id: QuantumChemistry.DeterminantExpansion
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1642,6 +1688,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/StoichiometricMonoid.lean
+  canonical_id: Composition.StoichiometricMonoid
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1670,6 +1717,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+  canonical_id: SurfaceAndCatalysis.CompetitiveLangmuir
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1699,6 +1747,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/TafelIdentifiability
+  canonical_id: Electrochemistry.TafelIdentifiability
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2013,6 +2062,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/FickDiffusion.lean
+  canonical_id: ChemicalEngineering.FickDiffusion
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2055,6 +2105,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/HenryLaw.lean
+  canonical_id: ChemicalEngineering.HenryLaw
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2104,6 +2155,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/PetriNet.lean
+  canonical_id: Composition.PetriNet
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2134,6 +2186,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/WiringDiagrams.lean
+  canonical_id: Composition.WiringDiagrams
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2162,6 +2215,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/FirstIntegrals.lean
+  canonical_id: Dynamics.FirstIntegrals
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2191,6 +2245,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/LinearSystems.lean
+  canonical_id: Dynamics.LinearSystems
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2218,6 +2273,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/ScalarFlows.lean
+  canonical_id: Dynamics.ScalarFlows
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2246,6 +2302,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+  canonical_id: Electrochemistry.ElectrochemicalPotential
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2283,6 +2340,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/FirstOrderRateLaws.lean
+  canonical_id: Kinetics.FirstOrderRateLaws
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2319,6 +2377,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/DulongPetit.lean
+  canonical_id: MaterialsAndSolidState.DulongPetit
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2346,6 +2405,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/AngularMomentum.lean
+  canonical_id: QuantumChemistry.AngularMomentum
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2379,6 +2439,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/SlaterDeterminant.lean
+  canonical_id: QuantumChemistry.SlaterDeterminant
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2408,6 +2469,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
+  canonical_id: SpectroscopyAndPhotochemistry.KoopmansIonization
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2440,6 +2502,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+  canonical_id: StatisticalMechanics.MicrocanonicalEnsemble
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2475,6 +2538,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/DegreeSequences.lean
+  canonical_id: Structure.DegreeSequences
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2503,6 +2567,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/ArrheniusLaw.lean
+  canonical_id: SurfaceAndCatalysis.ArrheniusLaw
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2533,6 +2598,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/MaxwellRelations.lean
+  canonical_id: Thermodynamics.MaxwellRelations
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2565,6 +2631,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/LatticeClosureIteration.lean
+  canonical_id: Bridges.LatticeClosureIteration
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2590,6 +2657,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/RadiationAttenuation.lean
+  canonical_id: NuclearAndRadiochemistry.RadiationAttenuation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2622,6 +2690,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/RandomWalkDiffusion.lean
+  canonical_id: StatisticalMechanics.RandomWalkDiffusion
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2649,6 +2718,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/RadiativeForcing.lean
+  canonical_id: EnvironmentalAndGeochemistry.RadiativeForcing
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2681,6 +2751,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/DiffusionControlled.lean
+  canonical_id: Kinetics.DiffusionControlled
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2713,6 +2784,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/AvramiKinetics.lean
+  canonical_id: MaterialsAndSolidState.AvramiKinetics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2744,6 +2816,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/BornLandeLattice.lean
+  canonical_id: MaterialsAndSolidState.BornLandeLattice
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2780,6 +2853,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean
+  canonical_id: OrganicAndInorganic.CarbocationHyperconjugationStability
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2816,6 +2890,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean
+  canonical_id: PolymerAndSoftMatter.OsmoticVirial
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2853,6 +2928,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/WettingCapillarity.lean
+  canonical_id: PolymerAndSoftMatter.WettingCapillarity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2886,6 +2962,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+  canonical_id: SurfaceAndCatalysis.CatalyticCycle
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2915,6 +2992,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/EleyRideal.lean
+  canonical_id: SurfaceAndCatalysis.EleyRideal
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2948,6 +3026,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/OpenNetworks.lean
+  canonical_id: Composition.OpenNetworks
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2977,6 +3056,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+  canonical_id: Electrochemistry.DebyeHuckelActivity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3013,6 +3093,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean
+  canonical_id: EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3039,6 +3120,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/CourantFischer.lean
+  canonical_id: Foundations.CourantFischer
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3064,6 +3146,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/MatrixTree.lean
+  canonical_id: Foundations.MatrixTree
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3089,6 +3172,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/PerronFrobenius.lean
+  canonical_id: Foundations.PerronFrobenius
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3116,6 +3200,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean
+  canonical_id: PolymerAndSoftMatter.FreelyJointedChain
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3145,6 +3230,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+  canonical_id: SpectroscopyAndPhotochemistry.EinsteinCoefficients
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3181,6 +3267,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+  canonical_id: SpectroscopyAndPhotochemistry.VibrationalNormalModes
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3228,6 +3315,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ActivityCoefficients.lean
+  canonical_id: Thermodynamics.ActivityCoefficients
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3268,6 +3356,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/SolventExtractionDistribution.lean
+  canonical_id: AnalyticalChemistry.SolventExtractionDistribution
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3298,6 +3387,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/ProteinLigandBindingAdair.lean
+  canonical_id: Biochemistry.ProteinLigandBindingAdair
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3335,6 +3425,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+  canonical_id: ComputationalChemistry.ImplicitSolvationContinuum
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3365,6 +3456,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/NudgedElasticBand.lean
+  canonical_id: ComputationalChemistry.NudgedElasticBand
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3395,6 +3487,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/QMMMEnergyPartitioning.lean
+  canonical_id: ComputationalChemistry.QMMMEnergyPartitioning
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3423,6 +3516,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/NagumoTangency.lean
+  canonical_id: Dynamics.NagumoTangency
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3452,6 +3546,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/BatteryThermodynamics.lean
+  canonical_id: Electrochemistry.BatteryThermodynamics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3500,6 +3595,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/StarkEffect.lean
+  canonical_id: SpectroscopyAndPhotochemistry.StarkEffect
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3533,6 +3629,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/TemkinIsotherm.lean
+  canonical_id: SurfaceAndCatalysis.TemkinIsotherm
   status: proved
   axioms: standard_only
   notes: The logarithmic Temkin isotherm is an intermediate-pressure approximation to the integral of Langmuir occupancies
@@ -3565,6 +3662,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/MarsVanKrevelen.lean
+  canonical_id: SurfaceAndCatalysis.MarsVanKrevelen
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3596,6 +3694,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/MetalDispersion.lean
+  canonical_id: SurfaceAndCatalysis.MetalDispersion
   status: proved
   axioms: standard_only
   notes: The number of exposed metal atoms per unit catalyst mass is (D*w/M)*N_A, and dividing by the Avogadro constant instead
@@ -3635,6 +3734,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/WymanLinkage.lean
+  canonical_id: Biochemistry.WymanLinkage
   status: proved
   axioms: standard_only
   notes: Positive linkage constrains the difference in mean ligand uptake between the selected occupancy sectors rather than
@@ -3667,6 +3767,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/MotzkinTransposition.lean
+  canonical_id: Foundations.MotzkinTransposition
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -3692,6 +3793,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/FowlerGuggenheim.lean
+  canonical_id: SurfaceAndCatalysis.FowlerGuggenheim
   status: proved
   axioms: standard_only
   notes: For the isotherm ln(p/p0) = ln(theta/(1-theta)) + (z*w/(R*T))*theta the critical temperature is T_c = -z*w/(4*R),
@@ -3725,6 +3827,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/EyringTST.lean
+  canonical_id: SurfaceAndCatalysis.EyringTST
   status: proved
   axioms: standard_only
   notes: For temperature-independent activation enthalpy and entropy, the apparent activation energy is Ea = DeltaH‡ + R*T.
@@ -3761,6 +3864,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/TransitionStateTheory.lean
+  canonical_id: Kinetics.TransitionStateTheory
   status: proved
   axioms: standard_only
   notes: The Eyring partition-function rate expression is proved for unit transmission coefficient kappa = 1. transmission_entropy_counterexample
@@ -3795,6 +3899,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/KineticIsotopeEffect.lean
+  canonical_id: OrganicAndInorganic.KineticIsotopeEffect
   status: proved
   axioms: standard_only
   notes: A normal kinetic isotope effect k_H/k_D > 1 holds when the bond-breaking mode is removed in the transition state
@@ -3828,6 +3933,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/PerturbationSeries.lean
+  canonical_id: QuantumChemistry.PerturbationSeries
   status: proved
   axioms: standard_only
   notes: Rayleigh-Schrodinger perturbation series with explicit operator-norm spectral-gap convergence radius lower bound
@@ -3869,6 +3975,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/BrillouinTheorem.lean
+  canonical_id: QuantumChemistry.BrillouinTheorem
   status: proved
   axioms: standard_only
   notes: Abstract real-symmetric bilinear Brillouin theorem, canonical-orbital nonzero-gap second-order singles suppression,
@@ -3904,6 +4011,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/BubbleDewPoint.lean
+  canonical_id: ChemicalEngineering.BubbleDewPoint
   status: proved
   axioms: standard_only
   notes: 'Ideal liquid mixture obeying Raoult''s law and an ideal gas phase at moderate pressure. Excludes activity
@@ -3951,6 +4059,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/DetailedBalance.lean
+  canonical_id: Dynamics.DetailedBalance
   status: proved
   axioms: standard_only
   notes: 'Finite-state continuous-time Markov chains with bounded transition rates. Non-claims: no convergence rates
@@ -3989,6 +4098,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/IsingChain.lean
+  canonical_id: StatisticalMechanics.IsingChain
   status: proved
   axioms: standard_only
   notes: 'Nearest-neighbour classical Ising chain with periodic boundary conditions; finite-size boundary corrections are
@@ -4025,6 +4135,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/AdjacencySpectrum.lean
+  canonical_id: Structure.AdjacencySpectrum
   status: proved
   axioms: standard_only
   notes: 'Finite simple undirected graphs with nonnegative adjacency matrices. Non-claims: no bounds on individual
@@ -4066,6 +4177,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/SymmetricMonoidalNetworks.lean
+  canonical_id: Composition.SymmetricMonoidalNetworks
   status: proved
   axioms: standard_only
   notes: 'Categorical semantics for finite open networks, formulated at the level of isomorphism classes. Non-claims:
@@ -4107,6 +4219,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/PlaceInvariants.lean
+  canonical_id: Composition.PlaceInvariants
   status: proved
   axioms: standard_only
   notes: Rational place-invariant weights and left-kernel conservation spaces on discrete natural-number Petri-net
@@ -4135,6 +4248,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ReversibleFirstOrder.lean
+  canonical_id: Kinetics.ReversibleFirstOrder
   status: proved
   axioms: standard_only
   notes: 'Two-species first-order interconversion at constant volume and temperature; the equilibrium constant is
@@ -4169,6 +4283,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/GibbsHelmholtz.lean
+  canonical_id: Thermodynamics.GibbsHelmholtz
   status: proved
   axioms: standard_only
   notes: 'Single-component or fixed-composition systems with differentiable potentials. The identities are local and do not
@@ -4201,6 +4316,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/TInvariants.lean
+  canonical_id: Composition.TInvariants
   status: proved
   axioms: standard_only
   notes: 'Finite Petri nets with integer incidence matrices. Non-claims: no converse of the state equation for reachability
@@ -4228,6 +4344,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/GaussianIntegrals.lean
+  canonical_id: QuantumChemistry.GaussianIntegrals
   status: proved
   axioms: standard_only
   notes: 'Primitive Cartesian Gaussian basis functions in three dimensions with positive exponents. Non-claims:
@@ -4274,6 +4391,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/TermSymbols.lean
+  canonical_id: SpectroscopyAndPhotochemistry.TermSymbols
   status: proved
   axioms: standard_only
   notes: 'Light atoms in the LS-coupling limit with a well-defined configuration; intermediate and jj coupling regimes are
@@ -4312,6 +4430,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
+  canonical_id: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
   status: proved
   axioms: standard_only
   notes: 'Isotropic rotational diffusion of a spherical rotor with a single fluorescence lifetime and no energy transfer or
@@ -4353,6 +4472,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/ThermalDesorption.lean
+  canonical_id: SurfaceAndCatalysis.ThermalDesorption
   status: proved
   axioms: standard_only
   notes: 'First-order desorption from a uniform surface with a linear temperature ramp and coverage-independent pre-exponential
@@ -4408,6 +4528,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+  canonical_id: Thermodynamics.ChemicalEquilibrium
   status: proved
   axioms: standard_only
   notes: 'Ideal or activity-corrected mixtures at fixed temperature and pressure; activities are assumed positive. No kinetic
@@ -4446,6 +4567,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/SachsTheorem.lean
+  canonical_id: Structure.SachsTheorem
   status: proved
   axioms: standard_only
   notes: 'Finite simple graphs and the characteristic polynomial of the adjacency matrix. Non-claims: no molecular
@@ -4479,6 +4601,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/EquilibriumFromKinetics.lean
+  canonical_id: Kinetics.EquilibriumFromKinetics
   status: proved
   axioms: standard_only
   notes: 'Elementary steps with mass-action kinetics and concentration-based equilibrium constants at fixed temperature; activity
@@ -4510,6 +4633,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/FlashCalculation.lean
+  canonical_id: ChemicalEngineering.FlashCalculation
   status: proved
   axioms: standard_only
   notes: 'Isothermal-isobaric flash with composition-independent K values and no reaction. Excludes three-phase
@@ -4552,6 +4676,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/RelaxationStability.lean
+  canonical_id: Kinetics.RelaxationStability
   status: proved
   axioms: standard_only
   notes: 'The derivative of the production field acts on concentration perturbations. Spectra are taken after complexification.
@@ -4595,6 +4720,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/DetailedBalance.lean
+  canonical_id: Kinetics.DetailedBalance
   status: proved
   axioms: standard_only
   notes: 'Wegscheider''s criterion for all real reaction cycles, including fractional and negative cycle coefficients.
@@ -4639,6 +4765,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/VanTHoffEquation.lean
+  canonical_id: Thermodynamics.VanTHoffEquation
   status: proved
   axioms: standard_only
   notes: 'Differential van ''t Hoff law in the temperature and inverse-temperature coordinates. On an endothermic interval
@@ -4669,6 +4796,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ClapeyronEquation.lean
+  canonical_id: Thermodynamics.ClapeyronEquation
   status: proved
   axioms: standard_only
   notes: 'The chain rule for the two equal potentials gives both forms of the Clapeyron slope. Equality at the coexistence
@@ -4711,6 +4839,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ChemicalPotential.lean
+  canonical_id: Thermodynamics.ChemicalPotential
   status: proved
   axioms: standard_only
   notes: Shared core for activity-based chemical potentials, two-equation phase-equilibrium calibration (Henry and Raoult
@@ -4748,6 +4877,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/InterfaceKinetics.lean
+  canonical_id: Electrochemistry.InterfaceKinetics
   status: proved
   axioms: standard_only
   notes: Shared electrode-interface kinetics predicate reusing NernstEquation.nernstSlope, deriving Butler-Volmer from linear
@@ -4788,6 +4918,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/Occupancy.lean
+  canonical_id: SurfaceAndCatalysis.Occupancy
   status: proved
   axioms: standard_only
   notes: General finite-species competitive Langmuir site equilibrium on ReducedOpenSimplex, proving closed-form existence
@@ -4814,6 +4945,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/Stoich.lean
+  canonical_id: Kinetics.Stoich
   status: proved
   axioms: standard_only
   notes: Derives complex balance from channel detailed balance in MassAction, expresses reversible flux ratios via
@@ -4840,6 +4972,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+  canonical_id: StatisticalMechanics.HarmonicOscillatorEnsemble
   status: proved
   axioms: standard_only
   notes: Derives the excitation and zero-point partition functions, mean occupation, energy, fluctuations, and single-mode
@@ -4873,6 +5006,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/PhaseCoexistence.lean
+  canonical_id: Thermodynamics.PhaseCoexistence
   status: proved
   axioms: standard_only
   notes: Derives the Clapeyron slope from equality of molar Gibbs potentials along a coexistence curve and specializes it
@@ -4905,6 +5039,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/GrandCanonical.lean
+  canonical_id: StatisticalMechanics.GrandCanonical
   status: proved
   axioms: standard_only
   notes: Derives log partition derivatives, covariance response, Maxwell linkage, and monotonicity for finite ensembles
@@ -4944,6 +5079,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/UnitSystems.lean
+  canonical_id: Foundations.UnitSystems
   status: proved
   axioms: standard_only
   notes: Defines positive base-dimension unit scalings, dimensional scaling homomorphism laws, algebraic and calculus conversion
@@ -5008,6 +5144,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/ChemicalGraph.lean
+  canonical_id: Structure.ChemicalGraph
   status: proved
   axioms: standard_only
   notes: Defines element-labeled molecular graphs with bond orders and formal charges, proves bond-order handshaking, the
@@ -5037,6 +5174,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/TetrahedralChirality.lean
+  canonical_id: Structure.TetrahedralChirality
   status: proved
   axioms: standard_only
   notes: Formalizes tetrahedral determinant orientation, reflection reversal, even-permutation invariance, orbit-stabilizer
@@ -5064,6 +5202,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/Ensemble.lean
+  canonical_id: StatisticalMechanics.Ensemble
   status: proved
   axioms: standard_only
   notes: Provides a unified summable canonical ensemble abstraction covering both finite Boltzmann-Gibbs systems and countable
@@ -5113,6 +5252,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/Automation.lean
+  canonical_id: Meta.Automation
   status: proved
   axioms: standard_only
   notes: Provides chemlib_auto for dimensional equality, positivity, function properties and chemical simplification.
@@ -5132,6 +5272,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+  canonical_id: PolymerAndSoftMatter.GaussianChainSpring
   status: proved
   axioms: standard_only
   notes: 'Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin correction at large
@@ -5177,6 +5318,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/StoichiometryBridge.lean
+  canonical_id: Kinetics.StoichiometryBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5196,6 +5338,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/StoichiometryBridge.lean
+  canonical_id: Thermodynamics.StoichiometryBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5216,6 +5359,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/OpenStoichiometryBridge.lean
+  canonical_id: Kinetics.OpenStoichiometryBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5241,6 +5385,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/EnsembleBridge.lean
+  canonical_id: StatisticalMechanics.EnsembleBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5271,6 +5416,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/Molecular.lean
+  canonical_id: Structure.Molecular
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5292,6 +5438,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/ElectronicStructure.lean
+  canonical_id: QuantumChemistry.ElectronicStructure
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5315,6 +5462,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/DipoleSelection.lean
+  canonical_id: SpectroscopyAndPhotochemistry.DipoleSelection
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5340,6 +5488,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/Tactics.lean
+  canonical_id: Meta.Tactics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5352,6 +5501,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+  canonical_id: StatisticalMechanics.FinsetEnsemble
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5394,6 +5544,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/LaSalle.lean
+  canonical_id: Dynamics.LaSalle
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5429,6 +5580,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/HeatCapacityRelations.lean
+  canonical_id: Thermodynamics.HeatCapacityRelations
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5463,6 +5615,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/VanDerWaals.lean
+  canonical_id: Thermodynamics.VanDerWaals
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5504,6 +5657,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/BrownianLangevin.lean
+  canonical_id: StatisticalMechanics.BrownianLangevin
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5535,6 +5689,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/NernstPlanck.lean
+  canonical_id: Electrochemistry.NernstPlanck
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5581,6 +5736,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ClausiusInequality.lean
+  canonical_id: Thermodynamics.ClausiusInequality
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5619,6 +5775,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/BendixsonDulac.lean
+  canonical_id: Dynamics.BendixsonDulac
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5647,6 +5804,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/LindemannFalloff.lean
+  canonical_id: Kinetics.LindemannFalloff
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5690,6 +5848,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/Equivariance.lean
+  canonical_id: ComputationalChemistry.Equivariance
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5710,6 +5869,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/HagenPoiseuille.lean
+  canonical_id: ChemicalEngineering.HagenPoiseuille
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5739,6 +5899,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/PolyaEnumeration.lean
+  canonical_id: Structure.PolyaEnumeration
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5767,6 +5928,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/LimitingCurrent.lean
+  canonical_id: Electrochemistry.LimitingCurrent
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5808,6 +5970,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/GouyChapman.lean
+  canonical_id: Electrochemistry.GouyChapman
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5845,6 +6008,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/EntropyProduction.lean
+  canonical_id: Thermodynamics.EntropyProduction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5892,6 +6056,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/SignalFlowGraphs.lean
+  canonical_id: Composition.SignalFlowGraphs
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5908,6 +6073,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/MeanFieldMagnetization.lean
+  canonical_id: StatisticalMechanics.MeanFieldMagnetization
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5951,6 +6117,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/RouseDynamics.lean
+  canonical_id: PolymerAndSoftMatter.RouseDynamics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -5997,6 +6164,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+  canonical_id: EnvironmentalAndGeochemistry.DarcyFlow
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6031,6 +6199,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean
+  canonical_id: EnvironmentalAndGeochemistry.ContaminantTransport
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6066,6 +6235,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/AutomorphismActions.lean
+  canonical_id: Structure.AutomorphismActions
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6093,6 +6263,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/PointGroupOperations.lean
+  canonical_id: Structure.PointGroupOperations
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6141,6 +6312,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/IsothermClass.lean
+  canonical_id: SurfaceAndCatalysis.IsothermClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6167,6 +6339,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ActivatedRateClass.lean
+  canonical_id: Kinetics.ActivatedRateClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6190,6 +6363,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/EquationOfStateClass.lean
+  canonical_id: Thermodynamics.EquationOfStateClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6219,6 +6393,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/CanonicalSystem.lean
+  canonical_id: StatisticalMechanics.CanonicalSystem
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6242,6 +6417,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/FunProp.lean
+  canonical_id: Meta.FunProp
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6255,6 +6431,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+  canonical_id: Biochemistry.HaldaneRelationReversibleKinetics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6291,6 +6468,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/ProteinChargeIsoelectricPoint.lean
+  canonical_id: Biochemistry.ProteinChargeIsoelectricPoint
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6326,6 +6504,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/AllostericMWCModel.lean
+  canonical_id: Biochemistry.AllostericMWCModel
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6362,6 +6541,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/NucleicAcidMelting.lean
+  canonical_id: Biochemistry.NucleicAcidMelting
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6392,6 +6572,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/ProtonMotiveForce.lean
+  canonical_id: Biochemistry.ProtonMotiveForce
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6422,6 +6603,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/TwoStateProteinFolding.lean
+  canonical_id: Biochemistry.TwoStateProteinFolding
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6455,6 +6637,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/HSABHardness.lean
+  canonical_id: OrganicAndInorganic.HSABHardness
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6491,6 +6674,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/FrontierOrbitalPerturbation.lean
+  canonical_id: OrganicAndInorganic.FrontierOrbitalPerturbation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6531,6 +6715,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/CurtinHammettPrinciple.lean
+  canonical_id: OrganicAndInorganic.CurtinHammettPrinciple
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6563,6 +6748,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/OrganometallicCatalyticCycle.lean
+  canonical_id: OrganicAndInorganic.OrganometallicCatalyticCycle
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6605,6 +6791,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/E2AntiPeriplanarElimination.lean
+  canonical_id: OrganicAndInorganic.E2AntiPeriplanarElimination
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6637,6 +6824,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/WadeMingosClusterRules.lean
+  canonical_id: OrganicAndInorganic.WadeMingosClusterRules
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6671,6 +6859,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/SolubilityProductPrecipitation.lean
+  canonical_id: AnalyticalChemistry.SolubilityProductPrecipitation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6710,6 +6899,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean
+  canonical_id: AnalyticalChemistry.KineticMethodsOfAnalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6748,6 +6938,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean
+  canonical_id: AnalyticalChemistry.DetectionLimitsFiguresOfMerit
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6788,6 +6979,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean
+  canonical_id: AnalyticalChemistry.ComplexometricAndRedoxTitration
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6818,6 +7010,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/FourierTransformInstrumentation.lean
+  canonical_id: AnalyticalChemistry.FourierTransformInstrumentation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6854,6 +7047,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/ConformationalAveraging.lean
+  canonical_id: ComputationalChemistry.ConformationalAveraging
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6889,6 +7083,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/CoupledClusterExponential.lean
+  canonical_id: ComputationalChemistry.CoupledClusterExponential
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6925,6 +7120,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/ConfigurationInteraction.lean
+  canonical_id: ComputationalChemistry.ConfigurationInteraction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6959,6 +7155,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
+  canonical_id: ComputationalChemistry.VariationalQuantumMonteCarlo
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -6994,6 +7191,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean
+  canonical_id: NuclearAndRadiochemistry.ComptonScatteringKinematics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7029,6 +7227,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/DeuteronBoundState.lean
+  canonical_id: NuclearAndRadiochemistry.DeuteronBoundState
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7068,6 +7267,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean
+  canonical_id: NuclearAndRadiochemistry.AlphaDecayGamowTheory
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7104,6 +7304,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/MadelungLattice.lean
+  canonical_id: MaterialsAndSolidState.MadelungLattice
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7144,6 +7345,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/SommerfeldGas.lean
+  canonical_id: MaterialsAndSolidState.SommerfeldGas
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7174,6 +7376,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/WulffConstruction.lean
+  canonical_id: MaterialsAndSolidState.WulffConstruction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7209,6 +7412,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/ClassicalNucleation.lean
+  canonical_id: MaterialsAndSolidState.ClassicalNucleation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7255,6 +7459,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/FugacityModel.lean
+  canonical_id: EnvironmentalAndGeochemistry.FugacityModel
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7288,6 +7493,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/IsotopeMixing.lean
+  canonical_id: EnvironmentalAndGeochemistry.IsotopeMixing
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7320,6 +7526,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/MetalSpeciation.lean
+  canonical_id: EnvironmentalAndGeochemistry.MetalSpeciation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7349,6 +7556,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/DimensionalChemistry.lean
+  canonical_id: Foundations.DimensionalChemistry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7389,6 +7597,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/FunPropContinuity.lean
+  canonical_id: Meta.FunPropContinuity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7477,6 +7686,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/FunPropDifferentiability.lean
+  canonical_id: Meta.FunPropDifferentiability
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7539,6 +7749,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/SachsTheorem/Basic.lean
+  canonical_id: Structure.SachsTheorem.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7574,6 +7785,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/SommerfeldGas/Basic.lean
+  canonical_id: MaterialsAndSolidState.SommerfeldGas.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7596,6 +7808,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/SignalFlowGraphs/Basic.lean
+  canonical_id: Composition.SignalFlowGraphs.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7643,6 +7856,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/DulongPetit/Basic.lean
+  canonical_id: MaterialsAndSolidState.DulongPetit.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7661,6 +7875,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ChemicalEquilibrium/Basic.lean
+  canonical_id: Thermodynamics.ChemicalEquilibrium.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7692,6 +7907,7 @@ entries:
   domain: Composition
   kind: core_library
   path: Chemlib/Composition/SymmetricMonoidalNetworks/Basic.lean
+  canonical_id: Composition.SymmetricMonoidalNetworks.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7707,6 +7923,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/EquationOfStateInterface.lean
+  canonical_id: Thermodynamics.EquationOfStateInterface
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7749,6 +7966,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/CanonicalInterface.lean
+  canonical_id: StatisticalMechanics.CanonicalInterface
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7783,6 +8001,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ActivatedRateInterface.lean
+  canonical_id: Kinetics.ActivatedRateInterface
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7816,6 +8035,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/IsothermInterface.lean
+  canonical_id: SurfaceAndCatalysis.IsothermInterface
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7849,6 +8069,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/Units.lean
+  canonical_id: Thermodynamics.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7877,6 +8098,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/DimensionalKinetics.lean
+  canonical_id: Kinetics.DimensionalKinetics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7910,6 +8132,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/DimensionalElectrochemistry.lean
+  canonical_id: Electrochemistry.DimensionalElectrochemistry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7941,6 +8164,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/DimensionalSpectroscopy.lean
+  canonical_id: SpectroscopyAndPhotochemistry.DimensionalSpectroscopy
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7966,6 +8190,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/DimensionalTransport.lean
+  canonical_id: ChemicalEngineering.DimensionalTransport
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -7994,6 +8219,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/Units.lean
+  canonical_id: Biochemistry.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8022,6 +8248,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: Chemlib/NuclearAndRadiochemistry/Units.lean
+  canonical_id: NuclearAndRadiochemistry.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8050,6 +8277,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/Units.lean
+  canonical_id: PolymerAndSoftMatter.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8079,6 +8307,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/Units.lean
+  canonical_id: SurfaceAndCatalysis.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8114,6 +8343,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/Units.lean
+  canonical_id: MaterialsAndSolidState.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8146,6 +8376,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/Units.lean
+  canonical_id: EnvironmentalAndGeochemistry.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8174,6 +8405,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/Units.lean
+  canonical_id: AnalyticalChemistry.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8202,6 +8434,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/PathwayThermodynamicFeasibility.lean
+  canonical_id: Biochemistry.PathwayThermodynamicFeasibility
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8229,6 +8462,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/EffectivenessNTU.lean
+  canonical_id: ChemicalEngineering.EffectivenessNTU
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8260,6 +8494,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/EquilibriumConversion.lean
+  canonical_id: ChemicalEngineering.EquilibriumConversion
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8290,6 +8525,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/LiquidJunction.lean
+  canonical_id: Electrochemistry.LiquidJunction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8335,6 +8571,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/Bioaccumulation.lean
+  canonical_id: EnvironmentalAndGeochemistry.Bioaccumulation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8371,6 +8608,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/SolubilityProduct.lean
+  canonical_id: EnvironmentalAndGeochemistry.SolubilityProduct
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8401,6 +8639,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: Chemlib/EnvironmentalAndGeochemistry/SurfaceComplexation.lean
+  canonical_id: EnvironmentalAndGeochemistry.SurfaceComplexation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8445,6 +8684,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/RRKMRate.lean
+  canonical_id: Kinetics.RRKMRate
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8481,6 +8721,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/DebyeHeatCapacity.lean
+  canonical_id: MaterialsAndSolidState.DebyeHeatCapacity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8512,6 +8753,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/GruneisenExpansion.lean
+  canonical_id: MaterialsAndSolidState.GruneisenExpansion
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8553,6 +8795,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/LigandSubstitutionMechanisms.lean
+  canonical_id: OrganicAndInorganic.LigandSubstitutionMechanisms
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8585,6 +8828,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/FloryExponent.lean
+  canonical_id: PolymerAndSoftMatter.FloryExponent
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8620,6 +8864,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/RadiusOfGyration.lean
+  canonical_id: PolymerAndSoftMatter.RadiusOfGyration
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8648,6 +8893,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean
+  canonical_id: PolymerAndSoftMatter.SmoluchowskiCoagulation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8681,6 +8927,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/StepGrowth.lean
+  canonical_id: PolymerAndSoftMatter.StepGrowth
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8723,6 +8970,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/DegeneratePerturbation.lean
+  canonical_id: QuantumChemistry.DegeneratePerturbation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8751,6 +8999,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/HylleraasUndheimMacDonald.lean
+  canonical_id: QuantumChemistry.HylleraasUndheimMacDonald
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8778,6 +9027,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/KramersDegeneracy.lean
+  canonical_id: QuantumChemistry.KramersDegeneracy
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8804,6 +9054,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/FranckCondon.lean
+  canonical_id: SpectroscopyAndPhotochemistry.FranckCondon
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8839,6 +9090,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/SelectionRules.lean
+  canonical_id: SpectroscopyAndPhotochemistry.SelectionRules
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8883,6 +9135,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean
+  canonical_id: SpectroscopyAndPhotochemistry.TwoLevelRabi
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8923,6 +9176,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/BoseEinsteinCondensation.lean
+  canonical_id: StatisticalMechanics.BoseEinsteinCondensation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -8974,6 +9228,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/DebyeModel.lean
+  canonical_id: StatisticalMechanics.DebyeModel
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9005,6 +9260,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/EinsteinSolid.lean
+  canonical_id: StatisticalMechanics.EinsteinSolid
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9048,6 +9304,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/FreeEnergyPerturbation.lean
+  canonical_id: StatisticalMechanics.FreeEnergyPerturbation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9081,6 +9338,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/PlanckRadiation.lean
+  canonical_id: StatisticalMechanics.PlanckRadiation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9122,6 +9380,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/TwoLevelSystem.lean
+  canonical_id: StatisticalMechanics.TwoLevelSystem
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9173,6 +9432,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/DeDonderAffinity.lean
+  canonical_id: Thermodynamics.DeDonderAffinity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9206,6 +9466,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/LeChatelierBraun.lean
+  canonical_id: Thermodynamics.LeChatelierBraun
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9240,6 +9501,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ThirdLawNernst.lean
+  canonical_id: Thermodynamics.ThirdLawNernst
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9275,6 +9537,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/MethodValidationStatistics.lean
+  canonical_id: AnalyticalChemistry.MethodValidationStatistics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9306,6 +9569,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/QualityControlCharts.lean
+  canonical_id: AnalyticalChemistry.QualityControlCharts
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9339,6 +9603,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/WeightedCalibrationRegression.lean
+  canonical_id: AnalyticalChemistry.WeightedCalibrationRegression
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9372,6 +9637,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/EnergyChargeCoupling.lean
+  canonical_id: Biochemistry.EnergyChargeCoupling
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9400,6 +9666,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/PHRateProfile.lean
+  canonical_id: Biochemistry.PHRateProfile
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9430,6 +9697,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/ZeroOrderUltrasensitivity.lean
+  canonical_id: Biochemistry.ZeroOrderUltrasensitivity
   status: proved
   axioms: standard_only
   notes: With the Hill coefficient defined as the local log-odds slope at half response, equal Michaelis constants
@@ -9464,6 +9732,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/ConsecutiveReactions.lean
+  canonical_id: ChemicalEngineering.ConsecutiveReactions
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9494,6 +9763,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+  canonical_id: ChemicalEngineering.ConversionSelectivity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9525,6 +9795,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/DistanceGeometryEmbedding.lean
+  canonical_id: ComputationalChemistry.DistanceGeometryEmbedding
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9554,6 +9825,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/GraphCanonicalization.lean
+  canonical_id: ComputationalChemistry.GraphCanonicalization
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9583,6 +9855,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/MetropolisMonteCarlo.lean
+  canonical_id: ComputationalChemistry.MetropolisMonteCarlo
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9612,6 +9885,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/RotatingDisk.lean
+  canonical_id: Electrochemistry.RotatingDisk
   status: proved
   axioms: standard_only
   notes: 'Steady axial convection and diffusion balance throughout the similarity profile. Faraday conversion
@@ -9652,6 +9926,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ActivationVolume.lean
+  canonical_id: Kinetics.ActivationVolume
   status: proved
   axioms: standard_only
   notes: 'Condensed-phase elementary reaction with a well-defined activated complex and pressure-independent
@@ -9682,6 +9957,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/AdditionTheorem.lean
+  canonical_id: QuantumChemistry.AdditionTheorem
   status: proved
   axioms: standard_only
   notes: 'Spherical harmonics of fixed degree on the unit sphere in three dimensions. Non-claims: no claims about
@@ -9716,6 +9992,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/ClebschGordan.lean
+  canonical_id: QuantumChemistry.ClebschGordan
   status: proved
   axioms: standard_only
   notes: 'Finite-dimensional irreducible representations of the angular momentum algebra. Non-claims: no recoupling
@@ -9758,6 +10035,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/WignerEckart.lean
+  canonical_id: QuantumChemistry.WignerEckart
   status: proved
   axioms: standard_only
   notes: 'Every admissible channel has one reduced element shared by all magnetic components. A rank-zero
@@ -9787,6 +10065,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean
+  canonical_id: SpectroscopyAndPhotochemistry.ExcitonCoupling
   status: proved
   axioms: standard_only
   notes: 'The one-excitation site basis gives a real symmetric two-level Hamiltonian. Unweighted electronic
@@ -9825,6 +10104,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/ResonanceEnergyTransfer.lean
+  canonical_id: SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
   status: proved
   axioms: standard_only
   notes: 'Weak coupling, point transition dipoles and independent exponential decay channels. The isotropic
@@ -9879,6 +10159,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/ChemicalEquilibriumStatMech.lean
+  canonical_id: StatisticalMechanics.ChemicalEquilibriumStatMech
   status: proved
   axioms: standard_only
   notes: The translational partition-function ratio equals (lambda_b/lambda_a)^3 = (m_a/m_b)^(3/2), and
@@ -9915,6 +10196,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/EnsembleEquivalence.lean
+  canonical_id: StatisticalMechanics.EnsembleEquivalence
   status: proved
   axioms: standard_only
   notes: 'Finite-state thermodynamic sequences assuming that the normalized log partition function (limiting
@@ -9972,6 +10254,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/FokkerPlanck.lean
+  canonical_id: StatisticalMechanics.FokkerPlanck
   status: proved
   axioms: standard_only
   notes: 'The second jump moment includes the factor of two: the diffusion coefficient in the backward
@@ -10019,6 +10302,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/RigidRotor.lean
+  canonical_id: StatisticalMechanics.RigidRotor
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10051,6 +10335,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/TransferMatrix.lean
+  canonical_id: StatisticalMechanics.TransferMatrix
   status: proved
   axioms: standard_only
   notes: 'Finite-state chains with positive Boltzmann weights and periodic boundary conditions; nonpositive
@@ -10087,6 +10372,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/CoulsonFormula.lean
+  canonical_id: Structure.CoulsonFormula
   status: proved
   axioms: standard_only
   notes: 'Measured in hopping units, the half-filled binding energy is the real Coulson integral. For pairs of graphs
@@ -10144,6 +10430,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/AdsorptionRelaxation.lean
+  canonical_id: SurfaceAndCatalysis.AdsorptionRelaxation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10173,6 +10460,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/SurfaceDiffusion.lean
+  canonical_id: SurfaceAndCatalysis.SurfaceDiffusion
   status: proved
   axioms: standard_only
   notes: 'Unbiased, uncorrelated hops with a single jump length and constant hop rate. Excludes correlated
@@ -10209,6 +10497,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/CaratheodoryIntegrability.lean
+  canonical_id: Thermodynamics.CaratheodoryIntegrability
   status: proved
   axioms: standard_only
   notes: 'Smooth Pfaffian heat forms on R^2/R^3 with Caratheodory inaccessibility stated as an explicit
@@ -10275,6 +10564,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/FirstLawCycle.lean
+  canonical_id: Thermodynamics.FirstLawCycle
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10307,6 +10597,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/LiebYngvason.lean
+  canonical_id: Thermodynamics.LiebYngvason
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10340,6 +10631,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/Thermochemistry.lean
+  canonical_id: Thermodynamics.Thermochemistry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10377,6 +10669,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/CaratheodoryIntegrability/Basic.lean
+  canonical_id: Thermodynamics.CaratheodoryIntegrability.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10402,6 +10695,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/ThermodynamicCrossDomain.lean
+  canonical_id: Bridges.ThermodynamicCrossDomain
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10429,6 +10723,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/NernstQuantityBridge.lean
+  canonical_id: Electrochemistry.NernstQuantityBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10443,6 +10738,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/LinearTransportInterface.lean
+  canonical_id: Bridges.LinearTransportInterface
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10464,6 +10760,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/QuantityBridge.lean
+  canonical_id: Foundations.QuantityBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10484,6 +10781,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/StoichiometricSystemInterface.lean
+  canonical_id: Bridges.StoichiometricSystemInterface
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10501,6 +10799,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/LindemannTransientBounds.lean
+  canonical_id: Kinetics.LindemannTransientBounds
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10517,6 +10816,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ReversibleInterface.lean
+  canonical_id: Kinetics.ReversibleInterface
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10537,6 +10837,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/BoundedEvolution.lean
+  canonical_id: QuantumChemistry.Operators.BoundedEvolution
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10567,6 +10868,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/Rayleigh.lean
+  canonical_id: QuantumChemistry.Operators.Rayleigh
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10589,6 +10891,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/Symmetric.lean
+  canonical_id: QuantumChemistry.Operators.Symmetric
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10612,6 +10915,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/Uncertainty.lean
+  canonical_id: QuantumChemistry.Operators.Uncertainty
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10635,6 +10939,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/RepresentationSelection.lean
+  canonical_id: SpectroscopyAndPhotochemistry.RepresentationSelection
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10657,6 +10962,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/PointGroupRepresentation.lean
+  canonical_id: Structure.PointGroupRepresentation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10678,6 +10984,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/NonidealOpenThermodynamics.lean
+  canonical_id: Thermodynamics.NonidealOpenThermodynamics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10713,6 +11020,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/NonidealSolution.lean
+  canonical_id: Thermodynamics.NonidealSolution
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10734,6 +11042,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/DegreeOfReductionBalance.lean
+  canonical_id: Biochemistry.DegreeOfReductionBalance
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10763,6 +11072,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/EnzymeTemperatureOptimum.lean
+  canonical_id: Biochemistry.EnzymeTemperatureOptimum
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10799,6 +11109,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/FBA.lean
+  canonical_id: Biochemistry.FBA
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10823,6 +11134,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/FluxCone.lean
+  canonical_id: Biochemistry.FluxCone
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10847,6 +11159,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/KineticProofreading.lean
+  canonical_id: Biochemistry.KineticProofreading
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10879,6 +11192,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/MetabolicControlAnalysis.lean
+  canonical_id: Biochemistry.MetabolicControlAnalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10914,6 +11228,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/KineticsSurfaceBridge.lean
+  canonical_id: Bridges.KineticsSurfaceBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10929,6 +11244,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/Brusselator.lean
+  canonical_id: Dynamics.Brusselator
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10963,6 +11279,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/LotkaVolterra.lean
+  canonical_id: Dynamics.LotkaVolterra
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -10997,6 +11314,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/LinearTransportClass.lean
+  canonical_id: Foundations.LinearTransportClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11019,6 +11337,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/ReactionBalancing.lean
+  canonical_id: Foundations.ReactionBalancing
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11039,6 +11358,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/StoichiometricSystemClass.lean
+  canonical_id: Foundations.StoichiometricSystemClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11057,6 +11377,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/Autocatalysis.lean
+  canonical_id: Kinetics.Autocatalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11105,6 +11426,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ParallelReactions.lean
+  canonical_id: Kinetics.ParallelReactions
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11133,6 +11455,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ReactionDiffusionMeasure.lean
+  canonical_id: Kinetics.ReactionDiffusionMeasure
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11157,6 +11480,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ReversibleClass.lean
+  canonical_id: Kinetics.ReversibleClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11178,6 +11502,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/SensitivityControl.lean
+  canonical_id: Kinetics.SensitivityControl
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11216,6 +11541,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/SolidStateDiffusion.lean
+  canonical_id: MaterialsAndSolidState.SolidStateDiffusion
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11251,6 +11577,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/Basic.lean
+  canonical_id: Meta.Basic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11268,6 +11595,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/LowdinOrthogonalization.lean
+  canonical_id: QuantumChemistry.LowdinOrthogonalization
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11304,6 +11632,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/SpectralBridge.lean
+  canonical_id: QuantumChemistry.Operators.SpectralBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11327,6 +11656,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/Unbounded.lean
+  canonical_id: QuantumChemistry.Operators.Unbounded
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11353,6 +11683,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/ThermodynamicLimit.lean
+  canonical_id: StatisticalMechanics.ThermodynamicLimit
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11382,6 +11713,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/CayleyPrufer.lean
+  canonical_id: Structure.CayleyPrufer
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11410,6 +11742,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/ConfigurationManifold.lean
+  canonical_id: Structure.ConfigurationManifold
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11428,6 +11761,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/MatchingPolynomial.lean
+  canonical_id: Structure.MatchingPolynomial
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11458,6 +11792,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/WienerIndex.lean
+  canonical_id: Structure.WienerIndex
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11486,6 +11821,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+  canonical_id: SurfaceAndCatalysis.LangmuirHinshelwood
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11518,6 +11854,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/SiteBlocking.lean
+  canonical_id: SurfaceAndCatalysis.SiteBlocking
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11549,6 +11886,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ThermodynamicManifold.lean
+  canonical_id: Thermodynamics.ThermodynamicManifold
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11567,6 +11905,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/VanDerWaalsCounterexample.lean
+  canonical_id: Thermodynamics.VanDerWaalsCounterexample
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11590,6 +11929,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: Chemlib/AnalyticalChemistry/AnalyticalProcessSynthesis.lean
+  canonical_id: AnalyticalChemistry.AnalyticalProcessSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11611,6 +11951,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: Chemlib/Biochemistry/MetabolicThermodynamicsSynthesis.lean
+  canonical_id: Biochemistry.MetabolicThermodynamicsSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11632,6 +11973,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/HamiltonianSymmetryBridge.lean
+  canonical_id: Bridges.HamiltonianSymmetryBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11654,6 +11996,7 @@ entries:
   domain: Bridges
   kind: core_library
   path: Chemlib/Bridges/PhaseCanonicalBridge.lean
+  canonical_id: Bridges.PhaseCanonicalBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11681,6 +12024,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/ComputationalStructureSynthesis.lean
+  canonical_id: ComputationalChemistry.ComputationalStructureSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11710,6 +12054,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/ReactionDiffusionPDE.lean
+  canonical_id: Dynamics.ReactionDiffusionPDE
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11736,6 +12081,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/TuringInstability.lean
+  canonical_id: Dynamics.TuringInstability
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11763,6 +12109,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/ChemicalSystemClass.lean
+  canonical_id: Foundations.ChemicalSystemClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11790,6 +12137,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/ChemicalSystemModels.lean
+  canonical_id: Foundations.ChemicalSystemModels
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11803,6 +12151,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/Premises.lean
+  canonical_id: Foundations.Premises
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11827,6 +12176,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/Autocatalysis/Units.lean
+  canonical_id: Kinetics.Autocatalysis.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11849,6 +12199,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ChemicalMasterEquation.lean
+  canonical_id: Kinetics.ChemicalMasterEquation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11870,6 +12221,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ChemicalMasterLargeDeviations.lean
+  canonical_id: Kinetics.ChemicalMasterLargeDeviations
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11889,6 +12241,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/DeficiencyZeroTheorem.lean
+  canonical_id: Kinetics.DeficiencyZeroTheorem
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11930,6 +12283,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ReactionDynamicsSynthesis.lean
+  canonical_id: Kinetics.ReactionDynamicsSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -11962,6 +12316,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/ReactionNetworkClass.lean
+  canonical_id: Kinetics.ReactionNetworkClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12005,6 +12360,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/MaterialsGeoNuclearSynthesis.lean
+  canonical_id: MaterialsAndSolidState.MaterialsGeoNuclearSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12026,6 +12382,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: Chemlib/MaterialsAndSolidState/SommerfeldGas/Units.lean
+  canonical_id: MaterialsAndSolidState.SommerfeldGas.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12042,6 +12399,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/StoichTactics.lean
+  canonical_id: Meta.StoichTactics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12054,6 +12412,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/ThermoTactics.lean
+  canonical_id: Meta.ThermoTactics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12074,6 +12433,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: Chemlib/OrganicAndInorganic/PhysicalOrganicSynthesis.lean
+  canonical_id: OrganicAndInorganic.PhysicalOrganicSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12095,6 +12455,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: Chemlib/PolymerAndSoftMatter/SoftMatterTransportSynthesis.lean
+  canonical_id: PolymerAndSoftMatter.SoftMatterTransportSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12115,6 +12476,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/AdditionTheorem/Units.lean
+  canonical_id: QuantumChemistry.AdditionTheorem.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12132,6 +12494,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/ClebschGordan/Units.lean
+  canonical_id: QuantumChemistry.ClebschGordan.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12148,6 +12511,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/HydrogenSpectrum.lean
+  canonical_id: QuantumChemistry.HydrogenSpectrum
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12188,6 +12552,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/LaguerrePoly.lean
+  canonical_id: QuantumChemistry.LaguerrePoly
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12217,6 +12582,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/HamiltonianClass.lean
+  canonical_id: QuantumChemistry.Operators.HamiltonianClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12253,6 +12619,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/KatoRellich.lean
+  canonical_id: QuantumChemistry.Operators.KatoRellich
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12280,6 +12647,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/QuantumSpectroscopySynthesis.lean
+  canonical_id: QuantumChemistry.QuantumSpectroscopySynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12302,6 +12670,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: Chemlib/SpectroscopyAndPhotochemistry/MolecularOrbitalSelection.lean
+  canonical_id: SpectroscopyAndPhotochemistry.MolecularOrbitalSelection
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12329,6 +12698,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/IsingPhaseTransition.lean
+  canonical_id: StatisticalMechanics.IsingPhaseTransition
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12359,6 +12729,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/LatticeThermodynamicLimit.lean
+  canonical_id: StatisticalMechanics.LatticeThermodynamicLimit
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12385,6 +12756,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/MeanFieldMagnetization/Units.lean
+  canonical_id: StatisticalMechanics.MeanFieldMagnetization.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12403,6 +12775,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/PhaseAndEnsembleSynthesis.lean
+  canonical_id: StatisticalMechanics.PhaseAndEnsembleSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12424,6 +12797,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/MatchingPolynomial/Units.lean
+  canonical_id: Structure.MatchingPolynomial.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12439,6 +12813,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/CatalyticInterfaceSynthesis.lean
+  canonical_id: SurfaceAndCatalysis.CatalyticInterfaceSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12457,6 +12832,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/ThermalDesorption/Units.lean
+  canonical_id: SurfaceAndCatalysis.ThermalDesorption.Units
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12477,6 +12853,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/PhaseClass.lean
+  canonical_id: Thermodynamics.PhaseClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12503,6 +12880,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ThermodynamicFoundationsSynthesis.lean
+  canonical_id: Thermodynamics.ThermodynamicFoundationsSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12522,6 +12900,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/NeumannPoincare.lean
+  canonical_id: Dynamics.NeumannPoincare
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12549,6 +12928,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/NeumannPoincareRD.lean
+  canonical_id: Dynamics.NeumannPoincareRD
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12582,6 +12962,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/DeficiencyZeroExistence.lean
+  canonical_id: Kinetics.DeficiencyZeroExistence
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12606,6 +12987,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/DeficiencyZeroKernel.lean
+  canonical_id: Kinetics.DeficiencyZeroKernel
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12624,6 +13006,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean
+  canonical_id: QuantumChemistry.Operators.SelfAdjoint
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12660,6 +13043,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/IsingPeierlsContours.lean
+  canonical_id: StatisticalMechanics.IsingPeierlsContours
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12687,6 +13071,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/IsingPeierlsGrid.lean
+  canonical_id: StatisticalMechanics.IsingPeierlsGrid
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12721,6 +13106,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/CoupledClusterField.lean
+  canonical_id: ComputationalChemistry.CoupledClusterField
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12743,6 +13129,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: Chemlib/ComputationalChemistry/EquivarianceD.lean
+  canonical_id: ComputationalChemistry.EquivarianceD
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12773,6 +13160,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/BoxNeumannPoincare.lean
+  canonical_id: Dynamics.BoxNeumannPoincare
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12803,6 +13191,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/CaratheodoryFlow.lean
+  canonical_id: Dynamics.CaratheodoryFlow
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12823,6 +13212,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/PositiveInvariance.lean
+  canonical_id: Dynamics.PositiveInvariance
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12843,6 +13233,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: Chemlib/Electrochemistry/TafelIdentifiability/UnconstrainedObserver.lean
+  canonical_id: Electrochemistry.TafelIdentifiability.UnconstrainedObserver
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12896,6 +13287,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: Chemlib/Foundations/DirectedMatrixTree.lean
+  canonical_id: Foundations.DirectedMatrixTree
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12921,6 +13313,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/DirectedKernelBridge.lean
+  canonical_id: Kinetics.DirectedKernelBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12939,6 +13332,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/MassActionJacobian.lean
+  canonical_id: Kinetics.MassActionJacobian
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12961,6 +13355,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/PetriCRNComposition.lean
+  canonical_id: Kinetics.PetriCRNComposition
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -12993,6 +13388,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/RealReactionNetwork.lean
+  canonical_id: Kinetics.RealReactionNetwork
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13019,6 +13415,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: Chemlib/Kinetics/SiphonClosure.lean
+  canonical_id: Kinetics.SiphonClosure
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13039,6 +13436,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/CRNTactics.lean
+  canonical_id: Meta.CRNTactics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13052,6 +13450,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/MaxwellTactics.lean
+  canonical_id: Meta.MaxwellTactics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13069,6 +13468,7 @@ entries:
   domain: Meta
   kind: core_library
   path: Chemlib/Meta/UnitConvertTactics.lean
+  canonical_id: Meta.UnitConvertTactics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13083,6 +13483,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/HartreeFockExistence.lean
+  canonical_id: QuantumChemistry.HartreeFockExistence
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13108,6 +13509,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/MolecularSymmetryAction.lean
+  canonical_id: QuantumChemistry.MolecularSymmetryAction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13138,6 +13540,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/CoulombHardy.lean
+  canonical_id: QuantumChemistry.Operators.CoulombHardy
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13162,6 +13565,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/IsingCenteredBox.lean
+  canonical_id: StatisticalMechanics.IsingCenteredBox
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13183,6 +13587,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/IsingGibbsCoexistence.lean
+  canonical_id: StatisticalMechanics.IsingGibbsCoexistence
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13206,6 +13611,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: Chemlib/StatisticalMechanics/MultiDimLatticeLimit.lean
+  canonical_id: StatisticalMechanics.MultiDimLatticeLimit
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13231,6 +13637,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: Chemlib/SurfaceAndCatalysis/UnicyclicCatalyticCycle.lean
+  canonical_id: SurfaceAndCatalysis.UnicyclicCatalyticCycle
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13256,6 +13663,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/ExcessGibbsPhaseEq.lean
+  canonical_id: Thermodynamics.ExcessGibbsPhaseEq
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13305,6 +13713,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/FlowClass.lean
+  canonical_id: Dynamics.FlowClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13327,6 +13736,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/PicardPositiveFlow.lean
+  canonical_id: Dynamics.PicardPositiveFlow
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13351,6 +13761,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: Chemlib/Dynamics/SobolevWeakPDE.lean
+  canonical_id: Dynamics.SobolevWeakPDE
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13386,6 +13797,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/MolecularPointGroupL2.lean
+  canonical_id: QuantumChemistry.MolecularPointGroupL2
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13431,6 +13843,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/CoulombSelfAdjointL2.lean
+  canonical_id: QuantumChemistry.Operators.CoulombSelfAdjointL2
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13459,6 +13872,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/FreeLaplacianL2.lean
+  canonical_id: QuantumChemistry.Operators.FreeLaplacianL2
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13483,6 +13897,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: Chemlib/QuantumChemistry/Operators/HamiltonianModels.lean
+  canonical_id: QuantumChemistry.Operators.HamiltonianModels
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13521,6 +13936,7 @@ entries:
   domain: Structure
   kind: core_library
   path: Chemlib/Structure/StructureClass.lean
+  canonical_id: Structure.StructureClass
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13544,6 +13960,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/FluidPhases.lean
+  canonical_id: Thermodynamics.FluidPhases
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13586,6 +14003,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/GibbsConvexHull.lean
+  canonical_id: Thermodynamics.GibbsConvexHull
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -13612,6 +14030,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: Chemlib/Thermodynamics/SolutionMixtures.lean
+  canonical_id: Thermodynamics.SolutionMixtures
   status: proved
   axioms: standard_only
   verified_declarations:
