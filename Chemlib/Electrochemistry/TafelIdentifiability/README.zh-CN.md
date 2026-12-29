@@ -326,7 +326,7 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 lake --wfail build +Chemlib.Electrochemistry.TafelIdentifiability.Main
 
 # 2. 对入口模块（或任意子模块）中显式列出的公开定理执行 standard_only 内核公理审计
-scripts/verify_axioms.sh --profile standard_only \
+bash scripts/verify_axioms.sh \
   Chemlib.Electrochemistry.TafelIdentifiability.Main \
   Chemlib.Electrochemistry.TafelIdentifiability.vh_duality_breaks_only_with_coverage \
   Chemlib.Electrochemistry.TafelIdentifiability.sixty_mV_degeneracy_resolution \
@@ -339,7 +339,7 @@ scripts/verify_axioms.sh --profile standard_only \
   Chemlib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
 ```
 
-> 注：`scripts/verify_axioms.sh --profile standard_only <Module> <Decl1> [Decl2 ...]` 按定义模块逐条核验显式传入的定理 FQN；对其余 9 个子模块的全部目录登记公开定理按同格式逐模块执行即可完整复现全部 240 条 `standard_only` 核验结果。
+> 注：`bash scripts/verify_axioms.sh <Module> <Decl1> [Decl2 ...]` 按定义模块在 `standard_only` 公理剖面下逐条核验显式传入的定理 FQN；对其余 9 个子模块的全部目录登记公开定理按同格式逐模块执行即可完整复现全部 240 条 `standard_only` 核验结果。
 
 ---
 

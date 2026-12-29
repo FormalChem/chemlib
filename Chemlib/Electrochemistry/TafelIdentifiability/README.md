@@ -294,7 +294,7 @@ All 10 modules compile under Lean 4 with zero `sorry` and audit cleanly to Lean'
 lake --wfail build +Chemlib.Electrochemistry.TafelIdentifiability.Main
 
 # 2. Kernel axiom audit of explicitly listed public theorems in Main (or any submodule)
-scripts/verify_axioms.sh --profile standard_only \
+bash scripts/verify_axioms.sh \
   Chemlib.Electrochemistry.TafelIdentifiability.Main \
   Chemlib.Electrochemistry.TafelIdentifiability.vh_duality_breaks_only_with_coverage \
   Chemlib.Electrochemistry.TafelIdentifiability.sixty_mV_degeneracy_resolution \
@@ -307,7 +307,7 @@ scripts/verify_axioms.sh --profile standard_only \
   Chemlib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
 ```
 
-> Note: `scripts/verify_axioms.sh --profile standard_only <Module> <Decl1> [Decl2 ...]` audits explicitly named declarations defined in `<Module>`; running the same command per submodule over all catalog-registered public theorems reproduces the full 240-theorem `standard_only` audit.
+> Note: `bash scripts/verify_axioms.sh <Module> <Decl1> [Decl2 ...]` audits explicitly named declarations defined in `<Module>` under the `standard_only` axiom profile; running the same command per submodule over all catalog-registered public theorems reproduces the full 240-theorem `standard_only` audit.
 
 ---
 
