@@ -256,6 +256,40 @@ def docs_build_parity_checks():
             "leanprover/lean4:v4.37.1\n")
 
 
+def strict_changed_lean_checks():
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "ChemlibTest").mkdir()
+        (root / "ChemlibTest/Changed.lean").write_text("module\n")
+        (root / "Chemlib/Changed.lean").parent.mkdir()
+        (root / "Chemlib/Changed.lean").write_text("module\n")
+        calls = []
+
+        def check_output(args, **kwargs):
+            if args[:3] == ["git", "rev-parse", "--verify"]:
+                return b"parent\n"
+            assert args[:4] == ["git", "diff", "--name-only", "HEAD^"]
+            return "ChemlibTest/Changed.lean\nChemlibTest/Deleted.lean\nChemlib/Changed.lean\n"
+
+        def run(args, **kwargs):
+            calls.append(args)
+
+        with patch.object(repo, "ROOT", root), patch.object(repo.subprocess, "check_output",
+                                                            side_effect=check_output), \
+                patch.object(repo.subprocess, "run", side_effect=run):
+            repo.strict_changed_lean_check()
+        assert calls == [
+            ["lake", "build", "ChemlibTest"],
+            ["lake", "env", "lean", "-DwarningAsError=true", "ChemlibTest/Changed.lean"],
+            ["lake", "env", "lean", "-DwarningAsError=true", "Chemlib/Changed.lean"],
+        ]
+
+    with patch.object(repo.subprocess, "check_output",
+                      side_effect=subprocess.CalledProcessError(128, ["git", "rev-parse"])), \
+            patch.object(repo.subprocess, "run", side_effect=AssertionError("unexpected run")):
+        repo.strict_changed_lean_check()
+
+
 def blueprint_checks():
     formal = blueprint.yaml.safe_load((repo.ROOT / "formalization.yaml").read_text())
     semantic = blueprint.yaml.safe_load((repo.ROOT / "catalog/semantic_metadata.yaml").read_text())
@@ -1153,6 +1187,7 @@ if __name__ == "__main__":
     architecture_gate_checks()
     source_checks()
     docs_build_parity_checks()
+    strict_changed_lean_checks()
     blueprint_checks()
     lakefile_checks()
     barrel_checks()

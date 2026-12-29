@@ -474,10 +474,17 @@ def check_docs_build_parity():
 
 
 def strict_changed_lean_check():
+    try:
+        subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^"],
+                                cwd=ROOT, stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        return
     changed = subprocess.check_output(["git", "diff", "--name-only", "HEAD^", "HEAD", "--", "*.lean"],
                                       cwd=ROOT, text=True).splitlines()
-    for rel in changed:
-        path = ROOT / rel
+    existing = [rel for rel in changed if (ROOT / rel).is_file()]
+    if any(rel.startswith("ChemlibTest/") for rel in existing):
+        subprocess.run(["lake", "build", "ChemlibTest"], cwd=ROOT, check=True)
+    for rel in existing:
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", rel], cwd=ROOT, check=True)
 
 
