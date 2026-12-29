@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Chemlib.Dynamics.LinearSystems
 /-!
@@ -170,7 +171,8 @@ private theorem rootOffset_sq (A B : ℝ) : rootOffset A B ^ 2 = (discriminant A
 theorem hasEigenvalue_iff (A B : ℝ) (z : ℂ) :
     Module.End.HasEigenvalue (complexify (jacobian A B)).toLin' z ↔
       z = eigenPlus A B ∨ z = eigenMinus A B := by
-  rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.charpoly_toLin']
+  rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, Matrix.toLin'_apply',
+    Matrix.charpoly_mulVecLin]
   change ((jacobian A B).map Complex.ofRealHom).charpoly.eval z = 0 ↔ _
   rw [Matrix.charpoly_map, jacobian_charpoly]
   simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_mul,
@@ -201,9 +203,26 @@ theorem onset_spectrum {A : ℝ} (hA : 0 < A) :
     (jacobian A (1 + A ^ 2)).trace = 0 ∧ 0 < (jacobian A (1 + A ^ 2)).det ∧
     ∀ z : ℂ, Module.End.HasEigenvalue (complexify (jacobian A (1 + A ^ 2))).toLin' z ↔
       z = A * Complex.I ∨ z = -(A * Complex.I) := by
-  simp [jacobian_trace, jacobian_det, hasEigenvalue_iff, eigenPlus, eigenMinus, rootOffset,
-    discriminant, halfTrace, Real.sqrt_eq_zero_of_nonpos (neg_nonpos.mpr (sq_nonneg A)),
-    Real.sqrt_sq hA.le, sq_pos_of_pos hA]
+  have hplus : eigenPlus A (1 + A ^ 2) = A * Complex.I := by
+    simp [eigenPlus, rootOffset, discriminant, halfTrace,
+      Real.sqrt_eq_zero_of_nonpos (neg_nonpos.mpr (sq_nonneg A)), Real.sqrt_sq hA.le]
+  have hminus : eigenMinus A (1 + A ^ 2) = -(A * Complex.I) := by
+    simp [eigenMinus, rootOffset, discriminant, halfTrace,
+      Real.sqrt_eq_zero_of_nonpos (neg_nonpos.mpr (sq_nonneg A)), Real.sqrt_sq hA.le]
+  have hs (z : ℂ) : z ∈ spectrum ℂ (complexify (jacobian A (1 + A ^ 2))) ↔
+      z = A * Complex.I ∨ z = -(A * Complex.I) := by
+    rw [← Matrix.spectrum_mulVecLin]
+    have hz := hasEigenvalue_iff (A := A) (B := 1 + A ^ 2) z
+    rw [hplus, hminus] at hz
+    exact (Module.End.hasEigenvalue_iff_mem_spectrum).symm.trans hz
+  simp only [jacobian_trace, jacobian_det]
+  refine ⟨?_, ?_, ?_⟩
+  · ring
+  · positivity
+  · intro z
+    have hz := hasEigenvalue_iff (A := A) (B := 1 + A ^ 2) z
+    rw [hplus, hminus] at hz
+    exact hz
 
 /-- Both real parts cross the imaginary axis with slope one half. -/
 theorem onset_transversality {A : ℝ} (hA : 0 < A) :
@@ -280,7 +299,8 @@ theorem linearized_stable_at_onset {A : ℝ} (hA : 0 < A) :
   have hpoly : L.charpoly = X ^ 2 - C (-(A : ℂ) ^ 2) := by
     dsimp [L, complexify]
     change ((jacobian A (1 + A ^ 2)).map Complex.ofRealHom).toLin'.charpoly = _
-    rw [Matrix.charpoly_toLin', Matrix.charpoly_map, jacobian_charpoly]
+    rw [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, Matrix.charpoly_map,
+      jacobian_charpoly]
     simp
   have hsep : L.charpoly.Separable := by
     rw [hpoly]
@@ -311,7 +331,8 @@ theorem linearized_exponential_decay {A B : ℝ} (hA : 0 < A) (hB : B < 1 + A ^ 
       congr 1
       ext i j
       by_cases h : i = j <;> simp [h]
-    rw [hm, map_add, map_smul, Matrix.toLin'_one]
+    rw [hm, map_add, map_smul]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_one]
   have hstable : LyapunovStable S := by
     apply (lyapunovStable_iff_spectrum S).mpr
     intro z hz

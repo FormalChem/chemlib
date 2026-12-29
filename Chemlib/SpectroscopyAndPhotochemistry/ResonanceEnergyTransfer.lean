@@ -23,7 +23,6 @@ The isotropic mean uses independent uniform solid angles for the two dipoles.
 
 Reference: J. R. Lakowicz, *Principles of Fluorescence Spectroscopy*, 3rd ed., Ch. 13.
 
-## Physical Scope
 
 - **Domain**: Only positive wavelengths contribute to the spectral integrals.
 - **Emission**: The donor emission density is nonnegative on this domain.

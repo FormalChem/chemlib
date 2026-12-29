@@ -26,7 +26,6 @@ public import Mathlib.Tactic.Positivity
 
 Summability supplies canonical observables at fixed β. Physical free energy uses β > 0.
 
-## Physical Scope
 
 - **Premise structure**: A nonempty spectrum has summable weights and weighted moments
   through order two at the specified inverse temperature.
@@ -390,7 +389,7 @@ private theorem oscillator_moment (hβε : 0 < β * ε) (k : ℕ) :
     exact neg_lt_zero.mpr hβε
   apply ((summable_pow_mul_geometric_of_norm_lt_one k hr).mul_left (ε ^ k)).congr
   intro n
-  rw [← Real.exp_nat_mul, oscillator_weight, neg_mul, mul_neg, mul_pow]
+  rw [← Real.exp_natCast_mul, oscillator_weight, neg_mul, mul_neg, mul_pow]
   ring
 
 /-- Oscillator levels measured from the ground state, with positive reduced spacing. -/

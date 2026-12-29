@@ -57,7 +57,7 @@ path owners in `.github/CODEOWNERS`.
 
 - New core modules whose promotion from the open platform is already audited, or small additive
   theorems that preserve every existing public signature.
-- Adding five-point `## ModelAssumptions` docstrings, non-vacuity witnesses, or shared-premise
+- Adding five-point `## Physical Scope` docstrings, non-vacuity witnesses, or shared-premise
   consolidations that preserve all public theorem signatures verbatim.
 - Build-time and tactic-performance optimizations that preserve all registered declaration names,
   types, and `standard_only` axiom profiles.
@@ -83,7 +83,7 @@ path owners in `.github/CODEOWNERS`.
   semantics, trust boundaries, or protected paths. Routine documentation, CI configuration, and
   tooling maintenance that preserves verification semantics follows the Tier 0/Tier 1
   lightweight path.
-- Registering a new axiom in `Chemlib/Megatheorems/registry.yaml` (see §5).
+- Introducing a non-standard axiom mechanism (none exists; see §5).
 - Upgrading the pinned Lean/Mathlib toolchain (`lean-toolchain`, `lake-manifest.json`), changing
   repository structure or root namespaces, appointing/removing Maintainers, or cutting a release
   tag (such as `v0.5.0`).
@@ -102,7 +102,7 @@ surfaces are versioned:
   independent heterogeneous dual-blind semantic audit in
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), is graded `L0`–`L3` for derivation depth
   in [`catalog/semantic_metadata.yaml`](catalog/semantic_metadata.yaml), and, where
-  premise-bearing, satisfies the non-vacuity witness and five-point `## ModelAssumptions`
+  premise-bearing, satisfies the non-vacuity witness and five-point `## Physical Scope`
   constraints. Catalog registration governs scientific auditing and admission.
 - **Full Lean Public API.** Every public element a downstream Lean project can import or depend
   on: all public `def`, `abbrev`, `structure`, field and constructor names, `class`, `instance`,
@@ -127,7 +127,9 @@ Version increments:
   where statements or types change, a fresh independent heterogeneous dual-blind audit of every
   affected catalog entry, and explicit `declaration_map` / `removed_declarations` retirement
   auditing (see [`docs/API_EVOLUTION.md`](docs/API_EVOLUTION.md) §2). Unchanged protected
-  declarations keep their existing identity rather than being re-baselined.
+  declarations keep their existing identity rather than being re-baselined. From `v1.0.0`
+  onward, removed or re-typed public declarations follow standard SemVer and are marked
+  `@[deprecated]` for at least one MINOR release before removal in a MAJOR release.
 - **Standard SemVer from `v1.0.0`.** After `v1.0.0`, removing, renaming, moving, or re-typing
   any Full Lean Public API element raises MAJOR; backward-compatible additions raise MINOR; proof,
   documentation, and defect fixes raise PATCH.
@@ -173,13 +175,13 @@ the core — require **independent heterogeneous dual-blind review**:
 
 `chemlib` ships with an empty active axiom set: every registered declaration is proved under the
 three standard axioms `propext`, `Classical.choice`, and `Quot.sound` only, verified per
-declaration by `scripts/verify_axioms.sh --profile standard_only`.
+declaration by `bash scripts/verify_axioms.sh <module> <decl> [<decl> ...]` (which runs
+`scripts/check_repo.py --verify-only` in `standard_only` mode).
 
-- The only place a non-standard axiom may ever be introduced is an explicitly registered entry in
-  `Chemlib/Megatheorems/registry.yaml`. As of `v0.5.0` the registry has **zero active entries**.
-- Registering a new axiom is a Tier 3 decision requiring a public RFC, dual-blind review, and
-  explicit human Maintainer consensus. The RFC must state the axiom, its mathematical
-  justification, the declarations that depend on it, and why it cannot be discharged.
+- No non-standard axiom registry exists: the legacy `Chemlib/Megatheorems/` directory and its
+  `registry.yaml` were removed in `v0.34.0`. `chemlib` currently accepts no non-standard axioms;
+  any future proposal to introduce one would require a Tier 3 decision, a public RFC, dual-blind
+  review, explicit human Maintainer consensus, and a new audited mechanism.
 - `sorry`, `admit`, `native_decide`, `implemented_by`, `@[csimp]`, and `@[extern]` are never
   acceptable as axiom substitutes and are rejected by CI regardless of registry state.
 
@@ -238,9 +240,11 @@ Repository verification has one standalone mode:
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)), so a shallow clone is not sufficient.
 - **Derived artifacts and kernel-backed gates.** Releases also check
   `scripts/docs_build.py --check`, `scripts/export_ai_index.py --check`,
-  `scripts/build_blueprint.py --check`, `scripts/architecture_metrics.py --check-v032` (Lean
-  kernel `Expr.getUsedConstants` dependency graph, carrier adjudication, import layering and
-  overlay gates), `scripts/self_test_ci.py` (12 negative fixtures), and the standalone
+  `scripts/build_blueprint.py --check`, `scripts/architecture_metrics.py --check` (Lean
+  kernel `Expr.getUsedConstants` dependency graph, carrier adjudication, import layering,
+  overlay, and `## Physical Scope` gates G1, G2, G4–G8, G10, G11; the one-shot G9 shrink
+  ratchet is retired), `scripts/api_compat.py --mode report`, `scripts/self_test_ci.py`
+  (deterministic negative fixtures), and the standalone
   `#check_assertions!` import-assertion step. `catalog/type_index.json.gz` is verified against
   the live kernel declarations.
 

@@ -21,7 +21,6 @@ speed of light, so photon momentum magnitudes in these coordinates equal
 photon energies. The electron initially has zero momentum and rest energy R.
 The angle is in radians. Binding and initial electron motion are excluded.
 
-## Physical Scope
 
 - **Premise structure**: Positive incident and rest energies, energy
   and momentum conservation, and the electron mass shell.

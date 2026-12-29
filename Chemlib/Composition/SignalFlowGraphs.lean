@@ -30,6 +30,19 @@ order of `Fin.append`, including when one of the banks is empty.
 
 Reference: J. C. Baez and J. Erbele, Categories in control, Theory and
 Applications of Categories 30 (2015), 836–881.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 public section

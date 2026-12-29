@@ -65,7 +65,7 @@ open Chemlib.Electrochemistry.InterfaceKinetics
 private meta def evalFormula {α : Q(Type)} (z : Q(Zero $α))
     (po : Q(PartialOrder $α))
     (e : Q($α)) (formula : Q(ℝ)) :
-    MetaM (Strictness z e (some po)) := do
+    PositivityM (Strictness z e (some po)) := do
   let rhs : Q($α) := formula
   let ⟨_eq⟩ ← withDefault <| assertDefEqQ e rhs
   match ← core z (some po) rhs with

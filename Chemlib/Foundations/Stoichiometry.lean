@@ -137,7 +137,7 @@ theorem elementBalanced_iff_range_le_ker [Fintype ι] [Fintype κ]
 theorem finrank_conservationSubspace_add_rank [Fintype ι] [Fintype κ] (S : Matrix ι κ K) :
     Module.finrank K (conservationSubspace S) + Matrix.rank S = Fintype.card ι := by
   rw [← Matrix.rank_transpose S, Nat.add_comm]
-  rw [Matrix.rank, conservationSubspace, ← Module.finrank_pi K (ι := ι)]
+  rw [← Matrix.finrank_range_mulVecLin, conservationSubspace, ← Module.finrank_pi K (ι := ι)]
   exact Sᵀ.mulVecLin.finrank_range_add_finrank_ker
 
 /-- A conserved weighted sum is constant on a compatibility class. -/

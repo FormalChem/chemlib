@@ -22,12 +22,20 @@ protected_paths = [
   ".github/**",
   "scripts/**",
   "tools/**",
-  "Chemlib/Megatheorems/registry.yaml",
   "catalog/premise_metadata.json",
   "catalog/premise_structures.yaml",
   "lakefile.toml",
   "lake-manifest.json",
   "lean-toolchain",
+  "docs/SEMANTIC_AUDIT.md",
+  "docs/audit_archive/**",
+  "formalization.yaml",
+  "catalog/semantic_metadata.yaml",
+  "catalog/carriers.yaml",
+  "catalog/ai_index.json",
+  "catalog/type_index.json.gz",
+  "catalog/api_baseline.json.gz",
+  "CITATION.cff",
 ]
 dual_blind_required_for = ["Chemlib"]
 
@@ -44,7 +52,7 @@ stable_core = "Chemlib"
 allowed_standard_axioms = ["propext", "Classical.choice", "Quot.sound"]
 
 [quality]
-hard_max_file_lines = 1500
-require_five_point_model_assumptions_for_core = true
+hard_max_file_lines = 800
+require_five_point_physical_scope_for_core = true
 require_nonempty_premise_witness = true
 require_zero_bare_mathlib_import = true

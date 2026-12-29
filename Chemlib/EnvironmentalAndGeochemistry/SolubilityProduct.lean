@@ -23,7 +23,6 @@ thermodynamic direction, independently of nucleation kinetics.
 
 Reference: Stumm and Morgan, Aquatic Chemistry, 3rd ed. (1996), Ch. 6.
 
-## Physical Scope
 
 - **Premise structure**: Positive stoichiometric counts and a positive solubility product.
 - **Physical idealizations**: Free ion concentrations represent activities in standard units.
@@ -116,12 +115,12 @@ theorem existsUnique_solubility {c : ℝ} (hc : 0 ≤ c) :
 
 /-- Equilibrium extent chosen from the unique positive root. -/
 def solubility (c : ℝ≥0) : ℝ :=
-  (existsUnique_solubility hm hn hK c.property).exists.choose
+  (existsUnique_solubility hm hn hK c.val_nonneg).exists.choose
 
 /-- The selected solubility is positive and attains the equilibrium ion product. -/
 theorem solubility_spec (c : ℝ≥0) :
     0 < solubility hm hn hK c ∧ dissolutionProduct m n c (solubility hm hn hK c) = Ksp :=
-  (existsUnique_solubility hm hn hK c.property).exists.choose_spec
+  (existsUnique_solubility hm hn hK c.val_nonneg).exists.choose_spec
 
 /-- In pure water the solubility is the stoichiometric root of the scaled product. -/
 theorem pureWater_solubility :
@@ -140,7 +139,7 @@ theorem solubility_strictAnti : StrictAnti (solubility hm hn hK) := by
   obtain ⟨hs, heq⟩ := solubility_spec hm hn hK c
   obtain ⟨ht, hteq⟩ := solubility_spec hm hn hK d
   exact Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.commonIon_strictAnti_general
-    (Ksp := Ksp) (c₀₁ := (c : ℝ)) (c₀₂ := (d : ℝ)) hm hn c.property hcd hs ht
+    (Ksp := Ksp) (c₀₁ := (c : ℝ)) (c₀₂ := (d : ℝ)) hm hn c.val_nonneg hcd hs ht
     (by simpa only [dissolutionProduct, ionProduct_eq] using heq)
     (by simpa only [dissolutionProduct, ionProduct_eq] using hteq)
 

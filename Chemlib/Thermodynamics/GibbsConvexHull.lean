@@ -16,6 +16,19 @@ public import Mathlib.Analysis.LocallyConvex.Separation
 A vertical fiber minimum describes equilibrium. Positive barycentric coordinates allow
 small vertical displacements whenever the projected phases are dependent. Separation
 in independent composition coordinates yields one plane for every optimal split.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section

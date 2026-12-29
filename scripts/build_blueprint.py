@@ -43,9 +43,7 @@ def load_data():
     premises = json.loads((ROOT / "catalog/premise_metadata.json").read_text(encoding="utf-8"))
     fentries = {x["id"]: x for x in formal["entries"]}
     sentries = semantic["entries"]
-    if isinstance(sentries, dict):
-        sentries = sentries
-    else:
+    if not isinstance(sentries, dict):
         sentries = {x["id"]: x for x in sentries}
     aentries = {x["id"]: x for x in ai["entries"]}
     rows = []
@@ -61,7 +59,7 @@ def load_data():
         rel = f.get("path", "Chemlib/" + module.removeprefix("Chemlib.").replace(".", "/") + ".lean")
         verdict = a.get("verdict")
         if verdict is None and f.get("status") == "proved":
-            verdict = "verified_faithful"
+            raise RuntimeError(f"missing audit verdict for proved entry: {ident}")
         rows.append({
             "id": ident, "title": f.get("title", ident), "domain": f.get("domain", "Foundations"),
             "path": rel, "module": module, "status": f.get("status", "proved"),
@@ -144,8 +142,12 @@ def write_or_check(path, content, check):
 def build_tex(formal, rows, sources, check):
     out = ROOT / "blueprint"
     domains = list(formal["domains"])
+    toolchain = (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    match = re.fullmatch(r"leanprover/lean4:v(.+)", toolchain)
+    if not match:
+        raise ValueError(f"invalid lean-toolchain: {toolchain!r}")
     manifest = {"title": "Chemlib Blueprint", "authors": ["FormalChem contributors"],
-                "github": "https://github.com/FormalChem/chemlib", "lean_version": formal.get("lean_version", "4.36.0"),
+                "github": "https://github.com/FormalChem/chemlib", "lean_version": formal.get("lean_version") or match[1],
                 "domains": domains, "entries": len(rows), "modules": len(sources)}
     write_or_check(out / "blueprint.json", json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", check)
     write_or_check(out / "src/content.tex", render_content(domains), check)
@@ -215,7 +217,7 @@ def main():
             web_count = build_web(rows, sources, premises, args.web_out or args.out_dir)
         print(f"Blueprint: entries={len(rows)} modules={len(sources)} tex_files={tex_count} web_files={web_count}")
         return 0
-    except (OSError, ValueError, KeyError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, KeyError, RuntimeError, yaml.YAMLError) as exc:
         print(f"Blueprint error: {exc}", file=sys.stderr)
         return 1
 

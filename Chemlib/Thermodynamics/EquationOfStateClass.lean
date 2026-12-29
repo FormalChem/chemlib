@@ -19,7 +19,6 @@ The six carriers implement the common pressure law and specialize its observable
 
 The models describe homogeneous fluids with model-specific volume and dilution bounds.
 
-## Physical Scope
 
 - **Premise structure**: `class EquationOfState (α : Type*)` requires a nonnegative excluded molar
   volume `minVolume : α → ℝ` in `m³·mol⁻¹`, a strictly positive molar gas constant `gasConstant :

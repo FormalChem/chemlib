@@ -1,30 +1,33 @@
 # Contributing to chemlib
 
 `chemlib` is an independent, kernel-verified Lean 4 library of chemistry foundations, built on
-`mathlib` only and importing nothing below it. The current library contains **377 Lean 4
-modules** under `Chemlib/` plus the root `Chemlib.lean` (**378** compiled modules), composed of:
+`mathlib` only and importing nothing below it. The current library contains **454 Lean 4
+files** under `Chemlib/` (**432** non-barrel modules plus **22** domain `All.lean` barrels) and
+the root `Chemlib.lean`, giving **455** compiled modules, composed of:
 
-- **343 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
-  (**6,736 kernel-verified theorems**; plus **5** retired entries). Those entries cover **352
-  `.lean` files**: 342 single-file entries plus one directory entry,
+- **419 active proved catalog entries** registered in [`formalization.yaml`](formalization.yaml)
+  (**9,116 kernel-verified theorems**; plus **13** retired entries). Those entries cover **428
+  `.lean` files**: 418 single-file entries plus one directory entry,
   [`Chemlib/Electrochemistry/TafelIdentifiability`](Chemlib/Electrochemistry/TafelIdentifiability),
-  which contains 10 modules.
+  which contains 11 modules (including `UnconstrainedObserver.lean`, separately registered as
+  `CORE-ECHEM-04`).
 - **22 domain aggregate entry points**, one `All.lean` barrel per scientific domain
   (`Chemlib/<Domain>/All.lean`, including `Chemlib/Meta/All.lean`; `Foundations/All.lean`
   intentionally excludes the cross-domain `DimensionalLaws` module). The root module
-  [`Chemlib.lean`](Chemlib.lean) imports all 22 domain barrels together with
-  `Chemlib.Foundations.DimensionalLaws`.
+  [`Chemlib.lean`](Chemlib.lean) imports all 22 domain barrels (which include
+  `Chemlib.Bridges.DimensionalLaws` through the `Bridges` barrel).
 - **1 shared infrastructure module**,
-  [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (12 audited shared
-  declarations; extended with seven positive-state structures in `v0.23.0` and adopted in 157
-  signature-level modules).
-- **2 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/DimEq.lean`,
-  `Chemlib/Meta/SimpSets.lean`; the remaining 9 `Chemlib/Meta/` catalog entries are included in
-  the 352 catalog-entry `.lean` files above, giving `352 + 22 + 1 + 2 = 377` modules under
-  `Chemlib/`, plus `Chemlib.lean`).
+  [`Chemlib/Foundations/Premises.lean`](Chemlib/Foundations/Premises.lean) (**27** audited shared
+  declarations: 13 positive-state and thermodynamic premise structures plus their 14 non-vacuity
+  witnesses; the file is also registered as catalog entry `CORE-FOUND-14`).
+- **4 uncataloged `Chemlib/Meta/` support modules** (`Chemlib/Meta/ChemTactics.lean`,
+  `Chemlib/Meta/DimEq.lean`, `Chemlib/Meta/DomainSimpSets.lean`,
+  `Chemlib/Meta/SimpSets.lean`; the remaining 14 `Chemlib/Meta/` catalog entries are included in
+  the catalog-entry `.lean` files above, giving `428 + 4 = 432` non-barrel modules under
+  `Chemlib/`, plus 22 barrels and `Chemlib.lean`).
 
-Every source uses the Lean 4.36 `module` system with `public import` re-exports;
-`lake exe module-system` verifies that all **378** compiled `.olean` files carry
+Every source uses the Lean 4.37 `module` system with `public import` re-exports;
+`lake exe module-system` verifies that all **455** compiled `.olean` files carry
 `ModuleData.isModule = true`. Every declaration is free of `sorry` and `admit` and checks under
 the three standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
@@ -47,23 +50,27 @@ An external contributor prepares a clean module and a clear pull request. You ar
   `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `implemented_by`, `import all`,
   `@[csimp]`, or `@[extern]`; no bare `import Mathlib`; no imports from
   `FormalChem/FormalChem` or other external projects. Use targeted `import Mathlib.*` and
-  existing `Chemlib.*` modules only. The Lake linter runs with `warningAsError = true` and
-  `weak.linter.style.longFile = 800`; keep files at or under 800 lines (the current tree has
-  **0** files over 800 lines and **0** bare `import Mathlib.Tactic` lines).
+  existing `Chemlib.*` modules only. The Lake linter runs with
+  `weak.linter.style.longFile = 800`, and strict warnings are enforced in CI and
+  `scripts/check_repo.py` via `lake env lean -DwarningAsError=true`; keep files at or under 800
+  lines (the current tree has **0** files over 800 lines and **0** bare `import Mathlib.Tactic`
+  lines).
 - **Proof automation.** `Chemlib/Meta/` provides `dim_eq`, `@[chemlib_simp]` rules,
-  `positivity` and `fun_prop` extensions, `chemlib_auto`, and `Chemlib.Meta.ChemTactics`
-  (`chemlib_pos`, `chemlib_units`, and `chemlib_simp_all`). Prefer these shared tools over
-  duplicated local tactic code.
+  `positivity` and `fun_prop` extensions, `chemlib_auto`, and the `Chemlib.Meta.Basic` tactics
+  (`chemlib_pos`, `chemlib_units`, and `chemlib_simp_all`, re-exported through the
+  `Chemlib.Meta.ChemTactics` facade). Prefer these shared tools over duplicated local tactic
+  code.
 - **Explicit premises for premise-bearing modules.** If the module declares a physical premise
   structure (for example `*Assumptions`, `*Hypotheses`, `*Premise`, or `*Regularity`), provide a
   same-file public non-vacuity witness (a zero-argument declaration that constructs or inhabits
-  the structure) and a five-point `## ModelAssumptions` section in the module docstring (see
+  the structure) and a five-point `## Physical Scope` section in the module docstring (see
   [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)). If the theorems state their
   hypotheses directly as explicit scalar or predicate assumptions, put those hypotheses in the
   theorem signatures or reuse [`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
-  instead of adding a boilerplate `ModelAssumptions` wrapper. The current library contains
-  **138** premise structures (**75** `ModelAssumptions` structures and **63** domain-named
-  structures, all with non-empty witnesses, with **0** unconsumed boilerplate shells remaining).
+  instead of adding a boilerplate wrapper structure. The current library contains **121**
+  premise structures (all domain-named, with non-empty witnesses), and **432 / 432** non-barrel
+  `Chemlib/**/*.lean` modules carry exactly one `## Physical Scope` section (22 domain barrels
+  carry none by design).
 - **Lint coverage.** Run `python3 -B scripts/new_module.py --refresh-lint` to update
   [`scripts/Chemlib/LintAll.lean`](scripts/Chemlib/LintAll.lean), the domain `All.lean` barrels,
   and [`Chemlib.lean`](Chemlib.lean) (`--sync-lintall` is accepted as an alias). Alternatively,
@@ -126,6 +133,10 @@ are responsible for:
   [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), which is the sole audit YAML ledger.
   [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md) is the Chinese overview whose
   coverage summary is refreshed by `scripts/docs_build.py` (no duplicated YAML records).
+  Auditor model identity is self-attested by each reviewing agent across two distinct model
+  families disjoint from the generating family; the ledger's Trust Model & Provenance
+  Disclosure records this limitation, and human domain-chemist review of the catalog is
+  required before the `v1.0.0` freeze.
 - **Catalog, ledger, and release sync.** Finalize each contributor's `record_id` and
   `caveats_en`, synchronize the catalog and derived ledgers (such as
   [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) and
@@ -138,8 +149,9 @@ are responsible for:
 [`GOVERNANCE.md`](GOVERNANCE.md) §2.1 and referenced in
 [`DECISION_MAKING.md`](DECISION_MAKING.md) §2. Until those organization teams are provisioned
 with explicit Write access on this repository, [`.github/CODEOWNERS`](.github/CODEOWNERS) assigns
-every protected path — governance files, scripts, catalog maps, audit ledgers, `/Chemlib/`, and
-`/Chemlib/Megatheorems/` — and the default catch-all to the repository maintainer handle
+every protected path — governance files, scripts, catalog maps, audit ledgers,
+`docs/audit_archive/`, `catalog/api_baseline.json.gz`, and `/Chemlib/` — and the default
+catch-all to the repository maintainer handle
 `@hukq16`. Every pull request therefore requires review from `@hukq16` today. Once the teams are
 provisioned, Zone 1 paths move to `@FormalChem/maintainers` and `/Chemlib/` moves to
 `@FormalChem/chemlib-reviewers`, as noted in the comments of `.github/CODEOWNERS`.
@@ -163,10 +175,12 @@ Standard build, lint, and example checks:
 
 ```bash
 lake exe cache get               # fetch prebuilt mathlib oleans
-lake build                       # compile all 378 Chemlib modules with zero warnings
+lake build                       # compile the library (strict warnings enforced in CI)
 lake lint                        # batteries/runLinter via Chemlib.LintAll, zero diagnostics
-lake exe module-system           # verify ModuleData.isModule = true for all 378 compiled modules
+lake test                        # run the ChemlibTest executable test driver
+lake exe module-system           # verify ModuleData.isModule = true for all 455 compiled modules
 bash scripts/check_examples.sh   # type-check the end-to-end Examples/ proofs
+bash scripts/check_tests.sh      # type-check every ChemlibTest/ regression module
 ```
 
 Development and pre-audit validation (before dual-blind audit records are written):
@@ -185,15 +199,16 @@ python3 -B scripts/check_repo.py
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/export_ai_index.py --check
 python3 -B scripts/build_blueprint.py --check
-python3 -B scripts/architecture_metrics.py --check-v023
+python3 -B scripts/architecture_metrics.py --check
 python3 -B scripts/self_test_ci.py
+python3 -B scripts/api_compat.py --mode report
 ```
 
 To inspect the axiom profile of specific declarations, call `verify_axioms.sh` with its full
 argument form:
 
 ```bash
-scripts/verify_axioms.sh --profile standard_only <module> <decl> [<decl> ...]
+bash scripts/verify_axioms.sh <module> <decl> [<decl> ...]
 ```
 
 `check_repo.py` already runs kernel axiom verification across every registered declaration.
@@ -246,7 +261,7 @@ scripts/verify_axioms.sh --profile standard_only <module> <decl> [<decl> ...]
 - **Assumptions are explicit and lean.** No physical approximation may be hidden inside a
   `def`. Encode coupled model regimes, balance laws, or shared hypotheses in a typed premise
   structure consumed directly by the module's theorems, with a non-vacuity witness and a
-  five-point `## ModelAssumptions` docstring; for simple scalar hypotheses such as `0 < x`,
+  five-point `## Physical Scope` docstring; for simple scalar hypotheses such as `0 < x`,
   state them directly in theorem signatures or reuse `Chemlib.Foundations.Premises`.
 - **Honest status.** Never mark partial or unproved work as proved. Every declaration registered
   in [`formalization.yaml`](formalization.yaml) must be a real `theorem` living in the entry's

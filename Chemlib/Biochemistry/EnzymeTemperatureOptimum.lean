@@ -31,7 +31,6 @@ prefactors and activation energies, with nonnegative exposure time.
 The linear loss model requires a positive loss slope and exposure time
 for a finite optimum.
 
-## Physical Scope
 
 - **Premise structure**: `EnzymeThermalModel` fixes both Arrhenius prefactors and energies, the gas
   constant, exposure time and linear loss slope.

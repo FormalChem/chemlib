@@ -1,6 +1,7 @@
 """Validate the compacted semantic audit baseline and forward audit records."""
 from collections import Counter
 from functools import lru_cache
+import gzip
 import hashlib
 import json
 import os
@@ -205,6 +206,50 @@ def records(text, *, migration_blocks=None):
     return {key: versions[max(versions)] for key, versions in history.items()}
 
 
+MATHLIB_INHERITED_PACKAGES = frozenset({
+    "plausible", "LeanSearchClient", "importGraph", "proofwidgets",
+    "aesop", "Qq", "batteries", "Cli",
+})
+
+
+def load_ledger_text(root=Path(".")):
+    """Load the active semantic ledger and verified archive shards."""
+    path = Path(root) / REGISTRY
+    text = path.read_text(encoding="utf-8")
+    begin = "<!-- generated:archive:begin -->"
+    end = "<!-- generated:archive:end -->"
+    if begin not in text:
+        return text
+    require(text.count(begin) == 1 and text.count(end) == 1, "invalid archive markers")
+    before, rest = text.split(begin, 1)
+    manifest, after = rest.split(end, 1)
+    rows = []
+    for line in manifest.splitlines():
+        if not line.startswith("|") or "Shard" in line or line.replace("|", "").replace("-", "").strip() == "":
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 3:
+            continue
+        rel, count, digest = cells
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"invalid archive shard digest: {rel}")
+        shard = Path(root) / "docs/audit_archive" / rel
+        require(shard.is_file() and shard.resolve().is_relative_to((Path(root) / "docs/audit_archive").resolve()),
+                f"missing archive shard: {rel}")
+        data = shard.read_bytes()
+        require(hashlib.sha256(data).hexdigest() == digest, f"archive shard SHA-256 mismatch: {rel}")
+        rows.append((rel, data.decode("utf-8")))
+    archive_dir = Path(root) / "docs/audit_archive"
+    listed = {rel for rel, _ in rows}
+    actual = {p.name for p in archive_dir.glob("*.md")} if archive_dir.exists() else set()
+    require(actual == listed, f"unlisted archive shards: {sorted(actual - listed)}")
+    blocks = yaml_blocks(before)
+    require(blocks, "missing baseline record")
+    baseline = "```yaml\n" + blocks[0] + "\n```\n"
+    active = "\n".join("```yaml\n" + block + "\n```" for block in blocks[1:])
+    shards = "\n".join(data for _, data in sorted(rows))
+    return baseline + shards + ("\n" + active if active else "")
+
 def archived_active_records(repo="."):
     data = blob(repo, COMPACT_BASELINE, REGISTRY)
     active = {}
@@ -317,6 +362,32 @@ def declarations(row):
 def catalog_names(entries):
     return {key: {n for g in e["verified_declarations"] for n in g["declarations"]}
             for key, e in entries.items()}
+
+
+def live_infrastructure_declarations(path=Path("catalog/type_index.json.gz")):
+    """Return public, non-compiler-generated declarations owned by Premises."""
+    require(path.is_file(), f"missing live type index: {path}")
+    rows = json.loads(gzip.open(path, "rt", encoding="utf-8").read())["declarations"]
+    module = "Chemlib.Foundations.Premises"
+    structures = {row["name"] for row in rows
+                  if row.get("module") == module and row.get("kind") == "structure"}
+    accessors = {row["name"] for row in rows
+                 if row.get("module") == module and row.get("kind") == "abbrev"}
+    generated = (".mk.", ".mk", ".rec", ".recOn", ".casesOn", ".ctorIdx",
+                 ".noConfusion", ".noConfusionType")
+    names = set(structures)
+    for row in rows:
+        if row.get("module") != module or row.get("kind") != "theorem":
+            continue
+        name = row["name"]
+        if any(name.endswith(suffix) or suffix in name for suffix in generated):
+            continue
+        leaf = name.rsplit(".", 1)[-1]
+        parent = name.rsplit(".", 1)[0]
+        if leaf.endswith("_pos") and f"{parent}.{leaf[:-4]}" in accessors:
+            continue
+        names.add(name)
+    return names
 
 
 # Consume comments and literals before considering policy-sensitive identifiers.
@@ -509,6 +580,14 @@ def migration_config(repo, rev, row, side, direction):
     package = mathlib_entry(manifest, "packages")
     require(package.pop("inputRev", None) == tag and package.pop("rev", None) == commit,
             f"invalid manifest pin: {side}")
+    for inherited in manifest.get("packages", []):
+        if inherited.get("inherited") is True and inherited.get("name") in MATHLIB_INHERITED_PACKAGES:
+            rev = inherited.pop("rev", None)
+            input_rev = inherited.pop("inputRev", None)
+            require(isinstance(rev, str) and re.fullmatch(r"[0-9a-f]{40}", rev),
+                    f"invalid inherited package rev: {inherited.get('name')}")
+            require(input_rev is None or isinstance(input_rev, str),
+                    f"invalid inherited package inputRev: {inherited.get('name')}")
     return lake, manifest, (toolchain, tag, commit)
 
 
@@ -607,8 +686,14 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None,
     """Compare HEAD and local files with each active audit cursor and migration."""
     graph = graph or import_graph()
     names = catalog_names(entries)
-    names["SA-INFRA-Premises"] = (set(infra_names) if infra_names is not None
-                                  else declarations(rows["SA-INFRA-Premises"]))
+    carried_infra_names = (set(infra_names) if infra_names is not None
+                           else declarations(rows["SA-INFRA-Premises"]))
+    index_path = Path("catalog/type_index.json.gz")
+    expected_infra_names = (live_infrastructure_declarations(index_path)
+                            if index_path.is_file() else set(carried_infra_names))
+    require(carried_infra_names <= expected_infra_names,
+            "SA-INFRA-Premises declarations shrank or are no longer public")
+    names["SA-INFRA-Premises"] = expected_infra_names
     retired_rows = {k: r for k, r in rows.items() if r.get("audit_kind") == "retired_entry"}
     active_rows = {k: r for k, r in rows.items() if r.get("audit_kind") != "retired_entry"}
     require(set(active_rows) == set(names), "incomplete audit coverage")
@@ -649,8 +734,14 @@ def check_current(rows, entries, *, migrations=(), graph=None, infra_names=None,
     for key, row in active_rows.items():
         rev = row["audited_commit"]
         require(isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev), f"invalid commit: {key}")
-        require(row["verdict"] in VERDICTS and declarations(row) == names[key],
-                f"verdict or declaration mismatch: {key}")
+        declared = declarations(row)
+        if key == "SA-INFRA-Premises":
+            require(declared in (expected_infra_names, carried_infra_names),
+                    f"verdict or declaration mismatch: {key}")
+        else:
+            require(row["verdict"] in VERDICTS and declared == names[key],
+                    f"verdict or declaration mismatch: {key}")
+        require(row["verdict"] in VERDICTS, f"invalid verdict: {key}")
         carried = "baseline_commit" in row
         if carried:
             require(row["baseline_commit"] == COMPACT_BASELINE, f"invalid baseline_commit: {key}")
@@ -716,7 +807,7 @@ def check_zh():
 
 def check(entries, allow_missing, env=None, *, pre_audit=False):
     path = Path(REGISTRY)
-    text = path.read_text() if path.exists() else None
+    text = load_ledger_text(Path(".")) if path.exists() else None
     require(text is not None or allow_missing, f"missing {REGISTRY}")
     if pre_audit or text is None:
         print("Pre-audit snapshot only. Phase II not run.")

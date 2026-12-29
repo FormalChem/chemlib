@@ -25,7 +25,6 @@ excitations. A separate four-factor Leibniz argument gives the fourth-order boun
 two-body monomials under the elementary commutator condition.
 The projected singles example retains the disconnected double in the exponential state.
 
-## Physical Scope
 
 - **Premise structure**: `CoupledClusterModel` requires a Hermitian Hamiltonian, a reference of
   grade zero and a grade-raising cluster matrix.

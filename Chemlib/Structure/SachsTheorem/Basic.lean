@@ -121,8 +121,8 @@ with `p` components. -/
 theorem sign_eq_of_fixedPointFree {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
     (hσ : ∀ x, σ x ≠ x) :
     Equiv.Perm.sign σ = (-1 : ℤˣ) ^ (Fintype.card α - Multiset.card σ.cycleType) := by
-  have hsupp : σ.support = Finset.univ :=
-    Finset.eq_univ_iff_forall.mpr fun x => Equiv.Perm.mem_support.mpr (hσ x)
+  have hsupp : σ.supportFinset = Finset.univ :=
+    Finset.eq_univ_iff_forall.mpr fun x => Equiv.Perm.mem_supportFinset_iff.mpr (hσ x)
   have hsum : σ.cycleType.sum = Fintype.card α := by
     rw [Equiv.Perm.sum_cycleType, hsupp, Finset.card_univ]
   have hp : Multiset.card σ.cycleType ≤ Fintype.card α := by
@@ -166,12 +166,12 @@ private theorem directions_eq_of_mem {c d : Perm V} (h : d ∈ directions c) :
 private theorem factor_unique {p c d : Perm V} (hc : c ∈ p.cycleFactorsFinset)
     (hd : d ∈ p.cycleFactorsFinset) (h : directions c = directions d) : c = d := by
   by_contra hne
-  have hdis := (p.cycleFactorsFinset_pairwise_disjoint hc hd hne).disjoint_support
+  have hdis := (p.cycleFactorsFinset_pairwise_disjoint hc hd hne).disjoint_supportFinset
   have hmem : c ∈ directions d := h ▸ (by simp [directions])
   rcases (show c = d ∨ c = d⁻¹ by simpa [directions] using hmem) with eq | eq
   · exact hne eq
-  · rw [eq, support_inv] at hdis
-    obtain ⟨x, hx⟩ := (mem_cycleFactorsFinset_iff.mp hd).1.nonempty_support
+  · rw [eq, supportFinset_inv] at hdis
+    obtain ⟨x, hx⟩ := (mem_cycleFactorsFinset_iff.mp hd).1.nonempty_supportFinset
     exact Finset.disjoint_left.mp hdis hx hx
 
 private def factorAt (p : Perm V) (t : Finset (Perm V)) (ht : t ∈ components p) : Perm V :=
@@ -186,8 +186,8 @@ private theorem supported_of_components_eq {p q : Perm V} (h : components q = co
   have he := (Finset.mem_filter.mp hp).2
   apply Finset.mem_filter.mpr ⟨mem_univ _, ?_⟩
   intro x
-  have hx : x ∈ p.support := Equiv.Perm.mem_support.mpr (he x).ne
-  obtain ⟨c, hc, hxc⟩ := mem_support_iff_mem_support_of_mem_cycleFactorsFinset.mp hx
+  have hx : x ∈ p.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr (he x).ne
+  obtain ⟨c, hc, hxc⟩ := mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset.mp hx
   have ht : directions c ∈ components q := h ▸ Finset.mem_image_of_mem _ hc
   obtain ⟨d, hd, heq⟩ := Finset.mem_image.mp ht
   have hm : d ∈ directions c := heq ▸ (by simp [directions])
@@ -196,11 +196,11 @@ private theorem supported_of_components_eq {p q : Perm V} (h : components q = co
   rcases (show d = c ∨ d = c⁻¹ by simpa [directions] using hm) with rfl | rfl
   · rw [← hda x hxc, hca x hxc]
     exact he x
-  · have hx' : x ∈ c⁻¹.support := by simpa using hxc
+  · have hx' : x ∈ c⁻¹.supportFinset := by simpa using hxc
     rw [← hda x hx']
     apply Adj.symm
     have hh := he (c⁻¹ x)
-    rw [← hca _ (by simpa using (apply_mem_support (f := c⁻¹)).mpr hx')] at hh
+    rw [← hca _ (by simpa using (apply_mem_supportFinset (f := c⁻¹)).mpr hx')] at hh
     simpa using hh
 
 /-- Choose one direction independently in each component. -/
@@ -298,15 +298,15 @@ Their supports partition the vertex set, and every step follows an edge. -/
 theorem mem_sachsFigures_iff (F : Finset (Finset (Perm V))) :
     F ∈ sachsFigures G ↔ ∃ D : Finset (Perm V), D.image directions = F ∧
       (∀ c ∈ D, c.IsCycle) ∧ (D : Set (Perm V)).Pairwise Equiv.Perm.Disjoint ∧
-      (∀ x, ∃ c ∈ D, x ∈ c.support) ∧ (∀ c ∈ D, ∀ x ∈ c.support, G.Adj (c x) x) := by
+      (∀ x, ∃ c ∈ D, x ∈ c.supportFinset) ∧ (∀ c ∈ D, ∀ x ∈ c.supportFinset, G.Adj (c x) x) := by
   constructor
   · intro hF
     obtain ⟨p, hp, rfl⟩ := mem_image.mp hF
     have he := (mem_filter.mp hp).2
     refine ⟨_, rfl, fun _ hc => (mem_cycleFactorsFinset_iff.mp hc).1,
       p.cycleFactorsFinset_pairwise_disjoint, fun x => ?_, fun c hc x hx => ?_⟩
-    · exact mem_support_iff_mem_support_of_mem_cycleFactorsFinset.mp
-        (Equiv.Perm.mem_support.mpr (he x).ne)
+    · exact mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset.mp
+        (Equiv.Perm.mem_supportFinset_iff.mpr (he x).ne)
     · rw [(mem_cycleFactorsFinset_iff.mp hc).2 x hx]
       exact he x
   · rintro ⟨D, rfl, hcycles, hdis, hcover, hedge⟩
@@ -321,10 +321,10 @@ theorem mem_sachsFigures_iff (F : Finset (Finset (Perm V))) :
 
 /-- A long cycle contributes exactly two directions, a single edge exactly one. -/
 theorem directions_card_of_cycle {c : Perm V} (hc : c.IsCycle) :
-    (directions c).card = if c.support.card = 2 then 1 else 2 := by
+    (directions c).card = if c.supportFinset.card = 2 then 1 else 2 := by
   have hpos := orderOf_pos c
   have hn := hc.ne_one
-  have hiff : c = c⁻¹ ↔ c.support.card = 2 := by
+  have hiff : c = c⁻¹ ↔ c.supportFinset.card = 2 := by
     rw [← hc.orderOf]
     constructor
     · intro h
@@ -372,8 +372,8 @@ theorem orientation_fiber_card (F : ↥(sachsFigures G)) :
 
 private theorem signed_term {p : Perm V} (hp : p ∈ orientedFigures G) :
     (-1 : ℝ) ^ Fintype.card V * (sign p : ℝ) = (-1) ^ (components p).card := by
-  have hs : p.support = univ := eq_univ_iff_forall.mpr fun x =>
-    Equiv.Perm.mem_support.mpr ((mem_filter.mp hp).2 x).ne
+  have hs : p.supportFinset = univ := eq_univ_iff_forall.mpr fun x =>
+    Equiv.Perm.mem_supportFinset_iff.mpr ((mem_filter.mp hp).2 x).ne
   have hsg := sign_of_cycleType p
   rw [sum_cycleType, hs, card_univ] at hsg
   rw [hsg, components_card]
@@ -539,8 +539,8 @@ private theorem matching_vertex_count {F : Finset (Finset (Perm V))}
     (hF : F ∈ sachsFigures G) (hz : cycleCount F = 0) : Fintype.card V = 2 * F.card := by
   obtain ⟨p, hp, rfl⟩ := mem_image.mp hF
   have ht := cycleType_of_pow_prime_eq_one ((cycleCount_zero_iff_square p).mp hz)
-  have hs : p.support = univ := eq_univ_iff_forall.mpr fun x =>
-    Equiv.Perm.mem_support.mpr ((mem_filter.mp hp).2 x).ne
+  have hs : p.supportFinset = univ := eq_univ_iff_forall.mpr fun x =>
+    Equiv.Perm.mem_supportFinset_iff.mpr ((mem_filter.mp hp).2 x).ne
   have hv := sum_cycleType p
   rw [hs, card_univ] at hv
   conv_lhs at hv => rw [ht, Multiset.sum_replicate]
@@ -552,10 +552,10 @@ theorem acyclic_figure {F : Finset (Finset (Perm V))} (ha : G.IsAcyclic)
   classical
   obtain ⟨p, hp, rfl⟩ := mem_image.mp hF
   have he := (mem_filter.mp hp).2
-  have htwo (c : Perm V) (hc : c ∈ p.cycleFactorsFinset) : c.support.card = 2 := by
-    have hle := (mem_cycleFactorsFinset_iff.mp hc).1.two_le_card_support
+  have htwo (c : Perm V) (hc : c ∈ p.cycleFactorsFinset) : c.supportFinset.card = 2 := by
+    have hle := (mem_cycleFactorsFinset_iff.mp hc).1.two_le_card_supportFinset
     have hcopy := cycleGraph_isContained_of_isCycleOn
-        (isCycleOn_support_of_mem_cycleFactorsFinset hc)
+        (isCycleOn_supportFinset_of_mem_cycleFactorsFinset hc)
       (fun x => (he x).symm)
     by_contra! h
     exact isAcyclic_iff_free_cycleGraph.mp ha _ (by omega) hcopy

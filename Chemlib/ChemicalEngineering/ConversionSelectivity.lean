@@ -38,7 +38,6 @@ or catalyst deactivation.
 Reference: H. S. Fogler, Elements of Chemical Reaction Engineering, 5th ed.,
 Ch. 8, Multiple Reactions (2016).
 
-## Physical Scope
 
 - **Feed**: Only reactant enters, with flows measured in feed equivalents.
 - **Operation**: The reactor runs at steady state without recycle.

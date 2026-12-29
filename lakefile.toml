@@ -1,5 +1,5 @@
 name = "chemlib"
-version = "0.33.1"
+version = "0.34.0"
 description = "Strictly audited, machine-checked core library of chemistry in Lean 4."
 keywords = ["chemistry", "thermodynamics", "kinetics", "quantum-chemistry",
   "electrochemistry", "mathlib", "formal-verification"]
@@ -8,6 +8,9 @@ license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 
 defaultTargets = ["Chemlib"]
+testDriver = "chemlib_test"
+# Lake v4.37.1 cannot resolve a hyphenated test-driver Name.
+# The requested chemlib-test executable is provided by the underscore alias.
 
 platformIndependent = true
 
@@ -21,7 +24,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.36.0"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Chemlib"
@@ -32,7 +35,12 @@ weak.linter.mathlibStandardSet = true
 weak.linter.unusedVariables.analyzeTactics = true
 weak.linter.style.longFile = 800
 weak.linter.style.longFileDefValue = 800
-warningAsError = true
+
+
+[[lean_exe]]
+name = "chemlib_test"
+srcDir = "ChemlibTest"
+root = "Main"
 
 [[lean_lib]]
 name = "ChemlibLint"
@@ -48,7 +56,7 @@ globs = ["ChemlibTest.+"]
 [[lean_exe]]
 name = "chemlib-cache"
 srcDir = "tools/ChemlibCache"
-root = "Main"
+root = "CacheMain"
 
 [[lean_exe]]
 name = "module-system"

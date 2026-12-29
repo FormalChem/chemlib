@@ -112,7 +112,7 @@ theorem mem_edgeSet_map_iff {V : Type*} {Gr : SimpleGraph V} {σ : Equiv.Perm V}
     (h : IsGraphAutomorphism Gr σ) (e : Sym2 V) :
     Sym2.map σ e ∈ Gr.edgeSet ↔ e ∈ Gr.edgeSet := by
   induction e using Sym2.ind with
-  | h a b => exact h a b
+  | mk a b => exact h a b
 
 /-- Action of a graph automorphism on the edge set, induced by the action on unordered pairs.
 Declared as a `local instance` so that it is visible only inside this file. -/

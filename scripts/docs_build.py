@@ -36,7 +36,7 @@ def quality_settings():
     if not path.exists():
         return True, True
     quality = tomllib.loads(path.read_text(encoding="utf-8"))["quality"]
-    flags = (quality["require_five_point_model_assumptions_for_core"],
+    flags = (quality["require_five_point_physical_scope_for_core"],
              quality["require_nonempty_premise_witness"])
     if not all(type(flag) is bool for flag in flags):
         raise ValueError("expected boolean premise requirements")
@@ -141,7 +141,7 @@ def coverage_outputs():
     import audit
 
     entries = audit.load((ROOT / "formalization.yaml").read_bytes())["entries"]
-    active = audit.records(registry.read_text(encoding="utf-8"))
+    active = audit.records(audit.load_ledger_text(ROOT))
     infra = active["SA-INFRA-Premises"]
     shared = len(audit.declarations(infra))
     metadata = audit.load((ROOT / "catalog/semantic_metadata.yaml").read_bytes())["entries"]
@@ -151,7 +151,7 @@ def coverage_outputs():
     stale = sum(row.get("derived_status") == "stale" for row in rows)
     total = len(entries)
     reviewed = len(rows)
-    percent = f"{reviewed / total:.0%}" if total else "0%"
+    percent = "100%" if total and reviewed == total else (f"{(1000 * reviewed // total) / 10:.1f}%" if total else "0%")
     registered = sum(len(group["declarations"]) for e in entries for group in e["verified_declarations"])
     audited = sum(len(audit.declarations(row)) for row in rows)
     verdicts = ("verified_faithful", "verified_with_caveats", "needs_revision", "stale")

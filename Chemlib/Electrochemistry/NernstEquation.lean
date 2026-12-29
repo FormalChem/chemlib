@@ -37,7 +37,6 @@ For positive `R`, `T`, `n`, `F` and `Q`, `physicalLaws` and `modelLaws` package 
 identities, equilibrium condition, derivatives and monotonicity in `PhysicalLaws`.
 `standardCell` illustrates a two-electron cell at 298.15 K with rounded SI constants.
 
-## Physical Scope
 
 - **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: molar gas
   constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), temperature `T` (`K`, `T_pos : 0 < T`), and

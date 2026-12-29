@@ -15,6 +15,19 @@ public import Chemlib.Structure.StructureClass
 Configurations are expressed in orthonormal three-dimensional blocks. We use the
 intersection of H² and the maximal multiplication domain of the molecular potential.
 No uniform bound for H² functions in dimension 3N is assumed.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section
@@ -262,9 +275,10 @@ private theorem pull_schwartz (U : E d ≃ₗᵢ[ℝ] E d) (f : 𝓢(E d, ℂ)) 
       (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ U.symm.toContinuousLinearEquiv f).toLp 2 := by
   apply Lp.ext
   exact ((pullback_ae U _).trans
-    (U.symm.measurePreserving.quasiMeasurePreserving.ae_eq_comp (f.coeFn_toLp 2))).trans
+    (U.symm.measurePreserving.quasiMeasurePreserving.ae_eq_comp
+      (f.coeFn_toLp (p := 2) (by norm_num) volume))).trans
       ((SchwartzMap.compCLMOfContinuousLinearEquiv ℂ U.symm.toContinuousLinearEquiv f).coeFn_toLp
-        2).symm
+        (p := 2) (by norm_num) volume).symm
 
 /-- Orthogonal covariance of the Plancherel transform, by Schwartz density. -/
 theorem fourier_pullback (U : E d ≃ₗᵢ[ℝ] E d) (u : L2Space d) :

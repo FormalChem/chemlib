@@ -32,7 +32,6 @@ residual coordinates. Critical values are supplied by the test tables.
 Dixon's gap/range rule concerns one suspect endpoint of an ordered sample;
 its tabulation presumes an otherwise normal sample.
 
-## Physical Scope
 
 - **Reference**: The certified concentration is exact.
 - **Sampling**: Normal measurements are independent.

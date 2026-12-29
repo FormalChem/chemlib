@@ -42,7 +42,6 @@ law, first-order decay, Arrhenius and Eyring rates, Langmuir adsorption, Nernst 
 Butler–Volmer currents, slab diffusion and the local van 't Hoff slope. Electrode currents
 are densities. Positive slab flux points from left to right.
 
-## Physical Scope
 
 - **Premise structure**: Dimension indices enforce compatible units. Individual laws
   specify sign, domain and equilibrium conditions on their scalar inputs.

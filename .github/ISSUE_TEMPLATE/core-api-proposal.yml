@@ -9,7 +9,7 @@ body:
       value: |
         **Routing note:** New unincubated modules, paper suites, conjectures, and comparator challenges belong in [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem/blob/main/start.md) (open an issue via [`FormalChem/FormalChem/issues/new/choose`](https://github.com/FormalChem/FormalChem/issues/new/choose)). Use this form **only** for promoting an already-incubated, dual-blind-audited result into `chemlib` or proposing a scoped core API addition or change.
 
-        Agreeing on the statement, SemVer tier, and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later. See [`GOVERNANCE.md`](https://github.com/FormalChem/chemlib/blob/main/GOVERNANCE.md), [`DECISION_MAKING.md`](https://github.com/FormalChem/chemlib/blob/main/DECISION_MAKING.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/chemlib/blob/main/CONTRIBUTING.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/chemlib/blob/main/docs/SEMANTIC_AUDIT.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics).
+        Agreeing on the statement, SemVer tier, and `## Physical Scope` boundary before proof work avoids re-targeting proofs later. See [`GOVERNANCE.md`](https://github.com/FormalChem/chemlib/blob/main/GOVERNANCE.md), [`DECISION_MAKING.md`](https://github.com/FormalChem/chemlib/blob/main/DECISION_MAKING.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/chemlib/blob/main/CONTRIBUTING.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/chemlib/blob/main/docs/SEMANTIC_AUDIT.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics).
 
   - type: dropdown
     id: contribution_track
@@ -57,10 +57,10 @@ body:
   - type: textarea
     id: model_assumptions
     attributes:
-      label: Explicit `ModelAssumptions` Boundary & Satisfiability Witness
-      description: "Cover all five points required by `GOVERNANCE.md` and `CONTRIBUTING.md`: (1) premise structure name and local/inherited field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) failure modes when each key premise is violated, and (5) regime-independent algebraic or structural results. Also specify the planned same-file public zero-binder satisfiability witness."
+      label: Explicit `## Physical Scope` Boundary & Satisfiability Witness
+      description: "Cover all five points of the `## Physical Scope` section required by `GOVERNANCE.md` and `CONTRIBUTING.md`: (1) premise structure name and local/inherited field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) failure modes when each key premise is violated, and (5) regime-independent algebraic or structural results. Also specify the planned same-file public zero-binder satisfiability witness."
       placeholder: |
-        - Premise structure name and field summary: ...
+        - Premise structure name and field summary (`## Physical Scope`): ...
         - Physical idealizations: ...
         - Validity regime & dimensionless window: ...
         - Failure modes when violated: ...

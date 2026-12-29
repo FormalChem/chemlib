@@ -18,7 +18,7 @@ from check_repo import source_policy
 
 suite = Path("ChemlibTest")
 barrel = suite / "All.lean"
-files = sorted(set(suite.glob("*.lean")) - {barrel})
+files = sorted(set(suite.glob("*.lean")) - {barrel, suite / "Main.lean"})
 if not files:
     sys.exit("No test modules found in ChemlibTest/")
 imports = barrel.read_text(encoding="utf-8").splitlines()

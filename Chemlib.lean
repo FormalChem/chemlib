@@ -8,7 +8,6 @@ module
 public import Chemlib.AnalyticalChemistry.All
 public import Chemlib.Biochemistry.All
 public import Chemlib.Bridges.All
-public import Chemlib.Bridges.DimensionalLaws
 public import Chemlib.ChemicalEngineering.All
 public import Chemlib.Composition.All
 public import Chemlib.ComputationalChemistry.All

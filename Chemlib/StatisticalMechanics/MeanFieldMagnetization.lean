@@ -34,7 +34,7 @@ The log-cosh and spin-entropy free energies yield the same stationarity equation
 - **Failure modes**: At `T = 0` the inverse temperature is undefined physically. At
   `T = Tc` and `m = 0` the susceptibility denominator vanishes. The approximation omits
   spatial fluctuations and does not establish exact critical exponents in low dimensions.
-- **Prerequisite structure**: `physical premises J q k T` has four fields, `exchange_pos`,
+- **Premise structure**: `physical premises J q k T` has four fields, `exchange_pos`,
   `coordination_pos`, `boltzmann_pos` and `temperature_pos`, with no parent structure.
 
 For x > 0 the secant tanh(x) / x decreases strictly from one, giving uniqueness

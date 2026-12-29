@@ -281,7 +281,7 @@ def expNoisePower (b : ℝ) := ∫ t : ℝ in Set.Ioi 0, exp (-b*t)^2
 
 private lemma expNoisePower_formula {b : ℝ} (hb : 0 < b) :
     expNoisePower b = 1 / (2*b) := by
-  have he (t : ℝ) : exp (-b*t)^2 = exp ((-(2*b))*t) := by rw [← exp_nat_mul]; congr 1; ring
+  have he (t : ℝ) : exp (-b*t)^2 = exp ((-(2*b))*t) := by rw [← exp_natCast_mul]; congr 1; ring
   simp only [expNoisePower, he, integral_exp_mul_Ioi (show -(2*b) < 0 by linarith)]
   simp
 
@@ -325,22 +325,22 @@ def bandSignal (T : ℝ) (F : AddCircle T → ℂ) (t : ℝ) : ℂ :=
 width T. The samples reconstruct the density in L2 and hence determine the signal. -/
 theorem nyquist_band_reconstruction {T : ℝ} [Fact (0 < T)]
     (F : Lp ℂ 2 (@AddCircle.haarAddCircle T _)) :
-    HasSum (fun n : ℤ => bandSignal T F (n/T) • fourierLp (T := T) 2 n) F := by
-  have key (n : ℤ) : bandSignal T F (n/T) = fourierCoeff F n := by
-    rw [fourierCoeff_eq_intervalIntegral (F : AddCircle T → ℂ) n (-(T/2))]
+    HasSum (fun n : ℤ => bandSignal T F (n/T) • AddCircle.fourierLp (T := T) 2 n) F := by
+  have key (n : ℤ) : bandSignal T F (n/T) = AddCircle.fourierCoeff F n := by
+    rw [AddCircle.fourierCoeff_eq_intervalIntegral (F : AddCircle T → ℂ) n (-(T/2))]
     unfold bandSignal
     apply congrArg (fun z : ℂ => (1/T) • z)
     apply intervalIntegral.integral_congr
     intro f _
     dsimp only
-    rw [fourier_coe_apply (n := -n) (x := f), smul_eq_mul]
+    rw [AddCircle.fourier_coe_apply (n := -n) (x := f), smul_eq_mul]
     push_cast
     congr 2
     ring
-  rw [show (fun n : ℤ => bandSignal T F (n/T) • fourierLp (T := T) 2 n) =
-      (fun n : ℤ => fourierCoeff F n • fourierLp (T := T) 2 n) from
-    funext (fun n => congrArg (fun z : ℂ => z • fourierLp (T := T) 2 n) (key n))]
-  exact hasSum_fourier_series_L2 F
+  rw [show (fun n : ℤ => bandSignal T F (n/T) • AddCircle.fourierLp (T := T) 2 n) =
+      (fun n : ℤ => AddCircle.fourierCoeff F n • AddCircle.fourierLp (T := T) 2 n) from
+    funext (fun n => congrArg (fun z : ℂ => z • AddCircle.fourierLp (T := T) 2 n) (key n))]
+  exact AddCircle.hasSum_fourier_series_L2 F
 
 /-- Real, zero-phase tone at frequency f in cycles per unit path. -/
 def tone (f t : ℝ) := cos (2*π*f*t)

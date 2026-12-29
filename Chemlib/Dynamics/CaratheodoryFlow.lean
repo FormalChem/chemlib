@@ -15,6 +15,19 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferenti
 
 The integral equation is imposed on forward intervals. Values before the initial time
 are immaterial, including for the almost-everywhere derivative assertion.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section
@@ -25,7 +38,8 @@ namespace Chemlib.Foundations.UnitSystems
 
 open Chemlib.Foundations.Units
 
-/-- Changing time and output units rescales the integral by the product of their scales. -/
+/-- Changing time and output units rescales the integral by the product of their scales.
+The change of variables is unconditional because interval integrals use Bochner totalization. -/
 theorem intervalIntegral_toUnits (u : UnitScale) (dIn dOut : Dimension) (f : ℝ → ℝ) (a b : ℝ) :
     (∫ x in a..b, f (x * dimScale u dIn) / dimScale u dOut) =
       (∫ t in (a * dimScale u dIn)..(b * dimScale u dIn), f t) / dimScale u (dIn + dOut) := by

@@ -268,7 +268,7 @@ omit [Nonempty ι] in
 /-- The coordinate definition agrees with the complex spectrum. -/
 theorem complexEigenvalue_iff {A : Matrix ι ι ℝ} {z : ℂ} :
     ComplexEigenvalue A z ↔ z ∈ spectrum ℂ (A.map Complex.ofReal) := by
-  rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum]
+  rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum]
   constructor
   · rintro ⟨x, hn, he⟩
     exact Module.End.hasEigenvalue_of_hasEigenvector (x := x)
@@ -296,8 +296,8 @@ theorem exists_spectral_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j
   apply le_antisymm
   · apply iSup₂_le
     intro z hz'
-    rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
-    exact ENNReal.ofReal_le_ofReal (hmax z (complexEigenvalue_iff.mpr hz'))
+    simpa [eNorm_eq_nnNorm, Real.coe_toNNReal r hr] using
+      (ENNReal.ofReal_le_ofReal (hmax z (complexEigenvalue_iff.mpr hz')))
   · have H := le_iSup₂ (f := fun (z : ℂ) (_ : z ∈ spectrum ℂ (A.map Complex.ofReal)) =>
         (‖z‖₊ : ℝ≥0∞)) (r : ℂ) (complexEigenvalue_iff.mp hz)
     rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Complex.norm_real,
@@ -412,10 +412,14 @@ theorem projector_rank {v u : ι → ℝ} (hv : ∀ i, 0 < v i) (hu : ∀ i, 0 <
       intro h
       apply hn
       have hh := Submodule.finrank_eq_zero.mp h
-      have hlin := LinearMap.range_eq_bot.mp hh
-      apply Matrix.toLin'.injective
-      rw [map_zero]
-      exact hlin))
+      have hcol : ∀ j, (projector v u).col j = 0 := by
+        intro j
+        apply (Submodule.mem_bot ℝ).mp
+        rw [← hh]
+        exact Submodule.subset_span ⟨j, rfl⟩
+      apply Matrix.ext
+      intro i j
+      exact congrFun (hcol j) i))
 
 omit [DecidableEq ι] [Nonempty ι] in
 private theorem weighted_bound {M : Matrix ι ι ℝ} (hM : ∀ i j, 0 ≤ M i j)

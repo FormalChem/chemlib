@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this form to report a semantic mismatch between prose/catalog claims and Lean theorems, a vacuous or unsatisfiable `ModelAssumptions` premise, a mathematical/physical error, an import/linter regression, or a documentation inconsistency in `FormalChem/chemlib`.
+        Use this form to report a semantic mismatch between prose/catalog claims and Lean theorems, a vacuous or unsatisfiable premise structure or missing `## Physical Scope` documentation, a mathematical/physical error, an import/linter regression, or a documentation inconsistency in `FormalChem/chemlib`.
 
         - **Routing note:** Issues in incubation modules (`FormalChem.*`), paper suites (`Papers/`), conjectures (`Conjectures/`), or comparator challenges (`ComparatorChallenges/`) belong in [`FormalChem/FormalChem/issues`](https://github.com/FormalChem/FormalChem/issues).
         - **Reference criteria:** [`GOVERNANCE.md`](https://github.com/FormalChem/chemlib/blob/main/GOVERNANCE.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/chemlib/blob/main/docs/SEMANTIC_AUDIT.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/chemlib/blob/main/docs/ASSUMPTION_LEDGER.md), [`AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics).
@@ -20,7 +20,7 @@ body:
       options:
         - Core library module (Chemlib/)
         - Shared foundations / premises (Chemlib/Foundations/)
-        - Megatheorems / axiom registry (Chemlib/Megatheorems/)
+        - Proof automation or tactics (Chemlib/Meta/)
         - Semantic audit or assumption ledger (docs/SEMANTIC_AUDIT.md, docs/ASSUMPTION_LEDGER.md)
         - Catalog or migration maps (formalization.yaml, catalog/)
         - Governance or documentation (GOVERNANCE.md, DECISION_MAKING.md, docs/)
@@ -41,7 +41,7 @@ body:
     id: mismatch_details
     attributes:
       label: What Is Stated vs. What Lean Actually Proves (or Counterexample)
-      description: Quote the catalog description, docstring, `ModelAssumptions` boundary, or documentation claim, and explain what the Lean declaration actually proves (include a concrete counterexample, vacuity witness, or relevant `review/rubrics/` angle if applicable).
+      description: Quote the catalog description, docstring, `## Physical Scope` boundary, or documentation claim, and explain what the Lean declaration actually proves (include a concrete counterexample, vacuity witness, or relevant `review/rubrics/` angle if applicable).
       placeholder: |
         **Stated:** ...
 

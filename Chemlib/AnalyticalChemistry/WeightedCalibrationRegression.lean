@@ -23,7 +23,6 @@ Inverse calibration uses first-order propagation at a nonzero slope. The respons
 unknown sample is measured independently of the calibration. See Miller and Miller,
 Statistics and Chemometrics for Analytical Chemistry, 6th ed., chapter 5.
 
-## Physical Scope
 
 - **Design**: Weights and their sum are positive, with positive normal determinant.
 - **Scale**: The response scale is positive.

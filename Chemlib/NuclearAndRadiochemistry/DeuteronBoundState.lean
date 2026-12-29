@@ -20,7 +20,6 @@ energy is measured down from the continuum. In dimensional variables the depth p
 The radius below is the rms neutron–proton separation for the finite well. The angular argument
 uses the observed triplet, positive-parity deuteron channel and the one-body quadrupole operator.
 
-## Physical Scope
 
 - **Premise structure**: Positive radius, reduced mass and reduced
   Planck constant, with π / 2 < k₀ R ≤ 3π / 2.

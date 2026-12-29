@@ -20,7 +20,6 @@ The three coordinates are A, B and C. Time is elapsed reaction time or plug-flow
 time. Constant rate constants and fixed volume give the autonomous balances below.
 Only A is present initially. Peak yield uses unit feed and time in units of 1/k1.
 
-## Physical Scope
 
 - **Network**: A converts to B and B converts to C without reverse reactions.
 - **Kinetics**: Both steps have constant first-order rate constants.

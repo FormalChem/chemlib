@@ -14,6 +14,19 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 Each edge connects state i to state i + 1 modulo m. Rates are pseudo-first-order
 at fixed activities. Dividing the tree weights by the product of forward rates
 gives residence times. No division by the net driving force is needed at equilibrium.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section

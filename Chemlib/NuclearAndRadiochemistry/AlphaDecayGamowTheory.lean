@@ -27,7 +27,6 @@ preformation probability. The reduced mass is `μ`. In units with `c = 1`, MeV
 and fm are consistent when `ℏ` is expressed in MeV fm. The point-radius case is
 included by integration of the locally integrable singularity.
 
-## Physical Scope
 
 - **Premise structure**: Positive attempt rate, coupling, reduced
   mass, reduced Planck constant, radius and energy, with R < k/E.

@@ -24,7 +24,6 @@ work form wherever the path transfers have the specified endpoint derivatives.
 Reference: H. B. Callen, Thermodynamics and an Introduction to Thermostatistics,
 2nd ed. (1985), Chapters 1-2.
 
-## Physical Scope
 
 - **Premise structure**: `CyclicProcessLaw (P : ProcessData State) : Prop` (no parent; 4 local
   fields: mutual reachability `accessible : ∀ a b, Nonempty (P.Path a b)`, concatenation

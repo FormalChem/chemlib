@@ -19,6 +19,19 @@ A one-sided minimum argument applies even at the last time of a local solution.
 Conservation confines every such solution to a common box. Picard steps from
 this box have a uniform duration, and Gronwall uniqueness identifies overlaps.
 The final result uses only nonnegative time, encoded by the additive monoid ℝ≥0.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section

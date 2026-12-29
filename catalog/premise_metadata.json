@@ -16,12 +16,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 55,
+      "line": 54,
       "name": "KineticAssayModel",
       "nfields": 5,
       "witness_display": "kineticAssayModel_nonempty",
       "witness_fqn": "Chemlib.AnalyticalChemistry.KineticMethodsOfAnalysis.kineticAssayModel_nonempty",
-      "witness_line": 68
+      "witness_line": 67
     },
     {
       "domain": "AnalyticalChemistry",
@@ -40,12 +40,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 50,
+      "line": 49,
       "name": "ControlChartModel",
       "nfields": 7,
       "witness_display": "controlChartModel_nonempty",
       "witness_fqn": "Chemlib.AnalyticalChemistry.QualityControlCharts.controlChartModel_nonempty",
-      "witness_line": 67
+      "witness_line": 66
     },
     {
       "domain": "AnalyticalChemistry",
@@ -91,12 +91,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 309,
+      "line": 308,
       "name": "EnzymeThermalModel",
       "nfields": 14,
       "witness_display": "enzymeThermalModel_nonempty",
       "witness_fqn": "Chemlib.Biochemistry.EnzymeTemperatureOptimum.enzymeThermalModel_nonempty",
-      "witness_line": 340
+      "witness_line": 339
     },
     {
       "domain": "Biochemistry",
@@ -549,12 +549,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 54,
+      "line": 53,
       "name": "CoupledClusterModel",
       "nfields": 9,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.ComputationalChemistry.CoupledClusterExponential.model_exists",
-      "witness_line": 390
+      "witness_line": 389
     },
     {
       "domain": "Dynamics",
@@ -597,12 +597,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 44,
+      "line": 45,
       "name": "BrusselatorParameters",
       "nfields": 4,
       "witness_display": "brusselatorParameters_nonempty",
       "witness_fqn": "Chemlib.Dynamics.Brusselator.brusselatorParameters_nonempty",
-      "witness_line": 370
+      "witness_line": 391
     },
     {
       "domain": "Dynamics",
@@ -797,12 +797,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 84,
+      "line": 83,
       "name": "LiquidJunctionSystem",
       "nfields": 4,
       "witness_display": "liquidJunctionSystem_nonempty",
       "witness_fqn": "Chemlib.Electrochemistry.LiquidJunction.liquidJunctionSystem_nonempty",
-      "witness_line": 431
+      "witness_line": 430
     },
     {
       "domain": "Electrochemistry",
@@ -822,12 +822,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 75,
+      "line": 74,
       "name": "NernstEquationData",
       "nfields": 5,
       "witness_display": "nernstEquationData_nonempty",
       "witness_fqn": "Chemlib.Electrochemistry.NernstEquation.nernstEquationData_nonempty",
-      "witness_line": 440
+      "witness_line": 439
     },
     {
       "domain": "Electrochemistry",
@@ -1459,12 +1459,12 @@
       "from_base": false,
       "inherited": 6,
       "kind": "data",
-      "line": 249,
+      "line": 248,
       "name": "RRKMRateModel",
       "nfields": 10,
       "witness_display": "rrkmRateModel_nonempty",
       "witness_fqn": "Chemlib.Kinetics.RRKMRate.rrkmRateModel_nonempty",
-      "witness_line": 428
+      "witness_line": 427
     },
     {
       "domain": "Kinetics",
@@ -1570,12 +1570,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 58,
+      "line": 57,
       "name": "SommerfeldGasData",
       "nfields": 8,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.MaterialsAndSolidState.SommerfeldGas.model_exists",
-      "witness_line": 254
+      "witness_line": 253
     },
     {
       "domain": "MaterialsAndSolidState",
@@ -1592,12 +1592,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 60,
+      "line": 59,
       "name": "WulffSurfaceEnergy",
       "nfields": 5,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.MaterialsAndSolidState.WulffConstruction.model_exists",
-      "witness_line": 467
+      "witness_line": 466
     },
     {
       "domain": "NuclearAndRadiochemistry",
@@ -1682,12 +1682,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 48,
+      "line": 47,
       "name": "FrontierOrbitalModel",
       "nfields": 13,
       "witness_display": "model_exists",
       "witness_fqn": "Chemlib.OrganicAndInorganic.FrontierOrbitalPerturbation.model_exists",
-      "witness_line": 241
+      "witness_line": 240
     },
     {
       "domain": "OrganicAndInorganic",
@@ -1714,12 +1714,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 60,
+      "line": 59,
       "name": "WadeMingosClusterModel",
       "nfields": 15,
       "witness_display": "wadeMingosClusterModel_nonempty",
       "witness_fqn": "Chemlib.OrganicAndInorganic.WadeMingosClusterRules.wadeMingosClusterModel_nonempty",
-      "witness_line": 115
+      "witness_line": 114
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -1737,12 +1737,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 45,
+      "line": 44,
       "name": "FloryExponentModel",
       "nfields": 6,
       "witness_display": "floryExponentModel_nonempty",
       "witness_fqn": "Chemlib.PolymerAndSoftMatter.FloryExponent.floryExponentModel_nonempty",
-      "witness_line": 57
+      "witness_line": 56
     },
     {
       "domain": "PolymerAndSoftMatter",
@@ -1995,12 +1995,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 70,
+      "line": 71,
       "name": "PerturbationModel",
       "nfields": 7,
       "witness_display": "perturbationModel_nonempty",
       "witness_fqn": "Chemlib.QuantumChemistry.PerturbationSeries.perturbationModel_nonempty",
-      "witness_line": 608
+      "witness_line": 611
     },
     {
       "domain": "SpectroscopyAndPhotochemistry",
@@ -2257,12 +2257,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 48,
+      "line": 47,
       "name": "DebyeCrystal",
       "nfields": 8,
       "witness_display": "debyeCrystal_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.DebyeModel.debyeCrystal_nonempty",
-      "witness_line": 67
+      "witness_line": 66
     },
     {
       "domain": "StatisticalMechanics",
@@ -2282,12 +2282,12 @@
       "from_base": false,
       "inherited": 2,
       "kind": "data",
-      "line": 52,
+      "line": 51,
       "name": "EinsteinSolidModel",
       "nfields": 6,
       "witness_display": "einsteinSolidModel_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.EinsteinSolid.einsteinSolidModel_nonempty",
-      "witness_line": 63
+      "witness_line": 62
     },
     {
       "domain": "StatisticalMechanics",
@@ -2305,12 +2305,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 62,
+      "line": 61,
       "name": "SummableEnsemble",
       "nfields": 4,
       "witness_display": "summableEnsemble_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.Ensemble.SummableEnsemble.summableEnsemble_nonempty",
-      "witness_line": 447
+      "witness_line": 446
     },
     {
       "domain": "StatisticalMechanics",
@@ -2400,12 +2400,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 44,
+      "line": 43,
       "name": "TwoLevelModel",
       "nfields": 6,
       "witness_display": "twoLevelModel_nonempty",
       "witness_fqn": "Chemlib.StatisticalMechanics.TwoLevelSystem.twoLevelModel_nonempty",
-      "witness_line": 59
+      "witness_line": 58
     },
     {
       "domain": "Structure",
@@ -2611,12 +2611,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 112,
+      "line": 131,
       "name": "ClausiusCycleModel",
       "nfields": 7,
       "witness_display": "clausiusCycleModel_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.ClausiusInequality.clausiusCycleModel_nonempty",
-      "witness_line": 316
+      "witness_line": 335
     },
     {
       "domain": "Thermodynamics",
@@ -2651,12 +2651,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 85,
+      "line": 84,
       "name": "CyclicProcessLaw",
       "nfields": 4,
       "witness_display": "cyclicProcessLaw_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.FirstLawCycle.cyclicProcessLaw_nonempty",
-      "witness_line": 104
+      "witness_line": 103
     },
     {
       "domain": "Thermodynamics",
@@ -2843,12 +2843,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 50,
+      "line": 49,
       "name": "Equilibrium",
       "nfields": 11,
       "witness_display": "idealGas",
       "witness_fqn": "Chemlib.Thermodynamics.ThermodynamicManifold.idealGas",
-      "witness_line": 101
+      "witness_line": 100
     },
     {
       "domain": "Thermodynamics",
@@ -2863,12 +2863,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "prop",
-      "line": 84,
+      "line": 83,
       "name": "VanDerWaalsParameters",
       "nfields": 3,
       "witness_display": "vanDerWaalsParameters_nonempty",
       "witness_fqn": "Chemlib.Thermodynamics.VanDerWaals.vanDerWaalsParameters_nonempty",
-      "witness_line": 93
+      "witness_line": 92
     }
   ]
 }

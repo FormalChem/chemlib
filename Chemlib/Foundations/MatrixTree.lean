@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.Data.Finset.Sort
 
 /-! # Matrix-tree theorem and spanning-tree enumeration
@@ -451,7 +452,7 @@ private theorem nonzero_count (H : Graph (Fin (n + 1)) E) (hc : H.Connected) :
   have hdim := H.laplacian.mulVecLin.finrank_range_add_finrank_ker
   rw [hk, Module.finrank_pi, Fintype.card_fin] at hdim
   rw [← (laplacian_hermitian H).rank_eq_card_non_zero_eigs]
-  exact Nat.add_right_cancel hdim
+  exact Nat.add_right_cancel (by simpa only [Matrix.finrank_range_mulVecLin] using hdim)
 
 /-- The product ranges over the nonzero eigenvalues with their spectral
 multiplicities. Connectedness leaves exactly one zero eigenvalue. -/

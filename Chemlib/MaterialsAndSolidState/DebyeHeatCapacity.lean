@@ -15,7 +15,6 @@ public import Chemlib.StatisticalMechanics.DebyeModel
 
 Reduced temperature allows comparison of the heat capacities of different Debye solids.
 
-## Physical Scope
 
 We use the isotropic Debye continuum with three linear acoustic branches, a common
 positive sound speed, a sharp cutoff counting three modes per atom, and positive

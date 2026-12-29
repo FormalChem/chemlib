@@ -84,8 +84,10 @@ theorem fderiv_eq_sum_dotProduct (_hV : DifferentiableAt ℝ V r) (h : Config N)
   conv_lhs => rw [decomp]
   simp [dotProduct, grad, map_sum, mul_comm]
 
--- Preserve the original finite configuration space in the differentiability hypothesis.
+set_option linter.unusedSectionVars false in
 set_option linter.unusedFintypeInType false in
+/-- Preserve the original finite configuration space in the differentiability hypothesis. -/
+@[nolint unusedArguments]
 theorem force_translate (inv : IsTranslationInvariant V) (_hV : DifferentiableAt ℝ V r)
     (a : Fin 3 → ℝ) (i : N) : force V (translate a r) i = force V r i := by
   have hinv : (fun s : Config N => V (s + fun _ => a)) = V := funext (inv a)

@@ -34,6 +34,19 @@ respect to `theta / T` gives the mean energy
 capacity is then the temperature derivative of the mean energy, derived in
 `hasDerivAt_modeMeanEnergy` and written in closed form as `modeHeatCapacity`. The
 Einstein factor is the dimensionless form of that derivative.
+
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
 -/
 
 @[expose] public section
@@ -143,7 +156,7 @@ private theorem modePartition_hasSum {x : ℝ} (hx : 0 < x) :
       fun n : ℕ => Real.exp (-(((n : ℝ) + 1 / 2) * x)) := by
     funext n
     rw [show -(((n : ℝ) + 1 / 2) * x) = -(x / 2) + (n : ℝ) * -x by ring]
-    rw [Real.exp_add, Real.exp_nat_mul]
+    rw [Real.exp_add, Real.exp_natCast_mul]
   rw [hfun] at hmul
   rwa [modePartition, div_eq_mul_inv]
 

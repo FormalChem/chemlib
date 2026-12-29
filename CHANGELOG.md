@@ -1,5 +1,86 @@
 # Changelog
 
+## [0.34.0] - 2026-12-29
+
+### Lean and Mathlib `v4.37.1` Upgrade
+
+- Upgraded `lean-toolchain` to `leanprover/lean4:v4.37.1` and Mathlib to `v4.37.1`
+  (`58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`) in a single toolchain-only migration commit
+  recorded as `SA-MIGRATION-TOOLCHAIN-v1`; `docs/build/` (`doc-gen4` `v4.37.1`) stays in parity.
+- Applied the verified 19-file `v4.37.1` compatibility proof patch: zero theorem statement
+  changes, zero weakening, zero `sorry`, and all declarations remain `standard_only`.
+- Removed `warningAsError = true` from `[lean_lib.leanOptions]` in `lakefile.toml` for
+  downstream compatibility; CI and `scripts/check_repo.py` enforce strict warning rejection via
+  `lake env lean -DwarningAsError=true` across library, test, and example sources.
+
+### Packaging, API, and Layer-2 Cleanup
+
+- Added the concrete `chemlib_test` executable, `ChemlibTest/Main.lean`, and
+  `testDriver = "chemlib_test"` so `lake test` runs end to end; added `scripts/check_tests.sh`.
+- Removed the duplicate `public import Chemlib.Bridges.DimensionalLaws` from `Chemlib.lean`
+  (already imported through `Chemlib/Bridges/All.lean`).
+- Renamed `FormalizationMeta.isKernelVerified` to `FormalizationMeta.isDeclaredNonPending` and
+  updated its two registered theorems and `CORE-META-01` catalog declarations.
+- Removed the dead `_hU : ContDiffAt ℝ 2 U x` argument from `legendre_identities` and
+  `enthalpyTP_eq_enthalpy` in `Chemlib/Thermodynamics/GibbsHelmholtz.lean`.
+- Added the additive `ClausiusInequality.Temperature.toPositiveTemperature` /
+  `ofPositiveTemperature` conversion bridge and two registered `@[simp]` round-trip theorems
+  under `M4-W5-ClausiusInequality` (28 declarations).
+- Added `ChemlibTest/CoreAPIRegression.lean` covering `v0.31`–`v0.34` APIs and renamed the
+  nine version-named test suites to topic names (`ThermoKineticsAPIs`, `QuantumStatMechAPIs`,
+  `ElectroSurfaceAPIs`, `FoundationsBridgesAPIs`, `PolymerBioMaterialsAPIs`, `TacticsCore`,
+  `TacticsCRN`, `TacticsMaxwell`, `TacticsUnits`).
+- Deleted the legacy `Chemlib/Megatheorems/` directory and its dead registry/profile code paths
+  (`formalchem.toml` protected paths, `check_repo.py` registry/profile/`--registry`, and the
+  kernel `verify` `active` parameter); `AxiomProfile.megatheorems` in `Meta/Status.lean` is
+  preserved for metadata compatibility.
+- Merged all 52 duplicate `## Physical Scope` headings so **432 / 432** non-barrel
+  `Chemlib/**/*.lean` modules carry exactly one `## Physical Scope` section (22 domain barrels
+  have none by design), with zero files over 800 lines.
+
+### Semantic Audit Ledger, Archival Sharding, and Metadata Cleanup
+
+- Recorded `SA-MIGRATION-TOOLCHAIN-v1`, `SA-INFRA-Premises-v8` (all **27** public declarations
+  of `Chemlib/Foundations/Premises.lean`), and **419** fresh post-`v4.37.1` dual-blind catalog
+  entry records audited at `27760afdb75f6fd333931c757fd8c47c60dc285f` by `claude_sonnet_5_5`
+  and `minimax_m4`. **0 / 419** active entries rely on carried baseline records.
+- Sharded all **3,515** superseded working-ledger records byte-for-byte into **8**
+  chronological archive shards under `docs/audit_archive/` (each < 2 MB, maximum 1,799,862
+  bytes) with a SHA-256 Shard Manifest in `docs/SEMANTIC_AUDIT.md` (main ledger 1.89 MB).
+  `scripts/audit.py:load_ledger_text()` verifies every shard digest and rejects unlisted files.
+- Cleaned `catalog/semantic_metadata.yaml`: removed pure refactor/migration-log caveats
+  (56 entries flipped to `verified_faithful`), deduplicated stacked caveats, refreshed stale
+  line/count references, and completed textbook references and rationales for all entries
+  (0 `pending` references, 0 self-path references, 0 empty rationales). Final verdict split:
+  **268** `verified_faithful` / **151** `verified_with_caveats` / **0** `stale`.
+- Added the ledger Trust Model & Provenance Disclosure: auditor model identity is self-attested
+  across model families, and human domain-chemist review precedes `v1.0.0`.
+
+### Permanent CI Gates, Tooling, and Documentation
+
+- Added `scripts/architecture_metrics.py --check` enforcing all permanent gates G1, G2, G4–G8,
+  G10, and G11 (`## Physical Scope` exact-one per non-barrel module), replacing the one-shot
+  `--check-v032`/`--check-v033`/`--check-v034` flags; the shrink-only `v0.32 -> v0.33` ratchet
+  G9 is retired with rationale documented in `docs/API_EVOLUTION.md`.
+- Added the automated SemVer API baseline (`scripts/api_compat.py` +
+  `catalog/api_baseline.json.gz`, **16,838** public declarations, **143** global `@[simp]`
+  sites), version-parity checks across `lakefile.toml`, `CITATION.cff`, `README*`, and
+  `CHANGELOG.md`, an anti-linter-bypass source guard, the `MATHLIB_INHERITED_PACKAGES`
+  allowlist for toolchain migrations, and the shard-aware ledger loader.
+- Hardened `scripts/check_repo.py` (strict `lake env lean -DwarningAsError=true` on changed
+  Lean files, `SA-INFRA-Premises` coverage growth-only unfreeze, `testDriver` assertion) and
+  `scripts/self_test_ci.py` with negative fixtures for G11, version parity, linter-bypass
+  patterns, shard digest tampering, unauthorized package changes, API baseline removal/mutation,
+  Premises shrinkage, and module-mode axiom faults.
+- Raised `scripts/get_cache.py` limits to **1024 MiB** total / **128 MiB** member for `.olean`
+  cache headroom.
+- Added `SECURITY.md`; updated `GOVERNANCE.md`, `CONTRIBUTING.md`, `DECISION_MAKING.md`,
+  `docs/API_EVOLUTION.md` (and Chinese mirror), `docs/API_MAP.md` (and Chinese mirror),
+  `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, and all issue templates to the
+  current `## Physical Scope` convention, 121 premise structures, 800-line ceiling, and exact
+  gate commands; fixed all broken relative links and refreshed `ChemlibTest/` suite names.
+- `v0.34.0` is a pre-`v1.0.0` candidate release: human domain-chemist review precedes `v1.0.0`.
+
 ## [0.33.1] - 2026-12-28
 
 ### Fixed

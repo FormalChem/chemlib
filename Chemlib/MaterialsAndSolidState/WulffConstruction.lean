@@ -26,7 +26,6 @@ uses inclusion of the Minkowski sum in the displaced half-spaces and a right der
 For aligned orthorhombic boxes we prove the inequality directly from Lebesgue volume
 and the six-atom facet area measure.
 
-## Physical Scope
 
 - **Premise structure**: `WulffSurfaceEnergy γ` bounds the directional surface
   tension `γ : Direction → ℝ` uniformly between `0 < innerRadius` and
@@ -188,7 +187,7 @@ private theorem active_at_support {γ : Direction → ℝ} (hγ : Continuous γ)
     {x : Space} (hx : x ∈ wulff γ) {n : Direction} (hs : ⟪x, (n : Space)⟫ = support (wulff γ) n) :
     ∃ m : Direction, ⟪x, (m : Space)⟫ = γ m := by
   let gap := fun m : Direction => γ m - ⟪x, (m : Space)⟫
-  have hg : Continuous gap := hγ.sub (continuous_const.inner continuous_subtype_val)
+  have hg : Continuous gap := hγ.sub (continuous_const.inner continuous_subtypeVal)
   obtain ⟨m, _, hm⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty hg.continuousOn
   refine ⟨m, (hx m).antisymm ?_⟩
   by_contra! h

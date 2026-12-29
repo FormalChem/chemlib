@@ -20,8 +20,9 @@ configuration, see [`formalchem.toml`](formalchem.toml).
    a proof inhabits a type; independent domain and mathematical review certifies that the type
    accurately captures the intended chemistry. Neither substitutes for the other.
 2. **Assumptions are data, never hidden prose.** Physical idealizations, regime boundaries, and
-   unit conventions must be explicit typed hypotheses (`ModelAssumptions` or domain-specific
-   premise structures) accompanied by satisfiability witnesses and documentation.
+   unit conventions must be explicit typed hypotheses (domain-specific premise structures, for
+   example the records in `Chemlib.Foundations.Premises`) accompanied by satisfiability
+   witnesses and documentation.
 3. **Equal bar for all contributors.** Human researchers, Lean formalizers, and AI-assisted
    contributors are held to the exact same verification, review, and attribution standards
    documented in [`CONTRIBUTING.md`](CONTRIBUTING.md). There are no privileged shortcuts around
@@ -49,13 +50,13 @@ configuration, see [`formalchem.toml`](formalchem.toml).
 
 ### 2.2 Domain Working Groups
 
-The library was initially split at 136 core modules in `v0.5.0` and now spans 193 modules
-across 21 scientific domains. Technical review and long-term curation are organized into four
+The library was initially split at 136 core modules in `v0.5.0` and now spans **454** Lean
+files (**432** non-barrel modules across **22** scientific domains plus 22 `All.lean` barrels). Technical review and long-term curation are organized into four
 Domain Working Groups:
 
 | Working Group | Covered Namespaces |
 |---|---|
-| **WG-1: Mathematical & Systems Foundations** | `Foundations`, `Dynamics`, `Composition`, `Megatheorems`, `Meta` |
+| **WG-1: Mathematical & Systems Foundations** | `Foundations`, `Dynamics`, `Composition`, `Meta` |
 | **WG-2: Core Physical & Theoretical Chemistry** | `Structure`, `QuantumChemistry`, `Thermodynamics`, `StatisticalMechanics`, `Kinetics`, `SpectroscopyAndPhotochemistry` |
 | **WG-3: Chemical Subdisciplines & Computation** | `OrganicAndInorganic`, `AnalyticalChemistry`, `Biochemistry`, `NuclearAndRadiochemistry`, `ComputationalChemistry` |
 | **WG-4: Materials, Interfaces & Applied Chemistry** | `SurfaceAndCatalysis`, `Electrochemistry`, `MaterialsAndSolidState`, `PolymerAndSoftMatter`, `ChemicalEngineering`, `EnvironmentalAndGeochemistry` |
@@ -83,7 +84,6 @@ pull request requires review from Code Owners before merge.
 ```codeowners
 *                                  @FormalChem/maintainers
 /Chemlib/                          @FormalChem/chemlib-reviewers
-/Chemlib/Megatheorems/             @FormalChem/maintainers
 ```
 
 - **Full-repository human review.** Every path — source modules, scripts, governance, catalog
@@ -130,15 +130,16 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
      heterogeneous model families** operating in clean-room sessions without cross-reading and
      without author history (additional human domain-expert review is encouraged and may
      supplement, but does not waive, the two-model-family dual-blind audit requirement).
+     Auditor model identity is self-attested by each reviewing agent; human domain-chemist
+     review of the catalog is required before the `v1.0.0` freeze.
    - The conservative joint verdict is `verified_faithful` or `verified_with_caveats`, with
      **zero** unresolved `needs_revision` findings and **zero** `stale` watched-file or
      declaration-set drift.
 
 2. **Zero Forbidden Constructs and Standard Axioms Only**
    - Zero occurrences of `sorry`, `admit`, `axiom`, `unsafe`, `implemented_by`, `native_decide`,
-     `import all`, `@[csimp]`, or `@[extern]` (outside audited megatheorem entries where
-     explicitly registered in `Chemlib/Megatheorems/registry.yaml`, none of which are active by
-     default).
+     `import all`, `@[csimp]`, or `@[extern]`. No non-standard axiom registry exists: the legacy
+     `Chemlib/Megatheorems/` directory was removed in `v0.34.0`.
    - Every registered declaration compiles as a genuine `theorem` inside its declared defining
      module and passes kernel axiom inspection (`scripts/verify_axioms.sh`) under `standard_only`
      (`propext`, `Classical.choice`, `Quot.sound`).
@@ -148,27 +149,29 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
    - Zero imports from the open platform, paper suites, conjectures, comparator challenges, or
      vendored persistence packages, and zero bare `import Mathlib`.
 
-4. **Explicit Typed Physical Premises, Non-Vacuity Witness, and Five-Point `## ModelAssumptions` Docstring**
+4. **Explicit Typed Physical Premises, Non-Vacuity Witness, and Five-Point `## Physical Scope` Docstring**
    - Every physical approximation, domain restriction, and regularity hypothesis must appear
      explicitly in theorem types or in a typed premise structure (`*Assumptions`, `*Hypotheses`,
      `*Premise`, `*Regularity`).
    - **When to declare a premise structure:** New or refactored modules should declare a
-     `ModelAssumptions` (or domain-specific premise) structure **only when** at least one of the
-     following holds: (a) multiple substantive theorems or core definitions in the module consume
+     domain-specific premise structure **only when** at least one of the following holds: (a) multiple substantive theorems or core definitions in the module consume
      it directly as an argument (explicitly or via `variable`), (b) a downstream module imports,
      extends, or composes it, or (c) it packages coupled physical equations, balance laws, or
      regularity predicates defining a nontrivial feasible domain. For modules whose theorems only
      require a few independent positivity or scalar domain conditions (`0 < x`), state those
      hypotheses directly in theorem signatures or reuse the shared records in
-     `Chemlib.Foundations.Premises`; do not add a standalone `ModelAssumptions` wrapper paired
-     only with a forwarding `modelAssumptions_bridge` theorem.
+     `Chemlib.Foundations.Premises`; do not add a standalone wrapper structure paired only with
+     a forwarding bridge theorem.
    - Every premise-bearing structure declared in the module is accompanied by a same-file public
      zero-argument satisfiability witness proving the hypotheses are jointly non-vacuous, and the
-     module header docstring includes a complete `## ModelAssumptions` section documenting all
+     module header docstring includes a complete `## Physical Scope` section documenting all
      five required points: (1) structure name and local/inherited fields, (2) encoded physical
      idealizations, (3) validity regime and dimensionless window, (4) failure modes when key
      premises are dropped, and (5) regime-independent algebraic/structural results (see
-     [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)).
+     [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)). Every non-barrel
+     `Chemlib/**/*.lean` module carries exactly one `## Physical Scope` section (enforced by
+     `scripts/architecture_metrics.py --check` gate G11 across **432 / 432** modules); the
+     library currently declares **121** premise structures.
 
 5. **First-Principles Honesty and Physical Faithfulness**
    - Target physical laws are derived from stated premises rather than encoded directly into a
@@ -184,15 +187,18 @@ requirements** simultaneously. Partial compliance keeps the module in the open p
 
 6. **Mathlib Standard Linter Compliance (Zero Warnings)**
    - The module builds cleanly with `weak.linter.mathlibStandardSet = true`,
-     `weak.linter.unusedVariables.analyzeTactics = true`, `weak.linter.style.longFile = 1500`,
-     `weak.linter.style.longFileDefValue = 1500`, and `warningAsError = true`, and passes
-     `lake lint` (`batteries/runLinter`, via the `Chemlib.LintAll` entry point).
+     `weak.linter.unusedVariables.analyzeTactics = true`, `weak.linter.style.longFile = 800`,
+     and `weak.linter.style.longFileDefValue = 800` (strict warning rejection is enforced in CI
+     and `scripts/check_repo.py` via `lake env lean -DwarningAsError=true`), and passes
+     `lake lint` (`batteries/runLinter`, via the `Chemlib.LintAll` entry point) and `lake test`.
    - Zero-import modules must be explicitly verified so that `weak.*` options cannot silently
      bypass linting.
 
 7. **Full CI Green and Catalog Synchronization**
-   - Full build (`lake build`), `lake lint`, `scripts/check_repo.py` (with kernel axiom
-     verification enabled), `scripts/docs_build.py --check`, `scripts/self_test_ci.py`, and
+   - Full build (`lake build`), `lake lint`, `lake test`, `bash scripts/check_tests.sh`,
+     `scripts/check_repo.py` (with kernel axiom verification enabled),
+     `scripts/architecture_metrics.py --check`, `scripts/docs_build.py --check`,
+     `scripts/api_compat.py --mode report`, `scripts/self_test_ci.py`, and
      [`formalization.yaml`](formalization.yaml) metadata checks all pass cleanly on the
      promotion pull request.
    - Routine local and pull-request validation runs `python3 -B scripts/check_repo.py` fully

@@ -26,7 +26,6 @@ The three-sigma false-alarm probability is rounded to four decimal places. The n
 enclosure below uses rational bounds on the integral of the standard Gaussian density.
 The CUSUM is the signed sum about the target. A signal alone cannot identify its cause.
 
-## Physical Scope
 
 - **Size**: The subgroup is nonempty.
 - **Target**: Replicates share the in-control mean.
@@ -229,7 +228,7 @@ private theorem kernel_tail_bounds :
 
 private theorem kernel_three_bounds : 0.01110 < kernel 3 ∧ kernel 3 < 0.01112 := by
   have he : kernel 3 ^ 2 = Real.exp (-1) ^ 9 := by
-    simp only [kernel, sq, ← Real.exp_add, ← Real.exp_nat_mul]
+    simp only [kernel, sq, ← Real.exp_add, ← Real.exp_natCast_mul]
     congr 1
     norm_num
   have hlo := pow_lt_pow_left₀ Real.exp_neg_one_gt_d9 (by norm_num) (by decide : 9 ≠ 0)

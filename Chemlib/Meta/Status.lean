@@ -70,7 +70,7 @@ structure FormalizationMeta where
 
 /-- Compatibility flag for a recorded proof with a nonpending axiom profile, including
 `megatheorems`. It only reads metadata and provides no evidence of kernel execution. -/
-def FormalizationMeta.isKernelVerified (m : FormalizationMeta) : Bool :=
+def FormalizationMeta.isDeclaredNonPending (m : FormalizationMeta) : Bool :=
   m.status == .proved && m.axioms != .pendingProof
 
 /-- Whether the metadata declares a proof using only standard axioms. -/
@@ -85,13 +85,13 @@ theorem isDeclaredStandardProved_megatheorems_false (m : FormalizationMeta)
     (ha : m.axioms = .megatheorems) : m.isDeclaredStandardProved = false := by
   simp [FormalizationMeta.isDeclaredStandardProved, ha]
 
-theorem isKernelVerified_proved_standard (m : FormalizationMeta)
+theorem isDeclaredNonPending_proved_standard (m : FormalizationMeta)
     (hs : m.status = .proved) (ha : m.axioms = .standardOnly) :
-    m.isKernelVerified = true := by
-  simp [FormalizationMeta.isKernelVerified, hs, ha]
+    m.isDeclaredNonPending = true := by
+  simp [FormalizationMeta.isDeclaredNonPending, hs, ha]
 
-theorem isKernelVerified_pending_false (m : FormalizationMeta) (ha : m.axioms = .pendingProof) :
-    m.isKernelVerified = false := by
-  simp [FormalizationMeta.isKernelVerified, ha]
+theorem isDeclaredNonPending_pending_false (m : FormalizationMeta) (ha : m.axioms = .pendingProof) :
+    m.isDeclaredNonPending = false := by
+  simp [FormalizationMeta.isDeclaredNonPending, ha]
 
 end Chemlib.Meta

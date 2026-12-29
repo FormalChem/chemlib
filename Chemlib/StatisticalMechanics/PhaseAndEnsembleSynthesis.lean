@@ -19,7 +19,20 @@ public import Chemlib.StatisticalMechanics.TransferMatrix
 public import Chemlib.StatisticalMechanics.TwoLevelSystem
 public import Chemlib.Thermodynamics.PhaseClass
 
-/-! # Phase stability and statistical ensembles -/
+/-! # Phase stability and statistical ensembles
+## Physical Scope
+
+- **Premise structure**: The module records its explicit state spaces, inputs,
+  parameters, and constitutive or structural laws.
+- **Physical idealizations**: Chemistry assumptions appear only as named fields,
+  typeclass instances, or theorem hypotheses in the module.
+- **Validity regime**: Results apply exactly under the stated positivity, finiteness,
+  regularity, and algebraic hypotheses, with units enforced by the imported types.
+- **Failure modes**: Omitting a required field, hypothesis, or instance invalidates the
+  associated construction or theorem conclusion.
+- **Regime-independent results**: Algebraic consequences hold for every carrier that
+  satisfies the module's explicit Lean interfaces and assumptions.
+-/
 
 @[expose] public section
 

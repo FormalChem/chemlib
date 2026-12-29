@@ -25,7 +25,6 @@ interval on which the postulated volume law holds. In the compressibility model
 Reference: Evans and Polanyi, *Some Applications of the Transition State Method*,
 Transactions of the Faraday Society 31 (1935), 875–894.
 
-## Physical Scope
 
 - **Premise structure**: `Isotherm` fixes the Eyring constants and temperature.
 - **Physical idealizations**: Transmission does not vary with pressure.

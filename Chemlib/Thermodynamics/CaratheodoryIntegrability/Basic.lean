@@ -351,13 +351,13 @@ private theorem bracket_eq_of_chart (f : ℝ → ℝ → P3) (X Y : P3 → P3)
     (hy : ∀ᶠ z : P2 in 𝓝 0, HasDerivAt (f z.1 ·) (Y (f z.1 z.2)) z.2) :
     fderiv ℝ Y (f 0 0) (X (f 0 0)) = fderiv ℝ X (f 0 0) (Y (f 0 0)) := by
   let F (u : P2) := f u.1 u.2
-  let A := ContinuousLinearMap.smulRightL ℝ P2 P3 (ContinuousLinearMap.fst ℝ ℝ ℝ)
-  let B := ContinuousLinearMap.smulRightL ℝ P2 P3 (ContinuousLinearMap.snd ℝ ℝ ℝ)
+  let A := ContinuousLinearMap.smulRightL ℝ ℝ ℝ P2 P3 (ContinuousLinearMap.fst ℝ ℝ ℝ)
+  let B := ContinuousLinearMap.smulRightL ℝ ℝ ℝ P2 P3 (ContinuousLinearMap.snd ℝ ℝ ℝ)
   let D (z : P2) := A (X (F z)) + B (Y (F z))
   have hd : ∀ᶠ z in 𝓝 (0 : P2), HasFDerivAt F (D z) z := by
     filter_upwards [hc, hxc, hyc, eventually_eventually_nhds.mpr hx,
       eventually_eventually_nhds.mpr hy] with z hfc hXc hYc hxd hyd
-    let L := ContinuousLinearMap.smulRightL ℝ ℝ P3 (ContinuousLinearMap.id ℝ ℝ)
+    let L := ContinuousLinearMap.smulRightL ℝ ℝ ℝ ℝ P3 (ContinuousLinearMap.id ℝ ℝ)
     change ContinuousAt X (F z) at hXc
     change ContinuousAt Y (F z) at hYc
     have h := hasStrictFDerivAt_uncurry_coprod (f := f)

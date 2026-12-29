@@ -2,25 +2,37 @@
 
 本文档规定 `chemlib` 公共 API 的演进方式：pre-1.0 锁步破坏性变更与审计政策、发布验证契约，
 以及新声明、新模块、新策略与新核心类型类晋升进入本库的规则。它与
-[`../DECISION_MAKING.md`](../DECISION_MAKING.md)（语义化版本与决策层级）和
-[`../GOVERNANCE.md`](../GOVERNANCE.md)（七项晋升标准）互为补充。
+[`../../DECISION_MAKING.md`](../../DECISION_MAKING.md)（语义化版本与决策层级）和
+[`../../GOVERNANCE.md`](../../GOVERNANCE.md)（七项晋升标准）互为补充。
 
 英文版本见 [docs/API_EVOLUTION.md](../API_EVOLUTION.md)。
 
 ## 1. 兼容面
 
-与 [`DECISION_MAKING.md`](../DECISION_MAKING.md) 的定义一致，本库对两个兼容面进行版本管理：
+与 [`DECISION_MAKING.md`](../../DECISION_MAKING.md) 的定义一致，本库对两个兼容面进行版本管理：
 
-- **受审计科学目录。** 登记在 [`formalization.yaml`](../formalization.yaml) 中的全部条目：
+- **受审计科学目录。** 登记在 [`formalization.yaml`](../../formalization.yaml) 中的全部条目：
   每条登记定理都在 `standard_only` 公理剖面（`propext`、`Classical.choice`、`Quot.sound`）
   下证明，在 [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中具有当前有效的独立异构双盲
-  语义审计记录，并在 [`catalog/semantic_metadata.yaml`](../catalog/semantic_metadata.yaml)
+  语义审计记录，并在 [`catalog/semantic_metadata.yaml`](../../catalog/semantic_metadata.yaml)
   中评定 `L0`–`L3` 推导深度。
 - **完整 Lean 公共 API。** 下游 Lean 项目可以导入或依赖的全部公共元素：公开的 `def`、
-  `abbrev`、`structure`、字段与构造子名、`class`、`instance`、`@[chemlib_simp]`、
-  `@[chemlib_dim]`、`@[chemlib_stoich_simp]`、`@[chemlib_thermo_simp]` 与
-  `@[chemlib_maxwell_simp]` 属性、策略名与语法，以及模块导入路径（含各领域 `All` 汇总模块与
+  `abbrev`、`structure`、字段与构造子名、`class`、`instance`、公共属性集合
+  `@[chemlib_simp]`、`@[chemlib_dim]`、`@[chemlib_stoich_simp]`、`@[chemlib_thermo_simp]` 与
+  `@[chemlib_maxwell_simp]`、策略名与语法，以及模块导入路径（含各领域 `All` 汇总模块与
   根入口 `Chemlib`）。
+
+**命题与定义的稳定性。** 定理与引理的陈述是首要稳定性面：修改任何公共定理类型均属破坏性
+变更。定义仅通过模块公开方式成为公共 API 的一部分：使用 `@[expose] public section` 的文件会
+向导入方暴露其声明体，因此被暴露定义的声明体同样属于完整 Lean 公共 API；而带有
+`@[no_expose]`（或位于 `@[expose] public section` 之外）的声明保持陈述与类型稳定，其声明体
+属于实现细节。
+
+**全局 `@[simp]` 政策。** 全局 `@[simp]` 声明属于公共化简面（`v0.34.0` 树中共有 **143** 处
+全局 `@[simp]` 属性位置；`scripts/api_compat.py` 报告该计数）。新增、删除或修改全局
+`@[simp]` 声明的陈述属于公共 API 变更，须按同一语义化版本规则审查；`local`/`scoped` simp
+属性属于实现细节，不属于公共面。公共属性集合（`chemlib_simp`、`chemlib_dim`、
+`chemlib_stoich_simp`、`chemlib_thermo_simp`、`chemlib_maxwell_simp`）同样是受版本管理的面。
 
 ## 2. Pre-1.0 锁步破坏性变更政策
 
@@ -53,7 +65,9 @@
    必须在台账与元数据中一并修正。
 
 `v1.0.0` 之后适用标准语义化版本：移除、改名、迁移或改型任何完整 Lean 公共 API 元素升 MAJOR，
-向后兼容的新增升 MINOR，证明、文档与缺陷修复升 PATCH。
+向后兼容的新增升 MINOR，证明、文档与缺陷修复升 PATCH。计划移除的声明先标记
+`@[deprecated]`，并至少保留一个 MINOR 版本后才在 MAJOR 版本中移除；弃用消息须注明替代声明。
+`scripts/api_compat.py --mode semver-minor` 在 CI 中强制 `v0.34.0` 公共声明基线。
 
 ## 3. 发布验证契约
 
@@ -67,39 +81,55 @@
   均检查是否过期（`scripts/docs_build.py --check`、`scripts/export_ai_index.py --check`、
   `scripts/build_blueprint.py --check`）。`catalog/type_index.json.gz` 与实时内核声明索引逐字节
   比对。
-- **内核驱动的架构指标。** `scripts/architecture_metrics.py --check-v032` 依据 Lean 内核
-  `Expr.getUsedConstants` 构建依赖图，并强制：每个保留的核心类型类至少有三个不同的非平凡数据
-  载体与至少两个不同的外部证明项消费模块；空字段载体为 0；转发桩为 0；`Foundations -> 领域`
-  反向导入为 0；`Foundations` 核心（**19/19**）、`Composition`（**11/11**）与 `Structure` 核心
-  （**19/19**，显式例外为 `Chemlib.Structure.CoulsonFormula` 与 `Chemlib.Structure.All` 的
-  barrel/积分模块）对 `Mathlib.MeasureTheory` / `Mathlib.Analysis.Fourier` 的传递导入为 0；
-  新增 `*Core` / `*Quantity` / `*Dimensional*` 叠加层为 0。独立的 `*_nonempty` 见证单独报告，
-  不计入头条定理数；同时报告中位证明长度与 `<= 2` 行证明占比。该检查接入
-  `.github/workflows/ci.yml`。
-- **分层守卫与反刷分测试。** Lean 4.36 的 `assert_not_exists` 与 `assert_not_imported` 守卫
+- **内核驱动的架构指标。** `scripts/architecture_metrics.py --check` 依据 Lean 内核
+  `Expr.getUsedConstants` 构建依赖图，并强制全部常设闸门：**11** 个内核准入核心类型类，每个类
+  至少有三个不同的非平凡数据载体与至少两个不同的外部证明项消费模块；空字段载体为 0；转发桩
+  为 0；`Foundations -> 领域` 反向导入为 0；`Foundations` 核心（**19/19**）、`Composition`
+  （**11/11**）与 `Structure` 核心（**19/19**，显式例外为 `Chemlib.Structure.CoulsonFormula`
+  与 `Chemlib.Structure.All` 的 barrel/积分模块）对 `Mathlib.MeasureTheory` /
+  `Mathlib.Analysis.Fourier` 的传递导入为 0；新增 `*Core` / `*Quantity` / `*Dimensional*`
+  叠加层为 0（G10）；内核类型索引与源码/目录中零 `ModelAssumptions` 记号（G1、G2）；零
+  `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；同文件
+  命名空间重开为零（G8）；以及每个非聚合模块恰有一个 `## Physical Scope` 标题（G11，
+  **432 / 432**）。独立的 `*_nonempty` 见证单独报告，不计入头条定理数；同时报告中位证明长度
+  与 `<= 2` 行证明占比。该检查接入 `.github/workflows/ci.yml`。
+
+  **G9 退役说明。** 一次性的 `v0.32 -> v0.33` 只缩不增棘轮 G9（相对 `b692c1ae` 的固定文件与
+  非空 LOC 差值）已在 `v0.34.0` 退役。G9 是零包袱清理的迁移守卫而非永久不变式，且会阻止合法
+  的增量增长；常设闸门 G1、G2、G4–G8、G10 与 G11（含单模块非空 LOC `<= 800` 与行宽
+  `<= 100` 限制）继续约束包袱与模块规模，而无需冻结全库总规模。
+- **分层守卫与反刷分测试。** Lean 4.37 的 `assert_not_exists` 与 `assert_not_imported` 守卫
   置于代表性核心模块，CI 以独立 `#check_assertions!` 步骤在 `warningAsError = true` 下校验。
-  `scripts/self_test_ci.py` 包含 **12** 个确定性负向 fixture，覆盖证明消费、短名遮蔽、虚假成功、
+  `scripts/self_test_ci.py` 包含一套确定性负向 fixture，覆盖证明消费、短名遮蔽、虚假成功、
   实例合成、载体增殖、见证膨胀、转发桩、反向导入、`MeasureTheory` 泄漏、过期类型索引、gzip
-  卫生与非法退役处置。
+  卫生、非法退役处置、G11 `## Physical Scope` 闸门、版本一致性、linter 绕过模式、归档分片摘要
+  篡改、未授权 manifest 包变更、API 基线删除/变更、`SA-INFRA-Premises` 收缩与模块模式公理故障。
 - **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、更新
   `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或导入路径在
   `v1.0.0` 之前属于 MINOR 级变更。
-- **`v0.32.0` 实测状态。** `Chemlib/` 下 **455** 个 Lean 文件（相对 `v0.31.0` 减少 **17** 个
-  文件、**1,541** 行非空 LOC、**2,517** 行仅代码非空 LOC）；**420** 条 proved 目录条目与
-  **9,116** 条已核验目录声明；**11,011** 条内核定理与 **109** 条独立 `*_nonempty` 见证
-  （中位证明长度 **4** 行，`<= 2` 行占比 **28.91%**）；**11** 个内核准入核心类型类；
-  **49/49** 个 `Foundations` / `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且
-  `Analysis.Fourier` = 0；**12** 个负向 CI fixture；**4** 条退役条目、**61/61** 条声明映射。
-  这是一个干净、去包袱的基础层，尚未宣称全面对标 Mathlib。
+- **`v0.34.0` 实测状态。** `Chemlib/` 下 **454** 个 Lean 文件（**432** 个非聚合模块加 **22** 个
+  领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **455** 个已编译模块）；**419** 条
+  proved 目录条目与 **9,116** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审
+  共享声明；**121** 个前提结构体；**432 / 432** 个非聚合模块恰有一个 `## Physical Scope`
+  标题；`catalog/api_baseline.json.gz` 中 **16,838** 条公共 API 声明与 **143** 处全局
+  `@[simp]` 位置；**11,012** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度
+  **4** 行，`<= 2` 行占比 **28.90%**）；**11** 个内核准入核心类型类；**49/49** 个
+  `Foundations` / `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且
+  `Analysis.Fourier` = 0；**13** 条退役条目；**268** 条 `verified_faithful` / **151** 条
+  `verified_with_caveats` / **0** 条 `stale` 目录记录，且 **0 / 419** 条有效条目依赖结转基线
+  记录，被取代的记录保存在 `docs/audit_archive/` 下 **8** 个按时间顺序排列的归档分片中（每个
+  小于 2 MB）；`scripts/get_cache.py` 的 `.olean` 缓存上限为总计 **1024 MiB**、单成员
+  **128 MiB**。这是 pre-`v1.0.0` 候选基础层；`v1.0.0` 冻结前仍需领域化学家的人工审查，尚未
+  宣称全面对标 Mathlib。
 
 ## 4. 晋升规则
 
 ### 4.1 目录条目与模块
 
-模块只有在同时满足 [`GOVERNANCE.md`](../GOVERNANCE.md#4-promotion-criteria-into-chemlib)
+模块只有在同时满足 [`GOVERNANCE.md`](../../GOVERNANCE.md#4-promotion-criteria-into-chemlib)
 七项标准时才进入核心库：当前有效的独立双盲语义审计且无 `needs_revision`、无 `stale`；
 零禁用构造与 `standard_only` 公理；向下封闭的导入；显式类型化前提、非空见证与五点
-`## ModelAssumptions` 文档；物理忠实性与真实消费链；Mathlib 标准 linter 零警告；以及完整
+`## Physical Scope` 文档；物理忠实性与真实消费链；Mathlib 标准 linter 零警告；以及完整
 CI 通过并同步目录。
 
 晋升还必须完成：
@@ -109,7 +139,7 @@ CI 通过并同步目录。
   `reference`、`rationale`、`caveats_en`）；
 - 在 `docs/SEMANTIC_AUDIT.md` 中追加锚定于不可变提交的审计记录，两位独立审计员来自与作者
   模型族不相交的两个不同模型族，且 `record_id` 与 caveats 同步镜像到
-  `catalog/semantic_metadata.yaml`；
+  `catalog/semantic_metadata.yaml`（审计员模型身份为自陈；`v1.0.0` 前需领域化学家人工审查）；
 - 重新生成 `catalog/ai_index.json` 与 blueprint 源文件，并更新领域汇总模块
   （`Chemlib/<Domain>/All.lean`）与 `scripts/Chemlib/LintAll.lean`。
 
@@ -121,9 +151,8 @@ CI 通过并同步目录。
   实例；
 - 至少有两个不同的外部证明项消费模块，并经由 Lean 内核 `Expr.getUsedConstants` 依赖图验证，
   且在 `catalog/carriers.yaml` 中给出显式载体裁定；
-- 在 `scripts/architecture_metrics.py` 中登记该类并提升版本化阈值检查（`--check-v032` 及其
-  后续版本）；
-- 在 [`API_MAP.md`](API_MAP.md) 与 [`zh-CN/API_MAP.md`](zh-CN/API_MAP.md) 中记录该类型类、
+- 在 `scripts/architecture_metrics.py` 中登记该类并通过常设阈值检查（`--check`）；
+- 在 [`API_MAP.md`](API_MAP.md) 与 [`API_MAP.md`](API_MAP.md) 中记录该类型类、
   其载体数据与实例；
 - 在 `ChemlibTest/` 中增加回归检查，通过至少一个实例与一条通用定理使用该类型类。
 
@@ -141,8 +170,8 @@ CI 通过并同步目录。
 - 以稳定的语法名注册，并在 `ChemlibTest/` 中具备独立的正面与负面守卫（`fail_if_success`）
   测试，适用时另含库内证明（`v0.32.0` 中 `chemlib_crn`、`chemlib_maxwell`、`chemlib_convert`
   与 `chemlib_interval` 是部署在真实 `Chemlib/` 定理中的 `elab`/`TacticM`/`MetaM` 判定过程，
-  并在 `ChemlibTest/V31TacticsCRN.lean`、`ChemlibTest/V31TacticsMaxwell.lean` 与
-  `ChemlibTest/V31TacticsUnits.lean` 中具备独立测试）；
+  并在 `ChemlibTest/TacticsCRN.lean`、`ChemlibTest/TacticsMaxwell.lean` 与
+  `ChemlibTest/TacticsUnits.lean` 中具备独立测试）；
 - 列在 [`API_MAP.md`](API_MAP.md) 及其中文镜像的策略章节中；
 - 由 `ChemlibTest/` 中专门的回归套件覆盖；
 - 计入架构指标的化学策略模块数与化学化简规则数。
@@ -171,17 +200,20 @@ lake exe module-system
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/export_ai_index.py --check
 python3 -B scripts/build_blueprint.py --check
-python3 -B scripts/architecture_metrics.py --check-v032
+python3 -B scripts/architecture_metrics.py --check
 python3 -B scripts/self_test_ci.py
+python3 -B scripts/api_compat.py --mode report
 python3 -B scripts/check_repo.py
+lake test
 bash scripts/check_examples.sh
+bash scripts/check_tests.sh
 ```
 
 CI 另行运行独立的导入断言检查：
 
 ```bash
-printf 'import Chemlib.LintAll\nimport Mathlib.Analysis.Calculus.Conformal.NormedSpace\nimport Mathlib.Topology.Compactification.StoneCech\n#check_assertions!\n' | lean -j1 -DwarningAsError=true --stdin
+printf 'import Chemlib.LintAll\nimport Mathlib.Analysis.Calculus.Conformal.NormedSpace\nimport Mathlib.Topology.Compactification.StoneCech\n#check_assertions!\n' | lake env lean -j1 -DwarningAsError=true --stdin
 ```
 
 发布必须报告 **100%** 审计覆盖且无 `stale` 条目，满足第 3 节的发布验证契约，更新
-[`CHANGELOG.md`](../CHANGELOG.md)，并保持中英文文档镜像一致。
+[`CHANGELOG.md`](../../CHANGELOG.md)，并保持中英文文档镜像一致。

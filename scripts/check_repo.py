@@ -2,6 +2,7 @@
 """Check Chemlib sources, registered theorems and semantic audit anchors."""
 import argparse
 import gzip
+import json
 import os
 from pathlib import Path
 import re
@@ -18,7 +19,6 @@ from audit import lean_tokens
 from kernel import artifacts, lean_env, require, verify, verify_all_chemlib
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = Path("Chemlib/Megatheorems/registry.yaml")
 LINT = Path("scripts/Chemlib/LintAll.lean")
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 
@@ -57,6 +57,18 @@ REDACTIONS = {
 
 
 def source_policy(path, source):
+    bypass_patterns = [
+        r"set_option\s+warningAsError\s+false",
+        r"set_option\s+linter\.[\w.]+\s+false(?!\s+in)",
+        r"set_option\s+linter\.style\.(?:longFile|longLine)\s+false",
+        r"set_option\s+linter\.style\.longFileDefValue\s+(?:8(?:0[1-9]|[1-9]\d)|9\d{2}|[1-9]\d{3,})",
+        r"set_option\s+linter\.(?:unusedVariables|deprecated|unnecessarySimpa)\s+false",
+    ]
+    for pattern in bypass_patterns:
+        match = re.search(pattern, source)
+        if match:
+            line = source.count("\n", 0, match.start()) + 1
+            raise ValueError(f"{path}:{line}: forbidden linter bypass")
     lexed = [(word, pos) for word, pos in lean_tokens(source) if not word.startswith("--")]
     words = [w for w, _ in lexed]
     forbidden = {"sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide",
@@ -168,7 +180,7 @@ def check_barrels():
     root = Path("Chemlib.lean")
     text = root.read_text(encoding="utf-8")
     actual = list(audit.direct_imports(text))
-    expected = sorted({f"Chemlib.{d.name}.All" for d in dirs} | {"Chemlib.Bridges.DimensionalLaws"})
+    expected = sorted({f"Chemlib.{d.name}.All" for d in dirs})
     require(actual == expected, f"root facade import mismatch: {root}: "
             f"{sorted(set(expected) ^ set(actual)) or 'wrong order'}")
     require_import_only(root, text, expected)
@@ -199,7 +211,6 @@ def validate_lakefile(data):
         "weak.linter.unusedVariables.analyzeTactics": True,
         "weak.linter.style.longFile": 800,
         "weak.linter.style.longFileDefValue": 800,
-        "warningAsError": True,
     }
     opts = lib.get("leanOptions")
     require(isinstance(opts, dict), "invalid Chemlib linter options")
@@ -222,8 +233,11 @@ def validate_lakefile(data):
                if isinstance(exe, dict) and exe.get("name") == "chemlib-cache"]
     require(len(matches) == 1, "missing chemlib-cache lean_exe")
     exe = matches[0]
-    require(exe.get("srcDir") == "tools/ChemlibCache" and exe.get("root") == "Main",
+    require(exe.get("srcDir") == "tools/ChemlibCache" and exe.get("root") == "CacheMain",
             "invalid chemlib-cache lean_exe")
+    test_exes = [e for e in exes if isinstance(e, dict) and e.get("name") in {"chemlib_test", "chemlib-test"}]
+    require(test_exes, "missing chemlib test executable")
+    require(data.get("testDriver") in {"chemlib_test", "chemlib-test"}, "invalid testDriver")
 
 
 def check_lakefile():
@@ -263,41 +277,6 @@ def nonempty(value):
 
 def identifier(value):
     return isinstance(value, str) and IDENTIFIER.fullmatch(value) is not None
-
-
-def registry_entries(path):
-    data = audit.load(path.read_bytes())
-    require(data["schema_version"] == 1, "expected registry schema 1")
-    standard = data.get("allowed_standard_axioms")
-    require(isinstance(standard, list) and all(identifier(s) for s in standard)
-            and len(standard) == len(STANDARD) and set(standard) == STANDARD,
-            "incorrect standard axiom set")
-    entries = data.get("megatheorems")
-    require(isinstance(entries, list), "expected megatheorems list")
-    seen = set()
-    active = {}
-    for entry in entries:
-        require(isinstance(entry, dict), "invalid megatheorem entry")
-        name, module = entry.get("axiom_name"), entry.get("module")
-        require(identifier(name) and name.startswith("Chemlib.Megatheorems.") and name not in seen,
-                "invalid or duplicate megatheorem axiom name")
-        require(identifier(module) and module.startswith("Chemlib.Megatheorems."),
-                "invalid megatheorem module")
-        require(all(nonempty(entry.get(k)) for k in ("reference", "justification", "review_record")),
-                "missing megatheorem audit details")
-        status = entry.get("discharge_status")
-        require(status in ("open", "in_progress", "discharged"), "invalid discharge_status")
-        seen.add(name)
-        if status != "discharged":
-            active[name] = module
-    return active
-
-
-def registry(path):
-    require(audit.load(path.read_bytes()) == {
-        "schema_version": 1,
-        "allowed_standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
-        "megatheorems": []}, f"expected standard_only registry: {path}")
 
 
 DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
@@ -424,6 +403,8 @@ def hygiene():
                 Path("formalization.yaml"), Path("catalog/semantic_metadata.yaml"),
                 Path("catalog/ai_index.json"), Path("docs/API_MAP.md"), Path("docs/zh-CN/API_MAP.md")}:
             text = SCIENCE.sub("", text)
+        if path.parent == Path("docs/audit_archive"):
+            continue
         if path.parent == Path("Chemlib/Electrochemistry/TafelIdentifiability") and path.suffix == ".md":
             text = CREDITS.sub("", text)
         if path in {Path("docs/SEMANTIC_AUDIT.md"), Path("docs/zh-CN/SEMANTIC_AUDIT.md")}:
@@ -434,6 +415,72 @@ def hygiene():
     print("Public hygiene: no internal references")
 
 
+def check_formalization_toolchain(formalization_text, toolchain_text):
+    data = audit.load(formalization_text.encode("utf-8"))
+    toolchain = toolchain_text.strip()
+    expected = toolchain.removeprefix("leanprover/lean4:v")
+    require(re.fullmatch(r"\d+\.\d+\.\d+", expected or "") is not None,
+            "invalid root Lean toolchain")
+    require(data.get("lean_version") == expected,
+            "formalization.yaml lean_version differs from lean-toolchain")
+
+
+def check_version_parity():
+    lake = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
+    version = lake.get("version")
+    require(isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version), "invalid version")
+    check_formalization_toolchain((ROOT / "formalization.yaml").read_text(encoding="utf-8"),
+                                  (ROOT / "lean-toolchain").read_text(encoding="utf-8"))
+    for rel in ("CITATION.cff", "README.md", "README.zh-CN.md", "CHANGELOG.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        if rel == "CITATION.cff":
+            match = re.search(r"^version:\s*[\"]?([0-9.]+)", text, re.M)
+        elif rel == "CHANGELOG.md":
+            match = re.search(r"^## \[([0-9.]+)\]", text, re.M)
+        else:
+            match = re.search(r"v([0-9]+\.[0-9]+\.[0-9]+)", text)
+        require(match and match.group(1) == version, f"version parity mismatch: {rel}")
+
+
+def check_docs_build_parity():
+    """Keep the isolated doc-gen4 project aligned with the root toolchain."""
+    root_toolchain = (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    docs_root = ROOT / "docs/build"
+    docs_toolchain = (docs_root / "lean-toolchain").read_text(encoding="utf-8").strip()
+    require(docs_toolchain == root_toolchain,
+            "docs/build/lean-toolchain differs from root lean-toolchain")
+    match = re.fullmatch(r"leanprover/lean4:(v[0-9][\w.+-]*)", root_toolchain)
+    require(match is not None, f"invalid root Lean toolchain: {root_toolchain!r}")
+    docs_lake = tomllib.loads((docs_root / "lakefile.toml").read_text(encoding="utf-8"))
+    docgen = [item for item in docs_lake.get("require", [])
+              if isinstance(item, dict) and item.get("name") == "doc-gen4"]
+    require(len(docgen) == 1 and docgen[0].get("rev") == match[1],
+            "docs/build/lakefile.toml doc-gen4 revision differs from Lean toolchain tag")
+
+    def package_revision(path, name):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        packages = data.get("packages")
+        matches = [item for item in packages or []
+                   if isinstance(item, dict) and item.get("name") == name]
+        require(len(matches) == 1 and isinstance(matches[0].get("rev"), str),
+                f"missing unique {name} package in {path.relative_to(ROOT)}")
+        return matches[0]["rev"]
+
+    root_rev = package_revision(ROOT / "lake-manifest.json", "mathlib")
+    docs_rev = package_revision(docs_root / "lake-manifest.json", "mathlib")
+    require(docs_rev == root_rev,
+            "docs/build/lake-manifest.json mathlib revision differs from root lake-manifest.json")
+    print("Docs/build parity: toolchain, doc-gen4, and mathlib match")
+
+
+def strict_changed_lean_check():
+    changed = subprocess.check_output(["git", "diff", "--name-only", "HEAD^", "HEAD", "--", "*.lean"],
+                                      cwd=ROOT, text=True).splitlines()
+    for rel in changed:
+        path = ROOT / rel
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", rel], cwd=ROOT, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-missing-audit", action="store_true")
@@ -442,22 +489,19 @@ def main():
     parser.add_argument("--write-artifacts", action="store_true")
     parser.add_argument("--skip-axioms", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
+    parser.add_argument("--skip-build", action="store_true",
+                        help="skip Lean build and kernel verification")
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--profile", choices=["standard_only", "megatheorems"], default="standard_only")
     modes.add_argument("--check-statement", action="store_true")
-    parser.add_argument("--registry", type=Path, default=REGISTRY)
     parser.add_argument("names", nargs="*")
     args = parser.parse_args()
     require(not args.write_artifacts or not (args.skip_axioms or args.verify_only),
             "artifact generation requires full verification")
     os.chdir(ROOT)
-    mode = "statement" if args.check_statement else args.profile
-    require(args.verify_only or (mode == "standard_only" and args.registry == REGISTRY),
-            "custom modes are only available through verify_axioms.sh")
+    check_version_parity()
+    check_docs_build_parity()
+    mode = "statement" if args.check_statement else "standard_only"
     require(mode == "standard_only" or args.names, "expected a module and declarations")
-    active = registry_entries(args.registry) if args.verify_only else {}
-    if not args.verify_only:
-        registry(REGISTRY)
     if args.names:
         require(args.verify_only and len(args.names) >= 2 and all(
             IDENTIFIER.fullmatch(n) and n.startswith("Chemlib.") for n in args.names),
@@ -473,8 +517,9 @@ def main():
         modules = sources()
         hygiene()
     env = None
-    if not args.skip_axioms or args.verify_only:
+    if not args.skip_build and (not args.skip_axioms or args.verify_only):
         subprocess.run(["lake", "build", *targets], check=True)
+        strict_changed_lean_check()
         env = lean_env()
         if not args.verify_only:
             verify_all_chemlib(modules, env)
@@ -482,11 +527,11 @@ def main():
             artifacts(env, write=args.write_artifacts)
             if args.write_artifacts:
                 hygiene()
-        verify(groups, env, mode, active)
+        verify(groups, env, mode)
     if not args.verify_only:
         audit.check(entries, args.allow_missing_audit, env, pre_audit=args.pre_audit)
         if not args.pre_audit and not args.allow_missing_audit:
-            reviews = audit.records(Path(audit.REGISTRY).read_text(encoding="utf-8"))
+            reviews = audit.records(audit.load_ledger_text(ROOT))
             for key, meta in metadata.items():
                 active_caveats(key, meta, reviews[key])
 

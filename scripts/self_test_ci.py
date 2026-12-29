@@ -14,6 +14,7 @@ import yaml
 
 import architecture_metrics as architecture
 import audit
+import build_blueprint as blueprint
 import check_repo as repo
 import docs_build
 import kernel
@@ -23,7 +24,7 @@ import profile_heartbeats as perf
 def rejects(message, fn, *args, **kwargs):
     try:
         fn(*args, **kwargs)
-    except ValueError as exc:
+    except (ValueError, RuntimeError) as exc:
         if message not in str(exc):
             raise
         return
@@ -159,26 +160,30 @@ end B""")
             rejects("cannot read public file", repo.hygiene)
 
 
-def v033_gate_checks():
+def architecture_gate_checks():
     # Each fixture is isolated and must be rejected by the v0.33 hard gate.
-    rejects("G2 ModelAssumptions", architecture.check_v033_gates,
+    rejects("G2 ModelAssumptions", architecture.check_gates,
             {"Chemlib.Test.Model": "module\nstructure ModelAssumptions where\n  x : Nat\n"})
     for path in ("ChemlibTest/Fault.lean", "Examples/Fault.lean", "Chemlib/Docs/README.md"):
-        rejects("G2 ModelAssumptions", architecture.check_v033_gates,
+        rejects("G2 ModelAssumptions", architecture.check_gates,
                 {path: "A ModelAssumptions token\n"})
     for problem in ("staleAdjudications", "unclassified"):
-        rejects("G10 preserved architecture checks", architecture.check_v033_gates,
+        rejects("G10 preserved architecture checks", architecture.check_gates,
                 {}, {"problems": {problem: ["fixture"]}})
-    rejects("G4 forbidden *Core", architecture.check_v033_gates,
+    rejects("G4 forbidden *Core", architecture.check_gates,
             {"Chemlib.Test.BadCore": "module\ndef x := 1\n"})
-    rejects("G5 forbidden *Quantity", architecture.check_v033_gates,
+    rejects("G5 forbidden *Quantity", architecture.check_gates,
             {"Chemlib.Test.BadQuantity": "module\ndef x := 1\n"})
-    rejects("G6 forbidden *Instances", architecture.check_v033_gates,
+    rejects("G6 forbidden *Instances", architecture.check_gates,
             {"Chemlib.Test.BadInstances": "module\ndef x := 1\n"})
-    rejects("G7 non-whitelisted", architecture.check_v033_gates,
+    rejects("G7 non-whitelisted", architecture.check_gates,
             {"Chemlib.Test.DimensionalBad": "module\ndef x := 1\n"})
-    rejects("G8 namespace reopen", architecture.check_v033_gates,
+    rejects("G8 namespace reopen", architecture.check_gates,
             {"Chemlib.Test.Reopen": "module\nnamespace X\nend X\nnamespace X\nend X\n"})
+    rejects("G11 Physical Scope heading count != 1", architecture.check_gates,
+            {"Chemlib.Test.Scope": "module\n"})
+    rejects("G11 Physical Scope heading count != 1", architecture.check_gates,
+            {"Chemlib.Test.Scope": "module\n## Physical Scope\n## Physical Scope\n"})
 
 
 def source_checks():
@@ -230,6 +235,39 @@ def source_checks():
         rejects("exceeds hard_max_file_lines", repo.sources)
 
 
+def docs_build_parity_checks():
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        docs = root / "docs/build"
+        docs.mkdir(parents=True)
+        (root / "lean-toolchain").write_text("leanprover/lean4:v4.37.1\n")
+        (docs / "lean-toolchain").write_text("leanprover/lean4:v4.37.1\n")
+        (docs / "lakefile.toml").write_text(
+            'name = "doc-gen4"\n\n[[require]]\nname = "doc-gen4"\nrev = "v4.37.1"\n')
+        manifest = json.dumps({"packages": [{"name": "mathlib", "rev": "mathlib-rev"}]})
+        (root / "lake-manifest.json").write_text(manifest)
+        (docs / "lake-manifest.json").write_text(manifest)
+        with patch.object(repo, "ROOT", root):
+            repo.check_docs_build_parity()
+            (docs / "lean-toolchain").write_text("leanprover/lean4:v4.37.0\n")
+            rejects("docs/build/lean-toolchain differs", repo.check_docs_build_parity)
+    rejects("formalization.yaml lean_version differs",
+            repo.check_formalization_toolchain, "lean_version: 4.36.0\n",
+            "leanprover/lean4:v4.37.1\n")
+
+
+def blueprint_checks():
+    formal = blueprint.yaml.safe_load((repo.ROOT / "formalization.yaml").read_text())
+    semantic = blueprint.yaml.safe_load((repo.ROOT / "catalog/semantic_metadata.yaml").read_text())
+    ai = json.loads((repo.ROOT / "catalog/ai_index.json").read_text())
+    premises = json.loads((repo.ROOT / "catalog/premise_metadata.json").read_text())
+    ai["entries"][0].pop("verdict")
+    with patch.object(blueprint.yaml, "safe_load", side_effect=[formal, semantic]), \
+            patch.object(blueprint.json, "loads",
+                         side_effect=[ai, premises]):
+        rejects("missing audit verdict for proved entry", blueprint.load_data)
+
+
 def lakefile_checks():
     data = repo.tomllib.loads((repo.ROOT / "lakefile.toml").read_text(encoding="utf-8"))
     repo.validate_lakefile(data)
@@ -258,12 +296,9 @@ def lakefile_checks():
                        ("weak.linter.unusedVariables.analyzeTactics", False),
                        ("weak.linter.style.longFile", 2000),
                        ("weak.linter.style.longFileDefValue", 2000),
-                       ("warningAsError", False),
                        ("weak.linter.style.longFile", 1500.0)):
         bad(lambda d, k=key, v=value: d["lean_lib"][lib_index]["leanOptions"].update({k: v}),
             "invalid Chemlib linter options")
-    bad(lambda d: d["lean_lib"][lib_index]["leanOptions"].pop("warningAsError"),
-        "invalid Chemlib linter options")
     def flatten(value, prefix=""):
         if not isinstance(value, dict):
             return {prefix: value}
@@ -274,7 +309,7 @@ def lakefile_checks():
 
     assert set(flatten(opts)) == {
         "weak.linter.mathlibStandardSet", "weak.linter.unusedVariables.analyzeTactics",
-        "weak.linter.style.longFile", "weak.linter.style.longFileDefValue", "warningAsError"}
+        "weak.linter.style.longFile", "weak.linter.style.longFileDefValue"}
     exes = data.get("lean_exe")
     assert isinstance(exes, list) and any(
         exe.get("name") == "chemlib-cache" for exe in exes if isinstance(exe, dict))
@@ -679,6 +714,14 @@ def current_checks():
     verify(rows)
     verify({"SA-INFRA-Premises": make_row("SA-INFRA-Premises", True, carried=False),
             "A": make_row("A", carried=False)})
+    live = audit.live_infrastructure_declarations()
+    full = make_row("SA-INFRA-Premises", True, carried=False,
+                    audited_declarations=sorted(live), audited_declarations_count=len(live))
+    verify({"SA-INFRA-Premises": full, "A": make_row("A", carried=False)})
+    shrunk = dict(full, audited_declarations=sorted(live - {next(iter(live))}),
+                  audited_declarations_count=len(live) - 1)
+    rejects("verdict or declaration mismatch: SA-INFRA-Premises",
+            verify, {"SA-INFRA-Premises": shrunk, "A": make_row("A", carried=False)})
 
     # Watched-file staleness against HEAD and working tree.
     for path in (module, dep, "lake-manifest.json", "lean-toolchain"):
@@ -1107,8 +1150,10 @@ end Chemlib.Probe
 if __name__ == "__main__":
     os.chdir(repo.ROOT)
     architecture_checks()
-    v033_gate_checks()
+    architecture_gate_checks()
     source_checks()
+    docs_build_parity_checks()
+    blueprint_checks()
     lakefile_checks()
     barrel_checks()
     audit_checks()

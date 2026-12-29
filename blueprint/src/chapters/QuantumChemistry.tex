@@ -23,7 +23,7 @@
 \leanok
 \uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.Units,Chemlib.Meta.Basic}
 \proves{Chemlib.QuantumChemistry.Operators.selfAdjoint_orthogonal}
-\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/Symmetric.lean\par
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics I (1980), Ch. 8; Hall, Quantum Theory for Mathematicians (2013), Ch. 9.\par
 
 \section{Uncertainty relations on the common domain}
 \label{Chemlib.QuantumChemistry.Operators.Uncertainty}
@@ -119,7 +119,7 @@
 \leanok
 \uses{Chemlib.QuantumChemistry.Operators.HamiltonianClass,Chemlib.QuantumChemistry.Operators.SpectralBridge,Chemlib.QuantumChemistry.VariationalPrinciple}
 \proves{Chemlib.QuantumChemistry.Operators.HarmonicOscillatorHamiltonian.ground}
-\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/HamiltonianModels.lean\par
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics IV (1978), Ch. XIII; Szabo and Ostlund, Modern Quantum Chemistry (1989), Ch. 2.\par
 
 \section{Self-adjointness under relatively bounded perturbations}
 \label{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
@@ -127,7 +127,7 @@
 \leanok
 \uses{Chemlib.QuantumChemistry.HydrogenSpectrum,Chemlib.QuantumChemistry.Operators.KatoRellich}
 \proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.kato_rellich_selfAdjoint}
-\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/SelfAdjoint.lean\par
+\noindent\textit{Primary literature:} Kato, Perturbation Theory for Linear Operators, 2nd ed. (1976), Ch. V; Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.\par
 
 \section{Finite-basis Hartree–Fock ground states}
 \label{Chemlib.QuantumChemistry.HartreeFockExistence}
@@ -135,7 +135,7 @@
 \leanok
 \uses{Chemlib.Foundations.UnitSystems,Chemlib.QuantumChemistry.LowdinOrthogonalization}
 \proves{Chemlib.QuantumChemistry.HartreeFockExistence.exists_hfEnergy_minimizer}
-\noindent\textit{Primary literature:} pending\par
+\noindent\textit{Primary literature:} Szabo and Ostlund, Modern Quantum Chemistry (1989), Ch. 3; Helgaker, Jørgensen, and Olsen, Molecular Electronic-Structure Theory (2000), Ch. 10.\par
 
 \section{Orthogonal symmetries of molecular wavefunctions}
 \label{Chemlib.QuantumChemistry.MolecularSymmetryAction}
@@ -143,7 +143,7 @@
 \leanok
 \uses{Chemlib.QuantumChemistry.Operators.KatoRellich,Chemlib.QuantumChemistry.Operators.Uncertainty}
 \proves{Chemlib.QuantumChemistry.MolecularSymmetryAction.multiplet_degeneracy}
-\noindent\textit{Primary literature:} pending\par
+\noindent\textit{Primary literature:} Tinkham, Group Theory and Quantum Mechanics (2003), Ch. 3; Reed and Simon, Methods of Modern Mathematical Physics I (1980), Ch. 8.\par
 
 \section{Radial Hardy inequality and Coulomb perturbations}
 \label{Chemlib.QuantumChemistry.Operators.CoulombHardy}
@@ -151,7 +151,7 @@
 \leanok
 \uses{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
 \proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.coulomb_selfAdjoint_lower_bound}
-\noindent\textit{Primary literature:} pending\par
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2; Kato, Trans. Amer. Math. Soc. 70 (1951).\par
 
 \section{Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem}
 \label{Chemlib.QuantumChemistry.VariationalPrinciple}
@@ -279,7 +279,7 @@
 \leanok
 \uses{Chemlib.QuantumChemistry.Operators.FreeLaplacianL2}
 \proves{Chemlib.QuantumChemistry.Operators.coulombHamiltonianL2_selfAdjoint}
-\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/CoulombSelfAdjointL2.lean\par
+\noindent\textit{Primary literature:} Kato, Trans. Amer. Math. Soc. 70 (1951), 195–211; Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.\par
 
 \section{The free Laplacian on Euclidean space}
 \label{Chemlib.QuantumChemistry.Operators.FreeLaplacianL2}
@@ -287,7 +287,7 @@
 \leanok
 \uses{Chemlib.QuantumChemistry.Operators.SelfAdjoint}
 \proves{Chemlib.QuantumChemistry.Operators.freeLaplacianL2_selfAdjoint}
-\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/Operators/FreeLaplacianL2.lean\par
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics II (1975), §IX.7; Evans, Partial Differential Equations, 2nd ed. (2010), Ch. 6.\par
 
 \section{Molecular symmetries on the fermionic Hilbert space}
 \label{Chemlib.QuantumChemistry.MolecularPointGroupL2}
@@ -295,4 +295,4 @@
 \leanok
 \uses{Chemlib.QuantumChemistry.MolecularSymmetryAction,Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2,Chemlib.Structure.StructureClass}
 \proves{Chemlib.QuantumChemistry.MolecularPointGroupL2.sector_degeneracy}
-\noindent\textit{Primary literature:} Chemlib/QuantumChemistry/MolecularPointGroupL2.lean\par
+\noindent\textit{Primary literature:} Tinkham, Group Theory and Quantum Mechanics (2003), Ch. 3; Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1.\par

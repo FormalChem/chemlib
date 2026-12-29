@@ -35,7 +35,6 @@ additional pair. Capping here is regular face fusion with an electron-precise
 tetrahedron. Arbitrary caps or changes in frontier-level ordering are outside
 this model.
 
-## Physical Scope
 
 - **Premise structure**: `WadeMingosClusterModel` encodes a triangulated spherical
   parent (`4 ≤ sites.card`, Euler and `3*faces = 2*edges` relations), removed
