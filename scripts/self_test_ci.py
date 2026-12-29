@@ -14,6 +14,7 @@ import yaml
 
 import architecture_metrics as architecture
 import audit
+import build_blueprint as blueprint
 import check_repo as repo
 import docs_build
 import kernel
@@ -23,7 +24,7 @@ import profile_heartbeats as perf
 def rejects(message, fn, *args, **kwargs):
     try:
         fn(*args, **kwargs)
-    except ValueError as exc:
+    except (ValueError, RuntimeError) as exc:
         if message not in str(exc):
             raise
         return
@@ -228,6 +229,36 @@ def source_checks():
             repo.tomllib, "loads", return_value={"quality": {
                 "require_zero_bare_mathlib_import": True, "hard_max_file_lines": 1}}):
         rejects("exceeds hard_max_file_lines", repo.sources)
+
+
+def docs_build_parity_checks():
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        docs = root / "docs/build"
+        docs.mkdir(parents=True)
+        (root / "lean-toolchain").write_text("leanprover/lean4:v4.37.1\n")
+        (docs / "lean-toolchain").write_text("leanprover/lean4:v4.37.1\n")
+        (docs / "lakefile.toml").write_text(
+            'name = "doc-gen4"\n\n[[require]]\nname = "doc-gen4"\nrev = "v4.37.1"\n')
+        manifest = json.dumps({"packages": [{"name": "mathlib", "rev": "mathlib-rev"}]})
+        (root / "lake-manifest.json").write_text(manifest)
+        (docs / "lake-manifest.json").write_text(manifest)
+        with patch.object(repo, "ROOT", root):
+            repo.check_docs_build_parity()
+            (docs / "lean-toolchain").write_text("leanprover/lean4:v4.37.0\n")
+            rejects("docs/build/lean-toolchain differs", repo.check_docs_build_parity)
+
+
+def blueprint_checks():
+    formal = blueprint.yaml.safe_load((repo.ROOT / "formalization.yaml").read_text())
+    semantic = blueprint.yaml.safe_load((repo.ROOT / "catalog/semantic_metadata.yaml").read_text())
+    ai = json.loads((repo.ROOT / "catalog/ai_index.json").read_text())
+    premises = json.loads((repo.ROOT / "catalog/premise_metadata.json").read_text())
+    ai["entries"][0].pop("verdict")
+    with patch.object(blueprint.yaml, "safe_load", side_effect=[formal, semantic]), \
+            patch.object(blueprint.json, "loads",
+                         side_effect=[ai, premises]):
+        rejects("missing audit verdict for proved entry", blueprint.load_data)
 
 
 def lakefile_checks():
@@ -1106,6 +1137,8 @@ if __name__ == "__main__":
     architecture_checks()
     v033_gate_checks()
     source_checks()
+    docs_build_parity_checks()
+    blueprint_checks()
     lakefile_checks()
     barrel_checks()
     audit_checks()

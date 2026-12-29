@@ -48,7 +48,7 @@ def check_paths(data, repo, name):
         raise ValueError(f"local path in {name}")
 
 
-def scan(archive, repo, stage):
+def scan(archive, repo, stage, max_total_bytes=MAX_TOTAL_BYTES):
     seen = set()
     total_bytes = 0
     with tarfile.open(archive, "r:gz") as tar:
@@ -59,8 +59,8 @@ def scan(archive, repo, stage):
             if member.size < 0 or member.size > MAX_MEMBER_BYTES:
                 raise ValueError(f"member too large: {name!r} ({member.size} bytes)")
             total_bytes += member.size
-            if total_bytes > MAX_TOTAL_BYTES:
-                raise ValueError(f"archive exceeds {MAX_TOTAL_BYTES} bytes uncompressed limit")
+            if total_bytes > max_total_bytes:
+                raise ValueError(f"archive exceeds {max_total_bytes} bytes uncompressed limit")
             seen.add(name)
             with tar.extractfile(member) as stream:
                 data = stream.read(MAX_MEMBER_BYTES + 1)
@@ -114,7 +114,11 @@ def main():
     parser.add_argument("--repo-slug", default="FormalChem/chemlib")
     parser.add_argument("--verify-only", action="store_true")
     parser.add_argument("--allow-sha-mismatch", action="store_true")
+    parser.add_argument("--max-total-bytes", type=int, default=MAX_TOTAL_BYTES,
+                        help=f"maximum total uncompressed archive size (default: {MAX_TOTAL_BYTES})")
     args = parser.parse_args()
+    if args.max_total_bytes <= 0:
+        parser.error("--max-total-bytes must be positive")
     repo = args.repo
     tag = args.tag
     if tag is None:
@@ -153,7 +157,7 @@ def main():
         if digest(archive) != expected:
             raise ValueError("archive SHA-256 mismatch")
         stage = None if args.verify_only else Path(tmp) / "files"
-        names = scan(archive, repo, stage)
+        names = scan(archive, repo, stage, args.max_total_bytes)
         if not names or len(names) != manifest["file_count"]:
             raise ValueError("invalid artifact count")
         print(f"Verified {name} ({len(names)} files)")

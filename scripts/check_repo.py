@@ -2,6 +2,7 @@
 """Check Chemlib sources, registered theorems and semantic audit anchors."""
 import argparse
 import gzip
+import json
 import os
 from pathlib import Path
 import re
@@ -465,6 +466,37 @@ def check_version_parity():
         require(match and match.group(1) == version, f"version parity mismatch: {rel}")
 
 
+def check_docs_build_parity():
+    """Keep the isolated doc-gen4 project aligned with the root toolchain."""
+    root_toolchain = (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    docs_root = ROOT / "docs/build"
+    docs_toolchain = (docs_root / "lean-toolchain").read_text(encoding="utf-8").strip()
+    require(docs_toolchain == root_toolchain,
+            "docs/build/lean-toolchain differs from root lean-toolchain")
+    match = re.fullmatch(r"leanprover/lean4:(v[0-9][\w.+-]*)", root_toolchain)
+    require(match is not None, f"invalid root Lean toolchain: {root_toolchain!r}")
+    docs_lake = tomllib.loads((docs_root / "lakefile.toml").read_text(encoding="utf-8"))
+    docgen = [item for item in docs_lake.get("require", [])
+              if isinstance(item, dict) and item.get("name") == "doc-gen4"]
+    require(len(docgen) == 1 and docgen[0].get("rev") == match[1],
+            "docs/build/lakefile.toml doc-gen4 revision differs from Lean toolchain tag")
+
+    def package_revision(path, name):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        packages = data.get("packages")
+        matches = [item for item in packages or []
+                   if isinstance(item, dict) and item.get("name") == name]
+        require(len(matches) == 1 and isinstance(matches[0].get("rev"), str),
+                f"missing unique {name} package in {path.relative_to(ROOT)}")
+        return matches[0]["rev"]
+
+    root_rev = package_revision(ROOT / "lake-manifest.json", "mathlib")
+    docs_rev = package_revision(docs_root / "lake-manifest.json", "mathlib")
+    require(docs_rev == root_rev,
+            "docs/build/lake-manifest.json mathlib revision differs from root lake-manifest.json")
+    print("Docs/build parity: toolchain, doc-gen4, and mathlib match")
+
+
 def strict_changed_lean_check():
     changed = subprocess.check_output(["git", "diff", "--name-only", "HEAD^", "HEAD", "--", "*.lean"],
                                       cwd=ROOT, text=True).splitlines()
@@ -481,6 +513,8 @@ def main():
     parser.add_argument("--write-artifacts", action="store_true")
     parser.add_argument("--skip-axioms", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
+    parser.add_argument("--skip-build", action="store_true",
+                        help="skip Lean build and kernel verification")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--profile", choices=["standard_only", "megatheorems"], default="standard_only")
     modes.add_argument("--check-statement", action="store_true")
@@ -491,6 +525,7 @@ def main():
             "artifact generation requires full verification")
     os.chdir(ROOT)
     check_version_parity()
+    check_docs_build_parity()
     mode = "statement" if args.check_statement else args.profile
     require(args.verify_only or (mode == "standard_only" and args.registry == REGISTRY),
             "custom modes are only available through verify_axioms.sh")
@@ -513,7 +548,7 @@ def main():
         modules = sources()
         hygiene()
     env = None
-    if not args.skip_axioms or args.verify_only:
+    if not args.skip_build and (not args.skip_axioms or args.verify_only):
         subprocess.run(["lake", "build", *targets], check=True)
         strict_changed_lean_check()
         env = lean_env()

@@ -28,6 +28,15 @@ protected_paths = [
   "lakefile.toml",
   "lake-manifest.json",
   "lean-toolchain",
+  "docs/SEMANTIC_AUDIT.md",
+  "docs/audit_archive/**",
+  "formalization.yaml",
+  "catalog/semantic_metadata.yaml",
+  "catalog/carriers.yaml",
+  "catalog/ai_index.json",
+  "catalog/type_index.json.gz",
+  "catalog/api_baseline.json.gz",
+  "CITATION.cff",
 ]
 dual_blind_required_for = ["Chemlib"]
 
