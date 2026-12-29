@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.34.1] - 2026-12-29
+
+- Synced `docs/build/lake-manifest.json` transitive `doc-gen4@v4.37.1` pins (`MD4Lean`, `leansqlite`, `UnicodeBasic`, `BibtexQuery`) and ensured `scripts/check_repo.py` builds `ChemlibTest` before strict warning verification on changed test modules.
+
 ## [0.34.0] - 2026-12-29
 
 ### Lean and Mathlib `v4.37.1` Upgrade
