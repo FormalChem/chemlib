@@ -235,6 +235,53 @@ def source_checks():
         rejects("exceeds hard_max_file_lines", repo.sources)
 
 
+def canonical_id_checks():
+    """The catalog must reject absent, duplicate, and path-inconsistent IDs."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "Chemlib/Foundations").mkdir(parents=True)
+        entries = []
+        for index in range(126):
+            path = f"Chemlib/Foundations/Module{index}.lean"
+            (root / path).write_text("module\n")
+            module = f"Chemlib.Foundations.Module{index}"
+            entries.append({
+                "id": f"ENTRY-{index}",
+                "title": f"Fixture {index}",
+                "domain": "Foundations",
+                "kind": "core_library",
+                "path": path,
+                "canonical_id": f"Foundations.Module{index}",
+                "status": "proved",
+                "axioms": "standard_only",
+                "verified_declarations": [{
+                    "module": module,
+                    "declarations": [f"{module}.theorem"],
+                }],
+            })
+        data = {
+            "schema_version": 1,
+            "project": "chemlib",
+            "core_library": "Chemlib",
+            "toolchain": "leanprover/lean4:v4.37.1",
+            "domains": ["Foundations"],
+            "entries": entries,
+        }
+        (root / "lean-toolchain").write_text(data["toolchain"] + "\n")
+        catalog = root / "formalization.yaml"
+
+        def check(mutator):
+            fixture = copy.deepcopy(data)
+            mutator(fixture["entries"])
+            catalog.write_text(yaml.safe_dump(fixture, sort_keys=False))
+            with chdir(root):
+                rejects("canonical_id", repo.catalog)
+
+        check(lambda rows: rows[0].pop("canonical_id"))
+        check(lambda rows: rows[1].update(canonical_id=rows[0]["canonical_id"]))
+        check(lambda rows: rows[0].update(canonical_id="Foundations.Wrong"))
+
+
 def docs_build_parity_checks():
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
@@ -1186,6 +1233,7 @@ if __name__ == "__main__":
     architecture_checks()
     architecture_gate_checks()
     source_checks()
+    canonical_id_checks()
     docs_build_parity_checks()
     strict_changed_lean_checks()
     blueprint_checks()

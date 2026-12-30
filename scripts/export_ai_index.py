@@ -46,6 +46,7 @@ def build_index():
             "title": entry["title"],
             "domain": entry["domain"],
             "path": entry["path"],
+            "canonical_id": entry["canonical_id"],
             "import_module": ".".join(module.with_suffix("").parts),
             "derivation_depth": meta["derivation_depth"],
             "reference": meta["reference"],

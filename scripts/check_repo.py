@@ -23,6 +23,14 @@ LINT = Path("scripts/Chemlib/LintAll.lean")
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 
 
+def canonical_id_from_path(path):
+    """Return the stable catalog identifier derived from a Chemlib source path."""
+    value = str(path).removeprefix("Chemlib/")
+    if value.endswith(".lean"):
+        value = value[:-len(".lean")]
+    return value.replace("/", ".")
+
+
 def attribute_list(tokens, start):
     """Read attribute heads, skipping their arguments and nested delimiters."""
     heads = []
@@ -321,10 +329,19 @@ def catalog():
     require(data["schema_version"] == 1 and data["core_library"] == "Chemlib"
             and data["toolchain"] == Path("lean-toolchain").read_text().strip(), "invalid catalog")
     entries, groups, paths = {}, [], set()
+    catalog_ids = {e.get("id") for e in data["entries"] if isinstance(e, dict)}
+    canonical_ids = set()
     for e in data["entries"]:
         key, path = e["id"], Path(e["path"])
         require(key and key not in entries and path not in paths and e["title"].strip(),
                 f"duplicate or incomplete entry: {key}")
+        canonical = e.get("canonical_id")
+        expected_canonical = canonical_id_from_path(e["path"])
+        require(isinstance(canonical, str) and canonical and canonical == expected_canonical,
+                f"invalid canonical_id: {key}")
+        require(canonical not in canonical_ids and canonical not in catalog_ids,
+                f"duplicate or colliding canonical_id: {canonical}")
+        canonical_ids.add(canonical)
         require(e["kind"] == "core_library" and e["status"] == "proved"
                 and e["axioms"] == "standard_only", f"invalid entry: {key}")
         require(e["domain"] in data["domains"] and path.parts[:2] == ("Chemlib", e["domain"])

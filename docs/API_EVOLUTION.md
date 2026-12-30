@@ -144,23 +144,82 @@ internally synchronized:
   `L0`–`L3` derivation depth, or editing caveats without changing any Lean declaration
   signature is a PATCH-level change; additive modules, declarations, attributes, tactics,
   or import paths are MINOR before `v1.0.0`.
-- **Measured `v0.34.0` state.** **454** Lean files under `Chemlib/` (**432** non-barrel
+- **Measured `v0.35.0` state.** **454** Lean files under `Chemlib/` (**432** non-barrel
   modules plus **22** domain `All.lean` barrels) and the root `Chemlib.lean` (**455**
-  compiled modules); **419** proved catalog entries with **9,116** registered theorems;
+  compiled modules); **419** proved catalog entries (**419 / 419** carrying unique additive
+  `canonical_id` values alongside immutable `id` keys) with **9,116** registered theorems;
   **27** audited shared declarations of `Chemlib/Foundations/Premises.lean`; **121**
   premise structures; **432 / 432** non-barrel modules with exactly one `## Physical Scope`
   heading; **16,838** public API declarations and **143** global `@[simp]` sites in
-  `catalog/api_baseline.json.gz`; **11,012** kernel theorems plus **107** separate
-  `*_nonempty` witnesses (median proof length **4** lines, `<= 2`-line share **28.90%**);
-  **11** kernel-admitted core classes; **49/49** core `Foundations` / `Composition` /
-  `Structure` modules at `MeasureTheory` = 0 and `Analysis.Fourier` = 0; **13** retired
-  entries; **268** `verified_faithful` / **151** `verified_with_caveats` / **0** `stale`
-  catalog records, with **0 / 419** active entries relying on carried baseline records and
-  superseded records preserved in **8** chronological archive shards under
-  `docs/audit_archive/` (each below 2 MB); `.olean` cache headroom of **1024 MiB** total
-  and **128 MiB** per member in `scripts/get_cache.py`. This is a pre-`v1.0.0` candidate
-  foundation; human domain-chemist review precedes the `v1.0.0` freeze, and full Mathlib
-  parity is not yet claimed.
+  `catalog/api_baseline.json.gz` (zero `.lean` edits and zero `api_compat` diff relative to
+  the `v0.34.0` baseline: `removed=0, changed=0, added=0`); **11,012** kernel theorems plus
+  **107** separate `*_nonempty` witnesses (median proof length **4** lines, `<= 2`-line
+  share **28.90%**); **11** kernel-admitted core classes; **49/49** core `Foundations` /
+  `Composition` / `Structure` modules at `MeasureTheory` = 0 and `Analysis.Fourier` = 0;
+  **13** retired entries; **268** `verified_faithful` / **151** `verified_with_caveats` /
+  **0** `stale` catalog records, with **0 / 419** active entries relying on carried
+  baseline records and superseded records preserved in **8** chronological archive shards
+  under `docs/audit_archive/` (each below 2 MB); `.olean` cache headroom of **1024 MiB**
+  total and **128 MiB** per member in `scripts/get_cache.py`. This is a pre-`v1.0.0`
+  candidate foundation; human domain-chemist review precedes the `v1.0.0` freeze, and full
+  Mathlib parity is not yet claimed.
+
+### 3.1 Canonical IDs (`v0.35.0`)
+
+Starting in `v0.35.0`, every active entry in [`formalization.yaml`](../formalization.yaml)
+and [`catalog/ai_index.json`](../catalog/ai_index.json) carries an additive
+`canonical_id` of the form `<Domain>.<Module>`, derived deterministically from `path` by
+stripping the leading `Chemlib/` prefix and trailing `.lean` suffix and replacing `/` with
+`.`. All **419** entries have unique `canonical_id` values with zero collisions among
+themselves or with existing `id` keys; immutable historical `id` values are retained
+unchanged so existing links, audit records, and downstream references remain backward
+compatible. The directory-backed entry `Electrochemistry-TafelIdentifiability`
+(`Chemlib/Electrochemistry/TafelIdentifiability`) maps to
+`canonical_id: Electrochemistry.TafelIdentifiability` while keeping
+`import_module: Chemlib.Electrochemistry.TafelIdentifiability.Main` in
+`catalog/ai_index.json`. `scripts/check_repo.py` enforces presence, path consistency,
+uniqueness, and non-collision with `id`; `scripts/self_test_ci.py` exercises fail-closed
+negative fixtures; and `scripts/new_module.py` emits `canonical_id` for newly scaffolded
+entries.
+
+### 3.2 Pre-`v1.0.0` structural retention decisions
+
+Two groups of modules are intentionally retained unsplit prior to `v1.0.0`:
+
+- **Nine near-800-line modules (`780–798` physical lines).** All nine modules
+  (`QuantumChemistry/ClebschGordan.lean`, `QuantumChemistry/AdditionTheorem.lean`,
+  `MaterialsAndSolidState/SommerfeldGas.lean`,
+  `SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean`,
+  `StatisticalMechanics/MeanFieldMagnetization.lean`, `Dynamics/LotkaVolterra.lean`,
+  `Meta/Positivity.lean`, `Meta/FunPropContinuity.lean`, and `Kinetics/Autocatalysis.lean`)
+  pass the hard `<= 800`-line gate. Splitting them purely for line-count margin would force
+  private helper declarations to become `public` across module boundaries under Lean 4's
+  `module` system—expanding the pre-`v1.0.0` public API without scientific gain—and would
+  mutate owning `module` attributions in `catalog/type_index.json.gz`.
+- **Six whitelisted `Dimensional*.lean` overlays (`OVERLAYS`).** All six genuine
+  dimensional-analysis modules whitelisted under gate G7 in
+  `scripts/architecture_metrics.py` (`Foundations.DimensionalChemistry`,
+  `Bridges.DimensionalLaws`, `ChemicalEngineering.DimensionalTransport`,
+  `Electrochemistry.DimensionalElectrochemistry`, `Kinetics.DimensionalKinetics`, and
+  `SpectroscopyAndPhotochemistry.DimensionalSpectroscopy`) remain standalone rather than
+  being split or relocated before `v1.0.0`, avoiding public API expansion under Lean 4's
+  `module` system and preserving `catalog/type_index.json.gz` module ownership.
+
+### 3.3 Lean Reservoir readiness
+
+`FormalChem/chemlib` satisfies all **4 / 4** official
+[Lean Reservoir inclusion criteria](https://reservoir.lean-lang.org/inclusion-criteria):
+
+1. public, non-fork GitHub repository (`FormalChem/chemlib`);
+2. root [`lake-manifest.json`](../lake-manifest.json);
+3. OSI-approved license ([`Apache-2.0`](../LICENSE));
+4. at least 2 GitHub stars (`>= 2`).
+
+Because Lean Reservoir discovers and indexes qualifying repositories automatically,
+`chemlib` is eligible for automatic indexing without requiring a manual pull request to
+`reservoir-index`. Independently of Reservoir indexing eligibility, `v0.35.0` remains a
+pre-`v1.0.0` release pending external human domain-chemist review of the catalog before
+the `v1.0.0` freeze.
 
 ## 4. Promotion rules
 

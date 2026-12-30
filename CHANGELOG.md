@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.35.0] - 2026-12-30
+
+### Additive Canonical Catalog IDs and Tooling
+
+- Added an additive `canonical_id` (`<Domain>.<Module>`) field to all **419** active entries
+  in `formalization.yaml` (**419** unique identifiers, **0** collisions with one another or
+  with existing `id` values). Existing `id` keys are retained unchanged for full backward
+  compatibility; the directory-backed entry `Electrochemistry-TafelIdentifiability`
+  (`Chemlib/Electrochemistry/TafelIdentifiability`) maps to
+  `canonical_id: Electrochemistry.TafelIdentifiability` while keeping
+  `import_module: Chemlib.Electrochemistry.TafelIdentifiability.Main` in
+  `catalog/ai_index.json`.
+- Enforced deterministic `canonical_id` validation (`canonical_id_from_path`, uniqueness, and
+  non-collision with `id`) in `scripts/check_repo.py`, added fail-closed fault-injection tests
+  for missing, duplicate, and path-mismatched `canonical_id` values in
+  `scripts/self_test_ci.py`, updated `scripts/new_module.py` scaffolding to emit
+  `canonical_id`, and emitted `canonical_id` for all 419 entries in `catalog/ai_index.json`
+  via `scripts/export_ai_index.py`.
+
+### Compatibility, Audit Integrity, and Reservoir Readiness
+
+- Zero `.lean` source edits (`git diff --name-only main..HEAD -- '*.lean'` empty), zero
+  public API drift (`scripts/api_compat.py`: `removed=0, changed=0, added=0` against the
+  `v0.34.0` baseline of **16,838** public declarations and **143** global `@[simp]` sites),
+  and zero stale audit entries (**419 / 419** catalog entries plus `Foundations.Premises`
+  audited, **0** stale).
+- Verified **4/4** official Lean Reservoir inclusion criteria (public non-fork GitHub
+  repository, root `lake-manifest.json`, `Apache-2.0` license, ≥ 2 stars; eligible for
+  automatic indexing) and documented pre-`v1.0.0` structural retention decisions and Reservoir
+  readiness in `docs/API_EVOLUTION.md` (and Chinese mirror).
+
 ## [0.34.1] - 2026-12-29
 
 - Synced `docs/build/lake-manifest.json` transitive `doc-gen4@v4.37.1` pins (`MD4Lean`, `leansqlite`, `UnicodeBasic`, `BibtexQuery`) and ensured `scripts/check_repo.py` builds `ChemlibTest` before strict warning verification on changed test modules.

@@ -107,20 +107,69 @@
 - **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、更新
   `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或导入路径在
   `v1.0.0` 之前属于 MINOR 级变更。
-- **`v0.34.0` 实测状态。** `Chemlib/` 下 **454** 个 Lean 文件（**432** 个非聚合模块加 **22** 个
+- **`v0.35.0` 实测状态。** `Chemlib/` 下 **454** 个 Lean 文件（**432** 个非聚合模块加 **22** 个
   领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **455** 个已编译模块）；**419** 条
-  proved 目录条目与 **9,116** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审
-  共享声明；**121** 个前提结构体；**432 / 432** 个非聚合模块恰有一个 `## Physical Scope`
-  标题；`catalog/api_baseline.json.gz` 中 **16,838** 条公共 API 声明与 **143** 处全局
-  `@[simp]` 位置；**11,012** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度
-  **4** 行，`<= 2` 行占比 **28.90%**）；**11** 个内核准入核心类型类；**49/49** 个
-  `Foundations` / `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且
-  `Analysis.Fourier` = 0；**13** 条退役条目；**268** 条 `verified_faithful` / **151** 条
-  `verified_with_caveats` / **0** 条 `stale` 目录记录，且 **0 / 419** 条有效条目依赖结转基线
-  记录，被取代的记录保存在 `docs/audit_archive/` 下 **8** 个按时间顺序排列的归档分片中（每个
-  小于 2 MB）；`scripts/get_cache.py` 的 `.olean` 缓存上限为总计 **1024 MiB**、单成员
-  **128 MiB**。这是 pre-`v1.0.0` 候选基础层；`v1.0.0` 冻结前仍需领域化学家的人工审查，尚未
-  宣称全面对标 Mathlib。
+  proved 目录条目（**419 / 419** 均携带唯一增量 `canonical_id` 并保留既有不可变 `id`）与
+  **9,116** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审共享声明；**121** 个
+  前提结构体；**432 / 432** 个非聚合模块恰有一个 `## Physical Scope` 标题；
+  `catalog/api_baseline.json.gz` 中 **16,838** 条公共 API 声明与 **143** 处全局 `@[simp]`
+  位置（相对 `v0.34.0` 基线零 `.lean` 修改、零 `api_compat` 差异：`removed=0, changed=0, added=0`）；
+  **11,012** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，`<= 2` 行占比
+  **28.90%**）；**11** 个内核准入核心类型类；**49/49** 个 `Foundations` / `Composition` /
+  `Structure` 核心模块 `MeasureTheory` = 0 且 `Analysis.Fourier` = 0；**13** 条退役条目；
+  **268** 条 `verified_faithful` / **151** 条 `verified_with_caveats` / **0** 条 `stale`
+  目录记录，且 **0 / 419** 条有效条目依赖结转基线记录，被取代的记录保存在 `docs/audit_archive/`
+  下 **8** 个按时间顺序排列的归档分片中（每个小于 2 MB）；`scripts/get_cache.py` 的 `.olean`
+  缓存上限为总计 **1024 MiB**、单成员 **128 MiB**。这是 pre-`v1.0.0` 候选基础层；`v1.0.0`
+  冻结前仍需领域化学家的人工审查，尚未宣称全面对标 Mathlib。
+
+### 3.1 规范标识符（`v0.35.0`）
+
+自 `v0.35.0` 起，[`formalization.yaml`](../../formalization.yaml) 与
+[`catalog/ai_index.json`](../../catalog/ai_index.json) 中的全部 **419** 条有效目录条目均携带
+增量字段 `canonical_id`（形如 `<Domain>.<Module>`），由 `path` 去掉前缀 `Chemlib/` 与后缀
+`.lean` 并将 `/` 替换为 `.` 确定性生成。**419** 个 `canonical_id` 互不重复且与既有 `id`
+零冲突；历史 `id` 键保持不变，确保既有链接、审计记录与下游引用完全向后兼容。目录型条目
+`Electrochemistry-TafelIdentifiability`（`Chemlib/Electrochemistry/TafelIdentifiability`）
+映射为 `canonical_id: Electrochemistry.TafelIdentifiability`，同时在 `catalog/ai_index.json`
+中保留 `import_module: Chemlib.Electrochemistry.TafelIdentifiability.Main`。`scripts/check_repo.py`
+强制校验存在性、路径一致性、唯一性与对 `id` 的无冲突性，`scripts/self_test_ci.py` 包含失效关闭
+负向测试，`scripts/new_module.py` 在新建条目脚手架时自动生成 `canonical_id`。
+
+### 3.2 `v1.0.0` 前的结构保留决策
+
+两类模块在 `v1.0.0` 之前有意保持原状、不作拆分：
+
+- **9 个接近 800 行的模块（`780–798` 物理行）。** 全部 9 个模块
+  （`QuantumChemistry/ClebschGordan.lean`、`QuantumChemistry/AdditionTheorem.lean`、
+  `MaterialsAndSolidState/SommerfeldGas.lean`、
+  `SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean`、
+  `StatisticalMechanics/MeanFieldMagnetization.lean`、`Dynamics/LotkaVolterra.lean`、
+  `Meta/Positivity.lean`、`Meta/FunPropContinuity.lean` 与 `Kinetics/Autocatalysis.lean`）
+  均已通过 `<= 800` 行硬门槛。仅为留出行数余量而拆分会在 Lean 4 的 `module` 体系下迫使私有
+  辅助声明跨越模块边界变为 `public`（无谓扩大 `v1.0.0` 前的公共 API），同时改变
+  `catalog/type_index.json.gz` 中的所属模块归属。
+- **6 个白名单 `Dimensional*.lean` 叠加模块（`OVERLAYS`）。** `scripts/architecture_metrics.py`
+  门禁 G7 白名单中的全部 6 个真实量纲分析模块（`Foundations.DimensionalChemistry`、
+  `Bridges.DimensionalLaws`、`ChemicalEngineering.DimensionalTransport`、
+  `Electrochemistry.DimensionalElectrochemistry`、`Kinetics.DimensionalKinetics` 与
+  `SpectroscopyAndPhotochemistry.DimensionalSpectroscopy`）在 `v1.0.0` 之前继续保持独立，
+  不作拆分或迁移，以避免在 Lean 4 `module` 体系下扩大公共 API 并维持
+  `catalog/type_index.json.gz` 的模块归属稳定。
+
+### 3.3 Lean Reservoir 就绪状态
+
+`FormalChem/chemlib` 已全部满足 **4 / 4** 项官方
+[Lean Reservoir 收录标准](https://reservoir.lean-lang.org/inclusion-criteria)：
+
+1. 公开、非 fork 的 GitHub 仓库（`FormalChem/chemlib`）；
+2. 仓库根目录存在 [`lake-manifest.json`](../../lake-manifest.json)；
+3. 采用 OSI 认可的开源许可证（[`Apache-2.0`](../../LICENSE)）；
+4. 至少 2 颗 GitHub Star（`>= 2`）。
+
+由于 Lean Reservoir 对符合条件的仓库自动发现并建立索引，`chemlib` 已具备自动收录资格，
+无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.35.0` 仍属
+`v1.0.0` 前的候选版本，在冻结 `v1.0.0` 前尚待外部领域化学家专家评审。
 
 ## 4. 晋升规则
 
