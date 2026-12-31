@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-
 public import Chemlib.Foundations.Premises
 public import Chemlib.Meta.Attributes
 public import Mathlib.Tactic.Ring
@@ -16,12 +15,10 @@ public import Mathlib.Algebra.Order.Group.Defs
 public import Mathlib.Algebra.Order.Module.Defs
 public import Mathlib.Order.Hom.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Base dimensions and units
-
 ## Physical Scope
-
 - **Premise structure**: `Quantity d` pairs a real magnitude with a dimension index consisting
   of seven rational SI base exponents. A thermal state pairs a positive kelvin temperature
   with the SI molar gas constant.
@@ -36,31 +33,25 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
   real scalar multiplication and order. Casts preserve magnitude. The Avogadro factor
   relates molecular and molar thermal energy at every positive temperature.
 -/
-
 @[expose] public section
-
 assert_not_exists MeasureTheory.Measure MeasureTheory.integral intervalIntegral
 assert_not_exists Fourier.fourierIntegral VectorFourier.fourierIntegral
 assert_not_exists Real.fourierIntegral_convergent_iff Real.Lp.fourierTransform
 assert_not_imported Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 assert_not_imported Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
-
 namespace Chemlib.Foundations.Units
-
 noncomputable section
-
 /-- Primitive dimensions indexing the exponent vector. -/
 inductive BaseDimension
   | length | mass | time | current | temperature | amount | luminousIntensity
-  deriving DecidableEq
-
+  deriving DecidableEq, Fintype
 /-- Rational exponent of each base dimension. -/
 abbrev Dimension := BaseDimension → ℚ
-
+theorem card_baseDimension : Fintype.card BaseDimension = 7 := by
+  rfl
 /-- Unit exponent vector for one base dimension. -/
 def base (b : BaseDimension) : Dimension := fun i => if i = b then 1 else 0
-
 /-- Dimension of cubed length. -/
 @[chemlib_dim] def Volume : Dimension := 3 • base .length
 /-- A pure number. -/
@@ -85,7 +76,6 @@ def base (b : BaseDimension) : Dimension := fun i => if i = b then 1 else 0
 /-- Energy per amount of substance. -/
 @[chemlib_dim] def MolarEnergy : Dimension :=
   base .mass + 2 • base .length - 2 • base .time - base .amount
-
 /-- Electric current times duration. -/
 @[chemlib_dim] def Charge : Dimension := base .current + base .time
 /-- Mass times squared length divided by squared time. -/
@@ -100,7 +90,6 @@ def base (b : BaseDimension) : Dimension := fun i => if i = b then 1 else 0
 @[chemlib_dim] def MolarCharge : Dimension := Charge - base .amount
 /-- Inverse dimension of amount of substance. -/
 @[chemlib_dim] def ReciprocalAmount : Dimension := -base .amount
-
 /-- Mass times acceleration. -/
 @[chemlib_dim] def Force : Dimension := base .mass + base .length - 2 • base .time
 /-- Squared length. -/
@@ -113,29 +102,22 @@ def base (b : BaseDimension) : Dimension := fun i => if i = b then 1 else 0
 @[chemlib_dim] def MolarMass : Dimension := base .mass - base .amount
 /-- Mass per volume. -/
 @[chemlib_dim] def Density : Dimension := base .mass - Volume
-
 /-- Real magnitude indexed by its physical dimension. -/
 @[ext] structure Quantity (d : Dimension) where
   /-- Numerical magnitude of the quantity. -/
   value : ℝ
-
 namespace Quantity
-
 variable {d e : Dimension}
-
 /-- Transport a quantity along equality of dimensions without changing its magnitude. -/
 def cast (h : d = e) (q : Quantity d) : Quantity e :=
   have _ := h
   ⟨q.value⟩
-
 /-- Dimension transport leaves the numerical magnitude unchanged. -/
 @[simp, chemlib_simp] theorem cast_value (h : d = e) (q : Quantity d) :
     (cast h q).value = q.value := rfl
-
 /-- At fixed dimension the magnitude determines the quantity. -/
 theorem value_injective : Function.Injective (Quantity.value (d := d)) :=
   fun _ _ h => Quantity.ext h
-
 /-- The zero quantity has zero magnitude. -/
 instance : Zero (Quantity d) := ⟨⟨0⟩⟩
 /-- Negation keeps the dimension fixed. -/
@@ -156,39 +138,32 @@ instance : HMul (Quantity d) (Quantity e) (Quantity (d + e)) :=
 /-- Division subtracts dimension exponents. -/
 instance : HDiv (Quantity d) (Quantity e) (Quantity (d - e)) :=
   ⟨fun x y => ⟨x.value / y.value⟩⟩
-
 /-- Quantities of one dimension form an additive commutative group. -/
 instance : AddCommGroup (Quantity d) :=
   Function.Injective.addCommGroup Quantity.value Quantity.value_injective rfl
     (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
-
 /-- Real scalar multiplication gives a module at each dimension. -/
 instance : Module ℝ (Quantity d) :=
   Function.Injective.module ℝ
     { toFun := Quantity.value, map_zero' := rfl, map_add' := fun _ _ => rfl }
     Quantity.value_injective (fun _ _ => rfl)
-
 /-- The order on magnitudes orders quantities of the same dimension. -/
 instance : LinearOrder (Quantity d) := LinearOrder.lift' Quantity.value Quantity.value_injective
-
 /-- Adding a common quantity preserves order. -/
 instance : IsOrderedAddMonoid (Quantity d) where
   add_le_add_left := fun a b h c => by
     have h' : a.value ≤ b.value := h
     exact add_le_add_left h' c.value
-
 /-- Nonnegative scaling preserves weak inequalities. -/
 instance : PosSMulMono ℝ (Quantity d) where
   smul_le_smul_of_nonneg_left := fun a ha b₁ b₂ h => by
     have h' : b₁.value ≤ b₂.value := h
     exact mul_le_mul_of_nonneg_left h' ha
-
 /-- Positive scaling preserves strict inequalities. -/
 instance : PosSMulStrictMono ℝ (Quantity d) where
   smul_lt_smul_of_pos_left := fun a ha b₁ b₂ h => by
     have h' : b₁.value < b₂.value := h
     exact mul_lt_mul_of_pos_left h' ha
-
 /-- Magnitude as an additive equivalence at fixed dimension. -/
 def valueAddEquiv (d : Dimension) : Quantity d ≃+ ℝ where
   toFun := Quantity.value
@@ -196,24 +171,24 @@ def valueAddEquiv (d : Dimension) : Quantity d ≃+ ℝ where
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
-
 /-- Magnitude as a real linear equivalence at fixed dimension. -/
 def valueLinearEquiv (d : Dimension) : Quantity d ≃ₗ[ℝ] ℝ where
   toAddEquiv := valueAddEquiv d
   map_smul' _ _ := rfl
-
 /-- Magnitude as an order isomorphism at fixed dimension. -/
 def valueOrderIso (d : Dimension) : Quantity d ≃o ℝ where
   toEquiv := (valueAddEquiv d).toEquiv
   map_rel_iff' := Iff.rfl
-
 /-- The additive equivalence returns the numerical value. -/
 @[simp] theorem valueAddEquiv_apply (x : Quantity d) : valueAddEquiv d x = x.value := rfl
 /-- The linear equivalence returns the numerical value. -/
 @[simp] theorem valueLinearEquiv_apply (x : Quantity d) : valueLinearEquiv d x = x.value := rfl
 /-- The order isomorphism returns the numerical value. -/
 @[simp] theorem valueOrderIso_apply (x : Quantity d) : valueOrderIso d x = x.value := rfl
-
+noncomputable instance : NormedAddCommGroup (Quantity d) :=
+  NormedAddCommGroup.induced (Quantity d) ℝ (valueLinearEquiv d) value_injective
+noncomputable instance : NormedSpace ℝ (Quantity d) :=
+  NormedSpace.induced ℝ (Quantity d) ℝ (valueLinearEquiv d)
 /-- Weak comparison reduces to comparison of values. -/
 @[chemlib_simp] theorem le_iff (x y : Quantity d) : x ≤ y ↔ x.value ≤ y.value := Iff.rfl
 /-- Strict comparison reduces to comparison of values. -/
@@ -222,7 +197,6 @@ def valueOrderIso (d : Dimension) : Quantity d ≃o ℝ where
 @[chemlib_simp] theorem pos_iff (x : Quantity d) : 0 < x ↔ 0 < x.value := Iff.rfl
 /-- A quantity is nonnegative exactly when its value is nonnegative. -/
 @[chemlib_simp] theorem nonneg_iff (x : Quantity d) : 0 ≤ x ↔ 0 ≤ x.value := Iff.rfl
-
 /-- The value of zero is zero. -/
 @[simp, chemlib_simp] theorem zero_value : (0 : Quantity d).value = 0 := rfl
 /-- Negation negates the value. -/
@@ -248,11 +222,9 @@ def valueOrderIso (d : Dimension) : Quantity d ≃o ℝ where
 /-- The value of a quotient is the quotient of the values. -/
 @[simp, chemlib_simp] theorem div_value (x : Quantity d) (y : Quantity e) :
     (x / y).value = x.value / y.value := rfl
-
 /-- Subtracting the quantity just added restores the original quantity. -/
 theorem add_sub_cancel (x y : Quantity d) : x + y - y = x :=
   add_sub_cancel_right x y
-
 /-- Transport along reflexivity fixes the quantity. -/
 @[simp] theorem cast_rfl (x : Quantity d) : cast rfl x = x := rfl
 /-- Successive dimension transports compose. -/
@@ -271,7 +243,6 @@ theorem add_sub_cancel (x y : Quantity d) : x + y - y = x :=
 /-- Dimension transport commutes with real scaling. -/
 @[simp] theorem cast_smul (h : d = e) (r : ℝ) (x : Quantity d) :
     cast h (r • x) = r • cast h x := rfl
-
 /-- Dimensionless unity. -/
 def one : Quantity Dimensionless := ⟨1⟩
 /-- Reciprocal with negated dimension exponents. -/
@@ -286,7 +257,6 @@ def abs (x : Quantity d) : Quantity d := ⟨|x.value|⟩
 def exp (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.exp x.value⟩
 /-- Natural logarithm of a dimensionless quantity. -/
 def log (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.log x.value⟩
-
 /-- Dimensionless unity has value one. -/
 @[simp, chemlib_simp] theorem one_value : one.value = 1 := rfl
 /-- Inverting a quantity inverts its value. -/
@@ -305,23 +275,251 @@ def log (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.log x.v
 /-- The dimensionless logarithm applies the real logarithm. -/
 @[simp, chemlib_simp] theorem log_value (x : Quantity Dimensionless) :
     x.log.value = Real.log x.value := rfl
-
 /-- A dimensionless exponential is positive. -/
 theorem exp_pos (x : Quantity Dimensionless) : 0 < Quantity.exp x := Real.exp_pos x.value
-
 /-- The absolute value of a quantity is nonnegative. -/
 theorem abs_nonneg (x : Quantity d) : 0 ≤ Quantity.abs x := _root_.abs_nonneg x.value
-
 /-- Positive values give a positive product. -/
 theorem mul_pos_value {x : Quantity d} {y : Quantity e} (hx : 0 < x.value) (hy : 0 < y.value) :
     0 < (x * y).value := mul_pos hx hy
-
 /-- Positive values give a positive quotient. -/
 theorem div_pos_value {x : Quantity d} {y : Quantity e} (hx : 0 < x.value) (hy : 0 < y.value) :
     0 < (x / y).value := div_pos hx hy
-
 /-- The reciprocal of a positive value is positive. -/
 theorem inv_pos_value {x : Quantity d} (hx : 0 < x.value) : 0 < x.inv.value := inv_pos.mpr hx
+theorem inv_inv (x : Quantity d) : x.inv.inv = x.cast (by ext b; simp) := by
+  apply Quantity.ext
+  simp only [inv_value, cast_value]
+  exact _root_.inv_inv x.value
+theorem mul_inv_cancel (x : Quantity d) (hx : x.value ≠ 0) :
+    x * x.inv = (one : Quantity Dimensionless).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp [inv_value, hx]
+theorem inv_mul_cancel (x : Quantity d) (hx : x.value ≠ 0) :
+    x.inv * x = (one : Quantity Dimensionless).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp [inv_value, hx]
+theorem inv_pos_iff (x : Quantity d) : 0 < x.inv.value ↔ 0 < x.value := by
+  simp [inv_value, inv_pos]
+theorem inv_mul (x : Quantity d) (y : Quantity e) :
+    (x * y).inv = (x.inv * y.inv).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [inv_value, mul_value, cast_value]
+  exact _root_.mul_inv x.value y.value
+theorem div_eq_mul_inv (x : Quantity d) (y : Quantity e) :
+    x / y = (x * y.inv).cast (by
+      show d + (-e) = d - e
+      exact (sub_eq_add_neg d e).symm) := by
+  apply Quantity.ext
+  simp only [div_value, mul_value, inv_value]
+  exact _root_.div_eq_mul_inv _ _
+theorem pow_zero (x : Quantity d) :
+    x.pow 0 = (one : Quantity Dimensionless).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp [pow_value]
+
+theorem pow_one (x : Quantity d) : x.pow 1 = x.cast (by simp) := by
+  apply Quantity.ext
+  simp [pow_value]
+
+theorem pow_succ (x : Quantity d) (n : ℕ) :
+    x.pow (n + 1) = (x.pow n * x).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [pow_value, mul_value, cast_value]
+  rw [_root_.pow_succ]
+
+theorem pow_add (x : Quantity d) (m n : ℕ) :
+    x.pow (m + n) = (x.pow m * x.pow n).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [pow_value, mul_value, cast_value]
+  exact _root_.pow_add x.value m n
+
+theorem pow_mul (x : Quantity d) (m n : ℕ) :
+    x.pow (m * n) = ((x.pow m).pow n).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [pow_value, cast_value]
+  rw [_root_.pow_mul]
+
+theorem mul_pow (x : Quantity d) (y : Quantity e) (n : ℕ) :
+    (x * y).pow n = (x.pow n * y.pow n).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [pow_value, mul_value, cast_value]
+  all_goals exact _root_.mul_pow x.value y.value n
+
+theorem pow_pos (x : Quantity d) (n : ℕ) (hx : 0 < x.value) : 0 < (x.pow n).value := by
+  simp only [pow_value]
+  exact _root_.pow_pos hx n
+
+theorem zpow_zero (x : Quantity d) :
+    x.zpow 0 = (one : Quantity Dimensionless).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp [zpow_value]
+
+theorem zpow_one (x : Quantity d) : x.zpow 1 = x.cast (by simp) := by
+  apply Quantity.ext
+  simp [zpow_value]
+
+theorem zpow_neg (x : Quantity d) (z : ℤ) :
+    x.zpow (-z) = (x.zpow z).inv.cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [zpow_value, inv_value, cast_value]
+  all_goals exact _root_.zpow_neg x.value z
+
+theorem zpow_add (x : Quantity d) (m n : ℤ) (hx : x.value ≠ 0) :
+    x.zpow (m + n) = (x.zpow m * x.zpow n).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [zpow_value, mul_value]
+  exact zpow_add₀ hx m n
+
+theorem zpow_mul (x : Quantity d) (m n : ℤ) :
+    x.zpow (m * n) = ((x.zpow m).zpow n).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [zpow_value, cast_value]
+  rw [_root_.zpow_mul]
+
+theorem zpow_pos (x : Quantity d) (z : ℤ) (hx : 0 < x.value) : 0 < (x.zpow z).value := by
+  simp only [zpow_value]
+  exact _root_.zpow_pos hx z
+
+/-- Raise a quantity to a rational power and scale its dimension accordingly. -/
+def qpow (x : Quantity d) (q : ℚ) : Quantity (q • d) := ⟨x.value ^ (q : ℝ)⟩
+
+@[simp, chemlib_simp] theorem qpow_value (x : Quantity d) (q : ℚ) :
+    (x.qpow q).value = x.value ^ (q : ℝ) := rfl
+
+theorem qpow_zero (x : Quantity d) :
+    x.qpow 0 = (one : Quantity Dimensionless).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp [qpow_value, cast_value]
+
+theorem qpow_one (x : Quantity d) : x.qpow 1 = x.cast (by simp) := by
+  apply Quantity.ext
+  simp [qpow_value, cast_value]
+
+theorem qpow_add (x : Quantity d) (p q : ℚ) (hx : 0 < x.value) :
+    x.qpow (p + q) = (x.qpow p * x.qpow q).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [qpow_value, mul_value, cast_value, Rat.cast_add]
+  exact Real.rpow_add hx _ _
+
+theorem qpow_mul (x : Quantity d) (p q : ℚ) (hx : 0 ≤ x.value) :
+    x.qpow (p * q) = ((x.qpow p).qpow q).cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [qpow_value, cast_value, Rat.cast_mul]
+  exact Real.rpow_mul hx _ _
+
+theorem qpow_neg (x : Quantity d) (q : ℚ) (hx : 0 ≤ x.value) :
+    x.qpow (-q) = (x.qpow q).inv.cast (by ext b <;> simp <;> ring) := by
+  apply Quantity.ext
+  simp only [qpow_value, inv_value, cast_value, Rat.cast_neg]
+  all_goals exact Real.rpow_neg hx _
+
+theorem qpow_pos (x : Quantity d) (q : ℚ) (hx : 0 < x.value) : 0 < (x.qpow q).value := by
+  exact Real.rpow_pos_of_pos hx _
+
+theorem qpow_dimensionless_cast (q : ℚ) : q • Dimensionless = Dimensionless := by
+  simp [Dimensionless]
+
+/-- Raise a dimensionless quantity to a real power. -/
+def rpow (x : Quantity Dimensionless) (r : ℝ) : Quantity Dimensionless := ⟨x.value ^ r⟩
+
+@[simp, chemlib_simp] theorem rpow_value (x : Quantity Dimensionless) (r : ℝ) :
+    (x.rpow r).value = x.value ^ r := rfl
+
+theorem rpow_zero (x : Quantity Dimensionless) : x.rpow 0 = one := by
+  apply Quantity.ext
+  simp [rpow_value]
+
+theorem rpow_one (x : Quantity Dimensionless) : x.rpow 1 = x := by
+  apply Quantity.ext
+  simp [rpow_value]
+
+theorem rpow_add (x : Quantity Dimensionless) (p q : ℝ) (hx : 0 < x.value) :
+    x.rpow (p + q) = (x.rpow p * x.rpow q).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp [rpow_value, Real.rpow_add hx]
+
+theorem rpow_mul (x : Quantity Dimensionless) (p q : ℝ) (hx : 0 ≤ x.value) :
+    x.rpow (p * q) = (x.rpow p).rpow q := by
+  apply Quantity.ext
+  simp [rpow_value, Real.rpow_mul hx]
+
+theorem rpow_pos (x : Quantity Dimensionless) (r : ℝ) (hx : 0 < x.value) :
+    0 < (x.rpow r).value := Real.rpow_pos_of_pos hx _
+
+theorem exp_zero :
+    exp (0 : Quantity Dimensionless) = one := by
+  apply Quantity.ext
+  simp [exp, one]
+theorem exp_add (x y : Quantity Dimensionless) :
+    exp (x + y) = (exp x * exp y).cast (by ext b; simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp only [exp_value, add_value, mul_value, cast_value]
+  exact Real.exp_add _ _
+theorem exp_neg (x : Quantity Dimensionless) :
+    exp (-x) = (exp x).inv.cast (by ext b; simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp only [exp_value, neg_value, inv_value, cast_value]
+  exact Real.exp_neg _
+theorem exp_strictMono :
+    StrictMono (fun x : Quantity Dimensionless => exp x) := by
+  intro x y hxy
+  exact Real.exp_strictMono hxy
+theorem exp_injective :
+    Function.Injective (fun x : Quantity Dimensionless => exp x) := by
+  intro x y h
+  apply Quantity.value_injective
+  exact Real.exp_injective (congrArg Quantity.value h)
+theorem log_one :
+    log (one : Quantity Dimensionless) = 0 := by
+  apply Quantity.ext
+  simp [log, one]
+theorem log_exp (x : Quantity Dimensionless) :
+    log (exp x) = x := by
+  apply Quantity.ext
+  simp [log_value, exp_value, Real.log_exp]
+
+theorem exp_log (x : Quantity Dimensionless)
+    (hx : 0 < x.value) : exp (log x) = x := by
+  apply Quantity.ext
+  simp [log_value, exp_value, Real.exp_log hx]
+
+theorem log_mul (p q : Quantity Dimensionless)
+    (hp : 0 < p.value) (hq : 0 < q.value) :
+    log (Quantity.cast (by ext b; simp [Dimensionless]) (p * q)) =
+      (log p + log q).cast (by ext b; simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp only [log_value, mul_value, add_value, cast_value]
+  exact Real.log_mul hp.ne' hq.ne'
+
+theorem log_div (p q : Quantity Dimensionless)
+    (hp : 0 < p.value) (hq : 0 < q.value) :
+    log (Quantity.cast (by ext b; simp [Dimensionless]) (p / q)) =
+      (log p - log q).cast (by ext b; simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp only [log_value, div_value, sub_value, cast_value]
+  exact Real.log_div hp.ne' hq.ne'
+
+theorem log_qpow (x : Quantity Dimensionless)
+    (q : ℚ) (hx : 0 < x.value) :
+    log (Quantity.cast (qpow_dimensionless_cast q) (x.qpow q)) =
+      ((q : ℝ) • log x).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp only [log_value, cast_value, qpow_value, smul_value]
+  rw [Real.log_rpow hx]
+
+theorem log_rpow (x : Quantity Dimensionless)
+    (r : ℝ) (hx : 0 < x.value) :
+    log (x.rpow r) = (r • log x).cast (by simp [Dimensionless]) := by
+  apply Quantity.ext
+  simp only [log_value, rpow_value, smul_value, cast_value]
+  exact Real.log_rpow hx r
+
+theorem log_strictMonoOn :
+    StrictMonoOn (fun x : Quantity Dimensionless => log x) {x | 0 < x.value} := by
+  intro x hx y hy hxy
+  exact Real.strictMonoOn_log hx hy hxy
+
 
 end Quantity
 
@@ -379,7 +577,8 @@ theorem energy_sub_time : Energy - base .time = Power := by dim_eq
 theorem molarMass_add_concentration : MolarMass + Concentration = Density := by dim_eq
 
 /-- Exact SI Avogadro constant in reciprocal moles. -/
-def avogadroConstant : Quantity ReciprocalAmount := ⟨(602214076 : ℝ) * (10 : ℝ) ^ (15 : ℕ)⟩
+def avogadroConstant : Quantity ReciprocalAmount :=
+  ⟨(602214076 : ℝ) * (10 : ℝ) ^ (15 : ℕ)⟩
 /-- Exact SI Boltzmann constant in joules per kelvin. -/
 def boltzmannConstant : Quantity Entropy := ⟨(1380649 : ℝ) / (10 : ℝ) ^ (29 : ℕ)⟩
 /-- Exact elementary charge in coulombs. -/
@@ -407,12 +606,10 @@ theorem boltzmannConstant_pos : 0 < boltzmannConstant.value := by
 theorem elementaryCharge_pos : 0 < elementaryCharge.value := by
   unfold elementaryCharge
   exact div_pos (by norm_num) (pow_pos (by norm_num) _)
-
 /-- The Planck constant is positive. -/
 theorem planckConstant_pos : 0 < planckConstant.value := by
   unfold planckConstant
   exact div_pos (by norm_num) (pow_pos (by norm_num) _)
-
 /-- The molar gas constant is the Avogadro constant times the Boltzmann constant. -/
 theorem gasConstant_value_eq :
     gasConstant.value = avogadroConstant.value * boltzmannConstant.value := rfl

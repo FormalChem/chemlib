@@ -11,6 +11,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Coherent unit systems
 
@@ -42,6 +44,8 @@ namespace Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.Units
 
 noncomputable section
+
+open scoped BigOperators
 
 /-- Magnitudes in SI of the base units of a coherent system. -/
 @[ext] structure UnitScale where
@@ -225,7 +229,8 @@ variable (a0 Eh t0 : ℝ) (ha : 0 < a0) (hE : 0 < Eh) (ht : 0 < t0)
 theorem atomicUnitScale_energy :
     dimScale (atomicUnitScale a0 Eh t0 ha hE ht) Energy = Eh := by
   simp only [Energy, two_smul, dimScale_sub, dimScale_add, dimScale_base, atomicUnitScale]
-  rw [← sq, ← sq, div_mul_cancel₀ _ (pow_pos ha 2).ne', mul_div_cancel_right₀ _ (pow_pos ht 2).ne']
+  rw [← sq, ← sq,
+    div_mul_cancel₀ _ (pow_pos ha 2).ne', mul_div_cancel_right₀ _ (pow_pos ht 2).ne']
 
 theorem atomicUnitScale_charge :
     dimScale (atomicUnitScale a0 Eh t0 ha hE ht) Charge = elementaryCharge.value := by
@@ -393,6 +398,128 @@ theorem thermal_ratio_298_15 :
   let s := thermalStateOf (29815 / 100) (by norm_num)
   exact (molar_ratio_unit_invariant siScale kilocaloriePerMole s).trans
     (molar_ratio_unit_invariant thermochemScale kilocaloriePerMole s).symm
+open Chemlib.Foundations.Units.Quantity
+/-- A finite product of positive dimensionless activities with real stoichiometry. -/
+def reactionQuotient {ι : Type*} [Fintype ι] (a : ι → Quantity Dimensionless)
+    (ν : ι → ℝ) : Quantity Dimensionless :=
+  ⟨∏ i, (a i).value ^ ν i⟩
+
+@[simp, chemlib_simp] theorem reactionQuotient_value {ι : Type*} [Fintype ι]
+    (a : ι → Quantity Dimensionless) (ν : ι → ℝ) :
+    (reactionQuotient a ν).value = ∏ i, (a i).value ^ ν i := rfl
+
+theorem reactionQuotient_pos {ι : Type*} [Fintype ι] (a : ι → Quantity Dimensionless)
+    (ν : ι → ℝ) (ha : ∀ i, 0 < (a i).value) : 0 < (reactionQuotient a ν).value := by
+  simp only [reactionQuotient_value]
+  exact Finset.prod_pos fun i _ => Real.rpow_pos_of_pos (ha i) _
+
+theorem reactionQuotient_unit_invariant {ι : Type*} [Fintype ι] (u : UnitScale)
+    (a : ι → Quantity Dimensionless) (ν : ι → ℝ) :
+    toUnits u (reactionQuotient a ν) = (reactionQuotient a ν).value := by
+  have hdim : dimScale u Dimensionless = 1 := by
+    simp [Dimensionless, dimScale]
+  rw [toUnits, hdim, div_one]
+
+theorem dimScale_dimensionless (u : UnitScale) : dimScale u Dimensionless = 1 := by
+  exact dimScale_zero u
+
+/-- A derivative whose codomain carries the output-minus-input dimension. -/
+def HasQuantityDerivAt {dx df : Dimension} (f : Quantity dx → Quantity df)
+    (f' : Quantity (df - dx)) (x : Quantity dx) : Prop :=
+  HasDerivAt (fun t : ℝ => (f ⟨t⟩).value) f'.value x.value
+
+theorem hasQuantityDerivAt_const {dx df : Dimension} (c : Quantity df) (x : Quantity dx) :
+    HasQuantityDerivAt (fun _ : Quantity dx => c) (0 : Quantity (df - dx)) x := by
+  change HasDerivAt (fun _ : ℝ => c.value) 0 x.value
+  simpa using (hasDerivAt_const (x.value) c.value)
+
+theorem hasQuantityDerivAt_add {dx df : Dimension} (f g : Quantity dx → Quantity df)
+    (f' g' : Quantity (df - dx)) (x : Quantity dx)
+    (hf : HasQuantityDerivAt f f' x) (hg : HasQuantityDerivAt g g' x) :
+    HasQuantityDerivAt (fun q => f q + g q)
+      (f' + g') (x) := by
+  change HasDerivAt (fun t : ℝ => (f ⟨t⟩ + g ⟨t⟩).value) (f' + g').value x.value
+  unfold HasQuantityDerivAt at hf hg
+  convert hf.add hg using 1 <;> simp only [Quantity.add_value]
+
+theorem hasQuantityDerivAt_smul {dx df : Dimension} (r : ℝ) (f : Quantity dx → Quantity df)
+    (f' : Quantity (df - dx)) (x : Quantity dx) (hf : HasQuantityDerivAt f f' x) :
+    HasQuantityDerivAt (fun q => r • f q) (r • f') x := by
+  change HasDerivAt (fun t : ℝ => (r • f ⟨t⟩).value) (r • f').value x.value
+  unfold HasQuantityDerivAt at hf
+  convert hf.const_smul r using 1 <;> simp only [Quantity.smul_value]
+
+theorem hasQuantityDerivAt_mul {dx d₁ d₂ : Dimension}
+    (f : Quantity dx → Quantity d₁) (g : Quantity dx → Quantity d₂)
+    (f' : Quantity (d₁ - dx)) (g' : Quantity (d₂ - dx)) (x : Quantity dx)
+    (hf : HasQuantityDerivAt f f' x) (hg : HasQuantityDerivAt g g' x) :
+    HasQuantityDerivAt (fun q => f q * g q)
+      (Quantity.cast (by ext b <;> simp <;> ring) (f' * g x) +
+        Quantity.cast (by ext b <;> simp <;> ring) (f x * g')) x := by
+  change HasDerivAt (fun t : ℝ => (f ⟨t⟩ * g ⟨t⟩).value) _ x.value
+  unfold HasQuantityDerivAt at hf hg
+  convert hf.mul hg using 1 <;> simp only [Quantity.mul_value, Quantity.add_value,
+    Quantity.cast_value]
+
+theorem hasQuantityDerivAt_exp {d : Dimension} (f : Quantity d → Quantity Dimensionless)
+    (f' : Quantity (Dimensionless - d)) (x : Quantity d)
+    (hf : HasQuantityDerivAt f f' x) :
+    HasQuantityDerivAt (fun q => Quantity.exp (f q))
+      (Quantity.cast (by ext b <;> simp [Dimensionless] <;> ring)
+        (Quantity.exp (f x) * f')) x := by
+  change HasDerivAt (fun t : ℝ => Real.exp (f ⟨t⟩).value) _ x.value
+  have hxq : (f ⟨x.value⟩).value = (f x).value := by
+    congr 1
+  have h := (Real.hasDerivAt_exp (f ⟨x.value⟩).value).comp x.value hf
+  simpa only [Function.comp_def, Quantity.exp_value, Quantity.mul_value,
+    Quantity.cast_value, hxq] using h
+
+theorem hasQuantityDerivAt_log {d : Dimension} (f : Quantity d → Quantity Dimensionless)
+    (f' : Quantity (Dimensionless - d)) (x : Quantity d) (hx : 0 < (f x).value)
+    (hf : HasQuantityDerivAt f f' x) :
+    HasQuantityDerivAt (fun q => Quantity.log (f q))
+      (Quantity.cast (by ext b <;> simp [Dimensionless] <;> ring) (f' / f x)) x := by
+  change HasDerivAt (fun t : ℝ => Real.log (f ⟨t⟩).value) _ x.value
+  have h := (Real.hasDerivAt_log hx.ne').comp x.value hf
+  have hxq : (f ⟨x.value⟩).value = (f x).value := by
+    congr 1
+  convert h using 1
+  · rfl
+  · simp only [Quantity.div_value, Quantity.cast_value]
+    rw [_root_.div_eq_mul_inv]
+    exact mul_comm _ _
+
+theorem hasQuantityDerivAt_comp {dx dm df : Dimension}
+    (f : Quantity dx → Quantity dm) (g : Quantity dm → Quantity df)
+    (f' : Quantity (dm - dx)) (g' : Quantity (df - dm)) (x : Quantity dx)
+    (hf : HasQuantityDerivAt f f' x) (hg : HasQuantityDerivAt g g' (f x)) :
+    HasQuantityDerivAt (fun q => g (f q))
+      (Quantity.cast (by ext b <;> simp [sub_eq_add_neg, add_assoc, add_comm, add_left_comm])
+        (g' * f')) x := by
+  change HasDerivAt (fun t : ℝ => (g (f ⟨t⟩)).value) _ x.value
+  have h := (show HasDerivAt (fun t : ℝ => (g ⟨t⟩).value) g'.value (f x).value from hg).comp
+      x.value hf
+  simpa only [Function.comp_def, Quantity.mul_value, Quantity.cast_value] using h
+
+theorem hasQuantityDerivAt_scale_covariant {dx df : Dimension} (u : UnitScale)
+    (f : Quantity dx → Quantity df) (f' : Quantity (df - dx)) (x : Quantity dx)
+    (hf : HasQuantityDerivAt f f' x) :
+    HasDerivAt (fun s : ℝ => toUnits u (f (ofUnits u dx s)))
+      (toUnits u f') (toUnits u x) := by
+  unfold HasQuantityDerivAt at hf
+  change HasDerivAt
+    (fun s : ℝ => (f (⟨s * dimScale u dx⟩ : Quantity dx)).value / dimScale u df)
+    (f'.value / dimScale u (df - dx))
+    (x.value / dimScale u dx)
+  have hxpoint : (x.value / dimScale u dx) * dimScale u dx = x.value := by
+    exact div_mul_cancel₀ x.value (dimScale_pos u dx).ne'
+  have hf' : HasDerivAt (fun t : ℝ => (f ⟨t⟩).value) f'.value
+      ((x.value / dimScale u dx) * dimScale u dx) := by
+    simpa [hxpoint] using hf
+  have h := hasDerivAt_toUnits (u := u) (dIn := dx) (dOut := df) hf'
+  convert h using 1 <;> try rfl
+  rw [dimScale_sub u df dx, dimScale_sub u dx df]
+  field_simp [dimScale_pos u dx, dimScale_pos u df]
 
 end
 end Chemlib.Foundations.UnitSystems
