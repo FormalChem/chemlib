@@ -9,6 +9,7 @@ public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Electrochemistry.LimitingCurrent
 public import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 public import Chemlib.Thermodynamics.EntropyProduction
+public import Chemlib.Foundations.Units
 
 /-!
 # Scalar transport channels and the Onsager response
@@ -198,5 +199,33 @@ theorem onsager_reciprocity (a : System n) (x y : Force n) :
   exact form_symmetric a v u
 
 end LinearFluxLaw
+
+namespace LinearTransportQuantity
+
+open Chemlib.Foundations.Units
+
+/-- A finite family of dimensioned channels with a shared linear response. -/
+def multiChannelFlux {ι : Type*} [Fintype ι] {d e : Dimension}
+    (conductance : ι → Quantity d) (force : ι → Quantity e) :
+    Quantity (d + e) :=
+  ⟨∑ i, (conductance i).value * (force i).value⟩
+
+/-- The multi-channel response is additive in each channel. -/
+theorem multiChannelFlux_add {ι : Type*} [Fintype ι] {d e : Dimension}
+    (conductance : ι → Quantity d) (force₁ force₂ : ι → Quantity e) :
+    multiChannelFlux conductance (fun i => force₁ i + force₂ i) =
+      multiChannelFlux conductance force₁ + multiChannelFlux conductance force₂ := by
+  apply Quantity.ext
+  simp only [multiChannelFlux, Quantity.add_value, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
+/-- Nonnegative channel coefficients and forces yield nonnegative total response. -/
+theorem multiChannelFlux_nonneg {ι : Type*} [Fintype ι] {d e : Dimension}
+    (conductance : ι → Quantity d) (force : ι → Quantity e)
+    (hc : ∀ i, 0 ≤ (conductance i).value) (hf : ∀ i, 0 ≤ (force i).value) :
+    0 ≤ (multiChannelFlux conductance force).value := by
+  simp only [multiChannelFlux]
+  exact Finset.sum_nonneg fun i _ => mul_nonneg (hc i) (hf i)
+
+end LinearTransportQuantity
 
 end Chemlib.Foundations

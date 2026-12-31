@@ -77,7 +77,7 @@ theorem sameDimRatio_ne_zero {d : Dimension} (x y : Quantity d) (hy : y.value â‰
 
 /-- A ratio whose inputs are known to be positive. -/
 @[nolint unusedArguments]
-def posRatio {d : Dimension} (x y : Quantity d) (hx : 0 < x.value) (hy : 0 < y.value) :
+def posRatio {d : Dimension} (x y : Quantity d) (_hx : 0 < x.value) (_hy : 0 < y.value) :
     Quantity Dimensionless :=
   sameDimRatio x y
 

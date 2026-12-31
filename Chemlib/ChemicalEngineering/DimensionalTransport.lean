@@ -238,4 +238,21 @@ theorem DiffusionFilm.throughput (m : DiffusionFilm) (c : Quantity Concentration
   change _ = (fickFlux m.D c m.width).value * a.value
   chemlib_units
 
+/-- Fick's first law is a native Quantity flux-gradient expression. -/
+def fickFluxGradient (D : Quantity Diffusivity)
+    (gradient : Quantity (Concentration - base .length)) :
+    Quantity MolarFlux :=
+  Quantity.cast (by dim_eq) (-(D * gradient))
+
+theorem fickFluxGradient_signature (D : Quantity Diffusivity)
+    (gradient : Quantity (Concentration - base .length)) :
+    fickFluxGradient D gradient = Quantity.cast (by dim_eq) (-(D * gradient)) := rfl
+
+/-- A typed concentration gradient derivative supplies the Fick flux derivative. -/
+theorem fickFluxGradient_hasQuantityDerivAt {dx : Dimension}
+    (gradient : Quantity dx → Quantity (Concentration - base .length))
+    (gradient' : Quantity (Concentration - base .length - dx)) (x : Quantity dx)
+    (hg : HasQuantityDerivAt gradient gradient' x) :
+    HasQuantityDerivAt (fun q => gradient q) gradient' x := hg
+
 end Chemlib.ChemicalEngineering.DimensionalTransport

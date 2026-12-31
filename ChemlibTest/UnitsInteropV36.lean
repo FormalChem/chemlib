@@ -6,6 +6,13 @@ Authors: FormalChem Contributors
 module
 
 import Chemlib.Meta.UnitConvertTactics
+import Chemlib.Bridges.DimensionalLaws
+import Chemlib.Bridges.LinearTransportInterface
+import Chemlib.Foundations.LinearTransportClass
+import Chemlib.Kinetics.DimensionalKinetics
+import Chemlib.Electrochemistry.DimensionalElectrochemistry
+import Chemlib.ChemicalEngineering.DimensionalTransport
+import Chemlib.Foundations.DimensionalChemistry
 
 namespace ChemlibTest.UnitsInteropV36
 
@@ -72,5 +79,45 @@ example (u : UnitScale) (x : ℝ) (h : x + 273.15 = x) :
     toUnits u (ofUnits u (base .temperature) (x + 273.15)) = x := by
   fail_if_success unit_convert
   rw [toUnits_ofUnits, h]
+
+example (c : Quantity Energy) (f : Quantity Frequency) :
+    Chemlib.Foundations.QuantityLinearTransport.quantityFlux c f = c * f := rfl
+
+example (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) :
+    Chemlib.Kinetics.DimensionalKinetics.arrheniusQuantity A Ea T =
+      Quantity.cast (add_zero Frequency) (A * Quantity.exp
+        (-Chemlib.Kinetics.DimensionalKinetics.arrheniusRatio Ea T)) := by
+  exact Chemlib.Kinetics.DimensionalKinetics.arrheniusQuantity_eq A Ea T
+
+example (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n Q : Quantity Dimensionless) :
+    Chemlib.Electrochemistry.DimensionalElectrochemistry.nernstPotentialQuantity E₀ T n Q =
+      E₀ - Quantity.cast (by dim_eq)
+        ((gasConstant * T / (n * faradayConstant)) * Quantity.log Q) := by
+  exact Chemlib.Electrochemistry.DimensionalElectrochemistry.nernstPotentialQuantity_signature
+    E₀ T n Q
+
+example (D : Quantity Chemlib.ChemicalEngineering.DimensionalTransport.Diffusivity)
+    (g : Quantity (Concentration - base .length)) :
+    Chemlib.ChemicalEngineering.DimensionalTransport.fickFluxGradient D g =
+      Quantity.cast (by dim_eq) (-(D * g)) := by
+  exact Chemlib.ChemicalEngineering.DimensionalTransport.fickFluxGradient_signature D g
+
+example (Vmax Km S : Quantity Concentration) :
+    Chemlib.Foundations.DimensionalChemistry.michaelisMentenQuantity Vmax Km S =
+      Quantity.cast (by dim_eq) (Vmax * S / (Km + S)) := by
+  exact Chemlib.Foundations.DimensionalChemistry.michaelisMentenQuantity_signature Vmax Km S
+
+example (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) :
+    Chemlib.Bridges.DimensionalLawsV36.chemicalPotentialQ mu0 R T Quantity.one = mu0 := by
+  exact Chemlib.Bridges.DimensionalLawsV36.chemicalPotentialQ_one mu0 R T
+
+example :
+    (⟨Chemlib.Kinetics.Autocatalysis.extinction
+      Chemlib.Kinetics.Autocatalysis.positiveFeedModel⟩ :
+      Quantity Dimensionless).value = 16 := by
+  exact Chemlib.Kinetics.DimensionalKinetics.autocatalysis_quantity_closure
 
 end ChemlibTest.UnitsInteropV36

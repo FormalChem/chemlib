@@ -228,4 +228,24 @@ theorem ambient_voltage_bounds :
   change gasConstant.value * 298.15 / faradayConstant.value ∈ Set.Ioo 0.02569 0.02570
   chemlib_interval
 
+/-- Nernst potential with a dimensionless reaction quotient logarithm. -/
+noncomputable def nernstPotentialQuantity (E₀ : Quantity ElectricPotential)
+    (T : Quantity (base .temperature)) (n Q : Quantity Dimensionless) :
+    Quantity ElectricPotential :=
+  E₀ - Quantity.cast (by dim_eq)
+    ((gasConstant * T / (n * faradayConstant)) * Quantity.log Q)
+
+theorem nernstPotentialQuantity_signature (E₀ : Quantity ElectricPotential)
+    (T : Quantity (base .temperature)) (n Q : Quantity Dimensionless) :
+    nernstPotentialQuantity E₀ T n Q = E₀ - Quantity.cast (by dim_eq)
+      ((gasConstant * T / (n * faradayConstant)) * Quantity.log Q) := rfl
+
+/-- The logarithmic Nernst term admits the typed derivative API. -/
+theorem nernst_log_derivative {dx : Dimension} (f : Quantity dx → Quantity Dimensionless)
+    (f' : Quantity (Dimensionless - dx)) (x : Quantity dx) (hx : 0 < (f x).value)
+    (hf : HasQuantityDerivAt f f' x) :
+    HasQuantityDerivAt (fun q => Quantity.log (f q))
+      (Quantity.cast (by ext b <;> simp [Dimensionless] <;> ring) (f' / f x)) x :=
+  hasQuantityDerivAt_log f f' x hx hf
+
 end Chemlib.Electrochemistry.DimensionalElectrochemistry

@@ -9,6 +9,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Units
 
 /-!
 # Scalar and coupled linear transport
@@ -129,5 +130,30 @@ theorem dissipation_eq_symm_part (x : E) : law.dissipation x = law.symmPart x x 
   ring
 
 end LinearFluxLaw
+
+namespace QuantityLinearTransport
+
+open Chemlib.Foundations.Units
+
+/-- A dimensioned flux is the product of a dimensioned conductance and force. -/
+def quantityFlux {d e : Dimension} (conductance : Quantity d) (force : Quantity e) :
+    Quantity (d + e) := conductance * force
+
+/-- Native dimensional transport is linear in the force coordinate. -/
+theorem quantityFlux_smul {d e : Dimension} (conductance : Quantity d)
+    (force : Quantity e) (r : ℝ) :
+    quantityFlux conductance (r • force) = r • quantityFlux conductance force := by
+  apply Quantity.ext
+  change conductance.value * (r * force.value) = r * (conductance.value * force.value)
+  ring
+
+/-- Passive dimensioned transport has nonnegative power for nonnegative inputs. -/
+theorem quantityFlux_nonneg {d e : Dimension} (conductance : Quantity d)
+    (force : Quantity e) (hc : 0 ≤ conductance.value) (hf : 0 ≤ force.value) :
+    0 ≤ (quantityFlux conductance force).value := by
+  change 0 ≤ conductance.value * force.value
+  exact mul_nonneg hc hf
+
+end QuantityLinearTransport
 
 end Chemlib.Foundations

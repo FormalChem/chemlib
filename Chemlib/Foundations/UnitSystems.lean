@@ -440,52 +440,50 @@ theorem hasQuantityDerivAt_add {dx df : Dimension} (f g : Quantity dx → Quanti
       (f' + g') (x) := by
   change HasDerivAt (fun t : ℝ => (f ⟨t⟩ + g ⟨t⟩).value) (f' + g').value x.value
   unfold HasQuantityDerivAt at hf hg
-  convert hf.add hg using 1 <;> simp only [Quantity.add_value]
+  exact hf.add hg
 
 theorem hasQuantityDerivAt_smul {dx df : Dimension} (r : ℝ) (f : Quantity dx → Quantity df)
     (f' : Quantity (df - dx)) (x : Quantity dx) (hf : HasQuantityDerivAt f f' x) :
     HasQuantityDerivAt (fun q => r • f q) (r • f') x := by
   change HasDerivAt (fun t : ℝ => (r • f ⟨t⟩).value) (r • f').value x.value
   unfold HasQuantityDerivAt at hf
-  convert hf.const_smul r using 1 <;> simp only [Quantity.smul_value]
+  exact hf.const_smul r
 
 theorem hasQuantityDerivAt_mul {dx d₁ d₂ : Dimension}
     (f : Quantity dx → Quantity d₁) (g : Quantity dx → Quantity d₂)
     (f' : Quantity (d₁ - dx)) (g' : Quantity (d₂ - dx)) (x : Quantity dx)
     (hf : HasQuantityDerivAt f f' x) (hg : HasQuantityDerivAt g g' x) :
     HasQuantityDerivAt (fun q => f q * g q)
-      (Quantity.cast (by ext b <;> simp <;> ring) (f' * g x) +
-        Quantity.cast (by ext b <;> simp <;> ring) (f x * g')) x := by
+      (Quantity.cast (by funext b; dsimp [Dimension]; ring) (f' * g x) +
+        Quantity.cast (by funext b; dsimp [Dimension]; ring) (f x * g')) x := by
   change HasDerivAt (fun t : ℝ => (f ⟨t⟩ * g ⟨t⟩).value) _ x.value
   unfold HasQuantityDerivAt at hf hg
-  convert hf.mul hg using 1 <;> simp only [Quantity.mul_value, Quantity.add_value,
-    Quantity.cast_value]
+  exact hf.mul hg
 
 theorem hasQuantityDerivAt_exp {d : Dimension} (f : Quantity d → Quantity Dimensionless)
     (f' : Quantity (Dimensionless - d)) (x : Quantity d)
     (hf : HasQuantityDerivAt f f' x) :
     HasQuantityDerivAt (fun q => Quantity.exp (f q))
-      (Quantity.cast (by ext b <;> simp [Dimensionless] <;> ring)
+      (Quantity.cast (by funext b; dsimp [Dimensionless, Dimension]; ring)
         (Quantity.exp (f x) * f')) x := by
   change HasDerivAt (fun t : ℝ => Real.exp (f ⟨t⟩).value) _ x.value
   have hxq : (f ⟨x.value⟩).value = (f x).value := by
     congr 1
   have h := (Real.hasDerivAt_exp (f ⟨x.value⟩).value).comp x.value hf
-  simpa only [Function.comp_def, Quantity.exp_value, Quantity.mul_value,
-    Quantity.cast_value, hxq] using h
+  convert h using 1 <;> rfl
 
 theorem hasQuantityDerivAt_log {d : Dimension} (f : Quantity d → Quantity Dimensionless)
     (f' : Quantity (Dimensionless - d)) (x : Quantity d) (hx : 0 < (f x).value)
     (hf : HasQuantityDerivAt f f' x) :
     HasQuantityDerivAt (fun q => Quantity.log (f q))
-      (Quantity.cast (by ext b <;> simp [Dimensionless] <;> ring) (f' / f x)) x := by
+      (Quantity.cast (by funext b; dsimp [Dimensionless, Dimension]; ring) (f' / f x)) x := by
   change HasDerivAt (fun t : ℝ => Real.log (f ⟨t⟩).value) _ x.value
   have h := (Real.hasDerivAt_log hx.ne').comp x.value hf
   have hxq : (f ⟨x.value⟩).value = (f x).value := by
     congr 1
   convert h using 1
   · rfl
-  · simp only [Quantity.div_value, Quantity.cast_value]
+  · change f'.value / (f x).value = (f x).value⁻¹ * f'.value
     rw [_root_.div_eq_mul_inv]
     exact mul_comm _ _
 
@@ -494,12 +492,12 @@ theorem hasQuantityDerivAt_comp {dx dm df : Dimension}
     (f' : Quantity (dm - dx)) (g' : Quantity (df - dm)) (x : Quantity dx)
     (hf : HasQuantityDerivAt f f' x) (hg : HasQuantityDerivAt g g' (f x)) :
     HasQuantityDerivAt (fun q => g (f q))
-      (Quantity.cast (by ext b <;> simp [sub_eq_add_neg, add_assoc, add_comm, add_left_comm])
+      (Quantity.cast (by funext b; dsimp [sub_eq_add_neg, Dimension]; ring)
         (g' * f')) x := by
   change HasDerivAt (fun t : ℝ => (g (f ⟨t⟩)).value) _ x.value
   have h := (show HasDerivAt (fun t : ℝ => (g ⟨t⟩).value) g'.value (f x).value from hg).comp
       x.value hf
-  simpa only [Function.comp_def, Quantity.mul_value, Quantity.cast_value] using h
+  exact h
 
 theorem hasQuantityDerivAt_scale_covariant {dx df : Dimension} (u : UnitScale)
     (f : Quantity dx → Quantity df) (f' : Quantity (df - dx)) (x : Quantity dx)
@@ -517,7 +515,7 @@ theorem hasQuantityDerivAt_scale_covariant {dx df : Dimension} (u : UnitScale)
       ((x.value / dimScale u dx) * dimScale u dx) := by
     simpa [hxpoint] using hf
   have h := hasDerivAt_toUnits (u := u) (dIn := dx) (dOut := df) hf'
-  convert h using 1 <;> try rfl
+  convert h using 1
   rw [dimScale_sub u df dx, dimScale_sub u dx df]
   field_simp [dimScale_pos u dx, dimScale_pos u df]
 

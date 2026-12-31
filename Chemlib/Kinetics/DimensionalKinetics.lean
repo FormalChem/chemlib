@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.SensitivityControl
 public import Chemlib.SurfaceAndCatalysis.Units
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
 
 public import Chemlib.Kinetics.Autocatalysis.Units
 public import Chemlib.Kinetics.ActivationVolume
@@ -238,7 +239,8 @@ the same time, including the unit conversion. -/
 /-- In a uniformly mixed volume, a capture flux gives the volumetric removal rate. -/
 @[chemlib_simp] theorem capture_density (r D : ℝ) (c : Quantity Concentration)
     (hc : 0 < c.value) (g : ℝ → ℝ) (V : Quantity Volume) :
-    (DiffusionControlled.captureFlux ⟨DiffusionControlled.uptakeRate r D c.value g⟩ c / V).value =
+    (DiffusionControlled.captureFlux
+      ⟨DiffusionControlled.uptakeRate r D c.value g⟩ c / V).value =
       DiffusionControlled.inwardFlux r D g / V.value := by
   rw [Quantity.div_value, DiffusionControlled.captureFlux_uptake r D c hc g]
 
@@ -256,6 +258,39 @@ theorem control_total {ι μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype μ]
     (m : SensitivityControl.SensitivityControlModel ι μ) (k : ι) (q : Quantity ReactionRate) :
     ∑ i, SensitivityControl.fluxControl m k i * q.value = q.value := by
   rw [← Finset.sum_mul, SensitivityControl.flux_control_summation, one_mul]
+
+/-- The autocatalytic scalar fold theorem has a dimensioned Quantity companion. -/
+theorem autocatalysis_quantity_closure :
+    (⟨Autocatalysis.extinction Autocatalysis.positiveFeedModel⟩ :
+      Quantity Dimensionless).value = 16 := by
+  have h := Autocatalysis.positiveFeed_folds
+  exact h.2.2.1
+
+/-- The thermal-desorption initial-coverage theorem is preserved in Quantity form. -/
+theorem thermalDesorption_quantity_closure (θ₀ E ν β R T₀ : ℝ) :
+    (⟨Chemlib.SurfaceAndCatalysis.ThermalDesorption.coverage θ₀ E ν β R T₀ T₀⟩ :
+      Quantity Dimensionless).value = θ₀ := by
+  exact Chemlib.SurfaceAndCatalysis.ThermalDesorption.coverage_initial
+
+/-- Arrhenius rate with a native dimensionless exponential. -/
+def arrheniusQuantity (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) : Quantity Frequency :=
+  Quantity.cast (add_zero Frequency) (A * Quantity.exp (-arrheniusRatio Ea T))
+
+/-- The Arrhenius law is represented by a Quantity exponential signature. -/
+theorem arrheniusQuantity_eq (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) :
+    arrheniusQuantity A Ea T =
+      Quantity.cast (add_zero Frequency) (A * Quantity.exp (-arrheniusRatio Ea T)) := rfl
+
+/-- Any typed derivative of the Arrhenius exponent lifts through `Quantity.exp`. -/
+theorem arrheniusQuantity_exp_deriv {dx : Dimension} (f : Quantity dx → Quantity Dimensionless)
+    (f' : Quantity (Dimensionless - dx)) (x : Quantity dx)
+    (hf : HasQuantityDerivAt f f' x) :
+    HasQuantityDerivAt (fun q => Quantity.exp (f q))
+      (Quantity.cast (by ext b <;> simp [Dimensionless] <;> ring)
+        (Quantity.exp (f x) * f')) x :=
+  hasQuantityDerivAt_exp f f' x hf
 
 end
 

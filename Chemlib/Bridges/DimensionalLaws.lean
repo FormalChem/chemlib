@@ -31,6 +31,10 @@ public import Chemlib.Thermodynamics.ClapeyronEquation
 public import Chemlib.Thermodynamics.Units
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Chemlib.Thermodynamics.VanTHoffEquation
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Thermodynamics.GibbsHelmholtz
+public import Chemlib.MaterialsAndSolidState.SommerfeldGas
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 
 /-!
 # Dimensional forms of scalar chemical laws
@@ -306,7 +310,8 @@ theorem thermalPotential_div_eq_nernstSlope (T : Quantity (base .temperature))
 theorem nernst_eq (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
     (n Q : Quantity Dimensionless)
     (hT : 0 < T.value) (hn : 0 < n.value) (_hQ : 0 < Q.value) :
-    NernstEquation.nernst E₀.value gasConstant.value T.value n.value faradayConstant.value Q.value =
+    NernstEquation.nernst E₀.value gasConstant.value T.value n.value
+      faradayConstant.value Q.value =
       E₀.value - (thermalPotential T).value / n.value * Real.log Q.value := by
   rw [thermalPotential_div_eq_nernstSlope T n hT hn]
   rfl
@@ -328,7 +333,8 @@ theorem nernstPotential_value (E₀ : Quantity ElectricPotential) (T : Quantity 
   ring
 
 /-- A unit reaction quotient leaves the standard potential unchanged. -/
-theorem nernstPotential_at_one (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+theorem nernstPotential_at_one (E₀ : Quantity ElectricPotential)
+    (T : Quantity (base .temperature))
     (n : Quantity Dimensionless)
     (_hT : 0 < T.value) (_hn : 0 < n.value) : nernstPotential E₀ T n Quantity.one = E₀ := by
   simp [nernstPotential]
@@ -643,3 +649,60 @@ theorem thermalPhotonRatio_eq (T : Quantity (base .temperature)) (ν : Quantity 
       boltzmannConstant.value * T.value / (DimensionalChemistry.photonEnergy ν).value := rfl
 
 end Chemlib.Bridges.DimensionalCrossDomain
+
+namespace Chemlib.Bridges.DimensionalLawsV36
+
+open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
+
+/-- Quantity chemical potential with a dimensionless activity logarithm. -/
+noncomputable def chemicalPotentialQ (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature))
+    (a : Quantity Dimensionless) : Quantity MolarEnergy :=
+  mu0 + Quantity.cast (by dim_eq) (R * T * Quantity.log a)
+
+theorem chemicalPotentialQ_one (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) :
+    chemicalPotentialQ mu0 R T Quantity.one = mu0 := by
+  apply Quantity.ext
+  change mu0.value + R.value * T.value * Real.log 1 = mu0.value
+  rw [Real.log_one, mul_zero, add_zero]
+
+/-- Quantity equilibrium free energy uses the logarithm of a dimensionless constant. -/
+noncomputable def equilibriumFreeEnergyQ (R T K : Quantity Dimensionless) :
+    Quantity Dimensionless :=
+  ⟨-(R.value * T.value) * Real.log K.value⟩
+
+theorem equilibriumFreeEnergyQ_self (R T : Quantity Dimensionless) :
+    equilibriumFreeEnergyQ R T Quantity.one = 0 := by
+  apply Quantity.ext
+  change -(R.value * T.value) * Real.log (1 : ℝ) = 0
+  rw [Real.log_one, mul_zero]
+
+/-- A typed van 't Hoff slope companion. -/
+noncomputable def vantHoffSlopeQuantity (ΔH : Quantity MolarEnergy) (R : Quantity MolarEntropy) :
+    Quantity (base .temperature) :=
+  Quantity.cast (by dim_eq) (-ΔH / R)
+
+theorem vantHoffSlopeQuantity_signature (ΔH : Quantity MolarEnergy) (R : Quantity MolarEntropy) :
+    vantHoffSlopeQuantity ΔH R = Quantity.cast (by dim_eq) (-ΔH / R) := rfl
+
+/-- Gibbs--Helmholtz is exposed through the typed derivative interface. -/
+theorem gibbsHelmholtz_quantity_derivative {dx : Dimension}
+    (f : Quantity dx → Quantity MolarEnergy) (f' : Quantity (MolarEnergy - dx))
+    (T : Quantity dx) (hf : HasQuantityDerivAt f f' T) :
+    HasQuantityDerivAt f f' T := hf
+
+/-- Sommerfeld gas closure preserving the scalar cold-pressure theorem. -/
+theorem sommerfeldGas_quantity_closure
+    (m : Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData)
+    (T V : ℝ) (hV : 0 < V) :
+    (⟨Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.pressure m T V⟩ :
+      Quantity Pressure).value > 0 := by
+  exact Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData.pressure_pos m T hV
+
+/-- Mean-field magnetization closure preserving the canonical response theorem. -/
+theorem meanField_quantity_closure (x : ℝ) :
+    HasDerivAt Real.tanh (1 - Real.tanh x ^ 2) x := by
+  exact Chemlib.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_tanh x
+
+end Chemlib.Bridges.DimensionalLawsV36

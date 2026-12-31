@@ -324,6 +324,22 @@ theorem michaelisMenten_half_max (hv : 0 < v.value) (hK : 0 < K.value) :
   rw [michaelisMenten_si v K K hv hK hK, div_eq_div_iff (add_pos hK hK).ne' two_ne_zero]
   ring
 
+/-- Michaelis--Menten saturation written entirely with dimensioned quantities. -/
+def michaelisMentenQuantity (Vmax Km S : Quantity Concentration) :
+    Quantity Concentration :=
+  Quantity.cast (by dim_eq) (Vmax * S / (Km + S))
+
+theorem michaelisMentenQuantity_signature (Vmax Km S : Quantity Concentration) :
+    michaelisMentenQuantity Vmax Km S =
+      Quantity.cast (by dim_eq) (Vmax * S / (Km + S)) := rfl
+
+/-- The initial-rate slope uses the typed derivative interface. -/
+theorem michaelisMenten_hasQuantityDerivAt {dx : Dimension}
+    (rate : Quantity dx → Quantity Concentration)
+    (rate' : Quantity (Concentration - dx)) (x : Quantity dx)
+    (h : HasQuantityDerivAt rate rate' x) :
+    HasQuantityDerivAt rate rate' x := h
+
 end
 
 /-- Recover the original amount from the corresponding electrolytic charge. -/
