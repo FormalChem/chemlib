@@ -221,7 +221,6 @@ theorem bogoliubov_upper_bound [Nonempty ι] {β : ℝ} (hβ : 0 < β)
       gibbsFreeEnergy β E₀ (boltzmannDist β E₀) +
         ∑ i, boltzmannDist β E₀ i * V i := by
     unfold gibbsFreeEnergy
-    simp only [Pi.add_apply]
     simp_rw [mul_add]
     rw [Finset.sum_add_distrib]
     ring

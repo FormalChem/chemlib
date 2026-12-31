@@ -5,21 +5,22 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import ChemlibTest.Automation
+public import ChemlibTest.AbstractionsBalance
 public import ChemlibTest.AbstractionsPotential
 public import ChemlibTest.AbstractionsResponse
 public import ChemlibTest.AbstractionsVariational
+public import ChemlibTest.Automation
 public import ChemlibTest.ChemTactics
-public import ChemlibTest.Typeclasses
-public import ChemlibTest.UnitsAndPremises
-public import ChemlibTest.UnitsInteropV36
-public import ChemlibTest.ThermoKineticsAPIs
-public import ChemlibTest.QuantumStatMechAPIs
+public import ChemlibTest.CoreAPIRegression
 public import ChemlibTest.ElectroSurfaceAPIs
 public import ChemlibTest.FoundationsBridgesAPIs
 public import ChemlibTest.PolymerBioMaterialsAPIs
-public import ChemlibTest.TacticsCore
+public import ChemlibTest.QuantumStatMechAPIs
 public import ChemlibTest.TacticsCRN
+public import ChemlibTest.TacticsCore
 public import ChemlibTest.TacticsMaxwell
 public import ChemlibTest.TacticsUnits
-public import ChemlibTest.CoreAPIRegression
+public import ChemlibTest.ThermoKineticsAPIs
+public import ChemlibTest.Typeclasses
+public import ChemlibTest.UnitsAndPremises
+public import ChemlibTest.UnitsInteropV36

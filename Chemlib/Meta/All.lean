@@ -7,6 +7,8 @@ module
 
 public import Chemlib.Meta.Attributes
 public import Chemlib.Meta.Automation
+public import Chemlib.Meta.BalanceSimpSets
+public import Chemlib.Meta.BalanceTactics
 public import Chemlib.Meta.Basic
 public import Chemlib.Meta.CRNTactics
 public import Chemlib.Meta.ChemTactics

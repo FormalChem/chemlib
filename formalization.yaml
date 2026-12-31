@@ -14331,6 +14331,105 @@ entries:
     - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_nonneg
     - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_eq_zero
     - Chemlib.Bridges.VariationalBridge.freeEnergyPerturbation_bogoliubov
+- id: M7-W14-DissipativeChannel
+  title: Monotone dissipative channels
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/DissipativeChannel.lean
+  canonical_id: Foundations.DissipativeChannel
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.DissipativeChannel
+    declarations:
+    - Chemlib.Foundations.MonotoneChannel.dissipation_nonneg
+    - Chemlib.Foundations.MonotoneChannel.dissipation_eq_zero_iff
+    - Chemlib.Foundations.MonotoneChannel.flux_pos_iff
+    - Chemlib.Foundations.MonotoneChannel.flux_neg_iff
+    - Chemlib.Foundations.MonotoneChannel.flux_eq_zero_iff
+    - Chemlib.Foundations.MonotoneChannel.dissipation_pos_of_ne_zero
+    - Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_nonneg
+    - Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_eq_zero_iff
+    - Chemlib.Foundations.DeDonderChannel.deDonder_flux_pos_iff
+    - Chemlib.Foundations.DeDonderChannel.deDonder_flux_neg_iff
+    - Chemlib.Foundations.DeDonderChannel.deDonder_entropyRate_nonneg
+    - Chemlib.Foundations.twoConductanceChannel_dissipation
+    - Chemlib.Foundations.DeDonderChannel.asymmetricDeDonderChannel_dissipation_pos
+
+- id: M7-W15-FluxContinuity
+  title: Flux continuity and conservation balances
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/FluxContinuity.lean
+  canonical_id: Foundations.FluxContinuity
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.FluxContinuity
+    declarations:
+    - Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_outflow
+    - Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_no_generation
+    - Chemlib.Foundations.FluxContinuity.conservation_sum
+    - Chemlib.Foundations.FluxContinuity.flux_const_of_deriv_zero
+    - Chemlib.Foundations.FluxContinuity.flux_const_on_Icc
+    - Chemlib.Foundations.FluxContinuity.flux_eq_initial_add_source_mul
+    - Chemlib.Foundations.FluxContinuity.left_nullspace_dot_zero
+    - Chemlib.Foundations.FluxContinuity.moiety_deriv_zero
+    - Chemlib.Foundations.FluxContinuity.moiety_conserved
+    - Chemlib.Foundations.FluxContinuity.isomerization_total_conserved
+    - Chemlib.Foundations.FluxContinuity.isomerization_moiety_conserved
+
+- id: M7-W16-DissipativeChannelBridge
+  title: Dissipative channel domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/DissipativeChannelBridge.lean
+  canonical_id: Bridges.DissipativeChannelBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.DissipativeChannelBridge
+    declarations:
+    - Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_eq_zero_iff
+    - Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_eq_zero_iff
+    - Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_eq_zero_iff
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_eq_zero_iff
+
+- id: M7-W17-FluxContinuityBridge
+  title: Flux continuity domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/FluxContinuityBridge.lean
+  canonical_id: Bridges.FluxContinuityBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.FluxContinuityBridge
+    declarations:
+    - Chemlib.Bridges.FluxContinuityBridge.stoichiometric_left_nullspace
+    - Chemlib.Bridges.FluxContinuityBridge.stoichiometric_moiety_conserved
+    - Chemlib.Bridges.FluxContinuityBridge.cstr_steady_outflow
+    - Chemlib.Bridges.FluxContinuityBridge.flash_total_balance
+    - Chemlib.Bridges.FluxContinuityBridge.flash_component_balance
+    - Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant
+
+- id: M7-W18-BalanceTactics
+  title: Balance simplification and tactic support
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/BalanceTactics.lean
+  canonical_id: Meta.BalanceTactics
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.BalanceTactics
+    declarations:
+    - Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg
+
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03

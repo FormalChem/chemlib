@@ -127,8 +127,7 @@ theorem catalyticCycle_euler_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
   have he := euler_sum hcone hD hH (mem_univ (1 : ι → ℝ)) one_ne_zero
   simp only [Chemlib.SurfaceAndCatalysis.CatalyticCycle.rateControl]
   rw [← Finset.sum_div]
-  simp only [Pi.single_apply, Finset.sum_apply, inv_one, mul_one,
-    Pi.one_apply] at he ⊢
+  simp only [inv_one, mul_one, Pi.one_apply] at he ⊢
   have hsum : (∑ i, (fderiv ℝ F 1) (Pi.single i 1)) = F 1 := he.symm
   rw [hsum, div_self hF]
 

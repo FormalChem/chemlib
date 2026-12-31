@@ -4111,3 +4111,43 @@ entries:
     rationale: Pending semantic review for this additive module.
     caveats_en:
     - Pending independent semantic review.
+  M7-W14-DissipativeChannel:
+    record_id: SA-M7-W14-DissipativeChannel-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.MonotoneChannel.dissipation_nonneg
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W15-FluxContinuity:
+    record_id: SA-M7-W15-FluxContinuity-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.FluxContinuity.moiety_conserved
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W16-DissipativeChannelBridge:
+    record_id: SA-M7-W16-DissipativeChannelBridge-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_nonneg
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W17-FluxContinuityBridge:
+    record_id: SA-M7-W17-FluxContinuityBridge-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Bridges.FluxContinuityBridge.stoichiometric_moiety_conserved
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W18-BalanceTactics:
+    record_id: SA-M7-W18-BalanceTactics-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.

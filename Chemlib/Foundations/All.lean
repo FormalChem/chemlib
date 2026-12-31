@@ -11,9 +11,11 @@ public import Chemlib.Foundations.ConjugatePotential
 public import Chemlib.Foundations.CourantFischer
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.DirectedMatrixTree
+public import Chemlib.Foundations.DissipativeChannel
 public import Chemlib.Foundations.EntropyVariational
 public import Chemlib.Foundations.ExtensiveHomogeneity
 public import Chemlib.Foundations.Farkas
+public import Chemlib.Foundations.FluxContinuity
 public import Chemlib.Foundations.JensenConvexity
 public import Chemlib.Foundations.LegendreDuality
 public import Chemlib.Foundations.LinearTransportClass

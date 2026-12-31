@@ -37,7 +37,9 @@ public import Chemlib.Biochemistry.WymanLinkage
 public import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
 public import Chemlib.Bridges.All
 public import Chemlib.Bridges.DimensionalLaws
+public import Chemlib.Bridges.DissipativeChannelBridge
 public import Chemlib.Bridges.EulerGibbsDuhemBridge
+public import Chemlib.Bridges.FluxContinuityBridge
 public import Chemlib.Bridges.HamiltonianSymmetryBridge
 public import Chemlib.Bridges.KineticsSurfaceBridge
 public import Chemlib.Bridges.LatticeClosureIteration
@@ -156,9 +158,11 @@ public import Chemlib.Foundations.ConjugatePotential
 public import Chemlib.Foundations.CourantFischer
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.DirectedMatrixTree
+public import Chemlib.Foundations.DissipativeChannel
 public import Chemlib.Foundations.EntropyVariational
 public import Chemlib.Foundations.ExtensiveHomogeneity
 public import Chemlib.Foundations.Farkas
+public import Chemlib.Foundations.FluxContinuity
 public import Chemlib.Foundations.JensenConvexity
 public import Chemlib.Foundations.LegendreDuality
 public import Chemlib.Foundations.LinearTransportClass
@@ -235,6 +239,8 @@ public import Chemlib.MaterialsAndSolidState.WulffConstruction
 public import Chemlib.Meta.All
 public import Chemlib.Meta.Attributes
 public import Chemlib.Meta.Automation
+public import Chemlib.Meta.BalanceSimpSets
+public import Chemlib.Meta.BalanceTactics
 public import Chemlib.Meta.Basic
 public import Chemlib.Meta.CRNTactics
 public import Chemlib.Meta.ChemTactics

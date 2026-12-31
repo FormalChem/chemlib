@@ -6,7 +6,9 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Bridges.DimensionalLaws
+public import Chemlib.Bridges.DissipativeChannelBridge
 public import Chemlib.Bridges.EulerGibbsDuhemBridge
+public import Chemlib.Bridges.FluxContinuityBridge
 public import Chemlib.Bridges.HamiltonianSymmetryBridge
 public import Chemlib.Bridges.KineticsSurfaceBridge
 public import Chemlib.Bridges.LatticeClosureIteration
