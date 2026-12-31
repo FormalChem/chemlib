@@ -1,5 +1,74 @@
 # Changelog
 
+## [0.36.0] - 2026-12-31
+
+### Dimensional Units Interoperability
+
+- Added the rational dimension-power layer to `Chemlib.Foundations.Units`:
+  `deriving DecidableEq, Fintype` on `BaseDimension` with
+  `card_baseDimension : Fintype.card BaseDimension = 7`,
+  `Quantity.qpow : Quantity d → ℚ → Quantity (q • d)` with `qpow_value`, `qpow_zero`,
+  `qpow_one`, `qpow_add`, `qpow_mul`, `qpow_neg`, `qpow_pos`, and `qpow_dimensionless_cast`,
+  and the dimensionless `Quantity.rpow : Quantity Dimensionless → ℝ → Quantity Dimensionless`
+  with its guarded `rpow_*` laws; added `Quantity.exp`/`Quantity.log` on dimensionless
+  quantities with `exp_*`/`log_*` laws, and `NormedAddCommGroup`/`NormedSpace ℝ` instances on
+  `Quantity d` induced through `valueLinearEquiv`.
+- Added `HasQuantityDerivAt` and its calculus rules (`hasQuantityDerivAt_const`, `_add`,
+  `_smul`, `_mul`, `_exp`, `_log`, `_comp`) plus `hasQuantityDerivAt_scale_covariant` to
+  `Chemlib.Foundations.UnitSystems`; added `reactionQuotient` with `reactionQuotient_value`,
+  `reactionQuotient_pos`, and `reactionQuotient_unit_invariant`.
+- Added the ten `Premises.*.toQuantity` projections and `toQuantity_pos` theorems to
+  `Chemlib.Foundations.QuantityBridge`, together with `sameDimRatio_ne_zero`, `posRatio`,
+  `posRatio_value`, `posRatio_pos`, and the dimensionless-reading invariance lemmas
+  `dimScale_exp`, `dimScale_log`, `dimScale_rpow`, `dimScale_sameDimRatio`, and
+  `dimScale_reactionQuotient`.
+- Added typed linear-transport laws: `quantityFlux`, `lawQuantityFlux_value`, and
+  `lawQuantityDissipation_nonneg` in `Chemlib.Foundations.LinearTransportClass`;
+  `heterogeneousFlux`, `totalDissipation`, `totalDissipation_nonneg`, and the five
+  `*_quantity_flux` bridges in `Chemlib.Bridges.LinearTransportInterface`.
+- Added typed chemical-law statements and real derivative theorems:
+  `chemicalPotentialQ`, `equilibriumFreeEnergyQ`, `vantHoffSlopeQuantity`,
+  `gibbsHelmholtz_quantity_derivative`, `meanField_quantity_closure`, and
+  `sommerfeldGas_quantity_closure` in `Chemlib.Bridges.DimensionalLaws`;
+  `michaelisMentenQuantity`, `michaelisMenten_hasQuantityDerivAt`, and
+  `michaelisMenten_initialRate_slope` in `Chemlib.Foundations.DimensionalChemistry`;
+  `arrheniusQuantity`, `arrheniusQuantity_exp_deriv`, `eyringQuantity`,
+  `eyringQuantity_bridge`, `autocatalysis_quantity_closure`, `thermalDesorptionRateQ`,
+  `thermalDesorption_quantity_closure`, and `thermalDesorption_quantity_derivative` in
+  `Chemlib.Kinetics.DimensionalKinetics`; `nernstPotentialQuantity`,
+  `nernstPotentialQuantity_bridge`, and `nernst_log_derivative` in
+  `Chemlib.Electrochemistry.DimensionalElectrochemistry`; and `fickFluxGradient`,
+  `fickFluxGradient_hasQuantityDerivAt`, and `fickFluxGradient_profile` in
+  `Chemlib.ChemicalEngineering.DimensionalTransport`.
+- Added the `dim_check` and `unit_convert` tactic wrappers to `Chemlib.Meta.UnitConvertTactics`
+  and routed `unit_convert` through `chemlib_convert` with a `chemlib_units` fallback.
+- Added `ChemlibTest/UnitsInteropV36.lean` exercising the new quantities, derivatives, and
+  tactic guards.
+
+### Semantic Audit, Coverage, and Interop
+
+- Re-audited the 11 dimensional units interop catalog entries (`CORE-FOUND-01`, `CORE-FOUND-02`,
+  `CORE-FOUND-03`, `CORE-FOUND-05`, `CORE-FOUND-06`, `CORE-FOUND-07`, `CORE-FOUND-09`,
+  `CORE-KIN-03`, `CORE-ECHEM-01`, `CORE-CHEMENG-01`, `CORE-META-15`) dual-blind at
+  `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8`; all 11 carry `verified_with_caveats` with
+  consolidated physical caveats, bringing the ledger to **261** `verified_faithful` and
+  **158** `verified_with_caveats` (**0** `stale`).
+- Added [`docs/DIMENSIONAL_COVERAGE.md`](docs/DIMENSIONAL_COVERAGE.md) documenting the
+  seven-dimensional dimensional algebra, the coverage ledger (**378** in-file quantity entries
+  + **13** pure-math exemptions + **7 / 7** physical-bearing companion closures, **385**-entry
+  physical-bearing denominator, and **7** flagship chemical laws with exact Lean FQNs), and
+  the standalone `chemlib-physlib-bridge` interop architecture.
+- Corrected retired-entry wording in `README.md`, `README.zh-CN.md`, `docs/API_EVOLUTION.md`,
+  and `docs/zh-CN/API_EVOLUTION.md`: `formalization.yaml` records **4** `retired_entries`,
+  while the audit ledger keeps **13** historical retired-entry records.
+- Updated `docs/API_MAP.md` and `docs/zh-CN/API_MAP.md` for `dim_check`, `unit_convert`,
+  `Quantity.qpow`/`rpow`, `HasQuantityDerivAt`, and the ten `Premises.toQuantity` projections;
+  regenerated `catalog/ai_index.json`, `docs/ASSUMPTION_LEDGER.md` (both languages), and the
+  blueprint sources.
+- Public API relative to the `v0.34.0` baseline (`catalog/api_baseline.json.gz` unchanged):
+  **16,998** public declarations and **147** global `@[simp]` sites, with **160** added,
+  **0** removed, and **0** changed declarations.
+
 ## [0.35.0] - 2026-12-30
 
 ### Additive Canonical Catalog IDs and Tooling

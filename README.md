@@ -1,6 +1,6 @@
 # chemlib
 
-[![Release](https://img.shields.io/badge/release-v0.35.0-blue)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.36.0-blue)](CHANGELOG.md)
 [![Lean](https://img.shields.io/badge/Lean-4.37.1-purple)](lean-toolchain)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Audit](https://img.shields.io/badge/audit-419%2F419%20fresh-brightgreen)](docs/SEMANTIC_AUDIT.md)
@@ -24,7 +24,7 @@ Add `chemlib` to your `lakefile.toml`:
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.35.0"
+rev = "v0.36.0"
 ```
 
 Fetch the prebuilt `mathlib` oleans with `lake exe cache get`. Prebuilt `chemlib` artifacts
@@ -71,9 +71,9 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 | Metric | Value |
 |---|---:|
 | Lean 4 files | **454** under `Chemlib/` (**432** non-barrel modules + **22** domain `All.lean` barrels) plus the root `Chemlib.lean`, giving **455** compiled modules |
-| Catalog entries | **419** proved (**9,116** registered theorems; **13** retired entries in total) |
+| Catalog entries | **419** proved (**9,116** registered theorems; **4** `retired_entries` in `formalization.yaml`, **13** historical retired-entry audit records in the ledger) |
 | Audited declarations | **9,143** (9,116 catalog theorems + 27 shared `Foundations.Premises` declarations) |
-| Semantic audit verdicts | **268** `verified_faithful` (64.0%), **151** `verified_with_caveats` (36.0%), **0** `stale` |
+| Semantic audit verdicts | **261** `verified_faithful` (62.3%), **158** `verified_with_caveats` (37.7%), **0** `stale` |
 | Kernel theorems / witnesses | **11,012** kernel theorems plus **107** separate `*_nonempty` witnesses (median proof length **4** lines, `<= 2`-line share **28.90%**) |
 | Witnessed premise structures | **121** |
 | `sorry`, non-standard axioms, files over 800 lines | **0**, **0**, **0** |
@@ -97,8 +97,16 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   structures (**27** audited shared declarations); the library declares **121** witnessed
   premise structures in total.
 - **Dimensioned quantities.** `Chemlib.Foundations.Units` defines `Quantity d` indexed by
-  rational SI dimensions, exact defining constants, and unit scales; `Chemlib.Meta`
-  provides the `dim_eq`, `chemlib_simp`, `positivity`, and `fun_prop` extensions.
+  rational SI dimensions over the seven-element `Fintype BaseDimension`, exact defining
+  constants, unit scales, rational `qpow` and dimensionless `rpow` powers, and `exp`/`log`
+  on dimensionless quantities; `Chemlib.Foundations.UnitSystems` provides `UnitScale`,
+  `dimScale`, `toUnits`/`ofUnits`, `reactionQuotient`, and `HasQuantityDerivAt`;
+  `Chemlib.Foundations.QuantityBridge` provides the ten `Premises.*.toQuantity` projections
+  and dimensionless-reading invariance lemmas. `Chemlib.Meta` provides the `dim_eq`,
+  `dim_check`, `unit_convert`, `chemlib_simp`, `positivity`, and `fun_prop` extensions.
+  See [`docs/DIMENSIONAL_COVERAGE.md`](docs/DIMENSIONAL_COVERAGE.md) for the full
+  dimensional algebra, semantic coverage ledger, and `chemlib-physlib-bridge` interop
+  architecture.
 - **Domains.** All **22** domain directories expose an `All` barrel; `import Chemlib`
   re-exports all 22 barrels (including `Chemlib.Bridges.DimensionalLaws` through the
   `Bridges` barrel). Proof
@@ -107,7 +115,8 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   `Chemlib.Meta.Basic`, `StoichTactics`, `ThermoTactics`, `UnitConvertTactics`,
   `MaxwellTactics`, `CRNTactics`) providing `chemlib_pos`, `chemlib_units`,
   `chemlib_simp_all`, `chemlib_stoich`, `chemlib_thermo`, `chemlib_convert`,
-  `chemlib_bound`, `chemlib_maxwell`, `chemlib_crn`, and `chemlib_interval`. Four of
+  `chemlib_bound`, `dim_check`, `unit_convert`, `chemlib_maxwell`, `chemlib_crn`, and
+  `chemlib_interval`. Four of
   these — `chemlib_crn`, `chemlib_maxwell`, `chemlib_convert`, and `chemlib_interval` —
   are genuine `TacticM`/`MetaM` decision procedures deployed in real `Chemlib/`
   theorems; `chemlib_maxwell` consumes an explicit `ContDiffAt ℝ 2` `SliceC2` witness
@@ -125,12 +134,15 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   and exactly one `## Physical Scope` heading in every non-barrel module (G11,
   **432/432**). `scripts/self_test_ci.py` runs deterministic negative fixtures for these
   gates, version parity, linter-bypass patterns, shard digests, and API baseline checks.
-  All **419** catalog entries carry fresh post-`v4.37.1` dual-blind audits (**268**
-  `verified_faithful`, **151** `verified_with_caveats`, **0** `stale`) with **0 / 419**
-  active entries relying on carried baseline records; superseded ledger records are
-  preserved in eight chronological archive shards under `docs/audit_archive/` (each below
-  2 MB). `scripts/api_compat.py` enforces the `v0.34.0` SemVer public API baseline
-  (**16,838** public declarations, **143** global `@[simp]` sites), and
+  All **419** catalog entries carry fresh post-`v4.37.1` dual-blind audits (**261**
+  `verified_faithful`, **158** `verified_with_caveats`, **0** `stale`) with **0 / 419**
+  active entries relying on carried baseline records; 11 dimensional units interop entries
+  were re-audited dual-blind at `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` for `v0.36.0`;
+  superseded ledger records are preserved in eight chronological archive shards under
+  `docs/audit_archive/` (each below 2 MB). `scripts/api_compat.py` enforces the `v0.34.0`
+  SemVer public API baseline (**16,838** public declarations, **143** global `@[simp]`
+  sites); the `v0.36.0` tree exposes **16,998** public declarations and **147** global
+  `@[simp]` sites (**0** removed, **0** changed, **160** added against the baseline), and
   `catalog/api_baseline.json.gz` is checked in. `v0.34.0` upgrades the toolchain to Lean
   `v4.37.1` (Mathlib `v4.37.1`), removes the legacy `Chemlib/Megatheorems/` layer, and
   standardizes `## Physical Scope` headings across all **432** non-barrel modules. This
@@ -171,7 +183,10 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 - [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
   ([中文](docs/zh-CN/SEMANTIC_AUDIT.md)) — the dual-blind audit ledger with verdicts, caveats,
   and watched files.
-- [`Examples/`](Examples/) — 14 compiled end-to-end tutorials; [`ChemlibTest/`](ChemlibTest/) — regression checks for public APIs (including `Automation`, `ChemTactics`, `CoreAPIRegression`, `ElectroSurfaceAPIs`, `FoundationsBridgesAPIs`, `PolymerBioMaterialsAPIs`, `QuantumStatMechAPIs`, `TacticsCRN`, `TacticsCore`, `TacticsMaxwell`, `TacticsUnits`, `ThermoKineticsAPIs`, `Typeclasses`, and `UnitsAndPremises`); [Blueprint portal](https://formalchem.github.io/chemlib/blueprint/); [`CHANGELOG.md`](CHANGELOG.md) — release history.
+- [`docs/DIMENSIONAL_COVERAGE.md`](docs/DIMENSIONAL_COVERAGE.md) — the seven-dimensional
+  SI/ISQ dimensional algebra, semantic coverage ledger, and `chemlib-physlib-bridge`
+  interoperability architecture.
+- [`Examples/`](Examples/) — 14 compiled end-to-end tutorials; [`ChemlibTest/`](ChemlibTest/) — regression checks for public APIs (including `Automation`, `ChemTactics`, `CoreAPIRegression`, `ElectroSurfaceAPIs`, `FoundationsBridgesAPIs`, `PolymerBioMaterialsAPIs`, `QuantumStatMechAPIs`, `TacticsCRN`, `TacticsCore`, `TacticsMaxwell`, `TacticsUnits`, `ThermoKineticsAPIs`, `Typeclasses`, `UnitsAndPremises`, and `UnitsInteropV36`); [Blueprint portal](https://formalchem.github.io/chemlib/blueprint/); [`CHANGELOG.md`](CHANGELOG.md) — release history.
 
 Verify a checkout locally:
 
@@ -209,7 +224,7 @@ If you use `chemlib` in your research, cite it with [`CITATION.cff`](CITATION.cf
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.35.0},
+  version = {0.36.0},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}

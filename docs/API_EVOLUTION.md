@@ -35,8 +35,9 @@ carrying `@[no_expose]` (or placed outside an `@[expose] public section`) keep t
 statement and type stable while withholding their body as an implementation detail.
 
 **Global `@[simp]` policy.** Global `@[simp]` declarations are part of the public
-simplification surface (the `v0.34.0` tree has **143** global `@[simp]` attribute sites;
-`scripts/api_compat.py` reports the count). Adding, removing, or changing the statement of a
+simplification surface (the `v0.34.0` baseline has **143** global `@[simp]` attribute sites
+and the `v0.36.0` tree has **147**; `scripts/api_compat.py` reports the count). Adding,
+removing, or changing the statement of a
 global `@[simp]` declaration is a public API change reviewed under the same SemVer rules;
 `local`/`scoped` simp attributes are implementation details and are not part of the public
 surface. The public attribute sets (`chemlib_simp`, `chemlib_dim`, `chemlib_stoich_simp`,
@@ -144,25 +145,27 @@ internally synchronized:
   `L0`–`L3` derivation depth, or editing caveats without changing any Lean declaration
   signature is a PATCH-level change; additive modules, declarations, attributes, tactics,
   or import paths are MINOR before `v1.0.0`.
-- **Measured `v0.35.0` state.** **454** Lean files under `Chemlib/` (**432** non-barrel
+- **Measured `v0.36.0` state.** **454** Lean files under `Chemlib/` (**432** non-barrel
   modules plus **22** domain `All.lean` barrels) and the root `Chemlib.lean` (**455**
   compiled modules); **419** proved catalog entries (**419 / 419** carrying unique additive
   `canonical_id` values alongside immutable `id` keys) with **9,116** registered theorems;
   **27** audited shared declarations of `Chemlib/Foundations/Premises.lean`; **121**
   premise structures; **432 / 432** non-barrel modules with exactly one `## Physical Scope`
-  heading; **16,838** public API declarations and **143** global `@[simp]` sites in
-  `catalog/api_baseline.json.gz` (zero `.lean` edits and zero `api_compat` diff relative to
-  the `v0.34.0` baseline: `removed=0, changed=0, added=0`); **11,012** kernel theorems plus
-  **107** separate `*_nonempty` witnesses (median proof length **4** lines, `<= 2`-line
-  share **28.90%**); **11** kernel-admitted core classes; **49/49** core `Foundations` /
-  `Composition` / `Structure` modules at `MeasureTheory` = 0 and `Analysis.Fourier` = 0;
-  **13** retired entries; **268** `verified_faithful` / **151** `verified_with_caveats` /
-  **0** `stale` catalog records, with **0 / 419** active entries relying on carried
-  baseline records and superseded records preserved in **8** chronological archive shards
-  under `docs/audit_archive/` (each below 2 MB); `.olean` cache headroom of **1024 MiB**
-  total and **128 MiB** per member in `scripts/get_cache.py`. This is a pre-`v1.0.0`
-  candidate foundation; human domain-chemist review precedes the `v1.0.0` freeze, and full
-  Mathlib parity is not yet claimed.
+  heading; **16,998** public API declarations and **147** global `@[simp]` sites in the
+  `v0.36.0` tree against the `v0.34.0` baseline of **16,838** declarations and **143**
+  global `@[simp]` sites in `catalog/api_baseline.json.gz` (`removed=0, changed=0,
+  added=160`); **11,012** kernel theorems plus **107** separate `*_nonempty` witnesses
+  (median proof length **4** lines, `<= 2`-line share **28.90%**); **11** kernel-admitted
+  core classes; **49/49** core `Foundations` / `Composition` / `Structure` modules at
+  `MeasureTheory` = 0 and `Analysis.Fourier` = 0; **4** `retired_entries` in
+  `formalization.yaml` and **13** historical retired-entry records in the audit ledger;
+  **261** `verified_faithful` / **158** `verified_with_caveats` / **0** `stale` catalog
+  records, with **0 / 419** active entries relying on carried baseline records and
+  superseded records preserved in **8** chronological archive shards under
+  `docs/audit_archive/` (each below 2 MB); `.olean` cache headroom of **1024 MiB** total
+  and **128 MiB** per member in `scripts/get_cache.py`. This is a pre-`v1.0.0` candidate
+  foundation; human domain-chemist review precedes the `v1.0.0` freeze, and full Mathlib
+  parity is not yet claimed.
 
 ### 3.1 Canonical IDs (`v0.35.0`)
 
@@ -217,9 +220,23 @@ Two groups of modules are intentionally retained unsplit prior to `v1.0.0`:
 
 Because Lean Reservoir discovers and indexes qualifying repositories automatically,
 `chemlib` is eligible for automatic indexing without requiring a manual pull request to
-`reservoir-index`. Independently of Reservoir indexing eligibility, `v0.35.0` remains a
+`reservoir-index`. Independently of Reservoir indexing eligibility, `v0.36.0` remains a
 pre-`v1.0.0` release pending external human domain-chemist review of the catalog before
 the `v1.0.0` freeze.
+
+### 3.4 Dimensional units interop (`v0.36.0`)
+
+`v0.36.0` is an additive MINOR release that completes the dimensional units interop
+surface with **0** removed and **0** changed declarations relative to the `v0.34.0`
+baseline (`160` added public declarations; **147** global `@[simp]` sites). The release
+adds `Quantity.qpow`/`rpow`, `HasQuantityDerivAt`, the ten `Premises.*.toQuantity`
+projections, the `dim_check` and `unit_convert` tactic wrappers, and typed quantity
+statements and derivative theorems for chemical, electrochemical, kinetic, and transport
+laws. Eleven affected catalog entries were re-audited dual-blind at
+`73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8`; the coverage ledger, exact Lean FQNs, and the
+standalone `chemlib-physlib-bridge` interoperability architecture are documented in
+[`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md). `formalization.yaml` records **4**
+`retired_entries`, while the audit ledger keeps **13** historical retired-entry records.
 
 ## 4. Promotion rules
 

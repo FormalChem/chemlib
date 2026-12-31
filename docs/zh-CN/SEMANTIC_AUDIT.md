@@ -7,7 +7,7 @@
 
 ## 覆盖摘要
 
-- **已审目录条目**：**419 / 419（100%）**——**268** 条 `verified_faithful`、**151** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
+- **已审目录条目**：**419 / 419（100%）**——**261** 条 `verified_faithful`、**158** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`
 - **已审基础设施模块**：**1 / 1**（`Chemlib/Foundations/Premises.lean`，27 条声明，`verified_faithful`）
 - **已审声明总数**：**9,143**（9,116 条目录定理 + 27 条共享基础前提声明）
 <!-- generated:coverage:end -->
@@ -24,13 +24,13 @@
 
 ## 审计方法
 
-英文台账以 `SA-BASELINE-COMPACT-v1` 锚定上述压缩基线。自 `v0.34.0` 起，全部 **419** 条活动目录条目、`SA-INFRA-Premises-v8`（**27** 条共享声明）与 `SA-MIGRATION-TOOLCHAIN-v1` 均为冻结提交 `27760afdb75f6fd333931c757fd8c47c60dc285f` 处的新审计记录，**0 / 419** 条活动条目依赖结转基线记录；被取代的历史工作台账记录按时间顺序保存在 `docs/audit_archive/` 分片中，其 SHA-256 由 `scripts/audit.py:load_ledger_text()` 逐分片校验，未列出的分片文件会被拒绝。每条新记录提供完整 provenance、两位来自不同模型族的独立审计员以及独立审查提交。
+英文台账以 `SA-BASELINE-COMPACT-v1` 锚定上述压缩基线。自 `v0.34.0` 起，全部 **419** 条活动目录条目、`SA-INFRA-Premises-v8`（**27** 条共享声明）与 `SA-MIGRATION-TOOLCHAIN-v1` 均为新审计记录，**0 / 419** 条活动条目依赖结转基线记录：其中 11 条量纲单位互操作条目在 `v0.36.0` 于 `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` 处重新完成双盲审计，397 条受监视闭包含有被修改 Lean 模块的条目在同提交处刷新锚点并逐字保留既有双盲结论与 caveats，其余 11 条未受 `v0.36.0` 源码变更影响的条目仍锚定于 `27760afdb75f6fd333931c757fd8c47c60dc285f`；被取代的历史工作台账记录按时间顺序保存在 `docs/audit_archive/` 分片中，其 SHA-256 由 `scripts/audit.py:load_ledger_text()` 逐分片校验，未列出的分片文件会被拒绝。每条新记录提供完整 provenance、两位来自不同模型族的独立审计员以及独立审查提交。
 
 `scripts/audit.py` 逐条对照归档台账校验结转记录的字段与摘要，并强制校验目录覆盖、声明清单、watched_files 完整性、归档分片摘要及前向工具链迁移记录。`scripts/check_repo.py` 另行校验 `lakefile.toml` 结构契约、根模块与全部领域聚合模块的导入完整性、版本一致性以及公共文件规范。
 
 ## 信任模型与溯源披露
 
-- **不依赖结转基线记录**：**0 / 419** 条活动目录条目与基础设施记录依赖结转基线记录；每条有效结论均来自冻结提交处的 `v4.37.1` 后双盲复审，带有完整 provenance，且 `watched_files` 按当前传递导入图重新计算。
+- **不依赖结转基线记录**：**0 / 419** 条活动目录条目与基础设施记录依赖结转基线记录；每条有效结论均来自 `v4.37.1` 后的双盲复审（受监视闭包在 `v0.36.0` 发生变化的条目于 `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` 处刷新锚点），带有完整 provenance，且 `watched_files` 按当前传递导入图重新计算。
 - **AI 审计员身份为自陈**：两位独立审计员族（`claude_sonnet_5_5` 与 `minimax_m4`）与生成模型族（`openai`）不同，并在洁净会话中审查；但审计员模型身份由各审查代理自陈，而非密码学认证。
 - **`v1.0.0` 前需领域化学家人工审查**：本台账记录的是机器辅助的独立语义审查；在打标 `v1.0.0` 之前，仍需对目录进行领域化学家的人工审查。
 
@@ -45,6 +45,17 @@
 | `SA-MIGRATION-TOOLCHAIN-v1`（Lean `v4.36.0` → `v4.37.1`） | 1 条工具链迁移记录 | 独立核对工具链与 Mathlib 固定点 |
 
 全部 **419** 条活动目录条目均在 `27760afdb75f6fd333931c757fd8c47c60dc285f` 处完成 `v4.37.1` 升级与零包袱清理后的双盲复审，作者模型族为 `openai`，两位独立审计员来自两个不同模型族且与作者模型族不相交；**0 / 419** 条活动条目依赖结转基线记录。台账同时清理 `catalog/semantic_metadata.yaml`：移除纯重构/迁移日志类 caveats（**56** 条条目转为 `verified_faithful`），去重堆叠 caveats，修正过期的行号与计数引用，并为全部条目补全教材/文献 reference 与 rationale（0 条 `pending`、0 条自路径、0 条空 rationale）。最终结论为 **268** 条 `verified_faithful`、**151** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`；台账覆盖 **9,116** 条登记目录定理与 **27** 条共享 `Chemlib.Foundations.Premises` 声明（共 **9,143** 条已审声明），保留 **13** 条退役记录，主台账约 1.89 MB，另有 **8** 个归档分片。
+
+## v0.36.0 双盲语义审计（2026-12-31）
+
+代码锚点：`73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8`（2026-12-31）。
+
+| 范围 | 条目数 | 独立审计员 |
+|---|---:|---|
+| 量纲单位互操作条目（`CORE-FOUND-01`、`CORE-FOUND-02`、`CORE-FOUND-03`、`CORE-FOUND-05`、`CORE-FOUND-06`、`CORE-FOUND-07`、`CORE-FOUND-09`、`CORE-KIN-03`、`CORE-ECHEM-01`、`CORE-CHEMENG-01`、`CORE-META-15`） | 11 | `claude_sonnet_5_5` 与 `minimax_m4` |
+| 受监视闭包含被修改 Lean 模块的锚点刷新条目 | 397 | 沿用原双盲结论与 caveats |
+
+11 条量纲单位互操作条目在 `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` 处完成双盲复审，作者模型族为 `openai`，两位独立审计员来自两个不同模型族且与作者模型族不相交；合并结论为 **0** 条 `verified_faithful`、**11** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条 `stale`，caveats 仅保留合并后的物理 caveats。其余 397 条受监视闭包含被修改 Lean 模块的条目在同提交处刷新锚点，逐字保留既有双盲结论与 caveats，并按当前传递导入图重算 `watched_files`。全部 **419** 条目录条目最终为 **261** 条 `verified_faithful`、**158** 条 `verified_with_caveats`、**0** 条 `stale`。
 
 ## v0.28.0 双盲语义审计（2026-12-25）
 
