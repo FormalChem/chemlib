@@ -30,6 +30,45 @@ open Chemlib.Foundations.Units
 open Chemlib.Foundations.UnitSystems
 open Chemlib.Foundations.QuantityBridge
 
+example (t : PositiveTemperature) : 0 < t.toQuantity.value := by
+  exact PositiveTemperature.toQuantity_pos t
+
+example (r : GasConstant) : 0 < r.toQuantity.value := by
+  exact GasConstant.toQuantity_pos r
+
+example (k : BoltzmannConstant) : 0 < k.toQuantity.value := by
+  exact BoltzmannConstant.toQuantity_pos k
+
+example (f : FaradayConstant) : 0 < f.toQuantity.value := by
+  exact FaradayConstant.toQuantity_pos f
+
+example (p : PlanckConstant) : 0 < p.toQuantity.value := by
+  exact PlanckConstant.toQuantity_pos p
+
+example (v : PositiveVolume) : 0 < v.toQuantity.value := by
+  exact PositiveVolume.toQuantity_pos v
+
+example (p : PositivePressure) : 0 < p.toQuantity.value := by
+  exact PositivePressure.toQuantity_pos p
+
+example (n : PositiveAmount) : 0 < n.toQuantity.value := by
+  exact PositiveAmount.toQuantity_pos n
+
+example (c : PositiveConcentration) : 0 < c.toQuantity.value := by
+  exact PositiveConcentration.toQuantity_pos c
+
+example (a : PositiveActivity) : 0 < a.toQuantity.value := by
+  exact PositiveActivity.toQuantity_pos a
+
+example (x : Quantity Dimensionless) (hx : 0 < x.value) :
+    0 < (x.zpow (-3 : ℤ)).value := by
+  exact Quantity.zpow_pos x _ hx
+
+example (x : Quantity Dimensionless) (hx : x.value = 0) : ¬ 0 < (x.zpow (-3 : ℤ)).value := by
+  fail_if_success exact Quantity.zpow_pos x _ (by positivity)
+  rw [Quantity.zpow_value, hx]
+  simp
+
 example (x : Quantity Energy) (hx : 0 < x.value) :
     0 < (x.qpow (1 / 2 : ℚ)).value := by
   exact Quantity.qpow_pos x _ hx
