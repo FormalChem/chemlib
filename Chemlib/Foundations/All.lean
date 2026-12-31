@@ -11,6 +11,7 @@ public import Chemlib.Foundations.ConjugatePotential
 public import Chemlib.Foundations.CourantFischer
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.DirectedMatrixTree
+public import Chemlib.Foundations.EntropyVariational
 public import Chemlib.Foundations.ExtensiveHomogeneity
 public import Chemlib.Foundations.Farkas
 public import Chemlib.Foundations.JensenConvexity
@@ -24,6 +25,7 @@ public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Foundations.ReactionBalancing
 public import Chemlib.Foundations.ReversibleGenerator
+public import Chemlib.Foundations.RitzVariational
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Foundations.UnitSystems

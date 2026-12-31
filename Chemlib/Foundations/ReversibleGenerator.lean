@@ -175,7 +175,8 @@ private theorem trajectory_energy_deriv (G : Generator ι) {u : ℝ → (ι → 
       have h := (hasDerivAt_const t (ContinuousLinearMap.proj i)).clm_apply (hu t)
       simpa [ContinuousLinearMap.proj_apply] using h
     have hleft := hcoord.const_mul (G.π i)
-    convert hleft.mul hcoord using 1 <;> ring
+    convert hleft.mul hcoord using 1
+    ring
   have hsum := HasDerivAt.sum (u := (Finset.univ : Finset ι))
     (fun i hi => hterm i)
   convert hsum using 1
@@ -204,7 +205,7 @@ theorem trajectory_relaxation (G : Generator ι) (C : GapCertificate G)
     convert he.mul hn using 1
     · funext z
       simp [energy, Function.comp_def]
-    · simp [energy]
+    · simp
       ring
   have hderiv : ∀ s, (2 * C.gap * weightedNormSq G.π (u s) +
       2 * weightedInner G.π (G.Q *ᵥ u s) (u s)) ≤ 0 := by
@@ -241,12 +242,12 @@ theorem shifted_perron_root (G : Generator ι) [Nonempty ι] (c : ℝ)
     intro i j
     by_cases hij : i = j
     · subst j
-      simp [A, Matrix.one_apply]
+      simp [A]
       linarith [neg_le_of_abs_le (hc i)]
     · simpa [A, Matrix.one_apply, hij] using G.offdiag_nonneg i j hij
   obtain ⟨r, v, hr, hv, hs, he, hdom⟩ := PerronFrobenius.exists_perron hA
   have hpos := PerronFrobenius.irreducible_root_pos hA hI hshift hv
-    (by intro h; simpa [h] using hs) he
+    (by intro h; simp [h] at hs) he
   exact ⟨r, hpos⟩
 
 /-- A reversible generator has a symmetric similarity representative. -/
@@ -257,7 +258,6 @@ theorem symmetricSimilarity_isSymm (G : Generator ι) :
     (symmetricSimilarity G).IsSymm := by
   apply Matrix.IsSymm.ext
   intro i j
-  change symmetricSimilarity G j i = symmetricSimilarity G i j
   simp only [symmetricSimilarity]
   have hpi : 0 < G.π i := G.pi_pos i
   have hpj : 0 < G.π j := G.pi_pos j

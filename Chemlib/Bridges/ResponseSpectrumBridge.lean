@@ -289,7 +289,7 @@ theorem directed_kernel_response {S C R : Type*}
   have hp := Chemlib.Kinetics.ReactionNetwork.linkageWeights_pos N k hk hw a
   exact hp
 
-/-- Positive transfer matrices admit a Perron thermodynamic limit. -/
+/-- Positive transfer matrices have a Perron thermodynamic limit. -/
 theorem transfer_matrix_response {q : ℕ} [NeZero q]
     (T : Matrix (Fin q) (Fin q) ℝ)
     (hT : ∀ i j, 0 ≤ T i j) :

@@ -8,6 +8,7 @@ module
 public import ChemlibTest.Automation
 public import ChemlibTest.AbstractionsPotential
 public import ChemlibTest.AbstractionsResponse
+public import ChemlibTest.AbstractionsVariational
 public import ChemlibTest.ChemTactics
 public import ChemlibTest.Typeclasses
 public import ChemlibTest.UnitsAndPremises

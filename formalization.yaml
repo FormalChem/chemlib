@@ -14114,39 +14114,12 @@ entries:
   verified_declarations:
   - module: Chemlib.Bridges.LegendreMaxwellBridge
     declarations:
-    - Chemlib.Bridges.LegendreMaxwellBridge.thermodynamicManifold_legendre_bridge
-    - Chemlib.Bridges.LegendreMaxwellBridge.canonical_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.vanDerWaals_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.caratheodory_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.boltzmann_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.phaseCanonical_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.maxwellRelations_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.thirdLaw_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.leChatelier_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.entropyProduction_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.equationOfState_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.grandCanonical_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.wyman_duality_anchor
-    - Chemlib.Bridges.LegendreMaxwellBridge.canonical_partition_positive
-    - Chemlib.Bridges.LegendreMaxwellBridge.canonical_heatCapacity_nonneg
-    - Chemlib.Bridges.LegendreMaxwellBridge.phase_gibbs_legendre
-    - Chemlib.Bridges.LegendreMaxwellBridge.legendre_young_bound
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_star_eq_realFenchelConjugate
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_young
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_attained
     - Chemlib.Bridges.LegendreMaxwellBridge.real_fenchel_young_bound
-    - Chemlib.Bridges.LegendreMaxwellBridge.gibbs_helmholtz_legendre
-    - Chemlib.Bridges.LegendreMaxwellBridge.vanDerWaals_pressure_bridge
-    - Chemlib.Bridges.LegendreMaxwellBridge.caratheodory_idealGas_integratingFactor
-    - Chemlib.Bridges.LegendreMaxwellBridge.boltzmann_gibbs_bound
-    - Chemlib.Bridges.LegendreMaxwellBridge.ensemble_legendre_bound
-    - Chemlib.Bridges.LegendreMaxwellBridge.phaseCanonical_molecularLegendre
-    - Chemlib.Bridges.LegendreMaxwellBridge.maxwell_internalEnergy_bridge
-    - Chemlib.Bridges.LegendreMaxwellBridge.thirdLaw_debye_response
-    - Chemlib.Bridges.LegendreMaxwellBridge.leChatelier_inverse_response
-    - Chemlib.Bridges.LegendreMaxwellBridge.entropyProduction_nonneg_bridge
-    - Chemlib.Bridges.LegendreMaxwellBridge.equationOfState_compressibility_bridge
-    - Chemlib.Bridges.LegendreMaxwellBridge.grandCanonical_maxwell_bridge
-    - Chemlib.Bridges.LegendreMaxwellBridge.wyman_covariance_bridge
-    - Chemlib.Bridges.LegendreMaxwellBridge.strict_legendre_gradient_inverse
+    - Chemlib.Bridges.LegendreMaxwellBridge.maxwell_response_symmetry
+    - Chemlib.Bridges.LegendreMaxwellBridge.vanDerWaals_response_nonneg
 - id: M7-W5-EulerGibbsDuhemBridge
   title: Euler and Gibbs--Duhem domain bridges
   domain: Bridges
@@ -14159,17 +14132,10 @@ entries:
   - module: Chemlib.Bridges.EulerGibbsDuhemBridge
     declarations:
     - Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_euler_identity
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.chemicalEquilibrium_gibbsDuhem
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.excessGibbs_gibbsDuhem
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.activityCoefficients_gibbsDuhem
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.nonidealSolution_gibbsDuhem
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_gibbsDuhem
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsPhaseRule_residual
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.chemicalMixture_gibbsDuhem
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.metabolicControl_flux_euler
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.sensitivityControl_flux_sum
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_residual_zero
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_gibbs_euler
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_moleFraction_euler_zero
     - Chemlib.Bridges.EulerGibbsDuhemBridge.catalyticCycle_euler_sum
-    - Chemlib.Bridges.EulerGibbsDuhemBridge.temkin_homogeneous_limit
 - id: M7-W6-PotentialTactics
   title: Potential duality and homogeneity tactics
   domain: Meta
@@ -14218,7 +14184,6 @@ entries:
     - Chemlib.Foundations.OnsagerResponse.parallelConductance_positive
     - Chemlib.Foundations.OnsagerResponse.seriesConductanceScalar_pos
     - Chemlib.Foundations.OnsagerResponse.seriesConductanceMatrix_posDef
-    - Chemlib.Foundations.OnsagerResponse.series_positive
     - Chemlib.Foundations.OnsagerResponse.scalar_positive
     - Chemlib.Foundations.OnsagerResponse.twoStateResponseOperator_nonzero
 - id: M7-W8-ReversibleGenerator
@@ -14307,6 +14272,65 @@ entries:
     - Chemlib.Meta.ResponseTactics.linear_transport_dissip
     - Chemlib.Meta.ResponseTactics.response_dissip
 
+- id: M7-W11-RitzVariational
+  title: Rayleigh--Ritz variational principles
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/RitzVariational.lean
+  canonical_id: Foundations.RitzVariational
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.RitzVariational
+    declarations:
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_smul
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_eigenvector
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_ge_minEig
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_subspace_anti
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_eq_minEig_iff
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_isHermitian
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_offDiagonal
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_lower
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_trial_upper
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_attained
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_minEig
+- id: M7-W12-EntropyVariational
+  title: Entropy variational principles
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/EntropyVariational.lean
+  canonical_id: Foundations.EntropyVariational
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.EntropyVariational
+    declarations:
+    - Chemlib.Foundations.EntropyVariational.boltzmannDist_pos
+    - Chemlib.Foundations.EntropyVariational.boltzmannDist_isProbDist
+    - Chemlib.Foundations.EntropyVariational.klDivergence_nonneg
+    - Chemlib.Foundations.EntropyVariational.klDivergence_eq_zero_iff
+    - Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_eq_equilibrium_add_kl
+    - Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_ge_equilibrium
+    - Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_eq_equilibrium_iff
+    - Chemlib.Foundations.EntropyVariational.jensen_free_energy_bound
+    - Chemlib.Foundations.EntropyVariational.bogoliubov_upper_bound
+- id: M7-W13-VariationalBridge
+  title: Variational domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/VariationalBridge.lean
+  canonical_id: Bridges.VariationalBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.VariationalBridge
+    declarations:
+    - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_rayleigh_bound
+    - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_subspace_nesting
+    - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_minimizer
+    - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_nonneg
+    - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_eq_zero
+    - Chemlib.Bridges.VariationalBridge.freeEnergyPerturbation_bogoliubov
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03

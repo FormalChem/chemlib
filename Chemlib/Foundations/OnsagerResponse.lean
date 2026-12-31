@@ -19,7 +19,8 @@ public import Chemlib.Foundations.LinearTransportClass
 
 The response matrix acts on a finite family of conjugate forces. A parity matrix records
 which forces reverse under time reversal. Positive semidefiniteness describes passive
-symmetric response. Parallel conductances add, while series conductances add resistances.
+symmetric response. Parallel conductances add, while resistance matrices combine through
+the inverse of their sum.
 -/
 
 @[expose] public section
@@ -150,13 +151,6 @@ theorem seriesConductanceMatrix_posDef [DecidableEq ι] (A C : Matrix ι ι ℝ)
   unfold seriesConductanceMatrix
   exact Matrix.PosDef.inv (Matrix.PosDef.add (Matrix.PosDef.inv hA) (Matrix.PosDef.inv hC))
 
-/-- A legacy name for the parallel composition law. -/
-def series (A C : Matrix ι ι ℝ) : Matrix ι ι ℝ := parallelConductance A C
-
-theorem series_positive (A C : Matrix ι ι ℝ) (hA : IsPositiveSemidefinite A)
-    (hC : IsPositiveSemidefinite C) : IsPositiveSemidefinite (series A C) := by
-  exact parallelConductance_positive A C hA hC
-
 /-- A scalar response embedded as the one-state matrix. -/
 def scalarResponse (a : ℝ) : Matrix (Fin 1) (Fin 1) ℝ := fun _ _ => a
 
@@ -170,8 +164,12 @@ theorem scalar_positive {a : ℝ} (ha : 0 ≤ a) :
 /-- A concrete symmetric involution with two distinct parities. -/
 def twoStateParityMatrix : ParityMatrix (Fin 2) where
   E := Matrix.diagonal ![1, -1]
-  square := by ext i j <;> fin_cases i <;> fin_cases j <;> norm_num
-  symmetric := by ext i j <;> fin_cases i <;> fin_cases j <;> norm_num
+  square := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num
+  symmetric := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num
 
 /-- A concrete nonzero two-state response operator. -/
 def twoStateResponseOperator : ResponseOperator (Fin 2) where
@@ -188,8 +186,7 @@ def twoStateResponseOperator : ResponseOperator (Fin 2) where
     intro B
     change IsPositiveSemidefinite (symmetricPart (Matrix.diagonal ![2, 3]))
     intro x
-    simp [symmetricPart, dissipation, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
-      Function.swap]
+    simp [symmetricPart, dissipation, Matrix.mulVec, dotProduct]
     nlinarith [sq_nonneg (x 0), sq_nonneg (x 1)]
 
 theorem twoStateResponseOperator_nonzero : twoStateResponseOperator.L 0 ≠ 0 := by
@@ -197,6 +194,6 @@ theorem twoStateResponseOperator_nonzero : twoStateResponseOperator.L 0 ≠ 0 :=
     intro h
     have hentry := congrFun (congrFun h 0) 0
     norm_num at hentry
-  simpa [twoStateResponseOperator] using hmat
+  simp [twoStateResponseOperator] at hmat ⊢
 
 end Chemlib.Foundations.OnsagerResponse

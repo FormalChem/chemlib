@@ -4033,7 +4033,7 @@ entries:
   M7-W4-LegendreMaxwellBridge:
     record_id: SA-M7-W4-LegendreMaxwellBridge-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Bridges.LegendreMaxwellBridge.canonical_partition_positive
+    primary_theorem: Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_young
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4082,6 +4082,31 @@ entries:
     record_id: SA-M7-W10-ResponseTactics-v1
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.ResponseTactics.flux_force_nonneg
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+
+  M7-W11-RitzVariational:
+    record_id: SA-M7-W11-RitzVariational-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.RitzVariational.rayleighQuotient_ge_minEig
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W12-EntropyVariational:
+    record_id: SA-M7-W12-EntropyVariational-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_ge_equilibrium
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W13-VariationalBridge:
+    record_id: SA-M7-W13-VariationalBridge-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Bridges.VariationalBridge.freeEnergyPerturbation_bogoliubov
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:

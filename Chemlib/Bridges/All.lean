@@ -16,6 +16,7 @@ public import Chemlib.Bridges.PhaseCanonicalBridge
 public import Chemlib.Bridges.ResponseSpectrumBridge
 public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Bridges.ThermodynamicCrossDomain
+public import Chemlib.Bridges.VariationalBridge
 
 /-!
 # Bridges barrel module
