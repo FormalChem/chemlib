@@ -36,7 +36,7 @@ open Chemlib.Bridges.LegendreMaxwellBridge
 example (f : ℝ → ℝ) {x p : ℝ}
     (hb : BddAbove ((fun y => p * y - f y) '' (Set.univ : Set ℝ))) :
     p * x ≤ f x + realFenchelConjugate f p := by
-  exact real_fenchel_young_bound f hb
+  exact fenchel_young realPairing f hb
 
 example (f g : ℝ → ℝ) {U : Set ℝ}
     (ho : IsOpen U) (hc : Convex ℝ U) (hs : StrictConvexOn ℝ U f)

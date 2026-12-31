@@ -40,6 +40,7 @@ open Chemlib.SurfaceAndCatalysis.IsothermClass
 open Chemlib.Thermodynamics.EquationOfStateClass
 open Chemlib.Foundations
 
+/-- Evaluates positivity of a canonical partition function. -/
 @[positivity CanonicalEnsemble.partitionZ _]
 meta def evalPartitionZ : PositivityExt where
   eval {u α} _ p? e :=
@@ -51,6 +52,7 @@ meta def evalPartitionZ : PositivityExt where
         assertInstancesCommute
         pure (.positive q(CanonicalEnsemble.partitionZ_pos $m))
       | _, _, _ => pure .none
+/-- Evaluates nonnegativity of canonical energy variance. -/
 @[positivity CanonicalEnsemble.energyVariance _]
 meta def evalEnergyVariance : PositivityExt where
   eval {u α} _ p? e :=
@@ -62,6 +64,7 @@ meta def evalEnergyVariance : PositivityExt where
         assertInstancesCommute
         pure (.nonnegative q(CanonicalEnsemble.energyVariance_nonneg $m))
       | _, _, _ => pure .none
+/-- Evaluates nonnegativity of canonical heat capacity. -/
 @[positivity CanonicalEnsemble.heatCapacity _]
 meta def evalHeatCapacity : PositivityExt where
   eval {u α} _ p? e :=
@@ -73,31 +76,106 @@ meta def evalHeatCapacity : PositivityExt where
         assertInstancesCommute
         pure (.nonnegative q(Chemlib.StatisticalMechanics.CanonicalSystem.heatCapacity_nonneg $m))
       | _, _, _ => pure .none
-@[positivity @Chemlib.Thermodynamics.ThermodynamicPhase.temperature _ _ _ _]
-meta def evalTemperature : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.Thermodynamics.ThermodynamicPhase.pressure _ _ _ _]
-meta def evalPressure : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.Thermodynamics.ThermodynamicPhase.molarVolume _ _ _ _]
+/-- Evaluates positivity of a phase molar volume. -/
+@[positivity @Chemlib.Thermodynamics.ThermodynamicPhase.molarVolume _ _ _ _ _ _]
 meta def evalMolarVolume : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.Kinetics.ActivatedRateClass.ActivatedRateLaw.rate _ _]
+  eval {u α} _ p? e :=
+    match p? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ),
+          ~q(@ThermodynamicPhase.molarVolume $P $S $instS $instM $instP $p) =>
+        assertInstancesCommute
+        pure (.positive q(@ThermodynamicPhase.volume_pos $P $S $instS $instM $instP $p))
+      | _, _, _ => pure .none
+/-- Evaluates positivity of an activated rate under positive temperature. -/
+@[positivity @Chemlib.Kinetics.ActivatedRateClass.ActivatedRateLaw.rate _ _ _ _]
 meta def evalActivatedRate : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.SurfaceAndCatalysis.IsothermClass.AdsorptionIsotherm.coverage _ _]
+  eval {u α} _ p? e :=
+    match p? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@ActivatedRateLaw.rate $M $inst $m $T) =>
+        let some hT := (← core q(inferInstance) (some q(inferInstance)) T).toPositive
+          | return .none
+        assertInstancesCommute
+        pure (.positive q(@rate_pos $M $inst $m $T $hT))
+      | _, _, _ => pure .none
+/-- Evaluates nonnegativity of adsorption coverage. -/
+@[positivity @Chemlib.SurfaceAndCatalysis.IsothermClass.AdsorptionIsotherm.coverage _ _ _ _]
 meta def evalCoverage : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.minVolume _]
+  eval {u α} _ p? e :=
+    match p? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@AdsorptionIsotherm.coverage $M $inst $m $p) =>
+        let some hp := (← core q(inferInstance) (some q(inferInstance)) p).toNonneg
+          | return .none
+        assertInstancesCommute
+        pure (.nonnegative q(@AdsorptionIsotherm.coverage_nonneg $M $inst $m $p $hp))
+      | _, _, _ => pure .none
+/-- Evaluates nonnegativity of an equation-of-state minimum volume. -/
+@[positivity @Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.minVolume _ _ _]
 meta def evalMinVolume : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.gasConstant _]
+  eval {u α} _ p? e :=
+    match p? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@EquationOfState.minVolume $M $inst $m) =>
+        assertInstancesCommute
+        pure (.nonnegative q(@EquationOfState.minVolume_nonneg $M $inst $m))
+      | _, _, _ => pure .none
+/-- Evaluates positivity of an equation-of-state gas constant. -/
+@[positivity @Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.gasConstant _ _ _]
 meta def evalEquationGasConstant : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.Foundations.ChemicalMixture.activity _ _ _]
+  eval {u α} _ p? e :=
+    match p? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@EquationOfState.gasConstant $M $inst $m) =>
+        assertInstancesCommute
+        pure (.positive q(@EquationOfState.gasConstant_pos $M $inst $m))
+      | _, _, _ => pure .none
+/-- Evaluates positivity of a mixture activity. -/
+@[positivity @Chemlib.Foundations.ChemicalMixture.activity _ _ _ _ _ _]
 meta def evalActivity : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
-@[positivity @Chemlib.Foundations.ChemicalMixture.moles _ _ _]
+  eval {u α} _ p? e :=
+    match p? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@ChemicalMixture.activity $M $S $instS $instM $m $i) =>
+        assertInstancesCommute
+        pure (.positive q(@ChemicalMixture.activity_pos $M $S $instS $instM $m $i))
+      | _, _, _ => pure .none
+/-- Evaluates nonnegativity of a mixture amount. -/
+@[positivity @Chemlib.Foundations.ChemicalMixture.moles _ _ _ _ _ _]
 meta def evalMoles : PositivityExt where
-  eval {_ _} _ _ _ := pure .none
+  eval {u α} _ p? e :=
+    match p? with
+    | none => pure .none
+    | some _ => do
+      assertInstancesCommute
+      match u, α, e with
+      | 0, ~q(ℝ), ~q(@ChemicalMixture.moles $M $S $instS $instM $m $i) =>
+        assertInstancesCommute
+        pure (.nonnegative q(@ChemicalMixture.moles_nonneg $M $S $instS $instM $m $i))
+      | _, _, _ => pure .none
+
+/-- A canonical ensemble has a strictly positive partition function. -/
+theorem canonical_partitionZ_pos {M : Type*} [CanonicalEnsemble M] (m : M) :
+    0 < CanonicalEnsemble.partitionZ m :=
+  CanonicalEnsemble.partitionZ_pos m
+
 end Chemlib.Meta.PositivityClasses

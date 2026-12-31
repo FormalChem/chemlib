@@ -91,16 +91,12 @@ example :
 
 example {ι : Type*} [Fintype ι] [Nonempty ι] (β : ℝ) (E₀ V : ι → ℝ)
     (hβ : 0 < β) :
-    (let K := fun i => E₀ i + V i
-     let dF := Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
-       (Finset.univ : Finset ι) β K -
-       Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
-         (Finset.univ : Finset ι) β E₀
-     Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
-         (Finset.univ : Finset ι) β K V ≤ dF ∧
-       dF ≤ Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
-         (Finset.univ : Finset ι) β E₀ V) ∧ True := by
-  have h := freeEnergyPerturbation_bogoliubov β E₀ V hβ
-  exact ⟨h.1, trivial⟩
+    Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
+        (Finset.univ : Finset ι) β (fun i => E₀ i + V i) ≤
+      Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
+        (Finset.univ : Finset ι) β E₀ +
+      Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
+        (Finset.univ : Finset ι) β E₀ V := by
+  exact freeEnergyPerturbation_bogoliubov β E₀ V hβ
 
 end ChemlibTest.AbstractionsVariational

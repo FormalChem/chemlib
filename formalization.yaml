@@ -14326,6 +14326,9 @@ entries:
     declarations:
     - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_rayleigh_bound
     - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_subspace_nesting
+    - Chemlib.Bridges.VariationalBridge.boltzmannDist_eq_boltz
+    - Chemlib.Bridges.VariationalBridge.freeEnergy_eq_equilibriumFreeEnergy
+    - Chemlib.Bridges.VariationalBridge.expectation_eq_boltzmann_sum
     - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_minimizer
     - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_nonneg
     - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_eq_zero
@@ -14412,8 +14415,6 @@ entries:
     - Chemlib.Bridges.FluxContinuityBridge.stoichiometric_left_nullspace
     - Chemlib.Bridges.FluxContinuityBridge.stoichiometric_moiety_conserved
     - Chemlib.Bridges.FluxContinuityBridge.cstr_steady_outflow
-    - Chemlib.Bridges.FluxContinuityBridge.flash_total_balance
-    - Chemlib.Bridges.FluxContinuityBridge.flash_component_balance
     - Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant
 
 - id: M7-W18-BalanceTactics
@@ -14440,10 +14441,7 @@ entries:
   verified_declarations:
   - module: Chemlib.Meta.PositivityPremises
     declarations:
-    - Chemlib.Meta.PositivityPremises.evalTemperature
-    - Chemlib.Meta.PositivityPremises.evalQuantityExp
-    - Chemlib.Meta.PositivityPremises.evalQuantityQpow
-    - Chemlib.Meta.PositivityPremises.evalQuantityRpow
+    - Chemlib.Meta.PositivityPremises.quantity_rpow_value_pos_of_value_pos
 - id: M7-W20-PositivityClasses
   title: Certified class projection positivity automation
   domain: Meta
@@ -14455,9 +14453,7 @@ entries:
   verified_declarations:
   - module: Chemlib.Meta.PositivityClasses
     declarations:
-    - Chemlib.Meta.PositivityClasses.evalPartitionZ
-    - Chemlib.Meta.PositivityClasses.evalEnergyVariance
-    - Chemlib.Meta.PositivityClasses.evalHeatCapacity
+    - Chemlib.Meta.PositivityClasses.canonical_partitionZ_pos
 - id: M7-W21-GcongrClasses
   title: Monotonicity automation for chemistry abstractions
   domain: Meta
@@ -14486,19 +14482,6 @@ entries:
     - Chemlib.Meta.FunPropClasses.continuous_quantity_mk
     - Chemlib.Meta.FunPropClasses.continuous_partitionFn
     - Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp
-- id: M7-W23-AbstractionSimpSets
-  title: Opt-in simplification for abstraction identities
-  domain: Meta
-  kind: core_library
-  path: Chemlib/Meta/AbstractionSimpSets.lean
-  canonical_id: Meta.AbstractionSimpSets
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: Chemlib.Meta.AbstractionSimpSets
-    declarations:
-    - Chemlib.Meta.AbstractionSimpSets.chemlib_abstraction_simp
-
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03

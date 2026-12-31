@@ -141,12 +141,11 @@ open Chemlib.Foundations.EntropyVariational
     partitionFn β E₂ ≤ partitionFn β E₁ := by
   unfold partitionFn
   apply Finset.sum_le_sum
-  intro i hi
+  intro i _
   apply Real.exp_le_exp.mpr
   exact mul_le_mul_of_nonpos_left (hE i) (neg_nonpos.mpr hβ)
 
-theorem equilibriumFreeEnergy_partition {ι : Type*} [Fintype ι]
-    [Nonempty ι] {β : ℝ} (hβ : 0 < β) {Z₁ Z₂ : ℝ}
+theorem equilibriumFreeEnergy_partition {β : ℝ} (hβ : 0 < β) {Z₁ Z₂ : ℝ}
     (h₁ : 0 < Z₁) (h₂ : 0 < Z₂) (h : Z₁ ≤ Z₂) :
     -(1 / β) * Real.log Z₂ ≤ -(1 / β) * Real.log Z₁ := by
   rcases h.eq_or_lt with rfl | hlt

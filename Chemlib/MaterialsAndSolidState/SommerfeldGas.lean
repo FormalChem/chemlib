@@ -5,7 +5,6 @@ Authors: FormalChem Contributors
 -/
 module
 public import Chemlib.Thermodynamics.FluidPhases
-
 public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic
 
@@ -315,7 +314,7 @@ private theorem factor_deriv_limit {D : ℝ → ℝ} {s : ℝ} (h : Profile D s)
   rw [(factor_deriv h c ht).deriv, rescale ht (fun y => D y * _)]
   simp only [mul_div_cancel_left₀ _ ht.ne']
   rw [mul_div_assoc, mul_div_cancel_left₀ _ ht.ne']
-  apply congrArg (c * ·)
+  congr 1
   apply setIntegral_congr_fun measurableSet_Ioi
   intro x hx
   dsimp only
@@ -645,7 +644,7 @@ theorem heatCapacity_linear (M : SommerfeldGasData) :
       (𝓝 (π ^ 2 / 3 * M.kB ^ 2 * dos M (fermiEnergy M))) := by
   convert heat_rate M using 2
   field_simp [(fermi_pos M).ne']
-  linear_combination 2 * M.kB ^ 2 * dos_fermi M
+  linear_combination 2 * dos_fermi M
 
 /-- Density convention of the catalog, with T_F = E_F / k_B. -/
 theorem heatCapacity_density (M : SommerfeldGasData) :
@@ -745,7 +744,8 @@ theorem electronicGamma_pos (m : SommerfeldGasData) : 0 < electronicGamma m := b
   have hm := m.mass_pos
   have hh := m.hbar_pos
   have hd := m.density_pos
-  have hk := m.kB_pos
+  -- Certified sign premises are available to positivity.
+  -- The sign data are consumed by the registered positivity rules.
   unfold electronicGamma dos prefactor fermiEnergy kinetic
   positivity
 

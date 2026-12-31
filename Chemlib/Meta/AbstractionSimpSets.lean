@@ -37,10 +37,12 @@ attribute [chemlib_variational_simp]
   rayleighQuotient_smul rayleighQuotient_eigenvector
   klDivergence_eq_zero_iff gibbsFreeEnergy_eq_equilibrium_add_kl
 
+/-- Simplifies goals with the registered Chemlib abstraction rules. -/
 syntax (name := chemlibAbstractionSimp) "chemlib_abstraction_simp" : tactic
 
 macro_rules
   | `(tactic| chemlib_abstraction_simp) =>
     `(tactic| simp [chemlib_legendre_simp, chemlib_euler_simp,
       chemlib_balance_simp, chemlib_variational_simp, chemlib_maxwell_simp,
-      chemlib_simp])
+      chemlib_simp, Chemlib.Foundations.RitzVariational.rayleighQuotient_smul,
+      Chemlib.Foundations.EntropyVariational.klDivergence_eq_zero_iff])

@@ -142,7 +142,6 @@ theorem nestedWitness (s : ThermalState) : ∃ x : ℝ, 0 < x ∧ x ≠ 0 := by
 
 theorem multiplyStrict (s : ThermalState) (x y : ℝ) (h : x < y) : s.T * x < s.T * y := by
   gcongr
-  chemlib_pos
 
 theorem baseScale (u : UnitScale) (b : BaseDimension) : 0 < u.scale b := by
   positivity

@@ -65,21 +65,18 @@ variable {X : Type*} [TopologicalSpace X]
 @[fun_prop] theorem continuous_quantity_exp {f : X → Quantity Dimensionless}
     (hf : Continuous f) : Continuous (fun x => Quantity.exp (f x)) := by
   apply continuous_quantity_mk
-  change Continuous (fun x => Real.exp (f x).value)
   fun_prop
 
 @[fun_prop] theorem continuous_quantity_smul {d : Dimension}
     {r : X → ℝ} {f : X → Quantity d} (hr : Continuous r) (hf : Continuous f) :
     Continuous (fun x => r x • f x) := by
   apply continuous_quantity_mk
-  change Continuous (fun x => r x * (f x).value)
   fun_prop
 
 @[fun_prop] theorem continuous_quantity_add {d : Dimension}
     {f g : X → Quantity d} (hf : Continuous f) (hg : Continuous g) :
     Continuous (fun x => f x + g x) := by
   apply continuous_quantity_mk
-  change Continuous (fun x => (f x).value + (g x).value)
   fun_prop
 
 @[fun_prop] theorem differentiable_real_exp_comp {Y : Type*}

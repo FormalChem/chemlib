@@ -4130,7 +4130,7 @@ entries:
   M7-W16-DissipativeChannelBridge:
     record_id: SA-M7-W16-DissipativeChannelBridge-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_nonneg
+    primary_theorem: Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_nonneg
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4138,7 +4138,7 @@ entries:
   M7-W17-FluxContinuityBridge:
     record_id: SA-M7-W17-FluxContinuityBridge-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Bridges.FluxContinuityBridge.stoichiometric_moiety_conserved
+    primary_theorem: Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4154,7 +4154,7 @@ entries:
   M7-W19-PositivityPremises:
     record_id: SA-M7-W19-PositivityPremises-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Meta.PositivityPremises.evalTemperature
+    primary_theorem: Chemlib.Meta.PositivityPremises.quantity_rpow_value_pos_of_value_pos
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4162,7 +4162,7 @@ entries:
   M7-W20-PositivityClasses:
     record_id: SA-M7-W20-PositivityClasses-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Meta.PositivityClasses.evalPartitionZ
+    primary_theorem: Chemlib.Meta.PositivityClasses.canonical_partitionZ_pos
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4179,14 +4179,6 @@ entries:
     record_id: SA-M7-W22-FunPropClasses-v1
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.FunPropClasses.continuous_quantity_mk
-    reference: Lean 4 Reference Manual and Mathlib4 documentation.
-    rationale: Pending semantic review for this additive module.
-    caveats_en:
-    - Pending independent semantic review.
-  M7-W23-AbstractionSimpSets:
-    record_id: SA-M7-W23-AbstractionSimpSets-v1
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Meta.AbstractionSimpSets.chemlib_abstraction_simp
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:

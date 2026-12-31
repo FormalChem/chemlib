@@ -56,9 +56,10 @@ private theorem rayleighQuotient_formula (A : Matrix n n ℝ) (x : EuclideanSpac
   change RCLike.re (inner ℝ (A.toEuclideanLin x) x) / ‖x‖ ^ 2 = _
   rw [show ‖x‖ ^ 2 = dotProduct x.ofLp x.ofLp by
     rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
-    simp [dotProduct]
+    simp only [inner_self_eq_norm_sq_to_K, Real.norm_eq_abs, RCLike.ofReal_real_eq_id,
+      id_eq, sq_abs]
     apply Finset.sum_congr rfl
-    intro i hi
+    intro i _
     ring]
   congr 1
 
@@ -87,23 +88,22 @@ theorem rayleighQuotient_ge_minEig [Nonempty n] {A : Matrix n n ℝ} (hA : A.IsH
   exact ⟨x, Submodule.mem_top, hx, rfl⟩
 
 /-- The Rayleigh quotient values on a nonzero part of a trial subspace. -/
-def subspaceValues (A : Matrix n n ℝ) (V : Submodule ℝ (EuclideanSpace ℝ n)) : Set ℝ :=
-  CourantFischer.values A V
+def subspaceValues (A : Matrix n n ℝ) (V : Submodule ℝ (n → ℝ)) : Set ℝ :=
+  {r | ∃ x ∈ V, x ≠ 0 ∧ rayleighQuotient A (WithLp.toLp 2 x) = r}
 
 /-- Nested nontrivial trial spaces have ordered infima of Rayleigh quotients. -/
 theorem rayleighQuotient_subspace_anti {A : Matrix n n ℝ}
     [Nonempty n] (hA : A.IsHermitian)
-    {V₁ V₂ : Submodule ℝ (EuclideanSpace ℝ n)} (hV : V₁ ≤ V₂)
-    (h₁ : ∃ v ∈ V₁, v ≠ 0) :
+    {V₁ V₂ : Submodule ℝ (n → ℝ)} (hV : V₁ ≤ V₂) (h₁ : ∃ v ∈ V₁, v ≠ 0) :
     BddBelow (subspaceValues A V₂) ∧
       sInf (subspaceValues A V₂) ≤ sInf (subspaceValues A V₁) := by
   have hbelow : BddBelow (subspaceValues A V₂) := by
     refine ⟨minEig A hA, ?_⟩
-    rintro _ ⟨x, hx, hx0, rfl⟩
-    exact rayleighQuotient_ge_minEig hA hx0
+    rintro _ ⟨x, _hx, hx0, rfl⟩
+    exact rayleighQuotient_ge_minEig hA ((WithLp.toLp_eq_zero 2).not.mpr hx0)
   refine ⟨hbelow, csInf_le_csInf hbelow ?_ ?_⟩
   · obtain ⟨v, hv, hv0⟩ := h₁
-    exact ⟨rayleighQuotient A v, ⟨v, hv, hv0, rfl⟩⟩
+    exact ⟨rayleighQuotient A (WithLp.toLp 2 v), ⟨v, hv, hv0, rfl⟩⟩
   · rintro _ ⟨x, hx, hx0, rfl⟩
     exact ⟨x, hV hx, hx0, rfl⟩
 
@@ -166,7 +166,7 @@ theorem twoStateRitzMatrix_minEig :
     minEig twoStateRitzMatrix twoStateRitzMatrix_isHermitian = 1 := by
   let V := (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin 2)))
   have hbound : ∀ r ∈ CourantFischer.values twoStateRitzMatrix V, 1 ≤ r := by
-    rintro r ⟨x, hx, hx0, rfl⟩
+    rintro r ⟨x, _hx, hx0, rfl⟩
     exact twoStateRitzMatrix_lower x hx0
   have hmem : (1 : ℝ) ∈ CourantFischer.values twoStateRitzMatrix V := by
     refine ⟨WithLp.toLp 2 ![1, -1], Submodule.mem_top, ?_, ?_⟩

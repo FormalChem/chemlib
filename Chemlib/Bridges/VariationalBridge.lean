@@ -39,7 +39,7 @@ open Chemlib.QuantumChemistry.HylleraasUndheimMacDonald
 noncomputable section
 
 /-- The projected Hamiltonian obeys the Rayleigh--Ritz lower bound. -/
-theorem quantumHamiltonian_rayleigh_bound {n m : Type*} [Fintype n] [DecidableEq n]
+theorem quantumHamiltonian_rayleigh_bound {n m : Type*} [Fintype n]
     [Fintype m] [DecidableEq m] [Nonempty m] (P : TrialFrame ℝ n m)
     {A : Matrix n n ℝ} (hA : A.IsHermitian)
     {x : EuclideanSpace ℝ m} (hx : x ≠ 0) :
@@ -51,19 +51,55 @@ theorem quantumHamiltonian_rayleigh_bound {n m : Type*} [Fintype n] [DecidableEq
 
 /-- Nested trial frames give the Ritz ordering furnished by the
 Hylleraas--Undheim--MacDonald theorem. -/
-theorem quantumHamiltonian_subspace_nesting {K n m l : Type*} [RCLike K]
+theorem quantumHamiltonian_subspace_nesting {n m l : Type*}
     [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
-    [Fintype l] [DecidableEq l] (P : TrialFrame K n m) (Q : TrialFrame K n l)
-    {A : Matrix n n K} (hA : A.IsHermitian)
-    (hV : trialSpace P ≤ trialSpace Q) (k : Fin (Fintype.card m)) :
-    ∃ j : Fin (Fintype.card l), j.val = k.val ∧
-      ritzEnergy Q hA j ≤ ritzEnergy P hA k := by
-  have h := ritz_monotone P Q hA hV k
-  exact ⟨_, rfl, h⟩
+    [Fintype l] [DecidableEq l] [Nonempty m] (P : TrialFrame ℝ n m)
+    (Q : TrialFrame ℝ n l) {A : Matrix n n ℝ} (hA : A.IsHermitian)
+    (hV : trialSpace P ≤ trialSpace Q) :
+    sInf (subspaceValues A (trialSpace Q)) ≤ sInf (subspaceValues A (trialSpace P)) := by
+  have hne_n : Nonempty n := by
+    by_contra hn
+    have hEmpty : IsEmpty n := not_nonempty_iff.mp hn
+    obtain ⟨i⟩ := (inferInstance : Nonempty m)
+    have hdiag : (Matrix.conjTranspose P.columns * P.columns) i i =
+        (1 : Matrix m m ℝ) i i := by
+      rw [P.orthonormal]
+    have huniv : (Finset.univ : Finset n) = ∅ :=
+      Finset.univ_eq_empty_iff.mpr hEmpty
+    rw [Matrix.mul_apply, huniv] at hdiag
+    have hzero_one : (0 : ℝ) = 1 := by
+      simpa only [Finset.sum_empty, Matrix.one_apply, ite_true] using hdiag
+    exact zero_ne_one hzero_one
+  obtain ⟨i⟩ := (inferInstance : Nonempty m)
+  let c : m → ℝ := Pi.single i 1
+  have hc : c ≠ 0 := by
+    intro h
+    have hi := congrFun h i
+    have hcontra : (1 : ℝ) = 0 := by
+      simpa only [c, Pi.single_eq_same, Pi.zero_apply] using hi
+    exact one_ne_zero hcontra
+  let v : n → ℝ := Matrix.mulVec P.columns c
+  have hv : v ≠ 0 := by
+    intro hzero
+    have hcv : c = 0 := by
+      calc
+        c = Matrix.mulVec (1 : Matrix m m ℝ) c := (Matrix.one_mulVec c).symm
+        _ = Matrix.mulVec (Matrix.conjTranspose P.columns * P.columns) c := by
+          rw [P.orthonormal]
+        _ = Matrix.mulVec (Matrix.conjTranspose P.columns)
+            (Matrix.mulVec P.columns c) := by
+          rw [Matrix.mulVec_mulVec]
+        _ = 0 := by simp [v, hzero]
+    exact hc hcv
+  have hmem : v ∈ trialSpace P := by
+    change v ∈ LinearMap.range P.columns.mulVecLin
+    refine ⟨c, ?_⟩
+    simp [v]
+  exact (rayleighQuotient_subspace_anti hA hV ⟨v, hmem, hv⟩).2
 
 /-- A stationary projected Rayleigh quotient is the corresponding Ritz eigenvector. -/
-theorem quantumHamiltonian_minimizer {n m : Type*} [Fintype n] [DecidableEq n]
-    [Fintype m] [DecidableEq m] [Nonempty m] {A : Matrix n n ℝ}
+theorem quantumHamiltonian_minimizer {n m : Type*} [Fintype n]
+    [Fintype m] [DecidableEq m] {A : Matrix n n ℝ}
     (P : TrialFrame ℝ n m) (hA : A.IsHermitian)
     {x : EuclideanSpace ℝ m} (hx : x ≠ 0)
     (hs : ∀ v : EuclideanSpace ℝ m,
@@ -78,25 +114,25 @@ theorem quantumHamiltonian_minimizer {n m : Type*} [Fintype n] [DecidableEq n]
   exact rayleighQuotient_eq_minEig_iff
     (Matrix.isHermitian_conjTranspose_mul_mul P.columns hA) hx hs
 
-private theorem boltzmann_match {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem boltzmannDist_eq_boltz {ι : Type*} [Fintype ι]
     (β : ℝ) (E : ι → ℝ) :
     boltzmannDist β E = Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz β E := by
   have hZ : partitionFn β E = Chemlib.StatisticalMechanics.BoltzmannGibbs.Z β E := by
     apply Finset.sum_congr rfl
-    intro i hi
+    intro i _
     congr 1
     ring
   funext i
   unfold boltzmannDist Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz
   rw [hZ]
   congr 1
-  ring
+  ring_nf
 
 /-- The canonical domain's Gibbs inequality is the relative-entropy inequality. -/
 theorem boltzmannGibbs_kl_nonneg {ι : Type*} [Fintype ι] [Nonempty ι]
     (β : ℝ) (E p : ι → ℝ) (hβ : 0 < β) (hp : IsProbDist p) :
     0 ≤ klDivergence p (boltzmannDist β E) := by
-  rw [boltzmann_match]
+  rw [boltzmannDist_eq_boltz]
   apply Chemlib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality
   · exact hp.1
   · exact fun i => Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz_pos β E hβ i
@@ -108,33 +144,44 @@ theorem boltzmannGibbs_kl_eq_zero {ι : Type*} [Fintype ι] [Nonempty ι]
     (β : ℝ) (E p : ι → ℝ) (hβ : 0 < β) (hp : IsProbDist p) :
     klDivergence p (boltzmannDist β E) = 0 ↔
       p = boltzmannDist β E := by
-  rw [boltzmann_match]
+  rw [boltzmannDist_eq_boltz]
+  unfold klDivergence
   apply Chemlib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality_eq_iff
   · exact hp.1
   · exact fun i => Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz_pos β E hβ i
   · exact hp.2
   · exact Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz_sum_one β E hβ
 
+theorem freeEnergy_eq_equilibriumFreeEnergy {ι : Type*} [Fintype ι]
+    (β : ℝ) (E : ι → ℝ) :
+    Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
+        (Finset.univ : Finset ι) β E = equilibriumFreeEnergy β E := by
+  simp [Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy,
+    Chemlib.StatisticalMechanics.FinsetEnsemble.freeEnergy,
+    Chemlib.StatisticalMechanics.FinsetEnsemble.partition, equilibriumFreeEnergy,
+    partitionFn]
+
+theorem expectation_eq_boltzmann_sum {ι : Type*} [Fintype ι]
+    (β : ℝ) (E₀ V : ι → ℝ) :
+    Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
+        (Finset.univ : Finset ι) β E₀ V = ∑ i, boltzmannDist β E₀ i * V i := by
+  simp [Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation,
+    Chemlib.StatisticalMechanics.FinsetEnsemble.expectation,
+    Chemlib.StatisticalMechanics.FinsetEnsemble.weight, boltzmannDist,
+    partitionFn, Chemlib.StatisticalMechanics.FinsetEnsemble.partition]
+
 /-- The finite perturbation interface and entropy bound are exposed together. -/
 theorem freeEnergyPerturbation_bogoliubov {ι : Type*} [Fintype ι] [Nonempty ι]
     (β : ℝ) (E₀ V : ι → ℝ) (hβ : 0 < β) :
-    (let K := fun i => E₀ i + V i
-     let dF := Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
-       (Finset.univ : Finset ι) β K -
-       Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
-         (Finset.univ : Finset ι) β E₀
-     Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
-         (Finset.univ : Finset ι) β K V ≤ dF ∧
-       dF ≤ Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
-         (Finset.univ : Finset ι) β E₀ V) ∧
-      equilibriumFreeEnergy β (fun i => E₀ i + V i) ≤
-        equilibriumFreeEnergy β E₀ +
-          ∑ i, boltzmannDist β E₀ i * V i := by
-  constructor
-  · have h := Chemlib.StatisticalMechanics.FreeEnergyPerturbation.gibbs_bogoliubov
-        (s := (Finset.univ : Finset ι)) Finset.univ_nonempty hβ E₀ V
-    exact ⟨h.1, h.2.1⟩
-  · exact bogoliubov_upper_bound hβ E₀ V
+    Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
+        (Finset.univ : Finset ι) β (fun i => E₀ i + V i) ≤
+      Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
+        (Finset.univ : Finset ι) β E₀ +
+      Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
+        (Finset.univ : Finset ι) β E₀ V := by
+  rw [freeEnergy_eq_equilibriumFreeEnergy, freeEnergy_eq_equilibriumFreeEnergy,
+    expectation_eq_boltzmann_sum]
+  exact bogoliubov_upper_bound hβ E₀ V
 
 end
 

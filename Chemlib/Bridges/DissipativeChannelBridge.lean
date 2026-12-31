@@ -97,21 +97,21 @@ theorem fick_slab_dissipation_eq_zero_iff (D L d : ℝ) (hD : 0 < D) (hL : 0 < L
     apply h.mpr
     simp [hd]
 
-/-- The local detailed-balance rate factor is the De Donder channel power up to `R*T`. -/
-theorem deDonderAffinity_rate_log_bridge {rf rb R T : ℝ}
-    (hrf : 0 < rf) (hrb : 0 < rb) (hR : 0 < R) (hT : 0 < T) :
-    0 ≤ R * T * ((rf - rb) * Real.log (rf / rb)) := by
-  exact mul_nonneg (mul_pos hR hT).le (rate_log_dissipation hrf hrb).1
-
 theorem deDonderAffinity_channel_nonneg {rf rb R T : ℝ}
     (hrf : 0 < rf) (hrb : 0 < rb) (hR : 0 < R) (hT : 0 < T) :
     0 ≤ (DeDonderChannel.mk rf rb R T hrf hrb hR hT).dissipation := by
-  exact DeDonderChannel.deDonder_dissipation_nonneg _
+  let C : DeDonderChannel := DeDonderChannel.mk rf rb R T hrf hrb hR hT
+  have hD : C.dissipation = (rf - rb) * (R * T * Real.log (rf / rb)) := rfl
+  rw [show (DeDonderChannel.mk rf rb R T hrf hrb hR hT).dissipation = C.dissipation
+    from rfl, hD]
+  exact C.deDonder_dissipation_nonneg
 
 theorem deDonderAffinity_channel_eq_zero_iff {rf rb R T : ℝ}
     (hrf : 0 < rf) (hrb : 0 < rb) (hR : 0 < R) (hT : 0 < T) :
     (DeDonderChannel.mk rf rb R T hrf hrb hR hT).dissipation = 0 ↔ rf = rb := by
-  exact DeDonderChannel.deDonder_dissipation_eq_zero_iff _
+  let C : DeDonderChannel := DeDonderChannel.mk rf rb R T hrf hrb hR hT
+  have h := C.deDonder_dissipation_eq_zero_iff
+  exact h
 
 end
 end Chemlib.Bridges.DissipativeChannelBridge

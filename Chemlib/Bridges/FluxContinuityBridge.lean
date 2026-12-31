@@ -8,7 +8,6 @@ module
 public import Chemlib.Foundations.FluxContinuity
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.ChemicalEngineering.Reactors
-public import Chemlib.ChemicalEngineering.FlashCalculation
 public import Chemlib.ChemicalEngineering.FickDiffusion
 
 /-!
@@ -31,7 +30,6 @@ open Chemlib.Foundations.FluxContinuity
 open Chemlib.Foundations.Stoichiometry
 open Chemlib.ChemicalEngineering
 open Chemlib.ChemicalEngineering.Reactors
-open Chemlib.ChemicalEngineering.FlashCalculation
 open Chemlib.ChemicalEngineering.FickDiffusion
 
 noncomputable section
@@ -73,44 +71,20 @@ theorem cstr_steady_outflow {Q V Cin Cout : ℝ} {r : ℝ → ℝ}
     (cstrControlVolumeBalance h) rfl
   simpa [cstrControlVolumeBalance, sub_eq_add_neg] using hb
 
-/-- The total flash split is a steady control-volume balance. -/
-def flashTotalControlVolumeBalance (F V L : ℝ) (h : F = V + L) :
-    ControlVolumeBalance :=
-  { inflow := F
-    outflow := V + L
-    generation := 0
-    accumulation := 0
-    balance := by linarith }
-
-theorem flash_total_balance (F V L : ℝ) (h : F = V + L) :
-    (flashTotalControlVolumeBalance F V L h).outflow =
-      (flashTotalControlVolumeBalance F V L h).inflow := by
-  exact ControlVolumeBalance.steady_state_no_generation
-    (flashTotalControlVolumeBalance F V L h) rfl rfl
-
-/-- Each component flash split is a zero-generation control-volume balance. -/
-def flashComponentControlVolumeBalance (F V L zi yi xi : ℝ)
-    (h : F * zi = V * yi + L * xi) : ControlVolumeBalance :=
-  { inflow := F * zi
-    outflow := V * yi + L * xi
-    generation := 0
-    accumulation := 0
-    balance := by linarith }
-
-theorem flash_component_balance (F V L zi yi xi : ℝ)
-    (h : F * zi = V * yi + L * xi) :
-    (flashComponentControlVolumeBalance F V L zi yi xi h).outflow =
-      (flashComponentControlVolumeBalance F V L zi yi xi h).inflow := by
-  exact ControlVolumeBalance.steady_state_no_generation
-    (flashComponentControlVolumeBalance F V L zi yi xi h) rfl rfl
-
 /-- A steady interior Fick flux is spatially constant. -/
 theorem fick_steady_flux_constant {D L a b : ℝ} {c J : ℝ → ℝ}
     (h : SteadySlabProfile D L a b c J) {x y : ℝ}
     (hx : x ∈ Ioo 0 L) (hy : y ∈ Ioo 0 L) : J x = J y := by
-  exact isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-    (fun z hz => (h.steady z hz).differentiableAt.differentiableWithinAt)
-    (fun z hz => (h.steady z hz).deriv) hx hy
+  rcases le_total x y with hxy | hyx
+  · have hsub : Icc x y ⊆ Ioo 0 L := by
+      intro z hz
+      exact ⟨lt_of_lt_of_le hx.1 hz.1, lt_of_le_of_lt hz.2 hy.2⟩
+    exact FluxContinuity.flux_const_on_Icc J hxy
+      (fun z hz => h.steady z (hsub hz)) ⟨le_rfl, hxy⟩ ⟨hxy, le_rfl⟩
+  · symm
+    exact FluxContinuity.flux_const_on_Icc J hyx
+      (fun z hz => h.steady z ⟨lt_of_lt_of_le hy.1 hz.1,
+        lt_of_le_of_lt hz.2 hx.2⟩) ⟨le_rfl, hyx⟩ ⟨hyx, le_rfl⟩
 
 end
 end Chemlib.Bridges.FluxContinuityBridge

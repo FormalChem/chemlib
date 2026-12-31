@@ -22,4 +22,5 @@ This module declares the opt-in attribute used by the abstraction simplifier.
 
 @[expose] public section
 
+/-- Simplification rules for variational abstraction identities. -/
 register_simp_attr chemlib_variational_simp

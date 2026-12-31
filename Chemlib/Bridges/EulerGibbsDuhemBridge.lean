@@ -123,7 +123,7 @@ theorem catalyticCycle_euler_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hH : HomogeneousOn F Set.univ 1) (hF : F 1 ≠ 0) :
     ∑ i, Chemlib.SurfaceAndCatalysis.CatalyticCycle.rateControl F i = 1 := by
   let hcone : OpenCone (Set.univ : Set (ι → ℝ)) :=
-    ⟨isOpen_univ, by intro x hx a ha; exact mem_univ _⟩
+    ⟨isOpen_univ, by intro _x _hx _a _ha; exact mem_univ _⟩
   have he := euler_sum hcone hD hH (mem_univ (1 : ι → ℝ)) one_ne_zero
   simp only [Chemlib.SurfaceAndCatalysis.CatalyticCycle.rateControl]
   rw [← Finset.sum_div]

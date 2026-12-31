@@ -122,10 +122,7 @@ theorem surfaceRate_eq_partition (M : TransitionStateModel) :
       M.trans * (M.kB * M.T / M.planck * (M.qSurface / M.qReactant)) := by
   rw [surfaceRate, normalFlux_eq M.kB_pos M.T_pos M.mass_pos]
   field_simp [M.planck_pos.ne', M.reactant_pos.ne', M.qReactant_pos.ne']
-  calc
-    M.trans * M.surface * M.qReactant = M.trans * (M.surface * M.qReactant) := by ring
-    _ = M.trans * (M.reactant * M.qSurface) := by rw [M.quasiEquilibrium]
-    _ = M.trans * M.reactant * M.qSurface := by ring
+  linear_combination M.trans * M.quasiEquilibrium
 
 /-- With positive partition sums the uncorrected partition rate is exact precisely at
 unit transmission, and strictly overestimates the rate at any smaller transmission. -/
@@ -374,7 +371,7 @@ theorem eyring_cycle_logRatio {M S J : Type*} [Fintype S] [Fintype J]
   let g := fun j => dotProduct (fun i => (StoichiometricSystem.ν m i j : ℝ)) μ
   have hz : dotProduct g v = 0 := StoichiometricSystem.cycle_enthalpy_zero m μ hv
   refine Eq.trans (b := dotProduct ((-(s.R * s.T)⁻¹) • g) v) ?_ ?_
-  · apply congrArg (fun f => dotProduct f v)
+  · congr 1
     funext j
     rw [microscopicReversibility hp s.T_pos, Real.log_exp, hg, Pi.smul_apply, smul_eq_mul,
       neg_mul, mul_comm _ (g j), div_eq_mul_inv]
