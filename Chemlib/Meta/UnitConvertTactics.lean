@@ -190,9 +190,7 @@ macro_rules
   | `(tactic| unit_convert) =>
     `(tactic| solve
       | chemlib_convert
-      | ((try simp only [toUnits_ofUnits, ofUnits_toUnits, toUnits_si, toUnits_dimensionless,
-          chemlib_simp]) <;>
-          (try field_simp (disch := chemlib_pos)) <;> ring1))
+      | chemlib_units)
 
 /-- An electronvolt is the energy unit of the electronvolt scale. -/
 theorem electronVolt_reading : toUnits evScale electronVolt = 1 := by chemlib_convert

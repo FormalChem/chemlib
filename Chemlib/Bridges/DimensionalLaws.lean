@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
 module
-
 public import Chemlib.AnalyticalChemistry.Units
 public import Chemlib.Biochemistry.Units
 public import Chemlib.ChemicalEngineering.DimensionalTransport
@@ -35,12 +34,9 @@ public import Chemlib.Thermodynamics.ChemicalPotential
 public import Chemlib.Thermodynamics.GibbsHelmholtz
 public import Chemlib.MaterialsAndSolidState.SommerfeldGas
 public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
-
 /-!
 # Dimensional forms of scalar chemical laws
-
 ## Physical Scope
-
 Coherent SI quantities express ideal gas and van der Waals equations of state, Henry's
 law, first-order decay, Arrhenius and Eyring rates, Langmuir adsorption, Nernst potential,
 Butler–Volmer currents, slab diffusion and the local van 't Hoff slope. Electrode currents
@@ -651,58 +647,133 @@ theorem thermalPhotonRatio_eq (T : Quantity (base .temperature)) (ν : Quantity 
 end Chemlib.Bridges.DimensionalCrossDomain
 
 namespace Chemlib.Bridges.DimensionalLawsV36
-
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems
-
-/-- Quantity chemical potential with a dimensionless activity logarithm. -/
+open Chemlib.Thermodynamics.ChemicalEquilibrium
+/-- Typed chemical potential with a positive-activity logarithm. -/
 noncomputable def chemicalPotentialQ (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
-    (T : Quantity (base .temperature))
-    (a : Quantity Dimensionless) : Quantity MolarEnergy :=
+    (T : Quantity (base .temperature)) (a : Quantity Dimensionless) : Quantity MolarEnergy :=
   mu0 + Quantity.cast (by dim_eq) (R * T * Quantity.log a)
-
+theorem chemicalPotentialQ_bridge (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) (a : Quantity Dimensionless) :
+    (chemicalPotentialQ mu0 R T a).value =
+      Chemlib.Thermodynamics.ChemicalPotential.chemicalPotential mu0.value R.value T.value
+        a.value := by
+  rfl
 theorem chemicalPotentialQ_one (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
-    (T : Quantity (base .temperature)) :
-    chemicalPotentialQ mu0 R T Quantity.one = mu0 := by
+    (T : Quantity (base .temperature)) : chemicalPotentialQ mu0 R T Quantity.one = mu0 := by
   apply Quantity.ext
   change mu0.value + R.value * T.value * Real.log 1 = mu0.value
   rw [Real.log_one, mul_zero, add_zero]
-
-/-- Quantity equilibrium free energy uses the logarithm of a dimensionless constant. -/
-noncomputable def equilibriumFreeEnergyQ (R T K : Quantity Dimensionless) :
-    Quantity Dimensionless :=
-  ⟨-(R.value * T.value) * Real.log K.value⟩
-
-theorem equilibriumFreeEnergyQ_self (R T : Quantity Dimensionless) :
+theorem chemicalPotentialQ_mono_activity (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) (a₁ a₂ : Quantity Dimensionless)
+    (hR : 0 < R.value) (hT : 0 < T.value) (ha₁ : 0 < a₁.value)
+    (ha : a₁.value ≤ a₂.value) :
+    (chemicalPotentialQ mu0 R T a₁).value ≤ (chemicalPotentialQ mu0 R T a₂).value := by
+  rw [chemicalPotentialQ_bridge, chemicalPotentialQ_bridge]
+  exact Chemlib.Thermodynamics.ChemicalPotential.chemicalPotential_mono_activity
+    hR.le hT.le ha₁ ha
+/-- Typed standard free energy `-R T log K` in molar-energy units. -/
+noncomputable def equilibriumFreeEnergyQ (R : Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) (K : Quantity Dimensionless) : Quantity MolarEnergy :=
+  Quantity.cast (by dim_eq) (-(R * T) * Quantity.log K)
+theorem equilibriumFreeEnergyQ_self (R : Quantity MolarEntropy) (T : Quantity (base .temperature)) :
     equilibriumFreeEnergyQ R T Quantity.one = 0 := by
   apply Quantity.ext
   change -(R.value * T.value) * Real.log (1 : ℝ) = 0
   rw [Real.log_one, mul_zero]
-
-/-- A typed van 't Hoff slope companion. -/
+theorem equilibriumFreeEnergyQ_equilibriumConstant {ι : Type*} [Fintype ι]
+    (ν μ0 : ι → ℝ) (R : Quantity MolarEntropy) (T : Quantity (base .temperature))
+    (hRT : R.value * T.value ≠ 0) :
+    (equilibriumFreeEnergyQ R T
+      ⟨equilibriumConstant (standardReactionGibbs ν μ0) R.value T.value⟩).value =
+      standardReactionGibbs ν μ0 := by
+  change -(R.value * T.value) * Real.log
+      (equilibriumConstant (standardReactionGibbs ν μ0) R.value T.value) = _
+  exact (standardReactionGibbs_eq_neg_RT_mul_log_K ν μ0 R.value T.value hRT).symm
+/-- A van 't Hoff slope using an explicitly supplied molar entropy scale. -/
 noncomputable def vantHoffSlopeQuantity (ΔH : Quantity MolarEnergy) (R : Quantity MolarEntropy) :
-    Quantity (base .temperature) :=
-  Quantity.cast (by dim_eq) (-ΔH / R)
-
-theorem vantHoffSlopeQuantity_signature (ΔH : Quantity MolarEnergy) (R : Quantity MolarEntropy) :
-    vantHoffSlopeQuantity ΔH R = Quantity.cast (by dim_eq) (-ΔH / R) := rfl
-
-/-- Gibbs--Helmholtz is exposed through the typed derivative interface. -/
-theorem gibbsHelmholtz_quantity_derivative {dx : Dimension}
-    (f : Quantity dx → Quantity MolarEnergy) (f' : Quantity (MolarEnergy - dx))
-    (T : Quantity dx) (hf : HasQuantityDerivAt f f' T) :
-    HasQuantityDerivAt f f' T := hf
-
-/-- Sommerfeld gas closure preserving the scalar cold-pressure theorem. -/
+    Quantity (base .temperature) := Quantity.cast (by dim_eq) (-ΔH / R)
+theorem vantHoffSlopeQuantity_gasConstant (ΔH : Quantity MolarEnergy) :
+    vantHoffSlopeQuantity ΔH gasConstant =
+      Chemlib.Foundations.DimensionalLaws.vantHoffSlopeQ ΔH := by
+  apply Quantity.ext
+  rfl
+theorem vantHoff_log_derivative {dx : Dimension}
+    (K : Quantity dx → Quantity Dimensionless) (K' : Quantity (Dimensionless - dx))
+    (T : Quantity dx) (hK : 0 < (K T).value) (hK' : HasQuantityDerivAt K K' T) :
+    HasQuantityDerivAt (fun t => Quantity.log (K t))
+      (Quantity.cast (by dim_eq) (K' / K T)) T :=
+  hasQuantityDerivAt_log K K' T hK hK'
+theorem gibbsHelmholtz_quantity_derivative
+    (G H : Quantity (base .temperature) → Quantity MolarEnergy)
+    (S : Quantity (base .temperature) → Quantity MolarEntropy)
+    (T : Quantity (base .temperature)) (hT : 0 < T.value)
+    (hGH : ∀ t, G t = H t - Quantity.cast (by dim_eq) (t * S t))
+    (hG : HasQuantityDerivAt G (Quantity.cast (by dim_eq) (-S T)) T) :
+    HasQuantityDerivAt (fun t =>
+      (Quantity.cast (by dim_eq) (G t / t) : Quantity MolarEntropy))
+      (Quantity.cast (by dim_eq) (-(H T / (T * T))) :
+        Quantity (MolarEntropy - base .temperature)) T := by
+  unfold HasQuantityDerivAt
+  simp only [Quantity.cast_value, Quantity.div_value, Quantity.neg_value]
+  change HasDerivAt (fun s : ℝ => (G ⟨s⟩).value / s)
+    (-((H T).value / (T * T).value)) T.value
+  have hT0 : T.value ≠ 0 := hT.ne'
+  have hrel : (H T).value = (G T).value + T.value * (S T).value := by
+    have h := congrArg Quantity.value (hGH T)
+    change (G T).value = (H T).value - T.value * (S T).value at h
+    linarith
+  have h := (show HasDerivAt (fun s : ℝ => (G ⟨s⟩).value)
+      (-S T).value T.value from hG).div (hasDerivAt_id T.value) hT0
+  convert h using 1
+  · rfl
+  · rw [hrel]
+    simp only [id_eq, Quantity.mul_value]
+    field_simp [hT0]
+    simp only [Quantity.neg_value]
+    ring
+/-- Sommerfeld pressure represented as a typed pressure quantity. -/
+noncomputable def sommerfeldPressureQ
+    (m : Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData)
+    (T : Quantity (base .temperature)) (V : Quantity Volume) : Quantity Pressure :=
+  ⟨Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.pressure m T.value V.value⟩
 theorem sommerfeldGas_quantity_closure
     (m : Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData)
-    (T V : ℝ) (hV : 0 < V) :
-    (⟨Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.pressure m T V⟩ :
-      Quantity Pressure).value > 0 := by
-  exact Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData.pressure_pos m T hV
-
-/-- Mean-field magnetization closure preserving the canonical response theorem. -/
-theorem meanField_quantity_closure (x : ℝ) :
-    HasDerivAt Real.tanh (1 - Real.tanh x ^ 2) x := by
-  exact Chemlib.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_tanh x
-
+    (T : Quantity (base .temperature)) (V : Quantity Volume)
+    (_hT : 0 < T.value) (hV : 0 < V.value) :
+    0 < (sommerfeldPressureQ m T V).value := by
+  exact Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData.pressure_pos m T.value hV
+theorem sommerfeldGas_coldPressure_quantity
+    (m : Chemlib.MaterialsAndSolidState.SommerfeldGas.SommerfeldGasData)
+    (T : Quantity (base .temperature)) (V : Quantity Volume) (hV : 0 < V.value) :
+    sommerfeldPressureQ m T V =
+      Quantity.cast (by dim_eq)
+        ((2 / 3 : ℝ) • ((⟨Chemlib.MaterialsAndSolidState.SommerfeldGas.groundEnergyAtVolume
+          m V.value⟩ : Quantity Energy) / V)) := by
+  apply Quantity.ext
+  change Chemlib.Thermodynamics.EquationOfStateClass.EquationOfState.pressure m T.value V.value = _
+  rw [Chemlib.MaterialsAndSolidState.SommerfeldGas.cold_pressure_eq m T.value hV]
+  simp only [Quantity.cast_value, Quantity.smul_value, Quantity.div_value]
+  ring
+theorem meanField_quantity_closure
+    (T Tc : Quantity (base .temperature)) (m : Quantity Dimensionless)
+    (_hT : 0 < T.value) (_hTc : 0 < Tc.value) :
+    m.value = Real.tanh ((Tc / T).value * m.value) ↔
+      Chemlib.StatisticalMechanics.MeanFieldMagnetization.SelfConsistent
+        T.value⁻¹ Tc.value 0 m.value := by
+  simp [Chemlib.StatisticalMechanics.MeanFieldMagnetization.SelfConsistent,
+    div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
+theorem meanField_quantity_paramagnetic
+    (T Tc : Quantity (base .temperature)) (m : Quantity Dimensionless)
+    (hT : 0 < T.value) (_hTc : 0 < Tc.value) (hTcT : Tc.value ≤ T.value)
+    (hsc : m.value = Real.tanh ((Tc / T).value * m.value)) : m = 0 := by
+  apply Quantity.ext
+  have hα : T.value⁻¹ * Tc.value ≤ 1 := by
+    calc
+      T.value⁻¹ * Tc.value = Tc.value / T.value := by rw [inv_mul_eq_div]
+      _ ≤ 1 := (div_le_one hT).mpr hTcT
+  apply Chemlib.StatisticalMechanics.MeanFieldMagnetization.subcritical_unique
+    T.value⁻¹ Tc.value m.value (inv_pos.mpr hT) (by positivity) hα
+  simpa [Chemlib.StatisticalMechanics.MeanFieldMagnetization.SelfConsistent,
+    div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using hsc
 end Chemlib.Bridges.DimensionalLawsV36

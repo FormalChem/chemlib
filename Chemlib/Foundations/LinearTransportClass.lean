@@ -147,12 +147,25 @@ theorem quantityFlux_smul {d e : Dimension} (conductance : Quantity d)
   change conductance.value * (r * force.value) = r * (conductance.value * force.value)
   ring
 
-/-- Passive dimensioned transport has nonnegative power for nonnegative inputs. -/
-theorem quantityFlux_nonneg {d e : Dimension} (conductance : Quantity d)
-    (force : Quantity e) (hc : 0 ≤ conductance.value) (hf : 0 ≤ force.value) :
-    0 ≤ (quantityFlux conductance force).value := by
-  change 0 ≤ conductance.value * force.value
-  exact mul_nonneg hc hf
+/-- A scalar passive law lifted to a typed quantity flux. -/
+def lawQuantityFlux {M : Type*} [LinearTransportLaw M] {e : Dimension}
+    (m : M) (force : Quantity e) : Quantity e :=
+  Quantity.cast (by simp [Dimensionless])
+    ((⟨LinearTransportLaw.L m⟩ : Quantity Dimensionless) * force)
+
+theorem lawQuantityFlux_value {M : Type*} [LinearTransportLaw M] {e : Dimension}
+    (m : M) (force : Quantity e) :
+    (lawQuantityFlux m force).value = LinearTransportLaw.J m force.value := by
+  change LinearTransportLaw.L m * force.value = _
+  rw [LinearTransportLaw.linear]
+
+/-- Passive dissipation is nonnegative for every signed force. -/
+theorem lawQuantityDissipation_nonneg {M : Type*} [LinearTransportLaw M] {e : Dimension}
+    (m : M) (force : Quantity e) :
+    0 ≤ (force * lawQuantityFlux m force).value := by
+  change 0 ≤ force.value * (lawQuantityFlux m force).value
+  rw [lawQuantityFlux_value]
+  exact LinearTransportLaw.dissipation_nonneg m force.value
 
 end QuantityLinearTransport
 

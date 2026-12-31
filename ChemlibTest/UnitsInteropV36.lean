@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
+Authors: FormalChem Contributors.
 -/
 module
 
@@ -13,6 +13,15 @@ import Chemlib.Kinetics.DimensionalKinetics
 import Chemlib.Electrochemistry.DimensionalElectrochemistry
 import Chemlib.ChemicalEngineering.DimensionalTransport
 import Chemlib.Foundations.DimensionalChemistry
+
+/-!
+# Units interop V36 tests
+
+## Physical Scope
+
+These examples exercise typed quantities, unit conversion, positivity guards and derivative bridges.
+-/
+
 
 namespace ChemlibTest.UnitsInteropV36
 
@@ -29,24 +38,29 @@ example (x : Quantity Dimensionless) (hx : 0 < x.value) :
     0 < (x.rpow (1 / 2 : ℝ)).value := by
   exact Quantity.rpow_pos x _ hx
 
-example (x : Quantity Dimensionless) :
-    HasQuantityDerivAt (fun q : Quantity Dimensionless => q)
-      (Quantity.cast (by simp [Dimensionless]) (⟨1⟩ : Quantity Dimensionless)) x := by
-  change HasDerivAt (fun t : ℝ => t) 1 x.value
-  simpa using hasDerivAt_id' x.value
+example (x : Quantity Energy) (hx : 0 < x.value) :
+    (x.qpow (1 / 3 : ℚ)).value * (x.qpow (2 / 3 : ℚ)).value = x.value := by
+  have h := Quantity.qpow_add x (1 / 3 : ℚ) (2 / 3 : ℚ) hx
+  have hv := congrArg Quantity.value h
+  convert hv.symm using 1 <;> norm_num
 
-example (t : PositiveTemperature) : 0 < t.toQuantity.value :=
-  t.toQuantity_pos
+example (x : Quantity Dimensionless) (hx : 0 < x.value) :
+    (x.rpow (1 / 3 : ℝ)).value * (x.rpow (2 / 3 : ℝ)).value = x.value := by
+  have h := Quantity.rpow_add x (1 / 3 : ℝ) (2 / 3 : ℝ) hx
+  have hv := congrArg Quantity.value h
+  convert hv.symm using 1 <;> norm_num
 
-example (r : GasConstant) : 0 < r.toQuantity.value := r.toQuantity_pos
-example (k : BoltzmannConstant) : 0 < k.toQuantity.value := k.toQuantity_pos
-example (f : FaradayConstant) : 0 < f.toQuantity.value := f.toQuantity_pos
-example (p : PlanckConstant) : 0 < p.toQuantity.value := p.toQuantity_pos
-example (v : PositiveVolume) : 0 < v.toQuantity.value := v.toQuantity_pos
-example (p : PositivePressure) : 0 < p.toQuantity.value := p.toQuantity_pos
-example (n : PositiveAmount) : 0 < n.toQuantity.value := n.toQuantity_pos
-example (c : PositiveConcentration) : 0 < c.toQuantity.value := c.toQuantity_pos
-example (a : PositiveActivity) : 0 < a.toQuantity.value := a.toQuantity_pos
+example (u : UnitScale) (f : Quantity Energy → Quantity Frequency)
+    (f' : Quantity (Frequency - Energy)) (x : Quantity Energy)
+    (hf : HasQuantityDerivAt f f' x) :
+    HasDerivAt (fun s : ℝ => toUnits u (f (ofUnits u Energy s)))
+      (toUnits u f') (toUnits u x) := by
+  exact hasQuantityDerivAt_scale_covariant u f f' x hf
+
+example {ι : Type*} [Fintype ι] (a : ι → Quantity Dimensionless) (ν : ι → ℝ)
+    (ha : ∀ i, 0 < (a i).value) :
+    0 < (reactionQuotient a ν).value := by
+  exact reactionQuotient_pos a ν ha
 
 example : Pressure + Volume = Energy := by
   dim_check
@@ -64,10 +78,6 @@ example (x : Quantity Dimensionless) (hx : x.value = 0) :
   fail_if_success unit_convert
   simp [hx]
 
-example : (Quantity.zpow (⟨0⟩ : Quantity Dimensionless) (-1)).value = 0 := by
-  fail_if_success exact Quantity.zpow_pos (⟨0⟩ : Quantity Dimensionless) (-1) (by norm_num)
-  norm_num [Quantity.zpow_value]
-
 example (x : Quantity Dimensionless) (hx : x.value ≤ 0)
     (hbad : Quantity.exp (Quantity.log x) = x) : False := by
   fail_if_success exact Quantity.exp_log x (by positivity)
@@ -80,44 +90,46 @@ example (u : UnitScale) (x : ℝ) (h : x + 273.15 = x) :
   fail_if_success unit_convert
   rw [toUnits_ofUnits, h]
 
-example (c : Quantity Energy) (f : Quantity Frequency) :
-    Chemlib.Foundations.QuantityLinearTransport.quantityFlux c f = c * f := rfl
-
-example (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
-    (T : Quantity (base .temperature)) :
-    Chemlib.Kinetics.DimensionalKinetics.arrheniusQuantity A Ea T =
-      Quantity.cast (add_zero Frequency) (A * Quantity.exp
-        (-Chemlib.Kinetics.DimensionalKinetics.arrheniusRatio Ea T)) := by
-  exact Chemlib.Kinetics.DimensionalKinetics.arrheniusQuantity_eq A Ea T
+example (Vmax : Quantity ReactionRate) (Km S : Quantity Concentration)
+    (h : 0 < Km.value + S.value) :
+    HasQuantityDerivAt
+      (fun s : Quantity Concentration =>
+        Chemlib.Foundations.DimensionalChemistry.michaelisMentenQuantity Vmax Km s)
+      (Quantity.cast (by dim_eq) (Vmax * Km / ((Km + S) * (Km + S)))) S := by
+  exact Chemlib.Foundations.DimensionalChemistry.michaelisMenten_hasQuantityDerivAt
+    Vmax Km S h
 
 example (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
-    (n Q : Quantity Dimensionless) :
-    Chemlib.Electrochemistry.DimensionalElectrochemistry.nernstPotentialQuantity E₀ T n Q =
-      E₀ - Quantity.cast (by dim_eq)
-        ((gasConstant * T / (n * faradayConstant)) * Quantity.log Q) := by
-  exact Chemlib.Electrochemistry.DimensionalElectrochemistry.nernstPotentialQuantity_signature
-    E₀ T n Q
+    (n Q : Quantity Dimensionless) (hT : 0 < T.value) (hn : 0 < n.value) (hQ : 0 < Q.value) :
+    HasQuantityDerivAt
+      (fun q : Quantity Dimensionless =>
+        Chemlib.Electrochemistry.DimensionalElectrochemistry.nernstPotentialQuantity E₀ T n q)
+      (Quantity.cast (by dim_eq) (-(gasConstant * T / (n * faradayConstant)) / Q)) Q := by
+  exact Chemlib.Electrochemistry.DimensionalElectrochemistry.nernst_log_derivative
+    E₀ T n Q hT hn hQ
+
+example (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) (hA : 0 < A.value) (hT : 0 < T.value) :
+    HasQuantityDerivAt
+      (fun temp : Quantity (base .temperature) =>
+        Chemlib.Kinetics.DimensionalKinetics.arrheniusQuantity A Ea temp)
+      (⟨Chemlib.Kinetics.ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value *
+        (Ea.value / (gasConstant.value * T.value ^ 2))⟩ :
+        Quantity (Frequency - base .temperature)) T := by
+  exact Chemlib.Kinetics.DimensionalKinetics.arrheniusQuantity_exp_deriv A Ea T hA hT
 
 example (D : Quantity Chemlib.ChemicalEngineering.DimensionalTransport.Diffusivity)
-    (g : Quantity (Concentration - base .length)) :
-    Chemlib.ChemicalEngineering.DimensionalTransport.fickFluxGradient D g =
-      Quantity.cast (by dim_eq) (-(D * g)) := by
-  exact Chemlib.ChemicalEngineering.DimensionalTransport.fickFluxGradient_signature D g
+    (c : Quantity (base .length) → Quantity Concentration)
+    (g : Quantity (Concentration - base .length)) (x : Quantity (base .length))
+    (hg : HasQuantityDerivAt c g x) :
+    (Chemlib.ChemicalEngineering.DimensionalTransport.fickFluxGradient D g).value =
+        -D.value * g.value := by
+  exact (Chemlib.ChemicalEngineering.DimensionalTransport.fickFluxGradient_profile
+    D c g x hg).1
 
-example (Vmax Km S : Quantity Concentration) :
-    Chemlib.Foundations.DimensionalChemistry.michaelisMentenQuantity Vmax Km S =
-      Quantity.cast (by dim_eq) (Vmax * S / (Km + S)) := by
-  exact Chemlib.Foundations.DimensionalChemistry.michaelisMentenQuantity_signature Vmax Km S
-
-example (mu0 : Quantity MolarEnergy) (R : Quantity MolarEntropy)
-    (T : Quantity (base .temperature)) :
-    Chemlib.Bridges.DimensionalLawsV36.chemicalPotentialQ mu0 R T Quantity.one = mu0 := by
-  exact Chemlib.Bridges.DimensionalLawsV36.chemicalPotentialQ_one mu0 R T
-
-example :
-    (⟨Chemlib.Kinetics.Autocatalysis.extinction
-      Chemlib.Kinetics.Autocatalysis.positiveFeedModel⟩ :
-      Quantity Dimensionless).value = 16 := by
-  exact Chemlib.Kinetics.DimensionalKinetics.autocatalysis_quantity_closure
+example {M : Type*} [Chemlib.Foundations.LinearTransportLaw M] (m : M)
+    (force : Quantity ElectricPotential) :
+    0 ≤ (force * Chemlib.Foundations.QuantityLinearTransport.lawQuantityFlux m force).value := by
+  exact Chemlib.Foundations.QuantityLinearTransport.lawQuantityDissipation_nonneg m force
 
 end ChemlibTest.UnitsInteropV36

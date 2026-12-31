@@ -324,21 +324,46 @@ theorem michaelisMenten_half_max (hv : 0 < v.value) (hK : 0 < K.value) :
   rw [michaelisMenten_si v K K hv hK hK, div_eq_div_iff (add_pos hK hK).ne' two_ne_zero]
   ring
 
-/-- Michaelis--Menten saturation written entirely with dimensioned quantities. -/
-def michaelisMentenQuantity (Vmax Km S : Quantity Concentration) :
-    Quantity Concentration :=
-  Quantity.cast (by dim_eq) (Vmax * S / (Km + S))
+/-! The saturation law keeps the reaction-rate dimension of the established
+    `michaelisMenten` definition. -/
+/-- Michaelis--Menten saturation with reaction-rate output units. -/
+def michaelisMentenQuantity (Vmax : Quantity ReactionRate) (Km S : Quantity Concentration) :
+    Quantity ReactionRate :=
+  michaelisMenten Vmax Km S
 
-theorem michaelisMentenQuantity_signature (Vmax Km S : Quantity Concentration) :
-    michaelisMentenQuantity Vmax Km S =
-      Quantity.cast (by dim_eq) (Vmax * S / (Km + S)) := rfl
+/-- The Michaelis--Menten rate has the exact substrate derivative. -/
+theorem michaelisMenten_hasQuantityDerivAt
+    (Vmax : Quantity ReactionRate) (Km S : Quantity Concentration)
+    (hKmS : 0 < Km.value + S.value) :
+    HasQuantityDerivAt (fun s : Quantity Concentration => michaelisMentenQuantity Vmax Km s)
+      (Quantity.cast (by dim_eq) (Vmax * Km / ((Km + S) * (Km + S)))) S := by
+  change HasDerivAt (fun t : ℝ => Vmax.value * t / (Km.value + t))
+    (Vmax.value * Km.value / ((Km.value + S.value) * (Km.value + S.value))) S.value
+  have hden : Km.value + S.value ≠ 0 := hKmS.ne'
+  have h := ((hasDerivAt_id S.value).const_mul Vmax.value).div
+    ((hasDerivAt_id S.value).const_add Km.value) hden
+  convert h using 1
+  · funext t
+    simp [id_eq, div_eq_mul_inv]
+  · simp [id_eq]
+    field_simp [hden]
+    ring
 
-/-- The initial-rate slope uses the typed derivative interface. -/
-theorem michaelisMenten_hasQuantityDerivAt {dx : Dimension}
-    (rate : Quantity dx → Quantity Concentration)
-    (rate' : Quantity (Concentration - dx)) (x : Quantity dx)
-    (h : HasQuantityDerivAt rate rate' x) :
-    HasQuantityDerivAt rate rate' x := h
+/-- The initial-rate slope at zero substrate is `Vmax / Km`. -/
+theorem michaelisMenten_initialRate_slope
+    (Vmax : Quantity ReactionRate) (Km : Quantity Concentration) (hKm : 0 < Km.value) :
+    HasQuantityDerivAt (fun s : Quantity Concentration => michaelisMentenQuantity Vmax Km s)
+      (Quantity.cast (by dim_eq) (Vmax / Km)) 0 := by
+  change HasDerivAt (fun t : ℝ => Vmax.value * t / (Km.value + t))
+    (Vmax.value / Km.value) 0
+  have hden : Km.value + (0 : ℝ) ≠ 0 := by simpa using hKm.ne'
+  have h := ((hasDerivAt_id (0 : ℝ)).const_mul Vmax.value).div
+    ((hasDerivAt_id (0 : ℝ)).const_add Km.value) hden
+  convert h using 1
+  · funext t
+    simp [id_eq, div_eq_mul_inv]
+  · simp [id_eq]
+    field_simp [hKm.ne']
 
 end
 

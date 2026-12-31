@@ -244,15 +244,25 @@ def fickFluxGradient (D : Quantity Diffusivity)
     Quantity MolarFlux :=
   Quantity.cast (by dim_eq) (-(D * gradient))
 
-theorem fickFluxGradient_signature (D : Quantity Diffusivity)
-    (gradient : Quantity (Concentration - base .length)) :
-    fickFluxGradient D gradient = Quantity.cast (by dim_eq) (-(D * gradient)) := rfl
+/-- The flux derivative with respect to the concentration gradient is `-D`. -/
+theorem fickFluxGradient_hasQuantityDerivAt
+    (D : Quantity Diffusivity) (gradient : Quantity (Concentration - base .length)) :
+    HasQuantityDerivAt (fun g : Quantity (Concentration - base .length) => fickFluxGradient D g)
+      (Quantity.cast (by dim_eq) (-D)) gradient := by
+  change HasDerivAt (fun t : ℝ => -(D.value * t)) (-D.value) gradient.value
+  simpa [mul_comm] using (hasDerivAt_id gradient.value).const_mul (-D.value)
 
-/-- A typed concentration gradient derivative supplies the Fick flux derivative. -/
-theorem fickFluxGradient_hasQuantityDerivAt {dx : Dimension}
-    (gradient : Quantity dx → Quantity (Concentration - base .length))
-    (gradient' : Quantity (Concentration - base .length - dx)) (x : Quantity dx)
-    (hg : HasQuantityDerivAt gradient gradient' x) :
-    HasQuantityDerivAt (fun q => gradient q) gradient' x := hg
+/-- A differentiable concentration profile supplies the physical gradient at which
+    the Fick flux derivative is evaluated. -/
+theorem fickFluxGradient_profile
+    (D : Quantity Diffusivity) (c : Quantity (base .length) → Quantity Concentration)
+    (gradC : Quantity (Concentration - base .length)) (x : Quantity (base .length))
+    (hc : HasQuantityDerivAt c gradC x) :
+    (fickFluxGradient D gradC).value = -D.value * gradC.value ∧
+      HasQuantityDerivAt (fun q => fickFluxGradient D q)
+        (Quantity.cast (by dim_eq) (-D)) gradC ∧ HasQuantityDerivAt c gradC x := by
+  refine ⟨?_, fickFluxGradient_hasQuantityDerivAt D gradC, hc⟩
+  change -(D.value * gradC.value) = _
+  ring
 
 end Chemlib.ChemicalEngineering.DimensionalTransport

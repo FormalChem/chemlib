@@ -467,7 +467,7 @@ theorem hasQuantityDerivAt_exp {d : Dimension} (f : Quantity d → Quantity Dime
       (Quantity.cast (by funext b; dsimp [Dimensionless, Dimension]; ring)
         (Quantity.exp (f x) * f')) x := by
   change HasDerivAt (fun t : ℝ => Real.exp (f ⟨t⟩).value) _ x.value
-  have hxq : (f ⟨x.value⟩).value = (f x).value := by
+  have _hxq : (f ⟨x.value⟩).value = (f x).value := by
     congr 1
   have h := (Real.hasDerivAt_exp (f ⟨x.value⟩).value).comp x.value hf
   convert h using 1 <;> rfl
@@ -479,7 +479,7 @@ theorem hasQuantityDerivAt_log {d : Dimension} (f : Quantity d → Quantity Dime
       (Quantity.cast (by funext b; dsimp [Dimensionless, Dimension]; ring) (f' / f x)) x := by
   change HasDerivAt (fun t : ℝ => Real.log (f ⟨t⟩).value) _ x.value
   have h := (Real.hasDerivAt_log hx.ne').comp x.value hf
-  have hxq : (f ⟨x.value⟩).value = (f x).value := by
+  have _hxq : (f ⟨x.value⟩).value = (f x).value := by
     congr 1
   convert h using 1
   · rfl

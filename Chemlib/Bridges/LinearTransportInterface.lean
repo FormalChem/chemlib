@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.ChemicalEngineering.DimensionalTransport
 public import Chemlib.Electrochemistry.LimitingCurrent
 public import Chemlib.EnvironmentalAndGeochemistry.DarcyFlow
 public import Chemlib.Thermodynamics.EntropyProduction
@@ -50,7 +51,7 @@ instance instFickSlab : LinearTransportLaw FickSlab where
   linear a x := by rw [FickDiffusion.slabFlux_eval, div_mul_eq_mul_div]
 
 /-- The response to a concentration drop is the steady slab flux. -/
-theorem fick_flux (a : FickSlab) (x : ℝ) :
+theorem fick_flux (a : LinearTransportLaw.FickSlab) (x : ℝ) :
     J a x = FickDiffusion.slabFlux a.D a.thickness x := rfl
 
 /-- A saturated column with fixed hydraulic conductivity. -/
@@ -72,7 +73,7 @@ instance instDarcyColumn : LinearTransportLaw DarcyColumn where
   linear a x := by rw [DarcyFlow.columnDischarge, sub_zero, div_mul_eq_mul_div]
 
 /-- Only the difference of the two hydraulic heads affects discharge. -/
-theorem darcy_flux (a : DarcyColumn) (h₁ h₂ : ℝ) :
+theorem darcy_flux (a : LinearTransportLaw.DarcyColumn) (h₁ h₂ : ℝ) :
     J a (h₁ - h₂) = DarcyFlow.columnDischarge a.K h₁ h₂ a.length := by
   rw [linear]
   exact div_mul_eq_mul_div a.K a.length (h₁ - h₂)
@@ -103,7 +104,7 @@ instance instViscousPipe : LinearTransportLaw ViscousPipe where
   linear a x := by rw [HagenPoiseuille.flowRate_eq_hagenPoiseuille, div_mul_eq_mul_div]
 
 /-- Pressure-driven flow agrees with the integral of the velocity profile. -/
-theorem pipe_flux (a : ViscousPipe) (dp : ℝ) :
+theorem pipe_flux (a : LinearTransportLaw.ViscousPipe) (dp : ℝ) :
     J a dp = HagenPoiseuille.flowRate dp a.μ a.length a.radius := rfl
 
 /-- A stagnant electrochemical film with a fixed charge conversion factor. -/
@@ -129,11 +130,11 @@ instance instDiffusionFilm : LinearTransportLaw DiffusionFilm where
   linear _ _ := rfl
 
 /-- Driving by the bulk-to-surface drop recovers the film current. -/
-theorem film_current (a : DiffusionFilm) (cs cb : ℝ) :
+theorem film_current (a : LinearTransportLaw.DiffusionFilm) (cs cb : ℝ) :
     J a (cb - cs) = LimitingCurrent.current a.n a.F a.D a.δ cs cb := rfl
 
 /-- Complete surface depletion gives the limiting current. -/
-theorem film_limitingCurrent (a : DiffusionFilm) (cb : ℝ) :
+theorem film_limitingCurrent (a : LinearTransportLaw.DiffusionFilm) (cb : ℝ) :
     J a cb = LimitingCurrent.limitingCurrent a.n a.F a.D a.δ cb := rfl
 
 /-- A single ionic species driven by the negative potential gradient. -/
@@ -158,11 +159,11 @@ instance instElectrolyteMigration : LinearTransportLaw ElectrolyteMigration wher
   linear a x := by rw [NernstPlanck.migrationCurrent_eq, neg_mul_neg]
 
 /-- The channel conductance is the partial ionic conductivity. -/
-theorem migration_conductivity (a : ElectrolyteMigration) :
+theorem migration_conductivity (a : LinearTransportLaw.ElectrolyteMigration) :
     L a = NernstPlanck.partialConductivity a.F a.R a.T a.z a.D a.c := rfl
 
 /-- A potential gradient p drives the channel with electric field -p. -/
-theorem migration_current (a : ElectrolyteMigration) (p : ℝ) :
+theorem migration_current (a : LinearTransportLaw.ElectrolyteMigration) (p : ℝ) :
     J a (-p) = NernstPlanck.migrationCurrent a.F a.R a.T a.z a.D a.c p := by
   change NernstPlanck.migrationCurrent _ _ _ _ _ _ (- -p) = _
   rw [neg_neg]
@@ -204,27 +205,92 @@ namespace LinearTransportQuantity
 
 open Chemlib.Foundations.Units
 
-/-- A finite family of dimensioned channels with a shared linear response. -/
-def multiChannelFlux {ι : Type*} [Fintype ι] {d e : Dimension}
-    (conductance : ι → Quantity d) (force : ι → Quantity e) :
-    Quantity (d + e) :=
-  ⟨∑ i, (conductance i).value * (force i).value⟩
+/-- A heterogeneous family of typed linear channel fluxes. -/
+def heterogeneousFlux {ι : Type*}
+    (d e : ι → Dimension) (conductance : (i : ι) → Quantity (d i))
+    (force : (i : ι) → Quantity (e i)) :
+    (i : ι) → Quantity (d i + e i) := fun i => conductance i * force i
 
-/-- The multi-channel response is additive in each channel. -/
-theorem multiChannelFlux_add {ι : Type*} [Fintype ι] {d e : Dimension}
-    (conductance : ι → Quantity d) (force₁ force₂ : ι → Quantity e) :
-    multiChannelFlux conductance (fun i => force₁ i + force₂ i) =
-      multiChannelFlux conductance force₁ + multiChannelFlux conductance force₂ := by
-  apply Quantity.ext
-  simp only [multiChannelFlux, Quantity.add_value, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+/-- Total entropy production is the sum of force--flux pairings. -/
+def totalDissipation {ι : Type*} [Fintype ι]
+    (d e : ι → Dimension) (conductance : (i : ι) → Quantity (d i))
+    (force : (i : ι) → Quantity (e i)) : ℝ :=
+  ∑ i, (force i).value * (heterogeneousFlux d e conductance force i).value
 
-/-- Nonnegative channel coefficients and forces yield nonnegative total response. -/
-theorem multiChannelFlux_nonneg {ι : Type*} [Fintype ι] {d e : Dimension}
-    (conductance : ι → Quantity d) (force : ι → Quantity e)
-    (hc : ∀ i, 0 ≤ (conductance i).value) (hf : ∀ i, 0 ≤ (force i).value) :
-    0 ≤ (multiChannelFlux conductance force).value := by
-  simp only [multiChannelFlux]
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (hc i) (hf i)
+theorem totalDissipation_nonneg {ι : Type*} [Fintype ι]
+    (d e : ι → Dimension) (conductance : (i : ι) → Quantity (d i))
+    (force : (i : ι) → Quantity (e i)) (hc : ∀ i, 0 ≤ (conductance i).value) :
+    0 ≤ totalDissipation d e conductance force := by
+  unfold totalDissipation heterogeneousFlux
+  exact Finset.sum_nonneg fun i _ => by
+    have hi : 0 ≤ (conductance i).value * (force i).value ^ 2 :=
+      mul_nonneg (hc i) (sq_nonneg _)
+    convert hi using 1
+    change (force i).value * ((conductance i).value * (force i).value) = _
+    ring
+
+/-- Fick slab conductance in its explicit typed channel dimension. -/
+def fickConductance (a : LinearTransportLaw.FickSlab) :
+    Quantity (Chemlib.ChemicalEngineering.DimensionalTransport.MolarFlux - Concentration) :=
+  ⟨LinearTransportLaw.L a⟩
+
+/-- Darcy column conductance in its explicit typed channel dimension. -/
+def darcyConductance (a : LinearTransportLaw.DarcyColumn) : Quantity (Volume - Pressure) :=
+  ⟨LinearTransportLaw.L a⟩
+
+/-- Poiseuille conductance in its explicit typed channel dimension. -/
+def poiseuilleConductance (a : LinearTransportLaw.ViscousPipe) :
+    Quantity (Chemlib.ChemicalEngineering.DimensionalTransport.VolumeFlow - Pressure) :=
+  ⟨LinearTransportLaw.L a⟩
+
+/-- Film current conductance in its explicit typed channel dimension. -/
+def filmConductance (a : LinearTransportLaw.DiffusionFilm) :
+    Quantity (base .current - Concentration) :=
+  ⟨LinearTransportLaw.L a⟩
+
+/-- Migration conductance in its explicit typed channel dimension. -/
+def migrationConductance (a : LinearTransportLaw.ElectrolyteMigration) :
+    Quantity (base .current - ElectricPotential) :=
+  ⟨LinearTransportLaw.L a⟩
+
+theorem fick_quantity_flux (a : LinearTransportLaw.FickSlab) (dc : Quantity Concentration) :
+    (heterogeneousFlux (fun _ : Unit =>
+      Chemlib.ChemicalEngineering.DimensionalTransport.MolarFlux - Concentration)
+      (fun _ : Unit => Concentration) (fun _ => fickConductance a) (fun _ => dc) ()).value =
+      LinearTransportLaw.J a dc.value := by
+  rw [LinearTransportLaw.linear]
+  rfl
+
+theorem darcy_quantity_flux (a : LinearTransportLaw.DarcyColumn) (dh : Quantity Pressure) :
+    (heterogeneousFlux (fun _ : Unit => Volume - Pressure)
+      (fun _ : Unit => Pressure) (fun _ => darcyConductance a) (fun _ => dh) ()).value =
+      LinearTransportLaw.J a dh.value := by
+  rw [LinearTransportLaw.linear]
+  rfl
+
+theorem poiseuille_quantity_flux (a : LinearTransportLaw.ViscousPipe) (dp : Quantity Pressure) :
+    (heterogeneousFlux (fun _ : Unit =>
+      Chemlib.ChemicalEngineering.DimensionalTransport.VolumeFlow - Pressure)
+      (fun _ : Unit => Pressure) (fun _ => poiseuilleConductance a) (fun _ => dp) ()).value =
+      LinearTransportLaw.J a dp.value := by
+  rw [LinearTransportLaw.linear]
+  rfl
+
+theorem film_quantity_flux (a : LinearTransportLaw.DiffusionFilm) (dc : Quantity Concentration) :
+    (heterogeneousFlux (fun _ : Unit => base .current - Concentration)
+      (fun _ : Unit => Concentration) (fun _ => filmConductance a) (fun _ => dc) ()).value =
+      LinearTransportLaw.J a dc.value := by
+  rw [LinearTransportLaw.linear]
+  rfl
+
+theorem migration_quantity_flux (a : LinearTransportLaw.ElectrolyteMigration)
+    (dφ : Quantity ElectricPotential) :
+    (heterogeneousFlux (fun _ : Unit => base .current - ElectricPotential)
+      (fun _ : Unit => ElectricPotential) (fun _ => migrationConductance a)
+        (fun _ => dφ) ()).value =
+      LinearTransportLaw.J a dφ.value := by
+  rw [LinearTransportLaw.linear]
+  rfl
 
 end LinearTransportQuantity
 

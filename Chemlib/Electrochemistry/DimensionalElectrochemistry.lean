@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Electrochemistry.NernstEquation
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -235,17 +236,27 @@ noncomputable def nernstPotentialQuantity (E₀ : Quantity ElectricPotential)
   E₀ - Quantity.cast (by dim_eq)
     ((gasConstant * T / (n * faradayConstant)) * Quantity.log Q)
 
-theorem nernstPotentialQuantity_signature (E₀ : Quantity ElectricPotential)
-    (T : Quantity (base .temperature)) (n Q : Quantity Dimensionless) :
-    nernstPotentialQuantity E₀ T n Q = E₀ - Quantity.cast (by dim_eq)
-      ((gasConstant * T / (n * faradayConstant)) * Quantity.log Q) := rfl
+/-- The dimensioned Nernst expression agrees with the scalar Nernst equation. -/
+theorem nernstPotentialQuantity_bridge
+    (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n Q : Quantity Dimensionless) :
+    (nernstPotentialQuantity E₀ T n Q).value =
+      Chemlib.Electrochemistry.NernstEquation.nernst E₀.value gasConstant.value T.value n.value
+        faradayConstant.value Q.value := by
+  rfl
 
-/-- The logarithmic Nernst term admits the typed derivative API. -/
-theorem nernst_log_derivative {dx : Dimension} (f : Quantity dx → Quantity Dimensionless)
-    (f' : Quantity (Dimensionless - dx)) (x : Quantity dx) (hx : 0 < (f x).value)
-    (hf : HasQuantityDerivAt f f' x) :
-    HasQuantityDerivAt (fun q => Quantity.log (f q))
-      (Quantity.cast (by ext b <;> simp [Dimensionless] <;> ring) (f' / f x)) x :=
-  hasQuantityDerivAt_log f f' x hx hf
+/-- The Nernst potential has the logarithmic reaction-quotient derivative. -/
+theorem nernst_log_derivative
+    (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n Q : Quantity Dimensionless) (hT : 0 < T.value) (hn : 0 < n.value)
+    (hQ : 0 < Q.value) :
+    HasQuantityDerivAt (fun q : Quantity Dimensionless => nernstPotentialQuantity E₀ T n q)
+      (Quantity.cast (by dim_eq)
+        (-(gasConstant * T / (n * faradayConstant)) / Q)) Q := by
+  change HasDerivAt
+    (Chemlib.Electrochemistry.NernstEquation.nernst E₀.value gasConstant.value T.value
+      n.value faradayConstant.value) _ Q.value
+  exact Chemlib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log gasConstant_pos hT hn
+    faradayConstant_pos hQ
 
 end Chemlib.Electrochemistry.DimensionalElectrochemistry
