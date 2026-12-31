@@ -14208,12 +14208,19 @@ entries:
   - module: Chemlib.Foundations.OnsagerResponse
     declarations:
     - Chemlib.Foundations.OnsagerResponse.parity_square
+    - Chemlib.Foundations.OnsagerResponse.parity_symmetric
     - Chemlib.Foundations.OnsagerResponse.onsager_casimir
     - Chemlib.Foundations.OnsagerResponse.even_parity_symmetric
+    - Chemlib.Foundations.OnsagerResponse.dissipation_transpose
     - Chemlib.Foundations.OnsagerResponse.dissipation_symmetricPart
     - Chemlib.Foundations.OnsagerResponse.response_dissipation_nonneg
+    - Chemlib.Foundations.OnsagerResponse.isPositiveSemidefinite_add
+    - Chemlib.Foundations.OnsagerResponse.parallelConductance_positive
+    - Chemlib.Foundations.OnsagerResponse.seriesConductanceScalar_pos
+    - Chemlib.Foundations.OnsagerResponse.seriesConductanceMatrix_posDef
     - Chemlib.Foundations.OnsagerResponse.series_positive
-    - Chemlib.Foundations.OnsagerResponse.parallel_positive
+    - Chemlib.Foundations.OnsagerResponse.scalar_positive
+    - Chemlib.Foundations.OnsagerResponse.twoStateResponseOperator_nonzero
 - id: M7-W8-ReversibleGenerator
   title: Detailed-balance generators and spectral relaxation
   domain: Foundations
@@ -14226,10 +14233,17 @@ entries:
   - module: Chemlib.Foundations.ReversibleGenerator
     declarations:
     - Chemlib.Foundations.ReversibleGenerator.weighted_self_adjoint
+    - Chemlib.Foundations.ReversibleGenerator.dirichlet_form
     - Chemlib.Foundations.ReversibleGenerator.weightedInner_self_pos
+    - Chemlib.Foundations.ReversibleGenerator.dissipative
     - Chemlib.Foundations.ReversibleGenerator.eigenvalue_nonpos
-    - Chemlib.Foundations.ReversibleGenerator.relaxation_bound
-    - Chemlib.Foundations.ReversibleGenerator.irreducible_gap
+    - Chemlib.Foundations.ReversibleGenerator.trajectory_relaxation
+    - Chemlib.Foundations.ReversibleGenerator.shifted_perron_root
+    - Chemlib.Foundations.ReversibleGenerator.symmetricSimilarity_isSymm
+    - Chemlib.Foundations.ReversibleGenerator.similarity_rayleigh_at_eigenvector
+    - Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_Q_ne_zero
+    - Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_dirichlet
+    - Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_gap
 - id: M7-W9-ResponseSpectrumBridge
   title: Cross-domain response and spectrum bridges
   domain: Bridges
@@ -14243,12 +14257,41 @@ entries:
     declarations:
     - Chemlib.Bridges.ResponseSpectrumBridge.scalar_response_nonneg
     - Chemlib.Bridges.ResponseSpectrumBridge.linear_transport_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.fick_response
     - Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.de_donder_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.open_thermodynamics_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.le_chatelier_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.nernst_planck_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.liquid_junction_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.limiting_current_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.fick_diffusion_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.hagen_poiseuille_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.transport_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.darcy_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.solid_diffusion_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.stokes_einstein_response
     - Chemlib.Bridges.ResponseSpectrumBridge.brownian_green_kubo_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.fokker_planck_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.random_walk_response
     - Chemlib.Bridges.ResponseSpectrumBridge.canonical_fluctuation_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.stokes_einstein_fluctuation
+    - Chemlib.Bridges.ResponseSpectrumBridge.rouse_fluctuation_mode
+    - Chemlib.Bridges.ResponseSpectrumBridge.surface_diffusion_response
     - Chemlib.Bridges.ResponseSpectrumBridge.detailed_balance_spectrum
+    - Chemlib.Bridges.ResponseSpectrumBridge.linear_system_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.kinetic_detailed_balance_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.relaxation_stability_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.reversible_first_order_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.equilibrium_kinetics_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.master_equation_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.directed_kernel_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.transfer_matrix_response
     - Chemlib.Bridges.ResponseSpectrumBridge.vibrational_spectrum_response
     - Chemlib.Bridges.ResponseSpectrumBridge.adsorption_relaxation_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.ensemble_fluctuation_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.dynamics_detailed_balance_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.kinetics_relaxation_spectrum_response
 - id: M7-W10-ResponseTactics
   title: Dissipation proof tactic
   domain: Meta

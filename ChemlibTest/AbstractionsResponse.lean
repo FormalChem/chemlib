@@ -1,7 +1,6 @@
 /-
 Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
 -/
 module
 
@@ -13,8 +12,8 @@ public import Chemlib.Meta.ResponseTactics
 
 ## Physical Scope
 
-These checks exercise the finite response, reversible-generator, bridge, and dissipation
-interfaces.  Negative checks ensure that the tactic does not invent a missing sign premise.
+These checks exercise finite response, reversible-generator, bridge, and dissipation
+interfaces. Negative checks ensure that the tactic does not invent a missing sign premise.
 -/
 
 @[expose] public section
@@ -37,13 +36,22 @@ example {M : Type*} [LinearTransportLaw M] (m : M) (x : ℝ) :
     0 ≤ x * LinearTransportLaw.J m x := by
   chemlib_dissip
 
-example {_L _x : ℝ} (_hL : ¬ 0 ≤ _L) : 0 = 0 := by
-  fail_if_success chemlib_dissip
-  rfl
-
 example {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : IsPositiveSemidefinite A) (x : ι → ℝ) :
     0 ≤ dissipation A x := by
-  exact response_dissip hA x
+  chemlib_dissip
+
+example {u : ℝ → (Fin 2 → ℝ)}
+    (hu : ∀ t, HasDerivAt u (Matrix.mulVec (twoStateGenerator).Q (u t)) t)
+    (hc : ∀ t, weightedInner (twoStateGenerator).π (u t) (fun _ => 1) = 0)
+    {t : ℝ} (ht : 0 ≤ t) :
+    weightedNormSq (twoStateGenerator).π (u t) ≤
+      Real.exp (-4 * t) * weightedNormSq (twoStateGenerator).π (u 0) := by
+  convert trajectory_relaxation twoStateGenerator twoStateGapCertificate hu hc ht using 1;
+    norm_num [twoStateGapCertificate]
+
+example {L : ℝ} (hL : ¬ 0 ≤ L) : ¬ (0 ≤ (1 : ℝ) * (L * 1)) := by
+  fail_if_success chemlib_dissip
+  nlinarith [lt_of_not_ge hL]
 
 end ChemlibTest.AbstractionsResponse

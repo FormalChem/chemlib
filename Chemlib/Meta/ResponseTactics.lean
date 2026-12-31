@@ -16,8 +16,7 @@ public import Mathlib.Tactic.Ring
 ## Physical Scope
 
 The tactic closes scalar flux--force and quadratic response inequalities from explicit
-nonnegative coefficients.  It does not introduce assumptions about a model or infer signs
-for an unregistered constitutive law.
+nonnegative coefficients. It does not infer signs for an unregistered constitutive law.
 -/
 
 @[expose] public section
@@ -37,8 +36,7 @@ theorem linear_transport_dissip {M : Type*} [LinearTransportLaw M] (m : M) (x : 
   exact flux_force_nonneg (LinearTransportLaw.nonneg m)
 
 /-- A positive semidefinite response has nonnegative quadratic power. -/
-@[nolint unusedArguments]
-theorem response_dissip {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem response_dissip {ι : Type*} [Fintype ι]
     {A : Matrix ι ι ℝ} (hA : IsPositiveSemidefinite A) (x : ι → ℝ) :
     0 ≤ dissipation A x := hA x
 
@@ -49,6 +47,7 @@ macro_rules
   | `(tactic| chemlib_dissip) =>
     `(tactic| first
       | (apply Chemlib.Meta.ResponseTactics.linear_transport_dissip)
+      | (apply Chemlib.Meta.ResponseTactics.response_dissip <;> assumption)
       | (apply Chemlib.Meta.ResponseTactics.flux_force_nonneg; assumption)
       | positivity)
 

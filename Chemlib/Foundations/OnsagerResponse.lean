@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import Chemlib.Foundations.LinearTransportClass
@@ -16,10 +17,9 @@ public import Chemlib.Foundations.LinearTransportClass
 
 ## Physical Scope
 
-The response matrix acts on a finite family of conjugate forces.  A parity matrix records
-which forces reverse under time reversal.  Positive semidefiniteness describes passive
-symmetric response, while the scalar parallel law records the usual invertible conductance
-composition.
+The response matrix acts on a finite family of conjugate forces. A parity matrix records
+which forces reverse under time reversal. Positive semidefiniteness describes passive
+symmetric response. Parallel conductances add, while series conductances add resistances.
 -/
 
 @[expose] public section
@@ -45,6 +45,8 @@ structure ParityMatrix (ι : Type*) [Fintype ι] [DecidableEq ι] where
   E : Matrix ι ι ℝ
   /-- Applying time reversal twice is the identity. -/
   square : E * E = 1
+  /-- Parity is symmetric in the chosen force basis. -/
+  symmetric : E.transpose = E
 
 /-- The quadratic pairing of a response matrix and a force vector. -/
 def dissipation (A : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
@@ -71,6 +73,9 @@ structure ResponseOperator (ι : Type*) [Fintype ι] [DecidableEq ι] where
 
 /-- The parity matrix is an involution. -/
 theorem parity_square [DecidableEq ι] (p : ParityMatrix ι) : p.E * p.E = 1 := p.square
+
+/-- The parity matrix is symmetric. -/
+theorem parity_symmetric [DecidableEq ι] (p : ParityMatrix ι) : p.E.transpose = p.E := p.symmetric
 
 /-- The defining Onsager--Casimir relation at a specified field. -/
 theorem onsager_casimir [DecidableEq ι] (R : ResponseOperator ι) (B : ℝ) :
@@ -106,8 +111,8 @@ theorem dissipation_symmetricPart (A : Matrix ι ι ℝ) (x : ι → ℝ) :
   ring
 
 /-- Passive response gives nonnegative force--flux dissipation. -/
-theorem response_dissipation_nonneg [DecidableEq ι] (R : ResponseOperator ι) (B : ℝ) (x : ι → ℝ) :
-    0 ≤ dissipation (R.L B) x := by
+theorem response_dissipation_nonneg [DecidableEq ι] (R : ResponseOperator ι) (B : ℝ)
+    (x : ι → ℝ) : 0 ≤ dissipation (R.L B) x := by
   rw [← dissipation_symmetricPart]
   exact R.passive B x
 
@@ -119,36 +124,79 @@ theorem isPositiveSemidefinite_add {A C : Matrix ι ι ℝ}
   simpa only [dissipation, Matrix.add_mulVec, dotProduct_add] using
     add_nonneg (hA x) (hC x)
 
-/-- Series composition adds the response matrices and preserves passivity. -/
-def series (A C : Matrix ι ι ℝ) : Matrix ι ι ℝ := A + C
+/-- Conductances in parallel add. -/
+def parallelConductance (A C : Matrix ι ι ℝ) : Matrix ι ι ℝ := A + C
+
+theorem parallelConductance_positive (A C : Matrix ι ι ℝ)
+    (hA : IsPositiveSemidefinite A) (hC : IsPositiveSemidefinite C) :
+    IsPositiveSemidefinite (parallelConductance A C) := by
+  exact isPositiveSemidefinite_add hA hC
+
+/-- The scalar conductance in series is the inverse of the summed resistances. -/
+def seriesConductanceScalar (a c : ℝ) : ℝ := (a⁻¹ + c⁻¹)⁻¹
+
+theorem seriesConductanceScalar_pos {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :
+    0 < seriesConductanceScalar a c := by
+  unfold seriesConductanceScalar
+  positivity
+
+/-- The matrix series law is the inverse of the summed resistance matrices. -/
+def seriesConductanceMatrix [DecidableEq ι] (A C : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+  (A⁻¹ + C⁻¹)⁻¹
+
+theorem seriesConductanceMatrix_posDef [DecidableEq ι] (A C : Matrix ι ι ℝ)
+    (hA : A.PosDef) (hC : C.PosDef) :
+    (seriesConductanceMatrix A C).PosDef := by
+  unfold seriesConductanceMatrix
+  exact Matrix.PosDef.inv (Matrix.PosDef.add (Matrix.PosDef.inv hA) (Matrix.PosDef.inv hC))
+
+/-- A legacy name for the parallel composition law. -/
+def series (A C : Matrix ι ι ℝ) : Matrix ι ι ℝ := parallelConductance A C
 
 theorem series_positive (A C : Matrix ι ι ℝ) (hA : IsPositiveSemidefinite A)
     (hC : IsPositiveSemidefinite C) : IsPositiveSemidefinite (series A C) := by
-  exact isPositiveSemidefinite_add hA hC
+  exact parallelConductance_positive A C hA hC
 
 /-- A scalar response embedded as the one-state matrix. -/
 def scalarResponse (a : ℝ) : Matrix (Fin 1) (Fin 1) ℝ := fun _ _ => a
 
-/-- The parallel scalar conductance, requiring both channels to be invertible. -/
-def parallelScalar (a c : ℝ) : ℝ := (a⁻¹ + c⁻¹)⁻¹
-
-/-- Parallel composition of positive invertible scalar responses is positive. -/
-theorem parallelScalar_pos {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :
-    0 < parallelScalar a c := by
-  unfold parallelScalar
-  positivity
-
-/-- Parallel composition is a positive response under explicit invertibility hypotheses. -/
-theorem parallel_positive {a c : ℝ} (ha : 0 < a) (hc : 0 < c)
-    (_ha0 : a ≠ 0 := ha.ne') (_hc0 : c ≠ 0 := hc.ne') :
-    IsPositiveSemidefinite (scalarResponse (parallelScalar a c)) := by
+/-- A nonnegative scalar response is positive semidefinite. -/
+theorem scalar_positive {a : ℝ} (ha : 0 ≤ a) :
+    IsPositiveSemidefinite (scalarResponse a) := by
   intro x
-  have hp : 0 < parallelScalar a c := parallelScalar_pos ha hc
-  calc
-    dissipation (scalarResponse (parallelScalar a c)) x =
-        parallelScalar a c * (x 0) ^ 2 := by
-      simp [dissipation, scalarResponse, Matrix.mulVec, dotProduct]
-      ring
-    _ ≥ 0 := mul_nonneg hp.le (sq_nonneg (x 0))
+  simp [dissipation, scalarResponse, Matrix.mulVec, dotProduct]
+  nlinarith [sq_nonneg (x 0)]
+
+/-- A concrete symmetric involution with two distinct parities. -/
+def twoStateParityMatrix : ParityMatrix (Fin 2) where
+  E := Matrix.diagonal ![1, -1]
+  square := by ext i j <;> fin_cases i <;> fin_cases j <;> norm_num
+  symmetric := by ext i j <;> fin_cases i <;> fin_cases j <;> norm_num
+
+/-- A concrete nonzero two-state response operator. -/
+def twoStateResponseOperator : ResponseOperator (Fin 2) where
+  L := fun _ => Matrix.diagonal ![2, 3]
+  parity := twoStateParityMatrix
+  casimir := by
+    intro B
+    change Matrix.diagonal ![2, 3] = Matrix.diagonal ![1, -1] *
+      (Matrix.diagonal ![2, 3]).transpose * Matrix.diagonal ![1, -1]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [Matrix.mul_apply, Matrix.transpose_apply, Function.swap, Fin.sum_univ_two]
+  passive := by
+    intro B
+    change IsPositiveSemidefinite (symmetricPart (Matrix.diagonal ![2, 3]))
+    intro x
+    simp [symmetricPart, dissipation, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+      Function.swap]
+    nlinarith [sq_nonneg (x 0), sq_nonneg (x 1)]
+
+theorem twoStateResponseOperator_nonzero : twoStateResponseOperator.L 0 ≠ 0 := by
+  have hmat : (Matrix.diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ) ≠ 0 := by
+    intro h
+    have hentry := congrFun (congrFun h 0) 0
+    norm_num at hentry
+  simpa [twoStateResponseOperator] using hmat
 
 end Chemlib.Foundations.OnsagerResponse
