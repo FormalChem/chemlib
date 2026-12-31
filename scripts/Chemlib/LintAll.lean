@@ -44,6 +44,7 @@ public import Chemlib.Bridges.LatticeClosureIteration
 public import Chemlib.Bridges.LegendreMaxwellBridge
 public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.Bridges.PhaseCanonicalBridge
+public import Chemlib.Bridges.ResponseSpectrumBridge
 public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Bridges.ThermodynamicCrossDomain
 public import Chemlib.ChemicalEngineering.All
@@ -161,10 +162,12 @@ public import Chemlib.Foundations.LegendreDuality
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.MatrixTree
 public import Chemlib.Foundations.MotzkinTransposition
+public import Chemlib.Foundations.OnsagerResponse
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Foundations.ReactionBalancing
+public import Chemlib.Foundations.ReversibleGenerator
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Foundations.UnitSystems
@@ -240,6 +243,7 @@ public import Chemlib.Meta.FunPropDifferentiability
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.Positivity
 public import Chemlib.Meta.PotentialTactics
+public import Chemlib.Meta.ResponseTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Meta.Status
 public import Chemlib.Meta.StoichTactics

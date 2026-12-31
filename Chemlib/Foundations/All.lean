@@ -18,10 +18,12 @@ public import Chemlib.Foundations.LegendreDuality
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.MatrixTree
 public import Chemlib.Foundations.MotzkinTransposition
+public import Chemlib.Foundations.OnsagerResponse
 public import Chemlib.Foundations.PerronFrobenius
 public import Chemlib.Foundations.Premises
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Foundations.ReactionBalancing
+public import Chemlib.Foundations.ReversibleGenerator
 public import Chemlib.Foundations.StoichiometricSystemClass
 public import Chemlib.Foundations.Stoichiometry
 public import Chemlib.Foundations.UnitSystems

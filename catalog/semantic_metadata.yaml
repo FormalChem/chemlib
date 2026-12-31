@@ -4054,3 +4054,35 @@ entries:
     rationale: Pending semantic review for this additive module.
     caveats_en:
     - Pending independent semantic review.
+  M7-W7-OnsagerResponse:
+    record_id: SA-M7-W7-OnsagerResponse-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.OnsagerResponse.onsager_casimir
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W8-ReversibleGenerator:
+    record_id: SA-M7-W8-ReversibleGenerator-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.ReversibleGenerator.eigenvalue_nonpos
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W9-ResponseSpectrumBridge:
+    record_id: SA-M7-W9-ResponseSpectrumBridge-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Bridges.ResponseSpectrumBridge.scalar_response_nonneg
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W10-ResponseTactics:
+    record_id: SA-M7-W10-ResponseTactics-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.ResponseTactics.flux_force_nonneg
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.

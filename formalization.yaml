@@ -14166,6 +14166,74 @@ entries:
     - Chemlib.Meta.PotentialTactics.potential_tactic_legendre_identity
     - Chemlib.Meta.PotentialTactics.potential_tactic_euler_identity
 
+- id: M7-W7-OnsagerResponse
+  title: Onsager response operators and dissipation
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/OnsagerResponse.lean
+  canonical_id: Foundations.OnsagerResponse
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.OnsagerResponse
+    declarations:
+    - Chemlib.Foundations.OnsagerResponse.parity_square
+    - Chemlib.Foundations.OnsagerResponse.onsager_casimir
+    - Chemlib.Foundations.OnsagerResponse.even_parity_symmetric
+    - Chemlib.Foundations.OnsagerResponse.dissipation_symmetricPart
+    - Chemlib.Foundations.OnsagerResponse.response_dissipation_nonneg
+    - Chemlib.Foundations.OnsagerResponse.series_positive
+    - Chemlib.Foundations.OnsagerResponse.parallel_positive
+- id: M7-W8-ReversibleGenerator
+  title: Detailed-balance generators and spectral relaxation
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/ReversibleGenerator.lean
+  canonical_id: Foundations.ReversibleGenerator
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.ReversibleGenerator
+    declarations:
+    - Chemlib.Foundations.ReversibleGenerator.weighted_self_adjoint
+    - Chemlib.Foundations.ReversibleGenerator.weightedInner_self_pos
+    - Chemlib.Foundations.ReversibleGenerator.eigenvalue_nonpos
+    - Chemlib.Foundations.ReversibleGenerator.relaxation_bound
+    - Chemlib.Foundations.ReversibleGenerator.irreducible_gap
+- id: M7-W9-ResponseSpectrumBridge
+  title: Cross-domain response and spectrum bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/ResponseSpectrumBridge.lean
+  canonical_id: Bridges.ResponseSpectrumBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.ResponseSpectrumBridge
+    declarations:
+    - Chemlib.Bridges.ResponseSpectrumBridge.scalar_response_nonneg
+    - Chemlib.Bridges.ResponseSpectrumBridge.linear_transport_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.brownian_green_kubo_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.canonical_fluctuation_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.detailed_balance_spectrum
+    - Chemlib.Bridges.ResponseSpectrumBridge.vibrational_spectrum_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.adsorption_relaxation_response
+- id: M7-W10-ResponseTactics
+  title: Dissipation proof tactic
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/ResponseTactics.lean
+  canonical_id: Meta.ResponseTactics
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.ResponseTactics
+    declarations:
+    - Chemlib.Meta.ResponseTactics.flux_force_nonneg
+    - Chemlib.Meta.ResponseTactics.linear_transport_dissip
+    - Chemlib.Meta.ResponseTactics.response_dissip
+
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03

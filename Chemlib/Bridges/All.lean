@@ -13,6 +13,7 @@ public import Chemlib.Bridges.LatticeClosureIteration
 public import Chemlib.Bridges.LegendreMaxwellBridge
 public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.Bridges.PhaseCanonicalBridge
+public import Chemlib.Bridges.ResponseSpectrumBridge
 public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Bridges.ThermodynamicCrossDomain
 
