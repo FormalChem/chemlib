@@ -36,7 +36,8 @@ statement and type stable while withholding their body as an implementation deta
 
 **Global `@[simp]` policy.** Global `@[simp]` declarations are part of the public
 simplification surface (the `v0.34.0` baseline has **143** global `@[simp]` attribute sites
-and the `v0.36.0` tree has **147**; `scripts/api_compat.py` reports the count). Adding,
+and the `v0.37.0` tree has **147**; `scripts/api_compat.py` reports the count and fails
+closed in `--mode semver-minor` when a baseline-recorded site is removed). Adding,
 removing, or changing the statement of a
 global `@[simp]` declaration is a public API change reviewed under the same SemVer rules;
 `local`/`scoped` simp attributes are implementation details and are not part of the public
@@ -145,22 +146,22 @@ internally synchronized:
   `L0`–`L3` derivation depth, or editing caveats without changing any Lean declaration
   signature is a PATCH-level change; additive modules, declarations, attributes, tactics,
   or import paths are MINOR before `v1.0.0`.
-- **Measured `v0.36.0` state.** **454** Lean files under `Chemlib/` (**432** non-barrel
-  modules plus **22** domain `All.lean` barrels) and the root `Chemlib.lean` (**455**
-  compiled modules); **419** proved catalog entries (**419 / 419** carrying unique additive
-  `canonical_id` values alongside immutable `id` keys) with **9,116** registered theorems;
+- **Measured `v0.37.0` state.** **480** Lean files under `Chemlib/` (**458** non-barrel
+  modules plus **22** domain `All.lean` barrels) and the root `Chemlib.lean` (**481**
+  compiled modules); **441** proved catalog entries (**441 / 441** carrying unique additive
+  `canonical_id` values alongside immutable `id` keys) with **9,264** registered theorems;
   **27** audited shared declarations of `Chemlib/Foundations/Premises.lean`; **121**
-  premise structures; **432 / 432** non-barrel modules with exactly one `## Physical Scope`
-  heading; **16,998** public API declarations and **147** global `@[simp]` sites in the
-  `v0.36.0` tree against the `v0.34.0` baseline of **16,838** declarations and **143**
+  premise structures; **458 / 458** non-barrel modules with exactly one `## Physical Scope`
+  heading; **17,316** public API declarations and **147** global `@[simp]` sites in the
+  `v0.37.0` tree against the `v0.34.0` baseline of **16,838** declarations and **143**
   global `@[simp]` sites in `catalog/api_baseline.json.gz` (`removed=0, changed=0,
-  added=160`); **11,012** kernel theorems plus **107** separate `*_nonempty` witnesses
-  (median proof length **4** lines, `<= 2`-line share **28.90%**); **11** kernel-admitted
-  core classes; **49/49** core `Foundations` / `Composition` / `Structure` modules at
+  added=478`); **11,316** kernel theorems plus **107** separate `*_nonempty` witnesses
+  (median proof length **4** lines, `<= 2`-line share **28.84%**); **11** kernel-admitted
+  core classes; **58/58** core `Foundations` / `Composition` / `Structure` modules at
   `MeasureTheory` = 0 and `Analysis.Fourier` = 0; **4** `retired_entries` in
   `formalization.yaml` and **13** historical retired-entry records in the audit ledger;
-  **261** `verified_faithful` / **158** `verified_with_caveats` / **0** `stale` catalog
-  records, with **0 / 419** active entries relying on carried baseline records and
+  **269** `verified_faithful` / **172** `verified_with_caveats` / **0** `stale` catalog
+  records, with **0 / 441** active entries relying on carried baseline records and
   superseded records preserved in **8** chronological archive shards under
   `docs/audit_archive/` (each below 2 MB); `.olean` cache headroom of **1024 MiB** total
   and **128 MiB** per member in `scripts/get_cache.py`. This is a pre-`v1.0.0` candidate
@@ -220,7 +221,7 @@ Two groups of modules are intentionally retained unsplit prior to `v1.0.0`:
 
 Because Lean Reservoir discovers and indexes qualifying repositories automatically,
 `chemlib` is eligible for automatic indexing without requiring a manual pull request to
-`reservoir-index`. Independently of Reservoir indexing eligibility, `v0.36.0` remains a
+`reservoir-index`. Independently of Reservoir indexing eligibility, `v0.37.0` remains a
 pre-`v1.0.0` release pending external human domain-chemist review of the catalog before
 the `v1.0.0` freeze.
 
@@ -237,6 +238,30 @@ laws. Eleven affected catalog entries were re-audited dual-blind at
 standalone `chemlib-physlib-bridge` interoperability architecture are documented in
 [`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md). `formalization.yaml` records **4**
 `retired_entries`, while the audit ledger keeps **13** historical retired-entry records.
+
+### 3.5 Abstraction layers and tactic density (`v0.37.0`)
+
+`v0.37.0` is an additive MINOR release with **0** removed and **0** changed declarations
+relative to the `v0.34.0` baseline (`478` added public declarations; **147** global
+`@[simp]` sites, unchanged from `v0.36.0`). The release adds nine `Chemlib.Foundations`
+abstractions (Fenchel/Legendre duality, conjugate potentials, extensive homogeneity,
+Onsager response, reversible generators, Rayleigh–Ritz and entropy variational
+principles, monotone dissipative channels, and flux continuity), six substantive
+`Chemlib.Bridges` instantiations, and opt-in `Chemlib.Meta` automation: fifteen low-layer
+`@[positivity]` extensions in `Chemlib.Meta.PositivityPremises` (imported by
+`Chemlib.Meta.Basic`, reaching **431** modules transitively), ten class-projection
+`@[positivity]` extensions, twenty `@[gcongr]` rules, eleven `@[fun_prop]` rules, four
+opt-in simplification attributes (`chemlib_legendre_simp`, `chemlib_euler_simp`,
+`chemlib_balance_simp`, and `chemlib_variational_simp`), and five `macro_rules` tactics
+(`chemlib_legendre`, `chemlib_euler`, `chemlib_dissip`, `chemlib_balance`, and
+`chemlib_abstraction_simp`). `Chemlib/Electrochemistry/NernstPlanck.lean` marks three
+compatibility aliases with `@[deprecated]`, and proof-only cleanups touch
+`NernstPlanck.lean`, `TransitionStateTheory.lean`, and `SommerfeldGas.lean` without
+changing any theorem statement. `scripts/api_compat.py` now fails closed when a
+baseline-recorded global `@[simp]` site is removed. Twenty-two new catalog entries were
+audited dual-blind at `64ddbc94c44fd4bf22560809104e6a245adfe9eb`; the ledger records 392
+watch-set anchor refreshes at the same commit and **269** `verified_faithful` / **172**
+`verified_with_caveats` / **0** `stale` across **441** entries.
 
 ## 4. Promotion rules
 

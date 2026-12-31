@@ -68,7 +68,7 @@
 \label{Chemlib.Meta.Basic}
 \lean{Chemlib.Meta.Basic}
 \leanok
-\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.SimpSets}
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.QuantityBridge,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Meta.DimEq,Chemlib.Meta.PositivityPremises,Chemlib.Meta.SimpSets}
 \proves{Chemlib.Foundations.UnitSystems.molarThermalEnergyQuantity_value}
 \noindent\textit{Primary literature:} Lean 4 Reference Manual and Mathlib4 positivity documentation.\par
 
@@ -112,6 +112,73 @@
 \proves{Chemlib.Foundations.UnitSystems.wavenumber_energy}
 \noindent\textit{Primary literature:} BIPM, The International System of Units (SI), 9th ed. (2019); Lean 4 Reference Manual (Lean Prover Community).\par
 
+\section{Dissipation proof tactic}
+\label{Chemlib.Meta.ResponseTactics}
+\lean{Chemlib.Meta.ResponseTactics}
+\leanok
+\uses{Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.OnsagerResponse}
+\proves{Chemlib.Meta.ResponseTactics.flux_force_nonneg}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.\par
+
+\section{Balance simplification and tactic support}
+\label{Chemlib.Meta.BalanceTactics}
+\lean{Chemlib.Meta.BalanceTactics}
+\leanok
+\uses{Chemlib.Foundations.DissipativeChannel,Chemlib.Foundations.FluxContinuity,Chemlib.Meta.BalanceSimpSets,Chemlib.Meta.SimpSets}
+\proves{Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.\par
+
+\section{Premise and low-layer quantity positivity automation}
+\label{Chemlib.Meta.PositivityPremises}
+\lean{Chemlib.Meta.PositivityPremises}
+\leanok
+\uses{Chemlib.Foundations.Premises,Chemlib.Foundations.Units}
+\proves{Chemlib.Meta.PositivityPremises.quantity_rpow_value_pos_of_value_pos}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.\par
+
+\section{Certified class projection positivity automation}
+\label{Chemlib.Meta.PositivityClasses}
+\lean{Chemlib.Meta.PositivityClasses}
+\leanok
+\uses{Chemlib.Foundations.ChemicalSystemClass,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.StatisticalMechanics.CanonicalInterface,Chemlib.SurfaceAndCatalysis.IsothermInterface,Chemlib.Thermodynamics.EquationOfStateInterface,Chemlib.Thermodynamics.PhaseClass}
+\proves{Chemlib.Meta.PositivityClasses.canonical_partitionZ_pos}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.\par
+
+\section{Monotonicity automation for chemistry abstractions}
+\label{Chemlib.Meta.GcongrClasses}
+\lean{Chemlib.Meta.GcongrClasses}
+\leanok
+\uses{Chemlib.Foundations.DissipativeChannel,Chemlib.Foundations.EntropyVariational,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units,Chemlib.Kinetics.ActivatedRateInterface,Chemlib.SurfaceAndCatalysis.IsothermInterface}
+\proves{Chemlib.Meta.GcongrClasses.quantity_add_right}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 `gcongr` tactic documentation.\par
+
+\section{Function property automation for chemistry abstractions}
+\label{Chemlib.Meta.FunPropClasses}
+\lean{Chemlib.Meta.FunPropClasses}
+\leanok
+\uses{Chemlib.Foundations.DissipativeChannel,Chemlib.Foundations.EntropyVariational,Chemlib.Foundations.UnitSystems,Chemlib.Foundations.Units}
+\proves{Chemlib.Meta.FunPropClasses.continuous_quantity_mk}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 `fun\_prop` tactic documentation.\par
+
+\section{Potential duality and homogeneity tactics}
+\label{Chemlib.Meta.PotentialTactics}
+\lean{Chemlib.Meta.PotentialTactics}
+\leanok
+\uses{Chemlib.Foundations.ExtensiveHomogeneity,Chemlib.Foundations.LegendreDuality,Chemlib.Meta.PotentialSimpSets}
+\proves{Chemlib.Meta.PotentialTactics.legendre_conjugate_attainment}
+\noindent\textit{Primary literature:} Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.\par
+
+\section{AbstractionSimpSets}
+\label{Chemlib.Meta.AbstractionSimpSets}
+\lean{Chemlib.Meta.AbstractionSimpSets}
+\leanok
+\uses{Chemlib.Foundations.EntropyVariational,Chemlib.Foundations.RitzVariational,Chemlib.Meta.BalanceSimpSets,Chemlib.Meta.BalanceTactics,Chemlib.Meta.MaxwellTactics,Chemlib.Meta.PotentialSimpSets,Chemlib.Meta.PotentialTactics,Chemlib.Meta.ResponseTactics,Chemlib.Meta.SimpSets,Chemlib.Meta.VariationalSimpSets}
+
+\section{BalanceSimpSets}
+\label{Chemlib.Meta.BalanceSimpSets}
+\lean{Chemlib.Meta.BalanceSimpSets}
+\leanok
+
 \section{ChemTactics}
 \label{Chemlib.Meta.ChemTactics}
 \lean{Chemlib.Meta.ChemTactics}
@@ -130,7 +197,17 @@
 \leanok
 \uses{Chemlib.Meta.SimpSets}
 
+\section{PotentialSimpSets}
+\label{Chemlib.Meta.PotentialSimpSets}
+\lean{Chemlib.Meta.PotentialSimpSets}
+\leanok
+
 \section{SimpSets}
 \label{Chemlib.Meta.SimpSets}
 \lean{Chemlib.Meta.SimpSets}
+\leanok
+
+\section{VariationalSimpSets}
+\label{Chemlib.Meta.VariationalSimpSets}
+\lean{Chemlib.Meta.VariationalSimpSets}
 \leanok

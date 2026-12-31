@@ -64,3 +64,51 @@
 \uses{Chemlib.Kinetics.Network}
 \proves{Chemlib.Foundations.LatticeClosureIteration.iterate_bot_eq_lfp}
 \noindent\textit{Primary literature:} Birkhoff, Lattice Theory, 3rd ed. (1967); Davey and Priestley, Introduction to Lattices and Order, 2nd ed. (2002).\par
+
+\section{Variational domain bridges}
+\label{Chemlib.Bridges.VariationalBridge}
+\lean{Chemlib.Bridges.VariationalBridge}
+\leanok
+\uses{Chemlib.Foundations.EntropyVariational,Chemlib.Foundations.RitzVariational,Chemlib.QuantumChemistry.HylleraasUndheimMacDonald,Chemlib.StatisticalMechanics.BoltzmannGibbs,Chemlib.StatisticalMechanics.FreeEnergyPerturbation}
+\proves{Chemlib.Bridges.VariationalBridge.freeEnergyPerturbation_bogoliubov}
+\noindent\textit{Primary literature:} M. Reed and B. Simon, Methods of Modern Mathematical Physics IV (1978); R. P. Feynman, Statistical Mechanics: A Set of Lectures (1972).\par
+
+\section{Dissipative channel domain bridges}
+\label{Chemlib.Bridges.DissipativeChannelBridge}
+\lean{Chemlib.Bridges.DissipativeChannelBridge}
+\leanok
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Electrochemistry.ButlerVolmer,Chemlib.Foundations.DissipativeChannel,Chemlib.Foundations.LinearTransportClass,Chemlib.Thermodynamics.DeDonderAffinity}
+\proves{Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production}
+\noindent\textit{Primary literature:} S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962); A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (2001).\par
+
+\section{Flux continuity domain bridges}
+\label{Chemlib.Bridges.FluxContinuityBridge}
+\lean{Chemlib.Bridges.FluxContinuityBridge}
+\leanok
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.ChemicalEngineering.Reactors,Chemlib.Foundations.FluxContinuity,Chemlib.Foundations.StoichiometricSystemClass}
+\proves{Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant}
+\noindent\textit{Primary literature:} R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (2002); M. Feinberg, Foundations of Chemical Reaction Network Theory (2019).\par
+
+\section{Legendre and Maxwell domain bridges}
+\label{Chemlib.Bridges.LegendreMaxwellBridge}
+\lean{Chemlib.Bridges.LegendreMaxwellBridge}
+\leanok
+\uses{Chemlib.Foundations.ConjugatePotential,Chemlib.Foundations.LegendreDuality,Chemlib.Thermodynamics.LegendreStability,Chemlib.Thermodynamics.MaxwellRelations,Chemlib.Thermodynamics.VanDerWaals}
+\proves{Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_young}
+\noindent\textit{Primary literature:} H. B. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 5–7.\par
+
+\section{Euler and Gibbs--Duhem domain bridges}
+\label{Chemlib.Bridges.EulerGibbsDuhemBridge}
+\lean{Chemlib.Bridges.EulerGibbsDuhemBridge}
+\leanok
+\uses{Chemlib.Foundations.ExtensiveHomogeneity,Chemlib.SurfaceAndCatalysis.CatalyticCycle,Chemlib.Thermodynamics.GibbsDuhem,Chemlib.Thermodynamics.IdealSolutionMixing}
+\proves{Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_euler_identity}
+\noindent\textit{Primary literature:} E. A. Guggenheim, Thermodynamics: An Advanced Treatment for Chemists and Physicists (1967); H. B. Callen (1985), Ch. 3.\par
+
+\section{Cross-domain response and spectrum bridges}
+\label{Chemlib.Bridges.ResponseSpectrumBridge}
+\lean{Chemlib.Bridges.ResponseSpectrumBridge}
+\leanok
+\uses{Chemlib.ChemicalEngineering.FickDiffusion,Chemlib.Dynamics.DetailedBalance,Chemlib.Foundations.LinearTransportClass,Chemlib.Foundations.OnsagerResponse,Chemlib.Foundations.ReversibleGenerator,Chemlib.Thermodynamics.DeDonderAffinity,Chemlib.Thermodynamics.EntropyProduction}
+\proves{Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response}
+\noindent\textit{Primary literature:} S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 4–5.\par

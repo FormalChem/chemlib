@@ -29,7 +29,8 @@
 属于实现细节。
 
 **全局 `@[simp]` 政策。** 全局 `@[simp]` 声明属于公共化简面（`v0.34.0` 基线共有 **143** 处
-全局 `@[simp]` 属性位置，`v0.36.0` 树中共有 **147** 处；`scripts/api_compat.py` 报告该计数）。
+全局 `@[simp]` 属性位置，`v0.37.0` 树中共有 **147** 处；`scripts/api_compat.py` 报告该计数，
+并在基线记录的全局 `@[simp]` 位置被删除时于 `--mode semver-minor` 下失效关闭）。
 新增、删除或修改全局
 `@[simp]` 声明的陈述属于公共 API 变更，须按同一语义化版本规则审查；`local`/`scoped` simp
 属性属于实现细节，不属于公共面。公共属性集合（`chemlib_simp`、`chemlib_dim`、
@@ -108,19 +109,19 @@
 - **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、更新
   `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或导入路径在
   `v1.0.0` 之前属于 MINOR 级变更。
-- **`v0.36.0` 实测状态。** `Chemlib/` 下 **454** 个 Lean 文件（**432** 个非聚合模块加 **22** 个
-  领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **455** 个已编译模块）；**419** 条
-  proved 目录条目（**419 / 419** 均携带唯一增量 `canonical_id` 并保留既有不可变 `id`）与
-  **9,116** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审共享声明；**121** 个
-  前提结构体；**432 / 432** 个非聚合模块恰有一个 `## Physical Scope` 标题；`v0.36.0` 树共
-  **16,998** 条公共 API 声明与 **147** 处全局 `@[simp]` 位置，对照 `catalog/api_baseline.json.gz`
+- **`v0.37.0` 实测状态。** `Chemlib/` 下 **480** 个 Lean 文件（**458** 个非聚合模块加 **22** 个
+  领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **481** 个已编译模块）；**441** 条
+  proved 目录条目（**441 / 441** 均携带唯一增量 `canonical_id` 并保留既有不可变 `id`）与
+  **9,264** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审共享声明；**121** 个
+  前提结构体；**458 / 458** 个非聚合模块恰有一个 `## Physical Scope` 标题；`v0.37.0` 树共
+  **17,316** 条公共 API 声明与 **147** 处全局 `@[simp]` 位置，对照 `catalog/api_baseline.json.gz`
   中的 `v0.34.0` 基线 **16,838** 条声明与 **143** 处全局 `@[simp]` 位置（`removed=0, changed=0,
-  added=160`）；**11,012** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，
-  `<= 2` 行占比 **28.90%**）；**11** 个内核准入核心类型类；**49/49** 个 `Foundations` /
+  added=478`）；**11,316** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，
+  `<= 2` 行占比 **28.84%**）；**11** 个内核准入核心类型类；**58/58** 个 `Foundations` /
   `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且 `Analysis.Fourier` = 0；
   `formalization.yaml` 中 **4** 条 `retired_entries`，审计台账保留 **13** 条历史退役记录；
-  **261** 条 `verified_faithful` / **158** 条 `verified_with_caveats` / **0** 条 `stale`
-  目录记录，且 **0 / 419** 条有效条目依赖结转基线记录，被取代的记录保存在 `docs/audit_archive/`
+  **269** 条 `verified_faithful` / **172** 条 `verified_with_caveats` / **0** 条 `stale`
+  目录记录，且 **0 / 441** 条有效条目依赖结转基线记录，被取代的记录保存在 `docs/audit_archive/`
   下 **8** 个按时间顺序排列的归档分片中（每个小于 2 MB）；`scripts/get_cache.py` 的 `.olean`
   缓存上限为总计 **1024 MiB**、单成员 **128 MiB**。这是 pre-`v1.0.0` 候选基础层；`v1.0.0`
   冻结前仍需领域化学家的人工审查，尚未宣称全面对标 Mathlib。
@@ -170,7 +171,7 @@
 4. 至少 2 颗 GitHub Star（`>= 2`）。
 
 由于 Lean Reservoir 对符合条件的仓库自动发现并建立索引，`chemlib` 已具备自动收录资格，
-无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.36.0` 仍属
+无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.37.0` 仍属
 `v1.0.0` 前的候选版本，在冻结 `v1.0.0` 前尚待外部领域化学家专家评审。
 
 ### 3.4 量纲单位互操作（`v0.36.0`）
@@ -183,6 +184,25 @@
 双盲审计；覆盖账目、精确 Lean FQN 与独立配套包 `chemlib-physlib-bridge` 的互操作架构见
 [`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md)。`formalization.yaml` 中记录 **4** 条
 `retired_entries`，而审计台账保留 **13** 条历史退役记录。
+
+### 3.5 抽象层与策略密度（`v0.37.0`）
+
+`v0.37.0` 是增量 MINOR 发布，相对 `v0.34.0` 基线 **0** 条删除、**0** 条变更（新增 **478**
+条公共声明；**147** 处全局 `@[simp]` 位置，与 `v0.36.0` 相同）。该版本新增九个
+`Chemlib.Foundations` 抽象（Fenchel/Legendre 对偶、共轭势、广延齐次性、Onsager 响应、
+可逆生成元、Rayleigh–Ritz 与熵变分原理、单调耗散通道与通量连续性）、六个实质性的
+`Chemlib.Bridges` 实例化，以及可选启用的 `Chemlib.Meta` 自动化：`Chemlib.Meta.PositivityPremises`
+中十五个低层 `@[positivity]` 扩展（由 `Chemlib.Meta.Basic` 导入，传递覆盖 **431** 个模块）、
+十个类型类投影 `@[positivity]` 扩展、二十条 `@[gcongr]` 规则、十一条 `@[fun_prop]` 规则、四个
+可选启用化简属性（`chemlib_legendre_simp`、`chemlib_euler_simp`、`chemlib_balance_simp` 与
+`chemlib_variational_simp`）以及五个 `macro_rules` 策略（`chemlib_legendre`、`chemlib_euler`、
+`chemlib_dissip`、`chemlib_balance` 与 `chemlib_abstraction_simp`）。
+`Chemlib/Electrochemistry/NernstPlanck.lean` 为三个兼容别名添加 `@[deprecated]`，且
+`NernstPlanck.lean`、`TransitionStateTheory.lean` 与 `SommerfeldGas.lean` 仅作证明级清理，不改变
+任何定理陈述。`scripts/api_compat.py` 现在在基线记录的全局 `@[simp]` 位置被删除时失效关闭。
+二十二条新增目录条目在 `64ddbc94c44fd4bf22560809104e6a245adfe9eb` 处完成双盲审计；审计台账在
+同提交处记录 392 条受监视闭包锚点刷新，全部 **441** 条条目为 **269** 条 `verified_faithful` /
+**172** 条 `verified_with_caveats` / **0** 条 `stale`。
 
 ## 4. 晋升规则
 

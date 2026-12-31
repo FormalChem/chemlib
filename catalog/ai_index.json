@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "package": "chemlib",
-  "entries_count": 419,
-  "declarations_count": 9116,
+  "entries_count": 441,
+  "declarations_count": 9264,
   "entries": [
     {
       "id": "CORE-META-01",
@@ -16497,6 +16497,556 @@
         "Chemlib.Bridges.coupled_quotient",
         "Chemlib.Bridges.coupledWork_units",
         "Chemlib.Bridges.coupledWork_reverse"
+      ]
+    },
+    {
+      "id": "M7-W1-LegendreDuality",
+      "title": "Legendre duality and Fenchel bounds",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/LegendreDuality.lean",
+      "canonical_id": "Foundations.LegendreDuality",
+      "import_module": "Chemlib.Foundations.LegendreDuality",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "R. T. Rockafellar, Convex Analysis (Princeton University Press, 1970), Ch. 30–31.",
+      "primary_theorem": "Chemlib.Foundations.LegendreDuality.fenchel_young",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`fenchel_biconjugate` states only `f x ≤ realBiconjugate f x`; the reverse inequality follows from `fenchel_young` but is not included in the theorem statement.",
+        "`legendre_deriv_inv` bundles `Set.InjOn g U` and `g x = deriv f x`; the injectivity conjunct is discharged from the hypothesis `hmono : StrictMonoOn g U` by `hmono.injOn`, so it is assumed rather than derived, and the remaining conjuncts carry the substance.",
+        "The only concrete instance in the module is `proper_const`; no non-degenerate potential such as a quadratic is instantiated."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.LegendreDuality.fenchel_young",
+        "Chemlib.Foundations.LegendreDuality.fenchel_biconjugate",
+        "Chemlib.Foundations.LegendreDuality.fenchel_conjugate_attained",
+        "Chemlib.Foundations.LegendreDuality.fenchel_conjugate_subgradient",
+        "Chemlib.Foundations.LegendreDuality.fenchel_conjugate_deriv_eq",
+        "Chemlib.Foundations.LegendreDuality.legendre_deriv_inv",
+        "Chemlib.Foundations.LegendreDuality.proper_const"
+      ]
+    },
+    {
+      "id": "M7-W2-ConjugatePotential",
+      "title": "Conjugate potentials and response symmetry",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/ConjugatePotential.lean",
+      "canonical_id": "Foundations.ConjugatePotential",
+      "import_module": "Chemlib.Foundations.ConjugatePotential",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "H. B. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 5; R. T. Rockafellar, Convex Analysis (1970).",
+      "primary_theorem": "Chemlib.Foundations.ConjugatePotential.maxwell_hessian_symm",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`response_posSemidef_of_convex` is restricted to a one-dimensional scalar state space and a single quadratic expression rather than a general Hessian quadratic form on a normed space; its hypothesis `hsecond : HasDerivAt (deriv Φ) (scalarResponse Φ x) x` is a differentiability assertion about `deriv Φ` phrased through the abbreviation `scalarResponse Φ x := deriv (deriv Φ) x`.",
+        "`conjugateVariables_apply` is a definitional `rfl` unfolding of `ConjugateVariables`, so one of the three registered declarations carries no proof content.",
+        "The module contains no concrete potential instance; `response_posSemidef_of_convex` is stated for an arbitrary scalar potential on an open convex domain."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.ConjugatePotential.maxwell_hessian_symm",
+        "Chemlib.Foundations.ConjugatePotential.response_posSemidef_of_convex",
+        "Chemlib.Foundations.ConjugatePotential.conjugateVariables_apply"
+      ]
+    },
+    {
+      "id": "M7-W3-ExtensiveHomogeneity",
+      "title": "Extensive homogeneity and Euler identities",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/ExtensiveHomogeneity.lean",
+      "canonical_id": "Foundations.ExtensiveHomogeneity",
+      "import_module": "Chemlib.Foundations.ExtensiveHomogeneity",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "H. B. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 3; R. T. Rockafellar, Convex Analysis (1970).",
+      "primary_theorem": "Chemlib.Foundations.ExtensiveHomogeneity.euler_homogeneous",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.ExtensiveHomogeneity.euler_homogeneous",
+        "Chemlib.Foundations.ExtensiveHomogeneity.euler_identity",
+        "Chemlib.Foundations.ExtensiveHomogeneity.euler_sum",
+        "Chemlib.Foundations.ExtensiveHomogeneity.gibbs_duhem_residual"
+      ]
+    },
+    {
+      "id": "M7-W4-LegendreMaxwellBridge",
+      "title": "Legendre and Maxwell domain bridges",
+      "domain": "Bridges",
+      "path": "Chemlib/Bridges/LegendreMaxwellBridge.lean",
+      "canonical_id": "Bridges.LegendreMaxwellBridge",
+      "import_module": "Chemlib.Bridges.LegendreMaxwellBridge",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "H. B. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 5–7.",
+      "primary_theorem": "Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_young",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`legendreStability_star_eq_realFenchelConjugate` is closed by `rfl`: `LegendreStability.legendreStar u Set.univ` is definitionally the same supremum as `realFenchelConjugate`.",
+        "`vanDerWaals_response_nonneg` takes `ConvexOn` of the van der Waals Helmholtz free energy on the interval as a hypothesis rather than deriving it; the isotherm is non-convex in the two-phase region.",
+        "`maxwell_response_symmetry` is the general `maxwell_hessian_symm` specialised to `MaxwellRelations.State` (an `abbrev` for `ℝ × ℝ`) at the two fixed directions `(1,0)` and `(0,1)`; no lemma of `MaxwellRelations` is used, so the theorem adds no domain-specific content beyond naming the state type."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_star_eq_realFenchelConjugate",
+        "Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_young",
+        "Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_attained",
+        "Chemlib.Bridges.LegendreMaxwellBridge.maxwell_response_symmetry",
+        "Chemlib.Bridges.LegendreMaxwellBridge.vanDerWaals_response_nonneg"
+      ]
+    },
+    {
+      "id": "M7-W5-EulerGibbsDuhemBridge",
+      "title": "Euler and Gibbs--Duhem domain bridges",
+      "domain": "Bridges",
+      "path": "Chemlib/Bridges/EulerGibbsDuhemBridge.lean",
+      "canonical_id": "Bridges.EulerGibbsDuhemBridge",
+      "import_module": "Chemlib.Bridges.EulerGibbsDuhemBridge",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "E. A. Guggenheim, Thermodynamics: An Advanced Treatment for Chemists and Physicists (1967); H. B. Callen (1985), Ch. 3.",
+      "primary_theorem": "Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_euler_identity",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`idealSolution_gibbs_euler` states its conclusion existentially (`∃ G, fderiv ℝ G N N = G N`) over the potential produced by `IdealSolutionMixing.exists_extensive_idealGibbs` rather than asserting the identity for the named ideal Gibbs potential."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_euler_identity",
+        "Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_residual_zero",
+        "Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_gibbs_euler",
+        "Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_moleFraction_euler_zero",
+        "Chemlib.Bridges.EulerGibbsDuhemBridge.catalyticCycle_euler_sum"
+      ]
+    },
+    {
+      "id": "M7-W6-PotentialTactics",
+      "title": "Potential duality and homogeneity tactics",
+      "domain": "Meta",
+      "path": "Chemlib/Meta/PotentialTactics.lean",
+      "canonical_id": "Meta.PotentialTactics",
+      "import_module": "Chemlib.Meta.PotentialTactics",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.",
+      "primary_theorem": "Chemlib.Meta.PotentialTactics.legendre_conjugate_attainment",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Meta.PotentialTactics.legendre_realPairing_apply",
+        "Chemlib.Meta.PotentialTactics.legendre_realPairing_zero",
+        "Chemlib.Meta.PotentialTactics.legendre_conjugate_attainment",
+        "Chemlib.Meta.PotentialTactics.legendre_conjugate_subgradient",
+        "Chemlib.Meta.PotentialTactics.legendre_conjugate_derivative",
+        "Chemlib.Meta.PotentialTactics.legendre_derivative_inverse",
+        "Chemlib.Meta.PotentialTactics.euler_homogeneous_apply",
+        "Chemlib.Meta.PotentialTactics.euler_identity_apply",
+        "Chemlib.Meta.PotentialTactics.euler_sum_apply",
+        "Chemlib.Meta.PotentialTactics.euler_gibbsDuhem_apply",
+        "Chemlib.Meta.PotentialTactics.euler_residual_iff",
+        "Chemlib.Meta.PotentialTactics.euler_zero_degree"
+      ]
+    },
+    {
+      "id": "M7-W7-OnsagerResponse",
+      "title": "Onsager response operators and dissipation",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/OnsagerResponse.lean",
+      "canonical_id": "Foundations.OnsagerResponse",
+      "import_module": "Chemlib.Foundations.OnsagerResponse",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "L. Onsager, Reciprocal relations in irreversible processes I–II, Phys. Rev. 37–38 (1931); S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962).",
+      "primary_theorem": "Chemlib.Foundations.OnsagerResponse.onsager_casimir",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Onsager--Casimir reciprocity is an explicit field of `ResponseOperator`, so `onsager_casimir` (with `parity_square`, `parity_symmetric`, and `response_dissipation_nonneg`) gives direct field projections rather than derived theorems; the mathematical content is in `dissipation_transpose`, `dissipation_symmetricPart`, `even_parity_symmetric`, and the conductance laws.",
+        "`IsPositiveSemidefinite` is defined as `∀ x, 0 ≤ dissipation A x` with no symmetry requirement, so it differs from the Mathlib `Matrix.PosSemidef` predicate used by other declarations in the same change set."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.OnsagerResponse.parity_square",
+        "Chemlib.Foundations.OnsagerResponse.parity_symmetric",
+        "Chemlib.Foundations.OnsagerResponse.onsager_casimir",
+        "Chemlib.Foundations.OnsagerResponse.even_parity_symmetric",
+        "Chemlib.Foundations.OnsagerResponse.dissipation_transpose",
+        "Chemlib.Foundations.OnsagerResponse.dissipation_symmetricPart",
+        "Chemlib.Foundations.OnsagerResponse.response_dissipation_nonneg",
+        "Chemlib.Foundations.OnsagerResponse.isPositiveSemidefinite_add",
+        "Chemlib.Foundations.OnsagerResponse.parallelConductance_positive",
+        "Chemlib.Foundations.OnsagerResponse.seriesConductanceScalar_pos",
+        "Chemlib.Foundations.OnsagerResponse.seriesConductanceMatrix_posDef",
+        "Chemlib.Foundations.OnsagerResponse.scalar_positive",
+        "Chemlib.Foundations.OnsagerResponse.twoStateResponseOperator_nonzero"
+      ]
+    },
+    {
+      "id": "M7-W8-ReversibleGenerator",
+      "title": "Detailed-balance generators and spectral relaxation",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/ReversibleGenerator.lean",
+      "canonical_id": "Foundations.ReversibleGenerator",
+      "import_module": "Chemlib.Foundations.ReversibleGenerator",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 10; R. A. Horn and C. R. Johnson, Matrix Analysis, 2nd ed. (2013).",
+      "primary_theorem": "Chemlib.Foundations.ReversibleGenerator.shifted_perron_root",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.ReversibleGenerator.weighted_self_adjoint",
+        "Chemlib.Foundations.ReversibleGenerator.dirichlet_form",
+        "Chemlib.Foundations.ReversibleGenerator.weightedInner_self_pos",
+        "Chemlib.Foundations.ReversibleGenerator.dissipative",
+        "Chemlib.Foundations.ReversibleGenerator.eigenvalue_nonpos",
+        "Chemlib.Foundations.ReversibleGenerator.trajectory_relaxation",
+        "Chemlib.Foundations.ReversibleGenerator.shifted_perron_root",
+        "Chemlib.Foundations.ReversibleGenerator.symmetricSimilarity_isSymm",
+        "Chemlib.Foundations.ReversibleGenerator.similarity_rayleigh_at_eigenvector",
+        "Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_Q_ne_zero",
+        "Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_dirichlet",
+        "Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_gap"
+      ]
+    },
+    {
+      "id": "M7-W9-ResponseSpectrumBridge",
+      "title": "Cross-domain response and spectrum bridges",
+      "domain": "Bridges",
+      "path": "Chemlib/Bridges/ResponseSpectrumBridge.lean",
+      "canonical_id": "Bridges.ResponseSpectrumBridge",
+      "import_module": "Chemlib.Bridges.ResponseSpectrumBridge",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 4–5.",
+      "primary_theorem": "Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`scalar_response_nonneg` is a statement-level duplicate of `Chemlib.Foundations.OnsagerResponse.scalar_positive` (identical conclusion `IsPositiveSemidefinite (scalarResponse a)` from the same hypothesis `0 <= a`) and takes no domain object, only a bare real `a`; it is nonetheless a genuine, non-vacuous reduction lemma and the shared target of three domain theorems.",
+        "The module docstring `## Physical Scope` still says the declarations instantiate the abstractions at kinetic models, although every `Chemlib.Kinetics` import was removed; the remaining kinetic-flavoured content is the De Donder reaction channel reached through `Chemlib.Thermodynamics.DeDonderAffinity`."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Bridges.ResponseSpectrumBridge.scalar_response_nonneg",
+        "Chemlib.Bridges.ResponseSpectrumBridge.linear_transport_response",
+        "Chemlib.Bridges.ResponseSpectrumBridge.fick_response",
+        "Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response",
+        "Chemlib.Bridges.ResponseSpectrumBridge.de_donder_response",
+        "Chemlib.Bridges.ResponseSpectrumBridge.dynamics_detailed_balance_response"
+      ]
+    },
+    {
+      "id": "M7-W10-ResponseTactics",
+      "title": "Dissipation proof tactic",
+      "domain": "Meta",
+      "path": "Chemlib/Meta/ResponseTactics.lean",
+      "canonical_id": "Meta.ResponseTactics",
+      "import_module": "Chemlib.Meta.ResponseTactics",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.",
+      "primary_theorem": "Chemlib.Meta.ResponseTactics.flux_force_nonneg",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`response_dissip` is `hA x`, the unfolding of `IsPositiveSemidefinite`, so it adds no mathematical content beyond making the definition usable by the tactic.",
+        "The `chemlib_dissip` tactic falls back to `positivity`, so it can close goals that the three registered rules do not address; the negative test covers only a goal with a false sign premise."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Meta.ResponseTactics.flux_force_nonneg",
+        "Chemlib.Meta.ResponseTactics.linear_transport_dissip",
+        "Chemlib.Meta.ResponseTactics.response_dissip"
+      ]
+    },
+    {
+      "id": "M7-W11-RitzVariational",
+      "title": "Rayleigh--Ritz variational principles",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/RitzVariational.lean",
+      "canonical_id": "Foundations.RitzVariational",
+      "import_module": "Chemlib.Foundations.RitzVariational",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "W. Ritz, Über eine neue Methode zur Lösung gewisser Variationsprobleme der mathematischen Physik, J. Reine Angew. Math. 135 (1909); M. Reed and B. Simon, Methods of Modern Mathematical Physics IV (1978).",
+      "primary_theorem": "Chemlib.Foundations.RitzVariational.rayleighQuotient_ge_minEig",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.RitzVariational.rayleighQuotient_smul",
+        "Chemlib.Foundations.RitzVariational.rayleighQuotient_eigenvector",
+        "Chemlib.Foundations.RitzVariational.rayleighQuotient_ge_minEig",
+        "Chemlib.Foundations.RitzVariational.rayleighQuotient_subspace_anti",
+        "Chemlib.Foundations.RitzVariational.rayleighQuotient_eq_minEig_iff",
+        "Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_isHermitian",
+        "Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_offDiagonal",
+        "Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_lower",
+        "Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_trial_upper",
+        "Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_attained",
+        "Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_minEig"
+      ]
+    },
+    {
+      "id": "M7-W12-EntropyVariational",
+      "title": "Entropy variational principles",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/EntropyVariational.lean",
+      "canonical_id": "Foundations.EntropyVariational",
+      "import_module": "Chemlib.Foundations.EntropyVariational",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed. (2006); N. N. Bogoliubov, J. Phys. USSR 11 (1947).",
+      "primary_theorem": "Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_ge_equilibrium",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The module contains no concrete finite instance; the two-state relative-entropy witness lives in `ChemlibTest/AbstractionsVariational.lean`.",
+        "`jensen_free_energy_bound` is a re-export of the pre-existing `JensenConvexity.jensen` with the exponential convexity instance."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.EntropyVariational.boltzmannDist_pos",
+        "Chemlib.Foundations.EntropyVariational.boltzmannDist_isProbDist",
+        "Chemlib.Foundations.EntropyVariational.klDivergence_nonneg",
+        "Chemlib.Foundations.EntropyVariational.klDivergence_eq_zero_iff",
+        "Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_eq_equilibrium_add_kl",
+        "Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_ge_equilibrium",
+        "Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_eq_equilibrium_iff",
+        "Chemlib.Foundations.EntropyVariational.jensen_free_energy_bound",
+        "Chemlib.Foundations.EntropyVariational.bogoliubov_upper_bound"
+      ]
+    },
+    {
+      "id": "M7-W13-VariationalBridge",
+      "title": "Variational domain bridges",
+      "domain": "Bridges",
+      "path": "Chemlib/Bridges/VariationalBridge.lean",
+      "canonical_id": "Bridges.VariationalBridge",
+      "import_module": "Chemlib.Bridges.VariationalBridge",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "M. Reed and B. Simon, Methods of Modern Mathematical Physics IV (1978); R. P. Feynman, Statistical Mechanics: A Set of Lectures (1972).",
+      "primary_theorem": "Chemlib.Bridges.VariationalBridge.freeEnergyPerturbation_bogoliubov",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`quantumHamiltonian_subspace_nesting` proves the ordering with `RitzVariational.rayleighQuotient_subspace_anti` using `HylleraasUndheimMacDonald.TrialFrame` and `trialSpace`; it does not invoke the HUMP theorems `ritz_monotone` or `hum_interlacing`, so the docstring attribution is loose.",
+        "`quantumHamiltonian_rayleigh_bound` and `quantumHamiltonian_minimizer` are the general Ritz theorems applied to `projectedHamiltonian P A` with the Hermitian instance supplied by `Matrix.isHermitian_conjTranspose_mul_mul`; `quantumHamiltonian_subspace_nesting` carries the independent proof work.",
+        "`boltzmannDist_eq_boltz`, `freeEnergy_eq_equilibriumFreeEnergy`, and `expectation_eq_boltzmann_sum` are public theorems without docstrings that give definitional-unfolding equality bridges between independently defined APIs rather than inequalities."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Bridges.VariationalBridge.quantumHamiltonian_rayleigh_bound",
+        "Chemlib.Bridges.VariationalBridge.quantumHamiltonian_subspace_nesting",
+        "Chemlib.Bridges.VariationalBridge.boltzmannDist_eq_boltz",
+        "Chemlib.Bridges.VariationalBridge.freeEnergy_eq_equilibriumFreeEnergy",
+        "Chemlib.Bridges.VariationalBridge.expectation_eq_boltzmann_sum",
+        "Chemlib.Bridges.VariationalBridge.quantumHamiltonian_minimizer",
+        "Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_nonneg",
+        "Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_eq_zero",
+        "Chemlib.Bridges.VariationalBridge.freeEnergyPerturbation_bogoliubov"
+      ]
+    },
+    {
+      "id": "M7-W14-DissipativeChannel",
+      "title": "Monotone dissipative channels",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/DissipativeChannel.lean",
+      "canonical_id": "Foundations.DissipativeChannel",
+      "import_module": "Chemlib.Foundations.DissipativeChannel",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 5; T. De Donder and P. Van Rysselberghe, Thermodynamic Theory of Affinity (1936).",
+      "primary_theorem": "Chemlib.Foundations.MonotoneChannel.dissipation_nonneg",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.MonotoneChannel.dissipation_nonneg",
+        "Chemlib.Foundations.MonotoneChannel.dissipation_eq_zero_iff",
+        "Chemlib.Foundations.MonotoneChannel.flux_pos_iff",
+        "Chemlib.Foundations.MonotoneChannel.flux_neg_iff",
+        "Chemlib.Foundations.MonotoneChannel.flux_eq_zero_iff",
+        "Chemlib.Foundations.MonotoneChannel.dissipation_pos_of_ne_zero",
+        "Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_nonneg",
+        "Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_eq_zero_iff",
+        "Chemlib.Foundations.DeDonderChannel.deDonder_flux_pos_iff",
+        "Chemlib.Foundations.DeDonderChannel.deDonder_flux_neg_iff",
+        "Chemlib.Foundations.DeDonderChannel.deDonder_entropyRate_nonneg",
+        "Chemlib.Foundations.twoConductanceChannel_dissipation",
+        "Chemlib.Foundations.DeDonderChannel.asymmetricDeDonderChannel_dissipation_pos"
+      ]
+    },
+    {
+      "id": "M7-W15-FluxContinuity",
+      "title": "Flux continuity and conservation balances",
+      "domain": "Foundations",
+      "path": "Chemlib/Foundations/FluxContinuity.lean",
+      "canonical_id": "Foundations.FluxContinuity",
+      "import_module": "Chemlib.Foundations.FluxContinuity",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (2002); J. C. Slattery and L. Sagis, Interfacial Transport Phenomena (2007).",
+      "primary_theorem": "Chemlib.Foundations.FluxContinuity.moiety_conserved",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_outflow",
+        "Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_no_generation",
+        "Chemlib.Foundations.FluxContinuity.conservation_sum",
+        "Chemlib.Foundations.FluxContinuity.flux_const_of_deriv_zero",
+        "Chemlib.Foundations.FluxContinuity.flux_const_on_Icc",
+        "Chemlib.Foundations.FluxContinuity.flux_eq_initial_add_source_mul",
+        "Chemlib.Foundations.FluxContinuity.left_nullspace_dot_zero",
+        "Chemlib.Foundations.FluxContinuity.moiety_deriv_zero",
+        "Chemlib.Foundations.FluxContinuity.moiety_conserved",
+        "Chemlib.Foundations.FluxContinuity.isomerization_total_conserved",
+        "Chemlib.Foundations.FluxContinuity.isomerization_moiety_conserved"
+      ]
+    },
+    {
+      "id": "M7-W16-DissipativeChannelBridge",
+      "title": "Dissipative channel domain bridges",
+      "domain": "Bridges",
+      "path": "Chemlib/Bridges/DissipativeChannelBridge.lean",
+      "canonical_id": "Bridges.DissipativeChannelBridge",
+      "import_module": "Chemlib.Bridges.DissipativeChannelBridge",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962); A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed. (2001).",
+      "primary_theorem": "Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Three of the four new bridges (`deDonderChannel_affinity_eq_domain`, `deDonderChannel_entropyRate_eq_networkProduction`, and `deDonderChannel_dissipation_eq_networkProduction`) instantiate the domain functions on the channel's own fields over a degenerate `Fin 1` index with stoichiometry -1 and potential equal to `C.affinity`. They are genuine definition-level unfoldings of `Chemlib.Thermodynamics.DeDonderAffinity.affinity` and `.networkProduction` rather than ring tautologies on opaque terms, but they identify the abstraction with the domain on a self-referential single-channel instance instead of deriving it from independent species data; the substantive domain content `affinity_mass_action`, `networkAffinity`, and `activityPotential` remains unused.",
+        "`deDonderAffinity_channel_nonneg` and `deDonderAffinity_channel_eq_zero_iff` keep the `deDonderAffinity_` name prefix but do not reference `Chemlib.Thermodynamics.DeDonderAffinity` at all: they are thin re-exports of `DeDonderChannel.deDonder_dissipation_nonneg` and `DeDonderChannel.deDonder_dissipation_eq_zero_iff` from `Chemlib.Foundations.DissipativeChannel`, so the names overstate the domain link; the naming mismatch predates the commit and only the proofs were simplified."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_nonneg",
+        "Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_eq_zero_iff",
+        "Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_nonneg",
+        "Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_eq_zero_iff",
+        "Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_nonneg",
+        "Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_eq_zero_iff",
+        "Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_affinity_eq_domain",
+        "Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_networkProduction",
+        "Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_dissipation_eq_networkProduction",
+        "Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production",
+        "Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_nonneg",
+        "Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_eq_zero_iff"
+      ]
+    },
+    {
+      "id": "M7-W17-FluxContinuityBridge",
+      "title": "Flux continuity domain bridges",
+      "domain": "Bridges",
+      "path": "Chemlib/Bridges/FluxContinuityBridge.lean",
+      "canonical_id": "Bridges.FluxContinuityBridge",
+      "import_module": "Chemlib.Bridges.FluxContinuityBridge",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (2002); M. Feinberg, Foundations of Chemical Reaction Network Theory (2019).",
+      "primary_theorem": "Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Bridges.FluxContinuityBridge.stoichiometric_left_nullspace",
+        "Chemlib.Bridges.FluxContinuityBridge.stoichiometric_moiety_conserved",
+        "Chemlib.Bridges.FluxContinuityBridge.cstr_steady_outflow",
+        "Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant"
+      ]
+    },
+    {
+      "id": "M7-W18-BalanceTactics",
+      "title": "Balance simplification and tactic support",
+      "domain": "Meta",
+      "path": "Chemlib/Meta/BalanceTactics.lean",
+      "canonical_id": "Meta.BalanceTactics",
+      "import_module": "Chemlib.Meta.BalanceTactics",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.",
+      "primary_theorem": "Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg"
+      ]
+    },
+    {
+      "id": "M7-W19-PositivityPremises",
+      "title": "Premise and low-layer quantity positivity automation",
+      "domain": "Meta",
+      "path": "Chemlib/Meta/PositivityPremises.lean",
+      "canonical_id": "Meta.PositivityPremises",
+      "import_module": "Chemlib.Meta.PositivityPremises",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.",
+      "primary_theorem": "Chemlib.Meta.PositivityPremises.quantity_rpow_value_pos_of_value_pos",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The only catalog-registered declaration `quantity_rpow_value_pos_of_value_pos` is a one-line restatement of `Quantity.rpow_pos`; the substantive interface is the fifteen registered `@[positivity]` extensions, exercised by `by positivity` tests in `ChemlibTest/AutomationDensity.lean:101-122`.",
+        "Those extensions are registered through `Chemlib.Meta.Basic` and therefore affect the `positivity` tactic in every downstream module.",
+        "The `simp_added` and `simp_removed` fields reported by the compatibility script are empty because the stored baseline has no `global_simp_declarations` key, so that check is inert for this comparison; the absence of new global simplification attributes was confirmed instead by inspecting the diff."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Meta.PositivityPremises.quantity_rpow_value_pos_of_value_pos"
+      ]
+    },
+    {
+      "id": "M7-W20-PositivityClasses",
+      "title": "Certified class projection positivity automation",
+      "domain": "Meta",
+      "path": "Chemlib/Meta/PositivityClasses.lean",
+      "canonical_id": "Meta.PositivityClasses",
+      "import_module": "Chemlib.Meta.PositivityClasses",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 positivity extension documentation.",
+      "primary_theorem": "Chemlib.Meta.PositivityClasses.canonical_partitionZ_pos",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The only catalog-registered declaration `canonical_partitionZ_pos` restates `CanonicalEnsemble.partitionZ_pos`; the substantive interface is the ten registered `@[positivity]` extensions, exercised by `by positivity` tests in `ChemlibTest/AutomationDensity.lean:124-138`.",
+        "Unlike the other new modules, this file carries no `assert_not_exists` or `assert_not_imported` guard.",
+        "`evalActivatedRate` and `evalCoverage` call the core evaluator on their explicit physical argument, so they depend on other registered extensions being present."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Meta.PositivityClasses.canonical_partitionZ_pos"
+      ]
+    },
+    {
+      "id": "M7-W21-GcongrClasses",
+      "title": "Monotonicity automation for chemistry abstractions",
+      "domain": "Meta",
+      "path": "Chemlib/Meta/GcongrClasses.lean",
+      "canonical_id": "Meta.GcongrClasses",
+      "import_module": "Chemlib.Meta.GcongrClasses",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 `gcongr` tactic documentation.",
+      "primary_theorem": "Chemlib.Meta.GcongrClasses.quantity_add_right",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`public import Chemlib.Meta.SimpSets` (Chemlib/Meta/GcongrClasses.lean:15) is not referenced by any declaration in the file.",
+        "Exactly twenty monotonicity rules are registered, so the stated minimum of twenty is met with no margin.",
+        "`equilibriumFreeEnergy_partition` is a plain theorem that is not registered as a rule."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Meta.GcongrClasses.quantity_add_right",
+        "Chemlib.Meta.GcongrClasses.quantity_qpow",
+        "Chemlib.Meta.GcongrClasses.partitionFn_energy"
+      ]
+    },
+    {
+      "id": "M7-W22-FunPropClasses",
+      "title": "Function property automation for chemistry abstractions",
+      "domain": "Meta",
+      "path": "Chemlib/Meta/FunPropClasses.lean",
+      "canonical_id": "Meta.FunPropClasses",
+      "import_module": "Chemlib.Meta.FunPropClasses",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lean 4 Reference Manual (Lean Prover Community); Mathlib4 `fun_prop` tactic documentation.",
+      "primary_theorem": "Chemlib.Meta.FunPropClasses.continuous_quantity_mk",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`public import Chemlib.Meta.SimpSets` (Chemlib/Meta/FunPropClasses.lean:12) is not referenced by any declaration in the file.",
+        "The `fun_prop` negative test in `ChemlibTest/AutomationDensity.lean:186-188` uses a negated `Differentiable` target, checking non-applicability rather than a missing-premise failure.",
+        "`differentiable_real_exp_comp` is `Differentiable.exp`, a Mathlib fact re-registered as a function-property rule; no test asserts that the rule is needed.",
+        "The continuity rules for quantity constructors and values rely on the topology induced through `Quantity.valueLinearEquiv`."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Meta.FunPropClasses.continuous_quantity_mk",
+        "Chemlib.Meta.FunPropClasses.continuous_partitionFn",
+        "Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp"
       ]
     }
   ]

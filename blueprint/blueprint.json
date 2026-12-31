@@ -26,9 +26,9 @@
     "Bridges",
     "Meta"
   ],
-  "entries": 419,
+  "entries": 441,
   "github": "https://github.com/FormalChem/chemlib",
   "lean_version": "4.37.1",
-  "modules": 432,
+  "modules": 458,
   "title": "Chemlib Blueprint"
 }
