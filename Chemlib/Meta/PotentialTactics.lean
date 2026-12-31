@@ -121,14 +121,6 @@ set_option warning.simp.varHead false in
 attribute [chemlib_euler_simp] euler_homogeneous_apply euler_identity_apply euler_sum_apply
   euler_gibbsDuhem_apply euler_residual_iff euler_zero_degree
 
-theorem potential_tactic_legendre_identity (U T S : ℝ) :
-    U - T * S + T * S = U := by
-  ring
-
-theorem potential_tactic_euler_identity (U T S : ℝ) :
-    U - T * S + T * S - U = 0 := by
-  ring
-
 /-- Simplify a Legendre expression using opt-in identities and ring normalization. -/
 syntax (name := chemlibLegendre) "chemlib_legendre" : tactic
 

@@ -14158,8 +14158,6 @@ entries:
     - Chemlib.Meta.PotentialTactics.euler_gibbsDuhem_apply
     - Chemlib.Meta.PotentialTactics.euler_residual_iff
     - Chemlib.Meta.PotentialTactics.euler_zero_degree
-    - Chemlib.Meta.PotentialTactics.potential_tactic_legendre_identity
-    - Chemlib.Meta.PotentialTactics.potential_tactic_euler_identity
 
 - id: M7-W7-OnsagerResponse
   title: Onsager response operators and dissipation
@@ -14224,38 +14222,7 @@ entries:
     - Chemlib.Bridges.ResponseSpectrumBridge.fick_response
     - Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response
     - Chemlib.Bridges.ResponseSpectrumBridge.de_donder_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.open_thermodynamics_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.le_chatelier_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.nernst_planck_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.liquid_junction_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.limiting_current_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.fick_diffusion_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.hagen_poiseuille_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.transport_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.darcy_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.solid_diffusion_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.stokes_einstein_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.brownian_green_kubo_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.fokker_planck_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.random_walk_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.canonical_fluctuation_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.stokes_einstein_fluctuation
-    - Chemlib.Bridges.ResponseSpectrumBridge.rouse_fluctuation_mode
-    - Chemlib.Bridges.ResponseSpectrumBridge.surface_diffusion_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.detailed_balance_spectrum
-    - Chemlib.Bridges.ResponseSpectrumBridge.linear_system_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.kinetic_detailed_balance_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.relaxation_stability_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.reversible_first_order_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.equilibrium_kinetics_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.master_equation_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.directed_kernel_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.transfer_matrix_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.vibrational_spectrum_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.adsorption_relaxation_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.ensemble_fluctuation_response
     - Chemlib.Bridges.ResponseSpectrumBridge.dynamics_detailed_balance_response
-    - Chemlib.Bridges.ResponseSpectrumBridge.kinetics_relaxation_spectrum_response
 - id: M7-W10-ResponseTactics
   title: Dissipation proof tactic
   domain: Meta
@@ -14398,6 +14365,10 @@ entries:
     - Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_eq_zero_iff
     - Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_nonneg
     - Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_eq_zero_iff
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_affinity_eq_domain
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_networkProduction
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_dissipation_eq_networkProduction
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production
     - Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_nonneg
     - Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_eq_zero_iff
 

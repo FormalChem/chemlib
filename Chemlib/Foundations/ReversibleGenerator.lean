@@ -236,7 +236,8 @@ theorem shifted_perron_root (G : Generator ι) [Nonempty ι] (c : ℝ)
     (hc : ∀ i, |G.Q i i| ≤ c)
     (hI : PerronFrobenius.Irreducible (G.Q + c • (1 : Matrix ι ι ℝ)))
     (hshift : G.Q + c • (1 : Matrix ι ι ℝ) ≠ 0) :
-    ∃ r : ℝ, 0 < r := by
+    ∃ r : ℝ, ∃ v : ι → ℝ, 0 < r ∧ (∀ i, 0 < v i) ∧
+      (G.Q + c • (1 : Matrix ι ι ℝ)) *ᵥ v = r • v := by
   let A := G.Q + c • (1 : Matrix ι ι ℝ)
   have hA : ∀ i j, 0 ≤ A i j := by
     intro i j
@@ -245,10 +246,13 @@ theorem shifted_perron_root (G : Generator ι) [Nonempty ι] (c : ℝ)
       simp [A]
       linarith [neg_le_of_abs_le (hc i)]
     · simpa [A, Matrix.one_apply, hij] using G.offdiag_nonneg i j hij
-  obtain ⟨r, v, hr, hv, hs, he, hdom⟩ := PerronFrobenius.exists_perron hA
-  have hpos := PerronFrobenius.irreducible_root_pos hA hI hshift hv
-    (by intro h; simp [h] at hs) he
-  exact ⟨r, hpos⟩
+  obtain ⟨r, v, _hr, hv, hs, he, _hdom⟩ := PerronFrobenius.exists_perron hA
+  have hn : v ≠ 0 := by
+    intro h
+    simp [h] at hs
+  have hpos := PerronFrobenius.irreducible_root_pos hA hI hshift hv hn he
+  have hvpos := PerronFrobenius.irreducible_vector_pos hA hI hv hn he
+  exact ⟨r, v, hpos, hvpos, he⟩
 
 /-- A reversible generator has a symmetric similarity representative. -/
 def symmetricSimilarity (G : Generator ι) : Matrix ι ι ℝ := fun i j =>

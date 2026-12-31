@@ -37,6 +37,16 @@ example {M : Type*} [LinearTransportLaw M] (m : M) (x : ℝ) :
     0 ≤ x * LinearTransportLaw.J m x := by
   chemlib_dissip
 
+example {D L a b : ℝ} {c J : ℝ → ℝ}
+    (P : Chemlib.ChemicalEngineering.FickDiffusion.SteadySlabProfile D L a b c J) :
+    IsPositiveSemidefinite (scalarResponse (D / L)) := by
+  exact fick_response P
+
+example {R T f b : ℝ} (hR : 0 < R) (hT : 0 < T) (hf : 0 < f) (hb : 0 < b) :
+    IsPositiveSemidefinite
+      (scalarResponse ((R * T * Real.log (f / b)) * (f - b) / T)) := by
+  exact de_donder_response hR hT hf hb rfl
+
 example {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : IsPositiveSemidefinite A) (x : ι → ℝ) :
     0 ≤ dissipation A x := by

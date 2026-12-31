@@ -9,7 +9,6 @@ public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Foundations.DissipativeChannel
 public import Chemlib.Foundations.EntropyVariational
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Tactic.FunProp
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv

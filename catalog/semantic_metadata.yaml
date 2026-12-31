@@ -4049,7 +4049,7 @@ entries:
   M7-W6-PotentialTactics:
     record_id: SA-M7-W6-PotentialTactics-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Meta.PotentialTactics.potential_tactic_legendre_identity
+    primary_theorem: Chemlib.Meta.PotentialTactics.legendre_conjugate_attainment
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4065,7 +4065,7 @@ entries:
   M7-W8-ReversibleGenerator:
     record_id: SA-M7-W8-ReversibleGenerator-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Foundations.ReversibleGenerator.eigenvalue_nonpos
+    primary_theorem: Chemlib.Foundations.ReversibleGenerator.shifted_perron_root
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4073,7 +4073,7 @@ entries:
   M7-W9-ResponseSpectrumBridge:
     record_id: SA-M7-W9-ResponseSpectrumBridge-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Bridges.ResponseSpectrumBridge.scalar_response_nonneg
+    primary_theorem: Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:
@@ -4130,7 +4130,7 @@ entries:
   M7-W16-DissipativeChannelBridge:
     record_id: SA-M7-W16-DissipativeChannelBridge-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_nonneg
+    primary_theorem: Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production
     reference: Lean 4 Reference Manual and Mathlib4 documentation.
     rationale: Pending semantic review for this additive module.
     caveats_en:

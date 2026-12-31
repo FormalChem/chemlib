@@ -12,7 +12,6 @@ public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.EntropyVariational
 public import Chemlib.Kinetics.ActivatedRateInterface
 public import Chemlib.SurfaceAndCatalysis.IsothermInterface
-public import Chemlib.Meta.SimpSets
 public import Mathlib.Tactic.GCongr
 
 /-!

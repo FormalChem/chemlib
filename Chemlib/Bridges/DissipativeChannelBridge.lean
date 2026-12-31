@@ -97,21 +97,51 @@ theorem fick_slab_dissipation_eq_zero_iff (D L d : ℝ) (hD : 0 < D) (hL : 0 < L
     apply h.mpr
     simp [hd]
 
+/-- A channel affinity is the domain affinity of a one-channel stoichiometry. -/
+theorem deDonderChannel_affinity_eq_domain (C : DeDonderChannel) :
+    C.affinity = Chemlib.Thermodynamics.DeDonderAffinity.affinity (fun _ : Fin 1 => (-1 : ℝ))
+      (fun _ => C.affinity) := by
+  simp [DeDonderChannel.affinity, Chemlib.Thermodynamics.DeDonderAffinity.affinity]
+
+/-- Channel entropy rate is the domain network-production definition. -/
+theorem deDonderChannel_entropyRate_eq_networkProduction (C : DeDonderChannel) :
+    C.entropyRate = Chemlib.Thermodynamics.DeDonderAffinity.networkProduction
+      (fun _ : Fin 1 => C.affinity) (fun _ => C.netFlux) C.T := by
+  simp [DeDonderChannel.entropyRate, DeDonderChannel.netFlux,
+    Chemlib.Thermodynamics.DeDonderAffinity.networkProduction, dotProduct]
+  ring
+
+/-- Channel dissipation is temperature times domain network production. -/
+theorem deDonderChannel_dissipation_eq_networkProduction (C : DeDonderChannel) :
+    C.dissipation = C.T * Chemlib.Thermodynamics.DeDonderAffinity.networkProduction
+      (fun _ : Fin 1 => C.affinity) (fun _ => C.netFlux) C.T := by
+  rw [← deDonderChannel_entropyRate_eq_networkProduction C]
+  change (C.rf - C.rb) * C.affinity = C.T *
+    ((C.rf - C.rb) * C.affinity / C.T)
+  field_simp [C.hT.ne']
+
+/-- Channel entropy rate is the mass-action production from De Donder affinity. -/
+theorem deDonderChannel_entropyRate_eq_mass_action_production (C : DeDonderChannel) :
+    C.entropyRate = C.R * ((C.rf - C.rb) * Real.log (C.rf / C.rb)) := by
+  have h := (Chemlib.Thermodynamics.DeDonderAffinity.mass_action_production
+    (A := C.affinity) (R := C.R) (T := C.T) (f := C.rf) (b := C.rb)
+    C.hR C.hT C.hrf C.hrb rfl).1
+  simpa [DeDonderChannel.entropyRate, DeDonderChannel.dissipation,
+    DeDonderChannel.netFlux, mul_comm, mul_left_comm, mul_assoc] using h
+
+/-- Positive channel dissipation follows from the reversible channel theorem. -/
 theorem deDonderAffinity_channel_nonneg {rf rb R T : ℝ}
     (hrf : 0 < rf) (hrb : 0 < rb) (hR : 0 < R) (hT : 0 < T) :
     0 ≤ (DeDonderChannel.mk rf rb R T hrf hrb hR hT).dissipation := by
   let C : DeDonderChannel := DeDonderChannel.mk rf rb R T hrf hrb hR hT
-  have hD : C.dissipation = (rf - rb) * (R * T * Real.log (rf / rb)) := rfl
-  rw [show (DeDonderChannel.mk rf rb R T hrf hrb hR hT).dissipation = C.dissipation
-    from rfl, hD]
   exact C.deDonder_dissipation_nonneg
 
+/-- Channel dissipation vanishes exactly at equal one-way rates. -/
 theorem deDonderAffinity_channel_eq_zero_iff {rf rb R T : ℝ}
     (hrf : 0 < rf) (hrb : 0 < rb) (hR : 0 < R) (hT : 0 < T) :
     (DeDonderChannel.mk rf rb R T hrf hrb hR hT).dissipation = 0 ↔ rf = rb := by
   let C : DeDonderChannel := DeDonderChannel.mk rf rb R T hrf hrb hR hT
-  have h := C.deDonder_dissipation_eq_zero_iff
-  exact h
+  exact C.deDonder_dissipation_eq_zero_iff
 
 end
 end Chemlib.Bridges.DissipativeChannelBridge
