@@ -122,7 +122,10 @@ theorem surfaceRate_eq_partition (M : TransitionStateModel) :
       M.trans * (M.kB * M.T / M.planck * (M.qSurface / M.qReactant)) := by
   rw [surfaceRate, normalFlux_eq M.kB_pos M.T_pos M.mass_pos]
   field_simp [M.planck_pos.ne', M.reactant_pos.ne', M.qReactant_pos.ne']
-  linear_combination M.trans * M.kB * M.T * M.quasiEquilibrium
+  calc
+    M.trans * M.surface * M.qReactant = M.trans * (M.surface * M.qReactant) := by ring
+    _ = M.trans * (M.reactant * M.qSurface) := by rw [M.quasiEquilibrium]
+    _ = M.trans * M.reactant * M.qSurface := by ring
 
 /-- With positive partition sums the uncorrected partition rate is exact precisely at
 unit transmission, and strictly overestimates the rate at any smaller transmission. -/

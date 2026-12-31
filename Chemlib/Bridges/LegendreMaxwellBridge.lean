@@ -10,8 +10,6 @@ public import Chemlib.Foundations.ConjugatePotential
 public import Chemlib.Thermodynamics.LegendreStability
 public import Chemlib.Thermodynamics.MaxwellRelations
 public import Chemlib.Thermodynamics.VanDerWaals
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Legendre and Maxwell domain bridges
@@ -57,12 +55,6 @@ theorem legendreStability_fenchel_attained (u : ℝ → ℝ) {s t : ℝ}
     LegendreStability.legendreStar u Set.univ t = t * s - u s := by
   rw [legendreStability_star_eq_realFenchelConjugate]
   exact fenchel_conjugate_attained hb hsupport
-
-/-- The real-domain Fenchel--Young inequality for an actual potential. -/
-theorem real_fenchel_young_bound (f : ℝ → ℝ) {x p : ℝ}
-    (hb : BddAbove ((fun y => p * y - f y) '' (Set.univ : Set ℝ))) :
-    p * x ≤ f x + realFenchelConjugate f p := by
-  exact fenchel_young realPairing f hb
 
 /-- A smooth Maxwell field has a symmetric response map in its physical coordinates. -/
 theorem maxwell_response_symmetry {U : MaxwellRelations.Field}

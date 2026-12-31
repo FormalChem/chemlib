@@ -10,7 +10,7 @@ public import Chemlib.Thermodynamics.GibbsDuhem
 public import Chemlib.Thermodynamics.IdealSolutionMixing
 public import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Euler and Gibbs--Duhem domain bridges
@@ -22,7 +22,7 @@ composition fractions, and a catalytic rate profile.
 
 - **Premise structure**: Each theorem receives the open domain, regularity, and scaling data
   required by the corresponding physical model.
-- **Validity regime**: Positive scaling preserves the stated extensive domain.
+- **Validity regime**: Positive scaling stays inside the stated extensive domain.
 - **Failure modes**: A nonextensive potential or a boundary composition invalidates the result.
 - **Regime-independent results**: The residual identity follows from the degree-one scaling law.
 -/

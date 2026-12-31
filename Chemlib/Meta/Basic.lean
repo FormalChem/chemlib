@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.Meta.DimEq
+public import Chemlib.Meta.PositivityPremises
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems

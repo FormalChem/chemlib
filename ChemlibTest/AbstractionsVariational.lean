@@ -71,20 +71,36 @@ example : 0 < klDivergence (![1 / 2, 1 / 2] : Fin 2 → ℝ)
 example : IsProbDist (boltzmannDist 1 (![0, 1] : Fin 2 → ℝ)) := by
   exact boltzmannDist_isProbDist 1 ![0, 1]
 
-example {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n] {A : Matrix n n ℝ}
-    (hA : A.IsHermitian) {x : EuclideanSpace ℝ n} (hx : x ≠ 0) :
-    minEig A hA ≤ rayleighQuotient A x := by
-  fail_if_success exact rayleighQuotient_ge_minEig hA
-  exact quantumHamiltonian_rayleigh_bound hA hx
-
 example {ι : Type*} [Fintype ι] [Nonempty ι] (β : ℝ) (E p : ι → ℝ)
-    (hp : IsProbDist p) : β = β ∧ E = E ∧ hp = hp := by
-  fail_if_success exact gibbsFreeEnergy_ge_equilibrium (β := β) E p hp
+    (hβ : 0 < β) (hp : IsProbDist p) :
+    0 ≤ klDivergence p (boltzmannDist β E) := by
+  exact boltzmannGibbs_kl_nonneg β E p hβ hp
+
+example {ι : Type*} [Fintype ι] [Nonempty ι] (E p : ι → ℝ)
+    (hp : IsProbDist p) : (0 : ℝ) = 0 ∧ E = E ∧ hp = hp := by
+  fail_if_success
+    exact boltzmannGibbs_kl_nonneg 0 E p (by positivity) hp
   exact ⟨rfl, rfl, rfl⟩
 
-example {ι : Type*} [Fintype ι] [Nonempty ι] (β : ℝ) (E p : ι → ℝ)
-    (hβ : ¬ 0 < β) (hp : IsProbDist p) : hβ = hβ ∧ E = E ∧ hp = hp := by
-  fail_if_success exact gibbsFreeEnergy_ge_equilibrium hβ E p hp
-  exact ⟨rfl, rfl, rfl⟩
+example :
+    equilibriumFreeEnergy 1 (fun _ : Fin 2 => 1) ≤
+      equilibriumFreeEnergy 1 (fun _ : Fin 2 => 0) +
+        ∑ i, boltzmannDist 1 (fun _ : Fin 2 => 0) i * 1 := by
+  simpa using (bogoliubov_upper_bound (β := 1) (by norm_num)
+    (fun _ : Fin 2 => 0) (fun _ : Fin 2 => 1))
+
+example {ι : Type*} [Fintype ι] [Nonempty ι] (β : ℝ) (E₀ V : ι → ℝ)
+    (hβ : 0 < β) :
+    (let K := fun i => E₀ i + V i
+     let dF := Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
+       (Finset.univ : Finset ι) β K -
+       Chemlib.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy
+         (Finset.univ : Finset ι) β E₀
+     Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
+         (Finset.univ : Finset ι) β K V ≤ dF ∧
+       dF ≤ Chemlib.StatisticalMechanics.FreeEnergyPerturbation.expectation
+         (Finset.univ : Finset ι) β E₀ V) ∧ True := by
+  have h := freeEnergyPerturbation_bogoliubov β E₀ V hβ
+  exact ⟨h.1, trivial⟩
 
 end ChemlibTest.AbstractionsVariational

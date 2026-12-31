@@ -236,6 +236,7 @@ public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Basic
 public import Chemlib.MaterialsAndSolidState.SommerfeldGas.Units
 public import Chemlib.MaterialsAndSolidState.Units
 public import Chemlib.MaterialsAndSolidState.WulffConstruction
+public import Chemlib.Meta.AbstractionSimpSets
 public import Chemlib.Meta.All
 public import Chemlib.Meta.Attributes
 public import Chemlib.Meta.Automation
@@ -247,10 +248,14 @@ public import Chemlib.Meta.ChemTactics
 public import Chemlib.Meta.DimEq
 public import Chemlib.Meta.DomainSimpSets
 public import Chemlib.Meta.FunProp
+public import Chemlib.Meta.FunPropClasses
 public import Chemlib.Meta.FunPropContinuity
 public import Chemlib.Meta.FunPropDifferentiability
+public import Chemlib.Meta.GcongrClasses
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.Positivity
+public import Chemlib.Meta.PositivityClasses
+public import Chemlib.Meta.PositivityPremises
 public import Chemlib.Meta.PotentialSimpSets
 public import Chemlib.Meta.PotentialTactics
 public import Chemlib.Meta.ResponseTactics
@@ -260,6 +265,7 @@ public import Chemlib.Meta.StoichTactics
 public import Chemlib.Meta.Tactics
 public import Chemlib.Meta.ThermoTactics
 public import Chemlib.Meta.UnitConvertTactics
+public import Chemlib.Meta.VariationalSimpSets
 public import Chemlib.NuclearAndRadiochemistry.All
 public import Chemlib.NuclearAndRadiochemistry.AlphaDecayGamowTheory
 public import Chemlib.NuclearAndRadiochemistry.ComptonScatteringKinematics

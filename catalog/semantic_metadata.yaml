@@ -4151,3 +4151,43 @@ entries:
     rationale: Pending semantic review for this additive module.
     caveats_en:
     - Pending independent semantic review.
+  M7-W19-PositivityPremises:
+    record_id: SA-M7-W19-PositivityPremises-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.PositivityPremises.evalTemperature
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W20-PositivityClasses:
+    record_id: SA-M7-W20-PositivityClasses-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.PositivityClasses.evalPartitionZ
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W21-GcongrClasses:
+    record_id: SA-M7-W21-GcongrClasses-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.GcongrClasses.quantity_add_right
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W22-FunPropClasses:
+    record_id: SA-M7-W22-FunPropClasses-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.FunPropClasses.continuous_quantity_mk
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W23-AbstractionSimpSets:
+    record_id: SA-M7-W23-AbstractionSimpSets-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.AbstractionSimpSets.chemlib_abstraction_simp
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.

@@ -92,11 +92,15 @@ def subspaceValues (A : Matrix n n ℝ) (V : Submodule ℝ (EuclideanSpace ℝ n
 
 /-- Nested nontrivial trial spaces have ordered infima of Rayleigh quotients. -/
 theorem rayleighQuotient_subspace_anti {A : Matrix n n ℝ}
+    [Nonempty n] (hA : A.IsHermitian)
     {V₁ V₂ : Submodule ℝ (EuclideanSpace ℝ n)} (hV : V₁ ≤ V₂)
-    (h₁ : ∃ v ∈ V₁, v ≠ 0)
-    (hbelow : BddBelow (subspaceValues A V₂)) :
+    (h₁ : ∃ v ∈ V₁, v ≠ 0) :
     BddBelow (subspaceValues A V₂) ∧
       sInf (subspaceValues A V₂) ≤ sInf (subspaceValues A V₁) := by
+  have hbelow : BddBelow (subspaceValues A V₂) := by
+    refine ⟨minEig A hA, ?_⟩
+    rintro _ ⟨x, hx, hx0, rfl⟩
+    exact rayleighQuotient_ge_minEig hA hx0
   refine ⟨hbelow, csInf_le_csInf hbelow ?_ ?_⟩
   · obtain ⟨v, hv, hv0⟩ := h₁
     exact ⟨rayleighQuotient A v, ⟨v, hv, hv0, rfl⟩⟩
