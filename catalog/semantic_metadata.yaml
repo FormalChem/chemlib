@@ -4005,3 +4005,52 @@ entries:
     - The open-reservoir construction is restricted to the kinetic domain recorded by its physical field; no global potential model is inferred outside that domain.
     - Activities are mole-fraction, molality, fugacity-ratio, Henry/Raoult or lattice models under explicit positivity/dilute/interior hypotheses. Binary species indices follow the documented oxidant/reductant, acid/base or solvent/solute conventions; concentrations and molalities are relative to unit standards.
     - The Debye–Hückel instance assumes positive ionic strength and uses the limiting-law single-ion activity coefficient, so concentrated-electrolyte behavior is outside its scope.
+
+  M7-W1-LegendreDuality:
+    record_id: SA-M7-W1-LegendreDuality-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.LegendreDuality.fenchel_young
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W2-ConjugatePotential:
+    record_id: SA-M7-W2-ConjugatePotential-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.ConjugatePotential.maxwell_hessian_symm
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W3-ExtensiveHomogeneity:
+    record_id: SA-M7-W3-ExtensiveHomogeneity-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Foundations.ExtensiveHomogeneity.euler_homogeneous
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W4-LegendreMaxwellBridge:
+    record_id: SA-M7-W4-LegendreMaxwellBridge-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Bridges.LegendreMaxwellBridge.canonical_partition_positive
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W5-EulerGibbsDuhemBridge:
+    record_id: SA-M7-W5-EulerGibbsDuhemBridge-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_euler_identity
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.
+  M7-W6-PotentialTactics:
+    record_id: SA-M7-W6-PotentialTactics-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Meta.PotentialTactics.potential_tactic_legendre_identity
+    reference: Lean 4 Reference Manual and Mathlib4 documentation.
+    rationale: Pending semantic review for this additive module.
+    caveats_en:
+    - Pending independent semantic review.

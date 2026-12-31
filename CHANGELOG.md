@@ -1,3 +1,7 @@
+## [0.37.0] - 2026-12-31
+
+- Added potential duality and Euler bridge APIs.
+
 # Changelog
 
 ## [0.36.0] - 2026-12-31

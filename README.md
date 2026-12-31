@@ -1,6 +1,6 @@
 # chemlib
 
-[![Release](https://img.shields.io/badge/release-v0.36.0-blue)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.37.0-blue)](CHANGELOG.md)
 [![Lean](https://img.shields.io/badge/Lean-4.37.1-purple)](lean-toolchain)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Audit](https://img.shields.io/badge/audit-419%2F419%20fresh-brightgreen)](docs/SEMANTIC_AUDIT.md)

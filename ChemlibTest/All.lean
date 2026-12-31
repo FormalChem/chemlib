@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import ChemlibTest.Automation
+public import ChemlibTest.AbstractionsPotential
 public import ChemlibTest.ChemTactics
 public import ChemlibTest.Typeclasses
 public import ChemlibTest.UnitsAndPremises

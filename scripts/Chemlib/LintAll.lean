@@ -37,9 +37,11 @@ public import Chemlib.Biochemistry.WymanLinkage
 public import Chemlib.Biochemistry.ZeroOrderUltrasensitivity
 public import Chemlib.Bridges.All
 public import Chemlib.Bridges.DimensionalLaws
+public import Chemlib.Bridges.EulerGibbsDuhemBridge
 public import Chemlib.Bridges.HamiltonianSymmetryBridge
 public import Chemlib.Bridges.KineticsSurfaceBridge
 public import Chemlib.Bridges.LatticeClosureIteration
+public import Chemlib.Bridges.LegendreMaxwellBridge
 public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.Bridges.PhaseCanonicalBridge
 public import Chemlib.Bridges.StoichiometricSystemInterface
@@ -148,11 +150,14 @@ public import Chemlib.EnvironmentalAndGeochemistry.Units
 public import Chemlib.Foundations.All
 public import Chemlib.Foundations.ChemicalSystemClass
 public import Chemlib.Foundations.ChemicalSystemModels
+public import Chemlib.Foundations.ConjugatePotential
 public import Chemlib.Foundations.CourantFischer
 public import Chemlib.Foundations.DimensionalChemistry
 public import Chemlib.Foundations.DirectedMatrixTree
+public import Chemlib.Foundations.ExtensiveHomogeneity
 public import Chemlib.Foundations.Farkas
 public import Chemlib.Foundations.JensenConvexity
+public import Chemlib.Foundations.LegendreDuality
 public import Chemlib.Foundations.LinearTransportClass
 public import Chemlib.Foundations.MatrixTree
 public import Chemlib.Foundations.MotzkinTransposition
@@ -234,6 +239,7 @@ public import Chemlib.Meta.FunPropContinuity
 public import Chemlib.Meta.FunPropDifferentiability
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.Positivity
+public import Chemlib.Meta.PotentialTactics
 public import Chemlib.Meta.SimpSets
 public import Chemlib.Meta.Status
 public import Chemlib.Meta.StoichTactics

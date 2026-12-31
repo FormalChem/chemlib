@@ -14056,6 +14056,116 @@ entries:
     - Chemlib.Bridges.coupled_quotient
     - Chemlib.Bridges.coupledWork_units
     - Chemlib.Bridges.coupledWork_reverse
+- id: M7-W1-LegendreDuality
+  title: Legendre duality and Fenchel bounds
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/LegendreDuality.lean
+  canonical_id: Foundations.LegendreDuality
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.LegendreDuality
+    declarations:
+    - Chemlib.Foundations.LegendreDuality.fenchel_young
+    - Chemlib.Foundations.LegendreDuality.fenchel_biconjugate
+    - Chemlib.Foundations.LegendreDuality.legendre_deriv_inv
+- id: M7-W2-ConjugatePotential
+  title: Conjugate potentials and response symmetry
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/ConjugatePotential.lean
+  canonical_id: Foundations.ConjugatePotential
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.ConjugatePotential
+    declarations:
+    - Chemlib.Foundations.ConjugatePotential.maxwell_hessian_symm
+    - Chemlib.Foundations.ConjugatePotential.response_posSemidef_of_convex
+    - Chemlib.Foundations.ConjugatePotential.conjugateVariables_apply
+- id: M7-W3-ExtensiveHomogeneity
+  title: Extensive homogeneity and Euler identities
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/ExtensiveHomogeneity.lean
+  canonical_id: Foundations.ExtensiveHomogeneity
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.ExtensiveHomogeneity
+    declarations:
+    - Chemlib.Foundations.ExtensiveHomogeneity.euler_homogeneous
+    - Chemlib.Foundations.ExtensiveHomogeneity.euler_identity
+    - Chemlib.Foundations.ExtensiveHomogeneity.euler_sum
+    - Chemlib.Foundations.ExtensiveHomogeneity.gibbs_duhem_residual
+- id: M7-W4-LegendreMaxwellBridge
+  title: Legendre and Maxwell domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/LegendreMaxwellBridge.lean
+  canonical_id: Bridges.LegendreMaxwellBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.LegendreMaxwellBridge
+    declarations:
+    - Chemlib.Bridges.LegendreMaxwellBridge.canonical_partition_positive
+    - Chemlib.Bridges.LegendreMaxwellBridge.canonical_heatCapacity_nonneg
+    - Chemlib.Bridges.LegendreMaxwellBridge.phase_gibbs_legendre
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendre_young_bound
+    - Chemlib.Bridges.LegendreMaxwellBridge.real_fenchel_young_bound
+    - Chemlib.Bridges.LegendreMaxwellBridge.gibbs_helmholtz_legendre
+    - Chemlib.Bridges.LegendreMaxwellBridge.vanDerWaals_pressure_bridge
+    - Chemlib.Bridges.LegendreMaxwellBridge.caratheodory_idealGas_integratingFactor
+    - Chemlib.Bridges.LegendreMaxwellBridge.boltzmann_gibbs_bound
+    - Chemlib.Bridges.LegendreMaxwellBridge.ensemble_legendre_bound
+    - Chemlib.Bridges.LegendreMaxwellBridge.phaseCanonical_molecularLegendre
+    - Chemlib.Bridges.LegendreMaxwellBridge.maxwell_internalEnergy_bridge
+    - Chemlib.Bridges.LegendreMaxwellBridge.thirdLaw_debye_response
+    - Chemlib.Bridges.LegendreMaxwellBridge.leChatelier_inverse_response
+    - Chemlib.Bridges.LegendreMaxwellBridge.entropyProduction_nonneg_bridge
+    - Chemlib.Bridges.LegendreMaxwellBridge.equationOfState_compressibility_bridge
+    - Chemlib.Bridges.LegendreMaxwellBridge.grandCanonical_maxwell_bridge
+    - Chemlib.Bridges.LegendreMaxwellBridge.wyman_covariance_bridge
+    - Chemlib.Bridges.LegendreMaxwellBridge.strict_legendre_gradient_inverse
+- id: M7-W5-EulerGibbsDuhemBridge
+  title: Euler and Gibbs--Duhem domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/EulerGibbsDuhemBridge.lean
+  canonical_id: Bridges.EulerGibbsDuhemBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.EulerGibbsDuhemBridge
+    declarations:
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_euler_identity
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.chemicalEquilibrium_gibbsDuhem
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.excessGibbs_gibbsDuhem
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.activityCoefficients_gibbsDuhem
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.nonidealSolution_gibbsDuhem
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_gibbsDuhem
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsPhaseRule_residual
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.chemicalMixture_gibbsDuhem
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.metabolicControl_flux_euler
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.sensitivityControl_flux_sum
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.catalyticCycle_euler_sum
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.temkin_homogeneous_limit
+- id: M7-W6-PotentialTactics
+  title: Potential duality and homogeneity tactics
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/PotentialTactics.lean
+  canonical_id: Meta.PotentialTactics
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.PotentialTactics
+    declarations:
+    - Chemlib.Meta.PotentialTactics.potential_tactic_legendre_identity
+    - Chemlib.Meta.PotentialTactics.potential_tactic_euler_identity
+
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03
