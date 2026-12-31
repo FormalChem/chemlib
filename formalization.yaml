@@ -14069,7 +14069,11 @@ entries:
     declarations:
     - Chemlib.Foundations.LegendreDuality.fenchel_young
     - Chemlib.Foundations.LegendreDuality.fenchel_biconjugate
+    - Chemlib.Foundations.LegendreDuality.fenchel_conjugate_attained
+    - Chemlib.Foundations.LegendreDuality.fenchel_conjugate_subgradient
+    - Chemlib.Foundations.LegendreDuality.fenchel_conjugate_deriv_eq
     - Chemlib.Foundations.LegendreDuality.legendre_deriv_inv
+    - Chemlib.Foundations.LegendreDuality.proper_const
 - id: M7-W2-ConjugatePotential
   title: Conjugate potentials and response symmetry
   domain: Foundations
@@ -14110,6 +14114,20 @@ entries:
   verified_declarations:
   - module: Chemlib.Bridges.LegendreMaxwellBridge
     declarations:
+    - Chemlib.Bridges.LegendreMaxwellBridge.thermodynamicManifold_legendre_bridge
+    - Chemlib.Bridges.LegendreMaxwellBridge.canonical_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.vanDerWaals_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.caratheodory_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.boltzmann_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.phaseCanonical_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.maxwellRelations_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.thirdLaw_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.leChatelier_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.entropyProduction_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.equationOfState_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.grandCanonical_duality_anchor
+    - Chemlib.Bridges.LegendreMaxwellBridge.wyman_duality_anchor
     - Chemlib.Bridges.LegendreMaxwellBridge.canonical_partition_positive
     - Chemlib.Bridges.LegendreMaxwellBridge.canonical_heatCapacity_nonneg
     - Chemlib.Bridges.LegendreMaxwellBridge.phase_gibbs_legendre
@@ -14163,6 +14181,18 @@ entries:
   verified_declarations:
   - module: Chemlib.Meta.PotentialTactics
     declarations:
+    - Chemlib.Meta.PotentialTactics.legendre_realPairing_apply
+    - Chemlib.Meta.PotentialTactics.legendre_realPairing_zero
+    - Chemlib.Meta.PotentialTactics.legendre_conjugate_attainment
+    - Chemlib.Meta.PotentialTactics.legendre_conjugate_subgradient
+    - Chemlib.Meta.PotentialTactics.legendre_conjugate_derivative
+    - Chemlib.Meta.PotentialTactics.legendre_derivative_inverse
+    - Chemlib.Meta.PotentialTactics.euler_homogeneous_apply
+    - Chemlib.Meta.PotentialTactics.euler_identity_apply
+    - Chemlib.Meta.PotentialTactics.euler_sum_apply
+    - Chemlib.Meta.PotentialTactics.euler_gibbsDuhem_apply
+    - Chemlib.Meta.PotentialTactics.euler_residual_iff
+    - Chemlib.Meta.PotentialTactics.euler_zero_degree
     - Chemlib.Meta.PotentialTactics.potential_tactic_legendre_identity
     - Chemlib.Meta.PotentialTactics.potential_tactic_euler_identity
 

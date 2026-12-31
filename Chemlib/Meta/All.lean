@@ -17,6 +17,7 @@ public import Chemlib.Meta.FunPropContinuity
 public import Chemlib.Meta.FunPropDifferentiability
 public import Chemlib.Meta.MaxwellTactics
 public import Chemlib.Meta.Positivity
+public import Chemlib.Meta.PotentialSimpSets
 public import Chemlib.Meta.PotentialTactics
 public import Chemlib.Meta.ResponseTactics
 public import Chemlib.Meta.SimpSets

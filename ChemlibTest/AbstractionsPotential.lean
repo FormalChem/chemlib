@@ -41,17 +41,23 @@ example (f : ℝ → ℝ) {x p : ℝ}
 example (f g : ℝ → ℝ) {U : Set ℝ}
     (ho : IsOpen U) (hc : Convex ℝ U) (hs : StrictConvexOn ℝ U f)
     (hf : DifferentiableOn ℝ f U) (hg : ∀ x ∈ U, g x = deriv f x)
-    (hm : StrictMonoOn g U) : Set.InjOn g U := by
-  exact legendre_deriv_inv ho hc hs hf hg hm |>.1
+    (hm : StrictMonoOn g U) (hp : Proper f)
+    (hsp : ∀ x ∈ U, ∀ y, f x + deriv f x * (y - x) ≤ f y)
+    (hfin : ∀ q, BddAbove ((fun y => q * y - f y) '' (Set.univ : Set ℝ)))
+    (hd : ∀ x ∈ U, DifferentiableAt ℝ (realFenchelConjugate f) (deriv f x)) :
+    Set.InjOn g U := by
+  exact legendre_deriv_inv ho hc hs hf hg hm hp hsp hfin hd |>.1
 
 example (Φ : ℝ → ℝ) (x v w : ℝ) (hΦ : ContDiffAt ℝ 2 Φ x) :
     responseMap Φ x v w = responseMap Φ x w v := by
   exact maxwell_hessian_symm hΦ v w
 
 example {Φ : ℝ → ℝ} {U : Set ℝ} {x v : ℝ}
-    (hx : x ∈ U) (hc : ConvexOn ℝ U Φ) (h₂ : 0 ≤ scalarResponse Φ x) :
+    (hU : IsOpen U) (hx : x ∈ U) (hc : ConvexOn ℝ U Φ)
+    (hΦ : DifferentiableOn ℝ Φ U)
+    (h₂ : HasDerivAt (deriv Φ) (scalarResponse Φ x) x) :
     0 ≤ scalarResponse Φ x * v ^ 2 := by
-  exact response_posSemidef_of_convex hx hc h₂ v
+  exact response_posSemidef_of_convex hU hx hc hΦ h₂ v
 
 example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {U : Set E} {k : ℝ} {x : E}
@@ -67,11 +73,19 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     fderiv ℝ f x x - f x = 0 := by
   exact gibbs_duhem_residual hU hf hh hx
 
-example (U T S : ℝ) : U - T * S + T * S = U := by
+example (f : ℝ → ℝ) {x p : ℝ}
+    (hb : BddAbove ((fun y => p * y - f y) '' (Set.univ : Set ℝ)))
+    (hs : ∀ y, f x + p * (y - x) ≤ f y) :
+    realFenchelConjugate f p = p * x - f x := by
+  fail_if_success ring1
   chemlib_legendre
 
-example (U T S : ℝ) (_h : U - T * S + T * S = U) :
-    U - T * S + T * S - U = 0 := by
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : E → ℝ} {U : Set E} {k : ℝ} {x : E}
+    (hU : OpenCone U) (hf : DifferentiableOn ℝ f U)
+    (hh : HomogeneousOn f U k) (hx : x ∈ U) :
+    fderiv ℝ f x x = k * f x := by
+  fail_if_success ring1
   chemlib_euler
 
 example (x y : ℝ) : x + y = y + x := by

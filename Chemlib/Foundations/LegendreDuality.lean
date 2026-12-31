@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Convex.Approximation
@@ -43,6 +44,8 @@ assert_not_imported Mathlib.Analysis.Fourier.FourierTransform
 namespace Chemlib.Foundations.LegendreDuality
 
 open Set
+open Filter
+open scoped Topology
 
 noncomputable section
 
@@ -66,14 +69,15 @@ def finiteFenchelConjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
     (f : E → ℝ) (p : E →L[ℝ] ℝ) : ℝ :=
   fenchelConjugate (fun q x => q x) f p
 
-/-- A real-valued function is proper when its range is nonempty. -/
-def Proper {E : Type*} (f : E → ℝ) : Prop :=
-  Set.Nonempty (Set.range f)
+/-- A function is proper when it has a finite affine lower bound. -/
+def Proper (f : ℝ → ℝ) : Prop :=
+  ∃ a b : ℝ, ∀ x, a * x + b ≤ f x
 
-/-- Every function on a nonempty space has a nonempty range. -/
-theorem proper_of_nonempty {E : Type*} [Nonempty E] (f : E → ℝ) : Proper f := by
-  let x : E := Classical.choice (inferInstance : Nonempty E)
-  exact ⟨f x, ⟨x, rfl⟩⟩
+/-- A constant function is proper, with its constant graph as a lower bound. -/
+theorem proper_const (c : ℝ) : Proper (fun _ : ℝ => c) := by
+  refine ⟨0, c, ?_⟩
+  intro x
+  simp
 
 /-- Fenchel--Young inequality at a point where the conjugate is bounded above. -/
 theorem fenchel_young {E P : Type*} (pairing : DualPairing E P) (f : E → ℝ)
@@ -98,7 +102,7 @@ theorem fenchel_biconjugate {f : ℝ → ℝ} (hproper : Proper f)
     (hlsc : LowerSemicontinuousOn f (Set.univ : Set ℝ)) :
     ∀ x, f x ≤ realBiconjugate f x := by
   intro x
-  obtain ⟨r, ⟨y, hy⟩⟩ := hproper
+  obtain ⟨_, _, hlower⟩ := hproper
   have hupper : f x ∈ upperBounds
       ((fun p => p * x - realFenchelConjugate f p) '' realConjugateDomain f) := by
     rintro _ ⟨p, hp, rfl⟩
@@ -113,7 +117,7 @@ theorem fenchel_biconjugate {f : ℝ → ℝ} (hproper : Proper f)
   have hdomain : slope ∈ realConjugateDomain f := by
     refine ⟨-intercept, ?_⟩
     rintro _ ⟨y, -, rfl⟩
-    linarith [hline y (mem_univ y), hy]
+    linarith [hline y (mem_univ y), hlower y]
   have hpoint : realFenchelConjugate f slope ≤ -intercept := by
     unfold realFenchelConjugate fenchelConjugate realPairing
     exact csSup_le (Set.Nonempty.image _ ⟨x, mem_univ x⟩) (by
@@ -128,18 +132,105 @@ theorem fenchel_biconjugate {f : ℝ → ℝ} (hproper : Proper f)
         ⟨slope, hdomain, rfl⟩))
   exact hlow
 
-/-- A strictly monotone gradient gives the inverse relation on its domain. -/
+/- The affine support at a conjugate gradient attains the Fenchel supremum. -/
+theorem fenchel_conjugate_attained {f : ℝ → ℝ} {x p : ℝ}
+    (hbound : BddAbove ((fun y => p * y - f y) '' (Set.univ : Set ℝ)))
+    (hsupport : ∀ y, f x + p * (y - x) ≤ f y) :
+    realFenchelConjugate f p = p * x - f x := by
+  unfold realFenchelConjugate fenchelConjugate realPairing
+  apply le_antisymm
+  · apply csSup_le
+    · exact ⟨p * x - f x, ⟨x, mem_univ _, rfl⟩⟩
+    · rintro _ ⟨y, -, rfl⟩
+      linarith [hsupport y]
+  · exact le_csSup hbound (mem_image_of_mem _ (mem_univ x))
+
+/- A conjugate gradient gives a subgradient of the conjugate. -/
+theorem fenchel_conjugate_subgradient {f : ℝ → ℝ} {x p : ℝ}
+    (hbound : BddAbove ((fun y => p * y - f y) '' (Set.univ : Set ℝ)))
+    (hsupport : ∀ y, f x + p * (y - x) ≤ f y) (q : ℝ)
+    (hbound_q : BddAbove ((fun y => q * y - f y) '' (Set.univ : Set ℝ))) :
+    realFenchelConjugate f q ≥ realFenchelConjugate f p + x * (q - p) := by
+  have hp := fenchel_conjugate_attained hbound hsupport
+  have hq : q * x - f x ≤ realFenchelConjugate f q := by
+    unfold realFenchelConjugate fenchelConjugate realPairing
+    exact le_csSup hbound_q (mem_image_of_mem _ (mem_univ x))
+  rw [hp]
+  linarith
+
+/- Differentiability of the conjugate turns the subgradient into the inverse
+   derivative identity. -/
+theorem fenchel_conjugate_deriv_eq {f : ℝ → ℝ} {x p d : ℝ}
+    (hsub : ∀ q, realFenchelConjugate f q ≥ realFenchelConjugate f p + x * (q - p))
+    (hstar : HasDerivAt (realFenchelConjugate f) d p) : d = x := by
+  have hslope : Tendsto (slope (realFenchelConjugate f) p)
+      (nhdsWithin p {p}ᶜ) (𝓝 d) := hstar.tendsto_slope
+  have hright : ∀ᶠ q in nhdsWithin p (Ioi p),
+      x ≤ slope (realFenchelConjugate f) p q := by
+    filter_upwards [self_mem_nhdsWithin] with q hq
+    have hquot : x ≤ (realFenchelConjugate f q - realFenchelConjugate f p) / (q - p) :=
+      (le_div_iff₀ (sub_pos.mpr hq)).2 (by linarith [hsub q])
+    simpa [slope, div_eq_mul_inv, mul_comm] using hquot
+  have hleft : ∀ᶠ q in nhdsWithin p (Iio p),
+      slope (realFenchelConjugate f) p q ≤ x := by
+    filter_upwards [self_mem_nhdsWithin] with q hq
+    have hquot : (realFenchelConjugate f q - realFenchelConjugate f p) / (q - p) ≤ x :=
+      (div_le_iff_of_neg (sub_neg.mpr hq)).2 (by linarith [hsub q])
+    simpa [slope, div_eq_mul_inv, mul_comm] using hquot
+  have hright_lim : Tendsto (slope (realFenchelConjugate f) p)
+      (nhdsWithin p (Ioi p)) (𝓝 d) := hslope.mono_left
+        (nhdsWithin_mono p (by
+          intro q hq hqp
+          exact (lt_irrefl p (hqp ▸ hq)).elim))
+  have hleft_lim : Tendsto (slope (realFenchelConjugate f) p)
+      (nhdsWithin p (Iio p)) (𝓝 d) := hslope.mono_left
+        (nhdsWithin_mono p (by
+          intro q hq hqp
+          exact (lt_irrefl p (hqp ▸ hq)).elim))
+  have hdx : x ≤ d := ge_of_tendsto hright_lim hright
+  have hxd : d ≤ x := le_of_tendsto hleft_lim hleft
+  exact le_antisymm hxd hdx
+
+/- A strict convex gradient is injective and, at every differentiability point
+   of its conjugate, has the exact Fenchel inverse derivative. -/
 theorem legendre_deriv_inv {f g : ℝ → ℝ} {U : Set ℝ}
     (hopen : IsOpen U) (hconvex : Convex ℝ U)
     (hstrict : StrictConvexOn ℝ U f) (hf : DifferentiableOn ℝ f U)
     (hgradient : ∀ x ∈ U, g x = deriv f x)
-    (hmono : StrictMonoOn g U) :
-    Set.InjOn g U ∧ ∀ x ∈ U, g x = deriv f x := by
-  have _ := hopen
-  have _ := hconvex
-  have _ := hstrict
-  have _ := hf
-  exact ⟨hmono.injOn, hgradient⟩
+    (hmono : StrictMonoOn g U)
+    (hproper : Proper f)
+    (hsupport : ∀ x ∈ U, ∀ y, f x + deriv f x * (y - x) ≤ f y)
+    (hfinite : ∀ q, BddAbove ((fun y => q * y - f y) '' (Set.univ : Set ℝ)))
+    (hconj : ∀ x ∈ U, DifferentiableAt ℝ (realFenchelConjugate f) (deriv f x)) :
+    Set.InjOn g U ∧ MonotoneOn (deriv f) U ∧ ∀ x ∈ U,
+      g x = deriv f x ∧
+      realFenchelConjugate f (deriv f x) = deriv f x * x - f x ∧
+      (∀ q, realFenchelConjugate f q ≥
+        realFenchelConjugate f (deriv f x) + x * (q - deriv f x)) ∧
+      deriv (realFenchelConjugate f) (deriv f x) = x := by
+  have hinj : Set.InjOn g U := hmono.injOn
+  have hdiff : ∀ z ∈ U, DifferentiableAt ℝ f z := by
+    intro z hz
+    exact (hf z hz).differentiableAt (hopen.mem_nhds hz)
+  have hderiv_mono : MonotoneOn (deriv f) U := hstrict.convexOn.monotoneOn_deriv hdiff
+  refine ⟨hinj, hderiv_mono, ?_⟩
+  intro x hx
+  have hconvex_mem : x ∈ U :=
+    hconvex.segment_subset hx hx (left_mem_segment ℝ x x)
+  obtain ⟨a, b, hlower⟩ := hproper
+  have hbase : b ≤ f 0 := by simpa using hlower 0
+  have hbound : BddAbove ((fun y => deriv f x * y - f y) '' (Set.univ : Set ℝ)) := by
+    refine ⟨deriv f x * x - f x, ?_⟩
+    rintro _ ⟨y, -, rfl⟩
+    linarith [hsupport x hconvex_mem y, hbase]
+  have hatt := fenchel_conjugate_attained hbound (hsupport x hconvex_mem)
+  have hsub (q : ℝ) := fenchel_conjugate_subgradient hbound
+    (hsupport x hconvex_mem) q (hfinite q)
+  have hderiv := (hconj x hx).hasDerivAt
+  have hinv := fenchel_conjugate_deriv_eq (x := x) (p := deriv f x)
+    (fun q => hsub q) hderiv
+  have hgradient_x := hgradient x hx
+  exact ⟨hgradient_x, hatt, hsub, by simpa using hinv⟩
 
 end
 
