@@ -309,6 +309,7 @@ theorem liebFunctional_convex (n q : ℕ)
     ConvexOn ℝ (Set.univ : Set (PotentialSpaceV →ₗ[ℝ] ℝ)) (liebFunctionalDual n q) := by
   exact fenchel_convex evalNegPairing (fun v => -groundEnergyOfPotential n q v) hbound
 
+set_option linter.concreteInstances false in
 theorem liebFunctional_weak_lsc (n q : ℕ)
     [TopologicalSpace (PotentialSpaceV →ₗ[ℝ] ℝ)]
     (hcont : ∀ v : PotentialSpaceV, Continuous (fun Λ => evalNegPairing v Λ))

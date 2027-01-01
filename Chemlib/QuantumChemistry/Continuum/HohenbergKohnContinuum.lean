@@ -691,4 +691,3 @@ attribute [nolint docBlame]
   Chemlib.QuantumChemistry.Continuum.HKBregmanDivergence
   Chemlib.QuantumChemistry.Continuum.shiftForm
   Chemlib.QuantumChemistry.Continuum.continuumTwoStateHKSystem
-

@@ -14706,7 +14706,10 @@ entries:
   - module: Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
     declarations:
     - Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable
+    - Chemlib.QuantumChemistry.Continuum.coleman_N2_M3_witness
     - Chemlib.QuantumChemistry.Continuum.harriman_density_reproduction
+    - Chemlib.QuantumChemistry.Continuum.harriman_orthonormal_Icc
+    - Chemlib.QuantumChemistry.Continuum.harriman_two_continuum_witness
 - id: "CORE-QUANT-37"
   title: Hellmann--Feynman and virial identities
   domain: QuantumChemistry
@@ -14720,6 +14723,9 @@ entries:
     declarations:
     - Chemlib.QuantumChemistry.Continuum.hellmann_feynman
     - Chemlib.QuantumChemistry.Continuum.dilationMap_L2_norm_sq
+    - Chemlib.QuantumChemistry.Continuum.dilationMap_coulomb_scaling
+    - Chemlib.QuantumChemistry.Continuum.dilationMap_kinetic_scaling
+    - Chemlib.QuantumChemistry.Continuum.coulomb_virial_of_stationary
     - Chemlib.QuantumChemistry.Continuum.virial_of_stationary_dilation
     - Chemlib.QuantumChemistry.Continuum.hydrogenic_virial_witness
 

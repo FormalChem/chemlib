@@ -4341,16 +4341,16 @@ entries:
     rationale: Pending semantic metadata review for constrained-search functionals.
     caveats_en: []
   CORE-QUANT-36:
-    record_id: SA-CORE-QUANT-36-pending-v1
+    record_id: SA-CORE-QUANT-36-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable
     reference: Lean 4 Reference Manual; Mathlib documentation.
-    rationale: Pending semantic metadata review for representability interfaces.
+    rationale: Coleman ensemble and Harriman continuum interfaces are exposed with concrete witnesses.
     caveats_en: []
   CORE-QUANT-37:
-    record_id: SA-CORE-QUANT-37-pending-v1
+    record_id: SA-CORE-QUANT-37-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.hellmann_feynman
     reference: Lean 4 Reference Manual; Mathlib documentation.
-    rationale: Pending semantic metadata review for perturbation and virial identities.
+    rationale: Primitive symmetric-operator differentiation and dilation scaling identities are machine checked.
     caveats_en: []

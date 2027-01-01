@@ -15,7 +15,7 @@ public import Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
 
 ## Physical Scope
 
-These examples exercise the quotient, density, representability, and virial interfaces.
+These examples exercise the six continuum DFT interfaces and their concrete witnesses.
 -/
 
 @[expose] public section
@@ -23,6 +23,7 @@ namespace ChemlibTest.ContinuumDFT
 
 open Chemlib.QuantumChemistry.Continuum
 open MeasureTheory
+open scoped ComplexConjugate InnerProductSpace
 
 example {V H Pot : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [AddCommGroup Pot] [Module ℝ Pot]
@@ -42,12 +43,13 @@ example : dualFenchelConjugate realBilinearPairing (fun x : ℝ => x ^ 2 / 2) 1 
   simpa using quadratic_witness 1
 
 example : ∃ w : SlaterSubset 3 2 → ℝ,
-    ColemanAdmissible 3 2 (![3 / 4, 3 / 4, 1 / 2]) w :=
+    RepresentsOccupancy 3 2 (![3 / 4, 3 / 4, 1 / 2]) w :=
   coleman_N2_M3_witness
 
-example {N : ℕ} (hN : 0 < N) (x : ℝ) :
-    ∑ k : Fin N, ‖harrimanOrbital N (fun _ => 2) (fun y => y) k x‖ ^ 2 = 2 := by
-  exact harriman_density_reproduction hN (by intro; norm_num) x
+example :
+    (∑ k : Fin 2, ‖harrimanOrbital 2 (fun _ => 2)
+      (fun x => 2 * Real.pi * x) k 0‖ ^ 2 = 2) :=
+  harriman_two_continuum_witness.1
 
 example {Z : ℝ} :
     2 * (Z ^ 2 / 2) + (-Z ^ 2) = 0 := by ring
@@ -56,6 +58,32 @@ example {T₀ V₀ : ℝ}
     (h : HasDerivAt (fun α : ℝ => V₀ * α + T₀ * α ^ 2) 0 1) :
     2 * T₀ + V₀ = 0 :=
   (virial_of_stationary_dilation h).1
+
+example {d : ℕ} (α : ℝ) (ψ : EuclideanSpace ℝ (Fin d) → ℂ) (hα : 0 < α) :
+    ∫ x, ‖dilationMap α ψ x‖ ^ 2 = ∫ x, ‖ψ x‖ ^ 2 :=
+  dilationMap_L2_norm_sq α ψ hα
+
+example : (1 : ℝ) = Complex.re ⟪(1 : ℂ),
+    (LinearMap.id : ℂ →ₗ[ℂ] ℂ) 1⟫_ℂ := by
+  apply hellmann_feynman (H₀ := 0) (V := LinearMap.id)
+    (ψ := fun _ : ℝ => (1 : ℂ)) (E := fun t : ℝ => t) (lam₀ := 0)
+    (ψ' := 0) (w₀ := 0) (wV := 0) (E' := 1)
+  · intro u v; simp
+  · intro u v; simp
+  · intro t; norm_num
+  · intro t; simp [hamiltonianFamily]
+  · simpa using (hasDerivAt_const (0 : ℝ) (1 : ℂ))
+  · convert hasDerivAt_id (0 : ℝ) using 1
+    funext x
+    rfl
+  · simpa using (hasDerivAt_const (0 : ℝ) (0 : ℂ))
+  · simpa using (hasDerivAt_const (0 : ℝ) (1 : ℂ))
+
+example : True := by
+  fail_if_success exact (coleman_ensemble_representable (M := 3) (N := 2)
+    (by omega) (by simp [IsPauliOccupancy]))
+  fail_if_success exact (dilationMap_L2_norm_sq 0 (fun _ => (0 : ℂ)) (by omega))
+  trivial
 
 #check theorem_4E1_stability
 #check theorem_4E1_stability_N

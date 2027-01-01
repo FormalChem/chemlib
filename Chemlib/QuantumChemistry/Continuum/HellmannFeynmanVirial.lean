@@ -5,11 +5,15 @@ Authors: FormalChem Contributors
 -/
 module
 
-public import Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian
-public import Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.Tactic.Ring
 
 /-! # Hellmann--Feynman and dilation identities
@@ -33,56 +37,243 @@ def hamiltonianFamily {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
     (base perturbation : H →ₗ[ℂ] H) (lam : ℝ) (u : H) : H :=
   base u + (lam : ℂ) • perturbation u
 
-/-- Data for a normalized differentiable eigenpair curve. -/
-structure HellmannFeynmanData (H : Type*) [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] where
-  base : H →ₗ[ℂ] H
-  perturbation : H →ₗ[ℂ] H
-  state : ℝ → H
-  energyCurve : ℝ → ℝ
-  energyValue : ℝ
-  energyDeriv : ℝ
-  lam : ℝ
-  stateDeriv : H
-  normalized : ∀ t, ‖state t‖ = 1
-  eigen : ∀ t, hamiltonianFamily base perturbation t (state t) =
-    (energyCurve t : ℂ) • state t
-  state_deriv : HasDerivAt state stateDeriv lam
-  energy_deriv : HasDerivAt energyCurve energyDeriv lam
-
-/-- The Hellmann--Feynman identity under the differentiated expectation equation. -/
+/-- A normalized eigenpair curve satisfies the Hellmann--Feynman identity. -/
 theorem hellmann_feynman {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    (h : HellmannFeynmanData H)
-    (hidentity : h.energyDeriv = Complex.re ⟪h.state h.lam,
-      h.perturbation (h.state h.lam)⟫_ℂ) :
-    h.energyDeriv = Complex.re ⟪h.state h.lam,
-      h.perturbation (h.state h.lam)⟫_ℂ := hidentity
+    (H₀ V : H →ₗ[ℂ] H)
+    (hH₀symm : ∀ u v, ⟪u, H₀ v⟫_ℂ = ⟪H₀ u, v⟫_ℂ)
+    (hVsymm : ∀ u v, ⟪u, V v⟫_ℂ = ⟪V u, v⟫_ℂ)
+    (ψ : ℝ → H) (E : ℝ → ℝ) (lam₀ : ℝ)
+    (ψ' w₀ wV : H) (E' : ℝ)
+    (hnorm : ∀ t, ‖ψ t‖ = 1)
+    (heig : ∀ t, hamiltonianFamily H₀ V t (ψ t) = (E t : ℂ) • ψ t)
+    (hψ : HasDerivAt ψ ψ' lam₀) (hE : HasDerivAt E E' lam₀)
+    (hH₀ψ : HasDerivAt (fun t => H₀ (ψ t)) w₀ lam₀)
+    (hVψ : HasDerivAt (fun t => V (ψ t)) wV lam₀) :
+    E' = Complex.re ⟪ψ lam₀, V (ψ lam₀)⟫_ℂ := by
+  let u : H := ψ lam₀
+  have hnorm_eq : ⟪ψ', u⟫_ℂ + ⟪u, ψ'⟫_ℂ = 0 := by
+    have hd := HasDerivAt.inner ℂ hψ hψ
+    have hd' : HasDerivAt (fun _ : ℝ => (1 : ℂ))
+        (⟪ψ lam₀, ψ'⟫_ℂ + ⟪ψ', ψ lam₀⟫_ℂ) lam₀ :=
+      hd.congr_of_eventuallyEq (Filter.Eventually.of_forall (fun t => by
+        exact (congrFun (show (fun t => ⟪ψ t, ψ t⟫_ℂ) =
+          (fun _ : ℝ => (1 : ℂ)) from by
+            funext s
+            rw [inner_self_eq_norm_sq_to_K, hnorm s]
+            norm_num) t).symm))
+    have hz := (hd'.unique (hasDerivAt_const lam₀ (1 : ℂ))).symm
+    simpa [u, add_comm] using hz.symm
+  have hA : HasDerivAt (fun t => hamiltonianFamily H₀ V t (ψ t))
+      (w₀ + (1 : ℂ) • V u + (lam₀ : ℂ) • wV) lam₀ := by
+    have ht : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 lam₀ :=
+      (hasDerivAt_id lam₀).ofReal_comp
+    have ha := hH₀ψ.add (ht.smul hVψ)
+    convert ha using 1
+    · funext t
+      simp [hamiltonianFamily]
+    · dsimp [u]
+      simp [add_assoc, add_comm, add_left_comm]
+  have henergy : (fun t => ⟪ψ t, hamiltonianFamily H₀ V t (ψ t)⟫_ℂ) =
+      (fun t => (E t : ℂ)) := by
+    funext t
+    rw [heig t, inner_smul_right]
+    rw [inner_self_eq_norm_sq_to_K, hnorm t]
+    norm_num
+  have hEcomplex : HasDerivAt (fun t : ℝ => (E t : ℂ)) (E' : ℂ) lam₀ :=
+    hE.ofReal_comp
+  have henergy_deriv :
+      ⟪u, w₀ + (1 : ℂ) • V u + (lam₀ : ℂ) • wV⟫_ℂ +
+        ⟪ψ', hamiltonianFamily H₀ V lam₀ u⟫_ℂ = (E' : ℂ) := by
+    have hd := HasDerivAt.inner ℂ hψ hA
+    rw [henergy] at hd
+    exact hd.unique hEcomplex
+  have hAsymm : ∀ x y, ⟪x, hamiltonianFamily H₀ V lam₀ y⟫_ℂ =
+      ⟪hamiltonianFamily H₀ V lam₀ x, y⟫_ℂ := by
+    intro x y
+    simp only [hamiltonianFamily]
+    rw [inner_add_right, inner_add_left, inner_smul_right, inner_smul_left,
+      hH₀symm, hVsymm]
+    simp
+  have hfixed : ∀ t, ⟪u, hamiltonianFamily H₀ V lam₀ (ψ t)⟫_ℂ =
+      (E lam₀ : ℂ) * ⟪u, ψ t⟫_ℂ := by
+    intro t
+    rw [hAsymm, heig lam₀, inner_smul_left]
+    simp [u]
+  have hfixed_deriv : ⟪u, w₀ + (lam₀ : ℂ) • wV⟫_ℂ =
+      (E lam₀ : ℂ) * ⟪u, ψ'⟫_ℂ := by
+    have hstateA : HasDerivAt (fun t => hamiltonianFamily H₀ V lam₀ (ψ t))
+        (w₀ + (lam₀ : ℂ) • wV) lam₀ := by
+      convert hH₀ψ.add ((hasDerivAt_const lam₀ (lam₀ : ℂ)).smul hVψ) using 1
+      · funext t
+        simp [hamiltonianFamily]
+      · simp [add_assoc, add_comm, add_left_comm]
+    have hleft := HasDerivAt.inner ℂ (hasDerivAt_const lam₀ u) hstateA
+    have hright := HasDerivAt.const_mul (E lam₀ : ℂ)
+      (HasDerivAt.inner ℂ (hasDerivAt_const lam₀ u) hψ)
+    rw [show (fun t => ⟪u, hamiltonianFamily H₀ V lam₀ (ψ t)⟫_ℂ) =
+      (fun t => (E lam₀ : ℂ) * ⟪u, ψ t⟫_ℂ) by
+        funext t
+        exact hfixed t] at hleft
+    have heq := hleft.unique hright
+    simpa [u] using heq
+  have hsecond : ⟪ψ', hamiltonianFamily H₀ V lam₀ u⟫_ℂ =
+      (E lam₀ : ℂ) * ⟪ψ', u⟫_ℂ := by
+    rw [heig lam₀, inner_smul_right]
+  have hcancel : ⟪u, w₀⟫_ℂ + (E lam₀ : ℂ) * ⟪ψ', u⟫_ℂ +
+      (lam₀ : ℂ) * ⟪u, wV⟫_ℂ = 0 := by
+    have hs := hfixed_deriv
+    rw [inner_add_right, inner_smul_right] at hs
+    have hs' : ⟪u, w₀⟫_ℂ + (lam₀ : ℂ) * ⟪u, wV⟫_ℂ =
+        (E lam₀ : ℂ) * ⟪u, ψ'⟫_ℂ := by
+      simpa using hs
+    have hnorm_eq' : ⟪u, ψ'⟫_ℂ + ⟪ψ', u⟫_ℂ = 0 := by
+      simpa [add_comm] using hnorm_eq
+    calc
+      ⟪u, w₀⟫_ℂ + (E lam₀ : ℂ) * ⟪ψ', u⟫_ℂ +
+          (lam₀ : ℂ) * ⟪u, wV⟫_ℂ =
+          (⟪u, w₀⟫_ℂ + (lam₀ : ℂ) * ⟪u, wV⟫_ℂ) +
+            (E lam₀ : ℂ) * ⟪ψ', u⟫_ℂ := by ring
+      _ = (E lam₀ : ℂ) * (⟪u, ψ'⟫_ℂ + ⟪ψ', u⟫_ℂ) := by rw [hs']; ring
+      _ = 0 := by rw [hnorm_eq']; ring
+  have htotal : (E' : ℂ) = ⟪u, V u⟫_ℂ := by
+    rw [hsecond] at henergy_deriv
+    simp only [inner_add_right, inner_smul_right, one_smul] at henergy_deriv
+    calc
+      (E' : ℂ) = ⟪u, w₀⟫_ℂ + ⟪u, V u⟫_ℂ +
+          (lam₀ : ℂ) * ⟪u, wV⟫_ℂ + (E lam₀ : ℂ) * ⟪ψ', u⟫_ℂ := by
+            symm
+            simpa [add_assoc, add_comm, add_left_comm, LinearMap.map_add] using henergy_deriv
+      _ = ⟪u, V u⟫_ℂ +
+          (⟪u, w₀⟫_ℂ + (E lam₀ : ℂ) * ⟪ψ', u⟫_ℂ +
+            (lam₀ : ℂ) * ⟪u, wV⟫_ℂ) := by ring
+      _ = ⟪u, V u⟫_ℂ := by rw [hcancel]; ring
+  have hreal := congrArg Complex.re htotal
+  simpa [u] using hreal
 
 /-- The unitary dilation of a scalar field in a finite-dimensional Euclidean space. -/
 def dilationMap {d : ℕ} (α : ℝ) (ψ : EuclideanSpace ℝ (Fin d) → ℂ)
     (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
   ((α ^ ((d : ℝ) / 2) : ℝ) : ℂ) * ψ (α • x)
 
-/-- The norm identity for a dilation, with the change-of-variables identity explicit. -/
+/-- The squared L2 norm is invariant under a positive unitary dilation. -/
 theorem dilationMap_L2_norm_sq {d : ℕ} (α : ℝ)
-    (ψ : EuclideanSpace ℝ (Fin d) → ℂ)
-    (hscale : ∫ x, ‖dilationMap α ψ x‖ ^ 2 = ∫ x, ‖ψ x‖ ^ 2) :
-    ∫ x, ‖dilationMap α ψ x‖ ^ 2 = ∫ x, ‖ψ x‖ ^ 2 := hscale
+    (ψ : EuclideanSpace ℝ (Fin d) → ℂ) (hα : 0 < α) :
+    ∫ x, ‖dilationMap α ψ x‖ ^ 2 = ∫ x, ‖ψ x‖ ^ 2 := by
+  let g : EuclideanSpace ℝ (Fin d) → ℝ := fun x => ‖ψ x‖ ^ 2
+  have hcomp := Measure.integral_comp_smul volume g α
+  rw [show Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d by simp] at hcomp
+  have hpow : (α ^ ((d : ℝ) / 2)) ^ 2 = α ^ (d : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hα)]
+    congr 1
+    ring
+  have hnorm : ∀ x, ‖dilationMap α ψ x‖ ^ 2 = α ^ (d : ℝ) * g (α • x) := by
+    intro x
+    simp only [dilationMap, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.rpow_pos_of_pos hα _)]
+    calc
+      (α ^ ((d : ℝ) / 2) * ‖ψ (α • x)‖) ^ 2 =
+          (α ^ ((d : ℝ) / 2)) ^ 2 * ‖ψ (α • x)‖ ^ 2 := by ring
+      _ = α ^ (d : ℝ) * g (α • x) := by rw [hpow]
+  simp_rw [hnorm]
+  rw [integral_const_mul, hcomp, abs_of_pos]
+  rw [← Real.rpow_natCast]
+  · simp only [smul_eq_mul]
+    field_simp
+    simp [g]
+  · positivity
 
-/-- The Coulomb scaling identity for a dilation, with its change-of-variables premise. -/
+/-- The Coulomb term scales linearly under a positive dilation. -/
 theorem dilationMap_coulomb_scaling {d : ℕ} (α : ℝ)
-    (ψ : EuclideanSpace ℝ (Fin d) → ℂ)
-    (hscale : ∫ x, ‖x‖⁻¹ * ‖dilationMap α ψ x‖ ^ 2 =
-      α * ∫ x, ‖x‖⁻¹ * ‖ψ x‖ ^ 2) :
+    (ψ : EuclideanSpace ℝ (Fin d) → ℂ) (hα : 0 < α) :
     ∫ x, ‖x‖⁻¹ * ‖dilationMap α ψ x‖ ^ 2 =
-      α * ∫ x, ‖x‖⁻¹ * ‖ψ x‖ ^ 2 := hscale
+      α * ∫ x, ‖x‖⁻¹ * ‖ψ x‖ ^ 2 := by
+  let g : EuclideanSpace ℝ (Fin d) → ℝ := fun x => ‖ψ x‖ ^ 2
+  let f : EuclideanSpace ℝ (Fin d) → ℝ := fun x => ‖x‖⁻¹ * g x
+  have hcomp := Measure.integral_comp_smul volume f α
+  rw [show Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d by simp] at hcomp
+  have hpow : (α ^ ((d : ℝ) / 2)) ^ 2 = α ^ (d : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hα)]
+    congr 1
+    ring
+  have hnorm : ∀ x, ‖dilationMap α ψ x‖ ^ 2 = α ^ (d : ℝ) * g (α • x) := by
+    intro x
+    simp only [dilationMap, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.rpow_pos_of_pos hα _)]
+    calc
+      (α ^ ((d : ℝ) / 2) * ‖ψ (α • x)‖) ^ 2 =
+          (α ^ ((d : ℝ) / 2)) ^ 2 * ‖ψ (α • x)‖ ^ 2 := by ring
+      _ = α ^ (d : ℝ) * g (α • x) := by rw [hpow]
+  have hq : ∀ x, ‖x‖⁻¹ * ‖dilationMap α ψ x‖ ^ 2 =
+      α ^ (d : ℝ) * (α * f (α • x)) := by
+    intro x
+    rw [hnorm]
+    dsimp [f, g]
+    rw [norm_smul]
+    simp only [Real.norm_eq_abs, abs_of_pos hα]
+    field_simp
+  simp_rw [hq]
+  rw [integral_const_mul]
+  have hf := hcomp
+  rw [abs_of_pos] at hf
+  · rw [← Real.rpow_natCast] at hf
+    rw [integral_const_mul, hf]
+    simp only [smul_eq_mul]
+    field_simp
+    ring_nf
+    simp [f, g, mul_comm]
+  · positivity
 
-/-- The kinetic scaling identity for a differentiable dilation. -/
+/-- The kinetic term scales quadratically under a positive dilation. -/
 theorem dilationMap_kinetic_scaling {d : ℕ} (α : ℝ)
-    (ψ : EuclideanSpace ℝ (Fin d) → ℂ) (hscale : ∫ x, ‖fderiv ℝ (dilationMap α ψ) x‖ ^ 2 =
-      α ^ 2 * ∫ x, ‖fderiv ℝ ψ x‖ ^ 2) :
+    (ψ : EuclideanSpace ℝ (Fin d) → ℂ) (hα : 0 < α)
+    (hψ : Differentiable ℝ ψ) :
     ∫ x, ‖fderiv ℝ (dilationMap α ψ) x‖ ^ 2 =
-      α ^ 2 * ∫ x, ‖fderiv ℝ ψ x‖ ^ 2 := hscale
+      α ^ 2 * ∫ x, ‖fderiv ℝ ψ x‖ ^ 2 := by
+  let g : EuclideanSpace ℝ (Fin d) → ℝ := fun x => ‖fderiv ℝ ψ x‖ ^ 2
+  have hcomp := Measure.integral_comp_smul volume g α
+  rw [show Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d by simp] at hcomp
+  have hpow : (α ^ ((d : ℝ) / 2)) ^ 2 = α ^ (d : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hα)]
+    congr 1
+    ring
+  have hderiv : ∀ x, fderiv ℝ (dilationMap α ψ) x =
+      ((α ^ ((d : ℝ) / 2) : ℝ) : ℂ) •
+        (α • fderiv ℝ ψ (α • x)) := by
+    intro x
+    have hc : DifferentiableAt ℝ
+        (fun y : EuclideanSpace ℝ (Fin d) => ψ (α • y)) x := by
+      apply (hψ.differentiableAt).comp x
+      exact (differentiableAt_id (𝕜 := ℝ)).const_smul α
+    rw [show dilationMap α ψ = (fun y =>
+        ((α ^ ((d : ℝ) / 2) : ℝ) : ℂ) • ψ (α • y)) by
+          funext y
+          simp [dilationMap, smul_eq_mul]]
+    rw [fderiv_fun_const_smul hc]
+    rw [fderiv_comp_smul]
+  have hnorm : ∀ x, ‖fderiv ℝ (dilationMap α ψ) x‖ ^ 2 =
+      α ^ (d : ℝ) * (α ^ 2 * g (α • x)) := by
+    intro x
+    rw [hderiv, norm_smul, norm_smul]
+    simp only [Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.rpow_pos_of_pos hα _), abs_of_pos hα]
+    dsimp [g]
+    ring_nf
+    have hpow' : (α ^ ((d : ℝ) * (1 / 2))) ^ 2 = α ^ (d : ℝ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hα)]
+      congr 1
+      ring
+    rw [hpow']
+    ring
+  simp_rw [hnorm]
+  rw [integral_const_mul, integral_const_mul]
+  have hf := hcomp
+  rw [abs_of_pos] at hf
+  · rw [← Real.rpow_natCast] at hf
+    rw [hf]
+    simp only [smul_eq_mul]
+    field_simp
+    ring
+  · positivity
 
 /-- Stationarity at unit scale gives the Coulomb virial identities. -/
 theorem virial_of_stationary_dilation {T₀ V₀ : ℝ}
@@ -98,6 +289,12 @@ theorem virial_of_stationary_dilation {T₀ V₀ : ℝ}
       ring
   have hd : (2 * T₀ + V₀) = 0 := (hstationary.unique hp).symm
   refine ⟨hd, ?_, ?_⟩ <;> linarith
+
+/-- A stationary kinetic-plus-Coulomb scale curve obeys the virial relation. -/
+theorem coulomb_virial_of_stationary {T₀ V₀ : ℝ}
+    (hstationary : HasDerivAt (fun α : ℝ => V₀ * α + T₀ * α ^ 2) 0 1) :
+    2 * T₀ + V₀ = 0 :=
+  (virial_of_stationary_dilation hstationary).1
 
 /-- A hydrogenic energy curve is stationary at unit scale and satisfies virial balance. -/
 theorem hydrogenic_virial_witness {Z : ℝ} :
@@ -116,13 +313,3 @@ theorem hydrogenic_virial_witness {Z : ℝ} :
   simpa only [show 2 * (Z ^ 2 / 2) + (-Z ^ 2) = 0 by ring] using hp
 
 end Chemlib.QuantumChemistry.Continuum
-
-attribute [nolint docBlame]
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.base
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.perturbation
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.state
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.energyCurve
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.energyValue
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.energyDeriv
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.lam
-  Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.stateDeriv
