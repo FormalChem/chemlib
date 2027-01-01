@@ -1,6 +1,6 @@
 # chemlib
 
-[![Release](https://img.shields.io/badge/release-v0.35.0-blue)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.36.0-blue)](CHANGELOG.md)
 [![Lean](https://img.shields.io/badge/Lean-4.37.1-purple)](lean-toolchain)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Audit](https://img.shields.io/badge/audit-419%2F419%20fresh-brightgreen)](docs/zh-CN/SEMANTIC_AUDIT.md)
@@ -22,7 +22,7 @@
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.35.0"
+rev = "v0.36.0"
 ```
 
 先用 `lake exe cache get` 获取预编译的 `mathlib` oleans。预编译的 `chemlib` 产物可通过
@@ -69,9 +69,9 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 | 指标 | 数值 |
 |---|---:|
 | Lean 4 文件 | `Chemlib/` 下 **454** 个（**432** 个非聚合模块 + **22** 个领域 `All.lean` 聚合入口）加根模块 `Chemlib.lean`，共 **455** 个已编译模块 |
-| 目录条目 | **419** 条 proved（**9,116** 条登记定理；累计退役 **13** 条） |
+| 目录条目 | **419** 条 proved（**9,116** 条登记定理；`formalization.yaml` 中 **4** 条 `retired_entries`，审计台账累计 **13** 条历史退役记录） |
 | 已审声明 | **9,143** 条（9,116 条目录定理 + 27 条共享 `Foundations.Premises` 声明） |
-| 语义审计结论 | **268** 条 `verified_faithful`（64.0%）、**151** 条 `verified_with_caveats`（36.0%）、**0** 条 `stale` |
+| 语义审计结论 | **261** 条 `verified_faithful`（62.3%）、**158** 条 `verified_with_caveats`（37.7%）、**0** 条 `stale` |
 | 内核定理 / 见证 | **11,012** 条内核定理加 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，`<= 2` 行占比 **28.90%**） |
 | 带见证的前提结构体 | **121** 个 |
 | `sorry`、额外公理、超过 800 行的文件 | **0**、**0**、**0** |
@@ -88,16 +88,21 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
 - **共享前提**：[`Chemlib.Foundations.Premises`](Chemlib/Foundations/Premises.lean)
   通过 **13** 个前提结构体（**27** 条已审共享声明）记录物理状态假设（正温度、压力、体积、
   物质的量、浓度与活度，以及流体态与溶液态）；全库共声明 **121** 个带见证的前提结构体。
-- **量纲化量**：`Chemlib.Foundations.Units` 定义以有理 SI 量纲为索引的 `Quantity d`、
-  精确基本常量与单位标度；`Chemlib.Meta` 提供 `dim_eq`、`chemlib_simp`、`positivity` 与
-  `fun_prop` 扩展。
+- **量纲化量**：`Chemlib.Foundations.Units` 定义以七元 `Fintype BaseDimension` 上有理 SI 量纲为
+  索引的 `Quantity d`、精确基本常量、单位标度、有理 `qpow` 与无量纲 `rpow` 幂，以及无量纲量的
+  `exp`/`log`；`Chemlib.Foundations.UnitSystems` 提供 `UnitScale`、`dimScale`、`toUnits`/`ofUnits`、
+  `reactionQuotient` 与 `HasQuantityDerivAt`；`Chemlib.Foundations.QuantityBridge` 提供十个
+  `Premises.*.toQuantity` 投影与无量纲读数不变性引理。`Chemlib.Meta` 提供 `dim_eq`、`dim_check`、
+  `unit_convert`、`chemlib_simp`、`positivity` 与 `fun_prop` 扩展。完整量纲代数、语义覆盖账目与
+  `chemlib-physlib-bridge` 互操作架构见 [`docs/DIMENSIONAL_COVERAGE.md`](docs/DIMENSIONAL_COVERAGE.md)。
 - **领域**：全部 **22** 个领域目录均提供 `All` 聚合入口；`import Chemlib` 重新导出全部 22 个
   汇总模块（其中经 `Bridges` 汇总模块包含 `Chemlib.Bridges.DimensionalLaws`）。证明自动化包括 `dim_eq`、`chemlib_simp`、
   `positivity` 与 `fun_prop` 扩展、`chemlib_auto`，以及化学策略栈
   （`Chemlib.Meta.DomainSimpSets`、`Chemlib.Meta.Basic`、`StoichTactics`、`ThermoTactics`、
   `UnitConvertTactics`、`MaxwellTactics`、`CRNTactics`）提供的 `chemlib_pos`、`chemlib_units`、
   `chemlib_simp_all`、`chemlib_stoich`、`chemlib_thermo`、`chemlib_convert`、`chemlib_bound`、
-  `chemlib_maxwell`、`chemlib_crn` 与 `chemlib_interval`。其中 `chemlib_crn`、`chemlib_maxwell`、
+  `dim_check`、`unit_convert`、`chemlib_maxwell`、`chemlib_crn` 与 `chemlib_interval`。其中
+  `chemlib_crn`、`chemlib_maxwell`、
   `chemlib_convert` 与 `chemlib_interval` 是部署在真实 `Chemlib/` 定理中的 `TacticM`/`MetaM`
   判定过程；`chemlib_maxwell` 消费显式的 `ContDiffAt ℝ 2` `SliceC2` 见证，并通过
   `MaxwellRelations.mixedPartials_commute` 推导混合偏导对称性。
@@ -111,11 +116,14 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   同文件命名空间重开为零（G8）；以及每个非聚合模块恰有一个 `## Physical Scope` 标题
   （G11，**432/432**）。`scripts/self_test_ci.py` 为这些闸门、版本一致性、linter 绕过模式、
   分片摘要与 API 基线检查运行确定性负向 fixture。全部 **419** 条目录条目均具备
-  `v4.37.1` 之后的最新独立双盲审计（**268** 条 `verified_faithful`、**151** 条
+  `v4.37.1` 之后的最新独立双盲审计（**261** 条 `verified_faithful`、**158** 条
   `verified_with_caveats`、**0** 条 `stale`），且 **0 / 419** 条有效条目依赖结转基线记录；
-  被取代的台账记录按时间顺序保存在 `docs/audit_archive/` 下的八个归档分片中（每个小于
-  2 MB）。`scripts/api_compat.py` 强制 `v0.34.0` 语义化公共 API 基线（**16,838** 条公共声明、
-  **143** 处全局 `@[simp]` 声明），`catalog/api_baseline.json.gz` 已纳入版本控制。`v0.34.0`
+  11 条量纲单位互操作条目已在 `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` 处为 `v0.36.0`
+  重新完成双盲审计；被取代的台账记录按时间顺序保存在 `docs/audit_archive/` 下的八个归档
+  分片中（每个小于 2 MB）。`scripts/api_compat.py` 强制 `v0.34.0` 语义化公共 API 基线
+  （**16,838** 条公共声明、**143** 处全局 `@[simp]` 声明）；`v0.36.0` 树共暴露 **16,998**
+  条公共声明与 **147** 处全局 `@[simp]` 声明（相对基线 **0** 条删除、**0** 条变更、**160**
+  条新增），`catalog/api_baseline.json.gz` 已纳入版本控制。`v0.34.0`
   将工具链升级至 Lean `v4.37.1`（Mathlib `v4.37.1`），移除遗留的 `Chemlib/Megatheorems/`
   层，并在全部 **432** 个非聚合模块中统一 `## Physical Scope` 标题。这是 pre-`v1.0.0`
   候选版本：`v1.0.0` 冻结前仍需领域化学家的人工审查。
@@ -144,7 +152,9 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   （[中文](docs/zh-CN/ASSUMPTION_LEDGER.md)）——每个前提结构体及其非空见证。
 - [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
   （[中文](docs/zh-CN/SEMANTIC_AUDIT.md)）——独立双盲审计台账，含结论、注意事项与受监视文件。
-- [`Examples/`](Examples/)——14 个可编译的端到端教程；[`ChemlibTest/`](ChemlibTest/)——公共 API 回归检查（含 `Automation`、`ChemTactics`、`CoreAPIRegression`、`ElectroSurfaceAPIs`、`FoundationsBridgesAPIs`、`PolymerBioMaterialsAPIs`、`QuantumStatMechAPIs`、`TacticsCRN`、`TacticsCore`、`TacticsMaxwell`、`TacticsUnits`、`ThermoKineticsAPIs`、`Typeclasses` 与 `UnitsAndPremises`）；[在线 Blueprint 门户](https://formalchem.github.io/chemlib/blueprint/)；[`CHANGELOG.md`](CHANGELOG.md)——发布历史。
+- [`docs/DIMENSIONAL_COVERAGE.md`](docs/DIMENSIONAL_COVERAGE.md) —— 七维 SI/ISQ 量纲代数、
+  语义覆盖账目与 `chemlib-physlib-bridge` 互操作架构。
+- [`Examples/`](Examples/)——14 个可编译的端到端教程；[`ChemlibTest/`](ChemlibTest/)——公共 API 回归检查（含 `Automation`、`ChemTactics`、`CoreAPIRegression`、`ElectroSurfaceAPIs`、`FoundationsBridgesAPIs`、`PolymerBioMaterialsAPIs`、`QuantumStatMechAPIs`、`TacticsCRN`、`TacticsCore`、`TacticsMaxwell`、`TacticsUnits`、`ThermoKineticsAPIs`、`Typeclasses`、`UnitsAndPremises` 与 `UnitsInteropV36`）；[在线 Blueprint 门户](https://formalchem.github.io/chemlib/blueprint/)；[`CHANGELOG.md`](CHANGELOG.md)——发布历史。
 
 在本地验证检出：
 
@@ -181,7 +191,7 @@ python3 -B scripts/check_repo.py   # 目录、审计锚点、源码规范、公�
 @software{chemlib,
   title = {chemlib: A Strictly Audited, Machine-Checked Core Library of Chemistry in Lean 4},
   author = {Hu, Keqin and {FormalChem Contributors}},
-  version = {0.35.0},
+  version = {0.36.0},
   year = {2026},
   url = {https://github.com/FormalChem/chemlib},
   license = {Apache-2.0}

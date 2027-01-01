@@ -28,8 +28,9 @@
 `@[no_expose]`（或位于 `@[expose] public section` 之外）的声明保持陈述与类型稳定，其声明体
 属于实现细节。
 
-**全局 `@[simp]` 政策。** 全局 `@[simp]` 声明属于公共化简面（`v0.34.0` 树中共有 **143** 处
-全局 `@[simp]` 属性位置；`scripts/api_compat.py` 报告该计数）。新增、删除或修改全局
+**全局 `@[simp]` 政策。** 全局 `@[simp]` 声明属于公共化简面（`v0.34.0` 基线共有 **143** 处
+全局 `@[simp]` 属性位置，`v0.36.0` 树中共有 **147** 处；`scripts/api_compat.py` 报告该计数）。
+新增、删除或修改全局
 `@[simp]` 声明的陈述属于公共 API 变更，须按同一语义化版本规则审查；`local`/`scoped` simp
 属性属于实现细节，不属于公共面。公共属性集合（`chemlib_simp`、`chemlib_dim`、
 `chemlib_stoich_simp`、`chemlib_thermo_simp`、`chemlib_maxwell_simp`）同样是受版本管理的面。
@@ -107,17 +108,18 @@
 - **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、更新
   `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或导入路径在
   `v1.0.0` 之前属于 MINOR 级变更。
-- **`v0.35.0` 实测状态。** `Chemlib/` 下 **454** 个 Lean 文件（**432** 个非聚合模块加 **22** 个
+- **`v0.36.0` 实测状态。** `Chemlib/` 下 **454** 个 Lean 文件（**432** 个非聚合模块加 **22** 个
   领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **455** 个已编译模块）；**419** 条
   proved 目录条目（**419 / 419** 均携带唯一增量 `canonical_id` 并保留既有不可变 `id`）与
   **9,116** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审共享声明；**121** 个
-  前提结构体；**432 / 432** 个非聚合模块恰有一个 `## Physical Scope` 标题；
-  `catalog/api_baseline.json.gz` 中 **16,838** 条公共 API 声明与 **143** 处全局 `@[simp]`
-  位置（相对 `v0.34.0` 基线零 `.lean` 修改、零 `api_compat` 差异：`removed=0, changed=0, added=0`）；
-  **11,012** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，`<= 2` 行占比
-  **28.90%**）；**11** 个内核准入核心类型类；**49/49** 个 `Foundations` / `Composition` /
-  `Structure` 核心模块 `MeasureTheory` = 0 且 `Analysis.Fourier` = 0；**13** 条退役条目；
-  **268** 条 `verified_faithful` / **151** 条 `verified_with_caveats` / **0** 条 `stale`
+  前提结构体；**432 / 432** 个非聚合模块恰有一个 `## Physical Scope` 标题；`v0.36.0` 树共
+  **16,998** 条公共 API 声明与 **147** 处全局 `@[simp]` 位置，对照 `catalog/api_baseline.json.gz`
+  中的 `v0.34.0` 基线 **16,838** 条声明与 **143** 处全局 `@[simp]` 位置（`removed=0, changed=0,
+  added=160`）；**11,012** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，
+  `<= 2` 行占比 **28.90%**）；**11** 个内核准入核心类型类；**49/49** 个 `Foundations` /
+  `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且 `Analysis.Fourier` = 0；
+  `formalization.yaml` 中 **4** 条 `retired_entries`，审计台账保留 **13** 条历史退役记录；
+  **261** 条 `verified_faithful` / **158** 条 `verified_with_caveats` / **0** 条 `stale`
   目录记录，且 **0 / 419** 条有效条目依赖结转基线记录，被取代的记录保存在 `docs/audit_archive/`
   下 **8** 个按时间顺序排列的归档分片中（每个小于 2 MB）；`scripts/get_cache.py` 的 `.olean`
   缓存上限为总计 **1024 MiB**、单成员 **128 MiB**。这是 pre-`v1.0.0` 候选基础层；`v1.0.0`
@@ -168,8 +170,19 @@
 4. 至少 2 颗 GitHub Star（`>= 2`）。
 
 由于 Lean Reservoir 对符合条件的仓库自动发现并建立索引，`chemlib` 已具备自动收录资格，
-无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.35.0` 仍属
+无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.36.0` 仍属
 `v1.0.0` 前的候选版本，在冻结 `v1.0.0` 前尚待外部领域化学家专家评审。
+
+### 3.4 量纲单位互操作（`v0.36.0`）
+
+`v0.36.0` 是增量 MINOR 发布，补全量纲单位互操作面，相对 `v0.34.0` 基线 **0** 条删除、
+**0** 条变更（新增 **160** 条公共声明；**147** 处全局 `@[simp]` 位置）。该版本新增
+`Quantity.qpow`/`rpow`、`HasQuantityDerivAt`、十个 `Premises.*.toQuantity` 投影、
+`dim_check` 与 `unit_convert` 策略封装，以及化学、电化学、动力学与输运定律的类型化量陈述与
+导数定理。11 条受影响的目录条目已在 `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` 处重新完成
+双盲审计；覆盖账目、精确 Lean FQN 与独立配套包 `chemlib-physlib-bridge` 的互操作架构见
+[`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md)。`formalization.yaml` 中记录 **4** 条
+`retired_entries`，而审计台账保留 **13** 条历史退役记录。
 
 ## 4. 晋升规则
 

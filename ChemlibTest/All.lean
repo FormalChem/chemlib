@@ -9,6 +9,7 @@ public import ChemlibTest.Automation
 public import ChemlibTest.ChemTactics
 public import ChemlibTest.Typeclasses
 public import ChemlibTest.UnitsAndPremises
+public import ChemlibTest.UnitsInteropV36
 public import ChemlibTest.ThermoKineticsAPIs
 public import ChemlibTest.QuantumStatMechAPIs
 public import ChemlibTest.ElectroSurfaceAPIs

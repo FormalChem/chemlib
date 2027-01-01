@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Kinetics.SensitivityControl
 public import Chemlib.SurfaceAndCatalysis.Units
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
 
 public import Chemlib.Kinetics.Autocatalysis.Units
 public import Chemlib.Kinetics.ActivationVolume
@@ -238,7 +239,8 @@ the same time, including the unit conversion. -/
 /-- In a uniformly mixed volume, a capture flux gives the volumetric removal rate. -/
 @[chemlib_simp] theorem capture_density (r D : ℝ) (c : Quantity Concentration)
     (hc : 0 < c.value) (g : ℝ → ℝ) (V : Quantity Volume) :
-    (DiffusionControlled.captureFlux ⟨DiffusionControlled.uptakeRate r D c.value g⟩ c / V).value =
+    (DiffusionControlled.captureFlux
+      ⟨DiffusionControlled.uptakeRate r D c.value g⟩ c / V).value =
       DiffusionControlled.inwardFlux r D g / V.value := by
   rw [Quantity.div_value, DiffusionControlled.captureFlux_uptake r D c hc g]
 
@@ -256,6 +258,94 @@ theorem control_total {ι μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype μ]
     (m : SensitivityControl.SensitivityControlModel ι μ) (k : ι) (q : Quantity ReactionRate) :
     ∑ i, SensitivityControl.fluxControl m k i * q.value = q.value := by
   rw [← Finset.sum_mul, SensitivityControl.flux_control_summation, one_mul]
+
+/-- A typed autocatalytic concentration profile has the production-rate derivative. -/
+theorem autocatalysis_quantity_closure
+    (m : Autocatalysis.AutocatalysisModel) (τ t : Quantity (base .time)) :
+    HasQuantityDerivAt (fun s : Quantity (base .time) =>
+      Autocatalysis.productConcentration m τ s) (Autocatalysis.production m τ t) t := by
+  exact Autocatalysis.production_derivative m τ t
+
+/-- A typed thermal-desorption rate is positive and obeys the scalar Arrhenius law. -/
+def thermalDesorptionRateQ (θ₀ : Quantity Dimensionless) (E : Quantity MolarEnergy)
+    (ν : Quantity Frequency) (β : Quantity (base .temperature + Frequency))
+    (R : Quantity MolarEntropy) (T₀ T : Quantity (base .temperature)) : Quantity Frequency :=
+  ⟨Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate θ₀.value E.value ν.value
+    β.value R.value T₀.value T.value⟩
+
+theorem thermalDesorption_quantity_closure
+    (θ₀ : Quantity Dimensionless) (E : Quantity MolarEnergy) (ν : Quantity Frequency)
+    (β : Quantity (base .temperature + Frequency)) (R : Quantity MolarEntropy)
+    (T₀ T : Quantity (base .temperature)) (hθ₀ : 0 < θ₀.value) (hν : 0 < ν.value) :
+    0 < (thermalDesorptionRateQ θ₀ E ν β R T₀ T).value ∧
+      (thermalDesorptionRateQ θ₀ E ν β R T₀ T).value =
+        Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate θ₀.value E.value ν.value
+          β.value R.value T₀.value T.value := by
+  constructor
+  · exact Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_pos hθ₀ hν
+  · rfl
+
+/-- The typed desorption rate differentiates with the Redhead peak-slope factor. -/
+theorem thermalDesorption_quantity_derivative
+    (θ₀ : Quantity Dimensionless) (E : Quantity MolarEnergy) (ν : Quantity Frequency)
+    (β : Quantity (base .temperature + Frequency)) (R : Quantity MolarEntropy)
+    (T₀ T : Quantity (base .temperature)) (hν : 0 < ν.value) (hR : 0 < R.value)
+    (hT₀ : 0 < T₀.value) (hT : 0 < T.value) :
+    HasQuantityDerivAt (fun temp : Quantity (base .temperature) =>
+      thermalDesorptionRateQ θ₀ E ν β R T₀ temp)
+      (⟨Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate θ₀.value E.value ν.value
+        β.value R.value T₀.value T.value *
+        Chemlib.SurfaceAndCatalysis.ThermalDesorption.peakSlopeFactor E.value ν.value β.value
+          R.value T.value⟩ : Quantity (Frequency - base .temperature)) T := by
+  change HasDerivAt (fun temp : ℝ =>
+      Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate θ₀.value E.value ν.value
+        β.value R.value T₀.value temp)
+    (Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate θ₀.value E.value ν.value
+      β.value R.value T₀.value T.value *
+      Chemlib.SurfaceAndCatalysis.ThermalDesorption.peakSlopeFactor E.value ν.value β.value
+        R.value T.value) T.value
+  exact (Chemlib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_hasDerivAt
+    hν hR hT₀ hT).congr_deriv (by rfl)
+
+/-- Arrhenius rate with a native dimensionless exponential. -/
+def arrheniusQuantity (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
+    (T : Quantity (base .temperature)) : Quantity Frequency :=
+  Quantity.cast (add_zero Frequency) (A * Quantity.exp (-arrheniusRatio Ea T))
+
+/-- The typed Arrhenius rate has its exact temperature derivative. -/
+theorem arrheniusQuantity_exp_deriv
+    (A : Quantity Frequency) (Ea : Quantity MolarEnergy) (T : Quantity (base .temperature))
+    (hA : 0 < A.value) (hT : 0 < T.value) :
+    HasQuantityDerivAt (fun temp : Quantity (base .temperature) => arrheniusQuantity A Ea temp)
+      (⟨ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value *
+        (Ea.value / (gasConstant.value * T.value ^ 2))⟩ :
+        Quantity (Frequency - base .temperature)) T := by
+  unfold HasQuantityDerivAt
+  have h := ArrheniusLaw.arrhenius_hasDerivAt (A := A.value) (Ea := Ea.value)
+    (R := gasConstant.value) hA gasConstant_pos hT
+  convert h using 1
+  · funext t
+    change A.value * Real.exp (-(Ea.value / (gasConstant.value * t))) = _
+    rfl
+
+/-- Typed Eyring theory with a molar Gibbs activation barrier. -/
+def eyringQuantity (kB : Quantity Entropy) (T : Quantity (base .temperature))
+    (h : Quantity Action) (R : Quantity MolarEntropy) (dGbar : Quantity MolarEnergy) :
+    Quantity Frequency :=
+  Quantity.cast (by dim_eq)
+    ((kB * T / h) * Quantity.exp
+      (Quantity.cast (by dim_eq) (-(dGbar / (R * T)))))
+
+theorem eyringQuantity_bridge (kB : Quantity Entropy) (T : Quantity (base .temperature))
+    (h : Quantity Action) (R : Quantity MolarEntropy) (dGbar : Quantity MolarEnergy) :
+    (eyringQuantity kB T h R dGbar).value =
+      Chemlib.SurfaceAndCatalysis.EyringTST.gibbsRate kB.value h.value R.value T.value
+        dGbar.value := by
+  change (kB.value * T.value / h.value) *
+    Real.exp (-(dGbar.value / (R.value * T.value))) = _
+  unfold Chemlib.SurfaceAndCatalysis.EyringTST.gibbsRate
+  congr 2
+  ring_nf
 
 end
 

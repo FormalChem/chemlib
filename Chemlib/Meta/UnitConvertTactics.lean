@@ -176,6 +176,22 @@ macro_rules
           (repeat' apply And.intro) <;>
           first | (solve | norm_num) | chemlib_pos | nlinarith))
 
+/-- Discharge dimension equalities and homogeneous quantity type constraints. -/
+syntax (name := dimCheck) "dim_check" : tactic
+
+macro_rules
+  | `(tactic| dim_check) =>
+    `(tactic| solve | dim_eq | chemlib_units)
+
+/-- Normalize coherent-unit conversions, including named chemistry scales. -/
+syntax (name := unitConvert) "unit_convert" : tactic
+
+macro_rules
+  | `(tactic| unit_convert) =>
+    `(tactic| solve
+      | chemlib_convert
+      | chemlib_units)
+
 /-- An electronvolt is the energy unit of the electronvolt scale. -/
 theorem electronVolt_reading : toUnits evScale electronVolt = 1 := by chemlib_convert
 

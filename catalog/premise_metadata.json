@@ -1382,12 +1382,12 @@
       "from_base": false,
       "inherited": 0,
       "kind": "data",
-      "line": 47,
+      "line": 51,
       "name": "UnitScale",
       "nfields": 2,
       "witness_display": "unitScale_nonempty",
       "witness_fqn": "Chemlib.Foundations.UnitSystems.unitScale_nonempty",
-      "witness_line": 241
+      "witness_line": 246
     },
     {
       "domain": "Kinetics",

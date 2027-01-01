@@ -9,6 +9,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Tactic.Ring
+public import Chemlib.Foundations.Units
 
 /-!
 # Scalar and coupled linear transport
@@ -129,5 +130,43 @@ theorem dissipation_eq_symm_part (x : E) : law.dissipation x = law.symmPart x x 
   ring
 
 end LinearFluxLaw
+
+namespace QuantityLinearTransport
+
+open Chemlib.Foundations.Units
+
+/-- A dimensioned flux is the product of a dimensioned conductance and force. -/
+def quantityFlux {d e : Dimension} (conductance : Quantity d) (force : Quantity e) :
+    Quantity (d + e) := conductance * force
+
+/-- Native dimensional transport is linear in the force coordinate. -/
+theorem quantityFlux_smul {d e : Dimension} (conductance : Quantity d)
+    (force : Quantity e) (r : ℝ) :
+    quantityFlux conductance (r • force) = r • quantityFlux conductance force := by
+  apply Quantity.ext
+  change conductance.value * (r * force.value) = r * (conductance.value * force.value)
+  ring
+
+/-- A scalar passive law lifted to a typed quantity flux. -/
+def lawQuantityFlux {M : Type*} [LinearTransportLaw M] {e : Dimension}
+    (m : M) (force : Quantity e) : Quantity e :=
+  Quantity.cast (by simp [Dimensionless])
+    ((⟨LinearTransportLaw.L m⟩ : Quantity Dimensionless) * force)
+
+theorem lawQuantityFlux_value {M : Type*} [LinearTransportLaw M] {e : Dimension}
+    (m : M) (force : Quantity e) :
+    (lawQuantityFlux m force).value = LinearTransportLaw.J m force.value := by
+  change LinearTransportLaw.L m * force.value = _
+  rw [LinearTransportLaw.linear]
+
+/-- Passive dissipation is nonnegative for every signed force. -/
+theorem lawQuantityDissipation_nonneg {M : Type*} [LinearTransportLaw M] {e : Dimension}
+    (m : M) (force : Quantity e) :
+    0 ≤ (force * lawQuantityFlux m force).value := by
+  change 0 ≤ force.value * (lawQuantityFlux m force).value
+  rw [lawQuantityFlux_value]
+  exact LinearTransportLaw.dissipation_nonneg m force.value
+
+end QuantityLinearTransport
 
 end Chemlib.Foundations

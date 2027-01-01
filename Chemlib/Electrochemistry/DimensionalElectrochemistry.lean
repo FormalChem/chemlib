@@ -6,6 +6,7 @@ Authors: FormalChem Contributors
 module
 public import Chemlib.Meta.UnitConvertTactics
 public import Chemlib.Foundations.LinearTransportClass
+public import Chemlib.Electrochemistry.NernstEquation
 
 public import Chemlib.Foundations.Units
 public import Chemlib.Foundations.UnitSystems
@@ -227,5 +228,35 @@ theorem ambient_voltage_bounds :
     (thermalVoltage ⟨298.15⟩).value ∈ Set.Ioo 0.02569 0.02570 := by
   change gasConstant.value * 298.15 / faradayConstant.value ∈ Set.Ioo 0.02569 0.02570
   chemlib_interval
+
+/-- Nernst potential with a dimensionless reaction quotient logarithm. -/
+noncomputable def nernstPotentialQuantity (E₀ : Quantity ElectricPotential)
+    (T : Quantity (base .temperature)) (n Q : Quantity Dimensionless) :
+    Quantity ElectricPotential :=
+  E₀ - Quantity.cast (by dim_eq)
+    ((gasConstant * T / (n * faradayConstant)) * Quantity.log Q)
+
+/-- The dimensioned Nernst expression agrees with the scalar Nernst equation. -/
+theorem nernstPotentialQuantity_bridge
+    (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n Q : Quantity Dimensionless) :
+    (nernstPotentialQuantity E₀ T n Q).value =
+      Chemlib.Electrochemistry.NernstEquation.nernst E₀.value gasConstant.value T.value n.value
+        faradayConstant.value Q.value := by
+  rfl
+
+/-- The Nernst potential has the logarithmic reaction-quotient derivative. -/
+theorem nernst_log_derivative
+    (E₀ : Quantity ElectricPotential) (T : Quantity (base .temperature))
+    (n Q : Quantity Dimensionless) (hT : 0 < T.value) (hn : 0 < n.value)
+    (hQ : 0 < Q.value) :
+    HasQuantityDerivAt (fun q : Quantity Dimensionless => nernstPotentialQuantity E₀ T n q)
+      (Quantity.cast (by dim_eq)
+        (-(gasConstant * T / (n * faradayConstant)) / Q)) Q := by
+  change HasDerivAt
+    (Chemlib.Electrochemistry.NernstEquation.nernst E₀.value gasConstant.value T.value
+      n.value faradayConstant.value) _ Q.value
+  exact Chemlib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log gasConstant_pos hT hn
+    faradayConstant_pos hQ
 
 end Chemlib.Electrochemistry.DimensionalElectrochemistry

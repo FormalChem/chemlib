@@ -95,8 +95,11 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "BIPM, The International System of Units (SI), 9th ed. (2019).",
       "primary_theorem": "Chemlib.Foundations.Units.gasConstant_value_eq",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`inv`, `zpow`, `qpow` and `rpow` are totalized through Lean's `Inv`/`zpow`/`Real.rpow`: `0⁻¹ = 0`, `0^(−n) = 0`, `0^0 = 1`, and negative bases follow `Real.rpow`'s complex-branch convention `exp(y log|x|) cos(π y)`; every algebraic law is guarded (`0 < x.value` for `qpow_add`, `rpow_add`, `qpow_pos`, `rpow_pos` and the log laws; `0 ≤ x.value` for `qpow_mul`, `qpow_neg`, `rpow_mul`; `x.value ≠ 0` for `mul_inv_cancel`, `inv_mul_cancel`, `zpow_add`), so physical readings require positive bases.",
+        "`Quantity.log` uses `Real.log`, which is totalized as `log 0 = 0` and `log x = log|x|` for `x < 0`; `log_mul`, `log_div`, `log_qpow`, `log_rpow` and `exp_log` carry `0 < x.value` hypotheses."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.Units.concentration_add_volume",
@@ -187,7 +190,11 @@
       "primary_theorem": "Chemlib.Foundations.DimensionalLaws.idealGas_iff",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Several theorems (halfLife_eq, thermalVoltage_eq, osmoticPressure_eq, osmoticPressure_eq_idealGasPressure, criticalRadius_eq, coverage_eq_of_exposure, exposure_eq_odds, thermalPhotonRatio_eq) are definitional identifications across independently named APIs and extend through total division (Lean x / 0 = 0) outside positive parameter regimes; physical readings require positive rates, temperatures, frequencies, and nonzero denominators."
+        "`equilibriumFreeEnergyQ`, `chemicalPotentialQ` and `vantHoffSlopeQuantity` use totalized `Quantity.log` and total division; physical readings require `K > 0`, `a > 0`, `R.value > 0`, `T.value > 0` (`equilibriumFreeEnergyQ_equilibriumConstant` carries `hRT : R.value * T.value ≠ 0`; `chemicalPotentialQ_mono_activity` carries `hR`, `hT`, `ha₁`).",
+        "`meanField_quantity_closure` and `sommerfeldGas_quantity_closure` carry unused positivity hypotheses (`_hT`, `_hTc`) that are not needed for the stated conclusions.",
+        "`chemicalPotentialQ_bridge` and `vantHoffSlopeQuantity_gasConstant` are definitional `rfl` bridges (genuine links to `ChemicalPotential.chemicalPotential` and `DimensionalLaws.vantHoffSlopeQ`, not vacuous filler); `gibbsHelmholtz_quantity_derivative` takes the Gibbs decomposition `G t = H t − t·S t` and `G' = −S` as explicit hypotheses (standard Gibbs–Helmholtz derivation).",
+        "Several cross-API theorems (`halfLife_eq`, `thermalVoltage_eq`, `osmoticPressure_eq`, `osmoticPressure_eq_idealGasPressure`, `criticalRadius_eq`, `coverage_eq_of_exposure`, `exposure_eq_odds`, `thermalPhotonRatio_eq`) are definitional identifications that extend through total division outside positive parameter regimes; physical readings require positive rates, temperatures, frequencies, and nonzero denominators.",
+        "`vantHoff_log_derivative` is a thin re-export of `Chemlib.Foundations.UnitSystems.hasQuantityDerivAt_log` (same hypotheses, same conclusion up to the cast proof); it adds no new mathematical content."
       ],
       "premise_structures": [],
       "declarations": [
@@ -5839,8 +5846,11 @@
       "derivation_depth": "L0_mathematical_foundation",
       "reference": "BIPM, The International System of Units (SI), 9th ed. (2019).",
       "primary_theorem": "Chemlib.Foundations.UnitSystems.toUnits_mul",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`reactionQuotient` uses `Real.rpow` with real stoichiometric exponents `ν` on dimensionless activities; the definition is totalized for nonpositive activities and `reactionQuotient_pos` requires `∀ i, 0 < (a i).value`, so physical reaction quotients require positive activities.",
+        "`UnitScale` models purely multiplicative coherent base-unit changes and cannot represent affine offsets such as Celsius zero."
+      ],
       "premise_structures": [
         "Chemlib.Foundations.UnitSystems.UnitScale"
       ],
@@ -8693,8 +8703,11 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.Foundations.DimensionalChemistry.michaelisMenten_toUnits",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`michaelisMentenQuantity` is a definitional alias of the established `michaelisMenten`, and `michaelisMenten` itself uses total division (physical readings require `Km + S ≠ 0`).",
+        "The derivative theorems differentiate only with respect to substrate `S` at fixed `Vmax` and `Km` (not with respect to `Vmax` or `Km`)."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.DimensionalChemistry.photonEnergy_pos",
@@ -9309,8 +9322,11 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.Kinetics.DimensionalKinetics.firstOrderHalfLife_pos",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`thermalDesorptionRateQ` wraps the scalar `desorptionRate` directly in `⟨...⟩` (unit assignment by the declared `Quantity Frequency` type rather than a `Quantity.cast`/`dim_eq` proof); `thermalDesorption_quantity_closure`'s second conjunct and `thermalDesorption_quantity_derivative`'s `congr_deriv` are definitional `rfl`.",
+        "`Real.exp` and division remain totalized outside positive `T`, `ν`, `R`, `T₀`; `arrheniusQuantity` uses `gasConstant` (molar `R`) inside `arrheniusRatio`, consistent with the scalar `ArrheniusLaw.arrhenius` at `gasConstant.value`."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Kinetics.DimensionalKinetics.firstOrderHalfLife_pos",
@@ -9348,8 +9364,11 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.Electrochemistry.DimensionalElectrochemistry.thermalVoltage_pos",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`nernstPotentialQuantity` itself is totalized with no positivity guard on `Q` or `n`: `Quantity.log` uses `Real.log` and the denominator `n·F` uses total division; physical Nernst potentials require `Q > 0`, `n > 0`, `T > 0` (`nernst_log_derivative` carries `hT`, `hn`, `hQ`).",
+        "`nernstPotentialQuantity_bridge` is a definitional `rfl` bridge."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Electrochemistry.DimensionalElectrochemistry.thermalVoltage_pos",
@@ -9416,8 +9435,11 @@
       "derivation_depth": "L1_constitutive",
       "reference": "SI Brochure (9th ed., BIPM) and Atkins & de Paula, Physical Chemistry (11th ed.).",
       "primary_theorem": "Chemlib.ChemicalEngineering.DimensionalTransport.fickFlux_pos",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`fickFluxGradient_hasQuantityDerivAt` differentiates with respect to the concentration gradient at fixed `D`; `fickFluxGradient` uses totalized multiplication/cast with no positivity guard on `D` (any `Quantity Diffusivity`).",
+        "The Fick law sign convention `−D·∇c` matches Fick's first law; physical flux requires compatible concentration-gradient and diffusivity units."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.ChemicalEngineering.DimensionalTransport.fickFlux_pos",
@@ -12264,7 +12286,10 @@
       "primary_theorem": "Chemlib.Foundations.LinearFluxLaw.onsager_nonneg",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Five scalar adapters and one coupled Onsager adapter; scalar `x * J` is physical power only for conjugate units and requires positive absolute temperature for entropy production; passivity does not imply reciprocity."
+        "`totalDissipation` sums independent per-channel force–flux pairings (`heterogeneousFlux` with per-channel dimensions `d i`, `e i`); cross-channel Onsager coupling and a direct link to `LinearFluxLaw.response` / `EntropyProduction.sigma` are not part of the new definitions (`LinearFluxLaw` retains its pre-existing `onsager_dissipation` and `onsager_nonneg` theorems in the same file).",
+        "Scalar `x * J` is physical power only for conjugate units and requires positive absolute temperature for entropy production; passivity does not imply reciprocity.",
+        "`fickConductance`, `darcyConductance`, `poiseuilleConductance`, `filmConductance` and `migrationConductance` assert their channel dimensions as types over `⟨LinearTransportLaw.L a⟩`; the accompanying `*_quantity_flux` theorems only equate `.value`s, so the dimensional claim is a modelling assertion rather than a consequence derived from the physical model.",
+        "`totalDissipation_nonneg` takes `hc : ∀ i, 0 ≤ (conductance i).value` as an explicit hypothesis instead of discharging it from the class field `LinearTransportLaw.nonneg`, so it is weaker than the class already provides."
       ],
       "premise_structures": [],
       "declarations": [
@@ -12293,7 +12318,9 @@
       "primary_theorem": "Chemlib.Foundations.QuantityBridge.sameDimRatio_in_units",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Ratios use total division (physical quotients require a nonzero denominator), and absolute-temperature readings require a scale anchored at absolute zero."
+        "Ratios use total division (physical quotients require a nonzero denominator), and absolute-temperature readings require a scale anchored at absolute zero.",
+        "`Quantity.log` in `dimScale_log` is totalized (`log 0 = 0`, `log x = log|x|` for `x < 0`), so physical logarithms require a positive argument.",
+        "`Premises.*.toQuantity` interprets symbolic positive premise scalars as coherent SI magnitudes; callers supplying non-SI readings must convert via `Reading.si` or `ofUnits`."
       ],
       "premise_structures": [],
       "declarations": [
@@ -12978,8 +13005,11 @@
       "derivation_depth": "L1_constitutive",
       "reference": "de Groot and Mazur, Non-Equilibrium Thermodynamics.",
       "primary_theorem": "Chemlib.Foundations.LinearFluxLaw.dissipation_eq_symm_part",
-      "verdict": "verified_faithful",
-      "caveats": [],
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`quantityFlux` (bare conductance * force) still takes arbitrary dimensions `d` and `e`; physical power/flux interpretation requires conjugate units (`e = energy − d`).",
+        "`lawQuantityFlux` lifts `LinearTransportLaw.L` as a dimensionless conductance so flux and force share dimension `e` (the pairing `force * flux` has dimension `2e`, not necessarily energy); physical dissipation requires conjugate units and positive absolute temperature for entropy production. `LinearFluxLaw` itself is not bridged here (its pre-existing `dissipation_nonneg_of_posSemidef` remains)."
+      ],
       "premise_structures": [],
       "declarations": [
         "Chemlib.Foundations.LinearTransportLaw.flux_zero",
@@ -15707,10 +15737,10 @@
       "primary_theorem": "Chemlib.Foundations.UnitSystems.wavenumber_energy",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "evScale/barScale/atmScale/angstromScale/kJPerMolScale/kcalPerMolScale use exact SI 2019 constants (e = 1602176634/10^28 C, c = 299792458 m/s, bar = 100000 Pa, atm = 101325 Pa, thermochemical kcal = 4184 J/mol); wavenumberScale uses exact c times the symbolic p.h.",
-        "`AtomicUnits` (Chemlib/Meta/UnitConvertTactics.lean:65) is a symbolic structure with arbitrary positive `bohr` and `hartree` in metres and joules, not the CODATA numerical values; only eV, bar, atm, Angstrom, kJ/mol, kcal/mol and c = 299792458 m/s are pinned to SI 2019 values, and `bohrScale` (:74) / `hartreeScale` (:77) inherit that freedom, so `chemlib_convert` cannot certify an a.u. <-> SI conversion against the 2019 SI constants (docstrings state this).",
-        "chemlib_convert/chemlib_bound rely on simp/norm_num/field_simp/nlinarith/positivity; they are proof-producing tactics with no kernel-skipping. chemlib_convert and chemlib_interval are elab/TacticM implementations; chemlib_bound remains a macro_rules wrapper around simp/norm_num/chemlib_pos/nlinarith (not an elab tactic and not in the TACTICS registry).",
-        "`chemlib_convert` falls back to `chemlib_units` when `solveReading` fails; every proof is kernel-checked (no sorryAx/ofReduceBool), but the fallback widens what the tactic will close. Negative tests confirm it still rejects non-reading goals (`1 + 1 = 2`, `x + x = 2 * x`) and wrong conversions (missing Avogadro factor, wrong scale)."
+        "`evScale`/`barScale`/`atmScale`/`angstromScale`/`kJPerMolScale`/`kcalPerMolScale` use exact SI 2019 constants (`e = 1602176634/10^28 C`, `c = 299792458 m/s`, `bar = 100000 Pa`, `atm = 101325 Pa`, thermochemical `kcal = 4184 J/mol`); `wavenumberScale` uses exact `c` times the symbolic `p.h`.",
+        "`AtomicUnits` (`Chemlib/Meta/UnitConvertTactics.lean:65`) is a symbolic structure with arbitrary positive `bohr` and `hartree`, not CODATA values; `bohrScale`/`hartreeScale` inherit that freedom, so `chemlib_convert` cannot certify a.u. <-> SI conversions against 2019 SI constants.",
+        "`chemlib_convert`/`chemlib_bound`/`dim_check`/`unit_convert` rely on `simp`/`norm_num`/`field_simp`/`nlinarith`/`positivity`/`ring1`; every proof is kernel-checked. `chemlib_convert` and `chemlib_interval` are `elab` tactics; `chemlib_bound`, `dim_check` and `unit_convert` are `macro_rules` wrappers. `unit_convert` falls back to `chemlib_units` (which requires `isUnitEquality`) instead of an unguarded `simp`/`field_simp`/`ring1` branch.",
+        "The `unit_convert` outer fallback is redundant with `chemlib_convert`'s own internal fallback (`Chemlib/Meta/UnitConvertTactics.lean:149-150` already calls `chemlib_units`), so `unit_convert` does not add an independent last-resort path beyond `chemlib_convert`."
       ],
       "premise_structures": [],
       "declarations": [

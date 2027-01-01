@@ -436,10 +436,24 @@ Regression suites: `ChemlibTest/TacticsCRN.lean`, `ChemlibTest/TacticsMaxwell.le
 `Quantity d` pairs a real magnitude with a dimension `d : Dimension`, where
 `Dimension := BaseDimension → ℚ` assigns a rational exponent to each of the seven
 SI base dimensions (`length`, `mass`, `time`, `current`, `temperature`, `amount`,
-`luminousIntensity`). Products add exponents (`HMul` into `Quantity (d + e)`),
-quotients subtract them (`HDiv` into `Quantity (d - e)`), and addition requires
-matching dimensions. `Quantity d` carries `AddCommGroup`, `Module ℝ`, and
-`LinearOrder` instances at each fixed dimension.
+`luminousIntensity`). `BaseDimension` carries `DecidableEq` and `Fintype` instances with
+`card_baseDimension : Fintype.card BaseDimension = 7`. Products add exponents (`HMul` into
+`Quantity (d + e)`), quotients subtract them (`HDiv` into `Quantity (d - e)`), and addition
+requires matching dimensions. `Quantity d` carries `AddCommGroup`, `Module ℝ`,
+`LinearOrder`, `NormedAddCommGroup`, and `NormedSpace ℝ` instances at each fixed dimension
+(the normed instances are induced through `valueLinearEquiv`).
+
+`Quantity.qpow (x : Quantity d) (q : ℚ) : Quantity (q • d)` raises a dimensioned quantity
+to a rational power and scales its dimension by `q`, whereas
+`Quantity.rpow (x : Quantity Dimensionless) (r : ℝ) : Quantity Dimensionless` restricts real
+powers to dimensionless quantities. Both families carry value lemmas (`qpow_value`,
+`rpow_value`), unit laws (`qpow_zero`, `qpow_one`, `rpow_zero`, `rpow_one`), guarded
+algebraic laws (`qpow_add`, `rpow_add`, `qpow_pos`, `rpow_pos` require `0 < x.value`;
+`qpow_mul`, `qpow_neg`, `rpow_mul` require `0 ≤ x.value`), and
+`qpow_dimensionless_cast : q • Dimensionless = Dimensionless`. `Quantity.exp` and
+`Quantity.log` act on `Quantity Dimensionless` with `exp_*` and `log_*` laws
+(`exp_value`, `log_value`, `exp_pos`, `exp_add`, `log_mul`, `log_div`, `log_qpow`,
+`log_rpow`, `exp_log`, `log_exp`).
 
 Named dimension abbreviations (each tagged `@[chemlib_dim]`) include `Volume`,
 `Dimensionless`, `Pressure`, `Frequency`, `InversePressure`, `AdsorptionRateConst`,
@@ -476,6 +490,45 @@ and the parameterized `atomicUnitScale`. The module also provides bidirectional
 `ofUnits_pos`), unit-scale invariance of dimensionless ratios, and the
 `thermochemScale_kilocaloriePerMole` and `thermal_ratio_298_15` conversions.
 
+`HasQuantityDerivAt {dx df : Dimension} (f : Quantity dx → Quantity df)
+(f' : Quantity (df - dx)) (x : Quantity dx)` is defined as
+`HasDerivAt (fun t : ℝ => (f ⟨t⟩).value) f'.value x.value`. The module proves the calculus
+rules `hasQuantityDerivAt_const`, `hasQuantityDerivAt_add`, `hasQuantityDerivAt_smul`,
+`hasQuantityDerivAt_mul`, `hasQuantityDerivAt_exp`, `hasQuantityDerivAt_log`,
+`hasQuantityDerivAt_comp`, and the unit-scale covariance theorem
+`hasQuantityDerivAt_scale_covariant`. It also defines `reactionQuotient` with
+`reactionQuotient_value`, `reactionQuotient_pos` (requiring positive activities), and
+`reactionQuotient_unit_invariant`.
+
+### `Chemlib.Foundations.QuantityBridge`
+
+`Reading u d` pairs a raw numeric value in a unit system `u` with its dimension `d`, with
+`Reading.si`, `Reading.toUnits_si`, `Reading.si_value`, and `Reading.si_pos_iff`.
+`sameDimRatio`, `sameDimRatio_ne_zero`, `posRatio`, `posRatio_value`, and `posRatio_pos`
+provide dimensionless ratios, and `dimScale_exp`, `dimScale_log`, `dimScale_rpow`,
+`dimScale_sameDimRatio`, and `dimScale_reactionQuotient` record dimensionless-reading
+invariance under unit scales.
+
+The module defines the ten base premise-to-quantity projections under the
+`Chemlib.Foundations.Premises.*` namespace, each with a positivity theorem:
+
+| Projection | Type |
+| --- | --- |
+| `PositiveTemperature.toQuantity` | `Quantity (base .temperature)` |
+| `GasConstant.toQuantity` | `Quantity MolarEntropy` |
+| `BoltzmannConstant.toQuantity` | `Quantity Entropy` |
+| `FaradayConstant.toQuantity` | `Quantity MolarCharge` |
+| `PlanckConstant.toQuantity` | `Quantity Action` |
+| `PositiveVolume.toQuantity` | `Quantity Volume` |
+| `PositivePressure.toQuantity` | `Quantity Pressure` |
+| `PositiveAmount.toQuantity` | `Quantity (base .amount)` |
+| `PositiveConcentration.toQuantity` | `Quantity Concentration` |
+| `PositiveActivity.toQuantity` | `Quantity Dimensionless` |
+
+Each premise also has a matching `toQuantity_pos` theorem. `pressure_add_molarVolume`,
+`molarEnergy_sub_molarVolume`, and `pressure_mul_molarVolume_eq_molarEnergy` record the
+pressure–molar-volume–molar-energy dimension identities.
+
 ### `Chemlib.Bridges.DimensionalLaws`
 
 Dimensional forms of the core scalar laws, each with a `..._value` lemma relating
@@ -494,7 +547,13 @@ Butler–Volmer densities `bvForwardQ`, `bvReverseQ`, `bvCurrentQ`; the Fick sla
 `eyringGibbsRateQ`; and the van 't Hoff slope `vantHoffSlopeQ`.
 
 `Chemlib.Bridges.DimensionalLaws` lives in `Bridges` (moved out of `Foundations` in
-`v0.32.0`); import it directly or through the root `Chemlib`.
+`v0.32.0`); import it directly or through the root `Chemlib`. The
+`Chemlib.Bridges.DimensionalLawsV36` namespace adds typed `Quantity` statements and real
+derivative theorems, including `chemicalPotentialQ`, `equilibriumFreeEnergyQ`,
+`vantHoffSlopeQuantity`, `gibbsHelmholtz_quantity_derivative`,
+`meanField_quantity_closure`, and `sommerfeldGas_quantity_closure`; see
+[`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md) for the coverage ledger and exact Lean
+FQNs.
 
 ### `Chemlib.Foundations.DimensionalChemistry`
 
@@ -507,7 +566,12 @@ diffusivity `stokesEinstein`. Each law carries `_pos`, `_toUnits`, and `_si` lem
 together with `michaelisMenten_lt_max`, `michaelisMenten_strictMono`,
 `michaelisMenten_half_max`, `faradayAmount_charge`, and the viscosity and radius
 monotonicity theorems `stokesEinstein_strictAnti_viscosity` and
-`stokesEinstein_strictAnti_radius`.
+`stokesEinstein_strictAnti_radius`. The typed companion theorems `michaelisMentenQuantity`,
+`michaelisMenten_hasQuantityDerivAt`, and `michaelisMenten_initialRate_slope` state the
+Michaelis–Menten law on `Quantity` values.
+
+See [`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md) for the complete seven-dimensional
+algebra, semantic coverage ledger, and `chemlib-physlib-bridge` interop architecture.
 
 ```lean
 import Chemlib.Foundations.Units
@@ -572,11 +636,18 @@ discharger extensions used throughout the library.
   conjunctions, and open or closed chemistry intervals by solving the calibrated
   reading inequalities with `norm_num`, `chemlib_pos`, `linarith`, or `nlinarith`.
   `chemlib_crn`, `chemlib_maxwell`, `chemlib_convert`, and `chemlib_interval` are
-  `elab`/`TacticM`/`MetaM` decision procedures; `chemlib_bound` remains a
-  `macro_rules` wrapper.
+  `elab`/`TacticM`/`MetaM` decision procedures; `chemlib_bound`, `dim_check`, and
+  `unit_convert` remain `macro_rules` wrappers.
 - `chemlib_bound` (`Chemlib.Meta.UnitConvertTactics`) closes numerical bounds,
   including pairs of interval endpoints and symbolic sign goals, with `norm_num`,
   `chemlib_pos`, and `nlinarith`.
+- `dim_check` (`Chemlib.Meta.UnitConvertTactics`) is a `macro_rules` wrapper closing
+  dimension equalities and homogeneous quantity type constraints with
+  `solve | dim_eq | chemlib_units`.
+- `unit_convert` (`Chemlib.Meta.UnitConvertTactics`) is a `macro_rules` wrapper normalizing
+  coherent-unit conversions, including named chemistry scales, with
+  `solve | chemlib_convert | chemlib_units`; its outer `chemlib_units` fallback is redundant
+  with `chemlib_convert`'s internal fallback.
 - `chemlib_maxwell` (`Chemlib.Meta.MaxwellTactics`) normalizes conjugate signs in
   `G(T,p,n)`, `F(T,V,n)`, `H(S,p,n)`, and `U(S,V,n)` using `@[chemlib_maxwell_simp]`,
   mixed-partial symmetry witnesses, and Jacobian identities.

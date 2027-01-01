@@ -136,7 +136,7 @@
 | [`Chemlib.Foundations.Premises.PositiveVolume`](../../Chemlib/Foundations/Premises.lean#L111) | `V`, `V_pos` | — | 0 | [`positiveVolume_nonempty`](../../Chemlib/Foundations/Premises.lean#L147) |
 | [`Chemlib.Foundations.Premises.SolutionState`](../../Chemlib/Foundations/Premises.lean#L144) | — | `ThermalState`, `PositiveConcentration` | 6 | [`solutionState_nonempty`](../../Chemlib/Foundations/Premises.lean#L171) |
 | [`Chemlib.Foundations.Premises.ThermalState`](../../Chemlib/Foundations/Premises.lean#L84) | — | `PositiveTemperature`, `GasConstant` | 4 | [`thermalState_nonempty`](../../Chemlib/Foundations/Premises.lean#L107) |
-| [`Chemlib.Foundations.UnitSystems.UnitScale`](../../Chemlib/Foundations/UnitSystems.lean#L47) | `scale`, `scale_pos` | — | 0 | [`unitScale_nonempty`](../../Chemlib/Foundations/UnitSystems.lean#L241) |
+| [`Chemlib.Foundations.UnitSystems.UnitScale`](../../Chemlib/Foundations/UnitSystems.lean#L51) | `scale`, `scale_pos` | — | 0 | [`unitScale_nonempty`](../../Chemlib/Foundations/UnitSystems.lean#L246) |
 
 ### `Kinetics`
 

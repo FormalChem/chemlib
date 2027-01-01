@@ -416,9 +416,21 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 
 `Quantity d` 把实数量值与量纲 `d : Dimension` 配对，其中 `Dimension := BaseDimension → ℚ`
 为七个 SI 基本量纲（`length`、`mass`、`time`、`current`、`temperature`、`amount`、
-`luminousIntensity`）各赋一个有理指数。乘法相加指数（`HMul` 得到 `Quantity (d + e)`），
-除法相减指数（`HDiv` 得到 `Quantity (d - e)`），加法要求量纲相同。每个固定量纲上，
-`Quantity d` 具备 `AddCommGroup`、`Module ℝ` 与 `LinearOrder` 实例。
+`luminousIntensity`）各赋一个有理指数。`BaseDimension` 具备 `DecidableEq` 与 `Fintype` 实例，
+并有 `card_baseDimension : Fintype.card BaseDimension = 7`。乘法相加指数（`HMul` 得到
+`Quantity (d + e)`），除法相减指数（`HDiv` 得到 `Quantity (d - e)`），加法要求量纲相同。
+每个固定量纲上，`Quantity d` 具备 `AddCommGroup`、`Module ℝ`、`LinearOrder`、
+`NormedAddCommGroup` 与 `NormedSpace ℝ` 实例（赋范实例经 `valueLinearEquiv` 诱导）。
+
+`Quantity.qpow (x : Quantity d) (q : ℚ) : Quantity (q • d)` 把带量纲的量提升到有理幂并按 `q`
+缩放其量纲，而 `Quantity.rpow (x : Quantity Dimensionless) (r : ℝ) : Quantity Dimensionless`
+把实幂限制在无量纲量上。两族运算均带数值引理（`qpow_value`、`rpow_value`）、单位律
+（`qpow_zero`、`qpow_one`、`rpow_zero`、`rpow_one`）、带守卫的代数律（`qpow_add`、
+`rpow_add`、`qpow_pos`、`rpow_pos` 要求 `0 < x.value`；`qpow_mul`、`qpow_neg`、`rpow_mul`
+要求 `0 ≤ x.value`）以及 `qpow_dimensionless_cast : q • Dimensionless = Dimensionless`。
+`Quantity.exp` 与 `Quantity.log` 作用于 `Quantity Dimensionless`，并带 `exp_*` 与 `log_*`
+定律（`exp_value`、`log_value`、`exp_pos`、`exp_add`、`log_mul`、`log_div`、`log_qpow`、
+`log_rpow`、`exp_log`、`log_exp`）。
 
 具名量纲缩写（均带 `@[chemlib_dim]` 标签）包括 `Volume`、`Dimensionless`、`Pressure`、
 `Frequency`、`InversePressure`、`AdsorptionRateConst`、`MolarVolume`、`Concentration`、
@@ -451,6 +463,43 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 `toUnits_pos`、`ofUnits_pos`）、无量纲比值的单位标度不变性，以及
 `thermochemScale_kilocaloriePerMole` 与 `thermal_ratio_298_15` 换算。
 
+`HasQuantityDerivAt {dx df : Dimension} (f : Quantity dx → Quantity df)
+(f' : Quantity (df - dx)) (x : Quantity dx)` 定义为
+`HasDerivAt (fun t : ℝ => (f ⟨t⟩).value) f'.value x.value`。该模块证明微积分规则
+`hasQuantityDerivAt_const`、`hasQuantityDerivAt_add`、`hasQuantityDerivAt_smul`、
+`hasQuantityDerivAt_mul`、`hasQuantityDerivAt_exp`、`hasQuantityDerivAt_log`、
+`hasQuantityDerivAt_comp` 以及单位标度协变定理 `hasQuantityDerivAt_scale_covariant`。该模块还
+定义 `reactionQuotient`，并给出 `reactionQuotient_value`、`reactionQuotient_pos`（要求活度为正）
+与 `reactionQuotient_unit_invariant`。
+
+### `Chemlib.Foundations.QuantityBridge`
+
+`Reading u d` 把单位制 `u` 下的原始数值与量纲 `d` 配对，并提供 `Reading.si`、
+`Reading.toUnits_si`、`Reading.si_value` 与 `Reading.si_pos_iff`。`sameDimRatio`、
+`sameDimRatio_ne_zero`、`posRatio`、`posRatio_value` 与 `posRatio_pos` 提供无量纲比值；
+`dimScale_exp`、`dimScale_log`、`dimScale_rpow`、`dimScale_sameDimRatio` 与
+`dimScale_reactionQuotient` 记录无量纲读数在单位标度下的不变性。
+
+该模块在 `Chemlib.Foundations.Premises.*` 命名空间下定义十个基本前提到量的投影，每个投影
+均配有一条正性定理：
+
+| 投影 | 类型 |
+| --- | --- |
+| `PositiveTemperature.toQuantity` | `Quantity (base .temperature)` |
+| `GasConstant.toQuantity` | `Quantity MolarEntropy` |
+| `BoltzmannConstant.toQuantity` | `Quantity Entropy` |
+| `FaradayConstant.toQuantity` | `Quantity MolarCharge` |
+| `PlanckConstant.toQuantity` | `Quantity Action` |
+| `PositiveVolume.toQuantity` | `Quantity Volume` |
+| `PositivePressure.toQuantity` | `Quantity Pressure` |
+| `PositiveAmount.toQuantity` | `Quantity (base .amount)` |
+| `PositiveConcentration.toQuantity` | `Quantity Concentration` |
+| `PositiveActivity.toQuantity` | `Quantity Dimensionless` |
+
+每个前提还带有对应的 `toQuantity_pos` 定理。`pressure_add_molarVolume`、
+`molarEnergy_sub_molarVolume` 与 `pressure_mul_molarVolume_eq_molarEnergy` 记录压力–摩尔体积–摩尔能量
+的量纲恒等式。
+
 ### `Chemlib.Bridges.DimensionalLaws`
 
 核心标量定律的量纲形式，每个都配有 `..._value` 引理把量值与其底层标量定律对应起来：
@@ -466,7 +515,11 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 Eyring 频率 `eyringGibbsRateQ`；以及 van 't Hoff 斜率 `vantHoffSlopeQ`。
 
 `Chemlib.Bridges.DimensionalLaws` 位于 `Bridges`（`v0.32.0` 中移出 `Foundations`）；
-请直接导入，或经由根模块 `Chemlib` 导入。
+请直接导入，或经由根模块 `Chemlib` 导入。`Chemlib.Bridges.DimensionalLawsV36` 命名空间新增
+类型化 `Quantity` 陈述与实导数定理，包括 `chemicalPotentialQ`、`equilibriumFreeEnergyQ`、
+`vantHoffSlopeQuantity`、`gibbsHelmholtz_quantity_derivative`、`meanField_quantity_closure` 与
+`sommerfeldGas_quantity_closure`；覆盖账目与精确 Lean FQN 见
+[`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md)。
 
 ### `Chemlib.Foundations.DimensionalChemistry`
 
@@ -476,7 +529,12 @@ de Broglie 波长 `deBroglieWavelength`、十进制吸光度 `beerLambert`、Mic
 扩散系数 `nernstEinstein` 与 Stokes–Einstein 扩散系数 `stokesEinstein`。每个定律均带 `_pos`、
 `_toUnits` 与 `_si` 引理，并包含 `michaelisMenten_lt_max`、`michaelisMenten_strictMono`、
 `michaelisMenten_half_max`、`faradayAmount_charge`，以及黏度与半径单调性定理
-`stokesEinstein_strictAnti_viscosity` 与 `stokesEinstein_strictAnti_radius`。
+`stokesEinstein_strictAnti_viscosity` 与 `stokesEinstein_strictAnti_radius`。类型化伴随定理
+`michaelisMentenQuantity`、`michaelisMenten_hasQuantityDerivAt` 与
+`michaelisMenten_initialRate_slope` 在 `Quantity` 值上陈述 Michaelis–Menten 定律。
+
+完整七维量纲代数、语义覆盖账目与 `chemlib-physlib-bridge` 互操作架构见
+[`DIMENSIONAL_COVERAGE.md`](DIMENSIONAL_COVERAGE.md)。
 
 ```lean
 import Chemlib.Foundations.Units
@@ -531,9 +589,15 @@ example : Pressure + Volume = Energy := by dim_eq
 - `chemlib_interval`（`Chemlib.Meta.UnitConvertTactics`）通过 `norm_num`、`chemlib_pos`、
   `linarith` 或 `nlinarith` 求解标定读数不等式，证明严格或弱界、合取以及开/闭化学区间。
   `chemlib_crn`、`chemlib_maxwell`、`chemlib_convert` 与 `chemlib_interval` 是
-  `elab`/`TacticM`/`MetaM` 判定过程；`chemlib_bound` 仍是 `macro_rules` 封装。
+  `elab`/`TacticM`/`MetaM` 判定过程；`chemlib_bound`、`dim_check` 与 `unit_convert` 仍是
+  `macro_rules` 封装。
 - `chemlib_bound`（`Chemlib.Meta.UnitConvertTactics`）用 `norm_num`、`chemlib_pos` 与 `nlinarith`
   关闭数值界，包括区间端点对与符号目标。
+- `dim_check`（`Chemlib.Meta.UnitConvertTactics`）是 `macro_rules` 封装，用
+  `solve | dim_eq | chemlib_units` 关闭量纲等式与齐次量类型约束。
+- `unit_convert`（`Chemlib.Meta.UnitConvertTactics`）是 `macro_rules` 封装，用
+  `solve | chemlib_convert | chemlib_units` 规范化相干单位换算（含具名化学标度）；其外层
+  `chemlib_units` 回退与 `chemlib_convert` 的内部回退重复。
 - `chemlib_maxwell`（`Chemlib.Meta.MaxwellTactics`）使用 `@[chemlib_maxwell_simp]`、混合偏导对称
   见证与 Jacobian 恒等式规范化 `G(T,p,n)`、`F(T,V,n)`、`H(S,p,n)` 与 `U(S,V,n)` 中的共轭符号。
 - `chemlib_crn`（`Chemlib.Meta.CRNTactics`）关闭有限反应网络证书：按秩或单射性判亏格、相反通道、
