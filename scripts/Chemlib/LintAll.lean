@@ -320,6 +320,7 @@ public import Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl
 public import Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
 public import Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
 public import Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum
+public import Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuumHelpers
 public import Chemlib.QuantumChemistry.Continuum.InfiniteMinMax
 public import Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric
