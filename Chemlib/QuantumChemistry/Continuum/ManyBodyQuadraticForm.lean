@@ -507,9 +507,9 @@ theorem repulsionForm_cauchy_schwarz (u z : H1As N q) :
   simpa only [B, repulsionForm_symm u z, norm_star, sq] using h
 theorem repulsionForm_norm_le (u z : H1As N q) :
     ‖repulsionForm N q u z‖ ≤ max (((N - 1 : ℕ) : ℝ) / 2) (Nat.choose N 2 : ℝ) * ‖u‖ * ‖z‖ := by
-  letI : SeminormedAddCommGroup (H1As N q) :=
+  let : SeminormedAddCommGroup (H1As N q) :=
     (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
-  letI : NormedSpace ℂ (H1As N q) := {
+  let : NormedSpace ℂ (H1As N q) := {
     norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
   }
   let K := max (((N - 1 : ℕ) : ℝ) / 2) (Nat.choose N 2 : ℝ)
