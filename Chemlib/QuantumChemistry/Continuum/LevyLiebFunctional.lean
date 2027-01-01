@@ -158,33 +158,43 @@ theorem bddBelow_intrinsicEnergy (n q : ℕ) (ρ : Pos3 →ₘ[volume] ℝ) :
 theorem bddBelow_totalEnergy (n q : ℕ) (v : PotentialSpaceV) :
     BddBelow ((fun ψ : H1As (n + 1) q => totalEnergy n q v ψ) ''
       {ψ | ‖H1As.toL2As ψ‖ = 1}) := by
+  let V := FormBoundedPotential.ofPotentialSpaceV n q v
   obtain ⟨C, -, hC⟩ := manyBodyForm_quarter_lower
-    (FormBoundedPotential.ofPotentialSpaceV n q v) (lam := 1) (by positivity)
+    V (lam := 1) (by positivity)
   refine ⟨-C, ?_⟩
   rintro _ ⟨ψ, hψ, rfl⟩
   change ‖H1As.toL2As ψ‖ = 1 at hψ
   have h := hC ψ
-  rw [manyBodyForm_diag_re, oneBodyPotential_pairing_eq_density_integral' ψ v] at h
+  rw [manyBodyForm_diag_re] at h
+  have hpair : (oneBodyForm V ψ ψ).re =
+      densityPotentialPairing (marginalDensity (H1As.toL2As ψ)) v := by
+    rw [oneBodyForm_density_pairing V]
+    apply integral_congr_ae
+    filter_upwards [marginalDensity_ae (H1As.toL2As ψ)] with x hx
+    dsimp [V]
+    rw [hx]
+    rw [FormBoundedPotential.ofPotentialSpaceV_pot]
   have hr : 0 ≤ (repulsionForm (n + 1) q ψ ψ).re := repulsionForm_diag_re_nonneg ψ
   have hg : 0 ≤ ψ.val.gradNormSq := quad_grad_nonneg ψ
   have hn : ‖H1As.toL2As ψ‖ ^ 2 = 1 := by rw [hψ]; norm_num
   have hbase : -C ≤ (1 / 4 : ℝ) * ψ.val.gradNormSq - C := by
-    nlinarith [hg]
+    linarith [mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 4) hg]
   have hform : (1 / 4 : ℝ) * ψ.val.gradNormSq - C ≤
-      (1 / 2 : ℝ) * ψ.val.gradNormSq + densityPotentialPairing
-        (marginalDensity (H1As.toL2As ψ)) v +
+      (1 / 2 : ℝ) * ψ.val.gradNormSq + (oneBodyForm V ψ ψ).re +
         (repulsionForm (n + 1) q ψ ψ).re := by
     rw [hn] at h
     linarith
   have henergy : -C ≤ totalEnergy n q v ψ := by
     calc
       -C ≤ (1 / 4 : ℝ) * ψ.val.gradNormSq - C := hbase
-      _ ≤ (1 / 2 : ℝ) * ψ.val.gradNormSq + densityPotentialPairing
-          (marginalDensity (H1As.toL2As ψ)) v +
+      _ ≤ (1 / 2 : ℝ) * ψ.val.gradNormSq + (oneBodyForm V ψ ψ).re +
           (repulsionForm (n + 1) q ψ ψ).re := hform
+      _ = (1 / 2 : ℝ) * ψ.val.gradNormSq + densityPotentialPairing
+          (marginalDensity (H1As.toL2As ψ)) v +
+          (repulsionForm (n + 1) q ψ ψ).re := by rw [hpair]
       _ = totalEnergy n q v ψ := by
-        simp [totalEnergy, intrinsicEnergy, kineticForm_diag_re]
-        ring
+        rw [totalEnergy, intrinsicEnergy, kineticForm_diag_re]
+        ac_rfl
   exact henergy
 
 theorem groundEnergy_le_levyLieb_add_pairing {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}

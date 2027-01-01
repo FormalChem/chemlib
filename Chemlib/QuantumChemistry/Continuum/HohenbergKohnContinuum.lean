@@ -234,18 +234,24 @@ include hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam hg₁ hg₂ in
   toTwoStatePairing := continuumTwoStatePairing Ψ₁ Ψ₂ hg₁.1 hg₂.1
   a₁ := continuumShiftedForm (.ofPotentialSpaceV n qSpin v₁) lam E₁
   a₂ := continuumShiftedForm (.ofPotentialSpaceV n qSpin v₂) lam E₂
-  herm₁ := by exact shifted_herm _ _ _
-  herm₂ := by exact shifted_herm _ _ _
-  pos₁ x := by rw [shifted_diag]; exact sub_nonneg.mpr (hg₁.2.1 x)
-  pos₂ x := by rw [shifted_diag]; exact sub_nonneg.mpr (hg₂.2.1 x)
+  herm₁ := by exact shifted_herm (.ofPotentialSpaceV n qSpin v₁) lam E₁
+  herm₂ := by exact shifted_herm (.ofPotentialSpaceV n qSpin v₂) lam E₂
+  pos₁ x := by
+    rw [shifted_diag (.ofPotentialSpaceV n qSpin v₁) lam E₁ x]
+    exact sub_nonneg.mpr (hg₁.2.1 x)
+  pos₂ x := by
+    rw [shifted_diag (.ofPotentialSpaceV n qSpin v₂) lam E₂ x]
+    exact sub_nonneg.mpr (hg₂.2.1 x)
   M₁ := decompositionBound n b₁ d₁ lam E₁
   M₂ := decompositionBound n b₂ d₂ lam E₂
   M₁_nonneg := by exact bound_nonneg _ _ hlam _
   M₂_nonneg := by exact bound_nonneg _ _ hlam _
-  upper₁ x := by exact (shifted_diag _ _ _ _).le.trans (manyBodyForm_shifted_le_Mk_4E1 v₁ hb₁ hd₁
-    hv₁ hlam E₁ x)
-  upper₂ x := by exact (shifted_diag _ _ _ _).le.trans (manyBodyForm_shifted_le_Mk_4E1 v₂ hb₂ hd₂
-    hv₂ hlam E₂ x)
+  upper₁ x := by
+    exact (shifted_diag (.ofPotentialSpaceV n qSpin v₁) lam E₁ x).le.trans
+      (manyBodyForm_shifted_le_Mk_4E1 v₁ hb₁ hd₁ hv₁ hlam E₁ x)
+  upper₂ x := by
+    exact (shifted_diag (.ofPotentialSpaceV n qSpin v₂) lam E₂ x).le.trans
+      (manyBodyForm_shifted_le_Mk_4E1 v₂ hb₂ hd₂ hv₂ hlam E₂ x)
   ground₁ := by change (continuumShiftedForm _ _ _ Ψ₁ Ψ₁).re = 0; simp [shifted_diag, hg₁.1,
     hg₁.2.2]
   ground₂ := by change (continuumShiftedForm _ _ _ Ψ₂ Ψ₂).re = 0; simp [shifted_diag, hg₂.1,
@@ -274,7 +280,11 @@ theorem continuum_bregman_identity :
       (continuumShiftedForm (.ofPotentialSpaceV n qSpin v₂) lam E₂ Ψ₁ Ψ₁).re ∧
     0 ≤ HKBregmanDivergence v₁ v₂ Ψ₁ Ψ₂ := by
   have he := HKBregmanDivergence_eq v₁ v₂ Ψ₁ Ψ₂
-  exact ⟨he.trans (bregman_identity S₁₂).symm, (bregman_nonneg S₁₂).trans_eq he.symm⟩
+  let S : TwoStateHKSystem (H1As (n+1) qSpin) (L2As (n+1) qSpin) PotentialSpaceV :=
+    continuumTwoStateHKSystem v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
+  have hid := bregman_identity S
+  have hnon := bregman_nonneg S
+  exact ⟨he.trans hid.symm, hnon.trans_eq he.symm⟩
 
 theorem continuum_polarization_identity (h : PotentialSpaceV) (c : ℝ) :
     (∫ x, h x * (marginalDensityFun (H1As.toL2As Ψ₁) x - marginalDensityFun (H1As.toL2As Ψ₂) x)) =
@@ -282,7 +292,9 @@ theorem continuum_polarization_identity (h : PotentialSpaceV) (c : ℝ) :
       (n+1) qSpin) H1As.toL2As Ψ₁ +
       (potentialDualPairing n qSpin Ψ₂ h - (c : ℂ) • dualOfState (V := H1As (n+1) qSpin) (H :=
         L2As (n+1) qSpin) H1As.toL2As Ψ₂)) (Ψ₁ - Ψ₂)).re := by
-  exact (densityDiffFunctional_integral Ψ₁ Ψ₂ h).symm.trans (polarization_identity S₁₂ h c)
+  let S : TwoStateHKSystem (H1As (n+1) qSpin) (L2As (n+1) qSpin) PotentialSpaceV :=
+    continuumTwoStateHKSystem v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
+  exact (densityDiffFunctional_integral Ψ₁ Ψ₂ h).symm.trans (polarization_identity S h c)
 
 theorem theorem_4E1_stability :
     let p := X12SeminormContinuum Ψ₁ Ψ₂ hg₁.1 hg₂.1

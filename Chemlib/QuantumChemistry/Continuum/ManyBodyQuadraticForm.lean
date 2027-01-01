@@ -48,16 +48,10 @@ theorem kineticForm_apply (u v : H1As N q) :
         (E' := L2ManyBody N q)) D
     S.comp D
   change (1 / 2 : ℂ) * ((∑ k, term k) u v) = _
+  rw [_root_.sum_apply]
   change (1 / 2 : ℂ) *
-      ((ContinuousLinearMap.apply' (H1As N q →L[ℂ] ℂ) (starRingEnd ℂ) u)
-        (∑ k, term k)) v = _
-  rw [map_sum (s := Finset.univ)
-    (ContinuousLinearMap.apply' (H1As N q →L[ℂ] ℂ) (starRingEnd ℂ) u)]
-  change (1 / 2 : ℂ) *
-      (ContinuousLinearMap.apply ℂ ℂ v)
-        (∑ k, ((ContinuousLinearMap.apply' (H1As N q →L[ℂ] ℂ) (starRingEnd ℂ) u)
-          (term k))) = _
-  rw [map_sum (s := Finset.univ) (ContinuousLinearMap.apply ℂ ℂ v)]
+      ((∑ k, term k u) v) = _
+  rw [_root_.sum_apply]
   congr 1
 theorem kineticForm_symm (u v : H1As N q) :
     kineticForm N q v u = star (kineticForm N q u v) := by
