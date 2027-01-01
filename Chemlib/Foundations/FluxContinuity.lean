@@ -179,8 +179,7 @@ theorem isomerization_left_nullspace :
     IsLeftNullspace isomerizationN isomerizationWeight := by
   intro r
   fin_cases r
-  simp [IsLeftNullspace, isomerizationN, isomerizationWeight, Matrix.mulVec,
-    Fin.sum_univ_two]
+  simp [isomerizationN, isomerizationWeight, Fin.sum_univ_two]
 
 theorem isomerization_ode :
     ∀ t s, HasDerivAt (fun τ => isomerizationTrajectory τ s)
@@ -195,8 +194,7 @@ theorem isomerization_ode :
     convert h using 1
     · funext x
       rfl
-    · simp [isomerizationTrajectory, isomerizationN, isomerizationRate,
-        Matrix.mulVec, dotProduct, Function.comp_def]
+    · simp [isomerizationN, isomerizationRate, Matrix.mulVec, dotProduct]
 
 theorem isomerization_total_conserved (t : ℝ) :
     isomerizationTrajectory t 0 + isomerizationTrajectory t 1 = 1 := by

@@ -57,7 +57,7 @@ theorem flux_pos_iff (C : MonotoneChannel) (X : ℝ) :
     have hne : X ≠ 0 := by
       intro hzero
       subst X
-      simpa [C.flux_zero] using h
+      simp [C.flux_zero] at h
     have hX : X < 0 := lt_of_le_of_ne (le_of_not_gt hn) hne
     have hf : C.flux X < 0 := by
       simpa [C.flux_zero] using C.strictMono hX
@@ -74,7 +74,7 @@ theorem flux_neg_iff (C : MonotoneChannel) (X : ℝ) :
     have hne : X ≠ 0 := by
       intro hzero
       subst X
-      simpa [C.flux_zero] using h
+      simp [C.flux_zero] at h
     have hX : 0 < X := lt_of_le_of_ne (le_of_not_gt hn) (Ne.symm hne)
     have hf : 0 < C.flux X := (C.flux_pos_iff X).2 hX
     linarith
@@ -135,7 +135,7 @@ def LinearChannel (L : ℝ) (hL : 0 < L) : MonotoneChannel :=
 
 theorem linearChannel_dissipation (L : ℝ) (hL : 0 < L) (X : ℝ) :
     (LinearChannel L hL).dissipation X = L * X ^ 2 := by
-  simp [MonotoneChannel.dissipation, LinearChannel, pow_two, mul_assoc, mul_left_comm]
+  simp [MonotoneChannel.dissipation, LinearChannel, pow_two, mul_assoc]
 
 /-- A concrete channel with conductance two. -/
 def twoConductanceChannel : MonotoneChannel := LinearChannel 2 (by norm_num)
