@@ -13228,6 +13228,45 @@ entries:
     - Chemlib.Dynamics.PositiveInvariance.integral_and_tangent
     - Chemlib.Dynamics.PositiveInvariance.lossExponent_value
     - Chemlib.Dynamics.PositiveInvariance.toUnits_lossExponent
+- id: CORE-DYN-10
+  title: C0 contraction semigroups and generator estimates
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/C0Semigroup.lean
+  canonical_id: Dynamics.Continuum.C0Semigroup
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.C0Semigroup
+    declarations:
+    - Chemlib.Dynamics.Continuum.hasGeneratorAt_unique
+    - Chemlib.Dynamics.Continuum.semigroup_norm_le
+    - Chemlib.Dynamics.Continuum.hasGeneratorAt_semigroup
+    - Chemlib.Dynamics.Continuum.orbit_hasDerivWithinAt
+    - Chemlib.Dynamics.Continuum.dissipative_of_contraction
+    - Chemlib.Dynamics.Continuum.lumerPhillips_resolvent_bound
+    - Chemlib.Dynamics.Continuum.resolvent_identity
+    - Chemlib.Dynamics.Continuum.trotter_power_error_bound
+    - Chemlib.Dynamics.Continuum.expDecaySemigroup_hasGenerator
+- id: CORE-DYN-11
+  title: One-dimensional heat-kernel semigroup estimates
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/HeatKernelSemigroup.lean
+  canonical_id: Dynamics.Continuum.HeatKernelSemigroup
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.HeatKernelSemigroup
+    declarations:
+    - Chemlib.Dynamics.Continuum.heatKernel1D_pos
+    - Chemlib.Dynamics.Continuum.heatKernel1D_symm
+    - Chemlib.Dynamics.Continuum.heatKernel1D_sup_bound
+    - Chemlib.Dynamics.Continuum.heatKernel1D_integrable
+    - Chemlib.Dynamics.Continuum.heatKernel1D_integral_one
+    - Chemlib.Dynamics.Continuum.heatKernel1D_semigroup_convolution
+    - Chemlib.Dynamics.Continuum.heatOp1D_pointwise_sq_le
+    - Chemlib.Dynamics.Continuum.heatOp1D_L2_contraction
 - id: CORE-ECHEM-04
   title: Local kinetic responses with unrestricted transfer coefficients
   domain: Electrochemistry

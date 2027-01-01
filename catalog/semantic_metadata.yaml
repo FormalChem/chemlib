@@ -4354,3 +4354,18 @@ entries:
     reference: Lean 4 Reference Manual; Mathlib documentation.
     rationale: Primitive symmetric-operator differentiation and dilation scaling identities are machine checked.
     caveats_en: []
+
+  CORE-DYN-10:
+    record_id: SA-CORE-DYN-10-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Dynamics.Continuum.hasGeneratorAt_unique
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for contraction semigroups and generator estimates.
+    caveats_en: []
+  CORE-DYN-11:
+    record_id: SA-CORE-DYN-11-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Dynamics.Continuum.heatKernel1D_semigroup_convolution
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for normalized heat-kernel convolution and L2 contraction.
+    caveats_en: []

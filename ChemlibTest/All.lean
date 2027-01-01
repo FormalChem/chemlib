@@ -15,6 +15,7 @@ public import ChemlibTest.ChemTactics
 public import ChemlibTest.ContinuumDFT
 public import ChemlibTest.ContinuumManyBody
 public import ChemlibTest.ContinuumSpectrum
+public import ChemlibTest.ContinuumSemigroups
 public import ChemlibTest.CoreAPIRegression
 public import ChemlibTest.ElectroSurfaceAPIs
 public import ChemlibTest.FoundationsBridgesAPIs
