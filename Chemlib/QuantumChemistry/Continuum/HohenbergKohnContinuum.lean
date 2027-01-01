@@ -32,6 +32,22 @@ open scoped ContDiff InnerProductSpace ComplexConjugate
 attribute [-instance] Submodule.innerProductSpace
 attribute [-instance] Submodule.seminormedAddCommGroup
 
+private local instance (priority := 2000) {N q : ℕ} :
+    CoeFun (H1As N q →L[ℂ] L2As N q) (fun _ => H1As N q → L2As N q) :=
+  inferInstance
+private local instance (priority := 2000) {N q : ℕ} :
+    CoeFun (H1As N q →L[ℂ] L2ManyBody N q) (fun _ => H1As N q → L2ManyBody N q) :=
+  inferInstance
+private local instance (priority := 2000) {N q : ℕ} :
+    CoeFun (StrongDual ℂ (H1As N q)) (fun _ => H1As N q → ℂ) :=
+  inferInstance
+private local instance (priority := 2000) {N q : ℕ} :
+    CoeFun (H1As N q →L⋆[ℂ] StrongDual ℂ (H1As N q))
+      (fun _ => H1As N q → StrongDual ℂ (H1As N q)) :=
+  inferInstance
+private local instance (priority := 2000) {N q : ℕ} : Norm (L2As N q) := inferInstance
+private local instance (priority := 2000) {N q : ℕ} : Norm (H1As N q) := inferInstance
+
 variable {N n qSpin : ℕ}
 
 /-- A normalized minimizer of the Rayleigh quotient on the form domain. -/
