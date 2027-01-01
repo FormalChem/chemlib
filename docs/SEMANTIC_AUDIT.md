@@ -120247,6 +120247,145 @@ watched_files:
 - lean-toolchain
 ```
 
+
+
+## Re-anchors
+
+### `SA-CORE-QUANT-27-v2` (Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean)
+
+```yaml
+record_id: SA-CORE-QUANT-27-v2
+entry_id: CORE-QUANT-27
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+audited_commit: 1b7b1531ef37b3b3df08c0bc15fc55356c38d072
+scope: v0.38.0 proof-only heartbeat optimization re-anchor at 1b7b1531
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-27-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- 'The `public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm` at Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean:11 is statically unreferenced: none of the 88 declaration or structure-field names of the imported module occurs in the file body, and the imported module declares no instances or notations. This is a static check only and was not confirmed by elaboration.'
+- The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 624-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 1b7b1531ef37b3b3df08c0bc15fc55356c38d072
+audited_declarations_count: 9
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_apply
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_diag_re
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_lower
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_symm
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_upper
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_abs_diag_re_le
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_diag_re
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_symm
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-33-v2` (Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean)
+
+```yaml
+record_id: SA-CORE-QUANT-33-v2
+entry_id: CORE-QUANT-33
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+audited_commit: 1b7b1531ef37b3b3df08c0bc15fc55356c38d072
+scope: v0.38.0 proof-only heartbeat optimization re-anchor at 1b7b1531
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-33-v1
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Uniqueness of densities up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.
+- The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:137; the two-state stability bundle is not applied as a positive example.
+- The definiteness of the quotient seminorm and the `AddGroupNorm` construction, namely `X12QuotientNorm_eq_zero_iff` and `X12QuotientAddGroupNorm`, have no reference in any of the four new test files.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 1b7b1531ef37b3b3df08c0bc15fc55356c38d072
+audited_declarations_count: 4
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.X12_seminorm_eq_zero_iff_ae_const
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_quotient_stability
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_N
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-35-v2` (Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean)
+
+```yaml
+record_id: SA-CORE-QUANT-35-v2
+entry_id: CORE-QUANT-35
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean
+audited_commit: 1b7b1531ef37b3b3df08c0bc15fc55356c38d072
+scope: v0.38.0 proof-only heartbeat optimization re-anchor at 1b7b1531
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-35-v1
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`groundEnergy_eq_inf_levyLieb` requires existence of a normalized antisymmetric form-domain state (`hunit`); the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.'
+- Convexity and lower semicontinuity of the Lieb functional, in `liebFunctional_convex` and `liebFunctional_weak_lsc`, are stated only under an unverified boundedness hypothesis on the Fenchel value sets; the module does not prove that the ground-energy map has a finite conjugate.
+- '`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:312 suppresses a linter for `liebFunctional_weak_lsc`.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 1b7b1531ef37b3b3df08c0bc15fc55356c38d072
+audited_declarations_count: 2
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
+- Chemlib.QuantumChemistry.Continuum.lieb_le_levyLieb
+watched_files:
+- Chemlib/Foundations/LegendreDuality.lean
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/DualPairingFenchel.lean
+- Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
 <!-- generated:archive:begin -->
 | Shard | Records | SHA-256 |
 |---|---|---|
