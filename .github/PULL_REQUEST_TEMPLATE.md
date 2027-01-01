@@ -38,7 +38,7 @@ Aligned with [`GOVERNANCE.md`](https://github.com/FormalChem/chemlib/blob/main/G
   - `lake test` and `bash scripts/check_tests.sh`
   - `python3 -B scripts/check_repo.py` (with kernel axiom verification enabled; do not rely on `--skip-axioms`)
   - `python3 -B scripts/architecture_metrics.py --check`
-  - `python3 -B scripts/api_compat.py --mode report`
+  - `python3 -B scripts/api_compat.py --mode semver-minor`
   - `python3 -B scripts/docs_build.py --check`
   - `python3 -B scripts/self_test_ci.py`
 - [ ] **Public hygiene & attribution:** Bilingual `docs/zh-CN/` mirrors updated where applicable; no external Lean library introduced without completing the upstream evaluation and independent reproduction policy; no private paths, credentials, internal references, or personal data anywhere in the tree.
