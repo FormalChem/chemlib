@@ -73,6 +73,36 @@
 \proves{Chemlib.Dynamics.PositiveInvariance.exists_exponential_lower_bound}
 \noindent\textit{Primary literature:} Feinberg, Foundations of Chemical Reaction Network Theory (2019), Ch. 6; Hirsch and Smith, Monotone Dynamical Systems (2006).\par
 
+\section{C0 contraction semigroups and generator estimates}
+\label{Chemlib.Dynamics.Continuum.C0Semigroup}
+\lean{Chemlib.Dynamics.Continuum.C0Semigroup}
+\leanok
+\proves{Chemlib.Dynamics.Continuum.hasGeneratorAt_unique}
+\noindent\textit{Primary literature:} Hille and Phillips, Functional Analysis and Semi-Groups (1957); Pazy, Semigroups of Linear Operators and Applications to PDE (1983), Ch. 1.\par
+
+\section{One-dimensional heat-kernel semigroup estimates}
+\label{Chemlib.Dynamics.Continuum.HeatKernelSemigroup}
+\lean{Chemlib.Dynamics.Continuum.HeatKernelSemigroup}
+\leanok
+\proves{Chemlib.Dynamics.Continuum.heatKernel1D_semigroup_convolution}
+\noindent\textit{Primary literature:} Widder, The Heat Equation (1975), Ch. 1; Evans, Partial Differential Equations, 2nd ed. (2010), §2.3.\par
+
+\section{Spectral-gap convergence for continuum and reversible dynamics}
+\label{Chemlib.Dynamics.Continuum.SpectralGapConvergence}
+\lean{Chemlib.Dynamics.Continuum.SpectralGapConvergence}
+\leanok
+\uses{Chemlib.Dynamics.Continuum.C0Semigroup,Chemlib.Foundations.ReversibleGenerator}
+\proves{Chemlib.Dynamics.Continuum.exponential_norm_decay}
+\noindent\textit{Primary literature:} Bakry, Gentil and Ledoux, Analysis and Geometry of Markov Diffusion Operators (2014), Ch. 4; Levin, Peres and Wilmer, Markov Chains and Mixing Times (2009), Ch. 12.\par
+
+\section{Smoluchowski entropy and dissipation estimates}
+\label{Chemlib.Dynamics.Continuum.SmoluchowskiEntropy}
+\lean{Chemlib.Dynamics.Continuum.SmoluchowskiEntropy}
+\leanok
+\uses{Chemlib.Foundations.DissipativeChannel}
+\proves{Chemlib.Dynamics.Continuum.relEntropy_nonneg}
+\noindent\textit{Primary literature:} Arnold, Markowich, Toscani and Unterreiter, Comm. Partial Differential Equations 26 (2001), 43; Jüngel, Entropy Methods for Diffusive PDEs (2016), Ch. 3.\par
+
 \section{Forward flows with a nonincreasing energy}
 \label{Chemlib.Dynamics.FlowClass}
 \lean{Chemlib.Dynamics.FlowClass}

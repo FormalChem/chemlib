@@ -476,6 +476,41 @@ Regression suites: `ChemlibTest/AbstractionsPotential.lean`,
 `ChemlibTest/AbstractionsResponse.lean`, `ChemlibTest/AbstractionsVariational.lean`,
 `ChemlibTest/AbstractionsBalance.lean`, and `ChemlibTest/AutomationDensity.lean`.
 
+### Continuum quantum chemistry and dynamics modules (`v0.38.0`)
+
+Seventeen pure-Mathlib `v4.37.1` `Chemlib.QuantumChemistry.Continuum` modules:
+
+| Module | Scope |
+| --- | --- |
+| `Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm` | closed semibounded Hermitian forms, the Friedrichs associated self-adjoint operator, domain characterization, shift independence, and variational minimizers |
+| `Chemlib.QuantumChemistry.Continuum.ManyBodyConfig` | measure-preserving particle splitting of the many-body configuration space and coordinate marginalization |
+| `Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1` | weak coordinate partial derivatives against smooth compactly supported test functions, uniqueness, and the closed-graph first-order Sobolev space with smooth density |
+| `Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric` | norm-one sign-weighted permutation averages, density of the antisymmetric Sobolev subspace in the antisymmetric L² subspace, and one-body marginal density identities |
+| `Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6` | coordinate-wise L⁶ embedding for the one-body marginal amplitude, L³ bounds for its square, and potential-form estimates |
+| `Chemlib.QuantumChemistry.Continuum.CoulombHardy3D` | three-dimensional Coulomb Hardy inequalities with the sharp constant four for one-particle and two-particle terms |
+| `Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm` | one-body, pair, kinetic, repulsion, and total many-body forms, Hermitian symmetry, relative bounds, and the sharp quarter-bound Coulomb potential |
+| `Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian` | self-adjoint, closed, densely defined, semibounded many-body Coulomb Hamiltonian from the closed-semibounded-form interface |
+| `Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl` | operator spectrum by resolvent equations, essential spectrum by singular Weyl sequences, weak-compact perturbation invariance, and a diagonal ℓ²(ℕ) witness |
+| `Chemlib.QuantumChemistry.Continuum.InfiniteMinMax` | form Rayleigh quotient, ground energy, and Courant–Fischer trial-space min-max levels with the level-zero identity |
+| `Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge` | form-to-operator spectral bridges for the Friedrichs operator and the many-body Coulomb Hamiltonian |
+| `Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK` | abstract two-state potential seminorm, parallelogram and Cauchy–Schwarz laws, and quantitative stability estimates |
+| `Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum` | continuum two-state Hohenberg–Kohn stability on the full one-body potential space, quotient descent, and UCP-conditional definiteness |
+| `Chemlib.QuantumChemistry.Continuum.DualPairingFenchel` | dual-pairing Fenchel conjugation, biconjugation, Fenchel–Young, lower semicontinuity, and a scalar Legendre witness |
+| `Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional` | constrained-search Levy–Lieb functional, ground-energy infimum identity, and Lieb-functional domination and conjugate characterizations |
+| `Chemlib.QuantumChemistry.Continuum.FermionicRepresentability` | Coleman ensemble representability on finite orbital pools and explicit Harriman orbital families on an interval |
+| `Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial` | Hellmann–Feynman identities on affine Hermitian families, dilation scaling laws, virial relations, and two-state and hydrogenic witnesses |
+
+Four pure-Mathlib `v4.37.1` `Chemlib.Dynamics.Continuum` modules:
+
+| Module | Scope |
+| --- | --- |
+| `Chemlib.Dynamics.Continuum.C0Semigroup` | strongly continuous contraction semigroups, unique generator values, dissipativity, the Lumer–Phillips resolvent bound, the resolvent identity, and a Trotter power error estimate |
+| `Chemlib.Dynamics.Continuum.HeatKernelSemigroup` | normalized one-dimensional Gaussian heat kernel, positivity, symmetry, unit mass, convolution composition, and L² contraction |
+| `Chemlib.Dynamics.Continuum.SpectralGapConvergence` | exponential norm and squared-norm decay from dissipation inequalities, with semigroup, reversible-generator, and two-state specializations |
+| `Chemlib.Dynamics.Continuum.SmoluchowskiEntropy` | interval relative entropy and Fisher information, the pointwise Gibbs bound, integration-by-parts dissipation, and conditional logarithmic Sobolev decay |
+
+Regression suites: `ChemlibTest/ContinuumManyBody.lean`, `ChemlibTest/ContinuumSpectrum.lean`, `ChemlibTest/ContinuumDFT.lean`, and `ChemlibTest/ContinuumSemigroups.lean`.
+
 ## 3. SI units and dimensional laws
 
 ### `Chemlib.Foundations.Units`
@@ -790,7 +825,7 @@ Twenty-one domain directories (twenty chemistry domains plus `Bridges`) and the
 | Chemical engineering | `Chemlib.ChemicalEngineering.All` | 13 | Fick diffusion, Henry's law, reactor balances, Hagen–Poiseuille flow, LMTD heat exchange, flash and bubble/dew points, dimensional transport laws |
 | Composition | `Chemlib.Composition.All` | 10 | Petri nets, place and T-invariants, open networks, symmetric monoidal networks, wiring diagrams, signal-flow graph and symmetric-monoidal network cores |
 | Computational chemistry | `Chemlib.ComputationalChemistry.All` | 14 | nudged elastic band, QM/MM energy partitioning, implicit solvation continuum, equivariance, coupled-cluster field BCH, arbitrary-dimension equivariance |
-| Dynamics | `Chemlib.Dynamics.All` | 21 | LaSalle invariance, Bendixson–Dulac, detailed balance, logistic growth, Nagumo tangency, Brusselator, Lotka–Volterra, reaction–diffusion PDE, Turing instability, sharp Neumann Poincaré inequality, forward-time Neumann reaction–diffusion, box Neumann gap, Carathéodory integral trajectories, positive invariance, forward flows, positive Picard trajectories, whole-space weak reaction–diffusion |
+| Dynamics | `Chemlib.Dynamics.All` | 25 | LaSalle invariance, Bendixson–Dulac, detailed balance, logistic growth, Nagumo tangency, Brusselator, Lotka–Volterra, reaction–diffusion PDE, Turing instability, sharp Neumann Poincaré inequality, forward-time Neumann reaction–diffusion, box Neumann gap, Carathéodory integral trajectories, positive invariance, forward flows, positive Picard trajectories, whole-space weak reaction–diffusion, strongly continuous contraction semigroups, one-dimensional heat-kernel estimates, spectral-gap decay, and Smoluchowski entropy dissipation |
 | Electrochemistry | `Chemlib.Electrochemistry.All` | 26 | Butler–Volmer, Nernst equation, Marcus theory, Gouy–Chapman, Debye–Hückel, Nernst–Planck, battery thermodynamics, Tafel identifiability package, unconstrained Tafel observer, dimensional electrochemistry laws |
 | Environmental and geochemistry | `Chemlib.EnvironmentalAndGeochemistry.All` | 11 | contaminant transport, Darcy flow, phase-boundary Clapeyron, radiative forcing, dimensional environmental laws |
 | Foundations | `Chemlib.Foundations.All` | 27 | Perron–Frobenius, Farkas, Motzkin transposition, Courant–Fischer, Jensen convexity, matrix-tree, directed Kirchhoff tree weights, stoichiometry, reaction balancing, SI units and unit systems, dimensional chemistry laws, chemical mixture class, Legendre duality and Fenchel bounds, conjugate potentials, extensive homogeneity and Euler identities, Onsager response operators, reversible generators, Rayleigh–Ritz and entropy variational principles, monotone dissipative channels, and flux continuity |
@@ -799,7 +834,7 @@ Twenty-one domain directories (twenty chemistry domains plus `Bridges`) and the
 | Nuclear and radiochemistry | `Chemlib.NuclearAndRadiochemistry.All` | 8 | decay chains, radiocarbon dating, radiation attenuation, isotope stability, dimensional nuclear laws |
 | Organic and inorganic | `Chemlib.OrganicAndInorganic.All` | 11 | Hammett equation, kinetic isotope effect, carbocation hyperconjugation stability |
 | Polymer and soft matter | `Chemlib.PolymerAndSoftMatter.All` | 13 | Flory–Huggins, freely jointed chain, Gaussian-chain spring, Rouse dynamics, Stokes–Einstein, osmotic virial, wetting capillarity, dimensional polymer laws |
-| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 37 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals, Löwdin orthogonalization, unbounded symmetric operators, spectral bridge, Kato–Rellich perturbation, self-adjointness and form bounds, Laguerre polynomials, hydrogen spectrum, Hamiltonian class and models, Hartree–Fock existence, molecular symmetry action, Coulomb Hardy bounds, discrete spectra and orbital matrices, free Laplacian, 3D Coulomb self-adjointness, molecular point-group L² symmetry, symmetric observable core |
+| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 54 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals, Löwdin orthogonalization, unbounded symmetric operators, spectral bridge, Kato–Rellich perturbation, self-adjointness and form bounds, Laguerre polynomials, hydrogen spectrum, Hamiltonian class and models, Hartree–Fock existence, molecular symmetry action, Coulomb Hardy bounds, discrete spectra and orbital matrices, free Laplacian, 3D Coulomb self-adjointness, molecular point-group L² symmetry, symmetric observable core, closed semibounded forms and Friedrichs operators, many-body Sobolev embeddings, Coulomb Hardy bounds, essential spectra by singular Weyl sequences, min-max levels, continuum Hohenberg–Kohn stability, Levy–Lieb density functionals, Coleman/Harriman representability, and Hellmann–Feynman/virial identities |
 | Spectroscopy and photochemistry | `Chemlib.SpectroscopyAndPhotochemistry.All` | 16 | Einstein coefficients, dipole selection rules, rotational spectrum, term symbols, Stark effect, Koopmans ionization, SALC molecular-orbital selection, dimensional spectroscopy laws |
 | Statistical mechanics | `Chemlib.StatisticalMechanics.All` | 36 | Boltzmann–Gibbs, canonical/grand-canonical/microcanonical ensembles, Ising chain, mean-field magnetization, equipartition, Brownian–Langevin, canonical interface, thermodynamic limit, lattice thermodynamic limit, Ising phase transition, 2D Peierls grid and contours, centered square Ising, square-lattice DLR coexistence, cubical-tiling limit |
 | Molecular structure | `Chemlib.Structure.All` | 20 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Cayley–Prüfer, Wiener index, matching polynomial, Sachs theorem and Sachs theorem core, adjacency spectrum, point-group operations, configuration manifold, tetrahedral chirality, molecular structure class |
@@ -813,9 +848,9 @@ modules, plus `UnconstrainedObserver`, imported through `Chemlib.Electrochemistr
 `DimensionalLaws` now lives in `Bridges` (`Chemlib.Bridges.DimensionalLaws`) and
 `DimensionalChemistry` remains in `Foundations`, imported by the `Foundations.All`
 barrel. Domain counts include the pure `*Interface` and `*Class` modules, split `*Core`
-modules, and domain `Units`/dimensional modules; the library has **480** Lean 4 files
-under `Chemlib/` (**458** non-barrel modules and **22** domain `All.lean` barrels) plus
-`Chemlib.lean`, giving **481** compiled modules, with no file over 800 lines.
+modules, and domain `Units`/dimensional modules; the library has **501** Lean 4 files
+under `Chemlib/` (**479** non-barrel modules and **22** domain `All.lean` barrels) plus
+`Chemlib.lean`, giving **502** compiled modules, with no file over 800 lines.
 
 ## 6. Compiled tutorials
 
@@ -843,7 +878,7 @@ the library and demonstrates a usage pattern end to end.
 ## 7. Theorem search CLI
 
 `scripts/search_theorems.py` searches the indexed catalog (`catalog/ai_index.json`)
-and the pure-AST declaration type index (`catalog/type_index.json.gz`, **23,519** public
+and the pure-AST declaration type index (`catalog/type_index.json.gz`, **24,419** public
 declarations) without building Lean. It matches theorem names, signatures, entry
 titles, and entry IDs, and can filter by domain, typeclass binder, premise structure,
 or a Loogle-style `--type` pattern (constants anywhere, or `hypotheses |- conclusion

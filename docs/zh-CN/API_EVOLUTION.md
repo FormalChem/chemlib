@@ -29,7 +29,7 @@
 属于实现细节。
 
 **全局 `@[simp]` 政策。** 全局 `@[simp]` 声明属于公共化简面（`v0.34.0` 基线共有 **143** 处
-全局 `@[simp]` 属性位置，`v0.37.0` 树中共有 **147** 处；`scripts/api_compat.py` 报告该计数，
+全局 `@[simp]` 属性位置，`v0.38.0` 树中共有 **147** 处；`scripts/api_compat.py` 报告该计数，
 并在基线记录的全局 `@[simp]` 位置被删除时于 `--mode semver-minor` 下失效关闭）。
 新增、删除或修改全局
 `@[simp]` 声明的陈述属于公共 API 变更，须按同一语义化版本规则审查；`local`/`scoped` simp
@@ -86,14 +86,14 @@
 - **内核驱动的架构指标。** `scripts/architecture_metrics.py --check` 依据 Lean 内核
   `Expr.getUsedConstants` 构建依赖图，并强制全部常设闸门：**11** 个内核准入核心类型类，每个类
   至少有三个不同的非平凡数据载体与至少两个不同的外部证明项消费模块；空字段载体为 0；转发桩
-  为 0；`Foundations -> 领域` 反向导入为 0；`Foundations` 核心（**19/19**）、`Composition`
+  为 0；`Foundations -> 领域` 反向导入为 0；`Foundations` 核心（**28/28**）、`Composition`
   （**11/11**）与 `Structure` 核心（**19/19**，显式例外为 `Chemlib.Structure.CoulsonFormula`
   与 `Chemlib.Structure.All` 的 barrel/积分模块）对 `Mathlib.MeasureTheory` /
   `Mathlib.Analysis.Fourier` 的传递导入为 0；新增 `*Core` / `*Quantity` / `*Dimensional*`
   叠加层为 0（G10）；内核类型索引与源码/目录中零 `ModelAssumptions` 记号（G1、G2）；零
   `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；同文件
   命名空间重开为零（G8）；以及每个非聚合模块恰有一个 `## Physical Scope` 标题（G11，
-  **432 / 432**）。独立的 `*_nonempty` 见证单独报告，不计入头条定理数；同时报告中位证明长度
+  **479 / 479**）。独立的 `*_nonempty` 见证单独报告，不计入头条定理数；同时报告中位证明长度
   与 `<= 2` 行证明占比。该检查接入 `.github/workflows/ci.yml`。
 
   **G9 退役说明。** 一次性的 `v0.32 -> v0.33` 只缩不增棘轮 G9（相对 `b692c1ae` 的固定文件与
@@ -109,19 +109,19 @@
 - **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、更新
   `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或导入路径在
   `v1.0.0` 之前属于 MINOR 级变更。
-- **`v0.37.0` 实测状态。** `Chemlib/` 下 **480** 个 Lean 文件（**458** 个非聚合模块加 **22** 个
-  领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **481** 个已编译模块）；**441** 条
-  proved 目录条目（**441 / 441** 均携带唯一增量 `canonical_id` 并保留既有不可变 `id`）与
-  **9,264** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审共享声明；**121** 个
-  前提结构体；**458 / 458** 个非聚合模块恰有一个 `## Physical Scope` 标题；`v0.37.0` 树共
-  **17,316** 条公共 API 声明与 **147** 处全局 `@[simp]` 位置，对照 `catalog/api_baseline.json.gz`
+- **`v0.38.0` 实测状态。** `Chemlib/` 下 **501** 个 Lean 文件（**479** 个非聚合模块加 **22** 个
+  领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **502** 个已编译模块）；**462** 条
+  proved 目录条目（**462 / 462** 均携带唯一增量 `canonical_id` 并保留既有不可变 `id`）与
+  **9,376** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审共享声明；**121** 个
+  前提结构体；**479 / 479** 个非聚合模块恰有一个 `## Physical Scope` 标题；`v0.38.0` 树共
+  **18,100** 条公共 API 声明与 **147** 处全局 `@[simp]` 位置，对照 `catalog/api_baseline.json.gz`
   中的 `v0.34.0` 基线 **16,838** 条声明与 **143** 处全局 `@[simp]` 位置（`removed=0, changed=0,
-  added=478`）；**11,316** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，
-  `<= 2` 行占比 **28.84%**）；**11** 个内核准入核心类型类；**58/58** 个 `Foundations` /
+  added=1,262`）；**11,851** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，
+  `<= 2` 行占比 **29.13%**）；**11** 个内核准入核心类型类；**58/58** 个 `Foundations` /
   `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且 `Analysis.Fourier` = 0；
   `formalization.yaml` 中 **4** 条 `retired_entries`，审计台账保留 **13** 条历史退役记录；
-  **269** 条 `verified_faithful` / **172** 条 `verified_with_caveats` / **0** 条 `stale`
-  目录记录，且 **0 / 441** 条有效条目依赖结转基线记录，被取代的记录保存在 `docs/audit_archive/`
+  **272** 条 `verified_faithful` / **190** 条 `verified_with_caveats` / **0** 条 `stale`
+  目录记录，且 **0 / 462** 条有效条目依赖结转基线记录，被取代的记录保存在 `docs/audit_archive/`
   下 **8** 个按时间顺序排列的归档分片中（每个小于 2 MB）；`scripts/get_cache.py` 的 `.olean`
   缓存上限为总计 **1024 MiB**、单成员 **128 MiB**。这是 pre-`v1.0.0` 候选基础层；`v1.0.0`
   冻结前仍需领域化学家的人工审查，尚未宣称全面对标 Mathlib。
@@ -171,7 +171,7 @@
 4. 至少 2 颗 GitHub Star（`>= 2`）。
 
 由于 Lean Reservoir 对符合条件的仓库自动发现并建立索引，`chemlib` 已具备自动收录资格，
-无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.37.0` 仍属
+无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.38.0` 仍属
 `v1.0.0` 前的候选版本，在冻结 `v1.0.0` 前尚待外部领域化学家专家评审。
 
 ### 3.4 量纲单位互操作（`v0.36.0`）
@@ -203,6 +203,28 @@
 二十二条新增目录条目在 `64ddbc94c44fd4bf22560809104e6a245adfe9eb` 处完成双盲审计；审计台账在
 同提交处记录 392 条受监视闭包锚点刷新，全部 **441** 条条目为 **269** 条 `verified_faithful` /
 **172** 条 `verified_with_caveats` / **0** 条 `stale`。
+
+### 3.6 连续统量子化学与动力学（`v0.38.0`）
+
+`v0.38.0` 是增量 MINOR 发布，相对 `v0.34.0` 基线 **0** 条删除、**0** 条变更（新增 **1,262**
+条公共声明；**147** 处全局 `@[simp]` 位置，与 `v0.37.0` 相同）。该版本新增 21 个纯 Mathlib
+`v4.37.1` 连续统模块，零额外依赖且零 `TauCeti` 导入：17 个
+`Chemlib.QuantumChemistry.Continuum` 模块（`ClosedSemiboundedForm`、`ManyBodyConfig`、
+`ManyBodySobolevH1`、`ManyBodyAntisymmetric`、`ManyBodySobolevL6`、`CoulombHardy3D`、
+`ManyBodyQuadraticForm`、`ManyBodyHamiltonian`、`EssentialSpectrumWeyl`、`InfiniteMinMax`、
+`OperatorSpectralBridge`、`AbstractTwoStateHK`、`HohenbergKohnContinuum`、
+`DualPairingFenchel`、`LevyLiebFunctional`、`FermionicRepresentability` 与
+`HellmannFeynmanVirial`），包含 47 条零 `TauCeti` 的 `FormalChem-PDE` 契约、带弱紧扰动不变性与
+显式 `ℓ²(ℕ)` 见证的 Weyl 奇异序列本质谱、无穷维极小极大层级、对偶配对 Fenchel 对偶、
+Levy–Lieb 泛函、构造性 Coleman 系综可表示性与显式 Harriman 轨道，以及 Hellmann–Feynman 与
+维里恒等式；以及 4 个 `Chemlib.Dynamics.Continuum` 模块（`C0Semigroup`、
+`HeatKernelSemigroup`、`SpectralGapConvergence` 与 `SmoluchowskiEntropy`）。连续统
+Hohenberg–Kohn 唯一性陈述明确以显式 `HasUniqueContinuation` 假设为条件（UCP-conditional）并已
+披露。21 条新增目录条目在 `80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9` 处完成双盲审计；审计台账
+记录新增条目 **3** 条 `verified_faithful` / **18** 条 `verified_with_caveats` / **0** 条
+`stale`、零锚点刷新，以及全部 **462** 条条目的 **272** 条 `verified_faithful` / **190** 条
+`verified_with_caveats` / **0** 条 `stale`。闭合半有界二次型条目登记为 `CORE-QUANT-38`，因为
+`CORE-QUANT-21` 是已退役入 `CORE-QUANT-12` 的历史退役标识。
 
 ## 4. 晋升规则
 

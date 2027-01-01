@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "package": "chemlib",
-  "entries_count": 441,
-  "declarations_count": 9264,
+  "entries_count": 462,
+  "declarations_count": 9376,
   "entries": [
     {
       "id": "CORE-META-01",
@@ -15412,6 +15412,65 @@
       ]
     },
     {
+      "id": "CORE-DYN-10",
+      "title": "C0 contraction semigroups and generator estimates",
+      "domain": "Dynamics",
+      "path": "Chemlib/Dynamics/Continuum/C0Semigroup.lean",
+      "canonical_id": "Dynamics.Continuum.C0Semigroup",
+      "import_module": "Chemlib.Dynamics.Continuum.C0Semigroup",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Hille and Phillips, Functional Analysis and Semi-Groups (1957); Pazy, Semigroups of Linear Operators and Applications to PDE (1983), Ch. 1.",
+      "primary_theorem": "Chemlib.Dynamics.Continuum.hasGeneratorAt_unique",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`lumerPhillips_resolvent_bound` proves the dissipative resolvent a priori bound rather than the full generation theorem.",
+        "The catalog primary theorem is uniqueness of a limit in a non-bottom filter and is the weakest result in the file; the substantive results are `dissipative_of_contraction`, `lumerPhillips_resolvent_bound` and `orbit_hasDerivWithinAt`.",
+        "The catalog primary theorem has no reference in any of the four new test files, and neither do `semigroup_norm_le`, `hasGeneratorAt_semigroup` or `resolvent_identity`.",
+        "The structure field `T : ℝ → E →L[ℝ] E` is defined on all real times while the semigroup law, the contraction bound and strong continuity are asserted only for nonnegative times, leaving `T t` for negative `t` unconstrained.",
+        "`trotter_power_error_bound` is a telescoping difference estimate for two operator powers that states no convergence result; its hypothesis `‖V‖ ≤ 1` is unused and spelled `_hV`."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Dynamics.Continuum.hasGeneratorAt_unique",
+        "Chemlib.Dynamics.Continuum.semigroup_norm_le",
+        "Chemlib.Dynamics.Continuum.hasGeneratorAt_semigroup",
+        "Chemlib.Dynamics.Continuum.orbit_hasDerivWithinAt",
+        "Chemlib.Dynamics.Continuum.dissipative_of_contraction",
+        "Chemlib.Dynamics.Continuum.lumerPhillips_resolvent_bound",
+        "Chemlib.Dynamics.Continuum.resolvent_identity",
+        "Chemlib.Dynamics.Continuum.trotter_power_error_bound",
+        "Chemlib.Dynamics.Continuum.expDecaySemigroup_hasGenerator"
+      ]
+    },
+    {
+      "id": "CORE-DYN-11",
+      "title": "One-dimensional heat-kernel semigroup estimates",
+      "domain": "Dynamics",
+      "path": "Chemlib/Dynamics/Continuum/HeatKernelSemigroup.lean",
+      "canonical_id": "Dynamics.Continuum.HeatKernelSemigroup",
+      "import_module": "Chemlib.Dynamics.Continuum.HeatKernelSemigroup",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Widder, The Heat Equation (1975), Ch. 1; Evans, Partial Differential Equations, 2nd ed. (2010), §2.3.",
+      "primary_theorem": "Chemlib.Dynamics.Continuum.heatKernel1D_semigroup_convolution",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The convolution identity is proved at the level of the two kernels; the induced operator semigroup law `heatOp1D s (heatOp1D t f) = heatOp1D (s + t) f` is not proved.",
+        "`heatOp1D` is a bare function rather than a bounded operator, and it is not connected to the `C0ContractionSemigroup` interface of Chemlib/Dynamics/Continuum/C0Semigroup.lean.",
+        "`heatOp1D_L2_contraction` assumes square-integrability of `heatOp1D t f` as a hypothesis rather than deriving it from square-integrability of `f`; it is phrased with explicit integrability hypotheses and no `MemLp` or `Lp` statement."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Dynamics.Continuum.heatKernel1D_pos",
+        "Chemlib.Dynamics.Continuum.heatKernel1D_symm",
+        "Chemlib.Dynamics.Continuum.heatKernel1D_sup_bound",
+        "Chemlib.Dynamics.Continuum.heatKernel1D_integrable",
+        "Chemlib.Dynamics.Continuum.heatKernel1D_integral_one",
+        "Chemlib.Dynamics.Continuum.heatKernel1D_semigroup_convolution",
+        "Chemlib.Dynamics.Continuum.heatOp1D_pointwise_sq_le",
+        "Chemlib.Dynamics.Continuum.heatOp1D_L2_contraction"
+      ]
+    },
+    {
       "id": "CORE-ECHEM-04",
       "title": "Local kinetic responses with unrestricted transfer coefficients",
       "domain": "Electrochemistry",
@@ -17047,6 +17106,460 @@
         "Chemlib.Meta.FunPropClasses.continuous_quantity_mk",
         "Chemlib.Meta.FunPropClasses.continuous_partitionFn",
         "Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-38",
+      "title": "Closed semibounded continuum forms",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean",
+      "canonical_id": "QuantumChemistry.Continuum.ClosedSemiboundedForm",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Friedrichs, Math. Ann. 109 (1934); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.3.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "A file-scope `attribute [nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean:688 suppresses the naming lint on the `cLow` and `cHigh` structure fields.",
+        "The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:59; no positive example applies it, and `coulombHamiltonian_isSelfAdjoint` is likewise only `#check`ed."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff_left",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq_left",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_eq_of_same_form",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.variational_minimizer_is_eigenstate"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-22",
+      "title": "Many-body configuration space",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean",
+      "canonical_id": "QuantumChemistry.Continuum.ManyBodyConfig",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.ManyBodyConfig",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 1; Reed and Simon, Methods of Modern Mathematical Physics I (1980), Ch. II.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-23",
+      "title": "Many-body first-order Sobolev space",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean",
+      "canonical_id": "QuantumChemistry.Continuum.ManyBodySobolevH1",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Evans, Partial Differential Equations, 2nd ed. (2010), Ch. 5; Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 7.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The catalog primary theorem `HasWeakPartialDeriv.unique` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:60; no positive example applies it.",
+        "The designated primary theorem understates the 681-line module, whose substantive results are the density theorems `dense_smoothCompactSupport_H1` and `dense_H1_in_L2`."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique",
+        "Chemlib.QuantumChemistry.Continuum.dense_smoothCompactSupport_H1",
+        "Chemlib.QuantumChemistry.Continuum.dense_H1_in_L2"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-24",
+      "title": "Antisymmetric many-body subspace",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean",
+      "canonical_id": "QuantumChemistry.Continuum.ManyBodyAntisymmetric",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 3; Reed and Simon, Methods of Modern Mathematical Physics I (1980), §II.4.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As",
+        "Chemlib.QuantumChemistry.Continuum.marginalDensity_integral",
+        "Chemlib.QuantumChemistry.Continuum.oneBodyPotential_pairing_eq_density_integral"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-25",
+      "title": "Many-body Sobolev embedding",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean",
+      "canonical_id": "QuantumChemistry.Continuum.ManyBodySobolevL6",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 8; Adams and Fournier, Sobolev Spaces, 2nd ed. (2003).",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The dimension-three Sobolev constant `sobolevConst3D` at Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean:22 is defined as the Mathlib embedding constant plus one, so it is deliberately non-sharp; the quantitative form bounds that consume it, including `manyBodyForm_shifted_le_Mk_4E1`, inherit that looseness."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord",
+        "Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_form_bound",
+        "Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_infinitesimal_form_bound",
+        "Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L65_loc",
+        "Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L1loc"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-26",
+      "title": "Three-dimensional Coulomb Hardy bounds",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean",
+      "canonical_id": "QuantumChemistry.Continuum.CoulombHardy3D",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.CoulombHardy3D",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Hardy, Bull. Amer. Math. Soc. 26 (1920); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.hardy3D_shifted",
+      "verdict": "verified_faithful",
+      "caveats": [],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.hardy3D_shifted",
+        "Chemlib.QuantumChemistry.Continuum.hardy3D_pair",
+        "Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound_sharp",
+        "Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound",
+        "Chemlib.QuantumChemistry.Continuum.nuclear_attraction_quarter_bound"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-27",
+      "title": "Many-body Coulomb quadratic forms",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean",
+      "canonical_id": "QuantumChemistry.Continuum.ManyBodyQuadraticForm",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 11; Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The `public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm` at Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean:11 is statically unreferenced: none of the 88 declaration or structure-field names of the imported module occurs in the file body, and the imported module declares no instances or notations. This is a static check only and was not confirmed by elaboration.",
+        "The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 624-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply",
+        "Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_symm",
+        "Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_diag_re",
+        "Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_abs_diag_re_le",
+        "Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_apply",
+        "Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_symm",
+        "Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_diag_re",
+        "Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_lower",
+        "Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_upper"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-28",
+      "title": "Many-body Coulomb Hamiltonian",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean",
+      "canonical_id": "QuantumChemistry.Continuum.ManyBodyHamiltonian",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Kato, Trans. Amer. Math. Soc. 70 (1951); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.3.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The catalog primary theorem has no reference in any of the four new test files; the sibling `coulombHamiltonianOfFixedBound_isSelfAdjoint` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:86.",
+        "`@[nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean:90 suppresses the naming lint on `manyBodyForm_shifted_le_Mk_4E1`."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint",
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_form_eq",
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_isSelfAdjoint",
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_form_eq",
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_eq_ofFixedBound",
+        "Chemlib.QuantumChemistry.Continuum.nuclearCoulombHamiltonian_isSelfAdjoint",
+        "Chemlib.QuantumChemistry.Continuum.potentialSpaceV_hamiltonian_isSelfAdjoint",
+        "Chemlib.QuantumChemistry.Continuum.manyBodyForm_shifted_le_Mk_4E1"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-29",
+      "title": "Essential spectrum by singular sequences",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean",
+      "canonical_id": "QuantumChemistry.Continuum.EssentialSpectrumWeyl",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Weyl, Math. Ann. 68 (1910); Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.4.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.mem_operatorSpectrum_of_mem_essentialSpectrum",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The essential spectrum is defined by singular Weyl sequences; the equivalence with the Fredholm/essential-spectrum characterization is not established, the converse inclusion from the operator spectrum into the essential spectrum is not established, and the compact perturbation class `IsWeaklyCompactOp` is a sequential weak-compactness condition with no theorem linking it to a Mathlib compactness predicate.",
+        "`pointSpectrum` at Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean:42 is a public definition with no use anywhere in the repository."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.mem_operatorSpectrum_of_mem_essentialSpectrum",
+        "Chemlib.QuantumChemistry.Continuum.essentialSpectrum_real_of_symmetric",
+        "Chemlib.QuantumChemistry.Continuum.essentialSpectrum_add_compact",
+        "Chemlib.QuantumChemistry.Continuum.shiftDiag_mem_essentialSpectrum"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-30",
+      "title": "Infinite-dimensional min-max quantities",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean",
+      "canonical_id": "QuantumChemistry.Continuum.InfiniteMinMax",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.InfiniteMinMax",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Courant and Hilbert, Methods of Mathematical Physics I (1953), Ch. VI; Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`minMaxLevel` above level zero is shown monotone only under an explicit `BddAbove` hypothesis on the level-`k₂` value set at Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean:151; finiteness of that supremum is not established for any concrete form. The level-zero identity with the ground energy is unconditional.",
+        "`discrete_eigenspace_finite_below_ess` at Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean:178 concludes only the absence of an infinite orthonormal eigen-sequence; the implication from that to finite-dimensionality of the eigenspace is not formalized, so the theorem name overstates the statement.",
+        "The catalog primary theorem has no reference in any of the four new test files."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.bddBelow_subspaceFormValues",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_smul",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.subspace_inf_anti",
+        "Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.minMaxLevel_zero_eq_groundEnergy"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-31",
+      "title": "Form and operator spectral bridges",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean",
+      "canonical_id": "QuantumChemistry.Continuum.OperatorSpectralBridge",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1; Kato, Perturbation Theory for Linear Operators (1966).",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`associatedOp_essentialSpectrum_real` at Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean:32 and `coulombHamiltonian_essentialSpectrum_real` at line 61 are one-line applications of `essentialSpectrum_real_of_symmetric`; each supplies the formal-adjointness witness for a concrete operator but adds no proof step. The file contains four theorems, no definitions and no wrappers, and all four of its imports are used."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real",
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_groundEnergy_le_rayleigh",
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_trial_subspace_anti",
+        "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_essentialSpectrum_real"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-32",
+      "title": "Abstract two-state Hohenberg--Kohn stability",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean",
+      "canonical_id": "QuantumChemistry.Continuum.AbstractTwoStateHK",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Hohenberg and Kohn, Phys. Rev. 136 (1964), B864; Levy, Proc. Natl. Acad. Sci. USA 76 (1979), 6062.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The structure fields `ground₁` and `ground₂` at Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean:300-301 are declared and discharged at the only construction site but are consumed by no proof in the repository; the stability estimates follow from `weak₁` and `weak₂` alone.",
+        "The catalog primary theorem has no reference in any of the four new test files."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.X12Seminorm_add_le",
+        "Chemlib.QuantumChemistry.Continuum.X12SeminormSq_parallelogram",
+        "Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-33",
+      "title": "Continuum Hohenberg--Kohn stability",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean",
+      "canonical_id": "QuantumChemistry.Continuum.HohenbergKohnContinuum",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Hohenberg and Kohn, Phys. Rev. 136 (1964), B864; Lieb, Int. J. Quantum Chem. 24 (1983), 243.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Uniqueness of densities up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.",
+        "The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:137; the two-state stability bundle is not applied as a positive example.",
+        "The definiteness of the quotient seminorm and the `AddGroupNorm` construction, namely `X12QuotientNorm_eq_zero_iff` and `X12QuotientAddGroupNorm`, have no reference in any of the four new test files."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability",
+        "Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_N",
+        "Chemlib.QuantumChemistry.Continuum.theorem_4E1_quotient_stability",
+        "Chemlib.QuantumChemistry.Continuum.X12_seminorm_eq_zero_iff_ae_const"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-34",
+      "title": "Dual-pairing Fenchel conjugation",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/DualPairingFenchel.lean",
+      "canonical_id": "QuantumChemistry.Continuum.DualPairingFenchel",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.DualPairingFenchel",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Fenchel, Can. J. Math. 1 (1949), 73–77; Rockafellar, Convex Analysis (1970), Ch. 30–31.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.fenchel_young",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "The conjugate is a finite real supremum and every theorem takes explicit `BddAbove` hypotheses, so the module makes no statement when the conjugate is infinite.",
+        "Fenchel–Moreau equality is proved only under a supplied supporting dual point, in `fenchel_moreau_eq_of_support`; the full Fenchel–Moreau theorem under convexity and lower semicontinuity is not established."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.fenchel_young",
+        "Chemlib.QuantumChemistry.Continuum.fenchel_antitone",
+        "Chemlib.QuantumChemistry.Continuum.fenchel_convex",
+        "Chemlib.QuantumChemistry.Continuum.fenchel_weak_lsc",
+        "Chemlib.QuantumChemistry.Continuum.biconjugate_le",
+        "Chemlib.QuantumChemistry.Continuum.fenchel_moreau_eq_of_support"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-35",
+      "title": "Levy--Lieb density functional",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean",
+      "canonical_id": "QuantumChemistry.Continuum.LevyLiebFunctional",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Levy, Proc. Natl. Acad. Sci. USA 76 (1979), 6062; Lieb, Int. J. Quantum Chem. 24 (1983), 243.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`groundEnergy_eq_inf_levyLieb` requires existence of a normalized antisymmetric form-domain state (`hunit`); the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.",
+        "Convexity and lower semicontinuity of the Lieb functional, in `liebFunctional_convex` and `liebFunctional_weak_lsc`, are stated only under an unverified boundedness hypothesis on the Fenchel value sets; the module does not prove that the ground-energy map has a finite conjugate.",
+        "`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:312 suppresses a linter for `liebFunctional_weak_lsc`."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb",
+        "Chemlib.QuantumChemistry.Continuum.lieb_le_levyLieb"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-36",
+      "title": "Fermionic representability interfaces",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/FermionicRepresentability.lean",
+      "canonical_id": "QuantumChemistry.Continuum.FermionicRepresentability",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.FermionicRepresentability",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Coleman, Rev. Mod. Phys. 35 (1963), 668; Harriman, Phys. Rev. A 24 (1981), 680.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Coleman representability is proved for finite orbital pools `M` orbitals with `N ≤ M` electrons; the Harriman construction is an explicit one-dimensional interval family with phase increment `2π`, not a general three-dimensional continuum theorem.",
+        "The catalog primary theorem appears only inside a negative `fail_if_success` test at ChemlibTest/ContinuumDFT.lean:132; no positive example applies it, although `coleman_N2_M3_witness` is applied positively at ChemlibTest/ContinuumDFT.lean:48.",
+        "The base case of the induction contains a redundant `by_cases hNle : N ≤ M` at Chemlib/QuantumChemistry/Continuum/FermionicRepresentability.lean:262 whose else branch at line 264 is discharged by the standing hypothesis `hNM` and is therefore unreachable."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable",
+        "Chemlib.QuantumChemistry.Continuum.coleman_N2_M3_witness",
+        "Chemlib.QuantumChemistry.Continuum.harriman_density_reproduction",
+        "Chemlib.QuantumChemistry.Continuum.harriman_orthonormal_Icc",
+        "Chemlib.QuantumChemistry.Continuum.harriman_two_continuum_witness"
+      ]
+    },
+    {
+      "id": "CORE-QUANT-37",
+      "title": "Hellmann--Feynman and virial identities",
+      "domain": "QuantumChemistry",
+      "path": "Chemlib/QuantumChemistry/Continuum/HellmannFeynmanVirial.lean",
+      "canonical_id": "QuantumChemistry.Continuum.HellmannFeynmanVirial",
+      "import_module": "Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Hellmann, Einführung in die Quantenchemie (1937); Feynman, Phys. Rev. 56 (1939), 340.",
+      "primary_theorem": "Chemlib.QuantumChemistry.Continuum.hellmann_feynman",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`hellmann_feynman` is stated for linear maps `H₀ V : H →ₗ[ℂ] H` and takes differentiability of the eigenpair curve and of `t ↦ H₀(ψ t)` and `t ↦ V(ψ t)` as explicit `HasDerivAt` hypotheses; it does not cover an unbounded operator family, and the analytic core of the identity is assumed rather than proved.",
+        "The virial identity assumes stationarity of the scale curve at unit scale; `coulomb_virial_of_stationary` is a real-algebra statement about a posited scale curve, and the dilation scaling identities are stated for scalar fields on finite-dimensional real Euclidean space without connection to the antisymmetric many-body form domain or `manyBodyForm`.",
+        "`hydrogenic_virial_witness` verifies the virial relation for the posited curve `(-Z^2)α + (Z^2/2)α^2`; it does not derive that curve from a hydrogenic eigenfunction.",
+        "The scaling theorems carry no integrability hypotheses, so their Bochner-integral statements are also satisfied vacuously when the integrands are not integrable."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.QuantumChemistry.Continuum.hellmann_feynman",
+        "Chemlib.QuantumChemistry.Continuum.dilationMap_L2_norm_sq",
+        "Chemlib.QuantumChemistry.Continuum.dilationMap_coulomb_scaling",
+        "Chemlib.QuantumChemistry.Continuum.dilationMap_kinetic_scaling",
+        "Chemlib.QuantumChemistry.Continuum.coulomb_virial_of_stationary",
+        "Chemlib.QuantumChemistry.Continuum.virial_of_stationary_dilation",
+        "Chemlib.QuantumChemistry.Continuum.hydrogenic_virial_witness",
+        "Chemlib.QuantumChemistry.Continuum.hellmann_feynman_twoState_witness"
+      ]
+    },
+    {
+      "id": "CORE-DYN-12",
+      "title": "Spectral-gap convergence for continuum and reversible dynamics",
+      "domain": "Dynamics",
+      "path": "Chemlib/Dynamics/Continuum/SpectralGapConvergence.lean",
+      "canonical_id": "Dynamics.Continuum.SpectralGapConvergence",
+      "import_module": "Chemlib.Dynamics.Continuum.SpectralGapConvergence",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Bakry, Gentil and Ledoux, Analysis and Geometry of Markov Diffusion Operators (2014), Ch. 4; Levin, Peres and Wilmer, Markov Chains and Mixing Times (2009), Ch. 12.",
+      "primary_theorem": "Chemlib.Dynamics.Continuum.exponential_norm_decay",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "Exponential decay is conditional on an explicitly supplied trajectory derivative and strong dissipation inequality; the spectral-gap inequality is a hypothesis in `exponential_norm_sq_decay`, `exponential_norm_decay`, `semigroup_spectral_gap_decay` and `reversibleGenerator_poincare_decay`, and no Poincaré inequality is proved for any continuum operator, the only discharge being the explicit finite two-state witness.",
+        "`semigroup_spectral_gap_decay` takes an arbitrary map `A : H → H` with derivative hypotheses assuming the semigroup orbit solves the generator equation; it uses neither `HasGeneratorAt` nor `hasGeneratorAt_semigroup` from Chemlib/Dynamics/Continuum/C0Semigroup.lean, so the bridge between the two entries is not formalized."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Dynamics.Continuum.exponential_norm_sq_decay",
+        "Chemlib.Dynamics.Continuum.exponential_norm_decay",
+        "Chemlib.Dynamics.Continuum.semigroup_spectral_gap_decay",
+        "Chemlib.Dynamics.Continuum.reversibleGenerator_poincare_decay",
+        "Chemlib.Dynamics.Continuum.twoStateGenerator_decay_witness"
+      ]
+    },
+    {
+      "id": "CORE-DYN-13",
+      "title": "Smoluchowski entropy and dissipation estimates",
+      "domain": "Dynamics",
+      "path": "Chemlib/Dynamics/Continuum/SmoluchowskiEntropy.lean",
+      "canonical_id": "Dynamics.Continuum.SmoluchowskiEntropy",
+      "import_module": "Chemlib.Dynamics.Continuum.SmoluchowskiEntropy",
+      "derivation_depth": "L0_mathematical_foundation",
+      "reference": "Arnold, Markowich, Toscani and Unterreiter, Comm. Partial Differential Equations 26 (2001), 43; Jüngel, Entropy Methods for Diffusive PDEs (2016), Ch. 3.",
+      "primary_theorem": "Chemlib.Dynamics.Continuum.relEntropy_nonneg",
+      "verdict": "verified_with_caveats",
+      "caveats": [
+        "`logSobolev_exponential_entropy_decay` assumes the logarithmic Sobolev inequality `2αH ≤ I` for abstract real functions and takes the differential inequality as a hypothesis; no logarithmic Sobolev inequality is proved, and `H` and `I` are not connected to `relEntropy` or `fisherInformation`.",
+        "`smoluchowski_ibp_dissipation` holds on a finite interval with zero boundary flux for a generic flux `J` and a generic function `g` subject to `J = ρ g'`; it is not specialized to `g = log(ρ/ρ_eq)`, so the dissipation identity is not linked to the relative-entropy functional.",
+        "The catalog primary theorem has no direct reference in any of the four new test files; it is reached only through `cosine_density_relEntropy_witness`.",
+        "`relEntropy` and `fisherInformation` are defined as interval integrals of scalar functions on a closed interval rather than as functionals on a measure space or on densities on the whole line.",
+        "Local entropy production evaluates the `LinearChannel` of `Chemlib.Foundations.DissipativeChannel` at a single driving force."
+      ],
+      "premise_structures": [],
+      "declarations": [
+        "Chemlib.Dynamics.Continuum.pointwise_gibbs_bound",
+        "Chemlib.Dynamics.Continuum.relEntropy_nonneg",
+        "Chemlib.Dynamics.Continuum.fisherInformation_nonneg",
+        "Chemlib.Dynamics.Continuum.localEntropyProduction_nonneg",
+        "Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation",
+        "Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation_nonpos",
+        "Chemlib.Dynamics.Continuum.logSobolev_exponential_entropy_decay",
+        "Chemlib.Dynamics.Continuum.cosine_density_relEntropy_witness"
       ]
     }
   ]

@@ -153,6 +153,137 @@
 \proves{Chemlib.QuantumChemistry.Operators.DenselyDefinedSymmetricOp.coulomb_selfAdjoint_lower_bound}
 \noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2; Kato, Trans. Amer. Math. Soc. 70 (1951).\par
 
+\section{Many-body configuration space}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodyConfig}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodyConfig}
+\leanok
+\proves{Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit}
+\noindent\textit{Primary literature:} Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 1; Reed and Simon, Methods of Modern Mathematical Physics I (1980), Ch. II.\par
+
+\section{Many-body first-order Sobolev space}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ManyBodyConfig}
+\proves{Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique}
+\noindent\textit{Primary literature:} Evans, Partial Differential Equations, 2nd ed. (2010), Ch. 5; Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 7.\par
+
+\section{Antisymmetric many-body subspace}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1}
+\proves{Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As}
+\noindent\textit{Primary literature:} Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 3; Reed and Simon, Methods of Modern Mathematical Physics I (1980), §II.4.\par
+
+\section{Many-body Sobolev embedding}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1}
+\proves{Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord}
+\noindent\textit{Primary literature:} Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 8; Adams and Fournier, Sobolev Spaces, 2nd ed. (2003).\par
+
+\section{Three-dimensional Coulomb Hardy bounds}
+\label{Chemlib.QuantumChemistry.Continuum.CoulombHardy3D}
+\lean{Chemlib.QuantumChemistry.Continuum.CoulombHardy3D}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1}
+\proves{Chemlib.QuantumChemistry.Continuum.hardy3D_shifted}
+\noindent\textit{Primary literature:} Hardy, Bull. Amer. Math. Soc. 26 (1920); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.\par
+
+\section{Many-body Coulomb quadratic forms}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticFormCore}
+\proves{Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply}
+\noindent\textit{Primary literature:} Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 11; Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.\par
+
+\section{Many-body Coulomb Hamiltonian}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm}
+\proves{Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint}
+\noindent\textit{Primary literature:} Kato, Trans. Amer. Math. Soc. 70 (1951); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.3.\par
+
+\section{Essential spectrum by singular sequences}
+\label{Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl}
+\lean{Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl}
+\leanok
+\uses{Chemlib.QuantumChemistry.Operators.Unbounded}
+\proves{Chemlib.QuantumChemistry.Continuum.mem_operatorSpectrum_of_mem_essentialSpectrum}
+\noindent\textit{Primary literature:} Weyl, Math. Ann. 68 (1910); Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.4.\par
+
+\section{Infinite-dimensional min-max quantities}
+\label{Chemlib.QuantumChemistry.Continuum.InfiniteMinMax}
+\lean{Chemlib.QuantumChemistry.Continuum.InfiniteMinMax}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm,Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl}
+\proves{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound}
+\noindent\textit{Primary literature:} Courant and Hilbert, Methods of Mathematical Physics I (1953), Ch. VI; Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1.\par
+
+\section{Form and operator spectral bridges}
+\label{Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge}
+\lean{Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm,Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl,Chemlib.QuantumChemistry.Continuum.InfiniteMinMax,Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian}
+\proves{Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real}
+\noindent\textit{Primary literature:} Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1; Kato, Perturbation Theory for Linear Operators (1966).\par
+
+\section{Abstract two-state Hohenberg--Kohn stability}
+\label{Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK}
+\lean{Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK}
+\leanok
+\proves{Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1}
+\noindent\textit{Primary literature:} Hohenberg and Kohn, Phys. Rev. 136 (1964), B864; Levy, Proc. Natl. Acad. Sci. USA 76 (1979), 6062.\par
+
+\section{Continuum Hohenberg--Kohn stability}
+\label{Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum}
+\lean{Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuumHelpers}
+\proves{Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability}
+\noindent\textit{Primary literature:} Hohenberg and Kohn, Phys. Rev. 136 (1964), B864; Lieb, Int. J. Quantum Chem. 24 (1983), 243.\par
+
+\section{Dual-pairing Fenchel conjugation}
+\label{Chemlib.QuantumChemistry.Continuum.DualPairingFenchel}
+\lean{Chemlib.QuantumChemistry.Continuum.DualPairingFenchel}
+\leanok
+\uses{Chemlib.Foundations.LegendreDuality}
+\proves{Chemlib.QuantumChemistry.Continuum.fenchel_young}
+\noindent\textit{Primary literature:} Fenchel, Can. J. Math. 1 (1949), 73–77; Rockafellar, Convex Analysis (1970), Ch. 30–31.\par
+
+\section{Levy--Lieb density functional}
+\label{Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional}
+\lean{Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.DualPairingFenchel,Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian,Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm}
+\proves{Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb}
+\noindent\textit{Primary literature:} Levy, Proc. Natl. Acad. Sci. USA 76 (1979), 6062; Lieb, Int. J. Quantum Chem. 24 (1983), 243.\par
+
+\section{Fermionic representability interfaces}
+\label{Chemlib.QuantumChemistry.Continuum.FermionicRepresentability}
+\lean{Chemlib.QuantumChemistry.Continuum.FermionicRepresentability}
+\leanok
+\proves{Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable}
+\noindent\textit{Primary literature:} Coleman, Rev. Mod. Phys. 35 (1963), 668; Harriman, Phys. Rev. A 24 (1981), 680.\par
+
+\section{Hellmann--Feynman and virial identities}
+\label{Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial}
+\lean{Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial}
+\leanok
+\proves{Chemlib.QuantumChemistry.Continuum.hellmann_feynman}
+\noindent\textit{Primary literature:} Hellmann, Einführung in die Quantenchemie (1937); Feynman, Phys. Rev. 56 (1939), 340.\par
+
+\section{Closed semibounded continuum forms}
+\label{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm}
+\lean{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm}
+\leanok
+\proves{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint}
+\noindent\textit{Primary literature:} Friedrichs, Math. Ann. 109 (1934); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.3.\par
+
 \section{Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem}
 \label{Chemlib.QuantumChemistry.VariationalPrinciple}
 \lean{Chemlib.QuantumChemistry.VariationalPrinciple}
@@ -296,3 +427,21 @@
 \uses{Chemlib.QuantumChemistry.MolecularSymmetryAction,Chemlib.QuantumChemistry.Operators.CoulombSelfAdjointL2,Chemlib.Structure.StructureClass}
 \proves{Chemlib.QuantumChemistry.MolecularPointGroupL2.sector_degeneracy}
 \noindent\textit{Primary literature:} Tinkham, Group Theory and Quantum Mechanics (2003), Ch. 3; Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1.\par
+
+\section{HohenbergKohnContinuumHelpers}
+\label{Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuumHelpers}
+\lean{Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuumHelpers}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.HohenbergKohnPairing}
+
+\section{HohenbergKohnPairing}
+\label{Chemlib.QuantumChemistry.Continuum.HohenbergKohnPairing}
+\lean{Chemlib.QuantumChemistry.Continuum.HohenbergKohnPairing}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK,Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric,Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian,Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1,Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6}
+
+\section{ManyBodyQuadraticFormCore}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticFormCore}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticFormCore}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm,Chemlib.QuantumChemistry.Continuum.CoulombHardy3D,Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric,Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6}

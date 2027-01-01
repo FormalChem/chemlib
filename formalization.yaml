@@ -13228,6 +13228,45 @@ entries:
     - Chemlib.Dynamics.PositiveInvariance.integral_and_tangent
     - Chemlib.Dynamics.PositiveInvariance.lossExponent_value
     - Chemlib.Dynamics.PositiveInvariance.toUnits_lossExponent
+- id: CORE-DYN-10
+  title: C0 contraction semigroups and generator estimates
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/C0Semigroup.lean
+  canonical_id: Dynamics.Continuum.C0Semigroup
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.C0Semigroup
+    declarations:
+    - Chemlib.Dynamics.Continuum.hasGeneratorAt_unique
+    - Chemlib.Dynamics.Continuum.semigroup_norm_le
+    - Chemlib.Dynamics.Continuum.hasGeneratorAt_semigroup
+    - Chemlib.Dynamics.Continuum.orbit_hasDerivWithinAt
+    - Chemlib.Dynamics.Continuum.dissipative_of_contraction
+    - Chemlib.Dynamics.Continuum.lumerPhillips_resolvent_bound
+    - Chemlib.Dynamics.Continuum.resolvent_identity
+    - Chemlib.Dynamics.Continuum.trotter_power_error_bound
+    - Chemlib.Dynamics.Continuum.expDecaySemigroup_hasGenerator
+- id: CORE-DYN-11
+  title: One-dimensional heat-kernel semigroup estimates
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/HeatKernelSemigroup.lean
+  canonical_id: Dynamics.Continuum.HeatKernelSemigroup
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.HeatKernelSemigroup
+    declarations:
+    - Chemlib.Dynamics.Continuum.heatKernel1D_pos
+    - Chemlib.Dynamics.Continuum.heatKernel1D_symm
+    - Chemlib.Dynamics.Continuum.heatKernel1D_sup_bound
+    - Chemlib.Dynamics.Continuum.heatKernel1D_integrable
+    - Chemlib.Dynamics.Continuum.heatKernel1D_integral_one
+    - Chemlib.Dynamics.Continuum.heatKernel1D_semigroup_convolution
+    - Chemlib.Dynamics.Continuum.heatOp1D_pointwise_sq_le
+    - Chemlib.Dynamics.Continuum.heatOp1D_L2_contraction
 - id: CORE-ECHEM-04
   title: Local kinetic responses with unrestricted transfer coefficients
   domain: Electrochemistry
@@ -14453,6 +14492,321 @@ entries:
     - Chemlib.Meta.FunPropClasses.continuous_quantity_mk
     - Chemlib.Meta.FunPropClasses.continuous_partitionFn
     - Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp
+- id: "CORE-QUANT-38"
+  title: Closed semibounded continuum forms
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+  canonical_id: QuantumChemistry.Continuum.ClosedSemiboundedForm
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff_left
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq_left
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_eq_of_same_form
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.variational_minimizer_is_eigenstate
+
+- id: "CORE-QUANT-22"
+  title: Many-body configuration space
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyConfig
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyConfig
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit
+
+- id: "CORE-QUANT-23"
+  title: Many-body first-order Sobolev space
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodySobolevH1
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique
+    - Chemlib.QuantumChemistry.Continuum.dense_smoothCompactSupport_H1
+    - Chemlib.QuantumChemistry.Continuum.dense_H1_in_L2
+
+- id: "CORE-QUANT-24"
+  title: Antisymmetric many-body subspace
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyAntisymmetric
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As
+    - Chemlib.QuantumChemistry.Continuum.marginalDensity_integral
+    - Chemlib.QuantumChemistry.Continuum.oneBodyPotential_pairing_eq_density_integral
+
+- id: "CORE-QUANT-25"
+  title: Many-body Sobolev embedding
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodySobolevL6
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord
+    - Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_form_bound
+    - Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_infinitesimal_form_bound
+    - Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L65_loc
+    - Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L1loc
+
+- id: "CORE-QUANT-26"
+  title: Three-dimensional Coulomb Hardy bounds
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+  canonical_id: QuantumChemistry.Continuum.CoulombHardy3D
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.CoulombHardy3D
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.hardy3D_shifted
+    - Chemlib.QuantumChemistry.Continuum.hardy3D_pair
+    - Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound_sharp
+    - Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound
+    - Chemlib.QuantumChemistry.Continuum.nuclear_attraction_quarter_bound
+
+- id: "CORE-QUANT-27"
+  title: Many-body Coulomb quadratic forms
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyQuadraticForm
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_symm
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_diag_re
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_abs_diag_re_le
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_apply
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_symm
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_diag_re
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_lower
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_upper
+
+- id: "CORE-QUANT-28"
+  title: Many-body Coulomb Hamiltonian
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyHamiltonian
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_form_eq
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_form_eq
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_eq_ofFixedBound
+    - Chemlib.QuantumChemistry.Continuum.nuclearCoulombHamiltonian_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.potentialSpaceV_hamiltonian_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.manyBodyForm_shifted_le_Mk_4E1
+- id: "CORE-QUANT-29"
+  title: Essential spectrum by singular sequences
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean
+  canonical_id: QuantumChemistry.Continuum.EssentialSpectrumWeyl
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.mem_operatorSpectrum_of_mem_essentialSpectrum
+    - Chemlib.QuantumChemistry.Continuum.essentialSpectrum_real_of_symmetric
+    - Chemlib.QuantumChemistry.Continuum.essentialSpectrum_add_compact
+    - Chemlib.QuantumChemistry.Continuum.shiftDiag_mem_essentialSpectrum
+- id: "CORE-QUANT-30"
+  title: Infinite-dimensional min-max quantities
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean
+  canonical_id: QuantumChemistry.Continuum.InfiniteMinMax
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.InfiniteMinMax
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.bddBelow_subspaceFormValues
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_smul
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.subspace_inf_anti
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.minMaxLevel_zero_eq_groundEnergy
+- id: "CORE-QUANT-31"
+  title: Form and operator spectral bridges
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean
+  canonical_id: QuantumChemistry.Continuum.OperatorSpectralBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_groundEnergy_le_rayleigh
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_trial_subspace_anti
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_essentialSpectrum_real
+
+- id: "CORE-QUANT-32"
+  title: Abstract two-state Hohenberg--Kohn stability
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean
+  canonical_id: QuantumChemistry.Continuum.AbstractTwoStateHK
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.X12Seminorm_add_le
+    - Chemlib.QuantumChemistry.Continuum.X12SeminormSq_parallelogram
+    - Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1
+- id: "CORE-QUANT-33"
+  title: Continuum Hohenberg--Kohn stability
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+  canonical_id: QuantumChemistry.Continuum.HohenbergKohnContinuum
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
+    - Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_N
+    - Chemlib.QuantumChemistry.Continuum.theorem_4E1_quotient_stability
+    - Chemlib.QuantumChemistry.Continuum.X12_seminorm_eq_zero_iff_ae_const
+- id: "CORE-QUANT-34"
+  title: Dual-pairing Fenchel conjugation
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/DualPairingFenchel.lean
+  canonical_id: QuantumChemistry.Continuum.DualPairingFenchel
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.DualPairingFenchel
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.fenchel_young
+    - Chemlib.QuantumChemistry.Continuum.fenchel_antitone
+    - Chemlib.QuantumChemistry.Continuum.fenchel_convex
+    - Chemlib.QuantumChemistry.Continuum.fenchel_weak_lsc
+    - Chemlib.QuantumChemistry.Continuum.biconjugate_le
+    - Chemlib.QuantumChemistry.Continuum.fenchel_moreau_eq_of_support
+- id: "CORE-QUANT-35"
+  title: Levy--Lieb density functional
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean
+  canonical_id: QuantumChemistry.Continuum.LevyLiebFunctional
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
+    - Chemlib.QuantumChemistry.Continuum.lieb_le_levyLieb
+- id: "CORE-QUANT-36"
+  title: Fermionic representability interfaces
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/FermionicRepresentability.lean
+  canonical_id: QuantumChemistry.Continuum.FermionicRepresentability
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable
+    - Chemlib.QuantumChemistry.Continuum.coleman_N2_M3_witness
+    - Chemlib.QuantumChemistry.Continuum.harriman_density_reproduction
+    - Chemlib.QuantumChemistry.Continuum.harriman_orthonormal_Icc
+    - Chemlib.QuantumChemistry.Continuum.harriman_two_continuum_witness
+- id: "CORE-QUANT-37"
+  title: Hellmann--Feynman and virial identities
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/HellmannFeynmanVirial.lean
+  canonical_id: QuantumChemistry.Continuum.HellmannFeynmanVirial
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.hellmann_feynman
+    - Chemlib.QuantumChemistry.Continuum.dilationMap_L2_norm_sq
+    - Chemlib.QuantumChemistry.Continuum.dilationMap_coulomb_scaling
+    - Chemlib.QuantumChemistry.Continuum.dilationMap_kinetic_scaling
+    - Chemlib.QuantumChemistry.Continuum.coulomb_virial_of_stationary
+    - Chemlib.QuantumChemistry.Continuum.virial_of_stationary_dilation
+    - Chemlib.QuantumChemistry.Continuum.hydrogenic_virial_witness
+    - Chemlib.QuantumChemistry.Continuum.hellmann_feynman_twoState_witness
+
+- id: CORE-DYN-12
+  title: Spectral-gap convergence for continuum and reversible dynamics
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/SpectralGapConvergence.lean
+  canonical_id: Dynamics.Continuum.SpectralGapConvergence
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.SpectralGapConvergence
+    declarations:
+    - Chemlib.Dynamics.Continuum.exponential_norm_sq_decay
+    - Chemlib.Dynamics.Continuum.exponential_norm_decay
+    - Chemlib.Dynamics.Continuum.semigroup_spectral_gap_decay
+    - Chemlib.Dynamics.Continuum.reversibleGenerator_poincare_decay
+    - Chemlib.Dynamics.Continuum.twoStateGenerator_decay_witness
+
+- id: CORE-DYN-13
+  title: Smoluchowski entropy and dissipation estimates
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/SmoluchowskiEntropy.lean
+  canonical_id: Dynamics.Continuum.SmoluchowskiEntropy
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.SmoluchowskiEntropy
+    declarations:
+    - Chemlib.Dynamics.Continuum.pointwise_gibbs_bound
+    - Chemlib.Dynamics.Continuum.relEntropy_nonneg
+    - Chemlib.Dynamics.Continuum.fisherInformation_nonneg
+    - Chemlib.Dynamics.Continuum.localEntropyProduction_nonneg
+    - Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation
+    - Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation_nonpos
+    - Chemlib.Dynamics.Continuum.logSobolev_exponential_entropy_decay
+    - Chemlib.Dynamics.Continuum.cosine_density_relEntropy_witness
+
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03
