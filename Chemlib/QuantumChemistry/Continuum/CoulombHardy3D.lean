@@ -1,6 +1,12 @@
 /-
 Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+
+The regularized vector-field divergence method is adapted from openai/math,
+commit 231fff3d84657fd4e36282e32c099d048bbe6b68,
+lean/OAI/Analysis/CoulombRadii/FormDomain/RegularizedHardyField.lean and
+lean/OAI/Analysis/CoulombRadii/FormDomain/HardyMollifier.lean (Apache-2.0).
+Here the integration by parts acts on the squared spinor norm in configuration space.
 Authors: FormalChem Contributors
 -/
 module

@@ -6,10 +6,16 @@ public import Chemlib.QuantumChemistry.AngularMomentum
 public import Chemlib.QuantumChemistry.BrillouinTheorem
 public import Chemlib.QuantumChemistry.ClebschGordan
 public import Chemlib.QuantumChemistry.ClebschGordan.Units
+public import Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK
 public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
 public import Chemlib.QuantumChemistry.Continuum.CoulombHardy3D
+public import Chemlib.QuantumChemistry.Continuum.DualPairingFenchel
 public import Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl
+public import Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
+public import Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
+public import Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum
 public import Chemlib.QuantumChemistry.Continuum.InfiniteMinMax
+public import Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyConfig
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian

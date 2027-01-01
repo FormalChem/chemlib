@@ -44,15 +44,17 @@ example {n q : ℕ} (u : SobolevH1 (n + 1) q) (j : Fin (n + 1)) :
       sobolevConst3D ^ 2 * u.particleGradNormSq j :=
   sobolev_L6_L2_coord_real u j
 
-example {N q : ℕ} (v : FixedRelBoundPotential N q) (lam : ℝ)
-    (u z : H1As N q) :
-    manyBodyFormOfFixedBound v lam u z = kineticForm N q u z +
-      oneBodyFormOfFixedBound v u z + (lam : ℂ) * repulsionForm N q u z :=
-  manyBodyFormOfFixedBound_apply v lam u z
+example {n q : ℕ} (u : SobolevH1 (n + 1) q) (j : Fin (n + 1)) :
+    MemLp (fun x => √(sliceL2Sq (SobolevH1.toL2 u) j x)) 6 volume ∧
+      eLpNorm (sliceL2Sq (SobolevH1.toL2 u) j) 3 volume ≤
+        ENNReal.ofReal (sobolevConst3D ^ 2 * u.particleGradNormSq j) :=
+  sobolev_L6_L2_coord u j
 
-example {N q : ℕ} (v : FormBoundedPotential N q) (lam : ℝ) (hlam : 0 ≤ lam) :
-    IsSelfAdjoint (coulombHamiltonian v lam hlam) :=
-  coulombHamiltonian_isSelfAdjoint v lam hlam
+example {N q : ℕ} (v : FixedRelBoundPotential N q) (u z : H1As N q) :
+    oneBodyFormOfFixedBound v u z =
+      ∑ j, ∫ X, (v.pot (particlePos j X) : ℂ) *
+        ⟪SobolevH1.toL2 u.val X, SobolevH1.toL2 z.val X⟫_ℂ :=
+  oneBodyFormOfFixedBound_apply v u z
 
 #check ClosedSemiboundedForm.associatedOp_isSelfAdjoint
 #check HasWeakPartialDeriv.unique

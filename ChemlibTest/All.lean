@@ -12,6 +12,7 @@ public import ChemlibTest.AbstractionsVariational
 public import ChemlibTest.Automation
 public import ChemlibTest.AutomationDensity
 public import ChemlibTest.ChemTactics
+public import ChemlibTest.ContinuumDFT
 public import ChemlibTest.ContinuumManyBody
 public import ChemlibTest.ContinuumSpectrum
 public import ChemlibTest.CoreAPIRegression

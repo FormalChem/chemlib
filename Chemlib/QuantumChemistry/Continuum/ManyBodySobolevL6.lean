@@ -681,9 +681,4 @@ attribute [nolint docBlame]
   Chemlib.QuantumChemistry.Continuum.PotentialSpaceV.ofMemLpTop
   Chemlib.QuantumChemistry.Continuum.PotentialSpaceV.const
   Chemlib.QuantumChemistry.Continuum.PotentialSpaceV.invNorm
-  Chemlib.QuantumChemistry.Continuum.Mk4E1
   Chemlib.QuantumChemistry.Continuum.splitLinear
-attribute [nolint defsWithUnderscore]
-  Chemlib.QuantumChemistry.Continuum.Mk4E1
-attribute [nolint docBlame]
-  Chemlib.QuantumChemistry.Continuum.Mk4E1

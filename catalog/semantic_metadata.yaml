@@ -4311,3 +4311,46 @@ entries:
     reference: Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the form and operator bridges.
     caveats_en: []
+
+  CORE-QUANT-32:
+    record_id: SA-CORE-QUANT-32-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for abstract two-state stability.
+    caveats_en: []
+  CORE-QUANT-33:
+    record_id: SA-CORE-QUANT-33-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for continuum uniqueness.
+    caveats_en: []
+  CORE-QUANT-34:
+    record_id: SA-CORE-QUANT-34-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.fenchel_young
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for dual-pairing conjugation.
+    caveats_en: []
+  CORE-QUANT-35:
+    record_id: SA-CORE-QUANT-35-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for constrained-search functionals.
+    caveats_en: []
+  CORE-QUANT-36:
+    record_id: SA-CORE-QUANT-36-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representability
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for representability interfaces.
+    caveats_en: []
+  CORE-QUANT-37:
+    record_id: SA-CORE-QUANT-37-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.hellmann_feynman
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for perturbation and virial identities.
+    caveats_en: []

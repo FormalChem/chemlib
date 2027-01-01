@@ -14636,6 +14636,96 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_trial_subspace_anti
     - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_essentialSpectrum_real
 
+- id: "CORE-QUANT-32"
+  title: Abstract two-state Hohenberg--Kohn stability
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean
+  canonical_id: QuantumChemistry.Continuum.AbstractTwoStateHK
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.X12Seminorm_add_le
+    - Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1
+- id: "CORE-QUANT-33"
+  title: Continuum Hohenberg--Kohn stability
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+  canonical_id: QuantumChemistry.Continuum.HohenbergKohnContinuum
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
+    - Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_N
+    - Chemlib.QuantumChemistry.Continuum.theorem_4E1_quotient_stability
+    - Chemlib.QuantumChemistry.Continuum.X12_seminorm_eq_zero_iff_ae_const
+- id: "CORE-QUANT-34"
+  title: Dual-pairing Fenchel conjugation
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/DualPairingFenchel.lean
+  canonical_id: QuantumChemistry.Continuum.DualPairingFenchel
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.DualPairingFenchel
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.fenchel_young
+    - Chemlib.QuantumChemistry.Continuum.fenchel_antitone
+    - Chemlib.QuantumChemistry.Continuum.fenchel_convex
+    - Chemlib.QuantumChemistry.Continuum.fenchel_weak_lsc
+    - Chemlib.QuantumChemistry.Continuum.biconjugate_le
+    - Chemlib.QuantumChemistry.Continuum.fenchel_moreau_eq_of_support
+- id: "CORE-QUANT-35"
+  title: Levy--Lieb density functional
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean
+  canonical_id: QuantumChemistry.Continuum.LevyLiebFunctional
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
+    - Chemlib.QuantumChemistry.Continuum.lieb_le_levyLieb
+    - Chemlib.QuantumChemistry.Continuum.liebFunctional_convex
+    - Chemlib.QuantumChemistry.Continuum.liebFunctional_weak_lsc
+- id: "CORE-QUANT-36"
+  title: Fermionic representability interfaces
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/FermionicRepresentability.lean
+  canonical_id: QuantumChemistry.Continuum.FermionicRepresentability
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.oneRDM_pauli_occupancy
+    - Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representability
+    - Chemlib.QuantumChemistry.Continuum.harriman_density_reproduction
+    - Chemlib.QuantumChemistry.Continuum.harriman_orthonormality
+- id: "CORE-QUANT-37"
+  title: Hellmann--Feynman and virial identities
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/HellmannFeynmanVirial.lean
+  canonical_id: QuantumChemistry.Continuum.HellmannFeynmanVirial
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.hellmann_feynman
+    - Chemlib.QuantumChemistry.Continuum.dilationMap_norm_preserving
+    - Chemlib.QuantumChemistry.Continuum.virial_theorem
+
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03
