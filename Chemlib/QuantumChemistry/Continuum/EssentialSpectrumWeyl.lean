@@ -243,7 +243,7 @@ theorem infinitesimal_orthonormal_eigenvectors_mem_essentialSpectrum
     funext n
     exact hnormeq n
   refine ⟨e, he.1, hweak, ?_⟩
-  simpa [he.2.2]
+  simp [he.2.2]
 
 theorem finite_dim_eigenspace_of_not_mem_essentialSpectrum
     {T : H →ₗ.[ℂ] H} {z : ℂ} (hz : z ∉ essentialSpectrum T) :
