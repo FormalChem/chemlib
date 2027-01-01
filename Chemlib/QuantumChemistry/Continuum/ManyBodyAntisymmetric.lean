@@ -442,10 +442,18 @@ instance instInnerProductSpaceL2As : InnerProductSpace ℂ (L2As N q) :=
 instance instInnerProductSpaceH1As : InnerProductSpace ℂ (H1As N q) :=
   Submodule.innerProductSpace (𝕜 := ℂ) (H1AsSubmodule N q)
 
+theorem isClosed_L2AsSubmodule : IsClosed (L2AsSubmodule N q : Set (L2ManyBody N q)) := by
+  simpa only [L2AsSubmodule, LinearMap.coe_range, ContinuousLinearMap.coe_coe] using
+    (isClosed_range_antisymProjL2 (N := N) (q := q))
+
+theorem isClosed_H1AsSubmodule : IsClosed (H1AsSubmodule N q : Set (SobolevH1 N q)) := by
+  simpa only [H1AsSubmodule, LinearMap.coe_range, ContinuousLinearMap.coe_coe] using
+    (isClosed_range_antisymProjH1 (N := N) (q := q))
+
 instance instCompleteSpaceL2As : CompleteSpace (L2As N q) :=
-  isClosed_range_antisymProjL2.completeSpace_coe
+  isClosed_L2AsSubmodule.completeSpace_coe
 instance instCompleteSpaceH1As : CompleteSpace (H1As N q) :=
-  isClosed_range_antisymProjH1.completeSpace_coe
+  isClosed_H1AsSubmodule.completeSpace_coe
 
 theorem mem_L2AsSubmodule_iff (u : L2ManyBody N q) : u ∈ L2AsSubmodule N q ↔
     ∀ π, permL2 π u = ((Equiv.Perm.sign π : ℤ) : ℂ) • u := by
