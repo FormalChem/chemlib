@@ -9,7 +9,6 @@ public import Chemlib.Foundations.LegendreDuality
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Topology.Semicontinuity.Basic
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
 
 /-! # Fenchel conjugation for real bilinear pairings
 

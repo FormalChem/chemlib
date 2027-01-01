@@ -23,7 +23,6 @@ noncomputable section
 
 namespace Chemlib.QuantumChemistry.Continuum
 
-open Chemlib.QuantumChemistry.Operators
 open scoped InnerProductSpace
 
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]

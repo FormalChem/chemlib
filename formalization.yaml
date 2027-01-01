@@ -14648,6 +14648,7 @@ entries:
   - module: Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK
     declarations:
     - Chemlib.QuantumChemistry.Continuum.X12Seminorm_add_le
+    - Chemlib.QuantumChemistry.Continuum.X12SeminormSq_parallelogram
     - Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1
 - id: "CORE-QUANT-33"
   title: Continuum Hohenberg--Kohn stability

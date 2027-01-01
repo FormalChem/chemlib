@@ -213,7 +213,7 @@ theorem isWeaklyCompactOp_of_finiteRank {K : H →L[ℂ] H} (hK : IsFiniteRankOp
     simpa using norm_sum_le (Finset.univ : Finset (Fin m))
       (fun i => InnerProductSpace.rankOne ℂ (x i) (y i) (u n))
 
-/-- An orthonormal eigen-sequence with weak-null matrix coefficients is essential. -/
+/-- An orthonormal eigen-sequence is weak-null by Bessel's inequality, and is essential. -/
 def IsOrthonormalEigenSeq (T : H →ₗ.[ℂ] H) (z : ℂ) (e : ℕ → T.domain) : Prop :=
   (∀ n, ‖(e n : H)‖ = 1) ∧
     (∀ m n, m ≠ n → ⟪(e m : H), (e n : H)⟫_ℂ = 0) ∧
