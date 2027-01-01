@@ -124,7 +124,7 @@ theorem admissibleSubspaces_zero_iff {H : Type*} [NormedAddCommGroup H]
   · intro hW
     apply (Submodule.eq_bot_iff W).2
     intro x hx
-    letI : FiniteDimensional ℂ W := hW.1
+    let _ : FiniteDimensional ℂ W := hW.1
     have hdim : Module.finrank ℂ W = 0 := le_antisymm hW.2 (Nat.zero_le _)
     have hs : Subsingleton W := Module.finrank_zero_iff.mp hdim
     exact congrArg Subtype.val (hs.elim ⟨x, hx⟩ 0)
@@ -140,12 +140,12 @@ theorem minMaxLevel_zero_eq_groundEnergy (q : ClosedSemiboundedForm V H) :
     constructor
     · rintro ⟨W, hW, rfl⟩
       rw [(admissibleSubspaces_zero_iff W).1 hW]
-      simpa [q.groundEnergy_eq_sInf_top]
+      simp [q.groundEnergy_eq_sInf_top]
     · intro hx
       have : x = q.groundEnergy := by simpa using hx
       subst x
       refine ⟨⊥, (admissibleSubspaces_zero_iff (⊥ : Submodule ℂ H)).mpr rfl, ?_⟩
-      simpa [q.groundEnergy_eq_sInf_top]
+      simp [q.groundEnergy_eq_sInf_top]
   rw [hset, csSup_singleton]
 
 theorem minMaxLevel_mono (q : ClosedSemiboundedForm V H) {k₁ k₂ : ℕ}
@@ -155,7 +155,7 @@ theorem minMaxLevel_mono (q : ClosedSemiboundedForm V H) {k₁ k₂ : ℕ}
     minMaxLevel q k₁ ≤ minMaxLevel q k₂ := by
   apply csSup_le
   · refine ⟨sInf (subspaceFormValues q (⊥ : Submodule ℂ H)ᗮ), ?_⟩
-    exact ⟨⊥, ⟨inferInstance, by simp [Nat.zero_le]⟩, rfl⟩
+    exact ⟨⊥, ⟨inferInstance, by simp⟩, rfl⟩
   · rintro _ ⟨W, hW, rfl⟩
     apply le_csSup hb₂
     refine ⟨W, ?_, rfl⟩

@@ -57,7 +57,7 @@ private theorem nhdsWithin_zero_Ioi_neBot : (nhdsWithin (0 : ℝ) (Ioi 0)).NeBot
 
 theorem hasGeneratorAt_unique {S : C0ContractionSemigroup E} {x y₁ y₂ : E}
     (h₁ : HasGeneratorAt S x y₁) (h₂ : HasGeneratorAt S x y₂) : y₁ = y₂ := by
-  letI : (nhdsWithin (0 : ℝ) (Ioi 0)).NeBot := nhdsWithin_zero_Ioi_neBot
+  let _ : (nhdsWithin (0 : ℝ) (Ioi 0)).NeBot := nhdsWithin_zero_Ioi_neBot
   exact tendsto_nhds_unique h₁ h₂
 
 theorem semigroup_norm_le {S : C0ContractionSemigroup E} {t : ℝ} (ht : 0 ≤ t) (x : E) :
@@ -106,7 +106,6 @@ theorem orbit_hasDerivWithinAt {S : C0ContractionSemigroup E} {x y : E} {t : ℝ
   rw [slope]
   change S.T t ((s - t)⁻¹ • (S.T (s - t) x - x)) =
     (s - t)⁻¹ • (S.T s x - S.T t x)
-  change S.T t ((s - t)⁻¹ • (S.T (s - t) x - x)) = _
   rw [map_smul, smul_sub, map_sub, ← smul_sub]
   congr 1
   rw [hdecomp, S.map_add t (s - t) ht hst.le, ContinuousLinearMap.comp_apply]
@@ -115,7 +114,7 @@ theorem orbit_hasDerivWithinAt {S : C0ContractionSemigroup E} {x y : E} {t : ℝ
 theorem dissipative_of_contraction {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {S : C0ContractionSemigroup H} {x y : H}
     (hxy : HasGeneratorAt S x y) : ⟪x, y⟫_ℝ ≤ 0 := by
-  letI : (nhdsWithin (0 : ℝ) (Ioi 0)).NeBot := nhdsWithin_zero_Ioi_neBot
+  let _ : (nhdsWithin (0 : ℝ) (Ioi 0)).NeBot := nhdsWithin_zero_Ioi_neBot
   have hlim : Tendsto (fun t : ℝ => ⟪x, t⁻¹ • (S.T t x - x)⟫_ℝ)
       (nhdsWithin 0 (Ioi 0)) (nhds (⟪x, y⟫_ℝ)) := by
     have hi : Tendsto (fun z : H => ⟪x, z⟫_ℝ) (nhds y) (nhds (⟪x, y⟫_ℝ)) := by

@@ -130,7 +130,7 @@ theorem heatKernel1D_semigroup_convolution {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
   have hgauss' :
       (∫ y : ℝ, Real.exp (-((s + t) / (4 * s * t) * y ^ 2))) =
         √(Real.pi / ((s + t) / (4 * s * t))) := by
-    convert hgauss using 1 <;> ring
+    convert hgauss using 1; ring_nf
   rw [hgauss']
   unfold heatKernel1D
   have hbase : 0 < 4 * Real.pi * s := by positivity
@@ -181,7 +181,7 @@ theorem heatKernel1D_semigroup_convolution {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
     _ = _ := by
       rw [hconst]
       congr 1
-      ring
+      ring_nf
 
 theorem heatOp1D_pointwise_sq_le {t : ℝ} (ht : 0 < t) (x : ℝ) (f : ℝ → ℝ)
     (hf1 : Integrable (fun y => heatKernel1D t (x - y) * f y) volume)
