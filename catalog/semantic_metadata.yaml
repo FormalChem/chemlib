@@ -4309,7 +4309,7 @@ entries:
     - The essential spectrum is defined by singular Weyl sequences; the equivalence with the Fredholm/essential-spectrum characterization is not established, the converse inclusion from the operator spectrum into the essential spectrum is not established, and the compact perturbation class `IsWeaklyCompactOp` is a sequential weak-compactness condition with no theorem linking it to a Mathlib compactness predicate.
     - '`pointSpectrum` at Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean:42 is a public definition with no use anywhere in the repository.'
   CORE-QUANT-30:
-    record_id: SA-CORE-QUANT-30-v1
+    record_id: SA-CORE-QUANT-30-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound
     reference: Courant and Hilbert, Methods of Mathematical Physics I (1953), Ch. VI; Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1.
@@ -4319,7 +4319,7 @@ entries:
     - '`discrete_eigenspace_finite_below_ess` at Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean:178 concludes only the absence of an infinite orthonormal eigen-sequence; the implication from that to finite-dimensionality of the eigenspace is not formalized, so the theorem name overstates the statement.'
     - The catalog primary theorem has no reference in any of the four new test files.
   CORE-QUANT-31:
-    record_id: SA-CORE-QUANT-31-v1
+    record_id: SA-CORE-QUANT-31-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real
     reference: Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1; Kato, Perturbation Theory for Linear Operators (1966).
@@ -4388,7 +4388,7 @@ entries:
     - The scaling theorems carry no integrability hypotheses, so their Bochner-integral statements are also satisfied vacuously when the integrands are not integrable.
 
   CORE-DYN-10:
-    record_id: SA-CORE-DYN-10-v1
+    record_id: SA-CORE-DYN-10-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.Continuum.hasGeneratorAt_unique
     reference: Hille and Phillips, Functional Analysis and Semi-Groups (1957); Pazy, Semigroups of Linear Operators and Applications to PDE (1983), Ch. 1.
@@ -4400,7 +4400,7 @@ entries:
     - 'The structure field `T : ℝ → E →L[ℝ] E` is defined on all real times while the semigroup law, the contraction bound and strong continuity are asserted only for nonnegative times, leaving `T t` for negative `t` unconstrained.'
     - '`trotter_power_error_bound` is a telescoping difference estimate for two operator powers that states no convergence result; its hypothesis `‖V‖ ≤ 1` is unused and spelled `_hV`.'
   CORE-DYN-11:
-    record_id: SA-CORE-DYN-11-v1
+    record_id: SA-CORE-DYN-11-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.Continuum.heatKernel1D_semigroup_convolution
     reference: Widder, The Heat Equation (1975), Ch. 1; Evans, Partial Differential Equations, 2nd ed. (2010), §2.3.
@@ -4410,7 +4410,7 @@ entries:
     - '`heatOp1D` is a bare function rather than a bounded operator, and it is not connected to the `C0ContractionSemigroup` interface of Chemlib/Dynamics/Continuum/C0Semigroup.lean.'
     - '`heatOp1D_L2_contraction` assumes square-integrability of `heatOp1D t f` as a hypothesis rather than deriving it from square-integrability of `f`; it is phrased with explicit integrability hypotheses and no `MemLp` or `Lp` statement.'
   CORE-DYN-12:
-    record_id: SA-CORE-DYN-12-v1
+    record_id: SA-CORE-DYN-12-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.Continuum.exponential_norm_decay
     reference: Bakry, Gentil and Ledoux, Analysis and Geometry of Markov Diffusion Operators (2014), Ch. 4; Levin, Peres and Wilmer, Markov Chains and Mixing Times (2009), Ch. 12.
@@ -4419,7 +4419,7 @@ entries:
     - Exponential decay is conditional on an explicitly supplied trajectory derivative and strong dissipation inequality; the spectral-gap inequality is a hypothesis in `exponential_norm_sq_decay`, `exponential_norm_decay`, `semigroup_spectral_gap_decay` and `reversibleGenerator_poincare_decay`, and no Poincaré inequality is proved for any continuum operator, the only discharge being the explicit finite two-state witness.
     - '`semigroup_spectral_gap_decay` takes an arbitrary map `A : H → H` with derivative hypotheses assuming the semigroup orbit solves the generator equation; it uses neither `HasGeneratorAt` nor `hasGeneratorAt_semigroup` from Chemlib/Dynamics/Continuum/C0Semigroup.lean, so the bridge between the two entries is not formalized.'
   CORE-DYN-13:
-    record_id: SA-CORE-DYN-13-v1
+    record_id: SA-CORE-DYN-13-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.Continuum.relEntropy_nonneg
     reference: Arnold, Markowich, Toscani and Unterreiter, Comm. Partial Differential Equations 26 (2001), 43; Jüngel, Entropy Methods for Diffusive PDEs (2016), Ch. 3.
