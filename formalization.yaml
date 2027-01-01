@@ -14492,7 +14492,7 @@ entries:
     - Chemlib.Meta.FunPropClasses.continuous_quantity_mk
     - Chemlib.Meta.FunPropClasses.continuous_partitionFn
     - Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp
-- id: "CORE-QUANT-21"
+- id: "CORE-QUANT-38"
   title: Closed semibounded continuum forms
   domain: QuantumChemistry
   kind: core_library

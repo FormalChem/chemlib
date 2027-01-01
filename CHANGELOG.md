@@ -1,5 +1,67 @@
 # Changelog
 
+## [0.38.0] - 2027-01-01
+
+### Continuum Quantum Chemistry and Dynamics
+
+- Added 17 pure-Mathlib `v4.37.1` `Chemlib.QuantumChemistry.Continuum` modules porting
+  47 zero-`TauCeti` `FormalChem-PDE` contracts: `ClosedSemiboundedForm` (closed
+  semibounded Hermitian forms and the Friedrichs associated self-adjoint operator),
+  `ManyBodyConfig` (measure-preserving particle splitting), `ManyBodySobolevH1` (weak
+  coordinate derivatives and the closed-graph Sobolev space), `ManyBodyAntisymmetric`
+  (sign-weighted permutation averages and one-body marginal densities),
+  `ManyBodySobolevL6` (coordinate-wise L⁶ embedding), `CoulombHardy3D`
+  (three-dimensional Coulomb Hardy inequalities with constant four),
+  `ManyBodyQuadraticForm` (many-body forms and relative bounds), `ManyBodyHamiltonian`
+  (self-adjoint many-body Coulomb Hamiltonian), `EssentialSpectrumWeyl` (essential
+  spectrum by singular Weyl sequences, weak-compact perturbation invariance, and an
+  explicit `ℓ²(ℕ)` witness), `InfiniteMinMax` (Courant–Fischer min-max levels and the
+  level-zero ground-energy identity), `OperatorSpectralBridge` (form-to-operator
+  spectral bridges), `AbstractTwoStateHK` (abstract two-state stability estimates),
+  `HohenbergKohnContinuum` (continuum Hohenberg–Kohn stability, with uniqueness
+  explicitly UCP-conditional on `HasUniqueContinuation`), `DualPairingFenchel`
+  (dual-pairing Fenchel duality), `LevyLiebFunctional` (constrained-search Levy–Lieb
+  and Lieb functionals), `FermionicRepresentability` (constructive Coleman ensemble
+  representability and explicit Harriman orbitals), and `HellmannFeynmanVirial`
+  (Hellmann–Feynman and virial identities).
+- Added 4 pure-Mathlib `v4.37.1` `Chemlib.Dynamics.Continuum` modules: `C0Semigroup`
+  (strongly continuous contraction semigroups, generator uniqueness, Lumer–Phillips
+  resolvent bound, and Trotter error estimate), `HeatKernelSemigroup` (normalized
+  Gaussian heat kernel, convolution composition, and L² contraction),
+  `SpectralGapConvergence` (exponential norm decay and reversible spectral-gap bounds),
+  and `SmoluchowskiEntropy` (relative entropy, Fisher information, Gibbs bound,
+  integration-by-parts dissipation, and conditional logarithmic Sobolev decay). The 21
+  new modules add zero extra dependencies, import only Mathlib and existing `Chemlib`
+  modules, and have zero `TauCeti` imports.
+- Added `ChemlibTest/ContinuumManyBody.lean`, `ChemlibTest/ContinuumSpectrum.lean`,
+  `ChemlibTest/ContinuumDFT.lean`, and `ChemlibTest/ContinuumSemigroups.lean`; updated
+  the `Dynamics` and `QuantumChemistry` `All` barrels and
+  `scripts/Chemlib/LintAll.lean`; registered 21 new proved entries in
+  `formalization.yaml` under `CORE-QUANT-22` through `CORE-QUANT-38` and `CORE-DYN-10`
+  through `CORE-DYN-13` (`CORE-QUANT-38` holds the closed-semibounded-form entry because
+  `CORE-QUANT-21` is the historical retired identifier retired into `CORE-QUANT-12`),
+  with metadata in `catalog/semantic_metadata.yaml`.
+
+### Semantic Audit, Compatibility, and Docs
+
+- Audited the 21 new continuum quantum chemistry and dynamics entries dual-blind at
+  `80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9`; the conservative reconciliation yields
+  **3** `verified_faithful` and **18** `verified_with_caveats`, with merged caveats
+  mirrored in `catalog/semantic_metadata.yaml`. The 21 new modules are strictly additive:
+  none of the 441 prior entries changes its watched closure, so zero entries were
+  re-anchored. The ledger covers **462** proved catalog entries with **272**
+  `verified_faithful`, **190** `verified_with_caveats`, **0** `needs_revision`, **0**
+  `stale`, and **9,376** registered theorem declarations.
+- `scripts/api_compat.py --mode semver-minor` reports **0** removed and **0** changed
+  declarations relative to the `v0.34.0` baseline (`catalog/api_baseline.json.gz`
+  unchanged); the `v0.38.0` tree exposes **18,100** public declarations and **147**
+  global `@[simp]` sites (**1,262** added, **0** removed, **0** changed, **0** global
+  `@[simp]` changes).
+- Updated `README.md`, `README.zh-CN.md`, `docs/API_MAP.md`, `docs/zh-CN/API_MAP.md`,
+  `docs/API_EVOLUTION.md`, `docs/zh-CN/API_EVOLUTION.md`, `docs/SEMANTIC_AUDIT.md`, and
+  `docs/zh-CN/SEMANTIC_AUDIT.md`; regenerated `catalog/ai_index.json`,
+  `docs/ASSUMPTION_LEDGER.md` (both languages), and the blueprint sources.
+
 ## [0.37.0] - 2027-01-01
 
 ### Cross-Domain Abstraction Layers and Tactic Density

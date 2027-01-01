@@ -36,7 +36,7 @@ statement and type stable while withholding their body as an implementation deta
 
 **Global `@[simp]` policy.** Global `@[simp]` declarations are part of the public
 simplification surface (the `v0.34.0` baseline has **143** global `@[simp]` attribute sites
-and the `v0.37.0` tree has **147**; `scripts/api_compat.py` reports the count and fails
+and the `v0.38.0` tree has **147**; `scripts/api_compat.py` reports the count and fails
 closed in `--mode semver-minor` when a baseline-recorded site is removed). Adding,
 removing, or changing the statement of a
 global `@[simp]` declaration is a public API change reviewed under the same SemVer rules;
@@ -115,14 +115,14 @@ internally synchronized:
   non-trivial data carriers and at least two distinct external proof-term consumer modules,
   with zero empty-field carriers, zero forwarding stubs, zero `Foundations -> domain`
   reverse imports, zero transitive `Mathlib.MeasureTheory` / `Mathlib.Analysis.Fourier`
-  imports in `Foundations` core (**19/19**), `Composition` (**11/11**), and `Structure` core
+  imports in `Foundations` core (**28/28**), `Composition` (**11/11**), and `Structure` core
   (**19/19**, with the explicit barrel/integral exception
   `Chemlib.Structure.CoulsonFormula` and `Chemlib.Structure.All`), and zero new `*Core` /
   `*Quantity` / `*Dimensional*` overlays (G10); zero `ModelAssumptions` tokens in the kernel
   type index and source/catalog (G1, G2); zero `*Core` (G4), `*Quantity` (G5), and
   `*Instances` (G6) modules; the dimensional-module whitelist (G7); zero same-file namespace
   reopens (G8); and exactly one `## Physical Scope` heading in every non-barrel module (G11,
-  **432 / 432**). Separate `*_nonempty` witnesses are reported but excluded from the headline
+  **479 / 479**). Separate `*_nonempty` witnesses are reported but excluded from the headline
   theorem count; median proof length and the `<= 2`-line proof share are reported alongside.
   The check runs in `.github/workflows/ci.yml`.
 
@@ -146,22 +146,22 @@ internally synchronized:
   `L0`–`L3` derivation depth, or editing caveats without changing any Lean declaration
   signature is a PATCH-level change; additive modules, declarations, attributes, tactics,
   or import paths are MINOR before `v1.0.0`.
-- **Measured `v0.37.0` state.** **480** Lean files under `Chemlib/` (**458** non-barrel
-  modules plus **22** domain `All.lean` barrels) and the root `Chemlib.lean` (**481**
-  compiled modules); **441** proved catalog entries (**441 / 441** carrying unique additive
-  `canonical_id` values alongside immutable `id` keys) with **9,264** registered theorems;
+- **Measured `v0.38.0` state.** **501** Lean files under `Chemlib/` (**479** non-barrel
+  modules plus **22** domain `All.lean` barrels) and the root `Chemlib.lean` (**502**
+  compiled modules); **462** proved catalog entries (**462 / 462** carrying unique additive
+  `canonical_id` values alongside immutable `id` keys) with **9,376** registered theorems;
   **27** audited shared declarations of `Chemlib/Foundations/Premises.lean`; **121**
-  premise structures; **458 / 458** non-barrel modules with exactly one `## Physical Scope`
-  heading; **17,316** public API declarations and **147** global `@[simp]` sites in the
-  `v0.37.0` tree against the `v0.34.0` baseline of **16,838** declarations and **143**
+  premise structures; **479 / 479** non-barrel modules with exactly one `## Physical Scope`
+  heading; **18,100** public API declarations and **147** global `@[simp]` sites in the
+  `v0.38.0` tree against the `v0.34.0` baseline of **16,838** declarations and **143**
   global `@[simp]` sites in `catalog/api_baseline.json.gz` (`removed=0, changed=0,
-  added=478`); **11,316** kernel theorems plus **107** separate `*_nonempty` witnesses
-  (median proof length **4** lines, `<= 2`-line share **28.84%**); **11** kernel-admitted
+  added=1,262`); **11,851** kernel theorems plus **107** separate `*_nonempty` witnesses
+  (median proof length **4** lines, `<= 2`-line share **29.13%**); **11** kernel-admitted
   core classes; **58/58** core `Foundations` / `Composition` / `Structure` modules at
   `MeasureTheory` = 0 and `Analysis.Fourier` = 0; **4** `retired_entries` in
   `formalization.yaml` and **13** historical retired-entry records in the audit ledger;
-  **269** `verified_faithful` / **172** `verified_with_caveats` / **0** `stale` catalog
-  records, with **0 / 441** active entries relying on carried baseline records and
+  **272** `verified_faithful` / **190** `verified_with_caveats` / **0** `stale` catalog
+  records, with **0 / 462** active entries relying on carried baseline records and
   superseded records preserved in **8** chronological archive shards under
   `docs/audit_archive/` (each below 2 MB); `.olean` cache headroom of **1024 MiB** total
   and **128 MiB** per member in `scripts/get_cache.py`. This is a pre-`v1.0.0` candidate
@@ -221,7 +221,7 @@ Two groups of modules are intentionally retained unsplit prior to `v1.0.0`:
 
 Because Lean Reservoir discovers and indexes qualifying repositories automatically,
 `chemlib` is eligible for automatic indexing without requiring a manual pull request to
-`reservoir-index`. Independently of Reservoir indexing eligibility, `v0.37.0` remains a
+`reservoir-index`. Independently of Reservoir indexing eligibility, `v0.38.0` remains a
 pre-`v1.0.0` release pending external human domain-chemist review of the catalog before
 the `v1.0.0` freeze.
 
@@ -262,6 +262,32 @@ baseline-recorded global `@[simp]` site is removed. Twenty-two new catalog entri
 audited dual-blind at `64ddbc94c44fd4bf22560809104e6a245adfe9eb`; the ledger records 392
 watch-set anchor refreshes at the same commit and **269** `verified_faithful` / **172**
 `verified_with_caveats` / **0** `stale` across **441** entries.
+
+### 3.6 Continuum quantum chemistry and dynamics (`v0.38.0`)
+
+`v0.38.0` is an additive MINOR release with **0** removed and **0** changed declarations
+relative to the `v0.34.0` baseline (`1,262` added public declarations; **147** global
+`@[simp]` sites, unchanged from `v0.37.0`). The release adds 21 pure-Mathlib `v4.37.1`
+continuum modules with zero extra dependencies and zero `TauCeti` imports: 17
+`Chemlib.QuantumChemistry.Continuum` modules (`ClosedSemiboundedForm`, `ManyBodyConfig`,
+`ManyBodySobolevH1`, `ManyBodyAntisymmetric`, `ManyBodySobolevL6`, `CoulombHardy3D`,
+`ManyBodyQuadraticForm`, `ManyBodyHamiltonian`, `EssentialSpectrumWeyl`,
+`InfiniteMinMax`, `OperatorSpectralBridge`, `AbstractTwoStateHK`, `HohenbergKohnContinuum`,
+`DualPairingFenchel`, `LevyLiebFunctional`, `FermionicRepresentability`, and
+`HellmannFeynmanVirial`), including 47 zero-`TauCeti` `FormalChem-PDE` contracts, the
+Weyl singular-sequence essential spectrum with weak-compact perturbation invariance and an
+explicit `ℓ²(ℕ)` witness, infinite-dimensional min-max quantities, dual-pairing Fenchel
+duality, the Levy–Lieb functional, constructive Coleman ensemble representability with
+explicit Harriman orbitals, and Hellmann–Feynman and virial identities; and 4
+`Chemlib.Dynamics.Continuum` modules (`C0Semigroup`, `HeatKernelSemigroup`,
+`SpectralGapConvergence`, and `SmoluchowskiEntropy`). The continuum Hohenberg–Kohn
+uniqueness statement is UCP-conditional on the explicit `HasUniqueContinuation` hypothesis
+and is disclosed as such. Twenty-one new catalog entries were audited dual-blind at
+`80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9`; the ledger records **3** `verified_faithful` /
+**18** `verified_with_caveats` / **0** `stale` for the new entries, zero anchor refreshes,
+and **272** `verified_faithful` / **190** `verified_with_caveats` / **0** `stale` across
+**462** entries. The closed-semibounded-form entry is registered under `CORE-QUANT-38`
+because `CORE-QUANT-21` is the historical retired identifier retired into `CORE-QUANT-12`.
 
 ## 4. Promotion rules
 
