@@ -14,6 +14,7 @@ import yaml
 
 import architecture_metrics as architecture
 import audit
+import api_compat
 import build_blueprint as blueprint
 import check_repo as repo
 import docs_build
@@ -29,6 +30,26 @@ def rejects(message, fn, *args, **kwargs):
             raise
         return
     raise AssertionError(f"accepted bad input, expected {message}")
+
+
+def api_compat_checks():
+    """The minor-compatibility mode fails closed for every breaking change class."""
+    current = {"kept": {"module": "A", "kind": "theorem", "hyps": [],
+                         "concl_head": "Eq", "concl_consts": []}}
+    simp = ["Chemlib.A:1", "Chemlib.B:2"]
+
+    def run(old, old_simp=None):
+        baseline = {"version": "v0.36.0", "declarations": old}
+        if old_simp is not None:
+            baseline["global_simp_declarations"] = old_simp
+        with patch.object(api_compat, "rows", return_value=current), \
+                patch.object(api_compat, "global_simp_declarations", return_value=simp), \
+                patch.object(api_compat, "read_baseline", return_value=baseline):
+            return api_compat.main(["--mode", "semver-minor"])
+
+    assert run({"kept": current["kept"], "removed": current["kept"]}) == 1
+    assert run({"kept": {**current["kept"], "concl_head": "LE"}}) == 1
+    assert run({"kept": current["kept"]}, ["Chemlib.A:1", "Chemlib.B:2", "Chemlib.C:3"]) == 1
 
 
 def block(row):
@@ -1230,6 +1251,7 @@ end Chemlib.Probe
 
 if __name__ == "__main__":
     os.chdir(repo.ROOT)
+    api_compat_checks()
     architecture_checks()
     architecture_gate_checks()
     source_checks()

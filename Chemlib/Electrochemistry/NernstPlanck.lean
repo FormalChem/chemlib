@@ -84,12 +84,15 @@ structure NernstPlanckSystem extends ThermalState, FaradayConstant where
   mobility_pos : 0 < u
 
 /-- Compatibility migration alias for `ThermalState.R_pos`. -/
+@[deprecated "Use ThermalState.R_pos." (since := "2026-12-31")]
 theorem NernstPlanckSystem.gas_pos (self : NernstPlanckSystem) : 0 < self.R := self.R_pos
 
 /-- Compatibility migration alias for `ThermalState.T_pos`. -/
+@[deprecated "Use ThermalState.T_pos." (since := "2026-12-31")]
 theorem NernstPlanckSystem.temperature_pos (self : NernstPlanckSystem) : 0 < self.T := self.T_pos
 
 /-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
+@[deprecated "Use FaradayConstant.F_pos." (since := "2026-12-31")]
 theorem NernstPlanckSystem.faraday_pos (self : NernstPlanckSystem) : 0 < self.F := self.F_pos
 
 theorem model_nonempty : Nonempty NernstPlanckSystem :=
@@ -122,7 +125,7 @@ theorem flux_from_potential {c phi : ℝ → ℝ} {x g p : ℝ} (v : ℝ)
       flux (diffusivity M) (chargeFactor M) (c x) g p v := by
   rw [(idealPotential_gradient M hc hp hpos).deriv]
   unfold flux diffusivity chargeFactor
-  field_simp [M.gas_pos.ne', M.temperature_pos.ne', hpos.ne']
+  field_simp [M.R_pos.ne', M.T_pos.ne', hpos.ne']
   ring
 
 theorem stagnant_flux (c g p : ℝ) :
@@ -134,7 +137,7 @@ theorem stagnant_flux (c g p : ℝ) :
 theorem equilibrium_slope {c g p : ℝ}
     (h : flux (diffusivity M) (chargeFactor M) c g p 0 = 0) :
     g = -(chargeFactor M) * c * p := by
-  have hd : 0 < diffusivity M := mul_pos M.mobility_pos (mul_pos M.gas_pos M.temperature_pos)
+  have hd : 0 < diffusivity M := mul_pos M.mobility_pos (mul_pos M.R_pos M.T_pos)
   apply mul_left_cancel₀ hd.ne'
   unfold flux at h
   linear_combination -h
@@ -160,7 +163,7 @@ theorem equilibrium_boltzmann (x : ℝ) :
     c x = c 0 * Real.exp (-(chargeFactor M) * (phi x - phi 0)) := by
   have h := equilibrium_potential M hc hp hpos heq x
   unfold idealPotential electrochemFun at h
-  have hd := donnan_equilibrium_composition M.gas_pos M.temperature_pos (hpos 0) (hpos x)
+  have hd := donnan_equilibrium_composition M.R_pos M.T_pos (hpos 0) (hpos x)
     (show M.z*M.F*phi 0 + M.R*M.T*Real.log (c 0) =
       M.z*M.F*phi x + M.R*M.T*Real.log (c x) by linarith only [h])
   unfold donnanConcentration donnanRatio at hd
@@ -174,7 +177,7 @@ theorem equilibrium_nernst (x : ℝ) :
     phi x - phi 0 = M.R * M.T * Real.log (c 0 / c x) / (M.z * M.F) := by
   have h := equilibrium_potential M hc hp hpos heq x
   unfold idealPotential electrochemFun at h
-  rw [Real.log_div (hpos 0).ne' (hpos x).ne', eq_div_iff (mul_ne_zero M.charged M.faraday_pos.ne')]
+  rw [Real.log_div (hpos 0).ne' (hpos x).ne', eq_div_iff (mul_ne_zero M.charged M.F_pos.ne')]
   linear_combination h
 
 /-- For constant potential slope p the reduced slope is b = z F p / (R T). -/
@@ -342,7 +345,7 @@ theorem binary_salt_flux_of_zero_current {a b x gPlus gMinus p : ℝ}
   have hg := hp'.unique (hm.congr_of_eventuallyEq hcLocal)
   have hflux : flux a (chargeFactor M) (cPlus x) gPlus p 0 =
       flux b (-(chargeFactor M)) (cMinus x) gMinus p 0 := by
-    apply mul_left_cancel₀ (mul_ne_zero M.charged M.faraday_pos.ne')
+    apply mul_left_cancel₀ (mul_ne_zero M.charged M.F_pos.ne')
     linear_combination hI
   refine ⟨hcAt, hg, hflux, hflux.symm.trans ?_⟩
   apply binary_salt_flux ha hb

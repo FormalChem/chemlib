@@ -14056,6 +14056,403 @@ entries:
     - Chemlib.Bridges.coupled_quotient
     - Chemlib.Bridges.coupledWork_units
     - Chemlib.Bridges.coupledWork_reverse
+- id: M7-W1-LegendreDuality
+  title: Legendre duality and Fenchel bounds
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/LegendreDuality.lean
+  canonical_id: Foundations.LegendreDuality
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.LegendreDuality
+    declarations:
+    - Chemlib.Foundations.LegendreDuality.fenchel_young
+    - Chemlib.Foundations.LegendreDuality.fenchel_biconjugate
+    - Chemlib.Foundations.LegendreDuality.fenchel_conjugate_attained
+    - Chemlib.Foundations.LegendreDuality.fenchel_conjugate_subgradient
+    - Chemlib.Foundations.LegendreDuality.fenchel_conjugate_deriv_eq
+    - Chemlib.Foundations.LegendreDuality.legendre_deriv_inv
+    - Chemlib.Foundations.LegendreDuality.proper_const
+- id: M7-W2-ConjugatePotential
+  title: Conjugate potentials and response symmetry
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/ConjugatePotential.lean
+  canonical_id: Foundations.ConjugatePotential
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.ConjugatePotential
+    declarations:
+    - Chemlib.Foundations.ConjugatePotential.maxwell_hessian_symm
+    - Chemlib.Foundations.ConjugatePotential.response_posSemidef_of_convex
+    - Chemlib.Foundations.ConjugatePotential.conjugateVariables_apply
+- id: M7-W3-ExtensiveHomogeneity
+  title: Extensive homogeneity and Euler identities
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/ExtensiveHomogeneity.lean
+  canonical_id: Foundations.ExtensiveHomogeneity
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.ExtensiveHomogeneity
+    declarations:
+    - Chemlib.Foundations.ExtensiveHomogeneity.euler_homogeneous
+    - Chemlib.Foundations.ExtensiveHomogeneity.euler_identity
+    - Chemlib.Foundations.ExtensiveHomogeneity.euler_sum
+    - Chemlib.Foundations.ExtensiveHomogeneity.gibbs_duhem_residual
+- id: M7-W4-LegendreMaxwellBridge
+  title: Legendre and Maxwell domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/LegendreMaxwellBridge.lean
+  canonical_id: Bridges.LegendreMaxwellBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.LegendreMaxwellBridge
+    declarations:
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_star_eq_realFenchelConjugate
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_young
+    - Chemlib.Bridges.LegendreMaxwellBridge.legendreStability_fenchel_attained
+    - Chemlib.Bridges.LegendreMaxwellBridge.maxwell_response_symmetry
+    - Chemlib.Bridges.LegendreMaxwellBridge.vanDerWaals_response_nonneg
+- id: M7-W5-EulerGibbsDuhemBridge
+  title: Euler and Gibbs--Duhem domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/EulerGibbsDuhemBridge.lean
+  canonical_id: Bridges.EulerGibbsDuhemBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.EulerGibbsDuhemBridge
+    declarations:
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_euler_identity
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.gibbsDuhem_residual_zero
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_gibbs_euler
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.idealSolution_moleFraction_euler_zero
+    - Chemlib.Bridges.EulerGibbsDuhemBridge.catalyticCycle_euler_sum
+- id: M7-W6-PotentialTactics
+  title: Potential duality and homogeneity tactics
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/PotentialTactics.lean
+  canonical_id: Meta.PotentialTactics
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.PotentialTactics
+    declarations:
+    - Chemlib.Meta.PotentialTactics.legendre_realPairing_apply
+    - Chemlib.Meta.PotentialTactics.legendre_realPairing_zero
+    - Chemlib.Meta.PotentialTactics.legendre_conjugate_attainment
+    - Chemlib.Meta.PotentialTactics.legendre_conjugate_subgradient
+    - Chemlib.Meta.PotentialTactics.legendre_conjugate_derivative
+    - Chemlib.Meta.PotentialTactics.legendre_derivative_inverse
+    - Chemlib.Meta.PotentialTactics.euler_homogeneous_apply
+    - Chemlib.Meta.PotentialTactics.euler_identity_apply
+    - Chemlib.Meta.PotentialTactics.euler_sum_apply
+    - Chemlib.Meta.PotentialTactics.euler_gibbsDuhem_apply
+    - Chemlib.Meta.PotentialTactics.euler_residual_iff
+    - Chemlib.Meta.PotentialTactics.euler_zero_degree
+
+- id: M7-W7-OnsagerResponse
+  title: Onsager response operators and dissipation
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/OnsagerResponse.lean
+  canonical_id: Foundations.OnsagerResponse
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.OnsagerResponse
+    declarations:
+    - Chemlib.Foundations.OnsagerResponse.parity_square
+    - Chemlib.Foundations.OnsagerResponse.parity_symmetric
+    - Chemlib.Foundations.OnsagerResponse.onsager_casimir
+    - Chemlib.Foundations.OnsagerResponse.even_parity_symmetric
+    - Chemlib.Foundations.OnsagerResponse.dissipation_transpose
+    - Chemlib.Foundations.OnsagerResponse.dissipation_symmetricPart
+    - Chemlib.Foundations.OnsagerResponse.response_dissipation_nonneg
+    - Chemlib.Foundations.OnsagerResponse.isPositiveSemidefinite_add
+    - Chemlib.Foundations.OnsagerResponse.parallelConductance_positive
+    - Chemlib.Foundations.OnsagerResponse.seriesConductanceScalar_pos
+    - Chemlib.Foundations.OnsagerResponse.seriesConductanceMatrix_posDef
+    - Chemlib.Foundations.OnsagerResponse.scalar_positive
+    - Chemlib.Foundations.OnsagerResponse.twoStateResponseOperator_nonzero
+- id: M7-W8-ReversibleGenerator
+  title: Detailed-balance generators and spectral relaxation
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/ReversibleGenerator.lean
+  canonical_id: Foundations.ReversibleGenerator
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.ReversibleGenerator
+    declarations:
+    - Chemlib.Foundations.ReversibleGenerator.weighted_self_adjoint
+    - Chemlib.Foundations.ReversibleGenerator.dirichlet_form
+    - Chemlib.Foundations.ReversibleGenerator.weightedInner_self_pos
+    - Chemlib.Foundations.ReversibleGenerator.dissipative
+    - Chemlib.Foundations.ReversibleGenerator.eigenvalue_nonpos
+    - Chemlib.Foundations.ReversibleGenerator.trajectory_relaxation
+    - Chemlib.Foundations.ReversibleGenerator.shifted_perron_root
+    - Chemlib.Foundations.ReversibleGenerator.symmetricSimilarity_isSymm
+    - Chemlib.Foundations.ReversibleGenerator.similarity_rayleigh_at_eigenvector
+    - Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_Q_ne_zero
+    - Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_dirichlet
+    - Chemlib.Foundations.ReversibleGenerator.twoStateGenerator_gap
+- id: M7-W9-ResponseSpectrumBridge
+  title: Cross-domain response and spectrum bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/ResponseSpectrumBridge.lean
+  canonical_id: Bridges.ResponseSpectrumBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.ResponseSpectrumBridge
+    declarations:
+    - Chemlib.Bridges.ResponseSpectrumBridge.scalar_response_nonneg
+    - Chemlib.Bridges.ResponseSpectrumBridge.linear_transport_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.fick_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.de_donder_response
+    - Chemlib.Bridges.ResponseSpectrumBridge.dynamics_detailed_balance_response
+- id: M7-W10-ResponseTactics
+  title: Dissipation proof tactic
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/ResponseTactics.lean
+  canonical_id: Meta.ResponseTactics
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.ResponseTactics
+    declarations:
+    - Chemlib.Meta.ResponseTactics.flux_force_nonneg
+    - Chemlib.Meta.ResponseTactics.linear_transport_dissip
+    - Chemlib.Meta.ResponseTactics.response_dissip
+
+- id: M7-W11-RitzVariational
+  title: Rayleigh--Ritz variational principles
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/RitzVariational.lean
+  canonical_id: Foundations.RitzVariational
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.RitzVariational
+    declarations:
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_smul
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_eigenvector
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_ge_minEig
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_subspace_anti
+    - Chemlib.Foundations.RitzVariational.rayleighQuotient_eq_minEig_iff
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_isHermitian
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_offDiagonal
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_lower
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_trial_upper
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_attained
+    - Chemlib.Foundations.RitzVariational.twoStateRitzMatrix_minEig
+- id: M7-W12-EntropyVariational
+  title: Entropy variational principles
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/EntropyVariational.lean
+  canonical_id: Foundations.EntropyVariational
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.EntropyVariational
+    declarations:
+    - Chemlib.Foundations.EntropyVariational.boltzmannDist_pos
+    - Chemlib.Foundations.EntropyVariational.boltzmannDist_isProbDist
+    - Chemlib.Foundations.EntropyVariational.klDivergence_nonneg
+    - Chemlib.Foundations.EntropyVariational.klDivergence_eq_zero_iff
+    - Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_eq_equilibrium_add_kl
+    - Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_ge_equilibrium
+    - Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_eq_equilibrium_iff
+    - Chemlib.Foundations.EntropyVariational.jensen_free_energy_bound
+    - Chemlib.Foundations.EntropyVariational.bogoliubov_upper_bound
+- id: M7-W13-VariationalBridge
+  title: Variational domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/VariationalBridge.lean
+  canonical_id: Bridges.VariationalBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.VariationalBridge
+    declarations:
+    - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_rayleigh_bound
+    - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_subspace_nesting
+    - Chemlib.Bridges.VariationalBridge.boltzmannDist_eq_boltz
+    - Chemlib.Bridges.VariationalBridge.freeEnergy_eq_equilibriumFreeEnergy
+    - Chemlib.Bridges.VariationalBridge.expectation_eq_boltzmann_sum
+    - Chemlib.Bridges.VariationalBridge.quantumHamiltonian_minimizer
+    - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_nonneg
+    - Chemlib.Bridges.VariationalBridge.boltzmannGibbs_kl_eq_zero
+    - Chemlib.Bridges.VariationalBridge.freeEnergyPerturbation_bogoliubov
+- id: M7-W14-DissipativeChannel
+  title: Monotone dissipative channels
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/DissipativeChannel.lean
+  canonical_id: Foundations.DissipativeChannel
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.DissipativeChannel
+    declarations:
+    - Chemlib.Foundations.MonotoneChannel.dissipation_nonneg
+    - Chemlib.Foundations.MonotoneChannel.dissipation_eq_zero_iff
+    - Chemlib.Foundations.MonotoneChannel.flux_pos_iff
+    - Chemlib.Foundations.MonotoneChannel.flux_neg_iff
+    - Chemlib.Foundations.MonotoneChannel.flux_eq_zero_iff
+    - Chemlib.Foundations.MonotoneChannel.dissipation_pos_of_ne_zero
+    - Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_nonneg
+    - Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_eq_zero_iff
+    - Chemlib.Foundations.DeDonderChannel.deDonder_flux_pos_iff
+    - Chemlib.Foundations.DeDonderChannel.deDonder_flux_neg_iff
+    - Chemlib.Foundations.DeDonderChannel.deDonder_entropyRate_nonneg
+    - Chemlib.Foundations.twoConductanceChannel_dissipation
+    - Chemlib.Foundations.DeDonderChannel.asymmetricDeDonderChannel_dissipation_pos
+
+- id: M7-W15-FluxContinuity
+  title: Flux continuity and conservation balances
+  domain: Foundations
+  kind: core_library
+  path: Chemlib/Foundations/FluxContinuity.lean
+  canonical_id: Foundations.FluxContinuity
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Foundations.FluxContinuity
+    declarations:
+    - Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_outflow
+    - Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_no_generation
+    - Chemlib.Foundations.FluxContinuity.conservation_sum
+    - Chemlib.Foundations.FluxContinuity.flux_const_of_deriv_zero
+    - Chemlib.Foundations.FluxContinuity.flux_const_on_Icc
+    - Chemlib.Foundations.FluxContinuity.flux_eq_initial_add_source_mul
+    - Chemlib.Foundations.FluxContinuity.left_nullspace_dot_zero
+    - Chemlib.Foundations.FluxContinuity.moiety_deriv_zero
+    - Chemlib.Foundations.FluxContinuity.moiety_conserved
+    - Chemlib.Foundations.FluxContinuity.isomerization_total_conserved
+    - Chemlib.Foundations.FluxContinuity.isomerization_moiety_conserved
+
+- id: M7-W16-DissipativeChannelBridge
+  title: Dissipative channel domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/DissipativeChannelBridge.lean
+  canonical_id: Bridges.DissipativeChannelBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.DissipativeChannelBridge
+    declarations:
+    - Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_eq_zero_iff
+    - Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_eq_zero_iff
+    - Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_eq_zero_iff
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_affinity_eq_domain
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_networkProduction
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_dissipation_eq_networkProduction
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_nonneg
+    - Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_eq_zero_iff
+
+- id: M7-W17-FluxContinuityBridge
+  title: Flux continuity domain bridges
+  domain: Bridges
+  kind: core_library
+  path: Chemlib/Bridges/FluxContinuityBridge.lean
+  canonical_id: Bridges.FluxContinuityBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Bridges.FluxContinuityBridge
+    declarations:
+    - Chemlib.Bridges.FluxContinuityBridge.stoichiometric_left_nullspace
+    - Chemlib.Bridges.FluxContinuityBridge.stoichiometric_moiety_conserved
+    - Chemlib.Bridges.FluxContinuityBridge.cstr_steady_outflow
+    - Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant
+
+- id: M7-W18-BalanceTactics
+  title: Balance simplification and tactic support
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/BalanceTactics.lean
+  canonical_id: Meta.BalanceTactics
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.BalanceTactics
+    declarations:
+    - Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg
+
+- id: M7-W19-PositivityPremises
+  title: Premise and low-layer quantity positivity automation
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/PositivityPremises.lean
+  canonical_id: Meta.PositivityPremises
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.PositivityPremises
+    declarations:
+    - Chemlib.Meta.PositivityPremises.quantity_rpow_value_pos_of_value_pos
+- id: M7-W20-PositivityClasses
+  title: Certified class projection positivity automation
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/PositivityClasses.lean
+  canonical_id: Meta.PositivityClasses
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.PositivityClasses
+    declarations:
+    - Chemlib.Meta.PositivityClasses.canonical_partitionZ_pos
+- id: M7-W21-GcongrClasses
+  title: Monotonicity automation for chemistry abstractions
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/GcongrClasses.lean
+  canonical_id: Meta.GcongrClasses
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.GcongrClasses
+    declarations:
+    - Chemlib.Meta.GcongrClasses.quantity_add_right
+    - Chemlib.Meta.GcongrClasses.quantity_qpow
+    - Chemlib.Meta.GcongrClasses.partitionFn_energy
+- id: M7-W22-FunPropClasses
+  title: Function property automation for chemistry abstractions
+  domain: Meta
+  kind: core_library
+  path: Chemlib/Meta/FunPropClasses.lean
+  canonical_id: Meta.FunPropClasses
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Meta.FunPropClasses
+    declarations:
+    - Chemlib.Meta.FunPropClasses.continuous_quantity_mk
+    - Chemlib.Meta.FunPropClasses.continuous_partitionFn
+    - Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03

@@ -138,3 +138,71 @@
 \uses{Chemlib.Foundations.LinearTransportClass}
 \proves{Chemlib.Foundations.PerronFrobenius.exists_perron}
 \noindent\textit{Primary literature:} Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Ch. 8; Berman and Plemmons, Nonnegative Matrices in the Mathematical Sciences (1994).\par
+
+\section{Legendre duality and Fenchel bounds}
+\label{Chemlib.Foundations.LegendreDuality}
+\lean{Chemlib.Foundations.LegendreDuality}
+\leanok
+\proves{Chemlib.Foundations.LegendreDuality.fenchel_young}
+\noindent\textit{Primary literature:} R. T. Rockafellar, Convex Analysis (Princeton University Press, 1970), Ch. 30–31.\par
+
+\section{Rayleigh--Ritz variational principles}
+\label{Chemlib.Foundations.RitzVariational}
+\lean{Chemlib.Foundations.RitzVariational}
+\leanok
+\uses{Chemlib.Foundations.CourantFischer}
+\proves{Chemlib.Foundations.RitzVariational.rayleighQuotient_ge_minEig}
+\noindent\textit{Primary literature:} W. Ritz, Über eine neue Methode zur Lösung gewisser Variationsprobleme der mathematischen Physik, J. Reine Angew. Math. 135 (1909); M. Reed and B. Simon, Methods of Modern Mathematical Physics IV (1978).\par
+
+\section{Entropy variational principles}
+\label{Chemlib.Foundations.EntropyVariational}
+\lean{Chemlib.Foundations.EntropyVariational}
+\leanok
+\uses{Chemlib.Foundations.JensenConvexity}
+\proves{Chemlib.Foundations.EntropyVariational.gibbsFreeEnergy_ge_equilibrium}
+\noindent\textit{Primary literature:} T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed. (2006); N. N. Bogoliubov, J. Phys. USSR 11 (1947).\par
+
+\section{Monotone dissipative channels}
+\label{Chemlib.Foundations.DissipativeChannel}
+\lean{Chemlib.Foundations.DissipativeChannel}
+\leanok
+\proves{Chemlib.Foundations.MonotoneChannel.dissipation_nonneg}
+\noindent\textit{Primary literature:} S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 5; T. De Donder and P. Van Rysselberghe, Thermodynamic Theory of Affinity (1936).\par
+
+\section{Flux continuity and conservation balances}
+\label{Chemlib.Foundations.FluxContinuity}
+\lean{Chemlib.Foundations.FluxContinuity}
+\leanok
+\proves{Chemlib.Foundations.FluxContinuity.moiety_conserved}
+\noindent\textit{Primary literature:} R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (2002); J. C. Slattery and L. Sagis, Interfacial Transport Phenomena (2007).\par
+
+\section{Conjugate potentials and response symmetry}
+\label{Chemlib.Foundations.ConjugatePotential}
+\lean{Chemlib.Foundations.ConjugatePotential}
+\leanok
+\uses{Chemlib.Foundations.LegendreDuality}
+\proves{Chemlib.Foundations.ConjugatePotential.maxwell_hessian_symm}
+\noindent\textit{Primary literature:} H. B. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 5; R. T. Rockafellar, Convex Analysis (1970).\par
+
+\section{Extensive homogeneity and Euler identities}
+\label{Chemlib.Foundations.ExtensiveHomogeneity}
+\lean{Chemlib.Foundations.ExtensiveHomogeneity}
+\leanok
+\proves{Chemlib.Foundations.ExtensiveHomogeneity.euler_homogeneous}
+\noindent\textit{Primary literature:} H. B. Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 3; R. T. Rockafellar, Convex Analysis (1970).\par
+
+\section{Onsager response operators and dissipation}
+\label{Chemlib.Foundations.OnsagerResponse}
+\lean{Chemlib.Foundations.OnsagerResponse}
+\leanok
+\uses{Chemlib.Foundations.LinearTransportClass}
+\proves{Chemlib.Foundations.OnsagerResponse.onsager_casimir}
+\noindent\textit{Primary literature:} L. Onsager, Reciprocal relations in irreversible processes I–II, Phys. Rev. 37–38 (1931); S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962).\par
+
+\section{Detailed-balance generators and spectral relaxation}
+\label{Chemlib.Foundations.ReversibleGenerator}
+\lean{Chemlib.Foundations.ReversibleGenerator}
+\leanok
+\uses{Chemlib.Foundations.CourantFischer,Chemlib.Foundations.PerronFrobenius}
+\proves{Chemlib.Foundations.ReversibleGenerator.shifted_perron_root}
+\noindent\textit{Primary literature:} S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 10; R. A. Horn and C. R. Johnson, Matrix Analysis, 2nd ed. (2013).\par

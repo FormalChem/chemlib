@@ -410,6 +410,53 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 `ChemlibTest/TacticsUnits.lean`（`chemlib_crn`、`chemlib_maxwell`、`chemlib_convert` 与
 `chemlib_interval` 的正面与负面守卫检查）。
 
+### 抽象与自动化模块（`v0.37.0`）
+
+九个低层 `Chemlib.Foundations` 抽象模块：
+
+| 模块 | 范围 |
+| --- | --- |
+| `Chemlib.Foundations.LegendreDuality` | 对偶配对的 Fenchel 共轭、`fenchel_young`、`fenchel_biconjugate`、共轭可达与次梯度结果，以及逆导数刻画 |
+| `Chemlib.Foundations.ConjugatePotential` | 由势梯度给出的共轭变量、`maxwell_hessian_symm` 与标量半正定响应 |
+| `Chemlib.Foundations.ExtensiveHomogeneity` | 开锥齐次性、Euler 齐次定理、有限坐标求和形式与 Gibbs–Duhem 残差 |
+| `Chemlib.Foundations.OnsagerResponse` | 时间反演宇称矩阵、含 Onsager–Casimir 字段的响应算子、耗散对称性与电导见证 |
+| `Chemlib.Foundations.ReversibleGenerator` | 具正不变权重的细致平衡生成元、加权自伴性、谱隙、轨线弛豫与平移 Perron 根 |
+| `Chemlib.Foundations.RitzVariational` | Rayleigh 商、最小特征值界、试验子空间单调性、驻点刻画与二态矩阵见证 |
+| `Chemlib.Foundations.EntropyVariational` | 有限相对熵、Gibbs 恒等式、自由能变分界与 Bogoliubov 上界 |
+| `Chemlib.Foundations.DissipativeChannel` | 单调标量通道与 De Donder 通道的耗散与熵产生非负性 |
+| `Chemlib.Foundations.FluxContinuity` | 控制体衡算、稳态通量连续性与化学计量左零空间守恒量 |
+
+六个实质性的 `Chemlib.Bridges` 实例化模块：
+
+| 模块 | 范围 |
+| --- | --- |
+| `Chemlib.Bridges.LegendreMaxwellBridge` | 领域势上的 Legendre 稳定性变换与 Maxwell 关系，以及条件 van der Waals 响应界 |
+| `Chemlib.Bridges.EulerGibbsDuhemBridge` | Gibbs–Duhem 势、理想溶液与催化速率分布上的 Euler 恒等式 |
+| `Chemlib.Bridges.ResponseSpectrumBridge` | 线性输运、Fick 扩散、熵产生、De Donder 亲和势与细致平衡上的响应与可逆谱实例化 |
+| `Chemlib.Bridges.VariationalBridge` | 试验框架、投影哈密顿量、Boltzmann 分布与微扰 API 上的 Rayleigh–Ritz 与熵变分实例化 |
+| `Chemlib.Bridges.DissipativeChannelBridge` | Butler–Volmer、线性输运、Fick 平板与 De Donder 到单调耗散通道的桥接 |
+| `Chemlib.Bridges.FluxContinuityBridge` | 化学计量、CSTR 与稳态 Fick 平板到通量连续性定理的桥接 |
+
+可选启用的 `Chemlib.Meta` 自动化模块：
+
+| 模块 | 范围 |
+| --- | --- |
+| `Chemlib.Meta.PositivityPremises` | 15 个低层 `@[positivity]` 扩展（十个前提投影与 `Quantity.value`/`exp`/`abs`/`qpow`/`rpow`），由 `Chemlib.Meta.Basic` 导入，传递覆盖 431 个模块 |
+| `Chemlib.Meta.PositivityClasses` | 10 个经认证类型类投影 `@[positivity]` 扩展 |
+| `Chemlib.Meta.GcongrClasses` | 20 条 `@[gcongr]` 单调性规则 |
+| `Chemlib.Meta.FunPropClasses` | 11 条 `@[fun_prop]` 连续性与可微性规则 |
+| `Chemlib.Meta.PotentialSimpSets` | `chemlib_legendre_simp` 与 `chemlib_euler_simp` 属性 |
+| `Chemlib.Meta.BalanceSimpSets` | `chemlib_balance_simp` 属性 |
+| `Chemlib.Meta.VariationalSimpSets` | `chemlib_variational_simp` 属性 |
+| `Chemlib.Meta.PotentialTactics` | `chemlib_legendre` 与 `chemlib_euler` 策略 |
+| `Chemlib.Meta.ResponseTactics` | `chemlib_dissip` 策略 |
+| `Chemlib.Meta.BalanceTactics` | `chemlib_balance` 策略 |
+| `Chemlib.Meta.AbstractionSimpSets` | `chemlib_abstraction_simp` 策略与变分注册 |
+
+回归套件：`ChemlibTest/AbstractionsPotential.lean`、
+`ChemlibTest/AbstractionsResponse.lean`、`ChemlibTest/AbstractionsVariational.lean`、
+`ChemlibTest/AbstractionsBalance.lean` 与 `ChemlibTest/AutomationDensity.lean`。
+
 ## 3. SI 单位与量纲定律
 
 ### `Chemlib.Foundations.Units`
@@ -559,6 +606,14 @@ example : Pressure + Volume = Energy := by dim_eq
   使用的化学计量与热力学代数引理。
 - `@[chemlib_maxwell_simp]`（`Chemlib.Meta.MaxwellTactics`）—— 供 `chemlib_maxwell` 使用的
   Jacobian、Legendre 变换与带符号偏导数化简引理。
+- `@[chemlib_legendre_simp]` 与 `@[chemlib_euler_simp]`（`Chemlib.Meta.PotentialSimpSets`）——
+  供 `chemlib_legendre` 与 `chemlib_euler` 使用的 Fenchel/Legendre 对偶与 Euler/Gibbs–Duhem
+  恒等式可选化简规则。
+- `@[chemlib_balance_simp]`（`Chemlib.Meta.BalanceSimpSets`）—— 供 `chemlib_balance` 使用的
+  平衡与耗散恒等式可选化简规则。
+- `@[chemlib_variational_simp]`（`Chemlib.Meta.VariationalSimpSets`，由
+  `Chemlib.Meta.AbstractionSimpSets` 填充）—— 供 `chemlib_abstraction_simp` 使用的变分恒等式
+  可选化简规则。
 
 ### 策略
 
@@ -602,6 +657,19 @@ example : Pressure + Volume = Energy := by dim_eq
   见证与 Jacobian 恒等式规范化 `G(T,p,n)`、`F(T,V,n)`、`H(S,p,n)` 与 `U(S,V,n)` 中的共轭符号。
 - `chemlib_crn`（`Chemlib.Meta.CRNTactics`）关闭有限反应网络证书：按秩或单射性判亏格、相反通道、
   自环、平衡、虹吸与稳态通量谓词。
+- `chemlib_legendre`（`Chemlib.Meta.PotentialTactics`）是 `macro_rules` 封装，用
+  `@[chemlib_legendre_simp]`、`chemlib_simp`、`ring1`、`linarith` 或 `field_simp` 加 `ring1`
+  关闭 Fenchel/Legendre 恒等式。
+- `chemlib_euler`（`Chemlib.Meta.PotentialTactics`）是 `macro_rules` 封装，用
+  `@[chemlib_euler_simp]`、`chemlib_simp`、`ring1`、`linarith` 或 `linear_combination` 关闭
+  齐次 Euler 与 Gibbs–Duhem 残差。
+- `chemlib_dissip`（`Chemlib.Meta.ResponseTactics`）用 `linear_transport_dissip`、
+  `response_dissip`、`flux_force_nonneg` 或 `positivity` 回退关闭标量通量–力与二次响应不等式。
+- `chemlib_balance`（`Chemlib.Meta.BalanceTactics`）是 `macro_rules` 封装，用
+  `chemlib_balance_simp`、`chemlib_simp`、`ring1`、`linarith`、`field_simp` 或
+  `linear_combination` 关闭平衡与耗散目标。
+- `chemlib_abstraction_simp`（`Chemlib.Meta.AbstractionSimpSets`）是可选启用的化简器，组合
+  legendre、euler、balance、variational、Maxwell 与化学化简集合。
 
 ### `positivity` 扩展
 
@@ -610,7 +678,16 @@ example : Pressure + Volume = Energy := by dim_eq
 `HenryLaw.henryConstant`、`bvForward`、`bvReverse`、`BoltzmannGibbs.Z`、`dimScale`，以及量纲量
 `molarThermalEnergy`、`arrheniusRate`、`henryConstantQ`、`bvForwardQ`、`limitingCurrentQ`、
 `eyringGibbsRateQ`，类型类投影 `ActivatedRateLaw.rate` 与 `CanonicalEnsemble.partitionZ`，
-以及有限系综的 `partition` 与 `weight`。`Chemlib.Meta.ChemTactics` 为 `chemlib_pos` 添加
+以及有限系综的 `partition` 与 `weight`。`Chemlib.Meta.PositivityPremises` 注册 15 个低层扩展，
+覆盖十个基础 `Premises` 投影（`T`、`R`、`kB`、`F`、`h`、`V`、`P`、`n`、`c`、`a`）、
+`Quantity.value`、`Quantity.exp`、`Quantity.abs`、`Quantity.qpow` 与 `Quantity.rpow`；该模块由
+`Chemlib.Meta.Basic` 导入，因此低层规则适用于每个下游模块（431 个传递导入方）。
+`Chemlib.Meta.PositivityClasses` 添加 10 个经认证类型类投影扩展，覆盖
+`CanonicalEnsemble.partitionZ`、`CanonicalEnsemble.energyVariance`、
+`CanonicalEnsemble.heatCapacity`、`ThermodynamicPhase.molarVolume`、
+`ActivatedRateLaw.rate`、`AdsorptionIsotherm.coverage`、`EquationOfState.minVolume`、
+`EquationOfState.gasConstant`、`ChemicalMixture.activity` 与 `ChemicalMixture.moles`。
+`Chemlib.Meta.ChemTactics` 为 `chemlib_pos` 添加
 `UnitScale.scale` 正性保持扩展。
 
 ### `fun_prop` 规则
@@ -621,11 +698,14 @@ example : Pressure + Volume = Energy := by dim_eq
 `partitionConstant`、`coverage`、`activatedRate`、`bvForward`、`bvReverse`、`bvCurrent`、
 `limitingCurrent`、`boltzmannWeight`、`boltz` 与 van der Waals `pressure`。
 `Chemlib.Meta.FunProp` 门面重新导出两套规则并补充三条组合示例定理。
+`Chemlib.Meta.FunPropClasses` 添加 11 条 `@[fun_prop]` 规则，覆盖 `Quantity` 构造子、数值、
+单位换算、`exp`、标量乘法与加法、`partitionFn`、`boltzmannDist` 与线性通道通量。
 
 ### `gcongr`
 
 各领域模块中的单调性引理带有 Mathlib 的 `@[gcongr]` 标签，因此关于速率、覆盖度、Henry 常数
-与单位换算的序关系目标可由 `gcongr` 策略直接关闭。
+与单位换算的序关系目标可由 `gcongr` 策略直接关闭。`Chemlib.Meta.GcongrClasses` 添加 20 条
+`@[gcongr]` 规则，覆盖量、单位标度、单调通道与线性输运通道、活化速率、吸附覆盖度与配分函数。
 
 ```lean
 import Chemlib.Meta.Automation
@@ -645,14 +725,14 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | --- | --- | --- | --- |
 | 分析化学 | `Chemlib.AnalyticalChemistry.All` | 13 | 酸碱平衡、色谱保留、溶剂萃取分配、量纲化分析化学定律 |
 | 生物化学 | `Chemlib.Biochemistry.All` | 20 | Adair 蛋白质–配体结合、Wyman 偶联关系、动力学证明保真、代谢控制分析、通量平衡与通量锥分析、还原度平衡、酶温度最适点、量纲化生物化学定律 |
-| 跨领域桥接 | `Chemlib.Bridges.All` | 8 | 跨领域量纲定律、由表面周转率得到的表观活化能、平衡测度与混合物衡算、哈密顿量对称桥接、化学计量系统与线性输运接口、格闭包迭代 |
+| 跨领域桥接 | `Chemlib.Bridges.All` | 14 | 跨领域量纲定律、由表面周转率得到的表观活化能、平衡测度与混合物衡算、哈密顿量对称桥接、化学计量系统与线性输运接口、格闭包迭代、Legendre–Maxwell 与 Euler–Gibbs–Duhem 势桥接、响应–谱桥接、变分桥接、耗散通道桥接与通量连续性桥接 |
 | 化学工程 | `Chemlib.ChemicalEngineering.All` | 13 | Fick 扩散、Henry 定律、反应器衡算、Hagen–Poiseuille 流、LMTD 换热、闪蒸与泡露点、量纲化输运定律 |
 | 组合结构 | `Chemlib.Composition.All` | 10 | Petri 网、位置与 T 不变量、开放网络、对称幺半网络、连线图、信号流图与对称幺半网络核心模块 |
 | 计算化学 | `Chemlib.ComputationalChemistry.All` | 14 | 微动弹性带、QM/MM 能量划分、隐式溶剂连续介质、等变性、耦合簇域 BCH、任意维等变性 |
 | 动力系统 | `Chemlib.Dynamics.All` | 21 | LaSalle 不变性、Bendixson–Dulac、细致平衡、Logistic 增长、Nagumo 相切、Brusselator、Lotka–Volterra、反应–扩散 PDE、Turing 失稳、尖锐 Neumann Poincaré 不等式、前向 Neumann 反应–扩散、盒 Neumann 隙、Carathéodory 积分轨线、正不变性、前向流、正 Picard 轨线、全空间弱反应–扩散 |
 | 电化学 | `Chemlib.Electrochemistry.All` | 26 | Butler–Volmer、Nernst 方程、Marcus 理论、Gouy–Chapman、Debye–Hückel、Nernst–Planck、电池热力学、Tafel 可辨识性模块组、无约束 Tafel 观测器、量纲化电化学定律 |
 | 环境与地球化学 | `Chemlib.EnvironmentalAndGeochemistry.All` | 11 | 污染物输运、Darcy 流、相边界 Clapeyron、辐射强迫、量纲化环境定律 |
-| 数学基础 | `Chemlib.Foundations.All` | 18 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、Jensen 凸性、矩阵树定理、有向 Kirchhoff 树权、化学计量、反应配平、SI 单位与单位制、量纲化学定律、化学混合物类型类 |
+| 数学基础 | `Chemlib.Foundations.All` | 27 | Perron–Frobenius、Farkas、Motzkin 转置、Courant–Fischer、Jensen 凸性、矩阵树定理、有向 Kirchhoff 树权、化学计量、反应配平、SI 单位与单位制、量纲化学定律、化学混合物类型类、Legendre 对偶与 Fenchel 界、共轭势、广延齐次性与 Euler 恒等式、Onsager 响应算子、可逆生成元、Rayleigh–Ritz 与熵变分原理、单调耗散通道与通量连续性 |
 | 化学动力学 | `Chemlib.Kinetics.All` | 40 | 质量作用定律、Arrhenius 定律、过渡态理论、碰撞理论、Lindemann 降阶、反应网络、自催化、平行反应、灵敏度控制、反应–扩散测度、亏格零定理、亏格零核与存在性、化学主方程与大偏差、活化速率与可逆接口、反应网络类型类、质量作用网络实例、有向核桥接、质量作用 Jacobian、Petri 复合、实指数网络、虹吸闭包、量纲化动力学定律 |
 | 材料与固体化学 | `Chemlib.MaterialsAndSolidState.All` | 15 | Born–Landé 晶格能、Dulong–Petit、Einstein 固体与热容、Avrami 动力学、固态扩散、Sommerfeld 与 Dulong–Petit 核心模块、量纲化材料定律 |
 | 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 8 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性、量纲化核化学定律 |
@@ -664,15 +744,15 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 分子结构 | `Chemlib.Structure.All` | 20 | 化学图与分子图、Pólya 计数、Burnside 轨道、Cayley–Prüfer、Wiener 指数、匹配多项式、Sachs 定理与 Sachs 定理核心模块、邻接谱、点群作用、构型流形、四面体手性、分子结构类型类 |
 | 表面与催化 | `Chemlib.SurfaceAndCatalysis.All` | 23 | Langmuir/Temkin/竞争/Fowler–Guggenheim 等温线、Langmuir–Hinshelwood、位点阻塞、Eyring 过渡态理论、Mars–van Krevelen、Eley–Rideal、催化循环、单环催化循环、等温线接口、量纲化催化定律 |
 | 热力学 | `Chemlib.Thermodynamics.All` | 41 | van der Waals、van der Waals 反例、Maxwell 关系、化学势、Clausius 不等式、Gibbs 相律、Gibbs–Duhem、van 't Hoff、相共存、热力学流形、状态方程接口、化学平衡核心模块、热力学相类型类、流体相、溶液混合物、过量 Gibbs 相平衡、Gibbs 下凸包、量纲化热力学定律 |
-| 证明自动化（`Meta`） | `Chemlib.Meta.All` | 18 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`chemlib_pos`/`chemlib_units`/`chemlib_simp_all`/`chemlib_stoich`/`chemlib_thermo`/`chemlib_convert`/`chemlib_interval`/`chemlib_bound`/`chemlib_maxwell`/`chemlib_crn` 化学策略、`positivity` 与拆分后的 `fun_prop` 扩展、形式化状态元数据 |
+| 证明自动化（`Meta`） | `Chemlib.Meta.All` | 29 | 化简集合、`dim_eq`/`chemlib_dim`/`chemlib_auto` 策略、`chemlib_pos`/`chemlib_units`/`chemlib_simp_all`/`chemlib_stoich`/`chemlib_thermo`/`chemlib_convert`/`chemlib_interval`/`chemlib_bound`/`chemlib_maxwell`/`chemlib_crn` 化学策略、`positivity` 与拆分后的 `fun_prop` 扩展、低层前提与类型类 `positivity` 扩展、类型类 `gcongr` 与 `fun_prop` 规则、可选启用的 potential/balance/variational 化简集合、`chemlib_legendre`/`chemlib_euler`/`chemlib_dissip`/`chemlib_balance`/`chemlib_abstraction_simp` 策略、形式化状态元数据 |
 
 电化学的模块数包含十一个模块的 `TafelIdentifiability` 模块组：包括
 `Chemlib.Electrochemistry.TafelIdentifiability.Main` 及其导入的九个模块，另加
 `UnconstrainedObserver`（经由 `Chemlib.Electrochemistry.All` 导入）。`DimensionalLaws` 现位于
 `Bridges`（`Chemlib.Bridges.DimensionalLaws`），`DimensionalChemistry` 仍位于 `Foundations`
 并由 `Foundations.All` 导入。领域模块数包含纯 `*Interface` 与 `*Class` 模块、拆分的 `*Core`
-模块与领域 `Units`/量纲化模块；全库 `Chemlib/` 下共 **454** 个 Lean 4 文件（**432** 个非
-聚合模块、22 个领域 `All.lean` 聚合入口）加 `Chemlib.lean`，共 **455** 个已编译模块，且没有
+模块与领域 `Units`/量纲化模块；全库 `Chemlib/` 下共 **480** 个 Lean 4 文件（**458** 个非
+聚合模块、22 个领域 `All.lean` 聚合入口）加 `Chemlib.lean`，共 **481** 个已编译模块，且没有
 任何文件超过 800 行。
 
 ## 6. 已编译教程
@@ -699,7 +779,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 ## 7. 定理检索命令行工具
 
 `scripts/search_theorems.py` 无需构建 Lean 即可检索已索引目录（`catalog/ai_index.json`）
-与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**22,937** 条公共声明）。
+与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**23,519** 条公共声明）。
 它匹配定理名、签名、条目标题与条目 ID，并可按领域、类型类绑定、前提结构体或
 Loogle 风格 `--type` 模式（任意位置常量，或 `假设 |- 结论头`）过滤：
 

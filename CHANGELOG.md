@@ -1,5 +1,73 @@
 # Changelog
 
+## [0.37.0] - 2027-01-01
+
+### Cross-Domain Abstraction Layers and Tactic Density
+
+- Added nine `Chemlib.Foundations` abstraction modules: `LegendreDuality` (dual-pairing
+  Fenchel conjugates, `fenchel_young`, `fenchel_biconjugate`, conjugate attainment and
+  subgradient results), `ConjugatePotential` (potential gradients as conjugate variables,
+  `maxwell_hessian_symm`, and scalar convex response positivity), `ExtensiveHomogeneity`
+  (open-cone Euler homogeneity and the Gibbs–Duhem residual), `OnsagerResponse`
+  (time-reversal parity matrices, Onsager–Casimir reciprocity, dissipation symmetry, and
+  conductance witnesses), `ReversibleGenerator` (detailed-balance generators, weighted
+  self-adjointness, spectral gap, trajectory relaxation, and shifted Perron root),
+  `RitzVariational` (Rayleigh quotient bounds, trial-subspace monotonicity, and a
+  two-state matrix witness), `EntropyVariational` (finite relative entropy, the Gibbs
+  identity, variational free-energy bounds, and the Bogoliubov upper bound),
+  `DissipativeChannel` (monotone scalar and De Donder channels with dissipation and
+  entropy-production nonnegativity), and `FluxContinuity` (control-volume balances,
+  steady flux continuity, and stoichiometric left-nullspace moieties).
+- Added six substantive `Chemlib.Bridges` modules instantiating these abstractions on
+  domain models: `LegendreMaxwellBridge`, `EulerGibbsDuhemBridge`,
+  `ResponseSpectrumBridge`, `VariationalBridge`, `DissipativeChannelBridge`, and
+  `FluxContinuityBridge`.
+- Added `Chemlib.Meta` automation: `PositivityPremises` registers fifteen low-layer
+  `@[positivity]` extensions (the ten base `Premises` projections and `Quantity.value`,
+  `exp`, `abs`, `qpow`, and `rpow`) and is imported by `Chemlib.Meta.Basic`, reaching
+  **431** modules transitively; `PositivityClasses` adds ten class-projection
+  `@[positivity]` extensions; `GcongrClasses` adds twenty `@[gcongr]` rules;
+  `FunPropClasses` adds eleven `@[fun_prop]` rules; `PotentialSimpSets`, `BalanceSimpSets`,
+  and `VariationalSimpSets` register the opt-in attributes `chemlib_legendre_simp`,
+  `chemlib_euler_simp`, `chemlib_balance_simp`, and `chemlib_variational_simp`; and
+  `PotentialTactics`, `ResponseTactics`, `BalanceTactics`, and `AbstractionSimpSets`
+  provide the opt-in `macro_rules` tactics `chemlib_legendre`, `chemlib_euler`,
+  `chemlib_dissip`, `chemlib_balance`, and `chemlib_abstraction_simp`. All new class-rule
+  and tactic modules are opt-in and leave the global `@[simp]` set unchanged at **147**
+  sites.
+- Added `ChemlibTest/AbstractionsPotential.lean`,
+  `ChemlibTest/AbstractionsResponse.lean`, `ChemlibTest/AbstractionsVariational.lean`,
+  `ChemlibTest/AbstractionsBalance.lean`, and `ChemlibTest/AutomationDensity.lean`;
+  marked the compatibility aliases `NernstPlanckSystem.gas_pos`,
+  `NernstPlanckSystem.temperature_pos`, and `NernstPlanckSystem.faraday_pos` with
+  `@[deprecated]` in `Chemlib/Electrochemistry/NernstPlanck.lean`; and cleaned proofs
+  only in `NernstPlanck.lean`, `TransitionStateTheory.lean`, and `SommerfeldGas.lean`
+  without changing any theorem statement.
+
+### Semantic Audit, Compatibility, and Docs
+
+- Audited the 22 new abstraction and automation entries (`M7-W1-LegendreDuality`
+  through `M7-W22-FunPropClasses`) dual-blind at
+  `64ddbc94c44fd4bf22560809104e6a245adfe9eb`; the conservative reconciliation yields
+  **8** `verified_faithful` and **14** `verified_with_caveats`, with merged caveats
+  mirrored in `catalog/semantic_metadata.yaml`.
+- Re-anchored the 392 entries whose watched closure includes `Meta/Basic.lean`,
+  `Meta/PositivityPremises.lean`, `NernstPlanck.lean`, `TransitionStateTheory.lean`, or
+  `SommerfeldGas.lean` at `64ddbc94c44fd4bf22560809104e6a245adfe9eb` with prior
+  dual-blind verdicts and caveats preserved verbatim; 27 unaffected entries remain at
+  their prior anchors. The ledger covers **441** proved catalog entries with **269**
+  `verified_faithful`, **172** `verified_with_caveats`, **0** `stale`, and **9,264**
+  registered theorem declarations.
+- `scripts/api_compat.py --mode semver-minor` now fails closed when a baseline-recorded
+  global `@[simp]` site is removed. Relative to the `v0.34.0` baseline
+  (`catalog/api_baseline.json.gz` unchanged), the `v0.37.0` tree exposes **17,316**
+  public declarations and **147** global `@[simp]` sites (**478** added, **0** removed,
+  **0** changed, **0** global `@[simp]` changes).
+- Updated `README.md`, `README.zh-CN.md`, `docs/API_MAP.md`, `docs/zh-CN/API_MAP.md`,
+  `docs/API_EVOLUTION.md`, `docs/zh-CN/API_EVOLUTION.md`, `docs/SEMANTIC_AUDIT.md`, and
+  `docs/zh-CN/SEMANTIC_AUDIT.md`; regenerated `catalog/ai_index.json`,
+  `docs/ASSUMPTION_LEDGER.md` (both languages), and the blueprint sources.
+
 ## [0.36.0] - 2026-12-31
 
 ### Dimensional Units Interoperability

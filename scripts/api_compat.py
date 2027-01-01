@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Report and enforce the public declaration API baseline."""
-import argparse, gzip, hashlib, json, re
+import argparse, gzip, hashlib, json, re, tomllib
 from pathlib import Path
 from audit import lean_tokens
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "catalog/api_baseline.json.gz"
+
+def current_version():
+    """Read the package version used by the current checkout."""
+    data = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
+    return "v" + str(data["version"]).lstrip("v")
 
 def rows():
     data = json.loads(gzip.open(ROOT / "catalog/type_index.json.gz", "rt", encoding="utf-8").read())
@@ -20,7 +25,7 @@ def rows():
     return out
 
 def read_baseline():
-    if not BASELINE.exists(): return {"version": "v0.34.0", "declarations": {}}
+    if not BASELINE.exists(): return {"version": current_version(), "declarations": {}}
     return json.loads(gzip.open(BASELINE, "rt", encoding="utf-8").read())
 
 def write_baseline(data):
@@ -70,19 +75,32 @@ def global_simp_declarations():
             i = j + 1 if j < len(tokens) else len(tokens)
     return sites
 
-def main():
-    p=argparse.ArgumentParser(); p.add_argument("--mode", choices=("report","semver-minor"), default="report"); p.add_argument("--update-baseline", action="store_true"); p.add_argument("--simp-list", action="store_true", help="include global @[simp] declaration sites"); a=p.parse_args()
+def main(argv=None):
+    p=argparse.ArgumentParser()
+    p.add_argument("--mode", choices=("report","semver-minor"), default="report")
+    p.add_argument("--version", default=current_version(), help="version to report or write")
+    p.add_argument("--update-baseline", action="store_true")
+    p.add_argument("--simp-list", action="store_true", help="include global @[simp] declaration sites")
+    a=p.parse_args(argv)
     current=rows()
     simp_sites = global_simp_declarations()
     if a.update_baseline:
-        write_baseline({"version":"v0.34.0","declarations":current}); print(f"baseline updated: {len(current)}"); return 0
-    old=read_baseline().get("declarations", {})
+        write_baseline({"version":a.version,"declarations":current,
+                        "global_simp_declarations":simp_sites})
+        print(f"baseline updated: {len(current)}")
+        return 0
+    baseline = read_baseline()
+    old=baseline.get("declarations", {})
+    old_simp = baseline.get("global_simp_declarations")
     removed=sorted(set(old)-set(current)); changed=sorted(k for k in set(old)&set(current) if old[k]!=current[k]); added=sorted(set(current)-set(old))
+    simp_removed = sorted(set(old_simp) - set(simp_sites)) if old_simp is not None else []
+    simp_added = sorted(set(simp_sites) - set(old_simp)) if old_simp is not None else []
     report = {"baseline":len(old),"current":len(current),"removed":removed,"changed":changed,"added":added,
-              "global_simp_count": len(simp_sites)}
+              "global_simp_count": len(simp_sites), "simp_removed": simp_removed,
+              "simp_added": simp_added, "version": a.version}
     if a.simp_list:
         report["global_simp_declarations"] = simp_sites
     print(json.dumps(report, indent=2))
-    if a.mode == "semver-minor" and (removed or changed): return 1
+    if a.mode == "semver-minor" and (removed or changed or simp_removed): return 1
     return 0
 if __name__ == "__main__": raise SystemExit(main())
