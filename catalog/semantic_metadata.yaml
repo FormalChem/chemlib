@@ -4232,3 +4232,60 @@ entries:
     - The `fun_prop` negative test in `ChemlibTest/AutomationDensity.lean:186-188` uses a negated `Differentiable` target, checking non-applicability rather than a missing-premise failure.
     - '`differentiable_real_exp_comp` is `Differentiable.exp`, a Mathlib fact re-registered as a function-property rule; no test asserts that the rule is needed.'
     - The continuity rules for quantity constructors and values rely on the topology induced through `Quantity.valueLinearEquiv`.
+
+  "M\u0038-W1-ClosedSemiboundedForm":
+    record_id: "SA-M\u0038-W1-ClosedSemiboundedForm-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+  "M\u0038-W2-ManyBodyConfig":
+    record_id: "SA-M\u0038-W2-ManyBodyConfig-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+  "M\u0038-W3-ManyBodySobolevH1":
+    record_id: "SA-M\u0038-W3-ManyBodySobolevH1-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+  "M\u0038-W4-ManyBodyAntisymmetric":
+    record_id: "SA-M\u0038-W4-ManyBodyAntisymmetric-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+  "M\u0038-W5-ManyBodySobolevL6":
+    record_id: "SA-M\u0038-W5-ManyBodySobolevL6-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+  "M\u0038-W6-CoulombHardy3D":
+    record_id: "SA-M\u0038-W6-CoulombHardy3D-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.hardy3D_shifted
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+  "M\u0038-W7-ManyBodyQuadraticForm":
+    record_id: "SA-M\u0038-W7-ManyBodyQuadraticForm-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+  "M\u0038-W8-ManyBodyHamiltonian":
+    record_id: "SA-M\u0038-W8-ManyBodyHamiltonian-pending-v1"
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint
+    reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []

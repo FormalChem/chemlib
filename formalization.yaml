@@ -14453,6 +14453,142 @@ entries:
     - Chemlib.Meta.FunPropClasses.continuous_quantity_mk
     - Chemlib.Meta.FunPropClasses.continuous_partitionFn
     - Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp
+- id: "M\u0038-W1-ClosedSemiboundedForm"
+  title: Closed semibounded continuum forms
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+  canonical_id: QuantumChemistry.Continuum.ClosedSemiboundedForm
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff_left
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq_left
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_eq_of_same_form
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.variational_minimizer_is_eigenstate
+
+- id: "M\u0038-W2-ManyBodyConfig"
+  title: Many-body configuration space
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyConfig
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyConfig
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit
+
+- id: "M\u0038-W3-ManyBodySobolevH1"
+  title: Many-body first-order Sobolev space
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodySobolevH1
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique
+    - Chemlib.QuantumChemistry.Continuum.dense_smoothCompactSupport_H1
+    - Chemlib.QuantumChemistry.Continuum.dense_H1_in_L2
+
+- id: "M\u0038-W4-ManyBodyAntisymmetric"
+  title: Antisymmetric many-body subspace
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyAntisymmetric
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As
+    - Chemlib.QuantumChemistry.Continuum.marginalDensity_integral
+    - Chemlib.QuantumChemistry.Continuum.oneBodyPotential_pairing_eq_density_integral
+
+- id: "M\u0038-W5-ManyBodySobolevL6"
+  title: Many-body Sobolev embedding
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodySobolevL6
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord
+    - Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_form_bound
+    - Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_infinitesimal_form_bound
+    - Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L65_loc
+    - Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L1loc
+
+- id: "M\u0038-W6-CoulombHardy3D"
+  title: Three-dimensional Coulomb Hardy bounds
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+  canonical_id: QuantumChemistry.Continuum.CoulombHardy3D
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.CoulombHardy3D
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.hardy3D_shifted
+    - Chemlib.QuantumChemistry.Continuum.hardy3D_pair
+    - Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound_sharp
+    - Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound
+    - Chemlib.QuantumChemistry.Continuum.nuclear_attraction_quarter_bound
+
+- id: "M\u0038-W7-ManyBodyQuadraticForm"
+  title: Many-body Coulomb quadratic forms
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyQuadraticForm
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_symm
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_diag_re
+    - Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_abs_diag_re_le
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_apply
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_symm
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_diag_re
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_lower
+    - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_upper
+
+- id: "M\u0038-W8-ManyBodyHamiltonian"
+  title: Many-body Coulomb Hamiltonian
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+  canonical_id: QuantumChemistry.Continuum.ManyBodyHamiltonian
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_form_eq
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_form_eq
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_eq_ofFixedBound
+    - Chemlib.QuantumChemistry.Continuum.nuclearCoulombHamiltonian_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.potentialSpaceV_hamiltonian_isSelfAdjoint
+    - Chemlib.QuantumChemistry.Continuum.manyBodyForm_shifted_le_Mk_4E1
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03

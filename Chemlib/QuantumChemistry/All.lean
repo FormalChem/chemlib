@@ -6,6 +6,14 @@ public import Chemlib.QuantumChemistry.AngularMomentum
 public import Chemlib.QuantumChemistry.BrillouinTheorem
 public import Chemlib.QuantumChemistry.ClebschGordan
 public import Chemlib.QuantumChemistry.ClebschGordan.Units
+public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
+public import Chemlib.QuantumChemistry.Continuum.CoulombHardy3D
+public import Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric
+public import Chemlib.QuantumChemistry.Continuum.ManyBodyConfig
+public import Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian
+public import Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm
+public import Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1
+public import Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6
 public import Chemlib.QuantumChemistry.DegeneratePerturbation
 public import Chemlib.QuantumChemistry.DeterminantExpansion
 public import Chemlib.QuantumChemistry.ElectronicStructure
