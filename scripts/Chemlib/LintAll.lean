@@ -321,12 +321,14 @@ public import Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
 public import Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
 public import Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum
 public import Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuumHelpers
+public import Chemlib.QuantumChemistry.Continuum.HohenbergKohnPairing
 public import Chemlib.QuantumChemistry.Continuum.InfiniteMinMax
 public import Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyConfig
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm
+public import Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticFormCore
 public import Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1
 public import Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6
 public import Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge
