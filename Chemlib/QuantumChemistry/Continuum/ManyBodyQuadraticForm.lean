@@ -255,9 +255,9 @@ section
 open FormBoundedPotential
 variable (v : FormBoundedPotential N q)
 /-- The diagonal integral with absolute values controls the signed potential. -/
-@[expose] def FormBoundedPotential.absMass (u : H1As N q) : ℝ :=
+def FormBoundedPotential.absMass (u : H1As N q) : ℝ :=
   ∑ j : Fin N, ∫ X, |v.pot (particlePos j X)| * ‖u.val.toL2 X‖ ^ 2
-@[expose] def FormBoundedPotential.RelBound (η C : ℝ) : Prop := ∀ u : H1As N q,
+def FormBoundedPotential.RelBound (η C : ℝ) : Prop := ∀ u : H1As N q,
   v.absMass u ≤ η * u.val.gradNormSq + C * ‖H1As.toL2As u‖ ^ 2
 theorem FormBoundedPotential.integrable_signed (u : H1As N q) (j : Fin N) :
     Integrable (fun X => v.pot (particlePos j X) * ‖u.val.toL2 X‖ ^ 2) := by
@@ -449,7 +449,7 @@ def FormBoundedPotential.smul (c : ℝ) (v : FormBoundedPotential N q) : FormBou
 theorem FormBoundedPotential.smul_pot (c : ℝ) (v : FormBoundedPotential N q) (x : Pos3) :
     (v.smul c).pot x = c * v.pot x := by rfl
 /-- The pointwise multi-center potential, with Lean's totalized inverse at the nuclei. -/
-@[expose] def nuclearPotential (Z : Fin M → ℝ) (R : Fin M → Pos3) (x : Pos3) : ℝ :=
+def nuclearPotential (Z : Fin M → ℝ) (R : Fin M → Pos3) (x : Pos3) : ℝ :=
   -(∑ a, Z a * ‖x - R a‖⁻¹)
 theorem FormBoundedPotential.nuclear_mixed (Z : Fin M → ℝ) (R : Fin M → Pos3)
     (u z : H1As N q) (j : Fin N) :
@@ -528,7 +528,7 @@ theorem oneBodyFormOfFixedBound_abs_diag_re_le (v : FixedRelBoundPotential N q) 
   apply integral_congr_ae
   have habs (a r : ℝ) : |a * r^2| = |a| * r^2 := by rw [abs_mul, abs_of_nonneg (sq_nonneg r)]
   exact .of_forall fun X => habs (v.pot (particlePos j X)) ‖u.val.toL2 X‖
-@[expose] def manyBodyFormOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) :
+def manyBodyFormOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) :
     H1As N q →L⋆[ℂ] H1As N q →L[ℂ] ℂ :=
   kineticForm N q + oneBodyFormOfFixedBound v + (lam : ℂ) • repulsionForm N q
 theorem manyBodyFormOfFixedBound_apply (v : FixedRelBoundPotential N q) (lam : ℝ) (u z : H1As N q) :
@@ -576,7 +576,7 @@ theorem manyBodyFormOfFixedBound_upper (v : FixedRelBoundPotential N q) {lam : �
 theorem oneBodyForm_abs_diag_re_le (v : FormBoundedPotential N q) (u : H1As N q) :
     |(oneBodyForm v u u).re| ≤ v.absMass u :=
   oneBodyFormOfFixedBound_abs_diag_re_le (quarterBound v) u
-@[expose] def manyBodyForm (v : FormBoundedPotential N q) (lam : ℝ) :
+def manyBodyForm (v : FormBoundedPotential N q) (lam : ℝ) :
     H1As N q →L⋆[ℂ] H1As N q →L[ℂ] ℂ :=
   kineticForm N q + oneBodyForm v + (lam : ℂ) • repulsionForm N q
 abbrev manyBodyCoulombForm (v : FormBoundedPotential N q) (lam : ℝ) := manyBodyForm v lam

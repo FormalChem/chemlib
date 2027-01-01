@@ -35,7 +35,7 @@ theorem sobolev3D_smooth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
 variable {n q : ℕ}
 attribute [local simp] Config.equivSplit_fst Config.equivSplit_snd_apply particlePos_apply
 /-- Squared norm of the spin-valued state function integrated over the spectator coordinates. -/
-@[expose] def sliceL2Sq (Φ : L2ManyBody (n+1) q) (j : Fin (n+1)) (x : Pos3) : ℝ :=
+def sliceL2Sq (Φ : L2ManyBody (n+1) q) (j : Fin (n+1)) (x : Pos3) : ℝ :=
   ∫ y : Config n, ‖Φ ((Config.equivSplit j).symm (x,y))‖ ^ 2
 theorem sliceL2Sq_nonneg (Φ : L2ManyBody (n+1) q) (j : Fin (n+1)) (x : Pos3) :
     0 ≤ sliceL2Sq Φ j x := integral_nonneg fun _ => sq_nonneg _
@@ -117,7 +117,7 @@ theorem invNorm_ae (R : Pos3) : ⇑(invNorm R) =ᵐ[volume] fun x => ‖x-R‖�
   AEEqFun.coeFn_mk _ _
 end PotentialSpaceV
 /-- Explicit coefficient used in the many-body potential estimate. -/
-@[expose] def Mk4E1 (n : ℕ) (bNormL32 dNormLinf lam E : ℝ) : ℝ :=
+def Mk4E1 (n : ℕ) (bNormL32 dNormLinf lam E : ℝ) : ℝ :=
   max (1 / 2 + sobolevConst3D ^ 2 * bNormL32 + lam * (n : ℝ))
     (((n + 1 : ℕ) : ℝ) * dNormLinf + lam * (((n : ℝ) + 1) * n / 2) + |E|)
 def splitLinear (j : Fin (n+1)) : Config (n+1) ≃L[ℝ] Pos3 × Config n :=

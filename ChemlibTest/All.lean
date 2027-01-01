@@ -13,6 +13,7 @@ public import ChemlibTest.Automation
 public import ChemlibTest.AutomationDensity
 public import ChemlibTest.ChemTactics
 public import ChemlibTest.ContinuumManyBody
+public import ChemlibTest.ContinuumSpectrum
 public import ChemlibTest.CoreAPIRegression
 public import ChemlibTest.ElectroSurfaceAPIs
 public import ChemlibTest.FoundationsBridgesAPIs

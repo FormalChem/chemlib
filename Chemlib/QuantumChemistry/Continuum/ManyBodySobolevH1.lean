@@ -34,7 +34,7 @@ open scoped Topology ContDiff
 variable {N q : ℕ}
 
 /-- Distributional derivative in the unit coordinate direction indexed by `k`. -/
-@[expose] def HasWeakPartialDeriv (u g : L2ManyBody N q) (k : Fin N × Fin 3) : Prop :=
+def HasWeakPartialDeriv (u g : L2ManyBody N q) (k : Fin N × Fin 3) : Prop :=
   ∀ φ : Config N → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
     ∫ X, fderiv ℝ φ X (EuclideanSpace.single k 1) • u X = - ∫ X, φ X • g X
 

@@ -69,7 +69,7 @@ theorem permSpin_mul (π τ : Equiv.Perm (Fin N)) :
     permSpin (q := q) (π * τ) = (permSpin τ).trans (permSpin π) :=
   LinearIsometryEquiv.ext fun _ => rfl
 
-@[expose] def permFn (π : Equiv.Perm (Fin N)) (f : Config N → SpinSpace N q) (X : Config N) :
+def permFn (π : Equiv.Perm (Fin N)) (f : Config N → SpinSpace N q) (X : Config N) :
     SpinSpace N q := permSpin π (f (permConfig π⁻¹ X))
 
 theorem permFn_smoothCompact (π : Equiv.Perm (Fin N)) {f : Config N → SpinSpace N q}
@@ -363,7 +363,7 @@ theorem antisymProjH1_toL2 (u : SobolevH1 N q) :
     SobolevH1.toL2 (antisymProjH1 u) = antisymProjL2 (SobolevH1.toL2 u) := by
   simp [antisymProjL2_apply, antisymProjH1_apply, permH1_toL2]
 
-@[expose] def antisymFn (f : Config N → SpinSpace N q) (X : Config N) : SpinSpace N q :=
+def antisymFn (f : Config N → SpinSpace N q) (X : Config N) : SpinSpace N q :=
   (N.factorial : ℂ)⁻¹ • ∑ π, ((Equiv.Perm.sign π : ℤ) : ℂ) • permFn π f X
 
 theorem antisymFn_smoothCompact {f : Config N → SpinSpace N q}
@@ -500,7 +500,7 @@ section Marginal
 
 variable {n : ℕ}
 
-@[expose] def marginalDensityFun (Ψ : L2As (n + 1) q) (x : Pos3) : ℝ :=
+def marginalDensityFun (Ψ : L2As (n + 1) q) (x : Pos3) : ℝ :=
   ((n+1 : ℕ) : ℝ) * ∫ Y : Config n, ‖Ψ.val ((Config.equivSplit 0).symm (x,Y))‖ ^ 2
 
 theorem marginalDensityFun_congr_ae (Ψ : L2As (n+1) q) {f : Config (n+1) → SpinSpace (n+1) q}

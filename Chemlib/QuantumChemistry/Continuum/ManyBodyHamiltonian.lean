@@ -126,7 +126,7 @@ def manyBodyClosedFormOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) 
     gcongr
     exact le_add_of_nonneg_right zero_le_one)
 
-@[expose] def coulombHamiltonianOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) (hlam : 0
+def coulombHamiltonianOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) (hlam : 0
   ≤ lam) :
     L2As N q →ₗ.[ℂ] L2As N q := (manyBodyClosedFormOfFixedBound v lam hlam).associatedOp
 theorem coulombHamiltonianOfFixedBound_isSelfAdjoint (v : FixedRelBoundPotential N q) (lam : ℝ)
@@ -148,7 +148,7 @@ theorem manyBodyClosedForm_emb (v : FormBoundedPotential N q) (lam : ℝ) (hlam 
 theorem manyBodyClosedForm_form (v : FormBoundedPotential N q) (lam : ℝ) (hlam : 0 ≤ lam) :
     (manyBodyClosedForm v lam hlam).form = manyBodyForm v lam := by rfl
 
-@[expose] def coulombHamiltonian (v : FormBoundedPotential N q) (lam : ℝ) (hlam : 0 ≤ lam) :
+def coulombHamiltonian (v : FormBoundedPotential N q) (lam : ℝ) (hlam : 0 ≤ lam) :
     L2As N q →ₗ.[ℂ] L2As N q := (manyBodyClosedForm v lam hlam).associatedOp
 
 /-- At relative bound one quarter the two constructions give the same operator. -/

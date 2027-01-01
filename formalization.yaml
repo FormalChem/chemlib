@@ -14453,7 +14453,7 @@ entries:
     - Chemlib.Meta.FunPropClasses.continuous_quantity_mk
     - Chemlib.Meta.FunPropClasses.continuous_partitionFn
     - Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp
-- id: "M\u0038-W1-ClosedSemiboundedForm"
+- id: "CORE-QUANT-21"
   title: Closed semibounded continuum forms
   domain: QuantumChemistry
   kind: core_library
@@ -14472,7 +14472,7 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_eq_of_same_form
     - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.variational_minimizer_is_eigenstate
 
-- id: "M\u0038-W2-ManyBodyConfig"
+- id: "CORE-QUANT-22"
   title: Many-body configuration space
   domain: QuantumChemistry
   kind: core_library
@@ -14485,7 +14485,7 @@ entries:
     declarations:
     - Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit
 
-- id: "M\u0038-W3-ManyBodySobolevH1"
+- id: "CORE-QUANT-23"
   title: Many-body first-order Sobolev space
   domain: QuantumChemistry
   kind: core_library
@@ -14500,7 +14500,7 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.dense_smoothCompactSupport_H1
     - Chemlib.QuantumChemistry.Continuum.dense_H1_in_L2
 
-- id: "M\u0038-W4-ManyBodyAntisymmetric"
+- id: "CORE-QUANT-24"
   title: Antisymmetric many-body subspace
   domain: QuantumChemistry
   kind: core_library
@@ -14515,7 +14515,7 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.marginalDensity_integral
     - Chemlib.QuantumChemistry.Continuum.oneBodyPotential_pairing_eq_density_integral
 
-- id: "M\u0038-W5-ManyBodySobolevL6"
+- id: "CORE-QUANT-25"
   title: Many-body Sobolev embedding
   domain: QuantumChemistry
   kind: core_library
@@ -14532,7 +14532,7 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L65_loc
     - Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L1loc
 
-- id: "M\u0038-W6-CoulombHardy3D"
+- id: "CORE-QUANT-26"
   title: Three-dimensional Coulomb Hardy bounds
   domain: QuantumChemistry
   kind: core_library
@@ -14549,7 +14549,7 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound
     - Chemlib.QuantumChemistry.Continuum.nuclear_attraction_quarter_bound
 
-- id: "M\u0038-W7-ManyBodyQuadraticForm"
+- id: "CORE-QUANT-27"
   title: Many-body Coulomb quadratic forms
   domain: QuantumChemistry
   kind: core_library
@@ -14570,7 +14570,7 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_lower
     - Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_upper
 
-- id: "M\u0038-W8-ManyBodyHamiltonian"
+- id: "CORE-QUANT-28"
   title: Many-body Coulomb Hamiltonian
   domain: QuantumChemistry
   kind: core_library
@@ -14589,6 +14589,53 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.nuclearCoulombHamiltonian_isSelfAdjoint
     - Chemlib.QuantumChemistry.Continuum.potentialSpaceV_hamiltonian_isSelfAdjoint
     - Chemlib.QuantumChemistry.Continuum.manyBodyForm_shifted_le_Mk_4E1
+- id: "CORE-QUANT-29"
+  title: Essential spectrum by singular sequences
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean
+  canonical_id: QuantumChemistry.Continuum.EssentialSpectrumWeyl
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.mem_operatorSpectrum_of_mem_essentialSpectrum
+    - Chemlib.QuantumChemistry.Continuum.essentialSpectrum_real_of_symmetric
+    - Chemlib.QuantumChemistry.Continuum.essentialSpectrum_add_compact
+    - Chemlib.QuantumChemistry.Continuum.shiftDiag_mem_essentialSpectrum
+- id: "CORE-QUANT-30"
+  title: Infinite-dimensional min-max quantities
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean
+  canonical_id: QuantumChemistry.Continuum.InfiniteMinMax
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.InfiniteMinMax
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.bddBelow_subspaceFormValues
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_smul
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.subspace_inf_anti
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.ground_minimizer_is_eigenstate
+- id: "CORE-QUANT-31"
+  title: Form and operator spectral bridges
+  domain: QuantumChemistry
+  kind: core_library
+  path: Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean
+  canonical_id: QuantumChemistry.Continuum.OperatorSpectralBridge
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge
+    declarations:
+    - Chemlib.QuantumChemistry.Continuum.associatedOp_spectral_bridge
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_groundEnergy_le_rayleigh
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_trial_subspace_anti
+    - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_essentialSpectrum_real
+
 retired_entries:
 - id: CORE-THERMO-06
   retired_into: CORE-THERMO-03

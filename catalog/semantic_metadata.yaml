@@ -4233,59 +4233,81 @@ entries:
     - '`differentiable_real_exp_comp` is `Differentiable.exp`, a Mathlib fact re-registered as a function-property rule; no test asserts that the rule is needed.'
     - The continuity rules for quantity constructors and values rely on the topology induced through `Quantity.valueLinearEquiv`.
 
-  "M\u0038-W1-ClosedSemiboundedForm":
-    record_id: "SA-M\u0038-W1-ClosedSemiboundedForm-pending-v1"
+  "CORE-QUANT-21":
+    record_id: "SA-CORE-QUANT-21-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
     caveats_en: []
-  "M\u0038-W2-ManyBodyConfig":
-    record_id: "SA-M\u0038-W2-ManyBodyConfig-pending-v1"
+  "CORE-QUANT-22":
+    record_id: "SA-CORE-QUANT-22-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
     caveats_en: []
-  "M\u0038-W3-ManyBodySobolevH1":
-    record_id: "SA-M\u0038-W3-ManyBodySobolevH1-pending-v1"
+  "CORE-QUANT-23":
+    record_id: "SA-CORE-QUANT-23-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
     caveats_en: []
-  "M\u0038-W4-ManyBodyAntisymmetric":
-    record_id: "SA-M\u0038-W4-ManyBodyAntisymmetric-pending-v1"
+  "CORE-QUANT-24":
+    record_id: "SA-CORE-QUANT-24-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
     caveats_en: []
-  "M\u0038-W5-ManyBodySobolevL6":
-    record_id: "SA-M\u0038-W5-ManyBodySobolevL6-pending-v1"
+  "CORE-QUANT-25":
+    record_id: "SA-CORE-QUANT-25-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
     caveats_en: []
-  "M\u0038-W6-CoulombHardy3D":
-    record_id: "SA-M\u0038-W6-CoulombHardy3D-pending-v1"
+  "CORE-QUANT-26":
+    record_id: "SA-CORE-QUANT-26-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.hardy3D_shifted
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
     caveats_en: []
-  "M\u0038-W7-ManyBodyQuadraticForm":
-    record_id: "SA-M\u0038-W7-ManyBodyQuadraticForm-pending-v1"
+  "CORE-QUANT-27":
+    record_id: "SA-CORE-QUANT-27-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
     caveats_en: []
-  "M\u0038-W8-ManyBodyHamiltonian":
-    record_id: "SA-M\u0038-W8-ManyBodyHamiltonian-pending-v1"
+  "CORE-QUANT-28":
+    record_id: "SA-CORE-QUANT-28-pending-v1"
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint
     reference: FormalChem-PDE port provenance; Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the continuum quantum chemistry interface.
+    caveats_en: []
+
+  CORE-QUANT-29:
+    record_id: SA-CORE-QUANT-29-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.mem_operatorSpectrum_of_mem_essentialSpectrum
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the essential-spectrum sequence interface.
+    caveats_en: []
+  CORE-QUANT-30:
+    record_id: SA-CORE-QUANT-30-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the continuum min-max interface.
+    caveats_en: []
+  CORE-QUANT-31:
+    record_id: SA-CORE-QUANT-31-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.associatedOp_spectral_bridge
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for the form and operator bridges.
     caveats_en: []
