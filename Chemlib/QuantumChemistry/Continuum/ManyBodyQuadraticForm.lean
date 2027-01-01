@@ -30,6 +30,11 @@ theorem h1As_norm_sq (u : H1As N q) :
 theorem quad_grad_nonneg (u : H1As N q) : 0 ≤ u.val.gradNormSq :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 def kineticForm (N q : ℕ) : H1As N q →L⋆[ℂ] H1As N q →L[ℂ] ℂ :=
+  letI : SeminormedAddCommGroup (H1As N q) :=
+    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
+  letI : NormedSpace ℂ (H1As N q) := {
+    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
+  }
   (1 / 2 : ℂ) • ∑ k : Fin N × Fin 3,
     let D : H1As N q →L[ℂ] L2ManyBody N q :=
       (SobolevH1.weakDeriv k).comp (H1As.toSobolevH1 (q := q))
@@ -113,6 +118,11 @@ def weightedForm (w : Config N → ℝ)
     (hd : ∀ u : H1As N q, Integrable (densityTerm (fun X => |w X|) u))
     {C : ℝ} (hb : ∀ u : H1As N q, (∫ X, densityTerm (fun X => |w X|) u X) ≤ C * ‖u‖^2) :
     Form N q := by
+  letI : SeminormedAddCommGroup (H1As N q) :=
+    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
+  letI : NormedSpace ℂ (H1As N q) := {
+    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
+  }
   let B := weightedLinear w hi
   apply B.mkContinuous₂ (2 * C)
   intro u v
@@ -203,9 +213,6 @@ theorem repulsionForm_diag_re_le (u : H1As N q) :
       (Nat.choose N 2 : ℝ) * ‖H1As.toL2As u‖ ^ 2 := by
   rw [repulsionForm_diag_re]
   exact coulomb_repulsion_form_bound u.val
-theorem form_norm_le (B : Form N q) (u v : H1As N q) :
-    ‖B u v‖ ≤ ‖B‖ * ‖u‖ * ‖v‖ :=
-  (B u |>.le_opNorm v).trans (mul_le_mul_of_nonneg_right (B.le_opNorm u) (norm_nonneg v))
 /-- Infinitesimally form-bounded real one-body potentials. -/
 structure FormBoundedPotential (N q : ℕ) where
   pot : Pos3 → ℝ
@@ -500,6 +507,11 @@ theorem repulsionForm_cauchy_schwarz (u z : H1As N q) :
   simpa only [B, repulsionForm_symm u z, norm_star, sq] using h
 theorem repulsionForm_norm_le (u z : H1As N q) :
     ‖repulsionForm N q u z‖ ≤ max (((N - 1 : ℕ) : ℝ) / 2) (Nat.choose N 2 : ℝ) * ‖u‖ * ‖z‖ := by
+  letI : SeminormedAddCommGroup (H1As N q) :=
+    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
+  letI : NormedSpace ℂ (H1As N q) := {
+    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
+  }
   let K := max (((N - 1 : ℕ) : ℝ) / 2) (Nat.choose N 2 : ℝ)
   have hk : 0 ≤ K := le_trans (by positivity : (0:ℝ) ≤ (Nat.choose N 2 : ℝ)) (le_max_right _ _)
   have hd (x : H1As N q) : (repulsionForm N q x x).re ≤ K * ‖x‖^2 := by

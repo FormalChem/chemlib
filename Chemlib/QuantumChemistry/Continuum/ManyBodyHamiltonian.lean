@@ -107,25 +107,33 @@ theorem manyBodyForm_shifted_le_Mk_4E1 (h : PotentialSpaceV) {b d : Pos3 → ℝ
   exact shifted_upper_scalar hlam (quad_grad_nonneg u) (sq_nonneg _) hV hW
 
 def manyBodyClosedFormOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) (hlam : 0 ≤ lam) :
-    ClosedSemiboundedForm (H1As N q) (L2As N q) where
-  emb := H1As.toL2As
-  emb_injective := H1As.toL2As_injective
-  emb_dense := dense_H1As_in_L2As
-  form := manyBodyFormOfFixedBound v lam
-  form_symm := manyBodyFormOfFixedBound_symm v lam
-  gamma := v.C + (1/2 - v.a)
-  cLow := 1/2 - v.a
-  hcLow := sub_pos.mpr v.ha_lt
-  cHigh := ‖manyBodyFormOfFixedBound v lam‖ + 1
-  hcHigh := by positivity
-  coercive := fun u => by
-    have h := manyBodyFormOfFixedBound_lower v hlam u
-    rw [h1As_norm_sq]
-    linarith
-  bounded := fun u z => (form_norm_le _ u z).trans (by
-    gcongr
-    exact le_add_of_nonneg_right zero_le_one)
-
+    ClosedSemiboundedForm (H1As N q) (L2As N q) := by
+  letI : SeminormedAddCommGroup (H1As N q) :=
+    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
+  letI : NormedSpace ℂ (H1As N q) := {
+    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
+  }
+  refine {
+    emb := H1As.toL2As
+    emb_injective := H1As.toL2As_injective
+    emb_dense := dense_H1As_in_L2As
+    form := manyBodyFormOfFixedBound v lam
+    form_symm := manyBodyFormOfFixedBound_symm v lam
+    gamma := v.C + (1/2 - v.a)
+    cLow := 1/2 - v.a
+    hcLow := sub_pos.mpr v.ha_lt
+    cHigh := ‖manyBodyFormOfFixedBound v lam‖ + 1
+    hcHigh := by positivity
+    coercive := fun u => by
+      have h := manyBodyFormOfFixedBound_lower v hlam u
+      rw [h1As_norm_sq]
+      linarith
+    bounded := fun u z =>
+      ((manyBodyFormOfFixedBound v lam u).le_opNorm z).trans
+        ((mul_le_mul_of_nonneg_right ((manyBodyFormOfFixedBound v lam).le_opNorm u)
+          (norm_nonneg z)).trans (by
+            gcongr
+            exact le_add_of_nonneg_right zero_le_one)) }
 def coulombHamiltonianOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) (hlam : 0
   ≤ lam) :
     L2As N q →ₗ.[ℂ] L2As N q := (manyBodyClosedFormOfFixedBound v lam hlam).associatedOp

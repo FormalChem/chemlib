@@ -23,6 +23,8 @@ namespace Chemlib.QuantumChemistry.Continuum
 
 open MeasureTheory Filter Set
 open scoped ContDiff InnerProductSpace ComplexConjugate
+attribute [-instance] Submodule.innerProductSpace
+attribute [-instance] Submodule.seminormedAddCommGroup
 
 variable {N q : ℕ}
 
@@ -428,19 +430,34 @@ def H1AsSubmodule (N q : ℕ) : Submodule ℂ (SobolevH1 N q) := (antisymProjH1.
 abbrev L2As (N q : ℕ) := ↥(L2AsSubmodule N q)
 abbrev H1As (N q : ℕ) := ↥(H1AsSubmodule N q)
 
-instance instSeminormedAddCommGroupL2As : SeminormedAddCommGroup (L2As N q) :=
-  (L2AsSubmodule N q).seminormedAddCommGroup
-
-instance instSeminormedAddCommGroupH1As : SeminormedAddCommGroup (H1As N q) :=
-  (H1AsSubmodule N q).seminormedAddCommGroup
-
-instance instNormedSpaceH1As : NormedSpace ℂ (H1As N q) where
-  norm_smul_le c x := norm_smul_le c (x : SobolevH1 N q)
-
-instance instInnerProductSpaceL2As : InnerProductSpace ℂ (L2As N q) :=
-  Submodule.innerProductSpace (𝕜 := ℂ) (L2AsSubmodule N q)
-instance instInnerProductSpaceH1As : InnerProductSpace ℂ (H1As N q) :=
-  Submodule.innerProductSpace (𝕜 := ℂ) (H1AsSubmodule N q)
+instance (priority := 1000) instInnerProductSpaceL2As :
+    InnerProductSpace ℂ (L2As N q) := by
+  letI : SeminormedAddCommGroup (L2As N q) :=
+    (L2AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
+  letI : NormedSpace ℂ (L2As N q) := {
+    norm_smul_le := fun c x => norm_smul_le c (x : L2ManyBody N q)
+  }
+  let h := (L2AsSubmodule N q).innerProductSpace
+  letI : Inner ℂ (L2As N q) := h.toInner
+  apply InnerProductSpace.mk
+  · exact h.norm_sq_eq_re_inner
+  · exact h.conj_inner_symm
+  · exact h.add_left
+  · exact h.smul_left
+instance (priority := 1000) instInnerProductSpaceH1As :
+    InnerProductSpace ℂ (H1As N q) := by
+  letI : SeminormedAddCommGroup (H1As N q) :=
+    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
+  letI : NormedSpace ℂ (H1As N q) := {
+    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
+  }
+  let h := (H1AsSubmodule N q).innerProductSpace
+  letI : Inner ℂ (H1As N q) := h.toInner
+  apply InnerProductSpace.mk
+  · exact h.norm_sq_eq_re_inner
+  · exact h.conj_inner_symm
+  · exact h.add_left
+  · exact h.smul_left
 
 theorem isClosed_L2AsSubmodule : IsClosed (L2AsSubmodule N q : Set (L2ManyBody N q)) := by
   simpa only [L2AsSubmodule, LinearMap.coe_range, ContinuousLinearMap.coe_coe] using

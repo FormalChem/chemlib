@@ -29,6 +29,8 @@ namespace Chemlib.QuantumChemistry.Continuum
 
 open MeasureTheory Filter
 open scoped ContDiff InnerProductSpace ComplexConjugate
+attribute [-instance] Submodule.innerProductSpace
+attribute [-instance] Submodule.seminormedAddCommGroup
 
 variable {N n qSpin : ℕ}
 
