@@ -24,7 +24,7 @@ this seminorm by polarization, even if the seminorm has a nontrivial kernel.
 This module provides the pure mathematical interface for continuum quantum chemistry.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

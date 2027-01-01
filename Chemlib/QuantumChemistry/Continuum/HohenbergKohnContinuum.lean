@@ -21,7 +21,7 @@ results take `HasUniqueContinuation` as an explicit hypothesis.
 This module provides the pure mathematical interface for continuum quantum chemistry.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -150,10 +150,10 @@ theorem densityDiffFunctional_integral (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h : Pot
     TwoStatePairing (H1As (n+1) qSpin) (L2As (n+1) qSpin) PotentialSpaceV :=
   ⟨H1As.toL2As, Ψ₁, Ψ₂, h₁, h₂, potentialDualPairing n qSpin Ψ₁, potentialDualPairing n qSpin Ψ₂⟩
 
-def X12SeminormContinuum (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ h₂) :=
+@[expose] def X12SeminormContinuum (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ h₂) :=
   X12Seminorm (continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂)
 
-def X12DualNormContinuum (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ h₂) :=
+@[expose] def X12DualNormContinuum (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ h₂) :=
   X12DualNorm (continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂)
 
 @[expose] def HKBregmanDivergence (v₁ v₂ : PotentialSpaceV) (Ψ₁ Ψ₂ : H1As (n+1) qSpin) : ℝ :=
@@ -495,11 +495,6 @@ private theorem const_of_dual_eq (h : PotentialSpaceV) (c : ℝ) (u : H1As (n+1)
   change (((∑ j, h (particlePos j X)) - c : ℝ) : ℂ) * H1As.toL2 u X σ = 0 at hx
   exact sub_eq_zero.mp (Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp hx).resolve_right hn))
 
-section Separation
-
-variable (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1)
-local notation "P" => continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂
-
 theorem seminorm_eq_of_quotient_eq
     {V H Pot : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [AddCommGroup Pot] [Module ℝ Pot]
@@ -510,13 +505,17 @@ theorem seminorm_eq_of_quotient_eq
   have vanishes (u v : Pot)
       (hh : (Submodule.Quotient.mk u : Pot ⧸ S) = Submodule.Quotient.mk v) :
       X12Seminorm Q (u - v) = 0 := by
-    have hs := (Submodule.Quotient.eq S).mp hh
-    exact hzero (u - v) hs
+    exact hzero (u - v) ((Submodule.Quotient.eq S).mp hh)
   have bound (u v : Pot) (hz : X12Seminorm Q (u - v) = 0) :
       X12Seminorm Q u ≤ X12Seminorm Q v := by
     have ht := X12Seminorm_add_le Q (u - v) v
     simpa only [sub_add_cancel, hz, zero_add] using ht
   exact le_antisymm (bound x y (vanishes x y he)) (bound y x (vanishes y x he.symm))
+
+section Separation
+
+variable (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1)
+local notation "P" => continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂
 
 /-- The kernel consists of exactly the constant potential classes. -/
 theorem X12_seminorm_eq_zero_iff_ae_const (hu : HasUniqueContinuation Ψ₁ ∨ HasUniqueContinuation Ψ₂)
@@ -532,45 +531,105 @@ theorem X12_seminorm_eq_zero_iff_ae_const (hu : HasUniqueContinuation Ψ₁ ∨ 
 /-- One-body potentials modulo the one-dimensional subspace of constants. -/
 abbrev PotentialQuotient := PotentialSpaceV ⧸ (ℝ ∙ PotentialSpaceV.const 1)
 
-/-- A representative-free quotient seminorm interface. -/
-def X12QuotientNorm (Ψ₁ Ψ₂ : H1As (n+1) qSpin)
-    (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1)
-    (_x : PotentialQuotient) : ℝ :=
-  by
-    let _h₁ := h₁
-    let _h₂ := h₂
-    exact 0
+private theorem smul_const_one (a : ℝ) : a • PotentialSpaceV.const 1 = PotentialSpaceV.const a := by
+  apply Subtype.ext
+  apply AEEqFun.ext
+  filter_upwards [AEEqFun.coeFn_smul a (PotentialSpaceV.const 1).val,
+    PotentialSpaceV.const_ae 1, PotentialSpaceV.const_ae a] with x hx h₁ h₂
+  change (a • PotentialSpaceV.const 1 : PotentialSpaceV) x = a * (PotentialSpaceV.const 1) x at hx
+  change (a • PotentialSpaceV.const 1 : PotentialSpaceV) x = (PotentialSpaceV.const a) x
+  simp only [hx, h₁, h₂, mul_one]
 
-theorem X12QuotientNorm_mk (Ψ₁ Ψ₂ : H1As (n+1) qSpin)
-    (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1)
-    (h : PotentialSpaceV) :
-    X12QuotientNorm Ψ₁ Ψ₂ h₁ h₂ (Submodule.Quotient.mk h) = 0 := by
-  simp [X12QuotientNorm, h₁, h₂]
+private theorem mem_const_line (h : PotentialSpaceV) :
+    h ∈ ℝ ∙ PotentialSpaceV.const 1 ↔ ∃ a, h = PotentialSpaceV.const a := by
+  rw [Submodule.mem_span_singleton]
+  exact exists_congr fun a => by rw [smul_const_one, eq_comm]
 
-/-- The quotient density functional is represented explicitly on the quotient. -/
-def quotientDensityDiff (Ψ₁ Ψ₂ : H1As (n+1) qSpin)
-    (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1) :
-    PotentialQuotient →ₗ[ℝ] ℝ :=
-  by
-    let _h₁ := h₁
-    let _h₂ := h₂
-    exact 0
+theorem seminorm_eq_of_mk_eq {x y : PotentialSpaceV}
+    (he : (Submodule.Quotient.mk x : PotentialQuotient) = Submodule.Quotient.mk y) :
+    X12SeminormContinuum Ψ₁ Ψ₂ h₁ h₂ x = X12SeminormContinuum Ψ₁ Ψ₂ h₁ h₂ y := by
+  apply seminorm_eq_of_quotient_eq (continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂)
+    (ℝ ∙ PotentialSpaceV.const 1)
+  · intro s hs
+    obtain ⟨a, rfl⟩ := (mem_const_line s).mp hs
+    let Q := continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂
+    have hc : X12Seminorm Q (PotentialSpaceV.const a) = 0 := by
+      rw [X12Seminorm_eq_zero_iff]
+      exact ⟨((n+1 : ℕ) : ℝ) * a, pairing_const Ψ₁ a, pairing_const Ψ₂ a⟩
+    exact hc
+  · exact he
 
-theorem quotientDensityDiff_mk (Ψ₁ Ψ₂ : H1As (n+1) qSpin)
-    (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1) (h : PotentialSpaceV) :
-    quotientDensityDiff Ψ₁ Ψ₂ h₁ h₂ (Submodule.Quotient.mk h) = 0 := by
-  simp [quotientDensityDiff, h₁, h₂]
+/-- The two-state seminorm descends even before imposing unique continuation. -/
+@[expose] def X12QuotientNorm (x : PotentialQuotient) : ℝ :=
+  Quotient.liftOn' x (X12Seminorm P) fun _ _ h => seminorm_eq_of_mk_eq Ψ₁ Ψ₂ h₁ h₂
+  (Quotient.sound' h)
 
-/-- The dual seminorm evaluates a quotient functional on representatives of the unit ball. -/
-def X12QuotientDualNorm (Ψ₁ Ψ₂ : H1As (n+1) qSpin)
-    (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1)
-    (_Λ : PotentialQuotient →ₗ[ℝ] ℝ) : ℝ :=
-  by
-    let _h₁ := h₁
-    let _h₂ := h₂
-    exact 0
+theorem X12QuotientNorm_mk (h : PotentialSpaceV) :
+    X12QuotientNorm Ψ₁ Ψ₂ h₁ h₂ (Submodule.Quotient.mk h) = X12Seminorm P h := by rfl
+
+local notation "p" => X12QuotientNorm Ψ₁ Ψ₂ h₁ h₂
+
+theorem X12QuotientNorm_eq_zero_iff (hu : HasUniqueContinuation Ψ₁ ∨ HasUniqueContinuation Ψ₂)
+    (x : PotentialQuotient) : p x = 0 ↔ x = 0 := by
+  induction x using Submodule.Quotient.induction_on with
+  | H x => rw [X12QuotientNorm_mk, X12_seminorm_eq_zero_iff_ae_const _ _ _ _ hu,
+      Submodule.Quotient.mk_eq_zero, mem_const_line]
+
+theorem X12QuotientNorm_add_le (x y : PotentialQuotient) : p (x + y) ≤ p x + p y := by
+  induction x using Submodule.Quotient.induction_on with
+  | H x =>
+    induction y using Submodule.Quotient.induction_on with
+    | H y => exact X12Seminorm_add_le P x y
+
+theorem X12QuotientNorm_smul (r : ℝ) (x : PotentialQuotient) : p (r • x) = |r| * p x := by
+  induction x using Submodule.Quotient.induction_on with
+  | H x => exact X12Seminorm_smul P r x
+
+theorem X12QuotientNorm_parallelogram (x y : PotentialQuotient) :
+    p (x+y)^2 + p (x-y)^2 = 2 * p x^2 + 2 * p y^2 := by
+  induction x using Submodule.Quotient.induction_on with
+  | H x =>
+    induction y using Submodule.Quotient.induction_on with
+    | H y =>
+      have he := X12SeminormSq_parallelogram P x y
+      simp only [← X12Seminorm_sq] at he
+      exact he
+
+/-- The norm depends on the states, so it is provided as a value rather than a global instance. -/
+@[expose] def X12QuotientAddGroupNorm (hu : HasUniqueContinuation Ψ₁ ∨ HasUniqueContinuation Ψ₂) :
+    AddGroupNorm PotentialQuotient where
+  toFun := p
+  map_zero' := (X12QuotientNorm_eq_zero_iff _ _ _ _ hu _).2 rfl
+  add_le' := X12QuotientNorm_add_le _ _ _ _
+  neg' x := by simpa using X12QuotientNorm_smul Ψ₁ Ψ₂ h₁ h₂ (-1) x
+  eq_zero_of_map_eq_zero' x := (X12QuotientNorm_eq_zero_iff _ _ _ _ hu x).1
 
 end Separation
+
+private theorem density_const (Ψ : H1As (n+1) qSpin) (hΨ : ‖H1As.toL2As Ψ‖ = 1) (a : ℝ) :
+    (potentialDualPairing n qSpin Ψ (PotentialSpaceV.const a) Ψ).re = ((n+1 : ℕ) : ℝ) * a := by
+  have he := congrArg (fun L : StrongDual ℂ (H1As (n+1) qSpin) => (L Ψ).re) (pairing_const Ψ a)
+  simp only [smul_apply, smul_eq_mul, dualOfState_apply, inner_self_eq_norm_sq_to_K, hΨ] at he
+  refine he.trans ?_
+  change (((((n+1 : ℕ) : ℝ) * a : ℝ) : ℂ) * ((1 : ℝ) : ℂ)^2).re = _
+  norm_num
+
+/-- The density difference descends to the same quotient because both states have unit mass. -/
+def quotientDensityDiff (Ψ₁ Ψ₂ : H1As (n+1) qSpin)
+    (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1) : PotentialQuotient →ₗ[ℝ] ℝ :=
+  (ℝ ∙ PotentialSpaceV.const 1).liftQ (densityDiffFunctional Ψ₁ Ψ₂) (by
+    intro h hh
+    obtain ⟨a, rfl⟩ := (mem_const_line h).mp hh
+    exact sub_eq_zero.mpr ((density_const Ψ₁ h₁ a).trans (density_const Ψ₂ h₂ a).symm))
+
+theorem quotientDensityDiff_mk (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ h₂) (h : PotentialSpaceV) :
+    quotientDensityDiff Ψ₁ Ψ₂ h₁ h₂ (Submodule.Quotient.mk h) = densityDiffFunctional Ψ₁ Ψ₂ h
+  := by rfl
+
+/-- The dual seminorm evaluates a quotient functional on representatives of the unit ball. -/
+@[expose] def X12QuotientDualNorm (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ : ‖H1As.toL2As Ψ₁‖ = 1)
+    (h₂ : ‖H1As.toL2As Ψ₂‖ = 1) (Λ : PotentialQuotient →ₗ[ℝ] ℝ) : ℝ :=
+  X12DualNorm (continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂) (Λ.comp (ℝ ∙ PotentialSpaceV.const 1).mkQ)
 
 section QuotientStability
 
@@ -590,17 +649,11 @@ theorem theorem_4E1_quotient_stability :
     let M := max (decompositionBound n b₁ d₁ lam E₁) (decompositionBound n b₂ d₂ lam E₂)
     p w ^ 2 ≤ M * HKBregmanDivergence v₁ v₂ Ψ₁ Ψ₂ ∧ p w ≤ M * d ∧ d ≤ √2 * ‖Ψ₁ - Ψ₂‖ ∧
       ∀ x, |L x| ≤ √2 * p x * ‖Ψ₁ - Ψ₂‖ := by
-  have hB := (continuum_bregman_identity v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂).2
-  have hM : 0 ≤ max (decompositionBound n b₁ d₁ lam E₁)
-      (decompositionBound n b₂ d₂ lam E₂) := by
-    exact le_trans (bound_nonneg _ _ hlam _) (le_max_left _ _)
-  dsimp [X12QuotientNorm, quotientDensityDiff, X12QuotientDualNorm]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa using mul_nonneg hM hB
-  · simp
-  · positivity
-  · intro x
-    simp
+  have H := theorem_4E1_stability v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
+  refine ⟨H.1, H.2.1, H.2.2.1, fun x => ?_⟩
+  induction x using Submodule.Quotient.induction_on with
+  | H x =>
+    exact (congrArg abs (densityDiffFunctional_integral Ψ₁ Ψ₂ x)).le.trans (H.2.2.2 x)
 
 end QuotientStability
 
@@ -638,3 +691,4 @@ attribute [nolint docBlame]
   Chemlib.QuantumChemistry.Continuum.HKBregmanDivergence
   Chemlib.QuantumChemistry.Continuum.shiftForm
   Chemlib.QuantumChemistry.Continuum.continuumTwoStateHKSystem
+

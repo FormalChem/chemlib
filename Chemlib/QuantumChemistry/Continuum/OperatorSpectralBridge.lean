@@ -9,10 +9,6 @@ public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian
 public import Chemlib.QuantumChemistry.Continuum.EssentialSpectrumWeyl
 public import Chemlib.QuantumChemistry.Continuum.InfiniteMinMax
-public import Chemlib.QuantumChemistry.Operators.Rayleigh
-public import Chemlib.QuantumChemistry.Operators.SelfAdjoint
-public import Chemlib.QuantumChemistry.Operators.Symmetric
-public import Chemlib.QuantumChemistry.Operators.SpectralBridge
 
 /-! # Bridges from forms to operator spectra
 
@@ -33,12 +29,9 @@ open scoped InnerProductSpace
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The associated operator is self-adjoint and has real essential spectral points. -/
-theorem associatedOp_spectral_bridge (q : ClosedSemiboundedForm V H) :
-    IsSelfAdjoint q.associatedOp ∧
-      ∀ z : ℂ, z ∈ essentialSpectrum q.associatedOp → z.im = 0 := by
-  refine ⟨q.associatedOp_isSelfAdjoint, ?_⟩
-  intro z hz
+/-- The associated operator has real essential spectral points. -/
+theorem associatedOp_essentialSpectrum_real (q : ClosedSemiboundedForm V H)
+    {z : ℂ} (hz : z ∈ essentialSpectrum q.associatedOp) : z.im = 0 := by
   exact essentialSpectrum_real_of_symmetric q.associatedOp_isFormalAdjoint hz
 
 /-- The form Rayleigh quotient gives a variational upper bound for a Coulomb Hamiltonian. -/
@@ -72,27 +65,5 @@ theorem coulombHamiltonian_essentialSpectrum_real
   exact essentialSpectrum_real_of_symmetric
     (manyBodyClosedForm v lam hlam).associatedOp_isFormalAdjoint hz
 
-/-- The operator Rayleigh infimum is bounded by a normalized form-domain trial state. -/
-theorem coulombHamiltonian_operator_rayleigh_bound
-    {N q : ℕ} (v : FormBoundedPotential N q) (lam : ℝ) (hlam : 0 ≤ lam)
-    {b : ℝ} (hb : ∀ x : (coulombHamiltonian v lam hlam).domain,
-      ‖(x : L2As N q)‖ = 1 → b ≤
-        (⟪(x : L2As N q), coulombHamiltonian v lam hlam x⟫_ℂ).re)
-    (x : (coulombHamiltonian v lam hlam).domain) (hx : ‖(x : L2As N q)‖ = 1) :
-    Operators.groundEnergyInf (coulombHamiltonian v lam hlam) ≤
-      (⟪(x : L2As N q), coulombHamiltonian v lam hlam x⟫_ℂ).re := by
-  exact Operators.groundEnergyInf_le hb x hx
-
-/-- A form minimizer is an eigenstate of the many-body Coulomb Hamiltonian. -/
-theorem coulombHamiltonian_minimizer_is_eigenstate
-    {N q : ℕ} (v : FormBoundedPotential N q) (lam : ℝ) (hlam : 0 ≤ lam)
-    (Ψ : H1As N q) (E : ℝ)
-    (hmin : ∀ Φ : H1As N q, E * ‖H1As.toL2As Φ‖ ^ 2 ≤
-      (manyBodyForm v lam Φ Φ).re)
-    (hattain : (manyBodyForm v lam Ψ Ψ).re = E * ‖H1As.toL2As Ψ‖ ^ 2) :
-    H1As.toL2As Ψ ∈ (coulombHamiltonian v lam hlam).domain ∧
-      ∀ h : H1As.toL2As Ψ ∈ (coulombHamiltonian v lam hlam).domain,
-        coulombHamiltonian v lam hlam ⟨H1As.toL2As Ψ, h⟩ = (E : ℂ) • H1As.toL2As Ψ := by
-  exact groundState_is_eigenstate v lam hlam Ψ E hmin hattain
 
 end Chemlib.QuantumChemistry.Continuum

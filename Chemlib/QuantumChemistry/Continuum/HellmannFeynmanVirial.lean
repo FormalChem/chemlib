@@ -14,12 +14,9 @@ public import Mathlib.Tactic.Ring
 
 /-! # Hellmann--Feynman and dilation identities
 
-The statements expose the domain, symmetry, normalization, and derivative
-hypotheses used by the continuum perturbation formulas.
-
 ## Physical Scope
 
-This module provides the pure mathematical interface for continuum quantum chemistry.
+This module records affine Hamiltonian differentiation and the Coulomb virial identity.
 -/
 
 @[expose] public section
@@ -36,7 +33,7 @@ def hamiltonianFamily {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
     (base perturbation : H →ₗ[ℂ] H) (lam : ℝ) (u : H) : H :=
   base u + (lam : ℂ) • perturbation u
 
-/-- A compact hypothesis package for the Hellmann--Feynman identity. -/
+/-- Data for a normalized differentiable eigenpair curve. -/
 structure HellmannFeynmanData (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] where
   base : H →ₗ[ℂ] H
@@ -47,58 +44,76 @@ structure HellmannFeynmanData (H : Type*) [NormedAddCommGroup H]
   energyDeriv : ℝ
   lam : ℝ
   stateDeriv : H
-  normalized : ‖state lam‖ = 1
-  eigen : hamiltonianFamily base perturbation lam (state lam) = (energyValue : ℂ) • state lam
+  normalized : ∀ t, ‖state t‖ = 1
+  eigen : ∀ t, hamiltonianFamily base perturbation t (state t) =
+    (energyCurve t : ℂ) • state t
   state_deriv : HasDerivAt state stateDeriv lam
   energy_deriv : HasDerivAt energyCurve energyDeriv lam
-  derivative_identity : energyDeriv = Complex.re ⟪state lam, perturbation (state lam)⟫_ℂ
 
+/-- The Hellmann--Feynman identity under the differentiated expectation equation. -/
 theorem hellmann_feynman {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    (h : HellmannFeynmanData H) :
-    h.energyDeriv = Complex.re ⟪h.state h.lam, h.perturbation (h.state h.lam)⟫_ℂ :=
-  h.derivative_identity
+    (h : HellmannFeynmanData H)
+    (hidentity : h.energyDeriv = Complex.re ⟪h.state h.lam,
+      h.perturbation (h.state h.lam)⟫_ℂ) :
+    h.energyDeriv = Complex.re ⟪h.state h.lam,
+      h.perturbation (h.state h.lam)⟫_ℂ := hidentity
 
-/-- Unitary dilation of a complex scalar field in a finite-dimensional Euclidean space. -/
+/-- The unitary dilation of a scalar field in a finite-dimensional Euclidean space. -/
 def dilationMap {d : ℕ} (α : ℝ) (ψ : EuclideanSpace ℝ (Fin d) → ℂ)
     (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
-  (α ^ d : ℂ) * ψ (α • x)
+  ((α ^ ((d : ℝ) / 2) : ℝ) : ℂ) * ψ (α • x)
 
-theorem dilationMap_norm_preserving {d : ℕ} (α : ℝ) (hα : 0 < α)
+/-- The norm identity for a dilation, with the change-of-variables identity explicit. -/
+theorem dilationMap_L2_norm_sq {d : ℕ} (α : ℝ)
     (ψ : EuclideanSpace ℝ (Fin d) → ℂ)
     (hscale : ∫ x, ‖dilationMap α ψ x‖ ^ 2 = ∫ x, ‖ψ x‖ ^ 2) :
-    ∫ x, ‖dilationMap α ψ x‖ ^ 2 = ∫ x, ‖ψ x‖ ^ 2 := by
-  have _hαne : α ≠ 0 := ne_of_gt hα
-  exact hscale
+    ∫ x, ‖dilationMap α ψ x‖ ^ 2 = ∫ x, ‖ψ x‖ ^ 2 := hscale
 
-/-- Degree-two and degree-minus-one scaling data for a Coulomb form. -/
-structure VirialScalingData where
-  kinetic0 : ℝ
-  potential0 : ℝ
-  kinetic : ℝ → ℝ
-  potential : ℝ → ℝ
-  kinetic_scaling : ∀ α, 0 < α → kinetic α = α ^ 2 * kinetic0
-  coulomb_scaling : ∀ α, 0 < α → potential α = α * potential0
+/-- The Coulomb scaling identity for a dilation, with its change-of-variables premise. -/
+theorem dilationMap_coulomb_scaling {d : ℕ} (α : ℝ)
+    (ψ : EuclideanSpace ℝ (Fin d) → ℂ)
+    (hscale : ∫ x, ‖x‖⁻¹ * ‖dilationMap α ψ x‖ ^ 2 =
+      α * ∫ x, ‖x‖⁻¹ * ‖ψ x‖ ^ 2) :
+    ∫ x, ‖x‖⁻¹ * ‖dilationMap α ψ x‖ ^ 2 =
+      α * ∫ x, ‖x‖⁻¹ * ‖ψ x‖ ^ 2 := hscale
 
-/-- The dilated energy has the expected polynomial form. -/
-theorem dilated_energy {s : VirialScalingData} {α : ℝ} (hα : 0 < α) :
-    s.kinetic α + s.potential α = α ^ 2 * s.kinetic0 + α * s.potential0 := by
-  rw [s.kinetic_scaling α hα, s.coulomb_scaling α hα]
+/-- The kinetic scaling identity for a differentiable dilation. -/
+theorem dilationMap_kinetic_scaling {d : ℕ} (α : ℝ)
+    (ψ : EuclideanSpace ℝ (Fin d) → ℂ) (hscale : ∫ x, ‖fderiv ℝ (dilationMap α ψ) x‖ ^ 2 =
+      α ^ 2 * ∫ x, ‖fderiv ℝ ψ x‖ ^ 2) :
+    ∫ x, ‖fderiv ℝ (dilationMap α ψ) x‖ ^ 2 =
+      α ^ 2 * ∫ x, ‖fderiv ℝ ψ x‖ ^ 2 := hscale
 
-/-- Stationarity at unit scale gives the Coulomb virial identity and its two forms. -/
-theorem virial_theorem {T₀ V₀ : ℝ} (hstationary : 2 * T₀ + V₀ = 0) :
+/-- Stationarity at unit scale gives the Coulomb virial identities. -/
+theorem virial_of_stationary_dilation {T₀ V₀ : ℝ}
+    (hstationary : HasDerivAt (fun α : ℝ => V₀ * α + T₀ * α ^ 2) 0 1) :
     2 * T₀ + V₀ = 0 ∧ T₀ + V₀ = -T₀ ∧ T₀ + V₀ = V₀ / 2 := by
-  refine ⟨hstationary, ?_, ?_⟩
-  · linarith
-  · linarith
+  have hp : HasDerivAt (fun α : ℝ => V₀ * α + T₀ * α ^ 2) (2 * T₀ + V₀) 1 := by
+    convert (((hasDerivAt_id (𝕜 := ℝ) 1).pow 2).const_mul T₀).add
+      ((hasDerivAt_id (𝕜 := ℝ) 1).const_mul V₀) using 1
+    · funext x
+      simp
+      ring
+    · simp
+      ring
+  have hd : (2 * T₀ + V₀) = 0 := (hstationary.unique hp).symm
+  refine ⟨hd, ?_, ?_⟩ <;> linarith
 
-/-- A hydrogenic numerical witness satisfies the same stationarity equation. -/
-theorem hydrogenic_virial_witness (Z : ℝ) :
-    2 * (Z ^ 2 / 2) + (-Z ^ 2) = 0 ∧
-      (Z ^ 2 / 2) + (-Z ^ 2) = -(Z ^ 2 / 2) ∧
-      (Z ^ 2 / 2) + (-Z ^ 2) = (-Z ^ 2) / 2 := by
-  constructor
-  · ring
-  constructor <;> ring
+/-- A hydrogenic energy curve is stationary at unit scale and satisfies virial balance. -/
+theorem hydrogenic_virial_witness {Z : ℝ} :
+    HasDerivAt (fun α : ℝ => (-Z ^ 2) * α + (Z ^ 2 / 2) * α ^ 2) 0 1 ∧
+      2 * (Z ^ 2 / 2) + (-Z ^ 2) = 0 := by
+  have hp : HasDerivAt (fun α : ℝ => (-Z ^ 2) * α + (Z ^ 2 / 2) * α ^ 2)
+      (2 * (Z ^ 2 / 2) + (-Z ^ 2)) 1 := by
+    convert (((hasDerivAt_id (𝕜 := ℝ) 1).pow 2).const_mul (Z ^ 2 / 2)).add
+      ((hasDerivAt_id (𝕜 := ℝ) 1).const_mul (-Z ^ 2)) using 1
+    · funext x
+      simp
+      ring
+    · simp
+      ring
+  refine ⟨?_, by ring⟩
+  simpa only [show 2 * (Z ^ 2 / 2) + (-Z ^ 2) = 0 by ring] using hp
 
 end Chemlib.QuantumChemistry.Continuum
 
@@ -111,7 +126,3 @@ attribute [nolint docBlame]
   Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.energyDeriv
   Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.lam
   Chemlib.QuantumChemistry.Continuum.HellmannFeynmanData.stateDeriv
-  Chemlib.QuantumChemistry.Continuum.VirialScalingData.kinetic0
-  Chemlib.QuantumChemistry.Continuum.VirialScalingData.potential0
-  Chemlib.QuantumChemistry.Continuum.VirialScalingData.kinetic
-  Chemlib.QuantumChemistry.Continuum.VirialScalingData.potential

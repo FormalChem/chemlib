@@ -109,37 +109,57 @@ theorem groundEnergy_eq_sInf_top (q : ClosedSemiboundedForm V H) :
     exact ⟨u, hu, rfl⟩
 
 /-- The set of admissible finite-dimensional trial spaces at level `k`. -/
-def admissibleSubspaces (k : ℕ) : Set (Submodule ℂ H) :=
+def admissibleSubspaces (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (k : ℕ) : Set (Submodule ℂ H) :=
   {W | FiniteDimensional ℂ W ∧ Module.finrank ℂ W ≤ k}
 
 /-- The Courant--Fischer trial-space value. -/
 def minMaxLevel (q : ClosedSemiboundedForm V H) (k : ℕ) : ℝ :=
-  sSup {sInf (subspaceFormValues q W) | W ∈ admissibleSubspaces k}
+  sSup ((fun W : Submodule ℂ H => sInf (subspaceFormValues q Wᗮ)) '' admissibleSubspaces H k)
 
-theorem minMaxLevel_zero_eq_groundEnergy (q : ClosedSemiboundedForm V H)
-    (hset : {sInf (subspaceFormValues q W) | W ∈ admissibleSubspaces 0} =
-      {q.groundEnergy}) :
+theorem admissibleSubspaces_zero_iff {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] (W : Submodule ℂ H) :
+    W ∈ admissibleSubspaces H 0 ↔ W = ⊥ := by
+  constructor
+  · intro hW
+    apply (Submodule.eq_bot_iff W).2
+    intro x hx
+    letI : FiniteDimensional ℂ W := hW.1
+    have hdim : Module.finrank ℂ W = 0 := le_antisymm hW.2 (Nat.zero_le _)
+    have hs : Subsingleton W := Module.finrank_zero_iff.mp hdim
+    exact congrArg Subtype.val (hs.elim ⟨x, hx⟩ 0)
+  · rintro rfl
+    exact ⟨inferInstance, by simp⟩
+
+theorem minMaxLevel_zero_eq_groundEnergy (q : ClosedSemiboundedForm V H) :
     minMaxLevel q 0 = q.groundEnergy := by
-  simp [minMaxLevel, hset]
+  rw [minMaxLevel]
+  have hset : ((fun W : Submodule ℂ H => sInf (subspaceFormValues q Wᗮ)) ''
+      admissibleSubspaces H 0) = {q.groundEnergy} := by
+    ext x
+    constructor
+    · rintro ⟨W, hW, rfl⟩
+      rw [(admissibleSubspaces_zero_iff W).1 hW]
+      simpa [q.groundEnergy_eq_sInf_top]
+    · intro hx
+      have : x = q.groundEnergy := by simpa using hx
+      subst x
+      refine ⟨⊥, (admissibleSubspaces_zero_iff (⊥ : Submodule ℂ H)).mpr rfl, ?_⟩
+      simpa [q.groundEnergy_eq_sInf_top]
+  rw [hset, csSup_singleton]
 
 theorem minMaxLevel_mono (q : ClosedSemiboundedForm V H) {k₁ k₂ : ℕ}
     (hkk : k₁ ≤ k₂)
-    (hne : {sInf (subspaceFormValues q W) | W ∈ admissibleSubspaces k₁}.Nonempty)
-    (hb₂ : BddAbove {sInf (subspaceFormValues q W) | W ∈ admissibleSubspaces k₂}) :
+    (hb₂ : BddAbove ((fun W : Submodule ℂ H => sInf (subspaceFormValues q Wᗮ)) ''
+      admissibleSubspaces H k₂)) :
     minMaxLevel q k₁ ≤ minMaxLevel q k₂ := by
-  apply csSup_le hne
-  rintro _ ⟨W, hW, rfl⟩
-  apply le_csSup hb₂
-  refine ⟨W, ?_, rfl⟩
-  change FiniteDimensional ℂ W ∧ Module.finrank ℂ W ≤ k₂
-  exact ⟨hW.1, hW.2.trans hkk⟩
-
-theorem ground_minimizer_is_eigenstate (q : ClosedSemiboundedForm V H) (Ψ : V)
-    (hmin : ∀ Φ : V, q.groundEnergy * ‖q.emb Φ‖ ^ 2 ≤ (q.form Φ Φ).re)
-    (hattain : (q.form Ψ Ψ).re = q.groundEnergy * ‖q.emb Ψ‖ ^ 2) :
-    q.emb Ψ ∈ q.domain ∧ ∀ h : q.emb Ψ ∈ q.domain,
-      q.associatedOp ⟨q.emb Ψ, h⟩ = (q.groundEnergy : ℂ) • q.emb Ψ :=
-  q.variational_minimizer_is_eigenstate Ψ q.groundEnergy hmin hattain
+  apply csSup_le
+  · refine ⟨sInf (subspaceFormValues q (⊥ : Submodule ℂ H)ᗮ), ?_⟩
+    exact ⟨⊥, ⟨inferInstance, by simp [Nat.zero_le]⟩, rfl⟩
+  · rintro _ ⟨W, hW, rfl⟩
+    apply le_csSup hb₂
+    refine ⟨W, ?_, rfl⟩
+    exact ⟨hW.1, hW.2.trans hkk⟩
 
 /-- The real threshold below which no essential spectral point can occur. -/
 def essentialSpectrumThreshold (T : H →ₗ.[ℂ] H) : ℝ :=
@@ -162,27 +182,6 @@ theorem discrete_eigenspace_finite_below_ess (q : ClosedSemiboundedForm V H) {μ
       IsOrthonormalEigenSeq q.associatedOp (μ : ℂ) e := by
   apply finite_dim_eigenspace_of_not_mem_essentialSpectrum
   exact not_mem_essentialSpectrum_of_lt_threshold _ hb hμ
-
-/-- A diagonal trial value used for the standard `lp ℂ 2` test vectors. -/
-def diagonalTrialValue (n : ℕ) : ℝ := 1 + 1 / (n + 1 : ℝ)
-
-theorem diagonalTrialValue_ge_one (n : ℕ) : 1 ≤ diagonalTrialValue n := by
-  dsimp [diagonalTrialValue]
-  have h : 0 ≤ 1 / (n + 1 : ℝ) := by positivity
-  linarith
-
-theorem diagonalTrialValue_at_zero : diagonalTrialValue 0 = 2 := by
-  norm_num [diagonalTrialValue]
-
-theorem diagonalTrial_upper (n : ℕ) : diagonalTrialValue n ≤ 2 := by
-  dsimp [diagonalTrialValue]
-  have h : (1 : ℝ) ≤ (n : ℝ) + 1 := by
-    have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-    linarith
-  have hi : (n + 1 : ℝ)⁻¹ ≤ 1 :=
-    (inv_le_one₀ (by positivity : 0 < (n + 1 : ℝ))).2 h
-  have hi' : 1 / (n + 1 : ℝ) ≤ 1 := by simpa [one_div] using hi
-  linarith
 
 end ClosedSemiboundedForm
 

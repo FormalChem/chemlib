@@ -1,7 +1,6 @@
 /-
 Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: FormalChem Contributors
 -/
 module
 
@@ -11,6 +10,13 @@ public import Chemlib.QuantumChemistry.Continuum.DualPairingFenchel
 public import Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional
 public import Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
 public import Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
+
+/-! # Continuum DFT checks
+
+## Physical Scope
+
+These examples exercise the quotient, density, representability, and virial interfaces.
+-/
 
 @[expose] public section
 namespace ChemlibTest.ContinuumDFT
@@ -32,17 +38,24 @@ example {X Y : Type*} [AddCommGroup X] [Module ℝ X] [Nonempty X]
     B x y ≤ f x + dualFenchelConjugate B f y :=
   fenchel_young B f hb
 
-example : dualFenchelConjugate realBilinearPairing (fun x : ℝ => x ^ 2 / 2) 1 = 1 / 2 :=
-  by simpa using quadratic_witness 1
+example : dualFenchelConjugate realBilinearPairing (fun x : ℝ => x ^ 2 / 2) 1 = 1 / 2 := by
+  simpa using quadratic_witness 1
 
-example : ∃ w : ColemanWeights 2 3,
-    ColemanAdmissible 2 3 (![3 / 4, 3 / 4, 1 / 2]) w :=
+example : ∃ w : SlaterSubset 3 2 → ℝ,
+    ColemanAdmissible 3 2 (![3 / 4, 3 / 4, 1 / 2]) w :=
   coleman_N2_M3_witness
 
-example : 2 * ((1 : ℝ) ^ 2 / 2) + (-1 : ℝ) = 0 := by norm_num
+example {N : ℕ} (hN : 0 < N) (x : ℝ) :
+    ∑ k : Fin N, ‖harrimanOrbital N (fun _ => 2) (fun y => y) k x‖ ^ 2 = 2 := by
+  exact harriman_density_reproduction hN (by intro; norm_num) x
 
-example (n q : ℕ) (ρ : Pos3 →ₘ[volume] ℝ) :
-    liebFunctional n q ρ = 0 := by simp [liebFunctional]
+example {Z : ℝ} :
+    2 * (Z ^ 2 / 2) + (-Z ^ 2) = 0 := by ring
+
+example {T₀ V₀ : ℝ}
+    (h : HasDerivAt (fun α : ℝ => V₀ * α + T₀ * α ^ 2) 0 1) :
+    2 * T₀ + V₀ = 0 :=
+  (virial_of_stationary_dilation h).1
 
 #check theorem_4E1_stability
 #check theorem_4E1_stability_N

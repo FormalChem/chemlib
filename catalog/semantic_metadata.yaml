@@ -4307,7 +4307,7 @@ entries:
   CORE-QUANT-31:
     record_id: SA-CORE-QUANT-31-pending-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.QuantumChemistry.Continuum.associatedOp_spectral_bridge
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real
     reference: Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for the form and operator bridges.
     caveats_en: []
@@ -4343,7 +4343,7 @@ entries:
   CORE-QUANT-36:
     record_id: SA-CORE-QUANT-36-pending-v1
     derivation_depth: L0_mathematical_foundation
-    primary_theorem: Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representability
+    primary_theorem: Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable
     reference: Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for representability interfaces.
     caveats_en: []

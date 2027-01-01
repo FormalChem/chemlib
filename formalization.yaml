@@ -14619,7 +14619,7 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.bddBelow_subspaceFormValues
     - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_smul
     - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.subspace_inf_anti
-    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.ground_minimizer_is_eigenstate
+    - Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.minMaxLevel_zero_eq_groundEnergy
 - id: "CORE-QUANT-31"
   title: Form and operator spectral bridges
   domain: QuantumChemistry
@@ -14631,7 +14631,7 @@ entries:
   verified_declarations:
   - module: Chemlib.QuantumChemistry.Continuum.OperatorSpectralBridge
     declarations:
-    - Chemlib.QuantumChemistry.Continuum.associatedOp_spectral_bridge
+    - Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real
     - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_groundEnergy_le_rayleigh
     - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_trial_subspace_anti
     - Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_essentialSpectrum_real
@@ -14694,8 +14694,6 @@ entries:
     declarations:
     - Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
     - Chemlib.QuantumChemistry.Continuum.lieb_le_levyLieb
-    - Chemlib.QuantumChemistry.Continuum.liebFunctional_convex
-    - Chemlib.QuantumChemistry.Continuum.liebFunctional_weak_lsc
 - id: "CORE-QUANT-36"
   title: Fermionic representability interfaces
   domain: QuantumChemistry
@@ -14707,10 +14705,8 @@ entries:
   verified_declarations:
   - module: Chemlib.QuantumChemistry.Continuum.FermionicRepresentability
     declarations:
-    - Chemlib.QuantumChemistry.Continuum.oneRDM_pauli_occupancy
-    - Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representability
+    - Chemlib.QuantumChemistry.Continuum.coleman_ensemble_representable
     - Chemlib.QuantumChemistry.Continuum.harriman_density_reproduction
-    - Chemlib.QuantumChemistry.Continuum.harriman_orthonormality
 - id: "CORE-QUANT-37"
   title: Hellmann--Feynman and virial identities
   domain: QuantumChemistry
@@ -14723,8 +14719,9 @@ entries:
   - module: Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial
     declarations:
     - Chemlib.QuantumChemistry.Continuum.hellmann_feynman
-    - Chemlib.QuantumChemistry.Continuum.dilationMap_norm_preserving
-    - Chemlib.QuantumChemistry.Continuum.virial_theorem
+    - Chemlib.QuantumChemistry.Continuum.dilationMap_L2_norm_sq
+    - Chemlib.QuantumChemistry.Continuum.virial_of_stationary_dilation
+    - Chemlib.QuantumChemistry.Continuum.hydrogenic_virial_witness
 
 retired_entries:
 - id: CORE-THERMO-06

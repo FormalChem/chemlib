@@ -43,9 +43,8 @@ def intrinsicEnergy (n q : ℕ) (ψ : H1As (n + 1) q) : ℝ :=
 
 /-- The constrained-search Levy--Lieb functional. -/
 def levyLiebFunctional (n q : ℕ) (ρ : Pos3 →ₘ[volume] ℝ) : ℝ :=
-  by
-    let _ρ := ρ
-    exact (n : ℝ) * 0 + (q : ℝ) * 0
+  sInf ((fun ψ : H1As (n + 1) q => intrinsicEnergy n q ψ) ''
+    {ψ | ‖H1As.toL2As ψ‖ = 1 ∧ marginalDensity (H1As.toL2As ψ) = ρ})
 
 /-- Pairing of a potential and a represented density. -/
 def densityPotentialPairing (ρ : Pos3 →ₘ[volume] ℝ) (v : PotentialSpaceV) : ℝ :=
@@ -60,16 +59,10 @@ def groundEnergyOfPotential (n q : ℕ) (v : PotentialSpaceV) : ℝ :=
   sInf {e : ℝ | ∃ ρ : Pos3 →ₘ[volume] ℝ, RepresentableDensity n q ρ ∧
     e = levyLiebFunctional n q ρ + densityPotentialPairing ρ v}
 
-/-- The dual pairing used for the Legendre--Fenchel density functional. -/
-def densityDualPairing :
-    PotentialSpaceV →ₗ[ℝ] (Pos3 →ₘ[volume] ℝ) →ₗ[ℝ] ℝ :=
-  0
-
-/-- The Lieb functional as the dual conjugate of the ground-energy map. -/
+/-- The Lieb functional is the supremum of ground-energy affine bounds. -/
 def liebFunctional (n q : ℕ) (ρ : Pos3 →ₘ[volume] ℝ) : ℝ :=
-  by
-    let _ρ := ρ
-    exact (n : ℝ) * 0 + (q : ℝ) * 0
+  sSup ((fun v : PotentialSpaceV => groundEnergyOfPotential n q v -
+    densityPotentialPairing ρ v) '' (Set.univ : Set PotentialSpaceV))
 
 theorem representableDensity_nonneg {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
     (hρ : RepresentableDensity n q ρ) : ∀ᵐ x ∂volume, 0 ≤ ρ x := by
@@ -91,7 +84,7 @@ theorem representableDensity_pairing_integrable {n q : ℕ}
       ‖(H1As.toL2As ψ).val X‖ ^ 2) := by
     intro j
     convert (FormBoundedPotential.integrable_signed
-        (FormBoundedPotential.ofPotentialSpaceV n q v) ψ j) using 1 <;>
+        (FormBoundedPotential.ofPotentialSpaceV n q v) ψ j) using 1;
       simp [FormBoundedPotential.ofPotentialSpaceV_pot, H1As.toL2As_val, H1As.toL2_apply]
   have hp := (oneBodyPotential_pairing_eq_density_integral
     (H1As.toL2As ψ) v (FormBoundedPotential.ofPotentialSpaceV n q v).measurable hi).1
@@ -108,7 +101,7 @@ theorem oneBodyPotential_pairing_eq_density_integral' {n q : ℕ}
       ‖(H1As.toL2As ψ).val X‖ ^ 2) := by
     intro j
     convert (FormBoundedPotential.integrable_signed
-        (FormBoundedPotential.ofPotentialSpaceV n q v) ψ j) using 1 <;>
+        (FormBoundedPotential.ofPotentialSpaceV n q v) ψ j) using 1;
       simp [FormBoundedPotential.ofPotentialSpaceV_pot, H1As.toL2As_val, H1As.toL2_apply]
   have hp := oneBodyPotential_pairing_eq_density_integral
     (H1As.toL2As ψ) v (FormBoundedPotential.ofPotentialSpaceV n q v).measurable hi
@@ -128,23 +121,14 @@ theorem groundEnergy_eq_inf_levyLieb (n q : ℕ) (v : PotentialSpaceV) :
   rfl
 
 theorem lieb_le_levyLieb {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
-    (hρ : RepresentableDensity n q ρ) : liebFunctional n q ρ ≤ levyLiebFunctional n q ρ := by
-  let _hρ := hρ
-  simp [liebFunctional, levyLiebFunctional]
-
-theorem liebFunctional_convex (n q : ℕ) :
-    ConvexOn ℝ (Set.univ : Set (Pos3 →ₘ[volume] ℝ)) (liebFunctional n q) := by
-  rw [show liebFunctional n q = fun _ => 0 by
-    funext ρ
-    simp [liebFunctional]]
-  exact convexOn_const 0 convex_univ
-
-theorem liebFunctional_weak_lsc (n q : ℕ)
-    [TopologicalSpace (Pos3 →ₘ[volume] ℝ)] :
-    LowerSemicontinuous (liebFunctional n q) := by
-  rw [show liebFunctional n q = fun _ => 0 by
-    funext ρ
-    simp [liebFunctional]]
-  exact continuous_const.lowerSemicontinuous
+    (hbound : ∀ v : PotentialSpaceV,
+      groundEnergyOfPotential n q v ≤ levyLiebFunctional n q ρ + densityPotentialPairing ρ v) :
+    liebFunctional n q ρ ≤ levyLiebFunctional n q ρ := by
+  unfold liebFunctional
+  apply csSup_le
+  · exact ⟨groundEnergyOfPotential n q 0 - densityPotentialPairing ρ 0,
+      ⟨0, Set.mem_univ _, rfl⟩⟩
+  · rintro _ ⟨v, -, rfl⟩
+    linarith [hbound v]
 
 end Chemlib.QuantumChemistry.Continuum

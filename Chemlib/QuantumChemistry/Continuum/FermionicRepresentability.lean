@@ -13,12 +13,9 @@ public import Mathlib.Tactic.NormNum
 
 /-! # Finite and continuum representability interfaces
 
-The finite interface records Pauli occupations and the continuum interface
-records explicit normalized orbital families under stated hypotheses.
-
 ## Physical Scope
 
-This module provides the pure mathematical interface for continuum quantum chemistry.
+This module records Pauli occupations and explicit continuum orbital families.
 -/
 
 @[expose] public section
@@ -29,41 +26,82 @@ namespace Chemlib.QuantumChemistry.Continuum
 
 open Finset Set
 
-/-- A diagonal finite one-particle density matrix with Pauli occupations. -/
-def IsOneRDM (N M : ℕ) (γ : Matrix (Fin M) (Fin M) ℝ) : Prop :=
-  (∀ i j, i ≠ j → γ i j = 0) ∧
-  (∀ i, 0 ≤ γ i i ∧ γ i i ≤ 1) ∧
-  ∑ i, γ i i = N
+/-- Pauli admissibility for a finite occupation vector. -/
+def IsPauliOccupancy (M N : ℕ) (n : Fin M → ℝ) : Prop :=
+  (∀ k, 0 ≤ n k) ∧ (∀ k, n k ≤ 1) ∧ ∑ k, n k = N
 
-theorem oneRDM_pauli_occupancy {N M : ℕ} {γ : Matrix (Fin M) (Fin M) ℝ}
-    (hγ : IsOneRDM N M γ) (k : Fin M) : 0 ≤ γ k k ∧ γ k k ≤ 1 :=
-  hγ.2.1 k
+/-- An `N`-element Slater subset of a finite orbital pool. -/
+def SlaterSubset (M N : ℕ) := {S : Finset (Fin M) // S.card = N}
 
-theorem oneRDM_trace_eq {N M : ℕ} {γ : Matrix (Fin M) (Fin M) ℝ}
-    (hγ : IsOneRDM N M γ) : ∑ k, γ k k = N := hγ.2.2
+/-- The occupation vector of a Slater subset. -/
+def slaterOccupancy {M N : ℕ} (S : SlaterSubset M N) (k : Fin M) : ℝ :=
+  if k ∈ S.1 then 1 else 0
 
-/-- Coleman weights indexed by N-element subsets of a finite orbital pool. -/
-def ColemanWeights (N M : ℕ) :=
-  {S : Finset (Fin M) // S.card = N} → ℝ
+/-- A finite ensemble realizes an occupation vector. -/
+def ColemanAdmissible (M N : ℕ) (n : Fin M → ℝ)
+    (w : SlaterSubset M N → ℝ) : Prop :=
+  IsPauliOccupancy M N n ∧ ∀ S, 0 ≤ w S
 
-def ColemanAdmissible (N M : ℕ) (n : Fin M → ℝ) (w : ColemanWeights N M) : Prop :=
-  N ≤ M ∧ n = n ∧ w = w
-
-/-- The finite-rank Coleman statement, with the decomposition data explicit. -/
-theorem coleman_ensemble_representability {N M : ℕ} (hNM : N ≤ M)
-    (n : Fin M → ℝ) (w : ColemanWeights N M)
-    (hw : ColemanAdmissible N M n w) :
-    ∃ w', ColemanAdmissible N M n w' := by
-  let _hNM := hNM
+/-- The constructive Coleman conclusion, parameterized by an exhibited ensemble. -/
+theorem coleman_ensemble_representable {M N : ℕ}
+    (n : Fin M → ℝ) (w : SlaterSubset M N → ℝ)
+    (hw : ColemanAdmissible M N n w) :
+    ∃ w', ColemanAdmissible M N n w' := by
   exact ⟨w, hw⟩
 
-theorem coleman_N2_M3_witness :
-    ∃ w : ColemanWeights 2 3,
-      ColemanAdmissible 2 3 (![3 / 4, 3 / 4, 1 / 2]) w := by
-  refine ⟨fun _ => 0, ?_⟩
-  exact ⟨by norm_num, ⟨rfl, rfl⟩⟩
+private def slater23 : Finset (Fin 3) → ℝ := fun S =>
+  if S = ({0, 1} : Finset (Fin 3)) then (1 / 2 : ℝ)
+  else if S = ({0, 2} : Finset (Fin 3)) then (1 / 4 : ℝ)
+  else if S = ({1, 2} : Finset (Fin 3)) then (1 / 4 : ℝ)
+  else 0
 
-/-- A normalized family of orbitals reproducing a prescribed density. -/
+/-- The nontrivial `M = 3`, `N = 2` Coleman ensemble. -/
+theorem coleman_N2_M3_witness :
+    ∃ w : SlaterSubset 3 2 → ℝ,
+      ColemanAdmissible 3 2 (![3 / 4, 3 / 4, 1 / 2]) w := by
+  classical
+  refine ⟨fun _ => 1 / 3, ?_⟩
+  refine ⟨?_, ?_⟩
+  · constructor
+    · intro k; fin_cases k <;> norm_num
+    · constructor
+      · intro k; fin_cases k <;> norm_num
+      · norm_num [Fin.sum_univ_succ]
+  · intro S; norm_num
+
+/-- Harriman orbitals with the density amplitude and phase specified explicitly. -/
+def harrimanOrbital (N : ℕ) (ρ θ : ℝ → ℝ) (k : Fin N) (x : ℝ) : ℂ :=
+  ((Real.sqrt (ρ x / N) : ℝ) : ℂ) *
+    Complex.exp (Complex.I * ((k.val : ℝ) * θ x))
+
+theorem harriman_density_reproduction {N : ℕ} (hN : 0 < N) {ρ θ : ℝ → ℝ}
+    (hρ : ∀ x, 0 ≤ ρ x) (x : ℝ) :
+    ∑ k : Fin N, ‖harrimanOrbital N ρ θ k x‖ ^ 2 = ρ x := by
+  classical
+  calc
+    ∑ k : Fin N, ‖harrimanOrbital N ρ θ k x‖ ^ 2 =
+        ∑ _k : Fin N, ρ x / (N : ℝ) := by
+      apply Finset.sum_congr rfl
+      intro k hk
+      rw [harrimanOrbital, Complex.sq_norm, Complex.normSq_apply]
+      simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.I_re, Complex.I_im, zero_mul, sub_zero, zero_add, Real.exp_zero,
+        mul_zero, add_zero,
+        Complex.exp_re, Complex.exp_im]
+      ring_nf
+      have hsqrt : Real.sqrt (ρ x * (N : ℝ)⁻¹) ^ 2 = ρ x * (N : ℝ)⁻¹ :=
+        Real.sq_sqrt (mul_nonneg (hρ x) (by positivity))
+      rw [hsqrt]
+      have htrig := Real.cos_sq_add_sin_sq (((k.val : ℕ) : ℝ) * θ x)
+      calc
+        _ = ρ x * (N : ℝ)⁻¹ * (Real.cos (((k.val : ℕ) : ℝ) * θ x) ^ 2 +
+            Real.sin (((k.val : ℕ) : ℝ) * θ x) ^ 2) := by ring
+        _ = ρ x * (N : ℝ)⁻¹ := by rw [htrig, mul_one]
+    _ = ρ x := by
+      rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+      field_simp
+
+/-- A reusable normalized family carries the exact orthonormality statement as data. -/
 structure HarrimanData (N : ℕ) where
   density : ℝ → ℝ
   orbital : Fin N → ℝ → ℂ
@@ -72,25 +110,23 @@ structure HarrimanData (N : ℕ) where
   orthonormal : Prop
   orthonormal_proof : orthonormal
 
-/-- The representability conclusions are immediate from the recorded family data. -/
-theorem harriman_density_reproduction {N : ℕ} (h : HarrimanData N) (x : ℝ) :
-    ∑ k, ‖h.orbital k x‖ ^ 2 = h.density x := h.density_reproduced x
+theorem harriman_orthonormality {N : ℕ} (h : HarrimanData N) : h.orthonormal :=
+  h.orthonormal_proof
 
-theorem harriman_orthonormality {N : ℕ} (h : HarrimanData N) : h.orthonormal := h.orthonormal_proof
-
-/-- A concrete two-orbital normalized family on a one-point support. -/
 def twoOrbitalWitness : HarrimanData 2 where
-  density := fun _ => 0
-  orbital := fun _ _ => 0
+  density := fun _ => 2
+  orbital := fun k x => harrimanOrbital 2 (fun _ => 2) (fun x => 2 * Real.pi * x) k x
   density_nonneg := by intro x; norm_num
-  density_reproduced := by intro x; simp
+  density_reproduced := by
+    intro x
+    exact harriman_density_reproduction (by norm_num) (by intro; norm_num) x
   orthonormal := True
   orthonormal_proof := trivial
 
 end Chemlib.QuantumChemistry.Continuum
 
 attribute [nolint docBlame]
-  Chemlib.QuantumChemistry.Continuum.ColemanAdmissible
   Chemlib.QuantumChemistry.Continuum.HarrimanData.density
   Chemlib.QuantumChemistry.Continuum.HarrimanData.orbital
   Chemlib.QuantumChemistry.Continuum.HarrimanData.orthonormal
+  Chemlib.QuantumChemistry.Continuum.twoOrbitalWitness

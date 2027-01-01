@@ -121,15 +121,13 @@ theorem fenchel_weak_lsc {X Y : Type*} [AddCommGroup X] [Module ℝ X] [Nonempty
   have heq : {y | dualFenchelConjugate B f y ≤ c} =
       ⋂ x : X, {y | B x y - f x ≤ c} := by
     ext y
-    simp only [Set.mem_setOf_eq, Set.mem_iInter]
+    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
     constructor
-    · intro hy
-      intro x
+    · intro hy x
       have hx := le_csSup (hb y) ⟨x, mem_univ x, rfl⟩
       change B x y - f x ≤ dualFenchelConjugate B f y at hx
       exact hx.trans hy
     · intro hy
-      change dualFenchelConjugate B f y ≤ c
       rw [dualFenchelConjugate]
       let x₀ : X := Classical.choice ‹Nonempty X›
       have hne : ((fun x => B x y - f x) '' (Set.univ : Set X)).Nonempty :=

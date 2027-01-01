@@ -6,7 +6,6 @@ Authors: FormalChem Contributors
 module
 
 public import Chemlib.QuantumChemistry.Operators.Unbounded
-public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.Normed.Operator.Banach
 
@@ -218,14 +217,33 @@ theorem isWeaklyCompactOp_of_finiteRank {K : H →L[ℂ] H} (hK : IsFiniteRankOp
 def IsOrthonormalEigenSeq (T : H →ₗ.[ℂ] H) (z : ℂ) (e : ℕ → T.domain) : Prop :=
   (∀ n, ‖(e n : H)‖ = 1) ∧
     (∀ m n, m ≠ n → ⟪(e m : H), (e n : H)⟫_ℂ = 0) ∧
-      (∀ v : H, Tendsto (fun n => ⟪v, (e n : H)⟫_ℂ) atTop (𝓝 0)) ∧
-        (∀ n, T (e n) = z • (e n : H))
+      (∀ n, T (e n) = z • (e n : H))
 
 theorem infinitesimal_orthonormal_eigenvectors_mem_essentialSpectrum
     {T : H →ₗ.[ℂ] H} {z : ℂ} {e : ℕ → T.domain}
     (he : IsOrthonormalEigenSeq T z e) : z ∈ essentialSpectrum T := by
-  refine ⟨e, he.1, he.2.2.1, ?_⟩
-  simp [he.2.2.2]
+  have ho : Orthonormal ℂ (fun n => (e n : H)) := ⟨he.1, he.2.1⟩
+  have hweak : ∀ v : H, Tendsto (fun n => ⟪v, (e n : H)⟫_ℂ) atTop (𝓝 0) := by
+    intro v
+    have hs : Summable (fun n => ‖⟪(e n : H), v⟫_ℂ‖ ^ 2) :=
+      Orthonormal.inner_products_summable v ho
+    have hs0 : Tendsto (fun n => ‖⟪(e n : H), v⟫_ℂ‖ ^ 2) atTop (𝓝 0) :=
+      hs.tendsto_atTop_zero
+    have hsqrt := (Real.continuous_sqrt.tendsto (0 : ℝ)).comp hs0
+    have hn' : Tendsto (fun n => Real.sqrt (‖⟪(e n : H), v⟫_ℂ‖ ^ 2)) atTop (𝓝 0) := by
+      simpa [Function.comp_def] using hsqrt
+    have hn0 : Tendsto (fun n => ‖⟪(e n : H), v⟫_ℂ‖) atTop (𝓝 0) := by
+      simpa [Real.sqrt_sq_eq_abs, abs_of_nonneg] using hn'
+    have hnormeq : ∀ n, ‖⟪v, (e n : H)⟫_ℂ‖ = ‖⟪(e n : H), v⟫_ℂ‖ := by
+      intro n
+      rw [← inner_conj_symm]
+      exact norm_star _
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    convert hn0 using 1
+    funext n
+    exact hnormeq n
+  refine ⟨e, he.1, hweak, ?_⟩
+  simpa [he.2.2]
 
 theorem finite_dim_eigenspace_of_not_mem_essentialSpectrum
     {T : H →ₗ.[ℂ] H} {z : ℂ} (hz : z ∉ essentialSpectrum T) :
