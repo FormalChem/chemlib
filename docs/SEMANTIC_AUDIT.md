@@ -120943,6 +120943,51 @@ watched_files:
 - lean-toolchain
 ```
 
+### `SA-CORE-QUANT-33-v5` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-33-v5
+entry_id: CORE-QUANT-33
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+audited_commit: 82fd80cf008fef1185362803fc00fb32f625020e
+scope: v0.38.0 proof-only heartbeat optimization re-anchor at d4dad243
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-33-v4
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Uniqueness of densities up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.
+- The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:137; the two-state stability bundle is not applied as a positive example.
+- The definiteness of the quotient seminorm and the `AddGroupNorm` construction, namely `X12QuotientNorm_eq_zero_iff` and `X12QuotientAddGroupNorm`, have no reference in any of the four new test files.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 82fd80cf008fef1185362803fc00fb32f625020e
+audited_declarations_count: 4
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.X12_seminorm_eq_zero_iff_ae_const
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_quotient_stability
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_N
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
 <!-- generated:archive:begin -->
 | Shard | Records | SHA-256 |
 |---|---|---|
