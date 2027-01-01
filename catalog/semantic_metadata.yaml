@@ -4281,7 +4281,7 @@ entries:
     rationale: Three-dimensional Hardy inequality with the sharp constant four for one-particle and two-particle Coulomb terms via a regularized radial vector field.
     caveats_en: []
   CORE-QUANT-27:
-    record_id: SA-CORE-QUANT-27-v5
+    record_id: SA-CORE-QUANT-27-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
     reference: Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 11; Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.
@@ -4290,7 +4290,7 @@ entries:
     - 'The `public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm` at Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean:11 is statically unreferenced: none of the 88 declaration or structure-field names of the imported module occurs in the file body, and the imported module declares no instances or notations. This is a static check only and was not confirmed by elaboration.'
     - The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 624-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`.
   CORE-QUANT-28:
-    record_id: SA-CORE-QUANT-28-v4
+    record_id: SA-CORE-QUANT-28-v5
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint
     reference: Kato, Trans. Amer. Math. Soc. 70 (1951); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.3.
@@ -4319,7 +4319,7 @@ entries:
     - '`discrete_eigenspace_finite_below_ess` at Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean:178 concludes only the absence of an infinite orthonormal eigen-sequence; the implication from that to finite-dimensionality of the eigenspace is not formalized, so the theorem name overstates the statement.'
     - The catalog primary theorem has no reference in any of the four new test files.
   CORE-QUANT-31:
-    record_id: SA-CORE-QUANT-31-v5
+    record_id: SA-CORE-QUANT-31-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real
     reference: Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1; Kato, Perturbation Theory for Linear Operators (1966).
@@ -4337,7 +4337,7 @@ entries:
     - The structure fields `ground₁` and `ground₂` at Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean:300-301 are declared and discharged at the only construction site but are consumed by no proof in the repository; the stability estimates follow from `weak₁` and `weak₂` alone.
     - The catalog primary theorem has no reference in any of the four new test files.
   CORE-QUANT-33:
-    record_id: SA-CORE-QUANT-33-v7
+    record_id: SA-CORE-QUANT-33-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
     reference: Hohenberg and Kohn, Phys. Rev. 136 (1964), B864; Lieb, Int. J. Quantum Chem. 24 (1983), 243.
@@ -4356,7 +4356,7 @@ entries:
     - The conjugate is a finite real supremum and every theorem takes explicit `BddAbove` hypotheses, so the module makes no statement when the conjugate is infinite.
     - Fenchel–Moreau equality is proved only under a supplied supporting dual point, in `fenchel_moreau_eq_of_support`; the full Fenchel–Moreau theorem under convexity and lower semicontinuity is not established.
   CORE-QUANT-35:
-    record_id: SA-CORE-QUANT-35-v5
+    record_id: SA-CORE-QUANT-35-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
     reference: Levy, Proc. Natl. Acad. Sci. USA 76 (1979), 6062; Lieb, Int. J. Quantum Chem. 24 (1983), 243.

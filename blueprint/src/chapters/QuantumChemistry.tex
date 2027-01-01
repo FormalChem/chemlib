@@ -196,7 +196,7 @@
 \label{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm}
 \lean{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticForm}
 \leanok
-\uses{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm,Chemlib.QuantumChemistry.Continuum.CoulombHardy3D,Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric,Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6}
+\uses{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticFormCore}
 \proves{Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply}
 \noindent\textit{Primary literature:} Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 11; Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.\par
 
@@ -432,4 +432,16 @@
 \label{Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuumHelpers}
 \lean{Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuumHelpers}
 \leanok
+\uses{Chemlib.QuantumChemistry.Continuum.HohenbergKohnPairing}
+
+\section{HohenbergKohnPairing}
+\label{Chemlib.QuantumChemistry.Continuum.HohenbergKohnPairing}
+\lean{Chemlib.QuantumChemistry.Continuum.HohenbergKohnPairing}
+\leanok
 \uses{Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK,Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric,Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian,Chemlib.QuantumChemistry.Continuum.ManyBodySobolevH1,Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6}
+
+\section{ManyBodyQuadraticFormCore}
+\label{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticFormCore}
+\lean{Chemlib.QuantumChemistry.Continuum.ManyBodyQuadraticFormCore}
+\leanok
+\uses{Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm,Chemlib.QuantumChemistry.Continuum.CoulombHardy3D,Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric,Chemlib.QuantumChemistry.Continuum.ManyBodySobolevL6}
