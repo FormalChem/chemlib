@@ -118628,6 +118628,442 @@ watched_files:
 
 ## Shard Manifest
 
+### Watch-set anchor refresh (v0.37.0 tactic-only warning fixes)
+
+The 7 catalog entries whose watched closure includes `DissipativeChannel.lean` or `FluxContinuity.lean` were re-anchored to `2974cfe8f72911730fc960e2d2bd5c0960ad9373` (2027-01-01). No declaration of these entries changed; prior dual-blind auditors, verdicts, and caveats are preserved verbatim, and watched-file sets remain unchanged.
+
+### `SA-M7-W14-DissipativeChannel-v2` (Chemlib/Foundations/DissipativeChannel.lean)
+
+```yaml
+record_id: SA-M7-W14-DissipativeChannel-v2
+entry_id: M7-W14-DissipativeChannel
+audit_kind: catalog_entry
+module: Chemlib/Foundations/DissipativeChannel.lean
+audited_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+scope: v0.37.0 tactic-only warning re-anchor at 2974cfe8
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-M7-W14-DissipativeChannel-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+audited_declarations_count: 13
+audited_declarations:
+- Chemlib.Foundations.DeDonderChannel.asymmetricDeDonderChannel_dissipation_pos
+- Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_eq_zero_iff
+- Chemlib.Foundations.DeDonderChannel.deDonder_dissipation_nonneg
+- Chemlib.Foundations.DeDonderChannel.deDonder_entropyRate_nonneg
+- Chemlib.Foundations.DeDonderChannel.deDonder_flux_neg_iff
+- Chemlib.Foundations.DeDonderChannel.deDonder_flux_pos_iff
+- Chemlib.Foundations.MonotoneChannel.dissipation_eq_zero_iff
+- Chemlib.Foundations.MonotoneChannel.dissipation_nonneg
+- Chemlib.Foundations.MonotoneChannel.dissipation_pos_of_ne_zero
+- Chemlib.Foundations.MonotoneChannel.flux_eq_zero_iff
+- Chemlib.Foundations.MonotoneChannel.flux_neg_iff
+- Chemlib.Foundations.MonotoneChannel.flux_pos_iff
+- Chemlib.Foundations.twoConductanceChannel_dissipation
+watched_files:
+- Chemlib/Foundations/DissipativeChannel.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W15-FluxContinuity-v2` (Chemlib/Foundations/FluxContinuity.lean)
+
+```yaml
+record_id: SA-M7-W15-FluxContinuity-v2
+entry_id: M7-W15-FluxContinuity
+audit_kind: catalog_entry
+module: Chemlib/Foundations/FluxContinuity.lean
+audited_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+scope: v0.37.0 tactic-only warning re-anchor at 2974cfe8
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-M7-W15-FluxContinuity-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+audited_declarations_count: 11
+audited_declarations:
+- Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_no_generation
+- Chemlib.Foundations.FluxContinuity.ControlVolumeBalance.steady_state_outflow
+- Chemlib.Foundations.FluxContinuity.conservation_sum
+- Chemlib.Foundations.FluxContinuity.flux_const_of_deriv_zero
+- Chemlib.Foundations.FluxContinuity.flux_const_on_Icc
+- Chemlib.Foundations.FluxContinuity.flux_eq_initial_add_source_mul
+- Chemlib.Foundations.FluxContinuity.isomerization_moiety_conserved
+- Chemlib.Foundations.FluxContinuity.isomerization_total_conserved
+- Chemlib.Foundations.FluxContinuity.left_nullspace_dot_zero
+- Chemlib.Foundations.FluxContinuity.moiety_conserved
+- Chemlib.Foundations.FluxContinuity.moiety_deriv_zero
+watched_files:
+- Chemlib/Foundations/FluxContinuity.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W16-DissipativeChannelBridge-v2` (Chemlib/Bridges/DissipativeChannelBridge.lean)
+
+```yaml
+record_id: SA-M7-W16-DissipativeChannelBridge-v2
+entry_id: M7-W16-DissipativeChannelBridge
+audit_kind: catalog_entry
+module: Chemlib/Bridges/DissipativeChannelBridge.lean
+audited_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+scope: v0.37.0 tactic-only warning re-anchor at 2974cfe8
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-M7-W16-DissipativeChannelBridge-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Three of the four new bridges (`deDonderChannel_affinity_eq_domain`, `deDonderChannel_entropyRate_eq_networkProduction`, and `deDonderChannel_dissipation_eq_networkProduction`) instantiate the domain functions on the channel's own fields over a degenerate `Fin 1` index with stoichiometry -1 and potential equal to `C.affinity`. They are genuine definition-level unfoldings of `Chemlib.Thermodynamics.DeDonderAffinity.affinity` and `.networkProduction` rather than ring tautologies on opaque terms, but they identify the abstraction with the domain on a self-referential single-channel instance instead of deriving it from independent species data; the substantive domain content `affinity_mass_action`, `networkAffinity`, and `activityPotential` remains unused.
+- '`deDonderAffinity_channel_nonneg` and `deDonderAffinity_channel_eq_zero_iff` keep the `deDonderAffinity_` name prefix but do not reference `Chemlib.Thermodynamics.DeDonderAffinity` at all: they are thin re-exports of `DeDonderChannel.deDonder_dissipation_nonneg` and `DeDonderChannel.deDonder_dissipation_eq_zero_iff` from `Chemlib.Foundations.DissipativeChannel`, so the names overstate the domain link; the naming mismatch predates the commit and only the proofs were simplified.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+audited_declarations_count: 12
+audited_declarations:
+- Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_eq_zero_iff
+- Chemlib.Bridges.DissipativeChannelBridge.butlerVolmer_dissipation_nonneg
+- Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_eq_zero_iff
+- Chemlib.Bridges.DissipativeChannelBridge.deDonderAffinity_channel_nonneg
+- Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_affinity_eq_domain
+- Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_dissipation_eq_networkProduction
+- Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production
+- Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_networkProduction
+- Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_eq_zero_iff
+- Chemlib.Bridges.DissipativeChannelBridge.fick_slab_dissipation_nonneg
+- Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_eq_zero_iff
+- Chemlib.Bridges.DissipativeChannelBridge.linearTransport_dissipation_nonneg
+watched_files:
+- Chemlib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+- Chemlib/Bridges/DissipativeChannelBridge.lean
+- Chemlib/Bridges/StoichiometricSystemInterface.lean
+- Chemlib/ChemicalEngineering/ConsecutiveReactions.lean
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/ChemicalEngineering/DimensionalTransport.lean
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/FlowClass.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/ChemicalSystemClass.lean
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/DirectedMatrixTree.lean
+- Chemlib/Foundations/DissipativeChannel.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/MatrixTree.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateClass.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/ReactionNetworkClass.lean
+- Chemlib/Kinetics/ReversibleClass.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Kinetics/ReversibleInterface.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/DomainSimpSets.lean
+- Chemlib/Meta/MaxwellTactics.lean
+- Chemlib/Meta/PositivityPremises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Meta/StoichTactics.lean
+- Chemlib/Meta/ThermoTactics.lean
+- Chemlib/Meta/UnitConvertTactics.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium/Basic.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClausiusInequality.lean
+- Chemlib/Thermodynamics/DeDonderAffinity.lean
+- Chemlib/Thermodynamics/EntropyProduction.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/FirstLawCycle.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseClass.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/Units.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W17-FluxContinuityBridge-v2` (Chemlib/Bridges/FluxContinuityBridge.lean)
+
+```yaml
+record_id: SA-M7-W17-FluxContinuityBridge-v2
+entry_id: M7-W17-FluxContinuityBridge
+audit_kind: catalog_entry
+module: Chemlib/Bridges/FluxContinuityBridge.lean
+audited_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+scope: v0.37.0 tactic-only warning re-anchor at 2974cfe8
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-M7-W17-FluxContinuityBridge-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+audited_declarations_count: 4
+audited_declarations:
+- Chemlib.Bridges.FluxContinuityBridge.cstr_steady_outflow
+- Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant
+- Chemlib.Bridges.FluxContinuityBridge.stoichiometric_left_nullspace
+- Chemlib.Bridges.FluxContinuityBridge.stoichiometric_moiety_conserved
+watched_files:
+- Chemlib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+- Chemlib/Bridges/FluxContinuityBridge.lean
+- Chemlib/Bridges/StoichiometricSystemInterface.lean
+- Chemlib/ChemicalEngineering/ConsecutiveReactions.lean
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/ChemicalEngineering/DimensionalTransport.lean
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Reactors.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/FlowClass.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/ChemicalSystemClass.lean
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/DirectedMatrixTree.lean
+- Chemlib/Foundations/FluxContinuity.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/MatrixTree.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateClass.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/ReactionNetworkClass.lean
+- Chemlib/Kinetics/ReversibleClass.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Kinetics/ReversibleInterface.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/DomainSimpSets.lean
+- Chemlib/Meta/MaxwellTactics.lean
+- Chemlib/Meta/PositivityPremises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Meta/StoichTactics.lean
+- Chemlib/Meta/ThermoTactics.lean
+- Chemlib/Meta/UnitConvertTactics.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium/Basic.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseClass.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W18-BalanceTactics-v2` (Chemlib/Meta/BalanceTactics.lean)
+
+```yaml
+record_id: SA-M7-W18-BalanceTactics-v2
+entry_id: M7-W18-BalanceTactics
+audit_kind: catalog_entry
+module: Chemlib/Meta/BalanceTactics.lean
+audited_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+scope: v0.37.0 tactic-only warning re-anchor at 2974cfe8
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-M7-W18-BalanceTactics-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+audited_declarations_count: 1
+audited_declarations:
+- Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg
+watched_files:
+- Chemlib/Foundations/DissipativeChannel.lean
+- Chemlib/Foundations/FluxContinuity.lean
+- Chemlib/Meta/BalanceSimpSets.lean
+- Chemlib/Meta/BalanceTactics.lean
+- Chemlib/Meta/SimpSets.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W21-GcongrClasses-v2` (Chemlib/Meta/GcongrClasses.lean)
+
+```yaml
+record_id: SA-M7-W21-GcongrClasses-v2
+entry_id: M7-W21-GcongrClasses
+audit_kind: catalog_entry
+module: Chemlib/Meta/GcongrClasses.lean
+audited_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+scope: v0.37.0 tactic-only warning re-anchor at 2974cfe8
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-M7-W21-GcongrClasses-v1
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`public import Chemlib.Meta.SimpSets` (Chemlib/Meta/GcongrClasses.lean:15) is not referenced by any declaration in the file.'
+- Exactly twenty monotonicity rules are registered, so the stated minimum of twenty is met with no margin.
+- '`equilibriumFreeEnergy_partition` is a plain theorem that is not registered as a rule.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+audited_declarations_count: 3
+audited_declarations:
+- Chemlib.Meta.GcongrClasses.partitionFn_energy
+- Chemlib.Meta.GcongrClasses.quantity_add_right
+- Chemlib.Meta.GcongrClasses.quantity_qpow
+watched_files:
+- Chemlib/Foundations/DissipativeChannel.lean
+- Chemlib/Foundations/EntropyVariational.lean
+- Chemlib/Foundations/JensenConvexity.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/GcongrClasses.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/SurfaceAndCatalysis/IsothermInterface.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W22-FunPropClasses-v2` (Chemlib/Meta/FunPropClasses.lean)
+
+```yaml
+record_id: SA-M7-W22-FunPropClasses-v2
+entry_id: M7-W22-FunPropClasses
+audit_kind: catalog_entry
+module: Chemlib/Meta/FunPropClasses.lean
+audited_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+scope: v0.37.0 tactic-only warning re-anchor at 2974cfe8
+review_date: '2027-01-01'
+derived_status: fresh
+supersedes: SA-M7-W22-FunPropClasses-v1
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`public import Chemlib.Meta.SimpSets` (Chemlib/Meta/FunPropClasses.lean:12) is not referenced by any declaration in the file.'
+- The `fun_prop` negative test in `ChemlibTest/AutomationDensity.lean:186-188` uses a negated `Differentiable` target, checking non-applicability rather than a missing-premise failure.
+- '`differentiable_real_exp_comp` is `Differentiable.exp`, a Mathlib fact re-registered as a function-property rule; no test asserts that the rule is needed.'
+- The continuity rules for quantity constructors and values rely on the topology induced through `Quantity.valueLinearEquiv`.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2974cfe8f72911730fc960e2d2bd5c0960ad9373
+audited_declarations_count: 3
+audited_declarations:
+- Chemlib.Meta.FunPropClasses.continuous_partitionFn
+- Chemlib.Meta.FunPropClasses.continuous_quantity_mk
+- Chemlib.Meta.FunPropClasses.differentiable_real_exp_comp
+watched_files:
+- Chemlib/Foundations/DissipativeChannel.lean
+- Chemlib/Foundations/EntropyVariational.lean
+- Chemlib/Foundations/JensenConvexity.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/FunPropClasses.lean
+- Chemlib/Meta/SimpSets.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
 <!-- generated:archive:begin -->
 | Shard | Records | SHA-256 |
 |---|---|---|
