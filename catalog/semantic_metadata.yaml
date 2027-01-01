@@ -4141,7 +4141,7 @@ entries:
     - '`quantumHamiltonian_rayleigh_bound` and `quantumHamiltonian_minimizer` are the general Ritz theorems applied to `projectedHamiltonian P A` with the Hermitian instance supplied by `Matrix.isHermitian_conjTranspose_mul_mul`; `quantumHamiltonian_subspace_nesting` carries the independent proof work.'
     - '`boltzmannDist_eq_boltz`, `freeEnergy_eq_equilibriumFreeEnergy`, and `expectation_eq_boltzmann_sum` are public theorems without docstrings that give definitional-unfolding equality bridges between independently defined APIs rather than inequalities.'
   M7-W14-DissipativeChannel:
-    record_id: SA-M7-W14-DissipativeChannel-v1
+    record_id: SA-M7-W14-DissipativeChannel-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.MonotoneChannel.dissipation_nonneg
     reference: S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 5; T. De Donder and P. Van Rysselberghe,
@@ -4150,7 +4150,7 @@ entries:
       and zero-flux characterizations, entropy-production nonnegativity, and concrete channel witnesses.
     caveats_en: []
   M7-W15-FluxContinuity:
-    record_id: SA-M7-W15-FluxContinuity-v1
+    record_id: SA-M7-W15-FluxContinuity-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.FluxContinuity.moiety_conserved
     reference: R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (2002); J. C. Slattery and
@@ -4159,7 +4159,7 @@ entries:
       proving steady-state, constant-flux, conservation, and isomerization results.
     caveats_en: []
   M7-W16-DissipativeChannelBridge:
-    record_id: SA-M7-W16-DissipativeChannelBridge-v1
+    record_id: SA-M7-W16-DissipativeChannelBridge-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Bridges.DissipativeChannelBridge.deDonderChannel_entropyRate_eq_mass_action_production
     reference: S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962); A. J. Bard and L. R. Faulkner, Electrochemical
@@ -4170,7 +4170,7 @@ entries:
     - Three of the four new bridges (`deDonderChannel_affinity_eq_domain`, `deDonderChannel_entropyRate_eq_networkProduction`, and `deDonderChannel_dissipation_eq_networkProduction`) instantiate the domain functions on the channel's own fields over a degenerate `Fin 1` index with stoichiometry -1 and potential equal to `C.affinity`. They are genuine definition-level unfoldings of `Chemlib.Thermodynamics.DeDonderAffinity.affinity` and `.networkProduction` rather than ring tautologies on opaque terms, but they identify the abstraction with the domain on a self-referential single-channel instance instead of deriving it from independent species data; the substantive domain content `affinity_mass_action`, `networkAffinity`, and `activityPotential` remains unused.
     - '`deDonderAffinity_channel_nonneg` and `deDonderAffinity_channel_eq_zero_iff` keep the `deDonderAffinity_` name prefix but do not reference `Chemlib.Thermodynamics.DeDonderAffinity` at all: they are thin re-exports of `DeDonderChannel.deDonder_dissipation_nonneg` and `DeDonderChannel.deDonder_dissipation_eq_zero_iff` from `Chemlib.Foundations.DissipativeChannel`, so the names overstate the domain link; the naming mismatch predates the commit and only the proofs were simplified.'
   M7-W17-FluxContinuityBridge:
-    record_id: SA-M7-W17-FluxContinuityBridge-v1
+    record_id: SA-M7-W17-FluxContinuityBridge-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Bridges.FluxContinuityBridge.fick_steady_flux_constant
     reference: R. B. Bird, W. E. Stewart and E. N. Lightfoot, Transport Phenomena, 2nd ed. (2002); M. Feinberg, Foundations
@@ -4179,7 +4179,7 @@ entries:
       flux-continuity and moiety-conservation theorems.
     caveats_en: []
   M7-W18-BalanceTactics:
-    record_id: SA-M7-W18-BalanceTactics-v1
+    record_id: SA-M7-W18-BalanceTactics-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.BalanceTactics.balance_tactic_channel_nonneg
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.
@@ -4210,7 +4210,7 @@ entries:
     - Unlike the other new modules, this file carries no `assert_not_exists` or `assert_not_imported` guard.
     - '`evalActivatedRate` and `evalCoverage` call the core evaluator on their explicit physical argument, so they depend on other registered extensions being present.'
   M7-W21-GcongrClasses:
-    record_id: SA-M7-W21-GcongrClasses-v1
+    record_id: SA-M7-W21-GcongrClasses-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.GcongrClasses.quantity_add_right
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 `gcongr` tactic documentation.
@@ -4221,7 +4221,7 @@ entries:
     - Exactly twenty monotonicity rules are registered, so the stated minimum of twenty is met with no margin.
     - '`equilibriumFreeEnergy_partition` is a plain theorem that is not registered as a rule.'
   M7-W22-FunPropClasses:
-    record_id: SA-M7-W22-FunPropClasses-v1
+    record_id: SA-M7-W22-FunPropClasses-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.FunPropClasses.continuous_quantity_mk
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 `fun_prop` tactic documentation.
