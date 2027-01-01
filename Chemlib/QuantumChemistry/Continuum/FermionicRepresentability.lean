@@ -5,9 +5,7 @@ Authors: FormalChem Contributors
 -/
 module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.Complex.Exponential
@@ -224,7 +222,7 @@ private lemma represents_binary {M N : ℕ} {n : Fin M → ℝ}
     simp_rw [ite_mul]
     simp only [one_mul, zero_mul]
     rw [Finset.sum_ite_eq' (Finset.univ : Finset (SlaterSubset M N)) s]
-    simp only [Finset.mem_univ, if_true]
+    simp only [Finset.mem_univ, ite_true]
     by_cases hk : k ∈ S
     · simp [s, slaterOccupancy, hk, (Finset.mem_filter.1 hk).2]
     · have hzero : n k = 0 := by
@@ -290,7 +288,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
           · intro k
             by_cases hki : k = i
             · subst k
-              simp [mp, hij, hij.symm]
+              simp [mp]
               linarith [hm.1 i]
             · by_cases hkj : k = j
               · subst k
@@ -301,7 +299,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
           · intro k
             by_cases hki : k = i
             · subst k
-              simp [mp, hij, hij.symm]
+              simp [mp]
               linarith [hm.2.1 i, hδi]
             · by_cases hkj : k = j
               · subst k
@@ -314,10 +312,10 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
               intro k
               by_cases hki : k = i
               · subst k
-                simp [mp, hij, hij.symm]
+                simp [mp, hij]
               · by_cases hkj : k = j
                 · subst k
-                  simp [mp, hij, hij.symm]
+                  simp [mp, hij.symm]
                 · simp [mp, hki, hkj]
             calc
             (∑ k, mp k) = ∑ k, (m k + (if k = i then δ else 0) -
@@ -329,14 +327,14 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
                   rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
                   rw [Finset.sum_ite_eq' (Finset.univ : Finset (Fin M)) i,
                     Finset.sum_ite_eq' (Finset.univ : Finset (Fin M)) j]
-                  simp only [Finset.mem_univ, if_true]
+                  simp only [Finset.mem_univ, ite_true]
             _ = (N : ℝ) := by rw [hm.2.2]; ring
         have hmm : IsPauliOccupancy M N mm := by
           refine ⟨?_, ?_, ?_⟩
           · intro k
             by_cases hki : k = i
             · subst k
-              simp [mm, hij, hij.symm]
+              simp [mm]
               linarith [hm.1 i, hεi]
             · by_cases hkj : k = j
               · subst k
@@ -347,7 +345,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
           · intro k
             by_cases hki : k = i
             · subst k
-              simp [mm, hij, hij.symm]
+              simp [mm]
               linarith [hm.2.1 i]
             · by_cases hkj : k = j
               · subst k
@@ -360,10 +358,10 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
               intro k
               by_cases hki : k = i
               · subst k
-                simp [mm, hij, hij.symm]
+                simp [mm, hij]
               · by_cases hkj : k = j
                 · subst k
-                  simp [mm, hij, hij.symm]
+                  simp [mm, hij.symm]
                 · simp [mm, hki, hkj]
             calc
             (∑ k, mm k) = ∑ k, (m k - (if k = i then ε else 0) +
@@ -375,7 +373,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
                   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
                   rw [Finset.sum_ite_eq' (Finset.univ : Finset (Fin M)) i,
                     Finset.sum_ite_eq' (Finset.univ : Finset (Fin M)) j]
-                  simp only [Finset.mem_univ, if_true]
+                  simp only [Finset.mem_univ, ite_true]
             _ = (N : ℝ) := by rw [hm.2.2]; ring
         have hmp_lt : fractionalCount mp < fractionalCount m := by
           apply fractionalCount_update_lt (i := i) (j := j)
@@ -389,7 +387,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
                 exact min_eq_left h
               have hiend : mp i = 1 := by
                 dsimp [mp]
-                simp [hij]
+                simp
                 rw [hd]
                 linarith
               exact hiend
@@ -401,7 +399,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
                 exact min_eq_right (le_of_not_ge h)
               have hjend : mp j = 0 := by
                 dsimp [mp]
-                simp [hij, hij.symm]
+                simp [hij.symm]
                 rw [hd]
                 linarith
               exact hjend
@@ -418,7 +416,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
                 exact min_eq_left h
               have hiend : mm i = 0 := by
                 dsimp [mm]
-                simp [hij]
+                simp
                 rw [he]
                 linarith
               exact hiend
@@ -430,7 +428,7 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
                 exact min_eq_right (le_of_not_ge h)
               have hjend : mm j = 1 := by
                 dsimp [mm]
-                simp [hij, hij.symm]
+                simp [hij.symm]
                 rw [he]
                 linarith
               exact hjend
@@ -457,13 +455,13 @@ theorem coleman_ensemble_representable {M N : ℕ} (hNM : N ≤ M) {n : Fin M �
           intro k
           by_cases hki : k = i
           · subst k
-            simp [mp, mm, hij, hij.symm]
+            simp [mp, mm]
             calc
               m i = m i + (r * δ - (1-r) * ε) := by rw [hrel]; ring
               _ = r * (m i + δ) + (1-r) * (m i - ε) := by ring
           · by_cases hkj : k = j
             · subst k
-              simp [mp, mm, hij, hij.symm]
+              simp [mp, mm, hij.symm]
               calc
                 m j = m j + ((1-r) * ε - r * δ) := by rw [hrel]; ring
                 _ = r * (m j - δ) + (1-r) * (m j + ε) := by ring
@@ -490,17 +488,17 @@ theorem coleman_N2_M3_witness :
     intro h
     have hv := congrArg Subtype.val h
     have hm := congrArg (fun t : Finset (Fin 3) => (1 : Fin 3) ∈ t) hv
-    simpa [s01, s02] using hm
+    simp [s01, s02] at hm
   have h02 : s01 ≠ s12 := by
     intro h
     have hv := congrArg Subtype.val h
     have hm := congrArg (fun t : Finset (Fin 3) => (0 : Fin 3) ∈ t) hv
-    simpa [s01, s12] using hm
+    simp [s01, s12] at hm
   have h12 : s02 ≠ s12 := by
     intro h
     have hv := congrArg Subtype.val h
     have hm := congrArg (fun t : Finset (Fin 3) => (0 : Fin 3) ∈ t) hv
-    simpa [s02, s12] using hm
+    simp [s02, s12] at hm
   refine ⟨w, ?_⟩
   refine ⟨?_, ?_, ?_⟩
   · intro S
@@ -515,12 +513,12 @@ theorem coleman_N2_M3_witness :
   · intro k
     simp only [w]
     simp_rw [add_mul, ite_mul]
-    simp only [one_mul, zero_mul, Finset.sum_add_distrib]
+    simp only [zero_mul, Finset.sum_add_distrib]
     rw [Finset.sum_ite_eq' (Finset.univ : Finset (SlaterSubset 3 2)) s01,
       Finset.sum_ite_eq' (Finset.univ : Finset (SlaterSubset 3 2)) s02,
       Finset.sum_ite_eq' (Finset.univ : Finset (SlaterSubset 3 2)) s12]
-    simp only [Finset.mem_univ, if_true]
-    fin_cases k <;> simp [s01, s02, s12, slaterOccupancy, Finset.mem_univ] <;> norm_num
+    simp only [Finset.mem_univ, ite_true]
+    fin_cases k <;> simp [s01, s02, s12, slaterOccupancy] <;> norm_num
 /-- Harriman orbitals with the density amplitude and phase specified explicitly. -/
 def harrimanOrbital (N : ℕ) (ρ θ : ℝ → ℝ) (k : Fin N) (x : ℝ) : ℂ :=
   ((Real.sqrt (ρ x / N) : ℝ) : ℂ) *
@@ -557,7 +555,7 @@ private lemma orb_inner {N : ℕ} (hN : 0 < N) {ρ θ : ℝ → ℝ} {x : ℝ}
         (Complex.I * (((k.val : ℝ) - (j.val : ℝ)) * θ x)) := by
   simp only [harrimanOrbital, map_mul]
   rw [← Complex.exp_conj]
-  simp [Complex.star_def]
+  simp
   calc
     ((↑(Real.sqrt (ρ x)) / ↑(Real.sqrt (N : ℝ)) : ℂ) * Complex.exp
         (-(Complex.I * (↑↑j * ↑(θ x)))) *
@@ -601,7 +599,8 @@ theorem harriman_orthonormal_Icc {N : ℕ} (hN : 0 < N) {a b : ℝ} {ρ θ : ℝ
       intro x hx
       have h := (hθ_deriv x hx).div_const (2 * Real.pi)
       have hc := h.ofReal_comp
-      convert hc using 1 <;> field_simp
+      convert hc using 1
+      field_simp
     have hint : IntervalIntegrable (fun x : ℝ => ((ρ x / N : ℝ) : ℂ)) volume a b :=
       hρC.intervalIntegrable
     rw [intervalIntegral.integral_congr hpoint]
@@ -645,10 +644,10 @@ theorem harriman_orthonormal_Icc {N : ℕ} (hN : 0 < N) {a b : ℝ} {ρ θ : ℝ
       dsimp [F]
       convert hmul using 1
       · funext y
-        simp [Function.comp_apply]
-      · simp [Function.comp_apply]
+        simp
+      · simp
         field_simp [hm, Real.pi_ne_zero]
-        simp [Complex.I_mul_I]
+        simp
     have hθ_cont : ContinuousOn θ (Set.uIcc a b) := by
       intro x hx
       exact (hθ_deriv x hx).continuousAt.continuousWithinAt

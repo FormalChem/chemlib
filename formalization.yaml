@@ -14768,6 +14768,44 @@ entries:
     - Chemlib.QuantumChemistry.Continuum.coulomb_virial_of_stationary
     - Chemlib.QuantumChemistry.Continuum.virial_of_stationary_dilation
     - Chemlib.QuantumChemistry.Continuum.hydrogenic_virial_witness
+    - Chemlib.QuantumChemistry.Continuum.hellmann_feynman_twoState_witness
+
+- id: CORE-DYN-12
+  title: Spectral-gap convergence for continuum and reversible dynamics
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/SpectralGapConvergence.lean
+  canonical_id: Dynamics.Continuum.SpectralGapConvergence
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.SpectralGapConvergence
+    declarations:
+    - Chemlib.Dynamics.Continuum.exponential_norm_sq_decay
+    - Chemlib.Dynamics.Continuum.exponential_norm_decay
+    - Chemlib.Dynamics.Continuum.semigroup_spectral_gap_decay
+    - Chemlib.Dynamics.Continuum.reversibleGenerator_poincare_decay
+    - Chemlib.Dynamics.Continuum.twoStateGenerator_decay_witness
+
+- id: CORE-DYN-13
+  title: Smoluchowski entropy and dissipation estimates
+  domain: Dynamics
+  kind: core_library
+  path: Chemlib/Dynamics/Continuum/SmoluchowskiEntropy.lean
+  canonical_id: Dynamics.Continuum.SmoluchowskiEntropy
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: Chemlib.Dynamics.Continuum.SmoluchowskiEntropy
+    declarations:
+    - Chemlib.Dynamics.Continuum.pointwise_gibbs_bound
+    - Chemlib.Dynamics.Continuum.relEntropy_nonneg
+    - Chemlib.Dynamics.Continuum.fisherInformation_nonneg
+    - Chemlib.Dynamics.Continuum.localEntropyProduction_nonneg
+    - Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation
+    - Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation_nonpos
+    - Chemlib.Dynamics.Continuum.logSobolev_exponential_entropy_decay
+    - Chemlib.Dynamics.Continuum.cosine_density_relEntropy_witness
 
 retired_entries:
 - id: CORE-THERMO-06

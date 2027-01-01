@@ -7,6 +7,8 @@ module
 
 public import Chemlib.Dynamics.Continuum.C0Semigroup
 public import Chemlib.Dynamics.Continuum.HeatKernelSemigroup
+public import Chemlib.Dynamics.Continuum.SpectralGapConvergence
+public import Chemlib.Dynamics.Continuum.SmoluchowskiEntropy
 
 /-! # Continuum semigroup checks
 
@@ -82,9 +84,63 @@ example (t : ℝ) (ht : 0 < t) :
     simp
   · simp [heatOp1D]
 
+example (lam : ℝ) (u v : ℝ → ℝ)
+    (hderiv : ∀ t ≥ 0, HasDerivAt u (v t) t)
+    (hgap : ∀ t ≥ 0, lam * ‖u t‖ ^ 2 ≤ -⟪u t, v t⟫_ℝ) :
+    ∀ t ≥ 0, ‖u t‖ ≤ Real.exp (-lam * t) * ‖u 0‖ :=
+  exponential_norm_decay lam u v hderiv hgap
+
+example (S : C0ContractionSemigroup ℝ) (f eq : ℝ) (A : ℝ → ℝ) (lam : ℝ)
+    (hderiv : ∀ t ≥ 0, HasDerivAt (fun s => S.T s f - eq)
+      (A (S.T t f - eq)) t)
+    (hgap : ∀ t ≥ 0, lam * ‖S.T t f - eq‖ ^ 2 ≤
+      -⟪S.T t f - eq, A (S.T t f - eq)⟫_ℝ) :
+    ∀ t ≥ 0, ‖S.T t f - eq‖ ≤ Real.exp (-lam * t) * ‖f - eq‖ :=
+  semigroup_spectral_gap_decay S f eq A lam hderiv hgap
+
+example :
+    (let u : ℝ → Fin 2 → ℝ := fun t => ![Real.exp (-2 * t), -Real.exp (-2 * t)]
+     u 0 ≠ 0) := by
+  exact twoStateGenerator_decay_witness.1
+
+example {ρ g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hρ : ∀ x ∈ Set.uIcc a b, 0 ≤ ρ x) :
+    0 ≤ fisherInformation ρ g a b :=
+  fisherInformation_nonneg hab hρ
+
+example :
+    (∫ _x in (0 : ℝ)..1, (0 : ℝ) * ((0 : ℝ) + 1)) =
+      -fisherInformation (fun _ : ℝ => 1) (fun _ => 0) 0 1 := by
+  apply smoluchowski_ibp_dissipation
+    (ρ := fun _ : ℝ => 1) (J := fun _ => 0) (J' := fun _ => 0)
+    (g := fun _ => 0) (g' := fun _ => 0) (hab := by norm_num)
+  · intro x _hx
+    simpa using (hasDerivAt_const x (0 : ℝ))
+  · fun_prop
+  · intro x _hx
+    simpa using (hasDerivAt_const x (0 : ℝ))
+  · fun_prop
+  · simp
+  · simp
+  · intro _x hx
+    simp
+
+example {α : ℝ} {H I : ℝ → ℝ}
+    (hderiv : ∀ t ≥ 0, HasDerivAt H (-I t) t)
+    (hlsi : ∀ t ≥ 0, 2 * α * H t ≤ I t) :
+    ∀ t ≥ 0, H t ≤ Real.exp (-2 * α * t) * H 0 :=
+  logSobolev_exponential_entropy_decay hderiv hlsi
+
+example : 0 ≤ relEntropy
+    (fun x : ℝ => 1 + (1 / 2 : ℝ) * Real.cos (Real.pi * x))
+    (fun _ => 1) 0 1 := by
+  exact cosine_density_relEntropy_witness.2.2
+
 example : True := by
   fail_if_success exact heatKernel1D_integral_one (t := 0) (by norm_num)
   fail_if_success exact expDecaySemigroup_hasGenerator 0 (by norm_num) 0
+  fail_if_success exact pointwise_gibbs_bound (p := 0) (q := 1) (by norm_num) (by norm_num)
+  fail_if_success exact localEntropyProduction_nonneg (ρ := -1) (g := 1) (by norm_num)
   trivial
 
 end ChemlibTest.ContinuumSemigroups

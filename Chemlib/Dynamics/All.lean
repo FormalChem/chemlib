@@ -1,3 +1,10 @@
+/-
+Authors: FormalChem Contributors
+
+## Physical Scope
+
+Dynamics module barrel.
+-/
 module
 
 public import Chemlib.Dynamics.BendixsonDulac
@@ -6,6 +13,8 @@ public import Chemlib.Dynamics.Brusselator
 public import Chemlib.Dynamics.CaratheodoryFlow
 public import Chemlib.Dynamics.Continuum.C0Semigroup
 public import Chemlib.Dynamics.Continuum.HeatKernelSemigroup
+public import Chemlib.Dynamics.Continuum.SmoluchowskiEntropy
+public import Chemlib.Dynamics.Continuum.SpectralGapConvergence
 public import Chemlib.Dynamics.DetailedBalance
 public import Chemlib.Dynamics.FirstIntegrals
 public import Chemlib.Dynamics.Flow

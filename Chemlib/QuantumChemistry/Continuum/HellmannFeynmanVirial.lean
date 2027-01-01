@@ -15,6 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FinCases
 
 /-! # Hellmann--Feynman and dilation identities
 
@@ -72,7 +73,7 @@ theorem hellmann_feynman {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
     · funext t
       simp [hamiltonianFamily]
     · dsimp [u]
-      simp [add_assoc, add_comm, add_left_comm]
+      simp [add_comm, add_left_comm]
   have henergy : (fun t => ⟪ψ t, hamiltonianFamily H₀ V t (ψ t)⟫_ℂ) =
       (fun t => (E t : ℂ)) := by
     funext t
@@ -106,7 +107,7 @@ theorem hellmann_feynman {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
       convert hH₀ψ.add ((hasDerivAt_const lam₀ (lam₀ : ℂ)).smul hVψ) using 1
       · funext t
         simp [hamiltonianFamily]
-      · simp [add_assoc, add_comm, add_left_comm]
+      · simp
     have hleft := HasDerivAt.inner ℂ (hasDerivAt_const lam₀ u) hstateA
     have hright := HasDerivAt.const_mul (E lam₀ : ℂ)
       (HasDerivAt.inner ℂ (hasDerivAt_const lam₀ u) hψ)
@@ -311,5 +312,125 @@ theorem hydrogenic_virial_witness {Z : ℝ} :
       ring
   refine ⟨?_, by ring⟩
   simpa only [show 2 * (Z ^ 2 / 2) + (-Z ^ 2) = 0 by ring] using hp
+
+
+/-- Coordinate equivalence for the two-dimensional complex Euclidean space. -/
+def twoStateCoordEquiv : EuclideanSpace ℂ (Fin 2) ≃L[ℂ] (Fin 2 → ℂ) :=
+  EuclideanSpace.equiv (Fin 2) ℂ
+
+/-- Coordinate vector used by the two-state witness. -/
+def twoStateVec (a b : ℂ) : EuclideanSpace ℂ (Fin 2) :=
+  twoStateCoordEquiv.symm ![a, b]
+
+/-- Diagonal coordinate map for the two-state witness. -/
+def twoStateCoordDiag (a b : ℂ) : (Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ) :=
+  LinearMap.pi ![a • LinearMap.proj 0, b • LinearMap.proj 1]
+
+lemma twoStateCoordDiag_apply (a b : ℂ) (u : Fin 2 → ℂ) :
+    twoStateCoordDiag a b u = ![a * u 0, b * u 1] := by
+  funext i
+  fin_cases i <;> simp [twoStateCoordDiag, LinearMap.pi_apply]
+
+/-- The diagonal base Hamiltonian in the two-state witness. -/
+def twoStateH0 : (EuclideanSpace ℂ (Fin 2)) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
+  twoStateCoordEquiv.symm.toLinearEquiv.toLinearMap.comp
+    ((twoStateCoordDiag 1 3).comp twoStateCoordEquiv.toLinearEquiv.toLinearMap)
+
+/-- The diagonal perturbation in the two-state witness. -/
+def twoStateV : (EuclideanSpace ℂ (Fin 2)) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
+  twoStateCoordEquiv.symm.toLinearEquiv.toLinearMap.comp
+    ((twoStateCoordDiag 1 (-1)).comp twoStateCoordEquiv.toLinearEquiv.toLinearMap)
+
+/-- The constant normalized state in the two-state witness. -/
+def twoStatePsi : ℝ → EuclideanSpace ℂ (Fin 2) := fun _ => twoStateVec 1 0
+
+/-- The affine eigenvalue curve in the two-state witness. -/
+def twoStateEnergy : ℝ → ℝ := fun t => 1 + t
+
+lemma twoStateH0_symmetric : ∀ u v : EuclideanSpace ℂ (Fin 2),
+    ⟪u, twoStateH0 v⟫_ℂ = ⟪twoStateH0 u, v⟫_ℂ := by
+  intro u v
+  simp [twoStateH0, twoStateCoordDiag, LinearMap.pi_apply,
+    PiLp.inner_apply, twoStateCoordEquiv, Complex.conj_ofNat]
+  ring
+
+lemma twoStateV_symmetric : ∀ u v : EuclideanSpace ℂ (Fin 2),
+    ⟪u, twoStateV v⟫_ℂ = ⟪twoStateV u, v⟫_ℂ := by
+  intro u v
+  simp [twoStateV, twoStateCoordDiag, LinearMap.pi_apply,
+    PiLp.inner_apply, twoStateCoordEquiv]
+
+lemma twoStateH0_psi : ∀ t, twoStateH0 (twoStatePsi t) = twoStateVec 1 0 := by
+  intro t
+  apply twoStateCoordEquiv.injective
+  simp [twoStateH0, twoStatePsi, twoStateVec, twoStateCoordDiag_apply]
+
+lemma twoStateV_psi : ∀ t, twoStateV (twoStatePsi t) = twoStateVec 1 0 := by
+  intro t
+  apply twoStateCoordEquiv.injective
+  simp [twoStateV, twoStatePsi, twoStateVec, twoStateCoordDiag_apply]
+
+lemma twoState_eigenpair : ∀ t,
+    hamiltonianFamily twoStateH0 twoStateV t (twoStatePsi t) =
+      (twoStateEnergy t : ℂ) • twoStatePsi t := by
+  intro t
+  rw [hamiltonianFamily, twoStateH0_psi t, twoStateV_psi t]
+  apply twoStateCoordEquiv.injective
+  rw [map_add, map_smul]
+  simp [twoStateEnergy, twoStateVec, twoStatePsi]
+
+lemma twoState_norm : ∀ t, ‖twoStatePsi t‖ = 1 := by
+  intro t
+  simp [twoStatePsi, twoStateVec, EuclideanSpace.norm_eq, twoStateCoordEquiv]
+
+lemma twoState_psi_deriv : ∀ t, HasDerivAt twoStatePsi 0 t := by
+  intro t
+  change HasDerivAt (fun _ : ℝ => twoStateVec 1 0) 0 t
+  exact hasDerivAt_const t (twoStateVec 1 0)
+
+lemma twoState_energy_deriv : ∀ t, HasDerivAt twoStateEnergy 1 t := by
+  intro t
+  change HasDerivAt (fun x : ℝ => 1 + x) 1 t
+  have h := (hasDerivAt_const t (1 : ℝ)).add (hasDerivAt_id t)
+  convert h using 1
+  · funext x
+    simp
+  · norm_num
+
+lemma twoState_H0psi_deriv : ∀ t,
+    HasDerivAt (fun s => twoStateH0 (twoStatePsi s)) 0 t := by
+  intro t
+  change HasDerivAt (fun _ : ℝ => twoStateH0 (twoStateVec 1 0)) 0 t
+  exact hasDerivAt_const t (twoStateH0 (twoStateVec 1 0))
+
+lemma twoState_Vpsi_deriv : ∀ t,
+    HasDerivAt (fun s => twoStateV (twoStatePsi s)) 0 t := by
+  intro t
+  change HasDerivAt (fun _ : ℝ => twoStateV (twoStateVec 1 0)) 0 t
+  exact hasDerivAt_const t (twoStateV (twoStateVec 1 0))
+
+/-- A concrete Hermitian two-state Hellmann--Feynman witness. -/
+theorem hellmann_feynman_twoState_witness :
+    (∀ u v : EuclideanSpace ℂ (Fin 2),
+      ⟪u, twoStateH0 v⟫_ℂ = ⟪twoStateH0 u, v⟫_ℂ) ∧
+    (∀ u v : EuclideanSpace ℂ (Fin 2),
+      ⟪u, twoStateV v⟫_ℂ = ⟪twoStateV u, v⟫_ℂ) ∧
+    (∀ t, ‖twoStatePsi t‖ = 1) ∧
+    (∀ t, hamiltonianFamily twoStateH0 twoStateV t (twoStatePsi t) =
+      (twoStateEnergy t : ℂ) • twoStatePsi t) ∧
+    (1 : ℝ) = Complex.re ⟪twoStatePsi 0, twoStateV (twoStatePsi 0)⟫_ℂ := by
+  refine ⟨twoStateH0_symmetric, twoStateV_symmetric, twoState_norm,
+    twoState_eigenpair, ?_⟩
+  apply hellmann_feynman (H₀ := twoStateH0) (V := twoStateV)
+    (ψ := twoStatePsi) (E := twoStateEnergy) (lam₀ := 0)
+    (ψ' := 0) (w₀ := 0) (wV := 0) (E' := 1)
+  · exact twoStateH0_symmetric
+  · exact twoStateV_symmetric
+  · exact twoState_norm
+  · exact twoState_eigenpair
+  · exact twoState_psi_deriv 0
+  · exact twoState_energy_deriv 0
+  · exact twoState_H0psi_deriv 0
+  · exact twoState_Vpsi_deriv 0
 
 end Chemlib.QuantumChemistry.Continuum

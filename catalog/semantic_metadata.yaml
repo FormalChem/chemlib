@@ -4369,3 +4369,17 @@ entries:
     reference: Lean 4 Reference Manual; Mathlib documentation.
     rationale: Pending semantic metadata review for normalized heat-kernel convolution and L2 contraction.
     caveats_en: []
+  CORE-DYN-12:
+    record_id: SA-CORE-DYN-12-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Dynamics.Continuum.exponential_norm_decay
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for spectral-gap decay and reversible trajectories.
+    caveats_en: []
+  CORE-DYN-13:
+    record_id: SA-CORE-DYN-13-pending-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: Chemlib.Dynamics.Continuum.relEntropy_nonneg
+    reference: Lean 4 Reference Manual; Mathlib documentation.
+    rationale: Pending semantic metadata review for interval entropy and dissipation identities.
+    caveats_en: []
