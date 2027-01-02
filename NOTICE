@@ -1,0 +1,43 @@
+Chemlib
+Copyright (c) 2026 FormalChem Contributors
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Mathlib4 (Apache-2.0)
+https://github.com/leanprover-community/mathlib4
+Copyright (c) Mathlib contributors
+Chemlib depends on Mathlib4.
+
+FormalChem-PDE (Apache-2.0)
+Copyright (c) 2026 FormalChem-PDE Contributors
+The following files were adapted to Chemlib's namespace, toolchain and APIs.
+Source paths are relative to FormalChemPDE/ in FormalChem-PDE.
+Destination paths are relative to Chemlib/QuantumChemistry/Continuum/.
+
+Coulomb/ClosedFormSelfAdjoint.lean -> ClosedSemiboundedForm.lean
+ManyBody/Config.lean               -> ManyBodyConfig.lean
+ManyBody/SobolevH1.lean            -> ManyBodySobolevH1.lean
+ManyBody/Antisymmetric.lean        -> ManyBodyAntisymmetric.lean
+ManyBody/SobolevL6.lean            -> ManyBodySobolevL6.lean
+Coulomb/Hardy3D.lean               -> CoulombHardy3D.lean
+Coulomb/ManyBodyHamiltonian.lean   -> ManyBodyQuadraticFormCore.lean
+Coulomb/ManyBodyHamiltonian.lean   -> ManyBodyQuadraticForm.lean
+Coulomb/ManyBodyHamiltonian.lean   -> ManyBodyHamiltonian.lean
+DFT/AbstractTwoStateHK.lean        -> AbstractTwoStateHK.lean
+DFT/Theorem4E1.lean                -> HohenbergKohnPairing.lean
+DFT/Theorem4E1.lean                -> HohenbergKohnContinuumHelpers.lean
+DFT/Theorem4E1.lean                -> HohenbergKohnContinuum.lean
+
+openai/math (Apache-2.0)
+https://github.com/openai/math
+Commit 231fff3d84657fd4e36282e32c099d048bbe6b68
+CoulombHardy3D.lean adapts the regularized vector-field divergence method
+via FormalChem-PDE from the following files in openai/math.
+  lean/OAI/Analysis/CoulombRadii/FormDomain/RegularizedHardyField.lean
+  lean/OAI/Analysis/CoulombRadii/FormDomain/HardyMollifier.lean
+
+lieb-oxford-lean-archive (Apache-2.0)
+https://github.com/scatterer/lieb-oxford-lean-archive
+Pálsson, arXiv:2612.12980, v1.1
+FormalChem-PDE drew on this archive for spinor indexing, one-body marginal
+density conventions and singular Coulomb pair integrals in the extended
+nonnegative reals.

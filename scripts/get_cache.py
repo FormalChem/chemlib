@@ -12,6 +12,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
+MAX_MEMBERS = 16384
 MAX_MEMBER_BYTES = 128 * 1024 * 1024
 MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 URL_TIMEOUT_SECONDS = 30
@@ -61,6 +62,8 @@ def scan(archive, repo, stage, max_total_bytes=MAX_TOTAL_BYTES):
             total_bytes += member.size
             if total_bytes > max_total_bytes:
                 raise ValueError(f"archive exceeds {max_total_bytes} bytes uncompressed limit")
+            if len(seen) >= MAX_MEMBERS:
+                raise ValueError("too many archive members")
             seen.add(name)
             with tar.extractfile(member) as stream:
                 data = stream.read(MAX_MEMBER_BYTES + 1)

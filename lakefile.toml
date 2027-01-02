@@ -1,11 +1,11 @@
 name = "chemlib"
-version = "0.38.0"
+version = "0.39.0"
 description = "Strictly audited, machine-checked core library of chemistry in Lean 4."
 keywords = ["chemistry", "thermodynamics", "kinetics", "quantum-chemistry",
   "electrochemistry", "mathlib", "formal-verification"]
 homepage = "https://github.com/FormalChem/chemlib"
 license = "Apache-2.0"
-licenseFiles = ["LICENSE"]
+licenseFiles = ["LICENSE", "NOTICE"]
 
 defaultTargets = ["Chemlib"]
 testDriver = "chemlib_test"
@@ -31,6 +31,8 @@ name = "Chemlib"
 roots = ["Chemlib"]
 globs = ["Chemlib.*"]
 [lean_lib.leanOptions]
+# CI checks changed sources with -DwarningAsError=true on our pinned toolchain.
+# Keep downstream builds compatible with warnings introduced by other Lean versions.
 weak.linter.mathlibStandardSet = true
 weak.linter.unusedVariables.analyzeTactics = true
 weak.linter.style.longFile = 800

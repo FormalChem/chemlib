@@ -177,7 +177,9 @@ jobs:
       - run: lake build
       - name: Full release verification
         run: |
-          python3 -B scripts/check_repo.py --pre-audit
+          python3 -B scripts/check_repo.py
+          python3 -B scripts/api_compat.py --mode semver-minor
+          lake exe module-system
           python3 -B scripts/architecture_metrics.py --check
           python3 -B scripts/docs_build.py --check
           python3 -B scripts/export_ai_index.py --check

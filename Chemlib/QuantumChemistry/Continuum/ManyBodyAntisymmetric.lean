@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
@@ -23,8 +23,6 @@ namespace Chemlib.QuantumChemistry.Continuum
 
 open MeasureTheory Filter Set
 open scoped ContDiff InnerProductSpace ComplexConjugate
-attribute [-instance] Submodule.innerProductSpace
-attribute [-instance] Submodule.seminormedAddCommGroup
 
 variable {N q : ℕ}
 
@@ -427,37 +425,22 @@ theorem isClosed_range_antisymProjH1 : IsClosed (Set.range (antisymProjH1 (N := 
 def L2AsSubmodule (N q : ℕ) : Submodule ℂ (L2ManyBody N q) := (antisymProjL2.toLinearMap).range
 def H1AsSubmodule (N q : ℕ) : Submodule ℂ (SobolevH1 N q) := (antisymProjH1.toLinearMap).range
 
-abbrev L2As (N q : ℕ) := ↥(L2AsSubmodule N q)
-abbrev H1As (N q : ℕ) := ↥(H1AsSubmodule N q)
+/-- The antisymmetric L² space with the Hilbert structure of the projection range. -/
+def L2As (N q : ℕ) := ↥(L2AsSubmodule N q)
 
-instance (priority := 1000) instInnerProductSpaceL2As :
-    InnerProductSpace ℂ (L2As N q) := by
-  letI : SeminormedAddCommGroup (L2As N q) :=
-    (L2AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
-  letI : NormedSpace ℂ (L2As N q) := {
-    norm_smul_le := fun c x => norm_smul_le c (x : L2ManyBody N q)
-  }
-  let h := (L2AsSubmodule N q).innerProductSpace
-  letI : Inner ℂ (L2As N q) := h.toInner
-  apply InnerProductSpace.mk
-  · exact h.norm_sq_eq_re_inner
-  · exact h.conj_inner_symm
-  · exact h.add_left
-  · exact h.smul_left
-instance (priority := 1000) instInnerProductSpaceH1As :
-    InnerProductSpace ℂ (H1As N q) := by
-  letI : SeminormedAddCommGroup (H1As N q) :=
-    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
-  letI : NormedSpace ℂ (H1As N q) := {
-    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
-  }
-  let h := (H1AsSubmodule N q).innerProductSpace
-  letI : Inner ℂ (H1As N q) := h.toInner
-  apply InnerProductSpace.mk
-  · exact h.norm_sq_eq_re_inner
-  · exact h.conj_inner_symm
-  · exact h.add_left
-  · exact h.smul_left
+/-- The antisymmetric H¹ form domain with the graph norm. -/
+def H1As (N q : ℕ) := ↥(H1AsSubmodule N q)
+
+-- Keep the nested submodules opaque to instance search. Transport the canonical
+-- structures together so the inner product uses the normed group's seminorm.
+instance : NormedAddCommGroup (L2As N q) :=
+  inferInstanceAs (NormedAddCommGroup ↥(L2AsSubmodule N q))
+instance : InnerProductSpace ℂ (L2As N q) :=
+  inferInstanceAs (InnerProductSpace ℂ ↥(L2AsSubmodule N q))
+instance : NormedAddCommGroup (H1As N q) :=
+  inferInstanceAs (NormedAddCommGroup ↥(H1AsSubmodule N q))
+instance : InnerProductSpace ℂ (H1As N q) :=
+  inferInstanceAs (InnerProductSpace ℂ ↥(H1AsSubmodule N q))
 
 theorem isClosed_L2AsSubmodule : IsClosed (L2AsSubmodule N q : Set (L2ManyBody N q)) := by
   simpa only [L2AsSubmodule, LinearMap.coe_range, ContinuousLinearMap.coe_coe] using

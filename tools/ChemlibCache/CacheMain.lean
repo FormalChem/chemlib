@@ -22,7 +22,9 @@ def resolveRoot : IO String := do
   let lakefile := System.FilePath.mk "lakefile.toml"
   if (← localScript.pathExists) && (← lakefile.pathExists) then
     let text ← IO.FS.readFile lakefile
-    if text.contains "name = \"chemlib\"" then
+    -- A downstream [[require]] may also contain the exact same name.
+    let package := (text.splitOn "\n").takeWhile fun line => !line.trimAscii.startsWith "["
+    if package.any (fun line => line.trimAscii == "name = \"chemlib\"".toSlice) then
       pure "."
     else
       pure ".lake/packages/chemlib"
@@ -31,7 +33,10 @@ def resolveRoot : IO String := do
 
 def pythonCommand : IO String := do
   let result ← IO.Process.output { cmd := "sh", args := #["-c", "command -v python3 || command -v python"] }
-  if result.stdout.startsWith "python3" then pure "python3" else pure "python"
+  let trimmed := result.stdout.trimAscii.toString
+  if result.exitCode == 0 && !trimmed.isEmpty then
+    return trimmed
+  throw <| IO.userError "chemlib-cache requires python3 or python on PATH"
 
 def hasRepoFlag (args : List String) : Bool :=
   args.any fun arg => arg == "--repo" || arg.startsWith "--repo="

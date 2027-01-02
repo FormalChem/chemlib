@@ -1,5 +1,85 @@
 # Changelog
 
+## [0.39.0] - 2027-01-02
+
+### Pre-`v1.0.0` Hardening and API Cleanup
+
+- **Effective-domain Lieb duality.** `LevyLiebFunctional` now proves
+  `liebFunctional_convex` and `liebFunctional_weak_lsc` on the convex effective domain
+  `liebEffectiveDomain n q`, with `liebEffectiveDomain_convex` and the non-empty witness
+  `densityPairingFunctional_mem_liebEffectiveDomain` for any representable density. This
+  replaces the previously unsatisfiable global boundedness assumption.
+  `groundEnergy_eq_inf_levyLieb` still requires `hunit : ∃ ψ, ‖H1As.toL2As ψ‖ = 1` and does
+  not claim attainment; `CORE-QUANT-35` remains `verified_with_caveats`.
+- **`L2As` / `H1As` wrapper refactor.** `L2As` and `H1As` are refactored from `abbrev` to
+  `def` wrappers inheriting Mathlib `NormedAddCommGroup` / `InnerProductSpace`, eliminating
+  all 8 `attribute [-instance]` lines, the priority-2000 `CoeFun` / `Norm` local instances,
+  and 3 `_impl` helpers (`seminorm_eq_of_mk_eq_impl`, `seminorm_eq_of_quotient_eq_impl`,
+  `theorem_4E1_stability_impl`). A downstream defeq regression test was added to
+  `ChemlibTest/ContinuumManyBody.lean`; `scripts/check_repo.py` now rejects bare
+  `attribute [-instance]` / `[-simp]` in `Chemlib/`.
+- **Intentional pre-`v1.0.0` API cleanup disclosure.** The following 7 internal/diamond
+  Continuum symbols were removed between `v0.38.0` (`e9b7882a`) and `v0.39.0` (`bd4f3cc6`)
+  as an intentional pre-`v1.0.0` API cleanup before the `v1.0.0` freeze:
+  - `Chemlib.QuantumChemistry.Continuum.instH1AsDualAddCommGroup`
+  - `Chemlib.QuantumChemistry.Continuum.instH1AsDualContinuousAdd`
+  - `Chemlib.QuantumChemistry.Continuum.instInnerProductSpaceH1As`
+  - `Chemlib.QuantumChemistry.Continuum.instInnerProductSpaceL2As`
+  - `Chemlib.QuantumChemistry.Continuum.seminorm_eq_of_mk_eq_impl`
+  - `Chemlib.QuantumChemistry.Continuum.seminorm_eq_of_quotient_eq_impl`
+  - `Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_impl`
+
+  Zero registered catalog theorems and zero downstream `FormalChem` declarations were
+  removed or altered.
+- **Normalized kernel type and exact global simp baseline.** `catalog/api_baseline.json.gz`
+  is stamped `v0.39.0` and records the full normalized kernel `type_sha256` of every public
+  declaration together with the exact FQN `global_simp_declarations` list (**146** public
+  global `@[simp]` declarations from `simpExtension.getState`; the previous regex count of
+  **147** included one `private` theorem at
+  `Chemlib/Structure/SachsTheorem/Basic.lean:159`). `scripts/api_compat.py --mode
+  semver-minor` fails closed on a missing baseline or missing `global_simp_declarations`.
+- **Provenance restoration.** Root `NOTICE` (listed in `lakefile.toml` `licenseFiles`) and
+  per-file `FormalChem-PDE Contributors and FormalChem Contributors` copyright headers were
+  restored on all 13 ported Continuum files; `NOTICE` also records the `openai/math` and
+  `lieb-oxford-lean-archive` attributions.
+- **Release and cache workflow hardening.** `.github/workflows/docs-and-release.yml` removed
+  `--pre-audit` and now runs `python3 -B scripts/check_repo.py`,
+  `scripts/api_compat.py --mode semver-minor`, and `lake exe module-system`;
+  `.github/workflows/toolchain-compat.yml` is separated from current-release version checks.
+  `tools/ChemlibCache/CacheMain.lean` fixes Python interpreter resolution and root
+  detection; `scripts/cache_release.py` filters strictly to active `Chemlib/**` modules;
+  `scripts/get_cache.py` enforces `MAX_MEMBERS = 16384`.
+
+### Semantic Audit, Compatibility, and Docs
+
+- Re-anchored **17** catalog entries at `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` with
+  refreshed `watched_files` and unchanged `audited_declarations`: 14 Continuum entries
+  (including `CORE-QUANT-33` and `CORE-QUANT-35`) and 3 Onsager response entries
+  (`M7-W7-OnsagerResponse`, `M7-W9-ResponseSpectrumBridge`, `M7-W10-ResponseTactics`).
+  `CORE-QUANT-33` corrects the UCP-conditional caveat to uniqueness of external potentials
+  up to an a.e. constant; `CORE-QUANT-35` records the effective-domain Lieb updates; the
+  Continuum records note the `L2As`/`H1As` wrapper refactor and `NOTICE`/header restoration,
+  and the response and `CORE-DYN-13` records note the docstring scope clarifications. The
+  ledger remains at **462** proved catalog entries with **272** `verified_faithful`,
+  **190** `verified_with_caveats`, and **0** `stale`, covering **9,376** registered theorem
+  declarations.
+- `scripts/api_compat.py --mode semver-minor` reports **0** removed, **0** changed, **0**
+  added declarations against the `v0.39.0` stamped baseline, and **146** public global
+  `@[simp]` FQNs (`simp_removed = []`); the tree exposes **18,110** public declarations
+  (**24,434** kernel type-index declarations). The library has **504** Lean 4 files under
+  `Chemlib/` (**482** non-barrel modules + **22** domain `All.lean` barrels) plus the root
+  `Chemlib.lean`, giving **505** compiled modules; the **21** continuum catalog entries
+  span **24** `.lean` files (**20** under `Chemlib/QuantumChemistry/Continuum` including the
+  three helper splits `ManyBodyQuadraticFormCore`, `HohenbergKohnContinuumHelpers`, and
+  `HohenbergKohnPairing`, plus **4** under `Chemlib/Dynamics/Continuum`). Live kernel
+  metrics report **11,857** theorems plus **108** separate `*_nonempty` witnesses.
+- Updated `README.md`, `README.zh-CN.md`, `docs/API_MAP.md`, `docs/zh-CN/API_MAP.md`,
+  `docs/API_EVOLUTION.md`, `docs/zh-CN/API_EVOLUTION.md`, `docs/SEMANTIC_AUDIT.md`, and
+  `docs/zh-CN/SEMANTIC_AUDIT.md`; regenerated `docs/ASSUMPTION_LEDGER.md`
+  (both languages), `catalog/ai_index.json`, and the blueprint sources.
+- `v0.39.0` remains a pre-`v1.0.0` release pending external human domain-chemist review of
+  the catalog before the `v1.0.0` freeze.
+
 ## [0.38.0] - 2027-01-01
 
 ### Continuum Quantum Chemistry and Dynamics
@@ -54,9 +134,9 @@
   `stale`, and **9,376** registered theorem declarations.
 - `scripts/api_compat.py --mode semver-minor` reports **0** removed and **0** changed
   declarations relative to the `v0.34.0` baseline (`catalog/api_baseline.json.gz`
-  unchanged); the `v0.38.0` tree exposes **18,100** public declarations and **147**
-  global `@[simp]` sites (**1,262** added, **0** removed, **0** changed, **0** global
-  `@[simp]` changes).
+  unchanged); the `v0.38.0` tree exposes **18,100** public declarations and **146**
+  public global `@[simp]` FQNs (**1,262** added, **0** removed, **0** changed, **0** global
+  `@[simp]` changes; re-baselined to **18,110** declarations at `v0.39.0`).
 - Updated `README.md`, `README.zh-CN.md`, `docs/API_MAP.md`, `docs/zh-CN/API_MAP.md`,
   `docs/API_EVOLUTION.md`, `docs/zh-CN/API_EVOLUTION.md`, `docs/SEMANTIC_AUDIT.md`, and
   `docs/zh-CN/SEMANTIC_AUDIT.md`; regenerated `catalog/ai_index.json`,
@@ -95,8 +175,8 @@
   `PotentialTactics`, `ResponseTactics`, `BalanceTactics`, and `AbstractionSimpSets`
   provide the opt-in `macro_rules` tactics `chemlib_legendre`, `chemlib_euler`,
   `chemlib_dissip`, `chemlib_balance`, and `chemlib_abstraction_simp`. All new class-rule
-  and tactic modules are opt-in and leave the global `@[simp]` set unchanged at **147**
-  sites.
+  and tactic modules are opt-in and leave the global `@[simp]` set unchanged at **146**
+  public global `@[simp]` FQNs.
 - Added `ChemlibTest/AbstractionsPotential.lean`,
   `ChemlibTest/AbstractionsResponse.lean`, `ChemlibTest/AbstractionsVariational.lean`,
   `ChemlibTest/AbstractionsBalance.lean`, and `ChemlibTest/AutomationDensity.lean`;
@@ -123,7 +203,7 @@
 - `scripts/api_compat.py --mode semver-minor` now fails closed when a baseline-recorded
   global `@[simp]` site is removed. Relative to the `v0.34.0` baseline
   (`catalog/api_baseline.json.gz` unchanged), the `v0.37.0` tree exposes **17,316**
-  public declarations and **147** global `@[simp]` sites (**478** added, **0** removed,
+  public declarations and **146** public global `@[simp]` FQNs (**478** added, **0** removed,
   **0** changed, **0** global `@[simp]` changes).
 - Updated `README.md`, `README.zh-CN.md`, `docs/API_MAP.md`, `docs/zh-CN/API_MAP.md`,
   `docs/API_EVOLUTION.md`, `docs/zh-CN/API_EVOLUTION.md`, `docs/SEMANTIC_AUDIT.md`, and
@@ -196,7 +276,7 @@
   regenerated `catalog/ai_index.json`, `docs/ASSUMPTION_LEDGER.md` (both languages), and the
   blueprint sources.
 - Public API relative to the `v0.34.0` baseline (`catalog/api_baseline.json.gz` unchanged):
-  **16,998** public declarations and **147** global `@[simp]` sites, with **160** added,
+  **16,998** public declarations and **146** public global `@[simp]` FQNs, with **160** added,
   **0** removed, and **0** changed declarations.
 
 ## [0.35.0] - 2026-12-30

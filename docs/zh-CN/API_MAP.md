@@ -457,7 +457,7 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 `ChemlibTest/AbstractionsResponse.lean`、`ChemlibTest/AbstractionsVariational.lean`、
 `ChemlibTest/AbstractionsBalance.lean` 与 `ChemlibTest/AutomationDensity.lean`。
 
-### 连续统量子化学与动力学模块（`v0.38.0`）
+### 连续统量子化学与动力学模块（`v0.39.0`）
 
 十七个纯 Mathlib `v4.37.1` 的 `Chemlib.QuantumChemistry.Continuum` 模块：
 
@@ -477,7 +477,7 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 | `Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK` | 抽象双态势半范数、平行四边形与 Cauchy–Schwarz 定律及定量稳定性估计 |
 | `Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum` | 全集一体势空间上的连续统双态 Hohenberg–Kohn 稳定性、商空间下降与 UCP-conditional 正定性 |
 | `Chemlib.QuantumChemistry.Continuum.DualPairingFenchel` | 对偶配对 Fenchel 共轭与双共轭、Fenchel–Young 不等式、下半连续性与标量 Legendre 见证 |
-| `Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional` | 约束搜索 Levy–Lieb 泛函、基态能量下确界恒等式，以及 Lieb 泛函的控制与共轭刻画 |
+| `Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional` | 约束搜索 Levy–Lieb 泛函、基态能量下确界恒等式、有效定义域上的 Lieb 凸性与弱下半连续性，以及 Lieb 泛函的控制与共轭刻画 |
 | `Chemlib.QuantumChemistry.Continuum.FermionicRepresentability` | 有限轨道池上的 Coleman 系综可表示性与区间上显式 Harriman 轨道族 |
 | `Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial` | 仿射 Hermite 族上的 Hellmann–Feynman 恒等式、伸缩标度律、维里关系与二态和类氢见证 |
 
@@ -489,6 +489,11 @@ example {M X : Type*} [ReversibleInterface M X] (m : M) (x : X)
 | `Chemlib.Dynamics.Continuum.HeatKernelSemigroup` | 归一化一维高斯热核、正性、对称性、单位质量、卷积复合与 L² 压缩 |
 | `Chemlib.Dynamics.Continuum.SpectralGapConvergence` | 由耗散不等式得到的指数范数与平方范数衰减，以及半群、可逆生成元与二态特化 |
 | `Chemlib.Dynamics.Continuum.SmoluchowskiEntropy` | 区间相对熵与 Fisher 信息、逐点 Gibbs 界、分部积分耗散恒等式与条件对数 Sobolev 衰减 |
+
+21 条连续统目录条目共覆盖 **24** 个 `.lean` 文件：**20** 个位于
+`Chemlib/QuantumChemistry/Continuum`（上述 17 个模块加辅助拆分模块
+`ManyBodyQuadraticFormCore`、`HohenbergKohnContinuumHelpers` 与 `HohenbergKohnPairing`），
+**4** 个位于 `Chemlib/Dynamics/Continuum`。
 
 回归测试：`ChemlibTest/ContinuumManyBody.lean`、`ChemlibTest/ContinuumSpectrum.lean`、`ChemlibTest/ContinuumDFT.lean` 与 `ChemlibTest/ContinuumSemigroups.lean`。
 
@@ -773,7 +778,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 8 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性、量纲化核化学定律 |
 | 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 11 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
 | 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 13 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细、量纲化高分子定律 |
-| 量子化学 | `Chemlib.QuantumChemistry.All` | 54 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分、Löwdin 正交化、无界对称算子、谱桥接、Kato–Rellich 微扰、自伴性与二次型界、Laguerre 多项式、氢原子能谱、哈密顿量类型类与模型、Hartree–Fock 存在性、分子对称作用、Coulomb Hardy 界、离散谱与轨道矩阵、自由 Laplacian、三维 Coulomb 自伴性、分子点群 L² 对称性、对称可观测量核心、闭合半有界二次型与 Friedrichs 算子、多体 Sobolev 嵌入、Coulomb Hardy 界、奇异 Weyl 序列本质谱、极小极大层级、连续统 Hohenberg–Kohn 稳定性、Levy–Lieb 密度泛函、Coleman/Harriman 可表示性与 Hellmann–Feynman/维里恒等式 |
+| 量子化学 | `Chemlib.QuantumChemistry.All` | 57 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分、Löwdin 正交化、无界对称算子、谱桥接、Kato–Rellich 微扰、自伴性与二次型界、Laguerre 多项式、氢原子能谱、哈密顿量类型类与模型、Hartree–Fock 存在性、分子对称作用、Coulomb Hardy 界、离散谱与轨道矩阵、自由 Laplacian、三维 Coulomb 自伴性、分子点群 L² 对称性、对称可观测量核心、闭合半有界二次型与 Friedrichs 算子、多体 Sobolev 嵌入、Coulomb Hardy 界、奇异 Weyl 序列本质谱、极小极大层级、连续统 Hohenberg–Kohn 稳定性、Levy–Lieb 密度泛函、Coleman/Harriman 可表示性与 Hellmann–Feynman/维里恒等式 |
 | 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 16 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离、SALC 分子轨道选择、量纲化光谱定律 |
 | 统计力学 | `Chemlib.StatisticalMechanics.All` | 36 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin、正则系综接口、热力学极限、晶格热力学极限、Ising 相变、二维 Peierls 网格与轮廓、中心化方格 Ising、方格 DLR 共存、立方剖分极限 |
 | 分子结构 | `Chemlib.Structure.All` | 20 | 化学图与分子图、Pólya 计数、Burnside 轨道、Cayley–Prüfer、Wiener 指数、匹配多项式、Sachs 定理与 Sachs 定理核心模块、邻接谱、点群作用、构型流形、四面体手性、分子结构类型类 |
@@ -786,8 +791,8 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 `UnconstrainedObserver`（经由 `Chemlib.Electrochemistry.All` 导入）。`DimensionalLaws` 现位于
 `Bridges`（`Chemlib.Bridges.DimensionalLaws`），`DimensionalChemistry` 仍位于 `Foundations`
 并由 `Foundations.All` 导入。领域模块数包含纯 `*Interface` 与 `*Class` 模块、拆分的 `*Core`
-模块与领域 `Units`/量纲化模块；全库 `Chemlib/` 下共 **501** 个 Lean 4 文件（**479** 个非
-聚合模块、22 个领域 `All.lean` 聚合入口）加 `Chemlib.lean`，共 **502** 个已编译模块，且没有
+模块与领域 `Units`/量纲化模块；全库 `Chemlib/` 下共 **504** 个 Lean 4 文件（**482** 个非
+聚合模块、22 个领域 `All.lean` 聚合入口）加 `Chemlib.lean`，共 **505** 个已编译模块，且没有
 任何文件超过 800 行。
 
 ## 6. 已编译教程
@@ -814,7 +819,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 ## 7. 定理检索命令行工具
 
 `scripts/search_theorems.py` 无需构建 Lean 即可检索已索引目录（`catalog/ai_index.json`）
-与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**24,419** 条公共声明）。
+与纯 AST 声明类型索引（`catalog/type_index.json.gz`，**24,434** 条内核声明）。
 它匹配定理名、签名、条目标题与条目 ID，并可按领域、类型类绑定、前提结构体或
 Loogle 风格 `--type` 模式（任意位置常量，或 `假设 |- 结论头`）过滤：
 

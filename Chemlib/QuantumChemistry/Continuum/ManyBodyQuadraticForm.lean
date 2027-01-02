@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
@@ -23,13 +23,13 @@ theorem oneBodyFormOfFixedBound_apply (v : FixedRelBoundPotential N q) (u z : H1
       ⟪u.val.toL2 X, z.val.toL2 X⟫_ℂ := by
   simp only [oneBodyFormOfFixedBound, sum_apply]
   apply Finset.sum_congr rfl
-  intro j hj
+  intro j _
   exact weightedForm_apply _ _ _ _ _ _
 theorem oneBodyFormOfFixedBound_symm (v : FixedRelBoundPotential N q) (u z : H1As N q) :
     oneBodyFormOfFixedBound v z u = star (oneBodyFormOfFixedBound v u z) := by
   simp only [oneBodyFormOfFixedBound, sum_apply, star_sum]
   apply Finset.sum_congr rfl
-  intro j hj
+  intro j _
   have hzu : (v.coordForm j) z u =
       ∫ X, (v.pot (particlePos j X) : ℂ) *
         ⟪z.val.toL2 X, u.val.toL2 X⟫_ℂ := by
@@ -241,11 +241,6 @@ theorem repulsionForm_cauchy_schwarz (u z : H1As N q) :
   simpa only [B, repulsionForm_symm u z, norm_star, sq] using h
 theorem repulsionForm_norm_le (u z : H1As N q) :
     ‖repulsionForm N q u z‖ ≤ max (((N - 1 : ℕ) : ℝ) / 2) (Nat.choose N 2 : ℝ) * ‖u‖ * ‖z‖ := by
-  let : SeminormedAddCommGroup (H1As N q) :=
-    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
-  let : NormedSpace ℂ (H1As N q) := {
-    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
-  }
   let K := max (((N - 1 : ℕ) : ℝ) / 2) (Nat.choose N 2 : ℝ)
   have hk : 0 ≤ K := le_trans (by positivity : (0:ℝ) ≤ (Nat.choose N 2 : ℝ)) (le_max_right _ _)
   have hd (x : H1As N q) : (repulsionForm N q x x).re ≤ K * ‖x‖^2 := by

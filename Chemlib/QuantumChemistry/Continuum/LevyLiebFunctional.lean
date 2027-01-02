@@ -18,7 +18,10 @@ one-body marginal supplied by the continuum many-body interface.
 
 ## Physical Scope
 
-This module provides the pure mathematical interface for continuum quantum chemistry.
+The search uses normalized pure states of n + 1 particles, with unit Coulomb
+repulsion. No minimizer or ground state is assumed to exist. The real-valued
+dual is interpreted only on its effective domain, which contains the pairings
+of all representable densities. No equality with the pure-state search is asserted.
 -/
 
 @[expose] public section
@@ -123,14 +126,14 @@ theorem oneBodyPotential_pairing_eq_density_integral' {n q : ℕ}
       simp [hx]
     _ = _ := rfl
 
-/-- The linear density-potential pairing for a represented density. -/
-def densityFunctional {n q : ℕ} (ρ : Pos3 →ₘ[volume] ℝ)
-    (hρ : RepresentableDensity n q ρ) : PotentialSpaceV →ₗ[ℝ] ℝ where
+/-- Integration against a density with integrable products for all potentials. -/
+def densityPairingOfIntegrable (ρ : Pos3 →ₘ[volume] ℝ)
+    (hi : ∀ v : PotentialSpaceV, Integrable (fun x => v x * ρ x) volume) :
+    PotentialSpaceV →ₗ[ℝ] ℝ where
   toFun v := densityPotentialPairing ρ v
   map_add' v w := by
     unfold densityPotentialPairing
-    rw [← integral_add (representableDensity_pairing_integrable hρ v)
-      (representableDensity_pairing_integrable hρ w)]
+    rw [← integral_add (hi v) (hi w)]
     apply integral_congr_ae
     filter_upwards [AEEqFun.coeFn_add v.val w.val] with x hx
     change (v + w : PotentialSpaceV) x = v x + w x at hx
@@ -145,6 +148,24 @@ def densityFunctional {n q : ℕ} (ρ : Pos3 →ₘ[volume] ℝ)
         simp only [hx]
         ring
       _ = _ := by simpa [smul_eq_mul] using integral_const_mul c (fun x => v x * ρ x)
+
+/-- The linear density-potential pairing for a represented density. -/
+def densityFunctional {n q : ℕ} (ρ : Pos3 →ₘ[volume] ℝ)
+    (hρ : RepresentableDensity n q ρ) : PotentialSpaceV →ₗ[ℝ] ℝ :=
+  densityPairingOfIntegrable ρ (representableDensity_pairing_integrable hρ)
+
+/-- Integration against a density that pairs integrably with every potential.
+For densities outside this class the linear map defaults to zero. -/
+def densityPairingFunctional (ρ : Pos3 →ₘ[volume] ℝ) : PotentialSpaceV →ₗ[ℝ] ℝ := by
+  classical
+  exact if hi : ∀ v : PotentialSpaceV, Integrable (fun x => v x * ρ x) volume then
+    densityPairingOfIntegrable ρ hi else 0
+
+theorem densityPairingFunctional_apply {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
+    (hρ : RepresentableDensity n q ρ) (v : PotentialSpaceV) :
+    densityPairingFunctional ρ v = densityPotentialPairing ρ v := by
+  rw [densityPairingFunctional, dite_eq_left (representableDensity_pairing_integrable hρ)]
+  rfl
 
 theorem bddBelow_intrinsicEnergy (n q : ℕ) (ρ : Pos3 →ₘ[volume] ℝ) :
     BddBelow ((fun ψ : H1As (n + 1) q => intrinsicEnergy n q ψ) ''
@@ -290,11 +311,11 @@ theorem liebFunctional_eq_dualFenchel {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
   constructor
   · rintro ⟨v, -, rfl⟩
     refine ⟨v, mem_univ _, ?_⟩
-    simp [evalNegPairing, densityFunctional, densityPotentialPairing]
+    simp [evalNegPairing, densityFunctional, densityPairingOfIntegrable, densityPotentialPairing]
     ring
   · rintro ⟨v, -, rfl⟩
     refine ⟨v, mem_univ _, ?_⟩
-    simp [evalNegPairing, densityFunctional, densityPotentialPairing]
+    simp [evalNegPairing, densityFunctional, densityPairingOfIntegrable, densityPotentialPairing]
     ring
 
 theorem lieb_le_levyLieb {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
@@ -313,19 +334,66 @@ theorem lieb_le_levyLieb {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
   · rintro _ ⟨v, -, rfl⟩
     exact hpoint v
 
-theorem liebFunctional_convex (n q : ℕ)
-    (hbound : ∀ Λ : PotentialSpaceV →ₗ[ℝ] ℝ,
-      BddAbove (dualFenchelValues evalNegPairing (fun v => -groundEnergyOfPotential n q v) Λ)) :
-    ConvexOn ℝ (Set.univ : Set (PotentialSpaceV →ₗ[ℝ] ℝ)) (liebFunctionalDual n q) := by
-  exact fenchel_convex evalNegPairing (fun v => -groundEnergyOfPotential n q v) hbound
+/-- The functionals for which the real Lieb supremum is finite. -/
+def liebEffectiveDomain (n q : ℕ) : Set (PotentialSpaceV →ₗ[ℝ] ℝ) :=
+  {Λ | BddAbove (dualFenchelValues evalNegPairing (fun v => -groundEnergyOfPotential n q v) Λ)}
+
+/-- The constrained-search energy bounds every affine value of a represented density. -/
+theorem densityPairingFunctional_mem_liebEffectiveDomain {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
+    (hρ : RepresentableDensity n q ρ) :
+    densityPairingFunctional ρ ∈ liebEffectiveDomain n q := by
+  refine ⟨levyLiebFunctional n q ρ, ?_⟩
+  rintro _ ⟨v, -, rfl⟩
+  change -densityPairingFunctional ρ v - -groundEnergyOfPotential n q v ≤ _
+  rw [densityPairingFunctional_apply hρ, sub_neg_eq_add, add_comm, ← sub_eq_add_neg]
+  exact sub_le_iff_le_add.mpr (groundEnergy_le_levyLieb_add_pairing v hρ
+    (bddBelow_totalEnergy n q v))
+
+theorem liebEffectiveDomain_nonempty {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
+    (hρ : RepresentableDensity n q ρ) : (liebEffectiveDomain n q).Nonempty :=
+  ⟨_, densityPairingFunctional_mem_liebEffectiveDomain hρ⟩
+
+private theorem lieb_combination_bound {n q : ℕ} {Λ Γ : PotentialSpaceV →ₗ[ℝ] ℝ}
+    (hΛ : Λ ∈ liebEffectiveDomain n q) (hΓ : Γ ∈ liebEffectiveDomain n q)
+    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
+    a • liebFunctionalDual n q Λ + b • liebFunctionalDual n q Γ ∈
+      upperBounds (dualFenchelValues evalNegPairing (fun v => -groundEnergyOfPotential n q v)
+        (a • Λ + b • Γ)) := by
+  rintro _ ⟨v, -, rfl⟩
+  have bound (Φ : PotentialSpaceV →ₗ[ℝ] ℝ) (hΦ : Φ ∈ liebEffectiveDomain n q) :
+      evalNegPairing v Φ - -groundEnergyOfPotential n q v ≤ liebFunctionalDual n q Φ :=
+    le_csSup hΦ ⟨v, mem_univ _, rfl⟩
+  simp only [map_add, map_smul, smul_eq_mul]
+  calc
+    _ = a * (evalNegPairing v Λ - -groundEnergyOfPotential n q v) +
+        b * (evalNegPairing v Γ - -groundEnergyOfPotential n q v) := by
+      linear_combination -groundEnergyOfPotential n q v * hab
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (bound Λ hΛ) ha)
+      (mul_le_mul_of_nonneg_left (bound Γ hΓ) hb)
+
+theorem liebEffectiveDomain_convex (n q : ℕ) : Convex ℝ (liebEffectiveDomain n q) := by
+  intro Λ hΛ Γ hΓ a b ha hb hab
+  exact ⟨_, lieb_combination_bound hΛ hΓ ha hb hab⟩
+
+theorem liebFunctional_convex (n q : ℕ) :
+    ConvexOn ℝ (liebEffectiveDomain n q) (liebFunctionalDual n q) := by
+  refine ⟨liebEffectiveDomain_convex n q, ?_⟩
+  intro Λ hΛ Γ hΓ a b ha hb hab
+  exact csSup_le ⟨_, 0, mem_univ _, rfl⟩ (lieb_combination_bound hΛ hΓ ha hb hab)
 
 set_option linter.concreteInstances false in
 theorem liebFunctional_weak_lsc (n q : ℕ)
     [TopologicalSpace (PotentialSpaceV →ₗ[ℝ] ℝ)]
-    (hcont : ∀ v : PotentialSpaceV, Continuous (fun Λ => evalNegPairing v Λ))
-    (hbound : ∀ Λ : PotentialSpaceV →ₗ[ℝ] ℝ,
-      BddAbove (dualFenchelValues evalNegPairing (fun v => -groundEnergyOfPotential n q v) Λ)) :
-    LowerSemicontinuous (liebFunctionalDual n q) := by
-  exact fenchel_weak_lsc evalNegPairing (fun v => -groundEnergyOfPotential n q v) hcont hbound
+    (hcont : ∀ v : PotentialSpaceV, Continuous (fun Λ => evalNegPairing v Λ)) :
+    LowerSemicontinuousOn (liebFunctionalDual n q) (liebEffectiveDomain n q) := by
+  unfold liebFunctionalDual dualFenchelConjugate
+  simp only [image_univ]
+  apply lowerSemicontinuousOn_ciSup
+    (f := fun v Λ => evalNegPairing v Λ - -groundEnergyOfPotential n q v)
+  · intro Λ hΛ
+    simpa only [liebEffectiveDomain, mem_ofPred_eq, dualFenchelValues, image_univ] using hΛ
+  · intro v
+    have hc := (hcont v).sub (continuous_const (y := -groundEnergyOfPotential n q v))
+    exact hc.lowerSemicontinuous.lowerSemicontinuousOn _
 
 end Chemlib.QuantumChemistry.Continuum

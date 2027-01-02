@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
@@ -20,19 +20,7 @@ noncomputable section
 namespace Chemlib.QuantumChemistry.Continuum
 open MeasureTheory Filter
 open scoped ContDiff InnerProductSpace ComplexConjugate
-attribute [-instance] Submodule.innerProductSpace
-attribute [-instance] Submodule.seminormedAddCommGroup
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L[ℂ] L2As N q) (fun _ => H1As N q → L2As N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L[ℂ] L2ManyBody N q) (fun _ => H1As N q → L2ManyBody N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (StrongDual ℂ (H1As N q)) (fun _ => H1As N q → ℂ) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L⋆[ℂ] StrongDual ℂ (H1As N q))
-      (fun _ => H1As N q → StrongDual ℂ (H1As N q)) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} : Norm (L2As N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} : Norm (H1As N q) := inferInstance
+
 variable {N n qSpin : ℕ}
 @[expose, nolint docBlame] def IsGroundState (form : H1As N qSpin →L⋆[ℂ] H1As N qSpin →L[ℂ] ℂ)
     (Ψ : H1As N qSpin) (E : ℝ) : Prop := ‖H1As.toL2As Ψ‖ = 1 ∧
@@ -231,7 +219,6 @@ include hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam hg₁ hg₂ in
   weak₁ Φ := by
     exact compare_left E₁ E₂ (weak_diff v₁ v₂ lam Ψ₁ Φ) (hg₁.weak_eigenvalue_equation hlam Φ)
 local notation "S₁₂" => continuumTwoStateHKSystem v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
-local notation "M₁₂" => max (decompositionBound n b₁ d₁ lam E₁) (decompositionBound n b₂ d₂ lam E₂)
 include hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam hg₁ hg₂
 theorem continuum_bregman_identity :
     HKBregmanDivergence v₁ v₂ Ψ₁ Ψ₂ =
@@ -253,24 +240,6 @@ theorem continuum_polarization_identity (h : PotentialSpaceV) (c : ℝ) :
   let S : TwoStateHKSystem (H1As (n+1) qSpin) (L2As (n+1) qSpin) PotentialSpaceV :=
     continuumTwoStateHKSystem v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
   exact (densityDiffFunctional_integral Ψ₁ Ψ₂ h).symm.trans (polarization_identity S h c)
-theorem theorem_4E1_stability_impl :
-    let p := X12SeminormContinuum Ψ₁ Ψ₂ hg₁.1 hg₂.1
-    let d := X12DualNormContinuum Ψ₁ Ψ₂ hg₁.1 hg₂.1 (densityDiffFunctional Ψ₁ Ψ₂)
-    let M := M₁₂
-    p (v₁ - v₂) ^ 2 ≤ M * HKBregmanDivergence v₁ v₂ Ψ₁ Ψ₂ ∧
-    p (v₁ - v₂) ≤ M * d ∧ d ≤ √2 * ‖Ψ₁ - Ψ₂‖ ∧
-    ∀ h : PotentialSpaceV, |∫ x, h x * (marginalDensityFun (H1As.toL2As Ψ₁) x -
-      marginalDensityFun (H1As.toL2As Ψ₂) x)| ≤ √2 * p h * ‖Ψ₁ - Ψ₂‖ := by
-  let S : TwoStateHKSystem (H1As (n+1) qSpin) (L2As (n+1) qSpin) PotentialSpaceV :=
-    continuumTwoStateHKSystem v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
-  have hs := stability_sq_le_bregman S
-  have hl := stability_le_dual_norm S
-  have hd := density_dual_norm_le S
-  refine ⟨hs.trans_eq (congrArg (M₁₂ * ·)
-      (HKBregmanDivergence_eq v₁ v₂ Ψ₁ Ψ₂).symm), hl, hd, ?_⟩
-  intro h
-  exact (congrArg abs (densityDiffFunctional_integral Ψ₁ Ψ₂ h)).symm.le.trans
-    (density_pairing_bound S h)
 end GroundPair
 end Chemlib.QuantumChemistry.Continuum
 attribute [nolint docBlame]

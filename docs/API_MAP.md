@@ -476,7 +476,7 @@ Regression suites: `ChemlibTest/AbstractionsPotential.lean`,
 `ChemlibTest/AbstractionsResponse.lean`, `ChemlibTest/AbstractionsVariational.lean`,
 `ChemlibTest/AbstractionsBalance.lean`, and `ChemlibTest/AutomationDensity.lean`.
 
-### Continuum quantum chemistry and dynamics modules (`v0.38.0`)
+### Continuum quantum chemistry and dynamics modules (`v0.39.0`)
 
 Seventeen pure-Mathlib `v4.37.1` `Chemlib.QuantumChemistry.Continuum` modules:
 
@@ -496,7 +496,7 @@ Seventeen pure-Mathlib `v4.37.1` `Chemlib.QuantumChemistry.Continuum` modules:
 | `Chemlib.QuantumChemistry.Continuum.AbstractTwoStateHK` | abstract two-state potential seminorm, parallelogram and Cauchy–Schwarz laws, and quantitative stability estimates |
 | `Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum` | continuum two-state Hohenberg–Kohn stability on the full one-body potential space, quotient descent, and UCP-conditional definiteness |
 | `Chemlib.QuantumChemistry.Continuum.DualPairingFenchel` | dual-pairing Fenchel conjugation, biconjugation, Fenchel–Young, lower semicontinuity, and a scalar Legendre witness |
-| `Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional` | constrained-search Levy–Lieb functional, ground-energy infimum identity, and Lieb-functional domination and conjugate characterizations |
+| `Chemlib.QuantumChemistry.Continuum.LevyLiebFunctional` | constrained-search Levy–Lieb functional, ground-energy infimum identity, effective-domain Lieb convexity and weak lower semicontinuity, and Lieb-functional domination and conjugate characterizations |
 | `Chemlib.QuantumChemistry.Continuum.FermionicRepresentability` | Coleman ensemble representability on finite orbital pools and explicit Harriman orbital families on an interval |
 | `Chemlib.QuantumChemistry.Continuum.HellmannFeynmanVirial` | Hellmann–Feynman identities on affine Hermitian families, dilation scaling laws, virial relations, and two-state and hydrogenic witnesses |
 
@@ -508,6 +508,11 @@ Four pure-Mathlib `v4.37.1` `Chemlib.Dynamics.Continuum` modules:
 | `Chemlib.Dynamics.Continuum.HeatKernelSemigroup` | normalized one-dimensional Gaussian heat kernel, positivity, symmetry, unit mass, convolution composition, and L² contraction |
 | `Chemlib.Dynamics.Continuum.SpectralGapConvergence` | exponential norm and squared-norm decay from dissipation inequalities, with semigroup, reversible-generator, and two-state specializations |
 | `Chemlib.Dynamics.Continuum.SmoluchowskiEntropy` | interval relative entropy and Fisher information, the pointwise Gibbs bound, integration-by-parts dissipation, and conditional logarithmic Sobolev decay |
+
+The 21 continuum catalog entries span **24** `.lean` files: **20** under
+`Chemlib/QuantumChemistry/Continuum` (the 17 modules above plus the helper splits
+`ManyBodyQuadraticFormCore`, `HohenbergKohnContinuumHelpers`, and `HohenbergKohnPairing`)
+and **4** under `Chemlib/Dynamics/Continuum`.
 
 Regression suites: `ChemlibTest/ContinuumManyBody.lean`, `ChemlibTest/ContinuumSpectrum.lean`, `ChemlibTest/ContinuumDFT.lean`, and `ChemlibTest/ContinuumSemigroups.lean`.
 
@@ -834,7 +839,7 @@ Twenty-one domain directories (twenty chemistry domains plus `Bridges`) and the
 | Nuclear and radiochemistry | `Chemlib.NuclearAndRadiochemistry.All` | 8 | decay chains, radiocarbon dating, radiation attenuation, isotope stability, dimensional nuclear laws |
 | Organic and inorganic | `Chemlib.OrganicAndInorganic.All` | 11 | Hammett equation, kinetic isotope effect, carbocation hyperconjugation stability |
 | Polymer and soft matter | `Chemlib.PolymerAndSoftMatter.All` | 13 | Flory–Huggins, freely jointed chain, Gaussian-chain spring, Rouse dynamics, Stokes–Einstein, osmotic virial, wetting capillarity, dimensional polymer laws |
-| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 54 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals, Löwdin orthogonalization, unbounded symmetric operators, spectral bridge, Kato–Rellich perturbation, self-adjointness and form bounds, Laguerre polynomials, hydrogen spectrum, Hamiltonian class and models, Hartree–Fock existence, molecular symmetry action, Coulomb Hardy bounds, discrete spectra and orbital matrices, free Laplacian, 3D Coulomb self-adjointness, molecular point-group L² symmetry, symmetric observable core, closed semibounded forms and Friedrichs operators, many-body Sobolev embeddings, Coulomb Hardy bounds, essential spectra by singular Weyl sequences, min-max levels, continuum Hohenberg–Kohn stability, Levy–Lieb density functionals, Coleman/Harriman representability, and Hellmann–Feynman/virial identities |
+| Quantum chemistry | `Chemlib.QuantumChemistry.All` | 57 | variational principle, Brillouin theorem, Slater determinant, perturbation series, angular momentum, Gaussian integrals, Löwdin orthogonalization, unbounded symmetric operators, spectral bridge, Kato–Rellich perturbation, self-adjointness and form bounds, Laguerre polynomials, hydrogen spectrum, Hamiltonian class and models, Hartree–Fock existence, molecular symmetry action, Coulomb Hardy bounds, discrete spectra and orbital matrices, free Laplacian, 3D Coulomb self-adjointness, molecular point-group L² symmetry, symmetric observable core, closed semibounded forms and Friedrichs operators, many-body Sobolev embeddings, Coulomb Hardy bounds, essential spectra by singular Weyl sequences, min-max levels, continuum Hohenberg–Kohn stability, Levy–Lieb density functionals, Coleman/Harriman representability, and Hellmann–Feynman/virial identities |
 | Spectroscopy and photochemistry | `Chemlib.SpectroscopyAndPhotochemistry.All` | 16 | Einstein coefficients, dipole selection rules, rotational spectrum, term symbols, Stark effect, Koopmans ionization, SALC molecular-orbital selection, dimensional spectroscopy laws |
 | Statistical mechanics | `Chemlib.StatisticalMechanics.All` | 36 | Boltzmann–Gibbs, canonical/grand-canonical/microcanonical ensembles, Ising chain, mean-field magnetization, equipartition, Brownian–Langevin, canonical interface, thermodynamic limit, lattice thermodynamic limit, Ising phase transition, 2D Peierls grid and contours, centered square Ising, square-lattice DLR coexistence, cubical-tiling limit |
 | Molecular structure | `Chemlib.Structure.All` | 20 | chemical and molecular graphs, Pólya enumeration, Burnside orbits, Cayley–Prüfer, Wiener index, matching polynomial, Sachs theorem and Sachs theorem core, adjacency spectrum, point-group operations, configuration manifold, tetrahedral chirality, molecular structure class |
@@ -848,9 +853,9 @@ modules, plus `UnconstrainedObserver`, imported through `Chemlib.Electrochemistr
 `DimensionalLaws` now lives in `Bridges` (`Chemlib.Bridges.DimensionalLaws`) and
 `DimensionalChemistry` remains in `Foundations`, imported by the `Foundations.All`
 barrel. Domain counts include the pure `*Interface` and `*Class` modules, split `*Core`
-modules, and domain `Units`/dimensional modules; the library has **501** Lean 4 files
-under `Chemlib/` (**479** non-barrel modules and **22** domain `All.lean` barrels) plus
-`Chemlib.lean`, giving **502** compiled modules, with no file over 800 lines.
+modules, and domain `Units`/dimensional modules; the library has **504** Lean 4 files
+under `Chemlib/` (**482** non-barrel modules and **22** domain `All.lean` barrels) plus
+`Chemlib.lean`, giving **505** compiled modules, with no file over 800 lines.
 
 ## 6. Compiled tutorials
 
@@ -878,7 +883,7 @@ the library and demonstrates a usage pattern end to end.
 ## 7. Theorem search CLI
 
 `scripts/search_theorems.py` searches the indexed catalog (`catalog/ai_index.json`)
-and the pure-AST declaration type index (`catalog/type_index.json.gz`, **24,419** public
+and the pure-AST declaration type index (`catalog/type_index.json.gz`, **24,434** kernel
 declarations) without building Lean. It matches theorem names, signatures, entry
 titles, and entry IDs, and can filter by domain, typeclass binder, premise structure,
 or a Loogle-style `--type` pattern (constants anywhere, or `hypotheses |- conclusion

@@ -36,13 +36,24 @@ carried_records_count: 176
 
 ## Active Audit Records
 
-All **462** active catalog records below are fresh dual-blind audits: 21 new continuum quantum chemistry and dynamics entries were audited dual-blind at `80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9` for `v0.38.0`, and the 441 entries unaffected by the `v0.38.0` source changes remain anchored at `64ddbc94c44fd4bf22560809104e6a245adfe9eb` (414 entries), `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` (16 entries), and `27760afdb75f6fd333931c757fd8c47c60dc285f` (11 entries), together with `SA-MIGRATION-TOOLCHAIN-v1`, `SA-INFRA-Premises-v8`, and the 13 retired-entry records. **0 / 462** active catalog entries rely on carried baseline records: every active entry is a new version in its forward audit chain that supersedes its carried record at `52b808304b6b91afc595dc761e84673a64ac48ac`. All superseded working-ledger records are preserved in the chronological archive shards listed in the Shard Manifest below; the baseline record remains the first record of this ledger.
+All **462** active catalog records below are fresh dual-blind audits: 17 entries (14 Continuum entries and 3 Onsager response entries) were re-anchored at `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` for `v0.39.0`; the remaining 7 of the 21 continuum quantum chemistry and dynamics entries added in `v0.38.0` stay anchored at `80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9` (4 entries: `CORE-QUANT-29/34/36/37`) and `6eefc11c4a4f3170f64de58751e38576bb169221` (3 entries: `CORE-DYN-10/11/12`) where their watched closures are unchanged (14 + 4 + 3 = 21 continuum entries); seven `v0.37.0` abstraction/automation entries from `Foundations`, `Bridges`, and `Meta` (`M7-W14..W18`, `M7-W21..W22`) stay anchored at `2974cfe8f72911730fc960e2d2bd5c0960ad9373`; and the remaining entries stay anchored at `64ddbc94c44fd4bf22560809104e6a245adfe9eb` (404 entries), `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` (16 entries), and `27760afdb75f6fd333931c757fd8c47c60dc285f` (11 entries), together with `SA-MIGRATION-TOOLCHAIN-v1`, `SA-INFRA-Premises-v8`, and the 13 retired-entry records. **0 / 462** active catalog entries rely on carried baseline records: every active entry is a new version in its forward audit chain that supersedes its carried record at `52b808304b6b91afc595dc761e84673a64ac48ac`. All superseded working-ledger records are preserved in the chronological archive shards listed in the Shard Manifest below; the baseline record remains the first record of this ledger.
 
 ### Trust Model & Provenance Disclosure
 
-- **No carried baseline reliance.** 0 / 462 active catalog entries and the infrastructure record rest on carried baseline records; every active verdict comes from the post-`v4.37.1` dual-blind re-audit (21 entries audited at `80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9` for `v0.38.0`, re-anchored at `64ddbc94c44fd4bf22560809104e6a245adfe9eb` for `v0.37.0` and at `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` for `v0.36.0` where the watched closure changed), with strict provenance and watched files recomputed from the current transitive import graph.
+- **No carried baseline reliance.** 0 / 462 active catalog entries and the infrastructure record rest on carried baseline records; every active verdict comes from the post-`v4.37.1` dual-blind re-audit (17 entries re-anchored at `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` for `v0.39.0`, 21 continuum entries audited for `v0.38.0`, re-anchored at `64ddbc94c44fd4bf22560809104e6a245adfe9eb` for `v0.37.0` and at `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` for `v0.36.0` where the watched closure changed), with strict provenance and watched files recomputed from the current transitive import graph.
 - **Self-attested AI auditor identity.** The two independent auditor families (`claude_sonnet_5_5` and `minimax_m4`) are distinct from the generating model family (`openai`) and reviewed in clean-room sessions, but auditor model identity is self-attested by each reviewing agent rather than cryptographically attested.
 - **Human domain-chemist review precedes `v1.0.0`.** This ledger records machine-assisted independent semantic review; human domain-chemist review of the catalog remains a prerequisite before tagging `v1.0.0`.
+
+## v0.39.0 Pre-`v1.0.0` Hardening Re-anchor (2027-01-02)
+
+Code anchor: `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` (2027-01-02).
+
+| Scope | Records | Independent auditors |
+|---|---:|---|
+| Continuum entries re-anchored after the `L2As`/`H1As` refactor, effective-domain Lieb update, and `NOTICE`/header restoration (13 `Chemlib.QuantumChemistry.Continuum` entries plus `CORE-DYN-13`) | 14 | `claude_sonnet_5_5` and `minimax_m4` |
+| Onsager response entries re-anchored for the `ParityMatrix.E` docstring clarification (`M7-W7-OnsagerResponse`, `M7-W9-ResponseSpectrumBridge`, `M7-W10-ResponseTactics`) | 3 | `claude_sonnet_5_5` and `minimax_m4` |
+
+All **17** active catalog entries were re-anchored at `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` with refreshed `watched_files` and unchanged `audited_declarations`; verdicts remain those of the existing dual-blind audits, and caveats were updated on six entries: `CORE-QUANT-33` (UCP-conditional uniqueness corrected to external potentials up to an a.e. constant and test line refreshed to `:147`), `CORE-QUANT-35` (Lieb convexity and weak lower semicontinuity proved on the convex effective domain `liebEffectiveDomain n q` with `liebEffectiveDomain_convex` and the non-empty witness `densityPairingFunctional_mem_liebEffectiveDomain`, replacing the previously unsatisfiable global boundedness assumption; `set_option` citation corrected to `:384`), `CORE-QUANT-27` (obsolete unused-import caveat removed and line count refreshed to 341 after splitting), and `CORE-QUANT-23`, `CORE-QUANT-28`, and `CORE-QUANT-38` (test line citations refreshed after adding the downstream defeq test in `ChemlibTest/ContinuumManyBody.lean`, with `CORE-QUANT-38` corrected to name `coulombHamiltonianOfFixedBound_isSelfAdjoint` at `:105`). Continuum records note the `L2As`/`H1As` `abbrev` to `def` wrapper refactor (all 8 `attribute [-instance]` lines and 3 `_impl` theorems removed; downstream defeq verified) and the Apache-2.0 `NOTICE` and per-file header restoration, reviewed independently by Claude Opus 5.5 (`R-CL-V0390-CODE`). The response records and `CORE-DYN-13` record the docstring scope clarifications in `OnsagerResponse.lean` and `SmoluchowskiEntropy.lean`. Totals remain **462** active entries: **272** `verified_faithful`, **190** `verified_with_caveats`, **0** `stale`.
 
 ## v0.34.0 Dual-Blind Semantic Audit (2026-12-29)
 
@@ -121522,6 +121533,801 @@ watched_files:
 - Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticFormCore.lean
 - Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
 - Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-DYN-13-v3` (re-anchor)
+
+```yaml
+record_id: SA-CORE-DYN-13-v3
+entry_id: CORE-DYN-13
+audit_kind: catalog_entry
+module: Chemlib/Dynamics/Continuum/SmoluchowskiEntropy.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: records the docstring scope clarification in SmoluchowskiEntropy.lean that the exponential bound gives decay when the rate satisfies `0 < α`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-DYN-13-v2
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`logSobolev_exponential_entropy_decay` assumes the logarithmic Sobolev inequality `2αH ≤ I` for abstract real functions and takes the differential inequality as a hypothesis; no logarithmic Sobolev inequality is proved, and `H` and `I` are not connected to `relEntropy` or `fisherInformation`.'
+- '`smoluchowski_ibp_dissipation` holds on a finite interval with zero boundary flux for a generic flux `J` and a generic function `g` subject to `J = ρ g''`; it is not specialized to `g = log(ρ/ρ_eq)`, so the dissipation identity is not linked to the relative-entropy functional.'
+- The catalog primary theorem has no direct reference in any of the four new test files; it is reached only through `cosine_density_relEntropy_witness`.
+- '`relEntropy` and `fisherInformation` are defined as interval integrals of scalar functions on a closed interval rather than as functionals on a measure space or on densities on the whole line.'
+- Local entropy production evaluates the `LinearChannel` of `Chemlib.Foundations.DissipativeChannel` at a single driving force.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 8
+audited_declarations:
+- Chemlib.Dynamics.Continuum.cosine_density_relEntropy_witness
+- Chemlib.Dynamics.Continuum.fisherInformation_nonneg
+- Chemlib.Dynamics.Continuum.localEntropyProduction_nonneg
+- Chemlib.Dynamics.Continuum.logSobolev_exponential_entropy_decay
+- Chemlib.Dynamics.Continuum.pointwise_gibbs_bound
+- Chemlib.Dynamics.Continuum.relEntropy_nonneg
+- Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation
+- Chemlib.Dynamics.Continuum.smoluchowski_ibp_dissipation_nonpos
+watched_files:
+- Chemlib/Dynamics/Continuum/SmoluchowskiEntropy.lean
+- Chemlib/Foundations/DissipativeChannel.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-22-v2` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-22-v2
+entry_id: CORE-QUANT-22
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-22-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 1
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-23-v2` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-23-v2
+entry_id: CORE-QUANT-23
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-23-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The catalog primary theorem `HasWeakPartialDeriv.unique` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:79; no positive example applies it.
+- The designated primary theorem understates the 681-line module, whose substantive results are the density theorems `dense_smoothCompactSupport_H1` and `dense_H1_in_L2`.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 3
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique
+- Chemlib.QuantumChemistry.Continuum.dense_H1_in_L2
+- Chemlib.QuantumChemistry.Continuum.dense_smoothCompactSupport_H1
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-24-v4` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-24-v4
+entry_id: CORE-QUANT-24
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-24-v3
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 3
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As
+- Chemlib.QuantumChemistry.Continuum.marginalDensity_integral
+- Chemlib.QuantumChemistry.Continuum.oneBodyPotential_pairing_eq_density_integral
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-25-v2` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-25-v2
+entry_id: CORE-QUANT-25
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-25-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The dimension-three Sobolev constant `sobolevConst3D` at Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean:22 is defined as the Mathlib embedding constant plus one, so it is deliberately non-sharp; the quantitative form bounds that consume it, including `manyBodyForm_shifted_le_Mk_4E1`, inherit that looseness.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 5
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_form_bound
+- Chemlib.QuantumChemistry.Continuum.potential_L32_Linfty_infinitesimal_form_bound
+- Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L1loc
+- Chemlib.QuantumChemistry.Continuum.potential_mul_H1_mem_L65_loc
+- Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-26-v2` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-26-v2
+entry_id: CORE-QUANT-26
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-26-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 5
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound
+- Chemlib.QuantumChemistry.Continuum.coulomb_repulsion_form_bound_sharp
+- Chemlib.QuantumChemistry.Continuum.hardy3D_pair
+- Chemlib.QuantumChemistry.Continuum.hardy3D_shifted
+- Chemlib.QuantumChemistry.Continuum.nuclear_attraction_quarter_bound
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-27-v7` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-27-v7
+entry_id: CORE-QUANT-27
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-27-v6
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 341-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 9
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_apply
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_diag_re
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_lower
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_symm
+- Chemlib.QuantumChemistry.Continuum.manyBodyFormOfFixedBound_upper
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_abs_diag_re_le
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_diag_re
+- Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_symm
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticFormCore.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-28-v6` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-28-v6
+entry_id: CORE-QUANT-28
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-28-v5
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The catalog primary theorem has no reference in any of the four new test files; the sibling `coulombHamiltonianOfFixedBound_isSelfAdjoint` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:105.
+- '`@[nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean:90 suppresses the naming lint on `manyBodyForm_shifted_le_Mk_4E1`.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 8
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_form_eq
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonianOfFixedBound_isSelfAdjoint
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_eq_ofFixedBound
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_form_eq
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint
+- Chemlib.QuantumChemistry.Continuum.manyBodyForm_shifted_le_Mk_4E1
+- Chemlib.QuantumChemistry.Continuum.nuclearCoulombHamiltonian_isSelfAdjoint
+- Chemlib.QuantumChemistry.Continuum.potentialSpaceV_hamiltonian_isSelfAdjoint
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticFormCore.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-30-v3` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-30-v3
+entry_id: CORE-QUANT-30
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-30-v2
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`minMaxLevel` above level zero is shown monotone only under an explicit `BddAbove` hypothesis on the level-`k₂` value set at Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean:151; finiteness of that supremum is not established for any concrete form. The level-zero identity with the ground energy is unconditional.'
+- '`discrete_eigenspace_finite_below_ess` at Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean:178 concludes only the absence of an infinite orthonormal eigen-sequence; the implication from that to finite-dimensionality of the eigenspace is not formalized, so the theorem name overstates the statement.'
+- The catalog primary theorem has no reference in any of the four new test files.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 5
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.bddBelow_subspaceFormValues
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_smul
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.minMaxLevel_zero_eq_groundEnergy
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.subspace_inf_anti
+watched_files:
+- Chemlib/Dynamics/FlowClass.lean
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/PositivityPremises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean
+- Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean
+- Chemlib/QuantumChemistry/Operators/BoundedEvolution.lean
+- Chemlib/QuantumChemistry/Operators/Rayleigh.lean
+- Chemlib/QuantumChemistry/Operators/Symmetric.lean
+- Chemlib/QuantumChemistry/Operators/Unbounded.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-31-v7` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-31-v7
+entry_id: CORE-QUANT-31
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-31-v6
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`associatedOp_essentialSpectrum_real` at Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean:32 and `coulombHamiltonian_essentialSpectrum_real` at line 61 are one-line applications of `essentialSpectrum_real_of_symmetric`; each supplies the formal-adjointness witness for a concrete operator but adds no proof step. The file contains four theorems, no definitions and no wrappers, and all four of its imports are used.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 4
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_essentialSpectrum_real
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_groundEnergy_le_rayleigh
+- Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_trial_subspace_anti
+watched_files:
+- Chemlib/Dynamics/FlowClass.lean
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/PositivityPremises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean
+- Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticFormCore.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean
+- Chemlib/QuantumChemistry/Operators/BoundedEvolution.lean
+- Chemlib/QuantumChemistry/Operators/Rayleigh.lean
+- Chemlib/QuantumChemistry/Operators/Symmetric.lean
+- Chemlib/QuantumChemistry/Operators/Unbounded.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-32-v2` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-32-v2
+entry_id: CORE-QUANT-32
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-32-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The structure fields `ground₁` and `ground₂` at Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean:300-301 are declared and discharged at the only construction site but are consumed by no proof in the repository; the stability estimates follow from `weak₁` and `weak₂` alone.
+- The catalog primary theorem has no reference in any of the four new test files.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 3
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.X12SeminormSq_parallelogram
+- Chemlib.QuantumChemistry.Continuum.X12Seminorm_add_le
+- Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-33-v9` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-33-v9
+entry_id: CORE-QUANT-33
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'CORE-QUANT-33 re-anchor after HohenbergKohnContinuum changes at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-33-v8
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Uniqueness of external potentials up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.
+- The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:147; the two-state stability bundle is not applied as a positive example.
+- The definiteness of the quotient seminorm and the `AddGroupNorm` construction, namely `X12QuotientNorm_eq_zero_iff` and `X12QuotientAddGroupNorm`, have no reference in any of the four new test files.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 4
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.X12_seminorm_eq_zero_iff_ae_const
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_quotient_stability
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
+- Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_N
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuum.lean
+- Chemlib/QuantumChemistry/Continuum/HohenbergKohnContinuumHelpers.lean
+- Chemlib/QuantumChemistry/Continuum/HohenbergKohnPairing.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticFormCore.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-35-v7` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-35-v7
+entry_id: CORE-QUANT-35
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'Lieb effective-domain duality update at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `liebFunctional_convex` and `liebFunctional_weak_lsc` are now proved on the convex effective domain `liebEffectiveDomain n q`, with `liebEffectiveDomain_convex` and the non-empty witness `densityPairingFunctional_mem_liebEffectiveDomain` for any representable density, replacing the previously unsatisfiable global boundedness assumption. v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-35-v6
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`groundEnergy_eq_inf_levyLieb` requires `hunit : ∃ ψ : H1As (n + 1) q, ‖H1As.toL2As ψ‖ = 1`; the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.'
+- '`liebFunctional_convex` and `liebFunctional_weak_lsc` are stated on the convex effective domain `liebEffectiveDomain n q`, where the dual Fenchel supremum is bounded above; `liebEffectiveDomain_convex` proves convexity of the domain and `densityPairingFunctional_mem_liebEffectiveDomain` witnesses membership of `densityPairingFunctional ρ` for every representable density, replacing the previous global boundedness hypothesis. Convexity and lower semicontinuity are not asserted off the effective domain.'
+- '`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:384 suppresses a linter for `liebFunctional_weak_lsc`.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 2
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
+- Chemlib.QuantumChemistry.Continuum.lieb_le_levyLieb
+watched_files:
+- Chemlib/Foundations/LegendreDuality.lean
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- Chemlib/QuantumChemistry/Continuum/CoulombHardy3D.lean
+- Chemlib/QuantumChemistry/Continuum/DualPairingFenchel.lean
+- Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyAntisymmetric.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyConfig.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticFormCore.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevH1.lean
+- Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-CORE-QUANT-38-v2` (re-anchor)
+
+```yaml
+record_id: SA-CORE-QUANT-38-v2
+entry_id: CORE-QUANT-38
+audit_kind: catalog_entry
+module: Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: `L2As`/`H1As` refactored from `abbrev` to `def` wrappers inheriting Mathlib `NormedAddCommGroup`/`InnerProductSpace`, eliminating all 8 `attribute [-instance]` lines, priority-2000 `CoeFun`/`Norm` local instances, and 3 `_impl` theorems; downstream defeq verified; Apache-2.0 `NOTICE` and per-file `FormalChem-PDE Contributors and FormalChem Contributors` headers restored; reviewed independently by Claude Opus 5.5 `R-CL-V0390-CODE`.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-CORE-QUANT-38-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- A file-scope `attribute [nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean:688 suppresses the naming lint on the `cLow` and `cHigh` structure fields.
+- The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:78; no positive example applies it, and `coulombHamiltonianOfFixedBound_isSelfAdjoint` is likewise only `#check`ed at line 105.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 7
+audited_declarations:
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_eq_of_same_form
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_mem_domain_iff_left
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.mem_domain_of_form_eq_left
+- Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.variational_minimizer_is_eigenstate
+watched_files:
+- Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W10-ResponseTactics-v2` (re-anchor)
+
+```yaml
+record_id: SA-M7-W10-ResponseTactics-v2
+entry_id: M7-W10-ResponseTactics
+audit_kind: catalog_entry
+module: Chemlib/Meta/ResponseTactics.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: records the docstring clarification of `ParityMatrix.E` in OnsagerResponse.lean as the symmetric parity involution acting on the force coordinates.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-M7-W10-ResponseTactics-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`response_dissip` is `hA x`, the unfolding of `IsPositiveSemidefinite`, so it adds no mathematical content beyond making the definition usable by the tactic.'
+- The `chemlib_dissip` tactic falls back to `positivity`, so it can close goals that the three registered rules do not address; the negative test covers only a goal with a false sign premise.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 3
+audited_declarations:
+- Chemlib.Meta.ResponseTactics.flux_force_nonneg
+- Chemlib.Meta.ResponseTactics.linear_transport_dissip
+- Chemlib.Meta.ResponseTactics.response_dissip
+watched_files:
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/OnsagerResponse.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/ResponseTactics.lean
+- Chemlib/Meta/SimpSets.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W7-OnsagerResponse-v2` (re-anchor)
+
+```yaml
+record_id: SA-M7-W7-OnsagerResponse-v2
+entry_id: M7-W7-OnsagerResponse
+audit_kind: catalog_entry
+module: Chemlib/Foundations/OnsagerResponse.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: records the docstring clarification of `ParityMatrix.E` in OnsagerResponse.lean as the symmetric parity involution acting on the force coordinates.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-M7-W7-OnsagerResponse-v1
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Onsager--Casimir reciprocity is an explicit field of `ResponseOperator`, so `onsager_casimir` (with `parity_square`, `parity_symmetric`, and `response_dissipation_nonneg`) gives direct field projections rather than derived theorems; the mathematical content is in `dissipation_transpose`, `dissipation_symmetricPart`, `even_parity_symmetric`, and the conductance laws.
+- '`IsPositiveSemidefinite` is defined as `∀ x, 0 ≤ dissipation A x` with no symmetry requirement, so it differs from the Mathlib `Matrix.PosSemidef` predicate used by other declarations in the same change set.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 13
+audited_declarations:
+- Chemlib.Foundations.OnsagerResponse.dissipation_symmetricPart
+- Chemlib.Foundations.OnsagerResponse.dissipation_transpose
+- Chemlib.Foundations.OnsagerResponse.even_parity_symmetric
+- Chemlib.Foundations.OnsagerResponse.isPositiveSemidefinite_add
+- Chemlib.Foundations.OnsagerResponse.onsager_casimir
+- Chemlib.Foundations.OnsagerResponse.parallelConductance_positive
+- Chemlib.Foundations.OnsagerResponse.parity_square
+- Chemlib.Foundations.OnsagerResponse.parity_symmetric
+- Chemlib.Foundations.OnsagerResponse.response_dissipation_nonneg
+- Chemlib.Foundations.OnsagerResponse.scalar_positive
+- Chemlib.Foundations.OnsagerResponse.seriesConductanceMatrix_posDef
+- Chemlib.Foundations.OnsagerResponse.seriesConductanceScalar_pos
+- Chemlib.Foundations.OnsagerResponse.twoStateResponseOperator_nonzero
+watched_files:
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/OnsagerResponse.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M7-W9-ResponseSpectrumBridge-v2` (re-anchor)
+
+```yaml
+record_id: SA-M7-W9-ResponseSpectrumBridge-v2
+entry_id: M7-W9-ResponseSpectrumBridge
+audit_kind: catalog_entry
+module: Chemlib/Bridges/ResponseSpectrumBridge.lean
+audited_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+scope: 'v0.39.0 pre-v1.0.0 hardening re-anchor at bd4f3cc62ddffa2c32a24c86da4bfc1465716f76: records the docstring clarification of `ParityMatrix.E` in OnsagerResponse.lean as the symmetric parity involution acting on the force coordinates.'
+review_date: '2027-01-02'
+derived_status: fresh
+supersedes: SA-M7-W9-ResponseSpectrumBridge-v1
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- '`scalar_response_nonneg` is a statement-level duplicate of `Chemlib.Foundations.OnsagerResponse.scalar_positive` (identical conclusion `IsPositiveSemidefinite (scalarResponse a)` from the same hypothesis `0 <= a`) and takes no domain object, only a bare real `a`; it is nonetheless a genuine, non-vacuous reduction lemma and the shared target of three domain theorems.'
+- The module docstring `## Physical Scope` still says the declarations instantiate the abstractions at kinetic models, although every `Chemlib.Kinetics` import was removed; the remaining kinetic-flavoured content is the De Donder reaction channel reached through `Chemlib.Thermodynamics.DeDonderAffinity`.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: bd4f3cc62ddffa2c32a24c86da4bfc1465716f76
+audited_declarations_count: 6
+audited_declarations:
+- Chemlib.Bridges.ResponseSpectrumBridge.de_donder_response
+- Chemlib.Bridges.ResponseSpectrumBridge.dynamics_detailed_balance_response
+- Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response
+- Chemlib.Bridges.ResponseSpectrumBridge.fick_response
+- Chemlib.Bridges.ResponseSpectrumBridge.linear_transport_response
+- Chemlib.Bridges.ResponseSpectrumBridge.scalar_response_nonneg
+watched_files:
+- Chemlib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+- Chemlib/Bridges/ResponseSpectrumBridge.lean
+- Chemlib/Bridges/StoichiometricSystemInterface.lean
+- Chemlib/ChemicalEngineering/ConsecutiveReactions.lean
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/ChemicalEngineering/DimensionalTransport.lean
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/FlowClass.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/ChemicalSystemClass.lean
+- Chemlib/Foundations/CourantFischer.lean
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/DirectedMatrixTree.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/MatrixTree.lean
+- Chemlib/Foundations/OnsagerResponse.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/ReversibleGenerator.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateClass.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/ReactionNetworkClass.lean
+- Chemlib/Kinetics/ReversibleClass.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Kinetics/ReversibleInterface.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/DomainSimpSets.lean
+- Chemlib/Meta/MaxwellTactics.lean
+- Chemlib/Meta/PositivityPremises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Meta/StoichTactics.lean
+- Chemlib/Meta/ThermoTactics.lean
+- Chemlib/Meta/UnitConvertTactics.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium/Basic.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClausiusInequality.lean
+- Chemlib/Thermodynamics/DeDonderAffinity.lean
+- Chemlib/Thermodynamics/EntropyProduction.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/FirstLawCycle.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseClass.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/Units.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
 - lake-manifest.json
 - lean-toolchain
 ```

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
@@ -14,19 +14,7 @@ noncomputable section
 namespace Chemlib.QuantumChemistry.Continuum
 open MeasureTheory Filter
 open scoped ContDiff InnerProductSpace ComplexConjugate
-attribute [-instance] Submodule.innerProductSpace
-attribute [-instance] Submodule.seminormedAddCommGroup
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L[ℂ] L2As N q) (fun _ => H1As N q → L2As N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L[ℂ] L2ManyBody N q) (fun _ => H1As N q → L2ManyBody N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (StrongDual ℂ (H1As N q)) (fun _ => H1As N q → ℂ) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L⋆[ℂ] StrongDual ℂ (H1As N q))
-      (fun _ => H1As N q → StrongDual ℂ (H1As N q)) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} : Norm (L2As N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} : Norm (H1As N q) := inferInstance
+
 variable {N n qSpin : ℕ}
 private theorem coord_quasi (j : Fin (n+1)) :
     QuasiMeasurePreserving (particlePos j) volume volume := by
@@ -228,32 +216,4 @@ theorem density_const (Ψ : H1As (n+1) qSpin) (hΨ : ‖H1As.toL2As Ψ‖ = 1) (
   refine he.trans ?_
   change (((((n+1 : ℕ) : ℝ) * a : ℝ) : ℂ) * ((1 : ℝ) : ℂ)^2).re = _
   norm_num
-theorem seminorm_eq_of_quotient_eq_impl
-    {V H Pot : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [AddCommGroup Pot] [Module ℝ Pot]
-    (Q : TwoStatePairing V H Pot) [CompleteSpace V] (S : Submodule ℝ Pot)
-    (hzero : ∀ s ∈ S, X12Seminorm Q s = 0)
-    {x y : Pot} (he : (Submodule.Quotient.mk x : Pot ⧸ S) = Submodule.Quotient.mk y) :
-    X12Seminorm Q x = X12Seminorm Q y := by
-  have vanishes (u v : Pot) (hh : (Submodule.Quotient.mk u : Pot ⧸ S) = Submodule.Quotient.mk v) :
-      X12Seminorm Q (u - v) = 0 := hzero (u - v) ((Submodule.Quotient.eq S).mp hh)
-  have bound (u v : Pot) (hz : X12Seminorm Q (u - v) = 0) : X12Seminorm Q u ≤ X12Seminorm Q v := by
-    simpa only [sub_add_cancel, hz, zero_add] using X12Seminorm_add_le Q (u - v) v
-  exact le_antisymm (bound x y (vanishes x y he)) (bound y x (vanishes y x he.symm))
-theorem seminorm_eq_of_mk_eq_impl {n qSpin : ℕ}
-    (Ψ₁ Ψ₂ : H1As (n+1) qSpin) (h₁ : ‖H1As.toL2As Ψ₁‖ = 1) (h₂ : ‖H1As.toL2As Ψ₂‖ = 1)
-    {x y : PotentialSpaceV}
-    (he : (Submodule.Quotient.mk x : PotentialSpaceV ⧸ (ℝ ∙ PotentialSpaceV.const 1)) =
-      Submodule.Quotient.mk y) :
-    X12SeminormContinuum Ψ₁ Ψ₂ h₁ h₂ x = X12SeminormContinuum Ψ₁ Ψ₂ h₁ h₂ y := by
-  apply seminorm_eq_of_quotient_eq_impl (continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂)
-    (ℝ ∙ PotentialSpaceV.const 1)
-  · intro s hs
-    obtain ⟨a, rfl⟩ := (mem_const_line s).mp hs
-    let Q := continuumTwoStatePairing Ψ₁ Ψ₂ h₁ h₂
-    have hc : X12Seminorm Q (PotentialSpaceV.const a) = 0 := by
-      rw [X12Seminorm_eq_zero_iff]
-      exact ⟨((n+1 : ℕ) : ℝ) * a, pairing_const Ψ₁ a, pairing_const Ψ₂ a⟩
-    exact hc
-  · exact he
 end Chemlib.QuantumChemistry.Continuum

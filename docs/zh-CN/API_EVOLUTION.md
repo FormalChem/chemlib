@@ -18,9 +18,12 @@
   中评定 `L0`–`L3` 推导深度。
 - **完整 Lean 公共 API。** 下游 Lean 项目可以导入或依赖的全部公共元素：公开的 `def`、
   `abbrev`、`structure`、字段与构造子名、`class`、`instance`、公共属性集合
-  `@[chemlib_simp]`、`@[chemlib_dim]`、`@[chemlib_stoich_simp]`、`@[chemlib_thermo_simp]` 与
-  `@[chemlib_maxwell_simp]`、策略名与语法，以及模块导入路径（含各领域 `All` 汇总模块与
-  根入口 `Chemlib`）。
+  `@[chemlib_simp]`、`@[chemlib_dim]`、`@[chemlib_stoich_simp]`、`@[chemlib_thermo_simp]`、
+  `@[chemlib_maxwell_simp]`、`@[chemlib_legendre_simp]`、`@[chemlib_euler_simp]`、
+  `@[chemlib_balance_simp]` 与 `@[chemlib_variational_simp]`、策略名与语法，以及模块导入路径
+  （含各领域 `All` 汇总模块与根入口 `Chemlib`）。导入 `Chemlib.Meta.PositivityPremises`、
+  `Chemlib.Meta.PositivityClasses`、`Chemlib.Meta.GcongrClasses` 或
+  `Chemlib.Meta.FunPropClasses` 会注册相应的 `positivity`、`gcongr` 与 `fun_prop` 策略扩展。
 
 **命题与定义的稳定性。** 定理与引理的陈述是首要稳定性面：修改任何公共定理类型均属破坏性
 变更。定义仅通过模块公开方式成为公共 API 的一部分：使用 `@[expose] public section` 的文件会
@@ -28,13 +31,17 @@
 `@[no_expose]`（或位于 `@[expose] public section` 之外）的声明保持陈述与类型稳定，其声明体
 属于实现细节。
 
-**全局 `@[simp]` 政策。** 全局 `@[simp]` 声明属于公共化简面（`v0.34.0` 基线共有 **143** 处
-全局 `@[simp]` 属性位置，`v0.38.0` 树中共有 **147** 处；`scripts/api_compat.py` 报告该计数，
-并在基线记录的全局 `@[simp]` 位置被删除时于 `--mode semver-minor` 下失效关闭）。
-新增、删除或修改全局
-`@[simp]` 声明的陈述属于公共 API 变更，须按同一语义化版本规则审查；`local`/`scoped` simp
-属性属于实现细节，不属于公共面。公共属性集合（`chemlib_simp`、`chemlib_dim`、
-`chemlib_stoich_simp`、`chemlib_thermo_simp`、`chemlib_maxwell_simp`）同样是受版本管理的面。
+**全局 `@[simp]` 政策。** 全局 `@[simp]` 声明属于公共化简面（`v0.34.0` 基线记录了 **143** 处
+全局 `@[simp]` 位置，`v0.39.0` 树中共有从 `simpExtension.getState` 提取的 **146** 个公共全局
+`@[simp]` FQN；此前正则计数的 **147** 包含
+`Chemlib/Structure/SachsTheorem/Basic.lean:159` 的一条 `private` 定理）。`scripts/api_compat.py`
+在 `global_simp_declarations` 中记录精确 FQN 列表，并在基线缺失、`global_simp_declarations`
+缺失或基线记录的公共全局 `@[simp]` 条目被删除时于 `--mode semver-minor` 下失效关闭。
+新增、删除或修改全局 `@[simp]` 声明的陈述属于公共 API 变更，须按同一语义化版本规则审查；
+`local`/`scoped` simp 属性属于实现细节，不属于公共面。公共属性集合（`chemlib_simp`、
+`chemlib_dim`、`chemlib_stoich_simp`、`chemlib_thermo_simp`、`chemlib_maxwell_simp`、
+`chemlib_legendre_simp`、`chemlib_euler_simp`、`chemlib_balance_simp`、
+`chemlib_variational_simp`）同样是受版本管理的面。
 
 ## 2. Pre-1.0 锁步破坏性变更政策
 
@@ -69,7 +76,14 @@
 `v1.0.0` 之后适用标准语义化版本：移除、改名、迁移或改型任何完整 Lean 公共 API 元素升 MAJOR，
 向后兼容的新增升 MINOR，证明、文档与缺陷修复升 PATCH。计划移除的声明先标记
 `@[deprecated]`，并至少保留一个 MINOR 版本后才在 MAJOR 版本中移除；弃用消息须注明替代声明。
-`scripts/api_compat.py --mode semver-minor` 在 CI 中强制 `v0.34.0` 公共声明基线。
+`scripts/api_compat.py --mode semver-minor` 在 CI 中强制已标记版本的公共声明基线。
+
+在 pre-`v1.0.0` 系列中，三个带 `@[deprecated]`（`since := "2026-12-31"`）的 `NernstPlanck`
+兼容别名——`NernstPlanckSystem.gas_pos`、`NernstPlanckSystem.temperature_pos` 与
+`NernstPlanckSystem.faraday_pos`——保留至 `v1.0.0` 冻结时，并计划在该版本移除。
+`FormalChem-PDE` 独立跟踪其自身工具链（Lean `v4.36.0` + `TauCeti`），不跟随核心库锁步；
+仅 `Chemlib.QuantumChemistry.Continuum` 与 `Chemlib.Dynamics.Continuum` 下零 `TauCeti` 的移植
+模块跟随 `chemlib` 工具链（`v4.37.1`）。
 
 ## 3. 发布验证契约
 
@@ -91,9 +105,9 @@
   与 `Chemlib.Structure.All` 的 barrel/积分模块）对 `Mathlib.MeasureTheory` /
   `Mathlib.Analysis.Fourier` 的传递导入为 0；新增 `*Core` / `*Quantity` / `*Dimensional*`
   叠加层为 0（G10）；内核类型索引与源码/目录中零 `ModelAssumptions` 记号（G1、G2）；零
-  `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；同文件
+  未获豁免的 `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；同文件
   命名空间重开为零（G8）；以及每个非聚合模块恰有一个 `## Physical Scope` 标题（G11，
-  **479 / 479**）。独立的 `*_nonempty` 见证单独报告，不计入头条定理数；同时报告中位证明长度
+  **482 / 482**）。独立的 `*_nonempty` 见证单独报告，不计入头条定理数；同时报告中位证明长度
   与 `<= 2` 行证明占比。该检查接入 `.github/workflows/ci.yml`。
 
   **G9 退役说明。** 一次性的 `v0.32 -> v0.33` 只缩不增棘轮 G9（相对 `b692c1ae` 的固定文件与
@@ -109,21 +123,26 @@
 - **纯元数据变更属于 PATCH。** 在不改变任何 Lean 声明签名的前提下，重新评估语义审计、更新
   `L0`–`L3` 推导深度或修改 caveats 属于 PATCH 级变更；增量模块、声明、属性、策略或导入路径在
   `v1.0.0` 之前属于 MINOR 级变更。
-- **`v0.38.0` 实测状态。** `Chemlib/` 下 **501** 个 Lean 文件（**479** 个非聚合模块加 **22** 个
-  领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **502** 个已编译模块）；**462** 条
+- **`v0.39.0` 实测状态。** `Chemlib/` 下 **504** 个 Lean 文件（**482** 个非聚合模块加 **22** 个
+  领域 `All.lean` 聚合入口）与根模块 `Chemlib.lean`（共 **505** 个已编译模块）；**462** 条
   proved 目录条目（**462 / 462** 均携带唯一增量 `canonical_id` 并保留既有不可变 `id`）与
   **9,376** 条登记定理；**27** 条 `Chemlib/Foundations/Premises.lean` 已审共享声明；**121** 个
-  前提结构体；**479 / 479** 个非聚合模块恰有一个 `## Physical Scope` 标题；`v0.38.0` 树共
-  **18,100** 条公共 API 声明与 **147** 处全局 `@[simp]` 位置，对照 `catalog/api_baseline.json.gz`
-  中的 `v0.34.0` 基线 **16,838** 条声明与 **143** 处全局 `@[simp]` 位置（`removed=0, changed=0,
-  added=1,262`）；**11,851** 条内核定理与 **107** 条独立 `*_nonempty` 见证（中位证明长度 **4** 行，
-  `<= 2` 行占比 **29.13%**）；**11** 个内核准入核心类型类；**58/58** 个 `Foundations` /
-  `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且 `Analysis.Fourier` = 0；
-  `formalization.yaml` 中 **4** 条 `retired_entries`，审计台账保留 **13** 条历史退役记录；
-  **272** 条 `verified_faithful` / **190** 条 `verified_with_caveats` / **0** 条 `stale`
-  目录记录，且 **0 / 462** 条有效条目依赖结转基线记录，被取代的记录保存在 `docs/audit_archive/`
-  下 **8** 个按时间顺序排列的归档分片中（每个小于 2 MB）；`scripts/get_cache.py` 的 `.olean`
-  缓存上限为总计 **1024 MiB**、单成员 **128 MiB**。这是 pre-`v1.0.0` 候选基础层；`v1.0.0`
+  前提结构体；**482 / 482** 个非聚合模块恰有一个 `## Physical Scope` 标题；`v0.39.0` 树共
+  **18,110** 条公共 API 声明（内核类型索引 **24,434** 条声明）与 **146** 个公共全局 `@[simp]`
+  FQN，`catalog/api_baseline.json.gz` 已标记为 `v0.39.0`（**18,110** 条声明、**146** 个全局
+  `@[simp]` FQN；相对 `v0.34.0` 基线 **16,838** 条声明与 **143** 处全局 `@[simp]` 位置
+  `removed=0, changed=0, added=1,272`）；**11,857** 条内核定理与 **108** 条独立 `*_nonempty`
+  见证（中位证明长度 **4** 行，`<= 2` 行占比 **29.08%**）；**11** 个内核准入核心类型类；
+  **58/58** 个 `Foundations` / `Composition` / `Structure` 核心模块 `MeasureTheory` = 0 且
+  `Analysis.Fourier` = 0；`formalization.yaml` 中 **4** 条 `retired_entries`，审计台账保留
+  **13** 条历史退役记录；**272** 条 `verified_faithful` / **190** 条 `verified_with_caveats` /
+  **0** 条 `stale` 目录记录，且 **0 / 462** 条有效条目依赖结转基线记录，被取代的记录保存在
+  `docs/audit_archive/` 下 **8** 个按时间顺序排列的归档分片中（每个小于 2 MB）；**21** 条
+  连续统目录条目共覆盖 **24** 个 `.lean` 文件（**20** 个位于
+  `Chemlib/QuantumChemistry/Continuum`，包括三个辅助拆分模块 `ManyBodyQuadraticFormCore`、
+  `HohenbergKohnContinuumHelpers` 与 `HohenbergKohnPairing`，另加 **4** 个位于
+  `Chemlib/Dynamics/Continuum`）；`scripts/get_cache.py` 的 `.olean` 缓存上限为总计 **1024 MiB**、
+  单成员 **128 MiB**，并强制 `MAX_MEMBERS = 16384`。这是 pre-`v1.0.0` 候选基础层；`v1.0.0`
   冻结前仍需领域化学家的人工审查，尚未宣称全面对标 Mathlib。
 
 ### 3.1 规范标识符（`v0.35.0`）
@@ -170,14 +189,15 @@
 3. 采用 OSI 认可的开源许可证（[`Apache-2.0`](../../LICENSE)）；
 4. 至少 2 颗 GitHub Star（`>= 2`）。
 
-由于 Lean Reservoir 对符合条件的仓库自动发现并建立索引，`chemlib` 已具备自动收录资格，
-无需向 `reservoir-index` 提交手工 PR。与 Reservoir 收录资格独立的是，`v0.38.0` 仍属
-`v1.0.0` 前的候选版本，在冻结 `v1.0.0` 前尚待外部领域化学家专家评审。
+上述为静态收录清单标准；Lean Reservoir 的实时爬取与索引属于外部流程，不因满足清单标准而
+由仓库保证，因此在被收录之前，规范安装方式仍为显式的 `git` + `rev` 固定（见 README）。
+与 Reservoir 收录状态独立的是，`v0.39.0` 仍属 `v1.0.0` 前的候选版本，在冻结 `v1.0.0` 前
+尚待外部领域化学家专家评审。
 
 ### 3.4 量纲单位互操作（`v0.36.0`）
 
 `v0.36.0` 是增量 MINOR 发布，补全量纲单位互操作面，相对 `v0.34.0` 基线 **0** 条删除、
-**0** 条变更（新增 **160** 条公共声明；**147** 处全局 `@[simp]` 位置）。该版本新增
+**0** 条变更（新增 **160** 条公共声明；**146** 个公共全局 `@[simp]` FQN）。该版本新增
 `Quantity.qpow`/`rpow`、`HasQuantityDerivAt`、十个 `Premises.*.toQuantity` 投影、
 `dim_check` 与 `unit_convert` 策略封装，以及化学、电化学、动力学与输运定律的类型化量陈述与
 导数定理。11 条受影响的目录条目已在 `73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8` 处重新完成
@@ -188,7 +208,7 @@
 ### 3.5 抽象层与策略密度（`v0.37.0`）
 
 `v0.37.0` 是增量 MINOR 发布，相对 `v0.34.0` 基线 **0** 条删除、**0** 条变更（新增 **478**
-条公共声明；**147** 处全局 `@[simp]` 位置，与 `v0.36.0` 相同）。该版本新增九个
+条公共声明；**146** 个公共全局 `@[simp]` FQN，与 `v0.36.0` 相同）。该版本新增九个
 `Chemlib.Foundations` 抽象（Fenchel/Legendre 对偶、共轭势、广延齐次性、Onsager 响应、
 可逆生成元、Rayleigh–Ritz 与熵变分原理、单调耗散通道与通量连续性）、六个实质性的
 `Chemlib.Bridges` 实例化，以及可选启用的 `Chemlib.Meta` 自动化：`Chemlib.Meta.PositivityPremises`
@@ -207,7 +227,7 @@
 ### 3.6 连续统量子化学与动力学（`v0.38.0`）
 
 `v0.38.0` 是增量 MINOR 发布，相对 `v0.34.0` 基线 **0** 条删除、**0** 条变更（新增 **1,262**
-条公共声明；**147** 处全局 `@[simp]` 位置，与 `v0.37.0` 相同）。该版本新增 21 个纯 Mathlib
+条公共声明；**146** 个公共全局 `@[simp]` FQN，与 `v0.37.0` 相同）。该版本新增 21 个纯 Mathlib
 `v4.37.1` 连续统模块，零额外依赖且零 `TauCeti` 导入：17 个
 `Chemlib.QuantumChemistry.Continuum` 模块（`ClosedSemiboundedForm`、`ManyBodyConfig`、
 `ManyBodySobolevH1`、`ManyBodyAntisymmetric`、`ManyBodySobolevL6`、`CoulombHardy3D`、
@@ -225,6 +245,61 @@ Hohenberg–Kohn 唯一性陈述明确以显式 `HasUniqueContinuation` 假设�
 `stale`、零锚点刷新，以及全部 **462** 条条目的 **272** 条 `verified_faithful` / **190** 条
 `verified_with_caveats` / **0** 条 `stale`。闭合半有界二次型条目登记为 `CORE-QUANT-38`，因为
 `CORE-QUANT-21` 是已退役入 `CORE-QUANT-12` 的历史退役标识。
+
+### 3.7 Pre-`v1.0.0` 加固与 API 清理（`v0.39.0`）
+
+`v0.39.0` 是 pre-`v1.0.0` 加固发布。`catalog/api_baseline.json.gz` 已标记为 `v0.39.0`，
+包含 **18,110** 条公共声明与 **146** 个公共全局 `@[simp]` FQN（相对已标记基线 **0** 条删除、
+**0** 条变更、**0** 条新增；相对 `v0.34.0` 基线新增 **1,272** 条）。
+
+- **有效定义域上的 Lieb 凸性与弱下半连续性。** `LevyLiebFunctional` 在凸有效定义域
+  `liebEffectiveDomain n q` 上证明 `liebFunctional_convex` 与 `liebFunctional_weak_lsc`，
+  其中 `liebEffectiveDomain_convex` 证明定义域凸性，非空见证
+  `densityPairingFunctional_mem_liebEffectiveDomain` 对任意可表示密度给出成员资格，替代此前
+  不可满足的全局有界性假设。`groundEnergy_eq_inf_levyLieb` 仍要求
+  `hunit : ∃ ψ : H1As (n + 1) q, ‖H1As.toL2As ψ‖ = 1` 且不宣称取到极值；`CORE-QUANT-35`
+  仍为 `verified_with_caveats`。
+- **`L2As` / `H1As` 包装重构。** `L2As` 与 `H1As` 由 `abbrev` 改为继承 Mathlib
+  `NormedAddCommGroup` / `InnerProductSpace` 的 `def` 包装，消除了全部 8 行
+  `attribute [-instance]`、priority-2000 的 `CoeFun` / `Norm` 局部实例以及 3 个 `_impl` 辅助
+  定理（`seminorm_eq_of_mk_eq_impl`、`seminorm_eq_of_quotient_eq_impl`、
+  `theorem_4E1_stability_impl`）。`ChemlibTest/ContinuumManyBody.lean` 新增下游 defeq 回归
+  测试；`scripts/check_repo.py` 现在禁止 `Chemlib/` 中的裸 `attribute [-instance]` /
+  `[-simp]`。
+- **pre-`v1.0.0` 有意 API 清理披露。** 以下 7 个内部/菱形实例相关的 Continuum 符号在
+  `v0.38.0`（`e9b7882a`）与 `v0.39.0`（`bd4f3cc6`）之间被有意移除，属于 `v1.0.0` 冻结前的
+  pre-`v1.0.0` API 清理：
+  - `Chemlib.QuantumChemistry.Continuum.instH1AsDualAddCommGroup`
+  - `Chemlib.QuantumChemistry.Continuum.instH1AsDualContinuousAdd`
+  - `Chemlib.QuantumChemistry.Continuum.instInnerProductSpaceH1As`
+  - `Chemlib.QuantumChemistry.Continuum.instInnerProductSpaceL2As`
+  - `Chemlib.QuantumChemistry.Continuum.seminorm_eq_of_mk_eq_impl`
+  - `Chemlib.QuantumChemistry.Continuum.seminorm_eq_of_quotient_eq_impl`
+  - `Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability_impl`
+
+  本次清理未移除或改动任何已登记目录定理，也未移除或改动任何下游 `FormalChem` 声明。
+- **归一化内核类型与精确全局 simp 基线。** `catalog/api_baseline.json.gz` 记录每条公共声明的
+  归一化内核 `type_sha256` 与精确 FQN 的 `global_simp_declarations` 列表（来自
+  `simpExtension.getState` 的 **146** 个公共全局 `@[simp]` 声明；此前正则计数的 **147** 包含
+  `Chemlib/Structure/SachsTheorem/Basic.lean:159` 的一条 `private` 定理）。
+  `scripts/api_compat.py --mode semver-minor` 在基线缺失或 `global_simp_declarations` 缺失时
+  失效关闭。
+- **来源署名恢复。** 恢复根 `NOTICE`（已列入 `lakefile.toml` 的 `licenseFiles`）以及全部 13 个
+  移植 Continuum 文件的 `FormalChem-PDE Contributors and FormalChem Contributors` 版权头；
+  `NOTICE` 同时记录 `openai/math` 与 `lieb-oxford-lean-archive` 的归属。
+- **发布与缓存工具加固。** `.github/workflows/docs-and-release.yml` 移除 `--pre-audit`，并运行
+  `python3 -B scripts/check_repo.py`、`scripts/api_compat.py --mode semver-minor` 与
+  `lake exe module-system`；`toolchain-compat.yml` 与当前发布版本检查分离。
+  `tools/ChemlibCache/CacheMain.lean` 修复 Python 解释器解析与根目录检测；
+  `scripts/cache_release.py` 严格过滤至活跃的 `Chemlib/**` 模块；`scripts/get_cache.py`
+  强制 `MAX_MEMBERS = 16384`。
+- **语义审计重新锚定。** 在 `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` 处重新锚定 17 条条目
+  （14 条 Continuum 条目与 3 条 Onsager 响应条目）并刷新 `watched_files`；`CORE-QUANT-33`
+  将 UCP-conditional caveat 修正为“在相差一个几乎处处常数的意义下外势唯一”，`CORE-QUANT-35`
+  记录有效定义域上的 Lieb 更新。审计台账保持 **462** 条条目、**272** 条 `verified_faithful`、
+  **190** 条 `verified_with_caveats`、**0** 条 `stale`。
+- **pre-`v1.0.0` 状态。** `v0.39.0` 仍属 pre-`v1.0.0` 发布，在冻结 `v1.0.0` 前尚待外部领域
+  化学家的人工审查。
 
 ## 4. 晋升规则
 
