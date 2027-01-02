@@ -17121,7 +17121,7 @@
       "verdict": "verified_with_caveats",
       "caveats": [
         "A file-scope `attribute [nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean:688 suppresses the naming lint on the `cLow` and `cHigh` structure fields.",
-        "The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:59; no positive example applies it, and `coulombHamiltonian_isSelfAdjoint` is likewise only `#check`ed."
+        "The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:78; no positive example applies it, and `coulombHamiltonian_isSelfAdjoint` is likewise only `#check`ed."
       ],
       "premise_structures": [],
       "declarations": [
@@ -17163,7 +17163,7 @@
       "primary_theorem": "Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "The catalog primary theorem `HasWeakPartialDeriv.unique` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:60; no positive example applies it.",
+        "The catalog primary theorem `HasWeakPartialDeriv.unique` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:79; no positive example applies it.",
         "The designated primary theorem understates the 681-line module, whose substantive results are the density theorems `dense_smoothCompactSupport_H1` and `dense_H1_in_L2`."
       ],
       "premise_structures": [],
@@ -17248,8 +17248,7 @@
       "primary_theorem": "Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "The `public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm` at Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean:11 is statically unreferenced: none of the 88 declaration or structure-field names of the imported module occurs in the file body, and the imported module declares no instances or notations. This is a static check only and was not confirmed by elaboration.",
-        "The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 624-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`."
+        "The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 341-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`."
       ],
       "premise_structures": [],
       "declarations": [
@@ -17276,7 +17275,7 @@
       "primary_theorem": "Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "The catalog primary theorem has no reference in any of the four new test files; the sibling `coulombHamiltonianOfFixedBound_isSelfAdjoint` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:86.",
+        "The catalog primary theorem has no reference in any of the four new test files; the sibling `coulombHamiltonianOfFixedBound_isSelfAdjoint` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:105.",
         "`@[nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean:90 suppresses the naming lint on `manyBodyForm_shifted_le_Mk_4E1`."
       ],
       "premise_structures": [],
@@ -17395,8 +17394,8 @@
       "primary_theorem": "Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "Uniqueness of densities up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.",
-        "The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:137; the two-state stability bundle is not applied as a positive example.",
+        "Uniqueness of external potentials up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.",
+        "The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:147; the two-state stability bundle is not applied as a positive example.",
         "The definiteness of the quotient seminorm and the `AddGroupNorm` construction, namely `X12QuotientNorm_eq_zero_iff` and `X12QuotientAddGroupNorm`, have no reference in any of the four new test files."
       ],
       "premise_structures": [],
@@ -17444,9 +17443,9 @@
       "primary_theorem": "Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb",
       "verdict": "verified_with_caveats",
       "caveats": [
-        "`groundEnergy_eq_inf_levyLieb` requires existence of a normalized antisymmetric form-domain state (`hunit`); the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.",
-        "Convexity and lower semicontinuity of the Lieb functional, in `liebFunctional_convex` and `liebFunctional_weak_lsc`, are stated only under an unverified boundedness hypothesis on the Fenchel value sets; the module does not prove that the ground-energy map has a finite conjugate.",
-        "`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:312 suppresses a linter for `liebFunctional_weak_lsc`."
+        "`groundEnergy_eq_inf_levyLieb` requires `hunit : ∃ ψ : H1As (n + 1) q, ‖H1As.toL2As ψ‖ = 1`; the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.",
+        "`liebFunctional_convex` and `liebFunctional_weak_lsc` are stated on the convex effective domain `liebEffectiveDomain n q`, where the dual Fenchel supremum is bounded above; `liebEffectiveDomain_convex` proves convexity of the domain and `densityPairingFunctional_mem_liebEffectiveDomain` witnesses membership of `densityPairingFunctional ρ` for every representable density, replacing the previous global boundedness hypothesis. Convexity and lower semicontinuity are not asserted off the effective domain.",
+        "`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:385 suppresses a linter for `liebFunctional_weak_lsc`."
       ],
       "premise_structures": [],
       "declarations": [

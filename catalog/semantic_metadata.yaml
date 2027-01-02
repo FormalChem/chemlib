@@ -4068,7 +4068,7 @@ entries:
       sets for potential duality and homogeneity goals.
     caveats_en: []
   M7-W7-OnsagerResponse:
-    record_id: SA-M7-W7-OnsagerResponse-v1
+    record_id: SA-M7-W7-OnsagerResponse-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Foundations.OnsagerResponse.onsager_casimir
     reference: L. Onsager, Reciprocal relations in irreversible processes I–II, Phys. Rev. 37–38 (1931); S. R. de Groot
@@ -4088,7 +4088,7 @@ entries:
       non-positive spectrum, spectral gap, trajectory relaxation, and a positive Perron root for shifted generators.
     caveats_en: []
   M7-W9-ResponseSpectrumBridge:
-    record_id: SA-M7-W9-ResponseSpectrumBridge-v1
+    record_id: SA-M7-W9-ResponseSpectrumBridge-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Bridges.ResponseSpectrumBridge.entropy_production_response
     reference: S. R. de Groot and P. Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 4–5.
@@ -4098,7 +4098,7 @@ entries:
     - '`scalar_response_nonneg` is a statement-level duplicate of `Chemlib.Foundations.OnsagerResponse.scalar_positive` (identical conclusion `IsPositiveSemidefinite (scalarResponse a)` from the same hypothesis `0 <= a`) and takes no domain object, only a bare real `a`; it is nonetheless a genuine, non-vacuous reduction lemma and the shared target of three domain theorems.'
     - The module docstring `## Physical Scope` still says the declarations instantiate the abstractions at kinetic models, although every `Chemlib.Kinetics` import was removed; the remaining kinetic-flavoured content is the De Donder reaction channel reached through `Chemlib.Thermodynamics.DeDonderAffinity`.
   M7-W10-ResponseTactics:
-    record_id: SA-M7-W10-ResponseTactics-v1
+    record_id: SA-M7-W10-ResponseTactics-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Meta.ResponseTactics.flux_force_nonneg
     reference: Lean 4 Reference Manual (Lean Prover Community); Mathlib4 tactic documentation.
@@ -4234,39 +4234,39 @@ entries:
     - The continuity rules for quantity constructors and values rely on the topology induced through `Quantity.valueLinearEquiv`.
 
   CORE-QUANT-38:
-    record_id: SA-CORE-QUANT-38-v1
+    record_id: SA-CORE-QUANT-38-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.associatedOp_isSelfAdjoint
     reference: Friedrichs, Math. Ann. 109 (1934); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.3.
     rationale: Closed semibounded Hermitian forms on a dense Hilbert subspace carry a Friedrichs associated self-adjoint operator, with domain characterization, shift independence, and variational minimizers.
     caveats_en:
     - A file-scope `attribute [nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean:688 suppresses the naming lint on the `cLow` and `cHigh` structure fields.
-    - The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:59; no positive example applies it, and `coulombHamiltonian_isSelfAdjoint` is likewise only `#check`ed.
+    - The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:78; no positive example applies it, and `coulombHamiltonian_isSelfAdjoint` is likewise only `#check`ed.
   CORE-QUANT-22:
-    record_id: SA-CORE-QUANT-22-v1
+    record_id: SA-CORE-QUANT-22-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.Config.volume_preserving_equivSplit
     reference: Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 1; Reed and Simon, Methods of Modern Mathematical Physics I (1980), Ch. II.
     rationale: Configuration space splits measure-preservingly at a single particle index and the remaining coordinates are integrated out, yielding almost-everywhere coincidence and marginalization facts.
     caveats_en: []
   CORE-QUANT-23:
-    record_id: SA-CORE-QUANT-23-v1
+    record_id: SA-CORE-QUANT-23-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.HasWeakPartialDeriv.unique
     reference: Evans, Partial Differential Equations, 2nd ed. (2010), Ch. 5; Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 7.
     rationale: Weak coordinate partial derivatives are characterized against smooth compactly supported test functions, proved unique, and assembled into a closed-graph first-order Sobolev space with smooth density.
     caveats_en:
-    - The catalog primary theorem `HasWeakPartialDeriv.unique` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:60; no positive example applies it.
+    - The catalog primary theorem `HasWeakPartialDeriv.unique` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:79; no positive example applies it.
     - The designated primary theorem understates the 681-line module, whose substantive results are the density theorems `dense_smoothCompactSupport_H1` and `dense_H1_in_L2`.
   CORE-QUANT-24:
-    record_id: SA-CORE-QUANT-24-v3
+    record_id: SA-CORE-QUANT-24-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.dense_H1As_in_L2As
     reference: Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 3; Reed and Simon, Methods of Modern Mathematical Physics I (1980), §II.4.
     rationale: The antisymmetric many-body Sobolev subspace is built from norm-one sign-weighted permutation averages, proved dense in the antisymmetric L² subspace, with one-body marginal density identities.
     caveats_en: []
   CORE-QUANT-25:
-    record_id: SA-CORE-QUANT-25-v1
+    record_id: SA-CORE-QUANT-25-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.sobolev_L6_L2_coord
     reference: Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 8; Adams and Fournier, Sobolev Spaces, 2nd ed. (2003).
@@ -4274,29 +4274,28 @@ entries:
     caveats_en:
     - The dimension-three Sobolev constant `sobolevConst3D` at Chemlib/QuantumChemistry/Continuum/ManyBodySobolevL6.lean:22 is defined as the Mathlib embedding constant plus one, so it is deliberately non-sharp; the quantitative form bounds that consume it, including `manyBodyForm_shifted_le_Mk_4E1`, inherit that looseness.
   CORE-QUANT-26:
-    record_id: SA-CORE-QUANT-26-v1
+    record_id: SA-CORE-QUANT-26-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.hardy3D_shifted
     reference: Hardy, Bull. Amer. Math. Soc. 26 (1920); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.
     rationale: Three-dimensional Hardy inequality with the sharp constant four for one-particle and two-particle Coulomb terms via a regularized radial vector field.
     caveats_en: []
   CORE-QUANT-27:
-    record_id: SA-CORE-QUANT-27-v6
+    record_id: SA-CORE-QUANT-27-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.oneBodyFormOfFixedBound_apply
     reference: Lieb and Loss, Analysis, 2nd ed. (2001), Ch. 11; Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.2.
     rationale: One-body, pair, kinetic, repulsion, and total many-body forms on the antisymmetric form domain with Hermitian symmetry, relative bounds, and the sharp quarter-bound Coulomb potential.
     caveats_en:
-    - 'The `public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm` at Chemlib/QuantumChemistry/Continuum/ManyBodyQuadraticForm.lean:11 is statically unreferenced: none of the 88 declaration or structure-field names of the imported module occurs in the file body, and the imported module declares no instances or notations. This is a static check only and was not confirmed by elaboration.'
-    - The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 624-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`.
+    - The catalog primary theorem is a definitional unfolding lemma; the substantive content of the 341-line module is the fixed-relative-bound potential interface together with `manyBodyFormOfFixedBound_lower` and `manyBodyFormOfFixedBound_upper`.
   CORE-QUANT-28:
-    record_id: SA-CORE-QUANT-28-v5
+    record_id: SA-CORE-QUANT-28-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.coulombHamiltonian_isSelfAdjoint
     reference: Kato, Trans. Amer. Math. Soc. 70 (1951); Reed and Simon, Methods of Modern Mathematical Physics II (1975), §X.3.
     rationale: Instantiates the closed-semibounded-form interface on the antisymmetric many-body Sobolev domain, yielding a self-adjoint, closed, densely defined, semibounded many-body Coulomb Hamiltonian.
     caveats_en:
-    - The catalog primary theorem has no reference in any of the four new test files; the sibling `coulombHamiltonianOfFixedBound_isSelfAdjoint` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:86.
+    - The catalog primary theorem has no reference in any of the four new test files; the sibling `coulombHamiltonianOfFixedBound_isSelfAdjoint` is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:105.
     - '`@[nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ManyBodyHamiltonian.lean:90 suppresses the naming lint on `manyBodyForm_shifted_le_Mk_4E1`.'
 
   CORE-QUANT-29:
@@ -4309,7 +4308,7 @@ entries:
     - The essential spectrum is defined by singular Weyl sequences; the equivalence with the Fredholm/essential-spectrum characterization is not established, the converse inclusion from the operator spectrum into the essential spectrum is not established, and the compact perturbation class `IsWeaklyCompactOp` is a sequential weak-compactness condition with no theorem linking it to a Mathlib compactness predicate.
     - '`pointSpectrum` at Chemlib/QuantumChemistry/Continuum/EssentialSpectrumWeyl.lean:42 is a public definition with no use anywhere in the repository.'
   CORE-QUANT-30:
-    record_id: SA-CORE-QUANT-30-v2
+    record_id: SA-CORE-QUANT-30-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm.formRayleigh_ge_lowerBound
     reference: Courant and Hilbert, Methods of Mathematical Physics I (1953), Ch. VI; Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1.
@@ -4319,7 +4318,7 @@ entries:
     - '`discrete_eigenspace_finite_below_ess` at Chemlib/QuantumChemistry/Continuum/InfiniteMinMax.lean:178 concludes only the absence of an infinite orthonormal eigen-sequence; the implication from that to finite-dimensionality of the eigenspace is not formalized, so the theorem name overstates the statement.'
     - The catalog primary theorem has no reference in any of the four new test files.
   CORE-QUANT-31:
-    record_id: SA-CORE-QUANT-31-v6
+    record_id: SA-CORE-QUANT-31-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.associatedOp_essentialSpectrum_real
     reference: Reed and Simon, Methods of Modern Mathematical Physics IV (1978), §XIII.1; Kato, Perturbation Theory for Linear Operators (1966).
@@ -4328,7 +4327,7 @@ entries:
     - '`associatedOp_essentialSpectrum_real` at Chemlib/QuantumChemistry/Continuum/OperatorSpectralBridge.lean:32 and `coulombHamiltonian_essentialSpectrum_real` at line 61 are one-line applications of `essentialSpectrum_real_of_symmetric`; each supplies the formal-adjointness witness for a concrete operator but adds no proof step. The file contains four theorems, no definitions and no wrappers, and all four of its imports are used.'
 
   CORE-QUANT-32:
-    record_id: SA-CORE-QUANT-32-v1
+    record_id: SA-CORE-QUANT-32-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.abstract_theorem_4E1
     reference: Hohenberg and Kohn, Phys. Rev. 136 (1964), B864; Levy, Proc. Natl. Acad. Sci. USA 76 (1979), 6062.
@@ -4337,14 +4336,14 @@ entries:
     - The structure fields `ground₁` and `ground₂` at Chemlib/QuantumChemistry/Continuum/AbstractTwoStateHK.lean:300-301 are declared and discharged at the only construction site but are consumed by no proof in the repository; the stability estimates follow from `weak₁` and `weak₂` alone.
     - The catalog primary theorem has no reference in any of the four new test files.
   CORE-QUANT-33:
-    record_id: SA-CORE-QUANT-33-v8
+    record_id: SA-CORE-QUANT-33-v9
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.theorem_4E1_stability
     reference: Hohenberg and Kohn, Phys. Rev. 136 (1964), B864; Lieb, Int. J. Quantum Chem. 24 (1983), 243.
     rationale: Instantiates the two-state stability interface on the continuum one-body potential space for two Coulomb ground states, with quotient descent and UCP-conditional definiteness.
     caveats_en:
-    - Uniqueness of densities up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.
-    - The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:137; the two-state stability bundle is not applied as a positive example.
+    - Uniqueness of external potentials up to an a.e. constant is UCP-conditional and takes `HasUniqueContinuation` as an explicit hypothesis (documented in the module docstring); unique continuation for continuum ground states is not derived.
+    - The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumDFT.lean:147; the two-state stability bundle is not applied as a positive example.
     - The definiteness of the quotient seminorm and the `AddGroupNorm` construction, namely `X12QuotientNorm_eq_zero_iff` and `X12QuotientAddGroupNorm`, have no reference in any of the four new test files.
   CORE-QUANT-34:
     record_id: SA-CORE-QUANT-34-v1
@@ -4356,15 +4355,15 @@ entries:
     - The conjugate is a finite real supremum and every theorem takes explicit `BddAbove` hypotheses, so the module makes no statement when the conjugate is infinite.
     - Fenchel–Moreau equality is proved only under a supplied supporting dual point, in `fenchel_moreau_eq_of_support`; the full Fenchel–Moreau theorem under convexity and lower semicontinuity is not established.
   CORE-QUANT-35:
-    record_id: SA-CORE-QUANT-35-v6
+    record_id: SA-CORE-QUANT-35-v7
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.QuantumChemistry.Continuum.groundEnergy_eq_inf_levyLieb
     reference: Levy, Proc. Natl. Acad. Sci. USA 76 (1979), 6062; Lieb, Int. J. Quantum Chem. 24 (1983), 243.
     rationale: Constrained-search Levy–Lieb functional over normalized antisymmetric form-domain states, ground-energy infimum identity, and domination and conjugate characterizations of the Lieb functional.
     caveats_en:
-    - '`groundEnergy_eq_inf_levyLieb` requires existence of a normalized antisymmetric form-domain state (`hunit`); the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.'
-    - Convexity and lower semicontinuity of the Lieb functional, in `liebFunctional_convex` and `liebFunctional_weak_lsc`, are stated only under an unverified boundedness hypothesis on the Fenchel value sets; the module does not prove that the ground-energy map has a finite conjugate.
-    - '`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:312 suppresses a linter for `liebFunctional_weak_lsc`.'
+    - '`groundEnergy_eq_inf_levyLieb` requires `hunit : ∃ ψ : H1As (n + 1) q, ‖H1As.toL2As ψ‖ = 1`; the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.'
+    - '`liebFunctional_convex` and `liebFunctional_weak_lsc` are stated on the convex effective domain `liebEffectiveDomain n q`, where the dual Fenchel supremum is bounded above; `liebEffectiveDomain_convex` proves convexity of the domain and `densityPairingFunctional_mem_liebEffectiveDomain` witnesses membership of `densityPairingFunctional ρ` for every representable density, replacing the previous global boundedness hypothesis. Convexity and lower semicontinuity are not asserted off the effective domain.'
+    - '`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:385 suppresses a linter for `liebFunctional_weak_lsc`.'
   CORE-QUANT-36:
     record_id: SA-CORE-QUANT-36-v1
     derivation_depth: L0_mathematical_foundation
@@ -4419,7 +4418,7 @@ entries:
     - Exponential decay is conditional on an explicitly supplied trajectory derivative and strong dissipation inequality; the spectral-gap inequality is a hypothesis in `exponential_norm_sq_decay`, `exponential_norm_decay`, `semigroup_spectral_gap_decay` and `reversibleGenerator_poincare_decay`, and no Poincaré inequality is proved for any continuum operator, the only discharge being the explicit finite two-state witness.
     - '`semigroup_spectral_gap_decay` takes an arbitrary map `A : H → H` with derivative hypotheses assuming the semigroup orbit solves the generator equation; it uses neither `HasGeneratorAt` nor `hasGeneratorAt_semigroup` from Chemlib/Dynamics/Continuum/C0Semigroup.lean, so the bridge between the two entries is not formalized.'
   CORE-DYN-13:
-    record_id: SA-CORE-DYN-13-v2
+    record_id: SA-CORE-DYN-13-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: Chemlib.Dynamics.Continuum.relEntropy_nonneg
     reference: Arnold, Markowich, Toscani and Unterreiter, Comm. Partial Differential Equations 26 (2001), 43; Jüngel, Entropy Methods for Diffusive PDEs (2016), Ch. 3.
