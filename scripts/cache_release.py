@@ -34,10 +34,16 @@ def clean_trace(data, repo):
 
 def pack(repo, archive):
     build = repo / ".lake/build"
+    # The build tree may still contain removed modules and the separate lint driver.
+    modules = {p.relative_to(repo).with_suffix("").as_posix()
+               for p in (repo / "Chemlib").rglob("*.lean") if p.is_file()}
+    if (repo / "Chemlib.lean").is_file():
+        modules.add("Chemlib")
     names = sorted(path.relative_to(build).as_posix()
                    for folder in ("lib/lean", "ir")
                    for path in (build / folder).rglob("*")
-                   if allowed(path.relative_to(build).as_posix()) and path.is_file())
+                   if allowed(path.relative_to(build).as_posix()) and path.is_file()
+                   and path.relative_to(build / folder).as_posix().split(".", 1)[0] in modules)
     if not names:
         raise ValueError("no Chemlib artifacts found")
     with archive.open("wb") as raw, gzip.GzipFile(

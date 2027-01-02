@@ -42,7 +42,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- A matrix of time-reversal parities. -/
 structure ParityMatrix (ι : Type*) [Fintype ι] [DecidableEq ι] where
-  /-- The diagonal parity operator. -/
+  /-- The symmetric parity involution acting on the force coordinates. -/
   E : Matrix ι ι ℝ
   /-- Applying time reversal twice is the identity. -/
   square : E * E = 1

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
@@ -108,11 +108,6 @@ theorem manyBodyForm_shifted_le_Mk_4E1 (h : PotentialSpaceV) {b d : Pos3 → ℝ
 
 def manyBodyClosedFormOfFixedBound (v : FixedRelBoundPotential N q) (lam : ℝ) (hlam : 0 ≤ lam) :
     ClosedSemiboundedForm (H1As N q) (L2As N q) := by
-  letI : SeminormedAddCommGroup (H1As N q) :=
-    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
-  letI : NormedSpace ℂ (H1As N q) := {
-    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
-  }
   refine {
     emb := H1As.toL2As
     emb_injective := H1As.toL2As_injective

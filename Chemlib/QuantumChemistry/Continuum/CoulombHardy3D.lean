@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 The regularized vector-field divergence method is adapted from openai/math,

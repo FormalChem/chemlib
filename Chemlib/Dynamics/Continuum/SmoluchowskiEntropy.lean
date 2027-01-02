@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 
 This module defines relative entropy and Fisher information on an interval and proves their
 basic positivity, an integration-by-parts dissipation identity, and a logarithmic Sobolev
-estimate.
+estimate. The exponential bound gives decay when the rate satisfies `0 < α`.
 -/
 
 @[expose] public section

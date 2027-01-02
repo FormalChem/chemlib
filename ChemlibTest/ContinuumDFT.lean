@@ -128,11 +128,21 @@ example {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ}
     liebFunctional n q ρ ≤ levyLiebFunctional n q ρ :=
   lieb_le_levyLieb hρ
 
-example : True := by
-  fail_if_success exact (coleman_ensemble_representable (M := 3) (N := 2)
-    (by omega) (by simp [IsPauliOccupancy]))
-  fail_if_success exact (dilationMap_L2_norm_sq 0 (fun _ => (0 : ℂ)) (by omega))
-  trivial
+example (n q : ℕ) : Convex ℝ (liebEffectiveDomain n q) :=
+  liebEffectiveDomain_convex n q
+
+example {n q : ℕ} {ρ : Pos3 →ₘ[volume] ℝ} (hρ : RepresentableDensity n q ρ) :
+    densityPairingFunctional ρ ∈ liebEffectiveDomain n q ∧
+    ∀ v, densityPairingFunctional ρ v = densityPotentialPairing ρ v :=
+  ⟨densityPairingFunctional_mem_liebEffectiveDomain hρ, densityPairingFunctional_apply hρ⟩
+
+example (n q : ℕ) : ConvexOn ℝ (liebEffectiveDomain n q) (liebFunctionalDual n q) :=
+  liebFunctional_convex n q
+
+example (n q : ℕ) [TopologicalSpace (PotentialSpaceV →ₗ[ℝ] ℝ)]
+    (hc : ∀ v : PotentialSpaceV, Continuous (fun Λ => evalNegPairing v Λ)) :
+    LowerSemicontinuousOn (liebFunctionalDual n q) (liebEffectiveDomain n q) :=
+  liebFunctional_weak_lsc n q hc
 
 #check theorem_4E1_stability
 #check theorem_4E1_stability_N

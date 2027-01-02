@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Exercise CI failure paths without editing the working tree."""
-from contextlib import chdir
+from contextlib import chdir, redirect_stderr, redirect_stdout
 import copy
 import hashlib
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -33,23 +34,41 @@ def rejects(message, fn, *args, **kwargs):
 
 
 def api_compat_checks():
-    """The minor-compatibility mode fails closed for every breaking change class."""
-    current = {"kept": {"module": "A", "kind": "theorem", "hyps": [],
-                         "concl_head": "Eq", "concl_consts": []}}
-    simp = ["Chemlib.A:1", "Chemlib.B:2"]
+    """Compare real kernel types that collided in the constant-set representation."""
+    prefix = "Chemlib.Foundations.Units.Quantity."
+    left = prefix + "dimensionless_add_neg"
+    right = prefix + "dimensionless_neg_add"
+    simp = prefix + "cast_value"
+    sample = {row["name"]: row for row in api_compat.read_index()
+              if row["name"] in {left, right, simp}}
+    assert all(sample[left][k] == sample[right][k]
+               for k in ("module", "kind", "hyps", "concl_head", "concl_consts"))
+    assert sample[left]["type"] != sample[right]["type"]
+    assert api_compat.global_simp_declarations(sample.values()) == [simp]
 
-    def run(old, old_simp=None):
-        baseline = {"version": "v0.36.0", "declarations": old}
-        if old_simp is not None:
-            baseline["global_simp_declarations"] = old_simp
-        with patch.object(api_compat, "rows", return_value=current), \
-                patch.object(api_compat, "global_simp_declarations", return_value=simp), \
-                patch.object(api_compat, "read_baseline", return_value=baseline):
-            return api_compat.main(["--mode", "semver-minor"])
+    def compare(decls, code):
+        stdout, stderr = StringIO(), StringIO()
+        with patch.object(api_compat, "read_index", return_value=decls), \
+                redirect_stdout(stdout), redirect_stderr(stderr):
+            result = api_compat.main(["--mode", "semver-minor"])
+        assert result == code, (result, stdout.getvalue(), stderr.getvalue())
+        return json.loads(stdout.getvalue()) if stdout.getvalue() else stderr.getvalue()
 
-    assert run({"kept": current["kept"], "removed": current["kept"]}) == 1
-    assert run({"kept": {**current["kept"], "concl_head": "LE"}}) == 1
-    assert run({"kept": current["kept"]}, ["Chemlib.A:1", "Chemlib.B:2", "Chemlib.C:3"]) == 1
+    with tempfile.TemporaryDirectory() as folder, \
+            patch.object(api_compat, "BASELINE", Path(folder) / "api_baseline.json.gz"):
+        decls = [sample[left], sample[simp]]
+        assert "missing API baseline" in compare(decls, 1)
+        baseline = {"version": "v0.38.0", "declarations": api_compat.rows(decls)}
+        api_compat.write_baseline(baseline)
+        assert "global_simp_declarations" in compare(decls, 1)
+        api_compat.write_baseline({**baseline, "global_simp_declarations": [simp]})
+        assert compare(decls, 0)["changed"] == []
+        assert compare([sample[simp]], 1)["removed"] == [left]
+        swapped = {**sample[left], "type": sample[right]["type"]}
+        assert compare([swapped, sample[simp]], 1)["changed"] == [left]
+        without_simp = {**sample[simp], "global_simp": False}
+        report = compare([sample[left], without_simp], 1)
+        assert report["simp_removed"] == [simp] and report["removed"] == report["changed"] == []
 
 
 def block(row):
@@ -222,6 +241,9 @@ def source_checks():
                 "_root_.«Lean».«trustCompiler»", "Lean.«ofReduceBool»", "«admit»",
                 "import /- comment -/ all Mathlib.Init", "import Mathlib", "@[simp, csimp]",
                 '@[extern "x"]', "attribute [local csimp] foo", 's!"{by sorry}"',
+                "attribute [-instance] Submodule.innerProductSpace",
+                "attribute [ - /- comment -/ simp ] Chemlib.A.f",
+                "attribute [simp, -instance] Chemlib.A.f",
                 "import FormalChem.Example"]:
         rejects("forbidden", repo.source_policy, files[0], bad)
     with patch.object(audit, "git", return_value=b"Chemlib/A.lean\0"):
@@ -336,8 +358,9 @@ def strict_changed_lean_checks():
         def check_output(args, **kwargs):
             if args[:3] == ["git", "rev-parse", "--verify"]:
                 return b"parent\n"
-            assert args[:4] == ["git", "diff", "--name-only", "HEAD^"]
-            return "ChemlibTest/Changed.lean\nChemlibTest/Deleted.lean\nChemlib/Changed.lean\n"
+            assert args[:4] == ["git", "diff", "--name-only", "-z"]
+            assert args[-4:] == [base_ref, "HEAD", "--", "*.lean"]
+            return "ChemlibTest/Changed.lean\0ChemlibTest/Deleted.lean\0Chemlib/Changed.lean\0"
 
         def run(args, **kwargs):
             calls.append(args)
@@ -345,8 +368,13 @@ def strict_changed_lean_checks():
         with patch.object(repo, "ROOT", root), patch.object(repo.subprocess, "check_output",
                                                             side_effect=check_output), \
                 patch.object(repo.subprocess, "run", side_effect=run):
+            base_ref = "HEAD^"
             repo.strict_changed_lean_check()
-        assert calls == [
+            default_calls = calls.copy()
+            calls.clear()
+            base_ref = "origin/main"
+            repo.strict_changed_lean_check(base_ref)
+        assert calls == default_calls == [
             ["lake", "build", "ChemlibTest"],
             ["lake", "env", "lean", "-DwarningAsError=true", "ChemlibTest/Changed.lean"],
             ["lake", "env", "lean", "-DwarningAsError=true", "Chemlib/Changed.lean"],

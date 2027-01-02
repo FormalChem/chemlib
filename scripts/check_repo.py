@@ -46,7 +46,10 @@ def attribute_list(tokens, start):
                 continue
             if at_head and token not in {"local", "scoped"}:
                 local = i > start and tokens[i - 1] in {"local", "scoped"}
-                heads.append((token.strip("«»"), local))
+                head = token.strip("«»")
+                if token == "-" and i + 1 < len(tokens):
+                    head += tokens[i + 1].strip("«»")
+                heads.append((head, local))
                 at_head = False
         if token in {"(", "[", "@[", "{", "⟨"}:
             depth += 1
@@ -111,6 +114,8 @@ def source_policy(path, source):
         if word == "@[" or (word == "attribute" and words[i+1:i+2] == ["["]):
             heads, _ = attribute_list(words, i + (1 if word == "@[" else 2))
             error = next((n for n, _ in heads if n in {"csimp", "extern"}), None)
+            if word == "attribute" and "Chemlib" in Path(path).parts:
+                error = next((n for n, _ in heads if n in {"-instance", "-simp"}), error)
         if error:
             line = source.count("\n", 0, pos) + 1
             raise ValueError(f"{path}:{line}: forbidden {error}")
@@ -490,14 +495,18 @@ def check_docs_build_parity():
     print("Docs/build parity: toolchain, doc-gen4, and mathlib match")
 
 
-def strict_changed_lean_check():
-    try:
-        subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^"],
-                                cwd=ROOT, stderr=subprocess.DEVNULL)
-    except subprocess.CalledProcessError:
-        return
-    changed = subprocess.check_output(["git", "diff", "--name-only", "HEAD^", "HEAD", "--", "*.lean"],
-                                      cwd=ROOT, text=True).splitlines()
+def strict_changed_lean_check(base_ref=None):
+    # CI supplies the event base so earlier commits in a multi-commit push are checked too.
+    if not base_ref:
+        base_ref = "HEAD^"
+        try:
+            subprocess.check_output(["git", "rev-parse", "--verify", base_ref],
+                                    cwd=ROOT, stderr=subprocess.DEVNULL)
+        except subprocess.CalledProcessError:
+            return
+    changed = subprocess.check_output(
+        ["git", "diff", "--name-only", "-z", "--diff-filter=ACMR", "--end-of-options",
+         base_ref, "HEAD", "--", "*.lean"], cwd=ROOT, text=True).split("\0")
     existing = [rel for rel in changed if (ROOT / rel).is_file()]
     if any(rel.startswith("ChemlibTest/") for rel in existing):
         subprocess.run(["lake", "build", "ChemlibTest"], cwd=ROOT, check=True)
@@ -507,6 +516,7 @@ def strict_changed_lean_check():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-ref", help="compare changed Lean files against this Git ref")
     parser.add_argument("--allow-missing-audit", action="store_true")
     parser.add_argument("--pre-audit", action="store_true",
                         help="local pre-audit validation only: skip Phase II")
@@ -543,7 +553,7 @@ def main():
     env = None
     if not args.skip_build and (not args.skip_axioms or args.verify_only):
         subprocess.run(["lake", "build", *targets], check=True)
-        strict_changed_lean_check()
+        strict_changed_lean_check(args.base_ref)
         env = lean_env()
         if not args.verify_only:
             verify_all_chemlib(modules, env)

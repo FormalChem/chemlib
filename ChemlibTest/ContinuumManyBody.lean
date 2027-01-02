@@ -7,6 +7,7 @@ module
 
 public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
 public import Chemlib.QuantumChemistry.Continuum.CoulombHardy3D
+public import Chemlib.QuantumChemistry.Continuum.HohenbergKohnContinuum
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyAntisymmetric
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyConfig
 public import Chemlib.QuantumChemistry.Continuum.ManyBodyHamiltonian
@@ -23,6 +24,24 @@ namespace ChemlibTest.ContinuumManyBody
 open MeasureTheory Set
 open Chemlib.QuantumChemistry.Continuum
 open scoped ContDiff InnerProductSpace ComplexConjugate
+
+example (S : Submodule ℂ (EuclideanSpace ℂ (Fin 2))) : InnerProductSpace ℂ S := inferInstance
+example (S : Submodule ℂ (EuclideanSpace ℂ (Fin 2))) : CompleteSpace S := inferInstance
+example (S : Submodule ℂ (EuclideanSpace ℂ (Fin 2))) :
+    (inferInstance : SeminormedAddCommGroup S) =
+      (inferInstance : NormedAddCommGroup S).toSeminormedAddCommGroup := rfl
+
+example (N q : ℕ) : InnerProductSpace ℂ (L2As N q) := inferInstance
+example (N q : ℕ) : CompleteSpace (L2As N q) := inferInstance
+example (N q : ℕ) :
+    (inferInstance : SeminormedAddCommGroup (L2As N q)) =
+      (inferInstance : NormedAddCommGroup (L2As N q)).toSeminormedAddCommGroup := rfl
+
+example (N q : ℕ) : InnerProductSpace ℂ (H1As N q) := inferInstance
+example (N q : ℕ) : CompleteSpace (H1As N q) := inferInstance
+example (N q : ℕ) :
+    (inferInstance : SeminormedAddCommGroup (H1As N q)) =
+      (inferInstance : NormedAddCommGroup (H1As N q)).toSeminormedAddCommGroup := rfl
 
 example {n : ℕ} (i : Fin (n + 1)) :
     MeasurePreserving (Config.equivSplit i) volume (volume.prod volume) :=

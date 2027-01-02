@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
@@ -23,20 +23,6 @@ namespace Chemlib.QuantumChemistry.Continuum
 
 open MeasureTheory Filter
 open scoped ContDiff InnerProductSpace ComplexConjugate
-attribute [-instance] Submodule.innerProductSpace
-attribute [-instance] Submodule.seminormedAddCommGroup
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L[ℂ] L2As N q) (fun _ => H1As N q → L2As N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L[ℂ] L2ManyBody N q) (fun _ => H1As N q → L2ManyBody N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (StrongDual ℂ (H1As N q)) (fun _ => H1As N q → ℂ) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} :
-    CoeFun (H1As N q →L⋆[ℂ] StrongDual ℂ (H1As N q))
-      (fun _ => H1As N q → StrongDual ℂ (H1As N q)) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} : Norm (L2As N q) := inferInstance
-private local instance (priority := 2000) {N q : ℕ} : Norm (H1As N q) := inferInstance
-
 
 variable {N n qSpin : ℕ}
 
@@ -60,7 +46,16 @@ theorem theorem_4E1_stability :
     p (v₁ - v₂) ≤ M * d ∧ d ≤ √2 * ‖Ψ₁ - Ψ₂‖ ∧
     ∀ h : PotentialSpaceV, |∫ x, h x * (marginalDensityFun (H1As.toL2As Ψ₁) x -
       marginalDensityFun (H1As.toL2As Ψ₂) x)| ≤ √2 * p h * ‖Ψ₁ - Ψ₂‖ := by
-  exact theorem_4E1_stability_impl v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
+  let S : TwoStateHKSystem (H1As (n+1) qSpin) (L2As (n+1) qSpin) PotentialSpaceV :=
+    continuumTwoStateHKSystem v₁ v₂ hb₁ hd₁ hv₁ hb₂ hd₂ hv₂ hlam Ψ₁ Ψ₂ hg₁ hg₂
+  have hs := stability_sq_le_bregman S
+  have hl := stability_le_dual_norm S
+  have hd := density_dual_norm_le S
+  refine ⟨hs.trans_eq (congrArg (M₁₂ * ·)
+      (HKBregmanDivergence_eq v₁ v₂ Ψ₁ Ψ₂).symm), hl, hd, ?_⟩
+  intro h
+  exact (congrArg abs (densityDiffFunctional_integral Ψ₁ Ψ₂ h)).symm.le.trans
+    (density_pairing_bound S h)
 end GroundPair
 
 
@@ -104,7 +99,11 @@ abbrev PotentialQuotient := PotentialSpaceV ⧸ (ℝ ∙ PotentialSpaceV.const 1
 theorem seminorm_eq_of_mk_eq {x y : PotentialSpaceV}
     (he : (Submodule.Quotient.mk x : PotentialQuotient) = Submodule.Quotient.mk y) :
     X12SeminormContinuum Ψ₁ Ψ₂ h₁ h₂ x = X12SeminormContinuum Ψ₁ Ψ₂ h₁ h₂ y := by
-  exact seminorm_eq_of_mk_eq_impl Ψ₁ Ψ₂ h₁ h₂ he
+  apply seminorm_eq_of_quotient_eq P (ℝ ∙ PotentialSpaceV.const 1) _ he
+  intro s hs
+  obtain ⟨a, rfl⟩ := (mem_const_line s).mp hs
+  rw [X12Seminorm_eq_zero_iff]
+  exact ⟨((n+1 : ℕ) : ℝ) * a, pairing_const Ψ₁ a, pairing_const Ψ₂ a⟩
 
 /-- The two-state seminorm descends even before imposing unique continuation. -/
 @[expose] def X12QuotientNorm (x : PotentialQuotient) : ℝ :=

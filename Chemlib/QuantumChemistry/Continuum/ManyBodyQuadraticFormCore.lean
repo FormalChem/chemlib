@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Copyright (c) 2026 FormalChem-PDE Contributors and FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
@@ -11,7 +11,10 @@ public import Chemlib.QuantumChemistry.Continuum.CoulombHardy3D
 public import Chemlib.QuantumChemistry.Continuum.ClosedSemiboundedForm
 /-! # Many-body Coulomb quadratic forms
 ## Physical Scope
-This module provides the pure mathematical interface for continuum quantum chemistry.
+The forms act on antisymmetric spinor H¹ states in three spatial dimensions.
+The kinetic term uses atomic units (one half of the squared gradient norm).
+External potentials enter through explicit relative form bounds. These estimates
+alone do not imply the existence of a normalized ground state.
 -/
 @[expose] public section
 noncomputable section
@@ -21,20 +24,11 @@ open scoped ENNReal NNReal Topology ContDiff InnerProductSpace ComplexConjugate
 variable {N q n M : ℕ}
 attribute [local simp] H1As.toL2_apply H1As.toSobolevH1_apply Config.equivSplit_fst
 abbrev Form (N q : ℕ) := H1As N q →L⋆[ℂ] H1As N q →L[ℂ] ℂ
-noncomputable instance instH1AsDualAddCommGroup :
-    AddCommGroup (H1As N q →L[ℂ] ℂ) := ContinuousLinearMap.addCommGroup
-noncomputable instance instH1AsDualContinuousAdd :
-    ContinuousAdd (H1As N q →L[ℂ] ℂ) := IsTopologicalAddGroup.toContinuousAdd
 theorem h1As_norm_sq (u : H1As N q) :
     ‖u‖ ^ 2 = ‖H1As.toL2As u‖ ^ 2 + u.val.gradNormSq := u.val.norm_sq
 theorem quad_grad_nonneg (u : H1As N q) : 0 ≤ u.val.gradNormSq :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 def kineticForm (N q : ℕ) : H1As N q →L⋆[ℂ] H1As N q →L[ℂ] ℂ :=
-  letI : SeminormedAddCommGroup (H1As N q) :=
-    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
-  letI : NormedSpace ℂ (H1As N q) := {
-    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
-  }
   (1 / 2 : ℂ) • ∑ k : Fin N × Fin 3,
     let D : H1As N q →L[ℂ] L2ManyBody N q :=
       (SobolevH1.weakDeriv k).comp (H1As.toSobolevH1 (q := q))
@@ -118,11 +112,6 @@ def weightedForm (w : Config N → ℝ)
     (hd : ∀ u : H1As N q, Integrable (densityTerm (fun X => |w X|) u))
     {C : ℝ} (hb : ∀ u : H1As N q, (∫ X, densityTerm (fun X => |w X|) u X) ≤ C * ‖u‖^2) :
     Form N q := by
-  letI : SeminormedAddCommGroup (H1As N q) :=
-    (H1AsSubmodule N q).normedAddCommGroup.toSeminormedAddCommGroup
-  letI : NormedSpace ℂ (H1As N q) := {
-    norm_smul_le := fun c x => norm_smul_le c (x : SobolevH1 N q)
-  }
   let B := weightedLinear w hi
   apply B.mkContinuous₂ (2 * C)
   intro u v

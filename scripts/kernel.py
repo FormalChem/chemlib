@@ -304,8 +304,55 @@ TYPE_INDEX = r"""
 import Lean
 open Lean Meta Elab Command
 set_option maxHeartbeats 0
+-- Serialize the full kernel type as a postorder DAG. The last node is the root.
+-- Sharing is essential for nested instances. Interning after normalization makes
+-- numbering independent of compiler sharing, source metadata and binder spellings.
+private structure TypeNodes where
+  visited : ExprStructMap Nat := {}
+  ids : Std.HashMap String Nat := {}
+  nodes : Array String := #[]
+  deriving Inhabited
+
+private def binderKind : BinderInfo → String
+  | .default => "e"
+  | .implicit => "i"
+  | .strictImplicit => "s"
+  | .instImplicit => "c"
+
+private partial def encodeType (e : Expr) : StateM TypeNodes Nat := do
+  if let some i := (← get).visited[ExprStructEq.mk e]? then return i
+  let node ← match e with
+    | .bvar i => pure s!"#{i}"
+    | .sort u => pure s!"sort {u}"
+    | .const n us => pure ("const " ++ n.toString ++ " " ++ String.intercalate "," (us.map toString))
+    | .app f a => pure s!"app {← encodeType f} {← encodeType a}"
+    | .forallE _ d b bi => pure s!"forall {binderKind bi} {← encodeType d} {← encodeType b}"
+    | .lam _ d b bi => pure s!"lam {binderKind bi} {← encodeType d} {← encodeType b}"
+    | .letE _ d v b _ => pure s!"let {← encodeType d} {← encodeType v} {← encodeType b}"
+    | .lit (.natVal n) => pure s!"nat {n}"
+    | .lit (.strVal s) => pure ("str " ++ reprStr s)
+    | .proj n i v => pure s!"proj {n} {i} {← encodeType v}"
+    | .mdata _ v => return ← encodeType v
+    | .fvar _ | .mvar _ => panic! "unexpected open kernel type"
+  let i ← match (← get).ids[node]? with
+    | some i => pure i
+    | none => do
+      let i := (← get).nodes.size
+      modify fun s => { s with ids := s.ids.insert node i, nodes := s.nodes.push node }
+      pure i
+  modify fun s => { s with visited := s.visited.insert e i }
+  return i
+
+private def normalizedType (c : ConstantInfo) : String :=
+  let params := c.levelParams.mapIdx fun i _ => mkLevelParam (.mkSimple ("u" ++ toString i))
+  let type := c.type.instantiateLevelParams c.levelParams params
+  let (_, state) := (encodeType type).run {}
+  toString params.length ++ "\n" ++ String.intercalate "\n" state.nodes.toList
+
 run_cmd do
   let env ← getEnv
+  -- Lean resolves both declaration annotations and standalone attribute commands.
+  let simps := simpExtension.getState env
   let output ← IO.FS.Handle.mk (← IO.getEnv "TYPE_ROWS").get! .write
   liftTermElabM do
     for (n, c) in env.constants.map₁ do
@@ -339,7 +386,9 @@ run_cmd do
         let names (a : Array Name) := toJson (a.map toString)
         output.putStrLn (Json.arr #[toJson n.toString, toJson mod.toString, toJson kind,
           names classes, names hyps, toJson (body.getAppFn.constName?.map toString),
-          names body.getUsedConstants, names c.type.getUsedConstants]).compress
+          names body.getUsedConstants, names c.type.getUsedConstants, toJson (normalizedType c),
+          toJson (simps.isLemma (.decl n) || simps.isLemma (.decl n true true) ||
+            simps.isDeclToUnfold n || simps.toUnfoldThms.contains n)]).compress
 """
 
 
@@ -351,7 +400,7 @@ def type_index_bytes():
     # Ordinary module imports hide theorem bodies behind axiomInfo.
     # Request full information for Chemlib only, leaving Mathlib dependencies public.
     source = "module\n" + "".join(f"import all {m}\n" for m in [*modules, "Chemlib"]) + TYPE_INDEX
-    keys = "name module kind classes hyps concl_head concl_consts all_consts".split()
+    keys = "name module kind classes hyps concl_head concl_consts all_consts type global_simp".split()
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "types.jsonl"
         result = subprocess.run(["lean", "--stdin"], input=source, text=True,
