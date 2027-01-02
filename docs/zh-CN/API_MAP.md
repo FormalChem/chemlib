@@ -778,7 +778,7 @@ example {T : Quantity (base .temperature)} (hT : 0 < T) :
 | 核化学与放射化学 | `Chemlib.NuclearAndRadiochemistry.All` | 8 | 衰变链、放射性碳定年、辐射衰减、同位素稳定性、量纲化核化学定律 |
 | 有机与无机化学 | `Chemlib.OrganicAndInorganic.All` | 11 | Hammett 方程、动力学同位素效应、碳正离子超共轭稳定性 |
 | 高分子与软物质 | `Chemlib.PolymerAndSoftMatter.All` | 13 | Flory–Huggins、自由连接链、高斯链弹簧、Rouse 动力学、Stokes–Einstein、渗透维里、润湿毛细、量纲化高分子定律 |
-| 量子化学 | `Chemlib.QuantumChemistry.All` | 54 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分、Löwdin 正交化、无界对称算子、谱桥接、Kato–Rellich 微扰、自伴性与二次型界、Laguerre 多项式、氢原子能谱、哈密顿量类型类与模型、Hartree–Fock 存在性、分子对称作用、Coulomb Hardy 界、离散谱与轨道矩阵、自由 Laplacian、三维 Coulomb 自伴性、分子点群 L² 对称性、对称可观测量核心、闭合半有界二次型与 Friedrichs 算子、多体 Sobolev 嵌入、Coulomb Hardy 界、奇异 Weyl 序列本质谱、极小极大层级、连续统 Hohenberg–Kohn 稳定性、Levy–Lieb 密度泛函、Coleman/Harriman 可表示性与 Hellmann–Feynman/维里恒等式 |
+| 量子化学 | `Chemlib.QuantumChemistry.All` | 57 | 变分原理、Brillouin 定理、Slater 行列式、微扰级数、角动量、高斯积分、Löwdin 正交化、无界对称算子、谱桥接、Kato–Rellich 微扰、自伴性与二次型界、Laguerre 多项式、氢原子能谱、哈密顿量类型类与模型、Hartree–Fock 存在性、分子对称作用、Coulomb Hardy 界、离散谱与轨道矩阵、自由 Laplacian、三维 Coulomb 自伴性、分子点群 L² 对称性、对称可观测量核心、闭合半有界二次型与 Friedrichs 算子、多体 Sobolev 嵌入、Coulomb Hardy 界、奇异 Weyl 序列本质谱、极小极大层级、连续统 Hohenberg–Kohn 稳定性、Levy–Lieb 密度泛函、Coleman/Harriman 可表示性与 Hellmann–Feynman/维里恒等式 |
 | 光谱与光化学 | `Chemlib.SpectroscopyAndPhotochemistry.All` | 16 | Einstein 系数、偶极选择定则、转动光谱、项符号、Stark 效应、Koopmans 电离、SALC 分子轨道选择、量纲化光谱定律 |
 | 统计力学 | `Chemlib.StatisticalMechanics.All` | 36 | Boltzmann–Gibbs、正则/巨正则/微正则系综、Ising 链、平均场磁化、能量均分、Brownian–Langevin、正则系综接口、热力学极限、晶格热力学极限、Ising 相变、二维 Peierls 网格与轮廓、中心化方格 Ising、方格 DLR 共存、立方剖分极限 |
 | 分子结构 | `Chemlib.Structure.All` | 20 | 化学图与分子图、Pólya 计数、Burnside 轨道、Cayley–Prüfer、Wiener 指数、匹配多项式、Sachs 定理与 Sachs 定理核心模块、邻接谱、点群作用、构型流形、四面体手性、分子结构类型类 |

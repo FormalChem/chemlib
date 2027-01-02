@@ -24,7 +24,7 @@
 
 ## 审计方法
 
-英文台账以 `SA-BASELINE-COMPACT-v1` 锚定上述压缩基线。自 `v0.34.0` 起，全部 **462** 条活动目录条目、`SA-INFRA-Premises-v8`（**27** 条共享声明）与 `SA-MIGRATION-TOOLCHAIN-v1` 均为新审计记录，**0 / 462** 条活动条目依赖结转基线记录：其中 17 条条目（14 条 Continuum 条目与 3 条 Onsager 响应条目）已在 `v0.39.0` 于 `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` 处重新锚定，`v0.38.0` 新增的 21 条连续统量子化学与动力学条目在受监视闭包未变时保持锚定于 `2974cfe8f72911730fc960e2d2bd5c0960ad9373`（7 条）、`80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9`（4 条）与 `6eefc11c4a4f3170f64de58751e38576bb169221`（3 条），其余条目锚定于 `64ddbc94c44fd4bf22560809104e6a245adfe9eb`（404 条）、`73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8`（16 条）与 `27760afdb75f6fd333931c757fd8c47c60dc285f`（11 条）；`v0.37.0` 的 22 条新增与 392 条锚点刷新以及 `v0.36.0` 的 11 条重新审计记录均保存在下文各节。被取代的历史工作台账记录按时间顺序保存在 `docs/audit_archive/` 分片中，其 SHA-256 由 `scripts/audit.py:load_ledger_text()` 逐分片校验，未列出的分片文件会被拒绝。每条新记录提供完整 provenance、两位来自不同模型族的独立审计员以及独立审查提交。
+英文台账以 `SA-BASELINE-COMPACT-v1` 锚定上述压缩基线。自 `v0.34.0` 起，全部 **462** 条活动目录条目、`SA-INFRA-Premises-v8`（**27** 条共享声明）与 `SA-MIGRATION-TOOLCHAIN-v1` 均为新审计记录，**0 / 462** 条活动条目依赖结转基线记录：其中 17 条条目（14 条 Continuum 条目与 3 条 Onsager 响应条目）已在 `v0.39.0` 于 `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` 处重新锚定，`v0.38.0` 新增的其余 7 条连续统量子化学与动力学条目在受监视闭包未变时保持锚定于 `80a51fa9b5ffd2d7d7fe990b909ccec98859c5e9`（4 条：`CORE-QUANT-29/34/36/37`）与 `6eefc11c4a4f3170f64de58751e38576bb169221`（3 条：`CORE-DYN-10/11/12`，共 14 + 4 + 3 = 21 条连续统条目），7 条来自 `Foundations`/`Bridges`/`Meta` 的 `v0.37.0` 抽象与自动化条目（`M7-W14..W18`、`M7-W21..W22`）保持锚定于 `2974cfe8f72911730fc960e2d2bd5c0960ad9373`，其余条目锚定于 `64ddbc94c44fd4bf22560809104e6a245adfe9eb`（404 条）、`73b9a40b54d2129a31b4c7e4b1d6570c3c373bf8`（16 条）与 `27760afdb75f6fd333931c757fd8c47c60dc285f`（11 条）；`v0.37.0` 的 22 条新增与 392 条锚点刷新以及 `v0.36.0` 的 11 条重新审计记录均保存在下文各节。被取代的历史工作台账记录按时间顺序保存在 `docs/audit_archive/` 分片中，其 SHA-256 由 `scripts/audit.py:load_ledger_text()` 逐分片校验，未列出的分片文件会被拒绝。每条新记录提供完整 provenance、两位来自不同模型族的独立审计员以及独立审查提交。
 
 `scripts/audit.py` 逐条对照归档台账校验结转记录的字段与摘要，并强制校验目录覆盖、声明清单、watched_files 完整性、归档分片摘要及前向工具链迁移记录。`scripts/check_repo.py` 另行校验 `lakefile.toml` 结构契约、根模块与全部领域聚合模块的导入完整性、版本一致性以及公共文件规范。
 
@@ -44,17 +44,20 @@
 | 因 `ParityMatrix.E` 文档澄清而重新锚定的 Onsager 响应条目（`M7-W7-OnsagerResponse`、`M7-W9-ResponseSpectrumBridge`、`M7-W10-ResponseTactics`） | 3 | `claude_sonnet_5_5` 与 `minimax_m4` |
 
 全部 **17** 条活动目录条目均在 `bd4f3cc62ddffa2c32a24c86da4bfc1465716f76` 处重新锚定，刷新
-`watched_files` 且 `audited_declarations` 不变；结论与 caveats 沿用既有双盲审计，仅对
-`CORE-QUANT-33`（UCP-conditional 唯一性陈述修正为在相差一个几乎处处常数的意义下外势唯一）与
-`CORE-QUANT-35`（`liebFunctional_convex` 与 `liebFunctional_weak_lsc` 现证明在凸有效定义域
-`liebEffectiveDomain n q` 上，由 `liebEffectiveDomain_convex` 证明定义域凸性，并由
-`densityPairingFunctional_mem_liebEffectiveDomain` 对任意可表示密度给出非空见证，替代此前
-不可满足的全局有界性假设；`set_option` 行号引用修正为 `:385`）作事实性修正。连续统记录注明
-`L2As`/`H1As` 由 `abbrev` 改为 `def` 包装的重构（移除全部 8 行 `attribute [-instance]` 与 3 个
-`_impl` 定理；下游 defeq 已验证）以及 Apache-2.0 `NOTICE` 与逐文件版权头恢复，由 Claude Opus
-5.5（`R-CL-V0390-CODE`）独立审查。响应记录与 `CORE-DYN-13` 注明 `OnsagerResponse.lean` 与
-`SmoluchowskiEntropy.lean` 的文档范围澄清。总数保持 **462** 条活动条目：**272** 条
-`verified_faithful`、**190** 条 `verified_with_caveats`、**0** 条 `stale`。
+`watched_files` 且 `audited_declarations` 不变；结论沿用既有双盲审计，6 条条目的 caveats 作了
+事实与位置更新：`CORE-QUANT-33`（UCP-conditional 唯一性陈述修正为在相差一个几乎处处常数的意义下
+外势唯一，测试行号刷新为 `:147`）、`CORE-QUANT-35`（`liebFunctional_convex` 与
+`liebFunctional_weak_lsc` 现证明在凸有效定义域 `liebEffectiveDomain n q` 上，由
+`liebEffectiveDomain_convex` 证明定义域凸性，并由 `densityPairingFunctional_mem_liebEffectiveDomain`
+对任意可表示密度给出非空见证，替代此前不可满足的全局有界性假设；`set_option` 行号引用修正为
+`:384`）、`CORE-QUANT-27`（模块拆分后移除过期的未使用导入 caveat 并将行数更新为 341），以及
+`CORE-QUANT-23`、`CORE-QUANT-28`、`CORE-QUANT-38`（在 `ChemlibTest/ContinuumManyBody.lean`
+新增下游 defeq 测试后刷新测试行号引用，并将 `CORE-QUANT-38` 修正为第 105 行的
+`coulombHamiltonianOfFixedBound_isSelfAdjoint`）。连续统记录注明 `L2As`/`H1As` 由 `abbrev` 改为
+`def` 包装的重构（移除全部 8 行 `attribute [-instance]` 与 3 个 `_impl` 定理；下游 defeq 已验证）
+以及 Apache-2.0 `NOTICE` 与逐文件版权头恢复，由 Claude Opus 5.5（`R-CL-V0390-CODE`）独立审查。
+响应记录与 `CORE-DYN-13` 注明 `OnsagerResponse.lean` 与 `SmoluchowskiEntropy.lean` 的文档范围澄清。
+总数保持 **462** 条活动条目：**272** 条 `verified_faithful`、**190** 条 `verified_with_caveats`、**0** 条 `stale`。
 
 ## v0.34.0 双盲语义审计（2026-12-29）
 

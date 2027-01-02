@@ -144,7 +144,7 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   显式 barrel/积分例外）。`scripts/architecture_metrics.py --check` 强制全部常设闸门：基于
   Lean 内核依赖图的 **11** 个准入核心类型类、空字段载体为 0、转发桩为 0、反向导入为 0、
   叠加层为 0 与分层泄漏为 0（G10）；内核类型索引与源码/目录中零 `ModelAssumptions`（G1、G2）；
-  零 `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；
+  零未获豁免的 `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；
   同文件命名空间重开为零（G8）；以及每个非聚合模块恰有一个 `## Physical Scope` 标题
   （G11，**482/482**）。`scripts/self_test_ci.py` 为这些闸门、版本一致性、linter 绕过模式、
   分片摘要与 API 基线检查运行确定性负向 fixture。全部 **462** 条目录条目均具备

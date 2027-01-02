@@ -169,7 +169,7 @@ example {α : Type*} [AdsorptionIsotherm α] (m : α) (q : PositivePressure) :
   permanent gates: **11** admitted core classes with zero empty-field carriers, zero
   forwarding stubs, zero reverse imports, zero overlays, and zero layering leaks from the
   Lean kernel dependency graph (G10); zero `ModelAssumptions` in the kernel type index and
-  source/catalog (G1, G2); zero `*Core` (G4), `*Quantity` (G5), and `*Instances` (G6)
+  source/catalog (G1, G2); zero unwhitelisted `*Core` (G4), `*Quantity` (G5), and `*Instances` (G6)
   modules; the dimensional-module whitelist (G7); zero same-file namespace reopens (G8);
   and exactly one `## Physical Scope` heading in every non-barrel module (G11,
   **482/482**). `scripts/self_test_ci.py` runs deterministic negative fixtures for these

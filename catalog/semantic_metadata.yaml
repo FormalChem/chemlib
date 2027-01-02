@@ -4241,7 +4241,7 @@ entries:
     rationale: Closed semibounded Hermitian forms on a dense Hilbert subspace carry a Friedrichs associated self-adjoint operator, with domain characterization, shift independence, and variational minimizers.
     caveats_en:
     - A file-scope `attribute [nolint defsWithUnderscore]` at Chemlib/QuantumChemistry/Continuum/ClosedSemiboundedForm.lean:688 suppresses the naming lint on the `cLow` and `cHigh` structure fields.
-    - The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:78; no positive example applies it, and `coulombHamiltonian_isSelfAdjoint` is likewise only `#check`ed.
+    - The catalog primary theorem is only `#check`ed at ChemlibTest/ContinuumManyBody.lean:78; no positive example applies it, and `coulombHamiltonianOfFixedBound_isSelfAdjoint` is likewise only `#check`ed at line 105.
   CORE-QUANT-22:
     record_id: SA-CORE-QUANT-22-v2
     derivation_depth: L0_mathematical_foundation
@@ -4363,7 +4363,7 @@ entries:
     caveats_en:
     - '`groundEnergy_eq_inf_levyLieb` requires `hunit : ∃ ψ : H1As (n + 1) q, ‖H1As.toL2As ψ‖ = 1`; the Levy–Lieb and Lieb functionals are defined as infima/suprema over the form domain without claiming attainment.'
     - '`liebFunctional_convex` and `liebFunctional_weak_lsc` are stated on the convex effective domain `liebEffectiveDomain n q`, where the dual Fenchel supremum is bounded above; `liebEffectiveDomain_convex` proves convexity of the domain and `densityPairingFunctional_mem_liebEffectiveDomain` witnesses membership of `densityPairingFunctional ρ` for every representable density, replacing the previous global boundedness hypothesis. Convexity and lower semicontinuity are not asserted off the effective domain.'
-    - '`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:385 suppresses a linter for `liebFunctional_weak_lsc`.'
+    - '`set_option linter.concreteInstances false in` at Chemlib/QuantumChemistry/Continuum/LevyLiebFunctional.lean:384 suppresses a linter for `liebFunctional_weak_lsc`.'
   CORE-QUANT-36:
     record_id: SA-CORE-QUANT-36-v1
     derivation_depth: L0_mathematical_foundation

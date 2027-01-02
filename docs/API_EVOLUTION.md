@@ -136,7 +136,7 @@ internally synchronized:
   (**19/19**, with the explicit barrel/integral exception
   `Chemlib.Structure.CoulsonFormula` and `Chemlib.Structure.All`), and zero new `*Core` /
   `*Quantity` / `*Dimensional*` overlays (G10); zero `ModelAssumptions` tokens in the kernel
-  type index and source/catalog (G1, G2); zero `*Core` (G4), `*Quantity` (G5), and
+  type index and source/catalog (G1, G2); zero unwhitelisted `*Core` (G4), `*Quantity` (G5), and
   `*Instances` (G6) modules; the dimensional-module whitelist (G7); zero same-file namespace
   reopens (G8); and exactly one `## Physical Scope` heading in every non-barrel module (G11,
   **482 / 482**). Separate `*_nonempty` witnesses are reported but excluded from the headline

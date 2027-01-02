@@ -105,7 +105,7 @@
   与 `Chemlib.Structure.All` 的 barrel/积分模块）对 `Mathlib.MeasureTheory` /
   `Mathlib.Analysis.Fourier` 的传递导入为 0；新增 `*Core` / `*Quantity` / `*Dimensional*`
   叠加层为 0（G10）；内核类型索引与源码/目录中零 `ModelAssumptions` 记号（G1、G2）；零
-  `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；同文件
+  未获豁免的 `*Core`（G4）、`*Quantity`（G5）与 `*Instances`（G6）模块；量纲模块白名单（G7）；同文件
   命名空间重开为零（G8）；以及每个非聚合模块恰有一个 `## Physical Scope` 标题（G11，
   **482 / 482**）。独立的 `*_nonempty` 见证单独报告，不计入头条定理数；同时报告中位证明长度
   与 `<= 2` 行证明占比。该检查接入 `.github/workflows/ci.yml`。
